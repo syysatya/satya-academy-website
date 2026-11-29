@@ -47,3 +47,11 @@ CREATE TABLE IF NOT EXISTS audit_log (
   entity_id TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Preview intake throttling: stores hashed keys only, never raw IP addresses.
+CREATE TABLE IF NOT EXISTS intake_rate_limits (
+  key_hash TEXT PRIMARY KEY,
+  window_start INTEGER NOT NULL,
+  hits INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_intake_rate_limits_window ON intake_rate_limits(window_start);
