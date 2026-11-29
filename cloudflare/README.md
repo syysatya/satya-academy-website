@@ -1,30 +1,44 @@
 # Cloudflare Backend Foundation (Recovery Branch)
 
-This is an isolated backend foundation. It is **not connected to the production site or its forms**.
+Isolated backend code for a preview environment only. Not connected to the production website/forms.
 
 ## Components
-- `schema.sql`: D1 tables for private trial intake, feedback, and audit events.
-- `worker.ts`: minimal Worker API for trial and feedback intake, with strict origin handling and Turnstile verification.
-- Admin endpoints remain disabled until authentication and authorization are implemented.
+- `schema.sql`: D1 tables for private trial intake, feedback, audit events.
+- `worker.ts`: trial/feedback intake and admin API routes guarded by Cloudflare Access JWT verification plus email allow-list.
+- Admin routes remain inaccessible unless Access configuration is supplied and JWT checks pass.
 
 ## Routes
-- `GET /api/health`: health check.
-- `POST /api/trials`: intake. Requires fields and consent, plus Turnstile token.
-- `POST /api/feedback`: intake. Stores submissions as pending, plus Turnstile token.
-- `/api/admin/*`: returns 501 until verified auth is built.
+- `GET /api/health`
+- `POST /api/trials` (Turnstile)
+- `POST /api/feedback` (Turnstile; submissions pending)
+- `GET /api/admin/trials?status=&limit=` (Access protected)
+- `PATCH /api/admin/trials/:id` (status only)
+- `GET /api/admin/feedback?status=&limit=` (Access protected)
+- `PATCH /api/admin/feedback/:id` (status only; approval requires publishing consent)
 
-## Configuration / deployment prerequisites
-1. Create a separate preview D1 database; never use production data for early tests.
-2. Bind it as `DB`.
-3. Set `TURNSTILE_SECRET` as a secret; configure a separate preview Turnstile site key.
-4. Set up rate limiting (e.g. Cloudflare rate limiting rules) before public exposure.
-5. Test all routes in preview, including invalid inputs, spam, CORS and database errors.
-6. Build secure admin authentication (verified identity, allow-list, CSRF/session handling as appropriate) before admin endpoints.
-7. Keep public testimonial reads restricted to explicitly approved submissions with consent; no private data fields in the public projection.
-8. Do not connect website forms or deploy until approved.
+## Access configuration required
+Set Worker environment variables in the preview environment:
+- `ACCESS_TEAM_DOMAIN`: full Cloudflare Access team issuer URL, e.g. `https://YOURTEAM.cloudflareaccess.com`
+- `ACCESS_AUD`: audience tag of the Access application protecting the preview admin API.
+- `ADMIN_EMAILS`: comma-separated allow-listed email addresses.
+- `TURNSTILE_SECRET`: configured as a secret for intake verification.
 
-## API body field names
+Configure Cloudflare Access to protect the admin/API preview hostname. The Worker independently validates JWT RS256 signature, issuer, audience, expiry, optional not-before, and email allow-list. Missing configuration/token fails closed. CORS is not authorization.
+
+## Preview-only prerequisites
+1. Use a disposable preview D1 database and test data only.
+2. Configure D1 binding `DB`.
+3. Configure Access application and allow-list.
+4. Configure Turnstile preview keys.
+5. Configure rate limits and body-size limits before exposing intake publicly.
+6. Test invalid/expired/wrong-audience/forged JWTs and unauthorized requests.
+7. Test consent-gated moderation, statuses, audit events, input errors and database failures.
+8. Confirm the public feedback projection only returns explicitly approved and consented records; it is not implemented yet.
+9. No live form wiring, deployment, DNS change, or production data access without explicit approval.
+
+## API body fields
 Trial: `parentName,email,phone,studentName,gradeLevel,subject,curriculum,preferredDateTime,timezone,goals,notes,consent:true,turnstileToken`.
 Feedback: `name,role,course,rating,feedback,publishingConsent,turnstileToken`.
 
-The code fails closed if Turnstile is not configured or verification is unsuccessful.
+## Status
+The admin routes are code foundation only and are **not runtime-tested**. This commit does not imply deployment readiness. Security review and preview testing are mandatory.
