@@ -106,7 +106,9 @@ export default {
       const result=await env.DB.prepare("UPDATE trial_requests SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(status,entity).run();
       if(!result.success)return cors(request,json({error:"Update failed."},500));await audit(env,actor,"status_update","trial_request",entity);return cors(request,json({ok:true}));
     }
-    if(request.method==="GET"&&url.pathname==="/api/admin/audit"){\n      const limit=Math.min(100,Math.max(1,Number(url.searchParams.get("limit")||50)||50));const rows=await env.DB.prepare("SELECT actor,action,entity_type,entity_id,created_at FROM audit_log ORDER BY created_at DESC LIMIT ?").bind(limit).all();return cors(request,json({items:rows.results||[]}));\n    }\n    if(request.method==="GET"&&url.pathname==="/api/admin/feedback"){
+    if(request.method==="GET"&&url.pathname==="/api/admin/audit"){
+      const limit=Math.min(100,Math.max(1,Number(url.searchParams.get("limit")||50)||50));const rows=await env.DB.prepare("SELECT actor,action,entity_type,entity_id,created_at FROM audit_log ORDER BY created_at DESC LIMIT ?").bind(limit).all();return cors(request,json({items:rows.results||[]}));
+    }\n    if(request.method==="GET"&&url.pathname==="/api/admin/feedback"){
       const limit=Math.min(50,Math.max(1,Number(url.searchParams.get("limit")||25)||25)),status=clean(url.searchParams.get("status"),40);
       const rows=status?await env.DB.prepare("SELECT id,name,role,course,rating,feedback,publishing_consent,status,created_at,updated_at FROM feedback_submissions WHERE status=? ORDER BY created_at DESC LIMIT ?").bind(status,limit).all():await env.DB.prepare("SELECT id,name,role,course,rating,feedback,publishing_consent,status,created_at,updated_at FROM feedback_submissions ORDER BY created_at DESC LIMIT ?").bind(limit).all();
       return cors(request,json({items:rows.results||[]}));
