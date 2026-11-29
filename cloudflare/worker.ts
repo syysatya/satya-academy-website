@@ -119,6 +119,6 @@ export default {
     return cors(request,json({error:"Not found."},404));
    }
    return cors(request,json({error:"Not found."},404));
-  }catch{return cors(request,json({error:"Unexpected server error."},500));}
+  }catch{const message=(error as Error)?.message||"";if(message==="BODY_TOO_LARGE")return cors(request,json({error:"Request body too large."},413));if(message==="JSON_REQUIRED"||message==="INVALID_JSON")return cors(request,json({error:"Invalid JSON request."},400));return cors(request,json({error:"Unexpected server error."},500));}
  }
 };
