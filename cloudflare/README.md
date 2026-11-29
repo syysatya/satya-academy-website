@@ -13,7 +13,8 @@ Isolated backend code for a preview environment only. Not connected to the produ
 - `POST /api/feedback` (Turnstile; submissions pending)
 - `GET /api/admin/trials?status=&limit=` (Access protected)
 - `PATCH /api/admin/trials/:id` (status only)
-- `GET /api/admin/feedback?status=&limit=` (Access protected)\n- `GET /api/admin/audit?limit=` (Access protected, read-only audit view)
+- `GET /api/admin/feedback?status=&limit=` (Access protected)
+- `GET /api/admin/audit?limit=` (Access protected, read-only audit view)
 - `PATCH /api/admin/feedback/:id` (status only; approval requires publishing consent)
 
 ## Access configuration required
@@ -30,7 +31,9 @@ Configure Cloudflare Access to protect the admin/API preview hostname. The Worke
 2. Configure D1 binding `DB`.
 3. Configure Access application and allow-list.
 4. Configure Turnstile preview keys.
-5. Apply the updated schema including `intake_rate_limits`.\n6. Intake requests are limited to 8 per hashed-IP per 15-minute window and bounded by request size.\n7. Configure Cloudflare platform-level rate limits as a second layer before exposing intake publicly.
+5. Apply the updated schema including `intake_rate_limits`.
+6. Intake requests are limited to 8 per hashed-IP per 15-minute window and bounded by request size.
+7. Configure Cloudflare platform-level rate limits as a second layer before exposing intake publicly.
 8. Test invalid/expired/wrong-audience/forged JWTs and unauthorized requests.
 9. Test consent-gated moderation, statuses, audit events, input errors and database failures.
 10. Confirm the public feedback projection only returns explicitly approved and consented records; it is not implemented yet.
