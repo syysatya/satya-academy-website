@@ -36,6 +36,8 @@ async function readJSON(request:Request,maxBytes=12000):Promise<Record<string,un
 }
 async function rateLimit(request:Request,env:Env,route:string,limit=8):Promise<boolean>{
  const ip=request.headers.get("CF-Connecting-IP")||"unknown";const window=Math.floor(Date.now()/900000);const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(route+"|"+ip+"|"+window));const key=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
+ // Keep the D1 table bounded by removing windows older than the previous 24 hours.
+ await env.DB.prepare("DELETE FROM intake_rate_limits WHERE window_start < ?").bind(window-96).run();
  await env.DB.prepare("INSERT INTO intake_rate_limits(key_hash,window_start,hits) VALUES(?,?,1) ON CONFLICT(key_hash) DO UPDATE SET hits=hits+1").bind(key,window).run();const row=await env.DB.prepare("SELECT hits FROM intake_rate_limits WHERE key_hash=?").bind(key).first<{hits:number}>();return (row?.hits||0)<=limit;
 }
 
