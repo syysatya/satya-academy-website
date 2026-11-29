@@ -34,10 +34,10 @@ Use a dedicated preview Worker and disposable D1 database. No production data, p
 - Allowed origins -> CORS response only for exact configured origins.
 - OPTIONS preflight -> 204.
 - Unknown route -> 404.
-- Admin route -> 501 (not implemented).
+- Admin routes -> 401 without valid Access JWT.\n- GET /api/admin/audit -> Access-protected audit entries only.
 
-### Database and privacy
-- SQL schema can be applied to a disposable D1 database.
+### Request hardening and rate limits\n- Intake routes reject non-JSON content types.\n- Oversized trial JSON (>12 KB) and feedback JSON (>10 KB) rejected.\n- Invalid JSON and JSON arrays/scalars rejected safely.\n- Trial and feedback intake throttled at 8 requests per hashed-IP 15-minute window.\n- Rate-limit table stores a SHA-256 hash, not raw IP.\n- Rate-limit threshold returns 429; verify no successful intake row is added.\n- Verify limit keys are route-specific and window-specific.\n- Admin PATCH bodies reject oversized and malformed JSON.\n\n### Database and privacy
+- SQL schema including `intake_rate_limits` can be applied to a disposable D1 database.
 - Confirm indexes and status defaults.
 - Confirm database failure returns generic 500.
 - Confirm logs contain no full form payloads or secrets.
