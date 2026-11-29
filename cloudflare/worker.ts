@@ -73,7 +73,8 @@ export default {
   try{
    if(url.pathname==="/api/health"&&request.method==="GET")return cors(request,json({status:"ok",service:"Satya Academy API",stage:"foundation"}));
    if(url.pathname==="/api/trials"&&request.method==="POST"){
-    const body=await request.json() as Record<string,unknown>;
+    if(!await rateLimit(request,env,"trial",8))return cors(request,json({error:"Too many requests. Please try again later."},429));
+    const body=await readJSON(request,12000);
     if(clean(body["bot-field"])||clean(body.honeypot))return cors(request,json({ok:true}));
     const parent=clean(body.parentName,150),email=clean(body.email,254),phone=clean(body.phone,50),student=clean(body.studentName,150),grade=clean(body.gradeLevel,100),subject=clean(body.subject,150);
     if(!parent||!email||!phone||!student||!grade||!subject||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||body.consent!==true)return cors(request,json({error:"Please complete required fields and consent."},400));
@@ -82,7 +83,8 @@ export default {
     return cors(request,json({ok:true,message:"Trial request received. This is a request, not a confirmed appointment."},201));
    }
    if(url.pathname==="/api/feedback"&&request.method==="POST"){
-    if(!await rateLimit(request,env,"feedback",8))return cors(request,json({error:"Too many requests. Please try again later."},429));\n    const body=await readJSON(request,10000);if(clean(body["feedback-bot-field"])||clean(body.honeypot))return cors(request,json({ok:true}));
+    if(!await rateLimit(request,env,"feedback",8))return cors(request,json({error:"Too many requests. Please try again later."},429));
+    const body=await readJSON(request,10000);if(clean(body["feedback-bot-field"])||clean(body.honeypot))return cors(request,json({ok:true}));
     const name=clean(body.name,150),course=clean(body.course,150),feedback=clean(body.feedback,4000),role=clean(body.role,150),rating=Number(body.rating);
     if(!name||!course||!feedback||!Number.isInteger(rating)||rating<1||rating>5)return cors(request,json({error:"Please complete required fields."},400));
     if(!await verifyTurnstile(clean(body.turnstileToken,2000),env.TURNSTILE_SECRET))return cors(request,json({error:"Spam verification failed."},400));
