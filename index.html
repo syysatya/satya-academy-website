@@ -154,8 +154,7 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
   nav a{margin:0 1rem 0 0}
 }
 
-.tools-dropdown{position:relative;display:inline-block}.tools-trigger{appearance:none;background:transparent;border:0;cursor:pointer;font:inherit;text-decoration:none;color:var(--text);font-weight:500;padding:.4rem .8rem;border-radius:8px}.tools-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;left:auto;min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.2);z-index:9999;padding:.5rem}.tools-dropdown.open .tools-menu{display:block}.tools-menu a{display:block!important;margin:0!important;padding:.65rem .8rem!important;border-radius:8px!important;color:var(--text)!important;text-decoration:none}.tools-menu a:hover{background:var(--pencil);color:white!important}@media(max-width:760px){.tools-dropdown{width:auto}.tools-menu{right:0;left:auto}}
-</style>
+.tools-dropdown{position:relative;display:inline-flex;align-items:center}.tools-trigger{appearance:none;background:transparent;border:0;cursor:pointer;font:inherit;color:var(--chalk);font-weight:500;padding:.4rem .8rem;border-radius:8px}.tools-menu{display:none;position:fixed;min-width:240px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.35);z-index:2147483647;padding:.5rem}.tools-menu.open{display:block}.tools-menu a{display:block!important;margin:0!important;padding:.75rem .9rem!important;border-radius:8px!important;color:var(--text)!important;text-decoration:none!important;white-space:nowrap}.tools-menu a:hover{background:var(--pencil);color:white!important}</style>
 </head>
 <body>
 
@@ -195,7 +194,8 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
 <main>
 
 
-\n<section id="subjects">
+
+<section id="subjects">
   <div class="wrap">
     <h2>Mathematics, from Math 6 to advanced university courses</h2>
     <p>Every lesson starts from what the student already understands, then builds from there. Select a course with an orange outline to see its curriculum.</p>
@@ -473,8 +473,9 @@ document.getElementById('f').addEventListener('submit',function(e){
 </script>
 
 
-\n<script>
-(function(){const d=document.querySelector(".tools-dropdown");if(!d)return;const b=d.querySelector(".tools-trigger");b.addEventListener("click",function(e){e.preventDefault();const open=d.classList.toggle("open");b.setAttribute("aria-expanded",open?"true":"false");});document.addEventListener("click",function(e){if(!d.contains(e.target)){d.classList.remove("open");b.setAttribute("aria-expanded","false");}});document.addEventListener("keydown",function(e){if(e.key==="Escape"){d.classList.remove("open");b.setAttribute("aria-expanded","false");b.focus();}});})();
+
+<script>
+(function(){const d=document.querySelector(".tools-dropdown");if(!d)return;const b=d.querySelector(".tools-trigger"),m=d.querySelector(".tools-menu");document.body.appendChild(m);function place(){const r=b.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-250))+"px";m.style.top=(r.bottom+6)+"px";}function close(){m.classList.remove("open");b.setAttribute("aria-expanded","false");}b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();if(!m.classList.contains("open")){place();m.classList.add("open");b.setAttribute("aria-expanded","true");}else close();});window.addEventListener("resize",()=>{if(m.classList.contains("open"))place();});window.addEventListener("scroll",()=>{if(m.classList.contains("open"))place();},true);document.addEventListener("click",e=>{if(!m.contains(e.target)&&!b.contains(e.target))close();});document.addEventListener("keydown",e=>{if(e.key==="Escape"){close();b.focus();}});})();
 </script>
 </body>
 </html>
