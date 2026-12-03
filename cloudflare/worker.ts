@@ -116,7 +116,7 @@ export default {
 
       if (
         !parentName ||
-        !/^\S+@\S+\\.\S+$/.test(email) ||
+        !/^\S+@\S+\.\S+$/.test(email) ||
         !phone ||
         !studentName ||
         !grade ||
