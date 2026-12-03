@@ -70,6 +70,15 @@ nav a:hover{background:var(--pencil);color:#fff;text-decoration:none}
 .subject ul{list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
 .subject li{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:.2rem .7rem;font-size:.9rem}
 
+/* math tools */
+.math-tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem;margin-top:2rem}
+.math-tool-card{display:flex;flex-direction:column;align-items:flex-start;gap:.65rem;padding:1.5rem;background:var(--surface);border:1px solid var(--line);border-radius:18px;text-decoration:none;color:var(--text);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.math-tool-card:hover{transform:translateY(-3px);border-color:var(--pencil);box-shadow:0 10px 24px rgba(7,27,54,.1);text-decoration:none}
+.math-tool-card h3{margin:0;color:var(--text)}
+.math-tool-card p{margin:0;color:var(--muted);font-size:.98rem}
+.math-tool-card .tool-link{margin-top:auto;padding-top:.35rem;color:var(--link);font-weight:700}
+@media(prefers-reduced-motion:reduce){.math-tool-card{transition:none}.math-tool-card:hover{transform:none}}
+
 /* steps */
 .steps{list-style:none;counter-reset:s;padding:0;margin:2rem 0 0;display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .steps li{counter-increment:s;padding-top:3.25rem;position:relative}
@@ -276,6 +285,30 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
 </div>
 
 <main>
+<section id="math-tools" aria-labelledby="math-tools-title">
+  <div class="wrap">
+    <h2 id="math-tools-title">Math Tools</h2>
+    <p>Explore these interactive tools to practise and understand key mathematics concepts.</p>
+    <div class="math-tools-grid">
+      <a class="math-tool-card" href="/fraction-calculator.html">
+        <h3>Fraction Calculator</h3>
+        <p>Calculate with fractions and explore the steps behind the operations.</p>
+        <span class="tool-link">Open Fraction Calculator →</span>
+      </a>
+      <a class="math-tool-card" href="/quadratic-solver.html">
+        <h3>Quadratic Solver</h3>
+        <p>Solve quadratic equations and examine their roots and solutions.</p>
+        <span class="tool-link">Open Quadratic Solver →</span>
+      </a>
+      <a class="math-tool-card" href="/unit-circle.html">
+        <h3>Interactive Unit Circle</h3>
+        <p>Explore angles, coordinates, and sine and cosine values on the unit circle.</p>
+        <span class="tool-link">Open Interactive Unit Circle →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
 <section id="subjects">
   <div class="wrap">
     <h2>Mathematics, from Math 6 to advanced university courses</h2>
