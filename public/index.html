@@ -176,6 +176,37 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
 .daily-motivation-loading{color:#536783}
 @media(max-width:680px){.daily-motivation{padding:1.5rem 0}.daily-motivation-meta{grid-template-columns:1fr}.daily-motivation-top{align-items:flex-start}.daily-motivation-card{border-radius:16px}}
 
+
+/* Professional About section and theme-consistent daily inspiration */
+.about{display:grid;grid-template-columns:minmax(240px,.82fr) minmax(0,1.18fr);gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.about-copy{min-width:0}
+.about-eyebrow{font-size:.76rem;letter-spacing:.14em;font-weight:800;color:var(--pencil);margin:0 0 .8rem}
+.about-copy h2{margin-bottom:1rem}
+.about-copy>p{color:var(--muted);line-height:1.75}
+.about-copy .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:1.5rem}
+.about-copy .fact{border:1px solid var(--line);border-radius:14px;padding:.9rem;background:var(--surface);min-width:0}
+.about-copy .fact b{font-size:clamp(1rem,1.8vw,1.3rem);line-height:1.25}
+.about-copy .fact span{display:block;font-size:.85rem;line-height:1.45;margin-top:.35rem}
+.about-portrait{width:100%;max-width:420px;margin:0 auto}
+.about-portrait img{width:100%;aspect-ratio:4/4.4;object-fit:cover;object-position:center 28%;border-radius:24px}
+.daily-motivation{background:var(--bg);border-color:var(--line)}
+.daily-motivation-card{background:var(--surface);border-color:var(--line);box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.daily-motivation-card h2,.daily-motivation-quote{color:var(--text)}
+.daily-motivation-kicker,.daily-motivation-item strong{color:var(--link)}
+.daily-motivation-day{background:var(--bg);border-color:var(--line);color:var(--muted)}
+.daily-motivation-item{background:var(--bg);border-color:var(--line)}
+.daily-motivation-item p{color:var(--muted)}
+.daily-motivation-affirmation{background:var(--board);color:var(--chalk)}
+@media(max-width:760px){
+  .about{grid-template-columns:1fr;gap:2rem}
+  .about-portrait{order:0;max-width:320px}
+  .about-copy .facts{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .daily-motivation-card{padding:1.1rem}
+  .daily-motivation-quote{font-size:1.08rem}
+}
+
 </style>
 </head>
 <body>
@@ -270,17 +301,21 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
 
 <section id="about">
   <div class="wrap about">
-    <a class="about-portrait" href="https://www.linkedin.com/in/satyannarayana-yedla-3a663743/" target="_blank" rel="noopener noreferrer" aria-label="View Satya’s LinkedIn profile"><img src="https://res.cloudinary.com/jk2nuhai/image/upload/v1794773962/Professional_Indian_Man_in_Navy_Blazer_1.png" alt="View Satya’s LinkedIn profile" loading="lazy"><span class="portrait-link-hint">Connect on LinkedIn <span aria-hidden="true">↗</span></span></a>
-    <div>
-      <h2>Meet Satya, Founder &amp; Mathematics Educator</h2>
-      <p>I hold an M.Sc. in Mathematics and bring more than 15 years of teaching experience to Satya Academy. I’m a former Assistant Professor, a top-rated mentor at CodeYoung, and a Cuemath-certified teacher.</p>
-      <p>My teaching combines strong subject knowledge with clear explanations, carefully sequenced examples, and a supportive learning environment. I help students build confidence from middle-school mathematics through advanced university topics, while preparing them for demanding AP and SAT examinations.</p>
-      <p>Students I have guided in AP courses have earned scores of 4–5, and my SAT Math students have achieved scores in the 780–800 range. These are examples of student outcomes, not guaranteed results; individual progress depends on each learner’s preparation and effort.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>15+ years</b><span>teaching experience</span></div>
-      <div class="fact"><b>Top-rated</b><span>CodeYoung mentor</span></div>
-      <div class="fact"><b>Certified</b><span>Cuemath teacher</span></div>
+    <a class="about-portrait" href="https://www.linkedin.com/in/satyannarayana-yedla-3a663743/" target="_blank" rel="noopener noreferrer" aria-label="Connect with Satyanarayana Yedla on LinkedIn">
+      <img src="/founder-portrait.jpg" alt="Satyanarayana Yedla, founder of Satya Academy and mathematics educator" loading="lazy" width="420" height="462">
+      <span class="portrait-link-hint">Connect on LinkedIn <span aria-hidden="true">↗</span></span>
+    </a>
+    <div class="about-copy">
+      <p class="about-eyebrow">FOUNDER &amp; MATHEMATICS EDUCATOR</p>
+      <h2>Meet Satyanarayana Yedla</h2>
+      <p>I’m an M.Sc. Mathematics educator with more than 15 years of teaching experience. I’m a former Assistant Professor and currently a Math Mentor at CodeYoung. I also bring 13 years of experience as a Subject Matter Expert with Chegg, creating and reviewing mathematics solutions.</p>
+      <p>At Satya Academy, I teach students from Grades 6–12 across US and international curricula, as well as advanced topics such as AP Calculus, university mathematics, probability and statistics. My lessons focus on clear explanations, carefully chosen examples, independent thinking and lasting understanding.</p>
+      <p>My approach is simple: understand the problem, choose a strategy, work through each step, and explain why the answer makes sense. Every learning plan is adapted to the student’s current level, goals and exam timeline.</p>
+      <div class="facts" aria-label="Teaching experience">
+        <div class="fact"><b>15+ years</b><span>Teaching experience</span></div>
+        <div class="fact"><b>13 years</b><span>Chegg subject-matter expertise</span></div>
+        <div class="fact"><b>Math Mentor</b><span>CodeYoung</span></div>
+      </div>
     </div>
   </div>
 </section>
