@@ -4,62 +4,143 @@ export interface Env {
   TURNSTILE_SECRET: string;
   ALLOWED_ORIGIN?: string;
 }
+
 const allowedOrigins = ["https://satyaacademy.org", "https://www.satyaacademy.org"];
+
 function corsHeaders(origin: string, allowed: string): HeadersInit {
-  return {"Access-Control-Allow-Origin": origin || allowed,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"};
+  return {
+    "Access-Control-Allow-Origin": origin || allowed,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin",
+  };
 }
-function json(body: unknown, status=200, origin="", allowed="https://satyaacademy.org") {
-  return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...corsHeaders(origin,allowed)}});
+
+function json(body: unknown, status = 200, origin = "", allowed = "https://satyaacademy.org") {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      ...corsHeaders(origin, allowed),
+    },
+  });
 }
-function clean(value: unknown,max: number): string { return typeof value==="string"?value.trim().slice(0,max):""; }
-async function verifyTurnstile(token: string,secret: string): Promise<boolean> {
-  if(!token||!secret)return false;
-  const form=new FormData();form.set("secret",secret);form.set("response",token);
-  const response=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",body:form});
-  if(!response.ok)return false;
-  const result=await response.json<{success?:boolean}>();return result.success===true;
+
+function clean(value: unknown, max: number): string {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
+
+async function verifyTurnstile(token: string, secret: string): Promise<boolean> {
+  if (!token || !secret) return false;
+
+  const form = new FormData();
+  form.set("secret", secret);
+  form.set("response", token);
+
+  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    body: form,
+  });
+
+  if (!response.ok) return false;
+  const result = await response.json<{ success?: boolean }>();
+  return result.success === true;
+}
+
 export default {
-  async fetch(request: Request,env: Env): Promise<Response> {
-    const url=new URL(request.url),origin=request.headers.get("Origin")||"";
-    const allowed=env.ALLOWED_ORIGIN||"https://satyaacademy.org";
-    const originAllowed=!origin||origin===allowed||allowedOrigins.includes(origin);
-    if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,service:"satya-academy-worker"},200,origin,allowed);
-    if(url.pathname!=="/api/trial"&&url.pathname!=="/api/feedback")return env.ASSETS.fetch(request);
-    if(!originAllowed)return json({error:"Origin not allowed."},403,origin,allowed);
-    if(request.method==="OPTIONS")return new Response(null,{status:204,headers:corsHeaders(origin,allowed)});
-    if(request.method!=="POST")return json({error:"Method not allowed."},405,origin,allowed);
-    if(!request.headers.get("content-type")?.includes("application/json"))return json({error:"Expected JSON."},415,origin,allowed);
-    let body: Record<string,unknown>;
-    try{body=await request.json();}catch{return json({error:"Invalid request."},400,origin,allowed);}
-    if(clean(body.website,200)||clean(body.botField,200))return json({success:true},200,origin,allowed);
-    const token=clean(body.turnstileToken,2048);
-    if(!(await verifyTurnstile(token,env.TURNSTILE_SECRET)))return json({error:"Spam verification failed. Please retry."},400,origin,allowed);
-    try{
-      if(url.pathname==="/api/trial"){
-        const parentName=clean(body.parent_name,100),email=clean(body.email,200).toLowerCase();
-        const phone=clean(body.phone,30),studentName=clean(body.student_name,80),grade=clean(body.grade,80);
-        const subject=clean(body.subject,100),curriculum=clean(body.curriculum,100);
-        const preferredDate=clean(body.preferred_date,30),preferredWindow=clean(body.preferred_time,100),timezone=clean(body.timezone,80);
-        const preferredTime=[preferredDate,preferredWindow,timezone].filter(Boolean).join(" | ").slice(0,200);
-        const message=clean(body.message??body.notes,1500),consent=clean(body.parent_consent,10);
-        if(!parentName||!/^\S+@\S+\.\S+$/.test(email)||!phone||!studentName||!grade||!subject||!curriculum||!preferredDate||!preferredWindow||!timezone||consent!=="Yes")
-          return json({error:"Please complete all required fields correctly."},400,origin,allowed);
-        const notes=[message,"Parent/guardian consent: Yes"].filter(Boolean).join("\n").slice(0,2000);
-        await env.DB.prepare("INSERT INTO trial_requests (parent_name,email,phone,student_name,grade,subject,curriculum,preferred_time,notes) VALUES (?,?,?,?,?,?,?,?,?)")
-          .bind(parentName,email,phone,studentName,grade,subject,curriculum,preferredTime,notes).run();
-        return json({success:true,message:"Trial request received."},201,origin,allowed);
-      }
-      const name=clean(body.name,100),role=clean(body.role,30),course=clean(body.course,100);
-      const rating=Number(body.rating),feedback=clean(body.feedback,3000),permission=body.publish_permission===true;
-      if(!name||!feedback||!["Student","Parent"].includes(role)||!Number.isInteger(rating)||rating<1||rating>5)
-        return json({error:"Please complete all required feedback fields."},400,origin,allowed);
-      await env.DB.prepare("INSERT INTO feedback (name,role,course,rating,feedback,publish_permission) VALUES (?,?,?,?,?,?)")
-        .bind(name,role,course,rating,feedback,permission?1:0).run();
-      return json({success:true,message:"Feedback received."},201,origin,allowed);
-    }catch(error){
-      console.error("Satya Academy API error",error);
-      return json({error:"We could not save your request right now. Please try again shortly."},500,origin,allowed);
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    const origin = request.headers.get("Origin") || "";
+    const allowed = env.ALLOWED_ORIGIN || "https://satyaacademy.org";
+    const originAllowed = !origin || origin === allowed || allowedOrigins.includes(origin);
+
+    // Liveness endpoint: intentionally does not require Turnstile.
+    if (url.pathname === "/api/health" && request.method === "GET") {
+      return json({ ok: true, service: "satya-academy-worker" }, 200, origin, allowed);
     }
-  }
+
+    // Public feedback collection is not used; only the trial enquiry API is exposed.
+    if (url.pathname !== "/api/trial") {
+      if (url.pathname.startsWith("/api/")) {
+        return json({ error: "Not found." }, 404, origin, allowed);
+      }
+      return env.ASSETS.fetch(request);
+    }
+
+    if (!originAllowed) return json({ error: "Origin not allowed." }, 403, origin, allowed);
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders(origin, allowed) });
+    }
+
+    if (request.method !== "POST") {
+      return json({ error: "Method not allowed." }, 405, origin, allowed);
+    }
+
+    if (!request.headers.get("content-type")?.includes("application/json")) {
+      return json({ error: "Expected JSON." }, 415, origin, allowed);
+    }
+
+    let body: Record<string, unknown>;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "Invalid request." }, 400, origin, allowed);
+    }
+
+    // Honeypot: respond generically without storing bot submissions.
+    if (clean(body.website, 200) || clean(body.botField, 200)) {
+      return json({ success: true }, 200, origin, allowed);
+    }
+
+    const token = clean(body.turnstileToken, 2048);
+    try {
+      if (!(await verifyTurnstile(token, env.TURNSTILE_SECRET))) {
+        return json({ error: "Spam verification failed. Please retry." }, 400, origin, allowed);
+      }
+
+      const parentName = clean(body.parent_name, 100);
+      const email = clean(body.email, 200).toLowerCase();
+      const phone = clean(body.phone, 30);
+      const studentName = clean(body.student_name, 80);
+      const grade = clean(body.grade, 80);
+      const subject = clean(body.subject, 100);
+      const curriculum = clean(body.curriculum, 100);
+      const preferredDate = clean(body.preferred_date, 30);
+      const preferredWindow = clean(body.preferred_time, 100);
+      const timezone = clean(body.timezone, 80);
+      const preferredTime = [preferredDate, preferredWindow, timezone].filter(Boolean).join(" | ").slice(0, 200);
+      const message = clean(body.message ?? body.notes, 1500);
+      const consent = clean(body.parent_consent, 10);
+
+      if (
+        !parentName ||
+        !/^\\S+@\\S+\\.\\S+$/.test(email) ||
+        !phone ||
+        !studentName ||
+        !grade ||
+        !subject ||
+        !curriculum ||
+        !preferredDate ||
+        !preferredWindow ||
+        !timezone ||
+        consent !== "Yes"
+      ) {
+        return json({ error: "Please complete all required fields correctly." }, 400, origin, allowed);
+      }
+
+      const notes = [message, "Parent/guardian consent: Yes"].filter(Boolean).join("\\n").slice(0, 2000);
+      await env.DB.prepare(
+        "INSERT INTO trial_requests (parent_name,email,phone,student_name,grade,subject,curriculum,preferred_time,notes) VALUES (?,?,?,?,?,?,?,?,?)"
+      )
+        .bind(parentName, email, phone, studentName, grade, subject, curriculum, preferredTime, notes)
+        .run();
+
+      return json({ success: true, message: "Trial request received." }, 201, origin, allowed);
+    } catch (error) {
+      console.error("Satya Academy trial API error", error);
+      return json({ error: "We could not save your request right now. Please try again shortly." }, 500, origin, allowed);
+    }
+  },
 };
