@@ -1,41 +1,43 @@
-# Satya Academy — Website
+# Satya Academy — Cloudflare Workers
 
-The official Satya Academy website is maintained in this repository.
+This repository uses **Cloudflare Workers only** for the website and enquiry API. Netlify deployment and Netlify Forms have been removed.
 
-## Production deployment
+## Production
+- Worker: `satya-academy-website`
+- Worker URL: https://satya-academy-website.syysatya.workers.dev
+- Custom domain: https://satyaacademy.org
+- Production branch: `main`
+- Static assets: `public/`
+- Worker entry: `cloudflare/worker.ts`
+- Config: `wrangler.jsonc`
+- D1 binding: `DB` (`satya-academy-db`)
+- Static assets binding: `ASSETS`
 
-- **Production platform:** Cloudflare Workers
-- **Worker URL:** https://satya-academy-website.syysatya.workers.dev
-- **Custom domain:** https://satyaacademy.org
-- **Production source branch:** `main`
-- **Static website files:** `public/`
-- **Root homepage:** `index.html` (kept synchronized with `public/index.html` as a fallback)
+## API
+- `GET /api/health` — Worker health check
+- `POST /api/trial` — validates and stores trial lesson enquiries in D1
+- `POST /api/feedback` — stores feedback in D1; no public feedback form is exposed
+- Other routes are served from Cloudflare static assets
 
-Cloudflare deployment and environment settings are managed in the Cloudflare dashboard. This repository does not currently contain a checked-in Wrangler configuration or GitHub Actions deployment workflow. Confirm the Cloudflare Git integration/build settings before assuming a push has reached production.
+## One-time Cloudflare setup
+1. Verify that the D1 database `satya-academy-db` exists and that the ID in `wrangler.jsonc` matches the database in the Cloudflare account.
+2. Apply the D1 schema: `npx wrangler d1 execute satya-academy-db --remote --file=cloudflare/schema.sql`
+3. Create a Cloudflare Turnstile widget for `satyaacademy.org` and `www.satyaacademy.org`.
+4. Replace `REPLACE_WITH_TURNSTILE_SITE_KEY` in both homepage copies (`index.html` and `public/index.html`) with the widget's public site key.
+5. Add the private Turnstile secret to the Worker: `npx wrangler secret put TURNSTILE_SECRET`. Never commit the secret.
+6. Deploy from the repository root: `npx wrangler deploy`.
 
-## Current homepage features
+## Cloudflare Workers Builds
+Configure the Git-connected **Workers Builds** project (not a static-assets-only upload):
+- Repository: `syysatya/satya-academy-website`
+- Branch: `main`
+- Root directory: `/`
+- Build command: none
+- Deploy command: `npx wrangler deploy`
 
-- Satya Academy branding and responsive navigation
-- Daily motivation section backed by a 365-day library in `public/data/daily-motivation/`
-- Mathematics course categories and interactive curriculum dialogs
-- Tutor profile and founder portrait
-- Student login and trial enquiry links
-- Mathematics tools: Unit Circle, Fraction Calculator and Quadratic Solver
-- Privacy and enquiry confirmation pages
+## Verification
+- `npx wrangler deploy --dry-run`
+- `curl https://satya-academy-website.syysatya.workers.dev/api/health`
+- Submit a test trial request and confirm it appears in D1 before announcing the form is live.
 
-## Tutor profile
-
-Satyanarayana Yedla is an M.Sc. Mathematics educator with 15+ years of teaching experience, a former Assistant Professor, a Math Mentor at CodeYoung, and a Subject Matter Expert with 13 years of experience at Chegg.
-
-## Deployment checklist
-
-1. Review the changes on the feature branch and merge to `main`.
-2. In Cloudflare, verify the production Worker is connected to the intended repository and branch.
-3. Confirm the static asset directory points to `public/` and that all files under `public/data/` are included.
-4. Wait for the Cloudflare deployment to finish.
-5. Verify the homepage, daily motivation, profile image, course dialogs, Math Tools, enquiry form and student login on both the Worker URL and custom domain.
-6. Test a mobile viewport and a desktop viewport, and check the browser console for JavaScript or asset errors.
-
-## Legacy deployment files
-
-Older Netlify configuration and package files are retained for reference only. They are not the current production deployment instructions. Do not publish secrets, API tokens or private environment values in this repository.
+**Production prerequisites:** the D1 database/schema and both Turnstile keys must be configured before trial submissions can succeed.
