@@ -116,7 +116,7 @@ export default {
 
       if (
         !parentName ||
-        !/^\\S+@\\S+\\.\\S+$/.test(email) ||
+        !/^\S+@\S+\\.\S+$/.test(email) ||
         !phone ||
         !studentName ||
         !grade ||
@@ -130,7 +130,7 @@ export default {
         return json({ error: "Please complete all required fields correctly." }, 400, origin, allowed);
       }
 
-      const notes = [message, "Parent/guardian consent: Yes"].filter(Boolean).join("\\n").slice(0, 2000);
+      const notes = [message, "Parent/guardian consent: Yes"].filter(Boolean).join("\n").slice(0, 2000);
       await env.DB.prepare(
         "INSERT INTO trial_requests (parent_name,email,phone,student_name,grade,subject,curriculum,preferred_time,notes) VALUES (?,?,?,?,?,?,?,?,?)"
       )
