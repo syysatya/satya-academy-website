@@ -158,56 +158,20 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
   nav a{margin:0 1rem 0 0}
 }
 
-/* Daily motivation */
-.daily-motivation{padding:2.25rem 0 2.75rem;background:linear-gradient(135deg,#eef3fb 0%,#fff 55%,#f7f9fd 100%);border-bottom:1px solid var(--line)}
-.daily-motivation-card{position:relative;overflow:hidden;max-width:1080px;margin:0 auto;border:1px solid #d8e3f2;border-radius:22px;background:#fff;box-shadow:0 14px 36px rgba(7,27,54,.08);padding:clamp(1.25rem,3vw,2rem)}
-.daily-motivation-card:before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--pencil)}
-.daily-motivation-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
-.daily-motivation-kicker{display:flex;align-items:center;gap:.55rem;color:#0f47a1;font-size:.82rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
-.daily-motivation-day{border:1px solid #dbe5f2;border-radius:999px;padding:.3rem .75rem;color:#435875;font-size:.8rem;font-weight:700;background:#f6f8fc}
-.daily-motivation-card h2{font-size:clamp(1.45rem,3vw,2rem);margin:0 0 .7rem;color:#0c1d3a}
-.daily-motivation-quote{font:600 clamp(1.1rem,2.3vw,1.45rem)/1.55 "Bricolage Grotesque",Georgia,serif;color:#19365f;max-width:850px;margin:0 0 1.35rem}
-.daily-motivation-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
-.daily-motivation-item{border:1px solid #e2e9f2;border-radius:14px;padding:.9rem 1rem;background:#f8fafd;min-width:0}
-.daily-motivation-item strong{display:block;color:#0f47a1;font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;margin-bottom:.35rem}
-.daily-motivation-item p{margin:0;color:#40536e;font-size:.96rem;line-height:1.5}
-.daily-motivation-affirmation{margin:1rem 0 0;padding:.8rem 1rem;border-radius:12px;background:#071b36;color:#fff;font-weight:600;text-align:center}
-.daily-motivation-affirmation span{color:#f2a06e}
-.daily-motivation-loading{color:#536783}
-@media(max-width:680px){.daily-motivation{padding:1.5rem 0}.daily-motivation-meta{grid-template-columns:1fr}.daily-motivation-top{align-items:flex-start}.daily-motivation-card{border-radius:16px}}
-
-
-/* Professional About section and theme-consistent daily inspiration */
-.about{display:grid;grid-template-columns:minmax(240px,.82fr) minmax(0,1.18fr);gap:clamp(2rem,5vw,4.5rem);align-items:center}
-.about-copy{min-width:0}
-.about-eyebrow{font-size:.76rem;letter-spacing:.14em;font-weight:800;color:var(--pencil);margin:0 0 .8rem}
-.about-copy h2{margin-bottom:1rem}
-.about-copy>p{color:var(--muted);line-height:1.75}
-.about-copy .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:1.5rem}
-.about-copy .fact{border:1px solid var(--line);border-radius:14px;padding:.9rem;background:var(--surface);min-width:0}
-.about-copy .fact b{font-size:clamp(1rem,1.8vw,1.3rem);line-height:1.25}
-.about-copy .fact span{display:block;font-size:.85rem;line-height:1.45;margin-top:.35rem}
-.about-portrait{width:100%;max-width:420px;margin:0 auto}
-.about-portrait img{width:100%;aspect-ratio:4/4.4;object-fit:cover;object-position:center 28%;border-radius:24px}
-.daily-motivation{background:var(--bg);border-color:var(--line)}
-.daily-motivation-card{background:var(--surface);border-color:var(--line);box-shadow:0 12px 32px rgba(0,0,0,.12)}
-.daily-motivation-card h2,.daily-motivation-quote{color:var(--text)}
-.daily-motivation-kicker,.daily-motivation-item strong{color:var(--link)}
-.daily-motivation-day{background:var(--bg);border-color:var(--line);color:var(--muted)}
-.daily-motivation-item{background:var(--bg);border-color:var(--line)}
-.daily-motivation-item p{color:var(--muted)}
-.daily-motivation-affirmation{background:var(--board);color:var(--chalk)}
-@media(max-width:760px){
-  .about{grid-template-columns:1fr;gap:2rem}
-  .about-portrait{order:0;max-width:320px}
-  .about-copy .facts{grid-template-columns:1fr}
-}
-@media(max-width:480px){
-  .daily-motivation-card{padding:1.1rem}
-  .daily-motivation-quote{font-size:1.08rem}
-}
-
-
+/* Daily inspiration — responsive quote-only card */
+.daily-motivation{padding:clamp(2rem,5vw,4.5rem) 0;background:#061a35}
+.daily-motivation-card{position:relative;isolation:isolate;overflow:hidden;max-width:1160px;min-height:390px;margin:0 auto;padding:clamp(1.5rem,5vw,4rem);border:1px solid rgba(91,190,255,.7);border-radius:28px;background:radial-gradient(ellipse at 82% 78%,rgba(255,153,69,.48),transparent 24%),radial-gradient(ellipse at 76% 75%,rgba(31,105,180,.55),transparent 42%),linear-gradient(125deg,#041a38 0%,#073365 55%,#0a2850 100%);box-shadow:0 24px 65px rgba(0,0,0,.28)}
+.daily-motivation-card:before{content:"";position:absolute;z-index:-1;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,#ff7a18,#ffc15a)}
+.daily-motivation-card:after{content:"";position:absolute;z-index:-1;inset:auto -3% -1px 35%;height:42%;background:linear-gradient(160deg,transparent 0 16%,rgba(27,88,151,.72) 16.3% 34%,transparent 34.3%),linear-gradient(172deg,transparent 0 28%,rgba(9,45,91,.95) 28.3% 56%,transparent 56.3%),linear-gradient(185deg,transparent 0 42%,rgba(3,24,54,.95) 42.3%);opacity:.9}
+.daily-motivation-top{display:flex;align-items:center;gap:1rem;margin:0 0 clamp(2rem,5vw,3.5rem)}
+.daily-motivation-kicker{display:flex;align-items:center;gap:.9rem;color:#eaf4ff;font-size:clamp(.75rem,1.5vw,.95rem);font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.daily-motivation-logo{width:54px;height:54px;object-fit:contain;border-radius:10px}
+.daily-motivation-quote{position:relative;max-width:1000px;margin:0;color:#f8fbff;font:600 clamp(1.55rem,3.5vw,2.8rem)/1.38 Georgia,"Times New Roman",serif;letter-spacing:-.025em;text-wrap:pretty}
+.daily-motivation-quote:before{content:"“";color:#ffad43;font:700 1.8em/.5 Georgia,serif;vertical-align:-.2em;margin-right:.16em}
+.daily-motivation-quote:after{content:"”";color:#ffad43;margin-left:.08em}
+.daily-motivation-loading{color:#eaf4ff}
+@media(max-width:680px){.daily-motivation{padding:1.25rem 0}.daily-motivation-card{min-height:340px;padding:1.5rem 1.25rem;border-radius:20px}.daily-motivation-top{margin-bottom:2rem}.daily-motivation-logo{width:44px;height:44px}.daily-motivation-quote{font-size:clamp(1.4rem,6vw,2rem);line-height:1.48}}
+@media(prefers-reduced-motion:no-preference){.daily-motivation-card{animation:motivationFade .7s ease both}@keyframes motivationFade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}}
 .form-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 #trial-booking button:disabled{opacity:.65;cursor:wait}
 </style>
@@ -247,21 +211,14 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
   </div>
 </div>
 
-<section class="daily-motivation" id="daily-motivation" aria-labelledby="daily-motivation-title">
+<section class="daily-motivation" id="daily-motivation" aria-label="Daily inspiration">
   <div class="wrap">
     <div class="daily-motivation-card" aria-live="polite" aria-busy="true">
       <div class="daily-motivation-top">
-        <div class="daily-motivation-kicker"><span aria-hidden="true">✦</span> Satya Academy · Daily Inspiration</div>
-        <span class="daily-motivation-day" id="daily-motivation-day">365 days of growth</span>
+        <img class="daily-motivation-logo" src="data:image/png;base64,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" alt="Satya Academy logo" width="54" height="54">
+        <div class="daily-motivation-kicker">Satya Academy <span aria-hidden="true">·</span> Daily Inspiration</div>
       </div>
-      <h2 id="daily-motivation-title">A little inspiration for your learning journey</h2>
-      <p class="daily-motivation-quote daily-motivation-loading" id="daily-motivation-quote">Loading today's motivation…</p>
-      <div class="daily-motivation-meta">
-        <div class="daily-motivation-item"><strong>Learning Tip</strong><p id="daily-motivation-tip">A practical idea to make learning more effective.</p></div>
-        <div class="daily-motivation-item"><strong>Today's Challenge</strong><p id="daily-motivation-challenge">One small action to put today's learning into practice.</p></div>
-        <div class="daily-motivation-item"><strong>Monthly Theme</strong><p id="daily-motivation-theme">Think · Learn · Practice · Succeed</p></div>
-      </div>
-      <p class="daily-motivation-affirmation"><span>Today's affirmation:</span> <span id="daily-motivation-affirmation">I can learn and improve one step at a time.</span></p>
+      <blockquote class="daily-motivation-quote daily-motivation-loading" id="daily-motivation-quote">A little inspiration for your learning journey…</blockquote>
     </div>
   </div>
 </section>
@@ -802,29 +759,19 @@ nav a.student-login span{font-size:1rem}
   var card=document.querySelector(".daily-motivation-card");
   if(!card)return;
   var monthFiles=["january","february","march","april","may","june","july","august","september","october","november","december"];
+  var quote=document.getElementById("daily-motivation-quote");
   fetch("/data/daily-motivation/"+monthFiles[new Date().getMonth()]+".json",{cache:"no-cache"})
     .then(function(response){if(!response.ok)throw new Error("Motivation library unavailable");return response.json()})
     .then(function(data){
       if(!data||!Array.isArray(data.entries)||!data.entries.length)throw new Error("Invalid motivation library");
       var today=new Date(),entry=data.entries.find(function(item){return Number(item.day_of_month)===today.getDate()})||data.entries[0];
-      document.getElementById("daily-motivation-day").textContent="DAY "+String(entry.day).padStart(3,"0")+" · "+entry.month.toUpperCase();
-      document.getElementById("daily-motivation-title").textContent=entry.theme;
-      var quote=document.getElementById("daily-motivation-quote");
-      quote.textContent="“"+entry.motivation+"”";
+      quote.textContent=entry.motivation;
       quote.classList.remove("daily-motivation-loading");
-      document.getElementById("daily-motivation-tip").textContent=entry.learning_tip;
-      document.getElementById("daily-motivation-challenge").textContent=entry.daily_challenge;
-      document.getElementById("daily-motivation-theme").textContent=entry.theme_description||entry.theme;
-      document.getElementById("daily-motivation-affirmation").textContent=entry.affirmation;
       card.setAttribute("aria-busy","false");
     })
     .catch(function(){
-      document.getElementById("daily-motivation-quote").textContent="Every expert was once a beginner. Keep learning, keep growing, and never stop trying.";
-      document.getElementById("daily-motivation-tip").textContent="Set one achievable learning goal and take the first step.";
-      document.getElementById("daily-motivation-challenge").textContent="Spend 15 focused minutes practising something you are learning.";
-      document.getElementById("daily-motivation-theme").textContent="Fresh Starts & New Goals";
-      document.getElementById("daily-motivation-affirmation").textContent="I can learn and improve one step at a time.";
-      document.getElementById("daily-motivation-day").textContent="Daily inspiration";
+      quote.textContent="Every expert was once a beginner. Keep learning, keep growing, and never stop trying.";
+      quote.classList.remove("daily-motivation-loading");
       card.setAttribute("aria-busy","false");
     });
 })();
