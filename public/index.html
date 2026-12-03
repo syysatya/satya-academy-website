@@ -157,6 +157,25 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
   section{padding:3rem 0}
   nav a{margin:0 1rem 0 0}
 }
+
+/* Daily motivation */
+.daily-motivation{padding:2.25rem 0 2.75rem;background:linear-gradient(135deg,#eef3fb 0%,#fff 55%,#f7f9fd 100%);border-bottom:1px solid var(--line)}
+.daily-motivation-card{position:relative;overflow:hidden;max-width:1080px;margin:0 auto;border:1px solid #d8e3f2;border-radius:22px;background:#fff;box-shadow:0 14px 36px rgba(7,27,54,.08);padding:clamp(1.25rem,3vw,2rem)}
+.daily-motivation-card:before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--pencil)}
+.daily-motivation-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.daily-motivation-kicker{display:flex;align-items:center;gap:.55rem;color:#0f47a1;font-size:.82rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+.daily-motivation-day{border:1px solid #dbe5f2;border-radius:999px;padding:.3rem .75rem;color:#435875;font-size:.8rem;font-weight:700;background:#f6f8fc}
+.daily-motivation-card h2{font-size:clamp(1.45rem,3vw,2rem);margin:0 0 .7rem;color:#0c1d3a}
+.daily-motivation-quote{font:600 clamp(1.1rem,2.3vw,1.45rem)/1.55 "Bricolage Grotesque",Georgia,serif;color:#19365f;max-width:850px;margin:0 0 1.35rem}
+.daily-motivation-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.daily-motivation-item{border:1px solid #e2e9f2;border-radius:14px;padding:.9rem 1rem;background:#f8fafd;min-width:0}
+.daily-motivation-item strong{display:block;color:#0f47a1;font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;margin-bottom:.35rem}
+.daily-motivation-item p{margin:0;color:#40536e;font-size:.96rem;line-height:1.5}
+.daily-motivation-affirmation{margin:1rem 0 0;padding:.8rem 1rem;border-radius:12px;background:#071b36;color:#fff;font-weight:600;text-align:center}
+.daily-motivation-affirmation span{color:#f2a06e}
+.daily-motivation-loading{color:#536783}
+@media(max-width:680px){.daily-motivation{padding:1.5rem 0}.daily-motivation-meta{grid-template-columns:1fr}.daily-motivation-top{align-items:flex-start}.daily-motivation-card{border-radius:16px}}
+
 </style>
 </head>
 <body>
@@ -192,6 +211,25 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
     </div>
   </div>
 </div>
+
+<section class="daily-motivation" id="daily-motivation" aria-labelledby="daily-motivation-title">
+  <div class="wrap">
+    <div class="daily-motivation-card" aria-live="polite" aria-busy="true">
+      <div class="daily-motivation-top">
+        <div class="daily-motivation-kicker"><span aria-hidden="true">✦</span> Satya Academy · Daily Inspiration</div>
+        <span class="daily-motivation-day" id="daily-motivation-day">365 days of growth</span>
+      </div>
+      <h2 id="daily-motivation-title">A little inspiration for your learning journey</h2>
+      <p class="daily-motivation-quote daily-motivation-loading" id="daily-motivation-quote">Loading today's motivation…</p>
+      <div class="daily-motivation-meta">
+        <div class="daily-motivation-item"><strong>Learning Tip</strong><p id="daily-motivation-tip">A practical idea to make learning more effective.</p></div>
+        <div class="daily-motivation-item"><strong>Today's Challenge</strong><p id="daily-motivation-challenge">One small action to put today's learning into practice.</p></div>
+        <div class="daily-motivation-item"><strong>Monthly Theme</strong><p id="daily-motivation-theme">Think · Learn · Practice · Succeed</p></div>
+      </div>
+      <p class="daily-motivation-affirmation"><span>Today's affirmation:</span> <span id="daily-motivation-affirmation">I can learn and improve one step at a time.</span></p>
+    </div>
+  </div>
+</section>
 
 <div class="trust-strip" aria-label="Satya Academy highlights">
   <div class="wrap trust-grid">
@@ -663,6 +701,41 @@ nav a.student-login span{font-size:1rem}
   document.querySelectorAll("[data-course]").forEach(function(b){b.addEventListener("click",function(){open(b.textContent.trim())})});
   document.getElementById("cur-close").addEventListener("click",function(){d.close()});
   d.addEventListener("click",function(e){if(e.target===d)d.close()});
+})();
+</script>
+
+
+<script>
+(function(){
+  "use strict";
+  var card=document.querySelector(".daily-motivation-card");
+  if(!card)return;
+  var monthFiles=["january","february","march","april","may","june","july","august","september","october","november","december"];
+  fetch("/data/daily-motivation/"+monthFiles[new Date().getMonth()]+".json",{cache:"no-cache"})
+    .then(function(response){if(!response.ok)throw new Error("Motivation library unavailable");return response.json()})
+    .then(function(data){
+      if(!data||!Array.isArray(data.entries)||!data.entries.length)throw new Error("Invalid motivation library");
+      var today=new Date(),entry=data.entries.find(function(item){return Number(item.day_of_month)===today.getDate()})||data.entries[0];
+      document.getElementById("daily-motivation-day").textContent="DAY "+String(entry.day).padStart(3,"0")+" · "+entry.month.toUpperCase();
+      document.getElementById("daily-motivation-title").textContent=entry.theme;
+      var quote=document.getElementById("daily-motivation-quote");
+      quote.textContent="“"+entry.motivation+"”";
+      quote.classList.remove("daily-motivation-loading");
+      document.getElementById("daily-motivation-tip").textContent=entry.learning_tip;
+      document.getElementById("daily-motivation-challenge").textContent=entry.daily_challenge;
+      document.getElementById("daily-motivation-theme").textContent=entry.theme_description||entry.theme;
+      document.getElementById("daily-motivation-affirmation").textContent=entry.affirmation;
+      card.setAttribute("aria-busy","false");
+    })
+    .catch(function(){
+      document.getElementById("daily-motivation-quote").textContent="Every expert was once a beginner. Keep learning, keep growing, and never stop trying.";
+      document.getElementById("daily-motivation-tip").textContent="Set one achievable learning goal and take the first step.";
+      document.getElementById("daily-motivation-challenge").textContent="Spend 15 focused minutes practising something you are learning.";
+      document.getElementById("daily-motivation-theme").textContent="Fresh Starts & New Goals";
+      document.getElementById("daily-motivation-affirmation").textContent="I can learn and improve one step at a time.";
+      document.getElementById("daily-motivation-day").textContent="Daily inspiration";
+      card.setAttribute("aria-busy","false");
+    });
 })();
 </script>
 
