@@ -34,7 +34,7 @@ a{color:var(--link)}
 :focus-visible{outline:3px solid var(--pencil);outline-offset:3px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 1.25rem}
 section{padding:4.5rem 0}
-header.nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;flex-wrap:wrap;background:var(--royal);box-shadow:0 0 0 100vmax var(--royal);clip-path:inset(0 -100vmax)}
+header.nav{position:relative;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;flex-wrap:wrap;background:var(--royal);box-shadow:0 0 0 100vmax var(--royal)}
 .brand{display:flex;align-items:center;gap:.75rem;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.25rem;text-decoration:none;color:var(--text)}
 .brand-name{font-size:1.35rem;font-weight:800;letter-spacing:-.035em;white-space:nowrap;line-height:1.1}
 .brand img{display:block;height:46px;width:auto}
@@ -46,10 +46,10 @@ nav a:hover{background:var(--pencil);color:#fff;text-decoration:none}
 .nav-tools>summary::-webkit-details-marker{display:none}
 .nav-tools>summary::after{content:"▾";font-size:.75em;margin-left:.45rem}
 .nav-tools[open]>summary,.nav-tools>summary:hover{background:var(--pencil);color:#fff}
-.nav-tools-menu{position:relative;z-index:50;min-width:220px;margin:.35rem 0 0;padding:.45rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px rgba(7,27,54,.2);display:grid;gap:.2rem}
+.nav-tools-menu{position:absolute;z-index:100;top:calc(100% + .45rem);left:0;min-width:220px;margin:0;padding:.45rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px rgba(7,27,54,.2);display:grid;gap:.2rem}
 .nav-tools-menu a{display:block;margin:0;padding:.65rem .8rem;border-radius:8px;color:var(--text);white-space:nowrap}
 .nav-tools-menu a:hover{background:var(--bg);color:var(--link)}
-@media(max-width:760px){.nav-tools{display:block;margin:.25rem 0}.nav-tools-menu{margin:.25rem 0 0;box-shadow:none}.nav-tools>summary{display:inline-block}}
+@media(max-width:760px){.nav-tools{display:block;margin:.25rem 0}.nav-tools-menu{top:calc(100% + .25rem);left:0;box-shadow:0 12px 28px rgba(7,27,54,.2)}.nav-tools>summary{display:inline-block}}
 .btn{display:inline-block;background:var(--pencil);color:var(--pencil-ink);font-weight:600;padding:.85rem 1.5rem;border-radius:999px;text-decoration:none;border:0;font:inherit;font-weight:600;cursor:pointer}
 .btn{transition:background .2s,border-color .2s,color .2s}
 .btn:hover{filter:brightness(.95)}
