@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Satya Academy – One-on-one mathematics tutoring, Math 6 to university level</title>
+<meta name="description" content="Personalized online mathematics tutoring with Satya Academy. Learn Math 6, Algebra, Geometry, Precalculus, AP Calculus, SAT Math and university mathematics with an experienced mathematics educator.">
+<title>Satya Academy | Online Mathematics Tutoring from Math 6 to University</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -34,8 +35,9 @@ a{color:var(--link)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 1.25rem}
 section{padding:4.5rem 0}
 header.nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;flex-wrap:wrap;background:var(--royal);box-shadow:0 0 0 100vmax var(--royal);clip-path:inset(0 -100vmax)}
-.brand{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.25rem;text-decoration:none;color:var(--text)}
-.brand img{display:block;height:46px;width:auto}.brand{display:flex;align-items:center;gap:.75rem}.brand-title{color:var(--chalk);font-size:1.2rem;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:.75rem;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.25rem;text-decoration:none;color:var(--text)}
+.brand-name{font-size:1.35rem;font-weight:800;letter-spacing:-.035em;white-space:nowrap;line-height:1.1}
+.brand img{display:block;height:46px;width:auto}
 nav a{margin-left:1.25rem;text-decoration:none;color:var(--text);font-weight:500}
 nav a{margin-left:.25rem;padding:.4rem .8rem;border-radius:8px;transition:background .2s,color .2s}
 nav a:hover{background:var(--pencil);color:#fff;text-decoration:none}
@@ -76,6 +78,8 @@ nav a:hover{background:var(--pencil);color:#fff;text-decoration:none}
 
 /* about + pricing */
 .about{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.about-portrait{display:flex;justify-content:center;align-items:flex-start}.about-portrait img{display:block;width:min(100%,380px);aspect-ratio:1/1;object-fit:cover;object-position:center 28%;border-radius:24px;border:4px solid rgba(255,255,255,.14);box-shadow:0 18px 45px rgba(0,0,0,.28)}
+@media(max-width:760px){.about-portrait{order:-1}.about-portrait img{width:min(78vw,320px);border-radius:20px}}
 .facts{display:grid;gap:1rem}
 .fact{border-top:2px solid var(--line);padding-top:.75rem}
 .fact b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.5rem;display:block}
@@ -117,7 +121,7 @@ dialog.cur::backdrop{background:rgba(7,27,54,.7)}
 .subject li.has button::after{content:"\203A";color:var(--pencil);font-size:1.2rem;line-height:1}
 .subject li.has:hover button::after{color:#fff}
 .btn.wa{background:#128c4a;color:#fff}
-.wa-float{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:.5rem;background:#128c4a;color:#fff;text-decoration:none;font-weight:600;padding:.7rem 1rem;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.wa-float{position:fixed;right:1rem;bottom:calc(5rem + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:.5rem;background:#128c4a;color:#fff;text-decoration:none;font-weight:600;padding:.7rem 1rem;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .wa-float:hover{filter:brightness(1.1)}
 .fb{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.75rem;max-width:760px}
 .fb label{display:grid;gap:.35rem;font-weight:600;color:#fff}
@@ -154,7 +158,55 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
   nav a{margin:0 1rem 0 0}
 }
 
-.tools-dropdown{position:relative;display:inline-block}.tools-trigger{text-decoration:none;color:var(--text);font-weight:500;padding:.4rem .8rem;border-radius:8px}.tools-menu{display:none;position:absolute;top:100%;left:0;min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.2);z-index:30;padding:.5rem}.tools-menu a{display:block!important;margin:0!important;padding:.65rem .8rem!important;border-radius:8px!important;color:var(--text)!important;text-decoration:none}.tools-menu a:hover{background:var(--pencil);color:white!important}.tools-dropdown:hover .tools-menu,.tools-dropdown:focus-within .tools-menu{display:block}
+/* Daily motivation */
+.daily-motivation{padding:2.25rem 0 2.75rem;background:linear-gradient(135deg,#eef3fb 0%,#fff 55%,#f7f9fd 100%);border-bottom:1px solid var(--line)}
+.daily-motivation-card{position:relative;overflow:hidden;max-width:1080px;margin:0 auto;border:1px solid #d8e3f2;border-radius:22px;background:#fff;box-shadow:0 14px 36px rgba(7,27,54,.08);padding:clamp(1.25rem,3vw,2rem)}
+.daily-motivation-card:before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--pencil)}
+.daily-motivation-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.daily-motivation-kicker{display:flex;align-items:center;gap:.55rem;color:#0f47a1;font-size:.82rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+.daily-motivation-day{border:1px solid #dbe5f2;border-radius:999px;padding:.3rem .75rem;color:#435875;font-size:.8rem;font-weight:700;background:#f6f8fc}
+.daily-motivation-card h2{font-size:clamp(1.45rem,3vw,2rem);margin:0 0 .7rem;color:#0c1d3a}
+.daily-motivation-quote{font:600 clamp(1.1rem,2.3vw,1.45rem)/1.55 "Bricolage Grotesque",Georgia,serif;color:#19365f;max-width:850px;margin:0 0 1.35rem}
+.daily-motivation-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.daily-motivation-item{border:1px solid #e2e9f2;border-radius:14px;padding:.9rem 1rem;background:#f8fafd;min-width:0}
+.daily-motivation-item strong{display:block;color:#0f47a1;font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;margin-bottom:.35rem}
+.daily-motivation-item p{margin:0;color:#40536e;font-size:.96rem;line-height:1.5}
+.daily-motivation-affirmation{margin:1rem 0 0;padding:.8rem 1rem;border-radius:12px;background:#071b36;color:#fff;font-weight:600;text-align:center}
+.daily-motivation-affirmation span{color:#f2a06e}
+.daily-motivation-loading{color:#536783}
+@media(max-width:680px){.daily-motivation{padding:1.5rem 0}.daily-motivation-meta{grid-template-columns:1fr}.daily-motivation-top{align-items:flex-start}.daily-motivation-card{border-radius:16px}}
+
+
+/* Professional About section and theme-consistent daily inspiration */
+.about{display:grid;grid-template-columns:minmax(240px,.82fr) minmax(0,1.18fr);gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.about-copy{min-width:0}
+.about-eyebrow{font-size:.76rem;letter-spacing:.14em;font-weight:800;color:var(--pencil);margin:0 0 .8rem}
+.about-copy h2{margin-bottom:1rem}
+.about-copy>p{color:var(--muted);line-height:1.75}
+.about-copy .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:1.5rem}
+.about-copy .fact{border:1px solid var(--line);border-radius:14px;padding:.9rem;background:var(--surface);min-width:0}
+.about-copy .fact b{font-size:clamp(1rem,1.8vw,1.3rem);line-height:1.25}
+.about-copy .fact span{display:block;font-size:.85rem;line-height:1.45;margin-top:.35rem}
+.about-portrait{width:100%;max-width:420px;margin:0 auto}
+.about-portrait img{width:100%;aspect-ratio:4/4.4;object-fit:cover;object-position:center 28%;border-radius:24px}
+.daily-motivation{background:var(--bg);border-color:var(--line)}
+.daily-motivation-card{background:var(--surface);border-color:var(--line);box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.daily-motivation-card h2,.daily-motivation-quote{color:var(--text)}
+.daily-motivation-kicker,.daily-motivation-item strong{color:var(--link)}
+.daily-motivation-day{background:var(--bg);border-color:var(--line);color:var(--muted)}
+.daily-motivation-item{background:var(--bg);border-color:var(--line)}
+.daily-motivation-item p{color:var(--muted)}
+.daily-motivation-affirmation{background:var(--board);color:var(--chalk)}
+@media(max-width:760px){
+  .about{grid-template-columns:1fr;gap:2rem}
+  .about-portrait{order:0;max-width:320px}
+  .about-copy .facts{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .daily-motivation-card{padding:1.1rem}
+  .daily-motivation-quote{font-size:1.08rem}
+}
+
 </style>
 </head>
 <body>
@@ -162,13 +214,14 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
 <div class="hero">
   <div class="wrap">
     <header class="nav">
-      <a class="brand" href="#top" aria-label="Satya Academy, home"><img src="data:image/png;base64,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" alt="Satya Academy logo" width="132" height="121"><span class="brand-title">Satya Academy</span></a>
+      <a class="brand" href="#top" aria-label="Satya Academy, home"><img src="data:image/png;base64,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" alt="" width="132" height="121"><span class="brand-name">Satya Academy</span></a>
       <nav aria-label="Main">
-        <div class="tools-dropdown"><a href="#math-tools-menu" class="tools-trigger">Math Tools ▾</a><div class="tools-menu"><a href="/unit-circle.html">Interactive Unit Circle</a><a href="/fraction-calculator.html">Fraction Calculator</a><a href="/quadratic-solver.html">Quadratic Solver</a></div></div>\n        <a href="#subjects">Subjects</a>
+        <a href="#subjects">Subjects</a>
         <a href="#how">How it works</a>
         <a href="#about">About</a>
         <a href="#pricing">Fees</a>
         <a href="#contact">Contact</a>
+        <a class="student-login" href="https://merithub.com/login/satyaacademy" target="_blank" rel="noopener noreferrer" aria-label="Student login to Satya Academy on MeritHub"><span aria-hidden="true">↗</span> Student Login</a>
       </nav>
     </header>
     <div class="hero-grid" id="top">
@@ -190,19 +243,45 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
   </div>
 </div>
 
+<section class="daily-motivation" id="daily-motivation" aria-labelledby="daily-motivation-title">
+  <div class="wrap">
+    <div class="daily-motivation-card" aria-live="polite" aria-busy="true">
+      <div class="daily-motivation-top">
+        <div class="daily-motivation-kicker"><span aria-hidden="true">✦</span> Satya Academy · Daily Inspiration</div>
+        <span class="daily-motivation-day" id="daily-motivation-day">365 days of growth</span>
+      </div>
+      <h2 id="daily-motivation-title">A little inspiration for your learning journey</h2>
+      <p class="daily-motivation-quote daily-motivation-loading" id="daily-motivation-quote">Loading today's motivation…</p>
+      <div class="daily-motivation-meta">
+        <div class="daily-motivation-item"><strong>Learning Tip</strong><p id="daily-motivation-tip">A practical idea to make learning more effective.</p></div>
+        <div class="daily-motivation-item"><strong>Today's Challenge</strong><p id="daily-motivation-challenge">One small action to put today's learning into practice.</p></div>
+        <div class="daily-motivation-item"><strong>Monthly Theme</strong><p id="daily-motivation-theme">Think · Learn · Practice · Succeed</p></div>
+      </div>
+      <p class="daily-motivation-affirmation"><span>Today's affirmation:</span> <span id="daily-motivation-affirmation">I can learn and improve one step at a time.</span></p>
+    </div>
+  </div>
+</section>
+
+<div class="trust-strip" aria-label="Satya Academy highlights">
+  <div class="wrap trust-grid">
+    <div><span class="trust-icon" aria-hidden="true">✦</span><strong>15+ years</strong><small>teaching experience</small></div>
+    <div><span class="trust-icon" aria-hidden="true">∑</span><strong>Math 6 to University</strong><small>wide subject coverage</small></div>
+    <div><span class="trust-icon" aria-hidden="true">◎</span><strong>Personalized 1:1</strong><small>lessons built around the learner</small></div>
+    <div><span class="trust-icon" aria-hidden="true">✓</span><strong>Free 30-minute trial</strong><small>meet before you commit</small></div>
+  </div>
+</div>
+
 <main>
-
-
-\n<section id="subjects">
+<section id="subjects">
   <div class="wrap">
     <h2>Mathematics, from Math 6 to advanced university courses</h2>
-    <p>Every lesson starts from what the student already understands, then builds from there. Select a course with an orange outline to see its curriculum.</p>
+    <p>Every lesson starts from what the student already understands, then builds from there. Select any course to explore board-specific units, learning goals and assessment guidance. Official syllabi and school pacing may differ.</p>
     <div class="subjects">
       <div class="subject"><h3>Middle school</h3><ul><li class="has"><button type="button" data-course="math6">Math 6</button></li><li>Math 7</li><li>Math 7 Plus</li><li>Math 8</li><li>Pre-Algebra</li></ul></div>
       <div class="subject"><h3>High school</h3><ul><li>Algebra 1</li><li>Algebra 1 Honors</li><li>Algebra 2</li><li>Algebra 2 Honors</li><li>Geometry</li><li>Trigonometry</li><li>Precalculus</li><li>Precalculus Honors</li></ul></div>
       <div class="subject"><h3>AP courses</h3><ul><li>AP Precalculus</li><li>AP Calculus AB</li><li>AP Calculus BC</li><li>AP Statistics</li><li>AP Computer Science</li></ul></div>
-      <div class="subject"><h3>College calculus and beyond</h3><ul><li>Calculus 1 (single variable, differential)</li><li>Calculus 2 (single variable, integral)</li><li>Calculus 3 (multivariable)</li><li>Calculus 4 (vector calculus)</li><li>Discrete Math</li><li>Linear Algebra</li><li>Ordinary Differential Equations</li><li>Abstract Algebra</li></ul></div>
-      <div class="subject"><h3>Advanced mathematics</h3><ul><li>Real Analysis</li><li>Complex Analysis</li><li>Topology</li><li>Functional Analysis</li></ul><p style="margin-top:.75rem">Plus all other higher-level math subjects. Ask if you don’t see yours.</p></div>
+      <div class="subject"><h3>College calculus and beyond</h3><ul><li>Calculus 1 (single variable, differential)</li><li>Calculus 2 (single variable, integral)</li><li>Calculus 3 (multivariable)</li><li>Calculus 4 (vector calculus)</li><li>Linear Algebra</li><li>Ordinary Differential Equations</li></ul></div>
+      <div class="subject"><h3>Advanced mathematics</h3><ul><li>Discrete Math</li><li>Abstract Algebra</li><li>Real Analysis</li><li>Complex Analysis</li><li>Topology</li><li>Functional Analysis</li></ul><p style="margin-top:.75rem">Plus all other higher-level math subjects. Ask if you don’t see yours.</p></div>
       <div class="subject"><h3>Test prep and competitions</h3><ul><li>SAT Math</li><li>PSAT Math</li><li>ACT Math</li><li>AMC 8/10/12</li><li>AIME</li><li>MATHCOUNTS</li></ul><p style="margin-top:.75rem">Other competitive exams on request. Ask if you don’t see yours.</p></div>
     </div>
   </div>
@@ -222,15 +301,21 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
 
 <section id="about">
   <div class="wrap about">
-    <div>
-      <h2>Hi, I’m your tutor.</h2>
-      <p>I’ve spent years helping students who felt stuck stop dreading their hardest subject. I explain ideas in plain language, use lots of examples, and never rush past a question.</p>
-      <p>Replace this paragraph with your own story: your background, qualifications and why you teach.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>8+ years</b><span>teaching experience</span></div>
-      <div class="fact"><b>200+ students</b><span>helped so far</span></div>
-      <div class="fact"><b>Small groups or 1-on-1</b><span>you choose the format</span></div>
+    <a class="about-portrait" href="https://www.linkedin.com/in/satyannarayana-yedla-3a663743/" target="_blank" rel="noopener noreferrer" aria-label="Connect with Satyanarayana Yedla on LinkedIn">
+      <img src="/founder-portrait.jpg" alt="Satyanarayana Yedla, founder of Satya Academy and mathematics educator" loading="lazy" width="420" height="462">
+      <span class="portrait-link-hint">Connect on LinkedIn <span aria-hidden="true">↗</span></span>
+    </a>
+    <div class="about-copy">
+      <p class="about-eyebrow">FOUNDER &amp; MATHEMATICS EDUCATOR</p>
+      <h2>Meet Satyanarayana Yedla</h2>
+      <p>I’m an M.Sc. Mathematics educator with more than 15 years of teaching experience. I’m a former Assistant Professor and currently a Math Mentor at CodeYoung. I also bring 13 years of experience as a Subject Matter Expert with Chegg, creating and reviewing mathematics solutions.</p>
+      <p>At Satya Academy, I teach students from Grades 6–12 across US and international curricula, as well as advanced topics such as AP Calculus, university mathematics, probability and statistics. My lessons focus on clear explanations, carefully chosen examples, independent thinking and lasting understanding.</p>
+      <p>My approach is simple: understand the problem, choose a strategy, work through each step, and explain why the answer makes sense. Every learning plan is adapted to the student’s current level, goals and exam timeline.</p>
+      <div class="facts" aria-label="Teaching experience">
+        <div class="fact"><b>15+ years</b><span>Teaching experience</span></div>
+        <div class="fact"><b>13 years</b><span>Chegg subject-matter expertise</span></div>
+        <div class="fact"><b>Math Mentor</b><span>CodeYoung</span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -250,21 +335,37 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
   <div class="wrap contact-grid">
     <div>
       <h2>Book a free trial lesson</h2>
-      <p>Tell me a bit about the student and I’ll reply within one working day with available times.</p>
+      <p>Request a free 30-minute mathematics trial. Share the student’s details and preferred availability; I’ll contact you within one working day to confirm a suitable time.</p>
       <p><strong>Email:</strong> <a href="mailto:satya@satyaacademy.org">satya@satyaacademy.org</a><br><strong>Phone / WhatsApp:</strong> <a href="https://wa.me/919848383468">+91 98483 83468</a></p>
       <a class="btn wa" href="https://wa.me/919848383468?text=Hello%2C%20I%E2%80%99d%20like%20to%20book%20a%20free%20trial%20math%20lesson." target="_blank" rel="noopener">Chat on WhatsApp</a>
     </div>
-    <form id="f" novalidate>
-      <label>Your name<input name="name" required autocomplete="name"></label>
-      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <form id="trial-booking" name="trial-booking" method="POST" action="/thank-you.html" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="trial-booking">
+      <p style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <label>Parent / guardian name<input name="parent_name" required autocomplete="name" maxlength="100"></label>
+      <label>Parent / guardian email<input name="email" type="email" required autocomplete="email" maxlength="200"></label>
+      <label>WhatsApp / phone number<input name="phone" type="tel" required autocomplete="tel" placeholder="Include country code, e.g. +1 or +91" maxlength="30"></label>
+      <label>Student name (first name is enough)<input name="student_name" required maxlength="80"></label>
+      <label>Student’s grade / level<input name="grade" required placeholder="e.g. Grade 9, AP Calculus AB, University" maxlength="80"></label>
       <label>Subject
-        <select name="subject"><option>Middle school math</option><option>High school math</option><option>AP courses</option><option>College calculus and beyond</option><option>Advanced mathematics</option><option>SAT, ACT and competitive exams</option></select>
+        <select name="subject" required>
+          <option value="" selected disabled>Select a subject</option>
+          <option>Middle school mathematics</option><option>Algebra 1</option><option>Algebra 2</option><option>Geometry</option><option>Trigonometry</option><option>Precalculus</option><option>AP Precalculus</option><option>AP Calculus AB</option><option>AP Calculus BC</option><option>AP Statistics</option><option>Calculus / College mathematics</option><option>Linear Algebra</option><option>Probability and Statistics</option><option>SAT / ACT Math</option><option>IIT JEE Mathematics</option><option>Other</option>
+        </select>
       </label>
-      <label>Student’s grade<input name="grade" placeholder="e.g. Grade 9"></label>
-      <label>Anything I should know?<textarea name="msg"></textarea></label>
-      <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-      <button class="btn" type="submit">Send request</button>
-      <div class="status" id="status" role="status"></div>
+      <label>Curriculum / school board<input name="curriculum" placeholder="e.g. US Common Core, CBSE, IB, British Columbia" maxlength="100"></label>
+      <label>Preferred trial date<input name="preferred_date" type="date" required></label>
+      <label>Preferred time window
+        <select name="preferred_time" required>
+          <option value="" selected disabled>Select a time window</option>
+          <option>Morning (8 AM–12 PM)</option><option>Afternoon (12 PM–4 PM)</option><option>Evening (4 PM–8 PM)</option><option>Night (8 PM–10 PM)</option><option>Flexible – please suggest a time</option>
+        </select>
+      </label>
+      <label>Time zone<input name="timezone" required placeholder="e.g. India Standard Time (IST), US Eastern Time" maxlength="80"></label>
+      <label>Learning goals or notes<textarea name="message" placeholder="Topics to focus on, learning goals, or scheduling notes" maxlength="1500"></textarea></label>
+      <label style="display:flex;gap:.6rem;align-items:flex-start;font-weight:400;font-size:.95rem"><input type="checkbox" name="parent_consent" value="Yes" required style="margin-top:.3rem;flex:none"> <span>I am the student’s parent / guardian, or an adult student. I agree to the <a href="/privacy.html">Privacy Policy</a> and consent to Satya Academy contacting me about this trial request.</span></label>
+      <button class="btn" type="submit">Request my free 30-minute trial</button>
+      <p class="status" id="trial-note" role="status">This is a booking request, not a confirmed appointment. I’ll contact you to confirm an available time.</p>
     </form>
   </div>
 </section>
@@ -273,18 +374,98 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
 <footer><div class="wrap">© 2026 Satya Academy</div></footer>
 
 <script>
-document.getElementById('f').addEventListener('submit',function(e){
-  e.preventDefault();
-  var f=e.target,s=document.getElementById('status');
-  if(!f.name.value.trim()||!/^\S+@\S+\.\S+$/.test(f.email.value)){s.style.color='#b3261e';s.textContent='Please add your name and a valid email address.';return}
-  s.style.color='';s.textContent='Sending…';
-  fetch('/.netlify/functions/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.name.value,email:f.email.value,subject:f.subject.value,grade:f.grade.value,msg:f.msg.value,website:f.website.value})})
-  .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
-  .then(function(x){if(!x.ok)throw new Error();s.textContent='Thank you! Your request is received. I will contact you within one working day.';f.reset()})
-  .catch(function(){s.style.color='#b3261e';s.textContent='Could not send your request. Please message me on WhatsApp instead.'});
-});
+// Netlify Forms handles trial-booking submissions at deploy time.
+
 </script>
 <a class="wa-float" href="https://wa.me/919848383468?text=Hello%2C%20I%E2%80%99d%20like%20to%20book%20a%20free%20trial%20math%20lesson." target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" width="24" height="24" fill="#fff" aria-hidden="true"><path d="M16 3C9 3 3.3 8.6 3.3 15.5c0 2.4.7 4.7 1.9 6.6L3 29l7.1-2.1c1.8 1 3.8 1.5 5.9 1.5 7 0 12.7-5.6 12.7-12.5S23 3 16 3zm0 22.8c-1.9 0-3.7-.5-5.3-1.5l-.4-.2-4.2 1.2 1.3-4-.3-.4a10.3 10.3 0 0 1-1.6-5.4C5.5 9.9 10.2 5.3 16 5.3s10.5 4.6 10.5 10.2S21.8 25.8 16 25.8zm5.700-7.600c-.3-.2-1.900-.9-2.200-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.200-.2.200-.4.200-.7.1-.3-.2-1.400-.5-2.600-1.600-1-.9-1.600-1.900-1.800-2.200-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6-.1-.2-.7-1.700-1-2.300-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.200 1.200-1.200 2.800s1.200 3.200 1.400 3.400c.2.2 2.400 3.700 5.800 5.100 3.400 1.400 3.400.9 4 .9.6-.1 1.900-.8 2.200-1.500.3-.8.3-1.400.2-1.500-.1-.1-.3-.2-.6-.4z"/></svg><span>WhatsApp</span></a>
+<style>
+.curriculum-controls{display:flex;flex-wrap:wrap;gap:12px;padding:14px 0;margin-bottom:14px;border-bottom:1px solid #d7dce5}
+.curriculum-controls label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.9rem}
+.curriculum-controls select{max-width:100%;min-width:210px;padding:9px;border:1px solid #a9b4c5;border-radius:8px;background:#fff;color:#17233c}
+.curriculum-unit{margin:0 0 16px}
+.curriculum-note{font-size:.85rem;color:#596579;margin:14px 0}
+@media(max-width:520px){.curriculum-controls{display:block}.curriculum-controls label{margin:0 0 12px}.curriculum-controls select{width:100%;min-width:0}}
+
+/* Satya Academy visual refresh — accessible, responsive, lightweight */
+:root{--pencil:#ed5a24;--royal:#102e59;--board:#071a34}
+body{letter-spacing:.002em}
+.wrap{max-width:1160px}
+section{padding:clamp(3.5rem,7vw,5.5rem) 0}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 82% 12%,rgba(43,104,180,.35),transparent 38%),linear-gradient(135deg,#06152b 0%,#0b2850 58%,#071a34 100%);border-radius:0 0 34px 34px}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid rgba(151,190,244,.15);border-radius:50%}
+.hero::before{width:520px;height:520px;right:-150px;top:-240px;box-shadow:0 0 0 34px rgba(151,190,244,.035),0 0 0 78px rgba(151,190,244,.025)}
+.hero::after{width:340px;height:340px;right:14%;bottom:-275px;box-shadow:0 0 0 28px rgba(237,90,36,.07),0 0 0 65px rgba(237,90,36,.035)}
+.hero-grid{position:relative;gap:clamp(2rem,5vw,4.5rem);padding:clamp(3rem,7vw,5.75rem) 0}
+.hero h1{max-width:13ch;font-size:clamp(2.65rem,6vw,4.65rem);line-height:1.02;letter-spacing:-.045em}
+.hero h1::after{content:"";display:block;width:5rem;height:5px;margin-top:1.15rem;border-radius:99px;background:var(--pencil)}
+.hero p{max-width:54ch;color:#c2d7f5;font-size:clamp(1.05rem,1.5vw,1.22rem)}
+.hero .actions{gap:.85rem}
+.hero .btn{box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.board{position:relative;overflow:hidden;min-height:260px;display:flex;flex-direction:column;justify-content:center;border:1px solid rgba(155,194,245,.28);border-radius:26px;padding:clamp(1.4rem,3vw,2.2rem);background:linear-gradient(145deg,rgba(17,57,105,.94),rgba(8,30,59,.92));box-shadow:0 24px 60px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.08)}
+.board::before{content:"π  ∑  √  ∞";position:absolute;right:1rem;top:.2rem;color:rgba(183,211,249,.12);font:800 clamp(2rem,5vw,3.5rem) "Bricolage Grotesque",sans-serif;letter-spacing:.15em;pointer-events:none}
+.board .line{position:relative;z-index:1;font-size:clamp(1rem,2vw,1.35rem)}
+.trust-strip{position:relative;margin-top:-1px;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 12px 30px rgba(7,27,54,.045)}
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding-top:1.4rem;padding-bottom:1.4rem}
+.trust-grid>div{display:grid;grid-template-columns:2.5rem 1fr;column-gap:.7rem;align-items:center}
+.trust-icon{grid-row:span 2;display:grid;place-items:center;width:2.35rem;height:2.35rem;border-radius:13px;background:rgba(237,90,36,.11);color:var(--pencil);font-size:1.25rem;font-weight:800}
+.trust-grid strong{font:700 1rem "Bricolage Grotesque",sans-serif}
+.trust-grid small{color:var(--muted);font-size:.82rem;line-height:1.3}
+#subjects{background:linear-gradient(180deg,var(--bg),var(--surface) 100%)}
+#subjects h2{max-width:22ch}
+.subjects{gap:1.1rem}
+.subject{position:relative;overflow:hidden;border:1px solid var(--line);border-left:0;border-radius:20px;padding:1.5rem 1.35rem 1.35rem 1.5rem;box-shadow:0 5px 18px rgba(7,27,54,.045);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.subject::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(180deg,var(--pencil),#f5a14a)}
+.subject::after{content:"";position:absolute;right:-24px;top:-28px;width:88px;height:88px;border:1px solid var(--line);border-radius:50%;box-shadow:0 0 0 12px rgba(15,71,161,.025),0 0 0 25px rgba(15,71,161,.02);pointer-events:none}
+.subject:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(7,27,54,.1);border-color:rgba(237,90,36,.45)}
+.subject h3{position:relative;z-index:1;padding-right:2rem}
+.subject li{transition:background .18s,border-color .18s}
+.subject li.has button:focus-visible{outline-offset:-3px}
+.steps{gap:1.5rem}
+.steps li{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:4rem 1.25rem 1.35rem;box-shadow:0 5px 18px rgba(7,27,54,.04)}
+.steps li::before{top:1rem;left:1.2rem;width:2.35rem;height:2.35rem;background:linear-gradient(135deg,var(--royal),#2764ad);box-shadow:0 5px 12px rgba(15,71,161,.2)}
+#how{background:var(--surface)!important}
+.about{align-items:center;gap:clamp(2rem,5vw,4.5rem)}
+.about-portrait{position:relative;display:block;max-width:420px;margin:auto;text-decoration:none;border-radius:28px;overflow:hidden;box-shadow:0 24px 55px rgba(7,27,54,.18);outline-offset:5px}
+.about-portrait img{width:100%;max-width:none;aspect-ratio:4/4.4;object-fit:cover;object-position:center 28%;border:0;border-radius:28px;transition:transform .45s ease,filter .35s ease}
+.about-portrait:hover img{transform:scale(1.035);filter:saturate(1.05)}
+.portrait-link-hint{position:absolute;left:1rem;right:1rem;bottom:1rem;display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;border:1px solid rgba(255,255,255,.25);border-radius:14px;background:rgba(7,27,54,.78);backdrop-filter:blur(10px);color:#fff;font-weight:600;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.about-portrait:hover .portrait-link-hint,.about-portrait:focus-visible .portrait-link-hint{opacity:1;transform:none}
+.about h2{max-width:18ch}
+.facts{grid-column:1/-1;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem;border-top:3px solid var(--pencil)}
+.reviews{background:radial-gradient(ellipse at 90% 0%,rgba(43,104,180,.28),transparent 38%),linear-gradient(135deg,#071a34,#0b2850)}
+.reviews p.lead{max-width:65ch;color:#c2d7f5}
+.fb{max-width:900px;gap:1.1rem}
+.fb label{color:#f3f7ff}
+.fb input:not([type=checkbox]),.fb select,.fb textarea,#trial-booking input:not([type=checkbox]),#trial-booking select,#trial-booking textarea{width:100%;min-height:48px;border:1px solid #597397;border-radius:12px;padding:.75rem .9rem;background:#fff;color:#14233d;font:inherit}
+.fb textarea,#trial-booking textarea{min-height:120px;resize:vertical}
+.fb .check{color:#d5e3f8}
+.fb .check input,#trial-booking input[type=checkbox]{width:18px;height:18px;accent-color:var(--pencil);flex:none}
+.reviews .btn{box-shadow:0 8px 20px rgba(0,0,0,.2)}
+#pricing{background:linear-gradient(180deg,var(--surface),var(--bg))!important}
+#pricing .wrap{padding:clamp(1.5rem,4vw,3rem);border:1px solid var(--line);border-radius:26px;background:var(--surface);box-shadow:0 16px 40px rgba(7,27,54,.06)}
+.contact{background:linear-gradient(135deg,#071a34,#0b2850);color:#fff}
+.contact h2{color:#fff}
+.contact p{color:#c2d7f5}
+.contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(2rem,5vw,4rem);align-items:start}
+#trial-booking{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:clamp(1.25rem,3vw,2rem);border:1px solid rgba(255,255,255,.18);border-radius:24px;background:rgba(255,255,255,.07);box-shadow:0 20px 55px rgba(0,0,0,.18)}
+#trial-booking label{display:grid;gap:.35rem;color:#f3f7ff;font-weight:600}
+#trial-booking label:has(textarea),#trial-booking label:has(select[name=subject]),#trial-booking label:has(input[name=timezone]),#trial-booking label:has(input[name=preferred_date]),#trial-booking label:has(input[type=checkbox]){grid-column:1/-1}
+#trial-booking p.status{grid-column:1/-1;color:#c2d7f5}
+#trial-booking button{justify-self:start}
+footer{padding:2rem 0;background:#06152b;color:#d5e3f8}
+.wa-float{box-shadow:0 8px 24px rgba(0,0,0,.28);transition:transform .2s}
+.wa-float:hover{transform:translateY(-3px)}
+@media(max-width:900px){.trust-grid{grid-template-columns:repeat(2,1fr)}.contact-grid{grid-template-columns:1fr}.about{gap:2rem}}
+@media(max-width:640px){.hero-grid{grid-template-columns:1fr;gap:2rem;padding:2.5rem 0 3rem}.hero h1{font-size:clamp(2.35rem,11vw,3.25rem)}.board{min-height:220px}.trust-grid{gap:.9rem}.trust-grid>div{grid-template-columns:2.1rem 1fr}.trust-icon{width:2rem;height:2rem}.facts{grid-template-columns:1fr}.about-portrait{max-width:340px;width:100%}.portrait-link-hint{opacity:1;transform:none}.contact-grid{gap:2rem}#trial-booking{grid-template-columns:1fr}#trial-booking label{grid-column:1/-1}.wrap{padding-left:1rem;padding-right:1rem}nav a{margin:0;padding:.35rem .55rem;font-size:.92rem}}
+@media(prefers-reduced-motion:reduce){.subject,.about-portrait img,.portrait-link-hint,.wa-float{transition:none!important}.subject:hover,.wa-float:hover{transform:none}}
+
+/* MeritHub student portal link */
+nav a.student-login{display:inline-flex;align-items:center;gap:.45rem;margin-left:.4rem;padding:.62rem 1rem;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:var(--pencil);color:#fff;font-weight:700;box-shadow:0 5px 16px rgba(0,0,0,.16);transition:transform .2s,filter .2s,box-shadow .2s}
+nav a.student-login:hover{background:#d94b18;color:#fff;transform:translateY(-2px);box-shadow:0 9px 22px rgba(0,0,0,.2)}
+nav a.student-login span{font-size:1rem}
+@media(max-width:640px){nav a.student-login{margin:.25rem 0;padding:.5rem .85rem}}
+</style>
 <dialog class="cur" id="cur" aria-labelledby="cur-title">
   <div class="cur-head">
     <div><h3 id="cur-title"></h3><p id="cur-sub"></p></div>
@@ -379,7 +560,7 @@ document.getElementById('f').addEventListener('submit',function(e){
     D('Trigonometry','',['Unit circle, graphs and identities','Inverse trig functions and polar coordinates']),
     D('Further topics','',['Vectors and matrices','Sequences and series','Conic sections','Introduction to limits'])]};
   COURSES['Precalculus Honors']=H('Precalculus','Honors extensions',['Parametric equations','Deeper work on limits and rates of change','Proof-style and modeling problems'],'Same core as Precalculus, taught with extra depth and harder problems');
-  COURSES['AP Precalculus']={sub:CB,domains:[D('Units','',['Unit 1: Polynomial and rational functions','Unit 2: Exponential and logarithmic functions','Unit 3: Trigonometric and polar functions','Unit 4 (not on the AP exam): Functions involving parameters, vectors and matrices'])]};
+  COURSES['AP Precalculus']={sub:'College Board AP Precalculus CED · Effective Fall 2026',domains:[D('Unit 1: Polynomial and Rational Functions · 30–40% exam weighting','',['1.1 Change in Tandem','1.2 Rates of Change','1.3 Rates of Change in Linear and Quadratic Functions','1.4 Polynomial Functions and Rates of Change','1.5 Polynomial Functions and Complex Zeros','1.6 Polynomial Functions and End Behavior','1.7 Rational Functions and End Behavior','1.8 Rational Functions and Zeros','1.9 Rational Functions and Vertical Asymptotes','1.10 Rational Functions and Holes','1.11 Equivalent Representations of Polynomial and Rational Expressions','1.12 Transformations of Functions','1.13 Function Model Selection and Assumption Articulation','1.14 Function Model Construction and Application']),D('Unit 2: Exponential and Logarithmic Functions · 25–40% exam weighting','',['2.1 Change in Arithmetic and Geometric Sequences','2.2 Change in Linear and Exponential Functions','2.3 Exponential Functions','2.4 Exponential Function Manipulation','2.5 Exponential Function Context and Data Modeling','2.6 Competing Function Model Validation','2.7 Composition of Functions','2.8 Inverse Functions','2.9 Logarithmic Expressions','2.10 Inverses of Exponential Functions','2.11 Logarithmic Functions','2.12 Logarithmic Function Manipulation','2.13 Exponential and Logarithmic Equations and Inequalities','2.14 Logarithmic Function Context and Data Modeling','2.15 Semi-log Plots']),D('Unit 3: Trigonometric and Polar Functions · 30–35% exam weighting','',['3.1 Periodic Phenomena','3.2 Sine, Cosine, and Tangent','3.3 Sine and Cosine Function Values','3.4 Sine and Cosine Function Graphs','3.5 Sinusoidal Functions','3.6 Sinusoidal Function Transformations','3.7 Sinusoidal Function Context and Data Modeling','3.8 The Tangent Function','3.9 Inverse Trigonometric Functions','3.10 Trigonometric Equations and Inequalities','3.11 The Secant, Cosecant, and Cotangent Functions','3.12 Equivalent Representations of Trigonometric Functions','3.13 Trigonometry and Polar Coordinates','3.14 Polar Function Graphs','3.15 Rates of Change in Polar Functions']),D('Unit 4: Functions Involving Parameters, Vectors, and Matrices · Not assessed on AP Exam','',['4.1 Parametric Functions','4.2 Parametric Functions Modeling Planar Motion','4.3 Parametric Functions and Rates of Change','4.4 Parametrically Defined Circles and Lines','4.5 Implicitly Defined Functions','4.6 Conic Sections','4.7 Parametrization of Implicitly Defined Functions','4.8 Vectors','4.9 Vector-Valued Functions','4.10 Matrices','4.11 The Inverse and Determinant of a Matrix','4.12 Linear Transformations and Matrices','4.13 Matrices as Functions','4.14 Matrices Modeling Contexts'])]};
   COURSES['AP Calculus AB']={sub:CB,domains:[D('Units','',['Unit 1: Limits and continuity','Unit 2: Differentiation: definition and fundamental properties','Unit 3: Differentiation: composite, implicit and inverse functions','Unit 4: Contextual applications of differentiation','Unit 5: Analytical applications of differentiation','Unit 6: Integration and accumulation of change','Unit 7: Differential equations','Unit 8: Applications of integration'])]};
   COURSES['AP Calculus BC']=H('AP Calculus AB','Added for BC',['Unit 9: Parametric equations, polar coordinates and vector-valued functions','Unit 10: Infinite sequences and series'],CB+': everything in AB plus two units');
   COURSES['AP Statistics']={sub:CB,domains:[D('Units','',['Unit 1: Exploring one-variable data','Unit 2: Exploring two-variable data','Unit 3: Collecting data','Unit 4: Probability, random variables and probability distributions','Unit 5: Sampling distributions','Unit 6: Inference for categorical data: proportions','Unit 7: Inference for quantitative data: means','Unit 8: Inference for categorical data: chi-square','Unit 9: Inference for quantitative data: slopes'])]};
@@ -407,45 +588,191 @@ document.getElementById('f').addEventListener('submit',function(e){
   COURSES['AMC 8/10/12']=L(['Number theory: divisibility, primes and modular arithmetic','Algebra: equations, inequalities, functions and sequences','Geometry: triangles, circles, area, similarity and coordinates','Counting and probability: permutations, combinations and casework','Problem-solving strategies and timed practice'],'Competition mathematics for the AMC 8, AMC 10 and AMC 12');
   COURSES['AIME']=L(['All AMC 10 and 12 topics in greater depth','Number theory and modular arithmetic','Combinatorics and probability','Advanced geometry and trigonometry','Polynomials, complex numbers and algebra','Integer-answer problem solving under time pressure'],'Preparation for the American Invitational Mathematics Examination');
   COURSES['MATHCOUNTS']=L(['Arithmetic and number sense','Algebra and equations','Geometry and measurement','Counting and probability','Number theory','Sprint, Target and Countdown round practice'],'Middle school competition mathematics');
+  // Board-specific curriculum guides: original teaching summaries, not verbatim board syllabi.
+  var BOARD_GUIDES={
+    "CBSE / NCERT":{
+      "Class 6":[["Number and operations","Whole numbers, integers, factors, multiples, fractions and decimals"],["Algebra and patterns","Variables, simple expressions, number patterns and equations"],["Geometry and measurement","Lines, angles, triangles, perimeter, area and 3D shapes"],["Data handling","Tables, pictographs, bar graphs and interpretation"]],
+      "Class 7":[["Rational numbers","Integers, fractions, decimals and rational numbers"],["Algebra","Expressions, simple equations and exponents"],["Geometry","Angles, triangles, congruence, perimeter and area"],["Data and applications","Data handling, percentages, ratio and proportion"]],
+      "Class 8":[["Numbers and powers","Rational numbers, squares, cubes and exponents"],["Algebraic reasoning","Linear equations, identities and factorisation"],["Geometry and mensuration","Quadrilaterals, surface area and volume"],["Data and applications","Graphs, data handling, percentages and variation"]],
+      "Class 9":[["Number systems and algebra","Real numbers, polynomials, linear equations and algebraic reasoning"],["Coordinate geometry and geometry","Cartesian coordinates, lines, angles, triangles, quadrilaterals and circles"],["Mensuration","Area, surface area and volume"],["Statistics","Data representation, measures and interpretation"]],
+      "Class 10":[["Number systems and algebra","Real numbers, polynomials, pair of linear equations, quadratic equations and arithmetic progressions"],["Geometry and trigonometry","Triangles, circles, trigonometric ratios and applications"],["Coordinate geometry and mensuration","Distance and section formula, areas and volumes"],["Statistics and probability","Grouped data, probability and applications"]],
+      "Class 11":[["Sets and functions","Sets, relations, functions and trigonometric functions"],["Algebra","Complex numbers, inequalities, permutations, combinations, binomial theorem and sequences"],["Coordinate geometry","Straight lines, conics and three-dimensional geometry"],["Calculus and statistics","Limits, derivatives, descriptive statistics and probability"]],
+      "Class 12":[["Relations and algebra","Relations, functions, inverse trigonometric functions, matrices and determinants"],["Calculus","Continuity, differentiability, applications of derivatives, integrals and differential equations"],["Vectors and 3D geometry","Vector algebra, lines and planes"],["Optimization and probability","Linear programming and probability"]]
+    },
+    "IB MYP":{
+      "MYP Mathematics":[["Number","Rational numbers, percentages, proportional reasoning, exponents and number systems"],["Algebra","Expressions, equations, patterns, functions and modeling"],["Geometry and trigonometry","Measurement, transformations, coordinate geometry and trigonometry"],["Statistics and probability","Data collection, representations, inference and probability"],["IB inquiry and assessment","Investigations, real-world contexts, communication and reflection using MYP criteria"]]
+    },
+    "IB DP":{
+      "Mathematics AA SL":[["Number and algebra","Sequences, series, exponents, logarithms and financial applications"],["Functions","Function notation, transformations, composite and inverse functions"],["Geometry and trigonometry","Trigonometric models, identities and equations"],["Statistics and probability","Data, probability distributions and inference"],["Calculus","Differentiation, integration and applications"]],
+      "Mathematics AA HL":[["Number and algebra","Complex numbers, proof, sequences, series and advanced algebra"],["Functions","Advanced transformations, composition and inverses"],["Geometry and trigonometry","Vectors, identities, equations and modeling"],["Statistics and probability","Distributions, inference and advanced probability"],["Calculus","Advanced differentiation, integration, differential equations and series"]],
+      "Mathematics AI SL":[["Number and algebra","Financial mathematics, sequences and modeling"],["Functions","Model selection, interpretation and technology"],["Geometry and trigonometry","Measurement, geometry and applications"],["Statistics and probability","Statistical analysis, distributions and inference"],["Calculus","Rates of change, differentiation and integration in context"]],
+      "Mathematics AI HL":[["Number and algebra","Matrices, modeling, sequences and complex applications"],["Functions","Advanced modeling and technology-supported analysis"],["Geometry and trigonometry","Vectors, geometry and trigonometric modeling"],["Statistics and probability","Advanced probability, statistics and hypothesis testing"],["Calculus","Differentiation, integration, differential equations and numerical methods"]]
+    },
+    "British Columbia":{
+      "Grade 6–7 Mathematics":[["Number","Fractions, decimals, integers, operations and proportional reasoning"],["Patterns and relations","Expressions, equations, patterns and relationships"],["Spatial sense","Geometry, transformations, measurement and coordinates"],["Statistics and probability","Data displays, interpretation and probability"]],
+      "Grade 8–9 Mathematics":[["Number","Rational numbers, exponents and operations"],["Patterns and relations","Linear relations, equations, polynomials and algebraic reasoning"],["Geometry","Pythagorean theorem, surface area, volume and transformations"],["Statistics and financial literacy","Data analysis, probability and financial applications"]],
+      "Mathematics 10":[["Number and algebra","Exponents, polynomial operations and factoring"],["Relations","Linear relations, systems and functions"],["Geometry and trigonometry","Measurement and right-triangle trigonometry"],["Financial literacy","Budgeting, rates and applied problem solving"]],
+      "Foundations of Mathematics 11–12":[["Logical reasoning","Reasoning, proofs, puzzles and mathematical arguments"],["Functions and relations","Functions, modeling and transformations"],["Statistics and probability","Data analysis, probability and inference"],["Financial mathematics","Investments, loans, budgets and applications"]],
+      "Pre-Calculus 11–12":[["Functions","Polynomial, rational, exponential, logarithmic and trigonometric functions"],["Algebra","Equations, inequalities, transformations and inverses"],["Trigonometry","Identities, equations and graphs"],["Sequences and series","Arithmetic and geometric sequences and applications"]],
+      "Calculus 12":[["Limits","Rates of change, continuity and limits"],["Differentiation","Derivative rules, implicit differentiation and applications"],["Integration","Antiderivatives, definite integrals and area"],["Modeling","Optimization and motion applications"]]
+    }
+  };
+  var AP_DETAIL={
+    "AP Precalculus":[["Unit 1: Polynomial and Rational Functions · 30–40% exam weighting","CED topics: 1.1 Change in Tandem; 1.2 Rates of Change; 1.3 Rates of Change in Linear and Quadratic Functions; 1.4 Polynomial Functions and Rates of Change; 1.5 Polynomial Functions and Complex Zeros; 1.6 Polynomial Functions and End Behavior; 1.7 Rational Functions and End Behavior; 1.8 Rational Functions and Zeros; 1.9 Rational Functions and Vertical Asymptotes; 1.10 Rational Functions and Holes; 1.11 Equivalent Representations of Polynomial and Rational Expressions; 1.12 Transformations of Functions; 1.13 Function Model Selection and Assumption Articulation; 1.14 Function Model Construction and Application."],["Unit 2: Exponential and Logarithmic Functions · 25–40% exam weighting","CED topics: 2.1 Change in Arithmetic and Geometric Sequences; 2.2 Change in Linear and Exponential Functions; 2.3 Exponential Functions; 2.4 Exponential Function Manipulation; 2.5 Exponential Function Context and Data Modeling; 2.6 Competing Function Model Validation; 2.7 Composition of Functions; 2.8 Inverse Functions; 2.9 Logarithmic Expressions; 2.10 Inverses of Exponential Functions; 2.11 Logarithmic Functions; 2.12 Logarithmic Function Manipulation; 2.13 Exponential and Logarithmic Equations and Inequalities; 2.14 Logarithmic Function Context and Data Modeling; 2.15 Semi-log Plots."],["Unit 3: Trigonometric and Polar Functions · 30–35% exam weighting","CED topics: 3.1 Periodic Phenomena; 3.2 Sine, Cosine, and Tangent; 3.3 Sine and Cosine Function Values; 3.4 Sine and Cosine Function Graphs; 3.5 Sinusoidal Functions; 3.6 Sinusoidal Function Transformations; 3.7 Sinusoidal Function Context and Data Modeling; 3.8 The Tangent Function; 3.9 Inverse Trigonometric Functions; 3.10 Trigonometric Equations and Inequalities; 3.11 The Secant, Cosecant, and Cotangent Functions; 3.12 Equivalent Representations of Trigonometric Functions; 3.13 Trigonometry and Polar Coordinates; 3.14 Polar Function Graphs; 3.15 Rates of Change in Polar Functions."],["Unit 4: Functions Involving Parameters, Vectors, and Matrices · Not assessed on AP Exam","CED topics: 4.1 Parametric Functions; 4.2 Parametric Functions Modeling Planar Motion; 4.3 Parametric Functions and Rates of Change; 4.4 Parametrically Defined Circles and Lines; 4.5 Implicitly Defined Functions; 4.6 Conic Sections; 4.7 Parametrization of Implicitly Defined Functions; 4.8 Vectors; 4.9 Vector-Valued Functions; 4.10 Matrices; 4.11 The Inverse and Determinant of a Matrix; 4.12 Linear Transformations and Matrices; 4.13 Matrices as Functions; 4.14 Matrices Modeling Contexts."]],
+    "AP Calculus AB":[
+      ["Unit 1: Limits and Continuity · 10–15% exam weighting","1.1 Introducing Calculus: Can Change Occur at an Instant?; 1.2 Defining Limits and Using Limit Notation; 1.3 Estimating Limit Values from Graphs; 1.4 Estimating Limit Values from Tables; 1.5 Determining Limits Using Algebraic Properties of Limits; 1.6 Determining Limits Using Algebraic Manipulation; 1.7 Selecting Procedures for Determining Limits; 1.8 Determining Limits Using the Squeeze Theorem; 1.9 Connecting Multiple Representations of Limits; 1.10 Exploring Types of Discontinuities; 1.11 Defining Continuity at a Point; 1.12 Confirming Continuity over an Interval; 1.13 Removing Discontinuities; 1.14 Connecting Infinite Limits and Vertical Asymptotes; 1.15 Connecting Limits at Infinity and Horizontal Asymptotes; 1.16 Working with the Intermediate Value Theorem (IVT)"],
+      ["Unit 2: Differentiation: Definition and Fundamental Properties · 10–15% exam weighting","2.1 Defining Average and Instantaneous Rates of Change at a Point; 2.2 Defining the Derivative of a Function and Using Derivative Notation; 2.3 Estimating Derivatives of a Function at a Point; 2.4 Connecting Differentiability and Continuity: Determining When Derivatives Do and Do Not Exist; 2.5 Applying the Power Rule; 2.6 Derivative Rules: Constant, Sum, Difference, and Constant Multiple; 2.7 Derivatives of cos x, sin x, eˣ, and ln x; 2.8 The Product Rule; 2.9 The Quotient Rule; 2.10 Finding the Derivatives of Tangent, Cotangent, Secant, and/or Cosecant Functions"],
+      ["Unit 3: Differentiation: Composite, Implicit, and Inverse Functions · 5–10% exam weighting","3.1 The Chain Rule; 3.2 Implicit Differentiation; 3.3 Differentiating Inverse Functions; 3.4 Differentiating Inverse Trigonometric Functions; 3.5 Selecting Procedures for Calculating Derivatives; 3.6 Calculating Higher-Order Derivatives"],
+      ["Unit 4: Contextual Applications of Differentiation · 10–15% exam weighting","4.1 Interpreting the Meaning of the Derivative in Context; 4.2 Straight-Line Motion: Connecting Position, Velocity, and Acceleration; 4.3 Rates of Change in Applied Contexts Other Than Motion; 4.4 Introduction to Related Rates; 4.5 Solving Related Rates Problems; 4.6 Approximating Values of a Function Using Local Linearity and Linearization; 4.7 Using L’Hospital’s Rule for Determining Limits of Indeterminate Forms"],
+      ["Unit 5: Analytical Applications of Differentiation · 15–20% exam weighting","5.1 Using the Mean Value Theorem; 5.2 Extreme Value Theorem, Global Versus Local Extrema, and Critical Points; 5.3 Determining Intervals on Which a Function Is Increasing or Decreasing; 5.4 Using the First Derivative Test to Determine Relative (Local) Extrema; 5.5 Using the Candidates Test to Determine Absolute (Global) Extrema; 5.6 Determining Concavity of Functions over Their Domains; 5.7 Using the Second Derivative Test to Determine Extrema; 5.8 Sketching Graphs of Functions and Their Derivatives; 5.9 Connecting a Function, Its First Derivative, and Its Second Derivative; 5.10 Introduction to Optimization Problems; 5.11 Solving Optimization Problems; 5.12 Exploring Behaviors of Implicit Relations"],
+      ["Unit 6: Integration and Accumulation of Change · 15–20% exam weighting","6.1 Exploring Accumulations of Change; 6.2 Approximating Areas with Riemann Sums; 6.3 Riemann Sums, Summation Notation, and Definite Integral Notation; 6.4 The Fundamental Theorem of Calculus and Accumulation Functions; 6.5 Interpreting the Behavior of Accumulation Functions Involving Area; 6.6 Applying Properties of Definite Integrals; 6.7 The Fundamental Theorem of Calculus and Definite Integrals; 6.8 Finding Antiderivatives and Indefinite Integrals: Basic Rules and Notation; 6.9 Integrating Using Substitution; 6.10 Integrating Functions Using Long Division and Completing the Square; 6.14 Selecting Techniques for Antidifferentiation"],
+      ["Unit 7: Differential Equations · 5–10% exam weighting","7.1 Modeling Situations with Differential Equations; 7.2 Verifying Solutions for Differential Equations; 7.3 Sketching Slope Fields; 7.4 Reasoning Using Slope Fields; 7.6 Finding General Solutions Using Separation of Variables; 7.7 Finding Particular Solutions Using Initial Conditions and Separation of Variables; 7.8 Exponential Models with Differential Equations"],
+      ["Unit 8: Applications of Integration · 10–15% exam weighting","8.1 Finding the Average Value of a Function on an Interval; 8.2 Connecting Position, Velocity, and Acceleration of Functions Using Integrals; 8.3 Using Accumulation Functions and Definite Integrals in Applied Contexts; 8.4 Finding the Area Between Curves Expressed as Functions of x; 8.5 Finding the Area Between Curves Expressed as Functions of y; 8.6 Finding the Area Between Curves That Intersect at More Than Two Points; 8.7 Volumes with Cross Sections: Squares and Rectangles; 8.8 Volumes with Cross Sections: Triangles and Semicircles; 8.9 Volume with Disc Method: Revolving Around the x- or y-Axis; 8.10 Volume with Disc Method: Revolving Around Other Axes; 8.11 Volume with Washer Method: Revolving Around the x- or y-Axis; 8.12 Volume with Washer Method: Revolving Around Other Axes"]
+    ],
+    "AP Calculus BC":[
+      ["Unit 1: Limits and Continuity · 5–10% exam weighting","1.1 Introducing Calculus: Can Change Occur at an Instant?; 1.2 Defining Limits and Using Limit Notation; 1.3 Estimating Limit Values from Graphs; 1.4 Estimating Limit Values from Tables; 1.5 Determining Limits Using Algebraic Properties of Limits; 1.6 Determining Limits Using Algebraic Manipulation; 1.7 Selecting Procedures for Determining Limits; 1.8 Determining Limits Using the Squeeze Theorem; 1.9 Connecting Multiple Representations of Limits; 1.10 Exploring Types of Discontinuities; 1.11 Defining Continuity at a Point; 1.12 Confirming Continuity over an Interval; 1.13 Removing Discontinuities; 1.14 Connecting Infinite Limits and Vertical Asymptotes; 1.15 Connecting Limits at Infinity and Horizontal Asymptotes; 1.16 Working with the Intermediate Value Theorem (IVT)"],
+      ["Unit 2: Differentiation: Definition and Fundamental Properties · 5–10% exam weighting","2.1 Defining Average and Instantaneous Rates of Change at a Point; 2.2 Defining the Derivative of a Function and Using Derivative Notation; 2.3 Estimating Derivatives of a Function at a Point; 2.4 Connecting Differentiability and Continuity: Determining When Derivatives Do and Do Not Exist; 2.5 Applying the Power Rule; 2.6 Derivative Rules: Constant, Sum, Difference, and Constant Multiple; 2.7 Derivatives of cos x, sin x, eˣ, and ln x; 2.8 The Product Rule; 2.9 The Quotient Rule; 2.10 Finding the Derivatives of Tangent, Cotangent, Secant, and/or Cosecant Functions"],
+      ["Unit 3: Differentiation: Composite, Implicit, and Inverse Functions · 5–10% exam weighting","3.1 The Chain Rule; 3.2 Implicit Differentiation; 3.3 Differentiating Inverse Functions; 3.4 Differentiating Inverse Trigonometric Functions; 3.5 Selecting Procedures for Calculating Derivatives; 3.6 Calculating Higher-Order Derivatives"],
+      ["Unit 4: Contextual Applications of Differentiation · 5–10% exam weighting","4.1 Interpreting the Meaning of the Derivative in Context; 4.2 Straight-Line Motion: Connecting Position, Velocity, and Acceleration; 4.3 Rates of Change in Applied Contexts Other Than Motion; 4.4 Introduction to Related Rates; 4.5 Solving Related Rates Problems; 4.6 Approximating Values of a Function Using Local Linearity and Linearization; 4.7 Using L’Hospital’s Rule for Determining Limits of Indeterminate Forms"],
+      ["Unit 5: Analytical Applications of Differentiation · 10–15% exam weighting","5.1 Using the Mean Value Theorem; 5.2 Extreme Value Theorem, Global Versus Local Extrema, and Critical Points; 5.3 Determining Intervals on Which a Function Is Increasing or Decreasing; 5.4 Using the First Derivative Test to Determine Relative (Local) Extrema; 5.5 Using the Candidates Test to Determine Absolute (Global) Extrema; 5.6 Determining Concavity of Functions over Their Domains; 5.7 Using the Second Derivative Test to Determine Extrema; 5.8 Sketching Graphs of Functions and Their Derivatives; 5.9 Connecting a Function, Its First Derivative, and Its Second Derivative; 5.10 Introduction to Optimization Problems; 5.11 Solving Optimization Problems; 5.12 Exploring Behaviors of Implicit Relations"],
+      ["Unit 6: Integration and Accumulation of Change · 15–20% exam weighting","6.1 Exploring Accumulations of Change; 6.2 Approximating Areas with Riemann Sums; 6.3 Riemann Sums, Summation Notation, and Definite Integral Notation; 6.4 The Fundamental Theorem of Calculus and Accumulation Functions; 6.5 Interpreting the Behavior of Accumulation Functions Involving Area; 6.6 Applying Properties of Definite Integrals; 6.7 The Fundamental Theorem of Calculus and Definite Integrals; 6.8 Finding Antiderivatives and Indefinite Integrals: Basic Rules and Notation; 6.9 Integrating Using Substitution; 6.10 Integrating Functions Using Long Division and Completing the Square; 6.11 Integrating Using Integration by Parts (BC ONLY); 6.12 Using Linear Partial Fractions (BC ONLY); 6.13 Evaluating Improper Integrals (BC ONLY); 6.14 Selecting Techniques for Antidifferentiation"],
+      ["Unit 7: Differential Equations · 5–10% exam weighting","7.1 Modeling Situations with Differential Equations; 7.2 Verifying Solutions for Differential Equations; 7.3 Sketching Slope Fields; 7.4 Reasoning Using Slope Fields; 7.5 Approximating Solutions Using Euler’s Method (BC ONLY); 7.6 Finding General Solutions Using Separation of Variables; 7.7 Finding Particular Solutions Using Initial Conditions and Separation of Variables; 7.8 Exponential Models with Differential Equations; 7.9 Logistic Models with Differential Equations (BC ONLY)"],
+      ["Unit 8: Applications of Integration · 5–10% exam weighting","8.1 Finding the Average Value of a Function on an Interval; 8.2 Connecting Position, Velocity, and Acceleration of Functions Using Integrals; 8.3 Using Accumulation Functions and Definite Integrals in Applied Contexts; 8.4 Finding the Area Between Curves Expressed as Functions of x; 8.5 Finding the Area Between Curves Expressed as Functions of y; 8.6 Finding the Area Between Curves That Intersect at More Than Two Points; 8.7 Volumes with Cross Sections: Squares and Rectangles; 8.8 Volumes with Cross Sections: Triangles and Semicircles; 8.9 Volume with Disc Method: Revolving Around the x- or y-Axis; 8.10 Volume with Disc Method: Revolving Around Other Axes; 8.11 Volume with Washer Method: Revolving Around the x- or y-Axis; 8.12 Volume with Washer Method: Revolving Around Other Axes; 8.13 The Arc Length of a Smooth, Planar Curve and Distance Traveled (BC ONLY)"],
+      ["Unit 9: Parametric Equations, Polar Coordinates, and Vector-Valued Functions · 10–15% exam weighting · BC ONLY","9.1 Defining and Differentiating Parametric Equations; 9.2 Second Derivatives of Parametric Equations; 9.3 Finding Arc Lengths of Curves Given by Parametric Equations; 9.4 Defining and Differentiating Vector-Valued Functions; 9.5 Integrating Vector-Valued Functions; 9.6 Solving Motion Problems Using Parametric and Vector-Valued Functions; 9.7 Defining Polar Coordinates and Differentiating in Polar Form; 9.8 Find the Area of a Polar Region or the Area Bounded by a Single Polar Curve; 9.9 Finding the Area of the Region Bounded by Two Polar Curves"],
+      ["Unit 10: Infinite Sequences and Series · 15–20% exam weighting · BC ONLY","10.1 Defining Convergent and Divergent Infinite Series; 10.2 Working with Geometric Series; 10.3 The nth Term Test for Divergence; 10.4 Integral Test for Convergence; 10.5 Harmonic Series and p-Series; 10.6 Comparison Tests for Convergence; 10.7 Alternating Series Test for Convergence; 10.8 Ratio Test for Convergence; 10.9 Determining Absolute or Conditional Convergence; 10.10 Alternating Series Error Bound; 10.11 Finding Taylor Polynomial Approximations of Functions; 10.12 Lagrange Error Bound; 10.13 Radius and Interval of Convergence of Power Series; 10.14 Finding Taylor or Maclaurin Series for a Function; 10.15 Representing Functions as Power Series"]
+    ],
+    "AP Statistics":[["Unit 1: Exploring One-Variable Data","Distributions, center, spread and graphical summaries"],["Unit 2: Exploring Two-Variable Data","Scatterplots, correlation and regression"],["Unit 3: Collecting Data","Sampling, experiments, bias and study design"],["Unit 4: Probability, Random Variables, and Probability Distributions","Probability rules and random variables"],["Unit 5: Sampling Distributions","Sampling variability and the central limit theorem"],["Unit 6: Inference for Categorical Data—Proportions","Confidence intervals and significance tests for proportions"],["Unit 7: Inference for Quantitative Data—Means","t procedures for means"],["Unit 8: Inference for Categorical Data—Chi-Square","Goodness of fit and association"],["Unit 9: Inference for Quantitative Data—Slopes","Regression inference"]]
+  };
+  var OFFICIAL_LINKS={
+    "CBSE / NCERT":"https://cbseacademic.nic.in/curriculum_2027.html",
+    "US Common Core":"https://www.thecorestandards.org/Math/",
+    "College Board AP":"https://apcentral.collegeboard.org/courses",
+    "IB MYP":"https://www.ibo.org/programmes/middle-years-programme/curriculum/",
+    "IB DP":"https://www.ibo.org/programmes/diploma-programme/curriculum/mathematics/",
+    "British Columbia":"https://curriculum.gov.bc.ca/curriculum/mathematics",
+    "SAT / PSAT":"https://satsuite.collegeboard.org/practice/content-domains",
+    "ACT":"https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/description-of-math-test.html"
+  };
+  function guideFromUnits(title,board,units,notice){
+    return {title:title,sub:board+" · "+notice,domains:units.map(function(u){
+      var topics=(AP_DETAIL[title]&&u[1].indexOf("CED topics:")!==0)?u[1].split(/;\s*/):[u[1]];
+      return {n:u[0],i:topics.concat(["Learning objective: explain concepts, represent relationships, solve unfamiliar problems and justify conclusions.","Assessment: short diagnostic, guided practice, application problems and a unit mastery check."])};
+    })};
+  }
+  function boardOptions(key){
+    if(AP_DETAIL[key])return ["College Board AP"];
+    if(key==="SAT Math"||key==="PSAT Math")return ["SAT / PSAT"];
+    if(key==="ACT Math")return ["ACT"];
+    if(key.indexOf("Math ")===0||key==="Pre-Algebra"||key.indexOf("Algebra")===0||key==="Geometry"||key==="Trigonometry"||key.indexOf("Precalculus")===0)return ["US Common Core","CBSE / NCERT","IB MYP","IB DP","British Columbia"];
+    return ["University / competition"];
+  }
+  function boardCourse(key,board,level){
+    if(board==="College Board AP"&&AP_DETAIL[key])return guideFromUnits(key,board,AP_DETAIL[key],"College Board unit framework; assessment practice is adapted to the course");
+    if(BOARD_GUIDES[board]){
+      var choices=BOARD_GUIDES[board],selected=choices[level]||choices[Object.keys(choices)[0]];
+      return guideFromUnits(level,board,selected,"Original instructional outline; verify the school’s current subject guide and sequence");
+    }
+    if(board==="SAT / PSAT")return guideFromUnits(key,board,[
+      ["Algebra","Linear equations, systems, inequalities and linear functions"],
+      ["Advanced Math","Nonlinear functions, quadratics, polynomials, rational and radical expressions"],
+      ["Problem-Solving and Data Analysis","Ratios, percentages, statistics, probability and inference"],
+      ["Geometry and Trigonometry","Area, volume, lines, angles, triangles, circles and right-triangle trigonometry (as applicable to the exam)"]
+    ],"College Board mathematics content domains");
+    if(board==="ACT")return guideFromUnits(key,board,[
+      ["Preparing for Higher Math","Number and quantity, algebra, functions, geometry, statistics and probability"],
+      ["Integrating Essential Skills","Rates, proportions, percentages, measurement and multistep problems"],
+      ["Modeling","Interpret, evaluate and improve mathematical models"]
+    ],"ACT mathematics reporting categories; confirm current test blueprint");
+    return COURSES[key];
+  }
   document.querySelectorAll('.subject li').forEach(function(li){var k=li.textContent.trim();if(COURSES[k]&&!li.classList.contains('has')){li.className='has';li.textContent='';var b=document.createElement('button');b.type='button';b.setAttribute('data-course',k);b.textContent=k;li.appendChild(b)}});
   var d=document.getElementById("cur"),body=document.getElementById("cur-body");
   function el(t,txt,cls){var e=document.createElement(t);if(txt)e.textContent=txt;if(cls)e.className=cls;return e}
   function open(key){
-    var c=COURSES[key];if(!c||!d.showModal)return;
-    document.getElementById("cur-title").textContent=(c.title||key)+": curriculum";
-    document.getElementById("cur-sub").textContent=c.sub||"Typical topics, adapted to each student’s school, textbook or exam board";
+    var base=COURSES[key];if(!base||!d.showModal)return;
+    document.getElementById("cur-title").textContent=(base.title||key)+": curriculum";
     body.textContent="";
-    c.domains.forEach(function(dm){
-      var h=el("h4",dm.n);if(dm.c)h.appendChild(el("small",dm.c));body.appendChild(h);
-      var ul=el("ul");
-      dm.i.forEach(function(s){var li=el("li");if(typeof s==="string"){li.className="plain";li.textContent=s}else{li.appendChild(el("code",s[0]));li.appendChild(el("span",s[1]))}ul.appendChild(li)});
-      body.appendChild(ul);
-    });
-    var foot=el("div","","cur-foot"),a=el("a","Book a free trial lesson","btn");a.href="#contact";
-    a.addEventListener("click",function(){d.close()});foot.appendChild(a);body.appendChild(foot);
-    d.showModal();body.scrollTop=0;
+    var control=el("div","","curriculum-controls");
+    var opts=boardOptions(key);
+    var boardLabel=el("label","Curriculum board: ");
+    var boardSelect=el("select");
+    opts.forEach(function(o){var op=el("option",o);op.value=o;boardSelect.appendChild(op)});
+    boardLabel.appendChild(boardSelect);control.appendChild(boardLabel);
+    var levelLabel=el("label"," Grade / pathway: ");
+    var levelSelect=el("select");levelLabel.appendChild(levelSelect);control.appendChild(levelLabel);
+    body.appendChild(control);
+    var content=el("div");body.appendChild(content);
+    function refreshLevels(){
+      levelSelect.textContent="";
+      var levels=BOARD_GUIDES[boardSelect.value]?Object.keys(BOARD_GUIDES[boardSelect.value]):[];
+      levels.forEach(function(o){var op=el("option",o);op.value=o;levelSelect.appendChild(op)});
+      var m=key.match(/(?:Math )?(6|7|8|9|10|11|12)/);
+      if(m){var target=levels.find(function(o){return o==="Class "+m[1]||o.indexOf("Grade "+m[1])===0});if(target)levelSelect.value=target}
+      else if(boardSelect.value==="CBSE / NCERT"){levelSelect.value=/Precalculus|Trigonometry|Algebra 2/.test(key)?"Class 11":"Class 9"}
+      else if(boardSelect.value==="British Columbia"){levelSelect.value=/Precalculus|Trigonometry|Algebra 2/.test(key)?"Pre-Calculus 11–12":"Mathematics 10"}
+      levelLabel.hidden=!levels.length||boardSelect.value==="College Board AP";
+      render();
+    }
+    function render(){
+      var board=boardSelect.value,c=boardCourse(key,board,levelSelect.value);
+      document.getElementById("cur-sub").textContent=c.sub||"Instructor-designed course outline";
+      content.textContent="";
+      c.domains.forEach(function(dm){
+        var section=el("section","","curriculum-unit");
+        var h=el("h4",dm.n);if(dm.c)h.appendChild(el("small",dm.c));section.appendChild(h);
+        var ul=el("ul");
+        dm.i.forEach(function(item){var li=el("li");if(typeof item==="string"){li.className="plain";li.textContent=item}else{li.appendChild(el("code",item[0]));li.appendChild(el("span",item[1]))}ul.appendChild(li)});
+        section.appendChild(ul);content.appendChild(section);
+      });
+      var note=el("p","Curriculum guidance is independently prepared by Satya Academy. School pacing, course selection and assessment requirements can vary. This is not an official board publication.","curriculum-note");content.appendChild(note);
+      if(OFFICIAL_LINKS[board]){var link=el("a","View official curriculum source");link.href=OFFICIAL_LINKS[board];link.target="_blank";link.rel="noopener noreferrer";content.appendChild(link)}
+      var foot=el("div","","cur-foot"),a=el("a","Book a free trial lesson","btn");a.href="#contact";
+      a.addEventListener("click",function(){d.close()});foot.appendChild(a);content.appendChild(foot);
+    }
+    boardSelect.addEventListener("change",refreshLevels);
+    levelSelect.addEventListener("change",render);
+    refreshLevels();d.showModal();body.scrollTop=0;
   }
   document.querySelectorAll("[data-course]").forEach(function(b){b.addEventListener("click",function(){open(b.textContent.trim())})});
   document.getElementById("cur-close").addEventListener("click",function(){d.close()});
   d.addEventListener("click",function(e){if(e.target===d)d.close()});
 })();
 </script>
+
+
 <script>
 (function(){
-  var f=document.getElementById('fb');if(!f)return;
-  var st=document.getElementById('fb-status'),E=f.elements;
-  function msg(){return 'Feedback for Satya Academy\nName: '+E.name.value.trim()+'\nI am a: '+E.role.value+'\nCourse: '+E.course.value.trim()+'\nRating: '+E.rating.value+'\nFeedback: '+E.text.value.trim()+'\nOK to publish on the website: '+(E.ok.checked?'Yes':'No')}
-  function send(kind){
-    if(!E.name.value.trim()||!E.text.value.trim()){st.textContent='Please add your name and your feedback first.';return}
-    var m=msg();
-    if(kind==='wa'){window.open('https://wa.me/919848383468?text='+encodeURIComponent(m),'_blank','noopener')}
-    else{window.location.href='mailto:satya@satyaacademy.org?subject='+encodeURIComponent('Feedback for Satya Academy')+'&body='+encodeURIComponent(m)}
-    st.textContent='Thank you. Your feedback is ready to send.';
-  }
-  f.querySelectorAll('[data-send]').forEach(function(b){b.addEventListener('click',function(){send(b.getAttribute('data-send'))})});
+  "use strict";
+  var card=document.querySelector(".daily-motivation-card");
+  if(!card)return;
+  var monthFiles=["january","february","march","april","may","june","july","august","september","october","november","december"];
+  fetch("/data/daily-motivation/"+monthFiles[new Date().getMonth()]+".json",{cache:"no-cache"})
+    .then(function(response){if(!response.ok)throw new Error("Motivation library unavailable");return response.json()})
+    .then(function(data){
+      if(!data||!Array.isArray(data.entries)||!data.entries.length)throw new Error("Invalid motivation library");
+      var today=new Date(),entry=data.entries.find(function(item){return Number(item.day_of_month)===today.getDate()})||data.entries[0];
+      document.getElementById("daily-motivation-day").textContent="DAY "+String(entry.day).padStart(3,"0")+" · "+entry.month.toUpperCase();
+      document.getElementById("daily-motivation-title").textContent=entry.theme;
+      var quote=document.getElementById("daily-motivation-quote");
+      quote.textContent="“"+entry.motivation+"”";
+      quote.classList.remove("daily-motivation-loading");
+      document.getElementById("daily-motivation-tip").textContent=entry.learning_tip;
+      document.getElementById("daily-motivation-challenge").textContent=entry.daily_challenge;
+      document.getElementById("daily-motivation-theme").textContent=entry.theme_description||entry.theme;
+      document.getElementById("daily-motivation-affirmation").textContent=entry.affirmation;
+      card.setAttribute("aria-busy","false");
+    })
+    .catch(function(){
+      document.getElementById("daily-motivation-quote").textContent="Every expert was once a beginner. Keep learning, keep growing, and never stop trying.";
+      document.getElementById("daily-motivation-tip").textContent="Set one achievable learning goal and take the first step.";
+      document.getElementById("daily-motivation-challenge").textContent="Spend 15 focused minutes practising something you are learning.";
+      document.getElementById("daily-motivation-theme").textContent="Fresh Starts & New Goals";
+      document.getElementById("daily-motivation-affirmation").textContent="I can learn and improve one step at a time.";
+      document.getElementById("daily-motivation-day").textContent="Daily inspiration";
+      card.setAttribute("aria-busy","false");
+    });
 })();
 </script>
 
-
-\n</body>
+</body>
 </html>
