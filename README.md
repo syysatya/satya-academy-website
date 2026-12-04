@@ -6,6 +6,7 @@ This repository uses **Cloudflare Workers only** for the website, the enquiry AP
 | What | Where |
 |---|---|
 | Public website pages | `public/` (this is the ONLY place to edit pages) |
+| Math tools (menu + pages) | `public/data/math-tools.json` (the list), `public/tools/<subject>/` (the pages), `public/tools.js` (builds the menu). See `docs/ADDING-A-MATH-TOOL.md` |
 | Student login / teacher dashboard / student portal | `public/login.html`, `public/teacher.html`, `public/portal.html` |
 | Shared page styles and helpers | `public/app.css`, `public/app.js` |
 | Server code (API) | `cloudflare/worker.ts` (trial form, feedback) and `cloudflare/platform.ts` (login, courses, homework, files) |
