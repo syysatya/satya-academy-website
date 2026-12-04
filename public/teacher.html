@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher dashboard | Satya Academy</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/app.css"></head>
+<body>
+<header class="topbar"><a class="brand" href="/teacher">Satya Academy</a><span class="who" id="who"></span>
+<button class="btn secondary small" id="chpw" type="button">Change password</button><button class="btn secondary small" id="out" type="button">Log out</button></header>
+<main class="wrap" id="main"><p class="muted">Loading…</p></main>
+<script src="/app.js"></script>
+<script>
+let tab = "students", openCourse = null, lessonDraft = null, hwDraft = null;
+
+function setTab(name) { tab = name; openCourse = null; render(); }
+async function render() {
+  const main = $("#main");
+  let pending = 0;
+  try { pending = (await api("/api/admin/submissions")).submissions.length; } catch (e) { if (e.status === 401) return location.href = "/login"; }
+  main.innerHTML = `<div class="tabs" role="tablist">
+    <button role="tab" aria-selected="${tab === "students"}" data-tab="students">Students</button>
+    <button role="tab" aria-selected="${tab === "courses"}" data-tab="courses">Courses</button>
+    <button role="tab" aria-selected="${tab === "marking"}" data-tab="marking">Homework to mark${pending ? `<span class="badge">${pending}</span>` : ""}</button></div><div id="view"></div>`;
+  main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+  if (tab === "students") await viewStudents();
+  else if (tab === "courses") await (openCourse ? viewCourse(openCourse) : viewCourses());
+  else await viewMarking();
+}
+async function guarded(button, fn) {
+  if (button) button.disabled = true;
+  try { await fn(); } catch (e) { toast(e.message, true); } finally { if (button) button.disabled = false; }
+}
+
+// ---------- Students ----------
+async function viewStudents() {
+  const { students } = await api("/api/admin/students");
+  $("#view").innerHTML = `<h1>Students</h1>
+  <div class="card"><h2 style="margin-top:0">Add a student</h2><form id="addstu">
+    <div class="row"><div><label for="s-name">Student's name</label><input id="s-name" required></div>
+    <div><label for="s-user">Username</label><input id="s-user" autocapitalize="none" placeholder="e.g. aarav.k" required></div>
+    <div><label for="s-pass">Temporary password</label><input id="s-pass" value="${randomPassword()}" required></div></div>
+    <p class="hint">Write the username and temporary password down or send them on WhatsApp. The student must choose their own password at first login.</p>
+    <div class="actions"><button class="btn" type="submit">Add student</button></div></form></div>
+  <div class="card tablewrap">${students.length ? `<table><thead><tr><th>Name</th><th>Username</th><th>Courses</th><th>Last login</th><th>Actions</th></tr></thead><tbody>
+  ${students.map((s) => `<tr><td>${esc(s.displayName)} ${s.active ? "" : '<span class="chip bad">Switched off</span>'}</td><td>${esc(s.username)}</td><td>${s.courseCount}</td><td>${esc(formatDate(s.lastLoginAt)) || '<span class="muted">never</span>'}</td>
+  <td><div class="actions" style="margin:0"><button class="btn secondary small" data-prog="${s.id}">Progress</button><button class="btn secondary small" data-reset="${s.id}" data-name="${esc(s.displayName)}">Reset password</button>
+  <button class="btn ${s.active ? "danger" : "secondary"} small" data-active="${s.id}" data-on="${s.active ? 0 : 1}">${s.active ? "Switch off" : "Switch on"}</button></div></td></tr>`).join("")}</tbody></table>` : '<p class="muted">No students yet. Add your first student above.</p>'}</div><div id="progress"></div>`;
+  $("#addstu").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
+    const password = $("#s-pass").value;
+    await api("/api/admin/students", { json: { displayName: $("#s-name").value, username: $("#s-user").value.trim(), password } });
+    alert("Student added.\n\nUsername: " + $("#s-user").value.trim().toLowerCase() + "\nTemporary password: " + password + "\n\nShare these with the student now. The password is not shown again.");
+    render();
+  }); });
+  document.querySelectorAll("[data-reset]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    const pw = prompt("Temporary password for " + b.dataset.name + " (at least 8 characters):", randomPassword());
+    if (!pw) return;
+    await api("/api/admin/students/" + b.dataset.reset + "/reset-password", { json: { password: pw } });
+    alert("Password reset.\n\nTemporary password: " + pw + "\n\nThe student will choose a new one at next login.");
+  })));
+  document.querySelectorAll("[data-active]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    if (b.dataset.on === "0" && !confirm("Switch off this student's login? They will be logged out. Their work is kept.")) return;
+    await api("/api/admin/students/" + b.dataset.active + "/active", { json: { active: b.dataset.on === "1" } });
+    render();
+  })));
+  document.querySelectorAll("[data-prog]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    const d = await api("/api/admin/students/" + b.dataset.prog + "/progress");
+    $("#progress").innerHTML = `<div class="card"><h2 style="margin-top:0">${esc(d.student.displayName)}: progress</h2>` + (d.courses.length ? d.courses.map((c) => {
+      const pct = c.lessonsTotal ? Math.round((100 * c.lessonsDone) / c.lessonsTotal) : 0;
+      return `<div class="lesson"><h3>${esc(c.title)}</h3><div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
+      <p class="muted">${c.lessonsDone} of ${c.lessonsTotal} lessons done (${pct}%). Homework: ${c.homeworkSubmitted} of ${c.homeworkTotal} handed in, ${c.homeworkGraded} marked.</p></div>`;
+    }).join("") : '<p class="muted">Not enrolled in any course yet.</p>') + "</div>";
+    $("#progress").scrollIntoView({ behavior: "smooth" });
+  })));
+}
+
+// ---------- Courses ----------
+async function viewCourses() {
+  const { courses } = await api("/api/admin/courses");
+  $("#view").innerHTML = `<h1>Courses</h1>
+  <div class="card"><h2 style="margin-top:0">New course</h2><form id="addcourse"><div class="row"><div><label for="c-title">Course title</label><input id="c-title" placeholder="e.g. Algebra 1" required></div>
+  <div><label for="c-grade">Grade or level</label><input id="c-grade" placeholder="e.g. Grade 8"></div></div>
+  <label for="c-desc">Short description</label><textarea id="c-desc"></textarea><div class="actions"><button class="btn" type="submit">Create course</button></div></form></div>
+  ${courses.length ? `<div class="grid">${courses.map((c) => `<button class="card coursecard" data-open="${c.id}"><h3>${esc(c.title)}</h3><p class="muted" style="margin:.2rem 0">${esc(c.grade)}</p>
+  <p style="margin:.4rem 0">${c.lessonCount} lessons · ${c.studentCount} students</p>${c.published ? '<span class="chip ok">Visible to students</span>' : '<span class="chip warn">Draft (hidden)</span>'}</button>`).join("")}</div>` : '<p class="muted">No courses yet. Create your first course above.</p>'}`;
+  $("#addcourse").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
+    const r = await api("/api/admin/courses", { json: { title: $("#c-title").value, grade: $("#c-grade").value, description: $("#c-desc").value } });
+    openCourse = r.id; lessonDraft = null; hwDraft = null; render();
+  }); });
+  document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { openCourse = Number(b.dataset.open); lessonDraft = null; hwDraft = null; render(); }));
+}
+
+function uploadControl(id, draft) {
+  return `<label for="${id}">Attach a PDF or image (optional)</label><input id="${id}" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">
+  <p class="hint" id="${id}-state">${draft.fileKey ? "Attached: " + esc(draft.fileName) + " (choose another file to replace it)" : "Up to 25 MB."}</p>`;
+}
+function wireUpload(id, draft) {
+  $("#" + id).addEventListener("change", async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    $("#" + id + "-state").textContent = "Uploading…";
+    try {
+      const form = new FormData(); form.append("file", file);
+      const r = await api("/api/admin/upload", { form });
+      draft.fileKey = r.key; draft.fileName = r.name;
+      $("#" + id + "-state").textContent = "Attached: " + r.name;
+    } catch (err) { $("#" + id + "-state").textContent = ""; toast(err.message, true); e.target.value = ""; }
+  });
+}
+
+async function viewCourse(id) {
+  const d = await api("/api/admin/courses/" + id);
+  const { students } = await api("/api/admin/students");
+  const enrolled = new Set(d.students.map((s) => s.id));
+  const lesson = lessonDraft || { id: null, title: "", content: "", videoUrl: "", fileKey: "", fileName: "", published: 1 };
+  const hw = hwDraft || { title: "", instructions: "", dueDate: "", maxScore: 10, fileKey: "", fileName: "" };
+  const c = d.course;
+  $("#view").innerHTML = `<p><button class="btn secondary small" id="back" type="button">← All courses</button></p><h1>${esc(c.title)}</h1>
+  <div class="card"><h2 style="margin-top:0">Course details</h2><form id="cform"><div class="row"><div><label for="e-title">Title</label><input id="e-title" value="${esc(c.title)}" required></div>
+  <div><label for="e-grade">Grade or level</label><input id="e-grade" value="${esc(c.grade)}"></div></div>
+  <label for="e-desc">Description</label><textarea id="e-desc">${esc(c.description)}</textarea>
+  <label><input type="checkbox" id="e-pub" ${c.published ? "checked" : ""}>Visible to enrolled students</label><p class="hint">Keep this off while you are still adding lessons. Students only see published courses.</p>
+  <div class="actions"><button class="btn" type="submit">Save details</button><button class="btn danger" type="button" id="delcourse">Delete course</button></div></form></div>
+
+  <h2>Lessons</h2><div class="card">${d.lessons.length ? d.lessons.map((l) => `<div class="lesson"><h3>${l.position}. ${esc(l.title)} ${l.published ? "" : '<span class="chip warn">Hidden</span>'}</h3>
+  <div class="linkrow">${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">${esc(l.fileName || "File")}</a>` : ""}${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener">Video</a>` : ""}</div>
+  <div class="actions" style="margin-top:.3rem"><button class="btn secondary small" data-editlesson="${l.id}">Edit</button><button class="btn danger small" data-dellesson="${l.id}">Delete</button></div></div>`).join("") : '<p class="muted">No lessons yet. Add the first one below.</p>'}</div>
+  <div class="card"><h2 style="margin-top:0">${lesson.id ? "Edit lesson" : "Add a lesson"}</h2><form id="lform">
+  <div class="row"><div><label for="l-title">Lesson title</label><input id="l-title" value="${esc(lesson.title)}" required></div>
+  ${lesson.id ? `<div><label for="l-pos">Order number</label><input id="l-pos" type="number" min="1" value="${d.lessons.find((x) => x.id === lesson.id)?.position || 1}"></div>` : ""}</div>
+  <label for="l-content">Notes for students (optional)</label><textarea id="l-content">${esc(lesson.content)}</textarea>
+  <label for="l-video">Video link (optional, must start with https://)</label><input id="l-video" value="${esc(lesson.videoUrl)}" placeholder="https://www.youtube.com/watch?v=…">
+  ${uploadControl("l-file", lesson)}<label><input type="checkbox" id="l-pub" ${lesson.published ? "checked" : ""}>Show this lesson to students</label>
+  <div class="actions"><button class="btn" type="submit">${lesson.id ? "Save lesson" : "Add lesson"}</button>${lesson.id ? '<button class="btn secondary" type="button" id="lcancel">Cancel</button>' : ""}</div></form></div>
+
+  <h2>Homework</h2><div class="card">${d.assignments.length ? d.assignments.map((a) => `<div class="lesson"><h3>${esc(a.title)}</h3><p class="muted" style="margin:0">Out of ${a.maxScore}${a.dueDate ? ", due " + esc(a.dueDate) : ""}</p>
+  <div class="actions" style="margin-top:.3rem"><button class="btn danger small" data-delhw="${a.id}">Delete</button></div></div>`).join("") : '<p class="muted">No homework yet.</p>'}</div>
+  <div class="card"><h2 style="margin-top:0">Add homework</h2><form id="hform"><div class="row"><div><label for="h-title">Title</label><input id="h-title" value="${esc(hw.title)}" required></div>
+  <div><label for="h-due">Due date (optional)</label><input id="h-due" type="date" value="${esc(hw.dueDate)}"></div><div><label for="h-max">Maximum score</label><input id="h-max" type="number" min="1" max="1000" value="${hw.maxScore}"></div></div>
+  <label for="h-inst">Instructions</label><textarea id="h-inst">${esc(hw.instructions)}</textarea>${uploadControl("h-file", hw)}
+  <div class="actions"><button class="btn" type="submit">Add homework</button></div></form></div>
+
+  <h2>Students in this course</h2><div class="card">${d.students.length ? `<ul>${d.students.map((s) => `<li>${esc(s.displayName)} (${esc(s.username)}) <button class="btn danger small" data-unenroll="${s.id}">Remove</button></li>`).join("")}</ul>` : '<p class="muted">Nobody is enrolled yet.</p>'}
+  <form id="eform" class="row" style="align-items:end"><div><label for="e-stu">Enrol a student</label><select id="e-stu"><option value="">Choose a student…</option>${students.filter((s) => s.active && !enrolled.has(s.id)).map((s) => `<option value="${s.id}">${esc(s.displayName)} (${esc(s.username)})</option>`).join("")}</select></div>
+  <div><button class="btn" type="submit">Enrol</button></div></form></div>`;
+
+  wireUpload("l-file", lesson); wireUpload("h-file", hw);
+  $("#back").addEventListener("click", () => { openCourse = null; render(); });
+  $("#cform").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
+    await api("/api/admin/courses/" + id + "/update", { json: { title: $("#e-title").value, grade: $("#e-grade").value, description: $("#e-desc").value, published: $("#e-pub").checked } });
+    toast("Saved"); render();
+  }); });
+  $("#delcourse").addEventListener("click", () => guarded($("#delcourse"), async () => {
+    if (!confirm("Delete this course with all its lessons, homework, submissions and files? This cannot be undone.")) return;
+    await api("/api/admin/courses/" + id + "/delete", { json: {} }); openCourse = null; render();
+  }));
+  $("#lform").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
+    const body = { title: $("#l-title").value, content: $("#l-content").value, videoUrl: $("#l-video").value.trim(), fileKey: lesson.fileKey, fileName: lesson.fileName, published: $("#l-pub").checked };
+    if (lesson.id) { if ($("#l-pos")) body.position = Number($("#l-pos").value); await api("/api/admin/lessons/" + lesson.id + "/update", { json: body }); }
+    else await api("/api/admin/courses/" + id + "/lessons", { json: body });
+    lessonDraft = null; toast("Lesson saved"); render();
+  }); });
+  const lc = $("#lcancel"); if (lc) lc.addEventListener("click", () => { lessonDraft = null; render(); });
+  document.querySelectorAll("[data-editlesson]").forEach((b) => b.addEventListener("click", () => {
+    const l = d.lessons.find((x) => x.id === Number(b.dataset.editlesson));
+    lessonDraft = { id: l.id, title: l.title, content: l.content, videoUrl: l.videoUrl, fileKey: l.fileKey, fileName: l.fileName, published: l.published }; render(); scrollTo(0, document.body.scrollHeight / 3);
+  }));
+  document.querySelectorAll("[data-dellesson]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    if (!confirm("Delete this lesson and its file?")) return;
+    await api("/api/admin/lessons/" + b.dataset.dellesson + "/delete", { json: {} }); render();
+  })));
+  $("#hform").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
+    await api("/api/admin/courses/" + id + "/assignments", { json: { title: $("#h-title").value, instructions: $("#h-inst").value, dueDate: $("#h-due").value, maxScore: Number($("#h-max").value), fileKey: hw.fileKey, fileName: hw.fileName } });
+    hwDraft = null; toast("Homework added"); render();
+  }); });
+  document.querySelectorAll("[data-delhw]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    if (!confirm("Delete this homework and all submissions for it?")) return;
+    await api("/api/admin/assignments/" + b.dataset.delhw + "/delete", { json: {} }); render();
+  })));
+  $("#eform").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
+    if (!$("#e-stu").value) return toast("Choose a student first.", true);
+    await api("/api/admin/courses/" + id + "/enroll", { json: { userId: Number($("#e-stu").value) } }); render();
+  }); });
+  document.querySelectorAll("[data-unenroll]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    if (!confirm("Remove this student from the course? Their progress is kept if you enrol them again.")) return;
+    await api("/api/admin/courses/" + id + "/unenroll", { json: { userId: Number(b.dataset.unenroll) } }); render();
+  })));
+}
+
+// ---------- Marking ----------
+let showMarked = false;
+async function viewMarking() {
+  const { submissions } = await api("/api/admin/submissions" + (showMarked ? "?status=all" : ""));
+  $("#view").innerHTML = `<h1>Homework to mark</h1><p><label style="display:inline"><input type="checkbox" id="showall" ${showMarked ? "checked" : ""}>Also show homework I have already marked</label></p>
+  ${submissions.length ? submissions.map((s) => `<div class="card"><h3>${esc(s.studentName)}: ${esc(s.assignmentTitle)}</h3><p class="muted" style="margin:0">${esc(s.courseTitle)} · handed in ${esc(s.submittedAt)} UTC</p>
+  ${s.textAnswer ? `<p class="pre">${esc(s.textAnswer)}</p>` : ""}${s.fileKey ? `<p><a href="${fileUrl(s.fileKey)}" target="_blank" rel="noopener">${esc(s.fileName || "Attached file")}</a></p>` : ""}
+  <form data-grade="${s.id}"><div class="row"><div><label for="sc-${s.id}">Score (out of ${s.maxScore})</label><input id="sc-${s.id}" type="number" min="0" max="${s.maxScore}" value="${s.score == null ? "" : s.score}" required></div></div>
+  <label for="fb-${s.id}">Feedback for the student</label><textarea id="fb-${s.id}">${esc(s.feedback)}</textarea>
+  <div class="actions"><button class="btn" type="submit">${s.gradedAt ? "Update mark" : "Save mark"}</button>${s.gradedAt ? '<span class="chip ok">Marked</span>' : ""}</div></form></div>`).join("") : '<p class="muted">Nothing waiting to be marked.</p>'}`;
+  $("#showall").addEventListener("change", (e) => { showMarked = e.target.checked; render(); });
+  document.querySelectorAll("[data-grade]").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
+    const id = f.dataset.grade;
+    await api("/api/admin/submissions/" + id + "/grade", { json: { score: Number($("#sc-" + id).value), feedback: $("#fb-" + id).value } });
+    toast("Mark saved"); render();
+  }); }));
+}
+
+(async () => {
+  const user = await requireUser("admin"); if (!user) return;
+  $("#who").textContent = user.displayName;
+  $("#out").addEventListener("click", logout);
+  $("#chpw").addEventListener("click", () => showPasswordForm($("#main"), false, render));
+  render();
+})();
+</script></body></html>

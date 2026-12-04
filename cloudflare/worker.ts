@@ -1,7 +1,11 @@
+import { handlePlatform } from "./platform";
+
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
+  FILES: R2Bucket;
   TURNSTILE_SECRET: string;
+  SETUP_TOKEN?: string;
   ALLOWED_ORIGIN?: string;
 }
 const allowedOrigins = ["https://satyaacademy.org", "https://www.satyaacademy.org"];
@@ -25,6 +29,9 @@ export default {
     const allowed=env.ALLOWED_ORIGIN||"https://satyaacademy.org";
     const originAllowed=!origin||origin===allowed||allowedOrigins.includes(origin);
     if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,service:"satya-academy-worker"},200,origin,allowed);
+    // Learning platform (login, courses, homework, files). Returns null for routes handled below.
+    const platform=await handlePlatform(request,env);
+    if(platform)return platform;
     if(url.pathname!=="/api/trial"&&url.pathname!=="/api/feedback")return env.ASSETS.fetch(request);
     if(!originAllowed)return json({error:"Origin not allowed."},403,origin,allowed);
     if(request.method==="OPTIONS")return new Response(null,{status:204,headers:corsHeaders(origin,allowed)});

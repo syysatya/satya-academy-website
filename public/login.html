@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log in | Satya Academy</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/app.css"></head>
+<body><main class="narrow">
+<p><a href="/">← Satya Academy home</a></p>
+<h1>Log in to Satya Academy</h1>
+<div class="card"><form id="form" novalidate>
+<label for="u">Username</label><input id="u" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+<label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
+<p class="error" id="err" role="alert"></p>
+<button class="btn" type="submit" id="go">Log in</button>
+<p class="hint">Your teacher gives you your username and first password. Forgot it? Ask your teacher to reset it.</p>
+</form></div></main>
+<script src="/app.js"></script>
+<script>
+(async()=>{try{const {user}=await api("/api/auth/me");location.replace(user.role==="admin"?"/teacher":"/portal");}catch(e){}})();
+$("#form").addEventListener("submit",async(event)=>{
+  event.preventDefault();
+  const err=$("#err"),btn=$("#go");err.textContent="";
+  if(!$("#u").value.trim()||!$("#p").value){err.textContent="Enter your username and password.";return;}
+  btn.disabled=true;
+  try{
+    const {user}=await api("/api/auth/login",{json:{username:$("#u").value.trim(),password:$("#p").value}});
+    location.href=user.role==="admin"?"/teacher":"/portal";
+  }catch(e){err.textContent=e.message;btn.disabled=false;}
+});
+</script></body></html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My courses | Satya Academy</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/app.css"></head>
+<body>
+<header class="topbar"><a class="brand" href="/portal">Satya Academy</a><span class="who" id="who"></span>
+<button class="btn secondary small" id="chpw" type="button">Change password</button><button class="btn secondary small" id="out" type="button">Log out</button></header>
+<main class="wrap" id="main"><p class="muted">Loading…</p></main>
+<script src="/app.js"></script>
+<script>
+function pct(done, total) { return total ? Math.round((100 * done) / total) : 0; }
+
+async function viewCourses() {
+  const { courses } = await api("/api/student/courses");
+  $("#main").innerHTML = `<h1>My courses</h1>` + (courses.length ? `<div class="grid">${courses.map((c) => {
+    const p = pct(c.lessonsDone, c.lessonsTotal);
+    return `<button class="card coursecard" data-open="${c.id}"><h3>${esc(c.title)}</h3><p class="muted" style="margin:.1rem 0 .6rem">${esc(c.grade)}</p>
+    <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div>
+    <p style="margin:.5rem 0 0">${c.lessonsDone} of ${c.lessonsTotal} lessons done (${p}%)</p><p class="muted" style="margin:0">Homework: ${c.homeworkSubmitted} of ${c.homeworkTotal} handed in</p></button>`;
+  }).join("")}</div>` : '<div class="card"><p>You are not in any course yet. Your teacher will add you.</p></div>');
+  document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => viewCourse(Number(b.dataset.open))));
+}
+
+async function viewCourse(id) {
+  let d;
+  try { d = await api("/api/student/courses/" + id); } catch (e) { toast(e.message, true); return viewCourses(); }
+  const done = d.lessons.filter((l) => l.completed).length, p = pct(done, d.lessons.length);
+  $("#main").innerHTML = `<p><button class="btn secondary small" id="back" type="button">← My courses</button></p><h1>${esc(d.course.title)}</h1>
+  ${d.course.description ? `<p class="pre muted">${esc(d.course.description)}</p>` : ""}
+  <div class="card"><div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div>
+  <p style="margin:.5rem 0 0">${done} of ${d.lessons.length} lessons done (${p}%)</p></div>
+  <h2>Lessons</h2><div class="card">${d.lessons.length ? d.lessons.map((l) => `<div class="lesson"><h3>${esc(l.title)}</h3>
+  ${l.content ? `<p class="pre">${esc(l.content)}</p>` : ""}
+  <div class="linkrow">${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch the video</a>` : ""}${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "the file")}</a>` : ""}</div>
+  <label style="font-weight:600"><input type="checkbox" data-done="${l.id}" ${l.completed ? "checked" : ""}>I have finished this lesson</label></div>`).join("") : '<p class="muted">Lessons will appear here soon.</p>'}</div>
+  <h2>Homework</h2>${d.assignments.length ? d.assignments.map((a) => hwCard(a)).join("") : '<div class="card"><p class="muted">No homework yet.</p></div>'}`;
+  $("#back").addEventListener("click", viewCourses);
+  document.querySelectorAll("[data-done]").forEach((box) => box.addEventListener("change", async () => {
+    box.disabled = true;
+    try { await api("/api/student/lessons/" + box.dataset.done + "/complete", { json: { completed: box.checked } }); viewCourse(id); }
+    catch (e) { toast(e.message, true); box.checked = !box.checked; box.disabled = false; }
+  }));
+  document.querySelectorAll("[data-submit]").forEach((f) => f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true;
+    try {
+      const form = new FormData();
+      form.append("answer", $("#ans-" + f.dataset.submit).value);
+      const file = $("#file-" + f.dataset.submit).files[0]; if (file) form.append("file", file);
+      await api("/api/student/assignments/" + f.dataset.submit + "/submit", { form });
+      toast("Homework handed in"); viewCourse(id);
+    } catch (err) { toast(err.message, true); btn.disabled = false; }
+  }));
+}
+
+function hwCard(a) {
+  const submitted = a.submittedAt != null, marked = a.gradedAt != null;
+  const status = marked ? `<span class="chip ok">Marked: ${a.score} / ${a.maxScore}</span>` : submitted ? '<span class="chip warn">Handed in, waiting for your teacher</span>' : '<span class="chip">Not handed in</span>';
+  return `<div class="card"><h3>${esc(a.title)} ${status}</h3><p class="muted" style="margin:0">Out of ${a.maxScore}${a.dueDate ? ", due " + esc(a.dueDate) : ""}</p>
+  ${a.instructions ? `<p class="pre">${esc(a.instructions)}</p>` : ""}${a.fileKey ? `<p><a href="${fileUrl(a.fileKey)}" target="_blank" rel="noopener">Open ${esc(a.fileName || "the worksheet")}</a></p>` : ""}
+  ${marked ? `${a.feedback ? `<h3>Feedback from your teacher</h3><p class="pre">${esc(a.feedback)}</p>` : ""}<h3>Your answer</h3>${a.answerText ? `<p class="pre">${esc(a.answerText)}</p>` : ""}${a.answerFileKey ? `<p><a href="${fileUrl(a.answerFileKey)}" target="_blank" rel="noopener">${esc(a.answerFileName || "Your file")}</a></p>` : ""}` :
+  `<form data-submit="${a.id}"><label for="ans-${a.id}">Your answer</label><textarea id="ans-${a.id}">${esc(a.answerText || "")}</textarea>
+  <label for="file-${a.id}">Or attach a photo or PDF of your work</label><input id="file-${a.id}" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">
+  ${a.answerFileKey ? `<p class="hint">Already attached: <a href="${fileUrl(a.answerFileKey)}" target="_blank" rel="noopener">${esc(a.answerFileName)}</a>. Choose a new file only to replace it.</p>` : ""}
+  <div class="actions"><button class="btn" type="submit">${submitted ? "Update my answer" : "Hand in homework"}</button></div></form>`}</div>`;
+}
+
+(async () => {
+  const user = await requireUser("student"); if (!user) return;
+  $("#who").textContent = user.displayName;
+  $("#out").addEventListener("click", logout);
+  const start = () => viewCourses();
+  $("#chpw").addEventListener("click", () => showPasswordForm($("#main"), false, start));
+  if (user.mustChangePassword) { $("#chpw").hidden = true; showPasswordForm($("#main"), true, () => location.reload()); }
+  else start();
+})();
+</script></body></html>

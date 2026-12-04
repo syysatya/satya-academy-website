@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First-time setup | Satya Academy</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/app.css"></head>
+<body><main class="narrow">
+<h1>Create the teacher account</h1>
+<p class="muted">Use this page once. It only works while no teacher account exists and the setup code has been added in Cloudflare.</p>
+<div class="card"><form id="form">
+<label for="code">Setup code</label><input id="code" type="password" autocomplete="off" required>
+<label for="name">Your name</label><input id="name" autocomplete="name" required>
+<label for="u">Username (lowercase letters and numbers)</label><input id="u" autocapitalize="none" required>
+<label for="p">Password (at least 8 characters)</label><input id="p" type="password" autocomplete="new-password" minlength="8" required>
+<p class="error" id="err" role="alert"></p>
+<button class="btn" type="submit">Create teacher account</button>
+</form></div></main>
+<script src="/app.js"></script>
+<script>
+$("#form").addEventListener("submit",async(event)=>{
+  event.preventDefault();$("#err").textContent="";
+  try{
+    await api("/api/auth/setup-admin",{json:{setupToken:$("#code").value,displayName:$("#name").value,username:$("#u").value.trim().toLowerCase(),password:$("#p").value}});
+    location.href="/login";
+  }catch(e){$("#err").textContent=e.message;}
+});
+</script></body></html>
