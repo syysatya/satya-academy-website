@@ -1,43 +1,154 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My courses | Satya Academy</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/app.css"></head>
+<title>My learning | Satya Academy</title><meta name="robots" content="noindex">
+<link rel="icon" href="/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="/app.css"></head>
 <body>
-<header class="topbar"><a class="brand" href="/portal">Satya Academy</a><span class="who" id="who"></span>
-<button class="btn secondary small" id="chpw" type="button">Change password</button><button class="btn secondary small" id="out" type="button">Log out</button></header>
+<header class="topbar">
+  <a class="brand" href="#/dashboard"><img src="/logo.webp" alt=""><span>Satya Academy</span></a>
+  <nav class="pillnav" aria-label="Main" id="nav">
+    <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/profile" data-nav="profile">Profile</a>
+  </nav>
+  <div class="topbar-right">
+    <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
+    <button class="userchip" id="chip" type="button" aria-haspopup="true" aria-expanded="false"><span class="avatar" id="av"></span><span class="nm" id="nm"></span></button>
+    <div class="popmenu" id="menu" hidden>
+      <a href="#/profile">My profile</a><button type="button" id="m-pw">Change password</button><a href="/">Back to website</a><button type="button" id="m-out">Log out</button>
+    </div>
+  </div>
+</header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
 <script>
-function pct(done, total) { return total ? Math.round((100 * done) / total) : 0; }
+const COLORS = ["#4f6fb3", "#0b6aa8", "#1f7a4d", "#d9622b", "#7a3b8f", "#2b9a8b"];
+const GLYPHS = ["∑", "π", "∫", "√", "Δ", "∞"];
+const S = { user: null, courses: [], loaded: false };
+const pct = (d, t) => (t ? Math.round((100 * d) / t) : 0);
+const colorOf = (id) => COLORS[Math.abs(id) % COLORS.length];
+const glyphOf = (id) => GLYPHS[Math.abs(id) % GLYPHS.length];
+const initial = () => (S.user.displayName || S.user.username || "?").trim().charAt(0).toUpperCase();
 
-async function viewCourses() {
+async function loadAll() {
   const { courses } = await api("/api/student/courses");
-  $("#main").innerHTML = `<h1>My courses</h1>` + (courses.length ? `<div class="grid">${courses.map((c) => {
-    const p = pct(c.lessonsDone, c.lessonsTotal);
-    return `<button class="card coursecard" data-open="${c.id}"><h3>${esc(c.title)}</h3><p class="muted" style="margin:.1rem 0 .6rem">${esc(c.grade)}</p>
-    <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div>
-    <p style="margin:.5rem 0 0">${c.lessonsDone} of ${c.lessonsTotal} lessons done (${p}%)</p><p class="muted" style="margin:0">Homework: ${c.homeworkSubmitted} of ${c.homeworkTotal} handed in</p></button>`;
-  }).join("")}</div>` : '<div class="card"><p>You are not in any course yet. Your teacher will add you.</p></div>');
-  document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => viewCourse(Number(b.dataset.open))));
+  const details = await Promise.all(courses.map((c) => api("/api/student/courses/" + c.id).catch(() => ({ lessons: [], assignments: [] }))));
+  S.courses = courses.map((c, i) => Object.assign({}, c, { lessons: details[i].lessons || [], assignments: details[i].assignments || [] }));
+  S.loaded = true;
+}
+function allHomework() {
+  const out = [];
+  S.courses.forEach((c) => c.assignments.forEach((a) => out.push(Object.assign({}, a, { courseId: c.id, courseTitle: c.title }))));
+  return out;
+}
+function bucket(a) { return a.gradedAt != null ? "marked" : a.submittedAt != null ? "submitted" : "todo"; }
+function dueInfo(a) {
+  if (!a.dueDate) return "";
+  const today = new Date().toISOString().slice(0, 10), d = String(a.dueDate).slice(0, 10);
+  if (bucket(a) === "todo" && d < today) return `<span class="chip bad">Overdue · was due ${esc(d)}</span>`;
+  return `<span class="muted">Due ${esc(d)}</span>`;
+}
+function nextLesson() {
+  let pick = S.courses.find((c) => c.lessonsDone > 0 && c.lessonsDone < c.lessonsTotal) || S.courses.find((c) => c.lessons.some((l) => !l.completed));
+  if (!pick) return null;
+  const lesson = pick.lessons.find((l) => !l.completed);
+  return lesson ? { course: pick, lesson, started: pick.lessonsDone > 0 } : null;
+}
+function ring(p) {
+  const r = 34, c = 2 * Math.PI * r;
+  return `<svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${p} percent of lessons done"><circle class="t" cx="42" cy="42" r="${r}"/><circle class="v" cx="42" cy="42" r="${r}" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}"/><text x="42" y="43">${p}%</text></svg>`;
+}
+function courseCard(c) {
+  const p = pct(c.lessonsDone, c.lessonsTotal);
+  return `<button class="card ccard" data-open="${c.id}"><div class="head" style="background:${colorOf(c.id)}" aria-hidden="true">${glyphOf(c.id)}</div>
+  <div class="body"><h3>${esc(c.title)}</h3><span class="chip">${esc(c.grade || "Course")}</span>
+  <div class="meta"><span>${c.lessonsDone} / ${c.lessonsTotal} lessons</span><span>${p}%</span></div>
+  <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div></div></button>`;
+}
+function hwItem(a, showCourse) {
+  const b = bucket(a);
+  const status = b === "marked" ? `<span class="chip ok">Marked ${a.score} / ${a.maxScore}</span>` : b === "submitted" ? '<span class="chip warn">Handed in</span>' : "";
+  return `<div class="item"><div class="info"><strong>${esc(a.title)}</strong><div class="muted">${showCourse ? esc(a.courseTitle) + " · " : ""}Out of ${a.maxScore}</div></div>${status}${b === "todo" ? dueInfo(a) : ""}<button class="btn secondary small" data-open="${a.courseId}" data-hw="${a.id}">Open</button></div>`;
+}
+function greeting() { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }
+function bindOpen() {
+  document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { location.hash = "#/course/" + b.dataset.open; }));
 }
 
-async function viewCourse(id) {
+function viewDashboard() {
+  const hw = allHomework(), todo = hw.filter((a) => bucket(a) === "todo"), sub = hw.filter((a) => bucket(a) === "submitted"), mk = hw.filter((a) => bucket(a) === "marked");
+  const tl = S.courses.reduce((s, c) => s + c.lessonsTotal, 0), dl = S.courses.reduce((s, c) => s + c.lessonsDone, 0), p = pct(dl, tl), nx = nextLesson();
+  const first = (S.user.displayName || S.user.username).split(" ")[0];
+  const resume = nx ? `<div class="card resume"><div class="thumb" style="background:${colorOf(nx.course.id)}" aria-hidden="true">${glyphOf(nx.course.id)}</div>
+    <div class="txt"><p class="eyebrow">${nx.started ? "PICK UP WHERE YOU LEFT OFF" : "START LEARNING"}</p><h3>${esc(nx.lesson.title)}</h3><p class="muted" style="margin:0">${esc(nx.course.title)}</p></div>
+    <a class="btn" href="#/course/${nx.course.id}/lesson/${nx.lesson.id}">${nx.started ? "Continue" : "Start"}</a></div>`
+    : `<div class="card empty"><h3>${S.courses.length ? "All lessons done 🎉" : "No courses yet"}</h3><p>${S.courses.length ? "Great work. New lessons will show up here." : "Your teacher will add you to a course soon."}</p></div>`;
+  $("#main").innerHTML = `<div class="greet"><div><h1>${greeting()}, ${esc(first)}</h1><p>Here is how your learning is going.</p></div></div>
+  <div class="feature">${resume}
+  <div class="card"><div class="ringwrap">${ring(p)}<div><p class="eyebrow">OVERALL PROGRESS</p><strong>${dl} of ${tl} lessons</strong><p class="muted" style="margin:0">across ${S.courses.length} course${S.courses.length === 1 ? "" : "s"}</p></div></div></div></div>
+  <div class="card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>
+  ${todo.length ? `<div class="hwlist" style="margin-top:.6rem">${todo.slice(0, 3).map((a) => hwItem(a, true)).join("")}</div>` : ""}</div>
+  <div class="sectionhead"><h2>Your courses</h2><a href="#/courses">See all</a></div>
+  ${S.courses.length ? `<div class="cgrid">${S.courses.slice(0, 6).map(courseCard).join("")}</div>` : ""}`;
+  bindOpen();
+}
+let gradeFilter = "All";
+function viewCourses() {
+  const grades = ["All"].concat([...new Set(S.courses.map((c) => c.grade).filter(Boolean))]);
+  const list = S.courses.filter((c) => gradeFilter === "All" || c.grade === gradeFilter);
+  $("#main").innerHTML = `<div class="greet"><div><h1>Courses</h1><p>${S.courses.length} course${S.courses.length === 1 ? "" : "s"} you are enrolled in.</p></div></div>
+  ${grades.length > 2 ? `<div class="chips" role="group" aria-label="Filter by grade">${grades.map((g) => `<button type="button" data-g="${esc(g)}" aria-pressed="${g === gradeFilter}">${esc(g)}</button>`).join("")}</div>` : ""}
+  ${list.length ? `<div class="cgrid">${list.map(courseCard).join("")}</div>` : '<div class="card empty"><h3>No courses here yet</h3><p>Your teacher will add you to a course.</p></div>'}`;
+  document.querySelectorAll("[data-g]").forEach((b) => b.addEventListener("click", () => { gradeFilter = b.dataset.g; viewCourses(); }));
+  bindOpen();
+}
+function viewHomework() {
+  const hw = allHomework();
+  const sec = (title, key) => { const l = hw.filter((a) => bucket(a) === key); return `<h2>${title} (${l.length})</h2><div class="card hwlist">${l.length ? l.map((a) => hwItem(a, true)).join("") : '<p class="muted" style="margin:0">Nothing here.</p>'}</div>`; };
+  $("#main").innerHTML = `<div class="greet"><div><h1>Homework</h1><p>Hand in your work and see your marks.</p></div></div>${sec("To do", "todo")}${sec("Handed in, waiting to be marked", "submitted")}${sec("Marked", "marked")}`;
+  bindOpen();
+}
+function viewProfile() {
+  const hw = allHomework(), mk = hw.filter((a) => bucket(a) === "marked"), handed = hw.filter((a) => bucket(a) !== "todo").length;
+  const dl = S.courses.reduce((s, c) => s + c.lessonsDone, 0);
+  const avg = mk.length ? Math.round(mk.reduce((s, a) => s + (a.maxScore ? (100 * a.score) / a.maxScore : 0), 0) / mk.length) : null;
+  $("#main").innerHTML = `<div class="card profilehead"><div class="avatar big">${esc(initial())}</div><div><h1 style="margin:0">${esc(S.user.displayName || S.user.username)}</h1><p class="muted" style="margin:0">@${esc(S.user.username)}</p></div></div>
+  <div class="card statstrip"><div><b>${dl}</b><span>Lessons done</span></div><div><b>${handed}</b><span>Homework handed in</span></div><div><b>${avg == null ? "–" : avg + "%"}</b><span>Average mark</span></div><div><b>${S.courses.length}</b><span>Courses</span></div></div>
+  <div class="card"><h3>Progress by course</h3>${S.courses.length ? S.courses.map((c) => { const p = pct(c.lessonsDone, c.lessonsTotal); return `<div class="subjrow"><span class="nm">${esc(c.title)}</span><div class="bar"><span style="width:${p}%"></span></div><span class="pc">${p}%</span></div>`; }).join("") : '<p class="muted">No courses yet.</p>'}</div>
+  <div id="pwbox"></div><div class="actions"><button class="btn secondary" id="p-pw" type="button">Change password</button></div>`;
+  $("#p-pw").addEventListener("click", () => showPasswordForm($("#pwbox"), false, () => { $("#pwbox").innerHTML = ""; }));
+}
+
+function hwCard(a) {
+  const b = bucket(a);
+  const status = b === "marked" ? `<span class="chip ok">Marked: ${a.score} / ${a.maxScore}</span>` : b === "submitted" ? '<span class="chip warn">Handed in, waiting for your teacher</span>' : '<span class="chip">Not handed in</span>';
+  const sf = a.submittedAt != null || a.gradedAt != null;
+  return `<div class="card" id="hw-${a.id}"><h3>${esc(a.title)} ${status}</h3><p class="muted" style="margin:0">Out of ${a.maxScore}${a.dueDate ? ", due " + esc(a.dueDate) : ""}</p>
+  ${a.instructions ? `<p class="pre">${esc(a.instructions)}</p>` : ""}${a.fileKey ? `<p><a href="${fileUrl(a.fileKey)}" target="_blank" rel="noopener">Open ${esc(a.fileName || "the worksheet")}</a></p>` : ""}
+  ${b === "marked" ? `${a.feedback ? `<h3>Feedback from your teacher</h3><p class="pre">${esc(a.feedback)}</p>` : ""}<h3>Your answer</h3>${a.answerText ? `<p class="pre">${esc(a.answerText)}</p>` : ""}${a.answerFileKey ? `<p><a href="${fileUrl(a.answerFileKey)}" target="_blank" rel="noopener">${esc(a.answerFileName || "Your file")}</a></p>` : ""}` :
+  `<form data-submit="${a.id}"><label for="ans-${a.id}">Your answer</label><textarea id="ans-${a.id}">${esc(a.answerText || "")}</textarea>
+  <label for="file-${a.id}">Attach a photo or PDF (optional)</label><input id="file-${a.id}" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">${a.answerFileKey ? `<p class="hint">Already attached: <a href="${fileUrl(a.answerFileKey)}" target="_blank" rel="noopener">${esc(a.answerFileName || "your file")}</a></p>` : ""}
+  <div class="actions"><button class="btn" type="submit">${sf ? "Hand in again" : "Hand in homework"}</button></div></form>`}</div>`;
+}
+async function viewCourse(id, lessonId) {
   let d;
-  try { d = await api("/api/student/courses/" + id); } catch (e) { toast(e.message, true); return viewCourses(); }
+  try { d = await api("/api/student/courses/" + id); } catch (e) { toast(e.message, true); location.hash = "#/courses"; return; }
+  const c = S.courses.find((x) => x.id === id); if (c) { c.lessons = d.lessons; c.assignments = d.assignments; c.lessonsDone = d.lessons.filter((l) => l.completed).length; }
   const done = d.lessons.filter((l) => l.completed).length, p = pct(done, d.lessons.length);
-  $("#main").innerHTML = `<p><button class="btn secondary small" id="back" type="button">← My courses</button></p><h1>${esc(d.course.title)}</h1>
-  ${d.course.description ? `<p class="pre muted">${esc(d.course.description)}</p>` : ""}
-  <div class="card"><div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div>
-  <p style="margin:.5rem 0 0">${done} of ${d.lessons.length} lessons done (${p}%)</p></div>
-  <h2>Lessons</h2><div class="card">${d.lessons.length ? d.lessons.map((l) => `<div class="lesson"><h3>${esc(l.title)}</h3>
-  ${l.content ? `<p class="pre">${esc(l.content)}</p>` : ""}
-  <div class="linkrow">${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch the video</a>` : ""}${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "the file")}</a>` : ""}</div>
-  <label style="font-weight:600"><input type="checkbox" data-done="${l.id}" ${l.completed ? "checked" : ""}>I have finished this lesson</label></div>`).join("") : '<p class="muted">Lessons will appear here soon.</p>'}</div>
-  <h2>Homework</h2>${d.assignments.length ? d.assignments.map((a) => hwCard(a)).join("") : '<div class="card"><p class="muted">No homework yet.</p></div>'}`;
-  $("#back").addEventListener("click", viewCourses);
-  document.querySelectorAll("[data-done]").forEach((box) => box.addEventListener("change", async () => {
-    box.disabled = true;
-    try { await api("/api/student/lessons/" + box.dataset.done + "/complete", { json: { completed: box.checked } }); viewCourse(id); }
-    catch (e) { toast(e.message, true); box.checked = !box.checked; box.disabled = false; }
+  $("#main").innerHTML = `<button class="back" id="back" type="button">← All courses</button>
+  <div class="card" style="margin-top:.6rem;display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap"><div class="thumb" style="background:${colorOf(id)}" aria-hidden="true">${glyphOf(id)}</div>
+  <div style="flex:1 1 240px;min-width:0"><h1 style="margin:0 0 .3rem">${esc(d.course.title)}</h1>${d.course.description ? `<p class="pre muted" style="margin:0 0 .6rem">${esc(d.course.description)}</p>` : ""}
+  <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div><p class="muted" style="margin:.4rem 0 0">${done} of ${d.lessons.length} lessons done (${p}%)</p></div></div>
+  <h2>Lessons</h2><div class="card">${d.lessons.length ? d.lessons.map((l, i) => `<div class="lessonrow" id="lesson-${l.id}"><div class="num ${l.completed ? "done" : ""}">${l.completed ? "✓" : i + 1}</div><div class="main"><h3>${esc(l.title)}</h3>
+  ${l.content ? `<p class="pre">${esc(l.content)}</p>` : ""}<div class="linkrow">${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch the video</a>` : ""}${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "the file")}</a>` : ""}</div>
+  <button class="btn ${l.completed ? "secondary" : ""} small" data-done="${l.id}" data-state="${l.completed ? 1 : 0}" type="button">${l.completed ? "Done ✓ (undo)" : "Mark as done"}</button></div></div>`).join("") : '<p class="muted">Lessons will appear here soon.</p>'}</div>
+  <h2>Homework</h2>${d.assignments.length ? d.assignments.map(hwCard).join("") : '<div class="card"><p class="muted">No homework yet.</p></div>'}`;
+  $("#back").addEventListener("click", () => { location.hash = "#/courses"; });
+  document.querySelectorAll("[data-done]").forEach((btn) => btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    try { await api("/api/student/lessons/" + btn.dataset.done + "/complete", { json: { completed: btn.dataset.state !== "1" } }); viewCourse(id, Number(btn.dataset.done)); }
+    catch (e) { toast(e.message, true); btn.disabled = false; }
   }));
   document.querySelectorAll("[data-submit]").forEach((f) => f.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -50,27 +161,54 @@ async function viewCourse(id) {
       toast("Homework handed in"); viewCourse(id);
     } catch (err) { toast(err.message, true); btn.disabled = false; }
   }));
+  const target = lessonId && $("#lesson-" + lessonId);
+  if (target) { target.scrollIntoView({ block: "center" }); target.classList.add("flash"); }
 }
 
-function hwCard(a) {
-  const submitted = a.submittedAt != null, marked = a.gradedAt != null;
-  const status = marked ? `<span class="chip ok">Marked: ${a.score} / ${a.maxScore}</span>` : submitted ? '<span class="chip warn">Handed in, waiting for your teacher</span>' : '<span class="chip">Not handed in</span>';
-  return `<div class="card"><h3>${esc(a.title)} ${status}</h3><p class="muted" style="margin:0">Out of ${a.maxScore}${a.dueDate ? ", due " + esc(a.dueDate) : ""}</p>
-  ${a.instructions ? `<p class="pre">${esc(a.instructions)}</p>` : ""}${a.fileKey ? `<p><a href="${fileUrl(a.fileKey)}" target="_blank" rel="noopener">Open ${esc(a.fileName || "the worksheet")}</a></p>` : ""}
-  ${marked ? `${a.feedback ? `<h3>Feedback from your teacher</h3><p class="pre">${esc(a.feedback)}</p>` : ""}<h3>Your answer</h3>${a.answerText ? `<p class="pre">${esc(a.answerText)}</p>` : ""}${a.answerFileKey ? `<p><a href="${fileUrl(a.answerFileKey)}" target="_blank" rel="noopener">${esc(a.answerFileName || "Your file")}</a></p>` : ""}` :
-  `<form data-submit="${a.id}"><label for="ans-${a.id}">Your answer</label><textarea id="ans-${a.id}">${esc(a.answerText || "")}</textarea>
-  <label for="file-${a.id}">Or attach a photo or PDF of your work</label><input id="file-${a.id}" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">
-  ${a.answerFileKey ? `<p class="hint">Already attached: <a href="${fileUrl(a.answerFileKey)}" target="_blank" rel="noopener">${esc(a.answerFileName)}</a>. Choose a new file only to replace it.</p>` : ""}
-  <div class="actions"><button class="btn" type="submit">${submitted ? "Update my answer" : "Hand in homework"}</button></div></form>`}</div>`;
+async function route() {
+  if (!S.user) return;
+  const parts = (location.hash || "#/dashboard").replace(/^#\/?/, "").split("/");
+  const name = parts[0] || "dashboard";
+  document.querySelectorAll("[data-nav]").forEach((a) => {
+    const on = a.dataset.nav === name || (name === "course" && a.dataset.nav === "courses");
+    if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  window.scrollTo(0, 0);
+  try {
+    if (name === "course" && parts[1]) {
+      if (!S.loaded) await loadAll();
+      return viewCourse(Number(parts[1]), parts[2] === "lesson" ? Number(parts[3]) : 0);
+    }
+    $("#main").innerHTML = '<p class="muted">Loading…</p>';
+    await loadAll();
+    ({ courses: viewCourses, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
+  } catch (e) { $("#main").innerHTML = `<div class="card"><p class="error">${esc(e.message)}</p></div>`; }
 }
 
-(async () => {
-  const user = await requireUser("student"); if (!user) return;
-  $("#who").textContent = user.displayName;
-  $("#out").addEventListener("click", logout);
-  const start = () => viewCourses();
-  $("#chpw").addEventListener("click", () => showPasswordForm($("#main"), false, start));
-  if (user.mustChangePassword) { $("#chpw").hidden = true; showPasswordForm($("#main"), true, () => location.reload()); }
-  else start();
+function setupChrome() {
+  $("#av").textContent = initial(); $("#nm").textContent = S.user.displayName || S.user.username;
+  const chip = $("#chip"), menu = $("#menu");
+  const close = () => { menu.hidden = true; chip.setAttribute("aria-expanded", "false"); };
+  chip.addEventListener("click", (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; chip.setAttribute("aria-expanded", String(!menu.hidden)); });
+  document.addEventListener("click", (e) => { if (!menu.contains(e.target)) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { close(); chip.focus(); } });
+  menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+  $("#m-out").addEventListener("click", logout);
+  $("#m-pw").addEventListener("click", () => { close(); location.hash = "#/profile"; setTimeout(() => { const b = $("#p-pw"); if (b) b.click(); }, 50); });
+  $("#theme").addEventListener("click", toggleTheme);
+}
+
+(async function start() {
+  S.user = await requireUser("student");
+  if (!S.user) return;
+  setupChrome();
+  if (S.user.mustChangePassword) {
+    $(".pillnav").style.display = "none";
+    showPasswordForm($("#main"), true, () => location.reload());
+    return;
+  }
+  window.addEventListener("hashchange", route);
+  route();
 })();
-</script></body></html>
+</script>
+</body></html>

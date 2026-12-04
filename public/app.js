@@ -60,3 +60,17 @@ function showPasswordForm(container, forced, onDone) {
   const cancel = $("#pw-cancel", container);
   if (cancel) cancel.addEventListener("click", onDone);
 }
+
+// ---- Theme (light/dark) shared by all pages ----
+function applyTheme(t) { if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme"); }
+function currentTheme() {
+  const set = document.documentElement.getAttribute("data-theme");
+  if (set) return set;
+  return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function toggleTheme() {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  try { localStorage.setItem("sa-theme", next); } catch (e) { /* storage blocked */ }
+  applyTheme(next);
+}
+(function () { try { applyTheme(localStorage.getItem("sa-theme")); } catch (e) { /* ignore */ } })();
