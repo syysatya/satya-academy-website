@@ -1,0 +1,487 @@
+// Satya Academy learning platform API: login, courses, lessons, enrolment, progress, homework, files.
+// Everything under /api/ that is not the original trial/feedback/health routes is handled here.
+import type { Env } from "./worker";
+
+type Role = "admin" | "student";
+interface User { id: number; username: string; display_name: string; role: Role; must_change_password: number }
+type Row = Record<string, unknown>;
+
+const SESSION_DAYS = 7;
+const PBKDF2_ITERATIONS = 100000; // Cloudflare Workers allows at most 100,000
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+const ALLOWED_UPLOAD_TYPES: Record<string, string> = {
+  pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp",
+};
+const enc = new TextEncoder();
+
+// ---------- small helpers ----------
+function json(data: unknown, status = 200, headers: HeadersInit = {}): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
+  });
+}
+const fail = (message: string, status = 400, code?: string) => json({ error: message, ...(code ? { code } : {}) }, status);
+function text(value: unknown, max: number): string { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
+function int(value: unknown): number | null { const n = Number(value); return Number.isInteger(n) ? n : null; }
+function toB64(buf: ArrayBuffer | Uint8Array): string {
+  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s);
+}
+function fromB64(s: string): Uint8Array { return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); }
+function sameString(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0; for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", enc.encode(value));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function derive(password: string, salt: Uint8Array): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: PBKDF2_ITERATIONS }, key, 256);
+  return toB64(bits);
+}
+async function hashPassword(password: string): Promise<{ hash: string; salt: string }> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return { hash: await derive(password, salt), salt: toB64(salt) };
+}
+const DUMMY_SALT = new Uint8Array(16);
+async function readJson(request: Request): Promise<Row> {
+  try { const body = await request.json(); return body && typeof body === "object" ? (body as Row) : {}; } catch { return {}; }
+}
+function validUsername(u: string): boolean { return /^[a-z0-9._-]{3,30}$/.test(u); }
+function validPassword(p: string): boolean { return p.length >= 8 && p.length <= 100; }
+function safeFileName(name: string): string { return name.replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "file"; }
+function validVideoUrl(u: string): boolean { return u === "" || /^https:\/\/[^\s]+$/.test(u); }
+
+async function currentUser(request: Request, env: Env): Promise<User | null> {
+  const match = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)sa_session=([a-f0-9]{64})/);
+  if (!match) return null;
+  return await env.DB.prepare(
+    `SELECT u.id, u.username, u.display_name, u.role, u.must_change_password
+       FROM sessions s JOIN users u ON u.id = s.user_id
+      WHERE s.token_hash = ? AND s.expires_at > datetime('now') AND u.active = 1`,
+  ).bind(await sha256Hex(match[1])).first<User>();
+}
+function sessionCookie(token: string, maxAge: number): string {
+  return `sa_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
+}
+async function startSession(env: Env, userId: number): Promise<string> {
+  const token = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  await env.DB.prepare(`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, datetime('now', '+${SESSION_DAYS} days'))`)
+    .bind(await sha256Hex(token), userId).run();
+  return token;
+}
+const publicUser = (u: User) => ({ id: u.id, username: u.username, displayName: u.display_name, role: u.role, mustChangePassword: u.must_change_password === 1 });
+
+async function storeUpload(env: Env, file: File): Promise<{ key: string; name: string } | string> {
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  const type = ALLOWED_UPLOAD_TYPES[ext];
+  if (!type) return "Only PDF, PNG, JPG and WEBP files are allowed.";
+  if (file.size > MAX_UPLOAD_BYTES) return "File is too large (limit 25 MB).";
+  if (file.size === 0) return "File is empty.";
+  const key = `uploads/${crypto.randomUUID()}`;
+  await env.FILES.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: type }, customMetadata: { name: safeFileName(file.name) } });
+  return { key, name: safeFileName(file.name) };
+}
+const validFileKey = (k: string) => /^uploads\/[0-9a-f-]{36}$/.test(k);
+
+// ---------- main entry ----------
+export async function handlePlatform(request: Request, env: Env): Promise<Response | null> {
+  const url = new URL(request.url);
+  const p = url.pathname;
+  if (!p.startsWith("/api/")) return null;
+  if (p === "/api/trial" || p === "/api/feedback" || p === "/api/health") return null;
+  const method = request.method;
+
+  if (method !== "GET" && method !== "HEAD") {
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
+  }
+  try {
+    return await route(request, env, url, p, method);
+  } catch (error) {
+    if (String(error).includes("UNIQUE constraint")) return fail("That already exists.", 409);
+    console.error("Platform API error", error);
+    return fail("Something went wrong. Please try again.", 500);
+  }
+}
+
+async function route(request: Request, env: Env, url: URL, p: string, method: string): Promise<Response> {
+  let m: RegExpMatchArray | null;
+  const db = env.DB;
+
+  // ===== public auth routes =====
+  if (method === "POST" && p === "/api/auth/login") {
+    const b = await readJson(request);
+    const username = text(b.username, 40).toLowerCase();
+    const password = typeof b.password === "string" ? b.password.slice(0, 200) : "";
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const counts = await db.prepare(
+      `SELECT (SELECT COUNT(*) FROM login_attempts WHERE username = ?1 AND at > datetime('now','-15 minutes')) AS u,
+              (SELECT COUNT(*) FROM login_attempts WHERE ip = ?2 AND at > datetime('now','-15 minutes')) AS i`,
+    ).bind(username, ip).first<{ u: number; i: number }>();
+    if ((counts?.u ?? 0) >= 6 || (counts?.i ?? 0) >= 30) return fail("Too many attempts. Please wait 15 minutes and try again.", 429);
+    const row = await db.prepare("SELECT id, password_hash, password_salt FROM users WHERE username = ? AND active = 1")
+      .bind(username).first<{ id: number; password_hash: string; password_salt: string }>();
+    let ok = false;
+    if (row) ok = sameString(await derive(password, fromB64(row.password_salt)), row.password_hash);
+    else await derive(password, DUMMY_SALT); // keep timing similar when the username does not exist
+    if (!ok || !row) {
+      await db.prepare("INSERT INTO login_attempts (username, ip) VALUES (?, ?)").bind(username, ip).run();
+      return fail("Incorrect username or password.", 401);
+    }
+    await db.batch([
+      db.prepare("DELETE FROM login_attempts WHERE username = ? OR at < datetime('now','-1 day')").bind(username),
+      db.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?").bind(row.id),
+      db.prepare("DELETE FROM sessions WHERE expires_at < datetime('now')"),
+    ]);
+    const token = await startSession(env, row.id);
+    const user = await db.prepare("SELECT id, username, display_name, role, must_change_password FROM users WHERE id = ?").bind(row.id).first<User>();
+    return json({ ok: true, user: publicUser(user!) }, 200, { "Set-Cookie": sessionCookie(token, SESSION_DAYS * 86400) });
+  }
+
+  if (method === "POST" && p === "/api/auth/setup-admin") {
+    if (!env.SETUP_TOKEN) return fail("First-time setup is switched off.", 403);
+    const b = await readJson(request);
+    if (!sameString(text(b.setupToken, 200), env.SETUP_TOKEN)) return fail("Setup code is incorrect.", 403);
+    if (await db.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first()) return fail("A teacher account already exists.", 409);
+    const username = text(b.username, 30).toLowerCase(), displayName = text(b.displayName, 80), password = typeof b.password === "string" ? b.password : "";
+    if (!validUsername(username) || !displayName || !validPassword(password)) return fail("Use a username of 3-30 letters/numbers, a name, and a password of at least 8 characters.");
+    const { hash, salt } = await hashPassword(password);
+    await db.prepare("INSERT INTO users (username, display_name, role, password_hash, password_salt) VALUES (?, ?, 'admin', ?, ?)").bind(username, displayName, hash, salt).run();
+    return json({ ok: true }, 201);
+  }
+
+  // ===== everything below needs a login =====
+  const user = await currentUser(request, env);
+  if (!user) return fail("Please log in.", 401, "login_required");
+
+  if (method === "GET" && p === "/api/auth/me") return json({ user: publicUser(user) });
+  if (method === "POST" && p === "/api/auth/logout") {
+    const match = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)sa_session=([a-f0-9]{64})/);
+    if (match) await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256Hex(match[1])).run();
+    return json({ ok: true }, 200, { "Set-Cookie": sessionCookie("", 0) });
+  }
+  if (method === "POST" && p === "/api/auth/change-password") {
+    const b = await readJson(request);
+    const current = typeof b.currentPassword === "string" ? b.currentPassword : "", next = typeof b.newPassword === "string" ? b.newPassword : "";
+    if (!validPassword(next)) return fail("New password must be 8-100 characters.");
+    const row = await db.prepare("SELECT password_hash, password_salt FROM users WHERE id = ?").bind(user.id).first<{ password_hash: string; password_salt: string }>();
+    if (!row || !sameString(await derive(current, fromB64(row.password_salt)), row.password_hash)) return fail("Current password is incorrect.", 403);
+    const { hash, salt } = await hashPassword(next);
+    await db.batch([
+      db.prepare("UPDATE users SET password_hash = ?, password_salt = ?, must_change_password = 0 WHERE id = ?").bind(hash, salt, user.id),
+      // log out other devices
+      db.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").bind(user.id, await sha256Hex((request.headers.get("Cookie") || "").match(/sa_session=([a-f0-9]{64})/)![1])),
+    ]);
+    return json({ ok: true });
+  }
+
+  if (user.must_change_password === 1) return fail("Please set a new password first.", 403, "must_change_password");
+
+  // ===== files (admin: any; student: only files in their courses or their own submissions) =====
+  if ((method === "GET") && (m = p.match(/^\/api\/files\/([0-9a-f-]{36})$/))) {
+    const key = `uploads/${m[1]}`;
+    if (user.role !== "admin") {
+      const allowed = await db.prepare(
+        `SELECT 1 AS ok FROM lessons l JOIN enrollments e ON e.course_id = l.course_id AND e.user_id = ?1
+           JOIN courses c ON c.id = l.course_id AND c.published = 1 WHERE l.file_key = ?2 AND l.published = 1
+         UNION ALL SELECT 1 FROM assignments a JOIN enrollments e ON e.course_id = a.course_id AND e.user_id = ?1
+           JOIN courses c ON c.id = a.course_id AND c.published = 1 WHERE a.file_key = ?2
+         UNION ALL SELECT 1 FROM submissions s WHERE s.user_id = ?1 AND s.file_key = ?2 LIMIT 1`,
+      ).bind(user.id, key).first();
+      if (!allowed) return fail("File not found.", 404);
+    }
+    const obj = await env.FILES.get(key);
+    if (!obj) return fail("File not found.", 404);
+    const name = safeFileName(obj.customMetadata?.name || "file");
+    return new Response(obj.body, { headers: {
+      "Content-Type": obj.httpMetadata?.contentType || "application/octet-stream",
+      "Content-Disposition": `inline; filename="${name}"`,
+      "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store",
+      "Content-Security-Policy": "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'",
+    } });
+  }
+
+  if (user.role === "admin") return adminRoutes(request, env, p, method);
+  return studentRoutes(request, env, user, p, method);
+}
+
+// ================= TEACHER =================
+async function adminRoutes(request: Request, env: Env, p: string, method: string): Promise<Response> {
+  const db = env.DB;
+  let m: RegExpMatchArray | null;
+
+  if (method === "POST" && p === "/api/admin/upload") {
+    const form = await request.formData();
+    const file = form.get("file");
+    if (!(file instanceof File)) return fail("Choose a file to upload.");
+    const result = await storeUpload(env, file);
+    return typeof result === "string" ? fail(result) : json(result, 201);
+  }
+
+  // --- students ---
+  if (method === "GET" && p === "/api/admin/students") {
+    const { results } = await db.prepare(
+      `SELECT u.id, u.username, u.display_name AS displayName, u.active, u.last_login_at AS lastLoginAt,
+              (SELECT COUNT(*) FROM enrollments e WHERE e.user_id = u.id) AS courseCount
+         FROM users u WHERE u.role = 'student' ORDER BY u.display_name COLLATE NOCASE`).all();
+    return json({ students: results });
+  }
+  if (method === "POST" && p === "/api/admin/students") {
+    const b = await readJson(request);
+    const username = text(b.username, 30).toLowerCase(), displayName = text(b.displayName, 80), password = typeof b.password === "string" ? b.password : "";
+    if (!validUsername(username)) return fail("Username: 3-30 characters, lowercase letters, numbers, dot, dash or underscore.");
+    if (!displayName) return fail("Enter the student's name.");
+    if (!validPassword(password)) return fail("Temporary password must be at least 8 characters.");
+    const { hash, salt } = await hashPassword(password);
+    const r = await db.prepare("INSERT INTO users (username, display_name, role, password_hash, password_salt, must_change_password) VALUES (?, ?, 'student', ?, ?, 1)").bind(username, displayName, hash, salt).run();
+    return json({ ok: true, id: r.meta.last_row_id }, 201);
+  }
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/students\/(\d+)\/reset-password$/))) {
+    const b = await readJson(request);
+    const password = typeof b.password === "string" ? b.password : "";
+    if (!validPassword(password)) return fail("Temporary password must be at least 8 characters.");
+    const { hash, salt } = await hashPassword(password);
+    const id = Number(m[1]);
+    const r = await db.prepare("UPDATE users SET password_hash = ?, password_salt = ?, must_change_password = 1 WHERE id = ? AND role = 'student'").bind(hash, salt, id).run();
+    if (!r.meta.changes) return fail("Student not found.", 404);
+    await db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id).run();
+    return json({ ok: true });
+  }
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/students\/(\d+)\/active$/))) {
+    const b = await readJson(request);
+    const id = Number(m[1]);
+    const r = await db.prepare("UPDATE users SET active = ? WHERE id = ? AND role = 'student'").bind(b.active === true ? 1 : 0, id).run();
+    if (!r.meta.changes) return fail("Student not found.", 404);
+    if (b.active !== true) await db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id).run();
+    return json({ ok: true });
+  }
+  if (method === "GET" && (m = p.match(/^\/api\/admin\/students\/(\d+)\/progress$/))) {
+    const id = Number(m[1]);
+    const student = await db.prepare("SELECT id, username, display_name AS displayName FROM users WHERE id = ? AND role = 'student'").bind(id).first();
+    if (!student) return fail("Student not found.", 404);
+    const { results } = await db.prepare(
+      `SELECT c.id, c.title,
+         (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.published = 1) AS lessonsTotal,
+         (SELECT COUNT(*) FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id WHERE lp.user_id = ?1 AND l.course_id = c.id AND l.published = 1) AS lessonsDone,
+         (SELECT COUNT(*) FROM assignments a WHERE a.course_id = c.id) AS homeworkTotal,
+         (SELECT COUNT(*) FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.user_id = ?1 AND a.course_id = c.id) AS homeworkSubmitted,
+         (SELECT COUNT(*) FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.user_id = ?1 AND a.course_id = c.id AND s.graded_at IS NOT NULL) AS homeworkGraded
+       FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ?1 ORDER BY c.title`).bind(id).all();
+    return json({ student, courses: results });
+  }
+
+  // --- courses ---
+  if (method === "GET" && p === "/api/admin/courses") {
+    const { results } = await db.prepare(
+      `SELECT c.id, c.title, c.description, c.grade, c.published,
+         (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id) AS lessonCount,
+         (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) AS studentCount
+       FROM courses c ORDER BY c.created_at DESC, c.id DESC`).all();
+    return json({ courses: results });
+  }
+  if (method === "POST" && p === "/api/admin/courses") {
+    const b = await readJson(request);
+    const title = text(b.title, 120);
+    if (!title) return fail("Enter a course title.");
+    const r = await db.prepare("INSERT INTO courses (title, description, grade) VALUES (?, ?, ?)").bind(title, text(b.description, 2000), text(b.grade, 60)).run();
+    return json({ ok: true, id: r.meta.last_row_id }, 201);
+  }
+  if (method === "GET" && (m = p.match(/^\/api\/admin\/courses\/(\d+)$/))) {
+    const id = Number(m[1]);
+    const course = await db.prepare("SELECT id, title, description, grade, published FROM courses WHERE id = ?").bind(id).first();
+    if (!course) return fail("Course not found.", 404);
+    const [lessons, assignments, students] = await Promise.all([
+      db.prepare("SELECT id, position, title, content, video_url AS videoUrl, file_key AS fileKey, file_name AS fileName, published FROM lessons WHERE course_id = ? ORDER BY position, id").bind(id).all(),
+      db.prepare("SELECT id, title, instructions, file_key AS fileKey, file_name AS fileName, due_date AS dueDate, max_score AS maxScore FROM assignments WHERE course_id = ? ORDER BY id").bind(id).all(),
+      db.prepare("SELECT u.id, u.display_name AS displayName, u.username FROM enrollments e JOIN users u ON u.id = e.user_id WHERE e.course_id = ? ORDER BY u.display_name COLLATE NOCASE").bind(id).all(),
+    ]);
+    return json({ course, lessons: lessons.results, assignments: assignments.results, students: students.results });
+  }
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/courses\/(\d+)\/update$/))) {
+    const b = await readJson(request);
+    const title = text(b.title, 120);
+    if (!title) return fail("Enter a course title.");
+    await db.prepare("UPDATE courses SET title = ?, description = ?, grade = ?, published = ? WHERE id = ?")
+      .bind(title, text(b.description, 2000), text(b.grade, 60), b.published === true ? 1 : 0, Number(m[1])).run();
+    return json({ ok: true });
+  }
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/courses\/(\d+)\/delete$/))) {
+    const id = Number(m[1]);
+    const { results } = await db.prepare(
+      `SELECT file_key FROM lessons WHERE course_id = ?1 AND file_key != ''
+       UNION SELECT file_key FROM assignments WHERE course_id = ?1 AND file_key != ''
+       UNION SELECT s.file_key FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE a.course_id = ?1 AND s.file_key != ''`).bind(id).all<{ file_key: string }>();
+    await db.prepare("DELETE FROM courses WHERE id = ?").bind(id).run();
+    await Promise.all(results.map((r) => env.FILES.delete(r.file_key)));
+    return json({ ok: true });
+  }
+
+  // --- lessons ---
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/courses\/(\d+)\/lessons$/))) {
+    const b = await readJson(request);
+    const title = text(b.title, 140), videoUrl = text(b.videoUrl, 500), fileKey = text(b.fileKey, 60);
+    if (!title) return fail("Enter a lesson title.");
+    if (!validVideoUrl(videoUrl)) return fail("Video link must start with https://");
+    if (fileKey && !validFileKey(fileKey)) return fail("Invalid file.");
+    const courseId = Number(m[1]);
+    const last = await db.prepare("SELECT COALESCE(MAX(position), 0) AS n FROM lessons WHERE course_id = ?").bind(courseId).first<{ n: number }>();
+    const r = await db.prepare("INSERT INTO lessons (course_id, position, title, content, video_url, file_key, file_name) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .bind(courseId, (last?.n ?? 0) + 1, title, text(b.content, 20000), videoUrl, fileKey, fileKey ? text(b.fileName, 120) : "").run();
+    return json({ ok: true, id: r.meta.last_row_id }, 201);
+  }
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/lessons\/(\d+)\/update$/))) {
+    const b = await readJson(request);
+    const title = text(b.title, 140), videoUrl = text(b.videoUrl, 500), fileKey = text(b.fileKey, 60);
+    if (!title) return fail("Enter a lesson title.");
+    if (!validVideoUrl(videoUrl)) return fail("Video link must start with https://");
+    if (fileKey && !validFileKey(fileKey)) return fail("Invalid file.");
+    const position = int(b.position);
+    await db.prepare("UPDATE lessons SET title = ?, content = ?, video_url = ?, file_key = ?, file_name = ?, published = ?, position = COALESCE(?, position) WHERE id = ?")
+      .bind(title, text(b.content, 20000), videoUrl, fileKey, fileKey ? text(b.fileName, 120) : "", b.published === false ? 0 : 1, position, Number(m[1])).run();
+    return json({ ok: true });
+  }
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/lessons\/(\d+)\/delete$/))) {
+    const id = Number(m[1]);
+    const row = await db.prepare("SELECT file_key FROM lessons WHERE id = ?").bind(id).first<{ file_key: string }>();
+    await db.prepare("DELETE FROM lessons WHERE id = ?").bind(id).run();
+    if (row?.file_key) await env.FILES.delete(row.file_key);
+    return json({ ok: true });
+  }
+
+  // --- homework ---
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/courses\/(\d+)\/assignments$/))) {
+    const b = await readJson(request);
+    const title = text(b.title, 140), fileKey = text(b.fileKey, 60), maxScore = int(b.maxScore) ?? 10;
+    if (!title) return fail("Enter a homework title.");
+    if (maxScore < 1 || maxScore > 1000) return fail("Maximum score must be between 1 and 1000.");
+    if (fileKey && !validFileKey(fileKey)) return fail("Invalid file.");
+    const r = await db.prepare("INSERT INTO assignments (course_id, title, instructions, file_key, file_name, due_date, max_score) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .bind(Number(m[1]), title, text(b.instructions, 10000), fileKey, fileKey ? text(b.fileName, 120) : "", text(b.dueDate, 10), maxScore).run();
+    return json({ ok: true, id: r.meta.last_row_id }, 201);
+  }
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/assignments\/(\d+)\/delete$/))) {
+    const id = Number(m[1]);
+    const { results } = await db.prepare(
+      `SELECT file_key FROM assignments WHERE id = ?1 AND file_key != '' UNION SELECT file_key FROM submissions WHERE assignment_id = ?1 AND file_key != ''`).bind(id).all<{ file_key: string }>();
+    await db.prepare("DELETE FROM assignments WHERE id = ?").bind(id).run();
+    await Promise.all(results.map((r) => env.FILES.delete(r.file_key)));
+    return json({ ok: true });
+  }
+
+  // --- enrolment ---
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/courses\/(\d+)\/enroll$/))) {
+    const b = await readJson(request);
+    const userId = int(b.userId);
+    if (userId === null) return fail("Choose a student.");
+    const student = await db.prepare("SELECT id FROM users WHERE id = ? AND role = 'student'").bind(userId).first();
+    if (!student) return fail("Student not found.", 404);
+    await db.prepare("INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?, ?)").bind(userId, Number(m[1])).run();
+    return json({ ok: true }, 201);
+  }
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/courses\/(\d+)\/unenroll$/))) {
+    const b = await readJson(request);
+    await db.prepare("DELETE FROM enrollments WHERE user_id = ? AND course_id = ?").bind(int(b.userId), Number(m[1])).run();
+    return json({ ok: true });
+  }
+
+  // --- marking ---
+  if (method === "GET" && p === "/api/admin/submissions") {
+    const pending = new URL(request.url).searchParams.get("status") !== "all";
+    const { results } = await db.prepare(
+      `SELECT s.id, s.text_answer AS textAnswer, s.file_key AS fileKey, s.file_name AS fileName, s.submitted_at AS submittedAt,
+              s.score, s.feedback, s.graded_at AS gradedAt,
+              a.id AS assignmentId, a.title AS assignmentTitle, a.max_score AS maxScore, c.title AS courseTitle,
+              u.display_name AS studentName, u.username
+         FROM submissions s JOIN assignments a ON a.id = s.assignment_id JOIN courses c ON c.id = a.course_id JOIN users u ON u.id = s.user_id
+        ${pending ? "WHERE s.graded_at IS NULL" : ""} ORDER BY s.submitted_at DESC LIMIT 200`).all();
+    return json({ submissions: results });
+  }
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/submissions\/(\d+)\/grade$/))) {
+    const b = await readJson(request);
+    const row = await db.prepare("SELECT a.max_score AS maxScore FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.id = ?").bind(Number(m[1])).first<{ maxScore: number }>();
+    if (!row) return fail("Submission not found.", 404);
+    const score = int(b.score);
+    if (score === null || score < 0 || score > row.maxScore) return fail(`Score must be a whole number from 0 to ${row.maxScore}.`);
+    await db.prepare("UPDATE submissions SET score = ?, feedback = ?, graded_at = datetime('now') WHERE id = ?").bind(score, text(b.feedback, 3000), Number(m[1])).run();
+    return json({ ok: true });
+  }
+
+  return fail("Not found.", 404);
+}
+
+// ================= STUDENT =================
+async function studentRoutes(request: Request, env: Env, user: User, p: string, method: string): Promise<Response> {
+  const db = env.DB;
+  let m: RegExpMatchArray | null;
+
+  if (method === "GET" && p === "/api/student/courses") {
+    const { results } = await db.prepare(
+      `SELECT c.id, c.title, c.description, c.grade,
+         (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.published = 1) AS lessonsTotal,
+         (SELECT COUNT(*) FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id WHERE lp.user_id = ?1 AND l.course_id = c.id AND l.published = 1) AS lessonsDone,
+         (SELECT COUNT(*) FROM assignments a WHERE a.course_id = c.id) AS homeworkTotal,
+         (SELECT COUNT(*) FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.user_id = ?1 AND a.course_id = c.id) AS homeworkSubmitted
+       FROM enrollments e JOIN courses c ON c.id = e.course_id AND c.published = 1 WHERE e.user_id = ?1 ORDER BY c.title`).bind(user.id).all();
+    return json({ courses: results });
+  }
+  if (method === "GET" && (m = p.match(/^\/api\/student\/courses\/(\d+)$/))) {
+    const id = Number(m[1]);
+    const course = await db.prepare(
+      `SELECT c.id, c.title, c.description, c.grade FROM courses c JOIN enrollments e ON e.course_id = c.id AND e.user_id = ? WHERE c.id = ? AND c.published = 1`).bind(user.id, id).first();
+    if (!course) return fail("Course not found.", 404);
+    const [lessons, assignments] = await Promise.all([
+      db.prepare(
+        `SELECT l.id, l.title, l.content, l.video_url AS videoUrl, l.file_key AS fileKey, l.file_name AS fileName,
+                CASE WHEN lp.user_id IS NULL THEN 0 ELSE 1 END AS completed
+           FROM lessons l LEFT JOIN lesson_progress lp ON lp.lesson_id = l.id AND lp.user_id = ?
+          WHERE l.course_id = ? AND l.published = 1 ORDER BY l.position, l.id`).bind(user.id, id).all(),
+      db.prepare(
+        `SELECT a.id, a.title, a.instructions, a.file_key AS fileKey, a.file_name AS fileName, a.due_date AS dueDate, a.max_score AS maxScore,
+                s.text_answer AS answerText, s.file_name AS answerFileName, s.file_key AS answerFileKey, s.submitted_at AS submittedAt,
+                s.score, s.feedback, s.graded_at AS gradedAt
+           FROM assignments a LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = ?
+          WHERE a.course_id = ? ORDER BY a.id`).bind(user.id, id).all(),
+    ]);
+    return json({ course, lessons: lessons.results, assignments: assignments.results });
+  }
+  if (method === "POST" && (m = p.match(/^\/api\/student\/lessons\/(\d+)\/complete$/))) {
+    const b = await readJson(request);
+    const lessonId = Number(m[1]);
+    const ok = await db.prepare(
+      `SELECT 1 AS ok FROM lessons l JOIN enrollments e ON e.course_id = l.course_id AND e.user_id = ? JOIN courses c ON c.id = l.course_id AND c.published = 1 WHERE l.id = ? AND l.published = 1`).bind(user.id, lessonId).first();
+    if (!ok) return fail("Lesson not found.", 404);
+    if (b.completed === false) await db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").bind(user.id, lessonId).run();
+    else await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").bind(user.id, lessonId).run();
+    return json({ ok: true });
+  }
+  if (method === "POST" && (m = p.match(/^\/api\/student\/assignments\/(\d+)\/submit$/))) {
+    const assignmentId = Number(m[1]);
+    const ok = await db.prepare(
+      `SELECT 1 AS ok FROM assignments a JOIN enrollments e ON e.course_id = a.course_id AND e.user_id = ? JOIN courses c ON c.id = a.course_id AND c.published = 1 WHERE a.id = ?`).bind(user.id, assignmentId).first();
+    if (!ok) return fail("Homework not found.", 404);
+    const existing = await db.prepare("SELECT file_key, graded_at FROM submissions WHERE assignment_id = ? AND user_id = ?").bind(assignmentId, user.id).first<{ file_key: string; graded_at: string | null }>();
+    if (existing?.graded_at) return fail("This homework has already been marked, so it can't be changed.", 409);
+    const form = await request.formData();
+    const answer = text(form.get("answer"), 10000);
+    const file = form.get("file");
+    let fileKey = existing?.file_key || "", fileName = "";
+    if (file instanceof File && file.size > 0) {
+      const stored = await storeUpload(env, file);
+      if (typeof stored === "string") return fail(stored);
+      if (existing?.file_key) await env.FILES.delete(existing.file_key);
+      fileKey = stored.key; fileName = stored.name;
+    }
+    if (!answer && !fileKey) return fail("Write an answer or attach a file.");
+    if (fileKey && !fileName) fileName = (await db.prepare("SELECT file_name FROM submissions WHERE assignment_id = ? AND user_id = ?").bind(assignmentId, user.id).first<{ file_name: string }>())?.file_name || "";
+    await db.prepare(
+      `INSERT INTO submissions (assignment_id, user_id, text_answer, file_key, file_name) VALUES (?1, ?2, ?3, ?4, ?5)
+       ON CONFLICT (assignment_id, user_id) DO UPDATE SET text_answer = ?3, file_key = ?4, file_name = ?5, submitted_at = datetime('now')`).bind(assignmentId, user.id, answer, fileKey, fileName).run();
+    return json({ ok: true }, 201);
+  }
+  return fail("Not found.", 404);
+}
