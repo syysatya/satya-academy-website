@@ -1,0 +1,68 @@
+/* Satya Academy homepage: dashboard-style look (floating pill menu, rounded cards, light page).
+   Loaded after the page's own styles, so it only overrides what changes. */
+:root{--surface2:#eef3fb;--shadow:0 6px 22px rgba(12,29,58,.08)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--surface2:#123057;--shadow:0 6px 22px rgba(0,0,0,.35)}}
+:root[data-theme=dark]{--surface2:#123057;--shadow:0 6px 22px rgba(0,0,0,.35)}
+body{background:var(--bg)}
+
+/* floating pill menu */
+.navwrap{position:sticky;top:10px;z-index:60;padding:0 10px;pointer-events:none}
+.navwrap>.wrap{max-width:1160px;padding:0;pointer-events:none}
+header.nav{pointer-events:auto;margin:10px 0 0;padding:.45rem .6rem .45rem .8rem;gap:.4rem 1rem;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);clip-path:none}
+.mt-panel{pointer-events:auto}
+header.nav .brand{color:var(--text)}
+header.nav .brand-name{white-space:nowrap}
+header.nav .brand img{height:40px;width:44px;object-fit:contain;padding:6px;background:#0f47a1;border-radius:12px}
+header.nav .brand-name{font-size:1.2rem}
+header.nav nav{display:flex;flex-wrap:wrap;align-items:center;gap:.1rem}
+header.nav nav>a:not(.student-login),header.nav .mt-menu .mt-btn{color:var(--text);font-weight:500;margin:0;padding:.4rem .62rem;font-size:.97rem;border-radius:999px}
+header.nav nav>a:not(.student-login):hover,header.nav .mt-menu .mt-btn:hover,header.nav .mt-menu .mt-btn[aria-expanded=true]{background:var(--surface2);color:var(--text)}
+header.nav a.student-login{border:0;color:#fff;margin-left:.3rem;padding:.5rem .85rem;font-size:.95rem}
+.theme-btn{width:38px;height:38px;margin-left:.35rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:1rem;cursor:pointer}
+.theme-btn:hover{background:var(--surface2)}
+.mt-panel{border-radius:22px;box-shadow:var(--shadow)}
+@media(max-width:900px){header.nav{border-radius:26px;padding:.6rem .8rem}header.nav nav{width:100%;flex-wrap:wrap;row-gap:.2rem}header.nav nav>a,header.nav .mt-menu{white-space:nowrap}header.nav nav>a:not(.student-login),header.nav .mt-menu .mt-btn{padding:.35rem .5rem;font-size:.92rem}}
+
+/* hero as a feature card */
+.hero{background:none;color:var(--text);border-radius:0;overflow:visible;isolation:auto}
+.hero::before,.hero::after{display:none}
+.hero>.wrap{padding:0 10px;max-width:1180px}
+.hero-grid{margin:1rem 0 0;padding:clamp(2rem,6vw,4.5rem) clamp(1.4rem,5vw,4rem);border-radius:32px;color:#fff;background:radial-gradient(ellipse at 85% 10%,rgba(80,140,230,.35),transparent 45%),linear-gradient(135deg,#0f47a1 0%,#0a2f6e 55%,#071b36 100%);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero-grid::after{content:"";position:absolute;right:-90px;bottom:-130px;width:340px;height:340px;border:1px solid rgba(255,255,255,.18);border-radius:50%;box-shadow:0 0 0 30px rgba(255,255,255,.04),0 0 0 64px rgba(255,255,255,.03);pointer-events:none}
+.hero-grid>*{position:relative;z-index:1}
+.hero .btn:not(.ghost){background:var(--pencil)}
+
+/* quote card + strip float on the light page */
+.daily-motivation{background:none;padding:clamp(1.25rem,3vw,2.2rem) 10px}
+.daily-motivation-card{border-radius:32px;box-shadow:var(--shadow)}
+.trust-strip{background:none;border:0;box-shadow:none}
+.trust-grid{background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);max-width:1160px;padding:1.2rem 1.5rem}
+@media(max-width:760px){.trust-grid{grid-template-columns:1fr 1fr}}
+section{background:none}
+#how,#pricing{background:none!important;border:0!important}
+
+/* section headings */
+main section h2{letter-spacing:-.02em}
+
+/* subject / tool / step / price cards */
+.subject,.math-tool-card,.steps li,.price,.fact{border-radius:24px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.subject{--c:#4f6fb3;border-left:1px solid var(--line);padding-top:1.9rem}
+.subject:nth-child(6n+2){--c:#0b6aa8}.subject:nth-child(6n+3){--c:#1f7a4d}.subject:nth-child(6n+4){--c:#d9622b}.subject:nth-child(6n+5){--c:#7a3b8f}.subject:nth-child(6n+6){--c:#2b9a8b}
+.subject::before{inset:0 0 auto 0;width:auto;height:9px;background:var(--c)}
+.subject::after{content:"∑";inset:auto;right:1.1rem;top:1rem;width:auto;height:auto;border:0;border-radius:0;box-shadow:none;font:700 2.1rem "Bricolage Grotesque",serif;color:var(--c);opacity:.28;line-height:1}
+.subject:nth-child(6n+2)::after{content:"π"}.subject:nth-child(6n+3)::after{content:"∫"}.subject:nth-child(6n+4)::after{content:"√"}.subject:nth-child(6n+5)::after{content:"Δ"}.subject:nth-child(6n+6)::after{content:"∞"}
+.subject li{background:var(--surface2);border-radius:14px}
+.subject li.has{border-color:var(--c,var(--pencil))}
+.subject li.has:hover{background:var(--c,var(--pencil))}
+.math-tool-card:hover,.subject:hover{border-color:var(--link)}
+.steps li{background:var(--surface)}
+.price.main{border:2px solid var(--pencil)}
+.fact{border-top:1px solid var(--line)}
+.about-portrait,.about-portrait img{border-radius:32px}
+
+/* dark panels become rounded cards */
+.reviews{margin:1rem 10px;border-radius:32px}
+.contact{margin:1rem 10px 0;border:0;border-radius:32px;box-shadow:var(--shadow)}
+.contact .wrap{max-width:1180px}
+input,select,textarea{border-radius:14px}
+footer{padding:2.5rem 0 3rem}
