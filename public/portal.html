@@ -169,13 +169,13 @@ async function viewCourse(id, lessonId) {
 function viewCurriculumDashboard() {
   const total = S.courses.reduce((n,c)=>n+c.lessonsTotal,0);
   const done = S.courses.reduce((n,c)=>n+c.lessonsDone,0);
-  $("#main").innerHTML = \`<div class="greet"><div><h1>Your curriculum</h1><p>Follow your learning topics, reflect on your understanding and read your teacher's feedback.</p></div></div>
-    <div class="card"><p class="eyebrow">OVERALL CURRICULUM PROGRESS</p><strong>\${done} of \${total} topics completed · \${pct(done,total)}%</strong><div class="bar"><span style="width:\${pct(done,total)}%"></span></div></div>
-    \${S.courses.length ? \`<div class="cgrid">\${S.courses.map(c=>\`<button class="card coursecard" type="button" data-student-curriculum="\${c.id}">
-      <h3>\${esc(c.title)}</h3><p class="muted">\${esc(c.grade || "Course")}</p>
-      <p>\${c.lessonsDone} of \${c.lessonsTotal} topics completed · \${pct(c.lessonsDone,c.lessonsTotal)}%</p>
-      <div class="bar"><span style="width:\${pct(c.lessonsDone,c.lessonsTotal)}%"></span></div>
-    </button>\`).join("")}</div>\` : '<div class="card empty"><h3>No curriculum assigned yet</h3><p>Your teacher will enrol you in a course soon.</p></div>'}\`;
+  $("#main").innerHTML = `<div class="greet"><div><h1>Your curriculum</h1><p>Follow your learning topics, reflect on your understanding and read your teacher's feedback.</p></div></div>
+    <div class="card"><p class="eyebrow">OVERALL CURRICULUM PROGRESS</p><strong>${done} of ${total} topics completed · ${pct(done,total)}%</strong><div class="bar"><span style="width:${pct(done,total)}%"></span></div></div>
+    ${S.courses.length ? `<div class="cgrid">${S.courses.map(c=>`<button class="card coursecard" type="button" data-student-curriculum="${c.id}">
+      <h3>${esc(c.title)}</h3><p class="muted">${esc(c.grade || "Course")}</p>
+      <p>${c.lessonsDone} of ${c.lessonsTotal} topics completed · ${pct(c.lessonsDone,c.lessonsTotal)}%</p>
+      <div class="bar"><span style="width:${pct(c.lessonsDone,c.lessonsTotal)}%"></span></div>
+    </button>`).join("")}</div>` : '<div class="card empty"><h3>No curriculum assigned yet</h3><p>Your teacher will enrol you in a course soon.</p></div>'}`;
   document.querySelectorAll("[data-student-curriculum]").forEach(b=>b.addEventListener("click",()=>{location.hash="#/curriculum/"+b.dataset.studentCurriculum;}));
 }
 async function viewStudentCurriculumCourse(id) {
@@ -184,31 +184,31 @@ async function viewStudentCurriculumCourse(id) {
   for(const l of d.lessons){const key=l.unitTitle || "Learning topics";if(!groups.has(key))groups.set(key,[]);groups.get(key).push(l);}
   const masteryOptions = [["starting","Just starting"],["developing","Developing"],["confident","Confident"],["mastered","Mastered"]];
   const done=d.lessons.filter(l=>l.completed).length, progress=pct(done,d.lessons.length);
-  $("#main").innerHTML = \`<button class="back" id="curriculum-student-back" type="button">← My curriculum</button>
-    <div class="card" style="margin-top:.6rem"><h1>\${esc(d.course.title)}</h1><p class="muted">\${esc(d.course.grade || "")}</p>
-      \${d.course.description ? \`<p>\${esc(d.course.description)}</p>\` : ""}
-      <div class="bar"><span style="width:\${progress}%"></span></div><p class="muted">\${done} of \${d.lessons.length} topics completed · \${progress}%</p></div>
-    \${[...groups.entries()].map(([unit,lessons])=>\`<section><h2>\${esc(unit)}</h2><div class="card">
-      \${lessons.map(l=>\`<article class="lessonrow" id="curriculum-topic-\${l.id}">
-        <div class="num \${l.completed ? "done" : ""}">\${l.completed ? "✓" : l.position}</div>
-        <div class="main"><h3>\${esc(l.title)}</h3>
-          \${l.estimatedMinutes ? \`<p class="muted">\${l.estimatedMinutes} minutes</p>\` : ""}
-          \${l.objectives ? \`<p><strong>Learning objectives</strong></p><p class="pre">\${esc(l.objectives)}</p>\` : ""}
-          \${l.content ? \`<p class="pre">\${esc(l.content)}</p>\` : ""}
-          <div class="linkrow">\${l.videoUrl ? \`<a href="\${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch lesson</a>\` : ""}\${l.fileKey ? \`<a href="\${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open notes</a>\` : ""}</div>
-          <button class="btn \${l.completed ? "secondary" : ""} small" type="button" data-curriculum-done="\${l.id}" data-state="\${l.completed ? 1 : 0}">\${l.completed ? "Completed ✓ · Undo" : "Mark topic complete"}</button>
-          <form class="card" style="margin-top:.8rem" data-reflection="\${l.id}">
+  $("#main").innerHTML = `<button class="back" id="curriculum-student-back" type="button">← My curriculum</button>
+    <div class="card" style="margin-top:.6rem"><h1>${esc(d.course.title)}</h1><p class="muted">${esc(d.course.grade || "")}</p>
+      ${d.course.description ? `<p>${esc(d.course.description)}</p>` : ""}
+      <div class="bar"><span style="width:${progress}%"></span></div><p class="muted">${done} of ${d.lessons.length} topics completed · ${progress}%</p></div>
+    ${[...groups.entries()].map(([unit,lessons])=>`<section><h2>${esc(unit)}</h2><div class="card">
+      ${lessons.map(l=>`<article class="lessonrow" id="curriculum-topic-${l.id}">
+        <div class="num ${l.completed ? "done" : ""}">${l.completed ? "✓" : l.position}</div>
+        <div class="main"><h3>${esc(l.title)}</h3>
+          ${l.estimatedMinutes ? `<p class="muted">${l.estimatedMinutes} minutes</p>` : ""}
+          ${l.objectives ? `<p><strong>Learning objectives</strong></p><p class="pre">${esc(l.objectives)}</p>` : ""}
+          ${l.content ? `<p class="pre">${esc(l.content)}</p>` : ""}
+          <div class="linkrow">${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch lesson</a>` : ""}${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open notes</a>` : ""}</div>
+          <button class="btn ${l.completed ? "secondary" : ""} small" type="button" data-curriculum-done="${l.id}" data-state="${l.completed ? 1 : 0}">${l.completed ? "Completed ✓ · Undo" : "Mark topic complete"}</button>
+          <form class="card" style="margin-top:.8rem" data-reflection="${l.id}">
             <h4>How confident do you feel?</h4>
-            <label for="mastery-\${l.id}">Your understanding</label>
-            <select id="mastery-\${l.id}" name="masteryLevel">\${masteryOptions.map(([v,label])=>\`<option value="\${v}" \${l.masteryLevel===v?"selected":""}>\${label}</option>\`).join("")}</select>
-            <label for="note-\${l.id}">What was easy or difficult? (optional)</label>
-            <textarea id="note-\${l.id}" name="studentNote" rows="2" placeholder="Write a short reflection…">\${esc(l.studentNote || "")}</textarea>
+            <label for="mastery-${l.id}">Your understanding</label>
+            <select id="mastery-${l.id}" name="masteryLevel">${masteryOptions.map(([v,label])=>`<option value="${v}" ${l.masteryLevel===v?"selected":""}>${label}</option>`).join("")}</select>
+            <label for="note-${l.id}">What was easy or difficult? (optional)</label>
+            <textarea id="note-${l.id}" name="studentNote" rows="2" placeholder="Write a short reflection…">${esc(l.studentNote || "")}</textarea>
             <div class="actions"><button class="btn secondary small" type="submit">Save reflection</button></div>
           </form>
-          \${l.teacherNote ? \`<div class="card"><strong>Teacher feedback</strong><p class="pre">\${esc(l.teacherNote)}</p></div>\` : ""}
+          ${l.teacherNote ? `<div class="card"><strong>Teacher feedback</strong><p class="pre">${esc(l.teacherNote)}</p></div>` : ""}
         </div>
-      </article>\`).join("")}
-    </div></section>\`).join("") || '<div class="card"><p>No topics have been published yet.</p></div>'}\`;
+      </article>`).join("")}
+    </div></section>`).join("") || '<div class="card"><p>No topics have been published yet.</p></div>'}`;
   $("#curriculum-student-back").addEventListener("click",()=>{location.hash="#/curriculum";});
   document.querySelectorAll("[data-curriculum-done]").forEach(btn=>btn.addEventListener("click",async()=>{
     btn.disabled=true;
