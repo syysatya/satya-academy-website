@@ -14,44 +14,14 @@ function esc(value) {
 }
 // Draws maths written between $...$ (or \\( \\)) with KaTeX, on pages that load it. Text stays plain if KaTeX is missing.
 function mathify(el) {
-  if (!el || !window.renderMathInElement) return;
+  if (!el) return;
+  if (window.typesetMath) typesetMath(el); // lesson text (markdown.js) is already drawn; finish anything waiting for KaTeX
+  if (!window.renderMathInElement) return;
   try {
-    renderMathInElement(el, { throwOnError: false, delimiters: [
+    renderMathInElement(el, { throwOnError: false, ignoredClasses: ["md", "katex"], delimiters: [
       { left: "$$", right: "$$", display: true }, { left: "\\[", right: "\\]", display: true },
       { left: "$", right: "$", display: false }, { left: "\\(", right: "\\)", display: false }] });
   } catch (e) { /* leave the plain text */ }
-}
-// Turns lesson notes into HTML. Everything is escaped first; maths between $...$ is left for KaTeX.
-// Supports: "## Heading", "### Subheading", "- bullet", "1. numbered", "**bold**", blank-line paragraphs, and boxes:
-// ":::key Title", ":::example Title", ":::tip Title", ":::warning Title", ":::solution" (a "Show solution" button), each closed by ":::".
-function lessonHtml(src) {
-  const inline = (s) => esc(s).split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/).map((part, i) => (i % 2 ? part : part.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"))).join("");
-  const out = [], stack = []; let para = [], list = null;
-  const flushPara = () => { if (para.length) { out.push(`<p>${para.map(inline).join(" ")}</p>`); para = []; } };
-  const flushList = () => { if (list) { out.push(`<${list.tag}>${list.items.map((x) => `<li>${inline(x)}</li>`).join("")}</${list.tag}>`); list = null; } };
-  const flush = () => { flushPara(); flushList(); };
-  const labels = { key: "Key idea", example: "Example", tip: "Tip", warning: "Watch out" };
-  String(src || "").replace(/\r/g, "").split("\n").forEach((raw) => {
-    const line = raw.trim(); let m;
-    if ((m = line.match(/^:::(\w+)\s*(.*)$/))) {
-      flush(); const kind = m[1].toLowerCase(), title = m[2];
-      if (kind === "solution") { out.push(`<details class="solution"><summary>${title ? inline(title) : "Show solution"}</summary>`); stack.push("</details>"); }
-      else { const k = labels[kind] ? kind : "key"; out.push(`<div class="box ${k}"><p class="boxtitle">${labels[k]}${title ? ": " + inline(title) : ""}</p>`); stack.push("</div>"); }
-      return;
-    }
-    if (line === ":::") { flush(); if (stack.length) out.push(stack.pop()); return; }
-    if (!line) { flush(); return; }
-    if ((m = line.match(/^(#{2,3})\s+(.*)$/))) { flush(); out.push(`<h${m[1].length + 1}>${inline(m[2])}</h${m[1].length + 1}>`); return; }
-    if ((m = line.match(/^[-*]\s+(.*)$/)) || (m = line.match(/^\d+[.)]\s+(.*)$/))) {
-      flushPara(); const tag = /^\d/.test(line) ? "ol" : "ul";
-      if (!list || list.tag !== tag) { flushList(); list = { tag, items: [] }; }
-      list.items.push(m[1]); return;
-    }
-    if (/^\$\$.*\$\$$/.test(line)) { flush(); out.push(`<div class="mathblock">${esc(line)}</div>`); return; }
-    flushList(); para.push(line);
-  });
-  flush(); while (stack.length) out.push(stack.pop());
-  return out.join("\n");
 }
 function $(selector, root) { return (root || document).querySelector(selector); }
 function toast(message, bad) {

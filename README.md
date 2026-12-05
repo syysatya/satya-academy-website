@@ -8,6 +8,7 @@ This repository uses **Cloudflare Workers only** for the website, the enquiry AP
 | Public website pages | `public/` (this is the ONLY place to edit pages) |
 | Math tools (menu + pages) | `public/data/math-tools.json` (the list), `public/tools/<subject>/` (the pages), `public/tools.js` (builds the menu). See `docs/ADDING-A-MATH-TOOL.md` |
 | Student login / teacher dashboard / student portal | `public/login.html`, `public/teacher.html`, `public/portal.html` |
+| Course builder & lesson editor (teacher) | `public/teacher-builder.js`, `cloudflare/builder.ts`, lesson text renderer `public/markdown.js` |
 | Lessons & topic quizzes (Khan Academy-style) | `public/learn.html` (lesson page + mastery quiz), `cloudflare/learn.ts` (API), `content/` (lesson text and quiz questions kept in Git) |
 | Practice question bank | `public/practice.html` (students and visitors), `public/teacher-practice.js` (teacher's Practice tab), `public/practice-template.csv` (spreadsheet template) |
 | Shared page styles and helpers | `public/app.css`, `public/app.js` |

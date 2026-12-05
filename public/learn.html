@@ -20,13 +20,15 @@
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
+<script src="/markdown.js"></script>
 <script>
 const LETTERS = "ABCDE";
 const LEVELS = { "": "Not started", attempted: "Attempted", familiar: "Familiar", proficient: "Proficient", mastered: "Mastered" };
 const ORDER = ["", "attempted", "familiar", "proficient", "mastered"];
 const Q = { lesson: null, questions: [], order: [], idx: 0, answers: {}, checked: {}, role: "student" };
 const badge = (lv, small) => `<span class="mlevel ${lv || "none"}${small ? " sm" : ""}" title="${LEVELS[lv || ""]}" aria-label="${LEVELS[lv || ""]}"></span>`;
-const rich = (s) => `<div class="pre rich">${esc(s)}</div>`;
+const rich = (s) => `<div class="rich">${lessonHtml(s)}</div>`;
+function youtubeId(u) { const m = String(u || "").match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : ""; }
 function whenMathReady(fn) { if (window.renderMathInElement) fn(); else window.addEventListener("load", fn, { once: true }); }
 function draw(el) { whenMathReady(() => mathify(el)); }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -55,7 +57,8 @@ async function viewCourse(id) {
     <div class="mlegend">${ORDER.slice().reverse().map((k) => `<span>${badge(k, true)} ${LEVELS[k]} <b>${counts[k]}</b></span>`).join("")}</div></div>
   ${[...units.entries()].map(([u, ls], ui) => {
     const up = ls.reduce((s, l) => s + ORDER.indexOf(l.mastery || ""), 0);
-    return `<section class="card unitcard"><div class="unithead"><div><p class="eyebrow">UNIT ${ui + 1}</p><h2>${esc(u.replace(/^Unit \d+:\s*/, ""))}</h2></div><span class="muted">${Math.round(100 * up / (ls.length * 4))}% mastered</span></div>
+    const desc = ((d.units || []).find((x) => x.title === u) || {}).description;
+    return `<section class="card unitcard"><div class="unithead"><div><p class="eyebrow">${/^Unit \d+/i.test(u) ? "UNIT " + u.match(/^Unit (\d+)/i)[1] : "UNIT " + (ui + 1)}</p><h2>${esc(u.replace(/^Unit \d+:\s*/i, ""))}</h2></div><span class="muted">${Math.round(100 * up / (ls.length * 4))}% mastered</span></div>${desc ? `<p class="muted" style="margin:.2rem 0 .6rem">${esc(desc)}</p>` : ""}
     <div class="unitstrip">${ls.map((l) => `<a href="#/l/${l.id}" title="${esc(l.title)} · ${LEVELS[l.mastery || ""]}">${badge(l.mastery, true)}</a>`).join("")}</div>
     ${ls.map((l) => `<a class="topicrow linkrow2" href="#/l/${l.id}">${badge(l.mastery)}<div class="main"><h3>${esc(l.title)}</h3>
       <p class="muted" style="margin:0">${l.estimatedMinutes ? l.estimatedMinutes + " min · " : ""}${l.questionCount ? l.questionCount + "-question quiz" : "Quiz coming soon"}${l.mastery ? ` · best ${l.bestScore}%` : ""}${d.role === "admin" && !l.published ? " · hidden from students" : ""}</p></div>
@@ -76,7 +79,8 @@ async function viewLesson(id) {
     ${d.questions.length ? '<button class="btn" id="jumpquiz" type="button">Jump to quiz</button>' : ""}</section>
   ${l.objectives ? `<div class="card objectives"><p class="eyebrow">YOU WILL LEARN TO</p><ul>${l.objectives.split("\n").filter((s) => s.trim()).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
   ${l.content ? `<article class="card lessonbody rich" id="body">${lessonHtml(l.content)}</article>` : '<div class="card"><p class="muted">The lesson notes for this topic are on the way.</p></div>'}
-  ${l.videoUrl || l.fileKey ? `<div class="card linkrow">${l.videoUrl ? `<a class="btn secondary" href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">▶ Watch the video</a>` : ""}${l.fileKey ? `<a class="btn secondary" href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "notes")}</a>` : ""}</div>` : ""}
+  ${youtubeId(l.videoUrl) ? `<div class="card"><div class="videowrap"><iframe src="https://www.youtube-nocookie.com/embed/${youtubeId(l.videoUrl)}?rel=0" title="Lesson video" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>` : ""}
+  ${(l.videoUrl && !youtubeId(l.videoUrl)) || l.fileKey ? `<div class="card linkrow">${l.videoUrl && !youtubeId(l.videoUrl) ? `<a class="btn secondary" href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">▶ Watch the video</a>` : ""}${l.fileKey ? `<a class="btn secondary" href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "notes")}</a>` : ""}</div>` : ""}
   <section id="quiz"></section>
   <div class="actions qnav">${d.prevId ? `<a class="btn secondary" href="#/l/${d.prevId}">← Previous topic</a>` : "<span></span>"}${d.nextId ? `<a class="btn secondary" href="#/l/${d.nextId}">Next topic →</a>` : `<a class="btn secondary" href="#/c/${l.courseId}">Back to course</a>`}</div>`;
   draw($("#main"));
@@ -98,7 +102,7 @@ function renderQ() {
   $("#quiz").innerHTML = `<div class="card qcard"><div class="qhead"><span class="chip">Question ${Q.idx + 1} of ${Q.order.length}</span>
     <div class="dots" style="margin:0">${Q.order.map((qi, i) => { const c = Q.checked[Q.questions[qi].id]; return `<span class="dot sm ${c ? (c.correct ? "right" : "wrong") : ""} ${i === Q.idx ? "cur" : ""}"></span>`; }).join("")}</div></div>
     ${rich(q.stem)}
-    <div class="choices ${done ? "locked" : ""}" role="radiogroup" aria-label="Answer options">${q.choices.map((c, i) => `<button type="button" class="choice ${done ? (i === done.correctIndex ? "right" : i === Q.answers[q.id] ? "wrong" : "") : ""}" role="radio" aria-checked="${Q.answers[q.id] === i}" data-c="${i}"><span class="letter">${LETTERS[i]}</span><span class="pre rich">${esc(c)}</span></button>`).join("")}</div>
+    <div class="choices ${done ? "locked" : ""}" role="radiogroup" aria-label="Answer options">${q.choices.map((c, i) => `<button type="button" class="choice ${done ? (i === done.correctIndex ? "right" : i === Q.answers[q.id] ? "wrong" : "") : ""}" role="radio" aria-checked="${Q.answers[q.id] === i}" data-c="${i}"><span class="letter">${LETTERS[i]}</span><span class="rich">${inlineHtml(c)}</span></button>`).join("")}</div>
     <div id="fb">${done ? feedback(done) : ""}</div>
     <div class="actions qnav"><span class="muted">${Object.values(Q.checked).filter((c) => c.correct).length} correct so far</span>
     ${done ? `<button class="btn" id="nextq" type="button">${Q.idx === Q.order.length - 1 ? "See my result" : "Next question →"}</button>` : '<button class="btn" id="check" type="button" disabled>Check</button>'}</div></div>`;

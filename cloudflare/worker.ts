@@ -2,6 +2,7 @@ import { handlePlatform } from "./platform";
 import { handlePractice } from "./practice";
 import { handleCurriculum } from "./curriculum";
 import { handleLearn } from "./learn";
+import { handleBuilder } from "./builder";
 
 export interface Env {
   DB: D1Database;
@@ -44,6 +45,9 @@ export default {
     // Lesson pages and topic mastery quizzes.
     const learn=await handleLearn(request,env);
     if(learn)return learn;
+    // Teacher course builder (units, lesson editor, images, archive) and lesson images.
+    const builder=await handleBuilder(request,env);
+    if(builder)return builder;
     // Learning platform (login, courses, homework, files). Returns null for routes handled below.
     const platform=await handlePlatform(request,env);
     if(platform)return platform;

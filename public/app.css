@@ -259,3 +259,113 @@ details.solution[open] summary{margin-bottom:.4rem}
 .levelline{display:flex;gap:.5rem;align-items:center;justify-content:center;font-size:1.2rem}
 #quiz{scroll-margin-top:96px}
 .quizdone .actions{justify-content:center}
+
+/* ---------- lesson text (markdown.js) ---------- */
+.md{overflow-wrap:break-word}
+.md h2{font-size:1.4rem;margin:1.6rem 0 .6rem}.md h3{font-size:1.2rem;margin:1.4rem 0 .5rem}.md h4{font-size:1.06rem;margin:1.2rem 0 .4rem}.md h5,.md h6{font-size:1rem;margin:1rem 0 .35rem}
+.md>:first-child{margin-top:0}
+.md ul,.md ol{padding-left:1.5rem;margin:.4rem 0 .9rem}.md li{margin:.25rem 0}.md li>ul,.md li>ol{margin:.2rem 0}
+.md hr{border:0;border-top:1px solid var(--line);margin:1.4rem 0}
+.md blockquote{margin:1rem 0;padding:.6rem 1rem;border-left:4px solid var(--line);background:var(--surface2);border-radius:0 12px 12px 0;color:var(--ink)}
+.md img{display:block;max-width:100%;max-height:520px;height:auto;margin:1rem auto;border-radius:12px;border:1px solid var(--line);background:#fff}
+.md pre{background:var(--surface2);padding:.8rem 1rem;border-radius:12px;overflow-x:auto;font-size:.92rem}
+.md pre code{background:none;padding:0}
+.md .tablewrap{overflow-x:auto;margin:1rem 0}
+.md table{border-collapse:collapse;min-width:50%}
+.md th,.md td{border:1px solid var(--line);padding:.45rem .75rem;text-align:left;vertical-align:top}
+.md th{background:var(--surface2);font-weight:700}
+.md .mathblock{overflow-x:auto;overflow-y:hidden;margin:.7rem 0;padding:.1rem 0}
+.md .katex{font-size:1.08em}
+.tex-pending{font-family:ui-monospace,Consolas,monospace;color:var(--muted)}
+.box.note,.box.definition,.box.theorem{border-left:5px solid var(--btn)}
+
+/* ---------- teacher: page heads, banners ---------- */
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.pagehead h1{margin-bottom:.2rem}
+.back{background:none;border:0;padding:0;color:var(--link);font:inherit;font-weight:600;cursor:pointer}
+.back:hover{text-decoration:underline}
+.banner{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.8rem 1rem;border-radius:14px;margin:0 0 1rem}
+.banner.warn{background:var(--warn-bg);color:var(--warn)}.banner.bad{background:var(--bad-bg);color:var(--bad)}
+.warntext{color:var(--warn);font-size:.9rem;margin:.4rem 0 0}
+.coursecard .row2{display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start;flex-wrap:wrap}
+.coursecard{text-align:left}
+.archivelist{margin-top:1.5rem}.archivelist summary{cursor:pointer;font-weight:700;color:var(--muted);padding:.4rem 0}
+.subtabs{margin:1rem 0}
+.dangerzone{border-color:var(--bad)}
+.dangerzone h2{color:var(--bad)}
+
+/* ---------- teacher: course outline ---------- */
+.outlinebar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.8rem}
+.outline{display:grid;gap:.8rem}
+.unit{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:visible}
+.uhead{display:flex;align-items:center;gap:.4rem;padding:.55rem .6rem .55rem .4rem}
+.unit.open .uhead{border-bottom:1px solid var(--line)}
+.utoggle{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem;background:none;border:0;color:var(--ink);font:700 1.08rem "Bricolage Grotesque",Figtree,sans-serif;text-align:left;cursor:pointer;padding:.3rem}
+.utoggle .caret{transition:transform .15s;color:var(--muted);font-size:.9rem}
+.unit.open .caret{transform:rotate(90deg)}
+.utitle{font:700 1.08rem "Bricolage Grotesque",Figtree,sans-serif}
+.ucount{color:var(--muted);font-size:.88rem;white-space:nowrap}
+.ubody{display:none;padding:.3rem .8rem .8rem}
+.unit.open .ubody{display:block}
+.udesc{color:var(--muted);margin:.5rem 0 .4rem .3rem}
+.uedit{background:var(--surface2);padding:.8rem;border-radius:12px;margin:.5rem 0}
+.grip{cursor:grab;color:var(--muted);padding:0 .25rem;user-select:none;font-size:1.05rem}
+.trow{display:flex;align-items:center;gap:.6rem;padding:.55rem .4rem;border-radius:12px;border:1px solid transparent}
+.trow:hover{background:var(--surface2)}
+.trow+.trow{border-top-color:var(--line);border-radius:0}
+.trow.dragging{opacity:.4}
+.trow.dropbefore{box-shadow:inset 0 3px 0 var(--btn)}.trow.dropafter{box-shadow:inset 0 -3px 0 var(--btn)}
+.uhead.dropbefore{box-shadow:inset 0 3px 0 var(--btn)}
+.ubody.dropinto,textarea.dropinto{outline:2px dashed var(--btn);outline-offset:2px}
+.ticon{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--warn-bg);font-size:.95rem}
+.tmain{flex:1;min-width:0}
+.tlink{background:none;border:0;padding:0;color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.tlink:hover{color:var(--link);text-decoration:underline}
+.tmeta{color:var(--muted);font-size:.85rem}
+.droph{margin:.6rem .4rem}
+.addtopic{display:flex;gap:.5rem;margin-top:.5rem;padding:.4rem;border:1px dashed var(--line);border-radius:12px}
+.addtopic input{border:0;background:transparent;padding:.4rem .5rem}
+.addtopic input:focus{outline:none}
+.addtopic:focus-within{border-color:var(--btn)}
+details.kebab{position:relative}
+details.kebab>summary{list-style:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--muted);font-size:1.2rem;font-weight:700}
+details.kebab>summary::-webkit-details-marker{display:none}
+details.kebab>summary:hover,details.kebab[open]>summary{background:var(--surface2);color:var(--ink)}
+.kmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:210px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:.3rem}
+.kmenu button{display:block;width:100%;text-align:left;padding:.5rem .75rem;border:0;background:none;color:var(--ink);font:inherit;border-radius:9px;cursor:pointer}
+.kmenu button:hover{background:var(--surface2)}
+.kmenu button.danger{color:var(--bad)}
+
+/* ---------- teacher: lesson editor ---------- */
+.edhead{position:sticky;top:78px;z-index:20;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.6rem .9rem;margin:0 0 .8rem;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.edhead .back{margin-right:auto;align-self:center;line-height:1.2}
+.savestate{font-size:.88rem;color:var(--muted)}
+.savestate.unsaved{color:var(--warn);font-weight:600}.savestate.saved{color:var(--ok)}
+.kbd{font-size:.72rem;opacity:.75;border:1px solid currentColor;border-radius:5px;padding:0 .25rem;margin-left:.3rem}
+.titleinput{font:800 clamp(1.4rem,3vw,1.9rem) "Bricolage Grotesque",Figtree,sans-serif;border:1px solid transparent;background:transparent;padding:.3rem .5rem;margin:0 0 .6rem;border-radius:12px}
+.titleinput:hover,.titleinput:focus{border-color:var(--line);background:var(--surface)}
+.switch{display:flex;align-items:center;font-weight:500;margin:.55rem 0 0}
+.editorcard{padding:0;overflow:hidden}
+.toolbar{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center;padding:.5rem .6rem;border-bottom:1px solid var(--line);background:var(--surface2)}
+.toolbar button{border:1px solid transparent;background:none;color:var(--ink);font:inherit;font-size:.88rem;padding:.3rem .55rem;border-radius:8px;cursor:pointer;white-space:nowrap}
+.toolbar button:hover{background:var(--surface);border-color:var(--line)}
+.tsep{width:1px;height:22px;background:var(--line);margin:0 .2rem}
+.viewseg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-left:auto}
+.viewseg button{border-radius:0}
+.viewseg button[aria-pressed=true]{background:var(--chip);color:var(--chip-ink);font-weight:600}
+.edhelp{padding:.7rem 1rem;background:var(--surface);border-bottom:1px solid var(--line);font-size:.9rem;line-height:1.7}
+.edhelp strong{margin-left:.5rem}.edhelp strong:first-child{margin-left:0}
+.edpanes{display:grid;min-height:520px}
+.edpanes.split{grid-template-columns:1fr 1fr}
+.edpanes textarea{border:0;border-radius:0;min-height:520px;height:68vh;resize:vertical;font:14px/1.6 ui-monospace,Consolas,"Cascadia Code",monospace;padding:1rem;background:var(--surface)}
+.edpanes textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--btn)}
+.edpreview{padding:1rem 1.25rem;overflow:auto;height:68vh;min-height:520px;border-left:1px solid var(--line)}
+.edpanes.write .edpreview{display:none}
+.edpanes.preview textarea{display:none}
+.edpanes.preview .edpreview{border-left:0}
+.edfoot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.45rem .9rem;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+@media(max-width:860px){.edpanes.split{grid-template-columns:1fr}.edpanes.split .edpreview{border-left:0;border-top:1px solid var(--line);height:auto;min-height:240px}.edhead{top:120px}}
+
+/* ---------- student lesson page ---------- */
+.videowrap{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000;margin:0 0 .8rem}
+.videowrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
