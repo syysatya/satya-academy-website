@@ -32,7 +32,7 @@
     // \0^\circ < \theta < 90^\circ\ . Standard \(...\) and $...$ remain unchanged.
     const looseMath = /(^|[^\w\\])\\((?:\\(?:theta|circ)|[0-9.=<>^+\-]|\s)+)\\(?=$|[^\w])/g;
     s = s.replace(looseMath, (match, before, body) => {
-      const token = "\u0000" + keep.push({ k: "math", d: false, t: body.trim() }) - 1 + "\u0000";
+      const token = "\u0000" + (keep.push({ k: "math", d: false, t: body.trim() }) - 1) + "\u0000";
       return before + token;
     });
     s = s.replace(/^```[^\n]*\n([\s\S]*?)\n```[ \t]*$/gm, (m, code) => "\n" + put({ k: "pre", t: code }) + "\n");
