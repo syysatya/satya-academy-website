@@ -6,11 +6,20 @@ async function api(path, opts = {}) {
   const res = await fetch(path, init);
   let data = {};
   try { data = await res.json(); } catch (e) { /* non-JSON response */ }
-  if (!res.ok) { const err = new Error(data.error || "Something went wrong. Please try again."); err.status = res.status; err.code = data.code; throw err; }
+  if (!res.ok) { const err = new Error(data.error || "Something went wrong. Please try again."); err.status = res.status; err.code = data.code; err.data = data; throw err; }
   return data;
 }
 function esc(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+// Draws maths written between $...$ (or \\( \\)) with KaTeX, on pages that load it. Text stays plain if KaTeX is missing.
+function mathify(el) {
+  if (!el || !window.renderMathInElement) return;
+  try {
+    renderMathInElement(el, { throwOnError: false, delimiters: [
+      { left: "$$", right: "$$", display: true }, { left: "\\[", right: "\\]", display: true },
+      { left: "$", right: "$", display: false }, { left: "\\(", right: "\\)", display: false }] });
+  } catch (e) { /* leave the plain text */ }
 }
 function $(selector, root) { return (root || document).querySelector(selector); }
 function toast(message, bad) {

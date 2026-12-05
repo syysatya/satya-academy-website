@@ -8,9 +8,10 @@ This repository uses **Cloudflare Workers only** for the website, the enquiry AP
 | Public website pages | `public/` (this is the ONLY place to edit pages) |
 | Math tools (menu + pages) | `public/data/math-tools.json` (the list), `public/tools/<subject>/` (the pages), `public/tools.js` (builds the menu). See `docs/ADDING-A-MATH-TOOL.md` |
 | Student login / teacher dashboard / student portal | `public/login.html`, `public/teacher.html`, `public/portal.html` |
+| Practice question bank | `public/practice.html` (students and visitors), `public/teacher-practice.js` (teacher's Practice tab), `public/practice-template.csv` (spreadsheet template) |
 | Shared page styles and helpers | `public/app.css`, `public/app.js` |
-| Server code (API) | `cloudflare/worker.ts` (trial form, feedback) and `cloudflare/platform.ts` (login, courses, homework, files) |
-| Database tables | `cloudflare/schema.sql` (enquiries, feedback) and `cloudflare/migrations/0002_learning_platform.sql` (students, courses, homework) |
+| Server code (API) | `cloudflare/worker.ts` (trial form, feedback), `cloudflare/platform.ts` (login, courses, homework, files) and `cloudflare/practice.ts` (practice questions, progress, AI marking) |
+| Database tables | `cloudflare/schema.sql` (enquiries, feedback) `cloudflare/migrations/0002_learning_platform.sql` (students, courses, homework) and `cloudflare/migrations/0003_practice.sql` (practice) |
 | Settings | `wrangler.jsonc` |
 
 There must be **no page files in the repository root**. Anything outside `public/` is not published.
@@ -26,6 +27,7 @@ There must be **no page files in the repository root**. Anything outside `public
 - `/login` — students and teacher log in here
 - `/teacher` — teacher dashboard (students, courses, lessons, homework, marking)
 - `/portal` — student portal
+- `/practice` — practice question bank (free units open to everyone)
 - `/setup` — one-time creation of the teacher account (see `UPGRADE-STEPS.md`)
 
 ## API
@@ -33,9 +35,12 @@ There must be **no page files in the repository root**. Anything outside `public
 - `/api/auth/*` — login, logout, change password, one-time setup
 - `/api/admin/*` — teacher only
 - `/api/student/*` — enrolled students only
+- `/api/practice/*` — practice for visitors and students; `/api/admin/practice/*` — teacher only
 - `/api/files/<id>` — file download, only for the teacher or students who may see that file
 
 ## Security notes
+- Practice answers are checked on the server; correct answers are never sent to the browser before the student answers. Locked units are refused by the server, not just hidden.
+- AI marking (secret `ANTHROPIC_API_KEY`) is limited per student per day (`AI_DAILY_LIMIT`, default 20), never awards more than the rubric allows, and treats the student's answer as data, not instructions.
 - Passwords are stored as PBKDF2-SHA256 hashes with a random salt, never as plain text.
 - Login sessions last 7 days, use an HttpOnly cookie, and are cleared when a password is reset or a student is switched off.
 - 6 wrong passwords for one username (or 30 from one network) locks logins for 15 minutes.
