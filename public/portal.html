@@ -216,12 +216,15 @@ async function viewStudentCurriculumCourse(id) {
     catch(e){toast(e.message,true);btn.disabled=false;}
   }));
   document.querySelectorAll("[data-reflection]").forEach(form=>form.addEventListener("submit",e=>{
-    e.preventDefault();guarded(form.querySelector("button"),async()=>{
+    e.preventDefault();
+    const button=form.querySelector("button"); button.disabled=true;
+    try {
       await api("/api/curriculum/student/lessons/"+form.dataset.reflection+"/reflection",{json:{
         masteryLevel:form.elements.masteryLevel.value,studentNote:form.elements.studentNote.value
       }});
       toast("Reflection saved");
-    });
+    } catch(err) { toast(err.message,true); }
+    finally { button.disabled=false; }
   }));
 }
 
