@@ -28,7 +28,7 @@ export async function handleCurriculum(request: Request, env: Env): Promise<Resp
       const course = await db.prepare("SELECT id,title,grade,description,published FROM courses WHERE id=?").bind(id).first();
       if (!course) return fail("Course not found.",404);
       const [lessons, students] = await Promise.all([
-        db.prepare("SELECT id,position,title,published,unit_title AS unitTitle,objectives,estimated_minutes AS estimatedMinutes FROM lessons WHERE course_id=? ORDER BY position,id").bind(id).all(),
+        db.prepare("SELECT id,position,title,published,unit_title AS unitTitle,objectives,estimated_minutes AS estimatedMinutes,(SELECT COUNT(*) FROM lesson_questions q WHERE q.lesson_id=lessons.id) AS questionCount,LENGTH(content) AS contentLength FROM lessons WHERE course_id=? ORDER BY position,id").bind(id).all(),
         db.prepare("SELECT u.id,u.display_name AS displayName,u.username FROM enrollments e JOIN users u ON u.id=e.user_id WHERE e.course_id=? ORDER BY u.display_name COLLATE NOCASE").bind(id).all()
       ]);
       return json({ course, lessons: lessons.results, students: students.results });
@@ -47,9 +47,9 @@ export async function handleCurriculum(request: Request, env: Env): Promise<Resp
       const course = await db.prepare("SELECT id,title FROM courses WHERE id=?").bind(id).first();
       if (!course) return fail("Course not found.",404);
       const { results } = await db.prepare(
-        "SELECT u.id AS studentId,u.display_name AS studentName,l.id AS lessonId,l.title AS lessonTitle,l.unit_title AS unitTitle,COALESCE(r.mastery_level,'starting') AS masteryLevel,COALESCE(r.student_note,'') AS studentNote,COALESCE(r.teacher_note,'') AS teacherNote,CASE WHEN lp.user_id IS NULL THEN 0 ELSE 1 END AS completed FROM enrollments e JOIN users u ON u.id=e.user_id JOIN lessons l ON l.course_id=e.course_id AND l.published=1 LEFT JOIN lesson_reflections r ON r.user_id=u.id AND r.lesson_id=l.id LEFT JOIN lesson_progress lp ON lp.user_id=u.id AND lp.lesson_id=l.id WHERE e.course_id=? ORDER BY u.display_name COLLATE NOCASE,l.position,l.id"
+        "SELECT u.id AS studentId,u.display_name AS studentName,l.id AS lessonId,l.title AS lessonTitle,l.unit_title AS unitTitle,COALESCE(r.mastery_level,'starting') AS masteryLevel,COALESCE(r.student_note,'') AS studentNote,COALESCE(r.teacher_note,'') AS teacherNote,CASE WHEN lp.user_id IS NULL THEN 0 ELSE 1 END AS completed,COALESCE(qr.mastery,'') AS quizMastery,COALESCE(qr.best_score,0) AS quizBest,COALESCE(qr.attempts,0) AS quizAttempts FROM enrollments e JOIN users u ON u.id=e.user_id JOIN lessons l ON l.course_id=e.course_id AND l.published=1 LEFT JOIN lesson_reflections r ON r.user_id=u.id AND r.lesson_id=l.id LEFT JOIN lesson_progress lp ON lp.user_id=u.id AND lp.lesson_id=l.id LEFT JOIN lesson_quiz_results qr ON qr.user_id=u.id AND qr.lesson_id=l.id WHERE e.course_id=? ORDER BY u.display_name COLLATE NOCASE,l.position,l.id"
       ).bind(id).all();
-      return json({ course, progress:results.results });
+      return json({ course, progress:results });
     }
     if (method === "POST" && (m = p.match(/^\/api\/curriculum\/admin\/lessons\/(\d+)\/feedback$/))) {
       const b = await readJson(request), lessonId = Number(m[1]), studentId = int(b.studentId);
@@ -68,9 +68,9 @@ export async function handleCurriculum(request: Request, env: Env): Promise<Resp
     const course = await db.prepare("SELECT c.id,c.title,c.description,c.grade FROM courses c JOIN enrollments e ON e.course_id=c.id AND e.user_id=? WHERE c.id=? AND c.published=1").bind(user.id,id).first();
     if (!course) return fail("Course not found.",404);
     const { results } = await db.prepare(
-      "SELECT l.id,l.position,l.title,l.content,l.unit_title AS unitTitle,l.objectives,l.estimated_minutes AS estimatedMinutes,l.video_url AS videoUrl,l.file_key AS fileKey,l.file_name AS fileName,CASE WHEN lp.user_id IS NULL THEN 0 ELSE 1 END AS completed,COALESCE(r.mastery_level,'starting') AS masteryLevel,COALESCE(r.student_note,'') AS studentNote,COALESCE(r.teacher_note,'') AS teacherNote FROM lessons l LEFT JOIN lesson_progress lp ON lp.lesson_id=l.id AND lp.user_id=? LEFT JOIN lesson_reflections r ON r.lesson_id=l.id AND r.user_id=? WHERE l.course_id=? AND l.published=1 ORDER BY l.position,l.id"
-    ).bind(user.id,user.id,id).all();
-    return json({ course, lessons:results.results });
+      "SELECT l.id,l.position,l.title,l.content,l.unit_title AS unitTitle,l.objectives,l.estimated_minutes AS estimatedMinutes,l.video_url AS videoUrl,l.file_key AS fileKey,l.file_name AS fileName,CASE WHEN lp.user_id IS NULL THEN 0 ELSE 1 END AS completed,COALESCE(r.mastery_level,'starting') AS masteryLevel,COALESCE(r.student_note,'') AS studentNote,COALESCE(r.teacher_note,'') AS teacherNote,COALESCE(qr.mastery,'') AS quizMastery,COALESCE(qr.best_score,0) AS quizBest FROM lessons l LEFT JOIN lesson_progress lp ON lp.lesson_id=l.id AND lp.user_id=? LEFT JOIN lesson_reflections r ON r.lesson_id=l.id AND r.user_id=? LEFT JOIN lesson_quiz_results qr ON qr.lesson_id=l.id AND qr.user_id=? WHERE l.course_id=? AND l.published=1 ORDER BY l.position,l.id"
+    ).bind(user.id,user.id,user.id,id).all();
+    return json({ course, lessons:results });
   }
   if (method === "POST" && (m = p.match(/^\/api\/curriculum\/student\/lessons\/(\d+)\/reflection$/))) {
     const b = await readJson(request), lessonId = Number(m[1]);

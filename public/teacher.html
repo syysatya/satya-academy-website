@@ -11,9 +11,9 @@
 <script src="/app.js"></script>
 <script src="/teacher-practice.js"></script>
 <script>
-let tab = "students", openCourse = null, curriculumCourse = null, lessonDraft = null, hwDraft = null;
+let tab = "students", openCourse = null, curriculumCourse = null, quizLesson = null, lessonDraft = null, hwDraft = null;
 
-function setTab(name) { tab = name; openCourse = null; curriculumCourse = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } render(); }
+function setTab(name) { tab = name; openCourse = null; curriculumCourse = null; quizLesson = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } render(); }
 async function render() {
   const main = $("#main");
   let pending = 0;
@@ -27,7 +27,7 @@ async function render() {
   main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
   if (tab === "students") await viewStudents();
   else if (tab === "courses") await (openCourse ? viewCourse(openCourse) : viewCourses());
-  else if (tab === "curriculum") await (curriculumCourse ? viewCurriculumCourse(curriculumCourse) : viewCurriculum());
+  else if (tab === "curriculum") await (quizLesson ? viewQuizEditor(quizLesson) : curriculumCourse ? viewCurriculumCourse(curriculumCourse) : viewCurriculum());
   else if (tab === "practice") await viewPractice();
   else await viewMarking();
 }
@@ -105,7 +105,7 @@ async function viewCurriculumCourse(id) {
   }
   const masteryLabel = {starting:"Just starting",developing:"Developing",confident:"Confident",mastered:"Mastered"};
   $("#view").innerHTML = `<p><button class="btn secondary small" id="curriculum-back">← All curricula</button></p>
-    <h1>${esc(c.title)} · Curriculum</h1>
+    <h1>${esc(c.title)} · Curriculum</h1><p><a class="btn small" href="/learn#/c/${c.id}" target="_blank" rel="noopener">Preview lessons &amp; quizzes as a student ↗</a></p>
     <p class="muted">${esc(c.grade || "")} · ${lessons.length} topics · ${d.students.length} enrolled students</p>
     <div class="card"><h2 style="margin-top:0">Learning sequence</h2>
       <p class="hint">Use the same lessons already in your course. Add a unit name to group related lessons, then define what students should learn.</p>
@@ -114,23 +114,25 @@ async function viewCurriculumCourse(id) {
           <div><label for="cu-${l.id}">Unit / chapter</label><input id="cu-${l.id}" name="unitTitle" value="${esc(l.unitTitle || "")}" placeholder="e.g. Chapter 1: Foundations"></div>
           <div><label for="cm-${l.id}">Estimated minutes</label><input id="cm-${l.id}" name="estimatedMinutes" type="number" min="0" max="600" value="${l.estimatedMinutes || 0}"></div></div>
         <label for="co-${l.id}">Learning objectives</label><textarea id="co-${l.id}" name="objectives" rows="2" placeholder="By the end, students will be able to…">${esc(l.objectives || "")}</textarea>
-        <div class="actions"><button class="btn small" type="submit">Save topic</button><span class="muted">${l.published ? "Visible to students" : "Hidden from students"}</span></div>
+        <div class="actions"><button class="btn small" type="submit">Save topic</button><button class="btn secondary small" type="button" data-quiz="${l.id}">Edit quiz (${l.questionCount || 0})</button><a class="btn secondary small" href="/learn#/l/${l.id}" target="_blank" rel="noopener">Preview lesson ↗</a><span class="muted">${l.contentLength ? "Lesson written" : "No lesson text yet"} · ${l.published ? "Visible to students" : "Hidden from students"}</span></div>
       </form>`).join("") : '<p class="muted">No lessons yet. Add topics in Courses → select a course → Add a lesson.</p>'}
     </div>
     <h2>Student progress & feedback</h2>
     ${grouped.size ? [...grouped.entries()].map(([studentId,student]) => `<div class="card">
       <h3>${esc(student.name)}</h3>
-      <div class="tablewrap"><table><thead><tr><th>Topic</th><th>Completion</th><th>Self-assessment</th><th>Student reflection</th></tr></thead><tbody>
+      <div class="tablewrap"><table><thead><tr><th>Topic</th><th>Completion</th><th>Quiz</th><th>Self-assessment</th><th>Student reflection</th></tr></thead><tbody>
       ${student.rows.map(row => `<tr><td>${esc(row.unitTitle ? row.unitTitle + " · " : "")}${esc(row.lessonTitle)}</td>
         <td>${row.completed ? '<span class="chip ok">Completed</span>' : '<span class="chip">Not completed</span>'}</td>
+        <td>${row.quizMastery ? `${{attempted:"Attempted",familiar:"Familiar",proficient:"Proficient",mastered:"Mastered"}[row.quizMastery]} · best ${row.quizBest}% (${row.quizAttempts}×)` : "—"}</td>
         <td>${esc(masteryLabel[row.masteryLevel] || "Not assessed")}</td>
         <td>${esc(row.studentNote || "—")}</td></tr>
-        <tr><td colspan="4"><form class="row" data-curriculum-feedback data-lesson="${row.lessonId}" data-student="${studentId}">
+        <tr><td colspan="5"><form class="row" data-curriculum-feedback data-lesson="${row.lessonId}" data-student="${studentId}">
           <div style="flex:1"><label>Teacher feedback · ${esc(row.lessonTitle)}</label><input name="teacherNote" value="${esc(row.teacherNote || "")}" placeholder="Add an individual note or next step"></div>
           <div><button class="btn secondary small" type="submit">Save feedback</button></div>
         </form></td></tr>`).join("")}
       </tbody></table></div></div>`).join("") : '<div class="card"><p class="muted">Enrol students in this course to see their topic-level progress here.</p></div>'}`;
   $("#curriculum-back").addEventListener("click", () => { curriculumCourse = null; render(); });
+  document.querySelectorAll("[data-quiz]").forEach((b) => b.addEventListener("click", () => { quizLesson = Number(b.dataset.quiz); render(); }));
   document.querySelectorAll("[data-curriculum-lesson]").forEach(form => form.addEventListener("submit", e => {
     e.preventDefault(); guarded(e.submitter, async () => {
       const id = form.dataset.curriculumLesson;
@@ -150,6 +152,41 @@ async function viewCurriculumCourse(id) {
       toast("Feedback saved");
     });
   }));
+}
+
+// ---------- Topic quiz editor ----------
+let quizDraft = null;
+async function viewQuizEditor(lessonId) {
+  if (!quizDraft || quizDraft.lessonId !== lessonId) {
+    const d = await api("/api/learn/admin/lessons/" + lessonId + "/questions");
+    quizDraft = { lessonId, title: d.lesson.title, questions: d.questions.map((q) => ({ stem: q.stem, choices: q.choices.concat(["", "", "", ""]).slice(0, Math.max(4, q.choices.length)), correctIndex: q.correctIndex, explanation: q.explanation })) };
+  }
+  const Qs = quizDraft.questions;
+  $("#view").innerHTML = `<p><button class="btn secondary small" id="quiz-back" type="button">← Back to curriculum</button></p>
+    <h1>Quiz · ${esc(quizDraft.title)}</h1>
+    <p class="muted">Multiple-choice questions shown after the lesson. Write maths between dollar signs, e.g. <code>$\\frac{1}{2}$</code>. Students see the explanation after each answer. 70% = Familiar, 100% = Proficient, 100% twice = Mastered.</p>
+    ${Qs.map((q, i) => `<div class="card qedit" data-q="${i}"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Question ${i + 1}</h3>
+      <div class="actions" style="margin:0"><button class="btn secondary small" type="button" data-move="${i}" data-dir="-1" ${i ? "" : "disabled"}>↑</button><button class="btn secondary small" type="button" data-move="${i}" data-dir="1" ${i < Qs.length - 1 ? "" : "disabled"}>↓</button><button class="btn danger small" type="button" data-del="${i}">Delete</button></div></div>
+      <label>Question</label><textarea rows="3" data-f="stem">${esc(q.stem)}</textarea><div class="preview" data-pv="stem"></div>
+      ${q.choices.map((c, j) => `<label><input type="radio" name="correct-${i}" value="${j}" ${q.correctIndex === j ? "checked" : ""}> Choice ${"ABCDE"[j]} ${q.correctIndex === j ? "(correct)" : ""}</label><input data-c="${j}" value="${esc(c)}">`).join("")}
+      <label>Explanation (shown after answering)</label><textarea rows="3" data-f="explanation">${esc(q.explanation)}</textarea></div>`).join("") || '<div class="card"><p class="muted">No questions yet.</p></div>'}
+    <div class="actions"><button class="btn secondary" id="quiz-add" type="button">+ Add question</button><button class="btn" id="quiz-save" type="button">Save quiz</button><a class="btn secondary" href="/learn#/l/${lessonId}" target="_blank" rel="noopener">Preview ↗</a></div>`;
+  const sync = () => document.querySelectorAll("[data-q]").forEach((card) => {
+    const q = Qs[Number(card.dataset.q)];
+    q.stem = card.querySelector('[data-f="stem"]').value; q.explanation = card.querySelector('[data-f="explanation"]').value;
+    q.choices = [...card.querySelectorAll("[data-c]")].map((x) => x.value);
+    const r = card.querySelector('input[type="radio"]:checked'); q.correctIndex = r ? Number(r.value) : null;
+  });
+  document.querySelectorAll("[data-q]").forEach((card) => { const pv = card.querySelector("[data-pv]"); pv.innerHTML = esc(Qs[Number(card.dataset.q)].stem); mathify(pv); });
+  $("#quiz-back").addEventListener("click", () => { quizLesson = null; quizDraft = null; render(); });
+  $("#quiz-add").addEventListener("click", () => { sync(); Qs.push({ stem: "", choices: ["", "", "", ""], correctIndex: 0, explanation: "" }); render(); });
+  document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => { sync(); if (confirm("Delete this question?")) { Qs.splice(Number(b.dataset.del), 1); render(); } }));
+  document.querySelectorAll("[data-move]").forEach((b) => b.addEventListener("click", () => { sync(); const i = Number(b.dataset.move), j = i + Number(b.dataset.dir); [Qs[i], Qs[j]] = [Qs[j], Qs[i]]; render(); }));
+  $("#quiz-save").addEventListener("click", (e) => { sync(); guarded(e.target, async () => {
+    const questions = Qs.map((q) => { const keep = q.choices.map((c, j) => ({ c: c.trim(), j })).filter((x) => x.c); return { stem: q.stem, explanation: q.explanation, choices: keep.map((x) => x.c), correctIndex: keep.findIndex((x) => x.j === q.correctIndex) }; });
+    const r = await api("/api/learn/admin/lessons/" + lessonId + "/questions", { json: { questions } });
+    toast(`Quiz saved (${r.count} questions)`); quizDraft = null; render();
+  }); });
 }
 
 // ---------- Courses ----------
@@ -205,7 +242,7 @@ async function viewCourse(id) {
   <div class="card"><h2 style="margin-top:0">${lesson.id ? "Edit lesson" : "Add a lesson"}</h2><form id="lform">
   <div class="row"><div><label for="l-title">Lesson title</label><input id="l-title" value="${esc(lesson.title)}" required></div>
   ${lesson.id ? `<div><label for="l-pos">Order number</label><input id="l-pos" type="number" min="1" value="${d.lessons.find((x) => x.id === lesson.id)?.position || 1}"></div>` : ""}</div>
-  <label for="l-content">Notes for students (optional)</label><textarea id="l-content">${esc(lesson.content)}</textarea>
+  <label for="l-content">Lesson text (optional)</label><p class="hint">Headings: <code>## Title</code>. Boxes: <code>:::key</code>, <code>:::example Title</code>, <code>:::solution</code>, <code>:::tip</code>, <code>:::warning</code>, each closed with <code>:::</code>. Maths between <code>$...$</code>. Students see it on the lesson page with a quiz underneath.</p><textarea id="l-content">${esc(lesson.content)}</textarea>
   <label for="l-video">Video link (optional, must start with https://)</label><input id="l-video" value="${esc(lesson.videoUrl)}" placeholder="https://www.youtube.com/watch?v=…">
   ${uploadControl("l-file", lesson)}<label><input type="checkbox" id="l-pub" ${lesson.published ? "checked" : ""}>Show this lesson to students</label>
   <div class="actions"><button class="btn" type="submit">${lesson.id ? "Save lesson" : "Add lesson"}</button>${lesson.id ? '<button class="btn secondary" type="button" id="lcancel">Cancel</button>' : ""}</div></form></div>

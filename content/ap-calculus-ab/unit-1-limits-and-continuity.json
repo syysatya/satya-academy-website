@@ -1,0 +1,1099 @@
+[
+ {
+  "title": "1.1 Introducing Calculus: Can Change Occur at an Instant?",
+  "content": "## Why do we need calculus?\nIn algebra you found the slope of a line: one constant rate of change. But most things in the real world change at a rate that is itself changing: a car speeds up, a population grows faster and faster, a cup of coffee cools quickly at first and then slowly.\n\nCalculus answers a surprisingly deep question: **what is the rate of change at one single instant?**\n\n:::key Average rate of change\nThe average rate of change of $f$ on the interval $[a, b]$ is\n$$\\dfrac{f(b) - f(a)}{b - a}$$\nThis is the slope of the **secant line** through the points $(a, f(a))$ and $(b, f(b))$.\n:::\n\n## From average to instantaneous\nAn average rate needs two points. To get the rate at one point, we take the second point closer and closer to the first. The secant lines then get closer and closer to the **tangent line**, and their slopes approach the instantaneous rate of change.\n\nThis idea of \"getting closer and closer\" is called a **limit**. It is the foundation of everything in AP Calculus.\n\n:::example Average velocity\nA ball is thrown upward. Its height after $t$ seconds is $h(t) = -16t^2 + 64t$ feet. Find the average velocity on $[1, 2]$.\n:::solution\n$h(2) = -64 + 128 = 64$ and $h(1) = -16 + 64 = 48$.\n$$\\text{average velocity} = \\dfrac{h(2) - h(1)}{2 - 1} = \\dfrac{64 - 48}{1} = 16 \\text{ ft/s}$$\n:::\n:::\n\n:::example Zooming in on an instant\nEstimate the instantaneous rate of change of $f(x) = x^2$ at $x = 1$.\n:::solution\nFind secant slopes on shorter and shorter intervals starting at $x = 1$:\n- $[1, 1.1]$: $\\dfrac{1.21 - 1}{0.1} = 2.1$\n- $[1, 1.01]$: $\\dfrac{1.0201 - 1}{0.01} = 2.01$\n- $[1, 1.001]$: $\\dfrac{1.002001 - 1}{0.001} = 2.001$\n\nThe slopes are approaching $2$, so the instantaneous rate of change at $x = 1$ is $2$.\n:::\n:::\n\n:::warning Why we can't just plug in\nThe instantaneous rate is the slope $\\dfrac{f(a+h) - f(a)}{h}$ when $h$ is \"zero\". But putting $h = 0$ gives $\\dfrac{0}{0}$, which has no value. Limits let us find what this expression **approaches** as $h$ gets close to $0$.\n:::",
+  "questions": [
+   {
+    "stem": "What is the average rate of change of $f(x) = x^2 + 3x$ on the interval $[1, 4]$?",
+    "choices": [
+     "$8$",
+     "$24$",
+     "$\\dfrac{28}{4}$",
+     "$7$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$f(4) = 16 + 12 = 28$ and $f(1) = 1 + 3 = 4$. Average rate $= \\dfrac{28 - 4}{4 - 1} = \\dfrac{24}{3} = 8$."
+   },
+   {
+    "stem": "The average rate of change of a function on $[a, b]$ is the slope of which line?",
+    "choices": [
+     "The tangent line at $x = b$",
+     "The tangent line at $x = a$",
+     "The horizontal line $y = f(a)$",
+     "The secant line through $(a, f(a))$ and $(b, f(b))$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Average rate of change uses two points on the graph, so it is the slope of the secant line joining them."
+   },
+   {
+    "stem": "A particle's position is $s(t) = t^3$ metres after $t$ seconds. What is its average velocity on $[1, 2]$?",
+    "choices": [
+     "$3$ m/s",
+     "$12$ m/s",
+     "$7$ m/s",
+     "$8$ m/s"
+    ],
+    "correctIndex": 2,
+    "explanation": "$s(2) = 8$, $s(1) = 1$, so the average velocity is $\\dfrac{8 - 1}{2 - 1} = 7$ m/s."
+   },
+   {
+    "stem": "The slopes of secant lines of $f$ from $x = 3$ to $x = 3.1$, $3.01$ and $3.001$ are $6.1$, $6.01$ and $6.001$. What is the best estimate of the instantaneous rate of change of $f$ at $x = 3$?",
+    "choices": [
+     "$9$",
+     "$6$",
+     "$3$",
+     "$6.1$"
+    ],
+    "correctIndex": 1,
+    "explanation": "As the second point gets closer to $x = 3$, the secant slopes approach $6$. That value is the instantaneous rate."
+   },
+   {
+    "stem": "Why can't the instantaneous rate of change be found by substituting $h = 0$ into $\\dfrac{f(a+h) - f(a)}{h}$?",
+    "choices": [
+     "It gives $\\dfrac{0}{0}$, which has no value",
+     "It gives the average rate instead",
+     "It always gives $0$",
+     "Because $f(a)$ is undefined"
+    ],
+    "correctIndex": 0,
+    "explanation": "Both the numerator and denominator become $0$. The expression $\\dfrac{0}{0}$ is undefined, so we use a limit as $h$ approaches $0$ instead."
+   }
+  ]
+ },
+ {
+  "title": "1.2 Defining Limits and Using Limit Notation",
+  "content": "## What a limit means\nWe write\n$$\\lim_{x \\to c} f(x) = L$$\nand say \"the limit of $f(x)$ as $x$ approaches $c$ is $L$\". It means: **as $x$ gets closer and closer to $c$ (from both sides, but not equal to $c$), the values $f(x)$ get closer and closer to $L$.**\n\n:::key The value at the point doesn't matter\nA limit describes what happens **near** $x = c$, not **at** $x = c$. The function might have a different value at $c$, or no value at all, and the limit can still exist.\n:::\n\n## One-sided limits\n- $\\displaystyle\\lim_{x \\to c^-} f(x)$ is the **left-hand limit**: $x$ approaches $c$ from values less than $c$.\n- $\\displaystyle\\lim_{x \\to c^+} f(x)$ is the **right-hand limit**: $x$ approaches $c$ from values greater than $c$.\n\n:::key When does a two-sided limit exist?\n$\\displaystyle\\lim_{x \\to c} f(x) = L$ exactly when **both** one-sided limits exist and are **equal** to $L$:\n$$\\lim_{x \\to c^-} f(x) = \\lim_{x \\to c^+} f(x) = L$$\nIf the two one-sided limits are different, we say the limit **does not exist (DNE)**.\n:::\n\n:::example A hole in the graph\nLet $f(x) = \\dfrac{x^2 - 4}{x - 2}$. Find $\\displaystyle\\lim_{x \\to 2} f(x)$.\n:::solution\n$f(2)$ is undefined ($\\frac{0}{0}$). But for every $x \\ne 2$,\n$$f(x) = \\dfrac{(x-2)(x+2)}{x-2} = x + 2$$\nAs $x \\to 2$, $x + 2 \\to 4$. So $\\displaystyle\\lim_{x \\to 2} f(x) = 4$, even though $f(2)$ does not exist. The graph is the line $y = x + 2$ with a hole at $(2, 4)$.\n:::\n:::\n\n:::example Different from each side\nLet $g(x) = x + 1$ for $x < 2$ and $g(x) = 5$ for $x \\ge 2$. Find the one-sided limits and the limit at $x = 2$.\n:::solution\n- Left: $\\displaystyle\\lim_{x \\to 2^-} g(x) = 2 + 1 = 3$\n- Right: $\\displaystyle\\lim_{x \\to 2^+} g(x) = 5$\n\nThe one-sided limits are not equal, so $\\displaystyle\\lim_{x \\to 2} g(x)$ does not exist.\n:::\n:::\n\n:::tip How to write it on the AP exam\nAlways write \"lim\" with \"$x \\to c$\" underneath. Writing just \"$= 4$\" without the limit notation, or dropping \"lim\" partway through your work, can cost points.\n:::",
+  "questions": [
+   {
+    "stem": "What does $\\displaystyle\\lim_{x \\to 3} f(x) = 7$ mean?",
+    "choices": [
+     "$f(3) = 7$",
+     "As $x$ gets close to $3$, $f(x)$ gets close to $7$",
+     "$f(7) = 3$",
+     "$f(x) = 7$ for every $x$ near $3$"
+    ],
+    "correctIndex": 1,
+    "explanation": "A limit describes the values of $f(x)$ as $x$ approaches $3$. It says nothing about $f(3)$ itself."
+   },
+   {
+    "stem": "Suppose $\\displaystyle\\lim_{x \\to 2^-} f(x) = 4$, $\\displaystyle\\lim_{x \\to 2^+} f(x) = 4$ and $f(2) = 1$. What is $\\displaystyle\\lim_{x \\to 2} f(x)$?",
+    "choices": [
+     "$1$",
+     "It does not exist",
+     "$4$",
+     "$5$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Both one-sided limits equal $4$, so the limit is $4$. The value $f(2) = 1$ does not affect the limit."
+   },
+   {
+    "stem": "Suppose $\\displaystyle\\lim_{x \\to 5^-} g(x) = 3$ and $\\displaystyle\\lim_{x \\to 5^+} g(x) = -1$. What is $\\displaystyle\\lim_{x \\to 5} g(x)$?",
+    "choices": [
+     "It does not exist",
+     "$1$",
+     "$3$",
+     "$-1$"
+    ],
+    "correctIndex": 0,
+    "explanation": "The left-hand and right-hand limits are different, so the two-sided limit does not exist. (Averaging them, $1$, is not a limit.)"
+   },
+   {
+    "stem": "Which notation means \"the limit of $f(x)$ as $x$ approaches $1$ from the right\"?",
+    "choices": [
+     "$\\displaystyle\\lim_{x \\to 1^-} f(x)$",
+     "$\\displaystyle\\lim_{x \\to -1} f(x)$",
+     "$\\displaystyle\\lim_{x \\to 1^+} f(x)$",
+     "$f(1^+)$"
+    ],
+    "correctIndex": 2,
+    "explanation": "The superscript $+$ means approaching from values greater than $1$, that is, from the right."
+   },
+   {
+    "stem": "Let $g(x) = \\dfrac{x^2 - 9}{x - 3}$. What is $\\displaystyle\\lim_{x \\to 3} g(x)$?",
+    "choices": [
+     "$0$",
+     "$3$",
+     "$6$",
+     "It does not exist because $g(3)$ is undefined"
+    ],
+    "correctIndex": 2,
+    "explanation": "For $x \\ne 3$, $g(x) = \\dfrac{(x-3)(x+3)}{x-3} = x + 3$, which approaches $6$. A limit can exist even where the function is undefined."
+   }
+  ]
+ },
+ {
+  "title": "1.3 Estimating Limit Values from Graphs",
+  "content": "## Reading a limit from a graph\nTo estimate $\\displaystyle\\lim_{x \\to c} f(x)$ from a graph:\n1. Put your finger on the curve to the **left** of $x = c$ and slide it toward $c$. What height ($y$-value) is it heading toward? That is the left-hand limit.\n2. Do the same from the **right**. That is the right-hand limit.\n3. If both heights are the same number $L$, the limit is $L$. If not, the limit does not exist.\n\n:::key Ignore the dot at x = c\nAn **open circle** shows where the curve is heading but the function has no value there. A **filled dot** shows the actual value $f(c)$. The filled dot never changes the limit; only the curve on either side does.\n:::\n\n## Four pictures to recognise\n- **Hole:** the curve heads to the same height from both sides, with an open circle there. The limit **exists**.\n- **Jump:** the curve heads to one height from the left and a different height from the right. The limit **does not exist**.\n- **Vertical asymptote:** the curve shoots up (or down) without bound. The limit is $\\infty$ or $-\\infty$, which means it does not exist as a real number.\n- **Wild oscillation:** the curve wiggles faster and faster, like $\\sin\\left(\\frac{1}{x}\\right)$ near $0$, and never settles. The limit **does not exist**.\n\n:::example A hole and a separate point\nThe graph of $f$ follows a smooth curve that approaches the point $(2, 3)$ from both sides. There is an open circle at $(2, 3)$ and a filled dot at $(2, 5)$. Find $\\displaystyle\\lim_{x \\to 2} f(x)$ and $f(2)$.\n:::solution\nFrom both sides the curve heads to height $3$, so $\\displaystyle\\lim_{x \\to 2} f(x) = 3$. The filled dot gives $f(2) = 5$. These are different, and that's fine.\n:::\n:::\n\n:::example A jump\nThe graph of $g$ approaches height $1$ as $x \\to 4$ from the left (open circle at $(4, 1)$) and starts at height $-2$ to the right of $x = 4$ (filled dot at $(4, -2)$). Find the limits.\n:::solution\n$\\displaystyle\\lim_{x \\to 4^-} g(x) = 1$ and $\\displaystyle\\lim_{x \\to 4^+} g(x) = -2$. They are not equal, so $\\displaystyle\\lim_{x \\to 4} g(x)$ does not exist. Also $g(4) = -2$.\n:::\n:::\n\n:::tip Exam habit\nOn graph questions, write the two one-sided limits first, then decide. It stops you from being fooled by a filled dot.\n:::",
+  "questions": [
+   {
+    "stem": "The graph of $f$ approaches the point $(2, 3)$ from both sides. There is an open circle at $(2, 3)$ and a filled dot at $(2, 5)$. What is $\\displaystyle\\lim_{x \\to 2} f(x)$?",
+    "choices": [
+     "$5$",
+     "$4$",
+     "$3$",
+     "It does not exist"
+    ],
+    "correctIndex": 2,
+    "explanation": "The curve heads to height $3$ from both sides. The filled dot at height $5$ is $f(2)$, which does not affect the limit."
+   },
+   {
+    "stem": "For the same graph (open circle at $(2, 3)$, filled dot at $(2, 5)$), what is $f(2)$?",
+    "choices": [
+     "$3$",
+     "Undefined",
+     "$2$",
+     "$5$"
+    ],
+    "correctIndex": 3,
+    "explanation": "The filled dot shows the function's actual value at $x = 2$, which is $5$."
+   },
+   {
+    "stem": "The graph of $g$ approaches height $1$ as $x \\to 4$ from the left and height $-2$ as $x \\to 4$ from the right. What is $\\displaystyle\\lim_{x \\to 4^-} g(x)$?",
+    "choices": [
+     "$1$",
+     "It does not exist",
+     "$-2$",
+     "$-\\frac{1}{2}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "The left-hand limit only looks at $x$-values less than $4$, where the curve heads to height $1$."
+   },
+   {
+    "stem": "For the same function $g$ (left side heads to $1$, right side heads to $-2$ at $x = 4$), what is $\\displaystyle\\lim_{x \\to 4} g(x)$?",
+    "choices": [
+     "$-2$",
+     "$1$",
+     "It does not exist",
+     "$-1$"
+    ],
+    "correctIndex": 2,
+    "explanation": "The one-sided limits are different ($1 \\ne -2$), so the two-sided limit does not exist."
+   },
+   {
+    "stem": "Near $x = 0$, the graph of $y = \\sin\\left(\\frac{1}{x}\\right)$ oscillates between $-1$ and $1$ faster and faster. What is $\\displaystyle\\lim_{x \\to 0} \\sin\\left(\\frac{1}{x}\\right)$?",
+    "choices": [
+     "$0$",
+     "It does not exist",
+     "$1$",
+     "$-1$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The values never settle on a single number; they keep swinging between $-1$ and $1$. So the limit does not exist."
+   },
+   {
+    "stem": "The graph of $h$ has a vertical asymptote at $x = 1$, and the curve rises without bound on both sides of $x = 1$. How do we describe $\\displaystyle\\lim_{x \\to 1} h(x)$?",
+    "choices": [
+     "It is $0$",
+     "It is $\\infty$, so it does not exist as a real number",
+     "It is $-\\infty$",
+     "It is $1$"
+    ],
+    "correctIndex": 1,
+    "explanation": "When the values grow without bound from both sides we write $\\displaystyle\\lim_{x \\to 1} h(x) = \\infty$. This describes the behaviour, but the limit is not a real number, so it does not exist."
+   }
+  ]
+ },
+ {
+  "title": "1.4 Estimating Limit Values from Tables",
+  "content": "## Using a table of values\nA table lets you **see the numbers** that $f(x)$ takes as $x$ gets close to $c$. To estimate $\\displaystyle\\lim_{x \\to c} f(x)$:\n1. Choose $x$-values that get closer and closer to $c$ from the **left** (like $c - 0.1$, $c - 0.01$, $c - 0.001$).\n2. Choose $x$-values that get closer to $c$ from the **right** (like $c + 0.1$, $c + 0.01$, $c + 0.001$).\n3. Look for the number the $f(x)$ values are settling on from each side.\n\n:::example A famous limit\nEstimate $\\displaystyle\\lim_{x \\to 0} \\dfrac{\\sin x}{x}$ ($x$ in radians).\n:::solution\n- $x = \\pm 0.1$: $\\dfrac{\\sin x}{x} \\approx 0.99833$\n- $x = \\pm 0.01$: $\\dfrac{\\sin x}{x} \\approx 0.99998$\n- $x = \\pm 0.001$: $\\dfrac{\\sin x}{x} \\approx 0.9999998$\n\n(This function is even, so the left and right values match.) The values approach $1$, so $\\displaystyle\\lim_{x \\to 0} \\dfrac{\\sin x}{x} = 1$. You will prove this in topic 1.8.\n:::\n:::\n\n:::example Different from each side\nA table gives $f(2.9) = 3.9$, $f(2.99) = 3.99$, $f(2.999) = 3.999$ and $f(3.1) = 1.1$, $f(3.01) = 1.01$, $f(3.001) = 1.001$. Estimate $\\displaystyle\\lim_{x \\to 3} f(x)$.\n:::solution\nFrom the left the values approach $4$. From the right they approach $1$. The one-sided limits are different, so $\\displaystyle\\lim_{x \\to 3} f(x)$ does not exist.\n:::\n:::\n\n:::warning Tables can mislead\nA table only shows a few values, so it gives an **estimate**, not a proof. Always check both sides, and use $x$-values that are really close to $c$. Make sure your calculator is in **radian** mode for trig functions.\n:::\n\n:::tip Building your own table\nOn a graphing calculator, enter the function in $Y_1$ and use the table feature with a small step, or type values like $Y_1(2.999)$ directly.\n:::",
+  "questions": [
+   {
+    "stem": "A table shows $f(1.9) = 4.9$, $f(1.99) = 4.99$, $f(1.999) = 4.999$ and $f(2.1) = 5.1$, $f(2.01) = 5.01$, $f(2.001) = 5.001$. What is the best estimate of $\\displaystyle\\lim_{x \\to 2} f(x)$?",
+    "choices": [
+     "$5$",
+     "It does not exist",
+     "$5.001$",
+     "$4.999$"
+    ],
+    "correctIndex": 0,
+    "explanation": "From the left the values approach $5$, and from the right they also approach $5$. So the limit is about $5$."
+   },
+   {
+    "stem": "A table shows $g(0.9) = 2.9$, $g(0.99) = 2.99$, $g(0.999) = 2.999$ and $g(1.1) = 1.1$, $g(1.01) = 1.01$, $g(1.001) = 1.001$. What can you conclude about $\\displaystyle\\lim_{x \\to 1} g(x)$?",
+    "choices": [
+     "It is $3$",
+     "It is $1$",
+     "It does not exist",
+     "It is $2$"
+    ],
+    "correctIndex": 2,
+    "explanation": "The left-hand values approach $3$ while the right-hand values approach $1$. Different one-sided limits mean the limit does not exist."
+   },
+   {
+    "stem": "For $f(x) = (1 + x)^{1/x}$: $f(0.1) \\approx 2.5937$, $f(0.01) \\approx 2.7048$, $f(0.001) \\approx 2.7169$ and $f(-0.001) \\approx 2.7196$. Which is the best estimate of $\\displaystyle\\lim_{x \\to 0} f(x)$?",
+    "choices": [
+     "$\\infty$",
+     "about $2.59$",
+     "about $2.718$",
+     "$1$"
+    ],
+    "correctIndex": 2,
+    "explanation": "The values close in on about $2.718$ from both sides. (This limit is exactly the number $e$.)"
+   },
+   {
+    "stem": "Which set of $x$-values is best for estimating $\\displaystyle\\lim_{x \\to 4} f(x)$ with a table?",
+    "choices": [
+     "$1,\\ 2,\\ 3,\\ 5,\\ 6,\\ 7$",
+     "$3.9,\\ 3.99,\\ 3.999,\\ 4.001,\\ 4.01,\\ 4.1$",
+     "$4,\\ 4.1,\\ 4.2,\\ 4.3$",
+     "$3.9,\\ 3.99,\\ 3.999$ only"
+    ],
+    "correctIndex": 1,
+    "explanation": "You need values that get very close to $4$ from **both** sides. Values far away or from one side only cannot show the two-sided limit."
+   },
+   {
+    "stem": "For $f(x) = \\dfrac{x^2 - 1}{x - 1}$, a table gives $f(0.99) = 1.99$ and $f(1.01) = 2.01$. What is the best estimate of $\\displaystyle\\lim_{x \\to 1} f(x)$?",
+    "choices": [
+     "$0$",
+     "It does not exist because $f(1)$ is undefined",
+     "$2$",
+     "$1.99$"
+    ],
+    "correctIndex": 2,
+    "explanation": "The values approach $2$ from both sides. Check with algebra: $\\dfrac{(x-1)(x+1)}{x-1} = x + 1 \\to 2$."
+   }
+  ]
+ },
+ {
+  "title": "1.5 Determining Limits Using Algebraic Properties of Limits",
+  "content": "## Limits follow simple rules\nIf $\\displaystyle\\lim_{x \\to c} f(x) = A$ and $\\displaystyle\\lim_{x \\to c} g(x) = B$ (both real numbers), then:\n- **Sum / difference:** $\\displaystyle\\lim_{x \\to c} [f(x) \\pm g(x)] = A \\pm B$\n- **Constant multiple:** $\\displaystyle\\lim_{x \\to c} [k f(x)] = kA$\n- **Product:** $\\displaystyle\\lim_{x \\to c} [f(x) g(x)] = AB$\n- **Quotient:** $\\displaystyle\\lim_{x \\to c} \\dfrac{f(x)}{g(x)} = \\dfrac{A}{B}$, **only if** $B \\ne 0$\n- **Power:** $\\displaystyle\\lim_{x \\to c} [f(x)]^n = A^n$\n- **Composition:** if $g$ is continuous at $A$, then $\\displaystyle\\lim_{x \\to c} g(f(x)) = g(A)$\n\n:::key Direct substitution\nFor polynomials, rational functions (where the denominator isn't $0$), roots, $\\sin$, $\\cos$, $e^x$ and $\\ln x$ (on their domains), you can find the limit by **plugging in** $x = c$.\n:::\n\n:::example Direct substitution\nFind $\\displaystyle\\lim_{x \\to 2} (3x^2 - 5x + 1)$.\n:::solution\nIt's a polynomial, so substitute: $3(2)^2 - 5(2) + 1 = 12 - 10 + 1 = 3$.\n:::\n:::\n\n:::example Using the rules with given limits\nSuppose $\\displaystyle\\lim_{x \\to c} f(x) = 4$ and $\\displaystyle\\lim_{x \\to c} g(x) = -2$. Find\n(a) $\\displaystyle\\lim_{x \\to c} [2f(x) - 3g(x)]$, (b) $\\displaystyle\\lim_{x \\to c} f(x)g(x)$, (c) $\\displaystyle\\lim_{x \\to c} \\dfrac{f(x)}{g(x)}$, (d) $\\displaystyle\\lim_{x \\to c} \\sqrt{f(x)}$.\n:::solution\n- (a) $2(4) - 3(-2) = 8 + 6 = 14$\n- (b) $4 \\cdot (-2) = -8$\n- (c) $\\dfrac{4}{-2} = -2$ (allowed, since the denominator's limit is not $0$)\n- (d) $\\sqrt{4} = 2$\n:::\n:::\n\n:::warning The quotient rule has a condition\nIf the denominator's limit is $0$, you **cannot** use the quotient rule. You'll need algebra (topic 1.6) or one-sided analysis (topic 1.14).\n:::",
+  "questions": [
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to -1} (x^3 + 2x^2 - x + 4)$.",
+    "choices": [
+     "$8$",
+     "$4$",
+     "$6$",
+     "$2$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Substitute: $(-1)^3 + 2(-1)^2 - (-1) + 4 = -1 + 2 + 1 + 4 = 6$."
+   },
+   {
+    "stem": "If $\\displaystyle\\lim_{x \\to c} f(x) = 3$ and $\\displaystyle\\lim_{x \\to c} g(x) = -1$, find $\\displaystyle\\lim_{x \\to c} \\left([f(x)]^2 - 4g(x)\\right)$.",
+    "choices": [
+     "$13$",
+     "$5$",
+     "$-13$",
+     "$10$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$3^2 - 4(-1) = 9 + 4 = 13$."
+   },
+   {
+    "stem": "If $\\displaystyle\\lim_{x \\to c} f(x) = 3$ and $\\displaystyle\\lim_{x \\to c} g(x) = -1$, find $\\displaystyle\\lim_{x \\to c} \\dfrac{f(x)g(x)}{f(x) + g(x)}$.",
+    "choices": [
+     "$-\\dfrac{3}{2}$",
+     "$\\dfrac{3}{2}$",
+     "$-3$",
+     "$-\\dfrac{3}{4}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Numerator $\\to 3(-1) = -3$; denominator $\\to 3 + (-1) = 2 \\ne 0$. So the limit is $-\\dfrac{3}{2}$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 0} (x^2 + \\cos x)$.",
+    "choices": [
+     "$1$",
+     "$0$",
+     "It does not exist",
+     "$2$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Both parts are continuous, so substitute: $0^2 + \\cos 0 = 0 + 1 = 1$."
+   },
+   {
+    "stem": "When can you NOT use the quotient property $\\displaystyle\\lim \\frac{f}{g} = \\frac{\\lim f}{\\lim g}$?",
+    "choices": [
+     "When $\\displaystyle\\lim_{x \\to c} f(x) = 0$",
+     "When $c$ is negative",
+     "When $f$ is a polynomial",
+     "When $\\displaystyle\\lim_{x \\to c} g(x) = 0$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Division by zero is undefined, so the property needs the denominator's limit to be non-zero. The numerator's limit can be anything."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 2} \\sqrt{x^2 + 5}$.",
+    "choices": [
+     "$\\sqrt{7}$",
+     "$\\sqrt{5}$",
+     "$3$",
+     "$9$"
+    ],
+    "correctIndex": 2,
+    "explanation": "The inside approaches $4 + 5 = 9$, and $\\sqrt{\\ }$ is continuous at $9$, so the limit is $\\sqrt{9} = 3$."
+   }
+  ]
+ },
+ {
+  "title": "1.6 Determining Limits Using Algebraic Manipulation",
+  "content": "## When substitution gives 0/0\nIf substituting gives $\\dfrac{0}{0}$, the limit is **not** automatically undefined. $\\dfrac{0}{0}$ is called an **indeterminate form**: it means \"more work needed\". The trick is to rewrite the expression so the troublesome factor cancels, then substitute.\n\n:::key Three main techniques\n1. **Factor and cancel** (polynomials)\n2. **Multiply by the conjugate** (expressions with square roots)\n3. **Simplify complex fractions** (fractions inside fractions)\n:::\n\n:::example Factor and cancel\nFind $\\displaystyle\\lim_{x \\to 3} \\dfrac{x^2 - x - 6}{x - 3}$.\n:::solution\nSubstituting gives $\\frac{0}{0}$. Factor:\n$$\\dfrac{(x - 3)(x + 2)}{x - 3} = x + 2 \\quad (x \\ne 3)$$\nSo the limit is $3 + 2 = 5$.\n:::\n:::\n\n:::example Multiply by the conjugate\nFind $\\displaystyle\\lim_{x \\to 0} \\dfrac{\\sqrt{x + 4} - 2}{x}$.\n:::solution\nMultiply top and bottom by $\\sqrt{x+4} + 2$:\n$$\\dfrac{(x + 4) - 4}{x\\left(\\sqrt{x + 4} + 2\\right)} = \\dfrac{x}{x\\left(\\sqrt{x + 4} + 2\\right)} = \\dfrac{1}{\\sqrt{x + 4} + 2}$$\nNow substitute: $\\dfrac{1}{2 + 2} = \\dfrac{1}{4}$.\n:::\n:::\n\n:::example Complex fraction\nFind $\\displaystyle\\lim_{x \\to 3} \\dfrac{\\frac{1}{x} - \\frac{1}{3}}{x - 3}$.\n:::solution\nCombine the top: $\\dfrac{1}{x} - \\dfrac{1}{3} = \\dfrac{3 - x}{3x}$. Then\n$$\\dfrac{3 - x}{3x(x - 3)} = \\dfrac{-(x - 3)}{3x(x - 3)} = -\\dfrac{1}{3x}$$\nSubstitute: $-\\dfrac{1}{9}$.\n:::\n:::\n\n:::warning Keep writing \"lim\"\nEvery line until you substitute should still say $\\displaystyle\\lim_{x \\to c}$. Writing $\\dfrac{x^2-9}{x-3} = x + 3$ without \"lim\" is fine for $x \\ne 3$, but your final answer must be a limit statement.\n:::",
+  "questions": [
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 3} \\dfrac{x^2 - 9}{x^2 - 2x - 3}$.",
+    "choices": [
+     "$0$",
+     "$\\dfrac{3}{2}$",
+     "$1$",
+     "It does not exist"
+    ],
+    "correctIndex": 1,
+    "explanation": "Factor: $\\dfrac{(x-3)(x+3)}{(x-3)(x+1)} = \\dfrac{x+3}{x+1} \\to \\dfrac{6}{4} = \\dfrac{3}{2}$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 0} \\dfrac{\\sqrt{x + 9} - 3}{x}$.",
+    "choices": [
+     "$0$",
+     "$\\dfrac{1}{6}$",
+     "$6$",
+     "$\\dfrac{1}{3}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Multiply by the conjugate: $\\dfrac{(x+9) - 9}{x(\\sqrt{x+9} + 3)} = \\dfrac{1}{\\sqrt{x+9} + 3} \\to \\dfrac{1}{6}$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{h \\to 0} \\dfrac{(2 + h)^2 - 4}{h}$.",
+    "choices": [
+     "$8$",
+     "$4$",
+     "$2$",
+     "$0$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Expand: $\\dfrac{4 + 4h + h^2 - 4}{h} = \\dfrac{h(4 + h)}{h} = 4 + h \\to 4$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 2} \\dfrac{\\frac{1}{x} - \\frac{1}{2}}{x - 2}$.",
+    "choices": [
+     "$-\\dfrac{1}{4}$",
+     "$0$",
+     "$-\\dfrac{1}{2}$",
+     "$\\dfrac{1}{4}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\dfrac{1}{x} - \\dfrac{1}{2} = \\dfrac{2 - x}{2x}$, so the expression is $\\dfrac{-(x-2)}{2x(x-2)} = -\\dfrac{1}{2x} \\to -\\dfrac{1}{4}$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 1} \\dfrac{x^3 - 1}{x - 1}$.",
+    "choices": [
+     "$0$",
+     "$2$",
+     "$3$",
+     "$1$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Use the difference of cubes: $x^3 - 1 = (x - 1)(x^2 + x + 1)$. So the limit is $1 + 1 + 1 = 3$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to -2} \\dfrac{x^2 + 5x + 6}{x + 2}$.",
+    "choices": [
+     "$1$",
+     "$0$",
+     "$5$",
+     "$-1$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$x^2 + 5x + 6 = (x + 2)(x + 3)$, so the expression is $x + 3 \\to -2 + 3 = 1$."
+   }
+  ]
+ },
+ {
+  "title": "1.7 Selecting Procedures for Determining Limits",
+  "content": "## A strategy for any limit\nWhen you see $\\displaystyle\\lim_{x \\to c} f(x)$, don't guess a method. Follow these steps:\n\n:::key Limit decision steps\n1. **Substitute** $x = c$.\n2. If you get a **real number**, that's the answer (as long as the function is continuous there).\n3. If you get $\\dfrac{\\text{non-zero}}{0}$, the limit is **infinite or does not exist**. Check the sign from each side.\n4. If you get $\\dfrac{0}{0}$, **rewrite**: factor, use the conjugate, simplify a complex fraction, or use a known trig limit.\n5. For a **piecewise** function at a break point, find both **one-sided limits**.\n6. If algebra is hard, **estimate** with a graph or table.\n:::\n\n:::example Non-zero over zero\nFind $\\displaystyle\\lim_{x \\to 1} \\dfrac{x + 1}{x - 1}$.\n:::solution\nSubstituting gives $\\dfrac{2}{0}$, so check each side.\n- $x \\to 1^-$: numerator $\\approx 2$, denominator small negative, so $\\to -\\infty$.\n- $x \\to 1^+$: denominator small positive, so $\\to +\\infty$.\n\nThe sides disagree, so the limit does not exist.\n:::\n:::\n\n:::example Same sign on both sides\nFind $\\displaystyle\\lim_{x \\to 2} \\dfrac{x + 3}{(x - 2)^2}$.\n:::solution\nSubstituting gives $\\dfrac{5}{0}$. The denominator $(x-2)^2$ is positive on both sides, so the expression grows to $+\\infty$ from both sides: $\\displaystyle\\lim_{x \\to 2} \\dfrac{x + 3}{(x - 2)^2} = \\infty$.\n:::\n:::\n\n:::warning 0 on top is fine\n$\\dfrac{0}{5} = 0$ is a perfectly good answer. Only a $0$ in the **denominator** needs extra work.\n:::",
+  "questions": [
+   {
+    "stem": "Substituting into $\\displaystyle\\lim_{x \\to 4} \\dfrac{x^2 - 16}{x - 4}$ gives $\\frac{0}{0}$. What is the limit?",
+    "choices": [
+     "It does not exist",
+     "$0$",
+     "$8$",
+     "$4$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Factor: $\\dfrac{(x - 4)(x + 4)}{x - 4} = x + 4 \\to 8$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 2} \\dfrac{x + 3}{(x - 2)^2}$.",
+    "choices": [
+     "$5$",
+     "$-\\infty$",
+     "$\\infty$",
+     "$0$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Substitution gives $\\frac{5}{0}$. The denominator is positive on both sides of $2$, so the values grow without bound: the limit is $\\infty$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 1} \\dfrac{x + 1}{x - 1}$.",
+    "choices": [
+     "$2$",
+     "It does not exist (left side $-\\infty$, right side $+\\infty$)",
+     "$0$",
+     "$\\infty$"
+    ],
+    "correctIndex": 1,
+    "explanation": "From the left the denominator is a small negative number, giving $-\\infty$; from the right it is a small positive number, giving $+\\infty$. The sides disagree."
+   },
+   {
+    "stem": "Substituting into a limit gives $\\dfrac{5}{0}$. What does this tell you?",
+    "choices": [
+     "The limit is infinite or does not exist; check each side",
+     "Factor and cancel to find the value",
+     "The limit is $5$",
+     "The limit is $0$"
+    ],
+    "correctIndex": 0,
+    "explanation": "A non-zero number over $0$ means the values blow up. Factoring only helps with $\\frac{0}{0}$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 0} \\dfrac{\\sqrt{x + 1} - 1}{x}$.",
+    "choices": [
+     "$\\dfrac{1}{2}$",
+     "$0$",
+     "$1$",
+     "$2$"
+    ],
+    "correctIndex": 0,
+    "explanation": "It's $\\frac{0}{0}$ with a root, so use the conjugate: $\\dfrac{1}{\\sqrt{x + 1} + 1} \\to \\dfrac{1}{2}$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 5} \\dfrac{x^2 - 25}{x + 5}$.",
+    "choices": [
+     "It does not exist",
+     "$10$",
+     "$0$",
+     "$-10$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Substitution works: $\\dfrac{0}{10} = 0$. The denominator is not $0$, so there's nothing more to do."
+   }
+  ]
+ },
+ {
+  "title": "1.8 Determining Limits Using the Squeeze Theorem",
+  "content": "## The Squeeze Theorem\nSome limits can't be found by substitution or algebra. If you can **trap** the function between two simpler functions that have the same limit, the trapped function must have that limit too.\n\n:::key Squeeze (Sandwich) Theorem\nIf $g(x) \\le f(x) \\le h(x)$ for all $x$ near $c$ (except possibly at $c$), and\n$$\\lim_{x \\to c} g(x) = \\lim_{x \\to c} h(x) = L,$$\nthen $\\displaystyle\\lim_{x \\to c} f(x) = L$.\n:::\n\n:::example A wiggly function\nFind $\\displaystyle\\lim_{x \\to 0} x^2 \\cos\\left(\\frac{1}{x}\\right)$.\n:::solution\nSince $-1 \\le \\cos\\left(\\frac{1}{x}\\right) \\le 1$, multiply by $x^2 \\ge 0$:\n$$-x^2 \\le x^2 \\cos\\left(\\tfrac{1}{x}\\right) \\le x^2$$\nBoth $-x^2$ and $x^2$ approach $0$ as $x \\to 0$. By the Squeeze Theorem, the limit is $0$.\n:::\n:::\n\n## Two special trig limits\nThe Squeeze Theorem proves these, and you should know them by heart ($x$ in radians):\n$$\\lim_{x \\to 0} \\dfrac{\\sin x}{x} = 1 \\qquad \\lim_{x \\to 0} \\dfrac{1 - \\cos x}{x} = 0$$\n\n:::example Adjusting to match the pattern\nFind $\\displaystyle\\lim_{x \\to 0} \\dfrac{\\sin 3x}{x}$.\n:::solution\nMultiply top and bottom by $3$ so the angle matches the denominator:\n$$\\lim_{x \\to 0} \\dfrac{\\sin 3x}{x} = \\lim_{x \\to 0} 3 \\cdot \\dfrac{\\sin 3x}{3x} = 3 \\cdot 1 = 3$$\n:::\n:::\n\n:::tip What graders look for\nWhen you use the Squeeze Theorem on a free-response question, write the inequality, give the limit of **both** outer functions, and name the theorem.\n:::",
+  "questions": [
+   {
+    "stem": "If $2x \\le f(x) \\le x^2 + 1$ for all $x$ near $1$, what is $\\displaystyle\\lim_{x \\to 1} f(x)$?",
+    "choices": [
+     "It cannot be determined",
+     "$2$",
+     "$1$",
+     "$0$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\displaystyle\\lim_{x \\to 1} 2x = 2$ and $\\displaystyle\\lim_{x \\to 1} (x^2 + 1) = 2$. Both bounds approach $2$, so by the Squeeze Theorem the limit is $2$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 0} \\dfrac{\\sin 5x}{x}$.",
+    "choices": [
+     "$1$",
+     "$5$",
+     "$\\dfrac{1}{5}$",
+     "$0$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\dfrac{\\sin 5x}{x} = 5 \\cdot \\dfrac{\\sin 5x}{5x} \\to 5 \\cdot 1 = 5$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 0} x^2 \\sin\\left(\\frac{1}{x}\\right)$.",
+    "choices": [
+     "$1$",
+     "$\\infty$",
+     "It does not exist",
+     "$0$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$-x^2 \\le x^2 \\sin\\left(\\frac{1}{x}\\right) \\le x^2$, and both $\\pm x^2 \\to 0$. By the Squeeze Theorem the limit is $0$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 0} \\dfrac{\\sin 2x}{\\sin 3x}$.",
+    "choices": [
+     "$0$",
+     "$\\dfrac{3}{2}$",
+     "$1$",
+     "$\\dfrac{2}{3}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Write it as $\\dfrac{\\sin 2x}{2x} \\cdot \\dfrac{3x}{\\sin 3x} \\cdot \\dfrac{2x}{3x}$. The first two factors approach $1$, leaving $\\dfrac{2}{3}$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 0} \\dfrac{1 - \\cos x}{x}$.",
+    "choices": [
+     "It does not exist",
+     "$1$",
+     "$0$",
+     "$-1$"
+    ],
+    "correctIndex": 2,
+    "explanation": "This is one of the two special trig limits: it equals $0$."
+   },
+   {
+    "stem": "Which conditions does the Squeeze Theorem need to conclude $\\displaystyle\\lim_{x \\to c} f(x) = L$?",
+    "choices": [
+     "$f$ is continuous at $c$",
+     "$g(x) \\le f(x) \\le h(x)$ near $c$, and $\\displaystyle\\lim_{x \\to c} g(x) = \\lim_{x \\to c} h(x) = L$",
+     "$f(c) = L$",
+     "$g(x) \\le f(x)$ near $c$ and $\\displaystyle\\lim_{x \\to c} g(x) = L$"
+    ],
+    "correctIndex": 1,
+    "explanation": "You need $f$ trapped on **both** sides, and both outer functions must approach the **same** limit $L$."
+   }
+  ]
+ },
+ {
+  "title": "1.9 Connecting Multiple Representations of Limits",
+  "content": "## One limit, four views\nThe same limit can be shown as a **graph**, a **table**, an **algebraic formula** or a **verbal description**. AP questions often give you one view and ask about another. They should all agree.\n\n:::key What each view tells you\n- **Graph:** shows the shape, including holes, jumps and asymptotes.\n- **Table:** shows numerical values close to $c$ from each side.\n- **Algebra:** gives the exact value.\n- **Words:** for example, \"as $x$ approaches $2$ from the left, $f(x)$ approaches $5$\" means $\\displaystyle\\lim_{x \\to 2^-} f(x) = 5$.\n:::\n\n:::example Piecewise function\nLet $f(x) = x^2$ for $x < 1$, $f(x) = 2x - 1$ for $x > 1$, and $f(1) = 4$. Find $\\displaystyle\\lim_{x \\to 1} f(x)$.\n:::solution\n- Left: $\\displaystyle\\lim_{x \\to 1^-} x^2 = 1$\n- Right: $\\displaystyle\\lim_{x \\to 1^+} (2x - 1) = 1$\n\nBoth equal $1$, so $\\displaystyle\\lim_{x \\to 1} f(x) = 1$. On the graph, both pieces meet at an open circle at $(1, 1)$, and there is a separate filled dot at $(1, 4)$.\n:::\n:::\n\n:::example Making a limit exist\nLet $g(x) = 3x + 1$ for $x < 2$ and $g(x) = x^2 + k$ for $x \\ge 2$. For what value of $k$ does $\\displaystyle\\lim_{x \\to 2} g(x)$ exist?\n:::solution\nLeft limit: $3(2) + 1 = 7$. Right limit: $4 + k$.\nSet them equal: $4 + k = 7$, so $k = 3$.\n:::\n:::\n\n:::example Absolute value\nFind the one-sided limits of $h(x) = \\dfrac{|x|}{x}$ at $x = 0$.\n:::solution\nFor $x > 0$, $|x| = x$, so $h(x) = 1$. For $x < 0$, $|x| = -x$, so $h(x) = -1$.\n$\\displaystyle\\lim_{x \\to 0^+} h(x) = 1$ and $\\displaystyle\\lim_{x \\to 0^-} h(x) = -1$, so $\\displaystyle\\lim_{x \\to 0} h(x)$ does not exist.\n:::\n:::",
+  "questions": [
+   {
+    "stem": "Let $f(x) = x^2$ for $x < 1$, $f(x) = 2x - 1$ for $x > 1$, and $f(1) = 4$. What is $\\displaystyle\\lim_{x \\to 1} f(x)$?",
+    "choices": [
+     "It does not exist",
+     "$1$",
+     "$4$",
+     "$2$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Left: $1^2 = 1$. Right: $2(1) - 1 = 1$. They agree, so the limit is $1$. The value $f(1) = 4$ does not matter."
+   },
+   {
+    "stem": "Let $g(x) = 3x + 1$ for $x < 2$ and $g(x) = x^2 + k$ for $x \\ge 2$. What value of $k$ makes $\\displaystyle\\lim_{x \\to 2} g(x)$ exist?",
+    "choices": [
+     "$11$",
+     "$-3$",
+     "$7$",
+     "$3$"
+    ],
+    "correctIndex": 3,
+    "explanation": "The left limit is $7$ and the right limit is $4 + k$. Setting $4 + k = 7$ gives $k = 3$."
+   },
+   {
+    "stem": "A table shows that $\\dfrac{\\sqrt{1 + x} - 1}{x}$ is about $0.5013$ at $x = -0.01$ and about $0.4988$ at $x = 0.01$. What is the exact value of $\\displaystyle\\lim_{x \\to 0} \\dfrac{\\sqrt{1 + x} - 1}{x}$?",
+    "choices": [
+     "$\\dfrac{1}{2}$",
+     "$0.5013$",
+     "$1$",
+     "$0.4988$"
+    ],
+    "correctIndex": 0,
+    "explanation": "The table suggests about $0.5$. Algebra confirms it: multiplying by the conjugate gives $\\dfrac{1}{\\sqrt{1 + x} + 1} \\to \\dfrac{1}{2}$."
+   },
+   {
+    "stem": "What is $\\displaystyle\\lim_{x \\to 0^-} \\dfrac{|x|}{x}$?",
+    "choices": [
+     "$-1$",
+     "It does not exist",
+     "$1$",
+     "$0$"
+    ],
+    "correctIndex": 0,
+    "explanation": "For $x < 0$, $|x| = -x$, so $\\dfrac{|x|}{x} = -1$ for every negative $x$. The left-hand limit is $-1$."
+   },
+   {
+    "stem": "Which describes the graph of $f(x) = \\dfrac{x^2 - x}{x - 1}$?",
+    "choices": [
+     "The line $y = x$ with a hole at $(1, 1)$",
+     "The line $y = x - 1$ with a hole at $(1, 0)$",
+     "The line $y = x$ with no breaks",
+     "A vertical asymptote at $x = 1$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\dfrac{x(x - 1)}{x - 1} = x$ for $x \\ne 1$. The function is undefined at $x = 1$, so the graph is $y = x$ with a hole at $(1, 1)$."
+   }
+  ]
+ },
+ {
+  "title": "1.10 Exploring Types of Discontinuities",
+  "content": "## What is a discontinuity?\nInformally, a function is continuous if you can draw its graph **without lifting your pencil**. A **discontinuity** is a place where you have to lift it.\n\n:::key Three types you must know\n- **Removable (a hole):** $\\displaystyle\\lim_{x \\to c} f(x)$ exists, but $f(c)$ is undefined or different from the limit. You could fix it by filling in one point.\n- **Jump:** the left and right limits both exist but are **different**. The graph jumps from one height to another.\n- **Infinite (vertical asymptote):** the function grows without bound ($\\pm\\infty$) as $x \\to c$ from at least one side.\n:::\n\n:::example Removable\n$f(x) = \\dfrac{x^2 - 4}{x - 2}$ at $x = 2$.\n:::solution\n$f(2)$ is undefined, but $\\displaystyle\\lim_{x \\to 2} f(x) = \\lim_{x \\to 2} (x + 2) = 4$. The limit exists, so this is a **removable** discontinuity (a hole at $(2, 4)$).\n:::\n:::\n\n:::example Jump\n$f(x) = x + 1$ for $x < 0$ and $f(x) = x^2$ for $x \\ge 0$, at $x = 0$.\n:::solution\nLeft limit $= 1$, right limit $= 0$. Both exist but differ, so it is a **jump** discontinuity.\n:::\n:::\n\n:::example Two in one function\nClassify the discontinuities of $f(x) = \\dfrac{x - 1}{x^2 - 1}$.\n:::solution\n$f(x) = \\dfrac{x - 1}{(x - 1)(x + 1)} = \\dfrac{1}{x + 1}$ for $x \\ne 1$.\n- At $x = 1$: the factor cancels and the limit is $\\dfrac{1}{2}$, so this is **removable**.\n- At $x = -1$: the denominator is still $0$, so there is a vertical asymptote. This is **infinite**.\n:::\n:::\n\n:::tip Quick test for rational functions\nFactor top and bottom. A factor that **cancels** gives a hole. A factor left in the **denominator** gives a vertical asymptote.\n:::",
+  "questions": [
+   {
+    "stem": "What type of discontinuity does $f(x) = \\dfrac{x^2 - 4}{x - 2}$ have at $x = 2$?",
+    "choices": [
+     "Jump",
+     "Infinite",
+     "It is continuous at $x = 2$",
+     "Removable"
+    ],
+    "correctIndex": 3,
+    "explanation": "The limit exists ($4$) but $f(2)$ is undefined, so there is a hole: a removable discontinuity."
+   },
+   {
+    "stem": "What type of discontinuity does $f(x) = \\dfrac{1}{(x - 3)^2}$ have at $x = 3$?",
+    "choices": [
+     "Jump",
+     "Removable",
+     "Infinite",
+     "It is continuous at $x = 3$"
+    ],
+    "correctIndex": 2,
+    "explanation": "As $x \\to 3$ the denominator approaches $0$ while the numerator stays $1$, so $f(x) \\to \\infty$. That is an infinite discontinuity."
+   },
+   {
+    "stem": "The greatest integer (floor) function $\\lfloor x \\rfloor$ has what type of discontinuity at $x = 2$?",
+    "choices": [
+     "Jump",
+     "Infinite",
+     "Removable",
+     "None"
+    ],
+    "correctIndex": 0,
+    "explanation": "Left limit $= 1$, right limit $= 2$. Both exist but differ, so it is a jump."
+   },
+   {
+    "stem": "Let $f(x) = x + 1$ for $x < 0$ and $f(x) = x^2$ for $x \\ge 0$. What happens at $x = 0$?",
+    "choices": [
+     "An infinite discontinuity",
+     "$f$ is continuous at $x = 0$",
+     "A removable discontinuity",
+     "A jump discontinuity"
+    ],
+    "correctIndex": 3,
+    "explanation": "Left limit $= 0 + 1 = 1$ and right limit $= 0^2 = 0$. The sides differ, so it is a jump."
+   },
+   {
+    "stem": "What type of discontinuity does $f(x) = \\dfrac{x - 1}{x^2 - 1}$ have at $x = -1$?",
+    "choices": [
+     "None",
+     "Removable",
+     "Infinite",
+     "Jump"
+    ],
+    "correctIndex": 2,
+    "explanation": "After cancelling, $f(x) = \\dfrac{1}{x + 1}$. At $x = -1$ the denominator is still $0$, so there is a vertical asymptote."
+   },
+   {
+    "stem": "Let $g(x) = x^2$ for $x \\ne 2$ and $g(2) = 1$. What type of discontinuity is at $x = 2$?",
+    "choices": [
+     "Removable",
+     "Jump",
+     "Infinite",
+     "It is continuous at $x = 2$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\displaystyle\\lim_{x \\to 2} g(x) = 4$ but $g(2) = 1$. The limit exists but doesn't match the value, so it is removable."
+   }
+  ]
+ },
+ {
+  "title": "1.11 Defining Continuity at a Point",
+  "content": "## The formal definition\n:::key A function $f$ is continuous at $x = c$ if all three are true:\n1. $f(c)$ is **defined**.\n2. $\\displaystyle\\lim_{x \\to c} f(x)$ **exists**.\n3. $\\displaystyle\\lim_{x \\to c} f(x) = f(c)$.\n:::\nIf any one of the three fails, $f$ is **not** continuous at $c$.\n\n:::example Checking all three\nIs $f$ continuous at $x = 2$, where $f(x) = x^2 + 1$ for $x < 2$, $f(2) = 5$, and $f(x) = 3x - 1$ for $x > 2$?\n:::solution\n1. $f(2) = 5$, so it is defined.\n2. Left: $4 + 1 = 5$. Right: $6 - 1 = 5$. So $\\displaystyle\\lim_{x \\to 2} f(x) = 5$ exists.\n3. $\\displaystyle\\lim_{x \\to 2} f(x) = 5 = f(2)$.\n\nAll three conditions hold, so $f$ **is** continuous at $x = 2$.\n:::\n:::\n\n:::example Finding a constant\nFind $k$ so that $f(x) = kx + 1$ for $x \\le 3$ and $f(x) = x^2 - 2$ for $x > 3$ is continuous at $x = 3$.\n:::solution\n$f(3) = 3k + 1$, and that is also the left limit. The right limit is $9 - 2 = 7$.\nSet them equal: $3k + 1 = 7$, so $k = 2$.\n:::\n:::\n\n:::tip How to justify continuity on the AP exam\nShow all three conditions with numbers: \"$f(2) = 5$, $\\displaystyle\\lim_{x \\to 2^-} f(x) = 5$, $\\displaystyle\\lim_{x \\to 2^+} f(x) = 5$, so $\\displaystyle\\lim_{x \\to 2} f(x) = f(2)$ and $f$ is continuous at $x = 2$.\"\n:::",
+  "questions": [
+   {
+    "stem": "Which is NOT one of the three conditions for $f$ to be continuous at $x = c$?",
+    "choices": [
+     "$f(c)$ is defined",
+     "$\\displaystyle\\lim_{x \\to c} f(x) = f(c)$",
+     "$\\displaystyle\\lim_{x \\to c} f(x)$ exists",
+     "$f'(c)$ exists"
+    ],
+    "correctIndex": 3,
+    "explanation": "Continuity needs a value, a limit, and the two to match. Having a derivative is a stronger property (differentiability), not part of the definition of continuity."
+   },
+   {
+    "stem": "Let $f(x) = x^2 + 1$ for $x < 2$, $f(2) = 5$, and $f(x) = 3x - 1$ for $x > 2$. Is $f$ continuous at $x = 2$?",
+    "choices": [
+     "No, the limit does not exist",
+     "Yes, all three conditions hold",
+     "No, $f(2)$ is not defined",
+     "No, $f(2)$ is not equal to the limit"
+    ],
+    "correctIndex": 1,
+    "explanation": "Both one-sided limits equal $5$ and $f(2) = 5$, so all three conditions are met."
+   },
+   {
+    "stem": "Let $f(x) = x^2 + 1$ for $x < 2$, $f(2) = 4$, and $f(x) = 3x - 1$ for $x > 2$. Which condition for continuity at $x = 2$ fails?",
+    "choices": [
+     "$f(2)$ is defined",
+     "$\\displaystyle\\lim_{x \\to 2} f(x)$ exists",
+     "$\\displaystyle\\lim_{x \\to 2} f(x) = f(2)$",
+     "None; $f$ is continuous"
+    ],
+    "correctIndex": 2,
+    "explanation": "The limit exists and equals $5$, and $f(2) = 4$ is defined, but $5 \\ne 4$. So the third condition fails."
+   },
+   {
+    "stem": "Why is $f(x) = \\dfrac{x^2 - 1}{x - 1}$ not continuous at $x = 1$?",
+    "choices": [
+     "It is continuous at $x = 1$",
+     "$\\displaystyle\\lim_{x \\to 1} f(x)$ does not exist",
+     "$\\displaystyle\\lim_{x \\to 1} f(x) \\ne 0$",
+     "$f(1)$ is not defined"
+    ],
+    "correctIndex": 3,
+    "explanation": "Substituting $x = 1$ gives $\\frac{0}{0}$, so $f(1)$ is undefined. (The limit does exist: it is $2$.)"
+   },
+   {
+    "stem": "For what value of $k$ is $f(x) = kx + 1$ for $x \\le 3$, $f(x) = x^2 - 2$ for $x > 3$ continuous at $x = 3$?",
+    "choices": [
+     "$3$",
+     "$2$",
+     "$\\dfrac{7}{3}$",
+     "$\\dfrac{8}{3}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Match the pieces at $x = 3$: $3k + 1 = 9 - 2 = 7$, so $3k = 6$ and $k = 2$."
+   }
+  ]
+ },
+ {
+  "title": "1.12 Confirming Continuity over an Interval",
+  "content": "## Continuous on an interval\nA function is continuous on an **open interval** $(a, b)$ if it is continuous at every point in it. On a **closed interval** $[a, b]$, we also need the one-sided limits at the ends to match the function's values there:\n$$\\lim_{x \\to a^+} f(x) = f(a) \\qquad \\lim_{x \\to b^-} f(x) = f(b)$$\n\n:::key Where common functions are continuous\n- **Polynomials**, $\\sin x$, $\\cos x$, $e^x$: continuous for **all real numbers**.\n- **Rational functions:** continuous everywhere **except** where the denominator is $0$.\n- $\\sqrt{x}$: continuous on $[0, \\infty)$. In general $\\sqrt{g(x)}$ needs $g(x) \\ge 0$.\n- $\\ln x$: continuous on $(0, \\infty)$.\n- $\\tan x$: continuous except where $\\cos x = 0$, that is $x = \\dfrac{\\pi}{2} + k\\pi$.\n\nSums, differences, products and compositions of continuous functions are continuous. Quotients are too, wherever the denominator isn't $0$.\n:::\n\n:::example Rational function\nWhere is $f(x) = \\dfrac{x + 2}{x^2 - 9}$ continuous?\n:::solution\nThe denominator $x^2 - 9 = (x - 3)(x + 3)$ is $0$ at $x = \\pm 3$. So $f$ is continuous on $(-\\infty, -3) \\cup (-3, 3) \\cup (3, \\infty)$.\n:::\n:::\n\n:::example Square root\nWhere is $g(x) = \\sqrt{x - 4}$ continuous?\n:::solution\nWe need $x - 4 \\ge 0$, so $x \\ge 4$. $g$ is continuous on $[4, \\infty)$, with only a right-hand limit at $x = 4$.\n:::\n:::",
+  "questions": [
+   {
+    "stem": "On which set is $f(x) = \\dfrac{x + 2}{x^2 - 9}$ continuous?",
+    "choices": [
+     "All real numbers except $x = -2$",
+     "All real numbers except $x = 9$",
+     "All real numbers",
+     "All real numbers except $x = 3$ and $x = -3$"
+    ],
+    "correctIndex": 3,
+    "explanation": "A rational function is continuous except where its denominator is $0$: $x^2 - 9 = 0$ at $x = \\pm 3$."
+   },
+   {
+    "stem": "On which interval is $g(x) = \\sqrt{x - 4}$ continuous?",
+    "choices": [
+     "All real numbers",
+     "$[4, \\infty)$",
+     "$(-\\infty, 4]$",
+     "$(4, \\infty)$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The square root needs $x - 4 \\ge 0$, so $x \\ge 4$. At $x = 4$ it is continuous from the right, so we include $4$."
+   },
+   {
+    "stem": "On which interval is $f(x) = \\ln(x + 1)$ continuous?",
+    "choices": [
+     "$(0, \\infty)$",
+     "All real numbers",
+     "$[-1, \\infty)$",
+     "$(-1, \\infty)$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\ln$ needs a positive input: $x + 1 > 0$, so $x > -1$. The value $x = -1$ is not included because $\\ln 0$ is undefined."
+   },
+   {
+    "stem": "On which interval is $\\tan x$ continuous?",
+    "choices": [
+     "$[0, \\pi]$",
+     "$\\left[-\\dfrac{\\pi}{2}, \\dfrac{\\pi}{2}\\right]$",
+     "$(0, \\pi)$",
+     "$\\left(-\\dfrac{\\pi}{2}, \\dfrac{\\pi}{2}\\right)$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\tan x = \\dfrac{\\sin x}{\\cos x}$ is undefined where $\\cos x = 0$, at $x = \\pm\\dfrac{\\pi}{2}$ but not between them. $(0, \\pi)$ contains $\\dfrac{\\pi}{2}$."
+   },
+   {
+    "stem": "Which function is continuous for all real numbers?",
+    "choices": [
+     "$\\sqrt{x}$",
+     "$\\dfrac{1}{x}$",
+     "$\\ln x$",
+     "$e^x + \\sin x$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$e^x$ and $\\sin x$ are each continuous everywhere, so their sum is too. The others are undefined for some real numbers."
+   },
+   {
+    "stem": "Where is $f(x) = \\dfrac{1}{x^2 + 1}$ continuous?",
+    "choices": [
+     "All real numbers except $x = \\pm 1$",
+     "$(0, \\infty)$",
+     "All real numbers except $x = -1$",
+     "All real numbers"
+    ],
+    "correctIndex": 3,
+    "explanation": "$x^2 + 1 \\ge 1$, so the denominator is never $0$. A rational function with no zeros in its denominator is continuous everywhere."
+   }
+  ]
+ },
+ {
+  "title": "1.13 Removing Discontinuities",
+  "content": "## Fixing a hole\nA **removable** discontinuity can be fixed by defining (or redefining) the function at that point to equal the limit.\n\n:::key How to remove a discontinuity at x = c\n1. Find $L = \\displaystyle\\lim_{x \\to c} f(x)$ (it must exist).\n2. Define $f(c) = L$.\n:::\n\n:::example Fill the hole\n$f(x) = \\dfrac{x^2 - 5x + 6}{x - 2}$ is undefined at $x = 2$. What value should $f(2)$ have to make $f$ continuous?\n:::solution\n$\\dfrac{(x - 2)(x - 3)}{x - 2} = x - 3$, so $\\displaystyle\\lim_{x \\to 2} f(x) = -1$. Define $f(2) = -1$.\n:::\n:::\n\n## Choosing constants in piecewise functions\nTo make a piecewise function continuous at the break point, make the pieces **meet**: set the left limit equal to the right limit (and to the function value there).\n\n:::example One constant\nFind $k$ so that $f(x) = x^2 + k$ for $x < 2$ and $f(x) = 3x - k$ for $x \\ge 2$ is continuous.\n:::solution\nAt $x = 2$: $4 + k = 6 - k$, so $2k = 2$ and $k = 1$.\n:::\n:::\n\n:::example Sometimes it's impossible\nCan you choose $a$ so that $f(x) = ax + 3$ for $x < 1$ and $f(x) = x^2 + a$ for $x \\ge 1$ is continuous?\n:::solution\nAt $x = 1$: $a + 3 = 1 + a$, which simplifies to $3 = 1$. That is never true, so **no value** of $a$ works.\n:::\n:::\n\n:::warning Jumps and asymptotes can't be removed\nA jump or an infinite discontinuity has no limit at that point, so no single value can fill it.\n:::",
+  "questions": [
+   {
+    "stem": "What value should $f(4)$ be so that $f(x) = \\dfrac{x^2 - 16}{x - 4}$ is continuous at $x = 4$?",
+    "choices": [
+     "$8$",
+     "$0$",
+     "$4$",
+     "$16$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\dfrac{(x - 4)(x + 4)}{x - 4} = x + 4 \\to 8$, so define $f(4) = 8$."
+   },
+   {
+    "stem": "What value should $g(0)$ be so that $g(x) = \\dfrac{\\sin 3x}{x}$ is continuous at $x = 0$?",
+    "choices": [
+     "$1$",
+     "$0$",
+     "$\\dfrac{1}{3}$",
+     "$3$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\displaystyle\\lim_{x \\to 0} \\dfrac{\\sin 3x}{x} = 3 \\cdot \\lim_{x \\to 0} \\dfrac{\\sin 3x}{3x} = 3$. Define $g(0) = 3$."
+   },
+   {
+    "stem": "Let $f(x) = ax + 3$ for $x < 1$ and $f(x) = x^2 + a$ for $x \\ge 1$. For what value of $a$ is $f$ continuous at $x = 1$?",
+    "choices": [
+     "No value of $a$ works",
+     "$a = -2$",
+     "$a = 2$",
+     "$a = 1$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Setting the pieces equal at $x = 1$ gives $a + 3 = 1 + a$, which means $3 = 1$. That is impossible, so no value works."
+   },
+   {
+    "stem": "Let $f(x) = x^2 + k$ for $x < 2$ and $f(x) = 3x - k$ for $x \\ge 2$. For what value of $k$ is $f$ continuous?",
+    "choices": [
+     "$-1$",
+     "$1$",
+     "$5$",
+     "$2$"
+    ],
+    "correctIndex": 1,
+    "explanation": "At $x = 2$: $4 + k = 6 - k$, so $2k = 2$ and $k = 1$."
+   },
+   {
+    "stem": "Which kind of discontinuity can be removed by redefining the function at one point?",
+    "choices": [
+     "Any discontinuity",
+     "A hole, where the limit exists",
+     "A vertical asymptote",
+     "A jump"
+    ],
+    "correctIndex": 1,
+    "explanation": "Only a removable discontinuity (a hole) has a limit to fill in. Jumps and asymptotes have no limit at that point."
+   },
+   {
+    "stem": "What value should $f(9)$ be so that $f(x) = \\dfrac{\\sqrt{x} - 3}{x - 9}$ is continuous at $x = 9$?",
+    "choices": [
+     "$\\dfrac{1}{3}$",
+     "$0$",
+     "$6$",
+     "$\\dfrac{1}{6}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$x - 9 = (\\sqrt{x} - 3)(\\sqrt{x} + 3)$, so $f(x) = \\dfrac{1}{\\sqrt{x} + 3} \\to \\dfrac{1}{6}$."
+   }
+  ]
+ },
+ {
+  "title": "1.14 Connecting Infinite Limits and Vertical Asymptotes",
+  "content": "## Infinite limits\nIf $f(x)$ grows without bound as $x \\to c$, we write\n$$\\lim_{x \\to c} f(x) = \\infty \\quad \\text{or} \\quad \\lim_{x \\to c} f(x) = -\\infty$$\nThis describes **how** the limit fails to exist. The function has no finite limit there.\n\n:::key Vertical asymptote\nThe line $x = c$ is a **vertical asymptote** of $f$ if at least one one-sided limit at $c$ is $\\infty$ or $-\\infty$.\n:::\n\n## Finding the sign\nWhen substitution gives $\\dfrac{\\text{non-zero}}{0}$, test a value just to the left and just to the right of $c$ to see if the result is positive or negative.\n\n:::example One-sided infinite limits\nFind $\\displaystyle\\lim_{x \\to 3^+} \\dfrac{1}{x - 3}$ and $\\displaystyle\\lim_{x \\to 3^-} \\dfrac{1}{x - 3}$.\n:::solution\n- $x \\to 3^+$ (e.g. $x = 3.001$): denominator is a small **positive** number, so the result $\\to +\\infty$.\n- $x \\to 3^-$ (e.g. $x = 2.999$): denominator is a small **negative** number, so the result $\\to -\\infty$.\n\n$x = 3$ is a vertical asymptote.\n:::\n:::\n\n:::example Hole or asymptote?\nFind the vertical asymptotes of $f(x) = \\dfrac{x + 1}{x^2 - x - 2}$.\n:::solution\nFactor: $\\dfrac{x + 1}{(x - 2)(x + 1)} = \\dfrac{1}{x - 2}$ for $x \\ne -1$.\n- $x = -1$ cancels, so it is a **hole**, not an asymptote.\n- $x = 2$ remains in the denominator, so $x = 2$ is the **only** vertical asymptote.\n:::\n:::\n\n:::key Other functions with vertical asymptotes\n- $\\ln x$: $\\displaystyle\\lim_{x \\to 0^+} \\ln x = -\\infty$\n- $\\tan x$: $\\displaystyle\\lim_{x \\to (\\pi/2)^-} \\tan x = +\\infty$\n:::",
+  "questions": [
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 3^+} \\dfrac{1}{x - 3}$.",
+    "choices": [
+     "$0$",
+     "$-\\infty$",
+     "$\\dfrac{1}{3}$",
+     "$\\infty$"
+    ],
+    "correctIndex": 3,
+    "explanation": "For $x$ slightly greater than $3$, $x - 3$ is a tiny positive number, so $\\dfrac{1}{x - 3}$ is huge and positive."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 3^-} \\dfrac{1}{x - 3}$.",
+    "choices": [
+     "$\\infty$",
+     "$-\\infty$",
+     "$-\\dfrac{1}{3}$",
+     "$0$"
+    ],
+    "correctIndex": 1,
+    "explanation": "For $x$ slightly less than $3$, $x - 3$ is a tiny negative number, so the quotient is large and negative."
+   },
+   {
+    "stem": "What are the vertical asymptotes of $f(x) = \\dfrac{x + 1}{x^2 - x - 2}$?",
+    "choices": [
+     "$x = 2$ and $x = -1$",
+     "There are none",
+     "$x = -1$ only",
+     "$x = 2$ only"
+    ],
+    "correctIndex": 3,
+    "explanation": "$x^2 - x - 2 = (x - 2)(x + 1)$. The factor $x + 1$ cancels, giving a hole at $x = -1$. Only $x = 2$ is an asymptote."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 0} \\left(-\\dfrac{1}{x^2}\\right)$.",
+    "choices": [
+     "$0$",
+     "$\\infty$",
+     "It does not exist because the sides disagree",
+     "$-\\infty$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$x^2$ is a tiny positive number on both sides of $0$, so $\\dfrac{1}{x^2} \\to \\infty$ and $-\\dfrac{1}{x^2} \\to -\\infty$ from both sides."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to 0^+} \\ln x$.",
+    "choices": [
+     "$1$",
+     "$\\infty$",
+     "$-\\infty$",
+     "$0$"
+    ],
+    "correctIndex": 2,
+    "explanation": "As $x$ gets close to $0$ from the right, $\\ln x$ becomes a larger and larger negative number. (For example, $\\ln 0.001 \\approx -6.9$.)"
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to (\\pi/2)^-} \\tan x$.",
+    "choices": [
+     "$-\\infty$",
+     "$\\infty$",
+     "$0$",
+     "$1$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Just to the left of $\\dfrac{\\pi}{2}$, $\\sin x \\approx 1$ and $\\cos x$ is a tiny positive number, so $\\tan x = \\dfrac{\\sin x}{\\cos x} \\to +\\infty$."
+   }
+  ]
+ },
+ {
+  "title": "1.15 Connecting Limits at Infinity and Horizontal Asymptotes",
+  "content": "## Limits at infinity\n$\\displaystyle\\lim_{x \\to \\infty} f(x) = L$ means that as $x$ gets larger and larger, $f(x)$ gets closer to $L$. Then $y = L$ is a **horizontal asymptote**. Check $x \\to -\\infty$ too, since the answer can be different.\n\n:::key Rational functions: compare the degrees\nFor $\\dfrac{p(x)}{q(x)}$ as $x \\to \\pm\\infty$:\n- **Top degree < bottom degree:** the limit is $0$.\n- **Degrees equal:** the limit is the ratio of the **leading coefficients**.\n- **Top degree > bottom degree:** the limit is $\\pm\\infty$ (no horizontal asymptote).\n:::\n\n:::example Equal degrees\nFind $\\displaystyle\\lim_{x \\to \\infty} \\dfrac{3x^2 - x}{5x^2 + 2}$.\n:::solution\nBoth have degree $2$, so the limit is $\\dfrac{3}{5}$. (To show it: divide every term by $x^2$ to get $\\dfrac{3 - \\frac{1}{x}}{5 + \\frac{2}{x^2}} \\to \\dfrac{3}{5}$.)\n:::\n:::\n\n:::example Square roots and negative infinity\nFind the horizontal asymptotes of $f(x) = \\dfrac{4x}{\\sqrt{x^2 + 1}}$.\n:::solution\nFor large $|x|$, $\\sqrt{x^2 + 1} \\approx \\sqrt{x^2} = |x|$.\n- $x \\to \\infty$: $\\dfrac{4x}{x} = 4$\n- $x \\to -\\infty$: $|x| = -x$, so $\\dfrac{4x}{-x} = -4$\n\nThere are two horizontal asymptotes: $y = 4$ and $y = -4$.\n:::\n:::\n\n:::key Growth rates\nAs $x \\to \\infty$: $\\ln x$ grows slower than any power $x^n$, and any power grows slower than $e^x$.\nSo, for example, $\\displaystyle\\lim_{x \\to \\infty} \\dfrac{x^5}{e^x} = 0$ and $\\displaystyle\\lim_{x \\to \\infty} \\dfrac{\\ln x}{x} = 0$.\n:::",
+  "questions": [
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to \\infty} \\dfrac{3x^2 - x}{5x^2 + 2}$.",
+    "choices": [
+     "$-\\dfrac{1}{2}$",
+     "$\\infty$",
+     "$0$",
+     "$\\dfrac{3}{5}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "The degrees are equal (both $2$), so the limit is the ratio of leading coefficients, $\\dfrac{3}{5}$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to \\infty} \\dfrac{2x + 1}{x^2 + 3}$.",
+    "choices": [
+     "$0$",
+     "$\\infty$",
+     "$2$",
+     "$\\dfrac{1}{3}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "The top has degree $1$ and the bottom has degree $2$. The bottom grows faster, so the limit is $0$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to \\infty} \\dfrac{x^3}{100x^2 + 1}$.",
+    "choices": [
+     "$\\dfrac{1}{100}$",
+     "$\\infty$",
+     "$100$",
+     "$0$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The top degree ($3$) is greater than the bottom degree ($2$), so the expression grows without bound."
+   },
+   {
+    "stem": "What are the horizontal asymptotes of $f(x) = \\dfrac{4x}{\\sqrt{x^2 + 1}}$?",
+    "choices": [
+     "$y = 4$ and $y = -4$",
+     "$y = 0$",
+     "$y = 4$ only",
+     "There are none"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\sqrt{x^2 + 1} \\approx |x|$ for large $|x|$. As $x \\to \\infty$ the limit is $4$; as $x \\to -\\infty$, $|x| = -x$ and the limit is $-4$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to \\infty} \\dfrac{x^5}{e^x}$.",
+    "choices": [
+     "$\\infty$",
+     "$5$",
+     "$0$",
+     "$1$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Exponential functions grow faster than any power of $x$, so the denominator wins and the limit is $0$."
+   },
+   {
+    "stem": "Find $\\displaystyle\\lim_{x \\to -\\infty} \\dfrac{2x^3 + 1}{x^3 - x}$.",
+    "choices": [
+     "$0$",
+     "$2$",
+     "$-\\infty$",
+     "$-2$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Divide every term by $x^3$: $\\dfrac{2 + \\frac{1}{x^3}}{1 - \\frac{1}{x^2}} \\to \\dfrac{2}{1} = 2$. Equal degrees give the ratio of leading coefficients, whether $x \\to \\infty$ or $x \\to -\\infty$."
+   }
+  ]
+ },
+ {
+  "title": "1.16 Working with the Intermediate Value Theorem",
+  "content": "## The Intermediate Value Theorem (IVT)\n:::key Intermediate Value Theorem\nIf $f$ is **continuous** on the closed interval $[a, b]$, and $k$ is any number **between** $f(a)$ and $f(b)$, then there is at least one number $c$ in $[a, b]$ with $f(c) = k$.\n:::\nIn pictures: a continuous graph that starts at height $f(a)$ and ends at height $f(b)$ must cross every height in between.\n\n:::warning Continuity is required\nIf $f$ has a break anywhere on $[a, b]$, the IVT does not apply. For example, $f(x) = \\dfrac{1}{x}$ on $[-1, 1]$ goes from $-1$ to $1$ but never equals $0$, because it is not continuous at $x = 0$.\n:::\n\n:::example Showing a root exists\nShow that $f(x) = x^3 + x - 1$ has a root between $0$ and $1$.\n:::solution\n$f$ is a polynomial, so it is continuous on $[0, 1]$.\n$f(0) = -1 < 0$ and $f(1) = 1 > 0$. Since $0$ is between $f(0)$ and $f(1)$, the IVT guarantees some $c$ in $(0, 1)$ with $f(c) = 0$.\n:::\n:::\n\n:::example Counting zeros from a table\n$g$ is continuous with $g(0) = 2$, $g(1) = -1$, $g(2) = 3$, $g(3) = 4$. What is the least number of zeros $g$ must have on $[0, 3]$?\n:::solution\nThe sign changes between $x = 0$ and $1$ (from $+$ to $-$) and between $x = 1$ and $2$ (from $-$ to $+$). By the IVT there is a zero in each of those intervals, so there are **at least 2** zeros.\n:::\n:::\n\n:::tip The AP exam answer template\n\"Because $f$ is continuous on $[a, b]$ and $f(a) < k < f(b)$, by the Intermediate Value Theorem there is a value $c$ in $(a, b)$ such that $f(c) = k$.\" Always mention **continuity** and name the **theorem**.\n:::",
+  "questions": [
+   {
+    "stem": "$f$ is continuous on $[1, 4]$, with $f(1) = -2$ and $f(4) = 3$. Which statement must be true?",
+    "choices": [
+     "$f(2.5) = 0.5$",
+     "$f(c) = 0$ for some $c$ in $(1, 4)$",
+     "$f$ is increasing on $[1, 4]$",
+     "$f(c) = 5$ for some $c$ in $(1, 4)$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$0$ is between $-2$ and $3$, and $f$ is continuous, so the IVT guarantees a $c$ with $f(c) = 0$. It says nothing about $5$, about increasing, or about where $c$ is."
+   },
+   {
+    "stem": "In which interval must $f(x) = x^3 + x - 1$ have a root?",
+    "choices": [
+     "$(0, 1)$",
+     "$(1, 2)$",
+     "$(2, 3)$",
+     "$(-2, -1)$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$f(0) = -1$ and $f(1) = 1$ have opposite signs, so by the IVT there is a root in $(0, 1)$. In the other intervals $f$ does not change sign."
+   },
+   {
+    "stem": "Why can't the IVT be used to show $f(x) = \\dfrac{1}{x}$ equals $0$ somewhere in $[-1, 1]$?",
+    "choices": [
+     "The interval is too short",
+     "$f$ is not continuous on $[-1, 1]$",
+     "$f(-1)$ and $f(1)$ have the same sign",
+     "$f$ is a rational function"
+    ],
+    "correctIndex": 1,
+    "explanation": "$f$ is undefined at $x = 0$, so it is not continuous on $[-1, 1]$. The IVT needs continuity on the whole closed interval."
+   },
+   {
+    "stem": "$g$ is continuous, with $g(0) = 2$, $g(1) = -1$, $g(2) = 3$ and $g(3) = 4$. What is the least number of zeros $g$ must have on $[0, 3]$?",
+    "choices": [
+     "$3$",
+     "$2$",
+     "$1$",
+     "$0$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The sign changes on $[0, 1]$ and again on $[1, 2]$, so the IVT gives at least one zero in each: at least $2$."
+   },
+   {
+    "stem": "$f$ is continuous on $[0, 5]$, with $f(0) = 1$ and $f(5) = 9$. Which value is $f$ guaranteed to take on $[0, 5]$?",
+    "choices": [
+     "$7$",
+     "$0$",
+     "$10$",
+     "$-1$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Only values between $1$ and $9$ are guaranteed. $7$ is the only choice in that range."
+   },
+   {
+    "stem": "Which statement about the Intermediate Value Theorem is true?",
+    "choices": [
+     "It works for any function, continuous or not",
+     "It guarantees that a value $c$ exists, but not where it is or how many there are",
+     "It guarantees exactly one value of $c$",
+     "It tells you the exact value of $c$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The IVT is an existence theorem: it says at least one $c$ exists. It does not locate $c$ or count how many there are."
+   }
+  ]
+ }
+]

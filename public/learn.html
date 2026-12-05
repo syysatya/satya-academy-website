@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn | Satya Academy</title><meta name="robots" content="noindex">
+<link rel="icon" href="/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="/app.css"></head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/portal" id="home"><img src="/logo.webp" alt=""><span>Satya Academy</span></a>
+  <nav class="pillnav" aria-label="Learn" id="crumbs"></nav>
+  <div class="topbar-right">
+    <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
+    <a class="btn secondary small" id="backbtn" href="/portal">My portal</a>
+  </div>
+</header>
+<main class="wrap" id="main"><p class="muted">Loading…</p></main>
+<script src="/app.js"></script>
+<script>
+const LETTERS = "ABCDE";
+const LEVELS = { "": "Not started", attempted: "Attempted", familiar: "Familiar", proficient: "Proficient", mastered: "Mastered" };
+const ORDER = ["", "attempted", "familiar", "proficient", "mastered"];
+const Q = { lesson: null, questions: [], order: [], idx: 0, answers: {}, checked: {}, role: "student" };
+const badge = (lv, small) => `<span class="mlevel ${lv || "none"}${small ? " sm" : ""}" title="${LEVELS[lv || ""]}" aria-label="${LEVELS[lv || ""]}"></span>`;
+const rich = (s) => `<div class="pre rich">${esc(s)}</div>`;
+function whenMathReady(fn) { if (window.renderMathInElement) fn(); else window.addEventListener("load", fn, { once: true }); }
+function draw(el) { whenMathReady(() => mathify(el)); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function setRole(role) {
+  Q.role = role;
+  const t = role === "admin";
+  $("#home").href = t ? "/teacher" : "/portal"; $("#backbtn").href = t ? "/teacher" : "/portal"; $("#backbtn").textContent = t ? "Teacher dashboard" : "My portal";
+}
+
+// ---------- Course overview (Khan-style unit list with mastery) ----------
+async function viewCourse(id) {
+  const d = await api("/api/learn/courses/" + id); setRole(d.role);
+  document.title = d.course.title + " | Satya Academy";
+  $("#crumbs").innerHTML = `<a href="#/c/${d.course.id}" aria-current="page">${esc(d.course.title)}</a>`;
+  const units = new Map();
+  d.lessons.forEach((l) => { const k = l.unitTitle || "Topics"; if (!units.has(k)) units.set(k, []); units.get(k).push(l); });
+  const counts = {}; ORDER.forEach((k) => counts[k] = 0); d.lessons.forEach((l) => counts[l.mastery || ""]++);
+  const total = d.lessons.length || 1;
+  const points = d.lessons.reduce((s, l) => s + ORDER.indexOf(l.mastery || ""), 0), maxPts = d.lessons.length * 4;
+  const next = d.lessons.find((l) => !["proficient", "mastered"].includes(l.mastery));
+  $("#main").innerHTML = `${d.role === "admin" ? `<div class="verdict warn">Teacher preview${d.course.published ? "" : " · this course is a draft, students can't see it"}. Quiz answers you give here are not saved.</div>` : ""}
+  <section class="card coursehero"><div><p class="eyebrow">${esc(d.course.grade || "COURSE")}</p><h1 style="margin:.1rem 0 .4rem">${esc(d.course.title)}</h1>
+    <p class="muted" style="margin:0">${d.lessons.length} topics · ${units.size} units · ${maxPts ? Math.round(100 * points / maxPts) : 0}% course mastery</p></div>
+    ${next ? `<a class="btn" href="#/l/${next.id}">${next.mastery ? "Keep going" : "Start learning"}</a>` : ""}</section>
+  <div class="card"><div class="mbar" aria-label="Mastery across all topics">${ORDER.slice().reverse().map((k) => counts[k] ? `<span class="seg ${k || "none"}" style="width:${100 * counts[k] / total}%"></span>` : "").join("")}</div>
+    <div class="mlegend">${ORDER.slice().reverse().map((k) => `<span>${badge(k, true)} ${LEVELS[k]} <b>${counts[k]}</b></span>`).join("")}</div></div>
+  ${[...units.entries()].map(([u, ls], ui) => {
+    const up = ls.reduce((s, l) => s + ORDER.indexOf(l.mastery || ""), 0);
+    return `<section class="card unitcard"><div class="unithead"><div><p class="eyebrow">UNIT ${ui + 1}</p><h2>${esc(u.replace(/^Unit \d+:\s*/, ""))}</h2></div><span class="muted">${Math.round(100 * up / (ls.length * 4))}% mastered</span></div>
+    <div class="unitstrip">${ls.map((l) => `<a href="#/l/${l.id}" title="${esc(l.title)} · ${LEVELS[l.mastery || ""]}">${badge(l.mastery, true)}</a>`).join("")}</div>
+    ${ls.map((l) => `<a class="topicrow linkrow2" href="#/l/${l.id}">${badge(l.mastery)}<div class="main"><h3>${esc(l.title)}</h3>
+      <p class="muted" style="margin:0">${l.estimatedMinutes ? l.estimatedMinutes + " min · " : ""}${l.questionCount ? l.questionCount + "-question quiz" : "Quiz coming soon"}${l.mastery ? ` · best ${l.bestScore}%` : ""}${d.role === "admin" && !l.published ? " · hidden from students" : ""}</p></div>
+      <span class="chip ${l.mastery === "mastered" || l.mastery === "proficient" ? "ok" : l.mastery ? "warn" : ""}">${LEVELS[l.mastery || ""]}</span></a>`).join("")}</section>`; }).join("")}`;
+}
+
+// ---------- Lesson page ----------
+async function viewLesson(id) {
+  const d = await api("/api/learn/lessons/" + id); setRole(d.role);
+  const l = d.lesson; Q.lesson = l; Q.questions = d.questions; Q.result = d.result; Q.next = d.nextId; Q.prev = d.prevId;
+  document.title = l.title + " | Satya Academy";
+  $("#crumbs").innerHTML = `<a href="#/c/${l.courseId}">${esc(l.courseTitle)}</a>`;
+  const lv = d.result ? d.result.mastery : "";
+  $("#main").innerHTML = `${d.role === "admin" ? '<div class="verdict warn">Teacher preview · quiz answers you give here are not saved.</div>' : ""}
+  <p class="muted crumbline"><a href="#/c/${l.courseId}">${esc(l.courseTitle)}</a>${l.unitTitle ? " › " + esc(l.unitTitle) : ""}</p>
+  <section class="card lessonhead"><div style="flex:1;min-width:0"><h1 style="margin:0 0 .3rem">${esc(l.title)}</h1>
+    <p class="muted" style="margin:0">${l.estimatedMinutes ? l.estimatedMinutes + " minutes · " : ""}${badge(lv, true)} ${LEVELS[lv]}${d.result ? ` · best quiz score ${d.result.bestScore}%` : ""}</p></div>
+    ${d.questions.length ? '<button class="btn" id="jumpquiz" type="button">Jump to quiz</button>' : ""}</section>
+  ${l.objectives ? `<div class="card objectives"><p class="eyebrow">YOU WILL LEARN TO</p><ul>${l.objectives.split("\n").filter((s) => s.trim()).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
+  ${l.content ? `<article class="card lessonbody rich" id="body">${lessonHtml(l.content)}</article>` : '<div class="card"><p class="muted">The lesson notes for this topic are on the way.</p></div>'}
+  ${l.videoUrl || l.fileKey ? `<div class="card linkrow">${l.videoUrl ? `<a class="btn secondary" href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">▶ Watch the video</a>` : ""}${l.fileKey ? `<a class="btn secondary" href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "notes")}</a>` : ""}</div>` : ""}
+  <section id="quiz"></section>
+  <div class="actions qnav">${d.prevId ? `<a class="btn secondary" href="#/l/${d.prevId}">← Previous topic</a>` : "<span></span>"}${d.nextId ? `<a class="btn secondary" href="#/l/${d.nextId}">Next topic →</a>` : `<a class="btn secondary" href="#/c/${l.courseId}">Back to course</a>`}</div>`;
+  draw($("#main"));
+  quizIntro();
+  const jq = $("#jumpquiz"); if (jq) jq.addEventListener("click", () => $("#quiz").scrollIntoView({ behavior: "smooth" }));
+}
+function quizIntro() {
+  const box = $("#quiz"), n = Q.questions.length, r = Q.result;
+  if (!n) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="card quizintro"><p class="eyebrow">TOPIC QUIZ</p><h2 style="margin:.1rem 0 .4rem">Check your understanding</h2>
+    <p>${n} questions. You get instant feedback and a worked explanation after each one.</p>
+    <div class="levelsteps">${["attempted", "familiar", "proficient", "mastered"].map((k) => `<div class="${r && ORDER.indexOf(r.mastery) >= ORDER.indexOf(k) ? "on" : ""}">${badge(k)}<b>${LEVELS[k]}</b><span>${{ attempted: "Try the quiz", familiar: "Score 70% or more", proficient: "Score 100%", mastered: "Score 100% twice" }[k]}</span></div>`).join("")}</div>
+    ${r ? `<p class="muted">You have tried this quiz ${r.attempts} time${r.attempts === 1 ? "" : "s"}. Last score ${r.lastScore}%, best ${r.bestScore}%.</p>` : ""}
+    <div class="actions"><button class="btn" id="startquiz" type="button">${r ? "Try again" : "Start quiz"}</button></div></div>`;
+  $("#startquiz").addEventListener("click", () => { Q.order = shuffle(Q.questions.map((_, i) => i)); Q.idx = 0; Q.answers = {}; Q.checked = {}; renderQ(); });
+}
+function renderQ() {
+  const q = Q.questions[Q.order[Q.idx]], done = Q.checked[q.id];
+  $("#quiz").innerHTML = `<div class="card qcard"><div class="qhead"><span class="chip">Question ${Q.idx + 1} of ${Q.order.length}</span>
+    <div class="dots" style="margin:0">${Q.order.map((qi, i) => { const c = Q.checked[Q.questions[qi].id]; return `<span class="dot sm ${c ? (c.correct ? "right" : "wrong") : ""} ${i === Q.idx ? "cur" : ""}"></span>`; }).join("")}</div></div>
+    ${rich(q.stem)}
+    <div class="choices ${done ? "locked" : ""}" role="radiogroup" aria-label="Answer options">${q.choices.map((c, i) => `<button type="button" class="choice ${done ? (i === done.correctIndex ? "right" : i === Q.answers[q.id] ? "wrong" : "") : ""}" role="radio" aria-checked="${Q.answers[q.id] === i}" data-c="${i}"><span class="letter">${LETTERS[i]}</span><span class="pre rich">${esc(c)}</span></button>`).join("")}</div>
+    <div id="fb">${done ? feedback(done) : ""}</div>
+    <div class="actions qnav"><span class="muted">${Object.values(Q.checked).filter((c) => c.correct).length} correct so far</span>
+    ${done ? `<button class="btn" id="nextq" type="button">${Q.idx === Q.order.length - 1 ? "See my result" : "Next question →"}</button>` : '<button class="btn" id="check" type="button" disabled>Check</button>'}</div></div>`;
+  draw($("#quiz"));
+  if (!done) {
+    document.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll(".choice").forEach((x) => x.setAttribute("aria-checked", "false"));
+      b.setAttribute("aria-checked", "true"); Q.answers[q.id] = Number(b.dataset.c); $("#check").disabled = false;
+    }));
+    $("#check").addEventListener("click", async (e) => {
+      e.target.disabled = true;
+      try { Q.checked[q.id] = await api(`/api/learn/questions/${q.id}/check`, { json: { choice: Q.answers[q.id] } }); renderQ(); }
+      catch (err) { toast(err.message, true); e.target.disabled = false; }
+    });
+  } else $("#nextq").addEventListener("click", () => { if (Q.idx < Q.order.length - 1) { Q.idx++; renderQ(); } else finish(); });
+  $("#quiz").scrollIntoView({ block: "start", behavior: "smooth" });
+}
+function feedback(c) {
+  return `<div class="verdict ${c.correct ? "ok" : "bad"}" role="status">${c.correct ? "✓ Correct!" : `✗ Not quite. The answer is ${LETTERS[c.correctIndex]}.`}</div>
+  ${c.explanation ? `<div class="explain"><h3>Explanation</h3>${rich(c.explanation)}</div>` : ""}`;
+}
+async function finish() {
+  let r;
+  try { r = await api(`/api/learn/lessons/${Q.lesson.id}/quiz`, { json: { answers: Q.answers } }); } catch (e) { toast(e.message, true); return; }
+  const up = ORDER.indexOf(r.mastery) > ORDER.indexOf(r.previousMastery || "");
+  Q.result = { attempts: r.attempts, bestScore: r.bestScore, lastScore: r.score, mastery: r.mastery };
+  $("#quiz").innerHTML = `<div class="card quizdone"><p class="eyebrow">QUIZ COMPLETE</p>
+    <div class="bigscore">${r.right} / ${r.total}<span>${r.score}%</span></div>
+    <p class="levelline">${badge(r.mastery)} <b>${LEVELS[r.mastery]}</b>${up ? ' <span class="chip ok">Level up! 🎉</span>' : ""}</p>
+    <p class="muted">${r.mastery === "mastered" ? "Excellent, you have mastered this topic." : r.mastery === "proficient" ? "Perfect score! Get 100% once more to reach Mastered." : r.score >= 70 ? "Good work. Score 100% to become Proficient." : "Read the examples above again, then have another go. 70% makes you Familiar."}${r.saved ? "" : " (Teacher preview: not saved.)"}</p>
+    <div class="actions"><button class="btn secondary" id="again" type="button">Try again</button>${Q.next ? `<a class="btn" href="#/l/${Q.next}">Next topic →</a>` : `<a class="btn" href="#/c/${Q.lesson.courseId}">Back to course</a>`}</div></div>`;
+  $("#again").addEventListener("click", () => { Q.order = shuffle(Q.questions.map((_, i) => i)); Q.idx = 0; Q.answers = {}; Q.checked = {}; renderQ(); });
+}
+
+async function route() {
+  const parts = (location.hash || "").replace(/^#\/?/, "").split("/");
+  window.scrollTo(0, 0);
+  try {
+    if (parts[0] === "l" && parts[1]) return await viewLesson(Number(parts[1]));
+    if (parts[0] === "c" && parts[1]) return await viewCourse(Number(parts[1]));
+    location.href = "/portal#/courses";
+  } catch (e) {
+    if (e.status === 401) { location.href = "/login?next=" + encodeURIComponent("/learn" + location.hash); return; }
+    if (e.code === "must_change_password") { location.href = "/portal"; return; }
+    $("#main").innerHTML = `<div class="card"><p class="error">${esc(e.message)}</p><p><a href="/portal#/courses">Back to my courses</a></p></div>`;
+  }
+}
+$("#theme").addEventListener("click", toggleTheme);
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body></html>
