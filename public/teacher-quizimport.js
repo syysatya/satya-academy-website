@@ -25,7 +25,7 @@ function openTopicImport(box, info, onAdd) {
   box.innerHTML = `<div class="card importbox"><div class="row2"><h2 style="margin:0">Bulk import from ChatGPT</h2><button class="btn secondary small" type="button" id="qi-close">Close</button></div>
     <ol class="steps">
       <li><strong>Copy this prompt into ChatGPT.</strong> <label class="inline">Questions: <select id="qi-n">${[5, 6, 8, 10, 12, 15, 20].map((n) => `<option ${n === count ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-        <textarea id="qi-prompt" rows="6" readonly></textarea><div class="actions" style="margin-top:.4rem"><button class="btn small" type="button" id="qi-copy">Copy prompt</button><a class="btn secondary small" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ↗</a></div></li>
+        <textarea id="qi-prompt" rows="8"></textarea><p class="hint">You can edit the prompt before copying it.</p><div class="actions" style="margin-top:.4rem"><button class="btn small" type="button" id="qi-copy">Copy prompt</button><a class="btn secondary small" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ↗</a></div></li>
       <li><strong>Paste ChatGPT's answer here.</strong> Use the copy button on its code block.<textarea id="qi-text" rows="10" placeholder="Q1. …&#10;A) …&#10;B) …&#10;C) …&#10;D) …&#10;Answer: B&#10;Explanation: …"></textarea></li>
       <li><strong>Check, then add.</strong><div id="qi-result" class="hint">Paste the questions to see a preview.</div></li></ol>
     <div class="actions"><button class="btn" type="button" id="qi-add" disabled>Add to quiz</button><button class="btn secondary" type="button" id="qi-replace" disabled>Replace current questions</button></div></div>`;
@@ -52,9 +52,10 @@ function openTopicImport(box, info, onAdd) {
 }
 
 // ---------- whole unit (Course → Content) ----------
-function openUnitImport(box, course, units, lessons) {
-  // units: [{title, lessonIds}] ; lessons: Map id -> {id,title,questionCount}
+function openUnitImport(box, course, units, lessons, loose) {
+  // units: [{title, lessonIds}] ; lessons: Map id -> {id,title,questionCount}; loose: ids of topics without a unit
   const groupsOf = units.filter((u) => u.lessonIds.length);
+  if (loose && loose.length) groupsOf.push({ title: units.length ? "Topics without a unit" : "All topics", lessonIds: loose });
   let unitIdx = 0, count = 6;
   box.hidden = false;
   box.innerHTML = `<div class="card importbox"><div class="row2"><h2 style="margin:0">Bulk quiz import for a unit</h2><button class="btn secondary small" type="button" id="ui-close">Close</button></div>
@@ -63,18 +64,18 @@ function openUnitImport(box, course, units, lessons) {
       <li><strong>Choose the unit and copy the prompt into ChatGPT.</strong>
         <div class="row"><div><label for="ui-unit">Unit</label><select id="ui-unit">${groupsOf.map((u, i) => `<option value="${i}">${esc(u.title)} (${u.lessonIds.length} topics)</option>`).join("")}</select></div>
         <div><label for="ui-n">Questions per topic</label><select id="ui-n">${[3, 4, 5, 6, 8, 10].map((n) => `<option ${n === count ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>
-        <textarea id="ui-prompt" rows="7" readonly></textarea><p class="hint" id="ui-tip"></p>
+        <textarea id="ui-prompt" rows="9"></textarea><p class="hint" id="ui-tip"></p>
         <div class="actions" style="margin-top:.4rem"><button class="btn small" type="button" id="ui-copy">Copy prompt</button><a class="btn secondary small" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ↗</a></div></li>
       <li><strong>Paste ChatGPT's answer here.</strong> For big units, paste several answers one after another.<textarea id="ui-text" rows="10" placeholder="Topic: 1.1 …&#10;Q1. …&#10;A) …&#10;…"></textarea></li>
       <li><strong>Check where each set goes.</strong><div id="ui-result" class="hint">Paste the questions to see where they will go.</div></li></ol>
     <div class="row" style="align-items:end"><div><label for="ui-mode">Existing questions</label><select id="ui-mode"><option value="add">Keep them and add the new ones</option><option value="replace">Replace them with the new ones</option></select></div>
     <div><button class="btn" type="button" id="ui-save" disabled>Save quizzes</button></div></div></div>`;
   const ta = $("#ui-text"); wirePasteBox(ta);
-  if (!groupsOf.length) { $("#ui-result").textContent = "Add topics to a unit first."; return; }
+  if (!groupsOf.length) { $("#ui-prompt").value = ""; $("#ui-result").textContent = "This course has no topics yet. Add topics first."; return; }
   const showPrompt = () => {
     const u = groupsOf[unitIdx], ts = u.lessonIds.map((id) => lessons.get(id));
     $("#ui-prompt").value = quizPrompt({ course: course.title, level: course.grade, topics: ts.map((l) => ({ title: l.title })), count });
-    $("#ui-tip").textContent = ts.length * count > 60 ? `That is ${ts.length * count} questions. If ChatGPT stops part-way, reply "continue", then paste all the parts here.` : "";
+    $("#ui-tip").textContent = "You can edit the prompt, for example to say what each topic covers. " + (ts.length * count > 60 ? `That is ${ts.length * count} questions. If ChatGPT stops part-way, reply "continue", then paste all the parts here.` : "");
   };
   showPrompt();
   $("#ui-unit").addEventListener("change", (e) => { unitIdx = Number(e.target.value); showPrompt(); check(); });

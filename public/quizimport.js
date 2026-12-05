@@ -65,7 +65,7 @@
     return `You are an experienced maths teacher writing a quiz for ${course ? `the course "${course}"` : "my students"}${level ? ` (${level})` : ""}.
 
 Write ${count} multiple-choice questions ${many ? "for EACH of these topics" : `for the topic "${topics[0].title}"`}.
-${topics.map((t) => `${many ? `- ${t.title}` : ""}${t.objectives ? `${many ? "\n  " : ""}Learning objectives: ${t.objectives.replace(/\n+/g, "; ")}` : ""}`).filter(Boolean).join("\n")}
+${topics.map((t) => `${many ? `- ${t.title}` : ""}${t.objectives ? `${many ? "\n  " : ""}Learning objectives: ${t.objectives.replace(/\n+/g, "; ")}` : (/^(chapter|lesson|topic|unit|part)\s*\d+$/i.test(t.title.trim()) ? `${many ? "\n  " : ""}Covers: <write what this topic teaches>` : "")}`).filter(Boolean).join("\n")}
 
 Rules:
 - Exactly 4 choices (A-D) per question, one correct answer. Make the wrong choices common student mistakes.
