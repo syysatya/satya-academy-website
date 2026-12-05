@@ -278,7 +278,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
   // --- courses ---
   if (method === "GET" && p === "/api/admin/courses") {
     const { results } = await db.prepare(
-      `SELECT c.id, c.title, c.description, c.grade, c.published,
+      `SELECT c.id, c.title, c.description, c.grade, c.published, c.archived_at AS archivedAt,
          (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id) AS lessonCount,
          (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) AS studentCount
        FROM courses c ORDER BY c.created_at DESC, c.id DESC`).all();
@@ -293,7 +293,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
   }
   if (method === "GET" && (m = p.match(/^\/api\/admin\/courses\/(\d+)$/))) {
     const id = Number(m[1]);
-    const course = await db.prepare("SELECT id, title, description, grade, published FROM courses WHERE id = ?").bind(id).first();
+    const course = await db.prepare("SELECT id, title, description, grade, published, archived_at AS archivedAt FROM courses WHERE id = ?").bind(id).first();
     if (!course) return fail("Course not found.", 404);
     const [lessons, assignments, students] = await Promise.all([
       db.prepare("SELECT id, position, title, content, video_url AS videoUrl, file_key AS fileKey, file_name AS fileName, published FROM lessons WHERE course_id = ? ORDER BY position, id").bind(id).all(),
@@ -306,12 +306,16 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const b = await readJson(request);
     const title = text(b.title, 120);
     if (!title) return fail("Enter a course title.");
-    await db.prepare("UPDATE courses SET title = ?, description = ?, grade = ?, published = ? WHERE id = ?")
+    // An archived course stays hidden until it is restored.
+    await db.prepare("UPDATE courses SET title = ?, description = ?, grade = ?, published = CASE WHEN archived_at = '' THEN ? ELSE 0 END WHERE id = ?")
       .bind(title, text(b.description, 2000), text(b.grade, 60), b.published === true ? 1 : 0, Number(m[1])).run();
     return json({ ok: true });
   }
   if (method === "POST" && (m = p.match(/^\/api\/admin\/courses\/(\d+)\/delete$/))) {
     const id = Number(m[1]);
+    const state = await db.prepare("SELECT archived_at FROM courses WHERE id = ?").bind(id).first<{ archived_at: string }>();
+    if (!state) return fail("Course not found.", 404);
+    if (!state.archived_at) return fail("Archive the course first. Only archived courses can be deleted.", 409);
     const { results } = await db.prepare(
       `SELECT file_key FROM lessons WHERE course_id = ?1 AND file_key != ''
        UNION SELECT file_key FROM assignments WHERE course_id = ?1 AND file_key != ''
@@ -381,7 +385,8 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const student = await db.prepare("SELECT id FROM users WHERE id = ? AND role = 'student'").bind(userId).first();
     if (!student) return fail("Student not found.", 404);
     await db.prepare("INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?, ?)").bind(userId, Number(m[1])).run();
-    return json({ ok: true }, 201);
+    const c = await db.prepare("SELECT published FROM courses WHERE id = ?").bind(Number(m[1])).first<{ published: number }>();
+    return json({ ok: true, courseIsDraft: c?.published === 0 }, 201);
   }
   if (method === "POST" && (m = p.match(/^\/api\/admin\/courses\/(\d+)\/unenroll$/))) {
     const b = await readJson(request);

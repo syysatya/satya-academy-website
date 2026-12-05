@@ -58,7 +58,8 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
       FROM lessons l LEFT JOIN lesson_progress lp ON lp.lesson_id=l.id AND lp.user_id=?1
       LEFT JOIN lesson_quiz_results r ON r.lesson_id=l.id AND r.user_id=?1
       WHERE l.course_id=?2 ${admin ? "" : "AND l.published=1"} ORDER BY l.position,l.id`).bind(user.id, course.id).all();
-    return json({ course, lessons: results, role: user.role });
+    const units = await db.prepare("SELECT title,description FROM course_units WHERE course_id=? ORDER BY position,id").bind(course.id).all().catch(() => ({ results: [] }));
+    return json({ course, lessons: results, units: units.results, role: user.role });
   }
 
   // ---- One lesson: content, quiz questions (without answers), the student's result ----

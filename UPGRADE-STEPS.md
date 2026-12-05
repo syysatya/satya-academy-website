@@ -87,6 +87,13 @@ Each course lesson now has its own page at `/learn#/l/<lesson id>` with the less
 
 The AP Calculus AB Unit 1 lesson text and quizzes are kept in `content/ap-calculus-ab/` as a record.
 
+## Course builder, lesson editor, pictures and archiving
+
+1. Run `cloudflare/migrations/0006_course_builder.sql` once in the D1 console (already done for satya-academy-db on 2026-12-06).
+2. **Courses → a course → Content** shows units and topics. Drag ⠿ to reorder topics or units, use ⋮ for more actions, and click a topic name to open the lesson editor.
+3. **Lesson editor**: formatting toolbar, live preview, Ctrl+S to save. Paste straight from ChatGPT: maths, headings, lists and tables are kept. Add pictures with the 🖼 button, by pasting a screenshot, or by dropping a file on the text box.
+4. **Settings → Archive course** hides a course from students and keeps everything. Archived courses can be restored, or deleted permanently by typing the course name.
+
 ---
 
 # Writing maths
