@@ -1,5 +1,6 @@
 import { handlePlatform } from "./platform";
 import { handlePractice } from "./practice";
+import { handleCurriculum } from "./curriculum";
 
 export interface Env {
   DB: D1Database;
@@ -36,6 +37,9 @@ export default {
     // Practice question bank (free units for visitors, progress, AI marking). Returns null for other routes.
     const practice=await handlePractice(request,env);
     if(practice)return practice;
+    // Curriculum planning and progress share the existing student/course records.
+    const curriculum=await handleCurriculum(request,env);
+    if(curriculum)return curriculum;
     // Learning platform (login, courses, homework, files). Returns null for routes handled below.
     const platform=await handlePlatform(request,env);
     if(platform)return platform;
