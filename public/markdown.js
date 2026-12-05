@@ -6,7 +6,7 @@
 //   Boxes:     :::key Title  :::example Title  :::tip  :::warning  :::solution  ... each closed by :::
 (function () {
   const BOXES = { key: "Key idea", example: "Example", tip: "Tip", warning: "Watch out", note: "Note", definition: "Definition", theorem: "Theorem" };
-  const okUrl = (u) => /^(https:\/\/|\/api\/images\/[0-9a-f-]{36}$)/.test(u);
+  const okUrl = (u) => /^(https:\/\/[^\s]+|\/api\/(?:images|files)\/[0-9a-f-]{36})$/.test(u);
 
   function tex(t, display) {
     if (window.katex) {
@@ -28,6 +28,13 @@
     const keep = [];
     const put = (o) => "\u0000" + (keep.push(o) - 1) + "\u0000";
     let s = String(src || "").replace(/\r\n?/g, "\n");
+    // Repair angle expressions pasted with a lone backslash as a wrapper, e.g.
+    // \0^\circ < \theta < 90^\circ\ . Standard \(...\) and $...$ remain unchanged.
+    const looseMath = /(^|[^\w\\])\\((?:\\(?:theta|circ)|[0-9.=<>^+\-]|\s)+)\\(?=$|[^\w])/g;
+    s = s.replace(looseMath, (match, before, body) => {
+      const token = "\u0000" + (keep.push({ k: "math", d: false, t: body.trim() }) - 1) + "\u0000";
+      return before + token;
+    });
     s = s.replace(/^```[^\n]*\n([\s\S]*?)\n```[ \t]*$/gm, (m, code) => "\n" + put({ k: "pre", t: code }) + "\n");
     s = s.replace(/`([^`\n]+)`/g, (m, code) => put({ k: "code", t: code }));
     s = s.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g, (m, a, b) => put({ k: "math", d: true, t: (a ?? b).trim() }));
