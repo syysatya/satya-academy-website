@@ -10,7 +10,7 @@
 <header class="topbar">
   <a class="brand" href="#/dashboard"><img src="/logo.webp" alt=""><span>Satya Academy</span></a>
   <nav class="pillnav" aria-label="Main" id="nav">
-    <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/homework" data-nav="homework">Homework</a><a href="/practice">Practice</a><a href="#/profile" data-nav="profile">Profile</a>
+    <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/curriculum" data-nav="curriculum">Curriculum</a><a href="/practice">Practice</a><a href="#/profile" data-nav="profile">Profile</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -165,6 +165,69 @@ async function viewCourse(id, lessonId) {
   if (target) { target.scrollIntoView({ block: "center" }); target.classList.add("flash"); }
 }
 
+
+function viewCurriculumDashboard() {
+  const total = S.courses.reduce((n,c)=>n+c.lessonsTotal,0);
+  const done = S.courses.reduce((n,c)=>n+c.lessonsDone,0);
+  $("#main").innerHTML = `<div class="greet"><div><h1>Your curriculum</h1><p>Follow your learning topics, reflect on your understanding and read your teacher's feedback.</p></div></div>
+    <div class="card"><p class="eyebrow">OVERALL CURRICULUM PROGRESS</p><strong>${done} of ${total} topics completed · ${pct(done,total)}%</strong><div class="bar"><span style="width:${pct(done,total)}%"></span></div></div>
+    ${S.courses.length ? `<div class="cgrid">${S.courses.map(c=>`<button class="card coursecard" type="button" data-student-curriculum="${c.id}">
+      <h3>${esc(c.title)}</h3><p class="muted">${esc(c.grade || "Course")}</p>
+      <p>${c.lessonsDone} of ${c.lessonsTotal} topics completed · ${pct(c.lessonsDone,c.lessonsTotal)}%</p>
+      <div class="bar"><span style="width:${pct(c.lessonsDone,c.lessonsTotal)}%"></span></div>
+    </button>`).join("")}</div>` : '<div class="card empty"><h3>No curriculum assigned yet</h3><p>Your teacher will enrol you in a course soon.</p></div>'}`;
+  document.querySelectorAll("[data-student-curriculum]").forEach(b=>b.addEventListener("click",()=>{location.hash="#/curriculum/"+b.dataset.studentCurriculum;}));
+}
+async function viewStudentCurriculumCourse(id) {
+  const d = await api("/api/curriculum/student/courses/"+id);
+  const groups = new Map();
+  for(const l of d.lessons){const key=l.unitTitle || "Learning topics";if(!groups.has(key))groups.set(key,[]);groups.get(key).push(l);}
+  const masteryOptions = [["starting","Just starting"],["developing","Developing"],["confident","Confident"],["mastered","Mastered"]];
+  const done=d.lessons.filter(l=>l.completed).length, progress=pct(done,d.lessons.length);
+  $("#main").innerHTML = `<button class="back" id="curriculum-student-back" type="button">← My curriculum</button>
+    <div class="card" style="margin-top:.6rem"><h1>${esc(d.course.title)}</h1><p class="muted">${esc(d.course.grade || "")}</p>
+      ${d.course.description ? `<p>${esc(d.course.description)}</p>` : ""}
+      <div class="bar"><span style="width:${progress}%"></span></div><p class="muted">${done} of ${d.lessons.length} topics completed · ${progress}%</p></div>
+    ${[...groups.entries()].map(([unit,lessons])=>`<section><h2>${esc(unit)}</h2><div class="card">
+      ${lessons.map(l=>`<article class="lessonrow" id="curriculum-topic-${l.id}">
+        <div class="num ${l.completed ? "done" : ""}">${l.completed ? "✓" : l.position}</div>
+        <div class="main"><h3>${esc(l.title)}</h3>
+          ${l.estimatedMinutes ? `<p class="muted">${l.estimatedMinutes} minutes</p>` : ""}
+          ${l.objectives ? `<p><strong>Learning objectives</strong></p><p class="pre">${esc(l.objectives)}</p>` : ""}
+          ${l.content ? `<p class="pre">${esc(l.content)}</p>` : ""}
+          <div class="linkrow">${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch lesson</a>` : ""}${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open notes</a>` : ""}</div>
+          <button class="btn ${l.completed ? "secondary" : ""} small" type="button" data-curriculum-done="${l.id}" data-state="${l.completed ? 1 : 0}">${l.completed ? "Completed ✓ · Undo" : "Mark topic complete"}</button>
+          <form class="card" style="margin-top:.8rem" data-reflection="${l.id}">
+            <h4>How confident do you feel?</h4>
+            <label for="mastery-${l.id}">Your understanding</label>
+            <select id="mastery-${l.id}" name="masteryLevel">${masteryOptions.map(([v,label])=>`<option value="${v}" ${l.masteryLevel===v?"selected":""}>${label}</option>`).join("")}</select>
+            <label for="note-${l.id}">What was easy or difficult? (optional)</label>
+            <textarea id="note-${l.id}" name="studentNote" rows="2" placeholder="Write a short reflection…">${esc(l.studentNote || "")}</textarea>
+            <div class="actions"><button class="btn secondary small" type="submit">Save reflection</button></div>
+          </form>
+          ${l.teacherNote ? `<div class="card"><strong>Teacher feedback</strong><p class="pre">${esc(l.teacherNote)}</p></div>` : ""}
+        </div>
+      </article>`).join("")}
+    </div></section>`).join("") || '<div class="card"><p>No topics have been published yet.</p></div>'}`;
+  $("#curriculum-student-back").addEventListener("click",()=>{location.hash="#/curriculum";});
+  document.querySelectorAll("[data-curriculum-done]").forEach(btn=>btn.addEventListener("click",async()=>{
+    btn.disabled=true;
+    try{await api("/api/student/lessons/"+btn.dataset.curriculumDone+"/complete",{json:{completed:btn.dataset.state!=="1"}});viewStudentCurriculumCourse(id);}
+    catch(e){toast(e.message,true);btn.disabled=false;}
+  }));
+  document.querySelectorAll("[data-reflection]").forEach(form=>form.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const button=form.querySelector("button"); button.disabled=true;
+    try {
+      await api("/api/curriculum/student/lessons/"+form.dataset.reflection+"/reflection",{json:{
+        masteryLevel:form.elements.masteryLevel.value,studentNote:form.elements.studentNote.value
+      }});
+      toast("Reflection saved");
+    } catch(err) { toast(err.message,true); }
+    finally { button.disabled=false; }
+  }));
+}
+
 async function route() {
   if (!S.user) return;
   const parts = (location.hash || "#/dashboard").replace(/^#\/?/, "").split("/");
@@ -179,9 +242,10 @@ async function route() {
       if (!S.loaded) await loadAll();
       return viewCourse(Number(parts[1]), parts[2] === "lesson" ? Number(parts[3]) : 0);
     }
+    if (name === "curriculum" && parts[1]) return viewStudentCurriculumCourse(Number(parts[1]));
     $("#main").innerHTML = '<p class="muted">Loading…</p>';
     await loadAll();
-    ({ courses: viewCourses, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
+    ({ courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
   } catch (e) { $("#main").innerHTML = `<div class="card"><p class="error">${esc(e.message)}</p></div>`; }
 }
 

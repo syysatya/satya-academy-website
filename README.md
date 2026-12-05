@@ -10,7 +10,7 @@ This repository uses **Cloudflare Workers only** for the website, the enquiry AP
 | Student login / teacher dashboard / student portal | `public/login.html`, `public/teacher.html`, `public/portal.html` |
 | Practice question bank | `public/practice.html` (students and visitors), `public/teacher-practice.js` (teacher's Practice tab), `public/practice-template.csv` (spreadsheet template) |
 | Shared page styles and helpers | `public/app.css`, `public/app.js` |
-| Server code (API) | `cloudflare/worker.ts` (trial form, feedback), `cloudflare/platform.ts` (login, courses, homework, files) and `cloudflare/practice.ts` (practice questions, progress, AI marking) |
+| Server code (API) | `cloudflare/worker.ts` (routing, trial form, feedback), `cloudflare/platform.ts` (login, courses, lessons, homework, files), `cloudflare/curriculum.ts` (curriculum metadata, reflections, teacher feedback) and `cloudflare/practice.ts` (practice questions, progress, AI marking) |
 | Database tables | `cloudflare/schema.sql` (enquiries, feedback) `cloudflare/migrations/0002_learning_platform.sql` (students, courses, homework) and `cloudflare/migrations/0003_practice.sql` (practice) |
 | Settings | `wrangler.jsonc` |
 

@@ -11,9 +11,9 @@
 <script src="/app.js"></script>
 <script src="/teacher-practice.js"></script>
 <script>
-let tab = "students", openCourse = null, lessonDraft = null, hwDraft = null;
+let tab = "students", openCourse = null, curriculumCourse = null, lessonDraft = null, hwDraft = null;
 
-function setTab(name) { tab = name; openCourse = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } render(); }
+function setTab(name) { tab = name; openCourse = null; curriculumCourse = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } render(); }
 async function render() {
   const main = $("#main");
   let pending = 0;
@@ -21,11 +21,13 @@ async function render() {
   main.innerHTML = `<div class="tabs" role="tablist">
     <button role="tab" aria-selected="${tab === "students"}" data-tab="students">Students</button>
     <button role="tab" aria-selected="${tab === "courses"}" data-tab="courses">Courses</button>
+    <button role="tab" aria-selected="${tab === "curriculum"}" data-tab="curriculum">Curriculum</button>
     <button role="tab" aria-selected="${tab === "marking"}" data-tab="marking">Homework to mark${pending ? `<span class="badge">${pending}</span>` : ""}</button>
     <button role="tab" aria-selected="${tab === "practice"}" data-tab="practice">Practice</button></div><div id="view"></div>`;
   main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
   if (tab === "students") await viewStudents();
   else if (tab === "courses") await (openCourse ? viewCourse(openCourse) : viewCourses());
+  else if (tab === "curriculum") await (curriculumCourse ? viewCurriculumCourse(curriculumCourse) : viewCurriculum());
   else if (tab === "practice") await viewPractice();
   else await viewMarking();
 }
@@ -74,6 +76,80 @@ async function viewStudents() {
     }).join("") : '<p class="muted">Not enrolled in any course yet.</p>') + "</div>";
     $("#progress").scrollIntoView({ behavior: "smooth" });
   })));
+}
+
+
+// ---------- Curriculum & academic progress ----------
+async function viewCurriculum() {
+  const { courses } = await api("/api/curriculum/admin/courses");
+  $("#view").innerHTML = `<h1>Curriculum & progress</h1>
+    <p class="muted">Organise existing course lessons into units, add learning objectives and estimated time, then review each enrolled student's progress and feedback.</p>
+    ${courses.length ? `<div class="grid">${courses.map(c => `<button class="card coursecard" data-curriculum-open="${c.id}">
+      <h3>${esc(c.title)}</h3><p class="muted">${esc(c.grade || "Course")}</p>
+      <p>${c.lessonCount} learning topics · ${c.studentCount} students</p>
+      ${c.published ? '<span class="chip ok">Published</span>' : '<span class="chip warn">Draft</span>'}
+    </button>`).join("")}</div>` : '<div class="card"><p>No courses yet. Create a course in the Courses tab first.</p></div>'}`;
+  document.querySelectorAll("[data-curriculum-open]").forEach(b => b.addEventListener("click", () => {
+    curriculumCourse = Number(b.dataset.curriculumOpen); render();
+  }));
+}
+async function viewCurriculumCourse(id) {
+  const [d, report] = await Promise.all([
+    api("/api/curriculum/admin/courses/" + id),
+    api("/api/curriculum/admin/courses/" + id + "/progress")
+  ]);
+  const c = d.course, lessons = d.lessons || [], grouped = new Map();
+  for (const row of report.progress || []) {
+    if (!grouped.has(row.studentId)) grouped.set(row.studentId, {name:row.studentName,rows:[]});
+    grouped.get(row.studentId).rows.push(row);
+  }
+  const masteryLabel = {starting:"Just starting",developing:"Developing",confident:"Confident",mastered:"Mastered"};
+  $("#view").innerHTML = `<p><button class="btn secondary small" id="curriculum-back">← All curricula</button></p>
+    <h1>${esc(c.title)} · Curriculum</h1>
+    <p class="muted">${esc(c.grade || "")} · ${lessons.length} topics · ${d.students.length} enrolled students</p>
+    <div class="card"><h2 style="margin-top:0">Learning sequence</h2>
+      <p class="hint">Use the same lessons already in your course. Add a unit name to group related lessons, then define what students should learn.</p>
+      ${lessons.length ? lessons.map((l,i) => `<form class="lesson curriculum-edit" data-curriculum-lesson="${l.id}">
+        <div class="row"><div><label>Topic ${i+1} · Lesson title</label><strong>${esc(l.title)}</strong></div>
+          <div><label for="cu-${l.id}">Unit / chapter</label><input id="cu-${l.id}" name="unitTitle" value="${esc(l.unitTitle || "")}" placeholder="e.g. Chapter 1: Foundations"></div>
+          <div><label for="cm-${l.id}">Estimated minutes</label><input id="cm-${l.id}" name="estimatedMinutes" type="number" min="0" max="600" value="${l.estimatedMinutes || 0}"></div></div>
+        <label for="co-${l.id}">Learning objectives</label><textarea id="co-${l.id}" name="objectives" rows="2" placeholder="By the end, students will be able to…">${esc(l.objectives || "")}</textarea>
+        <div class="actions"><button class="btn small" type="submit">Save topic</button><span class="muted">${l.published ? "Visible to students" : "Hidden from students"}</span></div>
+      </form>`).join("") : '<p class="muted">No lessons yet. Add topics in Courses → select a course → Add a lesson.</p>'}
+    </div>
+    <h2>Student progress & feedback</h2>
+    ${grouped.size ? [...grouped.entries()].map(([studentId,student]) => `<div class="card">
+      <h3>${esc(student.name)}</h3>
+      <div class="tablewrap"><table><thead><tr><th>Topic</th><th>Completion</th><th>Self-assessment</th><th>Student reflection</th></tr></thead><tbody>
+      ${student.rows.map(row => `<tr><td>${esc(row.unitTitle ? row.unitTitle + " · " : "")}${esc(row.lessonTitle)}</td>
+        <td>${row.completed ? '<span class="chip ok">Completed</span>' : '<span class="chip">Not completed</span>'}</td>
+        <td>${esc(masteryLabel[row.masteryLevel] || "Not assessed")}</td>
+        <td>${esc(row.studentNote || "—")}</td></tr>
+        <tr><td colspan="4"><form class="row" data-curriculum-feedback data-lesson="${row.lessonId}" data-student="${studentId}">
+          <div style="flex:1"><label>Teacher feedback · ${esc(row.lessonTitle)}</label><input name="teacherNote" value="${esc(row.teacherNote || "")}" placeholder="Add an individual note or next step"></div>
+          <div><button class="btn secondary small" type="submit">Save feedback</button></div>
+        </form></td></tr>`).join("")}
+      </tbody></table></div></div>`).join("") : '<div class="card"><p class="muted">Enrol students in this course to see their topic-level progress here.</p></div>'}`;
+  $("#curriculum-back").addEventListener("click", () => { curriculumCourse = null; render(); });
+  document.querySelectorAll("[data-curriculum-lesson]").forEach(form => form.addEventListener("submit", e => {
+    e.preventDefault(); guarded(e.submitter, async () => {
+      const id = form.dataset.curriculumLesson;
+      await api("/api/curriculum/admin/lessons/" + id, {json:{
+        unitTitle:form.elements.unitTitle.value,
+        objectives:form.elements.objectives.value,
+        estimatedMinutes:Number(form.elements.estimatedMinutes.value)
+      }});
+      toast("Curriculum topic saved"); render();
+    });
+  }));
+  document.querySelectorAll("[data-curriculum-feedback]").forEach(form => form.addEventListener("submit", e => {
+    e.preventDefault(); guarded(e.submitter, async () => {
+      await api("/api/curriculum/admin/lessons/" + form.dataset.lesson + "/feedback", {json:{
+        studentId:Number(form.dataset.student), teacherNote:form.elements.teacherNote.value
+      }});
+      toast("Feedback saved");
+    });
+  }));
 }
 
 // ---------- Courses ----------

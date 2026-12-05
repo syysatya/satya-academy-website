@@ -65,5 +65,18 @@ The teacher dashboard's Practice tab shows "AI marking is on" once it works.
 4. Mark Unit 1 as **Free for everyone**, then tick **Show this course on the website**.
 5. **Students & results**: give each paying student access (with an end date for monthly plans), and see their scores and written answers.
 
-## Writing maths
+## Adding curriculum and student progress tracking
+
+This extends the existing course and lesson records; it does not replace courses, homework, the practice bank, or student accounts.
+
+1. In Cloudflare → Storage & Databases → D1 → `satya-academy-db` → Console, run the full contents of `cloudflare/migrations/0004_curriculum.sql` **once before merging the pull request**.
+2. Merge the curriculum pull request after the Cloudflare build check passes.
+3. In the teacher dashboard, open **Curriculum**. Choose a course, group lessons under unit/chapter names, add learning objectives and estimated time, and review student progress.
+4. Students open **Curriculum** in their portal to see learning objectives, mark topics complete, self-assess confidence and write reflections. Teacher feedback appears alongside the topic.
+
+The migration adds curriculum metadata to existing lessons and creates a separate student reflection table. Existing lesson completion, homework, courses, and practice data are preserved.
+
+---
+
+# Writing maths
 Put maths between dollar signs, e.g. `$\lim_{x \to 2} \frac{x^2-4}{x-2}$`. It is drawn with KaTeX on the page.
