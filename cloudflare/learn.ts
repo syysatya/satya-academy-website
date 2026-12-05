@@ -4,7 +4,7 @@ import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
 
 type Row = Record<string, unknown>;
-const MAX_QUESTIONS = 30;
+const MAX_QUESTIONS = 50;
 const PASS = 70; // percent: counts the topic as done and reaches "Familiar"
 
 export function masteryFor(best: number, perfectCount: number): string {
@@ -117,7 +117,7 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
   // ---- Teacher: read and replace a topic's quiz ----
   if ((m = p.match(/^\/api\/learn\/admin\/lessons\/(\d+)\/questions$/))) {
     const lessonId = Number(m[1]);
-    const lesson = await db.prepare("SELECT id,title FROM lessons WHERE id=?").bind(lessonId).first();
+    const lesson = await db.prepare("SELECT l.id,l.title,l.objectives,c.title AS courseTitle,c.id AS courseId FROM lessons l JOIN courses c ON c.id=l.course_id WHERE l.id=?").bind(lessonId).first();
     if (!lesson) return fail("Lesson not found.", 404);
     if (method === "GET") {
       const { results } = await db.prepare("SELECT id,stem,choices,correct_index AS correctIndex,explanation FROM lesson_questions WHERE lesson_id=? ORDER BY position,id").bind(lessonId).all<Row>();
