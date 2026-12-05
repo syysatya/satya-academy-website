@@ -215,7 +215,7 @@ async function viewStudentCurriculumCourse(id) {
     try{await api("/api/student/lessons/"+btn.dataset.curriculumDone+"/complete",{json:{completed:btn.dataset.state!=="1"}});viewStudentCurriculumCourse(id);}
     catch(e){toast(e.message,true);btn.disabled=false;}
   }));
-  document.querySelectorAll("[data-reflection]").forEach(form=>form.addEventListener("submit",e=>{
+  document.querySelectorAll("[data-reflection]").forEach(form=>form.addEventListener("submit",async e=>{
     e.preventDefault();
     const button=form.querySelector("button"); button.disabled=true;
     try {
