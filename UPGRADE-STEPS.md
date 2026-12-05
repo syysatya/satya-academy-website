@@ -76,6 +76,17 @@ This extends the existing course and lesson records; it does not replace courses
 
 The migration adds curriculum metadata to existing lessons and creates a separate student reflection table. Existing lesson completion, homework, courses, and practice data are preserved.
 
+## Lessons and mastery quizzes (Khan Academy-style)
+
+Each course lesson now has its own page at `/learn#/l/<lesson id>` with the lesson text, worked examples and a multiple-choice quiz.
+
+1. Run `cloudflare/migrations/0005_lesson_quiz.sql` once in the D1 console (already done for satya-academy-db on 2026-12-06).
+2. Write lesson text in **Courses → lesson → Lesson text**. Formatting: `## Heading`, `- bullet`, `**bold**`, maths in `$...$`, and boxes `:::key`, `:::example Title`, `:::solution`, `:::tip`, `:::warning`, each closed with `:::`.
+3. Edit quiz questions in **Curriculum → course → Edit quiz** for each topic. Use **Preview** to see it as a student.
+4. Mastery levels: Attempted (tried), Familiar (70%+), Proficient (100%), Mastered (100% twice). Scoring 70%+ also marks the topic complete. Teachers see quiz levels in the Curriculum progress report.
+
+The AP Calculus AB Unit 1 lesson text and quizzes are kept in `content/ap-calculus-ab/` as a record.
+
 ---
 
 # Writing maths

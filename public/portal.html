@@ -82,7 +82,7 @@ function viewDashboard() {
   const first = (S.user.displayName || S.user.username).split(" ")[0];
   const resume = nx ? `<div class="card resume"><div class="thumb" style="background:${colorOf(nx.course.id)}" aria-hidden="true">${glyphOf(nx.course.id)}</div>
     <div class="txt"><p class="eyebrow">${nx.started ? "PICK UP WHERE YOU LEFT OFF" : "START LEARNING"}</p><h3>${esc(nx.lesson.title)}</h3><p class="muted" style="margin:0">${esc(nx.course.title)}</p></div>
-    <a class="btn" href="#/course/${nx.course.id}/lesson/${nx.lesson.id}">${nx.started ? "Continue" : "Start"}</a></div>`
+    <a class="btn" href="/learn#/l/${nx.lesson.id}">${nx.started ? "Continue" : "Start"}</a></div>`
     : `<div class="card empty"><h3>${S.courses.length ? "All lessons done 🎉" : "No courses yet"}</h3><p>${S.courses.length ? "Great work. New lessons will show up here." : "Your teacher will add you to a course soon."}</p></div>`;
   $("#main").innerHTML = `<div class="greet"><div><h1>${greeting()}, ${esc(first)}</h1><p>Here is how your learning is going.</p></div></div>
   <div class="feature">${resume}
@@ -139,9 +139,9 @@ async function viewCourse(id, lessonId) {
   $("#main").innerHTML = `<button class="back" id="back" type="button">← All courses</button>
   <div class="card" style="margin-top:.6rem;display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap"><div class="thumb" style="background:${colorOf(id)}" aria-hidden="true">${glyphOf(id)}</div>
   <div style="flex:1 1 240px;min-width:0"><h1 style="margin:0 0 .3rem">${esc(d.course.title)}</h1>${d.course.description ? `<p class="pre muted" style="margin:0 0 .6rem">${esc(d.course.description)}</p>` : ""}
-  <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div><p class="muted" style="margin:.4rem 0 0">${done} of ${d.lessons.length} lessons done (${p}%)</p></div></div>
-  <h2>Lessons</h2><div class="card">${d.lessons.length ? d.lessons.map((l, i) => `<div class="lessonrow" id="lesson-${l.id}"><div class="num ${l.completed ? "done" : ""}">${l.completed ? "✓" : i + 1}</div><div class="main"><h3>${esc(l.title)}</h3>
-  ${l.content ? `<p class="pre">${esc(l.content)}</p>` : ""}<div class="linkrow">${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch the video</a>` : ""}${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "the file")}</a>` : ""}</div>
+  <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div><p class="muted" style="margin:.4rem 0 0">${done} of ${d.lessons.length} lessons done (${p}%)</p></div><a class="btn" href="/learn#/c/${id}">Lessons &amp; quizzes</a></div>
+  <h2>Lessons</h2><div class="card">${d.lessons.length ? d.lessons.map((l, i) => `<div class="lessonrow" id="lesson-${l.id}"><div class="num ${l.completed ? "done" : ""}">${l.completed ? "✓" : i + 1}</div><div class="main"><h3><a href="/learn#/l/${l.id}">${esc(l.title)}</a></h3>
+  <div class="linkrow"><a href="/learn#/l/${l.id}">Open lesson &amp; quiz</a>${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch the video</a>` : ""}${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "the file")}</a>` : ""}</div>
   <button class="btn ${l.completed ? "secondary" : ""} small" data-done="${l.id}" data-state="${l.completed ? 1 : 0}" type="button">${l.completed ? "Done ✓ (undo)" : "Mark as done"}</button></div></div>`).join("") : '<p class="muted">Lessons will appear here soon.</p>'}</div>
   <h2>Homework</h2>${d.assignments.length ? d.assignments.map(hwCard).join("") : '<div class="card"><p class="muted">No homework yet.</p></div>'}`;
   $("#back").addEventListener("click", () => { location.hash = "#/courses"; });
@@ -192,10 +192,10 @@ async function viewStudentCurriculumCourse(id) {
       ${lessons.map(l=>`<article class="lessonrow" id="curriculum-topic-${l.id}">
         <div class="num ${l.completed ? "done" : ""}">${l.completed ? "✓" : l.position}</div>
         <div class="main"><h3>${esc(l.title)}</h3>
+          ${l.quizMastery ? `<p><span class="mlevel sm ${l.quizMastery}"></span> Quiz: <strong>${({attempted:"Attempted",familiar:"Familiar",proficient:"Proficient",mastered:"Mastered"})[l.quizMastery]}</strong> · best ${l.quizBest}%</p>` : ""}
           ${l.estimatedMinutes ? `<p class="muted">${l.estimatedMinutes} minutes</p>` : ""}
           ${l.objectives ? `<p><strong>Learning objectives</strong></p><p class="pre">${esc(l.objectives)}</p>` : ""}
-          ${l.content ? `<p class="pre">${esc(l.content)}</p>` : ""}
-          <div class="linkrow">${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch lesson</a>` : ""}${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open notes</a>` : ""}</div>
+          <div class="linkrow"><a class="btn small" href="/learn#/l/${l.id}">Open lesson &amp; quiz</a>${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch lesson</a>` : ""}${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open notes</a>` : ""}</div>
           <button class="btn ${l.completed ? "secondary" : ""} small" type="button" data-curriculum-done="${l.id}" data-state="${l.completed ? 1 : 0}">${l.completed ? "Completed ✓ · Undo" : "Mark topic complete"}</button>
           <form class="card" style="margin-top:.8rem" data-reflection="${l.id}">
             <h4>How confident do you feel?</h4>

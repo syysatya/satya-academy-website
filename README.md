@@ -8,10 +8,11 @@ This repository uses **Cloudflare Workers only** for the website, the enquiry AP
 | Public website pages | `public/` (this is the ONLY place to edit pages) |
 | Math tools (menu + pages) | `public/data/math-tools.json` (the list), `public/tools/<subject>/` (the pages), `public/tools.js` (builds the menu). See `docs/ADDING-A-MATH-TOOL.md` |
 | Student login / teacher dashboard / student portal | `public/login.html`, `public/teacher.html`, `public/portal.html` |
+| Lessons & topic quizzes (Khan Academy-style) | `public/learn.html` (lesson page + mastery quiz), `cloudflare/learn.ts` (API), `content/` (lesson text and quiz questions kept in Git) |
 | Practice question bank | `public/practice.html` (students and visitors), `public/teacher-practice.js` (teacher's Practice tab), `public/practice-template.csv` (spreadsheet template) |
 | Shared page styles and helpers | `public/app.css`, `public/app.js` |
 | Server code (API) | `cloudflare/worker.ts` (routing, trial form, feedback), `cloudflare/platform.ts` (login, courses, lessons, homework, files), `cloudflare/curriculum.ts` (curriculum metadata, reflections, teacher feedback) and `cloudflare/practice.ts` (practice questions, progress, AI marking) |
-| Database tables | `cloudflare/schema.sql` (enquiries, feedback) `cloudflare/migrations/0002_learning_platform.sql` (students, courses, homework) and `cloudflare/migrations/0003_practice.sql` (practice) |
+| Database tables | `cloudflare/schema.sql` (enquiries, feedback) `cloudflare/migrations/0002_learning_platform.sql` (students, courses, homework) `cloudflare/migrations/0003_practice.sql` (practice), `0004_curriculum.sql` (curriculum) and `0005_lesson_quiz.sql` (lesson quizzes, mastery) |
 | Settings | `wrangler.jsonc` |
 
 There must be **no page files in the repository root**. Anything outside `public/` is not published.
