@@ -30,6 +30,8 @@
     let s = String(src || "").replace(/\r\n?/g, "\n");
     s = s.replace(/^```[^\n]*\n([\s\S]*?)\n```[ \t]*$/gm, (m, code) => "\n" + put({ k: "pre", t: code }) + "\n");
     s = s.replace(/`([^`\n]+)`/g, (m, code) => put({ k: "code", t: code }));
+    // ChatGPT's copy often doubles the backslash in delimiters: \\( x \\) and \\[ x \\]. Treat them as \( \) and \[ \].
+    s = s.replace(/\\\\([()[\]])/g, "\\$1");
     s = s.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g, (m, a, b) => put({ k: "math", d: true, t: (a ?? b).trim() }));
     s = s.replace(/\\\(([\s\S]+?)\\\)/g, (m, a) => put({ k: "math", d: false, t: a.trim() }));
     s = s.replace(/(^|[^\\$\w])\$(?=\S)([^$\n]*?[^\s\\$])\$(?![\d$])/g, (m, pre, a) => pre + put({ k: "math", d: false, t: a }));
@@ -47,12 +49,38 @@
   }
   function inline(s, keep) {
     let h = esc(s);
-    h = h.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, url) => okUrl(url) ? `<img src="${url}" alt="${alt}" loading="lazy">` : m);
+    h = h.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, url) => okUrl(url) ? `<img src="${url}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer">` : m);
     h = h.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, url) => okUrl(url) ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${t}</a>` : m);
     h = h.replace(/\*\*(?=\S)(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^\w])__(?=\S)(.+?)__(?!\w)/g, "$1<strong>$2</strong>");
     h = h.replace(/(^|[^*\w])\*(?=[^\s*])(.+?)\*(?!\*)/g, "$1<em>$2</em>").replace(/(^|[^\w])_(?=[^\s_])(.+?)_(?!\w)/g, "$1<em>$2</em>");
     return restore(h, keep);
   }
+  // Pictures. ChatGPT pastes web image results as plain links to images.openai.com, each followed by a
+  // source link (…?utm_source=chatgpt.com) and, after a group, the carousel's picture count on its own line.
+  const isImageUrl = (u) => /^https:\/\/images\.openai\.com\//.test(u) || /^https:\/\/[^\s]+\.(png|jpe?g|gif|webp)(\?[^\s]*)?$/i.test(u);
+  function imageLine(l) {
+    let m = l.match(/^!\[([^\]]*)\]\((https:\/\/[^)\s]+|\/api\/images\/[0-9a-f-]{36})\)$/);
+    if (m) return { alt: m[1], url: m[2] };
+    m = l.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
+    return m && isImageUrl(m[2]) ? { alt: m[1], url: m[2] } : null;
+  }
+  function sourceLine(l) {
+    const m = l.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
+    return m && /[?&]utm_source=chatgpt\.com/.test(m[2]) ? { text: m[1], url: m[2].replace(/([?&])utm_source=chatgpt\.com&?/, "$1").replace(/[?&]$/, "") } : null;
+  }
+  function gallery(figs, keep) {
+    const plain = (t) => t.replace(/\u0000\d+\u0000/g, "");
+    return `<div class="gallery g${Math.min(figs.length, 3)}">${figs.map((f) => `<figure><img src="${esc(f.url)}" alt="${esc(plain(f.alt))}" loading="lazy" referrerpolicy="no-referrer">
+      <figcaption>${inline(f.alt, keep)}${f.src ? ` <span class="src">· <a href="${esc(f.src.url)}" target="_blank" rel="noopener noreferrer">${esc(f.src.text)}</a></span>` : ""}</figcaption></figure>`).join("")}</div>`;
+  }
+  // A picture that can't load (for example an expired ChatGPT link) is replaced by its caption.
+  document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.closest(".md")) return;
+    const fig = img.closest("figure");
+    if (fig) fig.classList.add("broken");
+    else { const sp = document.createElement("span"); sp.className = "imgbroken"; sp.textContent = "Picture unavailable" + (img.alt ? ": " + img.alt : ""); img.replaceWith(sp); }
+  }, true);
   const isDisplayAlone = (line, keep) => { const m = line.match(/^\u0000(\d+)\u0000$/); return m && keep[Number(m[1])] && (keep[Number(m[1])].k === "pre" || keep[Number(m[1])].d); };
 
   window.lessonHtml = function (src) {
@@ -75,6 +103,18 @@
       }
       if (line === ":::") { flush(); if (stack.length) out.push(stack.pop()); continue; }
       if (!line) { flushPara(); if (list && !/^\s+\S/.test(lines[i + 1] || "") && !/^\s*([-*+]|\d+[.)])\s/.test(lines[i + 1] || "")) flushList(); continue; }
+      if (imageLine(line)) {
+        flush(); const figs = []; let j = i;
+        while (j < lines.length) {
+          const L = lines[j].trim(), im = L && imageLine(L), sl = L && figs.length && !figs[figs.length - 1].src && sourceLine(L);
+          if (!L) { j++; continue; }
+          if (im) { figs.push(Object.assign(im, { src: null })); j++; continue; }
+          if (sl) { figs[figs.length - 1].src = sl; j++; continue; }
+          if (/^\d{1,3}$/.test(L) && Number(L) >= figs.length) { j++; continue; } // ChatGPT carousel count
+          break;
+        }
+        i = j - 1; out.push(gallery(figs, keep)); continue;
+      }
       if (isDisplayAlone(line, keep)) { flush(); out.push(`<div class="mathblock">${restore(line, keep)}</div>`); continue; }
       if ((m = line.match(/^(#{1,6})\s+(.*?)\s*#*$/))) { flush(); const n = Math.min(6, m[1].length + 1); out.push(`<h${n}>${inline(m[2], keep)}</h${n}>`); continue; }
       if (/^(\*\s*){3,}$|^(-\s*){3,}$|^(_\s*){3,}$/.test(line)) { flush(); out.push("<hr>"); continue; }
