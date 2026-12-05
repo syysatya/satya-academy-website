@@ -94,6 +94,12 @@ The AP Calculus AB Unit 1 lesson text and quizzes are kept in `content/ap-calcul
 3. **Lesson editor**: formatting toolbar, live preview, Ctrl+S to save. Paste straight from ChatGPT: maths, headings, lists and tables are kept. Add pictures with the 🖼 button, by pasting a screenshot, or by dropping a file on the text box.
 4. **Settings → Archive course** hides a course from students and keeps everything. Archived courses can be restored, or deleted permanently by typing the course name.
 
+## Bulk quiz import from ChatGPT
+
+- **One topic:** Curriculum or Courses → a topic → Edit quiz → **⇪ Bulk import from ChatGPT**. Copy the ready-made prompt into ChatGPT, paste its answer back, check the preview, then **Add to quiz** (or Replace) and **Save quiz**.
+- **A whole unit:** Courses → a course → Content → **⇪ Bulk quiz import**. Choose the unit, copy the prompt, paste ChatGPT's answer. Each `Topic:` section is matched to a topic (you can change the match), then **Save quizzes**.
+- Format: `Q1. question`, `A) … D) …`, `Answer: B`, `Explanation: …`; maths in `$...$`. A `*` after a choice also marks the answer. Up to 50 questions per topic.
+
 ---
 
 # Writing maths

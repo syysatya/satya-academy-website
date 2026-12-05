@@ -12,6 +12,8 @@
 <script src="/markdown.js"></script>
 <script src="/teacher-practice.js"></script>
 <script src="/teacher-builder.js"></script>
+<script src="/quizimport.js"></script>
+<script src="/teacher-quizimport.js"></script>
 <script>
 let tab = "students", openCourse = null, curriculumCourse = null, quizLesson = null, editLesson = null, quizReturn = "curriculum", lessonDraft = null, hwDraft = null;
 
@@ -164,11 +166,13 @@ let quizDraft = null;
 async function viewQuizEditor(lessonId) {
   if (!quizDraft || quizDraft.lessonId !== lessonId) {
     const d = await api("/api/learn/admin/lessons/" + lessonId + "/questions");
-    quizDraft = { lessonId, title: d.lesson.title, questions: d.questions.map((q) => ({ stem: q.stem, choices: q.choices.concat(["", "", "", ""]).slice(0, Math.max(4, q.choices.length)), correctIndex: q.correctIndex, explanation: q.explanation })) };
+    quizDraft = { lessonId, title: d.lesson.title, info: d.lesson, imported: 0, questions: d.questions.map((q) => ({ stem: q.stem, choices: q.choices.concat(["", "", "", ""]).slice(0, Math.max(4, q.choices.length)), correctIndex: q.correctIndex, explanation: q.explanation })) };
   }
   const Qs = quizDraft.questions;
   $("#view").innerHTML = `<p><button class="btn secondary small" id="quiz-back" type="button">← Back</button></p>
-    <h1>Quiz · ${esc(quizDraft.title)}</h1>
+    <div class="pagehead" style="margin-bottom:.4rem"><h1 style="margin:0">Quiz · ${esc(quizDraft.title)}</h1><button class="btn" id="quiz-import" type="button">⇪ Bulk import from ChatGPT</button></div>
+    ${quizDraft.imported ? `<div class="banner warn"><div><strong>${quizDraft.imported} imported question${quizDraft.imported === 1 ? "" : "s"} added below. Not saved yet.</strong> Check them, then click <strong>Save quiz</strong>.</div><button class="btn small" type="button" id="quiz-save-top">Save quiz</button></div>` : ""}
+    <div id="quiz-importbox" hidden></div>
     <p class="muted">Multiple-choice questions shown after the lesson. Write maths between dollar signs, e.g. <code>$\\frac{1}{2}$</code>. Students see the explanation after each answer. 70% = Familiar, 100% = Proficient, 100% twice = Mastered.</p>
     ${Qs.map((q, i) => `<div class="card qedit" data-q="${i}"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Question ${i + 1}</h3>
       <div class="actions" style="margin:0"><button class="btn secondary small" type="button" data-move="${i}" data-dir="-1" ${i ? "" : "disabled"}>↑</button><button class="btn secondary small" type="button" data-move="${i}" data-dir="1" ${i < Qs.length - 1 ? "" : "disabled"}>↓</button><button class="btn danger small" type="button" data-del="${i}">Delete</button></div></div>
@@ -189,6 +193,12 @@ async function viewQuizEditor(lessonId) {
     draw();
   });
   $("#quiz-back").addEventListener("click", () => { quizLesson = null; quizDraft = null; if (quizReturn === "course") tab = "courses"; render(); });
+  $("#quiz-import").addEventListener("click", () => { const box = $("#quiz-importbox"); if (!box.hidden) { box.hidden = true; return; }
+    openTopicImport(box, quizDraft.info, (qs, replace) => { sync();
+      const pad = qs.map((q) => ({ stem: q.stem, choices: q.choices.concat(["", "", "", ""]).slice(0, Math.max(4, q.choices.length)), correctIndex: q.correctIndex, explanation: q.explanation }));
+      quizDraft.questions = replace ? pad : Qs.concat(pad); quizDraft.imported = qs.length; render(); });
+    box.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  const qst = $("#quiz-save-top"); if (qst) qst.addEventListener("click", () => $("#quiz-save").click());
   $("#quiz-add").addEventListener("click", () => { sync(); Qs.push({ stem: "", choices: ["", "", "", ""], correctIndex: 0, explanation: "" }); render(); });
   document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => { sync(); if (confirm("Delete this question?")) { Qs.splice(Number(b.dataset.del), 1); render(); } }));
   document.querySelectorAll("[data-move]").forEach((b) => b.addEventListener("click", () => { sync(); const i = Number(b.dataset.move), j = i + Number(b.dataset.dir); [Qs[i], Qs[j]] = [Qs[j], Qs[i]]; render(); }));
