@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conic Sections | Satya Academy</title>
+<meta name="description" content="Interactive conic sections: slice a double cone to see circles, ellipses, parabolas and hyperbolas, then explore their equations, foci and directrix.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{--bg:#f3f6fa;--surface:#fff;--ink:#14213d;--muted:#5b6b85;--grid:#d5dde9;--a:#1f6feb;--b:#d9480f;--g:#0b7a5b;--v:#7c3aed;--accent:#14213d;--cone:#c9d6ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1626;--surface:#172036;--ink:#e8eefc;--muted:#9aa9c4;--grid:#2b3752;--a:#6aa9ff;--b:#ff9b66;--g:#4fd1a5;--v:#b79cff;--accent:#e8eefc;--cone:#2b3b5e}}
+:root[data-theme="dark"]{--bg:#0f1626;--surface:#172036;--ink:#e8eefc;--muted:#9aa9c4;--grid:#2b3752;--a:#6aa9ff;--b:#ff9b66;--g:#4fd1a5;--v:#b79cff;--accent:#e8eefc;--cone:#2b3b5e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"STIX Two Text",Georgia,serif;font-size:18px;line-height:1.5}
+.page{max-width:1060px;margin:0 auto;padding:20px 16px 40px}
+.back{font-family:system-ui,sans-serif;font-size:.9rem;margin:0 0 10px}.back a{color:var(--a)}
+h1{font-size:1.7rem;margin:0 0 4px;font-weight:600}
+.lede{margin:0 0 16px;color:var(--muted);max-width:66ch}
+.card{background:var(--surface);border:1px solid var(--grid);border-radius:10px;padding:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.two{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+button{font:inherit;font-size:.9rem;padding:7px 12px;border-radius:6px;border:1px solid var(--grid);background:var(--surface);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+button.on{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.tabs{margin-bottom:14px}
+label{display:block;font-size:.92rem;color:var(--muted);margin:10px 0 2px}
+label b{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--a)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+dt{color:var(--muted)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:1.5rem;font-weight:600}
+.eq{font-size:1.25rem;font-style:italic;margin:.2rem 0 .6rem}
+.note{color:var(--muted);font-size:.95rem;margin:.6rem 0 0}
+[hidden]{display:none!important}
+.cap{font-size:.85rem;color:var(--muted);text-align:center;margin-top:4px}
+</style>
+</head>
+<body>
+<main class="page">
+<p class="back"><a href="/">← Satya Academy</a> · <a href="/tools/">All math tools</a></p>
+<h1>Conic Sections</h1>
+<p class="lede">A conic section is what you get when a flat plane slices a double cone. Tilt the plane to turn a circle into an ellipse, a parabola and a hyperbola, then explore each curve's equation, foci and directrix.</p>
+
+<div class="row tabs" role="tablist" aria-label="Choose a view">
+  <button role="tab" id="t1" class="on" aria-selected="true" aria-controls="v1">Slice the cone</button>
+  <button role="tab" id="t2" aria-selected="false" aria-controls="v2">Explore the curves</button>
+</div>
+
+<!-- VIEW 1 -->
+<section id="v1" role="tabpanel" aria-labelledby="t1">
+<div class="grid">
+  <div class="card">
+    <div class="two">
+      <div><svg id="cone" viewBox="-110 -110 220 220" role="img" aria-label="Side view of a double cone cut by a plane"></svg><div class="cap">Side view: the plane is the line</div></div>
+      <div><svg id="shape" viewBox="-110 -110 220 220" role="img" aria-label="The cut shape"></svg><div class="cap">The shape of the cut</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" id="presets"></div>
+    <label for="tilt">Tilt of the plane from the cone's axis: <b id="tiltv"></b></label>
+    <input id="tilt" type="range" min="8" max="90" step="0.5" value="90">
+    <p class="big" id="name" style="margin:.8rem 0 .2rem"></p>
+    <dl><dt>Cone half-angle</dt><dd>35°</dd><dt>Eccentricity e</dt><dd id="ecc"></dd></dl>
+    <p class="note" id="why"></p>
+  </div>
+</div>
+</section>
+
+<!-- VIEW 2 -->
+<section id="v2" role="tabpanel" aria-labelledby="t2" hidden>
+<div class="grid">
+  <div class="card"><svg id="plot" viewBox="-10 -10 20 20" role="img" aria-label="Graph of the chosen conic section"></svg></div>
+  <div class="card">
+    <div class="row" id="types"></div>
+    <div class="eq" id="eq"></div>
+    <div id="sliders"></div>
+    <label for="pt">Move a point on the curve</label>
+    <input id="pt" type="range" min="-100" max="100" step="1" value="35">
+    <dl style="margin-top:12px" id="facts"></dl>
+    <p class="note" id="prop"></p>
+  </div>
+</div>
+</section>
+</main>
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg",ALPHA=35,$=function(id){return document.getElementById(id)};
+function el(parent,tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;parent.appendChild(e);return e}
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
+function f(x,d){return String(Number(x.toFixed(d==null?2:d)))}
+var css=getComputedStyle(document.documentElement);
+function col(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+var rad=Math.PI/180;
+
+/* ---------- tabs ---------- */
+function tab(n){
+  [1,2].forEach(function(i){$("t"+i).classList.toggle("on",i===n);$("t"+i).setAttribute("aria-selected",i===n);$("v"+i).hidden=i!==n});
+  if(n===1)drawCone();else drawPlot();
+}
+$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};
+
+/* ---------- view 1: slice the cone ---------- */
+var beta=90;
+[["Circle",90],["Ellipse",62],["Parabola",ALPHA],["Hyperbola",15]].forEach(function(p){
+  var b=document.createElement("button");b.textContent=p[0];b.onclick=function(){beta=p[1];$("tilt").value=beta;drawCone()};$("presets").appendChild(b);
+});
+$("tilt").oninput=function(){beta=parseFloat(this.value);drawCone()};
+function kind(b){if(b>=89.75)return"circle";if(Math.abs(b-ALPHA)<=0.26)return"parabola";return b>ALPHA?"ellipse":"hyperbola"}
+function drawCone(){
+  var k=kind(beta),e=Math.cos(beta*rad)/Math.cos(ALPHA*rad);
+  $("tiltv").textContent=f(beta,1)+"°";
+  $("name").textContent=k.charAt(0).toUpperCase()+k.slice(1);
+  $("ecc").textContent=k==="circle"?"0":(k==="parabola"?"1":f(e,2));
+  $("why").textContent={circle:"The plane is perpendicular to the axis, so every point of the cut is the same distance from the centre.",
+    ellipse:"The plane is steeper than the cone's side (tilt is bigger than 35°), so it cuts all the way round one cone and closes up. e is between 0 and 1.",
+    parabola:"The plane is parallel to the cone's side (tilt = 35°). The cut never closes and never turns back. e = 1.",
+    hyperbola:"The plane is flatter than the cone's side (tilt is smaller than 35°), so it cuts both cones and gives two separate branches. e is bigger than 1."}[k];
+  /* side view */
+  var s=$("cone");clear(s);var T=1/Math.tan(ALPHA*rad),H=105;
+  el(s,"polygon",{points:[0,0,-H/T,-H,H/T,-H].join(" "),fill:col("--cone"),opacity:.7});
+  el(s,"polygon",{points:[0,0,-H/T,H,H/T,H].join(" "),fill:col("--cone"),opacity:.7});
+  el(s,"line",{x1:0,y1:-H,x2:0,y2:H,stroke:col("--muted"),"stroke-dasharray":"4 4","stroke-width":1});
+  var dx=Math.sin(beta*rad),dy=Math.cos(beta*rad),cy=28;/* plane passes below apex on the axis */
+  var L=170;
+  el(s,"line",{x1:-dx*L,y1:cy+dy*L,x2:dx*L,y2:cy-dy*L,stroke:col("--b"),"stroke-width":3,"stroke-linecap":"round"});
+  el(s,"circle",{cx:0,cy:0,r:2.5,fill:col("--ink")});
+  /* shape */
+  var h=$("shape");clear(h);
+  el(h,"line",{x1:-105,y1:0,x2:105,y2:0,stroke:col("--grid")});el(h,"line",{x1:0,y1:-105,x2:0,y2:105,stroke:col("--grid")});
+  var l=1,pts=[],scale;
+  if(k==="circle"){scale=60;el(h,"circle",{cx:0,cy:0,r:scale,fill:"none",stroke:col("--a"),"stroke-width":3});return}
+  var segs=[],cur=[],lim=100;
+  var shx=0;if(e<1){var a=l/(1-e*e);scale=Math.min(90/(a*(1+e)),80)}else if(e>1.0001){scale=15;shx=0.5*(1/(1+e)+1/(e-1))*scale}else scale=22;
+  for(var i=0;i<=720;i++){
+    var p=(i/720)*2*Math.PI,den=1+e*Math.cos(p);
+    if(Math.abs(den)<0.02){if(cur.length)segs.push(cur);cur=[];continue}
+    var r=l/den,x=r*Math.cos(p)*scale,y=-r*Math.sin(p)*scale;
+    if(e<1)x-=(-e*l/(1-e*e))*scale;/* centre the ellipse */
+    if(shx)x-=shx;
+    if(Math.abs(x)>lim||Math.abs(y)>lim){if(cur.length)segs.push(cur);cur=[]}else cur.push(x.toFixed(1)+","+y.toFixed(1));
+  }
+  if(cur.length)segs.push(cur);
+  if(e>=1&&segs.length>1&&e>1){/* join wrap-around */}
+  segs.forEach(function(sg){if(sg.length>1)el(h,"polyline",{points:sg.join(" "),fill:"none",stroke:col("--a"),"stroke-width":3,"stroke-linejoin":"round"})});
+}
+
+/* ---------- view 2: explore ---------- */
+var type="ellipse",P={a:5,b:3,p:2,r:4};
+var defs={
+  circle:[["r","Radius r",1,8,.5]],
+  ellipse:[["a","Half-width a",1,9,.5],["b","Half-height b",1,9,.5]],
+  parabola:[["p","Focal distance p",.5,5,.25]],
+  hyperbola:[["a","a (vertex distance)",1,6,.5],["b","b",1,6,.5]]
+};
+Object.keys(defs).forEach(function(t){var b=document.createElement("button");b.textContent=t.charAt(0).toUpperCase()+t.slice(1);b.id="ty-"+t;b.onclick=function(){type=t;buildSliders();drawPlot()};$("types").appendChild(b)});
+function buildSliders(){
+  var box=$("sliders");clear(box);
+  defs[type].forEach(function(d){
+    var lab=document.createElement("label");lab.innerHTML=d[1]+": <b></b>";var inp=document.createElement("input");inp.type="range";inp.min=d[2];inp.max=d[3];inp.step=d[4];inp.value=P[d[0]];inp.setAttribute("aria-label",d[1]);
+    lab.firstChild.nodeType;lab.lastChild.textContent=f(P[d[0]]);
+    inp.oninput=function(){P[d[0]]=parseFloat(inp.value);lab.lastChild.textContent=f(P[d[0]]);drawPlot()};
+    box.appendChild(lab);box.appendChild(inp);
+  });
+}
+$("pt").oninput=drawPlot;
+function drawPlot(){
+  if($("v2").hidden)return;
+  Object.keys(defs).forEach(function(t){$("ty-"+t).classList.toggle("on",t===type)});
+  var s=$("plot");clear(s);
+  for(var i=-9;i<=9;i++){el(s,"line",{x1:i,y1:-10,x2:i,y2:10,stroke:col("--grid"),"stroke-width":i===0?.08:.03});el(s,"line",{x1:-10,y1:i,x2:10,y2:i,stroke:col("--grid"),"stroke-width":i===0?.08:.03})}
+  el(s,"line",{x1:-10,y1:0,x2:10,y2:0,stroke:col("--muted"),"stroke-width":.08});el(s,"line",{x1:0,y1:-10,x2:0,y2:10,stroke:col("--muted"),"stroke-width":.08});
+  var t=parseFloat($("pt").value)/100,pts=[],X,Y,F=[],eq="",facts=[],prop="",Pt,d1,d2;
+  var a=P.a,b=P.b,p=P.p,r=P.r;
+  function curve(fn,t0,t1,n){var out=[],cur=[];for(var i=0;i<=n;i++){var q=fn(t0+(t1-t0)*i/n);if(Math.abs(q[0])>12||Math.abs(q[1])>12){if(cur.length)out.push(cur);cur=[]}else cur.push(q[0].toFixed(3)+","+(-q[1]).toFixed(3))}if(cur.length)out.push(cur);return out}
+  var segs=[];
+  if(type==="circle"){
+    eq="x² + y² = "+f(r*r);segs=curve(function(u){return[r*Math.cos(u),r*Math.sin(u)]},0,2*Math.PI,200);
+    Pt=[r*Math.cos(t*Math.PI),r*Math.sin(t*Math.PI)];F=[[0,0]];
+    facts=[["Centre","(0, 0)"],["Radius",f(r)],["Eccentricity e","0"]];
+    var dd=Math.hypot(Pt[0],Pt[1]);prop="Every point is the same distance from the centre: "+f(dd)+" = r.";
+  }else if(type==="ellipse"){
+    eq="x²/"+f(a*a)+" + y²/"+f(b*b)+" = 1";segs=curve(function(u){return[a*Math.cos(u),b*Math.sin(u)]},0,2*Math.PI,300);
+    Pt=[a*Math.cos(t*Math.PI),b*Math.sin(t*Math.PI)];
+    var c=Math.sqrt(Math.abs(a*a-b*b)),horiz=a>=b,mj=Math.max(a,b);
+    F=c<1e-9?[[0,0]]:(horiz?[[-c,0],[c,0]]:[[0,-c],[0,c]]);
+    facts=[["Foci",c<1e-9?"(0, 0)":(horiz?"(±"+f(c)+", 0)":"(0, ±"+f(c)+")")],["Eccentricity e",f(c/mj)],["Major axis length",f(2*mj)]];
+    d1=Math.hypot(Pt[0]-F[0][0],Pt[1]-F[0][1]);d2=Math.hypot(Pt[0]-F[F.length-1][0],Pt[1]-F[F.length-1][1]);
+    prop="Distances to the two foci: "+f(d1)+" + "+f(d2)+" = "+f(d1+d2)+", always equal to the major axis length "+f(2*mj)+".";
+  }else if(type==="parabola"){
+    eq="y² = "+f(4*p)+"x";segs=curve(function(u){return[u*u/(4*p),u]},-12,12,300);
+    var yy=t*9;Pt=[yy*yy/(4*p),yy];F=[[p,0]];
+    facts=[["Vertex","(0, 0)"],["Focus","("+f(p)+", 0)"],["Directrix","x = "+f(-p)],["Eccentricity e","1"]];
+    d1=Math.hypot(Pt[0]-p,Pt[1]);d2=Pt[0]+p;
+    prop="Distance to the focus "+f(d1)+" = distance to the directrix "+f(d2)+". That is what makes a parabola.";
+    el(s,"line",{x1:-p,y1:-10,x2:-p,y2:10,stroke:col("--v"),"stroke-width":.1,"stroke-dasharray":".4 .3"});
+  }else{
+    eq="x²/"+f(a*a)+" − y²/"+f(b*b)+" = 1";
+    segs=curve(function(u){return[a*Math.cosh(u),b*Math.sinh(u)]},-4,4,300).concat(curve(function(u){return[-a*Math.cosh(u),b*Math.sinh(u)]},-4,4,300));
+    var u=t*2.5;Pt=[a*Math.cosh(u),b*Math.sinh(u)];var cc=Math.sqrt(a*a+b*b);F=[[-cc,0],[cc,0]];
+    facts=[["Vertices","(±"+f(a)+", 0)"],["Foci","(±"+f(cc)+", 0)"],["Asymptotes","y = ±"+f(b/a)+"x"],["Eccentricity e",f(cc/a)]];
+    d1=Math.hypot(Pt[0]-F[0][0],Pt[1]);d2=Math.hypot(Pt[0]-F[1][0],Pt[1]);
+    prop="Difference of distances to the foci: "+f(d1)+" − "+f(d2)+" = "+f(Math.abs(d1-d2))+", always equal to 2a = "+f(2*a)+".";
+    [-1,1].forEach(function(sg){el(s,"line",{x1:-10,y1:sg*(b/a)*10,x2:10,y2:-sg*(b/a)*10,stroke:col("--muted"),"stroke-width":.06,"stroke-dasharray":".4 .3"})});
+  }
+  segs.forEach(function(sg){if(sg.length>1)el(s,"polyline",{points:sg.join(" "),fill:"none",stroke:col("--a"),"stroke-width":.14,"stroke-linejoin":"round"})});
+  F.forEach(function(q){el(s,"circle",{cx:q[0],cy:-q[1],r:.22,fill:col("--g")})});
+  if(type==="parabola"){el(s,"line",{x1:Pt[0],y1:-Pt[1],x2:-p,y2:-Pt[1],stroke:col("--v"),"stroke-width":.07})}
+  if(type==="ellipse"||type==="hyperbola"||type==="parabola"){F.forEach(function(q){el(s,"line",{x1:q[0],y1:-q[1],x2:Pt[0],y2:-Pt[1],stroke:col("--g"),"stroke-width":.07})})}
+  if(type==="circle")el(s,"line",{x1:0,y1:0,x2:Pt[0],y2:-Pt[1],stroke:col("--g"),"stroke-width":.07});
+  el(s,"circle",{cx:Pt[0],cy:-Pt[1],r:.32,fill:col("--b")});
+  $("eq").textContent=eq;$("prop").textContent=prop;
+  var dl=$("facts");clear(dl);facts.forEach(function(r){var a1=document.createElement("dt");a1.textContent=r[0];var b1=document.createElement("dd");b1.textContent=r[1];dl.appendChild(a1);dl.appendChild(b1)});
+}
+buildSliders();drawCone();
+if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener&&matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){drawCone();drawPlot()});
+})();
+</script>
+</body>
+</html>
