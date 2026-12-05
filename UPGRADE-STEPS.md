@@ -37,3 +37,33 @@ Paste the whole contents of `cloudflare/migrations/0002_learning_platform.sql` a
 
 ## Before you tell families
 Update `public/privacy.html`: it still says form data is stored by Netlify, and it must now also say that student accounts, progress and homework are stored (in Cloudflare).
+
+---
+
+# Adding the practice question bank (like S&D Academy)
+
+This adds `satyaacademy.org/practice`: exam-style questions by course → unit → topic, step-by-step explanations, written answers marked point by point by AI against your rubric, a free first unit for visitors, and progress tracking with a mistakes notebook. You do these steps once.
+
+## 1. Create the new database tables (Cloudflare dashboard)
+Cloudflare → **Storage & Databases → D1** → `satya-academy-db` → **Console**.
+Paste the whole contents of `cloudflare/migrations/0003_practice.sql` and run it. It only adds new tables and can safely be run twice. Do this **before** merging the pull request.
+
+## 2. Merge the pull request
+On GitHub, open the pull request, wait for Cloudflare's build check to pass, and merge. The site updates by itself.
+
+## 3. Switch on AI marking of written answers (optional, can be done later)
+Without this, students still answer written questions and then see your marking points and model solution to check themselves.
+1. Create an API key at https://console.anthropic.com (Settings → API keys). Add a small amount of credit and set a monthly spend limit there.
+2. Cloudflare → Workers & Pages → `satya-academy-website` → **Settings → Variables and Secrets** → add a **Secret** named `ANTHROPIC_API_KEY` with the key.
+3. Optional plain-text variables: `AI_DAILY_LIMIT` (markings per student per day, default 20) and `AI_MODEL` (default `claude-sonnet-5-5`).
+The teacher dashboard's Practice tab shows "AI marking is on" once it works.
+
+## 4. Add your first course
+1. Log in → **Practice** tab → **New practice course** (e.g. AP Calculus AB).
+2. **Upload spreadsheet**: download the template, fill one question per row, save as **CSV UTF-8**, upload, press **Import**. If any row has a problem, nothing is imported and the rows to fix are listed.
+3. Or add questions one by one under **Units & questions** (with pictures, live maths preview, and a rubric editor for written questions).
+4. Mark Unit 1 as **Free for everyone**, then tick **Show this course on the website**.
+5. **Students & results**: give each paying student access (with an end date for monthly plans), and see their scores and written answers.
+
+## Writing maths
+Put maths between dollar signs, e.g. `$\lim_{x \to 2} \frac{x^2-4}{x-2}$`. It is drawn with KaTeX on the page.

@@ -1,4 +1,5 @@
 import { handlePlatform } from "./platform";
+import { handlePractice } from "./practice";
 
 export interface Env {
   DB: D1Database;
@@ -7,6 +8,9 @@ export interface Env {
   TURNSTILE_SECRET: string;
   SETUP_TOKEN?: string;
   ALLOWED_ORIGIN?: string;
+  ANTHROPIC_API_KEY?: string; // secret: switches on AI marking of written practice answers
+  AI_MODEL?: string;          // optional: which Claude model marks answers
+  AI_DAILY_LIMIT?: string;    // optional: AI markings per student per day (default 20)
 }
 const allowedOrigins = ["https://satyaacademy.org", "https://www.satyaacademy.org"];
 function corsHeaders(origin: string, allowed: string): HeadersInit {
@@ -29,6 +33,9 @@ export default {
     const allowed=env.ALLOWED_ORIGIN||"https://satyaacademy.org";
     const originAllowed=!origin||origin===allowed||allowedOrigins.includes(origin);
     if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,service:"satya-academy-worker"},200,origin,allowed);
+    // Practice question bank (free units for visitors, progress, AI marking). Returns null for other routes.
+    const practice=await handlePractice(request,env);
+    if(practice)return practice;
     // Learning platform (login, courses, homework, files). Returns null for routes handled below.
     const platform=await handlePlatform(request,env);
     if(platform)return platform;

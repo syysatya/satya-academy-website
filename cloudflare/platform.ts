@@ -3,7 +3,7 @@
 import type { Env } from "./worker";
 
 type Role = "admin" | "student";
-interface User { id: number; username: string; display_name: string; role: Role; must_change_password: number }
+export interface User { id: number; username: string; display_name: string; role: Role; must_change_password: number }
 type Row = Record<string, unknown>;
 
 const SESSION_DAYS = 7;
@@ -15,15 +15,15 @@ const ALLOWED_UPLOAD_TYPES: Record<string, string> = {
 const enc = new TextEncoder();
 
 // ---------- small helpers ----------
-function json(data: unknown, status = 200, headers: HeadersInit = {}): Response {
+export function json(data: unknown, status = 200, headers: HeadersInit = {}): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
   });
 }
-const fail = (message: string, status = 400, code?: string) => json({ error: message, ...(code ? { code } : {}) }, status);
-function text(value: unknown, max: number): string { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
-function int(value: unknown): number | null { const n = Number(value); return Number.isInteger(n) ? n : null; }
+export const fail = (message: string, status = 400, code?: string) => json({ error: message, ...(code ? { code } : {}) }, status);
+export function text(value: unknown, max: number): string { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
+export function int(value: unknown): number | null { const n = Number(value); return Number.isInteger(n) ? n : null; }
 function toB64(buf: ArrayBuffer | Uint8Array): string {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
   let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s);
@@ -48,15 +48,15 @@ async function hashPassword(password: string): Promise<{ hash: string; salt: str
   return { hash: await derive(password, salt), salt: toB64(salt) };
 }
 const DUMMY_SALT = new Uint8Array(16);
-async function readJson(request: Request): Promise<Row> {
+export async function readJson(request: Request): Promise<Row> {
   try { const body = await request.json(); return body && typeof body === "object" ? (body as Row) : {}; } catch { return {}; }
 }
 function validUsername(u: string): boolean { return /^[a-z0-9._-]{3,30}$/.test(u); }
 function validPassword(p: string): boolean { return p.length >= 8 && p.length <= 100; }
-function safeFileName(name: string): string { return name.replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "file"; }
-function validVideoUrl(u: string): boolean { return u === "" || /^https:\/\/[^\s]+$/.test(u); }
+export function safeFileName(name: string): string { return name.replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "file"; }
+export function validVideoUrl(u: string): boolean { return u === "" || /^https:\/\/[^\s]+$/.test(u); }
 
-async function currentUser(request: Request, env: Env): Promise<User | null> {
+export async function currentUser(request: Request, env: Env): Promise<User | null> {
   const match = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)sa_session=([a-f0-9]{64})/);
   if (!match) return null;
   return await env.DB.prepare(
@@ -76,7 +76,7 @@ async function startSession(env: Env, userId: number): Promise<string> {
 }
 const publicUser = (u: User) => ({ id: u.id, username: u.username, displayName: u.display_name, role: u.role, mustChangePassword: u.must_change_password === 1 });
 
-async function storeUpload(env: Env, file: File): Promise<{ key: string; name: string } | string> {
+export async function storeUpload(env: Env, file: File): Promise<{ key: string; name: string } | string> {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   const type = ALLOWED_UPLOAD_TYPES[ext];
   if (!type) return "Only PDF, PNG, JPG and WEBP files are allowed.";
@@ -86,7 +86,7 @@ async function storeUpload(env: Env, file: File): Promise<{ key: string; name: s
   await env.FILES.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: type }, customMetadata: { name: safeFileName(file.name) } });
   return { key, name: safeFileName(file.name) };
 }
-const validFileKey = (k: string) => /^uploads\/[0-9a-f-]{36}$/.test(k);
+export const validFileKey = (k: string) => /^uploads\/[0-9a-f-]{36}$/.test(k);
 
 // ---------- main entry ----------
 export async function handlePlatform(request: Request, env: Env): Promise<Response | null> {

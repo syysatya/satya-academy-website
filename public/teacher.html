@@ -1,15 +1,19 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Teacher dashboard | Satya Academy</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/app.css"></head>
+<title>Teacher dashboard | Satya Academy</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script></head>
 <body>
 <header class="topbar"><a class="brand" href="/teacher"><img src="/logo.webp" alt="">Satya Academy</a><span class="who" id="who"></span>
 <button class="btn secondary small" id="chpw" type="button">Change password</button><button class="btn secondary small" id="out" type="button">Log out</button></header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
+<script src="/teacher-practice.js"></script>
 <script>
 let tab = "students", openCourse = null, lessonDraft = null, hwDraft = null;
 
-function setTab(name) { tab = name; openCourse = null; render(); }
+function setTab(name) { tab = name; openCourse = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } render(); }
 async function render() {
   const main = $("#main");
   let pending = 0;
@@ -17,10 +21,12 @@ async function render() {
   main.innerHTML = `<div class="tabs" role="tablist">
     <button role="tab" aria-selected="${tab === "students"}" data-tab="students">Students</button>
     <button role="tab" aria-selected="${tab === "courses"}" data-tab="courses">Courses</button>
-    <button role="tab" aria-selected="${tab === "marking"}" data-tab="marking">Homework to mark${pending ? `<span class="badge">${pending}</span>` : ""}</button></div><div id="view"></div>`;
+    <button role="tab" aria-selected="${tab === "marking"}" data-tab="marking">Homework to mark${pending ? `<span class="badge">${pending}</span>` : ""}</button>
+    <button role="tab" aria-selected="${tab === "practice"}" data-tab="practice">Practice</button></div><div id="view"></div>`;
   main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
   if (tab === "students") await viewStudents();
   else if (tab === "courses") await (openCourse ? viewCourse(openCourse) : viewCourses());
+  else if (tab === "practice") await viewPractice();
   else await viewMarking();
 }
 async function guarded(button, fn) {
