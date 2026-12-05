@@ -130,7 +130,7 @@ function wireOutline(courseId) {
   $("#nu-cancel").addEventListener("click", () => { $("#newunit").hidden = true; });
   $("#newunit").addEventListener("submit", (e) => { e.preventDefault(); const title = $("#nu-title").value.trim(); if (!title) return;
     O.units.push({ id: null, title, description: $("#nu-desc").value.trim(), lessonIds: [] }); save("Unit added"); });
-  $("#unitimport").addEventListener("click", () => { const b = $("#unitimportbox"); if (!b.hidden) { b.hidden = true; return; } openUnitImport(b, O.course, O.units, O.byId); });
+  $("#unitimport").addEventListener("click", () => { const b = $("#unitimportbox"); if (!b.hidden) { b.hidden = true; return; } openUnitImport(b, O.course, O.units, O.byId, O.loose); });
   $("#expandall").addEventListener("click", () => { unitOpen = new Set(O.units.map((u) => u.id)); drawOutline(courseId); });
   $("#collapseall").addEventListener("click", () => { unitOpen = new Set(); drawOutline(courseId); });
   box.querySelectorAll("details.kebab").forEach((d) => d.addEventListener("toggle", () => { if (d.open) closeMenus(d); }));
