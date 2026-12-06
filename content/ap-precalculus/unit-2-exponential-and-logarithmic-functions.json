@@ -1,0 +1,962 @@
+[
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.1 Change in Arithmetic and Geometric Sequences",
+  "objectives": "Write formulas for arithmetic and geometric sequences.\nFind any term of a sequence from two given terms.\nDistinguish additive change (arithmetic) from multiplicative change (geometric).",
+  "estimated_minutes": 40,
+  "content": "## Arithmetic sequences: add the same amount\n:::key\nAn arithmetic sequence has a constant **common difference** $d$:\n$$a_n = a_0 + dn \\qquad \\text{or, from any known term,} \\qquad a_n = a_k + d(n - k)$$\n:::\n\n## Geometric sequences: multiply by the same amount\n:::key\nA geometric sequence has a constant **common ratio** $r$ (with $r \\ne 0$):\n$$g_n = g_0 r^n \\qquad \\text{or} \\qquad g_n = g_k r^{n - k}$$\n:::\n\n:::example Arithmetic from two terms\nAn arithmetic sequence has $a_2 = 11$ and $a_7 = 31$. Find $a_{20}$.\n:::solution\n$5d = 31 - 11 = 20$, so $d = 4$. Then $a_{20} = a_7 + 13d = 31 + 52 = 83$.\n:::\n:::\n\n:::example Geometric from two terms\nA geometric sequence has $g_1 = 6$ and $g_4 = 162$. Find $g_6$.\n:::solution\n$r^3 = \\dfrac{162}{6} = 27$, so $r = 3$. Then $g_6 = g_4 \\cdot r^2 = 162 \\cdot 9 = 1458$.\n:::\n:::\n\n## How to tell them apart\n- Successive **differences** constant: arithmetic.\n- Successive **ratios** constant: geometric.\n\n$80, 60, 45, \\dots$ has ratios $\\frac{60}{80} = \\frac{45}{60} = 0.75$, so it is geometric and the next term is $33.75$.\n\n:::tip\nArithmetic sequences are linear functions on whole-number inputs. Geometric sequences are exponential functions on whole-number inputs. That connection is Topic 2.2.\n:::\n",
+  "questions": [
+   {
+    "stem": "An arithmetic sequence has $a_2 = 11$ and $a_7 = 31$. What is $a_{20}$?",
+    "choices": [
+     "$80$",
+     "$87$",
+     "$83$",
+     "$91$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$d = \\dfrac{31 - 11}{7 - 2} = 4$, so $a_{20} = 31 + 13(4) = 83$."
+   },
+   {
+    "stem": "A geometric sequence has $g_1 = 6$ and $g_4 = 162$. What is $g_6$?",
+    "choices": [
+     "$1458$",
+     "$486$",
+     "$4374$",
+     "$270$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$r^3 = 27$, so $r = 3$, and $g_6 = 162 \\cdot 3^2 = 1458$."
+   },
+   {
+    "stem": "Which sequence is geometric?",
+    "choices": [
+     "$2, 5, 8, 11, \\dots$",
+     "$1, 4, 9, 16, \\dots$",
+     "$3, 6, 10, 15, \\dots$",
+     "$5, -10, 20, -40, \\dots$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Each term is $-2$ times the previous one, so the common ratio is $-2$."
+   },
+   {
+    "stem": "What is the next term of the sequence $80, 60, 45, \\dots$?",
+    "choices": [
+     "$30$",
+     "$33.75$",
+     "$35$",
+     "$25$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The ratios are $0.75$, so the sequence is geometric: $45 \\times 0.75 = 33.75$."
+   },
+   {
+    "stem": "Which statement correctly contrasts arithmetic and geometric sequences?",
+    "choices": [
+     "Arithmetic sequences have constant successive ratios; geometric sequences have constant successive differences.",
+     "Both have constant successive differences.",
+     "Arithmetic sequences have constant successive differences; geometric sequences have constant successive ratios.",
+     "Geometric sequences always increase."
+    ],
+    "correctIndex": 2,
+    "explanation": "Arithmetic: add the same $d$ each time. Geometric: multiply by the same $r$ each time (which can make the terms decrease or alternate in sign)."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.2 Change in Linear and Exponential Functions",
+  "objectives": "Show that linear functions have equal output differences over equal input intervals.\nShow that exponential functions have equal output ratios over equal input intervals.\nBuild a linear or exponential function from two points or a table.",
+  "estimated_minutes": 40,
+  "content": "## Two kinds of change\n:::key\nOver equal-length input intervals:\n- **Linear** $f(x) = b + mx$: the outputs change by **equal differences** (additive change).\n- **Exponential** $g(x) = ab^x$: the outputs change by **equal ratios** (multiplicative change). The ratio over an interval of length $1$ is $b$.\n:::\n\nA linear function is an arithmetic sequence extended to all real inputs; an exponential function is a geometric sequence extended to all real inputs.\n\n:::example Identify and build\n| $x$ | 0 | 2 | 4 | 6 |\n|---|---|---|---|---|\n| $y$ | 3 | 12 | 48 | 192 |\n\n:::solution\nRatios over each step of $2$: $\\frac{12}{3} = 4$, $\\frac{48}{12} = 4$. Constant ratios, so it is exponential. Over $1$ unit the factor is $\\sqrt{4} = 2$, so $y = 3 \\cdot 2^x$.\n:::\n:::\n\n:::example Exponential from two points\n$g(x) = ab^x$ with $g(1) = 5$ and $g(3) = 45$. Find $g(5)$.\n:::solution\n$b^2 = \\frac{45}{5} = 9$, so $b = 3$. From $x = 3$ to $x = 5$ the output is multiplied by $b^2 = 9$: $g(5) = 405$.\n(A linear function through the same two points would give only $85$ at $x = 5$.)\n:::\n:::\n\n:::tip Exponential eventually wins\nIf $b > 1$, $ab^x$ (with $a > 0$) eventually exceeds any increasing linear function.\n:::\n",
+  "questions": [
+   {
+    "stem": "Which function fits the data in the table?\n\n| $x$ | 0 | 2 | 4 | 6 |\n|---|---|---|---|---|\n| $y$ | 3 | 12 | 48 | 192 |",
+    "choices": [
+     "$y = 3 \\cdot 4^x$",
+     "$y = 3 \\cdot 2^x$",
+     "$y = 3 + 4.5x$",
+     "$y = 3x^2$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The output is multiplied by $4$ each time $x$ increases by $2$, which is a factor of $2$ per unit. So $y = 3 \\cdot 2^x$."
+   },
+   {
+    "stem": "An exponential function $g$ has $g(1) = 5$ and $g(3) = 45$. What is $g(5)$?",
+    "choices": [
+     "$85$",
+     "$135$",
+     "$225$",
+     "$405$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Over $2$ units the output is multiplied by $9$. So $g(5) = 45 \\times 9 = 405$."
+   },
+   {
+    "stem": "Which property is true for every exponential function $f(x) = ab^x$?",
+    "choices": [
+     "$\\dfrac{f(x + 1)}{f(x)}$ is the same for all $x$.",
+     "$f(x + 1) - f(x)$ is the same for all $x$.",
+     "$f$ has a maximum value.",
+     "$f(0) = 1$."
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\dfrac{ab^{x+1}}{ab^x} = b$, a constant ratio. Constant differences describe linear functions."
+   },
+   {
+    "stem": "An exponential function $f(x) = ab^x$ has $f(0) = 4$ and $f(2) = 36$. What is $f(-1)$?",
+    "choices": [
+     "$-12$",
+     "$\\dfrac{4}{3}$",
+     "$\\dfrac{1}{3}$",
+     "$12$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$a = 4$ and $b^2 = 9$, so $b = 3$ (the base must be positive). $f(-1) = 4 \\cdot 3^{-1} = \\dfrac{4}{3}$."
+   },
+   {
+    "stem": "Let $f(x) = 100 + 50x$ and $g(x) = 2^x$. Which statement is true?",
+    "choices": [
+     "$f(x) > g(x)$ for all $x > 0$.",
+     "$g(x) > f(x)$ for all $x > 0$.",
+     "$g(x) > f(x)$ for all sufficiently large $x$.",
+     "$f$ and $g$ never intersect."
+    ],
+    "correctIndex": 2,
+    "explanation": "An increasing exponential eventually exceeds any linear function. For example, $g(10) = 1024 > f(10) = 600$, while $f(1) > g(1)$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.3 Exponential Functions",
+  "objectives": "Describe the domain, range, growth or decay, concavity and end behavior of exponential functions.\nIdentify the horizontal asymptote of a transformed exponential function.",
+  "estimated_minutes": 40,
+  "content": "## The general form\n$$f(x) = ab^x, \\quad a \\ne 0, \\; b > 0, \\; b \\ne 1$$\n$a$ is the **initial value** $f(0)$ and $b$ is the **base** (growth or decay factor).\n\n:::key Properties when $a > 0$\n| | $b > 1$ (growth) | $0 < b < 1$ (decay) |\n|---|---|---|\n| increasing or decreasing | increasing | decreasing |\n| concavity | concave up | concave up |\n| as $x \\to \\infty$ | $f(x) \\to \\infty$ | $f(x) \\to 0$ |\n| as $x \\to -\\infty$ | $f(x) \\to 0$ | $f(x) \\to \\infty$ |\n\nDomain: all real numbers. Range: $(0, \\infty)$. Horizontal asymptote: $y = 0$.\n:::\n\nIf $a < 0$, the graph is reflected over the $x$-axis: concave down, range $(-\\infty, 0)$.\n\n## Additive transformation\n:::key\nFor $g(x) = ab^x + k$, the horizontal asymptote moves to $y = k$.\n:::\n\n:::example Range and asymptote\nFind the range of $g(x) = -2 \\cdot 3^x + 6$.\n:::solution\n$-2 \\cdot 3^x$ takes every value in $(-\\infty, 0)$. Adding $6$ gives the range $(-\\infty, 6)$, and the horizontal asymptote is $y = 6$.\n:::\n:::\n\n:::tip Exponential functions have no zeros (when $k = 0$)\n$ab^x$ is never $0$, so the graph of $ab^x$ never touches its asymptote.\n:::\n",
+  "questions": [
+   {
+    "stem": "Which statement describes $f(x) = 5(0.4)^x$?",
+    "choices": [
+     "Increasing and concave down",
+     "Decreasing and concave up",
+     "Decreasing and concave down",
+     "Increasing and concave up"
+    ],
+    "correctIndex": 1,
+    "explanation": "$0 < b < 1$ means decay (decreasing). With $a > 0$, the graph is concave up."
+   },
+   {
+    "stem": "What is the range of $g(x) = -2 \\cdot 3^x + 6$?",
+    "choices": [
+     "$(-\\infty, 6)$",
+     "$(6, \\infty)$",
+     "$(-\\infty, -2)$",
+     "All real numbers"
+    ],
+    "correctIndex": 0,
+    "explanation": "$-2 \\cdot 3^x$ covers $(-\\infty, 0)$; adding $6$ gives $(-\\infty, 6)$."
+   },
+   {
+    "stem": "What is $\\displaystyle\\lim_{x \\to -\\infty} 3 \\cdot 2^x$?",
+    "choices": [
+     "$-\\infty$",
+     "$3$",
+     "$\\infty$",
+     "$0$"
+    ],
+    "correctIndex": 3,
+    "explanation": "As $x$ decreases without bound, $2^x$ approaches $0$, so $3 \\cdot 2^x \\to 0$."
+   },
+   {
+    "stem": "Which statement is true for $f(x) = 7(1.2)^x$?",
+    "choices": [
+     "$f$ is increasing and concave up.",
+     "$f$ is decreasing and concave up.",
+     "$f$ has a zero at $x = 0$.",
+     "$f$ is increasing and concave down."
+    ],
+    "correctIndex": 0,
+    "explanation": "$b = 1.2 > 1$ and $a > 0$: increasing and concave up. $f(0) = 7$, not $0$."
+   },
+   {
+    "stem": "The graph of $f(x) = ab^x$ passes through $(0, 5)$ and $(1, 2)$. Which is true?",
+    "choices": [
+     "$f$ models growth by $40\\%$ per unit.",
+     "$f$ models decay by $60\\%$ per unit.",
+     "$f$ models decay by $40\\%$ per unit.",
+     "$f$ is linear."
+    ],
+    "correctIndex": 1,
+    "explanation": "$a = 5$ and $b = \\frac{2}{5} = 0.4$. Each unit keeps $40\\%$, so the decay is $60\\%$ per unit."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.4 Exponential Function Manipulation",
+  "objectives": "Rewrite exponential expressions using the product, power and negative exponent properties.\nRewrite a horizontal translation of an exponential function as a vertical dilation.\nRewrite a horizontal dilation as a change of base.",
+  "estimated_minutes": 40,
+  "content": "## Properties of exponents\n:::key\n- Product: $b^m \\cdot b^n = b^{m+n}$\n- Power: $(b^m)^n = b^{mn}$\n- Negative exponent: $b^{-n} = \\dfrac{1}{b^n}$\n- Root: $b^{1/k} = \\sqrt[k]{b}$\n:::\n\n## Translation = dilation\n:::key\n$b^{x + k} = b^k \\cdot b^x$. A **horizontal translation** of an exponential function is the same as a **vertical dilation**.\n:::\n\n$2^{x+3} = 8 \\cdot 2^x$, and $5 \\cdot 2^{x-4} = \\dfrac{5}{16} \\cdot 2^x$.\n\n## Horizontal dilation = new base\n:::key\n$b^{cx} = (b^c)^x$. A **horizontal dilation** of an exponential function is the same as changing the base.\n:::\n\n$9^{x/2} = (9^{1/2})^x = 3^x$, and $4e^{0.5x} = 4(e^{0.5})^x \\approx 4(1.6487)^x$.\n\n## The natural base $e$\n$e \\approx 2.71828$ is a special base used in continuous growth. Every exponential function can be written with base $e$: $b^x = e^{x \\ln b}$.\n\n:::example Negative exponents\nRewrite $\\left(\\dfrac{1}{3}\\right)^{-x}$.\n:::solution\n$\\left(\\dfrac{1}{3}\\right)^{-x} = \\left(3^{-1}\\right)^{-x} = 3^x$.\n:::\n:::\n",
+  "questions": [
+   {
+    "stem": "Which expression is equivalent to $2^{x+3}$?",
+    "choices": [
+     "$2^x + 8$",
+     "$6 \\cdot 2^x$",
+     "$8 \\cdot 2^x$",
+     "$2^{3x}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$2^{x+3} = 2^3 \\cdot 2^x = 8 \\cdot 2^x$."
+   },
+   {
+    "stem": "Which expression is equivalent to $9^{x/2}$?",
+    "choices": [
+     "$3^x$",
+     "$4.5^x$",
+     "$\\dfrac{9^x}{2}$",
+     "$81^x$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$9^{x/2} = (9^{1/2})^x = 3^x$."
+   },
+   {
+    "stem": "Which is equivalent to $4e^{0.5x}$?",
+    "choices": [
+     "$2e^x$",
+     "$4(1.5)^x$",
+     "$(4e)^{0.5x}$",
+     "$4\\left(e^{0.5}\\right)^x$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$e^{0.5x} = (e^{0.5})^x \\approx (1.6487)^x$. This is a horizontal dilation rewritten as a change of base."
+   },
+   {
+    "stem": "Which expression is equivalent to $\\left(\\dfrac{1}{3}\\right)^{-x}$?",
+    "choices": [
+     "$-3^x$",
+     "$3^x$",
+     "$\\left(\\dfrac{1}{3}\\right)^x$",
+     "$3^{-x}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\left(3^{-1}\\right)^{-x} = 3^x$."
+   },
+   {
+    "stem": "The function $f(x) = 5 \\cdot 2^{x-4}$ can be written as $f(x) = a \\cdot 2^x$. What is $a$?",
+    "choices": [
+     "$80$",
+     "$1$",
+     "$\\dfrac{5}{16}$",
+     "$\\dfrac{5}{8}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$2^{x-4} = 2^{-4} \\cdot 2^x = \\dfrac{1}{16} \\cdot 2^x$, so $a = \\dfrac{5}{16}$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.5 Exponential Function Context and Data Modeling",
+  "objectives": "Construct exponential models from a percent rate, a doubling time or a half-life.\nModel compound and continuous growth.\nConvert an exponential model to a different unit of time.\nBuild an exponential model from two data points.",
+  "estimated_minutes": 45,
+  "content": "## Growth and decay by a percent\n:::key\nA quantity that starts at $P_0$ and changes by $r$ (as a decimal) per time unit:\n$$P(t) = P_0(1 + r)^t$$\n$r > 0$ is growth; $r < 0$ is decay. A $3\\%$ increase is a factor of $1.03$; an $8\\%$ decrease is a factor of $0.92$.\n:::\n\n## Doubling time and half-life\n- Doubles every $D$ units: $P(t) = P_0 \\cdot 2^{t/D}$\n- Half-life $H$: $A(t) = A_0 \\left(\\dfrac{1}{2}\\right)^{t/H}$\n\n:::example Half-life\nA drug has a half-life of $5$ hours. A patient takes $80$ mg. How much remains after $15$ hours?\n:::solution\n$15$ hours is $3$ half-lives: $80 \\cdot \\left(\\frac{1}{2}\\right)^3 = 10$ mg.\n:::\n:::\n\n## Compound and continuous interest\n- Compounded $n$ times per year at annual rate $r$: $A = P\\left(1 + \\dfrac{r}{n}\\right)^{nt}$\n- Compounded continuously: $A = Pe^{rt}$\n\n## Changing the time unit\n$f(t) = 500(1.2)^t$ with $t$ in years can be written $500\\left(1.2^{1/12}\\right)^{12t}$. Here $12t$ counts months, so the **monthly** growth factor is $1.2^{1/12} \\approx 1.0153$, about $1.53\\%$ per month.\n\n## From two data points\n:::example\nAn exponential model has $y = 40$ at $t = 0$ and $y = 135$ at $t = 3$. Find it.\n:::solution\n$b^3 = \\dfrac{135}{40} = 3.375$, so $b = 1.5$. The model is $y = 40(1.5)^t$.\n:::\n:::\n\n:::tip On the calculator section\nWith more than two data points, use exponential regression, which gives $y = ab^x$.\n:::\n",
+  "questions": [
+   {
+    "stem": "A town has $2{,}000$ residents and its population grows by $3\\%$ per year. Which function models the population $t$ years from now?",
+    "choices": [
+     "$P(t) = 2000(0.03)^t$",
+     "$P(t) = 2000 + 0.03t$",
+     "$P(t) = 2000(1.3)^t$",
+     "$P(t) = 2000(1.03)^t$"
+    ],
+    "correctIndex": 3,
+    "explanation": "A $3\\%$ increase multiplies the population by $1.03$ each year."
+   },
+   {
+    "stem": "A medicine has a half-life of $5$ hours. A patient takes $80$ mg. How much remains after $15$ hours?",
+    "choices": [
+     "$10$ mg",
+     "$20$ mg",
+     "$26.7$ mg",
+     "$5$ mg"
+    ],
+    "correctIndex": 0,
+    "explanation": "$15$ hours is $3$ half-lives: $80 \\to 40 \\to 20 \\to 10$ mg."
+   },
+   {
+    "stem": "$1{,}000$ dollars is invested at an annual rate of $6\\%$, compounded monthly. Which expression gives the value after $t$ years?",
+    "choices": [
+     "$1000(1.06)^{12t}$",
+     "$1000(1.005)^{12t}$",
+     "$1000(1.5)^{t}$",
+     "$1000e^{6t}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The monthly rate is $\\dfrac{0.06}{12} = 0.005$, applied $12t$ times."
+   },
+   {
+    "stem": "A quantity is modeled by $f(t) = 500(1.2)^t$, where $t$ is in years. Which expression gives the growth factor per **month**?",
+    "choices": [
+     "$\\dfrac{1.2}{12}$",
+     "$1.2^{12}$",
+     "$1.2^{1/12}$",
+     "$1 + \\dfrac{0.2}{12}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Twelve monthly factors must multiply to the yearly factor: $m^{12} = 1.2$, so $m = 1.2^{1/12} \\approx 1.0153$."
+   },
+   {
+    "stem": "An exponential model has $y = 40$ when $t = 0$ and $y = 135$ when $t = 3$. Which is the model?",
+    "choices": [
+     "$y = 40(1.5)^t$",
+     "$y = 40(3.375)^t$",
+     "$y = 40 + 31.67t$",
+     "$y = 40(1.125)^t$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$b^3 = \\dfrac{135}{40} = 3.375$, so $b = 1.5$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.6 Competing Function Model Validation",
+  "objectives": "Calculate and interpret residuals.\nUse residual plots to judge whether a model is appropriate.\nCompare competing models using errors and the patterns in the data.",
+  "estimated_minutes": 40,
+  "content": "## Residuals\n:::key\n$$\\text{residual} = \\text{actual value} - \\text{predicted value}$$\n- Positive residual: the model **underestimates** (point above the model).\n- Negative residual: the model **overestimates** (point below the model).\n:::\n\nThe **error** of a prediction can be reported as the signed residual or as its absolute value (how far off the model is, regardless of direction).\n\n## Residual plots\nA residual plot graphs residuals against the input values.\n\n:::key What a good model looks like\n- Residuals are **small** compared with the data values.\n- Residuals are **randomly scattered** above and below $0$, with **no pattern**.\n\nA clear **pattern** (such as a U-shape or a curve) means the model type is wrong: the data have a shape the model misses.\n:::\n\n:::example Linear or exponential?\nData with nearly constant successive **ratios** call for an exponential model. A linear model fitted to such data has a U-shaped residual plot: positive, then negative, then positive again.\n:::\n:::\n\n## Comparing two models\n| | Model A | Model B |\n|---|---|---|\n| residuals | $2, -1, 3, -2$ | $0.5, -0.8, 0.4, -0.3$ |\n\nModel B's residuals are smaller and show no pattern, so Model B fits the data better.\n\n:::tip\nAlso ask whether the model makes sense in context, for example whether it predicts impossible values such as negative populations.\n:::\n",
+  "questions": [
+   {
+    "stem": "A model predicts $48.5$ for a data point whose actual value is $52$. What is the residual?",
+    "choices": [
+     "$-3.5$",
+     "$100.5$",
+     "$3.5$",
+     "$0.93$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Residual $=$ actual $-$ predicted $= 52 - 48.5 = 3.5$."
+   },
+   {
+    "stem": "A linear model is fitted to a data set. The residual plot shows a clear U-shaped pattern. What is the best conclusion?",
+    "choices": [
+     "The linear model is appropriate.",
+     "A nonlinear model would likely be more appropriate.",
+     "The data contain no relationship.",
+     "The residuals were calculated incorrectly."
+    ],
+    "correctIndex": 1,
+    "explanation": "A pattern in the residuals means the model misses the shape of the data; a curved (nonlinear) model is more appropriate."
+   },
+   {
+    "stem": "Two models are fitted to the same four data points. Model A has residuals $2, -1, 3, -2$. Model B has residuals $0.5, -0.8, 0.4, -0.3$. Which conclusion is best supported?",
+    "choices": [
+     "Model A is better because its residuals are larger.",
+     "Both models are equally good because the residuals add to about $0$.",
+     "Neither model can be judged without a graph.",
+     "Model B is better because its residuals are smaller and show no pattern."
+    ],
+    "correctIndex": 3,
+    "explanation": "Model B's errors are much smaller and randomly signed, so it fits the data more closely."
+   },
+   {
+    "stem": "For a data point, the residual from a model is positive. Which statement is true?",
+    "choices": [
+     "The model overestimates the actual value.",
+     "The model underestimates the actual value.",
+     "The model predicts the actual value exactly.",
+     "The data point is an outlier."
+    ],
+    "correctIndex": 1,
+    "explanation": "Actual $-$ predicted $> 0$ means the actual value is larger: the model underestimates."
+   },
+   {
+    "stem": "Which model is most appropriate for the data?\n\n| $x$ | 0 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|---|\n| $y$ | 50 | 60 | 72 | 86 | 104 |",
+    "choices": [
+     "Exponential",
+     "Linear",
+     "Constant",
+     "Quadratic with negative leading coefficient"
+    ],
+    "correctIndex": 0,
+    "explanation": "The successive ratios are about $1.2$ each time ($\\frac{60}{50}$, $\\frac{72}{60}$, $\\frac{86}{72} \\approx 1.19$, $\\frac{104}{86} \\approx 1.21$), while the differences grow. That is exponential growth."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.7 Composition of Functions",
+  "objectives": "Evaluate compositions of functions from formulas, tables and graphs.\nWrite a formula for a composite function.\nDecompose a function into a composition of simpler functions.",
+  "estimated_minutes": 40,
+  "content": "## What composition means\n:::key\n$(f \\circ g)(x) = f(g(x))$: first apply $g$, then apply $f$ to the result. The output of $g$ becomes the input of $f$.\n:::\n\n:::warning Order matters\nIn general $f(g(x)) \\ne g(f(x))$.\n:::\n\n:::example Formulas\n$f(x) = x^2 + 1$ and $g(x) = 2x - 3$. Find $f(g(2))$, $f(g(x))$ and $g(f(x))$.\n:::solution\n$g(2) = 1$, so $f(g(2)) = f(1) = 2$.\n$f(g(x)) = (2x - 3)^2 + 1 = 4x^2 - 12x + 10$.\n$g(f(x)) = 2(x^2 + 1) - 3 = 2x^2 - 1$.\n:::\n:::\n\n:::example From a table\n| $x$ | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|\n| $f(x)$ | 4 | 1 | 2 | 3 |\n| $g(x)$ | 2 | 3 | 4 | 1 |\n\nFind $g(f(4))$.\n:::solution\n$f(4) = 3$, then $g(3) = 4$.\n:::\n:::\n\n## Decomposition\nBreaking a function into simpler pieces: $h(x) = \\sqrt{3x + 5}$ is $f(g(x))$ with $g(x) = 3x + 5$ (inside) and $f(x) = \\sqrt{x}$ (outside).\n\n## The identity function\n$I(x) = x$ leaves inputs unchanged: $f(I(x)) = I(f(x)) = f(x)$. If $f(g(x)) = x$ and $g(f(x)) = x$, then $f$ and $g$ are **inverses** (Topic 2.8).\n",
+  "questions": [
+   {
+    "stem": "Let $f(x) = x^2 + 1$ and $g(x) = 2x - 3$. What is $f(g(2))$?",
+    "choices": [
+     "$2$",
+     "$7$",
+     "$5$",
+     "$10$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$g(2) = 1$, and $f(1) = 1 + 1 = 2$."
+   },
+   {
+    "stem": "Let $f(x) = x^2 + 1$ and $g(x) = 2x - 3$. Which expression equals $g(f(x))$?",
+    "choices": [
+     "$4x^2 - 12x + 10$",
+     "$2x^2 + 2$",
+     "$2x^2 - 1$",
+     "$(2x - 3)^2 + 1$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$g(f(x)) = 2(x^2 + 1) - 3 = 2x^2 - 1$."
+   },
+   {
+    "stem": "Use the table to find $g(f(4))$.\n\n| $x$ | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|\n| $f(x)$ | 4 | 1 | 2 | 3 |\n| $g(x)$ | 2 | 3 | 4 | 1 |",
+    "choices": [
+     "$1$",
+     "$3$",
+     "$2$",
+     "$4$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$f(4) = 3$, then $g(3) = 4$."
+   },
+   {
+    "stem": "The function $h(x) = \\sqrt{3x + 5}$ can be written as $h(x) = f(g(x))$. Which pair of functions works?",
+    "choices": [
+     "$f(x) = 3x + 5$, $g(x) = \\sqrt{x}$",
+     "$f(x) = \\sqrt{x}$, $g(x) = 3x + 5$",
+     "$f(x) = \\sqrt{3x}$, $g(x) = x + 5$",
+     "$f(x) = 3\\sqrt{x}$, $g(x) = x + 5$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The inside function is $g(x) = 3x + 5$ and the outside function is the square root."
+   },
+   {
+    "stem": "Let $f(x) = x + 5$ and $g(x) = x - 5$. Which statement is true?",
+    "choices": [
+     "$f(g(x)) = x$ and $g(f(x)) = x$, so $f$ and $g$ are inverse functions.",
+     "$f(g(x)) = 2x$",
+     "$f(g(x)) = x + 10$",
+     "$f(g(x)) \\ne g(f(x))$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$f(g(x)) = (x - 5) + 5 = x$ and $g(f(x)) = (x + 5) - 5 = x$: each undoes the other."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.8 Inverse Functions",
+  "objectives": "Determine whether a function has an inverse, restricting the domain if needed.\nFind the inverse of a function algebraically and from a table or graph.\nRelate the domain and range of a function and its inverse.",
+  "estimated_minutes": 45,
+  "content": "## Undoing a function\n:::key\n$f^{-1}$ is the inverse of $f$ if $f^{-1}(f(x)) = x$ for every $x$ in the domain of $f$ and $f(f^{-1}(x)) = x$ for every $x$ in the domain of $f^{-1}$.\n- If $f(a) = b$, then $f^{-1}(b) = a$.\n- The domain of $f^{-1}$ is the range of $f$, and the range of $f^{-1}$ is the domain of $f$.\n- The graph of $f^{-1}$ is the reflection of the graph of $f$ over the line $y = x$.\n:::\n\n## When does an inverse exist?\nA function has an inverse only if it is **one-to-one**: each output comes from exactly one input. A function that is always increasing or always decreasing is one-to-one.\n\n$f(x) = x^2$ is not one-to-one ($f(2) = f(-2)$), but on the **restricted domain** $x \\ge 0$ it has the inverse $\\sqrt{x}$.\n\n## Finding an inverse algebraically\nWrite $y = f(x)$, swap $x$ and $y$, and solve for $y$.\n\n:::example Linear\nFind the inverse of $f(x) = \\dfrac{3x - 2}{5}$.\n:::solution\n$x = \\dfrac{3y - 2}{5} \\Rightarrow 5x = 3y - 2 \\Rightarrow y = \\dfrac{5x + 2}{3}$.\n:::\n:::\n\n:::example Rational\nFind the inverse of $f(x) = \\dfrac{2x}{x - 3}$.\n:::solution\n$x = \\dfrac{2y}{y - 3} \\Rightarrow xy - 3x = 2y \\Rightarrow y(x - 2) = 3x \\Rightarrow y = \\dfrac{3x}{x - 2}$.\n:::\n:::\n\n:::warning\n$f^{-1}(x)$ does **not** mean $\\dfrac{1}{f(x)}$.\n:::\n",
+  "questions": [
+   {
+    "stem": "What is the inverse of $f(x) = \\dfrac{3x - 2}{5}$?",
+    "choices": [
+     "$f^{-1}(x) = \\dfrac{5x - 2}{3}$",
+     "$f^{-1}(x) = \\dfrac{5}{3x - 2}$",
+     "$f^{-1}(x) = \\dfrac{5x + 2}{3}$",
+     "$f^{-1}(x) = \\dfrac{3x + 2}{5}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Swap and solve: $5x = 3y - 2$, so $y = \\dfrac{5x + 2}{3}$."
+   },
+   {
+    "stem": "A one-to-one function $f$ has $f(4) = 9$. What is $f^{-1}(9)$?",
+    "choices": [
+     "$4$",
+     "$\\dfrac{1}{9}$",
+     "$9$",
+     "$\\dfrac{1}{4}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "If $f(4) = 9$, the inverse sends $9$ back to $4$."
+   },
+   {
+    "stem": "Which function has an inverse function over all real numbers?",
+    "choices": [
+     "$f(x) = x^2 + 1$",
+     "$f(x) = \\lvert x \\rvert$",
+     "$f(x) = x^4$",
+     "$f(x) = x^3 + 1$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$x^3 + 1$ is always increasing, so it is one-to-one. The other three give the same output for $x$ and $-x$."
+   },
+   {
+    "stem": "Let $f(x) = (x - 1)^2$ with domain $x \\ge 1$. What is $f^{-1}(x)$?",
+    "choices": [
+     "$1 - \\sqrt{x}$",
+     "$1 + \\sqrt{x}$",
+     "$\\sqrt{x - 1}$",
+     "$\\sqrt{x} - 1$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$x = (y - 1)^2$ with $y \\ge 1$ gives $y - 1 = \\sqrt{x}$, so $y = 1 + \\sqrt{x}$."
+   },
+   {
+    "stem": "What is the inverse of $f(x) = \\dfrac{2x}{x - 3}$?",
+    "choices": [
+     "$\\dfrac{x - 3}{2x}$",
+     "$\\dfrac{2x}{x + 3}$",
+     "$\\dfrac{3x}{x + 2}$",
+     "$\\dfrac{3x}{x - 2}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$x(y - 3) = 2y \\Rightarrow xy - 2y = 3x \\Rightarrow y = \\dfrac{3x}{x - 2}$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.9 Logarithmic Expressions",
+  "objectives": "Rewrite between exponential and logarithmic forms.\nEvaluate logarithmic expressions without a calculator.\nEstimate a logarithm between two integers.",
+  "estimated_minutes": 35,
+  "content": "## A logarithm is an exponent\n:::key\n$$\\log_b c = a \\quad \\text{means} \\quad b^a = c \\qquad (b > 0,\\; b \\ne 1,\\; c > 0)$$\n$\\log_b c$ answers: \"to what power must $b$ be raised to get $c$?\"\n:::\n\n- $\\log_2 32 = 5$ because $2^5 = 32$.\n- $\\log_3 \\dfrac{1}{81} = -4$ because $3^{-4} = \\dfrac{1}{81}$.\n- $\\log 0.001 = -3$ because $10^{-3} = 0.001$. ($\\log$ with no base means base $10$, the **common logarithm**.)\n- $\\ln e^2 = 2$. ($\\ln$ means base $e$, the **natural logarithm**.)\n\n:::key Special values\n$\\log_b 1 = 0$, $\\quad \\log_b b = 1$, $\\quad \\log_b b^k = k$, $\\quad b^{\\log_b x} = x$\n:::\n\n## Estimating\n$\\log_5 40$: since $5^2 = 25$ and $5^3 = 125$, and $25 < 40 < 125$, the value is between $2$ and $3$.\n\n:::example Solving for the base\nIf $\\log_b 64 = 3$, find $b$.\n:::solution\n$b^3 = 64$, so $b = 4$.\n:::\n:::\n\n:::tip Log scales\nLogarithms turn very large ranges of numbers into small ones: each increase of $1$ in $\\log x$ means $x$ is multiplied by $10$.\n:::\n",
+  "questions": [
+   {
+    "stem": "What is the value of $\\log_2 32$?",
+    "choices": [
+     "$16$",
+     "$5$",
+     "$6$",
+     "$4$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$2^5 = 32$, so $\\log_2 32 = 5$."
+   },
+   {
+    "stem": "What is the value of $\\log_3 \\dfrac{1}{81}$?",
+    "choices": [
+     "$-4$",
+     "$4$",
+     "$-\\dfrac{1}{4}$",
+     "$-27$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$3^{-4} = \\dfrac{1}{81}$."
+   },
+   {
+    "stem": "What is the value of $\\log 0.001$?",
+    "choices": [
+     "$3$",
+     "$-2$",
+     "$0.001$",
+     "$-3$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$10^{-3} = 0.001$, so the common logarithm is $-3$."
+   },
+   {
+    "stem": "Between which two consecutive integers does $\\log_5 40$ lie?",
+    "choices": [
+     "$1$ and $2$",
+     "$3$ and $4$",
+     "$2$ and $3$",
+     "$7$ and $8$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$5^2 = 25 < 40 < 125 = 5^3$."
+   },
+   {
+    "stem": "If $\\log_b 64 = 3$, what is $b$?",
+    "choices": [
+     "$4$",
+     "$8$",
+     "$21\\tfrac{1}{3}$",
+     "$192$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$b^3 = 64$, so $b = 4$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.10 Inverses of Exponential Functions",
+  "objectives": "Recognise logarithmic and exponential functions as inverses.\nFind the inverse of an exponential function.\nDescribe how multiplicative changes in input give additive changes in output for logarithmic functions.",
+  "estimated_minutes": 35,
+  "content": "## Exponential and logarithmic functions are inverses\n:::key\n$f(x) = b^x$ and $f^{-1}(x) = \\log_b x$ are inverse functions:\n$$\\log_b(b^x) = x \\quad \\text{for all } x, \\qquad b^{\\log_b x} = x \\quad \\text{for } x > 0$$\nTheir graphs are reflections of each other over $y = x$.\n:::\n\n| $x$ | $\\frac{1}{2}$ | 1 | 2 | 4 | 8 |\n|---|---|---|---|---|---|\n| $\\log_2 x$ | $-1$ | 0 | 1 | 2 | 3 |\n\n## Multiplicative in, additive out\n:::key\nFor $g(x) = \\log_b x$: multiplying the input by $b$ **adds** $1$ to the output. In general, multiplying the input by $k$ adds $\\log_b k$ to the output.\n:::\n\nIf $h(x) = \\log_2 x$ and $h(a) = 5$, then $h(8a) = 5 + \\log_2 8 = 8$.\n\n## Inverting a transformed exponential\n:::example\nFind the inverse of $f(x) = 3 \\cdot 2^x$.\n:::solution\n$x = 3 \\cdot 2^y \\Rightarrow \\dfrac{x}{3} = 2^y \\Rightarrow y = \\log_2 \\dfrac{x}{3}$.\n:::\n:::\n\n:::example\nFind the inverse of $f(x) = e^{x - 1}$.\n:::solution\n$x = e^{y - 1} \\Rightarrow \\ln x = y - 1 \\Rightarrow y = \\ln x + 1$.\n:::\n:::\n",
+  "questions": [
+   {
+    "stem": "What is the inverse of $f(x) = 3 \\cdot 2^x$?",
+    "choices": [
+     "$f^{-1}(x) = 3\\log_2 x$",
+     "$f^{-1}(x) = \\log_2 \\dfrac{x}{3}$",
+     "$f^{-1}(x) = \\log_3 \\dfrac{x}{2}$",
+     "$f^{-1}(x) = \\dfrac{\\log_2 x}{3}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$x = 3 \\cdot 2^y$ gives $2^y = \\dfrac{x}{3}$, so $y = \\log_2 \\dfrac{x}{3}$."
+   },
+   {
+    "stem": "A function $g$ has the values below. Which could be $g$?\n\n| $x$ | 1 | 10 | 100 | 1000 |\n|---|---|---|---|---|\n| $g(x)$ | 0 | 1 | 2 | 3 |",
+    "choices": [
+     "$g(x) = 10^x$",
+     "$g(x) = \\dfrac{x}{10}$",
+     "$g(x) = \\log x$",
+     "$g(x) = \\sqrt{x}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Each time the input is multiplied by $10$, the output increases by $1$: the common logarithm."
+   },
+   {
+    "stem": "Let $h(x) = \\log_2 x$. If $h(a) = 5$, what is $h(8a)$?",
+    "choices": [
+     "$40$",
+     "$13$",
+     "$6$",
+     "$8$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Multiplying the input by $8 = 2^3$ adds $3$ to the output: $5 + 3 = 8$."
+   },
+   {
+    "stem": "What is the inverse of $f(x) = e^{x - 1}$?",
+    "choices": [
+     "$\\ln x + 1$",
+     "$\\ln(x + 1)$",
+     "$\\ln x - 1$",
+     "$e^{x + 1}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\ln x = y - 1$, so $y = \\ln x + 1$."
+   },
+   {
+    "stem": "Let $f(x) = 5^x$. What is $f^{-1}(125)$?",
+    "choices": [
+     "$25$",
+     "$3$",
+     "$5^{125}$",
+     "$\\dfrac{1}{3}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$f^{-1}(125) = \\log_5 125 = 3$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.11 Logarithmic Functions",
+  "objectives": "Describe the domain, range, increasing or decreasing behavior, concavity and end behavior of logarithmic functions.\nIdentify the vertical asymptote of a transformed logarithmic function.",
+  "estimated_minutes": 40,
+  "content": "## The general form\n$$f(x) = a\\log_b x, \\quad a \\ne 0,\\; b > 0,\\; b \\ne 1$$\n\n:::key Properties of $f(x) = \\log_b x$\n- Domain: $(0, \\infty)$. Range: all real numbers.\n- Vertical asymptote: $x = 0$, with $\\lim_{x \\to 0^+} \\log_b x = -\\infty$ when $b > 1$.\n- $b > 1$: **increasing** and **concave down**.\n- $0 < b < 1$: **decreasing** and **concave up**.\n- The $x$-intercept is $(1, 0)$.\n:::\n\n## Slow, unbounded growth\nFor $b > 1$, $\\log_b x \\to \\infty$ as $x \\to \\infty$, but its rate of change keeps decreasing. Logarithms grow more slowly than any increasing linear, polynomial or exponential function.\n\n## Transformations\n:::key\nFor $g(x) = \\log_b(x - h) + k$, the vertical asymptote is $x = h$ and the domain is $x > h$.\n:::\n\n:::example Domain and asymptote\nFind the vertical asymptote of $g(x) = \\ln(2x + 6)$.\n:::solution\nThe argument must be positive: $2x + 6 > 0$, so $x > -3$. The vertical asymptote is $x = -3$.\n:::\n:::\n",
+  "questions": [
+   {
+    "stem": "What is the domain of $f(x) = \\log(x - 4) + 2$?",
+    "choices": [
+     "$x > 4$",
+     "$x > 2$",
+     "$x \\ge 4$",
+     "All real numbers"
+    ],
+    "correctIndex": 0,
+    "explanation": "The argument must be positive: $x - 4 > 0$."
+   },
+   {
+    "stem": "Which statement describes $f(x) = \\log_{0.5} x$?",
+    "choices": [
+     "Increasing and concave down",
+     "Increasing and concave up",
+     "Decreasing and concave down",
+     "Decreasing and concave up"
+    ],
+    "correctIndex": 3,
+    "explanation": "With a base between $0$ and $1$, the logarithm is decreasing and concave up (the reflection of the decreasing exponential over $y = x$)."
+   },
+   {
+    "stem": "What is $\\displaystyle\\lim_{x \\to 0^+} \\ln x$?",
+    "choices": [
+     "$0$",
+     "$-\\infty$",
+     "$1$",
+     "$\\infty$"
+    ],
+    "correctIndex": 1,
+    "explanation": "As $x$ approaches $0$ from the right, $\\ln x$ decreases without bound; $x = 0$ is a vertical asymptote."
+   },
+   {
+    "stem": "What is the vertical asymptote of the graph of $g(x) = \\ln(2x + 6)$?",
+    "choices": [
+     "$x = 6$",
+     "$x = -6$",
+     "$x = -3$",
+     "$x = 3$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$2x + 6 = 0$ when $x = -3$, and the domain is $x > -3$."
+   },
+   {
+    "stem": "Which statement about $f(x) = \\log_2 x$ is true?",
+    "choices": [
+     "$f(x)$ increases without bound, but its rate of change decreases.",
+     "$f(x)$ approaches a horizontal asymptote.",
+     "$f(x)$ eventually exceeds $g(x) = x$.",
+     "$f$ is concave up."
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\log_2 x \\to \\infty$, but ever more slowly: it is increasing and concave down, and it stays below $y = x$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.12 Logarithmic Function Manipulation",
+  "objectives": "Use the product, quotient and power properties of logarithms to rewrite expressions.\nUse the change of base formula.\nRewrite logarithmic transformations as equivalent transformations.",
+  "estimated_minutes": 40,
+  "content": "## Properties of logarithms\n:::key\nFor $b > 0$, $b \\ne 1$, and $m, n > 0$:\n- Product: $\\log_b(mn) = \\log_b m + \\log_b n$\n- Quotient: $\\log_b \\dfrac{m}{n} = \\log_b m - \\log_b n$\n- Power: $\\log_b(m^k) = k\\log_b m$\n- Change of base: $\\log_b m = \\dfrac{\\log_a m}{\\log_a b}$, for example $\\dfrac{\\ln m}{\\ln b}$\n:::\n\n:::example Expand\n$\\ln \\dfrac{x^3}{y} = 3\\ln x - \\ln y$\n:::\n:::\n\n:::example Combine and evaluate\n$2\\log 5 + \\log 4 = \\log 25 + \\log 4 = \\log 100 = 2$\n:::\n:::\n\n:::example Change of base\n$\\log_4 32 = \\dfrac{\\log_2 32}{\\log_2 4} = \\dfrac{5}{2}$\n:::\n:::\n\n## Transformations in disguise\n:::key\n- $\\log_b(kx) = \\log_b k + \\log_b x$: a **horizontal dilation** is a **vertical translation**.\n- $\\log_b(x^k) = k\\log_b x$: a power of the input is a **vertical dilation**.\n- $\\log_a x = \\dfrac{1}{\\log_b a}\\log_b x$: all logarithmic functions are vertical dilations of each other.\n:::\n\nSo $g(x) = \\log_3(9x) = 2 + \\log_3 x$ is the graph of $\\log_3 x$ shifted **up $2$**.\n\n:::warning Common errors\n$\\log(m + n) \\ne \\log m + \\log n$, and $\\dfrac{\\log m}{\\log n} \\ne \\log \\dfrac{m}{n}$.\n:::\n",
+  "questions": [
+   {
+    "stem": "Which expression is equivalent to $\\log_2(8x)$ for $x > 0$?",
+    "choices": [
+     "$8\\log_2 x$",
+     "$3\\log_2 x$",
+     "$3 + \\log_2 x$",
+     "$\\log_2 8 \\cdot \\log_2 x$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$\\log_2 8 + \\log_2 x = 3 + \\log_2 x$."
+   },
+   {
+    "stem": "Which expression is equivalent to $\\ln \\dfrac{x^3}{y}$ for $x, y > 0$?",
+    "choices": [
+     "$3\\ln x - \\ln y$",
+     "$\\dfrac{3\\ln x}{\\ln y}$",
+     "$\\ln(3x) - \\ln y$",
+     "$3(\\ln x - \\ln y)$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Quotient then power: $\\ln x^3 - \\ln y = 3\\ln x - \\ln y$."
+   },
+   {
+    "stem": "What is the value of $\\log_4 32$?",
+    "choices": [
+     "$8$",
+     "$\\dfrac{2}{5}$",
+     "$3$",
+     "$\\dfrac{5}{2}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\dfrac{\\log_2 32}{\\log_2 4} = \\dfrac{5}{2}$. Check: $4^{5/2} = 2^5 = 32$."
+   },
+   {
+    "stem": "What is the value of $2\\log 5 + \\log 4$?",
+    "choices": [
+     "$\\log 14$",
+     "$2$",
+     "$\\log 40$",
+     "$1$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$2\\log 5 = \\log 25$, and $\\log 25 + \\log 4 = \\log 100 = 2$."
+   },
+   {
+    "stem": "The graph of $g(x) = \\log_3(9x)$ is a transformation of the graph of $f(x) = \\log_3 x$. Which describes it?",
+    "choices": [
+     "Vertical translation up $2$ units",
+     "Horizontal dilation by a factor of $9$",
+     "Vertical dilation by a factor of $9$",
+     "Vertical translation up $9$ units"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\log_3(9x) = \\log_3 9 + \\log_3 x = 2 + \\log_3 x$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.13 Exponential and Logarithmic Equations and Inequalities",
+  "objectives": "Solve exponential and logarithmic equations, checking for extraneous solutions.\nSolve exponential inequalities.\nFind inverses of transformed exponential and logarithmic functions.",
+  "estimated_minutes": 45,
+  "content": "## Exponential equations\n- **Same base**: $3^{2x - 1} = 27 = 3^3$, so $2x - 1 = 3$ and $x = 2$.\n- **Different bases**: isolate the exponential, then take a logarithm of both sides.\n\n:::example Using logarithms\nSolve $5e^{0.2t} = 40$.\n:::solution\n$e^{0.2t} = 8 \\Rightarrow 0.2t = \\ln 8 \\Rightarrow t = 5\\ln 8 \\approx 10.40$.\n:::\n:::\n\n## Logarithmic equations\nCombine logarithms into a single logarithm, rewrite in exponential form, solve, and **check the domain**.\n\n:::example Extraneous solution\nSolve $\\log_2(x + 3) + \\log_2(x - 3) = 4$.\n:::solution\n$\\log_2\\left((x + 3)(x - 3)\\right) = 4 \\Rightarrow x^2 - 9 = 16 \\Rightarrow x = \\pm 5$.\n$x = -5$ makes $\\log_2(x - 3)$ undefined, so it is extraneous. The solution is $x = 5$.\n:::\n:::\n\n## Inequalities\nFor $b > 1$, $b^x$ and $\\log_b x$ are increasing, so applying them keeps the inequality direction:\n$$2^x > 50 \\iff x > \\log_2 50 \\approx 5.64$$\n\n:::warning\nFor a base between $0$ and $1$, the functions are decreasing, so the inequality **reverses**.\n:::\n\n## Inverses of transformed functions\n:::example\nFind the inverse of $f(x) = 2 + 3\\ln(x - 1)$.\n:::solution\n$x = 2 + 3\\ln(y - 1) \\Rightarrow \\dfrac{x - 2}{3} = \\ln(y - 1) \\Rightarrow y = 1 + e^{(x-2)/3}$.\n:::\n:::\n",
+  "questions": [
+   {
+    "stem": "What is the solution of $3^{2x - 1} = 27$?",
+    "choices": [
+     "$x = 1$",
+     "$x = 2$",
+     "$x = 14$",
+     "$x = \\dfrac{3}{2}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$27 = 3^3$, so $2x - 1 = 3$ and $x = 2$."
+   },
+   {
+    "stem": "What is the solution of $5e^{0.2t} = 40$?",
+    "choices": [
+     "$t = 5\\ln 8$",
+     "$t = 0.2\\ln 8$",
+     "$t = \\ln 40 - \\ln 5 - 0.2$",
+     "$t = 40$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$e^{0.2t} = 8$, so $0.2t = \\ln 8$ and $t = 5\\ln 8 \\approx 10.40$."
+   },
+   {
+    "stem": "What is the solution set of $\\log_2(x + 3) + \\log_2(x - 3) = 4$?",
+    "choices": [
+     "$\\{-5, 5\\}$",
+     "$\\{-5\\}$",
+     "$\\{\\sqrt{17}\\}$",
+     "$\\{5\\}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$x^2 - 9 = 16$ gives $x = \\pm 5$, but $x = -5$ makes the arguments negative, so only $x = 5$ works."
+   },
+   {
+    "stem": "Which describes all solutions of $2^x > 50$?",
+    "choices": [
+     "$x > 25$",
+     "$x < \\log_2 50$",
+     "$x > \\log_2 50$",
+     "$x > \\log_{50} 2$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$\\log_2$ is increasing, so applying it keeps the direction: $x > \\log_2 50 \\approx 5.64$."
+   },
+   {
+    "stem": "What is the inverse of $f(x) = 2 + 3\\ln(x - 1)$?",
+    "choices": [
+     "$f^{-1}(x) = 1 + e^{(x-2)/3}$",
+     "$f^{-1}(x) = e^{(x-2)/3} - 1$",
+     "$f^{-1}(x) = 1 + 3e^{x-2}$",
+     "$f^{-1}(x) = \\dfrac{e^{x} - 2}{3} + 1$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Swap and solve: $\\dfrac{x - 2}{3} = \\ln(y - 1)$, so $y = 1 + e^{(x-2)/3}$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.14 Logarithmic Function Context and Data Modeling",
+  "objectives": "Interpret logarithmic scales such as pH, decibels and earthquake magnitude.\nIdentify data that fit a logarithmic model.\nUse a logarithmic model to make predictions.",
+  "estimated_minutes": 40,
+  "content": "## When to use a logarithmic model\n:::key\nA logarithmic model $y = a + b\\ln x$ fits data where **multiplying** the input by a constant factor **adds** a constant amount to the output. Such data rise quickly, then increase ever more slowly (or the reverse, if $b < 0$).\n:::\n\nOn the calculator section, logarithmic regression gives a model of the form $y = a + b\\ln x$.\n\n## Logarithmic scales\n:::example pH\n$\\text{pH} = -\\log[\\text{H}^+]$. If $[\\text{H}^+] = 10^{-5}$, the pH is $5$. If the concentration is multiplied by $100$, the pH **decreases by $2$**.\n:::\n:::\n\n:::example Sound\nSound level $L = 10\\log\\dfrac{I}{I_0}$ decibels. Multiplying the intensity $I$ by $10$ adds $10\\log 10 = 10$ dB.\n:::\n:::\n\n:::example Earthquakes\nOn the Richter scale, $M = \\log\\dfrac{A}{A_0}$, where $A$ is the measured amplitude. An earthquake of magnitude $3$ **more** than another has an amplitude $10^3 = 1000$ times as large.\n:::\n:::\n\n## Predicting with a model\nUsing $y = 12 + 5\\ln x$ at $x = e^2$: $y = 12 + 5(2) = 22$.\n\n:::warning Domain\nA logarithmic model needs $x > 0$, and it is unreliable for inputs far outside the range of the data.\n:::\n",
+  "questions": [
+   {
+    "stem": "The pH of a solution is $\\text{pH} = -\\log[\\text{H}^+]$. If the hydrogen ion concentration $[\\text{H}^+]$ is multiplied by $100$, how does the pH change?",
+    "choices": [
+     "It increases by $2$.",
+     "It is multiplied by $100$.",
+     "It decreases by $100$.",
+     "It decreases by $2$."
+    ],
+    "correctIndex": 3,
+    "explanation": "$-\\log(100c) = -2 - \\log c$: the pH decreases by $2$."
+   },
+   {
+    "stem": "The sound level of a noise is $L = 10\\log\\dfrac{I}{I_0}$ decibels. If the intensity $I$ is multiplied by $10$, how does $L$ change?",
+    "choices": [
+     "It increases by $10$ decibels.",
+     "It increases by $1$ decibel.",
+     "It is multiplied by $10$.",
+     "It doubles."
+    ],
+    "correctIndex": 0,
+    "explanation": "$10\\log(10I/I_0) = 10 + 10\\log(I/I_0)$, an increase of $10$ dB."
+   },
+   {
+    "stem": "For which data set is a logarithmic model most appropriate?",
+    "choices": [
+     "$y$ increases by $3$ each time $x$ increases by $1$.",
+     "$y$ is multiplied by $3$ each time $x$ increases by $1$.",
+     "$y$ increases by $3$ each time $x$ is doubled.",
+     "$y$ is multiplied by $3$ each time $x$ is doubled."
+    ],
+    "correctIndex": 2,
+    "explanation": "Multiplicative change in input with additive change in output is the pattern of a logarithmic function. The first choice is linear and the second is exponential."
+   },
+   {
+    "stem": "A model is $y = 12 + 5\\ln x$. What does the model predict when $x = e^2$?",
+    "choices": [
+     "$17$",
+     "$22$",
+     "$12 + 5e^2$",
+     "$34$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\ln e^2 = 2$, so $y = 12 + 10 = 22$."
+   },
+   {
+    "stem": "On the Richter scale, $M = \\log\\dfrac{A}{A_0}$. How does the amplitude of a magnitude $7$ earthquake compare with that of a magnitude $4$ earthquake?",
+    "choices": [
+     "$3$ times as large",
+     "$30$ times as large",
+     "$1000$ times as large",
+     "$1.75$ times as large"
+    ],
+    "correctIndex": 2,
+    "explanation": "A difference of $3$ in magnitude means a factor of $10^3 = 1000$ in amplitude."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Exponential and Logarithmic Functions",
+  "title": "2.15 Semi-log Plots",
+  "objectives": "Explain why exponential data appear linear on a semi-log plot.\nConvert the equation of a line on a semi-log plot into an exponential model.\nInterpret the slope and intercept of a semi-log line.",
+  "estimated_minutes": 35,
+  "content": "## What is a semi-log plot?\nA **semi-log plot** has a linear $x$-axis and a **logarithmic** $y$-axis. Equivalently, it graphs $\\log_n y$ against $x$ for some base $n$.\n\n:::key Exponential data look linear\nIf $y = ab^x$, then\n$$\\log_n y = \\log_n a + x\\log_n b$$\nThis is linear in $x$, with **slope $\\log_n b$** and **vertical intercept $\\log_n a$**.\n:::\n\n## From the line back to the model\n:::example Base 10\nA semi-log plot (base $10$) has the line $\\log y = 0.3x + 2$. Find the exponential model.\n:::solution\n$y = 10^{0.3x + 2} = 10^2 \\cdot (10^{0.3})^x \\approx 100(1.995)^x$.\n:::\n:::\n\n:::example Natural log\nThe line is $\\ln y = 0.5x + 1$. Then $y = e^{1}\\left(e^{0.5}\\right)^x = e \\cdot (e^{0.5})^x$.\n:::\n:::\n\n## Interpreting the slope\nOn a base-$10$ semi-log plot, slope $0.0414$ means $b = 10^{0.0414} \\approx 1.1$: the quantity grows by about $10\\%$ per unit of $x$.\n\n:::tip Spotting exponential data\nData such as $5, 15, 45, 135$ (constant ratio $3$) will lie on a straight line on a semi-log plot; data with constant differences will curve.\n:::\n",
+  "questions": [
+   {
+    "stem": "Exponential data $y = ab^x$ are graphed on a semi-log plot with $\\log y$ on the vertical axis. What is the slope of the resulting line?",
+    "choices": [
+     "$b$",
+     "$\\log a$",
+     "$a$",
+     "$\\log b$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\log y = \\log a + x\\log b$, a line with slope $\\log b$ and intercept $\\log a$."
+   },
+   {
+    "stem": "A line on a semi-log plot has equation $\\log y = 0.3x + 2$. Which exponential model is equivalent?",
+    "choices": [
+     "$y = 100\\left(10^{0.3}\\right)^x$",
+     "$y = 2(0.3)^x$",
+     "$y = 0.3(100)^x$",
+     "$y = 2\\left(10^{0.3}\\right)^x$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$y = 10^{2} \\cdot 10^{0.3x} = 100\\left(10^{0.3}\\right)^x \\approx 100(1.995)^x$."
+   },
+   {
+    "stem": "A semi-log plot shows the line $\\ln y = 0.5x + 1$. Which is an equivalent model?",
+    "choices": [
+     "$y = 0.5e^x$",
+     "$y = e\\left(e^{0.5}\\right)^x$",
+     "$y = 1 + e^{0.5x}$",
+     "$y = 0.5x + e$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$y = e^{0.5x + 1} = e^1 \\cdot (e^{0.5})^x$."
+   },
+   {
+    "stem": "Which data set would appear linear on a semi-log plot?",
+    "choices": [
+     "$(0, 5), (1, 10), (2, 15), (3, 20)$",
+     "$(0, 1), (1, 4), (2, 9), (3, 16)$",
+     "$(0, 5), (1, 15), (2, 45), (3, 135)$",
+     "$(1, 0), (10, 1), (100, 2), (1000, 3)$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Constant ratio $3$ means exponential data, which lie on a line on a semi-log plot."
+   },
+   {
+    "stem": "A base-$10$ semi-log plot of a quantity against time in years is a line with slope $0.0414$. Which is the best interpretation?",
+    "choices": [
+     "The quantity grows by about $10\\%$ per year.",
+     "The quantity grows by $0.0414$ units per year.",
+     "The quantity grows by about $4.14\\%$ per year.",
+     "The quantity decays by about $10\\%$ per year."
+    ],
+    "correctIndex": 0,
+    "explanation": "$b = 10^{0.0414} \\approx 1.10$, a growth factor of about $1.1$, so about $10\\%$ per year."
+   }
+  ]
+ }
+]

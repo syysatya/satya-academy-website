@@ -1,0 +1,898 @@
+[
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.1 Change in Tandem",
+  "objectives": "Describe how the input and output values of a function vary together.\nIdentify where a function is increasing, decreasing, positive or negative.\nDescribe concavity in terms of how the rate of change is changing.",
+  "estimated_minutes": 40,
+  "content": "## Functions describe change in tandem\nA function is a rule that gives exactly one output for each input. Its graph, table or formula shows how the output changes **as** the input changes.\n\n:::key Increasing and decreasing\nOn an interval:\n- $f$ is **increasing** if, as the input values increase, the output values always increase: $a < b \\Rightarrow f(a) < f(b)$.\n- $f$ is **decreasing** if, as the input values increase, the output values always decrease: $a < b \\Rightarrow f(a) > f(b)$.\n:::\n\n## Positive, negative and zeros\n- $f$ is **positive** where its graph is above the $x$-axis, and **negative** where it is below.\n- A **zero** of $f$ is an input $x$ with $f(x) = 0$, where the graph meets the $x$-axis.\n\n## Concavity: how the rate of change behaves\n:::key\n- **Concave up**: the rate of change is **increasing**. The graph bends upward.\n- **Concave down**: the rate of change is **decreasing**. The graph bends downward.\n:::\n\n:::example Reading a table\n| $x$ | 0 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|---|\n| $f(x)$ | 5 | 8 | 10 | 11 | 11.5 |\n\nDescribe $f$ on $[0, 4]$.\n:::solution\nThe outputs always increase, so $f$ is **increasing**. The increases are $3, 2, 1, 0.5$, getting smaller, so the rate of change is decreasing: $f$ is **concave down**. The output grows, but more and more slowly.\n:::\n:::\n\n:::example Filling a cone\nWater is poured at a constant rate into a cone standing on its tip. How does the height of the water change over time?\n:::solution\nThe cone gets wider as it fills, so each second's water raises the level less. The height is **increasing** and **concave down**.\n:::\n:::\n\n:::tip Extrema\nA **maximum** is where the outputs change from increasing to decreasing; a **minimum** is where they change from decreasing to increasing.\n:::\n",
+  "questions": [
+   {
+    "stem": "The table gives values of a function $f$ at selected values of $x$.\n\n| $x$ | 0 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|---|\n| $f(x)$ | 5 | 8 | 10 | 11 | 11.5 |\n\nWhich statement is consistent with the table?",
+    "choices": [
+     "$f$ is increasing and concave up.",
+     "$f$ is decreasing and concave down.",
+     "$f$ is increasing and concave down.",
+     "$f$ is decreasing and concave up."
+    ],
+    "correctIndex": 2,
+    "explanation": "Outputs increase, so $f$ is increasing. The successive changes $3, 2, 1, 0.5$ decrease, so the rate of change is decreasing: concave down."
+   },
+   {
+    "stem": "Which statement means that a function $g$ is decreasing on an interval?",
+    "choices": [
+     "For all $a < b$ in the interval, $g(a) > g(b)$.",
+     "For all $a < b$ in the interval, $g(a) < g(b)$.",
+     "$g(x) < 0$ for all $x$ in the interval.",
+     "The graph of $g$ bends downward on the interval."
+    ],
+    "correctIndex": 0,
+    "explanation": "Decreasing means larger inputs give smaller outputs. Being negative or concave down is a different property."
+   },
+   {
+    "stem": "Water flows at a constant rate into a cone-shaped cup with its tip at the bottom. Which best describes the height of the water as a function of time while the cup fills?",
+    "choices": [
+     "Increasing at an increasing rate",
+     "Increasing at a decreasing rate",
+     "Increasing at a constant rate",
+     "Decreasing at a decreasing rate"
+    ],
+    "correctIndex": 1,
+    "explanation": "The cup widens as it fills, so the same volume of water raises the height by less and less. The height increases, but its rate of change decreases."
+   },
+   {
+    "stem": "A function $g$ is decreasing and concave up on the interval $2 \\le x \\le 5$. Which table could show values of $g$?",
+    "choices": [
+     "$g(2)=10,\\ g(3)=9,\\ g(4)=7,\\ g(5)=4$",
+     "$g(2)=1,\\ g(3)=3,\\ g(4)=6,\\ g(5)=10$",
+     "$g(2)=10,\\ g(3)=7,\\ g(4)=4,\\ g(5)=1$",
+     "$g(2)=10,\\ g(3)=6,\\ g(4)=3,\\ g(5)=1$"
+    ],
+    "correctIndex": 3,
+    "explanation": "In the last choice the changes are $-4, -3, -2$: always negative (decreasing) and increasing (concave up). The first is concave down, the second is increasing, and the third is linear."
+   },
+   {
+    "stem": "On the interval $-3 < x < 1$, the graph of a function $p$ lies below the $x$-axis and rises from left to right. Which statement is true on that interval?",
+    "choices": [
+     "$p$ is positive and increasing.",
+     "$p$ is negative and decreasing.",
+     "$p$ is negative and increasing.",
+     "$p$ is positive and decreasing."
+    ],
+    "correctIndex": 2,
+    "explanation": "Below the $x$-axis means $p(x) < 0$ (negative). Rising from left to right means increasing."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.2 Rates of Change",
+  "objectives": "Compute the average rate of change of a function over an interval.\nInterpret the average rate of change in context, with units.\nEstimate the rate of change at a point using average rates of change over small intervals.",
+  "estimated_minutes": 40,
+  "content": "## Average rate of change\n:::key\nThe **average rate of change** of $f$ over $[a, b]$ is\n$$\\dfrac{f(b) - f(a)}{b - a}$$\nIt is the slope of the **secant line** through $(a, f(a))$ and $(b, f(b))$. Its units are output units **per** input unit.\n:::\n\n:::example From a formula\nFind the average rate of change of $f(x) = x^2 - 3x$ on $[1, 4]$.\n:::solution\n$f(4) = 16 - 12 = 4$ and $f(1) = 1 - 3 = -2$, so the average rate is $\\dfrac{4 - (-2)}{4 - 1} = \\dfrac{6}{3} = 2$.\n:::\n:::\n\n## Interpreting with units\nIf $V(t)$ is the volume of water in a tank in litres after $t$ minutes, and the average rate of change of $V$ on $[0, 10]$ is $-2.5$, then:\n\n> Over the first $10$ minutes, the volume of water **decreased** at an **average** rate of $2.5$ litres per minute.\n\n:::warning\nAlways say **average** and give the interval. The average rate tells you nothing certain about what happened at a particular moment inside the interval.\n:::\n\n## Rate of change at a point\nThe rate of change **at** a point $x = a$ can be **estimated** with average rates of change over small intervals that contain $a$, or have $a$ as an endpoint.\n\n:::example Estimating from a table\n| $x$ | 2.9 | 3 | 3.1 |\n|---|---|---|---|\n| $f(x)$ | 8.41 | 9 | 9.61 |\n\nEstimate the rate of change of $f$ at $x = 3$.\n:::solution\nOn $[2.9, 3]$: $\\dfrac{9 - 8.41}{0.1} = 5.9$. On $[3, 3.1]$: $\\dfrac{9.61 - 9}{0.1} = 6.1$. The rate of change at $x = 3$ is about $6$.\n:::\n:::\n\n:::tip Sign of the rate\nA positive rate of change means the function is increasing there; a negative rate means it is decreasing.\n:::\n",
+  "questions": [
+   {
+    "stem": "What is the average rate of change of $f(x) = x^2 - 3x$ over the interval $[1, 4]$?",
+    "choices": [
+     "$2$",
+     "$6$",
+     "$\\dfrac{4}{3}$",
+     "$-2$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$f(4) = 4$ and $f(1) = -2$, so $\\dfrac{4 - (-2)}{4 - 1} = 2$."
+   },
+   {
+    "stem": "The temperature $T(h)$, in degrees Fahrenheit, $h$ hours after sunrise is shown for selected times.\n\n| $h$ | 0 | 2 | 5 | 9 |\n|---|---|---|---|---|\n| $T(h)$ | 50 | 58 | 64 | 66 |\n\nWhat is the average rate of change of $T$ from $h = 2$ to $h = 9$?",
+    "choices": [
+     "$8$ degrees per hour",
+     "$\\dfrac{8}{7}$ degrees per hour",
+     "$\\dfrac{16}{9}$ degrees per hour",
+     "$\\dfrac{7}{8}$ degrees per hour"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\dfrac{T(9) - T(2)}{9 - 2} = \\dfrac{66 - 58}{7} = \\dfrac{8}{7} \\approx 1.14$ degrees per hour."
+   },
+   {
+    "stem": "For a function $f$, $f(2.9) = 8.41$, $f(3) = 9$ and $f(3.1) = 9.61$. Which value is the best estimate of the rate of change of $f$ at $x = 3$?",
+    "choices": [
+     "$9$",
+     "$0.6$",
+     "$3$",
+     "$6$"
+    ],
+    "correctIndex": 3,
+    "explanation": "The average rates on $[2.9, 3]$ and $[3, 3.1]$ are $5.9$ and $6.1$, so the rate at $x = 3$ is about $6$."
+   },
+   {
+    "stem": "$V(t)$ is the volume of water, in litres, in a tank $t$ minutes after it starts draining. The average rate of change of $V$ over $[0, 10]$ is $-2.5$. Which is the best interpretation?",
+    "choices": [
+     "After $10$ minutes, the tank holds $2.5$ litres.",
+     "At $t = 10$, the volume is decreasing at exactly $2.5$ litres per minute.",
+     "Over the first $10$ minutes, the volume decreased at an average rate of $2.5$ litres per minute.",
+     "The tank loses $2.5$ litres every minute."
+    ],
+    "correctIndex": 2,
+    "explanation": "An average rate of change describes the whole interval, not a single moment, and does not mean the rate was constant."
+   },
+   {
+    "stem": "The average rate of change of a function $f$ over $[a, b]$ is $0$. Which must be true?",
+    "choices": [
+     "$f(a) = f(b)$",
+     "$f$ is constant on $[a, b]$",
+     "$f(a) = 0$ and $f(b) = 0$",
+     "$f$ has a zero between $a$ and $b$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\dfrac{f(b) - f(a)}{b - a} = 0$ exactly when $f(b) = f(a)$. The function may still rise and fall inside the interval."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.3 Rates of Change in Linear and Quadratic Functions",
+  "objectives": "Recognise that linear functions have a constant rate of change.\nShow that the average rates of change of a quadratic over consecutive equal-length intervals change at a constant rate.\nConnect changing rates of change to concavity.",
+  "estimated_minutes": 40,
+  "content": "## Linear functions: constant rate of change\nFor a linear function $f(x) = mx + b$, the average rate of change over **any** interval is $m$. Over equal-length intervals, the output changes by the same amount.\n\n## Quadratic functions: rates change at a constant rate\n:::key\nFor a quadratic function, the average rates of change over **consecutive equal-length intervals** form an arithmetic pattern: each one differs from the previous by the same amount.\n\nIn a table with equally spaced inputs, the **first differences** change by a constant amount, so the **second differences are constant**.\n:::\n\n:::example Spot the quadratic\n| $x$ | 0 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|---|\n| $y$ | 3 | 4 | 7 | 12 | 19 |\n\n:::solution\nFirst differences: $1, 3, 5, 7$. Second differences: $2, 2, 2$. They are constant, so the data fit a **quadratic**.\n:::\n:::\n\n## Rates of change and concavity\n:::key\n- Average rates of change over consecutive equal intervals **increasing**: graph **concave up**.\n- Average rates of change over consecutive equal intervals **decreasing**: graph **concave down**.\n\nFor $f(x) = ax^2 + bx + c$: if $a > 0$ the graph is concave up; if $a < 0$ it is concave down.\n:::\n\n:::example Predicting the next rate\nA quadratic $f$ has average rate of change $2$ on $[0, 1]$ and $6$ on $[1, 2]$. Find its average rate of change on $[2, 3]$.\n:::solution\nThe rates go up by $4$ each interval, so the next one is $6 + 4 = 10$.\n:::\n:::\n\n:::tip\nFor $f(x) = ax^2 + bx + c$ and intervals of length $1$, consecutive average rates of change differ by $2a$.\n:::\n",
+  "questions": [
+   {
+    "stem": "Which type of function best fits the data in the table?\n\n| $x$ | 0 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|---|\n| $y$ | 3 | 4 | 7 | 12 | 19 |",
+    "choices": [
+     "Linear",
+     "Quadratic",
+     "Exponential",
+     "None of these"
+    ],
+    "correctIndex": 1,
+    "explanation": "First differences are $1, 3, 5, 7$ and second differences are a constant $2$, which is the pattern of a quadratic."
+   },
+   {
+    "stem": "A quadratic function $f$ has an average rate of change of $2$ on $[0, 1]$ and $6$ on $[1, 2]$. What is the average rate of change of $f$ on $[2, 3]$?",
+    "choices": [
+     "$8$",
+     "$12$",
+     "$10$",
+     "$4$"
+    ],
+    "correctIndex": 2,
+    "explanation": "For a quadratic, rates over consecutive equal intervals change by a constant amount, here $+4$. So the next rate is $10$."
+   },
+   {
+    "stem": "A linear function $g$ has $g(2) = 7$ and $g(6) = 19$. What is $g(10)$?",
+    "choices": [
+     "$31$",
+     "$27$",
+     "$38$",
+     "$29$"
+    ],
+    "correctIndex": 0,
+    "explanation": "The rate of change is $\\dfrac{19 - 7}{6 - 2} = 3$. From $x = 6$ to $x = 10$ the output rises $4 \\times 3 = 12$, so $g(10) = 31$."
+   },
+   {
+    "stem": "Let $f(x) = -2x^2 + 5x$. The average rates of change of $f$ over $[0, 1]$, $[1, 2]$ and $[2, 3]$ form a sequence. Which describes the sequence?",
+    "choices": [
+     "It increases by $4$ each time.",
+     "It is constant.",
+     "It increases by $2$ each time.",
+     "It decreases by $4$ each time."
+    ],
+    "correctIndex": 3,
+    "explanation": "The rates are $3$, $-1$ and $-5$ (from $f(0)=0$, $f(1)=3$, $f(2)=2$, $f(3)=-3$). They decrease by $4 = 2|a|$ each time, so the graph is concave down."
+   },
+   {
+    "stem": "The average rates of change of a function over consecutive intervals of equal length are $-3$, $-1$, $1$, $3$. Which statement is true about the graph on these intervals?",
+    "choices": [
+     "It is concave up.",
+     "It is concave down.",
+     "It is linear.",
+     "It is always decreasing."
+    ],
+    "correctIndex": 0,
+    "explanation": "The average rates of change are increasing, so the graph is concave up. (The function decreases then increases.)"
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.4 Polynomial Functions and Rates of Change",
+  "objectives": "Identify the degree and leading coefficient of a polynomial.\nIdentify local and global extrema using changes in the rate of change.\nIdentify points of inflection as changes in concavity.",
+  "estimated_minutes": 45,
+  "content": "## Polynomial functions\n:::key\nA polynomial function has the form\n$$p(x) = a_nx^n + a_{n-1}x^{n-1} + \\dots + a_1x + a_0$$\nwhere $n$ is a non-negative integer, the coefficients are real, and $a_n \\ne 0$. The **degree** is $n$ and the **leading coefficient** is $a_n$.\n:::\n\nFor a product of factors, the degree is the sum of the degrees of the factors, and the leading coefficient is the product of their leading coefficients:\n$$p(x) = (x - 1)^2(2x + 3)(x^2 + 1) \\text{ has degree } 2 + 1 + 2 = 5 \\text{ and leading coefficient } 2.$$\n\n## Extrema\n- A **local maximum** occurs where $p$ changes from increasing to decreasing (the rate of change goes from positive to negative).\n- A **local minimum** occurs where $p$ changes from decreasing to increasing.\n- A **global** (absolute) maximum or minimum is the greatest or least value on the whole domain.\n\n:::key Facts about extrema\n- A polynomial of degree $n$ has **at most $n - 1$** local extrema.\n- An **even-degree** polynomial has a global maximum (if $a_n < 0$) or a global minimum (if $a_n > 0$). A quadratic attains it at its vertex.\n- An **odd-degree** polynomial has no global maximum or minimum.\n:::\n\n## Points of inflection\nA **point of inflection** is where the graph changes concavity: the rate of change changes from increasing to decreasing, or from decreasing to increasing.\n\n:::example Reading rates of change\nOn $(-\\infty, 2)$ the rate of change of $p$ is increasing, and on $(2, \\infty)$ it is decreasing. What happens at $x = 2$?\n:::solution\nThe graph changes from concave up to concave down, so $p$ has a **point of inflection** at $x = 2$.\n:::\n:::\n",
+  "questions": [
+   {
+    "stem": "What are the degree and leading coefficient of $p(x) = (x - 1)^2(2x + 3)(x^2 + 1)$?",
+    "choices": [
+     "Degree $4$, leading coefficient $2$",
+     "Degree $5$, leading coefficient $2$",
+     "Degree $5$, leading coefficient $1$",
+     "Degree $6$, leading coefficient $3$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Add the degrees: $2 + 1 + 2 = 5$. Multiply the leading coefficients: $1 \\cdot 2 \\cdot 1 = 2$."
+   },
+   {
+    "stem": "A polynomial $p$ has a local maximum at $x = a$. Which statement describes the rate of change of $p$ near $x = a$?",
+    "choices": [
+     "It changes from negative to positive.",
+     "It is positive on both sides.",
+     "It changes from positive to negative.",
+     "It is zero on both sides."
+    ],
+    "correctIndex": 2,
+    "explanation": "At a local maximum the function changes from increasing (positive rate) to decreasing (negative rate)."
+   },
+   {
+    "stem": "A polynomial function has degree $4$ and a positive leading coefficient. Which must be true?",
+    "choices": [
+     "It has a global minimum.",
+     "It has a global maximum.",
+     "It has exactly $3$ local extrema.",
+     "It has exactly $4$ real zeros."
+    ],
+    "correctIndex": 0,
+    "explanation": "Even degree with positive leading coefficient means both ends go to $\\infty$, so there is a lowest point: a global minimum. It may have only $1$ local extremum and may have fewer than $4$ real zeros."
+   },
+   {
+    "stem": "The rate of change of a polynomial $f$ is increasing for $x < 2$ and decreasing for $x > 2$. Which statement is true?",
+    "choices": [
+     "$f$ has a local maximum at $x = 2$.",
+     "$f$ has a zero at $x = 2$.",
+     "$f$ has a local minimum at $x = 2$.",
+     "The graph of $f$ has a point of inflection at $x = 2$."
+    ],
+    "correctIndex": 3,
+    "explanation": "The rate of change switches from increasing to decreasing, so the concavity changes from up to down: a point of inflection."
+   },
+   {
+    "stem": "What is the greatest possible number of local extrema of a polynomial function of degree $5$?",
+    "choices": [
+     "$5$",
+     "$4$",
+     "$3$",
+     "$6$"
+    ],
+    "correctIndex": 1,
+    "explanation": "A polynomial of degree $n$ has at most $n - 1$ local extrema, so at most $4$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.5 Polynomial Functions and Complex Zeros",
+  "objectives": "Relate real zeros of a polynomial to its linear factors and x-intercepts.\nUse multiplicity to describe the graph at a zero.\nUse complex conjugate pairs and the degree to count zeros.\nIdentify even and odd functions.",
+  "estimated_minutes": 45,
+  "content": "## Zeros and factors\n:::key Factor theorem\n$a$ is a zero of polynomial $p$ (that is, $p(a) = 0$) **if and only if** $(x - a)$ is a factor of $p(x)$. A real zero is an $x$-intercept of the graph.\n:::\n\n## Multiplicity\nIf $(x - a)^k$ is a factor (and $k$ is as large as possible), $a$ is a zero of **multiplicity $k$**.\n- **Odd** multiplicity: the graph **crosses** the $x$-axis at $a$ (the sign of $p$ changes).\n- **Even** multiplicity: the graph **touches** the $x$-axis and turns back (the sign does not change).\n\n## Complex zeros\n:::key\n- A polynomial of degree $n$ has exactly $n$ complex zeros, counting multiplicity.\n- If a polynomial has **real coefficients** and $a + bi$ is a zero, then its **conjugate** $a - bi$ is also a zero.\n:::\n\n:::example Least degree\nA polynomial with real coefficients has zeros $2$ and $3 - i$. What is its least possible degree?\n:::solution\n$3 + i$ must also be a zero. That gives at least $3$ zeros, so the least degree is $3$.\n:::\n:::\n\n:::example Build a polynomial\nA degree-$4$ polynomial has a zero of multiplicity $2$ at $x = -2$, zeros at $x = 1$ and $x = 3$, and $p(0) = 24$. Find $p(x)$.\n:::solution\n$p(x) = a(x + 2)^2(x - 1)(x - 3)$. Then $p(0) = a(4)(-1)(-3) = 12a = 24$, so $a = 2$.\n:::\n:::\n\n## Even and odd functions\n- **Even**: $f(-x) = f(x)$. The graph is symmetric about the $y$-axis (e.g. $x^4 - 3x^2 + 1$).\n- **Odd**: $f(-x) = -f(x)$. The graph is symmetric about the origin (e.g. $x^3 - 4x$).\n",
+  "questions": [
+   {
+    "stem": "A polynomial function with real coefficients has zeros at $x = 2$ and $x = 3 - i$. What is the least possible degree of the polynomial?",
+    "choices": [
+     "$2$",
+     "$4$",
+     "$3$",
+     "$1$"
+    ],
+    "correctIndex": 2,
+    "explanation": "With real coefficients, $3 + i$ is also a zero. The zeros $2$, $3 - i$ and $3 + i$ require degree at least $3$."
+   },
+   {
+    "stem": "Let $p(x) = (x + 1)^2(x - 4)^3$. Which describes the graph of $p$ at its zeros?",
+    "choices": [
+     "It crosses the $x$-axis at both $x = -1$ and $x = 4$.",
+     "It touches without crossing at $x = -1$ and crosses at $x = 4$.",
+     "It crosses at $x = -1$ and touches without crossing at $x = 4$.",
+     "It touches without crossing at both zeros."
+    ],
+    "correctIndex": 1,
+    "explanation": "$x = -1$ has even multiplicity $2$, so the graph touches and turns back. $x = 4$ has odd multiplicity $3$, so the graph crosses."
+   },
+   {
+    "stem": "Which function is even?",
+    "choices": [
+     "$f(x) = x^4 - 3x^2 + 1$",
+     "$f(x) = x^3 - 4x$",
+     "$f(x) = x^2 + x$",
+     "$f(x) = (x - 1)^2$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Only even powers of $x$ appear, so $f(-x) = f(x)$. $x^3 - 4x$ is odd; the other two are neither."
+   },
+   {
+    "stem": "A polynomial $p$ of degree $4$ has a zero of multiplicity $2$ at $x = -2$ and zeros at $x = 1$ and $x = 3$. If $p(0) = 24$, what is the leading coefficient of $p$?",
+    "choices": [
+     "$1$",
+     "$-2$",
+     "$12$",
+     "$2$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$p(x) = a(x + 2)^2(x - 1)(x - 3)$, and $p(0) = a(4)(-1)(-3) = 12a = 24$, so $a = 2$."
+   },
+   {
+    "stem": "For a polynomial $p$, $p(5) = 0$. Which statement must be true?",
+    "choices": [
+     "$(x + 5)$ is a factor of $p(x)$.",
+     "$(x - 5)$ is a factor of $p(x)$.",
+     "$p$ has a local extremum at $x = 5$.",
+     "$5$ is the only real zero of $p$."
+    ],
+    "correctIndex": 1,
+    "explanation": "By the factor theorem, $p(a) = 0$ exactly when $(x - a)$ is a factor."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.6 Polynomial Functions and End Behavior",
+  "objectives": "Describe the end behavior of a polynomial using limit notation.\nDetermine end behavior from the degree and leading coefficient.",
+  "estimated_minutes": 35,
+  "content": "## End behavior and limit notation\nEnd behavior describes what $p(x)$ does as $x$ grows without bound in either direction.\n\n:::key Limit notation\n- $\\lim_{x \\to \\infty} p(x) = \\infty$: as $x$ increases without bound, $p(x)$ increases without bound.\n- $\\lim_{x \\to -\\infty} p(x) = -\\infty$: as $x$ decreases without bound, $p(x)$ decreases without bound.\n:::\n\n## The leading term decides\nFor large $|x|$, the leading term $a_nx^n$ dominates all the other terms.\n\n| Degree | Leading coefficient | As $x \\to -\\infty$ | As $x \\to \\infty$ |\n|---|---|---|---|\n| even | positive | $p(x) \\to \\infty$ | $p(x) \\to \\infty$ |\n| even | negative | $p(x) \\to -\\infty$ | $p(x) \\to -\\infty$ |\n| odd | positive | $p(x) \\to -\\infty$ | $p(x) \\to \\infty$ |\n| odd | negative | $p(x) \\to \\infty$ | $p(x) \\to -\\infty$ |\n\n:::example Factored form\nDescribe the end behavior of $p(x) = x(2 - x)(x + 1)^2$.\n:::solution\nThe leading term is $x \\cdot (-x) \\cdot x^2 = -x^4$: even degree, negative leading coefficient. So $\\lim_{x \\to \\infty} p(x) = -\\infty$ and $\\lim_{x \\to -\\infty} p(x) = -\\infty$.\n:::\n:::\n\n:::warning\nWatch for hidden negatives such as $(2 - x)$ or $(3 - x)^3$. Expand only the leading terms of each factor.\n:::\n",
+  "questions": [
+   {
+    "stem": "What is $\\displaystyle\\lim_{x \\to -\\infty} \\left(-3x^5 + 4x^2 - 7\\right)$?",
+    "choices": [
+     "$-\\infty$",
+     "$0$",
+     "$\\infty$",
+     "$-3$"
+    ],
+    "correctIndex": 2,
+    "explanation": "The leading term $-3x^5$ dominates. For large negative $x$, $x^5$ is large and negative, so $-3x^5 \\to \\infty$."
+   },
+   {
+    "stem": "Let $p(x) = x(2 - x)(x + 1)^2$. Which describes the end behavior of $p$?",
+    "choices": [
+     "$\\lim_{x\\to\\infty} p(x) = \\infty$ and $\\lim_{x\\to-\\infty} p(x) = \\infty$",
+     "$\\lim_{x\\to\\infty} p(x) = -\\infty$ and $\\lim_{x\\to-\\infty} p(x) = \\infty$",
+     "$\\lim_{x\\to\\infty} p(x) = \\infty$ and $\\lim_{x\\to-\\infty} p(x) = -\\infty$",
+     "$\\lim_{x\\to\\infty} p(x) = -\\infty$ and $\\lim_{x\\to-\\infty} p(x) = -\\infty$"
+    ],
+    "correctIndex": 3,
+    "explanation": "The leading term is $x(-x)(x^2) = -x^4$: even degree, negative coefficient, so both ends go to $-\\infty$."
+   },
+   {
+    "stem": "Which polynomial satisfies $\\lim_{x\\to\\infty} p(x) = \\infty$ and $\\lim_{x\\to-\\infty} p(x) = \\infty$?",
+    "choices": [
+     "$p(x) = 4x^6 - x^3$",
+     "$p(x) = -2x^4 + x$",
+     "$p(x) = x^3 + 5$",
+     "$p(x) = -x^5 + x^2$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Both ends rise when the degree is even and the leading coefficient is positive: $4x^6$."
+   },
+   {
+    "stem": "A polynomial has odd degree and a negative leading coefficient. Which describes its end behavior?",
+    "choices": [
+     "Both ends rise.",
+     "As $x \\to \\infty$, $p(x) \\to -\\infty$, and as $x \\to -\\infty$, $p(x) \\to \\infty$.",
+     "As $x \\to \\infty$, $p(x) \\to \\infty$, and as $x \\to -\\infty$, $p(x) \\to -\\infty$.",
+     "Both ends fall."
+    ],
+    "correctIndex": 1,
+    "explanation": "Odd degree means the ends go in opposite directions; the negative coefficient makes the right end fall."
+   },
+   {
+    "stem": "Which statement correctly describes $\\displaystyle\\lim_{x \\to \\infty} p(x) = -\\infty$?",
+    "choices": [
+     "As $x$ decreases without bound, $p(x)$ decreases without bound.",
+     "$p$ has a horizontal asymptote at $y = -\\infty$.",
+     "As $x$ increases without bound, $p(x)$ decreases without bound.",
+     "$p(x)$ is negative for all $x$."
+    ],
+    "correctIndex": 2,
+    "explanation": "$x \\to \\infty$ means $x$ increases without bound; the limit $-\\infty$ means the outputs decrease without bound."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.7 Rational Functions and End Behavior",
+  "objectives": "Determine the end behavior of a rational function by comparing the degrees of the numerator and denominator.\nIdentify horizontal and slant asymptotes.\nInterpret end behavior in context.",
+  "estimated_minutes": 40,
+  "content": "## Rational functions\nA **rational function** is a quotient of two polynomials, $r(x) = \\dfrac{p(x)}{q(x)}$ with $q(x)$ not the zero polynomial.\n\n## End behavior: compare the leading terms\nFor large $|x|$, $r(x)$ behaves like the quotient of the leading terms.\n\n:::key Three cases\n- **Degree of numerator < degree of denominator**: $r(x) \\to 0$. Horizontal asymptote $y = 0$.\n- **Degrees equal**: $r(x) \\to$ ratio of leading coefficients. Horizontal asymptote $y = \\dfrac{a_n}{b_n}$.\n- **Degree of numerator > degree of denominator**: no horizontal asymptote. If it is greater by exactly $1$, there is a **slant asymptote**, found by polynomial division.\n:::\n\n:::example Equal degrees\nFind $\\lim_{x \\to \\infty} \\dfrac{6x^2 - 1}{3x^2 + x}$.\n:::solution\nLeading terms: $\\dfrac{6x^2}{3x^2} = 2$. The limit is $2$, so $y = 2$ is a horizontal asymptote.\n:::\n:::\n\n:::example Slant asymptote\nFind the slant asymptote of $r(x) = \\dfrac{x^2 + 3x + 1}{x + 1}$.\n:::solution\nDividing gives $x^2 + 3x + 1 = (x + 1)(x + 2) - 1$, so $r(x) = x + 2 - \\dfrac{1}{x + 1}$. The slant asymptote is $y = x + 2$.\n:::\n:::\n\n## In context\nThe concentration of a drug after $t$ hours is $C(t) = \\dfrac{5t}{t + 2}$ mg/L. As $t \\to \\infty$, $C(t) \\to 5$: in the long run the concentration approaches $5$ mg/L.\n",
+  "questions": [
+   {
+    "stem": "What is the horizontal asymptote of the graph of $r(x) = \\dfrac{6x^2 - 1}{3x^2 + x}$?",
+    "choices": [
+     "$y = 6$",
+     "$y = 0$",
+     "$y = 2$",
+     "There is none."
+    ],
+    "correctIndex": 2,
+    "explanation": "The degrees are equal, so the asymptote is the ratio of leading coefficients: $\\dfrac{6}{3} = 2$."
+   },
+   {
+    "stem": "What is $\\displaystyle\\lim_{x \\to \\infty} \\dfrac{x + 5}{x^2 - 4}$?",
+    "choices": [
+     "$0$",
+     "$1$",
+     "$\\infty$",
+     "$-\\dfrac{5}{4}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "The denominator has the higher degree, so the quotient approaches $0$."
+   },
+   {
+    "stem": "Which describes the end behavior of $r(x) = \\dfrac{x^3 + 1}{x - 2}$?",
+    "choices": [
+     "$r(x) \\to 1$ as $x \\to \\pm\\infty$",
+     "$r(x) \\to \\infty$ as $x \\to \\infty$ and $r(x) \\to -\\infty$ as $x \\to -\\infty$",
+     "$r(x) \\to 0$ as $x \\to \\pm\\infty$",
+     "$r(x) \\to \\infty$ as $x \\to \\infty$ and as $x \\to -\\infty$"
+    ],
+    "correctIndex": 3,
+    "explanation": "For large $|x|$, $r(x)$ behaves like $\\dfrac{x^3}{x} = x^2$, which goes to $\\infty$ at both ends."
+   },
+   {
+    "stem": "What is the slant asymptote of the graph of $r(x) = \\dfrac{x^2 + 3x + 1}{x + 1}$?",
+    "choices": [
+     "$y = x + 3$",
+     "$y = x + 2$",
+     "$y = x - 1$",
+     "$y = x$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$x^2 + 3x + 1 = (x + 1)(x + 2) - 1$, so $r(x) = x + 2 - \\dfrac{1}{x + 1}$. The slant asymptote is $y = x + 2$."
+   },
+   {
+    "stem": "The concentration of a medicine in the blood $t$ hours after an injection is modeled by $C(t) = \\dfrac{5t}{t + 2}$ mg/L. What happens to the concentration in the long run, according to the model?",
+    "choices": [
+     "It increases without bound.",
+     "It approaches $0$ mg/L.",
+     "It approaches $5$ mg/L.",
+     "It approaches $2.5$ mg/L."
+    ],
+    "correctIndex": 2,
+    "explanation": "Equal degrees: $\\lim_{t\\to\\infty} \\dfrac{5t}{t + 2} = 5$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.8 Rational Functions and Zeros",
+  "objectives": "Find the real zeros of a rational function.\nDetermine where a rational function is positive or negative.\nSolve rational inequalities using sign analysis.",
+  "estimated_minutes": 35,
+  "content": "## Zeros of a rational function\n:::key\nThe real zeros of $r(x) = \\dfrac{p(x)}{q(x)}$ are the real zeros of $p$ that are **in the domain** of $r$, that is, where $q$ is not zero.\n:::\n\n:::example A zero that is not a zero\nFind the zeros of $r(x) = \\dfrac{x^2 - 9}{x + 3}$.\n:::solution\nThe numerator is zero at $x = 3$ and $x = -3$. But $x = -3$ makes the denominator zero, so it is not in the domain. The only zero is $x = 3$. (At $x = -3$ there is a hole; see Topic 1.10.)\n:::\n:::\n\n## Sign analysis\nThe sign of $r$ can change only at **zeros** of the numerator or denominator. Mark these on a number line, then test one value in each interval.\n\n:::example Rational inequality\nSolve $\\dfrac{x - 1}{x + 2} \\ge 0$.\n:::solution\nCritical values: $x = 1$ (zero) and $x = -2$ (not in domain).\n- $x < -2$, test $x = -3$: $\\dfrac{-4}{-1} > 0$ ✓\n- $-2 < x < 1$, test $x = 0$: $-\\dfrac{1}{2} < 0$\n- $x > 1$, test $x = 2$: $\\dfrac{1}{4} > 0$ ✓\n\nInclude $x = 1$ (equality allowed) but not $x = -2$. Solution: $x < -2$ or $x \\ge 1$.\n:::\n:::\n\n:::tip Multiplicity matters here too\nA factor with an **even** power never changes sign. In $\\dfrac{(x - 4)(x + 1)}{(x - 2)^2}$, the denominator is positive everywhere it is defined.\n:::\n",
+  "questions": [
+   {
+    "stem": "What are the real zeros of $r(x) = \\dfrac{x^2 - 9}{x + 3}$?",
+    "choices": [
+     "$x = 3$ and $x = -3$",
+     "$x = -3$ only",
+     "$x = 9$ only",
+     "$x = 3$ only"
+    ],
+    "correctIndex": 3,
+    "explanation": "$x = -3$ is not in the domain because the denominator is $0$ there. The only zero is $x = 3$."
+   },
+   {
+    "stem": "What is the solution set of $\\dfrac{x - 1}{x + 2} \\ge 0$?",
+    "choices": [
+     "$x \\le -2$ or $x \\ge 1$",
+     "$x < -2$ or $x \\ge 1$",
+     "$-2 < x \\le 1$",
+     "$x \\ge 1$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The expression is positive for $x < -2$ and $x > 1$, and zero at $x = 1$. $x = -2$ is excluded because the denominator is zero."
+   },
+   {
+    "stem": "Let $r(x) = \\dfrac{(x - 4)(x + 1)}{(x - 2)^2}$. On the interval $2 < x < 4$, which is true?",
+    "choices": [
+     "$r(x) < 0$",
+     "$r(x) > 0$",
+     "$r(x) = 0$",
+     "$r$ changes sign at $x = 3$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Test $x = 3$: $\\dfrac{(-1)(4)}{1} = -4 < 0$. No critical values lie inside $(2, 4)$, so $r$ is negative on the whole interval."
+   },
+   {
+    "stem": "Which rational function has real zeros at $x = 0$ and $x = 5$ only?",
+    "choices": [
+     "$\\dfrac{x - 5}{x}$",
+     "$\\dfrac{x(x - 5)}{x - 5}$",
+     "$\\dfrac{x(x - 5)}{x + 1}$",
+     "$\\dfrac{x + 1}{x(x - 5)}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Its numerator is zero at $0$ and $5$, and both are in the domain. In choice B, $x = 5$ is excluded; in A, $x = 0$ is excluded."
+   },
+   {
+    "stem": "What is the zero of $r(x) = \\dfrac{2x - 6}{x^2 + 1}$?",
+    "choices": [
+     "$x = -3$",
+     "$x = \\pm 1$",
+     "$x = 6$",
+     "$x = 3$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$2x - 6 = 0$ gives $x = 3$, and $x^2 + 1$ is never $0$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.9 Rational Functions and Vertical Asymptotes",
+  "objectives": "Identify vertical asymptotes of a rational function.\nDescribe the behavior of a rational function near a vertical asymptote using one-sided limits.",
+  "estimated_minutes": 35,
+  "content": "## Vertical asymptotes\n:::key\nIf $a$ is a zero of the denominator, and $(x - a)$ appears in the denominator **more times** than in the numerator after factoring, then the graph of $r$ has a **vertical asymptote** at $x = a$.\n:::\n\nNear a vertical asymptote, $|r(x)|$ grows without bound.\n\n## One-sided limits\n$\\lim_{x \\to a^+}$ means $x$ approaches $a$ from the right (values slightly greater than $a$); $\\lim_{x \\to a^-}$ means from the left.\n\n:::example Determining the direction\nFind $\\lim_{x \\to 2^+} \\dfrac{x + 1}{x - 2}$.\n:::solution\nFor $x$ slightly greater than $2$: numerator $\\approx 3$ (positive), denominator a small positive number. The quotient is large and positive: the limit is $\\infty$.\n:::\n:::\n\n:::key Multiplicity in the denominator\n- **Odd** power, e.g. $\\dfrac{1}{(x - 1)^3}$: the function goes to $\\infty$ on one side of the asymptote and $-\\infty$ on the other.\n- **Even** power, e.g. $\\dfrac{1}{(x + 3)^2}$: the function goes the **same** way on both sides.\n:::\n\n:::example Factor first\nFind the vertical asymptotes of $r(x) = \\dfrac{x + 1}{x^2 - x - 6}$.\n:::solution\n$x^2 - x - 6 = (x - 3)(x + 2)$. Neither factor cancels, so the vertical asymptotes are $x = 3$ and $x = -2$.\n:::\n:::\n",
+  "questions": [
+   {
+    "stem": "What are the vertical asymptotes of the graph of $r(x) = \\dfrac{x + 1}{x^2 - x - 6}$?",
+    "choices": [
+     "$x = -3$ and $x = 2$",
+     "$x = -1$",
+     "$x = 3$ and $x = -2$",
+     "$x = 6$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$x^2 - x - 6 = (x - 3)(x + 2)$. Neither factor cancels with the numerator, so the asymptotes are $x = 3$ and $x = -2$."
+   },
+   {
+    "stem": "What is $\\displaystyle\\lim_{x \\to 2^+} \\dfrac{x + 1}{x - 2}$?",
+    "choices": [
+     "$\\infty$",
+     "$-\\infty$",
+     "$3$",
+     "$0$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Just to the right of $2$, the numerator is near $3$ and the denominator is a small positive number, so the quotient grows without bound."
+   },
+   {
+    "stem": "Where does the graph of $r(x) = \\dfrac{x - 1}{(x - 1)(x + 4)}$ have a vertical asymptote?",
+    "choices": [
+     "$x = 1$ and $x = -4$",
+     "$x = -4$ only",
+     "$x = 1$ only",
+     "There is none."
+    ],
+    "correctIndex": 1,
+    "explanation": "The factor $(x - 1)$ cancels, giving a hole at $x = 1$. Only $(x + 4)$ remains in the denominator, so the asymptote is $x = -4$."
+   },
+   {
+    "stem": "Let $r(x) = \\dfrac{1}{(x + 3)^2}$. Which is true?",
+    "choices": [
+     "$\\lim_{x\\to -3^-} r(x) = -\\infty$ and $\\lim_{x\\to -3^+} r(x) = \\infty$",
+     "$\\lim_{x\\to -3} r(x) = 0$",
+     "$\\lim_{x\\to -3^-} r(x) = \\infty$ and $\\lim_{x\\to -3^+} r(x) = -\\infty$",
+     "$\\lim_{x\\to -3^-} r(x) = \\infty$ and $\\lim_{x\\to -3^+} r(x) = \\infty$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$(x + 3)^2$ is positive on both sides and approaches $0$, so $r(x)$ grows without bound from both sides."
+   },
+   {
+    "stem": "What is $\\displaystyle\\lim_{x \\to 1^-} \\dfrac{5}{(x - 1)^3}$?",
+    "choices": [
+     "$\\infty$",
+     "$5$",
+     "$-\\infty$",
+     "$0$"
+    ],
+    "correctIndex": 2,
+    "explanation": "For $x$ slightly less than $1$, $(x - 1)^3$ is a small negative number, so $\\dfrac{5}{(x-1)^3} \\to -\\infty$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.10 Rational Functions and Holes",
+  "objectives": "Identify holes in the graph of a rational function.\nFind the coordinates of a hole using the simplified expression.",
+  "estimated_minutes": 35,
+  "content": "## When a factor cancels\n:::key\nIf $(x - a)$ appears in the denominator and appears **at least as many times** in the numerator, then the graph has a **hole** at $x = a$ instead of a vertical asymptote.\n\nThe $y$-coordinate of the hole is $\\lim_{x \\to a} r(x)$: substitute $a$ into the **simplified** expression.\n:::\n\n:::example Finding the hole\nFind the hole in $r(x) = \\dfrac{x^2 + x - 6}{x^2 - 9}$.\n:::solution\n$r(x) = \\dfrac{(x + 3)(x - 2)}{(x + 3)(x - 3)}$. The factor $(x + 3)$ cancels, so there is a hole at $x = -3$.\nSimplified: $\\dfrac{x - 2}{x - 3}$. At $x = -3$: $\\dfrac{-5}{-6} = \\dfrac{5}{6}$.\nThe hole is at $\\left(-3, \\dfrac{5}{6}\\right)$, and $x = 3$ is a vertical asymptote.\n:::\n:::\n\n:::warning A hole on the $x$-axis\nIn $r(x) = \\dfrac{(x - 5)^2}{x - 5}$, one factor cancels, leaving $x - 5$. There is a hole at $(5, 0)$: the graph approaches $0$, but $5$ is **not** a zero of $r$ because $r(5)$ is undefined.\n:::\n\n## Hole vs. asymptote summary\n| After cancelling, $(x - a)$ is... | Graph at $x = a$ |\n|---|---|\n| gone from the denominator | hole |\n| still in the denominator | vertical asymptote |\n",
+  "questions": [
+   {
+    "stem": "Where is the hole in the graph of $r(x) = \\dfrac{x^2 - 4}{x - 2}$?",
+    "choices": [
+     "$(2, 0)$",
+     "$(-2, 0)$",
+     "$(2, 4)$",
+     "$(2, 2)$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$\\dfrac{(x - 2)(x + 2)}{x - 2} = x + 2$ for $x \\ne 2$. At $x = 2$ the simplified value is $4$, so the hole is at $(2, 4)$."
+   },
+   {
+    "stem": "What are the coordinates of the hole in the graph of $r(x) = \\dfrac{x^2 + x - 6}{x^2 - 9}$?",
+    "choices": [
+     "$\\left(-3, \\dfrac{5}{6}\\right)$",
+     "$\\left(3, \\dfrac{1}{6}\\right)$",
+     "$(-3, 0)$",
+     "$(2, 0)$"
+    ],
+    "correctIndex": 0,
+    "explanation": "The common factor is $(x + 3)$. Simplified: $\\dfrac{x - 2}{x - 3}$, which equals $\\dfrac{-5}{-6} = \\dfrac{5}{6}$ at $x = -3$."
+   },
+   {
+    "stem": "For a rational function $r$, $r(a)$ is undefined but $\\lim_{x \\to a} r(x)$ exists and equals a real number. What feature does the graph of $r$ have at $x = a$?",
+    "choices": [
+     "A vertical asymptote",
+     "A zero",
+     "A horizontal asymptote",
+     "A hole"
+    ],
+    "correctIndex": 3,
+    "explanation": "A finite limit where the function is undefined means a single missing point: a hole."
+   },
+   {
+    "stem": "Which function has a hole at $x = 1$ and a vertical asymptote at $x = -1$?",
+    "choices": [
+     "$\\dfrac{(x + 1)(x + 2)}{(x - 1)(x + 1)}$",
+     "$\\dfrac{(x - 1)(x + 2)}{(x - 1)(x + 1)}$",
+     "$\\dfrac{x + 2}{(x - 1)(x + 1)}$",
+     "$\\dfrac{(x - 1)^2}{x + 1}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$(x - 1)$ cancels, giving the hole at $x = 1$; $(x + 1)$ remains in the denominator, giving the asymptote at $x = -1$."
+   },
+   {
+    "stem": "Let $r(x) = \\dfrac{(x - 5)^2}{x - 5}$. Which statement is true?",
+    "choices": [
+     "$r$ has a zero at $x = 5$.",
+     "$r$ has a vertical asymptote at $x = 5$.",
+     "The graph of $r$ has a hole at $(5, 0)$.",
+     "$r(5) = 0$."
+    ],
+    "correctIndex": 2,
+    "explanation": "After cancelling, $r(x) = x - 5$ for $x \\ne 5$, which approaches $0$. Since $r(5)$ is undefined, $(5, 0)$ is a hole, not a zero."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.11 Equivalent Representations of Polynomial and Rational Expressions",
+  "objectives": "Rewrite polynomial and rational expressions in equivalent forms, including by factoring and polynomial long division.\nUse the remainder theorem.\nExpand powers of binomials using the binomial theorem or Pascal's triangle.\nChoose a form that reveals a key feature.",
+  "estimated_minutes": 45,
+  "content": "## Why rewrite?\nDifferent forms reveal different features:\n- **Factored form** shows zeros, holes and asymptotes.\n- **Standard form** shows degree, leading coefficient and $y$-intercept.\n- **Quotient + remainder form** shows end behavior and slant or horizontal asymptotes.\n\n## Polynomial long division\n:::key Division algorithm\nFor polynomials $f$ and $g \\ne 0$: $f(x) = g(x)\\,q(x) + r(x)$, where the remainder $r$ has lower degree than $g$. So\n$$\\dfrac{f(x)}{g(x)} = q(x) + \\dfrac{r(x)}{g(x)}$$\n:::\n\n:::example Divide\nRewrite $\\dfrac{x^3 - 2x^2 + 4}{x - 2}$.\n:::solution\n$x^3 - 2x^2 = x^2(x - 2)$, leaving a remainder of $4$. So the expression equals $x^2 + \\dfrac{4}{x - 2}$.\n:::\n:::\n\n:::example Revealing the asymptote\n$\\dfrac{x + 1}{x - 1} = \\dfrac{(x - 1) + 2}{x - 1} = 1 + \\dfrac{2}{x - 1}$, so the horizontal asymptote is $y = 1$.\n:::\n:::\n\n## Remainder theorem\nThe remainder when $p(x)$ is divided by $(x - a)$ is $p(a)$.\n\n## Binomial theorem\n$$(a + b)^n = \\sum_{k=0}^{n} \\binom{n}{k} a^{n-k} b^k$$\nThe coefficients $\\binom{n}{k}$ are the entries of row $n$ of **Pascal's triangle**: row $5$ is $1, 5, 10, 10, 5, 1$.\n\n:::example A single coefficient\nFind the coefficient of $x^2$ in $(x + 2)^5$.\n:::solution\nThe term with $x^2$ is $\\binom{5}{2}x^2 \\cdot 2^3 = 10 \\cdot 8\\,x^2 = 80x^2$.\n:::\n:::\n",
+  "questions": [
+   {
+    "stem": "Which expression is equivalent to $\\dfrac{x^3 - 2x^2 + 4}{x - 2}$ for $x \\ne 2$?",
+    "choices": [
+     "$x^2 + 4$",
+     "$x^2 - 4x + \\dfrac{4}{x - 2}$",
+     "$x^2 + \\dfrac{4}{x - 2}$",
+     "$x^2 - 2 + \\dfrac{4}{x-2}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$x^3 - 2x^2 = x^2(x - 2)$, so the quotient is $x^2$ with remainder $4$."
+   },
+   {
+    "stem": "What is the coefficient of $x^2$ in the expansion of $(x + 2)^5$?",
+    "choices": [
+     "$10$",
+     "$40$",
+     "$32$",
+     "$80$"
+    ],
+    "correctIndex": 3,
+    "explanation": "The $x^2$ term is $\\binom{5}{2}x^2(2)^3 = 10 \\cdot 8\\,x^2 = 80x^2$."
+   },
+   {
+    "stem": "What is the remainder when $p(x) = x^4 - 3x + 2$ is divided by $x + 1$?",
+    "choices": [
+     "$6$",
+     "$0$",
+     "$-2$",
+     "$4$"
+    ],
+    "correctIndex": 0,
+    "explanation": "By the remainder theorem, the remainder is $p(-1) = 1 + 3 + 2 = 6$."
+   },
+   {
+    "stem": "Which expression is equivalent to $\\dfrac{2x^2 + 5x - 3}{x + 3}$ for $x \\ne -3$?",
+    "choices": [
+     "$2x + 1$",
+     "$2x - 1$",
+     "$2x + 11 - \\dfrac{36}{x+3}$",
+     "$x - 1$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$2x^2 + 5x - 3 = (2x - 1)(x + 3)$, so the quotient is $2x - 1$."
+   },
+   {
+    "stem": "Which form of $r(x) = \\dfrac{x + 1}{x - 1}$ shows most directly that its graph has a horizontal asymptote at $y = 1$?",
+    "choices": [
+     "$\\dfrac{-x - 1}{1 - x}$",
+     "$(x + 1)(x - 1)^{-1}$",
+     "$\\dfrac{x^2 + 2x + 1}{x^2 - 1}$",
+     "$1 + \\dfrac{2}{x - 1}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "As $x \\to \\pm\\infty$, $\\dfrac{2}{x - 1} \\to 0$, so $r(x) \\to 1$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.12 Transformations of Functions",
+  "objectives": "Describe the effect of additive and multiplicative transformations on the graph of a function.\nFind images of points and the domain and range of transformed functions.\nWrite a transformed function from a description.",
+  "estimated_minutes": 45,
+  "content": "## Four basic transformations\nFor $g$ built from $f$:\n\n| Transformation | Effect on the graph |\n|---|---|\n| $g(x) = f(x) + k$ | vertical translation by $k$ |\n| $g(x) = f(x + h)$ | horizontal translation by $-h$ (left if $h > 0$) |\n| $g(x) = a\\,f(x)$ | vertical dilation by factor $\\lvert a \\rvert$; reflection over the $x$-axis if $a < 0$ |\n| $g(x) = f(bx)$ | horizontal dilation by factor $\\dfrac{1}{\\lvert b \\rvert}$; reflection over the $y$-axis if $b < 0$ |\n\n:::warning Horizontal changes feel backwards\n$f(x - 3)$ moves the graph **right** $3$. $f(2x)$ **compresses** the graph horizontally by a factor of $\\frac{1}{2}$: a zero at $x = 6$ moves to $x = 3$.\n:::\n\n## Images of points\n:::key\nIf $(x, y)$ is on the graph of $f$, then for $g(x) = a\\,f(b(x - h)) + k$ the image point is\n$$\\left(\\dfrac{x}{b} + h,\\; ay + k\\right)$$\n:::\n\n:::example Image of a point\n$(4, -3)$ is on the graph of $f$. Find the corresponding point on $g(x) = 3f(x + 1)$.\n:::solution\nHorizontal shift left $1$: $x = 3$. Vertical dilation by $3$: $y = -9$. The point is $(3, -9)$.\n:::\n:::\n\n## Domain and range\nVertical changes affect the **range**; horizontal changes affect the **domain**.\n\n:::example Range\nThe range of $f$ is $[-1, 4]$. Find the range of $g(x) = -2f(x) + 1$.\n:::solution\nMultiply by $-2$: $[-8, 2]$ (the order flips). Add $1$: $[-7, 3]$.\n:::\n:::\n",
+  "questions": [
+   {
+    "stem": "The graph of $g(x) = f(x - 3) + 2$ is obtained from the graph of $f$ by which transformation?",
+    "choices": [
+     "Shift left $3$ and up $2$",
+     "Shift right $3$ and up $2$",
+     "Shift right $3$ and down $2$",
+     "Shift left $2$ and up $3$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$f(x - 3)$ shifts right $3$; adding $2$ shifts up $2$."
+   },
+   {
+    "stem": "The function $f$ has a zero at $x = 6$. Let $g(x) = f(2x)$. Which must be a zero of $g$?",
+    "choices": [
+     "$x = 3$",
+     "$x = 12$",
+     "$x = 8$",
+     "$x = 4$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$g(3) = f(6) = 0$. A horizontal dilation by factor $\\frac{1}{2}$ moves $x = 6$ to $x = 3$."
+   },
+   {
+    "stem": "The range of $f$ is $[-1, 4]$. What is the range of $g(x) = -2f(x) + 1$?",
+    "choices": [
+     "$[-1, 9]$",
+     "$[-9, 1]$",
+     "$[3, -7]$",
+     "$[-7, 3]$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$-2$ times $[-1, 4]$ gives $[-8, 2]$; adding $1$ gives $[-7, 3]$."
+   },
+   {
+    "stem": "The point $(4, -3)$ is on the graph of $f$. Which point must be on the graph of $g(x) = 3f(x + 1)$?",
+    "choices": [
+     "$(5, -9)$",
+     "$(3, -9)$",
+     "$(3, -1)$",
+     "$(12, -2)$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$g(3) = 3f(4) = 3(-3) = -9$, so $(3, -9)$ is on the graph of $g$."
+   },
+   {
+    "stem": "Let $f(x) = x^2$ and $g(x) = (x + 4)^2 - 5$. Which describes the transformation from $f$ to $g$?",
+    "choices": [
+     "Right $4$, down $5$",
+     "Left $4$, up $5$",
+     "Left $4$, down $5$",
+     "Right $5$, down $4$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$f(x + 4)$ shifts left $4$; $-5$ shifts down $5$. The vertex moves from $(0, 0)$ to $(-4, -5)$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.13 Function Model Selection and Assumption Articulation",
+  "objectives": "Choose a function type (linear, quadratic, polynomial, rational or piecewise) that fits a data set or context.\nState the assumptions and limitations of a model.\nIdentify an appropriate domain for a model in context.",
+  "estimated_minutes": 40,
+  "content": "## Choosing a model\n:::key Clues in the data or situation\n| Clue | Model |\n|---|---|\n| roughly constant rate of change (equal first differences) | linear |\n| constant second differences; one maximum or minimum | quadratic |\n| several turning points; volume from three dimensions | higher-degree polynomial |\n| a quantity per unit that levels off; inverse variation | rational |\n| different rules on different intervals (tax brackets, phone plans) | piecewise |\n:::\n\n:::example Box from a sheet\nSquares of side $x$ cm are cut from the corners of a $20$ cm by $30$ cm sheet, and the sides are folded up to make an open box. Model its volume.\n:::solution\n$V(x) = x(20 - 2x)(30 - 2x)$, a **cubic**. Every length must be positive, so the domain is $0 < x < 10$.\n:::\n:::\n\n## Assumptions and limitations\nEvery model rests on assumptions. Saying them is part of the AP answer.\n- A projectile model $h(t) = -16t^2 + v_0t + h_0$ assumes there is no air resistance.\n- A model is trustworthy only on the domain where the data were collected. Using it far outside that domain is **extrapolation**.\n\n:::example Average cost\nProducing $n$ items costs $500 + 4n$ dollars, so the average cost per item is $C(n) = \\dfrac{500 + 4n}{n}$. What does the model say about large production runs?\n:::solution\nAs $n \\to \\infty$, $C(n) \\to 4$. The average cost approaches $4$ dollars per item, the cost of materials alone.\n:::\n:::\n\n:::warning Contextual domain\nRead the context for natural limits: time cannot be negative, a length must be positive, and a count must be a whole number.\n:::\n",
+  "questions": [
+   {
+    "stem": "Which type of function would best model the data?\n\n| $x$ | 1 | 2 | 3 | 4 | 5 |\n|---|---|---|---|---|---|\n| $y$ | 2.0 | 6.1 | 12.0 | 19.9 | 30.1 |",
+    "choices": [
+     "Linear",
+     "Rational",
+     "Quadratic",
+     "Piecewise-defined with two constant pieces"
+    ],
+    "correctIndex": 2,
+    "explanation": "First differences are about $4, 6, 8, 10$; second differences are about $2$, roughly constant, so a quadratic fits."
+   },
+   {
+    "stem": "A ball's height above the ground is modeled by $h(t) = -16t^2 + 48t + 4$ feet after $t$ seconds. Which assumption does this model make?",
+    "choices": [
+     "There is no air resistance.",
+     "The ball's speed is constant.",
+     "The ball never comes down.",
+     "The ball moves horizontally."
+    ],
+    "correctIndex": 0,
+    "explanation": "A quadratic height model comes from constant gravitational acceleration with no air resistance."
+   },
+   {
+    "stem": "Squares of side $x$ cm are cut from each corner of a $20$ cm by $30$ cm sheet to make an open box with volume $V(x) = x(20 - 2x)(30 - 2x)$. What is the appropriate domain of $V$ in this context?",
+    "choices": [
+     "$0 < x < 15$",
+     "$x > 0$",
+     "$0 \\le x \\le 30$",
+     "$0 < x < 10$"
+    ],
+    "correctIndex": 3,
+    "explanation": "The width $20 - 2x$ must be positive, so $x < 10$; and $x > 0$."
+   },
+   {
+    "stem": "A phone plan charges a flat fee for the first $2$ GB of data and then a fixed price per additional GB. Which type of model best represents the monthly cost as a function of data used?",
+    "choices": [
+     "Quadratic",
+     "Piecewise-defined",
+     "Rational",
+     "Cubic"
+    ],
+    "correctIndex": 1,
+    "explanation": "The cost follows one rule (constant) up to $2$ GB and another rule (linear) after that, so it is piecewise-defined."
+   },
+   {
+    "stem": "The average cost per item of producing $n$ items is $C(n) = \\dfrac{500 + 4n}{n}$ dollars. Which statement is supported by the model?",
+    "choices": [
+     "The average cost approaches $4$ dollars per item as production increases.",
+     "The average cost increases without bound.",
+     "The average cost approaches $500$ dollars per item.",
+     "The average cost is the same for every $n$."
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\lim_{n\\to\\infty} \\dfrac{500 + 4n}{n} = 4$: the fixed cost of $500$ is spread over more and more items."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Polynomial and Rational Functions",
+  "title": "1.14 Function Model Construction and Application",
+  "objectives": "Construct linear, quadratic, polynomial, rational and piecewise models from data or a context.\nUse a model to answer questions and make predictions.\nRecognise when a prediction is reliable.",
+  "estimated_minutes": 45,
+  "content": "## Building a model from points\n:::example Quadratic through three points\nFind the quadratic through $(0, 2)$, $(1, 5)$ and $(2, 12)$.\n:::solution\nLet $f(x) = ax^2 + bx + c$. From $(0, 2)$: $c = 2$.\nFrom $(1, 5)$: $a + b = 3$. From $(2, 12)$: $4a + 2b = 10$, so $2a + b = 5$.\nSubtracting: $a = 2$, $b = 1$. So $f(x) = 2x^2 + x + 2$.\n:::\n:::\n\nOn the calculator section, you may also use **regression** (linear, quadratic or cubic) to build a model from data.\n\n## Building a model from a context\n:::example Maximum area\nA rectangle has perimeter $40$ m. Write its area as a function of its width and find the maximum area.\n:::solution\nLength $= 20 - w$, so $A(w) = w(20 - w)$. The vertex is halfway between the zeros $0$ and $20$, at $w = 10$. Maximum area $= 100$ m².\n:::\n:::\n\n## Piecewise models\nA piecewise function uses different rules on different intervals. To make it continuous at a boundary, the pieces must give the same value there.\n\n:::example Continuity at the boundary\n$f(x) = 2x + 1$ for $x < 3$ and $f(x) = x^2 - k$ for $x \\ge 3$. Find $k$ so that $f$ is continuous.\n:::solution\nAt $x = 3$: $2(3) + 1 = 7$ and $9 - k$. Setting $9 - k = 7$ gives $k = 2$.\n:::\n:::\n\n## Using a model wisely\n:::warning\n- Answer the question asked, with units.\n- Predictions **inside** the data range (interpolation) are more reliable than predictions **far outside** it (extrapolation).\n:::\n",
+  "questions": [
+   {
+    "stem": "Which quadratic function passes through the points $(0, 2)$, $(1, 5)$ and $(2, 12)$?",
+    "choices": [
+     "$f(x) = 3x^2 + 2$",
+     "$f(x) = x^2 + 2x + 2$",
+     "$f(x) = 2x^2 + x + 2$",
+     "$f(x) = 2x^2 + 3x$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$c = 2$, $a + b = 3$, and $4a + 2b = 10$ give $a = 2$, $b = 1$. Check: $f(2) = 8 + 2 + 2 = 12$. ✓"
+   },
+   {
+    "stem": "A rectangle has a perimeter of $40$ meters. What is the greatest possible area of the rectangle?",
+    "choices": [
+     "$100$ m²",
+     "$400$ m²",
+     "$96$ m²",
+     "$200$ m²"
+    ],
+    "correctIndex": 0,
+    "explanation": "$A(w) = w(20 - w)$ has its maximum at $w = 10$, giving $A = 100$ m²."
+   },
+   {
+    "stem": "A company's average cost per item is $C(n) = \\dfrac{1200 + 15n}{n}$ dollars for $n$ items. For what number of items is the average cost $18$ dollars per item?",
+    "choices": [
+     "$80$",
+     "$400$",
+     "$1200$",
+     "$240$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\dfrac{1200 + 15n}{n} = 18$ gives $1200 + 15n = 18n$, so $n = 400$."
+   },
+   {
+    "stem": "The function $f$ is defined by $f(x) = 2x + 1$ for $x < 3$ and $f(x) = x^2 - k$ for $x \\ge 3$. For what value of $k$ is $f$ continuous at $x = 3$?",
+    "choices": [
+     "$-2$",
+     "$7$",
+     "$16$",
+     "$2$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Both pieces must equal the same value at $x = 3$: $9 - k = 7$, so $k = 2$."
+   },
+   {
+    "stem": "A cubic model was built from data collected for $0 \\le x \\le 10$. Why should a prediction at $x = 50$ be treated with caution?",
+    "choices": [
+     "Cubic functions are undefined for large $x$.",
+     "The prediction is an extrapolation far outside the data used to build the model.",
+     "The model's average rate of change is constant.",
+     "A cubic always predicts negative values for large $x$."
+    ],
+    "correctIndex": 1,
+    "explanation": "The data give no evidence about how the quantity behaves at $x = 50$; the model's end behavior may not match reality."
+   }
+  ]
+ }
+]

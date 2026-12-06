@@ -1,0 +1,898 @@
+[
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.1 Parametric Functions",
+  "objectives": "Evaluate parametric functions and describe the curve they trace.\nDescribe the direction of motion as the parameter increases.\nEliminate the parameter to find a rectangular equation.",
+  "estimated_minutes": 35,
+  "content": "## What is a parametric function?\n:::key\nA **parametric function** gives both coordinates in terms of a third variable, the **parameter** $t$:\n$$f(t) = \\big(x(t), y(t)\\big)$$\nAs $t$ increases, the point $(x(t), y(t))$ traces a curve in the plane, in a particular **direction**.\n:::\n\n:::example Evaluate\nFor $x(t) = t + 1$ and $y(t) = t^2$, the point at $t = 2$ is $(3, 4)$.\n:::\n:::\n\n## Direction of motion\n- If $x(t)$ is increasing, the point moves **right**; if decreasing, **left**.\n- If $y(t)$ is increasing, the point moves **up**; if decreasing, **down**.\n\nFor $x(t) = 3 - t$, as $t$ increases the point moves left.\n\n## Eliminating the parameter\nSolve one equation for $t$ and substitute into the other.\n\n:::example A line\n$x = 2t$, $y = t - 3$. Then $t = \\frac{x}{2}$, so $y = \\dfrac{x}{2} - 3$.\n:::\n:::\n\n:::example A circle\n$x = \\cos t$, $y = \\sin t$ for $0 \\le t \\le 2\\pi$. Since $\\cos^2 t + \\sin^2 t = 1$, the curve is $x^2 + y^2 = 1$, traced once **counterclockwise** from $(1, 0)$.\n:::\n:::\n\n:::tip\nA parametric curve carries more information than its rectangular equation: it shows **where** the point is at each time and **which way** it moves.\n:::\n",
+  "questions": [
+   {
+    "stem": "A parametric function is given by $x(t) = t + 1$ and $y(t) = t^2$. What point corresponds to $t = 2$?",
+    "choices": [
+     "$(2, 4)$",
+     "$(3, 2)$",
+     "$(4, 3)$",
+     "$(3, 4)$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$x(2) = 3$ and $y(2) = 4$."
+   },
+   {
+    "stem": "Which rectangular equation describes the curve $x = 2t$, $y = t - 3$?",
+    "choices": [
+     "$y = \\dfrac{x}{2} - 3$",
+     "$y = 2x - 3$",
+     "$y = \\dfrac{x - 3}{2}$",
+     "$y = 2x + 6$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$t = \\frac{x}{2}$, so $y = \\frac{x}{2} - 3$."
+   },
+   {
+    "stem": "Which describes the curve $x = \\cos t$, $y = \\sin t$ for $0 \\le t \\le 2\\pi$?",
+    "choices": [
+     "A unit circle traced clockwise",
+     "A line segment",
+     "A unit circle traced counterclockwise",
+     "A parabola"
+    ],
+    "correctIndex": 2,
+    "explanation": "$x^2 + y^2 = 1$, starting at $(1, 0)$ and moving counterclockwise as $t$ increases."
+   },
+   {
+    "stem": "For $x(t) = t^2$ and $y(t) = t^3$, what point corresponds to $t = -1$?",
+    "choices": [
+     "$(-1, -1)$",
+     "$(1, -1)$",
+     "$(1, 1)$",
+     "$(-1, 1)$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$x(-1) = 1$ and $y(-1) = -1$."
+   },
+   {
+    "stem": "A particle has $x(t) = 3 - t$. As $t$ increases, how does the particle move horizontally?",
+    "choices": [
+     "It moves to the right.",
+     "It does not move horizontally.",
+     "It moves to the left.",
+     "It moves right, then left."
+    ],
+    "correctIndex": 2,
+    "explanation": "$x(t)$ decreases as $t$ increases, so the particle moves left."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.2 Parametric Functions Modeling Planar Motion",
+  "objectives": "Use parametric functions to model the position of a particle moving in a plane.\nDetermine when a particle moves left, right, up or down.\nFind extreme positions of a particle.",
+  "estimated_minutes": 40,
+  "content": "## Position in the plane\nA particle's position at time $t$ is $\\big(x(t), y(t)\\big)$. Each coordinate function can be analysed on its own.\n\n:::key\n- $x(t)$ increasing: moving **right**; $x(t)$ decreasing: moving **left**.\n- $y(t)$ increasing: moving **up**; $y(t)$ decreasing: moving **down**.\n- A change in direction horizontally happens where $x(t)$ has a local extremum.\n:::\n\n:::example Moving left\n$x(t) = t^2 - 4t$, $y(t) = t + 1$ for $0 \\le t \\le 5$. When is the particle moving left?\n:::solution\n$x(t) = (t - 2)^2 - 4$ decreases for $0 < t < 2$ and increases after. The particle moves left for $0 < t < 2$, while always moving up.\n:::\n:::\n\n:::example Highest point\n$x(t) = 3t$, $y(t) = -t^2 + 6t$. Find the highest point.\n:::solution\n$y(t)$ is a downward parabola with vertex at $t = 3$: $y(3) = 9$, $x(3) = 9$. The highest point is $(9, 9)$.\n:::\n:::\n\n## Circular motion\n$x(t) = 2\\cos t$, $y(t) = 2\\sin t$ moves around a circle of radius $2$. At $t = \\frac{\\pi}{2}$ the particle is at $(0, 2)$.\n\n:::tip Combine the components\nIf $x(t)$ is decreasing and $y(t)$ is increasing, the particle moves up and to the left.\n:::\n",
+  "questions": [
+   {
+    "stem": "A particle moves with $x(t) = t^2 - 4t$ and $y(t) = t + 1$ for $0 \\le t \\le 5$. On which interval is the particle moving to the left?",
+    "choices": [
+     "$2 < t < 5$",
+     "$0 < t < 2$",
+     "$0 < t < 4$",
+     "It never moves to the left."
+    ],
+    "correctIndex": 1,
+    "explanation": "$x(t) = (t - 2)^2 - 4$ decreases for $0 < t < 2$."
+   },
+   {
+    "stem": "A particle moves with $x(t) = 3t$ and $y(t) = -t^2 + 6t$. What is the highest point the particle reaches?",
+    "choices": [
+     "$(3, 9)$",
+     "$(9, 3)$",
+     "$(6, 0)$",
+     "$(9, 9)$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$y$ is greatest at $t = 3$, where $y = 9$ and $x = 9$."
+   },
+   {
+    "stem": "A particle moves with $x(t) = 2\\cos t$ and $y(t) = 2\\sin t$. Where is the particle at $t = \\dfrac{\\pi}{2}$?",
+    "choices": [
+     "$(0, 2)$",
+     "$(2, 0)$",
+     "$(-2, 0)$",
+     "$(0, -2)$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$x = 2\\cos\\frac{\\pi}{2} = 0$ and $y = 2\\sin\\frac{\\pi}{2} = 2$."
+   },
+   {
+    "stem": "A particle moves along the $x$-direction according to $x(t) = t^3 - 3t$ for $t \\ge 0$. At what time does it change horizontal direction?",
+    "choices": [
+     "$t = 0$",
+     "$t = \\sqrt{3}$",
+     "$t = 1$",
+     "$t = 3$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$x$ decreases from $x(0) = 0$ to $x(1) = -2$, then increases ($x(2) = 2$). The local minimum at $t = 1$ is where it turns."
+   },
+   {
+    "stem": "On an interval, $x(t)$ is decreasing and $y(t)$ is increasing. Which describes the motion of the particle?",
+    "choices": [
+     "Up and to the right",
+     "Down and to the left",
+     "Down and to the right",
+     "Up and to the left"
+    ],
+    "correctIndex": 3,
+    "explanation": "Decreasing $x$ means left; increasing $y$ means up."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.3 Parametric Functions and Rates of Change",
+  "objectives": "Compute average rates of change of x(t) and y(t) with respect to t.\nCompute the average rate of change of y with respect to x for a parametric curve.\nInterpret these rates in context.",
+  "estimated_minutes": 40,
+  "content": "## Rates for each component\n:::key\nOn $[t_1, t_2]$:\n- Average rate of change of $x$: $\\dfrac{x(t_2) - x(t_1)}{t_2 - t_1}$\n- Average rate of change of $y$: $\\dfrac{y(t_2) - y(t_1)}{t_2 - t_1}$\n- Average rate of change of $y$ **with respect to $x$** (slope of the secant line on the curve):\n$$\\dfrac{y(t_2) - y(t_1)}{x(t_2) - x(t_1)} = \\dfrac{\\Delta y / \\Delta t}{\\Delta x / \\Delta t}$$\n:::\n\n:::example Secant slope\n$x(t) = t^2$, $y(t) = 3t + 1$ on $[1, 3]$.\n:::solution\n$\\Delta x = 9 - 1 = 8$ and $\\Delta y = 10 - 4 = 6$. Slope $= \\dfrac{6}{8} = \\dfrac{3}{4}$.\n:::\n:::\n\n:::example From the component rates\nOver an interval, $\\dfrac{\\Delta x}{\\Delta t} = -2$ and $\\dfrac{\\Delta y}{\\Delta t} = 6$. Then $\\dfrac{\\Delta y}{\\Delta x} = \\dfrac{6}{-2} = -3$.\n:::\n:::\n\n## Linear parametric functions\nIf $x(t)$ and $y(t)$ are both linear in $t$, the curve is a line, and its slope is $\\dfrac{\\text{rate of } y}{\\text{rate of } x}$. For $x = 2t + 1$, $y = 4t - 3$ the slope is $\\frac{4}{2} = 2$.\n\n:::tip\nThe rate of change of $y$ with respect to $t$ (per unit time) is not the same as with respect to $x$ (slope on the graph).\n:::\n",
+  "questions": [
+   {
+    "stem": "For $x(t) = t^2$ and $y(t) = 3t + 1$, what is the average rate of change of $y$ with respect to $x$ on $1 \\le t \\le 3$?",
+    "choices": [
+     "$3$",
+     "$\\dfrac{4}{3}$",
+     "$\\dfrac{3}{4}$",
+     "$6$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$\\Delta x = 9 - 1 = 8$ and $\\Delta y = 10 - 4 = 6$, so $\\dfrac{6}{8} = \\dfrac{3}{4}$."
+   },
+   {
+    "stem": "For $y(t) = t^3$, what is the average rate of change of $y$ with respect to $t$ on $0 \\le t \\le 2$?",
+    "choices": [
+     "$4$",
+     "$8$",
+     "$2$",
+     "$12$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\dfrac{8 - 0}{2 - 0} = 4$."
+   },
+   {
+    "stem": "What is the slope of the path traced by $x(t) = 2t + 1$, $y(t) = 4t - 3$?",
+    "choices": [
+     "$\\dfrac{1}{2}$",
+     "$4$",
+     "$-3$",
+     "$2$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Both are linear: $y$ changes $4$ for each $2$ change in $x$, so the slope is $2$."
+   },
+   {
+    "stem": "Over an interval, $x(t)$ has average rate of change $-2$ and $y(t)$ has average rate of change $6$. What is the average rate of change of $y$ with respect to $x$ over that interval?",
+    "choices": [
+     "$-12$",
+     "$-3$",
+     "$3$",
+     "$4$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\dfrac{\\Delta y}{\\Delta x} = \\dfrac{6}{-2} = -3$."
+   },
+   {
+    "stem": "A particle is at $(1, 4)$ when $t = 0$ and at $(5, -2)$ when $t = 2$. What is the average rate of change of $y$ with respect to $x$ over this time?",
+    "choices": [
+     "$-\\dfrac{3}{2}$",
+     "$-3$",
+     "$-\\dfrac{2}{3}$",
+     "$2$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\dfrac{-2 - 4}{5 - 1} = -\\dfrac{6}{4} = -\\dfrac{3}{2}$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.4 Parametrically Defined Circles and Lines",
+  "objectives": "Write parametric equations for a circle with a given centre and radius.\nWrite parametric equations for a line segment between two points.\nDetermine the starting point, direction and speed of traversal.",
+  "estimated_minutes": 35,
+  "content": "## Circles\n:::key\n$$x(t) = h + r\\cos t, \\qquad y(t) = k + r\\sin t, \\qquad 0 \\le t \\le 2\\pi$$\ntraces the circle with centre $(h, k)$ and radius $r$ once **counterclockwise**, starting at $(h + r, k)$.\n:::\n\n- $x = 4\\cos t$, $y = 4\\sin t$: half of the circle is traced in $t = \\pi$ units.\n- Swapping sine and cosine, $x = 5\\sin t$, $y = 5\\cos t$, starts at $(0, 5)$ and goes **clockwise**.\n\n## Lines and line segments\n:::key\nThe segment from $(x_1, y_1)$ to $(x_2, y_2)$:\n$$x(t) = x_1 + (x_2 - x_1)t, \\qquad y(t) = y_1 + (y_2 - y_1)t, \\qquad 0 \\le t \\le 1$$\nAllowing all real $t$ gives the whole line.\n:::\n\n:::example Segment\nFrom $(1, 2)$ to $(7, 5)$: $x = 1 + 6t$, $y = 2 + 3t$. At $t = \\frac{1}{3}$ the point is $(3, 3)$, one third of the way along.\n:::\n:::\n\n:::example Slope of a parametric line\n$x = 3 - 2t$, $y = 1 + 4t$: the slope is $\\dfrac{4}{-2} = -2$.\n:::\n:::\n",
+  "questions": [
+   {
+    "stem": "Which parametric equations describe the circle with centre $(2, -1)$ and radius $3$?",
+    "choices": [
+     "$x = 3 + 2\\cos t,\\; y = 3 - \\sin t$",
+     "$x = 2 + 3\\cos t,\\; y = -1 + 3\\sin t$",
+     "$x = 2 + 9\\cos t,\\; y = -1 + 9\\sin t$",
+     "$x = -2 + 3\\cos t,\\; y = 1 + 3\\sin t$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Use $x = h + r\\cos t$, $y = k + r\\sin t$ with $(h, k) = (2, -1)$ and $r = 3$."
+   },
+   {
+    "stem": "The segment from $(1, 2)$ to $(7, 5)$ is given by $x = 1 + 6t$, $y = 2 + 3t$ for $0 \\le t \\le 1$. What point corresponds to $t = \\dfrac{1}{3}$?",
+    "choices": [
+     "$(3, 3)$",
+     "$(2, 3)$",
+     "$(3, 2)$",
+     "$(4, 3.5)$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$x = 1 + 2 = 3$ and $y = 2 + 1 = 3$."
+   },
+   {
+    "stem": "A particle moves on $x = 4\\cos t$, $y = 4\\sin t$ starting at $t = 0$. For what value of $t$ does it first reach $(-4, 0)$?",
+    "choices": [
+     "$\\dfrac{\\pi}{2}$",
+     "$2\\pi$",
+     "$4$",
+     "$\\pi$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\cos t = -1$ and $\\sin t = 0$ first when $t = \\pi$, after half a revolution."
+   },
+   {
+    "stem": "Which describes the motion given by $x = 5\\sin t$, $y = 5\\cos t$ for $0 \\le t \\le 2\\pi$?",
+    "choices": [
+     "It starts at $(5, 0)$ and moves counterclockwise.",
+     "It starts at $(0, 5)$ and moves counterclockwise.",
+     "It starts at $(0, 5)$ and moves clockwise.",
+     "It starts at $(5, 0)$ and moves clockwise."
+    ],
+    "correctIndex": 2,
+    "explanation": "At $t = 0$ the point is $(0, 5)$. Just after, $x > 0$ and $y < 5$: it moves right and down, which is clockwise."
+   },
+   {
+    "stem": "What is the slope of the line given by $x = 3 - 2t$, $y = 1 + 4t$?",
+    "choices": [
+     "$-2$",
+     "$2$",
+     "$-\\dfrac{1}{2}$",
+     "$4$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\dfrac{\\Delta y}{\\Delta x} = \\dfrac{4}{-2} = -2$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.5 Implicitly Defined Functions",
+  "objectives": "Determine whether a point lies on an implicitly defined curve.\nRewrite implicit relations as one or more explicit functions.\nRecognise when an implicit relation does not define y as a function of x.",
+  "estimated_minutes": 35,
+  "content": "## Implicit relations\nAn **implicitly defined** relation is an equation in $x$ and $y$ that is not solved for $y$, such as\n$$x^2 + y^2 = 25 \\qquad xy = 12 \\qquad x^2 + 4y^2 = 20$$\nIts graph is the set of all points $(x, y)$ that make the equation true.\n\n:::example Testing a point\nIs $(4, 1)$ on $x^2 + 4y^2 = 20$?\n:::solution\n$16 + 4 = 20$ ✓. Yes.\n:::\n:::\n\n## Explicit pieces\nSometimes we can solve for $y$:\n- $xy = 12 \\Rightarrow y = \\dfrac{12}{x}$ (one function).\n- $y^2 - x = 4 \\Rightarrow y = \\pm\\sqrt{x + 4}$ (two functions: an upper and a lower half).\n\n:::key\nIf some $x$-value gives **more than one** $y$-value, the relation does not define $y$ as a single function of $x$. On $x^2 + y^2 = 25$, the input $x = 3$ gives $y = 4$ and $y = -4$.\n:::\n\n:::example Two outputs\nOn $x^2 - y^2 = 9$, at $x = 5$: $y^2 = 16$, so $y = \\pm 4$.\n:::\n:::\n\n:::tip\nImplicit relations describe shapes such as circles and conic sections (Topic 4.6) that are not graphs of a single function.\n:::\n",
+  "questions": [
+   {
+    "stem": "Which point lies on the graph of $x^2 + 4y^2 = 20$?",
+    "choices": [
+     "$(2, 2)$",
+     "$(4, 2)$",
+     "$(4, 1)$",
+     "$(1, 4)$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$4^2 + 4(1)^2 = 16 + 4 = 20$."
+   },
+   {
+    "stem": "Which explicit function is equivalent to the relation $xy = 12$?",
+    "choices": [
+     "$y = \\dfrac{12}{x}$",
+     "$y = 12x$",
+     "$y = 12 - x$",
+     "$y = \\dfrac{x}{12}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Divide both sides by $x$ (with $x \\ne 0$)."
+   },
+   {
+    "stem": "For the relation $x^2 + y^2 = 25$, how many values of $y$ correspond to $x = 3$?",
+    "choices": [
+     "None",
+     "One",
+     "Three",
+     "Two"
+    ],
+    "correctIndex": 3,
+    "explanation": "$y^2 = 16$ gives $y = 4$ and $y = -4$, so this relation is not a single function of $x$."
+   },
+   {
+    "stem": "Which pair of functions together make up the graph of $y^2 - x = 4$?",
+    "choices": [
+     "$y = x + 4$ and $y = -x - 4$",
+     "$y = \\sqrt{x + 4}$ and $y = -\\sqrt{x + 4}$",
+     "$y = \\sqrt{x} + 2$ and $y = \\sqrt{x} - 2$",
+     "$y = (x + 4)^2$ and $y = -(x+4)^2$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$y^2 = x + 4$, so $y = \\pm\\sqrt{x + 4}$."
+   },
+   {
+    "stem": "For the relation $x^2 - y^2 = 9$, what are the values of $y$ when $x = 5$?",
+    "choices": [
+     "$y = \\pm 4$",
+     "$y = 4$ only",
+     "$y = \\pm 16$",
+     "$y = \\pm\\sqrt{34}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$25 - y^2 = 9$ gives $y^2 = 16$, so $y = \\pm 4$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.6 Conic Sections",
+  "objectives": "Identify parabolas, ellipses and hyperbolas from their equations.\nFind the centre, vertices, axes and orientation of a conic in standard form.",
+  "estimated_minutes": 45,
+  "content": "## The three conics\n:::key Standard forms\n- **Parabola**: $y - k = a(x - h)^2$ (opens up or down) or $x - h = a(y - k)^2$ (opens left or right). Vertex $(h, k)$.\n- **Ellipse**: $\\dfrac{(x - h)^2}{a^2} + \\dfrac{(y - k)^2}{b^2} = 1$. Centre $(h, k)$; horizontal axis length $2a$, vertical axis length $2b$.\n- **Hyperbola**: $\\dfrac{(x - h)^2}{a^2} - \\dfrac{(y - k)^2}{b^2} = 1$ opens left and right, with vertices $(h \\pm a, k)$. With the $y$-term positive instead, it opens up and down.\n:::\n\n:::example Ellipse\n$\\dfrac{(x - 1)^2}{9} + \\dfrac{(y + 2)^2}{4} = 1$: centre $(1, -2)$, $a = 3$, $b = 2$. The major axis is horizontal with length $6$.\n:::\n:::\n\n:::example Hyperbola\n$\\dfrac{x^2}{16} - \\dfrac{y^2}{9} = 1$: centre $(0, 0)$, vertices $(\\pm 4, 0)$, opens left and right.\n:::\n:::\n\n## Classifying from an equation\nWith both $x^2$ and $y^2$ present (and no $xy$ term):\n- **Same** signs: ellipse (a circle if the coefficients are equal).\n- **Opposite** signs: hyperbola.\n- Only **one** variable squared: parabola.\n\n$4x^2 + 9y^2 = 36$ has both squares with the same sign, so it is an ellipse: dividing by $36$ gives $\\frac{x^2}{9} + \\frac{y^2}{4} = 1$.\n\n:::tip\n$x = y^2$ is a parabola that opens **right**: $x$ is never negative.\n:::\n",
+  "questions": [
+   {
+    "stem": "Which describes the graph of $\\dfrac{(x - 1)^2}{9} + \\dfrac{(y + 2)^2}{4} = 1$?",
+    "choices": [
+     "An ellipse centred at $(-1, 2)$ with a vertical major axis",
+     "A hyperbola centred at $(1, -2)$",
+     "An ellipse centred at $(1, -2)$ with a horizontal major axis of length $6$",
+     "An ellipse centred at $(1, -2)$ with a horizontal major axis of length $9$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Centre $(1, -2)$; $a = 3$ under the $x$-term is larger than $b = 2$, so the major axis is horizontal, with length $2a = 6$."
+   },
+   {
+    "stem": "What are the vertices of the hyperbola $\\dfrac{x^2}{16} - \\dfrac{y^2}{9} = 1$?",
+    "choices": [
+     "$(0, \\pm 3)$",
+     "$(\\pm 4, 0)$",
+     "$(\\pm 16, 0)$",
+     "$(\\pm 5, 0)$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The $x$-term is positive, so the hyperbola opens left and right with vertices at $(\\pm a, 0) = (\\pm 4, 0)$."
+   },
+   {
+    "stem": "What is the vertex of the parabola $y = (x - 3)^2 + 1$?",
+    "choices": [
+     "$(3, 1)$",
+     "$(-3, 1)$",
+     "$(1, 3)$",
+     "$(3, -1)$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$y - 1 = (x - 3)^2$ has vertex $(h, k) = (3, 1)$."
+   },
+   {
+    "stem": "Which conic section is the graph of $4x^2 + 9y^2 = 36$?",
+    "choices": [
+     "A parabola",
+     "A hyperbola",
+     "A circle",
+     "An ellipse"
+    ],
+    "correctIndex": 3,
+    "explanation": "Both squared terms have the same sign and different coefficients: $\\frac{x^2}{9} + \\frac{y^2}{4} = 1$."
+   },
+   {
+    "stem": "Which describes the graph of $x = y^2$?",
+    "choices": [
+     "A parabola that opens up",
+     "A parabola that opens right",
+     "A parabola that opens left",
+     "A hyperbola"
+    ],
+    "correctIndex": 1,
+    "explanation": "Only $y$ is squared, and $x = y^2 \\ge 0$, so the parabola opens to the right."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.7 Parametrization of Implicitly Defined Functions",
+  "objectives": "Write parametric equations for curves defined implicitly, including ellipses and hyperbolas.\nConvert parametric equations back to an implicit equation.\nDescribe the portion of a curve traced on a given parameter interval.",
+  "estimated_minutes": 40,
+  "content": "## Graphs of functions\nAny function $y = f(x)$ can be parametrized as $x(t) = t$, $y(t) = f(t)$. For example, $y = x^2 - 1$ becomes $x = t$, $y = t^2 - 1$.\n\n## Ellipses\n:::key\n$\\dfrac{(x - h)^2}{a^2} + \\dfrac{(y - k)^2}{b^2} = 1$ is traced counterclockwise by\n$$x = h + a\\cos t, \\qquad y = k + b\\sin t, \\qquad 0 \\le t \\le 2\\pi$$\n:::\nSo $\\dfrac{x^2}{25} + \\dfrac{y^2}{9} = 1$ is $x = 5\\cos t$, $y = 3\\sin t$.\n\n:::example Back to implicit form\n$x = 2 + \\cos t$, $y = -1 + 3\\sin t$. Then $\\cos t = x - 2$ and $\\sin t = \\dfrac{y + 1}{3}$, so\n$$(x - 2)^2 + \\dfrac{(y + 1)^2}{9} = 1$$\n:::\n:::\n\n## Hyperbolas\n:::key\nUsing $\\sec^2 t - \\tan^2 t = 1$: $x = a\\sec t$, $y = b\\tan t$ traces the hyperbola $\\dfrac{x^2}{a^2} - \\dfrac{y^2}{b^2} = 1$.\n:::\n$x = \\sec t$, $y = \\tan t$ gives $x^2 - y^2 = 1$.\n\n## Part of a curve\nThe interval of $t$ decides which part is drawn: $x = 3\\cos t$, $y = 3\\sin t$ for $0 \\le t \\le \\pi$ traces only the **upper half** of the circle $x^2 + y^2 = 9$, because $\\sin t \\ge 0$ there.\n",
+  "questions": [
+   {
+    "stem": "Which parametric equations trace the ellipse $\\dfrac{x^2}{25} + \\dfrac{y^2}{9} = 1$?",
+    "choices": [
+     "$x = 25\\cos t,\\; y = 9\\sin t$",
+     "$x = 3\\cos t,\\; y = 5\\sin t$",
+     "$x = 5\\cos t,\\; y = 3\\sin t$",
+     "$x = 5\\sin t,\\; y = 5\\cos t$"
+    ],
+    "correctIndex": 2,
+    "explanation": "With $a = 5$ and $b = 3$, $\\left(\\frac{x}{5}\\right)^2 + \\left(\\frac{y}{3}\\right)^2 = \\cos^2 t + \\sin^2 t = 1$."
+   },
+   {
+    "stem": "Which is a parametrization of $y = x^2 - 1$?",
+    "choices": [
+     "$x = t,\\; y = t^2 - 1$",
+     "$x = t^2,\\; y = t - 1$",
+     "$x = t - 1,\\; y = t^2$",
+     "$x = \\cos t,\\; y = \\sin^2 t$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Let $x = t$; then $y = t^2 - 1$."
+   },
+   {
+    "stem": "Which equation describes the curve $x = 2 + \\cos t$, $y = -1 + 3\\sin t$?",
+    "choices": [
+     "$(x + 2)^2 + \\dfrac{(y - 1)^2}{9} = 1$",
+     "$(x - 2)^2 + (y + 1)^2 = 9$",
+     "$\\dfrac{(x - 2)^2}{9} + (y + 1)^2 = 1$",
+     "$(x - 2)^2 + \\dfrac{(y + 1)^2}{9} = 1$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\cos t = x - 2$ and $\\sin t = \\frac{y + 1}{3}$; then use $\\cos^2 t + \\sin^2 t = 1$."
+   },
+   {
+    "stem": "Which equation describes the curve $x = \\sec t$, $y = \\tan t$?",
+    "choices": [
+     "$x^2 + y^2 = 1$",
+     "$x^2 - y^2 = 1$",
+     "$y^2 - x^2 = 1$",
+     "$y = x$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\sec^2 t - \\tan^2 t = 1$, so $x^2 - y^2 = 1$, a hyperbola."
+   },
+   {
+    "stem": "Which part of the circle $x^2 + y^2 = 9$ is traced by $x = 3\\cos t$, $y = 3\\sin t$ for $0 \\le t \\le \\pi$?",
+    "choices": [
+     "The right half",
+     "The whole circle",
+     "The upper half",
+     "The lower half"
+    ],
+    "correctIndex": 2,
+    "explanation": "$\\sin t \\ge 0$ for $0 \\le t \\le \\pi$, so $y \\ge 0$: the upper half, from $(3, 0)$ to $(-3, 0)$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.8 Vectors",
+  "objectives": "Represent vectors with components and find their magnitude and direction.\nAdd vectors, multiply them by scalars, and find unit vectors.\nUse the dot product to find angles and test for perpendicularity.",
+  "estimated_minutes": 45,
+  "content": "## Vectors and components\nA **vector** has a magnitude (length) and a direction. In component form, $\\vec{v} = \\langle a, b \\rangle$.\n\n:::key\n- The vector from $P(x_1, y_1)$ to $Q(x_2, y_2)$ is $\\langle x_2 - x_1,\\; y_2 - y_1 \\rangle$.\n- Magnitude: $\\lVert \\vec{v} \\rVert = \\sqrt{a^2 + b^2}$.\n- Direction angle $\\theta$: $\\vec{v} = \\langle \\lVert\\vec{v}\\rVert\\cos\\theta,\\; \\lVert\\vec{v}\\rVert\\sin\\theta \\rangle$.\n:::\n\n## Operations\n- Addition: $\\langle a, b \\rangle + \\langle c, d \\rangle = \\langle a + c, b + d \\rangle$ (tip-to-tail).\n- Scalar multiplication: $k\\langle a, b \\rangle = \\langle ka, kb \\rangle$.\n- **Unit vector** in the direction of $\\vec{v}$: $\\dfrac{\\vec{v}}{\\lVert \\vec{v} \\rVert}$.\n\n:::example\nFor $\\vec{u} = \\langle 2, 1 \\rangle$ and $\\vec{v} = \\langle -1, 4 \\rangle$: $2\\vec{u} - \\vec{v} = \\langle 4 + 1, 2 - 4 \\rangle = \\langle 5, -2 \\rangle$.\nThe unit vector in the direction of $\\langle 6, 8 \\rangle$ is $\\frac{1}{10}\\langle 6, 8 \\rangle = \\langle 0.6, 0.8 \\rangle$.\n:::\n:::\n\n## Dot product\n:::key\n$$\\langle a, b \\rangle \\cdot \\langle c, d \\rangle = ac + bd = \\lVert \\vec{u} \\rVert\\,\\lVert \\vec{v} \\rVert\\cos\\theta$$\nwhere $\\theta$ is the angle between the vectors. If the dot product is $0$, the vectors are **perpendicular**.\n:::\n\n$\\langle 1, 2 \\rangle \\cdot \\langle 4, -2 \\rangle = 4 - 4 = 0$, so they are perpendicular.\n",
+  "questions": [
+   {
+    "stem": "What is the magnitude of $\\vec{v} = \\langle 3, -4 \\rangle$?",
+    "choices": [
+     "$1$",
+     "$7$",
+     "$25$",
+     "$5$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\sqrt{9 + 16} = 5$."
+   },
+   {
+    "stem": "Let $\\vec{u} = \\langle 2, 1 \\rangle$ and $\\vec{v} = \\langle -1, 4 \\rangle$. What is $2\\vec{u} - \\vec{v}$?",
+    "choices": [
+     "$\\langle 5, -2 \\rangle$",
+     "$\\langle 3, 6 \\rangle$",
+     "$\\langle 5, 6 \\rangle$",
+     "$\\langle 3, -2 \\rangle$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$2\\vec{u} = \\langle 4, 2 \\rangle$, and $\\langle 4, 2 \\rangle - \\langle -1, 4 \\rangle = \\langle 5, -2 \\rangle$."
+   },
+   {
+    "stem": "What is the unit vector in the direction of $\\langle 6, 8 \\rangle$?",
+    "choices": [
+     "$\\langle 6, 8 \\rangle$",
+     "$\\langle 0.6, 0.8 \\rangle$",
+     "$\\langle 0.75, 1 \\rangle$",
+     "$\\langle 1, 1 \\rangle$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\lVert\\langle 6, 8\\rangle\\rVert = 10$, so the unit vector is $\\langle 0.6, 0.8 \\rangle$."
+   },
+   {
+    "stem": "What is the dot product $\\langle 1, 2 \\rangle \\cdot \\langle 4, -2 \\rangle$, and what does it show?",
+    "choices": [
+     "$8$; the vectors are parallel.",
+     "$\\langle 4, -4 \\rangle$; the vectors are perpendicular.",
+     "$0$; the vectors are perpendicular.",
+     "$0$; the vectors are parallel."
+    ],
+    "correctIndex": 2,
+    "explanation": "$1(4) + 2(-2) = 0$. A zero dot product means the angle between them is $90°$."
+   },
+   {
+    "stem": "What is the vector from $P(1, 5)$ to $Q(4, 1)$?",
+    "choices": [
+     "$\\langle -3, 4 \\rangle$",
+     "$\\langle 5, 6 \\rangle$",
+     "$\\langle 4, 5 \\rangle$",
+     "$\\langle 3, -4 \\rangle$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Terminal minus initial: $\\langle 4 - 1, 1 - 5 \\rangle = \\langle 3, -4 \\rangle$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.9 Vector-Valued Functions",
+  "objectives": "Evaluate vector-valued functions and relate them to parametric functions.\nCompute displacement and average rate of change of a vector-valued function.\nDescribe the path traced by a vector-valued function.",
+  "estimated_minutes": 35,
+  "content": "## Vectors that change with $t$\n:::key\nA **vector-valued function** $\\vec{p}(t) = \\langle x(t), y(t) \\rangle$ gives a position vector for each $t$. The tip of $\\vec{p}(t)$ traces the same curve as the parametric function $\\big(x(t), y(t)\\big)$.\n:::\n\nFor $\\vec{p}(t) = \\langle t^2, 2t + 1 \\rangle$: $\\vec{p}(3) = \\langle 9, 7 \\rangle$.\n\n## Displacement and average rate of change\n:::key\n- **Displacement** from $t_1$ to $t_2$: $\\vec{p}(t_2) - \\vec{p}(t_1)$.\n- **Average rate of change**: $\\dfrac{\\vec{p}(t_2) - \\vec{p}(t_1)}{t_2 - t_1}$, a vector computed component by component.\n:::\n\n:::example\n$\\vec{p}(t) = \\langle t^2, 3t \\rangle$ on $[0, 2]$: $\\dfrac{\\langle 4, 6 \\rangle - \\langle 0, 0 \\rangle}{2} = \\langle 2, 3 \\rangle$.\n:::\n:::\n\n## Describing the path\n- $\\vec{p}(t) = \\langle \\cos t, \\sin t \\rangle$ has $\\lVert \\vec{p}(t) \\rVert = 1$ for all $t$: it traces the unit circle.\n- $\\vec{p}(t) = \\langle 2t, 4 - t^2 \\rangle$: with $x = 2t$, $t = \\frac{x}{2}$, so $y = 4 - \\dfrac{x^2}{4}$, a parabola.\n",
+  "questions": [
+   {
+    "stem": "For $\\vec{p}(t) = \\langle t^2, 2t + 1 \\rangle$, what is $\\vec{p}(3)$?",
+    "choices": [
+     "$\\langle 6, 7 \\rangle$",
+     "$\\langle 9, 6 \\rangle$",
+     "$\\langle 9, 7 \\rangle$",
+     "$\\langle 3, 7 \\rangle$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$3^2 = 9$ and $2(3) + 1 = 7$."
+   },
+   {
+    "stem": "What is the average rate of change of $\\vec{p}(t) = \\langle t^2, 3t \\rangle$ on $0 \\le t \\le 2$?",
+    "choices": [
+     "$\\langle 2, 3 \\rangle$",
+     "$\\langle 4, 6 \\rangle$",
+     "$\\langle 1, 3 \\rangle$",
+     "$\\langle 2, 6 \\rangle$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\dfrac{\\vec{p}(2) - \\vec{p}(0)}{2} = \\dfrac{\\langle 4, 6 \\rangle}{2} = \\langle 2, 3 \\rangle$."
+   },
+   {
+    "stem": "For $\\vec{p}(t) = \\langle \\cos t, \\sin t \\rangle$, which is true for all $t$?",
+    "choices": [
+     "$\\lVert\\vec{p}(t)\\rVert = t$",
+     "$\\lVert\\vec{p}(t)\\rVert = 0$",
+     "$\\vec{p}(t)$ is a constant vector",
+     "$\\lVert\\vec{p}(t)\\rVert = 1$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\sqrt{\\cos^2 t + \\sin^2 t} = 1$, so the tip always lies on the unit circle."
+   },
+   {
+    "stem": "Which equation describes the path traced by $\\vec{p}(t) = \\langle 2t, 4 - t^2 \\rangle$?",
+    "choices": [
+     "$y = 4 - x^2$",
+     "$y = 4 - \\dfrac{x^2}{4}$",
+     "$y = 4 - 2x^2$",
+     "$y = 4 - \\dfrac{x}{2}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$t = \\frac{x}{2}$, so $y = 4 - \\left(\\frac{x}{2}\\right)^2 = 4 - \\frac{x^2}{4}$."
+   },
+   {
+    "stem": "For $\\vec{p}(t) = \\langle t, t^2 \\rangle$, what is the displacement from $t = 1$ to $t = 3$?",
+    "choices": [
+     "$\\langle 3, 9 \\rangle$",
+     "$\\langle 1, 4 \\rangle$",
+     "$\\langle 2, 8 \\rangle$",
+     "$\\langle 2, 4 \\rangle$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$\\vec{p}(3) - \\vec{p}(1) = \\langle 3, 9 \\rangle - \\langle 1, 1 \\rangle = \\langle 2, 8 \\rangle$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.10 Matrices",
+  "objectives": "Identify the dimensions of a matrix.\nAdd matrices and multiply them by scalars.\nMultiply matrices and determine when a product is defined.",
+  "estimated_minutes": 40,
+  "content": "## Dimensions\nA matrix with $m$ rows and $n$ columns is an $m \\times n$ matrix.\n\n## Addition and scalar multiplication\nAdd matrices of the same dimensions entry by entry; a scalar multiplies every entry:\n$$3\\begin{bmatrix} 1 & -2 \\\\ 0 & 4 \\end{bmatrix} = \\begin{bmatrix} 3 & -6 \\\\ 0 & 12 \\end{bmatrix}$$\n\n## Matrix multiplication\n:::key\n$AB$ is defined only when the number of **columns of $A$** equals the number of **rows of $B$**. If $A$ is $m \\times n$ and $B$ is $n \\times p$, then $AB$ is $m \\times p$.\n\nEach entry of $AB$ is a row of $A$ times a column of $B$ (multiply matching entries and add).\n:::\n\n:::example 2 by 2 product\n$$\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}\\begin{bmatrix} 2 & 0 \\\\ 1 & 1 \\end{bmatrix} = \\begin{bmatrix} 1\\cdot2 + 2\\cdot1 & 1\\cdot0 + 2\\cdot1 \\\\ 3\\cdot2 + 4\\cdot1 & 3\\cdot0 + 4\\cdot1 \\end{bmatrix} = \\begin{bmatrix} 4 & 2 \\\\ 10 & 4 \\end{bmatrix}$$\n:::\n:::\n\n:::warning Order matters\nIn general $AB \\ne BA$. One product can even be defined when the other is not: if $A$ is $2 \\times 3$ and $B$ is $3 \\times 1$, then $AB$ is $2 \\times 1$ but $BA$ is undefined.\n:::\n",
+  "questions": [
+   {
+    "stem": "Matrix $A$ is $2 \\times 3$ and matrix $B$ is $3 \\times 4$. What are the dimensions of $AB$?",
+    "choices": [
+     "$3 \\times 3$",
+     "$2 \\times 4$",
+     "$4 \\times 2$",
+     "$AB$ is undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "The inner dimensions ($3$) match, and the product has the outer dimensions: $2 \\times 4$."
+   },
+   {
+    "stem": "What is $\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}\\begin{bmatrix} 2 & 0 \\\\ 1 & 1 \\end{bmatrix}$?",
+    "choices": [
+     "$\\begin{bmatrix} 2 & 0 \\\\ 3 & 4 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 4 & 2 \\\\ 7 & 4 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 2 & 4 \\\\ 4 & 6 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 4 & 2 \\\\ 10 & 4 \\end{bmatrix}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Row 1: $(2 + 2, 0 + 2) = (4, 2)$. Row 2: $(6 + 4, 0 + 4) = (10, 4)$."
+   },
+   {
+    "stem": "Matrix $A$ is $2 \\times 3$ and matrix $B$ is $3 \\times 1$. Which statement is true?",
+    "choices": [
+     "$AB$ is defined, but $BA$ is not.",
+     "Both $AB$ and $BA$ are defined.",
+     "$BA$ is defined, but $AB$ is not.",
+     "Neither product is defined."
+    ],
+    "correctIndex": 0,
+    "explanation": "$AB$: $(2\\times3)(3\\times1)$, inner dimensions match. $BA$: $(3\\times1)(2\\times3)$, inner dimensions $1$ and $2$ do not match."
+   },
+   {
+    "stem": "What is $3\\begin{bmatrix} 1 & -2 \\\\ 0 & 4 \\end{bmatrix}$?",
+    "choices": [
+     "$\\begin{bmatrix} 4 & 1 \\\\ 3 & 7 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 3 & -2 \\\\ 0 & 4 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 3 & -6 \\\\ 0 & 12 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 3 & 6 \\\\ 0 & 12 \\end{bmatrix}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Multiply every entry by $3$."
+   },
+   {
+    "stem": "Which statement about $2 \\times 2$ matrices $A$ and $B$ is true in general?",
+    "choices": [
+     "$AB = BA$",
+     "$A + B = B + A$",
+     "$AB = A + B$",
+     "$AB$ is found by multiplying matching entries"
+    ],
+    "correctIndex": 1,
+    "explanation": "Matrix addition is commutative, but multiplication generally is not, and products use rows times columns."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.11 The Inverse and Determinant of a Matrix",
+  "objectives": "Compute the determinant of a 2 by 2 matrix.\nFind the inverse of a 2 by 2 matrix or show that none exists.\nInterpret the determinant as an area scale factor.",
+  "estimated_minutes": 40,
+  "content": "## The determinant\n:::key\n$$\\det\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix} = ad - bc$$\n:::\n$\\det\\begin{bmatrix} 3 & 5 \\\\ 1 & 2 \\end{bmatrix} = 6 - 5 = 1$.\n\n## The inverse\n:::key\nIf $ad - bc \\ne 0$:\n$$\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}^{-1} = \\dfrac{1}{ad - bc}\\begin{bmatrix} d & -b \\\\ -c & a \\end{bmatrix}$$\nIf $ad - bc = 0$, the matrix has **no inverse**.\n:::\n\n:::example\nFind the inverse of $\\begin{bmatrix} 2 & 1 \\\\ 5 & 3 \\end{bmatrix}$.\n:::solution\n$\\det = 6 - 5 = 1$, so the inverse is $\\begin{bmatrix} 3 & -1 \\\\ -5 & 2 \\end{bmatrix}$. Check: the product is the identity $\\begin{bmatrix} 1 & 0 \\\\ 0 & 1 \\end{bmatrix}$.\n:::\n:::\n\n:::example No inverse\n$\\begin{bmatrix} 4 & 6 \\\\ 2 & 3 \\end{bmatrix}$ has $\\det = 12 - 12 = 0$, so it has no inverse.\n:::\n:::\n\n## Determinant as area\n:::key\n$\\lvert \\det A \\rvert$ is the area of the parallelogram formed by the column vectors of $A$. It is also the factor by which the transformation of $A$ scales areas.\n:::\nThe vectors $\\langle 3, 0 \\rangle$ and $\\langle 1, 2 \\rangle$ form a parallelogram of area $\\lvert 3 \\cdot 2 - 1 \\cdot 0 \\rvert = 6$.\n",
+  "questions": [
+   {
+    "stem": "What is $\\det\\begin{bmatrix} 3 & 5 \\\\ 1 & 2 \\end{bmatrix}$?",
+    "choices": [
+     "$11$",
+     "$1$",
+     "$-1$",
+     "$7$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$3 \\cdot 2 - 5 \\cdot 1 = 1$."
+   },
+   {
+    "stem": "What is the inverse of $\\begin{bmatrix} 2 & 1 \\\\ 5 & 3 \\end{bmatrix}$?",
+    "choices": [
+     "$\\begin{bmatrix} 3 & -1 \\\\ -5 & 2 \\end{bmatrix}$",
+     "$\\begin{bmatrix} -2 & -1 \\\\ -5 & -3 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 3 & 1 \\\\ 5 & 2 \\end{bmatrix}$",
+     "$\\begin{bmatrix} \\frac{1}{2} & 1 \\\\ \\frac{1}{5} & \\frac{1}{3} \\end{bmatrix}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\det = 1$; swap the diagonal entries and negate the others."
+   },
+   {
+    "stem": "Which matrix has no inverse?",
+    "choices": [
+     "$\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 2 & 0 \\\\ 0 & 2 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 4 & 6 \\\\ 2 & 3 \\end{bmatrix}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$4 \\cdot 3 - 6 \\cdot 2 = 0$, so it has no inverse. The others have determinants $-2$, $4$ and $-1$."
+   },
+   {
+    "stem": "For what value of $k$ does $\\begin{bmatrix} k & 2 \\\\ 3 & 6 \\end{bmatrix}$ have no inverse?",
+    "choices": [
+     "$k = 0$",
+     "$k = 2$",
+     "$k = 1$",
+     "$k = 3$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$6k - 6 = 0$ gives $k = 1$."
+   },
+   {
+    "stem": "What is the area of the parallelogram formed by the vectors $\\langle 3, 0 \\rangle$ and $\\langle 1, 2 \\rangle$?",
+    "choices": [
+     "$6$",
+     "$3$",
+     "$5$",
+     "$8$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\left\\lvert\\det\\begin{bmatrix} 3 & 1 \\\\ 0 & 2 \\end{bmatrix}\\right\\rvert = 6$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.12 Linear Transformations and Matrices",
+  "objectives": "Represent a linear transformation of the plane with a 2 by 2 matrix.\nUse matrices for rotations, reflections and dilations.\nFind the image of a vector under a transformation.",
+  "estimated_minutes": 40,
+  "content": "## Linear transformations\n:::key\nA linear transformation $L(x, y) = (ax + by,\\; cx + dy)$ is given by the matrix $\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}$:\n$$L\\begin{bmatrix} x \\\\ y \\end{bmatrix} = \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}\\begin{bmatrix} x \\\\ y \\end{bmatrix}$$\nThe columns of the matrix are the images of $\\langle 1, 0 \\rangle$ and $\\langle 0, 1 \\rangle$.\n:::\n\nFor $L(x, y) = (x + 2y,\\; 3x - y)$ the matrix is $\\begin{bmatrix} 1 & 2 \\\\ 3 & -1 \\end{bmatrix}$.\n\n## Standard transformations\n:::key\n| Transformation | Matrix |\n|---|---|\n| rotation counterclockwise by $\\theta$ | $\\begin{bmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{bmatrix}$ |\n| reflection over the $x$-axis | $\\begin{bmatrix} 1 & 0 \\\\ 0 & -1 \\end{bmatrix}$ |\n| reflection over the $y$-axis | $\\begin{bmatrix} -1 & 0 \\\\ 0 & 1 \\end{bmatrix}$ |\n| dilation by factor $k$ | $\\begin{bmatrix} k & 0 \\\\ 0 & k \\end{bmatrix}$ |\n:::\n\n:::example Rotation by a right angle\nRotation by $\\frac{\\pi}{2}$ is $\\begin{bmatrix} 0 & -1 \\\\ 1 & 0 \\end{bmatrix}$. The image of $\\langle 3, 1 \\rangle$ is $\\langle -1, 3 \\rangle$.\n:::\n:::\n\n:::tip Areas\nA dilation by $k$ multiplies areas by $\\det = k^2$. A rotation has determinant $1$, so it keeps areas the same.\n:::\n",
+  "questions": [
+   {
+    "stem": "The matrix $\\begin{bmatrix} 0 & -1 \\\\ 1 & 0 \\end{bmatrix}$ rotates vectors counterclockwise by $\\dfrac{\\pi}{2}$. What is the image of $\\langle 3, 1 \\rangle$?",
+    "choices": [
+     "$\\langle 1, -3 \\rangle$",
+     "$\\langle -3, 1 \\rangle$",
+     "$\\langle 1, 3 \\rangle$",
+     "$\\langle -1, 3 \\rangle$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\begin{bmatrix} 0 & -1 \\\\ 1 & 0 \\end{bmatrix}\\begin{bmatrix} 3 \\\\ 1 \\end{bmatrix} = \\begin{bmatrix} -1 \\\\ 3 \\end{bmatrix}$."
+   },
+   {
+    "stem": "Which matrix reflects vectors over the $x$-axis?",
+    "choices": [
+     "$\\begin{bmatrix} -1 & 0 \\\\ 0 & 1 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 1 & 0 \\\\ 0 & -1 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix}$",
+     "$\\begin{bmatrix} -1 & 0 \\\\ 0 & -1 \\end{bmatrix}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Reflection over the $x$-axis keeps $x$ and negates $y$: $(x, y) \\mapsto (x, -y)$."
+   },
+   {
+    "stem": "The transformation with matrix $\\begin{bmatrix} 2 & 0 \\\\ 0 & 2 \\end{bmatrix}$ is applied to a figure of area $5$. What is the area of the image?",
+    "choices": [
+     "$20$",
+     "$10$",
+     "$5$",
+     "$25$"
+    ],
+    "correctIndex": 0,
+    "explanation": "It is a dilation by factor $2$, which multiplies areas by $\\det = 4$."
+   },
+   {
+    "stem": "Which matrix represents $L(x, y) = (x + 2y,\\; 3x - y)$?",
+    "choices": [
+     "$\\begin{bmatrix} 1 & 3 \\\\ 2 & -1 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 1 & 2 \\\\ -1 & 3 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 1 & 2 \\\\ 3 & -1 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 2 & 1 \\\\ -1 & 3 \\end{bmatrix}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Row 1 gives the first output $x + 2y$; row 2 gives $3x - y$."
+   },
+   {
+    "stem": "Which matrix rotates vectors by $\\pi$ radians?",
+    "choices": [
+     "$\\begin{bmatrix} -1 & 0 \\\\ 0 & -1 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 0 & -1 \\\\ 1 & 0 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 1 & 0 \\\\ 0 & -1 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 0 & 1 \\\\ -1 & 0 \\end{bmatrix}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\cos\\pi = -1$ and $\\sin\\pi = 0$ in the rotation matrix."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.13 Matrices as Functions",
+  "objectives": "Compose linear transformations using matrix multiplication.\nUse the inverse matrix to undo a transformation.\nBuild a matrix from the images of the unit vectors.",
+  "estimated_minutes": 40,
+  "content": "## Composition is multiplication\n:::key\nIf transformation $A$ is applied first and then $B$, the combined transformation has matrix $BA$ (the first transformation goes on the **right**).\n:::\n\n:::example\n$A = \\begin{bmatrix} 1 & 1 \\\\ 0 & 1 \\end{bmatrix}$ and $B = \\begin{bmatrix} 2 & 0 \\\\ 0 & 1 \\end{bmatrix}$. Applying $A$ and then $B$:\n$$BA = \\begin{bmatrix} 2 & 2 \\\\ 0 & 1 \\end{bmatrix}$$\n:::\n:::\n\nRotating by $\\frac{\\pi}{2}$ twice is rotating by $\\pi$: $\\begin{bmatrix} 0 & -1 \\\\ 1 & 0 \\end{bmatrix}^2 = \\begin{bmatrix} -1 & 0 \\\\ 0 & -1 \\end{bmatrix}$.\n\n## Inverses undo transformations\n:::key\nIf $A$ has an inverse, $A^{-1}$ maps each image back to its original. The inverse of a rotation by $\\theta$ is the rotation by $-\\theta$.\n:::\n\n## Building a matrix from images\n:::key\nThe first column of $A$ is the image of $\\langle 1, 0 \\rangle$, and the second column is the image of $\\langle 0, 1 \\rangle$.\n:::\n\nIf $A$ maps $\\langle 1, 0 \\rangle \\to \\langle 2, 1 \\rangle$ and $\\langle 0, 1 \\rangle \\to \\langle -1, 3 \\rangle$, then $A = \\begin{bmatrix} 2 & -1 \\\\ 1 & 3 \\end{bmatrix}$.\n",
+  "questions": [
+   {
+    "stem": "A transformation with matrix $A$ is applied to a vector, and then a transformation with matrix $B$ is applied to the result. Which single matrix represents the combined transformation?",
+    "choices": [
+     "$AB$",
+     "$A + B$",
+     "$BA$",
+     "$A^{-1}B$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$B(A\\vec{v}) = (BA)\\vec{v}$: the first transformation is on the right."
+   },
+   {
+    "stem": "Let $A = \\begin{bmatrix} 1 & 1 \\\\ 0 & 1 \\end{bmatrix}$ and $B = \\begin{bmatrix} 2 & 0 \\\\ 0 & 1 \\end{bmatrix}$. What matrix represents applying $A$ first and then $B$?",
+    "choices": [
+     "$\\begin{bmatrix} 2 & 1 \\\\ 0 & 1 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 3 & 1 \\\\ 0 & 2 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 2 & 0 \\\\ 0 & 1 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 2 & 2 \\\\ 0 & 1 \\end{bmatrix}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$BA = \\begin{bmatrix} 2\\cdot1 + 0 & 2\\cdot1 + 0 \\\\ 0 & 1 \\end{bmatrix} = \\begin{bmatrix} 2 & 2 \\\\ 0 & 1 \\end{bmatrix}$. ($AB$ would be $\\begin{bmatrix} 2 & 1 \\\\ 0 & 1 \\end{bmatrix}$.)"
+   },
+   {
+    "stem": "Which transformation undoes a counterclockwise rotation by $\\dfrac{\\pi}{3}$?",
+    "choices": [
+     "A clockwise rotation by $\\dfrac{\\pi}{3}$",
+     "A counterclockwise rotation by $\\dfrac{2\\pi}{3}$",
+     "A reflection over the $x$-axis",
+     "A counterclockwise rotation by $\\dfrac{\\pi}{3}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "The inverse of rotation by $\\theta$ is rotation by $-\\theta$."
+   },
+   {
+    "stem": "What single matrix represents rotating counterclockwise by $\\dfrac{\\pi}{2}$ twice?",
+    "choices": [
+     "$\\begin{bmatrix} 0 & -1 \\\\ 1 & 0 \\end{bmatrix}$",
+     "$\\begin{bmatrix} -1 & 0 \\\\ 0 & -1 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 1 & 0 \\\\ 0 & 1 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 0 & 1 \\\\ -1 & 0 \\end{bmatrix}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Two quarter-turns make a half-turn, rotation by $\\pi$."
+   },
+   {
+    "stem": "A linear transformation maps $\\langle 1, 0 \\rangle$ to $\\langle 2, 1 \\rangle$ and $\\langle 0, 1 \\rangle$ to $\\langle -1, 3 \\rangle$. Which matrix represents it?",
+    "choices": [
+     "$\\begin{bmatrix} 2 & 1 \\\\ -1 & 3 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 1 & 2 \\\\ 3 & -1 \\end{bmatrix}$",
+     "$\\begin{bmatrix} 2 & -1 \\\\ 1 & 3 \\end{bmatrix}$",
+     "$\\begin{bmatrix} -1 & 2 \\\\ 3 & 1 \\end{bmatrix}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "The images of the unit vectors are the columns of the matrix."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 4: Functions Involving Parameters, Vectors, and Matrices",
+  "title": "4.14 Matrices Modeling Contexts",
+  "objectives": "Use transition matrices to model change between states.\nPredict future states by matrix multiplication and past states with the inverse.\nFind and interpret a steady state.",
+  "estimated_minutes": 40,
+  "content": "## Transition matrices\nA **transition matrix** describes how a population moves between states each step. In this lesson, each **column** shows where the members of one state go, so each column adds to $1$.\n\n:::example Two stores\nEach week, $80\\%$ of Store A's customers stay with A and $20\\%$ switch to B; $30\\%$ of B's customers switch to A and $70\\%$ stay with B.\n$$M = \\begin{bmatrix} 0.8 & 0.3 \\\\ 0.2 & 0.7 \\end{bmatrix}$$\nIf this week A has $100$ customers and B has $200$:\n$$M\\begin{bmatrix} 100 \\\\ 200 \\end{bmatrix} = \\begin{bmatrix} 80 + 60 \\\\ 20 + 140 \\end{bmatrix} = \\begin{bmatrix} 140 \\\\ 160 \\end{bmatrix}$$\n:::\n:::\n\n## Future and past states\n:::key\n- Two steps ahead: $M^2\\vec{x}$; $n$ steps ahead: $M^n\\vec{x}$.\n- One step back: $M^{-1}\\vec{x}$.\n:::\n\n## Steady state\nA **steady state** $\\vec{x}$ does not change: $M\\vec{x} = \\vec{x}$.\n\n:::example\nFor the stores, $A = 0.8A + 0.3B$ gives $0.2A = 0.3B$, so $A : B = 3 : 2$. With $300$ customers in total, the steady state is $A = 180$, $B = 120$.\n:::\n:::\n\n:::tip\nSome books put the states in rows instead of columns. Always check which way the matrix is read before multiplying.\n:::\n",
+  "questions": [
+   {
+    "stem": "Each week $80\\%$ of Store A's customers stay with A and $20\\%$ switch to B, while $30\\%$ of Store B's customers switch to A and $70\\%$ stay. This week A has $100$ customers and B has $200$. Using $M = \\begin{bmatrix} 0.8 & 0.3 \\\\ 0.2 & 0.7 \\end{bmatrix}$, how many customers will A have next week?",
+    "choices": [
+     "$100$",
+     "$120$",
+     "$160$",
+     "$140$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$0.8(100) + 0.3(200) = 80 + 60 = 140$."
+   },
+   {
+    "stem": "In the transition matrix $M = \\begin{bmatrix} 0.8 & 0.3 \\\\ 0.2 & 0.7 \\end{bmatrix}$, where each column describes where one state's members go, why does each column add to $1$?",
+    "choices": [
+     "Because the matrix is invertible",
+     "Because every member of a state goes somewhere: the fractions account for all of them",
+     "Because the determinant is $1$",
+     "Because the populations are equal"
+    ],
+    "correctIndex": 1,
+    "explanation": "The column lists the fractions of that state's members going to each state, which must total $100\\%$."
+   },
+   {
+    "stem": "For the matrix $M = \\begin{bmatrix} 0.8 & 0.3 \\\\ 0.2 & 0.7 \\end{bmatrix}$ and a total of $300$ customers, what is the steady-state number of customers at Store A?",
+    "choices": [
+     "$180$",
+     "$150$",
+     "$120$",
+     "$200$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$A = 0.8A + 0.3B$ gives $0.2A = 0.3B$, so $A : B = 3 : 2$ and $A = \\frac{3}{5}(300) = 180$."
+   },
+   {
+    "stem": "$\\vec{x}$ is the current state and $M$ is the transition matrix. Which expression gives the state two steps from now?",
+    "choices": [
+     "$2M\\vec{x}$",
+     "$M\\vec{x} + M\\vec{x}$",
+     "$M^2\\vec{x}$",
+     "$M^{-2}\\vec{x}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Apply $M$ twice: $M(M\\vec{x}) = M^2\\vec{x}$."
+   },
+   {
+    "stem": "$\\vec{x}$ is the current state and $M$ is an invertible transition matrix. Which expression gives the state one step ago?",
+    "choices": [
+     "$M\\vec{x}$",
+     "$-M\\vec{x}$",
+     "$\\vec{x}M$",
+     "$M^{-1}\\vec{x}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "If $M\\vec{x}_{\\text{prev}} = \\vec{x}$, then $\\vec{x}_{\\text{prev}} = M^{-1}\\vec{x}$."
+   }
+  ]
+ }
+]
