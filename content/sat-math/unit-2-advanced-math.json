@@ -1,0 +1,227 @@
+[
+ {
+  "unit": "Unit 2: Advanced Math",
+  "title": "2.1 Equivalent Expressions",
+  "objectives": "Expand, factor and simplify polynomial and rational expressions.\nApply exponent rules, including negative and fractional exponents.\nMatch coefficients to find unknown constants.",
+  "estimated_minutes": 45,
+  "content": "## Exponent rules\n:::key\n| Rule | Example |\n|---|---|\n| $x^a \\cdot x^b = x^{a+b}$ | $x^3 \\cdot x^4 = x^7$ |\n| $\\dfrac{x^a}{x^b} = x^{a-b}$ | $\\dfrac{x^7}{x^2} = x^5$ |\n| $(x^a)^b = x^{ab}$ | $(x^2)^3 = x^6$ |\n| $x^{-a} = \\dfrac{1}{x^a}$ | $x^{-2} = \\dfrac{1}{x^2}$ |\n| $x^{\\frac{m}{n}} = \\sqrt[n]{x^m}$ | $x^{\\frac{3}{2}} = \\sqrt{x^3}$ |\n| $x^0 = 1$ | $5^0 = 1$ |\n:::\n\n## Expanding\nMultiply every term in the first bracket by every term in the second.\n$$(2x + 3)(x - 5) = 2x^2 - 10x + 3x - 15 = 2x^2 - 7x - 15$$\n\n## Factoring patterns\n:::key Patterns to recognise\n- Greatest common factor: $6x^2 + 9x = 3x(2x + 3)$\n- Difference of squares: $a^2 - b^2 = (a - b)(a + b)$\n- Perfect square: $a^2 + 2ab + b^2 = (a + b)^2$\n- Trinomial: $x^2 + 5x + 6 = (x + 2)(x + 3)$, two numbers that multiply to $6$ and add to $5$\n:::\n\n## Rational expressions\nFactor the top and bottom, then cancel common factors.\n$$\\dfrac{x^2 - 9}{x^2 + x - 6} = \\dfrac{(x - 3)(x + 3)}{(x + 3)(x - 2)} = \\dfrac{x - 3}{x - 2}$$\n\n## Matching coefficients\nIf two polynomials are equal **for all** $x$, the coefficients of matching powers are equal.\n\n:::example Find the constant\nIf $(ax + 4)(2x - 1) = 6x^2 + 5x - 4$ for all $x$, find $a$.\n:::solution\nThe $x^2$ terms: $2a = 6$, so $a = 3$. Check the $x$ terms: $-a + 8 = -3 + 8 = 5$. ✓\n:::\n:::\n\n:::tip Plug in a number\nTo test whether two expressions are equivalent, put in a value such as $x = 2$. Equivalent expressions give the same value. You can also graph both in Desmos and see if the graphs match.\n:::\n",
+  "questions": [
+   {
+    "stem": "Which expression is equivalent to $(2x + 3)(x - 5)$?",
+    "choices": [
+     "$2x^2 - 13x - 15$",
+     "$2x^2 - 7x - 15$",
+     "$2x^2 + 7x - 15$",
+     "$2x^2 - 15$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$2x \\cdot x = 2x^2$, $2x \\cdot (-5) = -10x$, $3 \\cdot x = 3x$, $3 \\cdot (-5) = -15$. Combine: $2x^2 - 7x - 15$."
+   },
+   {
+    "stem": "For $x > 0$, which expression is equivalent to $x^{\\frac{3}{2}}$?",
+    "choices": [
+     "$\\dfrac{3x}{2}$",
+     "$\\sqrt[3]{x^2}$",
+     "$x^3\\sqrt{x}$",
+     "$\\sqrt{x^3}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$x^{\\frac{m}{n}} = \\sqrt[n]{x^m}$, so $x^{\\frac{3}{2}} = \\sqrt{x^3}$ (which also equals $x\\sqrt{x}$)."
+   },
+   {
+    "stem": "Which expression is a factored form of $9x^2 - 49$?",
+    "choices": [
+     "$(3x - 7)^2$",
+     "$(9x - 7)(x + 7)$",
+     "$(3x - 7)(3x + 7)$",
+     "$(3x - 49)(3x + 1)$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$9x^2 - 49 = (3x)^2 - 7^2$, a difference of squares, so it equals $(3x - 7)(3x + 7)$."
+   },
+   {
+    "stem": "If $(ax + 4)(2x - 1) = 6x^2 + 5x - 4$ for all values of $x$, what is the value of $a$?",
+    "choices": [
+     "$3$",
+     "$6$",
+     "$2$",
+     "$5$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Matching $x^2$ coefficients: $2a = 6$, so $a = 3$. The $x$ term checks: $-3 + 8 = 5$."
+   },
+   {
+    "stem": "Which expression is equivalent to $(x^2y^3)^2 \\cdot (xy)^{-1}$, where $x \\ne 0$ and $y \\ne 0$?",
+    "choices": [
+     "$x^5y^7$",
+     "$x^3y^5$",
+     "$x^4y^5$",
+     "$x^3y^6$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$(x^2y^3)^2 = x^4y^6$ and $(xy)^{-1} = x^{-1}y^{-1}$. Multiply: $x^{4-1}y^{6-1} = x^3y^5$."
+   },
+   {
+    "stem": "Which expression is equivalent to $\\dfrac{x^2 - 9}{x^2 + x - 6}$ for $x \\ne -3$ and $x \\ne 2$?",
+    "choices": [
+     "$\\dfrac{x + 3}{x - 2}$",
+     "$\\dfrac{-9}{x - 6}$",
+     "$\\dfrac{x - 3}{x + 2}$",
+     "$\\dfrac{x - 3}{x - 2}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\dfrac{(x - 3)(x + 3)}{(x + 3)(x - 2)}$. Cancel $(x + 3)$ to get $\\dfrac{x - 3}{x - 2}$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Advanced Math",
+  "title": "2.2 Nonlinear Equations and Systems",
+  "objectives": "Solve quadratic equations by factoring, the quadratic formula and completing the square.\nUse the discriminant to count real solutions.\nSolve radical, absolute value and line-parabola systems, checking for extraneous solutions.",
+  "estimated_minutes": 50,
+  "content": "## Solving quadratics\n:::key Three methods\n1. **Factoring**: $x^2 - 5x - 14 = 0 \\Rightarrow (x - 7)(x + 2) = 0 \\Rightarrow x = 7$ or $x = -2$.\n2. **Quadratic formula** for $ax^2 + bx + c = 0$:\n$$x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$\n3. **Completing the square**: $x^2 + 6x = 7 \\Rightarrow x^2 + 6x + 9 = 16 \\Rightarrow (x + 3)^2 = 16 \\Rightarrow x = 1$ or $x = -7$.\n:::\n\n## The discriminant\nThe number $b^2 - 4ac$ tells you how many real solutions there are:\n- $b^2 - 4ac > 0$: **two** real solutions\n- $b^2 - 4ac = 0$: **one** real solution (a double root)\n- $b^2 - 4ac < 0$: **no** real solutions\n\n:::tip Sum and product shortcut\nFor $ax^2 + bx + c = 0$, the **sum** of the solutions is $-\\dfrac{b}{a}$ and the **product** is $\\dfrac{c}{a}$. No solving needed.\n:::\n\n## Radical equations\nIsolate the root, square both sides, solve, and **check every answer** in the original equation.\n\n:::example Watch for extraneous solutions\nSolve $\\sqrt{x + 7} = x - 5$.\n:::solution\nSquare: $x + 7 = x^2 - 10x + 25$, so $x^2 - 11x + 18 = 0$ and $(x - 9)(x - 2) = 0$.\nCheck $x = 9$: $\\sqrt{16} = 4$ and $9 - 5 = 4$ ✓.\nCheck $x = 2$: $\\sqrt{9} = 3$ but $2 - 5 = -3$ ✗. So $x = 2$ is extraneous.\nThe only solution is $x = 9$.\n:::\n:::\n\n## Absolute value\n$|x - 4| = 7$ means $x - 4 = 7$ or $x - 4 = -7$, so $x = 11$ or $x = -3$.\n\n## A line and a parabola\n:::example Line-parabola system\nSolve $y = x^2 - 2x$ and $y = x + 4$.\n:::solution\nSet equal: $x^2 - 2x = x + 4$, so $x^2 - 3x - 4 = 0$ and $(x - 4)(x + 1) = 0$.\n$x = 4$ gives $y = 8$; $x = -1$ gives $y = 3$. Solutions $(4, 8)$ and $(-1, 3)$.\n:::\n:::\n\n:::warning\nA line can meet a parabola in $0$, $1$ or $2$ points. Graphing in Desmos shows which case you have at a glance.\n:::\n",
+  "questions": [
+   {
+    "stem": "What is the positive solution of $x^2 + 2x - 24 = 0$?",
+    "choices": [
+     "$6$",
+     "$12$",
+     "$4$",
+     "$2$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$(x + 6)(x - 4) = 0$, so $x = -6$ or $x = 4$. The positive solution is $4$."
+   },
+   {
+    "stem": "What is the sum of the solutions of $2x^2 - 8x + 3 = 0$?",
+    "choices": [
+     "$4$",
+     "$-4$",
+     "$\\dfrac{3}{2}$",
+     "$8$"
+    ],
+    "correctIndex": 0,
+    "explanation": "The sum of the solutions is $-\\dfrac{b}{a} = -\\dfrac{-8}{2} = 4$."
+   },
+   {
+    "stem": "For what value of $c$ does $x^2 - 6x + c = 0$ have exactly one real solution?",
+    "choices": [
+     "$6$",
+     "$9$",
+     "$36$",
+     "$-9$"
+    ],
+    "correctIndex": 1,
+    "explanation": "One solution means $b^2 - 4ac = 0$: $36 - 4c = 0$, so $c = 9$. (Then the equation is $(x - 3)^2 = 0$.)"
+   },
+   {
+    "stem": "What is the solution set of $\\sqrt{2x + 3} = x$?",
+    "choices": [
+     "$\\{-1, 3\\}$",
+     "$\\{-1\\}$",
+     "$\\{1, -3\\}$",
+     "$\\{3\\}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Squaring gives $x^2 - 2x - 3 = 0$, so $x = 3$ or $x = -1$. Checking $x = -1$: $\\sqrt{1} = 1 \\ne -1$, so it is extraneous. Only $x = 3$ works."
+   },
+   {
+    "stem": "What is the sum of all solutions of $|x - 4| = 7$?",
+    "choices": [
+     "$11$",
+     "$8$",
+     "$14$",
+     "$-3$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$x - 4 = 7$ gives $x = 11$; $x - 4 = -7$ gives $x = -3$. The sum is $11 + (-3) = 8$."
+   },
+   {
+    "stem": "The system $y = x^2 + 1$ and $y = 2x + 9$ has a solution $(a, b)$ with $a > 0$. What is the value of $b$?",
+    "choices": [
+     "$5$",
+     "$9$",
+     "$4$",
+     "$17$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$x^2 + 1 = 2x + 9$ gives $x^2 - 2x - 8 = 0$, so $(x - 4)(x + 2) = 0$. With $a = 4 > 0$, $b = 2(4) + 9 = 17$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 2: Advanced Math",
+  "title": "2.3 Nonlinear Functions",
+  "objectives": "Read key features of quadratics from vertex, factored and standard forms.\nModel and interpret exponential growth and decay.\nEvaluate and transform nonlinear functions.",
+  "estimated_minutes": 50,
+  "content": "## Three forms of a quadratic\n| Form | Equation | Shows you |\n|---|---|---|\n| Standard | $f(x) = ax^2 + bx + c$ | $y$-intercept $c$; vertex at $x = -\\dfrac{b}{2a}$ |\n| Vertex | $f(x) = a(x - h)^2 + k$ | vertex $(h, k)$ |\n| Factored | $f(x) = a(x - p)(x - q)$ | $x$-intercepts $p$ and $q$; vertex halfway between them |\n\nIf $a > 0$ the parabola opens **up** (minimum at the vertex). If $a < 0$ it opens **down** (maximum).\n\n:::example Maximum height\nA ball's height is $h(t) = -16t^2 + 64t + 5$ feet. Find the maximum height.\n:::solution\nVertex at $t = -\\dfrac{64}{2(-16)} = 2$. Then $h(2) = -64 + 128 + 5 = 69$ feet.\n:::\n:::\n\n## Exponential functions\n:::key\n$f(t) = a(b)^t$, where $a$ is the **initial value** and $b$ is the **growth factor**.\n- $b > 1$: growth by $(b - 1) \\times 100\\%$ each period. $1.05$ means $5\\%$ growth.\n- $0 < b < 1$: decay by $(1 - b) \\times 100\\%$ each period. $0.8$ means $20\\%$ decay.\n:::\n\n:::example Doubling time\nA culture starts with $400$ bacteria and doubles every $3$ hours. Write a model.\n:::solution\nAfter $h$ hours there have been $\\dfrac{h}{3}$ doublings, so $N(h) = 400(2)^{h/3}$.\n:::\n:::\n\n:::warning Linear vs exponential\nLinear functions add the **same amount** each step. Exponential functions multiply by the **same factor** each step.\n:::\n\n## Function transformations and composition\n- $f(x) + k$ moves the graph up $k$; $f(x - h)$ moves it right $h$.\n- To find $f(x + 1)$, replace every $x$ with $(x + 1)$: if $f(x) = x^2 - 4$, then $f(x + 1) = (x + 1)^2 - 4 = x^2 + 2x - 3$.\n\n## Zeros of polynomials\nIf $p(x) = (x - 1)(x + 4)^2$, the zeros are $x = 1$ and $x = -4$. A factor $(x - c)$ means $p(c) = 0$, and the graph crosses or touches the $x$-axis at $x = c$.\n",
+  "questions": [
+   {
+    "stem": "What is the vertex of the graph of $f(x) = 3(x + 2)^2 - 5$?",
+    "choices": [
+     "$(2, -5)$",
+     "$(-2, -5)$",
+     "$(-2, 5)$",
+     "$(3, -5)$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Vertex form $a(x - h)^2 + k$ has vertex $(h, k)$. Here $x + 2 = x - (-2)$, so the vertex is $(-2, -5)$."
+   },
+   {
+    "stem": "The value of a car $t$ years after purchase is $V(t) = 25{,}000(0.85)^t$ dollars. Which statement is true?",
+    "choices": [
+     "The value decreases by $85\\%$ each year.",
+     "The value decreases by $0.85$ dollars each year.",
+     "The value decreases by $15\\%$ each year.",
+     "The value increases by $15\\%$ each year."
+    ],
+    "correctIndex": 2,
+    "explanation": "The factor $0.85 = 1 - 0.15$, so each year the car keeps $85\\%$ of its value, which means it loses $15\\%$."
+   },
+   {
+    "stem": "What is the $x$-coordinate of the vertex of the graph of $g(x) = (x - 3)(x + 5)$?",
+    "choices": [
+     "$-1$",
+     "$1$",
+     "$-15$",
+     "$4$"
+    ],
+    "correctIndex": 0,
+    "explanation": "The $x$-intercepts are $3$ and $-5$. The vertex lies halfway between them: $\\dfrac{3 + (-5)}{2} = -1$."
+   },
+   {
+    "stem": "A culture of $400$ bacteria doubles every $3$ hours. Which function gives the number of bacteria after $h$ hours?",
+    "choices": [
+     "$N(h) = 400(3)^{h/2}$",
+     "$N(h) = 800^{h/3}$",
+     "$N(h) = 400(2)^{3h}$",
+     "$N(h) = 400(2)^{h/3}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Start at $400$ and multiply by $2$ once every $3$ hours, which is $\\dfrac{h}{3}$ times. So $N(h) = 400(2)^{h/3}$."
+   },
+   {
+    "stem": "A ball's height in feet after $t$ seconds is $h(t) = -16t^2 + 64t + 5$. What is the maximum height of the ball?",
+    "choices": [
+     "$2$",
+     "$64$",
+     "$69$",
+     "$5$"
+    ],
+    "correctIndex": 2,
+    "explanation": "The vertex is at $t = -\\dfrac{64}{2(-16)} = 2$, and $h(2) = -64 + 128 + 5 = 69$ feet."
+   },
+   {
+    "stem": "If $f(x) = x^2 - 4$, which expression is equal to $f(x + 1)$?",
+    "choices": [
+     "$x^2 + 2x - 3$",
+     "$x^2 - 3$",
+     "$x^2 + 2x + 5$",
+     "$x^2 - 4x + 1$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$f(x + 1) = (x + 1)^2 - 4 = x^2 + 2x + 1 - 4 = x^2 + 2x - 3$."
+   }
+  ]
+ }
+]
