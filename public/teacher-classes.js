@@ -143,11 +143,12 @@ async function viewClasses() {
   };
 
   const counts = { upcoming: 0, live: 0, completed: 0, cancelled: 0, expired: 0 };
-  list.classes.forEach((c) => { counts[c.status]++; });
+  list.classes.forEach((c) => { if (!c.hidden) counts[c.status]++; });
   const markBtns = (c) => {
     const past = c.status !== "upcoming";
     const b = (mark, label, cls) => `<button class="btn small ${c.mark === mark ? "" : "secondary"} ${cls || ""}" type="button" data-mark="${mark}" data-sess="${c.id}" data-uid="${c.studentId}" aria-pressed="${c.mark === mark}">${label}</button>`;
-    return `<div class="actions" style="margin:0">${past ? b("present", "Present") + b("no_show", "No-show") : ""}${b("cancelled", "Cancelled")}${c.mark ? b("", "Clear") : ""}</div>`;
+    if (c.hidden) return `<button class="btn small secondary" type="button" data-hide="${c.id}" data-on="0">Show again</button>`;
+    return `<div class="actions" style="margin:0">${past ? b("present", "Present") + b("no_show", "No-show") : ""}${b("cancelled", "Cancelled")}${c.mark ? b("", "Clear") : ""}<button class="btn small danger" type="button" data-hide="${c.id}" data-on="1" title="Created by mistake: remove it from every student's dashboard">Hide</button></div>`;
   };
 
   $("#view").innerHTML = `<h1>Classes</h1>
@@ -166,11 +167,11 @@ async function viewClasses() {
     <div class="row"><div><label for="cl-stu">Student</label><select id="cl-stu"><option value="">All students</option>${ov.students.map((s) => `<option value="${s.id}" ${String(s.id) === CL.student ? "selected" : ""}>${esc(s.displayName)}</option>`).join("")}</select></div>
     <div><label for="cl-back">Show past</label><select id="cl-back">${[7, 14, 30, 90].map((n) => `<option value="${n}" ${n === CL.back ? "selected" : ""}>${n} days</option>`).join("")}</select></div>
     <div><label for="cl-ahead">Show coming</label><select id="cl-ahead">${[1, 7, 14, 30].map((n) => `<option value="${n}" ${n === CL.ahead ? "selected" : ""}>${n} days</option>`).join("")}</select></div></div>
-    <p class="hint">A past class counts as <b>Completed</b> unless you mark it <b>No-show</b> (shown to the student as Expired) or <b>Cancelled</b>. Deleting a class in Google Calendar also shows it as Cancelled.</p>
+    <p class="hint">A past class counts as <b>Completed</b> unless you mark it <b>No-show</b> (shown to the student as Expired) or <b>Cancelled</b>. Deleting one class of a repeating series in Google Calendar shows it as Cancelled; deleting a one-time event removes it. <b>Hide</b> removes a class created by mistake from the students' dashboards.</p>
     <p>${classChip("upcoming")} ${counts.upcoming + counts.live} &nbsp; ${classChip("completed")} ${counts.completed} &nbsp; ${classChip("cancelled")} ${counts.cancelled} &nbsp; ${classChip("expired")} ${counts.expired}</p>
     ${list.classes.length ? `<table><thead><tr><th>When (your time)</th><th>Student</th><th>Class</th><th>Status</th><th>Mark</th></tr></thead><tbody>
     ${list.classes.map((c) => `<tr><td style="white-space:nowrap">${esc(classWhen(c))}${c.rescheduledFrom ? `<div class="hint">Moved from ${esc(classWhen({ startAt: c.rescheduledFrom, endAt: c.rescheduledFrom }).split(" – ")[0])}</div>` : ""}</td>
-      <td>${esc(c.studentName)}</td><td>${esc(c.title)}</td><td>${classChip(c.status)}</td><td>${markBtns(c)}</td></tr>`).join("")}</tbody></table>`
+      <td>${esc(c.studentName)}</td><td>${esc(c.title)}</td><td>${c.hidden ? '<span class="chip">Hidden</span>' : classChip(c.status)}</td><td>${markBtns(c)}</td></tr>`).join("")}</tbody></table>`
       : '<p class="muted">No classes in these dates. Link calendars above, then wait for the next sync.</p>'}</div>`;
 
   $("#cl-key").addEventListener("click", () => guarded($("#cl-key"), async () => {
@@ -202,6 +203,11 @@ async function viewClasses() {
   $("#cl-stu").addEventListener("change", (e) => { CL.student = e.target.value; viewClasses(); });
   $("#cl-back").addEventListener("change", (e) => { CL.back = Number(e.target.value); viewClasses(); });
   $("#cl-ahead").addEventListener("change", (e) => { CL.ahead = Number(e.target.value); viewClasses(); });
+  document.querySelectorAll("[data-hide]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    if (b.dataset.on === "1" && !confirm("Hide this class from every student on this calendar? You can show it again later.")) return;
+    await api("/api/admin/classes/" + b.dataset.hide + "/hide", { json: { hidden: b.dataset.on === "1" } });
+    await viewClasses();
+  })));
   document.querySelectorAll("[data-mark]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     const mark = b.getAttribute("aria-pressed") === "true" ? "" : b.dataset.mark;
     await api("/api/admin/classes/" + b.dataset.sess + "/mark", { json: { userId: Number(b.dataset.uid), mark } });

@@ -135,6 +135,12 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
       if (!eventId) continue;
       const title = text(e.title, 200), original = isoUtc(e.originalStart);
       let start = isoUtc(e.start), end = isoUtc(e.end);
+      // A deleted ONE-TIME event was usually a mistake: hide it. Only a deleted occurrence of a repeating class
+      // (it has an original start time, or an id ending like _20261208T150000Z) counts as a cancelled class.
+      if (status === "cancelled" && !original && !/_\d{8}(T\d{6}Z?)?$/.test(eventId)) {
+        stmts.push(db.prepare("UPDATE class_sessions SET gcal_status = 'removed', sync_mark = ?3, updated_at = datetime('now') WHERE calendar_id = ?1 AND event_id = ?2").bind(calendarId, eventId, mark));
+        continue;
+      }
       if (status === "cancelled") {
         // Deleted classes often come without times: keep the times we already have, or use the original start.
         start = start || original;
@@ -171,7 +177,7 @@ async function studentClasses(env: Env, userId: number): Promise<Response> {
   const now = Date.now(), nowIso = new Date(now).toISOString();
   const { results } = await env.DB.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, a.mark, cs.name AS calendar_name
       FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
-      JOIN class_sessions s ON s.calendar_id = st.calendar_id AND s.gcal_status <> 'removed'
+      JOIN class_sessions s ON s.calendar_id = st.calendar_id AND s.gcal_status <> 'removed' AND s.hidden = 0
       LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = st.user_id
      WHERE st.user_id = ?1 AND s.start_at >= ?2 AND s.start_at < ?3 ORDER BY s.start_at`)
     .bind(userId, new Date(now - 180 * DAY).toISOString(), new Date(now + 90 * DAY).toISOString()).all<Row>();
@@ -219,7 +225,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     const q = (name: string) => { const v = url.searchParams.get(name); return v === null || v === "" ? null : int(v); };
     const back = Math.min(Math.max(q("back") ?? 14, 0), 180), ahead = Math.min(Math.max(q("ahead") ?? 7, 0), 90);
     const studentId = q("student");
-    const { results } = await db.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, a.mark, cs.name AS calendar_name,
+    const { results } = await db.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, s.hidden, a.mark, cs.name AS calendar_name,
           u.id AS user_id, u.display_name AS student_name
         FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
         JOIN calendar_students st ON st.calendar_id = s.calendar_id JOIN users u ON u.id = st.user_id
@@ -227,7 +233,14 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
        WHERE s.gcal_status <> 'removed' AND s.start_at >= ?1 AND s.start_at < ?2 AND (?3 IS NULL OR u.id = ?3)
        ORDER BY s.start_at, u.display_name COLLATE NOCASE`)
       .bind(new Date(now - back * DAY).toISOString(), new Date(now + ahead * DAY).toISOString(), studentId).all<Row>();
-    return json({ classes: results.map((r) => ({ ...shape(r, nowIso), studentId: r.user_id, studentName: r.student_name })), now: nowIso });
+    return json({ classes: results.map((r) => ({ ...shape(r, nowIso), hidden: r.hidden === 1, studentId: r.user_id, studentName: r.student_name })), now: nowIso });
+  }
+  // Hide a class created by mistake (for every student on that calendar), or show it again.
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/classes\/(\d+)\/hide$/))) {
+    const b = await readJson(request);
+    const r = await db.prepare("UPDATE class_sessions SET hidden = ? WHERE id = ?").bind(b.hidden === false ? 0 : 1, Number(m[1])).run();
+    if (!r.meta.changes) return fail("Class not found.", 404);
+    return json({ ok: true });
   }
   if (method === "POST" && (m = p.match(/^\/api\/admin\/classes\/(\d+)\/mark$/))) {
     const b = await readJson(request);
