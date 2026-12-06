@@ -110,3 +110,31 @@ The **AP Precalculus** course follows the College Board Course and Exam Descript
 
 # Writing maths
 Put maths between dollar signs, e.g. `$\lim_{x \to 2} \frac{x^2-4}{x-2}$`. It is drawn with KaTeX on the page.
+
+---
+
+# Class schedule from Google Calendar
+
+Students see **Upcoming, Completed, Cancelled and Expired (missed)** classes on their dashboard and on a new **Classes** page, taken from your Google Calendar. You keep scheduling in Google Calendar exactly as before.
+
+How each class gets its status:
+- **Upcoming**: the class hasn't started yet.
+- **Completed**: the class time has passed (you can also tick **Present** to confirm).
+- **Cancelled**: you deleted that class in Google Calendar ("This event" only), its title contains "cancelled", or you clicked **Cancelled** in the Classes tab.
+- **Expired**: you clicked **No-show** for that student in the Classes tab.
+- A class you drag to another time shows "moved from …".
+
+## 1. Create the new tables (before merging)
+Cloudflare → **Storage & Databases → D1** → `satya-academy-db` → **Console**: paste `cloudflare/migrations/0007_classes.sql` and run it. It only adds tables and can safely be run twice.
+
+## 2. Merge the pull request
+
+## 3. Connect Google Calendar (once, about 5 minutes)
+Teacher dashboard → **Classes** tab → **Create sync key & script**, then follow the steps shown there (paste the script into script.google.com, paste the manifest, run `setup`, allow read-only calendar access).
+
+## 4. Link calendars to students
+Still on the **Classes** tab: each Google calendar appears in the list. Click **Link <name>** next to a suggestion, or **Change** to tick the students (several students for a group class). Calendars you don't link (Codeyoung, personal, Preply) are never read. Classes appear within 15 minutes.
+
+## Day to day
+- After a class a student missed, click **No-show** next to it in the Classes tab.
+- To cancel one class, delete just that occurrence in Google Calendar.

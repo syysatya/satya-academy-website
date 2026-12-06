@@ -10,6 +10,7 @@ This repository uses **Cloudflare Workers only** for the website, the enquiry AP
 | Student login / teacher dashboard / student portal | `public/login.html`, `public/teacher.html`, `public/portal.html` |
 | Course builder & lesson editor (teacher) | `public/teacher-builder.js`, `cloudflare/builder.ts`, lesson text renderer `public/markdown.js` |
 | Lessons & topic quizzes (Khan Academy-style) | `public/learn.html` (lesson page + mastery quiz), `cloudflare/learn.ts` (API), `content/` (lesson text and quiz questions kept in Git: `content/ap-calculus-ab/`, `content/sat-math/`, `content/ap-precalculus/`) |
+| Class schedule from Google Calendar | `cloudflare/classes.ts` (sync API, statuses), `public/teacher-classes.js` (teacher Classes tab + the Google Apps Script), Classes page in `public/portal.html`, tables in `cloudflare/migrations/0007_classes.sql` |
 | Practice question bank | `public/practice.html` (students and visitors), `public/teacher-practice.js` (teacher's Practice tab), `public/practice-template.csv` (spreadsheet template) |
 | Shared page styles and helpers | `public/app.css`, `public/app.js` |
 | Server code (API) | `cloudflare/worker.ts` (routing, trial form, feedback), `cloudflare/platform.ts` (login, courses, lessons, homework, files), `cloudflare/curriculum.ts` (curriculum metadata, reflections, teacher feedback) and `cloudflare/practice.ts` (practice questions, progress, AI marking) |
@@ -37,6 +38,7 @@ There must be **no page files in the repository root**. Anything outside `public
 - `/api/auth/*` — login, logout, change password, one-time setup
 - `/api/admin/*` — teacher only
 - `/api/student/*` — enrolled students only
+- `/api/calendar-sync/*` — Google Apps Script only (needs the sync key); `/api/admin/classes*` — teacher; `/api/student/classes` — student
 - `/api/practice/*` — practice for visitors and students; `/api/admin/practice/*` — teacher only
 - `/api/files/<id>` — file download, only for the teacher or students who may see that file
 

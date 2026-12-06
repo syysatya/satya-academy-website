@@ -12,6 +12,7 @@
 <script src="/markdown.js"></script>
 <script src="/teacher-practice.js"></script>
 <script src="/teacher-builder.js"></script>
+<script src="/teacher-classes.js"></script>
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
 <script>
@@ -24,6 +25,7 @@ async function render() {
   try { pending = (await api("/api/admin/submissions")).submissions.length; } catch (e) { if (e.status === 401) return location.href = "/login"; }
   main.innerHTML = `<div class="tabs" role="tablist">
     <button role="tab" aria-selected="${tab === "students"}" data-tab="students">Students</button>
+    <button role="tab" aria-selected="${tab === "classes"}" data-tab="classes">Classes</button>
     <button role="tab" aria-selected="${tab === "courses"}" data-tab="courses">Courses</button>
     <button role="tab" aria-selected="${tab === "curriculum"}" data-tab="curriculum">Curriculum</button>
     <button role="tab" aria-selected="${tab === "marking"}" data-tab="marking">Homework to mark${pending ? `<span class="badge">${pending}</span>` : ""}</button>
@@ -35,6 +37,7 @@ async function render() {
   else if (tab === "courses") await (editLesson ? viewLessonEditor(editLesson) : openCourse ? viewCourse(openCourse) : viewCourses());
   else if (tab === "curriculum") await (curriculumCourse ? viewCurriculumCourse(curriculumCourse) : viewCurriculum());
   else if (tab === "practice") await viewPractice();
+  else if (tab === "classes") await viewClasses();
   else await viewMarking();
 }
 async function guarded(button, fn) {

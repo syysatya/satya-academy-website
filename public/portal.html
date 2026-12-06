@@ -10,7 +10,7 @@
 <header class="topbar">
   <a class="brand" href="#/dashboard"><img src="/logo.webp" alt=""><span>Satya Academy</span></a>
   <nav class="pillnav" aria-label="Main" id="nav">
-    <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/curriculum" data-nav="curriculum">Curriculum</a><a href="/practice">Practice</a><a href="#/profile" data-nav="profile">Profile</a>
+    <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/curriculum" data-nav="curriculum">Curriculum</a><a href="/practice">Practice</a><a href="#/profile" data-nav="profile">Profile</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -25,7 +25,7 @@
 <script>
 const COLORS = ["#4f6fb3", "#0b6aa8", "#1f7a4d", "#d9622b", "#7a3b8f", "#2b9a8b"];
 const GLYPHS = ["∑", "π", "∫", "√", "Δ", "∞"];
-const S = { user: null, courses: [], loaded: false };
+const S = { user: null, courses: [], classes: [], classFilter: "upcoming", loaded: false };
 const pct = (d, t) => (t ? Math.round((100 * d) / t) : 0);
 const colorOf = (id) => COLORS[Math.abs(id) % COLORS.length];
 const glyphOf = (id) => GLYPHS[Math.abs(id) % GLYPHS.length];
@@ -35,7 +35,44 @@ async function loadAll() {
   const { courses } = await api("/api/student/courses");
   const details = await Promise.all(courses.map((c) => api("/api/student/courses/" + c.id).catch(() => ({ lessons: [], assignments: [] }))));
   S.courses = courses.map((c, i) => Object.assign({}, c, { lessons: details[i].lessons || [], assignments: details[i].assignments || [] }));
+  try { S.classes = (await api("/api/student/classes")).classes || []; } catch (e) { S.classes = []; }
   S.loaded = true;
+}
+// ---------- Classes (from the teacher's Google Calendar) ----------
+const CLASS_TABS = [["upcoming", "Upcoming"], ["completed", "Completed"], ["cancelled", "Cancelled"], ["expired", "Expired (missed)"]];
+const classTab = (c) => (c.status === "live" ? "upcoming" : c.status);
+function classWhen(c) {
+  const s = new Date(c.startAt), e = new Date(c.endAt);
+  const t = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return `${s.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })} · ${t(s)} – ${t(e)}`;
+}
+function classChip(c) {
+  return ({ upcoming: '<span class="chip">Upcoming</span>', live: '<span class="chip ok">Happening now</span>', completed: '<span class="chip ok">Completed</span>',
+    cancelled: '<span class="chip warn">Cancelled</span>', expired: '<span class="chip bad">Expired · missed</span>' })[c.status] || "";
+}
+function untilText(iso) {
+  const min = Math.round((Date.parse(iso) - Date.now()) / 60000);
+  if (min <= 0) return "now";
+  if (min < 60) return "in " + min + " min";
+  if (min < 1440) return "in " + Math.round(min / 60) + " h";
+  const d = Math.round(min / 1440); return "in " + d + " day" + (d === 1 ? "" : "s");
+}
+function classItem(c) {
+  return `<div class="item"><div class="info"><strong>${esc(classWhen(c))}</strong><div class="muted">${esc(c.title)}${c.rescheduledFrom ? " · moved from " + esc(new Date(c.rescheduledFrom).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })) : ""}</div></div>${classChip(c)}</div>`;
+}
+function nextClass() { return S.classes.find((c) => c.status === "live") || S.classes.find((c) => c.status === "upcoming"); }
+function classCounts() { const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0 }; S.classes.forEach((c) => { n[classTab(c)]++; }); return n; }
+function viewClasses() {
+  const n = classCounts(), f = S.classFilter, tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  let list = S.classes.filter((c) => classTab(c) === f);
+  if (f !== "upcoming") list = list.slice().reverse(); // newest first for past classes
+  const empty = { upcoming: "No upcoming classes in your schedule.", completed: "No completed classes yet.", cancelled: "No cancelled classes.", expired: "No missed classes. Well done!" }[f];
+  $("#main").innerHTML = `<div class="greet"><div><h1>My classes</h1><p>Times are shown in your time zone (${esc(tz)}).</p></div></div>
+  <div class="card statstrip">${CLASS_TABS.map(([k, label]) => `<div><b>${n[k]}</b><span>${label}</span></div>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Show classes">${CLASS_TABS.map(([k, label]) => `<button type="button" data-cf="${k}" aria-pressed="${k === f}">${label} (${n[k]})</button>`).join("")}</div>
+  <div class="card hwlist">${list.length ? list.map(classItem).join("") : `<p class="muted" style="margin:0">${empty}</p>`}</div>
+  ${f === "expired" ? '<p class="hint">Expired means the class happened but you did not attend. Talk to your teacher if this looks wrong.</p>' : ""}`;
+  document.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", () => { S.classFilter = b.dataset.cf; viewClasses(); }));
 }
 function allHomework() {
   const out = [];
@@ -87,6 +124,10 @@ function viewDashboard() {
   $("#main").innerHTML = `<div class="greet"><div><h1>${greeting()}, ${esc(first)}</h1><p>Here is how your learning is going.</p></div></div>
   <div class="feature">${resume}
   <div class="card"><div class="ringwrap">${ring(p)}<div><p class="eyebrow">OVERALL PROGRESS</p><strong>${dl} of ${tl} lessons</strong><p class="muted" style="margin:0">across ${S.courses.length} course${S.courses.length === 1 ? "" : "s"}</p></div></div></div></div>
+  ${S.classes.length ? (() => { const nc = nextClass(), cn = classCounts(); return `<div class="card"><p class="eyebrow">CLASSES</p>
+  ${nc ? `<div class="item" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px"><strong>Next class ${esc(untilText(nc.startAt))}</strong><div class="muted">${esc(classWhen(nc))}</div></div>${classChip(nc)}</div>` : '<p class="muted">No upcoming classes scheduled.</p>'}
+  <div class="stat3" style="margin-top:.6rem"><div><b>${cn.completed}</b><span>Completed</span></div><div><b>${cn.cancelled}</b><span>Cancelled</span></div><div><b>${cn.expired}</b><span>Missed</span></div></div>
+  <div class="actions"><a class="btn secondary small" href="#/classes">See all classes</a></div></div>`; })() : ""}
   <div class="card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>
   ${todo.length ? `<div class="hwlist" style="margin-top:.6rem">${todo.slice(0, 3).map((a) => hwItem(a, true)).join("")}</div>` : ""}</div>
   <div class="sectionhead"><h2>Your courses</h2><a href="#/courses">See all</a></div>
@@ -245,7 +286,7 @@ async function route() {
     if (name === "curriculum" && parts[1]) return viewStudentCurriculumCourse(Number(parts[1]));
     $("#main").innerHTML = '<p class="muted">Loading…</p>';
     await loadAll();
-    ({ courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
+    ({ classes: viewClasses, courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
   } catch (e) { $("#main").innerHTML = `<div class="card"><p class="error">${esc(e.message)}</p></div>`; }
 }
 
