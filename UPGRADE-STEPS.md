@@ -90,6 +90,9 @@ The AP Calculus AB Unit 1 lesson text and quizzes are kept in `content/ap-calcul
 ### SAT Math course
 The **SAT Math** course (5 units, 20 lessons, 119 mastery-quiz questions) was loaded straight into the live database on 2026-12-06, so nothing needs to be run. It follows the four Digital SAT domains (Algebra, Advanced Math, Problem-Solving and Data Analysis, Geometry and Trigonometry) plus an introduction to the test. It starts **hidden from students**: review it in **Courses → SAT Math**, then tick **Visible to enrolled students** and enrol students. The lesson text and quizzes are kept in `content/sat-math/` as a record.
 
+### AP Precalculus course
+The **AP Precalculus** course follows the College Board Course and Exam Description (including the clarifications effective Fall 2026): an exam overview plus all 58 topics in Units 1–4, each with a lesson and a mastery quiz (294 questions). Unit 4 is included for completeness; it is not assessed on the AP Exam. It was loaded straight into the live database on 2026-12-06 and starts **hidden from students**: review it in **Courses → AP Precalculus**, then tick **Visible to enrolled students**. The lesson text and quizzes are kept in `content/ap-precalculus/` as a record.
+
 ## Course builder, lesson editor, pictures and archiving
 
 1. Run `cloudflare/migrations/0006_course_builder.sql` once in the D1 console (already done for satya-academy-db on 2026-12-06).

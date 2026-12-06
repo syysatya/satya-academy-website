@@ -1,0 +1,962 @@
+[
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.1 Periodic Phenomena",
+  "objectives": "Identify periodic behavior from graphs, tables and contexts.\nDetermine the period of a periodic function.\nUse periodicity to find function values and behavior on other intervals.",
+  "estimated_minutes": 35,
+  "content": "## What makes a function periodic?\n:::key\nA function $f$ is **periodic** if there is a positive number $k$ with\n$$f(x + k) = f(x) \\text{ for all } x$$\nThe smallest such $k$ is the **period**: the length of one complete cycle.\n:::\n\nExamples: the height of a seat on a Ferris wheel, tide levels, hours of daylight over a year, a pendulum's swing.\n\n## Using periodicity\n:::example Repeating values\n$f$ has period $6$ and $f(2) = 5$. Find $f(20)$.\n:::solution\n$20 = 2 + 3 \\times 6$, so $f(20) = f(2) = 5$.\n:::\n:::\n\nThe behavior repeats too: if $f$ has period $4$ and is increasing on $(1, 2)$, it is increasing on $(5, 6)$, $(9, 10)$, and so on.\n\n## Describing a cycle\nFor a periodic function that oscillates between a maximum and a minimum:\n- **Midline**: $y = \\dfrac{\\max + \\min}{2}$\n- **Amplitude**: $\\dfrac{\\max - \\min}{2}$\n\n:::example From the extremes\nA periodic quantity varies between $4$ and $18$. Its midline is $y = 11$ and its amplitude is $7$.\n:::\n:::\n\n:::tip\nWithin one period, a periodic function's rate of change and concavity follow a pattern that repeats in every period.\n:::\n",
+  "questions": [
+   {
+    "stem": "A function $f$ is periodic with period $6$, and $f(2) = 5$. What is $f(20)$?",
+    "choices": [
+     "$5$",
+     "$15$",
+     "$50$",
+     "It cannot be determined."
+    ],
+    "correctIndex": 0,
+    "explanation": "$20 - 2 = 18 = 3 \\times 6$, a whole number of periods, so $f(20) = f(2) = 5$."
+   },
+   {
+    "stem": "A Ferris wheel completes one full rotation every $40$ seconds. A rider's height above the ground is modeled as a function of time. What is the period of the function?",
+    "choices": [
+     "$20$ seconds",
+     "$80$ seconds",
+     "$40$ seconds",
+     "$2\\pi$ seconds"
+    ],
+    "correctIndex": 2,
+    "explanation": "One full cycle of heights happens in one rotation, which takes $40$ seconds."
+   },
+   {
+    "stem": "A periodic function has a maximum value of $18$ and a minimum value of $4$. What are its amplitude and midline?",
+    "choices": [
+     "Amplitude $14$, midline $y = 11$",
+     "Amplitude $7$, midline $y = 11$",
+     "Amplitude $7$, midline $y = 7$",
+     "Amplitude $11$, midline $y = 7$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Amplitude $= \\frac{18 - 4}{2} = 7$. Midline $y = \\frac{18 + 4}{2} = 11$."
+   },
+   {
+    "stem": "A function $g$ has period $4$ and is increasing on the interval $(1, 2)$. On which interval must $g$ also be increasing?",
+    "choices": [
+     "$(3, 4)$",
+     "$(2, 3)$",
+     "$(4, 5)$",
+     "$(5, 6)$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Shifting by one period: $(1 + 4, 2 + 4) = (5, 6)$."
+   },
+   {
+    "stem": "Which situation is best modeled by a periodic function?",
+    "choices": [
+     "The height of the tide at a harbor over one week",
+     "The value of a savings account earning interest",
+     "The temperature of a cup of coffee as it cools",
+     "The number of people infected early in an epidemic"
+    ],
+    "correctIndex": 0,
+    "explanation": "Tides rise and fall in repeating cycles. The others are growth or decay, not repeating."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.2 Sine, Cosine, and Tangent",
+  "objectives": "Define radian measure.\nDefine sine, cosine and tangent of an angle in standard position using a point on its terminal ray.\nDetermine the sign of a trigonometric value from the quadrant.",
+  "estimated_minutes": 40,
+  "content": "## Angles in standard position and radians\nAn angle in **standard position** has its vertex at the origin and its initial ray along the positive $x$-axis. Counterclockwise rotation is positive.\n\n:::key Radian measure\nThe radian measure of an angle is the ratio of the arc length it cuts off on a circle centred at the vertex to the radius:\n$$\\theta = \\dfrac{s}{r}$$\nA full rotation is $2\\pi$ radians, so $\\pi$ radians $= 180°$.\n:::\n\n## Sine, cosine and tangent\n:::key\nIf $(x, y)$ is a point on the terminal ray of $\\theta$ at distance $r = \\sqrt{x^2 + y^2}$ from the origin:\n$$\\sin\\theta = \\dfrac{y}{r}, \\qquad \\cos\\theta = \\dfrac{x}{r}, \\qquad \\tan\\theta = \\dfrac{y}{x} \\;(x \\ne 0)$$\nOn the **unit circle** ($r = 1$), the point is $(\\cos\\theta, \\sin\\theta)$.\n:::\n\n:::example From a point\nThe terminal ray of $\\theta$ passes through $(-3, 4)$. Find $\\sin\\theta$, $\\cos\\theta$ and $\\tan\\theta$.\n:::solution\n$r = \\sqrt{9 + 16} = 5$. So $\\sin\\theta = \\frac{4}{5}$, $\\cos\\theta = -\\frac{3}{5}$, $\\tan\\theta = -\\frac{4}{3}$.\n:::\n:::\n\n## Signs by quadrant\n| Quadrant | $\\sin$ | $\\cos$ | $\\tan$ |\n|---|---|---|---|\n| I | $+$ | $+$ | $+$ |\n| II | $+$ | $-$ | $-$ |\n| III | $-$ | $-$ | $+$ |\n| IV | $-$ | $+$ | $-$ |\n\n:::example Using the quadrant\n$\\sin\\theta = 0.6$ and $\\theta$ is in Quadrant II. Find $\\cos\\theta$.\n:::solution\n$\\cos^2\\theta = 1 - 0.36 = 0.64$, so $\\cos\\theta = \\pm 0.8$. In Quadrant II cosine is negative: $\\cos\\theta = -0.8$.\n:::\n:::\n",
+  "questions": [
+   {
+    "stem": "The terminal ray of an angle $\\theta$ in standard position passes through $(-3, 4)$. What is $\\cos\\theta$?",
+    "choices": [
+     "$\\dfrac{4}{5}$",
+     "$-\\dfrac{3}{5}$",
+     "$-\\dfrac{3}{4}$",
+     "$\\dfrac{3}{5}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$r = 5$ and $\\cos\\theta = \\dfrac{x}{r} = -\\dfrac{3}{5}$."
+   },
+   {
+    "stem": "An arc of length $6$ cm lies on a circle of radius $4$ cm. What is the radian measure of the central angle that subtends the arc?",
+    "choices": [
+     "$24$",
+     "$\\dfrac{2}{3}$",
+     "$1.5$",
+     "$6\\pi$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$\\theta = \\dfrac{s}{r} = \\dfrac{6}{4} = 1.5$ radians."
+   },
+   {
+    "stem": "An angle $\\theta$ in standard position has its terminal ray in Quadrant III. Which statement is true?",
+    "choices": [
+     "$\\tan\\theta > 0$",
+     "$\\sin\\theta > 0$",
+     "$\\cos\\theta > 0$",
+     "$\\tan\\theta < 0$"
+    ],
+    "correctIndex": 0,
+    "explanation": "In Quadrant III, $x < 0$ and $y < 0$, so $\\tan\\theta = \\frac{y}{x} > 0$, while sine and cosine are negative."
+   },
+   {
+    "stem": "In which quadrant does the terminal ray of $\\theta = \\dfrac{5\\pi}{3}$ lie?",
+    "choices": [
+     "Quadrant I",
+     "Quadrant II",
+     "Quadrant III",
+     "Quadrant IV"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\dfrac{3\\pi}{2} < \\dfrac{5\\pi}{3} < 2\\pi$, so the terminal ray is in Quadrant IV."
+   },
+   {
+    "stem": "If $\\sin\\theta = 0.6$ and the terminal ray of $\\theta$ is in Quadrant II, what is $\\cos\\theta$?",
+    "choices": [
+     "$0.8$",
+     "$0.4$",
+     "$-0.4$",
+     "$-0.8$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\cos^2\\theta = 1 - 0.36 = 0.64$, and cosine is negative in Quadrant II."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.3 Sine and Cosine Function Values",
+  "objectives": "Find exact values of sine, cosine and tangent at multiples of π/6 and π/4.\nUse reference angles, symmetry and coterminal angles on the unit circle.",
+  "estimated_minutes": 40,
+  "content": "## Special angles in Quadrant I\n:::key\n| $\\theta$ | $0$ | $\\dfrac{\\pi}{6}$ | $\\dfrac{\\pi}{4}$ | $\\dfrac{\\pi}{3}$ | $\\dfrac{\\pi}{2}$ |\n|---|---|---|---|---|---|\n| $\\sin\\theta$ | $0$ | $\\dfrac{1}{2}$ | $\\dfrac{\\sqrt{2}}{2}$ | $\\dfrac{\\sqrt{3}}{2}$ | $1$ |\n| $\\cos\\theta$ | $1$ | $\\dfrac{\\sqrt{3}}{2}$ | $\\dfrac{\\sqrt{2}}{2}$ | $\\dfrac{1}{2}$ | $0$ |\n:::\n\n## Other quadrants: reference angles\nThe **reference angle** is the acute angle between the terminal ray and the $x$-axis. A trigonometric value equals the value at its reference angle, with the sign set by the quadrant.\n\n:::example Quadrant II\nFind $\\sin\\dfrac{5\\pi}{6}$.\n:::solution\nReference angle $\\pi - \\frac{5\\pi}{6} = \\frac{\\pi}{6}$. Sine is positive in Quadrant II: $\\sin\\frac{5\\pi}{6} = \\frac{1}{2}$.\n:::\n:::\n\n:::example Quadrant III\nFind $\\cos\\dfrac{4\\pi}{3}$.\n:::solution\nReference angle $\\frac{4\\pi}{3} - \\pi = \\frac{\\pi}{3}$. Cosine is negative in Quadrant III: $\\cos\\frac{4\\pi}{3} = -\\frac{1}{2}$.\n:::\n:::\n\n## Coterminal and negative angles\nAngles that differ by a multiple of $2\\pi$ share a terminal ray and have the same trigonometric values:\n$$\\cos\\dfrac{13\\pi}{6} = \\cos\\left(\\dfrac{13\\pi}{6} - 2\\pi\\right) = \\cos\\dfrac{\\pi}{6} = \\dfrac{\\sqrt{3}}{2}$$\nNegative angles rotate clockwise: $\\sin\\left(-\\frac{\\pi}{2}\\right) = -1$.\n\n:::tip Hand trick\nFor $\\frac{\\pi}{6}, \\frac{\\pi}{4}, \\frac{\\pi}{3}$, the sines are $\\frac{\\sqrt{1}}{2}, \\frac{\\sqrt{2}}{2}, \\frac{\\sqrt{3}}{2}$; the cosines are the same list in reverse.\n:::\n",
+  "questions": [
+   {
+    "stem": "What is the exact value of $\\sin\\dfrac{5\\pi}{6}$?",
+    "choices": [
+     "$-\\dfrac{1}{2}$",
+     "$\\dfrac{\\sqrt{3}}{2}$",
+     "$\\dfrac{1}{2}$",
+     "$-\\dfrac{\\sqrt{3}}{2}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "The reference angle is $\\frac{\\pi}{6}$ and sine is positive in Quadrant II."
+   },
+   {
+    "stem": "What is the exact value of $\\cos\\dfrac{4\\pi}{3}$?",
+    "choices": [
+     "$-\\dfrac{1}{2}$",
+     "$\\dfrac{1}{2}$",
+     "$-\\dfrac{\\sqrt{3}}{2}$",
+     "$\\dfrac{\\sqrt{3}}{2}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "The reference angle is $\\frac{\\pi}{3}$ and cosine is negative in Quadrant III."
+   },
+   {
+    "stem": "What is the exact value of $\\tan\\dfrac{3\\pi}{4}$?",
+    "choices": [
+     "$1$",
+     "$\\sqrt{3}$",
+     "$-\\dfrac{\\sqrt{3}}{3}$",
+     "$-1$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\frac{3\\pi}{4}$ is in Quadrant II with reference angle $\\frac{\\pi}{4}$: $\\tan = \\dfrac{\\sqrt{2}/2}{-\\sqrt{2}/2} = -1$."
+   },
+   {
+    "stem": "What is the value of $\\sin\\left(-\\dfrac{\\pi}{2}\\right)$?",
+    "choices": [
+     "$1$",
+     "$-1$",
+     "$0$",
+     "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "Rotating $\\frac{\\pi}{2}$ clockwise reaches $(0, -1)$ on the unit circle, so the sine is $-1$."
+   },
+   {
+    "stem": "What is the exact value of $\\cos\\dfrac{13\\pi}{6}$?",
+    "choices": [
+     "$\\dfrac{1}{2}$",
+     "$-\\dfrac{\\sqrt{3}}{2}$",
+     "$\\dfrac{\\sqrt{3}}{2}$",
+     "$\\dfrac{\\sqrt{2}}{2}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$\\frac{13\\pi}{6} - 2\\pi = \\frac{\\pi}{6}$, and $\\cos\\frac{\\pi}{6} = \\frac{\\sqrt{3}}{2}$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.4 Sine and Cosine Function Graphs",
+  "objectives": "Describe the graphs of y = sin θ and y = cos θ, including period, amplitude, midline, zeros and extrema.\nDescribe where sine and cosine are increasing, decreasing, concave up and concave down.\nUse symmetry: sine is odd and cosine is even.",
+  "estimated_minutes": 40,
+  "content": "## The parent graphs\n:::key\nFor $f(\\theta) = \\sin\\theta$ and $g(\\theta) = \\cos\\theta$:\n- Period $2\\pi$, amplitude $1$, midline $y = 0$, range $[-1, 1]$.\n- $\\sin\\theta$: zeros at $k\\pi$; maximum $1$ at $\\frac{\\pi}{2} + 2k\\pi$; minimum $-1$ at $\\frac{3\\pi}{2} + 2k\\pi$.\n- $\\cos\\theta$: zeros at $\\frac{\\pi}{2} + k\\pi$; maximum $1$ at $2k\\pi$; minimum $-1$ at $\\pi + 2k\\pi$.\n:::\n\n## Increasing, decreasing and concavity on $[0, 2\\pi]$\n| Interval | $\\sin\\theta$ | $\\cos\\theta$ |\n|---|---|---|\n| $\\left(0, \\frac{\\pi}{2}\\right)$ | increasing, concave down | decreasing, concave down |\n| $\\left(\\frac{\\pi}{2}, \\pi\\right)$ | decreasing, concave down | decreasing, concave up |\n| $\\left(\\pi, \\frac{3\\pi}{2}\\right)$ | decreasing, concave up | increasing, concave up |\n| $\\left(\\frac{3\\pi}{2}, 2\\pi\\right)$ | increasing, concave up | increasing, concave down |\n\n:::tip Concavity shortcut\nSine and cosine are **concave down where they are positive** (above the midline) and **concave up where they are negative**. Points of inflection are on the midline.\n:::\n\n## Symmetry\n- $\\sin(-\\theta) = -\\sin\\theta$: sine is an **odd** function.\n- $\\cos(-\\theta) = \\cos\\theta$: cosine is an **even** function.\n\n## Rate of change\nSine changes fastest as it crosses the midline and slowest near its maximum and minimum. For example, from $\\theta = 0$ to $\\frac{\\pi}{6}$ sine rises by $\\frac{1}{2}$, but from $\\frac{\\pi}{3}$ to $\\frac{\\pi}{2}$ it rises by only $1 - \\frac{\\sqrt{3}}{2} \\approx 0.13$.\n",
+  "questions": [
+   {
+    "stem": "On the interval $\\dfrac{\\pi}{2} < x < \\pi$, which describes $f(x) = \\sin x$?",
+    "choices": [
+     "Increasing and concave down",
+     "Decreasing and concave up",
+     "Increasing and concave up",
+     "Decreasing and concave down"
+    ],
+    "correctIndex": 3,
+    "explanation": "Sine falls from $1$ to $0$ there, and it is positive, so it is concave down."
+   },
+   {
+    "stem": "Which statement is true for all real $x$?",
+    "choices": [
+     "$\\cos(-x) = \\cos x$",
+     "$\\cos(-x) = -\\cos x$",
+     "$\\sin(-x) = \\sin x$",
+     "$\\sin(-x) = \\cos x$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Cosine is even: its graph is symmetric about the vertical axis."
+   },
+   {
+    "stem": "What are the zeros of $f(x) = \\cos x$ on the interval $0 \\le x < 2\\pi$?",
+    "choices": [
+     "$0$ and $\\pi$",
+     "$\\dfrac{\\pi}{2}$ and $\\dfrac{3\\pi}{2}$",
+     "$\\pi$ only",
+     "$\\dfrac{\\pi}{4}$ and $\\dfrac{5\\pi}{4}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\cos x = 0$ at the top and bottom of the unit circle: $\\frac{\\pi}{2}$ and $\\frac{3\\pi}{2}$."
+   },
+   {
+    "stem": "For which values of $x$ does $\\sin x$ reach its maximum value?",
+    "choices": [
+     "$x = 2k\\pi$",
+     "$x = k\\pi$",
+     "$x = \\dfrac{\\pi}{2} + 2k\\pi$",
+     "$x = \\dfrac{\\pi}{2} + k\\pi$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$\\sin x = 1$ at $\\frac{\\pi}{2}$ and every full period after that ($k$ is an integer)."
+   },
+   {
+    "stem": "On the interval $\\pi < x < \\dfrac{3\\pi}{2}$, which describes $g(x) = \\cos x$?",
+    "choices": [
+     "Increasing and concave up",
+     "Decreasing and concave up",
+     "Increasing and concave down",
+     "Decreasing and concave down"
+    ],
+    "correctIndex": 0,
+    "explanation": "Cosine rises from $-1$ to $0$ there, and it is negative, so it is concave up."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.5 Sinusoidal Functions",
+  "objectives": "Identify amplitude, period, midline and range of a sinusoidal function.\nRelate the sine and cosine graphs by a horizontal shift.",
+  "estimated_minutes": 40,
+  "content": "## The sinusoidal family\nA **sinusoidal function** is any transformation of $\\sin\\theta$ (cosine is one of them).\n\n:::key\nFor $f(\\theta) = a\\sin(b\\theta) + d$ or $a\\cos(b\\theta) + d$:\n- **Amplitude** $= \\lvert a \\rvert$\n- **Period** $= \\dfrac{2\\pi}{\\lvert b \\rvert}$\n- **Midline**: $y = d$\n- **Range**: $[d - \\lvert a \\rvert,\\; d + \\lvert a \\rvert]$\n- **Frequency** $= \\dfrac{\\lvert b \\rvert}{2\\pi}$ cycles per unit\n:::\n\n:::example Read the features\n$f(x) = 3\\sin(2x) - 1$: amplitude $3$, period $\\frac{2\\pi}{2} = \\pi$, midline $y = -1$, range $[-4, 2]$.\n:::\n:::\n\n:::example Maximum of a reflected cosine\nFind the maximum value of $g(x) = -4\\cos x + 2$.\n:::solution\n$-4\\cos x$ ranges from $-4$ to $4$, so $g$ ranges from $-2$ to $6$. The maximum is $6$, reached where $\\cos x = -1$.\n:::\n:::\n\n## Sine and cosine are shifts of each other\n:::key\n$$\\cos\\theta = \\sin\\left(\\theta + \\dfrac{\\pi}{2}\\right)$$\nThe cosine graph is the sine graph shifted **left** $\\dfrac{\\pi}{2}$.\n:::\n\n:::warning Period with $\\pi$ inside\n$\\cos\\left(\\dfrac{\\pi x}{6}\\right)$ has $b = \\dfrac{\\pi}{6}$, so its period is $\\dfrac{2\\pi}{\\pi/6} = 12$.\n:::\n",
+  "questions": [
+   {
+    "stem": "What are the amplitude, period and midline of $f(x) = 3\\sin(2x) - 1$?",
+    "choices": [
+     "Amplitude $3$, period $4\\pi$, midline $y = -1$",
+     "Amplitude $2$, period $\\pi$, midline $y = 3$",
+     "Amplitude $3$, period $\\pi$, midline $y = -1$",
+     "Amplitude $3$, period $2\\pi$, midline $y = 1$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Amplitude $\\lvert 3 \\rvert$, period $\\dfrac{2\\pi}{2} = \\pi$, midline $y = -1$."
+   },
+   {
+    "stem": "What is the maximum value of $g(x) = -4\\cos x + 2$?",
+    "choices": [
+     "$6$",
+     "$2$",
+     "$-2$",
+     "$4$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$-4\\cos x$ is at most $4$ (when $\\cos x = -1$), so the maximum of $g$ is $4 + 2 = 6$."
+   },
+   {
+    "stem": "What is the period of $h(x) = \\cos\\left(\\dfrac{\\pi x}{6}\\right)$?",
+    "choices": [
+     "$\\dfrac{\\pi}{3}$",
+     "$6$",
+     "$\\dfrac{\\pi^2}{3}$",
+     "$12$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Period $= \\dfrac{2\\pi}{\\pi/6} = 12$."
+   },
+   {
+    "stem": "Which equation is true for all $\\theta$?",
+    "choices": [
+     "$\\cos\\theta = \\sin\\left(\\theta - \\dfrac{\\pi}{2}\\right)$",
+     "$\\cos\\theta = \\sin\\left(\\theta + \\dfrac{\\pi}{2}\\right)$",
+     "$\\cos\\theta = \\sin(\\theta + \\pi)$",
+     "$\\cos\\theta = -\\sin\\theta$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Shifting the sine graph left by $\\frac{\\pi}{2}$ gives the cosine graph. Check $\\theta = 0$: $\\sin\\frac{\\pi}{2} = 1 = \\cos 0$."
+   },
+   {
+    "stem": "What is the range of $f(x) = 5\\sin x + 3$?",
+    "choices": [
+     "$[-2, 8]$",
+     "$[-5, 5]$",
+     "$[3, 8]$",
+     "$[-8, 2]$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$5\\sin x$ ranges over $[-5, 5]$; adding $3$ gives $[-2, 8]$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.6 Sinusoidal Function Transformations",
+  "objectives": "Interpret phase shift, vertical and horizontal dilations, and reflections in sinusoidal functions.\nWrite a sinusoidal function from its key features.",
+  "estimated_minutes": 45,
+  "content": "## The general form\n:::key\n$$f(\\theta) = a\\sin\\big(b(\\theta + c)\\big) + d$$\n- $\\lvert a \\rvert$: amplitude (vertical dilation); $a < 0$ reflects over the midline.\n- $b$: horizontal dilation, period $\\dfrac{2\\pi}{\\lvert b \\rvert}$.\n- $c$: **phase shift**, a horizontal translation by $-c$.\n- $d$: vertical translation (midline $y = d$).\n:::\n\n:::warning Factor out $b$ first\n$\\sin(2x + \\pi) = \\sin\\big(2(x + \\frac{\\pi}{2})\\big)$: the phase shift is **left $\\frac{\\pi}{2}$**, not left $\\pi$.\n:::\n\n## Writing an equation from features\n:::example Max and min\nA sinusoidal function has a maximum of $10$ at $x = 0$ and the next minimum of $2$ at $x = 4$. Write an equation.\n:::solution\nMidline $\\frac{10 + 2}{2} = 6$, amplitude $4$. Max to min is half a period, so the period is $8$ and $b = \\frac{2\\pi}{8} = \\frac{\\pi}{4}$.\nCosine starts at a maximum, so $y = 4\\cos\\left(\\dfrac{\\pi x}{4}\\right) + 6$.\n:::\n:::\n\n:::tip Which parent?\n- Starts at a **maximum**: use $\\cos$.\n- Starts at a **minimum**: use $-\\cos$.\n- Starts on the midline going **up**: use $\\sin$; going **down**: use $-\\sin$.\n:::\n\n## Reflections as shifts\nA reflection of a sinusoid over its midline matches a shift by half a period: $-\\sin x = \\sin(x + \\pi)$.\n",
+  "questions": [
+   {
+    "stem": "What is the phase shift of $g(x) = 2\\sin\\left(3\\left(x - \\dfrac{\\pi}{6}\\right)\\right) + 1$ relative to $y = 2\\sin(3x) + 1$?",
+    "choices": [
+     "Left $\\dfrac{\\pi}{6}$",
+     "Right $\\dfrac{\\pi}{2}$",
+     "Right $\\dfrac{\\pi}{6}$",
+     "Left $\\dfrac{\\pi}{2}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$x - \\frac{\\pi}{6}$ inside, after factoring out $b = 3$, means a shift right $\\frac{\\pi}{6}$."
+   },
+   {
+    "stem": "A sinusoidal function has a maximum value of $10$ at $x = 0$, and its next minimum value is $2$ at $x = 4$. Which function could it be?",
+    "choices": [
+     "$y = 4\\cos\\left(\\dfrac{\\pi x}{4}\\right) + 6$",
+     "$y = 8\\cos\\left(\\dfrac{\\pi x}{4}\\right) + 2$",
+     "$y = 4\\sin\\left(\\dfrac{\\pi x}{4}\\right) + 6$",
+     "$y = 4\\cos\\left(\\dfrac{\\pi x}{8}\\right) + 6$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Midline $6$, amplitude $4$, period $8$ (max to min is half a period), and a maximum at $x = 0$ means cosine."
+   },
+   {
+    "stem": "What is the period of $f(x) = \\sin\\left(\\dfrac{x}{2}\\right)$?",
+    "choices": [
+     "$\\pi$",
+     "$\\dfrac{\\pi}{2}$",
+     "$2\\pi$",
+     "$4\\pi$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$b = \\frac{1}{2}$, so the period is $\\dfrac{2\\pi}{1/2} = 4\\pi$."
+   },
+   {
+    "stem": "The graph of $g(x) = \\sin(2x + \\pi)$ is a horizontal translation of the graph of $y = \\sin(2x)$. Which translation?",
+    "choices": [
+     "Left $\\pi$",
+     "Left $\\dfrac{\\pi}{2}$",
+     "Right $\\dfrac{\\pi}{2}$",
+     "Right $\\pi$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\sin(2x + \\pi) = \\sin\\left(2\\left(x + \\frac{\\pi}{2}\\right)\\right)$: left $\\frac{\\pi}{2}$."
+   },
+   {
+    "stem": "Which function is equivalent to $y = -\\sin x$?",
+    "choices": [
+     "$y = \\sin(x + \\pi)$",
+     "$y = \\cos(x + \\pi)$",
+     "$y = \\sin(-x + \\pi)$",
+     "$y = \\sin\\left(x + \\dfrac{\\pi}{2}\\right)$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Shifting sine by half a period ($\\pi$) gives its reflection: $\\sin(x + \\pi) = -\\sin x$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.7 Sinusoidal Function Context and Data Modeling",
+  "objectives": "Construct sinusoidal models from a context or from data.\nInterpret the parameters of a sinusoidal model in context.\nIdentify an appropriate domain for a sinusoidal model.",
+  "estimated_minutes": 45,
+  "content": "## Building a model from a context\n:::key Four questions\n1. **Midline**: what is the average value? ($d$)\n2. **Amplitude**: how far above and below the average does it go? ($\\lvert a \\rvert$)\n3. **Period**: how long is one cycle? ($b = \\frac{2\\pi}{\\text{period}}$)\n4. **Starting point**: where in the cycle does it start? (choose $\\sin$, $\\cos$, a reflection, or a phase shift)\n:::\n\n:::example Ferris wheel\nA Ferris wheel has diameter $50$ m, its centre is $30$ m above the ground, and it turns once every $10$ minutes. A rider boards at the **bottom** at $t = 0$. Model the rider's height.\n:::solution\nMidline $30$, amplitude $25$, period $10$ so $b = \\frac{\\pi}{5}$. Starting at a minimum means $-\\cos$:\n$$h(t) = 30 - 25\\cos\\left(\\dfrac{\\pi t}{5}\\right)$$\n:::\n:::\n\n:::example Daily temperature\nThe temperature peaks at $85°$F at 3 pm ($t = 15$) and falls to $65°$F at 3 am. Model it with $t$ in hours after midnight.\n:::solution\nMidline $75$, amplitude $10$, period $24$, maximum at $t = 15$:\n$$T(t) = 10\\cos\\left(\\dfrac{\\pi(t - 15)}{12}\\right) + 75$$\n:::\n:::\n\n## Interpreting a model\nFor tide height $h(t) = 3\\sin\\left(\\frac{\\pi t}{6}\\right) + 8$ metres:\n- The period is $\\frac{2\\pi}{\\pi/6} = 12$ hours between high tides.\n- The highest tide is $8 + 3 = 11$ m and the lowest is $5$ m.\n\n:::tip Data and regression\nWith data, find the max and min, and the time between them (half a period). On the calculator section you may use sinusoidal regression.\n:::\n\n:::warning Contextual domain\nA model fitted to one season or one day may not hold outside the time span of the data.\n:::\n",
+  "questions": [
+   {
+    "stem": "A Ferris wheel has a diameter of $50$ m, and its centre is $30$ m above the ground. It completes one rotation every $10$ minutes. A rider boards at the lowest point at $t = 0$. Which function gives the rider's height, in metres, after $t$ minutes?",
+    "choices": [
+     "$h(t) = 30 + 25\\cos\\left(\\dfrac{\\pi t}{5}\\right)$",
+     "$h(t) = 30 - 50\\cos\\left(\\dfrac{\\pi t}{5}\\right)$",
+     "$h(t) = 30 - 25\\cos\\left(\\dfrac{\\pi t}{10}\\right)$",
+     "$h(t) = 30 - 25\\cos\\left(\\dfrac{\\pi t}{5}\\right)$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Midline $30$, amplitude $25$ (the radius), period $10$ so $b = \\frac{2\\pi}{10} = \\frac{\\pi}{5}$. At $t = 0$, $h = 30 - 25 = 5$, the lowest point."
+   },
+   {
+    "stem": "A city's temperature reaches a maximum of $85°$F at 3 pm and a minimum of $65°$F at 3 am. Which function models the temperature $t$ hours after midnight?",
+    "choices": [
+     "$T(t) = 10\\cos\\left(\\dfrac{\\pi(t - 15)}{12}\\right) + 75$",
+     "$T(t) = 20\\cos\\left(\\dfrac{\\pi(t - 15)}{12}\\right) + 75$",
+     "$T(t) = 10\\cos\\left(\\dfrac{\\pi(t - 3)}{12}\\right) + 75$",
+     "$T(t) = 10\\sin\\left(\\dfrac{\\pi t}{24}\\right) + 75$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Midline $75$, amplitude $10$, period $24$ ($b = \\frac{\\pi}{12}$), and the maximum at $t = 15$ means $\\cos$ shifted right $15$."
+   },
+   {
+    "stem": "The height of the tide at a pier is $h(t) = 3\\sin\\left(\\dfrac{\\pi t}{6}\\right) + 8$ metres, $t$ hours after midnight. How much time passes between consecutive high tides?",
+    "choices": [
+     "$6$ hours",
+     "$12$ hours",
+     "$3$ hours",
+     "$24$ hours"
+    ],
+    "correctIndex": 1,
+    "explanation": "The period is $\\dfrac{2\\pi}{\\pi/6} = 12$ hours."
+   },
+   {
+    "stem": "For the tide model $h(t) = 3\\sin\\left(\\dfrac{\\pi t}{6}\\right) + 8$, what is the height of the highest tide?",
+    "choices": [
+     "$8$ m",
+     "$3$ m",
+     "$11$ m",
+     "$14$ m"
+    ],
+    "correctIndex": 2,
+    "explanation": "The maximum is midline $+$ amplitude $= 8 + 3 = 11$ m."
+   },
+   {
+    "stem": "The hours of daylight in a city are modeled by $D(t) = 2.5\\sin\\left(\\dfrac{2\\pi(t - 80)}{365}\\right) + 12$, where $t$ is the day of the year. What does $12$ represent?",
+    "choices": [
+     "The average number of hours of daylight over the year",
+     "The longest day of the year",
+     "The number of days in a cycle",
+     "The difference between the longest and shortest days"
+    ],
+    "correctIndex": 0,
+    "explanation": "$12$ is the midline, the average value of the model. The longest day is $14.5$ hours."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.8 The Tangent Function",
+  "objectives": "Describe the tangent function as sine over cosine and as the slope of the terminal ray.\nDescribe the period, vertical asymptotes and behavior of tangent functions.\nInterpret transformations of the tangent function.",
+  "estimated_minutes": 40,
+  "content": "## Tangent as a ratio and a slope\n:::key\n$$\\tan\\theta = \\dfrac{\\sin\\theta}{\\cos\\theta}$$\n$\\tan\\theta$ is the **slope of the terminal ray** of $\\theta$. A ray at angle $\\frac{\\pi}{3}$ has slope $\\tan\\frac{\\pi}{3} = \\sqrt{3}$.\n:::\n\n## The graph of $y = \\tan\\theta$\n:::key\n- Period $\\pi$.\n- Vertical asymptotes where $\\cos\\theta = 0$: $\\theta = \\frac{\\pi}{2} + k\\pi$.\n- Zeros where $\\sin\\theta = 0$: $\\theta = k\\pi$.\n- **Increasing** on every interval of its domain, for example $\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)$.\n- Concave down on $\\left(-\\frac{\\pi}{2}, 0\\right)$ and concave up on $\\left(0, \\frac{\\pi}{2}\\right)$.\n:::\n\n## Transformations\nFor $f(\\theta) = a\\tan\\big(b(\\theta + c)\\big) + d$:\n- Period $\\dfrac{\\pi}{\\lvert b \\rvert}$ (not $2\\pi$).\n- $c$ gives the phase shift; $d$ the vertical translation; $a$ a vertical dilation.\n\n:::example Period and zero\n$f(x) = 2\\tan\\left(x - \\frac{\\pi}{4}\\right)$ has period $\\pi$ and a zero at $x = \\frac{\\pi}{4}$, where the argument is $0$.\n:::\n:::\n\n:::example Period of $\\tan(3x)$\nPeriod $= \\dfrac{\\pi}{3}$.\n:::\n:::\n\n:::warning\nTangent has no amplitude and no maximum or minimum: it takes every real value.\n:::\n",
+  "questions": [
+   {
+    "stem": "What is the period of $f(x) = \\tan(3x)$?",
+    "choices": [
+     "$3\\pi$",
+     "$\\dfrac{2\\pi}{3}$",
+     "$\\dfrac{\\pi}{3}$",
+     "$\\pi$"
+    ],
+    "correctIndex": 2,
+    "explanation": "The period of $\\tan(bx)$ is $\\dfrac{\\pi}{\\lvert b \\rvert} = \\dfrac{\\pi}{3}$."
+   },
+   {
+    "stem": "Where does the graph of $y = \\tan x$ have vertical asymptotes?",
+    "choices": [
+     "$x = \\dfrac{\\pi}{2} + k\\pi$",
+     "$x = k\\pi$",
+     "$x = 2k\\pi$",
+     "$x = \\dfrac{\\pi}{4} + k\\pi$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\tan x = \\dfrac{\\sin x}{\\cos x}$ is undefined where $\\cos x = 0$."
+   },
+   {
+    "stem": "A ray from the origin makes an angle of $\\dfrac{\\pi}{3}$ with the positive $x$-axis. What is the slope of the ray?",
+    "choices": [
+     "$\\dfrac{1}{2}$",
+     "$\\dfrac{\\sqrt{3}}{3}$",
+     "$\\dfrac{\\sqrt{3}}{2}$",
+     "$\\sqrt{3}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "The slope of the terminal ray is $\\tan\\frac{\\pi}{3} = \\sqrt{3}$."
+   },
+   {
+    "stem": "Which statement is true about $y = \\tan x$ on $-\\dfrac{\\pi}{2} < x < \\dfrac{\\pi}{2}$?",
+    "choices": [
+     "It is increasing on the whole interval.",
+     "It is decreasing on the whole interval.",
+     "It has a maximum at $x = 0$.",
+     "It is concave up on the whole interval."
+    ],
+    "correctIndex": 0,
+    "explanation": "Tangent increases throughout each interval of its domain; it changes concavity at $x = 0$."
+   },
+   {
+    "stem": "What is a zero of $f(x) = 2\\tan\\left(x - \\dfrac{\\pi}{4}\\right)$?",
+    "choices": [
+     "$x = 0$",
+     "$x = \\dfrac{\\pi}{4}$",
+     "$x = -\\dfrac{\\pi}{4}$",
+     "$x = \\dfrac{\\pi}{2}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\tan 0 = 0$, so $f$ is zero when $x - \\frac{\\pi}{4} = 0$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.9 Inverse Trigonometric Functions",
+  "objectives": "Use the restricted domains that make sine, cosine and tangent invertible.\nEvaluate inverse trigonometric functions exactly.\nEvaluate compositions of trigonometric and inverse trigonometric functions.",
+  "estimated_minutes": 40,
+  "content": "## Restricting the domain\nTrigonometric functions are not one-to-one, so their domains are restricted before inverting.\n\n:::key\n| Function | Domain | Range |\n|---|---|---|\n| $\\sin^{-1}x = \\arcsin x$ | $[-1, 1]$ | $\\left[-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right]$ |\n| $\\cos^{-1}x = \\arccos x$ | $[-1, 1]$ | $[0, \\pi]$ |\n| $\\tan^{-1}x = \\arctan x$ | all reals | $\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)$ |\n\nThe output of an inverse trigonometric function is an **angle in its range**.\n:::\n\n:::example Exact values\n- $\\arcsin\\left(-\\frac{1}{2}\\right) = -\\frac{\\pi}{6}$ (in Quadrant IV, inside the range)\n- $\\arccos\\left(-\\frac{\\sqrt{2}}{2}\\right) = \\frac{3\\pi}{4}$ (in Quadrant II)\n- $\\arctan\\sqrt{3} = \\frac{\\pi}{3}$\n:::\n:::\n\n## Compositions\n:::example Using a triangle\nFind $\\sin\\left(\\arccos\\frac{3}{5}\\right)$.\n:::solution\nLet $\\theta = \\arccos\\frac{3}{5}$, an angle in Quadrant I with $\\cos\\theta = \\frac{3}{5}$. Then $\\sin\\theta = \\sqrt{1 - \\frac{9}{25}} = \\frac{4}{5}$.\n:::\n:::\n\n:::warning The inverse does not always undo\n$\\arcsin\\left(\\sin\\frac{5\\pi}{6}\\right) = \\arcsin\\frac{1}{2} = \\frac{\\pi}{6}$, **not** $\\frac{5\\pi}{6}$, because $\\frac{5\\pi}{6}$ is outside the range $\\left[-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right]$.\n:::\n",
+  "questions": [
+   {
+    "stem": "What is the exact value of $\\arcsin\\left(-\\dfrac{1}{2}\\right)$?",
+    "choices": [
+     "$\\dfrac{7\\pi}{6}$",
+     "$-\\dfrac{\\pi}{6}$",
+     "$\\dfrac{11\\pi}{6}$",
+     "$-\\dfrac{\\pi}{3}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The answer must be in $\\left[-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right]$, and $\\sin\\left(-\\frac{\\pi}{6}\\right) = -\\frac{1}{2}$."
+   },
+   {
+    "stem": "What is the exact value of $\\arccos\\left(-\\dfrac{\\sqrt{2}}{2}\\right)$?",
+    "choices": [
+     "$-\\dfrac{\\pi}{4}$",
+     "$\\dfrac{5\\pi}{4}$",
+     "$\\dfrac{3\\pi}{4}$",
+     "$\\dfrac{\\pi}{4}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "The range of arccos is $[0, \\pi]$, and $\\cos\\frac{3\\pi}{4} = -\\frac{\\sqrt{2}}{2}$."
+   },
+   {
+    "stem": "What is the exact value of $\\arctan\\sqrt{3}$?",
+    "choices": [
+     "$\\dfrac{\\pi}{3}$",
+     "$\\dfrac{\\pi}{6}$",
+     "$\\dfrac{4\\pi}{3}$",
+     "$\\dfrac{\\pi}{4}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\tan\\frac{\\pi}{3} = \\sqrt{3}$, and $\\frac{\\pi}{3}$ is in $\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)$."
+   },
+   {
+    "stem": "What is the exact value of $\\sin\\left(\\arccos\\dfrac{3}{5}\\right)$?",
+    "choices": [
+     "$\\dfrac{3}{5}$",
+     "$\\dfrac{3}{4}$",
+     "$-\\dfrac{4}{5}$",
+     "$\\dfrac{4}{5}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\theta = \\arccos\\frac{3}{5}$ is in Quadrant I with $\\cos\\theta = \\frac{3}{5}$, so $\\sin\\theta = \\frac{4}{5}$."
+   },
+   {
+    "stem": "What is the value of $\\arcsin\\left(\\sin\\dfrac{5\\pi}{6}\\right)$?",
+    "choices": [
+     "$\\dfrac{5\\pi}{6}$",
+     "$\\dfrac{\\pi}{6}$",
+     "$-\\dfrac{\\pi}{6}$",
+     "$\\dfrac{1}{2}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\sin\\frac{5\\pi}{6} = \\frac{1}{2}$, and $\\arcsin\\frac{1}{2} = \\frac{\\pi}{6}$, which is in the range of arcsin."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.10 Trigonometric Equations and Inequalities",
+  "objectives": "Solve trigonometric equations on a given interval and in general.\nSolve trigonometric inequalities using the unit circle or graphs.",
+  "estimated_minutes": 45,
+  "content": "## Solving on an interval\n:::key Steps\n1. Isolate the trigonometric function.\n2. Find the reference angle (often from a special value).\n3. Use the quadrant signs to find **every** solution in one period.\n4. If the interval is longer, or the argument is $bx$, add multiples of the period.\n:::\n\n:::example Two solutions\nSolve $2\\sin x - 1 = 0$ for $0 \\le x < 2\\pi$.\n:::solution\n$\\sin x = \\frac{1}{2}$. Sine is positive in Quadrants I and II: $x = \\frac{\\pi}{6}$ or $x = \\frac{5\\pi}{6}$.\n:::\n:::\n\n:::example Squared functions\nSolve $\\cos^2 x = \\frac{1}{4}$ for $0 \\le x < 2\\pi$.\n:::solution\n$\\cos x = \\pm\\frac{1}{2}$, giving $x = \\frac{\\pi}{3}, \\frac{2\\pi}{3}, \\frac{4\\pi}{3}, \\frac{5\\pi}{3}$: four solutions.\n:::\n:::\n\n## General solutions\nAdd the period: $\\cos x = 1$ has solutions $x = 2k\\pi$; $\\tan x = -1$ has $x = \\frac{3\\pi}{4} + k\\pi$, where $k$ is any integer.\n\n## Inequalities\nUse the unit circle or graph: $\\sin x > 0$ where the point is above the $x$-axis. On $[0, 2\\pi)$ that is $0 < x < \\pi$.\n\n:::warning Don't divide by a trigonometric function\nIn $\\sin x\\cos x = \\sin x$, dividing by $\\sin x$ loses the solutions where $\\sin x = 0$. Factor instead: $\\sin x(\\cos x - 1) = 0$.\n:::\n",
+  "questions": [
+   {
+    "stem": "What are all solutions of $2\\sin x - 1 = 0$ on the interval $0 \\le x < 2\\pi$?",
+    "choices": [
+     "$\\dfrac{\\pi}{6}$ only",
+     "$\\dfrac{\\pi}{3}$ and $\\dfrac{2\\pi}{3}$",
+     "$\\dfrac{\\pi}{6}$ and $\\dfrac{11\\pi}{6}$",
+     "$\\dfrac{\\pi}{6}$ and $\\dfrac{5\\pi}{6}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\sin x = \\frac{1}{2}$ in Quadrants I and II, at reference angle $\\frac{\\pi}{6}$."
+   },
+   {
+    "stem": "How many solutions does $\\cos^2 x = \\dfrac{1}{4}$ have on the interval $0 \\le x < 2\\pi$?",
+    "choices": [
+     "$2$",
+     "$4$",
+     "$1$",
+     "$8$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\cos x = \\frac{1}{2}$ gives $\\frac{\\pi}{3}, \\frac{5\\pi}{3}$; $\\cos x = -\\frac{1}{2}$ gives $\\frac{2\\pi}{3}, \\frac{4\\pi}{3}$."
+   },
+   {
+    "stem": "What is the solution of $\\sin x > 0$ on the interval $0 \\le x < 2\\pi$?",
+    "choices": [
+     "$0 < x < \\pi$",
+     "$0 \\le x \\le \\pi$",
+     "$\\pi < x < 2\\pi$",
+     "$0 < x < \\dfrac{\\pi}{2}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Sine is positive where the unit-circle point is above the $x$-axis, strictly between $0$ and $\\pi$."
+   },
+   {
+    "stem": "What are all solutions of $\\tan x = -1$ on the interval $0 \\le x < 2\\pi$?",
+    "choices": [
+     "$\\dfrac{\\pi}{4}$ and $\\dfrac{5\\pi}{4}$",
+     "$\\dfrac{3\\pi}{4}$ only",
+     "$\\dfrac{3\\pi}{4}$ and $\\dfrac{7\\pi}{4}$",
+     "$\\dfrac{5\\pi}{4}$ and $\\dfrac{7\\pi}{4}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Tangent is negative in Quadrants II and IV, with reference angle $\\frac{\\pi}{4}$."
+   },
+   {
+    "stem": "Which describes all solutions of $\\cos x = 1$, where $k$ is any integer?",
+    "choices": [
+     "$x = k\\pi$",
+     "$x = \\dfrac{\\pi}{2} + k\\pi$",
+     "$x = \\pi + 2k\\pi$",
+     "$x = 2k\\pi$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\cos x = 1$ only at $x = 0$ in one period; adding multiples of $2\\pi$ gives all solutions."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.11 The Secant, Cosecant, and Cotangent Functions",
+  "objectives": "Define secant, cosecant and cotangent as reciprocals.\nEvaluate them exactly.\nIdentify their domains and vertical asymptotes.",
+  "estimated_minutes": 35,
+  "content": "## Reciprocal functions\n:::key\n$$\\sec\\theta = \\dfrac{1}{\\cos\\theta}, \\qquad \\csc\\theta = \\dfrac{1}{\\sin\\theta}, \\qquad \\cot\\theta = \\dfrac{1}{\\tan\\theta} = \\dfrac{\\cos\\theta}{\\sin\\theta}$$\n:::\n\n:::example Exact values\n- $\\sec\\frac{\\pi}{3} = \\dfrac{1}{1/2} = 2$\n- $\\csc\\frac{7\\pi}{6} = \\dfrac{1}{-1/2} = -2$\n- $\\cot\\frac{\\pi}{4} = 1$\n:::\n:::\n\n## Domains and asymptotes\n:::key\n- $\\sec\\theta$ is undefined where $\\cos\\theta = 0$: vertical asymptotes at $\\theta = \\frac{\\pi}{2} + k\\pi$.\n- $\\csc\\theta$ and $\\cot\\theta$ are undefined where $\\sin\\theta = 0$: vertical asymptotes at $\\theta = k\\pi$.\n:::\n\n## Graphs\n- $\\sec\\theta$ and $\\csc\\theta$ have period $2\\pi$ and range $(-\\infty, -1] \\cup [1, \\infty)$. Where $\\cos\\theta$ has a maximum of $1$, $\\sec\\theta$ has a local minimum of $1$.\n- $\\cot\\theta$ has period $\\pi$ and is **decreasing** on each interval of its domain.\n\n:::tip Signs carry over\nA reciprocal has the same sign as its original function. If $\\cos\\theta = -\\frac{2}{3}$, then $\\sec\\theta = -\\frac{3}{2}$.\n:::\n",
+  "questions": [
+   {
+    "stem": "What is the exact value of $\\sec\\dfrac{\\pi}{3}$?",
+    "choices": [
+     "$\\dfrac{1}{2}$",
+     "$\\dfrac{2\\sqrt{3}}{3}$",
+     "$2$",
+     "$\\sqrt{3}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$\\cos\\frac{\\pi}{3} = \\frac{1}{2}$, so $\\sec\\frac{\\pi}{3} = 2$."
+   },
+   {
+    "stem": "What is the exact value of $\\csc\\dfrac{7\\pi}{6}$?",
+    "choices": [
+     "$-2$",
+     "$2$",
+     "$-\\dfrac{1}{2}$",
+     "$-\\dfrac{2\\sqrt{3}}{3}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\sin\\frac{7\\pi}{6} = -\\frac{1}{2}$, so $\\csc\\frac{7\\pi}{6} = -2$."
+   },
+   {
+    "stem": "What is the exact value of $\\cot\\dfrac{\\pi}{4}$?",
+    "choices": [
+     "$0$",
+     "$\\sqrt{2}$",
+     "undefined",
+     "$1$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\cot\\frac{\\pi}{4} = \\dfrac{\\cos(\\pi/4)}{\\sin(\\pi/4)} = 1$."
+   },
+   {
+    "stem": "Where does the graph of $y = \\csc x$ have vertical asymptotes?",
+    "choices": [
+     "$x = \\dfrac{\\pi}{2} + k\\pi$",
+     "$x = k\\pi$",
+     "$x = 2k\\pi$ only",
+     "$x = \\dfrac{\\pi}{4} + k\\pi$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\csc x = \\dfrac{1}{\\sin x}$ is undefined where $\\sin x = 0$, at every multiple of $\\pi$."
+   },
+   {
+    "stem": "If $\\cos\\theta = -\\dfrac{2}{3}$, what is $\\sec\\theta$?",
+    "choices": [
+     "$\\dfrac{3}{2}$",
+     "$\\dfrac{2}{3}$",
+     "$-\\dfrac{3}{2}$",
+     "$-\\dfrac{\\sqrt{5}}{3}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$\\sec\\theta = \\dfrac{1}{\\cos\\theta} = -\\dfrac{3}{2}$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.12 Equivalent Representations of Trigonometric Functions",
+  "objectives": "Use the Pythagorean identities to rewrite expressions and find values.\nUse the sum, difference and double-angle identities.\nSolve equations by rewriting them with identities.",
+  "estimated_minutes": 50,
+  "content": "## Pythagorean identities\n:::key\n$$\\sin^2\\theta + \\cos^2\\theta = 1 \\qquad 1 + \\tan^2\\theta = \\sec^2\\theta \\qquad 1 + \\cot^2\\theta = \\csc^2\\theta$$\n:::\n\n:::example\nIf $\\tan\\theta = 2$, then $\\sec^2\\theta = 1 + 4 = 5$.\n:::\n:::\n\n## Sum and difference identities\n:::key\n$$\\sin(\\alpha \\pm \\beta) = \\sin\\alpha\\cos\\beta \\pm \\cos\\alpha\\sin\\beta$$\n$$\\cos(\\alpha \\pm \\beta) = \\cos\\alpha\\cos\\beta \\mp \\sin\\alpha\\sin\\beta$$\n:::\n\n:::example An exact value\nFind $\\cos\\dfrac{\\pi}{12}$.\n:::solution\n$\\frac{\\pi}{12} = \\frac{\\pi}{3} - \\frac{\\pi}{4}$, so\n$\\cos\\frac{\\pi}{12} = \\cos\\frac{\\pi}{3}\\cos\\frac{\\pi}{4} + \\sin\\frac{\\pi}{3}\\sin\\frac{\\pi}{4} = \\frac{1}{2} \\cdot \\frac{\\sqrt{2}}{2} + \\frac{\\sqrt{3}}{2} \\cdot \\frac{\\sqrt{2}}{2} = \\dfrac{\\sqrt{2} + \\sqrt{6}}{4}$.\n:::\n:::\n\n## Double-angle identities\n:::key\n$$\\sin(2\\theta) = 2\\sin\\theta\\cos\\theta \\qquad \\cos(2\\theta) = \\cos^2\\theta - \\sin^2\\theta = 2\\cos^2\\theta - 1 = 1 - 2\\sin^2\\theta$$\n:::\n\n## Solving with identities\n:::example\nSolve $\\sin(2x) = \\cos x$ for $0 \\le x < 2\\pi$.\n:::solution\n$2\\sin x\\cos x - \\cos x = 0 \\Rightarrow \\cos x(2\\sin x - 1) = 0$.\n$\\cos x = 0$: $x = \\frac{\\pi}{2}, \\frac{3\\pi}{2}$. $\\sin x = \\frac{1}{2}$: $x = \\frac{\\pi}{6}, \\frac{5\\pi}{6}$. Four solutions.\n:::\n:::\n\n:::tip Simplifying\n$\\dfrac{1 - \\cos^2 x}{\\sin x} = \\dfrac{\\sin^2 x}{\\sin x} = \\sin x$ wherever $\\sin x \\ne 0$.\n:::\n",
+  "questions": [
+   {
+    "stem": "If $\\tan\\theta = 2$, what is the value of $\\sec^2\\theta$?",
+    "choices": [
+     "$3$",
+     "$4$",
+     "$5$",
+     "$\\dfrac{5}{4}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$1 + \\tan^2\\theta = \\sec^2\\theta = 1 + 4 = 5$."
+   },
+   {
+    "stem": "If $\\sin\\theta = \\dfrac{3}{5}$ and $\\cos\\theta = \\dfrac{4}{5}$, what is $\\sin(2\\theta)$?",
+    "choices": [
+     "$\\dfrac{24}{25}$",
+     "$\\dfrac{6}{5}$",
+     "$\\dfrac{7}{25}$",
+     "$\\dfrac{12}{25}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$\\sin(2\\theta) = 2 \\cdot \\frac{3}{5} \\cdot \\frac{4}{5} = \\frac{24}{25}$."
+   },
+   {
+    "stem": "What is the exact value of $\\cos\\dfrac{\\pi}{12}$?",
+    "choices": [
+     "$\\dfrac{\\sqrt{6} - \\sqrt{2}}{4}$",
+     "$\\dfrac{1}{2}$",
+     "$\\dfrac{\\sqrt{3} + 1}{2}$",
+     "$\\dfrac{\\sqrt{6} + \\sqrt{2}}{4}$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$\\cos\\left(\\frac{\\pi}{3} - \\frac{\\pi}{4}\\right) = \\frac{1}{2}\\cdot\\frac{\\sqrt{2}}{2} + \\frac{\\sqrt{3}}{2}\\cdot\\frac{\\sqrt{2}}{2} = \\frac{\\sqrt{2} + \\sqrt{6}}{4}$."
+   },
+   {
+    "stem": "Which expression is equivalent to $\\dfrac{1 - \\cos^2 x}{\\sin x}$ where $\\sin x \\ne 0$?",
+    "choices": [
+     "$\\cos x$",
+     "$\\sin x$",
+     "$\\tan x$",
+     "$1$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$1 - \\cos^2 x = \\sin^2 x$, and $\\dfrac{\\sin^2 x}{\\sin x} = \\sin x$."
+   },
+   {
+    "stem": "How many solutions does $\\sin(2x) = \\cos x$ have on the interval $0 \\le x < 2\\pi$?",
+    "choices": [
+     "$2$",
+     "$3$",
+     "$4$",
+     "$6$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$\\cos x(2\\sin x - 1) = 0$ gives $x = \\frac{\\pi}{2}, \\frac{3\\pi}{2}$ and $x = \\frac{\\pi}{6}, \\frac{5\\pi}{6}$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.13 Trigonometry and Polar Coordinates",
+  "objectives": "Convert points between polar and rectangular coordinates.\nInterpret polar points with negative r.\nWrite a complex number in polar form.\nConvert simple polar equations to rectangular form.",
+  "estimated_minutes": 45,
+  "content": "## Polar coordinates\nA point $(r, \\theta)$ is located by a directed distance $r$ from the origin along the ray at angle $\\theta$.\n\n:::key Conversions\n- Polar to rectangular: $x = r\\cos\\theta$, $y = r\\sin\\theta$\n- Rectangular to polar: $r^2 = x^2 + y^2$, $\\tan\\theta = \\dfrac{y}{x}$ (choose $\\theta$ in the correct quadrant)\n:::\n\n:::example Polar to rectangular\n$(4, \\frac{\\pi}{3})$: $x = 4 \\cdot \\frac{1}{2} = 2$, $y = 4 \\cdot \\frac{\\sqrt{3}}{2} = 2\\sqrt{3}$. The point is $(2, 2\\sqrt{3})$.\n:::\n:::\n\n:::example Rectangular to polar\n$(-2, 2)$: $r = \\sqrt{8} = 2\\sqrt{2}$. The point is in Quadrant II, so $\\theta = \\frac{3\\pi}{4}$. Polar form $\\left(2\\sqrt{2}, \\frac{3\\pi}{4}\\right)$.\n:::\n:::\n\n## Negative $r$\n:::key\nA negative $r$ means: go in the **opposite** direction of the angle $\\theta$. So $(-r, \\theta)$ is the same point as $(r, \\theta + \\pi)$.\n:::\n$(-3, \\frac{\\pi}{2})$ is $3$ units in the direction opposite to straight up: the point $(0, -3)$.\n\n## Complex numbers in polar form\n$a + bi$ corresponds to the point $(a, b)$, and\n$$a + bi = r(\\cos\\theta + i\\sin\\theta)$$\nFor example, $1 + i\\sqrt{3} = 2\\left(\\cos\\frac{\\pi}{3} + i\\sin\\frac{\\pi}{3}\\right)$.\n\n## Polar equations to rectangular\nMultiply by $r$ when helpful: $r = 4\\cos\\theta \\Rightarrow r^2 = 4r\\cos\\theta \\Rightarrow x^2 + y^2 = 4x$, a circle.\n",
+  "questions": [
+   {
+    "stem": "Which rectangular coordinates name the polar point $\\left(4, \\dfrac{\\pi}{3}\\right)$?",
+    "choices": [
+     "$\\left(2\\sqrt{3}, 2\\right)$",
+     "$(2, 2\\sqrt{3})$",
+     "$(2, 2)$",
+     "$\\left(4, \\dfrac{\\pi}{3}\\right)$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$x = 4\\cos\\frac{\\pi}{3} = 2$ and $y = 4\\sin\\frac{\\pi}{3} = 2\\sqrt{3}$."
+   },
+   {
+    "stem": "Which polar coordinates name the rectangular point $(-2, 2)$?",
+    "choices": [
+     "$\\left(2\\sqrt{2}, \\dfrac{\\pi}{4}\\right)$",
+     "$\\left(2, \\dfrac{3\\pi}{4}\\right)$",
+     "$\\left(2\\sqrt{2}, \\dfrac{7\\pi}{4}\\right)$",
+     "$\\left(2\\sqrt{2}, \\dfrac{3\\pi}{4}\\right)$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$r = \\sqrt{4 + 4} = 2\\sqrt{2}$, and the point is in Quadrant II, so $\\theta = \\frac{3\\pi}{4}$."
+   },
+   {
+    "stem": "Which rectangular point is the same as the polar point $\\left(-3, \\dfrac{\\pi}{2}\\right)$?",
+    "choices": [
+     "$(0, -3)$",
+     "$(0, 3)$",
+     "$(-3, 0)$",
+     "$(3, 0)$"
+    ],
+    "correctIndex": 0,
+    "explanation": "A negative $r$ points in the opposite direction of $\\frac{\\pi}{2}$, so the point is $3$ units straight down."
+   },
+   {
+    "stem": "Which is the polar form of the complex number $1 + i\\sqrt{3}$?",
+    "choices": [
+     "$2\\left(\\cos\\dfrac{\\pi}{6} + i\\sin\\dfrac{\\pi}{6}\\right)$",
+     "$4\\left(\\cos\\dfrac{\\pi}{3} + i\\sin\\dfrac{\\pi}{3}\\right)$",
+     "$2\\left(\\cos\\dfrac{\\pi}{3} + i\\sin\\dfrac{\\pi}{3}\\right)$",
+     "$\\sqrt{3}\\left(\\cos\\dfrac{\\pi}{3} + i\\sin\\dfrac{\\pi}{3}\\right)$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$r = \\sqrt{1 + 3} = 2$ and $\\tan\\theta = \\sqrt{3}$ in Quadrant I, so $\\theta = \\frac{\\pi}{3}$."
+   },
+   {
+    "stem": "Which rectangular equation is equivalent to the polar equation $r = 4\\cos\\theta$?",
+    "choices": [
+     "$x = 4$",
+     "$x^2 + y^2 = 4x$",
+     "$x^2 + y^2 = 16$",
+     "$y = 4x$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Multiply by $r$: $r^2 = 4r\\cos\\theta$, so $x^2 + y^2 = 4x$, a circle centred at $(2, 0)$ with radius $2$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.14 Polar Function Graphs",
+  "objectives": "Graph polar functions r = f(θ) by relating them to rectangular graphs of f.\nRecognise circles, roses, limaçons and cardioids.\nFind where a polar graph passes through the origin.",
+  "estimated_minutes": 45,
+  "content": "## From $\\theta$-$r$ graph to polar graph\nTo sketch $r = f(\\theta)$, read values of $r$ for increasing $\\theta$, and plot each one along the ray at angle $\\theta$ (in the opposite direction if $r < 0$).\n\n## Common polar curves\n:::key\n| Equation | Curve |\n|---|---|\n| $r = a$ | circle of radius $\\lvert a \\rvert$ centred at the origin |\n| $r = a\\cos\\theta$ or $a\\sin\\theta$ | circle through the origin |\n| $r = a\\cos(n\\theta)$ or $a\\sin(n\\theta)$ | **rose**: $n$ petals if $n$ is odd, $2n$ petals if $n$ is even; petal length $\\lvert a \\rvert$ |\n| $r = a + b\\cos\\theta$ with $\\lvert a \\rvert = \\lvert b \\rvert$ | **cardioid** (heart shape) |\n| $r = a + b\\cos\\theta$ with $\\lvert a \\rvert < \\lvert b \\rvert$ | **limaçon with an inner loop** |\n| $r = a + b\\cos\\theta$ with $\\lvert a \\rvert > \\lvert b \\rvert$ | limaçon without an inner loop |\n:::\n\n:::example Rose curves\n$r = 3\\sin(2\\theta)$: $n = 2$ is even, so $4$ petals of length $3$.\n$r = 4\\cos(3\\theta)$: $n = 3$ is odd, so $3$ petals of length $4$.\n:::\n:::\n\n## Passing through the origin\nThe graph passes through the origin where $r = 0$.\n\n:::example Inner loop\nFor $r = 1 + 2\\cos\\theta$, $r = 0$ when $\\cos\\theta = -\\frac{1}{2}$: $\\theta = \\frac{2\\pi}{3}$ and $\\frac{4\\pi}{3}$. Between these angles $r < 0$, which draws the inner loop.\n:::\n:::\n",
+  "questions": [
+   {
+    "stem": "How many petals does the graph of $r = 3\\sin(2\\theta)$ have?",
+    "choices": [
+     "$2$",
+     "$3$",
+     "$6$",
+     "$4$"
+    ],
+    "correctIndex": 3,
+    "explanation": "For $r = a\\sin(n\\theta)$ with $n$ even, there are $2n = 4$ petals."
+   },
+   {
+    "stem": "Which best describes the graph of $r = 2 + 2\\cos\\theta$?",
+    "choices": [
+     "A cardioid",
+     "A circle centred at the origin",
+     "A rose with $2$ petals",
+     "A limaçon with an inner loop"
+    ],
+    "correctIndex": 0,
+    "explanation": "$r = a + b\\cos\\theta$ with $\\lvert a \\rvert = \\lvert b \\rvert$ is a cardioid."
+   },
+   {
+    "stem": "Which describes the graph of $r = 5$?",
+    "choices": [
+     "A vertical line",
+     "A circle of radius $5$ centred at the origin",
+     "A circle of radius $5$ through the origin",
+     "A ray at angle $5$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Every point is $5$ units from the origin, whatever the angle."
+   },
+   {
+    "stem": "The graph of $r = 4\\cos(3\\theta)$ is a rose. How many petals does it have, and how long is each petal?",
+    "choices": [
+     "$6$ petals of length $4$",
+     "$3$ petals of length $3$",
+     "$3$ petals of length $4$",
+     "$12$ petals of length $4$"
+    ],
+    "correctIndex": 2,
+    "explanation": "$n = 3$ is odd, so there are $3$ petals; the maximum $\\lvert r \\rvert$ is $4$."
+   },
+   {
+    "stem": "For $r = 1 + 2\\cos\\theta$, what is the smallest positive value of $\\theta$ at which the graph passes through the origin?",
+    "choices": [
+     "$\\dfrac{\\pi}{3}$",
+     "$\\dfrac{2\\pi}{3}$",
+     "$\\pi$",
+     "$\\dfrac{4\\pi}{3}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$r = 0$ when $\\cos\\theta = -\\frac{1}{2}$, first at $\\theta = \\frac{2\\pi}{3}$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 3: Trigonometric and Polar Functions",
+  "title": "3.15 Rates of Change in Polar Functions",
+  "objectives": "Compute the average rate of change of r with respect to θ.\nDetermine whether points on a polar graph are moving toward or away from the origin.",
+  "estimated_minutes": 40,
+  "content": "## Average rate of change of $r$\n:::key\nFor $r = f(\\theta)$, the average rate of change of $r$ with respect to $\\theta$ on $[\\alpha, \\beta]$ is\n$$\\dfrac{f(\\beta) - f(\\alpha)}{\\beta - \\alpha}$$\nIt gives the average change in $r$ per radian.\n:::\n\nFor $r = \\theta^2$ on $[1, 3]$: $\\dfrac{9 - 1}{3 - 1} = 4$.\n\n## Distance from the origin\nThe distance from the origin is $\\lvert r \\rvert$, not $r$.\n\n:::key Toward or away from the origin\n| $r$ is... | and $r$ is... | then the distance from the origin is... |\n|---|---|---|\n| positive | increasing | increasing (moving away) |\n| positive | decreasing | decreasing (moving toward) |\n| negative | decreasing | increasing (moving away) |\n| negative | increasing | decreasing (moving toward) |\n\nIn short: the distance **increases** when $r$ and its rate of change have the **same sign**.\n:::\n\n:::example Negative and decreasing\n$r = \\cos\\theta$ on $\\left(\\frac{\\pi}{2}, \\pi\\right)$: $r$ goes from $0$ to $-1$, so $r$ is negative and decreasing. The distance $\\lvert r \\rvert$ is increasing: the points move **away** from the origin.\n:::\n:::\n\n:::example Rose petal\n$r = 4\\sin(2\\theta)$ on $\\left(\\frac{\\pi}{4}, \\frac{\\pi}{2}\\right)$: $r$ falls from $4$ to $0$. $r$ is positive and decreasing, so the points move **toward** the origin.\n:::\n:::\n",
+  "questions": [
+   {
+    "stem": "What is the average rate of change of $r = \\theta^2$ with respect to $\\theta$ on the interval $1 \\le \\theta \\le 3$?",
+    "choices": [
+     "$8$",
+     "$4$",
+     "$2$",
+     "$\\dfrac{9}{2}$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\dfrac{9 - 1}{3 - 1} = 4$."
+   },
+   {
+    "stem": "On an interval, $r = f(\\theta)$ is negative and decreasing. Which is true of the points on the polar graph?",
+    "choices": [
+     "They move away from the origin.",
+     "They move toward the origin.",
+     "Their distance from the origin is constant.",
+     "They pass through the origin."
+    ],
+    "correctIndex": 0,
+    "explanation": "$r$ becomes more negative, so $\\lvert r \\rvert$ increases: the points move away from the origin."
+   },
+   {
+    "stem": "For $r = 2\\sin\\theta$ on $0 < \\theta < \\dfrac{\\pi}{2}$, which describes the points on the graph as $\\theta$ increases?",
+    "choices": [
+     "They move toward the origin because $r$ is decreasing.",
+     "They move toward the origin because $r$ is negative.",
+     "Their distance from the origin stays the same.",
+     "They move away from the origin because $r$ is positive and increasing."
+    ],
+    "correctIndex": 3,
+    "explanation": "$r$ goes from $0$ to $2$: positive and increasing, so the distance increases."
+   },
+   {
+    "stem": "For $r = \\cos\\theta$ on $\\dfrac{\\pi}{2} < \\theta < \\pi$, which statement is true?",
+    "choices": [
+     "$r$ is positive and decreasing, so the points move toward the origin.",
+     "$r$ is negative and decreasing, so the points move away from the origin.",
+     "$r$ is negative and increasing, so the points move toward the origin.",
+     "$r$ is positive and increasing, so the points move away from the origin."
+    ],
+    "correctIndex": 1,
+    "explanation": "$\\cos\\theta$ falls from $0$ to $-1$: negative and decreasing, so $\\lvert r \\rvert$ increases."
+   },
+   {
+    "stem": "For $r = 4\\sin(2\\theta)$ on $\\dfrac{\\pi}{4} < \\theta < \\dfrac{\\pi}{2}$, which statement is true?",
+    "choices": [
+     "The points move away from the origin.",
+     "The points stay $4$ units from the origin.",
+     "The points move toward the origin.",
+     "$r$ is negative on the interval."
+    ],
+    "correctIndex": 2,
+    "explanation": "$2\\theta$ goes from $\\frac{\\pi}{2}$ to $\\pi$, so $r$ falls from $4$ to $0$: positive and decreasing."
+   }
+  ]
+ }
+]
