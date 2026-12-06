@@ -1,0 +1,377 @@
+[
+ {
+  "unit": "Unit 1: Algebra",
+  "title": "1.1 Linear Equations in One Variable",
+  "objectives": "Solve linear equations, including ones with fractions and parentheses.\nRecognise equations with no solution or infinitely many solutions.\nWrite and solve linear equations from word problems.",
+  "estimated_minutes": 40,
+  "content": "## The goal: get the variable alone\nTo solve a linear equation, do the same thing to both sides until the variable is by itself.\n\n:::example Parentheses on one side\nSolve $3(x - 4) + 2x = 2x + 9$.\n:::solution\nDistribute: $3x - 12 + 2x = 2x + 9$, so $5x - 12 = 2x + 9$.\nSubtract $2x$ from both sides: $3x - 12 = 9$.\nAdd $12$: $3x = 21$, so $x = 7$.\n:::\n:::\n\n## Clearing fractions\nMultiply **every term** by the least common denominator.\n\n:::example Fractions\nSolve $\\dfrac{x}{2} - \\dfrac{x}{5} = 6$.\n:::solution\nThe LCD is $10$. Multiply every term by $10$: $5x - 2x = 60$, so $3x = 60$ and $x = 20$.\n:::\n:::\n\n## One solution, no solution, or infinitely many\nAfter simplifying, a linear equation ends up in one of three forms:\n\n:::key Number of solutions\n- $x = \\text{a number}$: **exactly one** solution.\n- A false statement such as $5 = 8$: **no solution**. (Same $x$-coefficient on both sides, different constants.)\n- A true statement such as $8 = 8$: **infinitely many** solutions. (Both sides are identical.)\n:::\n\n:::example Infinitely many solutions\nFor what value of $k$ does $4(x + 2) = 4x + k$ have infinitely many solutions?\n:::solution\nThe left side is $4x + 8$. The two sides are identical when $k = 8$.\n:::\n:::\n\n## Solve for an expression, not just $x$\n:::tip SAT shortcut\nIf $3x + 5 = 17$, what is $6x + 10$? Notice that $6x + 10 = 2(3x + 5) = 2(17) = 34$. You never need $x$.\n:::\n\n## Word problems\nName the unknown, write the equation, solve, and check that the answer makes sense.\n\n:::example Hourly charge\nAn electrician charges a call-out fee of $60$ dollars plus $40$ dollars per hour. A bill came to $260$ dollars. How many hours did the job take?\n:::solution\n$60 + 40h = 260$, so $40h = 200$ and $h = 5$ hours.\n:::\n:::\n",
+  "questions": [
+   {
+    "stem": "If $5x - 7 = 3x + 9$, what is the value of $x$?",
+    "choices": [
+     "$1$",
+     "$8$",
+     "$16$",
+     "$2$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Subtract $3x$: $2x - 7 = 9$. Add $7$: $2x = 16$. So $x = 8$."
+   },
+   {
+    "stem": "What value of $x$ satisfies $\\dfrac{x}{3} + \\dfrac{x}{4} = 14$?",
+    "choices": [
+     "$12$",
+     "$7$",
+     "$24$",
+     "$42$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Multiply every term by $12$: $4x + 3x = 168$, so $7x = 168$ and $x = 24$."
+   },
+   {
+    "stem": "If $3x + 5 = 17$, what is the value of $6x + 10$?",
+    "choices": [
+     "$34$",
+     "$4$",
+     "$24$",
+     "$29$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$6x + 10 = 2(3x + 5) = 2(17) = 34$. (Or solve $x = 4$ and substitute: $24 + 10 = 34$.)"
+   },
+   {
+    "stem": "For what value of $k$ does the equation $2(3x - k) = 6x - 10$ have infinitely many solutions?",
+    "choices": [
+     "$-5$",
+     "$5$",
+     "$10$",
+     "$-10$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The left side is $6x - 2k$. It equals $6x - 10$ for every $x$ when $2k = 10$, so $k = 5$."
+   },
+   {
+    "stem": "Which equation has **no** solution?",
+    "choices": [
+     "$3(x + 1) = 3x + 3$",
+     "$2x + 4 = 2(x + 2)$",
+     "$5x - 1 = 5x + 1$",
+     "$4x = 2x$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Subtracting $5x$ from both sides of $5x - 1 = 5x + 1$ gives $-1 = 1$, which is false, so there is no solution. Choices A and B have infinitely many solutions, and D has the solution $x = 0$."
+   },
+   {
+    "stem": "A plumber charges a visit fee of $45$ dollars plus $30$ dollars per hour. A customer's bill was $165$ dollars. How many hours did the plumber work?",
+    "choices": [
+     "$3$",
+     "$5.5$",
+     "$6$",
+     "$4$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$45 + 30h = 165$, so $30h = 120$ and $h = 4$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Algebra",
+  "title": "1.2 Linear Equations in Two Variables",
+  "objectives": "Find slope and intercepts from points, graphs and equations.\nMove between slope-intercept, point-slope and standard form.\nUse slopes of parallel and perpendicular lines.\nInterpret slope and intercept in context.",
+  "estimated_minutes": 45,
+  "content": "## Slope\n:::key Slope formula\nThe slope of the line through $(x_1, y_1)$ and $(x_2, y_2)$ is\n$$m = \\dfrac{y_2 - y_1}{x_2 - x_1}$$\nSlope is the change in $y$ for each increase of $1$ in $x$.\n:::\n\n## Three forms of a line\n| Form | Equation | Best for |\n|---|---|---|\n| Slope-intercept | $y = mx + b$ | reading slope $m$ and $y$-intercept $b$ |\n| Point-slope | $y - y_1 = m(x - x_1)$ | writing a line from a point and a slope |\n| Standard | $Ax + By = C$ | finding intercepts quickly |\n\n:::example Line through two points\nFind the equation of the line through $(2, 5)$ and $(6, 13)$.\n:::solution\n$m = \\dfrac{13 - 5}{6 - 2} = \\dfrac{8}{4} = 2$.\nPoint-slope: $y - 5 = 2(x - 2)$, so $y = 2x + 1$.\n:::\n:::\n\n:::example Intercepts from standard form\nFind the intercepts and slope of $3x + 4y = 24$.\n:::solution\n$x$-intercept: put $y = 0$, so $3x = 24$ and $x = 8$.\n$y$-intercept: put $x = 0$, so $4y = 24$ and $y = 6$.\nSlope of $Ax + By = C$ is $-\\dfrac{A}{B} = -\\dfrac{3}{4}$.\n:::\n:::\n\n## Parallel and perpendicular lines\n:::key\n- **Parallel** lines have **equal** slopes.\n- **Perpendicular** lines have slopes that are **negative reciprocals**: $m_1 \\cdot m_2 = -1$. If one slope is $\\frac{2}{3}$, the other is $-\\frac{3}{2}$.\n:::\n\n## Slope and intercept in context\nIn $C = 15h + 50$ for the cost of renting a hall for $h$ hours:\n- $15$ is the **rate**: the cost goes up $15$ dollars for each extra hour.\n- $50$ is the **starting value**: the cost when $h = 0$, a fixed fee.\n\n:::tip Desmos check\nType both the equation and the given points into Desmos. If the line passes through the points, you're right.\n:::\n",
+  "questions": [
+   {
+    "stem": "What is the slope of the line through $(-1, 4)$ and $(3, -4)$?",
+    "choices": [
+     "$2$",
+     "$-2$",
+     "$-\\dfrac{1}{2}$",
+     "$0$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$m = \\dfrac{-4 - 4}{3 - (-1)} = \\dfrac{-8}{4} = -2$."
+   },
+   {
+    "stem": "What is the $y$-intercept of the graph of $2x - 5y = 20$?",
+    "choices": [
+     "$(0, -4)$",
+     "$(0, 10)$",
+     "$(0, 4)$",
+     "$(0, -\\tfrac{2}{5})$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Put $x = 0$: $-5y = 20$, so $y = -4$. The $y$-intercept is $(0, -4)$."
+   },
+   {
+    "stem": "Line $\\ell$ is perpendicular to the line $y = \\dfrac{2}{3}x + 1$. What is the slope of line $\\ell$?",
+    "choices": [
+     "$\\dfrac{2}{3}$",
+     "$-\\dfrac{2}{3}$",
+     "$-\\dfrac{3}{2}$",
+     "$\\dfrac{3}{2}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Perpendicular slopes are negative reciprocals. The negative reciprocal of $\\frac{2}{3}$ is $-\\frac{3}{2}$."
+   },
+   {
+    "stem": "Which equation describes the line that passes through $(4, 1)$ and has slope $3$?",
+    "choices": [
+     "$y = 3x + 1$",
+     "$y = 3x - 11$",
+     "$y = 3x - 13$",
+     "$y = 4x + 1$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$y - 1 = 3(x - 4)$, so $y = 3x - 12 + 1 = 3x - 11$. Check: $3(4) - 11 = 1$. ✓"
+   },
+   {
+    "stem": "A bakery models its flour supply with $F = 500 - 25d$, where $F$ is the kilograms of flour left after $d$ days. What does $25$ represent?",
+    "choices": [
+     "The amount of flour at the start",
+     "The number of days until the flour runs out",
+     "The flour left after one day",
+     "The kilograms of flour used each day"
+    ],
+    "correctIndex": 3,
+    "explanation": "$25$ is the slope: $F$ goes down by $25$ kg every time $d$ increases by $1$ day. The starting amount is $500$."
+   },
+   {
+    "stem": "The lines $3x + ky = 7$ and $6x + 4y = 1$ are parallel. What is the value of $k$?",
+    "choices": [
+     "$4$",
+     "$-2$",
+     "$2$",
+     "$8$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Slopes: $-\\dfrac{3}{k}$ and $-\\dfrac{6}{4} = -\\dfrac{3}{2}$. Parallel lines have equal slopes, so $k = 2$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Algebra",
+  "title": "1.3 Linear Functions",
+  "objectives": "Evaluate and interpret linear functions in function notation.\nBuild a linear function from two values, a table or a graph.\nInterpret the rate of change and initial value in context.",
+  "estimated_minutes": 40,
+  "content": "## Function notation\n$f(x) = 4x - 9$ is a rule: put in $x$, get out $f(x)$. $f(3)$ means \"substitute $3$ for $x$\": $f(3) = 4(3) - 9 = 3$.\n\n:::warning Two different questions\n- \"Find $f(5)$\": substitute $x = 5$ and calculate the output.\n- \"Find $x$ when $f(x) = 5$\": set the rule equal to $5$ and solve.\n:::\n\n## Linear functions\n:::key\nA linear function has the form $f(x) = mx + b$.\n- $m$ = **rate of change** (constant). Equal steps in $x$ give equal steps in $f(x)$.\n- $b$ = **initial value** $f(0)$, the $y$-intercept.\n:::\n\n:::example Build the function from two values\nA linear function has $f(2) = 11$ and $f(5) = 20$. Find $f(x)$.\n:::solution\nThe points are $(2, 11)$ and $(5, 20)$, so $m = \\dfrac{20 - 11}{5 - 2} = 3$.\n$11 = 3(2) + b$, so $b = 5$. Therefore $f(x) = 3x + 5$.\n:::\n:::\n\n:::example From a table\n| $x$ | $0$ | $1$ | $2$ | $3$ |\n|---|---|---|---|---|\n| $g(x)$ | $7$ | $4$ | $1$ | $-2$ |\n\nFind $g(x)$.\n:::solution\n$g$ drops by $3$ each time $x$ goes up by $1$, so $m = -3$. $g(0) = 7$, so $g(x) = -3x + 7$.\n:::\n:::\n\n## Interpreting in context\nA gym charges $C(n) = 12n + 40$ dollars for $n$ months.\n- $12$: each month costs $12$ dollars.\n- $40$: a one-time joining fee (the cost at $n = 0$).\n- $C(6) = 112$: six months cost $112$ dollars in total.\n\n:::tip\nOn the SAT, \"the rate\", \"per\", \"each\" and \"for every\" point to the slope. \"Initial\", \"fixed\", \"starting\" and \"when $x = 0$\" point to the intercept.\n:::\n",
+  "questions": [
+   {
+    "stem": "If $f(x) = 4x - 9$, what is $f(3)$?",
+    "choices": [
+     "$21$",
+     "$3$",
+     "$-5$",
+     "$12$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$f(3) = 4(3) - 9 = 12 - 9 = 3$."
+   },
+   {
+    "stem": "A linear function $f$ has $f(1) = 7$ and $f(4) = 16$. Which equation defines $f$?",
+    "choices": [
+     "$f(x) = 4x + 3$",
+     "$f(x) = 9x - 2$",
+     "$f(x) = 3x + 7$",
+     "$f(x) = 3x + 4$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$m = \\dfrac{16 - 7}{4 - 1} = 3$. Then $7 = 3(1) + b$ gives $b = 4$, so $f(x) = 3x + 4$."
+   },
+   {
+    "stem": "For $f(x) = 2x + 5$, what value of $x$ gives $f(x) = 17$?",
+    "choices": [
+     "$39$",
+     "$11$",
+     "$6$",
+     "$\\dfrac{17}{2}$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Solve $2x + 5 = 17$: $2x = 12$, so $x = 6$. ($39$ is $f(17)$, the wrong question.)"
+   },
+   {
+    "stem": "Which equation represents the linear relationship in the table?\n\n| $x$ | $0$ | $2$ | $4$ |\n|---|---|---|---|\n| $y$ | $-3$ | $1$ | $5$ |",
+    "choices": [
+     "$y = 4x - 3$",
+     "$y = 2x - 3$",
+     "$y = -3x + 2$",
+     "$y = 2x + 1$"
+    ],
+    "correctIndex": 1,
+    "explanation": "$y$ rises $4$ when $x$ rises $2$, so $m = 2$. At $x = 0$, $y = -3$. So $y = 2x - 3$."
+   },
+   {
+    "stem": "A taxi fare is $T(m) = 2.5m + 4$ dollars for a ride of $m$ miles. What does the $4$ represent?",
+    "choices": [
+     "A fixed charge before any miles are driven",
+     "The cost per mile",
+     "The total fare for a $4$-mile ride",
+     "The number of miles per dollar"
+    ],
+    "correctIndex": 0,
+    "explanation": "$T(0) = 4$: it is the fare for $0$ miles, a fixed starting charge. The cost per mile is $2.5$ dollars."
+   },
+   {
+    "stem": "The function $g(x) = -3x + b$ has $g(2) = 1$. What is $g(-1)$?",
+    "choices": [
+     "$4$",
+     "$-2$",
+     "$7$",
+     "$10$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$1 = -3(2) + b$, so $b = 7$. Then $g(-1) = -3(-1) + 7 = 10$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Algebra",
+  "title": "1.4 Systems of Two Linear Equations",
+  "objectives": "Solve systems by substitution, elimination and graphing.\nDetermine whether a system has one, no or infinitely many solutions.\nModel word problems with a system of equations.",
+  "estimated_minutes": 50,
+  "content": "## What a solution means\nA solution of a system is an ordered pair $(x, y)$ that makes **both** equations true. On a graph, it is where the lines **intersect**.\n\n## Substitution\nBest when one equation is already solved for a variable.\n\n:::example Substitution\nSolve $y = 3x - 2$ and $2x + y = 13$.\n:::solution\nReplace $y$: $2x + (3x - 2) = 13$, so $5x = 15$ and $x = 3$. Then $y = 3(3) - 2 = 7$. Solution $(3, 7)$.\n:::\n:::\n\n## Elimination\nBest when the equations are in standard form. Multiply so that one variable cancels when you add or subtract.\n\n:::example Elimination\nSolve $x + y = 10$ and $3x + 5y = 40$.\n:::solution\nMultiply the first equation by $3$: $3x + 3y = 30$.\nSubtract it from the second: $2y = 10$, so $y = 5$ and $x = 5$.\n:::\n:::\n\n## How many solutions?\n:::key\nWrite both equations as $y = mx + b$.\n- **Different slopes**: lines cross once, so **one** solution.\n- **Same slope, different intercepts**: parallel lines, so **no** solution.\n- **Same slope, same intercept**: the same line, so **infinitely many** solutions.\n\nFor $ax + by = c$ and $dx + ey = f$: no solution when $\\dfrac{a}{d} = \\dfrac{b}{e} \\ne \\dfrac{c}{f}$; infinitely many when all three ratios are equal.\n:::\n\n## Word problems\n:::example Ticket sales\nA show sold $50$ tickets for a total of $480$ dollars. Adult tickets cost $12$ dollars and child tickets cost $7$ dollars. How many adult tickets were sold?\n:::solution\n$a + c = 50$ and $12a + 7c = 480$.\nSubstitute $c = 50 - a$: $12a + 350 - 7a = 480$, so $5a = 130$ and $a = 26$.\n:::\n:::\n\n:::tip Desmos\nType both equations into Desmos and click the intersection point. This is often the fastest method on test day.\n:::\n",
+  "questions": [
+   {
+    "stem": "If $2x + y = 11$ and $x - y = 1$, what is the value of $x + y$?",
+    "choices": [
+     "$4$",
+     "$5$",
+     "$7$",
+     "$12$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Add the equations: $3x = 12$, so $x = 4$. Then $y = 4 - 1 = 3$, and $x + y = 7$."
+   },
+   {
+    "stem": "What is the $y$-value of the solution of the system $y = 3x - 2$ and $2x + y = 13$?",
+    "choices": [
+     "$3$",
+     "$7$",
+     "$11$",
+     "$5$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Substitute: $2x + 3x - 2 = 13$, so $x = 3$ and $y = 3(3) - 2 = 7$."
+   },
+   {
+    "stem": "For which value of $a$ does the system $4x - 2y = 6$ and $ax - y = 5$ have **no** solution?",
+    "choices": [
+     "$2$",
+     "$4$",
+     "$-2$",
+     "$\\dfrac{1}{2}$"
+    ],
+    "correctIndex": 0,
+    "explanation": "The lines are $y = 2x - 3$ and $y = ax - 5$. With $a = 2$ they have the same slope and different intercepts, so they are parallel and never meet."
+   },
+   {
+    "stem": "A theatre sold $50$ tickets for $480$ dollars. Adult tickets cost $12$ dollars and child tickets cost $7$ dollars. How many adult tickets were sold?",
+    "choices": [
+     "$20$",
+     "$24$",
+     "$30$",
+     "$26$"
+    ],
+    "correctIndex": 3,
+    "explanation": "$a + c = 50$ and $12a + 7c = 480$. Substituting $c = 50 - a$ gives $5a + 350 = 480$, so $a = 26$. Check: $12(26) + 7(24) = 312 + 168 = 480$. ✓"
+   },
+   {
+    "stem": "For what value of $b$ does the system $3x + 6y = 9$ and $x + by = 3$ have infinitely many solutions?",
+    "choices": [
+     "$\\dfrac{1}{2}$",
+     "$2$",
+     "$3$",
+     "$6$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Divide the first equation by $3$: $x + 2y = 3$. This is identical to $x + by = 3$ when $b = 2$."
+   },
+   {
+    "stem": "If $3x + 2y = 19$ and $x + 2y = 9$, what is the value of $x + y$?",
+    "choices": [
+     "$14$",
+     "$5$",
+     "$2$",
+     "$7$"
+    ],
+    "correctIndex": 3,
+    "explanation": "Subtract the equations: $2x = 10$, so $x = 5$. Then $5 + 2y = 9$ gives $y = 2$, so $x + y = 7$."
+   }
+  ]
+ },
+ {
+  "unit": "Unit 1: Algebra",
+  "title": "1.5 Linear Inequalities in One or Two Variables",
+  "objectives": "Solve linear and compound inequalities, reversing the sign when needed.\nWrite inequalities from phrases like 'at least' and 'at most'.\nTest points against inequalities and systems of inequalities.",
+  "estimated_minutes": 40,
+  "content": "## Solving inequalities\nSolve just like an equation, with one extra rule.\n\n:::warning Flip the sign\nWhen you **multiply or divide by a negative number**, reverse the inequality sign.\n$$-3x + 5 \\le 17 \\;\\Rightarrow\\; -3x \\le 12 \\;\\Rightarrow\\; x \\ge -4$$\n:::\n\n## Compound inequalities\nDo the same thing to all three parts.\n\n:::example Compound inequality\nSolve $-4 < 2x + 2 \\le 10$.\n:::solution\nSubtract $2$: $-6 < 2x \\le 8$. Divide by $2$: $-3 < x \\le 4$.\n:::\n:::\n\n## Words into inequalities\n| Phrase | Symbol |\n|---|---|\n| at least, no less than, minimum | $\\ge$ |\n| at most, no more than, maximum, cannot exceed | $\\le$ |\n| more than | $>$ |\n| fewer than, less than | $<$ |\n\n:::example Budget\nA phone plan costs $20$ dollars a month plus $0.15$ dollars per text. Mia can spend at most $35$ dollars. What is the greatest number of texts she can send?\n:::solution\n$20 + 0.15t \\le 35$, so $0.15t \\le 15$ and $t \\le 100$. She can send at most $100$ texts.\n:::\n:::\n\n## Inequalities in two variables\nThe graph of $y > 2x - 3$ is the region **above** the line $y = 2x - 3$.\n- $>$ or $<$: dashed line (points on the line are not included).\n- $\\ge$ or $\\le$: solid line.\n\n:::key Testing a point\nA point is a solution if it makes the inequality true. For a **system**, it must make **every** inequality true. Test $(1, 2)$ in $y > 2x - 3$: $2 > -1$ ✓.\n:::\n\n:::tip Desmos\nType inequalities straight into Desmos. The overlapping shaded region is the solution of the system.\n:::\n",
+  "questions": [
+   {
+    "stem": "Which inequality is equivalent to $7 - 2x > 15$?",
+    "choices": [
+     "$x > -4$",
+     "$x < -4$",
+     "$x > 4$",
+     "$x < 4$"
+    ],
+    "correctIndex": 1,
+    "explanation": "Subtract $7$: $-2x > 8$. Divide by $-2$ and flip the sign: $x < -4$."
+   },
+   {
+    "stem": "Which point is a solution of the system $y > 2x - 3$ and $y < -x + 6$?",
+    "choices": [
+     "$(4, 1)$",
+     "$(0, -4)$",
+     "$(3, 4)$",
+     "$(1, 2)$"
+    ],
+    "correctIndex": 3,
+    "explanation": "For $(1, 2)$: $2 > -1$ ✓ and $2 < 5$ ✓. Each other point fails one inequality, for example $(3, 4)$ gives $4 < 3$, which is false."
+   },
+   {
+    "stem": "A phone plan costs $20$ dollars per month plus $0.15$ dollars per text. If the monthly bill can be at most $35$ dollars, what is the greatest number of texts allowed?",
+    "choices": [
+     "$100$",
+     "$233$",
+     "$150$",
+     "$75$"
+    ],
+    "correctIndex": 0,
+    "explanation": "$20 + 0.15t \\le 35$ gives $0.15t \\le 15$, so $t \\le 100$."
+   },
+   {
+    "stem": "A delivery van can carry at most $2{,}000$ kg. The driver weighs $80$ kg and each box weighs $24$ kg. Which inequality shows the number of boxes $b$ the van can carry with the driver?",
+    "choices": [
+     "$24b \\ge 2{,}000 + 80$",
+     "$80b + 24 \\le 2{,}000$",
+     "$80 + 24b \\le 2{,}000$",
+     "$24b - 80 \\le 2{,}000$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Total weight is the driver plus the boxes, $80 + 24b$, and “at most” means $\\le 2{,}000$."
+   },
+   {
+    "stem": "How many integers $x$ satisfy $-4 < 2x + 2 \\le 10$?",
+    "choices": [
+     "$6$",
+     "$7$",
+     "$8$",
+     "$5$"
+    ],
+    "correctIndex": 1,
+    "explanation": "The inequality simplifies to $-3 < x \\le 4$. The integers are $-2, -1, 0, 1, 2, 3, 4$: seven integers."
+   },
+   {
+    "stem": "Which inequality has the point $(0, 0)$ in its solution set?",
+    "choices": [
+     "$y > x + 1$",
+     "$2x + 3y \\ge 6$",
+     "$y < -2x + 4$",
+     "$x - y > 2$"
+    ],
+    "correctIndex": 2,
+    "explanation": "Substitute $(0, 0)$: $0 < 4$ is true. The others give $0 > 1$, $0 \\ge 6$ and $0 > 2$, all false."
+   }
+  ]
+ }
+]
