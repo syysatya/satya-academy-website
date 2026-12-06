@@ -115,7 +115,7 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
     const { results } = await db.prepare(`SELECT DISTINCT cs.calendar_id AS id FROM calendar_sources cs
       JOIN calendar_students st ON st.calendar_id = cs.calendar_id WHERE cs.ignored = 0`).all<{ id: string }>();
     const now = Date.now();
-    return json({ wanted: results.map((r) => r.id), from: new Date(now - 120 * DAY).toISOString(), to: new Date(now + 90 * DAY).toISOString() });
+    return json({ wanted: results.map((r) => r.id), from: new Date(now - 120 * DAY).toISOString(), to: new Date(now + 180 * DAY).toISOString() });
   }
 
   // Step 2: all classes of one calendar between from and to.
@@ -180,7 +180,7 @@ async function studentClasses(env: Env, userId: number): Promise<Response> {
       JOIN class_sessions s ON s.calendar_id = st.calendar_id AND s.gcal_status <> 'removed' AND s.hidden = 0
       LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = st.user_id
      WHERE st.user_id = ?1 AND s.start_at >= ?2 AND s.start_at < ?3 ORDER BY s.start_at`)
-    .bind(userId, new Date(now - 180 * DAY).toISOString(), new Date(now + 90 * DAY).toISOString()).all<Row>();
+    .bind(userId, new Date(now - 180 * DAY).toISOString(), new Date(now + 180 * DAY).toISOString()).all<Row>();
   const classes = results.map((r) => shape(r, nowIso));
   return json({ classes, lastSyncAt: await getSetting(env.DB, LAST_SYNC_SETTING), now: nowIso });
 }
@@ -223,7 +223,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
   if (method === "GET" && p === "/api/admin/classes") {
     const now = Date.now(), nowIso = new Date(now).toISOString();
     const q = (name: string) => { const v = url.searchParams.get(name); return v === null || v === "" ? null : int(v); };
-    const back = Math.min(Math.max(q("back") ?? 14, 0), 180), ahead = Math.min(Math.max(q("ahead") ?? 7, 0), 90);
+    const back = Math.min(Math.max(q("back") ?? 14, 0), 180), ahead = Math.min(Math.max(q("ahead") ?? 7, 0), 180);
     const studentId = q("student");
     const { results } = await db.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, s.hidden, a.mark, cs.name AS calendar_name,
           u.id AS user_id, u.display_name AS student_name

@@ -165,8 +165,8 @@ async function viewClasses() {
 
   <div class="card tablewrap"><h2 style="margin-top:0">Classes and attendance</h2>
     <div class="row"><div><label for="cl-stu">Student</label><select id="cl-stu"><option value="">All students</option>${ov.students.map((s) => `<option value="${s.id}" ${String(s.id) === CL.student ? "selected" : ""}>${esc(s.displayName)}</option>`).join("")}</select></div>
-    <div><label for="cl-back">Show past</label><select id="cl-back">${[7, 14, 30, 90].map((n) => `<option value="${n}" ${n === CL.back ? "selected" : ""}>${n} days</option>`).join("")}</select></div>
-    <div><label for="cl-ahead">Show coming</label><select id="cl-ahead">${[1, 7, 14, 30].map((n) => `<option value="${n}" ${n === CL.ahead ? "selected" : ""}>${n} days</option>`).join("")}</select></div></div>
+    <div><label for="cl-back">Show past</label><select id="cl-back">${[7, 14, 30, 90, 180].map((n) => `<option value="${n}" ${n === CL.back ? "selected" : ""}>${n} days</option>`).join("")}</select></div>
+    <div><label for="cl-ahead">Show coming</label><select id="cl-ahead">${[1, 7, 14, 30, 60, 90, 180].map((n) => `<option value="${n}" ${n === CL.ahead ? "selected" : ""}>${n} days</option>`).join("")}</select></div></div>
     <p class="hint">A past class counts as <b>Completed</b> unless you mark it <b>No-show</b> (shown to the student as Expired) or <b>Cancelled</b>. Deleting one class of a repeating series in Google Calendar shows it as Cancelled; deleting a one-time event removes it. <b>Hide</b> removes a class created by mistake from the students' dashboards.</p>
     <p>${classChip("upcoming")} ${counts.upcoming + counts.live} &nbsp; ${classChip("completed")} ${counts.completed} &nbsp; ${classChip("cancelled")} ${counts.cancelled} &nbsp; ${classChip("expired")} ${counts.expired}</p>
     ${list.classes.length ? `<table><thead><tr><th>When (your time)</th><th>Student</th><th>Class</th><th>Status</th><th>Mark</th></tr></thead><tbody>
