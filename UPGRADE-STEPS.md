@@ -130,7 +130,7 @@ Cloudflare → **Storage & Databases → D1** → `satya-academy-db` → **Conso
 ## 2. Merge the pull request
 
 ## 3. Connect Google Calendar (once, about 5 minutes)
-Teacher dashboard → **Classes** tab → **Create sync key & script**, then follow the steps shown there (paste the script into script.google.com, paste the manifest, run `setup`, allow read-only calendar access).
+Teacher dashboard → **Classes** tab → **Create sync key & script**, then follow the steps shown there (paste the script into script.google.com, paste the manifest, add the **Google Calendar API** under **Services +**, run `setup`, allow read-only calendar access).
 
 ## 4. Link calendars to students
 Still on the **Classes** tab: each Google calendar appears in the list. Click **Link <name>** next to a suggestion, or **Change** to tick the students (several students for a group class). Calendars you don't link (Codeyoung, personal, Preply) are never read. Classes appear within 15 minutes.

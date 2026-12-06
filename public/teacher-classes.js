@@ -117,6 +117,7 @@ async function viewClasses() {
     <li>Open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com → New project</a> (signed in as your teaching Google account). Name it “Satya Academy calendar sync”.</li>
     <li>Delete what is in the editor, paste the script, and press <b>Save</b> (💾).</li>
     <li>Click <b>⚙ Project Settings</b> (left side) → tick <b>Show "appsscript.json" manifest file</b>. Go back to <b>Editor</b>, open <code>appsscript.json</code>, replace everything with the second box below, and Save.</li>
+    <li>On the left, click <b>+</b> next to <b>Services</b> → choose <b>Google Calendar API</b> → <b>Add</b>. (This switches the Calendar API on for the script.)</li>
     <li>Back in <code>Code.gs</code>, choose <b>setup</b> in the function list at the top and press <b>Run</b>. Google asks for permission: <b>Review permissions</b> → your account → <b>Advanced</b> → <b>Go to … (unsafe)</b> → <b>Allow</b>. (Google shows this for any script you write yourself; it only gets read-only access to your calendars.)</li>
     <li>Come back here and reload. Your calendars appear under <b>Link calendars to students</b>. After linking, classes arrive within 15 minutes.</li></ol>`;
 
