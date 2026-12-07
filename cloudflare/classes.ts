@@ -234,6 +234,13 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     await setSetting(db, KEY_SETTING, await sha256Hex(key));
     return json({ key, site: url.origin });
   }
+  // Does this calendar's events block students' new class times? (one click in the calendar list)
+  if (method === "POST" && p === "/api/admin/classes/calendar-busy") {
+    const b = await readJson(request);
+    const r = await db.prepare("UPDATE calendar_sources SET availability = ? WHERE calendar_id = ?").bind(b.busy === true ? 1 : 0, text(b.calendarId, 300)).run();
+    if (!r.meta.changes) return fail("Calendar not found.", 404);
+    return json({ ok: true });
+  }
   if (method === "POST" && p === "/api/admin/classes/calendar") {
     const b = await readJson(request);
     const id = text(b.calendarId, 300);
