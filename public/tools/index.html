@@ -3,55 +3,32 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Math Tools | Satya Academy</title>
-<meta name="description" content="Free interactive math tools from Satya Academy, grouped by subject: fractions, algebra, trigonometry and more.">
+<meta name="description" content="Free interactive math tools from Satya Academy for every level, from fractions and algebra to calculus, differential equations and statistics. See it, play with it, understand it.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light;--bg:#f3f6fb;--surface:#fff;--text:#0c1d3a;--muted:#4a5d7a;--line:#d3deee;--board:#071b36;--pencil:#e8531d;--link:#0f47a1;--royal:#0f47a1}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#06152b;--surface:#0d2748;--text:#eaf1fb;--muted:#9db4d6;--line:#1d3a63;--link:#7fb0ff}}
-*,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.6 Figtree,system-ui,sans-serif}
-a{color:var(--link)}
-:focus-visible{outline:3px solid var(--pencil);outline-offset:3px}
-.top{background:var(--royal);color:#fff;padding:.9rem 1.25rem}
-.top a{color:#fff;text-decoration:none;font-weight:600}
-.top a:hover{text-decoration:underline}
-.wrap{max-width:1080px;margin:0 auto;padding:0 1.25rem}
-.top .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:0}
-h1,h2,h3{font-family:"Bricolage Grotesque",Georgia,sans-serif;line-height:1.1;margin:0 0 .5em;letter-spacing:-.01em}
-h1{font-size:clamp(2.2rem,5vw,3.2rem);font-weight:800;margin-top:2.2rem}
-h2{font-size:1.5rem;font-weight:700;margin-top:2.2rem}
-h3{font-size:1.2rem;font-weight:700}
-.lede{color:var(--muted);max-width:60ch}
-.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
-.tool-card{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;padding:1.35rem;background:var(--surface);border:1px solid var(--line);border-radius:18px;text-decoration:none;color:var(--text);transition:transform .18s,border-color .18s,box-shadow .18s}
-a.tool-card:hover{transform:translateY(-3px);border-color:var(--pencil);box-shadow:0 10px 24px rgba(7,27,54,.1)}
-.tool-card h3{margin:0}.tool-card p{margin:0;color:var(--muted)}
-.tool-link{margin-top:auto;color:var(--link);font-weight:600}
-.tool-card.soon{opacity:.7}.tool-card.soon .tool-link{color:var(--muted)}
-footer{padding:3rem 0 2rem;color:var(--muted)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
 </head>
-<body>
-<div class="top"><div class="wrap"><a href="/">&larr; Satya Academy</a><a href="/login">Student Portal</a></div></div>
-<main class="wrap">
-  <h1>Math Tools</h1>
-  <p class="lede">Free interactive tools for practising and understanding mathematics, grouped by subject.</p>
-  <div id="tools-hub">
-    <noscript>
-      <ul>
-        <li><a href="/tools/arithmetic/fraction-calculator">Fraction Calculator</a></li>
-        <li><a href="/tools/algebra/quadratic-solver">Quadratic Solver</a></li>
-        <li><a href="/tools/trigonometry/unit-circle">Interactive Unit Circle</a></li>
-        <li><a href="/tools/geometry/conic-sections">Conic Sections</a></li>
-        <li><a href="/tools/calculus/curve-analysis">Curve Analysis Calculator</a></li>
-        <li><a href="/tools/differential-equations/slope-fields">Slope Fields and Euler’s Method</a></li>
-      </ul>
-    </noscript>
+<body class="sa-page">
+<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
+<main class="sa-wrap" id="sa-hub">
+  <header class="sa-hero">
+    <h1>Math Tools</h1>
+    <p class="sa-lede">Free interactive tools to see, play with and understand mathematics, from fractions to differential equations.</p>
+    <p class="sa-count" id="sa-count" aria-live="polite"></p>
+  </header>
+  <div class="sa-find" role="search">
+    <label class="sa-q">Search<input id="sa-q" type="search" placeholder="Try “parabola”, “Euler” or “AP Calculus”" autocomplete="off"></label>
+    <label>Subject<select id="sa-f-subject"><option value="">All subjects</option></select></label>
+    <label>Level<select id="sa-f-level"><option value="">All levels</option></select></label>
+    <label>Type<select id="sa-f-type"><option value="">All types</option></select></label>
   </div>
+  <button type="button" class="sa-clear" id="sa-clear" hidden>Clear search and filters</button>
+  <section id="sa-featured" aria-labelledby="sa-featured-title"><h2 id="sa-featured-title">Start here</h2><div class="sa-grid sa-big" id="sa-featured-grid"></div></section>
+  <section id="sa-browse" aria-labelledby="sa-browse-title"><h2 id="sa-browse-title">Browse by subject</h2><div class="sa-subjects" id="sa-subject-grid"></div></section>
+  <section aria-labelledby="sa-results-title"><h2 id="sa-results-title">All tools</h2><div id="sa-results"><noscript><ul><li><a href="/tools/arithmetic/fraction-calculator">Fraction Calculator</a></li><li><a href="/tools/algebra/quadratic-solver">Quadratic Solver</a></li><li><a href="/tools/geometry/conic-sections">Conic Sections</a></li><li><a href="/tools/trigonometry/unit-circle">Interactive Unit Circle</a></li><li><a href="/tools/calculus/curve-analysis">Curve Analysis Calculator</a></li><li><a href="/tools/differential-equations/slope-fields">Slope Fields and Euler’s Method</a></li></ul></noscript></div></section>
+  <section id="sa-next" hidden><details id="sa-next-d"><summary><h2 id="sa-next-title">Coming next</h2><span>Show the tools we are building next</span></summary><div id="sa-next-list"></div></details></section>
 </main>
-<footer><div class="wrap">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>.</div></footer>
+<footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
 <script src="/tools.js" defer></script>
 </body>
 </html>

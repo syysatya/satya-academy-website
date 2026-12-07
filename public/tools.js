@@ -1,6 +1,6 @@
-/* Satya Academy: Math Tools menu and hub page.
+/* Satya Academy: Math Tools menu, the /tools/ hub, the subject pages and the "Related tools" box under each tool.
    The list of tools lives in /data/math-tools.json. Edit that file to add a tool or a subject.
-   This script (1) adds a "Math Tools" dropdown to the homepage menu and (2) fills the /tools/ page. */
+   It adds the "Math Tools" dropdown to the homepage menu and fills the hub, subject pages and related-tools boxes. */
 (function () {
   "use strict";
   var DATA_URL = "/data/math-tools.json";
@@ -87,27 +87,175 @@
     window.addEventListener("resize", function () { if (!panel.hidden) place(); });
   }
 
-  function buildHub(data) {
-    var root = document.getElementById("tools-hub");
-    if (!root) return;
-    root.textContent = "";
-    var any = false;
+
+  /* ---------- Small pictures for cards and subjects (drawn in a 160 × 90 box) ---------- */
+  var S = 'fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+  function poly(fn, x0, x1, extra) {
+    var p = [];
+    for (var i = 0; i <= 48; i++) { var x = x0 + (x1 - x0) * i / 48; p.push(x.toFixed(1) + "," + fn(x).toFixed(1)); }
+    return '<polyline points="' + p.join(" ") + '" ' + S + (extra || "") + "/>";
+  }
+  function dot(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 4) + '" fill="currentColor"/>'; }
+  var AXES = '<path d="M12 70H148M24 8V82" stroke="currentColor" stroke-width="1.5" opacity=".35"/>';
+  function slopes() {
+    var s = "";
+    for (var i = 0; i < 7; i++) for (var j = 0; j < 4; j++) {
+      var x = 22 + 19 * i, y = 14 + 20 * j, a = Math.atan((x - 80) / 60 + (45 - y) / 40), dx = 7 * Math.cos(a), dy = -7 * Math.sin(a);
+      s += '<line x1="' + (x - dx).toFixed(1) + '" y1="' + (y - dy).toFixed(1) + '" x2="' + (x + dx).toFixed(1) + '" y2="' + (y + dy).toFixed(1) + '" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".5"/>';
+    }
+    return s + poly(function (x) { return 76 - 0.0045 * Math.pow(x - 14, 2); }, 14, 140);
+  }
+  var ART = {
+    fraction: '<rect x="22" y="20" width="116" height="18" rx="3" ' + S + '/><rect x="22" y="20" width="58" height="18" rx="3" fill="currentColor" opacity=".5"/><path d="M80 20V38" ' + S + '/>' +
+      '<rect x="22" y="52" width="116" height="18" rx="3" ' + S + '/><rect x="22" y="52" width="38.7" height="18" rx="3" fill="currentColor" opacity=".5"/><path d="M60.7 52V70M99.3 52V70" ' + S + '/>',
+    parabola: '<path d="M12 60H148M80 8V82" stroke="currentColor" stroke-width="1.5" opacity=".35"/>' + poly(function (x) { return 70 - 0.0329 * Math.pow(x - 80, 2); }, 38, 122) + dot(62.6, 60) + dot(97.4, 60) + dot(80, 70, 3),
+    cone: '<path d="M50 8L110 82M110 8L50 82" ' + S + '/><ellipse cx="80" cy="8" rx="30" ry="4" ' + S + ' opacity=".5"/><ellipse cx="80" cy="82" rx="30" ry="4" ' + S + ' opacity=".5"/><ellipse cx="80" cy="30" rx="14" ry="4.5" transform="rotate(-14 80 30)" fill="currentColor" opacity=".55"/>',
+    circle: '<path d="M30 45H130M80 6V84" stroke="currentColor" stroke-width="1.5" opacity=".35"/><circle cx="80" cy="45" r="33" ' + S + '/><path d="M80 45L105.3 23.8" ' + S + '/><path d="M105.3 23.8V45" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 4"/>' + dot(105.3, 23.8),
+    curve: AXES + poly(function (x) { return 45 - 24 * Math.sin(2 * Math.PI * (x - 14) / 90); }, 14, 146) + dot(36.5, 21) + dot(81.5, 69) + dot(126.5, 21),
+    slope: slopes(),
+    arithmetic: '<rect x="20" y="16" width="12" height="60" rx="2" ' + S + '/><rect x="38" y="16" width="12" height="60" rx="2" ' + S + '/><rect x="62" y="40" width="12" height="12" rx="2" fill="currentColor" opacity=".55"/><rect x="62" y="58" width="12" height="12" rx="2" fill="currentColor" opacity=".55"/><rect x="80" y="58" width="12" height="12" rx="2" fill="currentColor" opacity=".55"/><path d="M110 46H140M125 31V61" ' + S + '/>',
+    algebra: AXES + '<path d="M18 78L142 14" ' + S + '/>' + dot(80, 46) + '<path d="M80 46H112V30" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>',
+    functions: AXES + poly(function (x) { return 70 - 4 * Math.exp((x - 24) / 30); }, 24, 102) + poly(function (x) { return 70 - 30 * Math.log((x - 20) / 4) / Math.log(12); }, 24, 146, ' opacity=".55"'),
+    geometry: '<path d="M30 76L128 76L92 14Z" ' + S + '/><circle cx="79" cy="51" r="47" stroke="currentColor" stroke-width="2" fill="none" opacity=".35"/>' + dot(30, 76) + dot(128, 76) + dot(92, 14),
+    trigonometry: '<path d="M12 45H148" stroke="currentColor" stroke-width="1.5" opacity=".35"/>' + poly(function (x) { return 45 - 28 * Math.sin(2 * Math.PI * (x - 14) / 66); }, 14, 146) + poly(function (x) { return 45 - 28 * Math.cos(2 * Math.PI * (x - 14) / 66); }, 14, 146, ' opacity=".45"'),
+    calculus: (function () { var s = AXES; for (var i = 0; i < 6; i++) { var x = 30 + i * 18, y = 70 - (8 + 0.006 * Math.pow(x + 9 - 24, 2)); s += '<rect x="' + x + '" y="' + y.toFixed(1) + '" width="18" height="' + (70 - y).toFixed(1) + '" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/>'; } return s + poly(function (x) { return 70 - (8 + 0.006 * Math.pow(x - 24, 2)); }, 24, 146); })(),
+    "differential-equations": slopes(),
+    statistics: (function () { var s = '<path d="M12 78H148" stroke="currentColor" stroke-width="1.5" opacity=".35"/>'; for (var i = 0; i < 9; i++) { var x = 26 + i * 12, hgt = 58 * Math.exp(-Math.pow((x + 6 - 80) / 26, 2) / 2); s += '<rect x="' + x + '" y="' + (78 - hgt).toFixed(1) + '" width="11" height="' + hgt.toFixed(1) + '" fill="currentColor" opacity=".3"/>'; } return s + poly(function (x) { return 78 - 60 * Math.exp(-Math.pow((x - 80) / 26, 2) / 2); }, 14, 146); })(),
+    "linear-algebra": '<path d="M30 74L66 74L94 34L58 34Z" fill="currentColor" opacity=".18"/><path d="M30 74H130M30 74V8" stroke="currentColor" stroke-width="1.5" opacity=".35"/><path d="M30 74L66 74M30 74L58 34" ' + S + '/><path d="M60 70l6 4-6 4M50 36l8-2-1 8" ' + S + '/>',
+    discrete: (function () { var s = ""; for (var r = 0; r < 5; r++) for (var c = 0; c <= r; c++) s += '<circle cx="' + (80 + (c - r / 2) * 22) + '" cy="' + (12 + r * 17) + '" r="6.5" fill="currentColor" opacity="' + ((c === 0 || c === r) ? ".9" : ".4") + '"/>'; return s; })()
+  };
+  function artNode(key, color) {
+    var span = h("span", { "class": "sa-art", "aria-hidden": "true", style: "--c:" + (color || "#0f47a1") });
+    span.innerHTML = '<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid meet">' + (ART[key] || ART.calculus) + "</svg>";
+    return span;
+  }
+
+  /* ---------- Reading the list ---------- */
+  function catalog(data) {
+    var lv = {}, ty = {}, all = [];
+    (data.levels || []).forEach(function (l) { lv[l.id] = l.name; });
+    (data.types || []).forEach(function (t) { ty[t.id] = t.name; });
     (data.subjects || []).forEach(function (s) {
-      var tools = (s.tools || []).filter(function (t) { return t && t.name; });
-      if (!tools.length) return;
-      any = true;
-      var grid = h("div", { "class": "tool-grid" }, tools.map(function (t) {
-        var inner = [h("h3", { text: t.name }), t.description ? h("p", { text: t.description }) : null];
-        if (t.soon || !t.url) return h("div", { "class": "tool-card soon" }, inner.concat([h("span", { "class": "tool-link", text: "Coming soon" })]));
-        return h("a", { "class": "tool-card", href: t.url }, inner.concat([h("span", { "class": "tool-link", text: "Open tool →" })]));
-      }));
-      root.appendChild(h("section", { "aria-labelledby": "sub-" + s.id }, [h("h2", { id: "sub-" + s.id, text: s.name }), grid]));
+      (s.tools || []).forEach(function (t) { if (t && t.name) all.push({ t: t, s: s, live: !t.soon && !!t.url }); });
     });
-    if (!any) root.appendChild(h("p", { text: "Tools are coming soon." }));
+    return { lv: lv, ty: ty, all: all, subjects: data.subjects || [], levels: data.levels || [], types: data.types || [] };
+  }
+  function tagsNode(c, t, soonTag) {
+    var tags = (t.levels || []).map(function (id) { return h("span", { "class": "sa-tag", text: c.lv[id] || id }); });
+    if (t.type) tags.push(h("span", { "class": "sa-tag sa-type", text: c.ty[t.type] || t.type }));
+    if (soonTag) tags.push(h("span", { "class": "sa-tag sa-type", text: soonTag }));
+    return h("div", { "class": "sa-tags" }, tags);
+  }
+  function card(c, x) {
+    return h("a", { "class": "sa-card", href: x.t.url }, [
+      artNode(x.t.icon || x.s.id, x.s.color),
+      h("div", { "class": "sa-body" }, [
+        h("span", { "class": "sa-subj" }, [h("i", { style: "background:" + (x.s.color || "#0f47a1") }), document.createTextNode(x.s.name)]),
+        h("h3", { text: x.t.name }), x.t.description ? h("p", { text: x.t.description }) : null,
+        tagsNode(c, x.t), h("span", { "class": "sa-open", text: "Open tool →" })
+      ])
+    ]);
+  }
+  function soonList(c, items, showSubject) {
+    return h("ul", { "class": "sa-soon" }, items.map(function (x) {
+      return h("li", {}, [h("b", { text: x.t.name }), x.t.description ? h("span", { text: x.t.description }) : null, tagsNode(c, x.t, showSubject ? x.s.name : null)]);
+    }));
+  }
+  function subjectTile(c, s) {
+    var live = c.all.filter(function (x) { return x.s === s && x.live; }).length, all = c.all.filter(function (x) { return x.s === s; }).length;
+    return h("a", { "class": "sa-subject", href: "/tools/" + s.id + "/" }, [artNode(s.id, s.color),
+      h("span", {}, [h("b", { text: s.name }), h("small", { text: live ? live + " ready · " + (all - live) + " coming" : (all ? all + " coming soon" : "Coming soon") })])]);
+  }
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+  /* ---------- /tools/ hub ---------- */
+  function buildHub(data) {
+    var root = document.getElementById("sa-hub");
+    if (!root) return;
+    var c = catalog(data), $ = function (id) { return document.getElementById(id); };
+    var q = $("sa-q"), fs = $("sa-f-subject"), fl = $("sa-f-level"), ft = $("sa-f-type");
+    c.subjects.forEach(function (s) { fs.appendChild(h("option", { value: s.id, text: s.name })); });
+    c.levels.forEach(function (l) { fl.appendChild(h("option", { value: l.id, text: l.name })); });
+    c.types.forEach(function (t) { ft.appendChild(h("option", { value: t.id, text: t.name + " (" + t.about.toLowerCase() + ")" })); });
+    var nLive = c.all.filter(function (x) { return x.live; }).length;
+    $("sa-count").textContent = plural(nLive, "tool") + " ready across " + plural(c.subjects.filter(function (s) { return c.all.some(function (x) { return x.s === s && x.live; }); }).length, "subject") + ", with " + (c.all.length - nLive) + " more on the way.";
+
+    var feat = c.all.filter(function (x) { return x.live && x.t.featured; });
+    $("sa-featured-grid").replaceChildren.apply($("sa-featured-grid"), feat.map(function (x) { return card(c, x); }));
+    $("sa-subject-grid").replaceChildren.apply($("sa-subject-grid"), c.subjects.map(function (s) { return subjectTile(c, s); }));
+
+    var params = new URLSearchParams(location.search);
+    q.value = params.get("q") || ""; fs.value = params.get("subject") || ""; fl.value = params.get("level") || ""; ft.value = params.get("type") || "";
+    if (fs.selectedIndex < 0) fs.value = ""; if (fl.selectedIndex < 0) fl.value = ""; if (ft.selectedIndex < 0) ft.value = "";
+
+    function matches(x) {
+      var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      var hay = [x.t.name, x.t.description, x.s.name].concat(x.t.topics || [], x.t.courses || []).join(" ").toLowerCase();
+      return (!fs.value || x.s.id === fs.value) && (!fl.value || (x.t.levels || []).indexOf(fl.value) >= 0) && (!ft.value || x.t.type === ft.value) &&
+        words.every(function (w) { return hay.indexOf(w) >= 0; });
+    }
+    function render() {
+      var filtered = !!(q.value.trim() || fs.value || fl.value || ft.value);
+      $("sa-featured").hidden = filtered; $("sa-browse").hidden = filtered; $("sa-clear").hidden = !filtered;
+      var hits = c.all.filter(matches), live = hits.filter(function (x) { return x.live; }), soon = hits.filter(function (x) { return !x.live; });
+      var out = $("sa-results"); out.textContent = "";
+      $("sa-results-title").textContent = filtered ? "Matching tools (" + live.length + ")" : "All ready tools (" + live.length + ")";
+      if (!live.length) out.appendChild(h("p", { "class": "sa-empty", text: soon.length ? "No ready tools match yet, but some are on the way: see the list below." : "No tools match. Try other words or clear the filters." }));
+      if (live.length) out.appendChild(h("div", { "class": "sa-grid" }, live.map(function (x) { return card(c, x); })));
+      $("sa-next").hidden = !soon.length;
+      $("sa-next-title").textContent = "Coming next (" + soon.length + ")";
+      $("sa-next-d").open = filtered || soon.length <= 6;
+      $("sa-next-list").replaceChildren(soonList(c, soon, true));
+      var p = new URLSearchParams();
+      if (q.value.trim()) p.set("q", q.value.trim()); if (fs.value) p.set("subject", fs.value); if (fl.value) p.set("level", fl.value); if (ft.value) p.set("type", ft.value);
+      try { history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : "")); } catch (e) {}
+    }
+    [q, fs, fl, ft].forEach(function (el) { el.addEventListener(el === q ? "input" : "change", render); });
+    $("sa-clear").addEventListener("click", function () { q.value = fs.value = fl.value = ft.value = ""; render(); q.focus(); });
+    render();
+  }
+
+  /* ---------- /tools/<subject>/ pages ---------- */
+  function buildSubject(data) {
+    var root = document.getElementById("sa-subject-page");
+    if (!root) return;
+    var c = catalog(data), id = root.getAttribute("data-subject"), s = c.subjects.filter(function (x) { return x.id === id; })[0];
+    if (!s) return;
+    var mine = c.all.filter(function (x) { return x.s === s; }), live = mine.filter(function (x) { return x.live; }), soon = mine.filter(function (x) { return !x.live; });
+    var art = document.getElementById("sa-subart"); if (art) art.replaceWith(artNode(s.id, s.color));
+    document.getElementById("sa-subcount").textContent = live.length ? plural(live.length, "tool") + " ready, " + soon.length + " coming next." : "The first tools are on the way.";
+    var ready = document.getElementById("sa-ready");
+    ready.textContent = "";
+    ready.appendChild(live.length ? h("div", { "class": "sa-grid sa-big" }, live.map(function (x) { return card(c, x); })) : h("p", { "class": "sa-empty", text: "No tools are ready in this subject yet. The list below shows what is coming." }));
+    document.getElementById("sa-next").hidden = !soon.length;
+    document.getElementById("sa-next-list").replaceChildren(soonList(c, soon, false));
+    document.getElementById("sa-subject-grid").replaceChildren.apply(document.getElementById("sa-subject-grid"), c.subjects.filter(function (x) { return x !== s; }).map(function (x) { return subjectTile(c, x); }));
+  }
+
+  /* ---------- "Related tools" under each tool ---------- */
+  function buildRelated(data) {
+    var root = document.getElementById("sa-related");
+    if (!root) return;
+    var c = catalog(data), id = root.getAttribute("data-tool"), me = c.all.filter(function (x) { return x.t.id === id; })[0];
+    var pick = [], add = function (x) { if (pick.length < 3 && x.live && x !== me && pick.indexOf(x) < 0) pick.push(x); };
+    c.all.forEach(function (x) { if (me && x.s === me.s) add(x); });
+    c.all.forEach(function (x) { if (x.t.featured) add(x); });
+    c.all.forEach(add);
+    if (!pick.length) return;
+    root.replaceChildren(h("h2", { text: "Related tools" }), h("div", { "class": "sa-grid" }, pick.map(function (x) { return card(c, x); })));
+    root.hidden = false;
+  }
+
+  function failed() {
+    var r = document.getElementById("sa-results") || document.getElementById("sa-ready");
+    if (r) r.replaceChildren(h("p", { "class": "sa-empty", text: "The list of tools could not load. Please refresh the page." }));
   }
 
   fetch(DATA_URL, { credentials: "same-origin" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (data) { buildMenu(liveSubjects(data)); buildHub(data); })
-    .catch(function () { /* If the list cannot load, the page keeps working without the dropdown. */ });
+    .then(function (data) {
+      buildMenu(liveSubjects(data));
+      [buildHub, buildSubject, buildRelated].forEach(function (fn) { try { fn(data); } catch (e) { if (window.console) console.error(e); } });
+    })
+    .catch(failed);
 })();

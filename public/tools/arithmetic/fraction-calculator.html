@@ -1,1 +1,257 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fraction Calculator | Satya Academy</title><style>body{font-family:system-ui;background:#f3f6fb;color:#0c1d3a;margin:0;padding:2rem}main{max-width:700px;margin:auto;background:white;padding:2rem;border-radius:16px}h1{color:#0f47a1}input,select,button{padding:.7rem;margin:.4rem;border:1px solid #ccd5e5;border-radius:8px;font:inherit}button{background:#e8531d;color:white;border:0;cursor:pointer}.result{margin-top:1rem;font-weight:bold;font-size:1.2rem}a{color:#0f47a1}</style></head><body><main><p><a href="/">← Satya Academy</a> · <a href="/tools/">All math tools</a></p><h1>Fraction Calculator</h1><p>Enter two fractions and select an operation.</p><div><input id="a" type="number" value="1" aria-label="Numerator 1"> / <input id="b" type="number" value="2" aria-label="Denominator 1"></div><select id="op"><option>+</option><option>-</option><option>*</option><option>/</option></select><div><input id="c" type="number" value="1" aria-label="Numerator 2"> / <input id="d" type="number" value="3" aria-label="Denominator 2"></div><button id="go">Calculate</button><div id="out" class="result"></div><script>function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){let t=b;b=a%b;a=t}return a||1}document.getElementById('go').onclick=()=>{let a=+A.value,b=+B.value,c=+C.value,d=+D.value,o=OP.value;if(!b||!d){out.textContent='Denominators must not be zero';return}let n,den;if(o==='+'){n=a*d+c*b;den=b*d}else if(o==='-'){n=a*d-c*b;den=b*d}else if(o==='*'){n=a*c;den=b*d}else{if(!c){out.textContent='Cannot divide by zero';return}n=a*d;den=b*c}if(den<0){n=-n;den=-den}let g=gcd(n,den);n/=g;den/=g;out.textContent='Result: '+n+'/'+den+(den===1?' = '+n:'')} ;let A=document.getElementById('a'),B=document.getElementById('b'),C=document.getElementById('c'),D=document.getElementById('d'),OP=document.getElementById('op'),out=document.getElementById('out');</script></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fraction Calculator with Steps | Satya Academy</title>
+<meta name="description" content="Free fraction calculator: add, subtract, multiply and divide fractions and mixed numbers. See both fractions as bars, every step of the working, and the answer simplified, as a mixed number and as a decimal. Includes a practice mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
+<style>
+:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#0c1d3a;--soft:#4a5d7a;--line:#d3deee;--a:#e8531d;--b:#0f47a1;--r:#0b7a5b;--tint:#e9eff8;--ok:#0b7a5b;--bad:#c62828}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#06152b;--card:#0d2748;--ink:#eaf1fb;--soft:#9db4d6;--line:#1d3a63;--a:#ff8a5c;--b:#7fb0ff;--r:#4fd1a5;--tint:#123158;--ok:#4fd1a5;--bad:#ff8a80}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bricolage Grotesque",Georgia,sans-serif;line-height:1.1;margin:0;letter-spacing:-.01em}
+input,button{font:inherit;color:var(--ink)}
+:focus-visible{outline:3px solid #e8531d;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,2.5vw,28px) max(4vw,16px) 24px}
+.head h1{font-size:clamp(2rem,4.5vw,3rem);font-weight:800}
+.head p{color:var(--soft);max-width:66ch;margin:8px 0 18px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 18px}
+.frac{display:grid;grid-template-columns:auto auto;align-items:center;gap:0 8px}
+.frac .w{grid-row:1/3;width:64px}
+.frac .n,.frac .d{width:84px}
+.frac .n{border-bottom:3px solid currentColor;padding-bottom:6px;margin-bottom:6px}
+.frac input{width:100%;min-height:50px;text-align:center;font-size:22px;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.frac.A{color:var(--a)}.frac.B{color:var(--b)}
+.frac label{display:block}
+.lbl{font-size:13px;color:var(--soft);text-align:center;margin-top:4px}
+.ops{display:flex;flex-direction:column;gap:6px}
+.ops button{width:52px;height:48px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-size:24px;font-weight:700;cursor:pointer}
+.ops button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.res{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;font-size:24px;font-weight:700}
+.big{display:inline-grid;text-align:center;color:var(--r);font:800 34px/1.05 "Bricolage Grotesque",sans-serif}
+.big span:first-child{border-bottom:3px solid currentColor;padding:0 6px 4px;margin-bottom:4px}
+.alt{color:var(--soft);font-size:16px;font-weight:600;text-align:center;margin:10px 0 0}
+.err{color:var(--bad);text-align:center;font-weight:600;min-height:1.5em;margin:10px 0 0}
+.bars{display:grid;gap:12px;margin-top:6px}
+.bar h3{font:600 15px/1.3 Figtree,sans-serif;color:var(--soft);margin-bottom:5px}
+.bar h3 b{color:var(--ink)}
+.strip{display:flex;gap:3px;flex-wrap:wrap}
+.unit{display:flex;flex:1 1 100%;height:30px;border:2px solid currentColor;border-radius:6px;overflow:hidden}
+.unit i{flex:1;border-right:1px solid currentColor;opacity:.9}.unit i:last-child{border-right:0}
+.unit i.on{background:currentColor;opacity:.55}
+.steps{margin:0;padding-left:1.3em}.steps li{margin:8px 0}
+.steps b{font-weight:700}
+.prac{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.prac input{min-height:46px;width:150px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:18px}
+.btn{min-height:46px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.btn.main{background:#e8531d;border-color:#e8531d;color:#fff}
+#fb{font-weight:700}#fb.ok{color:var(--ok)}#fb.no{color:var(--bad)}
+.hidden{display:none!important}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
+<p class="sa-crumb"><a href="/tools/">Math Tools</a><span aria-hidden="true">›</span><a href="/tools/arithmetic/">Number &amp; Arithmetic</a><span aria-hidden="true">›</span>Fraction Calculator</p>
+<main class="wrap">
+  <header class="head">
+    <h1>Fraction Calculator</h1>
+    <p>Add, subtract, multiply or divide two fractions or mixed numbers. The answer updates as you type, with fraction bars and every step of the working.</p>
+  </header>
+  <div class="grid">
+    <section class="card" aria-label="Your fractions">
+      <div class="eq">
+        <div class="frac A" role="group" aria-label="First fraction">
+          <label class="w"><input id="aw" inputmode="numeric" placeholder="" aria-label="First fraction whole number (optional)"><span class="lbl">whole</span></label>
+          <label class="n"><input id="an" inputmode="numeric" value="1" aria-label="First numerator"></label>
+          <label class="d"><input id="ad" inputmode="numeric" value="2" aria-label="First denominator"></label>
+        </div>
+        <div class="ops" role="group" aria-label="Operation">
+          <button type="button" data-op="+" aria-pressed="true" aria-label="Add">+</button>
+          <button type="button" data-op="-" aria-pressed="false" aria-label="Subtract">−</button>
+          <button type="button" data-op="*" aria-pressed="false" aria-label="Multiply">×</button>
+          <button type="button" data-op="/" aria-pressed="false" aria-label="Divide">÷</button>
+        </div>
+        <div class="frac B" role="group" aria-label="Second fraction">
+          <label class="w"><input id="bw" inputmode="numeric" placeholder="" aria-label="Second fraction whole number (optional)"><span class="lbl">whole</span></label>
+          <label class="n"><input id="bn" inputmode="numeric" value="1" aria-label="Second numerator"></label>
+          <label class="d"><input id="bd" inputmode="numeric" value="3" aria-label="Second denominator"></label>
+        </div>
+        <div class="res" id="resBox" aria-live="polite"><span aria-hidden="true">=</span><span class="big" id="big"><span id="rn">5</span><span id="rd">6</span></span></div>
+      </div>
+      <p class="alt" id="alt"></p>
+      <p class="err" id="err" role="alert"></p>
+      <p class="note">Leave “whole” empty for a plain fraction. Use a minus sign on the whole number or numerator for a negative fraction.</p>
+      <div class="prac">
+        <button type="button" class="btn" id="newQ">Practice: give me a question</button>
+        <span id="pracBox" class="hidden" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input id="guess" placeholder="e.g. 7/12 or 1 1/4" aria-label="Your answer">
+          <button type="button" class="btn main" id="check">Check</button>
+          <button type="button" class="btn" id="reveal">Show answer</button>
+          <span id="fb" aria-live="polite"></span>
+        </span>
+      </div>
+    </section>
+    <section class="card" aria-label="Fraction bars">
+      <h2 style="font-size:22px;margin-bottom:10px">See it</h2>
+      <div class="bars" id="bars"></div>
+      <p class="note" id="barNote"></p>
+    </section>
+  </div>
+  <section class="card" style="margin-top:20px" aria-labelledby="stepsT" id="stepsCard">
+    <h2 id="stepsT" style="font-size:22px;margin-bottom:6px">Step by step</h2>
+    <ol class="steps" id="steps"></ol>
+  </section>
+</main>
+
+<section class="sa-learn" aria-label="How to use and the math behind it">
+  <div>
+    <h2>How to use this tool</h2>
+    <ol>
+      <li>Type the first fraction: numerator on top, denominator underneath. For a mixed number such as 2¾, put 2 in the “whole” box.</li>
+      <li>Choose +, −, × or ÷.</li>
+      <li>Type the second fraction. The answer, the bars and the steps update straight away.</li>
+      <li>Press <b>Practice: give me a question</b> to get a random question. The answer is hidden until you check yours or press Show answer.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>The math behind it</h2>
+    <h3>Adding and subtracting</h3>
+    <p>You can only add pieces of the same size. So both fractions are rewritten with a common denominator (the bars are cut into equal pieces), then the numerators are added or subtracted.</p>
+    <h3>Multiplying</h3>
+    <p>Multiply the numerators and multiply the denominators: ½ × ⅓ means “half of a third”, which is ⅙.</p>
+    <h3>Dividing</h3>
+    <p>Dividing by a fraction is the same as multiplying by its reciprocal: keep the first, change ÷ to ×, flip the second.</p>
+    <h3>Try this</h3>
+    <ul>
+      <li>Why is ½ + ⅓ not 2/5? Look at the bars.</li>
+      <li>Find two different fractions whose sum is exactly 1.</li>
+      <li>Divide 3 by ¼. Why is the answer bigger than 3?</li>
+    </ul>
+  </div>
+</section>
+<section class="sa-related" id="sa-related" data-tool="fraction-calculator" hidden></section>
+<footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const lcm=(a,b)=>Math.abs(a*b)/gcd(a,b);
+const M='−';
+let op='+',practice=null;
+const OPN={'+':'+','-':M,'*':'×','/':'÷'};
+const neg=s=>String(s).replace('-',M);
+function readFrac(w,n,d,label){
+  const ws=$(w).value.trim(),ns=$(n).value.trim(),ds=$(d).value.trim();
+  const isInt=s=>/^-?\d+$/.test(s);
+  if(ws&&!isInt(ws))throw Error(label+': the whole number must be a whole number.');
+  if(!isInt(ns||'0'))throw Error(label+': the numerator must be a whole number.');
+  if(!isInt(ds||'1'))throw Error(label+': the denominator must be a whole number.');
+  const W=ws?+ws:0,N=ns?+ns:0,D=ds?+ds:1;
+  if(D===0)throw Error(label+': the denominator cannot be 0.');
+  if(D<0)throw Error(label+': put the minus sign on the top number instead.');
+  const sign=(W<0||(W===0&&N<0))?-1:1;
+  const top=sign*(Math.abs(W)*D+Math.abs(N));
+  return{w:W,n:N,d:D,top,bot:D,mixed:!!ws};
+}
+const fstr=(n,d)=>d===1?neg(n):neg(n)+'/'+d;
+function mixed(n,d){if(d===1||Math.abs(n)<d)return null;const w=Math.trunc(n/d),r=Math.abs(n%d);return r?neg(w)+' '+r+'/'+d:null}
+function bars(container,items,note){
+  container.textContent='';
+  items.forEach(it=>{
+    const box=document.createElement('div');box.className='bar';box.style.color=it.color;
+    const h=document.createElement('h3');h.innerHTML='';h.append(it.label+' ');const b=document.createElement('b');b.textContent=it.text;h.append(b);
+    box.append(h);
+    const strip=document.createElement('div');strip.className='strip';
+    let left=Math.abs(it.n);const units=Math.max(1,Math.ceil(Math.abs(it.n)/it.d));
+    if(it.d>60||units>6){const p=document.createElement('p');p.className='note';p.textContent='Too many pieces to draw clearly ('+it.d+' per whole).';box.append(p);container.append(box);return}
+    for(let u=0;u<units;u++){const unit=document.createElement('div');unit.className='unit';
+      for(let k=0;k<it.d;k++){const i=document.createElement('i');if(left>0){i.className='on';left--}unit.append(i)}strip.append(unit)}
+    box.append(strip);container.append(box)});
+  $('barNote').textContent=note||'';
+}
+function compute(A,B){
+  const s=[];let n,d;
+  if(A.mixed||B.mixed){const parts=[];
+    if(A.mixed)parts.push(`${neg(A.w)} ${A.n}/${A.d} = ${fstr(A.top,A.bot)}`);
+    if(B.mixed)parts.push(`${neg(B.w)} ${B.n}/${B.d} = ${fstr(B.top,B.bot)}`);
+    s.push(`<b>Turn mixed numbers into improper fractions</b> (whole × denominator + numerator): ${parts.join(', ')}.`)}
+  const a=A.top,b=A.bot,c=B.top,e=B.bot;
+  if(op==='+'||op==='-'){
+    const L=lcm(b,e),a2=a*L/b,c2=c*L/e;
+    if(b===e)s.push(`<b>The denominators are already the same</b> (${b}), so the pieces are the same size.`);
+    else s.push(`<b>Find a common denominator.</b> The least common multiple of ${b} and ${e} is ${L}. Rewrite: ${fstr(a,b)} = ${a2}/${L} and ${fstr(c,e)} = ${neg(c2)}/${L}.`);
+    n=op==='+'?a2+c2:a2-c2;d=L;
+    s.push(`<b>${op==='+'?'Add':'Subtract'} the numerators</b> and keep the denominator: ${neg(a2)} ${op==='+'?'+':M} ${c2<0?'('+neg(c2)+')':c2} = ${neg(n)}, so the answer is ${neg(n)}/${d}.`);
+  }else if(op==='*'){
+    n=a*c;d=b*e;s.push(`<b>Multiply the numerators and the denominators:</b> (${neg(a)} × ${neg(c)}) / (${b} × ${e}) = ${neg(n)}/${d}.`);
+  }else{
+    if(c===0)throw Error('You cannot divide by zero.');
+    let fn=e,fd=c;if(fd<0){fn=-fn;fd=-fd}
+    s.push(`<b>Keep, change, flip:</b> dividing by ${fstr(c,e)} is the same as multiplying by its reciprocal ${fstr(fn,fd)}.`);
+    n=a*fn;d=b*fd;s.push(`<b>Multiply:</b> (${neg(a)} × ${neg(fn)}) / (${b} × ${fd}) = ${neg(n)}/${d}.`);
+  }
+  const g=gcd(n,d);
+  if(g>1)s.push(`<b>Simplify:</b> the greatest common factor of ${Math.abs(n)} and ${d} is ${g}. Divide both by ${g}: ${neg(n)}/${d} = ${fstr(n/g,d/g)}.`);
+  else s.push(`<b>Simplify:</b> ${Math.abs(n)} and ${d} have no common factor except 1, so ${fstr(n,d)} is already in simplest form.`);
+  n/=g;d/=g;const m=mixed(n,d);
+  if(m)s.push(`<b>As a mixed number:</b> ${Math.abs(n)} ÷ ${d} = ${Math.trunc(Math.abs(n)/d)} remainder ${Math.abs(n)%d}, so ${fstr(n,d)} = ${m}.`);
+  return{n,d,steps:s,a,b,c,e};
+}
+function parseGuess(t){t=t.trim().replace(M,'-');let m;
+  if(m=t.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/)){const w=+m[1],s=w<0||m[1].startsWith('-')?-1:1;return[s*(Math.abs(w)*+m[3]+ +m[2]),+m[3]]}
+  if(m=t.match(/^(-?\d+)\s*\/\s*(-?\d+)$/))return[+m[1],+m[2]];
+  if(m=t.match(/^-?\d+$/))return[+t,1];return null}
+function render(){
+  $('err').textContent='';
+  let A,B,R;
+  try{A=readFrac('aw','an','ad','First fraction');B=readFrac('bw','bn','bd','Second fraction');R=compute(A,B)}
+  catch(e){$('err').textContent=e.message;$('big').classList.add('hidden');$('alt').textContent='';$('steps').innerHTML='';$('bars').textContent='';return}
+  const hide=practice&&!practice.shown;
+  $('big').classList.toggle('hidden',hide);$('stepsCard').classList.toggle('hidden',hide);
+  $('rn').textContent=neg(R.n);$('rd').textContent=R.d;$('rd').classList.toggle('hidden',R.d===1);
+  $('rn').style.borderBottom=R.d===1?'0':'';
+  const m=mixed(R.n,R.d);
+  $('alt').textContent=hide?'Type your answer below, then press Check.':[m?'Mixed number: '+m:null,'Decimal: '+neg(+(R.n/R.d).toFixed(6))].filter(Boolean).join('  ·  ');
+  $('steps').innerHTML=R.steps.map(x=>'<li>'+x+'</li>').join('');
+  const css=getComputedStyle(document.documentElement),ca=css.getPropertyValue('--a'),cb=css.getPropertyValue('--b'),cr=css.getPropertyValue('--r');
+  let items,note='';
+  if(op==='+'||op==='-'){const L=lcm(R.b,R.e);
+    items=[{label:'First:',text:fstr(R.a,R.b)+' = '+neg(R.a*L/R.b)+'/'+L,n:R.a*L/R.b,d:L,color:ca},{label:'Second:',text:fstr(R.c,R.e)+' = '+neg(R.c*L/R.e)+'/'+L,n:R.c*L/R.e,d:L,color:cb}];
+    note='Both bars are cut into '+L+' equal pieces, so the pieces can be '+(op==='+'?'added':'subtracted')+'.';
+  }else items=[{label:'First:',text:fstr(R.a,R.b),n:R.a,d:R.b,color:ca},{label:'Second:',text:fstr(R.c,R.e),n:R.c,d:R.e,color:cb}];
+  if(!hide)items.push({label:'Answer:',text:fstr(R.n,R.d),n:R.n,d:R.d,color:cr});
+  if(R.a<0||R.c<0||R.n<0)note+=(note?' ':'')+'Bars show the size of each number; the sign is in the label.';
+  bars($('bars'),items,note);
+  if(practice)practice.ans=[R.n,R.d];
+}
+document.querySelectorAll('.ops button').forEach(b=>b.addEventListener('click',()=>{op=b.dataset.op;document.querySelectorAll('.ops button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
+['aw','an','ad','bw','bn','bd'].forEach(id=>$(id).addEventListener('input',()=>{if(practice){practice=null;$('pracBox').classList.add('hidden')}render()}));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+$('newQ').addEventListener('click',()=>{
+  const ops=['+','-','*','/'];op=ops[rnd(0,3)];document.querySelectorAll('.ops button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.op===op));
+  const d1=rnd(2,9),d2=rnd(2,9);$('aw').value='';$('bw').value='';$('an').value=rnd(1,d1-1);$('ad').value=d1;$('bn').value=rnd(1,d2-1);$('bd').value=d2;
+  if(op==='-'&&(+$('an').value/d1)<(+$('bn').value/d2)){[$('an').value,$('bn').value]=[$('bn').value,$('an').value];[$('ad').value,$('bd').value]=[d2,d1]}
+  practice={shown:false};$('pracBox').classList.remove('hidden');$('guess').value='';$('fb').textContent='';$('fb').className='';render();$('guess').focus()});
+$('check').addEventListener('click',()=>{if(!practice)return;const g=parseGuess($('guess').value);
+  if(!g||g[1]===0){$('fb').textContent='Write your answer like 7/12, 1 1/4 or 3.';$('fb').className='no';return}
+  const ok=g[0]*practice.ans[1]===practice.ans[0]*g[1];
+  const simplest=gcd(g[0],g[1])===1&&g[1]>0;
+  $('fb').textContent=ok?(simplest?'Correct!':'Correct, but it can be simplified further.'):'Not yet. Try again, or show the answer.';$('fb').className=ok?'ok':'no';
+  if(ok){practice.shown=true;render()}});
+$('guess').addEventListener('keydown',e=>{if(e.key==='Enter')$('check').click()});
+$('reveal').addEventListener('click',()=>{if(practice){practice.shown=true;render()}});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+render();
+}
+</script>
+<script src="/tools.js" defer></script>
+</body>
+</html>

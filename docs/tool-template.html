@@ -1,25 +1,62 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TOOL NAME | Satya Academy</title>
+<meta name="description" content="One or two sentences saying what the tool does, for Google.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
 <style>
-body{font-family:system-ui,sans-serif;background:#f3f6fb;color:#0c1d3a;margin:0;padding:2rem}
-main{max-width:700px;margin:auto;background:#fff;padding:2rem;border-radius:16px}
-h1{color:#0f47a1}
-input,select,button{padding:.7rem;margin:.4rem;border:1px solid #ccd5e5;border-radius:8px;font:inherit}
-button{background:#e8531d;color:#fff;border:0;cursor:pointer}
-.result{margin-top:1rem;font-weight:bold;font-size:1.2rem}
-a{color:#0f47a1}
+/* Styles for this tool only. Colours follow the site: royal blue #0f47a1, pencil orange #e8531d. */
+:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#0c1d3a;--soft:#4a5d7a;--line:#d3deee}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#06152b;--card:#0d2748;--ink:#eaf1fb;--soft:#9db4d6;--line:#1d3a63}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bricolage Grotesque",Georgia,sans-serif;line-height:1.1;margin:0;letter-spacing:-.01em}
+:focus-visible{outline:3px solid #e8531d;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,2.5vw,28px) max(4vw,16px) 24px}
+.head h1{font-size:clamp(2rem,4.5vw,3rem);font-weight:800}
+.head p{color:var(--soft);max-width:66ch;margin:8px 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 </style>
 </head>
 <body>
-<main>
-  <p><a href="/">← Satya Academy</a> · <a href="/tools/">All math tools</a></p>
-  <h1>TOOL NAME</h1>
-  <p>One sentence saying what the tool does.</p>
-  <!-- Your tool goes here -->
+<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
+<p class="sa-crumb"><a href="/tools/">Math Tools</a><span aria-hidden="true">›</span><a href="/tools/SUBJECT-ID/">SUBJECT NAME</a><span aria-hidden="true">›</span>TOOL NAME</p>
+<main class="wrap">
+  <header class="head">
+    <h1>TOOL NAME</h1>
+    <p>One sentence saying what the student can do here.</p>
+  </header>
+  <section class="card">
+    <!-- The tool goes here -->
+  </section>
 </main>
+
+<section class="sa-learn" aria-label="How to use and the math behind it">
+  <div>
+    <h2>How to use this tool</h2>
+    <ol>
+      <li>First step.</li>
+      <li>Second step.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>The math behind it</h2>
+    <h3>The key idea</h3>
+    <p>A short explanation.</p>
+    <h3>Try this</h3>
+    <ul>
+      <li>A question to explore with the tool.</li>
+    </ul>
+  </div>
+</section>
+<section class="sa-related" id="sa-related" data-tool="TOOL-ID" hidden></section>
+<footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
+<script>
+/* The tool's own script goes here. */
+</script>
+<script src="/tools.js" defer></script>
 </body>
 </html>

@@ -4,6 +4,7 @@
 <meta name="description" content="Free interactive slope field (direction field) tool: type any differential equation dy/dx = f(x, y), click to draw solution curves, set an initial condition, and compare Euler’s method, Improved Euler and Runge–Kutta step by step in a table.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
 <style>
 /* Satya Academy house style: royal-blue top bar, Bricolage Grotesque headings, Figtree text, pencil-orange accent.
    Plot colours: arrows blue→teal→red by slope; magenta particular solution; pencil-orange numerical path. */
@@ -23,18 +24,13 @@ button:hover{border-color:#e8531d}
 </style></head><body>
 
 <style>
-.bar{background:var(--royal);color:#fff;padding:.9rem max(4vw,16px)}
-.bar .in{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.bar a{color:#fff;text-decoration:none;font-weight:600}.bar a:hover{text-decoration:underline}
-.bar span{display:flex;gap:1.25rem;flex-wrap:wrap}
-.crumb{font-size:14px;color:var(--soft);margin:0 0 6px}.crumb a{color:var(--soft)}
 .top{padding:clamp(20px,3vw,36px) max(4vw,16px) 14px;max-width:1400px;margin:0 auto}
 .top h1{font-size:clamp(2rem,4.5vw,3rem);font-weight:800}
 .top p{margin:8px 0 0;color:var(--soft);max-width:70ch}
 </style>
-<div class="bar"><div class="in"><a href="/">&larr; Satya Academy</a><span><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></span></div></div>
+<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
+<p class="sa-crumb"><a href="/tools/">Math Tools</a><span aria-hidden="true">›</span><a href="/tools/differential-equations/">Differential Equations</a><span aria-hidden="true">›</span>Slope Fields and Euler’s Method</p>
 <header class="top">
-  <p class="crumb"><a href="/tools/">Math Tools</a> › Differential Equations</p>
   <h1>Slope Fields and Euler’s Method</h1>
   <p>Type any first-order equation dy/dx = f(x, y). Click the field to trace solution curves, set an initial condition to see the particular solution, and compare it with Euler’s method step by step.</p>
 </header>
@@ -168,15 +164,7 @@ tr.last td{background:var(--hi)}
   <div class="scroll"><table id="tab"></table></div>
 </section>
 
-<style>
-.learn{padding:clamp(24px,3vw,40px) max(4vw,16px) 24px;max-width:1400px;margin:0 auto;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px 40px}
-.learn h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:10px}
-.learn h3{font-size:18px;margin:16px 0 4px}
-.learn p,.learn li{max-width:68ch}.learn ul,.learn ol{padding-left:1.2em;margin:8px 0}.learn li{margin:4px 0}
-.learn code{font:600 15px/1.4 Figtree,sans-serif;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-.site-foot{padding:2rem max(4vw,16px) 2.5rem;color:var(--soft);max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
-</style>
-<section class="learn" aria-label="How to use and the math behind it">
+<section class="sa-learn" aria-label="How to use and the math behind it">
   <div>
     <h2>How to use this tool</h2>
     <ol>
@@ -205,7 +193,8 @@ tr.last td{background:var(--hi)}
     </ul>
   </div>
 </section>
-<footer class="site-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
+<section class="sa-related" id="sa-related" data-tool="slope-fields" hidden></section>
+<footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
 
 <div id="pal" hidden><i data-c="paper" style="color:var(--paper)"></i><i data-c="grid" style="color:var(--grid)"></i><i data-c="axis" style="color:var(--axis)"></i><i data-c="ink" style="color:var(--ink)"></i><i data-c="soft" style="color:var(--soft)"></i><i data-c="part" style="color:var(--part)"></i><i data-c="euler" style="color:var(--euler)"></i><i data-c="exact" style="color:var(--exact)"></i><i data-c="curve" style="color:var(--curve)"></i><i data-c="fam" style="color:var(--fam)"></i></div>
 
@@ -421,4 +410,5 @@ if(document.fonts)document.fonts.ready.then(req);
 toDom();fromDom();
 }
 </script>
+<script src="/tools.js" defer></script>
 </body></html>

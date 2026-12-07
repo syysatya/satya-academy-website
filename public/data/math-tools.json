@@ -1,68 +1,853 @@
 {
+  "about": "The list behind the Math Tools menu, the /tools/ page and each subject page. See docs/ADDING-A-MATH-TOOL.md.",
+  "levels": [
+    {
+      "id": "elementary",
+      "name": "Grades 1–5"
+    },
+    {
+      "id": "middle",
+      "name": "Grades 6–8"
+    },
+    {
+      "id": "high",
+      "name": "Grades 9–12"
+    },
+    {
+      "id": "ap",
+      "name": "AP"
+    },
+    {
+      "id": "college",
+      "name": "College"
+    }
+  ],
+  "types": [
+    {
+      "id": "visualizer",
+      "name": "Visualizer",
+      "about": "See the idea drawn"
+    },
+    {
+      "id": "explorer",
+      "name": "Explorer",
+      "about": "Move sliders and play"
+    },
+    {
+      "id": "calculator",
+      "name": "Calculator",
+      "about": "Solve it, with steps"
+    },
+    {
+      "id": "challenge",
+      "name": "Challenge",
+      "about": "Games and puzzles"
+    }
+  ],
   "subjects": [
     {
       "id": "arithmetic",
-      "name": "Arithmetic",
+      "name": "Number & Arithmetic",
+      "color": "#e8531d",
+      "intro": "Fractions, place value, factors and percentages, drawn so that the rules make sense.",
       "tools": [
         {
+          "id": "fraction-calculator",
           "name": "Fraction Calculator",
           "url": "/tools/arithmetic/fraction-calculator",
-          "description": "Add, subtract, multiply and divide fractions, simplified automatically."
+          "description": "Add, subtract, multiply and divide fractions. See both fractions as bars, every step of the working, and the answer simplified and as a mixed number.",
+          "levels": [
+            "elementary",
+            "middle"
+          ],
+          "type": "calculator",
+          "courses": [
+            "Grades 4–7"
+          ],
+          "topics": [
+            "fractions",
+            "common denominator",
+            "simplifying"
+          ],
+          "icon": "fraction"
+        },
+        {
+          "id": "fraction-wall",
+          "name": "Fraction Wall",
+          "description": "Compare and find equivalent fractions on a wall of fraction strips.",
+          "levels": [
+            "elementary",
+            "middle"
+          ],
+          "type": "visualizer",
+          "soon": true
+        },
+        {
+          "id": "place-value",
+          "name": "Place-Value Blocks",
+          "description": "Build numbers from ones, tens and hundreds blocks and regroup them.",
+          "levels": [
+            "elementary"
+          ],
+          "type": "explorer",
+          "soon": true
+        },
+        {
+          "id": "number-line",
+          "name": "Number Line Jumps",
+          "description": "Add and subtract whole numbers and integers as jumps on a number line.",
+          "levels": [
+            "elementary",
+            "middle"
+          ],
+          "type": "explorer",
+          "soon": true
+        },
+        {
+          "id": "area-model",
+          "name": "Area-Model Multiplication",
+          "description": "Multiply by splitting a rectangle into parts.",
+          "levels": [
+            "elementary"
+          ],
+          "type": "visualizer",
+          "soon": true
+        },
+        {
+          "id": "factor-tree",
+          "name": "Factor Trees, GCD and LCM",
+          "description": "Break numbers into primes and find the GCD and LCM.",
+          "levels": [
+            "middle"
+          ],
+          "type": "calculator",
+          "soon": true
+        },
+        {
+          "id": "percent-bars",
+          "name": "Percent Bars",
+          "description": "See percentages, discounts and increases as bars.",
+          "levels": [
+            "middle"
+          ],
+          "type": "visualizer",
+          "soon": true
         }
       ]
     },
     {
       "id": "algebra",
       "name": "Algebra",
+      "color": "#0f47a1",
+      "intro": "Equations, lines and quadratics: see what the symbols mean on a graph.",
       "tools": [
         {
+          "id": "quadratic-solver",
           "name": "Quadratic Solver",
           "url": "/tools/algebra/quadratic-solver",
-          "description": "Solve quadratic equations and see the roots."
+          "description": "Solve ax² + bx + c = 0 with the discriminant and quadratic formula shown step by step, and see the parabola, its roots and vertex.",
+          "levels": [
+            "high"
+          ],
+          "type": "calculator",
+          "courses": [
+            "Algebra 1",
+            "Algebra 2",
+            "SAT"
+          ],
+          "topics": [
+            "quadratics",
+            "discriminant",
+            "vertex",
+            "roots"
+          ],
+          "icon": "parabola"
+        },
+        {
+          "id": "balance-scale",
+          "name": "Balance-Scale Equations",
+          "description": "Solve equations by keeping a balance level.",
+          "levels": [
+            "middle",
+            "high"
+          ],
+          "type": "challenge",
+          "soon": true,
+          "courses": [
+            "Algebra 1"
+          ]
+        },
+        {
+          "id": "slope-intercept",
+          "name": "Slope-Intercept Explorer",
+          "description": "Change m and b and watch y = mx + b move.",
+          "levels": [
+            "middle",
+            "high"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "Algebra 1",
+            "SAT"
+          ]
+        },
+        {
+          "id": "systems",
+          "name": "Systems of Equations",
+          "description": "Find where two lines meet, by graph and by algebra.",
+          "levels": [
+            "high"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "Algebra 1",
+            "SAT"
+          ]
+        },
+        {
+          "id": "inequalities",
+          "name": "Inequalities on a Number Line",
+          "description": "Solve inequalities and shade the answer.",
+          "levels": [
+            "middle",
+            "high"
+          ],
+          "type": "visualizer",
+          "soon": true
         }
       ]
     },
     {
-      "id": "trigonometry",
-      "name": "Trigonometry",
+      "id": "functions",
+      "name": "Functions & Precalculus",
+      "color": "#7c3aed",
+      "intro": "Transformations, exponentials, logs, polar and parametric graphs, the toolkit for AP Precalculus.",
       "tools": [
         {
-          "name": "Interactive Unit Circle",
-          "url": "/tools/trigonometry/unit-circle",
-          "description": "Drag an angle and watch sine, cosine and coordinates change on the unit circle."
+          "id": "transformations",
+          "name": "Function Transformations",
+          "description": "Slide, stretch and flip any graph with a·f(b(x − h)) + k.",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "AP Precalculus"
+          ]
+        },
+        {
+          "id": "exp-log",
+          "name": "Exponential and Log Explorer",
+          "description": "Growth, decay and logarithms as inverse graphs.",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "AP Precalculus"
+          ]
+        },
+        {
+          "id": "polynomials",
+          "name": "Polynomial End Behaviour and Roots",
+          "description": "Roots, multiplicity and what happens at the ends.",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "AP Precalculus"
+          ]
+        },
+        {
+          "id": "rational",
+          "name": "Rational Functions and Asymptotes",
+          "description": "Holes, vertical and horizontal asymptotes.",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "AP Precalculus"
+          ]
+        },
+        {
+          "id": "polar",
+          "name": "Polar Graphs",
+          "description": "Draw r = f(θ) and watch the curve trace out.",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "visualizer",
+          "soon": true,
+          "courses": [
+            "AP Precalculus"
+          ]
+        },
+        {
+          "id": "parametric",
+          "name": "Parametric Curves",
+          "description": "Move a point with x(t) and y(t).",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "visualizer",
+          "soon": true,
+          "courses": [
+            "AP Precalculus"
+          ]
+        },
+        {
+          "id": "sequences",
+          "name": "Sequences and Series",
+          "description": "Arithmetic and geometric sequences and their sums.",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "visualizer",
+          "soon": true,
+          "courses": [
+            "AP Precalculus"
+          ]
         }
       ]
     },
     {
       "id": "geometry",
       "name": "Geometry",
+      "color": "#0b7a5b",
+      "intro": "Shapes, transformations and conic sections you can turn, slice and measure.",
       "tools": [
         {
+          "id": "conic-sections",
           "name": "Conic Sections",
           "url": "/tools/geometry/conic-sections",
-          "description": "Slice a double cone to make circles, ellipses, parabolas and hyperbolas, then explore their equations and foci."
+          "description": "Slice a double cone to make circles, ellipses, parabolas and hyperbolas, then explore their equations and foci.",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "explorer",
+          "courses": [
+            "Algebra 2",
+            "Precalculus"
+          ],
+          "topics": [
+            "conics",
+            "ellipse",
+            "hyperbola",
+            "parabola",
+            "foci",
+            "eccentricity"
+          ],
+          "featured": true,
+          "icon": "cone"
+        },
+        {
+          "id": "geo-transformations",
+          "name": "Transformations",
+          "description": "Reflect, rotate, translate and dilate shapes on a grid.",
+          "levels": [
+            "middle",
+            "high"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "Geometry"
+          ]
+        },
+        {
+          "id": "triangle-centres",
+          "name": "Triangle Centres",
+          "description": "Centroid, circumcentre, incentre and orthocentre.",
+          "levels": [
+            "high"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "Geometry"
+          ]
+        },
+        {
+          "id": "circle-theorems",
+          "name": "Circle Theorems",
+          "description": "Angles in circles that always stay the same.",
+          "levels": [
+            "high"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "Geometry"
+          ]
+        },
+        {
+          "id": "pythagoras",
+          "name": "Pythagoras Proof",
+          "description": "An animated proof of a² + b² = c².",
+          "levels": [
+            "middle",
+            "high"
+          ],
+          "type": "visualizer",
+          "soon": true
+        },
+        {
+          "id": "solids-nets",
+          "name": "3D Solids and Nets",
+          "description": "Unfold prisms, pyramids and cylinders; surface area and volume.",
+          "levels": [
+            "middle",
+            "high"
+          ],
+          "type": "visualizer",
+          "soon": true
+        }
+      ]
+    },
+    {
+      "id": "trigonometry",
+      "name": "Trigonometry",
+      "color": "#0e7490",
+      "intro": "The unit circle, trig graphs and triangle laws.",
+      "tools": [
+        {
+          "id": "unit-circle",
+          "name": "Interactive Unit Circle",
+          "url": "/tools/trigonometry/unit-circle",
+          "description": "Drag an angle and watch sine, cosine and coordinates change on the unit circle.",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "explorer",
+          "courses": [
+            "Precalculus",
+            "AP Precalculus"
+          ],
+          "topics": [
+            "unit circle",
+            "sine",
+            "cosine",
+            "radians",
+            "reference angle"
+          ],
+          "featured": true,
+          "icon": "circle"
+        },
+        {
+          "id": "sine-wave",
+          "name": "Sine Wave Builder",
+          "description": "Change amplitude, period and phase shift.",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "AP Precalculus"
+          ]
+        },
+        {
+          "id": "identities",
+          "name": "Trig Identities Visual",
+          "description": "See why sin²θ + cos²θ = 1 and other identities hold.",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "visualizer",
+          "soon": true
+        },
+        {
+          "id": "triangle-laws",
+          "name": "Law of Sines and Cosines",
+          "description": "Solve any triangle, with the ambiguous case drawn.",
+          "levels": [
+            "high"
+          ],
+          "type": "calculator",
+          "soon": true
         }
       ]
     },
     {
       "id": "calculus",
       "name": "Calculus",
+      "color": "#1d4ed8",
+      "intro": "Limits, derivatives and integrals, built for AP Calculus AB and BC.",
       "tools": [
         {
+          "id": "curve-analysis",
           "name": "Curve Analysis Calculator",
           "url": "/tools/calculus/curve-analysis",
-          "description": "Type any function and see where it increases, decreases and bends, with zeros, intercepts, maxima, minima, inflection points and asymptotes marked."
+          "description": "Type any function and see where it increases, decreases and bends, with zeros, intercepts, maxima, minima, inflection points and asymptotes marked.",
+          "levels": [
+            "ap",
+            "college"
+          ],
+          "type": "calculator",
+          "courses": [
+            "AP Calculus AB",
+            "AP Calculus BC"
+          ],
+          "topics": [
+            "derivatives",
+            "extrema",
+            "concavity",
+            "inflection points",
+            "asymptotes"
+          ],
+          "featured": true,
+          "icon": "curve"
+        },
+        {
+          "id": "secant-tangent",
+          "name": "Secant to Tangent",
+          "description": "Slide two points together and watch the secant become the derivative.",
+          "levels": [
+            "ap",
+            "college"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "AP Calculus AB"
+          ]
+        },
+        {
+          "id": "limits",
+          "name": "Limits Visualizer",
+          "description": "Zoom in on a point to see a limit, with ε and δ bands.",
+          "levels": [
+            "ap",
+            "college"
+          ],
+          "type": "visualizer",
+          "soon": true,
+          "courses": [
+            "AP Calculus AB"
+          ]
+        },
+        {
+          "id": "riemann-sums",
+          "name": "Riemann Sums",
+          "description": "Left, right, midpoint and trapezoid sums approaching the integral.",
+          "levels": [
+            "ap",
+            "college"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "AP Calculus AB"
+          ]
+        },
+        {
+          "id": "area-between",
+          "name": "Area Between Curves",
+          "description": "Shade and measure the area between two graphs.",
+          "levels": [
+            "ap",
+            "college"
+          ],
+          "type": "calculator",
+          "soon": true,
+          "courses": [
+            "AP Calculus AB"
+          ]
+        },
+        {
+          "id": "volumes",
+          "name": "Volumes of Revolution",
+          "description": "Spin a region in 3D with discs and washers.",
+          "levels": [
+            "ap",
+            "college"
+          ],
+          "type": "visualizer",
+          "soon": true,
+          "courses": [
+            "AP Calculus AB"
+          ]
+        },
+        {
+          "id": "taylor",
+          "name": "Taylor Polynomials",
+          "description": "Watch polynomials hug a function as the degree grows.",
+          "levels": [
+            "ap",
+            "college"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "AP Calculus BC"
+          ]
+        },
+        {
+          "id": "related-rates",
+          "name": "Related Rates",
+          "description": "Animated ladders, cones and balloons.",
+          "levels": [
+            "ap",
+            "college"
+          ],
+          "type": "visualizer",
+          "soon": true,
+          "courses": [
+            "AP Calculus AB"
+          ]
         }
       ]
     },
     {
       "id": "differential-equations",
       "name": "Differential Equations",
+      "color": "#b5179e",
+      "intro": "Slope fields, numerical methods and the models behind growth, cooling and motion.",
       "tools": [
         {
+          "id": "slope-fields",
           "name": "Slope Fields and Euler’s Method",
           "url": "/tools/differential-equations/slope-fields",
-          "description": "Type any dy/dx = f(x, y) to see its slope field, click to draw solution curves, set an initial condition, and follow Euler’s method step by step in a table."
+          "description": "Type any dy/dx = f(x, y) to see its slope field, click to draw solution curves, set an initial condition, and follow Euler’s method step by step in a table.",
+          "levels": [
+            "ap",
+            "college"
+          ],
+          "type": "explorer",
+          "courses": [
+            "AP Calculus AB",
+            "AP Calculus BC",
+            "Differential Equations"
+          ],
+          "topics": [
+            "slope field",
+            "direction field",
+            "Euler's method",
+            "Runge-Kutta",
+            "initial value problem"
+          ],
+          "featured": true,
+          "icon": "slope"
+        },
+        {
+          "id": "logistic",
+          "name": "Logistic Growth",
+          "description": "Populations that level off at a carrying capacity.",
+          "levels": [
+            "ap",
+            "college"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "AP Calculus BC"
+          ]
+        },
+        {
+          "id": "cooling",
+          "name": "Newton’s Law of Cooling",
+          "description": "A cup of tea cooling towards room temperature.",
+          "levels": [
+            "ap",
+            "college"
+          ],
+          "type": "explorer",
+          "soon": true
+        },
+        {
+          "id": "phase-plane",
+          "name": "Phase Planes",
+          "description": "Two-variable systems such as predator and prey.",
+          "levels": [
+            "college"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "Differential Equations"
+          ]
+        },
+        {
+          "id": "oscillator",
+          "name": "Spring–Mass Oscillator",
+          "description": "Damped and undamped vibrations.",
+          "levels": [
+            "college"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "Differential Equations"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "statistics",
+      "name": "Probability & Statistics",
+      "color": "#b45309",
+      "intro": "Simulations and distributions that show where the formulas come from.",
+      "tools": [
+        {
+          "id": "dice-coins",
+          "name": "Dice and Coin Simulator",
+          "description": "Roll thousands of times and watch the law of large numbers.",
+          "levels": [
+            "middle",
+            "high"
+          ],
+          "type": "challenge",
+          "soon": true
+        },
+        {
+          "id": "normal-curve",
+          "name": "Normal Curve Areas",
+          "description": "Shade areas and read z-scores and probabilities.",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "calculator",
+          "soon": true,
+          "courses": [
+            "AP Statistics",
+            "SAT"
+          ]
+        },
+        {
+          "id": "clt",
+          "name": "Central Limit Theorem",
+          "description": "Sample means turning into a bell curve.",
+          "levels": [
+            "ap",
+            "college"
+          ],
+          "type": "visualizer",
+          "soon": true,
+          "courses": [
+            "AP Statistics"
+          ]
+        },
+        {
+          "id": "regression",
+          "name": "Regression Line",
+          "description": "Drag points and watch the line of best fit and r change.",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "AP Statistics",
+            "SAT"
+          ]
+        },
+        {
+          "id": "histogram",
+          "name": "Histogram and Box Plot Builder",
+          "description": "Enter data and see its shape, centre and spread.",
+          "levels": [
+            "middle",
+            "high"
+          ],
+          "type": "visualizer",
+          "soon": true,
+          "courses": [
+            "SAT"
+          ]
+        },
+        {
+          "id": "binomial",
+          "name": "Binomial Distribution",
+          "description": "Successes in n trials, drawn as bars.",
+          "levels": [
+            "high",
+            "ap"
+          ],
+          "type": "explorer",
+          "soon": true,
+          "courses": [
+            "AP Statistics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "linear-algebra",
+      "name": "Linear Algebra",
+      "color": "#4338ca",
+      "intro": "Vectors and matrices as movements of the plane.",
+      "tools": [
+        {
+          "id": "matrix-transform",
+          "name": "2D Matrix Transformations",
+          "description": "See what a 2×2 matrix does to a grid; eigenvectors included.",
+          "levels": [
+            "college"
+          ],
+          "type": "visualizer",
+          "soon": true
+        },
+        {
+          "id": "vectors",
+          "name": "Vectors",
+          "description": "Add, scale and resolve vectors by dragging arrows.",
+          "levels": [
+            "high",
+            "college"
+          ],
+          "type": "explorer",
+          "soon": true
+        }
+      ]
+    },
+    {
+      "id": "discrete",
+      "name": "Discrete Math",
+      "color": "#be123c",
+      "intro": "Patterns in counting, primes and remainders.",
+      "tools": [
+        {
+          "id": "pascal",
+          "name": "Pascal’s Triangle Patterns",
+          "description": "Colour the triangle to find hidden patterns.",
+          "levels": [
+            "middle",
+            "high"
+          ],
+          "type": "challenge",
+          "soon": true
+        },
+        {
+          "id": "clock-arithmetic",
+          "name": "Clock Arithmetic",
+          "description": "Modular arithmetic on a clock face.",
+          "levels": [
+            "middle",
+            "high"
+          ],
+          "type": "explorer",
+          "soon": true
         }
       ]
     }
