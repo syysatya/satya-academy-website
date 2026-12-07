@@ -250,7 +250,9 @@ async function viewClasses() {
       <textarea id="cl-script" rows="8" readonly style="font-family:monospace;font-size:.8rem">${esc(CL.script)}</textarea>
       <div class="actions"><button class="btn small" type="button" data-copy="cl-script">Copy script</button></div>
       <p><b>appsscript.json</b></p><textarea id="cl-manifest" rows="6" readonly style="font-family:monospace;font-size:.8rem">${esc(CLASS_SYNC_MANIFEST)}</textarea>
-      <div class="actions"><button class="btn small secondary" type="button" data-copy="cl-manifest">Copy manifest</button></div></div>` : "";
+      <div class="actions"><button class="btn small secondary" type="button" data-copy="cl-manifest">Copy manifest</button></div>
+      <p class="hint">Pasted both and ran <b>setup</b>? Close this box. The key is no longer shown after you close it or reload the page.</p>
+      <div class="actions"><button class="btn small" type="button" id="cl-script-done">Done — close</button></div></div>` : "";
 
   const calRow = (c) => {
     const names = c.studentIds.map((id) => byId.get(id)).filter(Boolean).map((s) => `<span class="chip">${esc(s.displayName)}</span>`).join(" ");
@@ -308,6 +310,8 @@ async function viewClasses() {
     await viewClasses();
     const box = $("#cl-script"); if (box) box.scrollIntoView({ block: "center" });
   }));
+  const scriptDone = $("#cl-script-done");
+  if (scriptDone) scriptDone.addEventListener("click", () => { CL.script = null; viewClasses(); });
   document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
     const ta = $("#" + b.dataset.copy);
     try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand("copy"); }
