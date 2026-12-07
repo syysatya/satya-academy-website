@@ -1,11 +1,15 @@
 // Teacher dashboard → Classes tab: connect Google Calendar, link calendars to students, mark no-shows.
 // The class times come from Google Calendar through a small Google Apps Script (CLASS_SYNC_SCRIPT below).
 
-const CLASS_SYNC_SCRIPT = `// Satya Academy – Google Calendar sync.
-// Reads your Google Calendars (read-only) and sends the classes of the calendars you linked
-// to students in the teacher dashboard to your website. Runs every 15 minutes after you run "setup" once.
+const CLASS_SYNC_SCRIPT = `// Satya Academy – Google Calendar sync (version 2).
+// Every 15 minutes, after you run "setup" once:
+//  - sends the classes of the calendars you linked to students in the teacher dashboard to your website
+//  - sends your busy times (start and end only, no titles) so students only see free times when they ask to change a class
+//  - moves a class in Google Calendar after YOU approve a student's change request in the teacher dashboard
 const SITE = "__SITE__";
 const SYNC_KEY = "__KEY__";
+// "all" = Google emails the new time to guests invited to the event (students/parents). Use "none" for no emails.
+const SEND_UPDATES = "all";
 
 // Run this ONE time: it starts the 15-minute timer and does the first sync.
 function setup() {
@@ -27,7 +31,23 @@ function syncClasses() {
     pageToken = list.nextPageToken || "";
   } while (pageToken);
 
-  var plan = post_("/api/calendar-sync/calendars", { calendars: calendars });
+  var plan = post_("/api/calendar-sync/calendars", { calendars: calendars, version: 2 });
+  var availability = plan.availability || [];
+
+  // 1. Carry out class changes you approved.
+  try { applyMoves_(availability); } catch (e) { Logger.log("Moving classes failed: " + e); }
+
+  // 2. Busy times for students' "change class" choices.
+  if (plan.busyFrom) {
+    var blocks = [];
+    availability.forEach(function (id) {
+      try { blocks = blocks.concat(busyBlocks_(id, plan.busyFrom, plan.busyTo, "")); }
+      catch (e) { Logger.log("Could not read busy times of " + id + ": " + e); }
+    });
+    post_("/api/calendar-sync/busy", { from: plan.busyFrom, to: plan.busyTo, blocks: blocks });
+  }
+
+  // 3. Classes of the linked calendars.
   (plan.wanted || []).forEach(function (id) {
     var events = [], pt = "";
     do {
@@ -46,13 +66,65 @@ function syncClasses() {
     } while (pt);
     post_("/api/calendar-sync/events", { calendarId: id, from: plan.from, to: plan.to, events: events });
   });
-  Logger.log("Synced " + (plan.wanted || []).length + " linked calendar(s).");
+  Logger.log("Synced " + (plan.wanted || []).length + " linked calendar(s), busy times of " + availability.length + " calendar(s).");
 }
 
-function gcal_(path) {
-  var res = UrlFetchApp.fetch("https://www.googleapis.com/calendar/v3/" + path, {
-    headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, muteHttpExceptions: true
+// Busy times of one calendar between two moments: [{start, end}]. Skips events marked "Free", events you declined,
+// and (optionally) one event id. All-day events count only if they are marked "Busy".
+function busyBlocks_(calendarId, from, to, skipEventId) {
+  var out = [], pt = "";
+  do {
+    var r = gcal_("calendars/" + encodeURIComponent(calendarId) + "/events?singleEvents=true&maxResults=2500" +
+      "&timeMin=" + encodeURIComponent(from) + "&timeMax=" + encodeURIComponent(to) +
+      "&fields=" + encodeURIComponent("nextPageToken,timeZone,items(id,status,start,end,transparency,attendees(self,responseStatus))") +
+      (pt ? "&pageToken=" + encodeURIComponent(pt) : ""));
+    (r.items || []).forEach(function (e) {
+      if (e.status === "cancelled" || e.transparency === "transparent" || e.id === skipEventId) return;
+      if ((e.attendees || []).some(function (a) { return a.self && a.responseStatus === "declined"; })) return;
+      if (e.start && e.start.dateTime && e.end && e.end.dateTime) { out.push({ start: e.start.dateTime, end: e.end.dateTime }); return; }
+      if (e.start && e.start.date && e.end && e.end.date) {
+        var tz = r.timeZone || Session.getScriptTimeZone();
+        out.push({ start: Utilities.parseDate(e.start.date, tz, "yyyy-MM-dd").toISOString(), end: Utilities.parseDate(e.end.date, tz, "yyyy-MM-dd").toISOString() });
+      }
+    });
+    pt = r.nextPageToken || "";
+  } while (pt);
+  return out;
+}
+
+// Moves the classes you approved, one occurrence at a time (the rest of a weekly series stays as it is).
+function applyMoves_(availability) {
+  var moves = post_("/api/calendar-sync/moves", {}).moves || [];
+  moves.forEach(function (m) {
+    var result = { id: m.id, ok: false, error: "" };
+    try {
+      var path = "calendars/" + encodeURIComponent(m.calendarId) + "/events/" + encodeURIComponent(m.eventId);
+      var ev = gcal_(path);
+      var now = ev.start && Date.parse(ev.start.dateTime);
+      if (ev.status === "cancelled") result.error = "The class was deleted in Google Calendar.";
+      else if (now === Date.parse(m.start)) result.ok = true; // already moved (an earlier run stopped before reporting)
+      else if (now !== Date.parse(m.oldStart)) result.error = "The class time was changed in Google Calendar after the student asked.";
+      else {
+        var clash = false;
+        availability.forEach(function (id) { if (!clash && busyBlocks_(id, m.start, m.end, m.eventId).length) clash = true; });
+        if (clash) result.error = "That time is no longer free in your Google Calendar.";
+        else {
+          var body = { start: { dateTime: m.start }, end: { dateTime: m.end } };
+          if (ev.start.timeZone) body.start.timeZone = ev.start.timeZone;
+          if (ev.end && ev.end.timeZone) body.end.timeZone = ev.end.timeZone;
+          gcal_(path + "?sendUpdates=" + SEND_UPDATES, "patch", body);
+          result.ok = true;
+        }
+      }
+    } catch (e) { result.error = String(e).slice(0, 280); }
+    post_("/api/calendar-sync/move-result", result);
   });
+}
+
+function gcal_(path, method, body) {
+  var opts = { method: method || "get", headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, muteHttpExceptions: true };
+  if (body) { opts.contentType = "application/json"; opts.payload = JSON.stringify(body); }
+  var res = UrlFetchApp.fetch("https://www.googleapis.com/calendar/v3/" + path, opts);
   if (res.getResponseCode() !== 200) throw new Error("Google Calendar error " + res.getResponseCode() + ": " + res.getContentText().slice(0, 300));
   return JSON.parse(res.getContentText());
 }
@@ -73,12 +145,64 @@ const CLASS_SYNC_MANIFEST = `{
   "exceptionLogging": "STACKDRIVER",
   "oauthScopes": [
     "https://www.googleapis.com/auth/calendar.readonly",
+    "https://www.googleapis.com/auth/calendar.events",
     "https://www.googleapis.com/auth/script.external_request",
     "https://www.googleapis.com/auth/script.scriptapp"
   ]
 }`;
 
-const CL = { student: "", back: 14, ahead: 7, editing: null, script: null };
+const CL = { student: "", back: 14, ahead: 7, editing: null, script: null, hoursOpen: false };
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const minText = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const rangesText = (ranges) => (ranges || []).map(([a, b]) => minText(a) + "-" + minText(b)).join(", ");
+// "05:30-09:30, 18:30-22:30" → [[330,570],[1110,1350]], or null if not understood.
+function parseRangesText(input) {
+  const out = [];
+  for (const part of String(input || "").split(/[,;]+/).map((x) => x.trim()).filter(Boolean)) {
+    const m = part.match(/^(\d{1,2})(?::(\d{2}))?\s*[-–]\s*(\d{1,2})(?::(\d{2}))?$/);
+    if (!m) return null;
+    const a = Number(m[1]) * 60 + Number(m[2] || 0), b = Number(m[3]) * 60 + Number(m[4] || 0);
+    if (a >= b || b > 1440 || Number(m[2] || 0) > 59 || Number(m[4] || 0) > 59) return null;
+    out.push([a, b]);
+  }
+  return out;
+}
+const REQ_CHIP = { pending: '<span class="chip warn">Waiting for you</span>', approved: '<span class="chip">Approved · moving in Google</span>',
+  done: '<span class="chip ok">Moved</span>', declined: '<span class="chip bad">Declined</span>', withdrawn: '<span class="chip">Withdrawn</span>',
+  failed: '<span class="chip bad">Could not move</span>', expired: '<span class="chip">Expired</span>' };
+
+// The "Class change requests" card: requests to approve, this month's counter, and teaching hours.
+function rescheduleCard(rs) {
+  if (!rs) return `<div class="card"><h2 style="margin-top:0">Class change requests</h2><p class="muted">Not set up yet: run <code>cloudflare/migrations/0009_class_reschedule.sql</code> in the D1 console.</p></div>`;
+  const pending = rs.requests.filter((r) => r.status === "pending"), others = rs.requests.filter((r) => r.status !== "pending");
+  const when = (s, e) => classWhen({ startAt: s, endAt: e });
+  const hoursSet = rs.hours.days.some((d) => d.length);
+  const warn = !rs.busySyncedAt
+    ? `<p class="error" style="margin:.4rem 0">⚠ Students can't change classes yet: your Google script is the old version. Click <b>Create a new sync key &amp; script</b> below, paste the new script <b>and</b> the new appsscript.json into your project, run <b>setup</b> again and allow access.</p>`
+    : !rs.busyFresh ? `<p class="error" style="margin:.4rem 0">⚠ No busy times from Google for ${esc(agoText(rs.busySyncedAt))}, so students can't change classes right now. Check the script at script.google.com (Executions).</p>`
+    : !hoursSet ? `<p class="error" style="margin:.4rem 0">⚠ Set your teaching hours below so students can see free times.</p>` : "";
+  const pendRow = (r) => `<div class="item"><div class="info"><strong>${esc(r.studentName)}</strong> · ${esc(r.title)}
+      <div>${esc(when(r.oldStartAt, r.oldEndAt))} <b>→ ${esc(when(r.newStartAt, r.newEndAt))}</b></div>
+      ${r.conflict ? '<div class="error">⚠ The new time now clashes with something in your calendar.</div>' : ""}
+      <div class="hint">Asked ${esc(agoText(r.createdAt.replace(" ", "T") + "Z"))}</div></div>
+      <div class="actions" style="margin:0"><button class="btn small" type="button" data-rs="approve" data-rid="${r.id}" ${r.conflict ? "disabled" : ""}>Approve</button>
+      <button class="btn small secondary" type="button" data-rs="decline" data-rid="${r.id}">Decline</button></div></div>`;
+  const histRow = (r) => `<tr><td>${esc(r.studentName)}</td><td style="white-space:nowrap">${esc(when(r.oldStartAt, r.oldEndAt).split(" – ")[0])} → ${esc(when(r.newStartAt, r.newEndAt).split(" – ")[0])}</td>
+      <td>${REQ_CHIP[r.status] || esc(r.status)}${r.note ? `<div class="hint">${esc(r.note)}</div>` : ""}</td></tr>`;
+  const monthName = new Date().toLocaleDateString(undefined, { month: "long" });
+  const hoursForm = `<details ${CL.hoursOpen || !hoursSet ? "open" : ""} id="cl-hours-d"><summary>Teaching hours (when students may move a class to)</summary>
+    <form id="cl-hours"><p class="hint">Your time zone: <input id="cl-tz" value="${esc(rs.hours.tz)}" style="max-width:14rem;display:inline-block"> &nbsp; Write times like <code>05:30-09:30, 18:30-22:30</code>. Leave a day empty for no changes on that day.
+      New class times start on the hour in US time — that is <b>:30 in India</b> — and are one hour long, so <code>05:30-09:30</code> gives 4 possible times.</p>
+      <div class="row">${WEEKDAYS.map((d, i) => `<div><label for="cl-h${i}">${d}</label><input id="cl-h${i}" value="${esc(rangesText(rs.hours.days[i]))}" placeholder="none"></div>`).join("")}</div>
+      <div class="actions"><button class="btn small" type="submit">Save teaching hours</button></div></form></details>`;
+  return `<div class="card"><h2 style="margin-top:0">Class change requests${pending.length ? ` <span class="chip warn">${pending.length}</span>` : ""}</h2>
+    <p class="hint">Students can ask to move an upcoming one-on-one class to a free hour (not within 24 hours of the class, up to 14 days ahead). Nothing changes until you approve; then the Google script moves that one class within about 15 minutes.</p>
+    ${warn}
+    <div class="hwlist">${pending.length ? pending.map(pendRow).join("") : '<p class="muted" style="margin:0">No requests waiting.</p>'}</div>
+    ${rs.monthCounts.length ? `<p style="margin-bottom:.2rem"><b>Changes this month (${esc(monthName)})</b></p><p>${rs.monthCounts.map((c) => `<span class="chip">${esc(c.studentName)}: ${c.requested} asked · ${c.moved || 0} moved</span>`).join(" ")}</p>` : ""}
+    ${others.length ? `<details><summary>Recent requests (${others.length})</summary><div class="tablewrap"><table><thead><tr><th>Student</th><th>Change</th><th>Result</th></tr></thead><tbody>${others.map(histRow).join("")}</tbody></table></div></details>` : ""}
+    ${hoursForm}</div>`;
+}
 
 function classWhen(c) {
   const s = new Date(c.startAt), e = new Date(c.endAt);
@@ -104,9 +228,10 @@ function suggestStudents(cal, students) {
 }
 
 async function viewClasses() {
-  const [ov, list] = await Promise.all([
+  const [ov, list, rs] = await Promise.all([
     api("/api/admin/classes/overview"),
     api(`/api/admin/classes?back=${CL.back}&ahead=${CL.ahead}${CL.student ? "&student=" + CL.student : ""}`),
+    api("/api/admin/reschedule").catch(() => null),
   ]);
   const byId = new Map(ov.students.map((s) => [s.id, s]));
   const active = ov.calendars.filter((c) => !c.ignored), ignored = ov.calendars.filter((c) => c.ignored);
@@ -118,7 +243,7 @@ async function viewClasses() {
     <li>Delete what is in the editor, paste the script, and press <b>Save</b> (💾).</li>
     <li>Click <b>⚙ Project Settings</b> (left side) → tick <b>Show "appsscript.json" manifest file</b>. Go back to <b>Editor</b>, open <code>appsscript.json</code>, replace everything with the second box below, and Save.</li>
     <li>On the left, click <b>+</b> next to <b>Services</b> → choose <b>Google Calendar API</b> → <b>Add</b>. (This switches the Calendar API on for the script.)</li>
-    <li>Back in <code>Code.gs</code>, choose <b>setup</b> in the function list at the top and press <b>Run</b>. Google asks for permission: <b>Review permissions</b> → your account → <b>Advanced</b> → <b>Go to … (unsafe)</b> → <b>Allow</b>. (Google shows this for any script you write yourself; it only gets read-only access to your calendars.)</li>
+    <li>Back in <code>Code.gs</code>, choose <b>setup</b> in the function list at the top and press <b>Run</b>. Google asks for permission: <b>Review permissions</b> → your account → <b>Advanced</b> → <b>Go to … (unsafe)</b> → <b>Allow</b>. (Google shows this for any script you write yourself. It reads your calendars, and only moves a class after you approve a student's change request here.)</li>
     <li>Come back here and reload. Your calendars appear under <b>Link calendars to students</b>. After linking, classes arrive within 15 minutes.</li></ol>`;
 
   const scriptBox = CL.script ? `<div class="card" style="background:var(--surface2)"><p><b>Script (Code.gs)</b> — contains your private sync key, don't share it.</p>
@@ -135,11 +260,12 @@ async function viewClasses() {
         <p class="hint">Tick every student who attends classes on this calendar (more than one for a group class).</p>
         <div class="checkgrid">${ov.students.map((s) => `<label class="check"><input type="checkbox" value="${s.id}" ${c.studentIds.includes(s.id) ? "checked" : ""}> ${esc(s.displayName)}${s.active ? "" : " (switched off)"}</label>`).join("") || '<span class="muted">Add students first (Students tab).</span>'}</div>
         <label class="check" style="margin-top:.6rem"><input type="checkbox" id="cl-ign" ${c.ignored ? "checked" : ""}> Ignore this calendar (not my Satya Academy classes, e.g. Codeyoung or personal)</label>
+        <label class="check"><input type="checkbox" id="cl-avail" ${c.availability !== 0 ? "checked" : ""}> I'm busy during this calendar's events (students can't move a class onto them — keep this on for Codeyoung, Preply, personal)</label>
         <div class="actions"><button class="btn small" type="submit">Save</button><button class="btn small secondary" type="button" id="cl-cancel">Cancel</button></div></form></td></tr>`;
     }
-    return `<tr><td>${esc(c.name)}<div class="hint">${c.lastSyncedAt ? "Classes synced " + agoText(c.lastSyncedAt.replace(" ", "T") + "Z") : c.studentIds.length ? "Waiting for the next sync" : ""}</div></td>
+    return `<tr><td>${esc(c.name)}${c.availability === 0 ? ' <span class="chip" title="Events here do not block students\' new class times">not counted as busy</span>' : ""}<div class="hint">${c.lastSyncedAt ? "Classes synced " + agoText(c.lastSyncedAt.replace(" ", "T") + "Z") : c.studentIds.length ? "Waiting for the next sync" : ""}</div></td>
       <td>${names || (sug.length ? `<span class="muted">Suggested:</span> ${sug.map((s) => `<button class="btn small secondary" type="button" data-quick="${esc(c.id)}" data-sid="${s.id}">Link ${esc(s.displayName)}</button>`).join(" ")}` : '<span class="muted">Not linked</span>')}</td>
-      <td><button class="btn small secondary" type="button" data-edit="${esc(c.id)}">${c.ignored ? "Use this calendar" : "Change"}</button></td></tr>`;
+      <td><button class="btn small secondary" type="button" data-edit="${esc(c.id)}">Change</button></td></tr>`;
   };
 
   const counts = { upcoming: 0, live: 0, completed: 0, cancelled: 0, expired: 0 };
@@ -152,6 +278,7 @@ async function viewClasses() {
   };
 
   $("#view").innerHTML = `<h1>Classes</h1>
+  ${rescheduleCard(rs)}
   <div class="card"><h2 style="margin-top:0">Google Calendar</h2>
     <p>${ov.connected ? (ov.lastSyncAt ? `✅ Connected. Last sync ${esc(agoText(ov.lastSyncAt))}.` : "🔑 Sync key created. Waiting for the first sync from Google — finish the steps below.") : "Not connected yet. Follow these steps once (about 5 minutes)."}</p>
     <details ${ov.connected && ov.lastSyncAt ? "" : "open"}><summary>Setup steps</summary>${steps}</details>
@@ -196,10 +323,34 @@ async function viewClasses() {
     $("#cl-cancel").addEventListener("click", () => { CL.editing = null; viewClasses(); });
     edit.addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
       const ids = [...edit.querySelectorAll(".checkgrid input:checked")].map((i) => Number(i.value));
-      await api("/api/admin/classes/calendar", { json: { calendarId: CL.editing, studentIds: ids, ignored: $("#cl-ign").checked } });
+      await api("/api/admin/classes/calendar", { json: { calendarId: CL.editing, studentIds: ids, ignored: $("#cl-ign").checked, availability: $("#cl-avail").checked } });
       CL.editing = null; toast("Saved"); await viewClasses();
     }); });
   }
+  document.querySelectorAll("[data-rs]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    let note = "";
+    if (b.dataset.rs === "decline") {
+      const v = prompt("Decline this change? You can add a short note for the student (optional):", "");
+      if (v === null) return;
+      note = v;
+    }
+    await api("/api/admin/reschedule/" + b.dataset.rid + "/" + b.dataset.rs, { json: { note } });
+    toast(b.dataset.rs === "approve" ? "Approved — Google Calendar updates within about 15 minutes" : "Declined");
+    await viewClasses();
+  })));
+  const hoursD = $("#cl-hours-d");
+  if (hoursD) hoursD.addEventListener("toggle", () => { CL.hoursOpen = hoursD.open; });
+  const hoursForm = $("#cl-hours");
+  if (hoursForm) hoursForm.addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const r = parseRangesText($("#cl-h" + i).value);
+      if (!r) { toast(WEEKDAYS[i] + ": write times like 05:30-09:30, 18:30-22:30", true); return; }
+      days.push(r);
+    }
+    await api("/api/admin/reschedule/hours", { json: { hours: { tz: $("#cl-tz").value.trim() || "Asia/Kolkata", days } } });
+    toast("Teaching hours saved"); await viewClasses();
+  }); });
   $("#cl-stu").addEventListener("change", (e) => { CL.student = e.target.value; viewClasses(); });
   $("#cl-back").addEventListener("change", (e) => { CL.back = Number(e.target.value); viewClasses(); });
   $("#cl-ahead").addEventListener("change", (e) => { CL.ahead = Number(e.target.value); viewClasses(); });
