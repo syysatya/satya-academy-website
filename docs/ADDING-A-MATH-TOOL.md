@@ -1,49 +1,70 @@
-# Adding a new math tool (for example "Conic Sections")
+# Adding a new math tool
 
-A tool is one web page. The menu and the Math Tools page are built automatically from one list, so you never edit the homepage.
+Every tool is one web page. The Math Tools menu, the `/tools/` hub, the subject pages and the
+"Related tools" box under each tool are all built automatically from one list:
+`public/data/math-tools.json`. You never edit the homepage or the hub to add a tool.
 
-## Folder layout
-Tools live in subject folders:
+## How the pieces fit
 
 ```
-public/tools/
-  arithmetic/     fraction-calculator.html
-  algebra/        quadratic-solver.html
-  trigonometry/   unit-circle.html
-  geometry/       conic-sections.html
-  calculus/       curve-analysis.html
-  differential-equations/  slope-fields.html
+public/
+  data/math-tools.json        the list: subjects, levels, types and every tool
+  tools.js                    builds the menu, hub, subject pages and related tools from the list
+  tools/
+    tools.css                 the shared look: top bar, breadcrumb, cards, "How to use", footer
+    index.html                the hub (/tools/): search, filters, featured tools, subjects
+    <subject>/index.html      one page per subject, e.g. /tools/calculus/
+    <subject>/<tool>.html     the tools themselves, e.g. /tools/calculus/curve-analysis
+docs/tool-template.html       start every new tool from this
 ```
+
+Subjects already set up: `arithmetic`, `algebra`, `functions`, `geometry`, `trigonometry`,
+`calculus`, `differential-equations`, `statistics`, `linear-algebra`, `discrete`.
 
 ## Steps
-1. **Make the page.** Copy `docs/tool-template.html`, change the title and content, and save it as
-   `public/tools/<subject>/<tool-name>.html`, for example `public/tools/geometry/conic-sections.html`.
-   Use lowercase letters and dashes in file names, no spaces.
-2. **Add it to the list.** Open `public/data/math-tools.json`.
-   - Subject already there? Add a block to that subject's `"tools"` list.
-   - New subject? Add a whole new subject block (copy an existing one).
+
+1. **Make the page.** Copy `docs/tool-template.html` to `public/tools/<subject>/<tool-name>.html`,
+   for example `public/tools/calculus/riemann-sums.html`. Use lowercase letters and dashes, no spaces.
+   Fill in the title, description, breadcrumb, the tool itself, "How to use this tool" and
+   "The math behind it". Set `data-tool` on the `sa-related` section to the tool's `id` (step 2).
+2. **Add it to the list.** In `public/data/math-tools.json`, find the subject and add (or update) the tool:
    ```json
    {
-     "id": "geometry",
-     "name": "Geometry",
-      "tools": [
-        {
-         "name": "Conic Sections",
-         "url": "/tools/geometry/conic-sections",
-         "description": "Explore circles, ellipses, parabolas and hyperbolas."
-       }
-     ]
+     "id": "riemann-sums",
+     "name": "Riemann Sums",
+     "url": "/tools/calculus/riemann-sums",
+     "description": "Left, right, midpoint and trapezoid sums approaching the integral.",
+     "levels": ["ap", "college"],
+     "type": "explorer",
+     "courses": ["AP Calculus AB"],
+     "topics": ["integrals", "area", "Riemann sum"],
+     "icon": "curve"
    }
    ```
-   Careful with commas: every block except the last one in a list ends with a comma.
-   The `url` is the file path without `public` and without `.html`.
-3. **Commit.**
-  Cloudflare publishes within a couple of minutes. The tool appears in the **Math Tools** dropdown and on `/tools/`.
+   - `url` is the file path without `public` and without `.html`.
+   - `levels` can include: `elementary` (Grades 1–5), `middle` (6–8), `high` (9–12), `ap`, `college`.
+   - `type` is one of: `visualizer`, `explorer`, `calculator`, `challenge`.
+   - `courses` and `topics` help the search box find the tool.
+   - `icon` picks the card picture. Leave it out to use the subject's picture.
+     Ready-made pictures: `fraction`, `parabola`, `cone`, `circle`, `curve`, `slope`, plus one per subject id.
+   - Add `"featured": true` to show it in "Start here" at the top of the hub.
+   Careful with commas: every block except the last in a list ends with a comma.
+3. **Commit.** Cloudflare publishes within a couple of minutes.
 
-## Announcing a tool before it is ready
-Add `"soon": true` to the tool. It shows as "Coming soon" on `/tools/` and stays out of the dropdown until you remove that line.
+## Planned tools ("Coming next")
+
+A tool with `"soon": true` and no `url` is listed under "Coming next" on the hub and its subject page,
+and stays out of the menu. Many planned tools are already in the list. When one is built, add its
+`url`, `topics` and `icon`, and delete the `"soon": true` line.
+
+## Adding a new subject
+
+1. Add a subject block to `math-tools.json` with `id`, `name`, `color` (a hex colour for its cards)
+   and a one-sentence `intro`.
+2. Copy any `public/tools/<subject>/index.html` into a new folder named after the `id`, and change
+   the title, description, breadcrumb, heading, intro and `data-subject` to match.
 
 ## Notes
-- The order in the menu is the order in the list.
-- Only subjects that have at least one ready tool appear in the dropdown.
-- If the JSON has a typo, the dropdown simply won't appear. Paste the file into any JSON checker before committing.
+- The order in the menu and on the hub is the order in the list.
+- A subject appears in the dropdown menu only once it has at least one ready tool.
+- If the JSON has a typo, the menu and hub show nothing. Paste the file into a JSON checker before committing.

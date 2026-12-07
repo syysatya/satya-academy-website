@@ -7,7 +7,7 @@
 <meta name="description" content="Enter any function y = f(x) and see its graph coloured by increasing and decreasing intervals, concavity arrows, zeros, intercepts, critical points, maxima, minima, inflection points and asymptotes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: precise and classroom-clear, like a well-drawn textbook figure
    IDEA: a graph-paper worksheet with the sign chart ruled under the plot
@@ -17,22 +17,27 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e131a);--panel:light-dark(#f3f5f8,#161d27);--ink:light-dark(#121a26,#e7ecf3);--mute:light-dark(#596476,#98a4b5);--line:light-dark(#dde3ea,#263041);--grid:light-dark(#edf1f5,#172029);--axis:light-dark(#7d8899,#5f6c7f);--inc:light-dark(#0c8a52,#38c98a);--dec:light-dark(#d4361f,#ff6a55);--up:light-dark(#2459d6,#72a2ff);--down:light-dark(#b86200,#f2a640);--inf:light-dark(#7433e0,#b78dff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-h1,h2{font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+h1,h2{font-family:"Bricolage Grotesque",Georgia,sans-serif;letter-spacing:-.01em;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
 .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--up);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
 </head>
 <body>
+<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
+<p class="sa-crumb"><a href="/tools/">Math Tools</a><span aria-hidden="true">›</span><a href="/tools/calculus/">Calculus</a><span aria-hidden="true">›</span>Curve Analysis Calculator</p>
 
 <header class="band top"><style>
 .top{padding-bottom:10px}
 .crumb{margin:0 0 10px;font-size:14px}.crumb a{color:var(--up)}
-.top h1{font-size:clamp(28px,4vw,40px)}
+.top h1{font-size:clamp(2rem,4.5vw,3rem);font-weight:800}
 .top p{margin:6px 0 18px;color:var(--mute);max-width:72ch}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:end}
 .fx{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 6px 0 14px;min-height:54px}
@@ -51,8 +56,7 @@ button,input{font:inherit;color:inherit}
 @media(max-width:760px){.bar{grid-template-columns:1fr}.rng{display:grid;grid-template-columns:1fr 1fr}.rng input{width:100%}.go{width:100%}}
 </style>
 <div class="wrap">
-  <p class="crumb"><a href="/">← Satya Academy</a> · <a href="/tools/">All math tools</a></p>
-  <h1>Curve analysis calculator</h1>
+    <h1>Curve Analysis Calculator</h1>
   <p>Type an explicit function y = f(x). The graph turns green where f rises and red where it falls, arrows show which way it bends, and every zero, intercept, extremum and inflection point is marked and listed.</p>
   <form class="bar" id="form" autocomplete="off">
     <label class="fx"><span class="mono">f(x) =</span><input id="f" class="mono" spellcheck="false" aria-label="Function f of x" value="x^3 - 3x^2 - 9x + 5"></label>
@@ -82,7 +86,7 @@ button,input{font:inherit;color:inherit}
 .fig{position:relative;height:clamp(400px,64vh,620px);touch-action:none;cursor:crosshair}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 10px;border-radius:8px;white-space:nowrap;display:none;z-index:2;box-shadow:0 6px 18px #0003}
-.tip b{font-family:"IBM Plex Sans",sans-serif;font-weight:600}
+.tip b{font-family:Figtree,sans-serif;font-weight:600}
 .toggles{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid var(--line);font-size:14px;align-items:center}
 .toggles label{display:flex;gap:7px;align-items:center;padding:4px 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;min-height:38px}
 .toggles input{width:16px;height:16px;accent-color:var(--ink)}
@@ -363,7 +367,7 @@ function draw(){
   for(let y=Math.ceil(v.y0/sy)*sy;y<=v.y1;y+=sy){if(Math.abs(y)<sy/2)continue;ctx.fillText(MINUS(y.toFixed(dec(sy))),lx,Y(y)+4)}
   if(!R||R.empty||!F){ctx.restore();drawSign(C,W,H,PH,X);return}
   /* asymptotes */
-  ctx.setLineDash([6,5]);ctx.lineWidth=1.3;ctx.strokeStyle=C.mute;ctx.fillStyle=C.mute;ctx.font='12px "IBM Plex Sans",sans-serif';
+  ctx.setLineDash([6,5]);ctx.lineWidth=1.3;ctx.strokeStyle=C.mute;ctx.fillStyle=C.mute;ctx.font='12px Figtree,sans-serif';
   R.asym.forEach(o=>{const p=X(o.x);ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,PH);ctx.stroke();ctx.textAlign='left';ctx.fillText('x = '+fmt(o.x),p+5,14)});
   R.hz.forEach((L,i)=>{if(L==null)return;const p=Y(L);if(p<0||p>PH)return;ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(W,p);ctx.stroke();ctx.textAlign=i?'right':'left';ctx.fillText('y = '+fmt(L)+(i?' as x → ∞':' as x → −∞'),i?W-6:6,p-6)});
   ctx.setLineDash([]);
@@ -387,7 +391,7 @@ function draw(){
   const placed=[],vis=R.pts.map((p,i)=>({p,i,x:X(p.x),y:Y(p.y)})).filter(q=>isFinite(q.y)&&q.x>=-4&&q.x<=W+4&&q.y>=-4&&q.y<=PH+4);
   vis.forEach(q=>placed.push({x:q.x-7,y:q.y-7,w:14,h:14}));
   vis.forEach(q=>marker(q.p,q.x,q.y,C,q.i===hl));
-  if(opt.labels){const pri={max:0,min:0,end:1,infl:1,crit:2,hole:2,zero:3,yint:4};ctx.font='600 12px "IBM Plex Sans",sans-serif';
+  if(opt.labels){const pri={max:0,min:0,end:1,infl:1,crit:2,hole:2,zero:3,yint:4};ctx.font='600 12px Figtree,sans-serif';
     [...vis].sort((p,q)=>pri[p.p.t]-pri[q.p.t]).forEach(q=>{const p=q.p,name=p.abs&&p.t!=='crit'?'abs '+p.abs:LBL[p.t],t=name+' '+pt(p),w=ctx.measureText(t).width+12,h=20;
       const opts=[[q.x+9,q.y-27],[q.x-w-9,q.y-27],[q.x+9,q.y+8],[q.x-w-9,q.y+8],[q.x-w/2,q.y-34],[q.x-w/2,q.y+14]];
       for(const [rx,ry] of opts){const r={x:rx,y:ry,w,h};if(r.x<2||r.y<2||r.x+w>W-2||r.y+h>PH-2)continue;
@@ -414,7 +418,7 @@ function ringAbs(p,x,y,C,s){if(!p.abs)return;ctx.strokeStyle=C.ink;ctx.lineWidth
 function drawSign(C,W,H,PH,X){
   if(!opt.sign)return;ctx.fillStyle=C.panel;ctx.fillRect(0,PH,W,H-PH);ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,PH+.5);ctx.lineTo(W,PH+.5);ctx.stroke();
   if(!R||R.empty)return;const rows=[[R.inc,PH+8,'f′',C.inc,C.dec,['+ increasing','− decreasing'],['+ ↗','− ↘']],[R.conc,PH+34,'f″',C.up,C.down,['∪ concave up','∩ concave down'],['∪','∩']]];
-  ctx.font='600 12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';
+  ctx.font='600 12px Figtree,sans-serif';ctx.textAlign='center';
   rows.forEach(([list,y,lab,cp,cn,long,short])=>{list.forEach(o=>{const x0=Math.max(0,X(o.lo)),x1=Math.min(W,X(o.hi)),w=x1-x0;if(w<=0)return;const c=o.s>0?cp:cn;
       ctx.globalAlpha=.16;ctx.fillStyle=c;ctx.fillRect(x0,y,w,20);ctx.globalAlpha=1;ctx.fillStyle=c;ctx.fillRect(x0,y+18,w,2);
       const t=w>130?long[o.s>0?0:1]:w>34?short[o.s>0?0:1]:'';if(t)ctx.fillText(t,(x0+x1)/2,y+14)});
@@ -511,5 +515,34 @@ if(!M){errEl.textContent='The math library did not load. Check your connection a
 else{try{const s=JSON.parse(localStorage.getItem('curve-calc')||'null');if(Array.isArray(s)&&s.length===3){inp.value=s[0];ia.value=s[1];ib.value=s[2]}}catch(e){}run()}
 }
 </script>
+<section class="sa-learn" aria-label="How to use and the math behind it">
+  <div>
+    <h2>How to use this tool</h2>
+    <ol>
+      <li>Type a function after <b>f(x) =</b>, such as <code>x^3 - 3x</code> or <code>x/(x^2 - 1)</code>, or pick an example.</li>
+      <li>Set the x range and press <b>Analyze</b>.</li>
+      <li>Read the graph: green where f rises, red where it falls, with arrows showing which way it bends. Hover over the graph to read values.</li>
+      <li>Below the graph, the table lists every zero, intercept, maximum, minimum, inflection point and asymptote, and the derivatives are written out.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>The math behind it</h2>
+    <h3>The first derivative: rising and falling</h3>
+    <p>Where f′(x) &gt; 0 the graph rises; where f′(x) &lt; 0 it falls. Critical points are where f′(x) = 0 or does not exist. If f′ changes from + to − there, it is a local maximum; from − to +, a local minimum.</p>
+    <h3>The second derivative: bending</h3>
+    <p>Where f″(x) &gt; 0 the graph is concave up (it holds water); where f″(x) &lt; 0 it is concave down. An inflection point is where the concavity changes.</p>
+    <h3>Asymptotes</h3>
+    <p>A vertical asymptote is where f grows without bound, often where a denominator is 0. A horizontal asymptote is the value f approaches as x goes to ±∞.</p>
+    <h3>Try this</h3>
+    <ul>
+      <li>For x^3 − 3x, check that the maximum and minimum are where f′(x) = 0.</li>
+      <li>Find a function with an inflection point but no maximum or minimum.</li>
+      <li>Compare x^4 and x^3 at x = 0. Why is only one of them an inflection point?</li>
+    </ul>
+  </div>
+</section>
+<section class="sa-related" id="sa-related" data-tool="curve-analysis" hidden></section>
+<footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
+<script src="/tools.js" defer></script>
 </body>
 </html>

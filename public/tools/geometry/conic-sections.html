@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Conic Sections | Satya Academy</title>
 <meta name="description" content="Interactive conic sections: slice a double cone to see how circles, ellipses, parabolas and hyperbolas form, then explore vertices, co-vertices, foci, axes, eccentricity, directrices and asymptotes.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 :root{--bg:#f3f6fa;--fg:#14213d;--muted:#5b6b85;--card:#fff;--line:#d5dde9;--c1:#1f6feb;--c2:#d9480f;--c3:#0b7a5b;--c4:#b45309;--c5:#7c3aed;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -13,10 +12,10 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#0f1626;--fg:#e8eefc;--muted:#9aa9c4;--card:#172036;--line:#2b3752;--c1:#6aa9ff;--c2:#ff9b66;--c3:#4fd1a5;--c4:#fbbf24;--c5:#b79cff;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 "STIX Two Text",Georgia,serif}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 Figtree,system-ui,sans-serif}
 .wrap{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
 .back{font-family:system-ui,sans-serif;font-size:.9rem;margin:0 0 10px}.back a{color:var(--c1)}
-h1{font-size:1.7rem;margin:0 0 4px;font-weight:600}p.sub{margin:0 0 14px;color:var(--muted);max-width:68ch}
+h1{font-family:"Bricolage Grotesque",Georgia,sans-serif;font-size:clamp(2rem,4.5vw,3rem);font-weight:800;line-height:1.1;letter-spacing:-.01em;margin:0 0 6px}p.sub{margin:0 0 14px;color:var(--muted);max-width:68ch}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 button,select{font:inherit;font-size:.9rem;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
 button:hover{border-color:var(--muted)}
@@ -36,10 +35,14 @@ td{padding:5px 4px;border-top:1px solid var(--line);vertical-align:top}td:first-
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .hide{display:none}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
 </head>
 <body>
+<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
+<p class="sa-crumb"><a href="/tools/">Math Tools</a><span aria-hidden="true">›</span><a href="/tools/geometry/">Geometry</a><span aria-hidden="true">›</span>Conic Sections</p>
 <main class="wrap">
-<p class="back"><a href="/">← Satya Academy</a> · <a href="/tools/">All math tools</a></p>
 <h1>Conic Sections</h1>
 <p class="sub">A conic section is what you get when a flat plane slices a double cone. Slice the cone to see how each curve forms, then explore its vertices, co-vertices, foci, axes and eccentricity.</p>
 <div class="tabs" role="tablist"><button id="t1" class="on" role="tab">1 · Slice the cone</button><button id="t2" role="tab">2 · Explore the curves</button></div>
@@ -228,5 +231,34 @@ addEventListener('resize',draw);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
 setType('ellipse');
 </script>
+<section class="sa-learn" aria-label="How to use and the math behind it">
+  <div>
+    <h2>How to use this tool</h2>
+    <ol>
+      <li><b>Slice the cone:</b> change the cone angle, the tilt of the plane and its height, or press Circle, Ellipse, Parabola or Hyperbola. Drag the cone to turn it.</li>
+      <li>Press <b>Explore this conic</b> to see the curve you made on a graph.</li>
+      <li><b>Explore the curves:</b> choose the type and orientation, then move the centre (h, k) and the sizes a, b or p.</li>
+      <li>The table gives the equation, vertices, co-vertices, foci, axes, eccentricity, directrices and asymptotes. Turn on <b>Point on curve</b> to see the distances that define each conic.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>The math behind it</h2>
+    <h3>Four curves from one cone</h3>
+    <p>A flat plane cuts a double cone. Level, it makes a circle. Tilted less steeply than the side of the cone, an ellipse. Exactly as steep as the side, a parabola. Steeper still, it cuts both halves: a hyperbola.</p>
+    <h3>Foci and distances</h3>
+    <p>On an ellipse the two distances to the foci always add up to 2a. On a hyperbola their difference is always 2a. On a parabola every point is the same distance from the focus as from the directrix.</p>
+    <h3>Eccentricity</h3>
+    <p>e = c/a measures how stretched a conic is: 0 for a circle, between 0 and 1 for an ellipse, exactly 1 for a parabola and more than 1 for a hyperbola.</p>
+    <h3>Try this</h3>
+    <ul>
+      <li>Keep a fixed and make b smaller. What happens to the foci and to e?</li>
+      <li>Tilt the plane slowly. At what tilt does the ellipse turn into a parabola?</li>
+      <li>For a hyperbola, how do the asymptotes depend on a and b?</li>
+    </ul>
+  </div>
+</section>
+<section class="sa-related" id="sa-related" data-tool="conic-sections" hidden></section>
+<footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
+<script src="/tools.js" defer></script>
 </body>
 </html>

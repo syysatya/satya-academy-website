@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Interactive Unit Circle</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<title>Interactive Unit Circle | Satya Academy</title>
+<meta name="description" content="Free interactive unit circle: drag an angle and see its degrees, radians, reference angle, quadrant and the exact values of sine and cosine, with a practice mode.">
 <style>
 :root{
   --bg:#f3f6fa;--surface:#fff;--ink:#14213d;--muted:#5b6b85;--grid:#d5dde9;
@@ -19,9 +19,9 @@
   --cos:#6aa9ff;--sin:#ff9b66;--ccw:#4fd1a5;--cw:#b79cff;--accent:#e8eefc;}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"STIX Two Text",Georgia,serif;font-size:18px;line-height:1.5}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;font-size:18px;line-height:1.5}
 .page{max-width:1020px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:1.7rem;margin:0 0 4px;font-weight:600}
+h1{font-family:"Bricolage Grotesque",Georgia,sans-serif;font-size:clamp(2rem,4.5vw,3rem);font-weight:800;line-height:1.1;letter-spacing:-.01em;margin:0 0 6px}
 .lede{margin:0 0 18px;color:var(--muted);max-width:62ch}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -46,8 +46,8 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--mu
 .hint{font-size:.85rem;color:var(--muted);margin:10px 0 0}
 .t{font-size:11px;fill:var(--muted);text-anchor:middle}
 body{font-size:clamp(13px,2vh,17px);line-height:1.3}
-.page{max-width:1500px;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:540px;margin:0 auto;padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
-h1{font-size:1.3rem;margin:0}
+.page{max-width:1500px;height:calc(100dvh - 90px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:540px;margin:0 auto;padding:8px 14px 12px;display:flex;flex-direction:column;gap:8px}
+h1{font-size:1.8rem;margin:0}
 .lede{margin:0;font-size:.85rem;max-width:none}
 .grid{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;align-items:stretch}
 .side{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
@@ -74,11 +74,15 @@ label.chk{margin-top:6px}
   .row{margin-bottom:5px;gap:5px}
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
 </head>
 <body>
+<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
+<p class="sa-crumb"><a href="/tools/">Math Tools</a><span aria-hidden="true">›</span><a href="/tools/trigonometry/">Trigonometry</a><span aria-hidden="true">›</span>Interactive Unit Circle</p>
 <div class="page">
-<p style="margin:0 0 10px;font-size:.95rem"><a href="/" style="color:var(--cos)">← Satya Academy</a> · <a href="/tools/" style="color:var(--cos)">All math tools</a></p>
-  <h1>The unit circle</h1>
+  <h1>Interactive Unit Circle</h1>
   <p class="lede">Drag the point around the circle, or step it in either direction. The terminal point’s x-coordinate is cos θ and its y-coordinate is sin θ.</p>
   <div class="grid">
     <div class="card circ">
@@ -263,5 +267,34 @@ function fromGraph(e){
 });
 render();
 </script>
+<section class="sa-learn" aria-label="How to use and the math behind it">
+  <div>
+    <h2>How to use this tool</h2>
+    <ol>
+      <li>Drag the point around the circle, or use the clockwise and counterclockwise buttons to step it one angle at a time.</li>
+      <li>Choose steps of π/6 (30°) or π/4 (45°).</li>
+      <li>Read the angle in degrees and radians, its quadrant and reference angle, and the exact values of cos θ and sin θ.</li>
+      <li>Turn on <b>Practice mode</b> to hide cos and sin. Work them out yourself, then reveal them to check.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>The math behind it</h2>
+    <h3>Coordinates are cosine and sine</h3>
+    <p>The unit circle has radius 1. The point at angle θ, measured counterclockwise from the positive x-axis, is (cos θ, sin θ). That is why cos²θ + sin²θ = 1 for every angle.</p>
+    <h3>Radians</h3>
+    <p>An angle in radians is the length of the arc it cuts off on the unit circle. A full turn is 2π, so 180° = π.</p>
+    <h3>Reference angles and signs</h3>
+    <p>Every angle has a reference angle: its acute angle to the x-axis. The values of cos and sin come from the reference angle; the quadrant decides their signs.</p>
+    <h3>Try this</h3>
+    <ul>
+      <li>Which angles have sin θ = 1/2? Find them all between 0 and 2π.</li>
+      <li>Step clockwise past 0. How do negative angles match positive ones?</li>
+      <li>At which angles is cos θ = sin θ?</li>
+    </ul>
+  </div>
+</section>
+<section class="sa-related" id="sa-related" data-tool="unit-circle" hidden></section>
+<footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
+<script src="/tools.js" defer></script>
 </body>
 </html>
