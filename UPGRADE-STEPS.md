@@ -138,3 +138,29 @@ Still on the **Classes** tab: each Google calendar appears in the list. Click **
 ## Day to day
 - After a class a student missed, click **No-show** next to it in the Classes tab.
 - To cancel one class, delete just that occurrence in Google Calendar.
+
+# Students can ask to change a class time (teacher approves)
+
+On the **Classes** page, each upcoming one-on-one class has an **Edit** button. The student sees free one-hour times
+in their own time zone and picks one. Nothing changes until you approve it in the teacher dashboard → **Classes** →
+**Class change requests**. After you approve, the Google script moves that one class (not the weekly series) in
+Google Calendar on its next run (within about 15 minutes) and Google emails the new time to anyone invited to the event.
+
+Rules: no changes within 24 hours of the class; new times only within the next 14 days; new times start on the hour
+in US time (:30 in India) and must fall inside your **teaching hours** and be free in every calendar ticked
+"I'm busy during this calendar's events" (Codeyoung, Preply and personal count too; holidays and birthdays don't).
+Group classes (a calendar linked to several students) can't be changed by students. Changes are unlimited; the
+teacher dashboard and the student's page show how many were asked this month.
+
+## 1. Database (before merging)
+D1 console: run `cloudflare/migrations/0009_class_reschedule.sql` once. (Already applied to satya-academy-db.)
+
+## 2. Merge the pull request
+
+## 3. Update the Google script (about 3 minutes)
+Teacher dashboard → **Classes** → **Create a new sync key & script**. In your existing script.google.com project,
+replace `Code.gs` with the new script and `appsscript.json` with the new manifest, Save, choose **setup** → **Run**,
+and allow access. Google asks again because the script may now move events (only ones you approved).
+
+## 4. Set your teaching hours
+**Classes** → **Class change requests** → **Teaching hours**, e.g. `05:30-09:30, 18:30-22:30` for each day.

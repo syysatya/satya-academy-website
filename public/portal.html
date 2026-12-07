@@ -25,7 +25,7 @@
 <script>
 const COLORS = ["#4f6fb3", "#0b6aa8", "#1f7a4d", "#d9622b", "#7a3b8f", "#2b9a8b"];
 const GLYPHS = ["∑", "π", "∫", "√", "Δ", "∞"];
-const S = { user: null, courses: [], classes: [], classFilter: "upcoming", loaded: false };
+const S = { user: null, courses: [], classes: [], classFilter: "upcoming", loaded: false, rs: null, edit: null };
 const pct = (d, t) => (t ? Math.round((100 * d) / t) : 0);
 const colorOf = (id) => COLORS[Math.abs(id) % COLORS.length];
 const glyphOf = (id) => GLYPHS[Math.abs(id) % GLYPHS.length];
@@ -36,6 +36,7 @@ async function loadAll() {
   const details = await Promise.all(courses.map((c) => api("/api/student/courses/" + c.id).catch(() => ({ lessons: [], assignments: [] }))));
   S.courses = courses.map((c, i) => Object.assign({}, c, { lessons: details[i].lessons || [], assignments: details[i].assignments || [] }));
   try { S.classes = (await api("/api/student/classes")).classes || []; } catch (e) { S.classes = []; }
+  await loadReschedule();
   S.loaded = true;
 }
 // ---------- Classes (from the teacher's Google Calendar) ----------
@@ -57,8 +58,68 @@ function untilText(iso) {
   if (min < 1440) return "in " + Math.round(min / 60) + " h";
   const d = Math.round(min / 1440); return "in " + d + " day" + (d === 1 ? "" : "s");
 }
+// ---------- Changing a class time (the teacher approves first) ----------
+async function loadReschedule() { try { S.rs = await api("/api/student/reschedule"); } catch (e) { S.rs = null; } }
+const shortWhen = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+function requestNote(r) {
+  const to = `<b>${esc(shortWhen(r.newStartAt))}</b>`;
+  if (r.status === "pending") return `<div class="hint">🕓 You asked to move this class to ${to}. Waiting for your teacher. <button class="btn small secondary" type="button" data-wd="${r.id}">Withdraw</button></div>`;
+  if (r.status === "approved") return `<div class="hint">✅ Your teacher approved moving this class to ${to}. The new time shows here within about 15 minutes.</div>`;
+  if (r.status === "declined") return `<div class="hint">Your teacher declined moving this class to ${to}.${r.note ? " “" + esc(r.note) + "”" : ""}</div>`;
+  if (r.status === "failed") return `<div class="hint">The class couldn't be moved to ${to}${r.note ? " (" + esc(r.note) + ")" : ""}. It stays at its original time.</div>`;
+  return "";
+}
+function slotPanel(c) {
+  const e = S.edit, tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  let body;
+  if (e.error) body = `<p class="error">${esc(e.error)}</p>`;
+  else if (!e.slots) body = '<p class="muted">Finding your teacher\'s free times…</p>';
+  else if (e.picked) body = `<p>Move this class from <b>${esc(classWhen(c))}</b><br>to <b>${esc(classWhen({ startAt: e.picked, endAt: new Date(Date.parse(e.picked) + 3600000).toISOString() }))}</b>?</p>
+      <p class="hint">Your teacher approves the change first. Until then your class stays at its current time.</p>
+      <div class="actions"><button class="btn small" type="button" id="rs-send">Send request</button><button class="btn small secondary" type="button" id="rs-back">Choose another time</button></div>`;
+  else if (!e.slots.length) body = '<p class="muted">There are no free times in the next 14 days. Please message your teacher.</p>';
+  else {
+    const days = new Map();
+    e.slots.forEach((iso) => { const k = new Date(iso).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" }); if (!days.has(k)) days.set(k, []); days.get(k).push(iso); });
+    body = `<p class="hint">Free one-hour times in your time zone (${esc(tz)}). Pick one:</p>` + [...days].map(([day, list]) => `<div class="slotday"><strong>${esc(day)}</strong><div class="slots">${list.map((iso) =>
+      `<button type="button" class="btn small secondary" data-slot="${esc(iso)}">${esc(new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }))}</button>`).join("")}</div></div>`).join("");
+  }
+  return `<div class="slotpanel" id="rs-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><strong>Change class time</strong><button class="btn small secondary" type="button" id="rs-close">Close</button></div>${body}</div>`;
+}
 function classItem(c) {
-  return `<div class="item"><div class="info"><strong>${esc(classWhen(c))}</strong><div class="muted">${esc(c.title)}${c.rescheduledFrom ? " · moved from " + esc(new Date(c.rescheduledFrom).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })) : ""}</div></div>${classChip(c)}</div>`;
+  const info = S.rs && S.rs.sessions && S.rs.sessions[c.id];
+  const editBtn = info && info.canEdit && !(S.edit && S.edit.id === c.id) ? `<button class="btn small secondary" type="button" data-editc="${c.id}">Edit</button>` : "";
+  return `<div class="item"><div class="info"><strong>${esc(classWhen(c))}</strong><div class="muted">${esc(c.title)}${c.rescheduledFrom ? " · moved from " + esc(shortWhen(c.rescheduledFrom)) : ""}</div>${info && info.request ? requestNote(info.request) : ""}</div>${classChip(c)}${editBtn}</div>${S.edit && S.edit.id === c.id ? slotPanel(c) : ""}`;
+}
+async function openEdit(id) {
+  S.edit = { id, slots: null, picked: "", error: "" }; viewClasses();
+  try { S.edit.slots = (await api("/api/student/classes/" + id + "/slots")).slots; } catch (e) { S.edit.error = e.message; }
+  if (S.edit && S.edit.id === id) viewClasses();
+}
+function bindEdit() {
+  document.querySelectorAll("[data-editc]").forEach((b) => b.addEventListener("click", () => openEdit(Number(b.dataset.editc))));
+  document.querySelectorAll("[data-slot]").forEach((b) => b.addEventListener("click", () => { S.edit.picked = b.dataset.slot; viewClasses(); }));
+  document.querySelectorAll("[data-wd]").forEach((b) => b.addEventListener("click", async () => {
+    if (!confirm("Withdraw your change request? Your class stays at its current time.")) return;
+    b.disabled = true;
+    try { await api("/api/student/reschedule/" + b.dataset.wd + "/withdraw", { json: {} }); toast("Request withdrawn"); } catch (e) { toast(e.message, true); }
+    await loadReschedule(); viewClasses();
+  }));
+  const close = $("#rs-close"); if (close) close.addEventListener("click", () => { S.edit = null; viewClasses(); });
+  const back = $("#rs-back"); if (back) back.addEventListener("click", () => { S.edit.picked = ""; viewClasses(); });
+  const send = $("#rs-send");
+  if (send) send.addEventListener("click", async () => {
+    send.disabled = true;
+    try {
+      await api("/api/student/classes/" + S.edit.id + "/reschedule", { json: { start: S.edit.picked } });
+      S.edit = null; toast("Request sent to your teacher");
+      await loadReschedule(); viewClasses();
+    } catch (e) {
+      toast(e.message, true);
+      const id = S.edit.id; await openEdit(id); // times may have changed: show fresh ones
+    }
+  });
+  const panel = $("#rs-panel"); if (panel && !panel.dataset.seen) { panel.scrollIntoView({ block: "nearest" }); panel.dataset.seen = "1"; }
 }
 function nextClass() { return S.classes.find((c) => c.status === "live") || S.classes.find((c) => c.status === "upcoming"); }
 function classCounts() { const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0 }; S.classes.forEach((c) => { n[classTab(c)]++; }); return n; }
@@ -67,12 +128,14 @@ function viewClasses() {
   let list = S.classes.filter((c) => classTab(c) === f);
   if (f !== "upcoming") list = list.slice().reverse(); // newest first for past classes
   const empty = { upcoming: "No upcoming classes in your schedule.", completed: "No completed classes yet.", cancelled: "No cancelled classes.", expired: "No missed classes. Well done!" }[f];
-  $("#main").innerHTML = `<div class="greet"><div><h1>My classes</h1><p>Times are shown in your time zone (${esc(tz)}).</p></div></div>
+  const rsLine = f === "upcoming" && S.rs ? `<p class="hint">${S.rs.open ? "Need a different time? Press <b>Edit</b> on a class to ask your teacher to move it (up to 24 hours before the class)." : esc(S.rs.notice)} Changes asked this month: <b>${S.rs.monthCount}</b></p>` : "";
+  $("#main").innerHTML = `<div class="greet"><div><h1>My classes</h1><p>Times are shown in your time zone (${esc(tz)}).</p>${rsLine}</div></div>
   <div class="card statstrip">${CLASS_TABS.map(([k, label]) => `<div><b>${n[k]}</b><span>${label}</span></div>`).join("")}</div>
   <div class="chips" role="group" aria-label="Show classes">${CLASS_TABS.map(([k, label]) => `<button type="button" data-cf="${k}" aria-pressed="${k === f}">${label} (${n[k]})</button>`).join("")}</div>
   <div class="card hwlist">${list.length ? list.map(classItem).join("") : `<p class="muted" style="margin:0">${empty}</p>`}</div>
   ${f === "expired" ? '<p class="hint">Expired means the class happened but you did not attend. Talk to your teacher if this looks wrong.</p>' : ""}`;
-  document.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", () => { S.classFilter = b.dataset.cf; viewClasses(); }));
+  document.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", () => { S.classFilter = b.dataset.cf; S.edit = null; viewClasses(); }));
+  bindEdit();
 }
 function allHomework() {
   const out = [];

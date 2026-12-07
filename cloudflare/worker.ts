@@ -4,6 +4,7 @@ import { handleCurriculum } from "./curriculum";
 import { handleLearn } from "./learn";
 import { handleBuilder } from "./builder";
 import { handleClasses } from "./classes";
+import { handleReschedule } from "./reschedule";
 
 export interface Env {
   DB: D1Database;
@@ -49,6 +50,9 @@ export default {
     // Teacher course builder (units, lesson editor, images, archive) and lesson images.
     const builder=await handleBuilder(request,env);
     if(builder)return builder;
+    // Students asking to move a class, teacher approval, and the Google script moving it. Before handleClasses.
+    const reschedule=await handleReschedule(request,env);
+    if(reschedule)return reschedule;
     // Class schedule synced from Google Calendar (sync script, teacher Classes tab, student Classes page).
     const classes=await handleClasses(request,env);
     if(classes)return classes;

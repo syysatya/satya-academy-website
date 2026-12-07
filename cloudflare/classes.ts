@@ -12,6 +12,9 @@ const MAX_EVENTS = 4000;
 const DAY = 86400000;
 // Calendars that are never classes of this academy: hidden (ignored) the first time they are seen. The teacher can change it.
 const DEFAULT_IGNORE = /holiday|birthday|code\s*young|codeyoung|preply|personal|todoist|\btasks?\b/i;
+// Calendars whose events never block a student's new class time (holidays, birthdays, task lists). Everything else,
+// including ignored calendars such as Codeyoung or Preply, counts as busy time. The teacher can change it.
+const DEFAULT_NO_AVAILABILITY = /holiday|birthday|todoist|\btasks?\b/i;
 const MARKS = ["present", "no_show", "cancelled"];
 const enc = new TextEncoder();
 
@@ -53,19 +56,19 @@ function shape(r: Row, nowIso: string): Row {
   return { ...out, status: classStatus(out, nowIso) };
 }
 
-async function getSetting(db: D1Database, key: string): Promise<string> {
+export async function getSetting(db: D1Database, key: string): Promise<string> {
   return (await db.prepare("SELECT value FROM app_settings WHERE key = ?").bind(key).first<{ value: string }>())?.value || "";
 }
-async function setSetting(db: D1Database, key: string, value: string) {
+export async function setSetting(db: D1Database, key: string, value: string) {
   await db.prepare("INSERT INTO app_settings (key, value) VALUES (?1, ?2) ON CONFLICT (key) DO UPDATE SET value = ?2, updated_at = datetime('now')").bind(key, value).run();
 }
-async function syncKeyOk(request: Request, env: Env): Promise<boolean> {
+export async function syncKeyOk(request: Request, env: Env): Promise<boolean> {
   const m = (request.headers.get("Authorization") || "").match(/^Bearer ([a-f0-9]{64})$/);
   if (!m) return false;
   const stored = await getSetting(env.DB, KEY_SETTING);
   return !!stored && sameString(await sha256Hex(m[1]), stored);
 }
-async function runBatches(db: D1Database, statements: D1PreparedStatement[]) {
+export async function runBatches(db: D1Database, statements: D1PreparedStatement[]) {
   for (let i = 0; i < statements.length; i += 50) await db.batch(statements.slice(i, i + 50));
 }
 
@@ -107,15 +110,18 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
     for (const c of list as Row[]) {
       const id = text(c.id, 300), name = text(c.name, 200), tz = text(c.timeZone, 60);
       if (!id) continue;
-      stmts.push(db.prepare(`INSERT INTO calendar_sources (calendar_id, name, time_zone, ignored) VALUES (?1, ?2, ?3, ?4)
+      stmts.push(db.prepare(`INSERT INTO calendar_sources (calendar_id, name, time_zone, ignored, availability) VALUES (?1, ?2, ?3, ?4, ?5)
         ON CONFLICT (calendar_id) DO UPDATE SET name = ?2, time_zone = ?3, last_seen_at = datetime('now')`)
-        .bind(id, name, tz, DEFAULT_IGNORE.test(name) ? 1 : 0));
+        .bind(id, name, tz, DEFAULT_IGNORE.test(name) ? 1 : 0, DEFAULT_NO_AVAILABILITY.test(name) ? 0 : 1));
     }
     await runBatches(db, stmts);
     const { results } = await db.prepare(`SELECT DISTINCT cs.calendar_id AS id FROM calendar_sources cs
       JOIN calendar_students st ON st.calendar_id = cs.calendar_id WHERE cs.ignored = 0`).all<{ id: string }>();
     const now = Date.now();
-    return json({ wanted: results.map((r) => r.id), from: new Date(now - 120 * DAY).toISOString(), to: new Date(now + 180 * DAY).toISOString() });
+    // Calendars whose busy times block students' new class times (script version 2 and later reads these).
+    const { results: avail } = await db.prepare("SELECT calendar_id AS id FROM calendar_sources WHERE availability = 1").all<{ id: string }>();
+    return json({ wanted: results.map((r) => r.id), from: new Date(now - 120 * DAY).toISOString(), to: new Date(now + 180 * DAY).toISOString(),
+      availability: avail.map((r) => r.id), busyFrom: new Date(now).toISOString(), busyTo: new Date(now + 16 * DAY).toISOString() });
   }
 
   // Step 2: all classes of one calendar between from and to.
@@ -214,7 +220,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
 
   if (method === "GET" && p === "/api/admin/classes/overview") {
     const [cals, links, students, hasKey, lastSync] = await Promise.all([
-      db.prepare("SELECT calendar_id AS id, name, time_zone AS timeZone, ignored, last_synced_at AS lastSyncedAt FROM calendar_sources ORDER BY ignored, name COLLATE NOCASE").all<Row>(),
+      db.prepare("SELECT calendar_id AS id, name, time_zone AS timeZone, ignored, availability, last_synced_at AS lastSyncedAt FROM calendar_sources ORDER BY ignored, name COLLATE NOCASE").all<Row>(),
       db.prepare("SELECT calendar_id AS id, user_id AS userId FROM calendar_students").all<{ id: string; userId: number }>(),
       db.prepare("SELECT id, display_name AS displayName, active FROM users WHERE role = 'student' ORDER BY display_name COLLATE NOCASE").all<Row>(),
       getSetting(db, KEY_SETTING), getSetting(db, LAST_SYNC_SETTING),
@@ -234,7 +240,8 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     if (!id || !(await db.prepare("SELECT 1 AS ok FROM calendar_sources WHERE calendar_id = ?").bind(id).first())) return fail("Calendar not found.", 404);
     const ids = Array.isArray(b.studentIds) ? [...new Set(b.studentIds.map(int).filter((n): n is number => n !== null))].slice(0, 100) : [];
     const stmts = [
-      db.prepare("UPDATE calendar_sources SET ignored = ? WHERE calendar_id = ?").bind(b.ignored === true ? 1 : 0, id),
+      db.prepare("UPDATE calendar_sources SET ignored = ?1, availability = CASE WHEN ?3 IS NULL THEN availability ELSE ?3 END WHERE calendar_id = ?2")
+        .bind(b.ignored === true ? 1 : 0, id, typeof b.availability === "boolean" ? (b.availability ? 1 : 0) : null),
       db.prepare("DELETE FROM calendar_students WHERE calendar_id = ?").bind(id),
       ...ids.map((uid) => db.prepare("INSERT OR IGNORE INTO calendar_students (calendar_id, user_id) SELECT ?, id FROM users WHERE id = ? AND role = 'student'").bind(id, uid)),
     ];
