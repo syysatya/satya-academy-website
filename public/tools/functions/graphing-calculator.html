@@ -19,6 +19,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
 #graph{height:clamp(480px,76vh,860px)}
 @media(max-width:760px){#graph{height:auto}}
 .msg{min-height:1.4em;margin:8px 2px 0;color:var(--soft);font-size:14px}
+.gbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.gsp{flex:1}
+.gex{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--soft);font-size:15px}
+.gex select,.gbtn{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--sa-line);background:var(--sa-surface);color:var(--ink);font:600 15px/1.2 Figtree,system-ui,sans-serif;cursor:pointer}
+.gex select{max-width:70vw}
+.gbtn:hover,.gex select:hover{border-color:#e8531d}
 .sa-learn table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
 .sa-learn td{padding:6px 8px;border-bottom:1px solid var(--sa-line);vertical-align:top}
 .sa-learn td:first-child{white-space:nowrap;font-weight:600}
@@ -32,6 +38,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
     <h1>Graphing Calculator</h1>
     <p>Graph functions, equations, parametric and polar curves, inequalities and points. Add sliders to see how each number changes the graph, and click a curve to see its zeros, maxima and minima.</p>
   </header>
+  <div class="gbar">
+    <label class="gex">Examples<select id="examples" aria-label="Load an example"><option value="">Choose an example…</option></select></label>
+    <span class="gsp"></span>
+    <button type="button" class="gbtn" id="share">Share link</button>
+    <button type="button" class="gbtn" id="image">Save image</button>
+  </div>
   <div id="graph"></div>
   <p class="msg" id="msg" aria-live="polite"></p>
 </main>
@@ -40,14 +52,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
   <div>
     <h2>How to use this tool</h2>
     <ol>
-      <li>Type in the list on the left (below the graph on a phone). Each line is drawn in its own colour. Press <b>Enter</b> for a new line.</li>
+      <li>Type in the list on the left (below the graph on a phone). Each line is drawn in its own colour. Press <b>Enter</b> for a new line, or use <b>+</b> to add an expression, a table or a note.</li>
+      <li>The <b>gear</b> at the top of the list switches to edit mode: make a table from a function, copy a line, set a slider's limits and step, and click a coloured circle to change its colour or make the line dashed. Press <b>Done</b> when finished. ↶ and ↷ undo and redo.</li>
       <li>Drag the graph to move around; scroll, pinch or use + and − to zoom; ⌂ goes back to the start.</li>
       <li>Hover over a curve (or tap it) to read coordinates. Click a curve to mark its zeros, maxima, minima, y-intercept and where it meets other curves.</li>
       <li>Use a letter such as <code>a</code> in an equation and press <b>Add slider</b>. Drag the slider, or press ▶ to animate it.</li>
       <li>Click a coloured circle to hide or show that graph. <b>Examples</b> loads ready-made graphs.</li>
-      <li><b>+ Table</b> adds a table of points; type x and y values, or type a formula such as <code>x^2</code> at the top of the second column. Under any function, <b>Make a table</b> builds its table of values for you.</li>
-      <li>⚙ opens the settings: the viewing window (x min, x max, x step, y min, y max, y step), Cartesian or polar grid, radians or degrees, and the equation editor.</li>
-      <li>The equation editor turns what you type into real math: type <code>/</code> for a fraction, <code>^</code> for a power, <code>sqrt</code> for √, <code>pi</code> for π and <code>theta</code> for θ. On a phone or tablet a math keyboard appears. Switch it off in ⚙ to type plain text.</li>
+      <li>A <b>table</b> takes points you type, or a formula such as <code>x^2</code> at the top of its second column. In edit mode, the table button beside a function builds its table of values for you.</li>
+      <li>The <b>wrench</b> on the graph opens the graph settings: the viewing window (x min, x max, x step, y min, y max, y step), Cartesian or polar grid, radians or degrees, and the equation editor. The button under it shows the graph <b>full screen</b>; « hides the list.</li>
+      <li>The equation editor turns what you type into real math: <code>/</code> for a fraction, <code>^</code> for a power, <code>sqrt</code> for √, <code>pi</code> for π, <code>theta</code> for θ, <code>int</code> for ∫ and <code>sum</code> for Σ. On a phone or tablet a math keyboard appears. Switch it off in the graph settings to type plain text.</li>
       <li><b>Share link</b> copies a link to exactly this graph, to send to a student or teacher. <b>Save image</b> downloads a picture.</li>
     </ol>
   </div>
@@ -65,7 +78,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
       <tr><td>Your own functions</td><td><code>f(x) = x^3 − 3x</code>, then <code>y = f′(x)</code> (type <code>f'(x)</code>) or <code>y = f(x − 2)</code></td></tr>
       <tr><td>Pieces</td><td><code>y = {x &lt; 1: x + 1, (x − 3)^2}</code></td></tr>
       <tr><td>Restricted domain</td><td><code>f(x) = x^2, {x &gt; 0}</code>, <code>y = x^2 {0 ≤ x ≤ 2}</code>, <code>y = √(9 − x^2) {y &gt; 1}</code></td></tr>
-      <tr><td>Tables</td><td><b>+ Table</b>, or <b>Make a table</b> under a function</td></tr>
+      <tr><td>Derivatives</td><td><code>d/dx(x^3)</code>, <code>y = d/dx sin x</code>, <code>y = f'(x)</code></td></tr>
+      <tr><td>Integrals</td><td>∫ from 0 to 1 of x² dx in the editor, or <code>int(0, 1, x^2)</code>; <code>y = int(0, x, t^2, t)</code> draws the area function</td></tr>
+      <tr><td>Sums and products</td><td>Σ from n = 1 to 10 of n², or <code>sum(n, 1, 10, n^2)</code>; <code>prod(k, 1, 5, k)</code></td></tr>
+      <tr><td>Counting</td><td><code>5!</code>, <code>nCr(5, 2)</code>, <code>nPr(5, 2)</code>, <code>gcd(12, 18)</code>, <code>lcm(4, 6)</code></td></tr>
+      <tr><td>Notes and tables</td><td><b>+</b> → Note or Table</td></tr>
       <tr><td>Degrees</td><td>⚙ → Angles → Degrees, then <code>y = sin x</code> repeats every 360</td></tr>
       <tr><td>Numbers</td><td><code>sin(π/6) + 2</code> shows its value</td></tr>
     </table>
@@ -98,6 +115,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
     { name: "Table of values from a function", expressions: ["y = x^2 - 2", { table: { x: ["-2", "-1", "0", "1", "2"], y: [], formula: "x^2 - 2" } }], view: { xmin: -5, xmax: 5, ymin: -4, ymax: 5 } },
     { name: "Data table with lines", expressions: [{ table: { x: ["0", "1", "2", "3", "4", "5"], y: ["1", "1.8", "3.2", "5.1", "8", "12.5"], formula: "", lines: true } }, "y = e^(x/2)"], view: { xmin: -1, xmax: 7, ymin: -1, ymax: 14 } },
     { name: "Polar grid: roses", expressions: ["r = 4sin(2θ)", "r = 3"], view: { xmin: -6, xmax: 6, ymin: -5, ymax: 5 }, settings: { grid: "polar" } },
+    { name: "Derivative and integral", expressions: ["f(x) = sin x", "y = d/dx(f(x))", "y = int(0, x, f(t), t)"], view: { xmin: -7, xmax: 7, ymin: -3, ymax: 3 } },
+    { name: "Epsilon–delta: the definition of a limit", expressions: ["f(x) = 2x", "a = 1.4", "f(a)", { text: "d = 0.173", sliderMin: 0, sliderMax: 0.2, sliderStep: 0.0005 }, "E = 2d", { note: "The blue point is the target of the limit at x = a. Epsilon (E) is the distance from f(a) to each blue line; delta (d) is the distance from a to each red line. Make d smaller and watch E shrink." }, { text: "(a, f(a))", color: "#2d70b3" }, { text: "f(a) - E < y < f(a) + E", color: "#2d70b3" }, { text: "a - d < x < a + d", color: "#c74440" }], view: { xmin: -1, xmax: 4, ymin: -1, ymax: 5 } },
+    { name: "Taylor polynomials of e^x", expressions: ["y = e^x", "n = 3", "y = sum(k, 0, n, x^k/k!)"], view: { xmin: -5, xmax: 4, ymin: -2, ymax: 12 } },
     { name: "Degree mode: y = sin x", expressions: ["y = 2sin x", "y = cos x"], view: { xmin: -360, xmax: 360, ymin: -3, ymax: 3 }, settings: { angle: "deg", square: false, xstep: 90, ystep: 1 } }
   ];
   var msg = document.getElementById("msg");
@@ -114,18 +134,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
 
   var saveTimer = 0;
   var graph = SatyaGraph.create(document.getElementById("graph"), {
-    expressions: start.expressions, view: start.view, settings: start.settings, examples: EXAMPLES, ariaLabel: "Graph of your expressions", mathInput: true,
-    toolbar: [
-      { label: "Share link", title: "Copy a link to this graph", onClick: function (g) {
-        var url = location.origin + location.pathname + "#g=" + encode(compact(g.getState()));
-        try { history.replaceState(null, "", url); } catch (e) {}
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { say("Link copied. Anyone who opens it sees this graph."); }, function () { say("Copy the link from the address bar."); });
-        else say("Copy the link from the address bar.");
-      } },
-      { label: "Save image", title: "Download a picture of the graph", onClick: function (g) {
-        var a = document.createElement("a"); a.href = g.toPNG(); a.download = "satya-academy-graph.png"; document.body.appendChild(a); a.click(); a.remove();
-      } }
-    ],
+    expressions: start.expressions, view: start.view, settings: start.settings, ariaLabel: "Graph of your expressions", mathInput: true,
     onChange: function (state) {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(function () { try { localStorage.setItem("sa-graph.v1", JSON.stringify(compact(state))); } catch (e) {} }, 400);
@@ -133,6 +142,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
   });
   graph.on("view", function () { clearTimeout(saveTimer); saveTimer = setTimeout(function () { try { localStorage.setItem("sa-graph.v1", JSON.stringify(compact(graph.getState()))); } catch (e) {} }, 600); });
   if (from === "link") say("Showing the graph from your link.");
+  var sel = document.getElementById("examples");
+  EXAMPLES.forEach(function (ex, i) { var op = document.createElement("option"); op.value = String(i); op.textContent = ex.name; sel.appendChild(op); });
+  sel.addEventListener("change", function () {
+    var ex = EXAMPLES[+sel.value]; sel.value = ""; if (!ex) return;
+    graph.setState({ expressions: ex.expressions, view: ex.view, settings: Object.assign({ grid: "cartesian", angle: "rad", xstep: null, ystep: null, square: true, labels: true, editor: graph.getSettings().editor }, ex.settings || {}) });
+  });
+  document.getElementById("share").addEventListener("click", function () {
+    var url = location.origin + location.pathname + "#g=" + encode(compact(graph.getState()));
+    try { history.replaceState(null, "", url); } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { say("Link copied. Anyone who opens it sees this graph."); }, function () { say("Copy the link from the address bar."); });
+    else say("Copy the link from the address bar.");
+  });
+  document.getElementById("image").addEventListener("click", function () {
+    var a = document.createElement("a"); a.href = graph.toPNG(); a.download = "satya-academy-graph.png"; document.body.appendChild(a); a.click(); a.remove();
+  });
   window.satyaGraph = graph;
 })();
 </script>

@@ -24,17 +24,33 @@ so students learn one way of typing math and see the same graph everywhere.
 | Piecewise | `y = {x < 1: x + 1, (x - 3)^2}`, `y = {x < 0: -x, 0 <= x <= 2: x^2, 4}` |
 | Restriction | `f(x) = x^2, {x > 0}` (the comma is optional), `y = x^2 {0 <= x <= 2}`, `y = x^2 {y < 4}`. A restriction on `f(x) = …` stays with f wherever f is used. |
 | Table | **+ Table**, or **Make a table** under a function. The second column takes values or a formula in x. |
-| Number | `sin(π/6) + 2` shows `= 2.5` |
+| Number | `sin(π/6) + 2` shows `= 5/2`; values show as simple fractions when they are one (denominator up to 100), otherwise as decimals |
+| Derivative | `d/dx (x^2)`, `y = d/dx sin x`, `d^2/dx^2 (x^3)`, `f'(x)` |
+| Integral | `int(0, x, t^2, t)` (from, to, body, variable), `int(0, inf, e^-t, t)`; in the editor type `int` for ∫ with limits |
+| Sum and product | `sum(n, 1, 10, n^2)`, `prod(k, 1, 5, k)`; in the editor type `sum` for Σ |
+| Counting | `5!`, `nCr(5, 2)`, `nPr(5, 2)`, `gcd(12, 18)`, `lcm(4, 6)` |
+| Greek letters | `alpha`, `beta`, … `omega` are variables like `a`; `inf` or `∞` is infinity |
+| Note | **+ → Note**: words for students, not math |
 
 Implied multiplication works (`2x`, `xy`, `2(x+1)`, `(x+1)(x-1)`, `pix`), functions work without
 brackets (`sin x`, `sin 2x`, `sin^2 x`, `sin^-1 x`), and `²`, `³`, `π`, `θ`, `√`, `≤`, `≥`, `−` can be typed directly.
 With the equation editor on, students type real math: `/` makes a fraction, `^` a power, `sqrt` a √, `pi` π and `theta` θ,
-and phones and tablets show a math keyboard. The engine reads what the editor gives back through `SatyaGraph.fromEditor`.
-`asin` means a·sin (as in Desmos); use `arcsin` or `sin^-1` for the inverse.
+and phones and tablets show a math keyboard. The engine reads the editor's LaTeX with `SatyaGraph.fromLatex` (fractions, d/dx, ∫ and Σ with limits, binom, nth roots, floor and ceiling).
+Capital and small letters are different variables (`E` is not `e`); words such as `nCr` and `sin` match in any case.
+Pages put their own Examples menu, Share link and Save image buttons above the graph (see the Graphing Calculator page);
+the engine no longer draws them. `asin` means a·sin (as in Desmos); use `arcsin` or `sin^-1` for the inverse.
 
 Functions: sin, cos, tan, sec, csc, cot, arcsin, arccos, arctan arcsec, arccsc, arccot,
 sinh, cosh, tanh, exp, ln, log, log(b, x), sqrt, cbrt, nthroot(x, n), abs, floor, ceil, round, sign,
-min, max, mod. Constants: pi, e, tau.
+min, max, mod, nCr, nPr, gcd, lcm, factorial (`!`). Constants: pi, e, tau, inf.
+
+## The list (like Desmos)
+
+The list stays simple: **+** (Expression, Table or Note), undo, redo, the math keyboard, **⚙** and **«** to hide the list.
+The ⚙ turns on edit mode, where each line gets: make a table (functions), copy, delete, a colour and line style
+(solid, dashed, dotted; click the coloured circle), and slider limits `min ≤ a ≤ max` with a **Step**. Edit mode also has
+**Delete all** and **Done**. The graph's own buttons are the **wrench** (window, grid, steps, degrees or radians, editor
+on or off), **full screen**, zoom in and out, and ⌂. Undo and redo cover every change, up to 100 steps.
 
 ## Using it in a tool
 
@@ -55,15 +71,13 @@ min, max, mod. Constants: pi, e, tau.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `expressions` | `[]` | Strings, `{ text, color, hidden, range: {min, max}, sliderMin, sliderMax }`, or a table `{ table: { x: ["1","2"], y: ["3","5"], formula: "", lines: false } }` (`formula` such as `"x^2"` fills the second column) |
+| `expressions` | `[]` | Strings, `{ text, color, hidden, style: "solid"/"dashed"/"dotted", range: {min, max}, sliderMin, sliderMax, sliderStep }`, a note `{ note: "words" }`, or a table `{ table: { x: ["1","2"], y: ["3","5"], formula: "", lines: false } }` (`formula` such as `"x^2"` fills the second column) |
 | `settings` | Cartesian, radians | `{ grid: "cartesian"/"polar"/"none", angle: "rad"/"deg", xstep, ystep, labels, square, editor }` |
 | `mathInput` | `false` | Use the equation editor in the list. Load `/tools/lib/vendor/mathlive/mathlive.min.js` first and set `MathfieldElement.fontsDirectory = "/tools/lib/vendor/mathlive/fonts"` |
 | `view` | x from −10 to 10 | `{ xmin, xmax, ymin, ymax }`; ⌂ returns here |
 | `panel` | `true` | Show the expression list |
 | `square` | `true` | Same scale on both axes; `false` fits both ranges exactly |
 | `pan`, `zoom`, `trace`, `pois`, `zoomButtons`, `labels` | `true` | Turn features off |
-| `examples` | none | `[{ name, expressions, view }]` for the Examples menu |
-| `toolbar` | none | Extra buttons: `[{ label, title, onClick(graph, button) }]` |
 | `onChange` | none | Called with the state after every edit |
 
 ### What the returned graph can do
@@ -75,7 +89,8 @@ min, max, mod. Constants: pi, e, tau.
 | `setExpressions(list)` | Replace all lines |
 | `setVariable("a", 3)`, `getVariable("a")` | Move a slider, read its value |
 | `setView(v)`, `getView()` | Move the window |
-| `setSettings({ grid, angle, xstep, ystep, labels, square })`, `getSettings()`, `openSettings()` | Grid, degrees or radians, grid steps; open the ⚙ box |
+| `setSettings({ grid, angle, xstep, ystep, labels, square })`, `getSettings()`, `openSettings()` | Grid, degrees or radians, grid steps; open the wrench box |
+| `setEditing(true/false)`, `toggleFullscreen()`, `undo()`, `redo()` | Edit mode (the ⚙), full screen, history |
 | `toPx(x, y)`, `toWorld(X, Y)` | Convert between graph and screen coordinates |
 | `addLayer((ctx, graph) => { … })` → remove function | Draw your own things on top, such as Riemann rectangles or a moving point |
 | `on("click" | "pointer" | "view" | "change" | "draw", fn)` | Listen for the student |
@@ -86,7 +101,7 @@ min, max, mod. Constants: pi, e, tau.
 ### Without a graph
 
 `SatyaGraph.parse(text)`, `SatyaGraph.classify(tree)`, `SatyaGraph.evaluate("2pi")`,
-`SatyaGraph.format(3.14159)`, `SatyaGraph.toText(text)`, `SatyaGraph.toLatex(text)`, `SatyaGraph.fromEditor(ascii)`
+`SatyaGraph.format(3.14159)`, `SatyaGraph.toText(text)`, `SatyaGraph.toLatex(text)`, `SatyaGraph.fromLatex(latex)`
 and `new SatyaGraph.Model()` (set `model.angle = "deg"` for degrees) work on their own (also in Node),
 for tools that only need to read or work out math.
 
