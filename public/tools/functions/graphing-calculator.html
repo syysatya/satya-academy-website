@@ -45,6 +45,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
       <li>Hover over a curve (or tap it) to read coordinates. Click a curve to mark its zeros, maxima, minima, y-intercept and where it meets other curves.</li>
       <li>Use a letter such as <code>a</code> in an equation and press <b>Add slider</b>. Drag the slider, or press ▶ to animate it.</li>
       <li>Click a coloured circle to hide or show that graph. <b>Examples</b> loads ready-made graphs.</li>
+      <li><b>+ Table</b> adds a table of points; type x and y values, or type a formula such as <code>x^2</code> at the top of the second column. Under any function, <b>Make a table</b> builds its table of values for you.</li>
+      <li>⚙ opens the settings: the viewing window (x min, x max, x step, y min, y max, y step), Cartesian or polar grid, radians or degrees, and the equation editor.</li>
+      <li>The equation editor turns what you type into real math: type <code>/</code> for a fraction, <code>^</code> for a power, <code>sqrt</code> for √, <code>pi</code> for π and <code>theta</code> for θ. On a phone or tablet a math keyboard appears. Switch it off in ⚙ to type plain text.</li>
       <li><b>Share link</b> copies a link to exactly this graph, to send to a student or teacher. <b>Save image</b> downloads a picture.</li>
     </ol>
   </div>
@@ -60,7 +63,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
       <tr><td>Inequalities</td><td><code>y &gt; x^2 − 4</code>, <code>x ≤ 3</code>, <code>x^2 + y^2 &lt; 9</code></td></tr>
       <tr><td>Sliders</td><td><code>a = 2</code>, then <code>y = a sin x</code></td></tr>
       <tr><td>Your own functions</td><td><code>f(x) = x^3 − 3x</code>, then <code>y = f′(x)</code> (type <code>f'(x)</code>) or <code>y = f(x − 2)</code></td></tr>
-      <tr><td>Pieces</td><td><code>y = {x &lt; 1: x + 1, (x − 3)^2}</code>; limit a graph with <code>y = x^2 {0 ≤ x ≤ 2}</code></td></tr>
+      <tr><td>Pieces</td><td><code>y = {x &lt; 1: x + 1, (x − 3)^2}</code></td></tr>
+      <tr><td>Restricted domain</td><td><code>f(x) = x^2, {x &gt; 0}</code>, <code>y = x^2 {0 ≤ x ≤ 2}</code>, <code>y = √(9 − x^2) {y &gt; 1}</code></td></tr>
+      <tr><td>Tables</td><td><b>+ Table</b>, or <b>Make a table</b> under a function</td></tr>
+      <tr><td>Degrees</td><td>⚙ → Angles → Degrees, then <code>y = sin x</code> repeats every 360</td></tr>
       <tr><td>Numbers</td><td><code>sin(π/6) + 2</code> shows its value</td></tr>
     </table>
     <p>Functions you can use: sin, cos, tan, sec, csc, cot, arcsin (or sin^-1), arccos, arctan, sinh, cosh, tanh, exp, ln, log (base 10), log(b, x), sqrt, cbrt, nthroot(x, n), abs, floor, ceil, round, sign, min, max, mod. Constants π (pi), e and τ (tau).</p>
@@ -69,6 +75,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
 <section class="sa-related" id="sa-related" data-tool="graphing-calculator" hidden></section>
 <footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
 
+<script src="/tools/lib/vendor/mathlive/mathlive.min.js"></script>
+<script>if (window.MathfieldElement) { MathfieldElement.fontsDirectory = "/tools/lib/vendor/mathlive/fonts"; MathfieldElement.soundsDirectory = null; }</script>
 <script src="/tools/lib/satya-graph.js"></script>
 <script>
 (function () {
@@ -85,14 +93,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
     { name: "Inequalities", expressions: ["y > x^2 - 4", "y < 3 - x"], view: { xmin: -7, xmax: 7, ymin: -6, ymax: 8 } },
     { name: "A function and its derivative", expressions: ["f(x) = x^3 - 3x", "y = f'(x)"], view: { xmin: -4, xmax: 4, ymin: -5, ymax: 5 } },
     { name: "Asymptotes and a hole", expressions: ["y = 1/(x - 2) + 1", "y = (x^2 - 4)/(x - 2)"], view: { xmin: -6, xmax: 8, ymin: -6, ymax: 8 } },
-    { name: "Tangent line with a slider", expressions: ["f(x) = x^2/2 - 2", "a = 1", "y = f'(a)(x - a) + f(a)", "(a, f(a))"], view: { xmin: -6, xmax: 6, ymin: -5, ymax: 6 } }
+    { name: "Tangent line with a slider", expressions: ["f(x) = x^2/2 - 2", "a = 1", "y = f'(a)(x - a) + f(a)", "(a, f(a))"], view: { xmin: -6, xmax: 6, ymin: -5, ymax: 6 } },
+    { name: "Restricted domains", expressions: ["f(x) = x^2, {x >= 0}", "y = sqrt(x)", "y = x {0 <= x <= 4}"], view: { xmin: -2, xmax: 6, ymin: -2, ymax: 6 } },
+    { name: "Table of values from a function", expressions: ["y = x^2 - 2", { table: { x: ["-2", "-1", "0", "1", "2"], y: [], formula: "x^2 - 2" } }], view: { xmin: -5, xmax: 5, ymin: -4, ymax: 5 } },
+    { name: "Data table with lines", expressions: [{ table: { x: ["0", "1", "2", "3", "4", "5"], y: ["1", "1.8", "3.2", "5.1", "8", "12.5"], formula: "", lines: true } }, "y = e^(x/2)"], view: { xmin: -1, xmax: 7, ymin: -1, ymax: 14 } },
+    { name: "Polar grid: roses", expressions: ["r = 4sin(2θ)", "r = 3"], view: { xmin: -6, xmax: 6, ymin: -5, ymax: 5 }, settings: { grid: "polar" } },
+    { name: "Degree mode: y = sin x", expressions: ["y = 2sin x", "y = cos x"], view: { xmin: -360, xmax: 360, ymin: -3, ymax: 3 }, settings: { angle: "deg", square: false, xstep: 90, ystep: 1 } }
   ];
   var msg = document.getElementById("msg");
   function say(t) { msg.textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { msg.textContent = ""; }, 5000); }
   function encode(state) { return btoa(unescape(encodeURIComponent(JSON.stringify(state)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function decode(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
   function round(v) { return Math.round(v * 1000) / 1000; }
-  function compact(state) { var v = state.view; return { expressions: state.expressions, view: { xmin: round(v.xmin), xmax: round(v.xmax), ymin: round(v.ymin), ymax: round(v.ymax) } }; }
+  function compact(state) { var v = state.view; return { expressions: state.expressions, settings: state.settings, view: { xmin: round(v.xmin), xmax: round(v.xmax), ymin: round(v.ymin), ymax: round(v.ymax) } }; }
 
   var start = { expressions: EXAMPLES[0].expressions.concat([""]), view: EXAMPLES[0].view }, from = "";
   var m = /[#&]g=([^&]+)/.exec(location.hash);
@@ -101,7 +114,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
 
   var saveTimer = 0;
   var graph = SatyaGraph.create(document.getElementById("graph"), {
-    expressions: start.expressions, view: start.view, examples: EXAMPLES, ariaLabel: "Graph of your expressions",
+    expressions: start.expressions, view: start.view, settings: start.settings, examples: EXAMPLES, ariaLabel: "Graph of your expressions", mathInput: true,
     toolbar: [
       { label: "Share link", title: "Copy a link to this graph", onClick: function (g) {
         var url = location.origin + location.pathname + "#g=" + encode(compact(g.getState()));

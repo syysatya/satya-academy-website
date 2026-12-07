@@ -45,3 +45,40 @@
   .sg.sg-with-panel .sg-plot{order:-1;border-bottom:1px solid var(--sg-line)}
   .sg-panel{border-right:0;max-height:none}
 }
+/* settings box */
+.sg-settings{position:absolute;top:10px;right:60px;width:min(320px,calc(100% - 70px));max-height:calc(100% - 20px);overflow:auto;background:var(--sg-bg);border:1px solid var(--sg-line);border-radius:14px;box-shadow:0 12px 32px rgba(7,27,54,.18);padding:12px 14px 14px;z-index:3;font-size:14px}
+.sg-settings[hidden]{display:none}
+.sg-set-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sg-set-head .sg-del{margin:0}
+.sg-set-row{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:8px;margin:8px 0}
+.sg-set-label{color:var(--sg-soft);font-size:13px;font-weight:600}
+.sg-seg{display:flex;border:1px solid var(--sg-line);border-radius:10px;overflow:hidden}
+.sg-seg button{flex:1 1 auto;min-height:34px;border:0;border-right:1px solid var(--sg-line);background:var(--sg-bg);color:var(--sg-ink);font:600 13px/1.2 Figtree,system-ui,sans-serif;cursor:pointer;padding:4px 5px;white-space:nowrap}
+@media(max-width:420px){.sg-seg button{font-size:12px;padding:4px 3px}.sg-set-row{grid-template-columns:52px minmax(0,1fr)}}
+.sg-seg button:last-child{border-right:0}
+.sg-seg button[aria-pressed=true]{background:var(--sg-ink);color:var(--sg-bg)}
+.sg-win{display:grid;grid-template-columns:22px repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin:12px 0 8px}
+.sg-win .sg-num{width:100%}
+.sg-check{display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--sg-ink);font-size:14px;cursor:pointer}
+.sg-check input{width:18px;height:18px;accent-color:var(--sg-focus)}
+/* tables */
+.sg-tlabel{display:block;font:600 15px/1.3 Figtree,system-ui,sans-serif;color:var(--sg-soft);padding:6px 2px 4px}
+.sg-table{border:1px solid var(--sg-line);border-radius:10px;overflow:hidden;margin:2px 0 6px}
+.sg-trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--sg-line)}
+.sg-tbody .sg-trow:last-child{border-bottom:0}
+.sg-thead{background:var(--sg-panel)}
+.sg-th{padding:6px 8px;font-weight:700;border-right:1px solid var(--sg-line)}
+.sg-tcell{min-height:32px;padding:5px 8px;border:0;border-right:1px solid var(--sg-line);background:transparent;color:var(--sg-ink);font:15px/1.3 Figtree,system-ui,sans-serif;width:100%;font-variant-numeric:tabular-nums}
+.sg-trow>:last-child{border-right:0}
+.sg-tformula{font-weight:700}
+.sg-tcomp{color:var(--sg-soft);display:flex;align-items:center}
+.sg-tcell.sg-bad{background:rgba(198,40,40,.08);color:var(--sg-err)}
+.sg-tlines{padding:6px 8px;margin:0;border-top:1px solid var(--sg-line);font-size:13px}
+.sg-tablechip{display:none}
+.sg-row:hover .sg-tablechip,.sg-row:focus-within .sg-tablechip{display:inline-block}
+@media(hover:none){.sg-tablechip{display:inline-block}}
+/* equation editor */
+math-field.sg-math{display:block;width:100%;min-height:38px;border:0;background:transparent;color:var(--sg-ink);font-size:20px;padding:4px 2px;--caret-color:var(--sg-focus);--selection-background-color:rgba(232,83,29,.18);--contains-highlight-background-color:transparent;--smart-fence-color:var(--sg-soft);outline:none}
+math-field.sg-math::part(menu-toggle){display:none}
+math-field.sg-math::part(virtual-keyboard-toggle){color:var(--sg-soft)}
+math-field.sg-math:focus-within{outline:none}
