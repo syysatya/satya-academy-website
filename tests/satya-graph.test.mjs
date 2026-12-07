@@ -201,3 +201,98 @@ test("tables: typed values, calculations and formulas", () => {
   const t4 = new SG.Model(); t4.add("f(x) = x + 1"); const tf = t4.add("", { table: { x: ["1", "2"], y: [], formula: "f(x)" } }); t4.analyze();
   assert.deepEqual(tf.points, [[1, 2], [2, 3]]);
 });
+
+const val = (text, extra = []) => { const it = one(text, extra); assert.equal(it.error, null, `${text}: ${it.error}`); return it.value; };
+
+test("derivatives, integrals, sums, products, factorials", () => {
+  near(at("y = d/dx(x^3)", 2), 12, 1e-6);
+  near(at("y = d/dx sin x", 1), Math.cos(1), 1e-6);
+  near(at("d/dx(x)", 5), 1, 1e-6);
+  near(at("y = d^2/dx^2(x^3)", 2), 12, 1e-3);
+  near(at("y = d/dx(f(x))", 3, ["f(x) = x^2"]), 6, 1e-6);
+  near(val("int(0, 1, x^2)"), 1 / 3, 1e-9);
+  near(at("y = int(0, x, t^2, t)", 3), 9, 1e-8);
+  near(val("int(1, inf, 1/x^2)"), 1, 1e-6);
+  near(val("int(-inf, inf, e^(-x^2))"), Math.sqrt(Math.PI), 1e-6);
+  near(val("int(0, pi, sin x)"), 2, 1e-9);
+  near(val("sum(n, 1, 10, n^2)"), 385);
+  near(val("prod(k, 1, 5, k)"), 120);
+  near(at("y = sum(n, 0, 6, x^n/n!)", 1), Math.E, 1e-3);
+  near(val("5!"), 120);
+  near(val("0.5!"), Math.sqrt(Math.PI) / 2, 1e-9);
+  near(val("3!!"), 720);
+  near(val("nCr(5, 2)"), 10); near(val("nPr(5, 2)"), 20);
+  near(val("gcd(12, 18)"), 6); near(val("lcm(4, 6)"), 12);
+  near(val("2 alpha", ["alpha = 3"]), 6);
+  assert.equal(one("y = int(0, x, t^2, t)").kind, "explicit");
+  assert.equal(one("sum(n, 1, 10, n^2)").kind, "value");
+});
+
+test("what the equation editor holds (LaTeX) is read correctly", () => {
+  const L = (latex, x, expected, extra = [], tol = 1e-6) => {
+    const text = SG.fromLatex(latex);
+    const it = one(text, extra);
+    assert.equal(it.error, null, `${latex} -> ${text}: ${it.error}`);
+    const v = it.kind === "value" ? it.value : it.evalFns.f({ x, y: NaN });
+    near(v, expected, tol);
+  };
+  L("\\frac{d}{dx}\\left(x\\right)", 3, 1);
+  L("\\frac{d}{dx}x^2", 3, 6);
+  L("y=\\frac{d}{dx}\\left(x^3-2x\\right)", 2, 10);
+  L("\\frac{d^2}{dx^2}\\left(x^3\\right)", 2, 12, [], 1e-3);
+  L("\\int_0^1x^2dx", 0, 1 / 3);
+  L("y=\\int_{0}^{x}t^{2}dt", 3, 9);
+  L("\\int_{-1}^{2}\\sin\\left(x\\right)\\,dx", 0, Math.cos(-1) - Math.cos(2));
+  L("\\int_1^{\\infty}\\frac{1}{x^2}dx", 0, 1);
+  L("\\sum_{n=1}^{10}n^2", 0, 385);
+  L("\\sum_{n=1}^{5}\\frac{1}{n}", 0, 1 + 1 / 2 + 1 / 3 + 1 / 4 + 1 / 5);
+  L("\\prod_{k=1}^{5}k", 0, 120);
+  L("5!", 0, 120);
+  L("\\binom{5}{2}", 0, 10);
+  L("\\operatorname{nCr}\\left(5,2\\right)", 0, 10);
+  L("\\operatorname{mod}\\left(7,3\\right)", 0, 1);
+  L("\\operatorname{lcm}\\left(4,6\\right)", 0, 12);
+  L("\\gcd\\left(12,18\\right)", 0, 6);
+  L("y=\\left\\lfloor x\\right\\rfloor", 2.7, 2);
+  L("y=\\left\\lceil x\\right\\rceil", 2.2, 3);
+  L("y=\\log_{10}\\left(x\\right)", 100, 2);
+  L("y=\\log_2\\left(x\\right)", 8, 3);
+  L("y=\\sqrt[3]{x}", 27, 3);
+  L("y=e^{-x^2}", 1, Math.exp(-1));
+  L("y=\\frac{1}{1+e^{-x}}", 0, 0.5);
+  L("y=\\left|x\\right|", -3, 3);
+  L("y=\\tan^{-1}\\left(x\\right)", 1, Math.PI / 4);
+  L("y=\\sin^2x+\\cos^2x", 0.7, 1);
+  L("y=x^{\\frac{1}{2}}", 9, 3);
+  L("y=\\frac{x^2}{4}+1", 2, 2);
+  L("y=f^{\\prime\\prime}\\left(x\\right)", 2, 12, ["f(x)=x^3"], 1e-3);
+  L("y=x\\cdot2", 3, 6);
+  L("y=2\\times x", 3, 6);
+  L("y=\\pi x^2", 1, Math.PI);
+  L("y=\\alpha x", 2, 6, ["alpha = 3"]);
+  L("f\\left(x\\right)=x^2,\\ \\left\\{x>0\\right\\}", 2, 4);
+  assert.ok(Number.isNaN(one(SG.fromLatex("f\\left(x\\right)=x^2,\\ \\left\\{x>0\\right\\}")).evalFns.f({ x: -2, y: NaN })));
+  assert.equal(one(SG.fromLatex("\\left(\\cos t,\\sin t\\right)")).kind, "parametric");
+  assert.equal(one(SG.fromLatex("r=\\cos\\left(3\\theta\\right)")).kind, "polar");
+  assert.equal(one(SG.fromLatex("x^2+y^2\\le9")).kind, "region");
+  assert.throws(() => SG.fromLatex("\\lim_{x\\to0}\\frac{\\sin x}{x}"), /Limits/);
+});
+
+test("the LaTeX writer and reader agree", () => {
+  const samples = ["y = x^2 - 3x + 2", "y = 2(x + 1)^3", "y = sin^2 x + cos(2x)", "y = |x - 2| / (x + 1)", "y = e^(-x^2/2)", "y = nthroot(x, 3)",
+    "y = log(2, x)", "y = {x < 1: x + 1, (x - 3)^2 - 2}", "y = x^2 {0 <= x <= 2}", "y = d/dx(x^3)", "y = int(0, x, t^2, t)", "y = sum(n, 0, 5, x^n/n!)",
+    "y = floor(x) + ceil(x)", "y = nCr(6, 2) x", "y = 3!"];
+  for (const s of samples) {
+    const back = SG.fromLatex(SG.toLatex(s));
+    for (const x of [-1.5, 0.5, 1.3, 2.7]) {
+      const a = at(s, x), b = at(back, x);
+      if (Number.isNaN(a)) assert.ok(Number.isNaN(b), `${s} -> ${back} at ${x}`); else near(b, a, 1e-6);
+    }
+  }
+});
+
+test("capital letters are their own variables", () => {
+  near(val("E + 1", ["E = 2"]), 3);
+  near(val("e"), Math.E);
+  assert.equal(one("E = 2d", ["d = 1"]).kind, "define");
+});

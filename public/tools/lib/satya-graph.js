@@ -19,27 +19,43 @@
     arcsec: function (v) { return Math.acos(1 / v); }, arccsc: function (v) { return Math.asin(1 / v); }, arccot: function (v) { return Math.PI / 2 - Math.atan(v); },
     sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
     exp: Math.exp, ln: Math.log, log: Math.log10, sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs,
-    floor: Math.floor, ceil: Math.ceil, round: Math.round, sign: Math.sign, sgn: Math.sign
+    floor: Math.floor, ceil: Math.ceil, round: Math.round, sign: Math.sign, sgn: Math.sign,
+    factorial: function (v) { return gamma(v + 1); }
   };
+  function gamma(z) {
+    if (Math.round(z) === z) { if (z <= 0) return NaN; if (z > 171) return Infinity; var r = 1; for (var i = 2; i < z; i++) r *= i; return r; }
+    if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * gamma(1 - z));
+    var g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    z -= 1; var x = c[0]; for (var k = 1; k < g + 2; k++) x += c[k] / (z + k);
+    var t = z + g + 0.5; return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+  }
+  function intOk(v) { return Math.abs(v - Math.round(v)) < 1e-9; }
+  function gcd2(a, b) { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) { var t = b; b = a % b; a = t; } return a; }
   var FN2 = {
     min: function (a, b) { return Math.min(a, b); }, max: function (a, b) { return Math.max(a, b); },
     mod: function (a, b) { return ((a % b) + b) % b; },
     nthroot: function (x, n) { return x < 0 && Math.round(n) === n && n % 2 === 1 ? -Math.pow(-x, 1 / n) : Math.pow(x, 1 / n); },
-    logb: function (b, x) { return Math.log(x) / Math.log(b); }
+    logb: function (b, x) { return Math.log(x) / Math.log(b); },
+    nCr: function (n, r) { if (intOk(n) && intOk(r)) { n = Math.round(n); r = Math.round(r); if (r < 0 || r > n) return 0; r = Math.min(r, n - r); var v = 1; for (var i = 1; i <= r; i++) v = v * (n - r + i) / i; return Math.round(v); } return gamma(n + 1) / (gamma(r + 1) * gamma(n - r + 1)); },
+    nPr: function (n, r) { if (intOk(n) && intOk(r)) { n = Math.round(n); r = Math.round(r); if (r < 0 || r > n) return 0; var v = 1; for (var i = 0; i < r; i++) v *= n - i; return v; } return gamma(n + 1) / gamma(n - r + 1); },
+    gcd: function (a, b) { return gcd2(a, b); },
+    lcm: function (a, b) { var g = gcd2(a, b); return g ? Math.abs(Math.round(a) * Math.round(b)) / g : 0; }
   };
   var TRIG = { sin: 1, cos: 1, tan: 1, sec: 1, csc: 1, cot: 1 }, INVTRIG = { arcsin: 1, arccos: 1, arctan: 1, arcsec: 1, arccsc: 1, arccot: 1 };
   var D2R = Math.PI / 180;
   var INVERSE = { sin: "arcsin", cos: "arccos", tan: "arctan", sec: "arcsec", csc: "arccsc", cot: "arccot" };
-  var CONST = { pi: Math.PI, e: Math.E, tau: TAU };
+  var CONST = { pi: Math.PI, e: Math.E, tau: TAU, inf: Infinity, infinity: Infinity };
+  var GREEK = ["alpha", "beta", "gamma", "delta", "epsilon", "phi", "lambda", "mu", "sigma", "omega", "rho", "kappa"];
+  var SPECIAL = { int: 1, integral: 1, sum: 1, prod: 1, root: 1 };
   var RESERVED = { x: 1, y: 1, t: 1, theta: 1, r: 1 };
-  var WORDS = Object.keys(FN1).concat(Object.keys(FN2), Object.keys(CONST), ["theta", "root"]).sort(function (a, b) { return b.length - a.length; });
+  var WORDS = Object.keys(FN1).concat(Object.keys(FN2), Object.keys(CONST), ["theta"], Object.keys(SPECIAL), GREEK).sort(function (a, b) { return b.length - a.length; });
 
   function MathError(msg) { var e = new Error(msg); e.isMath = true; return e; }
 
   function normalize(s) {
     return String(s == null ? "" : s)
       .replace(/[\u2212\u2013\u2014]/g, "-").replace(/[\u00b7\u00d7\u2219\u22c5]/g, "*").replace(/\u00f7/g, "/")
-      .replace(/\u2264/g, "<=").replace(/\u2265/g, ">=")
+      .replace(/\u2264/g, "<=").replace(/\u2265/g, ">=").replace(/\u221e/g, " inf ").replace(/\u222b/g, " int ").replace(/[\u03a3\u2211]/g, " sum ").replace(/\u220f/g, " prod ")
       .replace(/\u03b8/g, " theta ").replace(/\u03c0/g, " pi ").replace(/\u03c4/g, " tau ").replace(/\u221a/g, " sqrt ")
       .replace(/\u207b\u00b9/g, "^(-1)").replace(/\u00b2/g, "^2").replace(/\u00b3/g, "^3")
       .replace(/[\u2032\u2019]/g, "'").replace(/\u2033/g, "''")
@@ -57,12 +73,16 @@
         if (!m) throw MathError("I can't read the number near \u201c" + s.slice(i, i + 4) + "\u201d.");
         out.push({ k: "num", v: parseFloat(m[1]) }); i += m[1].length; continue;
       }
+      if (c === "d" && !/[A-Za-z]/.test(s[i - 1] || "")) {
+        var dm = /^d\s*(?:\^\s*\(?\s*([23])\s*\)?)?\s*\/\s*d\s*(theta|[A-Za-z])\s*(?:\^\s*\(?\s*[23]\s*\)?)?(?![A-Za-z])/.exec(s.slice(i));
+        if (dm) { out.push({ k: "fn", v: "deriv", dv: dm[2], n: dm[1] ? +dm[1] : 1 }); i += dm[0].length; continue; }
+      }
       if (/[A-Za-z]/.test(c)) {
         m = /^[A-Za-z]+/.exec(s.slice(i)); var run = m[0], j = 0;
         while (j < run.length) {
           var word = null;
-          for (var w = 0; w < WORDS.length; w++) if (run.substr(j, WORDS[w].length).toLowerCase() === WORDS[w]) { word = WORDS[w]; break; }
-          if (word) { out.push({ k: (word in FN1 || word in FN2 || word === "root") ? "fn" : "id", v: word }); j += word.length; }
+          for (var w = 0; w < WORDS.length; w++) { var cand = run.substr(j, WORDS[w].length); if (WORDS[w].length > 1 ? cand.toLowerCase() === WORDS[w].toLowerCase() : cand === WORDS[w]) { word = WORDS[w]; break; } }
+          if (word) { out.push({ k: (word in FN1 || word in FN2 || word in SPECIAL) ? "fn" : "id", v: word === "integral" ? "int" : word === "infinity" ? "inf" : word }); j += word.length; }
           else { out.push({ k: "id", v: run[j] }); j++; }
         }
         i += run.length;
@@ -72,7 +92,7 @@
       }
       var two = s.substr(i, 2);
       if (two === "<=" || two === ">=" || two === "**") { out.push({ k: "op", v: two === "**" ? "^" : two }); i += 2; continue; }
-      if ("+-*/^(),|{}:=<>'[]_".indexOf(c) >= 0) { out.push({ k: "op", v: c === "[" ? "(" : c === "]" ? ")" : c }); i++; continue; }
+      if ("+-*/^(),|{}:=<>'[]_!".indexOf(c) >= 0) { out.push({ k: "op", v: c === "[" ? "(" : c === "]" ? ")" : c }); i++; continue; }
       throw MathError("I can't read \u201c" + c + "\u201d.");
     }
     return out;
@@ -116,6 +136,7 @@
     }
     function power() {
       var b = primary();
+      while (isOp("!")) { p++; b = { t: "call", fn: "factorial", args: [b] }; }
       if (eat("^")) return { t: "bin", op: "^", a: b, b: unary() };
       return b;
     }
@@ -160,6 +181,23 @@
       }
       if (tk.k === "fn") {
         var name = tk.v, powAfter = null, base = null;
+        if (name === "deriv") {
+          var darg = isOp("(") ? (p++, (function () { var a0 = expr(); expect(")"); return { t: "paren", a: a0 }; })()) : (startsPrimary(peek()) ? implicitArg() : null);
+          if (!darg) throw MathError("Put what to differentiate after d/d" + show(tk.dv) + ", like d/d" + show(tk.dv) + "(x\u00b2).");
+          return { t: "deriv", v: tk.dv, n: tk.n, a: darg };
+        }
+        if (name === "int" || name === "sum" || name === "prod") {
+          expect("(", "after " + name);
+          var parts = [expr()]; while (eat(",")) parts.push(expr()); expect(")");
+          if (name === "int") {
+            if (parts.length !== 3 && parts.length !== 4) throw MathError("Write an integral as int(a, b, f(x)) or int(a, b, f(t), t).");
+            var iv = parts[3] ? parts[3] : { t: "var", name: "x" };
+            if (iv.t !== "var") throw MathError("The last input of int( ) is the variable, such as x or t.");
+            return { t: "int", v: iv.name, lo: parts[0], hi: parts[1], body: parts[2] };
+          }
+          if (parts.length !== 4 || parts[0].t !== "var") throw MathError("Write it as " + name + "(n, 1, 10, n^2): the counter, where it starts, where it stops, then the terms.");
+          return { t: "sum", op: name, v: parts[0].name, lo: parts[1], hi: parts[2], body: parts[3] };
+        }
         if (name === "root") {
           expect("(", "after root"); var nn = expr();
           if (eat(",")) { var xx = expr(); expect(")"); return { t: "call", fn: "nthroot", args: [xx, nn] }; }
@@ -169,7 +207,7 @@
         if (name === "log" && eat("_")) { base = isOp("(") ? (p++, (function () { var b0 = expr(); expect(")"); return b0; })()) : primary(); }
         if (isOp("^")) {
           p++; var ex = unary();
-          var inv = ex.t === "neg" && ex.a.t === "num" && ex.a.v === 1;
+          var ex0 = ex.t === "paren" ? ex.a : ex, inv = ex0.t === "neg" && ex0.a.t === "num" && ex0.a.v === 1;
           if (inv && INVERSE[name]) name = INVERSE[name]; else powAfter = ex;
         }
         var args;
@@ -226,6 +264,14 @@
       case "tuple": node.items.forEach(function (a) { names(a, acc); }); break;
       case "cond": node.terms.forEach(function (a) { names(a, acc); }); break;
       case "piece": node.pieces.forEach(function (pc) { names(pc.cond, acc); names(pc.val, acc); }); names(node.other, acc); break;
+      case "deriv": names(node.a, acc); acc.vars[node.v] = 1; break;
+      case "int": case "sum": {
+        names(node.lo, acc); names(node.hi, acc);
+        var inner = names(node.body, { vars: {}, applies: {} });
+        delete inner.vars[node.v];
+        Object.keys(inner.vars).forEach(function (k) { acc.vars[k] = 1; }); Object.keys(inner.applies).forEach(function (k) { acc.applies[k] = 1; });
+        break;
+      }
     }
     return acc;
   }
@@ -315,8 +361,63 @@
         };
       }
       case "tuple": throw MathError("A point ( , ) can't be used inside a calculation.");
+      case "deriv": {
+        var df = c(node.a), dv = node.v, dn = node.n;
+        return function (e) {
+          var x0 = e[dv];
+          if (typeof x0 !== "number" || !isFinite(x0)) return NaN;
+          var h = (dn === 1 ? 1e-5 : dn === 2 ? 1e-3 : 2e-3) * Math.max(1, Math.abs(x0));
+          var at = function (d) { var e2 = Object.assign({}, e); e2[dv] = x0 + d; return df(e2); };
+          if (dn === 1) return (at(h) - at(-h)) / (2 * h);
+          if (dn === 2) return (at(h) - 2 * at(0) + at(-h)) / (h * h);
+          return (at(2 * h) - 2 * at(h) + 2 * at(-h) - at(-2 * h)) / (2 * h * h * h);
+        };
+      }
+      case "int": case "sum": {
+        var lo = c(node.lo), hi = c(node.hi), loc2 = Object.assign({}, local); loc2[node.v] = 1;
+        var body = compile(node.body, scope, loc2), bv = node.v;
+        if (node.t === "int") return function (e) { return integrate(function (t) { var e2 = Object.assign({}, e); e2[bv] = t; return body(e2); }, lo(e), hi(e)); };
+        var isProd = node.op === "prod";
+        return function (e) {
+          var a = lo(e), b = hi(e);
+          if (!isFinite(a) || !isFinite(b)) return NaN;
+          a = Math.round(a); b = Math.round(b);
+          if (b - a > 1e5) return NaN;
+          var acc = isProd ? 1 : 0, e2 = Object.assign({}, e);
+          for (var n = a; n <= b; n++) { e2[bv] = n; var v = body(e2); acc = isProd ? acc * v : acc + v; }
+          return acc;
+        };
+      }
     }
     throw MathError("I can't work this out.");
+  }
+
+  /* Definite integrals, including infinite limits, by adaptive Simpson's rule. */
+  function integrate(g, a, b) {
+    if (isNaN(a) || isNaN(b)) return NaN;
+    if (a === b) return 0;
+    if (a > b) return -integrate(g, b, a);
+    if (a === -Infinity && b === Infinity) return integrate(g, -Infinity, 0) + integrate(g, 0, Infinity);
+    if (b === Infinity) return simpson(function (t) { var u = 1 - t; return g(a + t / u) / (u * u); }, 0, 1);
+    if (a === -Infinity) return simpson(function (t) { var u = 1 - t; return g(b - t / u) / (u * u); }, 0, 1);
+    return simpson(g, a, b);
+  }
+  function simpson(g, a, b) {
+    var eps = 1e-10, nudge = (b - a) * 1e-12;
+    var G = function (x) { var v = g(x); if (!isFinite(v)) { v = g(x === b ? x - nudge : x + nudge); } return v; };
+    function s(fa, fm, fb, w) { return w / 6 * (fa + 4 * fm + fb); }
+    function rec(x0, x1, fa, fm, fb, whole, tol, depth) {
+      var m = (x0 + x1) / 2, lm = (x0 + m) / 2, rm = (m + x1) / 2, flm = G(lm), frm = G(rm);
+      var left = s(fa, flm, fm, m - x0), right = s(fm, frm, fb, x1 - m), diff = left + right - whole;
+      if (depth <= 0 || Math.abs(diff) <= 15 * tol) return left + right + diff / 15;
+      return rec(x0, m, fa, flm, fm, left, tol / 2, depth - 1) + rec(m, x1, fm, frm, fb, right, tol / 2, depth - 1);
+    }
+    var total = 0, pieces = 8, w = (b - a) / pieces;
+    for (var k = 0; k < pieces; k++) {
+      var x0 = a + k * w, x1 = k === pieces - 1 ? b : x0 + w, fa = G(x0), fb = G(x1), fm = G((x0 + x1) / 2);
+      total += rec(x0, x1, fa, fm, fb, s(fa, fm, fb, x1 - x0), eps * Math.max(1, Math.abs(b - a)), 12);
+    }
+    return total;
   }
 
   function isNumberLiteral(n) { return n.t === "num" || (n.t === "neg" && n.a.t === "num"); }
@@ -410,7 +511,9 @@
     this.items.forEach(function (it) {
       it.error = null; it.kind = "empty"; it.missing = []; it.value = null; it.evalFns = null; it.ast = null; it.info = null; it.points = null;
       if (it.table) { it.kind = "table"; return; }
+      if (it.note) { it.kind = "note"; return; }
       try {
+        if (it.textError) throw MathError(it.textError);
         it.ast = parse(it.text);
         it.info = classify(it.ast);
         it.kind = it.info.kind;
@@ -479,7 +582,7 @@
     });
     /* everything else */
     this.items.forEach(function (it) {
-      if (it.kind === "error" || it.kind === "empty" || it.kind === "define" || it.kind === "table") return;
+      if (it.kind === "error" || it.kind === "empty" || it.kind === "define" || it.kind === "table" || it.kind === "note") return;
       var used = names(it.ast.lhs); it.ast.rels.forEach(function (r) { names(r.e, used); }); it.ast.restr.forEach(function (r) { names(r, used); });
       var local = it.kind === "function" ? (function () { var o = {}; o[it.info.param] = 1; return o; })() : {};
       var miss = Object.keys(used.vars).filter(function (n) { return !RESERVED[n] && !(n in CONST) && !(n in self.values) && !local[n] && !defs[n]; });
@@ -555,12 +658,16 @@
         return w(n.a, 5) + "^" + (n.b.t === "num" || n.b.t === "var" || n.b.t === "const" ? toText(n.b) : "(" + toText(n.b.t === "paren" ? n.b.a : n.b) + ")");
       case "call":
         if (n.fn === "abs") return "|" + toText(n.args[0]) + "|";
+        if (n.fn === "factorial") return w(n.args[0], 5) + "!";
         if (n.fn === "logb") return "log(" + toText(n.args[0]) + ", " + toText(n.args[1]) + ")";
         return n.fn + "(" + n.args.map(toText).join(", ") + ")";
       case "apply": return n.name + new Array(n.primes + 1).join("'") + "(" + n.args.map(toText).join(", ") + ")";
       case "tuple": return "(" + n.items.map(toText).join(", ") + ")";
       case "cond": return n.terms.map(function (tm, i) { return (i ? " " + OPS_TXT[n.ops[i - 1]] + " " : "") + toText(tm); }).join("");
       case "piece": return "{" + n.pieces.map(function (pc) { return toText(pc.cond) + (pc.val.t === "num" && pc.val.v === 1 ? "" : ": " + toText(pc.val)); }).concat(n.other ? [toText(n.other)] : []).join(", ") + "}";
+      case "deriv": return "d" + (n.n > 1 ? "^" + n.n : "") + "/d" + n.v + (n.n > 1 ? "^" + n.n : "") + "(" + toText(n.a.t === "paren" ? n.a.a : n.a) + ")";
+      case "int": return "int(" + toText(n.lo) + ", " + toText(n.hi) + ", " + toText(n.body) + ", " + n.v + ")";
+      case "sum": return n.op + "(" + n.v + ", " + toText(n.lo) + ", " + toText(n.hi) + ", " + toText(n.body) + ")";
     }
     return "";
   }
@@ -568,16 +675,16 @@
     if (!st) return "";
     return toText(st.lhs) + st.rels.map(function (r) { return " " + OPS_TXT[r.op] + " " + toText(r.e); }).join("") + st.restr.map(function (r) { return " " + toText(r); }).join("");
   }
-  var LATEX_FN = { sin: 1, cos: 1, tan: 1, sec: 1, csc: 1, cot: 1, arcsin: 1, arccos: 1, arctan: 1, sinh: 1, cosh: 1, tanh: 1, exp: 1, ln: 1, log: 1 };
+  var LATEX_FN = { sin: 1, cos: 1, tan: 1, sec: 1, csc: 1, cot: 1, arcsin: 1, arccos: 1, arctan: 1, sinh: 1, cosh: 1, tanh: 1, exp: 1, ln: 1, log: 1, min: 1, max: 1, gcd: 1 };
   var OPS_TEX = { "<": "<", ">": ">", "<=": "\\le ", ">=": "\\ge ", "==": "=", "=": "=" };
-  function latexName(nm) { if (nm === "theta") return "\\theta "; var m = /^(.*)_(.+)$/.exec(nm); return m ? m[1] + "_{" + m[2] + "}" : nm; }
+  function latexName(nm) { if (nm === "theta" || GREEK.indexOf(nm) >= 0) return "\\" + nm + " "; var m = /^(.*)_(.+)$/.exec(nm); return m ? m[1] + "_{" + m[2] + "}" : nm; }
   function toLatex(n) {
     function w(m, need) { var t = toLatex(m); return prec(m) < need ? "\\left(" + t + "\\right)" : t; }
     function strip(m) { return m.t === "paren" ? m.a : m; }
     if (!n) return "";
     switch (n.t) {
       case "num": return String(n.v);
-      case "const": return n.name === "e" ? "e" : "\\" + n.name + " ";
+      case "const": return n.name === "e" ? "e" : n.name === "inf" ? "\\infty " : "\\" + n.name + " ";
       case "var": return latexName(n.name);
       case "paren": return "\\left(" + toLatex(n.a) + "\\right)";
       case "neg": return "-" + w(n.a, 3);
@@ -590,6 +697,10 @@
       case "call": {
         var A = n.args.map(function (m) { return toLatex(strip(m)); });
         if (n.fn === "abs") return "\\left|" + A[0] + "\\right|";
+        if (n.fn === "factorial") return w(n.args[0], 5) + "!";
+        if (n.fn === "nCr") return "\\binom{" + A[0] + "}{" + A[1] + "}";
+        if (n.fn === "floor") return "\\left\\lfloor " + A[0] + "\\right\\rfloor ";
+        if (n.fn === "ceil") return "\\left\\lceil " + A[0] + "\\right\\rceil ";
         if (n.fn === "sqrt") return "\\sqrt{" + A[0] + "}";
         if (n.fn === "cbrt") return "\\sqrt[3]{" + A[0] + "}";
         if (n.fn === "nthroot") return "\\sqrt[" + A[1] + "]{" + A[0] + "}";
@@ -600,6 +711,9 @@
       case "tuple": return "\\left(" + n.items.map(toLatex).join(",") + "\\right)";
       case "cond": return n.terms.map(function (tm, i) { return (i ? OPS_TEX[n.ops[i - 1]] : "") + toLatex(tm); }).join("");
       case "piece": return "\\left\\{" + n.pieces.map(function (pc) { return toLatex(pc.cond) + (pc.val.t === "num" && pc.val.v === 1 ? "" : ":" + toLatex(pc.val)); }).concat(n.other ? [toLatex(n.other)] : []).join(",") + "\\right\\}";
+      case "deriv": return "\\frac{d" + (n.n > 1 ? "^{" + n.n + "}" : "") + "}{d" + latexName(n.v) + (n.n > 1 ? "^{" + n.n + "}" : "") + "}\\left(" + toLatex(strip(n.a)) + "\\right)";
+      case "int": return "\\int_{" + toLatex(n.lo) + "}^{" + toLatex(n.hi) + "}" + toLatex(n.body) + "\\,d" + latexName(n.v);
+      case "sum": return "\\" + n.op + "_{" + latexName(n.v) + "=" + toLatex(n.lo) + "}^{" + toLatex(n.hi) + "}\\left(" + toLatex(strip(n.body)) + "\\right)";
     }
     return "";
   }
@@ -608,6 +722,124 @@
     return toLatex(st.lhs) + st.rels.map(function (r) { return OPS_TEX[r.op] + toLatex(r.e); }).join("") + st.restr.map(toLatex).join("");
   }
   function textToLatex(text) { try { return statementLatex(parse(text)); } catch (e) { return null; } }
+
+  /* Read the LaTeX that the equation editor holds, and write it in the plain form the parser reads. */
+  var TEX_WORD = { cdot: "*", times: "*", div: "/", le: "<=", leq: "<=", ge: ">=", geq: ">=", lt: "<", gt: ">", infty: " inf ", theta: " theta ", vartheta: " theta ", pi: " pi ", tau: " tau ", varepsilon: " epsilon ", varphi: " phi ", lbrace: "{", rbrace: "}", "{": "{", "}": "}", "|": "|", vert: "|", lfloor: "floor(", rfloor: ")", lceil: "ceil(", rceil: ")", mid: "|" };
+  var TEX_SKIP = { ",": 1, ";": 1, ":": 1, "!": 1, " ": 1, quad: 1, qquad: 1, displaystyle: 1, limits: 1, nolimits: 1, mathrm: 0 };
+  function latexToText(src) {
+    var str = String(src || ""), i = 0;
+    function lex() {
+      var root = [], stack = [root];
+      while (i < str.length) {
+        var c = str[i], top = stack[stack.length - 1];
+        if (c === "\\") {
+          i++;
+          if (/[A-Za-z]/.test(str[i] || "")) { var st = i; while (i < str.length && /[A-Za-z]/.test(str[i])) i++; top.push({ cmd: str.slice(st, i) }); }
+          else { top.push({ cmd: str[i] || "" }); i++; }
+          continue;
+        }
+        if (c === "{") { var g = []; top.push(g); stack.push(g); i++; continue; }
+        if (c === "}") { if (stack.length > 1) stack.pop(); i++; continue; }
+        if (/\s/.test(c)) { i++; continue; }
+        top.push(c); i++;
+      }
+      return root;
+    }
+    function isLetter(x) { return typeof x === "string" && /[A-Za-z]/.test(x); }
+    function varOf(x) { if (isLetter(x)) return x; if (x && x.cmd && (x.cmd === "theta" || GREEK.indexOf(x.cmd) >= 0)) return x.cmd; return null; }
+    function textOf(x) { return Array.isArray(x) ? conv(x) : conv([x]); }
+    function scriptAt(list, k, ch) { return list[k] === ch ? list[k + 1] : undefined; }
+    function conv(list) {
+      var out = [], k = 0;
+      function rest(stopAtSign) {
+        var from = k, depth = 0;
+        while (k < list.length) {
+          var t = list[k];
+          if (stopAtSign && depth === 0 && (t === "+" || t === "-" || t === "=" || t === "<" || t === ">" || t === "," || (t && t.cmd && (t.cmd === "le" || t.cmd === "ge" || t.cmd === "leq" || t.cmd === "geq")))) break;
+          if (t && t.cmd === "left") depth++;
+          if (t && t.cmd === "right") { if (depth === 0) break; depth--; }
+          k++;
+        }
+        return list.slice(from, k);
+      }
+      while (k < list.length) {
+        var t = list[k];
+        if (Array.isArray(t)) { out.push("(" + conv(t) + ")"); k++; continue; }
+        if (typeof t === "string") {
+          if (t === "^") {
+            var sup = list[k + 1]; k += 2;
+            var primes = Array.isArray(sup) ? sup.filter(function (q) { return q && q.cmd === "prime"; }).length : (sup && sup.cmd === "prime" ? 1 : 0);
+            if (primes) { out.push(new Array(primes + 1).join("'")); continue; }
+            out.push("^(" + textOf(sup) + ")"); continue;
+          }
+          if (t === "_") { var sub = list[k + 1]; k += 2; var tx = textOf(sub).replace(/[()\s]/g, ""); out.push(/^[A-Za-z0-9]+$/.test(tx) ? "_" + tx : "_(" + textOf(sub) + ")"); continue; }
+          if (t === "[") { out.push("("); k++; continue; }
+          if (t === "]") { out.push(")"); k++; continue; }
+          out.push(t); k++; continue;
+        }
+        var cmd = t.cmd; k++;
+        if (TEX_SKIP[cmd] === 1) continue;
+        if (cmd === "left" || cmd === "right") {
+          var d = list[k]; k++;
+          if (d === "." || (d && d.cmd === ".")) continue;
+          if (d === "(" || d === "[") { out.push("("); continue; }
+          if (d === ")" || d === "]") { out.push(")"); continue; }
+          if (d && d.cmd) { out.push(TEX_WORD[d.cmd] || ""); continue; }
+          out.push(d === "|" ? "|" : String(d || "")); continue;
+        }
+        if (cmd === "frac" || cmd === "dfrac" || cmd === "tfrac") {
+          var A = list[k], B = list[k + 1]; k += 2;
+          var at = textOf(A).replace(/[()\s]/g, ""), bt = textOf(B).replace(/[()\s]/g, "");
+          var dm = /^d(?:\^(\d))?$/.exec(at), vm = /^d(theta|[A-Za-z])(?:\^(\d))?$/.exec(bt);
+          if (dm && vm) { out.push(" d" + (dm[1] ? "^" + dm[1] : "") + "/d" + vm[1] + (dm[1] ? "^" + dm[1] : "") + " "); continue; }
+          out.push("((" + textOf(A) + ")/(" + textOf(B) + "))"); continue;
+        }
+        if (cmd === "sqrt") {
+          var idx = null;
+          if (list[k] === "[") { var j = k + 1, inner = []; while (j < list.length && list[j] !== "]") inner.push(list[j++]); idx = conv(inner); k = j + 1; }
+          var rad = list[k]; k++;
+          out.push(idx ? " nthroot(" + textOf(rad) + ", " + idx + ") " : " sqrt(" + textOf(rad) + ") "); continue;
+        }
+        if (cmd === "binom") { var n1 = list[k], r1 = list[k + 1]; k += 2; out.push(" nCr(" + textOf(n1) + ", " + textOf(r1) + ") "); continue; }
+        if (cmd === "operatorname" || cmd === "mathrm" || cmd === "text" || cmd === "textrm" || cmd === "mathit") { var nm = textOf(list[k]).replace(/[()\s]/g, ""); k++; out.push(" " + nm + " "); continue; }
+        if (cmd === "prime") { out.push("'"); continue; }
+        if (cmd === "lim") throw MathError("Limits (lim) can't be worked out here yet. Try the Limits tool in Calculus.");
+        if (cmd === "int") {
+          var lo = null, hi = null;
+          for (var pass = 0; pass < 2; pass++) { if (list[k] === "_") { lo = list[k + 1]; k += 2; } else if (list[k] === "^") { hi = list[k + 1]; k += 2; } }
+          var body = [], v = null, depth = 0;
+          while (k < list.length) {
+            var q = list[k];
+            if (q && q.cmd === "left") depth++;
+            if (q && q.cmd === "right") { if (!depth) break; depth--; }
+            if (!depth && (q === "d" || (q && q.cmd === "mathrm" && textOf(list[k + 1]).replace(/[()\s]/g, "") === "d"))) {
+              var off = q === "d" ? 1 : 2, cand = varOf(list[k + off]);
+              if (cand) { v = cand; k += off + 1; break; }
+            }
+            body.push(q); k++;
+          }
+          if (lo === null || hi === null) throw MathError("Give the integral both limits, like \u222b from 0 to 1.");
+          if (!v) throw MathError("End the integral with dx (or dt), like \u222b\u2080\u00b9 x\u00b2 dx.");
+          out.push(" int(" + textOf(lo) + ", " + textOf(hi) + ", " + conv(body) + ", " + v + ") "); continue;
+        }
+        if (cmd === "sum" || cmd === "prod") {
+          var low = null, high = null;
+          for (var pass2 = 0; pass2 < 2; pass2++) { if (list[k] === "_") { low = list[k + 1]; k += 2; } else if (list[k] === "^") { high = list[k + 1]; k += 2; } }
+          var lt = low ? textOf(low) : "", eq = lt.indexOf("=");
+          if (eq < 0 || high === null) throw MathError("Write a sum like \u03a3 from n = 1 to 10 of n\u00b2.");
+          var terms = rest(true);
+          out.push(" " + cmd + "(" + lt.slice(0, eq).replace(/[()\s]/g, "") + ", " + lt.slice(eq + 1) + ", " + textOf(high) + ", " + conv(terms) + ") "); continue;
+        }
+        if (TEX_WORD[cmd] !== undefined) { out.push(TEX_WORD[cmd]); continue; }
+        if (GREEK.indexOf(cmd) >= 0 || cmd in FN1 || cmd in FN2 || cmd in CONST) { out.push(" " + cmd + " "); continue; }
+        if (cmd === "arcsec" || cmd === "arccsc" || cmd === "arccot") { out.push(" " + cmd + " "); continue; }
+        out.push(" " + cmd + " ");
+      }
+      return out.join("");
+    }
+    return conv(lex()).replace(/\s+/g, " ").trim();
+  }
+
   /* Clean up what the equation editor gives as plain text. */
   function fromEditor(ascii) {
     return String(ascii || "")
@@ -919,7 +1151,7 @@
           }
         } catch (e) { return; }
         var strict = (it.kind === "ineqY" || it.kind === "ineqX") ? it.info.op.length === 1 : it.kind === "region" ? it.info.cond.ops.every(function (op) { return op.length === 1; }) : false;
-        strokeSegs(segs, col, w, strict ? [8, 6] : null);
+        strokeSegs(segs, col, w, strict ? [8, 6] : it.style === "dashed" ? [11, 7] : it.style === "dotted" ? [1, 6] : null);
         curves[it.id] = { segs: segs, it: it };
       });
       layers.forEach(function (L) { ctx.save(); try { L(ctx, api); } catch (e) { if (window.console) console.error(e); } ctx.restore(); });
@@ -1044,17 +1276,64 @@
     }, { passive: false });
     cv.style.touchAction = "none";
 
-    /* zoom buttons */
-    if (o.zoomButtons) {
-      var zb = document.createElement("div"); zb.className = "sg-zoom";
-      [["\u2699", "Graph settings: window, grid, angles", function () { toggleSettings(); }], ["+", "Zoom in", function () { zoomAt(1.5, W / 2, H / 2); }], ["\u2212", "Zoom out", function () { zoomAt(1 / 1.5, W / 2, H / 2); }], ["\u2302", "Back to the starting view", function () { if (homeView) setView(homeView, false); }]].forEach(function (b) {
-        var bt = document.createElement("button"); bt.type = "button"; bt.textContent = b[0]; bt.title = b[1]; bt.setAttribute("aria-label", b[1]);
-        bt.addEventListener("click", function () { b[2](); if (selected) { var it = model.get(selected); if (it && it.evalFns) pois = findPOIs(it); } });
-        zb.appendChild(bt);
-      });
-      plot.appendChild(zb);
+    /* --- small icons (outline, 24 \u00d7 24) --- */
+    var ICONS = {
+      plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+      undo: '<path d="M9 14l-5-5 5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+      gear: '<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37c1 .608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/>',
+      wrench: '<path d="M7 10h3v-3l-3.5-3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8l3.5 3.5"/>',
+      full: '<path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2-2v-2"/>',
+      unfull: '<path d="M15 19v-2a2 2 0 0 1 2-2h2M15 5v2a2 2 0 0 0 2 2h2M5 15h2a2 2 0 0 1 2 2v2M5 9h2a2 2 0 0 0 2-2V5"/>',
+      collapse: '<path d="M11 7l-5 5 5 5M17 7l-5 5 5 5"/>', expand: '<path d="M7 7l5 5-5 5M13 7l5 5-5 5"/>',
+      table: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/>',
+      copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+      close: '<path d="M18 6L6 18M6 6l12 12"/>', home: '<path d="M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+      play: '<path d="M8 5v14l11-7z" fill="currentColor"/>', pause: '<path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" stroke="none"/>',
+      quote: '<path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.667-1.333 4.333-4 5M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.667-1.333 4.333-4 5"/>',
+      equals: '<path d="M7 10h10M7 14h10"/>',
+      keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/>'
+    };
+    function icon(name) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>"; }
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+    function iconBtn(name, label, onclick, cls) {
+      var b = el("button", "sg-ib" + (cls ? " " + cls : "")); b.type = "button"; b.innerHTML = icon(name); b.title = label; b.setAttribute("aria-label", label);
+      if (onclick) b.addEventListener("click", onclick);
+      return b;
     }
 
+    /* --- graph corner: settings, full screen, zoom --- */
+    var fsBtn = null, showList = null;
+    function isFull() { return document.fullscreenElement === root || root.classList.contains("sg-full"); }
+    function setFsIcon() {
+      if (!fsBtn) return;
+      var f = isFull(); fsBtn.innerHTML = icon(f ? "unfull" : "full");
+      fsBtn.title = f ? "Leave full screen" : "Full screen"; fsBtn.setAttribute("aria-label", fsBtn.title);
+      root.classList.toggle("sg-is-full", f);
+    }
+    function toggleFull() {
+      if (document.fullscreenElement === root) { document.exitFullscreen(); return; }
+      if (root.classList.contains("sg-full")) { root.classList.remove("sg-full"); document.documentElement.classList.remove("sg-noscroll"); setFsIcon(); return; }
+      var fallback = function () { root.classList.add("sg-full"); document.documentElement.classList.add("sg-noscroll"); setFsIcon(); };
+      if (root.requestFullscreen && document.fullscreenEnabled !== false) { try { var pr = root.requestFullscreen(); if (pr && pr.catch) pr.catch(fallback); } catch (e) { fallback(); } }
+      else fallback();
+    }
+    document.addEventListener("fullscreenchange", setFsIcon);
+    root.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("sg-full")) toggleFull(); });
+    function afterZoom() { if (selected) { var it = model.get(selected); if (it && it.evalFns) pois = findPOIs(it); } }
+    if (o.zoomButtons) {
+      var zb = el("div", "sg-zoom");
+      zb.appendChild(iconBtn("wrench", "Graph settings: window, grid, angles", function () { toggleSettings(); }));
+      fsBtn = iconBtn("full", "Full screen", toggleFull); zb.appendChild(fsBtn);
+      zb.appendChild(iconBtn("plus", "Zoom in", function () { zoomAt(1.5, W / 2, H / 2); afterZoom(); }));
+      zb.appendChild(iconBtn("minus", "Zoom out", function () { zoomAt(1 / 1.5, W / 2, H / 2); afterZoom(); }));
+      zb.appendChild(iconBtn("home", "Back to the starting view", function () { if (homeView) setView(homeView, false); afterZoom(); }));
+      plot.appendChild(zb);
+    }
+    if (o.panel) {
+      showList = iconBtn("expand", "Show the list", function () { setCollapsed(false); }, "sg-showlist");
+      plot.appendChild(showList);
+    }
+    function setCollapsed(on) { root.classList.toggle("sg-collapsed", on); }
 
     /* --- settings box: window, grid, angles, typing --- */
     var setBox = null, segs = {}, winIn = {}, setCb = {};
@@ -1127,113 +1406,272 @@
       }
       check("square", "Same scale on both axes", function (on) { o.square = on; if (on) { view.sy = view.sx; } emit("view", getView()); request(); fillWin(); notify(); });
       check("labels", "Show numbers on the axes", function (on) { S.labels = on; request(); notify(); });
-      if (mathAvailable()) check("editor", "Equation editor (fractions, powers, \u221a as you type)", function (on) { S.editor = on; Object.keys(rowsEl).forEach(function (id) { rowsEl[id].box.remove(); }); rowsEl = {}; renderRows(); notify(); });
+      if (mathAvailable()) check("editor", "Equation editor (fractions, powers, \u221a as you type)", function (on) { S.editor = on; Object.keys(rowsEl).forEach(function (id) { rowsEl[id].box.remove(); }); rowsEl = {}; buildHeader(); renderRows(); notify(); });
       plot.appendChild(setBox);
     }
 
-    /* --- the expression list --- */
-    var rowsEl = {}, changeTimer = 0;
-    function changed(immediate) {
+
+
+    /* --- the expression list (Desmos-style: a clean list; the gear switches to edit mode) --- */
+    var lastMath = null;
+    var rowsEl = {}, changeTimer = 0, editing = false, head = null, addMenu = null, stylePop = null, undoBtn = null, redoBtn = null;
+    var hist = [], hpos = -1, histTimer = 0, applying = false;
+    function snapshot() { var st = getState(); delete st.view; return JSON.stringify(st); }
+    function record(now) {
+      if (applying) return;
+      clearTimeout(histTimer);
+      var go = function () { histTimer = 0; var sn = snapshot(); if (hist[hpos] === sn) return; hist = hist.slice(0, hpos + 1); hist.push(sn); if (hist.length > 150) hist.shift(); hpos = hist.length - 1; updateUndo(); };
+      if (now) go(); else histTimer = setTimeout(go, 450);
+    }
+    function restore(sn) { applying = true; var st = JSON.parse(sn); setState(st); applying = false; updateUndo(); }
+    function undo() { if (histTimer) record(true); if (hpos > 0) { hpos--; restore(hist[hpos]); } }
+    function redo() { if (hpos < hist.length - 1) { hpos++; restore(hist[hpos]); } }
+    function updateUndo() { if (undoBtn) undoBtn.disabled = hpos <= 0 && !histTimer; if (redoBtn) redoBtn.disabled = hpos >= hist.length - 1; }
+
+    function changed(immediate, soft) {
       clearTimeout(changeTimer);
-      var go = function () { model.analyze(); if (selected) { var it = model.get(selected); pois = it && it.evalFns && !it.hidden ? findPOIs(it) : []; if (!pois.length && (!it || !it.evalFns)) selected = null; } hover = null; renderRows(); request(); emit("change", getState()); if (o.onChange) o.onChange(getState()); };
+      var go = function () {
+        model.analyze();
+        if (selected) { var it = model.get(selected); pois = it && it.evalFns && !it.hidden ? findPOIs(it) : []; if (!pois.length && (!it || !it.evalFns)) selected = null; }
+        hover = null; renderRows(); request(); record(immediate && !soft); updateUndo();
+        var st = getState(); emit("change", st); if (o.onChange) o.onChange(st);
+      };
       if (immediate) go(); else changeTimer = setTimeout(go, 160);
     }
-    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+    function closePops(except) {
+      if (addMenu && addMenu !== except) { addMenu.remove(); addMenu = null; }
+      if (stylePop && stylePop !== except) { stylePop.remove(); stylePop = null; }
+    }
+    document.addEventListener("pointerdown", function (e) {
+      if (addMenu && !addMenu.contains(e.target) && !(e.target.closest && e.target.closest(".sg-add"))) closePops();
+      if (stylePop && !stylePop.contains(e.target) && !(e.target.closest && e.target.closest(".sg-icon"))) closePops();
+    });
+    function insertAfter(after, it) { var a = model.items.indexOf(it); model.items.splice(a, 1); model.items.splice(after < 0 ? model.items.length : after + 1, 0, it); }
+    function addItem(kind) {
+      closePops();
+      var it = kind === "table" ? model.add("", { color: nextColor(), table: { x: [""], y: [""], formula: "", lines: false } })
+        : kind === "note" ? model.add("", { note: true }) : model.add("", { color: nextColor() });
+      changed(true); focusRow(it.id);
+    }
+    function toggleAddMenu(btn) {
+      if (addMenu) { closePops(); return; }
+      closePops();
+      addMenu = el("div", "sg-pop sg-addmenu"); addMenu.setAttribute("role", "menu");
+      [["expression", "Expression", "y = x\u00b2, a = 2, (cos t, sin t)"], ["table", "Table", "Points you type, or values of a function"], ["note", "Note", "Words for your students"]].forEach(function (m) {
+        var b = el("button", "sg-menuitem"); b.type = "button"; b.setAttribute("role", "menuitem");
+        b.appendChild(el("b", null, m[1])); b.appendChild(el("span", null, m[2]));
+        b.addEventListener("click", function () { addItem(m[0]); });
+        addMenu.appendChild(b);
+      });
+      panel.appendChild(addMenu);
+      var first = addMenu.querySelector("button"); if (first) first.focus();
+    }
+    function setEditing(on) {
+      editing = on; closePops();
+      root.classList.toggle("sg-editing", on);
+      buildHeader();
+      Object.keys(rowsEl).forEach(function (id) { rowsEl[id].sig = null; });
+      renderRows();
+    }
+    function deleteAll() { model.items = []; model.add("", { color: nextColor() }); changed(true); }
+    function buildHeader() {
+      head.textContent = "";
+      if (!editing) {
+        var add = iconBtn("plus", "Add an expression, table or note", function () { toggleAddMenu(add); }, "sg-add");
+        head.appendChild(add);
+      } else {
+        var del = el("button", "sg-btn sg-danger", "Delete all"); del.type = "button"; del.addEventListener("click", deleteAll);
+        head.appendChild(del);
+      }
+      undoBtn = iconBtn("undo", "Undo", undo); redoBtn = iconBtn("redo", "Redo", redo);
+      head.appendChild(undoBtn); head.appendChild(redoBtn);
+      if (useMath() && window.mathVirtualKeyboard) {
+        head.appendChild(iconBtn("keyboard", "Math keyboard", function () {
+          var kb = window.mathVirtualKeyboard;
+          if (kb.visible) { kb.hide(); return; }
+          var target = lastMath && lastMath.isConnected ? lastMath : list.querySelector("math-field");
+          if (target) target.focus();
+          kb.show();
+        }));
+      }
+      head.appendChild(el("span", "sg-spacer"));
+      if (!editing) {
+        head.appendChild(iconBtn("gear", "Edit the list: make tables, copy lines, colours and slider limits", function () { setEditing(true); }));
+        head.appendChild(iconBtn("collapse", "Hide the list", function () { setCollapsed(true); }));
+      } else {
+        var done = el("button", "sg-btn sg-primary", "Done"); done.type = "button"; done.addEventListener("click", function () { setEditing(false); });
+        head.appendChild(done);
+      }
+      updateUndo();
+    }
     function buildPanel() {
       if (!panel) return;
       panel.textContent = "";
-      var bar = el("div", "sg-bar");
-      var add = el("button", "sg-btn", "+ Add"); add.type = "button"; add.title = "Add an expression";
-      add.addEventListener("click", function () { var it = model.add("", { color: nextColor() }); changed(true); focusRow(it.id); });
-      bar.appendChild(add);
-      var addT = el("button", "sg-btn", "+ Table"); addT.type = "button"; addT.title = "Add a table of points";
-      addT.addEventListener("click", function () { var it = model.add("", { color: nextColor(), table: { x: [""], y: [""], formula: "", lines: false } }); changed(true); focusRow(it.id); });
-      bar.appendChild(addT);
-      if (o.examples && o.examples.length) {
-        var sel = el("select", "sg-select"); sel.setAttribute("aria-label", "Examples");
-        var first = el("option", null, "Examples\u2026"); first.value = ""; sel.appendChild(first);
-        o.examples.forEach(function (ex, i) { var op = el("option", null, ex.name); op.value = String(i); sel.appendChild(op); });
-        sel.addEventListener("change", function () { var ex = o.examples[+sel.value]; sel.value = ""; if (!ex) return; setState({ expressions: ex.expressions, view: ex.view, settings: Object.assign({ grid: "cartesian", angle: "rad", xstep: null, ystep: null, square: true, labels: S.labels !== false, editor: S.editor !== false }, ex.settings || {}) }); });
-        bar.appendChild(sel);
-      }
-      (opts.toolbar || []).forEach(function (b) { var bt = el("button", "sg-btn", b.label); bt.type = "button"; if (b.title) bt.title = b.title; bt.addEventListener("click", function () { b.onClick(api, bt); }); bar.appendChild(bt); });
-      panel.appendChild(bar);
+      head = el("div", "sg-head"); panel.appendChild(head);
+      buildHeader();
       list = el("div", "sg-list"); panel.appendChild(list);
-      var hint = el("p", "sg-hint", opts.hint || "Type y = x\u00b2, x\u00b2 + y\u00b2 = 25, (cos t, sin t), r = 1 + cos \u03b8, y < 2x + 1, f(x) = x\u00b2, {x > 0} or a = 2. Press Enter for a new line.");
+      var hint = el("p", "sg-hint", opts.hint || "Press Enter for a new line. The gear lets you make tables, copy lines and change colours; the wrench on the graph sets the window, grid and angles.");
       panel.appendChild(hint);
       renderRows();
     }
-    function focusRow(id) { setTimeout(function () { var r = rowsEl[id]; if (!r) return; if (r.tbl) { var c = r.tbl.querySelector("input"); if (c) c.focus(); } else r.input.focus(); }, 0); }
+    function focusRow(id) { setTimeout(function () { var r = rowsEl[id]; if (!r) return; if (r.tbl) { var c = r.tbl.querySelector("input"); if (c) c.focus(); } else if (r.input && r.input.focus) r.input.focus(); }, 0); }
+    function drawableKind(it) { return (it.evalFns || it.kind === "table") && it.kind !== "value" && it.kind !== "define" && !(it.kind === "function" && it.info.param !== "x"); }
+    function isSlider(it) { return it.kind === "define" && it.info && it.info.slider !== null; }
+    function asFraction(v) {
+      if (!isFinite(v) || Math.round(v) === v) return null;
+      var x = Math.abs(v), h1 = 1, h0 = 0, k1 = 0, k0 = 1, b = x;
+      for (var i = 0; i < 25; i++) {
+        var a = Math.floor(b), h2 = a * h1 + h0, k2 = a * k1 + k0; h0 = h1; h1 = h2; k0 = k1; k1 = k2;
+        if (k1 > 100) return null;
+        if (Math.abs(x - h1 / k1) < 1e-11 * Math.max(1, x)) return (v < 0 ? "\u2212" : "") + h1 + "/" + k1;
+        if (b - a < 1e-12) break; b = 1 / (b - a);
+      }
+      return null;
+    }
+    function duplicate(it) {
+      var c = { color: it.color, hidden: it.hidden, style: it.style, sliderMin: it.sliderMin, sliderMax: it.sliderMax, sliderStep: it.sliderStep };
+      if (it.table) c.table = JSON.parse(JSON.stringify(it.table)); if (it.note) c.note = true; if (it.range) c.range = Object.assign({}, it.range);
+      var n = model.add(it.text, c);
+      insertAfter(model.items.indexOf(it), n); changed(true); focusRow(n.id);
+    }
+    function openStyle(it, anchor) {
+      if (stylePop) { var same = stylePop.dataset.id === it.id; closePops(); if (same) return; }
+      stylePop = el("div", "sg-pop sg-style"); stylePop.dataset.id = it.id;
+      var dots = el("div", "sg-dots");
+      PALETTE.forEach(function (c) {
+        var b = el("button", "sg-dot" + ((it.color || "ink") === c ? " sg-on" : "")); b.type = "button";
+        b.style.setProperty("--c", c === "ink" ? "var(--sg-ink)" : c); b.setAttribute("aria-label", "Colour " + (c === "ink" ? "black" : c));
+        b.addEventListener("click", function () { it.color = c; closePops(); changed(true); });
+        dots.appendChild(b);
+      });
+      stylePop.appendChild(dots);
+      if (it.kind !== "table" && it.kind !== "point") {
+        var seg = el("div", "sg-seg");
+        [["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"]].forEach(function (st) {
+          var b = el("button", null, st[1]); b.type = "button"; b.setAttribute("aria-pressed", String((it.style || "solid") === st[0]));
+          b.addEventListener("click", function () { it.style = st[0]; closePops(); changed(true); });
+          seg.appendChild(b);
+        });
+        stylePop.appendChild(seg);
+      }
+      var hide = el("button", "sg-btn", it.hidden ? "Show this graph" : "Hide this graph"); hide.type = "button";
+      hide.addEventListener("click", function () { it.hidden = !it.hidden; closePops(); changed(true); });
+      stylePop.appendChild(hide);
+      panel.appendChild(stylePop);
+      var pr = panel.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
+      stylePop.style.top = Math.max(4, ar.bottom - pr.top + panel.scrollTop + 4) + "px";
+      stylePop.style.left = Math.max(4, ar.left - pr.left) + "px";
+    }
     function renderRows() {
       if (!list) return;
       var keep = {};
       model.items.forEach(function (it, idx) {
         var r = rowsEl[it.id];
-        if (!r) {
-          r = { box: el("div", "sg-row") };
-          r.swatch = el("button", "sg-swatch"); r.swatch.type = "button";
-          r.swatch.addEventListener("click", function () { it.hidden = !it.hidden; if (it.hidden && selected === it.id) { selected = null; pois = []; } changed(true); });
-          r.main = el("div", "sg-main");
-          r.sub = el("div", "sg-sub");
-          if (it.table) {
-            r.input = el("span", "sg-tlabel", "Table");
-            r.tbl = tableUI(it, r);
-            r.main.appendChild(r.input); r.main.appendChild(r.tbl); r.main.appendChild(r.sub);
-          } else {
-            r.math = useMath();
-            if (r.math) {
-              r.input = document.createElement("math-field"); r.input.className = "sg-input sg-math";
-              r.input.mathVirtualKeyboardPolicy = "auto"; r.input.smartFence = true;
-            } else {
-              r.input = el("input", "sg-input"); r.input.type = "text"; r.input.spellcheck = false; r.input.autocomplete = "off"; r.input.setAttribute("autocapitalize", "off");
-            }
-            r.input.setAttribute("aria-label", "Expression " + (idx + 1));
-            var readVal = function () { return r.math ? fromEditor(r.input.getValue("ascii-math")) : r.input.value; };
-            r.input.addEventListener("input", function () { it.text = readVal(); if (r.math) { it.latex = r.input.value; it.latexFor = it.text; } changed(false); });
-            r.input.addEventListener("keydown", function (e) {
-              var i = model.items.indexOf(it), empty = r.math ? r.input.value === "" : r.input.value === "";
-              if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); var n = model.add("", { color: nextColor() }); model.items.splice(model.items.indexOf(n), 1); model.items.splice(i + 1, 0, n); changed(true); focusRow(n.id); }
-              else if (e.key === "Backspace" && empty && model.items.length > 1) { e.preventDefault(); model.items.splice(i, 1); changed(true); var prev = model.items[Math.max(0, i - 1)]; if (prev) focusRow(prev.id); }
-              else if (!r.math && e.key === "ArrowDown" && model.items[i + 1]) focusRow(model.items[i + 1].id);
-              else if (!r.math && e.key === "ArrowUp" && model.items[i - 1]) focusRow(model.items[i - 1].id);
-            }, true);
-            r.main.appendChild(r.input); r.main.appendChild(r.sub);
-          }
-          r.del = el("button", "sg-del", "\u00d7"); r.del.type = "button"; r.del.setAttribute("aria-label", "Delete this line");
-          r.del.addEventListener("click", function () { var i = model.items.indexOf(it); model.items.splice(i, 1); if (!model.items.length) model.add("", { color: nextColor() }); changed(true); });
-          r.box.appendChild(r.swatch); r.box.appendChild(r.main); r.box.appendChild(r.del);
-          rowsEl[it.id] = r;
-        }
+        if (!r) r = rowsEl[it.id] = makeRow(it);
         keep[it.id] = 1;
         if (list.children[idx] !== r.box) list.insertBefore(r.box, list.children[idx] || null);
-        if (!r.tbl && document.activeElement !== r.input && !r.input.contains(document.activeElement)) {
+        r.num.textContent = String(idx + 1);
+        if (r.input && !r.tbl && !r.note && document.activeElement !== r.input && !r.input.contains(document.activeElement)) {
           if (r.math) {
             var want = it.latex && it.latexFor === it.text ? it.latex : (textToLatex(it.text) || it.text);
             if (r.input.value !== want) r.input.setValue(want, { silenceNotifications: true });
           } else if (r.input.value !== it.text) r.input.value = it.text;
         }
-        var drawable = (it.evalFns || it.kind === "table") && it.kind !== "value" && it.kind !== "define" && !(it.kind === "function" && it.info.param !== "x");
-        r.swatch.style.setProperty("--c", it.color === "ink" || !it.color ? "var(--sg-ink)" : it.color);
-        r.swatch.classList.toggle("sg-off", !!it.hidden || !drawable);
-        r.swatch.disabled = !drawable && !it.hidden;
-        r.swatch.setAttribute("aria-label", it.hidden ? "Show this graph" : "Hide this graph");
+        if (r.note && document.activeElement !== r.input && r.input.value !== it.text) { r.input.value = it.text; fitNote(r.input); }
+        /* the icon on the left: colour circle, play button, note mark or value mark */
+        var kindKey, drawable = drawableKind(it);
+        if (it.note) kindKey = "note";
+        else if (isSlider(it)) kindKey = it.playing ? "pause" : "play";
+        else if (drawable || (it.kind === "error" && it.text.trim())) kindKey = "swatch";
+        else kindKey = it.text.trim() ? "value" : "swatch";
+        if (r.iconKey !== kindKey) {
+          r.iconKey = kindKey;
+          r.icon.innerHTML = kindKey === "note" ? icon("quote") : kindKey === "play" ? icon("play") : kindKey === "pause" ? icon("pause") : kindKey === "value" ? icon("equals") : "";
+          r.icon.className = "sg-icon sg-icon-" + kindKey;
+        }
+        if (kindKey === "swatch") {
+          r.icon.style.setProperty("--c", it.color === "ink" || !it.color ? "var(--sg-ink)" : it.color);
+          r.icon.classList.toggle("sg-off", !!it.hidden || !drawable);
+          r.icon.setAttribute("aria-label", editing ? "Colour and line style" : it.hidden ? "Show this graph" : "Hide this graph");
+          r.icon.disabled = !drawable && !it.hidden && !editing;
+        } else {
+          r.icon.disabled = kindKey === "note" || kindKey === "value";
+          r.icon.setAttribute("aria-label", kindKey === "play" ? "Play: move " + it.info.name + " back and forth" : kindKey === "pause" ? "Pause" : kindKey === "note" ? "Note" : "Value");
+        }
+        r.box.classList.toggle("sg-tabbable", !it.error && (it.kind === "explicit" || (it.kind === "function" && it.info.param === "x")));
         r.box.classList.toggle("sg-has-error", !!it.error && (it.text.trim() !== "" || !!it.table));
+        r.box.classList.toggle("sg-is-note", !!it.note);
         subRow(it, r);
       });
       Object.keys(rowsEl).forEach(function (id) { if (!keep[id]) { rowsEl[id].box.remove(); delete rowsEl[id]; } });
     }
+    function fitNote(t) { t.style.height = "auto"; t.style.height = Math.max(40, t.scrollHeight) + "px"; }
+    function makeRow(it) {
+      var r = { box: el("div", "sg-row") };
+      r.gut = el("div", "sg-gut"); r.num = el("span", "sg-idx"); r.icon = el("button", "sg-icon"); r.icon.type = "button";
+      r.gut.appendChild(r.num); r.gut.appendChild(r.icon);
+      r.icon.addEventListener("click", function () {
+        if (isSlider(it)) { it.playing = !it.playing; it.dir = it.dir || 1; if (it.playing) animate(it); renderRows(); return; }
+        if (editing && !it.note) { openStyle(it, r.icon); return; }
+        it.hidden = !it.hidden; if (it.hidden && selected === it.id) { selected = null; pois = []; } changed(true);
+      });
+      r.main = el("div", "sg-main"); r.sub = el("div", "sg-sub");
+      if (it.table) {
+        r.input = el("span", "sg-tlabel", "Table");
+        r.tbl = tableUI(it, r);
+        r.main.appendChild(r.input); r.main.appendChild(r.tbl); r.main.appendChild(r.sub);
+      } else if (it.note) {
+        r.note = true;
+        r.input = el("textarea", "sg-note"); r.input.rows = 2; r.input.value = it.text; r.input.placeholder = "Type a note";
+        r.input.setAttribute("aria-label", "Note");
+        r.input.addEventListener("input", function () { it.text = r.input.value; fitNote(r.input); changed(false); });
+        r.main.appendChild(r.input);
+        setTimeout(function () { fitNote(r.input); }, 0);
+      } else {
+        r.math = useMath();
+        if (r.math) {
+          r.input = document.createElement("math-field"); r.input.className = "sg-input sg-math";
+          r.input.mathVirtualKeyboardPolicy = "auto"; r.input.smartFence = true;
+          r.input.addEventListener("focus", function () { lastMath = r.input; });
+        } else {
+          r.input = el("input", "sg-input"); r.input.type = "text"; r.input.spellcheck = false; r.input.autocomplete = "off"; r.input.setAttribute("autocapitalize", "off");
+        }
+        r.input.setAttribute("aria-label", "Expression");
+        r.input.addEventListener("input", function () {
+          if (r.math) {
+            var lx = r.input.value;
+            try { it.text = latexToText(lx); it.textError = null; } catch (e) { if (!e.isMath) throw e; it.text = lx; it.textError = e.message; }
+            it.latex = lx; it.latexFor = it.text;
+          } else { it.text = r.input.value; it.textError = null; }
+          changed(false);
+        });
+        r.input.addEventListener("keydown", function (e) {
+          var i = model.items.indexOf(it), empty = r.input.value === "";
+          if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); var n = model.add("", { color: nextColor() }); insertAfter(i, n); changed(true); focusRow(n.id); }
+          else if (e.key === "Backspace" && empty && model.items.length > 1) { e.preventDefault(); model.items.splice(i, 1); changed(true); var prev = model.items[Math.max(0, i - 1)]; if (prev) focusRow(prev.id); }
+          else if (!r.math && e.key === "ArrowDown" && model.items[i + 1]) focusRow(model.items[i + 1].id);
+          else if (!r.math && e.key === "ArrowUp" && model.items[i - 1]) focusRow(model.items[i - 1].id);
+        }, true);
+        r.main.appendChild(r.input); r.main.appendChild(r.sub);
+      }
+      r.acts = el("div", "sg-acts");
+      r.acts.appendChild(iconBtn("table", "Make a table of values", function () { makeTable(it); }, "sg-tblbtn"));
+      r.acts.appendChild(iconBtn("copy", "Copy this line", function () { duplicate(it); }, "sg-dup"));
+      r.acts.appendChild(iconBtn("close", "Delete this line", function () { var i = model.items.indexOf(it); model.items.splice(i, 1); if (!model.items.length) model.add("", { color: nextColor() }); changed(true); }, "sg-del"));
+      r.box.appendChild(r.gut); r.box.appendChild(r.main); r.box.appendChild(r.acts);
+      return r;
+    }
     function subRow(it, r) {
       var sub = r.sub, sig;
       if (r.tableUpdate) r.tableUpdate();
-      var tabbable = !it.error && (it.kind === "explicit" || (it.kind === "function" && it.info.param === "x"));
+      if (r.note) return;
       if (it.table) sig = "table|" + (it.error || "");
-      else if (tabbable) sig = "explicit|" + it.kind;
       else if (!it.text.trim()) sig = "empty";
       else if (it.error) sig = "err|" + it.error + "|" + (it.missing || []).join(",");
-      else if (it.kind === "define" && it.info.slider !== null) {
+      else if (isSlider(it)) {
         var mn0 = it.sliderMin != null ? it.sliderMin : Math.min(-10, it.value), mx0 = it.sliderMax != null ? it.sliderMax : Math.max(10, it.value);
-        sig = "slider|" + it.info.name + "|" + mn0 + "|" + mx0 + "|" + !!it.playing;
-      } else if (it.kind === "parametric" || it.kind === "polar") sig = "range|" + it.kind + "|" + JSON.stringify(it.range || {});
+        sig = "slider|" + editing + "|" + it.info.name + "|" + mn0 + "|" + mx0 + "|" + (it.sliderStep || "");
+      } else if (it.kind === "parametric" || it.kind === "polar") sig = "range|" + it.kind + "|" + S.angle + "|" + JSON.stringify(it.range || {});
       else sig = "other|" + it.kind + "|" + JSON.stringify(it.value);
       if (sig === r.sig) {
         if (r.rg && document.activeElement !== r.rg && it.value != null) r.rg.value = it.value;
@@ -1242,28 +1680,25 @@
       r.sig = sig; r.rg = null;
       sub.textContent = "";
       if (it.table) { if (it.error) sub.appendChild(el("span", "sg-err", it.error)); return; }
-      if (tabbable) {
-        var tb = el("button", "sg-chip sg-tablechip", "Make a table"); tb.type = "button"; tb.title = "Make a table of values from this function";
-        tb.addEventListener("click", function () { makeTable(it); });
-        sub.appendChild(tb); return;
-      }
       if (!it.text.trim()) return;
       if (it.error) {
         sub.appendChild(el("span", "sg-err", it.error));
         if (it.missing && it.missing.length) {
           var b = el("button", "sg-chip", "Add slider" + (it.missing.length > 1 ? "s" : "") + ": " + it.missing.join(", ")); b.type = "button";
-          b.addEventListener("click", function () { var i = model.items.indexOf(it); it.missing.forEach(function (n, k) { model.items.splice(i + k, 0, model.add(n + " = 1", { color: it.color })); model.items.pop(); }); changed(true); });
+          b.addEventListener("click", function () { var i = model.items.indexOf(it); it.missing.forEach(function (n, k) { var s2 = model.add(n + " = 1", { color: it.color }); insertAfter(i - 1 + k, s2); }); changed(true); });
           sub.appendChild(b);
         }
         return;
       }
-      if (it.kind === "value") { sub.appendChild(el("span", "sg-val", "= " + fmt(it.value, 8))); return; }
-      if (it.kind === "define") {
-        if (it.info.slider === null) { sub.appendChild(el("span", "sg-val", "= " + fmt(it.value, 8))); return; }
-        sliderUI(it, sub); return;
-      }
+      var valueBox = function (v) {
+        var fr = asFraction(v), box = el("span", "sg-val", "= " + (fr || fmt(v, 10)));
+        if (fr) box.title = fmt(v, 12);
+        sub.appendChild(box);
+      };
+      if (it.kind === "value") { valueBox(it.value); return; }
+      if (it.kind === "define") { if (it.info.slider === null) { valueBox(it.value); return; } sliderUI(it, sub); return; }
       if (it.kind === "parametric" || it.kind === "polar") { rangeUI(it, sub, it.kind === "polar" ? "\u03b8" : "t"); return; }
-      if (it.kind === "function" && it.info.param !== "x") { sub.appendChild(el("span", "sg-note", "Defined: use " + it.info.name + "(" + show(it.info.param) + ") in other lines.")); return; }
+      if (it.kind === "function" && it.info.param !== "x") { sub.appendChild(el("span", "sg-note-text", "Use " + it.info.name + "(" + show(it.info.param) + ") in other lines.")); return; }
       if (it.kind === "point" && it.value) sub.appendChild(el("span", "sg-val", "(" + fmt(it.value[0], 6) + ", " + fmt(it.value[1], 6) + ")"));
     }
 
@@ -1332,17 +1767,25 @@
     }
     function sliderUI(it, sub) {
       var v = it.value, mn = it.sliderMin != null ? it.sliderMin : Math.min(-10, v), mx = it.sliderMax != null ? it.sliderMax : Math.max(10, v);
-      var st = it.sliderStep || (mx - mn) / 200;
-      var wrap = el("div", "sg-slider");
-      var play = el("button", "sg-play", it.playing ? "\u275a\u275a" : "\u25b6"); play.type = "button"; play.setAttribute("aria-label", it.playing ? "Pause" : "Play");
-      var lo = numBox(fmt(mn, 6).replace("\u2212", "-"), it.info.name + " minimum", function (val) { it.sliderMin = val; renderRows(); });
-      var rg = el("input"); rg.type = "range"; rg.min = mn; rg.max = mx; rg.step = st; rg.value = v; rg.setAttribute("aria-label", it.info.name);
-      var hi = numBox(fmt(mx, 6).replace("\u2212", "-"), it.info.name + " maximum", function (val) { it.sliderMax = val; renderRows(); });
-      rg.addEventListener("input", function () { setVariable(it.info.name, +rg.value, true); });
+      var st = it.sliderStep || (mx - mn) / 200, nm = it.info.name, f6 = function (n) { return fmt(n, 6).replace(/\u2212/g, "-"); };
+      var rg = el("input"); rg.type = "range"; rg.min = mn; rg.max = mx; rg.step = st; rg.value = v; rg.setAttribute("aria-label", nm);
+      rg.addEventListener("input", function () { setVariable(nm, +rg.value, true); });
       rowsEl[it.id].rg = rg;
-      play.addEventListener("click", function () { it.playing = !it.playing; it.dir = it.dir || 1; if (it.playing) animate(it); renderRows(); });
-      wrap.appendChild(play); wrap.appendChild(lo); wrap.appendChild(rg); wrap.appendChild(hi);
-      sub.appendChild(wrap);
+      if (!editing) {
+        var wrap = el("div", "sg-slider");
+        wrap.appendChild(el("span", "sg-lim", fmt(mn, 4))); wrap.appendChild(rg); wrap.appendChild(el("span", "sg-lim", fmt(mx, 4)));
+        sub.appendChild(wrap); return;
+      }
+      var lims = el("div", "sg-limits");
+      lims.appendChild(numBox(f6(mn), nm + " smallest value", function (val) { it.sliderMin = val; changed(true); }));
+      lims.appendChild(el("span", null, "\u2264 " + show(nm) + " \u2264"));
+      lims.appendChild(numBox(f6(mx), nm + " largest value", function (val) { it.sliderMax = val; changed(true); }));
+      lims.appendChild(el("span", "sg-steplabel", "Step:"));
+      var stepIn = numBox(it.sliderStep ? f6(it.sliderStep) : "", nm + " step", function (val) { it.sliderStep = val > 0 ? val : null; changed(true); });
+      stepIn.placeholder = "any";
+      stepIn.addEventListener("change", function () { if (!stepIn.value.trim()) { it.sliderStep = null; stepIn.classList.remove("sg-bad"); changed(true); } });
+      lims.appendChild(stepIn);
+      sub.appendChild(lims);
     }
     function animate(it) {
       var last = 0;
@@ -1359,10 +1802,9 @@
       requestAnimationFrame(step);
     }
     function rangeUI(it, sub, name) {
-      var r = it.range || {}, wrap = el("div", "sg-range");
-      wrap.appendChild(el("span", null, name + " from"));
-      wrap.appendChild(numBox(r.minText || "0", name + " start", function (v) { it.range = Object.assign({}, it.range, { min: v, minText: String(v) }); changed(true); }));
-      wrap.appendChild(el("span", null, "to"));
+      var r = it.range || {}, wrap = el("div", "sg-limits");
+      wrap.appendChild(numBox(r.minText || "0", name + " start", function (v) { it.range = Object.assign({}, it.range, { min: v, minText: String(+v.toFixed(6)) }); changed(true); }));
+      wrap.appendChild(el("span", null, "\u2264 " + name + " \u2264"));
       wrap.appendChild(numBox(r.maxText || (S.angle === "deg" ? "360" : "2\u03c0"), name + " end", function (v) { it.range = Object.assign({}, it.range, { max: v, maxText: String(+v.toFixed(6)) }); changed(true); }));
       sub.appendChild(wrap);
     }
@@ -1370,9 +1812,11 @@
       var it = null;
       model.items.forEach(function (x) { if (x.kind === "define" && x.info.name === name) it = x; });
       if (!it) { it = model.add(name + " = " + value, { color: nextColor() }); changed(true); return; }
-      var st = it.sliderStep || 0, shown = Math.abs(value) < 1e-12 ? 0 : +value.toPrecision(st ? 10 : 4);
+      var st = it.sliderStep || 0;
+      if (st) { var base = it.sliderMin != null ? it.sliderMin : 0; value = base + Math.round((value - base) / st) * st; }
+      var shown = Math.abs(value) < 1e-12 ? 0 : +value.toPrecision(st ? 10 : 4);
       it.text = name + " = " + String(shown);
-      changed(true);
+      changed(true, true);
     }
 
     /* --- state --- */
@@ -1386,8 +1830,10 @@
             var ot = { table: tb }; if (it.color) ot.color = it.color; if (it.hidden) ot.hidden = true;
             return ot;
           }
+          if (it.note) return { note: it.text };
           var o2 = { text: it.text };
-          if (it.color) o2.color = it.color; if (it.hidden) o2.hidden = true;
+          if (it.color) o2.color = it.color; if (it.hidden) o2.hidden = true; if (it.style && it.style !== "solid") o2.style = it.style;
+          if (it.sliderStep) o2.sliderStep = it.sliderStep;
           if (it.range) o2.range = { min: it.range.min, max: it.range.max };
           if (it.sliderMin != null) o2.sliderMin = it.sliderMin; if (it.sliderMax != null) o2.sliderMax = it.sliderMax;
           return o2;
@@ -1407,8 +1853,9 @@
       Object.keys(rowsEl).forEach(function (id) { rowsEl[id].box.remove(); }); rowsEl = {};
       (s.expressions || []).forEach(function (e) {
         var x = typeof e === "string" ? { text: e } : e;
+        if (x.note !== undefined) { model.add(String(x.note), { note: true }); return; }
         if (x.table) { model.add("", { color: x.color || nextColor(), hidden: !!x.hidden, table: { x: (x.table.x || []).map(String), y: (x.table.y || []).map(String), formula: x.table.formula || "", lines: !!x.table.lines } }); return; }
-        var it = model.add(x.text, { color: x.color || nextColor(), hidden: !!x.hidden, sliderMin: x.sliderMin, sliderMax: x.sliderMax });
+        var it = model.add(x.text, { color: x.color || nextColor(), hidden: !!x.hidden, sliderMin: x.sliderMin, sliderMax: x.sliderMax, sliderStep: x.sliderStep, style: x.style });
         if (x.range) it.range = { min: x.range.min, max: x.range.max, minText: x.range.min != null ? fmt(x.range.min, 6).replace("\u2212", "-") : undefined, maxText: x.range.max != null ? fmt(x.range.max, 6).replace("\u2212", "-") : undefined };
       });
       if (!model.items.length && o.panel) model.add("", { color: nextColor() });
@@ -1430,6 +1877,9 @@
       setSettings: function (st) { Object.keys(st).forEach(function (k) { if (k === "square") { o.square = !!st[k]; request(); } else setSetting(k, st[k]); }); fillWin(); return api; },
       getSettings: function () { return Object.assign({}, S, { square: o.square }); },
       openSettings: function (show) { toggleSettings(show !== false); return api; },
+      setEditing: function (on) { setEditing(!!on); return api; },
+      toggleFullscreen: function () { toggleFull(); return api; },
+      undo: function () { undo(); return api; }, redo: function () { redo(); return api; },
       setView: function (v) { setView(v); return api; },
       getView: getView,
       getState: getState, setState: function (s) { setState(s); return api; },
@@ -1450,10 +1900,11 @@
     var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
     if (mq && mq.addEventListener) mq.addEventListener("change", request);
     if (opts.view) setView(opts.view);
-    setState({ expressions: opts.expressions || (o.panel ? [""] : []), view: opts.view });
+    setState({ expressions: opts.expressions || (o.panel ? [""] : []), view: opts.view, settings: opts.settings });
+    record(true);
     return api;
   }
 
   return { create: create, parse: parse, classify: classify, compile: compile, Model: Model, evaluate: evaluate, format: fmt,
-    toText: function (text) { return statementText(parse(text)); }, toLatex: textToLatex, fromEditor: fromEditor, version: "1.1.0" };
+    toText: function (text) { return statementText(parse(text)); }, toLatex: textToLatex, fromEditor: fromEditor, fromLatex: latexToText, version: "1.2.0" };
 });
