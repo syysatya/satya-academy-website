@@ -10,7 +10,9 @@ public/tools/
   arithmetic/     fraction-calculator.html
   algebra/        quadratic-solver.html
   trigonometry/   unit-circle.html
-  geometry/       (create this folder when you add your first geometry tool)
+  geometry/       conic-sections.html
+  calculus/       curve-analysis.html
+  differential-equations/  slope-fields.html
 ```
 
 ## Steps
