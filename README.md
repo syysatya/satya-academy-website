@@ -7,6 +7,7 @@ This repository uses **Cloudflare Workers only** for the website, the enquiry AP
 |---|---|
 | Public website pages | `public/` (this is the ONLY place to edit pages) |
 | Math tools (menu + pages) | `public/data/math-tools.json` (the list), `public/tools/<subject>/` (the pages), `public/tools.js` (builds the menu). See `docs/ADDING-A-MATH-TOOL.md` |
+| Graphing engine (Satya Graph) | `public/tools/lib/satya-graph.js` + `.css`. See `docs/SATYA-GRAPH.md`. Tests: `node --test tests/*.test.mjs` |
 | Student login / teacher dashboard / student portal | `public/login.html`, `public/teacher.html`, `public/portal.html` |
 | Course builder & lesson editor (teacher) | `public/teacher-builder.js`, `cloudflare/builder.ts`, lesson text renderer `public/markdown.js` |
 | Lessons & topic quizzes (Khan Academy-style) | `public/learn.html` (lesson page + mastery quiz), `cloudflare/learn.ts` (API), `content/` (lesson text and quiz questions kept in Git: `content/ap-calculus-ab/`, `content/sat-math/`, `content/ap-precalculus/`) |

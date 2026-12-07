@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graphing Calculator | Satya Academy</title>
+<meta name="description" content="Free online graphing calculator from Satya Academy. Graph functions, implicit equations, parametric and polar curves, inequalities and points, with sliders, derivatives, zeros, maxima and minima, and a link to share your graph.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
+<link rel="stylesheet" href="/tools/lib/satya-graph.css">
+<style>
+:root{color-scheme:light;--bg:#f3f6fb;--ink:#0c1d3a;--soft:#4a5d7a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#06152b;--ink:#eaf1fb;--soft:#9db4d6}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(14px,2vw,24px) max(4vw,16px) 20px}
+.head h1{font-family:"Bricolage Grotesque",Georgia,sans-serif;font-size:clamp(2rem,4.5vw,3rem);font-weight:800;line-height:1.1;letter-spacing:-.01em;margin:0}
+.head p{color:var(--soft);max-width:72ch;margin:8px 0 16px}
+#graph{height:clamp(480px,76vh,860px)}
+@media(max-width:760px){#graph{height:auto}}
+.msg{min-height:1.4em;margin:8px 2px 0;color:var(--soft);font-size:14px}
+.sa-learn table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+.sa-learn td{padding:6px 8px;border-bottom:1px solid var(--sa-line);vertical-align:top}
+.sa-learn td:first-child{white-space:nowrap;font-weight:600}
+</style>
+</head>
+<body>
+<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
+<p class="sa-crumb"><a href="/tools/">Math Tools</a><span aria-hidden="true">›</span><a href="/tools/functions/">Functions &amp; Precalculus</a><span aria-hidden="true">›</span>Graphing Calculator</p>
+<main class="wrap">
+  <header class="head">
+    <h1>Graphing Calculator</h1>
+    <p>Graph functions, equations, parametric and polar curves, inequalities and points. Add sliders to see how each number changes the graph, and click a curve to see its zeros, maxima and minima.</p>
+  </header>
+  <div id="graph"></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</main>
+
+<section class="sa-learn" aria-label="How to use and what you can type">
+  <div>
+    <h2>How to use this tool</h2>
+    <ol>
+      <li>Type in the list on the left (below the graph on a phone). Each line is drawn in its own colour. Press <b>Enter</b> for a new line.</li>
+      <li>Drag the graph to move around; scroll, pinch or use + and − to zoom; ⌂ goes back to the start.</li>
+      <li>Hover over a curve (or tap it) to read coordinates. Click a curve to mark its zeros, maxima, minima, y-intercept and where it meets other curves.</li>
+      <li>Use a letter such as <code>a</code> in an equation and press <b>Add slider</b>. Drag the slider, or press ▶ to animate it.</li>
+      <li>Click a coloured circle to hide or show that graph. <b>Examples</b> loads ready-made graphs.</li>
+      <li><b>Share link</b> copies a link to exactly this graph, to send to a student or teacher. <b>Save image</b> downloads a picture.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>What you can type</h2>
+    <table>
+      <tr><td>Functions</td><td><code>y = x^2 − 3x</code>, <code>2x + 1</code>, <code>y = sin x</code>, <code>y = |x − 2|</code>, <code>y = √x</code></td></tr>
+      <tr><td>x in terms of y</td><td><code>x = y^2 − 4</code></td></tr>
+      <tr><td>Any equation</td><td><code>x^2 + y^2 = 25</code>, <code>x^2/16 + y^2/9 = 1</code>, <code>y^2 = x^3 − x</code></td></tr>
+      <tr><td>Parametric</td><td><code>(cos t, sin t)</code>, with t from 0 to 2π (change the range under the line)</td></tr>
+      <tr><td>Polar</td><td><code>r = 1 + cos θ</code> (type <code>theta</code> for θ), <code>r = 3 sin(4θ)</code></td></tr>
+      <tr><td>Points</td><td><code>(2, 3)</code>, <code>(a, a^2)</code></td></tr>
+      <tr><td>Inequalities</td><td><code>y &gt; x^2 − 4</code>, <code>x ≤ 3</code>, <code>x^2 + y^2 &lt; 9</code></td></tr>
+      <tr><td>Sliders</td><td><code>a = 2</code>, then <code>y = a sin x</code></td></tr>
+      <tr><td>Your own functions</td><td><code>f(x) = x^3 − 3x</code>, then <code>y = f′(x)</code> (type <code>f'(x)</code>) or <code>y = f(x − 2)</code></td></tr>
+      <tr><td>Pieces</td><td><code>y = {x &lt; 1: x + 1, (x − 3)^2}</code>; limit a graph with <code>y = x^2 {0 ≤ x ≤ 2}</code></td></tr>
+      <tr><td>Numbers</td><td><code>sin(π/6) + 2</code> shows its value</td></tr>
+    </table>
+    <p>Functions you can use: sin, cos, tan, sec, csc, cot, arcsin (or sin^-1), arccos, arctan, sinh, cosh, tanh, exp, ln, log (base 10), log(b, x), sqrt, cbrt, nthroot(x, n), abs, floor, ceil, round, sign, min, max, mod. Constants π (pi), e and τ (tau).</p>
+  </div>
+</section>
+<section class="sa-related" id="sa-related" data-tool="graphing-calculator" hidden></section>
+<footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
+
+<script src="/tools/lib/satya-graph.js"></script>
+<script>
+(function () {
+  "use strict";
+  var EXAMPLES = [
+    { name: "Parabola and line", expressions: ["y = x^2 - 3", "y = 2x + 1"], view: { xmin: -8, xmax: 8, ymin: -6, ymax: 10 } },
+    { name: "Slider family: vertex form", expressions: ["y = a(x - h)^2 + k", "a = 1", "h = 0", "k = 0"], view: { xmin: -10, xmax: 10, ymin: -8, ymax: 10 } },
+    { name: "Sine wave with sliders", expressions: ["y = A sin(B(x - C)) + D", "A = 2", "B = 1", "C = 0", "D = 0"], view: { xmin: -10, xmax: 10, ymin: -6, ymax: 6 } },
+    { name: "Circle and a point on it", expressions: ["x^2 + y^2 = 25", "(3, 4)"], view: { xmin: -9, xmax: 9, ymin: -7, ymax: 7 } },
+    { name: "Ellipse and hyperbola", expressions: ["x^2/16 + y^2/9 = 1", "x^2/4 - y^2/9 = 1"], view: { xmin: -10, xmax: 10, ymin: -7, ymax: 7 } },
+    { name: "Parametric: circle and spiral", expressions: ["(3cos t, 3sin t)", { text: "(t cos t/4, t sin t/4)", range: { min: 0, max: 6 * Math.PI } }], view: { xmin: -8, xmax: 8, ymin: -6, ymax: 6 } },
+    { name: "Polar: rose and cardioid", expressions: ["r = 4cos(3θ)", "r = 2 + 2cos θ"], view: { xmin: -6, xmax: 6, ymin: -5, ymax: 5 } },
+    { name: "Piecewise function", expressions: ["y = {x < 1: x + 1, (x - 3)^2 - 2}"], view: { xmin: -6, xmax: 8, ymin: -4, ymax: 6 } },
+    { name: "Inequalities", expressions: ["y > x^2 - 4", "y < 3 - x"], view: { xmin: -7, xmax: 7, ymin: -6, ymax: 8 } },
+    { name: "A function and its derivative", expressions: ["f(x) = x^3 - 3x", "y = f'(x)"], view: { xmin: -4, xmax: 4, ymin: -5, ymax: 5 } },
+    { name: "Asymptotes and a hole", expressions: ["y = 1/(x - 2) + 1", "y = (x^2 - 4)/(x - 2)"], view: { xmin: -6, xmax: 8, ymin: -6, ymax: 8 } },
+    { name: "Tangent line with a slider", expressions: ["f(x) = x^2/2 - 2", "a = 1", "y = f'(a)(x - a) + f(a)", "(a, f(a))"], view: { xmin: -6, xmax: 6, ymin: -5, ymax: 6 } }
+  ];
+  var msg = document.getElementById("msg");
+  function say(t) { msg.textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { msg.textContent = ""; }, 5000); }
+  function encode(state) { return btoa(unescape(encodeURIComponent(JSON.stringify(state)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function decode(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
+  function round(v) { return Math.round(v * 1000) / 1000; }
+  function compact(state) { var v = state.view; return { expressions: state.expressions, view: { xmin: round(v.xmin), xmax: round(v.xmax), ymin: round(v.ymin), ymax: round(v.ymax) } }; }
+
+  var start = { expressions: EXAMPLES[0].expressions.concat([""]), view: EXAMPLES[0].view }, from = "";
+  var m = /[#&]g=([^&]+)/.exec(location.hash);
+  if (m) { try { start = decode(m[1]); from = "link"; } catch (e) { say("That link could not be read, so a starting graph is shown."); } }
+  else { try { var saved = localStorage.getItem("sa-graph.v1"); if (saved) { start = JSON.parse(saved); from = "saved"; } } catch (e) {} }
+
+  var saveTimer = 0;
+  var graph = SatyaGraph.create(document.getElementById("graph"), {
+    expressions: start.expressions, view: start.view, examples: EXAMPLES, ariaLabel: "Graph of your expressions",
+    toolbar: [
+      { label: "Share link", title: "Copy a link to this graph", onClick: function (g) {
+        var url = location.origin + location.pathname + "#g=" + encode(compact(g.getState()));
+        try { history.replaceState(null, "", url); } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { say("Link copied. Anyone who opens it sees this graph."); }, function () { say("Copy the link from the address bar."); });
+        else say("Copy the link from the address bar.");
+      } },
+      { label: "Save image", title: "Download a picture of the graph", onClick: function (g) {
+        var a = document.createElement("a"); a.href = g.toPNG(); a.download = "satya-academy-graph.png"; document.body.appendChild(a); a.click(); a.remove();
+      } }
+    ],
+    onChange: function (state) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () { try { localStorage.setItem("sa-graph.v1", JSON.stringify(compact(state))); } catch (e) {} }, 400);
+    }
+  });
+  graph.on("view", function () { clearTimeout(saveTimer); saveTimer = setTimeout(function () { try { localStorage.setItem("sa-graph.v1", JSON.stringify(compact(graph.getState()))); } catch (e) {} }, 600); });
+  if (from === "link") say("Showing the graph from your link.");
+  window.satyaGraph = graph;
+})();
+</script>
+<script src="/tools.js" defer></script>
+</body>
+</html>
