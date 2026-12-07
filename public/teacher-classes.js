@@ -250,21 +250,28 @@ async function viewClasses() {
       <textarea id="cl-script" rows="8" readonly style="font-family:monospace;font-size:.8rem">${esc(CL.script)}</textarea>
       <div class="actions"><button class="btn small" type="button" data-copy="cl-script">Copy script</button></div>
       <p><b>appsscript.json</b></p><textarea id="cl-manifest" rows="6" readonly style="font-family:monospace;font-size:.8rem">${esc(CLASS_SYNC_MANIFEST)}</textarea>
-      <div class="actions"><button class="btn small secondary" type="button" data-copy="cl-manifest">Copy manifest</button></div></div>` : "";
+      <div class="actions"><button class="btn small secondary" type="button" data-copy="cl-manifest">Copy manifest</button></div>
+      <p class="hint">Pasted both and ran <b>setup</b>? Close this box. The key is no longer shown after you close it or reload the page.</p>
+      <div class="actions"><button class="btn small" type="button" id="cl-script-done">Done — close</button></div></div>` : "";
 
+  // One click: do this calendar's events count as busy when students pick a new class time?
+  const busyBtn = (c) => c.availability === 0
+    ? `<button class="btn small secondary" type="button" data-busy="${esc(c.id)}" data-on="1" title="Events here do NOT block students' new class times. Click to count them as busy.">✗ Not counted</button>`
+    : `<button class="btn small" type="button" data-busy="${esc(c.id)}" data-on="0" title="Events here block students' new class times. Click to stop counting them.">✓ Busy</button>`;
   const calRow = (c) => {
     const names = c.studentIds.map((id) => byId.get(id)).filter(Boolean).map((s) => `<span class="chip">${esc(s.displayName)}</span>`).join(" ");
     const sug = !c.studentIds.length && !c.ignored ? suggestStudents(c, ov.students) : [];
     if (CL.editing === c.id) {
-      return `<tr><td colspan="3"><form id="cl-edit"><p style="margin-top:0"><b>${esc(c.name)}</b></p>
+      return `<tr><td colspan="4"><form id="cl-edit"><p style="margin-top:0"><b>${esc(c.name)}</b></p>
         <p class="hint">Tick every student who attends classes on this calendar (more than one for a group class).</p>
         <div class="checkgrid">${ov.students.map((s) => `<label class="check"><input type="checkbox" value="${s.id}" ${c.studentIds.includes(s.id) ? "checked" : ""}> ${esc(s.displayName)}${s.active ? "" : " (switched off)"}</label>`).join("") || '<span class="muted">Add students first (Students tab).</span>'}</div>
         <label class="check" style="margin-top:.6rem"><input type="checkbox" id="cl-ign" ${c.ignored ? "checked" : ""}> Ignore this calendar (not my Satya Academy classes, e.g. Codeyoung or personal)</label>
         <label class="check"><input type="checkbox" id="cl-avail" ${c.availability !== 0 ? "checked" : ""}> I'm busy during this calendar's events (students can't move a class onto them — keep this on for Codeyoung, Preply, personal)</label>
         <div class="actions"><button class="btn small" type="submit">Save</button><button class="btn small secondary" type="button" id="cl-cancel">Cancel</button></div></form></td></tr>`;
     }
-    return `<tr><td>${esc(c.name)}${c.availability === 0 ? ' <span class="chip" title="Events here do not block students\' new class times">not counted as busy</span>' : ""}<div class="hint">${c.lastSyncedAt ? "Classes synced " + agoText(c.lastSyncedAt.replace(" ", "T") + "Z") : c.studentIds.length ? "Waiting for the next sync" : ""}</div></td>
+    return `<tr><td>${esc(c.name)}<div class="hint">${c.lastSyncedAt ? "Classes synced " + agoText(c.lastSyncedAt.replace(" ", "T") + "Z") : c.studentIds.length ? "Waiting for the next sync" : ""}</div></td>
       <td>${names || (sug.length ? `<span class="muted">Suggested:</span> ${sug.map((s) => `<button class="btn small secondary" type="button" data-quick="${esc(c.id)}" data-sid="${s.id}">Link ${esc(s.displayName)}</button>`).join(" ")}` : '<span class="muted">Not linked</span>')}</td>
+      <td>${busyBtn(c)}</td>
       <td><button class="btn small secondary" type="button" data-edit="${esc(c.id)}">Change</button></td></tr>`;
   };
 
@@ -286,8 +293,8 @@ async function viewClasses() {
     ${scriptBox}</div>
 
   <div class="card tablewrap"><h2 style="margin-top:0">Link calendars to students</h2>
-    <p class="hint">Only linked calendars are read. Calendars you don't link (Codeyoung, personal…) are never shown to students. ${linkedCount} of ${active.length} calendars linked.</p>
-    ${active.length ? `<table><thead><tr><th>Google calendar</th><th>Students</th><th></th></tr></thead><tbody>${active.map(calRow).join("")}</tbody></table>` : '<p class="muted">No calendars yet. They appear after the script runs for the first time.</p>'}
+    <p class="hint">Only linked calendars are shown to students. <b>Blocks class changes</b>: ✓ Busy means students can't move a class onto that calendar's events (keep it on for Code Young, Preply, personal and every class calendar). ${linkedCount} of ${active.length} calendars linked.</p>
+    ${active.length ? `<table><thead><tr><th>Google calendar</th><th>Students</th><th title="Can students move a class onto this calendar's events?">Blocks class changes</th><th></th></tr></thead><tbody>${active.map(calRow).join("")}</tbody></table>` : '<p class="muted">No calendars yet. They appear after the script runs for the first time.</p>'}
     ${ignored.length ? `<details style="margin-top:.8rem"><summary>Ignored calendars (${ignored.length})</summary><table><tbody>${ignored.map(calRow).join("")}</tbody></table></details>` : ""}</div>
 
   <div class="card tablewrap"><h2 style="margin-top:0">Classes and attendance</h2>
@@ -308,6 +315,13 @@ async function viewClasses() {
     await viewClasses();
     const box = $("#cl-script"); if (box) box.scrollIntoView({ block: "center" });
   }));
+  const scriptDone = $("#cl-script-done");
+  if (scriptDone) scriptDone.addEventListener("click", () => { CL.script = null; viewClasses(); });
+  document.querySelectorAll("[data-busy]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    await api("/api/admin/classes/calendar-busy", { json: { calendarId: b.dataset.busy, busy: b.dataset.on === "1" } });
+    toast(b.dataset.on === "1" ? "Counted as busy — students' free times update within 15 minutes" : "No longer counted as busy");
+    await viewClasses();
+  })));
   document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
     const ta = $("#" + b.dataset.copy);
     try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand("copy"); }
