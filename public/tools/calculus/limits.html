@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Limits Explorer: Left-Hand and Right-Hand Limits | Satya Academy</title>
+<meta name="description" content="Free interactive limits tool: type any function, piecewise function, parametric or polar curve, drag a point towards x = a from the left and from the right, watch the values in a table, and see whether the limit exists and why.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
+<link rel="stylesheet" href="/tools/lib/satya-graph.css">
+<style>
+/* Satya Academy house style. Left side = royal blue, right side = magenta, the moving point = pencil orange. */
+:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#0c1d3a;--soft:#4a5d7a;--line:#d3deee;--chip:#e9eff8;--left:#0f47a1;--right:#b5179e;--pt:#e8531d;--good:#1b7f4b;--bad:#c62828;--hi:#fff2ea;--curve:#5b6b86}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#06152b;--card:#0d2748;--ink:#eaf1fb;--soft:#9db4d6;--line:#1d3a63;--chip:#123158;--left:#7fb0ff;--right:#f472d8;--pt:#ff8a5c;--good:#5fd39a;--bad:#ff8a80;--hi:#2a1d10;--curve:#9db4d6}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bricolage Grotesque",Georgia,sans-serif;line-height:1.1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-weight:600}
+button:hover{border-color:#e8531d}
+:focus-visible{outline:3px solid #e8531d;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{max-width:1320px;margin:0 auto;padding:clamp(16px,2.5vw,28px) max(4vw,16px) 8px}
+.top h1{font-size:clamp(2rem,4.5vw,3rem);font-weight:800}
+.top p{color:var(--soft);max-width:74ch;margin:8px 0 0}
+
+/* curve and a */
+.entry{max-width:1320px;margin:0 auto;padding:10px max(4vw,16px) 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--soft)}
+.row .grow{flex:1 1 320px}
+#expr{width:100%;min-height:50px;padding:8px 12px;font-size:20px;font-weight:600;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+#aval{width:130px;min-height:50px;padding:8px 12px;font-size:20px;font-weight:600;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+#go{min-height:50px;background:#0f47a1;border-color:#0f47a1;color:#fff;padding:8px 22px}
+#go:hover{background:#0c3a85}
+.kind{margin:8px 2px 0;font-size:15px;color:var(--soft);min-height:1.5em}
+.kind b{color:var(--ink)}
+.kind.err{color:var(--bad);font-weight:600}
+.branch{margin:10px 0 0;padding:12px 14px;border:1px solid var(--pt);background:var(--hi);border-radius:12px}
+.branch p{margin:0 0 8px}
+.branch .btns{display:flex;flex-wrap:wrap;gap:8px}
+.branch button[aria-pressed=true]{border-color:#e8531d;border-width:2px}
+.ex{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:12px 0 0;font-size:15px}
+.ex span{font-weight:600;color:var(--soft);margin-right:2px}
+.ex button{min-height:38px;padding:5px 12px;font-size:15px;border-radius:999px}
+.ex button[aria-pressed=true]{border-color:#e8531d;background:var(--hi)}
+
+/* graph and panel */
+.main{max-width:1320px;margin:0 auto;padding:14px max(4vw,16px) 8px;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:22px;align-items:start}
+@media(max-width:940px){.main{grid-template-columns:minmax(0,1fr)}}
+#graph{height:clamp(400px,62vh,720px)}
+.read{margin:10px 2px 0;font-size:17px;font-variant-numeric:tabular-nums;min-height:1.6em}
+.read b{font-family:"Bricolage Grotesque",sans-serif}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px 18px;display:grid;gap:14px}
+@media(min-width:941px){.panel{position:sticky;top:12px}}
+.panel h2{font-size:18px;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{display:grid;gap:0;line-height:1.2;padding:8px 10px;text-align:left}
+.seg button small{font-weight:500;color:var(--soft);font-size:13px}
+.seg button[aria-pressed=true]{color:#fff}
+.seg #modeL[aria-pressed=true]{background:var(--left);border-color:var(--left)}
+.seg #modeR[aria-pressed=true]{background:var(--right);border-color:var(--right)}
+.seg button[aria-pressed=true] small{color:#fff;opacity:.9}
+@media(prefers-color-scheme:dark){.seg button[aria-pressed=true],.seg button[aria-pressed=true] small{color:#06152b}}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+input[type=range]{width:100%;min-height:36px;accent-color:#e8531d}
+.dist{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.dist b{color:var(--ink)}
+.sides{display:grid;gap:8px}
+.side{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:8px 12px;font-size:15px}
+.side b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:16px}
+.side .val{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.chk{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:15px;min-height:36px}
+.chk input{width:20px;height:20px;accent-color:#0f47a1}
+.verdict{border-radius:12px;padding:12px 14px;background:var(--chip);font-size:15px}
+.verdict h3{font-size:19px;margin:0 0 6px}
+.verdict.yes{background:color-mix(in srgb,var(--good) 14%,var(--card));border:1px solid var(--good)}
+.verdict.no{background:color-mix(in srgb,var(--bad) 12%,var(--card));border:1px solid var(--bad)}
+.verdict .lims{font-variant-numeric:tabular-nums;margin:0 0 6px;display:grid;gap:2px}
+.verdict p{margin:6px 0 0}
+.lim{white-space:nowrap}
+.lim sub{font-size:.72em}
+
+/* tables */
+.tables{max-width:1320px;margin:0 auto;padding:8px max(4vw,16px) 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
+.tables[hidden]{display:none}
+.tcard{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:12px 14px;overflow-x:auto}
+.tcard h3{font-size:18px;margin:2px 0 8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--soft);font-weight:700}
+td:first-child,th:first-child{text-align:left;color:var(--soft)}
+tr.end td{background:var(--hi);font-weight:700}
+.empty td{color:var(--soft);text-align:left;white-space:normal}
+
+/* quiz */
+.quiz{max-width:1320px;margin:0 auto;padding:clamp(24px,3vw,40px) max(4vw,16px) 8px;border-top:1px solid var(--line)}
+.quiz h2{font-size:clamp(22px,2.6vw,28px)}
+.quiz>p{color:var(--soft);margin:6px 0 14px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.q h3{font:600 16px/1.45 Figtree,system-ui,sans-serif;margin:0 0 10px}
+.q h3 b{font-family:"Bricolage Grotesque",sans-serif;color:var(--soft);margin-right:4px}
+.opts{display:grid;gap:6px}
+.opts button{text-align:left;font-weight:500;min-height:40px;padding:6px 12px}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--card));font-weight:700}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.fb{margin:8px 0 0;font-size:15px;min-height:0}
+.fb:empty{display:none}
+.score{margin:14px 0 0;font-weight:700}
+</style>
+</head>
+<body>
+<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
+<p class="sa-crumb"><a href="/tools/">Math Tools</a><span aria-hidden="true">›</span><a href="/tools/calculus/">Calculus</a><span aria-hidden="true">›</span>Limits Explorer</p>
+<header class="top">
+  <h1>Limits Explorer</h1>
+  <p>Type a function and a number a. Move a point towards a from the left, then from the right, and watch what the values do. When both sides are done, the tool tells you whether the limit exists and why.</p>
+</header>
+
+<section class="entry" aria-label="Curve and the point a">
+  <div class="row">
+    <label class="grow">Curve<input id="expr" type="text" autocomplete="off" spellcheck="false" value="y = (x^2 - 4)/(x - 2)" aria-describedby="kind"></label>
+    <label>a =<input id="aval" type="text" autocomplete="off" spellcheck="false" value="2" inputmode="decimal"></label>
+    <button id="go" type="button">Draw</button>
+  </div>
+  <p class="kind" id="kind" role="status"></p>
+  <div class="branch" id="branch" hidden>
+    <p><b>A limit needs a function.</b> This equation can give more than one y for the same x. Pick one branch, or type one branch yourself above, for example <code>y = √(25 − x²)</code>.</p>
+    <div class="btns" id="branchBtns"></div>
+  </div>
+  <div class="ex" id="ex1"><span>Examples:</span></div>
+  <div class="ex" id="ex2"><span>Other curves:</span></div>
+</section>
+
+<main class="main">
+  <section aria-label="Graph">
+    <div id="graph"></div>
+    <p class="read" id="read" aria-live="polite"></p>
+  </section>
+  <aside class="panel" aria-label="Controls">
+    <div>
+      <h2>1. Choose a side</h2>
+      <div class="seg">
+        <button id="modeL" type="button" aria-pressed="true">Left-hand limit<small id="modeLs">x → a⁻ (from below)</small></button>
+        <button id="modeR" type="button" aria-pressed="false">Right-hand limit<small id="modeRs">x → a⁺ (from above)</small></button>
+      </div>
+    </div>
+    <div>
+      <h2>2. Move closer to a</h2>
+      <label for="slide" class="dist"><span>Distance to a</span><b id="distv">1</b></label>
+      <input id="slide" type="range" min="0" max="1000" step="1" value="0">
+      <p class="hint">Drag the orange point along the curve towards the dashed line, or use the slider. The point stops at a and cannot cross it.</p>
+    </div>
+    <div class="sides">
+      <div class="side" style="--c:var(--left)"><b>Left-hand limit</b><span class="val" id="resL">not done yet</span></div>
+      <div class="side" style="--c:var(--right)"><b>Right-hand limit</b><span class="val" id="resR">not done yet</span></div>
+    </div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <div>
+      <label class="chk"><input type="checkbox" id="showTable" checked> Show the table of values</label>
+      <button id="reset" type="button" style="margin-top:6px">Start again</button>
+    </div>
+  </aside>
+</main>
+
+<section class="tables" id="tables" aria-label="Tables of values">
+  <div class="tcard" style="--c:var(--left)"><h3>From the left</h3><table id="tabL"></table></div>
+  <div class="tcard" style="--c:var(--right)"><h3>From the right</h3><table id="tabR"></table></div>
+</section>
+
+<section class="sa-learn" aria-label="How to use and the math behind it">
+  <div>
+    <h2>How to use this tool</h2>
+    <ol>
+      <li>Type a curve in the box, or press an <b>Example</b>. You can type:
+        <ul>
+          <li>a function: <code>y = (x^2 - 4)/(x - 2)</code>, <code>sin(x)/x</code>, <code>f(x) = x^3 - 2x</code></li>
+          <li>a piecewise function with braces: <code>y = {x &lt; 1: 2x + 1, x^2 - 3}</code> (the last piece is used everywhere else)</li>
+          <li>a parametric curve: <code>(t^2, (t^2 - 1)/(t - 1))</code>, where t → a</li>
+          <li>a polar curve: <code>r = sin θ / θ</code> (type <code>theta</code> for θ), where θ → a</li>
+          <li>an equation such as <code>x^2 + y^2 = 25</code>: the tool draws it and asks you to pick a branch first</li>
+        </ul>
+      </li>
+      <li>Type the number a (you can type <code>pi/2</code> or <code>-1.5</code>) and press <b>Draw</b>.</li>
+      <li>Choose <b>Left-hand limit</b>. Drag the orange point along the curve towards the dashed line x = a, or move the slider. The live value shows f(x) all the time.</li>
+      <li>When the point reaches a, the left-hand limit is filled in. Then choose <b>Right-hand limit</b> and do the same from the other side.</li>
+      <li>With both sides done, the box tells you whether the limit exists, and why.</li>
+      <li>The table adds a row each time the distance to a gets down to 1, 0.5, 0.1, 0.05, 0.01 and 0.001. Untick <b>Show the table</b> to hide it.</li>
+      <li>Drag the empty part of the graph to move around, and scroll or use + and − to zoom in close to a.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>The math behind it</h2>
+    <h3>One-sided limits</h3>
+    <p>The <b>left-hand limit</b> lim<sub>x→a⁻</sub> f(x) = L says: as x gets closer and closer to a with x &lt; a, f(x) gets as close as we like to L. The <b>right-hand limit</b> lim<sub>x→a⁺</sub> f(x) is the same idea with x &gt; a.</p>
+    <h3>When the limit exists</h3>
+    <p>The two-sided limit lim<sub>x→a</sub> f(x) exists only when both one-sided limits exist and are the same number. If they are different numbers (a jump), if f grows without bound (a vertical asymptote), or if f keeps oscillating, the limit does not exist.</p>
+    <h3>f(a) does not matter</h3>
+    <p>A limit is about the values near a, not at a. In the hole examples, f(2) is undefined, or is a different number, yet the limit is still 4. If the limit exists and also equals f(a), the function is <b>continuous</b> at a.</p>
+    <h3>Parametric and polar curves</h3>
+    <p>For a parametric curve the point P(t) = (x(t), y(t)) has a limit when both x(t) and y(t) have limits. For a polar curve the tool finds the limit of r as θ → a.</p>
+    <h3>Try this</h3>
+    <ul>
+      <li>In <b>sin x / x</b>, look at the table. How many decimal places agree with 1 at distance 0.001?</li>
+      <li>In the <b>Jump</b> example, change the first piece to <code>x + 2</code>. Does the limit exist now?</li>
+      <li>Try <code>y = 1/(x - 1)^2</code> at a = 1. How is it different from <code>y = 1/(x - 1)</code>?</li>
+      <li>Try <code>y = sin(1/x)</code> at a = 0 and zoom in. Why can the point never settle?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="quiz" aria-labelledby="quizTitle">
+  <h2 id="quizTitle">Quick quiz</h2>
+  <p>Check your understanding. Pick an answer to see whether it is right and why.</p>
+  <div class="qgrid" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+</section>
+
+<section class="sa-related" id="sa-related" data-tool="limits" hidden></section>
+<footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
+
+<div id="pal" hidden><i data-c="left" style="color:var(--left)"></i><i data-c="right" style="color:var(--right)"></i><i data-c="pt" style="color:var(--pt)"></i><i data-c="ink" style="color:var(--ink)"></i><i data-c="soft" style="color:var(--soft)"></i><i data-c="card" style="color:var(--card)"></i><i data-c="curve" style="color:var(--curve)"></i></div>
+
+<script src="/tools/lib/satya-graph.js"></script>
+<script src="/tools/calculus/limits-core.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var LC = window.LimitsCore, num = LC.num, H0 = 1, ARRIVE = 1e-4;
+
+  var EXAMPLES = [
+    { name: "Hole", expr: "y = (x^2 - 4)/(x - 2)", a: "2" },
+    { name: "Hole with a different f(a)", expr: "y = {x < 2: x + 2, x > 2: x + 2, 1}", a: "2" },
+    { name: "Jump", expr: "y = {x < 1: 2x + 1, x^2 - 3}", a: "1" },
+    { name: "Vertical asymptote", expr: "y = 1/(x - 1)", a: "1" },
+    { name: "sin x / x", expr: "y = sin(x)/x", a: "0" },
+    { name: "Continuous", expr: "y = x^3 - 2x", a: "1" }
+  ];
+  var MORE = [
+    { name: "Parametric with a hole", expr: "(t^2, (t^2 - 1)/(t - 1))", a: "1" },
+    { name: "Polar", expr: "r = sin θ / θ", a: "0" },
+    { name: "Circle (pick a branch)", expr: "x^2 + y^2 = 25", a: "3" },
+    { name: "Oscillating", expr: "y = sin(1/x)", a: "0" }
+  ];
+
+  /* ---------- state ---------- */
+  var raw = null, cur = null, a = 0, aLabel = "a", fa = NaN, side = -1, branchId = null, C = {};
+  var S = {};
+  function freshSide() { return { h: H0, done: false, res: null, rows: [] }; }
+  function resetSides() { S[-1] = freshSide(); S[1] = freshSide(); }
+  resetSides();
+
+  var graph = SatyaGraph.create($("graph"), { panel: false, pois: false, expressions: [], view: { xmin: -2, xmax: 6, ymin: -1, ymax: 7 } });
+
+  /* ---------- words that depend on the kind of curve ---------- */
+  function P() { return cur ? cur.param : "x"; }
+  function fname() { return !cur ? "f(x)" : cur.kind === "parametric" ? "P(t)" : cur.kind === "polar" ? "r" : "f(x)"; }
+  function limHTML(s) { return '<span class="lim">lim<sub>' + P() + "→" + aLabel + (s < 0 ? "⁻" : s > 0 ? "⁺" : "") + "</sub> " + fname() + "</span>"; }
+  function valueText(v) { return LC.pointText(v); }
+
+  /* ---------- reading the inputs ---------- */
+  function readA() {
+    var t = $("aval").value.trim();
+    if (!t) throw new Error("Type a number for a.");
+    var v;
+    try { v = SatyaGraph.evaluate(t); } catch (e) { throw new Error("a should be a number, like 2, -1.5 or pi/2."); }
+    if (typeof v !== "number" || !isFinite(v)) throw new Error("a should be a number, like 2, -1.5 or pi/2.");
+    a = v;
+    var s = LC.snap(v, 1e-12);
+    aLabel = s ? s.text : num(v);
+  }
+
+  function load() {
+    var kindEl = $("kind");
+    kindEl.classList.remove("err");
+    $("branch").hidden = true;
+    try { readA(); } catch (e) { kindEl.textContent = e.message; kindEl.classList.add("err"); return; }
+    raw = LC.readCurve($("expr").value);
+    cur = null;
+    if (raw.kind === "error") {
+      kindEl.textContent = raw.error; kindEl.classList.add("err");
+      graph.setExpressions([]); refresh(); return;
+    }
+    if (raw.kind === "implicit") {
+      var btns = $("branchBtns"); btns.innerHTML = "";
+      if (!raw.branches.length) {
+        kindEl.innerHTML = "<b>An equation in x and y.</b> The tool cannot split this one into branches by itself.";
+        btns.innerHTML = "<p class='hint'>Type one branch as y = …, for example y = √(25 − x²) for the top half of x² + y² = 25.</p>";
+      } else if (raw.branches.length === 1) {
+        branchId = raw.branches[0].id;
+      } else {
+        raw.branches.forEach(function (b) {
+          var el = document.createElement("button"); el.type = "button"; el.textContent = b.label;
+          el.setAttribute("aria-pressed", String(branchId === b.id));
+          el.onclick = function () { branchId = b.id; load(); };
+          btns.appendChild(el);
+        });
+        if (!raw.branches.some(function (b) { return b.id === branchId; })) branchId = null;
+      }
+      $("branch").hidden = raw.branches.length === 1;
+      if (branchId) {
+        cur = LC.branchCurve(raw, branchId);
+        kindEl.innerHTML = raw.branches.length === 1
+          ? "<b>An equation with one y for each x</b>, so it is a function of x. Limit as x → " + aLabel + "."
+          : "<b>" + cur.branch.label + "</b> of the equation. Limit as x → " + aLabel + ".";
+      } else if (raw.branches.length) kindEl.innerHTML = "<b>An equation in x and y.</b> Pick a branch below to find a limit.";
+    } else {
+      branchId = null;
+      cur = raw;
+      kindEl.innerHTML = { explicit: "<b>Function of x.</b> Limit as x → ", parametric: "<b>Parametric curve P(t) = (x(t), y(t)).</b> Limit as t → ", polar: "<b>Polar curve r(θ).</b> Limit as θ → " }[cur.kind] + aLabel + ".";
+    }
+    fa = cur ? cur.value(a) : NaN;
+    var expr = { text: raw.text, color: cssColor("curve") };
+    if (raw.kind === "parametric") expr.range = { min: a - 4, max: a + 4 };
+    if (raw.kind === "polar") expr.range = { min: a - Math.PI, max: a + Math.PI };
+    if (raw.kind === "implicit" && cur) expr.style = "dashed";
+    graph.setExpressions([expr]);
+    graph.setSettings({ square: !(cur && cur.kind === "explicit" && !cur.implicit) });
+    labels();
+    resetSides();
+    fitView();
+    setSide(-1);
+  }
+
+  function labels() {
+    var p = P();
+    $("modeLs").textContent = p + " → " + aLabel + "⁻ (" + (p === "x" ? "from below" : "smaller " + p) + ")";
+    $("modeRs").textContent = p + " → " + aLabel + "⁺ (" + (p === "x" ? "from above" : "bigger " + p) + ")";
+  }
+
+  /* A window that shows the curve near a, and the limit if there is one. */
+  function fitView() {
+    if (!raw || raw.kind === "error") return;
+    var pts = [], span = 4;
+    var sample = function (c, lo, hi, n) { for (var i = 0; i <= n; i++) { var p = c.point(lo + (hi - lo) * i / n); if (p) pts.push(p); } };
+    if (!cur) { graph.setView({ xmin: a - 8, xmax: a + 8, ymin: -8, ymax: 8 }); return; }
+    if (cur.kind === "explicit") sample(cur, a - span, a + span, 400);
+    else sample(cur, a - 1.6, a + 1.6, 400);
+    [-1, 1].forEach(function (s) { var r = LC.sideLimit(cur, a, s); if (r.type === "finite") pts.push(Array.isArray(r.value) ? r.value : [a, r.value]); });
+    if (!pts.length) { graph.setView({ xmin: a - 5, xmax: a + 5, ymin: -5, ymax: 5 }); return; }
+    var q = function (arr, f) { arr = arr.slice().sort(function (u, v) { return u - v; }); return arr[Math.min(arr.length - 1, Math.max(0, Math.floor(f * (arr.length - 1))))]; };
+    var ys = pts.map(function (p) { return p[1]; }), xs = pts.map(function (p) { return p[0]; });
+    var y0 = q(ys, 0.08), y1 = q(ys, 0.92);
+    if (cur.kind === "explicit") {
+      var mid = (y0 + y1) / 2, h = Math.min(Math.max((y1 - y0) * 1.5, 4), 24);
+      graph.setView({ xmin: a - span - 0.5, xmax: a + span + 0.5, ymin: mid - h / 2, ymax: mid + h / 2 });
+    } else {
+      var x0 = q(xs, 0.05), x1 = q(xs, 0.95); y0 = q(ys, 0.05); y1 = q(ys, 0.95);
+      var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = Math.min(Math.max(x1 - x0, y1 - y0, 2) * 0.8, 20);
+      graph.setView({ xmin: cx - r, xmax: cx + r, ymin: cy - r, ymax: cy + r });
+    }
+  }
+
+  /* ---------- moving the point ---------- */
+  function setSide(s) {
+    side = s;
+    $("modeL").setAttribute("aria-pressed", String(s < 0));
+    $("modeR").setAttribute("aria-pressed", String(s > 0));
+    var st = S[side];
+    addRows(st);
+    syncSlider();
+    refresh();
+  }
+
+  function setH(h) {
+    var st = S[side];
+    if (!cur) return;
+    st.h = Math.max(0, Math.min(H0, h));
+    if (st.h <= ARRIVE) st.h = 0;
+    addRows(st);
+    if (st.h === 0 && !st.done) {
+      st.done = true;
+      st.res = LC.sideLimit(cur, a, side);
+      addRows(st);
+    }
+    syncSlider();
+    refresh();
+  }
+
+  function addRows(st) {
+    if (!cur) return;
+    LC.CHECKPOINTS.forEach(function (cp) {
+      if (st.h <= cp * (1 + 1e-9) && !st.rows.some(function (r) { return r.d === cp; })) st.rows.push({ d: cp, p: a + side * cp, v: cur.value(a + side * cp) });
+    });
+  }
+
+  function syncSlider() {
+    var h = S[side].h;
+    $("slide").value = h === 0 ? 1000 : Math.round(-250 * Math.log10(h / H0));
+    $("distv").textContent = h === 0 ? "0 (at a)" : num(+h.toPrecision(3));
+  }
+  $("slide").addEventListener("input", function () {
+    var s = +this.value;
+    setH(s >= 1000 ? 0 : H0 * Math.pow(10, -s / 250));
+  });
+
+  /* Dragging the point on the graph. The point can only move on its own side of a. */
+  var dragging = false, root = graph.element;
+  function pointNow() {
+    if (!cur) return null;
+    var st = S[side];
+    if (st.h === 0) {
+      if (st.res && st.res.type === "finite") return Array.isArray(st.res.value) ? st.res.value : [a, st.res.value];
+      return null;
+    }
+    return cur.point(a + side * st.h);
+  }
+  function local(e) { var r = graph.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function hFromPointer(X, Y) {
+    if (cur.kind === "explicit") {
+      var x = graph.toWorld(X, Y)[0], h = side * (x - a);
+      return h <= 0 ? 0 : h;
+    }
+    var best = null, bestD = Infinity;
+    for (var i = 0; i <= 400; i++) {
+      var h2 = H0 * Math.pow(10, -4 * i / 400), p = cur.point(a + side * h2);
+      if (!p) continue;
+      var Q = graph.toPx(p[0], p[1]), d = Math.hypot(Q[0] - X, Q[1] - Y);
+      if (d < bestD) { bestD = d; best = h2; }
+    }
+    return best == null ? S[side].h : best;
+  }
+  root.addEventListener("pointerdown", function (e) {
+    var p = pointNow();
+    if (!p) return;
+    var Q = graph.toPx(p[0], p[1]), L = local(e);
+    if (Math.hypot(Q[0] - L[0], Q[1] - L[1]) > (e.pointerType === "touch" ? 30 : 18)) return;
+    dragging = true; e.stopPropagation(); e.preventDefault();
+    try { root.setPointerCapture(e.pointerId); } catch (err) {}
+  }, true);
+  root.addEventListener("pointermove", function (e) {
+    if (!dragging) {
+      var p = pointNow();
+      if (p) { var Q = graph.toPx(p[0], p[1]), L0 = local(e); root.style.cursor = Math.hypot(Q[0] - L0[0], Q[1] - L0[1]) <= 18 ? "grab" : ""; }
+      return;
+    }
+    e.stopPropagation(); e.preventDefault();
+    var L = local(e);
+    setH(hFromPointer(L[0], L[1]));
+  }, true);
+  function stop(e) { if (dragging) { dragging = false; e.stopPropagation(); try { root.releasePointerCapture(e.pointerId); } catch (err) {} } }
+  root.addEventListener("pointerup", stop, true);
+  root.addEventListener("pointercancel", stop, true);
+
+  /* ---------- drawing on top of the graph ---------- */
+  function cssColor(k) { var el = document.querySelector('#pal [data-c="' + k + '"]'); return el ? getComputedStyle(el).color : "#000"; }
+  function readColors() { ["left", "right", "pt", "ink", "soft", "card", "curve"].forEach(function (k) { C[k] = cssColor(k); }); }
+  readColors();
+  if (window.matchMedia) { var mq = window.matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", function () { readColors(); load(); }); }
+
+  function dot(ctx, X, Y, r, fill, stroke) { ctx.beginPath(); ctx.arc(X, Y, r, 0, 2 * Math.PI); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.lineWidth = 2.5; ctx.strokeStyle = stroke; ctx.stroke(); } }
+  function label(ctx, X, Y, text, color, align) {
+    ctx.font = "600 14px Figtree, system-ui, sans-serif"; ctx.textAlign = align || "left"; ctx.textBaseline = "bottom";
+    ctx.lineWidth = 4; ctx.strokeStyle = C.card; ctx.strokeText(text, X, Y); ctx.fillStyle = color; ctx.fillText(text, X, Y);
+  }
+
+  graph.addLayer(function (ctx, g) {
+    if (!cur) return;
+    var size = g.size(), W = size.width, H = size.height;
+    /* the line x = a */
+    if (cur.kind === "explicit") {
+      var XA = g.toPx(a, 0)[0];
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = C.soft; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(XA, 0); ctx.lineTo(XA, H); ctx.stroke(); ctx.setLineDash([]);
+      label(ctx, XA + 6, 22, "x = " + aLabel, C.soft);
+    }
+    /* the chosen branch of an equation */
+    if (cur.implicit) {
+      var v = g.getView(); ctx.strokeStyle = C.curve; ctx.lineWidth = 3; ctx.beginPath(); var on = false;
+      for (var i = 0; i <= 600; i++) { var x = v.xmin + (v.xmax - v.xmin) * i / 600, p = cur.point(x); if (!p) { on = false; continue; } var Q = g.toPx(p[0], p[1]); if (on) ctx.lineTo(Q[0], Q[1]); else ctx.moveTo(Q[0], Q[1]); on = true; }
+      ctx.stroke();
+    }
+    /* the path each side has travelled */
+    [-1, 1].forEach(function (s) {
+      var st = S[s], col = s < 0 ? C.left : C.right;
+      if (!st.rows.length) return;
+      var hEnd = st.h === 0 ? ARRIVE / 10 : st.h;
+      ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.globalAlpha = 0.85; ctx.lineCap = "round"; ctx.beginPath(); var on2 = false;
+      for (var k = 0; k <= 240; k++) {
+        var hh = H0 * Math.pow(hEnd / H0, k / 240), pp = cur.point(a + s * hh);
+        if (!pp || Math.abs(pp[1]) > 1e6) { on2 = false; continue; }
+        var R = g.toPx(pp[0], pp[1]); if (on2) ctx.lineTo(R[0], R[1]); else ctx.moveTo(R[0], R[1]); on2 = true;
+      }
+      ctx.stroke(); ctx.globalAlpha = 1;
+      /* where this side ends: an open circle at the limit, or an arrow for ∞ */
+      if (st.done && st.res) {
+        if (st.res.type === "finite") {
+          var lp = Array.isArray(st.res.value) ? st.res.value : [a, st.res.value], LQ = g.toPx(lp[0], lp[1]);
+          if (s !== side || !dragging) dot(ctx, LQ[0], LQ[1], 7, C.card, col);
+        } else if (st.res.type === "infinite" && cur.kind === "explicit") {
+          var AX = g.toPx(a, 0)[0] + s * 14, up = st.res.sign > 0, AY = up ? 48 : H - 40;
+          ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(AX, AY + (up ? -6 : 6)); ctx.lineTo(AX - 8, AY + (up ? 8 : -8)); ctx.lineTo(AX + 8, AY + (up ? 8 : -8)); ctx.fill();
+          label(ctx, AX + s * 12, up ? 64 : H - 24, LC.show(st.res), col, s < 0 ? "right" : "left");
+        }
+      }
+    });
+    /* the value at a itself */
+    var pa = cur.point(a);
+    if (pa) { var FA = g.toPx(pa[0], pa[1]); dot(ctx, FA[0], FA[1], 5.5, C.ink, null); label(ctx, FA[0] + 9, FA[1] - 6, cur.kind === "explicit" ? "f(" + aLabel + ")" : cur.kind === "polar" ? "r(" + aLabel + ")" : "P(" + aLabel + ")", C.ink); }
+    /* the moving point */
+    var st0 = S[side], p0 = pointNow();
+    if (p0 && st0.h > 0) {
+      var M = g.toPx(p0[0], p0[1]);
+      if (cur.kind === "explicit") {
+        var O = g.toPx(0, 0);
+        ctx.setLineDash([3, 4]); ctx.strokeStyle = C.pt; ctx.lineWidth = 1.2; ctx.beginPath();
+        ctx.moveTo(M[0], M[1]); ctx.lineTo(M[0], Math.min(Math.max(O[1], 0), H)); ctx.moveTo(M[0], M[1]); ctx.lineTo(Math.min(Math.max(O[0], 0), W), M[1]); ctx.stroke(); ctx.setLineDash([]);
+      }
+      dot(ctx, M[0], M[1], 9, C.pt, C.card);
+      var v0 = cur.value(a + side * st0.h);
+      label(ctx, M[0] + (side < 0 ? -14 : 14), M[1] - 12, valueText(v0), C.pt, side < 0 ? "right" : "left");
+    } else if (st0.h === 0 && p0) {
+      var M2 = g.toPx(p0[0], p0[1]);
+      dot(ctx, M2[0], M2[1], 9, null, C.pt);
+    }
+  });
+
+  /* ---------- text around the graph ---------- */
+  function refresh() {
+    var st = S[side];
+    /* live value */
+    var read = $("read");
+    if (!cur) read.textContent = raw && raw.kind === "implicit" && raw.branches.length ? "Pick a branch to start." : "";
+    else if (st.h === 0) read.innerHTML = '<b style="color:' + (side < 0 ? "var(--left)" : "var(--right)") + '">' + limHTML(side) + " = " + LC.show(st.res) + "</b>";
+    else {
+      var p = a + side * st.h, v = cur.value(p), pn = num(+p.toPrecision(10));
+      if (cur.kind === "parametric") read.innerHTML = "t = " + pn + " &nbsp; P(t) = <b>" + valueText(v) + "</b>";
+      else read.innerHTML = P() + " = " + pn + " &nbsp; " + (cur.kind === "polar" ? "r" : "f(x)") + " = <b>" + (isFinite(v) ? num(v) : "not defined here") + "</b>";
+    }
+    /* side results */
+    [[-1, "resL"], [1, "resR"]].forEach(function (z) {
+      var t = S[z[0]], el = $(z[1]);
+      el.innerHTML = !cur ? "not done yet" : t.done ? limHTML(z[0]) + " = " + LC.show(t.res) : t.rows.length ? "in progress…" : "not done yet";
+    });
+    verdict();
+    tables();
+    graph.redraw();
+  }
+
+  function verdict() {
+    var box = $("verdict"), L = S[-1], R = S[1];
+    box.className = "verdict";
+    if (!cur) { box.innerHTML = "<h3>Limit</h3>Type a curve to start."; return; }
+    var lines = '<div class="lims"><span>' + limHTML(-1) + " = " + (L.done ? LC.show(L.res) : "?") + "</span><span>" + limHTML(1) + " = " + (R.done ? LC.show(R.res) : "?") + "</span>" +
+      (cur.kind === "explicit" ? "<span>f(" + aLabel + ") = " + (isFinite(fa) ? num(fa) : "undefined") + "</span>" : "") + "</div>";
+    if (!L.done || !R.done) { box.innerHTML = "<h3>Is there a limit?</h3>" + lines + "<p>Bring the point to a from " + (!L.done && !R.done ? "both sides" : !L.done ? "the left" : "the right") + " to compare.</p>"; return; }
+    var c = LC.compare(cur, L.res, R.res, fa, aLabel);
+    box.className = "verdict " + (c.exists ? "yes" : "no");
+    box.innerHTML = "<h3>" + (c.exists ? "✓ " : "✗ ") + c.verdict + "</h3>" + lines + (c.exists ? "<p>" + limHTML(0) + " = " + LC.show(L.res).replace(/^≈ /, "") + "</p>" : "") + "<p>" + c.reason + "</p>";
+  }
+
+  function tables() {
+    var show = $("showTable").checked;
+    $("tables").hidden = !show;
+    if (!show) return;
+    [[-1, "tabL"], [1, "tabR"]].forEach(function (z) {
+      var t = S[z[0]], el = $(z[1]), p = P();
+      var head = cur && cur.kind === "parametric" ? "<th>Distance</th><th>t</th><th>x(t)</th><th>y(t)</th>" : "<th>Distance</th><th>" + p + "</th><th>" + (cur && cur.kind === "polar" ? "r(θ)" : "f(x)") + "</th>";
+      var cols = cur && cur.kind === "parametric" ? 4 : 3;
+      if (!cur || !t.rows.length) { el.innerHTML = "<tr>" + head + '</tr><tr class="empty"><td colspan="' + cols + '">Choose ' + (z[0] < 0 ? "Left" : "Right") + "-hand limit and move the point to fill this table.</td></tr>"; return; }
+      var rows = t.rows.slice().sort(function (u, v) { return v.d - u.d; }).map(function (r) {
+        var pv = num(+r.p.toPrecision(10));
+        if (cur.kind === "parametric") return "<tr><td>" + r.d + "</td><td>" + pv + "</td><td>" + num(r.v[0]) + "</td><td>" + num(r.v[1]) + "</td></tr>";
+        return "<tr><td>" + r.d + "</td><td>" + pv + "</td><td>" + (isFinite(r.v) ? num(r.v) : "undefined") + "</td></tr>";
+      }).join("");
+      if (t.done) {
+        var lim = t.res.type === "finite" && Array.isArray(t.res.value) ? "<td>" + (t.res.exact[0] || num(t.res.value[0])) + "</td><td>" + (t.res.exact[1] || num(t.res.value[1])) + "</td>" : "<td" + (cols === 4 ? ' colspan="2"' : "") + ">" + LC.show(t.res) + "</td>";
+        rows += '<tr class="end"><td>→ 0</td><td>→ ' + aLabel + (z[0] < 0 ? "⁻" : "⁺") + "</td>" + lim + "</tr>";
+      }
+      el.innerHTML = "<tr>" + head + "</tr>" + rows;
+    });
+  }
+
+  /* ---------- buttons ---------- */
+  function exButtons(list, el) {
+    list.forEach(function (ex) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = ex.name; b.setAttribute("aria-pressed", "false");
+      b.onclick = function () {
+        $("expr").value = ex.expr; $("aval").value = ex.a; branchId = null; load();
+        document.querySelectorAll(".ex button").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+      };
+      el.appendChild(b);
+    });
+  }
+  exButtons(EXAMPLES, $("ex1")); exButtons(MORE, $("ex2"));
+  function typed() { document.querySelectorAll(".ex button").forEach(function (o) { o.setAttribute("aria-pressed", "false"); }); branchId = null; load(); }
+  $("go").onclick = typed;
+  ["expr", "aval"].forEach(function (id) { $(id).addEventListener("keydown", function (e) { if (e.key === "Enter") typed(); }); });
+  $("modeL").onclick = function () { setSide(-1); };
+  $("modeR").onclick = function () { setSide(1); };
+  $("reset").onclick = function () { resetSides(); setSide(-1); };
+  $("showTable").onchange = tables;
+
+  /* A link can open an example: /tools/calculus/limits?f=sin(x)/x&a=0 */
+  var qs = new URLSearchParams(location.search);
+  if (qs.get("f")) { $("expr").value = qs.get("f"); if (qs.get("a")) $("aval").value = qs.get("a"); }
+  else document.querySelector("#ex1 button").setAttribute("aria-pressed", "true");
+  load();
+
+  /* ---------- quick quiz ---------- */
+  var QUIZ = [
+    { q: "lim<sub>x→3⁻</sub> f(x) = 5, lim<sub>x→3⁺</sub> f(x) = 5 and f(3) = 2. What is lim<sub>x→3</sub> f(x)?", o: ["2", "5", "It does not exist", "7"], a: 1, why: "Both one-sided limits are 5, so the limit is 5. The value f(3) = 2 does not change the limit; it only means f is not continuous at 3." },
+    { q: "f(x) = {x &lt; 1: x + 2, 2x}. What is lim<sub>x→1</sub> f(x)?", o: ["3", "2", "It does not exist", "1"], a: 2, why: "From the left f(x) → 1 + 2 = 3; from the right f(x) → 2·1 = 2. The two sides disagree (a jump), so the limit does not exist." },
+    { q: "What is lim<sub>x→0</sub> (sin x)/x?", o: ["0", "1", "It does not exist, because f(0) is undefined", "∞"], a: 1, why: "Try it in the tool: from both sides the values approach 1. That f(0) is undefined does not stop the limit from existing." },
+    { q: "What does f(x) = 1/(x − 1) do as x → 1⁺?", o: ["It approaches 1", "It approaches 0", "It grows without bound (∞)", "It approaches −∞"], a: 2, why: "Just to the right of 1, x − 1 is a tiny positive number, so 1/(x − 1) is a huge positive number. From the left it goes to −∞, so the two-sided limit does not exist." },
+    { q: "Which statement must be true when lim<sub>x→a</sub> f(x) = L?", o: ["f(a) = L", "f(a) is defined", "Both one-sided limits exist and equal L", "f is continuous at a"], a: 2, why: "The limit exists exactly when both one-sided limits exist and are equal. f(a) may be undefined or a different number (think of a hole)." },
+    { q: "What is lim<sub>x→2</sub> (x² − 4)/(x − 2)?", o: ["0", "4", "It does not exist, because we divide by 0 at x = 2", "2"], a: 1, why: "For x ≠ 2, (x² − 4)/(x − 2) = x + 2, which approaches 4. The graph is the line y = x + 2 with a hole at (2, 4)." }
+  ];
+  var answered = {}, right = 0;
+  QUIZ.forEach(function (item, i) {
+    var box = document.createElement("div"); box.className = "q";
+    box.innerHTML = "<h3><b>" + (i + 1) + ".</b> " + item.q + '</h3><div class="opts"></div><p class="fb" aria-live="polite"></p>';
+    var opts = box.querySelector(".opts"), fb = box.querySelector(".fb");
+    item.o.forEach(function (o, j) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = o;
+      b.onclick = function () {
+        opts.querySelectorAll("button").forEach(function (x) { x.classList.remove("right", "wrong"); });
+        b.classList.add(j === item.a ? "right" : "wrong");
+        if (j !== item.a) opts.children[item.a].classList.add("right");
+        fb.innerHTML = (j === item.a ? "<b>Right.</b> " : "<b>Not quite.</b> ") + item.why;
+        if (!(i in answered)) { answered[i] = j === item.a; if (answered[i]) right++; }
+        var n = Object.keys(answered).length;
+        $("score").textContent = n === QUIZ.length ? "Score on first tries: " + right + " out of " + QUIZ.length + "." : "";
+      };
+      opts.appendChild(b);
+    });
+    $("quiz").appendChild(box);
+  });
+})();
+</script>
+<script src="/tools.js" defer></script>
+</body>
+</html>
