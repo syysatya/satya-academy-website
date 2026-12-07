@@ -127,47 +127,69 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
     if (!linked) return json({ ok: true, skipped: true });
     const events = Array.isArray(b.events) ? (b.events as Row[]) : [];
     if (events.length > MAX_EVENTS) return fail("Too many events in one request.", 413);
-    const mark = crypto.randomUUID();
+    // Only write what changed: compare each event with the row already stored. Rewriting every class on
+    // every 15-minute run used ~12,000 D1 rows written per hour and hit the free daily limit.
+    const { results: existingRows } = await db.prepare(`SELECT event_id, title, start_at, end_at, original_start_at, gcal_status
+      FROM class_sessions WHERE calendar_id = ?`).bind(calendarId).all<Row>();
+    const existing = new Map<string, Row>();
+    for (const r of existingRows) existing.set(String(r.event_id), r);
+    const seen = new Set<string>();
     const stmts: D1PreparedStatement[] = [];
-    let saved = 0;
+    let saved = 0, changed = 0;
     for (const e of events) {
       const eventId = text(e.id, 1100), status = e.status === "cancelled" ? "cancelled" : "confirmed";
       if (!eventId) continue;
       const title = text(e.title, 200), original = isoUtc(e.originalStart);
       let start = isoUtc(e.start), end = isoUtc(e.end);
+      const old = existing.get(eventId);
       // A deleted ONE-TIME event was usually a mistake: hide it. Only a deleted occurrence of a repeating class
       // (it has an original start time, or an id ending like _20261208T150000Z) counts as a cancelled class.
       if (status === "cancelled" && !original && !/_\d{8}(T\d{6}Z?)?$/.test(eventId)) {
-        stmts.push(db.prepare("UPDATE class_sessions SET gcal_status = 'removed', sync_mark = ?3, updated_at = datetime('now') WHERE calendar_id = ?1 AND event_id = ?2").bind(calendarId, eventId, mark));
+        seen.add(eventId);
+        if (old && old.gcal_status !== "removed") {
+          stmts.push(db.prepare("UPDATE class_sessions SET gcal_status = 'removed', updated_at = datetime('now') WHERE calendar_id = ?1 AND event_id = ?2").bind(calendarId, eventId));
+        }
         continue;
       }
       if (status === "cancelled") {
+        seen.add(eventId);
         // Deleted classes often come without times: keep the times we already have, or use the original start.
         start = start || original;
-        if (!start) { stmts.push(db.prepare("UPDATE class_sessions SET gcal_status = 'cancelled', sync_mark = ?3, updated_at = datetime('now') WHERE calendar_id = ?1 AND event_id = ?2").bind(calendarId, eventId, mark)); continue; }
+        if (!start) {
+          if (old && old.gcal_status !== "cancelled") stmts.push(db.prepare("UPDATE class_sessions SET gcal_status = 'cancelled', updated_at = datetime('now') WHERE calendar_id = ?1 AND event_id = ?2").bind(calendarId, eventId));
+          continue;
+        }
         end = end && end > start ? end : new Date(Date.parse(start) + 3600000).toISOString();
-        stmts.push(db.prepare(`INSERT INTO class_sessions (calendar_id, event_id, title, start_at, end_at, original_start_at, gcal_status, sync_mark)
-          VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'cancelled', ?7)
-          ON CONFLICT (calendar_id, event_id) DO UPDATE SET gcal_status = 'cancelled', sync_mark = ?7, title = CASE WHEN ?3 <> '' THEN ?3 ELSE title END, updated_at = datetime('now')`)
-          .bind(calendarId, eventId, title, start, end, original, mark));
-        saved++; continue;
+        saved++;
+        if (old && old.gcal_status === "cancelled" && (!title || title === String(old.title))) continue;
+        stmts.push(db.prepare(`INSERT INTO class_sessions (calendar_id, event_id, title, start_at, end_at, original_start_at, gcal_status)
+          VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'cancelled')
+          ON CONFLICT (calendar_id, event_id) DO UPDATE SET gcal_status = 'cancelled', title = CASE WHEN ?3 <> '' THEN ?3 ELSE title END, updated_at = datetime('now')`)
+          .bind(calendarId, eventId, title, start, end, original));
+        continue;
       }
       if (!start || !end || end <= start) continue; // all-day or broken events are not classes
-      stmts.push(db.prepare(`INSERT INTO class_sessions (calendar_id, event_id, title, start_at, end_at, original_start_at, gcal_status, sync_mark)
-        VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'confirmed', ?7)
-        ON CONFLICT (calendar_id, event_id) DO UPDATE SET title = ?3, start_at = ?4, end_at = ?5, original_start_at = ?6, gcal_status = 'confirmed', sync_mark = ?7, updated_at = datetime('now')`)
-        .bind(calendarId, eventId, title, start, end, original, mark));
+      seen.add(eventId);
       saved++;
+      if (old && old.gcal_status === "confirmed" && String(old.title) === title && String(old.start_at) === start
+        && String(old.end_at) === end && String(old.original_start_at ?? "") === original) continue;
+      stmts.push(db.prepare(`INSERT INTO class_sessions (calendar_id, event_id, title, start_at, end_at, original_start_at, gcal_status)
+        VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'confirmed')
+        ON CONFLICT (calendar_id, event_id) DO UPDATE SET title = ?3, start_at = ?4, end_at = ?5, original_start_at = ?6, gcal_status = 'confirmed', updated_at = datetime('now')`)
+        .bind(calendarId, eventId, title, start, end, original));
     }
-    await runBatches(db, stmts);
     // Classes in this date range that Google no longer has at all are hidden (not shown as cancelled).
-    await db.batch([
-      db.prepare(`UPDATE class_sessions SET gcal_status = 'removed', updated_at = datetime('now')
-        WHERE calendar_id = ?1 AND start_at >= ?2 AND start_at < ?3 AND sync_mark <> ?4 AND gcal_status <> 'removed'`).bind(calendarId, from, to, mark),
-      db.prepare("UPDATE calendar_sources SET last_synced_at = datetime('now') WHERE calendar_id = ?").bind(calendarId),
-    ]);
+    for (const r of existingRows) {
+      const id = String(r.event_id), st = String(r.start_at);
+      if (!seen.has(id) && r.gcal_status !== "removed" && st >= from && st < to) {
+        stmts.push(db.prepare("UPDATE class_sessions SET gcal_status = 'removed', updated_at = datetime('now') WHERE calendar_id = ?1 AND event_id = ?2").bind(calendarId, id));
+      }
+    }
+    changed = stmts.length;
+    stmts.push(db.prepare("UPDATE calendar_sources SET last_synced_at = datetime('now') WHERE calendar_id = ?").bind(calendarId));
+    await runBatches(db, stmts);
     await setSetting(db, LAST_SYNC_SETTING, new Date().toISOString());
-    return json({ ok: true, saved });
+    return json({ ok: true, saved, changed });
   }
   return fail("Not found.", 404);
 }
