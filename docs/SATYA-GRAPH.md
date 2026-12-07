@@ -24,7 +24,7 @@ so students learn one way of typing math and see the same graph everywhere.
 | Piecewise | `y = {x < 1: x + 1, (x - 3)^2}`, `y = {x < 0: -x, 0 <= x <= 2: x^2, 4}` |
 | Restriction | `f(x) = x^2, {x > 0}` (the comma is optional), `y = x^2 {0 <= x <= 2}`, `y = x^2 {y < 4}`. A restriction on `f(x) = …` stays with f wherever f is used. |
 | Table | **+ Table**, or **Make a table** under a function. The second column takes values or a formula in x. |
-| Number | `sin(π/6) + 2` shows `= 5/2`; values show as simple fractions when they are one (denominator up to 100), otherwise as decimals |
+| Number | `sin(π/6) + 2` shows `= 5/2`. Exact answers show as stacked fractions (denominator up to 100), whole numbers as plain numbers (`f'(1)` gives `= 1`, never `1/1`), others as decimals. The fraction button on the left of the line switches between the fraction and the decimal (saved as `decimal: true`) |
 | Derivative | `d/dx (x^2)`, `y = d/dx sin x`, `d^2/dx^2 (x^3)`, `f'(x)` |
 | Integral | `int(0, x, t^2, t)` (from, to, body, variable), `int(0, inf, e^-t, t)`; in the editor type `int` for ∫ with limits |
 | Sum and product | `sum(n, 1, 10, n^2)`, `prod(k, 1, 5, k)`; in the editor type `sum` for Σ |

@@ -1291,6 +1291,7 @@
       play: '<path d="M8 5v14l11-7z" fill="currentColor"/>', pause: '<path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" stroke="none"/>',
       quote: '<path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.667-1.333 4.333-4 5M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.667-1.333 4.333-4 5"/>',
       equals: '<path d="M7 10h10M7 14h10"/>',
+      frac: '<rect x="8.5" y="2.5" width="7" height="6" rx="1"/><path d="M5 12h14"/><rect x="8.5" y="15.5" width="7" height="6" rx="1"/>',
       keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/>'
     };
     function icon(name) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>"; }
@@ -1517,19 +1518,36 @@
     function focusRow(id) { setTimeout(function () { var r = rowsEl[id]; if (!r) return; if (r.tbl) { var c = r.tbl.querySelector("input"); if (c) c.focus(); } else if (r.input && r.input.focus) r.input.focus(); }, 0); }
     function drawableKind(it) { return (it.evalFns || it.kind === "table") && it.kind !== "value" && it.kind !== "define" && !(it.kind === "function" && it.info.param !== "x"); }
     function isSlider(it) { return it.kind === "define" && it.info && it.info.slider !== null; }
+    /* a value a hair away from a whole number (0.9999999999 from rounding) is that whole number */
+    function snapInt(v) { var r = Math.round(v); return isFinite(v) && Math.abs(v - r) < 1e-9 * Math.max(1, Math.abs(v)) ? r : v; }
+    /* [sign, top, bottom] when v is a simple fraction (not a whole number), else null */
+    function fracParts(v) {
+      v = snapInt(v);
+      if (typeof v !== "number" || !isFinite(v) || Math.round(v) === v) return null;
+      var x = Math.abs(v), h1 = 1, h0 = 0, k1 = 0, k0 = 1, b = x;
+      for (var i = 0; i < 25; i++) {
+        var a = Math.floor(b), h2 = a * h1 + h0, k2 = a * k1 + k0; h0 = h1; h1 = h2; k0 = k1; k1 = k2;
+        if (k1 > 100) return null;
+        if (Math.abs(x - h1 / k1) < 1e-11 * Math.max(1, x)) return k1 === 1 ? null : [v < 0 ? "\u2212" : "", h1, k1];
+        if (b - a < 1e-12) break; b = 1 / (b - a);
+      }
+      return null;
+    }
+    function hasExact(it) { return (it.kind === "value" || (it.kind === "define" && !isSlider(it))) && !it.error && !!fracParts(it.value); }
     function asFraction(v) {
+      v = snapInt(v);
       if (!isFinite(v) || Math.round(v) === v) return null;
       var x = Math.abs(v), h1 = 1, h0 = 0, k1 = 0, k0 = 1, b = x;
       for (var i = 0; i < 25; i++) {
         var a = Math.floor(b), h2 = a * h1 + h0, k2 = a * k1 + k0; h0 = h1; h1 = h2; k0 = k1; k1 = k2;
         if (k1 > 100) return null;
-        if (Math.abs(x - h1 / k1) < 1e-11 * Math.max(1, x)) return (v < 0 ? "\u2212" : "") + h1 + "/" + k1;
+        if (Math.abs(x - h1 / k1) < 1e-11 * Math.max(1, x)) return k1 === 1 ? null : (v < 0 ? "\u2212" : "") + h1 + "/" + k1;
         if (b - a < 1e-12) break; b = 1 / (b - a);
       }
       return null;
     }
     function duplicate(it) {
-      var c = { color: it.color, hidden: it.hidden, style: it.style, sliderMin: it.sliderMin, sliderMax: it.sliderMax, sliderStep: it.sliderStep };
+      var c = { color: it.color, hidden: it.hidden, style: it.style, decimal: it.decimal, sliderMin: it.sliderMin, sliderMax: it.sliderMax, sliderStep: it.sliderStep };
       if (it.table) c.table = JSON.parse(JSON.stringify(it.table)); if (it.note) c.note = true; if (it.range) c.range = Object.assign({}, it.range);
       var n = model.add(it.text, c);
       insertAfter(model.items.indexOf(it), n); changed(true); focusRow(n.id);
@@ -1583,10 +1601,10 @@
         if (it.note) kindKey = "note";
         else if (isSlider(it)) kindKey = it.playing ? "pause" : "play";
         else if (drawable || (it.kind === "error" && it.text.trim())) kindKey = "swatch";
-        else kindKey = it.text.trim() ? "value" : "swatch";
+        else kindKey = !it.text.trim() ? "swatch" : hasExact(it) ? (it.decimal ? "dec" : "frac") : "value";
         if (r.iconKey !== kindKey) {
           r.iconKey = kindKey;
-          r.icon.innerHTML = kindKey === "note" ? icon("quote") : kindKey === "play" ? icon("play") : kindKey === "pause" ? icon("pause") : kindKey === "value" ? icon("equals") : "";
+          r.icon.innerHTML = kindKey === "note" ? icon("quote") : kindKey === "play" ? icon("play") : kindKey === "pause" ? icon("pause") : kindKey === "value" ? icon("equals") : kindKey === "frac" || kindKey === "dec" ? icon("frac") : "";
           r.icon.className = "sg-icon sg-icon-" + kindKey;
         }
         if (kindKey === "swatch") {
@@ -1596,7 +1614,11 @@
           r.icon.disabled = !drawable && !it.hidden && !editing;
         } else {
           r.icon.disabled = kindKey === "note" || kindKey === "value";
-          r.icon.setAttribute("aria-label", kindKey === "play" ? "Play: move " + it.info.name + " back and forth" : kindKey === "pause" ? "Pause" : kindKey === "note" ? "Note" : "Value");
+          if (kindKey === "frac" || kindKey === "dec") {
+            r.icon.setAttribute("aria-pressed", String(kindKey === "frac"));
+            r.icon.title = kindKey === "frac" ? "Show as a decimal" : "Show as a fraction";
+          } else { r.icon.removeAttribute("aria-pressed"); r.icon.removeAttribute("title"); }
+          r.icon.setAttribute("aria-label", kindKey === "frac" ? "Exact fraction shown; switch to decimal" : kindKey === "dec" ? "Decimal shown; switch to exact fraction" : kindKey === "play" ? "Play: move " + it.info.name + " back and forth" : kindKey === "pause" ? "Pause" : kindKey === "note" ? "Note" : "Value");
         }
         r.box.classList.toggle("sg-tabbable", !it.error && (it.kind === "explicit" || (it.kind === "function" && it.info.param === "x")));
         r.box.classList.toggle("sg-has-error", !!it.error && (it.text.trim() !== "" || !!it.table));
@@ -1612,6 +1634,7 @@
       r.gut.appendChild(r.num); r.gut.appendChild(r.icon);
       r.icon.addEventListener("click", function () {
         if (isSlider(it)) { it.playing = !it.playing; it.dir = it.dir || 1; if (it.playing) animate(it); renderRows(); return; }
+        if (hasExact(it)) { it.decimal = !it.decimal; changed(true); return; }
         if (editing && !it.note) { openStyle(it, r.icon); return; }
         it.hidden = !it.hidden; if (it.hidden && selected === it.id) { selected = null; pois = []; } changed(true);
       });
@@ -1672,7 +1695,7 @@
         var mn0 = it.sliderMin != null ? it.sliderMin : Math.min(-10, it.value), mx0 = it.sliderMax != null ? it.sliderMax : Math.max(10, it.value);
         sig = "slider|" + editing + "|" + it.info.name + "|" + mn0 + "|" + mx0 + "|" + (it.sliderStep || "");
       } else if (it.kind === "parametric" || it.kind === "polar") sig = "range|" + it.kind + "|" + S.angle + "|" + JSON.stringify(it.range || {});
-      else sig = "other|" + it.kind + "|" + JSON.stringify(it.value);
+      else sig = "other|" + it.kind + "|" + !!it.decimal + "|" + JSON.stringify(it.value);
       if (sig === r.sig) {
         if (r.rg && document.activeElement !== r.rg && it.value != null) r.rg.value = it.value;
         return;
@@ -1691,8 +1714,14 @@
         return;
       }
       var valueBox = function (v) {
-        var fr = asFraction(v), box = el("span", "sg-val", "= " + (fr || fmt(v, 10)));
-        if (fr) box.title = fmt(v, 12);
+        v = snapInt(v);
+        var fp = it.decimal ? null : fracParts(v), box = el("span", "sg-val");
+        if (fp) {
+          box.appendChild(document.createTextNode("= " + fp[0]));
+          var fr = el("span", "sg-frac"); fr.appendChild(el("span", "sg-ftop", String(fp[1]))); fr.appendChild(el("span", "sg-fbot", String(fp[2])));
+          box.appendChild(fr); box.setAttribute("aria-label", "equals " + (fp[0] ? "minus " : "") + fp[1] + " over " + fp[2]);
+          box.title = "\u2248 " + fmt(v, 10);
+        } else box.textContent = "= " + fmt(v, 10);
         sub.appendChild(box);
       };
       if (it.kind === "value") { valueBox(it.value); return; }
@@ -1833,7 +1862,7 @@
           if (it.note) return { note: it.text };
           var o2 = { text: it.text };
           if (it.color) o2.color = it.color; if (it.hidden) o2.hidden = true; if (it.style && it.style !== "solid") o2.style = it.style;
-          if (it.sliderStep) o2.sliderStep = it.sliderStep;
+          if (it.sliderStep) o2.sliderStep = it.sliderStep; if (it.decimal) o2.decimal = true;
           if (it.range) o2.range = { min: it.range.min, max: it.range.max };
           if (it.sliderMin != null) o2.sliderMin = it.sliderMin; if (it.sliderMax != null) o2.sliderMax = it.sliderMax;
           return o2;
@@ -1855,7 +1884,7 @@
         var x = typeof e === "string" ? { text: e } : e;
         if (x.note !== undefined) { model.add(String(x.note), { note: true }); return; }
         if (x.table) { model.add("", { color: x.color || nextColor(), hidden: !!x.hidden, table: { x: (x.table.x || []).map(String), y: (x.table.y || []).map(String), formula: x.table.formula || "", lines: !!x.table.lines } }); return; }
-        var it = model.add(x.text, { color: x.color || nextColor(), hidden: !!x.hidden, sliderMin: x.sliderMin, sliderMax: x.sliderMax, sliderStep: x.sliderStep, style: x.style });
+        var it = model.add(x.text, { color: x.color || nextColor(), hidden: !!x.hidden, sliderMin: x.sliderMin, sliderMax: x.sliderMax, sliderStep: x.sliderStep, style: x.style, decimal: !!x.decimal });
         if (x.range) it.range = { min: x.range.min, max: x.range.max, minText: x.range.min != null ? fmt(x.range.min, 6).replace("\u2212", "-") : undefined, maxText: x.range.max != null ? fmt(x.range.max, 6).replace("\u2212", "-") : undefined };
       });
       if (!model.items.length && o.panel) model.add("", { color: nextColor() });
