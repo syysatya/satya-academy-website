@@ -142,3 +142,62 @@ test("number formatting", () => {
   assert.equal(SG.format(NaN), "undefined");
   assert.equal(SG.format(Infinity), "∞");
 });
+
+test("restricted domains, with or without a comma, stay with the function", () => {
+  near(at("f(x) = x^2, {x > 0}", 2), 4);
+  assert.ok(Number.isNaN(at("f(x) = x^2, {x > 0}", -2)));
+  assert.ok(Number.isNaN(at("y = f(x) + 1", -2, ["f(x) = x^2 {x > 0}"])));
+  near(at("y = f(x) + 1", 2, ["f(x) = x^2 {x > 0}"]), 5);
+  near(at("y = x^2, {0 <= x <= 2}", 1), 1);
+});
+
+test("degree mode", () => {
+  const m = new SG.Model(); m.angle = "deg";
+  const a = m.add("y = sin x"), b = m.add("y = arctan x"), c = m.add("cos(60)");
+  m.analyze();
+  near(a.evalFns.f({ x: 30 }), 0.5);
+  near(b.evalFns.f({ x: 1 }), 45);
+  near(c.value, 0.5);
+});
+
+test("what the equation editor sends", () => {
+  const ed = (s) => SG.fromEditor(s);
+  near(at(ed("y=(x^2-4)/(x-2)"), 3), 5);
+  near(at(ed("y=root(3)(x)"), 8), 2);
+  near(at(ed("y=log _2(x)"), 8), 3);
+  near(at(ed("y=f^′(x)"), 3, ["f(x)=x^2"]), 6, 1e-6);
+  near(at(ed("y=x^2\\{x>0\\}"), 2), 4);
+  near(at(ed("y=\\{x<1:x+1,(x-3)^2\\}"), 5), 4);
+  near(at(ed("r=1+cos (theta)").replace("r=", "y=").replace("theta", "x"), 0), 2);
+  near(at("y = asin(x)", 0.5, ["a = 2"]), 2 * Math.sin(0.5));
+});
+
+test("text and LaTeX writers give back the same function", () => {
+  const samples = ["y = x^2 - 3x + 2", "y = 2(x + 1)^3", "y = sin^2 x + cos(2x)", "y = |x - 2| / (x + 1)", "y = -x^2", "y = (-2)^x",
+    "y = e^(-x^2/2)", "y = sqrt(x)", "y = nthroot(x, 3)", "y = log(2, x)", "y = 1/(1 + e^(-x))", "y = x^(1/3)", "y = 2^x^2",
+    "y = {x < 1: x + 1, (x - 3)^2 - 2}", "y = x^2 {0 <= x <= 2}", "y = 3 2^x", "y = 1 - (x - 1)", "y = 2 - -x", "y = x/2/3"];
+  for (const s of samples) {
+    const t = SG.toText(s);
+    for (const x of [-1.5, 0.5, 1.3, 2.7]) {
+      const a = at(s, x), b = at(t, x);
+      if (Number.isNaN(a)) assert.ok(Number.isNaN(b), `${s} -> ${t} at ${x}`); else near(b, a, 1e-9);
+    }
+    assert.ok(SG.toLatex(s).length > 0, s);
+  }
+  assert.equal(SG.toLatex("y = (x^2 - 4)/(x - 2)"), "y=\\frac{{x}^{2}-4}{x-2}");
+});
+
+test("tables: typed values, calculations and formulas", () => {
+  const m = new SG.Model();
+  m.add("a = 2");
+  const t1 = m.add("", { table: { x: ["1", "2", "pi", ""], y: ["3", "2a", "0", ""] } });
+  const t2 = m.add("", { table: { x: ["-1", "0", "1", "2"], y: [], formula: "a x^2" } });
+  const t3 = m.add("", { table: { x: ["1", "oops"], y: ["1", "2"] } });
+  m.analyze();
+  assert.equal(t1.kind, "table");
+  assert.deepEqual(t1.points.map((p) => p.map((v) => +v.toFixed(4))), [[1, 3], [2, 4], [3.1416, 0]]);
+  assert.deepEqual(t2.points, [[-1, 2], [0, 0], [1, 2], [2, 8]]);
+  assert.ok(t3.cellErrors.x1);
+  const t4 = new SG.Model(); t4.add("f(x) = x + 1"); const tf = t4.add("", { table: { x: ["1", "2"], y: [], formula: "f(x)" } }); t4.analyze();
+  assert.deepEqual(tf.points, [[1, 2], [2, 3]]);
+});
