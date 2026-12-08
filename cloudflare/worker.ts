@@ -5,11 +5,15 @@ import { handleLearn } from "./learn";
 import { handleBuilder } from "./builder";
 import { handleClasses } from "./classes";
 import { handleReschedule } from "./reschedule";
+import { handleRooms } from "./rooms";
+// The live study rooms for Math Tools. Cloudflare needs the room class exported from this file.
+export { ToolRoom } from "./rooms";
 
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
   FILES: R2Bucket;
+  ROOMS: DurableObjectNamespace; // live study rooms for Math Tools (cloudflare/rooms.ts)
   TURNSTILE_SECRET: string;
   SETUP_TOKEN?: string;
   ALLOWED_ORIGIN?: string;
@@ -38,6 +42,9 @@ export default {
     const allowed=env.ALLOWED_ORIGIN||"https://satyaacademy.org";
     const originAllowed=!origin||origin===allowed||allowedOrigins.includes(origin);
     if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,service:"satya-academy-worker"},200,origin,allowed);
+    // Study rooms for Math Tools (start, join with a code, live connection). Before handlePlatform.
+    const rooms=await handleRooms(request,env);
+    if(rooms)return rooms;
     // Practice question bank (free units for visitors, progress, AI marking). Returns null for other routes.
     const practice=await handlePractice(request,env);
     if(practice)return practice;

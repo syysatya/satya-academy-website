@@ -96,6 +96,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
 <script src="/tools/lib/vendor/mathlive/mathlive.min.js"></script>
 <script>if (window.MathfieldElement) { MathfieldElement.fontsDirectory = "/tools/lib/vendor/mathlive/fonts"; MathfieldElement.soundsDirectory = null; }</script>
 <script src="/tools/lib/satya-graph.js"></script>
+<script src="/tools/lib/satya-room.js"></script>
 <script>
 (function () {
   "use strict";
@@ -159,6 +160,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
     var a = document.createElement("a"); a.href = graph.toPNG(); a.download = "satya-academy-graph.png"; document.body.appendChild(a); a.click(); a.remove();
   });
   window.satyaGraph = graph;
+
+  // Study rooms: everyone in a room sees the graph of the person in control (docs/ADDING-A-MATH-TOOL.md).
+  // The equation-editor setting stays each student's own choice.
+  if (window.SatyaRoom) {
+    var room = SatyaRoom.attach({
+      tool: "/tools/functions/graphing-calculator",
+      mount: document.querySelector(".gbar"),
+      getState: function () { var s = compact(graph.getState()); s.settings = Object.assign({}, s.settings); delete s.settings.editor; return s; },
+      setState: function (s) { graph.setState({ expressions: s.expressions, view: s.view, settings: Object.assign({}, s.settings, { editor: graph.getSettings().editor }) }); }
+    });
+    graph.on("change", room.changed);
+    graph.on("view", room.changed);
+  }
 })();
 </script>
 <script src="/tools.js" defer></script>
