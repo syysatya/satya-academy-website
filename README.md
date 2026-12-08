@@ -14,9 +14,10 @@ This repository uses **Cloudflare Workers only** for the website, the enquiry AP
 | Class schedule from Google Calendar | `cloudflare/classes.ts` (sync API, statuses), `public/teacher-classes.js` (teacher Classes tab + the Google Apps Script), Classes page in `public/portal.html`, tables in `cloudflare/migrations/0007_classes.sql` |
 | Students changing a class time | `cloudflare/reschedule.ts` (requests, approval, sync script moves), `cloudflare/reschedule-slots.ts` (free-time rules, tested in `tests/reschedule-slots.test.mjs`), tables in `cloudflare/migrations/0009_class_reschedule.sql` |
 | Practice question bank | `public/practice.html` (students and visitors), `public/teacher-practice.js` (teacher's Practice tab), `public/practice-template.csv` (spreadsheet template) |
+| Question bank (one bank for lesson quizzes, Practice and the quiz builder; being built) | tables in `cloudflare/migrations/0010_question_bank.sql` (`bank_skills`, `bank_questions`, `bank_question_stats`, `bank_answers`), tested in `tests/question-bank-migration.test.mjs`. Lesson quizzes and Practice still read their old tables until a later step switches them over |
 | Shared page styles and helpers | `public/app.css`, `public/app.js` |
 | Server code (API) | `cloudflare/worker.ts` (routing, trial form, feedback), `cloudflare/platform.ts` (login, courses, lessons, homework, files), `cloudflare/curriculum.ts` (curriculum metadata, reflections, teacher feedback) and `cloudflare/practice.ts` (practice questions, progress, AI marking) |
-| Database tables | `cloudflare/schema.sql` (enquiries, feedback) `cloudflare/migrations/0002_learning_platform.sql` (students, courses, homework) `cloudflare/migrations/0003_practice.sql` (practice), `0004_curriculum.sql` (curriculum) and `0005_lesson_quiz.sql` (lesson quizzes, mastery) |
+| Database tables | `cloudflare/schema.sql` (enquiries, feedback) `cloudflare/migrations/0002_learning_platform.sql` (students, courses, homework) `cloudflare/migrations/0003_practice.sql` (practice), `0004_curriculum.sql` (curriculum) `0005_lesson_quiz.sql` (lesson quizzes, mastery) and `0010_question_bank.sql` (question bank) |
 | Settings | `wrangler.jsonc` |
 
 There must be **no page files in the repository root**. Anything outside `public/` is not published.
