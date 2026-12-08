@@ -11,6 +11,7 @@
 <script src="/app.js"></script>
 <script src="/markdown.js"></script>
 <script src="/teacher-practice.js"></script>
+<script src="/teacher-bank.js"></script>
 <script src="/teacher-builder.js"></script>
 <script src="/teacher-classes.js"></script>
 <script src="/quizimport.js"></script>
@@ -18,7 +19,7 @@
 <script>
 let tab = "students", openCourse = null, curriculumCourse = null, quizLesson = null, editLesson = null, quizReturn = "curriculum", lessonDraft = null, hwDraft = null;
 
-function setTab(name) { if (typeof leaveOk === "function" && !leaveOk()) return; tab = name; openCourse = null; curriculumCourse = null; quizLesson = null; editLesson = null; edKeys = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } render(); }
+function setTab(name) { if (typeof leaveOk === "function" && !leaveOk()) return; tab = name; openCourse = null; curriculumCourse = null; quizLesson = null; editLesson = null; edKeys = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } if (typeof B !== "undefined") B.reset(); render(); }
 async function render() {
   const main = $("#main");
   let pending = 0;
@@ -29,7 +30,8 @@ async function render() {
     <button role="tab" aria-selected="${tab === "courses"}" data-tab="courses">Courses</button>
     <button role="tab" aria-selected="${tab === "curriculum"}" data-tab="curriculum">Curriculum</button>
     <button role="tab" aria-selected="${tab === "marking"}" data-tab="marking">Homework to mark${pending ? `<span class="badge">${pending}</span>` : ""}</button>
-    <button role="tab" aria-selected="${tab === "practice"}" data-tab="practice">Practice</button></div><div id="view"></div>`;
+    <button role="tab" aria-selected="${tab === "practice"}" data-tab="practice">Practice</button>
+    <button role="tab" aria-selected="${tab === "bank"}" data-tab="bank">Question bank</button></div><div id="view"></div>`;
   main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
   edKeys = null;
   if (quizLesson) await viewQuizEditor(quizLesson);
@@ -37,6 +39,7 @@ async function render() {
   else if (tab === "courses") await (editLesson ? viewLessonEditor(editLesson) : openCourse ? viewCourse(openCourse) : viewCourses());
   else if (tab === "curriculum") await (curriculumCourse ? viewCurriculumCourse(curriculumCourse) : viewCurriculum());
   else if (tab === "practice") await viewPractice();
+  else if (tab === "bank") await viewBank();
   else if (tab === "classes") await viewClasses();
   else await viewMarking();
 }
