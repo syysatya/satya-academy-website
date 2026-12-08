@@ -66,15 +66,16 @@ async function buildLines(db: D1Database, userId: number, cfg: Row, month: strin
   const billable = results.map((r) => ({ r, status: classStatus({ gcalStatus: String(r.gcal_status), title: String(r.title), startAt: String(r.start_at), endAt: String(r.end_at), mark: (r.mark as string | null) ?? null }, nowIso) }))
     .filter((x) => x.status === "completed" || x.status === "expired");
   const subject = (r: Row) => String(r.subject || "").replace(/[_-]?\s*satya academy\s*$/i, "").replace(/_/g, " ").trim() || "Class";
-  if (cfg.billing_type === "fixed") {
-    return { lines: [{ label: "Monthly fee", qty: 1, rate: money(cfg.monthly_fee), amount: money(cfg.monthly_fee) }], classesTaken: billable.length };
-  }
-  const lines = billable.map(({ r, status }) => {
+  const classLine = ({ r, status }: { r: Row; status: string }, fixed: boolean) => {
     const hours = Math.round(((Date.parse(String(r.end_at)) - Date.parse(String(r.start_at))) / 3600000) * 100) / 100;
-    return { date: String(r.start_at), label: subject(r), qty: hours, rate: money(r.rate), amount: money(hours * Number(r.rate)),
-      tag: status === "expired" ? "Missed (no-show)" : r.kind === "makeup" ? "Make-up" : r.kind === "extra" ? "Extra class" : "" };
-  });
-  return { lines, classesTaken: billable.length };
+    return { date: String(r.start_at), label: subject(r), qty: hours, rate: fixed ? 0 : money(r.rate), amount: fixed ? 0 : money(hours * Number(r.rate)),
+      tag: status === "expired" ? "Missed (no-show)" : r.kind === "makeup" ? "Make-up" : r.kind === "extra" ? "Extra class" : "", ...(fixed ? { included: true } : {}) };
+  };
+  if (cfg.billing_type === "fixed") {
+    // The flat fee, then each class of the month for the parent's information (amount 0, "included").
+    return { lines: [{ label: "Monthly fee", qty: 1, rate: money(cfg.monthly_fee), amount: money(cfg.monthly_fee) }, ...billable.map((x) => classLine(x, true))], classesTaken: billable.length };
+  }
+  return { lines: billable.map((x) => classLine(x, false)), classesTaken: billable.length };
 }
 const totalOf = (lines: Row[], adj: Row[]) => money(lines.reduce((s, l) => s + Number(l.amount || 0), 0) + adj.reduce((s, a) => s + Number(a.amount || 0), 0));
 
@@ -165,7 +166,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
       const { lines, classesTaken } = await buildLines(db, Number(cfg.user_id), cfg, month);
       if (cfg.billing_type === "hourly" && !lines.length) continue; // nothing to bill
       const adj = old ? JSON.parse(String(old.adjustments || "[]")) : [];
-      const note = old ? String(old.note) : cfg.billing_type === "fixed" ? `${classesTaken} class${classesTaken === 1 ? "" : "es"} this month.` : "";
+      const note = old && !/^\d+ class(es)? this month\.$/.test(String(old.note)) ? String(old.note) : ""; // drop the old automatic note
       await db.prepare(`INSERT INTO invoices (user_id, month, currency, billing_type, lines, adjustments, total, note) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
         ON CONFLICT (user_id, month) DO UPDATE SET currency = ?3, billing_type = ?4, lines = ?5, total = ?7, note = ?8`)
         .bind(cfg.user_id, month, cfg.currency, cfg.billing_type, JSON.stringify(lines), JSON.stringify(adj), totalOf(lines, adj), note).run();

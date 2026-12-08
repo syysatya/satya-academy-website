@@ -17,7 +17,7 @@ async function viewBilling() {
     $("#view").innerHTML = `<h1>Billing</h1><div class="card"><p class="muted">Not set up yet: run <code>cloudflare/migrations/0014_billing.sql</code> in the D1 console.</p></div>`; return;
   }
   const s = set.settings;
-  const invRow = (i) => `<tr><td>${esc(i.studentName)}<div class="hint">${esc(i.number)}</div></td><td><b>${esc(blMoney(i.total, i.currency))}</b><div class="hint">${i.billingType === "fixed" ? "Monthly fee" : i.lines.length + " class" + (i.lines.length === 1 ? "" : "es")}</div></td>
+  const invRow = (i) => `<tr><td>${esc(i.studentName)}<div class="hint">${esc(i.number)}</div></td><td><b>${esc(blMoney(i.total, i.currency))}</b><div class="hint">${i.billingType === "fixed" ? "Monthly fee · " + i.lines.filter((l) => l.included).length + " classes" : i.lines.length + " class" + (i.lines.length === 1 ? "" : "es")}</div></td>
     <td>${BL_CHIP[i.status]}</td><td><div class="actions" style="margin:0">
       <a class="btn small secondary" href="/invoice?id=${i.id}" target="_blank" rel="noopener">View</a>
       ${i.status === "draft" ? `<button class="btn small secondary" type="button" data-adj="${i.id}">+ Adjustment</button><button class="btn small" type="button" data-st="sent" data-iid="${i.id}">Mark sent</button><button class="btn small danger" type="button" data-del="${i.id}">Delete</button>` : ""}
