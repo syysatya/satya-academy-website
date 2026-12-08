@@ -276,6 +276,9 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     const q = (name: string) => { const v = url.searchParams.get(name); return v === null || v === "" ? null : int(v); };
     const back = Math.min(Math.max(q("back") ?? 14, 0), 180), ahead = Math.min(Math.max(q("ahead") ?? 7, 0), 180);
     const studentId = q("student");
+    // Optional exact dates (YYYY-MM-DD, teacher's own day boundaries sent as ISO) override back/ahead. Max ~13 months.
+    const fromQ = isoUtc(url.searchParams.get("from")), toQ = isoUtc(url.searchParams.get("to"));
+    const range = fromQ && toQ && fromQ < toQ && Date.parse(toQ) - Date.parse(fromQ) <= 400 * DAY ? [fromQ, toQ] : null;
     const { results } = await db.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, s.hidden, a.mark, cs.name AS calendar_name,
           u.id AS user_id, u.display_name AS student_name
         FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
@@ -283,19 +286,22 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
         LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = u.id
        WHERE s.gcal_status <> 'removed' AND s.start_at >= ?1 AND s.start_at < ?2 AND (?3 IS NULL OR u.id = ?3)
        ORDER BY s.start_at, u.display_name COLLATE NOCASE`)
-      .bind(new Date(now - back * DAY).toISOString(), new Date(now + ahead * DAY).toISOString(), studentId).all<Row>();
+      .bind(range ? range[0] : new Date(now - back * DAY).toISOString(), range ? range[1] : new Date(now + ahead * DAY).toISOString(), studentId).all<Row>();
     return json({ classes: results.map((r) => ({ ...shape(r, nowIso), hidden: r.hidden === 1, studentId: r.user_id, studentName: r.student_name })), now: nowIso });
   }
   // Monthly summary: every class of the last ~6 months and next ~2 months, slim (the page groups them by month).
   if (method === "GET" && p === "/api/admin/classes/stats") {
     const now = Date.now(), nowIso = new Date(now).toISOString(), sv = url.searchParams.get("student"), studentId = sv ? int(sv) : null;
+    const fromQ = isoUtc(url.searchParams.get("from")), toQ = isoUtc(url.searchParams.get("to"));
+    const from = fromQ && Date.parse(fromQ) > now - 400 * DAY ? Math.min(Date.parse(fromQ), now - 190 * DAY) : now - 190 * DAY;
+    const to = toQ && Date.parse(toQ) < now + 400 * DAY ? Math.max(Date.parse(toQ), now + 62 * DAY) : now + 62 * DAY;
     const { results } = await db.prepare(`SELECT s.title, s.start_at, s.end_at, s.gcal_status, a.mark, u.id AS user_id, u.display_name AS student_name,
           (SELECT b.kind FROM class_bookings b WHERE b.event_id = s.event_id AND b.calendar_id = s.calendar_id LIMIT 1) AS kind
         FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
         JOIN calendar_students st ON st.calendar_id = s.calendar_id JOIN users u ON u.id = st.user_id
         LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = u.id
        WHERE s.gcal_status <> 'removed' AND s.hidden = 0 AND s.start_at >= ?1 AND s.start_at < ?2 AND (?3 IS NULL OR u.id = ?3)`)
-      .bind(new Date(now - 190 * DAY).toISOString(), new Date(now + 62 * DAY).toISOString(), studentId).all<Row>();
+      .bind(new Date(from).toISOString(), new Date(to).toISOString(), studentId).all<Row>();
     return json({ now: nowIso, classes: results.map((r) => ({ startAt: String(r.start_at), studentId: r.user_id, studentName: r.student_name, kind: r.kind || "",
       status: classStatus({ gcalStatus: String(r.gcal_status), title: String(r.title || ""), startAt: String(r.start_at), endAt: String(r.end_at), mark: (r.mark as string | null) ?? null }, nowIso) })) });
   }
