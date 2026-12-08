@@ -1,0 +1,42 @@
+/* Satya Board (satya-board.js): toolbar and writing area. */
+.sb{display:flex;flex-direction:column;min-height:0;height:100%;background:var(--sa-surface,#fff);color:var(--sa-text,#0c1d3a);border:1px solid var(--sa-line,#d3deee);border-radius:14px;overflow:hidden;font:500 14px/1.2 Figtree,system-ui,sans-serif;outline:none}
+.sb:focus-visible{box-shadow:0 0 0 3px var(--sa-pencil,#e8531d)}
+.sb-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--sa-line,#d3deee);background:var(--sa-surface,#fff)}
+.sb-btn,.sb-size,.sb-color{width:36px;height:36px;display:inline-grid;place-items:center;border:1px solid transparent;border-radius:9px;background:none;color:inherit;cursor:pointer;padding:0}
+.sb-btn:hover,.sb-size:hover,.sb-color:hover{border-color:var(--sa-line,#d3deee);background:var(--sa-chip,#e9eff8)}
+.sb-btn[aria-pressed=true],.sb-size[aria-pressed=true]{background:var(--sa-chip,#e9eff8);border-color:var(--sa-royal,#0f47a1);color:var(--sa-royal,#0f47a1)}
+@media(prefers-color-scheme:dark){.sb-btn[aria-pressed=true],.sb-size[aria-pressed=true]{color:#9cc2ff;border-color:#7fb0ff}}
+.sb-btn:disabled{opacity:.35;cursor:default;background:none;border-color:transparent}
+.sb-btn:focus-visible,.sb-size:focus-visible,.sb-color:focus-visible,.sb-paper:focus-visible{outline:3px solid var(--sa-pencil,#e8531d);outline-offset:1px}
+.sb-color::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.sb-color[aria-pressed=true]{border-color:var(--ink);border-width:2px}
+.sb-size span{display:block;border-radius:50%;background:currentColor}
+.sb-sep{width:1px;height:24px;background:var(--sa-line,#d3deee);margin:0 3px}
+.sb-grow{flex:1}
+.sb-paper{height:36px;border:1px solid var(--sa-line,#d3deee);border-radius:9px;background:var(--sa-surface,#fff);color:inherit;font:600 14px/1 Figtree,system-ui,sans-serif;padding:0 8px;cursor:pointer}
+.sb-stage{--sb-desk:#e7edf6;position:relative;flex:1;min-height:200px;background:var(--sb-desk)}
+@media(prefers-color-scheme:dark){.sb-stage{--sb-desk:#0b1f3b}}
+.sb-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sb-stage[data-tool=eraser] .sb-canvas{cursor:none}
+.sb-stage[data-tool=hand] .sb-canvas,.sb-stage.sb-panning .sb-canvas{cursor:grab}
+.sb-pageno{position:absolute;right:10px;bottom:8px;padding:3px 9px;border-radius:999px;background:rgba(12,29,58,.65);color:#fff;font-size:12px;pointer-events:none}
+@media(max-width:520px){.sb-btn,.sb-size,.sb-color{width:34px;height:34px}.sb-sep{display:none}}
+
+/* Scratchpad (scratchpad.js): the button and the slide-out panel */
+.sp-open{position:fixed;left:16px;bottom:16px;z-index:60;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:var(--sa-royal,#0f47a1);color:#fff;font:700 15px/1 Figtree,system-ui,sans-serif;box-shadow:0 8px 22px rgba(7,27,54,.28);cursor:pointer}
+.sp-open:hover{background:#e8531d}
+.sp-open:focus-visible{outline:3px solid #e8531d;outline-offset:3px}
+.sp-on .sp-open{display:none}
+.sp-panel{position:fixed;top:0;right:0;bottom:0;z-index:70;width:min(100vw,clamp(340px,42vw,640px));display:flex;flex-direction:column;background:var(--sa-surface,#fff);color:var(--sa-text,#0c1d3a);border-left:1px solid var(--sa-line,#d3deee);box-shadow:-12px 0 32px rgba(7,27,54,.22);font:500 14px/1.3 Figtree,system-ui,sans-serif}
+.sp-panel[hidden]{display:none}
+.sp-panel.sp-wider{width:min(100vw,clamp(340px,64vw,1100px))}
+.sp-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 12px}
+.sp-head b{font:700 17px/1 "Bricolage Grotesque",Georgia,sans-serif}
+.sp-note{flex:1;color:var(--sa-muted,#4a5d7a);font-size:13px;min-width:160px}
+.sp-wide,.sp-close{min-height:34px;padding:4px 12px;border:1px solid var(--sa-line,#d3deee);border-radius:9px;background:var(--sa-surface,#fff);color:inherit;font:600 14px/1 Figtree,system-ui,sans-serif;cursor:pointer}
+.sp-wide:hover,.sp-close:hover{border-color:#e8531d}
+.sp-board{flex:1;min-height:0;padding:0 10px 10px;display:flex}
+.sp-board>.sb{flex:1}
+@media(max-width:720px){.sp-wide{display:none}}
+@media(max-width:720px){.sp-panel,.sp-panel.sp-wider{width:100vw;border-left:0}.sp-note{font-size:12px}}
+@media(max-width:520px){.sb-zoom{display:none}}
