@@ -28,22 +28,22 @@ function toB64(buf: ArrayBuffer | Uint8Array): string {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
   let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s);
 }
-function fromB64(s: string): Uint8Array { return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); }
-function sameString(a: string, b: string): boolean {
+export function fromB64(s: string): Uint8Array { return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); }
+export function sameString(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0; for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
-async function sha256Hex(value: string): Promise<string> {
+export async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", enc.encode(value));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-async function derive(password: string, salt: Uint8Array): Promise<string> {
+export async function derive(password: string, salt: Uint8Array): Promise<string> {
   const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: PBKDF2_ITERATIONS }, key, 256);
   return toB64(bits);
 }
-async function hashPassword(password: string): Promise<{ hash: string; salt: string }> {
+export async function hashPassword(password: string): Promise<{ hash: string; salt: string }> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   return { hash: await derive(password, salt), salt: toB64(salt) };
 }
@@ -51,8 +51,8 @@ const DUMMY_SALT = new Uint8Array(16);
 export async function readJson(request: Request): Promise<Row> {
   try { const body = await request.json(); return body && typeof body === "object" ? (body as Row) : {}; } catch { return {}; }
 }
-function validUsername(u: string): boolean { return /^[a-z0-9._-]{3,30}$/.test(u); }
-function validPassword(p: string): boolean { return p.length >= 8 && p.length <= 100; }
+export function validUsername(u: string): boolean { return /^[a-z0-9._-]{3,30}$/.test(u); }
+export function validPassword(p: string): boolean { return p.length >= 8 && p.length <= 100; }
 export function safeFileName(name: string): string { return name.replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "file"; }
 export function validVideoUrl(u: string): boolean { return u === "" || /^https:\/\/[^\s]+$/.test(u); }
 
@@ -72,6 +72,14 @@ async function startSession(env: Env, userId: number): Promise<string> {
   const token = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
   await env.DB.prepare(`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, datetime('now', '+${SESSION_DAYS} days'))`)
     .bind(await sha256Hex(token), userId).run();
+  return token;
+}
+async function startParentSession(env: Env, parentId: number): Promise<string> {
+  const token = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM parent_sessions WHERE expires_at < datetime('now')"),
+    env.DB.prepare(`INSERT INTO parent_sessions (token_hash, parent_id, expires_at) VALUES (?, ?, datetime('now', '+${SESSION_DAYS} days'))`).bind(await sha256Hex(token), parentId),
+  ]);
   return token;
 }
 const publicUser = (u: User) => ({ id: u.id, username: u.username, displayName: u.display_name, role: u.role, mustChangePassword: u.must_change_password === 1 });
@@ -128,7 +136,18 @@ async function route(request: Request, env: Env, url: URL, p: string, method: st
       .bind(username).first<{ id: number; password_hash: string; password_salt: string }>();
     let ok = false;
     if (row) ok = sameString(await derive(password, fromB64(row.password_salt)), row.password_hash);
-    else await derive(password, DUMMY_SALT); // keep timing similar when the username does not exist
+    else {
+      // Parent accounts live in their own table (see billing.ts).
+      const parent = await db.prepare("SELECT id, display_name, password_hash, password_salt FROM parents WHERE username = ? AND active = 1").bind(username)
+        .first<{ id: number; display_name: string; password_hash: string; password_salt: string }>().catch(() => null);
+      if (parent && sameString(await derive(password, fromB64(parent.password_salt)), parent.password_hash)) {
+        await db.prepare("DELETE FROM login_attempts WHERE username = ?").bind(username).run();
+        const token = await startParentSession(env, parent.id);
+        return json({ ok: true, user: { id: parent.id, username, displayName: parent.display_name, role: "parent", mustChangePassword: false } }, 200,
+          { "Set-Cookie": `sa_parent=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86400}` });
+      }
+      if (!parent) await derive(password, DUMMY_SALT); // keep timing similar when the username does not exist
+    }
     if (!ok || !row) {
       await db.prepare("INSERT INTO login_attempts (username, ip) VALUES (?, ?)").bind(username, ip).run();
       return fail("Incorrect username or password.", 401);
