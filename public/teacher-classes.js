@@ -285,7 +285,12 @@ function monthlyCard(stats) {
   const names = [...byStudent.keys()].sort((a, b) => String(a).localeCompare(String(b)));
   const trend = months.slice(1).map((k) => row(esc(monthLabel(k)), tally(stats.classes.filter((c) => monthOf(c.startAt) === k)))).join("");
   const nice = (x) => new Date(dayIso(x)).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  // Month dropdown picks a whole month; the From/To dates (below, shared with the class list) allow any range.
+  const monthBounds = (k) => { const [y, m] = k.split("-").map(Number); return [ymd(new Date(y, m - 1, 1)), ymd(new Date(y, m, 0))]; };
+  const picked = months.find((k) => { const [f, t] = monthBounds(k); return f === CL.from && t === CL.to; }) || "";
   return `<div class="card tablewrap"><h2 style="margin-top:0">Summary · ${esc(nice(CL.from))} – ${esc(nice(CL.to))}</h2>
+    <div class="row"><div><label for="cl-month">Month</label><select id="cl-month"><option value="" ${picked ? "" : "selected"}>Custom dates</option>${months.map((k) => `<option value="${k}" ${k === picked ? "selected" : ""}>${esc(monthLabel(k))}</option>`).join("")}</select></div>
+      <div><label for="cl-sfrom">Start date</label><input type="date" id="cl-sfrom" value="${CL.from}"></div><div><label for="cl-sto">End date</label><input type="date" id="cl-sto" value="${CL.to}"></div></div>
     <div class="card statstrip" style="margin:.8rem 0"><div><b>${t.taken}</b><span>Classes taken</span></div><div><b>${t.cancelled}</b><span>Cancelled</span></div><div><b>${t.noshow}</b><span>Missed (no-show)</span></div><div><b>${t.ahead}</b><span>Still to come</span></div><div><b>${rate}</b><span>Attendance</span></div></div>
     ${!CL.student && names.length ? `<table>${head.replace("<th></th>", "<th>Student</th>")}<tbody>${names.map((n) => row(esc(n), tally(byStudent.get(n)))).join("")}</tbody></table>` : ""}
     <details style="margin-top:.8rem"><summary>Last 6 months${CL.student ? "" : " (all students)"}</summary><table>${head.replace("<th></th>", "<th>Month</th>")}<tbody>${trend}</tbody></table></details>
@@ -460,6 +465,12 @@ async function viewClasses() {
   }); });
   const setRange = (f, t) => { if (f && t && f <= t) { CL.from = f; CL.to = t; viewClasses(); } else toast("Pick a From date before the To date", true); };
   $("#cl-from").addEventListener("change", (e) => setRange(e.target.value, CL.to));
+  const mSel = $("#cl-month");
+  if (mSel) {
+    mSel.addEventListener("change", (e) => { const k = e.target.value; if (!k) return; const [y, m] = k.split("-").map(Number); setRange(ymd(new Date(y, m - 1, 1)), ymd(new Date(y, m, 0))); });
+    $("#cl-sfrom").addEventListener("change", (e) => setRange(e.target.value, CL.to));
+    $("#cl-sto").addEventListener("change", (e) => setRange(CL.from, e.target.value));
+  }
   $("#cl-to").addEventListener("change", (e) => setRange(CL.from, e.target.value));
   document.querySelectorAll("[data-qr]").forEach((b) => b.addEventListener("click", () => {
     const d = new Date(), y = d.getFullYear(), m = d.getMonth(), k = b.dataset.qr;

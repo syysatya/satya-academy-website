@@ -188,15 +188,23 @@ function scheduleView() {
   const today = new Date(), isToday = (d) => today.getFullYear() === y && today.getMonth() === mo && today.getDate() === d;
   const color = { cancelled: "var(--muted)", expired: "#e5484d", completed: "#30a46c" };
   const cells = Array.from({ length: lead }, () => "<div></div>").concat(Array.from({ length: days }, (_, i) => {
-    const d = i + 1, list = byDay.get(d) || [];
-    return `<div style="min-height:4.2rem;border:1px solid var(--line);border-radius:8px;padding:.25rem .35rem;font-size:.75rem${isToday(d) ? ";outline:2px solid var(--link)" : ""}"><b>${d}</b>${list.map((c) =>
-      `<div title="${esc(c.title)}" style="color:${color[c.status] || "inherit"}${c.status === "cancelled" ? ";text-decoration:line-through" : ""}">${esc(t(c.startAt))}</div>`).join("")}</div>`;
+    const d = i + 1, list = [];
+    (byDay.get(d) || []).slice().sort((x, y) => x.startAt.localeCompare(y.startAt)).forEach((c) => { // join back-to-back classes
+      const last = list[list.length - 1];
+      if (last && last.status === c.status && last.endAt === c.startAt) list[list.length - 1] = Object.assign({}, last, { endAt: c.endAt, joined: true });
+      else list.push(c);
+    });
+    return `<div style="min-height:4.2rem;border:1px solid var(--line);border-radius:8px;padding:.25rem .35rem;font-size:.75rem;text-align:center${isToday(d) ? ";outline:2px solid var(--link)" : ""}"><span class="muted">${d}</span>${list.map((c) =>
+      `<div title="${esc(c.title)}" style="font-weight:700;font-size:.8rem;margin-top:.15rem;color:${color[c.status] || "inherit"}${c.status === "cancelled" ? ";text-decoration:line-through;font-weight:500" : ""}">${esc(t(c.startAt))}${c.joined ? "–" + esc(t(c.endAt)) : ""}</div>`).join("")}</div>`;
   })).join("");
   // Weekly timetable: weekday + time that repeats among upcoming classes.
+  // Repeating weekday + time (seen at least twice); back-to-back hours on the same day join into one range.
   const slots = new Map();
-  S.classes.filter((c) => statusTab(c) === "upcoming").forEach((c) => { const d = new Date(c.startAt), k = d.toLocaleDateString(undefined, { weekday: "long" }) + " · " + t(c.startAt);
-    if (!slots.has(k)) slots.set(k, { n: 0, day: d.getDay(), min: d.getHours() * 60 + d.getMinutes() }); slots.get(k).n++; });
-  const weekly = [...slots].filter(([, v]) => v.n >= 2).sort((a, b) => a[1].day - b[1].day || a[1].min - b[1].min).map(([k]) => `<span class="chip">Every ${esc(k)}</span>`).join(" ");
+  S.classes.filter((c) => statusTab(c) === "upcoming").forEach((c) => { const d = new Date(c.startAt), e = new Date(c.endAt), min = d.getHours() * 60 + d.getMinutes();
+    const k = d.getDay() + "|" + min; if (!slots.has(k)) slots.set(k, { n: 0, day: d.getDay(), min, end: min + Math.round((e - d) / 60000), s: c.startAt, e: c.endAt }); slots.get(k).n++; });
+  const list = [...slots.values()].filter((v) => v.n >= 2).sort((a, b) => a.day - b.day || a.min - b.min), merged = [];
+  list.forEach((v) => { const last = merged[merged.length - 1]; if (last && last.day === v.day && last.end === v.min) { last.end = v.end; last.e = v.e; } else merged.push(Object.assign({}, v)); });
+  const weekly = merged.map((v) => `<span class="chip">Every ${esc(new Date(v.s).toLocaleDateString(undefined, { weekday: "long" }))} · ${esc(t(v.s))} – ${esc(t(v.e))}</span>`).join(" ");
   const wd = Array.from({ length: 7 }, (_, i) => new Date(2026, 1, i + 1).toLocaleDateString(undefined, { weekday: "short" })); // Feb 1 2026 is a Sunday
   return `<div class="card"><p class="eyebrow" style="margin-top:0">WEEKLY TIMETABLE</p><p style="margin:0">${weekly || '<span class="muted">No repeating classes.</span>'}</p></div>
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><button class="btn small secondary" type="button" data-sm="-1" aria-label="Previous month">←</button>
