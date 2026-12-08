@@ -31,14 +31,23 @@ const colorOf = (id) => COLORS[Math.abs(id) % COLORS.length];
 const glyphOf = (id) => GLYPHS[Math.abs(id) % GLYPHS.length];
 const initial = () => (S.user.displayName || S.user.username || "?").trim().charAt(0).toUpperCase();
 
-async function loadAll() {
-  const { courses } = await api("/api/student/courses");
-  const details = await Promise.all(courses.map((c) => api("/api/student/courses/" + c.id).catch(() => ({ lessons: [], assignments: [] }))));
-  S.courses = courses.map((c, i) => Object.assign({}, c, { lessons: details[i].lessons || [], assignments: details[i].assignments || [] }));
-  try { S.classes = (await api("/api/student/classes")).classes || []; } catch (e) { S.classes = []; }
-  await Promise.all([loadReschedule(), loadBookings()]);
-  S.loaded = true;
+// Loads everything the portal shows, with all requests running at the same time. Only one load runs at once.
+let loading = null;
+function loadAll() {
+  if (loading) return loading;
+  loading = (async () => {
+    const courses = (async () => {
+      const { courses } = await api("/api/student/courses");
+      const details = await Promise.all(courses.map((c) => api("/api/student/courses/" + c.id).catch(() => ({ lessons: [], assignments: [] }))));
+      return courses.map((c, i) => Object.assign({}, c, { lessons: details[i].lessons || [], assignments: details[i].assignments || [] }));
+    })();
+    const classes = api("/api/student/classes").then((r) => r.classes || [], () => []);
+    const [cs, cl] = await Promise.all([courses, classes, loadReschedule(), loadBookings()]);
+    S.courses = cs; S.classes = cl; S.loaded = true;
+  })().finally(() => { loading = null; });
+  return loading;
 }
+const snapshot = () => JSON.stringify([S.courses, S.classes, S.rs, S.bk]);
 // ---------- Classes (from the teacher's Google Calendar) ----------
 const CLASS_TABS = [["upcoming", "Upcoming"], ["completed", "Completed"], ["cancelled", "Cancelled"], ["expired", "Expired (missed)"]];
 const MONTH_MS = 30 * 86400000; // Upcoming shows the next 30 days; the Schedule shows everything
@@ -453,9 +462,16 @@ async function route() {
       return viewHomeworkItem(Number(parts[1]));
     }
     if (name === "curriculum" && parts[1]) return viewStudentCurriculumCourse(Number(parts[1]));
-    $("#main").innerHTML = '<p class="muted">Loading…</p>';
-    await loadAll();
-    ({ classes: viewClasses, courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
+    const show = () => ({ classes: viewClasses, courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
+    if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); return show(); }
+    // Show straight away from what we have, then refresh quietly. Redraw only if something changed and the
+    // student isn't typing or picking a time, and is still on the same page.
+    show();
+    const before = snapshot(), hash = location.hash;
+    loadAll().then(() => {
+      const busy = S.edit || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+      if (location.hash === hash && !busy && snapshot() !== before) show();
+    }).catch(() => {});
   } catch (e) { $("#main").innerHTML = `<div class="card"><p class="error">${esc(e.message)}</p></div>`; }
 }
 
