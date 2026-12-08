@@ -173,7 +173,8 @@ function hwItem(a, showCourse) {
 }
 function greeting() { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }
 function bindOpen() {
-  document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { location.hash = "#/course/" + b.dataset.open; }));
+  // Homework rows carry data-hw and open their own page; course cards open the course.
+  document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.hw ? "#/homework/" + b.dataset.hw : "#/course/" + b.dataset.open; }));
 }
 
 function viewDashboard() {
@@ -224,16 +225,54 @@ function viewProfile() {
   $("#p-pw").addEventListener("click", () => showPasswordForm($("#pwbox"), false, () => { $("#pwbox").innerHTML = ""; }));
 }
 
-function hwCard(a) {
+function hwStatus(a) {
   const b = bucket(a);
-  const status = b === "marked" ? `<span class="chip ok">Marked: ${a.score} / ${a.maxScore}</span>` : b === "submitted" ? '<span class="chip warn">Handed in, waiting for your teacher</span>' : '<span class="chip">Not handed in</span>';
-  const sf = a.submittedAt != null || a.gradedAt != null;
-  return `<div class="card" id="hw-${a.id}"><h3>${esc(a.title)} ${status}</h3><p class="muted" style="margin:0">Out of ${a.maxScore}${a.dueDate ? ", due " + esc(a.dueDate) : ""}</p>
-  ${a.instructions ? `<p class="pre">${esc(a.instructions)}</p>` : ""}${a.fileKey ? `<p><a href="${fileUrl(a.fileKey)}" target="_blank" rel="noopener">Open ${esc(a.fileName || "the worksheet")}</a></p>` : ""}
+  return b === "marked" ? `<span class="chip ok">Marked: ${a.score} / ${a.maxScore}</span>` : b === "submitted" ? '<span class="chip warn">Handed in, waiting for your teacher</span>' : '<span class="chip">Not handed in</span>';
+}
+function hwCard(a) {
+  return `<div class="card" id="hw-${a.id}"><h3>${esc(a.title)} ${hwStatus(a)}</h3><p class="muted" style="margin:0">Out of ${a.maxScore}${a.dueDate ? ", due " + esc(a.dueDate) : ""}</p>
+  ${hwBody(a)}</div>`;
+}
+// Instructions, worksheet link, and either the hand-in form or the marked result.
+function hwBody(a) {
+  const b = bucket(a), sf = a.submittedAt != null || a.gradedAt != null;
+  return `${a.instructions ? `<p class="pre">${esc(a.instructions)}</p>` : ""}${a.fileKey ? `<p><a href="${fileUrl(a.fileKey)}" target="_blank" rel="noopener">Open ${esc(a.fileName || "the worksheet")}</a></p>` : ""}
   ${b === "marked" ? `${a.feedback ? `<h3>Feedback from your teacher</h3><p class="pre">${esc(a.feedback)}</p>` : ""}<h3>Your answer</h3>${a.answerText ? `<p class="pre">${esc(a.answerText)}</p>` : ""}${a.answerFileKey ? `<p><a href="${fileUrl(a.answerFileKey)}" target="_blank" rel="noopener">${esc(a.answerFileName || "Your file")}</a></p>` : ""}` :
   `<form data-submit="${a.id}"><label for="ans-${a.id}">Your answer</label><textarea id="ans-${a.id}">${esc(a.answerText || "")}</textarea>
   <label for="file-${a.id}">Attach a photo or PDF (optional)</label><input id="file-${a.id}" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">${a.answerFileKey ? `<p class="hint">Already attached: <a href="${fileUrl(a.answerFileKey)}" target="_blank" rel="noopener">${esc(a.answerFileName || "your file")}</a></p>` : ""}
-  <div class="actions"><button class="btn" type="submit">${sf ? "Hand in again" : "Hand in homework"}</button></div></form>`}</div>`;
+  <div class="actions"><button class="btn" type="submit">${sf ? "Hand in again" : "Hand in homework"}</button></div></form>`}`;
+}
+function bindHwSubmit(after) {
+  document.querySelectorAll("[data-submit]").forEach((f) => f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true;
+    try {
+      const form = new FormData();
+      form.append("answer", $("#ans-" + f.dataset.submit).value);
+      const file = $("#file-" + f.dataset.submit).files[0]; if (file) form.append("file", file);
+      await api("/api/student/assignments/" + f.dataset.submit + "/submit", { form });
+      toast("Homework handed in"); after();
+    } catch (err) { toast(err.message, true); btn.disabled = false; }
+  }));
+}
+
+// One homework on its own page: #/homework/<id>
+function viewHomeworkItem(hwId) {
+  const a = allHomework().find((x) => Number(x.id) === hwId);
+  if (!a) { toast("That homework could not be found.", true); location.hash = "#/homework"; return; }
+  const due = a.dueDate ? ` · ${dueInfo(a) || "Due " + esc(String(a.dueDate).slice(0, 10))}` : "";
+  $("#main").innerHTML = `<button class="back" id="back" type="button">← Homework</button>
+  <div class="greet"><div><h1>${esc(a.title)}</h1><p><a href="#/course/${a.courseId}">${esc(a.courseTitle)}</a> · Out of ${a.maxScore}${due}</p></div></div>
+  <div class="card" id="hw-${a.id}"><div style="margin-bottom:.4rem">${hwStatus(a)}</div>${hwBody(a)}</div>`;
+  $("#back").addEventListener("click", () => { location.hash = "#/homework"; });
+  bindHwSubmit(async () => {
+    // Refresh just this course so the status updates, then redraw the page.
+    try {
+      const d = await api("/api/student/courses/" + a.courseId), c = S.courses.find((x) => x.id === a.courseId);
+      if (c) c.assignments = d.assignments || [];
+    } catch (e) { /* keep old data; the toast already confirmed the hand-in */ }
+    viewHomeworkItem(hwId);
+  });
 }
 async function viewCourse(id, lessonId) {
   let d;
@@ -254,17 +293,7 @@ async function viewCourse(id, lessonId) {
     try { await api("/api/student/lessons/" + btn.dataset.done + "/complete", { json: { completed: btn.dataset.state !== "1" } }); viewCourse(id, Number(btn.dataset.done)); }
     catch (e) { toast(e.message, true); btn.disabled = false; }
   }));
-  document.querySelectorAll("[data-submit]").forEach((f) => f.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const btn = e.submitter; btn.disabled = true;
-    try {
-      const form = new FormData();
-      form.append("answer", $("#ans-" + f.dataset.submit).value);
-      const file = $("#file-" + f.dataset.submit).files[0]; if (file) form.append("file", file);
-      await api("/api/student/assignments/" + f.dataset.submit + "/submit", { form });
-      toast("Homework handed in"); viewCourse(id);
-    } catch (err) { toast(err.message, true); btn.disabled = false; }
-  }));
+  bindHwSubmit(() => viewCourse(id));
   const target = lessonId && $("#lesson-" + lessonId);
   if (target) { target.scrollIntoView({ block: "center" }); target.classList.add("flash"); }
 }
@@ -345,6 +374,10 @@ async function route() {
     if (name === "course" && parts[1]) {
       if (!S.loaded) await loadAll();
       return viewCourse(Number(parts[1]), parts[2] === "lesson" ? Number(parts[3]) : 0);
+    }
+    if (name === "homework" && parts[1]) {
+      if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); }
+      return viewHomeworkItem(Number(parts[1]));
     }
     if (name === "curriculum" && parts[1]) return viewStudentCurriculumCourse(Number(parts[1]));
     $("#main").innerHTML = '<p class="muted">Loading…</p>';
