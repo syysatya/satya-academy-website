@@ -1,11 +1,12 @@
 // Teacher dashboard → Classes tab: connect Google Calendar, link calendars to students, mark no-shows.
 // The class times come from Google Calendar through a small Google Apps Script (CLASS_SYNC_SCRIPT below).
 
-const CLASS_SYNC_SCRIPT = `// Satya Academy – Google Calendar sync (version 3).
+const CLASS_SYNC_SCRIPT = `// Satya Academy – Google Calendar sync (version 4).
 // Every 15 minutes, after you run "setup" once:
 //  - sends the classes of the calendars you linked to students in the teacher dashboard to your website
 //  - sends your busy times (start and end only, no titles) so students only see free times when they ask to change a class
 //  - moves a class in Google Calendar after YOU approve a student's change request in the teacher dashboard
+//  - creates a make-up or extra class after YOU approve a student's booking
 const SITE = "__SITE__";
 const SYNC_KEY = "__KEY__";
 // "all" = Google emails the new time to guests invited to the event (students/parents). Use "none" for no emails.
@@ -31,11 +32,12 @@ function syncClasses() {
     pageToken = list.nextPageToken || "";
   } while (pageToken);
 
-  var plan = post_("/api/calendar-sync/calendars", { calendars: calendars, version: 3 });
+  var plan = post_("/api/calendar-sync/calendars", { calendars: calendars, version: 4 });
   var availability = plan.availability || [];
 
   // 1. Carry out class changes you approved.
   try { applyMoves_(availability); } catch (e) { Logger.log("Moving classes failed: " + e); }
+  try { applyCreates_(availability); } catch (e) { Logger.log("Creating booked classes failed: " + e); }
 
   // 2. Busy times for students' "change class" choices.
   if (plan.busyFrom) {
@@ -119,6 +121,34 @@ function applyMoves_(availability) {
       }
     } catch (e) { result.error = String(e).slice(0, 280); }
     post_("/api/calendar-sync/move-result", result);
+  });
+}
+
+// Creates the make-up / extra classes you approved. Each event is tagged with its booking id, so it is never made twice.
+function applyCreates_(availability) {
+  var creates = post_("/api/calendar-sync/creates", {}).creates || [];
+  creates.forEach(function (c) {
+    var result = { id: c.id, ok: false, error: "", eventId: "", title: c.title };
+    try {
+      var base = "calendars/" + encodeURIComponent(c.calendarId) + "/events";
+      var found = gcal_(base + "?privateExtendedProperty=" + encodeURIComponent("satyaBooking=" + c.id) + "&maxResults=1").items || [];
+      if (found.length) { result.ok = true; result.eventId = found[0].id; }
+      else {
+        var clash = false;
+        availability.forEach(function (id) { if (!clash && busyBlocks_(id, c.start, c.end, "").length) clash = true; });
+        if (clash) result.error = "That time is no longer free in your Google Calendar.";
+        else {
+          var body = { summary: c.title, start: { dateTime: c.start }, end: { dateTime: c.end },
+            extendedProperties: { "private": { satyaBooking: String(c.id) } } };
+          if (c.copyFrom) { // a make-up invites the same guests as the cancelled class
+            try { var orig = gcal_(base + "/" + encodeURIComponent(c.copyFrom)); if (orig.attendees) body.attendees = orig.attendees.map(function (a) { return { email: a.email }; }); } catch (e) {}
+          }
+          var ev = gcal_(base + "?sendUpdates=" + SEND_UPDATES, "post", body);
+          result.ok = true; result.eventId = ev.id;
+        }
+      }
+    } catch (e) { result.error = String(e).slice(0, 280); }
+    post_("/api/calendar-sync/create-result", result);
   });
 }
 
@@ -233,8 +263,8 @@ function monthOf(iso) { const d = new Date(iso); return d.getFullYear() + "-" + 
 function monthLabel(k) { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }); }
 function monthShift(k, n) { const [y, m] = k.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
 function tally(list) {
-  const t = { taken: 0, cancelled: 0, noshow: 0, ahead: 0 };
-  list.forEach((c) => { if (c.status === "completed") t.taken++; else if (c.status === "cancelled") t.cancelled++; else if (c.status === "expired") t.noshow++; else t.ahead++; });
+  const t = { taken: 0, cancelled: 0, noshow: 0, ahead: 0, makeup: 0, extra: 0 };
+  list.forEach((c) => { if (c.kind === "makeup") t.makeup++; else if (c.kind === "extra") t.extra++; if (c.status === "completed") t.taken++; else if (c.status === "cancelled") t.cancelled++; else if (c.status === "expired") t.noshow++; else t.ahead++; });
   t.total = t.taken + t.cancelled + t.noshow + t.ahead;
   return t;
 }
@@ -244,8 +274,8 @@ function monthlyCard(stats) {
   const months = []; for (let i = 1; i >= -5; i--) months.push(monthShift(now, i));
   const inMonth = stats.classes.filter((c) => monthOf(c.startAt) === month), t = tally(inMonth);
   const rate = t.taken + t.noshow ? Math.round((100 * t.taken) / (t.taken + t.noshow)) + "%" : "–";
-  const row = (label, x) => `<tr><td>${label}</td><td><b>${x.taken}</b></td><td>${x.cancelled}</td><td>${x.noshow}</td><td>${x.ahead}</td><td>${x.total}</td></tr>`;
-  const head = `<thead><tr><th></th><th>Taken</th><th>Cancelled</th><th>No-show</th><th>Still to come</th><th>Scheduled</th></tr></thead>`;
+  const row = (label, x) => `<tr><td>${label}</td><td><b>${x.taken}</b></td><td>${x.cancelled}</td><td>${x.noshow}</td><td>${x.ahead}</td><td>${x.total}</td><td>${x.makeup}</td><td>${x.extra}</td></tr>`;
+  const head = `<thead><tr><th></th><th>Taken</th><th>Cancelled</th><th>No-show</th><th>Still to come</th><th>Scheduled</th><th>Make-ups</th><th>Extra</th></tr></thead>`;
   const byStudent = new Map();
   inMonth.forEach((c) => { if (!byStudent.has(c.studentName)) byStudent.set(c.studentName, []); byStudent.get(c.studentName).push(c); });
   const names = [...byStudent.keys()].sort((a, b) => String(a).localeCompare(String(b)));
@@ -255,15 +285,32 @@ function monthlyCard(stats) {
     <div class="card statstrip" style="margin:.8rem 0"><div><b>${t.taken}</b><span>Classes taken</span></div><div><b>${t.cancelled}</b><span>Cancelled</span></div><div><b>${t.noshow}</b><span>No-shows</span></div><div><b>${t.ahead}</b><span>Still to come</span></div><div><b>${rate}</b><span>Attendance</span></div></div>
     ${!CL.student && names.length ? `<table>${head.replace("<th></th>", "<th>Student</th>")}<tbody>${names.map((n) => row(esc(n), tally(byStudent.get(n)))).join("")}</tbody></table>` : ""}
     <details style="margin-top:.8rem"><summary>Last 6 months${CL.student ? "" : " (all students)"}</summary><table>${head.replace("<th></th>", "<th>Month</th>")}<tbody>${trend}</tbody></table></details>
-    <p class="hint"><b>Taken</b>: the class time has passed and it is not marked No-show or Cancelled. <b>Cancelled</b>: one class deleted in Google Calendar while the same weekly slot carries on, a title with "cancel", or marked Cancelled. Deleting a whole series, "this and following events", or changing a series' day/time is <b>not</b> counted as cancelled: the old times simply disappear. <b>No-show</b>: the student did not join and did not tell you at least 24 hours before. <b>Attendance</b> = taken ÷ (taken + no-shows).</p></div>`;
+    <p class="hint"><b>Taken</b>: the class time has passed and it is not marked No-show or Cancelled. <b>Cancelled</b>: one class deleted in Google Calendar while the same weekly slot carries on, a title with "cancel", or marked Cancelled. Deleting a whole series, "this and following events", or changing a series' day/time is <b>not</b> counted as cancelled: the old times simply disappear. <b>No-show</b>: the student did not join and did not tell you at least 24 hours before. <b>Attendance</b> = taken ÷ (taken + no-shows). <b>Make-ups</b> and <b>Extra</b> are classes students booked (already included in the other columns).</p></div>`;
+}
+
+// Make-up and extra classes students asked for.
+function bookingsCard(bk) {
+  if (!bk) return `<div class="card"><h2 style="margin-top:0">Make-up &amp; extra class requests</h2><p class="muted">Not set up yet: run <code>cloudflare/migrations/0013_class_bookings.sql</code> in the D1 console.</p></div>`;
+  const pending = bk.bookings.filter((b) => b.status === "pending"), others = bk.bookings.filter((b) => b.status !== "pending");
+  const what = (b) => b.kind === "makeup" ? `Make-up${b.forStartAt ? " for " + esc(classWhen({ startAt: b.forStartAt, endAt: b.forStartAt }).split(" – ")[0]) : ""}` : "Extra class";
+  const row = (b) => `<div class="item"><div class="info"><strong>${esc(b.studentName)}</strong> · ${what(b)}
+      <div><b>${esc(classWhen(b))}</b></div>${b.conflict ? '<div class="error">⚠ This time now clashes with something in your calendar.</div>' : ""}
+      <div class="hint">Asked ${esc(agoText(b.createdAt.replace(" ", "T") + "Z"))}</div></div>
+      <div class="actions" style="margin:0"><button class="btn small" type="button" data-bk="approve" data-bid="${b.id}" ${b.conflict ? "disabled" : ""}>Approve</button>
+      <button class="btn small secondary" type="button" data-bk="decline" data-bid="${b.id}">Decline</button></div></div>`;
+  return `<div class="card"><h2 style="margin-top:0">Make-up &amp; extra class requests${pending.length ? ` <span class="chip warn">${pending.length}</span>` : ""}</h2>
+    <p class="hint">Students book a free one-hour time (24 hours to 14 days ahead) for a make-up of a cancelled class or an extra class. After you approve, the Google script adds it to the student's calendar within about 15 minutes.</p>
+    <div class="hwlist">${pending.length ? pending.map(row).join("") : '<p class="muted" style="margin:0">No requests waiting.</p>'}</div>
+    ${others.length ? `<details><summary>Recent (${others.length})</summary><div class="tablewrap"><table><thead><tr><th>Student</th><th>What</th><th>When</th><th>Result</th></tr></thead><tbody>${others.map((b) => `<tr><td>${esc(b.studentName)}</td><td>${what(b)}</td><td style="white-space:nowrap">${esc(classWhen(b).split(" – ")[0])}</td><td>${REQ_CHIP[b.status] || esc(b.status)}${b.note ? `<div class="hint">${esc(b.note)}</div>` : ""}</td></tr>`).join("")}</tbody></table></div></details>` : ""}</div>`;
 }
 
 async function viewClasses() {
-  const [ov, list, rs, stats] = await Promise.all([
+  const [ov, list, rs, stats, bk] = await Promise.all([
     api("/api/admin/classes/overview"),
     api(`/api/admin/classes?back=${CL.back}&ahead=${CL.ahead}${CL.student ? "&student=" + CL.student : ""}`),
     api("/api/admin/reschedule").catch(() => null),
     api("/api/admin/classes/stats" + (CL.student ? "?student=" + CL.student : "")).catch(() => null),
+    api("/api/admin/bookings").catch(() => null),
   ]);
   const byId = new Map(ov.students.map((s) => [s.id, s]));
   const active = ov.calendars.filter((c) => !c.ignored), ignored = ov.calendars.filter((c) => c.ignored);
@@ -318,6 +365,7 @@ async function viewClasses() {
 
   $("#view").innerHTML = `<h1>Classes</h1>
   ${rescheduleCard(rs)}
+  ${bookingsCard(bk)}
   <div class="card"><h2 style="margin-top:0">Google Calendar</h2>
     <p>${ov.connected ? (ov.lastSyncAt ? `✅ Connected. Last sync ${esc(agoText(ov.lastSyncAt))}.` : "🔑 Sync key created. Waiting for the first sync from Google — finish the steps below.") : "Not connected yet. Follow these steps once (about 5 minutes)."}</p>
     <details ${ov.connected && ov.lastSyncAt ? "" : "open"}><summary>Setup steps</summary>${steps}</details>
@@ -383,6 +431,13 @@ async function viewClasses() {
     }
     await api("/api/admin/reschedule/" + b.dataset.rid + "/" + b.dataset.rs, { json: { note } });
     toast(b.dataset.rs === "approve" ? "Approved — Google Calendar updates within about 15 minutes" : "Declined");
+    await viewClasses();
+  })));
+  document.querySelectorAll("[data-bk]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    let note = "";
+    if (b.dataset.bk === "decline") { const v = prompt("Decline this request? You can add a short note for the student (optional):", ""); if (v === null) return; note = v; }
+    await api("/api/admin/bookings/" + b.dataset.bid + "/" + b.dataset.bk, { json: { note } });
+    toast(b.dataset.bk === "approve" ? "Approved — it is added to Google Calendar within about 15 minutes" : "Declined");
     await viewClasses();
   })));
   const hoursD = $("#cl-hours-d");

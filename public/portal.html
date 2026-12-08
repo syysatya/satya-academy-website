@@ -36,12 +36,14 @@ async function loadAll() {
   const details = await Promise.all(courses.map((c) => api("/api/student/courses/" + c.id).catch(() => ({ lessons: [], assignments: [] }))));
   S.courses = courses.map((c, i) => Object.assign({}, c, { lessons: details[i].lessons || [], assignments: details[i].assignments || [] }));
   try { S.classes = (await api("/api/student/classes")).classes || []; } catch (e) { S.classes = []; }
-  await loadReschedule();
+  await Promise.all([loadReschedule(), loadBookings()]);
   S.loaded = true;
 }
 // ---------- Classes (from the teacher's Google Calendar) ----------
 const CLASS_TABS = [["upcoming", "Upcoming"], ["completed", "Completed"], ["cancelled", "Cancelled"], ["expired", "Expired (missed)"]];
-const classTab = (c) => (c.status === "live" ? "upcoming" : c.status);
+const MONTH_MS = 30 * 86400000; // Upcoming shows the next 30 days; the Schedule shows everything
+const statusTab = (c) => (c.status === "live" ? "upcoming" : c.status);
+const classTab = (c) => (statusTab(c) === "upcoming" && Date.parse(c.startAt) > Date.now() + MONTH_MS ? "later" : statusTab(c));
 function classWhen(c) {
   const s = new Date(c.startAt), e = new Date(c.endAt);
   const t = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
@@ -58,8 +60,21 @@ function untilText(iso) {
   if (min < 1440) return "in " + Math.round(min / 60) + " h";
   const d = Math.round(min / 1440); return "in " + d + " day" + (d === 1 ? "" : "s");
 }
-// ---------- Changing a class time (the teacher approves first) ----------
+// ---------- Changing a class time, make-up and extra classes (the teacher approves first) ----------
 async function loadReschedule() { try { S.rs = await api("/api/student/reschedule"); } catch (e) { S.rs = null; } }
+async function loadBookings() { try { S.bk = await api("/api/student/bookings"); } catch (e) { S.bk = null; } }
+const LIVE_BK = ["pending", "approved", "done"];
+const makeupFor = (id) => S.bk && S.bk.bookings.find((b) => b.kind === "makeup" && b.forSessionId === id);
+const canMakeup = (c) => S.bk && S.bk.open && c.status === "cancelled" && Date.parse(c.startAt) >= Date.now() - MONTH_MS && !(makeupFor(c.id) && LIVE_BK.includes(makeupFor(c.id).status));
+function bookingNote(b) {
+  const what = b.kind === "makeup" ? "make-up" : "extra class", at = `<b>${esc(shortWhen(b.startAt))}</b>`;
+  if (b.status === "pending") return `<div class="hint">🕓 You asked for a ${what} on ${at}. Waiting for your teacher. <button class="btn small secondary" type="button" data-wdb="${b.id}">Withdraw</button></div>`;
+  if (b.status === "approved") return `<div class="hint">✅ Your teacher approved the ${what} on ${at}. It shows in Upcoming within about 15 minutes.</div>`;
+  if (b.status === "done") return `<div class="hint">✅ ${b.kind === "makeup" ? "Make-up booked" : "Extra class booked"}: ${at}.</div>`;
+  if (b.status === "declined") return `<div class="hint">Your teacher declined the ${what} on ${at}.${b.note ? " “" + esc(b.note) + "”" : ""}</div>`;
+  if (b.status === "failed") return `<div class="hint">The ${what} on ${at} couldn't be added${b.note ? " (" + esc(b.note) + ")" : ""}. Please book another time.</div>`;
+  return "";
+}
 const shortWhen = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 function requestNote(r) {
   const to = `<b>${esc(shortWhen(r.newStartAt))}</b>`;
@@ -74,9 +89,12 @@ function slotPanel(c) {
   let body;
   if (e.error) body = `<p class="error">${esc(e.error)}</p>`;
   else if (!e.slots) body = '<p class="muted">Finding your teacher\'s free times…</p>';
-  else if (e.picked) body = `<p>Move this class from <b>${esc(classWhen(c))}</b><br>to <b>${esc(classWhen({ startAt: e.picked, endAt: new Date(Date.parse(e.picked) + 3600000).toISOString() }))}</b>?</p>
-      <p class="hint">Your teacher approves the change first. Until then your class stays at its current time.</p>
-      <div class="actions"><button class="btn small" type="button" id="rs-send">Send request</button><button class="btn small secondary" type="button" id="rs-back">Choose another time</button></div>`;
+  else if (e.picked) { const to = esc(classWhen({ startAt: e.picked, endAt: new Date(Date.parse(e.picked) + 3600000).toISOString() }));
+    body = (e.mode === "move" ? `<p>Move this class from <b>${esc(classWhen(c))}</b><br>to <b>${to}</b>?</p>
+      <p class="hint">Your teacher approves the change first. Until then your class stays at its current time.</p>`
+      : `<p>Book ${e.mode === "makeup" ? "a make-up for the class on <b>" + esc(classWhen(c)) + "</b>" : "an extra class"}<br>on <b>${to}</b>?</p><p class="hint">Your teacher approves it first, then it is added to your classes.</p>`)
+    + `
+      <div class="actions"><button class="btn small" type="button" id="rs-send">Send request</button><button class="btn small secondary" type="button" id="rs-back">Choose another time</button></div>`; }
   else if (!e.slots.length) body = '<p class="muted">There are no free times in the next 14 days. Please message your teacher.</p>';
   else {
     const days = new Map();
@@ -84,20 +102,32 @@ function slotPanel(c) {
     body = `<p class="hint">Free one-hour times in your time zone (${esc(tz)}). Pick one:</p>` + [...days].map(([day, list]) => `<div class="slotday"><strong>${esc(day)}</strong><div class="slots">${list.map((iso) =>
       `<button type="button" class="btn small secondary" data-slot="${esc(iso)}">${esc(new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }))}</button>`).join("")}</div></div>`).join("");
   }
-  return `<div class="slotpanel" id="rs-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><strong>Change class time</strong><button class="btn small secondary" type="button" id="rs-close">Close</button></div>${body}</div>`;
+  return `<div class="slotpanel" id="rs-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><strong>${{ move: "Change class time", makeup: "Book a make-up class", extra: "Book an extra class" }[e.mode]}</strong><button class="btn small secondary" type="button" id="rs-close">Close</button></div>${body}</div>`;
 }
 function classItem(c) {
   const info = S.rs && S.rs.sessions && S.rs.sessions[c.id];
-  const editBtn = info && info.canEdit && !(S.edit && S.edit.id === c.id) ? `<button class="btn small secondary" type="button" data-editc="${c.id}">Edit</button>` : "";
-  return `<div class="item"><div class="info"><strong>${esc(classWhen(c))}</strong><div class="muted">${esc(c.title)}${c.rescheduledFrom ? " · moved from " + esc(shortWhen(c.rescheduledFrom)) : ""}</div>${info && info.request ? requestNote(info.request) : ""}</div>${classChip(c)}${editBtn}</div>${S.edit && S.edit.id === c.id ? slotPanel(c) : ""}`;
+  const editing = S.edit && S.edit.id === c.id;
+  const editBtn = info && info.canEdit && !editing ? `<button class="btn small secondary" type="button" data-editc="${c.id}">Edit</button>` : "";
+  const mkBtn = canMakeup(c) && !editing ? `<button class="btn small" type="button" data-mk="${c.id}">Book make-up</button>` : "";
+  const mk = c.status === "cancelled" && makeupFor(c.id);
+  return `<div class="item"><div class="info"><strong>${esc(classWhen(c))}</strong><div class="muted">${esc(c.title)}${c.rescheduledFrom ? " · moved from " + esc(shortWhen(c.rescheduledFrom)) : ""}</div>${info && info.request ? requestNote(info.request) : ""}${mk ? bookingNote(mk) : ""}</div>${classChip(c)}${editBtn}${mkBtn}</div>${editing ? slotPanel(c) : ""}`;
 }
-async function openEdit(id) {
-  S.edit = { id, slots: null, picked: "", error: "" }; viewClasses();
-  try { S.edit.slots = (await api("/api/student/classes/" + id + "/slots")).slots; } catch (e) { S.edit.error = e.message; }
+// mode: "move" (change an upcoming class), "makeup" (for a cancelled class) or "extra" (id = "extra").
+async function openEdit(id, mode = "move") {
+  S.edit = { id, mode, slots: null, picked: "", error: "" }; viewClasses();
+  try { S.edit.slots = (await api(mode === "move" ? "/api/student/classes/" + id + "/slots" : "/api/student/bookings/slots")).slots; } catch (e) { S.edit.error = e.message; }
   if (S.edit && S.edit.id === id) viewClasses();
 }
 function bindEdit() {
   document.querySelectorAll("[data-editc]").forEach((b) => b.addEventListener("click", () => openEdit(Number(b.dataset.editc))));
+  document.querySelectorAll("[data-mk]").forEach((b) => b.addEventListener("click", () => openEdit(Number(b.dataset.mk), "makeup")));
+  const ex = $("#bk-extra"); if (ex) ex.addEventListener("click", () => openEdit("extra", "extra"));
+  document.querySelectorAll("[data-wdb]").forEach((b) => b.addEventListener("click", async () => {
+    if (!confirm("Withdraw this request?")) return;
+    b.disabled = true;
+    try { await api("/api/student/bookings/" + b.dataset.wdb + "/withdraw", { json: {} }); toast("Request withdrawn"); } catch (e) { toast(e.message, true); }
+    await loadBookings(); viewClasses();
+  }));
   document.querySelectorAll("[data-slot]").forEach((b) => b.addEventListener("click", () => { S.edit.picked = b.dataset.slot; viewClasses(); }));
   document.querySelectorAll("[data-wd]").forEach((b) => b.addEventListener("click", async () => {
     if (!confirm("Withdraw your change request? Your class stays at its current time.")) return;
@@ -111,38 +141,73 @@ function bindEdit() {
   if (send) send.addEventListener("click", async () => {
     send.disabled = true;
     try {
-      await api("/api/student/classes/" + S.edit.id + "/reschedule", { json: { start: S.edit.picked } });
+      const e = S.edit;
+      if (e.mode === "move") await api("/api/student/classes/" + e.id + "/reschedule", { json: { start: e.picked } });
+      else await api("/api/student/bookings/new", { json: { kind: e.mode, sessionId: e.mode === "makeup" ? e.id : null, start: e.picked } });
       S.edit = null; toast("Request sent to your teacher");
-      await loadReschedule(); viewClasses();
+      await Promise.all([loadReschedule(), loadBookings()]); viewClasses();
     } catch (e) {
       toast(e.message, true);
-      const id = S.edit.id; await openEdit(id); // times may have changed: show fresh ones
+      const { id, mode } = S.edit; await openEdit(id, mode); // times may have changed: show fresh ones
     }
   });
   const panel = $("#rs-panel"); if (panel && !panel.dataset.seen) { panel.scrollIntoView({ block: "nearest" }); panel.dataset.seen = "1"; }
 }
 function nextClass() { return S.classes.find((c) => c.status === "live") || S.classes.find((c) => c.status === "upcoming"); }
-function classCounts() { const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0 }; S.classes.forEach((c) => { n[classTab(c)]++; }); return n; }
+function classCounts() { const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0, later: 0 }; S.classes.forEach((c) => { n[classTab(c)]++; }); n.schedule = S.classes.filter((c) => c.status !== "cancelled").length; return n; }
 // This month's classes, in the student's own time zone.
 function monthStrip() {
   const d = new Date(), y = d.getFullYear(), m = d.getMonth();
   const mine = S.classes.filter((c) => { const s = new Date(c.startAt); return s.getFullYear() === y && s.getMonth() === m; });
-  const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0 }; mine.forEach((c) => { n[classTab(c)]++; });
+  const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0 }; mine.forEach((c) => { n[statusTab(c)]++; });
   const name = d.toLocaleDateString(undefined, { month: "long" });
   return `<p class="eyebrow" style="margin:.4rem 0">THIS MONTH (${esc(name.toUpperCase())})</p><div class="card statstrip"><div><b>${n.completed}</b><span>Classes taken</span></div><div><b>${n.cancelled}</b><span>Cancelled</span></div><div><b>${n.expired}</b><span>Missed (no-show)</span></div><div><b>${n.upcoming}</b><span>Still to come</span></div></div>`;
+}
+// Schedule: a month calendar of every class, plus the weekly timetable.
+function scheduleView() {
+  const off = S.schedOff || 0, base = new Date(), first = new Date(base.getFullYear(), base.getMonth() + off, 1);
+  const y = first.getFullYear(), mo = first.getMonth(), days = new Date(y, mo + 1, 0).getDate(), lead = first.getDay();
+  const t = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const byDay = new Map();
+  S.classes.forEach((c) => { const d = new Date(c.startAt); if (d.getFullYear() === y && d.getMonth() === mo) { const k = d.getDate(); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(c); } });
+  const today = new Date(), isToday = (d) => today.getFullYear() === y && today.getMonth() === mo && today.getDate() === d;
+  const color = { cancelled: "var(--muted)", expired: "#e5484d", completed: "#30a46c" };
+  const cells = Array.from({ length: lead }, () => "<div></div>").concat(Array.from({ length: days }, (_, i) => {
+    const d = i + 1, list = byDay.get(d) || [];
+    return `<div style="min-height:4.2rem;border:1px solid var(--line);border-radius:8px;padding:.25rem .35rem;font-size:.75rem${isToday(d) ? ";outline:2px solid var(--link)" : ""}"><b>${d}</b>${list.map((c) =>
+      `<div title="${esc(c.title)}" style="color:${color[c.status] || "inherit"}${c.status === "cancelled" ? ";text-decoration:line-through" : ""}">${esc(t(c.startAt))}</div>`).join("")}</div>`;
+  })).join("");
+  // Weekly timetable: weekday + time that repeats among upcoming classes.
+  const slots = new Map();
+  S.classes.filter((c) => statusTab(c) === "upcoming").forEach((c) => { const d = new Date(c.startAt), k = d.toLocaleDateString(undefined, { weekday: "long" }) + " · " + t(c.startAt);
+    if (!slots.has(k)) slots.set(k, { n: 0, day: d.getDay(), min: d.getHours() * 60 + d.getMinutes() }); slots.get(k).n++; });
+  const weekly = [...slots].filter(([, v]) => v.n >= 2).sort((a, b) => a[1].day - b[1].day || a[1].min - b[1].min).map(([k]) => `<span class="chip">Every ${esc(k)}</span>`).join(" ");
+  const wd = Array.from({ length: 7 }, (_, i) => new Date(2026, 1, i + 1).toLocaleDateString(undefined, { weekday: "short" })); // Feb 1 2026 is a Sunday
+  return `<div class="card"><p class="eyebrow" style="margin-top:0">WEEKLY TIMETABLE</p><p style="margin:0">${weekly || '<span class="muted">No repeating classes.</span>'}</p></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><button class="btn small secondary" type="button" data-sm="-1" aria-label="Previous month">←</button>
+    <h3 style="margin:0">${esc(first.toLocaleDateString(undefined, { month: "long", year: "numeric" }))}</h3><button class="btn small secondary" type="button" data-sm="1" aria-label="Next month">→</button></div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem;margin-top:.6rem">${wd.map((w) => `<div class="muted" style="font-size:.75rem;text-align:center">${esc(w)}</div>`).join("")}${cells}</div>
+    <p class="hint">Green = taken, red = missed, crossed out = cancelled. Hover a time to see the class.</p></div>`;
 }
 function viewClasses() {
   const n = classCounts(), f = S.classFilter, tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   let list = S.classes.filter((c) => classTab(c) === f);
   if (f !== "upcoming") list = list.slice().reverse(); // newest first for past classes
-  const empty = { upcoming: "No upcoming classes in your schedule.", completed: "No completed classes yet.", cancelled: "No cancelled classes.", expired: "No missed classes. Well done!" }[f];
+  const extras = S.bk ? S.bk.bookings.filter((b) => b.kind === "extra" && b.status !== "done") : [];
+  const extraBox = f === "upcoming" && S.bk && S.bk.canExtra ? `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><div><strong>Need another class?</strong><div class="muted">Book an extra one-hour class at a free time. Your teacher approves it first.</div></div>
+    ${S.bk.open ? (S.edit && S.edit.id === "extra" ? "" : '<button class="btn small" type="button" id="bk-extra">Book an extra class</button>') : `<span class="muted">${esc(S.bk.notice)}</span>`}</div>
+    ${extras.map(bookingNote).join("")}${S.edit && S.edit.id === "extra" ? slotPanel({}) : ""}</div>` : "";
+  const empty = { upcoming: "No upcoming classes in the next 30 days.", completed: "No completed classes yet.", cancelled: "No cancelled classes.", expired: "No missed classes. Well done!" }[f];
   const rsLine = f === "upcoming" && S.rs ? `<p class="hint">${S.rs.open ? "Need a different time? Press <b>Edit</b> on a class to ask your teacher to move it (up to 24 hours before the class)." : esc(S.rs.notice)} Changes asked this month: <b>${S.rs.monthCount}</b></p>` : "";
   $("#main").innerHTML = `<div class="greet"><div><h1>My classes</h1><p>Times are shown in your time zone (${esc(tz)}).</p>${rsLine}</div></div>
   ${monthStrip()}
-  <div class="chips" role="group" aria-label="Show classes">${CLASS_TABS.map(([k, label]) => `<button type="button" data-cf="${k}" aria-pressed="${k === f}">${label} (${n[k]})</button>`).join("")}</div>
-  <div class="card hwlist">${list.length ? list.map(classItem).join("") : `<p class="muted" style="margin:0">${empty}</p>`}</div>
+  <div class="chips" role="group" aria-label="Show classes">${CLASS_TABS.concat([["schedule", "Schedule"]]).map(([k, label]) => `<button type="button" data-cf="${k}" aria-pressed="${k === f}">${label}${k === "schedule" ? "" : ` (${n[k]})`}</button>`).join("")}</div>
+  ${f === "schedule" ? scheduleView() : `${extraBox}<div class="card hwlist">${list.length ? list.map(classItem).join("") : `<p class="muted" style="margin:0">${empty}</p>`}</div>
+  ${f === "upcoming" && n.later ? `<p class="hint">Upcoming shows the next 30 days. ${n.later} more class${n.later === 1 ? " is" : "es are"} in the <a href="#" data-cf="schedule">Schedule</a>.</p>` : ""}
+  ${f === "cancelled" && S.bk && S.bk.open ? '<p class="hint">You can book a make-up for a cancelled class up to 30 days after it, at a free time in the next 14 days.</p>' : ""}`}
   ${f === "expired" ? '<p class="hint">Expired (no-show) means you did not join the class and did not tell your teacher at least 24 hours before. Talk to your teacher if this looks wrong.</p>' : ""}`;
-  document.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", () => { S.classFilter = b.dataset.cf; S.edit = null; viewClasses(); }));
+  document.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", (ev) => { ev.preventDefault(); S.classFilter = b.dataset.cf; S.edit = null; viewClasses(); }));
+  document.querySelectorAll("[data-sm]").forEach((b) => b.addEventListener("click", () => { S.schedOff = (S.schedOff || 0) + Number(b.dataset.sm); viewClasses(); }));
   bindEdit();
 }
 function allHomework() {
