@@ -182,7 +182,10 @@ const CLASS_SYNC_MANIFEST = `{
   ]
 }`;
 
-const CL = { student: "", month: "", back: 14, ahead: 7, editing: null, script: null, hoursOpen: false };
+const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const dayShift = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+const dayIso = (s, plus = 0) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d + plus).toISOString(); }; // local midnight
+const CL = { student: "", from: dayShift(-14), to: dayShift(7), editing: null, script: null, hoursOpen: false };
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const minText = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const rangesText = (ranges) => (ranges || []).map(([a, b]) => minText(a) + "-" + minText(b)).join(", ");
@@ -245,7 +248,7 @@ function classChip(status) {
   return ({
     upcoming: '<span class="chip">Upcoming</span>', live: '<span class="chip ok">Happening now</span>',
     completed: '<span class="chip ok">Completed</span>', cancelled: '<span class="chip warn">Cancelled</span>',
-    expired: '<span class="chip bad">Expired · no-show</span>',
+    expired: '<span class="chip bad">Missed (no-show)</span>',
   })[status] || "";
 }
 function agoText(iso) {
@@ -270,19 +273,20 @@ function tally(list) {
 }
 function monthlyCard(stats) {
   if (!stats) return "";
-  const now = monthOf(new Date().toISOString()), month = CL.month || now;
+  const now = monthOf(new Date().toISOString());
   const months = []; for (let i = 1; i >= -5; i--) months.push(monthShift(now, i));
-  const inMonth = stats.classes.filter((c) => monthOf(c.startAt) === month), t = tally(inMonth);
+  const lo = dayIso(CL.from), hi = dayIso(CL.to, 1);
+  const inMonth = stats.classes.filter((c) => c.startAt >= lo && c.startAt < hi), t = tally(inMonth);
   const rate = t.taken + t.noshow ? Math.round((100 * t.taken) / (t.taken + t.noshow)) + "%" : "–";
   const row = (label, x) => `<tr><td>${label}</td><td><b>${x.taken}</b></td><td>${x.cancelled}</td><td>${x.noshow}</td><td>${x.ahead}</td><td>${x.total}</td><td>${x.makeup}</td><td>${x.extra}</td></tr>`;
-  const head = `<thead><tr><th></th><th>Taken</th><th>Cancelled</th><th>No-show</th><th>Still to come</th><th>Scheduled</th><th>Make-ups</th><th>Extra</th></tr></thead>`;
+  const head = `<thead><tr><th></th><th>Taken</th><th>Cancelled</th><th>Missed</th><th>Still to come</th><th>Scheduled</th><th>Make-ups</th><th>Extra</th></tr></thead>`;
   const byStudent = new Map();
   inMonth.forEach((c) => { if (!byStudent.has(c.studentName)) byStudent.set(c.studentName, []); byStudent.get(c.studentName).push(c); });
   const names = [...byStudent.keys()].sort((a, b) => String(a).localeCompare(String(b)));
   const trend = months.slice(1).map((k) => row(esc(monthLabel(k)), tally(stats.classes.filter((c) => monthOf(c.startAt) === k)))).join("");
-  return `<div class="card tablewrap"><h2 style="margin-top:0">Monthly summary</h2>
-    <div class="row"><div><label for="cl-month">Month</label><select id="cl-month">${months.map((k) => `<option value="${k}" ${k === month ? "selected" : ""}>${esc(monthLabel(k))}</option>`).join("")}</select></div></div>
-    <div class="card statstrip" style="margin:.8rem 0"><div><b>${t.taken}</b><span>Classes taken</span></div><div><b>${t.cancelled}</b><span>Cancelled</span></div><div><b>${t.noshow}</b><span>No-shows</span></div><div><b>${t.ahead}</b><span>Still to come</span></div><div><b>${rate}</b><span>Attendance</span></div></div>
+  const nice = (x) => new Date(dayIso(x)).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  return `<div class="card tablewrap"><h2 style="margin-top:0">Summary · ${esc(nice(CL.from))} – ${esc(nice(CL.to))}</h2>
+    <div class="card statstrip" style="margin:.8rem 0"><div><b>${t.taken}</b><span>Classes taken</span></div><div><b>${t.cancelled}</b><span>Cancelled</span></div><div><b>${t.noshow}</b><span>Missed (no-show)</span></div><div><b>${t.ahead}</b><span>Still to come</span></div><div><b>${rate}</b><span>Attendance</span></div></div>
     ${!CL.student && names.length ? `<table>${head.replace("<th></th>", "<th>Student</th>")}<tbody>${names.map((n) => row(esc(n), tally(byStudent.get(n)))).join("")}</tbody></table>` : ""}
     <details style="margin-top:.8rem"><summary>Last 6 months${CL.student ? "" : " (all students)"}</summary><table>${head.replace("<th></th>", "<th>Month</th>")}<tbody>${trend}</tbody></table></details>
     <p class="hint"><b>Taken</b>: the class time has passed and it is not marked No-show or Cancelled. <b>Cancelled</b>: one class deleted in Google Calendar while the same weekly slot carries on, a title with "cancel", or marked Cancelled. Deleting a whole series, "this and following events", or changing a series' day/time is <b>not</b> counted as cancelled: the old times simply disappear. <b>No-show</b>: the student did not join and did not tell you at least 24 hours before. <b>Attendance</b> = taken ÷ (taken + no-shows). <b>Make-ups</b> and <b>Extra</b> are classes students booked (already included in the other columns).</p></div>`;
@@ -307,9 +311,9 @@ function bookingsCard(bk) {
 async function viewClasses() {
   const [ov, list, rs, stats, bk] = await Promise.all([
     api("/api/admin/classes/overview"),
-    api(`/api/admin/classes?back=${CL.back}&ahead=${CL.ahead}${CL.student ? "&student=" + CL.student : ""}`),
+    api(`/api/admin/classes?from=${encodeURIComponent(dayIso(CL.from))}&to=${encodeURIComponent(dayIso(CL.to, 1))}${CL.student ? "&student=" + CL.student : ""}`),
     api("/api/admin/reschedule").catch(() => null),
-    api("/api/admin/classes/stats" + (CL.student ? "?student=" + CL.student : "")).catch(() => null),
+    api(`/api/admin/classes/stats?from=${encodeURIComponent(dayIso(CL.from))}&to=${encodeURIComponent(dayIso(CL.to, 1))}${CL.student ? "&student=" + CL.student : ""}`).catch(() => null),
     api("/api/admin/bookings").catch(() => null),
   ]);
   const byId = new Map(ov.students.map((s) => [s.id, s]));
@@ -380,9 +384,10 @@ async function viewClasses() {
   ${monthlyCard(stats)}
   <div class="card tablewrap"><h2 style="margin-top:0">Classes and attendance</h2>
     <div class="row"><div><label for="cl-stu">Student</label><select id="cl-stu"><option value="">All students</option>${ov.students.map((s) => `<option value="${s.id}" ${String(s.id) === CL.student ? "selected" : ""}>${esc(s.displayName)}</option>`).join("")}</select></div>
-    <div><label for="cl-back">Show past</label><select id="cl-back">${[7, 14, 30, 90, 180].map((n) => `<option value="${n}" ${n === CL.back ? "selected" : ""}>${n} days</option>`).join("")}</select></div>
-    <div><label for="cl-ahead">Show coming</label><select id="cl-ahead">${[1, 7, 14, 30, 60, 90, 180].map((n) => `<option value="${n}" ${n === CL.ahead ? "selected" : ""}>${n} days</option>`).join("")}</select></div></div>
-    <p class="hint">A past class counts as <b>Completed</b> unless you mark it <b>No-show</b> (the student did not join and did not tell you 24 hours before; shown to the student as Expired) or <b>Cancelled</b> (the student told you in time, or you cancelled). Deleting one class of a repeating series in Google Calendar shows it as Cancelled. Deleting the whole series or "this and following" does not: those classes simply stop. Deleting a one-time event removes it. <b>Hide</b> removes a class created by mistake from the students' dashboards.</p>
+    <div><label for="cl-from">From</label><input type="date" id="cl-from" value="${CL.from}"></div>
+    <div><label for="cl-to">To</label><input type="date" id="cl-to" value="${CL.to}"></div></div>
+    <div class="chips" role="group" aria-label="Quick dates">${[["thism", "This month"], ["lastm", "Last month"], ["3m", "Last 3 months"], ["next", "Next 30 days"]].map(([k, l]) => `<button type="button" data-qr="${k}">${l}</button>`).join("")}</div>
+    <p class="hint">A past class counts as <b>Completed</b> unless you mark it <b>No-show</b> (the student did not join and did not tell you 24 hours before; shown as Missed) or <b>Cancelled</b> (the student told you in time, or you cancelled). Deleting one class of a repeating series in Google Calendar shows it as Cancelled. Deleting the whole series or "this and following" does not: those classes simply stop. Deleting a one-time event removes it. <b>Hide</b> removes a class created by mistake from the students' dashboards.</p>
     <p>${classChip("upcoming")} ${counts.upcoming + counts.live} &nbsp; ${classChip("completed")} ${counts.completed} &nbsp; ${classChip("cancelled")} ${counts.cancelled} &nbsp; ${classChip("expired")} ${counts.expired}</p>
     ${list.classes.length ? `<table><thead><tr><th>When (your time)</th><th>Student</th><th>Class</th><th>Status</th><th>Mark</th></tr></thead><tbody>
     ${list.classes.map((c) => `<tr><td style="white-space:nowrap">${esc(classWhen(c))}${c.rescheduledFrom ? `<div class="hint">Moved from ${esc(classWhen({ startAt: c.rescheduledFrom, endAt: c.rescheduledFrom }).split(" – ")[0])}</div>` : ""}</td>
@@ -453,11 +458,18 @@ async function viewClasses() {
     await api("/api/admin/reschedule/hours", { json: { hours: { tz: $("#cl-tz").value.trim() || "Asia/Kolkata", days } } });
     toast("Teaching hours saved"); await viewClasses();
   }); });
-  const monthSel = $("#cl-month");
-  if (monthSel) monthSel.addEventListener("change", (e) => { CL.month = e.target.value; viewClasses(); });
+  const setRange = (f, t) => { if (f && t && f <= t) { CL.from = f; CL.to = t; viewClasses(); } else toast("Pick a From date before the To date", true); };
+  $("#cl-from").addEventListener("change", (e) => setRange(e.target.value, CL.to));
+  $("#cl-to").addEventListener("change", (e) => setRange(CL.from, e.target.value));
+  document.querySelectorAll("[data-qr]").forEach((b) => b.addEventListener("click", () => {
+    const d = new Date(), y = d.getFullYear(), m = d.getMonth(), k = b.dataset.qr;
+    if (k === "thism") setRange(ymd(new Date(y, m, 1)), ymd(new Date(y, m + 1, 0)));
+    else if (k === "lastm") setRange(ymd(new Date(y, m - 1, 1)), ymd(new Date(y, m, 0)));
+    else if (k === "3m") setRange(ymd(new Date(y, m - 2, 1)), ymd(new Date(y, m + 1, 0)));
+    else setRange(dayShift(0), dayShift(30));
+  }));
   $("#cl-stu").addEventListener("change", (e) => { CL.student = e.target.value; viewClasses(); });
-  $("#cl-back").addEventListener("change", (e) => { CL.back = Number(e.target.value); viewClasses(); });
-  $("#cl-ahead").addEventListener("change", (e) => { CL.ahead = Number(e.target.value); viewClasses(); });
+
   document.querySelectorAll("[data-hide]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     if (b.dataset.on === "1" && !confirm("Hide this class from every student on this calendar? You can show it again later.")) return;
     await api("/api/admin/classes/" + b.dataset.hide + "/hide", { json: { hidden: b.dataset.on === "1" } });
