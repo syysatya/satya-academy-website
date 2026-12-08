@@ -4,7 +4,7 @@
 // Students see Upcoming, Completed, Cancelled and Expired (no-show) classes in the portal.
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text } from "./platform";
-import { deletedFate, lastLiveBySeries, seriesId } from "./class-rules";
+import { deletedFate, liveBySeries, seriesId, slotContinues } from "./class-rules";
 
 type Row = Record<string, unknown>;
 const KEY_SETTING = "calendar_sync_key_hash";
@@ -145,8 +145,8 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
     const stmts: D1PreparedStatement[] = [];
     const nowIso = new Date().toISOString();
     let saved = 0, changed = 0;
-    // A deleted class only counts as Cancelled when its series still has classes after it (see class-rules.ts).
-    const lastLive = lastLiveBySeries(events.map((e) => ({ id: text(e.id, 1100), status: String(e.status), start: isoUtc(e.start), recurringEventId: text(e.recurringEventId, 1100) })));
+    // A deleted class only counts as Cancelled when the same weekly slot of its series goes on after it (see class-rules.ts).
+    const live = liveBySeries(events.map((e) => ({ id: text(e.id, 1100), status: String(e.status), start: isoUtc(e.start), recurringEventId: text(e.recurringEventId, 1100) })));
     const markRemoved = (eventId: string) => db.prepare("UPDATE class_sessions SET gcal_status = 'removed', updated_at = datetime('now') WHERE calendar_id = ?1 AND event_id = ?2").bind(calendarId, eventId);
     for (const e of events) {
       const eventId = text(e.id, 1100), status = e.status === "cancelled" ? "cancelled" : "confirmed";
@@ -160,9 +160,9 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
         // Deleted classes often come without times: use the original start, or the times we already have.
         start = start || original || (old ? String(old.start_at) : "");
         if (!end || end <= start) end = old && String(old.start_at) === start ? String(old.end_at) : start ? new Date(Date.parse(start) + 3600000).toISOString() : "";
+        const series = seriesId(eventId, text(e.recurringEventId, 1100));
         const fate = start ? deletedFate({
-          series: seriesId(eventId, text(e.recurringEventId, 1100)), start, end, updated: isoUtc(e.updated),
-          lastLive: lastLive.get(seriesId(eventId, text(e.recurringEventId, 1100))) || "",
+          series, continues: slotContinues(start, live.get(series) || []),
           wasHeld: !!old && old.gcal_status === "confirmed" && String(old.end_at) <= nowIso,
         }) : "removed";
         if (fate === "removed") {
@@ -172,7 +172,7 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
         saved++;
         if (fate === "held") {
           // The series was deleted later (student left / schedule changed); this class had already happened.
-          title = title || String(old?.title ?? "");
+          title = old ? String(old.title) : title; // keep the real title (Google may send "CANCELLED")
           if (old && old.gcal_status === "confirmed" && String(old.start_at) === start && String(old.end_at) === end && String(old.title) === title) continue;
           stmts.push(db.prepare(`INSERT INTO class_sessions (calendar_id, event_id, title, start_at, end_at, original_start_at, gcal_status)
             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'confirmed')
