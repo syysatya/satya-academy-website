@@ -1,0 +1,44 @@
+/* Satya Room: the "Study together" bar in Math Tools (satya-room.js). Uses the Math Tools colours from tools.css. */
+.sr-bar{margin:0 0 12px;padding:10px 12px;border:1px solid var(--sa-line,#d3deee);border-radius:14px;background:var(--sa-surface,#fff);color:var(--sa-text,#0c1d3a);font:500 15px/1.35 Figtree,system-ui,sans-serif}
+.sr-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.sr-row+.sr-row,.sr-people{margin-top:8px}
+.sr-label{font:700 16px/1.2 "Bricolage Grotesque",Georgia,sans-serif;margin-right:4px}
+.sr-or{color:var(--sa-muted,#4a5d7a)}
+.sr-gap{flex:1}
+.sr-btn{min-height:38px;padding:6px 14px;border-radius:10px;border:1px solid var(--sa-line,#d3deee);background:var(--sa-surface,#fff);color:var(--sa-text,#0c1d3a);font:600 15px/1.2 Figtree,system-ui,sans-serif;cursor:pointer}
+.sr-btn:hover{border-color:var(--sa-pencil,#e8531d)}
+.sr-btn:focus-visible,.sr-chip:focus-visible,.sr-join input:focus-visible{outline:3px solid var(--sa-pencil,#e8531d);outline-offset:2px}
+.sr-primary{background:var(--sa-royal,#0f47a1);border-color:var(--sa-royal,#0f47a1);color:#fff}
+.sr-primary:hover{border-color:var(--sa-pencil,#e8531d)}
+.sr-small{min-height:34px;padding:4px 11px;font-size:14px}
+.sr-danger{color:#c62828}
+.sr-join{display:inline-flex;align-items:center;border:1px solid var(--sa-line,#d3deee);border-radius:10px;overflow:hidden;background:var(--sa-surface,#fff)}
+.sr-join input{width:9.5em;min-height:38px;border:0;padding:6px 10px;background:transparent;color:var(--sa-text,#0c1d3a);font:700 16px/1 Figtree,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.sr-join input::placeholder{letter-spacing:0;text-transform:none;font-weight:500;color:var(--sa-muted,#4a5d7a)}
+.sr-join .sr-go{border:0;border-left:1px solid var(--sa-line,#d3deee);border-radius:0}
+.sr-code{font-size:16px}.sr-code b{font-size:20px;letter-spacing:.14em;color:var(--sa-royal,#0f47a1)}
+@media(prefers-color-scheme:dark){.sr-code b{color:#7fb0ff}.sr-danger{color:#ff8a80}}
+.sr-status{padding:4px 10px;border-radius:999px;background:var(--sa-chip,#e9eff8);color:var(--sa-muted,#4a5d7a);font-size:14px}
+.sr-status.sr-on,.sr-badge.sr-on{background:#e6f4ea;color:#1e6b35}
+@media(prefers-color-scheme:dark){.sr-status.sr-on,.sr-badge.sr-on{background:#123d24;color:#9be0b0}}
+.sr-chip{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid var(--sa-line,#d3deee);background:var(--sa-chip,#e9eff8);color:var(--sa-text,#0c1d3a);font:600 14px/1.2 Figtree,system-ui,sans-serif;cursor:pointer}
+.sr-chip:hover{border-color:var(--sa-pencil,#e8531d)}
+.sr-people{list-style:none;margin:8px 0 0;padding:6px 0 0;border-top:1px solid var(--sa-line,#d3deee);display:grid;gap:4px}
+.sr-people li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:3px 0}
+.sr-name{font-weight:600;margin-right:2px}
+.sr-badge{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--sa-chip,#e9eff8);color:var(--sa-muted,#4a5d7a)}
+.sr-diverged{padding:8px 10px;border-radius:10px;background:#fff2ea;color:#7a2e0e;font-size:14px}
+@media(prefers-color-scheme:dark){.sr-diverged{background:#2a1d10;color:#ffc9a8}}
+.sr-note{margin:6px 2px 0;min-height:0;font-size:14px;color:var(--sa-muted,#4a5d7a)}
+.sr-note:empty{display:none}
+.sr-note a{color:var(--sa-link,#0f47a1);font-weight:600}
+.sr-pops{position:fixed;right:16px;bottom:16px;z-index:50;display:grid;gap:6px;justify-items:end;pointer-events:none}
+.sr-pop{padding:8px 14px;border-radius:12px;background:var(--sa-royal,#0f47a1);color:#fff;font:600 15px/1.3 Figtree,system-ui,sans-serif;box-shadow:0 8px 24px rgba(7,27,54,.25);transition:opacity .4s,transform .4s}
+.sr-pop.sr-out{opacity:0;transform:translateY(6px)}
+@media(prefers-reduced-motion:reduce){.sr-pop{transition:none}}
+/* The join box on the /tools/ hub */
+.sr-hub{margin:18px 0 4px;padding:14px 16px;border:1px solid var(--sa-line,#d3deee);border-radius:16px;background:var(--sa-surface,#fff);display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.sr-hub h2{font-size:20px !important;margin:0 !important}
+.sr-hub p{margin:0;color:var(--sa-muted,#4a5d7a);font-size:15px;flex:1 1 260px}
+.sr-hub .sr-note{flex-basis:100%}
+@media(max-width:560px){.sr-join input{width:7.5em}}

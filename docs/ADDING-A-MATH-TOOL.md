@@ -51,6 +51,25 @@ Subjects already set up: `arithmetic`, `algebra`, `functions`, `geometry`, `trig
    Careful with commas: every block except the last in a list ends with a comma.
 3. **Commit.** Cloudflare publishes within a couple of minutes.
 
+## Study rooms (room codes)
+
+A tool can let students study together: someone starts a room, the others join with a 6-letter code, and everyone
+sees the tool of the person in control change live. To add rooms to a tool:
+
+1. Add the tool's address and name to `ROOM_TOOLS` in `cloudflare/room-logic.ts`.
+2. On the tool page, load `<script src="/tools/lib/satya-room.js"></script>` **before** the tool's own script, then:
+   ```js
+   var room = SatyaRoom.attach({
+     tool: "/tools/calculus/riemann-sums",          // same address as in ROOM_TOOLS
+     mount: document.getElementById("room-slot"),   // the "Study together" bar goes just before this element
+     getState: function () { return { /* everything others need to see the same picture, as plain JSON */ }; },
+     setState: function (state) { /* show a state from the room */ }
+   });
+   ```
+   and call `room.changed()` every time the student changes something (equation, slider, zoom, …).
+   Leave out personal settings (like the equation editor on/off) from the state.
+3. See the Graphing Calculator and Slope Fields pages for working examples.
+
 ## Planned tools ("Coming next")
 
 A tool with `"soon": true` and no `url` is listed under "Coming next" on the hub and its subject page,
