@@ -123,6 +123,14 @@ function bindEdit() {
 }
 function nextClass() { return S.classes.find((c) => c.status === "live") || S.classes.find((c) => c.status === "upcoming"); }
 function classCounts() { const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0 }; S.classes.forEach((c) => { n[classTab(c)]++; }); return n; }
+// This month's classes, in the student's own time zone.
+function monthStrip() {
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  const mine = S.classes.filter((c) => { const s = new Date(c.startAt); return s.getFullYear() === y && s.getMonth() === m; });
+  const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0 }; mine.forEach((c) => { n[classTab(c)]++; });
+  const name = d.toLocaleDateString(undefined, { month: "long" });
+  return `<p class="eyebrow" style="margin:.4rem 0">THIS MONTH (${esc(name.toUpperCase())})</p><div class="card statstrip"><div><b>${n.completed}</b><span>Classes taken</span></div><div><b>${n.cancelled}</b><span>Cancelled</span></div><div><b>${n.expired}</b><span>Missed (no-show)</span></div><div><b>${n.upcoming}</b><span>Still to come</span></div></div>`;
+}
 function viewClasses() {
   const n = classCounts(), f = S.classFilter, tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   let list = S.classes.filter((c) => classTab(c) === f);
@@ -130,10 +138,10 @@ function viewClasses() {
   const empty = { upcoming: "No upcoming classes in your schedule.", completed: "No completed classes yet.", cancelled: "No cancelled classes.", expired: "No missed classes. Well done!" }[f];
   const rsLine = f === "upcoming" && S.rs ? `<p class="hint">${S.rs.open ? "Need a different time? Press <b>Edit</b> on a class to ask your teacher to move it (up to 24 hours before the class)." : esc(S.rs.notice)} Changes asked this month: <b>${S.rs.monthCount}</b></p>` : "";
   $("#main").innerHTML = `<div class="greet"><div><h1>My classes</h1><p>Times are shown in your time zone (${esc(tz)}).</p>${rsLine}</div></div>
-  <div class="card statstrip">${CLASS_TABS.map(([k, label]) => `<div><b>${n[k]}</b><span>${label}</span></div>`).join("")}</div>
+  ${monthStrip()}
   <div class="chips" role="group" aria-label="Show classes">${CLASS_TABS.map(([k, label]) => `<button type="button" data-cf="${k}" aria-pressed="${k === f}">${label} (${n[k]})</button>`).join("")}</div>
   <div class="card hwlist">${list.length ? list.map(classItem).join("") : `<p class="muted" style="margin:0">${empty}</p>`}</div>
-  ${f === "expired" ? '<p class="hint">Expired means the class happened but you did not attend. Talk to your teacher if this looks wrong.</p>' : ""}`;
+  ${f === "expired" ? '<p class="hint">Expired (no-show) means you did not join the class and did not tell your teacher at least 24 hours before. Talk to your teacher if this looks wrong.</p>' : ""}`;
   document.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", () => { S.classFilter = b.dataset.cf; S.edit = null; viewClasses(); }));
   bindEdit();
 }
