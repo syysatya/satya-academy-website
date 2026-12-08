@@ -22,21 +22,46 @@
 .sb-pageno{position:absolute;right:10px;bottom:8px;padding:3px 9px;border-radius:999px;background:rgba(12,29,58,.65);color:#fff;font-size:12px;pointer-events:none}
 @media(max-width:520px){.sb-btn,.sb-size,.sb-color{width:34px;height:34px}.sb-sep{display:none}}
 
-/* Scratchpad (scratchpad.js): the button and the slide-out panel */
+/* Scratchpad (scratchpad.js): the button, the floating window and the calculator */
 .sp-open{position:fixed;left:16px;bottom:16px;z-index:60;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:var(--sa-royal,#0f47a1);color:#fff;font:700 15px/1 Figtree,system-ui,sans-serif;box-shadow:0 8px 22px rgba(7,27,54,.28);cursor:pointer}
 .sp-open:hover{background:#e8531d}
 .sp-open:focus-visible{outline:3px solid #e8531d;outline-offset:3px}
 .sp-on .sp-open{display:none}
-.sp-panel{position:fixed;top:0;right:0;bottom:0;z-index:70;width:min(100vw,clamp(340px,42vw,640px));display:flex;flex-direction:column;background:var(--sa-surface,#fff);color:var(--sa-text,#0c1d3a);border-left:1px solid var(--sa-line,#d3deee);box-shadow:-12px 0 32px rgba(7,27,54,.22);font:500 14px/1.3 Figtree,system-ui,sans-serif}
+.sp-panel{position:fixed;z-index:70;display:flex;flex-direction:column;background:var(--sa-surface,#fff);color:var(--sa-text,#0c1d3a);border:1px solid var(--sa-line,#d3deee);border-radius:16px;box-shadow:0 18px 48px rgba(7,27,54,.32);font:500 14px/1.3 Figtree,system-ui,sans-serif;overflow:hidden}
 .sp-panel[hidden]{display:none}
-.sp-panel.sp-wider{width:min(100vw,clamp(340px,64vw,1100px))}
-.sp-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 12px}
-.sp-head b{font:700 17px/1 "Bricolage Grotesque",Georgia,sans-serif}
-.sp-note{flex:1;color:var(--sa-muted,#4a5d7a);font-size:13px;min-width:160px}
-.sp-wide,.sp-close{min-height:34px;padding:4px 12px;border:1px solid var(--sa-line,#d3deee);border-radius:9px;background:var(--sa-surface,#fff);color:inherit;font:600 14px/1 Figtree,system-ui,sans-serif;cursor:pointer}
-.sp-wide:hover,.sp-close:hover{border-color:#e8531d}
-.sp-board{flex:1;min-height:0;padding:0 10px 10px;display:flex}
+.sp-panel.sp-moving{user-select:none;opacity:.94}
+.sp-head{display:flex;align-items:center;gap:6px 8px;padding:6px 6px 6px 10px;background:var(--sa-royal,#0f47a1);color:#fff;cursor:grab;touch-action:none;user-select:none}
+.sp-moving .sp-head{cursor:grabbing}
+.sp-head:focus-visible{outline:3px solid #e8531d;outline-offset:-3px}
+.sp-grip{opacity:.7;letter-spacing:-2px;font-size:14px}
+.sp-head b{font:700 16px/1 "Bricolage Grotesque",Georgia,sans-serif}
+.sp-note{flex:1;opacity:.8;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-hb{display:inline-flex;align-items:center;gap:6px;min-width:34px;height:34px;padding:0 8px;justify-content:center;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font:600 13px/1 Figtree,system-ui,sans-serif;cursor:pointer}
+.sp-hb:hover,.sp-hb[aria-pressed=true]{background:#fff;color:var(--sa-royal,#0f47a1)}
+.sp-hb:focus-visible{outline:3px solid #e8531d;outline-offset:1px}
+.sp-body{flex:1;min-height:0;display:flex;gap:8px;padding:8px}
+.sp-body.sp-stack{flex-direction:column-reverse}
+.sp-board{flex:1;min-height:0;min-width:0;display:flex}
 .sp-board>.sb{flex:1}
-@media(max-width:720px){.sp-wide{display:none}}
-@media(max-width:720px){.sp-panel,.sp-panel.sp-wider{width:100vw;border-left:0}.sp-note{font-size:12px}}
-@media(max-width:520px){.sb-zoom{display:none}}
+.sp-mini .sp-body,.sp-mini .sp-resize{display:none}
+.sp-resize{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--sa-line,#c9d6ea) 50%,var(--sa-line,#c9d6ea) 58%,transparent 58%,transparent 70%,var(--sa-line,#c9d6ea) 70%,var(--sa-line,#c9d6ea) 78%,transparent 78%)}
+@media(max-width:520px){.sp-note,.sp-calc-btn span{display:none}}
+/* calculator */
+.spc{flex:0 0 auto;width:212px;align-self:flex-start;padding:8px;border-radius:14px;background:#24262d;color:#fff;outline:none}
+.spc[hidden]{display:none}
+.spc:focus-visible{box-shadow:0 0 0 3px #e8531d}
+.sp-stack .spc{width:auto;align-self:stretch}
+.spc-screen{text-align:right;padding:4px 6px 8px;min-height:52px}
+.spc-expr{min-height:16px;font-size:13px;color:#b8bcc8;word-break:break-all}
+.spc-out{display:block;font:700 26px/1.15 Figtree,system-ui,sans-serif;word-break:break-all}
+.spc-out.spc-err{font-size:16px;color:#ffb4a8}
+.spc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sp-stack .spc-keys{grid-template-columns:repeat(4,1fr)}
+.spc-k{min-height:38px;border:0;border-radius:9px;background:#3a3d46;color:#fff;font:600 17px/1 Figtree,system-ui,sans-serif;cursor:pointer}
+.spc-k:hover{background:#4a4e59}
+.spc-k:focus-visible{outline:3px solid #e8531d;outline-offset:1px}
+.spc-op,.spc-clear,.spc-back{background:#30333b;color:#e9d5ff}
+.spc-eq{grid-row:span 2;background:#d8b4fe;color:#2b0b4a}
+.spc-eq:hover{background:#e9d5ff}
+.spc-zero{grid-column:span 2}
+@media(max-width:520px){.sb-zoom{display:none}.spc-k{min-height:32px}}
