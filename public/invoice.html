@@ -52,9 +52,11 @@ async function get(path) { const r = await fetch(path, { credentials: "same-orig
   const day = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   const first = String(inv.studentName || "").split(" ")[0];
   const hourly = inv.billingType === "hourly";
-  const rows = inv.lines.map((l) => hourly
-    ? `<tr><td>${esc(day(l.date))}</td><td>${esc(l.label)}${l.tag ? `<div class="tag">${esc(l.tag)}</div>` : ""}</td><td class="num">${esc(l.qty)} h</td><td class="num">${esc(fmt(l.amount))}</td></tr>`
-    : `<tr><td colspan="3">${esc(l.label)} · ${esc(monthName)}</td><td class="num">${esc(fmt(l.amount))}</td></tr>`).join("")
+  const classRow = (l) => `<tr><td>${esc(day(l.date))}</td><td>${esc(l.label)}${l.tag ? `<div class="tag">${esc(l.tag)}</div>` : ""}</td><td class="num">${esc(l.qty)} h</td><td class="num">${l.included ? '<span class="tag">Included</span>' : esc(fmt(l.amount))}</td></tr>`;
+  const included = inv.lines.filter((l) => l.included);
+  const rows = (hourly ? inv.lines.map(classRow)
+    : inv.lines.filter((l) => !l.included).map((l) => `<tr><td colspan="3">${esc(l.label)} · ${esc(monthName)}</td><td class="num">${esc(fmt(l.amount))}</td></tr>`)
+      .concat(included.length ? [`<tr><td colspan="4" class="tag" style="padding-top:1.4rem">Classes this month (${included.length})</td></tr>`] : [], included.map(classRow))).join("")
     + inv.adjustments.map((a) => `<tr><td colspan="3">${esc(a.label)}</td><td class="num">${esc(fmt(a.amount))}</td></tr>`).join("");
   const pay = [["UPI", s.upi], ["Bank transfer", s.bank], ["PayPal", s.paypal]].filter(([, v]) => v)
     .map(([k, v]) => `<div><div class="k">${k}</div><div>${esc(v)}</div></div>`).join("")
