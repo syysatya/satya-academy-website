@@ -1,0 +1,280 @@
+/* Satya Academy design tokens (Phase 1: foundation).
+
+   HOW THIS FILE STAYS INVISIBLE UNTIL A PAGE IS MIGRATED
+   - Every rule sits inside the cascade layer "sa.tokens". Unlayered CSS (app.css, site.css,
+     tools.css, inline <style> blocks) always wins over layered CSS, so nothing here can
+     override a value a page already sets.
+   - Every selector is wrapped in :where(), so it has zero specificity.
+   - New tokens use names that no existing page reads, except the five Math Tools names
+     (--sa-bg, --sa-surface, --sa-text, --sa-link, --sa-chip). tools.css still defines those
+     itself, unlayered, so its values keep winning on every tools page.
+   - Legacy variable names (--ink, --text, --muted, --line, --btn, ...) are NOT set globally.
+     Their current values are kept in compatibility blocks that only apply inside an element
+     with data-sa-family="public" | "app" | "tools". No page has that attribute yet.
+
+   THEMES
+   - Light: default, as today.
+   - Navy: when <html data-theme="dark">, or when the device prefers dark and the visitor
+     has not chosen light. This matches how the existing pages already decide.
+     (Whether navy becomes the default for everyone is still an open decision.)
+   - data-sa-theme="navy" | "light" on any element forces that theme for its contents
+     (used by /design-system.html to show both side by side).
+
+   Breakpoints cannot be CSS variables inside @media rules. The scale is:
+     --sa-bp-sm 480px, --sa-bp-md 768px, --sa-bp-lg 1024px, --sa-bp-xl 1280px
+   and every new media query must use one of these four numbers. */
+
+@layer sa.tokens, sa.base, sa.components;
+
+/* Fonts: self-hosted, Latin subset. Declaring them downloads nothing; a file is fetched only
+   when an element actually uses that family and weight. */
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/inter-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/inter-latin-500-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/inter-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/inter-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/manrope-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:800;font-display:swap;src:url("/fonts/manrope-latin-800-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+@layer sa.tokens {
+
+  /* ---------- Theme-independent tokens + light colours ---------- */
+  :where(:root), :where([data-sa-theme="light"]) {
+    /* Typography */
+    --sa-font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --sa-font-display: "Manrope", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --sa-font-mono: ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
+    --sa-text-xs: .8125rem;   /* caption */
+    --sa-text-sm: .875rem;
+    --sa-text-md: 1rem;       /* body */
+    --sa-text-lg: 1.125rem;   /* lead */
+    --sa-text-h4: 1.25rem;
+    --sa-text-h3: 1.5rem;
+    --sa-text-h2: 1.875rem;
+    --sa-text-h1: clamp(2rem, 5vw, 3rem);
+    --sa-text-hero: clamp(2.5rem, 6vw, 3.75rem);
+    --sa-weight-regular: 400;
+    --sa-weight-medium: 500;
+    --sa-weight-semibold: 600;
+    --sa-weight-bold: 700;
+    --sa-weight-heavy: 800;
+    --sa-leading-body: 1.55;
+    --sa-leading-heading: 1.2;
+
+    /* Spacing (4 px base) */
+    --sa-space-1: 4px;
+    --sa-space-2: 8px;
+    --sa-space-3: 12px;
+    --sa-space-4: 16px;
+    --sa-space-5: 24px;
+    --sa-space-6: 32px;
+    --sa-space-7: 48px;
+    --sa-space-8: 64px;
+
+    /* Radius */
+    --sa-radius-sm: 8px;     /* inputs, chips */
+    --sa-radius-md: 12px;    /* buttons, small cards */
+    --sa-radius-lg: 20px;    /* cards, panels, hero */
+    --sa-radius-pill: 999px; /* nav pills, tags */
+
+    /* Layout */
+    --sa-width-content: 1200px;
+    --sa-width-wide: 1320px;
+    --sa-width-text: 68ch;
+    --sa-bp-sm: 480px;
+    --sa-bp-md: 768px;
+    --sa-bp-lg: 1024px;
+    --sa-bp-xl: 1280px;
+
+    /* Accessibility and motion */
+    --sa-tap: 44px;                 /* minimum height of anything you can press */
+    --sa-focus-width: 3px;
+    --sa-focus-offset: 2px;
+    --sa-motion-fast: 150ms;
+    --sa-motion-ease: cubic-bezier(.2, 0, 0, 1);
+
+    /* Light colours */
+    --sa-bg: #f4f7fc;
+    --sa-surface: #ffffff;
+    --sa-surface-2: #eef3fb;
+    --sa-border: #dbe4f1;           /* decorative dividers and card edges */
+    --sa-border-strong: #7a8ba6;    /* input and control outlines: 3.46:1 on white */
+    --sa-text: #0c1d3a;             /* 16.77:1 on white */
+    --sa-text-muted: #4a5d7a;       /* 6.69:1 on white */
+    --sa-primary: #0f47a1;          /* white text 8.62:1 */
+    --sa-primary-hover: #0b3a86;
+    --sa-on-primary: #ffffff;
+    --sa-link: #0f47a1;
+    --sa-brand: #0f47a1;            /* logo tile, hero gradient start */
+    --sa-accent: #e8531d;           /* highlights only, never white text on it */
+    --sa-on-accent: #06152b;
+    --sa-success: #1a6b43;
+    --sa-success-bg: #e3f4ea;
+    --sa-warning: #8a5200;
+    --sa-warning-bg: #fdf0d9;
+    --sa-danger: #b3261e;
+    --sa-danger-bg: #fbe9e7;
+    --sa-info: #0f47a1;
+    --sa-info-bg: #e3ecfb;
+    --sa-focus: #0f47a1;            /* 8.03:1 on the light background */
+    --sa-track: #e1e8f3;
+    --sa-skeleton: #e6ecf5;
+    --sa-skeleton-shine: #f3f6fb;
+    --sa-shadow-1: 0 1px 2px rgba(12, 29, 58, .06);
+    --sa-shadow-2: 0 8px 24px rgba(12, 29, 58, .10);
+
+    /* Plot colours for graphs (light background) */
+    --sa-plot-1: #0f47a1; /* blue */
+    --sa-plot-2: #d9480f; /* orange */
+    --sa-plot-3: #0b7a5b; /* green */
+    --sa-plot-4: #6d28d9; /* violet */
+    --sa-plot-5: #b5179e; /* magenta */
+    --sa-plot-6: #b45309; /* amber */
+    --sa-plot-grid: #e8eef7;
+    --sa-plot-axis: #3b4a66;
+  }
+
+  /* ---------- Navy colours ---------- */
+  :where([data-sa-theme="navy"]), :where(:root[data-theme="dark"]) {
+    --sa-bg: #06152b;
+    --sa-surface: #0d2748;
+    --sa-surface-2: #123057;
+    --sa-border: #1d3a63;
+    --sa-border-strong: #6b8cc0;    /* 4.38:1 on surface */
+    --sa-text: #eaf1fb;             /* 16.07:1 on bg */
+    --sa-text-muted: #9db4d6;       /* 8.64:1 on bg */
+    --sa-primary: #2563c9;          /* white text 5.67:1 */
+    --sa-primary-hover: #3a77dd;
+    --sa-on-primary: #ffffff;
+    --sa-link: #8bb8ff;             /* 7.42:1 on surface */
+    --sa-brand: #0f47a1;
+    --sa-accent: #e8531d;
+    --sa-on-accent: #06152b;
+    --sa-success: #6ad39a;
+    --sa-success-bg: #12372a;
+    --sa-warning: #f1b663;
+    --sa-warning-bg: #3b2d12;
+    --sa-danger: #ff8f86;
+    --sa-danger-bg: #3d1a18;
+    --sa-info: #8bb8ff;
+    --sa-info-bg: #17386a;
+    --sa-focus: #ffb547;            /* 10.39:1 on bg */
+    --sa-track: #1b3558;
+    --sa-skeleton: #132f55;
+    --sa-skeleton-shine: #1a3b66;
+    --sa-shadow-1: 0 1px 2px rgba(0, 0, 0, .25);
+    --sa-shadow-2: 0 8px 24px rgba(0, 0, 0, .35);
+    --sa-plot-1: #6aa9ff;
+    --sa-plot-2: #ff9b66;
+    --sa-plot-3: #4fd1a5;
+    --sa-plot-4: #b79cff;
+    --sa-plot-5: #f472d0;
+    --sa-plot-6: #fbbf24;
+    --sa-plot-grid: #10284a;
+    --sa-plot-axis: #9db4d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) {
+      --sa-bg: #06152b;
+      --sa-surface: #0d2748;
+      --sa-surface-2: #123057;
+      --sa-border: #1d3a63;
+      --sa-border-strong: #6b8cc0;
+      --sa-text: #eaf1fb;
+      --sa-text-muted: #9db4d6;
+      --sa-primary: #2563c9;
+      --sa-primary-hover: #3a77dd;
+      --sa-on-primary: #ffffff;
+      --sa-link: #8bb8ff;
+      --sa-brand: #0f47a1;
+      --sa-accent: #e8531d;
+      --sa-on-accent: #06152b;
+      --sa-success: #6ad39a;
+      --sa-success-bg: #12372a;
+      --sa-warning: #f1b663;
+      --sa-warning-bg: #3b2d12;
+      --sa-danger: #ff8f86;
+      --sa-danger-bg: #3d1a18;
+      --sa-info: #8bb8ff;
+      --sa-info-bg: #17386a;
+      --sa-focus: #ffb547;
+      --sa-track: #1b3558;
+      --sa-skeleton: #132f55;
+      --sa-skeleton-shine: #1a3b66;
+      --sa-shadow-1: 0 1px 2px rgba(0, 0, 0, .25);
+      --sa-shadow-2: 0 8px 24px rgba(0, 0, 0, .35);
+      --sa-plot-1: #6aa9ff;
+      --sa-plot-2: #ff9b66;
+      --sa-plot-3: #4fd1a5;
+      --sa-plot-4: #b79cff;
+      --sa-plot-5: #f472d0;
+      --sa-plot-6: #fbbf24;
+      --sa-plot-grid: #10284a;
+      --sa-plot-axis: #9db4d6;
+    }
+  }
+  /* color-scheme changes native controls and scrollbars, so it is never set on :root here
+     (Math Tools pages do not set it themselves). It is set only on explicit theme boxes;
+     migrated pages get it from base.css. */
+  :where([data-sa-theme="light"]) { color-scheme: light; }
+  :where([data-sa-theme="navy"]) { color-scheme: dark; }
+
+  /* ---------- Compatibility aliases (inactive until a page opts in) ----------
+     Each block holds the exact values that page family uses today, so that when a family's
+     own :root definitions are removed in its migration phase, nothing changes colour.
+     They apply only inside data-sa-family="...", and, being layered, they still lose to any
+     definition the page keeps. The Satya Graph --sg-* variables are deliberately not aliased:
+     the graphing engine's colour logic is out of scope. */
+
+  /* Public site: index.html inline :root + site.css */
+  :where([data-sa-family="public"]) {
+    --bg: #f3f6fb; --surface: #ffffff; --surface2: #eef3fb; --text: #0c1d3a; --muted: #4a5d7a;
+    --line: #d3deee; --board: #071b36; --chalk: #ffffff; --pencil: #e8531d; --pencil-ink: #ffffff;
+    --link: #0f47a1; --royal: #0f47a1; --shadow: 0 6px 22px rgba(12, 29, 58, .08);
+  }
+  :where(:root[data-theme="dark"] [data-sa-family="public"], :root[data-theme="dark"][data-sa-family="public"]) {
+    --bg: #06152b; --surface: #0d2748; --surface2: #123057; --text: #eaf1fb; --muted: #9db4d6;
+    --line: #1d3a63; --link: #7fb0ff; --shadow: 0 6px 22px rgba(0, 0, 0, .35);
+  }
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"]) [data-sa-family="public"], :root:not([data-theme="light"])[data-sa-family="public"]) {
+      --bg: #06152b; --surface: #0d2748; --surface2: #123057; --text: #eaf1fb; --muted: #9db4d6;
+      --line: #1d3a63; --link: #7fb0ff; --shadow: 0 6px 22px rgba(0, 0, 0, .35);
+    }
+  }
+
+  /* Login, portal, lessons, practice, teacher: app.css :root */
+  :where([data-sa-family="app"]) {
+    --bg: #f4f7fc; --surface: #ffffff; --surface2: #eef3fb; --ink: #0c1d3a; --muted: #53657f;
+    --line: #dbe4f1; --btn: #0f47a1; --btn-hover: #0b3a86; --link: #0f47a1; --accent: #e8531d;
+    --chip: #e3ecfb; --chip-ink: #0f47a1; --ok: #1f7a4d; --ok-bg: #e3f4ea; --warn: #8a5200;
+    --warn-bg: #fdf0d9; --bad: #b3261e; --bad-bg: #fbe9e7; --focus: #e8531d;
+    --shadow: 0 6px 22px rgba(12, 29, 58, .08); --track: #e1e8f3;
+  }
+  :where(:root[data-theme="dark"] [data-sa-family="app"], :root[data-theme="dark"][data-sa-family="app"]) {
+    --bg: #06152b; --surface: #0d2748; --surface2: #123057; --ink: #eaf1fb; --muted: #9db4d6;
+    --line: #1d3a63; --btn: #2f6fd6; --btn-hover: #4b86ea; --link: #8bb8ff; --chip: #17386a;
+    --chip-ink: #a9c9ff; --ok: #6ad39a; --ok-bg: #12372a; --warn: #f1b663; --warn-bg: #3b2d12;
+    --bad: #ff8f86; --bad-bg: #3d1a18; --shadow: 0 6px 22px rgba(0, 0, 0, .35); --track: #1b3558;
+  }
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"]) [data-sa-family="app"], :root:not([data-theme="light"])[data-sa-family="app"]) {
+      --bg: #06152b; --surface: #0d2748; --surface2: #123057; --ink: #eaf1fb; --muted: #9db4d6;
+      --line: #1d3a63; --btn: #2f6fd6; --btn-hover: #4b86ea; --link: #8bb8ff; --chip: #17386a;
+      --chip-ink: #a9c9ff; --ok: #6ad39a; --ok-bg: #12372a; --warn: #f1b663; --warn-bg: #3b2d12;
+      --bad: #ff8f86; --bad-bg: #3d1a18; --shadow: 0 6px 22px rgba(0, 0, 0, .35); --track: #1b3558;
+    }
+  }
+
+  /* Math Tools: tools.css :root. Today tools follow only the device setting, not data-theme;
+     the alias copies that behaviour exactly so a migration does not change it by accident. */
+  :where([data-sa-family="tools"]) {
+    --sa-bg: #f3f6fb; --sa-surface: #ffffff; --sa-text: #0c1d3a; --sa-muted: #4a5d7a;
+    --sa-line: #d3deee; --sa-royal: #0f47a1; --sa-link: #0f47a1; --sa-pencil: #e8531d; --sa-chip: #e9eff8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :where([data-sa-family="tools"]) {
+      --sa-bg: #06152b; --sa-surface: #0d2748; --sa-text: #eaf1fb; --sa-muted: #9db4d6;
+      --sa-line: #1d3a63; --sa-link: #7fb0ff; --sa-chip: #123158;
+    }
+  }
+}

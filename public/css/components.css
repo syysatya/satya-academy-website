@@ -1,0 +1,273 @@
+/* Satya Academy shared components (Phase 1: foundation).
+
+   OPT-IN: components style only elements inside <html class="sa-ui"> or inside any element with
+   class "sa-scope". The Math Tools pages already use the class names .sa-card and .sa-empty for
+   their own cards; scoping keeps these new styles from touching them until the tools are migrated.
+
+   All rules are in the "sa.components" layer and have zero specificity, so existing page CSS
+   always wins. Colours, sizes and spacing come only from tokens.css.
+
+   Live examples of every component and variant: /design-system.html */
+
+@layer sa.tokens, sa.base, sa.components;
+
+@layer sa.components {
+
+/* ================= Button =================
+   <button class="sa-btn">Save</button>
+   Variants: --primary (default) --secondary --ghost --danger --sm --lg --icon --block
+   Disabled: the disabled attribute or aria-disabled="true". */
+:where(.sa-ui, .sa-scope) :where(.sa-btn) {
+  --_bg: var(--sa-primary);
+  --_bg-hover: var(--sa-primary-hover);
+  --_fg: var(--sa-on-primary);
+  --_border: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sa-space-2);
+  min-height: var(--sa-tap);
+  padding: 0 var(--sa-space-5);
+  border: 1px solid var(--_border);
+  border-radius: var(--sa-radius-md);
+  background: var(--_bg);
+  color: var(--_fg);
+  font: var(--sa-weight-semibold) var(--sa-text-md)/1.2 var(--sa-font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--sa-motion-fast) var(--sa-motion-ease), border-color var(--sa-motion-fast) var(--sa-motion-ease), color var(--sa-motion-fast) var(--sa-motion-ease);
+}
+:where(.sa-ui, .sa-scope) :where(.sa-btn:hover) { background: var(--_bg-hover); }
+:where(.sa-ui, .sa-scope) :where(.sa-btn:focus-visible) { outline: var(--sa-focus-width) solid var(--sa-focus); outline-offset: var(--sa-focus-offset); }
+:where(.sa-ui, .sa-scope) :where(.sa-btn--secondary) { --_bg: var(--sa-surface); --_bg-hover: var(--sa-surface-2); --_fg: var(--sa-text); --_border: var(--sa-border-strong); }
+:where(.sa-ui, .sa-scope) :where(.sa-btn--ghost) { --_bg: transparent; --_bg-hover: var(--sa-surface-2); --_fg: var(--sa-link); }
+:where(.sa-ui, .sa-scope) :where(.sa-btn--danger) { --_bg: var(--sa-danger); --_bg-hover: var(--sa-danger); --_fg: var(--sa-surface); }
+:where(.sa-ui, .sa-scope) :where(.sa-btn--danger:hover) { filter: brightness(1.08); }
+:where(.sa-ui, .sa-scope) :where(.sa-btn--sm) { min-height: 36px; padding: 0 var(--sa-space-4); font-size: var(--sa-text-sm); border-radius: var(--sa-radius-sm); }
+:where(.sa-ui, .sa-scope) :where(.sa-btn--lg) { min-height: 52px; padding: 0 var(--sa-space-6); font-size: var(--sa-text-lg); }
+:where(.sa-ui, .sa-scope) :where(.sa-btn--icon) { width: var(--sa-tap); padding: 0; border-radius: var(--sa-radius-pill); }
+:where(.sa-ui, .sa-scope) :where(.sa-btn--block) { display: flex; width: 100%; }
+:where(.sa-ui, .sa-scope) :where(.sa-btn:disabled, .sa-btn[aria-disabled="true"]) { opacity: .55; cursor: not-allowed; pointer-events: none; }
+
+/* ================= Card =================
+   <article class="sa-card"><h3 class="sa-card__title">…</h3><p>…</p></article>
+   Variants: --interactive (hover lift, for whole-card links) --muted --locked --flush (no padding) */
+:where(.sa-ui, .sa-scope) :where(.sa-card) {
+  display: block;
+  padding: var(--sa-space-5);
+  border: 1px solid var(--sa-border);
+  border-radius: var(--sa-radius-lg);
+  background: var(--sa-surface);
+  color: var(--sa-text);
+  box-shadow: var(--sa-shadow-1);
+}
+:where(.sa-ui, .sa-scope) :where(.sa-card__title) { margin: 0 0 var(--sa-space-2); font: var(--sa-weight-bold) var(--sa-text-h4)/var(--sa-leading-heading) var(--sa-font-display); }
+:where(.sa-ui, .sa-scope) :where(.sa-card__meta) { color: var(--sa-text-muted); font-size: var(--sa-text-sm); }
+:where(.sa-ui, .sa-scope) :where(.sa-card__actions) { display: flex; flex-wrap: wrap; gap: var(--sa-space-2); margin-top: var(--sa-space-4); }
+:where(.sa-ui, .sa-scope) :where(.sa-card--interactive) { text-decoration: none; transition: transform var(--sa-motion-fast) var(--sa-motion-ease), box-shadow var(--sa-motion-fast) var(--sa-motion-ease), border-color var(--sa-motion-fast) var(--sa-motion-ease); }
+:where(.sa-ui, .sa-scope) :where(.sa-card--interactive:hover) { transform: translateY(-2px); box-shadow: var(--sa-shadow-2); border-color: var(--sa-border-strong); }
+:where(.sa-ui, .sa-scope) :where(.sa-card--muted) { background: var(--sa-surface-2); box-shadow: none; }
+:where(.sa-ui, .sa-scope) :where(.sa-card--locked) { background: var(--sa-surface-2); box-shadow: none; border-style: dashed; color: var(--sa-text-muted); }
+:where(.sa-ui, .sa-scope) :where(.sa-card--flush) { padding: 0; overflow: hidden; }
+
+/* ================= Badge (status) =================
+   <span class="sa-badge sa-badge--success">Completed</span>
+   Always say the status in words: colour is never the only signal.
+   Variants: --neutral (default) --info --success --warning --danger --accent */
+:where(.sa-ui, .sa-scope) :where(.sa-badge) {
+  --_fg: var(--sa-text-muted);
+  --_bg: var(--sa-surface-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sa-space-1);
+  padding: 2px var(--sa-space-3);
+  border-radius: var(--sa-radius-pill);
+  background: var(--_bg);
+  color: var(--_fg);
+  font: var(--sa-weight-semibold) var(--sa-text-xs)/1.5 var(--sa-font-ui);
+  white-space: nowrap;
+}
+:where(.sa-ui, .sa-scope) :where(.sa-badge--info) { --_fg: var(--sa-info); --_bg: var(--sa-info-bg); }
+:where(.sa-ui, .sa-scope) :where(.sa-badge--success) { --_fg: var(--sa-success); --_bg: var(--sa-success-bg); }
+:where(.sa-ui, .sa-scope) :where(.sa-badge--warning) { --_fg: var(--sa-warning); --_bg: var(--sa-warning-bg); }
+:where(.sa-ui, .sa-scope) :where(.sa-badge--danger) { --_fg: var(--sa-danger); --_bg: var(--sa-danger-bg); }
+:where(.sa-ui, .sa-scope) :where(.sa-badge--accent) { --_fg: var(--sa-on-accent); --_bg: var(--sa-accent); }
+
+/* ================= Form field =================
+   <div class="sa-field">
+     <label class="sa-field__label" for="email">Email</label>
+     <input class="sa-input" id="email" type="email" aria-describedby="email-hint">
+     <p class="sa-field__hint" id="email-hint">We reply within a day.</p>
+   </div>
+   Variants: .sa-field--error (with .sa-field__error and aria-invalid="true" on the input)
+             .sa-field--inline (checkbox or radio beside its label) */
+:where(.sa-ui, .sa-scope) :where(.sa-field) { display: grid; gap: var(--sa-space-1); margin: 0 0 var(--sa-space-4); }
+:where(.sa-ui, .sa-scope) :where(.sa-field__label) { font: var(--sa-weight-semibold) var(--sa-text-sm)/1.4 var(--sa-font-ui); color: var(--sa-text); }
+:where(.sa-ui, .sa-scope) :where(.sa-field__hint) { margin: 0; font-size: var(--sa-text-sm); color: var(--sa-text-muted); }
+:where(.sa-ui, .sa-scope) :where(.sa-field__error) { margin: 0; font: var(--sa-weight-semibold) var(--sa-text-sm)/1.4 var(--sa-font-ui); color: var(--sa-danger); }
+:where(.sa-ui, .sa-scope) :where(.sa-field--inline) { grid-template-columns: auto 1fr; align-items: start; column-gap: var(--sa-space-3); }
+:where(.sa-ui, .sa-scope) :where(.sa-field--inline input) { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--sa-primary); }
+
+/* ================= Input, select, textarea =================
+   <input class="sa-input">  <select class="sa-select">  <textarea class="sa-input sa-input--textarea"> */
+:where(.sa-ui, .sa-scope) :where(.sa-input, .sa-select) {
+  display: block;
+  width: 100%;
+  min-height: var(--sa-tap);
+  padding: var(--sa-space-2) var(--sa-space-3);
+  border: 1px solid var(--sa-border-strong);
+  border-radius: var(--sa-radius-sm);
+  background: var(--sa-surface);
+  color: var(--sa-text);
+  font: var(--sa-weight-regular) var(--sa-text-md)/1.4 var(--sa-font-ui);
+}
+:where(.sa-ui, .sa-scope) :where(.sa-input::placeholder) { color: var(--sa-text-muted); opacity: 1; }
+:where(.sa-ui, .sa-scope) :where(.sa-input:focus-visible, .sa-select:focus-visible) { outline: var(--sa-focus-width) solid var(--sa-focus); outline-offset: 1px; border-color: var(--sa-focus); }
+:where(.sa-ui, .sa-scope) :where(.sa-input[aria-invalid="true"], .sa-select[aria-invalid="true"], .sa-field--error .sa-input, .sa-field--error .sa-select) { border-color: var(--sa-danger); }
+:where(.sa-ui, .sa-scope) :where(.sa-input:disabled, .sa-select:disabled) { opacity: .6; cursor: not-allowed; }
+:where(.sa-ui, .sa-scope) :where(textarea.sa-input, .sa-input--textarea) { min-height: 7.5rem; resize: vertical; }
+:where(.sa-ui, .sa-scope) :where(.sa-select) {
+  appearance: none;
+  padding-right: calc(var(--sa-space-3) * 2 + 12px);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* ================= Progress =================
+   <div class="sa-progress" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100"
+        aria-label="Course progress" style="--sa-value:40%"><span></span></div>
+   Variants: --success --sm */
+:where(.sa-ui, .sa-scope) :where(.sa-progress) {
+  --_fill: var(--sa-primary);
+  position: relative;
+  height: 10px;
+  border-radius: var(--sa-radius-pill);
+  background: var(--sa-track);
+  overflow: hidden;
+}
+:where(.sa-ui, .sa-scope) :where(.sa-progress > span) { display: block; height: 100%; width: var(--sa-value, 0%); border-radius: inherit; background: var(--_fill); transition: width var(--sa-motion-fast) var(--sa-motion-ease); }
+:where(.sa-ui, .sa-scope) :where(.sa-progress--success) { --_fill: var(--sa-success); }
+:where(.sa-ui, .sa-scope) :where(.sa-progress--sm) { height: 6px; }
+
+/* ================= Alert =================
+   <div class="sa-alert sa-alert--danger" role="alert">
+     <p class="sa-alert__title">Could not load your classes</p>
+     <p>Check your connection.</p>
+     <div class="sa-alert__actions"><button class="sa-btn sa-btn--sm sa-btn--secondary">Try again</button></div>
+   </div>
+   Variants: --info (default) --success --warning --danger. Use role="alert" for errors, role="status" otherwise. */
+:where(.sa-ui, .sa-scope) :where(.sa-alert) {
+  --_fg: var(--sa-info);
+  --_bg: var(--sa-info-bg);
+  display: grid;
+  gap: var(--sa-space-1);
+  padding: var(--sa-space-4) var(--sa-space-5);
+  border: 1px solid color-mix(in srgb, var(--_fg) 35%, transparent);
+  border-left: 4px solid var(--_fg);
+  border-radius: var(--sa-radius-md);
+  background: var(--_bg);
+  color: var(--sa-text);
+}
+:where(.sa-ui, .sa-scope) :where(.sa-alert p) { margin: 0; }
+:where(.sa-ui, .sa-scope) :where(.sa-alert__title) { font-weight: var(--sa-weight-bold); color: var(--_fg); }
+:where(.sa-ui, .sa-scope) :where(.sa-alert__actions) { display: flex; flex-wrap: wrap; gap: var(--sa-space-2); margin-top: var(--sa-space-2); }
+:where(.sa-ui, .sa-scope) :where(.sa-alert--success) { --_fg: var(--sa-success); --_bg: var(--sa-success-bg); }
+:where(.sa-ui, .sa-scope) :where(.sa-alert--warning) { --_fg: var(--sa-warning); --_bg: var(--sa-warning-bg); }
+:where(.sa-ui, .sa-scope) :where(.sa-alert--danger) { --_fg: var(--sa-danger); --_bg: var(--sa-danger-bg); }
+
+/* ================= Empty state =================
+   <div class="sa-empty">
+     <p class="sa-empty__title">No homework yet</p>
+     <p class="sa-empty__text">When your teacher sets homework it appears here.</p>
+     <a class="sa-btn sa-btn--secondary" href="#/courses">Go to my courses</a>
+   </div> */
+:where(.sa-ui, .sa-scope) :where(.sa-empty) {
+  display: grid;
+  justify-items: center;
+  gap: var(--sa-space-2);
+  padding: var(--sa-space-7) var(--sa-space-5);
+  border: 1px dashed var(--sa-border-strong);
+  border-radius: var(--sa-radius-lg);
+  background: var(--sa-surface);
+  text-align: center;
+  color: var(--sa-text-muted);
+}
+:where(.sa-ui, .sa-scope) :where(.sa-empty__title) { margin: 0; font: var(--sa-weight-bold) var(--sa-text-lg)/1.3 var(--sa-font-display); color: var(--sa-text); }
+:where(.sa-ui, .sa-scope) :where(.sa-empty__text) { margin: 0 0 var(--sa-space-2); max-width: 46ch; }
+
+/* ================= Skeleton (loading placeholder) =================
+   <div class="sa-skeleton sa-skeleton--card" aria-hidden="true"></div>
+   Put role="status" and a visually hidden "Loading…" on the container.
+   Variants: --line (default) --title --card --row --circle */
+:where(.sa-ui, .sa-scope) :where(.sa-skeleton) {
+  display: block;
+  height: 1em;
+  margin: 0 0 var(--sa-space-2);
+  border-radius: var(--sa-radius-sm);
+  background: linear-gradient(90deg, var(--sa-skeleton) 25%, var(--sa-skeleton-shine) 50%, var(--sa-skeleton) 75%) 0 0 / 200% 100%;
+  animation: sa-skeleton-shine 1.4s ease-in-out infinite;
+}
+:where(.sa-ui, .sa-scope) :where(.sa-skeleton--title) { height: 1.6em; width: 45%; }
+:where(.sa-ui, .sa-scope) :where(.sa-skeleton--card) { height: 140px; border-radius: var(--sa-radius-lg); }
+:where(.sa-ui, .sa-scope) :where(.sa-skeleton--row) { height: var(--sa-tap); border-radius: var(--sa-radius-md); }
+:where(.sa-ui, .sa-scope) :where(.sa-skeleton--circle) { width: 40px; height: 40px; border-radius: 50%; }
+@keyframes sa-skeleton-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  :where(.sa-ui, .sa-scope) :where(.sa-skeleton) { animation: none; }
+}
+
+/* ================= Table =================
+   <div class="sa-tablewrap"><table class="sa-table">…</table></div>
+   The wrapper has no bottom border: the last row's own bottom border closes the box.
+   (Avoid :last-child / :nth-last-child selectors in this file: they make Chrome repaint the
+   existing tool pages slightly differently, even though no style changes.)
+   Variants: --sticky-first (first column stays in view when scrolling sideways) --compact --striped */
+:where(.sa-ui, .sa-scope) :where(.sa-tablewrap) { overflow-x: auto; border: 1px solid var(--sa-border); border-bottom: 0; border-radius: var(--sa-radius-md); background: var(--sa-surface); }
+:where(.sa-ui, .sa-scope) :where(.sa-table) { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--sa-text-sm); color: var(--sa-text); }
+:where(.sa-ui, .sa-scope) :where(.sa-table th, .sa-table td) { padding: var(--sa-space-3) var(--sa-space-4); text-align: left; vertical-align: top; border-bottom: 1px solid var(--sa-border); background: var(--sa-surface); }
+:where(.sa-ui, .sa-scope) :where(.sa-table thead th) { font-weight: var(--sa-weight-semibold); color: var(--sa-text-muted); background: var(--sa-surface-2); white-space: nowrap; }
+:where(.sa-ui, .sa-scope) :where(.sa-table--compact th, .sa-table--compact td) { padding: var(--sa-space-2) var(--sa-space-3); }
+:where(.sa-ui, .sa-scope) :where(.sa-table--striped tbody tr:nth-child(even) > *) { background: var(--sa-surface-2); }
+:where(.sa-ui, .sa-scope) :where(.sa-table--sticky-first tr > :first-child) { position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 0 var(--sa-border); }
+
+/* ================= Segmented control =================
+   <div class="sa-seg" role="group" aria-label="Method">
+     <button type="button" aria-pressed="true">Euler</button>
+     <button type="button" aria-pressed="false">Runge–Kutta</button>
+   </div>
+   Also works with radio inputs: <label><input type="radio" name="m"><span>Euler</span></label> */
+:where(.sa-ui, .sa-scope) :where(.sa-seg) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--sa-border-strong);
+  border-radius: var(--sa-radius-md);
+  background: var(--sa-surface-2);
+}
+:where(.sa-ui, .sa-scope) :where(.sa-seg > button, .sa-seg > label > span) {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--sa-tap) - 8px);
+  padding: 0 var(--sa-space-4);
+  border: 0;
+  border-radius: calc(var(--sa-radius-md) - 3px);
+  background: transparent;
+  color: var(--sa-text);
+  font: var(--sa-weight-medium) var(--sa-text-sm)/1.2 var(--sa-font-ui);
+  cursor: pointer;
+}
+:where(.sa-ui, .sa-scope) :where(.sa-seg > label) { display: inline-flex; position: relative; }
+:where(.sa-ui, .sa-scope) :where(.sa-seg > label > input) { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+:where(.sa-ui, .sa-scope) :where(.sa-seg > button:hover, .sa-seg > label:hover > span) { background: var(--sa-surface); }
+:where(.sa-ui, .sa-scope) :where(.sa-seg > button[aria-pressed="true"], .sa-seg > button[aria-checked="true"], .sa-seg > label > input:checked + span) {
+  background: var(--sa-primary);
+  color: var(--sa-on-primary);
+  font-weight: var(--sa-weight-semibold);
+}
+:where(.sa-ui, .sa-scope) :where(.sa-seg > button:focus-visible, .sa-seg > label > input:focus-visible + span) { outline: var(--sa-focus-width) solid var(--sa-focus); outline-offset: 1px; }
+
+}

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" class="sa-ui"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design system preview | Satya Academy</title><meta name="robots" content="noindex">
+<link rel="icon" href="/logo.webp">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<script src="/js/header.js" defer></script>
+<style>
+/* Layout for this preview page only. */
+.ds-wrap{max-width:var(--sa-width-wide);margin:0 auto;padding:var(--sa-space-6) var(--sa-space-5) var(--sa-space-8)}
+.ds-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sa-space-4);margin-bottom:var(--sa-space-5)}
+.ds-lede{color:var(--sa-text-muted);max-width:70ch}
+.ds-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:var(--sa-space-5)}
+.ds-theme{padding:var(--sa-space-5);border-radius:var(--sa-radius-lg);background:var(--sa-bg);color:var(--sa-text);border:1px solid var(--sa-border)}
+.ds-theme>h2{font-size:var(--sa-text-h3)}
+.ds-sec{margin:var(--sa-space-6) 0 var(--sa-space-3);font:var(--sa-weight-bold) var(--sa-text-sm)/1 var(--sa-font-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--sa-text-muted)}
+.ds-row{display:flex;flex-wrap:wrap;gap:var(--sa-space-2);align-items:center}
+.ds-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:var(--sa-space-2)}
+.ds-swatch{border:1px solid var(--sa-border);border-radius:var(--sa-radius-sm);overflow:hidden;font-size:var(--sa-text-xs)}
+.ds-swatch i{display:block;height:44px}
+.ds-swatch span{display:block;padding:var(--sa-space-1) var(--sa-space-2);background:var(--sa-surface)}
+.ds-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sa-space-3)}
+</style>
+</head>
+<body>
+<a class="sa-skip-link" href="#ds-main">Skip to content</a>
+<main id="ds-main" class="ds-wrap">
+  <div class="ds-top">
+    <div>
+      <h1>Design system preview</h1>
+      <p class="ds-lede">Phase 1 foundation. Tokens and components from <code>/css/tokens.css</code>, <code>/css/base.css</code> and <code>/css/components.css</code>, shown in both themes. No existing page uses these yet. This page is not linked from the site and is hidden from search engines.</p>
+    </div>
+    <button class="sa-btn sa-btn--secondary" id="ds-theme" type="button">Toggle page theme</button>
+  </div>
+  <div class="ds-cols" id="ds-cols"></div>
+</main>
+
+<template id="ds-panel">
+  <section class="ds-theme sa-scope">
+    <h2 data-title></h2>
+
+    <p class="ds-sec">Colour</p>
+    <div class="ds-swatches" data-swatches></div>
+
+    <p class="ds-sec">Typography</p>
+    <p style="font:var(--sa-weight-heavy) var(--sa-text-h2)/1.2 var(--sa-font-display);margin:0">Manrope heading 800</p>
+    <p style="font:var(--sa-weight-bold) var(--sa-text-h4)/1.2 var(--sa-font-display);margin:var(--sa-space-2) 0">Manrope heading 700</p>
+    <p style="font-family:var(--sa-font-ui);margin:0">Inter body text at 1 rem. The quick brown fox solves 3x + 5 = 20, so x = 5.</p>
+    <p style="font-family:var(--sa-font-ui);color:var(--sa-text-muted);font-size:var(--sa-text-sm);margin:var(--sa-space-1) 0 0">Inter small, muted. <a href="#ds-main">A link</a>.</p>
+
+    <p class="ds-sec">Buttons</p>
+    <div class="ds-row">
+      <button class="sa-btn" type="button">Primary</button>
+      <button class="sa-btn sa-btn--secondary" type="button">Secondary</button>
+      <button class="sa-btn sa-btn--ghost" type="button">Ghost</button>
+      <button class="sa-btn sa-btn--danger" type="button">Delete</button>
+      <button class="sa-btn sa-btn--sm" type="button">Small</button>
+      <button class="sa-btn sa-btn--icon sa-btn--secondary" type="button" aria-label="Settings">⚙</button>
+      <button class="sa-btn" type="button" disabled>Disabled</button>
+    </div>
+
+    <p class="ds-sec">Badges</p>
+    <div class="ds-row">
+      <span class="sa-badge">Draft</span><span class="sa-badge sa-badge--info">Upcoming</span>
+      <span class="sa-badge sa-badge--success">Completed</span><span class="sa-badge sa-badge--warning">Due tomorrow</span>
+      <span class="sa-badge sa-badge--danger">Cancelled</span><span class="sa-badge sa-badge--accent">New</span>
+    </div>
+
+    <p class="ds-sec">Cards</p>
+    <div class="ds-grid2">
+      <article class="sa-card"><h3 class="sa-card__title">AP Calculus AB</h3><p class="sa-card__meta">Unit 1 · Limits and continuity</p>
+        <div class="sa-progress" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress" style="--sa-value:40%"><span></span></div>
+        <div class="sa-card__actions"><a class="sa-btn sa-btn--sm" href="#ds-main">Continue</a></div></article>
+      <a class="sa-card sa-card--interactive" href="#ds-main"><h3 class="sa-card__title">Interactive card</h3><p class="sa-card__meta">Hover to lift</p></a>
+      <div class="sa-card sa-card--muted"><h3 class="sa-card__title">Muted card</h3><p class="sa-card__meta">For secondary panels</p></div>
+      <div class="sa-card sa-card--locked"><h3 class="sa-card__title">Unit 2 <span class="sa-badge">Locked</span></h3><p>Finish Unit 1 to open this unit.</p></div>
+    </div>
+
+    <p class="ds-sec">Progress</p>
+    <div class="sa-progress sa-progress--success" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="Mastery" style="--sa-value:80%"><span></span></div>
+
+    <p class="ds-sec">Form</p>
+    <div class="sa-field"><label class="sa-field__label" data-for="name">Student name</label><input class="sa-input" data-id="name" placeholder="First name is enough"><p class="sa-field__hint">Shown to your teacher only.</p></div>
+    <div class="sa-field"><label class="sa-field__label" data-for="subj">Subject</label><select class="sa-select" data-id="subj"><option>AP Calculus AB</option><option>AP Precalculus</option><option>SAT Math</option></select></div>
+    <div class="sa-field sa-field--error"><label class="sa-field__label" data-for="mail">Email</label><input class="sa-input" data-id="mail" type="email" value="parent@" aria-invalid="true"><p class="sa-field__error">Enter a full email address.</p></div>
+    <div class="sa-field"><label class="sa-field__label" data-for="notes">Notes</label><textarea class="sa-input" data-id="notes" rows="3"></textarea></div>
+    <div class="sa-field sa-field--inline"><input type="checkbox" data-id="ok" checked><label data-for="ok">I am the parent or guardian, or an adult student.</label></div>
+
+    <p class="ds-sec">Segmented control</p>
+    <div class="sa-seg" role="group" aria-label="Method"><button type="button" aria-pressed="true">Euler</button><button type="button" aria-pressed="false">Improved Euler</button><button type="button" aria-pressed="false">RK4</button></div>
+
+    <p class="ds-sec">Alerts</p>
+    <div class="sa-alert" role="status"><p class="sa-alert__title">Class moved</p><p>Your Thursday class is now at 5 PM.</p></div>
+    <div class="sa-alert sa-alert--success" role="status" style="margin-top:var(--sa-space-2)"><p class="sa-alert__title">Homework handed in</p></div>
+    <div class="sa-alert sa-alert--warning" role="status" style="margin-top:var(--sa-space-2)"><p class="sa-alert__title">Waiting for teacher approval</p></div>
+    <div class="sa-alert sa-alert--danger" role="alert" style="margin-top:var(--sa-space-2)"><p class="sa-alert__title">Could not load your classes</p><p>Check your connection and try again.</p><div class="sa-alert__actions"><button class="sa-btn sa-btn--sm sa-btn--secondary" type="button">Try again</button></div></div>
+
+    <p class="ds-sec">Empty state</p>
+    <div class="sa-empty"><p class="sa-empty__title">No homework yet</p><p class="sa-empty__text">When your teacher sets homework it will appear here.</p><a class="sa-btn sa-btn--secondary" href="#ds-main">Go to my courses</a></div>
+
+    <p class="ds-sec">Loading</p>
+    <div role="status"><span class="sa-visually-hidden">Loading…</span>
+      <span class="sa-skeleton sa-skeleton--title" aria-hidden="true"></span><span class="sa-skeleton" aria-hidden="true"></span><span class="sa-skeleton" style="width:70%" aria-hidden="true"></span><span class="sa-skeleton sa-skeleton--card" aria-hidden="true"></span></div>
+
+    <p class="ds-sec">Table</p>
+    <div class="sa-tablewrap"><table class="sa-table sa-table--sticky-first sa-table--striped">
+      <thead><tr><th scope="col">Student</th><th scope="col">Course</th><th scope="col">Next class</th><th scope="col">Status</th></tr></thead>
+      <tbody><tr><th scope="row">Test Student A</th><td>AP Calculus AB</td><td>Thu 5:00 PM</td><td><span class="sa-badge sa-badge--info">Upcoming</span></td></tr>
+      <tr><th scope="row">Test Student B</th><td>SAT Math</td><td>Fri 6:30 PM</td><td><span class="sa-badge sa-badge--warning">Reschedule requested</span></td></tr>
+      <tr><th scope="row">Test Student C</th><td>AP Precalculus</td><td>Mon 4:00 PM</td><td><span class="sa-badge sa-badge--success">Completed</span></td></tr></tbody></table></div>
+  </section>
+</template>
+
+<script>
+(function () {
+  var tokens = ["bg", "surface", "surface-2", "border", "border-strong", "text", "text-muted", "primary", "link", "brand", "accent", "success", "warning", "danger", "focus", "plot-1", "plot-2", "plot-3", "plot-4", "plot-5", "plot-6"];
+  var cols = document.getElementById("ds-cols"), tpl = document.getElementById("ds-panel");
+  [["light", "Light theme"], ["navy", "Navy theme"]].forEach(function (pair) {
+    var node = tpl.content.cloneNode(true), sec = node.querySelector("section");
+    sec.setAttribute("data-sa-theme", pair[0]);
+    sec.querySelector("[data-title]").textContent = pair[1];
+    // Unique ids per panel so every label points at its own field.
+    sec.querySelectorAll("[data-id]").forEach(function (el) { el.id = pair[0] + "-" + el.getAttribute("data-id"); });
+    sec.querySelectorAll("[data-for]").forEach(function (el) { el.setAttribute("for", pair[0] + "-" + el.getAttribute("data-for")); });
+    var sw = sec.querySelector("[data-swatches]");
+    tokens.forEach(function (t) {
+      var d = document.createElement("div"); d.className = "ds-swatch";
+      d.innerHTML = '<i style="background:var(--sa-' + t + ')"></i><span>--sa-' + t + "</span>";
+      sw.appendChild(d);
+    });
+    sec.querySelectorAll(".sa-seg").forEach(function (seg) {
+      seg.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      });
+    });
+    cols.appendChild(node);
+  });
+  // The page itself follows the saved theme, using the new header utilities.
+  document.addEventListener("DOMContentLoaded", function () {
+    if (!window.SAHeader) return;
+    SAHeader.applyTheme(SAHeader.getStoredTheme());
+    SAHeader.bindThemeToggle(document.getElementById("ds-theme"));
+  });
+})();
+</script>
+</body></html>

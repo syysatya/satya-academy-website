@@ -1,0 +1,118 @@
+/* Satya Academy base styles (Phase 1: foundation).
+
+   OPT-IN: every page-wide rule here applies only when the page's <html> element has the class
+   "sa-ui". No page has it yet, so linking this file changes nothing. Each page family gets the
+   class in its own migration phase.
+
+   Only two utility classes work everywhere, because no existing page uses them:
+   .sa-skip-link and .sa-visually-hidden.
+
+   SAFETY RULES FOR THIS FILE
+   - Never style *, span, div, svg, canvas or input generically: MathLive, KaTeX, the canvas
+     tools and the Satya Graph engine set their own fonts and sizes.
+   - Fonts go on body only; KaTeX (.katex) and MathLive (math-field) are protected below.
+   - Everything is in the "sa.base" layer and wrapped in :where(), so any existing rule wins. */
+
+@layer sa.tokens, sa.base, sa.components;
+
+@layer sa.base {
+
+  /* Box sizing */
+  :where(html.sa-ui) { box-sizing: border-box; color-scheme: light; }
+  :where(html.sa-ui[data-theme="dark"]) { color-scheme: dark; }
+  @media (prefers-color-scheme: dark) {
+    :where(html.sa-ui:not([data-theme="light"])) { color-scheme: dark; }
+  }
+  :where(html.sa-ui) :where(*, *::before, *::after) { box-sizing: inherit; }
+
+  /* Hidden elements: the hidden attribute always hides, even on elements given display:flex */
+  :where(html.sa-ui) :where([hidden]) { display: none !important; }
+
+  /* Typography foundations */
+  :where(html.sa-ui) {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  :where(html.sa-ui body) {
+    margin: 0;
+    background: var(--sa-bg);
+    color: var(--sa-text);
+    font-family: var(--sa-font-ui);
+    font-size: var(--sa-text-md);
+    font-weight: var(--sa-weight-regular);
+    line-height: var(--sa-leading-body);
+  }
+  :where(html.sa-ui) :where(h1, h2, h3, h4) {
+    font-family: var(--sa-font-display);
+    font-weight: var(--sa-weight-bold);
+    line-height: var(--sa-leading-heading);
+    letter-spacing: -.01em;
+    margin: 0 0 var(--sa-space-3);
+    text-wrap: balance;
+  }
+  :where(html.sa-ui) :where(h1) { font-size: var(--sa-text-h1); font-weight: var(--sa-weight-heavy); }
+  :where(html.sa-ui) :where(h2) { font-size: var(--sa-text-h2); }
+  :where(html.sa-ui) :where(h3) { font-size: var(--sa-text-h3); }
+  :where(html.sa-ui) :where(h4) { font-size: var(--sa-text-h4); }
+  :where(html.sa-ui) :where(p) { margin: 0 0 var(--sa-space-4); }
+  :where(html.sa-ui) :where(a) { color: var(--sa-link); text-underline-offset: .15em; }
+  :where(html.sa-ui) :where(code, kbd, pre, samp) { font-family: var(--sa-font-mono); font-size: .95em; }
+  :where(html.sa-ui) :where(button, input, select, textarea) { font: inherit; color: inherit; }
+
+  /* KaTeX and MathLive keep their own fonts and sizes */
+  :where(html.sa-ui) .katex, :where(html.sa-ui) .katex * { font-family: revert-layer; letter-spacing: normal; }
+  :where(html.sa-ui) math-field { font-family: revert-layer; }
+
+  /* Accessible focus indicator: keyboard focus only */
+  :where(html.sa-ui) :where(:focus-visible) {
+    outline: var(--sa-focus-width) solid var(--sa-focus);
+    outline-offset: var(--sa-focus-offset);
+  }
+  :where(html.sa-ui) :where(:focus:not(:focus-visible)) { outline: none; }
+
+  /* Responsive media defaults: images and video only, never canvas or svg (graph tools size those) */
+  :where(html.sa-ui) :where(img, video) { max-width: 100%; height: auto; }
+  :where(html.sa-ui) :where(img) { border-style: none; }
+
+  /* Reduced motion: turn animations and smooth scrolling off */
+  @media (prefers-reduced-motion: reduce) {
+    :where(html.sa-ui) { scroll-behavior: auto; }
+    :where(html.sa-ui) :where(*, *::before, *::after) {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Skip-to-content link: place as the first child of <body>, pointing at <main id="...">. */
+  :where(.sa-skip-link) {
+    position: absolute;
+    left: var(--sa-space-3);
+    top: var(--sa-space-3);
+    z-index: 1000;
+    padding: var(--sa-space-2) var(--sa-space-4);
+    border-radius: var(--sa-radius-md);
+    background: var(--sa-primary);
+    color: var(--sa-on-primary);
+    font: var(--sa-weight-semibold) var(--sa-text-md)/1.2 var(--sa-font-ui);
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+  :where(.sa-skip-link:focus, .sa-skip-link:focus-visible) {
+    transform: none;
+    outline: var(--sa-focus-width) solid var(--sa-focus);
+    outline-offset: var(--sa-focus-offset);
+  }
+
+  /* Text for screen readers only */
+  :where(.sa-visually-hidden) {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
