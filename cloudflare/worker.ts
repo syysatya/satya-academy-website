@@ -92,7 +92,7 @@ export default {
         const preferredDate=clean(body.preferred_date,30),preferredWindow=clean(body.preferred_time,100),timezone=clean(body.timezone,80);
         const preferredTime=[preferredDate,preferredWindow,timezone].filter(Boolean).join(" | ").slice(0,200);
         const message=clean(body.message??body.notes,1500),consent=clean(body.parent_consent,10);
-        if(!parentName||!/^\S+@\S+\.\S+$/.test(email)||!phone||!studentName||!grade||!subject||!curriculum||!preferredDate||!preferredWindow||!timezone||consent!=="Yes")
+        if(!parentName||!/^\S+@\S+\.\S+$/.test(email)||!phone||!studentName||!grade||!subject||consent!=="Yes") // curriculum, date, time and time zone are optional
           return json({error:"Please complete all required fields correctly."},400,origin,allowed);
         const notes=[message,"Parent/guardian consent: Yes"].filter(Boolean).join("\n").slice(0,2000);
         await env.DB.prepare("INSERT INTO trial_requests (parent_name,email,phone,student_name,grade,subject,curriculum,preferred_time,notes) VALUES (?,?,?,?,?,?,?,?,?)")

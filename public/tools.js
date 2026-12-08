@@ -60,7 +60,7 @@
       [cols, h("a", { "class": "mt-all", "href": "/tools/", "text": "See all math tools ✎" })]);
 
     /* Insert after "Subjects" if present, otherwise at the start of the menu. */
-    var anchor = nav.querySelector('a[href="#subjects"]');
+    var anchor = nav.querySelector('[data-mt-after]') || nav.querySelector('a[href="#subjects"]');
     if (anchor && anchor.nextSibling) nav.insertBefore(wrap, anchor.nextSibling);
     else if (anchor) nav.appendChild(wrap); else nav.insertBefore(wrap, nav.firstChild);
     /* The panel sits next to the header (not inside it) so the header's clipping cannot cut it off. */
