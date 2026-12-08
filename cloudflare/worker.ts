@@ -6,6 +6,7 @@ import { handleBuilder } from "./builder";
 import { handleClasses } from "./classes";
 import { handleReschedule } from "./reschedule";
 import { handleBank } from "./bank";
+import { handleFlags } from "./flags";
 
 export interface Env {
   DB: D1Database;
@@ -45,6 +46,9 @@ export default {
     // Teacher question bank (browse, add, edit, import, coverage). Teacher only.
     const bank=await handleBank(request,env);
     if(bank)return bank;
+    // Students flag a question that looks wrong or unclear (logged in only).
+    const flags=await handleFlags(request,env);
+    if(flags)return flags;
     // Curriculum planning and progress share the existing student/course records.
     const curriculum=await handleCurriculum(request,env);
     if(curriculum)return curriculum;

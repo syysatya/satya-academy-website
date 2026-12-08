@@ -401,3 +401,15 @@ td .chip{white-space:nowrap}
 .slotpanel{border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;margin:.2rem 0 .9rem;background:var(--surface2,var(--surface))}
 .slotday{margin-top:.7rem}
 .slots{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.35rem}
+
+/* Question flag (public/flag.js) */
+.flagbtn{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:.85rem;font-weight:600;padding:.2rem .7rem;border-radius:999px;cursor:pointer;white-space:nowrap}
+.flagbtn:hover,.flagbtn[aria-expanded="true"]{color:var(--bad);border-color:var(--bad)}
+.flagbtn.done{color:var(--bad);background:var(--bad-bg);border-color:transparent}
+.muted[style*="margin-left:auto"]+.flagbtn{margin-left:0}
+.flagpanel{border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;margin:0 0 1rem;background:var(--surface2,var(--surface))}
+.flagpanel fieldset{border:0;padding:0;margin:0 0 .5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.15rem .8rem}
+.flagpanel legend{font-weight:700;margin-bottom:.35rem}
+.flagpanel fieldset label{font-weight:400;margin:0;display:flex;gap:.5rem;align-items:center;justify-content:flex-start;text-align:left;padding:.2rem 0;cursor:pointer}
+.flagpanel fieldset input{width:auto;flex:none;margin:0}
+.flagpanel textarea{min-height:0}

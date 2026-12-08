@@ -8,6 +8,7 @@ import {
   changesMeaning, coverageLevel, MAX_IMPORT_ROWS, normalizeBankQuestion, normalizeSkillRef, normalizeText, questionCode,
   STATUSES, type BankQuestionInput, type Row, type SkillRef,
 } from "./bank-rules";
+import { listFlags, setFlagStatus } from "./flags";
 
 type Db = D1Database;
 const PAGE = 50;
@@ -25,7 +26,7 @@ export async function handleBank(request: Request, env: Env): Promise<Response |
     const user = await currentUser(request, env);
     if (!user) return fail("Please log in.", 401, "login_required");
     if (user.role !== "admin") return fail("Teacher only.", 403);
-    return await routes(request, env.DB, url, p, method);
+    return await routes(request, env.DB, url, p, method, user.id);
   } catch (error) {
     if (String(error).includes("UNIQUE constraint")) return fail("A skill with that name already exists in this course.", 409);
     console.error("Bank API error", error);
@@ -39,7 +40,8 @@ const QUESTION_FIELDS = `q.id, q.skill_id AS skillId, q.position, q.type, q.diff
   q.source, q.status, q.metadata_reviewed AS metadataReviewed, q.author, q.teacher_notes AS teacherNotes, q.version, q.replaces_id AS replacesId,
   q.legacy_lesson_question_id AS legacyLessonQuestionId, q.legacy_practice_question_id AS legacyPracticeQuestionId,
   q.created_at AS createdAt, q.updated_at AS updatedAt,
-  COALESCE(st.answered, 0) AS answered, COALESCE(st.correct, 0) AS correctAnswers`;
+  COALESCE(st.answered, 0) AS answered, COALESCE(st.correct, 0) AS correctAnswers,
+  (SELECT COUNT(*) FROM bank_question_flags f WHERE f.question_id = q.id AND f.status = 'open') AS openFlags`;
 
 function shapeQuestion(q: Row) {
   const parse = (v: unknown) => { try { const x = JSON.parse(String(v)); return Array.isArray(x) ? x : []; } catch { return []; } };
@@ -47,7 +49,7 @@ function shapeQuestion(q: Row) {
 }
 
 async function overview(db: Db) {
-  const [courses, units, skills] = await Promise.all([
+  const [courses, units, skills, flags] = await Promise.all([
     db.prepare(`SELECT c.id, c.title, c.published, c.archived_at AS archivedAt FROM courses c
       WHERE c.archived_at = '' OR EXISTS (SELECT 1 FROM bank_skills s WHERE s.course_id = c.id) ORDER BY c.archived_at <> '', c.title`).all(),
     db.prepare("SELECT id, course_id AS courseId, title, position FROM course_units ORDER BY course_id, position, id").all(),
@@ -59,13 +61,15 @@ async function overview(db: Db) {
         COALESCE(SUM(q.status = 'live' AND q.difficulty = 'hard'), 0) AS hard,
         COALESCE(SUM(q.status = 'live' AND q.calculator = 1), 0) AS calculator,
         COALESCE(SUM(q.status IN ('draft','reviewed')), 0) AS waiting,
-        COALESCE(SUM(q.status <> 'retired' AND q.metadata_reviewed = 0), 0) AS untagged
+        COALESCE(SUM(q.status <> 'retired' AND q.metadata_reviewed = 0), 0) AS untagged,
+        (SELECT COUNT(*) FROM bank_question_flags f JOIN bank_questions fq ON fq.id = f.question_id WHERE fq.skill_id = s.id AND f.status = 'open') AS flags
       FROM bank_skills s LEFT JOIN bank_questions q ON q.skill_id = s.id
       LEFT JOIN course_units cu ON cu.id = s.unit_id
       GROUP BY s.id ORDER BY s.course_id, COALESCE(cu.position, 9999), s.position, s.id`).all<Row>(),
+    db.prepare("SELECT COUNT(*) AS n FROM bank_question_flags WHERE status = 'open'").first<{ n: number }>(),
   ]);
   return {
-    courses: courses.results, units: units.results,
+    courses: courses.results, units: units.results, openFlags: flags?.n ?? 0,
     skills: skills.results.map((s) => ({ ...s, level: coverageLevel(Number(s.live)) })),
   };
 }
@@ -88,6 +92,7 @@ async function listQuestions(db: Db, url: URL) {
   const calc = url.searchParams.get("calculator");
   if (calc === "yes" || calc === "no") { where.push("q.calculator = ?"); args.push(calc === "yes" ? 1 : 0); }
   if (url.searchParams.get("untagged") === "1") where.push("q.metadata_reviewed = 0");
+  if (url.searchParams.get("flagged") === "1") where.push("EXISTS (SELECT 1 FROM bank_question_flags f WHERE f.question_id = q.id AND f.status = 'open')");
   const type = url.searchParams.get("type");
   if (type === "mcq" || type === "frq") { where.push("q.type = ?"); args.push(type); }
   const search = text(url.searchParams.get("q"), 30); // D1 allows LIKE patterns of at most 50 bytes
@@ -323,7 +328,7 @@ async function importRows(db: Db, b: Row) {
 }
 
 // ---------- router ----------
-async function routes(request: Request, db: Db, url: URL, p: string, method: string): Promise<Response> {
+async function routes(request: Request, db: Db, url: URL, p: string, method: string, teacherId: number): Promise<Response> {
   let m: RegExpMatchArray | null;
   if (method === "GET" && p === "/api/admin/bank/overview") return json(await overview(db));
   if (method === "GET" && p === "/api/admin/bank/questions") return json(await listQuestions(db, url));
@@ -337,6 +342,8 @@ async function routes(request: Request, db: Db, url: URL, p: string, method: str
   if (method === "POST" && (m = p.match(/^\/api\/admin\/bank\/questions\/(\d+)\/delete$/))) return deleteQuestion(db, Number(m[1]));
   if (method === "POST" && p === "/api/admin/bank/skills") return saveSkill(db, null, await readJson(request));
   if (method === "POST" && (m = p.match(/^\/api\/admin\/bank\/skills\/(\d+)$/))) return saveSkill(db, Number(m[1]), await readJson(request));
+  if (method === "GET" && p === "/api/admin/bank/flags") return json(await listFlags(db, url));
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/bank\/flags\/(\d+)$/))) return setFlagStatus(db, Number(m[1]), text((await readJson(request)).status, 12), teacherId);
   if (method === "POST" && p === "/api/admin/bank/import") return importRows(db, await readJson(request));
   return fail("Not found.", 404);
 }

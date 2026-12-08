@@ -2,18 +2,21 @@
 // Uses api, esc, $, toast, mathify (app.js), guarded (teacher.html) and parseCsv (teacher-practice.js).
 // API: /api/admin/bank/* (cloudflare/bank.ts). Lesson quizzes and Practice still read their own tables for now.
 const B = {
-  sub: "coverage", data: null, filters: { course: "", skill: "", difficulty: "", status: "", calculator: "", type: "", q: "", untagged: "" }, offset: 0,
+  sub: "coverage", data: null, filters: { course: "", skill: "", difficulty: "", status: "", calculator: "", type: "", q: "", untagged: "", flagged: "" }, offset: 0, flagStatus: "open",
   editing: null, back: "browse", importRows: null, importName: "", check: null,
   reset() { this.sub = "coverage"; this.editing = null; this.importRows = null; this.check = null; },
 };
 const BLETTERS = "ABCDE";
 const BTAGS = ["graph", "table", "word-problem", "proof", "real-world", "multi-step"];
 const BSTATUS_CHIP = { live: "ok", reviewed: "", draft: "warn", retired: "bad" };
+const BFLAG_REASONS = { "wrong-answer": "Marked answer is wrong", mistake: "Mistake in question or choices", unclear: "Question is unclear",
+  explanation: "Explanation doesn't help", display: "Maths or picture doesn't show", other: "Something else" };
+const BFLAG_WHERE = { lesson: "lesson quiz", practice: "Practice page", quiz: "quiz" };
 const BLEVEL = { empty: ["bad", "No live questions"], thin: ["warn", "Thin (under 5)"], ok: ["", "OK (5–19)"], full: ["ok", "Full (20+)"] };
 
 async function viewBank() {
   B.data = await api("/api/admin/bank/overview");
-  const subs = [["coverage", "Coverage"], ["browse", "Browse questions"], ["new", "Add question"], ["import", "Import spreadsheet"]];
+  const subs = [["coverage", "Coverage"], ["browse", "Browse questions"], ["new", "Add question"], ["import", "Import spreadsheet"], ["flags", `Flags${B.data.openFlags ? ` <span class="badge">${B.data.openFlags}</span>` : ""}`]];
   const current = B.sub === "edit" ? (B.editing === "new" ? "new" : "") : B.sub;
   $("#view").innerHTML = `<h1>Question bank</h1>
   <p class="muted">Every question, tagged by course, unit, subtopic and skill. Students' quizzes will draw from the questions marked <strong>live</strong>.
@@ -26,6 +29,7 @@ async function viewBank() {
   if (B.sub === "browse") return bankBrowse();
   if (B.sub === "edit") return bankEditor();
   if (B.sub === "import") return bankImport();
+  if (B.sub === "flags") return bankFlags();
   return bankCoverage();
 }
 
@@ -49,7 +53,7 @@ function bankCoverage() {
     return `<details class="card" ${byCourse.length === 1 ? "open" : ""}><summary><strong>${esc(c.title)}</strong> <span class="muted">· ${sum(list, "live")} live · ${n(list.length, "skill")} · ${list.filter((s) => s.level === "empty" || s.level === "thin").length} thin or empty</span></summary>
       ${units.map((uid) => { const u = bUnit(uid); const us = list.filter((s) => s.unitId === uid);
         return `<h3>${esc(u ? u.title : "Not in a unit")}</h3><div class="tablewrap"><table class="bankcov"><thead><tr><th>Skill</th><th>Subtopic</th><th>Live</th><th>Easy / Med / Hard</th><th>Calc</th><th>Coverage</th><th></th></tr></thead><tbody>
-          ${us.map((s) => `<tr><td>${s.apTopic ? `<span class="muted">${esc(s.apTopic)}</span> ` : ""}${esc(s.title.replace(/^\d+\.\d+\s+/, ""))}</td><td>${esc(s.subtopic) || '<span class="muted">—</span>'}</td>
+          ${us.map((s) => `<tr><td>${s.apTopic ? `<span class="muted">${esc(s.apTopic)}</span> ` : ""}${esc(s.title.replace(/^\d+\.\d+\s+/, ""))}${s.flags ? ` <span class="chip bad" title="Open flags from students">⚑ ${s.flags}</span>` : ""}</td><td>${esc(s.subtopic) || '<span class="muted">—</span>'}</td>
             <td>${s.live}${s.waiting ? ` <span class="muted">(+${s.waiting})</span>` : ""}</td><td>${s.easy} / ${s.medium} / ${s.hard}</td><td>${s.calculator}</td>
             <td><span class="chip ${BLEVEL[s.level][0]}">${BLEVEL[s.level][1]}</span></td>
             <td style="white-space:nowrap"><button class="btn secondary small" data-bview="${s.id}">Questions</button> <button class="btn secondary small" data-bskill="${s.id}">Edit skill</button></td></tr>
@@ -107,10 +111,11 @@ async function bankBrowse() {
     <div><label>Type</label>${sel("type", [["", "Either"], ["mcq", "Multiple choice"], ["frq", "Free response"]])}</div>
     <div><label>Search</label><input name="q" value="${esc(f.q)}" placeholder="Words in the question, or Q-000123" maxlength="30"></div></div>
     <label><input type="checkbox" name="untagged" value="1" ${f.untagged ? "checked" : ""}>Only questions whose tags still need checking</label>
+    <label><input type="checkbox" name="flagged" value="1" ${f.flagged ? "checked" : ""}>Only questions students have flagged</label>
     <div class="actions"><button class="btn" type="submit">Show</button><button class="btn secondary" type="button" id="bclear">Clear filters</button></div></form>
     <div id="blist"><p class="muted">Loading…</p></div>`;
   const form = $("#bfilter");
-  const read = () => { const o = {}; for (const k of Object.keys(B.filters)) o[k] = k === "untagged" ? (form.untagged.checked ? "1" : "") : form[k].value.trim(); return o; };
+  const read = () => { const o = {}; for (const k of Object.keys(B.filters)) o[k] = k === "untagged" || k === "flagged" ? (form[k].checked ? "1" : "") : form[k].value.trim(); return o; };
   form.addEventListener("submit", (e) => { e.preventDefault(); B.filters = read(); B.offset = 0; render(); });
   form.course.addEventListener("change", () => { B.filters = { ...read(), skill: "" }; B.offset = 0; render(); });
   $("#bclear").addEventListener("click", () => { for (const k of Object.keys(B.filters)) B.filters[k] = ""; B.offset = 0; render(); });
@@ -118,7 +123,7 @@ async function bankBrowse() {
   const d = await api("/api/admin/bank/questions?" + qs);
   const end = Math.min(d.offset + d.questions.length, d.total);
   $("#blist").innerHTML = `<p><strong>${d.total}</strong> question${d.total === 1 ? "" : "s"}${d.total ? ` · showing ${d.offset + 1}–${end}` : ""}</p>
-    <div class="card">${d.questions.map((q) => `<div class="qline"><div style="min-width:6.5rem"><code>${q.code}</code><br>${bStatusChip(q.status)}</div>
+    <div class="card">${d.questions.map((q) => `<div class="qline"><div style="min-width:6.5rem"><code>${q.code}</code><br>${bStatusChip(q.status)}${q.openFlags ? `<br><span class="chip bad">⚑ ${q.openFlags}</span>` : ""}</div>
       <div class="main"><div class="clamp rich">${esc(q.stem)}</div>
       <p class="hint">${esc(q.skill)}${q.subtopic ? " · " + esc(q.subtopic) : ""} · ${q.type === "mcq" ? "MCQ" : "FRQ · " + q.maxPoints + " pts"} · ${q.difficulty}${q.calculator ? " · calculator" : ""}${q.tags ? " · " + esc(q.tags) : ""}
         ${q.answered ? ` · answered ${q.answered}×, ${Math.round((100 * q.correctAnswers) / q.answered)}% right` : ""}${q.metadataReviewed ? "" : ' · <span class="chip warn">tags not checked</span>'}${q.version > 1 ? " · version " + q.version : ""}</p></div>
@@ -172,8 +177,14 @@ async function bankEditor() {
       ${!isNew ? '<button class="btn danger" type="button" id="bf-retire">Retire</button>' : ""}</div></fieldset>
     ${retired && !q.replacedBy ? '<div class="actions"><button class="btn secondary" type="button" id="bf-unretire">Make it a draft again</button></div>' : ""}
     <div class="actions"><button class="btn secondary" type="button" id="bf-back">← Back to the list</button></div></form></div>
-  <div class="card"><h2 style="margin-top:0">Preview</h2><div id="bf-preview"></div></div>`;
+  <div class="card"><h2 style="margin-top:0">Preview</h2><div id="bf-preview"></div></div>
+  ${!isNew && q.openFlags ? '<div class="card" id="bf-flags"><p class="muted">Loading flags…</p></div>' : ""}`;
 
+  if (!isNew && q.openFlags) api(`/api/admin/bank/flags?question=${q.id}`).then((d) => {
+    $("#bf-flags").innerHTML = `<h2 style="margin-top:0">Flagged by students (${d.flags.length})</h2>${d.flags.map(bFlagHtml).join("")}
+      <p class="hint">After you fix the question, mark its flags fixed.</p>`;
+    bWireFlags($("#bf-flags"), () => render());
+  }).catch((e) => toast(e.message, true));
   const val = (id) => $("#" + id).value;
   const typeNow = () => val("bf-type");
   const body = () => ({
@@ -269,4 +280,39 @@ function bankCheckHtml(c) {
     ${c.warnings.length ? `<h3>Notes</h3><ul>${c.warnings.map((w) => `<li>Row ${w.line}: ${esc(w.message)}</li>`).join("")}</ul>` : ""}
     ${c.preview.length ? `<h3>First rows</h3>${c.preview.map((p) => `<div class="qline"><span class="chip">Row ${p.line}</span><div class="main"><div class="clamp rich">${esc(p.stem)}</div><p class="hint">${esc(p.skill)} · ${p.type} · ${p.difficulty}</p></div></div>`).join("")}` : ""}
     <div class="actions">${!c.errors.length && c.toSave ? `<button class="btn" id="bimp-save">Save ${c.toSave} question${c.toSave === 1 ? "" : "s"}</button>` : ""}<button class="btn secondary" id="bimp-cancel">Start again</button></div></div>`;
+}
+
+// ---------- flags from students ----------
+function bFlagHtml(f) {
+  const when = new Date(f.createdAt.replace(" ", "T") + "Z").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  return `<div class="qline"><div style="min-width:6.5rem">${f.code ? `<code>${f.code}</code>` : '<span class="chip warn">not in bank</span>'}<br><span class="chip ${f.status === "open" ? "bad" : f.status === "fixed" ? "ok" : ""}">${esc(f.status)}</span></div>
+    <div class="main"><p style="margin:0 0 .25rem"><strong>${esc(BFLAG_REASONS[f.reason] || f.reason)}</strong>${f.note ? ` · “${esc(f.note)}”` : ""}</p>
+      <div class="clamp rich">${esc(f.stem)}</div>
+      <p class="hint">${esc(f.student || f.username)} · ${when} · from the ${BFLAG_WHERE[f.context] || f.context}${f.skill ? " · " + esc(f.course) + " · " + esc(f.skill) : ""}${f.questionStatus === "retired" ? " · this version is retired" : ""}
+        ${!f.questionId ? " · this question isn't in the bank (added after the copy); fix it in the Curriculum or Practice tab" : ""}</p></div>
+    <div class="actions" style="margin:0;flex-direction:column;align-items:stretch">${f.questionId && B.sub !== "edit" ? `<button class="btn small" data-bflagopen="${f.questionId}">Open question</button>` : ""}
+      ${f.status === "open" ? `<button class="btn secondary small" data-bflagset="${f.id}:fixed">Mark fixed</button><button class="btn secondary small" data-bflagset="${f.id}:dismissed">Dismiss</button>`
+        : `<button class="btn secondary small" data-bflagset="${f.id}:open">Reopen</button>`}</div></div>`;
+}
+function bWireFlags(root, after) {
+  root.querySelectorAll("[data-bflagopen]").forEach((b) => b.addEventListener("click", () => { B.editing = Number(b.dataset.bflagopen); B.back = "flags"; B.sub = "edit"; render(); }));
+  root.querySelectorAll("[data-bflagset]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    const [id, status] = b.dataset.bflagset.split(":");
+    await api("/api/admin/bank/flags/" + id, { json: { status } });
+    toast(status === "fixed" ? "Marked fixed." : status === "dismissed" ? "Dismissed." : "Reopened.");
+    after();
+  })));
+  mathify(root);
+}
+async function bankFlags() {
+  const d = await api("/api/admin/bank/flags?status=" + B.flagStatus);
+  const c = d.counts || {};
+  $("#bsub").innerHTML = `<div class="card"><p style="margin:0">Students can flag any question in a lesson quiz or on the Practice page and leave a short note.
+    Open a flagged question, fix it, then mark the flag fixed. Dismiss flags that need no change.</p>
+    <div class="actions">${[["open", "Open"], ["fixed", "Fixed"], ["dismissed", "Dismissed"], ["all", "All"]].map(([k, l]) =>
+      `<button class="btn ${B.flagStatus === k ? "" : "secondary"} small" data-bfs="${k}">${l}${k !== "all" ? ` (${c[k] || 0})` : ""}</button>`).join("")}</div></div>
+  <div class="card" id="bflaglist">${d.flags.map(bFlagHtml).join("") || `<p class="muted">${B.flagStatus === "open" ? "No open flags. 🎉" : "Nothing here."}</p>`}</div>
+  ${B.flagStatus === "open" ? '<p class="hint">Note: lesson quizzes and Practice still show their own copies of each question. Until they switch to the bank, a fix made here must also be made in the Curriculum or Practice tab to reach students.</p>' : ""}`;
+  document.querySelectorAll("[data-bfs]").forEach((b) => b.addEventListener("click", () => { B.flagStatus = b.dataset.bfs; render(); }));
+  bWireFlags($("#bflaglist"), () => render());
 }
