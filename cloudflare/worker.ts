@@ -5,6 +5,7 @@ import { handleLearn } from "./learn";
 import { handleBuilder } from "./builder";
 import { handleClasses } from "./classes";
 import { handleReschedule } from "./reschedule";
+import { handleBookings } from "./bookings";
 import { handleRooms } from "./rooms";
 // The live study rooms for Math Tools. Cloudflare needs the room class exported from this file.
 export { ToolRoom } from "./rooms";
@@ -58,6 +59,9 @@ export default {
     const builder=await handleBuilder(request,env);
     if(builder)return builder;
     // Students asking to move a class, teacher approval, and the Google script moving it. Before handleClasses.
+    // Make-up and extra classes students book (teacher approves, the Google script creates the event).
+    const bookings=await handleBookings(request,env);
+    if(bookings)return bookings;
     const reschedule=await handleReschedule(request,env);
     if(reschedule)return reschedule;
     // Class schedule synced from Google Calendar (sync script, teacher Classes tab, student Classes page).
