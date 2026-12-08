@@ -7,6 +7,7 @@ import { handleClasses } from "./classes";
 import { handleReschedule } from "./reschedule";
 import { handleBookings } from "./bookings";
 import { handleBilling } from "./billing";
+import { handleReviews } from "./reviews";
 import { handleRooms } from "./rooms";
 // The live study rooms for Math Tools. Cloudflare needs the room class exported from this file.
 export { ToolRoom } from "./rooms";
@@ -62,6 +63,9 @@ export default {
     // Students asking to move a class, teacher approval, and the Google script moving it. Before handleClasses.
     // Make-up and extra classes students book (teacher approves, the Google script creates the event).
     // Billing, invoices and parent accounts.
+    // Parent feedback links and homepage reviews.
+    const reviews=await handleReviews(request,env);
+    if(reviews)return reviews;
     const billing=await handleBilling(request,env);
     if(billing)return billing;
     const bookings=await handleBookings(request,env);

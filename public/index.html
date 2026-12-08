@@ -217,9 +217,8 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
         <a class="google-btn" href="https://www.google.com/search?q=Satya+Academy" target="_blank" rel="noopener"><span class="g" aria-hidden="true">G</span> Review us on Google</a>
       </div>
       <figure class="hero-photo">
-        <!-- Replace with a tutoring photo (tutor explaining, smiling student): save it as /images/hero-tutoring.webp and change src. -->
-        <img src="https://res.cloudinary.com/jk2nuhai/image/upload/v1794773962/Professional_Indian_Man_in_Navy_Blazer_1.png" alt="Satyanarayana Yedla, mathematics tutor at Satya Academy" width="440" height="520" fetchpriority="high">
-        <figcaption><b>1:1 online lessons</b><span>Live whiteboard · notes after every class</span></figcaption>
+        <img src="/images/hero-tutoring.webp" alt="A live online Satya Academy lesson: Satya explains derivatives on the shared whiteboard" width="949" height="542" fetchpriority="high">
+        <figcaption><b>Live 1:1 lesson</b><span>Shared whiteboard · notes after every class</span></figcaption>
       </figure>
     </div>
   </div>
@@ -290,6 +289,14 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
       <div><span aria-hidden="true">🗓️</span><b>Flexible scheduling</b><p>Times that suit US, Canada, UK and India, and easy rescheduling from the student portal.</p></div>
       <div><span aria-hidden="true">⏱️</span><b>Every minute counts</b><p>Focused one-on-one lessons with no wasted time, so your child's effort turns into progress.</p></div>
     </div>
+  </div>
+</section>
+
+<section id="reviews-results" hidden>
+  <div class="wrap">
+    <p class="eyebrow-s">PARENTS &amp; RESULTS</p><h2>What parents say</h2>
+    <div class="results" id="rv-results"></div>
+    <div class="reviews-grid" id="rv-list"></div>
   </div>
 </section>
 
@@ -576,8 +583,8 @@ nav a.nav-login{border:1px solid rgba(255,255,255,.45);padding:.5rem 1rem;border
   nav a.nav-cta,nav a.nav-login{text-align:center;margin-top:.3rem}
 }
 /* hero */
-.hero-photo{position:relative;margin:0;justify-self:center;max-width:400px;width:100%}
-.hero-photo img{width:100%;aspect-ratio:11/13;object-fit:cover;border-radius:28px;border:6px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.35);background:#0b2a55}
+.hero-photo{position:relative;margin:0;justify-self:center;max-width:560px;width:100%}
+.hero-photo img{width:100%;height:auto;max-height:none;aspect-ratio:949/542;object-fit:contain;border-radius:22px;border:6px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.35);background:#0b2a55}
 .hero-photo figcaption{position:absolute;left:-1rem;bottom:1.4rem;background:#fff;color:#0c1d3a;border-radius:16px;padding:.7rem 1rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;font-size:.82rem}
 .hero-photo figcaption b{font-size:.95rem}
 .hero-trust{margin:1.4rem 0 .6rem;font-size:.92rem;opacity:.92}.hero-trust span{white-space:nowrap;margin-right:.5rem}
@@ -620,6 +627,12 @@ footer .foot p{margin:0;opacity:.8;font-size:.9rem}footer .copy{grid-column:1/-1
 /* smaller WhatsApp button, clear of content */
 .wa-float{padding:.7rem;border-radius:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px))}
 .wa-float span:not([aria-hidden]),.wa-float .wa-label{display:none}
+
+/* reviews & results (filled from /api/reviews/public; hidden until there is at least one) */
+.results{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 1.4rem}.results span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;font-weight:600}
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.rv{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.3rem;display:grid;gap:.6rem;align-content:start}
+.rv .st{color:#f59e0b;letter-spacing:.1em}.rv p{margin:0}.rv small{color:var(--muted);font-weight:600}
 </style>
 <link rel="stylesheet" href="/site.css">
 <dialog class="cur" id="cur" aria-labelledby="cur-title">
@@ -931,6 +944,15 @@ footer .foot p{margin:0;opacity:.8;font-size:.9rem}footer .copy{grid-column:1/-1
 /* Mobile menu, and the visitor's time zone for the trial form. */
 (function(){var b=document.getElementById("menu-btn"),n=document.getElementById("main-nav");if(b&&n){b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o);b.textContent=o?"✕":"☰";});n.addEventListener("click",function(e){if(e.target.tagName==="A"&&n.classList.contains("open")){n.classList.remove("open");b.setAttribute("aria-expanded","false");b.textContent="☰";}});}
 var tz=document.querySelector('#trial-booking input[name="timezone"]');try{if(tz&&!tz.value)tz.value=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(e){}})();
+</script>
+<script>
+/* Reviews & results from parents who agreed to be shown. */
+fetch("/api/reviews/public").then(function(r){return r.ok?r.json():{reviews:[]}}).then(function(d){
+  var list=d.reviews||[];if(!list.length)return;var e=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  document.getElementById("rv-results").innerHTML=list.filter(function(r){return r.result}).map(function(r){return "<span>🏆 "+e(r.result)+"</span>"}).join("");
+  document.getElementById("rv-list").innerHTML=list.map(function(r){return '<figure class="rv"><span class="st">'+"★★★★★".slice(0,r.rating)+'</span><p>“'+e(r.comment)+'”</p><small>— '+e(r.name)+"</small></figure>"}).join("");
+  document.getElementById("reviews-results").hidden=false;
+}).catch(function(){});
 </script>
 </body>
 </html>
