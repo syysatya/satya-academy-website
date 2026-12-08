@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoice | Satya Academy</title><meta name="robots" content="noindex"><link rel="icon" href="/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* A quiet, printable invoice: white paper, one accent colour, lots of space. */
+  :root{--ink:#14213d;--muted:#6b7280;--line:#e5e7eb;--accent:#1d4ed8}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f7f9;color:var(--ink);font:400 15px/1.6 Figtree,system-ui,sans-serif}
+  .bar{max-width:760px;margin:1.2rem auto 0;padding:0 1rem;display:flex;justify-content:space-between;gap:1rem}
+  .bar a,.bar button{font:inherit;color:var(--accent);background:none;border:0;cursor:pointer;padding:0;text-decoration:none}
+  .paper{max-width:760px;margin:1rem auto 3rem;background:#fff;border-radius:14px;padding:3rem 3.2rem;box-shadow:0 1px 3px rgba(20,33,61,.06)}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;flex-wrap:wrap}
+  .brand{display:flex;gap:.7rem;align-items:center}.brand img{width:38px;height:38px;border-radius:9px}
+  .brand b{font-weight:600;font-size:1.05rem;display:block}.small{font-size:.82rem;color:var(--muted)}
+  .right{text-align:right}.right .k{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  h1{font-weight:500;font-size:1.6rem;margin:2.6rem 0 .3rem}
+  .to{color:var(--muted);margin:0 0 2rem}
+  table{width:100%;border-collapse:collapse}
+  th{font-weight:500;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 0 .6rem;border-bottom:1px solid var(--line)}
+  td{padding:.75rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .num{text-align:right;white-space:nowrap}.tag{font-size:.78rem;color:var(--muted)}
+  .total{display:flex;justify-content:flex-end;align-items:baseline;gap:1.5rem;margin-top:1.4rem}
+  .total span{color:var(--muted)}.total b{font-weight:600;font-size:1.7rem}
+  .status{display:inline-block;margin-top:.4rem;font-size:.8rem;padding:.15rem .6rem;border-radius:99px;background:#eef2ff;color:var(--accent)}
+  .status.paid{background:#ecfdf3;color:#067647}
+  .pay{margin-top:2.6rem;padding-top:1.4rem;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem 2rem}
+  .pay .k{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .pay div div{white-space:pre-line}
+  .btnlink{display:inline-block;margin-top:.2rem;padding:.35rem .9rem;border-radius:99px;background:var(--accent);color:#fff;text-decoration:none;font-size:.88rem}
+  .thanks{margin-top:2.6rem;color:var(--muted);font-size:.92rem}
+  .note{color:var(--muted);font-size:.9rem;margin:.9rem 0 0}
+  @media (max-width:600px){.paper{padding:1.6rem 1.2rem;border-radius:0}.right{text-align:left}}
+  @media print{body{background:#fff}.bar{display:none}.paper{box-shadow:none;margin:0;padding:0;max-width:none}}
+</style></head>
+<body>
+<div class="bar"><a href="#" id="back">← Back</a><button type="button" onclick="print()">Print / Save as PDF</button></div>
+<main class="paper" id="inv"><p class="small">Loading…</p></main>
+<script>
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const id = Number(new URLSearchParams(location.search).get("id"));
+async function get(path) { const r = await fetch(path, { credentials: "same-origin" }); if (!r.ok) throw r.status; return r.json(); }
+(async () => {
+  let inv, teacher = false;
+  try { inv = (await get("/api/admin/invoices/" + id)).invoice; teacher = true; }
+  catch (e) { try { inv = (await get("/api/parent/invoices/" + id)).invoice; } catch (e2) { location.href = "/login"; return; } }
+  document.getElementById("back").href = teacher ? "/teacher" : "/parent";
+  const s = inv.settings || {}, cur = inv.currency;
+  const fmt = (n) => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur, maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
+  const [y, m] = inv.month.split("-").map(Number), monthName = new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  const day = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const first = String(inv.studentName || "").split(" ")[0];
+  const hourly = inv.billingType === "hourly";
+  const rows = inv.lines.map((l) => hourly
+    ? `<tr><td>${esc(day(l.date))}</td><td>${esc(l.label)}${l.tag ? `<div class="tag">${esc(l.tag)}</div>` : ""}</td><td class="num">${esc(l.qty)} h</td><td class="num">${esc(fmt(l.amount))}</td></tr>`
+    : `<tr><td colspan="3">${esc(l.label)} · ${esc(monthName)}</td><td class="num">${esc(fmt(l.amount))}</td></tr>`).join("")
+    + inv.adjustments.map((a) => `<tr><td colspan="3">${esc(a.label)}</td><td class="num">${esc(fmt(a.amount))}</td></tr>`).join("");
+  const pay = [["UPI", s.upi], ["Bank transfer", s.bank], ["PayPal", s.paypal]].filter(([, v]) => v)
+    .map(([k, v]) => `<div><div class="k">${k}</div><div>${esc(v)}</div></div>`).join("")
+    + (s.razorpay ? `<div><div class="k">Pay online</div><a class="btnlink" href="${esc(s.razorpay)}" target="_blank" rel="noopener">Pay with Razorpay</a></div>` : "");
+  document.getElementById("inv").innerHTML = `
+    <div class="top"><div class="brand"><img src="/logo.webp" alt=""><div><b>${esc(s.academy || "Satya Academy")}</b><div class="small" style="white-space:pre-line">${esc(s.address || "")}</div></div></div>
+      <div class="right"><div class="k">Invoice</div><div>${esc(inv.number)}</div><span class="status ${inv.status === "paid" ? "paid" : ""}">${inv.status === "paid" ? "Paid · thank you" : inv.status === "draft" ? "Draft" : "Due"}</span></div></div>
+    <h1>${esc(monthName)}</h1>
+    <p class="to">For ${esc(inv.parentName ? inv.parentName + ", parent of " : "")}${esc(inv.studentName)}</p>
+    <table><thead><tr>${hourly ? "<th>Date</th><th>Class</th><th class='num'>Time</th>" : "<th colspan='3'>Description</th>"}<th class="num">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+    ${inv.note ? `<p class="note">${esc(inv.note)}</p>` : ""}
+    <div class="total"><span>Total</span><b>${esc(fmt(inv.total))}</b></div>
+    ${pay && inv.status !== "paid" ? `<div class="pay">${pay}</div>` : ""}
+    <p class="thanks">Thank you for being part of ${esc(first)}'s learning journey.${s.footer ? "<br>" + esc(s.footer) : ""}</p>`;
+  document.title = `${inv.number} · ${monthName} | Satya Academy`;
+})();
+</script>
+</body></html>

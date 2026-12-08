@@ -13,6 +13,7 @@
 <script src="/teacher-practice.js"></script>
 <script src="/teacher-builder.js"></script>
 <script src="/teacher-classes.js"></script>
+<script src="/teacher-billing.js"></script>
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
 <script>
@@ -29,7 +30,8 @@ async function render() {
     <button role="tab" aria-selected="${tab === "courses"}" data-tab="courses">Courses</button>
     <button role="tab" aria-selected="${tab === "curriculum"}" data-tab="curriculum">Curriculum</button>
     <button role="tab" aria-selected="${tab === "marking"}" data-tab="marking">Homework to mark${pending ? `<span class="badge">${pending}</span>` : ""}</button>
-    <button role="tab" aria-selected="${tab === "practice"}" data-tab="practice">Practice</button></div><div id="view"></div>`;
+    <button role="tab" aria-selected="${tab === "practice"}" data-tab="practice">Practice</button>
+    <button role="tab" aria-selected="${tab === "billing"}" data-tab="billing">Billing</button></div><div id="view"></div>`;
   main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
   edKeys = null;
   if (quizLesson) await viewQuizEditor(quizLesson);
@@ -38,6 +40,7 @@ async function render() {
   else if (tab === "curriculum") await (curriculumCourse ? viewCurriculumCourse(curriculumCourse) : viewCurriculum());
   else if (tab === "practice") await viewPractice();
   else if (tab === "classes") await viewClasses();
+  else if (tab === "billing") await viewBilling();
   else await viewMarking();
 }
 async function guarded(button, fn) {
