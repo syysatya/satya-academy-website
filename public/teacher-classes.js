@@ -1,7 +1,7 @@
 // Teacher dashboard → Classes tab: connect Google Calendar, link calendars to students, mark no-shows.
 // The class times come from Google Calendar through a small Google Apps Script (CLASS_SYNC_SCRIPT below).
 
-const CLASS_SYNC_SCRIPT = `// Satya Academy – Google Calendar sync (version 2).
+const CLASS_SYNC_SCRIPT = `// Satya Academy – Google Calendar sync (version 3).
 // Every 15 minutes, after you run "setup" once:
 //  - sends the classes of the calendars you linked to students in the teacher dashboard to your website
 //  - sends your busy times (start and end only, no titles) so students only see free times when they ask to change a class
@@ -31,7 +31,7 @@ function syncClasses() {
     pageToken = list.nextPageToken || "";
   } while (pageToken);
 
-  var plan = post_("/api/calendar-sync/calendars", { calendars: calendars, version: 2 });
+  var plan = post_("/api/calendar-sync/calendars", { calendars: calendars, version: 3 });
   var availability = plan.availability || [];
 
   // 1. Carry out class changes you approved.
@@ -53,13 +53,14 @@ function syncClasses() {
     do {
       var r = gcal_("calendars/" + encodeURIComponent(id) + "/events?singleEvents=true&showDeleted=true&maxResults=2500" +
         "&timeMin=" + encodeURIComponent(plan.from) + "&timeMax=" + encodeURIComponent(plan.to) +
-        "&fields=" + encodeURIComponent("nextPageToken,items(id,status,summary,start,end,originalStartTime)") +
+        "&fields=" + encodeURIComponent("nextPageToken,items(id,status,summary,start,end,originalStartTime,recurringEventId,updated)") +
         (pt ? "&pageToken=" + encodeURIComponent(pt) : ""));
       (r.items || []).forEach(function (e) {
         events.push({
           id: e.id, status: e.status, title: e.summary || "",
           start: (e.start && e.start.dateTime) || "", end: (e.end && e.end.dateTime) || "",
-          originalStart: (e.originalStartTime && e.originalStartTime.dateTime) || ""
+          originalStart: (e.originalStartTime && e.originalStartTime.dateTime) || "",
+          recurringEventId: e.recurringEventId || "", updated: e.updated || ""
         });
       });
       pt = r.nextPageToken || "";
@@ -151,7 +152,7 @@ const CLASS_SYNC_MANIFEST = `{
   ]
 }`;
 
-const CL = { student: "", back: 14, ahead: 7, editing: null, script: null, hoursOpen: false };
+const CL = { student: "", month: "", back: 14, ahead: 7, editing: null, script: null, hoursOpen: false };
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const minText = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const rangesText = (ranges) => (ranges || []).map(([a, b]) => minText(a) + "-" + minText(b)).join(", ");
@@ -227,11 +228,42 @@ function suggestStudents(cal, students) {
   return students.filter((s) => { const f = String(s.displayName).toLowerCase().split(/\s+/)[0]; return f.length >= 3 && words.includes(f); });
 }
 
+// ---------- Monthly summary (months in your own time zone) ----------
+function monthOf(iso) { const d = new Date(iso); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+function monthLabel(k) { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }); }
+function monthShift(k, n) { const [y, m] = k.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+function tally(list) {
+  const t = { taken: 0, cancelled: 0, noshow: 0, ahead: 0 };
+  list.forEach((c) => { if (c.status === "completed") t.taken++; else if (c.status === "cancelled") t.cancelled++; else if (c.status === "expired") t.noshow++; else t.ahead++; });
+  t.total = t.taken + t.cancelled + t.noshow + t.ahead;
+  return t;
+}
+function monthlyCard(stats) {
+  if (!stats) return "";
+  const now = monthOf(new Date().toISOString()), month = CL.month || now;
+  const months = []; for (let i = 1; i >= -5; i--) months.push(monthShift(now, i));
+  const inMonth = stats.classes.filter((c) => monthOf(c.startAt) === month), t = tally(inMonth);
+  const rate = t.taken + t.noshow ? Math.round((100 * t.taken) / (t.taken + t.noshow)) + "%" : "–";
+  const row = (label, x) => `<tr><td>${label}</td><td><b>${x.taken}</b></td><td>${x.cancelled}</td><td>${x.noshow}</td><td>${x.ahead}</td><td>${x.total}</td></tr>`;
+  const head = `<thead><tr><th></th><th>Taken</th><th>Cancelled</th><th>No-show</th><th>Still to come</th><th>Scheduled</th></tr></thead>`;
+  const byStudent = new Map();
+  inMonth.forEach((c) => { if (!byStudent.has(c.studentName)) byStudent.set(c.studentName, []); byStudent.get(c.studentName).push(c); });
+  const names = [...byStudent.keys()].sort((a, b) => String(a).localeCompare(String(b)));
+  const trend = months.slice(1).map((k) => row(esc(monthLabel(k)), tally(stats.classes.filter((c) => monthOf(c.startAt) === k)))).join("");
+  return `<div class="card tablewrap"><h2 style="margin-top:0">Monthly summary</h2>
+    <div class="row"><div><label for="cl-month">Month</label><select id="cl-month">${months.map((k) => `<option value="${k}" ${k === month ? "selected" : ""}>${esc(monthLabel(k))}</option>`).join("")}</select></div></div>
+    <div class="card statstrip" style="margin:.8rem 0"><div><b>${t.taken}</b><span>Classes taken</span></div><div><b>${t.cancelled}</b><span>Cancelled</span></div><div><b>${t.noshow}</b><span>No-shows</span></div><div><b>${t.ahead}</b><span>Still to come</span></div><div><b>${rate}</b><span>Attendance</span></div></div>
+    ${!CL.student && names.length ? `<table>${head.replace("<th></th>", "<th>Student</th>")}<tbody>${names.map((n) => row(esc(n), tally(byStudent.get(n)))).join("")}</tbody></table>` : ""}
+    <details style="margin-top:.8rem"><summary>Last 6 months${CL.student ? "" : " (all students)"}</summary><table>${head.replace("<th></th>", "<th>Month</th>")}<tbody>${trend}</tbody></table></details>
+    <p class="hint"><b>Taken</b>: the class time has passed and it is not marked No-show or Cancelled. <b>Cancelled</b>: one class deleted in Google Calendar from a series that continues, a title with "cancel", or marked Cancelled. Deleting a whole series (student left) or "this and following events" (schedule change) is <b>not</b> counted as cancelled: classes before the deletion count as taken, later ones disappear. <b>No-show</b>: the student did not join and did not tell you at least 24 hours before. <b>Attendance</b> = taken ÷ (taken + no-shows).</p></div>`;
+}
+
 async function viewClasses() {
-  const [ov, list, rs] = await Promise.all([
+  const [ov, list, rs, stats] = await Promise.all([
     api("/api/admin/classes/overview"),
     api(`/api/admin/classes?back=${CL.back}&ahead=${CL.ahead}${CL.student ? "&student=" + CL.student : ""}`),
     api("/api/admin/reschedule").catch(() => null),
+    api("/api/admin/classes/stats" + (CL.student ? "?student=" + CL.student : "")).catch(() => null),
   ]);
   const byId = new Map(ov.students.map((s) => [s.id, s]));
   const active = ov.calendars.filter((c) => !c.ignored), ignored = ov.calendars.filter((c) => c.ignored);
@@ -279,9 +311,9 @@ async function viewClasses() {
   list.classes.forEach((c) => { if (!c.hidden) counts[c.status]++; });
   const markBtns = (c) => {
     const past = c.status !== "upcoming";
-    const b = (mark, label, cls) => `<button class="btn small ${c.mark === mark ? "" : "secondary"} ${cls || ""}" type="button" data-mark="${mark}" data-sess="${c.id}" data-uid="${c.studentId}" aria-pressed="${c.mark === mark}">${label}</button>`;
+    const b = (mark, label, cls, tip) => `<button class="btn small ${c.mark === mark ? "" : "secondary"} ${cls || ""}" type="button"${tip ? ` title="${tip}"` : ""} data-mark="${mark}" data-sess="${c.id}" data-uid="${c.studentId}" aria-pressed="${c.mark === mark}">${label}</button>`;
     if (c.hidden) return `<button class="btn small secondary" type="button" data-hide="${c.id}" data-on="0">Show again</button>`;
-    return `<div class="actions" style="margin:0">${past ? b("present", "Present") + b("no_show", "No-show") : ""}${b("cancelled", "Cancelled")}${c.mark ? b("", "Clear") : ""}<button class="btn small danger" type="button" data-hide="${c.id}" data-on="1" title="Created by mistake: remove it from every student's dashboard">Hide</button></div>`;
+    return `<div class="actions" style="margin:0">${past ? b("present", "Present") + b("no_show", "No-show", "", "Did not join and did not tell you 24 hours before") : ""}${b("cancelled", "Cancelled")}${c.mark ? b("", "Clear") : ""}<button class="btn small danger" type="button" data-hide="${c.id}" data-on="1" title="Created by mistake: remove it from every student's dashboard">Hide</button></div>`;
   };
 
   $("#view").innerHTML = `<h1>Classes</h1>
@@ -297,11 +329,12 @@ async function viewClasses() {
     ${active.length ? `<table><thead><tr><th>Google calendar</th><th>Students</th><th title="Can students move a class onto this calendar's events?">Blocks class changes</th><th></th></tr></thead><tbody>${active.map(calRow).join("")}</tbody></table>` : '<p class="muted">No calendars yet. They appear after the script runs for the first time.</p>'}
     ${ignored.length ? `<details style="margin-top:.8rem"><summary>Ignored calendars (${ignored.length})</summary><table><tbody>${ignored.map(calRow).join("")}</tbody></table></details>` : ""}</div>
 
+  ${monthlyCard(stats)}
   <div class="card tablewrap"><h2 style="margin-top:0">Classes and attendance</h2>
     <div class="row"><div><label for="cl-stu">Student</label><select id="cl-stu"><option value="">All students</option>${ov.students.map((s) => `<option value="${s.id}" ${String(s.id) === CL.student ? "selected" : ""}>${esc(s.displayName)}</option>`).join("")}</select></div>
     <div><label for="cl-back">Show past</label><select id="cl-back">${[7, 14, 30, 90, 180].map((n) => `<option value="${n}" ${n === CL.back ? "selected" : ""}>${n} days</option>`).join("")}</select></div>
     <div><label for="cl-ahead">Show coming</label><select id="cl-ahead">${[1, 7, 14, 30, 60, 90, 180].map((n) => `<option value="${n}" ${n === CL.ahead ? "selected" : ""}>${n} days</option>`).join("")}</select></div></div>
-    <p class="hint">A past class counts as <b>Completed</b> unless you mark it <b>No-show</b> (shown to the student as Expired) or <b>Cancelled</b>. Deleting one class of a repeating series in Google Calendar shows it as Cancelled; deleting a one-time event removes it. <b>Hide</b> removes a class created by mistake from the students' dashboards.</p>
+    <p class="hint">A past class counts as <b>Completed</b> unless you mark it <b>No-show</b> (the student did not join and did not tell you 24 hours before; shown to the student as Expired) or <b>Cancelled</b> (the student told you in time, or you cancelled). Deleting one class of a repeating series in Google Calendar shows it as Cancelled. Deleting the whole series or "this and following" does not: those classes simply stop. Deleting a one-time event removes it. <b>Hide</b> removes a class created by mistake from the students' dashboards.</p>
     <p>${classChip("upcoming")} ${counts.upcoming + counts.live} &nbsp; ${classChip("completed")} ${counts.completed} &nbsp; ${classChip("cancelled")} ${counts.cancelled} &nbsp; ${classChip("expired")} ${counts.expired}</p>
     ${list.classes.length ? `<table><thead><tr><th>When (your time)</th><th>Student</th><th>Class</th><th>Status</th><th>Mark</th></tr></thead><tbody>
     ${list.classes.map((c) => `<tr><td style="white-space:nowrap">${esc(classWhen(c))}${c.rescheduledFrom ? `<div class="hint">Moved from ${esc(classWhen({ startAt: c.rescheduledFrom, endAt: c.rescheduledFrom }).split(" – ")[0])}</div>` : ""}</td>
@@ -365,6 +398,8 @@ async function viewClasses() {
     await api("/api/admin/reschedule/hours", { json: { hours: { tz: $("#cl-tz").value.trim() || "Asia/Kolkata", days } } });
     toast("Teaching hours saved"); await viewClasses();
   }); });
+  const monthSel = $("#cl-month");
+  if (monthSel) monthSel.addEventListener("change", (e) => { CL.month = e.target.value; viewClasses(); });
   $("#cl-stu").addEventListener("change", (e) => { CL.student = e.target.value; viewClasses(); });
   $("#cl-back").addEventListener("change", (e) => { CL.back = Number(e.target.value); viewClasses(); });
   $("#cl-ahead").addEventListener("change", (e) => { CL.ahead = Number(e.target.value); viewClasses(); });
