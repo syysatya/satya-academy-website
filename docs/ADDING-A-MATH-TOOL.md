@@ -70,6 +70,11 @@ sees the tool of the person in control change live. To add rooms to a tool:
    Leave out personal settings (like the equation editor on/off) from the state.
 3. See the Graphing Calculator and Slope Fields pages for working examples.
 
+## Scratchpad
+
+Every tool page ends with `<script src="/tools/lib/scratchpad.js" defer></script>` (already in `docs/tool-template.html`).
+It adds the "Scratchpad" button for rough work. Nothing is saved.
+
 ## Planned tools ("Coming next")
 
 A tool with `"soon": true` and no `url` is listed under "Coming next" on the hub and its subject page,
