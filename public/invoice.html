@@ -58,6 +58,11 @@ async function get(path) { const r = await fetch(path, { credentials: "same-orig
     : inv.lines.filter((l) => !l.included).map((l) => `<tr><td colspan="3">${esc(l.label)} · ${esc(monthName)}</td><td class="num">${esc(fmt(l.amount))}</td></tr>`)
       .concat(included.length ? [`<tr><td colspan="4" class="tag" style="padding-top:1.4rem">Classes this month (${included.length})</td></tr>`] : [], included.map(classRow))).join("")
     + inv.adjustments.map((a) => `<tr><td colspan="3">${esc(a.label)}</td><td class="num">${esc(fmt(a.amount))}</td></tr>`).join("");
+  // Count of classes on the invoice: "5 classes · 5 hours" (+ how many were missed / make-ups / extra).
+  const cls = inv.lines.filter((l) => l.date), hrs = Math.round(cls.reduce((s, l) => s + Number(l.qty || 0), 0) * 100) / 100;
+  const extra = ["Missed (no-show)", "Make-up", "Extra class"].map((t) => [t, cls.filter((l) => l.tag === t).length]).filter(([, n]) => n)
+    .map(([t, n]) => `${n} ${t === "Missed (no-show)" ? "missed" : t === "Make-up" ? "make-up" + (n === 1 ? "" : "s") : "extra"}`);
+  const count = cls.length ? `<b>${cls.length} class${cls.length === 1 ? "" : "es"}</b> · ${hrs} hour${hrs === 1 ? "" : "s"}${extra.length ? " (" + extra.join(", ") + ")" : ""}` : "";
   const pay = [["UPI", s.upi], ["Bank transfer", s.bank], ["PayPal", s.paypal]].filter(([, v]) => v)
     .map(([k, v]) => `<div><div class="k">${k}</div><div>${esc(v)}</div></div>`).join("")
     + (s.razorpay ? `<div><div class="k">Pay online</div><a class="btnlink" href="${esc(s.razorpay)}" target="_blank" rel="noopener">Pay with Razorpay</a></div>` : "");
@@ -67,7 +72,7 @@ async function get(path) { const r = await fetch(path, { credentials: "same-orig
     <h1>${esc(monthName)}</h1>
     <p class="to">For ${esc(inv.parentName ? inv.parentName + ", parent of " : "")}${esc(inv.studentName)}</p>
     <table><thead><tr>${hourly ? "<th>Date</th><th>Class</th><th class='num'>Time</th>" : "<th colspan='3'>Description</th>"}<th class="num">Amount</th></tr></thead><tbody>${rows}</tbody></table>
-    ${inv.note ? `<p class="note">${esc(inv.note)}</p>` : ""}
+    ${count ? `<p class="note">${count}</p>` : ""}${inv.note ? `<p class="note">${esc(inv.note)}</p>` : ""}
     <div class="total"><span>Total</span><b>${esc(fmt(inv.total))}</b></div>
     ${pay && inv.status !== "paid" ? `<div class="pay">${pay}</div>` : ""}
     <p class="thanks">Thank you for being part of ${esc(first)}'s learning journey.${s.footer ? "<br>" + esc(s.footer) : ""}</p>`;
