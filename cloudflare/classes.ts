@@ -137,7 +137,7 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
     if (events.length > MAX_EVENTS) return fail("Too many events in one request.", 413);
     // Only write what changed: compare each event with the row already stored. Rewriting every class on
     // every 15-minute run used ~12,000 D1 rows written per hour and hit the free daily limit.
-    const { results: existingRows } = await db.prepare(`SELECT event_id, title, start_at, end_at, original_start_at, gcal_status
+    const { results: existingRows } = await db.prepare(`SELECT event_id, title, start_at, end_at, original_start_at, gcal_status, meet_url
       FROM class_sessions WHERE calendar_id = ?`).bind(calendarId).all<Row>();
     const existing = new Map<string, Row>();
     for (const r of existingRows) existing.set(String(r.event_id), r);
@@ -154,6 +154,7 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
       let title = text(e.title, 200);
       const original = isoUtc(e.originalStart);
       let start = isoUtc(e.start), end = isoUtc(e.end);
+      const meet = meetLink(e.meetUrl);
       const old = existing.get(eventId);
       if (status === "cancelled") {
         seen.add(eventId);
@@ -191,11 +192,11 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
       seen.add(eventId);
       saved++;
       if (old && old.gcal_status === "confirmed" && String(old.title) === title && String(old.start_at) === start
-        && String(old.end_at) === end && String(old.original_start_at ?? "") === original) continue;
-      stmts.push(db.prepare(`INSERT INTO class_sessions (calendar_id, event_id, title, start_at, end_at, original_start_at, gcal_status)
-        VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'confirmed')
-        ON CONFLICT (calendar_id, event_id) DO UPDATE SET title = ?3, start_at = ?4, end_at = ?5, original_start_at = ?6, gcal_status = 'confirmed', updated_at = datetime('now')`)
-        .bind(calendarId, eventId, title, start, end, original));
+        && String(old.end_at) === end && String(old.original_start_at ?? "") === original && String(old.meet_url ?? "") === meet) continue;
+      stmts.push(db.prepare(`INSERT INTO class_sessions (calendar_id, event_id, title, start_at, end_at, original_start_at, gcal_status, meet_url)
+        VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'confirmed', ?7)
+        ON CONFLICT (calendar_id, event_id) DO UPDATE SET title = ?3, start_at = ?4, end_at = ?5, original_start_at = ?6, gcal_status = 'confirmed', meet_url = ?7, updated_at = datetime('now')`)
+        .bind(calendarId, eventId, title, start, end, original, meet));
     }
     // Classes in this date range that Google no longer has at all are hidden (not shown as cancelled),
     // except finished classes of a repeating series: Google drops a deleted series after a while, but they happened.
@@ -216,15 +217,27 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
 }
 
 // ================= Student =================
+// Only https video-call links (Google Meet, Zoom, Teams) are kept.
+export function meetLink(v: unknown): string {
+  const s = typeof v === "string" ? v.trim() : "";
+  return /^https:\/\/(meet\.google\.com|([\w-]+\.)?zoom\.us|teams\.microsoft\.com)\/[^\s"'<>]{1,300}$/.test(s) ? s : "";
+}
+
 async function studentClasses(env: Env, userId: number): Promise<Response> {
   const now = Date.now(), nowIso = new Date(now).toISOString();
-  const { results } = await env.DB.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, a.mark, cs.name AS calendar_name
+  const { results } = await env.DB.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, s.meet_url, a.mark, cs.name AS calendar_name
       FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
       JOIN class_sessions s ON s.calendar_id = st.calendar_id AND s.gcal_status <> 'removed' AND s.hidden = 0
       LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = st.user_id
      WHERE st.user_id = ?1 AND s.start_at >= ?2 AND s.start_at < ?3 ORDER BY s.start_at`)
     .bind(userId, new Date(now - 180 * DAY).toISOString(), new Date(now + 180 * DAY).toISOString()).all<Row>();
-  const classes = results.map((r) => shape(r, nowIso));
+  // The join link is only sent for classes starting within a day that have not ended (the page shows Join 15 minutes before).
+  const soon = new Date(now + DAY).toISOString();
+  const classes = results.map((r) => {
+    const c = shape(r, nowIso) as Row;
+    const joinable = r.gcal_status === "confirmed" && String(r.start_at) <= soon && String(r.end_at) > nowIso && r.meet_url;
+    return joinable ? { ...c, meetUrl: r.meet_url } : c;
+  });
   return json({ classes, lastSyncAt: await getSetting(env.DB, LAST_SYNC_SETTING), now: nowIso });
 }
 

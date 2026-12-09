@@ -55,14 +55,15 @@ function syncClasses() {
     do {
       var r = gcal_("calendars/" + encodeURIComponent(id) + "/events?singleEvents=true&showDeleted=true&maxResults=2500" +
         "&timeMin=" + encodeURIComponent(plan.from) + "&timeMax=" + encodeURIComponent(plan.to) +
-        "&fields=" + encodeURIComponent("nextPageToken,items(id,status,summary,start,end,originalStartTime,recurringEventId,updated)") +
+        "&fields=" + encodeURIComponent("nextPageToken,items(id,status,summary,start,end,originalStartTime,recurringEventId,updated,hangoutLink,conferenceData(entryPoints(entryPointType,uri)))") +
         (pt ? "&pageToken=" + encodeURIComponent(pt) : ""));
       (r.items || []).forEach(function (e) {
         events.push({
           id: e.id, status: e.status, title: e.summary || "",
           start: (e.start && e.start.dateTime) || "", end: (e.end && e.end.dateTime) || "",
           originalStart: (e.originalStartTime && e.originalStartTime.dateTime) || "",
-          recurringEventId: e.recurringEventId || "", updated: e.updated || ""
+          recurringEventId: e.recurringEventId || "", updated: e.updated || "",
+          meetUrl: e.hangoutLink || (((e.conferenceData || {}).entryPoints || []).filter(function (x) { return x.entryPointType === "video"; })[0] || {}).uri || ""
         });
       });
       pt = r.nextPageToken || "";
