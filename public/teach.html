@@ -25,12 +25,25 @@
 .tc-list .row{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;padding:.6rem 0;border-top:1px solid var(--line)}
 .tc-list .row:first-child{border-top:0}
 .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.tc-pend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem 0}
+.tc-pend a{display:block;border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem;background:var(--surface);color:var(--ink);text-decoration:none}
+.tc-pend a b{font-size:1.5rem;display:block}.tc-pend a.warn{border-color:var(--bad)}.tc-pend a.warn b{color:var(--bad)}
+.tc-pend a[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.gl-skills{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:.4rem .8rem;background:var(--surface)}
+.gl-skills label{display:flex;gap:.55rem;align-items:flex-start;font-weight:400;margin:.15rem 0;cursor:pointer}
+.gl-skills input{width:auto;flex:none;margin:.25rem 0 0}
+.gl-unit{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin:.7rem 0 .2rem}
+.gl-kinds{display:flex;flex-wrap:wrap;gap:.4rem}
+.gl-kinds label{margin:0;cursor:pointer}.gl-kinds input{position:absolute;opacity:0}
+.gl-kinds span{display:inline-block;padding:.4rem .8rem;border:1px solid var(--line);border-radius:999px}
+.gl-kinds input:checked+span{background:var(--btn);color:#fff;border-color:transparent}
+.gl-kinds input:focus-visible+span{outline:3px solid var(--btn);outline-offset:2px}
 </style></head>
 <body>
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -59,13 +72,15 @@ async function start() {
   window.addEventListener("hashchange", route);
   await load(); route();
   setInterval(() => { if (!location.hash || location.hash === "#/") viewHome(); }, 30000); // Join buttons open on time
-  setInterval(async () => { await load(); route(); }, 5 * 60000);
+  setInterval(async () => { if (!/^#\/glimpse\/\d+/.test(location.hash)) { await load(); route(); } }, 5 * 60000);
 }
 async function load() { try { S.classes = (await api("/api/teach/classes")).classes; } catch (e) { toast(e.message, true); } }
 function route() {
   const h = location.hash || "#/";
-  document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === (h.startsWith("#/classes") ? "classes" : "home")));
-  if (h.startsWith("#/classes")) viewClasses(); else viewHome();
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/glimpse") ? "glimpse" : "home";
+  document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
+  const m = h.match(/^#\/glimpse\/(\d+)$/);
+  if (m) viewGlimpse(Number(m[1])); else if (nav === "classes") viewClasses(); else if (nav === "glimpse") viewGlimpseList(); else viewHome();
 }
 
 function passwordView() {
@@ -96,7 +111,7 @@ function card(c) {
       ${c.meetUrl ? `<a class="btn small" href="${esc(c.meetUrl)}" target="_blank" rel="noopener noreferrer" ${canJoin ? "" : 'aria-disabled="true" title="Opens 15 minutes before class"'}>Join class ↗</a>` : '<span class="muted" style="font-size:.85rem">No Meet link in the calendar</span>'}
       <a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Class board ↗</a>
     </div></div>
-    <div class="tc-sec"><h3>Wrap up</h3><div class="row"><button class="btn secondary small" type="button" disabled title="Class logs come in the next update">＋ Add glimpse</button></div></div>
+    <div class="tc-sec"><h3>Wrap up</h3><div class="row">${c.status === "live" ? `<a class="btn secondary small" href="#/glimpse/${c.id}">＋ Add glimpse</a>` : '<span class="muted" style="font-size:.85rem">Write the glimpse after class</span>'}</div></div>
   </article>`;
 }
 function viewHome() {
@@ -107,6 +122,7 @@ function viewHome() {
   const done = cls.filter((c) => c.status === "completed" && Date.parse(c.startAt) >= month.getTime()).length;
   const students = new Set(cls.map((c) => c.students).filter(Boolean)).size;
   $("#main").innerHTML = `<div class="greet"><div><h1>Welcome, ${esc(S.t.name)}</h1><p>Your classes at a glance.</p></div></div>
+    ${pendingStrip()}
     <div class="tc-stats"><div><b>${week}</b><span>Classes in the next 7 days</span></div><div><b>${done}</b><span>Completed this month</span></div><div><b>${students}</b><span>Students</span></div></div>
     <div class="sectionhead"><h2>Upcoming classes <span class="chip">${next.length}</span></h2><a href="#/classes">All classes →</a></div>
     ${next.length ? `<div class="tc-grid">${next.map(card).join("")}</div>` : '<div class="card empty"><h3>No upcoming classes</h3><p>Classes in your calendars appear here.</p></div>'}`;
@@ -121,9 +137,75 @@ function viewClasses() {
     <div class="linkrow" role="tablist">${tabs.map(([k, l]) => `<button class="btn ${S.filter === k ? "" : "secondary"} small" type="button" data-f="${k}">${l} (${S.classes.filter((c) => (k === "upcoming" ? c.status === "upcoming" || c.status === "live" : c.status === k)).length})</button>`).join("")}</div>
     <div class="card tc-list" style="margin-top:1rem">${list.length ? list.map((c) => `<div class="row"><div style="flex:1 1 260px"><strong>${dt(c.startAt)} · ${tm(c.startAt)} – ${tm(c.endAt)}</strong>
       <div class="muted">${esc(c.students)} · ${esc(c.calendar)}${c.classNo ? " · Class " + c.classNo : ""}</div></div>${STATUS[c.status] || ""}
+      ${c.status === "completed" || c.status === "live" ? `<a class="btn ${c.hasLog ? "secondary" : ""} small" href="#/glimpse/${c.id}">${c.hasLog ? "Edit glimpse" : "Write glimpse"}</a>` : ""}
       ${c.status !== "cancelled" ? `<a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">${c.status === "completed" || c.status === "no_show" ? (c.hasBoard ? "View board" : "Board") : "Class board"}</a>` : ""}</div>`).join("")
       : '<p class="muted" style="margin:0">Nothing here in the last or next 30 days.</p>'}</div>`;
   document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { S.filter = b.dataset.f; viewClasses(); }));
+}
+// ---------- Glimpse (class logs) ----------
+const KIND = { topic: "Course topic", random: "Random topic", homework: "Homework help", doubts: "Doubt clearance", test: "Test", ptm: "Parent meeting (PTM)" };
+const dueGlimpses = () => S.classes.filter((c) => c.status === "completed" && !c.hasLog);
+const overdue = (c) => Date.now() - Date.parse(c.endAt) > 2 * DAY;
+function pendingStrip() {
+  const due = dueGlimpses(), late = due.filter(overdue).length;
+  return `<h2 style="margin:1.2rem 0 .2rem">My pending actions</h2><div class="tc-pend">
+    <a href="#/glimpse" class="${late ? "warn" : ""}"><b>${due.length}</b>Glimpse${late ? ` · ${late} overdue` : ""}</a>
+    <a aria-disabled="true" title="Class change requests: coming next"><b>–</b>Loop</a></div>`;
+}
+function viewGlimpseList() {
+  const due = dueGlimpses().slice().reverse(), done = S.classes.filter((c) => c.hasLog).slice().reverse().slice(0, 20);
+  const row = (c, btn) => `<div class="row"><div style="flex:1 1 260px"><strong>${dt(c.startAt)} · ${tm(c.startAt)}</strong><div class="muted">${esc(c.students)} · ${esc(c.calendar)}${c.classNo ? " · Class " + c.classNo : ""}</div></div>
+    ${btn ? (overdue(c) ? '<span class="chip bad">Overdue</span>' : '<span class="chip warn">Due in 2 days</span>') : '<span class="chip ok">Written</span>'}
+    <a class="btn ${btn ? "" : "secondary"} small" href="#/glimpse/${c.id}">${btn ? "Write glimpse" : "Edit"}</a></div>`;
+  $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Glimpse</h1></div><p class="muted">After each class, write a short glimpse within 2 days: what kind of class it was, topics covered, a summary, homework and notes. Students and parents see it (except your private note).</p>
+    <div class="card tc-list"><h2 style="margin-top:0">To write (${due.length})</h2>${due.length ? due.map((c) => row(c, true)).join("") : '<p class="muted" style="margin:0">All caught up. 🎉</p>'}</div>
+    <div class="card tc-list"><h2 style="margin-top:0">Recently written</h2>${done.length ? done.map((c) => row(c, false)).join("") : '<p class="muted" style="margin:0">None yet.</p>'}</div>`;
+}
+async function viewGlimpse(id) {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  let d; try { d = await api(`/api/teach/glimpse/${id}`); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p><a class="btn" href="#/glimpse">Back</a></div>`; return; }
+  const g = d.log || { kind: "topic", skillIds: [], topics: "", summary: "", homework: "", privateNote: "", score: null, maxScore: null, hasNotes: false };
+  const chosen = new Set(g.skillIds);
+  const course = (c) => { let unit = null; return c.skills.map((k) => { const head = k.unit !== unit ? `<div class="gl-unit">${esc((unit = k.unit) || "Other topics")}</div>` : "";
+    return head + `<label data-t="${esc((k.title + " " + k.subtopic + " " + k.unit).toLowerCase())}"><input type="checkbox" name="skill" value="${k.id}" ${chosen.has(k.id) ? "checked" : ""}><span>${esc(k.title)}${k.subtopic ? ` <span class="muted">· ${esc(k.subtopic)}</span>` : ""}</span></label>`; }).join(""); };
+  const s = d.session;
+  $("#main").innerHTML = `<p><a href="#/glimpse">← Glimpse</a></p><h1 style="margin:.2rem 0">Glimpse · ${esc(s.students)}</h1>
+  <p class="muted">${dt(s.startAt)} · ${tm(s.startAt)} – ${tm(s.endAt)} · ${esc(s.calendar)}${g.updatedAt ? ` · last saved ${esc(String(g.updatedAt).slice(0, 16))} UTC` : ""}</p>
+  <form id="gl" class="card" novalidate>
+    <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;margin-bottom:.4rem">What kind of class was it?</legend><div class="gl-kinds">
+      ${d.kinds.map((k) => `<label><input type="radio" name="kind" value="${k}" ${g.kind === k ? "checked" : ""}><span>${KIND[k]}</span></label>`).join("")}</div></fieldset>
+    <div id="testrow" style="display:flex;gap:1rem;margin-top:.8rem"><label>Score<input id="score" type="number" min="0" step="0.5" value="${g.score ?? ""}" style="width:110px"></label><label>Out of<input id="max" type="number" min="0" step="0.5" value="${g.maxScore ?? ""}" style="width:110px"></label></div>
+    <div id="topicrow" style="margin-top:1rem"><label for="find" style="font-weight:700">Topics covered</label>
+      ${d.courses.length ? `<input id="find" type="search" placeholder="Search topics…" style="margin:.3rem 0">
+        <div class="gl-skills">${d.courses.map((c) => (d.courses.length > 1 ? `<h3 style="margin:.5rem 0 0">${esc(c.title)}</h3>` : "") + course(c)).join("")}</div>
+        <p class="hint" id="nchosen"></p>` : '<p class="muted">This student is not enrolled in a course with topics yet. Type the topics below.</p>'}
+    </div>
+    <label>Other topics <span class="muted">(anything not in the list)</span><input id="topics" maxlength="500" value="${esc(g.topics || "")}"></label>
+    <label>Summary <span class="muted">(students and parents see this)</span><textarea id="summary" rows="4" maxlength="3000" required placeholder="What we did, how the student did, what to work on next.">${esc(g.summary || "")}</textarea></label>
+    <label>Homework given<textarea id="hw" rows="2" maxlength="2000" placeholder="e.g. Worksheet 3, questions 1–10">${esc(g.homework || "")}</textarea></label>
+    <label>Class notes <span class="muted">(PDF or image, up to 25 MB)</span><input id="notes" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
+    ${g.hasNotes ? `<p style="margin:.2rem 0 .8rem"><a href="/api/classlog/${id}/notes" target="_blank" rel="noopener">${esc(g.notesName || "Current notes")} ↗</a> <label style="display:inline-flex;gap:.3rem;font-weight:400"><input type="checkbox" id="rmnotes" style="width:auto"> Remove</label></p>` : ""}
+    <label>Private note <span class="muted">(only you and the admin see this)</span><textarea id="pnote" rows="2" maxlength="2000">${esc(g.privateNote || "")}</textarea></label>
+    <div class="actions"><button class="btn" type="submit" id="save">Save glimpse</button><a class="btn secondary" href="#/glimpse">Cancel</a></div>
+  </form>`;
+  const kind = () => (document.querySelector('input[name="kind"]:checked') || {}).value;
+  const sync = () => { $("#testrow").hidden = kind() !== "test"; $("#topicrow").hidden = !["topic", "test", "homework", "doubts"].includes(kind());
+    if ($("#nchosen")) $("#nchosen").textContent = document.querySelectorAll('input[name="skill"]:checked').length + " topic(s) ticked"; };
+  $("#gl").addEventListener("change", sync); sync();
+  if ($("#find")) $("#find").addEventListener("input", () => { const q = $("#find").value.toLowerCase().trim();
+    document.querySelectorAll(".gl-skills label").forEach((l) => { l.hidden = !!q && !l.dataset.t.includes(q); }); });
+  $("#gl").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData();
+    fd.set("kind", kind() || ""); fd.set("skillIds", JSON.stringify([...document.querySelectorAll('input[name="skill"]:checked')].map((x) => Number(x.value))));
+    fd.set("topics", $("#topics").value); fd.set("summary", $("#summary").value); fd.set("homework", $("#hw").value); fd.set("privateNote", $("#pnote").value);
+    fd.set("score", $("#score").value); fd.set("maxScore", $("#max").value);
+    if ($("#notes").files[0]) fd.set("notes", $("#notes").files[0]);
+    if ($("#rmnotes") && $("#rmnotes").checked) fd.set("removeNotes", "1");
+    const b = $("#save"); b.disabled = true; b.textContent = "Saving…";
+    try { await api(`/api/teach/glimpse/${id}`, { form: fd }); toast("Glimpse saved."); await load(); location.hash = "#/glimpse"; }
+    catch (err) { toast(err.message, true); b.disabled = false; b.textContent = "Save glimpse"; }
+  });
 }
 start();
 </script>

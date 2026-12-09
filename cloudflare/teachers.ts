@@ -99,7 +99,8 @@ async function teacherClasses(env: Env, t: Teacher) {
       cs.name AS calendar, a.mark,
       (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS students,
       (SELECT COUNT(*) FROM class_sessions x WHERE x.calendar_id = s.calendar_id AND x.gcal_status = 'confirmed' AND x.hidden = 0 AND x.start_at <= s.start_at) AS classNo,
-      EXISTS (SELECT 1 FROM class_boards b WHERE b.session_id = s.id) AS hasBoard
+      EXISTS (SELECT 1 FROM class_boards b WHERE b.session_id = s.id) AS hasBoard,
+      EXISTS (SELECT 1 FROM class_logs l WHERE l.session_id = s.id) AS hasLog
     FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
     LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = (SELECT MIN(user_id) FROM calendar_students st2 WHERE st2.calendar_id = s.calendar_id)
     WHERE ${TEACHES} AND s.hidden = 0 AND s.gcal_status <> 'removed'
@@ -110,7 +111,7 @@ async function teacherClasses(env: Env, t: Teacher) {
     const status = r.gcal === "cancelled" ? "cancelled" : String(r.endAt) <= nowIso ? (r.mark === "no_show" ? "no_show" : "completed")
       : String(r.startAt) <= nowIso ? "live" : "upcoming";
     return { id: r.id, title: r.title, startAt: r.startAt, endAt: r.endAt, status, calendar: r.calendar, students: r.students || "",
-      classNo: r.gcal === "cancelled" ? null : r.classNo, hasBoard: r.hasBoard === 1, meetUrl: status === "upcoming" || status === "live" ? r.meetUrl || "" : "" };
+      classNo: r.gcal === "cancelled" ? null : r.classNo, hasBoard: r.hasBoard === 1, hasLog: r.hasLog === 1, meetUrl: status === "upcoming" || status === "live" ? r.meetUrl || "" : "" };
   });
   return json({ classes, now: nowIso });
 }

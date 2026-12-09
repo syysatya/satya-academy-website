@@ -10,6 +10,7 @@ import { handleFlags } from "./flags";
 import { handleQuiz } from "./quiz";
 import { handleClassBoard } from "./class-board";
 import { handleTeachers } from "./teachers";
+import { handleClassLog } from "./classlog";
 import { handleBookings } from "./bookings";
 import { handleBilling } from "./billing";
 import { handleReviews } from "./reviews";
@@ -76,6 +77,9 @@ export default {
     const board=await handleClassBoard(request,env);
     if(board)return board;
     // Teacher accounts (admin: manage teachers; teachers: their own classes).
+    // Class logs (glimpses) and class notes. Before handleTeachers (both use /api/teach/).
+    const classlog=await handleClassLog(request,env);
+    if(classlog)return classlog;
     const teachers=await handleTeachers(request,env);
     if(teachers)return teachers;
     // Curriculum planning and progress share the existing student/course records.
