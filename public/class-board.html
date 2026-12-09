@@ -39,13 +39,14 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
     <button class="btn secondary small" type="button" id="clearst" title="Remove everything students drew">Clear student ink</button>
   </span>
   <button class="btn secondary small" type="button" id="graphbtn" title="Graphing calculator">📈 Graph</button>
+  <button class="btn secondary small" type="button" id="calcbtn" title="Scientific calculator">🧮 Calculator</button>
   <button class="btn secondary small" type="button" id="pdfbtn" hidden title="Add a PDF as printout pages">📄 Insert PDF</button>
   <input type="file" id="pdffile" accept="application/pdf" hidden>
   <a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Join class ↗</a>
 </header>
 <div class="cb-note" id="note" hidden></div>
 <div id="board"></div>
-<aside class="cb-calc" id="calc" hidden aria-label="Graphing calculator"><div class="bar" id="calcbar"><strong>Graph</strong><span class="muted" style="font-size:.8rem;flex:1">drag to move</span>
+<aside class="cb-calc" id="calc" hidden aria-label="Graphing calculator"><div class="bar" id="calcbar"><strong id="calctitle">Graph</strong><span class="muted" style="font-size:.8rem;flex:1">drag to move</span>
   <button class="btn small" type="button" id="insertgraph">Insert graph on board</button><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside>
 <script src="/app.js"></script>
 <script src="/tools/lib/vendor/perfect-freehand/perfect-freehand.min.js"></script>
@@ -80,7 +81,8 @@ async function start() {
   $("#lock").addEventListener("click", () => sendMsg({ t: "lock", on: !B.locked }));
   $("#follow").addEventListener("click", () => { sendMsg({ t: "follow", on: !B.follow }); if (!B.follow) setTimeout(() => sendMsg({ t: "view", v: B.board.getView() }), 300); });
   if (teacher) { $("#pdfbtn").hidden = false; $("#pdfbtn").addEventListener("click", () => $("#pdffile").click()); $("#pdffile").addEventListener("change", insertPdf); }
-  $("#graphbtn").addEventListener("click", () => toggleCalc(true));
+  $("#graphbtn").addEventListener("click", () => toggleCalc(true, "graph"));
+  $("#calcbtn").addEventListener("click", () => toggleCalc(true, "sci"));
   $("#closecalc").addEventListener("click", () => toggleCalc(false));
   $("#insertgraph").addEventListener("click", insertGraph);
   dragCalc();
@@ -136,9 +138,16 @@ async function insertPdf(e) {
   } catch (err) { note(""); toast(err.message || "Could not read that PDF.", true); }
   finally { btn.disabled = false; applyAccess(); }
 }
-function toggleCalc(on) {
+// One floating window: the graphing calculator (graph can be put on the board) or the scientific calculator.
+function toggleCalc(on, which) {
   $("#calc").hidden = !on;
-  if (on && !$("#calc iframe")) $("#calc").insertAdjacentHTML("beforeend", '<iframe src="/tools/functions/graphing-calculator.html?embed=1" title="Graphing calculator"></iframe>');
+  if (!on) return;
+  const src = which === "sci" ? "/tools/lib/sci-calc.html" : "/tools/functions/graphing-calculator.html?embed=1";
+  $("#calctitle").textContent = which === "sci" ? "Calculator" : "Graph";
+  $("#insertgraph").hidden = which === "sci";
+  const f = $("#calc iframe");
+  if (!f) $("#calc").insertAdjacentHTML("beforeend", `<iframe src="${src}" title="${which === "sci" ? "Scientific" : "Graphing"} calculator"></iframe>`);
+  else if (!f.src.endsWith(src)) f.src = src;
 }
 async function insertGraph() {
   const frame = $("#calc iframe"), g = frame && frame.contentWindow && frame.contentWindow.satyaGraph;
