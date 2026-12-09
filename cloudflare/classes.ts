@@ -3,6 +3,7 @@
 // (/api/calendar-sync/*, protected by a sync key). The teacher links each calendar to a student, and marks no-shows.
 // Students see Upcoming, Completed, Cancelled and Expired (no-show) classes in the portal.
 import type { Env } from "./worker";
+import { shapeLog } from "./classlog";
 import { currentUser, fail, int, json, readJson, text } from "./platform";
 import { deletedFate, liveBySeries, seriesId, slotContinues } from "./class-rules";
 
@@ -234,8 +235,21 @@ async function studentClasses(env: Env, userId: number): Promise<Response> {
     .bind(userId, new Date(now - 180 * DAY).toISOString(), new Date(now + 180 * DAY).toISOString()).all<Row>();
   // The join link is only sent for classes starting within a day that have not ended (the page shows Join 15 minutes before).
   const soon = new Date(now + DAY).toISOString();
+  // Class logs (glimpses) the teacher wrote, without the private note; topic ids become names.
+  const logs = await env.DB.prepare(`SELECT l.* FROM class_logs l JOIN class_sessions s ON s.id = l.session_id
+    JOIN calendar_students st ON st.calendar_id = s.calendar_id AND st.user_id = ?`).bind(userId).all<Row>();
+  const logBy = new Map(logs.results.map((l) => [Number(l.session_id), shapeLog(l, false)]));
+  const skillIds = [...new Set([...logBy.values()].flatMap((l) => l.skillIds as number[]))];
+  const names = new Map<number, string>();
+  for (let i = 0; i < skillIds.length; i += 90) {
+    const part = skillIds.slice(i, i + 90);
+    const r2 = await env.DB.prepare(`SELECT id, title FROM bank_skills WHERE id IN (${part.map(() => "?").join(",")})`).bind(...part).all<{ id: number; title: string }>();
+    r2.results.forEach((k) => names.set(k.id, k.title));
+  }
   const classes = results.map((r) => {
     const c = shape(r, nowIso) as Row;
+    const lg = logBy.get(Number(r.id));
+    if (lg) c.log = { ...lg, skills: (lg.skillIds as number[]).map((id) => names.get(id)).filter(Boolean) };
     const joinable = r.gcal_status === "confirmed" && String(r.start_at) <= soon && String(r.end_at) > nowIso && r.meet_url;
     const out = { ...c, hasBoard: r.has_board === 1 };
     return joinable ? { ...out, meetUrl: r.meet_url } : out;

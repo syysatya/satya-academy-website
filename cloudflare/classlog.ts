@@ -1,0 +1,132 @@
+// Class logs ("glimpses"): after each class its teacher records what kind of class it was, the topics covered,
+// a short summary, homework and class notes (PDF or image). Students and parents see all but the private note.
+//   Teacher: GET  /api/teach/glimpse/<sessionId>   the class, its log and the student's course topics
+//            POST /api/teach/glimpse/<sessionId>   save (multipart form; optional file "notes")
+//   Anyone who may see the class: GET /api/classlog/<sessionId>/notes   the notes file
+// Table: 0020_class_logs.sql.
+import type { Env } from "./worker";
+import { currentUser, fail, json, safeFileName, storeUpload, text } from "./platform";
+import { currentTeacher, TEACHES, type Teacher } from "./teachers";
+
+type Row = Record<string, unknown>;
+export const LOG_KINDS = ["topic", "random", "homework", "doubts", "test", "ptm"] as const;
+export const LOG_DUE_DAYS = 2;
+
+async function teacherSession(env: Env, t: Teacher, id: number) {
+  return env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, s.calendar_id AS calendarId, cs.name AS calendar,
+      (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS students
+    FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id
+    WHERE s.id = ?2 AND ${TEACHES} AND s.hidden = 0 AND s.gcal_status = 'confirmed'`).bind(t.id, id).first<Row>();
+}
+
+export async function handleClassLog(request: Request, env: Env): Promise<Response | null> {
+  const url = new URL(request.url), p = url.pathname, method = request.method;
+  const mt = p.match(/^\/api\/teach\/glimpse\/(\d+)$/), mn = p.match(/^\/api\/classlog\/(\d+)\/notes$/);
+  if (!mt && !mn) return null;
+  if (method !== "GET") {
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
+  }
+  try {
+    if (mn) return await notesFile(request, env, Number(mn[1]));
+    const t = await currentTeacher(request, env);
+    if (!t) return fail("Please log in.", 401, "login_required");
+    const id = Number(mt![1]);
+    const s = await teacherSession(env, t, id);
+    if (!s) return fail("That class was not found among your classes.", 404);
+    if (method === "GET") return await getLog(env, s);
+    if (method === "POST") return await saveLog(request, env, t, s);
+    return fail("Not found.", 404);
+  } catch (error) {
+    console.error("Class log error", error);
+    return fail("Something went wrong. Please try again.", 500);
+  }
+}
+
+async function getLog(env: Env, s: Row) {
+  const db = env.DB;
+  const [log, skills] = await Promise.all([
+    db.prepare("SELECT * FROM class_logs WHERE session_id = ?").bind(s.id).first<Row>(),
+    // Topics of the courses the class's students are enrolled in.
+    db.prepare(`SELECT c.id AS courseId, c.title AS course, k.id, k.title, k.subtopic, COALESCE(u.title, '') AS unit
+      FROM enrollments e JOIN calendar_students st ON st.user_id = e.user_id AND st.calendar_id = ?
+      JOIN courses c ON c.id = e.course_id JOIN bank_skills k ON k.course_id = c.id LEFT JOIN course_units u ON u.id = k.unit_id
+      GROUP BY k.id ORDER BY c.title, COALESCE(u.position, 9999), k.position, k.id`).bind(s.calendarId).all<Row>(),
+  ]);
+  const courses: { id: number; title: string; skills: Row[] }[] = [];
+  for (const r of skills.results) {
+    let c = courses.find((x) => x.id === r.courseId);
+    if (!c) courses.push((c = { id: Number(r.courseId), title: String(r.course), skills: [] }));
+    c.skills.push({ id: r.id, title: r.title, unit: r.unit, subtopic: r.subtopic });
+  }
+  const { calendarId: _c, ...session } = s;
+  return json({ session, log: log ? shapeLog(log, true) : null, courses, kinds: LOG_KINDS });
+}
+
+export function shapeLog(l: Row, teacher: boolean) {
+  const out: Row = { kind: l.kind, skillIds: JSON.parse(String(l.skill_ids || "[]")), topics: l.topics, score: l.score, maxScore: l.max_score,
+    summary: l.summary, homework: l.homework, notesName: l.notes_name, hasNotes: !!l.notes_key, updatedAt: l.updated_at };
+  if (teacher) out.privateNote = l.private_note;
+  return out;
+}
+
+async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
+  if (Date.parse(String(s.startAt)) > Date.now()) return fail("You can write the glimpse once the class has started.");
+  const form = await request.formData().catch(() => null);
+  if (!form) return fail("Expected a form.");
+  const kind = String(form.get("kind") || "");
+  if (!(LOG_KINDS as readonly string[]).includes(kind)) return fail("Choose what kind of class it was.");
+  let skillIds: number[] = [];
+  try { skillIds = (JSON.parse(String(form.get("skillIds") || "[]")) as unknown[]).map(Number).filter(Number.isInteger).slice(0, 60); } catch { /* none */ }
+  if (skillIds.length) {
+    const ok = await env.DB.prepare(`SELECT k.id FROM bank_skills k WHERE k.id IN (${skillIds.map(() => "?").join(",")})`).bind(...skillIds).all<{ id: number }>();
+    skillIds = ok.results.map((r) => r.id);
+  }
+  const summary = text(form.get("summary"), 3000), topics = text(form.get("topics"), 500), homework = text(form.get("homework"), 2000);
+  const privateNote = text(form.get("privateNote"), 2000);
+  const num = (v: FormDataEntryValue | null) => { const s2 = String(v ?? "").trim(); if (!s2) return null; const n = Number(s2); return Number.isFinite(n) && n >= 0 && n <= 10000 ? n : NaN; };
+  const score = num(form.get("score")), maxScore = num(form.get("maxScore"));
+  if (Number.isNaN(score) || Number.isNaN(maxScore)) return fail("Scores must be numbers.");
+  if (kind === "test" && score !== null && maxScore !== null && score > maxScore) return fail("The score cannot be more than the total.");
+  if (!summary) return fail("Write a short summary of the class.");
+  if ((kind === "topic" || kind === "test") && !skillIds.length && !topics) return fail("Tick the topics covered, or type them.");
+
+  const old = await env.DB.prepare("SELECT notes_key, notes_name FROM class_logs WHERE session_id = ?").bind(s.id).first<{ notes_key: string; notes_name: string }>();
+  let notesKey = old?.notes_key || "", notesName = old?.notes_name || "";
+  const file = form.get("notes");
+  if (file && typeof file === "object" && (file as File).size > 0) {
+    const up = await storeUpload(env, file as File);
+    if (typeof up === "string") return fail(up);
+    notesKey = up.key; notesName = up.name;
+  } else if (form.get("removeNotes") === "1") { notesKey = ""; notesName = ""; }
+
+  await env.DB.prepare(`INSERT INTO class_logs (session_id, teacher_id, kind, skill_ids, topics, score, max_score, summary, homework, private_note, notes_key, notes_name)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
+      ON CONFLICT (session_id) DO UPDATE SET teacher_id = ?2, kind = ?3, skill_ids = ?4, topics = ?5, score = ?6, max_score = ?7, summary = ?8, homework = ?9,
+        private_note = ?10, notes_key = ?11, notes_name = ?12, updated_at = datetime('now')`)
+    .bind(s.id, t.id, kind, JSON.stringify(skillIds), topics, kind === "test" ? score : null, kind === "test" ? maxScore : null, summary, homework, privateNote, notesKey, notesName).run();
+  if (old?.notes_key && old.notes_key !== notesKey) await env.FILES.delete(old.notes_key).catch(() => undefined);
+  return json({ ok: true });
+}
+
+// The class notes file: the class's teacher, the admin, or a student of that class.
+async function notesFile(request: Request, env: Env, id: number) {
+  const log = await env.DB.prepare(`SELECT l.notes_key, l.notes_name, s.calendar_id FROM class_logs l JOIN class_sessions s ON s.id = l.session_id WHERE l.session_id = ?`)
+    .bind(id).first<{ notes_key: string; notes_name: string; calendar_id: string }>();
+  if (!log?.notes_key) return fail("No notes for this class.", 404);
+  let allowed = false;
+  const user = await currentUser(request, env);
+  if (user) allowed = user.role === "admin" || !!(await env.DB.prepare("SELECT 1 AS ok FROM calendar_students WHERE calendar_id = ? AND user_id = ?").bind(log.calendar_id, user.id).first());
+  if (!allowed) {
+    const t = await currentTeacher(request, env);
+    if (t) allowed = !!(await env.DB.prepare(`SELECT 1 AS ok FROM calendar_sources cs WHERE cs.calendar_id = ?2 AND ${TEACHES}`).bind(t.id, log.calendar_id).first());
+  }
+  if (!allowed) return fail("File not found.", 404);
+  const obj = await env.FILES.get(log.notes_key);
+  if (!obj) return fail("File not found.", 404);
+  return new Response(obj.body, { headers: {
+    "Content-Type": obj.httpMetadata?.contentType || "application/octet-stream",
+    "Content-Disposition": `inline; filename="${safeFileName(log.notes_name || "class-notes")}"`,
+    "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store",
+  } });
+}
