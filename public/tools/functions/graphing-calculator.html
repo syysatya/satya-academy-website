@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/tools/tools.css">
 <link rel="stylesheet" href="/tools/lib/satya-graph.css">
+<script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add("embed")</script>
 <style>
 :root{color-scheme:light;--bg:#f3f6fb;--ink:#0c1d3a;--soft:#4a5d7a}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#06152b;--ink:#eaf1fb;--soft:#9db4d6}}
@@ -28,6 +29,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
 .sa-learn table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
 .sa-learn td{padding:6px 8px;border-bottom:1px solid var(--sa-line);vertical-align:top}
 .sa-learn td:first-child{white-space:nowrap;font-weight:600}
+/* ?embed=1: just the graph and its input list, for the calculator window inside quizzes */
+.embed .sa-bar,.embed .sa-crumb,.embed .head,.embed .gbar,.embed .msg,.embed .sa-learn,.embed .sa-related,.embed .sa-foot,.embed .sp-open{display:none!important}
+.embed body{overflow:hidden}
+.embed .wrap{max-width:none;padding:0}
+.embed #graph{height:100vh!important}
 </style>
 </head>
 <body>
@@ -163,7 +169,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
 
   // Study rooms: everyone in a room sees the graph of the person in control (docs/ADDING-A-MATH-TOOL.md).
   // The equation-editor setting stays each student's own choice.
-  if (window.SatyaRoom) {
+  if (window.SatyaRoom && !document.documentElement.classList.contains("embed")) {
     var room = SatyaRoom.attach({
       tool: "/tools/functions/graphing-calculator",
       mount: document.querySelector(".gbar"),
