@@ -7,6 +7,7 @@ import { handleClasses } from "./classes";
 import { handleReschedule } from "./reschedule";
 import { handleBank } from "./bank";
 import { handleFlags } from "./flags";
+import { handleQuiz } from "./quiz";
 import { handleBookings } from "./bookings";
 import { handleBilling } from "./billing";
 import { handleReviews } from "./reviews";
@@ -63,6 +64,9 @@ export default {
     // Students flag a question that looks wrong or unclear (logged in only).
     const flags=await handleFlags(request,env);
     if(flags)return flags;
+    // Student quiz builder: build, take, resume and review quizzes from the question bank (logged in).
+    const quiz=await handleQuiz(request,env);
+    if(quiz)return quiz;
     // Curriculum planning and progress share the existing student/course records.
     const curriculum=await handleCurriculum(request,env);
     if(curriculum)return curriculum;

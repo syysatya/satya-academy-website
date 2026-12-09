@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz builder | Satya Academy</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="/app.css">
+<style>
+.qb-unit{border:1px solid var(--line);border-radius:14px;padding:.6rem 1rem;margin:0 0 .7rem;background:var(--surface)}
+.qb-unit>summary{cursor:pointer;font-weight:700;display:flex;gap:.6rem;align-items:center}
+.qb-sub{margin:.6rem 0 .2rem;font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.qb-skill{display:flex;gap:.6rem;align-items:flex-start;padding:.25rem 0;font-weight:400;margin:0;cursor:pointer}
+.qb-skill input{width:auto;flex:none;margin:.2rem 0 0}
+.qb-skill .muted{margin-left:auto;white-space:nowrap;font-size:.85rem}
+.qb-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem 1rem}
+.qb-opts label{margin:0}
+.qb-bar{position:sticky;bottom:0;z-index:5;display:flex;gap:1rem;align-items:center;flex-wrap:wrap;padding:.8rem 1rem;margin-top:1rem;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.qb-take{display:grid;grid-template-columns:1fr;gap:1rem;align-items:start}
+.qb-take.calc{grid-template-columns:minmax(0,1fr) minmax(320px,42%)}
+.qb-calc{position:sticky;top:.8rem;height:calc(100vh - 1.6rem);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.qb-calc iframe{width:100%;height:calc(100% - 44px);border:0}
+.qb-calc .bar{display:flex;align-items:center;justify-content:space-between;padding:.4rem .8rem;border-bottom:1px solid var(--line);height:44px;box-sizing:border-box}
+.qb-timer{font-variant-numeric:tabular-nums;font-weight:700}
+.qb-timer.low{color:var(--bad)}
+.qb-list .row{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;padding:.7rem 0;border-top:1px solid var(--line)}
+.qb-list .row:first-child{border-top:0}
+.qb-rubric label{display:flex;gap:.6rem;align-items:flex-start;font-weight:400;margin:.2rem 0}
+.qb-rubric input{width:auto;flex:none;margin:.25rem 0 0}
+@media (max-width:900px){.qb-take.calc{grid-template-columns:1fr}.qb-calc{position:static;height:70vh}}
+</style></head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
+  <nav class="pillnav" aria-label="Quiz builder">
+    <a href="#/" data-nav="home">My quizzes</a><a href="#/new" data-nav="new">Build a quiz</a><a href="/practice">Practice</a>
+  </nav>
+  <div class="topbar-right">
+    <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
+    <a class="btn secondary small" id="portalbtn" href="/portal">My portal</a>
+  </div>
+</header>
+<main class="wrap" id="main"><p class="muted">Loading…</p></main>
+<script src="/app.js"></script>
+<script src="/flag.js"></script>
+<script>
+const LETTERS = "ABCDE";
+const S = { user: null, quiz: null, qs: [], idx: 0, resp: {}, shownAt: 0, saveTimer: null, tickTimer: null, deadline: null, calc: false, submitting: false };
+const rich = (s) => `<div class="pre rich">${esc(s)}</div>`;
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const DIFF_LABEL = { any: "Any difficulty", easy: "Easy", medium: "Medium", hard: "Hard" };
+
+async function start() {
+  try { S.user = (await api("/api/auth/me")).user; }
+  catch (e) { location.href = "/login?next=" + encodeURIComponent("/quiz" + location.hash); return; }
+  if (S.user.role === "admin") { $("#portalbtn").href = "/teacher"; $("#portalbtn").textContent = "Teacher dashboard"; }
+  $("#theme").addEventListener("click", toggleTheme);
+  window.addEventListener("hashchange", route);
+  route();
+}
+function setNav(name) { document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === name)); }
+function stopTaking() { clearInterval(S.tickTimer); S.tickTimer = null; if (S.saveTimer) { clearTimeout(S.saveTimer); S.saveTimer = null; saveNow(); } }
+async function route() {
+  stopTaking();
+  const h = location.hash.replace(/^#/, "") || "/";
+  try {
+    let m;
+    if (h === "/new") { setNav("new"); await viewCourses(); }
+    else if ((m = h.match(/^\/new\/(\d+)$/))) { setNav("new"); await viewBuilder(Number(m[1])); }
+    else if ((m = h.match(/^\/q\/(\d+)$/))) { setNav(""); await viewQuiz(Number(m[1])); }
+    else { setNav("home"); await viewHome(); }
+  } catch (e) { $("#main").innerHTML = `<div class="card empty"><h3>Something went wrong</h3><p>${esc(e.message)}</p><a class="btn" href="#/">Back to my quizzes</a></div>`; }
+  window.scrollTo(0, 0);
+}
+
+// ---------- My quizzes ----------
+async function viewHome() {
+  const { quizzes } = await api("/api/quiz/mine");
+  const open = quizzes.filter((q) => q.status === "open"), done = quizzes.filter((q) => q.status === "submitted");
+  const row = (q) => `<div class="row"><div><strong>${esc(q.title)}</strong><br><span class="muted">${esc(q.course)} · ${q.mode === "midterm" ? `Mini-midterm${q.minutes ? `, ${q.minutes} min` : ""}` : "Practice"} · ${plural(q.questions, "question")}
+    · ${q.status === "open" ? `${q.answered} answered` : `submitted ${formatDate(q.submittedAt)}`}</span></div>
+    ${q.status === "submitted" ? `<span class="chip ${q.maxScore && q.score / q.maxScore >= 0.8 ? "ok" : q.maxScore && q.score / q.maxScore >= 0.5 ? "warn" : "bad"}" style="margin-left:auto">${q.score}/${q.maxScore}</span>` : '<span style="margin-left:auto"></span>'}
+    <a class="btn small ${q.status === "open" ? "" : "secondary"}" href="#/q/${q.id}">${q.status === "open" ? "Resume" : "Review"}</a>
+    <button class="btn secondary small" type="button" data-del="${q.id}" aria-label="Delete ${esc(q.title)}">Delete</button></div>`;
+  $("#main").innerHTML = `<section class="card phero"><p class="eyebrow">QUIZ BUILDER</p><h1>Build your own quiz</h1>
+    <p>Pick the skills you want to work on, how many questions, the difficulty and whether a calculator is allowed. Practise with an explanation after each answer, or sit a timed mini-midterm. Every quiz is saved, so you can come back to it.</p>
+    <div class="actions"><a class="btn" href="#/new">Build a new quiz</a></div></section>
+    <div class="sectionhead"><h2>Unfinished</h2></div>
+    <div class="card qb-list">${open.length ? open.map(row).join("") : '<p class="muted" style="margin:0">No unfinished quizzes.</p>'}</div>
+    <div class="sectionhead"><h2>Finished</h2></div>
+    <div class="card qb-list">${done.length ? done.map(row).join("") : '<p class="muted" style="margin:0">Quizzes you submit appear here with your score.</p>'}</div>`;
+  document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
+    if (!confirm("Delete this quiz? Your answers stay in your progress, but the quiz itself is removed.")) return;
+    try { await api(`/api/quiz/${b.dataset.del}`, { method: "DELETE" }); toast("Quiz deleted."); viewHome(); } catch (e) { toast(e.message, true); }
+  }));
+}
+
+// ---------- Build ----------
+async function viewCourses() {
+  const { courses } = await api("/api/quiz/courses");
+  $("#main").innerHTML = `<div class="sectionhead"><h2>Choose a course</h2></div>
+    ${courses.length ? `<div class="cgrid">${courses.map((c, i) => `<a class="card ccard" href="#/new/${c.id}"><div class="head" style="background:${["#0f47a1", "#1f7a4d", "#d9622b", "#7a3b8f", "#0b6aa8"][i % 5]}" aria-hidden="true">${["∫", "Σ", "π", "√", "Δ"][i % 5]}</div>
+      <div class="body"><h3>${esc(c.title)}</h3><p class="muted" style="margin:.4rem 0 0">${plural(c.questions, "question")}</p></div></a>`).join("")}</div>`
+    : '<div class="card empty"><h3>No courses yet</h3><p>Quiz questions will appear here soon.</p></div>'}`;
+}
+
+async function viewBuilder(courseId) {
+  const d = await api(`/api/quiz/courses/${courseId}/skills`);
+  const units = [];
+  for (const s of d.skills) { let u = units.find((x) => x.title === s.unit); if (!u) units.push((u = { title: s.unit, skills: [] })); u.skills.push(s); }
+  const total = (s) => s.counts.reduce((n, c) => n + c.n, 0);
+  $("#main").innerHTML = `<p><a href="#/new">← All courses</a></p><h1 style="margin-top:0">${esc(d.course.title)}: build a quiz</h1>
+  <form id="qb" novalidate>
+  <div class="sectionhead"><h2>1. Skills</h2><button class="btn secondary small" type="button" id="all">Select all</button></div>
+  ${units.map((u, ui) => `<details class="qb-unit" ${units.length <= 2 ? "open" : ""}><summary><span>${esc(u.title)}</span>
+      <span class="muted" style="margin-left:auto;font-weight:400" data-ucount="${ui}"></span></summary>
+      <label class="qb-skill" style="font-weight:600"><input type="checkbox" data-unit="${ui}"> Whole unit</label>
+      ${u.skills.map((s, i) => `${!i || s.subtopic !== u.skills[i - 1].subtopic ? (s.subtopic ? `<div class="qb-sub">${esc(s.subtopic)}</div>` : "") : ""}
+        <label class="qb-skill"><input type="checkbox" name="skill" value="${s.id}" data-u="${ui}"><span>${esc(s.title)}</span><span class="muted">${total(s)} q</span></label>`).join("")}
+    </details>`).join("")}
+  <div class="sectionhead"><h2>2. Questions</h2></div>
+  <div class="card"><div class="qb-opts">
+    <label>Multiple choice<input type="number" id="mcq" min="0" max="${d.limits.mcq}" value="10" inputmode="numeric"></label>
+    <label>Written (free response)<input type="number" id="frq" min="0" max="${d.limits.frq}" value="0" inputmode="numeric"></label>
+    <label>Difficulty<select id="difficulty">${["any", "easy", "medium", "hard"].map((v) => `<option value="${v}">${DIFF_LABEL[v]}</option>`).join("")}</select></label>
+    <label>Calculator<select id="calculator"><option value="any">Both</option><option value="no">No calculator</option><option value="yes">Calculator only</option></select></label>
+  </div>
+  <fieldset style="border:0;padding:0;margin:1rem 0 0"><legend style="font-weight:700">Mode</legend>
+    <label class="qb-skill"><input type="radio" name="mode" value="practice" checked><span><strong>Practice</strong>: check each answer and see the explanation straight away.</span></label>
+    <label class="qb-skill"><input type="radio" name="mode" value="midterm"><span><strong>Mini-midterm</strong>: timed, answers and score shown when you submit.</span></label>
+  </fieldset>
+  <label id="minwrap" hidden style="max-width:260px">Time limit in minutes<input type="number" id="minutes" min="1" max="${d.limits.minutes}" placeholder="Suggested" inputmode="numeric"></label>
+  </div>
+  <div class="qb-bar"><span id="avail" class="muted" aria-live="polite"></span><button class="btn" type="submit" id="build" style="margin-left:auto">Build my quiz</button></div>
+  </form>`;
+  const boxes = () => [...document.querySelectorAll('input[name="skill"]')];
+  const chosen = () => new Set(boxes().filter((b) => b.checked).map((b) => Number(b.value)));
+  function update() {
+    const ids = chosen(), diff = $("#difficulty").value, calc = $("#calculator").value;
+    let m = 0, f = 0;
+    for (const s of d.skills) if (ids.has(s.id)) for (const c of s.counts) {
+      if (diff !== "any" && c.difficulty !== diff) continue;
+      if (calc !== "any" && c.calculator !== (calc === "yes" ? 1 : 0)) continue;
+      if (c.type === "mcq") m += c.n; else f += c.n;
+    }
+    units.forEach((u, ui) => {
+      const own = boxes().filter((b) => b.dataset.u === String(ui)), on = own.filter((b) => b.checked).length;
+      const all = document.querySelector(`[data-unit="${ui}"]`); all.checked = on === own.length; all.indeterminate = on > 0 && on < own.length;
+      document.querySelector(`[data-ucount="${ui}"]`).textContent = on ? `${on} of ${own.length} skills` : "";
+    });
+    $("#avail").textContent = ids.size ? `${plural(ids.size, "skill")} · ${m} multiple-choice and ${f} written questions match` : "Tick the skills you want in your quiz.";
+    $("#minwrap").hidden = document.querySelector('input[name="mode"]:checked').value !== "midterm";
+  }
+  $("#qb").addEventListener("change", (e) => {
+    if (e.target.dataset.unit !== undefined) boxes().filter((b) => b.dataset.u === e.target.dataset.unit).forEach((b) => (b.checked = e.target.checked));
+    update();
+  });
+  $("#all").addEventListener("click", () => { const on = chosen().size < boxes().length; boxes().forEach((b) => (b.checked = on)); update(); });
+  $("#qb").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const body = { courseId, skillIds: [...chosen()], mcq: Number($("#mcq").value) || 0, frq: Number($("#frq").value) || 0,
+      difficulty: $("#difficulty").value, calculator: $("#calculator").value, mode: document.querySelector('input[name="mode"]:checked').value,
+      minutes: Number($("#minutes").value) || 0 };
+    if (!body.skillIds.length) return toast("Tick at least one skill.", true);
+    const btn = $("#build"); btn.disabled = true;
+    try {
+      const r = await api("/api/quiz/build", { json: body });
+      if (r.short) toast(`Only ${plural(r.count, "question")} matched, so your quiz has ${r.count}.`);
+      location.hash = `#/q/${r.id}`;
+    } catch (err) { toast(err.message, true); btn.disabled = false; }
+  });
+  update();
+}
+
+// ---------- Take / review ----------
+async function viewQuiz(id) {
+  const d = await api(`/api/quiz/${id}`);
+  S.quiz = d.quiz; S.qs = d.questions; S.idx = 0; S.resp = {};
+  for (const q of S.qs) S.resp[q.id] = { c: q.response?.c ?? null, t: q.response?.t ?? "", sec: q.response?.sec ?? 0, done: q.response?.done ?? 0, self: q.response?.self ?? null };
+  if (S.quiz.status === "open") { const first = S.qs.findIndex((q) => !answered(q)); S.idx = first < 0 ? 0 : first; }
+  S.deadline = S.quiz.secondsLeft != null ? Date.now() + S.quiz.secondsLeft * 1000 : null;
+  renderQuiz();
+  if (S.deadline) { S.tickTimer = setInterval(tick, 1000); tick(); }
+}
+const answered = (q) => { const r = S.resp[q.id]; return r.c != null || (r.t || "").trim() !== ""; };
+const open = () => S.quiz.status === "open";
+function revealed(q) { return !open() || S.resp[q.id].done === 1; }
+
+function renderQuiz() {
+  const z = S.quiz, done = !open();
+  const head = `<p><a href="#/">← My quizzes</a></p><div class="sectionhead"><h1 style="margin:0">${esc(z.title)}</h1>
+    ${S.deadline ? `<span class="qb-timer" id="timer" aria-live="off"></span>` : ""}</div>
+    ${done ? `<div class="card verdict ${z.maxScore && z.score / z.maxScore >= 0.8 ? "ok" : z.maxScore && z.score / z.maxScore >= 0.5 ? "warn" : "bad"}" role="status" style="font-size:1.1rem">
+      Score: <strong>${z.score} / ${z.maxScore}</strong> (${z.maxScore ? Math.round((100 * z.score) / z.maxScore) : 0}%)
+      ${S.qs.some((q) => q.type === "frq" && S.resp[q.id].self == null) ? " · mark your written answers below to add their points" : ""}</div>`
+      : `<p class="muted">${z.mode === "midterm" ? `Mini-midterm: your answers save as you go, and you see the answers when you submit.` : "Practice: check each answer to see the explanation."}</p>`}`;
+  $("#main").innerHTML = `${head}<div class="qb-take" id="take"><div><div class="dots" id="dots"></div><div id="qbox"></div>
+    ${open() ? `<div class="qb-bar"><span class="muted" id="progress"></span><button class="btn" type="button" id="submit" style="margin-left:auto">Submit quiz</button></div>` : ""}</div>
+    <aside class="qb-calc" id="calc" hidden><div class="bar"><strong>Calculator</strong><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside></div>`;
+  if (open()) $("#submit").addEventListener("click", () => submitQuiz(false));
+  $("#closecalc").addEventListener("click", () => toggleCalc(false));
+  renderDots(); renderQuestion();
+}
+function dotClass(q) {
+  const r = S.resp[q.id];
+  if (!revealed(q)) return answered(q) ? "seen" : "";
+  if (q.type === "frq") return r.self == null ? "seen" : r.self === q.maxPoints ? "right" : r.self > 0 ? "part" : "wrong";
+  return r.c == null ? "wrong" : r.c === q.correctIndex ? "right" : "wrong";
+}
+function renderDots() {
+  $("#dots").innerHTML = S.qs.map((q, i) => `<button type="button" class="dot ${dotClass(q)} ${i === S.idx ? "cur" : ""}" data-i="${i}" aria-label="Question ${i + 1}" ${i === S.idx ? 'aria-current="true"' : ""}>${i + 1}</button>`).join("");
+  $("#dots").querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => go(Number(b.dataset.i))));
+  if ($("#progress")) $("#progress").textContent = `${S.qs.filter(answered).length} of ${S.qs.length} answered`;
+}
+function noteTime() { if (open() && S.shownAt) { const q = S.qs[S.idx]; if (q && !S.resp[q.id].done) S.resp[q.id].sec += Math.round((Date.now() - S.shownAt) / 1000); } S.shownAt = Date.now(); }
+function go(i) { noteTime(); S.idx = i; renderDots(); renderQuestion(); queueSave(); }
+function toggleCalc(on) {
+  S.calc = on; $("#calc").hidden = !on; $("#take").classList.toggle("calc", on);
+  if (on && !$("#calc iframe")) $("#calc").insertAdjacentHTML("beforeend", '<iframe src="/tools/functions/graphing-calculator.html" title="Graphing calculator" loading="lazy"></iframe>');
+}
+
+function renderQuestion() {
+  const q = S.qs[S.idx], r = S.resp[q.id], show = revealed(q), locked = show || !open();
+  S.shownAt = Date.now();
+  const head = `<div class="qhead"><span class="chip">${q.type === "mcq" ? "Multiple choice" : `Written answer · ${plural(q.maxPoints, "point")}`}</span>
+    <span class="chip ${q.difficulty === "hard" ? "bad" : q.difficulty === "easy" ? "ok" : "warn"}">${esc(q.difficulty)}</span>
+    <span class="chip">${q.calculator ? "Calculator" : "No calculator"}</span>
+    ${q.calculator ? `<button class="btn secondary small" type="button" id="opencalc">${S.calc ? "Hide" : "Open"} calculator</button>` : ""}
+    <span class="muted" style="margin-left:auto">Question ${S.idx + 1} of ${S.qs.length}</span>${SAFlag.button("quiz", q.id)}</div>
+    <p class="muted" style="margin:.2rem 0 .6rem;font-size:.9rem">${esc(q.skill)}</p>${rich(q.stem)}`;
+  let body = "";
+  if (q.type === "mcq") {
+    body = `<div class="choices ${locked ? "locked" : ""}" role="radiogroup" aria-label="Answer options">${q.choices.map((c, i) => {
+      const cls = show ? (i === q.correctIndex ? "right" : i === r.c ? "wrong" : "") : "";
+      return `<button type="button" class="choice ${cls}" role="radio" aria-checked="${r.c === i}" data-c="${i}"><span class="letter">${LETTERS[i]}</span><span class="pre rich">${esc(c)}</span></button>`; }).join("")}</div>`;
+    if (show) body += `<div class="verdict ${r.c === q.correctIndex ? "ok" : "bad"}" role="status">${r.c === q.correctIndex ? "✓ Correct!" : r.c == null ? `Not answered. The answer is ${LETTERS[q.correctIndex]}.` : `✗ Not quite. The answer is ${LETTERS[q.correctIndex]}.`}</div>`;
+    else if (open() && S.quiz.mode === "practice") body += `<div class="actions"><button class="btn" type="button" id="check" ${r.c == null ? "disabled" : ""}>Check answer</button></div>`;
+  } else {
+    body = `<label for="ans">Your answer</label><textarea id="ans" rows="8" ${locked ? "readonly" : ""} placeholder="Show your working step by step.">${esc(r.t || "")}</textarea>
+      <p class="hint">Use <code>$...$</code> for formulas, e.g. <code>$\\frac{x^2-4}{x-2}$</code>.</p><div class="preview pre rich" id="preview">${esc(r.t || "")}</div>`;
+    if (!show && open() && S.quiz.mode === "practice") body += `<div class="actions"><button class="btn" type="button" id="check">Check against the rubric</button></div>`;
+    if (show) body += r.self != null ? `<div class="verdict ${r.self === q.maxPoints ? "ok" : r.self > 0 ? "warn" : "bad"}">You gave yourself ${r.self}/${q.maxPoints}.</div>`
+      : `<div class="explain qb-rubric"><h3>Mark your answer</h3><p class="muted">Tick each point your answer earns.</p>
+        ${q.rubric.map((x, i) => `<label><input type="checkbox" data-pts="${x.points}" data-r="${i}"><span>${esc(x.criterion)} <span class="muted">(${plural(x.points, "point")})</span></span></label>`).join("")}
+        <div class="actions"><button class="btn" type="button" id="self">Save my mark</button></div></div>`;
+  }
+  if (show && q.explanation) body += `<div class="explain"><h3>${q.type === "frq" ? "Model answer" : "Explanation"}</h3>${rich(q.explanation)}</div>`;
+  const nav = `<div class="actions qnav"><button class="btn secondary" type="button" id="prev" ${S.idx === 0 ? "disabled" : ""}>← Previous</button>
+    <button class="btn secondary" type="button" id="next" ${S.idx === S.qs.length - 1 ? "disabled" : ""}>Next →</button></div>`;
+  $("#qbox").innerHTML = `<div class="card qcard">${head}${body}<div id="result"></div>${nav}</div>`;
+  mathify($("#qbox")); SAFlag.wire($("#qbox"));
+  if ($("#opencalc")) $("#opencalc").addEventListener("click", () => { toggleCalc(!S.calc); renderQuestion(); });
+  $("#prev").addEventListener("click", () => go(S.idx - 1));
+  $("#next").addEventListener("click", () => go(S.idx + 1));
+  if (!locked) document.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => {
+    r.c = Number(b.dataset.c);
+    document.querySelectorAll(".choice").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+    if ($("#check")) $("#check").disabled = false;
+    renderDots(); queueSave();
+  }));
+  if ($("#ans") && !locked) {
+    let t;
+    $("#ans").addEventListener("input", () => { r.t = $("#ans").value; queueSave(); clearTimeout(t); t = setTimeout(() => { $("#preview").textContent = r.t; mathify($("#preview")); renderDots(); }, 350); });
+  }
+  if ($("#check")) $("#check").addEventListener("click", checkAnswer);
+  if ($("#self")) $("#self").addEventListener("click", saveSelf);
+}
+
+async function checkAnswer() {
+  const q = S.qs[S.idx], r = S.resp[q.id], btn = $("#check"); btn.disabled = true;
+  noteTime();
+  try {
+    const d = await api(`/api/quiz/${S.quiz.id}/check`, { json: { questionId: q.id, c: r.c, t: r.t, sec: r.sec } });
+    Object.assign(q, d.question); r.done = 1;
+    renderDots(); renderQuestion();
+  } catch (e) { toast(e.message, true); btn.disabled = false; }
+}
+async function saveSelf() {
+  const q = S.qs[S.idx], pts = [...document.querySelectorAll("[data-pts]")].filter((b) => b.checked).reduce((n, b) => n + Number(b.dataset.pts), 0);
+  try {
+    const d = await api(`/api/quiz/${S.quiz.id}/selfscore`, { json: { questionId: q.id, points: Math.min(pts, q.maxPoints) } });
+    S.resp[q.id].self = Math.min(pts, q.maxPoints); S.quiz.score = d.score;
+    if (open()) { renderDots(); renderQuestion(); } else renderQuiz();
+  } catch (e) { toast(e.message, true); }
+}
+
+function payload() { const out = {}; for (const q of S.qs) { const r = S.resp[q.id]; if (!r.done) out[q.id] = { c: r.c, t: r.t, sec: r.sec }; } return out; }
+function queueSave() { if (!open()) return; clearTimeout(S.saveTimer); S.saveTimer = setTimeout(saveNow, 1200); }
+async function saveNow() {
+  S.saveTimer = null;
+  if (!S.quiz || !open() || S.submitting) return;
+  try { const d = await api(`/api/quiz/${S.quiz.id}/save`, { json: { responses: payload() } }); if (d.maxScore !== undefined) viewQuiz(S.quiz.id); } // time ran out: the server submitted it
+  catch (e) { /* try again on the next change */ }
+}
+async function submitQuiz(auto) {
+  if (S.submitting) return;
+  const left = S.qs.filter((q) => !answered(q)).length;
+  if (!auto && !confirm(left ? `You have ${plural(left, "unanswered question")}. Submit anyway?` : "Submit your quiz now?")) return;
+  S.submitting = true; noteTime(); clearTimeout(S.saveTimer); clearInterval(S.tickTimer);
+  try {
+    await api(`/api/quiz/${S.quiz.id}/submit`, { json: { responses: payload() } });
+    if (auto) toast("Time is up, so your quiz was submitted.");
+    S.submitting = false; await viewQuiz(S.quiz.id);
+  } catch (e) { S.submitting = false; toast(e.message, true); }
+}
+function tick() {
+  const left = Math.max(0, Math.round((S.deadline - Date.now()) / 1000));
+  const el = $("#timer");
+  if (el) { el.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left`; el.classList.toggle("low", left <= 60); }
+  if (left === 0 && open()) submitQuiz(true);
+}
+window.addEventListener("beforeunload", () => { if (S.saveTimer && S.quiz && open()) navigator.sendBeacon?.(`/api/quiz/${S.quiz.id}/save`, new Blob([JSON.stringify({ responses: payload() })], { type: "application/json" })); });
+start();
+</script>
+</body></html>

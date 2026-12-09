@@ -14,7 +14,7 @@
 <header class="topbar">
   <a class="brand" href="/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Practice">
-    <a href="#/" data-nav="home">Practice</a><a href="#/progress" data-nav="progress" id="nav-progress" hidden>My progress</a>
+    <a href="#/" data-nav="home">Practice</a><a href="#/progress" data-nav="progress" id="nav-progress" hidden>My progress</a><a href="/quiz" id="nav-quiz" hidden>Quiz builder</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -37,7 +37,7 @@ function whenMathReady(fn) { if (window.renderMathInElement) fn(); else window.a
 function setUser(u) {
   if (S.userKnown) return;
   S.user = u; S.userKnown = true;
-  $("#loginbtn").hidden = !!u; $("#portalbtn").hidden = !u; $("#nav-progress").hidden = !u;
+  $("#loginbtn").hidden = !!u; $("#portalbtn").hidden = !u; $("#nav-progress").hidden = !u; $("#nav-quiz").hidden = !u;
   if (u && u.role === "admin") { $("#portalbtn").href = "/teacher"; $("#portalbtn").textContent = "Teacher dashboard"; }
 }
 function loginLink(label) { return `<a class="btn" href="/login?next=${encodeURIComponent("/practice" + location.hash)}">${label || "Log in"}</a>`; }
