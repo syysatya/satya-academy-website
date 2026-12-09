@@ -96,7 +96,7 @@ export async function handleTeachers(request: Request, env: Env): Promise<Respon
 async function teacherClasses(env: Env, t: Teacher) {
   const now = Date.now(), DAY = 86400000, nowIso = new Date(now).toISOString();
   const { results } = await env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, s.gcal_status AS gcal, s.meet_url AS meetUrl,
-      cs.name AS calendar, a.mark,
+      cs.name AS calendar, cs.needs_log AS needsLogCal, a.mark,
       (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS students,
       (SELECT COUNT(*) FROM class_sessions x WHERE x.calendar_id = s.calendar_id AND x.gcal_status = 'confirmed' AND x.hidden = 0 AND x.start_at <= s.start_at) AS classNo,
       EXISTS (SELECT 1 FROM class_boards b WHERE b.session_id = s.id) AS hasBoard,
@@ -107,11 +107,14 @@ async function teacherClasses(env: Env, t: Teacher) {
       AND EXISTS (SELECT 1 FROM calendar_students st3 WHERE st3.calendar_id = s.calendar_id)
       AND s.start_at >= ?2 AND s.start_at < ?3
     ORDER BY s.start_at`).bind(t.id, new Date(now - 30 * DAY).toISOString(), new Date(now + 30 * DAY).toISOString()).all<Row>();
+  // Glimpses are asked for only from the start date, and only in calendars that need them.
+  const start = (await env.DB.prepare("SELECT value FROM app_settings WHERE key = 'glimpse_start'").first<{ value: string }>())?.value || "";
   const classes = results.map((r) => {
     const status = r.gcal === "cancelled" ? "cancelled" : String(r.endAt) <= nowIso ? (r.mark === "no_show" ? "no_show" : "completed")
       : String(r.startAt) <= nowIso ? "live" : "upcoming";
     return { id: r.id, title: r.title, startAt: r.startAt, endAt: r.endAt, status, calendar: r.calendar, students: r.students || "",
-      classNo: r.gcal === "cancelled" ? null : r.classNo, hasBoard: r.hasBoard === 1, hasLog: r.hasLog === 1, meetUrl: status === "upcoming" || status === "live" ? r.meetUrl || "" : "" };
+      classNo: r.gcal === "cancelled" ? null : r.classNo, hasBoard: r.hasBoard === 1, hasLog: r.hasLog === 1,
+      needsLog: status === "completed" && r.hasLog !== 1 && r.needsLogCal === 1 && String(r.endAt) >= start, meetUrl: status === "upcoming" || status === "live" ? r.meetUrl || "" : "" };
   });
   return json({ classes, now: nowIso });
 }
@@ -123,7 +126,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
       db.prepare(`SELECT id, username, display_name AS name, user_id IS NOT NULL AS isAdmin, pay_per_class AS pay, pay_currency AS currency, active,
         (SELECT COUNT(*) FROM teacher_sessions s WHERE s.teacher_id = teachers.id AND s.expires_at > datetime('now')) AS loggedIn
         FROM teachers ORDER BY user_id IS NULL, display_name COLLATE NOCASE`).all<Row>(),
-      db.prepare(`SELECT cs.calendar_id AS id, cs.name, cs.teacher_id AS teacherId,
+      db.prepare(`SELECT cs.calendar_id AS id, cs.name, cs.teacher_id AS teacherId, cs.needs_log AS needsLog,
         (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = cs.calendar_id) AS students
         FROM calendar_sources cs WHERE cs.ignored = 0 AND EXISTS (SELECT 1 FROM calendar_students st WHERE st.calendar_id = cs.calendar_id) ORDER BY cs.name COLLATE NOCASE`).all<Row>(),
     ]);
@@ -147,6 +150,10 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
   if (p === "/api/admin/teachers/calendar" && method === "POST") {
     const b = await readJson(request), cal = text(b.calendarId, 300), tid = b.teacherId === null || b.teacherId === "" ? null : int(b.teacherId);
     if (!cal) return fail("Which calendar?");
+    if (b.needsLog !== undefined) {
+      await db.prepare("UPDATE calendar_sources SET needs_log = ? WHERE calendar_id = ?").bind(b.needsLog ? 1 : 0, cal).run();
+      return json({ ok: true });
+    }
     if (tid !== null && !(await db.prepare("SELECT 1 AS ok FROM teachers WHERE id = ?").bind(tid).first())) return fail("Teacher not found.", 404);
     // The admin's own row is stored as NULL, the default.
     const own = tid !== null && (await db.prepare("SELECT 1 AS ok FROM teachers WHERE id = ? AND user_id IS NOT NULL").bind(tid).first());

@@ -23,8 +23,9 @@ async function viewTeachers() {
     <p class="hint">Share the username and first password with the teacher. They choose their own password when they first log in.</p></div>
     <div class="card"><h2 style="margin-top:0">Who teaches each student</h2>
     <p class="muted">Calendars you create stay in your Google account; here you choose the teacher for each one.</p>
-    <div class="tablewrap"><table><thead><tr><th>Calendar</th><th>Student</th><th>Teacher</th></tr></thead><tbody>
-    ${d.calendars.map((c) => `<tr><td>${esc(c.name)}</td><td>${esc(c.students || "")}</td><td><select data-cal="${esc(c.id)}" aria-label="Teacher for ${esc(c.name)}">${opts(c.teacherId)}</select></td></tr>`).join("")}
+    <div class="tablewrap"><table><thead><tr><th>Calendar</th><th>Student</th><th>Teacher</th><th>Glimpse needed</th></tr></thead><tbody>
+    ${d.calendars.map((c) => `<tr><td>${esc(c.name)}</td><td>${esc(c.students || "")}</td><td><select data-cal="${esc(c.id)}" aria-label="Teacher for ${esc(c.name)}">${opts(c.teacherId)}</select></td>
+      <td><input type="checkbox" data-needlog="${esc(c.id)}" ${c.needsLog ? "checked" : ""} style="width:auto" aria-label="Glimpse needed for ${esc(c.name)}"></td></tr>`).join("")}
     </tbody></table></div></div>`;
   view.querySelectorAll("[data-savepay]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     const id = b.dataset.savepay; await api(`/api/admin/teachers/${id}`, { json: { pay: Number($(`[data-pay="${id}"]`).value), currency: $(`[data-cur="${id}"]`).value } }); toast("Pay saved.");
@@ -40,6 +41,9 @@ async function viewTeachers() {
   })));
   view.querySelectorAll("[data-cal]").forEach((s) => s.addEventListener("change", () => guarded(s, async () => {
     await api("/api/admin/teachers/calendar", { json: { calendarId: s.dataset.cal, teacherId: s.value === "" ? null : Number(s.value) } }); toast("Teacher assigned.");
+  })));
+  view.querySelectorAll("[data-needlog]").forEach((x) => x.addEventListener("change", () => guarded(x, async () => {
+    await api("/api/admin/teachers/calendar", { json: { calendarId: x.dataset.needlog, needsLog: x.checked } }); toast(x.checked ? "Glimpses will be asked for this calendar." : "No glimpses for this calendar.");
   })));
   $("#addt").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
     const name = $("#t-name").value, username = $("#t-user").value.trim().toLowerCase(), pw = $("#t-pass").value;

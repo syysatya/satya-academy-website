@@ -144,7 +144,7 @@ function viewClasses() {
 }
 // ---------- Glimpse (class logs) ----------
 const KIND = { topic: "Course topic", random: "Random topic", homework: "Homework help", doubts: "Doubt clearance", test: "Test", ptm: "Parent meeting (PTM)" };
-const dueGlimpses = () => S.classes.filter((c) => c.status === "completed" && !c.hasLog);
+const dueGlimpses = () => S.classes.filter((c) => c.needsLog);
 const overdue = (c) => Date.now() - Date.parse(c.endAt) > 2 * DAY;
 function pendingStrip() {
   const due = dueGlimpses(), late = due.filter(overdue).length;
