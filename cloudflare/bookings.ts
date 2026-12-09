@@ -8,6 +8,7 @@
 //     student's calendar (tagged with the booking id, so a retry never makes a duplicate) and reports back.
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
+import { teacherAlert, istTime, SITE } from "./notify";
 import { classStatus, isoUtc, syncKeyOk } from "./classes";
 import { busyFresh, hasHours, heldBlocks, loadBusy, loadHours } from "./reschedule";
 import { type Block, freeSlots, SLOT_MS } from "./reschedule-slots";
@@ -140,6 +141,11 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
     if (/UNIQUE/i.test(String(e))) return fail("A make-up is already booked for this class.", 409);
     throw e;
   }
+  const who = user.display_name || user.username;
+  await teacherAlert(env, `${kind === "makeup" ? "Make-up" : "Extra"} class request: ${who}`, [
+    `${who} asked for ${kind === "makeup" ? "a make-up class" : "an extra class"}.`, "",
+    `Time: ${istTime(new Date(start).toISOString())} (one hour)`, "",
+    `Approve or decline it in the teacher dashboard: ${SITE}/teacher`]);
   return json({ ok: true });
 }
 
