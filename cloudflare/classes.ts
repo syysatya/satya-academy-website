@@ -138,8 +138,11 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
     if (events.length > MAX_EVENTS) return fail("Too many events in one request.", 413);
     // Only write what changed: compare each event with the row already stored. Rewriting every class on
     // every 15-minute run used ~12,000 D1 rows written per hour and hit the free daily limit.
+    // Only the stored classes in this window (plus a day): reading whole calendars on every 15-minute run
+    // added up against D1's daily read limit. An event that moved in from outside is simply written again.
+    const since = new Date(Date.parse(from) - 86400000).toISOString();
     const { results: existingRows } = await db.prepare(`SELECT event_id, title, start_at, end_at, original_start_at, gcal_status, meet_url
-      FROM class_sessions WHERE calendar_id = ?`).bind(calendarId).all<Row>();
+      FROM class_sessions WHERE calendar_id = ?1 AND (start_at >= ?2 OR original_start_at >= ?2)`).bind(calendarId, since).all<Row>();
     const existing = new Map<string, Row>();
     for (const r of existingRows) existing.set(String(r.event_id), r);
     const seen = new Set<string>();

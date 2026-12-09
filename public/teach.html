@@ -72,7 +72,7 @@ async function start() {
   window.addEventListener("hashchange", route);
   await load(); route();
   setInterval(() => { if (!location.hash || location.hash === "#/") viewHome(); }, 30000); // Join buttons open on time
-  setInterval(async () => { if (!/^#\/glimpse\/\d+/.test(location.hash)) { await load(); route(); } }, 5 * 60000);
+  setInterval(async () => { if (!/^#\/glimpse\/\d+/.test(location.hash)) { await load(); route(); } }, 15 * 60000);
 }
 async function load() {
   try { S.classes = (await api("/api/teach/classes")).classes; } catch (e) { toast(e.message, true); }
