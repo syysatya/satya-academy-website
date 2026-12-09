@@ -95,18 +95,25 @@ export async function handleTeachers(request: Request, env: Env): Promise<Respon
 // The teacher's classes: the last 30 days and the next 30 days, with the student, class number and links.
 async function teacherClasses(env: Env, t: Teacher) {
   const now = Date.now(), DAY = 86400000, nowIso = new Date(now).toISOString();
-  const { results } = await env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, s.gcal_status AS gcal, s.meet_url AS meetUrl,
-      cs.name AS calendar, cs.needs_log AS needsLogCal, a.mark,
-      (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS students,
-      (SELECT COUNT(*) FROM class_sessions x WHERE x.calendar_id = s.calendar_id AND x.gcal_status = 'confirmed' AND x.hidden = 0 AND x.start_at <= s.start_at) AS classNo,
-      EXISTS (SELECT 1 FROM class_boards b WHERE b.session_id = s.id) AS hasBoard,
-      EXISTS (SELECT 1 FROM class_logs l WHERE l.session_id = s.id) AS hasLog
-    FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
-    LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = (SELECT MIN(user_id) FROM calendar_students st2 WHERE st2.calendar_id = s.calendar_id)
-    WHERE ${TEACHES} AND s.hidden = 0 AND s.gcal_status <> 'removed'
-      AND EXISTS (SELECT 1 FROM calendar_students st3 WHERE st3.calendar_id = s.calendar_id)
-      AND s.start_at >= ?2 AND s.start_at < ?3
-    ORDER BY s.start_at`).bind(t.id, new Date(now - 30 * DAY).toISOString(), new Date(now + 30 * DAY).toISOString()).all<Row>();
+  // One pass over this teacher's sessions: class numbers come from a window function (cheap on row reads;
+  // a per-row COUNT here once read hundreds of thousands of rows per page load).
+  const from = new Date(now - 30 * DAY).toISOString(), to = new Date(now + 30 * DAY).toISOString();
+  const { results } = await env.DB.prepare(`WITH mine AS (
+      SELECT s.id, s.title, s.start_at, s.end_at, s.gcal_status, s.meet_url, s.calendar_id, cs.name AS calendar, cs.needs_log AS needsLogCal
+      FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
+      WHERE ${TEACHES} AND s.hidden = 0 AND s.gcal_status <> 'removed' AND s.start_at < ?3
+        AND EXISTS (SELECT 1 FROM calendar_students st3 WHERE st3.calendar_id = s.calendar_id)),
+    numbered AS (SELECT id, ROW_NUMBER() OVER (PARTITION BY calendar_id ORDER BY start_at) AS classNo FROM mine WHERE gcal_status = 'confirmed')
+    SELECT m.id, m.title, m.start_at AS startAt, m.end_at AS endAt, m.gcal_status AS gcal, m.meet_url AS meetUrl, m.calendar_id AS calendarId,
+      m.calendar, m.needsLogCal, n.classNo,
+      (SELECT a.mark FROM class_attendance a WHERE a.session_id = m.id LIMIT 1) AS mark,
+      EXISTS (SELECT 1 FROM class_boards b WHERE b.session_id = m.id) AS hasBoard,
+      EXISTS (SELECT 1 FROM class_logs l WHERE l.session_id = m.id) AS hasLog
+    FROM mine m LEFT JOIN numbered n ON n.id = m.id WHERE m.start_at >= ?2 ORDER BY m.start_at`).bind(t.id, from, to).all<Row>();
+  const names = new Map<string, string>();
+  for (const r of (await env.DB.prepare(`SELECT st.calendar_id AS c, GROUP_CONCAT(u.display_name, ', ') AS n FROM calendar_students st JOIN users u ON u.id = st.user_id
+      JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE ${TEACHES} GROUP BY st.calendar_id`).bind(t.id).all<{ c: string; n: string }>()).results) names.set(r.c, r.n);
+  for (const r of results) r.students = names.get(String(r.calendarId)) || "";
   // Glimpses are asked for only from the start date, and only in calendars that need them.
   const start = (await env.DB.prepare("SELECT value FROM app_settings WHERE key = 'glimpse_start'").first<{ value: string }>())?.value || "";
   const classes = results.map((r) => {
