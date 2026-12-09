@@ -8,6 +8,7 @@ import type { Env } from "./worker";
 import { currentUser, fail, json, safeFileName, storeUpload, text } from "./platform";
 import { currentTeacher, TEACHES, type Teacher } from "./teachers";
 import { notifyStudents } from "./notifications";
+import { createQuiz } from "./quiz";
 
 type Row = Record<string, unknown>;
 export const LOG_KINDS = ["topic", "random", "homework", "doubts", "test", "ptm"] as const;
@@ -46,13 +47,16 @@ export async function handleClassLog(request: Request, env: Env): Promise<Respon
 
 async function getLog(env: Env, s: Row) {
   const db = env.DB;
-  const [log, skills] = await Promise.all([
+  const [log, skills, quizzes] = await Promise.all([
     db.prepare("SELECT * FROM class_logs WHERE session_id = ?").bind(s.id).first<Row>(),
     // Topics of the courses the class's students are enrolled in.
     db.prepare(`SELECT c.id AS courseId, c.title AS course, k.id, k.title, k.subtopic, COALESCE(u.title, '') AS unit
       FROM enrollments e JOIN calendar_students st ON st.user_id = e.user_id AND st.calendar_id = ?
       JOIN courses c ON c.id = e.course_id JOIN bank_skills k ON k.course_id = c.id LEFT JOIN course_units u ON u.id = k.unit_id
       GROUP BY k.id ORDER BY c.title, COALESCE(u.position, 9999), k.position, k.id`).bind(s.calendarId).all<Row>(),
+    // Homework quizzes assigned from this glimpse, and how each student did.
+    db.prepare(`SELECT q.id, u.display_name AS student, q.status, q.score, q.max_score AS maxScore, q.title FROM bank_quizzes q JOIN users u ON u.id = q.user_id
+      WHERE json_extract(q.settings, '$.sessionId') = ? ORDER BY u.display_name`).bind(s.id).all<Row>(),
   ]);
   const courses: { id: number; title: string; skills: Row[] }[] = [];
   for (const r of skills.results) {
@@ -61,7 +65,7 @@ async function getLog(env: Env, s: Row) {
     c.skills.push({ id: r.id, title: r.title, unit: r.unit, subtopic: r.subtopic });
   }
   const { calendarId: _c, ...session } = s;
-  return json({ session, log: log ? shapeLog(log, true) : null, courses, kinds: LOG_KINDS });
+  return json({ session, log: log ? shapeLog(log, true) : null, courses, kinds: LOG_KINDS, quizzes: quizzes.results });
 }
 
 export function shapeLog(l: Row, teacher: boolean) {
@@ -107,10 +111,12 @@ async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
         private_note = ?10, notes_key = ?11, notes_name = ?12, updated_at = datetime('now')`)
     .bind(s.id, t.id, kind, JSON.stringify(skillIds), topics, kind === "test" ? score : null, kind === "test" ? maxScore : null, summary, homework, privateNote, notesKey, notesName).run();
   if (old?.notes_key && old.notes_key !== notesKey) await env.FILES.delete(old.notes_key).catch(() => undefined);
+  const quizNote = await assignQuiz(env, t, s, form, skillIds);
   if (!old) { // the first time: tell the class's students (and so their parents)
     const ids = (await env.DB.prepare("SELECT user_id FROM calendar_students WHERE calendar_id = ?").bind(s.calendarId).all<{ user_id: number }>()).results.map((r) => r.user_id);
     await notifyStudents(env.DB, ids, homework ? "homework" : "summary", `Class summary is ready (${String(s.startAt).slice(0, 10)})`, homework ? "Homework: " + homework : summary.slice(0, 200), "/portal#/classes");
   }
+  if (quizNote) return fail(quizNote, 400);
   return json({ ok: true });
 }
 
@@ -134,4 +140,28 @@ async function notesFile(request: Request, env: Env, id: number) {
     "Content-Disposition": `inline; filename="${safeFileName(log.notes_name || "class-notes")}"`,
     "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store",
   } });
+}
+
+// "Homework quiz": one practice quiz per student on the ticked topics (multiple choice), once per class.
+// Returns an error message only when nothing could be made; the glimpse itself is already saved.
+async function assignQuiz(env: Env, t: Teacher, s: Row, form: FormData, skillIds: number[]): Promise<string> {
+  if (form.get("quiz") !== "1") return "";
+  if (!skillIds.length) return "The glimpse is saved, but tick topics from the list to make a homework quiz.";
+  const done = await env.DB.prepare("SELECT 1 AS ok FROM bank_quizzes WHERE json_extract(settings, '$.sessionId') = ? LIMIT 1").bind(s.id).first();
+  if (done) return "";
+  const n = Math.max(1, Math.min(20, Number(form.get("quizCount")) || 10));
+  const diff = ["easy", "medium", "hard"].includes(String(form.get("quizDifficulty"))) ? String(form.get("quizDifficulty")) : "any";
+  const first = await env.DB.prepare("SELECT k.course_id AS id, c.title FROM bank_skills k JOIN courses c ON c.id = k.course_id WHERE k.id = ?").bind(skillIds[0]).first<{ id: number; title: string }>();
+  if (!first) return "";
+  const same = (await env.DB.prepare(`SELECT id FROM bank_skills WHERE course_id = ? AND id IN (${skillIds.map(() => "?").join(",")})`).bind(first.id, ...skillIds).all<{ id: number }>()).results.map((r) => r.id);
+  const students = (await env.DB.prepare("SELECT user_id FROM calendar_students WHERE calendar_id = ?").bind(s.calendarId).all<{ user_id: number }>()).results;
+  let made = 0;
+  for (const st of students) {
+    const r = await createQuiz(env.DB, { userId: st.user_id, courseId: first.id, courseTitle: first.title, skillIds: same, mcq: n, frq: 0, difficulty: diff, calculator: "any",
+      mode: "practice", minutes: 0, title: `Homework quiz · ${String(s.startAt).slice(0, 10)}`, createdBy: null, extra: { sessionId: s.id, assignedBy: t.display_name } });
+    if ("error" in r) continue;
+    made++;
+    await notifyStudents(env.DB, [st.user_id], "homework", "New homework quiz from " + t.display_name, `${r.count} questions on today's topics`, "/quiz#/q/" + r.id);
+  }
+  return made ? "" : "The glimpse is saved, but there are no quiz questions for these topics yet. Try other topics or Any difficulty.";
 }

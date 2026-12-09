@@ -134,8 +134,19 @@ async function build(db: Db, user: User, b: Row) {
   const open = await db.prepare("SELECT COUNT(*) AS n FROM bank_quizzes WHERE user_id = ? AND status = 'open'").bind(user.id).first<{ n: number }>();
   if ((open?.n ?? 0) >= LIMITS.openQuizzes) return fail(`You have ${LIMITS.openQuizzes} unfinished quizzes. Finish or delete one first.`, 409);
 
+  const r = await createQuiz(db, { userId: user.id, courseId: courseId!, courseTitle: course.title, skillIds, mcq, frq, difficulty, calculator, mode,
+    minutes: int(b.minutes) ?? 0, title: text(b.title, 80), createdBy: user.id });
+  if ("error" in r) return fail(r.error, 404);
+  return json(r, 201);
+}
+
+export interface QuizSpec { userId: number; courseId: number; courseTitle: string; skillIds: number[]; mcq: number; frq: number; difficulty: string; calculator: string;
+  mode: string; minutes: number; title: string; createdBy: number | null; extra?: Record<string, unknown> }
+// Picks the questions and saves the quiz for one student. Also used for homework quizzes a teacher assigns (classlog.ts).
+export async function createQuiz(db: Db, q: QuizSpec): Promise<{ id: number; count: number; short: boolean } | { error: string }> {
+  const { skillIds, mcq, frq, difficulty, calculator, mode } = q;
   const where = ["s.course_id = ?", "q.status = 'live'", `q.skill_id IN (${skillIds.map(() => "?").join(",")})`];
-  const params: unknown[] = [user.id, courseId, ...skillIds];
+  const params: unknown[] = [q.userId, q.courseId, ...skillIds];
   if (difficulty !== "any") { where.push("q.difficulty = ?"); params.push(difficulty); }
   if (calculator !== "any") { where.push("q.calculator = ?"); params.push(calculator === "yes" ? 1 : 0); }
   const cands = await db.prepare(`SELECT q.id, q.skill_id, q.type, q.estimated_minutes AS mins, q.max_points AS pts,
@@ -143,26 +154,25 @@ async function build(db: Db, user: User, b: Row) {
     FROM bank_questions q JOIN bank_skills s ON s.id = q.skill_id WHERE ${where.join(" AND ")}`).bind(...params)
     .all<{ id: number; skill_id: number; type: string; mins: number; pts: number; last: number | null }>();
   const ids = [...pick(cands.results, skillIds, "mcq", mcq), ...pick(cands.results, skillIds, "frq", frq)];
-  if (!ids.length) return fail("No questions match those choices yet. Try more skills, or set difficulty and calculator to Any.", 404);
-  const info = new Map(cands.results.map((q) => [q.id, q]));
-  const maxScore = ids.reduce((s, id) => s + (info.get(id)?.pts ?? 1), 0);
+  if (!ids.length) return { error: "No questions match those choices yet. Try more skills, or set difficulty and calculator to Any." };
+  const info = new Map(cands.results.map((x) => [x.id, x]));
+  const maxScore = ids.reduce((s2, id) => s2 + (info.get(id)?.pts ?? 1), 0);
   let minutes = 0;
   if (mode === "midterm") {
-    const asked = int(b.minutes);
-    const suggested = ids.reduce((s, id) => s + (info.get(id)?.mins ?? 2), 0);
-    minutes = Math.min(LIMITS.minutes, Math.max(1, asked && asked > 0 ? asked : suggested));
+    const suggested = ids.reduce((s2, id) => s2 + (info.get(id)?.mins ?? 2), 0);
+    minutes = Math.min(LIMITS.minutes, Math.max(1, q.minutes > 0 ? q.minutes : suggested));
   }
   const gotMcq = ids.filter((id) => info.get(id)?.type === "mcq").length;
-  const title = text(b.title, 80) || `${course.title}: ${mode === "midterm" ? "mini-midterm" : "practice"} (${ids.length} questions)`;
-  const settings = { skillIds, mcq, frq, difficulty, calculator, gotMcq, gotFrq: ids.length - gotMcq };
+  const title = q.title || `${q.courseTitle}: ${mode === "midterm" ? "mini-midterm" : "practice"} (${ids.length} questions)`;
+  const settings = { skillIds, mcq, frq, difficulty, calculator, gotMcq, gotFrq: ids.length - gotMcq, ...(q.extra || {}) };
   const res = await db.prepare(`INSERT INTO bank_quizzes (user_id, course_id, title, mode, settings, question_ids, time_limit_minutes, max_score, created_by)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(user.id, courseId, title, mode, JSON.stringify(settings), JSON.stringify(ids), minutes, maxScore, user.id).run();
-  return json({ id: res.meta.last_row_id, count: ids.length, short: ids.length < mcq + frq }, 201);
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(q.userId, q.courseId, title, mode, JSON.stringify(settings), JSON.stringify(ids), minutes, maxScore, q.createdBy).run();
+  return { id: Number(res.meta.last_row_id), count: ids.length, short: ids.length < mcq + frq };
 }
 
 async function mine(db: Db, user: User) {
   const rows = await db.prepare(`SELECT q.id, q.title, q.mode, q.status, q.score, q.max_score AS maxScore, q.time_limit_minutes AS minutes,
-      q.question_ids, q.responses, q.started_at AS startedAt, q.submitted_at AS submittedAt, q.updated_at AS updatedAt, c.title AS course
+      q.question_ids, q.responses, json_extract(q.settings, '$.assignedBy') AS assignedBy, q.started_at AS startedAt, q.submitted_at AS submittedAt, q.updated_at AS updatedAt, c.title AS course
     FROM bank_quizzes q JOIN courses c ON c.id = q.course_id WHERE q.user_id = ? ORDER BY q.status = 'submitted', q.updated_at DESC LIMIT 100`)
     .bind(user.id).all<Row>();
   return json({ quizzes: rows.results.map((r) => {
