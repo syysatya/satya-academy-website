@@ -21,6 +21,7 @@
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
 <script src="/markdown.js"></script>
+<script src="/flag.js"></script>
 <script>
 const LETTERS = "ABCDE";
 const LEVELS = { "": "Not started", attempted: "Attempted", familiar: "Familiar", proficient: "Proficient", mastered: "Mastered" };
@@ -100,13 +101,14 @@ function quizIntro() {
 function renderQ() {
   const q = Q.questions[Q.order[Q.idx]], done = Q.checked[q.id];
   $("#quiz").innerHTML = `<div class="card qcard"><div class="qhead"><span class="chip">Question ${Q.idx + 1} of ${Q.order.length}</span>
-    <div class="dots" style="margin:0">${Q.order.map((qi, i) => { const c = Q.checked[Q.questions[qi].id]; return `<span class="dot sm ${c ? (c.correct ? "right" : "wrong") : ""} ${i === Q.idx ? "cur" : ""}"></span>`; }).join("")}</div></div>
+    <div class="dots" style="margin:0">${Q.order.map((qi, i) => { const c = Q.checked[Q.questions[qi].id]; return `<span class="dot sm ${c ? (c.correct ? "right" : "wrong") : ""} ${i === Q.idx ? "cur" : ""}"></span>`; }).join("")}</div>${SAFlag.button("lesson", q.id)}</div>
     ${rich(q.stem)}
     <div class="choices ${done ? "locked" : ""}" role="radiogroup" aria-label="Answer options">${q.choices.map((c, i) => `<button type="button" class="choice ${done ? (i === done.correctIndex ? "right" : i === Q.answers[q.id] ? "wrong" : "") : ""}" role="radio" aria-checked="${Q.answers[q.id] === i}" data-c="${i}"><span class="letter">${LETTERS[i]}</span><span class="rich">${inlineHtml(c)}</span></button>`).join("")}</div>
     <div id="fb">${done ? feedback(done) : ""}</div>
     <div class="actions qnav"><span class="muted">${Object.values(Q.checked).filter((c) => c.correct).length} correct so far</span>
     ${done ? `<button class="btn" id="nextq" type="button">${Q.idx === Q.order.length - 1 ? "See my result" : "Next question →"}</button>` : '<button class="btn" id="check" type="button" disabled>Check</button>'}</div></div>`;
   draw($("#quiz"));
+  SAFlag.wire($("#quiz"));
   if (!done) {
     document.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => {
       document.querySelectorAll(".choice").forEach((x) => x.setAttribute("aria-checked", "false"));
