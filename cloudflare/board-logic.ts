@@ -2,7 +2,7 @@
 // One board per class (class_sessions.id). The teacher and the class's students draw on it together.
 // Strokes are stored one per key; the meta holds paper, page count, lock, follow and the stroke counter.
 
-export const KINDS = ["pen", "hl", "line", "arrow", "rect", "ellipse", "text", "img"] as const;
+export const KINDS = ["pen", "hl", "line", "arrow", "rect", "ellipse", "text", "img", "poly"] as const;
 // A picture on the board (a PDF page, a graph): t is its stored file, f its two corners.
 export const IMG_KEY = /^boardimg\/[0-9a-f-]{36}\.(webp|png|jpg)$/;
 export const MAX_INSERT_PAGES = 40;

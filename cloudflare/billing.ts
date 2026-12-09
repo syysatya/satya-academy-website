@@ -198,7 +198,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
 }
 
 // ---------- Parent ----------
-async function currentParent(request: Request, env: Env): Promise<{ id: number; username: string; display_name: string } | null> {
+export async function currentParent(request: Request, env: Env): Promise<{ id: number; username: string; display_name: string } | null> {
   const match = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)sa_parent=([a-f0-9]{64})/);
   if (!match) return null;
   return await env.DB.prepare(`SELECT p.id, p.username, p.display_name FROM parent_sessions s JOIN parents p ON p.id = s.parent_id

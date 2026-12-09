@@ -7,6 +7,7 @@
 import type { Env } from "./worker";
 import { currentUser, fail, json, safeFileName, storeUpload, text } from "./platform";
 import { currentTeacher, TEACHES, type Teacher } from "./teachers";
+import { notifyStudents } from "./notifications";
 
 type Row = Record<string, unknown>;
 export const LOG_KINDS = ["topic", "random", "homework", "doubts", "test", "ptm"] as const;
@@ -106,6 +107,10 @@ async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
         private_note = ?10, notes_key = ?11, notes_name = ?12, updated_at = datetime('now')`)
     .bind(s.id, t.id, kind, JSON.stringify(skillIds), topics, kind === "test" ? score : null, kind === "test" ? maxScore : null, summary, homework, privateNote, notesKey, notesName).run();
   if (old?.notes_key && old.notes_key !== notesKey) await env.FILES.delete(old.notes_key).catch(() => undefined);
+  if (!old) { // the first time: tell the class's students (and so their parents)
+    const ids = (await env.DB.prepare("SELECT user_id FROM calendar_students WHERE calendar_id = ?").bind(s.calendarId).all<{ user_id: number }>()).results.map((r) => r.user_id);
+    await notifyStudents(env.DB, ids, homework ? "homework" : "summary", `Class summary is ready (${String(s.startAt).slice(0, 10)})`, homework ? "Homework: " + homework : summary.slice(0, 200), "/portal#/classes");
+  }
   return json({ ok: true });
 }
 

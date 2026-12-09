@@ -63,3 +63,28 @@ function showPassword(name, username, pw) {
   $("#pwclose").addEventListener("click", () => { box.hidden = true; box.innerHTML = ""; });
   box.scrollIntoView({ behavior: "smooth", block: "center" });
 }
+
+// Admin → Announcements: "what's new" and other notices for students and parents (they appear under the bell).
+async function viewAnnouncements() {
+  const d = await api("/api/admin/announcements"), view = $("#view"), who = { students: "Students", parents: "Parents", everyone: "Students and parents" };
+  view.innerHTML = `<div class="card"><h2 style="margin-top:0">New announcement</h2>
+    <form id="ann" style="display:grid;gap:.6rem">
+      <label>Title<input id="a-title" maxlength="160" required placeholder="New: build your own quiz"></label>
+      <label>Message<textarea id="a-body" rows="3" maxlength="500" placeholder="Pick topics, difficulty and length, and practise with instant feedback."></textarea></label>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap"><label>Who sees it<select id="a-who"><option value="everyone">Students and parents</option><option value="students">Students</option><option value="parents">Parents</option></select></label>
+      <label>Kind<select id="a-kind"><option value="feature">New feature</option><option value="info">Notice</option></select></label>
+      <label style="flex:1">Link (optional)<input id="a-link" maxlength="200" placeholder="/quiz"></label></div>
+      <div class="actions"><button class="btn" type="submit">Send</button></div></form>
+    <p class="hint">Students and parents see a red number on the 🔔 bell until they open it. Homework and class summaries are sent automatically.</p></div>
+    <div class="card"><h2 style="margin-top:0">Sent</h2>${d.announcements.length ? d.announcements.map((a) => `<div style="display:flex;gap:1rem;align-items:flex-start;padding:.6rem 0;border-top:1px solid var(--line)">
+      <div style="flex:1"><strong>${esc(a.title)}</strong> <span class="chip">${who[a.audience] || a.audience}</span><div class="muted">${esc(a.body)}</div><small class="muted">${esc(String(a.createdAt).slice(0, 16))} UTC${a.link ? " · " + esc(a.link) : ""}</small></div>
+      <button class="btn secondary small" type="button" data-delann="${a.id}">Delete</button></div>`).join("") : '<p class="muted">Nothing sent yet.</p>'}</div>`;
+  $("#ann").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
+    await api("/api/admin/announcements", { json: { title: $("#a-title").value, body: $("#a-body").value, audience: $("#a-who").value, kind: $("#a-kind").value, link: $("#a-link").value.trim() } });
+    toast("Announcement sent."); await viewAnnouncements();
+  }); });
+  view.querySelectorAll("[data-delann]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    if (!confirm("Delete this announcement for everyone?")) return;
+    await api(`/api/admin/announcements/${b.dataset.delann}/delete`, { json: {} }); await viewAnnouncements();
+  })));
+}
