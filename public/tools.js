@@ -1,6 +1,17 @@
 /* Satya Academy: Math Tools menu, the /tools/ hub, the subject pages and the "Related tools" box under each tool.
    The list of tools lives in /data/math-tools.json. Edit that file to add a tool or a subject.
    It adds the "Math Tools" dropdown to the homepage menu and fills the hub, subject pages and related-tools boxes. */
+// Inside the student portal (in a frame), hide the tools' own top bar and footer: the portal's menu is above.
+(function () {
+  try {
+    if (window.self !== window.top) {
+      document.documentElement.classList.add("sa-framed");
+      var st = document.createElement("style");
+      st.textContent = ".sa-framed .sa-bar,.sa-framed .sa-foot{display:none!important}";
+      document.head.appendChild(st);
+    }
+  } catch (e) { /* framed by another site: leave as is */ }
+})();
 (function () {
   "use strict";
   var DATA_URL = "/data/math-tools.json";
