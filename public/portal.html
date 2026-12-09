@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My learning | Satya Academy</title><meta name="robots" content="noindex">
-<link rel="icon" href="/logo.webp">
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -12,7 +12,7 @@
   <nav class="pillnav" aria-label="Main" id="nav">
     <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/homework" data-nav="homework">Homework</a>
     <details class="navdrop"><summary data-group="learn">Learn</summary><div class="popmenu"><a href="#/courses" data-nav="courses">Courses</a><a href="#/curriculum" data-nav="curriculum">Curriculum</a></div></details>
-    <details class="navdrop"><summary>Practice</summary><div class="popmenu"><a href="/quiz">Quiz builder</a><a href="/tools/">Math Tools</a></div></details>
+    <details class="navdrop"><summary>Practice</summary><div class="popmenu"><a href="#/quiz" data-nav="quiz">Quiz builder</a><a href="#/tools" data-nav="tools">Math Tools</a></div></details>
     <a href="https://merithub.com/login/satyaacademy" target="_blank" rel="noopener noreferrer" title="Join your live class on MeritHub">Live Class ↗</a>
   </nav>
   <div class="topbar-right">
@@ -319,7 +319,7 @@ function viewDashboard() {
   ${todo.length ? `<div class="hwlist" style="margin-top:.6rem">${todo.slice(0, 3).map((a) => hwItem(a, true)).join("")}</div>` : ""}</div>
   <div class="sectionhead"><h2>Your courses</h2><a href="#/courses">See all</a></div>
   ${S.courses.length ? `<div class="cgrid">${S.courses.slice(0, 6).map(courseCard).join("")}</div>` : ""}
-  <div class="sectionhead"><h2>Math Tools</h2><a href="/tools/">See all tools</a></div>
+  <div class="sectionhead"><h2>Math Tools</h2><a href="#/tools">See all tools</a></div>
   <div class="card" id="mathtools"><p class="muted" style="margin:0">Interactive graphs, calculators and visualizers to explore any topic.</p></div>`;
   bindOpen();
   fillMathTools();
@@ -333,7 +333,7 @@ async function fillMathTools() {
     const subs = mathToolsData.subjects.filter((s) => s.tools && s.tools.length);
     box.insertAdjacentHTML("beforeend", `<div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem">${subs.map((s) => {
       const dir = s.tools[0].url.split("/")[2] || s.id;
-      return `<a class="btn secondary small" href="/tools/${esc(dir)}/" style="border-left:4px solid ${esc(s.color || "#1d4ed8")}">${esc(s.name)} <span class="muted">(${s.tools.length})</span></a>`; }).join("")}</div>`);
+      return `<a class="btn secondary small" href="#/tools/${esc(dir)}" style="border-left:4px solid ${esc(s.color || "#1d4ed8")}">${esc(s.name)} <span class="muted">(${s.tools.length})</span></a>`; }).join("")}</div>`);
   } catch (e) { /* the See all tools link still works */ }
 }
 let gradeFilter = "All";
@@ -510,6 +510,13 @@ async function route() {
   // A menu holding the current page is highlighted too; menus close after a choice.
   document.querySelectorAll(".navdrop").forEach((d) => { d.open = false; d.querySelector("summary").toggleAttribute("data-on", !!d.querySelector("[aria-current]")); });
   window.scrollTo(0, 0);
+  // Quiz builder and Math Tools open inside the portal, under its menu.
+  if (name === "quiz" || name === "tools") {
+    const sub = (parts[1] || "").replace(/[^a-z0-9-]/g, ""), src = name === "quiz" ? "/quiz" : "/tools/" + (sub ? sub + "/" : "");
+    const f = document.getElementById("inframe");
+    if (!f || f.dataset.app !== name + sub) $("#main").innerHTML = `<iframe id="inframe" data-app="${name + sub}" src="${src}" title="${name === "quiz" ? "Quiz builder" : "Math Tools"}" style="width:100%;height:calc(100vh - 150px);min-height:520px;border:0;border-radius:16px;background:var(--surface)"></iframe>`;
+    return;
+  }
   try {
     if (name === "course" && parts[1]) {
       if (!S.loaded) await loadAll();
