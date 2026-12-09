@@ -2,14 +2,14 @@
 async function viewTeachers() {
   const d = await api("/api/admin/teachers"), view = $("#view");
   const opts = (sel) => d.teachers.filter((t) => t.active).map((t) => `<option value="${t.isAdmin ? "" : t.id}" ${(t.isAdmin ? sel == null : sel === t.id) ? "selected" : ""}>${esc(t.name)}${t.isAdmin ? " (you)" : ""}</option>`).join("");
-  view.innerHTML = `<div class="card"><h2 style="margin-top:0">Teachers</h2>
+  view.innerHTML = `<div class="card" id="pwbox" hidden style="border:2px solid var(--ok)"></div><div class="card"><h2 style="margin-top:0">Teachers</h2>
     <p class="muted">Each teacher logs in on the normal login page and sees only the classes of the calendars you give them. Pay is per completed class.
     Your own teaching page: <a href="/teach">Teaching view →</a></p>
     <div class="tablewrap"><table><thead><tr><th>Teacher</th><th>Username</th><th>Pay per class</th><th>Status</th><th></th></tr></thead><tbody>
     ${d.teachers.map((t) => `<tr><td><strong>${esc(t.name)}</strong>${t.isAdmin ? ' <span class="chip">You</span>' : ""}</td><td>${t.username ? esc(t.username) : "—"}</td>
-      <td><input type="number" min="0" step="1" value="${t.pay}" data-pay="${t.id}" style="width:110px" aria-label="Pay per class for ${esc(t.name)}">
-        <select data-cur="${t.id}" aria-label="Currency"><option ${t.currency === "INR" ? "selected" : ""}>INR</option><option ${t.currency === "USD" ? "selected" : ""}>USD</option></select>
-        <button class="btn secondary small" type="button" data-savepay="${t.id}">Save</button></td>
+      <td><span style="display:flex;gap:.4rem;align-items:center;flex-wrap:nowrap"><input type="number" min="0" step="1" value="${t.pay}" data-pay="${t.id}" style="width:100px" aria-label="Pay per class for ${esc(t.name)}">
+        <select data-cur="${t.id}" aria-label="Currency" style="width:auto"><option ${t.currency === "INR" ? "selected" : ""}>INR</option><option ${t.currency === "USD" ? "selected" : ""}>USD</option></select>
+        <button class="btn secondary small" type="button" data-savepay="${t.id}">Save</button></span></td>
       <td>${t.isAdmin ? "" : t.active ? '<span class="chip ok">Active</span>' : '<span class="chip">Switched off</span>'}</td>
       <td>${t.isAdmin ? "" : `<button class="btn secondary small" type="button" data-reset="${t.id}">Reset password</button>
         <button class="btn secondary small" type="button" data-active="${t.id}" data-on="${t.active ? 0 : 1}">${t.active ? "Switch off" : "Switch on"}</button>`}</td></tr>`).join("")}
@@ -30,8 +30,10 @@ async function viewTeachers() {
     const id = b.dataset.savepay; await api(`/api/admin/teachers/${id}`, { json: { pay: Number($(`[data-pay="${id}"]`).value), currency: $(`[data-cur="${id}"]`).value } }); toast("Pay saved.");
   })));
   view.querySelectorAll("[data-reset]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
-    const pw = randomPassword(); if (!confirm(`Set a new first password for this teacher?\n\n${pw}\n\nShare it with them; they will choose their own when they log in.`)) return;
-    await api(`/api/admin/teachers/${b.dataset.reset}`, { json: { password: pw } }); toast("Password reset. New password: " + pw);
+    const t = d.teachers.find((x) => String(x.id) === b.dataset.reset);
+    if (!confirm(`Give ${t.name} a new first password? Their old password stops working.`)) return;
+    const pw = randomPassword();
+    await api(`/api/admin/teachers/${b.dataset.reset}`, { json: { password: pw } }); showPassword(t.name, t.username, pw);
   })));
   view.querySelectorAll("[data-active]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     await api(`/api/admin/teachers/${b.dataset.active}`, { json: { active: b.dataset.on === "1" } }); await viewTeachers();
@@ -40,7 +42,20 @@ async function viewTeachers() {
     await api("/api/admin/teachers/calendar", { json: { calendarId: s.dataset.cal, teacherId: s.value === "" ? null : Number(s.value) } }); toast("Teacher assigned.");
   })));
   $("#addt").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
-    await api("/api/admin/teachers", { json: { name: $("#t-name").value, username: $("#t-user").value.trim().toLowerCase(), password: $("#t-pass").value, pay: Number($("#t-pay").value), currency: $("#t-cur").value } });
-    toast("Teacher added."); await viewTeachers();
+    const name = $("#t-name").value, username = $("#t-user").value.trim().toLowerCase(), pw = $("#t-pass").value;
+    await api("/api/admin/teachers", { json: { name, username, password: pw, pay: Number($("#t-pay").value), currency: $("#t-cur").value } });
+    await viewTeachers(); showPassword(name, username, pw);
   }); });
+}
+
+// Shows a teacher's login details until the admin closes the box, with a Copy button.
+function showPassword(name, username, pw) {
+  const box = $("#pwbox"), msg = `Satya Academy teacher login\nWebsite: ${location.origin}/login\nUsername: ${username}\nFirst password: ${pw}\nYou will choose your own password after logging in.`;
+  box.hidden = false;
+  box.innerHTML = `<h3 style="margin-top:0">Login details for ${esc(name)}</h3><p class="muted">Copy these now and send them to the teacher. If you lose them, use Reset password.</p>
+    <pre class="pre" style="user-select:all;background:var(--surface2);padding:.7rem;border-radius:10px">${esc(msg)}</pre>
+    <div class="actions"><button class="btn" type="button" id="pwcopy">Copy</button><button class="btn secondary" type="button" id="pwclose">Done</button></div>`;
+  $("#pwcopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(msg); toast("Copied."); } catch (e) { toast("Select the text and copy it.", true); } });
+  $("#pwclose").addEventListener("click", () => { box.hidden = true; box.innerHTML = ""; });
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
 }
