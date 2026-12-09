@@ -21,6 +21,10 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 #board{flex:1;min-height:0}
 .cb-note{padding:.35rem .8rem;font-size:.85rem;background:var(--warn-bg);color:var(--warn);text-align:center}
 .cb-note[hidden]{display:none}
+.cb-calc{position:fixed;z-index:50;right:16px;bottom:16px;width:min(460px,calc(100vw - 32px));height:min(520px,calc(100vh - 120px));min-width:280px;min-height:260px;resize:both;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.35)}
+.cb-calc[hidden]{display:none}
+.cb-calc iframe{flex:1;width:100%;border:0}
+.cb-calc .bar{display:flex;align-items:center;gap:.5rem;padding:.35rem .5rem .35rem .8rem;border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}
 </style></head>
 <body>
 <header class="cb-head">
@@ -34,10 +38,15 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
     <button class="btn secondary small cb-toggle" type="button" id="follow" aria-pressed="false" title="Students' screens follow yours">👁 Follow me</button>
     <button class="btn secondary small" type="button" id="clearst" title="Remove everything students drew">Clear student ink</button>
   </span>
+  <button class="btn secondary small" type="button" id="graphbtn" title="Graphing calculator">📈 Graph</button>
+  <button class="btn secondary small" type="button" id="pdfbtn" hidden title="Add a PDF as printout pages">📄 Insert PDF</button>
+  <input type="file" id="pdffile" accept="application/pdf" hidden>
   <a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Join class ↗</a>
 </header>
 <div class="cb-note" id="note" hidden></div>
 <div id="board"></div>
+<aside class="cb-calc" id="calc" hidden aria-label="Graphing calculator"><div class="bar" id="calcbar"><strong>Graph</strong><span class="muted" style="font-size:.8rem;flex:1">drag to move</span>
+  <button class="btn small" type="button" id="insertgraph">Insert graph on board</button><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside>
 <script src="/app.js"></script>
 <script src="/tools/lib/vendor/perfect-freehand/perfect-freehand.min.js"></script>
 <script src="/tools/lib/satya-board.js"></script>
@@ -61,6 +70,7 @@ async function start() {
   B.board = SatyaBoard.create($("#board"), {
     live: true, me: B.info.me.id, teacher, color: teacher ? "#1f4fd1" : "#1b1d24", paper: "grid",
     canErase: (st) => teacher || st.by === B.info.me.id,
+    imageUrl: (key) => "/api/classboard/img/" + key.slice("boardimg/".length),
     onOp: (op) => sendMsg(op),
     onLive: throttle((d) => sendMsg({ t: "live", st: d ? d.st : null }), 80),
     onLaser: throttle((p) => sendMsg({ t: "laser", pg: p.pg, x: p.x, y: p.y }), 50),
@@ -69,6 +79,11 @@ async function start() {
   B.board.setReadOnly(true); // until the board has loaded
   $("#lock").addEventListener("click", () => sendMsg({ t: "lock", on: !B.locked }));
   $("#follow").addEventListener("click", () => { sendMsg({ t: "follow", on: !B.follow }); if (!B.follow) setTimeout(() => sendMsg({ t: "view", v: B.board.getView() }), 300); });
+  if (teacher) { $("#pdfbtn").hidden = false; $("#pdfbtn").addEventListener("click", () => $("#pdffile").click()); $("#pdffile").addEventListener("change", insertPdf); }
+  $("#graphbtn").addEventListener("click", () => toggleCalc(true));
+  $("#closecalc").addEventListener("click", () => toggleCalc(false));
+  $("#insertgraph").addEventListener("click", insertGraph);
+  dragCalc();
   $("#clearst").addEventListener("click", () => { if (confirm("Remove everything the students drew on every page?")) sendMsg({ t: "clearStudents" }); });
   connect();
 }
@@ -77,11 +92,77 @@ function applyAccess() {
   const me = B.me; if (!me) return;
   const canDraw = me.writable && (me.teacher || !B.locked);
   B.board.setReadOnly(!canDraw);
+  $("#graphbtn").hidden = !canDraw; $("#insertgraph").disabled = !canDraw;
   $("#lock").setAttribute("aria-pressed", String(B.locked)); $("#follow").setAttribute("aria-pressed", String(B.follow));
   if (!me.writable) note("This board is read-only now. You can still look through it.");
   else if (!me.teacher && B.locked) note("Your teacher has paused drawing. You can still scroll and look.");
   else if (!me.teacher && B.follow) note("Following your teacher's screen.");
   else note("");
+}
+
+// ---------- pictures: PDF printouts and graphs ----------
+async function uploadPicture(blob) {
+  const res = await fetch(`/api/classboard/${SID}/image`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": blob.type }, body: blob });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error || "Could not upload the picture.");
+  return d.key;
+}
+const toBlob = (canvas) => new Promise((res) => canvas.toBlob((b) => (b && b.type === "image/webp" ? res(b) : canvas.toBlob(res, "image/jpeg", 0.82)), "image/webp", 0.8));
+async function insertPdf(e) {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  if (file.size > 40 * 1024 * 1024) return toast("That PDF is over 40 MB.", true);
+  const btn = $("#pdfbtn"); btn.disabled = true;
+  try {
+    note("Opening the PDF…");
+    const pdfjs = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.min.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs";
+    const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+    const n = Math.min(pdf.numPages, 40), P = B.board.page, strokes = [];
+    if (pdf.numPages > 40) toast("Only the first 40 pages are added.");
+    for (let i = 1; i <= n; i++) {
+      note(`Adding page ${i} of ${n}…`);
+      const page = await pdf.getPage(i), v1 = page.getViewport({ scale: 1 }), scale = 1400 / v1.width, vp = page.getViewport({ scale });
+      const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+      await page.render({ canvasContext: cx, viewport: vp }).promise;
+      const key = await uploadPicture(await toBlob(cv));
+      const k = Math.min(P.w / cv.width, P.h / cv.height), w = cv.width * k, h = cv.height * k, x = (P.w - w) / 2, y = (P.h - h) / 2;
+      strokes.push({ id: "pdf" + Math.random().toString(36).slice(2, 12) + i, pg: i - 1, k: "img", c: "#000000", s: 1, pr: 0, t: key, f: [x, y, 0.5, x + w, y + h, 0.5] });
+    }
+    B.board.expectPages();
+    sendMsg({ t: "insertPages", strokes });
+    note(""); toast(`Added ${n} page${n === 1 ? "" : "s"} at the end of the board.`);
+  } catch (err) { note(""); toast(err.message || "Could not read that PDF.", true); }
+  finally { btn.disabled = false; applyAccess(); }
+}
+function toggleCalc(on) {
+  $("#calc").hidden = !on;
+  if (on && !$("#calc iframe")) $("#calc").insertAdjacentHTML("beforeend", '<iframe src="/tools/functions/graphing-calculator.html?embed=1" title="Graphing calculator"></iframe>');
+}
+async function insertGraph() {
+  const frame = $("#calc iframe"), g = frame && frame.contentWindow && frame.contentWindow.satyaGraph;
+  if (!g) return toast("The calculator is still loading.", true);
+  const btn = $("#insertgraph"); btn.disabled = true;
+  try {
+    const url = g.toPNG(), blob = await (await fetch(url)).blob();
+    const img = new Image(); img.src = url; await img.decode();
+    B.board.addImage(await uploadPicture(blob), img.naturalWidth, img.naturalHeight);
+    toast("Graph added to the board.");
+  } catch (err) { toast(err.message || "Could not add the graph.", true); }
+  finally { btn.disabled = false; }
+}
+function dragCalc() {
+  const box = $("#calc"), bar = $("#calcbar");
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    const r = box.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, frame = $("#calc iframe");
+    if (frame) frame.style.pointerEvents = "none";
+    bar.setPointerCapture(e.pointerId);
+    const move = (ev) => Object.assign(box.style, { left: Math.min(Math.max(0, ev.clientX - dx), innerWidth - 80) + "px", top: Math.min(Math.max(0, ev.clientY - dy), innerHeight - 44) + "px", right: "auto", bottom: "auto" });
+    const up = () => { bar.removeEventListener("pointermove", move); bar.removeEventListener("pointerup", up); if (frame) frame.style.pointerEvents = ""; };
+    bar.addEventListener("pointermove", move); bar.addEventListener("pointerup", up);
+  });
 }
 
 function connect() {

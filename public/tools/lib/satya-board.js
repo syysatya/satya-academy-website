@@ -22,6 +22,7 @@
   var SIZES = { pen: [3, 6, 11], hl: [18, 28, 40], eraser: [10, 20, 36], line: [3, 6, 11] };
   var GAP = 28, MIN_ZOOM = 0.25, MAX_ZOOM = 5, LASER_MS = 1400;
   var SHAPES = { line: 1, arrow: 1, rect: 1, ellipse: 1 };
+  var pictures = {};
   function newId() { var a = ""; for (var i = 0; i < 14; i++) a += "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]; return a; }
   var ICON = {
     pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
@@ -155,6 +156,23 @@
     function scrollToPage(i) { view.ty = 16 - pageTop(i) * view.s; clamp(); baseDirty = true; request(); }
 
     // ---------- strokes ----------
+    // Pictures are loaded once and shared by every board on the page.
+    function picture(key) {
+      var p = pictures[key];
+      if (!p) {
+        p = pictures[key] = { img: new Image(), ok: false };
+        p.img.onload = function () { p.ok = true; baseDirty = true; request(); };
+        p.img.src = opts.imageUrl ? opts.imageUrl(key) : key;
+      } else if (!p.ok) p.img.addEventListener("load", function () { baseDirty = true; request(); }, { once: true });
+      return p;
+    }
+    // Adds a picture to the middle of the page in view (w x h is its natural size).
+    function addImage(key, w, h) {
+      if (readOnly) return;
+      var p = currentPage(), k = Math.min(1, (W * 0.8) / w, (H * 0.6) / h), iw = w * k, ih = h * k;
+      var top = Math.max(20, Math.min(H - ih - 20, toBoard(cw / 2, ch / 2).y - pageTop(p) - ih / 2)), left = (W - iw) / 2;
+      act({ t: "add", p: p, st: { id: newId(), by: opts.me, k: "img", c: "#000000", s: 1, pr: false, t: key, pts: [[r1(left), r1(top), 0.5], [r1(left + iw), r1(top + ih), 0.5]], _n: ++counter } });
+    }
     function strokeSize(k, i) { return SIZES[SIZES[k] ? k : k === "hl" ? "hl" : "line"][i]; }
     function textSize(s) { return s <= 3 ? 22 : s <= 6 ? 32 : 48; }
     // A box around a stroke (shapes and text are erased by touching their box).
@@ -182,7 +200,7 @@
         p.rect(Math.min(a0[0], a1[0]), Math.min(a0[1], a1[1]), Math.abs(a1[0] - a0[0]), Math.abs(a1[1] - a0[1]));
       } else if (st.k === "ellipse") {
         p.ellipse((a0[0] + a1[0]) / 2, (a0[1] + a1[1]) / 2, Math.abs(a1[0] - a0[0]) / 2 || 0.5, Math.abs(a1[1] - a0[1]) / 2 || 0.5, 0, 0, Math.PI * 2);
-      } else if (st.k === "text") {
+      } else if (st.k === "text" || st.k === "img") {
         return p;
       } else {
         var o = getStroke(pts, st.k === "hl"
@@ -199,6 +217,12 @@
     function drawStroke(c, st) {
       var p = outline(st);
       if (SHAPES[st.k]) { c.strokeStyle = st.c; c.lineWidth = st.s; c.lineCap = "round"; c.lineJoin = "round"; c.stroke(p); return; }
+      if (st.k === "img") {
+        var a = st.pts[0], b = st.pts[st.pts.length - 1], im = picture(st.t);
+        if (im.ok) c.drawImage(im.img, a[0], a[1], b[0] - a[0], b[1] - a[1]);
+        else { c.fillStyle = "#eef3fb"; c.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); }
+        return;
+      }
       if (st.k === "text") {
         var fs = textSize(st.s); c.fillStyle = st.c; c.font = "500 " + fs + "px Figtree, system-ui, sans-serif"; c.textBaseline = "top";
         String(st.t || "").split("\n").forEach(function (line, i) { c.fillText(line, st.pts[0][0], st.pts[0][1] + i * fs * 1.25); });
@@ -239,7 +263,9 @@
         bctx.save(); bctx.shadowColor = "rgba(12,29,58,.18)"; bctx.shadowBlur = 8 * view.s; bctx.fillStyle = "#fff"; bctx.fillRect(0, 0, W, H); bctx.restore();
         bctx.save(); bctx.beginPath(); bctx.rect(0, 0, W, H); bctx.clip();
         drawPaper(bctx, paper);
-        pages[i].strokes.forEach(function (st) { if (!st._hidden) drawStroke(bctx, st); });
+        // Pictures (PDF pages, graphs) first, so writing always sits on top of them.
+        pages[i].strokes.forEach(function (st) { if (!st._hidden && st.k === "img") drawStroke(bctx, st); });
+        pages[i].strokes.forEach(function (st) { if (!st._hidden && st.k !== "img") drawStroke(bctx, st); });
         bctx.restore();
       }
       baseDirty = false;
@@ -374,6 +400,7 @@
       pages[p].strokes.forEach(function (st) {
         if (st._hidden) return;
         if (opts.canErase && !opts.canErase(st)) return;
+        if (st.k === "img") return; // pictures are removed with "Clear this page", not the eraser
         if (st.k !== "pen" && st.k !== "hl" && st.k !== "line") {
           var bb = bbox(st), pad = rad + st.s;
           if (x >= bb[0] - pad && x <= bb[2] + pad && y >= bb[1] - pad && y <= bb[3] + pad) { st._hidden = true; erasing.strokes.push(st); hit = true; }
@@ -529,6 +556,7 @@
       undo = []; redo = []; remoteLive = {}; clamp(); baseDirty = true; paint(); request();
     }
     function ensurePages(n) { var grew = false; while (pages.length < n) { pages.push({ strokes: [] }); grew = true; } return grew; }
+    function expectPages() { wantPage = true; }
     function remote(op) {
       if (op.t === "add") {
         ensurePages(op.st.pg + 1);
@@ -540,7 +568,7 @@
         pages.forEach(function (pg) { pg.strokes = pg.strokes.filter(function (x) { return !gone[x.id]; }); });
       } else if (op.t === "pages") {
         ensurePages(op.pages);
-        if (wantPage) { wantPage = false; scrollToPage(pages.length - 1); }
+        if (wantPage) { wantPage = false; scrollToPage(op.first != null ? op.first : pages.length - 1); }
       } else if (op.t === "paper") { paper = op.to; }
       else if (op.t === "live") {
         if (op.st) { var st = unser(op.st); st._live = true; remoteLive[op.by] = { p: op.st.pg, st: st, id: op.st.id }; } else delete remoteLive[op.by];
@@ -566,6 +594,7 @@
     paint();
     return {
       load: load, remote: remote, setReadOnly: setReadOnly, getView: getView, setView: setView,
+      addImage: addImage, expectPages: expectPages, page: { w: W, h: H }, scrollToPage: scrollToPage, currentPage: function () { return currentPage(); },
       getData: getData, setData: setData, toImages: toImages,
       isEmpty: function () { return pages.every(function (p) { return !p.strokes.length; }); },
       setTool: setTool, undo: doUndo, redo: doRedo, focus: function () { root.focus({ preventScroll: true }); },

@@ -65,3 +65,15 @@ test("students may draw from 30 min before until 60 min after class", () => {
   assert.equal(studentWritable(iso(start), iso(end), "confirmed", end + 61 * 60000), false);
   assert.equal(studentWritable(iso(start), iso(end), "cancelled", start), false);
 });
+
+test("pictures: valid stored names only; PDF pages are added at the end by the teacher", () => {
+  const meta = newMeta(), map = new Map();
+  const key = "boardimg/123e4567-e89b-12d3-a456-426614174000.webp";
+  const pic = (id, extra = {}) => ({ id, pg: 0, k: "img", c: "#000000", s: 1, pr: 0, t: key, f: [0, 0, 0.5, 500, 300, 0.5], ...extra });
+  assert.equal(send(meta, map, S, { t: "add", st: pic("picture1") }).put.length, 1);
+  assert.equal(send(meta, map, S, { t: "add", st: pic("picture2", { t: "https://evil.example/x.png" }) }).put, undefined);
+  assert.equal(send(meta, map, S, { t: "insertPages", strokes: [pic("pdfpage1")] }).out.length, 0, "students cannot insert PDFs");
+  const r = send(meta, map, T, { t: "insertPages", strokes: [pic("pdfpage1"), pic("pdfpage2", { pg: 1 })] });
+  assert.equal(meta.pages, 3); assert.equal(map.get("pdfpage1").pg, 1); assert.equal(map.get("pdfpage2").pg, 2);
+  assert.equal(r.out[0].msg.first, 1); assert.equal(r.put.length, 2);
+});

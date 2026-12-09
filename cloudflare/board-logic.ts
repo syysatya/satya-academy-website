@@ -2,7 +2,10 @@
 // One board per class (class_sessions.id). The teacher and the class's students draw on it together.
 // Strokes are stored one per key; the meta holds paper, page count, lock, follow and the stroke counter.
 
-export const KINDS = ["pen", "hl", "line", "arrow", "rect", "ellipse", "text"] as const;
+export const KINDS = ["pen", "hl", "line", "arrow", "rect", "ellipse", "text", "img"] as const;
+// A picture on the board (a PDF page, a graph): t is its stored file, f its two corners.
+export const IMG_KEY = /^boardimg\/[0-9a-f-]{36}\.(webp|png|jpg)$/;
+export const MAX_INSERT_PAGES = 40;
 export const PAPERS = ["grid", "lines", "blank"] as const;
 export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 300, pages: 60, ids: 500, message: 256 * 1024 };
 
@@ -30,6 +33,11 @@ export function cleanStroke(raw: unknown, meta: BoardMeta, by: number): Stroke |
   const f = r.f;
   if (!Array.isArray(f) || f.length < 3 || f.length % 3 || f.length > BOARD_LIMITS.points || !f.every((x) => num(x, -5000, 50000))) return null;
   const st: Stroke = { id: r.id, n: 0, by, pg: r.pg as number, k: String(r.k), c: r.c, s: r.s as number, pr: r.pr ? 1 : 0, f: f as number[] };
+  if (st.k === "img") {
+    if (typeof r.t !== "string" || !IMG_KEY.test(r.t) || f.length !== 6) return null;
+    st.t = r.t;
+    return st;
+  }
   if (st.k === "text") {
     const t = typeof r.t === "string" ? r.t.slice(0, BOARD_LIMITS.text) : "";
     if (!t.trim()) return null;
@@ -67,6 +75,23 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
       if (!write || meta.pages >= BOARD_LIMITS.pages) return { out: [] };
       meta.pages++;
       return { out: [{ to: "all", msg: { t: "pages", pages: meta.pages } }], meta: true };
+    }
+    case "insertPages": {
+      // A PDF printout: new pages at the end, each with its page picture. Teacher only.
+      if (!tag.teacher || !write || !Array.isArray(m.strokes)) return { out: [] };
+      const list = (m.strokes as unknown[]).slice(0, MAX_INSERT_PAGES);
+      const count = Math.max(0, ...list.map((s) => Number((s as Record<string, unknown>)?.pg) + 1 || 0));
+      if (!count || meta.pages + count > BOARD_LIMITS.pages) return no("The board can hold " + BOARD_LIMITS.pages + " pages.");
+      const first = meta.pages;
+      meta.pages += count;
+      const added: Stroke[] = [];
+      for (const raw of list) {
+        const r = raw as Record<string, unknown>;
+        const st = cleanStroke({ ...r, pg: Number(r.pg) + first }, meta, tag.id);
+        if (!st || st.k !== "img" || strokes.has(st.id)) continue;
+        st.n = ++meta.seq; strokes.set(st.id, st); added.push(st);
+      }
+      return { out: [{ to: "all", msg: { t: "pages", pages: meta.pages, first } }, ...added.map((st) => ({ to: "all" as const, msg: { t: "add", st } }))], put: added, meta: true };
     }
     case "live": case "laser": {
       if (!write) return { out: [] };

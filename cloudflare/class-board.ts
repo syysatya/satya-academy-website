@@ -10,6 +10,16 @@ import { boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, 
 
 type Row = Record<string, unknown>;
 const INIT_CHUNK = 400; // strokes per message when someone joins
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+
+// Board pictures: any logged-in person (names are random and only appear on boards they can open).
+async function boardImage(request: Request, env: Env, name: string) {
+  if (!(await currentUser(request, env)) && !(await currentTeacher(request, env))) return fail("Please log in.", 401);
+  const obj = await env.FILES.get("boardimg/" + name);
+  if (!obj) return fail("Not found.", 404);
+  return new Response(obj.body, { headers: { "Content-Type": obj.httpMetadata?.contentType || "image/webp",
+    "Cache-Control": "private, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" } });
+}
 
 async function sessionFor(env: Env, user: User, id: number) {
   const s = await env.DB.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.gcal_status, s.meet_url, s.calendar_id FROM class_sessions s
@@ -22,9 +32,11 @@ async function sessionFor(env: Env, user: User, id: number) {
 
 export async function handleClassBoard(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url);
-  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws)?$/);
+  const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
+  if (img) return await boardImage(request, env, img[1]);
+  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/image)?$/);
   if (!m) return null;
-  if (request.method !== "GET") return fail("Not found.", 404);
+  if (request.method !== (m[2] === "/image" ? "POST" : "GET")) return fail("Not found.", 404);
   try {
     let user = await currentUser(request, env);
     let s: Row | null = null, teacher = false;
@@ -43,6 +55,20 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     }
     if (!s) return fail("That class was not found.", 404);
     const writable = teacher || studentWritable(String(s.start_at), String(s.end_at), String(s.gcal_status));
+    if (m[2] === "/image") {
+      // A picture for the board (a PDF page or a graph), stored once in R2; the board keeps only its name.
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
+      if (!writable) return fail("This board is read-only now.", 403);
+      const type = (request.headers.get("Content-Type") || "").split(";")[0].trim();
+      const ext = ({ "image/webp": "webp", "image/png": "png", "image/jpeg": "jpg" } as Record<string, string>)[type];
+      if (!ext) return fail("Send a WEBP, PNG or JPG picture.", 415);
+      const body = await request.arrayBuffer();
+      if (!body.byteLength || body.byteLength > MAX_IMAGE_BYTES) return fail("That picture is too big (limit 3 MB).", 413);
+      const key = `boardimg/${crypto.randomUUID()}.${ext}`;
+      await env.FILES.put(key, body, { httpMetadata: { contentType: type }, customMetadata: { session: String(s.id) } });
+      return json({ key });
+    }
     if (!m[2]) {
       return json({ session: { id: s.id, title: s.title, startAt: s.start_at, endAt: s.end_at, status: s.gcal_status, meetUrl: s.meet_url || "" },
         teacher, writable, me: { id: user.id, name: user.display_name } });
