@@ -397,7 +397,7 @@ async function viewClasses() {
     <p>${classChip("upcoming")} ${counts.upcoming + counts.live} &nbsp; ${classChip("completed")} ${counts.completed} &nbsp; ${classChip("cancelled")} ${counts.cancelled} &nbsp; ${classChip("expired")} ${counts.expired}</p>
     ${list.classes.length ? `<table><thead><tr><th>When (your time)</th><th>Student</th><th>Class</th><th>Status</th><th>Mark</th></tr></thead><tbody>
     ${list.classes.map((c) => `<tr><td style="white-space:nowrap">${esc(classWhen(c))}${c.rescheduledFrom ? `<div class="hint">Moved from ${esc(classWhen({ startAt: c.rescheduledFrom, endAt: c.rescheduledFrom }).split(" – ")[0])}</div>` : ""}</td>
-      <td>${esc(c.studentName)}</td><td>${esc(c.title)}</td><td>${c.hidden ? '<span class="chip">Hidden</span>' : classChip(c.status)}</td><td>${markBtns(c)}</td></tr>`).join("")}</tbody></table>`
+      <td>${esc(c.studentName)}</td><td>${esc(c.title)} <a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener" title="Open the live class board">Board</a></td><td>${c.hidden ? '<span class="chip">Hidden</span>' : classChip(c.status)}</td><td>${markBtns(c)}</td></tr>`).join("")}</tbody></table>`
       : '<p class="muted">No classes in these dates. Link calendars above, then wait for the next sync.</p>'}</div>`;
 
   $("#cl-key").addEventListener("click", () => guarded($("#cl-key"), async () => {

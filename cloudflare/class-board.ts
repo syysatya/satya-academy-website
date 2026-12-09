@@ -1,0 +1,118 @@
+// Live class board: one shared whiteboard per class for the teacher and the class's students.
+//   GET /api/classboard/<sessionId>      class details and what this person may do   (teacher, or a student of that class)
+//   GET /api/classboard/<sessionId>/ws   the live connection                          (WebSocket)
+// Each board is one Durable Object ("ClassBoard") named "class-<sessionId>". Message rules: board-logic.ts.
+import { DurableObject } from "cloudflare:workers";
+import type { Env } from "./worker";
+import { currentUser, fail, json, type User } from "./platform";
+import { boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
+
+type Row = Record<string, unknown>;
+const INIT_CHUNK = 400; // strokes per message when someone joins
+
+async function sessionFor(env: Env, user: User, id: number) {
+  const s = await env.DB.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.gcal_status, s.meet_url, s.calendar_id FROM class_sessions s
+    WHERE s.id = ? AND s.hidden = 0 AND s.gcal_status <> 'removed'`).bind(id).first<Row>();
+  if (!s) return null;
+  if (user.role === "admin") return s;
+  const linked = await env.DB.prepare("SELECT 1 AS ok FROM calendar_students WHERE calendar_id = ? AND user_id = ?").bind(s.calendar_id, user.id).first();
+  return linked ? s : null;
+}
+
+export async function handleClassBoard(request: Request, env: Env): Promise<Response | null> {
+  const url = new URL(request.url);
+  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws)?$/);
+  if (!m) return null;
+  if (request.method !== "GET") return fail("Not found.", 404);
+  try {
+    const user = await currentUser(request, env);
+    if (!user) return fail("Please log in to open the class board.", 401, "login_required");
+    const s = await sessionFor(env, user, Number(m[1]));
+    if (!s) return fail("That class was not found.", 404);
+    const teacher = user.role === "admin";
+    const writable = teacher || studentWritable(String(s.start_at), String(s.end_at), String(s.gcal_status));
+    if (!m[2]) {
+      return json({ session: { id: s.id, title: s.title, startAt: s.start_at, endAt: s.end_at, status: s.gcal_status, meetUrl: s.meet_url || "" },
+        teacher, writable, me: { id: user.id, name: user.display_name } });
+    }
+    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return fail("Expected a live connection.", 426);
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
+    const tag: BoardTag = { id: user.id, name: user.display_name, teacher, writable };
+    const stub = env.BOARDS.get(env.BOARDS.idFromName("class-" + s.id));
+    return stub.fetch("https://board/ws?session=" + s.id, { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
+  } catch (error) {
+    console.error("Class board error", error);
+    return fail("Something went wrong. Please try again.", 500);
+  }
+}
+
+export class ClassBoard extends DurableObject<Env> {
+  private meta: BoardMeta | null = null;
+  private strokes = new Map<string, Stroke>();
+  private session = 0;
+
+  private async load() {
+    if (this.meta) return this.meta;
+    this.meta = (await this.ctx.storage.get<BoardMeta>("meta")) ?? newMeta();
+    this.session = (await this.ctx.storage.get<number>("session")) ?? 0;
+    const all = await this.ctx.storage.list<Stroke>({ prefix: "s:" });
+    for (const st of all.values()) this.strokes.set(st.id, st);
+    return this.meta;
+  }
+  private sockets(except?: WebSocket) { return this.ctx.getWebSockets().filter((ws) => ws !== except && ws.readyState === WebSocket.OPEN); }
+  private send(ws: WebSocket, msg: Record<string, unknown>) { try { ws.send(JSON.stringify(msg)); } catch { /* gone */ } }
+  private people(except?: WebSocket) {
+    const seen = new Map<number, { id: number; name: string; teacher: boolean }>();
+    for (const ws of this.sockets(except)) { const t = ws.deserializeAttachment() as BoardTag | null; if (t) seen.set(t.id, { id: t.id, name: t.name, teacher: t.teacher }); }
+    return [...seen.values()];
+  }
+  private deliver(out: Out[], sender?: WebSocket) {
+    const all = this.sockets();
+    for (const o of out) {
+      if (o.to === "me") { if (sender) this.send(sender, o.msg); continue; }
+      for (const ws of all) if (o.to === "all" || ws !== sender) this.send(ws, o.msg);
+    }
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const tag = JSON.parse(request.headers.get("X-SA-Board") || "null") as BoardTag | null;
+    if (!tag) return new Response("Missing person", { status: 400 });
+    const meta = await this.load();
+    const session = Number(new URL(request.url).searchParams.get("session")) || 0;
+    if (session && session !== this.session) { this.session = session; await this.ctx.storage.put("session", session); }
+    const pair = new WebSocketPair(), [client, server] = [pair[0], pair[1]];
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment(tag);
+    const list = [...this.strokes.values()].sort((a, b) => a.n - b.n);
+    this.send(server, { t: "init", me: tag, paper: meta.paper, pages: meta.pages, locked: meta.locked, follow: meta.follow, view: meta.view, total: list.length });
+    for (let i = 0; i < list.length; i += INIT_CHUNK) this.send(server, { t: "strokes", strokes: list.slice(i, i + INIT_CHUNK) });
+    this.send(server, { t: "ready" });
+    this.deliver([{ to: "all", msg: { t: "people", people: this.people() } }]);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
+    if (typeof message !== "string") return;
+    if (message === "ping") { this.send(ws, { t: "pong" }); return; }
+    const tag = ws.deserializeAttachment() as BoardTag | null;
+    if (!tag) return;
+    const meta = await this.load();
+    const hadStrokes = this.strokes.size > 0;
+    const r = boardMessage(meta, this.strokes, tag, message);
+    if (r.put?.length || r.del?.length || r.meta) {
+      const puts: Record<string, unknown> = {};
+      for (const st of r.put || []) puts["s:" + st.id] = st;
+      if (r.meta || r.put?.length) puts.meta = meta;
+      if (Object.keys(puts).length) await this.ctx.storage.put(puts);
+      if (r.del?.length) for (let i = 0; i < r.del.length; i += 128) await this.ctx.storage.delete(r.del.slice(i, i + 128).map((id) => "s:" + id));
+    }
+    this.deliver(r.out, ws);
+    if (!hadStrokes && r.put?.length && this.session) {
+      try { await this.env.DB.prepare("INSERT OR IGNORE INTO class_boards (session_id) VALUES (?)").bind(this.session).run(); }
+      catch (e) { console.error("Board not recorded", e); }
+    }
+  }
+  async webSocketClose(ws: WebSocket) { this.deliver([{ to: "all", msg: { t: "people", people: this.people(ws) } }]); }
+  async webSocketError(ws: WebSocket) { await this.webSocketClose(ws); }
+}

@@ -225,7 +225,8 @@ export function meetLink(v: unknown): string {
 
 async function studentClasses(env: Env, userId: number): Promise<Response> {
   const now = Date.now(), nowIso = new Date(now).toISOString();
-  const { results } = await env.DB.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, s.meet_url, a.mark, cs.name AS calendar_name
+  const { results } = await env.DB.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, s.meet_url, a.mark, cs.name AS calendar_name,
+        EXISTS (SELECT 1 FROM class_boards b WHERE b.session_id = s.id) AS has_board
       FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
       JOIN class_sessions s ON s.calendar_id = st.calendar_id AND s.gcal_status <> 'removed' AND s.hidden = 0
       LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = st.user_id
@@ -236,7 +237,8 @@ async function studentClasses(env: Env, userId: number): Promise<Response> {
   const classes = results.map((r) => {
     const c = shape(r, nowIso) as Row;
     const joinable = r.gcal_status === "confirmed" && String(r.start_at) <= soon && String(r.end_at) > nowIso && r.meet_url;
-    return joinable ? { ...c, meetUrl: r.meet_url } : c;
+    const out = { ...c, hasBoard: r.has_board === 1 };
+    return joinable ? { ...out, meetUrl: r.meet_url } : out;
   });
   return json({ classes, lastSyncAt: await getSetting(env.DB, LAST_SYNC_SETTING), now: nowIso });
 }

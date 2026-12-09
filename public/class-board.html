@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class board | Satya Academy</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/logo.webp">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/tools/lib/satya-board.css">
+<style>
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;overflow:hidden}
+.cb-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.45rem .8rem;border-bottom:1px solid var(--line);background:var(--surface)}
+.cb-head h1{font-size:1rem;margin:0;font-weight:700}
+.cb-head .muted{font-size:.85rem}
+.cb-grow{flex:1}
+.cb-dot{width:9px;height:9px;border-radius:50%;background:#c33;display:inline-block}
+.cb-dot.on{background:#1a8a3a}
+.cb-people{display:flex;gap:.3rem;flex-wrap:wrap}
+.cb-people span{font-size:.8rem;padding:.15rem .55rem;border-radius:999px;background:var(--surface2)}
+.cb-toggle[aria-pressed="true"]{background:var(--btn);color:#fff;border-color:transparent}
+#board{flex:1;min-height:0}
+.cb-note{padding:.35rem .8rem;font-size:.85rem;background:var(--warn-bg);color:var(--warn);text-align:center}
+.cb-note[hidden]{display:none}
+</style></head>
+<body>
+<header class="cb-head">
+  <a class="btn secondary small" id="back" href="/portal#/classes">←</a>
+  <div><h1 id="title">Class board</h1><div class="muted" id="when"></div></div>
+  <span class="cb-dot" id="dot" title="Connection"></span><span class="muted" id="state">Connecting…</span>
+  <div class="cb-people" id="people" aria-label="On the board now"></div>
+  <span class="cb-grow"></span>
+  <span id="tcontrols" hidden>
+    <button class="btn secondary small cb-toggle" type="button" id="lock" aria-pressed="false" title="Stop students drawing">🔒 Lock students</button>
+    <button class="btn secondary small cb-toggle" type="button" id="follow" aria-pressed="false" title="Students' screens follow yours">👁 Follow me</button>
+    <button class="btn secondary small" type="button" id="clearst" title="Remove everything students drew">Clear student ink</button>
+  </span>
+  <a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Join class ↗</a>
+</header>
+<div class="cb-note" id="note" hidden></div>
+<div id="board"></div>
+<script src="/app.js"></script>
+<script src="/tools/lib/vendor/perfect-freehand/perfect-freehand.min.js"></script>
+<script src="/tools/lib/satya-board.js"></script>
+<script>
+const SID = Number(new URLSearchParams(location.search).get("c"));
+const B = { info: null, board: null, ws: null, ready: false, buf: [], meta: null, locked: false, follow: false, tries: 0, pingT: 0, me: null };
+function throttle(fn, ms) { let last = 0, timer = 0, args = null; return (...a) => { args = a; const now = Date.now(); if (now - last >= ms) { last = now; fn(...args); } else if (!timer) timer = setTimeout(() => { timer = 0; last = Date.now(); fn(...args); }, ms - (now - last)); }; }
+function sendMsg(m) { if (B.ws && B.ws.readyState === 1 && B.ready) B.ws.send(JSON.stringify(m)); }
+function note(text) { $("#note").hidden = !text; $("#note").textContent = text || ""; }
+
+async function start() {
+  if (!SID) { note("No class chosen."); return; }
+  try { B.info = await api(`/api/classboard/${SID}`); }
+  catch (e) { if (e.status === 401) { location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search); return; } note(e.message); $("#state").textContent = ""; return; }
+  const s = B.info.session, st = new Date(s.startAt), en = new Date(s.endAt), t = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  $("#title").textContent = s.title || "Class board";
+  $("#when").textContent = `${st.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · ${t(st)} – ${t(en)}`;
+  if (B.info.teacher) { $("#back").href = "/teacher"; $("#tcontrols").hidden = false; }
+  if (s.meetUrl && Date.now() < en.getTime()) { $("#meet").href = s.meetUrl; $("#meet").hidden = false; }
+  const teacher = B.info.teacher;
+  B.board = SatyaBoard.create($("#board"), {
+    live: true, me: B.info.me.id, teacher, color: teacher ? "#1f4fd1" : "#1b1d24", paper: "grid",
+    canErase: (st) => teacher || st.by === B.info.me.id,
+    onOp: (op) => sendMsg(op),
+    onLive: throttle((d) => sendMsg({ t: "live", st: d ? d.st : null }), 80),
+    onLaser: throttle((p) => sendMsg({ t: "laser", pg: p.pg, x: p.x, y: p.y }), 50),
+    onView: throttle((v) => { if (teacher && B.follow) sendMsg({ t: "view", v }); }, 200),
+  });
+  B.board.setReadOnly(true); // until the board has loaded
+  $("#lock").addEventListener("click", () => sendMsg({ t: "lock", on: !B.locked }));
+  $("#follow").addEventListener("click", () => { sendMsg({ t: "follow", on: !B.follow }); if (!B.follow) setTimeout(() => sendMsg({ t: "view", v: B.board.getView() }), 300); });
+  $("#clearst").addEventListener("click", () => { if (confirm("Remove everything the students drew on every page?")) sendMsg({ t: "clearStudents" }); });
+  connect();
+}
+
+function applyAccess() {
+  const me = B.me; if (!me) return;
+  const canDraw = me.writable && (me.teacher || !B.locked);
+  B.board.setReadOnly(!canDraw);
+  $("#lock").setAttribute("aria-pressed", String(B.locked)); $("#follow").setAttribute("aria-pressed", String(B.follow));
+  if (!me.writable) note("This board is read-only now. You can still look through it.");
+  else if (!me.teacher && B.locked) note("Your teacher has paused drawing. You can still scroll and look.");
+  else if (!me.teacher && B.follow) note("Following your teacher's screen.");
+  else note("");
+}
+
+function connect() {
+  const ws = new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + `/api/classboard/${SID}/ws`);
+  B.ws = ws; B.ready = false; B.buf = [];
+  ws.onopen = () => { B.tries = 0; $("#dot").classList.add("on"); $("#state").textContent = "Loading…"; clearInterval(B.pingT); B.pingT = setInterval(() => { if (ws.readyState === 1) ws.send("ping"); }, 25000); };
+  ws.onmessage = (ev) => {
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    switch (m.t) {
+      case "init": B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; break;
+      case "strokes": B.buf.push(...m.strokes); break;
+      case "ready":
+        B.board.load(B.buf, B.meta.pages, B.meta.paper); B.buf = []; B.ready = true;
+        $("#state").textContent = "Live"; applyAccess();
+        if (B.follow && !B.me.teacher && B.meta.view) B.board.setView(B.meta.view);
+        break;
+      case "add": case "del": case "pages": case "paper": case "live": case "laser": B.board.remote(m); break;
+      case "lock": B.locked = m.on; applyAccess(); break;
+      case "follow": B.follow = m.on; applyAccess(); if (m.on && m.view && !B.me.teacher) B.board.setView(m.view); break;
+      case "view": if (B.follow && !B.me.teacher) B.board.setView(m.v); break;
+      case "people": $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${esc(p.name)}</span>`).join(""); break;
+      case "error": toast(m.message, true); break;
+    }
+  };
+  ws.onclose = () => {
+    clearInterval(B.pingT); B.ready = false; $("#dot").classList.remove("on");
+    B.board.setReadOnly(true);
+    const wait = Math.min(15000, 1000 * 2 ** B.tries++);
+    $("#state").textContent = "Reconnecting…"; setTimeout(connect, wait);
+  };
+}
+start();
+</script>
+</body></html>
