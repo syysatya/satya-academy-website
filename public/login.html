@@ -15,7 +15,7 @@
 <script>
 // After login, go back to a page on this site if one was given (?next=/practice), otherwise to the dashboard.
 const NEXT=(()=>{const n=new URLSearchParams(location.search).get("next")||"";return /^\/(?!\/)[\w\-\/#?=&.%]*$/.test(n)?n:"";})();
-const home=(user)=>user.role==="parent"?"/parent":NEXT&&!user.mustChangePassword?NEXT:user.role==="admin"?"/teacher":"/portal";
+const home=(user)=>user.role==="parent"?"/parent":user.role==="teacher"?"/teach":NEXT&&!user.mustChangePassword?NEXT:user.role==="admin"?"/teacher":"/portal";
 (async()=>{try{const {user}=await api("/api/auth/me");location.replace(home(user));}catch(e){}})();
 $("#form").addEventListener("submit",async(event)=>{
   event.preventDefault();

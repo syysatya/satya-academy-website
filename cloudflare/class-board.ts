@@ -5,6 +5,7 @@
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./worker";
 import { currentUser, fail, json, type User } from "./platform";
+import { currentTeacher } from "./teachers";
 import { boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
@@ -25,11 +26,22 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
   if (!m) return null;
   if (request.method !== "GET") return fail("Not found.", 404);
   try {
-    const user = await currentUser(request, env);
-    if (!user) return fail("Please log in to open the class board.", 401, "login_required");
-    const s = await sessionFor(env, user, Number(m[1]));
+    let user = await currentUser(request, env);
+    let s: Row | null = null, teacher = false;
+    if (!user) {
+      // A teacher login (not the admin): only classes in calendars assigned to them. Their board id is negative.
+      const t = await currentTeacher(request, env);
+      if (!t) return fail("Please log in to open the class board.", 401, "login_required");
+      s = await env.DB.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.gcal_status, s.meet_url, s.calendar_id FROM class_sessions s
+        JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id WHERE s.id = ? AND s.hidden = 0 AND s.gcal_status <> 'removed' AND cs.teacher_id = ?`)
+        .bind(Number(m[1]), t.id).first<Row>();
+      user = { id: -t.id, username: t.username || "", display_name: t.display_name, role: "admin", must_change_password: 0 } as User;
+      teacher = true;
+    } else {
+      s = await sessionFor(env, user, Number(m[1]));
+      teacher = user.role === "admin";
+    }
     if (!s) return fail("That class was not found.", 404);
-    const teacher = user.role === "admin";
     const writable = teacher || studentWritable(String(s.start_at), String(s.end_at), String(s.gcal_status));
     if (!m[2]) {
       return json({ session: { id: s.id, title: s.title, startAt: s.start_at, endAt: s.end_at, status: s.gcal_status, meetUrl: s.meet_url || "" },
