@@ -9,7 +9,7 @@ export const MAX_INSERT_PAGES = 40;
 export const PAPERS = ["grid", "lines", "blank"] as const;
 export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 300, pages: 60, ids: 500, message: 256 * 1024 };
 
-export interface BoardMeta { paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number }
+export interface BoardMeta { paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string }
 export interface View { cx: number; ty: number; z: number }
 export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string }
 export interface BoardTag { id: number; name: string; teacher: boolean; writable: boolean }
@@ -92,6 +92,12 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
         st.n = ++meta.seq; strokes.set(st.id, st); added.push(st);
       }
       return { out: [{ to: "all", msg: { t: "pages", pages: meta.pages, first } }, ...added.map((st) => ({ to: "all" as const, msg: { t: "add", st } }))], put: added, meta: true };
+    }
+    case "graph": {
+      // The class graph: everyone who can draw may change it; the latest change is kept for people who join later.
+      if (!write || typeof m.state !== "string" || m.state.length > 60000) return { out: [] };
+      meta.graph = m.state;
+      return { out: [{ to: "others", msg: { t: "graph", state: m.state, by: tag.id } }], meta: true };
     }
     case "live": case "laser": {
       if (!write) return { out: [] };

@@ -77,8 +77,10 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
     const tag: BoardTag = { id: user.id, name: user.display_name, teacher, writable };
-    const stub = env.BOARDS.get(env.BOARDS.idFromName("class-" + s.id));
-    return stub.fetch("https://board/ws?session=" + s.id, { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
+    // ?kind=graph: the class graph (a shared graphing calculator with an annotation layer), a separate board.
+    const graph = url.searchParams.get("kind") === "graph";
+    const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id));
+    return stub.fetch("https://board/ws?session=" + (graph ? 0 : s.id), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
   } catch (error) {
     console.error("Class board error", error);
     return fail("Something went wrong. Please try again.", 500);
@@ -123,7 +125,7 @@ export class ClassBoard extends DurableObject<Env> {
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(tag);
     const list = [...this.strokes.values()].sort((a, b) => a.n - b.n);
-    this.send(server, { t: "init", me: tag, paper: meta.paper, pages: meta.pages, locked: meta.locked, follow: meta.follow, view: meta.view, total: list.length });
+    this.send(server, { t: "init", me: tag, paper: meta.paper, pages: meta.pages, locked: meta.locked, follow: meta.follow, view: meta.view, total: list.length, graph: meta.graph || null });
     for (let i = 0; i < list.length; i += INIT_CHUNK) this.send(server, { t: "strokes", strokes: list.slice(i, i + INIT_CHUNK) });
     this.send(server, { t: "ready" });
     this.deliver([{ to: "all", msg: { t: "people", people: this.people() } }]);

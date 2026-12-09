@@ -75,7 +75,7 @@ function joinBtn(c) {
 // The class board opens 30 minutes before class; afterwards students can look back at it (read-only).
 function boardBtn(c) {
   const open = Date.now() >= Date.parse(c.startAt) - 30 * 60000 && Date.now() <= Date.parse(c.endAt) + 60 * 60000 && c.status !== "cancelled";
-  if (open) return `<a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Class board</a>`;
+  if (open) return `<a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Class board</a><a class="btn secondary small" href="/class-graph?c=${c.id}" target="_blank" rel="noopener">Class graph</a>`;
   return c.hasBoard ? `<a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">View board</a>` : "";
 }
 // What the teacher wrote after the class (the glimpse), and the class notes.

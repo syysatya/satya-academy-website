@@ -302,15 +302,15 @@
     }
     function renderBase() {
       bctx.setTransform(1, 0, 0, 1, 0, 0);
-      bctx.fillStyle = getComputedStyle(stage).getPropertyValue("--sb-desk").trim() || "#e9eef6";
-      bctx.fillRect(0, 0, base.width, base.height);
+      if (opts.transparent) bctx.clearRect(0, 0, base.width, base.height); // an annotation layer over another tool
+      else { bctx.fillStyle = getComputedStyle(stage).getPropertyValue("--sb-desk").trim() || "#e9eef6"; bctx.fillRect(0, 0, base.width, base.height); }
       for (var i = 0; i < pages.length; i++) {
         var top = pageTop(i) * view.s + view.ty;
         if (top > ch || top + H * view.s < 0) continue;
         bctx.setTransform(view.s * dpr, 0, 0, view.s * dpr, view.tx * dpr, top * dpr);
-        bctx.save(); bctx.shadowColor = "rgba(12,29,58,.18)"; bctx.shadowBlur = 8 * view.s; bctx.fillStyle = "#fff"; bctx.fillRect(0, 0, W, H); bctx.restore();
+        if (!opts.transparent) { bctx.save(); bctx.shadowColor = "rgba(12,29,58,.18)"; bctx.shadowBlur = 8 * view.s; bctx.fillStyle = "#fff"; bctx.fillRect(0, 0, W, H); bctx.restore(); }
         bctx.save(); bctx.beginPath(); bctx.rect(0, 0, W, H); bctx.clip();
-        drawPaper(bctx, paper);
+        if (!opts.transparent) drawPaper(bctx, paper);
         // Pictures (PDF pages, graphs) first, so writing always sits on top of them.
         pages[i].strokes.forEach(function (st) { if (!st._hidden && st.k === "img") drawStroke(bctx, st); });
         pages[i].strokes.forEach(function (st) { if (!st._hidden && st.k !== "img") drawStroke(bctx, st); });

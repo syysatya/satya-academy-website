@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class graph | Satya Academy</title>
+<meta name="robots" content="noindex">
+
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/tools/lib/satya-board.css">
+<style>
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;overflow:hidden}
+.cb-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.45rem .8rem;border-bottom:1px solid var(--line);background:var(--surface)}
+.cb-head h1{font-size:1rem;margin:0;font-weight:700}.cb-head .muted{font-size:.85rem}.cb-grow{flex:1}
+.cb-dot{width:9px;height:9px;border-radius:50%;background:#c33;display:inline-block}.cb-dot.on{background:#1a8a3a}
+.cb-people{display:flex;gap:.3rem;flex-wrap:wrap}.cb-people span{font-size:.8rem;padding:.15rem .55rem;border-radius:999px;background:var(--surface2)}
+#annot[aria-pressed="true"]{background:var(--btn);color:#fff;border-color:transparent}
+#area{position:relative;flex:1;min-height:0}
+#area iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#overlay{position:absolute;inset:0;pointer-events:none}
+#overlay.on{pointer-events:auto}
+#overlay,#overlay.sb{background:transparent;border:0;border-radius:0}
+#overlay .sb-stage,#overlay canvas{background:transparent!important}
+#overlay:not(.on) .sb-bar{display:none}
+#overlay .sb-bar{background:var(--surface);border-bottom:1px solid var(--line)}
+/* The drawing layer is one screen over the graph: no paper, pages or zoom. */
+#overlay .sb-paper,#overlay .sb-pageno,#overlay .sb-zoom,#overlay [aria-label="Add a page"],#overlay [aria-label="Clear this page"]{display:none!important}
+</style></head>
+<body>
+<header class="cb-head">
+  <a class="btn secondary small" id="back" href="/portal#/classes">←</a>
+  <div><h1 id="title">Class graph</h1><div class="muted" id="when"></div></div>
+  <span class="cb-dot" id="dot" title="Connection"></span><span class="muted" id="state">Connecting…</span>
+  <div class="cb-people" id="people" aria-label="Here now"></div>
+  <span class="cb-grow"></span>
+  <button class="btn secondary small" type="button" id="annot" aria-pressed="false" title="Draw on the screen; both of you see it">✏️ Annotate</button>
+  <button class="btn secondary small" type="button" id="clearink" hidden>Clear drawings</button>
+  <a class="btn secondary small" id="boardlink" target="_blank" rel="noopener">Class board ↗</a>
+  <a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Join class ↗</a>
+</header>
+<div id="area"><iframe id="gframe" src="/tools/functions/graphing-calculator.html?embed=1" title="Graphing calculator"></iframe><div id="overlay"></div></div>
+<script src="/app.js"></script>
+<script src="/tools/lib/vendor/perfect-freehand/perfect-freehand.min.js"></script>
+<script src="/tools/lib/satya-board.js"></script>
+<script>
+// The class graph: one graphing calculator shared live by the teacher and the class's students (anyone can change it;
+// everyone sees the latest), with an on-screen drawing layer both sides see. Server: the class board, ?kind=graph.
+const SID = Number(new URLSearchParams(location.search).get("c"));
+const G = { info: null, board: null, ws: null, ready: false, buf: [], meta: null, tries: 0, sync: null, applying: false, pending: null, pingT: 0 };
+function throttle(fn, ms) { let last = 0, t = 0, a = null; return (...x) => { a = x; const now = Date.now(); if (now - last >= ms) { last = now; fn(...a); } else if (!t) t = setTimeout(() => { t = 0; last = Date.now(); fn(...a); }, ms - (now - last)); }; }
+function sendMsg(m) { if (G.ws && G.ws.readyState === 1 && G.ready) G.ws.send(JSON.stringify(m)); }
+async function start() {
+  if (!SID) return;
+  try { G.info = await api(`/api/classboard/${SID}`); }
+  catch (e) { if (e.status === 401) { location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search); return; } $("#state").textContent = e.message; return; }
+  const s = G.info.session, st = new Date(s.startAt), en = new Date(s.endAt), t = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  $("#title").textContent = (s.title || "Class") + " · Graph";
+  $("#when").textContent = `${st.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · ${t(st)} – ${t(en)}`;
+  $("#boardlink").href = `/class-board?c=${SID}`;
+  if (G.info.teacher) { $("#back").href = "/teach"; $("#clearink").hidden = false; }
+  if (s.meetUrl && Date.now() < en.getTime()) { $("#meet").href = s.meetUrl; $("#meet").hidden = false; }
+  const teacher = G.info.teacher;
+  G.board = SatyaBoard.create($("#overlay"), { live: true, transparent: true, me: G.info.me.id, teacher, color: teacher ? "#d62828" : "#1f4fd1",
+    canErase: (x) => teacher || x.by === G.info.me.id, onOp: (op) => sendMsg(op),
+    onLive: throttle((d) => sendMsg({ t: "live", st: d ? d.st : null }), 80), onLaser: throttle((p) => sendMsg({ t: "laser", pg: p.pg, x: p.x, y: p.y }), 50) });
+  G.board.setReadOnly(true);
+  $("#annot").addEventListener("click", () => { const on = !$("#overlay").classList.contains("on"); $("#overlay").classList.toggle("on", on); $("#annot").setAttribute("aria-pressed", String(on)); });
+  $("#clearink").addEventListener("click", () => { if (confirm("Remove all drawings on the graph?")) sendMsg({ t: "clear", pg: 0 }); });
+  $("#gframe").addEventListener("load", hookGraph); hookGraph();
+  connect();
+}
+// The calculator inside the frame: send our changes, apply everyone else's.
+function hookGraph() {
+  const w = $("#gframe").contentWindow;
+  if (!w || !w.satyaGraphSync || G.sync) return;
+  G.sync = w.satyaGraphSync;
+  G.sync.on(throttle(() => { if (!G.applying && G.ready && G.info.writable !== false) sendMsg({ t: "graph", state: JSON.stringify(G.sync.get()) }); }, 250));
+  if (G.pending) applyGraph(G.pending);
+}
+function applyGraph(state) {
+  if (!G.sync) { G.pending = state; return; }
+  G.pending = null; G.applying = true;
+  try { G.sync.set(JSON.parse(state)); } catch (e) { /* ignore a bad state */ }
+  setTimeout(() => { G.applying = false; }, 60);
+}
+function connect() {
+  const ws = new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + `/api/classboard/${SID}/ws?kind=graph`);
+  G.ws = ws; G.ready = false; G.buf = [];
+  ws.onopen = () => { G.tries = 0; $("#dot").classList.add("on"); clearInterval(G.pingT); G.pingT = setInterval(() => { if (ws.readyState === 1) ws.send("ping"); }, 25000); };
+  ws.onmessage = (ev) => {
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    switch (m.t) {
+      case "init": G.meta = m; G.me = m.me; break;
+      case "strokes": G.buf.push(...m.strokes); break;
+      case "ready":
+        G.board.load(G.buf, 1, "blank"); G.buf = []; G.ready = true; $("#state").textContent = "Live";
+        G.board.setReadOnly(!(G.me.writable && (G.me.teacher || !G.meta.locked)));
+        if (G.meta.graph) applyGraph(G.meta.graph);
+        else if (G.me.teacher && G.sync) sendMsg({ t: "graph", state: JSON.stringify(G.sync.get()) });
+        break;
+      case "graph": applyGraph(m.state); break;
+      case "add": case "del": case "pages": case "live": case "laser": G.board.remote(m); break;
+      case "lock": G.board.setReadOnly(!(G.me.writable && (G.me.teacher || !m.on))); break;
+      case "people": $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${esc(p.name)}</span>`).join(""); break;
+      case "error": toast(m.message, true); break;
+    }
+  };
+  ws.onclose = () => { clearInterval(G.pingT); G.ready = false; $("#dot").classList.remove("on"); $("#state").textContent = "Reconnecting…"; setTimeout(connect, Math.min(15000, 1000 * 2 ** G.tries++)); };
+}
+start();
+</script>
+</body></html>

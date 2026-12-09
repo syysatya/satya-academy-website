@@ -42,6 +42,7 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
   <button class="btn secondary small" type="button" id="calcbtn" title="Scientific calculator">🧮 Calculator</button>
   <button class="btn secondary small" type="button" id="pdfbtn" hidden title="Add a PDF as printout pages">📄 Insert PDF</button>
   <input type="file" id="pdffile" accept="application/pdf" hidden>
+  <a class="btn secondary small" id="graphlink" target="_blank" rel="noopener" title="Shared graphing calculator for this class">Class graph ↗</a>
   <a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Join class ↗</a>
 </header>
 <div class="cb-note" id="note" hidden></div>
@@ -81,6 +82,15 @@ async function start() {
   $("#lock").addEventListener("click", () => sendMsg({ t: "lock", on: !B.locked }));
   $("#follow").addEventListener("click", () => { sendMsg({ t: "follow", on: !B.follow }); if (!B.follow) setTimeout(() => sendMsg({ t: "view", v: B.board.getView() }), 300); });
   if (teacher) { $("#pdfbtn").hidden = false; $("#pdfbtn").addEventListener("click", () => $("#pdffile").click()); $("#pdffile").addEventListener("change", insertPdf); }
+  $("#graphlink").href = `/class-graph?c=${SID}`;
+  // Paste (Ctrl+V) or drop a picture: it goes on the page in view, and you can write on it.
+  document.addEventListener("paste", (e) => {
+    if (e.target.closest && e.target.closest("textarea,input")) return;
+    const f = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith("image/"));
+    if (f) { e.preventDefault(); placePicture(f.getAsFile()); }
+  });
+  $("#board").addEventListener("dragover", (e) => e.preventDefault());
+  $("#board").addEventListener("drop", (e) => { const f = [...(e.dataTransfer?.files || [])].find((x) => x.type.startsWith("image/")); if (f) { e.preventDefault(); placePicture(f); } });
   $("#graphbtn").addEventListener("click", () => toggleCalc(true, "graph"));
   $("#calcbtn").addEventListener("click", () => toggleCalc(true, "sci"));
   $("#closecalc").addEventListener("click", () => toggleCalc(false));
@@ -139,6 +149,18 @@ async function insertPdf(e) {
   finally { btn.disabled = false; applyAccess(); }
 }
 // One floating window: the graphing calculator (graph can be put on the board) or the scientific calculator.
+async function placePicture(file) {
+  if (!B.ready || !B.me || !(B.me.writable && (B.me.teacher || !B.locked))) return toast("You can't add to the board right now.", true);
+  try {
+    const img = new Image(), url = URL.createObjectURL(file); img.src = url; await img.decode();
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas");
+    cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    note("Adding the picture…");
+    B.board.addImage(await uploadPicture(await toBlob(cv)), cv.width, cv.height);
+    note(""); applyAccess(); toast("Picture added. Write on it with the pen.");
+  } catch (err) { note(""); applyAccess(); toast(err.message || "Could not add that picture.", true); }
+}
 function toggleCalc(on, which) {
   $("#calc").hidden = !on;
   if (!on) return;
