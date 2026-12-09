@@ -65,6 +65,13 @@ function classChip(c) {
   return ({ upcoming: '<span class="chip">Upcoming</span>', live: '<span class="chip ok">Happening now</span>', completed: '<span class="chip ok">Completed</span>',
     cancelled: '<span class="chip warn">Cancelled</span>', expired: '<span class="chip bad">Missed (no-show)</span>' })[c.status] || "";
 }
+// Join opens 15 minutes before the start and stays until the class ends (link from the Google Calendar event).
+const JOIN_EARLY_MS = 15 * 60000;
+const canJoin = (c) => !!c.meetUrl && Date.now() >= Date.parse(c.startAt) - JOIN_EARLY_MS && Date.now() < Date.parse(c.endAt);
+function joinBtn(c) {
+  if (canJoin(c)) return `<a class="btn small" href="${esc(c.meetUrl)}" target="_blank" rel="noopener noreferrer">Join class ↗</a>`;
+  return c.meetUrl && Date.parse(c.startAt) > Date.now() ? '<span class="muted" style="font-size:.85rem">Join opens 15 min before</span>' : "";
+}
 function untilText(iso) {
   const min = Math.round((Date.parse(iso) - Date.now()) / 60000);
   if (min <= 0) return "now";
@@ -122,7 +129,7 @@ function classItem(c) {
   const editBtn = info && info.canEdit && !editing ? `<button class="btn small secondary" type="button" data-editc="${c.id}">Edit</button>` : "";
   const mkBtn = canMakeup(c) && !editing ? `<button class="btn small" type="button" data-mk="${c.id}">Book make-up</button>` : "";
   const mk = c.status === "cancelled" && makeupFor(c.id);
-  return `<div class="item"><div class="info"><strong>${esc(classWhen(c))}</strong><div class="muted">${esc(c.title)}${c.rescheduledFrom ? " · moved from " + esc(shortWhen(c.rescheduledFrom)) : ""}</div>${info && info.request ? requestNote(info.request) : ""}${mk ? bookingNote(mk) : ""}</div>${classChip(c)}${editBtn}${mkBtn}</div>${editing ? slotPanel(c) : ""}`;
+  return `<div class="item"><div class="info"><strong>${esc(classWhen(c))}</strong><div class="muted">${esc(c.title)}${c.rescheduledFrom ? " · moved from " + esc(shortWhen(c.rescheduledFrom)) : ""}</div>${info && info.request ? requestNote(info.request) : ""}${mk ? bookingNote(mk) : ""}</div>${classChip(c)}${joinBtn(c)}${editBtn}${mkBtn}</div>${editing ? slotPanel(c) : ""}`;
 }
 // mode: "move" (change an upcoming class), "makeup" (for a cancelled class) or "extra" (id = "extra").
 async function openEdit(id, mode = "move") {
@@ -289,7 +296,7 @@ function viewDashboard() {
   <div class="feature">${resume}
   <div class="card"><div class="ringwrap">${ring(p)}<div><p class="eyebrow">OVERALL PROGRESS</p><strong>${dl} of ${tl} lessons</strong><p class="muted" style="margin:0">across ${S.courses.length} course${S.courses.length === 1 ? "" : "s"}</p></div></div></div></div>
   ${S.classes.length ? (() => { const nc = nextClass(), cn = classCounts(); return `<div class="card"><p class="eyebrow">CLASSES</p>
-  ${nc ? `<div class="item" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px"><strong>Next class ${esc(untilText(nc.startAt))}</strong><div class="muted">${esc(classWhen(nc))}</div></div>${classChip(nc)}</div>` : '<p class="muted">No upcoming classes scheduled.</p>'}
+  ${nc ? `<div class="item" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px"><strong>Next class ${esc(untilText(nc.startAt))}</strong><div class="muted">${esc(classWhen(nc))}</div></div>${classChip(nc)}${joinBtn(nc)}</div>` : '<p class="muted">No upcoming classes scheduled.</p>'}
   <div class="stat3" style="margin-top:.6rem"><div><b>${cn.completed}</b><span>Completed</span></div><div><b>${cn.cancelled}</b><span>Cancelled</span></div><div><b>${cn.expired}</b><span>Missed</span></div></div>
   <div class="actions"><a class="btn secondary small" href="#/classes">See all classes</a></div></div>`; })() : ""}
   <div class="card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>
@@ -533,6 +540,12 @@ function setupChrome() {
     return;
   }
   window.addEventListener("hashchange", route);
+  // Show the Join button as soon as it opens (and hide it after class) without a page reload.
+  let joinState = "";
+  setInterval(() => {
+    const now = S.classes.filter(canJoin).map((c) => c.id).join(",");
+    if (now !== joinState) { joinState = now; const h = location.hash || "#/dashboard"; if (/^#\/(dashboard|classes)?$/.test(h) && !S.edit) route(); }
+  }, 30000);
   route();
 })();
 </script>
