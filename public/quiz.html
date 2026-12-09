@@ -20,24 +20,23 @@
 .qb-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem 1rem}
 .qb-opts label{margin:0}
 .qb-bar{position:sticky;bottom:0;z-index:5;display:flex;gap:1rem;align-items:center;flex-wrap:wrap;padding:.8rem 1rem;margin-top:1rem;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-.qb-take{display:grid;grid-template-columns:1fr;gap:1rem;align-items:start}
-.qb-take.calc{grid-template-columns:minmax(0,1fr) minmax(320px,42%)}
-.qb-calc{position:sticky;top:.8rem;height:calc(100vh - 1.6rem);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
-.qb-calc iframe{width:100%;height:calc(100% - 44px);border:0}
-.qb-calc .bar{display:flex;align-items:center;justify-content:space-between;padding:.4rem .8rem;border-bottom:1px solid var(--line);height:44px;box-sizing:border-box}
+.qb-calc{position:fixed;z-index:50;right:16px;bottom:16px;width:min(480px,calc(100vw - 32px));height:min(560px,calc(100vh - 32px));min-width:280px;min-height:260px;resize:both;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.35)}
+.qb-calc[hidden]{display:none}
+.qb-calc iframe{flex:1;width:100%;border:0}
+.qb-calc .bar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.35rem .5rem .35rem .8rem;border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}
+.qb-calc .bar .muted{font-size:.8rem}
 .qb-timer{font-variant-numeric:tabular-nums;font-weight:700}
 .qb-timer.low{color:var(--bad)}
 .qb-list .row{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;padding:.7rem 0;border-top:1px solid var(--line)}
 .qb-list .row:first-child{border-top:0}
 .qb-rubric label{display:flex;gap:.6rem;align-items:flex-start;font-weight:400;margin:.2rem 0}
 .qb-rubric input{width:auto;flex:none;margin:.25rem 0 0}
-@media (max-width:900px){.qb-take.calc{grid-template-columns:1fr}.qb-calc{position:static;height:70vh}}
 </style></head>
 <body>
 <header class="topbar">
   <a class="brand" href="/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Quiz builder">
-    <a href="#/" data-nav="home">My quizzes</a><a href="#/new" data-nav="new">Build a quiz</a><a href="/practice">Practice</a>
+    <a href="#/" data-nav="home">My quizzes</a><a href="#/new" data-nav="new">Build a quiz</a><a href="/tools/">Math Tools</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -198,11 +197,13 @@ function renderQuiz() {
       Score: <strong>${z.score} / ${z.maxScore}</strong> (${z.maxScore ? Math.round((100 * z.score) / z.maxScore) : 0}%)
       ${S.qs.some((q) => q.type === "frq" && S.resp[q.id].self == null) ? " · mark your written answers below to add their points" : ""}</div>`
       : `<p class="muted">${z.mode === "midterm" ? `Mini-midterm: your answers save as you go, and you see the answers when you submit.` : "Practice: check each answer to see the explanation."}</p>`}`;
-  $("#main").innerHTML = `${head}<div class="qb-take" id="take"><div><div class="dots" id="dots"></div><div id="qbox"></div>
+  $("#main").innerHTML = `${head}<div id="take"><div><div class="dots" id="dots"></div><div id="qbox"></div>
     ${open() ? `<div class="qb-bar"><span class="muted" id="progress"></span><button class="btn" type="button" id="submit" style="margin-left:auto">Submit quiz</button></div>` : ""}</div>
-    <aside class="qb-calc" id="calc" hidden><div class="bar"><strong>Calculator</strong><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside></div>`;
+    <aside class="qb-calc" id="calc" hidden aria-label="Calculator"><div class="bar" id="calcbar"><strong>Calculator</strong><span class="muted">drag to move · corner to resize</span><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside></div>`;
   if (open()) $("#submit").addEventListener("click", () => submitQuiz(false));
-  $("#closecalc").addEventListener("click", () => toggleCalc(false));
+  $("#closecalc").addEventListener("click", () => { toggleCalc(false); if ($("#opencalc")) $("#opencalc").textContent = "Open calculator"; });
+  dragCalc();
+  if (S.calc) toggleCalc(true);
   renderDots(); renderQuestion();
 }
 function dotClass(q) {
@@ -219,8 +220,25 @@ function renderDots() {
 function noteTime() { if (open() && S.shownAt) { const q = S.qs[S.idx]; if (q && !S.resp[q.id].done) S.resp[q.id].sec += Math.round((Date.now() - S.shownAt) / 1000); } S.shownAt = Date.now(); }
 function go(i) { noteTime(); S.idx = i; renderDots(); renderQuestion(); queueSave(); }
 function toggleCalc(on) {
-  S.calc = on; $("#calc").hidden = !on; $("#take").classList.toggle("calc", on);
-  if (on && !$("#calc iframe")) $("#calc").insertAdjacentHTML("beforeend", '<iframe src="/tools/functions/graphing-calculator.html" title="Graphing calculator" loading="lazy"></iframe>');
+  S.calc = on; $("#calc").hidden = !on;
+  if (S.calcPos) Object.assign($("#calc").style, S.calcPos);
+  if (on && !$("#calc iframe")) $("#calc").insertAdjacentHTML("beforeend", '<iframe src="/tools/functions/graphing-calculator.html?embed=1" title="Graphing calculator"></iframe>');
+}
+// The calculator is a floating window: drag its title bar to move it; the corner resizes it.
+function dragCalc() {
+  const box = $("#calc"), bar = $("#calcbar");
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    const r = box.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    const frame = $("#calc iframe"); if (frame) frame.style.pointerEvents = "none"; // keep the drag when the pointer is over the graph
+    bar.setPointerCapture(e.pointerId);
+    const move = (ev) => {
+      const x = Math.min(Math.max(0, ev.clientX - dx), innerWidth - 80), y = Math.min(Math.max(0, ev.clientY - dy), innerHeight - 44);
+      S.calcPos = { left: x + "px", top: y + "px", right: "auto", bottom: "auto" }; Object.assign(box.style, S.calcPos);
+    };
+    const up = () => { bar.removeEventListener("pointermove", move); bar.removeEventListener("pointerup", up); if (frame) frame.style.pointerEvents = ""; };
+    bar.addEventListener("pointermove", move); bar.addEventListener("pointerup", up);
+  });
 }
 
 function renderQuestion() {

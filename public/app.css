@@ -27,6 +27,15 @@ p{margin:0 0 .8em}
 .pillnav a{padding:.45rem .9rem;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500}
 .pillnav a:hover{background:var(--surface2)}
 .pillnav a[aria-current=page]{background:var(--chip);color:var(--chip-ink);font-weight:600}
+.navdrop{position:relative}
+.navdrop>summary{list-style:none;padding:.45rem .9rem;border-radius:999px;color:var(--ink);font-weight:500;cursor:pointer;white-space:nowrap}
+.navdrop>summary::-webkit-details-marker{display:none}
+.navdrop>summary::after{content:" ▾";font-size:.75em;opacity:.7}
+.navdrop>summary:hover,.navdrop[open]>summary{background:var(--surface2)}
+.navdrop>summary[data-on]{background:var(--chip);color:var(--chip-ink);font-weight:600}
+.navdrop .popmenu{left:0;right:auto;min-width:190px}
+.navdrop .popmenu a{border-radius:10px;padding:.55rem .8rem}
+.navdrop .popmenu a[aria-current=page]{background:var(--chip);color:var(--chip-ink)}
 .topbar .who{color:var(--muted);font-size:.95rem}
 .topbar-right{display:flex;align-items:center;gap:.4rem;position:relative}
 .iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.05rem;cursor:pointer;display:grid;place-items:center}
@@ -40,7 +49,7 @@ p{margin:0 0 .8em}
 .popmenu[hidden]{display:none}
 .popmenu button,.popmenu a{display:block;width:100%;text-align:left;padding:.55rem .8rem;border:0;background:none;color:var(--ink);font:inherit;border-radius:10px;cursor:pointer;text-decoration:none}
 .popmenu button:hover,.popmenu a:hover{background:var(--surface2)}
-@media(max-width:760px){.topbar{border-radius:24px}.pillnav{order:5;width:100%;flex-wrap:nowrap;overflow-x:auto}.pillnav a{padding:.4rem .7rem;white-space:nowrap}.userchip .nm{display:none}}
+@media(max-width:760px){.topbar{border-radius:24px}.pillnav{order:5;width:100%;flex-wrap:nowrap;overflow-x:auto}.pillnav a{padding:.4rem .7rem;white-space:nowrap}.userchip .nm{display:none}.pillnav:has(.navdrop){flex-wrap:wrap;overflow:visible}}
 
 /* cards, buttons, forms */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:1.1rem 1.25rem;margin:0 0 1rem;box-shadow:var(--shadow)}
