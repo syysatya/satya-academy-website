@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parent | Satya Academy</title><meta name="robots" content="noindex"><link rel="icon" href="/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="/app.css"></head>
+<body>
+<header class="topbar"><a class="brand" href="/parent"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
+  <button class="btn small secondary" type="button" id="out">Log out</button></header>
+<main class="wrap" id="main"><p class="muted">Loading…</p></main>
+<script src="/app.js"></script>
+<script>
+// Parents see the invoices their teacher has sent, for their own children.
+(async () => {
+  let d;
+  try { d = await api("/api/parent/invoices"); } catch (e) { location.href = "/login"; return; }
+  const fmt = (n, cur) => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur, maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
+  const month = (k) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }); };
+  const due = d.invoices.filter((i) => i.status === "sent");
+  $("#main").innerHTML = `<div class="greet"><div><h1>Hello, ${esc(d.parent.name.split(" ")[0])}</h1><p>${due.length ? `You have ${due.length} invoice${due.length === 1 ? "" : "s"} to pay.` : "You're all paid up. Thank you!"}</p></div></div>
+    <div class="card hwlist">${d.invoices.length ? d.invoices.map((i) => `<div class="item"><div class="info"><strong>${esc(month(i.month))}</strong><div class="muted">${esc(i.studentName)} · ${esc(i.number)}</div></div>
+      <b>${esc(fmt(i.total, i.currency))}</b>${i.status === "paid" ? '<span class="chip ok">Paid</span>' : '<span class="chip warn">Due</span>'}
+      <a class="btn small secondary" href="/invoice?id=${i.id}">View</a></div>`).join("") : '<p class="muted" style="margin:0">No invoices yet.</p>'}</div>`;
+})();
+$("#out").addEventListener("click", async () => { try { await api("/api/parent/logout", { json: {} }); } catch (e) {} location.href = "/login"; });
+</script>
+</body></html>

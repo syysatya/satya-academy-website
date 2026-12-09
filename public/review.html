@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Share your feedback | Satya Academy</title><meta name="robots" content="noindex"><link rel="icon" href="/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#14213d;--muted:#6b7280;--line:#e5e7eb;--accent:#e8531d;--navy:#1e3a8a}
+  *{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:var(--ink);font:400 16px/1.6 Figtree,system-ui,sans-serif}
+  .card{max-width:560px;margin:2rem auto;background:#fff;border-radius:16px;padding:2rem 1.8rem;box-shadow:0 1px 3px rgba(20,33,61,.06)}
+  .brand{display:flex;gap:.6rem;align-items:center;font-weight:600}.brand img{width:36px;height:36px;padding:5px;border-radius:9px;background:var(--navy)}
+  h1{font-weight:600;font-size:1.45rem;margin:1.4rem 0 .3rem}.muted{color:var(--muted)}
+  label{display:block;font-weight:500;margin:1.1rem 0 .35rem}
+  input,textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem}textarea{min-height:120px}
+  .stars{display:flex;gap:.3rem}.stars button{font-size:2rem;line-height:1;background:none;border:0;cursor:pointer;color:#d1d5db;padding:0}
+  .stars button.on{color:#f59e0b}.check{display:flex;gap:.6rem;align-items:flex-start;font-weight:400}.check input{width:auto;margin-top:.35rem}
+  .btn{margin-top:1.4rem;width:100%;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:.85rem;font:600 1rem Figtree,sans-serif;cursor:pointer}
+  .err{color:#b42318;margin-top:.8rem}.hint{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+</style></head>
+<body><main class="card" id="box"><p class="muted">Loading…</p></main>
+<script>
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const token = new URLSearchParams(location.search).get("t") || "", box = document.getElementById("box");
+const head = '<div class="brand"><img src="/logo.webp" alt="">Satya Academy</div>';
+const thanks = (msg) => { box.innerHTML = head + `<h1>Thank you! 🙏</h1><p class="muted">${msg}</p>`; };
+(async () => {
+  const r = await fetch("/api/reviews/form/" + encodeURIComponent(token)), d = await r.json().catch(() => ({}));
+  if (!r.ok) { box.innerHTML = head + `<h1>Link not valid</h1><p class="muted">${esc(d.error || "Please ask your teacher for a new link.")}</p>`; return; }
+  if (d.done) return thanks("Your feedback was already received.");
+  let rating = 0;
+  box.innerHTML = head + `<h1>How is ${esc(d.student)}'s learning going?</h1><p class="muted">Your honest feedback helps me teach better. It takes one minute.</p>
+    <form id="f"><label>Your rating</label><div class="stars" role="radiogroup" aria-label="Rating">${[1,2,3,4,5].map((n) => `<button type="button" data-n="${n}" aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}</div>
+    <label for="c">Your feedback</label><textarea id="c" maxlength="1500" required placeholder="What has changed for ${esc(d.student)}? What do you like about the classes?"></textarea>
+    <label for="res">A result you're proud of (optional)</label><input id="res" maxlength="200" placeholder="e.g. AP Calculus AB: 5, or B → A in Algebra 2">
+    <label for="pn">Your name</label><input id="pn" maxlength="80" required autocomplete="name">
+    <label class="check"><input type="checkbox" id="ok"> <span>You may show my feedback on the Satya Academy website, with my first name only (e.g. "Priya, parent of ${esc(d.student)}").</span></label>
+    <p class="hint">If you leave this unticked, only your teacher will see it.</p>
+    <button class="btn" type="submit">Send feedback</button><p class="err" id="err" role="alert"></p></form>`;
+  const stars = [...box.querySelectorAll("[data-n]")], paint = () => stars.forEach((s) => s.classList.toggle("on", Number(s.dataset.n) <= rating));
+  stars.forEach((s) => s.addEventListener("click", () => { rating = Number(s.dataset.n); paint(); }));
+  document.getElementById("f").addEventListener("submit", async (e) => {
+    e.preventDefault(); const err = document.getElementById("err"), btn = e.submitter;
+    if (!rating) { err.textContent = "Please choose a star rating."; return; }
+    btn.disabled = true;
+    const res = await fetch("/api/reviews/form/" + encodeURIComponent(token), { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rating, comment: document.getElementById("c").value, result: document.getElementById("res").value, parentName: document.getElementById("pn").value, consent: document.getElementById("ok").checked }) });
+    const out = await res.json().catch(() => ({}));
+    if (res.ok) thanks("Your feedback has been sent to Satya. It means a lot."); else { err.textContent = out.error || "Something went wrong."; btn.disabled = false; }
+  });
+})();
+</script></body></html>

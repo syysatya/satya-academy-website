@@ -73,4 +73,33 @@ footer{padding:2.5rem 0 3rem}
 .daily-motivation-extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem;margin-top:clamp(1.5rem,4vw,2.5rem)}
 .daily-motivation-extra[hidden]{display:none}
 .daily-motivation-extra div{padding:.9rem 1rem;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#eaf4ff;font-size:.95rem;line-height:1.45}
-.daily-motivation-extra b{display:block;margin-bottom:.2rem;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:#ffc15a}
+.daily-motivation-extra b{display:block;margin-bottom:.2rem;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:#ffc15a}/* Homepage menu: Book Free Trial button, Login, and the phone menu (☰). */
+header.nav nav>a.nav-cta{background:var(--pencil,#e8531d);color:#fff;font-weight:700;padding:.45rem .95rem}
+header.nav nav>a.nav-cta:hover{background:#d94b18;color:#fff}
+header.nav nav>a.nav-login{border:1px solid var(--line)}
+header.nav .menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--text);font-size:1.25rem;line-height:1;border-radius:12px;padding:.35rem .6rem;cursor:pointer}
+@media(max-width:860px){
+  header.nav .menu-btn{display:block;margin-left:auto}
+  header.nav nav{display:none;width:100%;flex-direction:column;align-items:stretch;padding:.4rem 0 .2rem}
+  header.nav nav.open{display:flex}
+  header.nav nav>a,header.nav .mt-menu{text-align:center}
+}
+
+/* "Academy" in strong blue in the logo text (a lighter blue in dark mode so it stays readable) */
+.brand-ac{color:#0000FF}
+[data-theme="dark"] .brand-ac{color:#7a9bff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .brand-ac{color:#7a9bff}}
+
+/* Highlights strip: its own card below the hero (not touching it), 3 items */
+.trust-strip{margin-top:1.25rem}
+.trust-grid{grid-template-columns:repeat(3,1fr)}
+@media(max-width:760px){.trust-grid{grid-template-columns:1fr}}
+/* About: photo lines up with the heading; fact tiles the same size */
+.about{align-items:start}
+.about-portrait{margin-top:2.2rem}
+.facts .fact b{font-size:clamp(1.15rem,1.7vw,1.4rem);white-space:nowrap}
+.facts .fact{display:flex;flex-direction:column;justify-content:flex-start}
+@media(max-width:760px){.about-portrait{margin-top:0}}
+
+/* homepage tool cards: bigger preview */
+a.math-tool-card .card-thumb{margin-bottom:.7rem}a.math-tool-card .card-thumb svg{width:56px;height:56px;border-radius:14px}

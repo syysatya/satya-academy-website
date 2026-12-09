@@ -27,12 +27,14 @@ button:hover{border-color:#e8531d}
 .top{padding:clamp(20px,3vw,36px) max(4vw,16px) 14px;max-width:1400px;margin:0 auto}
 .top h1{font-size:clamp(2rem,4.5vw,3rem);font-weight:800}
 .top p{margin:8px 0 0;color:var(--soft);max-width:70ch}
+.top .sr-bar{margin:14px 0 0}
 </style>
 <div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
 <p class="sa-crumb"><a href="/tools/">Math Tools</a><span aria-hidden="true">›</span><a href="/tools/differential-equations/">Differential Equations</a><span aria-hidden="true">›</span>Slope Fields and Euler’s Method</p>
 <header class="top">
   <h1>Slope Fields and Euler’s Method</h1>
   <p>Type any first-order equation dy/dx = f(x, y). Click the field to trace solution curves, set an initial condition to see the particular solution, and compare it with Euler’s method step by step.</p>
+  <div id="room-slot"></div>
 </header>
 
 <style>
@@ -198,6 +200,7 @@ tr.last td{background:var(--hi)}
 
 <div id="pal" hidden><i data-c="paper" style="color:var(--paper)"></i><i data-c="grid" style="color:var(--grid)"></i><i data-c="axis" style="color:var(--axis)"></i><i data-c="ink" style="color:var(--ink)"></i><i data-c="soft" style="color:var(--soft)"></i><i data-c="part" style="color:var(--part)"></i><i data-c="euler" style="color:var(--euler)"></i><i data-c="exact" style="color:var(--exact)"></i><i data-c="curve" style="color:var(--curve)"></i><i data-c="fam" style="color:var(--fam)"></i></div>
 
+<script src="/tools/lib/satya-room.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -246,7 +249,8 @@ const PRESETS=[
 const DEF={eq:'x + y',exact:'2*exp(x) - x - 1',x0:'0',y0:'1',h:'0.1',n:'10',method:'euler',dec:'4',dens:22,color:'slope',field:true,heads:true,showP:true,showE:true,showX:true,fam:false,nullc:false,tan:true,click:'curve',view:{xmin:-4,xmax:4,ymin:-4,ymax:4},curves:[]};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('sa-slopefield.v1')||'{}'))}catch(e){S=Object.assign({},DEF)}
 const V=S.view;
-const save=()=>{try{localStorage.setItem('sa-slopefield.v1',JSON.stringify(S))}catch(e){}};
+let roomChanged=()=>{}; // set below when the page is in a study room
+const save=()=>{try{localStorage.setItem('sa-slopefield.v1',JSON.stringify(S))}catch(e){}roomChanged()};
 const TXT=['eq','exact','x0','y0','h','n','method','dec','color','dens'],CHK=['field','heads','showP','showE','showX','fam','nullc','tan'];
 let f=(x,y)=>x+y,ex=null,P={x0:0,y0:1,h:0.1,n:10},A={rows:[],useExact:false};
 
@@ -408,7 +412,15 @@ const mo=new MutationObserver(req);mo.observe(document.documentElement,{attribut
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',req)}catch(e){}
 if(document.fonts)document.fonts.ready.then(req);
 toDom();fromDom();
+/* Study rooms: everyone in a room sees the field of the person in control (docs/ADDING-A-MATH-TOOL.md). */
+if(window.SatyaRoom){
+  const room=SatyaRoom.attach({tool:'/tools/differential-equations/slope-fields',mount:$('room-slot'),
+    getState:()=>JSON.parse(JSON.stringify(S)),
+    setState:s=>{const {view,...rest}=s;Object.assign(S,rest);if(view)Object.assign(V,view);toDom();fromDom()}});
+  roomChanged=room.changed;
+}
 }
 </script>
 <script src="/tools.js" defer></script>
+<script src="/tools/lib/scratchpad.js" defer></script>
 </body></html>

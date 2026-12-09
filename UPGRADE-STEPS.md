@@ -164,3 +164,22 @@ and allow access. Google asks again because the script may now move events (only
 
 ## 4. Set your teaching hours
 **Classes** → **Class change requests** → **Teaching hours**, e.g. `05:30-09:30, 18:30-22:30` for each day.
+
+---
+
+# Adding study rooms to Math Tools (room codes)
+
+Students and the teacher can start a room in a Math Tools page and share a code; everyone who joins sees the tool of
+the person in control change live. First tools: Graphing Calculator and Slope Fields. Join box on `/tools/`.
+
+## 1. Create the new database tables (before merging)
+Cloudflare → **Storage & Databases → D1** → `satya-academy-db` → **Console**.
+Paste the whole contents of `cloudflare/migrations/0012_tool_rooms.sql` and run it. It only adds new tables and can safely be run twice.
+
+## 2. Merge the pull request
+The live rooms use Cloudflare **Durable Objects** (SQLite type, included in the free Workers plan). Cloudflare sets them up
+by itself when the site deploys; there is nothing to create in the dashboard.
+
+## 3. Try it
+Open the Graphing Calculator logged in as the teacher, press **Start a room**, then on your phone log in as a student,
+go to `/tools/` and type the code.

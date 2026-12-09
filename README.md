@@ -12,7 +12,13 @@ This repository uses **Cloudflare Workers only** for the website, the enquiry AP
 | Course builder & lesson editor (teacher) | `public/teacher-builder.js`, `cloudflare/builder.ts`, lesson text renderer `public/markdown.js` |
 | Lessons & topic quizzes (Khan Academy-style) | `public/learn.html` (lesson page + mastery quiz), `cloudflare/learn.ts` (API), `content/` (lesson text and quiz questions kept in Git: `content/ap-calculus-ab/`, `content/sat-math/`, `content/ap-precalculus/`) |
 | Class schedule from Google Calendar | `cloudflare/classes.ts` (sync API, statuses), `public/teacher-classes.js` (teacher Classes tab + the Google Apps Script), Classes page in `public/portal.html`, tables in `cloudflare/migrations/0007_classes.sql` |
+| What a class deleted in Google Calendar means (cancelled / still happened / gone) | `cloudflare/class-rules.ts`, tested in `tests/class-rules.test.mjs`; monthly summary on the teacher Classes tab (`/api/admin/classes/stats`) |
+| Make-up and extra classes students book | `cloudflare/bookings.ts` (requests, approval, the sync script creates the event), table in `cloudflare/migrations/0013_class_bookings.sql` |
+| Billing, invoices and parent accounts | `cloudflare/billing.ts`, `public/teacher-billing.js` (Billing tab), `public/invoice.html`, `public/parent.html`; tables in `cloudflare/migrations/0014_billing.sql` |
+| Parent feedback links and homepage reviews | `cloudflare/reviews.ts`, `public/review.html` (parent form), `public/teacher-reviews.js` (Reviews tab); tables in `cloudflare/migrations/0015_reviews.sql` |
 | Students changing a class time | `cloudflare/reschedule.ts` (requests, approval, sync script moves), `cloudflare/reschedule-slots.ts` (free-time rules, tested in `tests/reschedule-slots.test.mjs`), tables in `cloudflare/migrations/0009_class_reschedule.sql` |
+| Study rooms for Math Tools (room codes) | `cloudflare/rooms.ts` (API + the live room, a Durable Object), `cloudflare/room-logic.ts` (rules, tested in `tests/rooms.test.mjs`), `public/tools/lib/satya-room.js` + `.css` (the "Study together" bar), tables in `cloudflare/migrations/0012_tool_rooms.sql` |
+| Whiteboard (Satya Board) and Scratchpad | `public/tools/lib/satya-board.js` + `.css` (the board: pen, highlighter, eraser, line, paper, pages, undo), `public/tools/lib/scratchpad.js` (the floating "Scratchpad" window for rough work with a basic calculator; not saved; on Math Tools, lessons and practice), pen strokes by `public/tools/lib/vendor/perfect-freehand` (MIT) |
 | Practice question bank | `public/practice.html` (students and visitors), `public/teacher-practice.js` (teacher's Practice tab), `public/practice-template.csv` (spreadsheet template) |
 | Question bank (one bank for lesson quizzes, Practice and the quiz builder; being built) | tables in `cloudflare/migrations/0010_question_bank.sql` (`bank_skills`, `bank_questions`, `bank_question_stats`, `bank_answers`), tested in `tests/question-bank-migration.test.mjs`. Lesson quizzes and Practice still read their old tables until a later step switches them over |
 | Question bank tab (teacher dashboard: coverage, browse, add/edit with preview, versions, retire, spreadsheet import) | `public/teacher-bank.js`, API in `cloudflare/bank.ts` (`/api/admin/bank/*`, teacher only), rules in `cloudflare/bank-rules.ts`, template `public/question-bank-template.csv`. Tested in `tests/bank-rules.test.mjs` and `tests/bank-api.test.mjs` (scratch SQLite via `tests/helpers/`) |
@@ -45,6 +51,7 @@ There must be **no page files in the repository root**. Anything outside `public
 - `/api/student/*` — enrolled students only
 - `/api/calendar-sync/*` — Google Apps Script only (needs the sync key); `/api/admin/classes*` — teacher; `/api/student/classes` — student
 - `/api/practice/*` — practice for visitors and students; `/api/admin/practice/*` — teacher only
+- `/api/rooms`, `/api/rooms/<code>`, `/api/rooms/<code>/ws`, `/api/rooms/<code>/end` — study rooms (logged-in users; a student may host one open room)
 - `/api/files/<id>` — file download, only for the teacher or students who may see that file
 
 ## Security notes
@@ -53,6 +60,7 @@ There must be **no page files in the repository root**. Anything outside `public
 - Passwords are stored as PBKDF2-SHA256 hashes with a random salt, never as plain text.
 - Login sessions last 7 days, use an HttpOnly cookie, and are cleared when a password is reset or a student is switched off.
 - 6 wrong passwords for one username (or 30 from one network) locks logins for 15 minutes.
+- Study rooms: only logged-in students and the teacher can start or join; rooms hold 30 people, allow reactions but no chat, and close after 3 hours or 15 minutes after everyone leaves. Only the person in control can change what everyone sees.
 - Uploads accept only PDF, PNG, JPG and WEBP up to 25 MB. Students can only open files from their own courses and their own submissions.
 
 ## One-time Cloudflare setup (enquiry form)

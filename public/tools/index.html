@@ -16,6 +16,11 @@
     <p class="sa-lede">Free interactive tools to see, play with and understand mathematics, from fractions to differential equations.</p>
     <p class="sa-count" id="sa-count" aria-live="polite"></p>
   </header>
+  <section class="sr-hub" aria-labelledby="sr-hub-title">
+    <h2 id="sr-hub-title">Study together</h2>
+    <p>Got a room code from your teacher or a classmate? Join the room to see the same tool live.</p>
+    <div id="room-join"></div>
+  </section>
   <div class="sa-find" role="search">
     <label class="sa-q">Search<input id="sa-q" type="search" placeholder="Try “parabola”, “Euler” or “AP Calculus”" autocomplete="off"></label>
     <label>Subject<select id="sa-f-subject"><option value="">All subjects</option></select></label>
@@ -30,5 +35,7 @@
 </main>
 <footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
 <script src="/tools.js" defer></script>
+<script src="/tools/lib/satya-room.js"></script>
+<script>SatyaRoom.joinBox(document.getElementById("room-join"));</script>
 </body>
 </html>

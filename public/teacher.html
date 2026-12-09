@@ -5,7 +5,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script></head>
 <body>
-<header class="topbar"><a class="brand" href="/teacher"><img src="/logo.webp" alt="">Satya Academy</a><span class="who" id="who"></span>
+<header class="topbar"><a class="brand" href="/teacher"><img src="/logo.webp" alt="">Satya <span class="brand-ac">Academy</span></a><span class="who" id="who"></span>
 <button class="btn secondary small" id="chpw" type="button">Change password</button><button class="btn secondary small" id="out" type="button">Log out</button></header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
@@ -14,6 +14,9 @@
 <script src="/teacher-bank.js"></script>
 <script src="/teacher-builder.js"></script>
 <script src="/teacher-classes.js"></script>
+<script src="/teacher-billing.js"></script>
+<script src="/teacher-reviews.js"></script>
+<script src="/teacher-trials.js"></script>
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
 <script>
@@ -24,6 +27,8 @@ async function render() {
   const main = $("#main");
   let pending = 0;
   try { pending = (await api("/api/admin/submissions")).submissions.length; } catch (e) { if (e.status === 401) return location.href = "/login"; }
+  let newTrials = 0;
+  try { newTrials = (await api("/api/admin/trials?count=1")).newCount || 0; } catch (e) { /* tab still opens */ }
   main.innerHTML = `<div class="tabs" role="tablist">
     <button role="tab" aria-selected="${tab === "students"}" data-tab="students">Students</button>
     <button role="tab" aria-selected="${tab === "classes"}" data-tab="classes">Classes</button>
@@ -31,7 +36,10 @@ async function render() {
     <button role="tab" aria-selected="${tab === "curriculum"}" data-tab="curriculum">Curriculum</button>
     <button role="tab" aria-selected="${tab === "marking"}" data-tab="marking">Homework to mark${pending ? `<span class="badge">${pending}</span>` : ""}</button>
     <button role="tab" aria-selected="${tab === "practice"}" data-tab="practice">Practice</button>
-    <button role="tab" aria-selected="${tab === "bank"}" data-tab="bank">Question bank</button></div><div id="view"></div>`;
+    <button role="tab" aria-selected="${tab === "bank"}" data-tab="bank">Question bank</button>
+    <button role="tab" aria-selected="${tab === "billing"}" data-tab="billing">Billing</button>
+    <button role="tab" aria-selected="${tab === "reviews"}" data-tab="reviews">Reviews</button>
+    <button role="tab" aria-selected="${tab === "trials"}" data-tab="trials">Trial requests${newTrials ? `<span class="badge">${newTrials}</span>` : ""}</button></div><div id="view"></div>`;
   main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
   edKeys = null;
   if (quizLesson) await viewQuizEditor(quizLesson);
@@ -41,6 +49,9 @@ async function render() {
   else if (tab === "practice") await viewPractice();
   else if (tab === "bank") await viewBank();
   else if (tab === "classes") await viewClasses();
+  else if (tab === "billing") await viewBilling();
+  else if (tab === "reviews") await viewReviews();
+  else if (tab === "trials") await viewTrials();
   else await viewMarking();
 }
 async function guarded(button, fn) {

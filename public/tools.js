@@ -13,6 +13,32 @@
     (children || []).forEach(function (c) { if (c) node.appendChild(c); });
     return node;
   }
+  /* Small visual previews for each tool (also used by the homepage tool cards). Keyed by the end of the tool URL. */
+  var A = 'stroke="#ffb38a" stroke-width="1.2" fill="none" opacity=".55"';
+  var L = 'stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"';
+  var THUMBS = {
+    "fraction-calculator": '<circle cx="20" cy="20" r="12" ' + L + '/><path d="M20 20V8A12 12 0 1 1 8 20Z" fill="#e8531d"/>',
+    "quadratic-solver": '<path d="M4 30H36M20 4V36" ' + A + '/><path d="M7 8Q20 46 33 8" ' + L + '/><circle cx="11.5" cy="22" r="2.2" fill="#e8531d"/><circle cx="28.5" cy="22" r="2.2" fill="#e8531d"/>',
+    "graphing-calculator": '<path d="M4 20H36M20 4V36" ' + A + '/><path d="M4 20C9 6 13 6 17 20S27 34 32 20 36 12 36 12" ' + L + '/>',
+    "conic-sections": '<ellipse cx="20" cy="20" rx="15" ry="9" ' + L + '/><circle cx="12" cy="20" r="2" fill="#e8531d"/><circle cx="28" cy="20" r="2" fill="#e8531d"/>',
+    "unit-circle": '<path d="M4 20H36M20 4V36" ' + A + '/><circle cx="20" cy="20" r="12" ' + L + '/><path d="M20 20L29 12" stroke="#e8531d" stroke-width="2.4" stroke-linecap="round"/><circle cx="29" cy="12" r="2.3" fill="#e8531d"/>',
+    "curve-analysis": '<path d="M5 30C11 4 17 6 20 20S29 36 35 8" ' + L + '/><circle cx="13.5" cy="11" r="2.2" fill="#e8531d"/><circle cx="27" cy="29" r="2.2" fill="#e8531d"/>',
+    "limits": '<path d="M5 31Q15 29 20 18T35 7" ' + L + '/><circle cx="20" cy="18" r="2.8" fill="#0b2a55" stroke="#e8531d" stroke-width="2"/><path d="M20 22V34" stroke="#ffb38a" stroke-dasharray="2 2"/>',
+    "slope-fields": [8, 20, 32].map(function (x) { return [8, 20, 32].map(function (y) { var k = (x - 20) / 18 - (y - 20) / 30; return '<path d="M' + (x - 4) + " " + (y + 4 * k) + "L" + (x + 4) + " " + (y - 4 * k) + '" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'; }).join(""); }).join("") + '<path d="M4 30Q20 26 36 10" stroke="#e8531d" stroke-width="2.2" fill="none"/>'
+  };
+  function thumb(url) {
+    var key = String(url || "").replace(/\/$/, "").split("/").pop();
+    var body = THUMBS[key] || '<path d="M8 30L16 18L23 24L32 10" ' + L + '/>';
+    var el = document.createElement("span");
+    el.className = "mt-thumb"; el.setAttribute("aria-hidden", "true");
+    el.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40"><rect width="40" height="40" rx="10" fill="#0b2a55"/>' + body + "</svg>";
+    return el;
+  }
+  window.SA_TOOL_THUMB = thumb;
+  document.querySelectorAll("a.math-tool-card").forEach(function (card) {
+    if (card.querySelector(".mt-thumb")) return;
+    var t = thumb(card.getAttribute("href")); t.classList.add("card-thumb"); card.insertBefore(t, card.firstChild);
+  });
   function liveSubjects(data) {
     return (data.subjects || []).map(function (s) {
       return { id: s.id, name: s.name, tools: (s.tools || []).filter(function (t) { return t && t.name && t.url && !t.soon; }) };
@@ -27,6 +53,7 @@
     "header.nav .mt-btn[aria-expanded=true] .mt-caret{transform:rotate(180deg)}",
     ".mt-panel{position:absolute;z-index:1000;box-sizing:border-box;background:var(--surface,#fff);color:var(--text,#0c1d3a);border:1px solid var(--line,#d3deee);border-radius:16px;box-shadow:0 18px 40px rgba(7,27,54,.28);padding:1.1rem 1.25rem 1rem;font:400 1rem/1.4 Figtree,system-ui,sans-serif}",
     ".mt-panel[hidden]{display:none}",
+    ".mt-link{display:flex!important;align-items:center;gap:.6rem}.mt-thumb{flex:none;display:inline-flex;transition:transform .15s}.mt-thumb svg{display:block;border-radius:10px}.mt-link:hover .mt-thumb{transform:scale(1.08)}",
     ".mt-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem 1.5rem}",
     ".mt-panel h3{font:700 .95rem/1.2 'Bricolage Grotesque',Georgia,sans-serif;margin:0 0 .35rem;color:var(--muted,#4a5d7a);letter-spacing:0}",
     ".mt-panel ul{list-style:none;margin:0;padding:0}",
@@ -52,7 +79,8 @@
       return h("div", { role: "group", "aria-label": s.name }, [
         h("h3", { text: s.name }),
         h("ul", {}, s.tools.map(function (t) {
-          return h("li", {}, [h("a", { href: t.url, text: t.name })]);
+          var link = h("a", { href: t.url, "class": "mt-link" }, [thumb(t.url), h("span", { text: t.name })]);
+          return h("li", {}, [link]);
         }))
       ]);
     }));
@@ -60,7 +88,7 @@
       [cols, h("a", { "class": "mt-all", "href": "/tools/", "text": "See all math tools ✎" })]);
 
     /* Insert after "Subjects" if present, otherwise at the start of the menu. */
-    var anchor = nav.querySelector('a[href="#subjects"]');
+    var anchor = nav.querySelector('[data-mt-after]') || nav.querySelector('a[href="#subjects"]');
     if (anchor && anchor.nextSibling) nav.insertBefore(wrap, anchor.nextSibling);
     else if (anchor) nav.appendChild(wrap); else nav.insertBefore(wrap, nav.firstChild);
     /* The panel sits next to the header (not inside it) so the header's clipping cannot cut it off. */

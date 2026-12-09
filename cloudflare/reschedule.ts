@@ -10,6 +10,7 @@
 //     still free, moves that one class in Google Calendar and reports back (/api/calendar-sync/move-result).
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
+import { teacherAlert, istTime, SITE } from "./notify";
 import { classStatus, getSetting, isoUtc, setSetting, syncKeyOk } from "./classes";
 import { type Block, type TeachingHours, cleanHours, editBlockReason, emptyHours, freeSlots, withoutOwnClass, SLOT_MS } from "./reschedule-slots";
 
@@ -52,22 +53,26 @@ export async function handleReschedule(request: Request, env: Env): Promise<Resp
 }
 
 // ---------- shared ----------
-async function loadHours(db: D1Database): Promise<TeachingHours> {
+export async function loadHours(db: D1Database): Promise<TeachingHours> {
   try { return cleanHours(JSON.parse(await getSetting(db, HOURS_SETTING))) || emptyHours(); } catch { return emptyHours(); }
 }
-const hasHours = (h: TeachingHours) => h.days.some((d) => d.length > 0);
-async function loadBusy(db: D1Database): Promise<{ blocks: Block[]; syncedAt: string }> {
+export const hasHours = (h: TeachingHours) => h.days.some((d) => d.length > 0);
+export async function loadBusy(db: D1Database): Promise<{ blocks: Block[]; syncedAt: string }> {
   const [raw, syncedAt] = await Promise.all([getSetting(db, BUSY_SETTING), getSetting(db, BUSY_SYNC_SETTING)]);
   let blocks: Block[] = [];
   try { const v = JSON.parse(raw); if (Array.isArray(v)) blocks = v.filter((b) => Array.isArray(b) && b.length === 2) as Block[]; } catch { /* none yet */ }
   return { blocks, syncedAt };
 }
-const busyFresh = (syncedAt: string, nowMs: number) => !!syncedAt && nowMs - Date.parse(syncedAt) < BUSY_FRESH_MS;
-// Other students' pending/approved new times are taken.
-async function heldBlocks(db: D1Database, exceptRequestId: number | null, exceptSessionId: number | null): Promise<Block[]> {
-  const { results } = await db.prepare(`SELECT id, session_id, new_start_at, new_end_at FROM class_reschedule_requests WHERE status IN ${OPEN}`).all<Row>();
+export const busyFresh = (syncedAt: string, nowMs: number) => !!syncedAt && nowMs - Date.parse(syncedAt) < BUSY_FRESH_MS;
+// Other students' pending/approved new times (class changes, make-ups and extra classes) are taken.
+export async function heldBlocks(db: D1Database, exceptRequestId: number | null, exceptSessionId: number | null, exceptBookingId: number | null = null): Promise<Block[]> {
+  const [{ results }, bk] = await Promise.all([
+    db.prepare(`SELECT id, session_id, new_start_at, new_end_at FROM class_reschedule_requests WHERE status IN ${OPEN}`).all<Row>(),
+    db.prepare(`SELECT id, start_at, end_at FROM class_bookings WHERE status IN ${OPEN}`).all<Row>().catch(() => ({ results: [] as Row[] })),
+  ]);
   return results.filter((r) => r.id !== exceptRequestId && r.session_id !== exceptSessionId)
-    .map((r) => [Date.parse(String(r.new_start_at)), Date.parse(String(r.new_end_at))] as Block);
+    .map((r) => [Date.parse(String(r.new_start_at)), Date.parse(String(r.new_end_at))] as Block)
+    .concat(bk.results.filter((r) => r.id !== exceptBookingId).map((r) => [Date.parse(String(r.start_at)), Date.parse(String(r.end_at))] as Block));
 }
 // Requests whose class (or new time) has already started can no longer happen.
 async function expireStale(db: D1Database, nowIso: string) {
@@ -209,6 +214,10 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
       if (/UNIQUE/i.test(String(e))) return fail("You already asked to change this class.", 409);
       throw e;
     }
+    await teacherAlert(env, `Class change request: ${user.display_name || user.username}`, [
+      `${user.display_name || user.username} asked to move a class.`, "",
+      `Class: ${String(row.title)}`, `From: ${istTime(String(row.start_at))}`, `To: ${istTime(new Date(start).toISOString())}`, "",
+      `Approve or decline it in the teacher dashboard: ${SITE}/teacher`]);
     return json({ ok: true });
   }
   return fail("Not found.", 404);

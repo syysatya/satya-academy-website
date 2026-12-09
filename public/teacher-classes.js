@@ -1,11 +1,12 @@
 // Teacher dashboard → Classes tab: connect Google Calendar, link calendars to students, mark no-shows.
 // The class times come from Google Calendar through a small Google Apps Script (CLASS_SYNC_SCRIPT below).
 
-const CLASS_SYNC_SCRIPT = `// Satya Academy – Google Calendar sync (version 2).
+const CLASS_SYNC_SCRIPT = `// Satya Academy – Google Calendar sync (version 4).
 // Every 15 minutes, after you run "setup" once:
 //  - sends the classes of the calendars you linked to students in the teacher dashboard to your website
 //  - sends your busy times (start and end only, no titles) so students only see free times when they ask to change a class
 //  - moves a class in Google Calendar after YOU approve a student's change request in the teacher dashboard
+//  - creates a make-up or extra class after YOU approve a student's booking
 const SITE = "__SITE__";
 const SYNC_KEY = "__KEY__";
 // "all" = Google emails the new time to guests invited to the event (students/parents). Use "none" for no emails.
@@ -31,11 +32,12 @@ function syncClasses() {
     pageToken = list.nextPageToken || "";
   } while (pageToken);
 
-  var plan = post_("/api/calendar-sync/calendars", { calendars: calendars, version: 2 });
+  var plan = post_("/api/calendar-sync/calendars", { calendars: calendars, version: 4 });
   var availability = plan.availability || [];
 
   // 1. Carry out class changes you approved.
   try { applyMoves_(availability); } catch (e) { Logger.log("Moving classes failed: " + e); }
+  try { applyCreates_(availability); } catch (e) { Logger.log("Creating booked classes failed: " + e); }
 
   // 2. Busy times for students' "change class" choices.
   if (plan.busyFrom) {
@@ -53,13 +55,14 @@ function syncClasses() {
     do {
       var r = gcal_("calendars/" + encodeURIComponent(id) + "/events?singleEvents=true&showDeleted=true&maxResults=2500" +
         "&timeMin=" + encodeURIComponent(plan.from) + "&timeMax=" + encodeURIComponent(plan.to) +
-        "&fields=" + encodeURIComponent("nextPageToken,items(id,status,summary,start,end,originalStartTime)") +
+        "&fields=" + encodeURIComponent("nextPageToken,items(id,status,summary,start,end,originalStartTime,recurringEventId,updated)") +
         (pt ? "&pageToken=" + encodeURIComponent(pt) : ""));
       (r.items || []).forEach(function (e) {
         events.push({
           id: e.id, status: e.status, title: e.summary || "",
           start: (e.start && e.start.dateTime) || "", end: (e.end && e.end.dateTime) || "",
-          originalStart: (e.originalStartTime && e.originalStartTime.dateTime) || ""
+          originalStart: (e.originalStartTime && e.originalStartTime.dateTime) || "",
+          recurringEventId: e.recurringEventId || "", updated: e.updated || ""
         });
       });
       pt = r.nextPageToken || "";
@@ -121,6 +124,34 @@ function applyMoves_(availability) {
   });
 }
 
+// Creates the make-up / extra classes you approved. Each event is tagged with its booking id, so it is never made twice.
+function applyCreates_(availability) {
+  var creates = post_("/api/calendar-sync/creates", {}).creates || [];
+  creates.forEach(function (c) {
+    var result = { id: c.id, ok: false, error: "", eventId: "", title: c.title };
+    try {
+      var base = "calendars/" + encodeURIComponent(c.calendarId) + "/events";
+      var found = gcal_(base + "?privateExtendedProperty=" + encodeURIComponent("satyaBooking=" + c.id) + "&maxResults=1").items || [];
+      if (found.length) { result.ok = true; result.eventId = found[0].id; }
+      else {
+        var clash = false;
+        availability.forEach(function (id) { if (!clash && busyBlocks_(id, c.start, c.end, "").length) clash = true; });
+        if (clash) result.error = "That time is no longer free in your Google Calendar.";
+        else {
+          var body = { summary: c.title, start: { dateTime: c.start }, end: { dateTime: c.end },
+            extendedProperties: { "private": { satyaBooking: String(c.id) } } };
+          if (c.copyFrom) { // a make-up invites the same guests as the cancelled class
+            try { var orig = gcal_(base + "/" + encodeURIComponent(c.copyFrom)); if (orig.attendees) body.attendees = orig.attendees.map(function (a) { return { email: a.email }; }); } catch (e) {}
+          }
+          var ev = gcal_(base + "?sendUpdates=" + SEND_UPDATES, "post", body);
+          result.ok = true; result.eventId = ev.id;
+        }
+      }
+    } catch (e) { result.error = String(e).slice(0, 280); }
+    post_("/api/calendar-sync/create-result", result);
+  });
+}
+
 function gcal_(path, method, body) {
   var opts = { method: method || "get", headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, muteHttpExceptions: true };
   if (body) { opts.contentType = "application/json"; opts.payload = JSON.stringify(body); }
@@ -151,7 +182,10 @@ const CLASS_SYNC_MANIFEST = `{
   ]
 }`;
 
-const CL = { student: "", back: 14, ahead: 7, editing: null, script: null, hoursOpen: false };
+const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const dayShift = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+const dayIso = (s, plus = 0) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d + plus).toISOString(); }; // local midnight
+const CL = { student: "", from: dayShift(-14), to: dayShift(7), editing: null, script: null, hoursOpen: false };
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const minText = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const rangesText = (ranges) => (ranges || []).map(([a, b]) => minText(a) + "-" + minText(b)).join(", ");
@@ -214,7 +248,7 @@ function classChip(status) {
   return ({
     upcoming: '<span class="chip">Upcoming</span>', live: '<span class="chip ok">Happening now</span>',
     completed: '<span class="chip ok">Completed</span>', cancelled: '<span class="chip warn">Cancelled</span>',
-    expired: '<span class="chip bad">Expired · no-show</span>',
+    expired: '<span class="chip bad">Missed (no-show)</span>',
   })[status] || "";
 }
 function agoText(iso) {
@@ -227,11 +261,65 @@ function suggestStudents(cal, students) {
   return students.filter((s) => { const f = String(s.displayName).toLowerCase().split(/\s+/)[0]; return f.length >= 3 && words.includes(f); });
 }
 
+// ---------- Monthly summary (months in your own time zone) ----------
+function monthOf(iso) { const d = new Date(iso); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+function monthLabel(k) { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }); }
+function monthShift(k, n) { const [y, m] = k.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+function tally(list) {
+  const t = { taken: 0, cancelled: 0, noshow: 0, ahead: 0, makeup: 0, extra: 0 };
+  list.forEach((c) => { if (c.kind === "makeup") t.makeup++; else if (c.kind === "extra") t.extra++; if (c.status === "completed") t.taken++; else if (c.status === "cancelled") t.cancelled++; else if (c.status === "expired") t.noshow++; else t.ahead++; });
+  t.total = t.taken + t.cancelled + t.noshow + t.ahead;
+  return t;
+}
+function monthlyCard(stats) {
+  if (!stats) return "";
+  const now = monthOf(new Date().toISOString());
+  const months = []; for (let i = 1; i >= -5; i--) months.push(monthShift(now, i));
+  const lo = dayIso(CL.from), hi = dayIso(CL.to, 1);
+  const inMonth = stats.classes.filter((c) => c.startAt >= lo && c.startAt < hi), t = tally(inMonth);
+  const rate = t.taken + t.noshow ? Math.round((100 * t.taken) / (t.taken + t.noshow)) + "%" : "–";
+  const row = (label, x) => `<tr><td>${label}</td><td><b>${x.taken}</b></td><td>${x.cancelled}</td><td>${x.noshow}</td><td>${x.ahead}</td><td>${x.total}</td><td>${x.makeup}</td><td>${x.extra}</td></tr>`;
+  const head = `<thead><tr><th></th><th>Taken</th><th>Cancelled</th><th>Missed</th><th>Still to come</th><th>Scheduled</th><th>Make-ups</th><th>Extra</th></tr></thead>`;
+  const byStudent = new Map();
+  inMonth.forEach((c) => { if (!byStudent.has(c.studentName)) byStudent.set(c.studentName, []); byStudent.get(c.studentName).push(c); });
+  const names = [...byStudent.keys()].sort((a, b) => String(a).localeCompare(String(b)));
+  const trend = months.slice(1).map((k) => row(esc(monthLabel(k)), tally(stats.classes.filter((c) => monthOf(c.startAt) === k)))).join("");
+  const nice = (x) => new Date(dayIso(x)).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  // Month dropdown picks a whole month; the From/To dates (below, shared with the class list) allow any range.
+  const monthBounds = (k) => { const [y, m] = k.split("-").map(Number); return [ymd(new Date(y, m - 1, 1)), ymd(new Date(y, m, 0))]; };
+  const picked = months.find((k) => { const [f, t] = monthBounds(k); return f === CL.from && t === CL.to; }) || "";
+  return `<div class="card tablewrap"><h2 style="margin-top:0">Summary · ${esc(nice(CL.from))} – ${esc(nice(CL.to))}</h2>
+    <div class="row"><div><label for="cl-month">Month</label><select id="cl-month"><option value="" ${picked ? "" : "selected"}>Custom dates</option>${months.map((k) => `<option value="${k}" ${k === picked ? "selected" : ""}>${esc(monthLabel(k))}</option>`).join("")}</select></div>
+      <div><label for="cl-sfrom">Start date</label><input type="date" id="cl-sfrom" value="${CL.from}"></div><div><label for="cl-sto">End date</label><input type="date" id="cl-sto" value="${CL.to}"></div></div>
+    <div class="card statstrip" style="margin:.8rem 0"><div><b>${t.taken}</b><span>Classes taken</span></div><div><b>${t.cancelled}</b><span>Cancelled</span></div><div><b>${t.noshow}</b><span>Missed (no-show)</span></div><div><b>${t.ahead}</b><span>Still to come</span></div><div><b>${rate}</b><span>Attendance</span></div></div>
+    ${!CL.student && names.length ? `<table>${head.replace("<th></th>", "<th>Student</th>")}<tbody>${names.map((n) => row(esc(n), tally(byStudent.get(n)))).join("")}</tbody></table>` : ""}
+    <details style="margin-top:.8rem"><summary>Last 6 months${CL.student ? "" : " (all students)"}</summary><table>${head.replace("<th></th>", "<th>Month</th>")}<tbody>${trend}</tbody></table></details>
+    <p class="hint"><b>Taken</b>: the class time has passed and it is not marked No-show or Cancelled. <b>Cancelled</b>: one class deleted in Google Calendar while the same weekly slot carries on, a title with "cancel", or marked Cancelled. Deleting a whole series, "this and following events", or changing a series' day/time is <b>not</b> counted as cancelled: the old times simply disappear. <b>No-show</b>: the student did not join and did not tell you at least 24 hours before. <b>Attendance</b> = taken ÷ (taken + no-shows). <b>Make-ups</b> and <b>Extra</b> are classes students booked (already included in the other columns).</p></div>`;
+}
+
+// Make-up and extra classes students asked for.
+function bookingsCard(bk) {
+  if (!bk) return `<div class="card"><h2 style="margin-top:0">Make-up &amp; extra class requests</h2><p class="muted">Not set up yet: run <code>cloudflare/migrations/0013_class_bookings.sql</code> in the D1 console.</p></div>`;
+  const pending = bk.bookings.filter((b) => b.status === "pending"), others = bk.bookings.filter((b) => b.status !== "pending");
+  const what = (b) => b.kind === "makeup" ? `Make-up${b.forStartAt ? " for " + esc(classWhen({ startAt: b.forStartAt, endAt: b.forStartAt }).split(" – ")[0]) : ""}` : "Extra class";
+  const row = (b) => `<div class="item"><div class="info"><strong>${esc(b.studentName)}</strong> · ${what(b)}
+      <div><b>${esc(classWhen(b))}</b></div>${b.conflict ? '<div class="error">⚠ This time now clashes with something in your calendar.</div>' : ""}
+      <div class="hint">Asked ${esc(agoText(b.createdAt.replace(" ", "T") + "Z"))}</div></div>
+      <div class="actions" style="margin:0"><button class="btn small" type="button" data-bk="approve" data-bid="${b.id}" ${b.conflict ? "disabled" : ""}>Approve</button>
+      <button class="btn small secondary" type="button" data-bk="decline" data-bid="${b.id}">Decline</button></div></div>`;
+  return `<div class="card"><h2 style="margin-top:0">Make-up &amp; extra class requests${pending.length ? ` <span class="chip warn">${pending.length}</span>` : ""}</h2>
+    <p class="hint">Students book a free one-hour time (24 hours to 14 days ahead) for a make-up of a cancelled class or an extra class. After you approve, the Google script adds it to the student's calendar within about 15 minutes.</p>
+    <div class="hwlist">${pending.length ? pending.map(row).join("") : '<p class="muted" style="margin:0">No requests waiting.</p>'}</div>
+    ${others.length ? `<details><summary>Recent (${others.length})</summary><div class="tablewrap"><table><thead><tr><th>Student</th><th>What</th><th>When</th><th>Result</th></tr></thead><tbody>${others.map((b) => `<tr><td>${esc(b.studentName)}</td><td>${what(b)}</td><td style="white-space:nowrap">${esc(classWhen(b).split(" – ")[0])}</td><td>${REQ_CHIP[b.status] || esc(b.status)}${b.note ? `<div class="hint">${esc(b.note)}</div>` : ""}</td></tr>`).join("")}</tbody></table></div></details>` : ""}</div>`;
+}
+
 async function viewClasses() {
-  const [ov, list, rs] = await Promise.all([
+  const [ov, list, rs, stats, bk] = await Promise.all([
     api("/api/admin/classes/overview"),
-    api(`/api/admin/classes?back=${CL.back}&ahead=${CL.ahead}${CL.student ? "&student=" + CL.student : ""}`),
+    api(`/api/admin/classes?from=${encodeURIComponent(dayIso(CL.from))}&to=${encodeURIComponent(dayIso(CL.to, 1))}${CL.student ? "&student=" + CL.student : ""}`),
     api("/api/admin/reschedule").catch(() => null),
+    api(`/api/admin/classes/stats?from=${encodeURIComponent(dayIso(CL.from))}&to=${encodeURIComponent(dayIso(CL.to, 1))}${CL.student ? "&student=" + CL.student : ""}`).catch(() => null),
+    api("/api/admin/bookings").catch(() => null),
   ]);
   const byId = new Map(ov.students.map((s) => [s.id, s]));
   const active = ov.calendars.filter((c) => !c.ignored), ignored = ov.calendars.filter((c) => c.ignored);
@@ -279,13 +367,14 @@ async function viewClasses() {
   list.classes.forEach((c) => { if (!c.hidden) counts[c.status]++; });
   const markBtns = (c) => {
     const past = c.status !== "upcoming";
-    const b = (mark, label, cls) => `<button class="btn small ${c.mark === mark ? "" : "secondary"} ${cls || ""}" type="button" data-mark="${mark}" data-sess="${c.id}" data-uid="${c.studentId}" aria-pressed="${c.mark === mark}">${label}</button>`;
+    const b = (mark, label, cls, tip) => `<button class="btn small ${c.mark === mark ? "" : "secondary"} ${cls || ""}" type="button"${tip ? ` title="${tip}"` : ""} data-mark="${mark}" data-sess="${c.id}" data-uid="${c.studentId}" aria-pressed="${c.mark === mark}">${label}</button>`;
     if (c.hidden) return `<button class="btn small secondary" type="button" data-hide="${c.id}" data-on="0">Show again</button>`;
-    return `<div class="actions" style="margin:0">${past ? b("present", "Present") + b("no_show", "No-show") : ""}${b("cancelled", "Cancelled")}${c.mark ? b("", "Clear") : ""}<button class="btn small danger" type="button" data-hide="${c.id}" data-on="1" title="Created by mistake: remove it from every student's dashboard">Hide</button></div>`;
+    return `<div class="actions" style="margin:0">${past ? b("present", "Present") + b("no_show", "No-show", "", "Did not join and did not tell you 24 hours before") : ""}${b("cancelled", "Cancelled")}${c.mark ? b("", "Clear") : ""}<button class="btn small danger" type="button" data-hide="${c.id}" data-on="1" title="Created by mistake: remove it from every student's dashboard">Hide</button></div>`;
   };
 
   $("#view").innerHTML = `<h1>Classes</h1>
   ${rescheduleCard(rs)}
+  ${bookingsCard(bk)}
   <div class="card"><h2 style="margin-top:0">Google Calendar</h2>
     <p>${ov.connected ? (ov.lastSyncAt ? `✅ Connected. Last sync ${esc(agoText(ov.lastSyncAt))}.` : "🔑 Sync key created. Waiting for the first sync from Google — finish the steps below.") : "Not connected yet. Follow these steps once (about 5 minutes)."}</p>
     <details ${ov.connected && ov.lastSyncAt ? "" : "open"}><summary>Setup steps</summary>${steps}</details>
@@ -297,11 +386,13 @@ async function viewClasses() {
     ${active.length ? `<table><thead><tr><th>Google calendar</th><th>Students</th><th title="Can students move a class onto this calendar's events?">Blocks class changes</th><th></th></tr></thead><tbody>${active.map(calRow).join("")}</tbody></table>` : '<p class="muted">No calendars yet. They appear after the script runs for the first time.</p>'}
     ${ignored.length ? `<details style="margin-top:.8rem"><summary>Ignored calendars (${ignored.length})</summary><table><tbody>${ignored.map(calRow).join("")}</tbody></table></details>` : ""}</div>
 
+  ${monthlyCard(stats)}
   <div class="card tablewrap"><h2 style="margin-top:0">Classes and attendance</h2>
     <div class="row"><div><label for="cl-stu">Student</label><select id="cl-stu"><option value="">All students</option>${ov.students.map((s) => `<option value="${s.id}" ${String(s.id) === CL.student ? "selected" : ""}>${esc(s.displayName)}</option>`).join("")}</select></div>
-    <div><label for="cl-back">Show past</label><select id="cl-back">${[7, 14, 30, 90, 180].map((n) => `<option value="${n}" ${n === CL.back ? "selected" : ""}>${n} days</option>`).join("")}</select></div>
-    <div><label for="cl-ahead">Show coming</label><select id="cl-ahead">${[1, 7, 14, 30, 60, 90, 180].map((n) => `<option value="${n}" ${n === CL.ahead ? "selected" : ""}>${n} days</option>`).join("")}</select></div></div>
-    <p class="hint">A past class counts as <b>Completed</b> unless you mark it <b>No-show</b> (shown to the student as Expired) or <b>Cancelled</b>. Deleting one class of a repeating series in Google Calendar shows it as Cancelled; deleting a one-time event removes it. <b>Hide</b> removes a class created by mistake from the students' dashboards.</p>
+    <div><label for="cl-from">From</label><input type="date" id="cl-from" value="${CL.from}"></div>
+    <div><label for="cl-to">To</label><input type="date" id="cl-to" value="${CL.to}"></div></div>
+    <div class="chips" role="group" aria-label="Quick dates">${[["thism", "This month"], ["lastm", "Last month"], ["3m", "Last 3 months"], ["next", "Next 30 days"]].map(([k, l]) => `<button type="button" data-qr="${k}">${l}</button>`).join("")}</div>
+    <p class="hint">A past class counts as <b>Completed</b> unless you mark it <b>No-show</b> (the student did not join and did not tell you 24 hours before; shown as Missed) or <b>Cancelled</b> (the student told you in time, or you cancelled). Deleting one class of a repeating series in Google Calendar shows it as Cancelled. Deleting the whole series or "this and following" does not: those classes simply stop. Deleting a one-time event removes it. <b>Hide</b> removes a class created by mistake from the students' dashboards.</p>
     <p>${classChip("upcoming")} ${counts.upcoming + counts.live} &nbsp; ${classChip("completed")} ${counts.completed} &nbsp; ${classChip("cancelled")} ${counts.cancelled} &nbsp; ${classChip("expired")} ${counts.expired}</p>
     ${list.classes.length ? `<table><thead><tr><th>When (your time)</th><th>Student</th><th>Class</th><th>Status</th><th>Mark</th></tr></thead><tbody>
     ${list.classes.map((c) => `<tr><td style="white-space:nowrap">${esc(classWhen(c))}${c.rescheduledFrom ? `<div class="hint">Moved from ${esc(classWhen({ startAt: c.rescheduledFrom, endAt: c.rescheduledFrom }).split(" – ")[0])}</div>` : ""}</td>
@@ -352,6 +443,13 @@ async function viewClasses() {
     toast(b.dataset.rs === "approve" ? "Approved — Google Calendar updates within about 15 minutes" : "Declined");
     await viewClasses();
   })));
+  document.querySelectorAll("[data-bk]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    let note = "";
+    if (b.dataset.bk === "decline") { const v = prompt("Decline this request? You can add a short note for the student (optional):", ""); if (v === null) return; note = v; }
+    await api("/api/admin/bookings/" + b.dataset.bid + "/" + b.dataset.bk, { json: { note } });
+    toast(b.dataset.bk === "approve" ? "Approved — it is added to Google Calendar within about 15 minutes" : "Declined");
+    await viewClasses();
+  })));
   const hoursD = $("#cl-hours-d");
   if (hoursD) hoursD.addEventListener("toggle", () => { CL.hoursOpen = hoursD.open; });
   const hoursForm = $("#cl-hours");
@@ -365,9 +463,24 @@ async function viewClasses() {
     await api("/api/admin/reschedule/hours", { json: { hours: { tz: $("#cl-tz").value.trim() || "Asia/Kolkata", days } } });
     toast("Teaching hours saved"); await viewClasses();
   }); });
+  const setRange = (f, t) => { if (f && t && f <= t) { CL.from = f; CL.to = t; viewClasses(); } else toast("Pick a From date before the To date", true); };
+  $("#cl-from").addEventListener("change", (e) => setRange(e.target.value, CL.to));
+  const mSel = $("#cl-month");
+  if (mSel) {
+    mSel.addEventListener("change", (e) => { const k = e.target.value; if (!k) return; const [y, m] = k.split("-").map(Number); setRange(ymd(new Date(y, m - 1, 1)), ymd(new Date(y, m, 0))); });
+    $("#cl-sfrom").addEventListener("change", (e) => setRange(e.target.value, CL.to));
+    $("#cl-sto").addEventListener("change", (e) => setRange(CL.from, e.target.value));
+  }
+  $("#cl-to").addEventListener("change", (e) => setRange(CL.from, e.target.value));
+  document.querySelectorAll("[data-qr]").forEach((b) => b.addEventListener("click", () => {
+    const d = new Date(), y = d.getFullYear(), m = d.getMonth(), k = b.dataset.qr;
+    if (k === "thism") setRange(ymd(new Date(y, m, 1)), ymd(new Date(y, m + 1, 0)));
+    else if (k === "lastm") setRange(ymd(new Date(y, m - 1, 1)), ymd(new Date(y, m, 0)));
+    else if (k === "3m") setRange(ymd(new Date(y, m - 2, 1)), ymd(new Date(y, m + 1, 0)));
+    else setRange(dayShift(0), dayShift(30));
+  }));
   $("#cl-stu").addEventListener("change", (e) => { CL.student = e.target.value; viewClasses(); });
-  $("#cl-back").addEventListener("change", (e) => { CL.back = Number(e.target.value); viewClasses(); });
-  $("#cl-ahead").addEventListener("change", (e) => { CL.ahead = Number(e.target.value); viewClasses(); });
+
   document.querySelectorAll("[data-hide]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     if (b.dataset.on === "1" && !confirm("Hide this class from every student on this calendar? You can show it again later.")) return;
     await api("/api/admin/classes/" + b.dataset.hide + "/hide", { json: { hidden: b.dataset.on === "1" } });

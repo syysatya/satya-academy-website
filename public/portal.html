@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="/app.css"></head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#/dashboard"><img src="/logo.webp" alt=""><span>Satya Academy</span></a>
+  <a class="brand" href="#/dashboard"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Main" id="nav">
-    <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/curriculum" data-nav="curriculum">Curriculum</a><a href="/practice">Practice</a><a href="#/profile" data-nav="profile">Profile</a>
+    <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/curriculum" data-nav="curriculum">Curriculum</a><a href="/practice">Practice</a><a href="/tools/">Math Tools</a><a href="#/profile" data-nav="profile">Profile</a><a href="https://merithub.com/login/satyaacademy" target="_blank" rel="noopener noreferrer" title="Join your live class on MeritHub">Live Class ↗</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -31,17 +31,28 @@ const colorOf = (id) => COLORS[Math.abs(id) % COLORS.length];
 const glyphOf = (id) => GLYPHS[Math.abs(id) % GLYPHS.length];
 const initial = () => (S.user.displayName || S.user.username || "?").trim().charAt(0).toUpperCase();
 
-async function loadAll() {
-  const { courses } = await api("/api/student/courses");
-  const details = await Promise.all(courses.map((c) => api("/api/student/courses/" + c.id).catch(() => ({ lessons: [], assignments: [] }))));
-  S.courses = courses.map((c, i) => Object.assign({}, c, { lessons: details[i].lessons || [], assignments: details[i].assignments || [] }));
-  try { S.classes = (await api("/api/student/classes")).classes || []; } catch (e) { S.classes = []; }
-  await loadReschedule();
-  S.loaded = true;
+// Loads everything the portal shows, with all requests running at the same time. Only one load runs at once.
+let loading = null;
+function loadAll() {
+  if (loading) return loading;
+  loading = (async () => {
+    const courses = (async () => {
+      const { courses } = await api("/api/student/courses");
+      const details = await Promise.all(courses.map((c) => api("/api/student/courses/" + c.id).catch(() => ({ lessons: [], assignments: [] }))));
+      return courses.map((c, i) => Object.assign({}, c, { lessons: details[i].lessons || [], assignments: details[i].assignments || [] }));
+    })();
+    const classes = api("/api/student/classes").then((r) => r.classes || [], () => []);
+    const [cs, cl] = await Promise.all([courses, classes, loadReschedule(), loadBookings()]);
+    S.courses = cs; S.classes = cl; S.loaded = true;
+  })().finally(() => { loading = null; });
+  return loading;
 }
+const snapshot = () => JSON.stringify([S.courses, S.classes, S.rs, S.bk]);
 // ---------- Classes (from the teacher's Google Calendar) ----------
-const CLASS_TABS = [["upcoming", "Upcoming"], ["completed", "Completed"], ["cancelled", "Cancelled"], ["expired", "Expired (missed)"]];
-const classTab = (c) => (c.status === "live" ? "upcoming" : c.status);
+const CLASS_TABS = [["upcoming", "Upcoming"], ["completed", "Completed"], ["cancelled", "Cancelled"], ["expired", "Missed (no-show)"]];
+const MONTH_MS = 30 * 86400000; // Upcoming shows the next 30 days; the Schedule shows everything
+const statusTab = (c) => (c.status === "live" ? "upcoming" : c.status);
+const classTab = (c) => (statusTab(c) === "upcoming" && Date.parse(c.startAt) > Date.now() + MONTH_MS ? "later" : statusTab(c));
 function classWhen(c) {
   const s = new Date(c.startAt), e = new Date(c.endAt);
   const t = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
@@ -49,7 +60,7 @@ function classWhen(c) {
 }
 function classChip(c) {
   return ({ upcoming: '<span class="chip">Upcoming</span>', live: '<span class="chip ok">Happening now</span>', completed: '<span class="chip ok">Completed</span>',
-    cancelled: '<span class="chip warn">Cancelled</span>', expired: '<span class="chip bad">Expired · missed</span>' })[c.status] || "";
+    cancelled: '<span class="chip warn">Cancelled</span>', expired: '<span class="chip bad">Missed (no-show)</span>' })[c.status] || "";
 }
 function untilText(iso) {
   const min = Math.round((Date.parse(iso) - Date.now()) / 60000);
@@ -58,8 +69,21 @@ function untilText(iso) {
   if (min < 1440) return "in " + Math.round(min / 60) + " h";
   const d = Math.round(min / 1440); return "in " + d + " day" + (d === 1 ? "" : "s");
 }
-// ---------- Changing a class time (the teacher approves first) ----------
+// ---------- Changing a class time, make-up and extra classes (the teacher approves first) ----------
 async function loadReschedule() { try { S.rs = await api("/api/student/reschedule"); } catch (e) { S.rs = null; } }
+async function loadBookings() { try { S.bk = await api("/api/student/bookings"); } catch (e) { S.bk = null; } }
+const LIVE_BK = ["pending", "approved", "done"];
+const makeupFor = (id) => S.bk && S.bk.bookings.find((b) => b.kind === "makeup" && b.forSessionId === id);
+const canMakeup = (c) => S.bk && S.bk.open && c.status === "cancelled" && Date.parse(c.startAt) >= Date.now() - MONTH_MS && !(makeupFor(c.id) && LIVE_BK.includes(makeupFor(c.id).status));
+function bookingNote(b) {
+  const what = b.kind === "makeup" ? "make-up" : "extra class", at = `<b>${esc(shortWhen(b.startAt))}</b>`;
+  if (b.status === "pending") return `<div class="hint">🕓 You asked for a ${what} on ${at}. Waiting for your teacher. <button class="btn small secondary" type="button" data-wdb="${b.id}">Withdraw</button></div>`;
+  if (b.status === "approved") return `<div class="hint">✅ Your teacher approved the ${what} on ${at}. It shows in Upcoming within about 15 minutes.</div>`;
+  if (b.status === "done") return `<div class="hint">✅ ${b.kind === "makeup" ? "Make-up booked" : "Extra class booked"}: ${at}.</div>`;
+  if (b.status === "declined") return `<div class="hint">Your teacher declined the ${what} on ${at}.${b.note ? " “" + esc(b.note) + "”" : ""}</div>`;
+  if (b.status === "failed") return `<div class="hint">The ${what} on ${at} couldn't be added${b.note ? " (" + esc(b.note) + ")" : ""}. Please book another time.</div>`;
+  return "";
+}
 const shortWhen = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 function requestNote(r) {
   const to = `<b>${esc(shortWhen(r.newStartAt))}</b>`;
@@ -74,9 +98,12 @@ function slotPanel(c) {
   let body;
   if (e.error) body = `<p class="error">${esc(e.error)}</p>`;
   else if (!e.slots) body = '<p class="muted">Finding your teacher\'s free times…</p>';
-  else if (e.picked) body = `<p>Move this class from <b>${esc(classWhen(c))}</b><br>to <b>${esc(classWhen({ startAt: e.picked, endAt: new Date(Date.parse(e.picked) + 3600000).toISOString() }))}</b>?</p>
-      <p class="hint">Your teacher approves the change first. Until then your class stays at its current time.</p>
-      <div class="actions"><button class="btn small" type="button" id="rs-send">Send request</button><button class="btn small secondary" type="button" id="rs-back">Choose another time</button></div>`;
+  else if (e.picked) { const to = esc(classWhen({ startAt: e.picked, endAt: new Date(Date.parse(e.picked) + 3600000).toISOString() }));
+    body = (e.mode === "move" ? `<p>Move this class from <b>${esc(classWhen(c))}</b><br>to <b>${to}</b>?</p>
+      <p class="hint">Your teacher approves the change first. Until then your class stays at its current time.</p>`
+      : `<p>Book ${e.mode === "makeup" ? "a make-up for the class on <b>" + esc(classWhen(c)) + "</b>" : "an extra class"}<br>on <b>${to}</b>?</p><p class="hint">Your teacher approves it first, then it is added to your classes.</p>`)
+    + `
+      <div class="actions"><button class="btn small" type="button" id="rs-send">Send request</button><button class="btn small secondary" type="button" id="rs-back">Choose another time</button></div>`; }
   else if (!e.slots.length) body = '<p class="muted">There are no free times in the next 14 days. Please message your teacher.</p>';
   else {
     const days = new Map();
@@ -84,20 +111,32 @@ function slotPanel(c) {
     body = `<p class="hint">Free one-hour times in your time zone (${esc(tz)}). Pick one:</p>` + [...days].map(([day, list]) => `<div class="slotday"><strong>${esc(day)}</strong><div class="slots">${list.map((iso) =>
       `<button type="button" class="btn small secondary" data-slot="${esc(iso)}">${esc(new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }))}</button>`).join("")}</div></div>`).join("");
   }
-  return `<div class="slotpanel" id="rs-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><strong>Change class time</strong><button class="btn small secondary" type="button" id="rs-close">Close</button></div>${body}</div>`;
+  return `<div class="slotpanel" id="rs-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><strong>${{ move: "Change class time", makeup: "Book a make-up class", extra: "Book an extra class" }[e.mode]}</strong><button class="btn small secondary" type="button" id="rs-close">Close</button></div>${body}</div>`;
 }
 function classItem(c) {
   const info = S.rs && S.rs.sessions && S.rs.sessions[c.id];
-  const editBtn = info && info.canEdit && !(S.edit && S.edit.id === c.id) ? `<button class="btn small secondary" type="button" data-editc="${c.id}">Edit</button>` : "";
-  return `<div class="item"><div class="info"><strong>${esc(classWhen(c))}</strong><div class="muted">${esc(c.title)}${c.rescheduledFrom ? " · moved from " + esc(shortWhen(c.rescheduledFrom)) : ""}</div>${info && info.request ? requestNote(info.request) : ""}</div>${classChip(c)}${editBtn}</div>${S.edit && S.edit.id === c.id ? slotPanel(c) : ""}`;
+  const editing = S.edit && S.edit.id === c.id;
+  const editBtn = info && info.canEdit && !editing ? `<button class="btn small secondary" type="button" data-editc="${c.id}">Edit</button>` : "";
+  const mkBtn = canMakeup(c) && !editing ? `<button class="btn small" type="button" data-mk="${c.id}">Book make-up</button>` : "";
+  const mk = c.status === "cancelled" && makeupFor(c.id);
+  return `<div class="item"><div class="info"><strong>${esc(classWhen(c))}</strong><div class="muted">${esc(c.title)}${c.rescheduledFrom ? " · moved from " + esc(shortWhen(c.rescheduledFrom)) : ""}</div>${info && info.request ? requestNote(info.request) : ""}${mk ? bookingNote(mk) : ""}</div>${classChip(c)}${editBtn}${mkBtn}</div>${editing ? slotPanel(c) : ""}`;
 }
-async function openEdit(id) {
-  S.edit = { id, slots: null, picked: "", error: "" }; viewClasses();
-  try { S.edit.slots = (await api("/api/student/classes/" + id + "/slots")).slots; } catch (e) { S.edit.error = e.message; }
+// mode: "move" (change an upcoming class), "makeup" (for a cancelled class) or "extra" (id = "extra").
+async function openEdit(id, mode = "move") {
+  S.edit = { id, mode, slots: null, picked: "", error: "" }; viewClasses();
+  try { S.edit.slots = (await api(mode === "move" ? "/api/student/classes/" + id + "/slots" : "/api/student/bookings/slots")).slots; } catch (e) { S.edit.error = e.message; }
   if (S.edit && S.edit.id === id) viewClasses();
 }
 function bindEdit() {
   document.querySelectorAll("[data-editc]").forEach((b) => b.addEventListener("click", () => openEdit(Number(b.dataset.editc))));
+  document.querySelectorAll("[data-mk]").forEach((b) => b.addEventListener("click", () => openEdit(Number(b.dataset.mk), "makeup")));
+  const ex = $("#bk-extra"); if (ex) ex.addEventListener("click", () => openEdit("extra", "extra"));
+  document.querySelectorAll("[data-wdb]").forEach((b) => b.addEventListener("click", async () => {
+    if (!confirm("Withdraw this request?")) return;
+    b.disabled = true;
+    try { await api("/api/student/bookings/" + b.dataset.wdb + "/withdraw", { json: {} }); toast("Request withdrawn"); } catch (e) { toast(e.message, true); }
+    await loadBookings(); viewClasses();
+  }));
   document.querySelectorAll("[data-slot]").forEach((b) => b.addEventListener("click", () => { S.edit.picked = b.dataset.slot; viewClasses(); }));
   document.querySelectorAll("[data-wd]").forEach((b) => b.addEventListener("click", async () => {
     if (!confirm("Withdraw your change request? Your class stays at its current time.")) return;
@@ -111,30 +150,88 @@ function bindEdit() {
   if (send) send.addEventListener("click", async () => {
     send.disabled = true;
     try {
-      await api("/api/student/classes/" + S.edit.id + "/reschedule", { json: { start: S.edit.picked } });
+      const e = S.edit;
+      if (e.mode === "move") await api("/api/student/classes/" + e.id + "/reschedule", { json: { start: e.picked } });
+      else await api("/api/student/bookings/new", { json: { kind: e.mode, sessionId: e.mode === "makeup" ? e.id : null, start: e.picked } });
       S.edit = null; toast("Request sent to your teacher");
-      await loadReschedule(); viewClasses();
+      await Promise.all([loadReschedule(), loadBookings()]); viewClasses();
     } catch (e) {
       toast(e.message, true);
-      const id = S.edit.id; await openEdit(id); // times may have changed: show fresh ones
+      const { id, mode } = S.edit; await openEdit(id, mode); // times may have changed: show fresh ones
     }
   });
   const panel = $("#rs-panel"); if (panel && !panel.dataset.seen) { panel.scrollIntoView({ block: "nearest" }); panel.dataset.seen = "1"; }
 }
 function nextClass() { return S.classes.find((c) => c.status === "live") || S.classes.find((c) => c.status === "upcoming"); }
-function classCounts() { const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0 }; S.classes.forEach((c) => { n[classTab(c)]++; }); return n; }
+function classCounts() { const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0, later: 0 }; S.classes.forEach((c) => { const t = classTab(c); if (t === "upcoming" || t === "later" || inSelMonth(c)) n[t]++; }); n.schedule = S.classes.filter((c) => c.status !== "cancelled").length; return n; }
+// The chosen month (default: this month), in the student's own time zone. Past tabs follow it.
+const monthKeyOf = (iso) => { const d = new Date(iso); return d.getFullYear() * 12 + d.getMonth(); };
+const selMonth = () => (S.monthSel == null ? monthKeyOf(new Date().toISOString()) : S.monthSel);
+const inSelMonth = (c) => monthKeyOf(c.startAt) === selMonth();
+function monthStrip() {
+  const cur = monthKeyOf(new Date().toISOString()), opts = [];
+  for (let k = cur + 1; k >= cur - 6; k--) opts.push(k);
+  const label = (k) => new Date(Math.floor(k / 12), k % 12, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0 }; S.classes.filter(inSelMonth).forEach((c) => { n[statusTab(c)]++; });
+  const att = n.completed + n.expired ? Math.round((100 * n.completed) / (n.completed + n.expired)) + "%" : "–";
+  return `<div style="display:flex;align-items:center;gap:.6rem;margin:.4rem 0"><label class="eyebrow" for="cl-msel" style="margin:0">MONTH</label>
+    <select id="cl-msel" style="max-width:14rem">${opts.map((k) => `<option value="${k}" ${k === selMonth() ? "selected" : ""}>${esc(label(k))}</option>`).join("")}</select></div>
+    <div class="card statstrip"><div><b>${n.completed}</b><span>Classes taken</span></div><div><b>${n.cancelled}</b><span>Cancelled</span></div><div><b>${n.expired}</b><span>Missed (no-show)</span></div><div><b>${n.upcoming}</b><span>Still to come</span></div><div><b>${att}</b><span>Attendance</span></div></div>`;
+}
+// Schedule: a month calendar of every class, plus the weekly timetable.
+function scheduleView() {
+  const off = S.schedOff || 0, base = new Date(), first = new Date(base.getFullYear(), base.getMonth() + off, 1);
+  const y = first.getFullYear(), mo = first.getMonth(), days = new Date(y, mo + 1, 0).getDate(), lead = first.getDay();
+  const t = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const byDay = new Map();
+  S.classes.forEach((c) => { const d = new Date(c.startAt); if (d.getFullYear() === y && d.getMonth() === mo) { const k = d.getDate(); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(c); } });
+  const today = new Date(), isToday = (d) => today.getFullYear() === y && today.getMonth() === mo && today.getDate() === d;
+  const color = { cancelled: "var(--muted)", expired: "#e5484d", completed: "#30a46c" };
+  const cells = Array.from({ length: lead }, () => "<div></div>").concat(Array.from({ length: days }, (_, i) => {
+    const d = i + 1, list = [];
+    (byDay.get(d) || []).slice().sort((x, y) => x.startAt.localeCompare(y.startAt)).forEach((c) => { // join back-to-back classes
+      const last = list[list.length - 1];
+      if (last && last.status === c.status && last.endAt === c.startAt) list[list.length - 1] = Object.assign({}, last, { endAt: c.endAt, joined: true });
+      else list.push(c);
+    });
+    return `<div style="min-height:4.2rem;border:1px solid var(--line);border-radius:8px;padding:.25rem .35rem;font-size:.75rem;text-align:center${isToday(d) ? ";outline:2px solid var(--link)" : ""}"><span class="muted">${d}</span>${list.map((c) =>
+      `<div title="${esc(c.title)}" style="font-weight:700;font-size:.8rem;margin-top:.15rem;color:${color[c.status] || "inherit"}${c.status === "cancelled" ? ";text-decoration:line-through;font-weight:500" : ""}">${esc(t(c.startAt))}${c.joined ? "–" + esc(t(c.endAt)) : ""}</div>`).join("")}</div>`;
+  })).join("");
+  // Weekly timetable: weekday + time that repeats among upcoming classes.
+  // Repeating weekday + time (seen at least twice); back-to-back hours on the same day join into one range.
+  const slots = new Map();
+  S.classes.filter((c) => statusTab(c) === "upcoming").forEach((c) => { const d = new Date(c.startAt), e = new Date(c.endAt), min = d.getHours() * 60 + d.getMinutes();
+    const k = d.getDay() + "|" + min; if (!slots.has(k)) slots.set(k, { n: 0, day: d.getDay(), min, end: min + Math.round((e - d) / 60000), s: c.startAt, e: c.endAt }); slots.get(k).n++; });
+  const list = [...slots.values()].filter((v) => v.n >= 2).sort((a, b) => a.day - b.day || a.min - b.min), merged = [];
+  list.forEach((v) => { const last = merged[merged.length - 1]; if (last && last.day === v.day && last.end === v.min) { last.end = v.end; last.e = v.e; } else merged.push(Object.assign({}, v)); });
+  const weekly = merged.map((v) => `<span class="chip">Every ${esc(new Date(v.s).toLocaleDateString(undefined, { weekday: "long" }))} · ${esc(t(v.s))} – ${esc(t(v.e))}</span>`).join(" ");
+  const wd = Array.from({ length: 7 }, (_, i) => new Date(2026, 1, i + 1).toLocaleDateString(undefined, { weekday: "short" })); // Feb 1 2026 is a Sunday
+  return `<div class="card"><p class="eyebrow" style="margin-top:0">WEEKLY TIMETABLE</p><p style="margin:0">${weekly || '<span class="muted">No repeating classes.</span>'}</p></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><button class="btn small secondary" type="button" data-sm="-1" aria-label="Previous month">←</button>
+    <h3 style="margin:0">${esc(first.toLocaleDateString(undefined, { month: "long", year: "numeric" }))}</h3><button class="btn small secondary" type="button" data-sm="1" aria-label="Next month">→</button></div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem;margin-top:.6rem">${wd.map((w) => `<div class="muted" style="font-size:.75rem;text-align:center">${esc(w)}</div>`).join("")}${cells}</div>
+    <p class="hint">Green = taken, red = missed, crossed out = cancelled. Hover a time to see the class.</p></div>`;
+}
 function viewClasses() {
   const n = classCounts(), f = S.classFilter, tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  let list = S.classes.filter((c) => classTab(c) === f);
+  let list = S.classes.filter((c) => classTab(c) === f && (f === "upcoming" || inSelMonth(c)));
   if (f !== "upcoming") list = list.slice().reverse(); // newest first for past classes
-  const empty = { upcoming: "No upcoming classes in your schedule.", completed: "No completed classes yet.", cancelled: "No cancelled classes.", expired: "No missed classes. Well done!" }[f];
+  const extras = S.bk ? S.bk.bookings.filter((b) => b.kind === "extra" && b.status !== "done") : [];
+  const extraBox = f === "upcoming" && S.bk && S.bk.canExtra ? `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><div><strong>Need another class?</strong><div class="muted">Book an extra one-hour class at a free time. Your teacher approves it first.</div></div>
+    ${S.bk.open ? (S.edit && S.edit.id === "extra" ? "" : '<button class="btn small" type="button" id="bk-extra">Book an extra class</button>') : `<span class="muted">${esc(S.bk.notice)}</span>`}</div>
+    ${extras.map(bookingNote).join("")}${S.edit && S.edit.id === "extra" ? slotPanel({}) : ""}</div>` : "";
+  const empty = { upcoming: "No upcoming classes in the next 30 days.", completed: "No completed classes yet.", cancelled: "No cancelled classes this month.", expired: "No missed classes this month. Well done!" }[f];
   const rsLine = f === "upcoming" && S.rs ? `<p class="hint">${S.rs.open ? "Need a different time? Press <b>Edit</b> on a class to ask your teacher to move it (up to 24 hours before the class)." : esc(S.rs.notice)} Changes asked this month: <b>${S.rs.monthCount}</b></p>` : "";
   $("#main").innerHTML = `<div class="greet"><div><h1>My classes</h1><p>Times are shown in your time zone (${esc(tz)}).</p>${rsLine}</div></div>
-  <div class="card statstrip">${CLASS_TABS.map(([k, label]) => `<div><b>${n[k]}</b><span>${label}</span></div>`).join("")}</div>
-  <div class="chips" role="group" aria-label="Show classes">${CLASS_TABS.map(([k, label]) => `<button type="button" data-cf="${k}" aria-pressed="${k === f}">${label} (${n[k]})</button>`).join("")}</div>
-  <div class="card hwlist">${list.length ? list.map(classItem).join("") : `<p class="muted" style="margin:0">${empty}</p>`}</div>
-  ${f === "expired" ? '<p class="hint">Expired means the class happened but you did not attend. Talk to your teacher if this looks wrong.</p>' : ""}`;
-  document.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", () => { S.classFilter = b.dataset.cf; S.edit = null; viewClasses(); }));
+  ${monthStrip()}
+  <div class="chips" role="group" aria-label="Show classes">${CLASS_TABS.concat([["schedule", "Schedule"]]).map(([k, label]) => `<button type="button" data-cf="${k}" aria-pressed="${k === f}">${label}${k === "schedule" ? "" : ` (${n[k]})`}</button>`).join("")}</div>
+  ${f === "schedule" ? scheduleView() : `${extraBox}<div class="card hwlist">${list.length ? list.map(classItem).join("") : `<p class="muted" style="margin:0">${empty}</p>`}</div>
+  ${f === "upcoming" && n.later ? `<p class="hint">Upcoming shows the next 30 days. ${n.later} more class${n.later === 1 ? " is" : "es are"} in the <a href="#" data-cf="schedule">Schedule</a>.</p>` : ""}
+  ${f === "cancelled" && S.bk && S.bk.open ? '<p class="hint">You can book a make-up for a cancelled class up to 30 days after it, at a free time in the next 14 days.</p>' : ""}`}
+  ${f === "expired" ? '<p class="hint">Missed (no-show) means you did not join the class and did not tell your teacher at least 24 hours before. Talk to your teacher if this looks wrong.</p>' : ""}`;
+  document.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", (ev) => { ev.preventDefault(); S.classFilter = b.dataset.cf; S.edit = null; viewClasses(); }));
+  const ms = $("#cl-msel"); if (ms) ms.addEventListener("change", (e) => { S.monthSel = Number(e.target.value); viewClasses(); });
+  document.querySelectorAll("[data-sm]").forEach((b) => b.addEventListener("click", () => { S.schedOff = (S.schedOff || 0) + Number(b.dataset.sm); viewClasses(); }));
   bindEdit();
 }
 function allHomework() {
@@ -173,7 +270,8 @@ function hwItem(a, showCourse) {
 }
 function greeting() { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }
 function bindOpen() {
-  document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { location.hash = "#/course/" + b.dataset.open; }));
+  // Homework rows carry data-hw and open their own page; course cards open the course.
+  document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.hw ? "#/homework/" + b.dataset.hw : "#/course/" + b.dataset.open; }));
 }
 
 function viewDashboard() {
@@ -194,8 +292,23 @@ function viewDashboard() {
   <div class="card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>
   ${todo.length ? `<div class="hwlist" style="margin-top:.6rem">${todo.slice(0, 3).map((a) => hwItem(a, true)).join("")}</div>` : ""}</div>
   <div class="sectionhead"><h2>Your courses</h2><a href="#/courses">See all</a></div>
-  ${S.courses.length ? `<div class="cgrid">${S.courses.slice(0, 6).map(courseCard).join("")}</div>` : ""}`;
+  ${S.courses.length ? `<div class="cgrid">${S.courses.slice(0, 6).map(courseCard).join("")}</div>` : ""}
+  <div class="sectionhead"><h2>Math Tools</h2><a href="/tools/">See all tools</a></div>
+  <div class="card" id="mathtools"><p class="muted" style="margin:0">Interactive graphs, calculators and visualizers to explore any topic.</p></div>`;
   bindOpen();
+  fillMathTools();
+}
+// Dashboard card: one link per Math Tools subject, from the same list as the /tools/ page.
+let mathToolsData = null;
+async function fillMathTools() {
+  try {
+    if (!mathToolsData) mathToolsData = await (await fetch("/data/math-tools.json")).json();
+    const box = document.getElementById("mathtools"); if (!box) return;
+    const subs = mathToolsData.subjects.filter((s) => s.tools && s.tools.length);
+    box.insertAdjacentHTML("beforeend", `<div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem">${subs.map((s) => {
+      const dir = s.tools[0].url.split("/")[2] || s.id;
+      return `<a class="btn secondary small" href="/tools/${esc(dir)}/" style="border-left:4px solid ${esc(s.color || "#1d4ed8")}">${esc(s.name)} <span class="muted">(${s.tools.length})</span></a>`; }).join("")}</div>`);
+  } catch (e) { /* the See all tools link still works */ }
 }
 let gradeFilter = "All";
 function viewCourses() {
@@ -224,16 +337,54 @@ function viewProfile() {
   $("#p-pw").addEventListener("click", () => showPasswordForm($("#pwbox"), false, () => { $("#pwbox").innerHTML = ""; }));
 }
 
-function hwCard(a) {
+function hwStatus(a) {
   const b = bucket(a);
-  const status = b === "marked" ? `<span class="chip ok">Marked: ${a.score} / ${a.maxScore}</span>` : b === "submitted" ? '<span class="chip warn">Handed in, waiting for your teacher</span>' : '<span class="chip">Not handed in</span>';
-  const sf = a.submittedAt != null || a.gradedAt != null;
-  return `<div class="card" id="hw-${a.id}"><h3>${esc(a.title)} ${status}</h3><p class="muted" style="margin:0">Out of ${a.maxScore}${a.dueDate ? ", due " + esc(a.dueDate) : ""}</p>
-  ${a.instructions ? `<p class="pre">${esc(a.instructions)}</p>` : ""}${a.fileKey ? `<p><a href="${fileUrl(a.fileKey)}" target="_blank" rel="noopener">Open ${esc(a.fileName || "the worksheet")}</a></p>` : ""}
+  return b === "marked" ? `<span class="chip ok">Marked: ${a.score} / ${a.maxScore}</span>` : b === "submitted" ? '<span class="chip warn">Handed in, waiting for your teacher</span>' : '<span class="chip">Not handed in</span>';
+}
+function hwCard(a) {
+  return `<div class="card" id="hw-${a.id}"><h3>${esc(a.title)} ${hwStatus(a)}</h3><p class="muted" style="margin:0">Out of ${a.maxScore}${a.dueDate ? ", due " + esc(a.dueDate) : ""}</p>
+  ${hwBody(a)}</div>`;
+}
+// Instructions, worksheet link, and either the hand-in form or the marked result.
+function hwBody(a) {
+  const b = bucket(a), sf = a.submittedAt != null || a.gradedAt != null;
+  return `${a.instructions ? `<p class="pre">${esc(a.instructions)}</p>` : ""}${a.fileKey ? `<p><a href="${fileUrl(a.fileKey)}" target="_blank" rel="noopener">Open ${esc(a.fileName || "the worksheet")}</a></p>` : ""}
   ${b === "marked" ? `${a.feedback ? `<h3>Feedback from your teacher</h3><p class="pre">${esc(a.feedback)}</p>` : ""}<h3>Your answer</h3>${a.answerText ? `<p class="pre">${esc(a.answerText)}</p>` : ""}${a.answerFileKey ? `<p><a href="${fileUrl(a.answerFileKey)}" target="_blank" rel="noopener">${esc(a.answerFileName || "Your file")}</a></p>` : ""}` :
   `<form data-submit="${a.id}"><label for="ans-${a.id}">Your answer</label><textarea id="ans-${a.id}">${esc(a.answerText || "")}</textarea>
   <label for="file-${a.id}">Attach a photo or PDF (optional)</label><input id="file-${a.id}" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">${a.answerFileKey ? `<p class="hint">Already attached: <a href="${fileUrl(a.answerFileKey)}" target="_blank" rel="noopener">${esc(a.answerFileName || "your file")}</a></p>` : ""}
-  <div class="actions"><button class="btn" type="submit">${sf ? "Hand in again" : "Hand in homework"}</button></div></form>`}</div>`;
+  <div class="actions"><button class="btn" type="submit">${sf ? "Hand in again" : "Hand in homework"}</button></div></form>`}`;
+}
+function bindHwSubmit(after) {
+  document.querySelectorAll("[data-submit]").forEach((f) => f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true;
+    try {
+      const form = new FormData();
+      form.append("answer", $("#ans-" + f.dataset.submit).value);
+      const file = $("#file-" + f.dataset.submit).files[0]; if (file) form.append("file", file);
+      await api("/api/student/assignments/" + f.dataset.submit + "/submit", { form });
+      toast("Homework handed in"); after();
+    } catch (err) { toast(err.message, true); btn.disabled = false; }
+  }));
+}
+
+// One homework on its own page: #/homework/<id>
+function viewHomeworkItem(hwId) {
+  const a = allHomework().find((x) => Number(x.id) === hwId);
+  if (!a) { toast("That homework could not be found.", true); location.hash = "#/homework"; return; }
+  const due = a.dueDate ? ` · ${dueInfo(a) || "Due " + esc(String(a.dueDate).slice(0, 10))}` : "";
+  $("#main").innerHTML = `<button class="back" id="back" type="button">← Homework</button>
+  <div class="greet"><div><h1>${esc(a.title)}</h1><p><a href="#/course/${a.courseId}">${esc(a.courseTitle)}</a> · Out of ${a.maxScore}${due}</p></div></div>
+  <div class="card" id="hw-${a.id}"><div style="margin-bottom:.4rem">${hwStatus(a)}</div>${hwBody(a)}</div>`;
+  $("#back").addEventListener("click", () => { location.hash = "#/homework"; });
+  bindHwSubmit(async () => {
+    // Refresh just this course so the status updates, then redraw the page.
+    try {
+      const d = await api("/api/student/courses/" + a.courseId), c = S.courses.find((x) => x.id === a.courseId);
+      if (c) c.assignments = d.assignments || [];
+    } catch (e) { /* keep old data; the toast already confirmed the hand-in */ }
+    viewHomeworkItem(hwId);
+  });
 }
 async function viewCourse(id, lessonId) {
   let d;
@@ -254,17 +405,7 @@ async function viewCourse(id, lessonId) {
     try { await api("/api/student/lessons/" + btn.dataset.done + "/complete", { json: { completed: btn.dataset.state !== "1" } }); viewCourse(id, Number(btn.dataset.done)); }
     catch (e) { toast(e.message, true); btn.disabled = false; }
   }));
-  document.querySelectorAll("[data-submit]").forEach((f) => f.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const btn = e.submitter; btn.disabled = true;
-    try {
-      const form = new FormData();
-      form.append("answer", $("#ans-" + f.dataset.submit).value);
-      const file = $("#file-" + f.dataset.submit).files[0]; if (file) form.append("file", file);
-      await api("/api/student/assignments/" + f.dataset.submit + "/submit", { form });
-      toast("Homework handed in"); viewCourse(id);
-    } catch (err) { toast(err.message, true); btn.disabled = false; }
-  }));
+  bindHwSubmit(() => viewCourse(id));
   const target = lessonId && $("#lesson-" + lessonId);
   if (target) { target.scrollIntoView({ block: "center" }); target.classList.add("flash"); }
 }
@@ -346,10 +487,21 @@ async function route() {
       if (!S.loaded) await loadAll();
       return viewCourse(Number(parts[1]), parts[2] === "lesson" ? Number(parts[3]) : 0);
     }
+    if (name === "homework" && parts[1]) {
+      if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); }
+      return viewHomeworkItem(Number(parts[1]));
+    }
     if (name === "curriculum" && parts[1]) return viewStudentCurriculumCourse(Number(parts[1]));
-    $("#main").innerHTML = '<p class="muted">Loading…</p>';
-    await loadAll();
-    ({ classes: viewClasses, courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
+    const show = () => ({ classes: viewClasses, courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
+    if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); return show(); }
+    // Show straight away from what we have, then refresh quietly. Redraw only if something changed and the
+    // student isn't typing or picking a time, and is still on the same page.
+    show();
+    const before = snapshot(), hash = location.hash;
+    loadAll().then(() => {
+      const busy = S.edit || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+      if (location.hash === hash && !busy && snapshot() !== before) show();
+    }).catch(() => {});
   } catch (e) { $("#main").innerHTML = `<div class="card"><p class="error">${esc(e.message)}</p></div>`; }
 }
 

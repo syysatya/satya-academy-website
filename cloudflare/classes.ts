@@ -4,6 +4,7 @@
 // Students see Upcoming, Completed, Cancelled and Expired (no-show) classes in the portal.
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text } from "./platform";
+import { deletedFate, liveBySeries, seriesId, slotContinues } from "./class-rules";
 
 type Row = Record<string, unknown>;
 const KEY_SETTING = "calendar_sync_key_hash";
@@ -36,7 +37,8 @@ export function isoUtc(value: unknown): string {
 
 export type ClassStatus = "upcoming" | "live" | "completed" | "cancelled" | "expired";
 // The one rule for every class:
-//  cancelled  – deleted in Google Calendar, title says "cancel", or the teacher marked it cancelled
+//  cancelled  – one class of a repeating series deleted in Google Calendar (see class-rules.ts), title says "cancel",
+//               or the teacher marked it cancelled
 //  expired    – the teacher marked the student as a no-show
 //  upcoming   – has not started yet;  live – happening now
 //  completed  – has finished (the teacher can also tick "present" to confirm)
@@ -141,32 +143,43 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
     for (const r of existingRows) existing.set(String(r.event_id), r);
     const seen = new Set<string>();
     const stmts: D1PreparedStatement[] = [];
+    const nowIso = new Date().toISOString();
     let saved = 0, changed = 0;
+    // A deleted class only counts as Cancelled when the same weekly slot of its series goes on after it (see class-rules.ts).
+    const live = liveBySeries(events.map((e) => ({ id: text(e.id, 1100), status: String(e.status), start: isoUtc(e.start), recurringEventId: text(e.recurringEventId, 1100) })));
+    const markRemoved = (eventId: string) => db.prepare("UPDATE class_sessions SET gcal_status = 'removed', updated_at = datetime('now') WHERE calendar_id = ?1 AND event_id = ?2").bind(calendarId, eventId);
     for (const e of events) {
       const eventId = text(e.id, 1100), status = e.status === "cancelled" ? "cancelled" : "confirmed";
       if (!eventId) continue;
-      const title = text(e.title, 200), original = isoUtc(e.originalStart);
+      let title = text(e.title, 200);
+      const original = isoUtc(e.originalStart);
       let start = isoUtc(e.start), end = isoUtc(e.end);
       const old = existing.get(eventId);
-      // A deleted ONE-TIME event was usually a mistake: hide it. Only a deleted occurrence of a repeating class
-      // (it has an original start time, or an id ending like _20261208T150000Z) counts as a cancelled class.
-      if (status === "cancelled" && !original && !/_\d{8}(T\d{6}Z?)?$/.test(eventId)) {
-        seen.add(eventId);
-        if (old && old.gcal_status !== "removed") {
-          stmts.push(db.prepare("UPDATE class_sessions SET gcal_status = 'removed', updated_at = datetime('now') WHERE calendar_id = ?1 AND event_id = ?2").bind(calendarId, eventId));
-        }
-        continue;
-      }
       if (status === "cancelled") {
         seen.add(eventId);
-        // Deleted classes often come without times: keep the times we already have, or use the original start.
-        start = start || original;
-        if (!start) {
-          if (old && old.gcal_status !== "cancelled") stmts.push(db.prepare("UPDATE class_sessions SET gcal_status = 'cancelled', updated_at = datetime('now') WHERE calendar_id = ?1 AND event_id = ?2").bind(calendarId, eventId));
+        // Deleted classes often come without times: use the original start, or the times we already have.
+        start = start || original || (old ? String(old.start_at) : "");
+        if (!end || end <= start) end = old && String(old.start_at) === start ? String(old.end_at) : start ? new Date(Date.parse(start) + 3600000).toISOString() : "";
+        const series = seriesId(eventId, text(e.recurringEventId, 1100));
+        const fate = start ? deletedFate({
+          series, continues: slotContinues(start, live.get(series) || []),
+          wasHeld: !!old && old.gcal_status === "confirmed" && String(old.end_at) <= nowIso,
+        }) : "removed";
+        if (fate === "removed") {
+          if (old && old.gcal_status !== "removed") stmts.push(markRemoved(eventId));
           continue;
         }
-        end = end && end > start ? end : new Date(Date.parse(start) + 3600000).toISOString();
         saved++;
+        if (fate === "held") {
+          // The series was deleted later (student left / schedule changed); this class had already happened.
+          title = old ? String(old.title) : title; // keep the real title (Google may send "CANCELLED")
+          if (old && old.gcal_status === "confirmed" && String(old.start_at) === start && String(old.end_at) === end && String(old.title) === title) continue;
+          stmts.push(db.prepare(`INSERT INTO class_sessions (calendar_id, event_id, title, start_at, end_at, original_start_at, gcal_status)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'confirmed')
+            ON CONFLICT (calendar_id, event_id) DO UPDATE SET title = ?3, start_at = ?4, end_at = ?5, gcal_status = 'confirmed', updated_at = datetime('now')`)
+            .bind(calendarId, eventId, title, start, end, original));
+          continue;
+        }
         if (old && old.gcal_status === "cancelled" && (!title || title === String(old.title))) continue;
         stmts.push(db.prepare(`INSERT INTO class_sessions (calendar_id, event_id, title, start_at, end_at, original_start_at, gcal_status)
           VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'cancelled')
@@ -184,9 +197,11 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
         ON CONFLICT (calendar_id, event_id) DO UPDATE SET title = ?3, start_at = ?4, end_at = ?5, original_start_at = ?6, gcal_status = 'confirmed', updated_at = datetime('now')`)
         .bind(calendarId, eventId, title, start, end, original));
     }
-    // Classes in this date range that Google no longer has at all are hidden (not shown as cancelled).
+    // Classes in this date range that Google no longer has at all are hidden (not shown as cancelled),
+    // except finished classes of a repeating series: Google drops a deleted series after a while, but they happened.
     for (const r of existingRows) {
       const id = String(r.event_id), st = String(r.start_at);
+      if (r.gcal_status === "confirmed" && String(r.end_at) <= nowIso && seriesId(id)) continue;
       if (!seen.has(id) && r.gcal_status !== "removed" && st >= from && st < to) {
         stmts.push(db.prepare("UPDATE class_sessions SET gcal_status = 'removed', updated_at = datetime('now') WHERE calendar_id = ?1 AND event_id = ?2").bind(calendarId, id));
       }
@@ -261,6 +276,9 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     const q = (name: string) => { const v = url.searchParams.get(name); return v === null || v === "" ? null : int(v); };
     const back = Math.min(Math.max(q("back") ?? 14, 0), 180), ahead = Math.min(Math.max(q("ahead") ?? 7, 0), 180);
     const studentId = q("student");
+    // Optional exact dates (YYYY-MM-DD, teacher's own day boundaries sent as ISO) override back/ahead. Max ~13 months.
+    const fromQ = isoUtc(url.searchParams.get("from")), toQ = isoUtc(url.searchParams.get("to"));
+    const range = fromQ && toQ && fromQ < toQ && Date.parse(toQ) - Date.parse(fromQ) <= 400 * DAY ? [fromQ, toQ] : null;
     const { results } = await db.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, s.hidden, a.mark, cs.name AS calendar_name,
           u.id AS user_id, u.display_name AS student_name
         FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
@@ -268,8 +286,24 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
         LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = u.id
        WHERE s.gcal_status <> 'removed' AND s.start_at >= ?1 AND s.start_at < ?2 AND (?3 IS NULL OR u.id = ?3)
        ORDER BY s.start_at, u.display_name COLLATE NOCASE`)
-      .bind(new Date(now - back * DAY).toISOString(), new Date(now + ahead * DAY).toISOString(), studentId).all<Row>();
+      .bind(range ? range[0] : new Date(now - back * DAY).toISOString(), range ? range[1] : new Date(now + ahead * DAY).toISOString(), studentId).all<Row>();
     return json({ classes: results.map((r) => ({ ...shape(r, nowIso), hidden: r.hidden === 1, studentId: r.user_id, studentName: r.student_name })), now: nowIso });
+  }
+  // Monthly summary: every class of the last ~6 months and next ~2 months, slim (the page groups them by month).
+  if (method === "GET" && p === "/api/admin/classes/stats") {
+    const now = Date.now(), nowIso = new Date(now).toISOString(), sv = url.searchParams.get("student"), studentId = sv ? int(sv) : null;
+    const fromQ = isoUtc(url.searchParams.get("from")), toQ = isoUtc(url.searchParams.get("to"));
+    const from = fromQ && Date.parse(fromQ) > now - 400 * DAY ? Math.min(Date.parse(fromQ), now - 190 * DAY) : now - 190 * DAY;
+    const to = toQ && Date.parse(toQ) < now + 400 * DAY ? Math.max(Date.parse(toQ), now + 62 * DAY) : now + 62 * DAY;
+    const { results } = await db.prepare(`SELECT s.title, s.start_at, s.end_at, s.gcal_status, a.mark, u.id AS user_id, u.display_name AS student_name,
+          (SELECT b.kind FROM class_bookings b WHERE b.event_id = s.event_id AND b.calendar_id = s.calendar_id LIMIT 1) AS kind
+        FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
+        JOIN calendar_students st ON st.calendar_id = s.calendar_id JOIN users u ON u.id = st.user_id
+        LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = u.id
+       WHERE s.gcal_status <> 'removed' AND s.hidden = 0 AND s.start_at >= ?1 AND s.start_at < ?2 AND (?3 IS NULL OR u.id = ?3)`)
+      .bind(new Date(from).toISOString(), new Date(to).toISOString(), studentId).all<Row>();
+    return json({ now: nowIso, classes: results.map((r) => ({ startAt: String(r.start_at), studentId: r.user_id, studentName: r.student_name, kind: r.kind || "",
+      status: classStatus({ gcalStatus: String(r.gcal_status), title: String(r.title || ""), startAt: String(r.start_at), endAt: String(r.end_at), mark: (r.mark as string | null) ?? null }, nowIso) })) });
   }
   // Hide a class created by mistake (for every student on that calendar), or show it again.
   if (method === "POST" && (m = p.match(/^\/api\/admin\/classes\/(\d+)\/hide$/))) {

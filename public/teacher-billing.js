@@ -1,0 +1,98 @@
+// Teacher dashboard → Billing tab: invoices per month, each student's billing, parent logins, payment details.
+const BL = { month: "", editing: null };
+const blMoney = (n, cur) => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur, maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
+const blMonthName = (k) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }); };
+function blDefaultMonth() { // last month during the first week, otherwise this month
+  const d = new Date(); if (d.getDate() <= 7) d.setMonth(d.getMonth() - 1);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+const BL_CHIP = { draft: '<span class="chip">Draft</span>', sent: '<span class="chip warn">Sent · due</span>', paid: '<span class="chip ok">Paid</span>' };
+
+async function viewBilling() {
+  BL.month = BL.month || blDefaultMonth();
+  let inv, st, set;
+  try {
+    [inv, st, set] = await Promise.all([api("/api/admin/invoices?month=" + BL.month), api("/api/admin/billing/students"), api("/api/admin/billing/settings")]);
+  } catch (e) {
+    $("#view").innerHTML = `<h1>Billing</h1><div class="card"><p class="muted">Not set up yet: run <code>cloudflare/migrations/0014_billing.sql</code> in the D1 console.</p></div>`; return;
+  }
+  const s = set.settings;
+  const invRow = (i) => `<tr><td>${esc(i.studentName)}<div class="hint">${esc(i.number)}</div></td><td><b>${esc(blMoney(i.total, i.currency))}</b><div class="hint">${i.billingType === "fixed" ? "Monthly fee · " + i.lines.filter((l) => l.included).length + " classes" : i.lines.length + " class" + (i.lines.length === 1 ? "" : "es")}</div></td>
+    <td>${BL_CHIP[i.status]}</td><td><div class="actions" style="margin:0">
+      <a class="btn small secondary" href="/invoice?id=${i.id}" target="_blank" rel="noopener">View</a>
+      ${i.status === "draft" ? `<button class="btn small secondary" type="button" data-adj="${i.id}">+ Adjustment</button><button class="btn small" type="button" data-st="sent" data-iid="${i.id}">Mark sent</button><button class="btn small danger" type="button" data-del="${i.id}">Delete</button>` : ""}
+      ${i.status === "sent" ? `<button class="btn small" type="button" data-st="paid" data-iid="${i.id}">Mark paid</button><button class="btn small secondary" type="button" data-st="draft" data-iid="${i.id}">Back to draft</button>` : ""}
+      ${i.status === "paid" ? `<button class="btn small secondary" type="button" data-st="sent" data-iid="${i.id}">Not paid</button>` : ""}</div></td></tr>`;
+
+  const stuRow = (x) => {
+    if (BL.editing === x.id) return `<tr><td colspan="4"><form id="bl-edit"><p style="margin-top:0"><b>${esc(x.name)}</b></p>
+      <div class="row"><div><label for="bl-type">Billing</label><select id="bl-type"><option value="hourly" ${x.billingType === "hourly" ? "selected" : ""}>Hourly (per class)</option><option value="fixed" ${x.billingType === "fixed" ? "selected" : ""}>Fixed monthly fee</option></select></div>
+        <div><label for="bl-cur">Currency</label><select id="bl-cur"><option ${x.currency === "INR" ? "selected" : ""}>INR</option><option ${x.currency === "USD" ? "selected" : ""}>USD</option></select></div>
+        <div><label for="bl-fee">Monthly fee (fixed only)</label><input id="bl-fee" type="number" min="0" step="0.01" value="${x.monthlyFee}"></div></div>
+      <p class="hint" style="margin-bottom:.2rem">Hourly rate per subject (each calendar is a subject). Missed (no-show), make-up and extra classes are charged at this rate; cancelled classes are free.</p>
+      <div class="row">${x.calendars.map((c) => `<div><label for="bl-r-${esc(c.id)}">${esc(c.name)}</label><input type="number" min="0" step="0.01" data-rate="${esc(c.id)}" id="bl-r-${esc(c.id)}" value="${c.rate}"></div>`).join("") || '<p class="muted">No calendar linked to this student yet (Classes tab).</p>'}</div>
+      <div class="row"><div><label for="bl-pn">Parent name (shown on invoices)</label><input id="bl-pn" value="${esc(x.parentName)}"></div><div><label for="bl-pe">Parent email</label><input id="bl-pe" type="email" value="${esc(x.parentEmail)}"></div></div>
+      <div class="actions"><button class="btn small" type="submit">Save</button><button class="btn small secondary" type="button" id="bl-cancel">Cancel</button></div></form>
+      <form id="bl-parent" style="margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem"><p style="margin:0"><b>Parent login</b> ${x.parents.map((pa) => `<span class="chip">${esc(pa.username)} <button type="button" class="linkbtn" data-unlink="${pa.id}" title="Unlink" style="background:none;border:0;cursor:pointer">✕</button></span>`).join(" ") || '<span class="muted">none yet</span>'}</p>
+        <p class="hint">Create a login for the parent, or type an existing parent username to link a sibling (this also resets that password). Share the username and password with the parent; they log in at the normal login page.</p>
+        <div class="row"><div><label for="bl-pu">Username</label><input id="bl-pu" autocomplete="off"></div><div><label for="bl-pp">Password (8+ characters)</label><input id="bl-pp" autocomplete="new-password"></div></div>
+        <div class="actions"><button class="btn small secondary" type="submit">Save parent login</button></div></form></td></tr>`;
+    const what = !x.configured ? '<span class="muted">Not set up</span>' : x.billingType === "fixed" ? `Fixed · ${esc(blMoney(x.monthlyFee, x.currency))}/month`
+      : `Hourly · ${x.calendars.map((c) => esc(blMoney(c.rate, x.currency))).join(", ") || "no rate"}`;
+    return `<tr><td>${esc(x.name)}${x.active ? "" : ' <span class="chip">off</span>'}</td><td>${what}</td><td>${x.parents.map((pa) => esc(pa.username)).join(", ") || '<span class="muted">—</span>'}</td>
+      <td><button class="btn small secondary" type="button" data-bedit="${x.id}">Change</button></td></tr>`;
+  };
+
+  $("#view").innerHTML = `<h1>Billing</h1>
+  <div class="card tablewrap"><h2 style="margin-top:0">Invoices</h2>
+    <div class="row"><div><label for="bl-month">Month</label><input type="month" id="bl-month" value="${BL.month}"></div></div>
+    <div class="actions"><button class="btn" type="button" id="bl-gen">${inv.invoices.length ? "Update drafts" : "Generate invoices"} for ${esc(blMonthName(BL.month))}</button></div>
+    <p class="hint">Makes a draft for every student with billing set up (hourly: completed and missed classes × rate; fixed: the monthly fee). Running it again updates drafts only; sent and paid invoices never change. Parents see an invoice once you mark it <b>Sent</b>.</p>
+    ${inv.invoices.length ? `<table><thead><tr><th>Student</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${inv.invoices.map(invRow).join("")}</tbody></table>` : '<p class="muted">No invoices for this month yet.</p>'}</div>
+  <div class="card tablewrap"><h2 style="margin-top:0">Students</h2>
+    <table><thead><tr><th>Student</th><th>Billing</th><th>Parent login</th><th></th></tr></thead><tbody>${st.students.map(stuRow).join("")}</tbody></table></div>
+  <div class="card"><h2 style="margin-top:0">Payment details on invoices</h2><form id="bl-set">
+    <div class="row"><div><label for="bs-ac">Academy name</label><input id="bs-ac" value="${esc(s.academy || "Satya Academy")}"></div><div><label for="bs-ad">Address</label><textarea id="bs-ad" rows="2">${esc(s.address || "Visakhapatnam, Andhra Pradesh, India")}</textarea></div></div>
+    <div class="row"><div><label for="bs-upi">UPI ID</label><input id="bs-upi" value="${esc(s.upi || "")}" placeholder="name@bank"></div><div><label for="bs-pp">PayPal (email or paypal.me link)</label><input id="bs-pp" value="${esc(s.paypal || "")}"></div></div>
+    <div class="row"><div><label for="bs-bank">Bank transfer details</label><textarea id="bs-bank" rows="3" placeholder="Account name, bank, IFSC…">${esc(s.bank || "")}</textarea></div><div><label for="bs-rz">Razorpay payment link (https://…)</label><input id="bs-rz" value="${esc(s.razorpay || "")}"><label for="bs-ft">Short closing line (optional)</label><input id="bs-ft" value="${esc(s.footer || "")}"></div></div>
+    <p class="hint">Only filled-in methods are shown. Paid invoices hide the payment details.</p>
+    <div class="actions"><button class="btn small" type="submit">Save payment details</button></div></form></div>`;
+
+  $("#bl-month").addEventListener("change", (e) => { if (e.target.value) { BL.month = e.target.value; viewBilling(); } });
+  $("#bl-gen").addEventListener("click", () => guarded($("#bl-gen"), async () => {
+    const r = await api("/api/admin/invoices/generate", { json: { month: BL.month } });
+    toast(`${r.made} draft${r.made === 1 ? "" : "s"} ready${r.skipped ? `, ${r.skipped} already sent left as they are` : ""}`); await viewBilling();
+  }));
+  const save = (id, body, msg) => api("/api/admin/invoices/" + id, { json: body }).then(() => { if (msg) toast(msg); return viewBilling(); });
+  document.querySelectorAll("[data-st]").forEach((b) => b.addEventListener("click", () => guarded(b, () => save(b.dataset.iid, { status: b.dataset.st }, { sent: "Marked sent — the parent can see it now", paid: "Marked paid", draft: "Back to draft" }[b.dataset.st]))));
+  document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => { if (confirm("Delete this draft?")) await save(b.dataset.del, { delete: true }, "Draft deleted"); })));
+  document.querySelectorAll("[data-adj]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    const i = inv.invoices.find((x) => String(x.id) === b.dataset.adj);
+    const label = prompt("Adjustment label (e.g. Sibling discount, Books):", ""); if (!label) return;
+    const amount = Number(prompt("Amount (use a minus sign for a discount, e.g. -500):", "")); if (!amount) return;
+    await save(i.id, { adjustments: i.adjustments.concat([{ label, amount }]) }, "Adjustment added");
+  })));
+  document.querySelectorAll("[data-bedit]").forEach((b) => b.addEventListener("click", () => { BL.editing = Number(b.dataset.bedit); viewBilling(); }));
+  const ed = $("#bl-edit");
+  if (ed) {
+    const x = st.students.find((y) => y.id === BL.editing);
+    $("#bl-cancel").addEventListener("click", () => { BL.editing = null; viewBilling(); });
+    ed.addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
+      const rates = {}; ed.querySelectorAll("[data-rate]").forEach((r) => { rates[r.dataset.rate] = Number(r.value) || 0; });
+      await api("/api/admin/billing/students/" + x.id, { json: { billingType: $("#bl-type").value, currency: $("#bl-cur").value, monthlyFee: Number($("#bl-fee").value) || 0, parentName: $("#bl-pn").value, parentEmail: $("#bl-pe").value, rates } });
+      BL.editing = null; toast("Saved"); await viewBilling();
+    }); });
+    $("#bl-parent").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
+      await api(`/api/admin/billing/students/${x.id}/parent`, { json: { username: $("#bl-pu").value, password: $("#bl-pp").value, name: $("#bl-pn").value } });
+      toast("Parent login saved"); await viewBilling();
+    }); });
+    document.querySelectorAll("[data-unlink]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+      if (!confirm("Unlink this parent login from the student?")) return;
+      await api(`/api/admin/billing/students/${x.id}/parent/${b.dataset.unlink}/remove`, { json: {} }); await viewBilling();
+    })));
+  }
+  $("#bl-set").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
+    await api("/api/admin/billing/settings", { json: { academy: $("#bs-ac").value, address: $("#bs-ad").value, upi: $("#bs-upi").value, paypal: $("#bs-pp").value, bank: $("#bs-bank").value, razorpay: $("#bs-rz").value, footer: $("#bs-ft").value } });
+    toast("Payment details saved");
+  }); });
+}

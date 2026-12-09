@@ -7,17 +7,28 @@ import { handleClasses } from "./classes";
 import { handleReschedule } from "./reschedule";
 import { handleBank } from "./bank";
 import { handleFlags } from "./flags";
+import { handleBookings } from "./bookings";
+import { handleBilling } from "./billing";
+import { handleReviews } from "./reviews";
+import { handleRooms } from "./rooms";
+import { teacherAlert, parentEmail } from "./notify";
+import { handleTrials } from "./trials";
+// The live study rooms for Math Tools. Cloudflare needs the room class exported from this file.
+export { ToolRoom } from "./rooms";
 
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
   FILES: R2Bucket;
+  ROOMS: DurableObjectNamespace; // live study rooms for Math Tools (cloudflare/rooms.ts)
   TURNSTILE_SECRET: string;
   SETUP_TOKEN?: string;
   ALLOWED_ORIGIN?: string;
   ANTHROPIC_API_KEY?: string; // secret: switches on AI marking of written practice answers
   AI_MODEL?: string;          // optional: which Claude model marks answers
   AI_DAILY_LIMIT?: string;    // optional: AI markings per student per day (default 20)
+  EMAIL?: SendEmail;          // Cloudflare Email Service: alert emails (cloudflare/notify.ts)
+  PARENT_EMAILS?: string;     // "on" sends confirmation emails to parents (needs Workers Paid)
 }
 const allowedOrigins = ["https://satyaacademy.org", "https://www.satyaacademy.org"];
 function corsHeaders(origin: string, allowed: string): HeadersInit {
@@ -40,6 +51,9 @@ export default {
     const allowed=env.ALLOWED_ORIGIN||"https://satyaacademy.org";
     const originAllowed=!origin||origin===allowed||allowedOrigins.includes(origin);
     if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,service:"satya-academy-worker"},200,origin,allowed);
+    // Study rooms for Math Tools (start, join with a code, live connection). Before handlePlatform.
+    const rooms=await handleRooms(request,env);
+    if(rooms)return rooms;
     // Practice question bank (free units for visitors, progress, AI marking). Returns null for other routes.
     const practice=await handlePractice(request,env);
     if(practice)return practice;
@@ -59,6 +73,18 @@ export default {
     const builder=await handleBuilder(request,env);
     if(builder)return builder;
     // Students asking to move a class, teacher approval, and the Google script moving it. Before handleClasses.
+    // Make-up and extra classes students book (teacher approves, the Google script creates the event).
+    // Billing, invoices and parent accounts.
+    // Parent feedback links and homepage reviews.
+    // Teacher dashboard: free-trial requests from the homepage form.
+    const trials=await handleTrials(request,env);
+    if(trials)return trials;
+    const reviews=await handleReviews(request,env);
+    if(reviews)return reviews;
+    const billing=await handleBilling(request,env);
+    if(billing)return billing;
+    const bookings=await handleBookings(request,env);
+    if(bookings)return bookings;
     const reschedule=await handleReschedule(request,env);
     if(reschedule)return reschedule;
     // Class schedule synced from Google Calendar (sync script, teacher Classes tab, student Classes page).
@@ -85,11 +111,19 @@ export default {
         const preferredDate=clean(body.preferred_date,30),preferredWindow=clean(body.preferred_time,100),timezone=clean(body.timezone,80);
         const preferredTime=[preferredDate,preferredWindow,timezone].filter(Boolean).join(" | ").slice(0,200);
         const message=clean(body.message??body.notes,1500),consent=clean(body.parent_consent,10);
-        if(!parentName||!/^\S+@\S+\.\S+$/.test(email)||!phone||!studentName||!grade||!subject||!curriculum||!preferredDate||!preferredWindow||!timezone||consent!=="Yes")
+        if(!parentName||!/^\S+@\S+\.\S+$/.test(email)||!phone||!studentName||!grade||!subject||consent!=="Yes") // curriculum, date, time and time zone are optional
           return json({error:"Please complete all required fields correctly."},400,origin,allowed);
         const notes=[message,"Parent/guardian consent: Yes"].filter(Boolean).join("\n").slice(0,2000);
         await env.DB.prepare("INSERT INTO trial_requests (parent_name,email,phone,student_name,grade,subject,curriculum,preferred_time,notes) VALUES (?,?,?,?,?,?,?,?,?)")
           .bind(parentName,email,phone,studentName,grade,subject,curriculum,preferredTime,notes).run();
+        await teacherAlert(env,`New trial request: ${studentName} (${subject})`,[
+          "A new free-trial request came in from the website.","",
+          `Parent: ${parentName}`,`Email: ${email}`,`WhatsApp / phone: ${phone}`,
+          `Student: ${studentName}`,`Grade / level: ${grade}`,`Subject: ${subject}`,
+          curriculum?`Curriculum: ${curriculum}`:"",preferredTime?`Preferred time: ${preferredTime}`:"",
+          message?`\nNotes:\n${message}`:"","","Reply to this email to write to the parent directly."],email);
+        await parentEmail(env,email,"Your free trial request – Satya Academy",
+          `Dear ${parentName},\n\nThank you for requesting a free 30-minute mathematics trial for ${studentName} (${subject}).\n\nI will contact you within one working day to confirm a suitable time. If you have any questions, simply reply to this email or message me on WhatsApp at +91 98483 83468.\n\nWarm regards,\nSatya\nSatya Academy`);
         return json({success:true,message:"Trial request received."},201,origin,allowed);
       }
       const name=clean(body.name,100),role=clean(body.role,30),course=clean(body.course,100);
@@ -98,6 +132,7 @@ export default {
         return json({error:"Please complete all required feedback fields."},400,origin,allowed);
       await env.DB.prepare("INSERT INTO feedback (name,role,course,rating,feedback,publish_permission) VALUES (?,?,?,?,?,?)")
         .bind(name,role,course,rating,feedback,permission?1:0).run();
+      await teacherAlert(env,`New ${role.toLowerCase()} feedback: ${rating}/5`,[`From: ${name} (${role})`,course?`Course: ${course}`:"",`Rating: ${rating}/5`,"",feedback]);
       return json({success:true,message:"Feedback received."},201,origin,allowed);
     }catch(error){
       console.error("Satya Academy API error",error);
