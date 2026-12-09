@@ -10,7 +10,7 @@
 <header class="topbar">
   <a class="brand" href="#/dashboard"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Main" id="nav">
-    <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/curriculum" data-nav="curriculum">Curriculum</a><a href="/practice">Practice</a><a href="#/profile" data-nav="profile">Profile</a><a href="https://merithub.com/login/satyaacademy" target="_blank" rel="noopener noreferrer" title="Join your live class on MeritHub">Live Class ↗</a>
+    <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/curriculum" data-nav="curriculum">Curriculum</a><a href="/practice">Practice</a><a href="/tools/">Math Tools</a><a href="#/profile" data-nav="profile">Profile</a><a href="https://merithub.com/login/satyaacademy" target="_blank" rel="noopener noreferrer" title="Join your live class on MeritHub">Live Class ↗</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -292,8 +292,23 @@ function viewDashboard() {
   <div class="card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>
   ${todo.length ? `<div class="hwlist" style="margin-top:.6rem">${todo.slice(0, 3).map((a) => hwItem(a, true)).join("")}</div>` : ""}</div>
   <div class="sectionhead"><h2>Your courses</h2><a href="#/courses">See all</a></div>
-  ${S.courses.length ? `<div class="cgrid">${S.courses.slice(0, 6).map(courseCard).join("")}</div>` : ""}`;
+  ${S.courses.length ? `<div class="cgrid">${S.courses.slice(0, 6).map(courseCard).join("")}</div>` : ""}
+  <div class="sectionhead"><h2>Math Tools</h2><a href="/tools/">See all tools</a></div>
+  <div class="card" id="mathtools"><p class="muted" style="margin:0">Interactive graphs, calculators and visualizers to explore any topic.</p></div>`;
   bindOpen();
+  fillMathTools();
+}
+// Dashboard card: one link per Math Tools subject, from the same list as the /tools/ page.
+let mathToolsData = null;
+async function fillMathTools() {
+  try {
+    if (!mathToolsData) mathToolsData = await (await fetch("/data/math-tools.json")).json();
+    const box = document.getElementById("mathtools"); if (!box) return;
+    const subs = mathToolsData.subjects.filter((s) => s.tools && s.tools.length);
+    box.insertAdjacentHTML("beforeend", `<div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem">${subs.map((s) => {
+      const dir = s.tools[0].url.split("/")[2] || s.id;
+      return `<a class="btn secondary small" href="/tools/${esc(dir)}/" style="border-left:4px solid ${esc(s.color || "#1d4ed8")}">${esc(s.name)} <span class="muted">(${s.tools.length})</span></a>`; }).join("")}</div>`);
+  } catch (e) { /* the See all tools link still works */ }
 }
 let gradeFilter = "All";
 function viewCourses() {
