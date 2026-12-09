@@ -10,6 +10,7 @@
 //     still free, moves that one class in Google Calendar and reports back (/api/calendar-sync/move-result).
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
+import { teacherAlert, istTime, SITE } from "./notify";
 import { classStatus, getSetting, isoUtc, setSetting, syncKeyOk } from "./classes";
 import { type Block, type TeachingHours, cleanHours, editBlockReason, emptyHours, freeSlots, withoutOwnClass, SLOT_MS } from "./reschedule-slots";
 
@@ -213,6 +214,10 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
       if (/UNIQUE/i.test(String(e))) return fail("You already asked to change this class.", 409);
       throw e;
     }
+    await teacherAlert(env, `Class change request: ${user.display_name || user.username}`, [
+      `${user.display_name || user.username} asked to move a class.`, "",
+      `Class: ${String(row.title)}`, `From: ${istTime(String(row.start_at))}`, `To: ${istTime(new Date(start).toISOString())}`, "",
+      `Approve or decline it in the teacher dashboard: ${SITE}/teacher`]);
     return json({ ok: true });
   }
   return fail("Not found.", 404);
