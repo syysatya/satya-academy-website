@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher | Satya Academy</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="/app.css">
+<style>
+.tc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.tc-card{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem}
+.tc-card.live{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-bg)}
+.tc-time{font:800 1.7rem/1.1 "Bricolage Grotesque",Figtree,sans-serif;margin:0}
+.tc-sub{color:var(--muted);font-size:.9rem;font-weight:600}
+.tc-who{display:flex;gap:.7rem;align-items:center}
+.tc-av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--chip-ink);font-weight:800}
+.tc-sec{border-radius:14px;background:var(--surface2);padding:.65rem .8rem}
+.tc-sec h3{font-size:.85rem;margin:0 0 .45rem;font-weight:700}
+.tc-sec .row{display:flex;gap:.5rem;flex-wrap:wrap}
+.tc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem}
+.tc-stats div{border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem;background:var(--surface)}
+.tc-stats b{display:block;font-size:1.5rem}
+.tc-stats span{color:var(--muted);font-size:.85rem}
+.tc-list .row{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;padding:.6rem 0;border-top:1px solid var(--line)}
+.tc-list .row:first-child{border-top:0}
+.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+</style></head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
+  <nav class="pillnav" aria-label="Teacher">
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+  </nav>
+  <div class="topbar-right">
+    <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
+    <span class="muted" id="nm"></span>
+    <button class="btn secondary small" id="out" type="button">Log out</button>
+  </div>
+</header>
+<main class="wrap" id="main"><p class="muted">Loading…</p></main>
+<script src="/app.js"></script>
+<script>
+const S = { t: null, classes: [], filter: "upcoming" };
+const DAY = 86400000, JOIN_EARLY = 15 * 60000;
+const tm = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+const dt = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+const initials = (n) => String(n || "?").split(/[\s,]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+const STATUS = { upcoming: '<span class="chip">Upcoming</span>', live: '<span class="chip ok">Happening now</span>', completed: '<span class="chip ok">Completed</span>',
+  cancelled: '<span class="chip warn">Cancelled</span>', no_show: '<span class="chip bad">No-show</span>' };
+
+async function start() {
+  try { S.t = (await api("/api/teach/me")).teacher; }
+  catch (e) { location.href = "/login?next=/teach"; return; }
+  $("#nm").textContent = S.t.name; $("#adminlink").hidden = !S.t.isAdmin;
+  $("#theme").addEventListener("click", toggleTheme);
+  $("#out").addEventListener("click", async () => { try { await api(S.t.isAdmin ? "/api/auth/logout" : "/api/teach/logout", { json: {} }); } catch (e) { /* ignore */ } location.href = "/login"; });
+  if (S.t.mustChangePassword) return passwordView();
+  window.addEventListener("hashchange", route);
+  await load(); route();
+  setInterval(() => { if (!location.hash || location.hash === "#/") viewHome(); }, 30000); // Join buttons open on time
+  setInterval(async () => { await load(); route(); }, 5 * 60000);
+}
+async function load() { try { S.classes = (await api("/api/teach/classes")).classes; } catch (e) { toast(e.message, true); } }
+function route() {
+  const h = location.hash || "#/";
+  document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === (h.startsWith("#/classes") ? "classes" : "home")));
+  if (h.startsWith("#/classes")) viewClasses(); else viewHome();
+}
+
+function passwordView() {
+  $("#main").innerHTML = `<div class="card" style="max-width:460px;margin:2rem auto"><h1 style="margin-top:0">Choose your password</h1>
+    <p class="muted">Welcome, ${esc(S.t.name)}. Please choose your own password before you start.</p>
+    <form id="pw"><label>New password<input type="password" id="p1" minlength="8" autocomplete="new-password" required></label>
+    <label>Type it again<input type="password" id="p2" minlength="8" autocomplete="new-password" required></label>
+    <div class="actions"><button class="btn" type="submit">Save password</button></div></form></div>`;
+  $("#pw").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if ($("#p1").value !== $("#p2").value) return toast("The two passwords are different.", true);
+    try { await api("/api/teach/password", { json: { password: $("#p1").value } }); location.reload(); } catch (err) { toast(err.message, true); }
+  });
+}
+
+// ---------- Home ----------
+function card(c) {
+  const now = Date.now(), s = Date.parse(c.startAt), e = Date.parse(c.endAt);
+  const canJoin = c.meetUrl && now >= s - JOIN_EARLY && now < e;
+  const prev = S.classes.filter((x) => x.calendar === c.calendar && x.status === "completed" && Date.parse(x.startAt) < s).pop();
+  return `<article class="tc-card ${c.status === "live" ? "live" : ""}">
+    <div><p class="tc-time">${tm(c.startAt)}</p><div class="tc-sub">${dt(c.startAt)} · ${c.status === "live" ? "Happening now" : "Upcoming"}${c.classNo ? " · Class " + c.classNo : ""}</div></div>
+    <div class="tc-who"><div class="tc-av" aria-hidden="true">${esc(initials(c.students))}</div><div><strong>${esc(c.students || "No student linked")}</strong><div class="tc-sub" style="font-weight:500">${esc(c.calendar)}</div></div></div>
+    <div class="tc-sec"><h3>Prepare</h3><div class="row">
+      ${prev ? `<span class="muted" style="font-size:.85rem">Last class ${dt(prev.startAt)}</span>${prev.hasBoard ? `<a class="btn secondary small" href="/class-board?c=${prev.id}" target="_blank" rel="noopener">Last board ↗</a>` : ""}` : '<span class="muted" style="font-size:.85rem">First class in the last 30 days</span>'}
+    </div></div>
+    <div class="tc-sec"><h3>Teach</h3><div class="row">
+      ${c.meetUrl ? `<a class="btn small" href="${esc(c.meetUrl)}" target="_blank" rel="noopener noreferrer" ${canJoin ? "" : 'aria-disabled="true" title="Opens 15 minutes before class"'}>Join class ↗</a>` : '<span class="muted" style="font-size:.85rem">No Meet link in the calendar</span>'}
+      <a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Class board ↗</a>
+    </div></div>
+    <div class="tc-sec"><h3>Wrap up</h3><div class="row"><button class="btn secondary small" type="button" disabled title="Class logs come in the next update">＋ Add glimpse</button></div></div>
+  </article>`;
+}
+function viewHome() {
+  const now = Date.now(), cls = S.classes;
+  const next = cls.filter((c) => c.status === "upcoming" || c.status === "live").slice(0, 6);
+  const week = cls.filter((c) => c.status !== "cancelled" && Date.parse(c.startAt) > now && Date.parse(c.startAt) < now + 7 * DAY).length;
+  const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
+  const done = cls.filter((c) => c.status === "completed" && Date.parse(c.startAt) >= month.getTime()).length;
+  const students = new Set(cls.map((c) => c.students).filter(Boolean)).size;
+  $("#main").innerHTML = `<div class="greet"><div><h1>Welcome, ${esc(S.t.name)}</h1><p>Your classes at a glance.</p></div></div>
+    <div class="tc-stats"><div><b>${week}</b><span>Classes in the next 7 days</span></div><div><b>${done}</b><span>Completed this month</span></div><div><b>${students}</b><span>Students</span></div></div>
+    <div class="sectionhead"><h2>Upcoming classes <span class="chip">${next.length}</span></h2><a href="#/classes">All classes →</a></div>
+    ${next.length ? `<div class="tc-grid">${next.map(card).join("")}</div>` : '<div class="card empty"><h3>No upcoming classes</h3><p>Classes in your calendars appear here.</p></div>'}`;
+}
+
+// ---------- Classes ----------
+function viewClasses() {
+  const tabs = [["upcoming", "Upcoming"], ["completed", "Completed"], ["cancelled", "Cancelled"], ["no_show", "No-show"]];
+  const pick = (c) => (S.filter === "upcoming" ? c.status === "upcoming" || c.status === "live" : c.status === S.filter);
+  let list = S.classes.filter(pick); if (S.filter !== "upcoming") list = list.slice().reverse();
+  $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Classes</h1></div>
+    <div class="linkrow" role="tablist">${tabs.map(([k, l]) => `<button class="btn ${S.filter === k ? "" : "secondary"} small" type="button" data-f="${k}">${l} (${S.classes.filter((c) => (k === "upcoming" ? c.status === "upcoming" || c.status === "live" : c.status === k)).length})</button>`).join("")}</div>
+    <div class="card tc-list" style="margin-top:1rem">${list.length ? list.map((c) => `<div class="row"><div style="flex:1 1 260px"><strong>${dt(c.startAt)} · ${tm(c.startAt)} – ${tm(c.endAt)}</strong>
+      <div class="muted">${esc(c.students)} · ${esc(c.calendar)}${c.classNo ? " · Class " + c.classNo : ""}</div></div>${STATUS[c.status] || ""}
+      ${c.status !== "cancelled" ? `<a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">${c.status === "completed" || c.status === "no_show" ? (c.hasBoard ? "View board" : "Board") : "Class board"}</a>` : ""}</div>`).join("")
+      : '<p class="muted" style="margin:0">Nothing here in the last or next 30 days.</p>'}</div>`;
+  document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { S.filter = b.dataset.f; viewClasses(); }));
+}
+start();
+</script>
+</body></html>

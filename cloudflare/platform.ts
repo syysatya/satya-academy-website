@@ -1,6 +1,7 @@
 // Satya Academy learning platform API: login, courses, lessons, enrolment, progress, homework, files.
 // Everything under /api/ that is not the original trial/feedback/health routes is handled here.
 import type { Env } from "./worker";
+import { teacherLogin, startTeacherSession, teacherCookie } from "./teachers";
 
 type Role = "admin" | "student";
 export interface User { id: number; username: string; display_name: string; role: Role; must_change_password: number }
@@ -146,7 +147,15 @@ async function route(request: Request, env: Env, url: URL, p: string, method: st
         return json({ ok: true, user: { id: parent.id, username, displayName: parent.display_name, role: "parent", mustChangePassword: false } }, 200,
           { "Set-Cookie": `sa_parent=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86400}` });
       }
-      if (!parent) await derive(password, DUMMY_SALT); // keep timing similar when the username does not exist
+      // Teacher accounts also live in their own table (see teachers.ts).
+      const teacher = parent ? null : await teacherLogin(db, username, password);
+      if (teacher) {
+        await db.prepare("DELETE FROM login_attempts WHERE username = ?").bind(username).run();
+        const token = await startTeacherSession(env, teacher.id);
+        return json({ ok: true, user: { id: teacher.id, username, displayName: teacher.display_name, role: "teacher", mustChangePassword: teacher.must_change_password === 1 } }, 200,
+          { "Set-Cookie": teacherCookie(token) });
+      }
+      if (!parent && teacher === null) await derive(password, DUMMY_SALT); // keep timing similar when the username does not exist
     }
     if (!ok || !row) {
       await db.prepare("INSERT INTO login_attempts (username, ip) VALUES (?, ?)").bind(username, ip).run();

@@ -9,6 +9,7 @@ import { handleBank } from "./bank";
 import { handleFlags } from "./flags";
 import { handleQuiz } from "./quiz";
 import { handleClassBoard } from "./class-board";
+import { handleTeachers } from "./teachers";
 import { handleBookings } from "./bookings";
 import { handleBilling } from "./billing";
 import { handleReviews } from "./reviews";
@@ -74,6 +75,9 @@ export default {
     // Live class board for the teacher and the students of a class.
     const board=await handleClassBoard(request,env);
     if(board)return board;
+    // Teacher accounts (admin: manage teachers; teachers: their own classes).
+    const teachers=await handleTeachers(request,env);
+    if(teachers)return teachers;
     // Curriculum planning and progress share the existing student/course records.
     const curriculum=await handleCurriculum(request,env);
     if(curriculum)return curriculum;

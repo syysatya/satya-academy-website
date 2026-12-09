@@ -1,0 +1,179 @@
+// Teacher accounts and the teacher's own pages.
+//   Teachers log in on the normal login page (cookie sa_teacher; tables in 0019_teachers.sql).
+//   The admin also teaches: their teacher row is linked to their user account, so the admin session works here too.
+//   Admin:   GET/POST /api/admin/teachers, POST /api/admin/teachers/<id>, POST /api/admin/teachers/calendar
+//   Teacher: GET /api/teach/me, GET /api/teach/classes, POST /api/teach/password, POST /api/teach/logout
+// A teacher sees only the classes in calendars assigned to them (calendar_sources.teacher_id; NULL = the admin's).
+import type { Env } from "./worker";
+import { currentUser, derive, fail, fromB64, hashPassword, int, json, readJson, sameString, sha256Hex, text, validPassword, validUsername } from "./platform";
+
+type Row = Record<string, unknown>;
+const SESSION_DAYS = 7;
+const COOKIE = "sa_teacher";
+export interface Teacher { id: number; display_name: string; username: string | null; user_id: number | null; must_change_password: number; pay_per_class: number; pay_currency: string; isAdmin: boolean }
+
+export async function startTeacherSession(env: Env, teacherId: number): Promise<string> {
+  const token = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM teacher_sessions WHERE expires_at < datetime('now')"),
+    env.DB.prepare(`INSERT INTO teacher_sessions (token_hash, teacher_id, expires_at) VALUES (?, ?, datetime('now', '+${SESSION_DAYS} days'))`).bind(await sha256Hex(token), teacherId),
+  ]);
+  return token;
+}
+export const teacherCookie = (token: string, maxAge = SESSION_DAYS * 86400) => `${COOKIE}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
+
+// Login check used by the login route: returns the teacher when the username and password match.
+export async function teacherLogin(db: D1Database, username: string, password: string) {
+  const t = await db.prepare("SELECT id, display_name, password_hash, password_salt, must_change_password FROM teachers WHERE username = ? AND active = 1 AND password_hash <> ''")
+    .bind(username).first<{ id: number; display_name: string; password_hash: string; password_salt: string; must_change_password: number }>().catch(() => null);
+  if (!t) return null;
+  return sameString(await derive(password, fromB64(t.password_salt)), t.password_hash) ? t : false;
+}
+
+// The teacher behind this request: a teacher login, or the admin (their own teacher row, made if missing).
+export async function currentTeacher(request: Request, env: Env): Promise<Teacher | null> {
+  const match = (request.headers.get("Cookie") || "").match(new RegExp(`(?:^|;\\s*)${COOKIE}=([a-f0-9]{64})`));
+  const cols = "t.id, t.display_name, t.username, t.user_id, t.must_change_password, t.pay_per_class, t.pay_currency";
+  if (match) {
+    const t = await env.DB.prepare(`SELECT ${cols} FROM teacher_sessions s JOIN teachers t ON t.id = s.teacher_id
+      WHERE s.token_hash = ? AND s.expires_at > datetime('now') AND t.active = 1`).bind(await sha256Hex(match[1])).first<Teacher>();
+    if (t) return { ...t, isAdmin: false };
+  }
+  const user = await currentUser(request, env);
+  if (!user || user.role !== "admin") return null;
+  let t = await env.DB.prepare(`SELECT ${cols} FROM teachers t WHERE t.user_id = ?`).bind(user.id).first<Teacher>();
+  if (!t) {
+    await env.DB.prepare("INSERT OR IGNORE INTO teachers (display_name, user_id, must_change_password) VALUES (?, ?, 0)").bind(user.display_name, user.id).run();
+    t = await env.DB.prepare(`SELECT ${cols} FROM teachers t WHERE t.user_id = ?`).bind(user.id).first<Teacher>();
+  }
+  return t ? { ...t, isAdmin: true } : null;
+}
+
+// SQL condition for "calendars this teacher teaches" on calendar_sources alias cs (binds the teacher id twice).
+export const TEACHES = "(cs.teacher_id = ?1 OR (cs.teacher_id IS NULL AND EXISTS (SELECT 1 FROM teachers a WHERE a.id = ?1 AND a.user_id IS NOT NULL)))";
+
+export async function handleTeachers(request: Request, env: Env): Promise<Response | null> {
+  const url = new URL(request.url), p = url.pathname, method = request.method;
+  const isAdmin = p.startsWith("/api/admin/teachers"), isTeach = p.startsWith("/api/teach/");
+  if (!isAdmin && !isTeach) return null;
+  if (method !== "GET") {
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
+  }
+  try {
+    if (isAdmin) {
+      const user = await currentUser(request, env);
+      if (!user || user.role !== "admin") return fail("Admins only.", 403);
+      return await adminRoutes(request, env, p, method);
+    }
+    if (p === "/api/teach/logout" && method === "POST") {
+      const match = (request.headers.get("Cookie") || "").match(new RegExp(`(?:^|;\\s*)${COOKIE}=([a-f0-9]{64})`));
+      if (match) await env.DB.prepare("DELETE FROM teacher_sessions WHERE token_hash = ?").bind(await sha256Hex(match[1])).run();
+      return json({ ok: true }, 200, { "Set-Cookie": teacherCookie("", 0) });
+    }
+    const t = await currentTeacher(request, env);
+    if (!t) return fail("Please log in.", 401, "login_required");
+    if (p === "/api/teach/me" && method === "GET") {
+      return json({ teacher: { id: t.id, name: t.display_name, username: t.username, isAdmin: t.isAdmin, mustChangePassword: !t.isAdmin && t.must_change_password === 1 } });
+    }
+    if (p === "/api/teach/password" && method === "POST") {
+      if (t.isAdmin) return fail("Change the admin password from the admin dashboard.");
+      const b = await readJson(request), pw = typeof b.password === "string" ? b.password : "";
+      if (!validPassword(pw)) return fail("Password must be at least 8 characters.");
+      const { hash, salt } = await hashPassword(pw);
+      await env.DB.prepare("UPDATE teachers SET password_hash = ?, password_salt = ?, must_change_password = 0 WHERE id = ?").bind(hash, salt, t.id).run();
+      return json({ ok: true });
+    }
+    if (p === "/api/teach/classes" && method === "GET") return await teacherClasses(env, t);
+    return fail("Not found.", 404);
+  } catch (error) {
+    console.error("Teachers error", error);
+    return fail("Something went wrong. Please try again.", 500);
+  }
+}
+
+// The teacher's classes: the last 30 days and the next 30 days, with the student, class number and links.
+async function teacherClasses(env: Env, t: Teacher) {
+  const now = Date.now(), DAY = 86400000, nowIso = new Date(now).toISOString();
+  const { results } = await env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, s.gcal_status AS gcal, s.meet_url AS meetUrl,
+      cs.name AS calendar, a.mark,
+      (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS students,
+      (SELECT COUNT(*) FROM class_sessions x WHERE x.calendar_id = s.calendar_id AND x.gcal_status = 'confirmed' AND x.hidden = 0 AND x.start_at <= s.start_at) AS classNo,
+      EXISTS (SELECT 1 FROM class_boards b WHERE b.session_id = s.id) AS hasBoard
+    FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
+    LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = (SELECT MIN(user_id) FROM calendar_students st2 WHERE st2.calendar_id = s.calendar_id)
+    WHERE ${TEACHES} AND s.hidden = 0 AND s.gcal_status <> 'removed'
+      AND EXISTS (SELECT 1 FROM calendar_students st3 WHERE st3.calendar_id = s.calendar_id)
+      AND s.start_at >= ?2 AND s.start_at < ?3
+    ORDER BY s.start_at`).bind(t.id, new Date(now - 30 * DAY).toISOString(), new Date(now + 30 * DAY).toISOString()).all<Row>();
+  const classes = results.map((r) => {
+    const status = r.gcal === "cancelled" ? "cancelled" : String(r.endAt) <= nowIso ? (r.mark === "no_show" ? "no_show" : "completed")
+      : String(r.startAt) <= nowIso ? "live" : "upcoming";
+    return { id: r.id, title: r.title, startAt: r.startAt, endAt: r.endAt, status, calendar: r.calendar, students: r.students || "",
+      classNo: r.gcal === "cancelled" ? null : r.classNo, hasBoard: r.hasBoard === 1, meetUrl: status === "upcoming" || status === "live" ? r.meetUrl || "" : "" };
+  });
+  return json({ classes, now: nowIso });
+}
+
+async function adminRoutes(request: Request, env: Env, p: string, method: string) {
+  const db = env.DB;
+  if (p === "/api/admin/teachers" && method === "GET") {
+    const [teachers, cals] = await Promise.all([
+      db.prepare(`SELECT id, username, display_name AS name, user_id IS NOT NULL AS isAdmin, pay_per_class AS pay, pay_currency AS currency, active,
+        (SELECT COUNT(*) FROM teacher_sessions s WHERE s.teacher_id = teachers.id AND s.expires_at > datetime('now')) AS loggedIn
+        FROM teachers ORDER BY user_id IS NULL, display_name COLLATE NOCASE`).all<Row>(),
+      db.prepare(`SELECT cs.calendar_id AS id, cs.name, cs.teacher_id AS teacherId,
+        (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = cs.calendar_id) AS students
+        FROM calendar_sources cs WHERE cs.ignored = 0 AND EXISTS (SELECT 1 FROM calendar_students st WHERE st.calendar_id = cs.calendar_id) ORDER BY cs.name COLLATE NOCASE`).all<Row>(),
+    ]);
+    return json({ teachers: teachers.results.map((t) => ({ ...t, isAdmin: t.isAdmin === 1, active: t.active === 1 })), calendars: cals.results });
+  }
+  if (p === "/api/admin/teachers" && method === "POST") {
+    const b = await readJson(request);
+    const username = text(b.username, 30).toLowerCase(), name = text(b.name, 80), password = typeof b.password === "string" ? b.password : "";
+    if (!validUsername(username)) return fail("Username: 3-30 characters, lowercase letters, numbers, dot, dash or underscore.");
+    if (!name) return fail("Enter the teacher's name.");
+    if (!validPassword(password)) return fail("Password must be at least 8 characters.");
+    const taken = await db.prepare(`SELECT (SELECT 1 FROM users WHERE username = ?1) AS u, (SELECT 1 FROM parents WHERE username = ?1) AS p,
+      (SELECT 1 FROM teachers WHERE username = ?1) AS t`).bind(username).first<Row>();
+    if (taken?.u || taken?.p || taken?.t) return fail("That username is already used.", 409);
+    const { hash, salt } = await hashPassword(password);
+    const pay = Math.max(0, Number(b.pay) || 0), currency = b.currency === "USD" ? "USD" : "INR";
+    const r = await db.prepare("INSERT INTO teachers (username, display_name, password_hash, password_salt, pay_per_class, pay_currency) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(username, name, hash, salt, Math.round(pay * 100) / 100, currency).run();
+    return json({ ok: true, id: r.meta.last_row_id }, 201);
+  }
+  if (p === "/api/admin/teachers/calendar" && method === "POST") {
+    const b = await readJson(request), cal = text(b.calendarId, 300), tid = b.teacherId === null || b.teacherId === "" ? null : int(b.teacherId);
+    if (!cal) return fail("Which calendar?");
+    if (tid !== null && !(await db.prepare("SELECT 1 AS ok FROM teachers WHERE id = ?").bind(tid).first())) return fail("Teacher not found.", 404);
+    // The admin's own row is stored as NULL, the default.
+    const own = tid !== null && (await db.prepare("SELECT 1 AS ok FROM teachers WHERE id = ? AND user_id IS NOT NULL").bind(tid).first());
+    await db.prepare("UPDATE calendar_sources SET teacher_id = ? WHERE calendar_id = ?").bind(own ? null : tid, cal).run();
+    return json({ ok: true });
+  }
+  const m = p.match(/^\/api\/admin\/teachers\/(\d+)$/);
+  if (m && method === "POST") {
+    const id = Number(m[1]), b = await readJson(request);
+    const t = await db.prepare("SELECT id, user_id FROM teachers WHERE id = ?").bind(id).first<{ id: number; user_id: number | null }>();
+    if (!t) return fail("Teacher not found.", 404);
+    const stmts: D1PreparedStatement[] = [];
+    if (b.name !== undefined) { const name = text(b.name, 80); if (!name) return fail("Enter the teacher's name."); stmts.push(db.prepare("UPDATE teachers SET display_name = ? WHERE id = ?").bind(name, id)); }
+    if (b.pay !== undefined) stmts.push(db.prepare("UPDATE teachers SET pay_per_class = ?, pay_currency = ? WHERE id = ?")
+      .bind(Math.round(Math.max(0, Number(b.pay) || 0) * 100) / 100, b.currency === "USD" ? "USD" : "INR", id));
+    if (b.active !== undefined && !t.user_id) {
+      stmts.push(db.prepare("UPDATE teachers SET active = ? WHERE id = ?").bind(b.active ? 1 : 0, id));
+      if (!b.active) stmts.push(db.prepare("DELETE FROM teacher_sessions WHERE teacher_id = ?").bind(id));
+    }
+    if (b.password !== undefined && !t.user_id) {
+      const pw = typeof b.password === "string" ? b.password : "";
+      if (!validPassword(pw)) return fail("Password must be at least 8 characters.");
+      const { hash, salt } = await hashPassword(pw);
+      stmts.push(db.prepare("UPDATE teachers SET password_hash = ?, password_salt = ?, must_change_password = 1 WHERE id = ?").bind(hash, salt, id),
+        db.prepare("DELETE FROM teacher_sessions WHERE teacher_id = ?").bind(id));
+    }
+    if (stmts.length) await db.batch(stmts);
+    return json({ ok: true });
+  }
+  return fail("Not found.", 404);
+}
