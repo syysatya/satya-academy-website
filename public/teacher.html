@@ -40,6 +40,7 @@ async function render() {
     <button role="tab" aria-selected="${tab === "billing"}" data-tab="billing">Billing</button>
     <button role="tab" aria-selected="${tab === "reviews"}" data-tab="reviews">Reviews</button>
     <button role="tab" aria-selected="${tab === "teachers"}" data-tab="teachers">Teachers</button>
+    <button role="tab" aria-selected="${tab === "news"}" data-tab="news">Announcements</button>
     <button role="tab" aria-selected="${tab === "trials"}" data-tab="trials">Trial requests${newTrials ? `<span class="badge">${newTrials}</span>` : ""}</button></div><div id="view"></div>`;
   main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
   edKeys = null;
@@ -54,6 +55,7 @@ async function render() {
   else if (tab === "reviews") await viewReviews();
   else if (tab === "trials") await viewTrials();
   else if (tab === "teachers") await viewTeachers();
+  else if (tab === "news") await viewAnnouncements();
   else await viewMarking();
 }
 async function guarded(button, fn) {

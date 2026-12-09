@@ -11,6 +11,7 @@ import { handleQuiz } from "./quiz";
 import { handleClassBoard } from "./class-board";
 import { handleTeachers } from "./teachers";
 import { handleClassLog } from "./classlog";
+import { handleNotifications } from "./notifications";
 import { handleBookings } from "./bookings";
 import { handleBilling } from "./billing";
 import { handleReviews } from "./reviews";
@@ -78,6 +79,9 @@ export default {
     if(board)return board;
     // Teacher accounts (admin: manage teachers; teachers: their own classes).
     // Class logs (glimpses) and class notes. Before handleTeachers (both use /api/teach/).
+    // Notifications for students and parents, and admin announcements.
+    const notes=await handleNotifications(request,env);
+    if(notes)return notes;
     const classlog=await handleClassLog(request,env);
     if(classlog)return classlog;
     const teachers=await handleTeachers(request,env);

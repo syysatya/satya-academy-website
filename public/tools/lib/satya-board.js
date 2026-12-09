@@ -21,7 +21,52 @@
   var COLORS = [["#1b1d24", "Black"], ["#1f4fd1", "Blue"], ["#d62828", "Red"], ["#1a8a3a", "Green"]];
   var SIZES = { pen: [3, 6, 11], hl: [18, 28, 40], eraser: [10, 20, 36], line: [3, 6, 11] };
   var GAP = 28, MIN_ZOOM = 0.25, MAX_ZOOM = 5, LASER_MS = 1400;
-  var SHAPES = { line: 1, arrow: 1, rect: 1, ellipse: 1 };
+  var SHAPES = { line: 1, arrow: 1, rect: 1, ellipse: 1, poly: 1 };
+  var HOLD_MS = 500;
+  // ---------- smart shapes: hold the pen still at the end of a stroke and it snaps to a clean shape ----------
+  function rdp(pts, eps) { // Ramer-Douglas-Peucker on [x,y] points
+    if (pts.length < 3) return pts.slice();
+    var a = pts[0], b = pts[pts.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, far = 0, idx = 0;
+    for (var i = 1; i < pts.length - 1; i++) { var d = Math.abs(dy * pts[i][0] - dx * pts[i][1] + b[0] * a[1] - b[1] * a[0]) / L; if (d > far) { far = d; idx = i; } }
+    if (far <= eps) return [a, b];
+    var l = rdp(pts.slice(0, idx + 1), eps), r = rdp(pts.slice(idx), eps);
+    return l.slice(0, -1).concat(r);
+  }
+  function recognize(raw) {
+    var pts = raw.map(function (q) { return [q[0], q[1]]; });
+    if (pts.length < 6) return null;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, len = 0;
+    pts.forEach(function (q, i) { minX = Math.min(minX, q[0]); minY = Math.min(minY, q[1]); maxX = Math.max(maxX, q[0]); maxY = Math.max(maxY, q[1]); if (i) len += Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]); });
+    var w = maxX - minX, h = maxY - minY, diag = Math.hypot(w, h);
+    if (diag < 20) return null;
+    var a = pts[0], b = pts[pts.length - 1], gap = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (gap / len > 0.9) { // a straight line; nearly level or upright lines snap exactly
+      var ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, e = b.slice();
+      if (Math.abs(Math.sin(ang * Math.PI / 180)) < 0.12) e[1] = a[1]; else if (Math.abs(Math.cos(ang * Math.PI / 180)) < 0.12) e[0] = a[0];
+      return { k: "line", pts: [a, e] };
+    }
+    if (gap > 0.25 * Math.max(w, h)) return null; // open curve: leave it as it was drawn
+    var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, rx = w / 2 || 1, ry = h / 2 || 1, err = 0;
+    pts.forEach(function (q) { err += Math.abs(Math.hypot((q[0] - cx) / rx, (q[1] - cy) / ry) - 1); });
+    err /= pts.length;
+    // Corners of the closed shape: split at the point farthest from the start, simplify each half.
+    var ring = pts.concat([pts[0]]), fi = 0, fd = 0;
+    ring.forEach(function (q, i) { var dd = Math.hypot(q[0] - ring[0][0], q[1] - ring[0][1]); if (dd > fd) { fd = dd; fi = i; } });
+    var corners = rdp(ring.slice(0, fi + 1), diag * 0.07).slice(0, -1).concat(rdp(ring.slice(fi), diag * 0.07));
+    if (Math.hypot(corners[0][0] - corners[corners.length - 1][0], corners[0][1] - corners[corners.length - 1][1]) < diag * 0.12) corners.pop();
+    var n = corners.length;
+    if (err < 0.12 && n > 4) { // circle or ellipse; nearly round becomes a true circle
+      if (Math.abs(w - h) < 0.15 * Math.max(w, h)) { var rr = (w + h) / 4; return { k: "ellipse", pts: [[cx - rr, cy - rr], [cx + rr, cy + rr]] }; }
+      return { k: "ellipse", pts: [[minX, minY], [maxX, maxY]] };
+    }
+    if (n === 3) return { k: "poly", pts: corners };
+    if (n === 4) {
+      if (Math.abs(w - h) < 0.12 * Math.max(w, h)) { var sq = (w + h) / 2; return { k: "rect", pts: [[cx - sq / 2, cy - sq / 2], [cx + sq / 2, cy + sq / 2]] }; }
+      return { k: "rect", pts: [[minX, minY], [maxX, maxY]] };
+    }
+    if (err < 0.2) return { k: "ellipse", pts: [[minX, minY], [maxX, maxY]] };
+    return null;
+  }
   var pictures = {};
   function newId() { var a = ""; for (var i = 0; i < 14; i++) a += "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]; return a; }
   var ICON = {
@@ -183,6 +228,7 @@
         lines.forEach(function (l) { wmax = Math.max(wmax, l.length * fs * 0.55); });
         return [a[0], a[1], a[0] + wmax, a[1] + lines.length * fs * 1.25];
       }
+      if (st.k === "poly") { var xs = st.pts.map(function (q) { return q[0]; }), ys = st.pts.map(function (q) { return q[1]; }); return [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)]; }
       return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
     }
     function outline(st) {
@@ -198,6 +244,8 @@
         p.lineTo(a1[0] - hl * Math.cos(ang + 0.45), a1[1] - hl * Math.sin(ang + 0.45));
       } else if (st.k === "rect") {
         p.rect(Math.min(a0[0], a1[0]), Math.min(a0[1], a1[1]), Math.abs(a1[0] - a0[0]), Math.abs(a1[1] - a0[1]));
+      } else if (st.k === "poly") {
+        p.moveTo(pts[0][0], pts[0][1]); for (var pi = 1; pi < pts.length; pi++) p.lineTo(pts[pi][0], pts[pi][1]); p.closePath();
       } else if (st.k === "ellipse") {
         p.ellipse((a0[0] + a1[0]) / 2, (a0[1] + a1[1]) / 2, Math.abs(a1[0] - a0[0]) / 2 || 0.5, Math.abs(a1[1] - a0[1]) / 2 || 0.5, 0, 0, Math.PI * 2);
       } else if (st.k === "text" || st.k === "img") {
@@ -276,9 +324,9 @@
       if (!cw) return;
       if (baseDirty) renderBase();
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(base, 0, 0);
-      if (live) {
+      if (live && live.st) {
         ctx.setTransform(view.s * dpr, 0, 0, view.s * dpr, view.tx * dpr, (pageTop(live.p) * view.s + view.ty) * dpr);
-        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); drawStroke(ctx, live.st); ctx.restore();
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); drawStroke(ctx, live.shape || live.st); ctx.restore();
       }
       var now = Date.now(), again = false;
       Object.keys(remoteLive).forEach(function (k) {
@@ -370,10 +418,26 @@
         } else {
           var last = live.st.pts[live.st.pts.length - 1];
           if (Math.abs(last[0] - pt[0]) + Math.abs(last[1] - pt[1]) >= 0.6) live.st.pts.push(pt);
+          if (live.st.k === "pen" && (!live.still || Math.hypot(pt[0] - live.still[0], pt[1] - live.still[1]) > 4 / view.s)) {
+            live.still = pt; live.shape = null; armHold();
+          }
         }
       }
       if (opts.onLive && live && live.st) opts.onLive({ st: ser(live.st, live.p) });
       request();
+    }
+    var holdTimer = 0;
+    function armHold() {
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(function () {
+        if (!live || !live.st || live.st.k !== "pen" || opts.smartShapes === false) return;
+        var sh = recognize(live.st.pts);
+        if (!sh) return;
+        live.shape = { id: live.st.id, by: live.st.by, k: sh.k, c: live.st.c, s: SIZES.line[sizeIx], pr: false, _live: true, _n: live.st._n,
+          pts: sh.pts.map(function (q) { return [r1(q[0]), r1(q[1]), 0.5]; }) };
+        if (opts.onLive) opts.onLive({ st: ser(live.shape, live.p) });
+        request();
+      }, HOLD_MS);
     }
     function laserAt(p, x, y) {
       lasers[opts.me || "me"] = { p: p, x: x, y: y, t: Date.now() };
@@ -389,6 +453,8 @@
       if (!live) return;
       var l = live; live = null;
       if (l.laser) return;
+      clearTimeout(holdTimer);
+      if (l.shape) l.st = l.shape; // the stroke snapped to a shape while the pen was held still
       if (opts.onLive) opts.onLive(null);
       delete l.st._live; l.st._path = null;
       if (SHAPES[l.st.k] && Math.hypot(l.st.pts[1][0] - l.st.pts[0][0], l.st.pts[1][1] - l.st.pts[0][1]) < 2) { request(); return; }

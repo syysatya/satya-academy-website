@@ -2,6 +2,7 @@
 // Everything under /api/ that is not the original trial/feedback/health routes is handled here.
 import type { Env } from "./worker";
 import { teacherLogin, startTeacherSession, teacherCookie } from "./teachers";
+import { notifyStudents } from "./notifications";
 
 type Role = "admin" | "student";
 export interface User { id: number; username: string; display_name: string; role: Role; must_change_password: number }
@@ -394,6 +395,8 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     if (fileKey && !validFileKey(fileKey)) return fail("Invalid file.");
     const r = await db.prepare("INSERT INTO assignments (course_id, title, instructions, file_key, file_name, due_date, max_score) VALUES (?, ?, ?, ?, ?, ?, ?)")
       .bind(Number(m[1]), title, text(b.instructions, 10000), fileKey, fileKey ? text(b.fileName, 120) : "", text(b.dueDate, 10), maxScore).run();
+    const enrolled = (await db.prepare("SELECT user_id FROM enrollments WHERE course_id = ?").bind(Number(m[1])).all<{ user_id: number }>()).results.map((x) => x.user_id);
+    await notifyStudents(db, enrolled, "homework", "New homework: " + title, text(b.dueDate, 10) ? "Due " + text(b.dueDate, 10) : "", "/portal#/homework");
     return json({ ok: true, id: r.meta.last_row_id }, 201);
   }
   if (method === "POST" && (m = p.match(/^\/api\/admin\/assignments\/(\d+)\/delete$/))) {

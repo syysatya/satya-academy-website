@@ -334,4 +334,5 @@ function tick() {
 window.addEventListener("beforeunload", () => { if (S.saveTimer && S.quiz && open()) navigator.sendBeacon?.(`/api/quiz/${S.quiz.id}/save`, new Blob([JSON.stringify({ responses: payload() })], { type: "application/json" })); });
 start();
 </script>
+<script src="/notify.js" defer></script>
 </body></html>
