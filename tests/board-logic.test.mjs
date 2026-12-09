@@ -77,3 +77,11 @@ test("pictures: valid stored names only; PDF pages are added at the end by the t
   assert.equal(meta.pages, 3); assert.equal(map.get("pdfpage1").pg, 1); assert.equal(map.get("pdfpage2").pg, 2);
   assert.equal(r.out[0].msg.first, 1); assert.equal(r.put.length, 2);
 });
+
+test("class graph: anyone who can draw shares the graph; the latest is kept", () => {
+  const meta = newMeta(), map = new Map();
+  const r = send(meta, map, S, { t: "graph", state: '{"expressions":[]}' });
+  assert.equal(r.out[0].to, "others"); assert.equal(meta.graph, '{"expressions":[]}'); assert.equal(r.meta, true);
+  assert.equal(send(meta, map, { ...S, writable: false }, { t: "graph", state: "{}" }).out.length, 0);
+  assert.equal(send(meta, map, S, { t: "graph", state: "x".repeat(60001) }).out.length, 0);
+});

@@ -166,6 +166,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
     var a = document.createElement("a"); a.href = graph.toPNG(); a.download = "satya-academy-graph.png"; document.body.appendChild(a); a.click(); a.remove();
   });
   window.satyaGraph = graph;
+  // For pages that hold this calculator in a frame and share it live (the class graph): state without the editor setting.
+  window.satyaGraphSync = {
+    get: function () { var s = compact(graph.getState()); s.settings = Object.assign({}, s.settings); delete s.settings.editor; return s; },
+    set: function (s) { graph.setState({ expressions: s.expressions, view: s.view, settings: Object.assign({}, s.settings, { editor: graph.getSettings().editor }) }); },
+    on: function (fn) { graph.on("change", fn); graph.on("view", fn); }
+  };
 
   // Study rooms: everyone in a room sees the graph of the person in control (docs/ADDING-A-MATH-TOOL.md).
   // The equation-editor setting stays each student's own choice.

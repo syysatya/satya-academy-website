@@ -114,6 +114,7 @@ function card(c) {
     <div class="tc-sec"><h3>Teach</h3><div class="row">
       ${c.meetUrl ? `<a class="btn small" href="${esc(c.meetUrl)}" target="_blank" rel="noopener noreferrer" ${canJoin ? "" : 'aria-disabled="true" title="Opens 15 minutes before class"'}>Join class ↗</a>` : '<span class="muted" style="font-size:.85rem">No Meet link in the calendar</span>'}
       <a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Class board ↗</a>
+      <a class="btn secondary small" href="/class-graph?c=${c.id}" target="_blank" rel="noopener">Class graph ↗</a>
     </div></div>
     <div class="tc-sec"><h3>Wrap up</h3><div class="row">${c.status === "live" ? `<a class="btn secondary small" href="#/glimpse/${c.id}">＋ Add glimpse</a>` : '<span class="muted" style="font-size:.85rem">Write the glimpse after class</span>'}</div></div>
   </article>`;
