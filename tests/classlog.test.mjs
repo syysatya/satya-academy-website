@@ -20,6 +20,7 @@ function setup() {
     INSERT INTO courses (id, title, published) VALUES (2, 'AP Calculus AB', 1);
     INSERT INTO course_units (id, course_id, position, title) VALUES (1, 2, 1, 'Unit 1');
     INSERT INTO bank_skills (id, course_id, unit_id, title) VALUES (5, 2, 1, '1.6 Limits'), (6, 2, 1, '1.13 Continuity');
+    INSERT INTO bank_questions (skill_id, type, stem, choices, correct_index, status) VALUES (5, 'mcq', 'Q1', '["a","b","c","d"]', 0, 'live'), (5, 'mcq', 'Q2', '["a","b","c","d"]', 1, 'live'), (6, 'mcq', 'Q3', '["a","b","c","d"]', 2, 'live');
     INSERT INTO enrollments (user_id, course_id) VALUES (2, 2);
     INSERT INTO calendar_sources (calendar_id, name) VALUES ('calA', 'Asha Math'), ('calR', 'Ravi Math');
     INSERT INTO calendar_students (calendar_id, user_id) VALUES ('calA', 2), ('calR', 3);
@@ -57,4 +58,16 @@ test("teacher writes a glimpse; the student sees it without the private note", a
   assert.equal((await call(DB, handleClassLog, "GET", "/api/classlog/10/notes", undefined, STU)).status, 200);
   assert.equal((await call(DB, handleClassLog, "GET", "/api/classlog/10/notes", undefined, STU2)).status, 404, "other student");
   assert.equal((await call(DB, handleClassLog, "GET", "/api/teach/glimpse/10", undefined, STU)).status, 401, "students cannot write");
+});
+
+test("a homework quiz is made once per class for each student, with a notification", async () => {
+  const DB = setup();
+  const save = () => call(DB, handleClassLog, "POST", "/api/teach/glimpse/10", form({ kind: "topic", skillIds: "[5]", summary: "Limits", quiz: "1", quizCount: "5" }));
+  assert.equal((await save()).status, 200);
+  assert.equal((await save()).status, 200, "saving again does not make a second quiz");
+  const q = DB.raw.prepare("SELECT user_id, mode, question_ids, json_extract(settings, '$.assignedBy') AS by FROM bank_quizzes").all();
+  assert.equal(q.length, 1); assert.equal(q[0].user_id, 2); assert.equal(q[0].mode, "practice"); assert.equal(JSON.parse(q[0].question_ids).length, 2); assert.equal(q[0].by, "Satya");
+  assert.ok(DB.raw.prepare("SELECT 1 FROM notifications WHERE user_id = 2 AND title LIKE 'New homework quiz%'").get());
+  const g = await call(DB, handleClassLog, "GET", "/api/teach/glimpse/10");
+  assert.equal(g.body.quizzes.length, 1); assert.equal(g.body.quizzes[0].student, "Asha");
 });

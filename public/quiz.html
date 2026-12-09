@@ -80,7 +80,7 @@ async function route() {
 async function viewHome() {
   const { quizzes } = await api("/api/quiz/mine");
   const open = quizzes.filter((q) => q.status === "open"), done = quizzes.filter((q) => q.status === "submitted");
-  const row = (q) => `<div class="row"><div><strong>${esc(q.title)}</strong><br><span class="muted">${esc(q.course)} · ${q.mode === "midterm" ? `Mini-midterm${q.minutes ? `, ${q.minutes} min` : ""}` : "Practice"} · ${plural(q.questions, "question")}
+  const row = (q) => `<div class="row"><div><strong>${esc(q.title)}</strong>${q.assignedBy ? ` <span class="chip warn">Homework from ${esc(q.assignedBy)}</span>` : ""}<br><span class="muted">${esc(q.course)} · ${q.mode === "midterm" ? `Mini-midterm${q.minutes ? `, ${q.minutes} min` : ""}` : "Practice"} · ${plural(q.questions, "question")}
     · ${q.status === "open" ? `${q.answered} answered` : `submitted ${formatDate(q.submittedAt)}`}</span></div>
     ${q.status === "submitted" ? `<span class="chip ${q.maxScore && q.score / q.maxScore >= 0.8 ? "ok" : q.maxScore && q.score / q.maxScore >= 0.5 ? "warn" : "bad"}" style="margin-left:auto">${q.score}/${q.maxScore}</span>` : '<span style="margin-left:auto"></span>'}
     <a class="btn small ${q.status === "open" ? "" : "secondary"}" href="#/q/${q.id}">${q.status === "open" ? "Resume" : "Review"}</a>
