@@ -10,6 +10,7 @@ import { handleBilling } from "./billing";
 import { handleReviews } from "./reviews";
 import { handleRooms } from "./rooms";
 import { teacherAlert, parentEmail } from "./notify";
+import { handleTrials } from "./trials";
 // The live study rooms for Math Tools. Cloudflare needs the room class exported from this file.
 export { ToolRoom } from "./rooms";
 
@@ -67,6 +68,9 @@ export default {
     // Make-up and extra classes students book (teacher approves, the Google script creates the event).
     // Billing, invoices and parent accounts.
     // Parent feedback links and homepage reviews.
+    // Teacher dashboard: free-trial requests from the homepage form.
+    const trials=await handleTrials(request,env);
+    if(trials)return trials;
     const reviews=await handleReviews(request,env);
     if(reviews)return reviews;
     const billing=await handleBilling(request,env);
