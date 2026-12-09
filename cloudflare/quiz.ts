@@ -172,7 +172,7 @@ export async function createQuiz(db: Db, q: QuizSpec): Promise<{ id: number; cou
 
 async function mine(db: Db, user: User) {
   const rows = await db.prepare(`SELECT q.id, q.title, q.mode, q.status, q.score, q.max_score AS maxScore, q.time_limit_minutes AS minutes,
-      q.question_ids, q.responses, json_extract(q.settings, '$.assignedBy') AS assignedBy, q.started_at AS startedAt, q.submitted_at AS submittedAt, q.updated_at AS updatedAt, c.title AS course
+      q.question_ids, q.responses, json_extract(q.settings, '$.assignedBy') AS assignedBy, q.due_date AS dueDate, q.started_at AS startedAt, q.submitted_at AS submittedAt, q.updated_at AS updatedAt, c.title AS course
     FROM bank_quizzes q JOIN courses c ON c.id = q.course_id WHERE q.user_id = ? ORDER BY q.status = 'submitted', q.updated_at DESC LIMIT 100`)
     .bind(user.id).all<Row>();
   return json({ quizzes: rows.results.map((r) => {

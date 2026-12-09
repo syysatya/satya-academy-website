@@ -427,3 +427,16 @@ td .chip{white-space:nowrap}
 .brand-ac{color:#0000FF}
 [data-theme="dark"] .brand-ac{color:#7a9bff}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .brand-ac{color:#7a9bff}}
+
+/* Admin console (teacher.html): slim icon bar and the home grid */
+.adm-bar{display:flex;gap:.2rem;overflow-x:auto;padding:.3rem;margin:0 0 1.1rem;background:var(--surface2);border:1px solid var(--line);border-radius:14px;scrollbar-width:thin}
+.adm-bar button{display:flex;align-items:center;gap:.35rem;white-space:nowrap;background:none;border:0;padding:.45rem .8rem;border-radius:10px;font:inherit;font-weight:600;font-size:.92rem;color:var(--muted);cursor:pointer}
+.adm-bar button:hover{color:var(--ink)}
+.adm-bar button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.adm-h{font-size:1.05rem;margin:1.4rem 0 .7rem;padding-left:.6rem;border-left:4px solid var(--btn)}
+.adm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem}
+.adm-card{display:flex;align-items:center;gap:.9rem;text-align:left;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;text-decoration:none;cursor:pointer;transition:border-color .15s,transform .15s}
+.adm-card:hover{border-color:var(--btn);transform:translateY(-1px)}
+.adm-card .ic{width:48px;height:48px;flex:none;display:grid;place-items:center;font-size:1.5rem;border-radius:14px;background:var(--surface2)}
+.adm-card strong{display:block}.adm-card small{color:var(--muted)}
+.adm-card .ar{margin-left:auto;color:var(--btn);font-weight:700}

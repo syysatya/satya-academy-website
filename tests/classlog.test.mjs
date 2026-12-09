@@ -71,3 +71,16 @@ test("a homework quiz is made once per class for each student, with a notificati
   const g = await call(DB, handleClassLog, "GET", "/api/teach/glimpse/10");
   assert.equal(g.body.quizzes.length, 1); assert.equal(g.body.quizzes[0].student, "Asha");
 });
+
+test("teacher assigns a quiz with a due date to their own students only", async () => {
+  const DB = setup();
+  const g = await call(DB, handleClassLog, "GET", "/api/teach/assign");
+  assert.deepEqual(g.body.students.map((s) => s.name).sort(), ["Asha", "Ravi"]);
+  assert.equal(g.body.courses[0].skills.length, 2);
+  const r = await call(DB, handleClassLog, "POST", "/api/teach/assign", { studentIds: [2, 99], courseId: 2, skillIds: [5, 6], count: 5, dueDate: "2026-12-20", title: "Unit 1" });
+  assert.equal(r.status, 201, JSON.stringify(r.body)); assert.equal(r.body.made, 1);
+  assert.equal(DB.raw.prepare("SELECT due_date FROM bank_quizzes WHERE user_id = 2").get().due_date, "2026-12-20");
+  assert.ok(DB.raw.prepare("SELECT 1 FROM notifications WHERE user_id = 2 AND title = 'New assignment: Unit 1'").get());
+  assert.equal((await call(DB, handleClassLog, "GET", "/api/teach/assign")).body.assigned.length, 1);
+  assert.equal((await call(DB, handleClassLog, "POST", "/api/teach/assign", { studentIds: [2], courseId: 2, skillIds: [5] }, STU)).status, 401);
+});

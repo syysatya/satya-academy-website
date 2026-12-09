@@ -43,7 +43,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/loop" data-nav="loop">Loop</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -74,13 +74,17 @@ async function start() {
   setInterval(() => { if (!location.hash || location.hash === "#/") viewHome(); }, 30000); // Join buttons open on time
   setInterval(async () => { if (!/^#\/glimpse\/\d+/.test(location.hash)) { await load(); route(); } }, 5 * 60000);
 }
-async function load() { try { S.classes = (await api("/api/teach/classes")).classes; } catch (e) { toast(e.message, true); } }
+async function load() {
+  try { S.classes = (await api("/api/teach/classes")).classes; } catch (e) { toast(e.message, true); }
+  const [rs, bk] = await Promise.all([api("/api/admin/reschedule").catch(() => ({ requests: [] })), api("/api/admin/bookings").catch(() => ({ bookings: [] }))]);
+  S.loop = [...rs.requests.map((x) => ({ ...x, type: "move" })), ...bk.bookings.map((x) => ({ ...x, type: x.kind === "extra" ? "extra" : "makeup" }))];
+}
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/glimpse") ? "glimpse" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (nav === "classes") viewClasses(); else if (nav === "glimpse") viewGlimpseList(); else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (nav === "classes") viewClasses(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else viewHome();
 }
 
 function passwordView() {
@@ -150,7 +154,7 @@ function pendingStrip() {
   const due = dueGlimpses(), late = due.filter(overdue).length;
   return `<h2 style="margin:1.2rem 0 .2rem">My pending actions</h2><div class="tc-pend">
     <a href="#/glimpse" class="${late ? "warn" : ""}"><b>${due.length}</b>Glimpse${late ? ` · ${late} overdue` : ""}</a>
-    <a aria-disabled="true" title="Class change requests: coming next"><b>–</b>Loop</a></div>`;
+    <a href="#/loop" class="${pendingLoop().length ? "warn" : ""}"><b>${pendingLoop().length}</b>Loop · class changes</a></div>`;
 }
 function viewGlimpseList() {
   const due = dueGlimpses().slice().reverse(), done = S.classes.filter((c) => c.hasLog).slice().reverse().slice(0, 20);
@@ -212,6 +216,72 @@ async function viewGlimpse(id) {
     const b = $("#save"); b.disabled = true; b.textContent = "Saving…";
     try { await api(`/api/teach/glimpse/${id}`, { form: fd }); toast("Glimpse saved."); await load(); location.hash = "#/glimpse"; }
     catch (err) { toast(err.message, true); b.disabled = false; b.textContent = "Save glimpse"; }
+  });
+}
+// ---------- Loop: class changes asked for by students (move a class, make-up, extra class) ----------
+const pendingLoop = () => (S.loop || []).filter((x) => x.status === "pending");
+function viewLoop() {
+  const label = { move: "Move a class", makeup: "Make-up class", extra: "Extra class" };
+  const when = (a, b) => `${dt(a)} · ${tm(a)}–${tm(b)}`;
+  const item = (x) => `<div class="row"><div style="flex:1 1 280px"><strong>${esc(x.studentName || "")} · ${label[x.type]}</strong>
+      <div class="muted">${x.type === "move" ? `${when(x.oldStartAt, x.oldEndAt)} → <strong>${when(x.newStartAt, x.newEndAt)}</strong>` : `<strong>${when(x.startAt, x.endAt)}</strong>${x.forStartAt ? " · for the class on " + dt(x.forStartAt) : ""}`}</div>
+      ${x.conflict ? '<div class="chip bad" style="margin-top:.3rem">Clashes with something in the calendar</div>' : ""}${x.note ? `<div class="muted">Note: ${esc(x.note)}</div>` : ""}</div>
+    ${x.status === "pending" ? `<button class="btn small" type="button" data-ok="${x.type}:${x.id}">Approve</button><button class="btn secondary small" type="button" data-no="${x.type}:${x.id}">Decline</button>`
+      : `<span class="chip ${x.status === "approved" || x.status === "done" ? "ok" : ""}">${esc(x.status)}</span>`}</div>`;
+  const pend = pendingLoop(), rest = (S.loop || []).filter((x) => x.status !== "pending").slice(0, 20);
+  $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Loop</h1></div><p class="muted">Class changes your students asked for. Approved changes are made in Google Calendar automatically at the next sync.</p>
+    <div class="card tc-list"><h2 style="margin-top:0">Waiting for you (${pend.length})</h2>${pend.length ? pend.map(item).join("") : '<p class="muted" style="margin:0">Nothing waiting. 🎉</p>'}</div>
+    <div class="card tc-list"><h2 style="margin-top:0">Recent</h2>${rest.length ? rest.map(item).join("") : '<p class="muted" style="margin:0">None yet.</p>'}</div>`;
+  const act = (b, what) => async () => {
+    const [type, id] = b.dataset[what === "approve" ? "ok" : "no"].split(":");
+    const note = what === "decline" ? prompt("Optional note for the student:") : "";
+    if (note === null) return;
+    b.disabled = true;
+    try { await api(`/api/admin/${type === "move" ? "reschedule" : "bookings"}/${id}/${what}`, { json: { note } }); toast(what === "approve" ? "Approved." : "Declined."); await load(); viewLoop(); }
+    catch (e) { toast(e.message, true); b.disabled = false; }
+  };
+  document.querySelectorAll("[data-ok]").forEach((b) => b.addEventListener("click", act(b, "approve")));
+  document.querySelectorAll("[data-no]").forEach((b) => b.addEventListener("click", act(b, "decline")));
+}
+// ---------- Assign: a quiz from the question bank for chosen students, with a due date ----------
+async function viewAssign() {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  const d = await api("/api/teach/assign");
+  const week = new Date(Date.now() + 7 * DAY).toISOString().slice(0, 10);
+  $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Assign a quiz</h1></div>
+  <p class="muted">Build a quiz from the question bank for one or more students. They get a 🔔 notification and find it in their Quiz builder with the due date.</p>
+  ${d.students.length ? `<form id="as" class="card" novalidate>
+    <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700">Students</legend><div class="gl-kinds">${d.students.map((st) => `<label><input type="checkbox" name="st" value="${st.id}"><span>${esc(st.name)}</span></label>`).join("")}</div></fieldset>
+    <label style="margin-top:.8rem">Course<select id="as-course">${d.courses.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select></label>
+    <label for="as-find" style="font-weight:700">Topics</label><input id="as-find" type="search" placeholder="Search topics…" style="margin:.3rem 0"><div class="gl-skills" id="as-skills"></div><p class="hint" id="as-n"></p>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap"><label>Questions<input id="as-count" type="number" min="1" max="40" value="10" style="width:90px"></label>
+      <label>Difficulty<select id="as-diff"><option value="any">Any</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+      <label>Due date<input id="as-due" type="date" value="${week}"></label><label style="flex:1">Title<input id="as-title" maxlength="80" placeholder="e.g. Unit 1 limits practice"></label></div>
+    <div class="actions"><button class="btn" type="submit" id="as-go">Assign</button></div></form>` : '<div class="card empty"><p>No students are linked to your calendars yet.</p></div>'}
+  <div class="card tc-list"><h2 style="margin-top:0">Assigned</h2>${d.assigned.length ? d.assigned.map((q) => `<div class="row"><div style="flex:1 1 260px"><strong>${esc(q.student)}</strong> · ${esc(q.title)}<div class="muted">${q.dueDate ? "Due " + esc(q.dueDate) : "No due date"}</div></div>
+    ${q.status === "submitted" ? `<span class="chip ${q.maxScore && q.score / q.maxScore >= 0.8 ? "ok" : q.maxScore && q.score / q.maxScore >= 0.5 ? "warn" : "bad"}">${q.score}/${q.maxScore}</span>` : q.dueDate && q.dueDate < new Date().toISOString().slice(0, 10) ? '<span class="chip bad">Overdue</span>' : '<span class="chip">Not finished</span>'}</div>`).join("") : '<p class="muted" style="margin:0">Nothing assigned yet.</p>'}</div>`;
+  if (!d.students.length) return;
+  const drawSkills = () => {
+    const c = d.courses.find((x) => String(x.id) === $("#as-course").value);
+    let unit = null;
+    $("#as-skills").innerHTML = c ? c.skills.map((k) => (k.unit !== unit ? `<div class="gl-unit">${esc((unit = k.unit) || "Other topics")}</div>` : "") +
+      `<label data-t="${esc((k.title + " " + k.unit).toLowerCase())}"><input type="checkbox" name="sk" value="${k.id}"><span>${esc(k.title)}</span></label>`).join("") : '<p class="muted">No quiz questions in this course yet.</p>';
+    count();
+  };
+  const count = () => { $("#as-n").textContent = document.querySelectorAll('input[name="sk"]:checked').length + " topic(s) ticked"; };
+  $("#as-course").addEventListener("change", drawSkills);
+  $("#as-skills").addEventListener("change", count);
+  $("#as-find").addEventListener("input", () => { const q = $("#as-find").value.toLowerCase().trim(); document.querySelectorAll("#as-skills label").forEach((l) => { l.hidden = !!q && !l.dataset.t.includes(q); }); });
+  drawSkills();
+  $("#as").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pick = (n) => [...document.querySelectorAll(`input[name="${n}"]:checked`)].map((x) => Number(x.value));
+    const b = $("#as-go"); b.disabled = true;
+    try {
+      const r = await api("/api/teach/assign", { json: { studentIds: pick("st"), courseId: Number($("#as-course").value), skillIds: pick("sk"), count: Number($("#as-count").value),
+        difficulty: $("#as-diff").value, dueDate: $("#as-due").value, title: $("#as-title").value } });
+      toast(`Assigned to ${r.made} student${r.made === 1 ? "" : "s"}.`); viewAssign();
+    } catch (err) { toast(err.message, true); b.disabled = false; }
   });
 }
 start();

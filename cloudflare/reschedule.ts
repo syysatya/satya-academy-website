@@ -11,6 +11,7 @@
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
 import { teacherAlert, istTime, SITE } from "./notify";
+import { asTeacherLoop } from "./teachers";
 import { classStatus, getSetting, isoUtc, setSetting, syncKeyOk } from "./classes";
 import { type Block, type TeachingHours, cleanHours, editBlockReason, emptyHours, freeSlots, withoutOwnClass, SLOT_MS } from "./reschedule-slots";
 
@@ -38,6 +39,7 @@ export async function handleReschedule(request: Request, env: Env): Promise<Resp
       if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
     }
     const user = await currentUser(request, env);
+    if (isAdmin && (!user || user.role !== "admin")) return await asTeacherLoop(request, env, p, method, "reschedule", adminRoutes);
     if (!user) return fail("Please log in.", 401, "login_required");
     if (user.must_change_password === 1) return fail("Please set a new password first.", 403, "must_change_password");
     if (isStudent) {

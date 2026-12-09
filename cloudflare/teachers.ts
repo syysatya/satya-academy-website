@@ -185,3 +185,35 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
   }
   return fail("Not found.", 404);
 }
+
+// Loop: a teacher answers class-change requests (reschedule, make-up, extra) for their own students only.
+// The admin's own handlers do the work; this checks ownership first and filters the list.
+export async function asTeacherLoop(request: Request, env: Env, p: string, method: string, kind: "reschedule" | "bookings",
+  run: (request: Request, env: Env, p: string, method: string) => Promise<Response>): Promise<Response> {
+  const t = await currentTeacher(request, env);
+  if (!t) return fail("Please log in.", 401, "login_required");
+  const students = new Set((await env.DB.prepare(`SELECT DISTINCT st.user_id AS id FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE ${TEACHES}`)
+    .bind(t.id).all<{ id: number }>()).results.map((r) => r.id));
+  const owns = async (id: number) => {
+    const row = kind === "reschedule"
+      ? await env.DB.prepare(`SELECT 1 AS ok FROM class_reschedule_requests r JOIN class_sessions s ON s.id = r.session_id JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id WHERE r.id = ?2 AND ${TEACHES}`).bind(t.id, id).first()
+      : await env.DB.prepare("SELECT user_id AS u FROM class_bookings WHERE id = ?").bind(id).first<{ u: number }>().then((b) => (b && students.has(b.u) ? b : null));
+    return !!row;
+  };
+  if (method === "GET" && p === `/api/admin/${kind}`) {
+    const res = await run(request, env, p, method);
+    if (!res.ok) return res;
+    const d = await res.json() as Row;
+    if (kind === "reschedule") {
+      const allowed = new Set((await env.DB.prepare(`SELECT s.id FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id WHERE ${TEACHES}`).bind(t.id).all<{ id: number }>()).results.map((r) => r.id));
+      return json({ requests: (d.requests as Row[]).filter((r) => allowed.has(Number(r.sessionId))) });
+    }
+    return json({ bookings: (d.bookings as Row[]).filter((b) => students.has(Number(b.userId))) });
+  }
+  const m = p.match(new RegExp(`^/api/admin/${kind}/(\\d+)/(approve|decline)$`));
+  if (m && method === "POST") {
+    if (!(await owns(Number(m[1])))) return fail("Request not found.", 404);
+    return run(request, env, p, method);
+  }
+  return fail("Admins only.", 403);
+}
