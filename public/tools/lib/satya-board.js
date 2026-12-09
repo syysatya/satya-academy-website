@@ -11,12 +11,18 @@
        onChange: function () {}      // called after every change (to save a draft)
      });
      board.getData()  -> plain JSON to save;   board.setData(data)
-     board.toImages() -> Promise of PNG Blobs, one per page (for sending homework)   */
+     board.toImages() -> Promise of PNG Blobs, one per page (for sending homework)
+   Live mode (the class board), with opts.live = true:
+     opts.me (user id), opts.teacher, opts.color, opts.onOp(op) for each change to send, opts.onLive(drawing|null),
+     opts.onLaser(point), opts.onView(view), opts.canErase(stroke). Extra tools: arrow, rectangle, ellipse, text, laser.
+     board.load(strokes, pages, paper)  board.remote(op)  board.setReadOnly(bool)  board.getView()  board.setView(v)   */
 (function () {
   "use strict";
   var COLORS = [["#1b1d24", "Black"], ["#1f4fd1", "Blue"], ["#d62828", "Red"], ["#1a8a3a", "Green"]];
   var SIZES = { pen: [3, 6, 11], hl: [18, 28, 40], eraser: [10, 20, 36], line: [3, 6, 11] };
-  var GAP = 28, MIN_ZOOM = 0.25, MAX_ZOOM = 5;
+  var GAP = 28, MIN_ZOOM = 0.25, MAX_ZOOM = 5, LASER_MS = 1400;
+  var SHAPES = { line: 1, arrow: 1, rect: 1, ellipse: 1 };
+  function newId() { var a = ""; for (var i = 0; i < 14; i++) a += "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]; return a; }
   var ICON = {
     pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
     hl: '<path d="M9 14l-4 4h6l2-2"/><path d="M9 14l7-9 4 4-9 7z"/>',
@@ -28,7 +34,12 @@
     plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
     fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     page: '<path d="M6 3h9l4 4v14H6z"/><path d="M12 11v6M9 14h6"/>',
-    clear: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
+    clear: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    arrow: '<path d="M5 19L19 5"/><path d="M10 5h9v9"/>',
+    rect: '<rect x="4" y="6" width="16" height="12" rx="1"/>',
+    ellipse: '<ellipse cx="12" cy="12" rx="8" ry="6"/>',
+    text: '<path d="M5 6V4h14v2"/><path d="M12 4v16M9 20h6"/>',
+    laser: '<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>'
   };
   function icon(name) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[name] + "</svg>"; }
   function h(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
@@ -40,7 +51,8 @@
     var getStroke = window.PerfectFreehand.getStroke;
     var W = (opts.page && opts.page.w) || 1000, H = (opts.page && opts.page.h) || 1414;
     var pages = [{ strokes: [] }], paper = opts.paper || "grid";
-    var tool = "pen", color = COLORS[0][0], sizeIx = 1;
+    var tool = "pen", color = opts.color || COLORS[0][0], sizeIx = 1;
+    var LIVE = !!opts.live, readOnly = false, remoteLive = {}, lasers = {}, lastView = "", textBox = null;
     var undo = [], redo = [];
     var view = { s: 1, tx: 0, ty: 0, zoom: 1 }, fitted = false;
     var hover = null, penSeen = false, spaceDown = false, live = null, erasing = null, pan = null, touches = {};
@@ -64,7 +76,10 @@
       b.addEventListener("click", function () { on(); root.focus({ preventScroll: true }); }); return b;
     }
     var toolBtns = {};
-    [["pen", "Pen (P)"], ["hl", "Highlighter (H)"], ["eraser", "Eraser (E)"], ["line", "Straight line (L)"], ["hand", "Move the page (hold Space)"]].forEach(function (t) {
+    var TOOLS = [["pen", "Pen (P)"], ["hl", "Highlighter (H)"], ["eraser", "Eraser (E)"], ["line", "Straight line (L)"]];
+    if (LIVE) TOOLS = TOOLS.concat([["arrow", "Arrow (A)"], ["rect", "Rectangle (R)"], ["ellipse", "Circle or ellipse (O)"], ["text", "Text (T)"], ["laser", "Laser pointer (X)"]]);
+    TOOLS.push(["hand", "Move the page (hold Space)"]);
+    TOOLS.forEach(function (t) {
       var b = btn(t[0], t[1], function () { setTool(t[0]); }); b.setAttribute("aria-pressed", "false"); toolBtns[t[0]] = b; bar.appendChild(b);
     });
     bar.appendChild(h("span", "sb-sep"));
@@ -85,14 +100,22 @@
     bar.appendChild(undoBtn); bar.appendChild(redoBtn);
     bar.appendChild(h("span", "sb-sep"));
     var paperSel = h("select", "sb-paper"); paperSel.setAttribute("aria-label", "Paper");
-    [["grid", "Graph paper"], ["lines", "Lined paper"], ["blank", "Blank paper"]].forEach(function (p) { var o = h("option", "", p[1]); o.value = p[0]; paperSel.appendChild(o); });
-    paperSel.addEventListener("change", function () { act({ t: "paper", from: paper, to: paperSel.value }); });
-    bar.appendChild(paperSel);
-    bar.appendChild(btn("page", "Add a page", function () { act({ t: "page", at: pages.length }); scrollToPage(pages.length - 1); }));
-    bar.appendChild(btn("clear", "Clear this page", function () {
+    [["grid", "Graph paper"], ["lines", "Ruled paper"], ["blank", "Plain paper"]].forEach(function (p) { var o = h("option", "", p[1]); o.value = p[0]; paperSel.appendChild(o); });
+    paperSel.addEventListener("change", function () {
+      if (LIVE) { paper = paperSel.value; send({ t: "paper", to: paper }); changed(); } else act({ t: "paper", from: paper, to: paperSel.value });
+    });
+    var pageBtn = btn("page", "Add a page", function () {
+      if (LIVE) { wantPage = true; send({ t: "page" }); return; } // the page appears when the board confirms it
+      act({ t: "page", at: pages.length }); scrollToPage(pages.length - 1);
+    });
+    var clearBtn = btn("clear", "Clear this page", function () {
       var p = currentPage(); if (!pages[p].strokes.length) return;
-      if (confirm("Clear everything on page " + (p + 1) + "?")) act({ t: "clear", p: p, strokes: pages[p].strokes.slice() });
-    }));
+      if (!confirm("Clear everything on page " + (p + 1) + "?")) return;
+      if (LIVE) send({ t: "clear", pg: p }); else act({ t: "clear", p: p, strokes: pages[p].strokes.slice() });
+    });
+    var wantPage = false;
+    if (!LIVE || opts.teacher) { bar.appendChild(paperSel); bar.appendChild(clearBtn); }
+    bar.appendChild(pageBtn);
     bar.appendChild(h("span", "sb-grow"));
     // Zoom buttons (hidden on phones, where two fingers zoom)
     [["minus", "Zoom out", function () { zoomAt(1 / 1.25, cw / 2, ch / 2); }], ["fit", "Fit page width", function () { fit(); }], ["plus", "Zoom in", function () { zoomAt(1.25, cw / 2, ch / 2); }]]
@@ -102,11 +125,12 @@
       Object.keys(toolBtns).forEach(function (k) { toolBtns[k].setAttribute("aria-pressed", String(k === tool)); });
       colorBtns.forEach(function (b, i) { b.setAttribute("aria-pressed", String(COLORS[i][0] === color)); });
       sizeBtns.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === sizeIx)); });
-      undoBtn.disabled = !undo.length; redoBtn.disabled = !redo.length;
+      undoBtn.disabled = readOnly || !undo.length; redoBtn.disabled = readOnly || !redo.length;
       paperSel.value = paper;
       stage.dataset.tool = tool;
     }
-    function setTool(t) { tool = t; paint(); }
+    function setTool(t) { if (readOnly && t !== "hand") return; commitText(); tool = t; paint(); }
+    function send(op) { if (opts.onOp) try { opts.onOp(op); } catch (e) { if (window.console) console.error(e); } }
 
     // ---------- geometry ----------
     function pageTop(i) { return i * (H + GAP); }
@@ -131,12 +155,35 @@
     function scrollToPage(i) { view.ty = 16 - pageTop(i) * view.s; clamp(); baseDirty = true; request(); }
 
     // ---------- strokes ----------
-    function strokeSize(k, i) { return SIZES[k][i]; }
+    function strokeSize(k, i) { return SIZES[SIZES[k] ? k : k === "hl" ? "hl" : "line"][i]; }
+    function textSize(s) { return s <= 3 ? 22 : s <= 6 ? 32 : 48; }
+    // A box around a stroke (shapes and text are erased by touching their box).
+    function bbox(st) {
+      var a = st.pts[0], b = st.pts[st.pts.length - 1];
+      if (st.k === "text") {
+        var fs = textSize(st.s), lines = String(st.t || "").split("\n"), wmax = 0;
+        lines.forEach(function (l) { wmax = Math.max(wmax, l.length * fs * 0.55); });
+        return [a[0], a[1], a[0] + wmax, a[1] + lines.length * fs * 1.25];
+      }
+      return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+    }
     function outline(st) {
       if (st._path) return st._path;
       var p = new Path2D(), pts = st.pts;
+      var a0 = pts[0], a1 = pts[pts.length - 1];
       if (st.k === "line") {
-        p.moveTo(pts[0][0], pts[0][1]); p.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+        p.moveTo(a0[0], a0[1]); p.lineTo(a1[0], a1[1]);
+      } else if (st.k === "arrow") {
+        p.moveTo(a0[0], a0[1]); p.lineTo(a1[0], a1[1]);
+        var ang = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]), hl = Math.max(14, st.s * 3.2);
+        p.moveTo(a1[0] - hl * Math.cos(ang - 0.45), a1[1] - hl * Math.sin(ang - 0.45)); p.lineTo(a1[0], a1[1]);
+        p.lineTo(a1[0] - hl * Math.cos(ang + 0.45), a1[1] - hl * Math.sin(ang + 0.45));
+      } else if (st.k === "rect") {
+        p.rect(Math.min(a0[0], a1[0]), Math.min(a0[1], a1[1]), Math.abs(a1[0] - a0[0]), Math.abs(a1[1] - a0[1]));
+      } else if (st.k === "ellipse") {
+        p.ellipse((a0[0] + a1[0]) / 2, (a0[1] + a1[1]) / 2, Math.abs(a1[0] - a0[0]) / 2 || 0.5, Math.abs(a1[1] - a0[1]) / 2 || 0.5, 0, 0, Math.PI * 2);
+      } else if (st.k === "text") {
+        return p;
       } else {
         var o = getStroke(pts, st.k === "hl"
           ? { size: st.s, thinning: 0, smoothing: 0.5, streamline: 0.4, simulatePressure: false, last: !st._live, start: { cap: false }, end: { cap: false } }
@@ -151,7 +198,12 @@
     }
     function drawStroke(c, st) {
       var p = outline(st);
-      if (st.k === "line") { c.strokeStyle = st.c; c.lineWidth = st.s; c.lineCap = "round"; c.stroke(p); return; }
+      if (SHAPES[st.k]) { c.strokeStyle = st.c; c.lineWidth = st.s; c.lineCap = "round"; c.lineJoin = "round"; c.stroke(p); return; }
+      if (st.k === "text") {
+        var fs = textSize(st.s); c.fillStyle = st.c; c.font = "500 " + fs + "px Figtree, system-ui, sans-serif"; c.textBaseline = "top";
+        String(st.t || "").split("\n").forEach(function (line, i) { c.fillText(line, st.pts[0][0], st.pts[0][1] + i * fs * 1.25); });
+        return;
+      }
       if (st.k === "hl") { c.save(); c.globalAlpha = 0.32; c.fillStyle = st.c; c.fill(p); c.restore(); return; }
       c.fillStyle = st.c; c.fill(p);
     }
@@ -167,11 +219,11 @@
         return;
       }
       var step = 25;
-      c.strokeStyle = "#e3ebf7"; c.beginPath();
+      c.strokeStyle = "#d6e6fb"; c.beginPath();
       for (var x = step; x < W; x += step) { c.moveTo(x, 0); c.lineTo(x, H); }
       for (var yy = step; yy < H; yy += step) { c.moveTo(0, yy); c.lineTo(W, yy); }
       c.stroke();
-      c.strokeStyle = "#c6d5ec"; c.beginPath();
+      c.strokeStyle = "#a9c8f2"; c.beginPath();
       for (x = step * 4; x < W; x += step * 4) { c.moveTo(x, 0); c.lineTo(x, H); }
       for (yy = step * 4; yy < H; yy += step * 4) { c.moveTo(0, yy); c.lineTo(W, yy); }
       c.stroke();
@@ -202,6 +254,23 @@
         ctx.setTransform(view.s * dpr, 0, 0, view.s * dpr, view.tx * dpr, (pageTop(live.p) * view.s + view.ty) * dpr);
         ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); drawStroke(ctx, live.st); ctx.restore();
       }
+      var now = Date.now(), again = false;
+      Object.keys(remoteLive).forEach(function (k) {
+        var rl = remoteLive[k]; if (!pages[rl.p]) return;
+        ctx.setTransform(view.s * dpr, 0, 0, view.s * dpr, view.tx * dpr, (pageTop(rl.p) * view.s + view.ty) * dpr);
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); drawStroke(ctx, rl.st); ctx.restore();
+      });
+      Object.keys(lasers).forEach(function (k) {
+        var L = lasers[k], age = now - L.t;
+        if (age > LASER_MS || !pages[L.p]) { delete lasers[k]; return; }
+        again = true;
+        var sx = L.x * view.s + view.tx, sy = (pageTop(L.p) + L.y) * view.s + view.ty;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1 - age / LASER_MS;
+        ctx.fillStyle = "rgba(230,30,30,.35)"; ctx.beginPath(); ctx.arc(sx, sy, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#e61e1e"; ctx.beginPath(); ctx.arc(sx, sy, 6, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+      });
+      if (again) request();
+      if (opts.onView) { var v = getView(), key = v.cx.toFixed(0) + "," + v.ty.toFixed(0) + "," + v.z.toFixed(2); if (key !== lastView) { lastView = key; try { opts.onView(v); } catch (e) { /* page code */ } } }
       var ring = (erasing && erasing.at) || (tool === "eraser" && hover);
       if (ring) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -217,16 +286,31 @@
       if (a.t === "add") { if (back) pages[a.p].strokes.splice(pages[a.p].strokes.indexOf(a.st), 1); else pages[a.p].strokes.push(a.st); }
       else if (a.t === "erase" || a.t === "clear") {
         if (back) a.strokes.forEach(function (st) { st._hidden = false; if (pages[a.p].strokes.indexOf(st) < 0) pages[a.p].strokes.push(st); });
-        else pages[a.p].strokes = pages[a.p].strokes.filter(function (st) { return a.strokes.indexOf(st) < 0; });
+        else { var gone = {}; a.strokes.forEach(function (st) { gone[st.id || ""] = 1; }); pages[a.p].strokes = pages[a.p].strokes.filter(function (st) { return a.strokes.indexOf(st) < 0 && !(st.id && gone[st.id]); }); }
         if (back) pages[a.p].strokes.sort(function (x, y) { return x._n - y._n; });
       }
       else if (a.t === "page") { if (back) pages.splice(a.at, 1); else pages.splice(a.at, 0, { strokes: [] }); }
       else if (a.t === "paper") { paper = back ? a.from : a.to; }
     }
     var counter = 0;
-    function act(a) { apply(a, false); undo.push(a); if (undo.length > 200) undo.shift(); redo = []; changed(); }
-    function doUndo() { var a = undo.pop(); if (!a) return; apply(a, true); redo.push(a); changed(); }
-    function doRedo() { var a = redo.pop(); if (!a) return; apply(a, false); undo.push(a); changed(); }
+    function act(a) { apply(a, false); emit(a, false); undo.push(a); if (undo.length > 200) undo.shift(); redo = []; changed(); }
+    function doUndo() { if (readOnly) return; var a = undo.pop(); if (!a) return; apply(a, true); emit(a, true); redo.push(a); changed(); }
+    function doRedo() { if (readOnly) return; var a = redo.pop(); if (!a) return; apply(a, false); emit(a, false); undo.push(a); changed(); }
+    // Live mode: tell the others. Undoing a new stroke deletes it; undoing an erase puts the strokes back.
+    function emit(a, back) {
+      if (!LIVE) return;
+      var adding = (a.t === "add") !== back, list = a.t === "add" ? [a.st] : a.strokes || [];
+      if (adding) list.forEach(function (st) { send({ t: "add", st: ser(st, a.p) }); });
+      else if (list.length) send({ t: "del", ids: list.map(function (st) { return st.id; }) });
+    }
+    function ser(st, p) {
+      var f = []; st.pts.forEach(function (q) { f.push(q[0], q[1], Math.round(q[2] * 100) / 100); });
+      var o = { id: st.id, pg: p, k: st.k, c: st.c, s: st.s, pr: st.pr ? 1 : 0, f: f }; if (st.t) o.t = st.t; return o;
+    }
+    function unser(o) {
+      var pts = []; for (var i = 0; i + 2 < o.f.length; i += 3) pts.push([o.f[i], o.f[i + 1], o.f[i + 2]]);
+      return { id: o.id, by: o.by, k: o.k, c: o.c, s: o.s, pr: !!o.pr, pts: pts, t: o.t, _n: o.n || ++counter };
+    }
     function changed() { clamp(); baseDirty = true; paint(); request(); if (opts.onChange) try { opts.onChange(); } catch (e) { if (window.console) console.error(e); } }
 
     // ---------- input ----------
@@ -235,10 +319,14 @@
       var b = toBoard(at.x, at.y), p = pageAt(b.y);
       if (p < 0) return false;
       var ly = b.y - pageTop(p);
+      if (readOnly || tool === "hand") return false;
       if (tool === "eraser") { erasing = { p: p, strokes: [], at: at }; eraseAt(b.x, ly, p); return true; }
+      if (tool === "laser") { laserAt(p, b.x, ly); live = { laser: true, p: p, id: e.pointerId }; return true; }
+      if (tool === "text") { openText(p, b.x, ly); return false; }
       var pr = e.pointerType === "pen" && e.pressure > 0 && e.pressure !== 0.5;
-      var st = { k: tool === "hl" ? "hl" : tool === "line" ? "line" : "pen", c: color, s: strokeSize(tool === "hl" ? "hl" : tool === "line" ? "line" : "pen", sizeIx), pr: pr || e.pointerType === "pen", pts: [[r1(b.x), r1(ly), e.pointerType === "pen" ? e.pressure || 0.5 : 0.5]], _live: true, _n: ++counter };
-      if (st.k === "line") st.pts.push(st.pts[0].slice());
+      var k = tool === "hl" ? "hl" : SHAPES[tool] ? tool : "pen";
+      var st = { id: newId(), by: opts.me, k: k, c: color, s: strokeSize(k === "hl" ? "hl" : k === "pen" ? "pen" : "line", sizeIx), pr: pr || e.pointerType === "pen", pts: [[r1(b.x), r1(ly), e.pointerType === "pen" ? e.pressure || 0.5 : 0.5]], _live: true, _n: ++counter };
+      if (SHAPES[k]) st.pts.push(st.pts[0].slice());
       live = { p: p, st: st, id: e.pointerId };
       request(); return true;
     }
@@ -247,15 +335,23 @@
       for (var i = 0; i < evs.length; i++) {
         var at = pos(evs[i]), b = toBoard(at.x, at.y), ly = b.y - pageTop(live ? live.p : erasing.p);
         if (erasing) { erasing.at = at; eraseAt(b.x, ly, erasing.p); continue; }
+        if (live.laser) { laserAt(live.p, b.x, ly); continue; }
         var pt = [r1(Math.max(0, Math.min(W, b.x))), r1(Math.max(0, Math.min(H, ly))), evs[i].pointerType === "pen" ? evs[i].pressure || 0.5 : 0.5];
-        if (live.st.k === "line") {
-          if (e.shiftKey) { var a0 = live.st.pts[0], dx = pt[0] - a0[0], dy = pt[1] - a0[1], ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4), len = Math.hypot(dx, dy); pt[0] = r1(a0[0] + len * Math.cos(ang)); pt[1] = r1(a0[1] + len * Math.sin(ang)); }
+        if (SHAPES[live.st.k]) {
+          if (e.shiftKey && live.st.k === "line") { var a0 = live.st.pts[0], dx = pt[0] - a0[0], dy = pt[1] - a0[1], ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4), len = Math.hypot(dx, dy); pt[0] = r1(a0[0] + len * Math.cos(ang)); pt[1] = r1(a0[1] + len * Math.sin(ang)); }
+          if (e.shiftKey && (live.st.k === "rect" || live.st.k === "ellipse")) { var q0 = live.st.pts[0], side = Math.max(Math.abs(pt[0] - q0[0]), Math.abs(pt[1] - q0[1])); pt[0] = r1(q0[0] + side * Math.sign(pt[0] - q0[0] || 1)); pt[1] = r1(q0[1] + side * Math.sign(pt[1] - q0[1] || 1)); }
           live.st.pts[1] = pt;
         } else {
           var last = live.st.pts[live.st.pts.length - 1];
           if (Math.abs(last[0] - pt[0]) + Math.abs(last[1] - pt[1]) >= 0.6) live.st.pts.push(pt);
         }
       }
+      if (opts.onLive && live && live.st) opts.onLive({ st: ser(live.st, live.p) });
+      request();
+    }
+    function laserAt(p, x, y) {
+      lasers[opts.me || "me"] = { p: p, x: x, y: y, t: Date.now() };
+      if (opts.onLaser) opts.onLaser({ pg: p, x: r1(x), y: r1(y) });
       request();
     }
     function endStroke() {
@@ -266,15 +362,23 @@
       }
       if (!live) return;
       var l = live; live = null;
+      if (l.laser) return;
+      if (opts.onLive) opts.onLive(null);
       delete l.st._live; l.st._path = null;
-      if (l.st.k === "line" && Math.hypot(l.st.pts[1][0] - l.st.pts[0][0], l.st.pts[1][1] - l.st.pts[0][1]) < 2) { request(); return; }
+      if (SHAPES[l.st.k] && Math.hypot(l.st.pts[1][0] - l.st.pts[0][0], l.st.pts[1][1] - l.st.pts[0][1]) < 2) { request(); return; }
       act({ t: "add", p: l.p, st: l.st });
     }
-    function cancelStroke() { live = null; if (erasing) { erasing.strokes.forEach(function (st) { st._hidden = false; }); erasing = null; baseDirty = true; } request(); }
+    function cancelStroke() { if (live && live.st && opts.onLive) opts.onLive(null); live = null; if (erasing) { erasing.strokes.forEach(function (st) { st._hidden = false; }); erasing = null; baseDirty = true; } request(); }
     function eraseAt(x, y, p) {
       var rad = SIZES.eraser[sizeIx], hit = false;
       pages[p].strokes.forEach(function (st) {
         if (st._hidden) return;
+        if (opts.canErase && !opts.canErase(st)) return;
+        if (st.k !== "pen" && st.k !== "hl" && st.k !== "line") {
+          var bb = bbox(st), pad = rad + st.s;
+          if (x >= bb[0] - pad && x <= bb[2] + pad && y >= bb[1] - pad && y <= bb[3] + pad) { st._hidden = true; erasing.strokes.push(st); hit = true; }
+          return;
+        }
         var reach = rad + st.s / 2, pts = st.pts;
         for (var i = 0; i < pts.length; i++) {
           var a = pts[i], b = pts[i + 1] || a, dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
@@ -321,6 +425,7 @@
       if (pan && !pan.pinch) { view.tx += at.x - pan.x; view.ty += at.y - pan.y; pan.x = at.x; pan.y = at.y; clamp(); baseDirty = true; request(); return; }
       if ((live && live.id === e.pointerId) || erasing) { moveStroke(e); return; }
       if (tool === "eraser" && e.pointerType !== "touch") { hover = at; request(); }
+      if (tool === "laser" && e.pointerType === "mouse") { var hb = toBoard(at.x, at.y), hp = pageAt(hb.y); if (hp >= 0) laserAt(hp, hb.x, hb.y - pageTop(hp)); }
     });
     cv.addEventListener("pointerleave", function () { if (hover) { hover = null; request(); } });
     function up(e) {
@@ -346,7 +451,7 @@
       if (mod && k === "y") { e.preventDefault(); doRedo(); return; }
       if (mod || e.altKey) return;
       if (k === " ") { spaceDown = true; stage.classList.add("sb-panning"); e.preventDefault(); return; }
-      var map = { p: "pen", h: "hl", e: "eraser", l: "line" };
+      var map = LIVE ? { p: "pen", h: "hl", e: "eraser", l: "line", a: "arrow", r: "rect", o: "ellipse", t: "text", x: "laser" } : { p: "pen", h: "hl", e: "eraser", l: "line" };
       if (map[k]) { setTool(map[k]); e.preventDefault(); }
       else if (k === "+" || k === "=") zoomAt(1.25, cw / 2, ch / 2);
       else if (k === "-") zoomAt(1 / 1.25, cw / 2, ch / 2);
@@ -369,7 +474,7 @@
       return {
         v: 1, paper: paper, page: { w: W, h: H },
         pages: pages.map(function (pg) {
-          return { strokes: pg.strokes.map(function (st) { var flat = []; st.pts.forEach(function (q) { flat.push(q[0], q[1], Math.round(q[2] * 100) / 100); }); return { k: st.k, c: st.c, s: st.s, pr: st.pr ? 1 : 0, p: flat }; }) };
+          return { strokes: pg.strokes.map(function (st) { var flat = []; st.pts.forEach(function (q) { flat.push(q[0], q[1], Math.round(q[2] * 100) / 100); }); var o = { k: st.k, c: st.c, s: st.s, pr: st.pr ? 1 : 0, p: flat }; if (st.t) o.t = st.t; return o; }) };
         })
       };
     }
@@ -377,7 +482,7 @@
       if (!d || !Array.isArray(d.pages)) return;
       paper = d.paper || paper;
       pages = d.pages.map(function (pg) {
-        return { strokes: (pg.strokes || []).map(function (s) { var pts = []; for (var i = 0; i + 2 < s.p.length; i += 3) pts.push([s.p[i], s.p[i + 1], s.p[i + 2]]); return { k: s.k, c: s.c, s: s.s, pr: !!s.pr, pts: pts, _n: ++counter }; }) };
+        return { strokes: (pg.strokes || []).map(function (s) { var pts = []; for (var i = 0; i + 2 < s.p.length; i += 3) pts.push([s.p[i], s.p[i + 1], s.p[i + 2]]); return { id: s.id || newId(), by: s.by, k: s.k, c: s.c, s: s.s, pr: !!s.pr, pts: pts, t: s.t, _n: ++counter }; }) };
       });
       if (!pages.length) pages = [{ strokes: [] }];
       undo = []; redo = []; clamp(); baseDirty = true; paint(); request();
@@ -391,9 +496,76 @@
         return new Promise(function (res) { c.toBlob(res, "image/png"); });
       }));
     }
+    // ---------- text (live mode) ----------
+    function openText(p, x, y) {
+      commitText();
+      var ta = h("textarea", "sb-text"); ta.rows = 1; ta.setAttribute("aria-label", "Type text, then press Enter");
+      var fs = textSize(SIZES.line[sizeIx]);
+      ta.style.cssText = "position:absolute;z-index:3;min-width:160px;border:1.5px dashed " + color + ";background:rgba(255,255,255,.92);color:" + color +
+        ";font:500 " + fs * view.s + "px Figtree,system-ui,sans-serif;line-height:1.25;padding:0;resize:none;outline:none;left:" + (x * view.s + view.tx) + "px;top:" + ((pageTop(p) + y) * view.s + view.ty) + "px";
+      stage.appendChild(ta);
+      textBox = { ta: ta, p: p, x: x, y: y, s: SIZES.line[sizeIx], c: color };
+      ta.addEventListener("keydown", function (e) {
+        e.stopPropagation();
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); commitText(); }
+        else if (e.key === "Escape") { textBox = null; ta.remove(); }
+      });
+      ta.addEventListener("input", function () { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; });
+      ta.addEventListener("blur", function () { setTimeout(commitText, 0); });
+      setTimeout(function () { ta.focus(); }, 0);
+    }
+    function commitText() {
+      if (!textBox) return;
+      var tb = textBox; textBox = null;
+      var t = tb.ta.value.replace(/\s+$/, ""); tb.ta.remove();
+      if (!t) return;
+      act({ t: "add", p: tb.p, st: { id: newId(), by: opts.me, k: "text", c: tb.c, s: tb.s, pr: false, t: t.slice(0, 300), pts: [[r1(tb.x), r1(tb.y), 0.5]], _n: ++counter } });
+    }
+    // ---------- live mode: others' changes ----------
+    function load(list, n, pp) {
+      pages = []; for (var i = 0; i < Math.max(1, n); i++) pages.push({ strokes: [] });
+      paper = pp || paper;
+      (list || []).forEach(function (o) { if (pages[o.pg]) pages[o.pg].strokes.push(unser(o)); });
+      undo = []; redo = []; remoteLive = {}; clamp(); baseDirty = true; paint(); request();
+    }
+    function ensurePages(n) { var grew = false; while (pages.length < n) { pages.push({ strokes: [] }); grew = true; } return grew; }
+    function remote(op) {
+      if (op.t === "add") {
+        ensurePages(op.st.pg + 1);
+        var exists = pages[op.st.pg].strokes.some(function (x) { return x.id === op.st.id; });
+        if (!exists) pages[op.st.pg].strokes.push(unser(op.st));
+        if (remoteLive[op.st.by] && remoteLive[op.st.by].id === op.st.id) delete remoteLive[op.st.by];
+      } else if (op.t === "del") {
+        var gone = {}; op.ids.forEach(function (id) { gone[id] = 1; });
+        pages.forEach(function (pg) { pg.strokes = pg.strokes.filter(function (x) { return !gone[x.id]; }); });
+      } else if (op.t === "pages") {
+        ensurePages(op.pages);
+        if (wantPage) { wantPage = false; scrollToPage(pages.length - 1); }
+      } else if (op.t === "paper") { paper = op.to; }
+      else if (op.t === "live") {
+        if (op.st) { var st = unser(op.st); st._live = true; remoteLive[op.by] = { p: op.st.pg, st: st, id: op.st.id }; } else delete remoteLive[op.by];
+        request(); return;
+      } else if (op.t === "laser") { lasers[op.by] = { p: op.pg, x: op.x, y: op.y, t: Date.now() }; request(); return; }
+      clamp(); baseDirty = true; paint(); request();
+    }
+    function setReadOnly(on) {
+      readOnly = !!on; if (readOnly) { commitText(); if (live || erasing) cancelStroke(); tool = "hand"; } else if (tool === "hand") tool = "pen";
+      root.classList.toggle("sb-readonly", readOnly);
+      Object.keys(toolBtns).forEach(function (k) { if (k !== "hand") toolBtns[k].disabled = readOnly; });
+      [undoBtn, redoBtn, pageBtn].forEach(function (b) { b.disabled = readOnly; }); colorBtns.concat(sizeBtns).forEach(function (b) { b.disabled = readOnly; });
+      paint(); request();
+    }
+    function getView() { var c = toBoard(cw / 2, 0); return { cx: c.x, ty: c.y, z: view.zoom }; }
+    function setView(v) {
+      if (!v || !cw) return;
+      view.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, v.z)); view.s = fitScale() * view.zoom;
+      view.tx = cw / 2 - v.cx * view.s; view.ty = -v.ty * view.s; clamp(); baseDirty = true; request();
+    }
+
     if (opts.data) setData(opts.data);
     paint();
     return {
+      load: load, remote: remote, setReadOnly: setReadOnly, getView: getView, setView: setView,
       getData: getData, setData: setData, toImages: toImages,
       isEmpty: function () { return pages.every(function (p) { return !p.strokes.length; }); },
       setTool: setTool, undo: doUndo, redo: doRedo, focus: function () { root.focus({ preventScroll: true }); },

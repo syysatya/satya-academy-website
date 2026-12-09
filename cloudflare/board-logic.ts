@@ -1,0 +1,109 @@
+// Live class board: the rules for each message, kept free of Cloudflare APIs so tests can run them directly.
+// One board per class (class_sessions.id). The teacher and the class's students draw on it together.
+// Strokes are stored one per key; the meta holds paper, page count, lock, follow and the stroke counter.
+
+export const KINDS = ["pen", "hl", "line", "arrow", "rect", "ellipse", "text"] as const;
+export const PAPERS = ["grid", "lines", "blank"] as const;
+export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 300, pages: 60, ids: 500, message: 256 * 1024 };
+
+export interface BoardMeta { paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number }
+export interface View { cx: number; ty: number; z: number }
+export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string }
+export interface BoardTag { id: number; name: string; teacher: boolean; writable: boolean }
+export type Out = { to: "all" | "others" | "me"; msg: Record<string, unknown> };
+export interface Result { out: Out[]; put?: Stroke[]; del?: string[]; meta?: boolean }
+
+export const newMeta = (): BoardMeta => ({ paper: "grid", pages: 1, locked: false, follow: false, view: null, seq: 0 });
+const ID = /^[A-Za-z0-9_-]{6,40}$/;
+const num = (v: unknown, lo: number, hi: number) => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
+export const canDraw = (meta: BoardMeta, tag: BoardTag) => tag.writable && (tag.teacher || !meta.locked);
+
+// Checks a stroke sent by a browser and returns the stored shape, or null.
+export function cleanStroke(raw: unknown, meta: BoardMeta, by: number): Stroke | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.id !== "string" || !ID.test(r.id)) return null;
+  if (!num(r.pg, 0, meta.pages - 1) || !Number.isInteger(r.pg)) return null;
+  if (!(KINDS as readonly string[]).includes(String(r.k))) return null;
+  if (typeof r.c !== "string" || !/^#[0-9a-fA-F]{6}$/.test(r.c)) return null;
+  if (!num(r.s, 1, 60)) return null;
+  const f = r.f;
+  if (!Array.isArray(f) || f.length < 3 || f.length % 3 || f.length > BOARD_LIMITS.points || !f.every((x) => num(x, -5000, 50000))) return null;
+  const st: Stroke = { id: r.id, n: 0, by, pg: r.pg as number, k: String(r.k), c: r.c, s: r.s as number, pr: r.pr ? 1 : 0, f: f as number[] };
+  if (st.k === "text") {
+    const t = typeof r.t === "string" ? r.t.slice(0, BOARD_LIMITS.text) : "";
+    if (!t.trim()) return null;
+    st.t = t;
+  }
+  return st;
+}
+
+// Applies one message from one person. `strokes` is the live map of the board (changed in place).
+export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag: BoardTag, raw: string): Result {
+  if (raw.length > BOARD_LIMITS.message) return { out: [{ to: "me", msg: { t: "error", message: "That was too big to send." } }] };
+  let m: Record<string, unknown>;
+  try { m = JSON.parse(raw); } catch { return { out: [] }; }
+  const write = canDraw(meta, tag);
+  const no = (message: string): Result => ({ out: [{ to: "me", msg: { t: "error", message } }] });
+  switch (m.t) {
+    case "add": {
+      if (!write) return no(meta.locked ? "The teacher has locked the board." : "This board is read-only now.");
+      if (strokes.size >= BOARD_LIMITS.strokes) return no("This board is full. Ask the teacher to clear a page.");
+      const st = cleanStroke(m.st, meta, tag.id);
+      if (!st || strokes.has(st.id)) return { out: [] };
+      st.n = ++meta.seq;
+      strokes.set(st.id, st);
+      return { out: [{ to: "others", msg: { t: "add", st } }], put: [st], meta: true };
+    }
+    case "del": {
+      if (!write || !Array.isArray(m.ids)) return { out: [] };
+      const ids = (m.ids as unknown[]).slice(0, BOARD_LIMITS.ids).filter((id): id is string => typeof id === "string" && strokes.has(id)
+        && (tag.teacher || strokes.get(id)!.by === tag.id)); // students erase only their own ink
+      if (!ids.length) return { out: [] };
+      ids.forEach((id) => strokes.delete(id));
+      return { out: [{ to: "others", msg: { t: "del", ids } }], del: ids };
+    }
+    case "page": {
+      if (!write || meta.pages >= BOARD_LIMITS.pages) return { out: [] };
+      meta.pages++;
+      return { out: [{ to: "all", msg: { t: "pages", pages: meta.pages } }], meta: true };
+    }
+    case "live": case "laser": {
+      if (!write) return { out: [] };
+      return { out: [{ to: "others", msg: { ...m, by: tag.id } }] }; // drawing in progress and the laser pointer: passed on, not kept
+    }
+  }
+  if (!tag.teacher) return { out: [] };
+  // ---------- teacher only ----------
+  switch (m.t) {
+    case "paper":
+      if (!(PAPERS as readonly string[]).includes(String(m.to))) return { out: [] };
+      meta.paper = String(m.to);
+      return { out: [{ to: "others", msg: { t: "paper", to: meta.paper } }], meta: true };
+    case "clear": case "clearStudents": {
+      const pg = m.t === "clear" ? m.pg : null;
+      const ids = [...strokes.values()].filter((s) => (pg === null ? s.by !== tag.id : s.pg === pg)).map((s) => s.id);
+      ids.forEach((id) => strokes.delete(id));
+      return { out: [{ to: "all", msg: { t: "del", ids } }], del: ids };
+    }
+    case "lock":
+      meta.locked = !!m.on;
+      return { out: [{ to: "all", msg: { t: "lock", on: meta.locked } }], meta: true };
+    case "follow":
+      meta.follow = !!m.on;
+      if (!meta.follow) meta.view = null;
+      return { out: [{ to: "all", msg: { t: "follow", on: meta.follow, view: meta.view } }], meta: true };
+    case "view": {
+      const v = m.v as View | undefined;
+      if (!meta.follow || !v || !num(v.cx, -5000, 5000) || !num(v.ty, -5000, 100000) || !num(v.z, 0.1, 10)) return { out: [] };
+      meta.view = { cx: v.cx, ty: v.ty, z: v.z };
+      return { out: [{ to: "others", msg: { t: "view", v: meta.view } }] }; // kept in memory; saved with the next change
+    }
+  }
+  return { out: [] };
+}
+
+// Students may draw from 30 minutes before the class until 60 minutes after it; after that the board is read-only.
+export function studentWritable(startIso: string, endIso: string, status: string, now = Date.now()) {
+  return status === "confirmed" && now >= Date.parse(startIso) - 30 * 60000 && now <= Date.parse(endIso) + 60 * 60000;
+}

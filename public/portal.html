@@ -72,6 +72,12 @@ function joinBtn(c) {
   if (canJoin(c)) return `<a class="btn small" href="${esc(c.meetUrl)}" target="_blank" rel="noopener noreferrer">Join class ↗</a>`;
   return c.meetUrl && Date.parse(c.startAt) > Date.now() ? '<span class="muted" style="font-size:.85rem">Join opens 15 min before</span>' : "";
 }
+// The class board opens 30 minutes before class; afterwards students can look back at it (read-only).
+function boardBtn(c) {
+  const open = Date.now() >= Date.parse(c.startAt) - 30 * 60000 && Date.now() <= Date.parse(c.endAt) + 60 * 60000 && c.status !== "cancelled";
+  if (open) return `<a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Class board</a>`;
+  return c.hasBoard ? `<a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">View board</a>` : "";
+}
 function untilText(iso) {
   const min = Math.round((Date.parse(iso) - Date.now()) / 60000);
   if (min <= 0) return "now";
@@ -129,7 +135,7 @@ function classItem(c) {
   const editBtn = info && info.canEdit && !editing ? `<button class="btn small secondary" type="button" data-editc="${c.id}">Edit</button>` : "";
   const mkBtn = canMakeup(c) && !editing ? `<button class="btn small" type="button" data-mk="${c.id}">Book make-up</button>` : "";
   const mk = c.status === "cancelled" && makeupFor(c.id);
-  return `<div class="item"><div class="info"><strong>${esc(classWhen(c))}</strong><div class="muted">${esc(c.title)}${c.rescheduledFrom ? " · moved from " + esc(shortWhen(c.rescheduledFrom)) : ""}</div>${info && info.request ? requestNote(info.request) : ""}${mk ? bookingNote(mk) : ""}</div>${classChip(c)}${joinBtn(c)}${editBtn}${mkBtn}</div>${editing ? slotPanel(c) : ""}`;
+  return `<div class="item"><div class="info"><strong>${esc(classWhen(c))}</strong><div class="muted">${esc(c.title)}${c.rescheduledFrom ? " · moved from " + esc(shortWhen(c.rescheduledFrom)) : ""}</div>${info && info.request ? requestNote(info.request) : ""}${mk ? bookingNote(mk) : ""}</div>${classChip(c)}${joinBtn(c)}${boardBtn(c)}${editBtn}${mkBtn}</div>${editing ? slotPanel(c) : ""}`;
 }
 // mode: "move" (change an upcoming class), "makeup" (for a cancelled class) or "extra" (id = "extra").
 async function openEdit(id, mode = "move") {
@@ -296,7 +302,7 @@ function viewDashboard() {
   <div class="feature">${resume}
   <div class="card"><div class="ringwrap">${ring(p)}<div><p class="eyebrow">OVERALL PROGRESS</p><strong>${dl} of ${tl} lessons</strong><p class="muted" style="margin:0">across ${S.courses.length} course${S.courses.length === 1 ? "" : "s"}</p></div></div></div></div>
   ${S.classes.length ? (() => { const nc = nextClass(), cn = classCounts(); return `<div class="card"><p class="eyebrow">CLASSES</p>
-  ${nc ? `<div class="item" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px"><strong>Next class ${esc(untilText(nc.startAt))}</strong><div class="muted">${esc(classWhen(nc))}</div></div>${classChip(nc)}${joinBtn(nc)}</div>` : '<p class="muted">No upcoming classes scheduled.</p>'}
+  ${nc ? `<div class="item" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px"><strong>Next class ${esc(untilText(nc.startAt))}</strong><div class="muted">${esc(classWhen(nc))}</div></div>${classChip(nc)}${joinBtn(nc)}${boardBtn(nc)}</div>` : '<p class="muted">No upcoming classes scheduled.</p>'}
   <div class="stat3" style="margin-top:.6rem"><div><b>${cn.completed}</b><span>Completed</span></div><div><b>${cn.cancelled}</b><span>Cancelled</span></div><div><b>${cn.expired}</b><span>Missed</span></div></div>
   <div class="actions"><a class="btn secondary small" href="#/classes">See all classes</a></div></div>`; })() : ""}
   <div class="card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>

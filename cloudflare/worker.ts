@@ -8,6 +8,7 @@ import { handleReschedule } from "./reschedule";
 import { handleBank } from "./bank";
 import { handleFlags } from "./flags";
 import { handleQuiz } from "./quiz";
+import { handleClassBoard } from "./class-board";
 import { handleBookings } from "./bookings";
 import { handleBilling } from "./billing";
 import { handleReviews } from "./reviews";
@@ -16,12 +17,15 @@ import { teacherAlert, parentEmail } from "./notify";
 import { handleTrials } from "./trials";
 // The live study rooms for Math Tools. Cloudflare needs the room class exported from this file.
 export { ToolRoom } from "./rooms";
+// Live class boards: one shared whiteboard per class (cloudflare/class-board.ts).
+export { ClassBoard } from "./class-board";
 
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
   FILES: R2Bucket;
   ROOMS: DurableObjectNamespace; // live study rooms for Math Tools (cloudflare/rooms.ts)
+  BOARDS: DurableObjectNamespace; // live class boards (cloudflare/class-board.ts)
   TURNSTILE_SECRET: string;
   SETUP_TOKEN?: string;
   ALLOWED_ORIGIN?: string;
@@ -67,6 +71,9 @@ export default {
     // Student quiz builder: build, take, resume and review quizzes from the question bank (logged in).
     const quiz=await handleQuiz(request,env);
     if(quiz)return quiz;
+    // Live class board for the teacher and the students of a class.
+    const board=await handleClassBoard(request,env);
+    if(board)return board;
     // Curriculum planning and progress share the existing student/course records.
     const curriculum=await handleCurriculum(request,env);
     if(curriculum)return curriculum;
