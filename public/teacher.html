@@ -21,29 +21,44 @@
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
 <script>
-let tab = "students", openCourse = null, curriculumCourse = null, quizLesson = null, editLesson = null, quizReturn = "curriculum", lessonDraft = null, hwDraft = null;
+let tab = "home", openCourse = null, curriculumCourse = null, quizLesson = null, editLesson = null, quizReturn = "curriculum", lessonDraft = null, hwDraft = null;
 
 function setTab(name) { if (typeof leaveOk === "function" && !leaveOk()) return; tab = name; openCourse = null; curriculumCourse = null; quizLesson = null; editLesson = null; edKeys = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } if (typeof B !== "undefined") B.reset(); render(); }
+const ADMIN_TABS = [
+  { id: "students", icon: "👩‍🎓", label: "Students", group: "People", note: "Add students, passwords, progress" },
+  { id: "teachers", icon: "🧑‍🏫", label: "Teachers", group: "People", note: "Teacher accounts, pay, who teaches whom" },
+  { id: "trials", icon: "📥", label: "Trial requests", group: "People", note: "Free-trial forms from the website" },
+  { id: "classes", icon: "📅", label: "Classes", group: "Classes and teaching", note: "Calendar sync, attendance, requests" },
+  { id: "courses", icon: "📚", label: "Courses", group: "Classes and teaching", note: "Units, lessons, homework" },
+  { id: "curriculum", icon: "🗺️", label: "Curriculum", group: "Classes and teaching", note: "Topic plans and student progress" },
+  { id: "marking", icon: "✍️", label: "Homework to mark", group: "Classes and teaching", note: "Submissions waiting for marks" },
+  { id: "bank", icon: "🗃️", label: "Question bank", group: "Classes and teaching", note: "Questions, tags, flags" },
+  { id: "billing", icon: "💳", label: "Billing", group: "Money", note: "Rates, invoices, parent logins" },
+  { id: "news", icon: "📣", label: "Announcements", group: "Messages", note: "What's new for students and parents" },
+  { id: "reviews", icon: "⭐", label: "Reviews", group: "Messages", note: "Parent feedback and homepage reviews" },
+];
+function viewAdminHome(badge) {
+  const groups = [...new Set(ADMIN_TABS.map((t) => t.group))];
+  const card = (t) => `<button class="adm-card" type="button" data-go="${t.id}"><span class="ic" aria-hidden="true">${t.icon}</span><span><strong>${t.label}${badge[t.id] ? ` <span class="badge">${badge[t.id]}</span>` : ""}</strong><small>${t.note}</small></span><span class="ar" aria-hidden="true">→</span></button>`;
+  const link = (href, icon, label, note) => `<a class="adm-card" href="${href}"><span class="ic" aria-hidden="true">${icon}</span><span><strong>${label}</strong><small>${note}</small></span><span class="ar" aria-hidden="true">↗</span></a>`;
+  $("#view").innerHTML = groups.map((g) => `<h2 class="adm-h">${g}</h2><div class="adm-grid">${ADMIN_TABS.filter((t) => t.group === g).map(card).join("")}</div>`).join("") +
+    `<h2 class="adm-h">Shortcuts</h2><div class="adm-grid">${link("/teach", "🎓", "Teaching view", "Your classes, glimpses, loop, assignments")}${link("/quiz", "📝", "Quiz builder", "What students see")}${link("/tools/", "📈", "Math Tools", "Graphing calculator and visual tools")}${link("/", "🌐", "Website", "satyaacademy.org")}</div>`;
+  document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.go)));
+}
 async function render() {
   const main = $("#main");
   let pending = 0;
   try { pending = (await api("/api/admin/submissions")).submissions.length; } catch (e) { if (e.status === 401) return location.href = "/login"; }
   let newTrials = 0;
   try { newTrials = (await api("/api/admin/trials?count=1")).newCount || 0; } catch (e) { /* tab still opens */ }
-  main.innerHTML = `<div class="tabs" role="tablist">
-    <button role="tab" aria-selected="${tab === "students"}" data-tab="students">Students</button>
-    <button role="tab" aria-selected="${tab === "classes"}" data-tab="classes">Classes</button>
-    <button role="tab" aria-selected="${tab === "courses"}" data-tab="courses">Courses</button>
-    <button role="tab" aria-selected="${tab === "curriculum"}" data-tab="curriculum">Curriculum</button>
-    <button role="tab" aria-selected="${tab === "marking"}" data-tab="marking">Homework to mark${pending ? `<span class="badge">${pending}</span>` : ""}</button>
-    <button role="tab" aria-selected="${tab === "bank"}" data-tab="bank">Question bank</button>
-    <button role="tab" aria-selected="${tab === "billing"}" data-tab="billing">Billing</button>
-    <button role="tab" aria-selected="${tab === "reviews"}" data-tab="reviews">Reviews</button>
-    <button role="tab" aria-selected="${tab === "teachers"}" data-tab="teachers">Teachers</button>
-    <button role="tab" aria-selected="${tab === "news"}" data-tab="news">Announcements</button>
-    <button role="tab" aria-selected="${tab === "trials"}" data-tab="trials">Trial requests${newTrials ? `<span class="badge">${newTrials}</span>` : ""}</button></div><div id="view"></div>`;
+  // Admin console: a home grid of sections, and a slim icon bar to move between them.
+  const T = ADMIN_TABS, badge = { marking: pending, trials: newTrials };
+  main.innerHTML = `<nav class="adm-bar" role="tablist" aria-label="Admin sections">
+    <button role="tab" aria-selected="${tab === "home"}" data-tab="home"><span aria-hidden="true">🏠</span>Home</button>
+    ${T.map((t) => `<button role="tab" aria-selected="${tab === t.id}" data-tab="${t.id}"><span aria-hidden="true">${t.icon}</span>${t.label}${badge[t.id] ? `<span class="badge">${badge[t.id]}</span>` : ""}</button>`).join("")}</nav><div id="view"></div>`;
   main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
   edKeys = null;
+  if (tab === "home") return viewAdminHome(badge);
   if (quizLesson) await viewQuizEditor(quizLesson);
   else if (tab === "students") await viewStudents();
   else if (tab === "courses") await (editLesson ? viewLessonEditor(editLesson) : openCourse ? viewCourse(openCourse) : viewCourses());

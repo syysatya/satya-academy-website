@@ -9,6 +9,7 @@
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
 import { teacherAlert, istTime, SITE } from "./notify";
+import { asTeacherLoop } from "./teachers";
 import { classStatus, isoUtc, syncKeyOk } from "./classes";
 import { busyFresh, hasHours, heldBlocks, loadBusy, loadHours } from "./reschedule";
 import { type Block, freeSlots, SLOT_MS } from "./reschedule-slots";
@@ -38,6 +39,7 @@ export async function handleBookings(request: Request, env: Env): Promise<Respon
       if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
     }
     const user = await currentUser(request, env);
+    if (!isStudent && (!user || user.role !== "admin")) return await asTeacherLoop(request, env, p, method, "bookings", adminRoutes);
     if (!user) return fail("Please log in.", 401, "login_required");
     if (user.must_change_password === 1) return fail("Please set a new password first.", 403, "must_change_password");
     if (isStudent) return user.role === "student" ? await studentRoutes(request, env, user, p, method) : fail("Not found.", 404);
@@ -161,7 +163,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     ]);
     const held = await heldBlocks(db, null, null);
     return json({ bookings: list.results.map((r) => {
-      const out: Row = { ...shape(r), studentName: r.student_name };
+      const out: Row = { ...shape(r), studentName: r.student_name, userId: r.user_id };
       if (r.status === "pending") {
         const s = Date.parse(String(r.start_at)), e = Date.parse(String(r.end_at));
         out.conflict = overlapsAny(s, e, busy.blocks) || overlapsAny(s, e, held.filter((x) => !(x[0] === s && x[1] === e)));

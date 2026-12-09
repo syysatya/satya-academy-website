@@ -24,6 +24,7 @@ async function teacherSession(env: Env, t: Teacher, id: number) {
 export async function handleClassLog(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
   const mt = p.match(/^\/api\/teach\/glimpse\/(\d+)$/), mn = p.match(/^\/api\/classlog\/(\d+)\/notes$/);
+  if (p === "/api/teach/assign") return await assignRoutes(request, env, method);
   if (!mt && !mn) return null;
   if (method !== "GET") {
     const origin = request.headers.get("Origin");
@@ -164,4 +165,64 @@ async function assignQuiz(env: Env, t: Teacher, s: Row, form: FormData, skillIds
     await notifyStudents(env.DB, [st.user_id], "homework", "New homework quiz from " + t.display_name, `${r.count} questions on today's topics`, "/quiz#/q/" + r.id);
   }
   return made ? "" : "The glimpse is saved, but there are no quiz questions for these topics yet. Try other topics or Any difficulty.";
+}
+
+// Assignments: a teacher builds a quiz from the question bank for chosen students, with a due date.
+//   GET  /api/teach/assign   the teacher's students with their courses and topics, and quizzes assigned so far
+//   POST /api/teach/assign   { studentIds, courseId, skillIds, count, difficulty, dueDate, title }
+async function assignRoutes(request: Request, env: Env, method: string) {
+  if (method !== "GET") {
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== new URL(request.url).origin) return fail("Origin not allowed.", 403);
+  }
+  const t = await currentTeacher(request, env);
+  if (!t) return fail("Please log in.", 401, "login_required");
+  const db = env.DB;
+  const students = (await db.prepare(`SELECT DISTINCT u.id, u.display_name AS name FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id
+    JOIN users u ON u.id = st.user_id AND u.active = 1 WHERE ${TEACHES} ORDER BY u.display_name`).bind(t.id).all<{ id: number; name: string }>()).results;
+  const ids = students.map((s) => s.id);
+  if (method === "GET") {
+    if (!ids.length) return json({ students: [], courses: [], assigned: [] });
+    const marks = ids.map(() => "?").join(",");
+    const [enrol, skills, assigned] = await Promise.all([
+      db.prepare(`SELECT user_id AS userId, course_id AS courseId FROM enrollments WHERE user_id IN (${marks})`).bind(...ids).all<Row>(),
+      db.prepare(`SELECT c.id AS courseId, c.title AS course, k.id, k.title, COALESCE(u.title, '') AS unit FROM courses c
+        JOIN bank_skills k ON k.course_id = c.id LEFT JOIN course_units u ON u.id = k.unit_id
+        WHERE c.id IN (SELECT course_id FROM enrollments WHERE user_id IN (${marks}))
+          AND EXISTS (SELECT 1 FROM bank_questions q WHERE q.skill_id = k.id AND q.status = 'live' AND q.type = 'mcq')
+        ORDER BY c.title, COALESCE(u.position, 9999), k.position, k.id`).bind(...ids).all<Row>(),
+      db.prepare(`SELECT q.id, u.display_name AS student, q.title, q.status, q.score, q.max_score AS maxScore, q.due_date AS dueDate, q.created_at AS createdAt
+        FROM bank_quizzes q JOIN users u ON u.id = q.user_id WHERE json_extract(q.settings, '$.assignedById') = ? ORDER BY q.id DESC LIMIT 100`).bind(t.id).all<Row>(),
+    ]);
+    const courses: { id: number; title: string; skills: Row[] }[] = [];
+    for (const r of skills.results) {
+      let c = courses.find((x) => x.id === r.courseId);
+      if (!c) courses.push((c = { id: Number(r.courseId), title: String(r.course), skills: [] }));
+      c.skills.push({ id: r.id, title: r.title, unit: r.unit });
+    }
+    return json({ students: students.map((s) => ({ ...s, courses: enrol.results.filter((e) => e.userId === s.id).map((e) => e.courseId) })), courses, assigned: assigned.results });
+  }
+  if (method !== "POST") return fail("Not found.", 404);
+  const b = await request.json<Row>().catch(() => ({} as Row));
+  const chosen = (Array.isArray(b.studentIds) ? b.studentIds : []).map(Number).filter((id) => ids.includes(id));
+  if (!chosen.length) return fail("Choose at least one of your students.");
+  const course = await db.prepare("SELECT id, title FROM courses WHERE id = ?").bind(Number(b.courseId)).first<{ id: number; title: string }>();
+  if (!course) return fail("Choose a course.");
+  const skillIds = (Array.isArray(b.skillIds) ? b.skillIds : []).map(Number).filter(Number.isInteger).slice(0, 100);
+  if (!skillIds.length) return fail("Tick at least one topic.");
+  const due = typeof b.dueDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.dueDate) ? b.dueDate : "";
+  const n = Math.max(1, Math.min(40, Number(b.count) || 10));
+  const diff = ["easy", "medium", "hard"].includes(String(b.difficulty)) ? String(b.difficulty) : "any";
+  const title = text(b.title, 80) || `Assignment: ${course.title}`;
+  let made = 0, fewest = Infinity;
+  for (const uid of chosen) {
+    const r = await createQuiz(db, { userId: uid, courseId: course.id, courseTitle: course.title, skillIds, mcq: n, frq: 0, difficulty: diff, calculator: "any",
+      mode: "practice", minutes: 0, title, createdBy: null, extra: { assignedBy: t.display_name, assignedById: t.id } });
+    if ("error" in r) continue;
+    made++; fewest = Math.min(fewest, r.count);
+    if (due) await db.prepare("UPDATE bank_quizzes SET due_date = ? WHERE id = ?").bind(due, r.id).run();
+    await notifyStudents(db, [uid], "homework", "New assignment: " + title, `${r.count} questions${due ? " · due " + due : ""}`, "/quiz#/q/" + r.id);
+  }
+  if (!made) return fail("No quiz questions match those topics yet. Try other topics or Any difficulty.", 404);
+  return json({ ok: true, made, fewest: fewest === Infinity ? 0 : fewest }, 201);
 }
