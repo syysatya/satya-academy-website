@@ -68,12 +68,19 @@ function nextLine(c) {
   const st = studentTime(n);
   return `<p class="tc-next">Next class: ${dt(n.startAt)} · ${tm(n.startAt)}${st ? ` · Student: ${esc(st)}` : ""}</p>`;
 }
+// The student's time zone: from the class name first ("… 6 PM CST"), since that is what the student goes by,
+// otherwise the one the student's portal reported.
+const TZ_ABBR = { EST: "America/New_York", EDT: "America/New_York", ET: "America/New_York", CST: "America/Chicago", CDT: "America/Chicago", CT: "America/Chicago",
+  MST: "America/Denver", MDT: "America/Denver", MT: "America/Denver", PST: "America/Los_Angeles", PDT: "America/Los_Angeles", PT: "America/Los_Angeles",
+  AKST: "America/Anchorage", HST: "Pacific/Honolulu", GMT: "Europe/London", BST: "Europe/London", UK: "Europe/London", AEST: "Australia/Sydney",
+  AEDT: "Australia/Sydney", SGT: "Asia/Singapore", GST: "Asia/Dubai", IST: "Asia/Kolkata" };
 function studentTime(c) {
-  const tz = c.studentTz, mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  if (!tz || tz === mine) return "";
+  const m = /\b(EST|EDT|ET|CST|CDT|CT|MST|MDT|MT|PST|PDT|PT|AKST|HST|GMT|BST|UK|AEST|AEDT|SGT|GST|IST)\b/.exec(String(c.title || "") + " " + String(c.calendar || ""));
+  const tz = m ? TZ_ABBR[m[1]] : c.studentTz, label = m ? m[1] : String(c.studentTz || "").split("/").pop().replace(/_/g, " ");
+  if (!tz || tz === Intl.DateTimeFormat().resolvedOptions().timeZone) return "";
   try {
     const d = new Date(c.startAt), f = (o) => d.toLocaleString(undefined, Object.assign({ timeZone: tz }, o));
-    return `${f({ weekday: "short", day: "numeric", month: "short" })} · ${f({ hour: "numeric", minute: "2-digit" })} (${tz.split("/").pop().replace(/_/g, " ")})`;
+    return `${f({ weekday: "short", day: "numeric", month: "short" })} · ${f({ hour: "numeric", minute: "2-digit" })} ${label}`;
   } catch (e) { return ""; }
 }
 const initials = (n) => String(n || "?").split(/[\s,]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
