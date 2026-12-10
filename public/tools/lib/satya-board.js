@@ -594,10 +594,12 @@
       var k = tool === "hl" ? "hl" : SHAPES[tool] ? tool : "pen";
       var st = { id: newId(), by: opts.me, k: k, c: color, s: strokeSize(k === "hl" ? "hl" : k === "pen" ? "pen" : "line", sizeIx), pr: pr || e.pointerType === "pen", pts: [[r1(b.x), r1(ly), e.pointerType === "pen" ? e.pressure || 0.5 : 0.5]], _live: true, _n: ++counter };
       if (SHAPES[k]) st.pts.push(st.pts[0].slice());
-      var snap = geo.ruler && (k === "pen" || k === "hl" || k === "line") ? rulerSnap(b.x, b.y) : null;
+      var canSnap = k === "pen" || k === "hl" || k === "line", snapFn = null, snap = null;
+      if (canSnap && geo.ruler && (snap = rulerSnap(b.x, b.y))) snapFn = rulerSnap;
+      else if (canSnap && geo.protractor && (snap = armSnap(b.x, b.y))) snapFn = armSnap; // along the protractor's set angle
       if (snap) { st.k = "line"; st.s = strokeSize("line", sizeIx); st.pts = [[r1(snap.x), r1(snap.y - pageTop(p)), 0.5], [r1(snap.x), r1(snap.y - pageTop(p)), 0.5]]; }
       live = { p: p, st: st, id: e.pointerId };
-      if (snap) live.ruler = true;
+      if (snap) live.ruler = snapFn;
       request(); return true;
     }
     function moveStroke(e) {
@@ -607,7 +609,7 @@
         if (erasing) { erasing.at = at; eraseAt(b.x, ly, erasing.p); continue; }
         if (live.laser) { laserAt(live.p, b.x, ly); continue; }
         var pt = [r1(Math.max(0, Math.min(W, b.x))), r1(Math.max(0, Math.min(H, ly))), evs[i].pointerType === "pen" ? evs[i].pressure || 0.5 : 0.5];
-        if (live.ruler) { var sp = rulerSnap(b.x, b.y, true); live.st.pts[1] = [r1(sp.x), r1(sp.y - pageTop(live.p)), 0.5]; request(); continue; }
+        if (live.ruler) { var sp = live.ruler(b.x, b.y, true); live.st.pts[1] = [r1(sp.x), r1(sp.y - pageTop(live.p)), 0.5]; request(); continue; }
         if (SHAPES[live.st.k]) {
           if (e.shiftKey && live.st.k === "line") { var a0 = live.st.pts[0], dx = pt[0] - a0[0], dy = pt[1] - a0[1], ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4), len = Math.hypot(dx, dy); pt[0] = r1(a0[0] + len * Math.cos(ang)); pt[1] = r1(a0[1] + len * Math.sin(ang)); }
           if (e.shiftKey && (live.st.k === "rect" || live.st.k === "ellipse")) { var q0 = live.st.pts[0], side = Math.max(Math.abs(pt[0] - q0[0]), Math.abs(pt[1] - q0[1])); pt[0] = r1(q0[0] + side * Math.sign(pt[0] - q0[0] || 1)); pt[1] = r1(q0[1] + side * Math.sign(pt[1] - q0[1] || 1)); }
@@ -828,6 +830,14 @@
       if (!force && !(l.u >= -0.3 * CM && l.u <= R.len + 0.3 * CM && l.v > -0.7 * CM && l.v < 0.35 * CM)) return null;
       return world(R, Math.max(0, Math.min(R.len, l.u)), 0);
     }
+    // Lines started on the protractor's green arm follow it, from the centre outwards (past the edge too).
+    function armSnap(x, y, force) {
+      var P = geo.protractor; if (!P) return null;
+      var ta = -P.arm * Math.PI / 180, d = world(P, Math.cos(ta), Math.sin(ta)); d = { x: d.x - P.x, y: d.y - P.y };
+      var dx = x - P.x, dy = y - P.y, t = dx * d.x + dy * d.y, off = Math.abs(dx * d.y - dy * d.x);
+      if (!force && !(off < 0.3 * CM && t > 0.4 * CM && t < P.r - 0.6 * CM)) return null;
+      t = Math.max(0, t); return { x: P.x + d.x * t, y: P.y + d.y * t };
+    }
     function near(p, q, rad) { return Math.hypot(p.x - q.x, p.y - q.y) <= rad; }
     function geoDown(e, at) {
       if (readOnly) return false;
@@ -841,9 +851,11 @@
       }
       if (!hit && P) {
         var l = local(P, b.x, b.y), armEnd = world(P, P.r * Math.cos(-P.arm * Math.PI / 180), P.r * Math.sin(-P.arm * Math.PI / 180));
-        if (near(b, armEnd, grab)) hit = { k: "arm" };
+        var dot = 0.35 * CM / Math.min(1, view.s);
+        if (near(b, armEnd, dot)) hit = { k: "arm" };
         else if (near(b, world(P, P.r + 0.5 * CM, 0), grab)) hit = { k: "rotate", o: P, off: Math.atan2(b.y - P.y, b.x - P.x) - P.a };
-        else if (Math.hypot(l.u, l.v) <= P.r && l.v <= 0.2 * CM) hit = { k: "move", o: P, dx: b.x - P.x, dy: b.y - P.y };
+        // move it by its straight edge (the bottom strip); inside the half circle the pen writes and marks angles
+        else if (Math.abs(l.u) <= P.r && l.v <= 0.2 * CM && l.v >= -0.45 * CM && !armSnap(b.x, b.y)) hit = { k: "move", o: P, dx: b.x - P.x, dy: b.y - P.y };
       }
       if (!hit && R) {
         var lr = local(R, b.x, b.y);
