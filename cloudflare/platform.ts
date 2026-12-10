@@ -219,7 +219,7 @@ async function route(request: Request, env: Env, url: URL, p: string, method: st
         `SELECT 1 AS ok FROM lessons l JOIN enrollments e ON e.course_id = l.course_id AND e.user_id = ?1
            JOIN courses c ON c.id = l.course_id AND c.published = 1 WHERE l.file_key = ?2 AND l.published = 1
          UNION ALL SELECT 1 FROM assignments a JOIN enrollments e ON e.course_id = a.course_id AND e.user_id = ?1
-           JOIN courses c ON c.id = a.course_id AND c.published = 1 WHERE a.file_key = ?2
+           JOIN courses c ON c.id = a.course_id AND c.published = 1 WHERE a.file_key = ?2 AND (a.user_id IS NULL OR a.user_id = ?1)
          UNION ALL SELECT 1 FROM submissions s WHERE s.user_id = ?1 AND s.file_key = ?2 LIMIT 1`,
       ).bind(user.id, key).first();
       if (!allowed) return fail("File not found.", 404);
@@ -297,7 +297,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
       `SELECT c.id, c.title,
          (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.published = 1) AS lessonsTotal,
          (SELECT COUNT(*) FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id WHERE lp.user_id = ?1 AND l.course_id = c.id AND l.published = 1) AS lessonsDone,
-         (SELECT COUNT(*) FROM assignments a WHERE a.course_id = c.id) AS homeworkTotal,
+         (SELECT COUNT(*) FROM assignments a WHERE a.course_id = c.id AND (a.user_id IS NULL OR a.user_id = ?1)) AS homeworkTotal,
          (SELECT COUNT(*) FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.user_id = ?1 AND a.course_id = c.id) AS homeworkSubmitted,
          (SELECT COUNT(*) FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.user_id = ?1 AND a.course_id = c.id AND s.graded_at IS NOT NULL) AS homeworkGraded
        FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ?1 ORDER BY c.title`).bind(id).all();
@@ -460,7 +460,7 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
       `SELECT c.id, c.title, c.description, c.grade,
          (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.published = 1) AS lessonsTotal,
          (SELECT COUNT(*) FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id WHERE lp.user_id = ?1 AND l.course_id = c.id AND l.published = 1) AS lessonsDone,
-         (SELECT COUNT(*) FROM assignments a WHERE a.course_id = c.id) AS homeworkTotal,
+         (SELECT COUNT(*) FROM assignments a WHERE a.course_id = c.id AND (a.user_id IS NULL OR a.user_id = ?1)) AS homeworkTotal,
          (SELECT COUNT(*) FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.user_id = ?1 AND a.course_id = c.id) AS homeworkSubmitted
        FROM enrollments e JOIN courses c ON c.id = e.course_id AND c.published = 1 WHERE e.user_id = ?1 ORDER BY c.title`).bind(user.id).all();
     return json({ courses: results });
@@ -480,8 +480,8 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
         `SELECT a.id, a.title, a.instructions, a.file_key AS fileKey, a.file_name AS fileName, a.due_date AS dueDate, a.max_score AS maxScore,
                 s.text_answer AS answerText, s.file_name AS answerFileName, s.file_key AS answerFileKey, s.submitted_at AS submittedAt,
                 s.score, s.feedback, s.graded_at AS gradedAt
-           FROM assignments a LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = ?
-          WHERE a.course_id = ? ORDER BY a.id`).bind(user.id, id).all(),
+           FROM assignments a LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = ?1
+          WHERE a.course_id = ?2 AND (a.user_id IS NULL OR a.user_id = ?1) ORDER BY a.id`).bind(user.id, id).all(),
     ]);
     return json({ course, lessons: lessons.results, assignments: assignments.results });
   }
@@ -498,7 +498,7 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
   if (method === "POST" && (m = p.match(/^\/api\/student\/assignments\/(\d+)\/submit$/))) {
     const assignmentId = Number(m[1]);
     const ok = await db.prepare(
-      `SELECT 1 AS ok FROM assignments a JOIN enrollments e ON e.course_id = a.course_id AND e.user_id = ? JOIN courses c ON c.id = a.course_id AND c.published = 1 WHERE a.id = ?`).bind(user.id, assignmentId).first();
+      `SELECT 1 AS ok FROM assignments a JOIN enrollments e ON e.course_id = a.course_id AND e.user_id = ?1 JOIN courses c ON c.id = a.course_id AND c.published = 1 WHERE a.id = ?2 AND (a.user_id IS NULL OR a.user_id = ?1)`).bind(user.id, assignmentId).first();
     if (!ok) return fail("Homework not found.", 404);
     const existing = await db.prepare("SELECT file_key, graded_at FROM submissions WHERE assignment_id = ? AND user_id = ?").bind(assignmentId, user.id).first<{ file_key: string; graded_at: string | null }>();
     if (existing?.graded_at) return fail("This homework has already been marked, so it can't be changed.", 409);

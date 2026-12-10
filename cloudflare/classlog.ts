@@ -213,11 +213,14 @@ async function assignRoutes(request: Request, env: Env, method: string) {
   const due = typeof b.dueDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.dueDate) ? b.dueDate : "";
   const n = Math.max(1, Math.min(40, Number(b.count) || 10));
   const diff = ["easy", "medium", "hard"].includes(String(b.difficulty)) ? String(b.difficulty) : "any";
-  const title = text(b.title, 80) || `Assignment: ${course.title}`;
+  // Quiz, unit test or mid-term: tests can be timed; a mid-term uses the mid-term mode of the quiz builder.
+  const kind = ["unit_test", "midterm"].includes(String(b.kind)) ? String(b.kind) : "quiz";
+  const minutes = kind === "quiz" ? 0 : Math.max(0, Math.min(240, Math.round(Number(b.minutes) || 0)));
+  const title = text(b.title, 80) || `${kind === "unit_test" ? "Unit test" : kind === "midterm" ? "Mid-term test" : "Assignment"}: ${course.title}`;
   let made = 0, fewest = Infinity;
   for (const uid of chosen) {
     const r = await createQuiz(db, { userId: uid, courseId: course.id, courseTitle: course.title, skillIds, mcq: n, frq: 0, difficulty: diff, calculator: "any",
-      mode: "practice", minutes: 0, title, createdBy: null, extra: { assignedBy: t.display_name, assignedById: t.id } });
+      mode: kind === "midterm" ? "midterm" : "practice", minutes, title, createdBy: null, extra: { assignedBy: t.display_name, assignedById: t.id, testKind: kind } });
     if ("error" in r) continue;
     made++; fewest = Math.min(fewest, r.count);
     if (due) await db.prepare("UPDATE bank_quizzes SET due_date = ? WHERE id = ?").bind(due, r.id).run();
