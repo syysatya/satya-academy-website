@@ -234,6 +234,7 @@ export function meetLink(v: unknown): string {
 async function studentClasses(env: Env, userId: number): Promise<Response> {
   const now = Date.now(), nowIso = new Date(now).toISOString();
   const { results } = await env.DB.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, s.meet_url, a.mark, cs.name AS calendar_name,
+        COALESCE((SELECT t.display_name FROM teachers t WHERE t.id = cs.teacher_id), (SELECT t.display_name FROM teachers t WHERE t.user_id IS NOT NULL ORDER BY t.id LIMIT 1), '') AS teacher_name,
         EXISTS (SELECT 1 FROM class_boards b WHERE b.session_id = s.id) AS has_board
       FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
       JOIN class_sessions s ON s.calendar_id = st.calendar_id AND s.gcal_status <> 'removed' AND s.hidden = 0
@@ -258,7 +259,7 @@ async function studentClasses(env: Env, userId: number): Promise<Response> {
     const lg = logBy.get(Number(r.id));
     if (lg) c.log = { ...lg, skills: (lg.skillIds as number[]).map((id) => names.get(id)).filter(Boolean) };
     const joinable = r.gcal_status === "confirmed" && String(r.start_at) <= soon && String(r.end_at) > nowIso && r.meet_url;
-    const out = { ...c, hasBoard: r.has_board === 1 };
+    const out = { ...c, hasBoard: r.has_board === 1, teacher: String(r.teacher_name || "") };
     return joinable ? { ...out, meetUrl: r.meet_url } : out;
   });
   return json({ classes, lastSyncAt: await getSetting(env.DB, LAST_SYNC_SETTING), now: nowIso });
