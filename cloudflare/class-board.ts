@@ -12,6 +12,26 @@ type Row = Record<string, unknown>;
 const INIT_CHUNK = 400; // strokes per message when someone joins
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
+// Whiteboard study rooms (Math Tools → Whiteboard → Start a room): the room's code comes from tool_rooms (rooms.ts);
+// the host (and the admin) get the teacher's controls; everyone in the room draws. Board name "room-<code>".
+async function boardRoom(request: Request, env: Env, code: string, url: URL) {
+  try {
+    const user = await currentUser(request, env);
+    if (!user) return fail("Please log in to join the room.", 401, "login_required");
+    const row = await env.DB.prepare(`SELECT host_user_id FROM tool_rooms WHERE code = ? AND status = 'open' AND expires_at > datetime('now') AND tool_path = '/tools/geometry/whiteboard'`)
+      .bind(code).first<{ host_user_id: number }>();
+    if (!row) return fail("No open whiteboard room with that code.", 404, "no_room");
+    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return fail("Expected a live connection.", 426);
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
+    const tag: BoardTag = { id: user.id, name: user.display_name, teacher: user.role === "admin" || user.id === row.host_user_id, writable: true };
+    return env.BOARDS.get(env.BOARDS.idFromName("room-" + code)).fetch("https://board/ws?session=0", { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
+  } catch (error) {
+    console.error("Board room error", error);
+    return fail("Something went wrong. Please try again.", 500);
+  }
+}
+
 // Board pictures: any logged-in person (names are random and only appear on boards they can open).
 async function boardImage(request: Request, env: Env, name: string) {
   if (!(await currentUser(request, env)) && !(await currentTeacher(request, env))) return fail("Please log in.", 401);
@@ -32,6 +52,8 @@ async function sessionFor(env: Env, user: User, id: number) {
 
 export async function handleClassBoard(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url);
+  const room = url.pathname.match(/^\/api\/boardroom\/([A-Z0-9]{6})\/ws$/);
+  if (room) return await boardRoom(request, env, room[1], url);
   const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
   if (img) return await boardImage(request, env, img[1]);
   const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/image)?$/);

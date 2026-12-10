@@ -85,7 +85,10 @@
     rect: '<rect x="4" y="6" width="16" height="12" rx="1"/>',
     ellipse: '<ellipse cx="12" cy="12" rx="8" ry="6"/>',
     text: '<path d="M5 6V4h14v2"/><path d="M12 4v16M9 20h6"/>',
-    laser: '<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>'
+    laser: '<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',
+    ruler: '<rect x="2" y="8" width="20" height="8" rx="1" transform="rotate(-30 12 12)"/><path d="M7 9.5l1 1.7M10 7.8l1 1.7M13 6.1l1 1.7"/>',
+    protractor: '<path d="M3 17a9 9 0 0 1 18 0z"/><path d="M12 17l5-6"/>',
+    compass: '<circle cx="12" cy="4" r="1.6"/><path d="M11.2 5.4L6 20M12.8 5.4L18 20"/>'
   };
   function icon(name) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[name] + "</svg>"; }
   function h(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
@@ -98,6 +101,7 @@
     var W = (opts.page && opts.page.w) || 1000, H = (opts.page && opts.page.h) || 1414;
     var pages = [{ strokes: [] }], paper = opts.paper || "grid";
     var tool = "pen", color = opts.color || COLORS[0][0], sizeIx = 1;
+    var geo = {}, geoBtns = {}, geoDrag = null, CM = 40;
     var LIVE = !!opts.live, readOnly = false, remoteLive = {}, lasers = {}, lastView = "", textBox = null;
     var undo = [], redo = [];
     var view = { s: 1, tx: 0, ty: 0, zoom: 1 }, fitted = false;
@@ -125,6 +129,7 @@
     var TOOLS = [["pen", "Pen (P)"], ["hl", "Highlighter (H)"], ["eraser", "Eraser (E)"], ["line", "Straight line (L)"]];
     if (LIVE) TOOLS = TOOLS.concat([["arrow", "Arrow (A)"], ["rect", "Rectangle (R)"], ["ellipse", "Circle or ellipse (O)"], ["text", "Text (T)"], ["laser", "Laser pointer (X)"]]);
     TOOLS.push(["hand", "Move the page (hold Space)"]);
+    var GEO_ON = opts.geometry !== false && (LIVE || opts.geometry);
     TOOLS.forEach(function (t) {
       var b = btn(t[0], t[1], function () { setTool(t[0]); }); b.setAttribute("aria-pressed", "false"); toolBtns[t[0]] = b; bar.appendChild(b);
     });
@@ -150,6 +155,12 @@
     paperSel.addEventListener("change", function () {
       if (LIVE) { paper = paperSel.value; send({ t: "paper", to: paper }); changed(); } else act({ t: "paper", from: paper, to: paperSel.value });
     });
+    if (GEO_ON) {
+      bar.appendChild(h("span", "sb-sep"));
+      [["ruler", "Ruler: draw along its edge"], ["protractor", "Protractor: measure angles"], ["compass", "Compass: draw circles and arcs"]].forEach(function (g) {
+        var b = btn(g[0], g[1], function () { toggleGeo(g[0]); }); geoBtns[g[0]] = b; bar.appendChild(b);
+      });
+    }
     var pageBtn = btn("page", "Add a page", function () {
       if (LIVE) { wantPage = true; send({ t: "page" }); return; } // the page appears when the board confirms it
       act({ t: "page", at: pages.length }); scrollToPage(pages.length - 1);
@@ -344,6 +355,7 @@
         ctx.fillStyle = "#e61e1e"; ctx.beginPath(); ctx.arc(sx, sy, 6, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
       });
       if (again) request();
+      drawGeo();
       if (opts.onView) { var v = getView(), key = v.cx.toFixed(0) + "," + v.ty.toFixed(0) + "," + v.z.toFixed(2); if (key !== lastView) { lastView = key; try { opts.onView(v); } catch (e) { /* page code */ } } }
       var ring = (erasing && erasing.at) || (tool === "eraser" && hover);
       if (ring) {
@@ -401,7 +413,10 @@
       var k = tool === "hl" ? "hl" : SHAPES[tool] ? tool : "pen";
       var st = { id: newId(), by: opts.me, k: k, c: color, s: strokeSize(k === "hl" ? "hl" : k === "pen" ? "pen" : "line", sizeIx), pr: pr || e.pointerType === "pen", pts: [[r1(b.x), r1(ly), e.pointerType === "pen" ? e.pressure || 0.5 : 0.5]], _live: true, _n: ++counter };
       if (SHAPES[k]) st.pts.push(st.pts[0].slice());
+      var snap = geo.ruler && (k === "pen" || k === "hl" || k === "line") ? rulerSnap(b.x, b.y) : null;
+      if (snap) { st.k = "line"; st.s = strokeSize("line", sizeIx); st.pts = [[r1(snap.x), r1(snap.y - pageTop(p)), 0.5], [r1(snap.x), r1(snap.y - pageTop(p)), 0.5]]; }
       live = { p: p, st: st, id: e.pointerId };
+      if (snap) live.ruler = true;
       request(); return true;
     }
     function moveStroke(e) {
@@ -411,6 +426,7 @@
         if (erasing) { erasing.at = at; eraseAt(b.x, ly, erasing.p); continue; }
         if (live.laser) { laserAt(live.p, b.x, ly); continue; }
         var pt = [r1(Math.max(0, Math.min(W, b.x))), r1(Math.max(0, Math.min(H, ly))), evs[i].pointerType === "pen" ? evs[i].pressure || 0.5 : 0.5];
+        if (live.ruler) { var sp = rulerSnap(b.x, b.y, true); live.st.pts[1] = [r1(sp.x), r1(sp.y - pageTop(live.p)), 0.5]; request(); continue; }
         if (SHAPES[live.st.k]) {
           if (e.shiftKey && live.st.k === "line") { var a0 = live.st.pts[0], dx = pt[0] - a0[0], dy = pt[1] - a0[1], ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4), len = Math.hypot(dx, dy); pt[0] = r1(a0[0] + len * Math.cos(ang)); pt[1] = r1(a0[1] + len * Math.sin(ang)); }
           if (e.shiftKey && (live.st.k === "rect" || live.st.k === "ellipse")) { var q0 = live.st.pts[0], side = Math.max(Math.abs(pt[0] - q0[0]), Math.abs(pt[1] - q0[1])); pt[0] = r1(q0[0] + side * Math.sign(pt[0] - q0[0] || 1)); pt[1] = r1(q0[1] + side * Math.sign(pt[1] - q0[1] || 1)); }
@@ -501,6 +517,7 @@
       var wantsPan = tool === "hand" || spaceDown || e.button === 1 || e.button === 2;
       if (wantsPan) { e.preventDefault(); pan = { x: at.x, y: at.y }; cv.setPointerCapture(e.pointerId); stage.classList.add("sb-panning"); return; }
       if (e.button !== 0 && e.pointerType === "mouse") return;
+      if (geoDown(e, at)) { cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
       if (startStroke(e, at)) { cv.setPointerCapture(e.pointerId); e.preventDefault(); }
     });
     cv.addEventListener("pointermove", function (e) {
@@ -515,6 +532,7 @@
           pan.d = d; pan.mx = mx; pan.my = my; return;
         }
       }
+      if (geoDrag && geoDrag.id === e.pointerId) { geoMove(at); return; }
       if (pan && !pan.pinch) { view.tx += at.x - pan.x; view.ty += at.y - pan.y; pan.x = at.x; pan.y = at.y; clamp(); baseDirty = true; request(); return; }
       if ((live && live.id === e.pointerId) || erasing) { moveStroke(e); return; }
       if (tool === "eraser" && e.pointerType !== "touch") { hover = at; request(); }
@@ -524,6 +542,7 @@
     function up(e) {
       if (e.pointerType === "touch") { delete touches[e.pointerId]; if (pan && pan.pinch) { if (!Object.keys(touches).length) pan = null; return; } }
       if (pan) { pan = null; stage.classList.remove("sb-panning"); return; }
+      if (geoDrag) { geoUp(); return; }
       endStroke();
     }
     cv.addEventListener("pointerup", up);
@@ -589,6 +608,125 @@
         return new Promise(function (res) { c.toBlob(res, "image/png"); });
       }));
     }
+    // ---------- geometry instruments: ruler, protractor, compass ----------
+    // They float over the page in board units (CM = 40 units). Lines drawn near the ruler's edge snap to it;
+    // the compass draws arcs as ordinary ink, so they sync and erase like any other stroke.
+    function centerView() { var c = toBoard(cw / 2, ch / 2); return { x: c.x, y: c.y }; }
+    function toggleGeo(k) {
+      if (geo[k]) delete geo[k];
+      else {
+        var c = centerView();
+        if (k === "ruler") geo.ruler = { x: c.x - 7.5 * CM, y: c.y - CM, a: 0, len: 15 * CM, w: 1.6 * CM };
+        if (k === "protractor") geo.protractor = { x: c.x, y: c.y + 2 * CM, a: 0, r: 4.5 * CM, arm: 60 };
+        if (k === "compass") geo.compass = { x: c.x, y: c.y, r: 4 * CM, ang: 0 };
+      }
+      if (geoBtns[k]) geoBtns[k].setAttribute("aria-pressed", String(!!geo[k]));
+      request();
+    }
+    function local(o, x, y) { var dx = x - o.x, dy = y - o.y, c = Math.cos(o.a || 0), sn = Math.sin(o.a || 0); return { u: dx * c + dy * sn, v: -dx * sn + dy * c }; }
+    function world(o, u, v) { var c = Math.cos(o.a || 0), sn = Math.sin(o.a || 0); return { x: o.x + u * c - v * sn, y: o.y + u * sn + v * c }; }
+    function rulerSnap(x, y, force) { // the drawing edge is the ruler's top side (v = 0)
+      var R = geo.ruler; if (!R) return null;
+      var l = local(R, x, y);
+      if (!force && !(l.u >= -0.3 * CM && l.u <= R.len + 0.3 * CM && l.v > -0.7 * CM && l.v < 0.35 * CM)) return null;
+      return world(R, Math.max(0, Math.min(R.len, l.u)), 0);
+    }
+    function near(p, q, rad) { return Math.hypot(p.x - q.x, p.y - q.y) <= rad; }
+    function geoDown(e, at) {
+      if (readOnly) return false;
+      var b = toBoard(at.x, at.y), hit = null, grab = 0.55 * CM / Math.min(1, view.s);
+      var C = geo.compass, P = geo.protractor, R = geo.ruler;
+      if (C) {
+        var pen = { x: C.x + C.r * Math.cos(C.ang), y: C.y + C.r * Math.sin(C.ang) }, mid = { x: (C.x + pen.x) / 2, y: (C.y + pen.y) / 2 };
+        if (near(b, pen, grab)) hit = { k: "arc", start: C.ang, last: C.ang, total: 0 };
+        else if (near(b, mid, grab)) hit = { k: "radius" };
+        else if (near(b, C, grab)) hit = { k: "move", o: C, dx: b.x - C.x, dy: b.y - C.y };
+      }
+      if (!hit && P) {
+        var l = local(P, b.x, b.y), armEnd = world(P, P.r * Math.cos(-P.arm * Math.PI / 180), P.r * Math.sin(-P.arm * Math.PI / 180));
+        if (near(b, armEnd, grab)) hit = { k: "arm" };
+        else if (near(b, world(P, P.r + 0.5 * CM, 0), grab)) hit = { k: "rotate", o: P, off: Math.atan2(b.y - P.y, b.x - P.x) - P.a };
+        else if (Math.hypot(l.u, l.v) <= P.r && l.v <= 0.2 * CM) hit = { k: "move", o: P, dx: b.x - P.x, dy: b.y - P.y };
+      }
+      if (!hit && R) {
+        var lr = local(R, b.x, b.y);
+        if (lr.u >= 0 && lr.u <= R.len && lr.v >= 0.35 * CM && lr.v <= R.w) {
+          var cx = world(R, R.len / 2, R.w / 2);
+          hit = lr.u > R.len - 1.2 * CM ? { k: "rotate", o: R, cx: cx, off: Math.atan2(b.y - cx.y, b.x - cx.x) - R.a } : { k: "move", o: R, dx: b.x - R.x, dy: b.y - R.y };
+        }
+      }
+      if (!hit) return false;
+      hit.id = e.pointerId; if (hit.k === "arc") hit.pts = [[pen.x, pen.y]];
+      geoDrag = hit; return true;
+    }
+    function geoMove(at) {
+      var b = toBoard(at.x, at.y), g = geoDrag, C = geo.compass, P = geo.protractor;
+      if (g.k === "move") { g.o.x = b.x - g.dx; g.o.y = b.y - g.dy; }
+      else if (g.k === "rotate") {
+        var c = g.cx || g.o, ang = Math.atan2(b.y - c.y, b.x - c.x) - g.off, snapA = Math.round(ang / (Math.PI / 12)) * (Math.PI / 12);
+        if (Math.abs(ang - snapA) < 0.03) ang = snapA; // gentle snap to every 15 degrees
+        if (g.cx) { var keep = world(g.o, g.o.len / 2, g.o.w / 2); g.o.a = ang; var now = world(g.o, g.o.len / 2, g.o.w / 2); g.o.x += keep.x - now.x; g.o.y += keep.y - now.y; } else g.o.a = ang;
+      } else if (g.k === "arm") { var l = local(P, b.x, b.y), d = -Math.atan2(l.v, l.u) * 180 / Math.PI; P.arm = Math.max(0, Math.min(180, Math.round(d))); }
+      else if (g.k === "radius") { C.r = Math.max(0.3 * CM, Math.round(2 * Math.hypot(b.x - C.x, b.y - C.y) / (CM / 10)) * (CM / 10)); C.ang = Math.atan2(b.y - C.y, b.x - C.x); }
+      else if (g.k === "arc") {
+        var a = Math.atan2(b.y - C.y, b.x - C.x), da = a - g.last; da = Math.atan2(Math.sin(da), Math.cos(da));
+        var steps = Math.max(1, Math.ceil(Math.abs(da) / 0.05));
+        for (var i = 1; i <= steps; i++) { var t = g.last + (da * i) / steps; g.pts.push([C.x + C.r * Math.cos(t), C.y + C.r * Math.sin(t)]); }
+        g.last += da; g.total += da; C.ang = g.last;
+      }
+      request();
+    }
+    function geoUp() {
+      var g = geoDrag; geoDrag = null;
+      if (g && g.k === "arc" && g.pts.length > 2 && Math.abs(g.total) > 0.02) {
+        var p = pageAt(geo.compass.y); if (p < 0) p = Math.max(0, Math.min(pages.length - 1, currentPage()));
+        var top = pageTop(p);
+        act({ t: "add", p: p, st: { id: newId(), by: opts.me, k: "pen", c: color, s: strokeSize("line", sizeIx), pr: false, _n: ++counter,
+          pts: g.pts.map(function (q) { return [r1(q[0]), r1(q[1] - top), 0.5]; }) } });
+      }
+      request();
+    }
+    function drawGeo() {
+      if (!geo.ruler && !geo.protractor && !geo.compass) return;
+      var c = ctx; c.save(); c.setTransform(view.s * dpr, 0, 0, view.s * dpr, view.tx * dpr, view.ty * dpr);
+      c.font = "600 11px Figtree, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      var R = geo.ruler;
+      if (R) {
+        c.save(); c.translate(R.x, R.y); c.rotate(R.a);
+        c.fillStyle = "rgba(214,232,182,.78)"; c.strokeStyle = "#6b8a3a"; c.lineWidth = 1.2; c.fillRect(0, 0, R.len, R.w); c.strokeRect(0, 0, R.len, R.w);
+        c.strokeStyle = "#2f3d1c"; c.fillStyle = "#2f3d1c";
+        for (var mm = 0; mm <= R.len / CM * 10; mm++) { var x = mm * CM / 10, hgt = mm % 10 === 0 ? 0.55 * CM : mm % 5 === 0 ? 0.38 * CM : 0.22 * CM; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, hgt); c.stroke(); if (mm % 10 === 0 && mm) c.fillText(String(mm / 10), x, 0.8 * CM); }
+        c.fillStyle = "rgba(47,61,28,.55)"; c.fillText("↻", R.len - 0.6 * CM, R.w - 0.45 * CM); c.restore();
+      }
+      var P = geo.protractor;
+      if (P) {
+        c.save(); c.translate(P.x, P.y); c.rotate(P.a);
+        c.fillStyle = "rgba(205,214,250,.6)"; c.strokeStyle = "#5560b8"; c.lineWidth = 1.2;
+        c.beginPath(); c.moveTo(-P.r, 0); c.arc(0, 0, P.r, Math.PI, 2 * Math.PI); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = "#2d346e"; c.strokeStyle = "#2d346e";
+        for (var d = 0; d <= 180; d++) { var t = -d * Math.PI / 180, l1 = d % 10 === 0 ? 0.5 * CM : d % 5 === 0 ? 0.32 * CM : 0.18 * CM; c.beginPath(); c.moveTo(P.r * Math.cos(t), P.r * Math.sin(t)); c.lineTo((P.r - l1) * Math.cos(t), (P.r - l1) * Math.sin(t)); c.stroke(); if (d % 30 === 0) c.fillText(String(d), (P.r - 0.85 * CM) * Math.cos(t), (P.r - 0.85 * CM) * Math.sin(t)); }
+        var ta = -P.arm * Math.PI / 180;
+        c.strokeStyle = "#1a8a3a"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(P.r * Math.cos(ta), P.r * Math.sin(ta)); c.moveTo(0, 0); c.lineTo(P.r, 0); c.stroke();
+        c.beginPath(); c.arc(0, 0, 0.9 * CM, ta, 0); c.stroke();
+        c.fillStyle = "#1a8a3a"; c.beginPath(); c.arc(P.r * Math.cos(ta), P.r * Math.sin(ta), 6, 0, 7); c.fill();
+        c.font = "700 14px Figtree, system-ui, sans-serif"; c.fillText(P.arm + "°", 1.5 * CM * Math.cos(ta / 2), 1.5 * CM * Math.sin(ta / 2));
+        c.fillStyle = "#5560b8"; c.beginPath(); c.arc(P.r + 0.5 * CM, 0, 7, 0, 7); c.fill(); c.fillStyle = "#fff"; c.font = "700 10px sans-serif"; c.fillText("↻", P.r + 0.5 * CM, 0);
+        c.restore();
+      }
+      var C = geo.compass;
+      if (C) {
+        var px = C.x + C.r * Math.cos(C.ang), py = C.y + C.r * Math.sin(C.ang);
+        if (geoDrag && geoDrag.k === "arc") { c.strokeStyle = color; c.lineWidth = strokeSize("line", sizeIx); c.beginPath(); geoDrag.pts.forEach(function (q, i) { if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.stroke(); }
+        c.setLineDash([6, 6]); c.strokeStyle = "rgba(120,60,180,.35)"; c.lineWidth = 1; c.beginPath(); c.arc(C.x, C.y, C.r, 0, 7); c.stroke(); c.setLineDash([]);
+        c.strokeStyle = "#7d8592"; c.lineWidth = 6; c.lineCap = "round"; c.beginPath(); c.moveTo(C.x, C.y); c.lineTo(px, py); c.stroke();
+        c.fillStyle = "#c62828"; c.beginPath(); c.arc(C.x, C.y, 7, 0, 7); c.fill();
+        c.fillStyle = "#1a8a3a"; c.beginPath(); c.arc(px, py, 8, 0, 7); c.fill();
+        c.fillStyle = "#3a6fd8"; c.beginPath(); c.arc((C.x + px) / 2, (C.y + py) / 2, 6, 0, 7); c.fill();
+        c.fillStyle = "#111"; c.font = "700 13px Figtree, system-ui, sans-serif"; c.fillText((C.r / CM).toFixed(1) + " cm", (C.x + px) / 2 + 14 * Math.sin(C.ang) + 22, (C.y + py) / 2 - 14 * Math.cos(C.ang));
+      }
+      c.restore();
+    }
+
     // ---------- text (live mode) ----------
     function openText(p, x, y) {
       commitText();

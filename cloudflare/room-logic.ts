@@ -7,6 +7,7 @@
 export const ROOM_TOOLS: Record<string, string> = {
   "/tools/functions/graphing-calculator": "Graphing Calculator",
   "/tools/differential-equations/slope-fields": "Slope Fields and Euler’s Method",
+  "/tools/geometry/whiteboard": "Whiteboard", // live two-way board: class-board.ts /api/boardroom/<code>/ws
 };
 
 export const LIMITS = {

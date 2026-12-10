@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Whiteboard | Satya Academy</title>
+<meta name="description" content="A free online math whiteboard with a ruler, protractor and compass, smart shapes, and study rooms to draw together live.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
+<link rel="stylesheet" href="/tools/lib/satya-board.css">
+<style>
+html,body{height:100%}body{margin:0;display:flex;flex-direction:column;background:#eef3fa;font-family:Figtree,system-ui,sans-serif}
+.wb-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.5rem max(2vw,12px);background:#fff;border-bottom:1px solid #d5dde9}
+.wb-head h1{font-size:1.1rem;margin:0}.wb-grow{flex:1}
+.wb-btn{border:1px solid #c9d6ea;background:#fff;color:#0f47a1;border-radius:999px;padding:.4rem .85rem;font:600 14px Figtree,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.wb-btn.main{background:#1f5fd1;color:#fff;border-color:transparent}.wb-btn[aria-pressed="true"]{background:#0f47a1;color:#fff}
+.wb-code{font:700 1rem ui-monospace,Consolas,monospace;letter-spacing:.12em;padding:.3rem .6rem;border-radius:8px;background:#e9f0ff;color:#0f47a1}
+.wb-join input{width:7.5em;text-transform:uppercase;font:600 14px ui-monospace,Consolas,monospace;padding:.38rem .5rem;border:1px solid #c9d6ea;border-radius:8px}
+.wb-people span{font-size:.8rem;padding:.15rem .5rem;border-radius:999px;background:#eef2f8;margin-right:.25rem}
+.wb-note{padding:.35rem 1rem;font-size:.9rem;background:#fff4d6;color:#7a5200;text-align:center}.wb-note[hidden]{display:none}
+#board{flex:1;min-height:0;margin:.5rem;}
+.wb-hint{font-size:.8rem;color:#5b6b85}
+</style>
+</head>
+<body>
+<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
+<header class="wb-head">
+  <h1>Whiteboard</h1>
+  <span class="wb-hint" id="hint">Ruler, protractor and compass in the toolbar. Hold the pen still to snap a shape.</span>
+  <span class="wb-grow"></span>
+  <span id="solo"><button class="wb-btn main" type="button" id="start">Start a room</button>
+    <span class="wb-join"><input id="code" maxlength="6" placeholder="Room code" aria-label="Room code"> <button class="wb-btn" type="button" id="join">Join</button></span>
+    <button class="wb-btn" type="button" id="png">Save picture</button></span>
+  <span id="inroom" hidden>Room <span class="wb-code" id="roomcode"></span> <span class="wb-people" id="people"></span>
+    <button class="wb-btn" type="button" id="lock" hidden aria-pressed="false">🔒 Lock others</button>
+    <button class="wb-btn" type="button" id="leave">Leave</button></span>
+</header>
+<div class="wb-note" id="note" hidden></div>
+<div id="board"></div>
+<script src="/tools/lib/vendor/perfect-freehand/perfect-freehand.min.js"></script>
+<script src="/tools/lib/satya-board.js"></script>
+<script src="/tools.js" defer></script>
+<script>
+// Whiteboard: on your own it saves in this browser; in a study room (?room=CODE) everyone draws together live
+// (rooms: /api/rooms to start one, /api/boardroom/<code>/ws for the board itself).
+(function () {
+  var $ = function (s) { return document.querySelector(s); }, KEY = "sa-whiteboard.v1";
+  var code = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  function note(t) { $("#note").hidden = !t; $("#note").textContent = t || ""; }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  async function api(path, body) {
+    var r = await fetch(path, body ? { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { credentials: "same-origin" });
+    var d = {}; try { d = await r.json(); } catch (e) { /* not JSON */ }
+    if (!r.ok) { var err = new Error(d.error || "Something went wrong. Please try again."); err.status = r.status; err.data = d; throw err; }
+    return d;
+  }
+  function loginFirst() { location.href = "/login?next=" + encodeURIComponent(location.pathname + (code ? "?room=" + code : "")); }
+
+  $("#start").addEventListener("click", async function () {
+    try {
+      var d; try { d = await api("/api/rooms", { tool: "/tools/geometry/whiteboard" }); }
+      catch (e) { if (e.status === 409 && e.data && e.data.room && confirm("You already have a room open (" + e.data.room.code + "). Start a new one instead?")) d = await api("/api/rooms", { tool: "/tools/geometry/whiteboard", replace: true }); else throw e; }
+      location.href = location.pathname + "?room=" + d.room.code;
+    } catch (e) { if (e.status === 401) return loginFirst(); note(e.message); }
+  });
+  $("#join").addEventListener("click", function () { var c = $("#code").value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (c.length === 6) location.href = location.pathname + "?room=" + c; else note("A room code has 6 letters and numbers."); });
+  $("#code").addEventListener("keydown", function (e) { if (e.key === "Enter") $("#join").click(); });
+  $("#png").addEventListener("click", async function () {
+    var blobs = await board.toImages(); blobs.forEach(function (b, i) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "whiteboard-" + (i + 1) + ".png"; a.click(); });
+  });
+
+  var board;
+  if (!code) { // on your own: kept in this browser
+    var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { /* none */ }
+    var t = 0;
+    board = SatyaBoard.create($("#board"), { geometry: true, data: saved, onChange: function () { clearTimeout(t); t = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(board.getData())); } catch (e) { note("This board is too big to save in the browser."); } }, 500); } });
+    return;
+  }
+
+  // ---------- in a room ----------
+  $("#solo").hidden = true; $("#inroom").hidden = false; $("#roomcode").textContent = code; $("#hint").textContent = "Share the code: others open Math Tools → Whiteboard and join with it.";
+  $("#leave").addEventListener("click", function () { location.href = location.pathname; });
+  var S = { ws: null, ready: false, buf: [], meta: null, me: null, locked: false, tries: 0 };
+  function sendMsg(m) { if (S.ws && S.ws.readyState === 1 && S.ready) S.ws.send(JSON.stringify(m)); }
+  function throttle(fn, ms) { var last = 0, tm = 0, a; return function () { a = arguments; var now = Date.now(); if (now - last >= ms) { last = now; fn.apply(null, a); } else if (!tm) tm = setTimeout(function () { tm = 0; last = Date.now(); fn.apply(null, a); }, ms - (now - last)); }; }
+  (async function () {
+    try { await api("/api/rooms/" + code); }
+    catch (e) { if (e.status === 401) return loginFirst(); note(e.message); return; }
+    board = SatyaBoard.create($("#board"), { live: true, geometry: true, me: 0, teacher: false,
+      onOp: sendMsg, onLive: throttle(function (d) { sendMsg({ t: "live", st: d ? d.st : null }); }, 80), onLaser: throttle(function (p) { sendMsg({ t: "laser", pg: p.pg, x: p.x, y: p.y }); }, 50) });
+    board.setReadOnly(true);
+    $("#lock").addEventListener("click", function () { sendMsg({ t: "lock", on: !S.locked }); });
+    connect();
+  })();
+  function access() {
+    var can = S.me && (S.me.teacher || !S.locked);
+    board.setReadOnly(!can);
+    $("#lock").setAttribute("aria-pressed", String(S.locked));
+    note(!S.me ? "" : !S.me.teacher && S.locked ? "The host has paused drawing." : "");
+  }
+  function connect() {
+    var ws = new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + "/api/boardroom/" + code + "/ws");
+    S.ws = ws; S.ready = false; S.buf = [];
+    ws.onmessage = function (ev) {
+      var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.t === "init") { S.meta = m; S.me = m.me; S.locked = m.locked; $("#lock").hidden = !m.me.teacher; }
+      else if (m.t === "strokes") S.buf = S.buf.concat(m.strokes);
+      else if (m.t === "ready") { board.load(S.buf, S.meta.pages, S.meta.paper); S.buf = []; S.ready = true; S.tries = 0; access(); }
+      else if (["add", "del", "pages", "paper", "live", "laser"].indexOf(m.t) >= 0) board.remote(m);
+      else if (m.t === "lock") { S.locked = m.on; access(); }
+      else if (m.t === "people") $("#people").innerHTML = m.people.map(function (p) { return "<span>" + (p.teacher ? "★ " : "") + esc(p.name) + "</span>"; }).join("");
+      else if (m.t === "error") note(m.message);
+    };
+    ws.onclose = function () { S.ready = false; board.setReadOnly(true); note("Reconnecting…"); setTimeout(connect, Math.min(15000, 1000 * Math.pow(2, S.tries++))); };
+  }
+})();
+</script>
+</body>
+</html>
