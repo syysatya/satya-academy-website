@@ -159,6 +159,54 @@ function viewStudents() {
     $("#st-n").textContent = `Showing ${n} student${n === 1 ? "" : "s"}`; });
 }
 
+// ---------- Course plan and areas to focus (student page) ----------
+const thisMonth = () => new Date().toISOString().slice(0, 7);
+const addMonths = (m, n) => { const [y, mo] = m.split("-").map(Number), d = new Date(Date.UTC(y, mo - 1 + n, 1)); return d.toISOString().slice(0, 7); };
+const monthName = (m) => (m ? new Date(m + "-01T00:00").toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "");
+function focusBox(d) {
+  const low = d.homework.filter((h) => h.score != null && h.score / h.maxScore < 0.6);
+  if (!d.focus.length && !low.length) return '<div class="card"><p class="muted" style="margin:0">Nothing stands out yet. Topics show here when the student gets under 70% of quiz questions right (at least 3 answers), or scores under 60% on homework.</p></div>';
+  return `<div class="card tc-list">${d.focus.map((f) => `<div class="row"><span style="flex:1"><strong>${esc(f.title)}</strong> <span class="muted">· ${esc(f.course)}</span></span><span class="chip ${f.right / f.n < 0.5 ? "bad" : "warn"}">${f.right}/${f.n} right · ${pct(f.right, f.n)}</span></div>`).join("")}
+    ${low.map((h) => `<div class="row"><span style="flex:1"><strong>${esc(h.title)}</strong> <span class="muted">· homework</span></span><span class="chip bad">${h.score}/${h.maxScore}</span></div>`).join("")}</div>`;
+}
+function drawPlans(d, id) {
+  const covered = new Set(d.classes.flatMap((c) => (c.log && c.log.skillIds) || []));
+  const box = $("#plans"); if (!box || !d.enrolled.length) return;
+  box.innerHTML = d.enrolled.map((c) => `<form class="card" data-course="${c.id}" novalidate></form>`).join("");
+  d.enrolled.forEach((c) => {
+    const form = box.querySelector(`form[data-course="${c.id}"]`), units = d.units.filter((u) => u.courseId === c.id);
+    const saved = d.plans.find((p) => p.courseId === c.id);
+    let plan = saved ? { units: units.map((u) => Object.assign({ unitId: u.id, include: true, month: "", done: false }, saved.units.find((x) => x.unitId === u.id) || {})), extras: saved.extras.slice() } : null;
+    const status = (u, cov, tot) => { const m = u.month, now = thisMonth();
+      if (u.done || (tot && cov === tot)) return '<span class="chip ok">Done</span>';
+      if (m && m < now) return '<span class="chip bad">Behind</span>';
+      if (m === now) return '<span class="chip warn">This month</span>';
+      return cov ? '<span class="chip">Started</span>' : '<span class="chip">Planned</span>'; };
+    const draw = () => {
+      if (!plan) { form.innerHTML = `<h3 style="margin-top:0">${esc(c.title)}</h3><p class="muted">No plan for this student yet.</p>
+        ${units.length ? '<button class="btn small" type="button" data-start>Start from the course plan</button>' : '<p class="muted">This course has no units yet.</p>'} <button class="btn secondary small" type="button" data-blank>Start empty (own topics)</button>`;
+        const go = (fromCourse) => { const m0 = thisMonth(); plan = { units: units.map((u, i) => ({ unitId: u.id, include: fromCourse, month: fromCourse ? addMonths(m0, i) : "", done: false })), extras: [] }; draw(); };
+        const st = form.querySelector("[data-start]"); if (st) st.onclick = () => go(true); form.querySelector("[data-blank]").onclick = () => go(false); return; }
+      const rows = plan.units.map((u, i) => { const un = units.find((x) => x.id === u.unitId) || { title: "?", skills: [] }, tot = un.skills.length, cov = un.skills.filter((k) => covered.has(k)).length;
+        return `<tr ${u.include ? "" : 'style="opacity:.45"'}><td><input type="checkbox" data-i="${i}" data-f="include" ${u.include ? "checked" : ""} aria-label="Include"></td><td>${esc(un.title)}</td>
+          <td>${tot ? `${cov}/${tot} topics` : "—"}</td><td><input type="month" data-i="${i}" data-f="month" value="${u.month}" style="width:150px"></td>
+          <td><input type="checkbox" data-i="${i}" data-f="done" ${u.done ? "checked" : ""} aria-label="Done"></td><td>${u.include ? status(u, cov, tot) : ""}</td></tr>`; }).join("");
+      const ex = plan.extras.map((x, i) => `<tr><td></td><td><input data-x="${i}" data-f="title" value="${esc(x.title)}" maxlength="200"></td><td><span class="muted">own topic</span></td>
+          <td><input type="month" data-x="${i}" data-f="month" value="${x.month}" style="width:150px"></td><td><input type="checkbox" data-x="${i}" data-f="done" ${x.done ? "checked" : ""} aria-label="Done"></td>
+          <td>${status(x, 0, 0)} <button class="btn secondary small" type="button" data-rm="${i}" aria-label="Remove">×</button></td></tr>`).join("");
+      form.innerHTML = `<h3 style="margin-top:0">${esc(c.title)}</h3><div class="tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Use</th><th>Unit / topic</th><th>Covered in class</th><th>Target month</th><th>Done</th><th>Status</th></tr></thead><tbody>${rows}${ex}</tbody></table></div>
+        <div class="actions"><button class="btn secondary small" type="button" data-add>＋ Add a topic (e.g. school homework, revision)</button><button class="btn small" type="submit">Save plan</button></div>`;
+      form.querySelectorAll("[data-i]").forEach((el) => el.onchange = () => { const u = plan.units[+el.dataset.i]; u[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value; draw(); });
+      form.querySelectorAll("[data-x]").forEach((el) => el.onchange = () => { const x = plan.extras[+el.dataset.x]; x[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value; if (el.dataset.f !== "title") draw(); });
+      form.querySelectorAll("[data-rm]").forEach((el) => el.onclick = () => { plan.extras.splice(+el.dataset.rm, 1); draw(); });
+      form.querySelector("[data-add]").onclick = () => { plan.extras.push({ title: "", month: thisMonth(), done: false }); draw(); form.querySelector(`[data-x="${plan.extras.length - 1}"][data-f="title"]`).focus(); };
+    };
+    form.onsubmit = async (e) => { e.preventDefault();
+      try { await api(`/api/teach/students/${id}/plan`, { json: { courseId: c.id, units: plan.units, extras: plan.extras.filter((x) => x.title.trim()) } }); toast("Plan saved."); }
+      catch (err) { toast(err.message, true); } };
+    draw();
+  });
+}
 // ---------- One student ----------
 const GOAL_TYPES = { sat: "SAT score improvement", ap: "Prepare for AP", school: "Improve school marks", concepts: "Understand concepts", homework: "School homework help" };
 const GOAL_STATUS = { on_track: ["On track", "ok"], at_risk: ["At risk", "warn"], achieved: ["Achieved", "ok"] };
@@ -225,6 +273,8 @@ async function viewStudent(id) {
       <div><b>${hwAvg == null ? "—" : Math.round(hwAvg * 100) + "%"}</b><span>Average homework mark</span></div>
       <div><b>${qAvg == null ? "—" : Math.round(qAvg * 100) + "%"}</b><span>Average quiz score (${qDone.length})</span></div>
       <div><b>${tests.length ? pct(tests[0].score, tests[0].max) : "—"}</b><span>Latest test</span></div></div>
+    <div class="sectionhead"><h2>Course plan</h2></div><div id="plans">${d.enrolled.length ? "" : '<div class="card"><p class="muted" style="margin:0">Add the student to a course first (admin dashboard → Courses).</p></div>'}</div>
+    <div class="sectionhead"><h2>Areas to focus</h2></div>${focusBox(d)}
     <div class="sectionhead"><h2>Tests</h2></div>${table(["Date", "Test", "Score"], tests.map((x) => `<tr><td>${x.when ? dt(x.when) : ""}</td><td>${esc(x.name)}</td><td>${x.score}${x.max != null ? " / " + x.max + " · " + pct(x.score, x.max) : ""}</td></tr>`), "No test scores yet. Add them in a glimpse (kind: Test) or give a mid-term from the Quiz builder.")}
     <div class="sectionhead"><h2>PTM discussions</h2></div>${ptms.length ? ptms.map((c) => `<div class="card"><strong>${dt(c.startAt)}</strong><p class="pre" style="margin:.4rem 0 0">${esc(c.log.summary || "")}</p>${c.log.privateNote ? `<p class="muted pre" style="margin:.4rem 0 0">Private: ${esc(c.log.privateNote)}</p>` : ""}</div>`).join("") : '<div class="card"><p class="muted" style="margin:0">No PTMs yet. Mark a class as PTM in its glimpse.</p></div>'}
     <div class="sectionhead"><h2>Completed classes <span class="chip">${done.length}</span></h2></div>${table(["Date", "Class", "Topics", "Homework given", "Links"], d.classes.map(classRow), "No past classes yet.")}
@@ -235,7 +285,8 @@ async function viewStudent(id) {
         <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:end"><label>Mark (out of ${h.maxScore})<input name="score" type="number" min="0" max="${h.maxScore}" value="${h.score ?? ""}" style="width:110px" required></label>
         <label style="flex:1 1 260px">Feedback<input name="feedback" maxlength="3000" value="${esc(h.feedback || "")}"></label><button class="btn small" type="submit">Save mark</button></div></form></td></tr>` : ""}`), "No homework in this student's courses yet.")}
     <div class="sectionhead"><h2>Quizzes</h2></div>${table(["Quiz", "Course", "Type", "Score"], d.quizzes.map((q) => `<tr><td>${esc(q.title || "Quiz")}${q.assigned ? ' <span class="chip">Assigned</span>' : ""}</td><td>${esc(q.course)}</td><td>${q.testKind === "unit_test" ? "Unit test" : q.mode === "midterm" ? "Mid-term" : q.assigned ? "Quiz" : "Practice"}</td><td>${q.status === "submitted" ? `${q.score}/${q.maxScore} · ${pct(q.score, q.maxScore)}` : '<span class="muted">Not finished</span>'}</td></tr>`), "No quizzes yet.")}
-    <p class="muted" style="margin-top:1rem">Coming next: the course plan and areas to focus.</p>`;
+`;
+  drawPlans(d, id);
   document.querySelectorAll("[data-mark]").forEach((b) => b.addEventListener("click", () => { const r = $("#mk-" + b.dataset.mark); r.hidden = !r.hidden; }));
   document.querySelectorAll("form.mk").forEach((f) => f.addEventListener("submit", async (e) => {
     e.preventDefault();

@@ -3,6 +3,7 @@
 //   POST /api/teach/students/<userId>/goal   save the primary goal (JSON)
 //   POST /api/teach/students/<userId>/mark       { assignmentId, score, feedback }
 //   GET  /api/teach/students/<userId>/file/<assignmentId>?f=answer|sheet   the student's answer file or the worksheet
+//   POST /api/teach/students/<userId>/plan       { courseId, units: [{ unitId, include, month, done }], extras: [{ title, month, done }] }
 //   POST /api/teach/students/<userId>/homework   homework for this student only (form: courseId, title, instructions, dueDate, maxScore, file)
 import type { Env } from "./worker";
 import { shapeLog } from "./classlog";
@@ -37,6 +38,17 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     if (!Number.isInteger(score) || score < 0 || score > max) return fail(`Score must be a whole number from 0 to ${max}.`);
     await env.DB.prepare("UPDATE submissions SET score = ?, feedback = ?, graded_at = datetime('now') WHERE id = ?").bind(score, text(b.feedback, 3000), r.subId).run();
     await notifyStudents(env.DB, [userId], "homework", `Homework marked: ${r.title}`, `${score}/${max}`, "/portal#/homework");
+    return json({ ok: true });
+  }
+  if (action === "plan") {
+    if (method !== "POST") return fail("Not found.", 404);
+    const b = await readJson(request), courseId = Number(b.courseId), mon = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}$/.test(v) ? v : "");
+    if (!(await env.DB.prepare("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ?").bind(userId, courseId).first())) return fail("Choose one of the student's courses.");
+    const units = (Array.isArray(b.units) ? b.units : []).slice(0, 200).map((u: Row) => ({ unitId: Number(u.unitId) || 0, include: u.include !== false, month: mon(u.month), done: u.done === true }));
+    const extras = (Array.isArray(b.extras) ? b.extras : []).slice(0, 100).map((x: Row) => ({ title: text(x.title, 200), month: mon(x.month), done: x.done === true })).filter((x: Row) => x.title);
+    await env.DB.prepare(`INSERT INTO student_plans (user_id, course_id, units, extras, updated_by, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'))
+      ON CONFLICT (user_id, course_id) DO UPDATE SET units = ?3, extras = ?4, updated_by = ?5, updated_at = datetime('now')`)
+      .bind(userId, courseId, JSON.stringify(units), JSON.stringify(extras), t.id).run();
     return json({ ok: true });
   }
   if (action === "homework") {
@@ -97,6 +109,16 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     env.DB.prepare("SELECT title FROM courses ORDER BY title").all<Row>(),
     env.DB.prepare("SELECT c.id, c.title FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? ORDER BY c.title").bind(userId).all<Row>(),
   ]);
+  // Course plans: the units and topics of each of the student's courses (the course's own plan), and this student's version.
+  const [units, plans, focus] = await Promise.all([
+    env.DB.prepare(`SELECT u.course_id AS courseId, u.id, u.title, (SELECT json_group_array(k.id) FROM bank_skills k WHERE k.unit_id = u.id) AS skills
+      FROM course_units u WHERE u.course_id IN (SELECT course_id FROM enrollments WHERE user_id = ?) ORDER BY u.course_id, u.position, u.id`).bind(userId).all<Row>(),
+    env.DB.prepare("SELECT course_id AS courseId, units, extras, updated_at AS updatedAt FROM student_plans WHERE user_id = ?").bind(userId).all<Row>().catch(() => ({ results: [] as Row[] })),
+    // Areas to focus: topics answered correctly less than 70% of the time (at least 3 answers in the last 120 days).
+    env.DB.prepare(`SELECT k.id, k.title, c.title AS course, COUNT(*) AS n, SUM(a.is_correct) AS right FROM bank_answers a JOIN bank_questions q ON q.id = a.question_id
+      JOIN bank_skills k ON k.id = q.skill_id JOIN courses c ON c.id = k.course_id WHERE a.user_id = ? AND a.created_at >= datetime('now', '-120 days')
+      GROUP BY k.id HAVING COUNT(*) >= 3 AND SUM(a.is_correct) * 1.0 / COUNT(*) < 0.7 ORDER BY SUM(a.is_correct) * 1.0 / COUNT(*), COUNT(*) DESC LIMIT 10`).bind(userId).all<Row>(),
+  ]);
   if (!student) return fail("Not found.", 404);
   // Topic names for the glimpses.
   const logs = classes.results.map((r) => (r.session_id ? shapeLog(r, true) : null));
@@ -107,6 +129,9 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   }
   return json({
     student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results,
+    units: units.results.map((u) => ({ ...u, skills: JSON.parse(String(u.skills || "[]")) })),
+    plans: plans.results.map((p) => ({ courseId: p.courseId, units: JSON.parse(String(p.units)), extras: JSON.parse(String(p.extras)), updatedAt: p.updatedAt })),
+    focus: focus.results.map((f) => ({ ...f, n: Number(f.n), right: Number(f.right) })),
     goal: goalRow ? { goalType: goalRow.goal_type, courseName: goalRow.course_name, curriculum: goalRow.curriculum, target: goalRow.target, targetDate: goalRow.target_date,
       status: goalRow.status, parentNote: goalRow.parent_note, updatedAt: goalRow.updated_at } : null,
     classes: classes.results.map((r, i) => {
