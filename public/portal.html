@@ -5,7 +5,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="/app.css"></head>
+<link rel="stylesheet" href="/app.css"><style>
+.uc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-bottom:1rem}
+.uc-card{display:flex;flex-direction:column;gap:.55rem;padding:1rem;border:1.5px solid var(--btn);border-radius:14px;background:var(--surface)}
+.uc-card h3{margin:0 0 .2rem;font-size:1rem;color:var(--link)}
+.uc-row{display:flex;align-items:center;gap:.6rem;font-size:.9rem}.uc-row img{border-radius:8px}
+.uc-card .btn{margin-top:auto;justify-content:center;text-align:center}.uc-card .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+</style></head>
 <body>
 <header class="topbar">
   <a class="brand" href="#/dashboard"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
@@ -188,6 +194,22 @@ function bindEdit() {
   });
   const panel = $("#rs-panel"); if (panel && !panel.dataset.seen) { panel.scrollIntoView({ block: "nearest" }); panel.dataset.seen = "1"; }
 }
+// The next three classes as cards (like MeritHub): class, teacher, date and time in the student's own time zone, Join.
+function upcomingCards() {
+  const list = S.classes.filter((c) => c.status === "live" || c.status === "upcoming").slice(0, 3);
+  if (!list.length) return "";
+  const card = (c) => {
+    const s = new Date(c.startAt), when = `${s.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · ${s.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
+    const join = canJoin(c) ? `<a class="btn" href="${esc(c.meetUrl)}" target="_blank" rel="noopener noreferrer">Join class ↗</a>`
+      : `<span class="btn" aria-disabled="true" title="Join opens 15 minutes before class">Join class</span>`;
+    return `<article class="uc-card"><h3>${esc(c.title || "Class")}</h3>
+      <div class="uc-row"><img src="/apple-touch-icon.png" alt="" width="34" height="34"><span>${esc(c.teacher || "Satya Academy")}</span></div>
+      <div class="uc-row muted">📅 ${esc(when)}</div>
+      <div class="uc-row muted">${c.status === "live" ? '<span class="chip ok">Happening now</span>' : "⏱ Starts " + esc(untilText(c.startAt))}</div>
+      ${join}</article>`;
+  };
+  return `<div class="sectionhead"><h2>Upcoming classes</h2><a href="#/classes">All classes →</a></div><div class="uc-grid">${list.map(card).join("")}</div>`;
+}
 function nextClass() { return S.classes.find((c) => c.status === "live") || S.classes.find((c) => c.status === "upcoming"); }
 function classCounts() { const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0, later: 0 }; S.classes.forEach((c) => { const t = classTab(c); if (t === "upcoming" || t === "later" || inSelMonth(c)) n[t]++; }); n.schedule = S.classes.filter((c) => c.status !== "cancelled").length; return n; }
 // The chosen month (default: this month), in the student's own time zone. Past tabs follow it.
@@ -311,8 +333,9 @@ function viewDashboard() {
   $("#main").innerHTML = `<div class="greet"><div><h1>${greeting()}, ${esc(first)}</h1><p>Here is how your learning is going.</p></div></div>
   <div class="feature">${resume}
   <div class="card"><div class="ringwrap">${ring(p)}<div><p class="eyebrow">OVERALL PROGRESS</p><strong>${dl} of ${tl} lessons</strong><p class="muted" style="margin:0">across ${S.courses.length} course${S.courses.length === 1 ? "" : "s"}</p></div></div></div></div>
+  ${upcomingCards()}
   ${S.classes.length ? (() => { const nc = nextClass(), cn = classCounts(); return `<div class="card"><p class="eyebrow">CLASSES</p>
-  ${nc ? `<div class="item" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px"><strong>Next class ${esc(untilText(nc.startAt))}</strong><div class="muted">${esc(classWhen(nc))}</div></div>${classChip(nc)}${joinBtn(nc)}${boardBtn(nc)}</div>` : '<p class="muted">No upcoming classes scheduled.</p>'}
+  ${nc ? "" : '<p class="muted">No upcoming classes scheduled.</p>'}
   <div class="stat3" style="margin-top:.6rem"><div><b>${cn.completed}</b><span>Completed</span></div><div><b>${cn.cancelled}</b><span>Cancelled</span></div><div><b>${cn.expired}</b><span>Missed</span></div></div>
   <div class="actions"><a class="btn secondary small" href="#/classes">See all classes</a></div></div>`; })() : ""}
   <div class="card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>
