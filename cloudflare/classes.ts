@@ -2,6 +2,7 @@
 // A small Google Apps Script in the teacher's Google account sends the classes here every 15 minutes
 // (/api/calendar-sync/*, protected by a sync key). The teacher links each calendar to a student, and marks no-shows.
 // Students see Upcoming, Completed, Cancelled and Expired (no-show) classes in the portal.
+import { prepFor } from "./class-prep";
 import type { Env } from "./worker";
 import { shapeLog } from "./classlog";
 import { currentUser, fail, int, json, readJson, text } from "./platform";
@@ -262,6 +263,9 @@ async function studentClasses(env: Env, userId: number): Promise<Response> {
     const out = { ...c, hasBoard: r.has_board === 1, teacher: String(r.teacher_name || "") };
     return joinable ? { ...out, meetUrl: r.meet_url } : out;
   });
+  // What the student shared for upcoming classes.
+  const up = (classes as Row[]).filter((c) => String(c.endAt) > nowIso).map((c) => Number(c.id)), prep = await prepFor(env.DB, up, userId);
+  for (const c of classes as Row[]) { const p = prep.get(Number(c.id)); if (p) c.prep = { note: p.note, files: p.files }; }
   return json({ classes, lastSyncAt: await getSetting(env.DB, LAST_SYNC_SETTING), now: nowIso });
 }
 

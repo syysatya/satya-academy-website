@@ -353,7 +353,7 @@ function card(c) {
   return `<article class="tc-card ${c.status === "live" ? "live" : ""}">
     <div><p class="tc-time">${tm(c.startAt)}</p><div class="tc-sub">${dt(c.startAt)} · ${c.status === "live" ? "Happening now" : "Upcoming"}${c.classNo ? " · Class " + c.classNo : ""}${c.classNo && c.classNo % 10 === 0 ? ' <span class="chip warn">PTM due</span>' : ""}</div></div>
     <div class="tc-who"><div class="tc-av" aria-hidden="true">${esc(initials(c.students))}</div><div><strong>${esc(c.students || "No student linked")}</strong><div class="tc-sub" style="font-weight:500">${esc(c.calendar)}</div></div></div>
-    <div class="tc-sec"><h3>Prepare</h3>${c.planNext ? `<p style="margin:0 0 .4rem;font-size:.9rem">📘 This class: <strong>${esc(c.planNext)}</strong></p>` : ""}<div class="row">
+    <div class="tc-sec"><h3>Prepare</h3>${c.prep ? `<div style="margin:0 0 .5rem;padding:.45rem .6rem;border-radius:10px;background:var(--warn-bg);font-size:.88rem">📎 Student shared${c.prep.files ? ` ${c.prep.files} file${c.prep.files === 1 ? "" : "s"} (Student files on the class board)` : ""}${c.prep.notes.map((n) => `<div class="pre">${esc(n)}</div>`).join("")}</div>` : ""}${c.planNext ? `<p style="margin:0 0 .4rem;font-size:.9rem">📘 This class: <strong>${esc(c.planNext)}</strong></p>` : ""}<div class="row">
       ${prev ? `<span class="muted" style="font-size:.85rem">Last class ${dt(prev.startAt)}</span>${prev.hasBoard ? `<a class="btn secondary small" href="/class-board?c=${prev.id}" target="_blank" rel="noopener">Last board ↗</a>` : ""}` : '<span class="muted" style="font-size:.85rem">First class in the last 30 days</span>'}
     </div></div>
     <div class="tc-sec"><h3>Teach</h3><div class="row">
@@ -401,7 +401,8 @@ function pendingStrip() {
   return `<h2 style="margin:1.2rem 0 .2rem">My pending actions</h2><div class="tc-pend">
     <a href="#/glimpse" class="${late ? "warn" : ""}"><b>${due.length}</b>Glimpse${late ? ` · ${late} overdue` : ""}</a>
     <a href="#/loop" class="${pendingLoop().length ? "warn" : ""}"><b>${S.loop ? pendingLoop().length : "…"}</b>Class requests</a>
-    <a href="#/tomark" class="${(S.toMark || []).length ? "warn" : ""}"><b>${(S.toMark || []).length}</b>Homework to mark</a></div>`;
+    <a href="#/tomark" class="${(S.toMark || []).length ? "warn" : ""}"><b>${(S.toMark || []).length}</b>Homework to mark</a>
+    ${S.classes.filter((c) => c.prep).length ? `<a href="#/" class="warn"><b>${S.classes.filter((c) => c.prep).length}</b>Student notes for upcoming classes</a>` : ""}</div>`;
 }
 function viewGlimpseList() {
   const due = dueGlimpses().slice().reverse(), done = S.classes.filter((c) => c.hasLog).slice().reverse().slice(0, 20);

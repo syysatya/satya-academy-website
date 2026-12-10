@@ -1,4 +1,5 @@
 import { homeworkReminders } from "./notifications";
+import { handleClassPrep } from "./class-prep";
 import { handlePlatform } from "./platform";
 import { handlePractice } from "./practice";
 import { handleCurriculum } from "./curriculum";
@@ -86,6 +87,8 @@ export default {
     // Notifications for students and parents, and admin announcements.
     const notes=await handleNotifications(request,env);
     if(notes)return notes;
+    const prep=await handleClassPrep(request,env);
+    if(prep)return prep;
     const classlog=await handleClassLog(request,env);
     if(classlog)return classlog;
     const teachers=await handleTeachers(request,env);

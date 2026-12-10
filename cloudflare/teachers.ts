@@ -8,6 +8,7 @@ import type { Env } from "./worker";
 import { currentUser, derive, fail, fromB64, hashPassword, int, json, readJson, sameString, sha256Hex, text, validPassword, validUsername } from "./platform";
 
 import { studentProfile } from "./student-profile";
+import { prepFor } from "./class-prep";
 type Row = Record<string, unknown>;
 const SESSION_DAYS = 7;
 const COOKIE = "sa_teacher";
@@ -161,6 +162,8 @@ async function teacherClasses(env: Env, t: Teacher) {
     }
   }
   for (const c of classes as Row[]) { const r = results.find((x) => x.id === c.id); if (r && planNext[String(r.calendarId)]) c.planNext = planNext[String(r.calendarId)]; }
+  const prep = await prepFor(env.DB, (classes as Row[]).filter((c) => c.status === "upcoming" || c.status === "live").map((c) => Number(c.id)));
+  for (const c of classes as Row[]) { const p = prep.get(Number(c.id)); if (p) c.prep = { notes: p.notes, files: p.files }; }
   return json({ classes, students, toMark: toMark.map((m) => ({ ...m, hasSheet: m.hasSheet === 1, hasAnswer: m.hasAnswer === 1 })), now: nowIso });
 }
 
