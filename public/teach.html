@@ -4,6 +4,7 @@
 <meta name="robots" content="noindex">
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="/app.css">
@@ -74,8 +75,14 @@ async function start() {
   setInterval(() => { if (!location.hash || location.hash === "#/") viewHome(); }, 30000); // Join buttons open on time
   setInterval(async () => { if (!/^#\/glimpse\/\d+/.test(location.hash)) { await load(); route(); } }, 15 * 60000);
 }
+// Classes first (the page paints straight away); Loop requests follow in the background.
 async function load() {
   try { S.classes = (await api("/api/teach/classes")).classes; } catch (e) { toast(e.message, true); }
+  const loop = loadLoop();
+  if (location.hash.startsWith("#/loop")) await loop;
+  else loop.then(() => { if (!location.hash || location.hash === "#/") viewHome(); });
+}
+async function loadLoop() {
   const [rs, bk] = await Promise.all([api("/api/admin/reschedule").catch(() => ({ requests: [] })), api("/api/admin/bookings").catch(() => ({ bookings: [] }))]);
   S.loop = [...rs.requests.map((x) => ({ ...x, type: "move" })), ...bk.bookings.map((x) => ({ ...x, type: x.kind === "extra" ? "extra" : "makeup" }))];
 }
@@ -155,7 +162,7 @@ function pendingStrip() {
   const due = dueGlimpses(), late = due.filter(overdue).length;
   return `<h2 style="margin:1.2rem 0 .2rem">My pending actions</h2><div class="tc-pend">
     <a href="#/glimpse" class="${late ? "warn" : ""}"><b>${due.length}</b>Glimpse${late ? ` · ${late} overdue` : ""}</a>
-    <a href="#/loop" class="${pendingLoop().length ? "warn" : ""}"><b>${pendingLoop().length}</b>Loop · class changes</a></div>`;
+    <a href="#/loop" class="${pendingLoop().length ? "warn" : ""}"><b>${S.loop ? pendingLoop().length : "…"}</b>Loop · class changes</a></div>`;
 }
 function viewGlimpseList() {
   const due = dueGlimpses().slice().reverse(), done = S.classes.filter((c) => c.hasLog).slice().reverse().slice(0, 20);
@@ -238,7 +245,7 @@ function viewLoop() {
     const note = what === "decline" ? prompt("Optional note for the student:") : "";
     if (note === null) return;
     b.disabled = true;
-    try { await api(`/api/admin/${type === "move" ? "reschedule" : "bookings"}/${id}/${what}`, { json: { note } }); toast(what === "approve" ? "Approved." : "Declined."); await load(); viewLoop(); }
+    try { await api(`/api/admin/${type === "move" ? "reschedule" : "bookings"}/${id}/${what}`, { json: { note } }); toast(what === "approve" ? "Approved." : "Declined."); await loadLoop(); viewLoop(); }
     catch (e) { toast(e.message, true); b.disabled = false; }
   };
   document.querySelectorAll("[data-ok]").forEach((b) => b.addEventListener("click", act(b, "approve")));
