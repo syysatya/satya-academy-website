@@ -25,6 +25,10 @@
 .tc-stats a.tc-stat-link:hover{border-color:var(--btn)}
 .tc-st td,.tc-st th{padding:.6rem .7rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .tc-st th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tc-click{cursor:pointer}.tc-click:hover{background:var(--surface2)}
+.sp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:.8rem 0}
+.sp-tiles div{border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem;background:var(--surface)}.sp-tiles b{display:block;font-size:1.4rem}.sp-tiles span{font-size:.8rem;color:var(--muted)}
+.sp-goal{border:1.5px solid var(--btn)}.sp-goal dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}.sp-goal dt{color:var(--muted)}.sp-goal dd{margin:0}
 .tc-st small{display:block;color:var(--muted)}
 .tc-stats b{display:block;font-size:1.5rem}
 .tc-stats span{color:var(--muted);font-size:.85rem}
@@ -118,8 +122,8 @@ function route() {
   const h = location.hash || "#/";
   const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
-  const m = h.match(/^#\/glimpse\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else viewHome();
+  const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
+  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else viewHome();
 }
 
 // ---------- My students ----------
@@ -141,7 +145,7 @@ function viewStudents() {
   const list = S.students || [], now = Date.now();
   const nextOf = (s) => S.classes.find((c) => c.calendar === s.calendar && c.status === "upcoming");
   const row = (s) => { const n = nextOf(s), st = n ? studentTime(n) : "";
-    return `<tr data-q="${esc((s.name + " " + s.username + " " + s.calendar).toLowerCase())}"><td><strong>${esc(s.name)}</strong><small>${esc(s.username)}</small></td>
+    return `<tr class="tc-click" data-id="${s.id}" data-q="${esc((s.name + " " + s.username + " " + s.calendar).toLowerCase())}"><td><strong>${esc(s.name)}</strong><small>${esc(s.username)}</small></td>
       <td>${esc(s.calendar)}</td><td>${attendance(s)}</td><td>${s.done}</td>
       <td>${n ? `${dt(n.startAt)} · ${tm(n.startAt)}${st ? `<small>Student: ${esc(st)}</small>` : ""}` : '<span class="muted">—</span>'}</td></tr>`; };
   $("#main").innerHTML = `<h1 style="margin:.2rem 0 .8rem">My students</h1>
@@ -149,9 +153,77 @@ function viewStudents() {
     <p class="muted" id="st-n">Showing ${list.length} student${list.length === 1 ? "" : "s"}</p>
     ${list.length ? `<div class="card tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Student</th><th>Class</th><th>Attendance</th><th>Classes (90 days)</th><th>Next class</th></tr></thead>
     <tbody>${list.map(row).join("")}</tbody></table></div>` : '<div class="card empty"><p>No students are linked to your calendars yet.</p></div>'}`;
+  document.querySelectorAll(".tc-st tr[data-id]").forEach((tr) => tr.addEventListener("click", () => { location.hash = "#/students/" + tr.dataset.id; }));
   const q = $("#st-q"); if (q) q.addEventListener("input", () => { const v = q.value.trim().toLowerCase(); let n = 0;
     document.querySelectorAll(".tc-st tbody tr").forEach((tr) => { const ok = !v || tr.dataset.q.includes(v); tr.hidden = !ok; if (ok) n++; });
     $("#st-n").textContent = `Showing ${n} student${n === 1 ? "" : "s"}`; });
+}
+
+// ---------- One student ----------
+const GOAL_TYPES = { sat: "SAT score improvement", ap: "Prepare for AP", school: "Improve school marks", concepts: "Understand concepts", homework: "School homework help" };
+const GOAL_STATUS = { on_track: ["On track", "ok"], at_risk: ["At risk", "warn"], achieved: ["Achieved", "ok"] };
+const CURRICULA = ["Common Core (US)", "State standards (US)", "AP (College Board)", "SAT (College Board)", "IB", "IGCSE / Cambridge", "CBSE", "ICSE", "State board (India)", "Ontario curriculum"];
+const KINDS = { topic: "Course topic", random: "Extra topic", homework: "Homework help", doubts: "Doubt clearance", test: "Test", ptm: "PTM" };
+const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "—");
+async function viewStudent(id) {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  let d; try { d = await api(`/api/teach/students/${id}`); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p><a class="btn" href="#/students">Back</a></div>`; return; }
+  const st = d.student, g = d.goal, list = (S.students || []).find((x) => x.id === id);
+  const done = d.classes.filter((c) => c.status === "completed"), missed = d.classes.filter((c) => c.status === "no_show").length;
+  const hwGiven = d.homework.length, hwIn = d.homework.filter((h) => h.submittedAt), hwOnTime = hwIn.filter((h) => !h.due || h.submittedAt.slice(0, 10) <= h.due).length;
+  const hwMarked = d.homework.filter((h) => h.score != null), hwAvg = hwMarked.length ? hwMarked.reduce((a, h) => a + h.score / h.maxScore, 0) / hwMarked.length : null;
+  const qDone = d.quizzes.filter((q) => q.status === "submitted" && q.maxScore), qAvg = qDone.length ? qDone.reduce((a, q) => a + q.score / q.maxScore, 0) / qDone.length : null;
+  const tests = d.classes.filter((c) => c.log && c.log.kind === "test" && c.log.score != null).map((c) => ({ when: c.startAt, name: (c.log.skills || []).concat(c.log.topics ? [c.log.topics] : []).join(", ") || "Test in class", score: c.log.score, max: c.log.maxScore }))
+    .concat(d.quizzes.filter((q) => q.mode === "midterm" && q.status === "submitted").map((q) => ({ when: q.submittedAt, name: (q.title || "Mid-term") + " · " + q.course, score: q.score, max: q.maxScore })))
+    .sort((a, b) => String(b.when).localeCompare(String(a.when)));
+  const ptms = d.classes.filter((c) => c.log && c.log.kind === "ptm");
+  const goalBox = g && g.goalType ? `<div class="card sp-goal"><div class="sectionhead" style="margin:0"><h2 style="margin:0">🎯 ${esc(GOAL_TYPES[g.goalType] || "Goal")}</h2>
+      <span class="chip ${GOAL_STATUS[g.status][1]}">${GOAL_STATUS[g.status][0]}</span></div>
+      <dl>${g.target ? `<dt>Target</dt><dd>${esc(g.target)}</dd>` : ""}${g.targetDate ? `<dt>By</dt><dd>${esc(new Date(g.targetDate + "T00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }))}</dd>` : ""}
+      ${g.courseName ? `<dt>Course</dt><dd>${esc(g.courseName)}</dd>` : ""}${g.curriculum ? `<dt>Curriculum</dt><dd>${esc(g.curriculum)}</dd>` : ""}
+      ${g.parentNote ? `<dt>Agreed with parents</dt><dd class="pre">${esc(g.parentNote)}</dd>` : ""}</dl>
+      <div class="actions"><button class="btn secondary small" type="button" id="g-edit">Edit goal</button></div></div>`
+    : `<div class="card sp-goal empty"><h2 style="margin-top:0">🎯 No primary goal yet</h2><p>Set it after talking with the parents. Everything for this student works towards it.</p><button class="btn" type="button" id="g-edit">Set the primary goal</button></div>`;
+  const opt = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}" ${k === v ? "selected" : ""}>${esc(t)}</option>`).join("");
+  const goalForm = `<form id="g-form" class="card" hidden novalidate><h2 style="margin-top:0">Primary goal</h2>
+    <label>Goal<select name="goalType" required><option value="">Choose…</option>${opt(GOAL_TYPES, g && g.goalType)}</select></label>
+    <label>Target <span class="muted">(e.g. SAT Math 750, AP score 5, school grade A)</span><input name="target" value="${esc((g && g.target) || "")}"></label>
+    <label>Target date<input type="date" name="targetDate" value="${esc((g && g.targetDate) || "")}"></label>
+    <label>Course<input name="courseName" list="g-courses" value="${esc((g && g.courseName) || "")}"></label><datalist id="g-courses">${d.courses.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
+    <label>Curriculum alignment<input name="curriculum" list="g-curr" value="${esc((g && g.curriculum) || "")}"></label><datalist id="g-curr">${CURRICULA.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
+    <label>Status<select name="status">${opt({ on_track: "On track", at_risk: "At risk", achieved: "Achieved" }, (g && g.status) || "on_track")}</select></label>
+    <label>Agreed with the parents<textarea name="parentNote" rows="3">${esc((g && g.parentNote) || "")}</textarea></label>
+    <div class="actions"><button class="btn" type="submit">Save goal</button><button class="btn secondary" type="button" id="g-cancel">Cancel</button></div></form>`;
+  const classRow = (c) => { const l = c.log, topics = l ? (l.skills || []).concat(l.topics ? [l.topics] : []) : [];
+    return `<tr><td>${dt(c.startAt)}</td><td>${c.status === "completed" ? (l ? esc(KINDS[l.kind] || "") : '<span class="muted">No glimpse</span>') : c.status === "no_show" ? '<span class="chip bad">Missed</span>' : '<span class="chip warn">Cancelled</span>'}</td>
+      <td>${topics.length ? topics.map(esc).join(" · ") : '<span class="muted">—</span>'}${l && l.kind === "test" && l.score != null ? ` <span class="chip">${l.score}${l.maxScore != null ? "/" + l.maxScore : ""}</span>` : ""}</td>
+      <td>${l && l.homework ? esc(l.homework) : '<span class="muted">—</span>'}</td>
+      <td style="white-space:nowrap">${c.hasBoard ? `<a href="/class-board?c=${c.id}" target="_blank" rel="noopener">Board</a>` : ""}${c.hasBoard && l && l.hasNotes ? " · " : ""}${l && l.hasNotes ? `<a href="/api/classlog/${c.id}/notes" target="_blank" rel="noopener">Notes</a>` : ""}</td></tr>`; };
+  const table = (head, rows, empty) => rows.length ? `<div class="card tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>` : `<div class="card"><p class="muted" style="margin:0">${empty}</p></div>`;
+  $("#main").innerHTML = `<p><a href="#/students">← My students</a></p>
+    <h1 style="margin:.2rem 0">${esc(st.name)}</h1><p class="muted" style="margin:0 0 .8rem">${esc(st.username)} · ${d.calendars.map(esc).join(", ")}${st.timeZone ? " · " + esc(st.timeZone.replace(/_/g, " ")) : ""}</p>
+    ${goalBox}${goalForm}
+    <div class="sp-tiles">
+      <div><b>${list ? pct(list.done, list.done + list.missed) : pct(done.length, done.length + missed)}</b><span>Attendance (90 days)</span></div>
+      <div><b>${done.length}</b><span>Classes attended (12 months)</span></div>
+      <div><b>${hwIn.length}/${hwGiven}</b><span>Homework handed in · ${pct(hwOnTime, hwIn.length)} on time</span></div>
+      <div><b>${hwAvg == null ? "—" : Math.round(hwAvg * 100) + "%"}</b><span>Average homework mark</span></div>
+      <div><b>${qAvg == null ? "—" : Math.round(qAvg * 100) + "%"}</b><span>Average quiz score (${qDone.length})</span></div>
+      <div><b>${tests.length ? pct(tests[0].score, tests[0].max) : "—"}</b><span>Latest test</span></div></div>
+    <div class="sectionhead"><h2>Tests</h2></div>${table(["Date", "Test", "Score"], tests.map((x) => `<tr><td>${x.when ? dt(x.when) : ""}</td><td>${esc(x.name)}</td><td>${x.score}${x.max != null ? " / " + x.max + " · " + pct(x.score, x.max) : ""}</td></tr>`), "No test scores yet. Add them in a glimpse (kind: Test) or give a mid-term from the Quiz builder.")}
+    <div class="sectionhead"><h2>PTM discussions</h2></div>${ptms.length ? ptms.map((c) => `<div class="card"><strong>${dt(c.startAt)}</strong><p class="pre" style="margin:.4rem 0 0">${esc(c.log.summary || "")}</p>${c.log.privateNote ? `<p class="muted pre" style="margin:.4rem 0 0">Private: ${esc(c.log.privateNote)}</p>` : ""}</div>`).join("") : '<div class="card"><p class="muted" style="margin:0">No PTMs yet. Mark a class as PTM in its glimpse.</p></div>'}
+    <div class="sectionhead"><h2>Completed classes <span class="chip">${done.length}</span></h2></div>${table(["Date", "Class", "Topics", "Homework given", "Links"], d.classes.map(classRow), "No past classes yet.")}
+    <div class="sectionhead"><h2>Homework</h2></div>${table(["Homework", "Course", "Due", "Status"], d.homework.map((h) => `<tr><td>${esc(h.title)}</td><td>${esc(h.course)}</td><td>${esc(h.due || "—")}</td><td>${h.score != null ? `<span class="chip ok">${h.score}/${h.maxScore}</span>` : h.submittedAt ? '<span class="chip">Handed in</span>' : '<span class="chip warn">Not handed in</span>'}</td></tr>`), "No homework in this student's courses yet.")}
+    <div class="sectionhead"><h2>Quizzes</h2></div>${table(["Quiz", "Course", "Type", "Score"], d.quizzes.map((q) => `<tr><td>${esc(q.title || "Quiz")}${q.assigned ? ' <span class="chip">Assigned</span>' : ""}</td><td>${esc(q.course)}</td><td>${q.mode === "midterm" ? "Mid-term" : "Practice"}</td><td>${q.status === "submitted" ? `${q.score}/${q.maxScore} · ${pct(q.score, q.maxScore)}` : '<span class="muted">Not finished</span>'}</td></tr>`), "No quizzes yet.")}
+    <p class="muted" style="margin-top:1rem">Coming next: assign homework, quizzes, unit tests and mid-terms from here, then the course plan and areas to focus.</p>`;
+  const form = $("#g-form");
+  $("#g-edit").addEventListener("click", () => { form.hidden = false; form.scrollIntoView({ block: "nearest" }); });
+  $("#g-cancel").addEventListener("click", () => { form.hidden = true; });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); const f = Object.fromEntries(new FormData(form));
+    if (!f.goalType) return toast("Choose the goal.", true);
+    try { await api(`/api/teach/students/${id}/goal`, { json: f }); toast("Goal saved."); viewStudent(id); } catch (err) { toast(err.message, true); }
+  });
 }
 
 function passwordView() {

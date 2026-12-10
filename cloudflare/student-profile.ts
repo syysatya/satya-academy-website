@@ -1,0 +1,68 @@
+// The teacher's page for one student: goal, classes with glimpses, homework, quizzes and tests.
+//   GET  /api/teach/students/<userId>        everything for the page
+//   POST /api/teach/students/<userId>/goal   save the primary goal (JSON)
+import type { Env } from "./worker";
+import { shapeLog } from "./classlog";
+import { fail, json, readJson, text } from "./platform";
+import { TEACHES, type Teacher } from "./teachers";
+
+type Row = Record<string, unknown>;
+const GOAL_TYPES = ["", "sat", "ap", "school", "concepts", "homework"], STATUSES = ["on_track", "at_risk", "achieved"];
+
+export async function studentProfile(request: Request, env: Env, t: Teacher, userId: number, goal: boolean, method: string): Promise<Response> {
+  const mine = await env.DB.prepare(`SELECT 1 FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id
+    WHERE st.user_id = ?2 AND ${TEACHES} LIMIT 1`).bind(t.id, userId).first();
+  if (!mine) return fail("Not found.", 404);
+  if (goal) {
+    if (method !== "POST") return fail("Not found.", 404);
+    const b = await readJson(request), g = (k: string, n: number) => text(b[k], n);
+    const type = g("goalType", 20), status = g("status", 20) || "on_track", date = g("targetDate", 10);
+    if (!GOAL_TYPES.includes(type) || !STATUSES.includes(status)) return fail("Choose a goal and a status.");
+    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Use a valid target date.");
+    await env.DB.prepare(`INSERT INTO student_goals (user_id, goal_type, course_name, curriculum, target, target_date, status, parent_note, updated_by, updated_at)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, datetime('now')) ON CONFLICT (user_id) DO UPDATE SET goal_type = ?2, course_name = ?3, curriculum = ?4,
+      target = ?5, target_date = ?6, status = ?7, parent_note = ?8, updated_by = ?9, updated_at = datetime('now')`)
+      .bind(userId, type, g("courseName", 200), g("curriculum", 200), g("target", 200), date, status, g("parentNote", 2000), t.id).run();
+    return json({ ok: true });
+  }
+  if (method !== "GET") return fail("Not found.", 404);
+  const now = new Date().toISOString(), from = new Date(Date.now() - 365 * 86400000).toISOString();
+  const [student, cals, goalRow, classes, homework, quizzes, courses] = await Promise.all([
+    env.DB.prepare("SELECT id, display_name AS name, username, time_zone AS timeZone FROM users WHERE id = ?").bind(userId).first<Row>(),
+    env.DB.prepare(`SELECT cs.name FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE st.user_id = ?2 AND ${TEACHES}`).bind(t.id, userId).all<Row>(),
+    env.DB.prepare("SELECT * FROM student_goals WHERE user_id = ?").bind(userId).first<Row>().catch(() => null),
+    env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.gcal_status AS gcal, cs.name AS calendar, a.mark,
+        EXISTS (SELECT 1 FROM class_boards b WHERE b.session_id = s.id) AS hasBoard, l.*
+      FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
+      JOIN class_sessions s ON s.calendar_id = st.calendar_id AND s.hidden = 0 AND s.gcal_status IN ('confirmed', 'cancelled') AND s.start_at >= ?3 AND s.end_at <= ?4
+      LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = st.user_id
+      LEFT JOIN class_logs l ON l.session_id = s.id
+      WHERE st.user_id = ?2 AND ${TEACHES} ORDER BY s.start_at DESC LIMIT 300`).bind(t.id, userId, from, now).all<Row>(),
+    env.DB.prepare(`SELECT a.id, a.title, a.due_date AS due, a.max_score AS maxScore, c.title AS course, s.submitted_at AS submittedAt, s.score, s.graded_at AS gradedAt
+      FROM enrollments e JOIN assignments a ON a.course_id = e.course_id JOIN courses c ON c.id = a.course_id
+      LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = e.user_id WHERE e.user_id = ? ORDER BY COALESCE(NULLIF(a.due_date, ''), a.created_at) DESC LIMIT 100`).bind(userId).all<Row>(),
+    env.DB.prepare(`SELECT q.id, q.title, q.mode, q.status, q.score, q.max_score AS maxScore, q.submitted_at AS submittedAt, q.created_at AS createdAt, c.title AS course,
+        (q.created_by IS NOT NULL AND q.created_by <> q.user_id) AS assigned
+      FROM bank_quizzes q JOIN courses c ON c.id = q.course_id WHERE q.user_id = ? ORDER BY q.created_at DESC LIMIT 100`).bind(userId).all<Row>(),
+    env.DB.prepare("SELECT title FROM courses ORDER BY title").all<Row>(),
+  ]);
+  if (!student) return fail("Not found.", 404);
+  // Topic names for the glimpses.
+  const logs = classes.results.map((r) => (r.session_id ? shapeLog(r, true) : null));
+  const ids = [...new Set(logs.flatMap((l) => (l ? (l.skillIds as number[]) : [])))], names = new Map<number, string>();
+  for (let i = 0; i < ids.length; i += 90) {
+    const part = ids.slice(i, i + 90);
+    (await env.DB.prepare(`SELECT id, title FROM bank_skills WHERE id IN (${part.map(() => "?").join(",")})`).bind(...part).all<{ id: number; title: string }>()).results.forEach((k) => names.set(k.id, k.title));
+  }
+  return json({
+    student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title),
+    goal: goalRow ? { goalType: goalRow.goal_type, courseName: goalRow.course_name, curriculum: goalRow.curriculum, target: goalRow.target, targetDate: goalRow.target_date,
+      status: goalRow.status, parentNote: goalRow.parent_note, updatedAt: goalRow.updated_at } : null,
+    classes: classes.results.map((r, i) => {
+      const l = logs[i];
+      return { id: r.id, title: r.title, startAt: r.startAt, calendar: r.calendar, status: r.gcal === "cancelled" ? "cancelled" : r.mark === "no_show" ? "no_show" : "completed",
+        hasBoard: r.hasBoard === 1, log: l ? { ...l, skills: (l.skillIds as number[]).map((k) => names.get(k)).filter(Boolean) } : null };
+    }),
+    homework: homework.results, quizzes: quizzes.results.map((q) => ({ ...q, assigned: q.assigned === 1 })),
+  });
+}

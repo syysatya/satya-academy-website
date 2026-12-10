@@ -7,6 +7,7 @@
 import type { Env } from "./worker";
 import { currentUser, derive, fail, fromB64, hashPassword, int, json, readJson, sameString, sha256Hex, text, validPassword, validUsername } from "./platform";
 
+import { studentProfile } from "./student-profile";
 type Row = Record<string, unknown>;
 const SESSION_DAYS = 7;
 const COOKIE = "sa_teacher";
@@ -85,6 +86,8 @@ export async function handleTeachers(request: Request, env: Env): Promise<Respon
       return json({ ok: true });
     }
     if (p === "/api/teach/classes" && method === "GET") return await teacherClasses(env, t);
+    const sp = p.match(/^\/api\/teach\/students\/(\d+)(\/goal)?$/);
+    if (sp) return await studentProfile(request, env, t, Number(sp[1]), !!sp[2], method);
     return fail("Not found.", 404);
   } catch (error) {
     console.error("Teachers error", error);
