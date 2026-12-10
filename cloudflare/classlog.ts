@@ -23,7 +23,7 @@ async function teacherSession(env: Env, t: Teacher, id: number) {
 
 export async function handleClassLog(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const mt = p.match(/^\/api\/teach\/glimpse\/(\d+)$/), mn = p.match(/^\/api\/classlog\/(\d+)\/notes$/);
+  const mt = p.match(/^\/api\/teach\/glimpse\/(\d+)(\/draft)?$/), mn = p.match(/^\/api\/classlog\/(\d+)\/notes$/);
   if (p === "/api/teach/assign") return await assignRoutes(request, env, method);
   if (!mt && !mn) return null;
   if (method !== "GET") {
@@ -37,6 +37,7 @@ export async function handleClassLog(request: Request, env: Env): Promise<Respon
     const id = Number(mt![1]);
     const s = await teacherSession(env, t, id);
     if (!s) return fail("That class was not found among your classes.", 404);
+    if (mt![2]) return method === "POST" ? await draftFromTranscript(request, env, s) : fail("Not found.", 404);
     if (method === "GET") return await getLog(env, s);
     if (method === "POST") return await saveLog(request, env, t, s);
     return fail("Not found.", 404);
@@ -250,4 +251,36 @@ async function assignRoutes(request: Request, env: Env, method: string) {
   }
   if (!made) return fail("No quiz questions match those topics yet. Try other topics or Any difficulty.", 404);
   return json({ ok: true, made, fewest: fewest === Infinity ? 0 : fewest }, 201);
+}
+
+// Glimpse helper: the teacher pastes the class transcript (Google Meet, Tactiq…) and Workers AI drafts the glimpse.
+// Nothing is saved here; the teacher checks and edits the drafts, then saves the glimpse as usual.
+const DRAFT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+async function draftFromTranscript(request: Request, env: Env, s: Row) {
+  if (!env.AI) return fail("AI drafting is not switched on yet.", 503);
+  const b = await request.json<Row>().catch(() => ({} as Row));
+  let tr = typeof b.transcript === "string" ? b.transcript.trim() : "";
+  if (tr.length < 200) return fail("Paste the class transcript first (at least a few lines).");
+  if (tr.length > 45000) tr = tr.slice(0, 22000) + "\n…\n" + tr.slice(-22000); // very long classes: the start and the end
+  const names = (await env.DB.prepare("SELECT u.display_name AS n FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = ?").bind(s.calendarId).all<{ n: string }>()).results.map((r) => r.n);
+  const system = `You help a maths tutor write a short record of one online class from its transcript. Student(s): ${names.join(", ") || "the student"}.
+Reply with JSON only, no other text, with these keys:
+"summary": 3-5 warm, plain sentences for the student and the parents: what was learned, how the student did, one thing to practise. Use the student's first name. No jargon.
+"teacherNote": 2-4 short sentences for the teacher only: difficulties, misconceptions, what to do next class.
+"topics": the maths topics covered, comma-separated, short.
+"homework": homework the teacher gave, or "" if none was mentioned.
+Base everything only on the transcript. Do not invent scores or facts.`;
+  try {
+    const r = await env.AI.run(DRAFT_MODEL, { messages: [{ role: "system", content: system }, { role: "user", content: "Transcript:\n" + tr }], max_tokens: 700 }) as { response?: unknown };
+    const raw = typeof r.response === "string" ? r.response : JSON.stringify(r.response || {});
+    const m = raw.match(/\{[\s\S]*\}/);
+    let o: Row = {};
+    try { o = m ? JSON.parse(m[0]) : {}; } catch { o = { summary: raw }; }
+    const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+    if (!str(o.summary, 3000)) return fail("The AI could not draft a summary from that text. Try again, or write it yourself.", 502);
+    return json({ summary: str(o.summary, 3000), teacherNote: str(o.teacherNote, 2000), topics: str(o.topics, 500), homework: str(o.homework, 2000) });
+  } catch (e) {
+    console.error("Transcript draft failed", e);
+    return fail("The AI is busy or over today's free limit. Try again later, or write the glimpse yourself.", 502);
+  }
 }

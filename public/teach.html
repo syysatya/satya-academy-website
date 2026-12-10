@@ -555,6 +555,10 @@ async function viewGlimpse(id) {
         <p class="hint" id="nchosen"></p>` : '<p class="muted">This student is not enrolled in a course with topics yet. Type the topics below.</p>'}
     </div>
     <label>Other topics <span class="muted">(anything not in the list)</span><input id="topics" maxlength="500" value="${esc(g.topics || "")}"></label>
+    <details class="card" style="padding:.6rem .9rem;margin:.4rem 0 1rem;background:var(--surface2)"><summary style="cursor:pointer;font-weight:700">📝 Paste the class transcript — AI drafts the glimpse</summary>
+      <p class="muted" style="margin:.4rem 0">From Google Meet, Tactiq or any note-taker. The AI fills the summary, private note, topics and homework below; check and edit them before saving. The transcript itself is not saved.</p>
+      <textarea id="tr" rows="6" placeholder="Paste the transcript here…"></textarea>
+      <div class="actions"><button class="btn secondary small" type="button" id="tr-go">Draft with AI</button></div></details>
     <label>Summary <span class="muted">(students and parents see this)</span><textarea id="summary" rows="4" maxlength="3000" required placeholder="What we did, how the student did, what to work on next.">${esc(g.summary || "")}</textarea></label>
     <label>Homework given<textarea id="hw" rows="2" maxlength="2000" placeholder="e.g. Worksheet 3, questions 1–10">${esc(g.homework || "")}</textarea></label>
     <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:end"><label style="flex:1 1 260px">Worksheet <span class="muted">(PDF or image: given as homework to this class's students)</span><input id="hwfile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
@@ -574,6 +578,17 @@ async function viewGlimpse(id) {
   const sync = () => { $("#testrow").hidden = kind() !== "test"; $("#topicrow").hidden = !["topic", "test", "homework", "doubts"].includes(kind());
     if ($("#nchosen")) $("#nchosen").textContent = document.querySelectorAll('input[name="skill"]:checked').length + " topic(s) ticked"; };
   $("#gl").addEventListener("change", sync); sync();
+  $("#tr-go").addEventListener("click", async () => {
+    const b = $("#tr-go"); b.disabled = true; b.textContent = "Drafting… (up to a minute)";
+    try {
+      const r = await api(`/api/teach/glimpse/${id}/draft`, { json: { transcript: $("#tr").value } });
+      $("#summary").value = r.summary; if (r.teacherNote) $("#pnote").value = r.teacherNote;
+      if (r.topics) $("#topics").value = [$("#topics").value.trim(), r.topics].filter(Boolean).join(", ").slice(0, 500);
+      if (r.homework && !$("#hw").value.trim()) $("#hw").value = r.homework;
+      toast("Drafted. Check it, tick the topics from the course, then save.");
+    } catch (err) { toast(err.message, true); }
+    finally { b.disabled = false; b.textContent = "Draft with AI"; }
+  });
   if ($("#find")) $("#find").addEventListener("input", () => { const q = $("#find").value.toLowerCase().trim();
     document.querySelectorAll(".gl-skills label").forEach((l) => { l.hidden = !!q && !l.dataset.t.includes(q); }); });
   $("#gl").addEventListener("submit", async (e) => {
