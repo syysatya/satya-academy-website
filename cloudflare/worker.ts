@@ -1,3 +1,4 @@
+import { handleReport } from "./student-profile";
 import { handlePlanTemplates } from "./plan-templates";
 import { homeworkReminders } from "./notifications";
 import { handleClassPrep } from "./class-prep";
@@ -88,6 +89,8 @@ export default {
     // Notifications for students and parents, and admin announcements.
     const notes=await handleNotifications(request,env);
     if(notes)return notes;
+    const report=await handleReport(request,env);
+    if(report)return report;
     const plansT=await handlePlanTemplates(request,env);
     if(plansT)return plansT;
     const prep=await handleClassPrep(request,env);
