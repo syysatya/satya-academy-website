@@ -235,6 +235,59 @@ async function viewPlans(editId) {
   };
   draw();
 }
+// ---------- PTM progress report: a snapshot of the period with the teacher's words, shared by link ----------
+function reportData(d, from, to) {
+  const inP = (iso) => { const x = String(iso || "").slice(0, 10); return x >= from && x <= to; };
+  const cls = d.classes.filter((c) => inP(c.startAt)), att = cls.filter((c) => c.status === "completed").length, miss = cls.filter((c) => c.status === "no_show").length;
+  const topics = [...new Set(cls.flatMap((c) => (c.log ? (c.log.skills || []).concat(c.log.topics ? [c.log.topics] : []) : [])))];
+  const tests = cls.filter((c) => c.log && c.log.kind === "test" && c.log.score != null).map((c) => ({ date: c.startAt.slice(0, 10), name: (c.log.skills || []).join(", ") || c.log.topics || "Test in class", score: c.log.score, max: c.log.maxScore }))
+    .concat(d.quizzes.filter((q) => (q.mode === "midterm" || q.testKind === "unit_test") && q.status === "submitted" && inP(q.submittedAt)).map((q) => ({ date: String(q.submittedAt).slice(0, 10), name: q.title || "Test", score: q.score, max: q.maxScore })));
+  const hw = d.homework.filter((h) => inP(h.due || h.submittedAt)), hwIn = hw.filter((h) => h.submittedAt), marked = hw.filter((h) => h.score != null);
+  const qz = d.quizzes.filter((q) => q.status === "submitted" && q.maxScore && q.mode !== "midterm" && q.testKind !== "unit_test" && inP(q.submittedAt));
+  const covered = new Set(d.classes.flatMap((c) => (c.log && c.log.skillIds) || []));
+  const plans = d.plans.map((p) => { const c = d.enrolled.find((x) => x.id === p.courseId) || {}, us = p.units.filter((u) => u.include);
+    const done = us.filter((u) => { const un = d.units.find((x) => x.id === u.unitId); return u.done || (un && un.skills.length && un.skills.every((k) => covered.has(k))); });
+    const next = us.filter((u) => done.indexOf(u) < 0).sort((a, b) => String(a.month || "9").localeCompare(String(b.month || "9"))).slice(0, 3).map((u) => ((d.units.find((x) => x.id === u.unitId) || {}).title || "") + (u.month ? " (" + monthName(u.month) + ")" : ""));
+    return { course: c.title || "", done: done.length, total: us.length, next }; });
+  const g = d.goal && d.goal.goalType ? { label: GOAL_TYPES[d.goal.goalType], target: d.goal.target, by: d.goal.targetDate, course: d.goal.courseName, status: GOAL_STATUS[d.goal.status][0] } : null;
+  const avg = (L, f) => (L.length ? Math.round((L.reduce((a, x) => a + f(x), 0) / L.length) * 100) : null);
+  return { student: d.student.name, goal: g, attended: att, missed: miss, classes: cls.length, topics, tests,
+    homework: { given: hw.length, handedIn: hwIn.length, onTime: hwIn.filter((h) => !h.due || h.submittedAt.slice(0, 10) <= h.due).length, avg: avg(marked, (h) => h.score / h.maxScore) },
+    quizzes: { count: qz.length, avg: avg(qz, (q) => q.score / q.maxScore) }, plans, focus: d.focus.map((f) => f.title).slice(0, 6) };
+}
+function reportDraft(r) {
+  const first = r.student.split(" ")[0], a = r.attended + r.missed;
+  const sum = [`${first} attended ${r.attended} of ${a} classes${a ? ` (${Math.round((r.attended / a) * 100)}%)` : ""}.`,
+    r.topics.length ? `We covered ${r.topics.slice(0, 6).join(", ")}${r.topics.length > 6 ? " and more" : ""}.` : "",
+    r.homework.given ? `Homework: ${r.homework.handedIn} of ${r.homework.given} handed in${r.homework.avg != null ? `, average mark ${r.homework.avg}%` : ""}.` : "",
+    r.quizzes.count ? `Quizzes: ${r.quizzes.count} done, average ${r.quizzes.avg}%.` : "",
+    r.tests.length ? `Latest test: ${r.tests[0].name} — ${r.tests[0].score}${r.tests[0].max != null ? "/" + r.tests[0].max : ""}.` : ""].filter(Boolean).join(" ");
+  const nx = r.plans.flatMap((p) => p.next).slice(0, 3);
+  const next = [nx.length ? `Next we will work on ${nx.join(", ")}.` : "", r.focus.length ? `We will also practise ${r.focus.slice(0, 4).join(", ")}, where ${first} needs more confidence.` : ""].filter(Boolean).join(" ");
+  return { sum, next };
+}
+function bindReport(d, id) {
+  document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => { const u = location.origin + "/report?t=" + b.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("Link copied."), () => prompt("Copy the link:", u)); });
+  $("#rp-new").onclick = () => {
+    const lastPtm = d.classes.find((c) => c.log && c.log.kind === "ptm"), to = new Date().toISOString().slice(0, 10);
+    const from = lastPtm ? lastPtm.startAt.slice(0, 10) : new Date(Date.now() - 30 * DAY).toISOString().slice(0, 10);
+    const draw = (f, t) => { const r = reportData(d, f, t), dr = reportDraft(r);
+      $("#rp-box").innerHTML = `<form id="rp" novalidate><div style="display:flex;gap:1rem;flex-wrap:wrap"><label>From<input type="date" name="from" value="${f}"></label><label>To<input type="date" name="to" value="${t}"></label></div>
+        <p class="muted">${r.attended} classes attended · ${r.topics.length} topics · ${r.homework.given} homework · ${r.tests.length} tests in this period.${lastPtm ? "" : " (No PTM marked yet, so the last 30 days.)"}</p>
+        <label>How ${esc(d.student.name.split(" ")[0])} has done <span class="muted">(drafted for you; change it as you like)</span><textarea name="summary" rows="4" maxlength="2000">${esc(dr.sum)}</textarea></label>
+        <label>What we will focus on next<textarea name="next" rows="3" maxlength="2000">${esc(dr.next)}</textarea></label>
+        <div class="actions"><button class="btn" type="submit">Create report & link</button><button class="btn secondary" type="button" id="rp-cancel">Cancel</button></div></form>`;
+      const fm = $("#rp");
+      fm.from.onchange = fm.to.onchange = () => draw(fm.from.value, fm.to.value);
+      $("#rp-cancel").onclick = () => viewStudent(id);
+      fm.onsubmit = async (e) => { e.preventDefault();
+        const data = Object.assign(reportData(d, fm.from.value, fm.to.value), { summary: fm.summary.value, next: fm.next.value });
+        try { const r2 = await api(`/api/teach/students/${id}/report`, { json: { from: fm.from.value, to: fm.to.value, data } });
+          const u = location.origin + "/report?t=" + r2.token; window.open(u, "_blank", "noopener"); toast("Report ready. The link is in the list."); viewStudent(id); }
+        catch (err) { toast(err.message, true); } }; };
+    draw(from, to);
+  };
+}
 // ---------- Course plan and areas to focus (student page) ----------
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const addMonths = (m, n) => { const [y, mo] = m.split("-").map(Number), d = new Date(Date.UTC(y, mo - 1 + n, 1)); return d.toISOString().slice(0, 7); };
@@ -359,6 +412,9 @@ async function viewStudent(id) {
       <div><b>${hwAvg == null ? "—" : Math.round(hwAvg * 100) + "%"}</b><span>Average homework mark</span></div>
       <div><b>${qAvg == null ? "—" : Math.round(qAvg * 100) + "%"}</b><span>Average quiz score (${qDone.length})</span></div>
       <div><b>${tests.length ? pct(tests[0].score, tests[0].max) : "—"}</b><span>Latest test</span></div></div>
+    <div class="sectionhead"><h2>PTM progress report</h2><button class="btn small" type="button" id="rp-new">＋ Create report</button></div>
+    <div class="card" id="rp-box">${d.reports.length ? `<div class="tc-list">${d.reports.map((r) => `<div class="row"><span style="flex:1">${esc(r.fromDate)} → ${esc(r.toDate)} <span class="muted">· made ${dt(r.createdAt.replace(" ", "T") + "Z")}</span></span>
+      <a class="btn secondary small" href="/report?t=${r.token}" target="_blank" rel="noopener">Open ↗</a><button class="btn secondary small" type="button" data-copy="${r.token}">Copy link</button></div>`).join("")}</div>` : '<p class="muted" style="margin:0">No reports yet. Make one before each PTM and send the link to the parents.</p>'}</div>
     <div class="sectionhead"><h2>Course plan</h2></div><div id="plans">${d.enrolled.length ? "" : '<div class="card"><p class="muted" style="margin:0">Add the student to a course first (admin dashboard → Courses).</p></div>'}</div>
     <div class="sectionhead"><h2>Areas to focus</h2></div>${focusBox(d)}
     <div class="sectionhead"><h2>Tests</h2></div>${table(["Date", "Test", "Score"], tests.map((x) => `<tr><td>${x.when ? dt(x.when) : ""}</td><td>${esc(x.name)}</td><td>${x.score}${x.max != null ? " / " + x.max + " · " + pct(x.score, x.max) : ""}</td></tr>`), "No test scores yet. Add them in a glimpse (kind: Test) or give a mid-term from the Quiz builder.")}
@@ -373,6 +429,7 @@ async function viewStudent(id) {
     <div class="sectionhead"><h2>Quizzes</h2></div>${table(["Quiz", "Course", "Type", "Score"], d.quizzes.map((q) => `<tr><td>${esc(q.title || "Quiz")}${q.assigned ? ' <span class="chip">Assigned</span>' : ""}</td><td>${esc(q.course)}</td><td>${q.testKind === "unit_test" ? "Unit test" : q.mode === "midterm" ? "Mid-term" : q.assigned ? "Quiz" : "Practice"}</td><td>${q.status === "submitted" ? `${q.score}/${q.maxScore} · ${pct(q.score, q.maxScore)}` : '<span class="muted">Not finished</span>'}</td></tr>`), "No quizzes yet.")}
 `;
   drawPlans(d, id);
+  bindReport(d, id);
   document.querySelectorAll("[data-mark]").forEach((b) => b.addEventListener("click", () => { const r = $("#mk-" + b.dataset.mark); r.hidden = !r.hidden; }));
   document.querySelectorAll("form.mk").forEach((f) => f.addEventListener("submit", async (e) => {
     e.preventDefault();

@@ -40,6 +40,16 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     await notifyStudents(env.DB, [userId], "homework", `Homework marked: ${r.title}`, `${score}/${max}`, "/portal#/homework");
     return json({ ok: true });
   }
+  if (action === "report") { // a PTM progress report: the page sends the snapshot it shows; we keep it behind a long random link
+    if (method !== "POST") return fail("Not found.", 404);
+    const b = await readJson(request), from = text(b.from, 10), to = text(b.to, 10), data = b.data;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) return fail("Choose the report period.");
+    const raw = JSON.stringify(data || {});
+    if (raw.length > 60000) return fail("The report is too long.");
+    const bytes = crypto.getRandomValues(new Uint8Array(18)), token = [...bytes].map((x) => x.toString(16).padStart(2, "0")).join("");
+    await env.DB.prepare("INSERT INTO ptm_reports (token, user_id, teacher_id, period_from, period_to, data) VALUES (?, ?, ?, ?, ?, ?)").bind(token, userId, t.id, from, to, raw).run();
+    return json({ ok: true, token }, 201);
+  }
   if (action === "plan") {
     if (method !== "POST") return fail("Not found.", 404);
     const b = await readJson(request), courseId = Number(b.courseId), mon = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}$/.test(v) ? v : "");
@@ -109,6 +119,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     env.DB.prepare("SELECT title FROM courses ORDER BY title").all<Row>(),
     env.DB.prepare("SELECT c.id, c.title FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? ORDER BY c.title").bind(userId).all<Row>(),
   ]);
+  const reports = (await env.DB.prepare("SELECT token, period_from AS fromDate, period_to AS toDate, created_at AS createdAt FROM ptm_reports WHERE user_id = ? ORDER BY id DESC LIMIT 20").bind(userId).all<Row>().catch(() => ({ results: [] as Row[] }))).results;
   // Course plans: the units and topics of each of the student's courses (the course's own plan), and this student's version.
   const [units, plans, focus] = await Promise.all([
     env.DB.prepare(`SELECT u.course_id AS courseId, u.id, u.title, (SELECT json_group_array(k.id) FROM bank_skills k WHERE k.unit_id = u.id) AS skills
@@ -131,7 +142,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results,
     units: units.results.map((u) => ({ ...u, skills: JSON.parse(String(u.skills || "[]")) })),
     plans: plans.results.map((p) => ({ courseId: p.courseId, units: JSON.parse(String(p.units)), extras: JSON.parse(String(p.extras)), updatedAt: p.updatedAt })),
-    focus: focus.results.map((f) => ({ ...f, n: Number(f.n), right: Number(f.right) })),
+    focus: focus.results.map((f) => ({ ...f, n: Number(f.n), right: Number(f.right) })), reports,
     goal: goalRow ? { goalType: goalRow.goal_type, courseName: goalRow.course_name, curriculum: goalRow.curriculum, target: goalRow.target, targetDate: goalRow.target_date,
       status: goalRow.status, parentNote: goalRow.parent_note, updatedAt: goalRow.updated_at } : null,
     classes: classes.results.map((r, i) => {
@@ -141,4 +152,15 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     }),
     homework: homework.results, quizzes: quizzes.results.map((q) => ({ ...q, assigned: q.assigned === 1 })),
   });
+}
+
+// Anyone with the link: GET /api/report/<token>  the saved report (for /report?t=<token>).
+export async function handleReport(request: Request, env: Env): Promise<Response | null> {
+  const m = new URL(request.url).pathname.match(/^\/api\/report\/([a-f0-9]{36})$/);
+  if (!m) return null;
+  if (request.method !== "GET") return fail("Not found.", 404);
+  const r = await env.DB.prepare(`SELECT r.period_from AS fromDate, r.period_to AS toDate, r.data, r.created_at AS createdAt, COALESCE(t.display_name, '') AS teacher
+    FROM ptm_reports r LEFT JOIN teachers t ON t.id = r.teacher_id WHERE r.token = ?`).bind(m[1]).first<Row>();
+  if (!r) return fail("This report was not found.", 404);
+  return new Response(JSON.stringify({ ...r, data: JSON.parse(String(r.data)) }), { headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } });
 }
