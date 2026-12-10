@@ -140,7 +140,28 @@ async function teacherClasses(env: Env, t: Teacher) {
     WHERE ${TEACHES} GROUP BY u.id, cs.calendar_id ORDER BY u.display_name COLLATE NOCASE`).bind(t.id, d90, d30, nowIso).all<Row>();
   const students = studs.results.map((r) => ({ id: r.id, name: r.name, username: r.username, calendar: r.calendar,
     done: Number(r.done) || 0, missed: Number(r.missed) || 0, done30: Number(r.done30) || 0, missed30: Number(r.missed30) || 0 }));
-  return json({ classes, students, now: nowIso });
+  // Homework handed in by this teacher's students and not marked yet.
+  const toMark = (await env.DB.prepare(`SELECT DISTINCT a.id AS assignmentId, a.title, a.max_score AS maxScore, a.file_key <> '' AS hasSheet, u.id AS userId, u.display_name AS student,
+      s.submitted_at AS submittedAt, s.text_answer AS answer, s.file_key <> '' AS hasAnswer
+    FROM submissions s JOIN assignments a ON a.id = s.assignment_id JOIN users u ON u.id = s.user_id
+    JOIN calendar_students st ON st.user_id = s.user_id JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
+    WHERE s.graded_at IS NULL AND ${TEACHES} ORDER BY s.submitted_at LIMIT 100`).bind(t.id).all<Row>()).results;
+  // What to teach next, from each class's student's course plan: the first unit or own topic not done yet.
+  const planNext: Record<string, string> = {};
+  const plans = (await env.DB.prepare(`SELECT st.calendar_id AS cal, p.units, p.extras FROM student_plans p JOIN calendar_students st ON st.user_id = p.user_id
+    JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE ${TEACHES} ORDER BY p.updated_at DESC`).bind(t.id).all<Row>().catch(() => ({ results: [] as Row[] }))).results;
+  if (plans.length) {
+    const titles = new Map((await env.DB.prepare("SELECT id, title FROM course_units").all<{ id: number; title: string }>()).results.map((u) => [u.id, u.title]));
+    for (const p of plans) {
+      if (planNext[String(p.cal)]) continue;
+      const items = [...(JSON.parse(String(p.units)) as Row[]).filter((u) => u.include && !u.done).map((u) => ({ title: titles.get(Number(u.unitId)) || "", month: String(u.month || "9999") })),
+        ...(JSON.parse(String(p.extras)) as Row[]).filter((x) => !x.done).map((x) => ({ title: String(x.title), month: String(x.month || "9999") }))].filter((x) => x.title);
+      items.sort((a, b) => a.month.localeCompare(b.month));
+      if (items[0]) planNext[String(p.cal)] = items[0].title;
+    }
+  }
+  for (const c of classes as Row[]) { const r = results.find((x) => x.id === c.id); if (r && planNext[String(r.calendarId)]) c.planNext = planNext[String(r.calendarId)]; }
+  return json({ classes, students, toMark: toMark.map((m) => ({ ...m, hasSheet: m.hasSheet === 1, hasAnswer: m.hasAnswer === 1 })), now: nowIso });
 }
 
 async function adminRoutes(request: Request, env: Env, p: string, method: string) {

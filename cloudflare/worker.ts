@@ -1,3 +1,4 @@
+import { homeworkReminders } from "./notifications";
 import { handlePlatform } from "./platform";
 import { handlePractice } from "./practice";
 import { handleCurriculum } from "./curriculum";
@@ -54,6 +55,9 @@ async function verifyTurnstile(token: string,secret: string): Promise<boolean> {
   const result=await response.json<{success?:boolean}>();return result.success===true;
 }
 export default {
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(homeworkReminders(env.DB).catch((e) => console.error("Homework reminders failed", e)));
+  },
   async fetch(request: Request,env: Env): Promise<Response> {
     const url=new URL(request.url),origin=request.headers.get("Origin")||"";
     const allowed=env.ALLOWED_ORIGIN||"https://satyaacademy.org";

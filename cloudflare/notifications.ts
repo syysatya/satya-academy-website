@@ -80,3 +80,12 @@ export async function handleNotifications(request: Request, env: Env): Promise<R
     return fail("Something went wrong. Please try again.", 500);
   }
 }
+
+// Daily (cron in wrangler.jsonc): a 🔔 to each student whose homework is due tomorrow and not handed in yet.
+export async function homeworkReminders(db: D1Database) {
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const rows = (await db.prepare(`SELECT e.user_id AS userId, a.title FROM assignments a JOIN enrollments e ON e.course_id = a.course_id AND (a.user_id IS NULL OR a.user_id = e.user_id)
+    JOIN users u ON u.id = e.user_id AND u.active = 1
+    WHERE a.due_date = ? AND NOT EXISTS (SELECT 1 FROM submissions s WHERE s.assignment_id = a.id AND s.user_id = e.user_id)`).bind(tomorrow).all<{ userId: number; title: string }>()).results;
+  for (const r of rows) await notifyStudents(db, [r.userId], "homework", "Homework due tomorrow: " + r.title, "Hand it in before the due date.", "/portal#/homework");
+}

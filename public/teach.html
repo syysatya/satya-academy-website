@@ -53,7 +53,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/loop" data-nav="loop">Loop</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -109,7 +109,7 @@ async function start() {
 }
 // Classes first (the page paints straight away); Loop requests follow in the background.
 async function load() {
-  try { const d = await api("/api/teach/classes"); S.classes = d.classes; S.students = d.students || []; } catch (e) { toast(e.message, true); }
+  try { const d = await api("/api/teach/classes"); S.classes = d.classes; S.students = d.students || []; S.toMark = d.toMark || []; } catch (e) { toast(e.message, true); }
   const loop = loadLoop();
   if (location.hash.startsWith("#/loop")) await loop;
   else loop.then(() => { if (!location.hash || location.hash === "#/") viewHome(); });
@@ -120,10 +120,10 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else viewHome();
 }
 
 // ---------- My students ----------
@@ -159,6 +159,27 @@ function viewStudents() {
     $("#st-n").textContent = `Showing ${n} student${n === 1 ? "" : "s"}`; });
 }
 
+// ---------- Homework to mark (quick marking: saving one opens the next) ----------
+function viewToMark(openIx = 0) {
+  const list = S.toMark || [];
+  $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Homework to mark <span class="chip">${list.length}</span></h1></div>
+    ${list.length ? list.map((h, i) => `<div class="card"><div class="row" style="align-items:center"><div style="flex:1 1 260px"><strong>${esc(h.student)}</strong> · ${esc(h.title)}<div class="muted">Handed in ${dt(h.submittedAt.replace(" ", "T") + "Z")}</div></div>
+      <a class="btn secondary small" href="#/students/${h.userId}">Student</a><button class="btn small" type="button" data-open="${i}">Open & mark</button></div>
+      <form class="mk" data-i="${i}" ${i === openIx ? "" : "hidden"} novalidate style="margin-top:.6rem">${h.answer ? `<p class="pre" style="margin:0 0 .5rem">${esc(h.answer)}</p>` : ""}
+        <p>${h.hasAnswer ? `<a class="btn secondary small" href="/api/teach/students/${h.userId}/file/${h.assignmentId}?f=answer" target="_blank" rel="noopener">Open the student's work ↗</a> ` : ""}${h.hasSheet ? `<a href="/api/teach/students/${h.userId}/file/${h.assignmentId}?f=sheet" target="_blank" rel="noopener">Worksheet</a>` : ""}</p>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:end"><label>Mark (out of ${h.maxScore})<input name="score" type="number" min="0" max="${h.maxScore}" style="width:110px"></label>
+        <label style="flex:1 1 260px">Feedback<input name="feedback" maxlength="3000"></label><button class="btn small" type="submit">Save & next</button></div></form></div>`).join("")
+      : '<div class="card empty"><h3>All marked 🎉</h3><p>Homework your students hand in shows up here.</p></div>'}`;
+  document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { const f = document.querySelector(`form.mk[data-i="${b.dataset.open}"]`); f.hidden = !f.hidden; if (!f.hidden) f.score.focus(); }));
+  document.querySelectorAll("form.mk").forEach((f) => f.addEventListener("submit", async (e) => {
+    e.preventDefault(); const i = +f.dataset.i, h = list[i];
+    if (f.score.value === "") return toast("Enter a mark.", true);
+    try { await api(`/api/teach/students/${h.userId}/mark`, { json: { assignmentId: h.assignmentId, score: Number(f.score.value), feedback: f.feedback.value } });
+      toast("Mark saved."); list.splice(i, 1); viewToMark(Math.min(i, list.length - 1)); const n = document.querySelector(`form.mk[data-i="${Math.min(i, list.length - 1)}"]`); if (n) n.score.focus(); }
+    catch (err) { toast(err.message, true); }
+  }));
+  const first = document.querySelector(`form.mk[data-i="${openIx}"]`); if (first) first.score.focus();
+}
 // ---------- Course plan and areas to focus (student page) ----------
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const addMonths = (m, n) => { const [y, mo] = m.split("-").map(Number), d = new Date(Date.UTC(y, mo - 1 + n, 1)); return d.toISOString().slice(0, 7); };
@@ -330,9 +351,9 @@ function card(c) {
   const canJoin = c.meetUrl && now >= s - JOIN_EARLY && now < e;
   const prev = S.classes.filter((x) => x.calendar === c.calendar && x.status === "completed" && Date.parse(x.startAt) < s).pop();
   return `<article class="tc-card ${c.status === "live" ? "live" : ""}">
-    <div><p class="tc-time">${tm(c.startAt)}</p><div class="tc-sub">${dt(c.startAt)} · ${c.status === "live" ? "Happening now" : "Upcoming"}${c.classNo ? " · Class " + c.classNo : ""}</div></div>
+    <div><p class="tc-time">${tm(c.startAt)}</p><div class="tc-sub">${dt(c.startAt)} · ${c.status === "live" ? "Happening now" : "Upcoming"}${c.classNo ? " · Class " + c.classNo : ""}${c.classNo && c.classNo % 10 === 0 ? ' <span class="chip warn">PTM due</span>' : ""}</div></div>
     <div class="tc-who"><div class="tc-av" aria-hidden="true">${esc(initials(c.students))}</div><div><strong>${esc(c.students || "No student linked")}</strong><div class="tc-sub" style="font-weight:500">${esc(c.calendar)}</div></div></div>
-    <div class="tc-sec"><h3>Prepare</h3><div class="row">
+    <div class="tc-sec"><h3>Prepare</h3>${c.planNext ? `<p style="margin:0 0 .4rem;font-size:.9rem">📘 This class: <strong>${esc(c.planNext)}</strong></p>` : ""}<div class="row">
       ${prev ? `<span class="muted" style="font-size:.85rem">Last class ${dt(prev.startAt)}</span>${prev.hasBoard ? `<a class="btn secondary small" href="/class-board?c=${prev.id}" target="_blank" rel="noopener">Last board ↗</a>` : ""}` : '<span class="muted" style="font-size:.85rem">First class in the last 30 days</span>'}
     </div></div>
     <div class="tc-sec"><h3>Teach</h3><div class="row">
@@ -379,7 +400,8 @@ function pendingStrip() {
   const due = dueGlimpses(), late = due.filter(overdue).length;
   return `<h2 style="margin:1.2rem 0 .2rem">My pending actions</h2><div class="tc-pend">
     <a href="#/glimpse" class="${late ? "warn" : ""}"><b>${due.length}</b>Glimpse${late ? ` · ${late} overdue` : ""}</a>
-    <a href="#/loop" class="${pendingLoop().length ? "warn" : ""}"><b>${S.loop ? pendingLoop().length : "…"}</b>Loop · class changes</a></div>`;
+    <a href="#/loop" class="${pendingLoop().length ? "warn" : ""}"><b>${S.loop ? pendingLoop().length : "…"}</b>Class requests</a>
+    <a href="#/tomark" class="${(S.toMark || []).length ? "warn" : ""}"><b>${(S.toMark || []).length}</b>Homework to mark</a></div>`;
 }
 function viewGlimpseList() {
   const due = dueGlimpses().slice().reverse(), done = S.classes.filter((c) => c.hasLog).slice().reverse().slice(0, 20);
@@ -457,7 +479,7 @@ function viewLoop() {
     ${x.status === "pending" ? `<button class="btn small" type="button" data-ok="${x.type}:${x.id}">Approve</button><button class="btn secondary small" type="button" data-no="${x.type}:${x.id}">Decline</button>`
       : `<span class="chip ${x.status === "approved" || x.status === "done" ? "ok" : ""}">${esc(x.status)}</span>`}</div>`;
   const pend = pendingLoop(), rest = (S.loop || []).filter((x) => x.status !== "pending").slice(0, 20);
-  $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Loop</h1></div><p class="muted">Class changes your students asked for. Approved changes are made in Google Calendar automatically at the next sync.</p>
+  $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Class requests</h1></div><p class="muted">Class changes your students asked for. Approved changes are made in Google Calendar automatically at the next sync.</p>
     <div class="card tc-list"><h2 style="margin-top:0">Waiting for you (${pend.length})</h2>${pend.length ? pend.map(item).join("") : '<p class="muted" style="margin:0">Nothing waiting. 🎉</p>'}</div>
     <div class="card tc-list"><h2 style="margin-top:0">Recent</h2>${rest.length ? rest.map(item).join("") : '<p class="muted" style="margin:0">None yet.</p>'}</div>`;
   const act = (b, what) => async () => {
