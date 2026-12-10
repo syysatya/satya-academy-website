@@ -11,7 +11,7 @@ export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 300, pages: 60
 
 export interface BoardMeta { paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string }
 export interface View { cx: number; ty: number; z: number }
-export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string }
+export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string; r?: number }
 export interface BoardTag { id: number; name: string; teacher: boolean; writable: boolean }
 export type Out = { to: "all" | "others" | "me"; msg: Record<string, unknown> };
 export interface Result { out: Out[]; put?: Stroke[]; del?: string[]; meta?: boolean }
@@ -33,6 +33,7 @@ export function cleanStroke(raw: unknown, meta: BoardMeta, by: number): Stroke |
   const f = r.f;
   if (!Array.isArray(f) || f.length < 3 || f.length % 3 || f.length > BOARD_LIMITS.points || !f.every((x) => num(x, -5000, 50000))) return null;
   const st: Stroke = { id: r.id, n: 0, by, pg: r.pg as number, k: String(r.k), c: r.c, s: r.s as number, pr: r.pr ? 1 : 0, f: f as number[] };
+  if (num(r.r, -100, 100) && r.r !== 0) st.r = r.r as number; // turned with the select tool (radians)
   if (st.k === "img") {
     if (typeof r.t !== "string" || !IMG_KEY.test(r.t) || f.length !== 6) return null;
     st.t = r.t;
