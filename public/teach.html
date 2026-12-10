@@ -53,7 +53,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Course plans</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -120,10 +120,10 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") viewPlans(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else viewHome();
 }
 
 // ---------- My students ----------
@@ -180,6 +180,61 @@ function viewToMark(openIx = 0) {
   }));
   const first = document.querySelector(`form.mk[data-i="${openIx}"]`); if (first) first.score.focus();
 }
+// ---------- Course plans: named plans for a course, used to start a student's plan ----------
+async function viewPlans(editId) {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  try { S.tpl = await api("/api/teach/plans"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  const T = S.tpl, edit = editId === "new" ? { id: 0, courseId: (T.courses[0] || {}).id, name: "", units: [], extras: [], canEdit: true } : T.plans.find((x) => x.id === editId);
+  if (!edit) {
+    $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Course plans</h1><button class="btn small" type="button" id="cp-new">＋ New plan</button></div>
+      <p class="muted">Ready-made plans for a course (units in order, weeks for each). On a student's page you start from one and adjust it for the student.</p>
+      ${T.plans.length ? T.courses.filter((c) => T.plans.some((x) => x.courseId === c.id)).map((c) => `<div class="card tc-list"><h2 style="margin-top:0">${esc(c.title)}</h2>
+        ${T.plans.filter((x) => x.courseId === c.id).map((x) => { const wk = x.units.reduce((a, u) => a + u.weeks, 0) + x.extras.reduce((a, u) => a + u.weeks, 0);
+          return `<div class="row"><span style="flex:1"><strong>${esc(x.name)}</strong> <span class="muted">· ${x.units.length} units${x.extras.length ? ` + ${x.extras.length} topics` : ""} · ${wk} weeks (≈${Math.round(wk / 4.345)} months)${x.author ? " · " + esc(x.author) : ""}</span></span>
+          <button class="btn secondary small" type="button" data-edit="${x.id}">${x.canEdit ? "Edit" : "View"}</button></div>`; }).join("")}</div>`).join("")
+        : '<div class="card empty"><h3>No course plans yet</h3><p>Make one for each way you teach a course, e.g. "AP Calc AB – 9 months" and "AP Calc AB – fast track".</p></div>'}`;
+    $("#cp-new").onclick = () => viewPlans("new");
+    document.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => viewPlans(Number(b.dataset.edit)));
+    return;
+  }
+  const P = { id: edit.id, courseId: edit.courseId, name: edit.name, units: edit.units.map((u) => ({ ...u })), extras: edit.extras.map((x) => ({ ...x })) }, ro = !edit.canEdit;
+  if (!P.id && !P.units.length) { const c = T.courses.find((x) => x.id === P.courseId); if (c) P.units = c.units.map((u) => ({ unitId: u.id, weeks: 4 })); }
+  const draw = () => {
+    const c = T.courses.find((x) => x.id === P.courseId) || { units: [] }, title = (id) => (c.units.find((u) => u.id === id) || {}).title || "?";
+    const unused = c.units.filter((u) => !P.units.some((x) => x.unitId === u.id));
+    const wk = P.units.reduce((a, u) => a + u.weeks, 0) + P.extras.reduce((a, u) => a + u.weeks, 0);
+    $("#main").innerHTML = `<p><a href="#/plans" id="cp-back">← Course plans</a></p><h1 style="margin:.2rem 0">${P.id ? esc(P.name) : "New course plan"}</h1>
+      <form id="cp" class="card" novalidate><fieldset ${ro ? "disabled" : ""} style="border:0;padding:0;margin:0">
+      <div style="display:flex;gap:1rem;flex-wrap:wrap"><label style="flex:1 1 220px">Name<input id="cp-name" maxlength="120" value="${esc(P.name)}" placeholder="e.g. AP Calc AB – 9 months"></label>
+      <label>Course<select id="cp-course">${T.courses.map((x) => `<option value="${x.id}" ${x.id === P.courseId ? "selected" : ""}>${esc(x.title)}</option>`).join("")}</select></label></div>
+      <div class="tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Order</th><th>Unit / topic</th><th>Weeks</th><th></th></tr></thead><tbody>
+      ${P.units.map((u, i) => `<tr><td style="white-space:nowrap"><button class="btn secondary small" type="button" data-up="u${i}" aria-label="Move up">↑</button> <button class="btn secondary small" type="button" data-dn="u${i}" aria-label="Move down">↓</button></td>
+        <td>${esc(title(u.unitId))}</td><td><input type="number" min="1" max="52" value="${u.weeks}" data-wk="u${i}" style="width:80px"></td><td><button class="btn secondary small" type="button" data-rm="u${i}" aria-label="Remove">×</button></td></tr>`).join("")}
+      ${P.extras.map((x, i) => `<tr><td style="white-space:nowrap"><button class="btn secondary small" type="button" data-up="x${i}" aria-label="Move up">↑</button> <button class="btn secondary small" type="button" data-dn="x${i}" aria-label="Move down">↓</button></td>
+        <td><input value="${esc(x.title)}" data-xt="${i}" maxlength="200" placeholder="Own topic, e.g. Revision and practice tests"></td><td><input type="number" min="1" max="52" value="${x.weeks}" data-wk="x${i}" style="width:80px"></td><td><button class="btn secondary small" type="button" data-rm="x${i}" aria-label="Remove">×</button></td></tr>`).join("")}
+      </tbody></table></div><p class="muted">${wk} weeks in all (≈${Math.round(wk / 4.345)} months). Own topics come after the units.</p>
+      <div class="row" style="gap:.5rem;flex-wrap:wrap">${unused.length ? `<select id="cp-add"><option value="">＋ Add a unit…</option>${unused.map((u) => `<option value="${u.id}">${esc(u.title)}</option>`).join("")}</select>` : ""}
+        <button class="btn secondary small" type="button" id="cp-addx">＋ Own topic</button></div></fieldset>
+      ${ro ? '<p class="muted">Only the author or the admin can change this plan.</p>' : `<div class="actions"><button class="btn" type="submit">Save plan</button>${P.id ? '<button class="btn secondary" type="button" id="cp-del">Delete</button>' : ""}</div>`}</form>`;
+    const list = (k) => (k[0] === "u" ? P.units : P.extras), ix = (k) => +k.slice(1);
+    const keep = () => { P.name = $("#cp-name").value; document.querySelectorAll("[data-xt]").forEach((el) => { P.extras[+el.dataset.xt].title = el.value; }); };
+    $("#cp-course").onchange = (e) => { keep(); P.courseId = Number(e.target.value); const c2 = T.courses.find((x) => x.id === P.courseId); P.units = c2 ? c2.units.map((u) => ({ unitId: u.id, weeks: 4 })) : []; draw(); };
+    document.querySelectorAll("[data-wk]").forEach((el) => el.onchange = () => { list(el.dataset.wk)[ix(el.dataset.wk)].weeks = Math.max(1, Number(el.value) || 1); keep(); draw(); });
+    document.querySelectorAll("[data-rm]").forEach((el) => el.onclick = () => { keep(); list(el.dataset.rm).splice(ix(el.dataset.rm), 1); draw(); });
+    const move = (k, d) => { keep(); const L = list(k), i = ix(k), j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; draw(); };
+    document.querySelectorAll("[data-up]").forEach((el) => el.onclick = () => move(el.dataset.up, -1));
+    document.querySelectorAll("[data-dn]").forEach((el) => el.onclick = () => move(el.dataset.dn, 1));
+    if ($("#cp-add")) $("#cp-add").onchange = (e) => { keep(); if (e.target.value) P.units.push({ unitId: Number(e.target.value), weeks: 4 }); draw(); };
+    $("#cp-addx").onclick = () => { keep(); P.extras.push({ title: "", weeks: 2 }); draw(); };
+    $("#cp-back").onclick = (e) => { e.preventDefault(); viewPlans(); };
+    if ($("#cp-del")) $("#cp-del").onclick = async () => { if (!confirm("Delete this plan? Students' own plans are not changed.")) return;
+      try { await api(`/api/teach/plans/${P.id}/delete`, { json: {} }); toast("Plan deleted."); viewPlans(); } catch (err) { toast(err.message, true); } };
+    $("#cp").onsubmit = async (e) => { e.preventDefault(); keep();
+      try { await api("/api/teach/plans", { json: { id: P.id, courseId: P.courseId, name: P.name, units: P.units, extras: P.extras.filter((x) => x.title.trim()) } }); toast("Plan saved."); viewPlans(); }
+      catch (err) { toast(err.message, true); } };
+  };
+  draw();
+}
 // ---------- Course plan and areas to focus (student page) ----------
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const addMonths = (m, n) => { const [y, mo] = m.split("-").map(Number), d = new Date(Date.UTC(y, mo - 1 + n, 1)); return d.toISOString().slice(0, 7); };
@@ -190,14 +245,15 @@ function focusBox(d) {
   return `<div class="card tc-list">${d.focus.map((f) => `<div class="row"><span style="flex:1"><strong>${esc(f.title)}</strong> <span class="muted">· ${esc(f.course)}</span></span><span class="chip ${f.right / f.n < 0.5 ? "bad" : "warn"}">${f.right}/${f.n} right · ${pct(f.right, f.n)}</span></div>`).join("")}
     ${low.map((h) => `<div class="row"><span style="flex:1"><strong>${esc(h.title)}</strong> <span class="muted">· homework</span></span><span class="chip bad">${h.score}/${h.maxScore}</span></div>`).join("")}</div>`;
 }
-function drawPlans(d, id) {
+async function drawPlans(d, id) {
+  if (!S.tpl) { try { S.tpl = await api("/api/teach/plans"); } catch (e) { S.tpl = { plans: [], courses: [] }; } }
   const covered = new Set(d.classes.flatMap((c) => (c.log && c.log.skillIds) || []));
   const box = $("#plans"); if (!box || !d.enrolled.length) return;
   box.innerHTML = d.enrolled.map((c) => `<form class="card" data-course="${c.id}" novalidate></form>`).join("");
   d.enrolled.forEach((c) => {
     const form = box.querySelector(`form[data-course="${c.id}"]`), units = d.units.filter((u) => u.courseId === c.id);
     const saved = d.plans.find((p) => p.courseId === c.id);
-    let plan = saved ? { units: units.map((u) => Object.assign({ unitId: u.id, include: true, month: "", done: false }, saved.units.find((x) => x.unitId === u.id) || {})), extras: saved.extras.slice() } : null;
+    let plan = saved ? { units: saved.units.filter((x) => units.some((u) => u.id === x.unitId)).concat(units.filter((u) => !saved.units.some((x) => x.unitId === u.id)).map((u) => ({ unitId: u.id, include: false, month: "", done: false }))), extras: saved.extras.slice() } : null;
     const status = (u, cov, tot) => { const m = u.month, now = thisMonth();
       if (u.done || (tot && cov === tot)) return '<span class="chip ok">Done</span>';
       if (m && m < now) return '<span class="chip bad">Behind</span>';
@@ -205,9 +261,18 @@ function drawPlans(d, id) {
       return cov ? '<span class="chip">Started</span>' : '<span class="chip">Planned</span>'; };
     const draw = () => {
       if (!plan) { form.innerHTML = `<h3 style="margin-top:0">${esc(c.title)}</h3><p class="muted">No plan for this student yet.</p>
-        ${units.length ? '<button class="btn small" type="button" data-start>Start from the course plan</button>' : '<p class="muted">This course has no units yet.</p>'} <button class="btn secondary small" type="button" data-blank>Start empty (own topics)</button>`;
-        const go = (fromCourse) => { const m0 = thisMonth(); plan = { units: units.map((u, i) => ({ unitId: u.id, include: fromCourse, month: fromCourse ? addMonths(m0, i) : "", done: false })), extras: [] }; draw(); };
-        const st = form.querySelector("[data-start]"); if (st) st.onclick = () => go(true); form.querySelector("[data-blank]").onclick = () => go(false); return; }
+        <div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:end"><label>Start from a plan<select data-tpl><option value="all">All units, one per month</option>
+          ${(S.tpl ? S.tpl.plans.filter((x) => x.courseId === c.id) : []).map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}<option value="empty">Empty (own topics only)</option></select></label>
+          <label>From<input type="month" data-from value="${thisMonth()}"></label><button class="btn small" type="button" data-start>Start</button></div>`;
+        form.querySelector("[data-start]").onclick = () => {
+          const v = form.querySelector("[data-tpl]").value, m0 = form.querySelector("[data-from]").value || thisMonth();
+          if (v === "all" || v === "empty") plan = { units: units.map((u, i) => ({ unitId: u.id, include: v === "all", month: v === "all" ? addMonths(m0, i) : "", done: false })), extras: [] };
+          else { const tp = S.tpl.plans.find((x) => String(x.id) === v); let wk = 0; const at = (w) => addMonths(m0, Math.floor(w / 4.345));
+            const ordered = tp.units.map((tu) => { const m = at(wk); wk += tu.weeks; return { unitId: tu.unitId, include: true, month: m, done: false }; });
+            plan = { units: ordered.concat(units.filter((u) => !tp.units.some((tu) => tu.unitId === u.id)).map((u) => ({ unitId: u.id, include: false, month: "", done: false }))),
+              extras: tp.extras.map((x) => { const m = at(wk); wk += x.weeks; return { title: x.title, month: m, done: false }; }) }; }
+          draw(); };
+        return; }
       const rows = plan.units.map((u, i) => { const un = units.find((x) => x.id === u.unitId) || { title: "?", skills: [] }, tot = un.skills.length, cov = un.skills.filter((k) => covered.has(k)).length;
         return `<tr ${u.include ? "" : 'style="opacity:.45"'}><td><input type="checkbox" data-i="${i}" data-f="include" ${u.include ? "checked" : ""} aria-label="Include"></td><td>${esc(un.title)}</td>
           <td>${tot ? `${cov}/${tot} topics` : "—"}</td><td><input type="month" data-i="${i}" data-f="month" value="${u.month}" style="width:150px"></td>

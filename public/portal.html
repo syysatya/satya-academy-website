@@ -19,7 +19,7 @@
   <a class="brand" href="#/dashboard"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Main" id="nav">
     <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/homework" data-nav="homework">Homework</a>
-    <details class="navdrop"><summary data-group="learn">Learn</summary><div class="popmenu"><a href="#/courses" data-nav="courses">Courses</a><a href="#/curriculum" data-nav="curriculum">Curriculum</a></div></details>
+    <details class="navdrop"><summary data-group="learn">Learn</summary><div class="popmenu"><a href="#/plan" data-nav="plan">My course plan</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/curriculum" data-nav="curriculum">Curriculum</a></div></details>
     <details class="navdrop"><summary>Practice</summary><div class="popmenu"><a href="#/quiz" data-nav="quiz">Quiz builder</a><a href="#/tools" data-nav="tools">Math Tools</a></div></details>
     <a href="https://merithub.com/login/satyaacademy" target="_blank" rel="noopener noreferrer" title="Join your live class on MeritHub">Live Class ↗</a>
   </nav>
@@ -244,6 +244,34 @@ async function openPrep(id) {
     };
   };
   draw(); dlg.showModal();
+}
+// ---------- My course plan: units and topics with progress, and how well each topic is known ----------
+async function viewMyPlan() {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  let d; try { d = await api("/api/student/plan"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  const lvl = (t) => !t.n || t.n < 3 ? null : t.right / t.n >= 0.8 ? ["Mastered", "ok"] : t.right / t.n >= 0.5 ? ["Needs improvement", "warn"] : ["Weak", "bad"];
+  const mon = (m) => (m ? new Date(m + "-01T00:00").toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "");
+  const now = new Date().toISOString().slice(0, 7);
+  const plan = (p) => {
+    const topics = p.units.flatMap((u) => u.topics), done = topics.filter((t) => t.doneAt);
+    const groups = { Mastered: [], "Needs improvement": [], Weak: [] }; topics.forEach((t) => { const l = lvl(t); if (l) groups[l[0]].push(t); });
+    const unitsDone = p.units.filter((u) => u.done || (u.topics.length && u.topics.every((t) => t.doneAt))).length;
+    const pctDone = topics.length ? Math.round((done.length / topics.length) * 100) : Math.round((unitsDone / Math.max(1, p.units.length)) * 100);
+    const unit = (u) => { const isDone = u.done || (u.topics.length && u.topics.every((t) => t.doneAt)), cov = u.topics.filter((t) => t.doneAt).length;
+      const st = isDone ? '<span class="chip ok">Done</span>' : u.month && u.month < now ? '<span class="chip bad">Behind</span>' : u.month === now ? '<span class="chip warn">This month</span>' : cov ? '<span class="chip">Started</span>' : '<span class="chip">Coming up</span>';
+      return `<details class="card" style="padding:.6rem 1rem" ${u.month === now ? "open" : ""}><summary style="cursor:pointer;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><strong style="flex:1">${esc(u.title)}</strong>
+        <span class="muted">${mon(u.month)}</span><span class="muted">${cov}/${u.topics.length} topics</span>${st}</summary>
+        <ul style="margin:.5rem 0 0;padding-left:1.1rem">${u.topics.map((t) => { const l = lvl(t); return `<li>${t.doneAt ? "✅" : "⬜"} ${esc(t.title)}${l ? ` <span class="chip ${l[1]}">${l[0]}</span>` : ""}</li>`; }).join("")}</ul></details>`; };
+    const list = (name, cls, arr) => `<div class="card"><p class="eyebrow">${name.toUpperCase()} <span class="chip ${cls}">${arr.length}</span></p>${arr.length ? arr.slice(0, 8).map((t) => `<div>${esc(t.title)} <span class="muted">· ${t.right}/${t.n} right</span></div>`).join("") : '<p class="muted" style="margin:0">None yet.</p>'}</div>`;
+    return `<div class="sectionhead"><h2>${esc(p.course)}</h2></div>
+      <div class="card"><div class="ringwrap">${ring(pctDone)}<div><p class="eyebrow">PROGRESS</p><strong>${done.length} of ${topics.length} topics done in class</strong><p class="muted" style="margin:0">${unitsDone} of ${p.units.length} units complete</p></div></div></div>
+      <div class="stat3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin:.8rem 0">${list("Mastered", "ok", groups.Mastered)}${list("Needs improvement", "warn", groups["Needs improvement"])}${list("Weak areas", "bad", groups.Weak)}</div>
+      ${p.units.map(unit).join("")}
+      ${p.extras.length ? `<div class="card"><p class="eyebrow">ALSO IN YOUR PLAN</p>${p.extras.map((x) => `<div>${x.done ? "✅" : "⬜"} ${esc(x.title)} <span class="muted">${mon(x.month)}</span></div>`).join("")}</div>` : ""}`;
+  };
+  $("#main").innerHTML = `<div class="greet"><div><h1>My course plan</h1><p>What you have learned, what is coming next, and the topics to practise.</p></div></div>
+    ${d.plans.length ? d.plans.map(plan).join("") : '<div class="card empty"><h3>No plan yet</h3><p>Your teacher will set up your course plan with you and your parents.</p></div>'}
+    <p class="muted">Mastered, Needs improvement and Weak come from your quiz answers in the last 6 months (at least 3 answers on a topic).</p>`;
 }
 function nextClass() { return S.classes.find((c) => c.status === "live") || S.classes.find((c) => c.status === "upcoming"); }
 function classCounts() { const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0, later: 0 }; S.classes.forEach((c) => { const t = classTab(c); if (t === "upcoming" || t === "later" || inSelMonth(c)) n[t]++; }); n.schedule = S.classes.filter((c) => c.status !== "cancelled").length; return n; }
@@ -582,6 +610,7 @@ async function route() {
       return viewHomeworkItem(Number(parts[1]));
     }
     if (name === "curriculum" && parts[1]) return viewStudentCurriculumCourse(Number(parts[1]));
+    if (name === "plan") return viewMyPlan();
     const show = () => ({ classes: viewClasses, courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
     if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); return show(); }
     // Show straight away from what we have, then refresh quietly. Redraw only if something changed and the
