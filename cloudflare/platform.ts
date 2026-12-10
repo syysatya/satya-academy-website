@@ -3,6 +3,7 @@
 import type { Env } from "./worker";
 import { teacherLogin, startTeacherSession, teacherCookie } from "./teachers";
 import { notifyStudents } from "./notifications";
+import { teacherAlert } from "./notify";
 
 type Role = "admin" | "student";
 export interface User { id: number; username: string; display_name: string; role: Role; must_change_password: number }
@@ -517,6 +518,9 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
     await db.prepare(
       `INSERT INTO submissions (assignment_id, user_id, text_answer, file_key, file_name) VALUES (?1, ?2, ?3, ?4, ?5)
        ON CONFLICT (assignment_id, user_id) DO UPDATE SET text_answer = ?3, file_key = ?4, file_name = ?5, submitted_at = datetime('now')`).bind(assignmentId, user.id, answer, fileKey, fileName).run();
+    // The teacher sees it under "Homework to mark"; Satya also gets an email.
+    const hw = await db.prepare("SELECT title FROM assignments WHERE id = ?").bind(assignmentId).first<{ title: string }>();
+    await teacherAlert(env, `Homework handed in: ${user.display_name}`, [`${user.display_name} handed in "${hw?.title || "homework"}".`, "Mark it: https://satyaacademy.org/teach#/tomark"]);
     return json({ ok: true }, 201);
   }
   return fail("Not found.", 404);
