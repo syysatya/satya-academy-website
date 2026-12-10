@@ -113,11 +113,33 @@ async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
     .bind(s.id, t.id, kind, JSON.stringify(skillIds), topics, kind === "test" ? score : null, kind === "test" ? maxScore : null, summary, homework, privateNote, notesKey, notesName).run();
   if (old?.notes_key && old.notes_key !== notesKey) await env.FILES.delete(old.notes_key).catch(() => undefined);
   const quizNote = await assignQuiz(env, t, s, form, skillIds);
+  // A worksheet attached here becomes homework for each of the class's students, in their course (the one of the ticked topics if they take it).
+  let sheetNote = "";
+  const sheet = form.get("worksheet");
+  if (sheet && typeof sheet === "object" && (sheet as File).size > 0) {
+    const up = await storeUpload(env, sheet as File);
+    if (typeof up === "string") return fail(up);
+    const dueIn = text(form.get("worksheetDue"), 10), due = /^\d{4}-\d{2}-\d{2}$/.test(dueIn) ? dueIn : "";
+    const topicCourse = skillIds.length ? (await env.DB.prepare("SELECT course_id FROM bank_skills WHERE id = ?").bind(skillIds[0]).first<{ course_id: number }>())?.course_id : undefined;
+    const studs = (await env.DB.prepare(`SELECT st.user_id AS id, (SELECT e.course_id FROM enrollments e WHERE e.user_id = st.user_id ORDER BY (e.course_id = ?2) DESC, e.id LIMIT 1) AS courseId
+      FROM calendar_students st WHERE st.calendar_id = ?1`).bind(s.calendarId, topicCourse ?? 0).all<{ id: number; courseId: number | null }>()).results;
+    const title = (homework.split("\n")[0] || "").slice(0, 140) || `Homework (${String(s.startAt).slice(0, 10)})`;
+    let given = 0;
+    for (const st of studs) {
+      if (!st.courseId) continue;
+      await env.DB.prepare("INSERT INTO assignments (course_id, user_id, title, instructions, file_key, file_name, due_date, max_score) VALUES (?, ?, ?, ?, ?, ?, ?, 10)")
+        .bind(st.courseId, st.id, title, homework, up.key, up.name, due).run();
+      await notifyStudents(env.DB, [st.id], "homework", "New homework: " + title, due ? "Due " + due : "", "/portal#/homework");
+      given++;
+    }
+    if (given < studs.length) sheetNote = "Glimpse saved, but the worksheet could not go to a student who is not in any course yet.";
+  }
   if (!old) { // the first time: tell the class's students (and so their parents)
     const ids = (await env.DB.prepare("SELECT user_id FROM calendar_students WHERE calendar_id = ?").bind(s.calendarId).all<{ user_id: number }>()).results.map((r) => r.user_id);
     await notifyStudents(env.DB, ids, homework ? "homework" : "summary", `Class summary is ready (${String(s.startAt).slice(0, 10)})`, homework ? "Homework: " + homework : summary.slice(0, 200), "/portal#/classes");
   }
   if (quizNote) return fail(quizNote, 400);
+  if (sheetNote) return fail(sheetNote, 400);
   return json({ ok: true });
 }
 

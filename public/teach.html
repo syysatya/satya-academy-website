@@ -171,6 +171,7 @@ async function viewStudent(id) {
   const st = d.student, g = d.goal, list = (S.students || []).find((x) => x.id === id);
   const done = d.classes.filter((c) => c.status === "completed"), missed = d.classes.filter((c) => c.status === "no_show").length;
   const hwGiven = d.homework.length, hwIn = d.homework.filter((h) => h.submittedAt), hwOnTime = hwIn.filter((h) => !h.due || h.submittedAt.slice(0, 10) <= h.due).length;
+  const toMark = d.homework.filter((h) => h.submittedAt && h.score == null).length;
   const hwMarked = d.homework.filter((h) => h.score != null), hwAvg = hwMarked.length ? hwMarked.reduce((a, h) => a + h.score / h.maxScore, 0) / hwMarked.length : null;
   const qDone = d.quizzes.filter((q) => q.status === "submitted" && q.maxScore && q.mode !== "midterm" && q.testKind !== "unit_test"), qAvg = qDone.length ? qDone.reduce((a, q) => a + q.score / q.maxScore, 0) / qDone.length : null;
   const tests = d.classes.filter((c) => c.log && c.log.kind === "test" && c.log.score != null).map((c) => ({ when: c.startAt, name: (c.log.skills || []).concat(c.log.topics ? [c.log.topics] : []).join(", ") || "Test in class", score: c.log.score, max: c.log.maxScore }))
@@ -227,9 +228,20 @@ async function viewStudent(id) {
     <div class="sectionhead"><h2>Tests</h2></div>${table(["Date", "Test", "Score"], tests.map((x) => `<tr><td>${x.when ? dt(x.when) : ""}</td><td>${esc(x.name)}</td><td>${x.score}${x.max != null ? " / " + x.max + " · " + pct(x.score, x.max) : ""}</td></tr>`), "No test scores yet. Add them in a glimpse (kind: Test) or give a mid-term from the Quiz builder.")}
     <div class="sectionhead"><h2>PTM discussions</h2></div>${ptms.length ? ptms.map((c) => `<div class="card"><strong>${dt(c.startAt)}</strong><p class="pre" style="margin:.4rem 0 0">${esc(c.log.summary || "")}</p>${c.log.privateNote ? `<p class="muted pre" style="margin:.4rem 0 0">Private: ${esc(c.log.privateNote)}</p>` : ""}</div>`).join("") : '<div class="card"><p class="muted" style="margin:0">No PTMs yet. Mark a class as PTM in its glimpse.</p></div>'}
     <div class="sectionhead"><h2>Completed classes <span class="chip">${done.length}</span></h2></div>${table(["Date", "Class", "Topics", "Homework given", "Links"], d.classes.map(classRow), "No past classes yet.")}
-    <div class="sectionhead"><h2>Homework</h2></div>${table(["Homework", "Course", "Due", "Status"], d.homework.map((h) => `<tr><td>${esc(h.title)}</td><td>${esc(h.course)}</td><td>${esc(h.due || "—")}</td><td>${h.score != null ? `<span class="chip ok">${h.score}/${h.maxScore}</span>` : h.submittedAt ? '<span class="chip">Handed in</span>' : '<span class="chip warn">Not handed in</span>'}</td></tr>`), "No homework in this student's courses yet.")}
+    <div class="sectionhead"><h2>Homework${toMark ? ` <span class="chip warn">${toMark} to mark</span>` : ""}</h2></div>${table(["Homework", "Course", "Due", "Status"], d.homework.map((h) => `<tr><td>${esc(h.title)}${h.hasSheet ? ` · <a href="/api/teach/students/${id}/file/${h.id}?f=sheet" target="_blank" rel="noopener">Worksheet</a>` : ""}</td><td>${esc(h.course)}</td><td>${esc(h.due || "—")}</td>
+      <td>${h.submittedAt ? `${h.score != null ? `<span class="chip ok">${h.score}/${h.maxScore}</span>` : '<span class="chip warn">To mark</span>'} <button class="btn secondary small" type="button" data-mark="${h.id}">${h.score != null ? "Change mark" : "Open & mark"}</button>` : '<span class="chip">Not handed in</span>'}</td></tr>
+      ${h.submittedAt ? `<tr id="mk-${h.id}" hidden><td colspan="4"><form class="mk" data-a="${h.id}" novalidate>${h.answer ? `<p class="pre" style="margin:0 0 .5rem">${esc(h.answer)}</p>` : ""}
+        ${h.hasAnswer ? `<p><a class="btn secondary small" href="/api/teach/students/${id}/file/${h.id}?f=answer" target="_blank" rel="noopener">Open the student's work ↗</a></p>` : ""}
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:end"><label>Mark (out of ${h.maxScore})<input name="score" type="number" min="0" max="${h.maxScore}" value="${h.score ?? ""}" style="width:110px" required></label>
+        <label style="flex:1 1 260px">Feedback<input name="feedback" maxlength="3000" value="${esc(h.feedback || "")}"></label><button class="btn small" type="submit">Save mark</button></div></form></td></tr>` : ""}`), "No homework in this student's courses yet.")}
     <div class="sectionhead"><h2>Quizzes</h2></div>${table(["Quiz", "Course", "Type", "Score"], d.quizzes.map((q) => `<tr><td>${esc(q.title || "Quiz")}${q.assigned ? ' <span class="chip">Assigned</span>' : ""}</td><td>${esc(q.course)}</td><td>${q.testKind === "unit_test" ? "Unit test" : q.mode === "midterm" ? "Mid-term" : q.assigned ? "Quiz" : "Practice"}</td><td>${q.status === "submitted" ? `${q.score}/${q.maxScore} · ${pct(q.score, q.maxScore)}` : '<span class="muted">Not finished</span>'}</td></tr>`), "No quizzes yet.")}
     <p class="muted" style="margin-top:1rem">Coming next: the course plan and areas to focus.</p>`;
+  document.querySelectorAll("[data-mark]").forEach((b) => b.addEventListener("click", () => { const r = $("#mk-" + b.dataset.mark); r.hidden = !r.hidden; }));
+  document.querySelectorAll("form.mk").forEach((f) => f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try { await api(`/api/teach/students/${id}/mark`, { json: { assignmentId: Number(f.dataset.a), score: Number(f.score.value), feedback: f.feedback.value } }); toast("Mark saved. The student gets a notification."); viewStudent(id); }
+    catch (err) { toast(err.message, true); }
+  }));
   $("#hw-open").addEventListener("click", () => { $("#hw-form").hidden = !$("#hw-form").hidden; });
   const hw = $("#hw-form");
   if (d.enrolled.length) hw.addEventListener("submit", async (e) => {
@@ -349,6 +361,8 @@ async function viewGlimpse(id) {
     <label>Other topics <span class="muted">(anything not in the list)</span><input id="topics" maxlength="500" value="${esc(g.topics || "")}"></label>
     <label>Summary <span class="muted">(students and parents see this)</span><textarea id="summary" rows="4" maxlength="3000" required placeholder="What we did, how the student did, what to work on next.">${esc(g.summary || "")}</textarea></label>
     <label>Homework given<textarea id="hw" rows="2" maxlength="2000" placeholder="e.g. Worksheet 3, questions 1–10">${esc(g.homework || "")}</textarea></label>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:end"><label style="flex:1 1 260px">Worksheet <span class="muted">(PDF or image: given as homework to this class's students)</span><input id="hwfile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
+      <label>Due<input id="hwdue" type="date" value="${new Date(Date.now() + 7 * DAY).toISOString().slice(0, 10)}"></label></div>
     <fieldset style="border:1px solid var(--line);border-radius:12px;padding:.6rem .9rem;margin:.4rem 0 1rem"><legend style="font-weight:700;padding:0 .3rem">Homework quiz</legend>
       ${d.quizzes.length ? `<div class="tc-list">${d.quizzes.map((q) => `<div class="row"><span style="flex:1">${esc(q.student)}</span>${q.status === "submitted" ? `<span class="chip ${q.maxScore && q.score / q.maxScore >= 0.8 ? "ok" : q.maxScore && q.score / q.maxScore >= 0.5 ? "warn" : "bad"}">${q.score}/${q.maxScore}</span>` : '<span class="chip">Not finished</span>'}</div>`).join("")}</div>`
       : `<label style="display:flex;gap:.5rem;align-items:center;font-weight:400"><input type="checkbox" id="q-on" style="width:auto"> Give a quiz on the ticked topics (the student gets it in the Quiz builder with a notification)</label>
@@ -373,6 +387,7 @@ async function viewGlimpse(id) {
     fd.set("topics", $("#topics").value); fd.set("summary", $("#summary").value); fd.set("homework", $("#hw").value); fd.set("privateNote", $("#pnote").value);
     fd.set("score", $("#score").value); fd.set("maxScore", $("#max").value);
     if ($("#notes").files[0]) fd.set("notes", $("#notes").files[0]);
+    if ($("#hwfile").files[0]) { fd.set("worksheet", $("#hwfile").files[0]); fd.set("worksheetDue", $("#hwdue").value); }
     if ($("#rmnotes") && $("#rmnotes").checked) fd.set("removeNotes", "1");
     if ($("#q-on") && $("#q-on").checked) { fd.set("quiz", "1"); fd.set("quizCount", $("#q-n").value); fd.set("quizDifficulty", $("#q-diff").value); }
     const b = $("#save"); b.disabled = true; b.textContent = "Saving…";
