@@ -78,7 +78,7 @@ async function studentPlan(env: Env, userId: number) {
   const db = env.DB;
   const [plans, skills, covered, stats, unitRows] = await Promise.all([
     db.prepare(`SELECT p.course_id AS courseId, c.title AS course, p.units, p.extras FROM student_plans p JOIN courses c ON c.id = p.course_id WHERE p.user_id = ? ORDER BY c.title`).bind(userId).all<Row>(),
-    db.prepare(`SELECT k.id, k.title, k.unit_id AS unitId, u.title AS unit FROM bank_skills k JOIN course_units u ON u.id = k.unit_id
+    db.prepare(`SELECT k.id, k.title, k.unit_id AS unitId, k.lesson_id AS lessonId, u.title AS unit FROM bank_skills k JOIN course_units u ON u.id = k.unit_id
       WHERE k.course_id IN (SELECT course_id FROM student_plans WHERE user_id = ?) ORDER BY u.position, k.position, k.id`).bind(userId).all<Row>(),
     db.prepare(`SELECT l.skill_ids, s.start_at AS at FROM class_logs l JOIN class_sessions s ON s.id = l.session_id JOIN calendar_students st ON st.calendar_id = s.calendar_id AND st.user_id = ?`).bind(userId).all<Row>(),
     db.prepare(`SELECT q.skill_id AS id, COUNT(*) AS n, SUM(a.is_correct) AS right FROM bank_answers a JOIN bank_questions q ON q.id = a.question_id
@@ -95,7 +95,7 @@ async function studentPlan(env: Env, userId: number) {
       units: (JSON.parse(String(p.units)) as Row[]).filter((u) => u.include).map((u) => ({
         unitId: u.unitId, month: u.month, done: u.done,
         title: unitTitle.get(Number(u.unitId)) || "",
-        topics: skills.results.filter((k) => k.unitId === u.unitId).map((k) => ({ id: k.id, title: k.title, doneAt: doneAt.get(Number(k.id)) || "", ...(level.get(Number(k.id)) || {}) })),
+        topics: skills.results.filter((k) => k.unitId === u.unitId).map((k) => ({ id: k.id, title: k.title, lessonId: k.lessonId || null, doneAt: doneAt.get(Number(k.id)) || "", ...(level.get(Number(k.id)) || {}) })),
       })),
     })),
   });
