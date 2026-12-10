@@ -125,7 +125,19 @@ async function teacherClasses(env: Env, t: Teacher) {
       classNo: r.gcal === "cancelled" ? null : r.classNo, hasBoard: r.hasBoard === 1, hasLog: r.hasLog === 1,
       needsLog: status === "completed" && r.hasLog !== 1 && r.needsLogCal === 1 && String(r.endAt) >= start, meetUrl: status === "upcoming" || status === "live" ? r.meetUrl || "" : "" };
   });
-  return json({ classes, now: nowIso });
+  // My students: each linked student with attendance over the last 90 days (and the last 30, for the trend).
+  const d90 = new Date(now - 90 * DAY).toISOString(), d30 = new Date(now - 30 * DAY).toISOString();
+  const studs = await env.DB.prepare(`SELECT u.id, u.display_name AS name, u.username, cs.name AS calendar,
+      SUM(s.id IS NOT NULL AND COALESCE(a.mark, '') <> 'no_show') AS done, SUM(a.mark = 'no_show') AS missed,
+      SUM(s.start_at >= ?3 AND COALESCE(a.mark, '') <> 'no_show') AS done30, SUM(s.start_at >= ?3 AND a.mark = 'no_show') AS missed30
+    FROM calendar_students st JOIN users u ON u.id = st.user_id
+    JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
+    LEFT JOIN class_sessions s ON s.calendar_id = st.calendar_id AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.start_at >= ?2 AND s.end_at <= ?4
+    LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = u.id
+    WHERE ${TEACHES} GROUP BY u.id, cs.calendar_id ORDER BY u.display_name COLLATE NOCASE`).bind(t.id, d90, d30, nowIso).all<Row>();
+  const students = studs.results.map((r) => ({ id: r.id, name: r.name, username: r.username, calendar: r.calendar,
+    done: Number(r.done) || 0, missed: Number(r.missed) || 0, done30: Number(r.done30) || 0, missed30: Number(r.missed30) || 0 }));
+  return json({ classes, students, now: nowIso });
 }
 
 async function adminRoutes(request: Request, env: Env, p: string, method: string) {

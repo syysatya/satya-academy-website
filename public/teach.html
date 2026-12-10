@@ -21,7 +21,11 @@
 .tc-sec h3{font-size:.85rem;margin:0 0 .45rem;font-weight:700}
 .tc-sec .row{display:flex;gap:.5rem;flex-wrap:wrap}
 .tc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem}
-.tc-stats div{border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem;background:var(--surface)}
+.tc-stats div,.tc-stats a.tc-stat-link{color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem;background:var(--surface)}
+.tc-stats a.tc-stat-link:hover{border-color:var(--btn)}
+.tc-st td,.tc-st th{padding:.6rem .7rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tc-st th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tc-st small{display:block;color:var(--muted)}
 .tc-stats b{display:block;font-size:1.5rem}
 .tc-stats span{color:var(--muted);font-size:.85rem}
 .tc-list .row{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;padding:.6rem 0;border-top:1px solid var(--line)}
@@ -45,7 +49,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/loop" data-nav="loop">Loop</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/loop" data-nav="loop">Loop</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -101,7 +105,7 @@ async function start() {
 }
 // Classes first (the page paints straight away); Loop requests follow in the background.
 async function load() {
-  try { S.classes = (await api("/api/teach/classes")).classes; } catch (e) { toast(e.message, true); }
+  try { const d = await api("/api/teach/classes"); S.classes = d.classes; S.students = d.students || []; } catch (e) { toast(e.message, true); }
   const loop = loadLoop();
   if (location.hash.startsWith("#/loop")) await loop;
   else loop.then(() => { if (!location.hash || location.hash === "#/") viewHome(); });
@@ -112,10 +116,42 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (nav === "classes") viewClasses(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else viewHome();
+}
+
+// ---------- My students ----------
+// Attendance over 90 days, with the trend from the last 30 days against the 60 before.
+function attendance(s) {
+  const all = s.done + s.missed, rate = all ? s.done / all : 1;
+  const r30 = s.done30 + s.missed30 ? s.done30 / (s.done30 + s.missed30) : null;
+  const pd = s.done - s.done30, pm = s.missed - s.missed30, rPrev = pd + pm ? pd / (pd + pm) : null;
+  const pct = all ? Math.round(rate * 100) + "%" : "";
+  let label = "Good", cls = "ok";
+  if (all < 3) { label = "New"; cls = ""; }
+  else if (rate < 0.7) { label = "Poor"; cls = "bad"; }
+  else if (r30 != null && rPrev != null && r30 - rPrev >= 0.1) { label = "Improving"; cls = "ok"; }
+  else if (r30 != null && rPrev != null && rPrev - r30 >= 0.1) { label = "Declining"; cls = "warn"; }
+  else if (rate < 0.9) { label = "Fair"; cls = "warn"; }
+  return `<span class="chip ${cls}" title="${s.done} attended, ${s.missed} missed in 90 days">${label}${pct ? " · " + pct : ""}</span>`;
+}
+function viewStudents() {
+  const list = S.students || [], now = Date.now();
+  const nextOf = (s) => S.classes.find((c) => c.calendar === s.calendar && c.status === "upcoming");
+  const row = (s) => { const n = nextOf(s), st = n ? studentTime(n) : "";
+    return `<tr data-q="${esc((s.name + " " + s.username + " " + s.calendar).toLowerCase())}"><td><strong>${esc(s.name)}</strong><small>${esc(s.username)}</small></td>
+      <td>${esc(s.calendar)}</td><td>${attendance(s)}</td><td>${s.done}</td>
+      <td>${n ? `${dt(n.startAt)} · ${tm(n.startAt)}${st ? `<small>Student: ${esc(st)}</small>` : ""}` : '<span class="muted">—</span>'}</td></tr>`; };
+  $("#main").innerHTML = `<h1 style="margin:.2rem 0 .8rem">My students</h1>
+    <div class="card"><input id="st-q" type="search" placeholder="Search student name, username or class" aria-label="Search students"></div>
+    <p class="muted" id="st-n">Showing ${list.length} student${list.length === 1 ? "" : "s"}</p>
+    ${list.length ? `<div class="card tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Student</th><th>Class</th><th>Attendance</th><th>Classes (90 days)</th><th>Next class</th></tr></thead>
+    <tbody>${list.map(row).join("")}</tbody></table></div>` : '<div class="card empty"><p>No students are linked to your calendars yet.</p></div>'}`;
+  const q = $("#st-q"); if (q) q.addEventListener("input", () => { const v = q.value.trim().toLowerCase(); let n = 0;
+    document.querySelectorAll(".tc-st tbody tr").forEach((tr) => { const ok = !v || tr.dataset.q.includes(v); tr.hidden = !ok; if (ok) n++; });
+    $("#st-n").textContent = `Showing ${n} student${n === 1 ? "" : "s"}`; });
 }
 
 function passwordView() {
@@ -159,7 +195,7 @@ function viewHome() {
   const students = new Set(cls.map((c) => c.students).filter(Boolean)).size;
   $("#main").innerHTML = `<div class="greet"><div><h1>Welcome, ${esc(S.t.name)}</h1><p>Your classes at a glance.</p></div></div>
     ${pendingStrip()}
-    <div class="tc-stats"><div><b>${week}</b><span>Classes in the next 7 days</span></div><div><b>${done}</b><span>Completed this month</span></div><div><b>${students}</b><span>Students</span></div></div>
+    <div class="tc-stats"><div><b>${week}</b><span>Classes in the next 7 days</span></div><div><b>${done}</b><span>Completed this month</span></div><a class="tc-stat-link" href="#/students"><b>${students}</b><span>Students →</span></a></div>
     <div class="sectionhead"><h2>Upcoming classes <span class="chip">${next.length}</span></h2><a href="#/classes">All classes →</a></div>
     ${next.length ? `<div class="tc-grid">${next.map(card).join("")}</div>` : '<div class="card empty"><h3>No upcoming classes</h3><p>Classes in your calendars appear here.</p></div>'}`;
 }
