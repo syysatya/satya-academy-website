@@ -45,12 +45,24 @@ function viewAdminHome(badge) {
     `<h2 class="adm-h">Shortcuts</h2><div class="adm-grid">${link("/teach", "🎓", "Teaching view", "Your classes, glimpses, loop, assignments")}${link("/quiz", "📝", "Quiz builder", "What students see")}${link("/tools/", "📈", "Math Tools", "Graphing calculator and visual tools")}${link("/", "🌐", "Website", "satyaacademy.org")}</div>`;
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.go)));
 }
+const BADGES = { at: 0, marking: 0, trials: 0 };
+async function refreshBadges() {
+  const [s, t] = await Promise.all([api("/api/admin/submissions"), api("/api/admin/trials?count=1").catch(() => ({}))]);
+  Object.assign(BADGES, { at: Date.now(), marking: s.submissions.length, trials: t.newCount || 0 });
+}
+function paintBadges() {
+  document.querySelectorAll(".adm-bar [data-tab]").forEach((b) => {
+    const n = BADGES[b.dataset.tab]; let el = b.querySelector(".badge");
+    if (n && !el) { el = document.createElement("span"); el.className = "badge"; b.appendChild(el); }
+    if (el) { if (n) el.textContent = n; else el.remove(); }
+  });
+}
 async function render() {
   const main = $("#main");
-  let pending = 0;
-  try { pending = (await api("/api/admin/submissions")).submissions.length; } catch (e) { if (e.status === 401) return location.href = "/login"; }
-  let newTrials = 0;
-  try { newTrials = (await api("/api/admin/trials?count=1")).newCount || 0; } catch (e) { /* tab still opens */ }
+  // Badge counts: painted from the last known values at once, refreshed in the background at most once a minute.
+  if (!BADGES.at) { try { await refreshBadges(); } catch (e) { if (e.status === 401) return location.href = "/login"; } }
+  else if (Date.now() - BADGES.at > 60000) refreshBadges().then(paintBadges).catch(() => {});
+  const pending = BADGES.marking, newTrials = BADGES.trials;
   // Admin console: a home grid of sections, and a slim icon bar to move between them.
   const T = ADMIN_TABS, badge = { marking: pending, trials: newTrials };
   main.innerHTML = `<nav class="adm-bar" role="tablist" aria-label="Admin sections">
