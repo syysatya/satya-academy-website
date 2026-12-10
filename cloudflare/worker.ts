@@ -36,6 +36,7 @@ export interface Env {
   TURNSTILE_SECRET: string;
   SETUP_TOKEN?: string;
   ALLOWED_ORIGIN?: string;
+  AI?: Ai; // Workers AI: drafts class summaries from a pasted transcript
   ANTHROPIC_API_KEY?: string; // secret: switches on AI marking of written practice answers
   AI_MODEL?: string;          // optional: which Claude model marks answers
   AI_DAILY_LIMIT?: string;    // optional: AI markings per student per day (default 20)
