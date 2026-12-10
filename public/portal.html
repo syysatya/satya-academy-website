@@ -44,7 +44,7 @@ function loadAll() {
       const details = await Promise.all(courses.map((c) => api("/api/student/courses/" + c.id).catch(() => ({ lessons: [], assignments: [] }))));
       return courses.map((c, i) => Object.assign({}, c, { lessons: details[i].lessons || [], assignments: details[i].assignments || [] }));
     })();
-    const classes = api("/api/student/classes").then((r) => r.classes || [], () => []);
+    const classes = api("/api/student/classes?tz=" + encodeURIComponent((Intl.DateTimeFormat().resolvedOptions().timeZone) || "")).then((r) => r.classes || [], () => []);
     const [cs, cl] = await Promise.all([courses, classes, loadReschedule(), loadBookings()]);
     S.courses = cs; S.classes = cl; S.loaded = true;
   })().finally(() => { loading = null; });

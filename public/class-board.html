@@ -21,7 +21,7 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 #board{flex:1;min-height:0}
 .cb-note{padding:.35rem .8rem;font-size:.85rem;background:var(--warn-bg);color:var(--warn);text-align:center}
 .cb-note[hidden]{display:none}
-.cb-calc{position:fixed;z-index:50;right:16px;bottom:16px;width:min(460px,calc(100vw - 32px));height:min(520px,calc(100vh - 120px));min-width:280px;min-height:260px;resize:both;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.35)}
+.cb-calc{position:fixed;z-index:50;right:16px;bottom:16px;width:min(720px,calc(100vw - 32px));height:min(480px,calc(100vh - 120px));min-width:280px;min-height:260px;resize:both;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.35)}
 .cb-calc[hidden]{display:none}
 .cb-calc iframe{flex:1;width:100%;border:0}
 .cb-calc .bar{display:flex;align-items:center;gap:.5rem;padding:.35rem .5rem .35rem .8rem;border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}
@@ -38,7 +38,7 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
     <button class="btn secondary small cb-toggle" type="button" id="follow" aria-pressed="false" title="Students' screens follow yours">👁 Follow me</button>
     <button class="btn secondary small" type="button" id="clearst" title="Remove everything students drew">Clear student ink</button>
   </span>
-  <button class="btn secondary small" type="button" id="graphbtn" title="Graphing calculator">📈 Graph</button>
+  <button class="btn secondary small" type="button" id="graphbtn" title="The class graph: everyone in the class sees the same graph">📈 Graph</button>
   <button class="btn secondary small" type="button" id="calcbtn" title="Scientific calculator">🧮 Calculator</button>
   <button class="btn secondary small" type="button" id="pdfbtn" hidden title="Add a PDF as printout pages">📄 Insert PDF</button>
   <input type="file" id="pdffile" accept="application/pdf" hidden>
@@ -104,7 +104,7 @@ function applyAccess() {
   const me = B.me; if (!me) return;
   const canDraw = me.writable && (me.teacher || !B.locked);
   B.board.setReadOnly(!canDraw);
-  $("#graphbtn").hidden = !canDraw; $("#insertgraph").disabled = !canDraw;
+  $("#insertgraph").hidden = !canDraw || $("#calctitle").textContent !== "Graph";
   $("#lock").setAttribute("aria-pressed", String(B.locked)); $("#follow").setAttribute("aria-pressed", String(B.follow));
   if (!me.writable) note("This board is read-only now. You can still look through it.");
   else if (!me.teacher && B.locked) note("Your teacher has paused drawing. You can still scroll and look.");
@@ -164,15 +164,17 @@ async function placePicture(file) {
 function toggleCalc(on, which) {
   $("#calc").hidden = !on;
   if (!on) return;
-  const src = which === "sci" ? "/tools/lib/sci-calc.html" : "/tools/functions/graphing-calculator.html?embed=1";
+  // The graph is the live class graph, so students see what the teacher graphs (and can try their own) without leaving the board.
+  const src = which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1`;
   $("#calctitle").textContent = which === "sci" ? "Calculator" : "Graph";
-  $("#insertgraph").hidden = which === "sci";
+  $("#insertgraph").hidden = which === "sci" || !(B.me && B.me.writable && (B.me.teacher || !B.locked));
   const f = $("#calc iframe");
   if (!f) $("#calc").insertAdjacentHTML("beforeend", `<iframe src="${src}" title="${which === "sci" ? "Scientific" : "Graphing"} calculator"></iframe>`);
   else if (!f.src.endsWith(src)) f.src = src;
 }
 async function insertGraph() {
-  const frame = $("#calc iframe"), g = frame && frame.contentWindow && frame.contentWindow.satyaGraph;
+  const outer = $("#calc iframe"), inner = outer && outer.contentDocument && outer.contentDocument.getElementById("gframe");
+  const g = inner && inner.contentWindow && inner.contentWindow.satyaGraph;
   if (!g) return toast("The calculator is still loading.", true);
   const btn = $("#insertgraph"); btn.disabled = true;
   try {
