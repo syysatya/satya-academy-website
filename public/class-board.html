@@ -42,6 +42,7 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
   <button class="btn secondary small" type="button" id="calcbtn" title="Scientific calculator">🧮 Calculator</button>
   <button class="btn secondary small" type="button" id="pdfbtn" hidden title="Add a PDF as printout pages">📄 Insert PDF</button>
   <input type="file" id="pdffile" accept="application/pdf" hidden>
+  <button class="btn small" type="button" id="prepbtn" hidden title="Worksheets the student shared for this class">📎 Student files</button>
   <a class="btn secondary small" id="graphlink" target="_blank" rel="noopener" title="Shared graphing calculator for this class">Class graph ↗</a>
   <a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Join class ↗</a>
 </header>
@@ -92,6 +93,7 @@ async function start() {
   $("#board").addEventListener("dragover", (e) => e.preventDefault());
   $("#board").addEventListener("drop", (e) => { const f = [...(e.dataTransfer?.files || [])].find((x) => x.type.startsWith("image/")); if (f) { e.preventDefault(); placePicture(f); } });
   $("#graphbtn").addEventListener("click", () => toggleCalc(true, "graph"));
+  $("#prepbtn").addEventListener("click", addPrep);
   $("#calcbtn").addEventListener("click", () => toggleCalc(true, "sci"));
   $("#closecalc").addEventListener("click", () => toggleCalc(false));
   $("#insertgraph").addEventListener("click", insertGraph);
@@ -105,6 +107,7 @@ function applyAccess() {
   const canDraw = me.writable && (me.teacher || !B.locked);
   B.board.setReadOnly(!canDraw);
   $("#insertgraph").hidden = !canDraw || $("#calctitle").textContent !== "Graph";
+  loadPrep();
   $("#lock").setAttribute("aria-pressed", String(B.locked)); $("#follow").setAttribute("aria-pressed", String(B.follow));
   if (!me.writable) note("This board is read-only now. You can still look through it.");
   else if (!me.teacher && B.locked) note("Your teacher has paused drawing. You can still scroll and look.");
@@ -112,6 +115,25 @@ function applyAccess() {
   else note("");
 }
 
+// ---------- worksheets the student shared before class: one click puts them on the board ----------
+let PREP = [];
+async function loadPrep() {
+  try { PREP = (await api(`/api/classprep/${SID}`)).items.flatMap((it) => it.files.filter((f) => !f.added).map((f) => ({ ...f, userId: it.userId, student: it.student }))); } catch (e) { PREP = []; }
+  const b = $("#prepbtn"); b.hidden = !PREP.length || !(B.me && B.me.writable && (B.me.teacher || !B.locked));
+  b.textContent = `📎 Student files (${PREP.length})`;
+}
+async function addPrep() {
+  const b = $("#prepbtn"); b.disabled = true;
+  try {
+    for (const f of PREP) {
+      const blob = await (await fetch(`/api/classprep/${SID}/file/${f.userId}/${f.i}`, { credentials: "same-origin" })).blob();
+      const file = new File([blob], f.name, { type: f.type || blob.type });
+      if ((f.type || blob.type) === "application/pdf") await addPdfFile(file); else await placePicture(file);
+      await api(`/api/classprep/${SID}/added`, { json: { userId: f.userId, i: f.i } });
+    }
+  } catch (err) { toast(err.message || "Could not add the files.", true); }
+  finally { b.disabled = false; loadPrep(); }
+}
 // ---------- pictures: PDF printouts and graphs ----------
 async function uploadPicture(blob) {
   const res = await fetch(`/api/classboard/${SID}/image`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": blob.type }, body: blob });
@@ -122,7 +144,9 @@ async function uploadPicture(blob) {
 const toBlob = (canvas) => new Promise((res) => canvas.toBlob((b) => (b && b.type === "image/webp" ? res(b) : canvas.toBlob(res, "image/jpeg", 0.82)), "image/webp", 0.8));
 async function insertPdf(e) {
   const file = e.target.files[0]; e.target.value = "";
-  if (!file) return;
+  if (file) await addPdfFile(file);
+}
+async function addPdfFile(file) {
   if (file.size > 40 * 1024 * 1024) return toast("That PDF is over 40 MB.", true);
   const btn = $("#pdfbtn"); btn.disabled = true;
   try {

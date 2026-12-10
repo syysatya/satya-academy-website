@@ -6,11 +6,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="/app.css"><style>
-.uc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1rem}
-.uc-card{display:flex;flex-direction:column;gap:.55rem;padding:1rem;border:1.5px solid var(--btn);border-radius:14px;background:var(--surface)}
-.uc-card h3{margin:0 0 .2rem;font-size:1rem;color:var(--link)}
-.uc-row{display:flex;align-items:center;gap:.6rem;font-size:.9rem}
-.uc-card .btn{margin-top:auto;justify-content:center;text-align:center}.uc-card .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.uc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-bottom:1rem}
+.uc-card{display:flex;flex-direction:column;gap:.7rem;padding:1rem;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.uc-card.live{border-color:var(--ok)}
+.uc-time{font:800 1.6rem/1.1 "Bricolage Grotesque",Figtree,sans-serif;margin:0}.uc-sub{font-size:.85rem;color:var(--muted)}
+.uc-who{display:flex;flex-direction:column;gap:.1rem}
+.uc-sec{background:var(--surface2);border-radius:12px;padding:.6rem .75rem}.uc-sec h3{margin:0 0 .4rem;font-size:.85rem}
+.uc-row{display:flex;align-items:center;gap:.5rem;font-size:.88rem;margin:.2rem 0}
+.uc-card .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
 </style></head>
 <body>
 <header class="topbar">
@@ -194,21 +196,54 @@ function bindEdit() {
   });
   const panel = $("#rs-panel"); if (panel && !panel.dataset.seen) { panel.scrollIntoView({ block: "nearest" }); panel.dataset.seen = "1"; }
 }
-// The next three classes as cards (like MeritHub): class, teacher, date and time in the student's own time zone, Join.
+// The next three classes as cards, laid out like the teacher's: time, teacher, what to prepare, Join and the class board.
+// Students can share a note and worksheets for a class; the teacher sees them and can put PDFs on the class board.
 function upcomingCards() {
   const list = S.classes.filter((c) => c.status === "live" || c.status === "upcoming").slice(0, 3);
   if (!list.length) return "";
+  const hw = allHomework().filter((a) => bucket(a) === "todo");
   const card = (c) => {
-    const s = new Date(c.startAt), when = `${s.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · ${s.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
-    const join = canJoin(c) ? `<a class="btn" href="${esc(c.meetUrl)}" target="_blank" rel="noopener noreferrer">Join class ↗</a>`
-      : `<span class="btn" aria-disabled="true" title="Join opens 15 minutes before class">Join class</span>`;
-    return `<article class="uc-card"><h3>${esc(c.title || "Class")}</h3>
-      <div class="uc-row">👩‍🏫 ${esc(c.teacher || "Satya Academy")}</div>
-      <div class="uc-row muted">📅 ${esc(when)}</div>
-      <div class="uc-row muted">${c.status === "live" ? '<span class="chip ok">Happening now</span>' : "⏱ Starts " + esc(untilText(c.startAt))}</div>
-      ${join}</article>`;
+    const s = new Date(c.startAt), time = s.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }), date = s.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+    const prev = S.classes.filter((x) => x.calendarName === c.calendarName && x.status === "completed" && x.startAt < c.startAt).pop();
+    const due = hw.filter((a) => a.dueDate && a.dueDate <= c.startAt.slice(0, 10)).length;
+    const join = canJoin(c) ? `<a class="btn small" href="${esc(c.meetUrl)}" target="_blank" rel="noopener noreferrer">Join class ↗</a>` : '<span class="btn small" aria-disabled="true" title="Join opens 15 minutes before class">Join class</span>';
+    const p = c.prep;
+    return `<article class="uc-card ${c.status === "live" ? "live" : ""}">
+      <div><p class="uc-time">${time}</p><div class="uc-sub">${date} · ${c.status === "live" ? "Happening now" : "Upcoming"}</div><div class="uc-sub">⏱ Starts ${esc(untilText(c.startAt))}</div></div>
+      <div class="uc-who"><strong>${esc(c.title || "Class")}</strong><span class="uc-sub">👩‍🏫 ${esc(c.teacher || "Satya Academy")}</span></div>
+      <div class="uc-sec"><h3>Prepare</h3>
+        ${prev ? `<div class="uc-row">Last class ${esc(prev.startAt ? new Date(prev.startAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "")}${prev.hasBoard ? ` · <a href="/class-board?c=${prev.id}" target="_blank" rel="noopener">Board</a>` : ""}${prev.log && prev.log.hasNotes ? ` · <a href="/api/classlog/${prev.id}/notes" target="_blank" rel="noopener">Notes</a>` : ""}</div>` : ""}
+        ${due ? `<div class="uc-row"><a href="#/homework">📝 ${due} homework due before this class</a></div>` : ""}
+        <div class="uc-row">${p ? `📎 ${p.files ? p.files + " file" + (p.files === 1 ? "" : "s") : ""}${p.files && p.note ? " · " : ""}${p.note ? "note added" : ""}` : '<span class="muted">Anything to work on in class?</span>'}
+          <button class="btn secondary small" type="button" data-prep="${c.id}">${p ? "Edit" : "＋ Add worksheet / note"}</button></div></div>
+      <div class="uc-sec"><h3>Class</h3><div class="uc-row" style="flex-wrap:wrap">${join}<a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Class board</a></div></div>
+    </article>`;
   };
-  return `<div class="sectionhead"><h2>Upcoming classes</h2><a href="#/classes">All classes →</a></div><div class="uc-grid">${list.map(card).join("")}</div>`;
+  return `<div class="sectionhead"><h2>Upcoming classes</h2><a href="#/classes">All classes →</a></div><div class="uc-grid">${list.map(card).join("")}</div>
+    <dialog id="prepdlg" class="card" style="max-width:480px;width:calc(100vw - 2rem)"><form id="prepform" method="dialog" novalidate></form></dialog>`;
+}
+async function openPrep(id) {
+  const c = S.classes.find((x) => x.id === id), dlg = $("#prepdlg"), form = $("#prepform");
+  let cur = { note: "", files: [] };
+  try { const r = await api(`/api/classprep/${id}`); if (r.items[0]) cur = r.items[0]; } catch (e) { /* new */ }
+  const remove = new Set();
+  const draw = () => {
+    form.innerHTML = `<h2 style="margin-top:0">For this class</h2><p class="muted" style="margin-top:0">${esc(c.title)} · ${esc(new Date(c.startAt).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}</p>
+      <label>What do you need help with? <span class="muted">(your teacher sees this)</span><textarea name="note" rows="3" maxlength="500" placeholder="e.g. Questions 4–8 from my school worksheet, test on Monday">${esc(cur.note)}</textarea></label>
+      ${cur.files.map((f) => `<div class="uc-row" ${remove.has(f.i) ? 'style="opacity:.4;text-decoration:line-through"' : ""}>📎 <a href="/api/classprep/${id}/file/${cur.userId}/${f.i}" target="_blank" rel="noopener">${esc(f.name)}</a>
+        <button class="btn secondary small" type="button" data-rm="${f.i}">${remove.has(f.i) ? "Keep" : "Remove"}</button></div>`).join("")}
+      <label>Worksheets <span class="muted">(PDF or photo, up to 3 in all; PDFs can go straight onto the class board)</span><input type="file" name="files" multiple accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
+      <div class="actions"><button class="btn" type="button" id="prepsave">Save</button><button class="btn secondary" type="button" id="prepclose">Close</button></div>`;
+    form.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { const i = +b.dataset.rm; remove.has(i) ? remove.delete(i) : remove.add(i); draw(); });
+    $("#prepclose").onclick = () => dlg.close();
+    $("#prepsave").onclick = async () => {
+      const fd = new FormData(form); fd.set("remove", JSON.stringify([...remove]));
+      const b = $("#prepsave"); b.disabled = true; b.textContent = "Saving…";
+      try { await api(`/api/classprep/${id}`, { form: fd }); dlg.close(); toast("Shared with your teacher."); S.classes = await api("/api/student/classes?tz=" + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || "")).then((r) => r.classes || S.classes); route(); }
+      catch (err) { toast(err.message, true); b.disabled = false; b.textContent = "Save"; }
+    };
+  };
+  draw(); dlg.showModal();
 }
 function nextClass() { return S.classes.find((c) => c.status === "live") || S.classes.find((c) => c.status === "upcoming"); }
 function classCounts() { const n = { upcoming: 0, completed: 0, cancelled: 0, expired: 0, later: 0 }; S.classes.forEach((c) => { const t = classTab(c); if (t === "upcoming" || t === "later" || inSelMonth(c)) n[t]++; }); n.schedule = S.classes.filter((c) => c.status !== "cancelled").length; return n; }
@@ -341,6 +376,7 @@ function viewDashboard() {
   <div class="sectionhead"><h2>Math Tools</h2><a href="#/tools">See all tools</a></div>
   <div class="card" id="mathtools"><p class="muted" style="margin:0">Interactive graphs, calculators and visualizers to explore any topic.</p></div>`;
   bindOpen();
+  document.querySelectorAll("[data-prep]").forEach((b) => b.addEventListener("click", () => openPrep(Number(b.dataset.prep))));
   fillMathTools();
 }
 // Dashboard card: one link per Math Tools subject, from the same list as the /tools/ page.
