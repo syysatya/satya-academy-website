@@ -167,10 +167,24 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
   });
   window.satyaGraph = graph;
   // For pages that hold this calculator in a frame and share it live (the class graph): state without the editor setting.
+  // Changes that arrive from others never trigger our own listeners (that made two screens send the graph back and
+  // forth forever), only the view moves when the expressions are the same, and nothing is rebuilt while you are typing.
+  var syncQuiet = false, syncWaiting = null, graphEl = document.getElementById("graph");
+  function syncGet() { var s = compact(graph.getState()); s.settings = Object.assign({}, s.settings); delete s.settings.editor; return s; }
+  function typing() { var a = document.activeElement; return !!(a && a !== document.body && graphEl.contains(a) && /^(MATH-FIELD|INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+  function syncApply(s) {
+    var cur = syncGet(), same = JSON.stringify([cur.expressions, cur.settings]) === JSON.stringify([s.expressions, Object.assign({}, cur.settings, s.settings)]);
+    syncQuiet = true;
+    try {
+      if (same) { if (s.view) graph.setView(s.view); }
+      else graph.setState({ expressions: s.expressions, view: s.view, settings: Object.assign({}, s.settings, { editor: graph.getSettings().editor }) });
+    } finally { syncQuiet = false; }
+  }
+  graphEl.addEventListener("focusout", function () { setTimeout(function () { if (syncWaiting && !typing()) { var w = syncWaiting; syncWaiting = null; syncApply(w); } }, 0); });
   window.satyaGraphSync = {
-    get: function () { var s = compact(graph.getState()); s.settings = Object.assign({}, s.settings); delete s.settings.editor; return s; },
-    set: function (s) { graph.setState({ expressions: s.expressions, view: s.view, settings: Object.assign({}, s.settings, { editor: graph.getSettings().editor }) }); },
-    on: function (fn) { graph.on("change", fn); graph.on("view", fn); }
+    get: syncGet,
+    set: function (s) { if (typing()) { syncWaiting = s; return false; } syncWaiting = null; syncApply(s); return true; },
+    on: function (fn) { function f() { if (!syncQuiet) fn(); } graph.on("change", f); graph.on("view", f); }
   };
 
   // Study rooms: everyone in a room sees the graph of the person in control (docs/ADDING-A-MATH-TOOL.md).

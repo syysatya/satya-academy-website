@@ -110,16 +110,18 @@ async function teacherClasses(env: Env, t: Teacher) {
       EXISTS (SELECT 1 FROM class_boards b WHERE b.session_id = m.id) AS hasBoard,
       EXISTS (SELECT 1 FROM class_logs l WHERE l.session_id = m.id) AS hasLog
     FROM mine m LEFT JOIN numbered n ON n.id = m.id WHERE m.start_at >= ?2 ORDER BY m.start_at`).bind(t.id, from, to).all<Row>();
-  const names = new Map<string, string>();
-  for (const r of (await env.DB.prepare(`SELECT st.calendar_id AS c, GROUP_CONCAT(u.display_name, ', ') AS n FROM calendar_students st JOIN users u ON u.id = st.user_id
-      JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE ${TEACHES} GROUP BY st.calendar_id`).bind(t.id).all<{ c: string; n: string }>()).results) names.set(r.c, r.n);
-  for (const r of results) r.students = names.get(String(r.calendarId)) || "";
+  const names = new Map<string, string>(), zones = new Map<string, string>();
+  for (const r of (await env.DB.prepare(`SELECT st.calendar_id AS c, GROUP_CONCAT(u.display_name, ', ') AS n, MAX(u.time_zone) AS z FROM calendar_students st JOIN users u ON u.id = st.user_id
+      JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE ${TEACHES} GROUP BY st.calendar_id`).bind(t.id).all<{ c: string; n: string; z: string | null }>()).results) {
+    names.set(r.c, r.n); if (r.z) zones.set(r.c, r.z);
+  }
+  for (const r of results) { r.students = names.get(String(r.calendarId)) || ""; r.studentTz = zones.get(String(r.calendarId)) || ""; }
   // Glimpses are asked for only from the start date, and only in calendars that need them.
   const start = (await env.DB.prepare("SELECT value FROM app_settings WHERE key = 'glimpse_start'").first<{ value: string }>())?.value || "";
   const classes = results.map((r) => {
     const status = r.gcal === "cancelled" ? "cancelled" : String(r.endAt) <= nowIso ? (r.mark === "no_show" ? "no_show" : "completed")
       : String(r.startAt) <= nowIso ? "live" : "upcoming";
-    return { id: r.id, title: r.title, startAt: r.startAt, endAt: r.endAt, status, calendar: r.calendar, students: r.students || "",
+    return { id: r.id, title: r.title, startAt: r.startAt, endAt: r.endAt, status, calendar: r.calendar, students: r.students || "", studentTz: r.studentTz || "",
       classNo: r.gcal === "cancelled" ? null : r.classNo, hasBoard: r.hasBoard === 1, hasLog: r.hasLog === 1,
       needsLog: status === "completed" && r.hasLog !== 1 && r.needsLogCal === 1 && String(r.endAt) >= start, meetUrl: status === "upcoming" || status === "live" ? r.meetUrl || "" : "" };
   });

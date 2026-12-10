@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Class graph | Satya Academy</title>
+<script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add("embed")</script>
 <meta name="robots" content="noindex">
 
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,6 +24,9 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 #overlay:not(.on) .sb-bar{display:none}
 #overlay .sb-bar{background:var(--surface);border-bottom:1px solid var(--line)}
 /* The drawing layer is one screen over the graph: no paper, pages or zoom. */
+/* ?embed=1: inside the class board's floating window, only the connection, Annotate and the graph */
+.embed #back,.embed #title,.embed #when,.embed #people,.embed #boardlink,.embed #meet{display:none!important}
+.embed .cb-head{padding:.25rem .5rem}
 #overlay .sb-paper,#overlay .sb-pageno,#overlay .sb-zoom,#overlay [aria-label="Add a page"],#overlay [aria-label="Clear this page"]{display:none!important}
 </style></head>
 <body>
@@ -45,7 +49,7 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 // The class graph: one graphing calculator shared live by the teacher and the class's students (anyone can change it;
 // everyone sees the latest), with an on-screen drawing layer both sides see. Server: the class board, ?kind=graph.
 const SID = Number(new URLSearchParams(location.search).get("c"));
-const G = { info: null, board: null, ws: null, ready: false, buf: [], meta: null, tries: 0, sync: null, applying: false, pending: null, pingT: 0 };
+const G = { info: null, board: null, ws: null, ready: false, buf: [], meta: null, tries: 0, sync: null, last: "", pending: null, pingT: 0 };
 function throttle(fn, ms) { let last = 0, t = 0, a = null; return (...x) => { a = x; const now = Date.now(); if (now - last >= ms) { last = now; fn(...a); } else if (!t) t = setTimeout(() => { t = 0; last = Date.now(); fn(...a); }, ms - (now - last)); }; }
 function sendMsg(m) { if (G.ws && G.ws.readyState === 1 && G.ready) G.ws.send(JSON.stringify(m)); }
 async function start() {
@@ -73,14 +77,18 @@ function hookGraph() {
   const w = $("#gframe").contentWindow;
   if (!w || !w.satyaGraphSync || G.sync) return;
   G.sync = w.satyaGraphSync;
-  G.sync.on(throttle(() => { if (!G.applying && G.ready && G.info.writable !== false) sendMsg({ t: "graph", state: JSON.stringify(G.sync.get()) }); }, 250));
+  G.sync.on(throttle(() => {
+    if (!G.ready || G.info.writable === false) return;
+    const s = JSON.stringify(G.sync.get());
+    if (s === G.last) return; // nothing new: never send back what we just received
+    G.last = s; sendMsg({ t: "graph", state: s });
+  }, 250));
   if (G.pending) applyGraph(G.pending);
 }
 function applyGraph(state) {
   if (!G.sync) { G.pending = state; return; }
-  G.pending = null; G.applying = true;
-  try { G.sync.set(JSON.parse(state)); } catch (e) { /* ignore a bad state */ }
-  setTimeout(() => { G.applying = false; }, 60);
+  G.pending = null;
+  try { if (G.sync.set(JSON.parse(state)) !== false) G.last = JSON.stringify(G.sync.get()); } catch (e) { /* ignore a bad state */ }
 }
 function connect() {
   const ws = new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + `/api/classboard/${SID}/ws?kind=graph`);
@@ -95,7 +103,7 @@ function connect() {
         G.board.load(G.buf, 1, "blank"); G.buf = []; G.ready = true; $("#state").textContent = "Live";
         G.board.setReadOnly(!(G.me.writable && (G.me.teacher || !G.meta.locked)));
         if (G.meta.graph) applyGraph(G.meta.graph);
-        else if (G.me.teacher && G.sync) sendMsg({ t: "graph", state: JSON.stringify(G.sync.get()) });
+        else if (G.me.teacher && G.sync) { G.last = JSON.stringify(G.sync.get()); sendMsg({ t: "graph", state: G.last }); }
         break;
       case "graph": applyGraph(m.state); break;
       case "add": case "del": case "pages": case "live": case "laser": G.board.remote(m); break;

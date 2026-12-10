@@ -12,7 +12,7 @@
 .tc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
 .tc-card{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem}
 .tc-card.live{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-bg)}
-.tc-time{font:800 1.7rem/1.1 "Bricolage Grotesque",Figtree,sans-serif;margin:0}
+.tc-time{font:800 1.3rem/1.15 "Bricolage Grotesque",Figtree,sans-serif;margin:0}
 .tc-sub{color:var(--muted);font-size:.9rem;font-weight:600}
 .tc-who{display:flex;gap:.7rem;align-items:center}
 .tc-av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--chip-ink);font-weight:800}
@@ -59,6 +59,15 @@ const S = { t: null, classes: [], filter: "upcoming" };
 const DAY = 86400000, JOIN_EARLY = 15 * 60000;
 const tm = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 const dt = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+// A class time as the student sees it, when the student's portal has told us their time zone and it differs from ours.
+function studentTime(c) {
+  const tz = c.studentTz, mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (!tz || tz === mine) return "";
+  try {
+    const d = new Date(c.startAt), f = (o) => d.toLocaleString(undefined, Object.assign({ timeZone: tz }, o));
+    return `${f({ weekday: "short", day: "numeric", month: "short" })} · ${f({ hour: "numeric", minute: "2-digit" })} (${tz.split("/").pop().replace(/_/g, " ")})`;
+  } catch (e) { return ""; }
+}
 const initials = (n) => String(n || "?").split(/[\s,]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 const STATUS = { upcoming: '<span class="chip">Upcoming</span>', live: '<span class="chip ok">Happening now</span>', completed: '<span class="chip ok">Completed</span>',
   cancelled: '<span class="chip warn">Cancelled</span>', no_show: '<span class="chip bad">No-show</span>' };
@@ -113,7 +122,8 @@ function card(c) {
   const canJoin = c.meetUrl && now >= s - JOIN_EARLY && now < e;
   const prev = S.classes.filter((x) => x.calendar === c.calendar && x.status === "completed" && Date.parse(x.startAt) < s).pop();
   return `<article class="tc-card ${c.status === "live" ? "live" : ""}">
-    <div><p class="tc-time">${tm(c.startAt)}</p><div class="tc-sub">${dt(c.startAt)} · ${c.status === "live" ? "Happening now" : "Upcoming"}${c.classNo ? " · Class " + c.classNo : ""}</div></div>
+    <div><p class="tc-sub" style="margin:0">${c.status === "live" ? "Happening now" : "Next class"}${c.classNo ? " · Class " + c.classNo : ""}</p><p class="tc-time">${dt(c.startAt)} · ${tm(c.startAt)}</p>
+      ${studentTime(c) ? `<div class="tc-sub">Student time: ${esc(studentTime(c))}</div>` : ""}</div>
     <div class="tc-who"><div class="tc-av" aria-hidden="true">${esc(initials(c.students))}</div><div><strong>${esc(c.students || "No student linked")}</strong><div class="tc-sub" style="font-weight:500">${esc(c.calendar)}</div></div></div>
     <div class="tc-sec"><h3>Prepare</h3><div class="row">
       ${prev ? `<span class="muted" style="font-size:.85rem">Last class ${dt(prev.startAt)}</span>${prev.hasBoard ? `<a class="btn secondary small" href="/class-board?c=${prev.id}" target="_blank" rel="noopener">Last board ↗</a>` : ""}` : '<span class="muted" style="font-size:.85rem">First class in the last 30 days</span>'}
