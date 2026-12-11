@@ -54,7 +54,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Course plans</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Course plans</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -122,10 +122,10 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") viewPlans(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") viewPlans(); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else viewHome();
 }
 
 // ---------- My students ----------
@@ -181,6 +181,23 @@ function viewToMark(openIx = 0) {
     catch (err) { toast(err.message, true); }
   }));
   const first = document.querySelector(`form.mk[data-i="${openIx}"]`); if (first) first.score.focus();
+}
+// ---------- My earnings: completed classes × pay per class, month by month (India time) ----------
+async function viewEarnings(month) {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  let d; try { d = await api("/api/teach/earnings" + (month ? "?month=" + month : "")); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  const money = (n) => new Intl.NumberFormat(d.currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency: d.currency, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+  const months = []; for (let i = 0; i < 12; i++) { const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() - i); months.push(x.toISOString().slice(0, 7)); }
+  const label = (k) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }); };
+  $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">My earnings</h1><select id="em" aria-label="Month">${months.map((k) => `<option value="${k}" ${k === d.month ? "selected" : ""}>${label(k)}</option>`).join("")}</select></div>
+    <div class="sp-tiles"><div><b>${money(d.total)}</b><span>Earned in ${esc(label(d.month))}</span></div><div><b>${d.completed}</b><span>Completed classes</span></div>
+      <div><b>${money(d.pay)}</b><span>Pay per class</span></div>${d.noShows ? `<div><b>${d.noShows}</b><span>Student no-shows (not counted)</span></div>` : ""}</div>
+    ${d.pay ? "" : '<div class="card"><p style="margin:0">Your pay per class is not set yet. It is set by the admin, or when you accept your offer letter.</p></div>'}
+    ${d.classes.length ? `<div class="card tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Date</th><th>Class</th><th>Students</th><th>Pay</th></tr></thead><tbody>
+      ${d.classes.map((c) => `<tr><td>${dt(c.startAt)} · ${tm(c.startAt)}</td><td>${esc(c.title || c.calendar)}</td><td>${esc(c.students)}</td><td>${c.paid ? money(d.pay) : '<span class="chip bad">No-show</span>'}</td></tr>`).join("")}</tbody></table></div>`
+      : '<div class="card"><p class="muted" style="margin:0">No completed classes in this month yet.</p></div>'}
+    <p class="muted">Completed classes are counted after they end. A class where every student was marked absent is not counted.</p>`;
+  $("#em").onchange = (e) => viewEarnings(e.target.value);
 }
 // ---------- Course plans: named plans for a course, used to start a student's plan ----------
 async function viewPlans(editId) {

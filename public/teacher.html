@@ -103,7 +103,7 @@ async function viewStudents() {
     <div class="actions"><button class="btn" type="submit">Add student</button></div></form></div>
   <div class="card tablewrap">${students.length ? `<table><thead><tr><th>Name</th><th>Username</th><th>Courses</th><th>Last login</th><th>Actions</th></tr></thead><tbody>
   ${students.map((s) => `<tr><td>${esc(s.displayName)} ${s.active ? "" : '<span class="chip bad">Switched off</span>'}</td><td>${esc(s.username)}</td><td>${s.courseCount}</td><td>${esc(formatDate(s.lastLoginAt)) || '<span class="muted">never</span>'}</td>
-  <td><div class="actions" style="margin:0"><button class="btn secondary small" data-prog="${s.id}">Progress</button><button class="btn secondary small" data-reset="${s.id}" data-name="${esc(s.displayName)}">Reset password</button><button class="btn small" data-share="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}" title="New temporary passwords for the student and their parent, as a message to send on WhatsApp">Share logins</button>
+  <td><div class="actions" style="margin:0"><button class="btn secondary small" data-prog="${s.id}">Progress</button><button class="btn secondary small" data-sedit="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}">Edit</button><button class="btn secondary small" data-reset="${s.id}" data-name="${esc(s.displayName)}">Reset password</button><button class="btn small" data-share="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}" title="New temporary passwords for the student and their parent, as a message to send on WhatsApp">Share logins</button>
   <button class="btn ${s.active ? "danger" : "secondary"} small" data-active="${s.id}" data-on="${s.active ? 0 : 1}">${s.active ? "Switch off" : "Switch on"}</button></div></td></tr>`).join("")}</tbody></table>` : '<p class="muted">No students yet. Add your first student above.</p>'}</div><div id="progress"></div>`;
   $("#addstu").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
     const password = $("#s-pass").value;
@@ -133,6 +133,12 @@ async function viewStudents() {
     document.body.appendChild(dlg); dlg.showModal();
     dlg.querySelector("[data-c]").onclick = () => navigator.clipboard.writeText(msg).then(() => toast("Copied."), () => dlg.querySelector("textarea").select());
     dlg.querySelector("[data-x]").onclick = () => { dlg.close(); dlg.remove(); };
+  })));
+  document.querySelectorAll("[data-sedit]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    const name = prompt("Student's name:", b.dataset.name); if (name === null) return;
+    const u = prompt("Username (the student logs in with this; tell them if you change it):", b.dataset.user); if (u === null) return;
+    await api("/api/admin/students/" + b.dataset.sedit + "/profile", { json: { name: name.trim(), username: u.trim().toLowerCase() } });
+    alert("Saved." + (u.trim().toLowerCase() !== b.dataset.user ? "\n\nNew username: " + u.trim().toLowerCase() + "\nTheir password is unchanged." : "")); location.reload();
   })));
   document.querySelectorAll("[data-reset]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     const pw = prompt("Temporary password for " + b.dataset.name + " (at least 8 characters):", randomPassword());
