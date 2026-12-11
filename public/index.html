@@ -195,7 +195,10 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
 .form-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 #trial-booking button:disabled{opacity:.65;cursor:wait}
 </style>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>/* Load the spam-check widget only when the booking form comes near view (faster first load) */
+(()=>{let done=false;const load=()=>{if(done)return;done=true;const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js';s.async=true;document.head.appendChild(s)};
+document.addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('contact');if(!c||!('IntersectionObserver' in window))return load();
+new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();load()}},{rootMargin:'800px 0px'}).observe(c);c.addEventListener('focusin',load,{once:true})})})();</script>
 <script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
 <body>
@@ -315,7 +318,7 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
 <section id="about">
   <div class="wrap about">
     <a class="about-portrait" href="https://www.linkedin.com/in/satyannarayana-yedla-3a663743/" target="_blank" rel="noopener noreferrer" aria-label="Connect with Satyanarayana Yedla on LinkedIn">
-      <img src="https://res.cloudinary.com/jk2nuhai/image/upload/v1794773962/Professional_Indian_Man_in_Navy_Blazer_1.png" alt="Satyanarayana Yedla, founder of Satya Academy and mathematics educator" loading="eager" fetchpriority="high" decoding="async" width="420" height="462">
+      <img src="https://res.cloudinary.com/jk2nuhai/image/upload/f_auto,q_auto,w_840,c_limit/v1794773962/Professional_Indian_Man_in_Navy_Blazer_1.png" alt="Satyanarayana Yedla, founder of Satya Academy and mathematics educator" loading="lazy" decoding="async" width="420" height="462">
       <span class="portrait-link-hint">Connect on LinkedIn <span aria-hidden="true">↗</span></span>
     </a>
     <div class="about-copy">
@@ -981,5 +984,11 @@ fetch("/api/reviews/public").then(function(r){return r.ok?r.json():{reviews:[]}}
   document.getElementById("reviews-results").hidden=false;
 }).catch(function(){});
 </script>
+<script>/* Gentle scroll-reveal for sections and cards (skipped when the visitor prefers reduced motion) */
+(()=>{if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const sel='section h2,section .lead,.subject,.method li,.why>*,.facts>*,.price,.price-incl,.math-tool-card,.teaser,.faq details,#trial-booking,.about-portrait';
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+document.documentElement.classList.add('js-reveal');
+document.querySelectorAll(sel).forEach(e=>{if(e.closest('.hero,[hidden]'))return;const i=e.parentElement?[...e.parentElement.children].indexOf(e):0;e.style.setProperty('--i',Math.min(i,4));e.addEventListener('transitionend',ev=>{if(ev.propertyName==='opacity'&&e.classList.contains('in'))e.classList.remove('reveal','in')});e.classList.add('reveal');io.observe(e)})})();</script>
 </body>
 </html>

@@ -133,3 +133,30 @@ footer .foot{padding:2.5rem var(--gutter) 1rem}
 }
 @media(max-width:560px){.subjects{grid-template-columns:1fr}}
 @media(max-width:420px){.facts{grid-template-columns:1fr}footer .foot{grid-template-columns:1fr}}
+
+/* ===== Ribbon alignment + motion & polish (Dec 2026) ===== */
+.trust-grid{width:calc(100% - 2*var(--gutter));max-width:calc(var(--maxw) - 2*var(--gutter));margin-left:auto;margin-right:auto;padding:1.2rem 1.5rem}
+.faq details[open]{border-color:rgba(240,110,60,.55)}
+@media (prefers-reduced-motion:no-preference){
+  .js-reveal .reveal{transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*70ms)}
+  .js-reveal .reveal:not(.in){opacity:0;transform:translateY(22px)}
+  .hero-grid>:first-child>*{animation:sa-rise .7s cubic-bezier(.2,.7,.2,1) both}
+  .hero-grid>:first-child>:nth-child(2){animation-delay:.08s}
+  .hero-grid>:first-child>:nth-child(3){animation-delay:.16s}
+  .hero-grid>:first-child>:nth-child(4){animation-delay:.24s}
+  .hero-grid>:first-child>:nth-child(n+5){animation-delay:.32s}
+  .hero-gallery{animation:sa-rise .9s .2s cubic-bezier(.2,.7,.2,1) both}
+  .hg-badge{animation:sa-float 6s ease-in-out 1.2s infinite}
+  .trust-grid{animation:sa-rise .8s .35s cubic-bezier(.2,.7,.2,1) both}
+  .subject,.method li,.why>*,.math-tool-card,.price,.facts>*,.faq details,.hero-gallery figure{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+  .subject:hover,.method li:hover,.why>*:hover,.math-tool-card:hover,.price:hover,.facts>*:hover{transform:translateY(-5px);box-shadow:0 20px 44px rgba(0,0,0,.3);border-color:rgba(120,170,255,.45)}
+  .faq details:hover{border-color:rgba(120,170,255,.45)}
+  .hero-gallery figure:hover{transform:translateY(-4px) scale(1.015)}
+  .btn,nav a.nav-cta{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease,background .2s ease,border-color .2s ease}
+  .btn:hover,nav a.nav-cta:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+  .btn:active,nav a.nav-cta:active{transform:translateY(0) scale(.97)}
+  .subject li button,.subject li a{transition:background .18s,border-color .18s,padding-left .18s}
+  .subject li button:hover,.subject li a:hover{padding-left:1.1rem}
+}
+@keyframes sa-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes sa-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
