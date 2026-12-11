@@ -232,7 +232,7 @@ export function meetLink(v: unknown): string {
   return /^https:\/\/(meet\.google\.com|([\w-]+\.)?zoom\.us|teams\.microsoft\.com)\/[^\s"'<>]{1,300}$/.test(s) ? s : "";
 }
 
-async function studentClasses(env: Env, userId: number): Promise<Response> {
+export async function studentClasses(env: Env, userId: number): Promise<Response> {
   const now = Date.now(), nowIso = new Date(now).toISOString();
   const { results } = await env.DB.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, s.meet_url, a.mark, cs.name AS calendar_name,
         COALESCE((SELECT t.display_name FROM teachers t WHERE t.id = cs.teacher_id), (SELECT t.display_name FROM teachers t WHERE t.user_id IS NOT NULL ORDER BY t.id LIMIT 1), '') AS teacher_name,

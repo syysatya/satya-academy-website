@@ -90,10 +90,10 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     const type = g("goalType", 20), status = g("status", 20) || "on_track", date = g("targetDate", 10);
     if (!GOAL_TYPES.includes(type) || !STATUSES.includes(status)) return fail("Choose a goal and a status.");
     if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Use a valid target date.");
-    await env.DB.prepare(`INSERT INTO student_goals (user_id, goal_type, course_name, curriculum, target, target_date, status, parent_note, updated_by, updated_at)
-      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, datetime('now')) ON CONFLICT (user_id) DO UPDATE SET goal_type = ?2, course_name = ?3, curriculum = ?4,
-      target = ?5, target_date = ?6, status = ?7, parent_note = ?8, updated_by = ?9, updated_at = datetime('now')`)
-      .bind(userId, type, g("courseName", 200), g("curriculum", 200), g("target", 200), date, status, g("parentNote", 2000), t.id).run();
+    await env.DB.prepare(`INSERT INTO student_goals (user_id, goal_type, course_name, curriculum, target, target_date, status, parent_note, updated_by, updated_at, share_parents)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, datetime('now'), ?10) ON CONFLICT (user_id) DO UPDATE SET goal_type = ?2, course_name = ?3, curriculum = ?4,
+      target = ?5, target_date = ?6, status = ?7, parent_note = ?8, updated_by = ?9, updated_at = datetime('now'), share_parents = ?10`)
+      .bind(userId, type, g("courseName", 200), g("curriculum", 200), g("target", 200), date, status, g("parentNote", 2000), t.id, b.shareParents === true || b.shareParents === "on" ? 1 : 0).run();
     return json({ ok: true });
   }
   if (method !== "GET") return fail("Not found.", 404);
@@ -144,7 +144,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     plans: plans.results.map((p) => ({ courseId: p.courseId, units: JSON.parse(String(p.units)), extras: JSON.parse(String(p.extras)), updatedAt: p.updatedAt })),
     focus: focus.results.map((f) => ({ ...f, n: Number(f.n), right: Number(f.right) })), reports,
     goal: goalRow ? { goalType: goalRow.goal_type, courseName: goalRow.course_name, curriculum: goalRow.curriculum, target: goalRow.target, targetDate: goalRow.target_date,
-      status: goalRow.status, parentNote: goalRow.parent_note, updatedAt: goalRow.updated_at } : null,
+      status: goalRow.status, parentNote: goalRow.parent_note, shareParents: goalRow.share_parents === 1, updatedAt: goalRow.updated_at } : null,
     classes: classes.results.map((r, i) => {
       const l = logs[i];
       return { id: r.id, title: r.title, startAt: r.startAt, calendar: r.calendar, status: r.gcal === "cancelled" ? "cancelled" : r.mark === "no_show" ? "no_show" : "completed",
