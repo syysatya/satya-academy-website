@@ -85,3 +85,36 @@ function toggleTheme() {
   applyTheme(next);
 }
 (function () { try { applyTheme(localStorage.getItem("sa-theme")); } catch (e) { /* ignore */ } })();
+// Navigation that never wraps: items that don't fit move into a "More ▾" menu at the end (desktop),
+// and come back when there is room. The page you are on always stays visible. Used by every dashboard's top menu.
+function fitNav(nav) {
+  if (!nav) return;
+  let more = nav.querySelector(":scope > .navmore");
+  if (!more) {
+    more = document.createElement("details"); more.className = "navdrop navmore";
+    more.innerHTML = '<summary>More</summary><div class="popmenu"></div>';
+    more.querySelector(".popmenu").addEventListener("click", (e) => { if (e.target.closest("a,button")) more.open = false; });
+    nav.appendChild(more);
+  }
+  const menu = more.querySelector(".popmenu");
+  [...menu.children].forEach((el) => nav.insertBefore(el, more));
+  more.hidden = true; nav.classList.add("navfit");
+  if (window.innerWidth <= 760) return; // phones keep the scrolling row
+  if (nav.scrollWidth <= nav.clientWidth + 1) return;
+  more.hidden = false;
+  const items = [...nav.children].filter((el) => el !== more);
+  const isCurrent = (el) => el.getAttribute("aria-current") === "page" || el.getAttribute("aria-selected") === "true" || !!el.querySelector?.('[aria-current="page"]');
+  for (let i = items.length - 1; i >= 0 && nav.scrollWidth > nav.clientWidth + 1; i--) {
+    if (isCurrent(items[i])) continue;
+    menu.insertBefore(items[i], menu.firstChild);
+  }
+  more.classList.toggle("has-current", !!menu.querySelector('[aria-current="page"],[aria-selected="true"]'));
+}
+function watchNav(nav) {
+  if (!nav || nav.dataset.fit) return; nav.dataset.fit = "1";
+  let t = 0; const again = () => { clearTimeout(t); t = setTimeout(() => fitNav(nav), 30); };
+  new ResizeObserver(again).observe(nav.parentElement || nav);
+  new MutationObserver(again).observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-current", "aria-selected"] });
+  fitNav(nav);
+}
+document.addEventListener("DOMContentLoaded", () => document.querySelectorAll(".pillnav").forEach(watchNav));

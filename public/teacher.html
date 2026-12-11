@@ -70,6 +70,7 @@ async function render() {
     <button role="tab" aria-selected="${tab === "home"}" data-tab="home"><span aria-hidden="true">🏠</span>Home</button>
     ${T.map((t) => `<button role="tab" aria-selected="${tab === t.id}" data-tab="${t.id}"><span aria-hidden="true">${t.icon}</span>${t.label}${badge[t.id] ? `<span class="badge">${badge[t.id]}</span>` : ""}</button>`).join("")}</nav><div id="view"></div>`;
   main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+  if (window.watchNav) { const bar = main.querySelector(".adm-bar"); delete bar.dataset.fit; watchNav(bar); }
   edKeys = null;
   if (tab === "home") return viewAdminHome(badge);
   if (quizLesson) await viewQuizEditor(quizLesson);
