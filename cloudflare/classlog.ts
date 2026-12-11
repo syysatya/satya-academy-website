@@ -4,6 +4,7 @@
 //            POST /api/teach/glimpse/<sessionId>   save (multipart form; optional file "notes")
 //   Anyone who may see the class: GET /api/classlog/<sessionId>/notes   the notes file
 // Table: 0020_class_logs.sql.
+import { currentParent } from "./billing";
 import type { Env } from "./worker";
 import { currentUser, fail, json, safeFileName, storeUpload, text } from "./platform";
 import { currentTeacher, TEACHES, type Teacher } from "./teachers";
@@ -155,6 +156,10 @@ async function notesFile(request: Request, env: Env, id: number) {
   if (!allowed) {
     const t = await currentTeacher(request, env);
     if (t) allowed = !!(await env.DB.prepare(`SELECT 1 AS ok FROM calendar_sources cs WHERE cs.calendar_id = ?2 AND ${TEACHES}`).bind(t.id, log.calendar_id).first());
+  }
+  if (!allowed) { // a parent of a student in the class
+    const par = await currentParent(request, env);
+    if (par) allowed = !!(await env.DB.prepare("SELECT 1 AS ok FROM parent_students ps JOIN calendar_students st ON st.user_id = ps.user_id WHERE ps.parent_id = ? AND st.calendar_id = ?").bind(par.id, log.calendar_id).first());
   }
   if (!allowed) return fail("File not found.", 404);
   const obj = await env.FILES.get(log.notes_key);

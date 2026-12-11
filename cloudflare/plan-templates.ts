@@ -74,7 +74,7 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
 
 // My course plan: units in order with target months, topics done in class, and how well each topic is known
 // (quiz answers in the last 180 days: Mastered 80%+, Needs improvement 50–79%, Weak under 50%, at least 3 answers).
-async function studentPlan(env: Env, userId: number) {
+export async function studentPlan(env: Env, userId: number) {
   const db = env.DB;
   const [plans, skills, covered, stats, unitRows] = await Promise.all([
     db.prepare(`SELECT p.course_id AS courseId, c.title AS course, p.units, p.extras FROM student_plans p JOIN courses c ON c.id = p.course_id WHERE p.user_id = ? ORDER BY c.title`).bind(userId).all<Row>(),

@@ -151,7 +151,7 @@ async function syncRoutes(request: Request, env: Env, p: string): Promise<Respon
 }
 
 // ---------- Student ----------
-async function studentRoutes(request: Request, env: Env, user: User, p: string, method: string): Promise<Response> {
+export async function studentRoutes(request: Request, env: Env, user: User, p: string, method: string): Promise<Response> {
   const db = env.DB, nowMs = Date.now(), nowIso = new Date(nowMs).toISOString();
   await expireStale(db, nowIso);
   let m: RegExpMatchArray | null;

@@ -381,6 +381,7 @@ async function viewStudent(id) {
     <label>Curriculum alignment<input name="curriculum" list="g-curr" value="${esc((g && g.curriculum) || "")}"></label><datalist id="g-curr">${CURRICULA.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
     <label>Status<select name="status">${opt({ on_track: "On track", at_risk: "At risk", achieved: "Achieved" }, (g && g.status) || "on_track")}</select></label>
     <label>Agreed with the parents<textarea name="parentNote" rows="3">${esc((g && g.parentNote) || "")}</textarea></label>
+    <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" name="shareParents" ${g && g.shareParents ? "checked" : ""} style="width:auto"> Show the goal on the parents' page</label>
     <div class="actions"><button class="btn" type="submit">Save goal</button><button class="btn secondary" type="button" id="g-cancel">Cancel</button></div></form>`;
   const classRow = (c) => { const l = c.log, topics = l ? (l.skills || []).concat(l.topics ? [l.topics] : []) : [];
     return `<tr><td>${dt(c.startAt)}</td><td>${c.status === "completed" ? (l ? esc(KINDS[l.kind] || "") : '<span class="muted">No glimpse</span>') : c.status === "no_show" ? '<span class="chip bad">Missed</span>' : '<span class="chip warn">Cancelled</span>'}</td>

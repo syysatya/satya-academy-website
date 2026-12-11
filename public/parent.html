@@ -11,17 +11,75 @@
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
 <script>
-// Parents see the invoices their teacher has sent, for their own children.
+// The parent's page: one tab per child with classes, class log, homework, progress, tests, PTM reports and invoices.
+// Class changes are requested here on the child's behalf (the teacher approves, as for students).
 (async () => {
-  let d;
-  try { d = await api("/api/parent/invoices"); } catch (e) { location.href = "/login"; return; }
+  let K, I;
+  try { [K, I] = await Promise.all([api("/api/parent/children"), api("/api/parent/invoices")]); } catch (e) { location.href = "/login"; return; }
   const fmt = (n, cur) => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur, maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
   const month = (k) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }); };
-  const due = d.invoices.filter((i) => i.status === "sent");
-  $("#main").innerHTML = `<div class="greet"><div><h1>Hello, ${esc(d.parent.name.split(" ")[0])}</h1><p>${due.length ? `You have ${due.length} invoice${due.length === 1 ? "" : "s"} to pay.` : "You're all paid up. Thank you!"}</p></div></div>
-    <div class="card hwlist">${d.invoices.length ? d.invoices.map((i) => `<div class="item"><div class="info"><strong>${esc(month(i.month))}</strong><div class="muted">${esc(i.studentName)} · ${esc(i.number)}</div></div>
+  const when = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const day = (iso) => (iso ? new Date(String(iso).length <= 10 ? iso + "T00:00" : String(iso).replace(" ", "T") + (String(iso).includes("Z") || String(iso).length <= 10 ? "" : "Z")).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const GOALS = { sat: "SAT score improvement", ap: "Prepare for AP", school: "Improve school marks", concepts: "Understand concepts", homework: "School homework help" };
+  const due = I.invoices.filter((i) => i.status === "sent");
+  const invoices = `<div class="sectionhead"><h2>Invoices</h2></div><div class="card hwlist">${I.invoices.length ? I.invoices.map((i) => `<div class="item"><div class="info"><strong>${esc(month(i.month))}</strong><div class="muted">${esc(i.studentName)} · ${esc(i.number)}</div></div>
       <b>${esc(fmt(i.total, i.currency))}</b>${i.status === "paid" ? '<span class="chip ok">Paid</span>' : '<span class="chip warn">Due</span>'}
       <a class="btn small secondary" href="/invoice?id=${i.id}">View</a></div>`).join("") : '<p class="muted" style="margin:0">No invoices yet.</p>'}</div>`;
+  let cur = K.children[0] ? K.children[0].id : 0;
+  async function show() {
+    $("#main").innerHTML = `<div class="greet"><div><h1>Hello, ${esc(K.parent.name.split(" ")[0])}</h1><p>${due.length ? `You have ${due.length} invoice${due.length === 1 ? "" : "s"} to pay.` : "Here is how your child is doing."}</p></div></div>
+      ${K.children.length > 1 ? `<div class="row" style="gap:.5rem;margin-bottom:1rem">${K.children.map((c) => `<button class="btn small ${c.id === cur ? "" : "secondary"}" type="button" data-kid="${c.id}">${esc(c.name)}</button>`).join("")}</div>` : ""}
+      <div id="kid">${cur ? '<p class="muted">Loading…</p>' : ""}</div>${invoices}`;
+    document.querySelectorAll("[data-kid]").forEach((b) => b.onclick = () => { cur = Number(b.dataset.kid); show(); });
+    if (!cur) return;
+    let C, O, P, R;
+    try { [C, O, P, R] = await Promise.all([api(`/api/parent/child/${cur}/classes`), api(`/api/parent/child/${cur}/overview`), api(`/api/parent/child/${cur}/plan`), api(`/api/parent/child/${cur}/reschedule`).catch(() => ({ open: false, sessions: {} }))]); }
+    catch (e) { $("#kid").innerHTML = `<div class="card"><p>${esc(e.message)}</p></div>`; return; }
+    const first = O.child.name.split(" ")[0], cls = C.classes || [], now = Date.now();
+    const up = cls.filter((c) => c.status === "upcoming" || c.status === "live").slice(0, 5);
+    const past = cls.filter((c) => c.status === "completed" || c.status === "no_show" || c.status === "cancelled").reverse();
+    const m30 = past.filter((c) => now - Date.parse(c.startAt) < 30 * 864e5), att = m30.filter((c) => c.status === "completed").length, miss = m30.filter((c) => c.status === "no_show").length;
+    const today = new Date().toISOString().slice(0, 10);
+    const hwState = (h) => h.score != null ? `<span class="chip ok">${h.score}/${h.maxScore}</span>` : h.submittedAt ? '<span class="chip">Handed in</span>' : h.due && h.due < today ? '<span class="chip bad">Overdue</span>' : '<span class="chip warn">To do</span>';
+    const overdue = O.homework.filter((h) => !h.submittedAt && h.due && h.due < today).length;
+    const tests = O.quizzes.filter((q) => q.mode === "midterm" || q.testKind === "unit_test").concat(past.filter((c) => c.log && c.log.kind === "test" && c.log.score != null).map((c) => ({ title: c.log.topics || "Test in class", score: c.log.score, maxScore: c.log.maxScore, submittedAt: c.startAt, course: "" })));
+    const quizzes = O.quizzes.filter((q) => q.mode !== "midterm" && q.testKind !== "unit_test");
+    const lvl = (t) => !t.n || t.n < 3 ? null : t.right / t.n >= 0.8 ? 0 : t.right / t.n >= 0.5 ? 1 : 2;
+    const reqLine = (c) => { const s = R.sessions && R.sessions[String(c.id)], q = s && s.request;
+      if (q && q.status === "pending") return `<span class="chip warn">Change requested: ${esc(when(q.newStartAt))}</span> <button class="btn secondary small" type="button" data-wd="${q.id}">Withdraw</button>`;
+      if (q && q.status === "approved") return `<span class="chip ok">Moving to ${esc(when(q.newStartAt))}</span>`;
+      if (q && q.status === "declined") return '<span class="chip bad">Change declined</span>' + (s.canEdit ? ` <button class="btn secondary small" type="button" data-rs="${c.id}">Request another time</button>` : "");
+      return s && s.canEdit ? `<button class="btn secondary small" type="button" data-rs="${c.id}">Request a change</button>` : ""; };
+    $("#kid").innerHTML = `
+      ${O.goal && O.goal.goalType ? `<div class="card"><p class="eyebrow">GOAL</p><strong>🎯 ${esc(GOALS[O.goal.goalType] || "")}</strong>${O.goal.target ? " · " + esc(O.goal.target) : ""}${O.goal.targetDate ? " · by " + esc(day(O.goal.targetDate)) : ""}</div>` : ""}
+      <div class="stat3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;margin-bottom:1rem">
+        <div class="card"><p class="eyebrow">ATTENDANCE · 30 DAYS</p><strong style="font-size:1.4rem">${att + miss ? pct(att, att + miss) + "%" : "—"}</strong><div class="muted">${att} attended${miss ? ` · ${miss} missed` : ""}</div></div>
+        <div class="card"><p class="eyebrow">HOMEWORK</p><strong style="font-size:1.4rem">${O.homework.filter((h) => h.submittedAt).length}/${O.homework.length}</strong><div class="muted">handed in${overdue ? ` · <span style="color:var(--bad)">${overdue} overdue</span>` : ""}</div></div>
+        <div class="card"><p class="eyebrow">QUIZ AVERAGE</p><strong style="font-size:1.4rem">${quizzes.length ? Math.round(quizzes.reduce((a, q) => a + q.score / q.maxScore, 0) / quizzes.length * 100) + "%" : "—"}</strong><div class="muted">${quizzes.length} quizzes</div></div></div>
+      <div class="sectionhead"><h2>Upcoming classes</h2></div>${R.notice && !R.open ? `<p class="muted">${esc(R.notice)}</p>` : ""}
+      <div class="card hwlist">${up.length ? up.map((c) => `<div class="item"><div class="info"><strong>${esc(when(c.startAt))}</strong><div class="muted">${esc(c.title || "Class")}</div></div>${reqLine(c)}</div><div id="rs-${c.id}"></div>`).join("") : '<p class="muted" style="margin:0">No classes coming up.</p>'}</div>
+      <div class="sectionhead"><h2>Homework</h2></div><div class="card hwlist">${O.homework.length ? O.homework.slice(0, 15).map((h) => `<div class="item"><div class="info"><strong>${esc(h.title)}</strong><div class="muted">${esc(h.course)}${h.due ? " · due " + esc(day(h.due)) : ""}${h.feedback ? " · “" + esc(h.feedback) + "”" : ""}</div></div>${hwState(h)}</div>`).join("") : '<p class="muted" style="margin:0">No homework yet.</p>'}</div>
+      <div class="sectionhead"><h2>Class log</h2></div><div class="card hwlist">${past.length ? past.slice(0, 12).map((c) => `<div class="item" style="display:block"><div class="row" style="justify-content:space-between"><strong>${esc(day(c.startAt))}</strong>${c.status === "no_show" ? '<span class="chip bad">Missed</span>' : c.status === "cancelled" ? '<span class="chip warn">Cancelled</span>' : ""}</div>
+        ${c.log ? `${c.log.topics ? `<div class="muted">${esc(c.log.topics)}</div>` : ""}${c.log.summary ? `<p style="margin:.3rem 0 0">${esc(c.log.summary)}</p>` : ""}${c.log.hasNotes ? `<a href="/api/classlog/${c.id}/notes" target="_blank" rel="noopener">Class notes</a>` : ""}` : ""}</div>`).join("") : '<p class="muted" style="margin:0">No classes yet.</p>'}</div>
+      <div class="sectionhead"><h2>Progress</h2></div>${(P.plans || []).length ? P.plans.map((pl) => { const T = pl.units.flatMap((u) => u.topics), d = T.filter((t) => t.doneAt).length, L = [[], [], []]; T.forEach((t) => { const l = lvl(t); if (l != null) L[l].push(t.title); });
+          return `<div class="card"><strong>${esc(pl.course)}</strong> <span class="muted">· ${d} of ${T.length} topics done in class</span><div class="bar" style="margin:.4rem 0"><span style="width:${pct(d, T.length)}%"></span></div>
+          ${["Mastered", "Needs improvement", "Weak areas"].map((n, i) => L[i].length ? `<div style="margin-top:.3rem"><span class="chip ${["ok", "warn", "bad"][i]}">${n}</span> ${L[i].slice(0, 6).map(esc).join(", ")}</div>` : "").join("")}</div>`; }).join("") : '<div class="card"><p class="muted" style="margin:0">The course plan will show here once the teacher sets it up.</p></div>'}
+      <div class="sectionhead"><h2>Tests and quizzes</h2></div><div class="card hwlist">${tests.concat(quizzes).length ? tests.map((q) => ({ ...q, t: "Test" })).concat(quizzes.map((q) => ({ ...q, t: "Quiz" }))).slice(0, 15).map((q) => `<div class="item"><div class="info"><strong>${esc(q.title || q.t)}</strong><div class="muted">${q.t}${q.course ? " · " + esc(q.course) : ""} · ${esc(day(q.submittedAt))}</div></div><b>${q.score}${q.maxScore != null ? "/" + q.maxScore + " · " + pct(q.score, q.maxScore) + "%" : ""}</b></div>`).join("") : '<p class="muted" style="margin:0">No tests or quizzes yet.</p>'}</div>
+      <div class="sectionhead"><h2>PTM reports</h2></div><div class="card hwlist">${O.reports.length ? O.reports.map((r) => `<div class="item"><div class="info"><strong>${esc(day(r.fromDate))} – ${esc(day(r.toDate))}</strong></div><a class="btn small secondary" href="/report?t=${r.token}" target="_blank" rel="noopener">Open</a></div>`).join("") : '<p class="muted" style="margin:0">Reports from parent–teacher meetings will show here.</p>'}</div>`;
+    // Class change: pick one of the teacher's free one-hour times (shown in your time zone).
+    document.querySelectorAll("[data-rs]").forEach((b) => b.onclick = async () => {
+      const id = b.dataset.rs, box = $("#rs-" + id); box.innerHTML = '<p class="muted">Loading free times…</p>';
+      try { const S = await api(`/api/parent/child/${cur}/classes/${id}/slots`), byDay = {};
+        S.slots.forEach((t) => { const k = new Date(t).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }); (byDay[k] = byDay[k] || []).push(t); });
+        box.innerHTML = Object.keys(byDay).length ? `<div class="card" style="margin:.4rem 0"><p class="muted" style="margin-top:0">Free times (your time zone). The teacher approves the change.</p>${Object.entries(byDay).map(([k, L]) => `<div style="margin:.3rem 0"><strong>${esc(k)}</strong> ${L.map((t) => `<button class="btn secondary small" type="button" data-pick="${t}">${new Date(t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</button>`).join(" ")}</div>`).join("")}</div>` : '<p class="muted">No free times in the next two weeks.</p>';
+        box.querySelectorAll("[data-pick]").forEach((x) => x.onclick = async () => { if (!confirm(`Ask to move ${first}'s class to ${when(x.dataset.pick)}?`)) return;
+          try { await api(`/api/parent/child/${cur}/classes/${id}/reschedule`, { json: { start: x.dataset.pick } }); toast("Request sent to the teacher."); show(); } catch (err) { toast(err.message, true); } });
+      } catch (err) { box.innerHTML = `<p class="muted">${esc(err.message)}</p>`; }
+    });
+    document.querySelectorAll("[data-wd]").forEach((b) => b.onclick = async () => { try { await api(`/api/parent/child/${cur}/reschedule/${b.dataset.wd}/withdraw`, { json: {} }); toast("Request withdrawn."); show(); } catch (err) { toast(err.message, true); } });
+  }
+  show();
 })();
 $("#out").addEventListener("click", async () => { try { await api("/api/parent/logout", { json: {} }); } catch (e) {} location.href = "/login"; });
 </script>
