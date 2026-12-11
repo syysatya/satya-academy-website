@@ -726,7 +726,7 @@
       if (pan && !pan.pinch) { view.tx += at.x - pan.x; view.ty += at.y - pan.y; pan.x = at.x; pan.y = at.y; clamp(); baseDirty = true; request(); return; }
       if ((live && live.id === e.pointerId) || erasing) { moveStroke(e); return; }
       if (tool === "eraser" && e.pointerType !== "touch") { hover = at; request(); }
-      if (tool === "laser" && e.pointerType === "mouse") { var hb = toBoard(at.x, at.y), hp = pageAt(hb.y); if (hp >= 0) laserAt(hp, hb.x, hb.y - pageTop(hp)); }
+      // The laser shows only while pressing (pen touching or mouse button held), never on hover.
     });
     cv.addEventListener("pointerleave", function () { if (hover) { hover = null; request(); } });
     function up(e) {
