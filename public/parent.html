@@ -16,7 +16,9 @@
 // Class changes are requested here on the child's behalf (the teacher approves, as for students).
 (async () => {
   let K, I;
+  let PM = { quotes: [], receipts: [], balances: [], canPayOnline: false };
   try { [K, I] = await Promise.all([api("/api/parent/children"), api("/api/parent/invoices")]); } catch (e) { location.href = "/login"; return; }
+  try { PM = await api("/api/parent/payments"); } catch (e) { /* payments not set up yet */ }
   const fmt = (n, cur) => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur, maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
   const month = (k) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }); };
   const when = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -26,13 +28,22 @@
   const due = I.invoices.filter((i) => i.status === "sent");
   const invoices = `<div class="sectionhead"><h2>Invoices</h2></div><div class="card hwlist">${I.invoices.length ? I.invoices.map((i) => `<div class="item"><div class="info"><strong>${esc(month(i.month))}</strong><div class="muted">${esc(i.studentName)} · ${esc(i.number)}</div></div>
       <b>${esc(fmt(i.total, i.currency))}</b>${i.status === "paid" ? '<span class="chip ok">Paid</span>' : '<span class="chip warn">Due</span>'}
-      <a class="btn small secondary" href="/invoice?id=${i.id}">View</a></div>`).join("") : '<p class="muted" style="margin:0">No invoices yet.</p>'}</div>`;
+      <a class="btn small secondary" href="/invoice?id=${i.id}">View</a>${i.status === "sent" && PM.canPayOnline ? `<button class="btn small" type="button" data-payinv="${i.id}">Pay online</button>` : ""}</div>`).join("") : '<p class="muted" style="margin:0">No invoices yet.</p>'}</div>`
+    + (PM.balances.length || PM.quotes.length || PM.receipts.length ? `<div class="sectionhead"><h2>Classes and payments</h2></div>
+      ${PM.balances.map((b) => `<div class="card"><p class="eyebrow">${esc(b.name.toUpperCase())} · CLASS BALANCE</p><strong style="font-size:1.4rem">${b.remaining} class${b.remaining === 1 ? "" : "es"} left</strong>
+        <div class="muted">${b.purchased} bought · ${b.used} used${b.nextExpiry ? " · use by " + esc(day(b.nextExpiry)) : ""}${b.unpaid ? ` · <span style="color:var(--bad)">${b.unpaid} taken beyond the balance</span>` : ""}</div>
+        <div class="bar" style="margin:.5rem 0 0"><span style="width:${pct(b.used, Math.max(b.purchased, b.used))}%"></span></div></div>`).join("")}
+      <div class="card hwlist">${PM.quotes.map((q) => `<div class="item"><div class="info"><strong>Quote ${esc(q.number)}</strong><div class="muted">${esc(q.lines.map((l) => l.label).join(", "))}</div></div>
+        <b>${esc(fmt(q.total, q.currency))}</b>${q.status === "paid" ? '<span class="chip ok">Paid</span>' : q.status === "expired" ? '<span class="chip bad">Expired</span>' : `<a class="btn small" href="/pay?t=${esc(q.link.split("t=")[1])}">View and pay</a>`}</div>`).join("")}
+        ${PM.receipts.map((r) => `<div class="item"><div class="info"><strong>Receipt ${esc(r.receiptNo)}</strong><div class="muted">${esc(day(r.paidAt))} · ${esc(r.description)}</div></div><b>${esc(fmt(r.amount, r.currency))}</b><a class="btn small secondary" href="/receipt?t=${esc(r.token)}">Receipt</a></div>`).join("")}</div>` : "");
   let cur = K.children[0] ? K.children[0].id : 0;
   async function show() {
     $("#main").innerHTML = `<div class="greet"><div><h1>Hello, ${esc(K.parent.name.split(" ")[0])}</h1><p>${due.length ? `You have ${due.length} invoice${due.length === 1 ? "" : "s"} to pay.` : "Here is how your child is doing."}</p></div></div>
       ${K.children.length > 1 ? `<div class="row" style="gap:.5rem;margin-bottom:1rem">${K.children.map((c) => `<button class="btn small ${c.id === cur ? "" : "secondary"}" type="button" data-kid="${c.id}">${esc(c.name)}</button>`).join("")}</div>` : ""}
       <div id="kid">${cur ? '<p class="muted">Loading…</p>' : ""}</div>${invoices}`;
     document.querySelectorAll("[data-kid]").forEach((b) => b.onclick = () => { cur = Number(b.dataset.kid); show(); });
+    document.querySelectorAll("[data-payinv]").forEach((b) => b.onclick = async () => { b.disabled = true;
+      try { const r = await api(`/api/parent/invoices/${b.dataset.payinv}/pay`, { json: {} }); location.href = r.url; } catch (e) { b.disabled = false; toast(e.message, true); } });
     if (!cur) return;
     let C, O, P, R;
     try { [C, O, P, R] = await Promise.all([api(`/api/parent/child/${cur}/classes`), api(`/api/parent/child/${cur}/overview`), api(`/api/parent/child/${cur}/plan`), api(`/api/parent/child/${cur}/reschedule`).catch(() => ({ open: false, sessions: {} }))]); }

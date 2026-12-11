@@ -107,7 +107,7 @@ function untilText(iso) {
 }
 // ---------- Changing a class time, make-up and extra classes (the teacher approves first) ----------
 async function loadReschedule() { try { S.rs = await api("/api/student/reschedule"); } catch (e) { S.rs = null; } }
-async function loadBookings() { try { S.bk = await api("/api/student/bookings"); } catch (e) { S.bk = null; } }
+async function loadBookings() { try { S.bk = await api("/api/student/bookings"); } catch (e) { S.bk = null; } try { S.bal = await api("/api/student/balance"); } catch (e) { S.bal = null; } }
 const LIVE_BK = ["pending", "approved", "done"];
 const makeupFor = (id) => S.bk && S.bk.bookings.find((b) => b.kind === "makeup" && b.forSessionId === id);
 const canMakeup = (c) => S.bk && S.bk.open && c.status === "cancelled" && Date.parse(c.startAt) >= Date.now() - MONTH_MS && !(makeupFor(c.id) && LIVE_BK.includes(makeupFor(c.id).status));
@@ -337,12 +337,14 @@ function viewClasses() {
   const extraBox = f === "upcoming" && S.bk && S.bk.canExtra ? `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><div><strong>Need another class?</strong><div class="muted">Book an extra one-hour class at a free time. Your teacher approves it first.</div></div>
     ${S.bk.open ? (S.edit && S.edit.id === "extra" ? "" : '<button class="btn small" type="button" id="bk-extra">Book an extra class</button>') : `<span class="muted">${esc(S.bk.notice)}</span>`}</div>
     ${extras.map(bookingNote).join("")}${S.edit && S.edit.id === "extra" ? slotPanel({}) : ""}</div>` : "";
+  // Prepaid students: classes left in their package.
+  const balBox = f === "upcoming" && S.bal && S.bal.prepaid && S.bal.purchased ? `<div class="card"><strong>${S.bal.remaining} class${S.bal.remaining === 1 ? "" : "es"} left</strong> <span class="muted">· ${S.bal.purchased} bought, ${S.bal.used} used${S.bal.nextExpiry ? " · use by " + esc(new Date(S.bal.nextExpiry).toLocaleDateString(undefined, { day: "numeric", month: "short" })) : ""}</span>${S.bal.remaining <= 2 ? '<div class="muted">Running low: your parent will get a renewal quote.</div>' : ""}</div>` : "";
   const empty = { upcoming: "No upcoming classes in the next 30 days.", completed: "No completed classes yet.", cancelled: "No cancelled classes this month.", expired: "No missed classes this month. Well done!" }[f];
   const rsLine = f === "upcoming" && S.rs ? `<p class="hint">${S.rs.open ? "Need a different time? Press <b>Edit</b> on a class to ask your teacher to move it (up to 24 hours before the class)." : esc(S.rs.notice)} Changes asked this month: <b>${S.rs.monthCount}</b></p>` : "";
   $("#main").innerHTML = `<div class="greet"><div><h1>My classes</h1><p>Times are shown in your time zone (${esc(tz)}).</p>${rsLine}</div></div>
   ${monthStrip()}
   <div class="chips" role="group" aria-label="Show classes">${CLASS_TABS.concat([["schedule", "Schedule"]]).map(([k, label]) => `<button type="button" data-cf="${k}" aria-pressed="${k === f}">${label}${k === "schedule" ? "" : ` (${n[k]})`}</button>`).join("")}</div>
-  ${f === "schedule" ? scheduleView() : `${extraBox}<div class="card hwlist">${list.length ? list.map(classItem).join("") : `<p class="muted" style="margin:0">${empty}</p>`}</div>
+  ${f === "schedule" ? scheduleView() : `${balBox}${extraBox}<div class="card hwlist">${list.length ? list.map(classItem).join("") : `<p class="muted" style="margin:0">${empty}</p>`}</div>
   ${f === "upcoming" && n.later ? `<p class="hint">Upcoming shows the next 30 days. ${n.later} more class${n.later === 1 ? " is" : "es are"} in the <a href="#" data-cf="schedule">Schedule</a>.</p>` : ""}
   ${f === "cancelled" && S.bk && S.bk.open ? '<p class="hint">You can book a make-up for a cancelled class up to 30 days after it, at a free time in the next 14 days.</p>' : ""}`}
   ${f === "expired" ? '<p class="hint">Missed (no-show) means you did not join the class and did not tell your teacher at least 24 hours before. Talk to your teacher if this looks wrong.</p>' : ""}`;

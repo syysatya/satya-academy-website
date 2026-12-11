@@ -22,6 +22,7 @@ import { handleClassLog } from "./classlog";
 import { handleNotifications } from "./notifications";
 import { handleBookings } from "./bookings";
 import { handleBilling } from "./billing";
+import { handlePayments, lowBalanceAlerts } from "./payments";
 import { handleReviews } from "./reviews";
 import { handleRooms } from "./rooms";
 import { teacherAlert, parentEmail } from "./notify";
@@ -45,6 +46,9 @@ export interface Env {
   AI_MODEL?: string;          // optional: which Claude model marks answers
   AI_DAILY_LIMIT?: string;    // optional: AI markings per student per day (default 20)
   EMAIL?: SendEmail;          // Cloudflare Email Service: alert emails (cloudflare/notify.ts)
+  RAZORPAY_KEY_ID?: string;          // secret: Razorpay API key id (payments.ts)
+  RAZORPAY_KEY_SECRET?: string;      // secret: Razorpay API key secret
+  RAZORPAY_WEBHOOK_SECRET?: string;  // secret: Razorpay webhook secret
   PARENT_EMAILS?: string;     // "on" sends confirmation emails to parents (needs Workers Paid)
 }
 const allowedOrigins = ["https://satyaacademy.org", "https://www.satyaacademy.org"];
@@ -65,6 +69,7 @@ async function verifyTurnstile(token: string,secret: string): Promise<boolean> {
 export default {
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(homeworkReminders(env.DB).catch((e) => console.error("Homework reminders failed", e)));
+    ctx.waitUntil(lowBalanceAlerts(env).catch((e) => console.error("Low balance alerts failed", e)));
   },
   async fetch(request: Request,env: Env): Promise<Response> {
     const url=new URL(request.url),origin=request.headers.get("Origin")||"";
@@ -129,6 +134,9 @@ export default {
     if(reports)return reports;
     const offers=await handleOffers(request,env);
     if(offers)return offers;
+    // Payments: packages, quotes, Razorpay, receipts, class balances. Before the parent routes (shares /api/parent/).
+    const payments=await handlePayments(request,env);
+    if(payments) return payments;
     const parentPortal=await handleParentPortal(request,env);
     if(parentPortal)return parentPortal;
     const billing=await handleBilling(request,env);
