@@ -110,6 +110,7 @@ async function start() {
 }
 // Classes first (the page paints straight away); Loop requests follow in the background.
 async function load() {
+  try { S.offers = (await api("/api/teach/offers")).offers; } catch (e) { S.offers = []; }
   try { const d = await api("/api/teach/classes"); S.classes = d.classes; S.students = d.students || []; S.toMark = d.toMark || []; } catch (e) { toast(e.message, true); }
   const loop = loadLoop();
   if (location.hash.startsWith("#/loop")) await loop;
@@ -526,6 +527,8 @@ function pendingStrip() {
     <a href="#/glimpse" class="${late ? "warn" : ""}"><b>${due.length}</b>Glimpse${late ? ` · ${late} overdue` : ""}</a>
     <a href="#/loop" class="${pendingLoop().length ? "warn" : ""}"><b>${S.loop ? pendingLoop().length : "…"}</b>Class requests</a>
     <a href="#/tomark" class="${(S.toMark || []).length ? "warn" : ""}"><b>${(S.toMark || []).length}</b>Homework to mark</a>
+    ${(S.offers || []).filter((o) => o.status === "sent").map((o) => `<a href="/offer?id=${o.id}" class="warn"><b>📄</b>Offer letter to accept</a>`).join("")}
+    ${(S.offers || []).filter((o) => o.status === "accepted").slice(0, 1).map((o) => `<a href="/offer?id=${o.id}"><b>📄</b>My offer letter</a>`).join("")}
     ${S.classes.filter((c) => c.prep).length ? `<a href="#/" class="warn"><b>${S.classes.filter((c) => c.prep).length}</b>Student notes for upcoming classes</a>` : ""}</div>`;
 }
 function viewGlimpseList() {
