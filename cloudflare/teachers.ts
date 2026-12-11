@@ -87,6 +87,7 @@ export async function handleTeachers(request: Request, env: Env): Promise<Respon
       return json({ ok: true });
     }
     if (p === "/api/teach/classes" && method === "GET") return await teacherClasses(env, t);
+    if (p === "/api/teach/earnings" && method === "GET") return await teacherEarnings(env, t, url.searchParams.get("month") || "");
     const sp = p.match(/^\/api\/teach\/students\/(\d+)(?:\/(goal|homework|mark|plan|report)|\/(file)\/(\d+))?$/);
     if (sp) return await studentProfile(request, env, t, Number(sp[1]), sp[2] || sp[3] || "", method, Number(sp[4]) || 0);
     return fail("Not found.", 404);
@@ -214,6 +215,12 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const t = await db.prepare("SELECT id, user_id FROM teachers WHERE id = ?").bind(id).first<{ id: number; user_id: number | null }>();
     if (!t) return fail("Teacher not found.", 404);
     const stmts: D1PreparedStatement[] = [];
+    if (b.username !== undefined && !t.user_id) {
+      const u = text(b.username, 30).toLowerCase();
+      if (!validUsername(u)) return fail("Username: 3-30 characters, lowercase letters, numbers, dot, dash or underscore.");
+      if (await usernameTaken(db, u, "teacher", id)) return fail("That username is already used.", 409);
+      stmts.push(db.prepare("UPDATE teachers SET username = ? WHERE id = ?").bind(u, id));
+    }
     if (b.name !== undefined) { const name = text(b.name, 80); if (!name) return fail("Enter the teacher's name."); stmts.push(db.prepare("UPDATE teachers SET display_name = ? WHERE id = ?").bind(name, id)); }
     if (b.pay !== undefined) stmts.push(db.prepare("UPDATE teachers SET pay_per_class = ?, pay_currency = ? WHERE id = ?")
       .bind(Math.round(Math.max(0, Number(b.pay) || 0) * 100) / 100, b.currency === "USD" ? "USD" : "INR", id));
@@ -264,4 +271,34 @@ export async function asTeacherLoop(request: Request, env: Env, p: string, metho
     return run(request, env, p, method);
   }
   return fail("Admins only.", 403);
+}
+
+// A username must be unique across students/admin (users), teachers and parents, since they share one login page.
+export async function usernameTaken(db: D1Database, u: string, kind: "user" | "teacher" | "parent", selfId: number) {
+  const r = await db.prepare(`SELECT (SELECT COUNT(*) FROM users WHERE username = ?1 AND NOT (?2 = 'user' AND id = ?3))
+    + (SELECT COUNT(*) FROM teachers WHERE username = ?1 AND NOT (?2 = 'teacher' AND id = ?3))
+    + (SELECT COUNT(*) FROM parents WHERE username = ?1 AND NOT (?2 = 'parent' AND id = ?3)) AS n`).bind(u, kind, selfId).first<{ n: number }>();
+  return (r?.n || 0) > 0;
+}
+
+// My earnings: completed classes in an India-time month × the teacher's pay per class.
+// A class counts unless every student in it was marked absent (no-show) or it was cancelled.
+async function teacherEarnings(env: Env, t: Teacher, monthIn: string) {
+  const IST = 330 * 60000, now = new Date(Date.now() + IST);
+  const month = /^\d{4}-\d{2}$/.test(monthIn) ? monthIn : now.toISOString().slice(0, 7);
+  const [y, m] = month.split("-").map(Number);
+  const from = new Date(Date.UTC(y, m - 1, 1) - IST).toISOString(), to = new Date(Date.UTC(y, m, 1) - IST).toISOString(), nowIso = new Date().toISOString();
+  const rate = await env.DB.prepare("SELECT pay_per_class AS pay, pay_currency AS currency FROM teachers WHERE id = ?").bind(t.id).first<{ pay: number; currency: string }>();
+  const rows = (await env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, cs.name AS calendar,
+      (SELECT COUNT(*) FROM calendar_students st WHERE st.calendar_id = s.calendar_id) AS students,
+      (SELECT COUNT(*) FROM class_attendance a WHERE a.session_id = s.id AND a.mark = 'no_show') AS absent,
+      (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS names
+    FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
+    WHERE ${TEACHES} AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.start_at >= ?2 AND s.start_at < ?3 AND s.end_at <= ?4
+    ORDER BY s.start_at`).bind(t.id, from, to, nowIso).all<Row>()).results;
+  const classes = rows.map((r) => ({ id: r.id, title: r.title, startAt: r.startAt, calendar: r.calendar, students: r.names || "",
+    paid: !(Number(r.students) > 0 && Number(r.absent) >= Number(r.students)) }));
+  const done = classes.filter((c) => c.paid).length;
+  return json({ month, pay: rate?.pay || 0, currency: rate?.currency || "INR", completed: done, noShows: classes.length - done,
+    total: Math.round(done * (rate?.pay || 0) * 100) / 100, classes });
 }

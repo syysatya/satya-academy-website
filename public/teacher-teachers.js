@@ -11,7 +11,7 @@ async function viewTeachers() {
         <select data-cur="${t.id}" aria-label="Currency" style="width:auto"><option ${t.currency === "INR" ? "selected" : ""}>INR</option><option ${t.currency === "USD" ? "selected" : ""}>USD</option></select>
         <button class="btn secondary small" type="button" data-savepay="${t.id}">Save</button></span></td>
       <td>${t.isAdmin ? "" : t.active ? '<span class="chip ok">Active</span>' : '<span class="chip">Switched off</span>'}</td>
-      <td>${t.isAdmin ? "" : `<button class="btn secondary small" type="button" data-reset="${t.id}">Reset password</button>
+      <td><button class="btn secondary small" type="button" data-edit="${t.id}" data-name="${esc(t.name)}" data-user="${esc(t.username || "")}" data-own="${t.isAdmin ? 1 : 0}">Edit</button>${t.isAdmin ? "" : `<button class="btn secondary small" type="button" data-reset="${t.id}">Reset password</button>
         <button class="btn secondary small" type="button" data-active="${t.id}" data-on="${t.active ? 0 : 1}">${t.active ? "Switch off" : "Switch on"}</button>`}</td></tr>`).join("")}
     </tbody></table></div>
     <h3>Add a teacher</h3>
@@ -29,6 +29,12 @@ async function viewTeachers() {
     </tbody></table></div></div>`;
   view.querySelectorAll("[data-savepay]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     const id = b.dataset.savepay; await api(`/api/admin/teachers/${id}`, { json: { pay: Number($(`[data-pay="${id}"]`).value), currency: $(`[data-cur="${id}"]`).value } }); toast("Pay saved.");
+  })));
+  view.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    const name = prompt("Teacher's name:", b.dataset.name); if (name === null) return;
+    const body = { name: name.trim() };
+    if (b.dataset.own !== "1") { const u = prompt("Username (the teacher logs in with this; tell them if you change it):", b.dataset.user); if (u === null) return; body.username = u.trim().toLowerCase(); }
+    await api("/api/admin/teachers/" + b.dataset.edit, { json: body }); toast("Saved."); viewTeachers();
   })));
   view.querySelectorAll("[data-reset]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     const t = d.teachers.find((x) => String(x.id) === b.dataset.reset);

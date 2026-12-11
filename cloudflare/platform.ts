@@ -1,5 +1,6 @@
 // Satya Academy learning platform API: login, courses, lessons, enrolment, progress, homework, files.
 // Everything under /api/ that is not the original trial/feedback/health routes is handled here.
+import { usernameTaken } from "./teachers";
 import type { Env } from "./worker";
 import { teacherLogin, startTeacherSession, teacherCookie } from "./teachers";
 import { notifyStudents } from "./notifications";
@@ -280,6 +281,15 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const r = await db.prepare("UPDATE users SET password_hash = ?, password_salt = ?, must_change_password = 1 WHERE id = ? AND role = 'student'").bind(hash, salt, id).run();
     if (!r.meta.changes) return fail("Student not found.", 404);
     await db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id).run();
+    return json({ ok: true });
+  }
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/students\/(\d+)\/profile$/))) { // rename a student or change their username
+    const id = Number(m[1]), b = await readJson(request), name = text(b.name, 80), u = text(b.username, 30).toLowerCase();
+    if (!name) return fail("Enter the student's name.");
+    if (!validUsername(u)) return fail("Username: 3-30 characters, lowercase letters, numbers, dot, dash or underscore.");
+    if (!(await db.prepare("SELECT 1 AS ok FROM users WHERE id = ? AND role = 'student'").bind(id).first())) return fail("Student not found.", 404);
+    if (await usernameTaken(db, u, "user", id)) return fail("That username is already used.", 409);
+    await db.prepare("UPDATE users SET display_name = ?, username = ? WHERE id = ?").bind(name, u, id).run();
     return json({ ok: true });
   }
   if (method === "POST" && (m = p.match(/^\/api\/admin\/students\/(\d+)\/active$/))) {
