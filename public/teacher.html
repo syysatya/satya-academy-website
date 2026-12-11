@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin | Satya Academy</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/app.css">
+<title>Admin | Satya Academy</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Admin | Satya Academy"><meta property="og:description" content="Online mathematics tutoring with Satya Academy: school maths, AP Calculus, SAT Math, Precalculus and more."><meta property="og:url" content="https://satyaacademy.org/teacher"><meta property="og:image" content="https://satyaacademy.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://satyaacademy.org/og-image.png"><meta name="robots" content="noindex"><link rel="stylesheet" href="/app.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script></head>
@@ -102,7 +103,7 @@ async function viewStudents() {
     <div class="actions"><button class="btn" type="submit">Add student</button></div></form></div>
   <div class="card tablewrap">${students.length ? `<table><thead><tr><th>Name</th><th>Username</th><th>Courses</th><th>Last login</th><th>Actions</th></tr></thead><tbody>
   ${students.map((s) => `<tr><td>${esc(s.displayName)} ${s.active ? "" : '<span class="chip bad">Switched off</span>'}</td><td>${esc(s.username)}</td><td>${s.courseCount}</td><td>${esc(formatDate(s.lastLoginAt)) || '<span class="muted">never</span>'}</td>
-  <td><div class="actions" style="margin:0"><button class="btn secondary small" data-prog="${s.id}">Progress</button><button class="btn secondary small" data-reset="${s.id}" data-name="${esc(s.displayName)}">Reset password</button>
+  <td><div class="actions" style="margin:0"><button class="btn secondary small" data-prog="${s.id}">Progress</button><button class="btn secondary small" data-reset="${s.id}" data-name="${esc(s.displayName)}">Reset password</button><button class="btn small" data-share="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}" title="New temporary passwords for the student and their parent, as a message to send on WhatsApp">Share logins</button>
   <button class="btn ${s.active ? "danger" : "secondary"} small" data-active="${s.id}" data-on="${s.active ? 0 : 1}">${s.active ? "Switch off" : "Switch on"}</button></div></td></tr>`).join("")}</tbody></table>` : '<p class="muted">No students yet. Add your first student above.</p>'}</div><div id="progress"></div>`;
   $("#addstu").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
     const password = $("#s-pass").value;
@@ -110,6 +111,29 @@ async function viewStudents() {
     alert("Student added.\n\nUsername: " + $("#s-user").value.trim().toLowerCase() + "\nTemporary password: " + password + "\n\nShare these with the student now. The password is not shown again.");
     render();
   }); });
+  // Share logins: new temporary passwords for the student and their parent(s), as one message for WhatsApp.
+  document.querySelectorAll("[data-share]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    const id = Number(b.dataset.share), name = b.dataset.name, first = name.split(" ")[0];
+    const bill = await api("/api/admin/billing/students"), st = (bill.students || []).find((x) => x.id === id), parents = st ? st.parents : [];
+    if (!confirm(`Make new temporary passwords for ${name}${parents.length ? " and " + parents.map((p) => p.name).join(", ") : ""}?\n\nTheir current passwords stop working. ${first} chooses a new password at first login.${parents.length ? "" : "\n\n(No parent login yet: add one in Billing → the student → Parent login.)"}`)) return;
+    const spw = randomPassword();
+    await api("/api/admin/students/" + id + "/reset-password", { json: { password: spw } });
+    const lines = ["Hello! Here are the Satya Academy logins for " + first + ".", "", "🔗 https://satyaacademy.org/login", "", "👩‍🎓 Student login (" + first + ")", "Username: " + b.dataset.user, "Temporary password: " + spw, "(" + first + " will choose a new password at the first login.)"];
+    for (const p of parents) {
+      const ppw = randomPassword();
+      await api("/api/admin/billing/students/" + id + "/parent", { json: { username: p.username, password: ppw, name: p.name } });
+      lines.push("", "👪 Parent login (" + p.name + ")", "Username: " + p.username, "Password: " + ppw);
+    }
+    if (parents.length) lines.push("", "On the parent page you can see classes, homework, progress, PTM reports and invoices, and request a class change.");
+    lines.push("", "Please keep these details private. — Satya Academy");
+    const msg = lines.join("\n"), dlg = document.createElement("dialog");
+    dlg.className = "card"; dlg.style.cssText = "max-width:520px;width:calc(100vw - 2rem)";
+    dlg.innerHTML = `<h2 style="margin-top:0">Logins for ${esc(name)}</h2><textarea rows="14" style="width:100%" readonly>${esc(msg)}</textarea>
+      <div class="actions"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn secondary" type="button" data-c>Copy</button><button class="btn secondary" type="button" data-x>Close</button></div>`;
+    document.body.appendChild(dlg); dlg.showModal();
+    dlg.querySelector("[data-c]").onclick = () => navigator.clipboard.writeText(msg).then(() => toast("Copied."), () => dlg.querySelector("textarea").select());
+    dlg.querySelector("[data-x]").onclick = () => { dlg.close(); dlg.remove(); };
+  })));
   document.querySelectorAll("[data-reset]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     const pw = prompt("Temporary password for " + b.dataset.name + " (at least 8 characters):", randomPassword());
     if (!pw) return;
