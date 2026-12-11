@@ -34,6 +34,7 @@
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
+<script src="/availability.js"></script>
 <script>
 const COLORS = ["#4f6fb3", "#0b6aa8", "#1f7a4d", "#d9622b", "#7a3b8f", "#2b9a8b"];
 const GLYPHS = ["∑", "π", "∫", "√", "Δ", "∞"];
@@ -141,10 +142,8 @@ function slotPanel(c) {
       <div class="actions"><button class="btn small" type="button" id="rs-send">Send request</button><button class="btn small secondary" type="button" id="rs-back">Choose another time</button></div>`; }
   else if (!e.slots.length) body = '<p class="muted">There are no free times in the next 14 days. Please message your teacher.</p>';
   else {
-    const days = new Map();
-    e.slots.forEach((iso) => { const k = new Date(iso).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" }); if (!days.has(k)) days.set(k, []); days.get(k).push(iso); });
-    body = `<p class="hint">Free one-hour times in your time zone (${esc(tz)}). Pick one:</p>` + [...days].map(([day, list]) => `<div class="slotday"><strong>${esc(day)}</strong><div class="slots">${list.map((iso) =>
-      `<button type="button" class="btn small secondary" data-slot="${esc(iso)}">${esc(new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }))}</button>`).join("")}</div></div>`).join("");
+    // Week calendar of the teacher's free times (mounted by bindEdit); green blocks are the times to pick.
+    body = `<p class="hint">Your teacher's free one-hour times in the next 14 days. Use ‹ › to see more days, and change the time zone if you need to (yours: ${esc(tz)}).</p><div id="rs-cal"></div>`;
   }
   return `<div class="slotpanel" id="rs-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><strong>${{ move: "Change class time", makeup: "Book a make-up class", extra: "Book an extra class" }[e.mode]}</strong><button class="btn small secondary" type="button" id="rs-close">Close</button></div>${body}</div>`;
 }
@@ -173,6 +172,8 @@ function bindEdit() {
     await loadBookings(); viewClasses();
   }));
   document.querySelectorAll("[data-slot]").forEach((b) => b.addEventListener("click", () => { S.edit.picked = b.dataset.slot; viewClasses(); }));
+  const rc = $("#rs-cal");
+  if (rc && S.edit && S.edit.slots && window.SAAV) SAAV.mount(rc, { mode: "pick", slots: S.edit.slots, onPick: (iso) => { S.edit.picked = iso; viewClasses(); } });
   document.querySelectorAll("[data-wd]").forEach((b) => b.addEventListener("click", async () => {
     if (!confirm("Withdraw your change request? Your class stays at its current time.")) return;
     b.disabled = true;

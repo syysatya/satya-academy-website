@@ -13,13 +13,14 @@ import { currentUser, fail, int, json, readJson, text, type User } from "./platf
 import { teacherAlert, istTime, SITE } from "./notify";
 import { asTeacherLoop } from "./teachers";
 import { classStatus, getSetting, isoUtc, setSetting, syncKeyOk } from "./classes";
-import { type Block, type TeachingHours, cleanHours, editBlockReason, emptyHours, freeSlots, withoutOwnClass, SLOT_MS } from "./reschedule-slots";
+import { type Block, cleanHours, editBlockReason, freeSlots, withoutOwnClass, SLOT_MS } from "./reschedule-slots";
+import { adminTeacherId, busyFresh, hasHours, heldBlocks, heldFor, loadBusy, loadHours, saveTeacherHours, slotContext, teacherForCalendar, teacherHours } from "./availability";
+export { busyFresh, hasHours, heldBlocks, loadBusy, loadHours };
 
 type Row = Record<string, unknown>;
 const HOURS_SETTING = "teacher_hours";
 const BUSY_SETTING = "teacher_busy";
 const BUSY_SYNC_SETTING = "teacher_busy_synced_at";
-const BUSY_FRESH_MS = 2 * 3600000; // older busy times than this: don't offer slots (the script has stopped)
 const OPEN = "('pending','approved')";
 
 export async function handleReschedule(request: Request, env: Env): Promise<Response | null> {
@@ -55,27 +56,6 @@ export async function handleReschedule(request: Request, env: Env): Promise<Resp
 }
 
 // ---------- shared ----------
-export async function loadHours(db: D1Database): Promise<TeachingHours> {
-  try { return cleanHours(JSON.parse(await getSetting(db, HOURS_SETTING))) || emptyHours(); } catch { return emptyHours(); }
-}
-export const hasHours = (h: TeachingHours) => h.days.some((d) => d.length > 0);
-export async function loadBusy(db: D1Database): Promise<{ blocks: Block[]; syncedAt: string }> {
-  const [raw, syncedAt] = await Promise.all([getSetting(db, BUSY_SETTING), getSetting(db, BUSY_SYNC_SETTING)]);
-  let blocks: Block[] = [];
-  try { const v = JSON.parse(raw); if (Array.isArray(v)) blocks = v.filter((b) => Array.isArray(b) && b.length === 2) as Block[]; } catch { /* none yet */ }
-  return { blocks, syncedAt };
-}
-export const busyFresh = (syncedAt: string, nowMs: number) => !!syncedAt && nowMs - Date.parse(syncedAt) < BUSY_FRESH_MS;
-// Other students' pending/approved new times (class changes, make-ups and extra classes) are taken.
-export async function heldBlocks(db: D1Database, exceptRequestId: number | null, exceptSessionId: number | null, exceptBookingId: number | null = null): Promise<Block[]> {
-  const [{ results }, bk] = await Promise.all([
-    db.prepare(`SELECT id, session_id, new_start_at, new_end_at FROM class_reschedule_requests WHERE status IN ${OPEN}`).all<Row>(),
-    db.prepare(`SELECT id, start_at, end_at FROM class_bookings WHERE status IN ${OPEN}`).all<Row>().catch(() => ({ results: [] as Row[] })),
-  ]);
-  return results.filter((r) => r.id !== exceptRequestId && r.session_id !== exceptSessionId)
-    .map((r) => [Date.parse(String(r.new_start_at)), Date.parse(String(r.new_end_at))] as Block)
-    .concat(bk.results.filter((r) => r.id !== exceptBookingId).map((r) => [Date.parse(String(r.start_at)), Date.parse(String(r.end_at))] as Block));
-}
 // Requests whose class (or new time) has already started can no longer happen.
 async function expireStale(db: D1Database, nowIso: string) {
   await db.prepare(`UPDATE class_reschedule_requests SET status = 'expired', decided_at = COALESCE(decided_at, datetime('now'))
@@ -158,15 +138,21 @@ export async function studentRoutes(request: Request, env: Env, user: User, p: s
 
   // Everything the Classes page needs: which classes can be changed, open/answered requests, and this month's count.
   if (method === "GET" && p === "/api/student/reschedule") {
-    const [hours, busy, sess, reqs, count] = await Promise.all([
-      loadHours(db), loadBusy(db),
+    const [sess, reqs, count] = await Promise.all([
       db.prepare(SESSION_SQL + " AND s.start_at >= ?2 ORDER BY s.start_at").bind(user.id, nowIso).all<Row>(),
       db.prepare(`SELECT r.* FROM class_reschedule_requests r WHERE r.user_id = ? AND r.id IN
         (SELECT MAX(id) FROM class_reschedule_requests WHERE user_id = ? GROUP BY session_id)`).bind(user.id, user.id).all<Row>(),
       db.prepare("SELECT COUNT(*) AS n FROM class_reschedule_requests WHERE user_id = ? AND created_at >= ? AND status <> 'withdrawn'").bind(user.id, monthStartIso(nowMs)).first<{ n: number }>(),
     ]);
     const latest = new Map<number, Row>(reqs.results.map((r) => [r.session_id as number, r]));
-    const open = hasHours(hours) && busyFresh(busy.syncedAt, nowMs);
+    // Each class's own teacher decides whether times are open (most students have one teacher).
+    const ctx = new Map<string, { open: boolean; notice: string }>();
+    for (const r of sess.results) {
+      const cal = String(r.calendar_id);
+      if (!ctx.has(cal)) { const c = await slotContext(db, await teacherForCalendar(db, cal), nowMs); ctx.set(cal, { open: c.open, notice: c.notice }); }
+    }
+    const first = ctx.values().next().value as { open: boolean; notice: string } | undefined;
+    const open = first ? first.open : false;
     const sessions: Record<string, unknown> = {};
     for (const r of sess.results) {
       const req = latest.get(r.id as number);
@@ -174,9 +160,10 @@ export async function studentRoutes(request: Request, env: Env, user: User, p: s
       const { reason } = sessionInfo(r, nowIso, isOpen);
       // Show the latest request unless it is finished business (done, withdrawn, expired).
       const show = req && ["pending", "approved", "declined", "failed"].includes(String(req.status));
-      sessions[String(r.id)] = { canEdit: open && !reason, reason: reason || (open ? "" : "closed"), request: show ? shapeRequest(req) : null };
+      const o = ctx.get(String(r.calendar_id))!.open;
+      sessions[String(r.id)] = { canEdit: o && !reason, reason: reason || (o ? "" : "closed"), request: show ? shapeRequest(req) : null };
     }
-    return json({ open, notice: open ? "" : hasHours(hours) ? "Changing class times is paused for a moment. Please try again later." : "Your teacher hasn't opened times for class changes yet.",
+    return json({ open, notice: open ? "" : first ? first.notice : "Your teacher hasn't opened times for class changes yet.",
       monthCount: count?.n ?? 0, sessions });
   }
 
@@ -194,11 +181,11 @@ export async function studentRoutes(request: Request, env: Env, user: User, p: s
   const openReq = await db.prepare(`SELECT 1 AS ok FROM class_reschedule_requests WHERE session_id = ? AND status IN ${OPEN}`).bind(sessionId).first();
   const { reason } = sessionInfo(row, nowIso, !!openReq);
   if (reason) return fail(reason, 409);
-  const [hours, busy] = await Promise.all([loadHours(db), loadBusy(db)]);
-  if (!hasHours(hours)) return fail("Your teacher hasn't opened times for class changes yet.", 409);
-  if (!busyFresh(busy.syncedAt, nowMs)) return fail("Changing class times is paused for a moment. Please try again later.", 409);
+  const teacherId = await teacherForCalendar(db, String(row.calendar_id));
+  const c = await slotContext(db, teacherId, nowMs);
+  if (!c.open) return fail(c.notice, 409);
   const current: Block = [Date.parse(String(row.start_at)), Date.parse(String(row.end_at))];
-  const slots = freeSlots({ nowMs, hours, current, busy: withoutOwnClass(busy.blocks, current), held: await heldBlocks(db, null, sessionId) });
+  const slots = freeSlots({ nowMs, hours: c.hours, extra: c.extra, current, busy: withoutOwnClass(c.busy, current), held: await heldFor(db, teacherId, null, sessionId) });
 
   if (method === "GET" && m[2] === "slots") {
     return json({ slots: slots.map((s) => new Date(s).toISOString()), lengthMinutes: SLOT_MS / 60000,
@@ -231,18 +218,20 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
   let m: RegExpMatchArray | null;
 
   if (p === "/api/admin/reschedule/hours") {
-    if (method === "GET") return json({ hours: await loadHours(db) });
+    const tid = await adminTeacherId(db);
+    if (method === "GET") return json({ hours: tid != null ? await teacherHours(db, tid) : await loadHours(db) });
     if (method !== "POST") return fail("Method not allowed.", 405);
     const hours = cleanHours((await readJson(request)).hours);
     if (!hours) return fail("Teaching hours could not be read. Use times like 05:30-09:30, 18:30-22:30.");
     await setSetting(db, HOURS_SETTING, JSON.stringify(hours));
+    if (tid != null) await saveTeacherHours(db, tid, hours);
     return json({ ok: true, hours });
   }
 
   if (method === "GET" && p === "/api/admin/reschedule") {
     await expireStale(db, nowIso);
     const [list, counts, hours, busy] = await Promise.all([
-      db.prepare(`SELECT r.*, u.display_name AS student_name, s.title, cs.name AS calendar_name
+      db.prepare(`SELECT r.*, u.display_name AS student_name, s.title, s.calendar_id, cs.name AS calendar_name
         FROM class_reschedule_requests r JOIN users u ON u.id = r.user_id JOIN class_sessions s ON s.id = r.session_id
         JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id
         WHERE r.status IN ${OPEN} OR r.created_at >= datetime('now', '-30 days') ORDER BY (r.status = 'pending') DESC, r.id DESC LIMIT 200`).all<Row>(),
@@ -252,13 +241,16 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
       loadHours(db), loadBusy(db),
     ]);
     const held = list.results.filter((r) => r.status === "pending" || r.status === "approved");
+    const busyByCal = new Map<string, Block[]>();
+    for (const r of list.results) if (r.status === "pending" && !busyByCal.has(String(r.calendar_id)))
+      busyByCal.set(String(r.calendar_id), (await slotContext(db, await teacherForCalendar(db, String(r.calendar_id)), nowMs)).busy);
     const requests = list.results.map((r) => {
       const out: Row = { ...shapeRequest(r), studentName: r.student_name, title: r.title || r.calendar_name };
       if (r.status === "pending") {
         const s = Date.parse(String(r.new_start_at)), e = Date.parse(String(r.new_end_at));
         const own: Block = [Date.parse(String(r.old_start_at)), Date.parse(String(r.old_end_at))];
         const others = held.filter((x) => x.id !== r.id).map((x) => [Date.parse(String(x.new_start_at)), Date.parse(String(x.new_end_at))] as Block);
-        out.conflict = overlapsAny(s, e, withoutOwnClass(busy.blocks, own)) || overlapsAny(s, e, others);
+        out.conflict = overlapsAny(s, e, withoutOwnClass(busyByCal.get(String(r.calendar_id)) || busy.blocks, own)) || overlapsAny(s, e, others);
       }
       return out;
     });
@@ -276,10 +268,12 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
       await db.prepare("UPDATE class_reschedule_requests SET status = 'declined', note = ?1, decided_at = datetime('now') WHERE id = ?2").bind(note, id).run();
       return json({ ok: true });
     }
-    const busy = await loadBusy(db);
+    const sess = await db.prepare("SELECT calendar_id FROM class_sessions WHERE id = ?").bind(r.session_id).first<{ calendar_id: string }>();
+    const tid = sess ? await teacherForCalendar(db, sess.calendar_id) : null;
+    const busy = (await slotContext(db, tid, nowMs)).busy;
     const s = Date.parse(String(r.new_start_at)), e = Date.parse(String(r.new_end_at));
     const own: Block = [Date.parse(String(r.old_start_at)), Date.parse(String(r.old_end_at))];
-    if (overlapsAny(s, e, withoutOwnClass(busy.blocks, own)) || overlapsAny(s, e, await heldBlocks(db, id, r.session_id as number))) {
+    if (overlapsAny(s, e, withoutOwnClass(busy, own)) || overlapsAny(s, e, await heldFor(db, tid, id, r.session_id as number))) {
       return fail("That time is no longer free in your calendar. Decline this request and ask the student to pick another time.", 409);
     }
     await db.prepare("UPDATE class_reschedule_requests SET status = 'approved', note = ?1, decided_at = datetime('now') WHERE id = ?2 AND status = 'pending'").bind(note, id).run();

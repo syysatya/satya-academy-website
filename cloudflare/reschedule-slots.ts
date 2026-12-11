@@ -85,11 +85,12 @@ export type SlotInput = {
   busy: Block[];        // busy times from the teacher's calendars (the class being moved already removed)
   held: Block[];        // other students' pending or approved new times
   current: Block;       // the class's current time (not offered as a "new" time)
+  extra?: Block[];      // dated extra hours: a slot fully inside one counts as available even outside the weekly hours
 };
 
 // Every free one-hour start time, in order.
 export function freeSlots(input: SlotInput): number[] {
-  const { nowMs, hours, busy, held, current } = input;
+  const { nowMs, hours, busy, held, current } = input, extra = input.extra || [];
   const first = Math.ceil((nowMs + LEAD_MS) / HOUR) * HOUR; // on the hour (UTC) = on the hour in every US time zone
   const last = nowMs + RANGE_MS;
   const blocks = busy.concat(held);
@@ -97,7 +98,7 @@ export function freeSlots(input: SlotInput): number[] {
   for (let s = first; s <= last; s += HOUR) {
     const e = s + SLOT_MS;
     if (s === current[0]) continue;
-    if (!insideTeachingHours(s, hours)) continue;
+    if (!insideTeachingHours(s, hours) && !extra.some((b) => s >= b[0] && e <= b[1])) continue;
     if (blocks.some((b) => overlaps(s, e, b))) continue;
     out.push(s);
   }
