@@ -2,6 +2,8 @@
 //   GET  /api/teach/plans               { courses: [{ id, title, units: [{ id, title }] }], plans: [...] }
 //   POST /api/teach/plans               { id?, courseId, name, units: [{ unitId, weeks }], extras: [{ title, weeks }] }
 //   POST /api/teach/plans/<id>/delete   (the author or the admin)
+//   POST /api/teach/plans/import        { courseId | newCourse: { title, grade }, name, units: [{ title, weeks, topics: [title] }], dryRun? }
+//                                       adds missing units and topics to the course, then saves the plan (dryRun: counts only)
 //   GET  /api/student/plan              the student's plans with topics covered and how well each topic is known
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
@@ -11,7 +13,7 @@ type Row = Record<string, unknown>;
 
 export async function handlePlanTemplates(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const mt = p.match(/^\/api\/teach\/plans(?:\/(\d+)\/delete)?$/);
+  const mt = p.match(/^\/api\/teach\/plans(?:\/(\d+)\/delete|\/(import))?$/);
   if (!mt && p !== "/api/student/plan") return null;
   if (method !== "GET") {
     const origin = request.headers.get("Origin");
@@ -26,6 +28,10 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
     const t = await currentTeacher(request, env);
     if (!t) return fail("Please log in.", 401, "login_required");
     const db = env.DB;
+    if (mt![2]) {
+      if (method !== "POST") return fail("Not found.", 404);
+      return await importPlan(db, t, await readJson(request));
+    }
     if (mt![1]) {
       if (method !== "POST") return fail("Not found.", 404);
       const row = await db.prepare("SELECT created_by FROM course_plan_templates WHERE id = ?").bind(Number(mt![1])).first<{ created_by: number | null }>();
@@ -70,6 +76,62 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
     console.error("Course plans error", error);
     return fail("Something went wrong. Please try again.", 500);
   }
+}
+
+// Import a plan made outside the site (e.g. a ChatGPT CSV). Units and topics are matched by name (case ignored);
+// missing ones are added to the course so the plan, quiz builder and mastery all use them.
+async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b: Row): Promise<Response> {
+  const key = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+  const wk = (v: unknown) => Math.max(1, Math.min(52, Math.round(Number(v) || 4)));
+  const name = text(b.name, 120), dryRun = b.dryRun === true;
+  if (!name && !dryRun) return fail("Give the plan a name.");
+  const seenU = new Set<string>();
+  const units = (Array.isArray(b.units) ? b.units : []).slice(0, 200).map((u: Row) => {
+    const seenT = new Set<string>();
+    const topics = (Array.isArray(u.topics) ? u.topics : []).map((x: unknown) => text(x, 200)).filter((x: string) => x && !seenT.has(key(x)) && seenT.add(key(x))).slice(0, 150);
+    return { title: text(u.title, 200), weeks: wk(u.weeks), topics };
+  }).filter((u: { title: string }) => u.title && !seenU.has(key(u.title)) && seenU.add(key(u.title)));
+  if (!units.length) return fail("The file has no units.");
+  if (units.reduce((a: number, u: { topics: string[] }) => a + u.topics.length, 0) > 3000) return fail("Too many topics (3000 at most per plan).");
+  // Course: an existing one, or (admin only) a new one by title.
+  let courseId = Number(b.courseId) || 0, newCourse = "";
+  const nc = (b.newCourse && typeof b.newCourse === "object" ? b.newCourse : null) as Row | null;
+  if (nc) {
+    if (!t.isAdmin) return fail("Only the admin can add a new course.", 403);
+    const title = text(nc.title, 120); if (!title) return fail("Give the new course a title.");
+    const found = await db.prepare("SELECT id FROM courses WHERE lower(title) = lower(?)").bind(title).first<{ id: number }>();
+    if (found) courseId = found.id; else newCourse = title;
+    if (!found && !dryRun) courseId = Number((await db.prepare("INSERT INTO courses (title, grade, published) VALUES (?, ?, 0)").bind(title, text(nc.grade, 40)).run()).meta.last_row_id);
+  } else if (!(await db.prepare("SELECT 1 FROM courses WHERE id = ?").bind(courseId).first())) return fail("Choose a course.");
+  const [uRows, kRows] = courseId ? await Promise.all([
+    db.prepare("SELECT id, title, position FROM course_units WHERE course_id = ?").bind(courseId).all<Row>(),
+    db.prepare("SELECT id, title, unit_id AS unitId FROM bank_skills WHERE course_id = ?").bind(courseId).all<Row>(),
+  ]) : [{ results: [] as Row[] }, { results: [] as Row[] }];
+  const uByKey = new Map(uRows.results.map((u) => [key(String(u.title)), Number(u.id)]));
+  const kByKey = new Map(kRows.results.map((k) => [key(String(k.title)), k]));
+  const newUnits = units.filter((u: { title: string }) => !uByKey.has(key(u.title))).length;
+  const newTopics = units.reduce((a: number, u: { topics: string[] }) => a + u.topics.filter((x) => !kByKey.has(key(x))).length, 0);
+  const summary = { units: units.length, topics: units.reduce((a: number, u: { topics: string[] }) => a + u.topics.length, 0), newUnits, newTopics, newCourse };
+  if (dryRun) return json({ ok: true, ...summary });
+  let uPos = uRows.results.reduce((m, u) => Math.max(m, Number(u.position) || 0), 0);
+  const planUnits: { unitId: number; weeks: number }[] = [];
+  for (const u of units) {
+    let uid = uByKey.get(key(u.title));
+    if (!uid) {
+      uid = Number((await db.prepare("INSERT INTO course_units (course_id, position, title) VALUES (?, ?, ?)").bind(courseId, ++uPos, u.title).run()).meta.last_row_id);
+      uByKey.set(key(u.title), uid);
+    }
+    planUnits.push({ unitId: uid, weeks: u.weeks });
+    const stmts = u.topics.map((x: string, i: number) => {
+      const k = kByKey.get(key(x));
+      if (!k) { kByKey.set(key(x), { unitId: uid }); return db.prepare("INSERT INTO bank_skills (course_id, unit_id, title, position) VALUES (?, ?, ?, ?)").bind(courseId, uid, x, i + 1); }
+      return k.unitId == null ? db.prepare("UPDATE bank_skills SET unit_id = ? WHERE id = ?").bind(uid, Number(k.id)) : null; // place loose topics in this unit
+    }).filter(Boolean);
+    if (stmts.length) await db.batch(stmts as D1PreparedStatement[]);
+  }
+  const r = await db.prepare("INSERT INTO course_plan_templates (course_id, name, units, extras, created_by) VALUES (?, ?, ?, '[]', ?)")
+    .bind(courseId, name, JSON.stringify(planUnits), t.id).run();
+  return json({ ok: true, id: r.meta.last_row_id, courseId, ...summary }, 201);
 }
 
 // My course plan: units in order with target months, topics done in class, and how well each topic is known
