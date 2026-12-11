@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your quote | Satya Academy</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Your quote | Satya Academy"><meta property="og:description" content="Online mathematics tutoring with Satya Academy: school maths, AP Calculus, SAT Math, Precalculus and more."><meta property="og:url" content="https://satyaacademy.org/invoice"><meta property="og:image" content="https://satyaacademy.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://satyaacademy.org/og-image.png"><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* A quiet, printable invoice: white paper, one accent colour, lots of space. */
+  :root{--ink:#14213d;--muted:#6b7280;--line:#e5e7eb;--accent:#1d4ed8}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f7f9;color:var(--ink);font:400 15px/1.6 Figtree,system-ui,sans-serif}
+  .bar{max-width:760px;margin:1.2rem auto 0;padding:0 1rem;display:flex;justify-content:space-between;gap:1rem}
+  .bar a,.bar button{font:inherit;color:var(--accent);background:none;border:0;cursor:pointer;padding:0;text-decoration:none}
+  .paper{max-width:760px;margin:1rem auto 3rem;background:#fff;border-radius:14px;padding:3rem 3.2rem;box-shadow:0 1px 3px rgba(20,33,61,.06)}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;flex-wrap:wrap}
+  .brand{display:flex;gap:.7rem;align-items:center}.brand img{width:42px;height:42px;border-radius:10px;padding:6px;object-fit:contain;background:#1e3a8a;-webkit-print-color-adjust:exact;print-color-adjust:exact} /* the logo is white: show it on navy */
+  .brand b{font-weight:600;font-size:1.05rem;display:block}.small{font-size:.82rem;color:var(--muted)}
+  .right{text-align:right}.right .k{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  h1{font-weight:500;font-size:1.6rem;margin:2.6rem 0 .3rem}
+  .to{color:var(--muted);margin:0 0 2rem}
+  table{width:100%;border-collapse:collapse}
+  th{font-weight:500;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 0 .6rem;border-bottom:1px solid var(--line)}
+  td{padding:.75rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .num{text-align:right;white-space:nowrap}.tag{font-size:.78rem;color:var(--muted)}
+  .total{display:flex;justify-content:flex-end;align-items:baseline;gap:1.5rem;margin-top:1.4rem}
+  .total span{color:var(--muted)}.total b{font-weight:600;font-size:1.7rem}
+  .status{display:inline-block;margin-top:.4rem;font-size:.8rem;padding:.15rem .6rem;border-radius:99px;background:#eef2ff;color:var(--accent)}
+  .status.paid{background:#ecfdf3;color:#067647}
+  .pay{margin-top:2.6rem;padding-top:1.4rem;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem 2rem}
+  .pay .k{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .pay div div{white-space:pre-line}
+  .btnlink{display:inline-block;margin-top:.2rem;padding:.35rem .9rem;border-radius:99px;background:var(--accent);color:#fff;text-decoration:none;font-size:.88rem}
+  .thanks{margin-top:2.6rem;color:var(--muted);font-size:.92rem}
+  .note{color:var(--muted);font-size:.9rem;margin:.9rem 0 0}
+  @media (max-width:600px){.paper{padding:1.6rem 1.2rem;border-radius:0}.right{text-align:left}}
+  @media print{body{background:#fff}.bar{display:none}.paper{box-shadow:none;margin:0;padding:0;max-width:none}}
+  .paybtn{font:inherit;font-weight:600;font-size:1rem;border:0;border-radius:99px;background:var(--accent);color:#fff;padding:.75rem 1.6rem;cursor:pointer}
+  .paybtn[disabled]{opacity:.6;cursor:default}
+  .msg{margin-top:1rem;padding:.8rem 1rem;border-radius:10px;background:#eef2ff}.msg.ok{background:#ecfdf3;color:#067647}.msg.bad{background:#fef3f2;color:#b42318}
+</style></head>
+<body>
+<div class="bar"><a href="/">← Satya Academy</a><button type="button" onclick="print()">Print / Save as PDF</button></div>
+<main class="paper" id="doc"><p class="small">Loading…</p></main>
+<script>
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n, cur) => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur, maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
+const day = (iso) => iso ? new Date(String(iso).replace(" ", "T") + (/[zZ]|[+-]\d\d:\d\d$/.test(String(iso)) ? "" : "Z")).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "";
+const T = new URLSearchParams(location.search).get("t") || "";
+const brand = (name) => `<div class="brand"><img src="/logo.webp" alt=""><div><b>${esc(name || "Satya Academy")}</b><span class="small">satyaacademy.org</span></div></div>`;
+(async () => {
+  const box = document.getElementById("doc");
+  let d; try { const r = await fetch("/api/pay/" + encodeURIComponent(T)); d = await r.json(); if (!r.ok) throw new Error(d.error || "This link is not valid."); }
+  catch (e) { box.innerHTML = `<p>${esc(e.message)}</p><p class="small">Please ask Satya Academy for a new link.</p>`; return; }
+  const q = d.quote, cur = q.currency, back = new URLSearchParams(location.search).get("back");
+  const status = q.status === "paid" ? '<span class="status paid">Paid</span>' : q.status === "expired" ? '<span class="status">Expired</span>' : q.status === "cancelled" ? '<span class="status">Cancelled</span>' : '<span class="status">Awaiting payment</span>';
+  const other = [["UPI", d.payOther.upi], ["Bank transfer", d.payOther.bank], ["PayPal", d.payOther.paypal]].filter((x) => x[1]);
+  box.innerHTML = `<div class="top">${brand(d.academy.name)}<div class="right"><div class="k">Quote</div><b>${esc(q.number)}</b><div class="small">${esc(day(q.sentAt || q.createdAt))}</div>${status}</div></div>
+    <h1>Quote${q.leadName || q.studentName ? " for " + esc(q.leadName || q.studentName) : ""}</h1>
+    <p class="to">${q.status === "sent" && q.expiresAt ? "Valid until " + esc(day(q.expiresAt)) : ""}</p>
+    <table><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th></tr></thead><tbody>
+    ${q.lines.map((l) => `<tr><td>${esc(l.label)}${l.classes ? `<div class="tag">${l.classes * l.qty} one-hour class${l.classes * l.qty === 1 ? "" : "es"}${l.validityDays ? ` · use within ${l.validityDays} days` : ""}</div>` : ""}</td><td class="num">${l.qty}</td><td class="num">${esc(fmt(l.rate, cur))}</td><td class="num">${esc(fmt(l.amount, cur))}</td></tr>`).join("")}
+    ${Number(q.discount) ? `<tr><td>Discount</td><td></td><td></td><td class="num">−${esc(fmt(q.discount, cur))}</td></tr>` : ""}</tbody></table>
+    <div class="total"><span>Total</span><b>${esc(fmt(q.total, cur))}</b></div>
+    ${q.note ? `<p class="note">${esc(q.note)}</p>` : ""}
+    <div id="act" style="margin-top:2rem"></div>
+    <p class="thanks">Unused classes can be refunded, less payment transaction charges. Questions? WhatsApp +91 98483 83468 or email satya@satyaacademy.org.</p>`;
+  const act = document.getElementById("act");
+  if (q.status === "paid") act.innerHTML = `<div class="msg ok">Thank you, this quote is paid.${d.receiptToken ? ` <a href="/receipt?t=${esc(d.receiptToken)}">View your receipt</a>` : ""}</div>`;
+  else if (q.status === "sent") {
+    act.innerHTML = (back ? '<div class="msg">If you have just paid, we are confirming it with Razorpay. This page updates in a moment.</div>' : "")
+      + (d.canPayOnline ? `<button class="paybtn" id="paynow" type="button">Pay ${esc(fmt(q.total, cur))} securely</button><p class="small">Card${cur === "INR" ? ", UPI, netbanking" : ""} through Razorpay.</p>` : "")
+      + (other.length ? `<div class="pay">${other.map((x) => `<div><div class="k">${esc(x[0])}</div><div>${esc(x[1])}</div></div>`).join("")}</div><p class="small">If you pay by ${d.canPayOnline ? "one of these" : "UPI, bank or PayPal"}, please send us the payment reference on WhatsApp.</p>` : "");
+    const b = document.getElementById("paynow");
+    if (b) b.onclick = async () => { b.disabled = true; b.textContent = "Opening Razorpay…";
+      try { const r = await fetch(`/api/pay/${encodeURIComponent(T)}/start`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); const j = await r.json(); if (!r.ok) throw new Error(j.error); location.href = j.url; }
+      catch (e) { b.disabled = false; b.textContent = "Try again"; act.insertAdjacentHTML("afterbegin", `<div class="msg bad">${esc(e.message || "Could not open the payment page.")}</div>`); } };
+    if (back) setTimeout(() => location.replace(location.pathname + "?t=" + encodeURIComponent(T)), 6000);
+  } else act.innerHTML = `<div class="msg">This quote is ${esc(q.status)}. Please ask Satya Academy for a new one.</div>`;
+})();
+</script>
+</body></html>

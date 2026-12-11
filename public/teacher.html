@@ -17,6 +17,7 @@
 <script src="/teacher-builder.js"></script>
 <script src="/teacher-classes.js"></script>
 <script src="/teacher-billing.js"></script>
+<script src="/teacher-payments.js"></script>
 <script src="/teacher-reviews.js"></script>
 <script src="/teacher-trials.js"></script>
 <script src="/teacher-teachers.js"></script><script src="/teacher-reports.js"></script>
@@ -36,6 +37,7 @@ const ADMIN_TABS = [
   { id: "curriculum", icon: "🗺️", label: "Curriculum", group: "Classes and teaching", note: "Topic plans and student progress" },
   { id: "marking", icon: "✍️", label: "Homework to mark", group: "Classes and teaching", note: "Submissions waiting for marks" },
   { id: "bank", icon: "🗃️", label: "Question bank", group: "Classes and teaching", note: "Questions, tags, flags" },
+  { id: "payments", icon: "💰", label: "Payments", group: "Money", note: "Packages, quotes, Razorpay, receipts, class balances" },
   { id: "billing", icon: "💳", label: "Billing", group: "Money", note: "Rates, invoices, parent logins" },
   { id: "reports", icon: "📊", label: "Reports", group: "Money", note: "Monthly summary, attendance, teacher payouts" },
   { id: "news", icon: "📣", label: "Announcements", group: "Messages", note: "What's new for students and parents" },
@@ -85,6 +87,7 @@ async function render() {
   else if (tab === "classes") await viewClasses();
   else if (tab === "availability") await viewAvailabilityAdmin();
   else if (tab === "billing") await viewBilling();
+  else if (tab === "payments") await viewPayments();
   else if (tab === "reviews") await viewReviews();
   else if (tab === "trials") await viewTrials();
   else if (tab === "teachers") await viewTeachers();
