@@ -1,3 +1,4 @@
+import { handleOffers } from "./offers";
 import { handleParentPortal } from "./parent-portal";
 import { handleReport } from "./student-profile";
 import { handlePlanTemplates } from "./plan-templates";
@@ -119,6 +120,8 @@ export default {
     if(trials)return trials;
     const reviews=await handleReviews(request,env);
     if(reviews)return reviews;
+    const offers=await handleOffers(request,env);
+    if(offers)return offers;
     const parentPortal=await handleParentPortal(request,env);
     if(parentPortal)return parentPortal;
     const billing=await handleBilling(request,env);

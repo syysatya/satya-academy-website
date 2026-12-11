@@ -50,6 +50,7 @@ async function viewTeachers() {
     await api("/api/admin/teachers", { json: { name, username, password: pw, pay: Number($("#t-pay").value), currency: $("#t-cur").value } });
     await viewTeachers(); showPassword(name, username, pw);
   }); });
+  drawOffers(view);
 }
 
 // Shows a teacher's login details until the admin closes the box, with a Copy button.
@@ -87,4 +88,56 @@ async function viewAnnouncements() {
     if (!confirm("Delete this announcement for everyone?")) return;
     await api(`/api/admin/announcements/${b.dataset.delann}/delete`, { json: {} }); await viewAnnouncements();
   })));
+}
+
+// ---------- Offer letters: written here, accepted by the teacher on the site ----------
+async function drawOffers(view) {
+  const box = document.createElement("div"); box.className = "card"; view.appendChild(box);
+  let d; try { d = await api("/api/admin/offers"); } catch (e) { box.innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
+  const money = (o) => (o.currency === "USD" ? "US$" : "₹") + Number(o.rate).toLocaleString("en-IN");
+  const chip = { draft: "", sent: "warn", accepted: "ok", withdrawn: "bad" }, label = { draft: "Draft", sent: "Waiting for teacher", accepted: "Accepted", withdrawn: "Withdrawn" };
+  const list = () => `<div class="sectionhead" style="margin:0"><h2 style="margin:0">Offer letters</h2><div class="row" style="gap:.4rem"><button class="btn secondary small" type="button" id="of-tpl">Edit standard terms</button><button class="btn small" type="button" id="of-new"${d.teachers.length ? "" : " disabled"}>＋ New offer letter</button></div></div>
+    <p class="muted">Rate per completed class, subjects, start date and terms. The teacher accepts on the site by typing their name; accepting also sets their pay per class.${d.teachers.length ? "" : " Add a teacher above first."}</p>
+    ${d.offers.length ? `<div class="tablewrap"><table><thead><tr><th>Teacher</th><th>Subjects</th><th>Rate</th><th>Status</th><th></th></tr></thead><tbody>${d.offers.map((o) => `<tr><td>${esc(o.teacher)}</td><td>${esc(o.subjects)}</td><td>${esc(money(o))}</td>
+      <td><span class="chip ${chip[o.status]}">${label[o.status]}</span>${o.acceptedAt ? `<div class="muted" style="font-size:.8rem">${esc(o.acceptedAt.slice(0, 10))}</div>` : ""}</td>
+      <td style="white-space:nowrap"><a class="btn secondary small" href="/offer?id=${o.id}" target="_blank" rel="noopener">Open</a>
+        ${o.status === "draft" ? `<button class="btn secondary small" type="button" data-ofedit="${o.id}">Edit</button><button class="btn small" type="button" data-ofsend="${o.id}">Send</button>` : ""}
+        ${o.status === "sent" ? `<button class="btn secondary small" type="button" data-ofcopy="${o.id}">Copy message</button><button class="btn secondary small" type="button" data-ofwd="${o.id}">Withdraw</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : ""}`;
+  const form = (o) => `<h2 style="margin-top:0">${o.id ? "Edit offer letter" : "New offer letter"}</h2><form id="of" novalidate>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap"><label>Teacher<select name="teacherId">${d.teachers.map((t) => `<option value="${t.id}" ${t.id === o.teacherId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></label>
+      <label style="flex:1 1 220px">Subjects<input name="subjects" maxlength="200" value="${esc(o.subjects || "")}" placeholder="e.g. SAT English (Reading and Writing)"></label></div>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap"><label>Rate per class<input name="rate" type="number" min="1" step="1" value="${o.rate || ""}" style="width:120px"></label>
+      <label>Currency<select name="currency"><option ${o.currency !== "USD" ? "selected" : ""}>INR</option><option ${o.currency === "USD" ? "selected" : ""}>USD</option></select></label>
+      <label>Paid<select name="payCycle">${["monthly", "every two weeks", "weekly"].map((c) => `<option ${c === (o.payCycle || "monthly") ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+      <label>Start date<input name="startDate" type="date" value="${esc(o.startDate || "")}"></label></div>
+    <label>Terms and conditions <span class="muted">({{subjects}}, {{rate}}, {{payCycle}} and {{startDate}} are filled in when you send)</span><textarea name="terms" rows="14">${esc(o.terms || d.template)}</textarea></label>
+    <div class="actions"><button class="btn" type="submit">Save draft</button><button class="btn secondary" type="button" id="of-cancel">Cancel</button></div></form>`;
+  const msg = (o) => `Hello ${o.teacher.split(" ")[0]}! Your Satya Academy offer letter is ready. Please log in, read it and accept it here:\nhttps://satyaacademy.org/offer?id=${o.id}\n\n— Satya Academy`;
+  const draw = () => {
+    box.innerHTML = list();
+    box.querySelector("#of-new").onclick = () => edit({});
+    box.querySelector("#of-tpl").onclick = () => {
+      box.innerHTML = `<h2 style="margin-top:0">Standard terms</h2><p class="muted">Used for new offer letters. I'm not a lawyer: have a lawyer or CA check this once.</p><textarea id="tpl" rows="18">${esc(d.template)}</textarea>
+        <div class="actions"><button class="btn" type="button" id="tpl-save">Save</button><button class="btn secondary" type="button" id="tpl-reset">Use the suggested terms</button><button class="btn secondary" type="button" id="tpl-x">Cancel</button></div>`;
+      box.querySelector("#tpl-reset").onclick = () => { box.querySelector("#tpl").value = d.defaultTemplate; };
+      box.querySelector("#tpl-x").onclick = draw;
+      box.querySelector("#tpl-save").onclick = async () => { try { await api("/api/admin/offers/template", { json: { terms: box.querySelector("#tpl").value } }); d.template = box.querySelector("#tpl").value; toast("Standard terms saved."); draw(); } catch (e) { toast(e.message, true); } };
+    };
+    box.querySelectorAll("[data-ofedit]").forEach((b) => b.onclick = () => edit(d.offers.find((o) => o.id === Number(b.dataset.ofedit))));
+    box.querySelectorAll("[data-ofsend]").forEach((b) => b.onclick = async () => {
+      const o = d.offers.find((x) => x.id === Number(b.dataset.ofsend));
+      if (!confirm(`Send this offer to ${o.teacher}? After sending, the letter can't be changed (withdraw it and make a new one instead).`)) return;
+      try { await api(`/api/admin/offers/${o.id}/send`, { json: {} }); toast("Sent. Copy the message to WhatsApp the teacher."); drawAgain(); } catch (e) { toast(e.message, true); } });
+    box.querySelectorAll("[data-ofwd]").forEach((b) => b.onclick = async () => { if (!confirm("Withdraw this offer?")) return; try { await api(`/api/admin/offers/${b.dataset.ofwd}/withdraw`, { json: {} }); drawAgain(); } catch (e) { toast(e.message, true); } });
+    box.querySelectorAll("[data-ofcopy]").forEach((b) => b.onclick = () => { const o = d.offers.find((x) => x.id === Number(b.dataset.ofcopy)), t = msg(o);
+      navigator.clipboard.writeText(t).then(() => toast("Copied. Paste it in WhatsApp."), () => prompt("Copy this message:", t)); });
+  };
+  const edit = (o) => {
+    box.innerHTML = form(o);
+    box.querySelector("#of-cancel").onclick = draw;
+    box.querySelector("#of").onsubmit = async (e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
+      try { await api("/api/admin/offers", { json: { ...f, id: o.id || 0, teacherId: Number(f.teacherId), rate: Number(f.rate) } }); toast("Draft saved. Open it to check, then Send."); drawAgain(); } catch (err) { toast(err.message, true); } };
+  };
+  const drawAgain = async () => { try { d = await api("/api/admin/offers"); } catch (e) { /* keep */ } draw(); };
+  draw();
 }
