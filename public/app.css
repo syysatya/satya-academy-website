@@ -440,3 +440,17 @@ td .chip{white-space:nowrap}
 .adm-card .ic{width:48px;height:48px;flex:none;display:grid;place-items:center;font-size:1.5rem;border-radius:14px;background:var(--surface2)}
 .adm-card strong{display:block}.adm-card small{color:var(--muted)}
 .adm-card .ar{margin-left:auto;color:var(--btn);font-weight:700}
+/* One-row menus: the rest goes under "More ▾" (see fitNav in app.js) */
+@media(min-width:761px){
+  .topbar{flex-wrap:nowrap}
+  .pillnav.navfit{flex:1 1 0;min-width:0;flex-wrap:nowrap;justify-content:flex-start}
+  .pillnav.navfit>a{white-space:nowrap}
+  .topbar-right{flex-shrink:0}.topbar .brand{flex-shrink:0}
+  .adm-bar.navfit{overflow:visible;flex-wrap:nowrap}
+}
+.navmore .popmenu{left:auto;right:0}
+.navmore.has-current>summary{background:var(--chip);color:var(--chip-ink);font-weight:600}
+.navmore .popmenu a,.navmore .popmenu button{display:flex;align-items:center;gap:.4rem;width:100%;text-align:left;padding:.55rem .8rem;border-radius:10px;color:var(--ink);text-decoration:none;background:none;border:0;font:inherit;font-weight:500;cursor:pointer}
+.navmore .popmenu a:hover,.navmore .popmenu button:hover{background:var(--surface2)}
+.navmore .popmenu [aria-current=page],.navmore .popmenu [aria-selected=true]{background:var(--chip);color:var(--chip-ink)}
+.adm-bar .navmore>summary{padding:.45rem .8rem;border-radius:10px;font-weight:600;font-size:.92rem;color:var(--muted)}
