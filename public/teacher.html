@@ -18,7 +18,7 @@
 <script src="/teacher-billing.js"></script>
 <script src="/teacher-reviews.js"></script>
 <script src="/teacher-trials.js"></script>
-<script src="/teacher-teachers.js"></script>
+<script src="/teacher-teachers.js"></script><script src="/teacher-reports.js"></script>
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
 <script>
@@ -35,6 +35,7 @@ const ADMIN_TABS = [
   { id: "marking", icon: "✍️", label: "Homework to mark", group: "Classes and teaching", note: "Submissions waiting for marks" },
   { id: "bank", icon: "🗃️", label: "Question bank", group: "Classes and teaching", note: "Questions, tags, flags" },
   { id: "billing", icon: "💳", label: "Billing", group: "Money", note: "Rates, invoices, parent logins" },
+  { id: "reports", icon: "📊", label: "Reports", group: "Money", note: "Monthly summary, attendance, teacher payouts" },
   { id: "news", icon: "📣", label: "Announcements", group: "Messages", note: "What's new for students and parents" },
   { id: "reviews", icon: "⭐", label: "Reviews", group: "Messages", note: "Parent feedback and homepage reviews" },
 ];
@@ -84,6 +85,7 @@ async function render() {
   else if (tab === "reviews") await viewReviews();
   else if (tab === "trials") await viewTrials();
   else if (tab === "teachers") await viewTeachers();
+  else if (tab === "reports") await viewReports();
   else if (tab === "news") await viewAnnouncements();
   else await viewMarking();
 }

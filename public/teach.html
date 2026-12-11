@@ -196,7 +196,8 @@ async function viewEarnings(month) {
     ${d.classes.length ? `<div class="card tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Date</th><th>Class</th><th>Students</th><th>Pay</th></tr></thead><tbody>
       ${d.classes.map((c) => `<tr><td>${dt(c.startAt)} · ${tm(c.startAt)}</td><td>${esc(c.title || c.calendar)}</td><td>${esc(c.students)}</td><td>${c.paid ? money(d.pay) : '<span class="chip bad">No-show</span>'}</td></tr>`).join("")}</tbody></table></div>`
       : '<div class="card"><p class="muted" style="margin:0">No completed classes in this month yet.</p></div>'}
-    <p class="muted">Completed classes are counted after they end. A class where every student was marked absent is not counted.</p>`;
+    <p class="muted">Completed classes are counted after they end. A class where every student was marked absent is not counted.</p>
+    <button class="btn secondary small" type="button" onclick="window.print()">Download statement (PDF)</button>`;
   $("#em").onchange = (e) => viewEarnings(e.target.value);
 }
 // ---------- Course plans: named plans for a course, used to start a student's plan ----------

@@ -1,12 +1,15 @@
 // Teacher dashboard → Classes tab: connect Google Calendar, link calendars to students, mark no-shows.
 // The class times come from Google Calendar through a small Google Apps Script (CLASS_SYNC_SCRIPT below).
 
-const CLASS_SYNC_SCRIPT = `// Satya Academy – Google Calendar sync (version 4).
+const CLASS_SYNC_SCRIPT = `// Satya Academy – Google Calendar sync and Drive backup (version 5).
 // Every 15 minutes, after you run "setup" once:
 //  - sends the classes of the calendars you linked to students in the teacher dashboard to your website
 //  - sends your busy times (start and end only, no titles) so students only see free times when they ask to change a class
 //  - moves a class in Google Calendar after YOU approve a student's change request in the teacher dashboard
 //  - creates a make-up or extra class after YOU approve a student's booking
+// Every night at about 2 am (India time):
+//  - saves a backup of the website's database to the Drive folder "Satya Academy Backups" (keeps the last 30 days)
+//  - copies newly uploaded files (worksheets, notes, homework) into "Satya Academy Backups/Files"
 const SITE = "__SITE__";
 const SYNC_KEY = "__KEY__";
 // "all" = Google emails the new time to guests invited to the event (students/parents). Use "none" for no emails.
@@ -18,8 +21,36 @@ function setup() {
     if (t.getHandlerFunction() === "syncClasses") ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger("syncClasses").timeBased().everyMinutes(15).create();
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === "backupDaily") ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger("backupDaily").timeBased().everyDays(1).atHour(2).inTimezone("Asia/Kolkata").create();
   syncClasses();
 }
+
+// Nightly backup to Google Drive. You can also run it by hand to test.
+const BACKUP_KEEP = 30;
+function backupDaily() {
+  var root = folder_(DriveApp.getRootFolder(), "Satya Academy Backups"), filesDir = folder_(root, "Files");
+  var head = { headers: { Authorization: "Bearer " + SYNC_KEY }, muteHttpExceptions: true };
+  var res = UrlFetchApp.fetch(SITE + "/api/calendar-sync/backup", head);
+  if (res.getResponseCode() !== 200) throw new Error("Backup error " + res.getResponseCode() + ": " + res.getContentText().slice(0, 200));
+  var name = "database-" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd") + ".json";
+  var same = root.getFilesByName(name); while (same.hasNext()) same.next().setTrashed(true);
+  root.createFile(name, res.getContentText(), "application/json");
+  var list = [], it = root.getFiles();
+  while (it.hasNext()) { var f = it.next(); if (/^database-[0-9-]+[.]json$/.test(f.getName())) list.push(f); }
+  list.sort(function (a, b) { return a.getName() < b.getName() ? 1 : -1; });
+  list.slice(BACKUP_KEEP).forEach(function (old) { old.setTrashed(true); });
+  var props = PropertiesService.getScriptProperties(), since = props.getProperty("filesSince") || "1970-01-01T00:00:00Z";
+  var got = JSON.parse(UrlFetchApp.fetch(SITE + "/api/calendar-sync/backup/files?since=" + encodeURIComponent(since), head).getContentText());
+  (got.files || []).forEach(function (file) {
+    var r = UrlFetchApp.fetch(SITE + "/api/calendar-sync/backup/file?key=" + encodeURIComponent(file.key), head);
+    if (r.getResponseCode() === 200) { filesDir.createFile(r.getBlob().setName(file.key.split("/").join("_"))); since = file.uploaded; }
+  });
+  props.setProperty("filesSince", since);
+}
+function folder_(parent, name) { var it = parent.getFoldersByName(name); return it.hasNext() ? it.next() : parent.createFolder(name); }
 
 function syncClasses() {
   var calendars = [], pageToken = "";
@@ -179,7 +210,8 @@ const CLASS_SYNC_MANIFEST = `{
     "https://www.googleapis.com/auth/calendar.readonly",
     "https://www.googleapis.com/auth/calendar.events",
     "https://www.googleapis.com/auth/script.external_request",
-    "https://www.googleapis.com/auth/script.scriptapp"
+    "https://www.googleapis.com/auth/script.scriptapp",
+    "https://www.googleapis.com/auth/drive"
   ]
 }`;
 
