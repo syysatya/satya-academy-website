@@ -11,7 +11,7 @@ import { currentUser, fail, int, json, readJson, text, type User } from "./platf
 import { teacherAlert, istTime, SITE } from "./notify";
 import { asTeacherLoop } from "./teachers";
 import { classStatus, isoUtc, syncKeyOk } from "./classes";
-import { busyFresh, hasHours, heldBlocks, loadBusy, loadHours } from "./reschedule";
+import { heldFor, slotContext, teacherForCalendar } from "./availability";
 import { type Block, freeSlots, SLOT_MS } from "./reschedule-slots";
 
 type Row = Record<string, unknown>;
@@ -97,13 +97,16 @@ async function studentCalendar(db: D1Database, userId: number): Promise<string> 
 async function studentRoutes(request: Request, env: Env, user: User, p: string, method: string): Promise<Response> {
   const db = env.DB, nowMs = Date.now(), nowIso = new Date(nowMs).toISOString();
   let m: RegExpMatchArray | null;
-  const [hours, busy] = await Promise.all([loadHours(db), loadBusy(db)]);
-  const open = hasHours(hours) && busyFresh(busy.syncedAt, nowMs);
-  const closedMsg = hasHours(hours) ? "Booking is paused for a moment. Please try again later." : "Your teacher hasn't opened times for booking yet.";
+  // The student's own teacher (the teacher of their one-on-one class calendar).
+  const myCal = await studentCalendar(db, user.id);
+  const teacherId = myCal ? await teacherForCalendar(db, myCal) : null;
+  const ctx = await slotContext(db, teacherId, nowMs);
+  const open = ctx.open;
+  const closedMsg = ctx.notice.replace("Changing class times", "Booking") || "Your teacher hasn't opened times for booking yet.";
 
   if (method === "GET" && p === "/api/student/bookings") {
     const { results } = await db.prepare(LIST_SQL + " WHERE b.user_id = ? AND (b.status IN ('pending','approved','done','declined','failed') AND b.created_at >= datetime('now','-60 days')) ORDER BY b.id DESC").bind(user.id).all<Row>();
-    return json({ open, notice: open ? "" : closedMsg, canExtra: !!(await studentCalendar(db, user.id)), bookings: results.map(shape) });
+    return json({ open, notice: open ? "" : closedMsg, canExtra: !!myCal, bookings: results.map(shape) });
   }
   if ((m = p.match(/^\/api\/student\/bookings\/(\d+)\/withdraw$/)) && method === "POST") {
     const r = await db.prepare("UPDATE class_bookings SET status = 'withdrawn', decided_at = datetime('now') WHERE id = ? AND user_id = ? AND status = 'pending'").bind(Number(m[1]), user.id).run();
@@ -112,7 +115,7 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
   }
   if (p !== "/api/student/bookings/slots" && p !== "/api/student/bookings/new") return fail("Not found.", 404);
   if (!open) return fail(closedMsg, 409);
-  const slots = freeSlots({ nowMs, hours, current: [0, 0], busy: busy.blocks, held: await heldBlocks(db, null, null) });
+  const slots = freeSlots({ nowMs, hours: ctx.hours, extra: ctx.extra, current: [0, 0], busy: ctx.busy, held: await heldFor(db, teacherId, null, null) });
   if (method === "GET") return json({ slots: slots.map((s) => new Date(s).toISOString()), lengthMinutes: SLOT_MS / 60000 });
   if (method !== "POST") return fail("Method not allowed.", 405);
 
@@ -156,17 +159,22 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
   const db = env.DB;
   let m: RegExpMatchArray | null;
   if (method === "GET" && p === "/api/admin/bookings") {
-    const [list, busy] = await Promise.all([
+    const nowMs = Date.now();
+    const [list] = await Promise.all([
       db.prepare(LIST_SQL.replace("SELECT b.*,", "SELECT b.*, u.display_name AS student_name,") .replace("FROM class_bookings b", "FROM class_bookings b JOIN users u ON u.id = b.user_id")
         + ` WHERE b.status IN ${OPEN} OR b.created_at >= datetime('now','-30 days') ORDER BY (b.status = 'pending') DESC, b.id DESC LIMIT 200`).all<Row>(),
-      loadBusy(db),
     ]);
-    const held = await heldBlocks(db, null, null);
+    const ctxByCal = new Map<string, { busy: Block[]; held: Block[] }>();
+    for (const r of list.results) if (r.status === "pending" && !ctxByCal.has(String(r.calendar_id))) {
+      const tid = await teacherForCalendar(db, String(r.calendar_id));
+      ctxByCal.set(String(r.calendar_id), { busy: (await slotContext(db, tid, nowMs)).busy, held: await heldFor(db, tid, null, null) });
+    }
     return json({ bookings: list.results.map((r) => {
       const out: Row = { ...shape(r), studentName: r.student_name, userId: r.user_id };
       if (r.status === "pending") {
         const s = Date.parse(String(r.start_at)), e = Date.parse(String(r.end_at));
-        out.conflict = overlapsAny(s, e, busy.blocks) || overlapsAny(s, e, held.filter((x) => !(x[0] === s && x[1] === e)));
+        const c = ctxByCal.get(String(r.calendar_id))!;
+        out.conflict = overlapsAny(s, e, c.busy) || overlapsAny(s, e, c.held.filter((x) => !(x[0] === s && x[1] === e)));
       }
       return out;
     }) });
@@ -179,7 +187,8 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const note = text((await readJson(request)).note, 300);
     if (m[2] === "approve") {
       const s = Date.parse(String(r.start_at)), e = Date.parse(String(r.end_at));
-      if (overlapsAny(s, e, (await loadBusy(db)).blocks) || overlapsAny(s, e, await heldBlocks(db, null, null, id))) {
+      const tid = await teacherForCalendar(db, String(r.calendar_id));
+      if (overlapsAny(s, e, (await slotContext(db, tid, Date.now())).busy) || overlapsAny(s, e, await heldFor(db, tid, null, null, id))) {
         return fail("That time is no longer free in your calendar. Decline it and ask the student to pick another time.", 409);
       }
     }

@@ -17,6 +17,7 @@ import { handleFlags } from "./flags";
 import { handleQuiz } from "./quiz";
 import { handleClassBoard } from "./class-board";
 import { handleTeachers } from "./teachers";
+import { handleAvailability } from "./availability";
 import { handleClassLog } from "./classlog";
 import { handleNotifications } from "./notifications";
 import { handleBookings } from "./bookings";
@@ -101,6 +102,9 @@ export default {
     if(prep)return prep;
     const classlog=await handleClassLog(request,env);
     if(classlog)return classlog;
+    // Teacher availability (weekly hours, time off, extra hours). Before handleTeachers (both use /api/teach/).
+    const availability=await handleAvailability(request,env);
+    if(availability) return availability;
     const teachers=await handleTeachers(request,env);
     if(teachers)return teachers;
     // Curriculum planning and progress share the existing student/course records.

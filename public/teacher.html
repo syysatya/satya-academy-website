@@ -10,6 +10,7 @@
 <button class="btn secondary small" id="chpw" type="button">Change password</button><button class="btn secondary small" id="out" type="button">Log out</button></header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
+<script src="/availability.js"></script>
 <script src="/markdown.js"></script>
 <script src="/teacher-practice.js"></script>
 <script src="/teacher-bank.js"></script>
@@ -30,6 +31,7 @@ const ADMIN_TABS = [
   { id: "teachers", icon: "🧑‍🏫", label: "Teachers", group: "People", note: "Teacher accounts, pay, who teaches whom" },
   { id: "trials", icon: "📥", label: "Trial requests", group: "People", note: "Free-trial forms from the website" },
   { id: "classes", icon: "📅", label: "Classes", group: "Classes and teaching", note: "Calendar sync, attendance, requests" },
+  { id: "availability", icon: "🗓️", label: "Availability", group: "Classes and teaching", note: "Teachers' free times, in any time zone" },
   { id: "courses", icon: "📚", label: "Courses", group: "Classes and teaching", note: "Units, lessons, homework" },
   { id: "curriculum", icon: "🗺️", label: "Curriculum", group: "Classes and teaching", note: "Topic plans and student progress" },
   { id: "marking", icon: "✍️", label: "Homework to mark", group: "Classes and teaching", note: "Submissions waiting for marks" },
@@ -81,6 +83,7 @@ async function render() {
   else if (tab === "practice") await viewPractice();
   else if (tab === "bank") await viewBank();
   else if (tab === "classes") await viewClasses();
+  else if (tab === "availability") await viewAvailabilityAdmin();
   else if (tab === "billing") await viewBilling();
   else if (tab === "reviews") await viewReviews();
   else if (tab === "trials") await viewTrials();
@@ -92,6 +95,20 @@ async function render() {
 async function guarded(button, fn) {
   if (button) button.disabled = true;
   try { await fn(); } catch (e) { toast(e.message, true); } finally { if (button) button.disabled = false; }
+}
+
+// ---------- Availability: any teacher's week, in any time zone ----------
+async function viewAvailabilityAdmin() {
+  const { teachers } = await api("/api/admin/availability");
+  let pick = Number(sessionStorage.getItem("av-teacher")) || (teachers[0] && teachers[0].id);
+  if (!teachers.some((t) => t.id === pick) && teachers[0]) pick = teachers[0].id;
+  $("#view").innerHTML = `<h1>Availability</h1>
+    <div class="card"><div class="row" style="align-items:end"><div><label for="av-t">Teacher</label><select id="av-t">${teachers.map((t) => `<option value="${t.id}" ${t.id === pick ? "selected" : ""}>${esc(t.name)}${t.isAdmin ? " (you)" : ""}</option>`).join("")}</select></div>
+      <div><p class="hint" style="margin:0">Green = weekly hours, blue = extra hours, striped = time off, grey = busy, solid = booked classes (locked). Pick a time zone and add more zones on the bar; use 🔎 to convert a time. Teachers set their hours under Availability in their own dashboard${teachers.some((t) => t.isAdmin) ? ' (yours: <a href="/teach#/availability">open</a>)' : ""}.</p></div></div></div>
+    <div class="card" id="av-cal"></div>`;
+  if (!teachers.length) { $("#av-cal").innerHTML = '<p class="muted">No teachers yet.</p>'; return; }
+  const cal = SAAV.mount($("#av-cal"), { mode: "view", load: (f, t) => api(`/api/admin/availability/${pick}?from=${encodeURIComponent(f)}&to=${encodeURIComponent(t)}`) });
+  $("#av-t").onchange = (e) => { pick = Number(e.target.value); sessionStorage.setItem("av-teacher", pick); cal.refresh(true); };
 }
 
 // ---------- Students ----------

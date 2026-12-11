@@ -54,7 +54,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Course plans</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Course plans</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/availability" data-nav="availability">Availability</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -64,6 +64,7 @@
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
+<script src="/availability.js"></script>
 <script>
 const S = { t: null, classes: [], filter: "upcoming" };
 const DAY = 86400000, JOIN_EARLY = 15 * 60000;
@@ -122,10 +123,10 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/availability") ? "availability" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") viewPlans(); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") viewPlans(); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "availability") viewAvailability(); else viewHome();
 }
 
 // ---------- My students ----------
@@ -183,6 +184,45 @@ function viewToMark(openIx = 0) {
   const first = document.querySelector(`form.mk[data-i="${openIx}"]`); if (first) first.score.focus();
 }
 // ---------- My earnings: completed classes × pay per class, month by month (India time) ----------
+// ---------- Availability: weekly hours, time off / extra hours, and the week calendar ----------
+async function viewAvailability() {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  let d; try { d = await api("/api/teach/availability"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  let hoursTz = d.hours.tz || SAAV.myTz;
+  const upcoming = d.changes.filter((c) => Date.parse(c.endAt) > Date.now());
+  const when = (iso) => new Date(iso).toLocaleString(undefined, { timeZone: hoursTz, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">My availability</h1></div>
+    <div class="card"><p style="margin:0">Students see only your <b>free</b> one-hour times when they change, make up or add a class. <b>Booked classes are locked</b>: changing your hours or adding time off never moves them. To move a booked class, ask the admin.</p></div>
+    <div class="card"><h2 style="margin-top:0">Your week</h2><div id="av-cal"></div></div>
+    <div class="card"><h2 style="margin-top:0">Weekly hours</h2><p class="hint">Drag across the grid to mark when you can teach, every week. Drag over green to clear it. Times are in this time zone:</p>
+      <div style="max-width:22rem;margin-bottom:.6rem"><input id="av-htz"></div><div id="av-hours"></div>
+      <div class="actions"><button class="btn" type="button" id="av-save">Save weekly hours</button></div></div>
+    <div class="card"><h2 style="margin-top:0">Time off and extra hours</h2><p class="hint">For one-off changes: a holiday, a busy afternoon, or extra hours on a weekend. Times are in ${esc(SAAV.city(hoursTz))} time.</p>
+      <form id="av-chg" class="row"><div><label for="av-kind">Type</label><select id="av-kind"><option value="off">Time off (not available)</option><option value="extra">Extra hours (available)</option></select></div>
+        <div><label for="av-from">From</label><input id="av-from" type="datetime-local" step="1800" required></div><div><label for="av-to">To</label><input id="av-to" type="datetime-local" step="1800" required></div>
+        <div><label for="av-note">Note (optional)</label><input id="av-note" maxlength="200" placeholder="e.g. Diwali"></div>
+        <div class="actions" style="align-self:end"><button class="btn" type="submit">Add</button></div></form>
+      ${upcoming.length ? `<div class="list">${upcoming.map((c) => `<div class="item"><div class="info"><strong>${c.kind === "off" ? "Time off" : "Extra hours"}</strong><div class="muted">${esc(when(c.startAt))} → ${esc(when(c.endAt))}${c.note ? " · " + esc(c.note) : ""}</div></div><button class="btn small secondary" type="button" data-avdel="${c.id}">Remove</button></div>`).join("")}</div>` : '<p class="muted" style="margin:0">None planned.</p>'}</div>`;
+  const cal = SAAV.mount($("#av-cal"), { mode: "view", load: (f, t) => api(`/api/teach/availability?from=${encodeURIComponent(f)}&to=${encodeURIComponent(t)}`) });
+  const ed = SAAV.hoursEditor($("#av-hours"), d.hours);
+  SAAV.tzPicker($("#av-htz"), hoursTz, (t) => { hoursTz = t; });
+  $("#av-save").onclick = async () => {
+    try { await api("/api/teach/availability", { json: { hours: ed.value(hoursTz) } }); toast("Weekly hours saved"); cal.refresh(true); } catch (e) { toast(e.message, true); }
+  };
+  const toUtc = (v) => { const [dd, tt] = v.split("T"), [y, mo, da] = dd.split("-").map(Number), [h, mi] = tt.split(":").map(Number); return new Date(SAAV.zoned(y, mo - 1, da, h * 60 + mi, hoursTz)).toISOString(); };
+  $("#av-chg").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const r = await api("/api/teach/availability/changes", { json: { kind: $("#av-kind").value, start: toUtc($("#av-from").value), end: toUtc($("#av-to").value), note: $("#av-note").value } });
+      toast(r.lockedClasses ? `Saved. ${r.lockedClasses} booked class${r.lockedClasses > 1 ? "es stay" : " stays"} booked in that time: ask the admin if it needs moving.` : "Saved");
+      viewAvailability();
+    } catch (err) { toast(err.message, true); }
+  };
+  document.querySelectorAll("[data-avdel]").forEach((b) => b.onclick = async () => {
+    if (!confirm("Remove this?")) return;
+    try { await api(`/api/teach/availability/changes/${b.dataset.avdel}/delete`, { json: {} }); viewAvailability(); } catch (e) { toast(e.message, true); }
+  });
+}
 async function viewEarnings(month) {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
   let d; try { d = await api("/api/teach/earnings" + (month ? "?month=" + month : "")); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
