@@ -1448,6 +1448,52 @@
       if (stylePop && !stylePop.contains(e.target) && !(e.target.closest && e.target.closest(".sg-icon"))) closePops();
     });
     function insertAfter(after, it) { var a = model.items.indexOf(it); model.items.splice(a, 1); model.items.splice(after < 0 ? model.items.length : after + 1, 0, it); }
+    // Regression from a table's points (least squares; exponential, power and log fits use the usual log transforms,
+    // as graphing calculators do). Adds the fitted equation as a new line and a note with the coefficients and r / r².
+    function solveLS(rows, ys) { // normal equations, small systems only
+      var n = rows[0].length, A = [], i, j, k;
+      for (i = 0; i < n; i++) { A.push([]); for (j = 0; j <= n; j++) { var sum = 0; for (k = 0; k < rows.length; k++) sum += rows[k][i] * (j < n ? rows[k][j] : ys[k]); A[i].push(sum); } }
+      for (i = 0; i < n; i++) {
+        var piv = i; for (j = i + 1; j < n; j++) if (Math.abs(A[j][i]) > Math.abs(A[piv][i])) piv = j;
+        var t = A[i]; A[i] = A[piv]; A[piv] = t; if (Math.abs(A[i][i]) < 1e-12) return null;
+        for (j = 0; j < n; j++) if (j !== i) { var m = A[j][i] / A[i][i]; for (k = i; k <= n; k++) A[j][k] -= m * A[i][k]; }
+      }
+      return A.map(function (row, ix) { return row[n] / row[ix]; });
+    }
+    function addFit(it, kind) {
+      var P = (it.points || []).filter(function (q) { return isFinite(q[0]) && isFinite(q[1]); });
+      var need = { lin: 2, quad: 3, cub: 4, exp: 2, pow: 2, log: 2 }[kind];
+      if (kind === "exp") P = P.filter(function (q) { return q[1] > 0; });
+      if (kind === "pow") P = P.filter(function (q) { return q[0] > 0 && q[1] > 0; });
+      if (kind === "log") P = P.filter(function (q) { return q[0] > 0; });
+      if (P.length < need) { alert("This fit needs at least " + need + " usable points" + (kind === "exp" || kind === "pow" || kind === "log" ? " (positive values where logarithms are used)." : ".")); return; }
+      var X = P.map(function (q) { return q[0]; }), Y = P.map(function (q) { return q[1]; }), c, f, text, label;
+      var R = function (v) { return +(+v).toPrecision(6); };
+      if (kind === "lin" || kind === "quad" || kind === "cub") {
+        var deg = { lin: 1, quad: 2, cub: 3 }[kind];
+        c = solveLS(X.map(function (x) { var r = []; for (var d = deg; d >= 0; d--) r.push(Math.pow(x, d)); return r; }), Y); if (!c) { alert("These points can't be fitted (try more different x values)."); return; }
+        f = function (x) { var v = 0; c.forEach(function (a, i) { v += a * Math.pow(x, deg - i); }); return v; };
+        text = "y = " + c.map(function (a, i) { var p = deg - i; return "(" + R(a) + ")" + (p === 0 ? "" : p === 1 ? "x" : "x^" + p); }).join(" + ");
+        label = ["Linear", "Quadratic", "Cubic"][deg - 1];
+      } else {
+        var tx = kind === "log" ? X.map(Math.log) : kind === "pow" ? X.map(Math.log) : X, ty = kind === "log" ? Y : Y.map(Math.log);
+        c = solveLS(tx.map(function (x) { return [x, 1]; }), ty); if (!c) { alert("These points can't be fitted."); return; }
+        if (kind === "exp") { var a1 = Math.exp(c[1]), b1 = Math.exp(c[0]); c = [a1, b1]; f = function (x) { return a1 * Math.pow(b1, x); }; text = "y = (" + R(a1) + ")(" + R(b1) + ")^x"; label = "Exponential"; }
+        else if (kind === "pow") { var a2 = Math.exp(c[1]), b2 = c[0]; c = [a2, b2]; f = function (x) { return a2 * Math.pow(x, b2); }; text = "y = (" + R(a2) + ")x^(" + R(b2) + ")"; label = "Power"; }
+        else { var a3 = c[1], b3 = c[0]; c = [a3, b3]; f = function (x) { return a3 + b3 * Math.log(x); }; text = "y = (" + R(a3) + ") + (" + R(b3) + ")ln(x)"; label = "Logarithmic"; }
+      }
+      var my = Y.reduce(function (s0, v) { return s0 + v; }, 0) / Y.length, ssr = 0, sst = 0;
+      Y.forEach(function (v, i) { ssr += Math.pow(v - f(X[i]), 2); sst += Math.pow(v - my, 2); });
+      var r2 = sst ? 1 - ssr / sst : 1, info = label + " regression on " + P.length + " points: " + text.replace(/\)\(/g, ") · (").replace(/\+ \(-/g, "− (").replace(/\(|\)/g, "") + "   R² = " + R(r2);
+      if (kind === "lin") { var mx = X.reduce(function (s0, v) { return s0 + v; }, 0) / X.length, sxy = 0, sxx = 0, syy = 0;
+        X.forEach(function (x, i) { sxy += (x - mx) * (Y[i] - my); sxx += (x - mx) * (x - mx); syy += (Y[i] - my) * (Y[i] - my); });
+        info += "   r = " + R(sxy / Math.sqrt(sxx * syy || 1)); }
+      if (kind === "exp" || kind === "pow") info += "   (fitted on ln y, like a graphing calculator)";
+      var at = model.items.indexOf(it);
+      var line = model.add(text, { color: it.color || nextColor() }); insertAfter(at, line);
+      var note = model.add(info, { note: true }); insertAfter(at + 1, note);
+      changed(true);
+    }
     function addItem(kind) {
       closePops();
       var it = kind === "table" ? model.add("", { color: nextColor(), table: { x: [""], y: [""], formula: "", lines: false } })
@@ -1642,7 +1688,12 @@
       if (it.table) {
         r.input = el("span", "sg-tlabel", "Table");
         r.tbl = tableUI(it, r);
-        r.main.appendChild(r.input); r.main.appendChild(r.tbl); r.main.appendChild(r.sub);
+        r.main.appendChild(r.input); r.main.appendChild(r.tbl);
+        var fitSel = el("select", "sg-fit"); fitSel.setAttribute("aria-label", "Fit a regression to this table");
+        [["", "Fit a curve (regression)…"], ["lin", "Linear  y = ax + b"], ["quad", "Quadratic  y = ax² + bx + c"], ["cub", "Cubic  y = ax³ + bx² + cx + d"], ["exp", "Exponential  y = a·bˣ"], ["pow", "Power  y = a·xᵇ"], ["log", "Logarithmic  y = a + b·ln x"]]
+          .forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; fitSel.appendChild(op); });
+        fitSel.addEventListener("change", function () { var k = fitSel.value; fitSel.value = ""; if (k) addFit(it, k); });
+        r.main.appendChild(fitSel); r.main.appendChild(r.sub);
       } else if (it.note) {
         r.note = true;
         r.input = el("textarea", "sg-note"); r.input.rows = 2; r.input.value = it.text; r.input.placeholder = "Type a note";

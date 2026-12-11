@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/favicon-32.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Satya Calculator | Satya Academy</title>
+<meta name="description" content="A free handheld-style graphing calculator for AP and SAT practice: home screen, Y= graphs, tables, trace, and normal, binomial, geometric, Poisson and t distributions.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
+<link rel="stylesheet" href="/tools/lib/satya-graph.css">
+<script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add("embed")</script>
+<style>
+/* Satya Calculator: our own handheld-style calculator (keys with 2nd and ALPHA), built on the Satya Graph engine. */
+:root{--body:#0b2a5b;--key:#24407a;--key2:#0f1f3d;--num:#eef2f8;--numink:#0c1d3a;--blue:#4ea1ff;--green:#3ccf8e;--ink:#eaf1fb}
+*{box-sizing:border-box}body{margin:0;background:#e9eef6;font:400 15px/1.4 Figtree,system-ui,sans-serif;color:#0c1d3a}
+.wrap{max-width:460px;margin:18px auto;padding:0 10px}.embed .wrap{margin:0;max-width:none;padding:0}
+.embed .head{display:none}.head h1{font-size:1.5rem;margin:0 0 .2rem}.head p{margin:0 0 .8rem;color:#4a5d7a;font-size:.9rem}
+.calc{background:var(--body);border-radius:26px 26px 40px 40px;padding:16px 14px 20px;box-shadow:0 14px 36px rgba(12,29,58,.35)}
+.brand{display:flex;justify-content:space-between;align-items:center;color:#c9d8f2;font:700 .8rem Figtree;letter-spacing:.06em;margin:0 6px 8px}
+.brand span:last-child{color:var(--blue)}
+.scr{background:#dfe8d7;border:6px solid #14284d;border-radius:10px;height:250px;overflow:hidden;position:relative;color:#132018;font:500 14px/1.35 "JetBrains Mono",ui-monospace,monospace}
+.scr .st{position:absolute;top:2px;right:6px;font-size:11px;opacity:.75}
+.view{position:absolute;inset:0;padding:16px 8px 6px;overflow:auto}
+.hist .q{white-space:pre-wrap;word-break:break-all}.hist .a{text-align:right;margin-bottom:4px;word-break:break-all}
+#in{width:100%;border:0;background:transparent;font:inherit;color:inherit;outline:0;padding:0;margin-top:2px}
+.yrow{display:flex;gap:4px;align-items:center;margin:2px 0}.yrow input,.form input{flex:1;font:inherit;background:transparent;border:0;border-bottom:1px dashed #5b6b55;outline:0;color:inherit}
+.yrow b{width:34px}.yrow .on{cursor:pointer}.yrow .off{opacity:.4;cursor:pointer}
+.form label{display:flex;gap:6px;margin:3px 0}.form label span{width:70px}
+.menu div{cursor:pointer;padding:1px 3px}.menu div:hover,.menu div.sel{background:#132018;color:#dfe8d7}
+table.t{border-collapse:collapse;width:100%}table.t td,table.t th{border:1px solid #9aa992;padding:1px 4px;text-align:right}
+#g{position:absolute;inset:0}#g .sg{height:100%}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:14px}
+.k{position:relative;border:0;border-radius:9px;min-height:38px;background:var(--key);color:#fff;font:600 13px Figtree;cursor:pointer;padding:12px 2px 4px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.k:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.k i{position:absolute;top:1px;left:4px;font:600 9px Figtree;font-style:normal;color:var(--blue)}.k u{position:absolute;top:1px;right:4px;font:600 9px Figtree;text-decoration:none;color:var(--green)}
+.k.n{background:var(--num);color:var(--numink)}.k.dk{background:var(--key2)}.k.f{background:#3a5a96;font-size:11px;padding-top:6px;min-height:30px}
+.k.s2{background:#2f7be0}.k.al{background:#1f9e6b}.k.en{background:#2f7be0}
+.calc.m2 .k.s2,.calc.ma .k.al{outline:3px solid #fff}
+.note{font-size:.8rem;color:#4a5d7a;margin:.6rem .2rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>Satya Calculator</h1><p>Handheld-style calculator for AP and SAT practice. Type with the keys or your keyboard. 2nd and ALPHA change the next key.</p></div>
+  <div class="calc" id="calc">
+    <div class="brand"><span>SATYA ACADEMY</span><span>GRAPHING</span></div>
+    <div class="scr"><div class="st" id="st">RAD</div>
+      <div class="view hist" id="v-home"><div id="hist"></div><input id="in" autocomplete="off" spellcheck="false" aria-label="Calculator input"></div>
+      <div class="view" id="v-y" hidden></div>
+      <div class="view form" id="v-win" hidden></div>
+      <div class="view" id="v-graph" hidden style="padding:0"><div id="g"></div></div>
+      <div class="view" id="v-tbl" hidden></div>
+      <div class="view menu" id="v-menu" hidden></div>
+    </div>
+    <div class="keys" id="keys"></div>
+  </div>
+  <p class="note">Graphs use the Satya Graph engine: drag to pan, scroll or pinch to zoom, and tap a curve to see zeros, maxima and intersections. Distributions: normalpdf, normalcdf, invNorm, binompdf, binomcdf, geometpdf, geometcdf, poissonpdf, poissoncdf, tpdf, tcdf, invT.</p>
+</div>
+<script src="/tools/lib/satya-graph.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); }, esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var S = { mode: "", deg: false, ans: 0, vars: {}, entries: [], ei: -1, Y: ["", "", "", "", "", ""], on: [1, 1, 1, 1, 1, 1], win: { xmin: -10, xmax: 10, ymin: -10, ymax: 10 }, tbl: { start: 0, step: 1 }, view: "home", graph: null };
+  try { var saved = JSON.parse(localStorage.getItem("sa-calc") || "null"); if (saved) ["Y", "on", "win", "tbl", "deg", "vars"].forEach(function (k) { if (saved[k] !== undefined) S[k] = saved[k]; }); } catch (e) { /* none */ }
+  var save = function () { try { localStorage.setItem("sa-calc", JSON.stringify({ Y: S.Y, on: S.on, win: S.win, tbl: S.tbl, deg: S.deg, vars: S.vars })); } catch (e) { /* private mode */ } };
+
+  // ---------- distributions (numeric, double precision) ----------
+  function lnGamma(z) { var c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5], x = z, y = z, t = x + 5.5, s = 1.000000000190015; t -= (x + 0.5) * Math.log(t); for (var j = 0; j < 6; j++) s += c[j] / ++y; return -t + Math.log(2.5066282746310005 * s / x); }
+  function erf(x) { var t = 1 / (1 + 0.5 * Math.abs(x)), r = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return x >= 0 ? 1 - r : r - 1; }
+  var Phi = function (z) { return z === Infinity ? 1 : z === -Infinity ? 0 : 0.5 * (1 + erf(z / Math.SQRT2)); };
+  function betacf(a, b, x) { var qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; var h = d;
+    for (var m = 1; m <= 200; m++) { var m2 = 2 * m, aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+      aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; var del = d * c; h *= del; if (Math.abs(del - 1) < 3e-14) break; } return h; }
+  function ibeta(x, a, b) { if (x <= 0) return 0; if (x >= 1) return 1; var bt = Math.exp(lnGamma(a + b) - lnGamma(a) - lnGamma(b) + a * Math.log(x) + b * Math.log(1 - x)); return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; }
+  var tCDF = function (t, df) { if (t === Infinity) return 1; if (t === -Infinity) return 0; var p = 0.5 * ibeta(df / (df + t * t), df / 2, 0.5); return t > 0 ? 1 - p : p; };
+  var choose = function (n, k) { return Math.exp(lnGamma(n + 1) - lnGamma(k + 1) - lnGamma(n - k + 1)); };
+  var big = function (v) { return v >= 1e99 ? Infinity : v <= -1e99 ? -Infinity : v; };
+  function invert(cdf, p, lo, hi) { if (!(p > 0 && p < 1)) throw new Error("ERR: DOMAIN (area must be between 0 and 1)"); for (var i = 0; i < 200; i++) { var m = (lo + hi) / 2; if (cdf(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+  var D = {
+    normalpdf: function (x, m, s) { m = m || 0; s = s || 1; return Math.exp(-0.5 * Math.pow((x - m) / s, 2)) / (s * Math.sqrt(2 * Math.PI)); },
+    normalcdf: function (a, b, m, s) { m = m || 0; s = s || 1; return Phi((big(b) - m) / s) - Phi((big(a) - m) / s); },
+    invNorm: function (p, m, s) { m = m || 0; s = s || 1; return m + s * invert(Phi, p, -40, 40); },
+    binompdf: function (n, p, x) { if (x === undefined) throw new Error("Use binompdf(n, p, x)."); x = Math.round(x); return x < 0 || x > n ? 0 : choose(n, x) * Math.pow(p, x) * Math.pow(1 - p, n - x); },
+    binomcdf: function (n, p, x) { var s = 0; for (var k = 0; k <= Math.min(Math.floor(x), n); k++) s += D.binompdf(n, p, k); return Math.min(1, s); },
+    geometpdf: function (p, x) { x = Math.round(x); return x < 1 ? 0 : Math.pow(1 - p, x - 1) * p; },
+    geometcdf: function (p, x) { x = Math.floor(x); return x < 1 ? 0 : 1 - Math.pow(1 - p, x); },
+    poissonpdf: function (mu, x) { x = Math.round(x); return x < 0 ? 0 : Math.exp(-mu + x * Math.log(mu) - lnGamma(x + 1)); },
+    poissoncdf: function (mu, x) { var s = 0; for (var k = 0; k <= Math.floor(x); k++) s += D.poissonpdf(mu, k); return Math.min(1, s); },
+    tpdf: function (t, df) { return Math.exp(lnGamma((df + 1) / 2) - lnGamma(df / 2)) / Math.sqrt(df * Math.PI) * Math.pow(1 + t * t / df, -(df + 1) / 2); },
+    tcdf: function (a, b, df) { return tCDF(big(b), df) - tCDF(big(a), df); },
+    invT: function (p, df) { return invert(function (t) { return tCDF(t, df); }, p, -1e3, 1e3); },
+  };
+
+  // ---------- evaluation: distributions and degree mode first, then the Satya Graph engine ----------
+  function evalNum(txt) {
+    var v = S.vars, vars = {}; txt = txt.replace(/\bAns\b/g, "(" + S.ans + ")");
+    Object.keys(v).forEach(function (k) { vars[k] = "(" + v[k] + ")"; });
+    var r = SatyaGraph.evaluate(txt, vars);
+    if (typeof r !== "number" || !isFinite(r)) { if (typeof r === "number" && !isNaN(r)) return r; throw new Error("ERR: no single number"); }
+    return r;
+  }
+  function prep(s) {
+    s = s.replace(/π/g, "pi").replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/⁻¹/g, "^(-1)").replace(/²/g, "^2").replace(/√\(/g, "sqrt(").replace(/E(?=[-\d])/g, "*10^");
+    // innermost calls of our functions: evaluate their arguments, then the function
+    var re = /\b(normalpdf|normalcdf|invNorm|binompdf|binomcdf|geometpdf|geometcdf|poissonpdf|poissoncdf|tpdf|tcdf|invT|sin|cos|tan|asin|acos|atan)\(([^()]*)\)/, m, guard = 0;
+    while ((m = re.exec(s)) && guard++ < 200) {
+      var name = m[1], args = m[2].split(",").map(function (a) { return a.trim() === "" ? undefined : evalNum(a); }), val;
+      if (D[name]) val = D[name].apply(null, args);
+      else { var x = args[0], k = S.deg ? Math.PI / 180 : 1;
+        val = name === "sin" ? Math.sin(x * k) : name === "cos" ? Math.cos(x * k) : name === "tan" ? Math.tan(x * k) : (Math[name](x) / k); }
+      s = s.slice(0, m.index) + "(" + String(val) + ")" + s.slice(m.index + m[0].length);
+    }
+    return s;
+  }
+  function frac(x) { if (!isFinite(x) || Number.isInteger(x)) return String(x); var h1 = 1, h0 = 0, k1 = 0, k0 = 1, b = x;
+    for (var i = 0; i < 25; i++) { var a = Math.floor(b), h2 = a * h1 + h0, k2 = a * k1 + k0; h0 = h1; h1 = h2; k0 = k1; k1 = k2; if (Math.abs(x - h1 / k1) < 1e-10 || k1 > 10000) break; b = 1 / (b - a); }
+    return Math.abs(x - h1 / k1) < 1e-9 && k1 <= 10000 ? h1 + "/" + k1 : String(x); }
+  var fmt = function (x) { if (!isFinite(x)) return String(x); var a = Math.abs(x); return a !== 0 && (a < 1e-6 || a >= 1e10) ? x.toExponential(9).replace(/\.?0+e/, "E").replace("E+", "E") : String(+x.toPrecision(10)); };
+  function run(line) {
+    var shown = line, toFrac = false, store = null, m;
+    if (/►Frac\s*$/.test(line)) { toFrac = true; line = line.replace(/►Frac\s*$/, ""); }
+    if ((m = line.match(/^(.*)→\s*([A-Z])\s*$/))) { line = m[1]; store = m[2]; }
+    if (!line.trim()) line = "Ans";
+    var out;
+    try { var v = evalNum(prep(line)); S.ans = v; if (store) { S.vars[store] = v; save(); } out = toFrac ? frac(v) : fmt(v); }
+    catch (e) { out = /^ERR/.test(e.message) ? e.message : "ERR: SYNTAX"; }
+    S.entries.push(shown); S.ei = S.entries.length;
+    $("#hist").insertAdjacentHTML("beforeend", `<div class="q">${esc(shown)}</div><div class="a">${esc(out)}</div>`);
+    $("#in").value = ""; $("#v-home").scrollTop = 1e9;
+  }
+
+  // ---------- screens ----------
+  function show(v) {
+    S.view = v; ["home", "y", "win", "graph", "tbl", "menu"].forEach(function (n) { $("#v-" + n).hidden = n !== v; });
+    $("#st").textContent = (S.deg ? "DEG" : "RAD") + (v === "home" ? "" : " · " + { y: "Y=", win: "WINDOW", graph: "GRAPH", tbl: "TABLE", menu: "MENU" }[v]);
+    if (v === "home") $("#in").focus();
+  }
+  function yScreen() {
+    $("#v-y").innerHTML = S.Y.map(function (f, i) { return `<div class="yrow"><b class="${S.on[i] ? "on" : "off"}" data-tog="${i}" title="Tap to switch this graph on or off">Y${i + 1}=</b><input data-y="${i}" value="${esc(f)}" spellcheck="false" aria-label="Y${i + 1}"></div>`; }).join("");
+    $("#v-y").querySelectorAll("[data-y]").forEach(function (el) { el.oninput = function () { S.Y[+el.dataset.y] = el.value; save(); }; el.onfocus = function () { cur = el; }; });
+    $("#v-y").querySelectorAll("[data-tog]").forEach(function (el) { el.onclick = function () { S.on[+el.dataset.tog] ^= 1; save(); yScreen(); }; });
+    show("y"); cur = $("#v-y input"); cur.focus();
+  }
+  function winScreen() {
+    $("#v-win").innerHTML = ["xmin", "xmax", "ymin", "ymax"].map(function (k) { return `<label><span>${k}=</span><input data-w="${k}" value="${S.win[k]}"></label>`; }).join("")
+      + `<label><span>TblStart=</span><input data-t="start" value="${S.tbl.start}"></label><label><span>ΔTbl=</span><input data-t="step" value="${S.tbl.step}"></label>`;
+    $("#v-win").querySelectorAll("input").forEach(function (el) { el.onfocus = function () { cur = el; }; el.onchange = function () { try { var v = evalNum(prep(el.value)); if (el.dataset.w) S.win[el.dataset.w] = v; else S.tbl[el.dataset.t] = v; save(); } catch (e) { el.value = el.dataset.w ? S.win[el.dataset.w] : S.tbl[el.dataset.t]; } }; });
+    show("win"); cur = $("#v-win input"); cur.focus();
+  }
+  var COLORS = ["#2d70b3", "#c74440", "#388c46", "#6042a6", "#fa7e19", "#000000"];
+  function yText(i) { return S.Y[i].replace(/π/g, "pi").replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/²/g, "^2").replace(/√\(/g, "sqrt("); }
+  function graphScreen() {
+    show("graph");
+    if (!S.graph) S.graph = SatyaGraph.create($("#g"), { panel: false, square: false, expressions: [] });
+    var ex = []; S.Y.forEach(function (f, i) { if (f.trim() && S.on[i]) ex.push({ text: "y = " + yText(i), color: COLORS[i] }); });
+    var st = S.graph.getState(); st.expressions = ex; st.view = { xmin: S.win.xmin, xmax: S.win.xmax, ymin: S.win.ymin, ymax: S.win.ymax };
+    st.settings = Object.assign({}, st.settings, { angle: S.deg ? "deg" : "rad" }); S.graph.setState(st);
+  }
+  function yValue(i, x) { try { return SatyaGraph.evaluate(prep(yText(i).replace(/\bx\b/g, "(" + x + ")"))); } catch (e) { return NaN; } }
+  function tblScreen() {
+    var cols = S.Y.map(function (f, i) { return f.trim() && S.on[i] ? i : -1; }).filter(function (i) { return i >= 0; });
+    if (!cols.length) { $("#v-tbl").innerHTML = "<p>Enter a function in Y= first.</p>"; show("tbl"); return; }
+    var rows = ""; for (var r = 0; r < 30; r++) { var x = +(S.tbl.start + r * S.tbl.step).toPrecision(12);
+      rows += `<tr><td>${fmt(x)}</td>${cols.map(function (i) { var y = yValue(i, x); return `<td>${isFinite(y) ? fmt(+y.toPrecision(7)) : "ERR"}</td>`; }).join("")}</tr>`; }
+    $("#v-tbl").innerHTML = `<table class="t"><tr><th>X</th>${cols.map(function (i) { return `<th>Y${i + 1}</th>`; }).join("")}</tr>${rows}</table>`;
+    show("tbl");
+  }
+  function menu(title, items) { // items: [label, action]
+    $("#v-menu").innerHTML = `<b>${esc(title)}</b>` + items.map(function (it, i) { return `<div data-i="${i}">${i + 1}:${esc(it[0])}</div>`; }).join("");
+    $("#v-menu").querySelectorAll("[data-i]").forEach(function (el) { el.onclick = function () { items[+el.dataset.i][1](); }; });
+    S.menuItems = items; show("menu");
+  }
+  var insertHome = function (t) { show("home"); typeIn(t); };
+  var DISTR = [["normalpdf(x,μ,σ)", "normalpdf("], ["normalcdf(lower,upper,μ,σ)", "normalcdf("], ["invNorm(area,μ,σ)", "invNorm("], ["tpdf(t,df)", "tpdf("], ["tcdf(lower,upper,df)", "tcdf("], ["invT(area,df)", "invT("], ["binompdf(n,p,x)", "binompdf("], ["binomcdf(n,p,x)", "binomcdf("], ["poissonpdf(μ,x)", "poissonpdf("], ["poissoncdf(μ,x)", "poissoncdf("], ["geometpdf(p,x)", "geometpdf("], ["geometcdf(p,x)", "geometcdf("]];
+  var distrMenu = function () { menu("DISTR  (use -1E99 / 1E99 for ±∞)", DISTR.map(function (d) { return [d[0], function () { insertHome(d[1]); }]; })); };
+  var zoomMenu = function () { menu("ZOOM", [
+    ["ZStandard (−10 to 10)", function () { S.win = { xmin: -10, xmax: 10, ymin: -10, ymax: 10 }; save(); graphScreen(); }],
+    ["ZTrig", function () { S.win = { xmin: -2 * Math.PI, xmax: 2 * Math.PI, ymin: -4, ymax: 4 }; save(); graphScreen(); }],
+    ["Zoom In", function () { zoomBy(0.5); }], ["Zoom Out", function () { zoomBy(2); }],
+    ["ZoomFit (fit y to the functions)", function () { var lo = Infinity, hi = -Infinity; S.Y.forEach(function (f, i) { if (!f.trim() || !S.on[i]) return; for (var k = 0; k <= 100; k++) { var y = yValue(i, S.win.xmin + (S.win.xmax - S.win.xmin) * k / 100); if (isFinite(y)) { lo = Math.min(lo, y); hi = Math.max(hi, y); } } });
+      if (isFinite(lo)) { var pad = (hi - lo || 2) * 0.1; S.win.ymin = lo - pad; S.win.ymax = hi + pad; save(); } graphScreen(); }],
+    ["ZDecimal", function () { S.win = { xmin: -4.7, xmax: 4.7, ymin: -3.1, ymax: 3.1 }; save(); graphScreen(); }]]); };
+  function zoomBy(k) { var cx = (S.win.xmin + S.win.xmax) / 2, cy = (S.win.ymin + S.win.ymax) / 2, w = (S.win.xmax - S.win.xmin) * k / 2, h = (S.win.ymax - S.win.ymin) * k / 2; S.win = { xmin: cx - w, xmax: cx + w, ymin: cy - h, ymax: cy + h }; save(); graphScreen(); }
+  var traceMenu = function () { var x = prompt("TRACE: value of x?", "0"); if (x === null) return; var xv; try { xv = evalNum(prep(x)); } catch (e) { return; }
+    insertHome(""); S.Y.forEach(function (f, i) { if (f.trim() && S.on[i]) $("#hist").insertAdjacentHTML("beforeend", `<div class="q">Y${i + 1}(${esc(fmt(xv))})</div><div class="a">${esc(fmt(yValue(i, xv)))}</div>`); }); };
+  var modeMenu = function () { menu("MODE", [["Radian", function () { S.deg = false; save(); show("home"); }], ["Degree", function () { S.deg = true; save(); show("home"); }]]); };
+  var mathMenu = function () { menu("MATH", [["►Frac", function () { insertHome("►Frac"); }], ["abs(", function () { insertHome("abs("); }], ["nDeriv: d/dx at a point — use Y= and tap the graph", function () { insertHome(""); }], ["∛(", function () { insertHome("cbrt("); }], ["n! — use factorial(", function () { insertHome("factorial("); }], ["nCr — use nCr(n,r)", function () { insertHome("nCr("); }], ["nPr — use nPr(n,r)", function () { insertHome("nPr("); }], ["round(", function () { insertHome("round("); }]]); };
+
+  // ---------- keys: [label, insert/action, 2nd label, 2nd, alpha] ----------
+  var cur = null, shift = 0;
+  function typeIn(t) { var el = S.view === "home" ? $("#in") : cur; if (!el) return; var a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
+    el.value = el.value.slice(0, a) + t + el.value.slice(b); el.selectionStart = el.selectionEnd = a + t.length; el.dispatchEvent(new Event("input")); el.focus(); }
+  function del() { var el = S.view === "home" ? $("#in") : cur; if (!el) return; var a = el.selectionStart; if (a > 0) { el.value = el.value.slice(0, a - 1) + el.value.slice(a); el.selectionStart = el.selectionEnd = a - 1; el.dispatchEvent(new Event("input")); } el.focus(); }
+  var K = [
+    ["Y=", yScreen, "", null, null, "f"], ["WINDOW", winScreen, "TBLSET", winScreen, null, "f"], ["ZOOM", zoomMenu, "", null, null, "f"], ["TRACE", traceMenu, "", null, null, "f"], ["GRAPH", graphScreen, "TABLE", tblScreen, null, "f"],
+    ["2nd", "2nd", "", null, null, "s2"], ["MODE", modeMenu, "QUIT", function () { show("home"); }, null, "dk"], ["DEL", del, "", null, null, "dk"], ["TABLE", tblScreen, "", null, null, "dk"], ["CLEAR", function () { if (S.view === "home") { if ($("#in").value) $("#in").value = ""; else $("#hist").innerHTML = ""; } else if (cur) cur.value = "", cur.dispatchEvent(new Event("input")); }, "", null, null, "dk"],
+    ["ALPHA", "alpha", "", null, null, "al"], ["X,T,θ,n", "x", "", null, null, "dk"], ["MATH", mathMenu, "", null, null, "dk"], ["DISTR", distrMenu, "", null, null, "dk"], ["STO→", "→", "", null, null, "dk"],
+    ["x⁻¹", "⁻¹", "", null, "A", ""], ["sin", "sin(", "sin⁻¹", "asin(", "B", ""], ["cos", "cos(", "cos⁻¹", "acos(", "C", ""], ["tan", "tan(", "tan⁻¹", "atan(", "D", ""], ["^", "^", "π", "π", "E", ""],
+    ["x²", "²", "√", "√(", "F", ""], [",", ",", "EE", "E", "J", ""], ["(", "(", "{", "{", "K", ""], [")", ")", "}", "}", "L", ""], ["÷", "÷", "e", "e", "M", ""],
+    ["log", "log(", "10ˣ", "10^(", "N", ""], ["7", "7", "", null, "O", "n"], ["8", "8", "", null, "P", "n"], ["9", "9", "", null, "Q", "n"], ["×", "×", "[", "[", "R", ""],
+    ["ln", "ln(", "eˣ", "e^(", "S", ""], ["4", "4", "", null, "T", "n"], ["5", "5", "", null, "U", "n"], ["6", "6", "", null, "V", "n"], ["−", "−", "]", "]", "W", ""],
+    ["√", "√(", "", null, "X", ""], ["1", "1", "", null, "Y", "n"], ["2", "2", "", null, "Z", "n"], ["3", "3", "", null, "θ", "n"], ["+", "+", "", null, "\"", ""],
+    ["π", "π", "", null, null, ""], ["0", "0", "", null, " ", "n"], [".", ".", "", null, ":", "n"], ["(−)", "-", "ANS", "Ans", "?", "n"], ["ENTER", "enter", "ENTRY", "entry", null, "en"]];
+  $("#keys").innerHTML = K.map(function (k, i) { return `<button type="button" class="k ${k[5]}" data-k="${i}">${k[2] ? `<i>${esc(k[2])}</i>` : ""}${k[4] ? `<u>${esc(k[4])}</u>` : ""}${esc(k[0])}</button>`; }).join("");
+  function press(i) {
+    var k = K[i], calc = $("#calc"), a = shift === 2 ? k[4] : null, act = shift === 1 && k[3] !== null && k[3] !== undefined ? k[3] : k[1];
+    var was = shift; shift = 0; calc.classList.remove("m2", "ma");
+    if (act === "2nd") { shift = was === 1 ? 0 : 1; if (shift) calc.classList.add("m2"); return; }
+    if (act === "alpha") { shift = was === 2 ? 0 : 2; if (shift) calc.classList.add("ma"); return; }
+    if (was === 2 && a) { typeIn(a); return; }
+    if (was === 1 && (k[3] === null || k[3] === undefined) && k[2]) return; // a 2nd function not in this version
+    if (act === "enter") { if (S.view === "home") run($("#in").value); else if (S.view === "menu") show("home"); else show("home"); return; }
+    if (act === "entry") { show("home"); if (S.entries.length) { S.ei = Math.max(0, S.ei - 1); $("#in").value = S.entries[S.ei]; } return; }
+    if (typeof act === "function") { act(); return; }
+    if (S.view !== "home" && S.view !== "y" && S.view !== "win") show("home");
+    typeIn(act);
+  }
+  $("#keys").addEventListener("click", function (e) { var b = e.target.closest("[data-k]"); if (b) press(+b.dataset.k); });
+  $("#in").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); run($("#in").value); }
+    else if (e.key === "ArrowUp" && S.entries.length) { e.preventDefault(); S.ei = Math.max(0, S.ei - 1); $("#in").value = S.entries[S.ei]; }
+    else if (e.key === "ArrowDown" && S.entries.length) { e.preventDefault(); S.ei = Math.min(S.entries.length, S.ei + 1); $("#in").value = S.entries[S.ei] || ""; }
+  });
+  document.addEventListener("keydown", function (e) { if (S.view === "menu" && /^[1-9]$/.test(e.key) && S.menuItems[+e.key - 1]) S.menuItems[+e.key - 1][1](); if (e.key === "Escape") show("home"); });
+  show("home");
+  window.satyaCalc = { run: run, D: D, state: S }; // for tests
+})();
+</script>
+</body>
+</html>
