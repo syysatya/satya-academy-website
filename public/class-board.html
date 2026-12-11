@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Class board | Satya Academy</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Class board | Satya Academy"><meta property="og:description" content="Online mathematics tutoring with Satya Academy: school maths, AP Calculus, SAT Math, Precalculus and more."><meta property="og:url" content="https://satyaacademy.org/class-board"><meta property="og:image" content="https://satyaacademy.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://satyaacademy.org/og-image.png">
 <meta name="robots" content="noindex">
@@ -24,6 +24,10 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .cb-note[hidden]{display:none}
 .cb-calc{position:fixed;z-index:50;right:16px;bottom:16px;width:min(720px,calc(100vw - 32px));height:min(480px,calc(100vh - 120px));min-width:280px;min-height:260px;resize:both;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.35)}
 .cb-calc[hidden]{display:none}
+#board .sb-paper{width:auto;max-width:11rem;margin:0}
+body.cb-full .cb-head,body.cb-full .cb-note{display:none}
+.cb-exit{position:fixed;z-index:60;right:10px;bottom:10px;opacity:.85}
+.cb-exit[hidden]{display:none}
 .cb-calc iframe{flex:1;width:100%;border:0}
 .cb-calc .bar{display:flex;align-items:center;gap:.5rem;padding:.35rem .5rem .35rem .8rem;border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}
 </style></head>
@@ -45,9 +49,11 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
   <input type="file" id="pdffile" accept="application/pdf" hidden>
   <button class="btn small" type="button" id="prepbtn" hidden title="Worksheets the student shared for this class">📎 Student files</button>
   <a class="btn secondary small" id="graphlink" target="_blank" rel="noopener" title="Shared graphing calculator for this class">Class graph ↗</a>
+  <button class="btn secondary small" type="button" id="fullbtn" title="Full screen: only the board and drawing tools (Esc to leave)">⛶ Full screen</button>
   <a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Join class ↗</a>
 </header>
 <div class="cb-note" id="note" hidden></div>
+<button class="btn small cb-exit" type="button" id="fullexit" hidden title="Leave full screen (Esc)">✕ Exit full screen</button>
 <div id="board"></div>
 <aside class="cb-calc" id="calc" hidden aria-label="Graphing calculator"><div class="bar" id="calcbar"><strong id="calctitle">Graph</strong><span class="muted" style="font-size:.8rem;flex:1">drag to move</span>
   <button class="btn small" type="button" id="insertgraph">Insert graph on board</button><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside>
@@ -253,5 +259,15 @@ function connect() {
   };
 }
 start();
+
+// Full screen: hides the browser bars and this page's header, leaving the board and its drawing tools.
+(function () {
+  const de = document.documentElement, on = () => document.body.classList.contains("cb-full");
+  const set = (v) => { document.body.classList.toggle("cb-full", v); document.getElementById("fullexit").hidden = !v; };
+  document.getElementById("fullbtn").onclick = () => { set(true); if (de.requestFullscreen) de.requestFullscreen().catch(() => {}); };
+  document.getElementById("fullexit").onclick = () => { set(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && on()) set(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && on() && !document.fullscreenElement) set(false); });
+})();
 </script>
 </body></html>
