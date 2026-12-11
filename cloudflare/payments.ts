@@ -17,7 +17,7 @@
 // Razorpay keys are Cloudflare secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET.
 // No GST registration yet: documents are receipts, not tax invoices.
 import type { Env } from "./worker";
-import { currentUser, fail, int, json, readJson, text } from "./platform";
+import { currentUser, fail, int as toInt, json, readJson, text } from "./platform";
 import { classStatus, getSetting } from "./classes";
 import { currentParent } from "./billing";
 import { parentEmail, teacherAlert, SITE } from "./notify";
@@ -27,6 +27,8 @@ type Row = Record<string, unknown>;
 type PayEnv = Env & { RAZORPAY_KEY_ID?: string; RAZORPAY_KEY_SECRET?: string; RAZORPAY_WEBHOOK_SECRET?: string };
 const METHODS = ["razorpay", "upi", "bank", "paypal", "cash", "other"];
 const DAY = 86400000;
+// An id from the page: a positive whole number, or null ("", 0, null and missing all mean none).
+const int = (v: unknown) => { const n = toInt(v); return n !== null && n > 0 ? n : null; };
 const token = () => [...crypto.getRandomValues(new Uint8Array(20))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const gatewayReady = (env: PayEnv) => !!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
 const settingsOf = async (db: D1Database): Promise<Row> => { try { return JSON.parse(await getSetting(db, "billing_settings")) || {}; } catch { return {}; } };

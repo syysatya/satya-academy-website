@@ -102,7 +102,8 @@ test("package quote → manual payment → receipt, class credits and balance; p
 test("Razorpay: pay link for a lead, webhook records once, then linked to a student", async () => {
   const { DB } = setup();
   const keys = { RAZORPAY_KEY_ID: "rzp_test_x", RAZORPAY_KEY_SECRET: "keysec", RAZORPAY_WEBHOOK_SECRET: "whsec" };
-  const q = await call(DB, "POST", "/api/admin/payments/quotes", { leadName: "Ravi's dad", leadEmail: "r@example.com", currency: "USD", lines: [{ label: "Trial pack: 5 classes", qty: 1, rate: 75, classes: 5 }] }, admin);
+  // The page sends userId: null (and no id / trialId) for someone new: must not become student 0.
+  const q = await call(DB, "POST", "/api/admin/payments/quotes", { userId: null, leadName: "Ravi's dad", leadEmail: "r@example.com", currency: "USD", lines: [{ label: "Trial pack: 5 classes", qty: 1, rate: 75, classes: 5 }] }, admin);
   await call(DB, "POST", `/api/admin/payments/quotes/${q.body.id}/send`, {}, admin);
   const tok = DB.raw.prepare("SELECT token FROM quotes WHERE id = ?").get(q.body.id).token;
   const realFetch = globalThis.fetch; let sent;
