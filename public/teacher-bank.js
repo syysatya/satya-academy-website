@@ -243,6 +243,45 @@ function bankRowsFromCsv(textIn) {
   if (rows.some((r) => r.image_file)) notes.push("image_file is filled in on some rows. Pictures cannot be uploaded yet, so those rows are saved without them; describe the picture in graph for now.");
   return { rows, notes };
 }
+// The ChatGPT prompt for a worksheet PDF, built from the live course, unit and skill names.
+const GPT_RULES = `You are helping a maths teacher put the questions from the attached worksheet (with its answers) into his website's question bank.
+Make a CSV file in exactly the format below. Accuracy matters more than speed: read every question carefully and check every answer yourself.
+
+OUTPUT
+- Create a downloadable file named "<worksheet name>.csv" (UTF-8, comma separated), and also show it in a code block.
+- First line: exactly this header (28 columns, this order):
+question_id,course,unit,subtopic,skill,ap_topic,learning_objective,type,difficulty,calculator,stem,choice_a,choice_b,choice_c,choice_d,choice_e,correct,explanation,rubric,max_points,estimated_minutes,graph,image_file,tags,source,status,author,teacher_notes
+- One row per question, in the worksheet's order. Put any field with a comma, quote or line break in double quotes; write a quote inside a field as two quotes ("").
+- More than 60 questions: stop after 60 and say "Type continue for the next part" (each part is a complete file with the header).
+- After the file, list how many questions, and any question skipped or flagged (number and why).
+
+COLUMNS
+- question_id: empty.  course: exactly the COURSE below.
+- unit, subtopic, skill: copy EXACTLY from the list below (same spelling, numbers, punctuation); choose the single best fit. If the subtopic in the list is empty, leave it empty. Only if nothing fits, write a short new skill name and say so in teacher_notes.
+- ap_topic: for AP courses only, the number at the start of the skill with an apostrophe before it (e.g. '1.6); otherwise empty.
+- learning_objective: empty.
+- type: mcq if the question has answer choices A–D (or E); otherwise frq.
+- difficulty: easy, medium or hard.  calculator: yes only if a calculator is needed, otherwise no.
+- stem: the question exactly as on the worksheet, all maths in LaTeX between $...$. Keep frq parts (a), (b)… in one stem, each on its own line.
+- choice_a…choice_d (choice_e if 5): choices without "A)", maths in $...$; empty for frq.  correct: mcq letter; empty for frq.
+- explanation: a short, clear worked solution (required). If you are sure the worksheet's answer is wrong, give the right solution and write "CHECK: worksheet answer was ..." in teacher_notes.
+- rubric: frq only, one point per line "points | what earns it" (whole rubric in double quotes).  max_points: frq only, the rubric total.
+- estimated_minutes: whole number 1–60.  graph, image_file: empty.
+- tags: any of graph, table, word-problem, proof, real-world, multi-step (comma separated) or empty.
+- source: adapted   status: draft   author: Satya
+- teacher_notes: worksheet name, page and question number (e.g. "Limits worksheet 3, p.2 Q7"); add "NEEDS IMAGE: <what it shows>" if the question depends on a graph, table or picture.
+
+RULES
+- Do not invent questions, numbers or answers; do not skip questions silently; do not change a question's meaning.
+- Every mcq needs 4 or 5 different choices, a correct letter and an explanation.`;
+async function copyGptPrompt() {
+  const cid = Number($("#gp-course").value), d = B.gpt;
+  if (!cid) return toast("Choose the course.", true);
+  const c = d.courses.find((x) => x.id === cid), units = d.units.filter((u) => u.courseId === cid);
+  const list = units.map((u) => `UNIT: ${u.title}\n` + d.skills.filter((k) => k.unitId === u.id).sort((a, b) => a.position - b.position).map((k) => `  - ${k.subtopic || ""} | ${k.title}`).join("\n")).join("\n");
+  const text = `COURSE: ${c.title}\nWORKSHEET NAME: ${$("#gp-name").value.trim() || "(name of this worksheet)"}\n\n${GPT_RULES}\n\nUNIT, SUBTOPIC AND SKILL NAMES FOR ${c.title} (format: subtopic | skill)\n${list}`;
+  try { await navigator.clipboard.writeText(text); toast("Prompt copied. Paste it in ChatGPT with the PDF."); } catch (e) { prompt("Copy this prompt:", text); }
+}
 function bankImport() {
   const c = B.check;
   $("#bsub").innerHTML = `<div class="card"><h2 style="margin-top:0">Import questions from a spreadsheet</h2>
@@ -250,8 +289,17 @@ function bankImport() {
   <li>One question per row. Use the course and unit names exactly as they appear in the Coverage tab. A new skill name creates that skill.</li>
   <li>Save as <strong>CSV UTF-8</strong>, choose the file below and press <strong>Check file</strong>. Nothing is saved until you press <strong>Save</strong>.</li></ol>
   <p class="hint">Rows that match a question already in the same skill are skipped, so importing a file twice is safe. Up to 500 rows at a time.</p>
+  <details style="margin:.6rem 0"><summary style="cursor:pointer;font-weight:700">🤖 Turn a worksheet PDF into this CSV with ChatGPT</summary>
+    <p class="muted">Choose the course, copy the prompt (it lists that course's exact unit and skill names), then in ChatGPT attach one typed worksheet PDF and paste the prompt. Import the CSV it gives you here.</p>
+    <div class="row" style="gap:.5rem;flex-wrap:wrap"><select id="gp-course"><option value="">Course…</option></select><input id="gp-name" placeholder="Worksheet name, e.g. Limits worksheet 3" style="flex:1 1 220px"><button class="btn small" type="button" id="gp-copy">Copy ChatGPT prompt</button></div></details>
   <form id="bimp"><input type="file" id="bimp-file" accept=".csv,text/csv"><div class="actions"><button class="btn" type="submit">Check file</button></div></form></div>
   <div id="bimp-out">${c ? bankCheckHtml(c) : ""}</div>`;
+  (async () => { // course list for the ChatGPT prompt
+    try { B.gpt = B.gpt || await api("/api/admin/bank/overview"); } catch (e) { return; }
+    const sel = $("#gp-course"); if (!sel) return;
+    sel.innerHTML += B.gpt.courses.filter((c) => !c.archivedAt && B.gpt.units.some((u) => u.courseId === c.id)).map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("");
+  })();
+  $("#gp-copy").addEventListener("click", copyGptPrompt);
   $("#bimp").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
     const file = $("#bimp-file").files[0];
     if (!file) throw new Error("Choose a CSV file first.");
