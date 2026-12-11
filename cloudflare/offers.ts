@@ -12,16 +12,20 @@ import { getSetting, setSetting } from "./classes";
 type Row = Record<string, unknown>;
 const TEMPLATE_KEY = "offer_terms_template";
 export const DEFAULT_TERMS = `1. Role. You will teach {{subjects}} to Satya Academy students online, as an independent contractor (not an employee). You are responsible for your own taxes.
-2. Fee. You will be paid {{rate}} per completed class of up to one hour. Fees are paid {{payCycle}} for the classes completed in that period, by bank transfer or UPI, normally within 7 days of the period ending.
-3. Start date. This agreement starts on {{startDate}} and continues until either side ends it as in point 10.
-4. Classes. Classes are scheduled by Satya Academy on Google Calendar and taught on Google Meet. Join on time from the Satya Academy website and use the class board, Glimpse (class log) and homework tools there.
-5. After each class. Complete the Glimpse for every class within 24 hours: topics covered, a short summary for the student and parents, and homework.
-6. Cancellations. Tell Satya Academy at least 24 hours before if you cannot take a class. A class missed without notice is not paid and repeated no-shows may end this agreement.
-7. Students and parents. Communicate with students and parents only through Satya Academy's channels. Do not teach Satya Academy students privately, or take them elsewhere, while this agreement lasts and for 12 months after it ends.
-8. Confidentiality. Keep students' and parents' personal details, and Satya Academy's materials, private. Do not record classes or share student information except as Satya Academy asks.
-9. Materials. Materials made for Satya Academy classes (worksheets, notes, questions) may be used by Satya Academy.
-10. Ending. Either side may end this agreement with 15 days' written notice (email or WhatsApp is fine), or straight away for serious misconduct.
-11. Conduct. Be professional, respectful and safe with every student, especially children.`;
+2. Fee. You will be paid {{rate}} per completed class of up to one hour. If a student does not join, wait 15 minutes and then you may leave. For a class the student cancels or misses, you will be paid a cancellation fee of ₹100. Any class Satya Academy schedules in its place is paid as a normal class. Fees are paid {{payCycle}} for the classes completed in that period, by bank transfer or UPI, normally within 7 days of the period ending.
+3. Start date. This agreement starts on {{startDate}} and continues until either side ends it as in point 14.
+4. Equipment. You need a desktop or laptop, a stable internet connection of at least 10 Mbps with a backup (such as a mobile hotspot), a working camera and microphone, and a pen tablet for writing on the Satya Academy class board.
+5. Classes. Classes are scheduled by Satya Academy on Google Calendar and taught on Google Meet. Join on time from the Satya Academy website and use the class board, Glimpse (class log) and homework tools there.
+6. Camera and microphone. Keep your camera and microphone on for the whole class. In an emergency you may pause briefly: tell the student first, then resume as soon as possible.
+7. Goal and lesson plan. Within the first 2 classes with a new student, prepare a clear goal and a roadmap/lesson plan, and teach to it. If the goal needs to change, agree the change with Satya Academy first, then inform the parents.
+8. After each class. Within 24 hours, complete the Glimpse (topics covered and a short summary for the student and parents), and share class notes and homework through the Satya Academy website.
+9. Progress and parent meetings. Share a progress report with parents and hold a short parent-teacher meeting (PTM) after every 10 classes, within a regular class, which is paid as that class. Hold extra PTMs in between when needed or when parents ask, scheduled through Satya Academy.
+10. Cancellations. If you cannot take a class, tell Satya Academy at least 24 hours before and offer a make-up time. A class you miss without notice is not paid, and repeated no-shows may end this agreement.
+11. Students and parents. Communicate with students and parents only through Satya Academy's channels. Do not teach Satya Academy students privately, or take them elsewhere, while this agreement lasts and for 12 months after it ends.
+12. Confidentiality and recording. Keep students' and parents' personal details, and Satya Academy's materials, private. Do not record classes or share student information yourself. Satya Academy may record or transcribe classes for class logs and summaries.
+13. Materials. Satya Academy may use materials made for its classes (worksheets, notes, questions), including after this agreement ends.
+14. Ending. Either side may end this agreement with 15 days' written notice (email or WhatsApp is fine), or straight away for serious misconduct.
+15. Conduct and safety. Be professional, respectful and safe with every student, especially children. Never contact a student privately outside Satya Academy's channels, and report any safety concern to Satya Academy immediately.`;
 
 const money = (n: number, cur: string) => (cur === "USD" ? "US$" : "₹") + Number(n || 0).toLocaleString("en-IN");
 function fill(terms: string, o: Row, teacher: string) {
