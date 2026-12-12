@@ -38,7 +38,7 @@ export async function handleClassLog(request: Request, env: Env): Promise<Respon
     const id = Number(mt![1]);
     const s = await teacherSession(env, t, id);
     if (!s) return fail("That class was not found among your classes.", 404);
-    if (mt![2]) return method === "POST" ? await draftFromTranscript(request, env, s) : fail("Not found.", 404);
+    if (mt![2]) { if (!t.isAdmin) return fail("Transcript drafting is for the admin only.", 403); return method === "POST" ? await draftFromTranscript(request, env, s) : fail("Not found.", 404); }
     if (method === "GET") return await getLog(env, s);
     if (method === "POST") return await saveLog(request, env, t, s);
     return fail("Not found.", 404);
