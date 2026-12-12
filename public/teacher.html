@@ -34,7 +34,8 @@ const ADMIN_TABS = [
   { id: "classes", icon: "📅", label: "Classes", group: "Classes and teaching", note: "Calendar sync, attendance, requests" },
   { id: "availability", icon: "🗓️", label: "Availability", group: "Classes and teaching", note: "Teachers' free times, in any time zone" },
   { id: "courses", icon: "📚", label: "Courses", group: "Classes and teaching", note: "Units, lessons, homework" },
-  { id: "curriculum", icon: "🗺️", label: "Curriculum", group: "Classes and teaching", note: "Topic plans and student progress" },
+  { id: "curriculum", icon: "🗺️", label: "Lessons & topics", group: "Classes and teaching", note: "Lesson order, objectives, student progress" },
+  { id: "plans", icon: "🧭", label: "Course plans", group: "Classes and teaching", note: "Teaching timelines; teachers' delete requests" },
   { id: "marking", icon: "✍️", label: "Homework to mark", group: "Classes and teaching", note: "Submissions waiting for marks" },
   { id: "bank", icon: "🗃️", label: "Question bank", group: "Classes and teaching", note: "Questions, tags, flags" },
   { id: "payments", icon: "💰", label: "Payments", group: "Money", note: "Packages, quotes, Razorpay, receipts, class balances" },
@@ -51,10 +52,10 @@ function viewAdminHome(badge) {
     `<h2 class="adm-h">Shortcuts</h2><div class="adm-grid">${link("/teach", "🎓", "Teaching view", "Your classes, glimpses, loop, assignments")}${link("/quiz", "📝", "Quiz builder", "What students see")}${link("/tools/", "📈", "Math Tools", "Graphing calculator and visual tools")}${link("/", "🌐", "Website", "satyaacademy.org")}</div>`;
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.go)));
 }
-const BADGES = { at: 0, marking: 0, trials: 0 };
+const BADGES = { at: 0, marking: 0, trials: 0, plans: 0 };
 async function refreshBadges() {
-  const [s, t] = await Promise.all([api("/api/admin/submissions"), api("/api/admin/trials?count=1").catch(() => ({}))]);
-  Object.assign(BADGES, { at: Date.now(), marking: s.submissions.length, trials: t.newCount || 0 });
+  const [s, t, cp] = await Promise.all([api("/api/admin/submissions"), api("/api/admin/trials?count=1").catch(() => ({})), api("/api/teach/plans").catch(() => ({ plans: [] }))]);
+  Object.assign(BADGES, { at: Date.now(), marking: s.submissions.length, trials: t.newCount || 0, plans: cp.plans.filter((x) => x.deleteRequestedAt).length });
 }
 function paintBadges() {
   document.querySelectorAll(".adm-bar [data-tab]").forEach((b) => {
@@ -70,7 +71,7 @@ async function render() {
   else if (Date.now() - BADGES.at > 60000) refreshBadges().then(paintBadges).catch(() => {});
   const pending = BADGES.marking, newTrials = BADGES.trials;
   // Admin console: a home grid of sections, and a slim icon bar to move between them.
-  const T = ADMIN_TABS, badge = { marking: pending, trials: newTrials };
+  const T = ADMIN_TABS, badge = { marking: pending, trials: newTrials, plans: BADGES.plans };
   main.innerHTML = `<nav class="adm-bar" role="tablist" aria-label="Admin sections">
     <button role="tab" aria-selected="${tab === "home"}" data-tab="home"><span aria-hidden="true">🏠</span>Home</button>
     ${T.map((t) => `<button role="tab" aria-selected="${tab === t.id}" data-tab="${t.id}"><span aria-hidden="true">${t.icon}</span>${t.label}${badge[t.id] ? `<span class="badge">${badge[t.id]}</span>` : ""}</button>`).join("")}</nav><div id="view"></div>`;
@@ -81,6 +82,7 @@ async function render() {
   if (quizLesson) await viewQuizEditor(quizLesson);
   else if (tab === "students") await viewStudents();
   else if (tab === "courses") await (editLesson ? viewLessonEditor(editLesson) : openCourse ? viewCourse(openCourse) : viewCourses());
+  else if (tab === "plans") await viewCoursePlans();
   else if (tab === "curriculum") await (curriculumCourse ? viewCurriculumCourse(curriculumCourse) : viewCurriculum());
   else if (tab === "practice") await viewPractice();
   else if (tab === "bank") await viewBank();
@@ -186,10 +188,35 @@ async function viewStudents() {
 }
 
 
-// ---------- Curriculum & academic progress ----------
+// ---------- Course plans (admin): all plans, edit/delete any, approve teachers' delete requests ----------
+// The plan editor and import live on the teaching page (/teach#/plans/...), so there is one editor for everyone.
+async function viewCoursePlans() {
+  const T = await api("/api/teach/plans"), course = new Map(T.courses.map((c) => [c.id, c.title]));
+  const reqs = T.plans.filter((x) => x.deleteRequestedAt);
+  const weeks = (x) => x.units.reduce((a, u) => a + u.weeks, 0) + x.extras.reduce((a, u) => a + u.weeks, 0);
+  const row = (x) => `<tr><td><strong>${esc(x.name)}</strong>${x.deleteRequestedAt ? ' <span class="badge">Delete requested</span>' : ""}</td><td>${esc(course.get(x.courseId) || "?")}</td>
+    <td>${esc(x.author || "—")}</td><td>${x.units.length} units${x.extras.length ? ` + ${x.extras.length}` : ""} · ${weeks(x)} wk</td><td>${x.usedBy || 0}</td><td>${esc(String(x.updatedAt || "").slice(0, 10))}</td>
+    <td style="white-space:nowrap"><a class="btn secondary small" href="/teach#/plans/${x.id}">Edit</a> <button class="btn secondary small" type="button" data-pdel="${x.id}">Delete</button></td></tr>`;
+  $("#view").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Course plans</h1><span class="row" style="gap:.5rem"><a class="btn secondary small" href="/teach#/plans/import">⬆ Import plan</a><a class="btn small" href="/teach#/plans/new">＋ New plan</a></span></div>
+    <p class="muted">Teaching timelines for a course (units in order, weeks for each). Teachers add and change their own; deleting a plan that students use needs your approval. Students' own plans never change when a plan is deleted.</p>
+    ${reqs.length ? `<div class="card"><h2 style="margin-top:0">Delete requests (${reqs.length})</h2>${reqs.map((x) => `<div class="row" style="gap:.6rem;flex-wrap:wrap;margin:.4rem 0">
+      <span style="flex:1 1 260px"><strong>${esc(x.name)}</strong> <span class="muted">· ${esc(course.get(x.courseId) || "")} · by ${esc(x.deleteRequestedBy || "a teacher")} · used by ${x.usedBy} student(s)${x.deleteReason ? " · “" + esc(x.deleteReason) + "”" : ""}</span></span>
+      <button class="btn small" type="button" data-pdel="${x.id}">Approve delete</button><button class="btn secondary small" type="button" data-pkeep="${x.id}">Keep plan</button></div>`).join("")}</div>` : ""}
+    ${T.plans.length ? `<div class="card"><div class="tablewrap"><table style="width:100%"><thead><tr><th>Plan</th><th>Course</th><th>Author</th><th>Length</th><th>Students</th><th>Updated</th><th></th></tr></thead><tbody>${T.plans.map(row).join("")}</tbody></table></div></div>`
+      : '<div class="card empty"><h3>No course plans yet</h3><p>Use ＋ New plan, or import one made with ChatGPT.</p></div>'}`;
+  const done = () => { BADGES.at = 0; render(); };
+  document.querySelectorAll("[data-pdel]").forEach((b) => b.addEventListener("click", async () => {
+    const x = T.plans.find((p) => p.id === Number(b.dataset.pdel));
+    if (!confirm(`Delete the plan “${x.name}”?${x.usedBy ? ` ${x.usedBy} student plan(s) started from it keep working unchanged.` : ""}`)) return;
+    try { await api(`/api/teach/plans/${x.id}/delete`, { json: {} }); toast("Plan deleted."); done(); } catch (e) { toast(e.message, true); } }));
+  document.querySelectorAll("[data-pkeep]").forEach((b) => b.addEventListener("click", async () => {
+    try { await api(`/api/teach/plans/${b.dataset.pkeep}/keep`, { json: {} }); toast("Request rejected; the plan stays."); done(); } catch (e) { toast(e.message, true); } }));
+}
+
+// ---------- Lessons & topics (curriculum) & academic progress ----------
 async function viewCurriculum() {
   const { courses } = await api("/api/curriculum/admin/courses");
-  $("#view").innerHTML = `<h1>Curriculum & progress</h1>
+  $("#view").innerHTML = `<h1>Lessons & topics</h1>
     <p class="muted">Organise existing course lessons into units, add learning objectives and estimated time, then review each enrolled student's progress and feedback.</p>
     ${courses.length ? `<div class="grid">${courses.map(c => `<button class="card coursecard" data-curriculum-open="${c.id}">
       <h3>${esc(c.title)}</h3><p class="muted">${esc(c.grade || "Course")}</p>
