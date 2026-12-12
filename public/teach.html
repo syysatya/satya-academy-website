@@ -349,7 +349,7 @@ Give me only the CSV as a downloadable .csv file.`;
         <div class="row" style="gap:.5rem;flex-wrap:wrap;align-items:center"><input type="file" id="pi-file" accept=".csv,text/csv"><button class="btn secondary" type="button" id="pi-check">Check file</button></div>
         ${I.err ? `<p style="color:var(--danger,#e05252)">${esc(I.err)}</p>` : ""}
         ${I.units ? `<h3>Preview: ${nUnits} units · ${nTopics} topics · ${wk} weeks (≈${Math.round(wk / 4.345)} months)</h3>
-          ${I.info ? `<p class="muted">${I.info.newCourse ? `New course “${esc(I.info.newCourse)}” will be created. ` : ""}New to this course: ${I.info.newUnits} units, ${I.info.newTopics} topics. The rest already exist and will be reused.</p>` : ""}
+          ${I.info ? `<p class="muted">${I.info.newCourse ? `New course “${esc(I.info.newCourse)}” will be created. ` : ""}${I.info.adminOnly ? `Units and topics already in this course will be reused. ${I.info.newUnits ? `${I.info.newUnits} unit(s) not in the course will be kept as this plan's own topics. ` : ""}${I.info.newTopics ? `${I.info.newTopics} topic name(s) not in the course will be left out. Only the admin can add new units and topics to a course.` : ""}` : `New to this course: ${I.info.newUnits} units, ${I.info.newTopics} topics. The rest already exist and will be reused.`}</p>` : ""}
           <div class="tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>#</th><th>Unit</th><th>Weeks</th><th>Topics</th></tr></thead><tbody>
           ${I.units.map((u, i) => `<tr><td>${i + 1}</td><td><strong>${esc(u.title)}</strong></td><td>${u.weeks}</td><td class="muted">${u.topics.map(esc).join(" · ") || "—"}</td></tr>`).join("")}</tbody></table></div>
           <div class="actions"><button class="btn" type="submit">Save plan</button></div>` : ""}</form>`;
@@ -370,7 +370,7 @@ Give me only the CSV as a downloadable .csv file.`;
       const keepName = name; draw(); $("#pi-name").value = keepName || (I.units ? (cTitle || "") + " – imported" : ""); };
     $("#pi").onsubmit = async (e) => { e.preventDefault(); if (!I.units) return;
       try { const r = await api("/api/teach/plans/import", { json: { ...body(), name: $("#pi-name").value, units: I.units } });
-        toast(`Plan saved (${r.newUnits} new units, ${r.newTopics} new topics added).`); viewPlans(); }
+        toast(r.adminOnly ? "Plan saved. The course itself was not changed." : `Plan saved (${r.newUnits} new units, ${r.newTopics} new topics added).`); viewPlans(); }
       catch (err) { toast(err.message, true); } };
   };
   draw();
