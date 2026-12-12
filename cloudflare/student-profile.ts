@@ -12,7 +12,7 @@ import { notifyStudents } from "./notifications";
 import { TEACHES, type Teacher } from "./teachers";
 
 type Row = Record<string, unknown>;
-const GOAL_TYPES = ["", "sat", "ap", "school", "concepts", "homework"], STATUSES = ["on_track", "at_risk", "achieved"];
+const STATUSES = ["on_track", "at_risk", "achieved"];
 
 export async function studentProfile(request: Request, env: Env, t: Teacher, userId: number, action: string, method: string, extra = 0): Promise<Response> {
   const mine = await env.DB.prepare(`SELECT 1 FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id
@@ -86,14 +86,54 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   }
   if (action === "goal") {
     if (method !== "POST") return fail("Not found.", 404);
-    const b = await readJson(request), g = (k: string, n: number) => text(b[k], n);
-    const type = g("goalType", 20), status = g("status", 20) || "on_track", date = g("targetDate", 10);
-    if (!GOAL_TYPES.includes(type) || !STATUSES.includes(status)) return fail("Choose a goal and a status.");
-    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Use a valid target date.");
-    await env.DB.prepare(`INSERT INTO student_goals (user_id, goal_type, course_name, curriculum, target, target_date, status, parent_note, updated_by, updated_at, share_parents)
-      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, datetime('now'), ?10) ON CONFLICT (user_id) DO UPDATE SET goal_type = ?2, course_name = ?3, curriculum = ?4,
-      target = ?5, target_date = ?6, status = ?7, parent_note = ?8, updated_by = ?9, updated_at = datetime('now'), share_parents = ?10`)
-      .bind(userId, type, g("courseName", 200), g("curriculum", 200), g("target", 200), date, status, g("parentNote", 2000), t.id, b.shareParents === true || b.shareParents === "on" ? 1 : 0).run();
+    // The goal is one course plan. A new plan (all units of the course) is saved to the shared plans once, by name;
+    // the student is enrolled in the course and gets their own copy of the plan, timed up to the target date.
+    const b = await readJson(request), g = (k: string, n: number) => text(b[k], n), db = env.DB;
+    const status = g("status", 20) || "on_track", date = g("targetDate", 10), courseId = Number(b.courseId) || 0;
+    if (!STATUSES.includes(status)) return fail("Choose a status.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Choose the target date to finish the plan.");
+    const course = await db.prepare("SELECT id, title FROM courses WHERE id = ?").bind(courseId).first<Row>();
+    if (!course) return fail("Choose a course plan.");
+    const units = (await db.prepare("SELECT id FROM course_units WHERE course_id = ? ORDER BY position, id").bind(courseId).all<Row>()).results.map((u) => Number(u.id));
+    const month = (d: Date) => d.toISOString().slice(0, 7), today = new Date(), end = new Date(date + "T00:00:00Z");
+    const weeksLeft = Math.max(1, Math.round((end.getTime() - today.getTime()) / (7 * 86400000)));
+    let planId = Number(b.planId) || 0, tpl: Row | null = null;
+    if (planId) tpl = await db.prepare("SELECT id, name, units, extras FROM course_plan_templates WHERE id = ? AND course_id = ?").bind(planId, courseId).first<Row>();
+    else {
+      const name = g("newPlanName", 160) || `${course.title} – All units`;
+      tpl = await db.prepare("SELECT id, name, units, extras FROM course_plan_templates WHERE course_id = ? AND lower(name) = lower(?)").bind(courseId, name).first<Row>();
+      if (!tpl) {
+        const w = Math.max(1, Math.floor(weeksLeft / Math.max(1, units.length)));
+        const r = await db.prepare("INSERT INTO course_plan_templates (course_id, name, units, extras, created_by) VALUES (?, ?, ?, '[]', ?)")
+          .bind(courseId, name, JSON.stringify(units.map((unitId) => ({ unitId, weeks: w }))), t.id).run();
+        tpl = { id: r.meta.last_row_id, name, units: JSON.stringify(units.map((unitId) => ({ unitId, weeks: w }))), extras: "[]" };
+      }
+    }
+    if (!tpl) return fail("That course plan was not found.");
+    planId = Number(tpl.id);
+    await db.prepare("INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?, ?)").bind(userId, courseId).run();
+    if (!(await db.prepare("SELECT 1 FROM student_plans WHERE user_id = ? AND course_id = ?").bind(userId, courseId).first())) {
+      // Spread the plan's weeks evenly from this month to the target date.
+      const tu = JSON.parse(String(tpl.units || "[]")) as { unitId: number; weeks: number }[], tx = JSON.parse(String(tpl.extras || "[]")) as { title: string; weeks: number }[];
+      const total = tu.concat(tx as never[]).reduce((a, x) => a + (Number(x.weeks) || 1), 0) || 1, scale = weeksLeft / total;
+      let wk = 0; const at = () => { const d = new Date(today.getTime() + wk * scale * 7 * 86400000); return month(d > end ? end : d); };
+      const pu = tu.map((u) => { const m = at(); wk += Number(u.weeks) || 1; return { unitId: u.unitId, include: true, month: m, done: false }; })
+        .concat(units.filter((id) => !tu.some((u) => u.unitId === id)).map((unitId) => ({ unitId, include: false, month: "", done: false })));
+      const px = tx.map((x) => { const m = at(); wk += Number(x.weeks) || 1; return { title: x.title, month: m, done: false }; });
+      await db.prepare("INSERT INTO student_plans (user_id, course_id, units, extras, updated_by, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'))")
+        .bind(userId, courseId, JSON.stringify(pu), JSON.stringify(px), t.id).run();
+    }
+    const title = String(course.title), type = /\bSAT\b/i.test(title) ? "sat" : /\bAP\b/.test(title) ? "ap" : "school";
+    const confirmed = b.parentsConfirmed === true || b.parentsConfirmed === "on";
+    const prev = await db.prepare("SELECT parents_confirmed_at AS at FROM student_goals WHERE user_id = ?").bind(userId).first<Row>().catch(() => null);
+    const confAt = confirmed ? String((prev && prev.at) || "") || new Date().toISOString().slice(0, 16).replace("T", " ") : "";
+    await db.prepare(`INSERT INTO student_goals (user_id, goal_type, course_name, curriculum, target, target_date, status, parent_note, updated_by, updated_at, share_parents,
+        course_id, plan_id, grade, school, parents_confirmed_at, parents_confirmed_by)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, datetime('now'), ?10, ?11, ?12, ?13, ?14, ?15, ?16) ON CONFLICT (user_id) DO UPDATE SET goal_type = ?2, course_name = ?3, curriculum = ?4,
+      target = ?5, target_date = ?6, status = ?7, parent_note = ?8, updated_by = ?9, updated_at = datetime('now'), share_parents = ?10,
+      course_id = ?11, plan_id = ?12, grade = ?13, school = ?14, parents_confirmed_at = ?15, parents_confirmed_by = ?16`)
+      .bind(userId, type, title, g("curriculum", 200) || "Common Core (US)", String(tpl.name), date, status, g("parentNote", 2000), t.id,
+        b.shareParents === true || b.shareParents === "on" ? 1 : 0, courseId, planId, g("grade", 40), g("school", 200), confAt, confirmed ? g("confirmedBy", 200) : "").run();
     return json({ ok: true });
   }
   if (method !== "GET") return fail("Not found.", 404);
@@ -144,7 +184,9 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     plans: plans.results.map((p) => ({ courseId: p.courseId, units: JSON.parse(String(p.units)), extras: JSON.parse(String(p.extras)), updatedAt: p.updatedAt })),
     focus: focus.results.map((f) => ({ ...f, n: Number(f.n), right: Number(f.right) })), reports,
     goal: goalRow ? { goalType: goalRow.goal_type, courseName: goalRow.course_name, curriculum: goalRow.curriculum, target: goalRow.target, targetDate: goalRow.target_date,
-      status: goalRow.status, parentNote: goalRow.parent_note, shareParents: goalRow.share_parents === 1, updatedAt: goalRow.updated_at } : null,
+      status: goalRow.status, parentNote: goalRow.parent_note, shareParents: goalRow.share_parents === 1, updatedAt: goalRow.updated_at,
+      courseId: goalRow.course_id ?? null, planId: goalRow.plan_id ?? null, grade: goalRow.grade || "", school: goalRow.school || "",
+      parentsConfirmedAt: goalRow.parents_confirmed_at || "", parentsConfirmedBy: goalRow.parents_confirmed_by || "" } : null,
     classes: classes.results.map((r, i) => {
       const l = logs[i];
       return { id: r.id, title: r.title, startAt: r.startAt, calendar: r.calendar, status: r.gcal === "cancelled" ? "cancelled" : r.mark === "no_show" ? "no_show" : "completed",
