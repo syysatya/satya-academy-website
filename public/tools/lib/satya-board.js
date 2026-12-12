@@ -447,7 +447,9 @@
       items.forEach(function (st) { corners(st).forEach(function (q) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }); });
       var pad = 6; return [x0 - pad, y0 - pad, x1 + pad, y1 + pad];
     }
-    function canPick(st) { return !st._hidden && (!opts.canErase || opts.canErase(st)); }
+    // PDF printout pages are the paper itself: never picked, so selecting always finds the ink on top of them.
+    function isPaper(st) { return st.k === "img" && /^pdf/.test(st.id || ""); }
+    function canPick(st) { return !st._hidden && !isPaper(st) && (!opts.canErase || opts.canErase(st)); }
     function nearInk(st, x, y, reach) {
       var pts = st.pts;
       for (var i = 0; i < pts.length; i++) {
@@ -459,8 +461,8 @@
     }
     function hitItem(p, x, y) { // the top-most object under the point
       var L = pages[p].strokes, slack = 10 / view.s;
-      for (var i = L.length - 1; i >= 0; i--) {
-        var st = L[i]; if (!canPick(st)) continue;
+      for (var pass = 0; pass < 2; pass++) for (var i = L.length - 1; i >= 0; i--) { // ink and shapes first, pictures only if nothing else is there
+        var st = L[i]; if (!canPick(st) || (st.k === "img") !== (pass === 1)) continue;
         var q = st.r ? turn([x, y], center(st), -st.r) : [x, y], b = bbox(st), pad = st.s / 2 + slack;
         if (q[0] < b[0] - pad || q[0] > b[2] + pad || q[1] < b[1] - pad || q[1] > b[3] + pad) continue;
         if ((st.k === "pen" || st.k === "hl" || st.k === "line" || st.k === "arrow") && !nearInk(st, q[0], q[1], pad)) continue;
