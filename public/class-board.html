@@ -111,7 +111,7 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
   <button class="btn secondary small" type="button" id="pdfbtn" hidden title="Add a PDF as printout pages">📄 Insert PDF</button>
   <input type="file" id="pdffile" accept="application/pdf" hidden>
   <button class="btn small" type="button" id="prepbtn" hidden title="Worksheets the student shared for this class">📎 Student files</button>
-  <a class="btn secondary small" id="graphlink" target="_blank" rel="noopener" title="Shared graphing calculator for this class">Class graph ↗</a>
+  <a class="btn secondary small" id="graphlink" target="_blank" rel="noopener" title="Shared graphing calculator for this class">📈 Graph</a>
   <button class="btn secondary small cb-toggle" type="button" id="sidebtn" aria-pressed="true" title="Show or hide the video panel">🎥 Video</button>
   <button class="btn secondary small" type="button" id="fullbtn" title="Full screen: only the board and drawing tools (Esc to leave)">⛶ Full screen</button>
   <a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Join class ↗</a>
@@ -123,8 +123,9 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
   <div class="cb-menu" id="addmenu" hidden>
     <button type="button" data-add="board">🖊️ Board <span class="muted">— a new blank board</span></button>
     <button type="button" data-add="pdf">📄 PDF / PPT <span class="muted">— PPT: save as PDF first</span></button>
-    <button type="button" data-add="slides">🟨 Google Slides link</button></div>
-  <div id="board"></div><div id="stagewrap" hidden><div id="stage"><iframe id="slides" allowfullscreen title="Slides"></iframe><video id="screenvid" autoplay playsinline muted></video><canvas id="ann"></canvas></div>
+    <button type="button" data-add="slides">🟨 Google Slides link</button>
+    <button type="button" data-add="graph">📈 Graph <span class="muted">— the shared class graph</span></button></div>
+  <div id="board"></div><div id="stagewrap" hidden><div id="stage"><iframe id="slides" allowfullscreen title="Slides"></iframe><iframe id="graphframe" title="Class graph" hidden></iframe><video id="screenvid" autoplay playsinline muted></video><canvas id="ann"></canvas></div>
     <div class="ann-tools" id="anntools"><button type="button" id="annpen" aria-pressed="true" title="Draw on top (off: use the slides/page underneath)">✏️</button>
       <button type="button" data-ac="#d62828" aria-pressed="true" style="color:#d62828" title="Red">●</button><button type="button" data-ac="#1f4fd1" style="color:#1f4fd1" title="Blue">●</button>
       <button type="button" data-ac="#1a8a3a" style="color:#1a8a3a" title="Green">●</button><button type="button" data-ac="#f5c400" style="color:#f5c400" title="Yellow">●</button>
@@ -209,6 +210,8 @@ async function start() {
   $("#follow").addEventListener("click", () => { sendMsg({ t: "follow", on: !B.follow }); if (!B.follow) setTimeout(() => sendMsg({ t: "view", v: B.board.getView() }), 300); });
   if (teacher) { $("#pdfbtn").hidden = false; $("#pdfbtn").addEventListener("click", () => $("#pdffile").click()); $("#pdffile").addEventListener("change", insertPdf); }
   $("#graphlink").href = `/class-graph?c=${SID}`;
+  // Teacher: the Graph button opens the class graph as a content tab, so video, audio and chat stay in this window.
+  $("#graphlink").addEventListener("click", (e) => { if (B.me && B.me.teacher) { e.preventDefault(); openGraphTab(); } });
   // Paste (Ctrl+V) or drop a picture: it goes on the page in view, and you can write on it.
   document.addEventListener("paste", (e) => {
     if (e.target.closest && e.target.closest("textarea,input")) return;
@@ -623,7 +626,7 @@ function sendTabs(tabs, tab, tp) { if (!B.me || !B.me.teacher) return; sendMsg({
 function tabsAdd(t) { const id = "t" + Date.now().toString(36); sendTabs([...tabList(), { id, ...t }], id, 0); }
 function drawTabs(go) {
   const T = !!(B.me && B.me.teacher), cur = curTab();
-  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!T && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "slides" ? "🟨" : "🖊️"} ${esc(t.title)}${T && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
+  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!T && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : "🖊️"} ${esc(t.title)}${T && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
     + (T ? '<button class="ct" type="button" id="addtab" title="Add content">＋</button>' : "");
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = (e) => {
     const c = e.target.dataset.close;
@@ -631,17 +634,23 @@ function drawTabs(go) {
     if (T && b.dataset.tab !== TB.tab) sendTabs(tabList(), b.dataset.tab, 0);
   });
   if ($("#addtab")) $("#addtab").onclick = () => { $("#addmenu").hidden = !$("#addmenu").hidden; };
-  const slides = cur.k === "slides", scr = cur.k === "screen", stage = slides || scr, n = tabLen(cur);
+  const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", stage = slides || scr || graph, n = tabLen(cur);
   $("#stagewrap").hidden = !stage; $("#board").style.display = stage ? "none" : "";
-  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr;
+  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = graph; // the class graph has its own pen
+  if (graph && !$("#graphframe").getAttribute("src")) $("#graphframe").src = `/class-graph?c=${SID}&embed=1`;
   if (slides) { const src = cur.url + "/embed?start=false&loop=false&rm=minimal&slide=" + (TB.tp + 1); if ($("#slides").src !== src) $("#slides").src = src; }
   if (scr) showScreen(cur.key);
-  annLayer(stage ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
+  annLayer(stage && !graph ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
   if (stage) fitStage();
   else if (go && B.board) B.board.scrollToPage(Math.max(0, cur.pg + Math.min(TB.tp, Math.max(0, n - 1))));
   $("#pnav").hidden = !(slides || cur.k === "pdf");
   $("#plabel").textContent = slides ? `Slide ${TB.tp + 1}` : `${Math.min(TB.tp + 1, n)} of ${n}`;
   $("#pprev").hidden = $("#pnext").hidden = !T;
+}
+function openGraphTab() { // one Graph tab per class: switch to it, or add it
+  const g = tabList().find((x) => x.k === "graph");
+  if (g) return sendTabs(tabList(), g.id, 0);
+  tabsAdd({ k: "graph", title: "Graph", pg: 0, n: 0 });
 }
 function tabPage(d) { const c = curTab(), n = c.k === "slides" ? 500 : tabLen(c), tp = Math.max(0, Math.min(n - 1, TB.tp + d)); if (tp !== TB.tp) sendTabs(tabList(), c.id, tp); }
 $("#pprev").onclick = () => tabPage(-1);
@@ -649,6 +658,7 @@ $("#pnext").onclick = () => tabPage(1);
 $("#addmenu").onclick = (e) => {
   const k = e.target.closest("[data-add]")?.dataset.add; if (!k) return; $("#addmenu").hidden = true;
   if (k === "pdf") return $("#pdffile").click();
+  if (k === "graph") return openGraphTab();
   if (k === "board") { const first = B.pagesN || 1, nb = tabList().filter((x) => x.k === "board").length + 1; sendMsg({ t: "page" }); return tabsAdd({ k: "board", title: "Board-" + nb, pg: first, n: 0 }); }
   const u = prompt("Paste the Google Slides link (Share → Anyone with the link can view):") || "", mt = u.match(/https:\/\/docs\.google\.com\/presentation\/d\/[A-Za-z0-9_-]{10,100}/);
   if (!mt) return u && toast("That is not a Google Slides link.", true);
