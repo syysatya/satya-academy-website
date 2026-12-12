@@ -56,9 +56,12 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     if (!(await env.DB.prepare("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ?").bind(userId, courseId).first())) return fail("Choose one of the student's courses.");
     const units = (Array.isArray(b.units) ? b.units : []).slice(0, 200).map((u: Row) => ({ unitId: Number(u.unitId) || 0, include: u.include !== false, month: mon(u.month), done: u.done === true }));
     const extras = (Array.isArray(b.extras) ? b.extras : []).slice(0, 100).map((x: Row) => ({ title: text(x.title, 200), month: mon(x.month), done: x.done === true })).filter((x: Row) => x.title);
-    await env.DB.prepare(`INSERT INTO student_plans (user_id, course_id, units, extras, updated_by, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'))
-      ON CONFLICT (user_id, course_id) DO UPDATE SET units = ?3, extras = ?4, updated_by = ?5, updated_at = datetime('now')`)
-      .bind(userId, courseId, JSON.stringify(units), JSON.stringify(extras), t.id).run();
+    // The course plan this student plan was started from (so a plan in use needs the admin's approval to delete).
+    const tid = Number(b.templateId) || 0;
+    const templateId = tid && (await env.DB.prepare("SELECT 1 FROM course_plan_templates WHERE id = ? AND course_id = ?").bind(tid, courseId).first()) ? tid : null;
+    await env.DB.prepare(`INSERT INTO student_plans (user_id, course_id, units, extras, updated_by, updated_at, template_id) VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'), ?6)
+      ON CONFLICT (user_id, course_id) DO UPDATE SET units = ?3, extras = ?4, updated_by = ?5, updated_at = datetime('now'), template_id = COALESCE(?6, template_id)`)
+      .bind(userId, courseId, JSON.stringify(units), JSON.stringify(extras), t.id, templateId).run();
     return json({ ok: true });
   }
   if (action === "homework") {
