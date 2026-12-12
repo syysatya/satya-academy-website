@@ -37,3 +37,13 @@ test("av messages are cleaned", () => {
   assert.deepEqual(m.av, { key: "k1", sid: "S1", tracks: [{ name: "k1-audio", kind: "audio" }], mic: false, cam: true, hand: false });
   assert.equal(avMessage('{"t":"av","key":"bad key","sid":"S","tracks":[]}'), null);
 });
+
+test("chat messages: trimmed, capped, closed for students after the class window", async () => {
+  const { chatMessage } = await import("../cloudflare/board-logic.ts");
+  const stu = { id: 2, name: "Asha", teacher: false, writable: true };
+  const c = chatMessage(JSON.stringify({ t: "chat", text: "  hello " + "x".repeat(600) }), stu, 1000);
+  assert.equal(c.by, 2); assert.equal(c.name, "Asha"); assert.equal(c.text.length, 500); assert.ok(c.text.startsWith("hello"));
+  assert.equal(chatMessage('{"t":"chat","text":"   "}', stu), null);
+  assert.equal(typeof chatMessage('{"t":"chat","text":"hi"}', { ...stu, writable: false }), "string");
+  assert.equal(chatMessage('{"t":"chat","text":"hi"}', { id: -3, name: "T", teacher: true, writable: false }).teacher, true);
+});
