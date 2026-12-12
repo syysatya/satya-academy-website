@@ -50,6 +50,12 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .ann-tools button[aria-pressed="true"]{outline:2px solid var(--btn)}
 .cb-pnav{position:absolute;z-index:30;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:.4rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.25rem .5rem;box-shadow:0 6px 18px rgba(0,0,0,.2);font-size:.9rem}
 .cb-pnav[hidden]{display:none}
+.qcard{position:absolute;z-index:35;top:3rem;left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 24px));max-height:70%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.35);padding:.8rem 1rem}
+.qcard[hidden]{display:none}.qcard .stem{font-weight:600;margin:.2rem 0 .6rem;white-space:pre-wrap}
+.qopt{display:flex;align-items:center;gap:.5rem;width:100%;text-align:left;margin:.3rem 0;padding:.5rem .7rem;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:inherit;font:inherit;cursor:pointer;position:relative;overflow:hidden}
+.qopt .bar{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--btn) 25%,transparent);z-index:0}.qopt>span{position:relative;z-index:1}
+.qopt.mine{outline:2px solid var(--btn)}.qopt.ok{outline:2px solid #1a8a3a}.qopt.bad{outline:2px solid #d62828}
+dialog.qdlg{width:min(620px,94vw);border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit}
 .cb-tabs{display:flex;gap:.3rem;align-items:center;border-bottom:1px solid var(--line);padding-bottom:.35rem}
 .cb-tabs button.tab{flex:1;border:0;background:var(--surface2);color:inherit;border-radius:8px;padding:.35rem;font:inherit;font-size:.85rem;cursor:pointer}
 .cb-tabs button.tab[aria-selected="true"]{background:var(--btn);color:#fff}
@@ -88,6 +94,7 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
   <span id="tcontrols" hidden>
     <button class="btn secondary small cb-toggle" type="button" id="lock" aria-pressed="false" title="Stop students drawing">🔒 Lock students</button>
     <button class="btn secondary small cb-toggle" type="button" id="follow" aria-pressed="false" title="Students' screens follow yours">👁 Follow me</button>
+    <button class="btn secondary small" type="button" id="qbtn" title="Ask a live question or poll">📊 Quiz</button>
     <button class="btn secondary small" type="button" id="clearst" title="Remove everything students drew">Clear student ink</button>
   </span>
   <button class="btn secondary small" type="button" id="graphbtn" title="The class graph: everyone in the class sees the same graph">📈 Graph</button>
@@ -113,6 +120,14 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
       <button type="button" data-ac="#d62828" aria-pressed="true" style="color:#d62828" title="Red">●</button><button type="button" data-ac="#1f4fd1" style="color:#1f4fd1" title="Blue">●</button>
       <button type="button" data-ac="#1a8a3a" style="color:#1a8a3a" title="Green">●</button><button type="button" data-ac="#f5c400" style="color:#f5c400" title="Yellow">●</button>
       <button type="button" id="annundo" title="Remove my drawing on this page">🧽</button><button type="button" id="annall" hidden title="Clear everyone's drawing on this page">🗑️</button></div></div>
+  <div class="qcard" id="qcard" hidden aria-live="polite"></div>
+  <dialog class="qdlg" id="qdlg"><form method="dialog" id="qform">
+    <h3 style="margin-top:0">Live question / poll</h3>
+    <label>Search the question bank<input id="qsearch" placeholder="topic, course or words in the question"></label><div id="qres" style="max-height:180px;overflow:auto"></div>
+    <label>Question<textarea id="qstem" rows="3" required></textarea></label>
+    <label>Choices (one per line)<textarea id="qchoices" rows="4" placeholder="A&#10;B&#10;C&#10;D"></textarea></label>
+    <label>Correct answer<select id="qcorrect"><option value="">None — just a poll</option></select></label>
+    <div class="actions"><button class="btn" type="submit" value="go">Start</button><button class="btn secondary" type="submit" value="cancel">Cancel</button></div></form></dialog>
   <div class="cb-pnav" id="pnav" hidden><button class="btn secondary small" type="button" id="pprev" aria-label="Previous">←</button><span id="plabel"></span><button class="btn secondary small" type="button" id="pnext" aria-label="Next">→</button></div>
 </div>
 <aside class="cb-side" id="side" aria-label="Class video">
@@ -321,9 +336,14 @@ function connect() {
       case "strokes": B.buf.push(...m.strokes); break;
       case "ready":
         B.board.load(B.buf, B.meta.pages, B.meta.paper); B.buf = []; B.ready = true;
-        $("#state").textContent = "Live"; applyAccess(); avAnnounce(); $("#annall").hidden = !B.me.teacher; ANN.layer = ""; drawTabs(true);
+        $("#state").textContent = "Live"; applyAccess(); avAnnounce(); $("#annall").hidden = !B.me.teacher; ANN.layer = ""; drawTabs(true); sendMsg({ t: "qget" });
         if (B.follow && !B.me.teacher && B.meta.view) B.board.setView(B.meta.view);
         break;
+      case "qstart": QZ.q = m.q; QZ.mine = null; QZ.stat = null; QZ.correct = undefined; drawQ(); if (B.me && !B.me.teacher) beep(740); break;
+      case "qmine": QZ.mine = m.i; drawQ(); break;
+      case "qstat": QZ.stat = m; drawQ(); break;
+      case "qreveal": QZ.stat = m; QZ.correct = m.correct; drawQ(); break;
+      case "qend": QZ.q = null; drawQ(); break;
       case "ann": if (m.layer === ANN.layer) { ANN.list.push(m.st); annDraw(); } break;
       case "annset": if (m.layer === ANN.layer) { ANN.list = m.list; annDraw(); } break;
       case "tabs": TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; drawTabs(true); break;
@@ -674,6 +694,38 @@ document.querySelectorAll("[data-ac]").forEach((b) => b.onclick = () => { ANN.co
 $("#annundo").onclick = () => ANN.layer && sendMsg({ t: "annclear", layer: ANN.layer });
 $("#annall").onclick = () => ANN.layer && confirm("Clear everyone's drawing on this page?") && sendMsg({ t: "annclear", layer: ANN.layer, all: true });
 $("#screenvid").addEventListener("resize", fitStage); window.addEventListener("resize", () => { if (!$("#stagewrap").hidden) fitStage(); });
+
+// ---------- Live quiz / poll ----------
+const QZ = { q: null, mine: null, stat: null, correct: undefined, qid: 0 };
+function drawQ() {
+  const el = $("#qcard"), q = QZ.q; el.hidden = !q; if (!q) return;
+  const T = B.me && B.me.teacher, st = QZ.stat, total = st ? Math.max(1, st.n) : 1, done = QZ.correct !== undefined;
+  el.innerHTML = `<div class="muted" style="font-size:.8rem">${q.graded ? "📝 Quiz" : "📊 Poll"}${st ? ` · ${st.n} answered` : ""}${done ? " · results" : ""}</div><div class="stem">${esc(q.stem)}</div>`
+    + q.choices.map((c, i) => { const n = st ? st.counts[i] : 0, cls = [QZ.mine === i ? "mine" : "", done && QZ.correct === i ? "ok" : "", done && QZ.correct !== null && QZ.mine === i && QZ.correct !== i ? "bad" : ""].join(" ");
+      return `<button class="qopt ${cls}" type="button" data-qi="${i}" ${T || done ? "disabled" : ""}>${st && (T || done) ? `<i class="bar" style="width:${Math.round(100 * n / total)}%"></i>` : ""}<span><b>${"ABCDEFGH"[i]}.</b> ${esc(c)}</span>${st && (T || done) ? `<span style="margin-left:auto">${n}</span>` : ""}</button>`; }).join("")
+    + (T ? `<div class="actions">${done ? "" : '<button class="btn small" type="button" id="qreveal">Show results</button>'}<button class="btn secondary small" type="button" id="qend">Close</button>${st && st.who.length ? `<span class="muted" style="font-size:.8rem">${esc(st.who.join(", "))}</span>` : ""}</div>`
+      : `<p class="muted" style="font-size:.8rem;margin:.3rem 0 0">${done ? (QZ.correct === null ? "Thanks for voting!" : QZ.mine === QZ.correct ? "✅ Correct!" : "The correct answer is highlighted in green.") : QZ.mine !== null ? "Answer sent — you can change it until results are shown." : "Tap your answer."}</p>`);
+  if (typeof mathify === "function") mathify(el);
+  el.querySelectorAll("[data-qi]").forEach((b) => b.onclick = () => sendMsg({ t: "qans", i: Number(b.dataset.qi) }));
+  if ($("#qreveal")) $("#qreveal").onclick = () => sendMsg({ t: "qreveal" });
+  if ($("#qend")) $("#qend").onclick = () => sendMsg({ t: "qend" });
+}
+function qChoicesSync() { const L = $("#qchoices").value.split("\n").map((x) => x.trim()).filter(Boolean), v = $("#qcorrect").value;
+  $("#qcorrect").innerHTML = '<option value="">None — just a poll</option>' + L.map((c, i) => `<option value="${i}">${"ABCDEFGH"[i]}. ${esc(c.slice(0, 40))}</option>`).join(""); $("#qcorrect").value = v; }
+$("#qbtn").onclick = () => { QZ.qid = 0; $("#qform").reset(); $("#qres").innerHTML = ""; qChoicesSync(); $("#qdlg").showModal(); };
+$("#qchoices").oninput = () => { QZ.qid = 0; qChoicesSync(); };
+$("#qstem").oninput = () => { QZ.qid = 0; };
+let qT; $("#qsearch").oninput = () => { clearTimeout(qT); qT = setTimeout(async () => {
+  const v = $("#qsearch").value.trim(); if (v.length < 2) return ($("#qres").innerHTML = "");
+  try { const r = await api(`/api/classboard/${SID}/qbank?q=${encodeURIComponent(v)}`); QZ.res = r.questions;
+    $("#qres").innerHTML = r.questions.length ? r.questions.map((q, i) => `<button class="qopt" type="button" data-pick="${i}"><span><span class="muted" style="font-size:.75rem">${esc(q.course)} · ${esc(q.skill)}</span><br>${esc(q.stem.slice(0, 140))}</span></button>`).join("") : '<p class="muted">No matching questions.</p>';
+    $("#qres").querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => { const q = QZ.res[+b.dataset.pick];
+      $("#qstem").value = q.stem; $("#qchoices").value = q.choices.join("\n"); qChoicesSync(); $("#qcorrect").value = q.correct ?? ""; QZ.qid = q.id; $("#qres").innerHTML = ""; });
+  } catch (e) { toast(e.message, true); } }, 350); };
+$("#qdlg").addEventListener("close", () => { if ($("#qdlg").returnValue !== "go") return;
+  const choices = $("#qchoices").value.split("\n").map((x) => x.trim()).filter(Boolean), stem = $("#qstem").value.trim(), c = $("#qcorrect").value;
+  if (!stem || choices.length < 2) return toast("Add a question and at least 2 choices.", true);
+  sendMsg({ t: "qstart", q: { stem, choices, correct: c === "" ? null : Number(c), qid: QZ.qid } }); });
 
 // Full screen: hides the browser bars and this page's header, leaving the board and its drawing tools.
 (function () {
