@@ -66,7 +66,7 @@ const overlapsAny = (s: number, e: number, blocks: Block[]) => blocks.some((b) =
 function shapeRequest(r: Row) {
   return { id: r.id as number, sessionId: r.session_id as number, status: String(r.status), note: String(r.note || ""),
     oldStartAt: String(r.old_start_at), oldEndAt: String(r.old_end_at), newStartAt: String(r.new_start_at), newEndAt: String(r.new_end_at),
-    createdAt: String(r.created_at || ""), decidedAt: String(r.decided_at || ""), appliedAt: String(r.applied_at || "") };
+    kind: String(r.kind || "move"), createdAt: String(r.created_at || ""), decidedAt: String(r.decided_at || ""), appliedAt: String(r.applied_at || "") };
 }
 
 // One of the student's classes, with what is needed to decide whether it can be changed.
@@ -105,9 +105,9 @@ async function syncRoutes(request: Request, env: Env, p: string): Promise<Respon
   // Approved requests for the script to carry out.
   if (p === "/api/calendar-sync/moves") {
     await expireStale(db, nowIso);
-    const { results } = await db.prepare(`SELECT r.id, s.calendar_id, s.event_id, r.old_start_at, r.old_end_at, r.new_start_at, r.new_end_at
+    const { results } = await db.prepare(`SELECT r.id, r.kind, s.calendar_id, s.event_id, r.old_start_at, r.old_end_at, r.new_start_at, r.new_end_at
       FROM class_reschedule_requests r JOIN class_sessions s ON s.id = r.session_id WHERE r.status = 'approved' ORDER BY r.id LIMIT 20`).all<Row>();
-    return json({ moves: results.map((r) => ({ id: r.id, calendarId: r.calendar_id, eventId: r.event_id,
+    return json({ moves: results.map((r) => ({ id: r.id, kind: r.kind || "move", calendarId: r.calendar_id, eventId: r.event_id,
       oldStart: r.old_start_at, oldEnd: r.old_end_at, start: r.new_start_at, end: r.new_end_at })) });
   }
 
@@ -116,7 +116,9 @@ async function syncRoutes(request: Request, env: Env, p: string): Promise<Respon
   if (id === null) return fail("id is required.");
   const r = await db.prepare("SELECT * FROM class_reschedule_requests WHERE id = ?").bind(id).first<Row>();
   if (!r || r.status !== "approved") return json({ ok: true, skipped: true });
-  if (b.ok === true) {
+  if (b.ok === true && r.kind === "cancel") { // deleted in Google Calendar; the next calendar sync records it as cancelled
+    await db.prepare("UPDATE class_reschedule_requests SET status = 'done', applied_at = datetime('now') WHERE id = ?").bind(id).run();
+  } else if (b.ok === true) {
     await db.batch([
       db.prepare("UPDATE class_reschedule_requests SET status = 'done', applied_at = datetime('now') WHERE id = ?").bind(id),
       // Show the new time straight away; the next calendar sync confirms it.
@@ -174,13 +176,24 @@ export async function studentRoutes(request: Request, env: Env, user: User, p: s
     return json({ ok: true });
   }
 
-  m = p.match(/^\/api\/student\/classes\/(\d+)\/(slots|reschedule)$/)!;
+  m = p.match(/^\/api\/student\/classes\/(\d+)\/(slots|reschedule|cancel)$/)!;
   const sessionId = Number(m[1]);
   const row = await db.prepare(SESSION_SQL + " AND s.id = ?2").bind(user.id, sessionId).first<Row>();
   if (!row) return fail("Class not found.", 404);
   const openReq = await db.prepare(`SELECT 1 AS ok FROM class_reschedule_requests WHERE session_id = ? AND status IN ${OPEN}`).bind(sessionId).first();
   const { reason } = sessionInfo(row, nowIso, !!openReq);
   if (reason) return fail(reason, 409);
+  if (method === "POST" && m[2] === "cancel") { // same rules as a move (24 hours ahead, one open request); the teacher approves
+    const note = text((await readJson(request)).note, 300);
+    try {
+      await db.prepare(`INSERT INTO class_reschedule_requests (session_id, user_id, old_start_at, old_end_at, new_start_at, new_end_at, note, kind)
+        VALUES (?1, ?2, ?3, ?4, ?3, ?4, ?5, 'cancel')`).bind(sessionId, user.id, row.start_at, row.end_at, note).run();
+    } catch (e) { if (/UNIQUE/i.test(String(e))) return fail("You already asked to change this class.", 409); throw e; }
+    await teacherAlert(env, `Class cancel request: ${user.display_name || user.username}`, [
+      `${user.display_name || user.username} asked to cancel a class.`, "", `Class: ${String(row.title)}`, `When: ${istTime(String(row.start_at))}`,
+      note ? `Reason: ${note}` : "", "", `Approve or decline it in the teacher dashboard: ${SITE}/teacher`]);
+    return json({ ok: true });
+  }
   const teacherId = await teacherForCalendar(db, String(row.calendar_id));
   const c = await slotContext(db, teacherId, nowMs);
   if (!c.open) return fail(c.notice, 409);
@@ -246,7 +259,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
       busyByCal.set(String(r.calendar_id), (await slotContext(db, await teacherForCalendar(db, String(r.calendar_id)), nowMs)).busy);
     const requests = list.results.map((r) => {
       const out: Row = { ...shapeRequest(r), studentName: r.student_name, title: r.title || r.calendar_name };
-      if (r.status === "pending") {
+      if (r.status === "pending" && r.kind !== "cancel") {
         const s = Date.parse(String(r.new_start_at)), e = Date.parse(String(r.new_end_at));
         const own: Block = [Date.parse(String(r.old_start_at)), Date.parse(String(r.old_end_at))];
         const others = held.filter((x) => x.id !== r.id).map((x) => [Date.parse(String(x.new_start_at)), Date.parse(String(x.new_end_at))] as Block);
@@ -266,6 +279,10 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const note = text((await readJson(request)).note, 300);
     if (m[2] === "decline") {
       await db.prepare("UPDATE class_reschedule_requests SET status = 'declined', note = ?1, decided_at = datetime('now') WHERE id = ?2").bind(note, id).run();
+      return json({ ok: true });
+    }
+    if (r.kind === "cancel") {
+      await db.prepare("UPDATE class_reschedule_requests SET status = 'approved', note = ?1, decided_at = datetime('now') WHERE id = ?2 AND status = 'pending'").bind(note || String(r.note || ""), id).run();
       return json({ ok: true });
     }
     const sess = await db.prepare("SELECT calendar_id FROM class_sessions WHERE id = ?").bind(r.session_id).first<{ calendar_id: string }>();

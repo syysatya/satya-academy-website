@@ -136,7 +136,13 @@ function applyMoves_(availability) {
       var path = "calendars/" + encodeURIComponent(m.calendarId) + "/events/" + encodeURIComponent(m.eventId);
       var ev = gcal_(path);
       var now = ev.start && Date.parse(ev.start.dateTime);
-      if (ev.status === "cancelled") result.error = "The class was deleted in Google Calendar.";
+      if (m.kind === "cancel") { // delete just this one class (a weekly series keeps its other classes)
+        if (ev.status === "cancelled") result.ok = true;
+        else { var del = UrlFetchApp.fetch("https://www.googleapis.com/calendar/v3/" + path + "?sendUpdates=" + SEND_UPDATES,
+          { method: "delete", headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+          var code = del.getResponseCode(); if (code === 204 || code === 200 || code === 410) result.ok = true; else result.error = "Google Calendar error " + code; }
+      }
+      else if (ev.status === "cancelled") result.error = "The class was deleted in Google Calendar.";
       else if (now === Date.parse(m.start)) result.ok = true; // already moved (an earlier run stopped before reporting)
       else if (now !== Date.parse(m.oldStart)) result.error = "The class time was changed in Google Calendar after the student asked.";
       else {
@@ -249,7 +255,7 @@ function rescheduleCard(rs) {
     : !rs.busyFresh ? `<p class="error" style="margin:.4rem 0">⚠ No busy times from Google for ${esc(agoText(rs.busySyncedAt))}, so students can't change classes right now. Check the script at script.google.com (Executions).</p>`
     : !hoursSet ? `<p class="error" style="margin:.4rem 0">⚠ Set your teaching hours below so students can see free times.</p>` : "";
   const pendRow = (r) => `<div class="item"><div class="info"><strong>${esc(r.studentName)}</strong> · ${esc(r.title)}
-      <div>${esc(when(r.oldStartAt, r.oldEndAt))} <b>→ ${esc(when(r.newStartAt, r.newEndAt))}</b></div>
+      <div>${r.kind === "cancel" ? `❌ <b>Cancel</b> ${esc(when(r.oldStartAt, r.oldEndAt))}` : `${esc(when(r.oldStartAt, r.oldEndAt))} <b>→ ${esc(when(r.newStartAt, r.newEndAt))}</b>`}</div>
       ${r.conflict ? '<div class="error">⚠ The new time now clashes with something in your calendar.</div>' : ""}
       <div class="hint">Asked ${esc(agoText(r.createdAt.replace(" ", "T") + "Z"))}</div></div>
       <div class="actions" style="margin:0"><button class="btn small" type="button" data-rs="approve" data-rid="${r.id}" ${r.conflict ? "disabled" : ""}>Approve</button>

@@ -754,8 +754,8 @@ const pendingLoop = () => (S.loop || []).filter((x) => x.status === "pending");
 function viewLoop() {
   const label = { move: "Move a class", makeup: "Make-up class", extra: "Extra class" };
   const when = (a, b) => `${dt(a)} · ${tm(a)}–${tm(b)}`;
-  const item = (x) => `<div class="row"><div style="flex:1 1 280px"><strong>${esc(x.studentName || "")} · ${label[x.type]}</strong>
-      <div class="muted">${x.type === "move" ? `${when(x.oldStartAt, x.oldEndAt)} → <strong>${when(x.newStartAt, x.newEndAt)}</strong>` : `<strong>${when(x.startAt, x.endAt)}</strong>${x.forStartAt ? " · for the class on " + dt(x.forStartAt) : ""}`}</div>
+  const item = (x) => `<div class="row"><div style="flex:1 1 280px"><strong>${esc(x.studentName || "")} · ${x.kind === "cancel" ? "Cancel a class" : label[x.type]}</strong>
+      <div class="muted">${x.kind === "cancel" ? `❌ <strong>Cancel</strong> the class on ${when(x.oldStartAt, x.oldEndAt)}` : x.type === "move" ? `${when(x.oldStartAt, x.oldEndAt)} → <strong>${when(x.newStartAt, x.newEndAt)}</strong>` : `<strong>${when(x.startAt, x.endAt)}</strong>${x.forStartAt ? " · for the class on " + dt(x.forStartAt) : ""}`}</div>
       ${x.conflict ? '<div class="chip bad" style="margin-top:.3rem">Clashes with something in the calendar</div>' : ""}${x.note ? `<div class="muted">Note: ${esc(x.note)}</div>` : ""}</div>
     ${x.status === "pending" ? `<button class="btn small" type="button" data-ok="${x.type}:${x.id}">Approve</button><button class="btn secondary small" type="button" data-no="${x.type}:${x.id}">Decline</button>`
       : `<span class="chip ${x.status === "approved" || x.status === "done" ? "ok" : ""}">${esc(x.status)}</span>`}</div>`;

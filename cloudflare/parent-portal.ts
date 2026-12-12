@@ -4,7 +4,7 @@
 //   GET  /api/parent/children
 //   GET  /api/parent/child/<uid>/overview | classes | plan
 //   GET  /api/parent/child/<uid>/reschedule              POST .../reschedule/<rid>/withdraw
-//   GET  /api/parent/child/<uid>/classes/<sid>/slots     POST .../classes/<sid>/reschedule
+//   GET  /api/parent/child/<uid>/classes/<sid>/slots     POST .../classes/<sid>/reschedule, .../cancel
 import type { Env } from "./worker";
 import { fail, json, type User } from "./platform";
 import { currentParent } from "./billing";
@@ -47,7 +47,7 @@ export async function handleParentPortal(request: Request, env: Env): Promise<Re
       return json({ child: { id: uid, name: kid.display_name }, homework: hw.results, quizzes: quizzes.results, reports: reports.results, goal });
     }
     // Class changes: the child's own request routes, asked by the parent.
-    const r = rest.match(/^(reschedule(?:\/\d+\/withdraw)?|classes\/\d+\/(?:slots|reschedule))$/);
+    const r = rest.match(/^(reschedule(?:\/\d+\/withdraw)?|classes\/\d+\/(?:slots|reschedule|cancel))$/);
     if (r) {
       const asChild = { id: uid, role: "student", display_name: String(kid.display_name), username: String(kid.username), must_change_password: 0 } as unknown as User;
       return await studentRoutes(request, env, asChild, "/api/student/" + r[1], method);
