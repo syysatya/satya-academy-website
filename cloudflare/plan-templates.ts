@@ -6,6 +6,8 @@
 //                                       admin: adds missing units and topics to the course, then saves the plan (dryRun: counts only)
 //                                       teacher: only reuses the course's units and topics; new units become the plan's own topics,
 //                                       new topic names are left out (the course is shared, so only the admin may grow it)
+//   POST /api/teach/plans/<id>/share    make (or return) the plan's share link token
+//   GET  /api/plan/<token>              anyone with the link: the plan page (/plan?t=<token>)
 //   GET  /api/student/plan              the student's plans with topics covered and how well each topic is known
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
@@ -15,8 +17,9 @@ type Row = Record<string, unknown>;
 
 export async function handlePlanTemplates(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const mt = p.match(/^\/api\/teach\/plans(?:\/(\d+)\/delete|\/(import))?$/);
-  if (!mt && p !== "/api/student/plan") return null;
+  const mt = p.match(/^\/api\/teach\/plans(?:\/(\d+)\/delete|\/(import))?$/), ms = p.match(/^\/api\/teach\/plans\/(\d+)\/share$/), mp = p.match(/^\/api\/plan\/([A-Za-z0-9_-]{16,64})$/);
+  if (mp) return method === "GET" ? await publicPlan(env.DB, mp[1]) : fail("Not found.", 404);
+  if (!mt && !ms && p !== "/api/student/plan") return null;
   if (method !== "GET") {
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
@@ -30,6 +33,14 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
     const t = await currentTeacher(request, env);
     if (!t) return fail("Please log in.", 401, "login_required");
     const db = env.DB;
+    if (ms) {
+      if (method !== "POST") return fail("Not found.", 404);
+      const row = await db.prepare("SELECT share_token FROM course_plan_templates WHERE id = ?").bind(Number(ms[1])).first<{ share_token: string }>();
+      if (!row) return fail("Plan not found.", 404);
+      let tok = row.share_token;
+      if (!tok) { tok = [...crypto.getRandomValues(new Uint8Array(18))].map((x) => x.toString(16).padStart(2, "0")).join(""); await db.prepare("UPDATE course_plan_templates SET share_token = ? WHERE id = ?").bind(tok, Number(ms[1])).run(); }
+      return json({ token: tok });
+    }
     if (mt![2]) {
       if (method !== "POST") return fail("Not found.", 404);
       return await importPlan(db, t, await readJson(request));
@@ -46,7 +57,7 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
       const [courses, units, plans] = await Promise.all([
         db.prepare("SELECT id, title FROM courses ORDER BY title").all<Row>(),
         db.prepare("SELECT id, course_id AS courseId, title FROM course_units ORDER BY course_id, position, id").all<Row>(),
-        db.prepare(`SELECT p.id, p.course_id AS courseId, p.name, p.units, p.extras, p.created_by AS createdBy, COALESCE(t.display_name, '') AS author, p.updated_at AS updatedAt
+        db.prepare(`SELECT p.id, p.course_id AS courseId, p.name, p.units, p.extras, p.created_by AS createdBy, p.share_token AS shareToken, COALESCE(t.display_name, '') AS author, p.updated_at AS updatedAt
           FROM course_plan_templates p LEFT JOIN teachers t ON t.id = p.created_by ORDER BY p.name`).all<Row>(),
       ]);
       return json({
@@ -91,7 +102,7 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
   const units = (Array.isArray(b.units) ? b.units : []).slice(0, 200).map((u: Row) => {
     const seenT = new Set<string>();
     const topics = (Array.isArray(u.topics) ? u.topics : []).map((x: unknown) => text(x, 200)).filter((x: string) => x && !seenT.has(key(x)) && seenT.add(key(x))).slice(0, 150);
-    return { title: text(u.title, 200), weeks: wk(u.weeks), topics };
+    return { title: text(u.title, 200), weeks: wk(u.weeks), tag: text(u.tag, 30), topics };
   }).filter((u: { title: string }) => u.title && !seenU.has(key(u.title)) && seenU.add(key(u.title)));
   if (!units.length) return fail("The file has no units.");
   if (units.reduce((a: number, u: { topics: string[] }) => a + u.topics.length, 0) > 3000) return fail("Too many topics (3000 at most per plan).");
@@ -117,15 +128,15 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
   const summary = { units: units.length, topics: units.reduce((a: number, u: { topics: string[] }) => a + u.topics.length, 0), newUnits, newTopics, newCourse, adminOnly: !grow };
   if (dryRun) return json({ ok: true, ...summary });
   let uPos = uRows.results.reduce((m, u) => Math.max(m, Number(u.position) || 0), 0);
-  const planUnits: { unitId: number; weeks: number }[] = [], extras: { title: string; weeks: number }[] = [];
+  const planUnits: { unitId: number; weeks: number; tag?: string }[] = [], extras: { title: string; weeks: number; tag?: string; topics?: string[] }[] = [];
   for (const u of units) {
     let uid = uByKey.get(key(u.title));
-    if (!uid && !grow) { extras.push({ title: u.title, weeks: u.weeks }); continue; }
+    if (!uid && !grow) { extras.push({ title: u.title, weeks: u.weeks, tag: u.tag, topics: u.topics.slice(0, 40) }); continue; }
     if (!uid) {
       uid = Number((await db.prepare("INSERT INTO course_units (course_id, position, title) VALUES (?, ?, ?)").bind(courseId, ++uPos, u.title).run()).meta.last_row_id);
       uByKey.set(key(u.title), uid);
     }
-    planUnits.push({ unitId: uid, weeks: u.weeks });
+    planUnits.push({ unitId: uid, weeks: u.weeks, tag: u.tag });
     const stmts = u.topics.map((x: string, i: number) => {
       const k = kByKey.get(key(x));
       if (!k && !grow) return null;
@@ -135,8 +146,8 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
     if (stmts.length) await db.batch(stmts as D1PreparedStatement[]);
   }
   if (!planUnits.length && !extras.length) return fail("Nothing to save.");
-  const r = await db.prepare("INSERT INTO course_plan_templates (course_id, name, units, extras, created_by) VALUES (?, ?, ?, ?, ?)")
-    .bind(courseId, name, JSON.stringify(planUnits), JSON.stringify(extras.slice(0, 100)), t.id).run();
+  const r = await db.prepare("INSERT INTO course_plan_templates (course_id, name, units, extras, created_by, details) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(courseId, name, JSON.stringify(planUnits), JSON.stringify(extras.slice(0, 100)), t.id, JSON.stringify(cleanDetails(b.details))).run();
   return json({ ok: true, id: r.meta.last_row_id, courseId, ...summary }, 201);
 }
 
@@ -167,4 +178,31 @@ export async function studentPlan(env: Env, userId: number) {
       })),
     })),
   });
+}
+
+// Plan details from the CSV's "@" rows: header facts, key concepts, resources and notes.
+const INFO_KEYS = ["Subtitle", "Target students", "Duration", "Course type", "Prerequisites", "Alignment", "About"];
+function cleanDetails(v: unknown) {
+  const d = (v && typeof v === "object" ? v : {}) as Row, info: Record<string, string> = {};
+  const src = (d.info && typeof d.info === "object" ? d.info : {}) as Row;
+  for (const k of INFO_KEYS) { const x = text(src[k], k === "About" ? 1500 : 200); if (x) info[k] = x; }
+  const list = (a: unknown, n: number) => (Array.isArray(a) ? a : []).slice(0, n);
+  return {
+    info,
+    concepts: list(d.concepts, 30).map((c: Row) => ({ title: text(c.title, 150), formula: text(c.formula, 400), text: text(c.text, 600) })).filter((c) => c.title || c.formula),
+    resources: list(d.resources, 20).map((r: Row) => ({ title: text(r.title, 150), url: /^https:\/\/[^\s"<>]+$/.test(String(r.url || "")) && !/images\.openai\.com/.test(String(r.url)) ? String(r.url).slice(0, 500) : "", note: text(r.note, 300) })).filter((r) => r.title),
+    notes: list(d.notes, 20).map((x: unknown) => text(x, 600)).filter(Boolean),
+  };
+}
+async function publicPlan(db: Env["DB"], token: string): Promise<Response> {
+  const p = await db.prepare("SELECT p.name, p.units, p.extras, p.details, p.course_id AS courseId, c.title AS course FROM course_plan_templates p JOIN courses c ON c.id = p.course_id WHERE p.share_token = ?").bind(token).first<Row>();
+  if (!p) return fail("This plan link is not valid.", 404);
+  const [units, skills] = await Promise.all([
+    db.prepare("SELECT id, title FROM course_units WHERE course_id = ?").bind(p.courseId).all<Row>(),
+    db.prepare("SELECT unit_id AS unitId, title FROM bank_skills WHERE course_id = ? ORDER BY position, id").bind(p.courseId).all<Row>(),
+  ]);
+  const pu = JSON.parse(String(p.units)) as { unitId: number; weeks: number; tag?: string }[], px = JSON.parse(String(p.extras)) as { title: string; weeks: number; tag?: string; topics?: string[] }[];
+  const out = pu.map((u) => ({ title: String((units.results.find((x) => x.id === u.unitId) || {}).title || ""), weeks: u.weeks, tag: u.tag || "", topics: skills.results.filter((k) => k.unitId === u.unitId).map((k) => String(k.title)) }))
+    .concat(px.map((x) => ({ title: x.title, weeks: x.weeks, tag: x.tag || "", topics: x.topics || [] }))).filter((u) => u.title);
+  return json({ name: p.name, course: p.course, units: out, details: JSON.parse(String(p.details || "{}")) }, 200);
 }
