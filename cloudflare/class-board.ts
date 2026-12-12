@@ -11,8 +11,8 @@ import { liveAv } from "./live-av";
 import { annMessage, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
-interface SetPlayer { name: string; p: Record<number, number> }
-interface LiveSet { title: string; qs: { id: number; stem: string; choices: string[]; correct: number }[]; mode: "inst" | "self"; feedback: boolean; lb: boolean; cur: number; shown: number[]; ended: boolean; ans: Record<number, SetPlayer> }
+interface SetPlayer { name: string; p: Record<number, number>; sub?: boolean }
+interface LiveSet { title: string; qs: { id: number; stem: string; choices: string[]; correct: number }[]; mode: "inst" | "self"; feedback: boolean; lb: boolean; cur: number; shown: number[]; ended: boolean; ans: Record<number, SetPlayer>; tp?: Record<number, number>; tsub?: boolean }
 interface LiveQuiz { q: { stem: string; choices: string[]; correct: number | null; qid: number }; ans: { id: number; name: string; i: number }[]; open: boolean; saved?: boolean }
 const INIT_CHUNK = 400; // strokes per message when someone joins
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
@@ -306,12 +306,12 @@ export class ClassBoard extends DurableObject<Env> {
   private set: LiveSet | null | undefined;
   private setView(tag: BoardTag) {
     const S = this.set!; const score = (u: SetPlayer) => S.qs.reduce((a, q, i) => a + (u.p[i] === q.correct ? 1 : 0), 0);
-    const board = Object.values(S.ans).map((u) => ({ name: u.name, score: score(u), done: Object.keys(u.p).length })).sort((a, b) => b.score - a.score || b.done - a.done).slice(0, 50);
+    const board = Object.values(S.ans).map((u) => ({ name: u.name, score: score(u), done: Object.keys(u.p).length, sub: !!u.sub })).sort((a, b) => b.score - a.score || b.done - a.done).slice(0, 50);
     const base = { t: "qsstate", title: S.title, mode: S.mode, feedback: S.feedback, lb: S.lb, cur: S.cur, n: S.qs.length, ended: S.ended, shown: S.shown };
-    if (tag.teacher) return { ...base, qs: S.qs, counts: S.qs.map((q, i) => q.choices.map((_, c) => Object.values(S.ans).filter((u) => u.p[i] === c).length)), board };
+    if (tag.teacher) return { ...base, mine: S.tp || {}, sub: !!S.tsub, qs: S.qs, counts: S.qs.map((q, i) => q.choices.map((_, c) => Object.values(S.ans).filter((u) => u.p[i] === c).length)), board };
     const me = S.ans[tag.id] || { name: tag.name, p: {} }, see = (i: number) => S.ended || S.shown.includes(i) || (S.feedback && me.p[i] !== undefined);
     const vis = S.mode === "self" || S.ended ? S.qs.map((_, i) => i) : [S.cur];
-    return { ...base, qs: S.qs.map((q, i) => vis.includes(i) ? { stem: q.stem, choices: q.choices, correct: see(i) ? q.correct : undefined } : null), mine: me.p,
+    return { ...base, qs: S.qs.map((q, i) => vis.includes(i) ? { stem: q.stem, choices: q.choices, correct: see(i) ? q.correct : undefined } : null), mine: me.p, sub: !!me.sub,
       score: S.ended || S.feedback ? score(me) : undefined, board: S.ended || (S.lb && S.shown.includes(S.cur)) ? board : undefined };
   }
   private setPush() { for (const s2 of this.sockets()) { const a = s2.deserializeAttachment() as BoardTag | null; if (a) this.send(s2, this.set ? this.setView(a) : { t: "qsstate", none: true }); } }
@@ -331,11 +331,21 @@ export class ClassBoard extends DurableObject<Env> {
       await save(); this.setPush(); return;
     }
     if (!S) return;
+    if (m.t === "qssubmit" && !S.ended) {
+      if (tag.teacher) S.tsub = true; else { const u = S.ans[tag.id] ??= { name: tag.name, p: {} }; u.sub = true; }
+      await save(); this.setPush(); return;
+    }
+    if (m.t === "qsans" && tag.teacher && !S.ended && !S.tsub) { // the teacher answers along (not counted)
+      const q = Number(m.q), i = Number(m.i); if (!S.qs[q] || !Number.isInteger(i) || i < 0 || i >= S.qs[q].choices.length) return;
+      (S.tp ??= {})[q] = i; await save();
+      for (const s2 of this.sockets()) { const a = s2.deserializeAttachment() as BoardTag | null; if (a?.teacher) this.send(s2, this.setView(a)); }
+      return;
+    }
     if (m.t === "qsans" && !tag.teacher && !S.ended) {
       const q = Number(m.q), i = Number(m.i), Q = S.qs[q];
       if (!Q || !Number.isInteger(i) || i < 0 || i >= Q.choices.length || (S.mode === "inst" && (q !== S.cur || S.shown.includes(q)))) return;
       const u = S.ans[tag.id] ??= { name: tag.name, p: {} };
-      if (u.p[q] !== undefined && S.feedback) return; // answer locked once feedback is shown
+      if (u.sub || (u.p[q] !== undefined && S.feedback)) return; // answer locked once feedback is shown
       const first = u.p[q] === undefined; u.p[q] = i;
       this.setPush(); // answer shows for everyone first; saving happens after
       await save();
