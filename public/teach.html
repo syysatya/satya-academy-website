@@ -251,11 +251,14 @@ async function viewPlans(editId) {
       ${T.plans.length ? T.courses.filter((c) => T.plans.some((x) => x.courseId === c.id)).map((c) => `<div class="card tc-list"><h2 style="margin-top:0">${esc(c.title)}</h2>
         ${T.plans.filter((x) => x.courseId === c.id).map((x) => { const wk = x.units.reduce((a, u) => a + u.weeks, 0) + x.extras.reduce((a, u) => a + u.weeks, 0);
           return `<div class="row"><span style="flex:1"><strong>${esc(x.name)}</strong> <span class="muted">· ${x.units.length} units${x.extras.length ? ` + ${x.extras.length} topics` : ""} · ${wk} weeks (≈${Math.round(wk / 4.345)} months)${x.author ? " · " + esc(x.author) : ""}</span></span>
+          <button class="btn secondary small" type="button" data-page="${x.id}" title="Open the plan page (logo, prerequisites, units, concepts). Share the link with parents.">📄 Plan page</button>
           <button class="btn secondary small" type="button" data-edit="${x.id}">${x.canEdit ? "Edit" : "View"}</button></div>`; }).join("")}</div>`).join("")
         : '<div class="card empty"><h3>No course plans yet</h3><p>Make one for each way you teach a course, e.g. "AP Calc AB – 9 months" and "AP Calc AB – fast track".</p></div>'}`;
     $("#cp-new").onclick = () => viewPlans("new");
     $("#cp-imp").onclick = () => viewPlanImport();
     document.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => viewPlans(Number(b.dataset.edit)));
+    document.querySelectorAll("[data-page]").forEach((b) => b.onclick = async () => { const w = window.open("", "_blank");
+      try { const r = await api(`/api/teach/plans/${b.dataset.page}/share`, { json: {} }); w.location = "/plan?t=" + r.token; } catch (e) { w.close(); toast(e.message, true); } });
     return;
   }
   const P = { id: edit.id, courseId: edit.courseId, name: edit.name, units: edit.units.map((u) => ({ ...u })), extras: edit.extras.map((x) => ({ ...x })) }, ro = !edit.canEdit;
@@ -306,30 +309,45 @@ function planCsv(textIn) {
   if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
   const grid = rows.filter((r) => r.some((c) => c.trim())); if (!grid.length) throw new Error("The file is empty.");
   const head = grid[0].map((h) => h.trim().toLowerCase()), col = (...n) => head.findIndex((h) => n.includes(h));
-  const iu = col("unit", "unit title", "unit name"), iw = col("weeks", "unit weeks", "duration (weeks)"), it = col("topic", "topic title", "topic name", "skill");
-  if (iu < 0) throw new Error('The first row must have the column names: Unit, Weeks, Topic.');
-  const units = [];
+  const iu = col("unit", "unit title", "unit name"), iw = col("weeks", "unit weeks", "duration (weeks)"), it = col("topic", "topic title", "topic name", "skill"), ig = col("tag", "type");
+  if (iu < 0) throw new Error('The first row must have the column names: Unit, Weeks, Tag, Topic.');
+  const units = [], details = { info: {}, concepts: [], resources: [], notes: [] };
+  const INFO = { "@subtitle": "Subtitle", "@target students": "Target students", "@duration": "Duration", "@course type": "Course type", "@prerequisites": "Prerequisites", "@alignment": "Alignment", "@about": "About" };
   for (const r of grid.slice(1)) { const u = (r[iu] || "").trim(); if (!u) continue;
-    let x = units.find((y) => y.title.toLowerCase() === u.toLowerCase()); if (!x) units.push(x = { title: u, weeks: 0, topics: [] });
+    const tp = it >= 0 ? (r[it] || "").trim() : "";
+    if (u.startsWith("@")) { const k = u.toLowerCase(), parts = tp.split("|").map((x) => x.trim());
+      if (INFO[k]) details.info[INFO[k]] = tp;
+      else if (k === "@concept") details.concepts.push({ title: parts[0] || "", formula: parts[1] || "", text: parts.slice(2).join(" | ") });
+      else if (k === "@resource") details.resources.push({ title: parts[0] || "", url: parts[1] || "", note: parts.slice(2).join(" | ") });
+      else if (k === "@note") details.notes.push(tp);
+      continue; }
+    let x = units.find((y) => y.title.toLowerCase() === u.toLowerCase()); if (!x) units.push(x = { title: u, weeks: 0, tag: "", topics: [] });
     if (iw >= 0 && !x.weeks && Number(r[iw]) > 0) x.weeks = Math.round(Number(r[iw]));
-    const tp = it >= 0 ? (r[it] || "").trim() : ""; if (tp) x.topics.push(tp); }
+    if (ig >= 0 && !x.tag) x.tag = (r[ig] || "").trim();
+    if (tp) x.topics.push(tp); }
   units.forEach((u) => { if (!u.weeks) u.weeks = 4; });
   if (!units.length) throw new Error("No units found under the Unit column.");
-  return units;
+  return { units, details };
 }
 async function viewPlanImport() {
   const T = S.tpl, I = { units: null, info: null };
-  const prompt = (course) => `Make a course plan for "${course || "COURSE NAME"}" as a CSV file with exactly these 3 columns: Unit,Weeks,Topic
-- One row per topic. Repeat the unit name on every row of that unit.
-- Weeks = how many weeks to teach the unit (a whole number), on every row of the unit.
-- Units in teaching order; topics in teaching order inside each unit.
-- Short, clear topic names (max 10 words), one skill per topic.
-- Put any cell with a comma inside "double quotes".
+  const prompt = (course) => `Make a complete course plan for "${course || "COURSE NAME"}" for Satya Academy, aligned to the standard US curriculum (and AP where it fits), as a CSV file with exactly these 4 columns: Unit,Weeks,Tag,Topic
+Part 1 — plan details: rows where Unit starts with @ (leave Weeks and Tag empty, the value goes in Topic):
+@Subtitle (e.g. Satya Academy – College Mathematics), @Target students, @Duration, @Course type, @Prerequisites, @Alignment, @About (2–3 sentences)
+@Concept — one row per key idea: Title | LaTeX formula without $ signs | one-sentence explanation
+@Resource — one row per book or link: Title | https link (official page only, no image links) | short note
+@Note — one row per recommendation (e.g. the progression Algebra 1 → Algebra 2 → Precalculus → Calculus 1)
+Part 2 — units: one row per topic. Repeat the unit name, Weeks (whole number) and Tag (Core or Optional) on every row of that unit.
+- Units and topics in teaching order. Short, clear topic names (max 10 words), one skill per topic.
+- Put any cell with a comma or | inside "double quotes".
 Example:
-Unit,Weeks,Topic
-Limits and Continuity,4,Estimating limits from graphs
-Limits and Continuity,4,Limit laws
-Differentiation Basics,3,Definition of the derivative
+Unit,Weeks,Tag,Topic
+@Target students,,,Grades 12–University
+@Prerequisites,,,Precalculus
+@Concept,,,"Derivative | f'(x)=\\lim_{h\\to0}\\frac{f(x+h)-f(x)}{h} | Instantaneous rate of change"
+@Resource,,,"OpenStax Calculus Volume 1 | https://openstax.org/details/books/calculus-volume-1 | Free textbook"
+Limits and Continuity,2,Core,Introduction to limits
+Limits and Continuity,2,Core,One-sided limits
 Give me only the CSV as a downloadable .csv file.`;
   const draw = () => {
     const c = $("#pi-course") ? $("#pi-course").value : String((T.courses[0] || {}).id || "");
@@ -337,7 +355,7 @@ Give me only the CSV as a downloadable .csv file.`;
     const nUnits = I.units ? I.units.length : 0, nTopics = I.units ? I.units.reduce((a, u) => a + u.topics.length, 0) : 0, wk = I.units ? I.units.reduce((a, u) => a + u.weeks, 0) : 0;
     $("#main").innerHTML = `<p><a href="#/plans" id="pi-back">← Course plans</a></p><h1 style="margin:.2rem 0">Import a course plan</h1>
       <div class="card"><ol style="margin:0;padding-left:1.2rem;line-height:1.7"><li>Choose the course, copy the ChatGPT prompt and ask ChatGPT for the CSV (or make it in Excel/Sheets).</li>
-        <li>Columns: <strong>Unit, Weeks, Topic</strong> — one row per topic. Save as <strong>CSV UTF-8</strong>.</li>
+        <li>Columns: <strong>Unit, Weeks, Tag, Topic</strong> — one row per topic, plus <strong>@</strong> rows for the plan details (target students, prerequisites, key concepts, books). Save as <strong>CSV UTF-8</strong>.</li>
         <li>Choose the file and press <strong>Check file</strong>. Nothing is saved until you press <strong>Save plan</strong>.</li></ol>
         <p class="muted" style="margin-bottom:0">Units and topics already in the course are matched by name; new ones are added to the course (they also appear in the quiz builder and mastery).</p></div>
       <form id="pi" class="card" novalidate><div style="display:flex;gap:1rem;flex-wrap:wrap">
@@ -351,7 +369,8 @@ Give me only the CSV as a downloadable .csv file.`;
         ${I.units ? `<h3>Preview: ${nUnits} units · ${nTopics} topics · ${wk} weeks (≈${Math.round(wk / 4.345)} months)</h3>
           ${I.info ? `<p class="muted">${I.info.newCourse ? `New course “${esc(I.info.newCourse)}” will be created. ` : ""}${I.info.adminOnly ? `Units and topics already in this course will be reused. ${I.info.newUnits ? `${I.info.newUnits} unit(s) not in the course will be kept as this plan's own topics. ` : ""}${I.info.newTopics ? `${I.info.newTopics} topic name(s) not in the course will be left out. Only the admin can add new units and topics to a course.` : ""}` : `New to this course: ${I.info.newUnits} units, ${I.info.newTopics} topics. The rest already exist and will be reused.`}</p>` : ""}
           <div class="tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>#</th><th>Unit</th><th>Weeks</th><th>Topics</th></tr></thead><tbody>
-          ${I.units.map((u, i) => `<tr><td>${i + 1}</td><td><strong>${esc(u.title)}</strong></td><td>${u.weeks}</td><td class="muted">${u.topics.map(esc).join(" · ") || "—"}</td></tr>`).join("")}</tbody></table></div>
+          ${I.details && Object.keys(I.details.info).length ? `<tr><td></td><td colspan="3" class="muted">${Object.entries(I.details.info).map(([k, v]) => `<strong>${esc(k)}:</strong> ${esc(v)}`).join(" · ")} · ${I.details.concepts.length} concepts · ${I.details.resources.length} resources</td></tr>` : ""}
+          ${I.units.map((u, i) => `<tr><td>${i + 1}</td><td><strong>${esc(u.title)}</strong>${u.tag ? ` <span class="chip">${esc(u.tag)}</span>` : ""}</td><td>${u.weeks}</td><td class="muted">${u.topics.map(esc).join(" · ") || "—"}</td></tr>`).join("")}</tbody></table></div>
           <div class="actions"><button class="btn" type="submit">Save plan</button></div>` : ""}</form>`;
     const body = () => { const v = $("#pi-course").value;
       return v === "new" ? { newCourse: { title: $("#pi-ntitle").value, grade: $("#pi-ngrade").value } } : { courseId: Number(v) }; };
@@ -360,16 +379,16 @@ Give me only the CSV as a downloadable .csv file.`;
     if ($("#pi-ngrade")) $("#pi-ngrade").onchange = (e) => { I.grade = e.target.value; };
     if ($("#pi-ntitle")) $("#pi-ntitle").onchange = () => { $("#pi-prompt").value = prompt($("#pi-ntitle").value); I.info = null; };
     $("#pi-copy").onclick = async () => { try { await navigator.clipboard.writeText($("#pi-prompt").value); toast("Prompt copied."); } catch (e) { $("#pi-prompt").select(); } };
-    $("#pi-tpl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFFUnit,Weeks,Topic\n"], { type: "text/csv" })); a.download = "course-plan-template.csv"; a.click(); };
+    $("#pi-tpl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFFUnit,Weeks,Tag,Topic\n@Target students,,,\n@Duration,,,\n@Course type,,,\n@Prerequisites,,,\n@Alignment,,,\n"], { type: "text/csv" })); a.download = "course-plan-template.csv"; a.click(); };
     $("#pi-check").onclick = async () => { I.err = ""; I.units = null; I.info = null; const name = $("#pi-name").value, f = $("#pi-file").files[0];
       try { if (!f) throw new Error("Choose a CSV file first.");
         if (/\.xlsx?$/i.test(f.name)) throw new Error("That is an Excel file. Use File → Save As → CSV UTF-8, then choose the .csv file.");
-        I.units = planCsv(await f.text());
+        const pc = planCsv(await f.text()); I.units = pc.units; I.details = pc.details;
         I.info = await api("/api/teach/plans/import", { json: { ...body(), units: I.units, dryRun: true } });
       } catch (e) { I.err = e.message; }
       const keepName = name; draw(); $("#pi-name").value = keepName || (I.units ? (cTitle || "") + " – imported" : ""); };
     $("#pi").onsubmit = async (e) => { e.preventDefault(); if (!I.units) return;
-      try { const r = await api("/api/teach/plans/import", { json: { ...body(), name: $("#pi-name").value, units: I.units } });
+      try { const r = await api("/api/teach/plans/import", { json: { ...body(), name: $("#pi-name").value, units: I.units, details: I.details } });
         toast(r.adminOnly ? "Plan saved. The course itself was not changed." : `Plan saved (${r.newUnits} new units, ${r.newTopics} new topics added).`); viewPlans(); }
       catch (err) { toast(err.message, true); } };
   };
