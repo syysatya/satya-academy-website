@@ -167,7 +167,7 @@
       });
     }
     var pageBtn = btn("page", "Add a page", function () {
-      if (LIVE) { wantPage = true; send({ t: "page" }); return; } // the page appears when the board confirms it
+      if (LIVE) { var at = opts.pageAt ? opts.pageAt() : null; wantPage = true; send(at == null ? { t: "page" } : { t: "page", at: at }); return; } // the page appears when the board confirms it
       act({ t: "page", at: pages.length }); scrollToPage(pages.length - 1);
     });
     var clearBtn = btn("clear", "Clear this page", function () {
@@ -295,11 +295,38 @@
       }
       if (st.k === "text") {
         var fs = textSize(st.s); c.fillStyle = st.c; c.font = "500 " + fs + "px Figtree, system-ui, sans-serif"; c.textBaseline = "top";
-        String(st.t || "").split("\n").forEach(function (line, i) { c.fillText(line, st.pts[0][0], st.pts[0][1] + i * fs * 1.25); });
+        String(st.t || "").split("\n").forEach(function (line, i) {
+          var x = st.pts[0][0], y = st.pts[0][1] + i * fs * 1.25, img = /\$[^$]+\$/.test(line) ? mathImage(line, st.c) : null;
+          if (img && img.ok) c.drawImage(img.el, x, y, img.w * fs, img.h * fs); else c.fillText(line, x, y); // LaTeX between $…$ (plain text until it is ready)
+        });
         return;
       }
       if (st.k === "hl") { c.save(); c.globalAlpha = 0.32; c.fillStyle = st.c; c.fill(p); c.restore(); return; }
       c.fillStyle = st.c; c.fill(p);
+    }
+    // ---------- LaTeX in text: $…$ parts are drawn with MathJax (SVG), loaded only when a board first needs it ----------
+    var MATH = {}, mjLoading = false;
+    function mathImage(line, color) {
+      var key = color + "|" + line, m = MATH[key];
+      if (m) return m;
+      m = MATH[key] = { ok: false };
+      var go = function () {
+        try {
+          var tex = line.split(/\$/).map(function (part, i) { return i % 2 ? part : part ? "\\text{" + part.replace(/[\\{}]/g, "") + "}" : ""; }).join("");
+          var svg = window.MathJax.tex2svg(tex, { display: false }).querySelector("svg");
+          svg.setAttribute("color", color); svg.style.color = color;
+          var ex = 0.5, w = parseFloat(svg.getAttribute("width")) * ex, h = parseFloat(svg.getAttribute("height")) * ex; // ex units -> font sizes
+          var img = new Image(); img.onload = function () { m.el = img; m.w = w; m.h = h; m.ok = true; baseDirty = true; request(); };
+          img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg).replace(/currentColor/g, color));
+        } catch (e) { m.bad = true; }
+      };
+      if (window.MathJax && window.MathJax.tex2svg) go();
+      else {
+        (MATH._wait = MATH._wait || []).push(go);
+        if (!mjLoading) { mjLoading = true; window.MathJax = { startup: { typeset: false, ready: function () { window.MathJax.startup.defaultReady(); (MATH._wait || []).forEach(function (f) { f(); }); MATH._wait = []; } }, svg: { fontCache: "none" } };
+          var sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"; sc.async = true; document.head.appendChild(sc); }
+      }
+      return m;
     }
     function drawPaper(c, kind) {
       c.fillStyle = "#ffffff"; c.fillRect(0, 0, W, H);
@@ -982,6 +1009,10 @@
         var gone = {}; op.ids.forEach(function (id) { gone[id] = 1; });
         pages.forEach(function (pg) { pg.strokes = pg.strokes.filter(function (x) { return !gone[x.id]; }); });
         if (sel) { sel.items = sel.items.filter(function (x) { return !gone[x.id]; }); if (!sel.items.length) sel = null; }
+      } else if (op.t === "repage") { // a page inserted or deleted in the middle: everything after it moves
+        if (op.op === "ins") pages.splice(op.at, 0, { strokes: [] }); else if (pages.length > 1) pages.splice(op.at, 1);
+        ensurePages(op.pages); sel = null;
+        if (wantPage && op.op === "ins") { wantPage = false; scrollToPage(op.at); }
       } else if (op.t === "pages") {
         ensurePages(op.pages);
         if (wantPage) { wantPage = false; scrollToPage(op.first != null ? op.first : pages.length - 1); }

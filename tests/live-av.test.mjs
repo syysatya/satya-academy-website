@@ -65,3 +65,15 @@ test("annotation strokes: 0..1 points, clear-all only for the teacher", async ()
   assert.equal(annMessage('{"t":"annclear","layer":"t1","all":true}', stu).clear, "mine");
   assert.equal(annMessage('{"t":"annclear","layer":"t1","all":true}', { ...stu, teacher: true }).clear, "all");
 });
+
+test("pages: insert inside a board shifts later strokes and tabs; delete removes the page", async () => {
+  const { boardMessage, newMeta } = await import("../cloudflare/board-logic.ts");
+  const meta = { ...newMeta(), pages: 3, tabs: [{ id: "b1", k: "board", title: "B1", pg: 0, n: 0 }, { id: "b2", k: "board", title: "B2", pg: 2, n: 0 }] };
+  const strokes = new Map([["s0", { id: "s0", pg: 0 }], ["s2", { id: "s2", pg: 2 }]]);
+  const T = { id: -1, name: "T", teacher: true, writable: true };
+  const r = boardMessage(meta, strokes, T, JSON.stringify({ t: "page", at: 2 }));
+  assert.equal(meta.pages, 4); assert.equal(strokes.get("s2").pg, 3); assert.equal(meta.tabs[1].pg, 3);
+  assert.equal(r.out[0].msg.t, "repage");
+  const d = boardMessage(meta, strokes, T, JSON.stringify({ t: "delpage", at: 0 }));
+  assert.equal(meta.pages, 3); assert.ok(!strokes.has("s0")); assert.equal(strokes.get("s2").pg, 2); assert.deepEqual(d.del, ["s0"]); assert.equal(meta.tabs[1].pg, 2);
+});

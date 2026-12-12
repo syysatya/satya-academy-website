@@ -103,6 +103,7 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
     <button class="btn secondary small cb-toggle" type="button" id="lock" aria-pressed="false" title="Stop students drawing">🔒 Lock students</button>
     <button class="btn secondary small cb-toggle" type="button" id="follow" aria-pressed="false" title="Students' screens follow yours">👁 Follow me</button>
     <button class="btn secondary small" type="button" id="qbtn" title="Ask a live question or poll">📊 Quiz</button>
+    <button class="btn secondary small" type="button" id="delpage" title="Delete the page you are on (and everything on it)">🗑️ Delete page</button>
     <button class="btn secondary small" type="button" id="clearst" title="Remove everything students drew">Clear student ink</button>
   </span>
   <button class="btn secondary small" type="button" id="graphbtn" title="The class graph: everyone in the class sees the same graph">📈 Graph</button>
@@ -172,6 +173,7 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
 </aside></div>
 <aside class="cb-calc" id="calc" hidden aria-label="Graphing calculator"><div class="bar" id="calcbar"><strong id="calctitle">Graph</strong><span class="muted" style="font-size:.8rem;flex:1">drag to move</span>
   <button class="btn small" type="button" id="insertgraph">Insert graph on board</button><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside>
+<script defer src="/tools/lib/vendor/mathlive/mathlive.min.js" onload="MathfieldElement.fontsDirectory='/tools/lib/vendor/mathlive/fonts';MathfieldElement.soundsDirectory=null"></script><!-- the graph's math keyboard opens in this (top) page -->
 <script src="/app.js"></script>
 <script src="/tools/lib/vendor/perfect-freehand/perfect-freehand.min.js"></script>
 <script src="/tools/lib/satya-board.js"></script>
@@ -197,6 +199,7 @@ async function start() {
     canErase: (st) => teacher || st.by === B.info.me.id,
     imageUrl: (key) => "/api/classboard/img/" + key.slice("boardimg/".length),
     onOp: (op) => sendMsg(op),
+    pageAt: () => { const c = curTab(), end = c.pg + tabLen(c); return c.k === "board" && end < (B.pagesN || 1) ? end : null; }, // new page stays in this board
     onLive: throttle((d) => sendMsg({ t: "live", st: d ? d.st : null }), 80),
     onLaser: throttle((p) => sendMsg({ t: "laser", pg: p.pg, x: p.x, y: p.y }), 50),
     onView: throttle((v) => { if (teacher && B.follow) sendMsg({ t: "view", v }); }, 200),
@@ -369,6 +372,7 @@ function connect() {
       case "ann": if (m.layer === ANN.layer) { ANN.list.push(m.st); annDraw(); } break;
       case "annset": if (m.layer === ANN.layer) { ANN.list = m.list; annDraw(); } break;
       case "tabs": TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; drawTabs(true); break;
+      case "repage": B.board.remote(m); B.pagesN = m.pages; break;
       case "add": case "del": case "pages": case "paper": case "live": case "laser": B.board.remote(m); if (m.t === "pages") { B.pagesN = m.pages; drawTabs(false); } break;
       case "lock": B.locked = m.on; applyAccess(); break;
       case "follow": B.follow = m.on; applyAccess(); if (m.on && m.view && !B.me.teacher) B.board.setView(m.view); break;
@@ -398,7 +402,7 @@ const avApi = (op, body) => api(`/api/classboard/${SID}/av`, { json: { op, ...bo
 const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
 function avAnnounce() {
   if (!AV.on) return;
-  sendMsg({ t: "av", key: AV.key, sid: AV.sid, mic: AV.mic, cam: AV.cam, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.key + "-screen", kind: "video" }] : []) });
+  sendMsg({ t: "av", key: AV.key, sid: AV.sid, mic: AV.mic, cam: AV.cam, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.key + "-screen", kind: "video" }] : []).concat(AV.screen && AV.screen.sound ? [{ name: AV.key + "-saudio", kind: "audio" }] : []) });
 }
 function avTile(key, name, me) {
   let el = document.getElementById("av-" + key);
@@ -430,6 +434,7 @@ async function avStart() {
     AV.sid = s.sessionId; AV.token = s.token; AV.key = "k" + Math.random().toString(36).slice(2, 12);
     const pc = AV.pc = new RTCPeerConnection({ iceServers: s.iceServers, bundlePolicy: "max-bundle" });
     pc.ontrack = (e) => { const info = AV.byMid.get(e.transceiver.mid) || {}, p = AV.peers.get(info.key); if (!p) return;
+      if (/-saudio$/.test(info.name || "")) { const a = p.sa ||= document.body.appendChild(Object.assign(document.createElement("audio"), { autoplay: true })); a.srcObject = new MediaStream([e.track]); a.play().catch(() => {}); return; }
       if (/-screen$/.test(info.name || "")) { p.screen = new MediaStream([e.track]); if (curTab().k === "screen" && curTab().key === p.key) showScreen(p.key); return; }
       p.stream.addTrack(e.track); const v = p.el.querySelector("video"); if (v.srcObject !== p.stream) v.srcObject = p.stream; v.play().catch(() => {}); };
     pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") toast("Video connection lost. Press Leave video, then join again.", true); };
@@ -452,7 +457,7 @@ async function avPull(p) {
   p.names ||= new Map(); // track name -> mid
   const want = p.av.tracks.map((t) => t.name), add = want.filter((n) => !p.names.has(n)), gone = [...p.names.keys()].filter((n) => !want.includes(n));
   p.pulled = true;
-  if (gone.length) { const mids = gone.map((n) => p.names.get(n)).filter(Boolean); gone.forEach((n) => { AV.byMid.delete(p.names.get(n)); p.names.delete(n); if (/-screen$/.test(n)) p.screen = null; });
+  if (gone.length) { const mids = gone.map((n) => p.names.get(n)).filter(Boolean); gone.forEach((n) => { AV.byMid.delete(p.names.get(n)); p.names.delete(n); if (/-screen$/.test(n)) p.screen = null; if (/-saudio$/.test(n) && p.sa) { p.sa.remove(); p.sa = null; } });
     if (mids.length) { const r = await avApi("close", { sessionId: AV.sid, token: AV.token, mids }); await avRenego(r); } }
   if (!add.length) return;
   add.forEach((n) => p.names.set(n, ""));
@@ -476,7 +481,7 @@ function avPeer(m) {
 }
 function avGone(key) {
   const p = AV.peers.get(key); if (!p) return;
-  AV.peers.delete(key); p.el.remove(); screenTab(key, "", false); p.mids.forEach((mid) => AV.byMid.delete(mid));
+  AV.peers.delete(key); p.el.remove(); if (p.sa) p.sa.remove(); screenTab(key, "", false); p.mids.forEach((mid) => AV.byMid.delete(mid));
   if (AV.on && p.mids.length) avQueue(async () => {
     const r = await avApi("close", { sessionId: AV.sid, token: AV.token, mids: p.mids });
     if (r.requiresImmediateRenegotiation && r.sessionDescription) { await AV.pc.setRemoteDescription(r.sessionDescription); await AV.pc.setLocalDescription(await AV.pc.createAnswer());
@@ -602,6 +607,13 @@ document.addEventListener("visibilitychange", () => { if (chatVisible()) { CH.un
 $("#side").addEventListener("transitionend", badges);
 drawChat();
 
+$("#delpage").onclick = (e) => { const pg = B.board.currentPage(), c = curTab();
+  if ((B.pagesN || 1) <= 1) return toast("The board needs at least one page.", true);
+  if (c.k === "board" && tabLen(c) <= 1) return toast("This is the board's only page — close the tab instead.", true);
+  if (!delArm) { delArm = true; e.target.textContent = `Tap again to delete page ${pg + 1}`; setTimeout(() => { delArm = false; e.target.textContent = "🗑️ Delete page"; }, 3000); return; }
+  delArm = false; e.target.textContent = "🗑️ Delete page"; sendMsg({ t: "delpage", at: pg }); };
+let delArm = false;
+
 // ---------- Content tabs: boards, PDFs (page ranges of this board) and Google Slides; students see the teacher's tab ----------
 const TB = { tabs: null, tab: "", tp: 0 };
 const tabList = () => TB.tabs && TB.tabs.length ? TB.tabs : [{ id: "b1", k: "board", title: "Board-1", pg: 0, n: 0 }];
@@ -653,24 +665,29 @@ function showScreen(key) {
 }
 async function shareStart() {
   if (!AV.on) return toast("Join video first, then share your screen.", true);
-  let track;
-  try { track = (await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 20 } }, audio: false })).getVideoTracks()[0]; } catch (e) { return; }
+  let track, sound;
+  try { const ds = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 20 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: "include" });
+    track = ds.getVideoTracks()[0]; sound = ds.getAudioTracks()[0] || null; } catch (e) { return; } // sound: only if "Share audio" was ticked in the browser's picker
   track.contentHint = "detail";
   try {
     const tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ maxBitrate: 1500000, priority: "medium" }] });
+    const ta = sound ? AV.pc.addTransceiver(sound, { direction: "sendonly", sendEncodings: [{ maxBitrate: 96000 }] }) : null;
     await AV.pc.setLocalDescription(await AV.pc.createOffer());
-    const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp, tracks: [{ location: "local", mid: tr.mid, trackName: AV.key + "-screen" }] });
+    const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp,
+      tracks: [{ location: "local", mid: tr.mid, trackName: AV.key + "-screen" }].concat(ta ? [{ location: "local", mid: ta.mid, trackName: AV.key + "-saudio" }] : []) });
     await AV.pc.setRemoteDescription(r.sessionDescription);
-    AV.screen = { track, tr }; track.onended = shareStop;
+    AV.screen = { track, tr, sound, ta }; track.onended = shareStop;
+    if (sound) toast("Sharing screen with sound.");
     $("#avscreen").setAttribute("aria-pressed", "true"); avAnnounce();
     if (B.me.teacher) screenTab(AV.key, "My screen", true);
   } catch (e) { track.stop(); toast("Could not share the screen.", true); }
 }
 async function shareStop() {
-  const sc = AV.screen; if (!sc) return; AV.screen = null; sc.track.stop();
+  const sc = AV.screen; if (!sc) return; AV.screen = null; sc.track.stop(); if (sc.sound) sc.sound.stop();
   $("#avscreen").setAttribute("aria-pressed", "false"); avAnnounce();
   if (B.me && B.me.teacher) screenTab(AV.key, "", false);
-  if (AV.on) avQueue(async () => { try { sc.tr.sender.replaceTrack(null); sc.tr.direction = "inactive"; await avApi("close", { sessionId: AV.sid, token: AV.token, mids: [sc.tr.mid] }); } catch (e) {} });
+  if (AV.on) avQueue(async () => { try { [sc.tr, sc.ta].forEach((t) => { if (t) { t.sender.replaceTrack(null); t.direction = "inactive"; } });
+    await avApi("close", { sessionId: AV.sid, token: AV.token, mids: [sc.tr.mid].concat(sc.ta ? [sc.ta.mid] : []) }); } catch (e) {} });
 }
 // Teacher's page keeps a Screen tab for each share (students' too) and opens it.
 const pendingScr = new Set();
