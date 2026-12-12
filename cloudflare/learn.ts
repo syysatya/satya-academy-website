@@ -21,13 +21,13 @@ async function lessonFor(db: D1Database, user: User, lessonId: number): Promise<
   if (user.role === "admin")
     return await db.prepare(`SELECT ${cols} FROM lessons l JOIN courses c ON c.id=l.course_id WHERE l.id=?`).bind(lessonId).first<Row>();
   return await db.prepare(`SELECT ${cols} FROM lessons l JOIN courses c ON c.id=l.course_id AND c.published=1
-    JOIN enrollments e ON e.course_id=l.course_id AND e.user_id=? WHERE l.id=? AND l.published=1`).bind(user.id, lessonId).first<Row>();
+    WHERE l.id=?2 AND l.published=1 AND (c.visibility='public' OR EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id=c.id AND e.user_id=?1))`).bind(user.id, lessonId).first<Row>();
 }
 async function courseFor(db: D1Database, user: User, courseId: number): Promise<Row | null> {
   if (user.role === "admin")
     return await db.prepare("SELECT id,title,description,grade,published FROM courses WHERE id=?").bind(courseId).first<Row>();
   return await db.prepare(`SELECT c.id,c.title,c.description,c.grade,c.published FROM courses c
-    JOIN enrollments e ON e.course_id=c.id AND e.user_id=? WHERE c.id=? AND c.published=1`).bind(user.id, courseId).first<Row>();
+    WHERE c.id=?2 AND c.published=1 AND (c.visibility='public' OR EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id=c.id AND e.user_id=?1))`).bind(user.id, courseId).first<Row>();
 }
 function parseChoices(raw: unknown): string[] {
   try { const v = JSON.parse(String(raw || "[]")); return Array.isArray(v) ? v.map(String) : []; } catch { return []; }
@@ -41,7 +41,10 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
   }
-  const user = await currentUser(request, env);
+  // Public courses can be read without logging in (GET only); saving quiz results still needs a login.
+  if (method === "GET" && p === "/api/learn/public")
+    return json({ courses: (await env.DB.prepare("SELECT id,title,description,grade FROM courses WHERE published=1 AND visibility='public' AND archived_at='' ORDER BY title COLLATE NOCASE").all()).results });
+  const user = (await currentUser(request, env)) || (method === "GET" ? ({ id: 0, username: "", display_name: "Guest", role: "student", must_change_password: 0 } as User) : null);
   if (!user) return fail("Please log in.", 401, "login_required");
   if (user.must_change_password === 1) return fail("Please set a new password first.", 403, "must_change_password");
   const db = env.DB, admin = user.role === "admin";
