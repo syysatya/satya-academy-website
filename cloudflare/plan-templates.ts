@@ -1,7 +1,9 @@
 // Course plans (templates) and the student's own "My course plan" page.
 //   GET  /api/teach/plans               { courses: [{ id, title, units: [{ id, title }] }], plans: [...] }
 //   POST /api/teach/plans               { id?, courseId, name, units: [{ unitId, weeks }], extras: [{ title, weeks }] }
-//   POST /api/teach/plans/<id>/delete   (the author or the admin)
+//   POST /api/teach/plans/<id>/delete   { reason? } admin: deletes. Author: deletes a plan no student uses; a plan in use
+//                                       gets a delete request for the admin instead (email to the admin)
+//   POST /api/teach/plans/<id>/keep     admin rejects a delete request, or the author withdraws it
 //   POST /api/teach/plans/import        { courseId | newCourse: { title, grade }, name, units: [{ title, weeks, topics: [title] }], dryRun? }
 //                                       admin: adds missing units and topics to the course, then saves the plan (dryRun: counts only)
 //                                       teacher: only reuses the course's units and topics; new units become the plan's own topics,
@@ -10,12 +12,13 @@
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
 import { currentTeacher } from "./teachers";
+import { teacherAlert } from "./notify";
 
 type Row = Record<string, unknown>;
 
 export async function handlePlanTemplates(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const mt = p.match(/^\/api\/teach\/plans(?:\/(\d+)\/delete|\/(import))?$/);
+  const mt = p.match(/^\/api\/teach\/plans(?:\/(\d+)\/(delete|keep)|\/(import))?$/);
   if (!mt && p !== "/api/student/plan") return null;
   if (method !== "GET") {
     const origin = request.headers.get("Origin");
@@ -30,29 +33,58 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
     const t = await currentTeacher(request, env);
     if (!t) return fail("Please log in.", 401, "login_required");
     const db = env.DB;
-    if (mt![2]) {
+    if (mt![3]) {
       if (method !== "POST") return fail("Not found.", 404);
       return await importPlan(db, t, await readJson(request));
     }
     if (mt![1]) {
       if (method !== "POST") return fail("Not found.", 404);
-      const row = await db.prepare("SELECT created_by FROM course_plan_templates WHERE id = ?").bind(Number(mt![1])).first<{ created_by: number | null }>();
+      const pid = Number(mt![1]);
+      const row = await db.prepare("SELECT p.name, p.created_by, p.delete_requested_at, c.title AS course FROM course_plan_templates p JOIN courses c ON c.id = p.course_id WHERE p.id = ?")
+        .bind(pid).first<{ name: string; created_by: number | null; delete_requested_at: string; course: string }>();
       if (!row) return fail("Plan not found.", 404);
-      if (!t.isAdmin && row.created_by !== t.id) return fail("Only the plan's author or the admin can delete it.", 403);
-      await db.prepare("DELETE FROM course_plan_templates WHERE id = ?").bind(Number(mt![1])).run();
-      return json({ ok: true });
+      const own = row.created_by === t.id;
+      if (mt![2] === "keep") { // reject or withdraw a delete request
+        if (!t.isAdmin && !own) return fail("Only the plan's author or the admin can do this.", 403);
+        await db.prepare("UPDATE course_plan_templates SET delete_requested_by = NULL, delete_requested_at = '', delete_reason = '' WHERE id = ?").bind(pid).run();
+        return json({ ok: true });
+      }
+      if (!t.isAdmin && !own) return fail("Only the plan's author or the admin can delete it.", 403);
+      const used = Number((await db.prepare("SELECT COUNT(*) AS n FROM student_plans WHERE template_id = ?").bind(pid).first<{ n: number }>())?.n || 0);
+      if (t.isAdmin || !used) {
+        await db.batch([
+          db.prepare("UPDATE student_plans SET template_id = NULL WHERE template_id = ?").bind(pid),
+          db.prepare("DELETE FROM course_plan_templates WHERE id = ?").bind(pid),
+        ]);
+        return json({ ok: true, deleted: true });
+      }
+      // In use: the author asks the admin. Students' own plans never change either way.
+      if (row.delete_requested_at) return json({ ok: true, requested: true });
+      const reason = text((await readJson(request)).reason, 300);
+      await db.prepare("UPDATE course_plan_templates SET delete_requested_by = ?, delete_requested_at = datetime('now'), delete_reason = ? WHERE id = ?").bind(t.id, reason, pid).run();
+      await teacherAlert(env, `Course plan delete request: ${row.name}`, [
+        `${t.display_name} asked to delete the course plan "${row.name}" (${row.course}).`,
+        `${used} student plan(s) were started from it; they will not change.`,
+        reason ? `Reason: ${reason}` : "",
+        "Approve or keep it in Admin → Course plans: https://satyaacademy.org/teacher",
+      ]);
+      return json({ ok: true, requested: true });
     }
     if (method === "GET") {
-      const [courses, units, plans] = await Promise.all([
+      const [courses, units, plans, usage] = await Promise.all([
         db.prepare("SELECT id, title FROM courses ORDER BY title").all<Row>(),
         db.prepare("SELECT id, course_id AS courseId, title FROM course_units ORDER BY course_id, position, id").all<Row>(),
-        db.prepare(`SELECT p.id, p.course_id AS courseId, p.name, p.units, p.extras, p.created_by AS createdBy, COALESCE(t.display_name, '') AS author, p.updated_at AS updatedAt
-          FROM course_plan_templates p LEFT JOIN teachers t ON t.id = p.created_by ORDER BY p.name`).all<Row>(),
+        db.prepare(`SELECT p.id, p.course_id AS courseId, p.name, p.units, p.extras, p.created_by AS createdBy, COALESCE(t.display_name, '') AS author, p.updated_at AS updatedAt,
+          p.delete_requested_at AS deleteRequestedAt, p.delete_reason AS deleteReason, COALESCE(r.display_name, '') AS deleteRequestedBy
+          FROM course_plan_templates p LEFT JOIN teachers t ON t.id = p.created_by LEFT JOIN teachers r ON r.id = p.delete_requested_by ORDER BY p.name`).all<Row>(),
+        db.prepare("SELECT template_id AS id, COUNT(*) AS n FROM student_plans WHERE template_id IS NOT NULL GROUP BY template_id").all<Row>(),
       ]);
+      const usedBy = new Map(usage.results.map((u) => [Number(u.id), Number(u.n)]));
       return json({
         me: t.id, isAdmin: t.isAdmin,
         courses: courses.results.map((c) => ({ ...c, units: units.results.filter((u) => u.courseId === c.id).map((u) => ({ id: u.id, title: u.title })) })),
-        plans: plans.results.map((x) => ({ ...x, units: JSON.parse(String(x.units)), extras: JSON.parse(String(x.extras)), canEdit: t.isAdmin || x.createdBy === t.id })),
+        plans: plans.results.map((x) => ({ ...x, units: JSON.parse(String(x.units)), extras: JSON.parse(String(x.extras)), canEdit: t.isAdmin || x.createdBy === t.id,
+          usedBy: usedBy.get(Number(x.id)) || 0, deleteNeedsApproval: !t.isAdmin && (usedBy.get(Number(x.id)) || 0) > 0 })),
       });
     }
     if (method !== "POST") return fail("Not found.", 404);
