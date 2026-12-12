@@ -55,3 +55,13 @@ test("tabs are cleaned: ids, page ranges, Google Slides links only", async () =>
   assert.deepEqual(t.map((x) => [x.id, x.pg]), [["b1", 0], ["t2", 0], ["t4", 0]]);
   assert.equal(t[2].url, "https://docs.google.com/presentation/d/abcDEF123456");
 });
+
+test("annotation strokes: 0..1 points, clear-all only for the teacher", async () => {
+  const { annMessage } = await import("../cloudflare/board-logic.ts");
+  const stu = { id: 2, name: "A", teacher: false, writable: true };
+  const a = annMessage(JSON.stringify({ t: "ann", layer: "t1:0", st: { id: "a1", c: "#d62828", w: 3, p: [0.1, 0.2, 0.33333, 0.4] } }), stu);
+  assert.equal(a.st.by, 2); assert.equal(a.st.p[2], 0.3333);
+  assert.equal(annMessage(JSON.stringify({ t: "ann", layer: "t1", st: { id: "a1", c: "#d62828", p: [5, 5] } }), stu), null);
+  assert.equal(annMessage('{"t":"annclear","layer":"t1","all":true}', stu).clear, "mine");
+  assert.equal(annMessage('{"t":"annclear","layer":"t1","all":true}', { ...stu, teacher: true }).clear, "all");
+});

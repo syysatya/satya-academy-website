@@ -10,7 +10,7 @@ export const PAPERS = ["grid", "lines", "blank"] as const;
 export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 300, pages: 60, ids: 500, message: 256 * 1024 };
 
 export interface BoardMeta { paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number }
-export interface Tab { id: string; k: "board" | "pdf" | "slides"; title: string; pg: number; n: number; url?: string }
+export interface Tab { id: string; k: "board" | "pdf" | "slides" | "screen"; title: string; pg: number; n: number; url?: string; key?: string }
 export interface View { cx: number; ty: number; z: number }
 export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string; r?: number }
 export interface BoardTag { id: number; name: string; teacher: boolean; writable: boolean }
@@ -180,11 +180,27 @@ export function cleanTabs(raw: unknown[], pages: number): Tab[] {
   const out: Tab[] = [];
   for (const r of raw.slice(0, 30) as Record<string, unknown>[]) {
     if (!r || typeof r.id !== "string" || !/^[a-z0-9]{1,20}$/.test(r.id) || out.some((x) => x.id === r.id)) continue;
-    const k = r.k === "pdf" || r.k === "slides" ? r.k : "board";
+    const k = r.k === "pdf" || r.k === "slides" || r.k === "screen" ? r.k : "board";
     const t: Tab = { id: r.id, k, title: typeof r.title === "string" ? r.title.trim().slice(0, 60) || "Tab" : "Tab",
       pg: num(r.pg, 0, Math.max(0, pages - 1)) ? Math.round(r.pg as number) : 0, n: num(r.n, 0, 500) ? Math.round(r.n as number) : 0 };
+    if (k === "screen") { if (typeof r.key !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(r.key)) continue; t.key = r.key; }
     if (k === "slides") { if (typeof r.url !== "string" || !SLIDES.test(r.url)) continue; t.url = r.url; }
     out.push(t);
   }
   return out;
+}
+
+// Annotation layer over Slides and screen shares: strokes in 0..1 of the shown picture, kept per layer (tab id, or tab:slide).
+export interface Ann { id: string; by: number; c: string; w: number; p: number[] }
+export function annMessage(raw: string, tag: BoardTag): { layer: string; st?: Ann; clear?: "mine" | "all" } | null {
+  if (raw.length > 64000) return null;
+  let m: Record<string, unknown>;
+  try { m = JSON.parse(raw); } catch { return null; }
+  if (typeof m.layer !== "string" || !/^[a-z0-9:]{1,40}$/.test(m.layer)) return null;
+  if (m.t === "annclear") return { layer: m.layer, clear: m.all === true && tag.teacher ? "all" : "mine" };
+  const st = m.st as Record<string, unknown> | undefined;
+  if (m.t !== "ann" || !st || typeof st.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(st.id) || typeof st.c !== "string" || !/^#[0-9a-fA-F]{6}$/.test(st.c)) return null;
+  const p = st.p;
+  if (!Array.isArray(p) || p.length < 2 || p.length > 4000 || p.length % 2 || !p.every((x) => num(x, -0.05, 1.05))) return null;
+  return { layer: m.layer, st: { id: st.id, by: tag.id, c: st.c, w: num(st.w, 1, 40) ? (st.w as number) : 3, p: (p as number[]).map((x) => Math.round(x * 10000) / 10000) } };
 }

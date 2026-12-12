@@ -41,7 +41,13 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .cb-menu{position:absolute;z-index:40;top:2.6rem;left:.5rem;min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.3);padding:.3rem}
 .cb-menu[hidden]{display:none}.cb-menu button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:.5rem .7rem;border-radius:8px;cursor:pointer}
 .cb-menu button:hover{background:var(--surface2)}
-#slides{flex:1;min-height:0;border:0;width:100%;background:#000}#slides[hidden]{display:none}
+#stagewrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#111;position:relative}#stagewrap[hidden]{display:none}
+#stage{position:relative}#stage iframe,#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;border:0}
+#stage video{object-fit:contain;background:#000}#stage [hidden]{display:none}
+#ann{touch-action:none;cursor:crosshair}#ann.off{pointer-events:none;cursor:default}
+.ann-tools{position:absolute;z-index:31;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.3rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.35rem}
+.ann-tools button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);cursor:pointer;font-size:.95rem;padding:0}
+.ann-tools button[aria-pressed="true"]{outline:2px solid var(--btn)}
 .cb-pnav{position:absolute;z-index:30;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:.4rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.25rem .5rem;box-shadow:0 6px 18px rgba(0,0,0,.2);font-size:.9rem}
 .cb-pnav[hidden]{display:none}
 .cb-tabs{display:flex;gap:.3rem;align-items:center;border-bottom:1px solid var(--line);padding-bottom:.35rem}
@@ -102,7 +108,11 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
     <button type="button" data-add="board">🖊️ Board <span class="muted">— a new blank board</span></button>
     <button type="button" data-add="pdf">📄 PDF / PPT <span class="muted">— PPT: save as PDF first</span></button>
     <button type="button" data-add="slides">🟨 Google Slides link</button></div>
-  <div id="board"></div><iframe id="slides" hidden allowfullscreen title="Slides"></iframe>
+  <div id="board"></div><div id="stagewrap" hidden><div id="stage"><iframe id="slides" allowfullscreen title="Slides"></iframe><video id="screenvid" autoplay playsinline muted></video><canvas id="ann"></canvas></div>
+    <div class="ann-tools" id="anntools"><button type="button" id="annpen" aria-pressed="true" title="Draw on top (off: use the slides/page underneath)">✏️</button>
+      <button type="button" data-ac="#d62828" aria-pressed="true" style="color:#d62828" title="Red">●</button><button type="button" data-ac="#1f4fd1" style="color:#1f4fd1" title="Blue">●</button>
+      <button type="button" data-ac="#1a8a3a" style="color:#1a8a3a" title="Green">●</button><button type="button" data-ac="#f5c400" style="color:#f5c400" title="Yellow">●</button>
+      <button type="button" id="annundo" title="Remove my drawing on this page">🧽</button><button type="button" id="annall" hidden title="Clear everyone's drawing on this page">🗑️</button></div></div>
   <div class="cb-pnav" id="pnav" hidden><button class="btn secondary small" type="button" id="pprev" aria-label="Previous">←</button><span id="plabel"></span><button class="btn secondary small" type="button" id="pnext" aria-label="Next">→</button></div>
 </div>
 <aside class="cb-side" id="side" aria-label="Class video">
@@ -113,6 +123,7 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
     <button class="btn secondary small" type="button" id="avmic" aria-pressed="true" title="Microphone">🎙️ Mic</button>
     <button class="btn secondary small" type="button" id="avcam" aria-pressed="true" title="Camera">📷 Camera</button>
     <button class="btn secondary small cb-toggle" type="button" id="avns" aria-pressed="true" title="Strong noise filter (AI): removes fans, traffic, typing and background voices">🎧 Noise filter</button>
+    <button class="btn secondary small cb-toggle" type="button" id="avscreen" aria-pressed="false" title="Share your screen, a window or a tab">🖥️ Share screen</button>
     <button class="btn secondary small" type="button" id="avleave" title="Leave video (the board stays open)">Leave video</button></div>
   <div class="cb-tabs" role="tablist">
     <button class="tab" type="button" role="tab" id="tabchat" aria-selected="true">💬 Chat<span class="cb-badge" id="chatbadge"></span></button>
@@ -310,9 +321,11 @@ function connect() {
       case "strokes": B.buf.push(...m.strokes); break;
       case "ready":
         B.board.load(B.buf, B.meta.pages, B.meta.paper); B.buf = []; B.ready = true;
-        $("#state").textContent = "Live"; applyAccess(); avAnnounce(); drawTabs(true);
+        $("#state").textContent = "Live"; applyAccess(); avAnnounce(); $("#annall").hidden = !B.me.teacher; ANN.layer = ""; drawTabs(true);
         if (B.follow && !B.me.teacher && B.meta.view) B.board.setView(B.meta.view);
         break;
+      case "ann": if (m.layer === ANN.layer) { ANN.list.push(m.st); annDraw(); } break;
+      case "annset": if (m.layer === ANN.layer) { ANN.list = m.list; annDraw(); } break;
       case "tabs": TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; drawTabs(true); break;
       case "add": case "del": case "pages": case "paper": case "live": case "laser": B.board.remote(m); if (m.t === "pages") { B.pagesN = m.pages; drawTabs(false); } break;
       case "lock": B.locked = m.on; applyAccess(); break;
@@ -343,7 +356,7 @@ const avApi = (op, body) => api(`/api/classboard/${SID}/av`, { json: { op, ...bo
 const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
 function avAnnounce() {
   if (!AV.on) return;
-  sendMsg({ t: "av", key: AV.key, sid: AV.sid, mic: AV.mic, cam: AV.cam, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })) });
+  sendMsg({ t: "av", key: AV.key, sid: AV.sid, mic: AV.mic, cam: AV.cam, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.key + "-screen", kind: "video" }] : []) });
 }
 function avTile(key, name, me) {
   let el = document.getElementById("av-" + key);
@@ -374,7 +387,8 @@ async function avStart() {
     const s = await avApi("new", {});
     AV.sid = s.sessionId; AV.token = s.token; AV.key = "k" + Math.random().toString(36).slice(2, 12);
     const pc = AV.pc = new RTCPeerConnection({ iceServers: s.iceServers, bundlePolicy: "max-bundle" });
-    pc.ontrack = (e) => { const key = AV.byMid.get(e.transceiver.mid), p = AV.peers.get(key); if (!p) return;
+    pc.ontrack = (e) => { const info = AV.byMid.get(e.transceiver.mid) || {}, p = AV.peers.get(info.key); if (!p) return;
+      if (/-screen$/.test(info.name || "")) { p.screen = new MediaStream([e.track]); if (curTab().k === "screen" && curTab().key === p.key) showScreen(p.key); return; }
       p.stream.addTrack(e.track); const v = p.el.querySelector("video"); if (v.srcObject !== p.stream) v.srcObject = p.stream; v.play().catch(() => {}); };
     pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") toast("Video connection lost. Press Leave video, then join again.", true); };
     const trs = AV.local.getTracks().map((t) => pc.addTransceiver(t, { direction: "sendonly",
@@ -392,26 +406,35 @@ async function avStart() {
   } catch (e) { toast(e.message || "Could not start video.", true); avLeave(); }
 }
 async function avPull(p) {
-  if (!AV.on || p.pulled || !AV.peers.has(p.key)) return;
+  if (!AV.on || !AV.peers.has(p.key)) return;
+  p.names ||= new Map(); // track name -> mid
+  const want = p.av.tracks.map((t) => t.name), add = want.filter((n) => !p.names.has(n)), gone = [...p.names.keys()].filter((n) => !want.includes(n));
   p.pulled = true;
-  const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, tracks: p.av.tracks.map((t) => ({ location: "remote", sessionId: p.av.sid, trackName: t.name })) });
-  p.mids = (r.tracks || []).filter((t) => t.mid).map((t) => t.mid);
-  p.mids.forEach((mid) => AV.byMid.set(mid, p.key));
-  if (r.requiresImmediateRenegotiation) {
-    await AV.pc.setRemoteDescription(r.sessionDescription);
-    await AV.pc.setLocalDescription(await AV.pc.createAnswer());
-    await avApi("renegotiate", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp });
-  }
+  if (gone.length) { const mids = gone.map((n) => p.names.get(n)).filter(Boolean); gone.forEach((n) => { AV.byMid.delete(p.names.get(n)); p.names.delete(n); if (/-screen$/.test(n)) p.screen = null; });
+    if (mids.length) { const r = await avApi("close", { sessionId: AV.sid, token: AV.token, mids }); await avRenego(r); } }
+  if (!add.length) return;
+  add.forEach((n) => p.names.set(n, ""));
+  const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, tracks: add.map((n) => ({ location: "remote", sessionId: p.av.sid, trackName: n })) });
+  (r.tracks || []).forEach((t) => { if (t.mid) { p.names.set(t.trackName, t.mid); AV.byMid.set(t.mid, { key: p.key, name: t.trackName }); } });
+  p.mids = [...p.names.values()].filter(Boolean);
+  await avRenego(r);
+}
+async function avRenego(r) {
+  if (!r || !r.requiresImmediateRenegotiation || !r.sessionDescription) return;
+  await AV.pc.setRemoteDescription(r.sessionDescription);
+  await AV.pc.setLocalDescription(await AV.pc.createAnswer());
+  await avApi("renegotiate", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp });
 }
 function avPeer(m) {
   const key = m.av.key; let p = AV.peers.get(key);
   if (!p) { p = { key, stream: new MediaStream(), el: avTile(key, m.name), pulled: false, mids: [] }; AV.peers.set(key, p); }
   p.av = m.av; p.name = m.name; avState(p.el, m.av.mic, m.av.cam, (m.teacher ? "👩‍🏫 " : "") + m.name);
-  if (AV.on && !p.pulled) avQueue(() => avPull(p));
+  if (AV.on) avQueue(() => avPull(p));
+  screenTab(key, m.name + "'s screen", m.av.tracks.some((t) => /-screen$/.test(t.name)));
 }
 function avGone(key) {
   const p = AV.peers.get(key); if (!p) return;
-  AV.peers.delete(key); p.el.remove(); p.mids.forEach((mid) => AV.byMid.delete(mid));
+  AV.peers.delete(key); p.el.remove(); screenTab(key, "", false); p.mids.forEach((mid) => AV.byMid.delete(mid));
   if (AV.on && p.mids.length) avQueue(async () => {
     const r = await avApi("close", { sessionId: AV.sid, token: AV.token, mids: p.mids });
     if (r.requiresImmediateRenegotiation && r.sessionDescription) { await AV.pc.setRemoteDescription(r.sessionDescription); await AV.pc.setLocalDescription(await AV.pc.createAnswer());
@@ -424,12 +447,13 @@ function avToggles() {
   const me = document.getElementById("av-me"); if (me) avState(me, AV.mic, AV.cam, "You");
 }
 function avLeave() {
+  if (AV.screen) shareStop();
   if (AV.on) sendMsg({ t: "av", off: true });
   AV.on = false; if (AV.pc) AV.pc.close(); AV.pc = null;
   if (AV.local) AV.local.getTracks().forEach((t) => t.stop()); AV.local = null;
   if (AV.raw) AV.raw.stop(); AV.raw = null; if (AV.ctx) AV.ctx.close().catch(() => {}); AV.ctx = null;
   const me = document.getElementById("av-me"); if (me) me.remove();
-  for (const p of AV.peers.values()) { p.pulled = false; p.mids = []; p.stream = new MediaStream(); p.el.querySelector("video").srcObject = null; }
+  for (const p of AV.peers.values()) { p.pulled = false; p.mids = []; p.names = null; p.screen = null; p.stream = new MediaStream(); p.el.querySelector("video").srcObject = null; }
   AV.byMid.clear(); $("#avjoin").hidden = false; $("#avbar").hidden = true; $("#avstart").disabled = false;
 }
 // Mic settings: one voice channel at 48 kHz with the browser's own echo, noise and level control (voiceIsolation where supported).
@@ -553,9 +577,13 @@ function drawTabs(go) {
     if (T && b.dataset.tab !== TB.tab) sendTabs(tabList(), b.dataset.tab, 0);
   });
   if ($("#addtab")) $("#addtab").onclick = () => { $("#addmenu").hidden = !$("#addmenu").hidden; };
-  const slides = cur.k === "slides", n = tabLen(cur);
-  $("#slides").hidden = !slides; $("#board").style.display = slides ? "none" : "";
+  const slides = cur.k === "slides", scr = cur.k === "screen", stage = slides || scr, n = tabLen(cur);
+  $("#stagewrap").hidden = !stage; $("#board").style.display = stage ? "none" : "";
+  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr;
   if (slides) { const src = cur.url + "/embed?start=false&loop=false&rm=minimal&slide=" + (TB.tp + 1); if ($("#slides").src !== src) $("#slides").src = src; }
+  if (scr) showScreen(cur.key);
+  annLayer(stage ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
+  if (stage) fitStage();
   else if (go && B.board) B.board.scrollToPage(Math.max(0, cur.pg + Math.min(TB.tp, Math.max(0, n - 1))));
   $("#pnav").hidden = !(slides || cur.k === "pdf");
   $("#plabel").textContent = slides ? `Slide ${TB.tp + 1}` : `${Math.min(TB.tp + 1, n)} of ${n}`;
@@ -574,6 +602,78 @@ $("#addmenu").onclick = (e) => {
 };
 document.addEventListener("keydown", (e) => { if (!B.me || !B.me.teacher || $("#pnav").hidden || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === "PageDown") tabPage(1); else if (e.key === "PageUp") tabPage(-1); });
+
+// ---------- Screen share (pushed through the class video session) ----------
+function showScreen(key) {
+  const v = $("#screenvid"), src = key === AV.key && AV.screen ? new MediaStream([AV.screen.track]) : (AV.peers.get(key) || {}).screen || null;
+  if (src && v.srcObject && v.srcObject.getTracks()[0] === src.getTracks()[0]) return;
+  v.srcObject = src; if (src) v.play().catch(() => {});
+}
+async function shareStart() {
+  if (!AV.on) return toast("Join video first, then share your screen.", true);
+  let track;
+  try { track = (await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 20 } }, audio: false })).getVideoTracks()[0]; } catch (e) { return; }
+  track.contentHint = "detail";
+  try {
+    const tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ maxBitrate: 1500000, priority: "medium" }] });
+    await AV.pc.setLocalDescription(await AV.pc.createOffer());
+    const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp, tracks: [{ location: "local", mid: tr.mid, trackName: AV.key + "-screen" }] });
+    await AV.pc.setRemoteDescription(r.sessionDescription);
+    AV.screen = { track, tr }; track.onended = shareStop;
+    $("#avscreen").setAttribute("aria-pressed", "true"); avAnnounce();
+    if (B.me.teacher) screenTab(AV.key, "My screen", true);
+  } catch (e) { track.stop(); toast("Could not share the screen.", true); }
+}
+async function shareStop() {
+  const sc = AV.screen; if (!sc) return; AV.screen = null; sc.track.stop();
+  $("#avscreen").setAttribute("aria-pressed", "false"); avAnnounce();
+  if (B.me && B.me.teacher) screenTab(AV.key, "", false);
+  if (AV.on) avQueue(async () => { try { sc.tr.sender.replaceTrack(null); sc.tr.direction = "inactive"; await avApi("close", { sessionId: AV.sid, token: AV.token, mids: [sc.tr.mid] }); } catch (e) {} });
+}
+// Teacher's page keeps a Screen tab for each share (students' too) and opens it.
+const pendingScr = new Set();
+function screenTab(key, title, on) {
+  if (!B.me || !B.me.teacher) return;
+  const has = tabList().find((t) => t.k === "screen" && t.key === key);
+  if (on && !has && !pendingScr.has(key)) { pendingScr.add(key); setTimeout(() => pendingScr.delete(key), 4000); tabsAdd({ k: "screen", title: title.slice(0, 40), pg: 0, n: 0, key }); }
+  if (!on && has) { const L = tabList().filter((t) => t !== has); sendTabs(L.length ? L : [{ id: "b1", k: "board", title: "Board-1", pg: 0, n: 0 }], TB.tab === has.id ? (L[0] || { id: "b1" }).id : TB.tab, TB.tp); }
+}
+$("#avscreen").onclick = () => AV.screen ? shareStop() : shareStart();
+
+// ---------- Drawing layer over Slides and screen shares (shared both ways) ----------
+const ANN = { layer: "", list: [], color: "#d62828", on: true, cur: null };
+function fitStage() {
+  const w = $("#stagewrap"), cur = curTab(), v = $("#screenvid");
+  const ar = cur.k === "screen" && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9;
+  const W = w.clientWidth - 8, H = w.clientHeight - 8, width = Math.min(W, H * ar), st = $("#stage");
+  st.style.width = width + "px"; st.style.height = width / ar + "px";
+  const c = $("#ann"), dpr = window.devicePixelRatio || 1; c.width = Math.round(width * dpr); c.height = Math.round(width / ar * dpr); annDraw();
+}
+function annLayer(layer) { if (layer === ANN.layer) return; ANN.layer = layer; ANN.list = []; annDraw(); if (layer) sendMsg({ t: "annget", layer }); }
+function annStroke(cx, st) {
+  const c = cx.canvas, p = st.p; if (p.length < 2) return;
+  cx.strokeStyle = st.c; cx.globalAlpha = st.c === "#f5c400" ? 0.45 : 1; cx.lineWidth = st.w * c.width / 1000 * (st.c === "#f5c400" ? 4 : 1);
+  cx.lineCap = cx.lineJoin = "round"; cx.beginPath(); cx.moveTo(p[0] * c.width, p[1] * c.height);
+  for (let i = 2; i < p.length; i += 2) cx.lineTo(p[i] * c.width, p[i + 1] * c.height);
+  if (p.length === 2) cx.lineTo(p[0] * c.width + 0.1, p[1] * c.height); cx.stroke(); cx.globalAlpha = 1;
+}
+function annDraw() { const cx = $("#ann").getContext("2d"); cx.clearRect(0, 0, cx.canvas.width, cx.canvas.height); ANN.list.forEach((st) => annStroke(cx, st)); if (ANN.cur) annStroke(cx, ANN.cur); }
+function annCanDraw() { return B.ready && B.me && (B.me.teacher || (B.me.writable && !B.locked)); }
+(function () {
+  const c = $("#ann"), pt = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  c.addEventListener("pointerdown", (e) => { if (!ANN.on || !annCanDraw()) return; c.setPointerCapture(e.pointerId);
+    ANN.cur = { id: "a" + Math.random().toString(36).slice(2, 12), c: ANN.color, w: 3, p: pt(e) }; annDraw(); });
+  c.addEventListener("pointermove", (e) => { if (!ANN.cur) return; const q = pt(e), p = ANN.cur.p;
+    if (Math.hypot(q[0] - p[p.length - 2], q[1] - p[p.length - 1]) > 0.002 && p.length < 3990) { p.push(q[0], q[1]); annDraw(); } });
+  const up = () => { if (!ANN.cur) return; const st = ANN.cur; ANN.cur = null;
+    st.p = st.p.map((x) => Math.round(x * 10000) / 10000); ANN.list.push({ ...st, by: B.me.id }); annDraw(); sendMsg({ t: "ann", layer: ANN.layer, st }); };
+  c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+})();
+$("#annpen").onclick = () => { ANN.on = !ANN.on; $("#annpen").setAttribute("aria-pressed", String(ANN.on)); $("#ann").classList.toggle("off", !ANN.on); };
+document.querySelectorAll("[data-ac]").forEach((b) => b.onclick = () => { ANN.color = b.dataset.ac; document.querySelectorAll("[data-ac]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (!ANN.on) $("#annpen").click(); });
+$("#annundo").onclick = () => ANN.layer && sendMsg({ t: "annclear", layer: ANN.layer });
+$("#annall").onclick = () => ANN.layer && confirm("Clear everyone's drawing on this page?") && sendMsg({ t: "annclear", layer: ANN.layer, all: true });
+$("#screenvid").addEventListener("resize", fitStage); window.addEventListener("resize", () => { if (!$("#stagewrap").hidden) fitStage(); });
 
 // Full screen: hides the browser bars and this page's header, leaving the board and its drawing tools.
 (function () {
