@@ -8,7 +8,7 @@ import type { Env } from "./worker";
 import { currentUser, fail, json, type User } from "./platform";
 import { currentTeacher } from "./teachers";
 import { liveAv } from "./live-av";
-import { avMessage, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
+import { avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
 const INIT_CHUNK = 400; // strokes per message when someone joins
@@ -121,6 +121,9 @@ export class ClassBoard extends DurableObject<Env> {
   private meta: BoardMeta | null = null;
   private strokes = new Map<string, Stroke>();
   private session = 0;
+  private chat: ChatMsg[] | null = null;
+  private sent = new Map<WebSocket, number[]>(); // recent chat times per connection (flood guard)
+  private async chatLog() { return this.chat ??= (await this.ctx.storage.get<ChatMsg[]>("chat")) ?? []; }
 
   private async load() {
     if (this.meta) return this.meta;
@@ -133,10 +136,16 @@ export class ClassBoard extends DurableObject<Env> {
   private sockets(except?: WebSocket) { return this.ctx.getWebSockets().filter((ws) => ws !== except && ws.readyState === WebSocket.OPEN); }
   private send(ws: WebSocket, msg: Record<string, unknown>) { try { ws.send(JSON.stringify(msg)); } catch { /* gone */ } }
   private people(except?: WebSocket) {
-    const seen = new Map<number, { id: number; name: string; teacher: boolean }>();
-    for (const ws of this.sockets(except)) { const t = ws.deserializeAttachment() as BoardTag | null; if (t) seen.set(t.id, { id: t.id, name: t.name, teacher: t.teacher }); }
+    const seen = new Map<number, { id: number; name: string; teacher: boolean; hand: boolean; av: boolean; mic: boolean; cam: boolean }>();
+    for (const ws of this.sockets(except)) {
+      const t = ws.deserializeAttachment() as (BoardTag & { av?: Row; hand?: boolean }) | null; if (!t) continue;
+      const p = seen.get(t.id) || { id: t.id, name: t.name, teacher: t.teacher, hand: false, av: false, mic: false, cam: false };
+      p.hand ||= !!t.hand; if (t.av) { p.av = true; p.mic ||= !!t.av.mic; p.cam ||= !!t.av.cam; }
+      seen.set(t.id, p);
+    }
     return [...seen.values()];
   }
+
   private deliver(out: Out[], sender?: WebSocket) {
     const all = this.sockets();
     for (const o of out) {
@@ -158,6 +167,7 @@ export class ClassBoard extends DurableObject<Env> {
     this.send(server, { t: "init", me: tag, paper: meta.paper, pages: meta.pages, locked: meta.locked, follow: meta.follow, view: meta.view, total: list.length, graph: meta.graph || null });
     for (let i = 0; i < list.length; i += INIT_CHUNK) this.send(server, { t: "strokes", strokes: list.slice(i, i + INIT_CHUNK) });
     this.send(server, { t: "ready" });
+    this.send(server, { t: "chatlog", msgs: await this.chatLog() });
     for (const ws of this.sockets(server)) { const a = ws.deserializeAttachment() as (BoardTag & { av?: Row }) | null; if (a?.av) this.send(server, { t: "av", id: a.id, name: a.name, teacher: a.teacher, av: a.av }); }
     this.deliver([{ to: "all", msg: { t: "people", people: this.people() } }]);
     return new Response(null, { status: 101, webSocket: client });
@@ -168,6 +178,26 @@ export class ClassBoard extends DurableObject<Env> {
     if (message === "ping") { this.send(ws, { t: "pong" }); return; }
     const tag = ws.deserializeAttachment() as BoardTag | null;
     if (!tag) return;
+    if (message.startsWith('{"t":"chat"')) {
+      const now = Date.now(), times = (this.sent.get(ws) || []).filter((x) => now - x < 10000);
+      if (times.length >= 8) { this.send(ws, { t: "error", message: "Slow down a little — too many messages." }); return; }
+      const c = chatMessage(message, tag, now);
+      if (!c) return;
+      if (typeof c === "string") { this.send(ws, { t: "error", message: c }); return; }
+      times.push(now); this.sent.set(ws, times);
+      const log = await this.chatLog(); log.push(c); if (log.length > CHAT_KEEP) log.splice(0, log.length - CHAT_KEEP);
+      await this.ctx.storage.put("chat", log);
+      this.deliver([{ to: "all", msg: { t: "chat", msg: c } }]);
+      return;
+    }
+    if (message.startsWith('{"t":"hand"')) { // raise / lower hand; the teacher can lower anyone's
+      let m: Row; try { m = JSON.parse(message); } catch { return; }
+      const on = m.on === true, who = Number(m.id) || tag.id;
+      if (who !== tag.id && (!tag.teacher || on)) return;
+      for (const s2 of this.sockets()) { const a = s2.deserializeAttachment() as (BoardTag & { hand?: boolean }) | null; if (a && a.id === who) s2.serializeAttachment({ ...a, hand: on }); }
+      this.deliver([{ to: "all", msg: { t: "hand", id: who, name: who === tag.id ? tag.name : "", on, by: tag.id } }, { to: "all", msg: { t: "people", people: this.people() } }]);
+      return;
+    }
     if (message.startsWith('{"t":"av')) { // who is on video: kept on this connection so people who join later see it
       const av = avMessage(message);
       if (!av) return;
@@ -175,6 +205,7 @@ export class ClassBoard extends DurableObject<Env> {
       ws.serializeAttachment({ ...tag, av: av.av });
       if (prev && prev.key !== av.av?.key) this.deliver([{ to: "others", msg: { t: "avgone", key: prev.key } }], ws);
       this.deliver([{ to: "others", msg: av.av ? { t: "av", id: tag.id, name: tag.name, teacher: tag.teacher, av: av.av } : { t: "avgone", key: prev?.key } }], ws);
+      this.deliver([{ to: "all", msg: { t: "people", people: this.people() } }]);
       return;
     }
     const meta = await this.load();
@@ -194,6 +225,7 @@ export class ClassBoard extends DurableObject<Env> {
     }
   }
   async webSocketClose(ws: WebSocket) {
+    this.sent.delete(ws);
     const a = ws.deserializeAttachment() as { av?: Row } | null;
     if (a?.av) this.deliver([{ to: "all", msg: { t: "avgone", key: a.av.key } }], ws);
     this.deliver([{ to: "all", msg: { t: "people", people: this.people(ws) } }]);

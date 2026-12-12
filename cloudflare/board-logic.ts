@@ -152,3 +152,17 @@ export function avMessage(raw: string): { av: Record<string, unknown> | null } |
   const tracks = (m.tracks as Record<string, unknown>[]).slice(0, 4).filter((t) => t && ok(t.name) && (t.kind === "audio" || t.kind === "video")).map((t) => ({ name: t.name, kind: t.kind }));
   return { av: { key: m.key, sid: m.sid, tracks, mic: m.mic !== false, cam: m.cam !== false, hand: m.hand === true } };
 }
+
+// Class chat: { t: "chat", text } -> a message everyone sees (and people who join later, up to CHAT_KEEP).
+export const CHAT_KEEP = 200;
+export interface ChatMsg { id: string; by: number; name: string; teacher: boolean; text: string; at: number }
+export function chatMessage(raw: string, tag: BoardTag, now = Date.now()): ChatMsg | string | null {
+  if (raw.length > 4000) return null;
+  let m: Record<string, unknown>;
+  try { m = JSON.parse(raw); } catch { return null; }
+  if (m.t !== "chat" || typeof m.text !== "string") return null;
+  if (!tag.teacher && !tag.writable) return "Chat is closed for this class now.";
+  const text = m.text.replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trim().slice(0, 500);
+  if (!text) return null;
+  return { id: now.toString(36) + Math.random().toString(36).slice(2, 6), by: tag.id, name: tag.name, teacher: tag.teacher, text, at: now };
+}
