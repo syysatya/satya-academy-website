@@ -132,11 +132,11 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
   <dialog class="qdlg" id="qdlg"><form method="dialog" id="qform">
     <h3 style="margin-top:0">Live question / poll</h3>
     <label>Search the question bank<input id="qsearch" placeholder="topic, course or words in the question"></label><div id="qres" style="max-height:180px;overflow:auto"></div>
-    <label>Question<textarea id="qstem" rows="3" required></textarea></label>
+    <label>Question<textarea id="qstem" rows="3"></textarea></label>
     <label>Choices (one per line)<textarea id="qchoices" rows="4" placeholder="A&#10;B&#10;C&#10;D"></textarea></label>
     <label>Correct answer<select id="qcorrect"><option value="">None — just a poll</option></select></label>
     <p style="margin:.6rem 0"><button class="btn secondary small" type="button" id="qsopen">📚 Run a saved quiz (several questions)…</button></p>
-    <div class="actions"><button class="btn" type="submit" value="go">Start</button><button class="btn secondary" type="submit" value="cancel">Cancel</button></div></form></dialog>
+    <div class="actions"><button class="btn" type="submit" value="go">Start</button><button class="btn secondary" type="button" id="qcancel">Cancel</button></div></form></dialog>
   <div class="qset" id="qset" hidden></div>
   <dialog class="qdlg" id="qsdlg"><h3 style="margin-top:0">Run a saved quiz</h3>
     <label>Quiz<select id="qslist"><option>Loading…</option></select></label>
@@ -735,6 +735,7 @@ function drawQ() {
 function qChoicesSync() { const L = $("#qchoices").value.split("\n").map((x) => x.trim()).filter(Boolean), v = $("#qcorrect").value;
   $("#qcorrect").innerHTML = '<option value="">None — just a poll</option>' + L.map((c, i) => `<option value="${i}">${"ABCDEFGH"[i]}. ${esc(c.slice(0, 40))}</option>`).join(""); $("#qcorrect").value = v; }
 $("#qbtn").onclick = () => { QZ.qid = 0; $("#qform").reset(); $("#qres").innerHTML = ""; qChoicesSync(); $("#qdlg").showModal(); };
+$("#qcancel").onclick = () => $("#qdlg").close("cancel");
 $("#qchoices").oninput = () => { QZ.qid = 0; qChoicesSync(); };
 $("#qstem").oninput = () => { QZ.qid = 0; };
 let qT; $("#qsearch").oninput = () => { clearTimeout(qT); qT = setTimeout(async () => {
