@@ -9,7 +9,8 @@ export const MAX_INSERT_PAGES = 40;
 export const PAPERS = ["grid", "lines", "blank"] as const;
 export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 300, pages: 60, ids: 500, message: 256 * 1024 };
 
-export interface BoardMeta { paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string }
+export interface BoardMeta { paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number }
+export interface Tab { id: string; k: "board" | "pdf" | "slides"; title: string; pg: number; n: number; url?: string }
 export interface View { cx: number; ty: number; z: number }
 export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string; r?: number }
 export interface BoardTag { id: number; name: string; teacher: boolean; writable: boolean }
@@ -118,6 +119,13 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
       ids.forEach((id) => strokes.delete(id));
       return { out: [{ to: "all", msg: { t: "del", ids } }], del: ids };
     }
+    case "tabs": { // content tabs (Board-1, PDFs, Google Slides) and which one everyone sees; teacher only
+      if (!tag.teacher || !Array.isArray(m.tabs)) return { out: [] };
+      const tabs = cleanTabs(m.tabs, meta.pages);
+      if (!tabs.length) return { out: [] };
+      meta.tabs = tabs; meta.tab = tabs.some((x) => x.id === m.tab) ? String(m.tab) : tabs[0].id; meta.tp = num(m.tp, 0, 500) ? Math.round(m.tp as number) : 0;
+      return { out: [{ to: "all", msg: { t: "tabs", tabs, tab: meta.tab, tp: meta.tp } }], meta: true };
+    }
     case "lock":
       meta.locked = !!m.on;
       return { out: [{ to: "all", msg: { t: "lock", on: meta.locked } }], meta: true };
@@ -165,4 +173,18 @@ export function chatMessage(raw: string, tag: BoardTag, now = Date.now()): ChatM
   const text = m.text.replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trim().slice(0, 500);
   if (!text) return null;
   return { id: now.toString(36) + Math.random().toString(36).slice(2, 6), by: tag.id, name: tag.name, teacher: tag.teacher, text, at: now };
+}
+
+const SLIDES = /^https:\/\/docs\.google\.com\/presentation\/d\/[A-Za-z0-9_-]{10,100}$/;
+export function cleanTabs(raw: unknown[], pages: number): Tab[] {
+  const out: Tab[] = [];
+  for (const r of raw.slice(0, 30) as Record<string, unknown>[]) {
+    if (!r || typeof r.id !== "string" || !/^[a-z0-9]{1,20}$/.test(r.id) || out.some((x) => x.id === r.id)) continue;
+    const k = r.k === "pdf" || r.k === "slides" ? r.k : "board";
+    const t: Tab = { id: r.id, k, title: typeof r.title === "string" ? r.title.trim().slice(0, 60) || "Tab" : "Tab",
+      pg: num(r.pg, 0, Math.max(0, pages - 1)) ? Math.round(r.pg as number) : 0, n: num(r.n, 0, 500) ? Math.round(r.n as number) : 0 };
+    if (k === "slides") { if (typeof r.url !== "string" || !SLIDES.test(r.url)) continue; t.url = r.url; }
+    out.push(t);
+  }
+  return out;
 }
