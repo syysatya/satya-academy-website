@@ -123,6 +123,10 @@ function bookingNote(b) {
 const shortWhen = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 function requestNote(r) {
   const to = `<b>${esc(shortWhen(r.newStartAt))}</b>`;
+  if (r.kind === "cancel") return r.status === "pending" ? `<div class="hint">🕓 You asked to cancel this class. Waiting for your teacher. <button class="btn small secondary" type="button" data-wd="${r.id}">Withdraw</button></div>`
+    : r.status === "approved" ? '<div class="hint">✅ Your teacher approved cancelling this class. It disappears from your classes within about 15 minutes.</div>'
+    : r.status === "declined" ? `<div class="hint">Your teacher declined cancelling this class.${r.note ? " “" + esc(r.note) + "”" : ""}</div>` : "";
+
   if (r.status === "pending") return `<div class="hint">🕓 You asked to move this class to ${to}. Waiting for your teacher. <button class="btn small secondary" type="button" data-wd="${r.id}">Withdraw</button></div>`;
   if (r.status === "approved") return `<div class="hint">✅ Your teacher approved moving this class to ${to}. The new time shows here within about 15 minutes.</div>`;
   if (r.status === "declined") return `<div class="hint">Your teacher declined moving this class to ${to}.${r.note ? " “" + esc(r.note) + "”" : ""}</div>`;
@@ -145,6 +149,7 @@ function slotPanel(c) {
     // Week calendar of the teacher's free times (mounted by bindEdit); green blocks are the times to pick.
     body = `<p class="hint">Your teacher's free one-hour times in the next 14 days. Use ‹ › to see more days, and change the time zone if you need to (yours: ${esc(tz)}).</p><div id="rs-cal"></div>`;
   }
+  if (e.mode === "move" && !e.picked) body += `<p style="margin:.7rem 0 0"><button class="btn small secondary" type="button" id="rs-cancel">❌ Cancel this class instead</button> <span class="hint">At least 24 hours before class; your teacher approves it.</span></p>`;
   return `<div class="slotpanel" id="rs-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><strong>${{ move: "Change class time", makeup: "Book a make-up class", extra: "Book an extra class" }[e.mode]}</strong><button class="btn small secondary" type="button" id="rs-close">Close</button></div>${body}</div>`;
 }
 function classItem(c) {
@@ -182,6 +187,13 @@ function bindEdit() {
   }));
   const close = $("#rs-close"); if (close) close.addEventListener("click", () => { S.edit = null; viewClasses(); });
   const back = $("#rs-back"); if (back) back.addEventListener("click", () => { S.edit.picked = ""; viewClasses(); });
+  const cx = $("#rs-cancel");
+  if (cx) cx.addEventListener("click", async () => {
+    const note = prompt("Cancel this class? Add a short reason for your teacher (optional):", ""); if (note === null) return;
+    cx.disabled = true;
+    try { await api("/api/student/classes/" + S.edit.id + "/cancel", { json: { note } }); S.edit = null; toast("Cancel request sent to your teacher");
+      await Promise.all([loadReschedule(), loadBookings()]); viewClasses(); } catch (e) { cx.disabled = false; toast(e.message, true); }
+  });
   const send = $("#rs-send");
   if (send) send.addEventListener("click", async () => {
     send.disabled = true;
