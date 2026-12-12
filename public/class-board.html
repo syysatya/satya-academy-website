@@ -55,6 +55,11 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .qopt{display:flex;align-items:center;gap:.5rem;width:100%;text-align:left;margin:.3rem 0;padding:.5rem .7rem;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:inherit;font:inherit;cursor:pointer;position:relative;overflow:hidden}
 .qopt .bar{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--btn) 25%,transparent);z-index:0}.qopt>span{position:relative;z-index:1}
 .qopt.mine{outline:2px solid var(--btn)}.qopt.ok{outline:2px solid #1a8a3a}.qopt.bad{outline:2px solid #d62828}
+.qset{position:absolute;z-index:34;inset:2.6rem 0 0 0;overflow:auto;background:var(--bg,#f6f7fb);padding:1rem}.qset[hidden]{display:none}
+.qset .qs-in{max-width:860px;margin:0 auto}.qs-top{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:.8rem;background:var(--surface)}
+.qs-top button{flex:1;border:0;background:none;color:inherit;font:inherit;font-weight:600;padding:.55rem;cursor:pointer}.qs-top button.on{background:var(--surface2)}
+.qs-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem}
+.qs-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}
 dialog.qdlg{width:min(620px,94vw);border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit}
 .cb-tabs{display:flex;gap:.3rem;align-items:center;border-bottom:1px solid var(--line);padding-bottom:.35rem}
 .cb-tabs button.tab{flex:1;border:0;background:var(--surface2);color:inherit;border-radius:8px;padding:.35rem;font:inherit;font-size:.85rem;cursor:pointer}
@@ -127,7 +132,20 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
     <label>Question<textarea id="qstem" rows="3" required></textarea></label>
     <label>Choices (one per line)<textarea id="qchoices" rows="4" placeholder="A&#10;B&#10;C&#10;D"></textarea></label>
     <label>Correct answer<select id="qcorrect"><option value="">None — just a poll</option></select></label>
+    <p style="margin:.6rem 0"><button class="btn secondary small" type="button" id="qsopen">📚 Run a saved quiz (several questions)…</button></p>
     <div class="actions"><button class="btn" type="submit" value="go">Start</button><button class="btn secondary" type="submit" value="cancel">Cancel</button></div></form></dialog>
+  <div class="qset" id="qset" hidden></div>
+  <dialog class="qdlg" id="qsdlg"><h3 style="margin-top:0">Run a saved quiz</h3>
+    <label>Quiz<select id="qslist"><option>Loading…</option></select></label>
+    <div class="qs-modes" style="margin-top:.8rem">
+      <div class="qs-card"><h4 style="margin:.1rem 0">Instructor-paced</h4><p class="muted" style="font-size:.85rem">You move everyone to the next question.</p>
+        <label style="display:flex;gap:.4rem"><input type="checkbox" id="qslb"> Show leaderboard after each question</label>
+        <label style="display:flex;gap:.4rem"><input type="checkbox" id="qsfb1" checked> Instant feedback</label>
+        <button class="btn small" type="button" data-qsmode="inst">Start</button></div>
+      <div class="qs-card"><h4 style="margin:.1rem 0">Learner-paced</h4><p class="muted" style="font-size:.85rem">Students go at their own pace; you can end it any time.</p>
+        <label style="display:flex;gap:.4rem"><input type="checkbox" id="qsfb2" checked> Instant feedback</label>
+        <button class="btn small" type="button" data-qsmode="self">Start</button></div></div>
+    <div class="actions"><button class="btn secondary" type="button" id="qsx">Cancel</button></div></dialog>
   <div class="cb-pnav" id="pnav" hidden><button class="btn secondary small" type="button" id="pprev" aria-label="Previous">←</button><span id="plabel"></span><button class="btn secondary small" type="button" id="pnext" aria-label="Next">→</button></div>
 </div>
 <aside class="cb-side" id="side" aria-label="Class video">
@@ -336,7 +354,7 @@ function connect() {
       case "strokes": B.buf.push(...m.strokes); break;
       case "ready":
         B.board.load(B.buf, B.meta.pages, B.meta.paper); B.buf = []; B.ready = true;
-        $("#state").textContent = "Live"; applyAccess(); avAnnounce(); $("#annall").hidden = !B.me.teacher; ANN.layer = ""; drawTabs(true); sendMsg({ t: "qget" });
+        $("#state").textContent = "Live"; applyAccess(); avAnnounce(); $("#annall").hidden = !B.me.teacher; ANN.layer = ""; drawTabs(true); sendMsg({ t: "qget" }); sendMsg({ t: "qsget" });
         if (B.follow && !B.me.teacher && B.meta.view) B.board.setView(B.meta.view);
         break;
       case "qstart": QZ.q = m.q; QZ.mine = null; QZ.stat = null; QZ.correct = undefined; drawQ(); if (B.me && !B.me.teacher) beep(740); break;
@@ -344,6 +362,7 @@ function connect() {
       case "qstat": QZ.stat = m; drawQ(); break;
       case "qreveal": QZ.stat = m; QZ.correct = m.correct; drawQ(); break;
       case "qend": QZ.q = null; drawQ(); break;
+      case "qsstate": QS.st = m.none ? null : m; if (QS.st && !QS.st.ended && QS.st.mode === "inst") QS.i = QS.st.cur; drawQS(); break;
       case "ann": if (m.layer === ANN.layer) { ANN.list.push(m.st); annDraw(); } break;
       case "annset": if (m.layer === ANN.layer) { ANN.list = m.list; annDraw(); } break;
       case "tabs": TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; drawTabs(true); break;
@@ -726,6 +745,43 @@ $("#qdlg").addEventListener("close", () => { if ($("#qdlg").returnValue !== "go"
   const choices = $("#qchoices").value.split("\n").map((x) => x.trim()).filter(Boolean), stem = $("#qstem").value.trim(), c = $("#qcorrect").value;
   if (!stem || choices.length < 2) return toast("Add a question and at least 2 choices.", true);
   sendMsg({ t: "qstart", q: { stem, choices, correct: c === "" ? null : Number(c), qid: QZ.qid } }); });
+
+// ---------- Saved quiz, run live ----------
+const QS = { st: null, i: 0, view: "q" };
+function drawQS() {
+  const el = $("#qset"), S = QS.st; el.hidden = !S; if (!S) return;
+  const T = B.me && B.me.teacher, n = S.n, i = Math.max(0, Math.min(n - 1, QS.i)), q = S.qs[i];
+  const top = `<div class="qs-top"><button type="button" data-qv="q" class="${QS.view === "q" ? "on" : ""}">Question ( ${i + 1} / ${n} )</button>${S.board ? `<button type="button" data-qv="lb" class="${QS.view === "lb" ? "on" : ""}">Leader Board</button>` : ""}${T ? `<button type="button" id="qsend" style="color:#d62828">${S.ended ? "Close" : "End"}</button>` : ""}</div>`;
+  let body;
+  if (QS.view === "lb" && S.board) body = `<div class="qs-card"><h3 style="margin-top:0">🏆 Leaderboard</h3>${S.board.length ? `<ol>${S.board.map((b) => `<li><b>${esc(b.name)}</b> — ${b.score} / ${n}${T && !S.ended ? ` <span class="muted">(${b.done} answered)</span>` : ""}</li>`).join("")}</ol>` : '<p class="muted">No answers yet.</p>'}</div>`;
+  else if (!q) body = '<div class="qs-card"><p class="muted">Waiting for the teacher…</p></div>';
+  else {
+    const mine = S.mine ? S.mine[i] : undefined, cor = T ? q.correct : q.correct, show = T ? (S.shown.includes(i) || S.ended) : cor !== undefined, cnt = T ? S.counts[i] : null, tot = cnt ? Math.max(1, cnt.reduce((a, b) => a + b, 0)) : 1;
+    body = `<div class="qs-card"><h3 style="margin-top:0">${esc(S.title)}</h3><div class="stem">${esc(q.stem)}</div>`
+      + q.choices.map((c, k) => `<button class="qopt ${mine === k ? "mine" : ""} ${show && cor === k ? "ok" : ""} ${show && mine === k && cor !== k ? "bad" : ""}" type="button" data-qsi="${k}" ${T || S.ended || (S.feedback && mine !== undefined) || (S.mode === "inst" && S.shown.includes(i)) ? "disabled" : ""}>${cnt ? `<i class="bar" style="width:${Math.round(100 * cnt[k] / tot)}%"></i>` : ""}<span><b>${"ABCDEFGH"[k]}.</b> ${esc(c)}</span>${cnt ? `<span style="margin-left:auto">${cnt[k]}</span>` : ""}</button>`).join("")
+      + `<div class="actions" style="justify-content:space-between">`
+      + (T && S.mode === "inst" && !S.ended ? `<span><button class="btn secondary small" type="button" id="qsshow">View answer</button> <label style="font-size:.85rem"><input type="checkbox" id="qslbon" ${S.lb ? "checked" : ""}> Leaderboard</label></span><span><button class="btn secondary small" type="button" data-qsgo="${i - 1}" ${i ? "" : "disabled"}>← Prev</button> <button class="btn small" type="button" data-qsgo="${i + 1}" ${i < n - 1 ? "" : "disabled"}>Next →</button></span>` : "")
+      + (!T && (S.mode === "self" || S.ended) || T && (S.mode === "self" || S.ended) ? `<span><button class="btn secondary small" type="button" data-qsloc="${i - 1}" ${i ? "" : "disabled"}>← Prev</button> <button class="btn small" type="button" data-qsloc="${i + 1}" ${i < n - 1 ? "" : "disabled"}>Next →</button></span>` : "")
+      + (!T && S.score !== undefined ? `<span class="muted">Score: ${S.score} / ${n}</span>` : "") + `</div></div>`;
+  }
+  el.innerHTML = `<div class="qs-in">${top}${body}${S.ended && !T ? '<p class="muted" style="text-align:center">Quiz ended — results are saved to your record.</p>' : ""}</div>`;
+  if (typeof mathify === "function") mathify(el);
+  el.querySelectorAll("[data-qv]").forEach((b) => b.onclick = () => { QS.view = b.dataset.qv; drawQS(); });
+  el.querySelectorAll("[data-qsi]").forEach((b) => b.onclick = () => sendMsg({ t: "qsans", q: i, i: Number(b.dataset.qsi) }));
+  el.querySelectorAll("[data-qsgo]").forEach((b) => b.onclick = () => sendMsg({ t: "qsgo", q: Number(b.dataset.qsgo) }));
+  el.querySelectorAll("[data-qsloc]").forEach((b) => b.onclick = () => { QS.i = Number(b.dataset.qsloc); drawQS(); });
+  if ($("#qsshow")) $("#qsshow").onclick = () => sendMsg({ t: "qsshow" });
+  if ($("#qslbon")) $("#qslbon").onchange = (e) => sendMsg({ t: "qslb", on: e.target.checked });
+  if ($("#qsend")) $("#qsend").onclick = () => S.ended ? sendMsg({ t: "qsclose" }) : confirm("End the quiz for everyone?") && sendMsg({ t: "qsend" });
+}
+$("#qsopen").onclick = async () => { $("#qdlg").close(); $("#qsdlg").showModal();
+  try { const r = await api(`/api/classboard/${SID}/qsets`);
+    $("#qslist").innerHTML = r.sets.length ? r.sets.map((x) => `<option value="${x.id}">${esc(x.title)} — ${esc(x.course)} (${x.count} questions)</option>`).join("") : '<option value="">No saved quizzes yet — make one in the Quiz builder</option>';
+  } catch (e) { toast(e.message, true); } };
+$("#qsx").onclick = () => $("#qsdlg").close();
+document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { const id = Number($("#qslist").value); if (!id) return toast("Choose a quiz.", true);
+  const self = b.dataset.qsmode === "self"; QS.i = 0; QS.view = "q";
+  sendMsg({ t: "qsstart", id, mode: b.dataset.qsmode, lb: !self && $("#qslb").checked, feedback: self ? $("#qsfb2").checked : $("#qsfb1").checked }); $("#qsdlg").close(); });
 
 // Full screen: hides the browser bars and this page's header, leaving the board and its drawing tools.
 (function () {
