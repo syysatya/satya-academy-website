@@ -336,10 +336,12 @@ export class ClassBoard extends DurableObject<Env> {
       if (!Q || !Number.isInteger(i) || i < 0 || i >= Q.choices.length || (S.mode === "inst" && (q !== S.cur || S.shown.includes(q)))) return;
       const u = S.ans[tag.id] ??= { name: tag.name, p: {} };
       if (u.p[q] !== undefined && S.feedback) return; // answer locked once feedback is shown
-      const first = u.p[q] === undefined; u.p[q] = i; await save();
-      if (first && tag.id > 0) { try { await this.env.DB.prepare(`INSERT INTO bank_answers (user_id, question_id, context, chosen_index, is_correct, points, max_points) VALUES (?, ?, 'quiz', ?, ?, ?, 1)`)
-        .bind(tag.id, Q.id, i, i === Q.correct ? 1 : 0, i === Q.correct ? 1 : 0).run(); } catch (e) { console.error("Live quiz answer not saved", e); } }
-      this.setPush(); return;
+      const first = u.p[q] === undefined; u.p[q] = i;
+      this.setPush(); // answer shows for everyone first; saving happens after
+      await save();
+      if (first && tag.id > 0) this.ctx.waitUntil(this.env.DB.prepare(`INSERT INTO bank_answers (user_id, question_id, context, chosen_index, is_correct, points, max_points) VALUES (?, ?, 'quiz', ?, ?, ?, 1)`)
+        .bind(tag.id, Q.id, i, i === Q.correct ? 1 : 0, i === Q.correct ? 1 : 0).run().catch((e) => console.error("Live quiz answer not saved", e)));
+      return;
     }
     if (!tag.teacher) return;
     if (m.t === "qsgo" && S.mode === "inst") S.cur = Math.max(0, Math.min(S.qs.length - 1, Number(m.q) || 0));
