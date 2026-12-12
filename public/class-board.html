@@ -77,6 +77,7 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
   <div class="av-bar" id="avbar" hidden>
     <button class="btn secondary small" type="button" id="avmic" aria-pressed="true" title="Microphone">🎙️ Mic</button>
     <button class="btn secondary small" type="button" id="avcam" aria-pressed="true" title="Camera">📷 Camera</button>
+    <button class="btn secondary small cb-toggle" type="button" id="avns" aria-pressed="true" title="Strong noise filter (AI): removes fans, traffic, typing and background voices">🎧 Noise filter</button>
     <button class="btn secondary small" type="button" id="avleave" title="Leave video (the board stays open)">Leave video</button></div>
 </aside></div>
 <aside class="cb-calc" id="calc" hidden aria-label="Graphing calculator"><div class="bar" id="calcbar"><strong id="calctitle">Graph</strong><span class="muted" style="font-size:.8rem;flex:1">drag to move</span>
@@ -287,7 +288,8 @@ function connect() {
 start();
 
 // ---------- Class video (Cloudflare Realtime): push my camera/mic, pull everyone else's ----------
-const AV = { on: false, pc: null, sid: "", token: "", local: null, key: "", peers: new Map(), byMid: new Map(), q: Promise.resolve(), mic: true, cam: true };
+const NS_BASE = "/tools/lib/vendor/noise-suppressor/";
+const AV = { on: false, pc: null, sid: "", token: "", local: null, raw: null, ctx: null, strong: (() => { try { return localStorage.getItem("sa-ns") !== "off"; } catch (e) { return true; } })(), key: "", peers: new Map(), byMid: new Map(), q: Promise.resolve(), mic: true, cam: true };
 const avApi = (op, body) => api(`/api/classboard/${SID}/av`, { json: { op, ...body } });
 const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
 function avAnnounce() {
@@ -307,13 +309,18 @@ function avTile(key, name, me) {
 function avState(el, mic, cam, name) { el.classList.toggle("nocam", !cam); el.querySelector(".nm").textContent = (mic ? "" : "🔇 ") + name; }
 async function avStart() {
   $("#avstart").disabled = true;
+  // Made during the click so the browser lets it play (it is used by the noise filter after the camera prompt).
+  try { AV.preCtx = AV.strong && window.AudioWorkletNode ? new AudioContext({ sampleRate: 48000, latencyHint: "interactive" }) : null; } catch (e) { AV.preCtx = null; }
   try {
-    AV.local = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    AV.local = await navigator.mediaDevices.getUserMedia({ audio: AUDIO_IN,
       video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 20, max: 24 } } });
   } catch (e) {
-    try { AV.local = await navigator.mediaDevices.getUserMedia({ audio: true }); AV.cam = false; toast("No camera found — joining with microphone only."); }
+    try { AV.local = await navigator.mediaDevices.getUserMedia({ audio: AUDIO_IN }); AV.cam = false; toast("No camera found — joining with microphone only."); }
     catch (e2) { $("#avstart").disabled = false; return toast("Camera and microphone are blocked. Allow them in the browser's address bar, then try again.", true); }
   }
+  // Send a cleaned copy of the mic: browser echo/noise filtering first, then the AI noise filter (RNNoise).
+  AV.raw = AV.local.getAudioTracks()[0];
+  AV.local = new MediaStream([await avMicTrack(), ...AV.local.getVideoTracks()]);
   try {
     const s = await avApi("new", {});
     AV.sid = s.sessionId; AV.token = s.token; AV.key = "k" + Math.random().toString(36).slice(2, 12);
@@ -321,7 +328,9 @@ async function avStart() {
     pc.ontrack = (e) => { const key = AV.byMid.get(e.transceiver.mid), p = AV.peers.get(key); if (!p) return;
       p.stream.addTrack(e.track); const v = p.el.querySelector("video"); if (v.srcObject !== p.stream) v.srcObject = p.stream; v.play().catch(() => {}); };
     pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") toast("Video connection lost. Press Leave video, then join again.", true); };
-    const trs = AV.local.getTracks().map((t) => pc.addTransceiver(t, { direction: "sendonly" }));
+    const trs = AV.local.getTracks().map((t) => pc.addTransceiver(t, { direction: "sendonly",
+      sendEncodings: [t.kind === "audio" ? { maxBitrate: 64000, priority: "high", networkPriority: "high" } : { maxBitrate: 600000, priority: "low" }] }));
+    AV.audioSender = trs.find((tr) => tr.sender.track.kind === "audio")?.sender || null;
     await pc.setLocalDescription(await pc.createOffer());
     const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: pc.localDescription.sdp,
       tracks: trs.map((tr) => ({ location: "local", mid: tr.mid, trackName: AV.key + "-" + tr.sender.track.kind })) });
@@ -369,10 +378,45 @@ function avLeave() {
   if (AV.on) sendMsg({ t: "av", off: true });
   AV.on = false; if (AV.pc) AV.pc.close(); AV.pc = null;
   if (AV.local) AV.local.getTracks().forEach((t) => t.stop()); AV.local = null;
+  if (AV.raw) AV.raw.stop(); AV.raw = null; if (AV.ctx) AV.ctx.close().catch(() => {}); AV.ctx = null;
   const me = document.getElementById("av-me"); if (me) me.remove();
   for (const p of AV.peers.values()) { p.pulled = false; p.mids = []; p.stream = new MediaStream(); p.el.querySelector("video").srcObject = null; }
   AV.byMid.clear(); $("#avjoin").hidden = false; $("#avbar").hidden = true; $("#avstart").disabled = false;
 }
+// Mic settings: one voice channel at 48 kHz with the browser's own echo, noise and level control (voiceIsolation where supported).
+const AUDIO_IN = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000, voiceIsolation: true };
+async function avMicTrack() {
+  if (!AV.raw) return null;
+  if (AV.ctx) { AV.ctx.close().catch(() => {}); AV.ctx = null; }
+  if (!AV.strong || !window.AudioWorkletNode) return AV.raw.clone();
+  let ctx = null;
+  try {
+    const ns = await import(NS_BASE + "index.js");
+    ctx = AV.preCtx || new AudioContext({ sampleRate: 48000, latencyHint: "interactive" }); AV.preCtx = null;
+    const [wasm] = await Promise.all([ns.loadRnnoise({ url: NS_BASE + "rnnoise.wasm", simdUrl: NS_BASE + "rnnoise_simd.wasm" }), ctx.audioWorklet.addModule(NS_BASE + "rnnoise/workletProcessor.js")]);
+    const src = ctx.createMediaStreamSource(new MediaStream([AV.raw]));
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 85;      // rumble, desk knocks, AC hum
+    const rn = new ns.RnnoiseWorkletNode(ctx, { maxChannels: 1, wasmBinary: wasm });         // AI noise removal
+    const comp = ctx.createDynamicsCompressor();                                              // steady, clear voice level
+    comp.threshold.value = -26; comp.knee.value = 18; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.2;
+    const dest = ctx.createMediaStreamDestination();
+    src.connect(hp); hp.connect(rn); rn.connect(comp); comp.connect(dest);
+    await ctx.resume();
+    if (ctx.state !== "running") throw new Error("audio not allowed to start");
+    AV.ctx = ctx;
+    return dest.stream.getAudioTracks()[0];
+  } catch (e) { console.warn("noise filter", e); if (ctx) ctx.close().catch(() => {}); toast("Strong noise filter is not available in this browser; using the normal filter."); return AV.raw.clone(); }
+}
+function nsButton() { $("#avns").setAttribute("aria-pressed", String(AV.strong)); }
+nsButton();
+$("#avns").onclick = async () => {
+  AV.strong = !AV.strong; nsButton(); try { localStorage.setItem("sa-ns", AV.strong ? "on" : "off"); } catch (e) {}
+  if (!AV.on || !AV.raw) return;
+  const old = AV.local.getAudioTracks()[0], t = await avMicTrack();
+  t.enabled = AV.mic; if (AV.audioSender) await AV.audioSender.replaceTrack(t);
+  AV.local.removeTrack(old); AV.local.addTrack(t); old.stop();
+  toast(AV.strong ? "Strong noise filter on." : "Strong noise filter off.");
+};
 $("#avstart").onclick = avStart;
 $("#avleave").onclick = avLeave;
 $("#avmic").onclick = () => { AV.mic = !AV.mic; avToggles(); avAnnounce(); };
