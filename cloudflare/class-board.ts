@@ -8,7 +8,7 @@ import type { Env } from "./worker";
 import { currentUser, fail, json, type User } from "./platform";
 import { currentTeacher } from "./teachers";
 import { liveAv } from "./live-av";
-import { avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
+import { annMessage, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
 const INIT_CHUNK = 400; // strokes per message when someone joins
@@ -178,6 +178,25 @@ export class ClassBoard extends DurableObject<Env> {
     if (message === "ping") { this.send(ws, { t: "pong" }); return; }
     const tag = ws.deserializeAttachment() as BoardTag | null;
     if (!tag) return;
+    if (message.startsWith('{"t":"ann')) { // drawing over Slides / screen shares
+      const a = annMessage(message, tag);
+      if (!a) return;
+      const meta = await this.load();
+      if (!tag.teacher && (meta.locked || !tag.writable)) { this.send(ws, { t: "error", message: "The teacher has locked drawing." }); return; }
+      const key = "ann:" + a.layer, list = (await this.ctx.storage.get<Ann[]>(key)) ?? [];
+      let next = list;
+      if (a.st) { if (list.length >= 1500) { this.send(ws, { t: "error", message: "This page is full — clear it first." }); return; } next = [...list, a.st]; }
+      else next = a.clear === "all" ? [] : list.filter((x) => x.by !== tag.id);
+      await this.ctx.storage.put(key, next);
+      this.deliver([{ to: a.st ? "others" : "all", msg: a.st ? { t: "ann", layer: a.layer, st: a.st } : { t: "annset", layer: a.layer, list: next } }], ws);
+      return;
+    }
+    if (message.startsWith('{"t":"annget"')) {
+      let m: Row; try { m = JSON.parse(message); } catch { return; }
+      const layer = String(m.layer || ""); if (!/^[a-z0-9:]{1,40}$/.test(layer)) return;
+      this.send(ws, { t: "annset", layer, list: (await this.ctx.storage.get<Ann[]>("ann:" + layer)) ?? [] });
+      return;
+    }
     if (message.startsWith('{"t":"chat"')) {
       const now = Date.now(), times = (this.sent.get(ws) || []).filter((x) => now - x < 10000);
       if (times.length >= 8) { this.send(ws, { t: "error", message: "Slow down a little — too many messages." }); return; }
