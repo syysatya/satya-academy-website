@@ -3,7 +3,9 @@
 //   POST /api/teach/plans               { id?, courseId, name, units: [{ unitId, weeks }], extras: [{ title, weeks }] }
 //   POST /api/teach/plans/<id>/delete   (the author or the admin)
 //   POST /api/teach/plans/import        { courseId | newCourse: { title, grade }, name, units: [{ title, weeks, topics: [title] }], dryRun? }
-//                                       adds missing units and topics to the course, then saves the plan (dryRun: counts only)
+//                                       admin: adds missing units and topics to the course, then saves the plan (dryRun: counts only)
+//                                       teacher: only reuses the course's units and topics; new units become the plan's own topics,
+//                                       new topic names are left out (the course is shared, so only the admin may grow it)
 //   GET  /api/student/plan              the student's plans with topics covered and how well each topic is known
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
@@ -111,12 +113,14 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
   const kByKey = new Map(kRows.results.map((k) => [key(String(k.title)), k]));
   const newUnits = units.filter((u: { title: string }) => !uByKey.has(key(u.title))).length;
   const newTopics = units.reduce((a: number, u: { topics: string[] }) => a + u.topics.filter((x) => !kByKey.has(key(x))).length, 0);
-  const summary = { units: units.length, topics: units.reduce((a: number, u: { topics: string[] }) => a + u.topics.length, 0), newUnits, newTopics, newCourse };
+  const grow = t.isAdmin; // only the admin may add units and topics to a shared course
+  const summary = { units: units.length, topics: units.reduce((a: number, u: { topics: string[] }) => a + u.topics.length, 0), newUnits, newTopics, newCourse, adminOnly: !grow };
   if (dryRun) return json({ ok: true, ...summary });
   let uPos = uRows.results.reduce((m, u) => Math.max(m, Number(u.position) || 0), 0);
-  const planUnits: { unitId: number; weeks: number }[] = [];
+  const planUnits: { unitId: number; weeks: number }[] = [], extras: { title: string; weeks: number }[] = [];
   for (const u of units) {
     let uid = uByKey.get(key(u.title));
+    if (!uid && !grow) { extras.push({ title: u.title, weeks: u.weeks }); continue; }
     if (!uid) {
       uid = Number((await db.prepare("INSERT INTO course_units (course_id, position, title) VALUES (?, ?, ?)").bind(courseId, ++uPos, u.title).run()).meta.last_row_id);
       uByKey.set(key(u.title), uid);
@@ -124,13 +128,15 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
     planUnits.push({ unitId: uid, weeks: u.weeks });
     const stmts = u.topics.map((x: string, i: number) => {
       const k = kByKey.get(key(x));
+      if (!k && !grow) return null;
       if (!k) { kByKey.set(key(x), { unitId: uid }); return db.prepare("INSERT INTO bank_skills (course_id, unit_id, title, position) VALUES (?, ?, ?, ?)").bind(courseId, uid, x, i + 1); }
-      return k.unitId == null ? db.prepare("UPDATE bank_skills SET unit_id = ? WHERE id = ?").bind(uid, Number(k.id)) : null; // place loose topics in this unit
+      return k.unitId == null && grow ? db.prepare("UPDATE bank_skills SET unit_id = ? WHERE id = ?").bind(uid, Number(k.id)) : null; // place loose topics in this unit
     }).filter(Boolean);
     if (stmts.length) await db.batch(stmts as D1PreparedStatement[]);
   }
-  const r = await db.prepare("INSERT INTO course_plan_templates (course_id, name, units, extras, created_by) VALUES (?, ?, ?, '[]', ?)")
-    .bind(courseId, name, JSON.stringify(planUnits), t.id).run();
+  if (!planUnits.length && !extras.length) return fail("Nothing to save.");
+  const r = await db.prepare("INSERT INTO course_plan_templates (course_id, name, units, extras, created_by) VALUES (?, ?, ?, ?, ?)")
+    .bind(courseId, name, JSON.stringify(planUnits), JSON.stringify(extras.slice(0, 100)), t.id).run();
   return json({ ok: true, id: r.meta.last_row_id, courseId, ...summary }, 201);
 }
 
