@@ -6,6 +6,9 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="/tools/lib/satya-board.css">
 <style>
 html,body{height:100%}
@@ -767,13 +770,17 @@ function drawQS() {
   el.innerHTML = `<div class="qs-in">${top}${body}${S.ended && !T ? '<p class="muted" style="text-align:center">Quiz ended — results are saved to your record.</p>' : ""}</div>`;
   if (typeof mathify === "function") mathify(el);
   el.querySelectorAll("[data-qv]").forEach((b) => b.onclick = () => { QS.view = b.dataset.qv; drawQS(); });
-  el.querySelectorAll("[data-qsi]").forEach((b) => b.onclick = () => sendMsg({ t: "qsans", q: i, i: Number(b.dataset.qsi) }));
+  el.querySelectorAll("[data-qsi]").forEach((b) => b.onclick = () => { const k = Number(b.dataset.qsi); if (S.mine && S.mine[i] === k) return;
+    S.mine = { ...(S.mine || {}), [i]: k }; drawQS(); sendMsg({ t: "qsans", q: i, i: k }); }); // show the choice at once; the server confirms
   el.querySelectorAll("[data-qsgo]").forEach((b) => b.onclick = () => sendMsg({ t: "qsgo", q: Number(b.dataset.qsgo) }));
   el.querySelectorAll("[data-qsloc]").forEach((b) => b.onclick = () => { QS.i = Number(b.dataset.qsloc); drawQS(); });
   if ($("#qsshow")) $("#qsshow").onclick = () => sendMsg({ t: "qsshow" });
   if ($("#qslbon")) $("#qslbon").onchange = (e) => sendMsg({ t: "qslb", on: e.target.checked });
-  if ($("#qsend")) $("#qsend").onclick = () => S.ended ? sendMsg({ t: "qsclose" }) : confirm("End the quiz for everyone?") && sendMsg({ t: "qsend" });
+  if ($("#qsend")) $("#qsend").onclick = (e) => { if (S.ended) return sendMsg({ t: "qsclose" });
+    if (!QS.armed) { QS.armed = true; e.target.textContent = "Tap again to end"; setTimeout(() => { QS.armed = false; drawQS(); }, 3000); return; }
+    QS.armed = false; sendMsg({ t: "qsend" }); };
 }
+window.addEventListener("load", () => { drawQS(); drawQ(); }); // maths draws once KaTeX has loaded
 $("#qsopen").onclick = async () => { $("#qdlg").close(); $("#qsdlg").showModal();
   try { const r = await api(`/api/classboard/${SID}/qsets`);
     $("#qslist").innerHTML = r.sets.length ? r.sets.map((x) => `<option value="${x.id}">${esc(x.title)} — ${esc(x.course)} (${x.count} questions)</option>`).join("") : '<option value="">No saved quizzes yet — make one in the Quiz builder</option>';
