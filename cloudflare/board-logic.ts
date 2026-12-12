@@ -139,3 +139,16 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
 export function studentWritable(startIso: string, endIso: string, status: string, now = Date.now()) {
   return status === "confirmed" && now >= Date.parse(startIso) - 30 * 60000 && now <= Date.parse(endIso) + 60 * 60000;
 }
+
+// "av": { t: "av", key, sid, tracks: [{ name, kind }], mic, cam } announces this person's video; { t: "av", off: true } leaves it.
+export function avMessage(raw: string): { av: Record<string, unknown> | null } | null {
+  if (raw.length > 4000) return null;
+  let m: Record<string, unknown>;
+  try { m = JSON.parse(raw); } catch { return null; }
+  if (m.t !== "av") return null;
+  if (m.off === true) return { av: null };
+  const ok = (v: unknown) => typeof v === "string" && /^[A-Za-z0-9_-]{1,100}$/.test(v);
+  if (!ok(m.key) || !ok(m.sid) || !Array.isArray(m.tracks)) return null;
+  const tracks = (m.tracks as Record<string, unknown>[]).slice(0, 4).filter((t) => t && ok(t.name) && (t.kind === "audio" || t.kind === "video")).map((t) => ({ name: t.name, kind: t.kind }));
+  return { av: { key: m.key, sid: m.sid, tracks, mic: m.mic !== false, cam: m.cam !== false, hand: m.hand === true } };
+}

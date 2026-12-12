@@ -49,6 +49,10 @@ export interface Env {
   RAZORPAY_KEY_ID?: string;          // secret: Razorpay API key id (payments.ts)
   RAZORPAY_KEY_SECRET?: string;      // secret: Razorpay API key secret
   RAZORPAY_WEBHOOK_SECRET?: string;  // secret: Razorpay webhook secret
+  REALTIME_APP_ID?: string;          // secret: Cloudflare Realtime SFU app id (live-av.ts)
+  REALTIME_APP_SECRET?: string;      // secret: Cloudflare Realtime SFU app secret
+  REALTIME_TURN_KEY_ID?: string;     // optional secret: Realtime TURN key id (strict school/office networks)
+  REALTIME_TURN_KEY_TOKEN?: string;  // optional secret: Realtime TURN key token
   PARENT_EMAILS?: string;     // "on" sends confirmation emails to parents (needs Workers Paid)
 }
 const allowedOrigins = ["https://satyaacademy.org", "https://www.satyaacademy.org"];

@@ -1,12 +1,14 @@
 // Live class board: one shared whiteboard per class for the teacher and the class's students.
 //   GET /api/classboard/<sessionId>      class details and what this person may do   (teacher, or a student of that class)
 //   GET /api/classboard/<sessionId>/ws   the live connection                          (WebSocket)
+//   POST /api/classboard/<sessionId>/av  class audio/video (live-av.ts)
 // Each board is one Durable Object ("ClassBoard") named "class-<sessionId>". Message rules: board-logic.ts.
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./worker";
 import { currentUser, fail, json, type User } from "./platform";
 import { currentTeacher } from "./teachers";
-import { boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
+import { liveAv } from "./live-av";
+import { avMessage, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
 const INIT_CHUNK = 400; // strokes per message when someone joins
@@ -56,9 +58,9 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
   if (room) return await boardRoom(request, env, room[1], url);
   const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
   if (img) return await boardImage(request, env, img[1]);
-  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/image)?$/);
+  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/image|\/av)?$/);
   if (!m) return null;
-  if (request.method !== (m[2] === "/image" ? "POST" : "GET")) return fail("Not found.", 404);
+  if (request.method !== (m[2] === "/image" || m[2] === "/av" ? "POST" : "GET")) return fail("Not found.", 404);
   try {
     let user = await currentUser(request, env);
     let s: Row | null = null, teacher = false;
@@ -77,6 +79,12 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     }
     if (!s) return fail("That class was not found.", 404);
     const writable = teacher || studentWritable(String(s.start_at), String(s.end_at), String(s.gcal_status));
+    if (m[2] === "/av") {
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
+      if (!writable) return fail("Video opens 30 minutes before class.", 403);
+      return await liveAv(request, env, Number(s.id), user);
+    }
     if (m[2] === "/image") {
       // A picture for the board (a PDF page or a graph), stored once in R2; the board keeps only its name.
       const origin = request.headers.get("Origin");
@@ -150,6 +158,7 @@ export class ClassBoard extends DurableObject<Env> {
     this.send(server, { t: "init", me: tag, paper: meta.paper, pages: meta.pages, locked: meta.locked, follow: meta.follow, view: meta.view, total: list.length, graph: meta.graph || null });
     for (let i = 0; i < list.length; i += INIT_CHUNK) this.send(server, { t: "strokes", strokes: list.slice(i, i + INIT_CHUNK) });
     this.send(server, { t: "ready" });
+    for (const ws of this.sockets(server)) { const a = ws.deserializeAttachment() as (BoardTag & { av?: Row }) | null; if (a?.av) this.send(server, { t: "av", id: a.id, name: a.name, teacher: a.teacher, av: a.av }); }
     this.deliver([{ to: "all", msg: { t: "people", people: this.people() } }]);
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -159,6 +168,15 @@ export class ClassBoard extends DurableObject<Env> {
     if (message === "ping") { this.send(ws, { t: "pong" }); return; }
     const tag = ws.deserializeAttachment() as BoardTag | null;
     if (!tag) return;
+    if (message.startsWith('{"t":"av')) { // who is on video: kept on this connection so people who join later see it
+      const av = avMessage(message);
+      if (!av) return;
+      const prev = (ws.deserializeAttachment() as { av?: Row } | null)?.av;
+      ws.serializeAttachment({ ...tag, av: av.av });
+      if (prev && prev.key !== av.av?.key) this.deliver([{ to: "others", msg: { t: "avgone", key: prev.key } }], ws);
+      this.deliver([{ to: "others", msg: av.av ? { t: "av", id: tag.id, name: tag.name, teacher: tag.teacher, av: av.av } : { t: "avgone", key: prev?.key } }], ws);
+      return;
+    }
     const meta = await this.load();
     const hadStrokes = this.strokes.size > 0;
     const r = boardMessage(meta, this.strokes, tag, message);
@@ -175,6 +193,10 @@ export class ClassBoard extends DurableObject<Env> {
       catch (e) { console.error("Board not recorded", e); }
     }
   }
-  async webSocketClose(ws: WebSocket) { this.deliver([{ to: "all", msg: { t: "people", people: this.people(ws) } }]); }
+  async webSocketClose(ws: WebSocket) {
+    const a = ws.deserializeAttachment() as { av?: Row } | null;
+    if (a?.av) this.deliver([{ to: "all", msg: { t: "avgone", key: a.av.key } }], ws);
+    this.deliver([{ to: "all", msg: { t: "people", people: this.people(ws) } }]);
+  }
   async webSocketError(ws: WebSocket) { await this.webSocketClose(ws); }
 }

@@ -19,7 +19,21 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .cb-people{display:flex;gap:.3rem;flex-wrap:wrap}
 .cb-people span{font-size:.8rem;padding:.15rem .55rem;border-radius:999px;background:var(--surface2)}
 .cb-toggle[aria-pressed="true"]{background:var(--btn);color:#fff;border-color:transparent}
-#board{flex:1;min-height:0}
+.cb-main{flex:1;min-height:0;display:flex}
+#board{flex:1;min-height:0;min-width:0}
+.cb-side{width:300px;flex:none;display:flex;flex-direction:column;gap:.5rem;padding:.5rem;border-left:1px solid var(--line);background:var(--surface);overflow:auto}
+.cb-side[hidden]{display:none}
+.av-tiles{display:grid;gap:.5rem}
+.av-tile{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#1d2433}
+.av-tile video{width:100%;height:100%;object-fit:cover;display:block}
+.av-tile.me video{transform:scaleX(-1)}
+.av-tile .nm{position:absolute;left:6px;bottom:6px;font-size:.78rem;color:#fff;background:rgba(0,0,0,.55);padding:.1rem .45rem;border-radius:6px}
+.av-tile .off{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#cfd6e4;font-size:2rem;font-weight:700}
+.av-tile.nocam .off{display:flex}.av-tile.nocam video{visibility:hidden}
+.av-tile.talk{outline:3px solid #2fb36b}
+.av-bar{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap}
+.av-bar .btn[aria-pressed="false"]{background:#c33;color:#fff;border-color:transparent}
+@media (max-width:820px){.cb-main{flex-direction:column}.cb-side{width:auto;border-left:0;border-top:1px solid var(--line);max-height:34vh}.av-tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 .cb-note{padding:.35rem .8rem;font-size:.85rem;background:var(--warn-bg);color:var(--warn);text-align:center}
 .cb-note[hidden]{display:none}
 .cb-calc{position:fixed;z-index:50;right:16px;bottom:16px;width:min(720px,calc(100vw - 32px));height:min(480px,calc(100vh - 120px));min-width:280px;min-height:260px;resize:both;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.35)}
@@ -49,12 +63,22 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
   <input type="file" id="pdffile" accept="application/pdf" hidden>
   <button class="btn small" type="button" id="prepbtn" hidden title="Worksheets the student shared for this class">📎 Student files</button>
   <a class="btn secondary small" id="graphlink" target="_blank" rel="noopener" title="Shared graphing calculator for this class">Class graph ↗</a>
+  <button class="btn secondary small cb-toggle" type="button" id="sidebtn" aria-pressed="true" title="Show or hide the video panel">🎥 Video</button>
   <button class="btn secondary small" type="button" id="fullbtn" title="Full screen: only the board and drawing tools (Esc to leave)">⛶ Full screen</button>
   <a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Join class ↗</a>
 </header>
 <div class="cb-note" id="note" hidden></div>
 <button class="btn small cb-exit" type="button" id="fullexit" hidden title="Leave full screen (Esc)">✕ Exit full screen</button>
-<div id="board"></div>
+<div class="cb-main"><div id="board"></div>
+<aside class="cb-side" id="side" aria-label="Class video">
+  <div class="av-tiles" id="tiles"></div>
+  <div id="avjoin" style="text-align:center"><button class="btn" type="button" id="avstart">🎥 Join with camera & mic</button>
+    <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Your browser will ask to use your camera and microphone.</p></div>
+  <div class="av-bar" id="avbar" hidden>
+    <button class="btn secondary small" type="button" id="avmic" aria-pressed="true" title="Microphone">🎙️ Mic</button>
+    <button class="btn secondary small" type="button" id="avcam" aria-pressed="true" title="Camera">📷 Camera</button>
+    <button class="btn secondary small" type="button" id="avleave" title="Leave video (the board stays open)">Leave video</button></div>
+</aside></div>
 <aside class="cb-calc" id="calc" hidden aria-label="Graphing calculator"><div class="bar" id="calcbar"><strong id="calctitle">Graph</strong><span class="muted" style="font-size:.8rem;flex:1">drag to move</span>
   <button class="btn small" type="button" id="insertgraph">Insert graph on board</button><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside>
 <script src="/app.js"></script>
@@ -240,7 +264,7 @@ function connect() {
       case "strokes": B.buf.push(...m.strokes); break;
       case "ready":
         B.board.load(B.buf, B.meta.pages, B.meta.paper); B.buf = []; B.ready = true;
-        $("#state").textContent = "Live"; applyAccess();
+        $("#state").textContent = "Live"; applyAccess(); avAnnounce();
         if (B.follow && !B.me.teacher && B.meta.view) B.board.setView(B.meta.view);
         break;
       case "add": case "del": case "pages": case "paper": case "live": case "laser": B.board.remote(m); break;
@@ -249,6 +273,8 @@ function connect() {
       case "view": if (B.follow && !B.me.teacher) B.board.setView(m.v); break;
       case "people": $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${esc(p.name)}</span>`).join(""); break;
       case "error": toast(m.message, true); break;
+      case "av": avPeer(m); break;
+      case "avgone": avGone(m.key); break;
     }
   };
   ws.onclose = () => {
@@ -259,6 +285,100 @@ function connect() {
   };
 }
 start();
+
+// ---------- Class video (Cloudflare Realtime): push my camera/mic, pull everyone else's ----------
+const AV = { on: false, pc: null, sid: "", token: "", local: null, key: "", peers: new Map(), byMid: new Map(), q: Promise.resolve(), mic: true, cam: true };
+const avApi = (op, body) => api(`/api/classboard/${SID}/av`, { json: { op, ...body } });
+const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
+function avAnnounce() {
+  if (!AV.on) return;
+  sendMsg({ t: "av", key: AV.key, sid: AV.sid, mic: AV.mic, cam: AV.cam, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })) });
+}
+function avTile(key, name, me) {
+  let el = document.getElementById("av-" + key);
+  if (!el) {
+    el = document.createElement("div"); el.className = "av-tile" + (me ? " me" : ""); el.id = "av-" + key;
+    el.innerHTML = `<video autoplay playsinline ${me ? "muted" : ""}></video><div class="off">${esc((name || "?").trim()[0] || "?").toUpperCase()}</div><span class="nm"></span>`;
+    me ? $("#tiles").prepend(el) : $("#tiles").append(el);
+  }
+  el.querySelector(".nm").textContent = (me ? "You" : name) || "";
+  return el;
+}
+function avState(el, mic, cam, name) { el.classList.toggle("nocam", !cam); el.querySelector(".nm").textContent = (mic ? "" : "🔇 ") + name; }
+async function avStart() {
+  $("#avstart").disabled = true;
+  try {
+    AV.local = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 20, max: 24 } } });
+  } catch (e) {
+    try { AV.local = await navigator.mediaDevices.getUserMedia({ audio: true }); AV.cam = false; toast("No camera found — joining with microphone only."); }
+    catch (e2) { $("#avstart").disabled = false; return toast("Camera and microphone are blocked. Allow them in the browser's address bar, then try again.", true); }
+  }
+  try {
+    const s = await avApi("new", {});
+    AV.sid = s.sessionId; AV.token = s.token; AV.key = "k" + Math.random().toString(36).slice(2, 12);
+    const pc = AV.pc = new RTCPeerConnection({ iceServers: s.iceServers, bundlePolicy: "max-bundle" });
+    pc.ontrack = (e) => { const key = AV.byMid.get(e.transceiver.mid), p = AV.peers.get(key); if (!p) return;
+      p.stream.addTrack(e.track); const v = p.el.querySelector("video"); if (v.srcObject !== p.stream) v.srcObject = p.stream; v.play().catch(() => {}); };
+    pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") toast("Video connection lost. Press Leave video, then join again.", true); };
+    const trs = AV.local.getTracks().map((t) => pc.addTransceiver(t, { direction: "sendonly" }));
+    await pc.setLocalDescription(await pc.createOffer());
+    const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: pc.localDescription.sdp,
+      tracks: trs.map((tr) => ({ location: "local", mid: tr.mid, trackName: AV.key + "-" + tr.sender.track.kind })) });
+    await pc.setRemoteDescription(r.sessionDescription);
+    const me = avTile("me", B.me ? B.me.name : "You", true); me.querySelector("video").srcObject = AV.local;
+    AV.on = true; avToggles(); avState(me, AV.mic, AV.cam, "You");
+    $("#avjoin").hidden = true; $("#avbar").hidden = false;
+    avAnnounce();
+    for (const p of AV.peers.values()) if (!p.pulled) avQueue(() => avPull(p));
+  } catch (e) { toast(e.message || "Could not start video.", true); avLeave(); }
+}
+async function avPull(p) {
+  if (!AV.on || p.pulled || !AV.peers.has(p.key)) return;
+  p.pulled = true;
+  const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, tracks: p.av.tracks.map((t) => ({ location: "remote", sessionId: p.av.sid, trackName: t.name })) });
+  p.mids = (r.tracks || []).filter((t) => t.mid).map((t) => t.mid);
+  p.mids.forEach((mid) => AV.byMid.set(mid, p.key));
+  if (r.requiresImmediateRenegotiation) {
+    await AV.pc.setRemoteDescription(r.sessionDescription);
+    await AV.pc.setLocalDescription(await AV.pc.createAnswer());
+    await avApi("renegotiate", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp });
+  }
+}
+function avPeer(m) {
+  const key = m.av.key; let p = AV.peers.get(key);
+  if (!p) { p = { key, stream: new MediaStream(), el: avTile(key, m.name), pulled: false, mids: [] }; AV.peers.set(key, p); }
+  p.av = m.av; p.name = m.name; avState(p.el, m.av.mic, m.av.cam, (m.teacher ? "👩‍🏫 " : "") + m.name);
+  if (AV.on && !p.pulled) avQueue(() => avPull(p));
+}
+function avGone(key) {
+  const p = AV.peers.get(key); if (!p) return;
+  AV.peers.delete(key); p.el.remove(); p.mids.forEach((mid) => AV.byMid.delete(mid));
+  if (AV.on && p.mids.length) avQueue(async () => {
+    const r = await avApi("close", { sessionId: AV.sid, token: AV.token, mids: p.mids });
+    if (r.requiresImmediateRenegotiation && r.sessionDescription) { await AV.pc.setRemoteDescription(r.sessionDescription); await AV.pc.setLocalDescription(await AV.pc.createAnswer());
+      await avApi("renegotiate", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp }); }
+  });
+}
+function avToggles() {
+  $("#avmic").setAttribute("aria-pressed", String(AV.mic)); $("#avcam").setAttribute("aria-pressed", String(AV.cam));
+  if (AV.local) { AV.local.getAudioTracks().forEach((t) => t.enabled = AV.mic); AV.local.getVideoTracks().forEach((t) => t.enabled = AV.cam); }
+  const me = document.getElementById("av-me"); if (me) avState(me, AV.mic, AV.cam, "You");
+}
+function avLeave() {
+  if (AV.on) sendMsg({ t: "av", off: true });
+  AV.on = false; if (AV.pc) AV.pc.close(); AV.pc = null;
+  if (AV.local) AV.local.getTracks().forEach((t) => t.stop()); AV.local = null;
+  const me = document.getElementById("av-me"); if (me) me.remove();
+  for (const p of AV.peers.values()) { p.pulled = false; p.mids = []; p.stream = new MediaStream(); p.el.querySelector("video").srcObject = null; }
+  AV.byMid.clear(); $("#avjoin").hidden = false; $("#avbar").hidden = true; $("#avstart").disabled = false;
+}
+$("#avstart").onclick = avStart;
+$("#avleave").onclick = avLeave;
+$("#avmic").onclick = () => { AV.mic = !AV.mic; avToggles(); avAnnounce(); };
+$("#avcam").onclick = () => { if (!AV.local || !AV.local.getVideoTracks().length) return toast("No camera in use."); AV.cam = !AV.cam; avToggles(); avAnnounce(); };
+$("#sidebtn").onclick = () => { const h = !$("#side").hidden; $("#side").hidden = h; $("#sidebtn").setAttribute("aria-pressed", String(!h)); window.dispatchEvent(new Event("resize")); };
+window.addEventListener("pagehide", () => { if (AV.pc) AV.pc.close(); });
 
 // Full screen: hides the browser bars and this page's header, leaving the board and its drawing tools.
 (function () {

@@ -1,0 +1,39 @@
+// Class video relay (cloudflare/live-av.ts) and "av" board messages (board-logic.ts). Run with: node --test tests/*.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { register } from "node:module";
+register("./helpers/ts-resolve.mjs", import.meta.url);
+const { liveAv, avToken } = await import("../cloudflare/live-av.ts");
+const { avMessage } = await import("../cloudflare/board-logic.ts");
+
+const env = { REALTIME_APP_ID: "app1", REALTIME_APP_SECRET: "sec" }, user = { id: 7 };
+const req = (body) => new Request("https://satyaacademy.org/api/classboard/9/av", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+function fakeCf() {
+  const calls = [];
+  const f = async (url, init) => { calls.push({ url, method: init.method, auth: init.headers.Authorization, body: init.body && JSON.parse(init.body) });
+    return new Response(JSON.stringify(url.endsWith("/sessions/new") ? { sessionId: "S1" } : { ok: 1 }), { status: 200 }); };
+  return { f, calls };
+}
+
+test("video is off until the Realtime secrets are set", async () => {
+  assert.equal((await liveAv(req({ op: "new" }), {}, 9, user)).status, 503);
+});
+
+test("new session returns a token tied to the person and class; tracks need that token", async () => {
+  const { f, calls } = fakeCf();
+  const r = await (await liveAv(req({ op: "new" }), env, 9, user, f)).json();
+  assert.equal(r.sessionId, "S1"); assert.equal(r.token, await avToken("sec", "S1", 7, 9));
+  assert.equal(calls[0].auth, "Bearer sec"); assert.match(calls[0].url, /apps\/app1\/sessions\/new$/);
+  assert.equal((await liveAv(req({ op: "tracks", sessionId: "S1", token: "bad", tracks: [] }), env, 9, user, f)).status, 403);
+  assert.equal((await liveAv(req({ op: "tracks", sessionId: "S1", token: r.token, tracks: [{ location: "remote", sessionId: "S2", trackName: "k1-audio" }] }), env, 9, { id: 8 }, f)).status, 403, "another person cannot reuse it");
+  const ok = await liveAv(req({ op: "tracks", sessionId: "S1", token: r.token, sdp: "v=0", tracks: [{ location: "local", mid: "0", trackName: "k1-audio" }, { location: "local", mid: "x", trackName: "bad name" }] }), env, 9, user, f);
+  assert.equal(ok.status, 200);
+  assert.deepEqual(calls.at(-1).body, { sessionDescription: { type: "offer", sdp: "v=0" }, tracks: [{ location: "local", mid: "0", trackName: "k1-audio" }] });
+});
+
+test("av messages are cleaned", () => {
+  assert.deepEqual(avMessage('{"t":"av","off":true}'), { av: null });
+  const m = avMessage(JSON.stringify({ t: "av", key: "k1", sid: "S1", mic: false, tracks: [{ name: "k1-audio", kind: "audio" }, { name: "x y", kind: "audio" }, { name: "k1-v", kind: "screen" }] }));
+  assert.deepEqual(m.av, { key: "k1", sid: "S1", tracks: [{ name: "k1-audio", kind: "audio" }], mic: false, cam: true, hand: false });
+  assert.equal(avMessage('{"t":"av","key":"bad key","sid":"S","tracks":[]}'), null);
+});
