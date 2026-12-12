@@ -164,7 +164,7 @@ export class ClassBoard extends DurableObject<Env> {
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(tag);
     const list = [...this.strokes.values()].sort((a, b) => a.n - b.n);
-    this.send(server, { t: "init", me: tag, paper: meta.paper, pages: meta.pages, locked: meta.locked, follow: meta.follow, view: meta.view, total: list.length, graph: meta.graph || null });
+    this.send(server, { t: "init", me: tag, paper: meta.paper, pages: meta.pages, locked: meta.locked, follow: meta.follow, view: meta.view, total: list.length, graph: meta.graph || null, tabs: meta.tabs || null, tab: meta.tab || "", tp: meta.tp || 0 });
     for (let i = 0; i < list.length; i += INIT_CHUNK) this.send(server, { t: "strokes", strokes: list.slice(i, i + INIT_CHUNK) });
     this.send(server, { t: "ready" });
     this.send(server, { t: "chatlog", msgs: await this.chatLog() });

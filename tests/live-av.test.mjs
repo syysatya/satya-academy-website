@@ -47,3 +47,11 @@ test("chat messages: trimmed, capped, closed for students after the class window
   assert.equal(typeof chatMessage('{"t":"chat","text":"hi"}', { ...stu, writable: false }), "string");
   assert.equal(chatMessage('{"t":"chat","text":"hi"}', { id: -3, name: "T", teacher: true, writable: false }).teacher, true);
 });
+
+test("tabs are cleaned: ids, page ranges, Google Slides links only", async () => {
+  const { cleanTabs } = await import("../cloudflare/board-logic.ts");
+  const t = cleanTabs([{ id: "b1", k: "board", title: "Board-1", pg: 0 }, { id: "b1", k: "board" }, { id: "t2", k: "pdf", title: "Ch 3", pg: 99, n: 4 },
+    { id: "t3", k: "slides", url: "https://evil.example/x" }, { id: "t4", k: "slides", title: "S", url: "https://docs.google.com/presentation/d/abcDEF123456" }], 5);
+  assert.deepEqual(t.map((x) => [x.id, x.pg]), [["b1", 0], ["t2", 0], ["t4", 0]]);
+  assert.equal(t[2].url, "https://docs.google.com/presentation/d/abcDEF123456");
+});
