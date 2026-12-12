@@ -11,6 +11,8 @@ import { liveAv } from "./live-av";
 import { annMessage, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
+interface SetPlayer { name: string; p: Record<number, number> }
+interface LiveSet { title: string; qs: { id: number; stem: string; choices: string[]; correct: number }[]; mode: "inst" | "self"; feedback: boolean; lb: boolean; cur: number; shown: number[]; ended: boolean; ans: Record<number, SetPlayer> }
 interface LiveQuiz { q: { stem: string; choices: string[]; correct: number | null; qid: number }; ans: { id: number; name: string; i: number }[]; open: boolean; saved?: boolean }
 const INIT_CHUNK = 400; // strokes per message when someone joins
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
@@ -59,7 +61,7 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
   if (room) return await boardRoom(request, env, room[1], url);
   const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
   if (img) return await boardImage(request, env, img[1]);
-  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/image|\/av|\/qbank)?$/);
+  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/image|\/av|\/qbank|\/qsets)?$/);
   if (!m) return null;
   if (request.method !== (m[2] === "/image" || m[2] === "/av" ? "POST" : "GET")) return fail("Not found.", 404);
   try {
@@ -80,6 +82,12 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     }
     if (!s) return fail("That class was not found.", 404);
     const writable = teacher || studentWritable(String(s.start_at), String(s.end_at), String(s.gcal_status));
+    if (m[2] === "/qsets") { // teacher: saved quizzes (made by a teacher or with the quiz builder) to run live
+      if (!teacher) return fail("Teachers only.", 403);
+      const r = await env.DB.prepare(`SELECT MAX(z.id) AS id, z.title, c.title AS course, z.question_ids AS qids, COUNT(*) AS uses FROM bank_quizzes z JOIN courses c ON c.id = z.course_id
+        GROUP BY z.title, z.question_ids ORDER BY MAX(z.id) DESC LIMIT 60`).all<Row>();
+      return json({ sets: r.results.map((x) => ({ id: x.id, title: x.title || "Quiz", course: x.course, count: (JSON.parse(String(x.qids || "[]")) as unknown[]).length })) });
+    }
     if (m[2] === "/qbank") { // teacher: search multiple-choice questions to ask live
       if (!teacher) return fail("Teachers only.", 403);
       const q = "%" + (url.searchParams.get("q") || "").trim().slice(0, 80) + "%";
@@ -188,6 +196,7 @@ export class ClassBoard extends DurableObject<Env> {
     if (message === "ping") { this.send(ws, { t: "pong" }); return; }
     const tag = ws.deserializeAttachment() as BoardTag | null;
     if (!tag) return;
+    if (message.startsWith('{"t":"qs')) { await this.quizSet(ws, tag, message); return; } // saved quiz run live
     if (message.startsWith('{"t":"q')) { // live quiz / poll
       let m: Row; try { m = JSON.parse(message); } catch { return; }
       const Q = this.quiz ??= (await this.ctx.storage.get<LiveQuiz>("quiz")) ?? null;
@@ -293,6 +302,55 @@ export class ClassBoard extends DurableObject<Env> {
       catch (e) { console.error("Board not recorded", e); }
     }
   }
+  // ---------- Saved quiz run live: instructor-paced (teacher moves everyone) or learner-paced ----------
+  private set: LiveSet | null | undefined;
+  private setView(tag: BoardTag) {
+    const S = this.set!; const score = (u: SetPlayer) => S.qs.reduce((a, q, i) => a + (u.p[i] === q.correct ? 1 : 0), 0);
+    const board = Object.values(S.ans).map((u) => ({ name: u.name, score: score(u), done: Object.keys(u.p).length })).sort((a, b) => b.score - a.score || b.done - a.done).slice(0, 50);
+    const base = { t: "qsstate", title: S.title, mode: S.mode, feedback: S.feedback, lb: S.lb, cur: S.cur, n: S.qs.length, ended: S.ended, shown: S.shown };
+    if (tag.teacher) return { ...base, qs: S.qs, counts: S.qs.map((q, i) => q.choices.map((_, c) => Object.values(S.ans).filter((u) => u.p[i] === c).length)), board };
+    const me = S.ans[tag.id] || { name: tag.name, p: {} }, see = (i: number) => S.ended || S.shown.includes(i) || (S.feedback && me.p[i] !== undefined);
+    const vis = S.mode === "self" || S.ended ? S.qs.map((_, i) => i) : [S.cur];
+    return { ...base, qs: S.qs.map((q, i) => vis.includes(i) ? { stem: q.stem, choices: q.choices, correct: see(i) ? q.correct : undefined } : null), mine: me.p,
+      score: S.ended || S.feedback ? score(me) : undefined, board: S.ended || (S.lb && S.shown.includes(S.cur)) ? board : undefined };
+  }
+  private setPush() { for (const s2 of this.sockets()) { const a = s2.deserializeAttachment() as BoardTag | null; if (a) this.send(s2, this.set ? this.setView(a) : { t: "qsstate", none: true }); } }
+  private async quizSet(ws: WebSocket, tag: BoardTag, raw: string) {
+    let m: Row; try { m = JSON.parse(raw); } catch { return; }
+    if (this.set === undefined) this.set = (await this.ctx.storage.get<LiveSet>("qset")) ?? null;
+    const S = this.set, save = () => this.ctx.storage.put("qset", this.set);
+    if (m.t === "qsget") { this.send(ws, S ? this.setView(tag) : { t: "qsstate", none: true }); return; }
+    if (m.t === "qsstart" && tag.teacher) {
+      const z = await this.env.DB.prepare("SELECT title, question_ids FROM bank_quizzes WHERE id = ?").bind(Number(m.id) || 0).first<Row>();
+      if (!z) return this.send(ws, { t: "error", message: "Quiz not found." });
+      const ids = (JSON.parse(String(z.question_ids || "[]")) as unknown[]).map(Number).filter(Boolean).slice(0, 60);
+      const rows = ids.length ? (await this.env.DB.prepare(`SELECT id, stem, choices, correct_index AS c FROM bank_questions WHERE type = 'mcq' AND id IN (${ids.map(() => "?").join(",")})`).bind(...ids).all<Row>()).results : [];
+      const qs = ids.map((id) => rows.find((r) => r.id === id)).filter(Boolean).map((r) => ({ id: Number(r!.id), stem: String(r!.stem), choices: JSON.parse(String(r!.choices || "[]")) as string[], correct: Number(r!.c) }));
+      if (!qs.length) return this.send(ws, { t: "error", message: "That quiz has no multiple-choice questions to run live." });
+      this.set = { title: String(z.title || "Quiz"), qs, mode: m.mode === "self" ? "self" : "inst", feedback: m.feedback !== false, lb: m.lb === true, cur: 0, shown: [], ended: false, ans: {} };
+      await save(); this.setPush(); return;
+    }
+    if (!S) return;
+    if (m.t === "qsans" && !tag.teacher && !S.ended) {
+      const q = Number(m.q), i = Number(m.i), Q = S.qs[q];
+      if (!Q || !Number.isInteger(i) || i < 0 || i >= Q.choices.length || (S.mode === "inst" && (q !== S.cur || S.shown.includes(q)))) return;
+      const u = S.ans[tag.id] ??= { name: tag.name, p: {} };
+      if (u.p[q] !== undefined && S.feedback) return; // answer locked once feedback is shown
+      const first = u.p[q] === undefined; u.p[q] = i; await save();
+      if (first && tag.id > 0) { try { await this.env.DB.prepare(`INSERT INTO bank_answers (user_id, question_id, context, chosen_index, is_correct, points, max_points) VALUES (?, ?, 'quiz', ?, ?, ?, 1)`)
+        .bind(tag.id, Q.id, i, i === Q.correct ? 1 : 0, i === Q.correct ? 1 : 0).run(); } catch (e) { console.error("Live quiz answer not saved", e); } }
+      this.setPush(); return;
+    }
+    if (!tag.teacher) return;
+    if (m.t === "qsgo" && S.mode === "inst") S.cur = Math.max(0, Math.min(S.qs.length - 1, Number(m.q) || 0));
+    else if (m.t === "qsshow" && !S.shown.includes(S.cur)) S.shown.push(S.cur);
+    else if (m.t === "qslb") S.lb = !!m.on;
+    else if (m.t === "qsend") S.ended = true;
+    else if (m.t === "qsclose") { this.set = null; await this.ctx.storage.delete("qset"); this.setPush(); return; }
+    else return;
+    await save(); this.setPush();
+  }
+
   async webSocketClose(ws: WebSocket) {
     this.sent.delete(ws);
     const a = ws.deserializeAttachment() as { av?: Row } | null;
