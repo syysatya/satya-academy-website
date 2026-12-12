@@ -1077,6 +1077,22 @@
       }
       return segs;
     }
+    // Direction arrows along a parametric / polar curve (the way t or θ increases), about every 160 px of curve.
+    function arrows(segs, color) {
+      ctx.save(); ctx.fillStyle = color;
+      segs.forEach(function (s) {
+        var run = 80;
+        for (var i = 1; i < s.length; i++) {
+          var dx = s[i][0] - s[i - 1][0], dy = s[i][1] - s[i - 1][1], d = Math.hypot(dx, dy);
+          if (!isFinite(d) || d === 0) continue; run += d;
+          if (run < 160 || s[i][0] < 0 || s[i][1] < 0 || s[i][0] > W || s[i][1] > H) continue;
+          run = 0; var a = Math.atan2(dy, dx), x = s[i][0], y = s[i][1];
+          ctx.beginPath(); ctx.moveTo(x + 7 * Math.cos(a), y + 7 * Math.sin(a));
+          ctx.lineTo(x + 7 * Math.cos(a + 2.5), y + 7 * Math.sin(a + 2.5)); ctx.lineTo(x + 7 * Math.cos(a - 2.5), y + 7 * Math.sin(a - 2.5)); ctx.closePath(); ctx.fill();
+        }
+      });
+      ctx.restore();
+    }
     function strokeSegs(segs, color, width, dash) {
       ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.setLineDash(dash || []);
       ctx.beginPath();
@@ -1152,6 +1168,7 @@
         } catch (e) { return; }
         var strict = (it.kind === "ineqY" || it.kind === "ineqX") ? it.info.op.length === 1 : it.kind === "region" ? it.info.cond.ops.every(function (op) { return op.length === 1; }) : false;
         strokeSegs(segs, col, w, strict ? [8, 6] : it.style === "dashed" ? [11, 7] : it.style === "dotted" ? [1, 6] : null);
+        if (it.kind === "parametric" || it.kind === "polar") arrows(segs, col);
         curves[it.id] = { segs: segs, it: it };
       });
       layers.forEach(function (L) { ctx.save(); try { L(ctx, api); } catch (e) { if (window.console) console.error(e); } ctx.restore(); });
@@ -1841,8 +1858,8 @@
     }
 
     function numBox(value, label, onset) {
-      var i = el("input", "sg-num"); i.type = "text"; i.inputMode = "decimal"; i.value = value; i.setAttribute("aria-label", label);
-      i.addEventListener("change", function () { try { var v = evaluate(i.value); if (!isFinite(v)) throw 0; i.classList.remove("sg-bad"); onset(v); } catch (e) { i.classList.add("sg-bad"); } });
+      var i = el("input", "sg-num"); i.type = "text"; i.inputMode = "text"; i.value = value; i.setAttribute("aria-label", label); i.title = "Numbers or expressions such as 2pi or pi/2";
+      i.addEventListener("change", function () { try { var t = i.value.replace(/pi/gi, "\u03c0"), v = evaluate(i.value); if (!isFinite(v)) throw 0; i.value = t; i.classList.remove("sg-bad"); onset(v, t); } catch (e) { i.classList.add("sg-bad"); } });
       return i;
     }
     function sliderUI(it, sub) {
@@ -1883,9 +1900,9 @@
     }
     function rangeUI(it, sub, name) {
       var r = it.range || {}, wrap = el("div", "sg-limits");
-      wrap.appendChild(numBox(r.minText || "0", name + " start", function (v) { it.range = Object.assign({}, it.range, { min: v, minText: String(+v.toFixed(6)) }); changed(true); }));
+      wrap.appendChild(numBox(r.minText || "0", name + " start", function (v, t) { it.range = Object.assign({}, it.range, { min: v, minText: t || String(+v.toFixed(6)) }); changed(true); }));
       wrap.appendChild(el("span", null, "\u2264 " + name + " \u2264"));
-      wrap.appendChild(numBox(r.maxText || (S.angle === "deg" ? "360" : "2\u03c0"), name + " end", function (v) { it.range = Object.assign({}, it.range, { max: v, maxText: String(+v.toFixed(6)) }); changed(true); }));
+      wrap.appendChild(numBox(r.maxText || (S.angle === "deg" ? "360" : "2\u03c0"), name + " end", function (v, t) { it.range = Object.assign({}, it.range, { max: v, maxText: t || String(+v.toFixed(6)) }); changed(true); }));
       sub.appendChild(wrap);
     }
     function setVariable(name, value, fromSlider) {

@@ -73,10 +73,22 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
       ids.forEach((id) => strokes.delete(id));
       return { out: [{ to: "others", msg: { t: "del", ids } }], del: ids };
     }
-    case "page": {
+    case "page": { // add a page at the end, or (with "at") inside a board so each board keeps its own pages
       if (!write || meta.pages >= BOARD_LIMITS.pages) return { out: [] };
+      const at = Number.isInteger(m.at) && (m.at as number) >= 0 && (m.at as number) < meta.pages ? (m.at as number) : null;
       meta.pages++;
-      return { out: [{ to: "all", msg: { t: "pages", pages: meta.pages } }], meta: true };
+      if (at === null) return { out: [{ to: "all", msg: { t: "pages", pages: meta.pages } }], meta: true };
+      const moved: Stroke[] = []; for (const st of strokes.values()) if (st.pg >= at) { st.pg++; moved.push(st); }
+      shiftTabs(meta, at, 1);
+      return { out: [{ to: "all", msg: { t: "repage", op: "ins", at, pages: meta.pages, by: tag.id } }, ...tabsOut(meta)], put: moved, meta: true };
+    }
+    case "delpage": { // teacher: remove one page and everything on it
+      const at = Number(m.at);
+      if (!tag.teacher || !write || !Number.isInteger(at) || at < 0 || at >= meta.pages || meta.pages <= 1) return { out: [] };
+      const gone: string[] = [], moved: Stroke[] = [];
+      for (const st of [...strokes.values()]) { if (st.pg === at) { strokes.delete(st.id); gone.push(st.id); } else if (st.pg > at) { st.pg--; moved.push(st); } }
+      meta.pages--; shiftTabs(meta, at, -1);
+      return { out: [{ to: "all", msg: { t: "repage", op: "del", at, pages: meta.pages, by: tag.id } }, ...tabsOut(meta)], put: moved, del: gone, meta: true };
     }
     case "insertPages": {
       // A PDF printout: new pages at the end, each with its page picture. Teacher only.
@@ -204,3 +216,14 @@ export function annMessage(raw: string, tag: BoardTag): { layer: string; st?: An
   if (!Array.isArray(p) || p.length < 2 || p.length > 4000 || p.length % 2 || !p.every((x) => num(x, -0.05, 1.05))) return null;
   return { layer: m.layer, st: { id: st.id, by: tag.id, c: st.c, w: num(st.w, 1, 40) ? (st.w as number) : 3, p: (p as number[]).map((x) => Math.round(x * 10000) / 10000) } };
 }
+
+// Keep content tabs pointing at the same pages after a page is inserted (d = 1) or deleted (d = -1) at "at".
+function shiftTabs(meta: BoardMeta, at: number, d: number) {
+  if (!meta.tabs) return;
+  for (const t of meta.tabs) {
+    if (t.k === "slides" || t.k === "screen") continue;
+    if (d > 0 ? t.pg >= at : t.pg > at) t.pg = Math.max(0, t.pg + d);
+    else if (d < 0 && t.k === "pdf" && at >= t.pg && at < t.pg + t.n) t.n = Math.max(0, t.n - 1);
+  }
+}
+const tabsOut = (meta: BoardMeta): Out[] => meta.tabs ? [{ to: "all", msg: { t: "tabs", tabs: meta.tabs, tab: meta.tab || meta.tabs[0].id, tp: meta.tp || 0 } }] : [];
