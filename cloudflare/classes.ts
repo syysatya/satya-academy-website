@@ -128,8 +128,11 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
     const now = Date.now();
     // Calendars whose busy times block students' new class times (script version 2 and later reads these).
     const { results: avail } = await db.prepare("SELECT calendar_id AS id FROM calendar_sources WHERE availability = 1").all<{ id: string }>();
-    return json({ wanted: results.map((r) => r.id), from: new Date(now - 120 * DAY).toISOString(), to: new Date(now + 180 * DAY).toISOString(),
-      availability: avail.map((r) => r.id), busyFrom: new Date(now).toISOString(), busyTo: new Date(now + 16 * DAY).toISOString() });
+    // Only calendars this Google account can still open (a deleted or unshared calendar made the whole sync stop with "Not Found").
+    const seen = new Set((list as Row[]).map((c) => text(c.id, 300)));
+    const ok = (id: string) => !seen.size || seen.has(id);
+    return json({ wanted: results.map((r) => r.id).filter(ok), from: new Date(now - 120 * DAY).toISOString(), to: new Date(now + 180 * DAY).toISOString(),
+      availability: avail.map((r) => r.id).filter(ok), busyFrom: new Date(now).toISOString(), busyTo: new Date(now + 16 * DAY).toISOString() });
   }
 
   // Step 2: all classes of one calendar between from and to.
