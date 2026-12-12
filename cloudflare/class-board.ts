@@ -11,6 +11,7 @@ import { liveAv } from "./live-av";
 import { annMessage, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
+interface LiveQuiz { q: { stem: string; choices: string[]; correct: number | null; qid: number }; ans: { id: number; name: string; i: number }[]; open: boolean; saved?: boolean }
 const INIT_CHUNK = 400; // strokes per message when someone joins
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
@@ -58,7 +59,7 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
   if (room) return await boardRoom(request, env, room[1], url);
   const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
   if (img) return await boardImage(request, env, img[1]);
-  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/image|\/av)?$/);
+  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/image|\/av|\/qbank)?$/);
   if (!m) return null;
   if (request.method !== (m[2] === "/image" || m[2] === "/av" ? "POST" : "GET")) return fail("Not found.", 404);
   try {
@@ -79,6 +80,14 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     }
     if (!s) return fail("That class was not found.", 404);
     const writable = teacher || studentWritable(String(s.start_at), String(s.end_at), String(s.gcal_status));
+    if (m[2] === "/qbank") { // teacher: search multiple-choice questions to ask live
+      if (!teacher) return fail("Teachers only.", 403);
+      const q = "%" + (url.searchParams.get("q") || "").trim().slice(0, 80) + "%";
+      const r = await env.DB.prepare(`SELECT q.id, q.stem, q.choices, q.correct_index AS correct, k.title AS skill, c.title AS course FROM bank_questions q
+        JOIN bank_skills k ON k.id = q.skill_id JOIN courses c ON c.id = k.course_id
+        WHERE q.type = 'mcq' AND (q.stem LIKE ? OR k.title LIKE ? OR c.title LIKE ?) ORDER BY c.title, k.position, q.position LIMIT 25`).bind(q, q, q).all<Row>();
+      return json({ questions: r.results.map((x) => ({ ...x, choices: JSON.parse(String(x.choices || "[]")) })) });
+    }
     if (m[2] === "/av") {
       const origin = request.headers.get("Origin");
       if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
@@ -122,6 +131,7 @@ export class ClassBoard extends DurableObject<Env> {
   private strokes = new Map<string, Stroke>();
   private session = 0;
   private chat: ChatMsg[] | null = null;
+  private quiz: LiveQuiz | null = null;
   private sent = new Map<WebSocket, number[]>(); // recent chat times per connection (flood guard)
   private async chatLog() { return this.chat ??= (await this.ctx.storage.get<ChatMsg[]>("chat")) ?? []; }
 
@@ -178,6 +188,46 @@ export class ClassBoard extends DurableObject<Env> {
     if (message === "ping") { this.send(ws, { t: "pong" }); return; }
     const tag = ws.deserializeAttachment() as BoardTag | null;
     if (!tag) return;
+    if (message.startsWith('{"t":"q')) { // live quiz / poll
+      let m: Row; try { m = JSON.parse(message); } catch { return; }
+      const Q = this.quiz ??= (await this.ctx.storage.get<LiveQuiz>("quiz")) ?? null;
+      const stat = () => { const counts = Q!.q.choices.map((_, i) => Q!.ans.filter((a) => a.i === i).length);
+        return { t: "qstat", counts, n: Q!.ans.length, who: Q!.ans.map((a) => a.name) }; };
+      if (m.t === "qstart" && tag.teacher) {
+        const q = m.q as Row, choices = (Array.isArray(q?.choices) ? q.choices : []).map((c: unknown) => String(c).slice(0, 300)).filter(Boolean).slice(0, 8);
+        if (!q || typeof q.stem !== "string" || !q.stem.trim() || choices.length < 2) return;
+        const correct = Number.isInteger(q.correct) && (q.correct as number) >= 0 && (q.correct as number) < choices.length ? (q.correct as number) : null;
+        this.quiz = { q: { stem: q.stem.slice(0, 2000), choices, correct, qid: Number(q.qid) || 0 }, ans: [], open: true };
+        await this.ctx.storage.put("quiz", this.quiz);
+        this.deliver([{ to: "all", msg: { t: "qstart", q: { stem: this.quiz.q.stem, choices, graded: correct !== null } } }]);
+        return;
+      }
+      if (!Q) return;
+      if (m.t === "qans" && !tag.teacher && Q.open) {
+        const i = Number(m.i); if (!Number.isInteger(i) || i < 0 || i >= Q.q.choices.length) return;
+        Q.ans = Q.ans.filter((a) => a.id !== tag.id); Q.ans.push({ id: tag.id, name: tag.name, i });
+        await this.ctx.storage.put("quiz", Q);
+        for (const s2 of this.sockets()) { const a = s2.deserializeAttachment() as BoardTag | null; if (a?.teacher) this.send(s2, stat()); }
+        this.send(ws, { t: "qmine", i });
+        return;
+      }
+      if (m.t === "qreveal" && tag.teacher) {
+        Q.open = false; await this.ctx.storage.put("quiz", Q);
+        this.deliver([{ to: "all", msg: { ...stat(), t: "qreveal", correct: Q.q.correct } }]);
+        if (Q.q.qid && Q.q.correct !== null && !Q.saved) { // results go to each student's record (mastery)
+          Q.saved = true; await this.ctx.storage.put("quiz", Q);
+          const stmts = Q.ans.filter((a) => a.id > 0).map((a) => this.env.DB.prepare(`INSERT INTO bank_answers (user_id, question_id, context, chosen_index, is_correct, points, max_points)
+            VALUES (?, ?, 'quiz', ?, ?, ?, 1)`).bind(a.id, Q.q.qid, a.i, a.i === Q.q.correct ? 1 : 0, a.i === Q.q.correct ? 1 : 0));
+          try { if (stmts.length) await this.env.DB.batch(stmts); } catch (e) { console.error("Live quiz not saved", e); }
+        }
+        return;
+      }
+      if (m.t === "qend" && tag.teacher) { this.quiz = null; await this.ctx.storage.delete("quiz"); this.deliver([{ to: "all", msg: { t: "qend" } }]); return; }
+      if (m.t === "qget") { this.send(ws, { t: "qstart", q: { stem: Q.q.stem, choices: Q.q.choices, graded: Q.q.correct !== null } });
+        if (tag.teacher) this.send(ws, stat()); else { const mine = Q.ans.find((a) => a.id === tag.id); if (mine) this.send(ws, { t: "qmine", i: mine.i }); }
+        if (!Q.open) this.send(ws, { ...stat(), t: "qreveal", correct: Q.q.correct }); }
+      return;
+    }
     if (message.startsWith('{"t":"ann')) { // drawing over Slides / screen shares
       const a = annMessage(message, tag);
       if (!a) return;
