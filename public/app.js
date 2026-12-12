@@ -118,3 +118,10 @@ function watchNav(nav) {
   fitNav(nav);
 }
 document.addEventListener("DOMContentLoaded", () => document.querySelectorAll(".pillnav").forEach(watchNav));
+// Open dropdown menus (More ▾, other nav menus, ⋮ actions) close on a click or tap outside them, or on Escape.
+document.addEventListener("click", (e) => {
+  document.querySelectorAll("details.navdrop[open], details.kebab[open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; });
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") document.querySelectorAll("details.navdrop[open], details.kebab[open]").forEach((d) => { d.open = false; });
+});
