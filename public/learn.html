@@ -146,7 +146,9 @@ async function route() {
   try {
     if (parts[0] === "l" && parts[1]) return await viewLesson(Number(parts[1]));
     if (parts[0] === "c" && parts[1]) return await viewCourse(Number(parts[1]));
-    location.href = "/portal#/courses";
+    const pub = (await api("/api/learn/public")).courses;
+    $("#main").innerHTML = `<h1>Free courses</h1>${pub.length ? pub.map((c) => `<a class="card topicrow linkrow2" href="#/c/${c.id}"><div class="main"><h3>${esc(c.title)}</h3><p class="muted">${esc([c.grade, c.description].filter(Boolean).join(" · "))}</p></div></a>`).join("") : '<p class="muted">No public courses yet.</p>'}
+      <p><a href="/portal#/courses">My courses →</a></p>`;
   } catch (e) {
     if (e.status === 401) { location.href = "/login?next=" + encodeURIComponent("/learn" + location.hash); return; }
     if (e.code === "must_change_password") { location.href = "/portal"; return; }

@@ -333,7 +333,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
   }
   if (method === "GET" && (m = p.match(/^\/api\/admin\/courses\/(\d+)$/))) {
     const id = Number(m[1]);
-    const course = await db.prepare("SELECT id, title, description, grade, published, archived_at AS archivedAt FROM courses WHERE id = ?").bind(id).first();
+    const course = await db.prepare("SELECT id, title, description, grade, published, visibility, archived_at AS archivedAt FROM courses WHERE id = ?").bind(id).first();
     if (!course) return fail("Course not found.", 404);
     const [lessons, assignments, students] = await Promise.all([
       db.prepare("SELECT id, position, title, content, video_url AS videoUrl, file_key AS fileKey, file_name AS fileName, published FROM lessons WHERE course_id = ? ORDER BY position, id").bind(id).all(),
@@ -347,8 +347,8 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const title = text(b.title, 120);
     if (!title) return fail("Enter a course title.");
     // An archived course stays hidden until it is restored.
-    await db.prepare("UPDATE courses SET title = ?, description = ?, grade = ?, published = CASE WHEN archived_at = '' THEN ? ELSE 0 END WHERE id = ?")
-      .bind(title, text(b.description, 2000), text(b.grade, 60), b.published === true ? 1 : 0, Number(m[1])).run();
+    await db.prepare("UPDATE courses SET title = ?, description = ?, grade = ?, published = CASE WHEN archived_at = '' THEN ? ELSE 0 END, visibility = COALESCE(?, visibility) WHERE id = ?")
+      .bind(title, text(b.description, 2000), text(b.grade, 60), b.published === true ? 1 : 0, b.visibility === "public" || b.visibility === "private" ? b.visibility : null, Number(m[1])).run();
     return json({ ok: true });
   }
   if (method === "POST" && (m = p.match(/^\/api\/admin\/courses\/(\d+)\/delete$/))) {
