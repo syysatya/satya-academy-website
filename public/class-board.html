@@ -761,11 +761,14 @@ function drawQS() {
   else {
     const mine = S.mine ? S.mine[i] : undefined, cor = T ? q.correct : q.correct, show = T ? (S.shown.includes(i) || S.ended) : cor !== undefined, cnt = T ? S.counts[i] : null, tot = cnt ? Math.max(1, cnt.reduce((a, b) => a + b, 0)) : 1;
     body = `<div class="qs-card"><h3 style="margin-top:0">${esc(S.title)}</h3><div class="stem">${esc(q.stem)}</div>`
-      + q.choices.map((c, k) => `<button class="qopt ${mine === k ? "mine" : ""} ${show && cor === k ? "ok" : ""} ${show && mine === k && cor !== k ? "bad" : ""}" type="button" data-qsi="${k}" ${T || S.ended || (S.feedback && mine !== undefined) || (S.mode === "inst" && S.shown.includes(i)) ? "disabled" : ""}>${cnt ? `<i class="bar" style="width:${Math.round(100 * cnt[k] / tot)}%"></i>` : ""}<span><b>${"ABCDEFGH"[k]}.</b> ${esc(c)}</span>${cnt ? `<span style="margin-left:auto">${cnt[k]}</span>` : ""}</button>`).join("")
+      + q.choices.map((c, k) => `<button class="qopt ${mine === k ? "mine" : ""} ${show && cor === k ? "ok" : ""} ${show && mine === k && cor !== k ? "bad" : ""}" type="button" data-qsi="${k}" ${S.ended || S.sub || (!T && S.feedback && mine !== undefined) || (!T && S.mode === "inst" && S.shown.includes(i)) ? "disabled" : ""}>${cnt ? `<i class="bar" style="width:${Math.round(100 * cnt[k] / tot)}%"></i>` : ""}<span><b>${"ABCDEFGH"[k]}.</b> ${esc(c)}</span>${cnt ? `<span style="margin-left:auto">${cnt[k]}</span>` : ""}</button>`).join("")
       + `<div class="actions" style="justify-content:space-between">`
       + (T && S.mode === "inst" && !S.ended ? `<span><button class="btn secondary small" type="button" id="qsshow">View answer</button> <label style="font-size:.85rem"><input type="checkbox" id="qslbon" ${S.lb ? "checked" : ""}> Leaderboard</label></span><span><button class="btn secondary small" type="button" data-qsgo="${i - 1}" ${i ? "" : "disabled"}>← Prev</button> <button class="btn small" type="button" data-qsgo="${i + 1}" ${i < n - 1 ? "" : "disabled"}>Next →</button></span>` : "")
       + (!T && (S.mode === "self" || S.ended) || T && (S.mode === "self" || S.ended) ? `<span><button class="btn secondary small" type="button" data-qsloc="${i - 1}" ${i ? "" : "disabled"}>← Prev</button> <button class="btn small" type="button" data-qsloc="${i + 1}" ${i < n - 1 ? "" : "disabled"}>Next →</button></span>` : "")
-      + (!T && S.score !== undefined ? `<span class="muted">Score: ${S.score} / ${n}</span>` : "") + `</div></div>`;
+      + (!T && S.score !== undefined ? `<span class="muted">Score: ${S.score} / ${n}</span>` : "") + `</div>`
+      + (S.ended ? "" : S.sub ? `<p style="text-align:center;margin:.6rem 0 0">✅ Submitted${T ? ` — your score ${S.qs.reduce((a, x, j) => a + (S.mine[j] === x.correct ? 1 : 0), 0)} / ${n}` : ""}</p>`
+        : i === n - 1 || S.mode === "self" ? `<div class="actions" style="justify-content:center"><button class="btn" type="button" id="qssubmit">Submit (${Object.keys(S.mine || {}).length} / ${n} answered)</button></div>` : "")
+      + (T && S.board ? `<p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Submitted: ${S.board.filter((b) => b.sub).map((b) => esc(b.name)).join(", ") || "none yet"}</p>` : "") + `</div>`;
   }
   el.innerHTML = `<div class="qs-in">${top}${body}${S.ended && !T ? '<p class="muted" style="text-align:center">Quiz ended — results are saved to your record.</p>' : ""}</div>`;
   if (typeof mathify === "function") mathify(el);
@@ -774,6 +777,9 @@ function drawQS() {
     S.mine = { ...(S.mine || {}), [i]: k }; drawQS(); sendMsg({ t: "qsans", q: i, i: k }); }); // show the choice at once; the server confirms
   el.querySelectorAll("[data-qsgo]").forEach((b) => b.onclick = () => sendMsg({ t: "qsgo", q: Number(b.dataset.qsgo) }));
   el.querySelectorAll("[data-qsloc]").forEach((b) => b.onclick = () => { QS.i = Number(b.dataset.qsloc); drawQS(); });
+  if ($("#qssubmit")) $("#qssubmit").onclick = (e) => { const left = n - Object.keys(S.mine || {}).length;
+    if (left && !QS.subArm) { QS.subArm = true; e.target.textContent = `${left} unanswered — tap again to submit`; setTimeout(() => { QS.subArm = false; }, 3000); return; }
+    QS.subArm = false; S.sub = true; drawQS(); sendMsg({ t: "qssubmit" }); };
   if ($("#qsshow")) $("#qsshow").onclick = () => sendMsg({ t: "qsshow" });
   if ($("#qslbon")) $("#qslbon").onchange = (e) => sendMsg({ t: "qslb", on: e.target.checked });
   if ($("#qsend")) $("#qsend").onclick = (e) => { if (S.ended) return sendMsg({ t: "qsclose" });
