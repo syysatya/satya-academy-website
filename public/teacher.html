@@ -69,8 +69,12 @@ function paintBadges() {
 async function render() {
   const main = $("#main");
   // Badge counts: painted from the last known values at once, refreshed in the background at most once a minute.
-  if (!BADGES.at) { try { await refreshBadges(); } catch (e) { if (e.status === 401) return location.href = "/login"; } }
-  else if (Date.now() - BADGES.at > 60000) refreshBadges().then(paintBadges).catch(() => {});
+  // Never wait for them: the page draws straight away and the numbers fill in when they arrive.
+  if (!BADGES.at || Date.now() - BADGES.at > 60000) {
+    BADGES.at = BADGES.at || 1;
+    refreshBadges().then(() => { paintBadges(); if (tab === "home") viewAdminHome({ marking: BADGES.marking, trials: BADGES.trials, plans: BADGES.plans }); })
+      .catch((e) => { if (e && e.status === 401) location.href = "/login"; });
+  }
   const pending = BADGES.marking, newTrials = BADGES.trials;
   // Admin console: a home grid of sections, and a slim icon bar to move between them.
   const T = ADMIN_TABS, badge = { marking: pending, trials: newTrials, plans: BADGES.plans };

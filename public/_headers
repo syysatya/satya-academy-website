@@ -1,4 +1,10 @@
-# Browsers must check for a newer version of pages, scripts and styles on every visit,
-# so teachers and students always get the latest site straight after an update.
+# Pages are checked for a newer version on every visit, so everyone gets the latest site straight after an update.
+# Scripts and styles are reused for up to 2 minutes (then re-checked), so pages open without re-checking ~20 files each time.
 /*
   Cache-Control: no-cache
+/*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=120
+/*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=120
