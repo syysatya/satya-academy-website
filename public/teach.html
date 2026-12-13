@@ -246,7 +246,7 @@ async function viewEarnings(month) {
 async function openPlansHash(h) {
   const mp = h.match(/^#\/plans\/(new|import|\d+)$/);
   if (!mp) return viewPlans();
-  if (mp[1] === "import") { try { S.tpl = await api("/api/teach/plans"); } catch (e) { return viewPlans(); } return viewPlanImport(); }
+  if (mp[1] === "import" && S.t.isAdmin) { try { S.tpl = await api("/api/teach/plans"); } catch (e) { return viewPlans(); } return viewPlanImport(); }
   return viewPlans(mp[1] === "new" ? "new" : Number(mp[1]));
 }
 async function viewPlans(editId) {
@@ -254,7 +254,7 @@ async function viewPlans(editId) {
   try { S.tpl = await api("/api/teach/plans"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
   const T = S.tpl, edit = editId === "new" ? { id: 0, courseId: (T.courses[0] || {}).id, name: "", units: [], extras: [], canEdit: true } : T.plans.find((x) => x.id === editId);
   if (!edit) {
-    $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Course plans</h1><span class="row" style="gap:.5rem"><button class="btn secondary small" type="button" id="cp-imp">⬆ Import plan</button><button class="btn small" type="button" id="cp-new">＋ New plan</button></span></div>
+    $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Course plans</h1><span class="row" style="gap:.5rem">${S.t.isAdmin ? '<button class="btn secondary small" type="button" id="cp-imp">⬆ Import plan</button>' : ""}<button class="btn small" type="button" id="cp-new">＋ New plan</button></span></div>
       <p class="muted">Ready-made plans for a course (units in order, weeks for each). On a student's page you start from one and adjust it for the student.</p>
       ${T.plans.length ? T.courses.filter((c) => T.plans.some((x) => x.courseId === c.id)).map((c) => `<div class="card tc-list"><h2 style="margin-top:0">${esc(c.title)}</h2>
         ${T.plans.filter((x) => x.courseId === c.id).map((x) => { const wk = x.units.reduce((a, u) => a + u.weeks, 0) + x.extras.reduce((a, u) => a + u.weeks, 0);
@@ -263,7 +263,7 @@ async function viewPlans(editId) {
           <button class="btn secondary small" type="button" data-edit="${x.id}">${x.canEdit ? "Edit" : "View"}</button></div>`; }).join("")}</div>`).join("")
         : '<div class="card empty"><h3>No course plans yet</h3><p>Make one for each way you teach a course, e.g. "AP Calc AB – 9 months" and "AP Calc AB – fast track".</p></div>'}`;
     $("#cp-new").onclick = () => viewPlans("new");
-    $("#cp-imp").onclick = () => viewPlanImport();
+    if ($("#cp-imp")) $("#cp-imp").onclick = () => viewPlanImport(); // Import plan: admin only
     document.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => viewPlans(Number(b.dataset.edit)));
     document.querySelectorAll("[data-page]").forEach((b) => b.onclick = async () => { const w = window.open("", "_blank");
       try { const r = await api(`/api/teach/plans/${b.dataset.page}/share`, { json: {} }); w.location = "/plan?t=" + r.token; } catch (e) { w.close(); toast(e.message, true); } });
