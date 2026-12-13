@@ -1,4 +1,4 @@
-// Course plans (templates) and the student's own "My course plan" page.
+// Lesson plans (templates) and the student's own "My lesson plan" page.
 //   GET  /api/teach/plans               { courses: [{ id, title, units: [{ id, title }] }], plans: [...] }
 //   POST /api/teach/plans               { id?, courseId, name, units: [{ unitId, weeks }], extras: [{ title, weeks }] }
 //   POST /api/teach/plans/<id>/delete   { reason? } admin: deletes. Author: deletes a plan no student uses; a plan in use
@@ -74,11 +74,11 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
       if (row.delete_requested_at) return json({ ok: true, requested: true });
       const reason = text((await readJson(request)).reason, 300);
       await db.prepare("UPDATE course_plan_templates SET delete_requested_by = ?, delete_requested_at = datetime('now'), delete_reason = ? WHERE id = ?").bind(t.id, reason, pid).run();
-      await teacherAlert(env, `Course plan delete request: ${row.name}`, [
-        `${t.display_name} asked to delete the course plan "${row.name}" (${row.course}).`,
+      await teacherAlert(env, `Lesson plan delete request: ${row.name}`, [
+        `${t.display_name} asked to delete the lesson plan "${row.name}" (${row.course}).`,
         `${used} student plan(s) were started from it; they will not change.`,
         reason ? `Reason: ${reason}` : "",
-        "Approve or keep it in Admin → Course plans: https://satyaacademy.org/teacher",
+        "Approve or keep it in Admin → Lesson plans: https://satyaacademy.org/teacher",
       ]);
       return json({ ok: true, requested: true });
     }
@@ -119,7 +119,7 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
       .bind(courseId, name, JSON.stringify(units), JSON.stringify(extras), t.id).run();
     return json({ ok: true, id: r.meta.last_row_id }, 201);
   } catch (error) {
-    console.error("Course plans error", error);
+    console.error("Lesson plans error", error);
     return fail("Something went wrong. Please try again.", 500);
   }
 }
@@ -184,7 +184,7 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
   return json({ ok: true, id: r.meta.last_row_id, courseId, ...summary }, 201);
 }
 
-// My course plan: units in order with target months, topics done in class, and how well each topic is known
+// My lesson plan: units in order with target months, topics done in class, and how well each topic is known
 // (quiz answers in the last 180 days: Mastered 80%+, Needs improvement 50–79%, Weak under 50%, at least 3 answers).
 export async function studentPlan(env: Env, userId: number) {
   const db = env.DB;

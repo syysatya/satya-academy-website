@@ -122,8 +122,8 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll(".
 // Add or edit a note here; it is matched by the menu item's visible label.
 const NAV_HELP = {
   "Dashboard": "Your home page: today's classes, things waiting for you and quick links.",
-  "Students": "All students. Click a name to see classes, homework, quizzes, the goal and the course plan.",
-  "My students": "Your students. Open one to set their goal and course plan, give homework and see progress.",
+  "Students": "All students. Click a name to see classes, homework, quizzes, the goal and the lesson plan.",
+  "My students": "Your students. Open one to set their goal and lesson plan, give homework and see progress.",
   "Teachers": "Teacher accounts: add a teacher, set pay per class and assign students.",
   "Trial requests": "Free-trial requests from the website form. Contact the family, then mark each one done.",
   "Classes": "Upcoming and past classes from Google Calendar. Click Join to start a class; past classes show attendance.",
@@ -139,12 +139,12 @@ const NAV_HELP = {
   "Reviews": "Parent feedback and reviews collected from the website.",
   "Glimpse": "Class logs. After each class, tick what kind of class it was, the topics, a short summary and homework.",
   "Class requests": "Reschedule, cancel and make-up requests from students and parents. Approve or decline them.",
-  "Course plans": "Saved plans for a course (units in order, weeks each). Use one to set a student's goal.",
+  "Lesson plans": "Saved plans for a course (units in order, weeks each). Use one to set a student's goal.",
   "Earnings": "Your completed classes this month and what they pay.",
   "Assign": "Give homework, a quiz, a unit test or a mid-term to a student.",
   "Quiz builder": "Pick topics, difficulty and number of questions to make a quiz; save it to finish later.",
   "Homework": "Your homework: open it, do it on the page or upload your work, and see marks and feedback.",
-  "My course plan": "Your course plan: lessons done, what's next and your strong and weak areas.",
+  "My lesson plan": "Your lesson plan: lessons done, what's next and your strong and weak areas.",
   "Math Tools": "Free interactive tools to explore and play with math: graphs, slope fields and more.",
   "My profile": "Your name, time zone and password.",
 };
