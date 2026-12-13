@@ -54,7 +54,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Course plans</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/availability" data-nav="availability">Availability</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Course plans</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/availability" data-nav="availability">Availability</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -113,6 +113,7 @@ async function start() {
 async function load() {
   try { S.offers = (await api("/api/teach/offers")).offers; } catch (e) { S.offers = []; }
   try { const d = await api("/api/teach/classes"); S.classes = d.classes; S.students = d.students || []; S.toMark = d.toMark || []; } catch (e) { toast(e.message, true); }
+  try { S.demos = (await api("/api/teach/demos")).demos; } catch (e) { S.demos = []; }
   const loop = loadLoop();
   if (location.hash.startsWith("#/loop")) await loop;
   else loop.then(() => { if (!location.hash || location.hash === "#/") viewHome(); });
@@ -123,10 +124,10 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/availability") ? "availability" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/availability") ? "availability" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "availability") viewAvailability(); else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "availability") viewAvailability(); else viewHome();
 }
 
 // ---------- My students ----------
@@ -705,12 +706,45 @@ function viewClasses() {
 const KIND = { topic: "Course topic", random: "Random topic", homework: "Homework help", doubts: "Doubt clearance", test: "Test", ptm: "Parent meeting (PTM)" };
 const dueGlimpses = () => S.classes.filter((c) => c.needsLog);
 const overdue = (c) => Date.now() - Date.parse(c.endAt) > 2 * DAY;
+
+// ---------- Demos: demo classes assigned by the admin, and the feedback form after each one ----------
+// A demo is free for the parent. You are paid one full class for it when the student joins (shows in My earnings).
+const demoNeedsFeedback = (d) => !d.feedbackAt && d.demoAt && Date.parse(d.demoAt) < Date.now();
+function demoStrip() {
+  const n = (S.demos || []).filter(demoNeedsFeedback).length, up = (S.demos || []).filter((d) => d.demoAt && Date.parse(d.demoAt) > Date.now()).length;
+  return (n || up) ? `<a href="#/demos" class="${n ? "warn" : ""}"><b>${n || up}</b>${n ? "Demo feedback due" : "Upcoming demo" + (up > 1 ? "s" : "")}</a>` : "";
+}
+function viewDemos(openId) {
+  const list = S.demos || [], ILabel = { high: "High", medium: "Medium", low: "Low" };
+  const card = (d) => {
+    const due = demoNeedsFeedback(d), f = d.feedback || {}, open = openId === d.id || due;
+    return `<div class="card"><h3 style="margin:0">${esc(d.studentName)} · ${esc(d.subject)} ${d.converted ? '<span class="chip ok">Joined · paid</span>' : d.feedbackAt ? '<span class="chip">Feedback sent</span>' : due ? '<span class="chip warn">Feedback due</span>' : '<span class="chip">Upcoming</span>'}</h3>
+      <p class="muted" style="margin:.3rem 0 0">${d.demoAt ? `${dt(d.demoAt)} · ${tm(d.demoAt)} · ${d.demoMinutes} min` : "Time not set yet"} · ${esc(d.grade)}${d.curriculum ? " · " + esc(d.curriculum) : ""}</p>
+      ${d.notes ? `<p class="pre" style="margin:.4rem 0 0">${esc(d.notes)}</p>` : ""}
+      ${open || d.feedbackAt ? `<form data-dfb="${d.id}" style="margin-top:.8rem;display:grid;gap:.5rem">
+        <label>Student's level *<input name="level" maxlength="300" value="${esc(f.level || "")}" placeholder="e.g. Grade 11, about 600 in SAT Math, good in algebra"></label>
+        <label>Weak areas<textarea name="weakAreas" rows="2" maxlength="1500">${esc(f.weakAreas || "")}</textarea></label>
+        <label>Recommended plan *<textarea name="plan" rows="3" maxlength="2000" placeholder="Course, focus topics, classes per week, target">${esc(f.plan || "")}</textarea></label>
+        <label>Parent / student interest<select name="interest"><option value="">—</option>${Object.entries(ILabel).map(([k, v]) => `<option value="${k}" ${f.interest === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+        <label>Notes for Satya<textarea name="notes" rows="2" maxlength="2000">${esc(f.notes || "")}</textarea></label>
+        <div><button class="btn small" type="submit">${d.feedbackAt ? "Update feedback" : "Send feedback"}</button></div></form>` : ""}</div>`;
+  };
+  $("#main").innerHTML = `<h1>Demo classes</h1>
+    <p class="hint">Demos the admin assigned to you. After each demo, send the feedback form. Demos are free for parents; you are paid one full class when the student joins.</p>
+    ${list.length ? list.map(card).join("") : '<div class="card empty"><h3>No demos yet</h3><p>Demo classes assigned to you appear here.</p></div>'}`;
+  document.querySelectorAll("[data-dfb]").forEach((f) => f.addEventListener("submit", async (e) => {
+    e.preventDefault(); const b = f.querySelector("button"); b.disabled = true;
+    try { await api("/api/teach/demos/" + f.dataset.dfb + "/feedback", { json: Object.fromEntries(new FormData(f)) });
+      S.demos = (await api("/api/teach/demos")).demos; toast("Feedback sent to Satya."); viewDemos(); }
+    catch (err) { toast(err.message, true); b.disabled = false; }
+  }));
+}
 function pendingStrip() {
   const due = dueGlimpses(), late = due.filter(overdue).length;
   return `<h2 style="margin:1.2rem 0 .2rem">My pending actions</h2><div class="tc-pend">
     <a href="#/glimpse" class="${late ? "warn" : ""}"><b>${due.length}</b>Glimpse${late ? ` · ${late} overdue` : ""}</a>
     <a href="#/loop" class="${pendingLoop().length ? "warn" : ""}"><b>${S.loop ? pendingLoop().length : "…"}</b>Class requests</a>
-    <a href="#/tomark" class="${(S.toMark || []).length ? "warn" : ""}"><b>${(S.toMark || []).length}</b>Homework to mark</a>
+    ${demoStrip()}<a href="#/tomark" class="${(S.toMark || []).length ? "warn" : ""}"><b>${(S.toMark || []).length}</b>Homework to mark</a>
     ${(S.offers || []).filter((o) => o.status === "sent").map((o) => `<a href="/offer?id=${o.id}" class="warn"><b>📄</b>Offer letter to accept</a>`).join("")}
     ${(S.offers || []).filter((o) => o.status === "accepted").slice(0, 1).map((o) => `<a href="/offer?id=${o.id}"><b>📄</b>My offer letter</a>`).join("")}
     ${S.classes.filter((c) => c.prep).length ? `<a href="#/" class="warn"><b>${S.classes.filter((c) => c.prep).length}</b>Student notes for upcoming classes</a>` : ""}</div>`;

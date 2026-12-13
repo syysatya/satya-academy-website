@@ -1,29 +1,60 @@
-// Teacher dashboard → Trial requests tab: requests from the homepage "free trial" form, with a follow-up status.
+// Admin → Trial requests: requests from the homepage "free trial" form, demo scheduling, teacher feedback and convert.
+// Demo rules: always free for the parent; the teacher is paid one full class only once the student converts.
 let trialFilter = "open";
+const TRIAL_LABEL = { new: "New", contacted: "Contacted", booked: "Demo scheduled", done: "Demo done", enrolled: "Converted", closed: "Not converted" };
 async function viewTrials() {
   const d = await api("/api/admin/trials");
-  const label = { new: "New", contacted: "Contacted", booked: "Trial booked", enrolled: "Enrolled", closed: "Closed" };
-  const chipCls = { new: "warn", booked: "ok", enrolled: "ok" };
+  const chipCls = { new: "warn", booked: "ok", done: "ok", enrolled: "ok", closed: "bad" };
   const shown = d.trials.filter((t) => trialFilter === "all" || (trialFilter === "open" ? !["enrolled", "closed"].includes(t.status) : t.status === trialFilter));
   const wa = (phone, parent, student) => "https://wa.me/" + String(phone).replace(/[^\d]/g, "") + "?text=" + encodeURIComponent(`Hello ${parent}, this is Satya from Satya Academy about the free maths trial for ${student}.`);
+  const local = (iso) => { if (!iso) return ""; const x = new Date(iso); return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+  const when = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const fbBlock = (f) => f ? `<div class="card" style="margin:.6rem 0 0;background:var(--surface-2,#f6f8fc)"><b>Demo feedback</b>
+      <p style="margin:.3rem 0 0"><b>Level:</b> ${esc(f.level)}</p>${f.weakAreas ? `<p style="margin:.2rem 0 0"><b>Weak areas:</b> ${esc(f.weakAreas)}</p>` : ""}
+      <p class="pre" style="margin:.2rem 0 0"><b>Recommended plan:</b> ${esc(f.plan)}</p>${f.interest ? `<p style="margin:.2rem 0 0"><b>Parent interest:</b> ${esc(f.interest)}</p>` : ""}
+      ${f.notes ? `<p class="pre" style="margin:.2rem 0 0">${esc(f.notes)}</p>` : ""}</div>` : "";
   const card = (t) => `<div class="card"><div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
-      <div><h3 style="margin:0">${esc(t.studentName)} · ${esc(t.subject)} <span class="chip ${chipCls[t.status] || ""}">${esc(label[t.status] || t.status)}</span></h3>
+      <div><h3 style="margin:0">${esc(t.studentName)} · ${esc(t.subject)} <span class="chip ${chipCls[t.status] || ""}">${esc(TRIAL_LABEL[t.status] || t.status)}</span></h3>
         <div class="muted">${esc(t.grade)}${t.curriculum ? " · " + esc(t.curriculum) : ""} · received ${esc(String(t.createdAt).slice(0, 16))} UTC</div></div>
-      <div class="actions" style="margin:0"><select data-tstatus="${t.id}" aria-label="Status">${Object.keys(label).map((k) => `<option value="${k}" ${k === t.status ? "selected" : ""}>${label[k]}</option>`).join("")}</select>
-        <button class="btn small" type="button" data-tquote="${t.id}">Send quote</button><button class="btn small danger" type="button" data-tdel="${t.id}">Delete</button></div></div>
+      <div class="actions" style="margin:0"><select data-tstatus="${t.id}" aria-label="Status">${Object.keys(TRIAL_LABEL).map((k) => `<option value="${k}" ${k === t.status ? "selected" : ""} ${k === "enrolled" && t.status !== "enrolled" ? "disabled" : ""}>${TRIAL_LABEL[k]}</option>`).join("")}</select>
+        ${t.convertedAt ? "" : `<button class="btn small" type="button" data-tconv="${t.id}">Convert</button>`}
+        <button class="btn small secondary" type="button" data-tquote="${t.id}">Send quote</button><button class="btn small danger" type="button" data-tdel="${t.id}">Delete</button></div></div>
     <p style="margin:.6rem 0 0"><b>${esc(t.parentName)}</b> · <a href="mailto:${esc(t.email)}">${esc(t.email)}</a> · <a href="${wa(t.phone, t.parentName, t.studentName)}" target="_blank" rel="noopener">WhatsApp ${esc(t.phone)}</a></p>
     ${t.preferredTime ? `<p class="muted" style="margin:.3rem 0 0">Preferred time: ${esc(t.preferredTime)}</p>` : ""}
-    ${t.notes ? `<p class="pre" style="margin:.4rem 0 0">${esc(t.notes)}</p>` : ""}</div>`;
-  const filters = [["open", "Open"], ["new", "New"], ["contacted", "Contacted"], ["booked", "Trial booked"], ["enrolled", "Enrolled"], ["closed", "Closed"], ["all", "All"]];
-  $("#view").innerHTML = `<h1>Trial requests</h1>
-    <p class="hint">Requests from the free-trial form on the homepage. You also get an email for each new one. Set a status as you follow up.</p>
+    ${t.notes ? `<p class="pre" style="margin:.4rem 0 0">${esc(t.notes)}</p>` : ""}
+    <form class="actions" data-tdemo="${t.id}" style="margin:.6rem 0 0;align-items:end;flex-wrap:wrap">
+      <label>Demo teacher<br><select name="teacherId"><option value="">— not assigned —</option>${d.teachers.map((x) => `<option value="${x.id}" ${x.id === t.teacherId ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
+      <label>Date &amp; time (your time)<br><input type="datetime-local" name="demoAt" value="${local(t.demoAt)}"></label>
+      <label>Length<br><select name="demoMinutes">${[30, 45, 60].map((m) => `<option ${m === t.demoMinutes ? "selected" : ""}>${m}</option>`).join("")}</select> min</label>
+      <button class="btn small" type="submit">Save demo</button></form>
+    ${t.demoAt ? `<p class="muted" style="margin:.3rem 0 0">Demo: ${esc(when(t.demoAt))} · ${t.demoMinutes} min${t.teacherName ? " · " + esc(t.teacherName) : ""}. Add it to Google Calendar with a title starting “DEMO –” so it is never billed.</p>` : ""}
+    ${fbBlock(t.feedback)}
+    ${t.convertedAt ? `<p class="muted" style="margin:.4rem 0 0">Converted ${esc(String(t.convertedAt).slice(0, 10))}. The demo is free for the parent and paid to the teacher as one class.</p>` : ""}</div>`;
+  const filters = [["open", "Open"], ...Object.entries(TRIAL_LABEL), ["all", "All"]];
+  $("#view").innerHTML = `<h1>Trial requests &amp; demos</h1>
+    <p class="hint">Requests from the free-trial form. Assign a teacher and time, the teacher sends feedback after the demo, then Convert the student. Demos are free for parents; the teacher is paid one full class only if the student converts.</p>
     <div class="actions">${filters.map(([k, n]) => `<button class="btn small ${k === trialFilter ? "" : "secondary"}" type="button" data-tf="${k}">${n}</button>`).join("")}</div>
     ${shown.length ? shown.map(card).join("") : '<div class="card"><p class="muted" style="margin:0">No requests here.</p></div>'}`;
   document.querySelectorAll("[data-tf]").forEach((b) => b.addEventListener("click", () => { trialFilter = b.dataset.tf; viewTrials(); }));
+  const find = (id) => d.trials.find((x) => x.id === Number(id));
   // A quote for a trial, last-minute or topic class: opens Payments with this person filled in.
-  document.querySelectorAll("[data-tquote]").forEach((b) => b.addEventListener("click", () => { const t = d.trials.find((x) => x.id === Number(b.dataset.tquote));
-    window.PAY_PREFILL = { leadName: t.parentName || t.studentName || "", leadEmail: t.email || "", leadPhone: t.phone || "", trialId: t.id, note: [t.studentName, t.grade, t.subject].filter(Boolean).join(" · ") }; setTab("payments"); }));
+  const quote = (t) => { window.PAY_PREFILL = { leadName: t.parentName || t.studentName || "", leadEmail: t.email || "", leadPhone: t.phone || "", trialId: t.id, note: [t.studentName, t.grade, t.subject].filter(Boolean).join(" · ") }; setTab("payments"); };
+  document.querySelectorAll("[data-tquote]").forEach((b) => b.addEventListener("click", () => quote(find(b.dataset.tquote))));
+  document.querySelectorAll("[data-tdemo]").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); const btn = f.querySelector("button"); guarded(btn, async () => {
+    const v = f.demoAt.value;
+    await api("/api/admin/trials/" + f.dataset.tdemo, { json: { teacherId: f.teacherId.value || null, demoAt: v ? new Date(v).toISOString() : null, demoMinutes: Number(f.demoMinutes.value) } });
+    toast("Demo saved."); await render(); }); }));
+  document.querySelectorAll("[data-tconv]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    const t = find(b.dataset.tconv);
+    const suggest = String(t.studentName || "").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "").slice(0, 26);
+    const username = prompt(`Convert ${t.studentName}: choose a username for the new student account.`, suggest);
+    if (!username) return;
+    const password = Array.from(crypto.getRandomValues(new Uint8Array(6)), (x) => "abcdefghjkmnpqrstuvwxyz23456789"[x % 31]).join("") + "-" + (1000 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9000));
+    await api("/api/admin/trials/" + t.id + "/convert", { json: { username, password } });
+    alert(`Converted. Student login for ${t.studentName}:\n\nUsername: ${username}\nTemporary password: ${password}\n\nThey change it at first login. Next: link their class calendar, then send the package quote.`);
+    quote(t); })));
   document.querySelectorAll("[data-tstatus]").forEach((s) => s.addEventListener("change", () => guarded(s, async () => {
+    if (find(s.dataset.tstatus).status === "enrolled" && !confirm("Moving away from Converted removes the teacher's demo pay. Continue?")) { s.value = "enrolled"; return; }
     await api("/api/admin/trials/" + s.dataset.tstatus, { json: { status: s.value } }); toast("Status saved."); await render(); })));
   document.querySelectorAll("[data-tdel]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     if (!confirm("Delete this trial request? This can't be undone.")) return;

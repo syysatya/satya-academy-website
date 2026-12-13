@@ -7,6 +7,7 @@
 //  - The teacher adds adjustments, marks it Sent (parents can now see it) and later Paid.
 //  - Parents have their own accounts (tables `parents`, `parent_students`, `parent_sessions`; cookie sa_parent).
 import type { Env } from "./worker";
+import { isDemoTitle } from "./trials"; // demos are free for parents
 import { currentUser, fail, hashPassword, int, json, readJson, sha256Hex, text, validPassword, validUsername } from "./platform";
 import { classStatus, getSetting, setSetting } from "./classes";
 
@@ -63,7 +64,7 @@ async function buildLines(db: D1Database, userId: number, cfg: Row, month: strin
     LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = st.user_id
     LEFT JOIN billing_rates r ON r.calendar_id = st.calendar_id
     WHERE st.user_id = ?1 AND s.start_at >= ?2 AND s.start_at < ?3 ORDER BY s.start_at`).bind(userId, from, to).all<Row>();
-  const billable = results.map((r) => ({ r, status: classStatus({ gcalStatus: String(r.gcal_status), title: String(r.title), startAt: String(r.start_at), endAt: String(r.end_at), mark: (r.mark as string | null) ?? null }, nowIso) }))
+  const billable = results.filter((r) => !isDemoTitle(r.title)).map((r) => ({ r, status: classStatus({ gcalStatus: String(r.gcal_status), title: String(r.title), startAt: String(r.start_at), endAt: String(r.end_at), mark: (r.mark as string | null) ?? null }, nowIso) }))
     .filter((x) => x.status === "completed" || x.status === "expired");
   const subject = (r: Row) => String(r.subject || "").replace(/[_-]?\s*satya academy\s*$/i, "").replace(/_/g, " ").trim() || "Class";
   const classLine = ({ r, status }: { r: Row; status: string }, fixed: boolean) => {
