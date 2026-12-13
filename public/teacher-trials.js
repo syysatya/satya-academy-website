@@ -26,6 +26,7 @@ async function viewTrials() {
       <label>Demo teacher<br><select name="teacherId"><option value="">— not assigned —</option>${d.teachers.map((x) => `<option value="${x.id}" ${x.id === t.teacherId ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
       <label>Date &amp; time (your time)<br><input type="datetime-local" name="demoAt" value="${local(t.demoAt)}"></label>
       <label>Length<br><select name="demoMinutes">${[30, 45, 60].map((m) => `<option ${m === t.demoMinutes ? "selected" : ""}>${m}</option>`).join("")}</select> min</label>
+      <label>Google Meet link<br><input type="url" name="meetUrl" placeholder="https://meet.google.com/…" value="${esc(t.meetUrl || "")}" style="min-width:16rem"></label>
       <button class="btn small" type="submit">Save demo</button></form>
     ${t.demoAt ? `<p class="muted" style="margin:.3rem 0 0">Demo: ${esc(when(t.demoAt))} · ${t.demoMinutes} min${t.teacherName ? " · " + esc(t.teacherName) : ""}. Add it to Google Calendar with a title starting “DEMO –” so it is never billed.</p>` : ""}
     ${fbBlock(t.feedback)}
@@ -42,7 +43,7 @@ async function viewTrials() {
   document.querySelectorAll("[data-tquote]").forEach((b) => b.addEventListener("click", () => quote(find(b.dataset.tquote))));
   document.querySelectorAll("[data-tdemo]").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); const btn = f.querySelector("button"); guarded(btn, async () => {
     const v = f.demoAt.value;
-    await api("/api/admin/trials/" + f.dataset.tdemo, { json: { teacherId: f.teacherId.value || null, demoAt: v ? new Date(v).toISOString() : null, demoMinutes: Number(f.demoMinutes.value) } });
+    await api("/api/admin/trials/" + f.dataset.tdemo, { json: { teacherId: f.teacherId.value || null, demoAt: v ? new Date(v).toISOString() : null, demoMinutes: Number(f.demoMinutes.value), meetUrl: f.meetUrl.value.trim() } });
     toast("Demo saved."); await render(); }); }));
   document.querySelectorAll("[data-tconv]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     const t = find(b.dataset.tconv);

@@ -22,7 +22,7 @@ const parseFb = (s: unknown) => { try { return s ? JSON.parse(String(s)) : null;
 const shape = (r: Row) => ({ id: r.id, parentName: r.parent_name, email: r.email, phone: r.phone, studentName: r.student_name, grade: r.grade,
   subject: r.subject, curriculum: r.curriculum, preferredTime: r.preferred_time, notes: r.notes, status: r.status, createdAt: r.created_at,
   teacherId: r.teacher_id ?? null, teacherName: r.teacher_name ?? "", demoAt: r.demo_at ?? null, demoMinutes: r.demo_minutes ?? 60,
-  feedback: parseFb(r.feedback), feedbackAt: r.feedback_at ?? null, convertedAt: r.converted_at ?? null, userId: r.user_id ?? null });
+  meetUrl: r.meet_url ?? "", feedback: parseFb(r.feedback), feedbackAt: r.feedback_at ?? null, convertedAt: r.converted_at ?? null, userId: r.user_id ?? null });
 const SELECT = "SELECT tr.*, t.display_name AS teacher_name FROM trial_requests tr LEFT JOIN teachers t ON t.id = tr.teacher_id";
 
 export async function handleTrials(request: Request, env: Env): Promise<Response | null> {
@@ -87,6 +87,9 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
       const at = b.demoAt ? new Date(String(b.demoAt)) : null;
       if (b.demoAt && (!at || isNaN(at.getTime()))) return fail("Enter a valid demo date and time.");
       const mins = MINUTES.includes(Number(b.demoMinutes)) ? Number(b.demoMinutes) : 60;
+      const meet = text(b.meetUrl, 300);
+      if (meet && !/^https:\/\/[^\s]+$/.test(meet)) return fail("The Meet link must start with https://");
+      await db.prepare("UPDATE trial_requests SET meet_url = ? WHERE id = ?").bind(meet || null, id).run();
       await db.prepare(`UPDATE trial_requests SET teacher_id = ?, demo_at = ?, demo_minutes = ?,
           status = CASE WHEN ? IS NOT NULL AND status IN ('new','contacted') THEN 'booked' ELSE status END WHERE id = ?`)
         .bind(tid, at ? at.toISOString() : null, mins, at ? 1 : null, id).run();
@@ -110,7 +113,7 @@ async function teachRoutes(request: Request, env: Env, p: string, method: string
     // Teachers see only the student and the class details, not the parent's contact details.
     const { results } = await db.prepare(`${SELECT} WHERE tr.teacher_id = ? ORDER BY tr.demo_at IS NULL, tr.demo_at DESC LIMIT 200`).bind(t.id).all<Row>();
     return json({ demos: results.map((r) => { const s = shape(r); return { id: s.id, studentName: s.studentName, grade: s.grade, subject: s.subject,
-      curriculum: s.curriculum, notes: s.notes, demoAt: s.demoAt, demoMinutes: s.demoMinutes, feedback: s.feedback, feedbackAt: s.feedbackAt,
+      curriculum: s.curriculum, notes: s.notes, meetUrl: s.meetUrl, demoAt: s.demoAt, demoMinutes: s.demoMinutes, feedback: s.feedback, feedbackAt: s.feedbackAt,
       converted: !!s.convertedAt, status: s.status }; }) });
   }
   const m = p.match(/^\/api\/teach\/demos\/(\d+)\/feedback$/);
