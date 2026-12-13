@@ -114,6 +114,9 @@ export default {
     // Teacher availability (weekly hours, time off, extra hours). Before handleTeachers (both use /api/teach/).
     const availability=await handleAvailability(request,env);
     if(availability) return availability;
+    // Trial requests and demo classes (/api/admin/trials, /api/teach/demos). Before handleTeachers (both use /api/teach/).
+    const trials=await handleTrials(request,env);
+    if(trials)return trials;
     const teachers=await handleTeachers(request,env);
     if(teachers)return teachers;
     // Curriculum planning and progress share the existing student/course records.
@@ -129,9 +132,6 @@ export default {
     // Make-up and extra classes students book (teacher approves, the Google script creates the event).
     // Billing, invoices and parent accounts.
     // Parent feedback links and homepage reviews.
-    // Teacher dashboard: free-trial requests from the homepage form.
-    const trials=await handleTrials(request,env);
-    if(trials)return trials;
     const reviews=await handleReviews(request,env);
     if(reviews)return reviews;
     const reports=await handleReports(request,env);

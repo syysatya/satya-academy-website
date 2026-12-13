@@ -1,42 +1,139 @@
-// Teacher dashboard → Trial requests tab: free-trial requests sent from the homepage form, with a status for follow-up.
-// Uses the existing trial_requests table (no migration needed).
+// Trial requests and demo classes.
+//   Admin (Trial requests tab):  GET  /api/admin/trials[?count=1]
+//                                POST /api/admin/trials/<id>          {status} | {delete:true} | {teacherId, demoAt, demoMinutes}
+//                                POST /api/admin/trials/<id>/convert  {username, password}  → student account, status Converted
+//   Teacher (teach page, Demos): GET  /api/teach/demos
+//                                POST /api/teach/demos/<id>/feedback  {level, weakAreas, plan, interest, notes}
+// Rules: a demo is free for the parent (never billed). The teacher is paid one full class for it, only once the student converts.
 import type { Env } from "./worker";
-import { currentUser, fail, int, json, readJson } from "./platform";
+import { currentUser, fail, hashPassword, int, json, readJson, text, validPassword, validUsername } from "./platform";
+import { currentTeacher } from "./teachers";
+import { teacherAlert } from "./notify";
 
-const STATUSES = ["new", "contacted", "booked", "enrolled", "closed"];
+type Row = Record<string, unknown>;
+const STATUSES = ["new", "contacted", "booked", "done", "enrolled", "closed"];
+const MINUTES = [30, 45, 60];
+const INTEREST = ["high", "medium", "low"];
+
+// A class whose Google Calendar title starts with "DEMO" is a demo: never billed to parents or counted in packages.
+export const isDemoTitle = (title: unknown) => /^\s*demo\b/i.test(String(title || ""));
+
+const parseFb = (s: unknown) => { try { return s ? JSON.parse(String(s)) : null; } catch { return null; } };
+const shape = (r: Row) => ({ id: r.id, parentName: r.parent_name, email: r.email, phone: r.phone, studentName: r.student_name, grade: r.grade,
+  subject: r.subject, curriculum: r.curriculum, preferredTime: r.preferred_time, notes: r.notes, status: r.status, createdAt: r.created_at,
+  teacherId: r.teacher_id ?? null, teacherName: r.teacher_name ?? "", demoAt: r.demo_at ?? null, demoMinutes: r.demo_minutes ?? 60,
+  feedback: parseFb(r.feedback), feedbackAt: r.feedback_at ?? null, convertedAt: r.converted_at ?? null, userId: r.user_id ?? null });
+const SELECT = "SELECT tr.*, t.display_name AS teacher_name FROM trial_requests tr LEFT JOIN teachers t ON t.id = tr.teacher_id";
 
 export async function handleTrials(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  if (!p.startsWith("/api/admin/trials")) return null;
+  const isAdmin = p.startsWith("/api/admin/trials"), isTeach = p.startsWith("/api/teach/demos");
+  if (!isAdmin && !isTeach) return null;
   try {
     if (method === "POST") {
       const origin = request.headers.get("Origin");
       if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
     }
-    const user = await currentUser(request, env);
-    if (!user) return fail("Please log in.", 401, "login_required");
-    if (user.role !== "admin") return fail("Teacher only.", 403);
-    const db = env.DB;
-    if (method === "GET" && p === "/api/admin/trials") {
-      const c = await db.prepare("SELECT COUNT(*) AS n FROM trial_requests WHERE status = 'new'").first<{ n: number }>();
-      if (url.searchParams.get("count")) return json({ newCount: c?.n || 0 });
-      const { results } = await db.prepare("SELECT * FROM trial_requests ORDER BY id DESC LIMIT 500").all<Record<string, unknown>>();
-      return json({ newCount: c?.n || 0, trials: results.map((r) => ({ id: r.id, parentName: r.parent_name, email: r.email, phone: r.phone,
-        studentName: r.student_name, grade: r.grade, subject: r.subject, curriculum: r.curriculum, preferredTime: r.preferred_time,
-        notes: r.notes, status: r.status, createdAt: r.created_at })) });
-    }
-    const m = p.match(/^\/api\/admin\/trials\/(\d+)$/);
-    if (method === "POST" && m) {
-      const id = int(m[1]), b = await readJson(request);
-      if (b.delete === true) { await db.prepare("DELETE FROM trial_requests WHERE id = ?").bind(id).run(); return json({ ok: true }); }
-      const status = String(b.status || "");
-      if (!STATUSES.includes(status)) return fail("Unknown status.", 400);
-      await db.prepare("UPDATE trial_requests SET status = ? WHERE id = ?").bind(status, id).run();
-      return json({ ok: true });
-    }
-    return fail("Not found.", 404);
+    return isAdmin ? await adminRoutes(request, env, url, p, method) : await teachRoutes(request, env, p, method);
   } catch (e) {
     console.error("Trials error", e);
     return fail("Something went wrong. Please try again.", 500);
   }
+}
+
+async function adminRoutes(request: Request, env: Env, url: URL, p: string, method: string) {
+  const user = await currentUser(request, env);
+  if (!user) return fail("Please log in.", 401, "login_required");
+  if (user.role !== "admin") return fail("Teacher only.", 403);
+  const db = env.DB;
+  if (method === "GET" && p === "/api/admin/trials") {
+    const c = await db.prepare("SELECT COUNT(*) AS n FROM trial_requests WHERE status = 'new'").first<{ n: number }>();
+    if (url.searchParams.get("count")) return json({ newCount: c?.n || 0 });
+    const [trs, ts] = await Promise.all([db.prepare(`${SELECT} ORDER BY tr.id DESC LIMIT 500`).all<Row>(),
+      db.prepare("SELECT id, display_name AS name FROM teachers WHERE active = 1 ORDER BY user_id IS NULL, display_name COLLATE NOCASE").all<Row>()]);
+    return json({ newCount: c?.n || 0, trials: trs.results.map(shape), teachers: ts.results });
+  }
+  const conv = p.match(/^\/api\/admin\/trials\/(\d+)\/convert$/);
+  if (method === "POST" && conv) {
+    const id = int(conv[1]), b = await readJson(request);
+    const tr = await db.prepare("SELECT * FROM trial_requests WHERE id = ?").bind(id).first<Row>();
+    if (!tr) return fail("Request not found.", 404);
+    if (tr.converted_at) return fail("Already converted.", 409);
+    let userId: number | null = int(b.existingUserId);
+    if (userId) {
+      if (!(await db.prepare("SELECT 1 AS ok FROM users WHERE id = ? AND role = 'student'").bind(userId).first())) return fail("Student not found.", 404);
+    } else {
+      const username = text(b.username, 30).toLowerCase(), password = typeof b.password === "string" ? b.password : "";
+      if (!validUsername(username)) return fail("Username: 3-30 characters, lowercase letters, numbers, dot, dash or underscore.");
+      if (!validPassword(password)) return fail("Temporary password must be at least 8 characters.");
+      const taken = await db.prepare(`SELECT (SELECT 1 FROM users WHERE username = ?1) AS u, (SELECT 1 FROM parents WHERE username = ?1) AS p,
+        (SELECT 1 FROM teachers WHERE username = ?1) AS t`).bind(username).first<Row>();
+      if (taken?.u || taken?.p || taken?.t) return fail("That username is already used.", 409);
+      const { hash, salt } = await hashPassword(password);
+      const r = await db.prepare("INSERT INTO users (username, display_name, role, password_hash, password_salt, must_change_password) VALUES (?, ?, 'student', ?, ?, 1)")
+        .bind(username, String(tr.student_name || username), hash, salt).run();
+      userId = Number(r.meta.last_row_id);
+    }
+    await db.prepare("UPDATE trial_requests SET status = 'enrolled', converted_at = datetime('now'), user_id = ? WHERE id = ?").bind(userId, id).run();
+    return json({ ok: true, userId });
+  }
+  const m = p.match(/^\/api\/admin\/trials\/(\d+)$/);
+  if (method === "POST" && m) {
+    const id = int(m[1]), b = await readJson(request);
+    if (b.delete === true) { await db.prepare("DELETE FROM trial_requests WHERE id = ?").bind(id).run(); return json({ ok: true }); }
+    if (b.teacherId !== undefined) { // schedule / assign the demo
+      const tid = b.teacherId === null || b.teacherId === "" ? null : int(b.teacherId);
+      if (tid !== null && !(await db.prepare("SELECT 1 AS ok FROM teachers WHERE id = ? AND active = 1").bind(tid).first())) return fail("Teacher not found.", 404);
+      const at = b.demoAt ? new Date(String(b.demoAt)) : null;
+      if (b.demoAt && (!at || isNaN(at.getTime()))) return fail("Enter a valid demo date and time.");
+      const mins = MINUTES.includes(Number(b.demoMinutes)) ? Number(b.demoMinutes) : 60;
+      await db.prepare(`UPDATE trial_requests SET teacher_id = ?, demo_at = ?, demo_minutes = ?,
+          status = CASE WHEN ? IS NOT NULL AND status IN ('new','contacted') THEN 'booked' ELSE status END WHERE id = ?`)
+        .bind(tid, at ? at.toISOString() : null, mins, at ? 1 : null, id).run();
+      return json({ ok: true });
+    }
+    const status = String(b.status || "");
+    if (!STATUSES.includes(status)) return fail("Unknown status.", 400);
+    if (status === "enrolled") return fail("Use Convert to mark a demo as converted.", 400);
+    // Moving away from Converted takes the teacher's demo pay away again (the student account stays).
+    await db.prepare("UPDATE trial_requests SET status = ?, converted_at = CASE WHEN ? = 'enrolled' THEN converted_at ELSE NULL END WHERE id = ?").bind(status, status, id).run();
+    return json({ ok: true });
+  }
+  return fail("Not found.", 404);
+}
+
+async function teachRoutes(request: Request, env: Env, p: string, method: string) {
+  const t = await currentTeacher(request, env);
+  if (!t) return fail("Please log in.", 401, "login_required");
+  const db = env.DB;
+  if (method === "GET" && p === "/api/teach/demos") {
+    // Teachers see only the student and the class details, not the parent's contact details.
+    const { results } = await db.prepare(`${SELECT} WHERE tr.teacher_id = ? ORDER BY tr.demo_at IS NULL, tr.demo_at DESC LIMIT 200`).bind(t.id).all<Row>();
+    return json({ demos: results.map((r) => { const s = shape(r); return { id: s.id, studentName: s.studentName, grade: s.grade, subject: s.subject,
+      curriculum: s.curriculum, notes: s.notes, demoAt: s.demoAt, demoMinutes: s.demoMinutes, feedback: s.feedback, feedbackAt: s.feedbackAt,
+      converted: !!s.convertedAt, status: s.status }; }) });
+  }
+  const m = p.match(/^\/api\/teach\/demos\/(\d+)\/feedback$/);
+  if (method === "POST" && m) {
+    const id = int(m[1]), b = await readJson(request);
+    const tr = await db.prepare("SELECT student_name, subject, status FROM trial_requests WHERE id = ? AND teacher_id = ?").bind(id, t.id).first<Row>();
+    if (!tr) return fail("Demo not found.", 404);
+    const fb = { level: text(b.level, 300), weakAreas: text(b.weakAreas, 1500), plan: text(b.plan, 2000),
+      interest: INTEREST.includes(String(b.interest)) ? String(b.interest) : "", notes: text(b.notes, 2000) };
+    if (!fb.level || !fb.plan) return fail("Fill in the student's level and the recommended plan.");
+    await db.prepare(`UPDATE trial_requests SET feedback = ?, feedback_at = datetime('now'),
+        status = CASE WHEN status IN ('new','contacted','booked') THEN 'done' ELSE status END WHERE id = ?`).bind(JSON.stringify(fb), id).run();
+    await teacherAlert(env, `Demo feedback: ${tr.student_name} (${tr.subject})`, [`${t.display_name} sent feedback for the demo class.`, "",
+      `Level: ${fb.level}`, `Weak areas: ${fb.weakAreas || "-"}`, `Recommended plan: ${fb.plan}`, `Parent interest: ${fb.interest || "-"}`, fb.notes ? `Notes: ${fb.notes}` : "",
+      "", "Open Admin → Trial requests to convert the student."]).catch(() => {});
+    return json({ ok: true });
+  }
+  return fail("Not found.", 404);
+}
+
+// Converted demos a teacher taught in a month (UTC range): each one is paid as one full class.
+export async function convertedDemos(db: D1Database, teacherId: number, fromIso: string, toIso: string) {
+  const { results } = await db.prepare(`SELECT id, student_name AS student, subject, demo_at AS startAt FROM trial_requests
+    WHERE teacher_id = ? AND converted_at IS NOT NULL AND demo_at >= ? AND demo_at < ? ORDER BY demo_at`).bind(teacherId, fromIso, toIso).all<Row>();
+  return results;
 }

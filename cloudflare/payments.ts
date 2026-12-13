@@ -17,6 +17,7 @@
 // Razorpay keys are Cloudflare secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET.
 // No GST registration yet: documents are receipts, not tax invoices.
 import type { Env } from "./worker";
+import { isDemoTitle } from "./trials"; // demos are free for parents
 import { currentUser, fail, int as toInt, json, readJson, text } from "./platform";
 import { classStatus, getSetting } from "./classes";
 import { currentParent } from "./billing";
@@ -60,7 +61,7 @@ async function usedClasses(db: D1Database, userId: number, sinceIso: string): Pr
     LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = st.user_id
     WHERE st.user_id = ?1 AND s.start_at >= ?2 ORDER BY s.start_at`).bind(userId, sinceIso).all<Row>();
   // Same rule as monthly invoices: completed classes and no-shows use a class; cancelled classes don't.
-  return results.filter((r) => ["completed", "expired"].includes(classStatus({ gcalStatus: String(r.gcal_status), title: String(r.title), startAt: String(r.start_at), endAt: String(r.end_at), mark: (r.mark as string | null) ?? null }, nowIso)))
+  return results.filter((r) => !isDemoTitle(r.title)).filter((r) => ["completed", "expired"].includes(classStatus({ gcalStatus: String(r.gcal_status), title: String(r.title), startAt: String(r.start_at), endAt: String(r.end_at), mark: (r.mark as string | null) ?? null }, nowIso)))
     .map((r) => ({ ms: Date.parse(String(r.start_at)), hours: Math.round(((Date.parse(String(r.end_at)) - Date.parse(String(r.start_at))) / 3600000) * 4) / 4 }));
 }
 export async function studentBalance(db: D1Database, userId: number) {

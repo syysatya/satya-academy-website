@@ -9,6 +9,7 @@ import { currentUser, derive, fail, fromB64, hashPassword, int, json, readJson, 
 
 import { studentProfile } from "./student-profile";
 import { prepFor } from "./class-prep";
+import { convertedDemos, isDemoTitle } from "./trials";
 type Row = Record<string, unknown>;
 const SESSION_DAYS = 7;
 const COOKIE = "sa_teacher";
@@ -296,8 +297,11 @@ async function teacherEarnings(env: Env, t: Teacher, monthIn: string) {
     FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
     WHERE ${TEACHES} AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.start_at >= ?2 AND s.start_at < ?3 AND s.end_at <= ?4
     ORDER BY s.start_at`).bind(t.id, from, to, nowIso).all<Row>()).results;
-  const classes = rows.map((r) => ({ id: r.id, title: r.title, startAt: r.startAt, calendar: r.calendar, students: r.names || "",
+  // Demo classes in a calendar are not paid here; a demo is paid once, below, when the student converts.
+  const classes: Row[] = rows.filter((r) => !isDemoTitle(r.title)).map((r) => ({ id: r.id, title: r.title, startAt: r.startAt, calendar: r.calendar, students: r.names || "",
     paid: !(Number(r.students) > 0 && Number(r.absent) >= Number(r.students)) }));
+  for (const d of await convertedDemos(env.DB, t.id, from, to)) classes.push({ id: "demo-" + d.id, title: `Demo – ${d.subject} (converted)`, startAt: d.startAt, calendar: "", students: d.student, paid: true, demo: true });
+  classes.sort((a, b) => String(a.startAt).localeCompare(String(b.startAt)));
   const done = classes.filter((c) => c.paid).length;
   return json({ month, pay: rate?.pay || 0, currency: rate?.currency || "INR", completed: done, noShows: classes.length - done,
     total: Math.round(done * (rate?.pay || 0) * 100) / 100, classes });
