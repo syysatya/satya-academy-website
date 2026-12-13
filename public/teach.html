@@ -96,7 +96,7 @@ function shareClass(id) {
   const mins = Math.round((Date.parse(c.endAt) - d.getTime()) / 60000);
   const name = String(c.calendar || c.title || "Class").replace(/[_-]?\s*satya academy\s*$/i, "").replace(/_/g, " ").trim();
   const text = [`📚 *Upcoming class – ${name}*`, `🗓 ${fmt({ weekday: "long", day: "numeric", month: "long" })}`, `⏰ ${fmt({ hour: "numeric", minute: "2-digit" })} ${zone} (${mins} min)`,
-    c.planNext ? `📘 Topic: ${c.planNext}` : "", c.meetUrl ? `🔗 Join: ${c.meetUrl}` : "", `🖊 Class board: ${location.origin}/class-board?c=${c.id}`, "", "See you in class! – Satya Academy"].filter((x, i, a) => x || a[i - 1]).join("\n");
+    c.planNext ? `📘 Topic: ${c.planNext}` : "", `🖊 Class board: ${location.origin}/class-board?c=${c.id}`, c.meetUrl ? `🔗 Join: ${c.meetUrl}` : "", "", "See you in class! – Satya Academy"].filter((x, i, a) => x || a[i - 1]).join("\n");
   (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast("Copied. Paste it in the WhatsApp group."), () => prompt("Copy this:", text));
 }
 function studentTime(c) {
