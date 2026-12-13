@@ -156,3 +156,7 @@ function addNavHelp(root) {
   });
 }
 document.addEventListener("DOMContentLoaded", () => { addNavHelp(); new MutationObserver(() => addNavHelp()).observe(document.body, { childList: true, subtree: true }); });
+
+// Dropdown menus (<details class="navdrop">, e.g. "More"): close on a click outside or Escape.
+document.addEventListener("click", (e) => { document.querySelectorAll("details.navdrop[open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; }); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll("details.navdrop[open]").forEach((d) => { d.open = false; }); });
