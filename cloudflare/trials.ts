@@ -9,6 +9,7 @@ import type { Env } from "./worker";
 import { currentUser, fail, hashPassword, int, json, readJson, text, validPassword, validUsername } from "./platform";
 import { currentTeacher } from "./teachers";
 import { teacherAlert } from "./notify";
+import type { User } from "./platform";
 
 type Row = Record<string, unknown>;
 const STATUSES = ["new", "contacted", "booked", "done", "enrolled", "closed"];
@@ -140,3 +141,17 @@ export async function convertedDemos(db: D1Database, teacherId: number, fromIso:
     WHERE teacher_id = ? AND converted_at IS NOT NULL AND demo_at >= ? AND demo_at < ? ORDER BY demo_at`).bind(teacherId, fromIso, toIso).all<Row>();
   return results;
 }
+
+// Demo classes (Admin → Trial requests) have no calendar class: their board id is DEMO_BOARD + the request id.
+// Open to the assigned teacher and the admin, and to the student once converted (their account is then linked).
+export const DEMO_BOARD = 900000000;
+export async function demoFor(env: Env, id: number, teacherId: number | null, user: User | null) {
+  const r = await env.DB.prepare(`SELECT id, student_name, subject, demo_at, demo_minutes, meet_url, teacher_id, user_id FROM trial_requests
+    WHERE id = ? AND demo_at IS NOT NULL`).bind(id - DEMO_BOARD).first<Row>();
+  if (!r) return null;
+  const ok = teacherId != null ? r.teacher_id === teacherId : user?.role === "admin" || (user != null && r.user_id === user.id);
+  if (!ok) return null;
+  const end = new Date(Date.parse(String(r.demo_at)) + Number(r.demo_minutes || 60) * 60000).toISOString();
+  return { id, title: `Demo – ${r.subject} · ${r.student_name}`, start_at: r.demo_at, end_at: end, gcal_status: "confirmed", meet_url: r.meet_url || "", calendar_id: "" } as Row;
+}
+
