@@ -152,7 +152,7 @@ async function teacherClasses(env: Env, t: Teacher) {
     FROM submissions s JOIN assignments a ON a.id = s.assignment_id JOIN users u ON u.id = s.user_id
     JOIN calendar_students st ON st.user_id = s.user_id JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
     WHERE s.graded_at IS NULL AND ${TEACHES} ORDER BY s.submitted_at LIMIT 100`).bind(t.id).all<Row>()).results;
-  // What to teach next, from each class's student's course plan: the first unit or own topic not done yet.
+  // What to teach next, from each class's student's lesson plan: the first unit or own topic not done yet.
   const planNext: Record<string, string> = {};
   const plans = (await env.DB.prepare(`SELECT st.calendar_id AS cal, p.units, p.extras FROM student_plans p JOIN calendar_students st ON st.user_id = p.user_id
     JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE ${TEACHES} ORDER BY p.updated_at DESC`).bind(t.id).all<Row>().catch(() => ({ results: [] as Row[] }))).results;

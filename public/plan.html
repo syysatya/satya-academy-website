@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
-<title>Course plan | Satya Academy</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Course plan | Satya Academy"><meta property="og:description" content="Online mathematics tutoring with Satya Academy: school maths, AP Calculus, SAT Math, Precalculus and more."><meta property="og:url" content="https://satyaacademy.org/plan"><meta property="og:image" content="https://satyaacademy.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://satyaacademy.org/og-image.png">
+<title>Lesson plan | Satya Academy</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Lesson plan | Satya Academy"><meta property="og:description" content="Online mathematics tutoring with Satya Academy: school maths, AP Calculus, SAT Math, Precalculus and more."><meta property="og:url" content="https://satyaacademy.org/plan"><meta property="og:image" content="https://satyaacademy.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://satyaacademy.org/og-image.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* A course plan page for parents and students: prints on A4 (Download PDF uses the browser's Save as PDF). */
+/* A lesson plan page for parents and students: prints on A4 (Download PDF uses the browser's Save as PDF). */
 :root{--ink:#0c1d3a;--muted:#53657f;--line:#dbe4f1;--navy:#0b2a5b;--blue:#0f47a1;--soft:#eef3fb;--ok:#1f7a4d;--okbg:#e3f4ea;--warn:#8a5200;--warnbg:#fdf0d9}
 *{box-sizing:border-box}body{margin:0;background:#e9eef6;color:var(--ink);font:15px/1.55 Figtree,system-ui,sans-serif}
 .page{max-width:820px;margin:24px auto;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(12,29,58,.12);padding:34px 40px}
@@ -41,7 +41,7 @@ footer{margin-top:1.6rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 </head>
 <body>
 <div class="actions" id="actions" hidden><button class="btn sec" type="button" id="copy">Copy link</button><button class="btn" type="button" id="pdf">Download PDF</button></div>
-<main id="out"><p class="msg">Loading the course plan…</p></main>
+<main id="out"><p class="msg">Loading the lesson plan…</p></main>
 <script>
 (function () {
   "use strict";
@@ -52,7 +52,7 @@ footer{margin-top:1.6rem;padding-top:.8rem;border-top:1px solid var(--line);colo
     var d = p.details || {}, info = d.info || {}, wk = p.units.reduce(function (a, u) { return a + (u.weeks || 0); }, 0);
     var facts = [["Target students", info["Target students"]], ["Duration", info.Duration || (wk + " weeks")], ["Course type", info["Course type"]], ["Prerequisites", info.Prerequisites], ["Alignment", info.Alignment]]
       .filter(function (f) { return f[1]; }).map(function (f) { return "<div><span>" + f[0] + "</span><b>" + esc(f[1]) + "</b></div>"; }).join("");
-    out.innerHTML = '<div class="page"><header><img src="/apple-touch-icon.png" alt="Satya Academy logo"><div class="t"><h1>Satya Academy</h1><p>Course plan</p></div></header>'
+    out.innerHTML = '<div class="page"><header><img src="/apple-touch-icon.png" alt="Satya Academy logo"><div class="t"><h1>Satya Academy</h1><p>Lesson plan</p></div></header>'
       + '<div class="card keep"><h2>' + esc(p.course) + '</h2><strong>' + esc(info.Subtitle || p.name) + '</strong>' + (info.About ? '<p class="text">' + esc(info.About) + '</p>' : "") + '<div class="facts">' + facts + '</div></div>'
       + '<h2>1. Units and topics</h2>' + p.units.map(function (u, i) {
         return '<div class="unit keep"><h3>Unit ' + (i + 1) + ' – ' + esc(u.title) + '</h3>' + (u.tag ? '<span class="chip ok">' + esc(u.tag) + '</span> ' : "") + '<span class="chip">' + u.weeks + ' week' + (u.weeks === 1 ? "" : "s") + '</span>'
@@ -64,7 +64,7 @@ footer{margin-top:1.6rem;padding-top:.8rem;border-top:1px solid var(--line);colo
       + ((d.resources || []).length ? '<h2>Recommended resources</h2>' + d.resources.map(function (r) { return '<p class="res keep">' + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + '</a>' : '<b>' + esc(r.title) + '</b>') + (r.note ? '<br><span style="color:var(--muted)">' + esc(r.note) + '</span>' : "") + '</p>'; }).join("") : "")
       + ((d.notes || []).length ? '<h2>Notes</h2><ul>' + d.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join("") + '</ul>' : "")
       + '<footer><span>Satya Academy · satyaacademy.org</span><span>' + esc(p.name) + '</span></footer></div>';
-    document.title = p.course + " – course plan | Satya Academy";
+    document.title = p.course + " – lesson plan | Satya Academy";
     document.getElementById("actions").hidden = false;
   }
   document.getElementById("pdf").onclick = function () { window.print(); };

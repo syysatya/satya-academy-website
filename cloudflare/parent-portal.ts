@@ -1,5 +1,5 @@
 // The parent's page: for each of their children, classes (with the teacher's class summary, never the private note),
-// homework with marks, quizzes and tests, the course plan, PTM reports, the goal when the teacher shares it,
+// homework with marks, quizzes and tests, the lesson plan, PTM reports, the goal when the teacher shares it,
 // and class change requests (made on the child's behalf, through the same rules as the student's).
 //   GET  /api/parent/children
 //   GET  /api/parent/child/<uid>/overview | classes | plan
