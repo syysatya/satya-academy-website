@@ -9,6 +9,7 @@ import { currentUser, derive, fail, fromB64, hashPassword, int, json, readJson, 
 
 import { studentProfile } from "./student-profile";
 import { prepFor } from "./class-prep";
+import { viewAsFor } from "./viewas";
 import { convertedDemos, isDemoTitle } from "./trials";
 type Row = Record<string, unknown>;
 const SESSION_DAYS = 7;
@@ -44,6 +45,8 @@ export async function currentTeacher(request: Request, env: Env): Promise<Teache
   }
   const user = await currentUser(request, env);
   if (!user || user.role !== "admin") return null;
+  const vt = viewAsFor(request, "t"); // admin "view as teacher": read-only (cloudflare/viewas.ts)
+  if (vt) { const v = await env.DB.prepare(`SELECT ${cols} FROM teachers t WHERE t.id = ? AND t.user_id IS NULL`).bind(vt).first<Teacher>(); if (v) return { ...v, must_change_password: 0, isAdmin: false }; }
   let t = await env.DB.prepare(`SELECT ${cols} FROM teachers t WHERE t.user_id = ?`).bind(user.id).first<Teacher>();
   if (!t) {
     await env.DB.prepare("INSERT OR IGNORE INTO teachers (display_name, user_id, must_change_password) VALUES (?, ?, 0)").bind(user.display_name, user.id).run();

@@ -20,6 +20,7 @@
 <script src="/teacher-payments.js"></script>
 <script src="/teacher-reviews.js"></script>
 <script src="/teacher-trials.js"></script>
+<script src="/teacher-viewas.js"></script>
 <script src="/teacher-teachers.js"></script><script src="/teacher-reports.js"></script>
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
@@ -31,6 +32,7 @@ const ADMIN_TABS = [
   { id: "students", icon: "👩‍🎓", label: "Students", group: "People", note: "Add students, passwords, progress" },
   { id: "teachers", icon: "🧑‍🏫", label: "Teachers", group: "People", note: "Teacher accounts, pay, who teaches whom" },
   { id: "trials", icon: "📥", label: "Trial requests", group: "People", note: "Free-trial forms from the website" },
+  { id: "viewas", icon: "👁", label: "View dashboards", group: "People", note: "See a teacher's or student's dashboard, view only" },
   { id: "classes", icon: "📅", label: "Classes", group: "Classes and teaching", note: "Calendar sync, attendance, requests" },
   { id: "availability", icon: "🗓️", label: "Availability", group: "Classes and teaching", note: "Teachers' free times, in any time zone" },
   { id: "courses", icon: "📚", label: "Courses", group: "Classes and teaching", note: "Units, lessons, homework" },
@@ -92,6 +94,7 @@ async function render() {
   else if (tab === "payments") await viewPayments();
   else if (tab === "reviews") await viewReviews();
   else if (tab === "trials") await viewTrials();
+  else if (tab === "viewas") await viewViewAs();
   else if (tab === "teachers") await viewTeachers();
   else if (tab === "reports") await viewReports();
   else if (tab === "news") await viewAnnouncements();

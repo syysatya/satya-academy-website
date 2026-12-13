@@ -79,6 +79,15 @@ async function classesFor(db: D1Database, teacherId: number, fromIso: string, to
     .bind(teacherId, fromIso, toIso).all<Row>();
   return results;
 }
+// Demo classes assigned to this teacher (Admin → Trial requests), unless closed as "not converted".
+async function demosFor(db: D1Database, teacherId: number, fromIso: string, toIso: string) {
+  const { results } = await db.prepare(`SELECT id, student_name, subject, demo_at AS start_at,
+      strftime('%Y-%m-%dT%H:%M:%fZ', demo_at, '+' || demo_minutes || ' minutes') AS end_at FROM trial_requests
+    WHERE teacher_id = ?1 AND demo_at IS NOT NULL AND status <> 'closed' AND demo_at < ?3
+      AND strftime('%Y-%m-%dT%H:%M:%fZ', demo_at, '+' || demo_minutes || ' minutes') > ?2 ORDER BY demo_at`)
+    .bind(teacherId, fromIso, toIso).all<Row>().catch(() => ({ results: [] as Row[] }));
+  return results;
+}
 const toBlocks = (rows: Row[], a = "start_at", b = "end_at") => rows.map((r) => [Date.parse(String(r[a])), Date.parse(String(r[b]))] as Block).filter((x) => x[1] > x[0]);
 
 // What freeSlots() needs for one teacher: weekly hours, extra hours, and everything busy (classes, time off,
@@ -96,6 +105,7 @@ export async function slotContext(db: D1Database, teacherId: number | null, nowM
   } else {
     busy = busy.concat(toBlocks(await classesFor(db, teacherId, fromIso, toIso)));
   }
+  busy = busy.concat(toBlocks(await demosFor(db, teacherId, fromIso, toIso))); // booked demos are never offered to students
   const open = hasHours(hours) || extra.length > 0;
   return { open, notice: open ? "" : "Your teacher hasn't opened times yet.", hours, extra, busy };
 }
@@ -126,6 +136,7 @@ async function weekData(db: D1Database, teacherId: number, url: URL) {
     db.prepare("SELECT id, display_name FROM teachers WHERE id = ?").bind(teacherId).first<Row>(),
     teacherHours(db, teacherId), changesFor(db, teacherId, r[0], r[1]), classesFor(db, teacherId, r[0], r[1]), isAdminTeacher(db, teacherId),
   ]);
+  const demos = await demosFor(db, teacherId, r[0], r[1]);
   if (!t) return fail("Teacher not found.", 404);
   let busy: Block[] = [], busySyncedAt = "";
   if (admin) {
@@ -138,6 +149,7 @@ async function weekData(db: D1Database, teacherId: number, url: URL) {
     teacher: { id: t.id, name: t.display_name, isAdmin: admin }, hours, from: r[0], to: r[1],
     changes: changes.map((c) => ({ id: c.id, kind: c.kind, startAt: c.start_at, endAt: c.end_at, note: c.note })),
     classes: classes.map((c) => ({ id: c.id, title: c.title, startAt: c.start_at, endAt: c.end_at })),
+    demos: demos.map((d) => ({ id: d.id, title: `Demo – ${d.subject} · ${d.student_name}`, startAt: d.start_at, endAt: d.end_at })),
     busy: busy.map((x) => ({ startAt: new Date(x[0]).toISOString(), endAt: new Date(x[1]).toISOString() })), busySyncedAt,
   });
 }
