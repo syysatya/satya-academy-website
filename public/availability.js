@@ -105,6 +105,7 @@
 .av-slot:hover,.av-slot:focus-visible{background:var(--ok);color:#fff;outline:none}
 .av-hl{position:absolute;left:0;right:0;height:3px;background:#f59e0b;z-index:4;box-shadow:0 0 0 3px color-mix(in srgb,#f59e0b 30%,transparent)}
 .av-now{position:absolute;left:0;right:0;height:2px;background:#ef4444;z-index:3}.av-now:before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ef4444}
+.av-demo{background:#7c3aed!important;border-color:#a78bfa!important;color:#fff}
 .av-legend{display:flex;flex-wrap:wrap;gap:.8rem;padding:.5rem .75rem;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
 .av-legend i{display:inline-block;width:.9rem;height:.7rem;border-radius:3px;vertical-align:-1px;margin-right:.3rem}
 .av-hours{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:10px;user-select:none;touch-action:none}
@@ -198,6 +199,7 @@
         for (const b of avail(d, days[0][0], endMs)) blocks.push({ s: b[0], e: b[1], cls: "av-avail", t: "" });
         for (const c of d.changes || []) blocks.push({ s: Date.parse(c.startAt), e: Date.parse(c.endAt), cls: c.kind === "off" ? "av-off" : "av-extra", t: (c.kind === "off" ? "Time off" : "Extra hours") + (c.note ? " \u00b7 " + c.note : "") });
         for (const b of d.busy || []) blocks.push({ s: Date.parse(b.startAt), e: Date.parse(b.endAt), cls: "av-busy", t: "Busy" });
+        for (const c of d.demos || []) blocks.push({ s: Date.parse(c.startAt), e: Date.parse(c.endAt), cls: "av-class av-demo", t: "\ud83c\udf93 " + c.title });
         for (const c of d.classes || []) blocks.push({ s: Date.parse(c.startAt), e: Date.parse(c.endAt), cls: "av-class", t: "\ud83d\udd12 " + (c.title || "Class") });
       }
       if (opt.mode === "pick") for (const iso of opt.slots || []) { const s = Date.parse(iso); blocks.push({ s, e: s + 3600000, cls: "av-slot", t: timeIn(s, st.tz), iso }); }
@@ -218,7 +220,7 @@
       html += "</div>";
       $(".av-body").innerHTML = st.err ? `<p class="error" style="padding:1rem">${esc(st.err)}</p>` : html;
       $(".av-legend").innerHTML = opt.mode === "pick" ? `<span><i style="background:var(--ok)"></i>Free one-hour times: tap one to choose it</span><span>Times shown in ${esc(city(st.tz))} (${esc(gmt(st.tz))})</span>`
-        : `<span><i class="av-avail" style="position:static;border-radius:3px"></i>Available</span><span><i class="av-extra" style="position:static"></i>Extra hours</span><span><i class="av-off" style="position:static"></i>Time off</span><span><i class="av-busy" style="position:static"></i>Busy</span><span><i class="av-class" style="position:static"></i>Booked class (locked)</span>`;
+        : `<span><i class="av-avail" style="position:static;border-radius:3px"></i>Available</span><span><i class="av-extra" style="position:static"></i>Extra hours</span><span><i class="av-off" style="position:static"></i>Time off</span><span><i class="av-busy" style="position:static"></i>Busy</span><span><i class="av-class" style="position:static"></i>Booked class (locked)</span><span><i class="av-class av-demo" style="position:static"></i>Demo class</span>`;
       el.querySelectorAll("[data-iso]").forEach((b) => b.addEventListener("click", () => opt.onPick && opt.onPick(b.dataset.iso)));
       if (keepScroll) scroller.scrollTop = prevTop;
       else { // scroll to the highlight, the first block, or 7 am

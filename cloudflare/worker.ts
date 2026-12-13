@@ -27,6 +27,7 @@ import { handleReviews } from "./reviews";
 import { handleRooms } from "./rooms";
 import { teacherAlert, parentEmail } from "./notify";
 import { handleTrials } from "./trials";
+import { handleViewAs, viewAsBlocked } from "./viewas";
 // The live study rooms for Math Tools. Cloudflare needs the room class exported from this file.
 export { ToolRoom } from "./rooms";
 // Live class boards: one shared whiteboard per class (cloudflare/class-board.ts).
@@ -79,6 +80,11 @@ export default {
     const url=new URL(request.url),origin=request.headers.get("Origin")||"";
     const allowed=env.ALLOWED_ORIGIN||"https://satyaacademy.org";
     const originAllowed=!origin||origin===allowed||allowedOrigins.includes(origin);
+    // Admin "view as" a teacher or student: read-only (cloudflare/viewas.ts).
+    const viewOnly=viewAsBlocked(request);
+    if(viewOnly)return viewOnly;
+    const viewAs=await handleViewAs(request,env);
+    if(viewAs)return viewAs;
     if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,service:"satya-academy-worker"},200,origin,allowed);
     // Study rooms for Math Tools (start, join with a code, live connection). Before handlePlatform.
     const rooms=await handleRooms(request,env);

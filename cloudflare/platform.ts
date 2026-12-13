@@ -1,6 +1,7 @@
 // Satya Academy learning platform API: login, courses, lessons, enrolment, progress, homework, files.
 // Everything under /api/ that is not the original trial/feedback/health routes is handled here.
 import { usernameTaken } from "./teachers";
+import { viewAsFor } from "./viewas";
 import type { Env } from "./worker";
 import { teacherLogin, startTeacherSession, teacherCookie } from "./teachers";
 import { notifyStudents } from "./notifications";
@@ -61,6 +62,14 @@ export function safeFileName(name: string): string { return name.replace(/[^\w.\
 export function validVideoUrl(u: string): boolean { return u === "" || /^https:\/\/[^\s]+$/.test(u); }
 
 export async function currentUser(request: Request, env: Env): Promise<User | null> {
+  const user = await sessionUser(request, env);
+  // Admin "view as student" (cloudflare/viewas.ts): read-only, outside admin routes and the admin page.
+  const sid = user?.role === "admin" ? viewAsFor(request, "s") : null;
+  if (!sid) return user;
+  const s = await env.DB.prepare("SELECT id, username, display_name, role, 0 AS must_change_password FROM users WHERE id = ? AND role = 'student'").bind(sid).first<User>();
+  return s || user;
+}
+async function sessionUser(request: Request, env: Env): Promise<User | null> {
   const match = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)sa_session=([a-f0-9]{64})/);
   if (!match) return null;
   return await env.DB.prepare(
