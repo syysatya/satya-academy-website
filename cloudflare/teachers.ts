@@ -9,7 +9,7 @@ import { currentUser, derive, fail, fromB64, hashPassword, int, json, readJson, 
 
 import { studentProfile } from "./student-profile";
 import { prepFor } from "./class-prep";
-import { viewAsFor } from "./viewas";
+import { viewAsCookie, viewAsFor, onTeachPage } from "./viewas";
 import { convertedDemos, isDemoTitle } from "./trials";
 type Row = Record<string, unknown>;
 const SESSION_DAYS = 7;
@@ -247,10 +247,22 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
 
 // Loop: a teacher answers class-change requests (reschedule, make-up, extra) for their own students only.
 // The admin's own handlers do the work; this checks ownership first and filters the list.
+// Class-request calls made from the teacher dashboard (/teach) always go through the teacher filter,
+// even for the admin, so each teacher (or the admin viewing as one) sees only their own students' requests.
+export function teachLoopCall(request: Request, p: string, kind: "reschedule" | "bookings") {
+  return onTeachPage(request) && (p === `/api/admin/${kind}` || new RegExp(`^/api/admin/${kind}/\\d+/(approve|decline)$`).test(p));
+}
 export async function asTeacherLoop(request: Request, env: Env, p: string, method: string, kind: "reschedule" | "bookings",
   run: (request: Request, env: Env, p: string, method: string) => Promise<Response>): Promise<Response> {
-  const t = await currentTeacher(request, env);
+  // On /teach, an admin "viewing as" a teacher sees exactly that teacher's requests (read-only).
+  const vc = viewAsCookie(request), viewing = !!vc && vc.kind === "t" && onTeachPage(request);
+  let t = await currentTeacher(request, env);
+  if (viewing && t?.isAdmin) {
+    const v = await env.DB.prepare("SELECT id, display_name, username FROM teachers WHERE id = ? AND user_id IS NULL").bind(vc!.id).first<Teacher>();
+    t = v ? { ...t, ...v, user_id: null, isAdmin: false } : null;
+  }
   if (!t) return fail("Please log in.", 401, "login_required");
+  if (viewing && method !== "GET") return fail("View only: you are viewing someone else's dashboard. Exit view mode to make changes.", 403, "view_only");
   const students = new Set((await env.DB.prepare(`SELECT DISTINCT st.user_id AS id FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE ${TEACHES}`)
     .bind(t.id).all<{ id: number }>()).results.map((r) => r.id));
   const owns = async (id: number) => {
