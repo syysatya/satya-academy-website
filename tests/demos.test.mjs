@@ -65,3 +65,17 @@ test("another teacher can't send feedback for Hina's demo", async () => {
   await call(DB, "POST", "/api/admin/trials/7", { teacherId: 5, demoAt: ago(1), demoMinutes: 60 }, admin);
   assert.equal((await call(DB, "POST", "/api/teach/demos/7/feedback", { level: "a", plan: "b" }, `sa_teacher=${"d".repeat(64)}`)).status, 404);
 });
+
+test("demo class board: assigned teacher and admin can open it, other teachers can't", async () => {
+  const { demoFor, DEMO_BOARD } = await import("../cloudflare/trials.ts");
+  const DB = setup();
+  DB.raw.exec(`INSERT INTO teachers (id, username, display_name, password_hash, password_salt) VALUES (6, 'other', 'Other', 'x', 'y');
+    INSERT INTO teacher_sessions (token_hash, teacher_id, expires_at) VALUES ('${sha("d".repeat(64))}', 6, datetime('now', '+1 day'));`);
+  await call(DB, "POST", "/api/admin/trials/7", { teacherId: 5, demoAt: new Date(Date.now() + 3600e3).toISOString(), demoMinutes: 45, meetUrl: "https://meet.google.com/abc" }, admin);
+  const id = DEMO_BOARD + 7;
+  const s = await demoFor({ DB }, id, 5, null);
+  assert.match(s.title, /Aarav/); assert.equal(s.meet_url, "https://meet.google.com/abc"); assert.equal(Date.parse(s.end_at) - Date.parse(s.start_at), 45 * 60000);
+  assert.ok(await demoFor({ DB }, id, null, { id: 1, role: "admin" }), "admin");
+  assert.equal(await demoFor({ DB }, id, 6, null), null, "other teacher");
+  assert.equal(await demoFor({ DB }, id, null, { id: 9, role: "student" }), null, "unlinked student");
+});

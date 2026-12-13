@@ -7,6 +7,7 @@ import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./worker";
 import { currentUser, fail, json, type User } from "./platform";
 import { currentTeacher } from "./teachers";
+import { DEMO_BOARD, demoFor } from "./trials";
 import { liveAv } from "./live-av";
 import { annMessage, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
@@ -71,13 +72,13 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
       // A teacher login (not the admin): only classes in calendars assigned to them. Their board id is negative.
       const t = await currentTeacher(request, env);
       if (!t) return fail("Please log in to open the class board.", 401, "login_required");
-      s = await env.DB.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.gcal_status, s.meet_url, s.calendar_id FROM class_sessions s
+      s = Number(m[1]) >= DEMO_BOARD ? await demoFor(env, Number(m[1]), t.id, null) : await env.DB.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.gcal_status, s.meet_url, s.calendar_id FROM class_sessions s
         JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id WHERE s.id = ? AND s.hidden = 0 AND s.gcal_status <> 'removed' AND cs.teacher_id = ?`)
         .bind(Number(m[1]), t.id).first<Row>();
       user = { id: -t.id, username: t.username || "", display_name: t.display_name, role: "admin", must_change_password: 0 } as User;
       teacher = true;
     } else {
-      s = await sessionFor(env, user, Number(m[1]));
+      s = Number(m[1]) >= DEMO_BOARD ? await demoFor(env, Number(m[1]), null, user) : await sessionFor(env, user, Number(m[1]));
       teacher = user.role === "admin";
     }
     if (!s) return fail("That class was not found.", 404);
@@ -127,7 +128,7 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     // ?kind=graph: the class graph (a shared graphing calculator with an annotation layer), a separate board.
     const graph = url.searchParams.get("kind") === "graph";
     const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id));
-    return stub.fetch("https://board/ws?session=" + (graph ? 0 : s.id), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
+    return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
   } catch (error) {
     console.error("Class board error", error);
     return fail("Something went wrong. Please try again.", 500);
