@@ -17,7 +17,7 @@ const STATUSES = ["on_track", "at_risk", "achieved"];
 export async function studentProfile(request: Request, env: Env, t: Teacher, userId: number, action: string, method: string, extra = 0): Promise<Response> {
   const mine = await env.DB.prepare(`SELECT 1 FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id
     WHERE st.user_id = ?2 AND ${TEACHES} LIMIT 1`).bind(t.id, userId).first();
-  if (!mine) return fail("Not found.", 404);
+  if (!mine && !t.isAdmin) return fail("Not found.", 404); // the admin can open every student
   // Homework of this student: whole-course homework in their courses, or their own.
   const hwRow = (aid: number) => env.DB.prepare(`SELECT a.max_score AS maxScore, a.title, a.file_key AS sheetKey, a.file_name AS sheetName, s.id AS subId, s.file_key AS answerKey, s.file_name AS answerName
     FROM assignments a JOIN enrollments e ON e.course_id = a.course_id AND e.user_id = ?1 LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = ?1
@@ -51,6 +51,12 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     return json({ ok: true, token }, 201);
   }
   if (action === "plan") {
+    if (method === "DELETE") { // admin only: take a course plan off the student so a new one can be assigned
+      if (!t.isAdmin) return fail("Only the admin can remove a course plan.", 403);
+      const courseId = Number(new URL(request.url).searchParams.get("courseId")) || 0;
+      const r = await env.DB.prepare("DELETE FROM student_plans WHERE user_id = ? AND course_id = ?").bind(userId, courseId).run();
+      return r.meta.changes ? json({ ok: true }) : fail("That course plan was not found.", 404);
+    }
     if (method !== "POST") return fail("Not found.", 404);
     const b = await readJson(request), courseId = Number(b.courseId), mon = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}$/.test(v) ? v : "");
     if (!(await env.DB.prepare("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ?").bind(userId, courseId).first())) return fail("Choose one of the student's courses.");
