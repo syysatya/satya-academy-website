@@ -94,7 +94,7 @@ async function studentCalendar(db: D1Database, userId: number): Promise<string> 
 }
 
 // ---------- Student ----------
-async function studentRoutes(request: Request, env: Env, user: User, p: string, method: string): Promise<Response> {
+export async function studentRoutes(request: Request, env: Env, user: User, p: string, method: string): Promise<Response> {
   const db = env.DB, nowMs = Date.now(), nowIso = new Date(nowMs).toISOString();
   let m: RegExpMatchArray | null;
   // The student's own teacher (the teacher of their one-on-one class calendar).

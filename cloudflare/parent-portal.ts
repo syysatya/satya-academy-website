@@ -11,6 +11,7 @@ import { currentParent } from "./billing";
 import { studentClasses } from "./classes";
 import { studentPlan } from "./plan-templates";
 import { studentRoutes } from "./reschedule";
+import { studentRoutes as bookingRoutes } from "./bookings";
 
 type Row = Record<string, unknown>;
 
@@ -51,6 +52,12 @@ export async function handleParentPortal(request: Request, env: Env): Promise<Re
     if (r) {
       const asChild = { id: uid, role: "student", display_name: String(kid.display_name), username: String(kid.username), must_change_password: 0 } as unknown as User;
       return await studentRoutes(request, env, asChild, "/api/student/" + r[1], method);
+    }
+    // Make-up for a cancelled class: the child's booking routes (teacher approves).
+    const bk = rest.match(/^bookings\/(slots|new)$/);
+    if (bk) {
+      const asChild = { id: uid, role: "student", display_name: String(kid.display_name), username: String(kid.username), must_change_password: 0 } as unknown as User;
+      return await bookingRoutes(request, env, asChild, "/api/student/bookings/" + bk[1], method);
     }
     return fail("Not found.", 404);
   } catch (error) {
