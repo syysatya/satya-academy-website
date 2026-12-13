@@ -521,10 +521,14 @@ async function drawPlans(d, id) {
           <td><input type="month" data-x="${i}" data-f="month" value="${x.month}" style="width:150px"></td><td><input type="checkbox" data-x="${i}" data-f="done" ${x.done ? "checked" : ""} aria-label="Done"></td>
           <td>${status(x, 0, 0)} <button class="btn secondary small" type="button" data-rm="${i}" aria-label="Remove">×</button></td></tr>`).join("");
       form.innerHTML = `<h3 style="margin-top:0">${esc(c.title)}</h3><div class="tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Use</th><th>Unit / topic</th><th>Covered in class</th><th>Target month</th><th>Done</th><th>Status</th></tr></thead><tbody>${rows}${ex}</tbody></table></div>
-        <div class="actions"><button class="btn secondary small" type="button" data-add>＋ Add a topic (e.g. school homework, revision)</button><button class="btn small" type="submit">Save plan</button></div>`;
+        <div class="actions"><button class="btn secondary small" type="button" data-add>＋ Add a topic (e.g. school homework, revision)</button><button class="btn small" type="submit">Save plan</button>${S.t.isAdmin ? '<button class="btn secondary small" type="button" data-delplan style="margin-left:auto">Remove this plan</button>' : ""}</div>`;
       form.querySelectorAll("[data-i]").forEach((el) => el.onchange = () => { const u = plan.units[+el.dataset.i]; u[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value; draw(); });
       form.querySelectorAll("[data-x]").forEach((el) => el.onchange = () => { const x = plan.extras[+el.dataset.x]; x[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value; if (el.dataset.f !== "title") draw(); });
       form.querySelectorAll("[data-rm]").forEach((el) => el.onclick = () => { plan.extras.splice(+el.dataset.rm, 1); draw(); });
+      const del = form.querySelector("[data-delplan]");
+      if (del) del.onclick = async () => {
+        if (!confirm(`Remove the ${c.title} course plan from this student? Its progress ticks are deleted. You can then assign a new plan.`)) return;
+        try { await api(`/api/teach/students/${id}/plan?courseId=${c.id}`, { method: "DELETE" }); toast("Plan removed."); viewStudent(id); } catch (err) { toast(err.message, true); } };
       form.querySelector("[data-add]").onclick = () => { plan.extras.push({ title: "", month: thisMonth(), done: false }); draw(); form.querySelector(`[data-x="${plan.extras.length - 1}"][data-f="title"]`).focus(); };
     };
     form.onsubmit = async (e) => { e.preventDefault();
