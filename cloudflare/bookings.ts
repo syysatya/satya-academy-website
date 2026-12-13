@@ -9,7 +9,7 @@
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
 import { teacherAlert, istTime, SITE } from "./notify";
-import { asTeacherLoop } from "./teachers";
+import { asTeacherLoop, teachLoopCall } from "./teachers";
 import { classStatus, isoUtc, syncKeyOk } from "./classes";
 import { heldFor, slotContext, teacherForCalendar } from "./availability";
 import { type Block, freeSlots, SLOT_MS } from "./reschedule-slots";
@@ -39,7 +39,7 @@ export async function handleBookings(request: Request, env: Env): Promise<Respon
       if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
     }
     const user = await currentUser(request, env);
-    if (!isStudent && (!user || user.role !== "admin")) return await asTeacherLoop(request, env, p, method, "bookings", adminRoutes);
+    if (!isStudent && (!user || user.role !== "admin" || teachLoopCall(request, p, "bookings"))) return await asTeacherLoop(request, env, p, method, "bookings", adminRoutes);
     if (!user) return fail("Please log in.", 401, "login_required");
     if (user.must_change_password === 1) return fail("Please set a new password first.", 403, "must_change_password");
     if (isStudent) return user.role === "student" ? await studentRoutes(request, env, user, p, method) : fail("Not found.", 404);
