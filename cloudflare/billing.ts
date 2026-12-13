@@ -8,6 +8,7 @@
 //  - Parents have their own accounts (tables `parents`, `parent_students`, `parent_sessions`; cookie sa_parent).
 import type { Env } from "./worker";
 import { isDemoTitle } from "./trials"; // demos are free for parents
+import { viewAsFor } from "./viewas";
 import { currentUser, fail, hashPassword, int, json, readJson, sha256Hex, text, validPassword, validUsername } from "./platform";
 import { classStatus, getSetting, setSetting } from "./classes";
 
@@ -200,6 +201,8 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
 
 // ---------- Parent ----------
 export async function currentParent(request: Request, env: Env): Promise<{ id: number; username: string; display_name: string } | null> {
+  const vp = viewAsFor(request, "p"); // admin "view as parent": read-only (cloudflare/viewas.ts)
+  if (vp) { const u = await currentUser(request, env); if (u?.role === "admin") return await env.DB.prepare("SELECT id, username, display_name FROM parents WHERE id = ?").bind(vp).first(); }
   const match = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)sa_parent=([a-f0-9]{64})/);
   if (!match) return null;
   return await env.DB.prepare(`SELECT p.id, p.username, p.display_name FROM parent_sessions s JOIN parents p ON p.id = s.parent_id

@@ -1,7 +1,8 @@
 // Admin "view as" banner on the teacher (/teach) and student (/portal) dashboards: shows whose dashboard this is, read-only, with Exit.
 (async () => {
   let d; try { const r = await fetch("/api/admin/viewas", { credentials: "same-origin" }); if (!r.ok) return; d = await r.json(); } catch (e) { return; }
-  if (!d.active || (d.kind === "teacher") !== location.pathname.startsWith("/teach")) return;
+  const page = { teacher: "/teach", parent: "/parent", student: "/portal" }[d.kind];
+  if (!d.active || !page || location.pathname.replace(/\.html$/, "") !== page) return;
   const bar = document.createElement("div");
   bar.setAttribute("role", "status");
   bar.style.cssText = "position:sticky;top:0;z-index:9999;display:flex;gap:.8rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:.45rem 1rem;background:#7c3aed;color:#fff;font:600 .9rem Inter,system-ui,sans-serif";
