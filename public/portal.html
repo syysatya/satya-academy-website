@@ -415,41 +415,18 @@ function viewDashboard() {
     <a class="btn" href="/learn#/l/${nx.lesson.id}">${nx.started ? "Continue" : "Start"}</a></div>`
     : `<div class="card empty"><h3>${S.courses.length ? "All lessons done 🎉" : "No courses yet"}</h3><p>${S.courses.length ? "Great work. New lessons will show up here." : "Your teacher will add you to a course soon."}</p></div>`;
   $("#main").innerHTML = `<div class="greet"><div><h1>${greeting()}, ${esc(first)}</h1><p>Here is how your learning is going.</p></div></div>
-  <div id="myplans"></div>
   <div class="feature">${resume}
   <div class="card"><div class="ringwrap">${ring(p)}<div><p class="eyebrow">OVERALL PROGRESS</p><strong>${dl} of ${tl} lessons</strong><p class="muted" style="margin:0">across ${S.courses.length} course${S.courses.length === 1 ? "" : "s"}</p></div></div></div></div>
   <div class="card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>
   ${todo.length ? `<div class="hwlist" style="margin-top:.6rem">${todo.slice(0, 3).map((a) => hwItem(a, true)).join("")}</div>` : ""}</div>
   ${upcomingCards()}
-  <div class="sectionhead"><h2>Supplementary courses</h2><a href="#/courses">See all</a></div>
+  <div class="sectionhead"><h2>Your courses</h2><a href="#/courses">See all</a></div>
   ${S.courses.length ? `<div class="cgrid">${S.courses.slice(0, 6).map(courseCard).join("")}</div>` : ""}
   <div class="sectionhead"><h2>Math Tools</h2><a href="#/tools">See all tools</a></div>
   <div class="card" id="mathtools"><p class="muted" style="margin:0">Interactive graphs, calculators and visualizers to explore any topic.</p></div>`;
   bindOpen();
   document.querySelectorAll("[data-prep]").forEach((b) => b.addEventListener("click", () => openPrep(Number(b.dataset.prep))));
   fillMathTools();
-  fillMyPlans();
-}
-// Dashboard: the student's tutoring course plan(s) come first (the courses below are supplementary).
-// The plan is fetched once and kept for 5 minutes, after the rest of the dashboard has painted.
-let myPlansCache = null, myPlansAt = 0, myPlansBusy = null;
-async function fillMyPlans() {
-  if (!myPlansCache || Date.now() - myPlansAt > 300000) {
-    if (!myPlansBusy) myPlansBusy = new Promise((r) => setTimeout(r, 50)).then(() => api("/api/student/plan"))
-      .then((x) => { myPlansCache = x; myPlansAt = Date.now(); }).catch(() => {}).finally(() => { myPlansBusy = null; });
-    await myPlansBusy;
-  }
-  const d = myPlansCache; if (!d) return;
-  const box = document.getElementById("myplans"); if (!box || !d.plans || !d.plans.length) return;
-  const mon = (m) => (m ? new Date(m + "-01T00:00").toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "");
-  const isDone = (u) => u.done || (u.topics.length && u.topics.every((t) => t.doneAt));
-  box.innerHTML = `<div class="sectionhead"><h2>My course plan</h2><a href="#/plan">Open plan</a></div>` + d.plans.map((p) => {
-    const done = p.units.filter(isDone).length, total = p.units.length, next = p.units.filter((u) => !isDone(u)).slice(0, 2);
-    return `<div class="card" style="margin-bottom:.8rem"><div style="display:flex;justify-content:space-between;gap:1rem;align-items:baseline"><h3 style="margin:0">${esc(p.course)}</h3><span class="muted">${done} of ${total} units done</span></div>
-      <div style="height:8px;border-radius:6px;background:rgba(148,163,184,.25);margin:.6rem 0"><div style="height:100%;border-radius:6px;background:#2563eb;width:${pct(done, total)}%"></div></div>
-      ${next.length ? `<p class="muted" style="margin:0">Coming next: ${next.map((u) => esc(u.title) + (u.month ? ` (${mon(u.month)})` : "")).join(" · ")}</p>` : `<p class="muted" style="margin:0">All units done 🎉</p>`}
-      <a class="btn small" href="#/plan" style="margin-top:.7rem">View my course plan</a></div>`;
-  }).join("");
 }
 // Dashboard card: one link per Math Tools subject, from the same list as the /tools/ page.
 let mathToolsData = null;
