@@ -685,6 +685,7 @@ function viewHome() {
   $("#main").innerHTML = `<div class="greet"><div><h1>Welcome, ${esc(S.t.name)}</h1><p>Your classes at a glance.</p></div></div>
     ${pendingStrip()}
     <div class="tc-stats"><div><b>${week}</b><span>Classes in the next 7 days</span></div><div><b>${done}</b><span>Completed this month</span></div><a class="tc-stat-link" href="#/students"><b>${students}</b><span>Students →</span></a></div>
+    ${demoCards()}
     <div class="sectionhead"><h2>Upcoming classes <span class="chip">${next.length}</span></h2><a href="#/classes">All classes →</a></div>
     ${next.length ? `<div class="tc-grid">${next.map(card).join("")}</div>` : '<div class="card empty"><h3>No upcoming classes</h3><p>Classes in your calendars appear here.</p></div>'}`;
 }
@@ -711,6 +712,19 @@ const overdue = (c) => Date.now() - Date.parse(c.endAt) > 2 * DAY;
 // ---------- Demos: demo classes assigned by the admin, and the feedback form after each one ----------
 // A demo is free for the parent. You are paid one full class for it when the student joins (shows in My earnings).
 const demoNeedsFeedback = (d) => !d.feedbackAt && d.demoAt && Date.parse(d.demoAt) < Date.now();
+// Upcoming demo classes (from Admin → Trial requests) as cards on Home, with Join from 15 minutes before.
+function demoCards() {
+  const now = Date.now(), up = (S.demos || []).filter((d) => d.demoAt && Date.parse(d.demoAt) + d.demoMinutes * 60000 > now && Date.parse(d.demoAt) < now + 7 * DAY)
+    .sort((a, b) => a.demoAt.localeCompare(b.demoAt));
+  if (!up.length) return "";
+  return `<div class="sectionhead"><h2>Demo classes <span class="chip">${up.length}</span></h2><a href="#/demos">All demos →</a></div><div class="tc-grid">${up.map((d) => {
+    const s = Date.parse(d.demoAt), live = now >= s, canJoin = d.meetUrl && now >= s - JOIN_EARLY;
+    return `<article class="tc-card ${live ? "live" : ""}"><div><p class="tc-time">${tm(d.demoAt)}</p><div class="tc-sub">${dt(d.demoAt)} · ${live ? "Happening now" : "Upcoming"} · ${d.demoMinutes} min · <span class="chip">Demo</span></div></div>
+      <div class="tc-who"><div class="tc-av" aria-hidden="true">${esc(initials(d.studentName))}</div><div><strong>${esc(d.studentName)}</strong><div class="tc-sub" style="font-weight:500">${esc(d.subject)} · ${esc(d.grade)}${d.curriculum ? " · " + esc(d.curriculum) : ""}</div></div></div>
+      ${d.notes ? `<div class="tc-sec"><h3>Parent's note</h3><div class="pre" style="font-size:.88rem">${esc(d.notes)}</div></div>` : ""}
+      <div class="tc-sec"><h3>Teach</h3><div class="row">${d.meetUrl ? `<a class="btn small" href="${esc(d.meetUrl)}" target="_blank" rel="noopener noreferrer" ${canJoin ? "" : 'aria-disabled="true" title="Opens 15 minutes before class"'}>Join demo ↗</a>` : '<span class="muted" style="font-size:.85rem">Meet link not added yet</span>'}</div></div>
+      <div class="tc-sec"><h3>Wrap up</h3><div class="row"><a class="btn secondary small" href="#/demos">Demo feedback</a></div></div></article>`; }).join("")}</div>`;
+}
 function demoStrip() {
   const n = (S.demos || []).filter(demoNeedsFeedback).length, up = (S.demos || []).filter((d) => d.demoAt && Date.parse(d.demoAt) > Date.now()).length;
   return (n || up) ? `<a href="#/demos" class="${n ? "warn" : ""}"><b>${n || up}</b>${n ? "Demo feedback due" : "Upcoming demo" + (up > 1 ? "s" : "")}</a>` : "";
