@@ -431,8 +431,15 @@ function viewDashboard() {
   fillMyPlans();
 }
 // Dashboard: the student's tutoring course plan(s) come first (the courses below are supplementary).
+// The plan is fetched once and kept for 5 minutes, after the rest of the dashboard has painted.
+let myPlansCache = null, myPlansAt = 0, myPlansBusy = null;
 async function fillMyPlans() {
-  let d; try { d = await api("/api/student/plan"); } catch (e) { return; }
+  if (!myPlansCache || Date.now() - myPlansAt > 300000) {
+    if (!myPlansBusy) myPlansBusy = new Promise((r) => setTimeout(r, 50)).then(() => api("/api/student/plan"))
+      .then((x) => { myPlansCache = x; myPlansAt = Date.now(); }).catch(() => {}).finally(() => { myPlansBusy = null; });
+    await myPlansBusy;
+  }
+  const d = myPlansCache; if (!d) return;
   const box = document.getElementById("myplans"); if (!box || !d.plans || !d.plans.length) return;
   const mon = (m) => (m ? new Date(m + "-01T00:00").toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "");
   const isDone = (u) => u.done || (u.topics.length && u.topics.every((t) => t.doneAt));
