@@ -46,6 +46,7 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
     }
     if (mt![3]) {
       if (method !== "POST") return fail("Not found.", 404);
+      if (!t.isAdmin) return fail("Importing plans is for the admin only.", 403);
       return await importPlan(db, t, await readJson(request));
     }
     if (mt![1]) {
