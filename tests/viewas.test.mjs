@@ -53,3 +53,14 @@ test("booked demos show on the availability calendar", async () => {
   assert.equal(body.demos.length, 1); assert.match(body.demos[0].title, /Aarav/);
   assert.equal(Date.parse(body.demos[0].endAt) - Date.parse(at), 30 * 60000);
 });
+
+test("view as parent only on /parent, read-only", async () => {
+  const { currentParent } = await import("../cloudflare/billing.ts");
+  const DB = setup(), env = { DB }, c = "sa_viewas=p3";
+  DB.raw.exec(`INSERT INTO parents (id, username, display_name, password_hash, password_salt) VALUES (3, 'mom', 'Mom', 'x', 'y');`);
+  assert.equal((await currentParent(req("/api/parent/children", { cookie: c, ref: "/parent" }), env)).id, 3);
+  assert.equal(await currentParent(req("/api/parent/children", { cookie: c, ref: "/teacher" }), env), null);
+  assert.equal(viewAsBlocked(req("/api/parent/requests", { method: "POST", cookie: c, ref: "/parent" })).status, 403);
+  const r = await handleViewAs(req("/api/admin/viewas?list=parents"), env);
+  assert.equal((await r.json()).parents[0].name, "Mom");
+});
