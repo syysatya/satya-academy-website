@@ -93,6 +93,44 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
 .cb-exit[hidden]{display:none}
 .cb-calc iframe{flex:1;width:100%;border:0}
 .cb-calc .bar{display:flex;align-items:center;gap:.5rem;padding:.35rem .5rem .35rem .8rem;border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}
+
+/* ===== Satya Classroom layout (v2): navy theme, tools left, media pill on the board, icon rail right ===== */
+body.v2{background:#06152b;color:#eaf1fb;--line:#1d3a63;--surface:#0d2748;--surface2:#123057;--muted:#9db4d6;--ink:#eaf1fb}
+body.v2 .cb-head{background:#06152b;border:0;padding:.35rem .6rem;gap:.5rem;min-height:48px}
+body.v2 .cb-head h1{font-size:1rem;margin:0;color:#fff}body.v2 .cb-head .muted{color:#9db4d6}
+body.v2 .cb-head .btn.secondary{background:transparent;border-color:#1d3a63;color:#eaf1fb}
+body.v2 #pdfbtn,body.v2 #graphbtn,body.v2 #graphlink,body.v2 #calcbtn,body.v2 #sidebtn,body.v2 #fullbtn,body.v2 #people,body.v2 #tcontrols{display:none!important}
+body.v2 .cb-main{gap:10px;padding:0 0 10px 10px}
+body.v2 .cb-left{position:relative;border-radius:14px;overflow:hidden}
+body.v2 .cb-tabbar{background:#06152b;border:0}
+body.v2 #board .sb{border:0;border-radius:14px}
+body.v2 #board .sb-bar{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:6;flex-direction:column;flex-wrap:nowrap;max-height:calc(100% - 24px);overflow-y:auto;border:0;border-radius:14px;box-shadow:0 4px 18px rgba(12,29,58,.3);padding:6px;background:#fff;color:#0c1d3a}
+body.v2 #board .sb-bar .sb-btn,body.v2 #board .sb-bar .sb-size,body.v2 #board .sb-bar .sb-color{width:32px;height:30px;flex:none}
+body.v2 #board .sb-sep{width:24px;height:1px;margin:3px auto}body.v2 #board .sb-grow{display:none}
+body.v2 #board .sb-paper{width:40px;max-width:40px;padding:0 2px;font-size:11px}
+body.v2 .cb-side{background:#0d2748;border:0;border-radius:14px;color:#eaf1fb}
+body.v2 .cb-side .tab{color:#9db4d6}body.v2 .cb-side .tab[aria-selected=true]{color:#fff}
+body.v2 .chat-form input{background:#06152b;color:#eaf1fb;border-color:#1d3a63}
+.cb-pill{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:7;display:flex;gap:4px;background:rgba(13,39,72,.95);border-radius:999px;padding:5px;box-shadow:0 6px 20px rgba(6,21,43,.35)}
+.cb-pill .btn{border-radius:999px!important;background:transparent!important;color:#fff!important;border:0!important;min-width:40px;height:40px;font-size:1rem}
+.cb-pill .btn:hover{background:rgba(255,255,255,.12)!important}
+.cb-pill #avmic[aria-pressed=false],.cb-pill #avcam[aria-pressed=false]{background:#e5484d!important}
+.cb-pill #avscreen[aria-pressed=true],.cb-pill #handbtn[aria-pressed=true]{background:#2f6fd6!important}
+.cb-pill[hidden]{display:none}
+.cb-rail{width:56px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-left:1px solid #1d3a63}
+.cb-rail button,.cb-rail a{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#9db4d6;background:none;border:0;cursor:pointer;font-size:1.15rem;position:relative;text-decoration:none}
+.cb-rail button:hover,.cb-rail a:hover,.cb-rail [aria-pressed=true]{background:#123057;color:#fff}
+.cb-rail .sp{flex:1}.cb-rail .leave{color:#ff8a8a}
+.cb-rail .rb{position:absolute;right:3px;top:3px;background:#e5484d;color:#fff;border-radius:999px;font-size:10px;min-width:16px;height:16px;display:grid;place-items:center}
+.cb-pop{position:fixed;z-index:50;background:#0d2748;border:1px solid #1d3a63;border-radius:12px;padding:6px;min-width:250px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px}
+.cb-pop[hidden]{display:none}
+.cb-pop .btn{justify-content:flex-start;text-align:left;width:100%;background:transparent!important;color:#eaf1fb!important;border:0!important;padding:.55rem .7rem}
+.cb-pop .btn:hover{background:#123057!important}.cb-pop .btn[aria-pressed=true]::after{content:"  ✓";color:#30a46c}
+.cb-pop h4{margin:.3rem .6rem;font-size:.75rem;letter-spacing:.04em;color:#9db4d6;text-transform:uppercase}
+body.v2 .cb-menu{background:#0d2748;border-color:#1d3a63;color:#eaf1fb}
+body.v2 .cb-menu button:hover{background:#123057}
+body.v2.lay-board .cb-side{display:none}
+body.v2.lay-gallery .cb-left{display:none}body.v2.lay-gallery .cb-side{flex:1;width:auto}body.v2.lay-gallery .av-tiles{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 </style></head>
 <body>
 <header class="cb-head">
@@ -873,6 +911,66 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   document.getElementById("fullexit").onclick = () => { set(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && on()) set(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && on() && !document.fullscreenElement) set(false); });
+})();
+</script>
+
+<script>
+// ===== Satya Classroom layout (v2): moves the existing controls into their new places; every control keeps its handler. =====
+(function () {
+  if (new URLSearchParams(location.search).get("classic") === "1") return;
+  const q = (x) => document.querySelector(x), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+  document.body.classList.add("v2");
+  // Media pill over the board: mic, camera, screen, hand.
+  const pill = el("div", "cb-pill"); pill.id = "pill"; pill.setAttribute("aria-label", "Your microphone and camera");
+  ["avmic", "avcam", "avscreen", "handbtn"].forEach((id) => { const b = q("#" + id); if (b) { b.textContent = { avmic: "🎙️", avcam: "📷", avscreen: "🖥️", handbtn: "✋" }[id]; pill.appendChild(b); } });
+  q(".cb-left").appendChild(pill);
+  const syncPill = () => { pill.querySelectorAll("#avmic,#avcam,#avscreen").forEach((b) => (b.hidden = q("#avbar").hidden)); };
+  new MutationObserver(syncPill).observe(q("#avbar"), { attributes: true, attributeFilter: ["hidden"] }); syncPill();
+  // Add menu: everything you can open in the class, in one place.
+  const add = q("#addmenu");
+  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="calc">🧮 Calculator <span class="muted">— scientific, on screen</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
+  add.addEventListener("click", (e) => { const k = e.target.closest("[data-v2]")?.dataset.v2; if (!k) return; add.hidden = true; ({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" })[k] && q({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" }[k]).click(); });
+  // Right rail.
+  const rail = el("nav", "cb-rail"); rail.setAttribute("aria-label", "Class panels");
+  rail.innerHTML = `<button type="button" id="r-chat" title="Chat" aria-pressed="true">💬<span class="rb" id="r-chatb" hidden></span></button>
+    <button type="button" id="r-ppl" title="People">👥<span class="rb" id="r-pplb" hidden></span></button>
+    <button type="button" id="r-lay" title="Layout">🗔</button>
+    <button type="button" id="r-teach" title="Teacher controls" hidden>⋯</button>
+    <button type="button" id="r-set" title="Settings">⚙️</button><span class="sp"></span>
+    <button type="button" id="r-full" title="Full screen">⛶</button><a id="r-leave" class="leave" title="Leave class" href="#">⎋</a>`;
+  q(".cb-main").appendChild(rail);
+  const pops = [];
+  const pop = (id, html) => { const p = el("div", "cb-pop", html); p.id = id; p.hidden = true; document.body.appendChild(p); pops.push(p); return p; };
+  const openPop = (p, btn) => { pops.forEach((x) => x !== p && (x.hidden = true)); const r = btn.getBoundingClientRect(); p.style.top = Math.min(r.top, innerHeight - 320) + "px"; p.style.right = innerWidth - r.left + 8 + "px"; p.hidden = !p.hidden; };
+  document.addEventListener("click", (e) => { if (!e.target.closest(".cb-pop,.cb-rail")) pops.forEach((p) => (p.hidden = true)); });
+  // Layout: board + videos / board only / videos only.
+  const lay = pop("p-lay", '<h4>Layout</h4><button class="btn" type="button" data-lay="">🖥️ Board + videos</button><button class="btn" type="button" data-lay="lay-board">✏️ Board only</button><button class="btn" type="button" data-lay="lay-gallery">👥 Videos only</button>');
+  lay.onclick = (e) => { const b = e.target.closest("[data-lay]"); if (!b) return; document.body.classList.remove("lay-board", "lay-gallery"); if (b.dataset.lay) document.body.classList.add(b.dataset.lay); lay.hidden = true; dispatchEvent(new Event("resize")); };
+  q("#r-lay").onclick = () => openPop(lay, q("#r-lay"));
+  // Teacher controls: one menu.
+  const tc = pop("p-teach", "<h4>Teacher controls</h4>");
+  ["follow", "lock", "qbtn", "clearst", "delpage"].forEach((id) => { const b = q("#" + id); if (b) tc.appendChild(b); });
+  const ext = q("#extbtn"); if (ext) { const x = el("button", "btn", "⏱ Add 5 minutes to the class"); x.type = "button"; x.onclick = () => ext.click(); tc.appendChild(x); }
+  q("#r-teach").onclick = () => openPop(tc, q("#r-teach"));
+  // Settings.
+  const st = pop("p-set", "<h4>Settings</h4>"); ["avns", "soundbtn", "avleave"].forEach((id) => { const b = q("#" + id); if (b) { b.classList.add("btn"); st.appendChild(b); } });
+  q("#soundbtn").textContent = "🔔 Notification sounds"; q("#avleave").textContent = "🎥 Leave video (stay on the board)";
+  q("#r-set").onclick = () => openPop(st, q("#r-set"));
+  // Chat / people: open the side panel on that tab; press again to hide the panel.
+  const side = q("#side"), showSide = (tab) => { const was = !side.hidden && q(tab).getAttribute("aria-selected") === "true"; if (was) { q("#sidebtn").click(); } else { if (side.hidden) q("#sidebtn").click(); q(tab).click(); }
+    q("#r-chat").setAttribute("aria-pressed", String(!side.hidden && q("#tabchat").getAttribute("aria-selected") === "true")); q("#r-ppl").setAttribute("aria-pressed", String(!side.hidden && q("#tabppl").getAttribute("aria-selected") === "true")); };
+  q("#r-chat").onclick = () => showSide("#tabchat"); q("#r-ppl").onclick = () => showSide("#tabppl");
+  q("#r-full").onclick = () => q("#fullbtn").click();
+  q("#r-leave").onclick = (e) => { e.preventDefault(); if (confirm("Leave the class?")) location.href = q("#back").href; };
+  // Badges mirror the chat and hand counts; teacher-only items appear once we know who you are.
+  setInterval(() => {
+    const cb = q("#chatbadge"), hb = q("#handbadge"), rc = q("#r-chatb"), rp = q("#r-pplb");
+    rc.textContent = cb ? cb.textContent : ""; rc.hidden = !rc.textContent; rp.textContent = hb ? hb.textContent : ""; rp.hidden = !rp.textContent;
+    const teacher = typeof B !== "undefined" && !!(B.me && B.me.teacher);
+    q("#r-teach").hidden = !teacher; add.querySelector('[data-v2="quiz"]').hidden = !teacher;
+    add.querySelector('[data-v2="files"]').hidden = q("#prepbtn").hidden;
+  }, 1000);
+  // Old look, if ever needed: ?classic=1
 })();
 </script>
 </body></html>
