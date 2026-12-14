@@ -1176,6 +1176,13 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   { const x = el("button", "btn", "⤓ Download class notes (PDF)"); x.type = "button"; x.onclick = () => { st.hidden = true; downloadNotes(); }; st.appendChild(x); }
   nts.addEventListener("click", () => setTimeout(() => { const v = document.querySelector(".cb-view:last-of-type"); if (v && !v.dataset.dl) { v.dataset.dl = 1; const b = el("button", "btn secondary small", "⤓ PDF"); b.type = "button";
     b.onclick = () => { try { v.querySelector("iframe").contentWindow.downloadNotes(); } catch (e) { toast("Open it first, then try again.", true); } }; v.querySelector("header").insertBefore(b, v.querySelector("header a")); } }, 0));
+  // Menus close when you press anywhere else (the board takes the click, so listen on pointerdown first).
+  document.addEventListener("pointerdown", (e) => {
+    if (!e.target.closest("#addmenu,#addtab")) add.hidden = true;
+    if (!e.target.closest(".cb-pop,.cb-rail")) pops.forEach((p) => (p.hidden = true));
+    if (!e.target.closest(".tbx")) closePops();
+  }, true);
+  addEventListener("keydown", (e) => { if (e.key === "Escape") { add.hidden = true; pops.forEach((p) => (p.hidden = true)); closePops(); } });
   // Old look, if ever needed: ?classic=1
 })();
 </script>
