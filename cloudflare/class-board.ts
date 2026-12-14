@@ -7,7 +7,7 @@ import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./worker";
 import { currentUser, fail, json, type User } from "./platform";
 import { currentTeacher } from "./teachers";
-import { DEMO_BOARD, demoFor } from "./trials";
+import { DEMO_BOARD, demoFor, demoGuest } from "./trials";
 import { liveAv } from "./live-av";
 import { annMessage, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
@@ -68,7 +68,12 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
   try {
     let user = await currentUser(request, env);
     let s: Row | null = null, teacher = false;
-    if (!user) {
+    const guestKey = url.searchParams.get("k") || "";
+    const guest = !user && guestKey && Number(m[1]) >= DEMO_BOARD ? await demoGuest(env, Number(m[1]), guestKey) : null;
+    if (guest) { // a demo student with the class board link (no login)
+      s = guest.s;
+      user = { id: -(2000000000 + Number(m[1]) - DEMO_BOARD), username: "", display_name: guest.name, role: "student", must_change_password: 0 } as User;
+    } else if (!user) {
       // A teacher login (not the admin): only classes in calendars assigned to them. Their board id is negative.
       const t = await currentTeacher(request, env);
       if (!t) return fail("Please log in to open the class board.", 401, "login_required");

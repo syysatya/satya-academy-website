@@ -180,7 +180,8 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
 <script src="/tools/lib/satya-board.js"></script>
 <script>
 const SID = Number(new URLSearchParams(location.search).get("c"));
-const SQ = (() => { const v = Number(new URLSearchParams(location.search).get("s")) || 0; return v ? "?s=" + v : ""; })(); // whose board, on a calendar with several students
+const SQ = (() => { const q = new URLSearchParams(location.search), o = new URLSearchParams(); // whose board (shared calendars); k = demo guest link
+  if (Number(q.get("s"))) o.set("s", q.get("s")); if (q.get("k")) o.set("k", q.get("k")); const t = o.toString(); return t ? "?" + t : ""; })();
 const B = { info: null, board: null, ws: null, ready: false, buf: [], meta: null, locked: false, follow: false, tries: 0, pingT: 0, me: null };
 function throttle(fn, ms) { let last = 0, timer = 0, args = null; return (...a) => { args = a; const now = Date.now(); if (now - last >= ms) { last = now; fn(...args); } else if (!timer) timer = setTimeout(() => { timer = 0; last = Date.now(); fn(...args); }, ms - (now - last)); }; }
 function sendMsg(m) { if (B.ws && B.ws.readyState === 1 && B.ready) B.ws.send(JSON.stringify(m)); }
@@ -426,7 +427,7 @@ start();
 // ---------- Class video (Cloudflare Realtime): push my camera/mic, pull everyone else's ----------
 const NS_BASE = "/tools/lib/vendor/noise-suppressor/";
 const AV = { on: false, pc: null, sid: "", token: "", local: null, raw: null, ctx: null, strong: (() => { try { return localStorage.getItem("sa-ns") !== "off"; } catch (e) { return true; } })(), key: "", peers: new Map(), byMid: new Map(), q: Promise.resolve(), mic: true, cam: true };
-const avApi = (op, body) => api(`/api/classboard/${SID}/av`, { json: { op, ...body } });
+const avApi = (op, body) => api(`/api/classboard/${SID}/av${SQ}`, { json: { op, ...body } });
 const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
 function avAnnounce() {
   if (!AV.on) return;
@@ -792,7 +793,7 @@ $("#qchoices").oninput = () => { QZ.qid = 0; qChoicesSync(); };
 $("#qstem").oninput = () => { QZ.qid = 0; };
 let qT; $("#qsearch").oninput = () => { clearTimeout(qT); qT = setTimeout(async () => {
   const v = $("#qsearch").value.trim(); if (v.length < 2) return ($("#qres").innerHTML = "");
-  try { const r = await api(`/api/classboard/${SID}/qbank?q=${encodeURIComponent(v)}`); QZ.res = r.questions;
+  try { const r = await api(`/api/classboard/${SID}/qbank${SQ ? SQ + "&" : "?"}q=${encodeURIComponent(v)}`); QZ.res = r.questions;
     $("#qres").innerHTML = r.questions.length ? r.questions.map((q, i) => `<button class="qopt" type="button" data-pick="${i}"><span><span class="muted" style="font-size:.75rem">${esc(q.course)} · ${esc(q.skill)}</span><br>${esc(q.stem.slice(0, 140))}</span></button>`).join("") : '<p class="muted">No matching questions.</p>';
     $("#qres").querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => { const q = QZ.res[+b.dataset.pick];
       $("#qstem").value = q.stem; $("#qchoices").value = q.choices.join("\n"); qChoicesSync(); $("#qcorrect").value = q.correct ?? ""; QZ.qid = q.id; $("#qres").innerHTML = ""; });
