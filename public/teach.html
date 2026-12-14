@@ -370,7 +370,7 @@ function planCsv(textIn) {
 }
 async function viewPlanImport() {
   const T = S.tpl, I = { units: null, info: null };
-  const prompt = (course) => `Make a complete lesson plan for "${course || "COURSE NAME"}" for Satya Academy, aligned to the standard US curriculum (and AP where it fits), as a CSV file with exactly these 4 columns: Unit,Weeks,Tag,Topic
+  const prompt = (course) => `Make a complete lesson plan for "${course || "COURSE NAME"}" for Satya Academy, aligned to the standard US curriculum (and AP where it fits), as an Excel (.xlsx) file, one sheet, with exactly these 4 columns: Unit,Weeks,Tag,Topic
 Part 1 — plan details: rows where Unit starts with @ (leave Weeks and Tag empty, the value goes in Topic):
 @Subtitle (e.g. Satya Academy – College Mathematics), @Target students, @Duration, @Course type, @Prerequisites, @Alignment, @About (2–3 sentences)
 @Concept — one row per key idea: Title | LaTeX formula without $ signs | one-sentence explanation
@@ -387,23 +387,23 @@ Unit,Weeks,Tag,Topic
 @Resource,,,"OpenStax Calculus Volume 1 | https://openstax.org/details/books/calculus-volume-1 | Free textbook"
 Limits and Continuity,2,Core,Introduction to limits
 Limits and Continuity,2,Core,One-sided limits
-Give me only the CSV as a downloadable .csv file.`;
+Give me only the downloadable .xlsx file.`;
   const draw = () => {
     const c = $("#pi-course") ? $("#pi-course").value : String((T.courses[0] || {}).id || "");
     const cTitle = c === "new" ? ($("#pi-ntitle") || {}).value : (T.courses.find((x) => String(x.id) === c) || {}).title;
     const nUnits = I.units ? I.units.length : 0, nTopics = I.units ? I.units.reduce((a, u) => a + u.topics.length, 0) : 0, wk = I.units ? I.units.reduce((a, u) => a + u.weeks, 0) : 0;
     $("#main").innerHTML = `<p><a href="#/plans" id="pi-back">← Lesson plans</a></p><h1 style="margin:.2rem 0">Import a lesson plan</h1>
-      <div class="card"><ol style="margin:0;padding-left:1.2rem;line-height:1.7"><li>Choose the course, copy the ChatGPT prompt and ask ChatGPT for the CSV (or make it in Excel/Sheets).</li>
-        <li>Columns: <strong>Unit, Weeks, Tag, Topic</strong> — one row per topic, plus <strong>@</strong> rows for the plan details (target students, prerequisites, key concepts, books). Save as <strong>CSV UTF-8</strong>.</li>
+      <div class="card"><ol style="margin:0;padding-left:1.2rem;line-height:1.7"><li>Choose the course, copy the ChatGPT prompt and ask ChatGPT for the file (or make it in Excel/Sheets).</li>
+        <li>Columns: <strong>Unit, Weeks, Tag, Topic</strong> — one row per topic, plus <strong>@</strong> rows for the plan details (target students, prerequisites, key concepts, books). Excel (.xlsx) or CSV both work.</li>
         <li>Choose the file and press <strong>Check file</strong>. Nothing is saved until you press <strong>Save plan</strong>.</li></ol>
         <p class="muted" style="margin-bottom:0">Units and topics already in the course are matched by name; new ones are added to the course (they also appear in the quiz builder and mastery).</p></div>
       <form id="pi" class="card" novalidate><div style="display:flex;gap:1rem;flex-wrap:wrap">
-        <label>Course<select id="pi-course">${T.courses.map((x) => `<option value="${x.id}" ${String(x.id) === c ? "selected" : ""}>${esc(x.title)}</option>`).join("")}${T.isAdmin ? `<option value="new" ${c === "new" ? "selected" : ""}>＋ New course…</option>` : ""}</select></label>
+        <label>Course<select id="pi-course">${T.courses.map((x) => `<option value="${x.id}" ${String(x.id) === c ? "selected" : ""}>${esc(x.title)}</option>`).join("")}<option value="new" ${c === "new" ? "selected" : ""}>＋ New course…</option></select></label>
         ${c === "new" ? `<label style="flex:1 1 200px">New course title<input id="pi-ntitle" maxlength="120" value="${esc(cTitle || "")}" placeholder="e.g. Algebra 1"></label><label>Grade<input id="pi-ngrade" maxlength="40" style="width:110px" placeholder="e.g. 9" value="${esc(I.grade || "")}"></label>` : ""}
         <label style="flex:1 1 220px">Plan name<input id="pi-name" maxlength="120" placeholder="e.g. Algebra 1 – 9 months"></label></div>
         <details style="margin:.6rem 0"><summary style="cursor:pointer;font-weight:700">🤖 ChatGPT prompt</summary><textarea id="pi-prompt" rows="12" style="width:100%;font-family:monospace;font-size:.85rem" readonly>${esc(prompt(cTitle))}</textarea>
           <button class="btn secondary small" type="button" id="pi-copy">Copy prompt</button> <button class="btn secondary small" type="button" id="pi-tpl">Download blank template</button></details>
-        <div class="row" style="gap:.5rem;flex-wrap:wrap;align-items:center"><input type="file" id="pi-file" accept=".csv,text/csv"><button class="btn secondary" type="button" id="pi-check">Check file</button></div>
+        <div class="row" style="gap:.5rem;flex-wrap:wrap;align-items:center"><input type="file" id="pi-file" accept=".xlsx,.xls,.csv,text/csv"><button class="btn secondary" type="button" id="pi-check">Check file</button></div>
         ${I.err ? `<p style="color:var(--danger,#e05252)">${esc(I.err)}</p>` : ""}
         ${I.units ? `<h3>Preview: ${nUnits} units · ${nTopics} topics · ${wk} weeks (≈${Math.round(wk / 4.345)} months)</h3>
           ${I.info ? `<p class="muted">${I.info.newCourse ? `New course “${esc(I.info.newCourse)}” will be created. ` : ""}${I.info.adminOnly ? `Units and topics already in this course will be reused. ${I.info.newUnits ? `${I.info.newUnits} unit(s) not in the course will be kept as this plan's own topics. ` : ""}${I.info.newTopics ? `${I.info.newTopics} topic name(s) not in the course will be left out. Only the admin can add new units and topics to a course.` : ""}` : `New to this course: ${I.info.newUnits} units, ${I.info.newTopics} topics. The rest already exist and will be reused.`}</p>` : ""}
@@ -420,9 +420,8 @@ Give me only the CSV as a downloadable .csv file.`;
     $("#pi-copy").onclick = async () => { try { await navigator.clipboard.writeText($("#pi-prompt").value); toast("Prompt copied."); } catch (e) { $("#pi-prompt").select(); } };
     $("#pi-tpl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFFUnit,Weeks,Tag,Topic\n@Target students,,,\n@Duration,,,\n@Course type,,,\n@Prerequisites,,,\n@Alignment,,,\n"], { type: "text/csv" })); a.download = "course-plan-template.csv"; a.click(); };
     $("#pi-check").onclick = async () => { I.err = ""; I.units = null; I.info = null; const name = $("#pi-name").value, f = $("#pi-file").files[0];
-      try { if (!f) throw new Error("Choose a CSV file first.");
-        if (/\.xlsx?$/i.test(f.name)) throw new Error("That is an Excel file. Use File → Save As → CSV UTF-8, then choose the .csv file.");
-        const pc = planCsv(await f.text()); I.units = pc.units; I.details = pc.details;
+      try { if (!f) throw new Error("Choose an Excel or CSV file first.");
+        const pc = planCsv(/\.xlsx?$/i.test(f.name) ? await excelToCsv(f) : await f.text()); I.units = pc.units; I.details = pc.details;
         I.info = await api("/api/teach/plans/import", { json: { ...body(), units: I.units, dryRun: true } });
       } catch (e) { I.err = e.message; }
       const keepName = name; draw(); $("#pi-name").value = keepName || (I.units ? (cTitle || "") + " – imported" : ""); };
@@ -579,6 +578,12 @@ function wireCourses(d, id) {
   if (f) f.addEventListener("submit", (e) => { e.preventDefault(); const v = new FormData(f); send({ op: "add", courseId: Number(v.get("courseId")), teacherId: Number(v.get("teacherId")) }); });
 }
 
+// Excel plan files: the first sheet becomes CSV (SheetJS, loaded only when an Excel file is chosen).
+async function excelToCsv(file) {
+  if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("Could not load the Excel reader. Check the internet connection, or save the sheet as CSV.")); document.head.appendChild(sc); });
+  const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+  return XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]], { blankrows: false });
+}
 async function viewStudent(id) {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
   let d; try { d = await api(`/api/teach/students/${id}`); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p><a class="btn" href="#/students">Back</a></div>`; return; }
