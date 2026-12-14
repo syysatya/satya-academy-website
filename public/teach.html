@@ -554,6 +554,31 @@ const GOAL_STATUS = { on_track: ["On track", "ok"], at_risk: ["At risk", "warn"]
 const CURRICULA = ["Common Core (US)", "State standards (US)", "AP (College Board)", "SAT (College Board)", "IB", "IGCSE / Cambridge", "CBSE", "ICSE", "State board (India)", "Ontario curriculum"];
 const KINDS = { topic: "Course topic", random: "Extra topic", homework: "Homework help", doubts: "Doubt clearance", test: "Test", ptm: "PTM" };
 const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "—");
+// Courses and teachers: the student's tutoring courses, each with its own course teacher. The admin adds, changes and removes them.
+function coursesCard(d) {
+  const T = d.tutoring || [], ed = d.canEditCourses;
+  const tOpts = (sel) => (d.teachers || []).map((x) => `<option value="${x.id}" ${x.id === sel ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+  const rows = T.map((c) => `<tr data-c="${c.courseId}"><td><strong>${esc(c.title)}</strong></td>
+    <td>${ed ? `<select class="c-teacher" aria-label="Course teacher">${tOpts(c.teacherId)}</select>` : esc(c.teacher || "—")}</td>
+    <td>${c.hasPlan ? '<span class="chip ok">Lesson plan set</span>' : '<span class="chip warn">No lesson plan yet</span>'}</td>
+    <td>${ed ? '<button class="btn secondary small c-remove" type="button">Remove</button>' : ""}</td></tr>`).join("");
+  const add = ed ? `<form id="c-add" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:end;margin-top:.8rem">
+    <label style="flex:1 1 220px;margin:0">Add a course<select name="courseId" required><option value="">Choose…</option>${(d.allCourses || []).filter((c) => !T.some((x) => x.courseId === c.id)).map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select></label>
+    <label style="flex:1 1 180px;margin:0">Course teacher<select name="teacherId" required><option value="">Choose…</option>${tOpts(0)}</select></label>
+    <button class="btn" type="submit">Add</button></form>` : "";
+  return `<div class="card"><h2 style="margin-top:0">📚 Courses and teachers</h2>
+    ${T.length ? `<table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Course</th><th>Teacher</th><th>Lesson plan</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="muted">No tutoring courses yet.</p>'}
+    ${add}<p class="hint" style="margin:.6rem 0 0">Each course has its own teacher and lesson plan. Removing a course keeps its homework, quizzes and plan.</p></div>`;
+}
+function wireCourses(d, id) {
+  const send = async (body) => { try { await api(`/api/teach/students/${id}/courses`, { json: body }); viewStudent(id); } catch (e) { alert(e.message); } };
+  document.querySelectorAll("tr[data-c] .c-teacher").forEach((sel) => sel.addEventListener("change", () => send({ op: "teacher", courseId: Number(sel.closest("tr").dataset.c), teacherId: Number(sel.value) })));
+  document.querySelectorAll("tr[data-c] .c-remove").forEach((b) => b.addEventListener("click", () => {
+    const tr = b.closest("tr"); if (confirm(`Remove ${tr.querySelector("strong").textContent} from this student's tutoring courses? Its homework, quizzes and plan are kept.`)) send({ op: "remove", courseId: Number(tr.dataset.c) }); }));
+  const f = document.getElementById("c-add");
+  if (f) f.addEventListener("submit", (e) => { e.preventDefault(); const v = new FormData(f); send({ op: "add", courseId: Number(v.get("courseId")), teacherId: Number(v.get("teacherId")) }); });
+}
+
 async function viewStudent(id) {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
   let d; try { d = await api(`/api/teach/students/${id}`); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p><a class="btn" href="#/students">Back</a></div>`; return; }
@@ -602,7 +627,7 @@ async function viewStudent(id) {
   const table = (head, rows, empty) => rows.length ? `<div class="card tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>` : `<div class="card"><p class="muted" style="margin:0">${empty}</p></div>`;
   $("#main").innerHTML = `<p><a href="#/students">← My students</a></p>
     <h1 style="margin:.2rem 0">${esc(st.name)}</h1><p class="muted" style="margin:0 0 .8rem">${esc(st.username)} · ${d.calendars.map(esc).join(", ")}${st.timeZone ? " · " + esc(st.timeZone.replace(/_/g, " ")) : ""}</p>
-    ${goalBox}${goalForm}
+    ${goalBox}${goalForm}${coursesCard(d)}
     <div class="card"><h2 style="margin-top:0">Assign</h2><div class="row" style="gap:.5rem;flex-wrap:wrap">
       <button class="btn small" type="button" id="hw-open">＋ Homework</button>
       <a class="btn secondary small" href="#/assign?s=${id}&k=quiz">＋ Quiz</a>
@@ -657,6 +682,7 @@ async function viewStudent(id) {
     catch (err) { toast(err.message, true); b.disabled = false; }
   });
   const form = $("#g-form");
+  wireCourses(d, id);
   $("#g-edit").addEventListener("click", () => { form.hidden = false; form.scrollIntoView({ block: "nearest" }); });
   $("#g-cancel").addEventListener("click", () => { form.hidden = true; });
   const pickPlan = () => { const v = form.plan.value, isNew = v.startsWith("n:"); $("#g-newname").hidden = !isNew;

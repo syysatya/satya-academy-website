@@ -92,7 +92,7 @@ export async function handleTeachers(request: Request, env: Env): Promise<Respon
     }
     if (p === "/api/teach/classes" && method === "GET") return await teacherClasses(env, t);
     if (p === "/api/teach/earnings" && method === "GET") return await teacherEarnings(env, t, url.searchParams.get("month") || "");
-    const sp = p.match(/^\/api\/teach\/students\/(\d+)(?:\/(goal|homework|mark|plan|report)|\/(file)\/(\d+))?$/);
+    const sp = p.match(/^\/api\/teach\/students\/(\d+)(?:\/(goal|homework|mark|plan|report|courses)|\/(file)\/(\d+))?$/);
     if (sp) return await studentProfile(request, env, t, Number(sp[1]), sp[2] || sp[3] || "", method, Number(sp[4]) || 0);
     return fail("Not found.", 404);
   } catch (error) {
