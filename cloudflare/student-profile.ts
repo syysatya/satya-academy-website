@@ -125,7 +125,8 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     const month = (d: Date) => d.toISOString().slice(0, 7), today = new Date(), end = new Date(date + "T00:00:00Z");
     const weeksLeft = Math.max(1, Math.round((end.getTime() - today.getTime()) / (7 * 86400000)));
     let planId = Number(b.planId) || 0, tpl: Row | null = null;
-    if (planId) tpl = await db.prepare("SELECT id, name, units, extras FROM course_plan_templates WHERE id = ? AND course_id = ?").bind(planId, courseId).first<Row>();
+    // Only approved plans can be given to students (the admin, and a plan's own author, may use it while it waits).
+    if (planId) tpl = await db.prepare("SELECT id, name, units, extras FROM course_plan_templates WHERE id = ?1 AND course_id = ?2 AND (status = 'approved' OR ?3 = 1 OR created_by = ?4)").bind(planId, courseId, t.isAdmin ? 1 : 0, t.id).first<Row>();
     else {
       const name = g("newPlanName", 160) || `${course.title} – All units`;
       tpl = await db.prepare("SELECT id, name, units, extras FROM course_plan_templates WHERE course_id = ? AND lower(name) = lower(?)").bind(courseId, name).first<Row>();

@@ -48,7 +48,7 @@ test("dry run counts new units and topics, then import reuses existing ones and 
   assert.equal(list.body.plans.length, 1);
 });
 
-test("admin can import into a new course; teachers cannot import", async () => {
+test("admin can import into a new course; teachers cannot add a new course", async () => {
   const DB = setup();
   const r = await call(DB, handlePlanTemplates, "/api/teach/plans/import", { newCourse: { title: "Geometry", grade: "10" }, name: "Geo", units }, admin);
   assert.equal(r.status, 201);
@@ -57,5 +57,4 @@ test("admin can import into a new course; teachers cannot import", async () => {
   const login = await handlePlatform(new Request("https://satyaacademy.org/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "priya", password: "secret123" }) }), { DB });
   const cookie = login.headers.get("Set-Cookie").split(";")[0];
   assert.equal((await call(DB, handlePlanTemplates, "/api/teach/plans/import", { newCourse: { title: "Calc" }, name: "x", units }, cookie)).status, 403);
-  assert.equal((await call(DB, handlePlanTemplates, "/api/teach/plans/import", { courseId: 5, name: "x", units: [] }, cookie)).status, 403, "teachers cannot import at all");
 });

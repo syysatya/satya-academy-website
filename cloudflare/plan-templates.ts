@@ -20,7 +20,7 @@ type Row = Record<string, unknown>;
 
 export async function handlePlanTemplates(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const mt = p.match(/^\/api\/teach\/plans(?:\/(\d+)\/(delete|keep)|\/(import))?$/), ms = p.match(/^\/api\/teach\/plans\/(\d+)\/share$/), mp = p.match(/^\/api\/plan\/([A-Za-z0-9_-]{16,64})$/);
+  const mt = p.match(/^\/api\/teach\/plans(?:\/(\d+)\/(delete|keep|approve|reject)|\/(import))?$/), ms = p.match(/^\/api\/teach\/plans\/(\d+)\/share$/), mp = p.match(/^\/api\/plan\/([A-Za-z0-9_-]{16,64})$/);
   if (mp) return method === "GET" ? await publicPlan(env.DB, mp[1]) : fail("Not found.", 404);
   if (!mt && !ms && p !== "/api/student/plan" && p !== "/api/teach/plans/topics") return null;
   if (method !== "GET") {
@@ -51,8 +51,9 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
     }
     if (mt![3]) {
       if (method !== "POST") return fail("Not found.", 404);
-      if (!t.isAdmin) return fail("Importing plans is for the admin only.", 403);
-      return await importPlan(db, t, await readJson(request));
+      const res = await importPlan(db, t, await readJson(request));
+      if (res.status === 201 && !t.isAdmin) await askApproval(env, t, "an imported plan");
+      return res;
     }
     if (mt![1]) {
       if (method !== "POST") return fail("Not found.", 404);
@@ -61,6 +62,13 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
         .bind(pid).first<{ name: string; created_by: number | null; delete_requested_at: string; course: string }>();
       if (!row) return fail("Plan not found.", 404);
       const own = row.created_by === t.id;
+      if (mt![2] === "approve" || mt![2] === "reject") { // the admin reviews a teacher's new or changed plan
+        if (!t.isAdmin) return fail("Only the admin can review lesson plans.", 403);
+        const note = mt![2] === "reject" ? text((await readJson(request)).note, 1000) : "";
+        if (mt![2] === "reject" && !note) return fail("Write a short note so the teacher knows what to change.");
+        await db.prepare("UPDATE course_plan_templates SET status = ?, review_note = ?, reviewed_at = datetime('now') WHERE id = ?").bind(mt![2] === "approve" ? "approved" : "rejected", note, pid).run();
+        return json({ ok: true });
+      }
       if (mt![2] === "keep") { // reject or withdraw a delete request
         if (!t.isAdmin && !own) return fail("Only the plan's author or the admin can do this.", 403);
         await db.prepare("UPDATE course_plan_templates SET delete_requested_by = NULL, delete_requested_at = '', delete_reason = '' WHERE id = ?").bind(pid).run();
@@ -92,8 +100,8 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
         db.prepare("SELECT id, title FROM courses ORDER BY title").all<Row>(),
         db.prepare("SELECT id, course_id AS courseId, title FROM course_units ORDER BY course_id, position, id").all<Row>(),
         db.prepare(`SELECT p.id, p.course_id AS courseId, p.name, p.units, p.extras, p.created_by AS createdBy, p.share_token AS shareToken, COALESCE(t.display_name, '') AS author, p.updated_at AS updatedAt,
-          p.delete_requested_at AS deleteRequestedAt, p.delete_reason AS deleteReason, COALESCE(r.display_name, '') AS deleteRequestedBy
-          FROM course_plan_templates p LEFT JOIN teachers t ON t.id = p.created_by LEFT JOIN teachers r ON r.id = p.delete_requested_by ORDER BY p.name`).all<Row>(),
+          p.status, p.review_note AS reviewNote, p.delete_requested_at AS deleteRequestedAt, p.delete_reason AS deleteReason, COALESCE(r.display_name, '') AS deleteRequestedBy
+          FROM course_plan_templates p LEFT JOIN teachers t ON t.id = p.created_by LEFT JOIN teachers r ON r.id = p.delete_requested_by WHERE ?1 = 1 OR p.status = 'approved' OR p.created_by = ?2 ORDER BY p.name`).bind(t.isAdmin ? 1 : 0, t.id).all<Row>(),
         db.prepare("SELECT template_id AS id, COUNT(*) AS n FROM student_plans WHERE template_id IS NOT NULL GROUP BY template_id").all<Row>(),
       ]);
       const usedBy = new Map(usage.results.map((u) => [Number(u.id), Number(u.n)]));
@@ -116,17 +124,24 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
       const row = await db.prepare("SELECT created_by FROM course_plan_templates WHERE id = ?").bind(id).first<{ created_by: number | null }>();
       if (!row) return fail("Plan not found.", 404);
       if (!t.isAdmin && row.created_by !== t.id) return fail("Only the plan's author or the admin can change it.", 403);
-      await db.prepare("UPDATE course_plan_templates SET course_id = ?, name = ?, units = ?, extras = ?, updated_at = datetime('now') WHERE id = ?")
-        .bind(courseId, name, JSON.stringify(units), JSON.stringify(extras), id).run();
-      return json({ ok: true, id });
+      await db.prepare("UPDATE course_plan_templates SET course_id = ?, name = ?, units = ?, extras = ?, updated_at = datetime('now'), status = ?, review_note = '' WHERE id = ?")
+        .bind(courseId, name, JSON.stringify(units), JSON.stringify(extras), t.isAdmin ? "approved" : "pending", id).run();
+      if (!t.isAdmin) await askApproval(env, t, name);
+      return json({ ok: true, id, pending: !t.isAdmin });
     }
-    const r = await db.prepare("INSERT INTO course_plan_templates (course_id, name, units, extras, created_by) VALUES (?, ?, ?, ?, ?)")
-      .bind(courseId, name, JSON.stringify(units), JSON.stringify(extras), t.id).run();
-    return json({ ok: true, id: r.meta.last_row_id }, 201);
+    const r = await db.prepare("INSERT INTO course_plan_templates (course_id, name, units, extras, created_by, status) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(courseId, name, JSON.stringify(units), JSON.stringify(extras), t.id, t.isAdmin ? "approved" : "pending").run();
+    if (!t.isAdmin) await askApproval(env, t, name);
+    return json({ ok: true, id: r.meta.last_row_id, pending: !t.isAdmin }, 201);
   } catch (error) {
     console.error("Lesson plans error", error);
     return fail("Something went wrong. Please try again.", 500);
   }
+}
+
+// A teacher's new or changed plan waits for the admin: email the admin (best effort).
+async function askApproval(env: Env, t: { display_name?: string; name?: string }, name: string) {
+  await teacherAlert(env, `Lesson plan to approve: ${name}`, [`${t.name || t.display_name || "A teacher"} saved the lesson plan "${name}".`, "Open Admin → Lesson plans to approve it or send it back with a note."]).catch(() => {});
 }
 
 // Import a plan made outside the site (e.g. a ChatGPT CSV). Units and topics are matched by name (case ignored);
@@ -184,8 +199,8 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
     if (stmts.length) await db.batch(stmts as D1PreparedStatement[]);
   }
   if (!planUnits.length && !extras.length) return fail("Nothing to save.");
-  const r = await db.prepare("INSERT INTO course_plan_templates (course_id, name, units, extras, created_by, details) VALUES (?, ?, ?, ?, ?, ?)")
-    .bind(courseId, name, JSON.stringify(planUnits), JSON.stringify(extras.slice(0, 100)), t.id, JSON.stringify(cleanDetails(b.details))).run();
+  const r = await db.prepare("INSERT INTO course_plan_templates (course_id, name, units, extras, created_by, details, status) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(courseId, name, JSON.stringify(planUnits), JSON.stringify(extras.slice(0, 100)), t.id, JSON.stringify(cleanDetails(b.details)), t.isAdmin ? "approved" : "pending").run();
   return json({ ok: true, id: r.meta.last_row_id, courseId, ...summary }, 201);
 }
 
