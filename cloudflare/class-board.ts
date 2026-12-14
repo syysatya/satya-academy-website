@@ -117,17 +117,31 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
       await env.FILES.put(key, body, { httpMetadata: { contentType: type }, customMetadata: { session: String(s.id) } });
       return json({ key });
     }
+    // Each student has their own board for each class. When a calendar has one student (the usual 1:1 class) the board
+    // keeps its old name, so saved boards stay. On a calendar with several students, each student gets a separate board,
+    // and the teacher picks whose board to open (?s=<student id>).
+    const pupils = Number(s.id) >= DEMO_BOARD || !s.calendar_id ? [] : (await env.DB.prepare(`SELECT u.id, u.display_name AS name FROM calendar_students st JOIN users u ON u.id = st.user_id
+      WHERE st.calendar_id = ? ORDER BY u.display_name`).bind(s.calendar_id).all<Row>()).results;
+    let who = 0;
+    if (pupils.length > 1) {
+      if (!teacher) who = user.id;
+      else { const want = Number(url.searchParams.get("s")) || 0; who = pupils.some((x) => Number(x.id) === want) ? want : 0; }
+    }
+    const needPick = pupils.length > 1 && !who;
     if (!m[2]) {
       return json({ session: { id: s.id, title: s.title, startAt: s.start_at, endAt: s.end_at, status: s.gcal_status, meetUrl: s.meet_url || "" },
-        teacher, writable, me: { id: user.id, name: user.display_name } });
+        teacher, writable, me: { id: user.id, name: user.display_name },
+        student: who ? { id: who, name: String(pupils.find((x) => Number(x.id) === who)?.name || "") } : null,
+        pick: needPick ? pupils.map((x) => ({ id: x.id, name: x.name })) : null });
     }
+    if (needPick && (m[2] === "/ws" || m[2] === "/image")) return fail("Choose which student's board to open.", 400);
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return fail("Expected a live connection.", 426);
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
     const tag: BoardTag = { id: user.id, name: user.display_name, teacher, writable };
     // ?kind=graph: the class graph (a shared graphing calculator with an annotation layer), a separate board.
     const graph = url.searchParams.get("kind") === "graph";
-    const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id));
+    const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id + (who ? "-u" + who : "")));
     return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
   } catch (error) {
     console.error("Class board error", error);

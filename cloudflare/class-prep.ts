@@ -84,7 +84,7 @@ export async function handleClassPrep(request: Request, env: Env): Promise<Respo
     const note = text(form.get("note"), 500);
     if (!note && !files.length) await env.DB.prepare("DELETE FROM class_prep WHERE session_id = ? AND user_id = ?").bind(sid, a.userId).run();
     else await env.DB.prepare(`INSERT INTO class_prep (session_id, user_id, note, files, updated_at) VALUES (?1, ?2, ?3, ?4, datetime('now'))
-      ON CONFLICT (session_id, user_id) DO UPDATE SET note = ?3, files = ?4, updated_at = datetime('now')`).bind(sid, a.userId, note, JSON.stringify(files)).run();
+      ON CONFLICT (session_id, user_id) DO UPDATE SET note = ?3, files = ?4, updated_at = datetime('now'), seen_at = NULL`).bind(sid, a.userId, note, JSON.stringify(files)).run();
     for (const f of gone) await env.FILES.delete(f.key).catch(() => undefined);
     return json({ ok: true });
   } catch (error) {
@@ -94,14 +94,15 @@ export async function handleClassPrep(request: Request, env: Env): Promise<Respo
 }
 
 // For the class lists: what was shared for these classes (names only).
-export async function prepFor(db: D1Database, ids: number[], userId = 0): Promise<Map<number, { note: string; files: number; students: string[]; notes: string[] }>> {
-  const out = new Map<number, { note: string; files: number; students: string[]; notes: string[] }>();
+export async function prepFor(db: D1Database, ids: number[], userId = 0): Promise<Map<number, { note: string; files: number; students: string[]; notes: string[]; seen: boolean }>> {
+  const out = new Map<number, { note: string; files: number; students: string[]; notes: string[]; seen: boolean }>();
   for (let i = 0; i < ids.length; i += 90) {
     const part = ids.slice(i, i + 90);
-    const rows = (await db.prepare(`SELECT p.session_id AS sid, p.note, p.files, u.display_name AS name FROM class_prep p JOIN users u ON u.id = p.user_id
+    const rows = (await db.prepare(`SELECT p.session_id AS sid, p.note, p.files, p.seen_at, u.display_name AS name FROM class_prep p JOIN users u ON u.id = p.user_id
       WHERE p.session_id IN (${part.map(() => "?").join(",")}) ${userId ? "AND p.user_id = ?" : ""}`).bind(...part, ...(userId ? [userId] : [])).all<Row>().catch(() => ({ results: [] as Row[] }))).results;
     for (const r of rows) {
-      const cur = out.get(Number(r.sid)) || { note: "", files: 0, students: [], notes: [] };
+      const cur = out.get(Number(r.sid)) || { note: "", files: 0, students: [], notes: [], seen: true };
+      if (!r.seen_at) cur.seen = false;
       cur.files += (JSON.parse(String(r.files)) as unknown[]).length; cur.students.push(String(r.name));
       if (r.note) cur.notes.push(`${r.name}: ${r.note}`); cur.note = String(r.note || cur.note);
       out.set(Number(r.sid), cur);

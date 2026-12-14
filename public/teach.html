@@ -794,17 +794,24 @@ function pendingStrip() {
     ${demoStrip()}<a href="#/tomark" class="${(S.toMark || []).length ? "warn" : ""}"><b>${(S.toMark || []).length}</b>Homework to mark</a>
     ${(S.offers || []).filter((o) => o.status === "sent").map((o) => `<a href="/offer?id=${o.id}" class="warn"><b>📄</b>Offer letter to accept</a>`).join("")}
     ${(S.offers || []).filter((o) => o.status === "accepted").slice(0, 1).map((o) => `<a href="/offer?id=${o.id}"><b>📄</b>My offer letter</a>`).join("")}
-    ${S.classes.filter((c) => c.prep).length ? `<a href="#/notes" class="warn"><b>${S.classes.filter((c) => c.prep).length}</b>Student notes for upcoming classes</a>` : ""}</div>`;
+    ${S.classes.filter((c) => c.prep && !c.prep.seen).length ? `<a href="#/notes" class="warn"><b>${S.classes.filter((c) => c.prep && !c.prep.seen).length}</b>Student notes for upcoming classes</a>` : ""}</div>`;
 }
 // Notes and files students shared before their upcoming classes (opened from "My pending actions").
 function viewPrepNotes() {
-  const list = S.classes.filter((c) => c.prep);
-  const row = (c) => `<div class="card"><div class="row" style="justify-content:space-between;gap:.5rem;flex-wrap:wrap"><div><strong>${dt(c.startAt)} · ${tm(c.startAt)}</strong><div class="muted">${esc(c.students || "No student linked")} · ${esc(c.calendar)}${c.classNo ? " · Class " + c.classNo : ""}</div></div>
-    <a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Class board ↗</a></div>
+  const all = S.classes.filter((c) => c.prep), fresh = all.filter((c) => !c.prep.seen), seen = all.filter((c) => c.prep.seen);
+  const row = (c) => `<div class="card"><div class="row" style="justify-content:space-between;gap:.5rem;flex-wrap:wrap"><div><strong>${esc(c.students || "No student linked")}</strong><div class="muted">${dt(c.startAt)} · ${tm(c.startAt)} · ${esc(c.calendar)}${c.classNo ? " · Class " + c.classNo : ""}</div></div>
+    <div class="row" style="gap:.4rem"><a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener" title="Opens the board for this class only">${esc((c.students || "Class").split(",")[0])}'s board ↗</a>
+    <button class="btn ${c.prep.seen ? "secondary" : ""} small" type="button" data-seen="${c.id}" data-v="${c.prep.seen ? 0 : 1}">${c.prep.seen ? "Mark unseen" : "✓ Seen"}</button></div></div>
     ${c.prep.notes.map((n) => `<div class="pre" style="margin-top:.5rem">${esc(n)}</div>`).join("")}
     ${c.prep.files ? `<p style="margin:.5rem 0 0">📎 ${c.prep.files} file${c.prep.files === 1 ? "" : "s"} <button class="btn secondary small" type="button" data-prepview="${c.id}">View files</button></p><div id="prepv-${c.id}"></div>` : ""}</div>`;
-  $("#main").innerHTML = `<p><a href="#/">← Home</a></p><div class="sectionhead"><h1 style="margin:0">Student notes for upcoming classes</h1></div><p class="muted">Notes and files your students shared for their next classes.</p>
-    ${list.length ? list.map(row).join("") : '<div class="card empty"><h3>No student notes</h3><p>When a student adds a note or file to an upcoming class, it shows here.</p></div>'}`;
+  $("#main").innerHTML = `<p><a href="#/">← Home</a></p><div class="sectionhead"><h1 style="margin:0">Student notes for upcoming classes</h1></div><p class="muted">Notes and files your students shared for their next classes. Press ✓ Seen to clear a note from your pending actions; it stays on that class card.</p>
+    ${fresh.length ? fresh.map(row).join("") : '<div class="card empty"><h3>All caught up</h3><p>When a student adds a note or file to an upcoming class, it shows here.</p></div>'}
+    ${seen.length ? `<h2 style="margin:1.2rem 0 .4rem">Seen</h2>${seen.map(row).join("")}` : ""}`;
+  $("#main").querySelectorAll("[data-seen]").forEach((b) => b.addEventListener("click", async () => {
+    b.disabled = true;
+    try { await api(`/api/teach/prep/${b.dataset.seen}/seen`, { json: { seen: b.dataset.v === "1" } }); const c = S.classes.find((x) => x.id === Number(b.dataset.seen)); if (c && c.prep) c.prep.seen = b.dataset.v === "1"; viewPrepNotes(); }
+    catch (err) { toast(err.message, true); b.disabled = false; }
+  }));
 }
 function viewGlimpseList() {
   const due = dueGlimpses().slice().reverse(), done = S.classes.filter((c) => c.hasLog).slice().reverse().slice(0, 20);

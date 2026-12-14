@@ -91,6 +91,14 @@ export async function handleTeachers(request: Request, env: Env): Promise<Respon
       return json({ ok: true });
     }
     if (p === "/api/teach/classes" && method === "GET") return await teacherClasses(env, t);
+    const ps = p.match(/^\/api\/teach\/prep\/(\d+)\/seen$/);
+    if (ps && method === "POST") { // mark a student's pre-class note as seen (or unseen) — only for this teacher's classes
+      const own = await env.DB.prepare(`SELECT 1 AS ok FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id WHERE s.id = ?2 AND ${TEACHES}`).bind(t.id, Number(ps[1])).first();
+      if (!own) return fail("That class was not found.", 404);
+      const body = await request.json().catch(() => ({})) as { seen?: boolean };
+      await env.DB.prepare(`UPDATE class_prep SET seen_at = ${body.seen === false ? "NULL" : "datetime('now')"} WHERE session_id = ?`).bind(Number(ps[1])).run();
+      return json({ ok: true });
+    }
     if (p === "/api/teach/earnings" && method === "GET") return await teacherEarnings(env, t, url.searchParams.get("month") || "");
     const sp = p.match(/^\/api\/teach\/students\/(\d+)(?:\/(goal|homework|mark|plan|report)|\/(file)\/(\d+))?$/);
     if (sp) return await studentProfile(request, env, t, Number(sp[1]), sp[2] || sp[3] || "", method, Number(sp[4]) || 0);
@@ -168,7 +176,7 @@ async function teacherClasses(env: Env, t: Teacher) {
   }
   for (const c of classes as Row[]) { const r = results.find((x) => x.id === c.id); if (r && planNext[String(r.calendarId)]) c.planNext = planNext[String(r.calendarId)]; }
   const prep = await prepFor(env.DB, (classes as Row[]).filter((c) => c.status === "upcoming" || c.status === "live").map((c) => Number(c.id)));
-  for (const c of classes as Row[]) { const p = prep.get(Number(c.id)); if (p) c.prep = { notes: p.notes, files: p.files }; }
+  for (const c of classes as Row[]) { const p = prep.get(Number(c.id)); if (p) c.prep = { notes: p.notes, files: p.files, seen: p.seen }; }
   return json({ classes, students, toMark: toMark.map((m) => ({ ...m, hasSheet: m.hasSheet === 1, hasAnswer: m.hasAnswer === 1 })), now: nowIso });
 }
 
