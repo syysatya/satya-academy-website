@@ -54,7 +54,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Lesson plans</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/availability" data-nav="availability">Availability</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Lesson plans</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="#/availability" data-nav="availability">Availability</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -64,6 +64,7 @@
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
+<script src="/chat.js"></script>
 <script src="/viewas.js" defer></script>
 <script src="/availability.js"></script>
 <script>
@@ -116,6 +117,13 @@ async function start() {
   try { S.t = (await api("/api/teach/me")).teacher; }
   catch (e) { location.href = "/login?next=/teach"; return; }
   $("#nm").textContent = S.t.name; $("#adminlink").hidden = !S.t.isAdmin;
+  // Opened from the admin dashboard (?as=admin): keep the admin frame, so the view never switches by itself.
+  if (S.t.isAdmin && new URLSearchParams(location.search).get("as") === "admin") {
+    document.querySelector(".pillnav").innerHTML = '<span class="chip">Admin</span><a href="/teacher">← Admin dashboard</a>';
+    document.querySelector(".brand").href = "/teacher";
+  }
+  preload(["/api/teach/plans", "/api/teach/earnings", "/api/teach/availability", "/api/chat/threads"]);
+  chatUnread().then((n) => { const b = $("#chatn"); if (b && n && !location.hash.startsWith("#/chat")) { b.textContent = n; b.hidden = false; } });
   $("#theme").addEventListener("click", toggleTheme);
   $("#out").addEventListener("click", async () => { try { await api(S.t.isAdmin ? "/api/auth/logout" : "/api/teach/logout", { json: {} }); } catch (e) { /* ignore */ } location.href = "/login"; });
   if (S.t.mustChangePassword) return passwordView();
@@ -126,9 +134,10 @@ async function start() {
 }
 // Classes first (the page paints straight away); Loop requests follow in the background.
 async function load() {
-  try { S.offers = (await api("/api/teach/offers")).offers; } catch (e) { S.offers = []; }
-  try { const d = await api("/api/teach/classes"); S.classes = d.classes; S.students = d.students || []; S.toMark = d.toMark || []; } catch (e) { toast(e.message, true); }
-  try { S.demos = (await api("/api/teach/demos")).demos; } catch (e) { S.demos = []; }
+  // The three start-up requests run together instead of one after another.
+  const [of, cl, dm] = await Promise.all([api("/api/teach/offers").catch(() => ({ offers: [] })), api("/api/teach/classes").catch((e) => { toast(e.message, true); return null; }), api("/api/teach/demos").catch(() => ({ demos: [] }))]);
+  S.offers = of.offers || []; S.demos = dm.demos || [];
+  if (cl) { S.classes = cl.classes; S.students = cl.students || []; S.toMark = cl.toMark || []; }
   const loop = loadLoop();
   if (location.hash.startsWith("#/loop")) await loop;
   else loop.then(() => { if (!location.hash || location.hash === "#/") viewHome(); });
@@ -139,10 +148,10 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; openChat($("#main"), { all: h === "#/chat/all" }); } else viewHome();
 }
 
 // ---------- My students ----------
@@ -203,7 +212,7 @@ function viewToMark(openIx = 0) {
 // ---------- Availability: weekly hours, time off / extra hours, and the week calendar ----------
 async function viewAvailability() {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
-  let d; try { d = await api("/api/teach/availability"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  let d; try { d = await apiCached("/api/teach/availability"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
   let hoursTz = d.hours.tz || SAAV.myTz;
   const upcoming = d.changes.filter((c) => Date.parse(c.endAt) > Date.now());
   const when = (iso) => new Date(iso).toLocaleString(undefined, { timeZone: hoursTz, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -241,7 +250,7 @@ async function viewAvailability() {
 }
 async function viewEarnings(month) {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
-  let d; try { d = await api("/api/teach/earnings" + (month ? "?month=" + month : "")); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  let d; try { d = await apiCached("/api/teach/earnings" + (month ? "?month=" + month : "")); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
   const money = (n) => new Intl.NumberFormat(d.currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency: d.currency, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
   const months = []; for (let i = 0; i < 12; i++) { const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() - i); months.push(x.toISOString().slice(0, 7)); }
   const label = (k) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }); };
@@ -260,12 +269,14 @@ async function viewEarnings(month) {
 async function openPlansHash(h) {
   const mp = h.match(/^#\/plans\/(new|import|\d+)$/);
   if (!mp) return viewPlans();
-  if (mp[1] === "import" && S.t.isAdmin) { try { S.tpl = await api("/api/teach/plans"); } catch (e) { return viewPlans(); } return viewPlanImport(); }
+  if (mp[1] === "import" && S.t.isAdmin) { try { S.tpl = await apiCached("/api/teach/plans"); } catch (e) { return viewPlans(); } return viewPlanImport(); }
   return viewPlans(mp[1] === "new" ? "new" : Number(mp[1]));
 }
 async function viewPlans(editId) {
+  // In the admin frame the plans list is the admin's own Lesson plans page.
+  if (!editId && S.t && S.t.isAdmin && new URLSearchParams(location.search).get("as") === "admin") { location.href = "/teacher#plans"; return; }
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
-  try { S.tpl = await api("/api/teach/plans"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  try { S.tpl = await apiCached("/api/teach/plans"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
   const T = S.tpl, edit = editId === "new" ? { id: 0, courseId: (T.courses[0] || {}).id, name: "", units: [], extras: [], canEdit: true } : T.plans.find((x) => x.id === editId);
   if (!edit) {
     $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Lesson plans</h1><span class="row" style="gap:.5rem">${S.t.isAdmin ? '<button class="btn secondary small" type="button" id="cp-imp">⬆ Import plan</button>' : ""}<button class="btn small" type="button" id="cp-new">＋ New plan</button></span></div>
@@ -486,7 +497,7 @@ function focusBox(d) {
     ${low.map((h) => `<div class="row"><span style="flex:1"><strong>${esc(h.title)}</strong> <span class="muted">· homework</span></span><span class="chip bad">${h.score}/${h.maxScore}</span></div>`).join("")}</div>`;
 }
 async function drawPlans(d, id) {
-  if (!S.tpl) { try { S.tpl = await api("/api/teach/plans"); } catch (e) { S.tpl = { plans: [], courses: [] }; } }
+  if (!S.tpl) { try { S.tpl = await apiCached("/api/teach/plans"); } catch (e) { S.tpl = { plans: [], courses: [] }; } }
   const covered = new Set(d.classes.flatMap((c) => (c.log && c.log.skillIds) || []));
   const box = $("#plans"); if (!box || !d.enrolled.length) return;
   box.innerHTML = d.enrolled.map((c) => `<form class="card" data-course="${c.id}" novalidate></form>`).join("");
@@ -514,7 +525,7 @@ async function drawPlans(d, id) {
           draw(); };
         return; }
       const rows = plan.units.map((u, i) => { const un = units.find((x) => x.id === u.unitId) || { title: "?", skills: [] }, tot = un.skills.length, cov = un.skills.filter((k) => covered.has(k)).length;
-        return `<tr ${u.include ? "" : 'style="opacity:.45"'}><td><input type="checkbox" data-i="${i}" data-f="include" ${u.include ? "checked" : ""} aria-label="Include"></td><td>${esc(un.title)}</td>
+        return `<tr ${u.include ? "" : 'style="opacity:.45"'}><td><input type="checkbox" data-i="${i}" data-f="include" ${u.include ? "checked" : ""} aria-label="Include"></td><td>${(un.topics || []).length ? `<details><summary style="cursor:pointer">${esc(un.title)}</summary><ul style="margin:.4rem 0 0;padding-left:1.1rem;font-size:.88rem">${un.topics.map((k) => `<li>${covered.has(k.id) ? "✅" : "⬜"} ${esc(k.title)}</li>`).join("")}</ul></details>` : esc(un.title)}</td>
           <td>${tot ? `${cov}/${tot} topics` : "—"}</td><td><input type="month" data-i="${i}" data-f="month" value="${u.month}" style="width:150px"></td>
           <td><input type="checkbox" data-i="${i}" data-f="done" ${u.done ? "checked" : ""} aria-label="Done"></td><td>${u.include ? status(u, cov, tot) : ""}</td></tr>`; }).join("");
       const ex = plan.extras.map((x, i) => `<tr><td></td><td><input data-x="${i}" data-f="title" value="${esc(x.title)}" maxlength="200"></td><td><span class="muted">own topic</span></td>
@@ -546,7 +557,7 @@ const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "—");
 async function viewStudent(id) {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
   let d; try { d = await api(`/api/teach/students/${id}`); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p><a class="btn" href="#/students">Back</a></div>`; return; }
-  if (!S.tpl) { try { S.tpl = await api("/api/teach/plans"); } catch (e) { S.tpl = { plans: [], courses: [] }; } }
+  if (!S.tpl) { try { S.tpl = await apiCached("/api/teach/plans"); } catch (e) { S.tpl = { plans: [], courses: [] }; } }
   const st = d.student, g = d.goal, list = (S.students || []).find((x) => x.id === id);
   const done = d.classes.filter((c) => c.status === "completed"), missed = d.classes.filter((c) => c.status === "no_show").length;
   const hwGiven = d.homework.length, hwIn = d.homework.filter((h) => h.submittedAt), hwOnTime = hwIn.filter((h) => !h.due || h.submittedAt.slice(0, 10) <= h.due).length;

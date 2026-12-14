@@ -22,10 +22,15 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
   const url = new URL(request.url), p = url.pathname, method = request.method;
   const mt = p.match(/^\/api\/teach\/plans(?:\/(\d+)\/(delete|keep)|\/(import))?$/), ms = p.match(/^\/api\/teach\/plans\/(\d+)\/share$/), mp = p.match(/^\/api\/plan\/([A-Za-z0-9_-]{16,64})$/);
   if (mp) return method === "GET" ? await publicPlan(env.DB, mp[1]) : fail("Not found.", 404);
-  if (!mt && !ms && p !== "/api/student/plan") return null;
+  if (!mt && !ms && p !== "/api/student/plan" && p !== "/api/teach/plans/topics") return null;
   if (method !== "GET") {
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
+  }
+  if (p === "/api/teach/plans/topics") { // topics of every unit in one course, for viewing a plan in full
+    if (!(await currentTeacher(request, env))) return fail("Please log in.", 401);
+    const rows = (await env.DB.prepare("SELECT id, unit_id AS unitId, title FROM bank_skills WHERE course_id = ? ORDER BY position, id").bind(Number(url.searchParams.get("course")) || 0).all<Row>()).results;
+    return json({ topics: rows });
   }
   try {
     if (p === "/api/student/plan") {

@@ -161,7 +161,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     env.DB.prepare(`SELECT a.id, a.title, a.due_date AS due, a.max_score AS maxScore, c.title AS course, a.file_key <> '' AS hasSheet, s.submitted_at AS submittedAt, s.score, s.graded_at AS gradedAt,
         s.text_answer AS answer, s.file_key <> '' AS hasAnswer, s.feedback
       FROM enrollments e JOIN assignments a ON a.course_id = e.course_id JOIN courses c ON c.id = a.course_id
-      LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = e.user_id WHERE e.user_id = ?1 AND (a.user_id IS NULL OR a.user_id = ?1) ORDER BY COALESCE(NULLIF(a.due_date, ''), a.created_at) DESC LIMIT 100`).bind(userId).all<Row>(),
+      LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = e.user_id WHERE e.user_id = ?1 AND a.user_id = ?1 ORDER BY COALESCE(NULLIF(a.due_date, ''), a.created_at) DESC LIMIT 100`).bind(userId).all<Row>(),
     env.DB.prepare(`SELECT q.id, q.title, q.mode, COALESCE(json_extract(q.settings, '$.testKind'), '') AS testKind, q.status, q.score, q.max_score AS maxScore, q.submitted_at AS submittedAt, q.created_at AS createdAt, c.title AS course,
         (q.created_by IS NOT NULL AND q.created_by <> q.user_id) AS assigned
       FROM bank_quizzes q JOIN courses c ON c.id = q.course_id WHERE q.user_id = ? ORDER BY q.created_at DESC LIMIT 100`).bind(userId).all<Row>(),
@@ -171,7 +171,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   const reports = (await env.DB.prepare("SELECT token, period_from AS fromDate, period_to AS toDate, created_at AS createdAt FROM ptm_reports WHERE user_id = ? ORDER BY id DESC LIMIT 20").bind(userId).all<Row>().catch(() => ({ results: [] as Row[] }))).results;
   // Lesson plans: the units and topics of each of the student's courses (the course's own plan), and this student's version.
   const [units, plans, focus] = await Promise.all([
-    env.DB.prepare(`SELECT u.course_id AS courseId, u.id, u.title, (SELECT json_group_array(k.id) FROM bank_skills k WHERE k.unit_id = u.id) AS skills
+    env.DB.prepare(`SELECT u.course_id AS courseId, u.id, u.title, (SELECT json_group_array(k.id) FROM bank_skills k WHERE k.unit_id = u.id) AS skills, (SELECT json_group_array(json_object('id', k.id, 'title', k.title)) FROM (SELECT id, title FROM bank_skills WHERE unit_id = u.id ORDER BY position, id) k) AS topics
       FROM course_units u WHERE u.course_id IN (SELECT course_id FROM enrollments WHERE user_id = ?) ORDER BY u.course_id, u.position, u.id`).bind(userId).all<Row>(),
     env.DB.prepare("SELECT course_id AS courseId, units, extras, updated_at AS updatedAt FROM student_plans WHERE user_id = ?").bind(userId).all<Row>().catch(() => ({ results: [] as Row[] })),
     // Areas to focus: topics answered correctly less than 70% of the time (at least 3 answers in the last 120 days).
@@ -189,7 +189,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   }
   return json({
     student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results,
-    units: units.results.map((u) => ({ ...u, skills: JSON.parse(String(u.skills || "[]")) })),
+    units: units.results.map((u) => ({ ...u, skills: JSON.parse(String(u.skills || "[]")), topics: JSON.parse(String(u.topics || "[]")) })),
     plans: plans.results.map((p) => ({ courseId: p.courseId, units: JSON.parse(String(p.units)), extras: JSON.parse(String(p.extras)), updatedAt: p.updatedAt })),
     focus: focus.results.map((f) => ({ ...f, n: Number(f.n), right: Number(f.right) })), reports,
     goal: goalRow ? { goalType: goalRow.goal_type, courseName: goalRow.course_name, curriculum: goalRow.curriculum, target: goalRow.target, targetDate: goalRow.target_date,
