@@ -109,9 +109,9 @@ async function teacherClasses(env: Env, t: Teacher) {
   const from = new Date(now - 30 * DAY).toISOString(), to = new Date(now + 30 * DAY).toISOString();
   const { results } = await env.DB.prepare(`WITH mine AS (
       SELECT s.id, s.title, s.start_at, s.end_at, s.gcal_status, s.meet_url, s.calendar_id, cs.name AS calendar, cs.needs_log AS needsLogCal
-      FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
+      FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND cs.ignored = 0
       WHERE ${TEACHES} AND s.hidden = 0 AND s.gcal_status <> 'removed' AND s.start_at < ?3
-        AND EXISTS (SELECT 1 FROM calendar_students st3 WHERE st3.calendar_id = s.calendar_id)),
+        AND EXISTS (SELECT 1 FROM calendar_students st3 WHERE st3.calendar_id = cs.calendar_id)),
     numbered AS (SELECT id, ROW_NUMBER() OVER (PARTITION BY calendar_id ORDER BY start_at) AS classNo FROM mine WHERE gcal_status = 'confirmed')
     SELECT m.id, m.title, m.start_at AS startAt, m.end_at AS endAt, m.gcal_status AS gcal, m.meet_url AS meetUrl, m.calendar_id AS calendarId,
       m.calendar, m.needsLogCal, n.classNo,
@@ -276,7 +276,9 @@ export async function asTeacherLoop(request: Request, env: Env, p: string, metho
     if (!res.ok) return res;
     const d = await res.json() as Row;
     if (kind === "reschedule") {
-      const allowed = new Set((await env.DB.prepare(`SELECT s.id FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id WHERE ${TEACHES}`).bind(t.id).all<{ id: number }>()).results.map((r) => r.id));
+      // Check only the sessions these requests are about (not every class the teacher ever had).
+      const ids = [...new Set((d.requests as Row[]).map((r) => Number(r.sessionId)).filter((x) => x > 0))].slice(0, 90);
+      const allowed = new Set(ids.length ? (await env.DB.prepare(`SELECT s.id FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id WHERE ${TEACHES} AND s.id IN (${ids.map((_, i) => "?" + (i + 2)).join(",")})`).bind(t.id, ...ids).all<{ id: number }>()).results.map((r) => r.id) : []);
       return json({ requests: (d.requests as Row[]).filter((r) => allowed.has(Number(r.sessionId))) });
     }
     return json({ bookings: (d.bookings as Row[]).filter((b) => students.has(Number(b.userId))) });
@@ -309,7 +311,7 @@ async function teacherEarnings(env: Env, t: Teacher, monthIn: string) {
       (SELECT COUNT(*) FROM calendar_students st WHERE st.calendar_id = s.calendar_id) AS students,
       (SELECT COUNT(*) FROM class_attendance a WHERE a.session_id = s.id AND a.mark = 'no_show') AS absent,
       (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS names
-    FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
+    FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND cs.ignored = 0
     WHERE ${TEACHES} AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.start_at >= ?2 AND s.start_at < ?3 AND s.end_at <= ?4
     ORDER BY s.start_at`).bind(t.id, from, to, nowIso).all<Row>()).results;
   // Demo classes in a calendar are not paid here; a demo is paid once, below, when the student converts.
