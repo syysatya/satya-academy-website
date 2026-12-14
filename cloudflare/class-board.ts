@@ -129,7 +129,7 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     }
     const needPick = pupils.length > 1 && !who;
     if (!m[2]) {
-      return json({ session: { id: s.id, title: s.title, startAt: s.start_at, endAt: s.end_at, status: s.gcal_status, meetUrl: s.meet_url || "" },
+      return json({ session: { id: s.id, title: s.title, startAt: s.start_at, endAt: s.end_at, status: s.gcal_status, meetUrl: teacher ? s.meet_url || "" : "" },
         teacher, writable, me: { id: user.id, name: user.display_name },
         student: who ? { id: who, name: String(pupils.find((x) => Number(x.id) === who)?.name || "") } : null,
         pick: needPick ? pupils.map((x) => ({ id: x.id, name: x.name })) : null });
@@ -142,7 +142,7 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     // ?kind=graph: the class graph (a shared graphing calculator with an annotation layer), a separate board.
     const graph = url.searchParams.get("kind") === "graph";
     const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id + (who ? "-u" + who : "")));
-    return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
+    return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id) + "&meet=" + encodeURIComponent(graph ? "" : String(s.meet_url || "")), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
   } catch (error) {
     console.error("Class board error", error);
     return fail("Something went wrong. Please try again.", 500);
@@ -165,6 +165,14 @@ export class ClassBoard extends DurableObject<Env> {
     const all = await this.ctx.storage.list<Stroke>({ prefix: "s:" });
     for (const st of all.values()) this.strokes.set(st.id, st);
     return this.meta;
+  }
+  private meetUrl = "";
+  private meetOpen: boolean | null = null;
+  // Google Meet is only a backup: students get the link only after the teacher unlocks it.
+  private async meetMsg(tag: BoardTag) {
+    this.meetUrl ||= (await this.ctx.storage.get<string>("meetUrl")) ?? "";
+    this.meetOpen ??= (await this.ctx.storage.get<boolean>("meetOpen")) ?? false;
+    return { t: "meet", open: this.meetOpen, url: tag.teacher || this.meetOpen ? this.meetUrl : "" };
   }
   private sockets(except?: WebSocket) { return this.ctx.getWebSockets().filter((ws) => ws !== except && ws.readyState === WebSocket.OPEN); }
   private send(ws: WebSocket, msg: Record<string, unknown>) { try { ws.send(JSON.stringify(msg)); } catch { /* gone */ } }
@@ -193,6 +201,8 @@ export class ClassBoard extends DurableObject<Env> {
     const meta = await this.load();
     const session = Number(new URL(request.url).searchParams.get("session")) || 0;
     if (session && session !== this.session) { this.session = session; await this.ctx.storage.put("session", session); }
+    const meetUrl = new URL(request.url).searchParams.get("meet") || "";
+    if (meetUrl && meetUrl !== this.meetUrl) { this.meetUrl = meetUrl; await this.ctx.storage.put("meetUrl", meetUrl); }
     const pair = new WebSocketPair(), [client, server] = [pair[0], pair[1]];
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(tag);
@@ -200,6 +210,7 @@ export class ClassBoard extends DurableObject<Env> {
     this.send(server, { t: "init", me: tag, paper: meta.paper, pages: meta.pages, locked: meta.locked, follow: meta.follow, view: meta.view, total: list.length, graph: meta.graph || null, tabs: meta.tabs || null, tab: meta.tab || "", tp: meta.tp || 0 });
     for (let i = 0; i < list.length; i += INIT_CHUNK) this.send(server, { t: "strokes", strokes: list.slice(i, i + INIT_CHUNK) });
     this.send(server, { t: "ready" });
+    this.send(server, await this.meetMsg(tag));
     this.send(server, { t: "chatlog", msgs: await this.chatLog() });
     for (const ws of this.sockets(server)) { const a = ws.deserializeAttachment() as (BoardTag & { av?: Row }) | null; if (a?.av) this.send(server, { t: "av", id: a.id, name: a.name, teacher: a.teacher, av: a.av }); }
     this.deliver([{ to: "all", msg: { t: "people", people: this.people() } }]);
@@ -211,6 +222,13 @@ export class ClassBoard extends DurableObject<Env> {
     if (message === "ping") { this.send(ws, { t: "pong" }); return; }
     const tag = ws.deserializeAttachment() as BoardTag | null;
     if (!tag) return;
+    if (message.startsWith('{"t":"meet"')) { // teacher locks / unlocks the Google Meet backup link for students
+      if (!tag.teacher) return;
+      let open = false; try { open = !!(JSON.parse(message) as { open?: boolean }).open; } catch { return; }
+      this.meetOpen = open; await this.ctx.storage.put("meetOpen", open);
+      for (const s of this.sockets()) { const a = s.deserializeAttachment() as BoardTag | null; if (a) this.send(s, await this.meetMsg(a)); }
+      return;
+    }
     if (message.startsWith('{"t":"qs')) { await this.quizSet(ws, tag, message); return; } // saved quiz run live
     if (message.startsWith('{"t":"q')) { // live quiz / poll
       let m: Row; try { m = JSON.parse(message); } catch { return; }

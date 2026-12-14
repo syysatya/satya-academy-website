@@ -92,10 +92,10 @@ function classChip(c) {
 }
 // Join opens 15 minutes before the start and stays until the class ends (link from the Google Calendar event).
 const JOIN_EARLY_MS = 15 * 60000;
-const canJoin = (c) => !!c.meetUrl && Date.now() >= Date.parse(c.startAt) - JOIN_EARLY_MS && Date.now() < Date.parse(c.endAt);
+const canJoin = (c) => !!(c.joinable || c.meetUrl) && Date.now() >= Date.parse(c.startAt) - JOIN_EARLY_MS && Date.now() < Date.parse(c.endAt);
 function joinBtn(c) {
-  if (canJoin(c)) return `<a class="btn small" href="${esc(c.meetUrl)}" target="_blank" rel="noopener noreferrer">Join class ↗</a>`;
-  return c.meetUrl && Date.parse(c.startAt) > Date.now() ? '<span class="muted" style="font-size:.85rem">Join opens 15 min before</span>' : "";
+  if (canJoin(c)) return `<a class="btn small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Join class ↗</a>`;
+  return Date.parse(c.startAt) > Date.now() && c.status !== "cancelled" ? '<span class="muted" style="font-size:.85rem">Join opens 15 min before</span>' : "";
 }
 // The class board opens 30 minutes before class; afterwards students can look back at it (read-only).
 function boardBtn(c) {
@@ -235,7 +235,7 @@ function upcomingCards() {
     const s = new Date(c.startAt), time = s.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }), date = s.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
     const prev = S.classes.filter((x) => x.calendarName === c.calendarName && x.status === "completed" && x.startAt < c.startAt).pop();
     const due = hw.filter((a) => a.dueDate && a.dueDate <= c.startAt.slice(0, 10)).length;
-    const join = canJoin(c) ? `<a class="btn small" href="${esc(c.meetUrl)}" target="_blank" rel="noopener noreferrer">Join class ↗</a>` : '<span class="btn small" aria-disabled="true" title="Join opens 15 minutes before class">Join class</span>';
+    const join = canJoin(c) ? `<a class="btn small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Join class ↗</a>` : '<span class="btn small" aria-disabled="true" title="Join opens 15 minutes before class">Join class</span>';
     const p = c.prep;
     return `<article class="uc-card ${c.status === "live" ? "live" : ""}">
       <div><p class="uc-time">${time}</p><div class="uc-sub">${date} · ${c.status === "live" ? "Happening now" : "Upcoming"}</div><div class="uc-sub">⏱ Starts ${esc(untilText(c.startAt))}</div></div>
