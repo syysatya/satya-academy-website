@@ -18,7 +18,7 @@ export const LOG_DUE_DAYS = 2;
 async function teacherSession(env: Env, t: Teacher, id: number) {
   return env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, s.calendar_id AS calendarId, cs.name AS calendar,
       (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS students
-    FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id
+    FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id
     WHERE s.id = ?2 AND ${TEACHES} AND s.hidden = 0 AND s.gcal_status = 'confirmed'`).bind(t.id, id).first<Row>();
 }
 

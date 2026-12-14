@@ -325,7 +325,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     const range = fromQ && toQ && fromQ < toQ && Date.parse(toQ) - Date.parse(fromQ) <= 400 * DAY ? [fromQ, toQ] : null;
     const { results } = await db.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, s.hidden, a.mark, cs.name AS calendar_name,
           u.id AS user_id, u.display_name AS student_name
-        FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
+        FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND cs.ignored = 0
         JOIN calendar_students st ON st.calendar_id = s.calendar_id JOIN users u ON u.id = st.user_id
         LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = u.id
        WHERE s.gcal_status <> 'removed' AND s.start_at >= ?1 AND s.start_at < ?2 AND (?3 IS NULL OR u.id = ?3)
@@ -341,7 +341,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     const to = toQ && Date.parse(toQ) < now + 400 * DAY ? Math.max(Date.parse(toQ), now + 62 * DAY) : now + 62 * DAY;
     const { results } = await db.prepare(`SELECT s.title, s.start_at, s.end_at, s.gcal_status, a.mark, u.id AS user_id, u.display_name AS student_name,
           (SELECT b.kind FROM class_bookings b WHERE b.event_id = s.event_id AND b.calendar_id = s.calendar_id LIMIT 1) AS kind
-        FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
+        FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND cs.ignored = 0
         JOIN calendar_students st ON st.calendar_id = s.calendar_id JOIN users u ON u.id = st.user_id
         LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = u.id
        WHERE s.gcal_status <> 'removed' AND s.hidden = 0 AND s.start_at >= ?1 AND s.start_at < ?2 AND (?3 IS NULL OR u.id = ?3)`)
