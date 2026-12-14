@@ -198,7 +198,7 @@ async function viewCoursePlans() {
   const weeks = (x) => x.units.reduce((a, u) => a + u.weeks, 0) + x.extras.reduce((a, u) => a + u.weeks, 0);
   const row = (x) => `<tr><td><strong>${esc(x.name)}</strong>${x.deleteRequestedAt ? ' <span class="badge">Delete requested</span>' : ""}</td><td>${esc(course.get(x.courseId) || "?")}</td>
     <td>${esc(x.author || "—")}</td><td>${x.units.length} units${x.extras.length ? ` + ${x.extras.length}` : ""} · ${weeks(x)} wk</td><td>${x.usedBy || 0}</td><td>${esc(String(x.updatedAt || "").slice(0, 10))}</td>
-    <td style="white-space:nowrap"><a class="btn secondary small" href="/teach?as=admin#/plans/${x.id}">Edit</a> <button class="btn secondary small" type="button" data-pdel="${x.id}">Delete</button></td></tr>`;
+    <td style="white-space:nowrap"><button class="btn secondary small" type="button" data-pview="${x.id}">View</button> <a class="btn secondary small" href="/teach?as=admin#/plans/${x.id}">Edit</a> <button class="btn secondary small" type="button" data-pdel="${x.id}">Delete</button></td></tr>`;
   $("#view").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Lesson plans</h1><span class="row" style="gap:.5rem"><a class="btn secondary small" href="/teach?as=admin#/plans/import">⬆ Import plan</a><a class="btn small" href="/teach?as=admin#/plans/new">＋ New plan</a></span></div>
     <p class="muted">Teaching timelines for a course (units in order, weeks for each). Teachers add and change their own; deleting a plan that students use needs your approval. Students' own plans never change when a plan is deleted.</p>
     ${reqs.length ? `<div class="card"><h2 style="margin-top:0">Delete requests (${reqs.length})</h2>${reqs.map((x) => `<div class="row" style="gap:.6rem;flex-wrap:wrap;margin:.4rem 0">
@@ -207,6 +207,18 @@ async function viewCoursePlans() {
     ${T.plans.length ? `<div class="card"><div class="tablewrap"><table style="width:100%"><thead><tr><th>Plan</th><th>Course</th><th>Author</th><th>Length</th><th>Students</th><th>Updated</th><th></th></tr></thead><tbody>${T.plans.map(row).join("")}</tbody></table></div></div>`
       : '<div class="card empty"><h3>No lesson plans yet</h3><p>Use ＋ New plan, or import one made with ChatGPT.</p></div>'}`;
   const done = () => { BADGES.at = 0; render(); };
+  // View a plan in full: every unit in order with its weeks and topics.
+  document.querySelectorAll("[data-pview]").forEach((b) => b.addEventListener("click", async () => {
+    const tr = b.closest("tr"), next = tr.nextElementSibling;
+    if (next && next.dataset.pv) { next.remove(); return; }
+    const x = T.plans.find((p) => p.id === Number(b.dataset.pview)), c = T.courses.find((y) => y.id === x.courseId) || { units: [] };
+    const row = document.createElement("tr"); row.dataset.pv = "1"; row.innerHTML = '<td colspan="7"><p class="muted">Loading topics…</p></td>'; tr.after(row);
+    let tp = []; try { tp = (await api("/api/teach/plans/topics?course=" + x.courseId)).topics; } catch (e) { /* show units only */ }
+    row.firstChild.innerHTML = `<div class="card" style="margin:.2rem 0">${x.units.map((u, i) => { const un = c.units.find((v) => v.id === u.unitId) || { title: "?" }, ks = tp.filter((k) => k.unitId === u.unitId);
+      return `<details ${i === 0 ? "open" : ""}><summary style="cursor:pointer"><strong>${esc(un.title)}</strong> <span class="muted">· ${u.weeks} wk · ${ks.length} topics</span></summary><ul style="margin:.3rem 0 .6rem;padding-left:1.2rem">${ks.map((k) => `<li>${esc(k.title)}</li>`).join("") || '<li class="muted">No topics yet</li>'}</ul></details>`; }).join("")}
+      ${x.extras.length ? `<p class="eyebrow" style="margin-top:.6rem">OWN TOPICS</p><ul style="margin:0;padding-left:1.2rem">${x.extras.map((e) => `<li>${esc(e.title)} <span class="muted">· ${e.weeks} wk</span></li>`).join("")}</ul>` : ""}
+      <p class="muted" style="margin:.6rem 0 0">Use Edit to change the units, their order and weeks; Delete removes the plan.</p></div>`;
+  }));
   document.querySelectorAll("[data-pdel]").forEach((b) => b.addEventListener("click", async () => {
     const x = T.plans.find((p) => p.id === Number(b.dataset.pdel));
     if (!confirm(`Delete the plan “${x.name}”?${x.usedBy ? ` ${x.usedBy} student plan(s) started from it keep working unchanged.` : ""}`)) return;

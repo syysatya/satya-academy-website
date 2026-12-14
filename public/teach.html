@@ -522,7 +522,7 @@ async function drawPlans(d, id) {
           draw(); };
         return; }
       const rows = plan.units.map((u, i) => { const un = units.find((x) => x.id === u.unitId) || { title: "?", skills: [] }, tot = un.skills.length, cov = un.skills.filter((k) => covered.has(k)).length;
-        return `<tr ${u.include ? "" : 'style="opacity:.45"'}><td><input type="checkbox" data-i="${i}" data-f="include" ${u.include ? "checked" : ""} aria-label="Include"></td><td>${esc(un.title)}</td>
+        return `<tr ${u.include ? "" : 'style="opacity:.45"'}><td><input type="checkbox" data-i="${i}" data-f="include" ${u.include ? "checked" : ""} aria-label="Include"></td><td>${(un.topics || []).length ? `<details><summary style="cursor:pointer">${esc(un.title)}</summary><ul style="margin:.4rem 0 0;padding-left:1.1rem;font-size:.88rem">${un.topics.map((k) => `<li>${covered.has(k.id) ? "✅" : "⬜"} ${esc(k.title)}</li>`).join("")}</ul></details>` : esc(un.title)}</td>
           <td>${tot ? `${cov}/${tot} topics` : "—"}</td><td><input type="month" data-i="${i}" data-f="month" value="${u.month}" style="width:150px"></td>
           <td><input type="checkbox" data-i="${i}" data-f="done" ${u.done ? "checked" : ""} aria-label="Done"></td><td>${u.include ? status(u, cov, tot) : ""}</td></tr>`; }).join("");
       const ex = plan.extras.map((x, i) => `<tr><td></td><td><input data-x="${i}" data-f="title" value="${esc(x.title)}" maxlength="200"></td><td><span class="muted">own topic</span></td>

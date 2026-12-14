@@ -171,7 +171,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   const reports = (await env.DB.prepare("SELECT token, period_from AS fromDate, period_to AS toDate, created_at AS createdAt FROM ptm_reports WHERE user_id = ? ORDER BY id DESC LIMIT 20").bind(userId).all<Row>().catch(() => ({ results: [] as Row[] }))).results;
   // Lesson plans: the units and topics of each of the student's courses (the course's own plan), and this student's version.
   const [units, plans, focus] = await Promise.all([
-    env.DB.prepare(`SELECT u.course_id AS courseId, u.id, u.title, (SELECT json_group_array(k.id) FROM bank_skills k WHERE k.unit_id = u.id) AS skills
+    env.DB.prepare(`SELECT u.course_id AS courseId, u.id, u.title, (SELECT json_group_array(k.id) FROM bank_skills k WHERE k.unit_id = u.id) AS skills, (SELECT json_group_array(json_object('id', k.id, 'title', k.title)) FROM (SELECT id, title FROM bank_skills WHERE unit_id = u.id ORDER BY position, id) k) AS topics
       FROM course_units u WHERE u.course_id IN (SELECT course_id FROM enrollments WHERE user_id = ?) ORDER BY u.course_id, u.position, u.id`).bind(userId).all<Row>(),
     env.DB.prepare("SELECT course_id AS courseId, units, extras, updated_at AS updatedAt FROM student_plans WHERE user_id = ?").bind(userId).all<Row>().catch(() => ({ results: [] as Row[] })),
     // Areas to focus: topics answered correctly less than 70% of the time (at least 3 answers in the last 120 days).
@@ -189,7 +189,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   }
   return json({
     student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results,
-    units: units.results.map((u) => ({ ...u, skills: JSON.parse(String(u.skills || "[]")) })),
+    units: units.results.map((u) => ({ ...u, skills: JSON.parse(String(u.skills || "[]")), topics: JSON.parse(String(u.topics || "[]")) })),
     plans: plans.results.map((p) => ({ courseId: p.courseId, units: JSON.parse(String(p.units)), extras: JSON.parse(String(p.extras)), updatedAt: p.updatedAt })),
     focus: focus.results.map((f) => ({ ...f, n: Number(f.n), right: Number(f.right) })), reports,
     goal: goalRow ? { goalType: goalRow.goal_type, courseName: goalRow.course_name, curriculum: goalRow.curriculum, target: goalRow.target, targetDate: goalRow.target_date,
