@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satya Classroom – layout preview</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout preview only: no real video, no saving. Navy theme of the site. */
+:root{--bg:#06152b;--panel:#0d2748;--panel2:#123057;--ink:#eaf1fb;--muted:#9db4d6;--line:#1d3a63;--btn:#2f6fd6;--ok:#30a46c;--warn:#f5a524;--bad:#e5484d;--paper:#fff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app{display:grid;grid-template-columns:1fr 56px;grid-template-rows:48px 1fr;height:100vh;gap:0}
+/* top tabs */
+.tabs{grid-column:1;display:flex;align-items:center;gap:4px;padding:6px 8px;overflow-x:auto}
+.tab{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;color:var(--muted);white-space:nowrap}
+.tab[aria-selected=true]{background:var(--panel2);color:var(--ink);font-weight:600}
+.tab .x{opacity:.5;font-size:13px;padding:0 2px}.tab .x:hover{opacity:1}
+.tabs .add{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.tabs .add:hover,.rail button:hover,.tab:hover{background:var(--panel)}
+.clock{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;padding:0 8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;padding:0 10px 0 4px;white-space:nowrap}
+.brand b{color:#8bb8ff}
+/* stage */
+.stage{grid-column:1;display:flex;gap:10px;padding:0 10px 10px;min-height:0}
+.board{position:relative;flex:1;background:var(--paper);border-radius:14px;overflow:hidden;min-width:0;
+  background-image:linear-gradient(#e6eefb 1px,transparent 1px),linear-gradient(90deg,#e6eefb 1px,transparent 1px);background-size:28px 28px}
+.board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.board .page{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:#0d2748e6;color:#fff;border-radius:999px;padding:4px 8px;font-size:13px}
+.board .page button{width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+.board .page button:hover{background:#ffffff22}
+.board .zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.round{width:38px;height:38px;border-radius:50%;background:#fff;color:#0c1d3a;box-shadow:0 2px 10px #0c1d3a26;display:grid;place-items:center}
+/* left toolbar */
+.tools{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px #0c1d3a2e;color:#0c1d3a;z-index:3}
+.tools button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;position:relative}
+.tools button:hover{background:#eef3fb}.tools button[aria-pressed=true]{background:#dce8fd;color:#0f47a1}
+.tools hr{border:0;border-top:1px solid #dbe4f1;margin:4px 6px}
+.swatch{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0c1d3a40}
+.pop{position:absolute;left:52px;top:0;background:#fff;border-radius:12px;box-shadow:0 6px 22px #0c1d3a33;padding:8px;display:none;gap:6px;flex-wrap:wrap;width:184px}
+.pop.open{display:flex}.pop button{width:30px;height:30px}
+.tip{position:absolute;left:52px;white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.15s}
+.tools button:hover .tip{opacity:1}
+/* floating media pill */
+.pill{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:#0d2748f2;border-radius:999px;padding:5px;z-index:3;box-shadow:0 6px 20px #06152b55}
+.pill button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.pill button:hover{background:#ffffff1f}.pill button.off{background:var(--bad)}.pill button.on{background:var(--btn)}
+/* videos */
+.side{width:300px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.vids{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vid{position:relative;aspect-ratio:4/3;border-radius:12px;background:linear-gradient(135deg,#1b4a86,#0d2748);display:grid;place-items:center;overflow:hidden}
+.vid .av{width:52px;height:52px;border-radius:50%;background:#2f6fd6;display:grid;place-items:center;font-weight:700;font-size:18px}
+.vid .nm{position:absolute;left:6px;bottom:6px;background:#06152bcc;border-radius:8px;padding:2px 8px;font-size:12px;display:flex;gap:6px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.dot.amber{background:var(--warn)}.dot.red{background:var(--bad)}
+.vid .hand{position:absolute;right:6px;top:6px;font-size:18px}
+.vid.speaking{box-shadow:0 0 0 3px var(--ok)}
+/* panel (chat / people / settings) */
+.panel{flex:1;background:var(--panel);border-radius:14px;display:flex;flex-direction:column;min-height:0}
+.panel h3{margin:0;padding:12px 14px;font-size:15px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.panel h3 .sp{flex:1}
+.panel .body{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.msg{background:var(--panel2);border-radius:12px;padding:8px 10px;max-width:90%}.msg.me{align-self:flex-end;background:#1d4f96}
+.msg small{display:block;color:var(--muted);font-size:11px}
+.panel form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+.panel input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 10px;font:inherit}
+.row{display:flex;align-items:center;gap:10px;padding:6px 0}.row .sp{flex:1}
+.chip{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--muted)}
+.switch{width:38px;height:22px;border-radius:999px;background:var(--line);position:relative}.switch::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.switch[aria-checked=true]{background:var(--btn)}.switch[aria-checked=true]::after{left:19px}
+/* right rail */
+.rail{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-left:1px solid var(--line)}
+.rail button{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--muted);position:relative}
+.rail button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
+.rail .sp{flex:1}.rail .badge{position:absolute;right:4px;top:4px;background:var(--bad);color:#fff;border-radius:999px;font-size:10px;min-width:16px;height:16px;display:grid;place-items:center}
+.rail .leave{color:var(--bad)}
+.rail .tipl{position:absolute;right:50px;white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.15s}
+.rail button:hover .tipl{opacity:1}
+/* add launcher */
+.modal{position:fixed;inset:0;background:#06152b99;display:none;place-items:center;z-index:10}.modal.open{display:grid}
+.sheet{background:var(--panel);border-radius:18px;padding:18px;width:min(640px,92vw);box-shadow:0 20px 60px #0008}
+.sheet h2{margin:0 0 12px;font-size:18px;display:flex}.sheet h2 button{margin-left:auto;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.app-i{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border-radius:12px;background:var(--panel2)}
+.app-i:hover{outline:2px solid var(--btn)}
+.app-i .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none}
+.app-i small{display:block;color:var(--muted);font-size:12px}
+.menu{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:240px;box-shadow:0 10px 30px #0008;display:none;z-index:9}
+.menu.open{display:block}.menu button{display:flex;width:100%;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;text-align:left}.menu button:hover{background:var(--panel2)}
+.menu .danger{color:#ff8a8a}.menu hr{border:0;border-top:1px solid var(--line);margin:4px}
+/* layouts */
+.app.l-gallery .board{display:none}.app.l-gallery .side{width:auto;flex:1}.app.l-gallery .vids{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.app.l-board .side{display:none}
+.app.nopanel .panel{display:none}
+.note{position:fixed;left:20px;top:58px;background:#f5a524;color:#3a2600;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;z-index:20}
+.toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--panel2);padding:8px 14px;border-radius:10px;display:none;z-index:20}
+@media(max-width:900px){.side{width:220px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <nav class="tabs" role="tablist" aria-label="Class content">
+    <span class="brand"><img src="/favicon-32.png" width="22" height="22" alt="">Satya <b>Classroom</b></span>
+    <button class="tab" role="tab" aria-selected="true" data-tab>✏️ Board 1</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab>📄 Worksheet.pdf <span class="x" title="Close">✕</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab>📈 Graph <span class="x" title="Close">✕</span></button>
+    <button class="add" id="addbtn" title="Add: board, PDF, graph, screen…"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <span class="clock" id="clock">00:00</span>
+  </nav>
+
+  <main class="stage">
+    <section class="board" id="board">
+      <canvas id="cv"></canvas>
+      <div class="pill" aria-label="Your microphone and camera">
+        <button id="mic" class="" title="Microphone"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button id="cam" title="Camera"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3"/></svg></button>
+        <button id="share" title="Share your screen"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V7M9 10l3-3 3 3"/></svg></button>
+        <button id="hand" title="Raise hand">✋</button>
+        <button id="react" title="Reactions">😊</button>
+      </div>
+      <div class="tools" role="toolbar" aria-label="Drawing tools">
+        <button data-t="select" title=""><svg viewBox="0 0 24 24"><path d="m4 3 7 17 2-7 7-2z"/></svg><span class="tip">Select · move (V)</span></button>
+        <button data-t="pen" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="tip">Pen (P)</span></button>
+        <button data-t="hl"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h3l6-6M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="tip">Highlighter (H)</span></button>
+        <button id="colorbtn"><span class="swatch" id="sw" style="background:#1f4fd8"></span><span class="tip">Colour &amp; size</span>
+        </button>
+        <div class="pop" id="pop"></div>
+        <button data-t="text"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg><span class="tip">Text &amp; maths (T)</span></button>
+        <button data-t="shape"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/><path d="M14 4l7 0M3 21l7-7"/></svg><span class="tip">Shapes, lines, axes (S)</span></button>
+        <button data-t="eraser"><svg viewBox="0 0 24 24"><path d="m7 21-4-4L14 6l7 7-8 8zM22 21H7"/></svg><span class="tip">Eraser (E)</span></button>
+        <button data-t="laser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="tip">Laser pointer (L)</span></button>
+        <hr>
+        <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg><span class="tip">Undo (Ctrl+Z)</span></button>
+        <button id="redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h4"/></svg><span class="tip">Redo</span></button>
+      </div>
+      <div class="zoom"><button class="round" title="Zoom in">＋</button><button class="round" title="Zoom out">－</button><button class="round" title="Save page as image">⤓</button></div>
+      <div class="page"><button title="Previous page">‹</button><span>Page 2 / 5</span><button title="Next page">›</button><button title="New page">＋</button></div>
+    </section>
+
+    <aside class="side">
+      <div class="vids" id="vids">
+        <div class="vid speaking"><div class="av">SY</div><span class="nm"><span class="dot"></span>Satya (you)</span></div>
+        <div class="vid"><div class="av" style="background:#8a5cd6">AR</div><span class="nm"><span class="dot amber"></span>Aarav</span><span class="hand" id="vhand" hidden>✋</span></div>
+      </div>
+      <div class="panel" id="panel"></div>
+    </aside>
+  </main>
+
+  <nav class="rail" aria-label="Class panels">
+    <button data-p="people" title=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-4-6.3"/></svg><span class="tipl">People</span></button>
+    <button data-p="chat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="badge">2</span><span class="tipl">Chat</span></button>
+    <button id="layoutbtn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="11" height="18" rx="2"/><rect x="16" y="3" width="5" height="8" rx="1"/><rect x="16" y="13" width="5" height="8" rx="1"/></svg><span class="tipl">Layout</span></button>
+    <button id="teachbtn"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span class="tipl">Teacher controls</span></button>
+    <button data-p="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="tipl">Settings</span></button>
+    <span class="sp"></span>
+    <button id="fs"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="tipl">Full screen</span></button>
+    <button class="leave" id="leave"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="tipl">Leave class</span></button>
+  </nav>
+</div>
+
+<div class="menu" id="layoutmenu">
+  <button data-l="">🖥️ Board + videos</button><button data-l="l-board">✏️ Board only</button><button data-l="l-gallery">👥 Videos only (gallery)</button>
+  <hr><button id="togglepanel">💬 Show / hide side panel</button>
+</div>
+<div class="menu" id="teachmenu">
+  <button class="tg" data-k="follow">👀 Students follow my page <span class="sp" style="flex:1"></span><span class="switch" role="switch" aria-checked="false"></span></button>
+  <button class="tg" data-k="lock">🔒 Stop students drawing <span style="flex:1"></span><span class="switch" role="switch" aria-checked="false"></span></button>
+  <hr><button>🧹 Clear students' drawing on this page</button><button class="danger">🗑️ Delete this page</button>
+  <hr><button>🔗 Invite links (student / teacher)</button><button>⏺ Record class audio</button>
+</div>
+
+<div class="modal" id="addmodal" role="dialog" aria-label="Add to class">
+  <div class="sheet"><h2>Add to the class <button id="addclose">✕</button></h2>
+    <div class="grid" id="addgrid"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="note">Preview only — buttons show the layout; no real video or saving</div>
+
+<script>
+const $ = (s) => document.querySelector(s), app = $("#app");
+const toast = (t) => { const e = $("#toast"); e.textContent = t; e.style.display = "block"; clearTimeout(e.t); e.t = setTimeout(() => (e.style.display = "none"), 1800); };
+// clock
+const t0 = Date.now(); setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $("#clock").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }, 1000);
+// tabs
+document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = (e) => { if (e.target.classList.contains("x")) { b.remove(); return; } document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x === b)); });
+// add launcher
+const APPS = [["✏️","Board","A blank page: grid, ruled or plain","#2f6fd6"],["📄","PDF / worksheet","Pages you can write on","#e5484d"],["📈","Graph","Shared Satya Graph for everyone","#30a46c"],["🧮","Calculator","Scientific, shared on screen","#8a5cd6"],["🖥️","Screen share","A window, tab or whole screen","#0ea5e9"],["❓","Quiz / poll","Ask a live question","#f5a524"],["∑","Maths (LaTeX)","Type a formula, place it on the board","#14b8a6"],["📂","My files","Worksheets and notes you saved","#64748b"]];
+$("#addgrid").innerHTML = APPS.map(([i, n, d, c]) => `<button class="app-i" data-n="${n}"><span class="ic" style="background:${c}22;color:${c};font-size:20px">${i}</span><span><strong>${n}</strong><small>${d}</small></span></button>`).join("");
+$("#addbtn").onclick = () => $("#addmodal").classList.add("open");
+$("#addclose").onclick = () => $("#addmodal").classList.remove("open");
+$("#addmodal").onclick = (e) => { if (e.target.id === "addmodal") e.target.classList.remove("open"); };
+document.querySelectorAll(".app-i").forEach((b) => b.onclick = () => { $("#addmodal").classList.remove("open"); const t = document.createElement("button"); t.className = "tab"; t.dataset.tab = ""; t.setAttribute("role", "tab"); t.innerHTML = `${b.querySelector(".ic").textContent} ${b.dataset.n} <span class="x">✕</span>`; $("#addbtn").before(t); t.onclick = (e) => { if (e.target.classList.contains("x")) { t.remove(); return; } document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x === t)); }; t.click(); });
+// tools
+let tool = "pen", color = "#1f4fd8", size = 3;
+document.querySelectorAll(".tools [data-t]").forEach((b) => b.onclick = () => { tool = b.dataset.t; document.querySelectorAll(".tools [data-t]").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("#pop").classList.remove("open"); });
+const COLORS = ["#0c1d3a","#1f4fd8","#e5484d","#30a46c","#f5a524","#8a5cd6","#0ea5e9","#ec4899"];
+$("#pop").innerHTML = COLORS.map((c) => `<button data-c="${c}"><span class="swatch" style="background:${c}"></span></button>`).join("") + [2, 4, 8].map((s) => `<button data-s="${s}" title="Size"><span style="display:block;width:${s + 4}px;height:${s + 4}px;border-radius:50%;background:#0c1d3a;margin:auto"></span></button>`).join("");
+$("#colorbtn").onclick = () => $("#pop").classList.toggle("open");
+$("#pop").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.c) { color = b.dataset.c; $("#sw").style.background = color; } if (b.dataset.s) size = +b.dataset.s; $("#pop").classList.remove("open"); };
+// drawing (preview)
+const cv = $("#cv"), cx = cv.getContext("2d"); let strokes = [], redo = [], cur = null;
+const fit = () => { const r = cv.getBoundingClientRect(); cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); draw(); };
+function draw() { cx.clearRect(0, 0, cv.width, cv.height); for (const s of strokes) { cx.globalAlpha = s.hl ? .35 : 1; cx.strokeStyle = s.c; cx.lineWidth = s.w; cx.lineCap = cx.lineJoin = "round"; cx.beginPath(); s.p.forEach(([x, y], i) => (i ? cx.lineTo(x, y) : cx.moveTo(x, y))); cx.stroke(); } cx.globalAlpha = 1; }
+cv.onpointerdown = (e) => { if (!["pen", "hl", "laser", "eraser"].includes(tool)) { toast(tool === "text" ? "Text & maths: click to type (in the real board)" : tool === "shape" ? "Shapes: line, arrow, box, circle, axes" : "Select: drag to move or copy"); return; }
+  cv.setPointerCapture(e.pointerId); const r = cv.getBoundingClientRect(), p = [e.clientX - r.left, e.clientY - r.top];
+  if (tool === "eraser") { strokes = strokes.filter((s) => !s.p.some(([x, y]) => Math.hypot(x - p[0], y - p[1]) < 14)); draw(); cur = { erase: true }; return; }
+  cur = { c: tool === "laser" ? "#ff2d55" : color, w: tool === "hl" ? 18 : tool === "laser" ? 5 : size, hl: tool === "hl", laser: tool === "laser", p: [p] }; strokes.push(cur); };
+cv.onpointermove = (e) => { if (!cur) return; const r = cv.getBoundingClientRect(), p = [e.clientX - r.left, e.clientY - r.top];
+  if (cur.erase) { strokes = strokes.filter((s) => !s.p.some(([x, y]) => Math.hypot(x - p[0], y - p[1]) < 14)); draw(); return; } cur.p.push(p); draw(); };
+cv.onpointerup = () => { if (cur && cur.laser) { const s = cur; setTimeout(() => { strokes = strokes.filter((x) => x !== s); draw(); }, 1500); } else if (cur && !cur.erase) redo = []; cur = null; };
+$("#undo").onclick = () => { const s = strokes.pop(); if (s) redo.push(s); draw(); };
+$("#redo").onclick = () => { const s = redo.pop(); if (s) strokes.push(s); draw(); };
+addEventListener("resize", fit); setTimeout(fit, 50);
+// media pill
+$("#mic").onclick = (e) => { e.currentTarget.classList.toggle("off"); toast(e.currentTarget.classList.contains("off") ? "Microphone off" : "Microphone on"); };
+$("#cam").onclick = (e) => { e.currentTarget.classList.toggle("off"); toast(e.currentTarget.classList.contains("off") ? "Camera off" : "Camera on"); };
+$("#share").onclick = (e) => { e.currentTarget.classList.toggle("on"); toast(e.currentTarget.classList.contains("on") ? "Sharing your screen (opens as a tab)" : "Stopped sharing"); };
+$("#hand").onclick = (e) => { e.currentTarget.classList.toggle("on"); $("#vhand").hidden = !e.currentTarget.classList.contains("on"); };
+$("#react").onclick = () => toast("👍 ❤️ 😂 👏 🎉 — reactions float over your video");
+// side panels
+const PANELS = {
+  chat: `<h3>💬 Chat<span class="sp"></span><span class="chip">2 new</span></h3><div class="body"><div class="msg"><small>Aarav · 4:31 PM</small>Can we redo question 3?</div><div class="msg me"><small>You · 4:32 PM</small>Sure — look at the board 👆</div></div><form onsubmit="event.preventDefault()"><input placeholder="Type a message…"><button class="chip" style="padding:8px 12px">Send</button></form>`,
+  people: `<h3>👥 People (2)</h3><div class="body"><div class="row"><span class="dot"></span><strong>Satya</strong><span class="chip">Teacher</span><span class="sp"></span>🎤 📷</div><div class="row"><span class="dot amber"></span>Aarav<span class="chip">Weak internet</span><span class="sp"></span>🎤 📷</div><p style="color:var(--muted);font-size:13px">Green = good · Amber = weak · Red = reconnecting (it reconnects on its own).</p></div>`,
+  settings: `<h3>⚙️ Settings</h3><div class="body"><div class="row">Strong noise filter<span class="sp"></span><span class="switch" role="switch" aria-checked="true"></span></div><div class="row">Notification sounds<span class="sp"></span><span class="switch" role="switch" aria-checked="true"></span></div><div class="row">Board paper<span class="sp"></span><span class="chip">Grid · Ruled · Plain</span></div><div class="row">Microphone / camera<span class="sp"></span><span class="chip">Choose device</span></div></div>`,
+};
+const showPanel = (k) => { $("#panel").innerHTML = PANELS[k]; document.querySelectorAll(".rail [data-p]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === k)); app.classList.remove("nopanel"); if (k === "chat") { const bd = document.querySelector('[data-p="chat"] .badge'); if (bd) bd.remove(); }
+  document.querySelectorAll(".panel .switch").forEach((s) => s.onclick = () => s.setAttribute("aria-checked", s.getAttribute("aria-checked") !== "true")); };
+document.querySelectorAll(".rail [data-p]").forEach((b) => b.onclick = () => (b.getAttribute("aria-pressed") === "true" ? (app.classList.toggle("nopanel"), b.setAttribute("aria-pressed", "false")) : showPanel(b.dataset.p)));
+showPanel("chat");
+// menus
+const openMenu = (m, btn) => { document.querySelectorAll(".menu").forEach((x) => x !== m && x.classList.remove("open")); const r = btn.getBoundingClientRect(); m.style.top = r.top + "px"; m.style.right = innerWidth - r.left + 8 + "px"; m.classList.toggle("open"); };
+$("#layoutbtn").onclick = (e) => { e.stopPropagation(); openMenu($("#layoutmenu"), e.currentTarget); };
+$("#teachbtn").onclick = (e) => { e.stopPropagation(); openMenu($("#teachmenu"), e.currentTarget); };
+document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) document.querySelectorAll(".menu").forEach((x) => x.classList.remove("open")); if (!e.target.closest("#colorbtn,#pop")) $("#pop").classList.remove("open"); });
+document.querySelectorAll("[data-l]").forEach((b) => b.onclick = () => { app.classList.remove("l-board", "l-gallery"); if (b.dataset.l) app.classList.add(b.dataset.l); $("#layoutmenu").classList.remove("open"); setTimeout(fit, 30);
+  if (b.dataset.l === "l-gallery" && $("#vids").children.length < 4) ["Diya", "Kabir", "Meera", "Rohan"].forEach((n, i) => $("#vids").insertAdjacentHTML("beforeend", `<div class="vid extra"><div class="av" style="background:${COLORS[i + 2]}">${n.slice(0, 2).toUpperCase()}</div><span class="nm"><span class="dot"></span>${n}</span></div>`)); });
+$("#togglepanel").onclick = () => { app.classList.toggle("nopanel"); $("#layoutmenu").classList.remove("open"); };
+document.querySelectorAll("#teachmenu .tg").forEach((b) => b.onclick = (e) => { e.stopPropagation(); const s = b.querySelector(".switch"); s.setAttribute("aria-checked", s.getAttribute("aria-checked") !== "true"); });
+$("#fs").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
+$("#leave").onclick = () => toast("Leave class? (asks to confirm in the real board)");
+// keyboard shortcuts
+addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") return; const k = { v: "select", p: "pen", h: "hl", e: "eraser", l: "laser", t: "text", s: "shape" }[e.key.toLowerCase()]; if (k) document.querySelector(`[data-t="${k}"]`).click(); if (e.ctrlKey && e.key === "z") $("#undo").click(); });
+</script>
+</body>
+</html>
