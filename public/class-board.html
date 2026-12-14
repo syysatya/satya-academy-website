@@ -19,6 +19,8 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .cb-grow{flex:1}
 .cb-dot{width:9px;height:9px;border-radius:50%;background:#c33;display:inline-block}
 .cb-dot.on{background:#1a8a3a}
+.cb-timer{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.cb-timer.soon{color:#b45309}
+.cb-endwarn{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:.6rem;align-items:center;background:#fdf0d9;color:#3a2600;border:1px solid #f5a524;border-radius:14px;padding:.6rem 1rem;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .cb-people{display:flex;gap:.3rem;flex-wrap:wrap}
 .cb-people span{font-size:.8rem;padding:.15rem .55rem;border-radius:999px;background:var(--surface2)}
 .cb-toggle[aria-pressed="true"]{background:var(--btn);color:#fff;border-color:transparent}
@@ -97,6 +99,7 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
   <a class="btn secondary small" id="back" href="/portal#/classes">←</a>
   <div><h1 id="title">Class board</h1><div class="muted" id="when"></div></div>
   <span class="cb-dot" id="dot" title="Connection"></span><span class="muted" id="state">Connecting…</span>
+  <span class="cb-timer" id="cbtimer" aria-live="polite"></span><button class="btn secondary small" id="extbtn" type="button" hidden title="Add 5 minutes to this class">＋5 min</button>
   <div class="cb-people" id="people" aria-label="On the board now"></div>
   <span class="cb-grow"></span>
   <span id="tcontrols" hidden>
@@ -359,7 +362,7 @@ function connect() {
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     switch (m.t) {
-      case "init": TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; B.pagesN = m.pages; B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; break;
+      case "init": setEnd(m.endAt); TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; B.pagesN = m.pages; B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; break;
       case "strokes": B.buf.push(...m.strokes); break;
       case "ready":
         B.board.load(B.buf, B.meta.pages, B.meta.paper); B.buf = []; B.ready = true;
@@ -385,6 +388,7 @@ function connect() {
       case "chat": CH.list.push(m.msg); if (CH.list.length > 200) CH.list.shift(); drawChat(); if (B.me && m.msg.by !== B.me.id) notify("chat", m.msg); break;
       case "hand": if (B.me && m.id === B.me.id) setHand(m.on, true); if (m.on && B.me && m.id !== B.me.id && B.me.teacher) notify("hand", m); break;
       case "error": toast(m.message, true); break;
+      case "endat": setEnd(m.endAt); toast(`⏱ Class extended — now ${m.ext} min longer`); break;
       case "av": avPeer(m); break;
       case "avgone": avGone(m.key); break;
     }
@@ -440,7 +444,11 @@ async function avStart() {
       if (/-saudio$/.test(info.name || "")) { const a = p.sa ||= document.body.appendChild(Object.assign(document.createElement("audio"), { autoplay: true })); a.srcObject = new MediaStream([e.track]); a.play().catch(() => {}); return; }
       if (/-screen$/.test(info.name || "")) { p.screen = new MediaStream([e.track]); if (curTab().k === "screen" && curTab().key === p.key) showScreen(p.key); return; }
       p.stream.addTrack(e.track); const v = p.el.querySelector("video"); if (v.srcObject !== p.stream) v.srcObject = p.stream; v.play().catch(() => {}); };
-    pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") toast("Video connection lost. Press Leave video, then join again.", true); };
+    // Connection drops (weak Wi-Fi, switching networks): rejoin video on its own.
+    pc.onconnectionstatechange = () => { const st = pc.connectionState; clearTimeout(AV.dropT);
+      if (st === "connected") { AV.retries = 0; return; }
+      if (st === "failed") avRejoin();
+      else if (st === "disconnected") AV.dropT = setTimeout(() => { if (AV.pc === pc && pc.connectionState !== "connected") avRejoin(); }, 6000); };
     const trs = AV.local.getTracks().map((t) => pc.addTransceiver(t, { direction: "sendonly",
       sendEncodings: [t.kind === "audio" ? { maxBitrate: 64000, priority: "high", networkPriority: "high" } : { maxBitrate: 600000, priority: "low" }] }));
     AV.audioSender = trs.find((tr) => tr.sender.track.kind === "audio")?.sender || null;
@@ -496,6 +504,16 @@ function avToggles() {
   if (AV.local) { AV.local.getAudioTracks().forEach((t) => t.enabled = AV.mic); AV.local.getVideoTracks().forEach((t) => t.enabled = AV.cam); }
   const me = document.getElementById("av-me"); if (me) avState(me, AV.mic, AV.cam, "You");
 }
+// Rejoin video after a drop, keeping mic and camera as they were. Tries again a few times, waiting longer each time.
+function avRejoin() {
+  if (!AV.on || AV.rejoining) return;
+  AV.rejoining = true; AV.retries = (AV.retries || 0) + 1;
+  const mic = AV.mic, cam = AV.cam; toast("Video connection dropped — reconnecting…");
+  avLeave(); AV.mic = mic; AV.cam = cam;
+  setTimeout(async () => { await avStart(); AV.rejoining = false;
+    if (!AV.on && AV.retries < 4) { AV.on = true; avRejoin(); } else if (!AV.on) toast("Could not reconnect video. Check the internet, then press Join video.", true); }, Math.min(8000, 1500 * AV.retries));
+}
+addEventListener("online", () => { if (AV.on && AV.pc && AV.pc.connectionState !== "connected") avRejoin(); });
 function avLeave() {
   if (AV.screen) shareStop();
   if (AV.on) sendMsg({ t: "av", off: true });
@@ -541,7 +559,8 @@ $("#avns").onclick = async () => {
   toast(AV.strong ? "Strong noise filter on." : "Strong noise filter off.");
 };
 $("#avstart").onclick = avStart;
-$("#avleave").onclick = avLeave;
+$("#avleave").onclick = () => { AV.retries = 0; avLeave(); };
+$("#extbtn").onclick = () => sendMsg({ t: "extend" });
 $("#avmic").onclick = () => { AV.mic = !AV.mic; avToggles(); avAnnounce(); };
 $("#avcam").onclick = () => { if (!AV.local || !AV.local.getVideoTracks().length) return toast("No camera in use."); AV.cam = !AV.cam; avToggles(); avAnnounce(); };
 $("#sidebtn").onclick = () => { const h = !$("#side").hidden; $("#side").hidden = h; $("#sidebtn").setAttribute("aria-pressed", String(!h)); window.dispatchEvent(new Event("resize")); if (!h && CH.tab === "chat") CH.unread = 0; badges(); };
@@ -582,6 +601,28 @@ function badges() {
   $("#sidebtn").textContent = "🎥 Video" + (n && $("#side").hidden ? ` (${n})` : "");
   document.title = (CH.unread ? `(${CH.unread}) ` : "") + CH.baseTitle;
 }
+// Class timer: time left from the calendar end (plus extensions). 5 minutes before the end everyone gets a warning;
+// the teacher can add 5 minutes at a time.
+const CT = { end: 0, warned: false };
+function setEnd(iso) { CT.end = Date.parse(iso || "") || 0; CT.warned = false; const b = document.getElementById("endwarn"); if (b) b.remove(); tickEnd(); }
+function tickEnd() {
+  const el = $("#cbtimer"), xb = $("#extbtn"); if (!el) return;
+  xb.hidden = !(CT.end && B.me && B.me.teacher);
+  if (!CT.end) { el.textContent = ""; return; }
+  const left = Math.round((CT.end - Date.now()) / 1000), mm = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`;
+  if (left > 3600) { el.textContent = ""; return; }
+  el.textContent = left > 0 ? `⏱ ${mm(left)} left` : `⏱ Over by ${mm(-left)}`;
+  el.classList.toggle("soon", left <= 300);
+  if (left <= 300 && left > 0 && !CT.warned) {
+    CT.warned = true; beep(660); setTimeout(() => beep(880), 200); setTimeout(() => beep(990), 400);
+    const w = document.createElement("div"); w.id = "endwarn"; w.className = "cb-endwarn"; w.setAttribute("role", "alert");
+    w.innerHTML = `<strong>⏱ 5 minutes left in this class</strong>${B.me && B.me.teacher ? '<button class="btn small" type="button" data-x>＋5 min</button>' : ""}<button class="btn secondary small" type="button" data-ok>OK</button>`;
+    document.body.appendChild(w);
+    w.querySelector("[data-ok]").onclick = () => w.remove();
+    const x = w.querySelector("[data-x]"); if (x) x.onclick = () => { sendMsg({ t: "extend" }); w.remove(); };
+  }
+}
+setInterval(tickEnd, 1000);
 function beep(f) {
   if (!CH.sound) return;
   try { const c = CH.ac ||= new AudioContext(), o = c.createOscillator(), g = c.createGain();
