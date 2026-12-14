@@ -170,6 +170,10 @@ body.v2 .chat-list{flex:1;overflow:auto;padding:12px}
 .cb-view{position:fixed;inset:4vh 4vw;z-index:80;background:#06152b;border:1px solid #1d3a63;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
 .cb-view header{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;color:#fff}.cb-view iframe{flex:1;border:0;background:#fff}
 body.embedv .cb-rail,body.embedv .cb-pill,body.embedv .cb-side,body.embedv .cb-head .cb-brand,body.embedv #extbtn,body.embedv .cb-timer{display:none!important}
+body.v2 #board .sb-stage{--sb-desk:#ffffff}
+body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius:999px;padding:4px 8px;bottom:12px}
+body.v2 .cb-pnav .btn{background:none!important;border:0!important;color:#fff!important;width:26px;height:26px;min-width:0;padding:0;border-radius:50%!important}
+body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
 </style></head>
 <body>
 <header class="cb-head">
@@ -1094,7 +1098,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     let d; try { d = await api("/api/teach/library?folder=" + libAt); } catch (e) { lib.innerHTML = `<h4>My folders</h4><p style="margin:.4rem .6rem">${esc(e.message)}</p>`; return; }
     const crumbs = [{ id: 0, name: "Home" }, ...d.path].map((c) => `<a href="#" data-go="${c.id}" style="color:#8bb8ff">${esc(c.name)}</a>`).join(" › ");
     lib.innerHTML = `<h4>My folders</h4><div style="margin:0 .6rem .4rem;font-size:.85rem">${crumbs}</div>
-      <div style="display:flex;gap:.4rem;margin:0 .5rem .5rem"><button class="btn small" type="button" data-new>＋ Folder</button><label class="btn small" style="cursor:pointer">⬆ Upload<input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" hidden data-up></label></div>
+      <div style="display:flex;gap:.4rem;margin:0 .5rem .5rem"><button class="btn small" type="button" data-new>＋ Folder</button><label class="btn small" style="cursor:pointer">⬆ Upload<input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple hidden data-up></label></div>
       ${d.items.length ? d.items.map((x) => `<div style="display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-radius:9px;background:#123057;margin:.25rem .3rem">
         <span>${x.kind === "folder" ? "📁" : /\.pdf$/i.test(x.name) ? "📄" : "🖼️"}</span>
         <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(x.name)}">${x.kind === "folder" ? `<a href="#" data-go="${x.id}" style="color:#fff">${esc(x.name)}</a> <span class="muted">(${x.n})</span>` : esc(x.name)}</span>
@@ -1109,8 +1113,10 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     const ins = e.target.closest("[data-ins]"); if (ins) { lib.hidden = true; try { const r = await fetch(`/api/teach/library/${ins.dataset.ins}/file`, { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not open the file.");
       await addPdfFile(new File([await r.blob()], ins.dataset.n, { type: "application/pdf" })); } catch (x) { toast(x.message, true); } }
   });
-  lib.addEventListener("change", async (e) => { const f = e.target.closest("[data-up]")?.files[0]; if (!f) return; const fd = new FormData(); fd.append("file", f); fd.append("parent", String(libAt));
-    toast("Uploading…"); try { await api("/api/teach/library/upload", { form: fd }); } catch (x) { toast(x.message, true); } drawLib(); });
+  lib.addEventListener("change", async (e) => { const fs = [...(e.target.closest("[data-up]")?.files || [])]; if (!fs.length) return; let ok = 0;
+    for (const [i, f] of fs.entries()) { toast(`Uploading ${i + 1} of ${fs.length}: ${f.name}`); const fd = new FormData(); fd.append("file", f); fd.append("parent", String(libAt));
+      try { await api("/api/teach/library/upload", { form: fd }); ok++; } catch (x) { toast(`${f.name}: ${x.message}`, true); } }
+    toast(`Uploaded ${ok} of ${fs.length} file(s).`); drawLib(); });
   q("#r-lib").onclick = () => { openPop(lib, q("#r-lib")); if (!lib.hidden) drawLib(); };
   add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="lib" hidden>📁 From my folders <span class="muted">— your saved worksheets</span></button>');
   add.addEventListener("click", (e) => { if (e.target.closest('[data-v2="lib"]')) { add.hidden = true; setTimeout(() => q("#r-lib").click(), 0); } });
@@ -1118,10 +1124,10 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   const nts = pop("p-notes", ""); nts.style.width = "320px"; nts.style.maxHeight = "70vh"; nts.style.overflow = "auto";
   q("#r-notes").onclick = async () => { openPop(nts, q("#r-notes")); if (nts.hidden) return;
     nts.innerHTML = '<h4>Past class notes</h4><p class="muted" style="margin:.4rem .6rem">Loading…</p>';
-    try { const d = await api("/api/notes"); const L = d.notes.filter((n) => n.id !== SID).slice(0, 60);
+    try { const d = await api("/api/notes?session=" + SID); const L = d.notes.filter((n) => n.id !== SID).slice(0, 60);
       nts.innerHTML = '<h4>Past class notes</h4>' + (L.length ? L.map((n) => `<a href="/class-board?c=${n.id}" target="_blank" rel="noopener" style="display:block;padding:.45rem .6rem;border-radius:9px;background:#123057;margin:.25rem .3rem;color:#eaf1fb;text-decoration:none">
         <strong>${esc(new Date(n.startAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }))}</strong> · ${esc(n.course || n.title)}<br><small class="muted">${esc(n.students ? n.students : n.title)}</small></a>`).join("")
-        + '<p style="margin:.5rem .6rem"><a href="/class-notes" target="_blank" rel="noopener" style="color:#8bb8ff">All class notes →</a></p>' : '<p class="muted" style="margin:.4rem .6rem">No saved boards yet.</p>');
+         : '<p class="muted" style="margin:.4rem .6rem">No saved boards yet.</p>');
     } catch (e) { nts.innerHTML = `<h4>Past class notes</h4><p style="margin:.4rem .6rem">${esc(e.message)}</p>`; } };
   setInterval(() => { const T = typeof B !== "undefined" && !!(B.me && B.me.teacher); q("#r-lib").hidden = !T; add.querySelector('[data-v2="lib"]').hidden = !T; }, 1000);
   // Pill: mic and camera always show; before video is on, pressing either joins video.
@@ -1143,6 +1149,33 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   nts.addEventListener("click", (e) => { const a = e.target.closest("a[href^='/class-board']"); if (!a) return; e.preventDefault(); nts.hidden = true;
     const v = el("div", "cb-view", `<header><strong style="flex:1">${esc(a.querySelector("strong") ? a.textContent.trim().split("\n")[0] : "Past class")}</strong><a class="btn secondary small" href="${a.href}" target="_blank" rel="noopener">Open in new tab</a><button class="btn small" type="button">✕ Close</button></header><iframe src="${a.getAttribute("href")}&embed=1" title="Past class board"></iframe>`);
     v.querySelector("button").onclick = () => v.remove(); document.body.appendChild(v); });
+  // Download the class notes as a PDF: every board page, with the Satya Academy logo, class name, date and website.
+  window.downloadNotes = async function () {
+    if (!B.board) return;
+    toast("Making the PDF…");
+    try {
+      if (!window.jspdf) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("Could not load the PDF maker.")); document.head.appendChild(sc); });
+      const imgs = await B.board.toImages(1.4), logo = await fetch("/favicon-192.png").then((r) => r.blob()).then((b) => new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); })).catch(() => null);
+      const doc = new jspdf.jsPDF({ unit: "pt", format: "a4" }), PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight();
+      const title = (B.info && B.info.session && B.info.session.title) || "Class notes", when = B.info && B.info.session ? new Date(B.info.session.startAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "";
+      for (let i = 0; i < imgs.length; i++) {
+        if (i) doc.addPage();
+        if (logo) doc.addImage(logo, "PNG", 32, 22, 26, 26);
+        doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(12, 29, 58); doc.text("Satya Academy", 64, 36);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(83, 101, 127); doc.text(`${title}${when ? " · " + when : ""}`, 64, 48);
+        doc.text("satyaacademy.org", PW - 32, 36, { align: "right" }); doc.text(`Page ${i + 1} of ${imgs.length}`, PW - 32, 48, { align: "right" });
+        doc.setDrawColor(219, 228, 241); doc.line(32, 58, PW - 32, 58);
+        const url = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(imgs[i]); });
+        const top = 68, maxW = PW - 64, maxH = PH - top - 40, k = Math.min(maxW / B.board.page.w, maxH / B.board.page.h);
+        doc.addImage(url, "PNG", (PW - B.board.page.w * k) / 2, top, B.board.page.w * k, B.board.page.h * k);
+        doc.setFontSize(8); doc.setTextColor(150, 160, 175); doc.text("Satya Academy · satyaacademy.org", PW / 2, PH - 18, { align: "center" });
+      }
+      doc.save(`${title.replace(/[^A-Za-z0-9 _-]/g, "").trim() || "Class notes"} ${B.info && B.info.session ? String(B.info.session.startAt).slice(0, 10) : ""}.pdf`);
+    } catch (e) { toast(e.message || "Could not make the PDF.", true); }
+  };
+  { const x = el("button", "btn", "⤓ Download class notes (PDF)"); x.type = "button"; x.onclick = () => { st.hidden = true; downloadNotes(); }; st.appendChild(x); }
+  nts.addEventListener("click", () => setTimeout(() => { const v = document.querySelector(".cb-view:last-of-type"); if (v && !v.dataset.dl) { v.dataset.dl = 1; const b = el("button", "btn secondary small", "⤓ PDF"); b.type = "button";
+    b.onclick = () => { try { v.querySelector("iframe").contentWindow.downloadNotes(); } catch (e) { toast("Open it first, then try again.", true); } }; v.querySelector("header").insertBefore(b, v.querySelector("header a")); } }, 0));
   // Old look, if ever needed: ?classic=1
 })();
 </script>

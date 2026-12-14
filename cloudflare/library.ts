@@ -69,7 +69,9 @@ export async function handleLibrary(request: Request, env: Env): Promise<Respons
 
 // Past class notes: every class that has a saved board, newest first, with its course (from the class calendar).
 async function notes(request: Request, env: Env): Promise<Response> {
-  const url = new URL(request.url), student = Number(url.searchParams.get("student")) || 0, db = env.DB;
+  const url = new URL(request.url), student = Number(url.searchParams.get("student")) || 0, session = Number(url.searchParams.get("session")) || 0, db = env.DB;
+  // ?session=<class>: only the classes of that class's calendar (the same student or group).
+  const same = session ? ` AND s.calendar_id = (SELECT calendar_id FROM class_sessions WHERE id = ${session})` : "";
   const cols = `s.id, s.title, s.start_at AS startAt, COALESCE(c.title, cs.name, '') AS course, b.updated_at AS savedAt`;
   const base = `FROM class_boards b CROSS JOIN class_sessions s ON s.id = b.session_id CROSS JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id LEFT JOIN courses c ON c.id = cs.course_id`;
   const t = await currentTeacher(request, env);
@@ -77,12 +79,12 @@ async function notes(request: Request, env: Env): Promise<Response> {
     const own = t.isAdmin ? "?1 > 0" : TEACHES;
     const sq = " AND (?2 = 0 OR EXISTS (SELECT 1 FROM calendar_students x WHERE x.calendar_id = s.calendar_id AND x.user_id = ?2))";
     const rows = (await db.prepare(`SELECT ${cols}, (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS students
-      ${base} WHERE ${own}${sq} AND s.start_at <= datetime('now', '+1 day') ORDER BY s.start_at DESC LIMIT 400`).bind(t.id, student).all<Row>()).results;
+      ${base} WHERE ${own}${sq}${same} AND s.start_at <= datetime('now', '+1 day') ORDER BY s.start_at DESC LIMIT 400`).bind(t.id, student).all<Row>()).results;
     return json({ notes: rows });
   }
   const u = await currentUser(request, env);
   if (!u || u.role !== "student") return fail("Please log in.", 401);
   const rows = (await db.prepare(`SELECT ${cols} ${base} JOIN calendar_students st ON st.calendar_id = s.calendar_id AND st.user_id = ?1
-    WHERE s.start_at <= datetime('now', '+1 day') ORDER BY s.start_at DESC LIMIT 400`).bind(u.id).all<Row>()).results;
+    WHERE s.start_at <= datetime('now', '+1 day')${same} ORDER BY s.start_at DESC LIMIT 400`).bind(u.id).all<Row>()).results;
   return json({ notes: rows });
 }
