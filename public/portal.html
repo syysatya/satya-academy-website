@@ -14,7 +14,20 @@
 .uc-sec{background:var(--surface2);border-radius:12px;padding:.6rem .75rem}.uc-sec h3{margin:0 0 .4rem;font-size:.85rem}
 .uc-row{display:flex;align-items:center;gap:.5rem;font-size:.88rem;margin:.2rem 0}
 .uc-card .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
-</style></head>
+</style><style>
+/* Dashboard colour accents (theme colours, so light and dark both work) */
+.hero-plan{background:linear-gradient(120deg,var(--chip) 0%,var(--surface) 60%);border-left:5px solid var(--btn)}
+.hero-plan .eyebrow{color:var(--link)}
+.hw-card{border-left:5px solid var(--warn)}
+.hw-card .stat3>div{border-radius:14px;padding:.55rem .3rem}
+.hw-card .stat3>div:nth-child(1){background:var(--warn-bg)}.hw-card .stat3>div:nth-child(1) b{color:var(--warn)}
+.hw-card .stat3>div:nth-child(2){background:var(--chip)}.hw-card .stat3>div:nth-child(2) b{color:var(--chip-ink)}
+.hw-card .stat3>div:nth-child(3){background:var(--ok-bg)}.hw-card .stat3>div:nth-child(3) b{color:var(--ok)}
+.uc-card{border-top:4px solid #3b82f6}.uc-card .uc-time{color:#3b82f6}
+.uc-card:nth-of-type(3n+2){border-top-color:#8b5cf6}.uc-card:nth-of-type(3n+2) .uc-time{color:#8b5cf6}
+.uc-card:nth-of-type(3n){border-top-color:#14b8a6}.uc-card:nth-of-type(3n) .uc-time{color:#14b8a6}
+</style>
+</head>
 <body>
 <header class="topbar">
   <a class="brand" href="#/dashboard"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
@@ -413,7 +426,7 @@ function planHero(d) {
   const p = (d.plans || [])[0];
   if (!p) return '<div class="card"><p class="eyebrow">MY LESSON PLAN</p><p class="muted" style="margin:0">Your teacher will set up your lesson plan with you soon.</p></div>';
   const topics = p.units.flatMap((u) => u.topics), done = topics.filter((t) => t.doneAt).length, next = topics.find((t) => !t.doneAt);
-  return `<div class="card"><div class="ringwrap">${ring(pct(done, topics.length))}<div style="flex:1;min-width:0"><p class="eyebrow">MY LESSON PLAN · ${esc(p.course)}</p>
+  return `<div class="card hero-plan"><div class="ringwrap">${ring(pct(done, topics.length))}<div style="flex:1;min-width:0"><p class="eyebrow">MY LESSON PLAN · ${esc(p.course)}</p>
     <strong>${next ? "Next: " + esc(next.title) : "All topics done 🎉"}</strong><p class="muted" style="margin:0">${done} of ${topics.length} topics done${d.plans.length > 1 ? ` · +${d.plans.length - 1} more plan${d.plans.length > 2 ? "s" : ""}` : ""}</p></div>
     <a class="btn" href="#/plan">Open plan</a></div></div>`;
 }
@@ -426,7 +439,7 @@ function viewDashboard() {
     <a class="btn secondary small" href="/learn#/l/${nx.lesson.id}">${nx.started ? "Continue" : "Start"}</a></div>` : "";
   $("#main").innerHTML = `<div class="greet"><div><h1>${greeting()}, ${esc(first)}</h1><p>Here is how your learning is going.</p></div></div>
   <div id="planhero">${S.plan ? planHero(S.plan) : '<div class="card"><p class="muted" style="margin:0">Loading your lesson plan…</p></div>'}</div>
-  <div class="card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>
+  <div class="card hw-card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>
   ${todo.length ? `<div class="hwlist" style="margin-top:.6rem">${todo.slice(0, 3).map((a) => hwItem(a, true)).join("")}</div>` : ""}</div>
   ${upcomingCards()}
   <div class="sectionhead"><h2>Extra practice</h2><a href="#/courses">All courses</a></div>
