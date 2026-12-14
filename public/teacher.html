@@ -44,6 +44,7 @@ const ADMIN_TABS = [
   { id: "reports", icon: "📊", label: "Reports", group: "Money", note: "Monthly summary, attendance, teacher payouts" },
   { id: "news", icon: "📣", label: "Announcements", group: "Messages", note: "What's new for students and parents" },
   { id: "reviews", icon: "⭐", label: "Reviews", group: "Messages", note: "Parent feedback and homepage reviews" },
+  { id: "health", icon: "🩺", label: "System health", group: "System", note: "Site speed, database and storage use vs free limits" },
 ];
 function viewAdminHome(badge) {
   const groups = [...new Set(ADMIN_TABS.map((t) => t.group))];
@@ -98,6 +99,7 @@ async function render() {
   else if (tab === "teachers") await viewTeachers();
   else if (tab === "reports") await viewReports();
   else if (tab === "news") await viewAnnouncements();
+  else if (tab === "health") await viewHealth();
   else await viewMarking();
 }
 async function guarded(button, fn) {
@@ -106,6 +108,56 @@ async function guarded(button, fn) {
 }
 
 // ---------- Availability: any teacher's week, in any time zone ----------
+// System health: database, files, server speed, Cloudflare usage (7 days) vs free-plan limits, and a speed check of key pages.
+async function viewHealth() {
+  const v = $("#view"); v.innerHTML = '<p class="muted">Checking…</p>';
+  const t0 = performance.now(); let d;
+  try { d = await api("/api/admin/health"); } catch (e) { v.innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  const rt = Math.round(performance.now() - t0), L = d.limits;
+  const mb = (b) => b >= 1e9 ? (b / 1e9).toFixed(2) + " GB" : (b / 1e6).toFixed(1) + " MB";
+  const n = (x) => Number(x || 0).toLocaleString();
+  const bar = (used, max) => { const p = Math.min(100, (used / max) * 100), c = p > 80 ? "#e5484d" : p > 50 ? "#f5a524" : "#30a46c";
+    return `<div style="height:8px;border-radius:99px;background:rgba(127,140,170,.2);margin:.35rem 0"><div style="width:${Math.max(p, 1)}%;height:100%;border-radius:99px;background:${c}"></div></div><small class="muted">${p < 0.1 ? "<0.1" : p.toFixed(1)}% of free limit</small>`; };
+  const ms = (x, good, ok) => `<strong style="color:${x <= good ? "#30a46c" : x <= ok ? "#f5a524" : "#e5484d"}">${Math.round(x)} ms</strong>`;
+  const tile = (title, big, extra = "") => `<div class="card" style="padding:1rem"><small class="muted">${title}</small><div style="font-size:1.5rem;font-weight:700;margin:.2rem 0">${big}</div>${extra}</div>`;
+  const db = d.db || {}, f = d.files || {}, cf = d.cloudflare || {};
+  let html = `<div class="sectionhead"><h1 style="margin:0">System health <small class="muted" style="font-size:.9rem">· ${esc(d.site)}</small></h1><button class="btn" id="hrefresh" type="button">Refresh</button></div>
+  <p class="muted">Checked ${new Date(d.checkedAt).toLocaleString()}. Green = fine, amber = watch, red = act.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:1rem 0">
+    ${tile("Database size", db.error ? "—" : mb(db.sizeBytes), db.error ? `<small>${esc(db.error)}</small>` : bar(db.sizeBytes, L.d1StorageBytes))}
+    ${tile("File storage (PDFs, images)", f.error ? "—" : mb(f.bytes), f.error ? `<small>${esc(f.error)}</small>` : `<small class="muted">${n(f.count)} files${f.partial ? "+" : ""}</small>${bar(f.bytes, L.r2StorageBytes)}`)}
+    ${tile("Database response", db.error ? "—" : ms(db.pingMs, 30, 120), '<small class="muted">One tiny query, from the server</small>')}
+    ${tile("This page's data", ms(rt, 600, 1500), `<small class="muted">Server work ${d.serverMs} ms; rest is network</small>`)}
+  </div>`;
+  html += `<div class="card" style="padding:1rem;margin-bottom:1rem"><div class="sectionhead"><h3 style="margin:0">Speed check</h3><button class="btn" id="hspeed" type="button">Run speed check</button></div><p class="muted" style="margin:.3rem 0 0">Times the main dashboard pages, as you see them now (no cache).</p><div id="hspeedout"></div></div>`;
+  if (!cf.connected) html += `<div class="card" style="padding:1rem;margin-bottom:1rem"><h3 style="margin-top:0">Cloudflare usage (requests, database reads/writes)</h3><p class="muted">Not connected yet. It needs two settings on the site: <code>CF_ACCOUNT_ID</code> and <code>CF_API_TOKEN</code> (a token with "Account Analytics: Read"). Ask Claude to connect it.</p></div>`;
+  else if (cf.error) html += `<div class="card" style="padding:1rem;margin-bottom:1rem"><h3 style="margin-top:0">Cloudflare usage</h3><p>Could not load: ${esc(cf.error)}</p></div>`;
+  else {
+    const W = cf.workers || [], D = cf.d1 || [], today = (a) => a[a.length - 1] || {};
+    const tw = today(W), td = today(D), sum = (a, k) => a.reduce((s, x) => s + (x[k] || 0), 0);
+    html += `<h3>Cloudflare usage · last 7 days</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:.5rem 0 1rem">
+      ${tile("Requests today", n(tw.requests), bar(tw.requests || 0, L.requestsPerDay))}
+      ${tile("Errors (7 days)", n(sum(W, "errors")), `<small class="muted">${sum(W, "requests") ? ((sum(W, "errors") / sum(W, "requests")) * 100).toFixed(2) : 0}% of ${n(sum(W, "requests"))} requests</small>`)}
+      ${tile("Server CPU per request", tw.cpuP50 != null ? `${tw.cpuP50.toFixed(1)} ms` : "—", `<small class="muted">Typical today; slowest 1%: ${tw.cpuP99 != null ? tw.cpuP99.toFixed(1) : "—"} ms (free limit ${L.cpuMsPerRequest} ms)</small>`)}
+      ${tile("Database rows read today", n(td.rowsRead), bar(td.rowsRead || 0, L.d1RowsReadPerDay))}
+      ${tile("Database rows written today", n(td.rowsWritten), bar(td.rowsWritten || 0, L.d1RowsWrittenPerDay))}
+    </div>
+    <div class="card" style="padding:1rem;overflow:auto;margin-bottom:1rem"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr style="text-align:left"><th>Day</th><th>Requests</th><th>Errors</th><th>CPU typical / slowest 1%</th><th>DB rows read</th><th>DB rows written</th></tr></thead><tbody>
+    ${[...new Set([...W.map((x) => x.date), ...D.map((x) => x.date)])].sort().reverse().map((dt) => { const w = W.find((x) => x.date === dt) || {}, q = D.find((x) => x.date === dt) || {};
+      return `<tr style="border-top:1px solid rgba(127,140,170,.2)"><td>${dt}</td><td>${n(w.requests)}</td><td>${n(w.errors)}</td><td>${w.cpuP50 != null ? w.cpuP50.toFixed(1) + " / " + w.cpuP99.toFixed(1) + " ms" : "—"}</td><td>${n(q.rowsRead)}</td><td>${n(q.rowsWritten)}</td></tr>`; }).join("")}
+    </tbody></table></div>`;
+  }
+  if (!db.error) html += `<details class="card" style="padding:1rem"><summary><strong>Database tables</strong> · ${db.tables.length} tables, ${n(db.totalRows)} rows</summary><table style="width:100%;margin-top:.5rem;font-size:.9rem">${db.tables.map((t) => `<tr><td>${esc(t.name)}</td><td style="text-align:right">${n(t.rows)}</td></tr>`).join("")}</table></details>`;
+  v.innerHTML = html;
+  $("#hrefresh").onclick = viewHealth;
+  $("#hspeed").onclick = async () => {
+    const out = $("#hspeedout"), pages = [["Students", "/api/admin/students"], ["Lesson plans", "/api/teach/plans"], ["Availability", "/api/admin/availability"], ["Homework to mark", "/api/admin/submissions"], ["Trial requests", "/api/admin/trials?count=1"], ["Chat", "/api/chat/threads"]];
+    out.innerHTML = '<p class="muted">Timing…</p>'; const rows = [];
+    for (const [label, path] of pages) { const s = performance.now(); let okk = true; try { await api(path); } catch (e) { okk = e.status !== 404 && e.status < 500; } rows.push([label, performance.now() - s, okk]); }
+    out.innerHTML = `<table style="width:100%;margin-top:.5rem">${rows.map(([l, t, okk]) => `<tr><td>${l}</td><td style="text-align:right">${okk ? ms(t, 600, 1500) : '<span style="color:#e5484d">error</span>'}</td></tr>`).join("")}</table><small class="muted">Under 600 ms feels instant; over 1.5 s feels slow.</small>`;
+  };
+}
+
 async function viewAvailabilityAdmin() {
   const { teachers } = await apiCached("/api/admin/availability");
   let pick = Number(sessionStorage.getItem("av-teacher")) || (teachers[0] && teachers[0].id);

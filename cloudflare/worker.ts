@@ -55,6 +55,8 @@ export interface Env {
   REALTIME_APP_SECRET?: string;      // secret: Cloudflare Realtime SFU app secret
   REALTIME_TURN_KEY_ID?: string;     // optional secret: Realtime TURN key id (strict school/office networks)
   REALTIME_TURN_KEY_TOKEN?: string;  // optional secret: Realtime TURN key token
+  CF_ACCOUNT_ID?: string;     // optional secret: Cloudflare account id (admin System health usage numbers)
+  CF_API_TOKEN?: string;      // optional secret: token with "Account Analytics: Read" (health.ts)
   PARENT_EMAILS?: string;     // "on" sends confirmation emails to parents (needs Workers Paid)
 }
 const allowedOrigins = ["https://satyaacademy.org", "https://www.satyaacademy.org"];
