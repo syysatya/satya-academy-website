@@ -3,12 +3,24 @@ async function api(path, opts = {}) {
   const init = { method: opts.method || "GET", credentials: "same-origin", headers: {} };
   if (opts.json !== undefined) { init.method = "POST"; init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.json); }
   if (opts.form) { init.method = "POST"; init.body = opts.form; }
+  if (init.method !== "GET") _apiCache.clear();
   const res = await fetch(path, init);
   let data = {};
   try { data = await res.json(); } catch (e) { /* non-JSON response */ }
   if (!res.ok) { const err = new Error(data.error || "Something went wrong. Please try again."); err.status = res.status; err.code = data.code; err.data = data; throw err; }
   return data;
 }
+// Pages that open often keep their data for 2 minutes and are preloaded quietly, so they open at once.
+// Any change (POST/DELETE) clears the cache, so you always see your own edits.
+const _apiCache = new Map();
+function apiCached(path, ttl = 120000) {
+  const e = _apiCache.get(path);
+  if (e && Date.now() - e.t < ttl) return e.p;
+  const p = api(path).catch((err) => { _apiCache.delete(path); throw err; });
+  _apiCache.set(path, { t: Date.now(), p });
+  return p;
+}
+function preload(paths) { (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => paths.forEach((p) => apiCached(p).catch(() => {}))); }
 function esc(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }

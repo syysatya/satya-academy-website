@@ -18,7 +18,7 @@
     clearInterval(timer);
     if (!document.getElementById("chatcss")) { const st = document.createElement("style"); st.id = "chatcss"; st.textContent = css; document.head.appendChild(st); }
     el.innerHTML = '<p class="muted">Loading…</p>';
-    let d; try { d = await api("/api/chat/threads" + (opts.all ? "?all=1" : "")); } catch (e) { el.innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+    let d; try { d = await apiCached("/api/chat/threads" + (opts.all ? "?all=1" : ""), 20000); } catch (e) { el.innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
     const other = (x) => (d.me === "student" ? x.teacher : opts.all ? `${x.student} · ${x.teacher}` : x.student);
     const head = `<div class="sectionhead"><h1 style="margin:0">${opts.all ? "All chats" : "Chat"}</h1>${d.isAdmin ? `<a href="${opts.all ? "#/chat" : "#/chat/all"}">${opts.all ? "My chats" : "All chats (view only) →"}</a>` : ""}</div>
       ${opts.all ? '<p class="muted">Every student–teacher chat, for safety. You can read them but not write in them.</p>' : ""}`;

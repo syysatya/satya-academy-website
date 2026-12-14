@@ -166,7 +166,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
       const old = await db.prepare("SELECT id, status, adjustments, note FROM invoices WHERE user_id = ? AND month = ?").bind(cfg.user_id, month).first<Row>();
       if (old && old.status !== "draft") { skipped++; continue; }
       const { lines, classesTaken } = await buildLines(db, Number(cfg.user_id), cfg, month);
-      if (cfg.billing_type === "hourly" && !lines.length) continue; // nothing to bill
+      if (!classesTaken) { if (old) await db.prepare("DELETE FROM invoices WHERE id = ? AND status = 'draft'").bind(old.id).run(); continue; } // no classes this month: no invoice, also for a monthly fee
       const adj = old ? JSON.parse(String(old.adjustments || "[]")) : [];
       const note = old && !/^\d+ class(es)? this month\.$/.test(String(old.note)) ? String(old.note) : ""; // drop the old automatic note
       await db.prepare(`INSERT INTO invoices (user_id, month, currency, billing_type, lines, adjustments, total, note) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)

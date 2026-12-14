@@ -25,7 +25,7 @@
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
 <script>
-let tab = "home", openCourse = null, curriculumCourse = null, quizLesson = null, editLesson = null, quizReturn = "curriculum", lessonDraft = null, hwDraft = null;
+let tab = location.hash === "#plans" ? "plans" : "home", openCourse = null, curriculumCourse = null, quizLesson = null, editLesson = null, quizReturn = "curriculum", lessonDraft = null, hwDraft = null;
 
 function setTab(name) { if (typeof leaveOk === "function" && !leaveOk()) return; tab = name; openCourse = null; curriculumCourse = null; quizLesson = null; editLesson = null; edKeys = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } if (typeof B !== "undefined") B.reset(); render(); }
 const ADMIN_TABS = [
@@ -55,7 +55,8 @@ function viewAdminHome(badge) {
 }
 const BADGES = { at: 0, marking: 0, trials: 0, plans: 0 };
 async function refreshBadges() {
-  const [s, t, cp] = await Promise.all([api("/api/admin/submissions"), api("/api/admin/trials?count=1").catch(() => ({})), api("/api/teach/plans").catch(() => ({ plans: [] }))]);
+  const [s, t, cp] = await Promise.all([api("/api/admin/submissions"), api("/api/admin/trials?count=1").catch(() => ({})), apiCached("/api/teach/plans").catch(() => ({ plans: [] }))]);
+  preload(["/api/admin/availability"]);
   Object.assign(BADGES, { at: Date.now(), marking: s.submissions.length, trials: t.newCount || 0, plans: cp.plans.filter((x) => x.deleteRequestedAt).length });
 }
 function paintBadges() {
@@ -106,7 +107,7 @@ async function guarded(button, fn) {
 
 // ---------- Availability: any teacher's week, in any time zone ----------
 async function viewAvailabilityAdmin() {
-  const { teachers } = await api("/api/admin/availability");
+  const { teachers } = await apiCached("/api/admin/availability");
   let pick = Number(sessionStorage.getItem("av-teacher")) || (teachers[0] && teachers[0].id);
   if (!teachers.some((t) => t.id === pick) && teachers[0]) pick = teachers[0].id;
   $("#view").innerHTML = `<h1>Availability</h1>
@@ -193,12 +194,12 @@ async function viewStudents() {
 // ---------- Lesson plans (admin): all plans, edit/delete any, approve teachers' delete requests ----------
 // The plan editor and import live on the teaching page (/teach#/plans/...), so there is one editor for everyone.
 async function viewCoursePlans() {
-  const T = await api("/api/teach/plans"), course = new Map(T.courses.map((c) => [c.id, c.title]));
+  const T = await apiCached("/api/teach/plans"), course = new Map(T.courses.map((c) => [c.id, c.title]));
   const reqs = T.plans.filter((x) => x.deleteRequestedAt);
   const weeks = (x) => x.units.reduce((a, u) => a + u.weeks, 0) + x.extras.reduce((a, u) => a + u.weeks, 0);
   const row = (x) => `<tr><td><strong>${esc(x.name)}</strong>${x.deleteRequestedAt ? ' <span class="badge">Delete requested</span>' : ""}</td><td>${esc(course.get(x.courseId) || "?")}</td>
     <td>${esc(x.author || "—")}</td><td>${x.units.length} units${x.extras.length ? ` + ${x.extras.length}` : ""} · ${weeks(x)} wk</td><td>${x.usedBy || 0}</td><td>${esc(String(x.updatedAt || "").slice(0, 10))}</td>
-    <td style="white-space:nowrap"><button class="btn secondary small" type="button" data-pview="${x.id}">View</button> <a class="btn secondary small" href="/teach?as=admin#/plans/${x.id}">Edit</a> <button class="btn secondary small" type="button" data-pdel="${x.id}">Delete</button></td></tr>`;
+    <td style="white-space:nowrap"><button class="btn secondary small" type="button" data-pview="${x.id}">View</button> <button class="btn secondary small" type="button" data-ppage="${x.id}" title="Plan page to share with parents">📄 Plan page</button> <a class="btn secondary small" href="/teach?as=admin#/plans/${x.id}">Edit</a> <button class="btn secondary small" type="button" data-pdel="${x.id}">Delete</button></td></tr>`;
   $("#view").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Lesson plans</h1><span class="row" style="gap:.5rem"><a class="btn secondary small" href="/teach?as=admin#/plans/import">⬆ Import plan</a><a class="btn small" href="/teach?as=admin#/plans/new">＋ New plan</a></span></div>
     <p class="muted">Teaching timelines for a course (units in order, weeks for each). Teachers add and change their own; deleting a plan that students use needs your approval. Students' own plans never change when a plan is deleted.</p>
     ${reqs.length ? `<div class="card"><h2 style="margin-top:0">Delete requests (${reqs.length})</h2>${reqs.map((x) => `<div class="row" style="gap:.6rem;flex-wrap:wrap;margin:.4rem 0">
@@ -207,6 +208,9 @@ async function viewCoursePlans() {
     ${T.plans.length ? `<div class="card"><div class="tablewrap"><table style="width:100%"><thead><tr><th>Plan</th><th>Course</th><th>Author</th><th>Length</th><th>Students</th><th>Updated</th><th></th></tr></thead><tbody>${T.plans.map(row).join("")}</tbody></table></div></div>`
       : '<div class="card empty"><h3>No lesson plans yet</h3><p>Use ＋ New plan, or import one made with ChatGPT.</p></div>'}`;
   const done = () => { BADGES.at = 0; render(); };
+  document.querySelectorAll("[data-ppage]").forEach((b) => b.addEventListener("click", async () => { const w = window.open("", "_blank");
+    try { const r = await api(`/api/teach/plans/${b.dataset.ppage}/share`, { json: {} }); w.location = "/plan?t=" + r.token; } catch (e) { w.close(); toast(e.message, true); } }));
+  if (!window._pvOutside) { window._pvOutside = true; document.addEventListener("click", (e) => { if (!e.target.closest("tr[data-pv], [data-pview]")) document.querySelectorAll("tr[data-pv]").forEach((r) => r.remove()); }); }
   // View a plan in full: every unit in order with its weeks and topics.
   document.querySelectorAll("[data-pview]").forEach((b) => b.addEventListener("click", async () => {
     const tr = b.closest("tr"), next = tr.nextElementSibling;
