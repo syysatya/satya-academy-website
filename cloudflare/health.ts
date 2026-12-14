@@ -15,13 +15,11 @@ async function database(env: Env) {
   const ping = await env.DB.prepare("SELECT 1 AS ok").run();
   const pingMs = Date.now() - t0;
   const tables = (await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name").all<{ name: string }>()).results.map((r) => r.name);
-  const counts: { name: string; rows: number }[] = [];
-  // One query per 40 tables keeps it to a couple of round trips.
-  for (let i = 0; i < tables.length; i += 40) {
-    const part = tables.slice(i, i + 40);
-    const sql = part.map((n) => `SELECT '${n.replace(/'/g, "''")}' AS name, COUNT(*) AS rows FROM "${n.replace(/"/g, '""')}"`).join(" UNION ALL ");
-    counts.push(...(await env.DB.prepare(sql).all<{ name: string; rows: number }>()).results);
-  }
+  // D1 allows only a few terms per compound SELECT, so count 5 tables per query and send all queries in one batch.
+  const q = (n: string) => `SELECT '${n.replace(/'/g, "''")}' AS name, COUNT(*) AS rows FROM "${n.replace(/"/g, '""')}"`;
+  const stmts: D1PreparedStatement[] = [];
+  for (let i = 0; i < tables.length; i += 5) stmts.push(env.DB.prepare(tables.slice(i, i + 5).map(q).join(" UNION ALL ")));
+  const counts = (await env.DB.batch<{ name: string; rows: number }>(stmts)).flatMap((r) => r.results);
   counts.sort((a, b) => b.rows - a.rows);
   return { sizeBytes: Number((ping.meta as Row).size_after) || 0, pingMs, tables: counts, totalRows: counts.reduce((a, c) => a + c.rows, 0) };
 }
