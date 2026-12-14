@@ -954,6 +954,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     <button type="button" id="r-ppl" title="People">👥<span class="rb" id="r-pplb" hidden></span></button>
     <button type="button" id="r-lay" title="Layout">🗔</button>
     <button type="button" id="r-teach" title="Teacher controls" hidden>⋯</button>
+    <button type="button" id="r-lib" title="My folders" hidden>📁</button>
+    <button type="button" id="r-notes" title="Past class notes">🗂️</button>
     <button type="button" id="r-set" title="Settings">⚙️</button><span class="sp"></span>
     <button type="button" id="r-full" title="Full screen">⛶</button><a id="r-leave" class="leave" title="Leave class" href="#">⎋</a>`;
   q(".cb-main").appendChild(rail);
@@ -1061,6 +1063,44 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   head.prepend(brand); const tb = q("#tabbar"); brand.after(tb);
   const setBrandTitle = () => { brand.title = (q("#title").textContent || "") + " · " + (q("#when").textContent || ""); }; setInterval(setBrandTitle, 2000);
   q("#avstart").textContent = "🎥 Join video";
+  // My folders (teachers): browse, make folders, upload, and insert a PDF straight into the class as pages.
+  const lib = pop("p-lib", ""); lib.style.width = "320px"; lib.style.maxHeight = "70vh"; lib.style.overflow = "auto";
+  let libAt = 0;
+  async function drawLib() {
+    lib.innerHTML = '<h4>My folders</h4><p class="muted" style="margin:.4rem .6rem">Loading…</p>';
+    let d; try { d = await api("/api/teach/library?folder=" + libAt); } catch (e) { lib.innerHTML = `<h4>My folders</h4><p style="margin:.4rem .6rem">${esc(e.message)}</p>`; return; }
+    const crumbs = [{ id: 0, name: "Home" }, ...d.path].map((c) => `<a href="#" data-go="${c.id}" style="color:#8bb8ff">${esc(c.name)}</a>`).join(" › ");
+    lib.innerHTML = `<h4>My folders</h4><div style="margin:0 .6rem .4rem;font-size:.85rem">${crumbs}</div>
+      <div style="display:flex;gap:.4rem;margin:0 .5rem .5rem"><button class="btn small" type="button" data-new>＋ Folder</button><label class="btn small" style="cursor:pointer">⬆ Upload<input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" hidden data-up></label></div>
+      ${d.items.length ? d.items.map((x) => `<div style="display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-radius:9px;background:#123057;margin:.25rem .3rem">
+        <span>${x.kind === "folder" ? "📁" : /\.pdf$/i.test(x.name) ? "📄" : "🖼️"}</span>
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(x.name)}">${x.kind === "folder" ? `<a href="#" data-go="${x.id}" style="color:#fff">${esc(x.name)}</a> <span class="muted">(${x.n})</span>` : esc(x.name)}</span>
+        ${x.kind === "file" && /\.pdf$/i.test(x.name) ? `<button class="btn small" type="button" data-ins="${x.id}" data-n="${esc(x.name)}" style="width:auto!important;background:#2f6fd6!important">Insert</button>` : ""}
+        ${x.kind === "file" ? `<a class="btn small" href="/api/teach/library/${x.id}/file" target="_blank" rel="noopener" style="width:auto">Open</a>` : ""}
+        <button class="btn small" type="button" data-del="${x.id}" title="Delete" style="width:auto!important">🗑</button></div>`).join("") : '<p class="muted" style="margin:.4rem .6rem">Empty. Upload worksheets (PDF) or make folders.</p>'}`;
+  }
+  lib.addEventListener("click", async (e) => {
+    const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); libAt = +g.dataset.go; return drawLib(); }
+    if (e.target.closest("[data-new]")) { const n = prompt("Folder name?"); if (n) { await api("/api/teach/library/folder", { json: { name: n, parent: libAt } }).catch((x) => toast(x.message, true)); drawLib(); } return; }
+    const d = e.target.closest("[data-del]"); if (d && confirm("Delete this?")) { await api(`/api/teach/library/${d.dataset.del}/delete`, { json: {} }).catch((x) => toast(x.message, true)); return drawLib(); }
+    const ins = e.target.closest("[data-ins]"); if (ins) { lib.hidden = true; try { const r = await fetch(`/api/teach/library/${ins.dataset.ins}/file`, { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not open the file.");
+      await addPdfFile(new File([await r.blob()], ins.dataset.n, { type: "application/pdf" })); } catch (x) { toast(x.message, true); } }
+  });
+  lib.addEventListener("change", async (e) => { const f = e.target.closest("[data-up]")?.files[0]; if (!f) return; const fd = new FormData(); fd.append("file", f); fd.append("parent", String(libAt));
+    toast("Uploading…"); try { await api("/api/teach/library/upload", { form: fd }); } catch (x) { toast(x.message, true); } drawLib(); });
+  q("#r-lib").onclick = () => { openPop(lib, q("#r-lib")); if (!lib.hidden) drawLib(); };
+  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="lib" hidden>📁 From my folders <span class="muted">— your saved worksheets</span></button>');
+  add.addEventListener("click", (e) => { if (e.target.closest('[data-v2="lib"]')) { add.hidden = true; setTimeout(() => q("#r-lib").click(), 0); } });
+  // Past class notes: earlier boards of this class's student(s), newest first; open read-only in a new tab.
+  const nts = pop("p-notes", ""); nts.style.width = "320px"; nts.style.maxHeight = "70vh"; nts.style.overflow = "auto";
+  q("#r-notes").onclick = async () => { openPop(nts, q("#r-notes")); if (nts.hidden) return;
+    nts.innerHTML = '<h4>Past class notes</h4><p class="muted" style="margin:.4rem .6rem">Loading…</p>';
+    try { const d = await api("/api/notes"); const L = d.notes.filter((n) => n.id !== SID).slice(0, 60);
+      nts.innerHTML = '<h4>Past class notes</h4>' + (L.length ? L.map((n) => `<a href="/class-board?c=${n.id}" target="_blank" rel="noopener" style="display:block;padding:.45rem .6rem;border-radius:9px;background:#123057;margin:.25rem .3rem;color:#eaf1fb;text-decoration:none">
+        <strong>${esc(new Date(n.startAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }))}</strong> · ${esc(n.course || n.title)}<br><small class="muted">${esc(n.students ? n.students : n.title)}</small></a>`).join("")
+        + '<p style="margin:.5rem .6rem"><a href="/class-notes" target="_blank" rel="noopener" style="color:#8bb8ff">All class notes →</a></p>' : '<p class="muted" style="margin:.4rem .6rem">No saved boards yet.</p>');
+    } catch (e) { nts.innerHTML = `<h4>Past class notes</h4><p style="margin:.4rem .6rem">${esc(e.message)}</p>`; } };
+  setInterval(() => { const T = typeof B !== "undefined" && !!(B.me && B.me.teacher); q("#r-lib").hidden = !T; add.querySelector('[data-v2="lib"]').hidden = !T; }, 1000);
   // Old look, if ever needed: ?classic=1
 })();
 </script>
