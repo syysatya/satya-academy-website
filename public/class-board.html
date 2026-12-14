@@ -141,6 +141,13 @@ body.v2 .cb-menu{background:#0d2748;border-color:#1d3a63;color:#eaf1fb}
 body.v2 .cb-menu button:hover{background:#123057}
 body.v2.lay-board .cb-side{display:none}
 body.v2.lay-gallery .cb-left{display:none}body.v2.lay-gallery .cb-side{flex:1;width:auto}body.v2.lay-gallery .av-tiles{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+body.v2 #back,body.v2 #title,body.v2 #when,body.v2 .cb-head>div:has(#title){display:none!important}
+.cb-brand{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap;color:#fff;padding-right:6px}.cb-brand b{color:#8bb8ff}
+body.v2 .cb-head #tabbar{flex:1;min-width:0;overflow-x:auto;padding:0;margin:0;background:none;border:0}
+body.v2 .cb-head .cb-grow{display:none}
+body.v2 #tabbar .ct{background:none;border:0;color:#9db4d6;border-radius:10px;padding:7px 12px}body.v2 #tabbar .ct[aria-selected=true]{background:#123057;color:#fff;font-weight:600}
+body.v2 #avjoin p{display:none}body.v2 #avstart{padding:.45rem 1rem;font-size:.9rem}
+body.v2 .cb-timer{color:#f5a524}
 </style></head>
 <body>
 <header class="cb-head">
@@ -1049,6 +1056,11 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   setTimeout(() => { const ps = q("#board .sb-paper"); if (ps) { const w = el("label", "btn", "📄 Paper "); w.style.cssText = "display:flex;gap:.5rem;align-items:center"; w.appendChild(ps); ps.style.cssText = "width:auto;max-width:none;height:32px;background:#123057;color:#fff;border-color:#1d3a63"; st.insertBefore(w, st.children[1]); }
     const cl = native("Clear this page"); if (cl) { const x = el("button", "btn", "🧽 Clear this board page"); x.type = "button"; x.onclick = () => cl.click(); tc.appendChild(x); }
     const aa = q("#annall"); if (aa) { aa.classList.add("btn"); aa.textContent = "🗑️ Clear all drawing on this tab"; tc.appendChild(aa); } }, 1500);
+  // One top bar like the preview: logo, tabs, then connection, timer and +5 min on the right. The class name shows on hover.
+  const head = q(".cb-head"), brand = el("span", "cb-brand", '<img src="/favicon-32.png" width="22" height="22" alt="">Satya <b>Classroom</b>');
+  head.prepend(brand); const tb = q("#tabbar"); brand.after(tb);
+  const setBrandTitle = () => { brand.title = (q("#title").textContent || "") + " · " + (q("#when").textContent || ""); }; setInterval(setBrandTitle, 2000);
+  q("#avstart").textContent = "🎥 Join video";
   // Old look, if ever needed: ?classic=1
 })();
 </script>
