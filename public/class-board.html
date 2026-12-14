@@ -1124,7 +1124,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
       await addPdfFile(new File([await r.blob()], ins.dataset.n, { type: "application/pdf" })); } catch (x) { toast(x.message, true); } }
   });
   lib.addEventListener("change", async (e) => { const fs = [...(e.target.closest("[data-up]")?.files || [])]; if (!fs.length) return; let ok = 0;
-    for (const [i, f] of fs.entries()) { toast(`Uploading ${i + 1} of ${fs.length}: ${f.name}`); const fd = new FormData(); fd.append("file", f); fd.append("parent", String(libAt));
+    for (const [i, f0] of fs.entries()) { toast(`Uploading ${i + 1} of ${fs.length}: ${f0.name}`); const f = await shrinkImage(f0); const fd = new FormData(); fd.append("file", f); fd.append("parent", String(libAt));
       try { await api("/api/teach/library/upload", { form: fd }); ok++; } catch (x) { toast(`${f.name}: ${x.message}`, true); } }
     toast(`Uploaded ${ok} of ${fs.length} file(s).`); drawLib(); });
   q("#r-lib").onclick = () => { openPop(lib, q("#r-lib")); if (!lib.hidden) drawLib(); };
@@ -1165,7 +1165,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     toast("Making the PDF…");
     try {
       if (!window.jspdf) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("Could not load the PDF maker.")); document.head.appendChild(sc); });
-      const imgs = await B.board.toImages(1.4), logo = await fetch("/favicon-192.png").then((r) => r.blob()).then((b) => new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); })).catch(() => null);
+      const imgs = await B.board.toImages(1.6, "image/jpeg", 0.88), logo = await fetch("/favicon-192.png").then((r) => r.blob()).then((b) => new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); })).catch(() => null);
       const doc = new jspdf.jsPDF({ unit: "pt", format: "a4" }), PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight();
       const title = (B.info && B.info.session && B.info.session.title) || "Class notes", when = B.info && B.info.session ? new Date(B.info.session.startAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "";
       for (let i = 0; i < imgs.length; i++) {
@@ -1177,7 +1177,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
         doc.setDrawColor(219, 228, 241); doc.line(32, 58, PW - 32, 58);
         const url = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(imgs[i]); });
         const top = 68, maxW = PW - 64, maxH = PH - top - 40, k = Math.min(maxW / B.board.page.w, maxH / B.board.page.h);
-        doc.addImage(url, "PNG", (PW - B.board.page.w * k) / 2, top, B.board.page.w * k, B.board.page.h * k);
+        doc.addImage(url, "JPEG", (PW - B.board.page.w * k) / 2, top, B.board.page.w * k, B.board.page.h * k);
         doc.setFontSize(8); doc.setTextColor(150, 160, 175); doc.text("Satya Academy · satyaacademy.org", PW / 2, PH - 18, { align: "center" });
       }
       doc.save(`${title.replace(/[^A-Za-z0-9 _-]/g, "").trim() || "Class notes"} ${B.info && B.info.session ? String(B.info.session.startAt).slice(0, 10) : ""}.pdf`);
@@ -1200,6 +1200,18 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
       b.onclick = () => { try { v ? localStorage.setItem("sa-graph-theme", v) : localStorage.removeItem("sa-graph-theme"); } catch (e) {} row.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
         try { const g = q("#graphframe").contentWindow, gg = g.document.getElementById("gframe"); [g, gg && gg.contentWindow].forEach((wn) => wn && wn.gtApply && wn.gtApply()); } catch (e) {} }; row.appendChild(b); });
     w.appendChild(row); st.appendChild(w); }
+  // Photos and scans are saved smaller: at most 2400 px on the long side, as WebP at high quality (text stays sharp).
+  // PDFs are kept exactly as they are (they are already compressed; squeezing them again would blur the text).
+  async function shrinkImage(file) {
+    if (!/^image\/(png|jpe?g|webp)$/.test(file.type) || file.size < 300 * 1024) return file;
+    try {
+      const bmp = await createImageBitmap(file), k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      const b = await new Promise((res) => c.toBlob(res, "image/webp", 0.9));
+      return b && b.type === "image/webp" && b.size < file.size ? new File([b], file.name.replace(/\.\w+$/, "") + ".webp", { type: "image/webp" }) : file;
+    } catch (e) { return file; }
+  }
   // Old look, if ever needed: ?classic=1
 })();
 </script>
