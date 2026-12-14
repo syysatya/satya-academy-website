@@ -21,7 +21,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .tab .x{opacity:.5;font-size:13px;padding:0 2px}.tab .x:hover{opacity:1}
 .tabs .add{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
 .tabs .add:hover,.rail button:hover,.tab:hover{background:var(--panel)}
-.clock{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;padding:0 8px}
+.ext{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;margin-right:4px}.ext:hover{background:var(--panel)}
+.clock{margin-left:auto;color:#f5a524!important;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;padding:0 8px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;padding:0 10px 0 4px;white-space:nowrap}
 .brand b{color:#8bb8ff}
 /* stage */
@@ -95,7 +96,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .app.l-board .side{display:none}
 .app.nopanel .panel{display:none}
 .note{position:fixed;left:20px;top:58px;background:#f5a524;color:#3a2600;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;z-index:20}
-.toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--panel2);padding:8px 14px;border-radius:10px;display:none;z-index:20}
+.toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--panel2);padding:8px 14px;border-radius:10px;display:none;z-index:20}
 @media(max-width:900px){.side{width:220px}}
 </style>
 </head>
@@ -107,7 +108,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
     <button class="tab" role="tab" aria-selected="false" data-tab>📄 Worksheet.pdf <span class="x" title="Close">✕</span></button>
     <button class="tab" role="tab" aria-selected="false" data-tab>📈 Graph <span class="x" title="Close">✕</span></button>
     <button class="add" id="addbtn" title="Add: board, PDF, graph, screen…"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-    <span class="clock" id="clock">00:00</span>
+    <span class="clock" id="clock">⏱ 4:59 left</span><button class="ext" id="ext" title="Add 5 minutes">＋5 min</button>
   </nav>
 
   <main class="stage">
@@ -130,6 +131,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
         <button data-t="text"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg><span class="tip">Text &amp; maths (T)</span></button>
         <button data-t="shape"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/><path d="M14 4l7 0M3 21l7-7"/></svg><span class="tip">Shapes, lines, axes (S)</span></button>
         <button data-t="eraser"><svg viewBox="0 0 24 24"><path d="m7 21-4-4L14 6l7 7-8 8zM22 21H7"/></svg><span class="tip">Eraser (E)</span></button>
+        <button id="geobtn"><svg viewBox="0 0 24 24"><path d="M3 21 21 3M7 21l-4-4M11 17l-2-2M15 13l-2-2M19 9l-2-2"/></svg><span class="tip">Geometry: ruler, protractor, set square, compass</span></button>
+        <div class="pop" id="geopop" style="width:220px"><button data-g="ruler" style="width:auto;padding:0 8px">📏 Ruler</button><button data-g="prot" style="width:auto;padding:0 8px">📐 Protractor</button><button data-g="set" style="width:auto;padding:0 8px">◺ Set square</button><button data-g="comp" style="width:auto;padding:0 8px">🧭 Compass</button></div>
         <button data-t="laser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="tip">Laser pointer (L)</span></button>
         <hr>
         <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg><span class="tip">Undo (Ctrl+Z)</span></button>
@@ -137,6 +140,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
       </div>
       <div class="zoom"><button class="round" title="Zoom in">＋</button><button class="round" title="Zoom out">－</button><button class="round" title="Save page as image">⤓</button></div>
       <div class="page"><button title="Previous page">‹</button><span>Page 2 / 5</span><button title="Next page">›</button><button title="New page">＋</button></div>
+      <div id="geo"></div>
     </section>
 
     <aside class="side">
@@ -153,6 +157,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
     <button data-p="chat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="badge">2</span><span class="tipl">Chat</span></button>
     <button id="layoutbtn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="11" height="18" rx="2"/><rect x="16" y="3" width="5" height="8" rx="1"/><rect x="16" y="13" width="5" height="8" rx="1"/></svg><span class="tipl">Layout</span></button>
     <button id="teachbtn"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span class="tipl">Teacher controls</span></button>
+    <button data-p="folders"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tipl">My folders</span></button>
+    <button data-p="notes"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/></svg><span class="tipl">Past class notes</span></button>
     <button data-p="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="tipl">Settings</span></button>
     <span class="sp"></span>
     <button id="fs"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="tipl">Full screen</span></button>
@@ -183,11 +189,13 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 const $ = (s) => document.querySelector(s), app = $("#app");
 const toast = (t) => { const e = $("#toast"); e.textContent = t; e.style.display = "block"; clearTimeout(e.t); e.t = setTimeout(() => (e.style.display = "none"), 1800); };
 // clock
-const t0 = Date.now(); setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $("#clock").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }, 1000);
+let endAt = Date.now() + 299000; const tick = () => { const s = Math.max(0, Math.round((endAt - Date.now()) / 1000)); $("#clock").textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} left`; }; setInterval(tick, 1000); tick();
+setTimeout(() => toast("⏱ 5 minutes left in this class — teacher can press ＋5 min"), 1200);
+$("#ext").onclick = () => { endAt += 300000; tick(); toast("Class extended by 5 minutes for everyone"); };
 // tabs
 document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = (e) => { if (e.target.classList.contains("x")) { b.remove(); return; } document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x === b)); });
 // add launcher
-const APPS = [["✏️","Board","A blank page: grid, ruled or plain","#2f6fd6"],["📄","PDF / worksheet","Pages you can write on","#e5484d"],["📈","Graph","Shared Satya Graph for everyone","#30a46c"],["🧮","Calculator","Scientific, shared on screen","#8a5cd6"],["🖥️","Screen share","A window, tab or whole screen","#0ea5e9"],["❓","Quiz / poll","Ask a live question","#f5a524"],["∑","Maths (LaTeX)","Type a formula, place it on the board","#14b8a6"],["📂","My files","Worksheets and notes you saved","#64748b"]];
+const APPS = [["✏️","Board","A blank page: grid, ruled or plain","#2f6fd6"],["📄","PDF / worksheet","Pages you can write on","#e5484d"],["📈","Graph","Shared Satya Graph for everyone","#30a46c"],["🧮","Calculator","Scientific, shared on screen","#8a5cd6"],["🖥️","Screen share","Window, tab or screen (Lite mode saves data)","#6366f1"],["❓","Quiz / poll","Ask a live question","#f5a524"],["∑","Maths (LaTeX)","Type a formula, place it on the board","#14b8a6"],["🌐","Website","Open a site for everyone; draw on top","#0ea5e9"],["🟢","Google Drive","Word, PowerPoint, PDF, Docs → pages to write on","#22c55e"],["📁","My folders","Your saved worksheets and materials","#64748b"]];
 $("#addgrid").innerHTML = APPS.map(([i, n, d, c]) => `<button class="app-i" data-n="${n}"><span class="ic" style="background:${c}22;color:${c};font-size:20px">${i}</span><span><strong>${n}</strong><small>${d}</small></span></button>`).join("");
 $("#addbtn").onclick = () => $("#addmodal").classList.add("open");
 $("#addclose").onclick = () => $("#addmodal").classList.remove("open");
@@ -224,9 +232,16 @@ $("#react").onclick = () => toast("👍 ❤️ 😂 👏 🎉 — reactions floa
 const PANELS = {
   chat: `<h3>💬 Chat<span class="sp"></span><span class="chip">2 new</span></h3><div class="body"><div class="msg"><small>Aarav · 4:31 PM</small>Can we redo question 3?</div><div class="msg me"><small>You · 4:32 PM</small>Sure — look at the board 👆</div></div><form onsubmit="event.preventDefault()"><input placeholder="Type a message…"><button class="chip" style="padding:8px 12px">Send</button></form>`,
   people: `<h3>👥 People (2)</h3><div class="body"><div class="row"><span class="dot"></span><strong>Satya</strong><span class="chip">Teacher</span><span class="sp"></span>🎤 📷</div><div class="row"><span class="dot amber"></span>Aarav<span class="chip">Weak internet</span><span class="sp"></span>🎤 📷</div><p style="color:var(--muted);font-size:13px">Green = good · Amber = weak · Red = reconnecting (it reconnects on its own).</p></div>`,
-  settings: `<h3>⚙️ Settings</h3><div class="body"><div class="row">Strong noise filter<span class="sp"></span><span class="switch" role="switch" aria-checked="true"></span></div><div class="row">Notification sounds<span class="sp"></span><span class="switch" role="switch" aria-checked="true"></span></div><div class="row">Board paper<span class="sp"></span><span class="chip">Grid · Ruled · Plain</span></div><div class="row">Microphone / camera<span class="sp"></span><span class="chip">Choose device</span></div></div>`,
+  folders: `<h3>📁 My folders<span class="sp"></span><span class="chip">＋ Folder</span><span class="chip">⬆ Upload</span></h3><div class="body"><p style="color:var(--muted);font-size:13px;margin:0">Home › AP Calculus AB</p>
+    ${[["📁","Unit 1 – Limits","12 files"],["📁","Unit 2 – Derivatives","9 files"],["📄","Limits worksheet 1.pdf","4 pages"],["📝","Chain rule notes.docx","from Google Drive · 6 pages"],["📊","Derivatives intro.pptx","from Google Drive · 14 slides"]].map(([i,n,d]) => `<div class="row" style="background:var(--panel2);border-radius:10px;padding:8px 10px"><span style="font-size:20px">${i}</span><span><strong>${n}</strong><br><small style="color:var(--muted)">${d}</small></span><span class="sp"></span>${i === "📁" ? "›" : '<button class="chip ins" style="background:var(--btn);color:#fff">Insert</button>'}</div>`).join("")}</div>`,
+  notes: `<h3>🗂️ Past class notes</h3><div class="body"><p style="color:var(--muted);font-size:13px;margin:0">AP Calculus AB · Aarav · newest first</p>
+    ${[["Dec 12","Class 24 · Chain rule","6 pages · 2 PDFs"],["Dec 10","Class 23 · Product & quotient rule","4 pages"],["Dec 8","Class 22 · Derivative rules","5 pages · quiz 8/10"],["Dec 5","Class 21 · Limits review","3 pages"]].map(([d,t,m]) => `<div class="row" style="background:var(--panel2);border-radius:10px;padding:8px 10px"><span class="chip">${d}</span><span><strong>${t}</strong><br><small style="color:var(--muted)">${m}</small></span><span class="sp"></span><button class="chip">Open</button><button class="chip">⤓ PDF</button></div>`).join("")}
+    <p style="color:var(--muted);font-size:13px">Every class board is saved by course → month → class. Students and parents open them read-only from their dashboard.</p></div>`,
+  settings: `<h3>⚙️ Settings</h3><div class="body"><div class="row">Strong noise filter<span class="sp"></span><span class="switch" role="switch" aria-checked="true"></span></div><div class="row">Notification sounds<span class="sp"></span><span class="switch" role="switch" aria-checked="true"></span></div><div class="row">Board paper<span class="sp"></span><button class="chip pp" data-pp="grid">▦ Grid</button><button class="chip pp" data-pp="ruled">☰ Ruled</button><button class="chip pp" data-pp="plain">▢ Plain</button></div><div class="row">Microphone / camera<span class="sp"></span><span class="chip">Choose device</span></div></div>`,
 };
 const showPanel = (k) => { $("#panel").innerHTML = PANELS[k]; document.querySelectorAll(".rail [data-p]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === k)); app.classList.remove("nopanel"); if (k === "chat") { const bd = document.querySelector('[data-p="chat"] .badge'); if (bd) bd.remove(); }
+  document.querySelectorAll(".pp").forEach((b) => b.onclick = () => { const bd = $("#board").style; bd.backgroundImage = b.dataset.pp === "grid" ? "" : b.dataset.pp === "ruled" ? "linear-gradient(#dbe6fb 1px,transparent 1px)" : "none"; bd.backgroundSize = b.dataset.pp === "ruled" ? "100% 32px" : ""; toast("Paper: " + b.textContent); });
+  document.querySelectorAll(".ins").forEach((b) => b.onclick = () => { const n = b.closest(".row").querySelector("strong").textContent; openDoc(n); });
   document.querySelectorAll(".panel .switch").forEach((s) => s.onclick = () => s.setAttribute("aria-checked", s.getAttribute("aria-checked") !== "true")); };
 document.querySelectorAll(".rail [data-p]").forEach((b) => b.onclick = () => (b.getAttribute("aria-pressed") === "true" ? (app.classList.toggle("nopanel"), b.setAttribute("aria-pressed", "false")) : showPanel(b.dataset.p)));
 showPanel("chat");
@@ -234,13 +249,37 @@ showPanel("chat");
 const openMenu = (m, btn) => { document.querySelectorAll(".menu").forEach((x) => x !== m && x.classList.remove("open")); const r = btn.getBoundingClientRect(); m.style.top = r.top + "px"; m.style.right = innerWidth - r.left + 8 + "px"; m.classList.toggle("open"); };
 $("#layoutbtn").onclick = (e) => { e.stopPropagation(); openMenu($("#layoutmenu"), e.currentTarget); };
 $("#teachbtn").onclick = (e) => { e.stopPropagation(); openMenu($("#teachmenu"), e.currentTarget); };
-document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) document.querySelectorAll(".menu").forEach((x) => x.classList.remove("open")); if (!e.target.closest("#colorbtn,#pop")) $("#pop").classList.remove("open"); });
+document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) document.querySelectorAll(".menu").forEach((x) => x.classList.remove("open")); if (!e.target.closest("#colorbtn,#pop")) $("#pop").classList.remove("open"); if (!e.target.closest("#geobtn,#geopop")) $("#geopop").classList.remove("open"); });
 document.querySelectorAll("[data-l]").forEach((b) => b.onclick = () => { app.classList.remove("l-board", "l-gallery"); if (b.dataset.l) app.classList.add(b.dataset.l); $("#layoutmenu").classList.remove("open"); setTimeout(fit, 30);
   if (b.dataset.l === "l-gallery" && $("#vids").children.length < 4) ["Diya", "Kabir", "Meera", "Rohan"].forEach((n, i) => $("#vids").insertAdjacentHTML("beforeend", `<div class="vid extra"><div class="av" style="background:${COLORS[i + 2]}">${n.slice(0, 2).toUpperCase()}</div><span class="nm"><span class="dot"></span>${n}</span></div>`)); });
 $("#togglepanel").onclick = () => { app.classList.toggle("nopanel"); $("#layoutmenu").classList.remove("open"); };
 document.querySelectorAll("#teachmenu .tg").forEach((b) => b.onclick = (e) => { e.stopPropagation(); const s = b.querySelector(".switch"); s.setAttribute("aria-checked", s.getAttribute("aria-checked") !== "true"); });
 $("#fs").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
 $("#leave").onclick = () => toast("Leave class? (asks to confirm in the real board)");
+// documents and websites open as tabs (preview: a page mock with the drawing layer on top)
+function openDoc(n) { const t = document.createElement("button"); t.className = "tab"; t.dataset.tab = ""; t.innerHTML = `📄 ${n} <span class="x">✕</span>`; $("#addbtn").before(t); t.onclick = (e) => { if (e.target.classList.contains("x")) { t.remove(); return; } document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x === t)); }; t.click(); toast(`${n}: shown as pages — write on them; Page ‹ › to turn`); }
+document.addEventListener("click", (e) => { const a = e.target.closest(".app-i"); if (!a) return;
+  if (a.dataset.n === "Website") setTimeout(() => toast("Website: type a link. Sites that allow it open for everyone with a drawing layer; others use Lite screen share."), 50);
+  if (a.dataset.n === "Google Drive") setTimeout(() => toast("Google Drive: pick a Word, PowerPoint, PDF or Docs file → it becomes pages"), 50);
+  if (a.dataset.n === "My folders") setTimeout(() => showPanel("folders"), 50); });
+// geometry instruments: drag to move, drag the round handle to rotate (preview)
+$("#geobtn").onclick = (e) => { e.stopPropagation(); $("#geopop").classList.toggle("open"); };
+const GEO = {
+  ruler: `<svg viewBox="0 0 420 60" width="420" height="60" style="width:420px;height:60px"><rect x="1" y="1" width="418" height="58" rx="6" fill="#fde68acc" stroke="#b45309"/>${Array.from({ length: 41 }, (_, i) => `<line x1="${10 + i * 10}" y1="1" x2="${10 + i * 10}" y2="${i % 5 ? 12 : 22}" stroke="#78350f"/>${i % 5 ? "" : `<text x="${10 + i * 10}" y="34" font-size="10" text-anchor="middle" fill="#78350f" stroke="none">${i / 5}</text>`}`).join("")}</svg>`,
+  prot: `<svg viewBox="0 0 300 160" width="300" height="160" style="width:300px;height:160px"><path d="M10 150 A140 140 0 0 1 290 150 Z" fill="#bfdbfecc" stroke="#1d4ed8"/>${Array.from({ length: 19 }, (_, i) => { const a = Math.PI - i * Math.PI / 18, x = 150 + 140 * Math.cos(a), y = 150 - 140 * Math.sin(a), x2 = 150 + 122 * Math.cos(a), y2 = 150 - 122 * Math.sin(a), xt = 150 + 108 * Math.cos(a), yt = 150 - 108 * Math.sin(a); return `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="#1e3a8a"/><text x="${xt}" y="${yt + 4}" font-size="10" text-anchor="middle" fill="#1e3a8a" stroke="none">${i * 10}</text>`; }).join("")}<circle cx="150" cy="150" r="3" fill="#1d4ed8"/></svg>`,
+  set: `<svg viewBox="0 0 220 220" width="220" height="220" style="width:220px;height:220px"><path d="M10 210 L10 10 L210 210 Z" fill="#bbf7d0cc" stroke="#15803d"/><path d="M40 180 L40 90 L130 180 Z" fill="#fff8" stroke="#15803d"/><text x="22" y="200" font-size="11" fill="#14532d" stroke="none">90°</text><text x="160" y="203" font-size="11" fill="#14532d" stroke="none">45°</text></svg>`,
+  comp: `<svg viewBox="0 0 160 200" width="160" height="200" style="width:160px;height:200px"><circle cx="80" cy="20" r="10" fill="#94a3b8" stroke="#334155"/><path d="M80 30 L40 190 M80 30 L120 190" stroke="#334155" stroke-width="6"/><circle cx="40" cy="190" r="4" fill="#ef4444"/><path d="M120 190 l-6 -10 h12z" fill="#1f2937"/></svg>`,
+};
+$("#geopop").onclick = (e) => { const b = e.target.closest("[data-g]"); if (!b) return; $("#geopop").classList.remove("open");
+  const w = document.createElement("div"); w.className = "geo"; w.style.cssText = "position:absolute;left:180px;top:140px;z-index:2;cursor:move;transform-origin:center;touch-action:none";
+  w.innerHTML = GEO[b.dataset.g] + '<span title="Rotate" style="position:absolute;right:-14px;top:-14px;width:22px;height:22px;border-radius:50%;background:#2f6fd6;color:#fff;font-size:12px;display:grid;place-items:center;cursor:grab">⟳</span><span title="Remove" style="position:absolute;left:-12px;top:-12px;width:20px;height:20px;border-radius:50%;background:#e5484d;color:#fff;font-size:11px;display:grid;place-items:center;cursor:pointer">✕</span>';
+  $("#geo").appendChild(w); let rot = 0;
+  w.querySelector('[title="Remove"]').onclick = () => w.remove();
+  w.onpointerdown = (ev) => { const rh = ev.target.title === "Rotate", r0 = w.getBoundingClientRect(), cx0 = r0.left + r0.width / 2, cy0 = r0.top + r0.height / 2, sx = ev.clientX, sy = ev.clientY, l0 = w.offsetLeft, t0 = w.offsetTop, a0 = Math.atan2(sy - cy0, sx - cx0), rot0 = rot;
+    w.setPointerCapture(ev.pointerId);
+    w.onpointermove = (m) => { if (rh) { rot = rot0 + (Math.atan2(m.clientY - cy0, m.clientX - cx0) - a0) * 180 / Math.PI; w.style.transform = `rotate(${rot}deg)`; } else { w.style.left = l0 + m.clientX - sx + "px"; w.style.top = t0 + m.clientY - sy + "px"; } };
+    w.onpointerup = () => (w.onpointermove = null); };
+  toast(b.dataset.g === "ruler" ? "Ruler: drag to move, ⟳ to rotate. In the real board the pen snaps to its edge." : b.dataset.g === "comp" ? "Compass: set the width, then draw a circle or arc" : "Drag to move, ⟳ to rotate"); };
 // keyboard shortcuts
 addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") return; const k = { v: "select", p: "pen", h: "hl", e: "eraser", l: "laser", t: "text", s: "shape" }[e.key.toLowerCase()]; if (k) document.querySelector(`[data-t="${k}"]`).click(); if (e.ctrlKey && e.key === "z") $("#undo").click(); });
 </script>
