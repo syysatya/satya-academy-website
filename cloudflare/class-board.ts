@@ -263,6 +263,7 @@ export class ClassBoard extends DurableObject<Env> {
       const key = "ann:" + a.layer, list = (await this.ctx.storage.get<Ann[]>(key)) ?? [];
       let next = list;
       if (a.st) { if (list.length >= 1500) { this.send(ws, { t: "error", message: "This page is full — clear it first." }); return; } next = [...list, a.st]; }
+      else if (a.del) next = list.filter((x) => !(a.del!.includes(x.id) && (tag.teacher || x.by === tag.id))); // eraser: your own strokes (the teacher: anyone's)
       else next = a.clear === "all" ? [] : list.filter((x) => x.by !== tag.id);
       await this.ctx.storage.put(key, next);
       this.deliver([{ to: a.st ? "others" : "all", msg: a.st ? { t: "ann", layer: a.layer, st: a.st } : { t: "annset", layer: a.layer, list: next } }], ws);

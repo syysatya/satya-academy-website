@@ -204,11 +204,12 @@ export function cleanTabs(raw: unknown[], pages: number): Tab[] {
 
 // Annotation layer over Slides and screen shares: strokes in 0..1 of the shown picture, kept per layer (tab id, or tab:slide).
 export interface Ann { id: string; by: number; c: string; w: number; p: number[] }
-export function annMessage(raw: string, tag: BoardTag): { layer: string; st?: Ann; clear?: "mine" | "all" } | null {
+export function annMessage(raw: string, tag: BoardTag): { layer: string; st?: Ann; clear?: "mine" | "all"; del?: string[] } | null {
   if (raw.length > 64000) return null;
   let m: Record<string, unknown>;
   try { m = JSON.parse(raw); } catch { return null; }
   if (typeof m.layer !== "string" || !/^[a-z0-9:]{1,40}$/.test(m.layer)) return null;
+  if (m.t === "anndel") { const ids = Array.isArray(m.ids) ? (m.ids as unknown[]).filter((x): x is string => typeof x === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(x)).slice(0, 200) : []; return ids.length ? { layer: m.layer, del: ids } : null; }
   if (m.t === "annclear") return { layer: m.layer, clear: m.all === true && tag.teacher ? "all" : "mine" };
   const st = m.st as Record<string, unknown> | undefined;
   if (m.t !== "ann" || !st || typeof st.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(st.id) || typeof st.c !== "string" || !/^#[0-9a-fA-F]{6}$/.test(st.c)) return null;

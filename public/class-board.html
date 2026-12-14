@@ -836,8 +836,9 @@ $("#avscreen").onclick = () => AV.screen ? shareStop() : shareStart();
 const ANN = { layer: "", list: [], color: "#d62828", on: true, cur: null };
 function fitStage() {
   const w = $("#stagewrap"), cur = curTab(), v = $("#screenvid");
-  const ar = cur.k === "screen" && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9;
-  const W = w.clientWidth - 8, H = w.clientHeight - 8, width = Math.min(W, H * ar), st = $("#stage");
+  const W = w.clientWidth - 8, H = w.clientHeight - 8;
+  const ar = cur.k === "graph" ? W / Math.max(H, 1) : cur.k === "screen" && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9; // the graph fills the whole space
+  const width = Math.min(W, H * ar), st = $("#stage");
   st.style.width = width + "px"; st.style.height = width / ar + "px";
   const c = $("#ann"), dpr = window.devicePixelRatio || 1; c.width = Math.round(width * dpr); c.height = Math.round(width / ar * dpr); annDraw();
 }
@@ -853,7 +854,14 @@ function annDraw() { const cx = $("#ann").getContext("2d"); cx.clearRect(0, 0, c
 function annCanDraw() { return B.ready && B.me && (B.me.teacher || (B.me.writable && !B.locked)); }
 (function () {
   const c = $("#ann"), pt = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
-  c.addEventListener("pointerdown", (e) => { if (!ANN.on || !annCanDraw()) return; c.setPointerCapture(e.pointerId);
+  // Eraser: strokes under the pointer go (your own; the teacher can erase anyone's).
+  const rub = (e) => { const [x, y] = pt(e), r = c.getBoundingClientRect(), tol = 12 / Math.max(r.width, 1), hit = [];
+    ANN.list.forEach((st) => { if (!(B.me.teacher || st.by === B.me.id)) return; for (let i = 0; i < st.p.length; i += 2) if (Math.hypot(st.p[i] - x, (st.p[i + 1] - y) * r.height / r.width) < tol) { hit.push(st.id); break; } });
+    if (hit.length) { ANN.list = ANN.list.filter((st) => !hit.includes(st.id)); annDraw(); sendMsg({ t: "anndel", layer: ANN.layer, ids: hit }); } };
+  c.addEventListener("pointerdown", (e) => { if (ANN.on && ANN.erase && annCanDraw()) { c.setPointerCapture(e.pointerId); ANN.rubbing = true; rub(e); } }, true);
+  c.addEventListener("pointermove", (e) => { if (ANN.rubbing) rub(e); }, true);
+  c.addEventListener("pointerup", () => { ANN.rubbing = false; }, true);
+  c.addEventListener("pointerdown", (e) => { if (!ANN.on || ANN.erase || !annCanDraw()) return; c.setPointerCapture(e.pointerId);
     ANN.cur = { id: "a" + Math.random().toString(36).slice(2, 12), c: ANN.color, w: 3, p: pt(e) }; annDraw(); });
   c.addEventListener("pointermove", (e) => { if (!ANN.cur) return; const q = pt(e), p = ANN.cur.p;
     if (Math.hypot(q[0] - p[p.length - 2], q[1] - p[p.length - 1]) > 0.002 && p.length < 3990) { p.push(q[0], q[1]); annDraw(); } });
@@ -1042,7 +1050,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
   const native = (label) => { const bar = q("#board .sb-bar"); return bar && [...bar.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || b.title || "").startsWith(label)); };
   const onStage = () => !q("#stagewrap").hidden;
-  const BOARD_ONLY = ["hl", "text", "shapes", "geo", "laser", "redo", "page", "eraser"];
+  const BOARD_ONLY = ["text", "shapes", "geo", "laser", "redo", "page"];
   let cur = "pen";
   const press = (k) => { cur = k; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k || (k in { line: 1, arrow: 1, rect: 1, ellipse: 1 } && b.dataset.k === "shapes")))); };
   const closePops = () => [popC, popS, popG].forEach((p) => (p.hidden = true));
@@ -1051,8 +1059,10 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   window.TBX = { pick(k) {
     closePops();
     if (onStage()) {
-      if (k === "select") { annOn(false); press("select"); return; }
-      if (k === "pen") { annOn(true); press("pen"); return; }
+      if (k === "select") { ANN.erase = false; annOn(false); press("select"); return; }
+      if (k === "pen") { ANN.erase = false; if (ANN.color === "#f5c400") ANN.color = ANN.penColor || "#d62828"; annOn(true); press("pen"); return; }
+      if (k === "hl") { ANN.erase = false; ANN.penColor = ANN.color !== "#f5c400" ? ANN.color : ANN.penColor; ANN.color = "#f5c400"; annOn(true); press("hl"); return; }
+      if (k === "eraser") { ANN.erase = true; annOn(true); press("eraser"); return; }
       if (k === "undo") { q("#annundo").click(); return; }
       return;
     }
@@ -1068,7 +1078,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     if (b.dataset.shape) return TBX.pick(b.dataset.shape);
     if (b.dataset.geo) { closePops(); const n = native(b.dataset.geo); if (n) n.click(); return; }
     if (b.dataset.ci != null) { const c = COLS[+b.dataset.ci]; q("#tbxsw").style.background = c[0]; closePops();
-      if (onStage()) { const ann = { "#1b1d24": "#1f4fd1" }[c[0]] || c[0], a = [...document.querySelectorAll("[data-ac]")].find((x) => x.dataset.ac.toLowerCase() === ann.toLowerCase()) || document.querySelector("[data-ac]"); a.click(); annOn(true); press("pen"); }
+      if (onStage()) { ANN.erase = false; const ann = { "#1b1d24": "#1f4fd1" }[c[0]] || c[0], a = [...document.querySelectorAll("[data-ac]")].find((x) => x.dataset.ac.toLowerCase() === ann.toLowerCase()) || document.querySelector("[data-ac]"); a.click(); annOn(true); press("pen"); }
       else { const n = q("#board .sb-bar").querySelectorAll(".sb-color")[+b.dataset.ci]; if (n) n.click(); if (cur === "eraser" || cur === "select") press("pen"); } return; }
     if (b.dataset.si != null) { closePops(); const n = q("#board .sb-bar") && q("#board .sb-bar").querySelectorAll(".sb-size")[+b.dataset.si]; if (n) n.click(); }
   });
@@ -1183,6 +1193,13 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     if (!e.target.closest(".tbx")) closePops();
   }, true);
   addEventListener("keydown", (e) => { if (e.key === "Escape") { add.hidden = true; pops.forEach((p) => (p.hidden = true)); closePops(); } });
+  // Graph look (Settings): light or dark, saved on this device; the graph tab switches at once.
+  { const w = el("div", "", '<h4>Graph look</h4>'); const row = el("div", ""); row.style.cssText = "display:flex;gap:4px;padding:0 .4rem .4rem";
+    const cur0 = (() => { try { return localStorage.getItem("sa-graph-theme") || ""; } catch (e) { return ""; } })();
+    [["light", "☀️ Light"], ["dark", "🌙 Dark"], ["", "Auto"]].forEach(([v, t]) => { const b = el("button", "btn small", t); b.type = "button"; b.style.cssText = "width:auto!important;flex:1;justify-content:center"; b.setAttribute("aria-pressed", String(v === cur0));
+      b.onclick = () => { try { v ? localStorage.setItem("sa-graph-theme", v) : localStorage.removeItem("sa-graph-theme"); } catch (e) {} row.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        try { const g = q("#graphframe").contentWindow, gg = g.document.getElementById("gframe"); [g, gg && gg.contentWindow].forEach((wn) => wn && wn.gtApply && wn.gtApply()); } catch (e) {} }; row.appendChild(b); });
+    w.appendChild(row); st.appendChild(w); }
   // Old look, if ever needed: ?classic=1
 })();
 </script>
