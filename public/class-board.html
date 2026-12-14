@@ -192,7 +192,7 @@ async function start() {
   const s = B.info.session, st = new Date(s.startAt), en = new Date(s.endAt), t = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   $("#title").textContent = s.title || "Class board";
   $("#when").textContent = `${st.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · ${t(st)} – ${t(en)}`;
-  if (B.info.teacher) { $("#back").href = "/teacher"; $("#tcontrols").hidden = false; }
+  if (B.info.teacher) { $("#back").href = (document.referrer && new URL(document.referrer).pathname === "/teacher") ? "/teacher" : "/teach"; $("#tcontrols").hidden = false; }
   if (s.meetUrl && Date.now() < en.getTime()) { $("#meet").href = s.meetUrl; $("#meet").hidden = false; }
   const teacher = B.info.teacher;
   B.board = SatyaBoard.create($("#board"), {

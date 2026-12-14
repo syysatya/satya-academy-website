@@ -116,6 +116,11 @@ async function start() {
   try { S.t = (await api("/api/teach/me")).teacher; }
   catch (e) { location.href = "/login?next=/teach"; return; }
   $("#nm").textContent = S.t.name; $("#adminlink").hidden = !S.t.isAdmin;
+  // Opened from the admin dashboard (?as=admin): keep the admin frame, so the view never switches by itself.
+  if (S.t.isAdmin && new URLSearchParams(location.search).get("as") === "admin") {
+    document.querySelector(".pillnav").innerHTML = '<span class="chip">Admin</span><a href="/teacher">← Admin dashboard</a>';
+    document.querySelector(".brand").href = "/teacher";
+  }
   $("#theme").addEventListener("click", toggleTheme);
   $("#out").addEventListener("click", async () => { try { await api(S.t.isAdmin ? "/api/auth/logout" : "/api/teach/logout", { json: {} }); } catch (e) { /* ignore */ } location.href = "/login"; });
   if (S.t.mustChangePassword) return passwordView();

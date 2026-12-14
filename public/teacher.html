@@ -35,8 +35,7 @@ const ADMIN_TABS = [
   { id: "viewas", icon: "👁", label: "View dashboards", group: "People", note: "See a teacher's or student's dashboard, view only" },
   { id: "classes", icon: "📅", label: "Classes", group: "Classes and teaching", note: "Calendar sync, attendance, requests" },
   { id: "availability", icon: "🗓️", label: "Availability", group: "Classes and teaching", note: "Teachers' free times, in any time zone" },
-  { id: "courses", icon: "📚", label: "Courses", group: "Classes and teaching", note: "Units, lessons, homework" },
-  { id: "curriculum", icon: "🗺️", label: "Lessons & topics", group: "Classes and teaching", note: "Lesson order, objectives, student progress" },
+  { id: "courses", icon: "📚", label: "Courses", group: "Classes and teaching", note: "Units, lessons, objectives, student progress" },
   { id: "plans", icon: "🧭", label: "Lesson plans", group: "Classes and teaching", note: "Teaching timelines; teachers' delete requests" },
   { id: "marking", icon: "✍️", label: "Homework to mark", group: "Classes and teaching", note: "Submissions waiting for marks" },
   { id: "bank", icon: "🗃️", label: "Question bank", group: "Classes and teaching", note: "Questions, tags, flags" },
@@ -76,7 +75,7 @@ async function render() {
   const T = ADMIN_TABS, badge = { marking: pending, trials: newTrials, plans: BADGES.plans };
   main.innerHTML = `<nav class="adm-bar" role="tablist" aria-label="Admin sections">
     <button role="tab" aria-selected="${tab === "home"}" data-tab="home"><span aria-hidden="true">🏠</span>Home</button>
-    ${T.map((t) => `<button role="tab" aria-selected="${tab === t.id}" data-tab="${t.id}"><span aria-hidden="true">${t.icon}</span>${t.label}${badge[t.id] ? `<span class="badge">${badge[t.id]}</span>` : ""}</button>`).join("")}</nav><div id="view"></div>`;
+    ${T.map((t) => `<button role="tab" aria-selected="${tab === t.id || (tab === "curriculum" && t.id === "courses")}" data-tab="${t.id}"><span aria-hidden="true">${t.icon}</span>${t.label}${badge[t.id] ? `<span class="badge">${badge[t.id]}</span>` : ""}</button>`).join("")}</nav><div id="view"></div>`;
   main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
   if (window.watchNav) { const bar = main.querySelector(".adm-bar"); delete bar.dataset.fit; watchNav(bar); }
   edKeys = null;
@@ -112,7 +111,7 @@ async function viewAvailabilityAdmin() {
   if (!teachers.some((t) => t.id === pick) && teachers[0]) pick = teachers[0].id;
   $("#view").innerHTML = `<h1>Availability</h1>
     <div class="card"><div class="row" style="align-items:end"><div><label for="av-t">Teacher</label><select id="av-t">${teachers.map((t) => `<option value="${t.id}" ${t.id === pick ? "selected" : ""}>${esc(t.name)}${t.isAdmin ? " (you)" : ""}</option>`).join("")}</select></div>
-      <div><p class="hint" style="margin:0">Green = weekly hours, blue = extra hours, striped = time off, grey = busy, solid = booked classes (locked). Pick a time zone and add more zones on the bar; use 🔎 to convert a time. Teachers set their hours under Availability in their own dashboard${teachers.some((t) => t.isAdmin) ? ' (yours: <a href="/teach#/availability">open</a>)' : ""}.</p></div></div></div>
+      <div><p class="hint" style="margin:0">Green = weekly hours, blue = extra hours, striped = time off, grey = busy, solid = booked classes (locked). Pick a time zone and add more zones on the bar; use 🔎 to convert a time. Teachers set their hours under Availability in their own dashboard${teachers.some((t) => t.isAdmin) ? ' (yours: <a href="/teach?as=admin#/availability">open</a>)' : ""}.</p></div></div></div>
     <div class="card" id="av-cal"></div>`;
   if (!teachers.length) { $("#av-cal").innerHTML = '<p class="muted">No teachers yet.</p>'; return; }
   const cal = SAAV.mount($("#av-cal"), { mode: "view", load: (f, t) => api(`/api/admin/availability/${pick}?from=${encodeURIComponent(f)}&to=${encodeURIComponent(t)}`) });
@@ -131,7 +130,7 @@ async function viewStudents() {
     <div class="actions"><button class="btn" type="submit">Add student</button></div></form></div>
   <div class="card tablewrap">${students.length ? `<table><thead><tr><th>Name</th><th>Username</th><th>Courses</th><th>Last login</th><th>Actions</th></tr></thead><tbody>
   ${students.map((s) => `<tr><td>${esc(s.displayName)} ${s.active ? "" : '<span class="chip bad">Switched off</span>'}</td><td>${esc(s.username)}</td><td>${s.courseCount}</td><td>${esc(formatDate(s.lastLoginAt)) || '<span class="muted">never</span>'}</td>
-  <td><div class="actions" style="margin:0"><a class="btn small" href="/teach#/students/${s.id}" title="Goal, lesson plan, homework, quizzes, reports">Student page</a><button class="btn secondary small" data-prog="${s.id}">Progress</button><button class="btn secondary small" data-sedit="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}">Edit</button><button class="btn secondary small" data-reset="${s.id}" data-name="${esc(s.displayName)}">Reset password</button><button class="btn small" data-share="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}" title="New temporary passwords for the student and their parent, as a message to send on WhatsApp">Share logins</button>
+  <td><div class="actions" style="margin:0"><a class="btn small" href="/teach?as=admin#/students/${s.id}" title="Goal, lesson plan, homework, quizzes, reports">Student page</a><button class="btn secondary small" data-prog="${s.id}">Progress</button><button class="btn secondary small" data-sedit="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}">Edit</button><button class="btn secondary small" data-reset="${s.id}" data-name="${esc(s.displayName)}">Reset password</button><button class="btn small" data-share="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}" title="New temporary passwords for the student and their parent, as a message to send on WhatsApp">Share logins</button>
   <button class="btn ${s.active ? "danger" : "secondary"} small" data-active="${s.id}" data-on="${s.active ? 0 : 1}">${s.active ? "Switch off" : "Switch on"}</button></div></td></tr>`).join("")}</tbody></table>` : '<p class="muted">No students yet. Add your first student above.</p>'}</div><div id="progress"></div>`;
   $("#addstu").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
     const password = $("#s-pass").value;
@@ -199,8 +198,8 @@ async function viewCoursePlans() {
   const weeks = (x) => x.units.reduce((a, u) => a + u.weeks, 0) + x.extras.reduce((a, u) => a + u.weeks, 0);
   const row = (x) => `<tr><td><strong>${esc(x.name)}</strong>${x.deleteRequestedAt ? ' <span class="badge">Delete requested</span>' : ""}</td><td>${esc(course.get(x.courseId) || "?")}</td>
     <td>${esc(x.author || "—")}</td><td>${x.units.length} units${x.extras.length ? ` + ${x.extras.length}` : ""} · ${weeks(x)} wk</td><td>${x.usedBy || 0}</td><td>${esc(String(x.updatedAt || "").slice(0, 10))}</td>
-    <td style="white-space:nowrap"><a class="btn secondary small" href="/teach#/plans/${x.id}">Edit</a> <button class="btn secondary small" type="button" data-pdel="${x.id}">Delete</button></td></tr>`;
-  $("#view").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Lesson plans</h1><span class="row" style="gap:.5rem"><a class="btn secondary small" href="/teach#/plans/import">⬆ Import plan</a><a class="btn small" href="/teach#/plans/new">＋ New plan</a></span></div>
+    <td style="white-space:nowrap"><a class="btn secondary small" href="/teach?as=admin#/plans/${x.id}">Edit</a> <button class="btn secondary small" type="button" data-pdel="${x.id}">Delete</button></td></tr>`;
+  $("#view").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Lesson plans</h1><span class="row" style="gap:.5rem"><a class="btn secondary small" href="/teach?as=admin#/plans/import">⬆ Import plan</a><a class="btn small" href="/teach?as=admin#/plans/new">＋ New plan</a></span></div>
     <p class="muted">Teaching timelines for a course (units in order, weeks for each). Teachers add and change their own; deleting a plan that students use needs your approval. Students' own plans never change when a plan is deleted.</p>
     ${reqs.length ? `<div class="card"><h2 style="margin-top:0">Delete requests (${reqs.length})</h2>${reqs.map((x) => `<div class="row" style="gap:.6rem;flex-wrap:wrap;margin:.4rem 0">
       <span style="flex:1 1 260px"><strong>${esc(x.name)}</strong> <span class="muted">· ${esc(course.get(x.courseId) || "")} · by ${esc(x.deleteRequestedBy || "a teacher")} · used by ${x.usedBy} student(s)${x.deleteReason ? " · “" + esc(x.deleteReason) + "”" : ""}</span></span>
@@ -241,7 +240,7 @@ async function viewCurriculumCourse(id) {
     grouped.get(row.studentId).rows.push(row);
   }
   const masteryLabel = {starting:"Just starting",developing:"Developing",confident:"Confident",mastered:"Mastered"};
-  $("#view").innerHTML = `<p><button class="btn secondary small" id="curriculum-back">← All curricula</button></p>
+  $("#view").innerHTML = `<p><button class="btn secondary small" id="curriculum-back">← Back to course</button></p>
     <h1>${esc(c.title)} · Curriculum</h1><p><a class="btn small" href="/learn#/c/${c.id}" target="_blank" rel="noopener">Preview lessons &amp; quizzes as a student ↗</a></p>
     <p class="muted">${esc(c.grade || "")} · ${lessons.length} topics · ${d.students.length} enrolled students</p>
     <div class="card"><h2 style="margin-top:0">Learning sequence</h2>
@@ -268,7 +267,7 @@ async function viewCurriculumCourse(id) {
           <div><button class="btn secondary small" type="submit">Save feedback</button></div>
         </form></td></tr>`).join("")}
       </tbody></table></div></div>`).join("") : '<div class="card"><p class="muted">Enrol students in this course to see their topic-level progress here.</p></div>'}`;
-  $("#curriculum-back").addEventListener("click", () => { curriculumCourse = null; render(); });
+  $("#curriculum-back").addEventListener("click", () => { tab = "courses"; openCourse = id; curriculumCourse = null; render(); });
   document.querySelectorAll("[data-quiz]").forEach((b) => b.addEventListener("click", () => { quizLesson = Number(b.dataset.quiz); quizReturn = "curriculum"; render(); }));
   document.querySelectorAll("[data-openlesson]").forEach((b) => b.addEventListener("click", () => { tab = "courses"; openCourse = id; curriculumCourse = null; editLesson = Number(b.dataset.openlesson); render(); }));
   document.querySelectorAll("[data-curriculum-lesson]").forEach(form => form.addEventListener("submit", e => {
