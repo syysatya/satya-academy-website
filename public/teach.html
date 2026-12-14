@@ -139,10 +139,10 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/availability") ? "availability" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "availability") viewAvailability(); else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else viewHome();
 }
 
 // ---------- My students ----------
@@ -783,7 +783,17 @@ function pendingStrip() {
     ${demoStrip()}<a href="#/tomark" class="${(S.toMark || []).length ? "warn" : ""}"><b>${(S.toMark || []).length}</b>Homework to mark</a>
     ${(S.offers || []).filter((o) => o.status === "sent").map((o) => `<a href="/offer?id=${o.id}" class="warn"><b>📄</b>Offer letter to accept</a>`).join("")}
     ${(S.offers || []).filter((o) => o.status === "accepted").slice(0, 1).map((o) => `<a href="/offer?id=${o.id}"><b>📄</b>My offer letter</a>`).join("")}
-    ${S.classes.filter((c) => c.prep).length ? `<a href="#/" class="warn"><b>${S.classes.filter((c) => c.prep).length}</b>Student notes for upcoming classes</a>` : ""}</div>`;
+    ${S.classes.filter((c) => c.prep).length ? `<a href="#/notes" class="warn"><b>${S.classes.filter((c) => c.prep).length}</b>Student notes for upcoming classes</a>` : ""}</div>`;
+}
+// Notes and files students shared before their upcoming classes (opened from "My pending actions").
+function viewPrepNotes() {
+  const list = S.classes.filter((c) => c.prep);
+  const row = (c) => `<div class="card"><div class="row" style="justify-content:space-between;gap:.5rem;flex-wrap:wrap"><div><strong>${dt(c.startAt)} · ${tm(c.startAt)}</strong><div class="muted">${esc(c.students || "No student linked")} · ${esc(c.calendar)}${c.classNo ? " · Class " + c.classNo : ""}</div></div>
+    <a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Class board ↗</a></div>
+    ${c.prep.notes.map((n) => `<div class="pre" style="margin-top:.5rem">${esc(n)}</div>`).join("")}
+    ${c.prep.files ? `<p style="margin:.5rem 0 0">📎 ${c.prep.files} file${c.prep.files === 1 ? "" : "s"} <button class="btn secondary small" type="button" data-prepview="${c.id}">View files</button></p><div id="prepv-${c.id}"></div>` : ""}</div>`;
+  $("#main").innerHTML = `<p><a href="#/">← Home</a></p><div class="sectionhead"><h1 style="margin:0">Student notes for upcoming classes</h1></div><p class="muted">Notes and files your students shared for their next classes.</p>
+    ${list.length ? list.map(row).join("") : '<div class="card empty"><h3>No student notes</h3><p>When a student adds a note or file to an upcoming class, it shows here.</p></div>'}`;
 }
 function viewGlimpseList() {
   const due = dueGlimpses().slice().reverse(), done = S.classes.filter((c) => c.hasLog).slice().reverse().slice(0, 20);

@@ -11,5 +11,15 @@
   "durable_objects":{"bindings":[{"name":"ROOMS","class_name":"ToolRoom"},{"name":"BOARDS","class_name":"ClassBoard"}]},
   "migrations":[{"tag":"v1-tool-rooms","new_sqlite_classes":["ToolRoom"]},{"tag":"v2-class-boards","new_sqlite_classes":["ClassBoard"]}],
   "send_email":[{"name":"EMAIL"}],
-  "vars":{"ALLOWED_ORIGIN":"https://satyaacademy.org"}
+  "vars":{"ALLOWED_ORIGIN":"https://satyaacademy.org"},
+  // Test site (staging): own database and file storage, no emails, no daily jobs. Deployed from the "staging" branch.
+  "env":{"staging":{
+    "name":"satya-academy-staging",
+    "triggers":{"crons":[]},
+    "ai":{"binding":"AI"},
+    "d1_databases":[{"binding":"DB","database_name":"satya-academy-staging-db","database_id":"e5866fe9-07b1-485f-abae-87b5c7b6c925"}],
+    "r2_buckets":[{"binding":"FILES","bucket_name":"satya-academy-staging-files"}],
+    "durable_objects":{"bindings":[{"name":"ROOMS","class_name":"ToolRoom"},{"name":"BOARDS","class_name":"ClassBoard"}]},
+    "vars":{"ALLOWED_ORIGIN":"https://satya-academy-staging.syysatya.workers.dev"}
+  }}
 }
