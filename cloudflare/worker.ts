@@ -6,6 +6,7 @@ import { handlePlanTemplates } from "./plan-templates";
 import { homeworkReminders } from "./notifications";
 import { handleClassPrep } from "./class-prep";
 import { handleChat } from "./chat";
+import { handleLibrary } from "./library";
 import { handlePlatform } from "./platform";
 import { handlePractice } from "./practice";
 import { handleCurriculum } from "./curriculum";
@@ -118,6 +119,8 @@ export default {
     if(plansT)return plansT;
     const prep=await handleClassPrep(request,env);
     if(prep)return prep;
+    const lib=await handleLibrary(request,env);
+    if(lib)return lib;
     const chat=await handleChat(request,env);
     if(chat)return chat;
     const classlog=await handleClassLog(request,env);

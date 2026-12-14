@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class notes · Satya Academy</title><meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+<style>
+.cn-wrap{max-width:900px;margin:0 auto;padding:1.2rem}
+.cn-course{margin:1.2rem 0 .4rem}.cn-month{color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:.8rem 0 .3rem}
+.cn-row{display:flex;align-items:center;gap:.8rem;padding:.7rem .9rem;border-radius:12px;background:var(--surface);border:1px solid var(--line);margin:.35rem 0;color:inherit;text-decoration:none}
+.cn-row:hover{border-color:var(--btn)}.cn-date{min-width:4.2rem;font-weight:700}.cn-row small{color:var(--muted)}
+.cn-tools{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+</style></head>
+<body>
+<div class="cn-wrap">
+  <div class="sectionhead"><h1 style="margin:0">🗂️ Class notes</h1><a class="btn secondary small" id="back" href="/portal">← Back</a></div>
+  <p class="muted">Every class board is saved. Open one to read it again (read-only after the class).</p>
+  <div class="cn-tools"><input id="find" placeholder="Search course, topic or student" style="flex:1;min-width:220px"><select id="course"><option value="">All courses</option></select></div>
+  <div id="list"><p class="muted">Loading…</p></div>
+</div>
+<script src="/app.js"></script>
+<script>
+(async () => {
+  const $ = (s) => document.querySelector(s);
+  let d;
+  try { d = await api("/api/notes"); } catch (e) { if (e.status === 401) { location.href = "/login?next=/class-notes"; return; } $("#list").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  if (d.notes.some((n) => n.students)) $("#back").href = "/teach";
+  const courses = [...new Set(d.notes.map((n) => n.course || "Other"))].sort();
+  $("#course").innerHTML += courses.map((c) => `<option>${esc(c)}</option>`).join("");
+  const draw = () => {
+    const f = $("#find").value.trim().toLowerCase(), c = $("#course").value;
+    const L = d.notes.filter((n) => (!c || (n.course || "Other") === c) && (!f || [n.course, n.title, n.students].join(" ").toLowerCase().includes(f)));
+    if (!L.length) { $("#list").innerHTML = '<div class="card empty"><h3>No class notes yet</h3><p>Boards appear here after a class uses the class board.</p></div>'; return; }
+    let html = "";
+    for (const co of [...new Set(L.map((n) => n.course || "Other"))].sort()) {
+      html += `<h2 class="cn-course">${esc(co)}</h2>`; let month = "";
+      for (const n of L.filter((x) => (x.course || "Other") === co)) {
+        const dt = new Date(n.startAt), m = dt.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+        if (m !== month) { month = m; html += `<div class="cn-month">${esc(m)}</div>`; }
+        html += `<a class="cn-row" href="/class-board?c=${n.id}" target="_blank" rel="noopener"><span class="cn-date">${esc(dt.toLocaleDateString(undefined, { day: "numeric", month: "short" }))}</span>
+          <span style="flex:1"><strong>${esc(n.title)}</strong>${n.students ? `<br><small>${esc(n.students)}</small>` : ""}</span><span class="btn secondary small">Open</span></a>`;
+      }
+    }
+    $("#list").innerHTML = html;
+  };
+  $("#find").oninput = draw; $("#course").onchange = draw; draw();
+})();
+</script>
+</body></html>
