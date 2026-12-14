@@ -104,10 +104,20 @@ body.v2 .cb-main{gap:10px;padding:0 0 10px 10px}
 body.v2 .cb-left{position:relative;border-radius:14px;overflow:hidden}
 body.v2 .cb-tabbar{background:#06152b;border:0}
 body.v2 #board .sb{border:0;border-radius:14px}
-body.v2 #board .sb-bar{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:6;flex-direction:column;flex-wrap:nowrap;max-height:calc(100% - 24px);overflow-y:auto;border:0;border-radius:14px;box-shadow:0 4px 18px rgba(12,29,58,.3);padding:6px;background:#fff;color:#0c1d3a}
-body.v2 #board .sb-bar .sb-btn,body.v2 #board .sb-bar .sb-size,body.v2 #board .sb-bar .sb-color{width:32px;height:30px;flex:none}
-body.v2 #board .sb-sep{width:24px;height:1px;margin:3px auto}body.v2 #board .sb-grow{display:none}
-body.v2 #board .sb-paper{width:40px;max-width:40px;padding:0 2px;font-size:11px}
+body.v2 #board .sb-bar,body.v2 #anntools{display:none!important}
+.tbx{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(12,29,58,.3);color:#0c1d3a}
+.tbx>button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer;position:relative;font-size:1.05rem}
+.tbx>button:hover{background:#eef3fb}.tbx>button[aria-pressed=true]{background:#dce8fd;color:#0f47a1}
+.tbx>button:disabled{opacity:.3;cursor:not-allowed}
+.tbx hr{border:0;border-top:1px solid #dbe4f1;margin:3px 6px;width:28px}
+.tbx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tbx .sw{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(12,29,58,.35)}
+.tbx .more::after{content:"";position:absolute;right:4px;bottom:4px;border:3px solid transparent;border-right-color:#94a3b8;border-bottom-color:#94a3b8}
+.tbx-pop{position:absolute;left:54px;background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:6px;display:flex;gap:4px;flex-wrap:wrap;color:#0c1d3a;z-index:8}
+.tbx-pop[hidden]{display:none}.tbx-pop button{min-width:38px;height:38px;border-radius:9px;border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0 8px;color:inherit;font:inherit;font-size:.9rem}
+.tbx-pop button:hover{background:#eef3fb}.tbx-pop button[aria-pressed=true]{background:#dce8fd}
+.tbx-tip{position:absolute;left:50px;white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.12s;z-index:9}
+.tbx>button:hover .tbx-tip{opacity:1}.tbx:has(.tbx-pop:not([hidden])) .tbx-tip{opacity:0!important}
 body.v2 .cb-side{background:#0d2748;border:0;border-radius:14px;color:#eaf1fb}
 body.v2 .cb-side .tab{color:#9db4d6}body.v2 .cb-side .tab[aria-selected=true]{color:#fff}
 body.v2 .chat-form input{background:#06152b;color:#eaf1fb;border-color:#1d3a63}
@@ -715,11 +725,12 @@ function drawTabs(go) {
   if ($("#addtab")) $("#addtab").onclick = () => { $("#addmenu").hidden = !$("#addmenu").hidden; };
   const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", stage = slides || scr || graph, n = tabLen(cur);
   $("#stagewrap").hidden = !stage; $("#board").style.display = stage ? "none" : "";
-  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = graph; // the class graph has its own pen
+  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = false; // one drawing layer for every tab (the graph too)
   if (graph && !$("#graphframe").getAttribute("src")) $("#graphframe").src = `/class-graph?c=${SID}&embed=1`;
   if (slides) { const src = cur.url + "/embed?start=false&loop=false&rm=minimal&slide=" + (TB.tp + 1); if ($("#slides").src !== src) $("#slides").src = src; }
   if (scr) showScreen(cur.key);
-  annLayer(stage && !graph ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
+  annLayer(stage ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
+  if (graph && ANN.on && window.TBX) TBX.pick("select"); // on the graph, start by using the graph itself
   if (stage) fitStage();
   else if (go && B.board) B.board.scrollToPage(Math.max(0, cur.pg + Math.min(TB.tp, Math.max(0, n - 1))));
   $("#pnav").hidden = !(slides || cur.k === "pdf");
@@ -970,6 +981,74 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     q("#r-teach").hidden = !teacher; add.querySelector('[data-v2="quiz"]').hidden = !teacher;
     add.querySelector('[data-v2="files"]').hidden = q("#prepbtn").hidden;
   }, 1000);
+  // ===== One toolbar for every tab. On a board page it drives the board; on a PDF, slides, graph, website or screen
+  // tab it drives the drawing layer on top. Tools that only work on board pages are greyed out elsewhere. =====
+  const I = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+  const ICON = { select: I('<path d="m4 3 7 17 2-7 7-2z"/>'), pen: I('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+    hl: I('<path d="m9 11-6 6v3h3l6-6M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>'), text: I('<path d="M4 7V4h16v3M9 20h6M12 4v16"/>'),
+    shapes: I('<rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/><path d="M14 4h7M3 21l7-7"/>'), eraser: I('<path d="m7 21-4-4L14 6l7 7-8 8zM22 21H7"/>'),
+    geo: I('<path d="M3 21 21 3M7 21l-4-4M11 17l-2-2M15 13l-2-2M19 9l-2-2"/>'), laser: I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
+    undo: I('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>'), redo: I('<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h4"/>'),
+    page: I('<path d="M6 3h9l3 3v15H6z"/><path d="M12 10v6M9 13h6"/>') };
+  const tbx = el("div", "tbx"); tbx.setAttribute("role", "toolbar"); tbx.setAttribute("aria-label", "Drawing tools");
+  const B1 = (k, tip, extra = "") => `<button type="button" data-k="${k}" class="${extra}">${ICON[k] || ""}<span class="tbx-tip">${tip}</span></button>`;
+  tbx.innerHTML = B1("select", "Select · move · use the page underneath (V)") + B1("pen", "Pen (P)") + B1("hl", "Highlighter (H)")
+    + `<button type="button" data-k="color" class="more"><span class="sw" id="tbxsw" style="background:#1f4fd1"></span><span class="tbx-tip">Colour &amp; size</span></button>`
+    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E)") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)")
+    + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)") + "<hr>" + B1("page", "Add a page");
+  q(".cb-left").appendChild(tbx);
+  const popC = el("div", "tbx-pop"), popS = el("div", "tbx-pop"), popG = el("div", "tbx-pop"); [popC, popS, popG].forEach((p) => { p.hidden = true; p.style.width = "190px"; tbx.appendChild(p); });
+  const COLS = [["#1b1d24", "Black"], ["#1f4fd1", "Blue"], ["#d62828", "Red"], ["#1a8a3a", "Green"]];
+  popC.innerHTML = COLS.map((c, i) => `<button type="button" data-ci="${i}" title="${c[1]}"><span class="sw" style="background:${c[0]}"></span></button>`).join("")
+    + [0, 1, 2].map((i) => `<button type="button" data-si="${i}" title="${["Thin", "Medium", "Thick"][i]}"><span style="width:${4 + i * 4}px;height:${4 + i * 4}px;border-radius:50%;background:#0c1d3a;display:block"></span></button>`).join("");
+  popS.innerHTML = [["line", "／ Line"], ["arrow", "↗ Arrow"], ["rect", "▭ Box"], ["ellipse", "◯ Circle"]].map(([k, t]) => `<button type="button" data-shape="${k}">${t}</button>`).join("");
+  popG.innerHTML = [["Ruler", "📏 Ruler"], ["Protractor", "📐 Protractor"], ["Compass", "🧭 Compass"]].map(([k, t]) => `<button type="button" data-geo="${k}">${t}</button>`).join("");
+  const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
+  const native = (label) => { const bar = q("#board .sb-bar"); return bar && [...bar.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || b.title || "").startsWith(label)); };
+  const onStage = () => !q("#stagewrap").hidden;
+  const BOARD_ONLY = ["hl", "text", "shapes", "geo", "laser", "redo", "page", "eraser"];
+  let cur = "pen";
+  const press = (k) => { cur = k; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k || (k in { line: 1, arrow: 1, rect: 1, ellipse: 1 } && b.dataset.k === "shapes")))); };
+  const closePops = () => [popC, popS, popG].forEach((p) => (p.hidden = true));
+  const openTPop = (p, b) => { const was = !p.hidden; closePops(); if (was) return; p.style.top = b.offsetTop + "px"; p.hidden = false; };
+  const annOn = (on) => { if (!!ANN.on !== on) q("#annpen").click(); };
+  window.TBX = { pick(k) {
+    closePops();
+    if (onStage()) {
+      if (k === "select") { annOn(false); press("select"); return; }
+      if (k === "pen") { annOn(true); press("pen"); return; }
+      if (k === "undo") { q("#annundo").click(); return; }
+      return;
+    }
+    const n = native(LABEL[k]); if (n) n.click();
+    if (!["undo", "redo", "page"].includes(k)) press(k);
+  } };
+  tbx.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    if (b.dataset.k === "color") return openTPop(popC, b);
+    if (b.dataset.k === "shapes") return openTPop(popS, b);
+    if (b.dataset.k === "geo") return openTPop(popG, b);
+    if (b.dataset.k) return TBX.pick(b.dataset.k);
+    if (b.dataset.shape) return TBX.pick(b.dataset.shape);
+    if (b.dataset.geo) { closePops(); const n = native(b.dataset.geo); if (n) n.click(); return; }
+    if (b.dataset.ci != null) { const c = COLS[+b.dataset.ci]; q("#tbxsw").style.background = c[0]; closePops();
+      if (onStage()) { const ann = { "#1b1d24": "#1f4fd1" }[c[0]] || c[0], a = [...document.querySelectorAll("[data-ac]")].find((x) => x.dataset.ac.toLowerCase() === ann.toLowerCase()) || document.querySelector("[data-ac]"); a.click(); annOn(true); press("pen"); }
+      else { const n = q("#board .sb-bar").querySelectorAll(".sb-color")[+b.dataset.ci]; if (n) n.click(); if (cur === "eraser" || cur === "select") press("pen"); } return; }
+    if (b.dataset.si != null) { closePops(); const n = q("#board .sb-bar") && q("#board .sb-bar").querySelectorAll(".sb-size")[+b.dataset.si]; if (n) n.click(); }
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".tbx")) closePops(); });
+  // Grey out board-only tools on other tabs; keep the pressed tool in step with keyboard shortcuts on the board.
+  let lastStage = null;
+  setInterval(() => {
+    const st = onStage();
+    if (st !== lastStage) { lastStage = st; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => { b.disabled = st && BOARD_ONLY.includes(b.dataset.k); }); press(st ? (ANN.on ? "pen" : "select") : cur === "select" && !native("Select") ? "pen" : cur); }
+    if (!st) { const bar = q("#board .sb-bar"); const on = bar && bar.querySelector('.sb-btn[aria-pressed="true"]'); if (on) { const lab = on.getAttribute("aria-label") || ""; const k = Object.keys(LABEL).find((x) => lab.startsWith(LABEL[x])); if (k && k !== cur && k !== "hand") press(k); } }
+  }, 400);
+  press("pen");
+  // Paper style and "clear this page" move to Settings / Teacher controls.
+  setTimeout(() => { const ps = q("#board .sb-paper"); if (ps) { const w = el("label", "btn", "📄 Paper "); w.style.cssText = "display:flex;gap:.5rem;align-items:center"; w.appendChild(ps); ps.style.cssText = "width:auto;max-width:none;height:32px;background:#123057;color:#fff;border-color:#1d3a63"; st.insertBefore(w, st.children[1]); }
+    const cl = native("Clear this page"); if (cl) { const x = el("button", "btn", "🧽 Clear this board page"); x.type = "button"; x.onclick = () => cl.click(); tc.appendChild(x); }
+    const aa = q("#annall"); if (aa) { aa.classList.add("btn"); aa.textContent = "🗑️ Clear all drawing on this tab"; tc.appendChild(aa); } }, 1500);
   // Old look, if ever needed: ?classic=1
 })();
 </script>
