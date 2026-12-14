@@ -38,7 +38,7 @@ async function monthReport(env: Env, monthIn: string) {
       COALESCE(cs.teacher_id, (SELECT id FROM teachers WHERE user_id IS NOT NULL ORDER BY id LIMIT 1)) AS teacher,
       (SELECT COUNT(*) FROM calendar_students st WHERE st.calendar_id = s.calendar_id) AS students,
       (SELECT COUNT(*) FROM class_attendance a WHERE a.session_id = s.id AND a.mark = 'no_show') AS absent
-    FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0
+    FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND cs.ignored = 0
     WHERE s.hidden = 0 AND s.gcal_status IN ('confirmed','cancelled') AND s.start_at >= ?1 AND s.start_at < ?2`).bind(from, to, nowIso).all<Row>()).results;
   const kind = (c: Row) => c.gcal === "cancelled" ? "cancelled" : !c.ended ? "upcoming" : Number(c.students) > 0 && Number(c.absent) >= Number(c.students) ? "no_show" : "completed";
   const count = (k: string) => classes.filter((c) => kind(c) === k).length;
