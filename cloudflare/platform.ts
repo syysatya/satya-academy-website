@@ -4,7 +4,6 @@ import { usernameTaken } from "./teachers";
 import { viewAsFor } from "./viewas";
 import type { Env } from "./worker";
 import { teacherLogin, startTeacherSession, teacherCookie } from "./teachers";
-import { notifyStudents } from "./notifications";
 import { teacherAlert } from "./notify";
 
 type Role = "admin" | "student";
@@ -317,9 +316,9 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
       `SELECT c.id, c.title,
          (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.published = 1) AS lessonsTotal,
          (SELECT COUNT(*) FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id WHERE lp.user_id = ?1 AND l.course_id = c.id AND l.published = 1) AS lessonsDone,
-         (SELECT COUNT(*) FROM assignments a WHERE a.course_id = c.id AND (a.user_id IS NULL OR a.user_id = ?1)) AS homeworkTotal,
-         (SELECT COUNT(*) FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.user_id = ?1 AND a.course_id = c.id) AS homeworkSubmitted,
-         (SELECT COUNT(*) FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.user_id = ?1 AND a.course_id = c.id AND s.graded_at IS NOT NULL) AS homeworkGraded
+         (SELECT COUNT(*) FROM assignments a WHERE a.course_id = c.id AND a.user_id = ?1) AS homeworkTotal,
+         (SELECT COUNT(*) FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.user_id = ?1 AND a.course_id = c.id AND a.user_id = ?1) AS homeworkSubmitted,
+         (SELECT COUNT(*) FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.user_id = ?1 AND a.course_id = c.id AND a.user_id = ?1 AND s.graded_at IS NOT NULL) AS homeworkGraded
        FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ?1 ORDER BY c.title`).bind(id).all();
     return json({ student, courses: results });
   }
@@ -346,7 +345,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     if (!course) return fail("Course not found.", 404);
     const [lessons, assignments, students] = await Promise.all([
       db.prepare("SELECT id, position, title, content, video_url AS videoUrl, file_key AS fileKey, file_name AS fileName, published FROM lessons WHERE course_id = ? ORDER BY position, id").bind(id).all(),
-      db.prepare("SELECT id, title, instructions, file_key AS fileKey, file_name AS fileName, due_date AS dueDate, max_score AS maxScore FROM assignments WHERE course_id = ? ORDER BY id").bind(id).all(),
+      db.prepare("SELECT id, title, instructions, file_key AS fileKey, file_name AS fileName, due_date AS dueDate, max_score AS maxScore FROM assignments WHERE course_id = ? AND user_id IS NULL ORDER BY id").bind(id).all(),
       db.prepare("SELECT u.id, u.display_name AS displayName, u.username FROM enrollments e JOIN users u ON u.id = e.user_id WHERE e.course_id = ? ORDER BY u.display_name COLLATE NOCASE").bind(id).all(),
     ]);
     return json({ course, lessons: lessons.results, assignments: assignments.results, students: students.results });
@@ -415,8 +414,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     if (fileKey && !validFileKey(fileKey)) return fail("Invalid file.");
     const r = await db.prepare("INSERT INTO assignments (course_id, title, instructions, file_key, file_name, due_date, max_score) VALUES (?, ?, ?, ?, ?, ?, ?)")
       .bind(Number(m[1]), title, text(b.instructions, 10000), fileKey, fileKey ? text(b.fileName, 120) : "", text(b.dueDate, 10), maxScore).run();
-    const enrolled = (await db.prepare("SELECT user_id FROM enrollments WHERE course_id = ?").bind(Number(m[1])).all<{ user_id: number }>()).results.map((x) => x.user_id);
-    await notifyStudents(db, enrolled, "homework", "New homework: " + title, text(b.dueDate, 10) ? "Due " + text(b.dueDate, 10) : "", "/portal#/homework");
+    // Course-wide items are optional course practice; real homework is set per student (Glimpse, student page, Assign), so no notice to everyone.
     return json({ ok: true, id: r.meta.last_row_id }, 201);
   }
   if (method === "POST" && (m = p.match(/^\/api\/admin\/assignments\/(\d+)\/delete$/))) {
@@ -480,8 +478,8 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
       `SELECT c.id, c.title, c.description, c.grade,
          (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.published = 1) AS lessonsTotal,
          (SELECT COUNT(*) FROM lesson_progress lp JOIN lessons l ON l.id = lp.lesson_id WHERE lp.user_id = ?1 AND l.course_id = c.id AND l.published = 1) AS lessonsDone,
-         (SELECT COUNT(*) FROM assignments a WHERE a.course_id = c.id AND (a.user_id IS NULL OR a.user_id = ?1)) AS homeworkTotal,
-         (SELECT COUNT(*) FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.user_id = ?1 AND a.course_id = c.id) AS homeworkSubmitted
+         (SELECT COUNT(*) FROM assignments a WHERE a.course_id = c.id AND a.user_id = ?1) AS homeworkTotal,
+         (SELECT COUNT(*) FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.user_id = ?1 AND a.course_id = c.id AND a.user_id = ?1) AS homeworkSubmitted
        FROM enrollments e JOIN courses c ON c.id = e.course_id AND c.published = 1 WHERE e.user_id = ?1 ORDER BY c.title`).bind(user.id).all();
     return json({ courses: results });
   }
@@ -497,7 +495,7 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
            FROM lessons l LEFT JOIN lesson_progress lp ON lp.lesson_id = l.id AND lp.user_id = ?
           WHERE l.course_id = ? AND l.published = 1 ORDER BY l.position, l.id`).bind(user.id, id).all(),
       db.prepare(
-        `SELECT a.id, a.title, a.instructions, a.file_key AS fileKey, a.file_name AS fileName, a.due_date AS dueDate, a.max_score AS maxScore,
+        `SELECT a.id, a.title, a.instructions, a.file_key AS fileKey, a.file_name AS fileName, a.due_date AS dueDate, a.max_score AS maxScore, a.user_id IS NOT NULL AS mine,
                 s.text_answer AS answerText, s.file_name AS answerFileName, s.file_key AS answerFileKey, s.submitted_at AS submittedAt,
                 s.score, s.feedback, s.graded_at AS gradedAt
            FROM assignments a LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = ?1

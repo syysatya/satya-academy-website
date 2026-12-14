@@ -39,7 +39,7 @@ export async function handleParentPortal(request: Request, env: Env): Promise<Re
         db.prepare(`SELECT a.id, a.title, a.due_date AS due, a.max_score AS maxScore, c.title AS course, s.submitted_at AS submittedAt, s.score, s.feedback
           FROM enrollments e JOIN assignments a ON a.course_id = e.course_id JOIN courses c ON c.id = a.course_id
           LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = e.user_id
-          WHERE e.user_id = ?1 AND (a.user_id IS NULL OR a.user_id = ?1) ORDER BY COALESCE(NULLIF(a.due_date, ''), a.created_at) DESC LIMIT 60`).bind(uid).all<Row>(),
+          WHERE e.user_id = ?1 AND a.user_id = ?1 ORDER BY COALESCE(NULLIF(a.due_date, ''), a.created_at) DESC LIMIT 60`).bind(uid).all<Row>(),
         db.prepare(`SELECT q.title, q.mode, COALESCE(json_extract(q.settings, '$.testKind'), '') AS testKind, q.score, q.max_score AS maxScore, q.submitted_at AS submittedAt, c.title AS course
           FROM bank_quizzes q JOIN courses c ON c.id = q.course_id WHERE q.user_id = ? AND q.status = 'submitted' ORDER BY q.submitted_at DESC LIMIT 40`).bind(uid).all<Row>(),
         db.prepare("SELECT token, period_from AS fromDate, period_to AS toDate, created_at AS createdAt FROM ptm_reports WHERE user_id = ? ORDER BY id DESC LIMIT 20").bind(uid).all<Row>().catch(() => ({ results: [] as Row[] })),

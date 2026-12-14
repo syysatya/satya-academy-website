@@ -368,11 +368,12 @@ function viewClasses() {
 }
 function allHomework() {
   const out = [];
-  S.courses.forEach((c) => c.assignments.forEach((a) => out.push(Object.assign({}, a, { courseId: c.id, courseTitle: c.title }))));
+  S.courses.forEach((c) => c.assignments.filter((a) => a.mine).forEach((a) => out.push(Object.assign({}, a, { courseId: c.id, courseTitle: c.title }))));
   return out;
 }
 function bucket(a) { return a.gradedAt != null ? "marked" : a.submittedAt != null ? "submitted" : "todo"; }
 function dueInfo(a) {
+  if (!a.mine) return '<span class="muted">Optional practice</span>';
   if (!a.dueDate) return "";
   const today = new Date().toISOString().slice(0, 10), d = String(a.dueDate).slice(0, 10);
   if (bucket(a) === "todo" && d < today) return `<span class="chip bad">Overdue · was due ${esc(d)}</span>`;
@@ -406,25 +407,33 @@ function bindOpen() {
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.hw ? "#/homework/" + b.dataset.hw : "#/course/" + b.dataset.open; }));
 }
 
+// The student's lesson plan is the main goal, so it leads the dashboard.
+function planHero(d) {
+  const p = (d.plans || [])[0];
+  if (!p) return '<div class="card"><p class="eyebrow">MY LESSON PLAN</p><p class="muted" style="margin:0">Your teacher will set up your lesson plan with you soon.</p></div>';
+  const topics = p.units.flatMap((u) => u.topics), done = topics.filter((t) => t.doneAt).length, next = topics.find((t) => !t.doneAt);
+  return `<div class="card"><div class="ringwrap">${ring(pct(done, topics.length))}<div style="flex:1;min-width:0"><p class="eyebrow">MY LESSON PLAN · ${esc(p.course)}</p>
+    <strong>${next ? "Next: " + esc(next.title) : "All topics done 🎉"}</strong><p class="muted" style="margin:0">${done} of ${topics.length} topics done${d.plans.length > 1 ? ` · +${d.plans.length - 1} more plan${d.plans.length > 2 ? "s" : ""}` : ""}</p></div>
+    <a class="btn" href="#/plan">Open plan</a></div></div>`;
+}
 function viewDashboard() {
   const hw = allHomework(), todo = hw.filter((a) => bucket(a) === "todo"), sub = hw.filter((a) => bucket(a) === "submitted"), mk = hw.filter((a) => bucket(a) === "marked");
   const tl = S.courses.reduce((s, c) => s + c.lessonsTotal, 0), dl = S.courses.reduce((s, c) => s + c.lessonsDone, 0), p = pct(dl, tl), nx = nextLesson();
   const first = (S.user.displayName || S.user.username).split(" ")[0];
-  const resume = nx ? `<div class="card resume"><div class="thumb" style="background:${colorOf(nx.course.id)}" aria-hidden="true">${glyphOf(nx.course.id)}</div>
-    <div class="txt"><p class="eyebrow">${nx.started ? "PICK UP WHERE YOU LEFT OFF" : "START LEARNING"}</p><h3>${esc(nx.lesson.title)}</h3><p class="muted" style="margin:0">${esc(nx.course.title)}</p></div>
-    <a class="btn" href="/learn#/l/${nx.lesson.id}">${nx.started ? "Continue" : "Start"}</a></div>`
-    : `<div class="card empty"><h3>${S.courses.length ? "All lessons done 🎉" : "No courses yet"}</h3><p>${S.courses.length ? "Great work. New lessons will show up here." : "Your teacher will add you to a course soon."}</p></div>`;
+  // Courses are supplementary: one small "extra practice" line, below the lesson plan, homework and classes.
+  const extra = nx ? `<div class="card" style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.7rem 1rem"><div style="flex:1;min-width:0"><p class="eyebrow" style="margin:0">EXTRA PRACTICE · ${esc(nx.course.title)}</p><span>${esc(nx.lesson.title)}</span> <span class="muted">· ${dl} of ${tl} lessons</span></div>
+    <a class="btn secondary small" href="/learn#/l/${nx.lesson.id}">${nx.started ? "Continue" : "Start"}</a></div>` : "";
   $("#main").innerHTML = `<div class="greet"><div><h1>${greeting()}, ${esc(first)}</h1><p>Here is how your learning is going.</p></div></div>
-  <div class="feature">${resume}
-  <div class="card"><div class="ringwrap">${ring(p)}<div><p class="eyebrow">OVERALL PROGRESS</p><strong>${dl} of ${tl} lessons</strong><p class="muted" style="margin:0">across ${S.courses.length} course${S.courses.length === 1 ? "" : "s"}</p></div></div></div></div>
+  <div id="planhero">${S.plan ? planHero(S.plan) : '<div class="card"><p class="muted" style="margin:0">Loading your lesson plan…</p></div>'}</div>
   <div class="card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>
   ${todo.length ? `<div class="hwlist" style="margin-top:.6rem">${todo.slice(0, 3).map((a) => hwItem(a, true)).join("")}</div>` : ""}</div>
   ${upcomingCards()}
-  <div class="sectionhead"><h2>Your courses</h2><a href="#/courses">See all</a></div>
-  ${S.courses.length ? `<div class="cgrid">${S.courses.slice(0, 6).map(courseCard).join("")}</div>` : ""}
+  <div class="sectionhead"><h2>Extra practice</h2><a href="#/courses">All courses</a></div>
+  ${extra}${S.courses.length ? `<div class="cgrid">${S.courses.slice(0, 6).map(courseCard).join("")}</div>` : ""}
   <div class="sectionhead"><h2>Math Tools</h2><a href="#/tools">See all tools</a></div>
   <div class="card" id="mathtools"><p class="muted" style="margin:0">Interactive graphs, calculators and visualizers to explore any topic.</p></div>`;
   bindOpen();
+  if (!S.plan) api("/api/student/plan").then((d) => { S.plan = d; const el = document.getElementById("planhero"); if (el) el.innerHTML = planHero(d); }).catch(() => { const el = document.getElementById("planhero"); if (el) el.innerHTML = ""; });
   document.querySelectorAll("[data-prep]").forEach((b) => b.addEventListener("click", () => openPrep(Number(b.dataset.prep))));
   fillMathTools();
 }
@@ -528,7 +537,8 @@ async function viewCourse(id, lessonId) {
   <h2>Lessons</h2><div class="card">${d.lessons.length ? d.lessons.map((l, i) => `<div class="lessonrow" id="lesson-${l.id}"><div class="num ${l.completed ? "done" : ""}">${l.completed ? "✓" : i + 1}</div><div class="main"><h3><a href="/learn#/l/${l.id}">${esc(l.title)}</a></h3>
   <div class="linkrow"><a href="/learn#/l/${l.id}">Open lesson &amp; quiz</a>${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch the video</a>` : ""}${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "the file")}</a>` : ""}</div>
   <button class="btn ${l.completed ? "secondary" : ""} small" data-done="${l.id}" data-state="${l.completed ? 1 : 0}" type="button">${l.completed ? "Done ✓ (undo)" : "Mark as done"}</button></div></div>`).join("") : '<p class="muted">Lessons will appear here soon.</p>'}</div>
-  <h2>Homework</h2>${d.assignments.length ? d.assignments.map(hwCard).join("") : '<div class="card"><p class="muted">No homework yet.</p></div>'}`;
+  <h2>Homework</h2>${d.assignments.some((a) => a.mine) ? d.assignments.filter((a) => a.mine).map(hwCard).join("") : '<div class="card"><p class="muted">No homework for you in this course.</p></div>'}
+  ${d.assignments.some((a) => !a.mine) ? `<h2>Course practice <span class="muted" style="font-size:.9rem;font-weight:500">· optional</span></h2>${d.assignments.filter((a) => !a.mine).map(hwCard).join("")}` : ""}`;
   $("#back").addEventListener("click", () => { location.hash = "#/courses"; });
   document.querySelectorAll("[data-done]").forEach((btn) => btn.addEventListener("click", async () => {
     btn.disabled = true;

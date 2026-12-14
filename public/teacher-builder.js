@@ -52,7 +52,7 @@ async function viewCourse(id) {
     ${c.archivedAt ? "" : `<button class="btn ${c.published ? "secondary" : ""}" id="pubtoggle" type="button">${c.published ? "Unpublish" : "Publish course"}</button>`}</div></div>
   ${c.archivedAt ? `<div class="banner bad"><div><strong>This course is archived.</strong> Students can't see it. Restore it to use it again, or delete it permanently.</div><div class="actions" style="margin:0"><button class="btn secondary small" id="restore" type="button">Restore course</button><button class="btn danger small" id="delforever" type="button">Delete permanently…</button></div></div>` : ""}
   ${draftWarn ? `<div class="banner warn"><div><strong>${d.students.length} enrolled student${d.students.length === 1 ? " can't" : "s can't"} see this course</strong> because it is a draft.</div><button class="btn small" id="pubnow" type="button">Publish now</button></div>` : ""}
-  <div class="tabs subtabs" role="tablist">${[["content", "Content"], ["homework", `Homework (${d.assignments.length})`], ["students", `Students (${d.students.length})`], ["settings", "Settings"]].map(([k, l]) => `<button role="tab" aria-selected="${courseTab === k}" data-ctab="${k}">${l}</button>`).join("")}</div>
+  <div class="tabs subtabs" role="tablist">${[["content", "Content"], ["homework", `Course practice (${d.assignments.length})`], ["students", `Students (${d.students.length})`], ["settings", "Settings"]].map(([k, l]) => `<button role="tab" aria-selected="${courseTab === k}" data-ctab="${k}">${l}</button>`).join("")}</div>
   <div id="ctab"></div>`;
   $("#back").addEventListener("click", () => { openCourse = null; O = null; render(); });
   document.querySelectorAll("[data-ctab]").forEach((b) => b.addEventListener("click", () => { courseTab = b.dataset.ctab; render(); }));
@@ -207,15 +207,15 @@ let hwDraft2 = null;
 function courseHomework(id, d) {
   const hw = hwDraft2 || { title: "", instructions: "", dueDate: "", maxScore: 10, fileKey: "", fileName: "" };
   $("#ctab").innerHTML = `<div class="card">${d.assignments.length ? d.assignments.map((a) => `<div class="lesson"><h3>${esc(a.title)}</h3><p class="muted" style="margin:0">Out of ${a.maxScore}${a.dueDate ? ", due " + esc(a.dueDate) : ""}</p>
-    <div class="actions" style="margin-top:.3rem"><button class="btn danger small" data-delhw="${a.id}">Delete</button></div></div>`).join("") : '<p class="muted" style="margin:0">No homework yet.</p>'}</div>
-    <div class="card"><h2 style="margin-top:0">Add homework</h2><form id="hform"><div class="row"><div><label for="h-title">Title</label><input id="h-title" value="${esc(hw.title)}" required></div>
+    <div class="actions" style="margin-top:.3rem"><button class="btn danger small" data-delhw="${a.id}">Delete</button></div></div>`).join("") : '<p class="muted" style="margin:0">No course practice yet.</p>'}</div>
+    <div class="card"><h2 style="margin-top:0">Add course practice</h2><p class="muted" style="margin:0 0 .6rem">Optional practice for everyone in this course. It never shows as homework to do or overdue. To give a student homework, use Glimpse, the student page or Assign.</p><form id="hform"><div class="row"><div><label for="h-title">Title</label><input id="h-title" value="${esc(hw.title)}" required></div>
     <div><label for="h-due">Due date (optional)</label><input id="h-due" type="date" value="${esc(hw.dueDate)}"></div><div><label for="h-max">Maximum score</label><input id="h-max" type="number" min="1" max="1000" value="${hw.maxScore}"></div></div>
     <label for="h-inst">Instructions</label><textarea id="h-inst">${esc(hw.instructions)}</textarea>${uploadControl("h-file", hw)}
     <div class="actions"><button class="btn" type="submit">Add homework</button></div></form></div>`;
   wireUpload("h-file", hw); hwDraft2 = hw;
   $("#hform").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
     await api("/api/admin/courses/" + id + "/assignments", { json: { title: $("#h-title").value, instructions: $("#h-inst").value, dueDate: $("#h-due").value, maxScore: Number($("#h-max").value), fileKey: hw.fileKey, fileName: hw.fileName } });
-    hwDraft2 = null; toast("Homework added"); render();
+    hwDraft2 = null; toast("Course practice added"); render();
   }); });
   document.querySelectorAll("[data-delhw]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     if (!confirm("Delete this homework and all submissions for it?")) return;
