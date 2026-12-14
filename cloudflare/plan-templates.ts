@@ -159,14 +159,14 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
   }).filter((u: { title: string }) => u.title && !seenU.has(key(u.title)) && seenU.add(key(u.title)));
   if (!units.length) return fail("The file has no units.");
   if (units.reduce((a: number, u: { topics: string[] }) => a + u.topics.length, 0) > 3000) return fail("Too many topics (3000 at most per plan).");
-  // Course: an existing one, or (admin only) a new one by title.
-  let courseId = Number(b.courseId) || 0, newCourse = "";
+  // Course: an existing one, or a new one by title (a teacher's new course is unpublished until the admin approves the plan).
+  let courseId = Number(b.courseId) || 0, newCourse = "", created = false;
   const nc = (b.newCourse && typeof b.newCourse === "object" ? b.newCourse : null) as Row | null;
   if (nc) {
-    if (!t.isAdmin) return fail("Only the admin can add a new course.", 403);
     const title = text(nc.title, 120); if (!title) return fail("Give the new course a title.");
     const found = await db.prepare("SELECT id FROM courses WHERE lower(title) = lower(?)").bind(title).first<{ id: number }>();
     if (found) courseId = found.id; else newCourse = title;
+    if (!found && !dryRun) created = true;
     if (!found && !dryRun) courseId = Number((await db.prepare("INSERT INTO courses (title, grade, published) VALUES (?, ?, 0)").bind(title, text(nc.grade, 40)).run()).meta.last_row_id);
   } else if (!(await db.prepare("SELECT 1 FROM courses WHERE id = ?").bind(courseId).first())) return fail("Choose a course.");
   const [uRows, kRows] = courseId ? await Promise.all([
@@ -177,7 +177,8 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
   const kByKey = new Map(kRows.results.map((k) => [key(String(k.title)), k]));
   const newUnits = units.filter((u: { title: string }) => !uByKey.has(key(u.title))).length;
   const newTopics = units.reduce((a: number, u: { topics: string[] }) => a + u.topics.filter((x) => !kByKey.has(key(x))).length, 0);
-  const grow = t.isAdmin; // only the admin may add units and topics to a shared course
+  // The admin may add units and topics to any course; a teacher only to a brand-new course they are making now.
+  const grow = t.isAdmin || created || (!!newCourse && dryRun);
   const summary = { units: units.length, topics: units.reduce((a: number, u: { topics: string[] }) => a + u.topics.length, 0), newUnits, newTopics, newCourse, adminOnly: !grow };
   if (dryRun) return json({ ok: true, ...summary });
   let uPos = uRows.results.reduce((m, u) => Math.max(m, Number(u.position) || 0), 0);
