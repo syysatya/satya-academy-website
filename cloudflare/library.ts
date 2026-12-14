@@ -26,7 +26,7 @@ export async function handleLibrary(request: Request, env: Env): Promise<Respons
     const path: Row[] = [];
     for (let id = folder, i = 0; id && i < 20; i++) { const r = await db.prepare("SELECT id, name, parent_id FROM library_items WHERE id = ? AND teacher_id = ?").bind(id, who).first<Row>(); if (!r) break; path.unshift({ id: r.id, name: r.name }); id = Number(r.parent_id) || 0; }
     const items = (await db.prepare(`SELECT id, kind, name, size, created_at AS createdAt, (SELECT COUNT(*) FROM library_items c WHERE c.parent_id = l.id) AS n
-      FROM library_items l WHERE teacher_id = ?1 AND ${folder ? "parent_id = ?2" : "parent_id IS NULL"} ORDER BY kind DESC, name COLLATE NOCASE`).bind(who, folder).all<Row>()).results;
+      FROM library_items l WHERE teacher_id = ?1 AND ((?2 = 0 AND parent_id IS NULL) OR parent_id = ?2) ORDER BY kind DESC, name COLLATE NOCASE`).bind(who, folder).all<Row>()).results;
     const teachers = t.isAdmin ? (await db.prepare("SELECT id, display_name AS name FROM teachers WHERE active = 1 ORDER BY display_name").all<Row>()).results : undefined;
     return json({ path, items, teacher: who, teachers });
   }
