@@ -180,6 +180,7 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
 <script src="/tools/lib/satya-board.js"></script>
 <script>
 const SID = Number(new URLSearchParams(location.search).get("c"));
+const SQ = (() => { const v = Number(new URLSearchParams(location.search).get("s")) || 0; return v ? "?s=" + v : ""; })(); // whose board, on a calendar with several students
 const B = { info: null, board: null, ws: null, ready: false, buf: [], meta: null, locked: false, follow: false, tries: 0, pingT: 0, me: null };
 function throttle(fn, ms) { let last = 0, timer = 0, args = null; return (...a) => { args = a; const now = Date.now(); if (now - last >= ms) { last = now; fn(...args); } else if (!timer) timer = setTimeout(() => { timer = 0; last = Date.now(); fn(...args); }, ms - (now - last)); }; }
 function sendMsg(m) { if (B.ws && B.ws.readyState === 1 && B.ready) B.ws.send(JSON.stringify(m)); }
@@ -187,10 +188,16 @@ function note(text) { $("#note").hidden = !text; $("#note").textContent = text |
 
 async function start() {
   if (!SID) { note("No class chosen."); return; }
-  try { B.info = await api(`/api/classboard/${SID}`); }
+  try { B.info = await api(`/api/classboard/${SID}${SQ}`); }
   catch (e) { if (e.status === 401) { location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search); return; } note(e.message); $("#state").textContent = ""; return; }
   const s = B.info.session, st = new Date(s.startAt), en = new Date(s.endAt), t = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  $("#title").textContent = s.title || "Class board";
+  $("#title").textContent = (s.title || "Class board") + (B.info.student ? " · " + B.info.student.name : "");
+  if (B.info.pick) { // several students on this calendar: each has their own board
+    $("#state").textContent = "";
+    $("#note").hidden = false;
+    $("#note").innerHTML = "Each student has their own board for this class. Open: " + B.info.pick.map((p) => `<a class="btn secondary small" href="/class-board?c=${SID}&s=${p.id}">${String(p.name).replace(/[&<>"]/g, "")}'s board</a>`).join(" ");
+    return;
+  }
   $("#when").textContent = `${st.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · ${t(st)} – ${t(en)}`;
   if (B.info.teacher) { $("#back").href = (document.referrer && new URL(document.referrer).pathname === "/teacher") ? "/teacher" : "/teach"; $("#tcontrols").hidden = false; }
   if (s.meetUrl && Date.now() < en.getTime()) { $("#meet").href = s.meetUrl; $("#meet").hidden = false; }
@@ -209,7 +216,7 @@ async function start() {
   $("#lock").addEventListener("click", () => sendMsg({ t: "lock", on: !B.locked }));
   $("#follow").addEventListener("click", () => { sendMsg({ t: "follow", on: !B.follow }); if (!B.follow) setTimeout(() => sendMsg({ t: "view", v: B.board.getView() }), 300); });
   if (teacher) { $("#pdfbtn").hidden = false; $("#pdfbtn").addEventListener("click", () => $("#pdffile").click()); $("#pdffile").addEventListener("change", insertPdf); }
-  $("#graphlink").href = `/class-graph?c=${SID}`;
+  $("#graphlink").href = `/class-graph?c=${SID}${SQ.replace("?", "&")}`;
   // Teacher: the Graph button opens the class graph as a content tab, so video, audio and chat stay in this window.
   $("#graphlink").addEventListener("click", (e) => { if (B.me && B.me.teacher) { e.preventDefault(); openGraphTab(); } });
   // Paste (Ctrl+V) or drop a picture: it goes on the page in view, and you can write on it.
@@ -264,7 +271,7 @@ async function addPrep() {
 }
 // ---------- pictures: PDF printouts and graphs ----------
 async function uploadPicture(blob) {
-  const res = await fetch(`/api/classboard/${SID}/image`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": blob.type }, body: blob });
+  const res = await fetch(`/api/classboard/${SID}/image${SQ}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": blob.type }, body: blob });
   const d = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(d.error || "Could not upload the picture.");
   return d.key;
@@ -319,7 +326,7 @@ function toggleCalc(on, which) {
   $("#calc").hidden = !on;
   if (!on) return;
   // The graph is the live class graph, so students see what the teacher graphs (and can try their own) without leaving the board.
-  const src = which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1`;
+  const src = which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   $("#calctitle").textContent = which === "sci" ? "Calculator" : "Graph";
   $("#insertgraph").hidden = which === "sci" || !(B.me && B.me.writable && (B.me.teacher || !B.locked));
   const f = $("#calc iframe");
@@ -353,7 +360,7 @@ function dragCalc() {
 }
 
 function connect() {
-  const ws = new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + `/api/classboard/${SID}/ws`);
+  const ws = new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + `/api/classboard/${SID}/ws${SQ}`);
   B.ws = ws; B.ready = false; B.buf = [];
   ws.onopen = () => { B.tries = 0; $("#dot").classList.add("on"); $("#state").textContent = "Loading…"; clearInterval(B.pingT); B.pingT = setInterval(() => { if (ws.readyState === 1) ws.send("ping"); }, 25000); };
   ws.onmessage = (ev) => {
@@ -637,7 +644,7 @@ function drawTabs(go) {
   const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", stage = slides || scr || graph, n = tabLen(cur);
   $("#stagewrap").hidden = !stage; $("#board").style.display = stage ? "none" : "";
   $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = graph; // the class graph has its own pen
-  if (graph && !$("#graphframe").getAttribute("src")) $("#graphframe").src = `/class-graph?c=${SID}&embed=1`;
+  if (graph && !$("#graphframe").getAttribute("src")) $("#graphframe").src = `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   if (slides) { const src = cur.url + "/embed?start=false&loop=false&rm=minimal&slide=" + (TB.tp + 1); if ($("#slides").src !== src) $("#slides").src = src; }
   if (scr) showScreen(cur.key);
   annLayer(stage && !graph ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
