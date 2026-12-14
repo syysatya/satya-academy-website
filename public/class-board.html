@@ -116,6 +116,11 @@ body.v2 #board .sb-bar,body.v2 #anntools{display:none!important}
 .tbx-pop{position:absolute;left:54px;background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:6px;display:flex;gap:4px;flex-wrap:wrap;color:#0c1d3a;z-index:8}
 .tbx-pop[hidden]{display:none}.tbx-pop button{min-width:38px;height:38px;border-radius:9px;border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0 8px;color:inherit;font:inherit;font-size:.9rem}
 .tbx-pop button:hover{background:#eef3fb}.tbx-pop button[aria-pressed=true]{background:#dce8fd}
+.tbx-grip{height:16px;width:40px;border:0;background:none;cursor:grab;display:grid;place-items:center;color:#94a3b8;touch-action:none;padding:0}
+.tbx-grip:active{cursor:grabbing}.tbx-grip span{width:22px;height:4px;border-radius:2px;background:currentColor;box-shadow:0 -5px 0 currentColor;display:block;margin-top:5px}
+.tbx-min{height:22px!important;font-size:.8rem!important;color:#64748b!important}
+.tbx.mini>button:not([data-k=minmax]):not([aria-pressed=true]),.tbx.mini>hr{display:none}
+.tbx.right .tbx-pop{left:auto;right:54px}.tbx.right .tbx-tip{left:auto;right:50px}
 .tbx-tip{position:absolute;left:50px;white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.12s;z-index:9}
 .tbx>button:hover .tbx-tip{opacity:1}.tbx:has(.tbx-pop:not([hidden])) .tbx-tip{opacity:0!important}
 body.v2 .cb-side{background:#0d2748;border:0;border-radius:14px;color:#eaf1fb}
@@ -1040,7 +1045,32 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     + `<button type="button" data-k="color" class="more"><span class="sw" id="tbxsw" style="background:#1f4fd1"></span><span class="tbx-tip">Colour &amp; size</span></button>`
     + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E)") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)")
     + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)");
+  // Move the toolbox anywhere on the board (drag the grip) or shrink it to the current tool, so it never covers the
+  // graph's equation list or a PDF. Position is remembered on this device.
+  const grip = el("button", "tbx-grip"); grip.type = "button"; grip.title = "Drag to move the toolbox"; grip.setAttribute("aria-label", "Move toolbox"); grip.innerHTML = "<span></span>";
+  tbx.prepend(grip);
+  const minBtn = el("button", "tbx-min"); minBtn.type = "button"; minBtn.dataset.k = "minmax"; minBtn.title = "Shrink or expand the toolbox"; minBtn.setAttribute("aria-label", minBtn.title); minBtn.textContent = "▴";
+  tbx.appendChild(minBtn);
+  const TBX_KEY = "sa-tbx-pos";
+  const placeTbx = (x, y) => {
+    const box = q(".cb-left").getBoundingClientRect(), w = tbx.offsetWidth, hgt = tbx.offsetHeight;
+    x = Math.max(4, Math.min(box.width - w - 4, x)); y = Math.max(4, Math.min(box.height - hgt - 4, y));
+    tbx.style.left = x + "px"; tbx.style.top = y + "px"; tbx.style.transform = "none";
+    tbx.classList.toggle("right", x + w / 2 > box.width / 2);
+    return [x, y];
+  };
+  const saveTbx = () => { try { localStorage.setItem(TBX_KEY, JSON.stringify({ x: parseFloat(tbx.style.left) || 12, y: parseFloat(tbx.style.top) || 0, mini: tbx.classList.contains("mini") })); } catch (e) {} };
+  minBtn.addEventListener("click", (e) => { e.stopPropagation(); tbx.classList.toggle("mini"); minBtn.textContent = tbx.classList.contains("mini") ? "▾" : "▴"; tbx.querySelectorAll(".tbx-pop").forEach((p) => (p.hidden = true)); if (tbx.style.top) placeTbx(parseFloat(tbx.style.left), parseFloat(tbx.style.top)); saveTbx(); });
+  grip.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); grip.setPointerCapture(e.pointerId);
+    const r = tbx.getBoundingClientRect(), box = q(".cb-left").getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    const mv = (ev) => placeTbx(ev.clientX - box.left - dx, ev.clientY - box.top - dy);
+    const up = () => { grip.removeEventListener("pointermove", mv); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up); saveTbx(); };
+    grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
+  });
   q(".cb-left").appendChild(tbx);
+  try { const sv = JSON.parse(localStorage.getItem(TBX_KEY) || "null"); if (sv) { if (sv.mini) { tbx.classList.add("mini"); minBtn.textContent = "▾"; } requestAnimationFrame(() => placeTbx(sv.x, sv.y)); } } catch (e) {}
+  window.addEventListener("resize", () => { if (tbx.style.top) placeTbx(parseFloat(tbx.style.left), parseFloat(tbx.style.top)); });
   const popC = el("div", "tbx-pop"), popS = el("div", "tbx-pop"), popG = el("div", "tbx-pop"); [popC, popS, popG].forEach((p) => { p.hidden = true; p.style.width = "190px"; tbx.appendChild(p); });
   const COLS = [["#1b1d24", "Black"], ["#1f4fd1", "Blue"], ["#d62828", "Red"], ["#1a8a3a", "Green"]];
   popC.innerHTML = COLS.map((c, i) => `<button type="button" data-ci="${i}" title="${c[1]}"><span class="sw" style="background:${c[0]}"></span></button>`).join("")
@@ -1070,7 +1100,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     if (!["undo", "redo", "page"].includes(k)) press(k);
   } };
   tbx.addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    const b = e.target.closest("button"); if (!b || b.disabled || b === grip || b.dataset.k === "minmax") return;
     if (b.dataset.k === "color") return openTPop(popC, b);
     if (b.dataset.k === "shapes") return openTPop(popS, b);
     if (b.dataset.k === "geo") return openTPop(popG, b);
