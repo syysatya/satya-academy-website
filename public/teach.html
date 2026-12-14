@@ -133,9 +133,10 @@ async function start() {
 }
 // Classes first (the page paints straight away); Loop requests follow in the background.
 async function load() {
-  try { S.offers = (await api("/api/teach/offers")).offers; } catch (e) { S.offers = []; }
-  try { const d = await api("/api/teach/classes"); S.classes = d.classes; S.students = d.students || []; S.toMark = d.toMark || []; } catch (e) { toast(e.message, true); }
-  try { S.demos = (await api("/api/teach/demos")).demos; } catch (e) { S.demos = []; }
+  // The three start-up requests run together instead of one after another.
+  const [of, cl, dm] = await Promise.all([api("/api/teach/offers").catch(() => ({ offers: [] })), api("/api/teach/classes").catch((e) => { toast(e.message, true); return null; }), api("/api/teach/demos").catch(() => ({ demos: [] }))]);
+  S.offers = of.offers || []; S.demos = dm.demos || [];
+  if (cl) { S.classes = cl.classes; S.students = cl.students || []; S.toMark = cl.toMark || []; }
   const loop = loadLoop();
   if (location.hash.startsWith("#/loop")) await loop;
   else loop.then(() => { if (!location.hash || location.hash === "#/") viewHome(); });

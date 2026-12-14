@@ -5,6 +5,9 @@
   "triggers":{"crons":["0 3 * * *"]},
   "ai":{"binding":"AI"},
   "compatibility_date":"2026-12-03",
+  // Run the code next to the database (APAC), so a page's many small queries don't each cross the world.
+  "placement":{"mode":"smart"},
+  "observability":{"enabled":true},
   "assets":{"directory":"./public","binding":"ASSETS"},
   "d1_databases":[{"binding":"DB","database_name":"satya-academy-db","database_id":"45eb5d8d-2087-4c3b-8a8e-9375b36231e9"}],
   "r2_buckets":[{"binding":"FILES","bucket_name":"satya-academy-files"}],
@@ -15,6 +18,7 @@
   // Test site (staging): own database and file storage, no emails, no daily jobs. Deployed from the "staging" branch.
   "env":{"staging":{
     "name":"satya-academy-staging",
+    "placement":{"mode":"smart"},
     "triggers":{"crons":[]},
     "ai":{"binding":"AI"},
     "d1_databases":[{"binding":"DB","database_name":"satya-academy-staging-db","database_id":"e5866fe9-07b1-485f-abae-87b5c7b6c925"}],
