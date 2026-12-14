@@ -54,7 +54,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Lesson plans</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/availability" data-nav="availability">Availability</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Lesson plans</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="#/availability" data-nav="availability">Availability</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -64,6 +64,7 @@
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
+<script src="/chat.js"></script>
 <script src="/viewas.js" defer></script>
 <script src="/availability.js"></script>
 <script>
@@ -121,6 +122,7 @@ async function start() {
     document.querySelector(".pillnav").innerHTML = '<span class="chip">Admin</span><a href="/teacher">← Admin dashboard</a>';
     document.querySelector(".brand").href = "/teacher";
   }
+  chatUnread().then((n) => { const b = $("#chatn"); if (b && n && !location.hash.startsWith("#/chat")) { b.textContent = n; b.hidden = false; } });
   $("#theme").addEventListener("click", toggleTheme);
   $("#out").addEventListener("click", async () => { try { await api(S.t.isAdmin ? "/api/auth/logout" : "/api/teach/logout", { json: {} }); } catch (e) { /* ignore */ } location.href = "/login"; });
   if (S.t.mustChangePassword) return passwordView();
@@ -144,10 +146,10 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; openChat($("#main"), { all: h === "#/chat/all" }); } else viewHome();
 }
 
 // ---------- My students ----------

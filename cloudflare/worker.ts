@@ -5,6 +5,7 @@ import { handleReport } from "./student-profile";
 import { handlePlanTemplates } from "./plan-templates";
 import { homeworkReminders } from "./notifications";
 import { handleClassPrep } from "./class-prep";
+import { handleChat } from "./chat";
 import { handlePlatform } from "./platform";
 import { handlePractice } from "./practice";
 import { handleCurriculum } from "./curriculum";
@@ -115,6 +116,8 @@ export default {
     if(plansT)return plansT;
     const prep=await handleClassPrep(request,env);
     if(prep)return prep;
+    const chat=await handleChat(request,env);
+    if(chat)return chat;
     const classlog=await handleClassLog(request,env);
     if(classlog)return classlog;
     // Teacher availability (weekly hours, time off, extra hours). Before handleTeachers (both use /api/teach/).

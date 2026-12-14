@@ -22,7 +22,7 @@
     <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/homework" data-nav="homework">Homework</a>
     <details class="navdrop"><summary data-group="learn">Learn</summary><div class="popmenu"><a href="#/plan" data-nav="plan">My lesson plan</a><a href="#/courses" data-nav="courses">Courses</a></div></details>
     <details class="navdrop"><summary>Practice</summary><div class="popmenu"><a href="#/quiz" data-nav="quiz">Quiz builder</a><a href="#/tools" data-nav="tools">Math Tools</a></div></details>
-    <a href="https://merithub.com/login/satyaacademy" target="_blank" rel="noopener noreferrer" title="Join your live class on MeritHub">Live Class ↗</a>
+    <a href="#/chat" data-nav="chat" title="Message your teacher">💬 Chat <span class="badge" id="chatn" hidden></span></a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -34,6 +34,7 @@
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
+<script src="/chat.js"></script>
 <script src="/viewas.js" defer></script>
 <script src="/availability.js"></script>
 <script>
@@ -615,6 +616,7 @@ async function viewStudentCurriculumCourse(id) {
 
 async function route() {
   if (!S.user) return;
+  if (!S.chatChecked) { S.chatChecked = true; chatUnread().then((n) => { const b = $("#chatn"); if (b && n && !location.hash.startsWith("#/chat")) { b.textContent = n; b.hidden = false; } }); }
   const parts = (location.hash || "#/dashboard").replace(/^#\/?/, "").split("/");
   const name = parts[0] || "dashboard";
   document.querySelectorAll("[data-nav]").forEach((a) => {
@@ -642,6 +644,7 @@ async function route() {
     }
     if (name === "curriculum" && parts[1]) return viewStudentCurriculumCourse(Number(parts[1]));
     if (name === "curriculum") { location.replace("#/plan"); return; } // Curriculum is now part of My lesson plan
+    if (name === "chat") { $("#chatn").hidden = true; return openChat($("#main")); }
     if (name === "plan") { if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); } return viewMyPlan(); }
     const show = () => ({ classes: viewClasses, courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
     if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); return show(); }

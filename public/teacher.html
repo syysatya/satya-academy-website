@@ -50,7 +50,7 @@ function viewAdminHome(badge) {
   const card = (t) => `<button class="adm-card" type="button" data-go="${t.id}"><span class="ic" aria-hidden="true">${t.icon}</span><span><strong>${t.label}${badge[t.id] ? ` <span class="badge">${badge[t.id]}</span>` : ""}</strong><small>${t.note}</small></span><span class="ar" aria-hidden="true">→</span></button>`;
   const link = (href, icon, label, note) => `<a class="adm-card" href="${href}"><span class="ic" aria-hidden="true">${icon}</span><span><strong>${label}</strong><small>${note}</small></span><span class="ar" aria-hidden="true">↗</span></a>`;
   $("#view").innerHTML = groups.map((g) => `<h2 class="adm-h">${g}</h2><div class="adm-grid">${ADMIN_TABS.filter((t) => t.group === g).map(card).join("")}</div>`).join("") +
-    `<h2 class="adm-h">Shortcuts</h2><div class="adm-grid">${link("/teach", "🎓", "Teaching view", "Your classes, glimpses, loop, assignments")}${link("/quiz", "📝", "Quiz builder", "What students see")}${link("/tools/", "📈", "Math Tools", "Graphing calculator and visual tools")}${link("/", "🌐", "Website", "satyaacademy.org")}</div>`;
+    `<h2 class="adm-h">Shortcuts</h2><div class="adm-grid">${link("/teach", "🎓", "Teaching view", "Your classes, glimpses, loop, assignments")}${link("/teach?as=admin#/chat/all", "💬", "All chats", "Read every student–teacher chat (view only)")}${link("/quiz", "📝", "Quiz builder", "What students see")}${link("/tools/", "📈", "Math Tools", "Graphing calculator and visual tools")}${link("/", "🌐", "Website", "satyaacademy.org")}</div>`;
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.go)));
 }
 const BADGES = { at: 0, marking: 0, trials: 0, plans: 0 };
