@@ -19,9 +19,9 @@ async function viewPayments() {
     ${low.length ? `<div class="card" style="border-color:var(--warn)"><strong>Low class balance</strong><p style="margin:.3rem 0 0">${low.map((s) => `${esc(s.name)}: <b>${s.remaining}</b> left <button class="btn small secondary" type="button" data-renew="${s.id}">Renewal quote</button>`).join(" &nbsp; ")}</p></div>` : ""}
     <div class="sectionhead"><h2>${PY.form && PY.form.id ? "Edit quote" : "New quote"}</h2></div><div class="card" id="py-quote"></div>
     <div class="sectionhead"><h2>Quotes</h2></div><div class="card tablewrap">${quoteTable(d.quotes)}</div>
-    <div class="sectionhead"><h2>Class balances (prepaid students)</h2></div><p class="hint">USD transaction charge: <input id="fee-pct" type="number" min="0" max="10" step="0.5" value="${d.usdFeePct ?? 2}" style="width:5rem">% · added as its own line on USD quotes and online invoice payments.</p><div class="card tablewrap">${balanceTable(d.students)}</div>
+    <div class="sectionhead"><h2>Class balances (prepaid students)</h2></div><div class="card tablewrap">${balanceTable(d.students)}</div>
     <div class="sectionhead"><h2>Payments and receipts</h2></div><div class="card tablewrap">${paymentTable(d.payments)}</div>
-    <div class="sectionhead"><h2>Packages</h2></div><div class="card">${packageTable(d.packages)}</div>`;
+    <div class="sectionhead"><h2>Packages</h2></div><p class="hint">USD payment cost: <input id="fee-pct" type="number" min="0" max="10" step="0.5" value="${d.usdFeePct ?? 2}" style="width:5rem">% · for your pricing only; parents never see it. Each USD price shows what you keep.</p><div class="card">${packageTable(d.packages)}</div>`;
   drawQuoteForm();
   bindPayments();
 }
@@ -29,7 +29,7 @@ async function viewPayments() {
 function packageTable(P) {
   return `${P.length ? `<table><thead><tr><th>Package</th><th>Classes</th><th>INR</th><th>USD</th><th>Use within</th><th></th></tr></thead><tbody>${P.map((p) => `<tr${p.active ? "" : ' style="opacity:.55"'}>
     <td>${esc(p.name)}${p.subject ? `<div class="hint">${esc(p.subject)}</div>` : ""}</td><td>${p.classes}</td><td>${pyMoney(p.priceInr, "INR")}<div class="hint">${pyMoney(p.priceInr / p.classes, "INR")}/class</div></td>
-    <td>${pyMoney(p.priceUsd, "USD")}<div class="hint">${pyMoney(p.priceUsd / p.classes, "USD")}/class</div></td><td>${p.validityDays ? p.validityDays + " days" : "No expiry"}</td>
+    <td>${pyMoney(p.priceUsd, "USD")}<div class="hint">${pyMoney(p.priceUsd / p.classes, "USD")}/class</div><div class="hint" title="What you keep after the USD payment cost below. Only you see this.">You keep ≈ ${pyMoney(p.priceUsd * (1 - (PY.d?.usdFeePct ?? 2) / 100), "USD")}</div></td><td>${p.validityDays ? p.validityDays + " days" : "No expiry"}</td>
     <td><button class="btn small secondary" type="button" data-pkedit="${p.id}">Edit</button></td></tr>`).join("")}</tbody></table>` : '<p class="muted">No packages yet.</p>'}
     <form id="pk-form" class="row" style="margin-top:1rem;align-items:end"><input type="hidden" id="pk-id">
       <div><label for="pk-name">Name</label><input id="pk-name" required placeholder="e.g. 12 classes"></div><div><label for="pk-sub">Subject (optional)</label><input id="pk-sub" placeholder="e.g. AP Calculus"></div>

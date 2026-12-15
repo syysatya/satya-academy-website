@@ -21,7 +21,7 @@
   // Buy / renew a package for one child (packages in the child's price tier; trial pack once).
   const buyBox = (uid) => { const o = (PM.offers || []).find((x) => x.userId === uid); if (!o || !o.packages.length || !PM.canPayOnline) return "";
     return `<div class="row" style="align-items:end;margin-top:.7rem"><div><label for="buy-${uid}">Buy / renew a package</label><select id="buy-${uid}">${o.packages.map((p) => `<option value="${p.id}">${esc(p.name)} · ${esc(fmt(p.price, o.currency))} (${esc(fmt(p.price / p.classes, o.currency))}/class)${p.validityDays ? " · use within " + Math.round(p.validityDays / 30) + " month" + (p.validityDays >= 60 ? "s" : "") : ""}</option>`).join("")}</select></div>
-      <button class="btn small" type="button" data-buy="${uid}">Continue to pay</button></div>${o.currency === "USD" && PM.feePct ? `<p class="hint" style="margin:.3rem 0 0">A ${PM.feePct}% transaction charge is added for international payments.</p>` : ""}`; };
+      <button class="btn small" type="button" data-buy="${uid}">Continue to pay</button></div>`; };
   try { [K, I] = await Promise.all([api("/api/parent/children"), api("/api/parent/invoices")]); } catch (e) { location.href = "/login"; return; }
   try { PM = await api("/api/parent/payments"); } catch (e) { /* payments not set up yet */ }
   const fmt = (n, cur) => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur, maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
