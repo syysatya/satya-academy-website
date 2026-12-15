@@ -51,13 +51,13 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 // The class graph: one graphing calculator shared live by the teacher and the class's students (anyone can change it;
 // everyone sees the latest), with an on-screen drawing layer both sides see. Server: the class board, ?kind=graph.
 const SID = Number(new URLSearchParams(location.search).get("c"));
-const SS = Number(new URLSearchParams(location.search).get("s")) || 0;
+const SS = Number(new URLSearchParams(location.search).get("s")) || 0, SK = new URLSearchParams(location.search).get("k") || "";
 const G = { info: null, board: null, ws: null, ready: false, buf: [], meta: null, tries: 0, sync: null, last: "", pending: null, pingT: 0 };
 function throttle(fn, ms) { let last = 0, t = 0, a = null; return (...x) => { a = x; const now = Date.now(); if (now - last >= ms) { last = now; fn(...a); } else if (!t) t = setTimeout(() => { t = 0; last = Date.now(); fn(...a); }, ms - (now - last)); }; }
 function sendMsg(m) { if (G.ws && G.ws.readyState === 1 && G.ready) G.ws.send(JSON.stringify(m)); }
 async function start() {
   if (!SID) return;
-  try { G.info = await api(`/api/classboard/${SID}`); }
+  try { G.info = await api(`/api/classboard/${SID}?${new URLSearchParams([...(SS ? [["s", SS]] : []), ...(SK ? [["k", SK]] : [])])}`); }
   catch (e) { if (e.status === 401) { location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search); return; } $("#state").textContent = e.message; return; }
   const s = G.info.session, st = new Date(s.startAt), en = new Date(s.endAt), t = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   $("#title").textContent = (s.title || "Class") + " · Graph";
@@ -94,7 +94,7 @@ function applyGraph(state) {
   try { if (G.sync.set(JSON.parse(state)) !== false) G.last = JSON.stringify(G.sync.get()); } catch (e) { /* ignore a bad state */ }
 }
 function connect() {
-  const ws = new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + `/api/classboard/${SID}/ws?kind=graph${SS ? "&s=" + SS : ""}`);
+  const ws = new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + `/api/classboard/${SID}/ws?kind=graph${SS ? "&s=" + SS : ""}${SK ? "&k=" + encodeURIComponent(SK) : ""}`);
   G.ws = ws; G.ready = false; G.buf = [];
   ws.onopen = () => { G.tries = 0; $("#dot").classList.add("on"); clearInterval(G.pingT); G.pingT = setInterval(() => { if (ws.readyState === 1) ws.send("ping"); }, 25000); };
   ws.onmessage = (ev) => {
