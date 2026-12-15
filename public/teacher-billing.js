@@ -26,9 +26,10 @@ async function viewBilling() {
 
   const stuRow = (x) => {
     if (BL.editing === x.id) return `<tr><td colspan="4"><form id="bl-edit"><p style="margin-top:0"><b>${esc(x.name)}</b></p>
-      <div class="row"><div><label for="bl-type">Billing</label><select id="bl-type"><option value="hourly" ${x.billingType === "hourly" ? "selected" : ""}>Hourly (per class)</option><option value="fixed" ${x.billingType === "fixed" ? "selected" : ""}>Fixed monthly fee</option></select></div>
+      <div class="row"><div><label for="bl-type">Billing</label><select id="bl-type"><option value="hourly" ${x.billingType === "hourly" ? "selected" : ""}>Hourly (per class)</option><option value="fixed" ${x.billingType === "fixed" ? "selected" : ""}>Fixed monthly fee</option><option value="package" ${x.billingType === "package" ? "selected" : ""}>Prepaid package</option></select></div>
         <div><label for="bl-cur">Currency</label><select id="bl-cur"><option ${x.currency === "INR" ? "selected" : ""}>INR</option><option ${x.currency === "USD" ? "selected" : ""}>USD</option></select></div>
         <div><label for="bl-fee">Monthly fee (fixed only)</label><input id="bl-fee" type="number" min="0" step="0.01" value="${x.monthlyFee}"></div></div>
+      <p class="hint" id="bl-pkhint" ${x.billingType === "package" ? "" : "hidden"}>Pays up front for class packages (Payments tab → quotes and class balance). No monthly invoice is made; each completed or missed class uses one class from the balance.</p>
       <p class="hint" style="margin-bottom:.2rem">Hourly rate per subject (each calendar is a subject). Missed (no-show), make-up and extra classes are charged at this rate; cancelled classes are free.</p>
       <div class="row">${x.calendars.map((c) => `<div><label for="bl-r-${esc(c.id)}">${esc(c.name)}</label><input type="number" min="0" step="0.01" data-rate="${esc(c.id)}" id="bl-r-${esc(c.id)}" value="${c.rate}"></div>`).join("") || '<p class="muted">No calendar linked to this student yet (Classes tab).</p>'}</div>
       <div class="row"><div><label for="bl-pn">Parent name (shown on invoices)</label><input id="bl-pn" value="${esc(x.parentName)}"></div><div><label for="bl-pe">Parent email</label><input id="bl-pe" type="email" value="${esc(x.parentEmail)}"></div></div>
@@ -37,7 +38,7 @@ async function viewBilling() {
         <p class="hint">Create a login for the parent, or type an existing parent username to link a sibling (this also resets that password). Share the username and password with the parent; they log in at the normal login page.</p>
         <div class="row"><div><label for="bl-pu">Username</label><input id="bl-pu" autocomplete="off"></div><div><label for="bl-pp">Password (8+ characters)</label><input id="bl-pp" autocomplete="new-password"></div></div>
         <div class="actions"><button class="btn small secondary" type="submit">Save parent login</button></div></form></td></tr>`;
-    const what = !x.configured ? '<span class="muted">Not set up</span>' : x.billingType === "fixed" ? `Fixed · ${esc(blMoney(x.monthlyFee, x.currency))}/month`
+    const what = !x.configured ? '<span class="muted">Not set up</span>' : x.billingType === "package" ? "Prepaid package · balance in Payments" : x.billingType === "fixed" ? `Fixed · ${esc(blMoney(x.monthlyFee, x.currency))}/month`
       : `Hourly · ${x.calendars.map((c) => esc(blMoney(c.rate, x.currency))).join(", ") || "no rate"}`;
     return `<tr><td>${esc(x.name)}${x.active ? "" : ' <span class="chip">off</span>'}</td><td>${what}</td><td>${x.parents.map((pa) => esc(pa.username)).join(", ") || '<span class="muted">—</span>'}</td>
       <td><button class="btn small secondary" type="button" data-bedit="${x.id}">Change</button></td></tr>`;
@@ -76,6 +77,8 @@ async function viewBilling() {
   const ed = $("#bl-edit");
   if (ed) {
     const x = st.students.find((y) => y.id === BL.editing);
+    const pk = () => { const v = $("#bl-type").value; $("#bl-pkhint").hidden = v !== "package"; $("#bl-fee").disabled = v !== "fixed"; };
+    $("#bl-type").addEventListener("change", pk); pk();
     $("#bl-cancel").addEventListener("click", () => { BL.editing = null; viewBilling(); });
     ed.addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
       const rates = {}; ed.querySelectorAll("[data-rate]").forEach((r) => { rates[r.dataset.rate] = Number(r.value) || 0; });
