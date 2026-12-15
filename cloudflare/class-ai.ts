@@ -123,7 +123,7 @@ export async function handleClassAi(request: Request, env: Env): Promise<Respons
   if (!user) return fail("Please log in.", 401, "login_required");
   if (user.role !== "admin") return fail("Admin only.", 403);
   const ok = await env.DB.prepare("SELECT 1 FROM sqlite_master WHERE name = 'class_analysis'").first().catch(() => null);
-  if (!ok) return fail("Not set up yet: run cloudflare/migrations/0049_class_recordings.sql in the D1 console.", 503);
+  if (!ok) return fail("Not set up yet: run cloudflare/migrations/0050_class_recordings.sql in the D1 console.", 503);
   const SEL = `SELECT x.session_id AS id, x.stats, x.analysis, x.status, x.approved_at AS approvedAt, x.admin_reviewed_at AS reviewedAt,
       x.violation_sent_at AS sentAt, x.created_at AS createdAt, s.title, s.start_at AS startAt, t.id AS teacherId, t.display_name AS teacher,
       (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS students
