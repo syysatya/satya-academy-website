@@ -262,9 +262,9 @@ export async function studentClasses(env: Env, userId: number): Promise<Response
     const c = shape(r, nowIso) as Row;
     const lg = logBy.get(Number(r.id));
     if (lg) c.log = { ...lg, skills: (lg.skillIds as number[]).map((id) => names.get(id)).filter(Boolean) };
-    const joinable = r.gcal_status === "confirmed" && String(r.start_at) <= soon && String(r.end_at) > nowIso && r.meet_url;
+    const joinable = r.gcal_status === "confirmed" && String(r.start_at) <= soon && String(r.end_at) > nowIso;
     const out = { ...c, hasBoard: r.has_board === 1, teacher: String(r.teacher_name || "") };
-    return joinable ? { ...out, meetUrl: r.meet_url } : out;
+    return joinable ? { ...out, joinable: true } : out; // Join opens the class board; Meet is a backup the teacher unlocks there
   });
   // What the student shared for upcoming classes.
   const up = (classes as Row[]).filter((c) => String(c.endAt) > nowIso).map((c) => Number(c.id)), prep = await prepFor(env.DB, up, userId);

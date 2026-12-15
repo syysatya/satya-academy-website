@@ -73,7 +73,7 @@ async function notes(request: Request, env: Env): Promise<Response> {
   // ?session=<class>: only the classes of that class's calendar (the same student or group).
   const same = session ? ` AND s.calendar_id = (SELECT calendar_id FROM class_sessions WHERE id = ${session})` : "";
   const cols = `s.id, s.title, s.start_at AS startAt, COALESCE(c.title, cs.name, '') AS course, b.updated_at AS savedAt`;
-  const base = `FROM class_boards b CROSS JOIN class_sessions s ON s.id = b.session_id CROSS JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id LEFT JOIN courses c ON c.id = cs.course_id`;
+  const base = `FROM class_boards b CROSS JOIN class_sessions s ON s.id = b.session_id CROSS JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id LEFT JOIN courses c ON 0`; // live site: no course per calendar yet (multi-course is on the test site); grouped by calendar name
   const t = await currentTeacher(request, env);
   if (t) {
     const own = t.isAdmin ? "?1 > 0" : TEACHES;

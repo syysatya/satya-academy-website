@@ -54,7 +54,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Lesson plans</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="/class-notes">Class notes</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="#/availability" data-nav="availability">Availability</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise or plan with others: start one and share the code">Practice board</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Lesson plans</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="#/availability" data-nav="availability">Availability</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise or plan with others: start one and share the code">Practice board</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -269,7 +269,7 @@ async function viewEarnings(month) {
 async function openPlansHash(h) {
   const mp = h.match(/^#\/plans\/(new|import|\d+)$/);
   if (!mp) return viewPlans();
-  if (mp[1] === "import") { try { S.tpl = await apiCached("/api/teach/plans"); } catch (e) { return viewPlans(); } return viewPlanImport(); }
+  if (mp[1] === "import" && S.t.isAdmin) { try { S.tpl = await apiCached("/api/teach/plans"); } catch (e) { return viewPlans(); } return viewPlanImport(); }
   return viewPlans(mp[1] === "new" ? "new" : Number(mp[1]));
 }
 async function viewPlans(editId) {
@@ -279,11 +279,11 @@ async function viewPlans(editId) {
   try { S.tpl = await apiCached("/api/teach/plans"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
   const T = S.tpl, edit = editId === "new" ? { id: 0, courseId: (T.courses[0] || {}).id, name: "", units: [], extras: [], canEdit: true } : T.plans.find((x) => x.id === editId);
   if (!edit) {
-    $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Lesson plans</h1><span class="row" style="gap:.5rem"><button class="btn secondary small" type="button" id="cp-imp">⬆ Import plan</button><button class="btn small" type="button" id="cp-new">＋ New plan</button></span></div>
-      <p class="muted">Ready-made plans for a course (units in order, weeks for each). On a student's page you start from one and adjust it for the student.${S.t.isAdmin ? "" : " Plans you make or change go live for all teachers once the admin approves them."}</p>
+    $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Lesson plans</h1><span class="row" style="gap:.5rem">${S.t.isAdmin ? '<button class="btn secondary small" type="button" id="cp-imp">⬆ Import plan</button>' : ""}<button class="btn small" type="button" id="cp-new">＋ New plan</button></span></div>
+      <p class="muted">Ready-made plans for a course (units in order, weeks for each). On a student's page you start from one and adjust it for the student.</p>
       ${T.plans.length ? T.courses.filter((c) => T.plans.some((x) => x.courseId === c.id)).map((c) => `<div class="card tc-list"><h2 style="margin-top:0">${esc(c.title)}</h2>
         ${T.plans.filter((x) => x.courseId === c.id).map((x) => { const wk = x.units.reduce((a, u) => a + u.weeks, 0) + x.extras.reduce((a, u) => a + u.weeks, 0);
-          return `<div class="row"><span style="flex:1"><strong>${esc(x.name)}</strong> <span class="muted">· ${x.units.length} units${x.extras.length ? ` + ${x.extras.length} topics` : ""} · ${wk} weeks (≈${Math.round(wk / 4.345)} months)${x.author ? " · " + esc(x.author) : ""}${x.usedBy ? ` · used by ${x.usedBy} student${x.usedBy > 1 ? "s" : ""}` : ""}</span>${x.deleteRequestedAt ? ' <span class="chip warn">Delete requested</span>' : ""}${x.status === "pending" ? ' <span class="chip warn">Waiting for admin approval</span>' : x.status === "rejected" ? ` <span class="chip bad">Sent back</span> <span class="muted">“${esc(x.reviewNote || "")}” — edit and save to send it again</span>` : ""}</span>
+          return `<div class="row"><span style="flex:1"><strong>${esc(x.name)}</strong> <span class="muted">· ${x.units.length} units${x.extras.length ? ` + ${x.extras.length} topics` : ""} · ${wk} weeks (≈${Math.round(wk / 4.345)} months)${x.author ? " · " + esc(x.author) : ""}${x.usedBy ? ` · used by ${x.usedBy} student${x.usedBy > 1 ? "s" : ""}` : ""}</span>${x.deleteRequestedAt ? ' <span class="chip warn">Delete requested</span>' : ""}</span>
           <button class="btn secondary small" type="button" data-page="${x.id}" title="Open the plan page (logo, prerequisites, units, concepts). Share the link with parents.">📄 Plan page</button>
           <button class="btn secondary small" type="button" data-edit="${x.id}">${x.canEdit ? "Edit" : "View"}</button></div>`; }).join("")}</div>`).join("")
         : '<div class="card empty"><h3>No lesson plans yet</h3><p>Make one for each way you teach a course, e.g. "AP Calc AB – 9 months" and "AP Calc AB – fast track".</p></div>'}`;
@@ -370,7 +370,7 @@ function planCsv(textIn) {
 }
 async function viewPlanImport() {
   const T = S.tpl, I = { units: null, info: null };
-  const prompt = (course) => `Make a complete lesson plan for "${course || "COURSE NAME"}" for Satya Academy, aligned to the standard US curriculum (and AP where it fits), as an Excel (.xlsx) file, one sheet, with exactly these 4 columns: Unit,Weeks,Tag,Topic
+  const prompt = (course) => `Make a complete lesson plan for "${course || "COURSE NAME"}" for Satya Academy, aligned to the standard US curriculum (and AP where it fits), as a CSV file with exactly these 4 columns: Unit,Weeks,Tag,Topic
 Part 1 — plan details: rows where Unit starts with @ (leave Weeks and Tag empty, the value goes in Topic):
 @Subtitle (e.g. Satya Academy – College Mathematics), @Target students, @Duration, @Course type, @Prerequisites, @Alignment, @About (2–3 sentences)
 @Concept — one row per key idea: Title | LaTeX formula without $ signs | one-sentence explanation
@@ -387,23 +387,23 @@ Unit,Weeks,Tag,Topic
 @Resource,,,"OpenStax Calculus Volume 1 | https://openstax.org/details/books/calculus-volume-1 | Free textbook"
 Limits and Continuity,2,Core,Introduction to limits
 Limits and Continuity,2,Core,One-sided limits
-Give me only the downloadable .xlsx file.`;
+Give me only the CSV as a downloadable .csv file.`;
   const draw = () => {
     const c = $("#pi-course") ? $("#pi-course").value : String((T.courses[0] || {}).id || "");
     const cTitle = c === "new" ? ($("#pi-ntitle") || {}).value : (T.courses.find((x) => String(x.id) === c) || {}).title;
     const nUnits = I.units ? I.units.length : 0, nTopics = I.units ? I.units.reduce((a, u) => a + u.topics.length, 0) : 0, wk = I.units ? I.units.reduce((a, u) => a + u.weeks, 0) : 0;
     $("#main").innerHTML = `<p><a href="#/plans" id="pi-back">← Lesson plans</a></p><h1 style="margin:.2rem 0">Import a lesson plan</h1>
-      <div class="card"><ol style="margin:0;padding-left:1.2rem;line-height:1.7"><li>Choose the course, copy the ChatGPT prompt and ask ChatGPT for the file (or make it in Excel/Sheets).</li>
-        <li>Columns: <strong>Unit, Weeks, Tag, Topic</strong> — one row per topic, plus <strong>@</strong> rows for the plan details (target students, prerequisites, key concepts, books). Excel (.xlsx) or CSV both work.</li>
+      <div class="card"><ol style="margin:0;padding-left:1.2rem;line-height:1.7"><li>Choose the course, copy the ChatGPT prompt and ask ChatGPT for the CSV (or make it in Excel/Sheets).</li>
+        <li>Columns: <strong>Unit, Weeks, Tag, Topic</strong> — one row per topic, plus <strong>@</strong> rows for the plan details (target students, prerequisites, key concepts, books). Save as <strong>CSV UTF-8</strong>.</li>
         <li>Choose the file and press <strong>Check file</strong>. Nothing is saved until you press <strong>Save plan</strong>.</li></ol>
         <p class="muted" style="margin-bottom:0">Units and topics already in the course are matched by name; new ones are added to the course (they also appear in the quiz builder and mastery).</p></div>
       <form id="pi" class="card" novalidate><div style="display:flex;gap:1rem;flex-wrap:wrap">
-        <label>Course<select id="pi-course">${T.courses.map((x) => `<option value="${x.id}" ${String(x.id) === c ? "selected" : ""}>${esc(x.title)}</option>`).join("")}<option value="new" ${c === "new" ? "selected" : ""}>＋ New course…</option></select></label>
+        <label>Course<select id="pi-course">${T.courses.map((x) => `<option value="${x.id}" ${String(x.id) === c ? "selected" : ""}>${esc(x.title)}</option>`).join("")}${T.isAdmin ? `<option value="new" ${c === "new" ? "selected" : ""}>＋ New course…</option>` : ""}</select></label>
         ${c === "new" ? `<label style="flex:1 1 200px">New course title<input id="pi-ntitle" maxlength="120" value="${esc(cTitle || "")}" placeholder="e.g. Algebra 1"></label><label>Grade<input id="pi-ngrade" maxlength="40" style="width:110px" placeholder="e.g. 9" value="${esc(I.grade || "")}"></label>` : ""}
         <label style="flex:1 1 220px">Plan name<input id="pi-name" maxlength="120" placeholder="e.g. Algebra 1 – 9 months"></label></div>
         <details style="margin:.6rem 0"><summary style="cursor:pointer;font-weight:700">🤖 ChatGPT prompt</summary><textarea id="pi-prompt" rows="12" style="width:100%;font-family:monospace;font-size:.85rem" readonly>${esc(prompt(cTitle))}</textarea>
           <button class="btn secondary small" type="button" id="pi-copy">Copy prompt</button> <button class="btn secondary small" type="button" id="pi-tpl">Download blank template</button></details>
-        <div class="row" style="gap:.5rem;flex-wrap:wrap;align-items:center"><input type="file" id="pi-file" accept=".xlsx,.xls,.csv,text/csv"><button class="btn secondary" type="button" id="pi-check">Check file</button></div>
+        <div class="row" style="gap:.5rem;flex-wrap:wrap;align-items:center"><input type="file" id="pi-file" accept=".csv,text/csv"><button class="btn secondary" type="button" id="pi-check">Check file</button></div>
         ${I.err ? `<p style="color:var(--danger,#e05252)">${esc(I.err)}</p>` : ""}
         ${I.units ? `<h3>Preview: ${nUnits} units · ${nTopics} topics · ${wk} weeks (≈${Math.round(wk / 4.345)} months)</h3>
           ${I.info ? `<p class="muted">${I.info.newCourse ? `New course “${esc(I.info.newCourse)}” will be created. ` : ""}${I.info.adminOnly ? `Units and topics already in this course will be reused. ${I.info.newUnits ? `${I.info.newUnits} unit(s) not in the course will be kept as this plan's own topics. ` : ""}${I.info.newTopics ? `${I.info.newTopics} topic name(s) not in the course will be left out. Only the admin can add new units and topics to a course.` : ""}` : `New to this course: ${I.info.newUnits} units, ${I.info.newTopics} topics. The rest already exist and will be reused.`}</p>` : ""}
@@ -420,8 +420,9 @@ Give me only the downloadable .xlsx file.`;
     $("#pi-copy").onclick = async () => { try { await navigator.clipboard.writeText($("#pi-prompt").value); toast("Prompt copied."); } catch (e) { $("#pi-prompt").select(); } };
     $("#pi-tpl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFFUnit,Weeks,Tag,Topic\n@Target students,,,\n@Duration,,,\n@Course type,,,\n@Prerequisites,,,\n@Alignment,,,\n"], { type: "text/csv" })); a.download = "course-plan-template.csv"; a.click(); };
     $("#pi-check").onclick = async () => { I.err = ""; I.units = null; I.info = null; const name = $("#pi-name").value, f = $("#pi-file").files[0];
-      try { if (!f) throw new Error("Choose an Excel or CSV file first.");
-        const pc = planCsv(/\.xlsx?$/i.test(f.name) ? await excelToCsv(f) : await f.text()); I.units = pc.units; I.details = pc.details;
+      try { if (!f) throw new Error("Choose a CSV file first.");
+        if (/\.xlsx?$/i.test(f.name)) throw new Error("That is an Excel file. Use File → Save As → CSV UTF-8, then choose the .csv file.");
+        const pc = planCsv(await f.text()); I.units = pc.units; I.details = pc.details;
         I.info = await api("/api/teach/plans/import", { json: { ...body(), units: I.units, dryRun: true } });
       } catch (e) { I.err = e.message; }
       const keepName = name; draw(); $("#pi-name").value = keepName || (I.units ? (cTitle || "") + " – imported" : ""); };
@@ -553,37 +554,6 @@ const GOAL_STATUS = { on_track: ["On track", "ok"], at_risk: ["At risk", "warn"]
 const CURRICULA = ["Common Core (US)", "State standards (US)", "AP (College Board)", "SAT (College Board)", "IB", "IGCSE / Cambridge", "CBSE", "ICSE", "State board (India)", "Ontario curriculum"];
 const KINDS = { topic: "Course topic", random: "Extra topic", homework: "Homework help", doubts: "Doubt clearance", test: "Test", ptm: "PTM" };
 const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "—");
-// Courses and teachers: the student's tutoring courses, each with its own course teacher. The admin adds, changes and removes them.
-function coursesCard(d) {
-  const T = d.tutoring || [], ed = d.canEditCourses;
-  const tOpts = (sel) => (d.teachers || []).map((x) => `<option value="${x.id}" ${x.id === sel ? "selected" : ""}>${esc(x.name)}</option>`).join("");
-  const rows = T.map((c) => `<tr data-c="${c.courseId}"><td><strong>${esc(c.title)}</strong></td>
-    <td>${ed ? `<select class="c-teacher" aria-label="Course teacher">${tOpts(c.teacherId)}</select>` : esc(c.teacher || "—")}</td>
-    <td>${c.hasPlan ? '<span class="chip ok">Lesson plan set</span>' : '<span class="chip warn">No lesson plan yet</span>'}</td>
-    <td>${ed ? '<button class="btn secondary small c-remove" type="button">Remove</button>' : ""}</td></tr>`).join("");
-  const add = ed ? `<form id="c-add" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:end;margin-top:.8rem">
-    <label style="flex:1 1 220px;margin:0">Add a course<select name="courseId" required><option value="">Choose…</option>${(d.allCourses || []).filter((c) => !T.some((x) => x.courseId === c.id)).map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select></label>
-    <label style="flex:1 1 180px;margin:0">Course teacher<select name="teacherId" required><option value="">Choose…</option>${tOpts(0)}</select></label>
-    <button class="btn" type="submit">Add</button></form>` : "";
-  return `<div class="card"><h2 style="margin-top:0">📚 Courses and teachers</h2>
-    ${T.length ? `<table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Course</th><th>Teacher</th><th>Lesson plan</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="muted">No tutoring courses yet.</p>'}
-    ${add}<p class="hint" style="margin:.6rem 0 0">Each course has its own teacher and lesson plan. Removing a course keeps its homework, quizzes and plan.</p></div>`;
-}
-function wireCourses(d, id) {
-  const send = async (body) => { try { await api(`/api/teach/students/${id}/courses`, { json: body }); viewStudent(id); } catch (e) { alert(e.message); } };
-  document.querySelectorAll("tr[data-c] .c-teacher").forEach((sel) => sel.addEventListener("change", () => send({ op: "teacher", courseId: Number(sel.closest("tr").dataset.c), teacherId: Number(sel.value) })));
-  document.querySelectorAll("tr[data-c] .c-remove").forEach((b) => b.addEventListener("click", () => {
-    const tr = b.closest("tr"); if (confirm(`Remove ${tr.querySelector("strong").textContent} from this student's tutoring courses? Its homework, quizzes and plan are kept.`)) send({ op: "remove", courseId: Number(tr.dataset.c) }); }));
-  const f = document.getElementById("c-add");
-  if (f) f.addEventListener("submit", (e) => { e.preventDefault(); const v = new FormData(f); send({ op: "add", courseId: Number(v.get("courseId")), teacherId: Number(v.get("teacherId")) }); });
-}
-
-// Excel plan files: the first sheet becomes CSV (SheetJS, loaded only when an Excel file is chosen).
-async function excelToCsv(file) {
-  if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("Could not load the Excel reader. Check the internet connection, or save the sheet as CSV.")); document.head.appendChild(sc); });
-  const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
-  return XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]], { blankrows: false });
-}
 async function viewStudent(id) {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
   let d; try { d = await api(`/api/teach/students/${id}`); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p><a class="btn" href="#/students">Back</a></div>`; return; }
@@ -632,7 +602,7 @@ async function viewStudent(id) {
   const table = (head, rows, empty) => rows.length ? `<div class="card tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>` : `<div class="card"><p class="muted" style="margin:0">${empty}</p></div>`;
   $("#main").innerHTML = `<p><a href="#/students">← My students</a></p>
     <h1 style="margin:.2rem 0">${esc(st.name)}</h1><p class="muted" style="margin:0 0 .8rem">${esc(st.username)} · ${d.calendars.map(esc).join(", ")}${st.timeZone ? " · " + esc(st.timeZone.replace(/_/g, " ")) : ""}</p>
-    ${goalBox}${goalForm}${coursesCard(d)}
+    ${goalBox}${goalForm}
     <div class="card"><h2 style="margin-top:0">Assign</h2><div class="row" style="gap:.5rem;flex-wrap:wrap">
       <button class="btn small" type="button" id="hw-open">＋ Homework</button>
       <a class="btn secondary small" href="#/assign?s=${id}&k=quiz">＋ Quiz</a>
@@ -687,7 +657,6 @@ async function viewStudent(id) {
     catch (err) { toast(err.message, true); b.disabled = false; }
   });
   const form = $("#g-form");
-  wireCourses(d, id);
   $("#g-edit").addEventListener("click", () => { form.hidden = false; form.scrollIntoView({ block: "nearest" }); });
   $("#g-cancel").addEventListener("click", () => { form.hidden = true; });
   const pickPlan = () => { const v = form.plan.value, isNew = v.startsWith("n:"); $("#g-newname").hidden = !isNew;
@@ -838,17 +807,24 @@ function pendingStrip() {
     ${demoStrip()}<a href="#/tomark" class="${(S.toMark || []).length ? "warn" : ""}"><b>${(S.toMark || []).length}</b>Homework to mark</a>
     ${(S.offers || []).filter((o) => o.status === "sent").map((o) => `<a href="/offer?id=${o.id}" class="warn"><b>📄</b>Offer letter to accept</a>`).join("")}
     ${(S.offers || []).filter((o) => o.status === "accepted").slice(0, 1).map((o) => `<a href="/offer?id=${o.id}"><b>📄</b>My offer letter</a>`).join("")}
-    ${S.classes.filter((c) => c.prep).length ? `<a href="#/notes" class="warn"><b>${S.classes.filter((c) => c.prep).length}</b>Student notes for upcoming classes</a>` : ""}</div>`;
+    ${S.classes.filter((c) => c.prep && !c.prep.seen).length ? `<a href="#/notes" class="warn"><b>${S.classes.filter((c) => c.prep && !c.prep.seen).length}</b>Student notes for upcoming classes</a>` : ""}</div>`;
 }
 // Notes and files students shared before their upcoming classes (opened from "My pending actions").
 function viewPrepNotes() {
-  const list = S.classes.filter((c) => c.prep);
-  const row = (c) => `<div class="card"><div class="row" style="justify-content:space-between;gap:.5rem;flex-wrap:wrap"><div><strong>${dt(c.startAt)} · ${tm(c.startAt)}</strong><div class="muted">${esc(c.students || "No student linked")} · ${esc(c.calendar)}${c.classNo ? " · Class " + c.classNo : ""}</div></div>
-    <a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Class board ↗</a></div>
+  const all = S.classes.filter((c) => c.prep), fresh = all.filter((c) => !c.prep.seen), seen = all.filter((c) => c.prep.seen);
+  const row = (c) => `<div class="card"><div class="row" style="justify-content:space-between;gap:.5rem;flex-wrap:wrap"><div><strong>${esc(c.students || "No student linked")}</strong><div class="muted">${dt(c.startAt)} · ${tm(c.startAt)} · ${esc(c.calendar)}${c.classNo ? " · Class " + c.classNo : ""}</div></div>
+    <div class="row" style="gap:.4rem"><a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener" title="Opens the board for this class only">${esc((c.students || "Class").split(",")[0])}'s board ↗</a>
+    <button class="btn ${c.prep.seen ? "secondary" : ""} small" type="button" data-seen="${c.id}" data-v="${c.prep.seen ? 0 : 1}">${c.prep.seen ? "Mark unseen" : "✓ Seen"}</button></div></div>
     ${c.prep.notes.map((n) => `<div class="pre" style="margin-top:.5rem">${esc(n)}</div>`).join("")}
     ${c.prep.files ? `<p style="margin:.5rem 0 0">📎 ${c.prep.files} file${c.prep.files === 1 ? "" : "s"} <button class="btn secondary small" type="button" data-prepview="${c.id}">View files</button></p><div id="prepv-${c.id}"></div>` : ""}</div>`;
-  $("#main").innerHTML = `<p><a href="#/">← Home</a></p><div class="sectionhead"><h1 style="margin:0">Student notes for upcoming classes</h1></div><p class="muted">Notes and files your students shared for their next classes.</p>
-    ${list.length ? list.map(row).join("") : '<div class="card empty"><h3>No student notes</h3><p>When a student adds a note or file to an upcoming class, it shows here.</p></div>'}`;
+  $("#main").innerHTML = `<p><a href="#/">← Home</a></p><div class="sectionhead"><h1 style="margin:0">Student notes for upcoming classes</h1></div><p class="muted">Notes and files your students shared for their next classes. Press ✓ Seen to clear a note from your pending actions; it stays on that class card.</p>
+    ${fresh.length ? fresh.map(row).join("") : '<div class="card empty"><h3>All caught up</h3><p>When a student adds a note or file to an upcoming class, it shows here.</p></div>'}
+    ${seen.length ? `<h2 style="margin:1.2rem 0 .4rem">Seen</h2>${seen.map(row).join("")}` : ""}`;
+  $("#main").querySelectorAll("[data-seen]").forEach((b) => b.addEventListener("click", async () => {
+    b.disabled = true;
+    try { await api(`/api/teach/prep/${b.dataset.seen}/seen`, { json: { seen: b.dataset.v === "1" } }); const c = S.classes.find((x) => x.id === Number(b.dataset.seen)); if (c && c.prep) c.prep.seen = b.dataset.v === "1"; viewPrepNotes(); }
+    catch (err) { toast(err.message, true); b.disabled = false; }
+  }));
 }
 function viewGlimpseList() {
   const due = dueGlimpses().slice().reverse(), done = S.classes.filter((c) => c.hasLog).slice().reverse().slice(0, 20);
