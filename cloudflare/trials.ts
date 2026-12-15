@@ -6,7 +6,7 @@
 //                                POST /api/teach/demos/<id>/feedback  {level, weakAreas, plan, interest, notes}
 // Rules: a demo is free for the parent (never billed). The teacher is paid one full class for it, only once the student converts.
 import type { Env } from "./worker";
-import { currentUser, fail, hashPassword, int, json, readJson, text, validPassword, validUsername } from "./platform";
+import { currentUser, fail, hashPassword, int, json, readJson, sha256Hex, text, validPassword, validUsername } from "./platform";
 import { currentTeacher } from "./teachers";
 import { teacherAlert } from "./notify";
 import type { User } from "./platform";
@@ -113,7 +113,8 @@ async function teachRoutes(request: Request, env: Env, p: string, method: string
   if (method === "GET" && p === "/api/teach/demos") {
     // Teachers see only the student and the class details, not the parent's contact details.
     const { results } = await db.prepare(`${SELECT} WHERE tr.teacher_id = ? ORDER BY tr.demo_at IS NULL, tr.demo_at DESC LIMIT 200`).bind(t.id).all<Row>();
-    return json({ demos: results.map((r) => { const s = shape(r); return { id: s.id, studentName: s.studentName, grade: s.grade, subject: s.subject,
+    const keys = await Promise.all(results.map((r) => r.demo_at ? demoKey(env, Number(r.id), r.demo_at) : ""));
+    return json({ demos: results.map((r, i) => { const s = shape(r); return { id: s.id, boardKey: keys[i], studentName: s.studentName, grade: s.grade, subject: s.subject,
       curriculum: s.curriculum, notes: s.notes, meetUrl: s.meetUrl, demoAt: s.demoAt, demoMinutes: s.demoMinutes, feedback: s.feedback, feedbackAt: s.feedbackAt,
       converted: !!s.convertedAt, status: s.status }; }) });
   }
@@ -145,6 +146,19 @@ export async function convertedDemos(db: D1Database, teacherId: number, fromIso:
 // Demo classes (Admin → Trial requests) have no calendar class: their board id is DEMO_BOARD + the request id.
 // Open to the assigned teacher and the admin, and to the student once converted (their account is then linked).
 export const DEMO_BOARD = 900000000;
+// Guest link for a demo class board (trial visitors have no login): /class-board?c=<board id>&k=<key>.
+// The key changes if the demo time changes, so an old link stops working.
+export async function demoKey(env: Env, id: number, demoAt: unknown) {
+  return (await sha256Hex(`demo-board:${id}:${String(demoAt || "")}:${env.REALTIME_APP_SECRET || env.TURNSTILE_SECRET || ""}`)).slice(0, 24);
+}
+export async function demoGuest(env: Env, boardId: number, key: string) {
+  const r = await env.DB.prepare(`SELECT id, student_name, subject, demo_at, demo_minutes, meet_url FROM trial_requests WHERE id = ? AND demo_at IS NOT NULL`)
+    .bind(boardId - DEMO_BOARD).first<Row>();
+  if (!r || !key || key !== await demoKey(env, Number(r.id), r.demo_at)) return null;
+  const end = new Date(Date.parse(String(r.demo_at)) + Number(r.demo_minutes || 60) * 60000).toISOString();
+  return { s: { id: boardId, title: `Demo – ${r.subject} · ${r.student_name}`, start_at: r.demo_at, end_at: end, gcal_status: "confirmed", meet_url: r.meet_url || "", calendar_id: "" } as Row,
+    name: String(r.student_name || "Student") };
+}
 export async function demoFor(env: Env, id: number, teacherId: number | null, user: User | null) {
   const r = await env.DB.prepare(`SELECT id, student_name, subject, demo_at, demo_minutes, meet_url, teacher_id, user_id FROM trial_requests
     WHERE id = ? AND demo_at IS NOT NULL`).bind(id - DEMO_BOARD).first<Row>();

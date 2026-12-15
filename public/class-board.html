@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Class board | Satya Academy</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Your class | Satya Academy"><meta property="og:description" content="Live class board with video, notes and practice. Log in with your Satya Academy account."><meta property="og:url" content="https://satyaacademy.org/class-board"><meta property="og:image" content="https://satyaacademy.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://satyaacademy.org/og-image.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Your class | Satya Academy"><meta property="og:description" content="Live class board with video, notes and practice. Log in with your Satya Academy account."><meta property="og:url" content="https://satyaacademy.org/class-board"><meta property="og:image" content="https://satyaacademy.org/og-logo.png"><meta property="og:image:width" content="600"><meta property="og:image:height" content="600"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://satyaacademy.org/og-logo.png">
 <meta name="robots" content="noindex">
 
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -164,6 +164,7 @@ body.v2 .cb-timer{color:#f5a524}
 body.v2 .cb-rail svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body.v2 .cb-tabs,body.v2 #avjoin,body.v2 #board .sb-pageno{display:none!important}
 body.v2 .cb-side{background:none;padding:0;gap:10px;overflow:visible}
+body.v2 .av-tiles:not(:has(*)){display:none} /* no empty gap above the chat, so chat lines up with the board */
 body.v2 .av-tiles{grid-template-columns:1fr 1fr;gap:8px}
 body.v2 .av-tile{aspect-ratio:4/3;background:linear-gradient(135deg,#1b4a86,#0d2748)}
 body.v2 .av-tile .off{font-size:0}body.v2 .av-tile .off::before{content:attr(data-i);width:52px;height:52px;border-radius:50%;background:#2f6fd6;display:grid;place-items:center;font-size:18px;font-weight:700;color:#fff}
@@ -209,7 +210,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
   <a class="btn secondary small" id="graphlink" target="_blank" rel="noopener" title="Shared graphing calculator for this class">📈 Graph</a>
   <button class="btn secondary small cb-toggle" type="button" id="sidebtn" aria-pressed="true" title="Show or hide the video panel">🎥 Video</button>
   <button class="btn secondary small" type="button" id="fullbtn" title="Full screen: only the board and drawing tools (Esc to leave)">⛶ Full screen</button>
-  <a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Join class ↗</a>
+  <span id="meetbox" class="row" style="gap:.3rem" hidden><button class="btn secondary small" type="button" id="meetlock" hidden title="Google Meet backup. Unlock it if video/audio here stops working; students then see the link on their board.">🔒 Meet backup</button><a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Google Meet ↗</a><span id="meetnone" class="muted" style="padding:.4rem .7rem;font-size:.85rem" hidden>This class has no Google Meet link in Google Calendar.</span></span>
 </header>
 <div class="cb-note" id="note" hidden></div>
 <button class="btn small cb-exit" type="button" id="fullexit" hidden title="Leave full screen (Esc)">✕ Exit full screen</button>
@@ -281,6 +282,8 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
 <script src="/tools/lib/satya-board.js"></script>
 <script>
 const SID = Number(new URLSearchParams(location.search).get("c"));
+const SQ = (() => { const q = new URLSearchParams(location.search), o = new URLSearchParams(); // whose board (shared calendars); k = demo guest link
+  if (Number(q.get("s"))) o.set("s", q.get("s")); if (q.get("k")) o.set("k", q.get("k")); const t = o.toString(); return t ? "?" + t : ""; })();
 const B = { info: null, board: null, ws: null, ready: false, buf: [], meta: null, locked: false, follow: false, tries: 0, pingT: 0, me: null };
 function throttle(fn, ms) { let last = 0, timer = 0, args = null; return (...a) => { args = a; const now = Date.now(); if (now - last >= ms) { last = now; fn(...args); } else if (!timer) timer = setTimeout(() => { timer = 0; last = Date.now(); fn(...args); }, ms - (now - last)); }; }
 function sendMsg(m) { if (B.ws && B.ws.readyState === 1 && B.ready) B.ws.send(JSON.stringify(m)); }
@@ -288,13 +291,19 @@ function note(text) { $("#note").hidden = !text; $("#note").textContent = text |
 
 async function start() {
   if (!SID) { note("No class chosen."); return; }
-  try { B.info = await api(`/api/classboard/${SID}`); }
+  try { B.info = await api(`/api/classboard/${SID}${SQ}`); }
   catch (e) { if (e.status === 401) { location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search); return; } note(e.message); $("#state").textContent = ""; return; }
   const s = B.info.session, st = new Date(s.startAt), en = new Date(s.endAt), t = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  $("#title").textContent = s.title || "Class board";
+  $("#title").textContent = (s.title || "Class board") + (B.info.student ? " · " + B.info.student.name : "");
+  if (B.info.pick) { // several students on this calendar: each has their own board
+    $("#state").textContent = "";
+    $("#note").hidden = false;
+    $("#note").innerHTML = "Each student has their own board for this class. Open: " + B.info.pick.map((p) => `<a class="btn secondary small" href="/class-board?c=${SID}&s=${p.id}">${String(p.name).replace(/[&<>"]/g, "")}'s board</a>`).join(" ");
+    return;
+  }
   $("#when").textContent = `${st.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · ${t(st)} – ${t(en)}`;
   if (B.info.teacher) { $("#back").href = (document.referrer && new URL(document.referrer).pathname === "/teacher") ? "/teacher" : "/teach"; $("#tcontrols").hidden = false; }
-  if (s.meetUrl && Date.now() < en.getTime()) { $("#meet").href = s.meetUrl; $("#meet").hidden = false; }
+
   const teacher = B.info.teacher;
   B.board = SatyaBoard.create($("#board"), {
     live: true, me: B.info.me.id, teacher, color: teacher ? "#1f4fd1" : "#1b1d24", paper: "grid",
@@ -310,7 +319,7 @@ async function start() {
   $("#lock").addEventListener("click", () => sendMsg({ t: "lock", on: !B.locked }));
   $("#follow").addEventListener("click", () => { sendMsg({ t: "follow", on: !B.follow }); if (!B.follow) setTimeout(() => sendMsg({ t: "view", v: B.board.getView() }), 300); });
   if (teacher) { $("#pdfbtn").hidden = false; $("#pdfbtn").addEventListener("click", () => $("#pdffile").click()); $("#pdffile").addEventListener("change", insertPdf); }
-  $("#graphlink").href = `/class-graph?c=${SID}`;
+  $("#graphlink").href = `/class-graph?c=${SID}${SQ.replace("?", "&")}`;
   // Teacher: the Graph button opens the class graph as a content tab, so video, audio and chat stay in this window.
   $("#graphlink").addEventListener("click", (e) => { if (B.me && B.me.teacher) { e.preventDefault(); openGraphTab(); } });
   // Paste (Ctrl+V) or drop a picture: it goes on the page in view, and you can write on it.
@@ -369,7 +378,7 @@ async function addPrep() {
 }
 // ---------- pictures: PDF printouts and graphs ----------
 async function uploadPicture(blob) {
-  const res = await fetch(`/api/classboard/${SID}/image`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": blob.type }, body: blob });
+  const res = await fetch(`/api/classboard/${SID}/image${SQ}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": blob.type }, body: blob });
   const d = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(d.error || "Could not upload the picture.");
   return d.key;
@@ -424,7 +433,7 @@ function toggleCalc(on, which) {
   $("#calc").hidden = !on;
   if (!on) return;
   // The graph is the live class graph, so students see what the teacher graphs (and can try their own) without leaving the board.
-  const src = which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1`;
+  const src = which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   $("#calctitle").textContent = which === "sci" ? "Calculator" : "Graph";
   $("#insertgraph").hidden = which === "sci" || !(B.me && B.me.writable && (B.me.teacher || !B.locked));
   const f = $("#calc iframe");
@@ -457,8 +466,26 @@ function dragCalc() {
   });
 }
 
+// Google Meet backup: teachers always see it with a lock; students see it only once the teacher unlocks it.
+function meetState(m) {
+  const teacher = B.info && B.info.teacher, was = B.meetOpen; B.meetOpen = !!m.open;
+  $("#meetnone").hidden = !(teacher && !m.url);
+  if (!m.url && teacher) { $("#meetbox").hidden = false; $("#meetlock").hidden = true; $("#meet").hidden = true; return; }
+  $("#meetbox").hidden = !(teacher || (m.open && m.url));
+  $("#meetlock").hidden = !teacher;
+  $("#meetlock").textContent = m.open ? "🔓 Meet: students can see" : "🔒 Meet backup";
+  $("#meetlock").setAttribute("aria-pressed", m.open ? "true" : "false");
+  if (m.url) $("#meet").href = m.url;
+  $("#meet").hidden = !m.url;
+  if (!teacher && m.open && m.url && was === false) note("Your teacher opened the Google Meet backup. Press Google Meet ↗ to join there.");
+}
+$("#meetlock").addEventListener("click", () => {
+  const open = !B.meetOpen;
+  if (open && !confirm("Unlock Google Meet? Students on this board will see the Meet link straight away.")) return;
+  if (B.ws && B.ws.readyState === 1) B.ws.send(JSON.stringify({ t: "meet", open }));
+});
 function connect() {
-  const ws = new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + `/api/classboard/${SID}/ws`);
+  const ws = new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + `/api/classboard/${SID}/ws${SQ}`);
   B.ws = ws; B.ready = false; B.buf = [];
   ws.onopen = () => { B.tries = 0; $("#dot").classList.add("on"); $("#state").textContent = "Loading…"; clearInterval(B.pingT); B.pingT = setInterval(() => { if (ws.readyState === 1) ws.send("ping"); }, 25000); };
   ws.onmessage = (ev) => {
@@ -466,6 +493,7 @@ function connect() {
     switch (m.t) {
       case "init": setEnd(m.endAt); TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; B.pagesN = m.pages; B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; break;
       case "strokes": B.buf.push(...m.strokes); break;
+      case "meet": meetState(m); break;
       case "ready":
         B.board.load(B.buf, B.meta.pages, B.meta.paper); B.buf = []; B.ready = true;
         $("#state").textContent = "Live"; applyAccess(); avAnnounce(); $("#annall").hidden = !B.me.teacher; ANN.layer = ""; drawTabs(true); sendMsg({ t: "qget" }); sendMsg({ t: "qsget" });
@@ -512,7 +540,7 @@ start();
 // ---------- Class video (Cloudflare Realtime): push my camera/mic, pull everyone else's ----------
 const NS_BASE = "/tools/lib/vendor/noise-suppressor/";
 const AV = { on: false, pc: null, sid: "", token: "", local: null, raw: null, ctx: null, strong: (() => { try { return localStorage.getItem("sa-ns") !== "off"; } catch (e) { return true; } })(), key: "", peers: new Map(), byMid: new Map(), q: Promise.resolve(), mic: true, cam: true };
-const avApi = (op, body) => api(`/api/classboard/${SID}/av`, { json: { op, ...body } });
+const avApi = (op, body) => api(`/api/classboard/${SID}/av${SQ}`, { json: { op, ...body } });
 const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
 function avAnnounce() {
   if (!AV.on) return;
@@ -806,7 +834,7 @@ function drawTabs(go) {
   const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", stage = slides || scr || graph, n = tabLen(cur);
   $("#stagewrap").hidden = !stage; $("#board").style.display = stage ? "none" : "";
   $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = false; // one drawing layer for every tab (the graph too)
-  if (graph && !$("#graphframe").getAttribute("src")) $("#graphframe").src = `/class-graph?c=${SID}&embed=1`;
+  if (graph && !$("#graphframe").getAttribute("src")) $("#graphframe").src = `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   if (slides) { const src = cur.url + "/embed?start=false&loop=false&rm=minimal&slide=" + (TB.tp + 1); if ($("#slides").src !== src) $("#slides").src = src; }
   if (scr) showScreen(cur.key);
   annLayer(stage ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
@@ -945,7 +973,7 @@ $("#qchoices").oninput = () => { QZ.qid = 0; qChoicesSync(); };
 $("#qstem").oninput = () => { QZ.qid = 0; };
 let qT; $("#qsearch").oninput = () => { clearTimeout(qT); qT = setTimeout(async () => {
   const v = $("#qsearch").value.trim(); if (v.length < 2) return ($("#qres").innerHTML = "");
-  try { const r = await api(`/api/classboard/${SID}/qbank?q=${encodeURIComponent(v)}`); QZ.res = r.questions;
+  try { const r = await api(`/api/classboard/${SID}/qbank${SQ ? SQ + "&" : "?"}q=${encodeURIComponent(v)}`); QZ.res = r.questions;
     $("#qres").innerHTML = r.questions.length ? r.questions.map((q, i) => `<button class="qopt" type="button" data-pick="${i}"><span><span class="muted" style="font-size:.75rem">${esc(q.course)} · ${esc(q.skill)}</span><br>${esc(q.stem.slice(0, 140))}</span></button>`).join("") : '<p class="muted">No matching questions.</p>';
     $("#qres").querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => { const q = QZ.res[+b.dataset.pick];
       $("#qstem").value = q.stem; $("#qchoices").value = q.choices.join("\n"); qChoicesSync(); $("#qcorrect").value = q.correct ?? ""; QZ.qid = q.id; $("#qres").innerHTML = ""; });
