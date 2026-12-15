@@ -8,20 +8,28 @@ const pyWa = (text) => "https://wa.me/?text=" + encodeURIComponent(text);
 
 async function viewPayments() {
   try { PY.d = await api("/api/admin/payments"); }
-  catch (e) { $("#view").innerHTML = `<h1>Payments</h1><div class="card"><p class="muted">Not set up yet: run <code>cloudflare/migrations/0034_payments.sql</code> once in the D1 console. (${esc(e.message)})</p></div>`; return; }
+  catch (e) { $("#view").innerHTML = `<h1>Package Manager</h1><div class="card"><p class="muted">Not set up yet: run <code>cloudflare/migrations/0034_payments.sql</code> once in the D1 console. (${esc(e.message)})</p></div>`; return; }
   const d = PY.d;
   if (window.PAY_PREFILL) { PY.form = { leadName: "", leadEmail: "", leadPhone: "", ...window.PAY_PREFILL, currency: "INR" }; PY.lines = []; window.PAY_PREFILL = null; }
   const pre = d.students.filter((s) => s.prepaid), low = pre.filter((s) => s.purchased > 0 && s.remaining <= 2);
-  $("#view").innerHTML = `<h1>Payments</h1>
-    <div class="card"><strong>Razorpay:</strong> ${d.gatewayReady ? '<span class="chip ok">Connected</span>' : '<span class="chip warn">Not connected</span>'} ${d.webhookReady ? '<span class="chip ok">Webhook ready</span>' : '<span class="chip warn">Webhook secret missing</span>'}
-      <p class="hint" style="margin:.4rem 0 0">${d.gatewayReady ? "Parents can pay quotes and invoices online. Payments are recorded automatically." : "Until Razorpay is connected, quotes show your UPI / bank / PayPal details (Billing → payment details) and you record payments here by hand."}
-      Unused classes can be refunded less transaction charges: refund in the Razorpay dashboard (or by bank), then record it here.</p></div>
-    ${low.length ? `<div class="card" style="border-color:var(--warn)"><strong>Low class balance</strong><p style="margin:.3rem 0 0">${low.map((s) => `${esc(s.name)}: <b>${s.remaining}</b> left <button class="btn small secondary" type="button" data-renew="${s.id}">Renewal quote</button>`).join(" &nbsp; ")}</p></div>` : ""}
-    <div class="sectionhead"><h2>${PY.form && PY.form.id ? "Edit quote" : "New quote"}</h2></div><div class="card" id="py-quote"></div>
-    <div class="sectionhead"><h2>Quotes</h2></div><div class="card tablewrap">${quoteTable(d.quotes)}</div>
-    <div class="sectionhead"><h2>Class balances (prepaid students)</h2></div><div class="card tablewrap">${balanceTable(d.students)}</div>
-    <div class="sectionhead"><h2>Payments and receipts</h2></div><div class="card tablewrap">${paymentTable(d.payments)}</div>
-    <div class="sectionhead"><h2>Packages</h2></div><div class="card">${packageTable(d.packages)}</div>`;
+  const pendingQuotes = d.quotes.filter((q) => q.status === "sent" || q.status === "expired").length;
+  $("#view").innerHTML = `<h1>Package Manager</h1>
+    <p class="hint">Create packages, send a price quote, then track each student's class balance and renewal.</p>
+    <div class="row">
+      <div class="card"><strong>${d.packages.filter((p) => p.active).length}</strong><div class="hint">Active packages</div></div>
+      <div class="card"><strong>${pre.length}</strong><div class="hint">Students using packages</div></div>
+      <div class="card"><strong>${low.length}</strong><div class="hint">Low balances · 2 classes or fewer</div></div>
+      <div class="card"><strong>${pendingQuotes}</strong><div class="hint">Quotes awaiting payment</div></div>
+    </div>
+    ${low.length ? `<div class="card" style="border-color:var(--warn)"><strong>Renewals to follow up</strong><p style="margin:.3rem 0 0">${low.map((s) => `${esc(s.name)}: <b>${s.remaining} left</b> <button class="btn small secondary" type="button" data-renew="${s.id}">Create renewal quote</button>`).join(" &nbsp; ")}</p></div>` : ""}
+    <div class="sectionhead"><h2>1. Package catalogue</h2></div><div class="card">${packageTable(d.packages)}</div>
+    <div class="sectionhead"><h2>2. Student class balances</h2></div><div class="card tablewrap">${balanceTable(d.students)}</div>
+    <div class="sectionhead"><h2>3. Create a quote / sell a package</h2></div><div class="card" id="py-quote"></div>
+    <div class="sectionhead"><h2>4. Quotes and sales</h2></div><div class="card tablewrap">${quoteTable(d.quotes)}</div>
+    <details class="card" style="margin-top:1rem"><summary><strong>Payments, receipts and gateway status</strong></summary>
+      <p class="hint">Razorpay: ${d.gatewayReady ? '<span class="chip ok">Connected</span>' : '<span class="chip warn">Not connected</span>'} ${d.webhookReady ? '<span class="chip ok">Webhook ready</span>' : '<span class="chip warn">Webhook secret missing</span>'}. ${d.gatewayReady ? "Online payments are recorded automatically." : "Record UPI, bank or cash payments manually; payment details are configured under Billing."}</p>
+      <div class="tablewrap">${paymentTable(d.payments)}</div>
+    </details>`;
   drawQuoteForm();
   bindPayments();
 }
