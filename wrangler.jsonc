@@ -20,7 +20,7 @@
   // Its timed jobs run too (class reminders, daily summary) so they can be tried here first.
   "env":{"staging":{
     "name":"satya-academy-staging",
-    "placement":{"region":"aws:ap-southeast-1"}, // next to the test database (Singapore, same as the live site)
+    "placement":{"mode":"smart"}, // fixed-region switch US->Singapore blocked deployments (Cloudflare error 10013); smart places it near the Singapore database
     "triggers":{"crons":["0 3 * * *","*/5 * * * *"]},
     "ai":{"binding":"AI"},
     "d1_databases":[{"binding":"DB","database_name":"satya-academy-staging-db-apac","database_id":"9abe698f-b1f6-4221-90f3-818acd64cca1"}],
