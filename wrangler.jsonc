@@ -19,10 +19,10 @@
   // Its timed jobs run too (class reminders, daily summary) so they can be tried here first.
   "env":{"staging":{
     "name":"satya-academy-staging",
-    "placement":{"region":"aws:us-east-1"}, // next to the test database (US East / Virginia)
+    "placement":{"region":"aws:ap-southeast-1"}, // next to the test database (Singapore, same as the live site)
     "triggers":{"crons":["0 3 * * *","*/5 * * * *"]},
     "ai":{"binding":"AI"},
-    "d1_databases":[{"binding":"DB","database_name":"satya-academy-staging-db","database_id":"e5866fe9-07b1-485f-abae-87b5c7b6c925"}],
+    "d1_databases":[{"binding":"DB","database_name":"satya-academy-staging-db-apac","database_id":"9abe698f-b1f6-4221-90f3-818acd64cca1"}],
     "r2_buckets":[{"binding":"FILES","bucket_name":"satya-academy-staging-files"}],
     "durable_objects":{"bindings":[{"name":"ROOMS","class_name":"ToolRoom"},{"name":"BOARDS","class_name":"ClassBoard"}]},
     "vars":{"ALLOWED_ORIGIN":"https://satya-academy-staging.syysatya.workers.dev"}
