@@ -105,7 +105,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     const byUser = new Map(cfg.results.map((c) => [c.user_id, c]));
     return json({ students: students.results.map((s) => {
       const c = byUser.get(s.id) || {};
-      return { id: s.id, name: s.name, active: s.active, configured: byUser.has(s.id), billingType: c.billing_type || "hourly", currency: c.currency || "INR",
+      return { id: s.id, name: s.name, active: s.active, configured: byUser.has(s.id), billingType: Number(c.prepaid) === 1 ? "package" : c.billing_type || "hourly", currency: c.currency || "INR",
         monthlyFee: c.monthly_fee || 0, parentName: c.parent_name || "", parentEmail: c.parent_email || "",
         calendars: cals.results.filter((x) => x.user_id === s.id).map((x) => ({ id: x.id, name: x.name, rate: x.rate })),
         parents: parents.results.filter((x) => x.user_id === s.id).map((x) => ({ id: x.id, username: x.username, name: x.name })) };
@@ -117,7 +117,10 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     if (!(await db.prepare("SELECT 1 AS ok FROM users WHERE id = ? AND role = 'student'").bind(id).first())) return fail("Student not found.", 404);
     const stmts = [db.prepare(`INSERT INTO billing_students (user_id, billing_type, currency, monthly_fee, parent_name, parent_email) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
       ON CONFLICT (user_id) DO UPDATE SET billing_type = ?2, currency = ?3, monthly_fee = ?4, parent_name = ?5, parent_email = ?6, updated_at = datetime('now')`)
-      .bind(id, b.billingType === "fixed" ? "fixed" : "hourly", b.currency === "USD" ? "USD" : "INR", Math.max(0, money(b.monthlyFee)), text(b.parentName, 100), text(b.parentEmail, 200))];
+      .bind(id, b.billingType === "fixed" ? "fixed" : "hourly", b.currency === "USD" ? "USD" : "INR", Math.max(0, money(b.monthlyFee)), text(b.parentName, 100), text(b.parentEmail, 200)),
+      // "package" = prepaid packages (same switch as Payments → Class balances); classes from now on use the class balance.
+      db.prepare(`UPDATE billing_students SET prepaid = ?1, prepaid_since = CASE WHEN ?1 = 1 AND prepaid_since = '' THEN ?2 ELSE prepaid_since END WHERE user_id = ?3`)
+        .bind(b.billingType === "package" ? 1 : 0, new Date().toISOString(), id)];
     const rates = b.rates && typeof b.rates === "object" ? (b.rates as Row) : {};
     for (const [cal, rate] of Object.entries(rates).slice(0, 50)) {
       stmts.push(db.prepare("INSERT INTO billing_rates (calendar_id, rate) VALUES (?1, ?2) ON CONFLICT (calendar_id) DO UPDATE SET rate = ?2").bind(text(cal, 300), Math.max(0, money(rate))));
@@ -160,7 +163,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
   if (method === "POST" && p === "/api/admin/invoices/generate") {
     const b = await readJson(request), month = text(b.month, 7);
     if (!validMonth(month)) return fail("Choose a month.");
-    const { results: cfgs } = await db.prepare(`SELECT b.* FROM billing_students b JOIN users u ON u.id = b.user_id AND u.active = 1`).all<Row>();
+    const { results: cfgs } = await db.prepare(`SELECT b.* FROM billing_students b JOIN users u ON u.id = b.user_id AND u.active = 1 WHERE b.prepaid = 0`).all<Row>();
     let made = 0, skipped = 0;
     for (const cfg of cfgs) {
       const old = await db.prepare("SELECT id, status, adjustments, note FROM invoices WHERE user_id = ? AND month = ?").bind(cfg.user_id, month).first<Row>();
