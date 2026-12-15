@@ -9,10 +9,18 @@ async function viewTrials() {
   const wa = (phone, parent, student) => "https://wa.me/" + String(phone).replace(/[^\d]/g, "") + "?text=" + encodeURIComponent(`Hello ${parent}, this is Satya from Satya Academy about the free maths trial for ${student}.`);
   const local = (iso) => { if (!iso) return ""; const x = new Date(iso); return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
   const when = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-  const fbBlock = (f) => f ? `<div class="card" style="margin:.6rem 0 0;background:var(--surface-2,#f6f8fc)"><b>Demo feedback</b>
+  const fbBlock = (f) => f ? `<div class="card" style="margin:.6rem 0 0;background:var(--surface2)"><b>Demo feedback</b>
       <p style="margin:.3rem 0 0"><b>Level:</b> ${esc(f.level)}</p>${f.weakAreas ? `<p style="margin:.2rem 0 0"><b>Weak areas:</b> ${esc(f.weakAreas)}</p>` : ""}
       <p class="pre" style="margin:.2rem 0 0"><b>Recommended plan:</b> ${esc(f.plan)}</p>${f.interest ? `<p style="margin:.2rem 0 0"><b>Parent interest:</b> ${esc(f.interest)}</p>` : ""}
       ${f.notes ? `<p class="pre" style="margin:.2rem 0 0">${esc(f.notes)}</p>` : ""}</div>` : "";
+  const LBL = { studentName: "Student", grade: "Grade", school: "School", curriculum: "Curriculum", country: "Country", timeZone: "Time zone", subject: "Subject", goal: "Goal",
+    currentTopics: "Topics now", difficulties: "Finds hard", recentMarks: "Recent marks", exams: "Upcoming exams", preferredTimes: "Preferred times", device: "Device", penTablet: "Pen tablet", notes: "Notes" };
+  const intakeBlock = (t) => `<div class="card" style="margin:.6rem 0 0;padding:.7rem 1rem;background:var(--surface2)">
+      <div class="row" style="gap:.4rem;flex-wrap:wrap;align-items:center"><b style="flex:1 1 200px">📝 Student details form ${t.intakeAt ? '<span class="chip ok">Filled</span>' : '<span class="chip warn">Not filled yet</span>'}</b>
+        <button class="btn small secondary" type="button" data-tcopy="${t.id}">Copy link</button>
+        ${t.phone ? `<a class="btn small secondary" target="_blank" rel="noopener" href="https://wa.me/${String(t.phone).replace(/[^\d]/g, "")}?text=${encodeURIComponent(`Hello ${t.parentName || ""}, before ${t.studentName === "New student" ? "your child" : t.studentName}'s free demo class with Satya Academy, please fill in this short form so the teacher can prepare: ${t.formUrl}`)}">Send on WhatsApp</a>` : ""}
+        <a class="btn small secondary" href="${esc(t.formUrl)}" target="_blank" rel="noopener">${t.intakeAt ? "View / edit" : "Fill it myself"} ↗</a></div>
+      ${t.intake ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.2rem 1rem;margin-top:.5rem">${Object.keys(LBL).filter((k) => t.intake[k]).map((k) => `<div><b>${LBL[k]}:</b> ${esc(t.intake[k])}</div>`).join("")}</div>` : ""}</div>`;
   const card = (t) => `<div class="card"><div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
       <div><h3 style="margin:0">${esc(t.studentName)} · ${esc(t.subject)} <span class="chip ${chipCls[t.status] || ""}">${esc(TRIAL_LABEL[t.status] || t.status)}</span></h3>
         <div class="muted">${esc(t.grade)}${t.curriculum ? " · " + esc(t.curriculum) : ""} · received ${esc(String(t.createdAt).slice(0, 16))} UTC</div></div>
@@ -29,13 +37,16 @@ async function viewTrials() {
       <label>Google Meet link<br><input type="url" name="meetUrl" placeholder="https://meet.google.com/…" value="${esc(t.meetUrl || "")}" style="min-width:16rem"></label>
       <button class="btn small" type="submit">Save demo</button></form>
     ${t.demoAt ? `<p class="muted" style="margin:.3rem 0 0">Demo: ${esc(when(t.demoAt))} · ${t.demoMinutes} min${t.teacherName ? " · " + esc(t.teacherName) : ""}. Add it to Google Calendar with a title starting “DEMO –” so it is never billed.</p>` : ""}
+    ${intakeBlock(t)}
     ${fbBlock(t.feedback)}
     ${t.convertedAt ? `<p class="muted" style="margin:.4rem 0 0">Converted ${esc(String(t.convertedAt).slice(0, 10))}. The demo is free for the parent and paid to the teacher as one class.</p>` : ""}</div>`;
   const filters = [["open", "Open"], ...Object.entries(TRIAL_LABEL), ["all", "All"]];
-  $("#view").innerHTML = `<h1>Trial requests &amp; demos</h1>
+  $("#view").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Trial requests &amp; demos</h1><button class="btn" type="button" id="tnew">＋ New demo</button></div>
     <p class="hint">Requests from the free-trial form. Assign a teacher and time, the teacher sends feedback after the demo, then Convert the student. Demos are free for parents; the teacher is paid one full class only if the student converts.</p>
     <div class="actions">${filters.map(([k, n]) => `<button class="btn small ${k === trialFilter ? "" : "secondary"}" type="button" data-tf="${k}">${n}</button>`).join("")}</div>
     ${shown.length ? shown.map(card).join("") : '<div class="card"><p class="muted" style="margin:0">No requests here.</p></div>'}`;
+  $("#tnew").addEventListener("click", () => guarded($("#tnew"), async () => { const r = await api("/api/admin/trials/new", { json: {} }); trialFilter = "open"; window.open(r.formUrl, "_blank", "noopener"); await viewTrials(); toast("New demo added. Fill in the details form, or copy its link for the parent."); }));
+  document.querySelectorAll("[data-tcopy]").forEach((b) => b.addEventListener("click", async () => { const t = find(b.dataset.tcopy); try { await navigator.clipboard.writeText(t.formUrl); toast("Link copied. Send it to the parent."); } catch (e) { prompt("Copy this link:", t.formUrl); } }));
   document.querySelectorAll("[data-tf]").forEach((b) => b.addEventListener("click", () => { trialFilter = b.dataset.tf; viewTrials(); }));
   const find = (id) => d.trials.find((x) => x.id === Number(id));
   // A quote for a trial, last-minute or topic class: opens Payments with this person filled in.

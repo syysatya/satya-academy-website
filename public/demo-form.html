@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student details before the demo | Satya Academy</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#14213d;--muted:#6b7280;--line:#e5e7eb;--accent:#e8531d;--navy:#1e3a8a}
+  *{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:var(--ink);font:400 16px/1.6 Figtree,system-ui,sans-serif}
+  .card{max-width:640px;margin:2rem auto;background:#fff;border-radius:16px;padding:2rem 1.8rem;box-shadow:0 1px 3px rgba(20,33,61,.06)}
+  .brand{display:flex;gap:.6rem;align-items:center;font-weight:600}.brand img{width:36px;height:36px;padding:5px;border-radius:9px;background:var(--navy)}
+  h1{font-weight:600;font-size:1.45rem;margin:1.4rem 0 .3rem}h2{font-size:1.05rem;margin:1.6rem 0 0;color:var(--navy)}.muted{color:var(--muted)}
+  label{display:block;font-weight:500;margin:1rem 0 .35rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}@media(max-width:560px){.two{grid-template-columns:1fr}}
+  input,textarea,select{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;background:#fff;color:inherit}textarea{min-height:80px}
+  .btn{margin-top:1.4rem;width:100%;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:.85rem;font:600 1rem Figtree,sans-serif;cursor:pointer}
+  .err{color:#b42318;margin-top:.8rem}.req{color:var(--accent)}
+</style></head>
+<body><main class="card" id="box"><p class="muted">Loading…</p></main>
+<script>
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const q = new URLSearchParams(location.search), id = q.get("id") || "", key = q.get("k") || "", box = document.getElementById("box");
+const API = "/api/demo-form/" + encodeURIComponent(id) + "/" + encodeURIComponent(key);
+const head = '<div class="brand"><img src="/logo.webp" alt="">Satya Academy</div>';
+const inp = (k, label, a, opt = {}) => `<label for="${k}">${label}${opt.req ? ' <span class="req">*</span>' : ""}</label>` + (opt.area
+  ? `<textarea id="${k}" name="${k}" maxlength="${opt.max || 1000}" placeholder="${esc(opt.ph || "")}">${esc(a[k])}</textarea>`
+  : opt.sel ? `<select id="${k}" name="${k}"><option value="">Choose…</option>${opt.sel.map((o) => `<option ${a[k] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`
+  : `<input id="${k}" name="${k}" maxlength="${opt.max || 120}" value="${esc(a[k])}" placeholder="${esc(opt.ph || "")}" ${opt.req ? "required" : ""}>`);
+(async () => {
+  const r = await fetch(API), d = await r.json().catch(() => ({}));
+  if (!r.ok) { box.innerHTML = head + `<h1>Link not valid</h1><p class="muted">${esc(d.error || "Please ask Satya Academy for a new link.")}</p>`; return; }
+  const a = d.answers || {}, tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (!a.timeZone) a.timeZone = tz;
+  box.innerHTML = head + `<h1>Before your free demo class</h1><p class="muted">A few details help the teacher prepare a demo that fits your child. It takes about 2 minutes.${d.savedAt ? " You already sent this form; you can update it." : ""}</p>
+  <form id="f" novalidate>
+    <h2>Student</h2>
+    <div class="two"><div>${inp("studentName", "Student's name", a, { req: 1, max: 80 })}</div><div>${inp("grade", "Grade / year", a, { req: 1, max: 40, ph: "e.g. Grade 9" })}</div></div>
+    <div class="two"><div>${inp("school", "School", a)}</div><div>${inp("curriculum", "Curriculum / board", a, { max: 80, ph: "e.g. Common Core, CBSE, IB, GCSE" })}</div></div>
+    <div class="two"><div>${inp("country", "Country", a, { max: 60 })}</div><div>${inp("timeZone", "Time zone", a, { max: 60 })}</div></div>
+    <h2>Learning needs</h2>
+    ${inp("subject", "Subject or course", a, { max: 80, ph: "e.g. Algebra 1, AP Calculus AB, SAT Math" })}
+    ${inp("goal", "Main goal", a, { sel: ["Improve school marks", "Understand concepts", "Prepare for an exam (SAT / AP / other)", "Homework help", "Get ahead / enrichment"] })}
+    ${inp("currentTopics", "Topics being studied now", a, { area: 1, max: 600 })}
+    ${inp("difficulties", "Where does the student find it hard?", a, { area: 1, max: 1000 })}
+    <div class="two"><div>${inp("recentMarks", "Recent marks or grade", a, { max: 300 })}</div><div>${inp("exams", "Upcoming tests / exams and dates", a, { max: 300 })}</div></div>
+    ${inp("preferredTimes", "Preferred days and times for classes", a, { max: 300 })}
+    <div class="two"><div>${inp("device", "Device for class", a, { sel: ["Laptop / desktop", "Tablet", "Phone"] })}</div><div>${inp("penTablet", "Pen / drawing tablet?", a, { sel: ["Yes", "No"] })}</div></div>
+    <h2>Parent / guardian</h2>
+    ${inp("parentName", "Name", a, { max: 80 })}
+    <div class="two"><div>${inp("email", "Email", a)}</div><div>${inp("phone", "Phone / WhatsApp", a, { max: 40 })}</div></div>
+    ${inp("notes", "Anything else the teacher should know?", a, { area: 1, max: 1500 })}
+    <p class="err" id="err" hidden></p><button class="btn" type="submit">Send details</button></form>`;
+  document.getElementById("f").addEventListener("submit", async (e) => {
+    e.preventDefault(); const b = e.target.querySelector("button"), err = document.getElementById("err"); err.hidden = true; b.disabled = true;
+    const body = Object.fromEntries(new FormData(e.target));
+    const r2 = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), d2 = await r2.json().catch(() => ({}));
+    if (!r2.ok) { err.textContent = d2.error || "Please try again."; err.hidden = false; b.disabled = false; return; }
+    box.innerHTML = head + `<h1>Thank you! 🙏</h1><p class="muted">We've got ${esc(body.studentName)}'s details. The teacher will use them to prepare the demo class.</p>`;
+  });
+})();
+</script></body></html>
