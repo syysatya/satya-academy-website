@@ -11,6 +11,7 @@ import { currentUser, fail, json, type User } from "./platform";
 import { currentTeacher } from "./teachers";
 import { DEMO_BOARD, demoFor, demoGuest } from "./trials";
 import { liveAv } from "./live-av";
+import { roomHostId } from "./rooms";
 import { annMessage, canChat, canDraw, permsOf, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
@@ -26,15 +27,17 @@ const AUDIO_TYPES: Record<string, string> = { "audio/webm": "webm", "audio/ogg":
 // the host (and the admin) get the teacher's controls; everyone in the room draws. Board name "room-<code>".
 async function boardRoom(request: Request, env: Env, code: string, url: URL) {
   try {
-    const user = await currentUser(request, env);
+    // Students and the admin log in as users; other teachers have their own login (negative id, as on class boards).
+    let user: { id: number; display_name: string; role: string } | null = await currentUser(request, env);
+    if (!user) { const t = await currentTeacher(request, env); if (t) user = { id: -t.id, display_name: t.display_name, role: "teacher" }; }
     if (!user) return fail("Please log in to join the room.", 401, "login_required");
-    const row = await env.DB.prepare(`SELECT host_user_id FROM tool_rooms WHERE code = ? AND status = 'open' AND expires_at > datetime('now') AND tool_path = '/tools/geometry/whiteboard'`)
-      .bind(code).first<{ host_user_id: number }>();
+    const row = await env.DB.prepare(`SELECT host_user_id, host_teacher_id FROM tool_rooms WHERE code = ? AND status = 'open' AND expires_at > datetime('now') AND tool_path = '/tools/geometry/whiteboard'`)
+      .bind(code).first<{ host_user_id: number; host_teacher_id: number | null }>();
     if (!row) return fail("No open whiteboard room with that code.", 404, "no_room");
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return fail("Expected a live connection.", 426);
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
-    const tag: BoardTag = { id: user.id, name: user.display_name, teacher: user.role === "admin" || user.id === row.host_user_id, writable: true };
+    const tag: BoardTag = { id: user.id, name: user.display_name, teacher: user.role === "admin" || user.id === roomHostId(row), writable: true };
     return env.BOARDS.get(env.BOARDS.idFromName("room-" + code)).fetch("https://board/ws?session=0", { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
   } catch (error) {
     console.error("Board room error", error);
