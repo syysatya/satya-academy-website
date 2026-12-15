@@ -154,6 +154,39 @@ async function weekData(db: D1Database, teacherId: number, url: URL) {
   });
 }
 
+// Saves weekly hours, adds time off / extra hours, or removes one, for one teacher. sub = "", "/changes" or "/changes/<id>/delete".
+// Used by teachers for themselves and by the admin for any teacher (e.g. after a WhatsApp confirmation).
+async function writeAvailability(db: D1Database, teacherId: number, sub: string, b: Row): Promise<Response | null> {
+  let m: RegExpMatchArray | null;
+    if (sub === "") {
+      const hours = cleanHours(b.hours);
+      if (!hours) return fail("Your hours could not be read. Please try again.");
+      await saveTeacherHours(db, teacherId, hours);
+      return json({ ok: true, hours });
+    }
+    if (sub === "/changes") {
+      const kind = b.kind === "off" ? "off" : b.kind === "extra" ? "extra" : "";
+      const s = Date.parse(isoUtc(b.start)), e = Date.parse(isoUtc(b.end)), now = Date.now();
+      if (!kind) return fail("Choose time off or extra hours.");
+      if (!Number.isFinite(s) || !Number.isFinite(e) || e <= s) return fail("The end must be after the start.");
+      if (e - s > 31 * DAY) return fail("Keep each entry to 31 days or less.");
+      if (e < now || s > now + 366 * DAY) return fail("Choose a time within the next year.");
+      const startAt = new Date(s).toISOString(), endAt = new Date(e).toISOString();
+      const r = await db.prepare("INSERT INTO teacher_availability_changes (teacher_id, kind, start_at, end_at, note) VALUES (?, ?, ?, ?, ?)")
+        .bind(teacherId, kind, startAt, endAt, text(b.note, 200)).run();
+      // Booked classes are locked: they stay booked. Tell the teacher how many fall inside the time off.
+      const clash = kind === "off" ? (await classesFor(db, teacherId, startAt, endAt)).length : 0;
+      return json({ ok: true, id: r.meta.last_row_id, lockedClasses: clash });
+    }
+    if ((m = sub.match(/^\/changes\/(\d+)\/delete$/))) {
+      const id = int(m[1]);
+      const r = await db.prepare("DELETE FROM teacher_availability_changes WHERE id = ? AND teacher_id = ?").bind(id, teacherId).run();
+      if (!r.meta.changes) return fail("Not found.", 404);
+      return json({ ok: true });
+    }
+  return null;
+}
+
 export async function handleAvailability(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method, db = env.DB;
   const isTeach = p === "/api/teach/availability" || p.startsWith("/api/teach/availability/");
@@ -165,6 +198,18 @@ export async function handleAvailability(request: Request, env: Env): Promise<Re
     if (isAdmin) {
       const user = await currentUser(request, env);
       if (!user || user.role !== "admin") return fail("Admin only.", 403);
+      if (method === "POST" && (m = p.match(/^\/api\/admin\/availability\/(\d+)(\/changes(?:\/\d+\/delete)?)?\/?(hours)?$/))) {
+        // Admin edits a teacher's availability (confirmed with the teacher, e.g. on WhatsApp). The teacher is told in their bell.
+        const teacherId = Number(m[1]), sub = m[2] || "", b = await readJson(request);
+        const how = text(b.confirmed, 120) || "Confirmed on WhatsApp";
+        if (sub === "/changes" && !b.note) b.note = how;
+        const res = await writeAvailability(db, teacherId, sub, b);
+        if (!res || !res.ok) return res || fail("Not found.", 404);
+        const what = sub === "" ? "updated your weekly hours" : sub === "/changes" ? `added ${b.kind === "off" ? "time off" : "extra hours"}` : "removed a time off / extra hours entry";
+        await db.prepare("INSERT INTO teacher_notifications (teacher_id, title, body, link) VALUES (?, ?, ?, ?)")
+          .bind(teacherId, `Admin ${what}`, how, "/teach#/availability").run().catch(() => {});
+        return res;
+      }
       if (method !== "GET") return fail("Method not allowed.", 405);
       if (p === "/api/admin/availability") {
         const { results } = await db.prepare("SELECT id, display_name AS name, user_id FROM teachers WHERE active = 1 ORDER BY (user_id IS NULL), display_name COLLATE NOCASE").all<Row>();
@@ -178,32 +223,8 @@ export async function handleAvailability(request: Request, env: Env): Promise<Re
     if (method === "GET" && p === "/api/teach/availability") return await weekData(db, t.id, url);
     if (method !== "POST") return fail("Method not allowed.", 405);
     const b = await readJson(request);
-    if (p === "/api/teach/availability") {
-      const hours = cleanHours(b.hours);
-      if (!hours) return fail("Your hours could not be read. Please try again.");
-      await saveTeacherHours(db, t.id, hours);
-      return json({ ok: true, hours });
-    }
-    if (p === "/api/teach/availability/changes") {
-      const kind = b.kind === "off" ? "off" : b.kind === "extra" ? "extra" : "";
-      const s = Date.parse(isoUtc(b.start)), e = Date.parse(isoUtc(b.end)), now = Date.now();
-      if (!kind) return fail("Choose time off or extra hours.");
-      if (!Number.isFinite(s) || !Number.isFinite(e) || e <= s) return fail("The end must be after the start.");
-      if (e - s > 31 * DAY) return fail("Keep each entry to 31 days or less.");
-      if (e < now || s > now + 366 * DAY) return fail("Choose a time within the next year.");
-      const startAt = new Date(s).toISOString(), endAt = new Date(e).toISOString();
-      const r = await db.prepare("INSERT INTO teacher_availability_changes (teacher_id, kind, start_at, end_at, note) VALUES (?, ?, ?, ?, ?)")
-        .bind(t.id, kind, startAt, endAt, text(b.note, 200)).run();
-      // Booked classes are locked: they stay booked. Tell the teacher how many fall inside the time off.
-      const clash = kind === "off" ? (await classesFor(db, t.id, startAt, endAt)).length : 0;
-      return json({ ok: true, id: r.meta.last_row_id, lockedClasses: clash });
-    }
-    if ((m = p.match(/^\/api\/teach\/availability\/changes\/(\d+)\/delete$/))) {
-      const id = int(m[1]);
-      const r = await db.prepare("DELETE FROM teacher_availability_changes WHERE id = ? AND teacher_id = ?").bind(id, t.id).run();
-      if (!r.meta.changes) return fail("Not found.", 404);
-      return json({ ok: true });
-    }
+    const res = await writeAvailability(db, t.id, p.slice("/api/teach/availability".length), b);
+    if (res) return res;
     return fail("Not found.", 404);
   } catch (error) {
     console.error("Availability API error", error);

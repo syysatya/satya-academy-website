@@ -165,10 +165,43 @@ async function viewAvailabilityAdmin() {
   $("#view").innerHTML = `<h1>Availability</h1>
     <div class="card"><div class="row" style="align-items:end"><div><label for="av-t">Teacher</label><select id="av-t">${teachers.map((t) => `<option value="${t.id}" ${t.id === pick ? "selected" : ""}>${esc(t.name)}${t.isAdmin ? " (you)" : ""}</option>`).join("")}</select></div>
       <div><p class="hint" style="margin:0">Green = weekly hours, blue = extra hours, striped = time off, grey = busy, solid = booked classes (locked). Pick a time zone and add more zones on the bar; use 🔎 to convert a time. Teachers set their hours under Availability in their own dashboard${teachers.some((t) => t.isAdmin) ? ' (yours: <a href="/teach?as=admin#/availability">open</a>)' : ""}.</p></div></div></div>
-    <div class="card" id="av-cal"></div>`;
+    <div class="card" id="av-cal"></div>
+    <div class="card" id="av-edit"></div>`;
   if (!teachers.length) { $("#av-cal").innerHTML = '<p class="muted">No teachers yet.</p>'; return; }
   const cal = SAAV.mount($("#av-cal"), { mode: "view", load: (f, t) => api(`/api/admin/availability/${pick}?from=${encodeURIComponent(f)}&to=${encodeURIComponent(t)}`) });
-  $("#av-t").onchange = (e) => { pick = Number(e.target.value); sessionStorage.setItem("av-teacher", pick); cal.refresh(true); };
+  $("#av-t").onchange = (e) => { pick = Number(e.target.value); sessionStorage.setItem("av-teacher", pick); cal.refresh(true); avEditor(); };
+  // Admin edits the chosen teacher's availability after confirming with them (e.g. on WhatsApp). The teacher gets a bell note.
+  async function avEditor() {
+    const box = $("#av-edit"), tid = pick, name = (teachers.find((t) => t.id === tid) || {}).name || "teacher";
+    box.innerHTML = '<p class="muted">Loading…</p>';
+    let d; try { const now = new Date(); d = await api(`/api/admin/availability/${tid}?from=${encodeURIComponent(now.toISOString())}&to=${encodeURIComponent(new Date(now.getTime() + 7 * 864e5).toISOString())}`); } catch (e) { box.innerHTML = `<p>${esc(e.message)}</p>`; return; }
+    let hoursTz = (d.hours && d.hours.tz) || SAAV.myTz;
+    const upcoming = (d.changes || []).filter((c) => Date.parse(c.endAt) > Date.now());
+    const when = (iso) => new Date(iso).toLocaleString(undefined, { timeZone: hoursTz, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    box.innerHTML = `<h2 style="margin-top:0">Edit ${esc(name)}'s availability${newDot("admin-availability")}</h2>
+      <p class="hint">Change it only after the teacher confirms. ${esc(name)} gets a note in their bell with what changed. Booked classes stay locked.</p>
+      <div style="max-width:24rem"><label for="av-how">How it was confirmed</label><input id="av-how" maxlength="120" value="Confirmed on WhatsApp"></div>
+      <h3>Weekly hours</h3><p class="hint">Drag across the grid to mark teaching hours; drag over green to clear. Time zone:</p>
+      <div style="max-width:22rem;margin-bottom:.6rem"><input id="av-htz"></div><div id="av-hours"></div>
+      <div class="actions"><button class="btn" type="button" id="av-save">Save weekly hours</button></div>
+      <h3>Time off and extra hours</h3>
+      <form id="av-chg" class="row"><div><label for="av-kind">Type</label><select id="av-kind"><option value="off">Time off (not available)</option><option value="extra">Extra hours (available)</option></select></div>
+        <div><label for="av-from">From</label><input id="av-from" type="datetime-local" step="1800" required></div><div><label for="av-to">To</label><input id="av-to" type="datetime-local" step="1800" required></div>
+        <div class="actions" style="align-self:end"><button class="btn" type="submit">Add</button></div></form>
+      ${upcoming.length ? `<div class="list">${upcoming.map((c) => `<div class="item"><div class="info"><strong>${c.kind === "off" ? "Time off" : "Extra hours"}</strong><div class="muted">${esc(when(c.startAt))} → ${esc(when(c.endAt))}${c.note ? " · " + esc(c.note) : ""}</div></div><button class="btn small secondary" type="button" data-avdel="${c.id}">Remove</button></div>`).join("")}</div>` : '<p class="muted" style="margin:0">None planned.</p>'}`;
+    const how = () => $("#av-how").value.trim() || "Confirmed on WhatsApp";
+    const ed = SAAV.hoursEditor($("#av-hours"), d.hours || { tz: hoursTz, days: [] });
+    SAAV.tzPicker($("#av-htz"), hoursTz, (t) => { hoursTz = t; });
+    const done = (msg) => { markSeen("admin-availability"); toast(msg); cal.refresh(true); avEditor(); };
+    $("#av-save").onclick = async () => { try { await api(`/api/admin/availability/${tid}`, { json: { hours: ed.value(hoursTz), confirmed: how() } }); done("Weekly hours saved"); } catch (e) { toast(e.message, true); } };
+    const toUtc = (v) => { const [dd, tt] = v.split("T"), [y, mo, da] = dd.split("-").map(Number), [h, mi] = tt.split(":").map(Number); return new Date(SAAV.zoned(y, mo - 1, da, h * 60 + mi, hoursTz)).toISOString(); };
+    $("#av-chg").onsubmit = async (e) => { e.preventDefault();
+      try { const r = await api(`/api/admin/availability/${tid}/changes`, { json: { kind: $("#av-kind").value, start: toUtc($("#av-from").value), end: toUtc($("#av-to").value), confirmed: how(), note: how() } });
+        done(r.lockedClasses ? `Saved. ${r.lockedClasses} booked class${r.lockedClasses > 1 ? "es stay" : " stays"} booked in that time.` : "Saved"); } catch (err) { toast(err.message, true); } };
+    box.querySelectorAll("[data-avdel]").forEach((b) => b.onclick = async () => { if (!confirm("Remove this?")) return;
+      try { await api(`/api/admin/availability/${tid}/changes/${b.dataset.avdel}/delete`, { json: { confirmed: how() } }); done("Removed"); } catch (e) { toast(e.message, true); } });
+  }
+  avEditor();
 }
 
 // ---------- Students ----------
