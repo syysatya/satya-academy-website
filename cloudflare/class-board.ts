@@ -2,7 +2,7 @@
 //   GET /api/classboard/<sessionId>      class details and what this person may do   (teacher, or a student of that class)
 //   GET /api/classboard/<sessionId>/ws   the live connection                          (WebSocket)
 //   POST /api/classboard/<sessionId>/av  class audio/video (live-av.ts)
-//   POST /api/classboard/<sessionId>/rec      one ~3-minute piece of this person's own mic audio (?start=<ms>&dur=<ms>) -> R2 + class_audio
+//   POST /api/classboard/<sessionId>/rec      one piece (a stretch of speaking) of this person's own mic audio (?start=<ms>&dur=<ms>) -> R2 + class_audio
 //   POST /api/classboard/<sessionId>/consent  a student agrees to audio recording (once, for all classes)
 // Each board is one Durable Object ("ClassBoard") named "class-<sessionId>". Message rules: board-logic.ts.
 import { DurableObject } from "cloudflare:workers";
@@ -19,7 +19,7 @@ interface LiveSet { title: string; qs: { id: number; stem: string; choices: stri
 interface LiveQuiz { q: { stem: string; choices: string[]; correct: number | null; qid: number }; ans: { id: number; name: string; i: number }[]; open: boolean; saved?: boolean }
 const INIT_CHUNK = 400; // strokes per message when someone joins
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
-const MAX_AUDIO_BYTES = 6 * 1024 * 1024; // ~3 minutes of voice is about 0.5–1.5 MB
+const MAX_AUDIO_BYTES = 4 * 1024 * 1024; // a piece is at most ~90 seconds of voice (well under 1 MB)
 const AUDIO_TYPES: Record<string, string> = { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a" };
 
 // Whiteboard study rooms (Math Tools → Whiteboard → Start a room): the room's code comes from tool_rooms (rooms.ts);
@@ -112,8 +112,8 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
       if (!writable) return fail("Video opens 30 minutes before class.", 403);
       return await liveAv(request, env, Number(s.id), user);
     }
-    // Recording: real classes only (not demo trials, which have no login and no consent), own voice only.
-    const recordable = Number(s.id) < DEMO_BOARD && !guest;
+    // Recording: own voice only, after consent (demo guests tick the box on the board; the parent agreed on the trial form).
+    const recordable = true;
     // (If the recording tables are not in the database yet, nobody is recorded and the board still opens.)
     const agreed = async () => teacher || !!(await env.DB.prepare("SELECT 1 AS ok FROM recording_consent WHERE user_id = ?").bind(user!.id).first().catch(() => null));
     if (m[2] === "/consent") {
