@@ -25,7 +25,7 @@ async function teacherSession(env: Env, t: Teacher, id: number) {
 
 export async function handleClassLog(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const mt = p.match(/^\/api\/teach\/glimpse\/(\d+)(\/draft)?$/), mn = p.match(/^\/api\/classlog\/(\d+)\/notes$/);
+  const mt = p.match(/^\/api\/teach\/glimpse\/(\d+)(\/draft|\/absent)?$/), mn = p.match(/^\/api\/classlog\/(\d+)\/notes$/);
   if (p === "/api/teach/assign") return await assignRoutes(request, env, method);
   if (!mt && !mn) return null;
   if (method !== "GET") {
@@ -39,6 +39,7 @@ export async function handleClassLog(request: Request, env: Env): Promise<Respon
     const id = Number(mt![1]);
     const s = await teacherSession(env, t, id);
     if (!s) return fail("That class was not found among your classes.", 404);
+    if (mt![2] === "/absent") return method === "POST" ? await markAbsent(request, env, s) : fail("Not found.", 404);
     if (mt![2]) { if (!t.isAdmin) return fail("Transcript drafting is for the admin only.", 403); return method === "POST" ? await draftFromTranscript(request, env, s) : fail("Not found.", 404); }
     if (method === "GET") return await getLog(env, s);
     if (method === "POST") return await saveLog(request, env, t, s);
@@ -47,6 +48,21 @@ export async function handleClassLog(request: Request, env: Env): Promise<Respon
     console.error("Class log error", error);
     return fail("Something went wrong. Please try again.", 500);
   }
+}
+
+// The student did not come: mark every student of the class a no-show (no glimpse is then needed), or undo it.
+// The admin can change a no-show to Cancelled in Admin -> Classes (for example after the parent's message).
+async function markAbsent(request: Request, env: Env, s: Row) {
+  if (Date.parse(String(s.startAt)) > Date.now()) return fail("You can mark the student absent once the class has started.");
+  const b = await request.json<Row>().catch(() => ({} as Row)), undo = b.absent === false;
+  const ids = (await env.DB.prepare("SELECT user_id AS id FROM calendar_students WHERE calendar_id = ?").bind(s.calendarId).all<{ id: number }>()).results.map((r) => r.id);
+  if (!ids.length) return fail("No student is linked to this class.");
+  for (const id of ids) {
+    if (undo) await env.DB.prepare("DELETE FROM class_attendance WHERE session_id = ? AND user_id = ? AND mark = 'no_show'").bind(s.id, id).run();
+    else await env.DB.prepare(`INSERT INTO class_attendance (session_id, user_id, mark, auto) VALUES (?1, ?2, 'no_show', 0)
+      ON CONFLICT (session_id, user_id) DO UPDATE SET mark = 'no_show', auto = 0, marked_at = datetime('now')`).bind(s.id, id).run();
+  }
+  return json({ ok: true });
 }
 
 async function getLog(env: Env, s: Row) {
@@ -69,7 +85,8 @@ async function getLog(env: Env, s: Row) {
     c.skills.push({ id: r.id, title: r.title, unit: r.unit, subtopic: r.subtopic });
   }
   const { calendarId: _c, ...session } = s;
-  return json({ session, log: log ? shapeLog(log, true) : null, courses, kinds: LOG_KINDS, quizzes: quizzes.results, ai: await teacherAnalysis(env, Number(s.id)) });
+  const absent = !!(await db.prepare("SELECT 1 AS x FROM class_attendance WHERE session_id = ? AND mark = 'no_show' LIMIT 1").bind(s.id).first());
+  return json({ session: { ...session, absent }, log: log ? shapeLog(log, true) : null, courses, kinds: LOG_KINDS, quizzes: quizzes.results, ai: await teacherAnalysis(env, Number(s.id)) });
 }
 
 export function shapeLog(l: Row, teacher: boolean) {

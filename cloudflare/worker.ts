@@ -8,6 +8,8 @@ import { homeworkReminders } from "./notifications";
 import { classReminders, adminDailySummary, handlePush } from "./reminders";
 import { handleClassPrep } from "./class-prep";
 import { handleChat } from "./chat";
+import { handleBugs } from "./bugs";
+import { autoNoShows } from "./attendance";
 import { handleLibrary } from "./library";
 import { handlePlatform } from "./platform";
 import { handlePractice } from "./practice";
@@ -81,7 +83,8 @@ export default {
   async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     // Every 5 minutes: upcoming-class reminders (cloudflare/reminders.ts). The daily run does the rest.
     if (event.cron === "*/5 * * * *") { ctx.waitUntil(classReminders(env).catch((e) => console.error("Class reminders failed", e)));
-      ctx.waitUntil(classAiQueue(env).catch((e) => console.error("Class AI queue failed", e))); return; }
+      ctx.waitUntil(classAiQueue(env).catch((e) => console.error("Class AI queue failed", e)));
+      ctx.waitUntil(autoNoShows(env).catch((e) => console.error("Auto no-shows failed", e))); return; }
     ctx.waitUntil(adminDailySummary(env).catch((e) => console.error("Admin summary failed", e)));
     ctx.waitUntil(homeworkReminders(env.DB).catch((e) => console.error("Homework reminders failed", e)));
     ctx.waitUntil(lowBalanceAlerts(env).catch((e) => console.error("Low balance alerts failed", e)));
@@ -129,6 +132,8 @@ export default {
     if(prep)return prep;
     const lib=await handleLibrary(request,env);
     if(lib)return lib;
+    const bugs=await handleBugs(request,env);
+    if(bugs)return bugs;
     const chat=await handleChat(request,env);
     if(chat)return chat;
     const classlog=await handleClassLog(request,env);

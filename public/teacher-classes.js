@@ -408,7 +408,7 @@ async function viewClasses() {
     const past = c.status !== "upcoming";
     const b = (mark, label, cls, tip) => `<button class="btn small ${c.mark === mark ? "" : "secondary"} ${cls || ""}" type="button"${tip ? ` title="${tip}"` : ""} data-mark="${mark}" data-sess="${c.id}" data-uid="${c.studentId}" aria-pressed="${c.mark === mark}">${label}</button>`;
     if (c.hidden) return `<button class="btn small secondary" type="button" data-hide="${c.id}" data-on="0">Show again</button>`;
-    return `<div class="actions" style="margin:0">${past ? b("present", "Present") + b("no_show", "No-show", "", "Did not join and did not tell you 24 hours before") : ""}${b("cancelled", "Cancelled")}${c.mark ? b("", "Clear") : ""}<button class="btn small danger" type="button" data-hide="${c.id}" data-on="1" title="Created by mistake: remove it from every student's dashboard">Hide</button></div>`;
+    return `<div class="actions" style="margin:0">${c.mark === "no_show" && c.autoMark ? '<span class="chip warn" title="The teacher waited 14 minutes on the class board and the student did not join. Change it to Cancelled if the parent informed you.">Auto no-show</span>' : ""}${past ? b("present", "Present") + b("no_show", "No-show", "", "Did not join and did not tell you 24 hours before") : ""}${b("cancelled", "Cancelled")}${c.mark ? b("", "Clear") : ""}<button class="btn small danger" type="button" data-hide="${c.id}" data-on="1" title="Created by mistake: remove it from every student's dashboard">Hide</button></div>`;
   };
 
   $("#view").innerHTML = `<h1>Classes</h1>

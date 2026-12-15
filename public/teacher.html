@@ -20,6 +20,7 @@
 <script src="/teacher-payments.js"></script>
 <script src="/teacher-reviews.js"></script>
 <script src="/teacher-classai.js"></script>
+<script src="/teacher-bugs.js"></script>
 <script src="/teacher-trials.js"></script>
 <script src="/teacher-viewas.js"></script>
 <script src="/teacher-teachers.js"></script><script src="/teacher-reports.js"></script>
@@ -37,7 +38,7 @@ const ADMIN_TABS = [
   { id: "classes", icon: "📅", label: "Classes", group: "Classes and teaching", note: "Calendar sync, attendance, requests" },
   { id: "availability", icon: "🗓️", label: "Availability", group: "Classes and teaching", note: "Teachers' free times, in any time zone" },
   { id: "courses", icon: "📚", label: "Courses", group: "Classes and teaching", note: "Units, lessons, objectives, student progress" },
-  { id: "plans", icon: "🧭", label: "Lesson plans", group: "Classes and teaching", note: "Teaching timelines; teachers' delete requests" },
+  { id: "plans", icon: "🧭", label: "Student Learning Plans", group: "Classes and teaching", note: "Teaching timelines; teachers' delete requests" },
   { id: "classai", icon: "🎙️", label: "Class AI", group: "Classes and teaching", note: "Recorded classes: AI summaries, talk time, possible violations" },
   { id: "marking", icon: "✍️", label: "Homework to mark", group: "Classes and teaching", note: "Submissions waiting for marks" },
   { id: "bank", icon: "🗃️", label: "Question bank", group: "Classes and teaching", note: "Questions, tags, flags" },
@@ -46,6 +47,7 @@ const ADMIN_TABS = [
   { id: "reports", icon: "📊", label: "Reports", group: "Money", note: "Monthly summary, attendance, teacher payouts" },
   { id: "news", icon: "📣", label: "Announcements", group: "Messages", note: "What's new for students and parents" },
   { id: "reviews", icon: "⭐", label: "Reviews", group: "Messages", note: "Parent feedback and homepage reviews" },
+  { id: "bugs", icon: "🐞", label: "Bug tracker", group: "System", note: "Reported problems, status, after-class feedback" },
   { id: "health", icon: "🩺", label: "System health", group: "System", note: "Site speed, database and storage use vs free limits" },
 ];
 function viewAdminHome(badge) {
@@ -103,6 +105,7 @@ async function render() {
   else if (tab === "reports") await viewReports();
   else if (tab === "news") await viewAnnouncements();
   else if (tab === "health") await viewHealth();
+  else if (tab === "bugs") await viewBugs();
   else await viewMarking();
 }
 async function guarded(button, fn) {
@@ -162,7 +165,7 @@ async function viewHealth() {
   $("#htidy").onclick = async () => { const b = $("#htidy"); b.disabled = true; markSeen("tidy-db");
     try { const r = await api("/api/admin/health/tidy", { json: {} }); $("#htidyout").innerHTML = `<p class="muted" style="margin:.4rem 0 0">Done in ${r.ms} ms.</p>`; } catch (e) { toast(e.message, true); } b.disabled = false; };
   $("#hspeed").onclick = async () => {
-    const out = $("#hspeedout"), pages = [["Students", "/api/admin/students"], ["Lesson plans", "/api/teach/plans"], ["Availability", "/api/admin/availability"], ["Homework to mark", "/api/admin/submissions"], ["Trial requests", "/api/admin/trials?count=1"], ["Chat", "/api/chat/threads"]];
+    const out = $("#hspeedout"), pages = [["Students", "/api/admin/students"], ["Student Learning Plans", "/api/teach/plans"], ["Availability", "/api/admin/availability"], ["Homework to mark", "/api/admin/submissions"], ["Trial requests", "/api/admin/trials?count=1"], ["Chat", "/api/chat/threads"]];
     out.innerHTML = '<p class="muted">Timing…</p>'; const rows = [];
     for (const [label, path] of pages) { const s = performance.now(); let okk = true; try { await api(path); } catch (e) { okk = e.status !== 404 && e.status < 500; } rows.push([label, performance.now() - s, okk]); }
     out.innerHTML = `<table style="width:100%;margin-top:.5rem">${rows.map(([l, t, okk]) => `<tr><td>${l}</td><td style="text-align:right">${okk ? ms(t, 600, 1500) : '<span style="color:#e5484d">error</span>'}</td></tr>`).join("")}</table><small class="muted">Under 600 ms feels instant; over 1.5 s feels slow.</small>`;
@@ -227,7 +230,7 @@ async function viewStudents() {
     <div class="actions"><button class="btn" type="submit">Add student</button></div></form></div>
   <div class="card tablewrap">${students.length ? `<table><thead><tr><th>Name</th><th>Username</th><th>Courses</th><th>Last login</th><th>Actions</th></tr></thead><tbody>
   ${students.map((s) => `<tr><td>${esc(s.displayName)} ${s.active ? "" : '<span class="chip bad">Switched off</span>'}</td><td>${esc(s.username)}</td><td>${s.courseCount}</td><td>${esc(formatDate(s.lastLoginAt)) || '<span class="muted">never</span>'}</td>
-  <td><div class="actions" style="margin:0"><a class="btn small" href="/teach?as=admin#/students/${s.id}" title="Goal, lesson plan, homework, quizzes, reports">Student page</a><button class="btn secondary small" data-prog="${s.id}">Progress</button><button class="btn secondary small" data-sedit="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}">Edit</button><button class="btn secondary small" data-reset="${s.id}" data-name="${esc(s.displayName)}">Reset password</button><button class="btn small" data-share="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}" title="New temporary passwords for the student and their parent, as a message to send on WhatsApp">Share logins</button>
+  <td><div class="actions" style="margin:0"><a class="btn small" href="/teach?as=admin#/students/${s.id}" title="Goal, learning plan, homework, quizzes, reports">Student page</a><button class="btn secondary small" data-prog="${s.id}">Progress</button><button class="btn secondary small" data-sedit="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}">Edit</button><button class="btn secondary small" data-reset="${s.id}" data-name="${esc(s.displayName)}">Reset password</button><button class="btn small" data-share="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}" title="New temporary passwords for the student and their parent, as a message to send on WhatsApp">Share logins</button>
   <button class="btn ${s.active ? "danger" : "secondary"} small" data-active="${s.id}" data-on="${s.active ? 0 : 1}">${s.active ? "Switch off" : "Switch on"}</button></div></td></tr>`).join("")}</tbody></table>` : '<p class="muted">No students yet. Add your first student above.</p>'}</div><div id="progress"></div>`;
   $("#addstu").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
     const password = $("#s-pass").value;
@@ -287,7 +290,7 @@ async function viewStudents() {
 }
 
 
-// ---------- Lesson plans (admin): all plans, edit/delete any, approve teachers' delete requests ----------
+// ---------- Student Learning Plans (admin): all plans, edit/delete any, approve teachers' delete requests ----------
 // The plan editor and import live on the teaching page (/teach#/plans/...), so there is one editor for everyone.
 async function viewCoursePlans() {
   const T = await apiCached("/api/teach/plans"), course = new Map(T.courses.map((c) => [c.id, c.title]));
@@ -296,13 +299,13 @@ async function viewCoursePlans() {
   const row = (x) => `<tr><td><strong>${esc(x.name)}</strong>${x.deleteRequestedAt ? ' <span class="badge">Delete requested</span>' : ""}</td><td>${esc(course.get(x.courseId) || "?")}</td>
     <td>${esc(x.author || "—")}</td><td>${x.units.length} units${x.extras.length ? ` + ${x.extras.length}` : ""} · ${weeks(x)} wk</td><td>${x.usedBy || 0}</td><td>${esc(String(x.updatedAt || "").slice(0, 10))}</td>
     <td style="white-space:nowrap"><button class="btn secondary small" type="button" data-pview="${x.id}">View</button> <button class="btn secondary small" type="button" data-ppage="${x.id}" title="Plan page to share with parents">📄 Plan page</button> <a class="btn secondary small" href="/teach?as=admin#/plans/${x.id}">Edit</a> <button class="btn secondary small" type="button" data-pdel="${x.id}">Delete</button></td></tr>`;
-  $("#view").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Lesson plans</h1><span class="row" style="gap:.5rem"><a class="btn secondary small" href="/teach?as=admin#/plans/import">⬆ Import plan</a><a class="btn small" href="/teach?as=admin#/plans/new">＋ New plan</a></span></div>
+  $("#view").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Student Learning Plans</h1><span class="row" style="gap:.5rem"><a class="btn secondary small" href="/teach?as=admin#/plans/import">⬆ Import plan</a><a class="btn small" href="/teach?as=admin#/plans/new">＋ New plan</a></span></div>
     <p class="muted">Teaching timelines for a course (units in order, weeks for each). Teachers add and change their own; deleting a plan that students use needs your approval. Students' own plans never change when a plan is deleted.</p>
     ${reqs.length ? `<div class="card"><h2 style="margin-top:0">Delete requests (${reqs.length})</h2>${reqs.map((x) => `<div class="row" style="gap:.6rem;flex-wrap:wrap;margin:.4rem 0">
       <span style="flex:1 1 260px"><strong>${esc(x.name)}</strong> <span class="muted">· ${esc(course.get(x.courseId) || "")} · by ${esc(x.deleteRequestedBy || "a teacher")} · used by ${x.usedBy} student(s)${x.deleteReason ? " · “" + esc(x.deleteReason) + "”" : ""}</span></span>
       <button class="btn small" type="button" data-pdel="${x.id}">Approve delete</button><button class="btn secondary small" type="button" data-pkeep="${x.id}">Keep plan</button></div>`).join("")}</div>` : ""}
     ${T.plans.length ? `<div class="card"><div class="tablewrap"><table style="width:100%"><thead><tr><th>Plan</th><th>Course</th><th>Author</th><th>Length</th><th>Students</th><th>Updated</th><th></th></tr></thead><tbody>${T.plans.map(row).join("")}</tbody></table></div></div>`
-      : '<div class="card empty"><h3>No lesson plans yet</h3><p>Use ＋ New plan, or import one made with ChatGPT.</p></div>'}`;
+      : '<div class="card empty"><h3>No learning plans yet</h3><p>Use ＋ New plan, or import one made with ChatGPT.</p></div>'}`;
   const done = () => { BADGES.at = 0; render(); };
   document.querySelectorAll("[data-ppage]").forEach((b) => b.addEventListener("click", async () => { const w = window.open("", "_blank");
     try { const r = await api(`/api/teach/plans/${b.dataset.ppage}/share`, { json: {} }); w.location = "/plan?t=" + r.token; } catch (e) { w.close(); toast(e.message, true); } }));

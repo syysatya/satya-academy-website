@@ -52,6 +52,27 @@ function randomPassword() {
   return out;
 }
 function formatDate(value) { return value ? String(value).slice(0, 10) : ""; }
+// "Report a problem": anyone logged in sends a bug to Admin -> Bug tracker (cloudflare/bugs.ts).
+function reportBug() {
+  let d = document.getElementById("bugdlg");
+  if (!d) {
+    d = document.createElement("dialog"); d.id = "bugdlg"; d.style.cssText = "width:min(520px,94vw);border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit";
+    d.innerHTML = `<form method="dialog" id="bugform"><h3 style="margin-top:0">🐞 Report a problem</h3>
+      <label>What went wrong?<input name="title" maxlength="160" required placeholder="e.g. Homework page does not open"></label>
+      <label>Details <span class="muted">(what you did, what you expected)</span><textarea name="details" rows="4" maxlength="4000"></textarea></label>
+      <label>How bad is it?<select name="severity"><option value="low">Small (looks odd)</option><option value="medium" selected>Medium (annoying)</option><option value="high">High (can't do something)</option><option value="critical">Critical (class or page broken)</option></select></label>
+      <div class="actions"><button class="btn" type="submit" value="send">Send</button><button class="btn secondary" type="button" data-x>Cancel</button></div></form>`;
+    document.body.appendChild(d);
+    d.querySelector("[data-x]").onclick = () => d.close();
+    d.querySelector("form").addEventListener("submit", async (e) => {
+      e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector("[type=submit]"); b.disabled = true;
+      try { await api("/api/bugs", { json: { title: f.get("title"), details: f.get("details"), severity: f.get("severity"), page: location.pathname + location.hash } });
+        d.close(); e.target.reset(); toast("Thank you! The problem was sent to the admin."); }
+      catch (err) { toast(err.message, true); } finally { b.disabled = false; }
+    });
+  }
+  d.showModal();
+}
 async function logout() { try { await api("/api/auth/logout", { json: {} }); } catch (e) { /* ignore */ } location.href = "/login"; }
 // Loads the logged-in user or sends the visitor to the login page.
 async function requireUser(role) {
@@ -134,8 +155,8 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll(".
 // Add or edit a note here; it is matched by the menu item's visible label.
 const NAV_HELP = {
   "Dashboard": "Your home page: today's classes, things waiting for you and quick links.",
-  "Students": "All students. Click a name to see classes, homework, quizzes, the goal and the lesson plan.",
-  "My students": "Your students. Open one to set their goal and lesson plan, give homework and see progress.",
+  "Students": "All students. Click a name to see classes, homework, quizzes, the goal and the learning plan.",
+  "My students": "Your students. Open one to set their goal and learning plan, give homework and see progress.",
   "Teachers": "Teacher accounts: add a teacher, set pay per class and assign students.",
   "Trial requests": "Free-trial requests from the website form. Contact the family, then mark each one done.",
   "Classes": "Upcoming and past classes from Google Calendar. Click Join to start a class; past classes show attendance.",
@@ -151,12 +172,12 @@ const NAV_HELP = {
   "Reviews": "Parent feedback and reviews collected from the website.",
   "Glimpse": "Class logs. After each class, tick what kind of class it was, the topics, a short summary and homework.",
   "Class requests": "Reschedule, cancel and make-up requests from students and parents. Approve or decline them.",
-  "Lesson plans": "Saved plans for a course (units in order, weeks each). Use one to set a student's goal.",
+  "Student Learning Plans": "Saved plans for a course (units in order, weeks each). Use one to set a student's goal.",
   "Earnings": "Your completed classes this month and what they pay.",
   "Assign": "Give homework, a quiz, a unit test or a mid-term to a student.",
   "Quiz builder": "Pick topics, difficulty and number of questions to make a quiz; save it to finish later.",
   "Homework": "Your homework: open it, do it on the page or upload your work, and see marks and feedback.",
-  "My lesson plan": "Your lesson plan: lessons done, what's next and your strong and weak areas.",
+  "My Learning Plan": "Your learning plan: lessons done, what's next and your strong and weak areas.",
   "Math Tools": "Free interactive tools to explore and play with math: graphs, slope fields and more.",
   "My profile": "Your name, time zone and password.",
 };
@@ -176,7 +197,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.q
 // ---------- "New" dots ----------
 // A small dot beside a new feature. It goes away when the user opens the feature (markSeen), or 30 days after the
 // date below. To mark a new feature: add "<key>": "YYYY-MM-DD" here, then put newDot("<key>") next to its name.
-const NEW_FEATURES = { payments: "2026-12-15", "parent-packages": "2026-12-15", "admin-availability": "2026-12-15", "tidy-db": "2026-12-15" };
+const NEW_FEATURES = { bugs: "2026-12-16", payments: "2026-12-15", "parent-packages": "2026-12-15", "admin-availability": "2026-12-15", "tidy-db": "2026-12-15" };
 function seenNew(key) { try { return localStorage.getItem("seen_" + key) === "1"; } catch { return false; } }
 function markSeen(key) { try { localStorage.setItem("seen_" + key, "1"); } catch { /* storage off: dot stays until it expires */ } document.querySelectorAll(`.new-dot[data-new="${key}"]`).forEach((d) => d.remove()); }
 function newDot(key) {

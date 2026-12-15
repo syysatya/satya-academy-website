@@ -136,7 +136,7 @@ async function teacherClasses(env: Env, t: Teacher) {
   // Glimpses are asked for only from the start date, and only in calendars that need them.
   const start = (await env.DB.prepare("SELECT value FROM app_settings WHERE key = 'glimpse_start'").first<{ value: string }>())?.value || "";
   const classes = results.map((r) => {
-    const status = r.gcal === "cancelled" ? "cancelled" : String(r.endAt) <= nowIso ? (r.mark === "no_show" ? "no_show" : "completed")
+    const status = r.gcal === "cancelled" || r.mark === "cancelled" ? "cancelled" : String(r.endAt) <= nowIso ? (r.mark === "no_show" ? "no_show" : "completed")
       : String(r.startAt) <= nowIso ? "live" : "upcoming";
     return { id: r.id, title: r.title, startAt: r.startAt, endAt: r.endAt, status, calendar: r.calendar, students: r.students || "", studentTz: r.studentTz || "",
       classNo: r.gcal === "cancelled" ? null : r.classNo, hasBoard: r.hasBoard === 1, hasLog: r.hasLog === 1,
