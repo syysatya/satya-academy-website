@@ -41,7 +41,7 @@
   const invoices = `<div class="sectionhead"><h2>Invoices</h2></div><div class="card hwlist">${I.invoices.length ? I.invoices.map((i) => `<div class="item"><div class="info"><strong>${esc(month(i.month))}</strong><div class="muted">${esc(i.studentName)} · ${esc(i.number)}</div></div>
       <b>${esc(fmt(i.total, i.currency))}</b>${i.status === "paid" ? '<span class="chip ok">Paid</span>' : '<span class="chip warn">Due</span>'}
       <a class="btn small secondary" href="/invoice?id=${i.id}">View</a>${i.status === "sent" && PM.canPayOnline ? `<button class="btn small" type="button" data-payinv="${i.id}">Pay online</button>` : ""}</div>`).join("") : '<p class="muted" style="margin:0">No invoices yet.</p>'}</div>`
-    + (PM.balances.length || PM.quotes.length || PM.receipts.length ? `<div class="sectionhead"><h2>Classes and payments</h2></div>
+    + (PM.balances.length || PM.quotes.length || PM.receipts.length ? `<div class="sectionhead"><h2>Classes and payments${newDot("parent-packages")}</h2></div>
       ${PM.balances.map((b) => `<div class="card"><p class="eyebrow">${esc(b.name.toUpperCase())} · CLASS BALANCE</p><strong style="font-size:1.4rem">${b.remaining} class${b.remaining === 1 ? "" : "es"} left</strong>
         <div class="muted">${b.purchased} bought · ${b.used} used${b.nextExpiry ? " · use by " + esc(day(b.nextExpiry)) : ""}${b.unpaid ? ` · <span style="color:var(--bad)">${b.unpaid} taken beyond the balance</span>` : ""}</div>
         <div class="bar" style="margin:.5rem 0 0"><span style="width:${pct(b.used, Math.max(b.purchased, b.used))}%"></span></div>
@@ -56,6 +56,7 @@
       ${K.children.length > 1 ? `<div class="row" style="gap:.5rem;margin-bottom:1rem">${K.children.map((c) => `<button class="btn small ${c.id === cur ? "" : "secondary"}" type="button" data-kid="${c.id}">${esc(c.name)}</button>`).join("")}</div>` : ""}
       <div id="kid">${cur ? '<p class="muted">Loading…</p>' : ""}</div>${invoices}`;
     document.querySelectorAll("[data-kid]").forEach((b) => b.onclick = () => { cur = Number(b.dataset.kid); show(); });
+    setTimeout(() => { try { localStorage.setItem("seen_parent-packages", "1"); } catch { /* ignore */ } }, 0); // dot shows on this visit only
     document.querySelectorAll("[data-buy]").forEach((b) => b.onclick = async () => { b.disabled = true;
       try { const r = await api("/api/parent/packages/buy", { json: { userId: Number(b.dataset.buy), packageId: Number(b.dataset.pkg) } }); location.href = r.link; } catch (e) { b.disabled = false; toast(e.message, true); } });
     document.querySelectorAll("[data-payinv]").forEach((b) => b.onclick = async () => { b.disabled = true;

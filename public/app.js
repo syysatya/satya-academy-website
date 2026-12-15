@@ -172,3 +172,14 @@ document.addEventListener("DOMContentLoaded", () => { addNavHelp(); new Mutation
 // Dropdown menus (<details class="navdrop">, e.g. "More"): close on a click outside or Escape.
 document.addEventListener("click", (e) => { document.querySelectorAll("details.navdrop[open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; }); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll("details.navdrop[open]").forEach((d) => { d.open = false; }); });
+
+// ---------- "New" dots ----------
+// A small dot beside a new feature. It goes away when the user opens the feature (markSeen), or 30 days after the
+// date below. To mark a new feature: add "<key>": "YYYY-MM-DD" here, then put newDot("<key>") next to its name.
+const NEW_FEATURES = { payments: "2026-12-15", "parent-packages": "2026-12-15" };
+function seenNew(key) { try { return localStorage.getItem("seen_" + key) === "1"; } catch { return false; } }
+function markSeen(key) { try { localStorage.setItem("seen_" + key, "1"); } catch { /* storage off: dot stays until it expires */ } document.querySelectorAll(`.new-dot[data-new="${key}"]`).forEach((d) => d.remove()); }
+function newDot(key) {
+  const d = NEW_FEATURES[key]; if (!d || seenNew(key) || Date.now() > Date.parse(d + "T00:00") + 30 * 86400000) return "";
+  return `<span class="new-dot" data-new="${key}" title="New" aria-label="New"></span>`;
+}
