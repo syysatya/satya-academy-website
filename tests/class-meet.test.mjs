@@ -19,7 +19,7 @@ test("meetLink keeps only video-call links", () => {
   assert.equal(meetLink(undefined), "");
 });
 
-test("sync stores the link; students get it only for classes within a day", async () => {
+test("sync stores the link; students never get it (Meet is a teacher-unlocked backup on the board), Join opens within a day", async () => {
   const DB = makeD1();
   DB.raw.exec(`INSERT INTO users (id, username, display_name, role, password_hash, password_salt) VALUES (2, 'asha', 'Asha', 'student', 'x', 'y');
     INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('${sha(STU)}', 2, datetime('now', '+1 day'));
@@ -38,6 +38,9 @@ test("sync stores the link; students get it only for classes within a day", asyn
   assert.equal(res.status, 200, JSON.stringify(await res.clone().json()));
   const st = await handleClasses(new Request("https://satyaacademy.org/api/student/classes", { headers: { Cookie: `sa_session=${STU}` } }), env);
   const { classes } = await st.json();
-  assert.equal(classes.find((c) => c.title === "Soon").meetUrl, "https://meet.google.com/aaa-bbbb-ccc");
-  assert.equal(classes.find((c) => c.title === "Later").meetUrl, undefined);
+  assert.equal(classes.find((c) => c.title === "Soon").meetUrl, undefined);
+  assert.equal(classes.find((c) => c.title === "Soon").joinable, true);
+  assert.equal(classes.find((c) => c.title === "Later").joinable, undefined);
+  const stored = DB.raw.prepare("SELECT meet_url FROM class_sessions WHERE event_id = 'a'").get();
+  assert.equal(stored.meet_url, "https://meet.google.com/aaa-bbbb-ccc");
 });

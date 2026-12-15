@@ -688,8 +688,7 @@ function passwordView() {
 // ---------- Home ----------
 function card(c) {
   const now = Date.now(), s = Date.parse(c.startAt), e = Date.parse(c.endAt);
-  const canJoin = c.meetUrl && now >= s - JOIN_EARLY && now < e;
-  const prev = S.classes.filter((x) => x.calendar === c.calendar && x.status === "completed" && Date.parse(x.startAt) < s).pop();
+    const prev = S.classes.filter((x) => x.calendar === c.calendar && x.status === "completed" && Date.parse(x.startAt) < s).pop();
   return `<article class="tc-card ${c.status === "live" ? "live" : ""}">
     <div><p class="tc-time">${tm(c.startAt)}</p><div class="tc-sub">${dt(c.startAt)} · ${c.status === "live" ? "Happening now" : "Upcoming"}${c.classNo ? " · Class " + c.classNo : ""}${c.classNo && c.classNo % 10 === 0 ? ' <span class="chip warn">PTM due</span>' : ""}</div></div>
     <div class="tc-who"><div class="tc-av" aria-hidden="true">${esc(initials(c.students))}</div><div><strong>${esc(c.students || "No student linked")}</strong><div class="tc-sub" style="font-weight:500">${esc(c.calendar)}</div></div></div>
@@ -697,8 +696,7 @@ function card(c) {
       ${prev ? `<span class="muted" style="font-size:.85rem">Last class ${dt(prev.startAt)}</span>${prev.hasBoard ? `<a class="btn secondary small" href="/class-board?c=${prev.id}" target="_blank" rel="noopener">Last board ↗</a>` : ""}` : '<span class="muted" style="font-size:.85rem">First class in the last 30 days</span>'}
     </div></div>
     <div class="tc-sec"><h3>Teach</h3><div class="row">
-      ${c.meetUrl ? `<a class="btn small" href="${esc(c.meetUrl)}" target="_blank" rel="noopener noreferrer" ${canJoin ? "" : 'aria-disabled="true" title="Opens 15 minutes before class"'}>Join class ↗</a>` : '<span class="muted" style="font-size:.85rem">No Meet link in the calendar</span>'}
-      <a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Class board ↗</a>
+      <a class="btn small" href="/class-board?c=${c.id}" target="_blank" rel="noopener" title="Opens the class board (video, audio and board). Google Meet is a locked backup inside it.">Join class ↗</a>
       <button class="btn secondary small" type="button" onclick="shareClass(${c.id})" title="Copy the class details (student's time zone) for WhatsApp">📋 Share</button>
     </div></div>
     <div class="tc-sec"><h3>Wrap up</h3><div class="row">${c.status === "live" ? `<a class="btn secondary small" href="#/glimpse/${c.id}">＋ Add glimpse</a>` : '<span class="muted" style="font-size:.85rem">Write the glimpse after class</span>'}</div></div>
@@ -754,8 +752,14 @@ function demoCards() {
       <div class="tc-who"><div class="tc-av" aria-hidden="true">${esc(initials(d.studentName))}</div><div><strong>${esc(d.studentName)}</strong><div class="tc-sub" style="font-weight:500">${esc(d.subject)} · ${esc(d.grade)}${d.curriculum ? " · " + esc(d.curriculum) : ""}</div></div></div>
       ${d.notes ? `<div class="tc-sec"><h3>Parent's note</h3><div class="pre" style="font-size:.88rem">${esc(d.notes)}</div></div>` : ""}
       <div class="tc-sec"><h3>Teach</h3><div class="row">${d.meetUrl ? `<a class="btn small" href="${esc(d.meetUrl)}" target="_blank" rel="noopener noreferrer" ${canJoin ? "" : 'aria-disabled="true" title="Opens 15 minutes before class"'}>Join demo ↗</a>` : '<span class="muted" style="font-size:.85rem">Meet link not added yet</span>'}
-        <a class="btn secondary small" href="/class-board?c=${DEMO_BOARD + d.id}" target="_blank" rel="noopener">Class board ↗</a></div></div>
+        <a class="btn secondary small" href="/class-board?c=${DEMO_BOARD + d.id}" target="_blank" rel="noopener">Class board ↗</a>
+        ${d.boardKey ? `<button class="btn secondary small" type="button" title="A class board link the student opens without logging in" onclick="copyDemoLink(${d.id}, '${d.boardKey}')">🔗 Copy student link</button>` : ""}</div></div>
       <div class="tc-sec"><h3>Wrap up</h3><div class="row"><a class="btn secondary small" href="#/demos">Demo feedback</a></div></div></article>`; }).join("")}</div>`;
+}
+function copyDemoLink(id, key) {
+  const d = (S.demos || []).find((x) => x.id === id), url = `${location.origin}/class-board?c=${DEMO_BOARD + id}&k=${key}`;
+  const text = d ? `Hi! Here is the link for ${d.studentName}'s free demo class (${d.subject}) on ${dt(d.demoAt)} at ${tm(d.demoAt)}. No login needed, just open it a few minutes before class:\n${url}` : url;
+  navigator.clipboard.writeText(text).then(() => toast("Student link copied. Paste it in WhatsApp or email."), () => prompt("Copy this link:", url));
 }
 function demoStrip() {
   const n = (S.demos || []).filter(demoNeedsFeedback).length, up = (S.demos || []).filter((d) => d.demoAt && Date.parse(d.demoAt) > Date.now()).length;

@@ -19,6 +19,8 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .cb-grow{flex:1}
 .cb-dot{width:9px;height:9px;border-radius:50%;background:#c33;display:inline-block}
 .cb-dot.on{background:#1a8a3a}
+.cb-timer{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.cb-timer.soon{color:#b45309}
+.cb-endwarn{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:.6rem;align-items:center;background:#fdf0d9;color:#3a2600;border:1px solid #f5a524;border-radius:14px;padding:.6rem 1rem;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .cb-people{display:flex;gap:.3rem;flex-wrap:wrap}
 .cb-people span{font-size:.8rem;padding:.15rem .55rem;border-radius:999px;background:var(--surface2)}
 .cb-toggle[aria-pressed="true"]{background:var(--btn);color:#fff;border-color:transparent}
@@ -75,6 +77,11 @@ dialog.qdlg{width:min(620px,94vw);border:1px solid var(--line);border-radius:14p
 .chat-msg{font-size:.86rem;line-height:1.35;padding:.35rem .55rem;border-radius:10px;background:var(--surface2);max-width:92%;word-wrap:break-word;white-space:pre-wrap}
 .chat-msg.mine{align-self:flex-end;background:color-mix(in srgb,var(--btn) 22%,var(--surface2))}
 .chat-msg .who{display:block;font-size:.74rem;font-weight:700;opacity:.8}
+[data-nofiles]{display:none!important}
+.hostbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.hostbar button{width:38px;height:38px;border-radius:10px;border:0;background:#1f4fd1;color:#fff;cursor:pointer;font-size:1rem;display:grid;place-items:center}
+.hostbar button[aria-pressed=false]{background:#64748b}.hostbar .inv{width:auto;padding:0 12px;margin-left:auto;font-size:.85rem;font-weight:600}
+.ppl .pc{display:inline-flex;gap:2px}.ppl .pc button{border:0;background:none;cursor:pointer;font-size:.85rem;opacity:.95;padding:2px}.ppl .pc button.off{opacity:.35;text-decoration:line-through}
 .chat-form{display:flex;gap:.3rem;margin-top:.3rem}.chat-form input{flex:1;min-width:0}
 .ppl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.3rem}
 .ppl li{display:flex;align-items:center;gap:.4rem;font-size:.88rem;padding:.3rem .4rem;border-radius:8px;background:var(--surface2)}
@@ -91,12 +98,99 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
 .cb-exit[hidden]{display:none}
 .cb-calc iframe{flex:1;width:100%;border:0}
 .cb-calc .bar{display:flex;align-items:center;gap:.5rem;padding:.35rem .5rem .35rem .8rem;border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}
+
+/* ===== Satya Classroom layout (v2): navy theme, tools left, media pill on the board, icon rail right ===== */
+body.v2{background:#06152b;color:#eaf1fb;--line:#1d3a63;--surface:#0d2748;--surface2:#123057;--muted:#9db4d6;--ink:#eaf1fb}
+body.v2 .cb-head{background:#06152b;border:0;padding:.35rem .6rem;gap:.5rem;min-height:48px}
+body.v2 .cb-head h1{font-size:1rem;margin:0;color:#fff}body.v2 .cb-head .muted{color:#9db4d6}
+body.v2 .cb-head .btn.secondary{background:transparent;border-color:#1d3a63;color:#eaf1fb}
+body.v2 #pdfbtn,body.v2 #graphbtn,body.v2 #graphlink,body.v2 #calcbtn,body.v2 #sidebtn,body.v2 #fullbtn,body.v2 #people,body.v2 #tcontrols{display:none!important}
+body.v2 .cb-main{gap:10px;padding:0 0 10px 10px}
+body.v2 .cb-left{position:relative;border-radius:14px;overflow:hidden}
+body.v2 .cb-tabbar{background:#06152b;border:0}
+body.v2 #board .sb{border:0;border-radius:14px}
+body.v2 #board .sb-bar,body.v2 #anntools{display:none!important}
+.tbx{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(12,29,58,.3);color:#0c1d3a}
+.tbx>button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer;position:relative;font-size:1.05rem}
+.tbx>button:hover{background:#eef3fb}.tbx>button[aria-pressed=true]{background:#dce8fd;color:#0f47a1}
+.tbx>button:disabled{opacity:.3;cursor:not-allowed}
+.tbx hr{border:0;border-top:1px solid #dbe4f1;margin:3px 6px;width:28px}
+.tbx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tbx .sw{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(12,29,58,.35)}
+.tbx .more::after{content:"";position:absolute;right:4px;bottom:4px;border:3px solid transparent;border-right-color:#94a3b8;border-bottom-color:#94a3b8}
+.tbx-pop{position:absolute;left:54px;background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:6px;display:flex;gap:4px;flex-wrap:wrap;color:#0c1d3a;z-index:8}
+.tbx-pop[hidden]{display:none}.tbx-pop button{min-width:38px;height:38px;border-radius:9px;border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0 8px;color:inherit;font:inherit;font-size:.9rem}
+.tbx-pop button:hover{background:#eef3fb}.tbx-pop button[aria-pressed=true]{background:#dce8fd}
+.tbx-grip{height:16px;width:40px;border:0;background:none;cursor:grab;display:grid;place-items:center;color:#94a3b8;touch-action:none;padding:0}
+.tbx-grip:active{cursor:grabbing}.tbx-grip span{width:22px;height:4px;border-radius:2px;background:currentColor;box-shadow:0 -5px 0 currentColor;display:block;margin-top:5px}
+.tbx-min{height:22px!important;font-size:.8rem!important;color:#64748b!important}
+.tbx.mini>button:not([data-k=minmax]):not([aria-pressed=true]),.tbx.mini>hr{display:none}
+.tbx.right .tbx-pop{left:auto;right:54px}.tbx.right .tbx-tip{left:auto;right:50px}
+.tbx-tip{position:absolute;left:50px;white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.12s;z-index:9}
+.tbx>button:hover .tbx-tip{opacity:1}.tbx:has(.tbx-pop:not([hidden])) .tbx-tip{opacity:0!important}
+body.v2 .cb-side{background:#0d2748;border:0;border-radius:14px;color:#eaf1fb}
+body.v2 .cb-side .tab{color:#9db4d6}body.v2 .cb-side .tab[aria-selected=true]{color:#fff}
+body.v2 .chat-form input{background:#06152b;color:#eaf1fb;border-color:#1d3a63}
+.cb-pill{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:7;display:flex;gap:4px;background:rgba(13,39,72,.95);border-radius:999px;padding:5px;box-shadow:0 6px 20px rgba(6,21,43,.35)}
+.cb-pill .btn{border-radius:999px!important;background:transparent!important;color:#fff!important;border:0!important;min-width:40px;height:40px;font-size:1rem}
+.cb-pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cb-pill .btn:hover{background:rgba(255,255,255,.12)!important}
+.cb-pill #avmic[aria-pressed=false],.cb-pill #avcam[aria-pressed=false]{background:#e5484d!important}
+.cb-pill #avscreen[aria-pressed=true],.cb-pill #handbtn[aria-pressed=true]{background:#2f6fd6!important}
+.cb-pill[hidden]{display:none}
+.cb-rail{width:56px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-left:1px solid #1d3a63}
+.cb-rail button,.cb-rail a{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#9db4d6;background:none;border:0;cursor:pointer;font-size:1.15rem;position:relative;text-decoration:none}
+.cb-rail button:hover,.cb-rail a:hover,.cb-rail [aria-pressed=true]{background:#123057;color:#fff}
+.cb-rail .sp{flex:1}.cb-rail .leave{color:#ff8a8a}
+.cb-rail .rb{position:absolute;right:3px;top:3px;background:#e5484d;color:#fff;border-radius:999px;font-size:10px;min-width:16px;height:16px;display:grid;place-items:center}
+.cb-pop{position:fixed;z-index:50;background:#0d2748;border:1px solid #1d3a63;border-radius:12px;padding:6px;min-width:250px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px}
+.cb-pop[hidden]{display:none}
+.cb-pop .btn{justify-content:flex-start;text-align:left;width:100%;background:transparent!important;color:#eaf1fb!important;border:0!important;padding:.55rem .7rem}
+.cb-pop .btn:hover{background:#123057!important}.cb-pop .btn[aria-pressed=true]::after{content:"  ✓";color:#30a46c}
+.cb-pop h4{margin:.3rem .6rem;font-size:.75rem;letter-spacing:.04em;color:#9db4d6;text-transform:uppercase}
+body.v2 .cb-menu{background:#0d2748;border-color:#1d3a63;color:#eaf1fb}
+body.v2 .cb-menu button:hover{background:#123057}
+body.v2.lay-board .cb-side{display:none}
+body.v2.lay-gallery .cb-left{display:none}body.v2.lay-gallery .cb-side{flex:1;width:auto}body.v2.lay-gallery .av-tiles{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+body.v2 #back,body.v2 #title,body.v2 #when,body.v2 .cb-head>div:has(#title){display:none!important}
+.cb-brand{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap;color:#fff;padding-right:6px}.cb-brand b{color:#8bb8ff}
+body.v2 .cb-head #tabbar{flex:1;min-width:0;overflow-x:auto;padding:0;margin:0;background:none;border:0}
+body.v2 .cb-head .cb-grow{display:none}
+body.v2 #tabbar .ct{background:none;border:0;color:#9db4d6;border-radius:10px;padding:7px 12px}body.v2 #tabbar .ct[aria-selected=true]{background:#123057;color:#fff;font-weight:600}
+body.v2 #avjoin p{display:none}body.v2 #avstart{padding:.45rem 1rem;font-size:.9rem}
+body.v2 .cb-timer{color:#f5a524}
+
+body.v2 .cb-rail svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.v2 .cb-tabs,body.v2 #avjoin,body.v2 #board .sb-pageno{display:none!important}
+body.v2 .cb-side{background:none;padding:0;gap:10px;overflow:visible}
+body.v2 .av-tiles{grid-template-columns:1fr 1fr;gap:8px}
+body.v2 .av-tile{aspect-ratio:4/3;background:linear-gradient(135deg,#1b4a86,#0d2748)}
+body.v2 .av-tile .off{font-size:0}body.v2 .av-tile .off::before{content:attr(data-i);width:52px;height:52px;border-radius:50%;background:#2f6fd6;display:grid;place-items:center;font-size:18px;font-weight:700;color:#fff}
+body.v2 .av-tile .nm{background:rgba(6,21,43,.8);border-radius:8px;padding:2px 8px;font-size:12px}
+body.v2 .av-tile .nm::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#30a46c;margin-right:6px}
+body.v2 .av-tile.talk{outline:0;box-shadow:0 0 0 3px #30a46c}
+body.v2 .cb-pane{flex:1;min-height:0;background:#0d2748;border-radius:14px;display:flex;flex-direction:column}
+body.v2 .cb-pane::before{content:attr(data-h);display:block;padding:12px 14px;font-weight:700;border-bottom:1px solid #1d3a63}
+body.v2 .chat-list{flex:1;overflow:auto;padding:12px}
+.cb-zoom{position:absolute;right:12px;top:12px;z-index:6;display:flex;flex-direction:column;gap:6px}
+.cb-zoom button,.cb-pg button{border:0;cursor:pointer}
+.cb-zoom button{width:38px;height:38px;border-radius:50%;background:#fff;color:#0c1d3a;box-shadow:0 2px 10px rgba(12,29,58,.15);font-size:18px;display:grid;place-items:center}
+.cb-pg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;gap:6px;align-items:center;background:rgba(13,39,72,.92);color:#fff;border-radius:999px;padding:4px 8px;font-size:13px}
+.cb-pg button{width:26px;height:26px;border-radius:50%;background:none;color:#fff;font-size:15px}.cb-pg button:hover{background:rgba(255,255,255,.15)}
+.cb-view{position:fixed;inset:4vh 4vw;z-index:80;background:#06152b;border:1px solid #1d3a63;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
+.cb-view header{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;color:#fff}.cb-view iframe{flex:1;border:0;background:#fff}
+body.embedv .cb-rail,body.embedv .cb-pill,body.embedv .cb-side,body.embedv .cb-head .cb-brand,body.embedv #extbtn,body.embedv .cb-timer{display:none!important}
+body.v2 #board .sb-stage{--sb-desk:#ffffff}
+body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius:999px;padding:4px 8px;bottom:12px}
+body.v2 .cb-pnav .btn{background:none!important;border:0!important;color:#fff!important;width:26px;height:26px;min-width:0;padding:0;border-radius:50%!important}
+body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
 </style></head>
 <body>
 <header class="cb-head">
   <a class="btn secondary small" id="back" href="/portal#/classes">←</a>
   <div><h1 id="title">Class board</h1><div class="muted" id="when"></div></div>
   <span class="cb-dot" id="dot" title="Connection"></span><span class="muted" id="state">Connecting…</span>
+  <span class="cb-timer" id="cbtimer" aria-live="polite"></span><button class="btn secondary small" id="extbtn" type="button" hidden title="Add 5 minutes to this class">＋5 min</button>
   <div class="cb-people" id="people" aria-label="On the board now"></div>
   <span class="cb-grow"></span>
   <span id="tcontrols" hidden>
@@ -114,7 +208,7 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
   <a class="btn secondary small" id="graphlink" target="_blank" rel="noopener" title="Shared graphing calculator for this class">📈 Graph</a>
   <button class="btn secondary small cb-toggle" type="button" id="sidebtn" aria-pressed="true" title="Show or hide the video panel">🎥 Video</button>
   <button class="btn secondary small" type="button" id="fullbtn" title="Full screen: only the board and drawing tools (Esc to leave)">⛶ Full screen</button>
-  <a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Join class ↗</a>
+  <span id="meetbox" class="row" style="gap:.3rem" hidden><button class="btn secondary small" type="button" id="meetlock" hidden title="Google Meet backup. Unlock it if video/audio here stops working; students then see the link on their board.">🔒 Meet backup</button><a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Google Meet ↗</a></span>
 </header>
 <div class="cb-note" id="note" hidden></div>
 <button class="btn small cb-exit" type="button" id="fullexit" hidden title="Leave full screen (Esc)">✕ Exit full screen</button>
@@ -170,7 +264,13 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
     <button class="btn secondary small" type="button" id="soundbtn" title="Notification sounds">🔔</button></div>
   <div class="cb-pane" id="panechat"><div class="chat-list" id="chatlist" aria-live="polite"></div>
     <form class="chat-form" id="chatform" autocomplete="off"><input id="chatin" maxlength="500" placeholder="Type a message"><button class="btn small" type="submit" aria-label="Send">➤</button></form></div>
-  <div class="cb-pane" id="paneppl" hidden><ul class="ppl" id="ppl"></ul></div>
+  <div class="cb-pane" id="paneppl" hidden><div class="hostbar" id="hostbar" hidden>
+    <button type="button" data-host="mic" title="Mute all students">🔇</button>
+    <button type="button" data-host="cam" title="Turn off all students' cameras">📷</button>
+    <button type="button" data-perm="draw" title="Students can draw (press to turn off for everyone)">✏️</button>
+    <button type="button" data-perm="chat" title="Students can chat (press to turn off for everyone)">💬</button>
+    <button type="button" data-perm="files" title="Students can add pictures and files (press to turn off for everyone)">📎</button>
+    <button type="button" class="inv" id="invite" title="Copy the class board link to share">Invite people</button></div><ul class="ppl" id="ppl"></ul></div>
 </aside></div>
 <aside class="cb-calc" id="calc" hidden aria-label="Graphing calculator"><div class="bar" id="calcbar"><strong id="calctitle">Graph</strong><span class="muted" style="font-size:.8rem;flex:1">drag to move</span>
   <button class="btn small" type="button" id="insertgraph">Insert graph on board</button><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside>
@@ -180,7 +280,8 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
 <script src="/tools/lib/satya-board.js"></script>
 <script>
 const SID = Number(new URLSearchParams(location.search).get("c"));
-const SQ = (() => { const v = Number(new URLSearchParams(location.search).get("s")) || 0; return v ? "?s=" + v : ""; })(); // whose board, on a calendar with several students
+const SQ = (() => { const q = new URLSearchParams(location.search), o = new URLSearchParams(); // whose board (shared calendars); k = demo guest link
+  if (Number(q.get("s"))) o.set("s", q.get("s")); if (q.get("k")) o.set("k", q.get("k")); const t = o.toString(); return t ? "?" + t : ""; })();
 const B = { info: null, board: null, ws: null, ready: false, buf: [], meta: null, locked: false, follow: false, tries: 0, pingT: 0, me: null };
 function throttle(fn, ms) { let last = 0, timer = 0, args = null; return (...a) => { args = a; const now = Date.now(); if (now - last >= ms) { last = now; fn(...args); } else if (!timer) timer = setTimeout(() => { timer = 0; last = Date.now(); fn(...args); }, ms - (now - last)); }; }
 function sendMsg(m) { if (B.ws && B.ws.readyState === 1 && B.ready) B.ws.send(JSON.stringify(m)); }
@@ -200,7 +301,7 @@ async function start() {
   }
   $("#when").textContent = `${st.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · ${t(st)} – ${t(en)}`;
   if (B.info.teacher) { $("#back").href = (document.referrer && new URL(document.referrer).pathname === "/teacher") ? "/teacher" : "/teach"; $("#tcontrols").hidden = false; }
-  if (s.meetUrl && Date.now() < en.getTime()) { $("#meet").href = s.meetUrl; $("#meet").hidden = false; }
+
   const teacher = B.info.teacher;
   B.board = SatyaBoard.create($("#board"), {
     live: true, me: B.info.me.id, teacher, color: teacher ? "#1f4fd1" : "#1b1d24", paper: "grid",
@@ -239,7 +340,11 @@ async function start() {
 
 function applyAccess() {
   const me = B.me; if (!me) return;
-  const canDraw = me.writable && (me.teacher || !B.locked);
+  const P = B.perm || { block: { draw: [], chat: [], files: [] } };
+  const canDraw = me.writable && (me.teacher || (!B.locked && !P.block.draw.includes(me.id)));
+  const canChat = me.teacher || (!P.chatOff && !P.block.chat.includes(me.id)), canFiles = me.teacher || (!P.filesOff && !P.block.files.includes(me.id));
+  $("#chatin").disabled = !canChat; $("#chatin").placeholder = canChat ? "Type a message" : "Chat is turned off by the teacher";
+  document.querySelectorAll("#pdfbtn,#imgbtn,#insertimg").forEach((b) => b.toggleAttribute("data-nofiles", !canFiles)); B.canFiles = canFiles; hostBar();
   B.board.setReadOnly(!canDraw);
   $("#insertgraph").hidden = !canDraw || $("#calctitle").textContent !== "Graph";
   loadPrep();
@@ -359,6 +464,23 @@ function dragCalc() {
   });
 }
 
+// Google Meet backup: teachers always see it with a lock; students see it only once the teacher unlocks it.
+function meetState(m) {
+  const teacher = B.info && B.info.teacher, was = B.meetOpen; B.meetOpen = !!m.open;
+  if (!m.url && teacher) { $("#meetbox").hidden = true; return; }
+  $("#meetbox").hidden = !(teacher || (m.open && m.url));
+  $("#meetlock").hidden = !teacher;
+  $("#meetlock").textContent = m.open ? "🔓 Meet: students can see" : "🔒 Meet backup";
+  $("#meetlock").setAttribute("aria-pressed", m.open ? "true" : "false");
+  if (m.url) $("#meet").href = m.url;
+  $("#meet").hidden = !m.url;
+  if (!teacher && m.open && m.url && was === false) note("Your teacher opened the Google Meet backup. Press Google Meet ↗ to join there.");
+}
+$("#meetlock").addEventListener("click", () => {
+  const open = !B.meetOpen;
+  if (open && !confirm("Unlock Google Meet? Students on this board will see the Meet link straight away.")) return;
+  if (B.ws && B.ws.readyState === 1) B.ws.send(JSON.stringify({ t: "meet", open }));
+});
 function connect() {
   const ws = new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + `/api/classboard/${SID}/ws${SQ}`);
   B.ws = ws; B.ready = false; B.buf = [];
@@ -366,8 +488,9 @@ function connect() {
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     switch (m.t) {
-      case "init": TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; B.pagesN = m.pages; B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; break;
+      case "init": setEnd(m.endAt); TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; B.pagesN = m.pages; B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; break;
       case "strokes": B.buf.push(...m.strokes); break;
+      case "meet": meetState(m); break;
       case "ready":
         B.board.load(B.buf, B.meta.pages, B.meta.paper); B.buf = []; B.ready = true;
         $("#state").textContent = "Live"; applyAccess(); avAnnounce(); $("#annall").hidden = !B.me.teacher; ANN.layer = ""; drawTabs(true); sendMsg({ t: "qget" }); sendMsg({ t: "qsget" });
@@ -385,6 +508,11 @@ function connect() {
       case "repage": B.board.remote(m); B.pagesN = m.pages; break;
       case "add": case "del": case "pages": case "paper": case "live": case "laser": B.board.remote(m); if (m.t === "pages") { B.pagesN = m.pages; drawTabs(false); } break;
       case "lock": B.locked = m.on; applyAccess(); break;
+      case "perm": B.locked = m.locked; B.perm = m; applyAccess(); hostBar(); if (CH.people) drawPeople(CH.people); break;
+      case "hostav":
+        if (m.mic === false && AV.mic) { AV.mic = false; avToggles(); avAnnounce(); toast("The teacher muted your microphone. You can turn it back on."); }
+        if (m.cam === false && AV.cam) { AV.cam = false; avToggles(); avAnnounce(); toast("The teacher turned off your camera. You can turn it back on."); }
+        break;
       case "follow": B.follow = m.on; applyAccess(); if (m.on && m.view && !B.me.teacher) B.board.setView(m.view); break;
       case "view": if (B.follow && !B.me.teacher) B.board.setView(m.v); break;
       case "people": $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${p.hand ? "✋ " : ""}${esc(p.name)}</span>`).join(""); drawPeople(m.people); break;
@@ -392,6 +520,7 @@ function connect() {
       case "chat": CH.list.push(m.msg); if (CH.list.length > 200) CH.list.shift(); drawChat(); if (B.me && m.msg.by !== B.me.id) notify("chat", m.msg); break;
       case "hand": if (B.me && m.id === B.me.id) setHand(m.on, true); if (m.on && B.me && m.id !== B.me.id && B.me.teacher) notify("hand", m); break;
       case "error": toast(m.message, true); break;
+      case "endat": setEnd(m.endAt); toast(`⏱ Class extended — now ${m.ext} min longer`); break;
       case "av": avPeer(m); break;
       case "avgone": avGone(m.key); break;
     }
@@ -408,7 +537,7 @@ start();
 // ---------- Class video (Cloudflare Realtime): push my camera/mic, pull everyone else's ----------
 const NS_BASE = "/tools/lib/vendor/noise-suppressor/";
 const AV = { on: false, pc: null, sid: "", token: "", local: null, raw: null, ctx: null, strong: (() => { try { return localStorage.getItem("sa-ns") !== "off"; } catch (e) { return true; } })(), key: "", peers: new Map(), byMid: new Map(), q: Promise.resolve(), mic: true, cam: true };
-const avApi = (op, body) => api(`/api/classboard/${SID}/av`, { json: { op, ...body } });
+const avApi = (op, body) => api(`/api/classboard/${SID}/av${SQ}`, { json: { op, ...body } });
 const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
 function avAnnounce() {
   if (!AV.on) return;
@@ -447,7 +576,11 @@ async function avStart() {
       if (/-saudio$/.test(info.name || "")) { const a = p.sa ||= document.body.appendChild(Object.assign(document.createElement("audio"), { autoplay: true })); a.srcObject = new MediaStream([e.track]); a.play().catch(() => {}); return; }
       if (/-screen$/.test(info.name || "")) { p.screen = new MediaStream([e.track]); if (curTab().k === "screen" && curTab().key === p.key) showScreen(p.key); return; }
       p.stream.addTrack(e.track); const v = p.el.querySelector("video"); if (v.srcObject !== p.stream) v.srcObject = p.stream; v.play().catch(() => {}); };
-    pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") toast("Video connection lost. Press Leave video, then join again.", true); };
+    // Connection drops (weak Wi-Fi, switching networks): rejoin video on its own.
+    pc.onconnectionstatechange = () => { const st = pc.connectionState; clearTimeout(AV.dropT);
+      if (st === "connected") { AV.retries = 0; return; }
+      if (st === "failed") avRejoin();
+      else if (st === "disconnected") AV.dropT = setTimeout(() => { if (AV.pc === pc && pc.connectionState !== "connected") avRejoin(); }, 6000); };
     const trs = AV.local.getTracks().map((t) => pc.addTransceiver(t, { direction: "sendonly",
       sendEncodings: [t.kind === "audio" ? { maxBitrate: 64000, priority: "high", networkPriority: "high" } : { maxBitrate: 600000, priority: "low" }] }));
     AV.audioSender = trs.find((tr) => tr.sender.track.kind === "audio")?.sender || null;
@@ -503,6 +636,16 @@ function avToggles() {
   if (AV.local) { AV.local.getAudioTracks().forEach((t) => t.enabled = AV.mic); AV.local.getVideoTracks().forEach((t) => t.enabled = AV.cam); }
   const me = document.getElementById("av-me"); if (me) avState(me, AV.mic, AV.cam, "You");
 }
+// Rejoin video after a drop, keeping mic and camera as they were. Tries again a few times, waiting longer each time.
+function avRejoin() {
+  if (!AV.on || AV.rejoining) return;
+  AV.rejoining = true; AV.retries = (AV.retries || 0) + 1;
+  const mic = AV.mic, cam = AV.cam; toast("Video connection dropped — reconnecting…");
+  avLeave(); AV.mic = mic; AV.cam = cam;
+  setTimeout(async () => { await avStart(); AV.rejoining = false;
+    if (!AV.on && AV.retries < 4) { AV.on = true; avRejoin(); } else if (!AV.on) toast("Could not reconnect video. Check the internet, then press Join video.", true); }, Math.min(8000, 1500 * AV.retries));
+}
+addEventListener("online", () => { if (AV.on && AV.pc && AV.pc.connectionState !== "connected") avRejoin(); });
 function avLeave() {
   if (AV.screen) shareStop();
   if (AV.on) sendMsg({ t: "av", off: true });
@@ -548,7 +691,8 @@ $("#avns").onclick = async () => {
   toast(AV.strong ? "Strong noise filter on." : "Strong noise filter off.");
 };
 $("#avstart").onclick = avStart;
-$("#avleave").onclick = avLeave;
+$("#avleave").onclick = () => { AV.retries = 0; avLeave(); };
+$("#extbtn").onclick = () => sendMsg({ t: "extend" });
 $("#avmic").onclick = () => { AV.mic = !AV.mic; avToggles(); avAnnounce(); };
 $("#avcam").onclick = () => { if (!AV.local || !AV.local.getVideoTracks().length) return toast("No camera in use."); AV.cam = !AV.cam; avToggles(); avAnnounce(); };
 $("#sidebtn").onclick = () => { const h = !$("#side").hidden; $("#side").hidden = h; $("#sidebtn").setAttribute("aria-pressed", String(!h)); window.dispatchEvent(new Event("resize")); if (!h && CH.tab === "chat") CH.unread = 0; badges(); };
@@ -564,6 +708,24 @@ function drawChat() {
     : '<p class="muted" style="font-size:.85rem;text-align:center">No messages yet.</p>';
   if (atEnd || CH.list.length && B.me && CH.list[CH.list.length - 1].by === B.me.id) el.scrollTop = el.scrollHeight;
 }
+// Host controls (teacher): one student at a time from the people list, or everyone from the bar above it.
+function personCtl(p) {
+  const P = B.perm || { block: { draw: [], chat: [], files: [] } }, off = (w) => (w === "draw" ? B.locked : P[w + "Off"]) || P.block[w].includes(p.id);
+  const t = { draw: ["✏️", "drawing"], chat: ["💬", "chat"], files: ["📎", "pictures and files"] };
+  return `<span class="pc">${p.av && p.mic ? `<button type="button" data-pav="mic" data-id="${p.id}" title="Mute ${esc(p.name)}">🔇</button>` : ""}${p.av && p.cam ? `<button type="button" data-pav="cam" data-id="${p.id}" title="Turn off ${esc(p.name)}'s camera">📷</button>` : ""}`
+    + Object.keys(t).map((w) => `<button type="button" class="${off(w) ? "off" : ""}" data-pperm="${w}" data-id="${p.id}" title="${off(w) ? "Allow" : "Stop"} ${t[w][1]} for ${esc(p.name)}">${t[w][0]}</button>`).join("") + "</span>";
+}
+function hostBar() {
+  const bar = $("#hostbar"); if (!bar || !B.me) return; bar.hidden = !B.me.teacher; if (!B.me.teacher) return;
+  const P = B.perm || {}, on = { draw: !B.locked, chat: !P.chatOff, files: !P.filesOff };
+  bar.querySelectorAll("[data-perm]").forEach((b) => { const w = b.dataset.perm; b.setAttribute("aria-pressed", String(on[w])); b.title = `Students ${on[w] ? "can" : "can't"} ${({ draw: "draw", chat: "chat", files: "add pictures and files" })[w]} (press to turn ${on[w] ? "off" : "on"} for everyone)`; });
+}
+$("#hostbar").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.host) { sendMsg({ t: "hostav", [b.dataset.host]: false }); toast(b.dataset.host === "mic" ? "Muted all students." : "Turned off all students' cameras."); return; }
+  if (b.dataset.perm) { sendMsg({ t: "perm", what: b.dataset.perm, on: b.getAttribute("aria-pressed") !== "true" }); return; }
+  if (b.id === "invite") { const url = location.origin + "/class-board?c=" + SID; navigator.clipboard.writeText(url).then(() => toast("Class board link copied. Students log in to join."), () => prompt("Copy this link:", url)); }
+});
 function drawPeople(people) {
   CH.people = people; CH.hands = people.filter((p) => p.hand).length;
   $("#handbadge").textContent = CH.hands ? "✋" + CH.hands : "";
@@ -571,7 +733,10 @@ function drawPeople(people) {
   const order = [...people].sort((a, b) => (b.hand - a.hand) || (b.teacher - a.teacher) || a.name.localeCompare(b.name));
   $("#ppl").innerHTML = order.map((p) => `<li class="${p.hand ? "hand" : ""}"><span class="n">${p.teacher ? "👩‍🏫 " : ""}${esc(p.name)}${B.me && p.id === B.me.id ? " (you)" : ""}</span>
     ${p.av ? `<span title="${p.mic ? "Mic on" : "Muted"}">${p.mic ? "🎙️" : "🔇"}</span><span title="${p.cam ? "Camera on" : "Camera off"}">${p.cam ? "📷" : "🚫"}</span>` : '<span class="muted" style="font-size:.75rem">board only</span>'}
-    ${p.hand ? (B.me && B.me.teacher && p.id !== B.me.id ? `<button class="btn secondary small" type="button" data-lower="${p.id}">Lower ✋</button>` : "✋") : ""}</li>`).join("");
+    ${p.hand ? (B.me && B.me.teacher && p.id !== B.me.id ? `<button class="btn secondary small" type="button" data-lower="${p.id}">Lower ✋</button>` : "✋") : ""}
+    ${B.me && B.me.teacher && !p.teacher ? personCtl(p) : ""}</li>`).join("");
+  document.querySelectorAll("[data-pperm]").forEach((b) => b.onclick = () => sendMsg({ t: "perm", what: b.dataset.pperm, id: Number(b.dataset.id), on: b.classList.contains("off") }));
+  document.querySelectorAll("[data-pav]").forEach((b) => b.onclick = () => sendMsg({ t: "hostav", id: Number(b.dataset.id), [b.dataset.pav]: false }));
   document.querySelectorAll("[data-lower]").forEach((b) => b.onclick = () => sendMsg({ t: "hand", id: Number(b.dataset.lower), on: false }));
   if (B.me) { setHand(people.some((p) => p.id === B.me.id && p.hand), true); $("#handbtn").hidden = !!B.me.teacher; }
   badges();
@@ -589,6 +754,28 @@ function badges() {
   $("#sidebtn").textContent = "🎥 Video" + (n && $("#side").hidden ? ` (${n})` : "");
   document.title = (CH.unread ? `(${CH.unread}) ` : "") + CH.baseTitle;
 }
+// Class timer: time left from the calendar end (plus extensions). 5 minutes before the end everyone gets a warning;
+// the teacher can add 5 minutes at a time.
+const CT = { end: 0, warned: false };
+function setEnd(iso) { CT.end = Date.parse(iso || "") || 0; CT.warned = false; const b = document.getElementById("endwarn"); if (b) b.remove(); tickEnd(); }
+function tickEnd() {
+  const el = $("#cbtimer"), xb = $("#extbtn"); if (!el) return;
+  xb.hidden = !(CT.end && B.me && B.me.teacher);
+  if (!CT.end) { el.textContent = ""; return; }
+  const left = Math.round((CT.end - Date.now()) / 1000), mm = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`;
+  if (left > 3600) { el.textContent = ""; return; }
+  el.textContent = left > 0 ? `⏱ ${mm(left)} left` : `⏱ Over by ${mm(-left)}`;
+  el.classList.toggle("soon", left <= 300);
+  if (left <= 300 && left > 0 && !CT.warned) {
+    CT.warned = true; beep(660); setTimeout(() => beep(880), 200); setTimeout(() => beep(990), 400);
+    const w = document.createElement("div"); w.id = "endwarn"; w.className = "cb-endwarn"; w.setAttribute("role", "alert");
+    w.innerHTML = `<strong>⏱ 5 minutes left in this class</strong>${B.me && B.me.teacher ? '<button class="btn small" type="button" data-x>＋5 min</button>' : ""}<button class="btn secondary small" type="button" data-ok>OK</button>`;
+    document.body.appendChild(w);
+    w.querySelector("[data-ok]").onclick = () => w.remove();
+    const x = w.querySelector("[data-x]"); if (x) x.onclick = () => { sendMsg({ t: "extend" }); w.remove(); };
+  }
+}
+setInterval(tickEnd, 1000);
 function beep(f) {
   if (!CH.sound) return;
   try { const c = CH.ac ||= new AudioContext(), o = c.createOscillator(), g = c.createGain();
@@ -643,11 +830,12 @@ function drawTabs(go) {
   if ($("#addtab")) $("#addtab").onclick = () => { $("#addmenu").hidden = !$("#addmenu").hidden; };
   const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", stage = slides || scr || graph, n = tabLen(cur);
   $("#stagewrap").hidden = !stage; $("#board").style.display = stage ? "none" : "";
-  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = graph; // the class graph has its own pen
+  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = false; // one drawing layer for every tab (the graph too)
   if (graph && !$("#graphframe").getAttribute("src")) $("#graphframe").src = `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   if (slides) { const src = cur.url + "/embed?start=false&loop=false&rm=minimal&slide=" + (TB.tp + 1); if ($("#slides").src !== src) $("#slides").src = src; }
   if (scr) showScreen(cur.key);
-  annLayer(stage && !graph ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
+  annLayer(stage ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
+  if (graph && ANN.on && window.TBX) TBX.pick("select"); // on the graph, start by using the graph itself
   if (stage) fitStage();
   else if (go && B.board) B.board.scrollToPage(Math.max(0, cur.pg + Math.min(TB.tp, Math.max(0, n - 1))));
   $("#pnav").hidden = !(slides || cur.k === "pdf");
@@ -720,8 +908,9 @@ $("#avscreen").onclick = () => AV.screen ? shareStop() : shareStart();
 const ANN = { layer: "", list: [], color: "#d62828", on: true, cur: null };
 function fitStage() {
   const w = $("#stagewrap"), cur = curTab(), v = $("#screenvid");
-  const ar = cur.k === "screen" && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9;
-  const W = w.clientWidth - 8, H = w.clientHeight - 8, width = Math.min(W, H * ar), st = $("#stage");
+  const W = w.clientWidth - 8, H = w.clientHeight - 8;
+  const ar = cur.k === "graph" ? W / Math.max(H, 1) : cur.k === "screen" && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9; // the graph fills the whole space
+  const width = Math.min(W, H * ar), st = $("#stage");
   st.style.width = width + "px"; st.style.height = width / ar + "px";
   const c = $("#ann"), dpr = window.devicePixelRatio || 1; c.width = Math.round(width * dpr); c.height = Math.round(width / ar * dpr); annDraw();
 }
@@ -737,7 +926,14 @@ function annDraw() { const cx = $("#ann").getContext("2d"); cx.clearRect(0, 0, c
 function annCanDraw() { return B.ready && B.me && (B.me.teacher || (B.me.writable && !B.locked)); }
 (function () {
   const c = $("#ann"), pt = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
-  c.addEventListener("pointerdown", (e) => { if (!ANN.on || !annCanDraw()) return; c.setPointerCapture(e.pointerId);
+  // Eraser: strokes under the pointer go (your own; the teacher can erase anyone's).
+  const rub = (e) => { const [x, y] = pt(e), r = c.getBoundingClientRect(), tol = 12 / Math.max(r.width, 1), hit = [];
+    ANN.list.forEach((st) => { if (!(B.me.teacher || st.by === B.me.id)) return; for (let i = 0; i < st.p.length; i += 2) if (Math.hypot(st.p[i] - x, (st.p[i + 1] - y) * r.height / r.width) < tol) { hit.push(st.id); break; } });
+    if (hit.length) { ANN.list = ANN.list.filter((st) => !hit.includes(st.id)); annDraw(); sendMsg({ t: "anndel", layer: ANN.layer, ids: hit }); } };
+  c.addEventListener("pointerdown", (e) => { if (ANN.on && ANN.erase && annCanDraw()) { c.setPointerCapture(e.pointerId); ANN.rubbing = true; rub(e); } }, true);
+  c.addEventListener("pointermove", (e) => { if (ANN.rubbing) rub(e); }, true);
+  c.addEventListener("pointerup", () => { ANN.rubbing = false; }, true);
+  c.addEventListener("pointerdown", (e) => { if (!ANN.on || ANN.erase || !annCanDraw()) return; c.setPointerCapture(e.pointerId);
     ANN.cur = { id: "a" + Math.random().toString(36).slice(2, 12), c: ANN.color, w: 3, p: pt(e) }; annDraw(); });
   c.addEventListener("pointermove", (e) => { if (!ANN.cur) return; const q = pt(e), p = ANN.cur.p;
     if (Math.hypot(q[0] - p[p.length - 2], q[1] - p[p.length - 1]) > 0.002 && p.length < 3990) { p.push(q[0], q[1]); annDraw(); } });
@@ -774,7 +970,7 @@ $("#qchoices").oninput = () => { QZ.qid = 0; qChoicesSync(); };
 $("#qstem").oninput = () => { QZ.qid = 0; };
 let qT; $("#qsearch").oninput = () => { clearTimeout(qT); qT = setTimeout(async () => {
   const v = $("#qsearch").value.trim(); if (v.length < 2) return ($("#qres").innerHTML = "");
-  try { const r = await api(`/api/classboard/${SID}/qbank?q=${encodeURIComponent(v)}`); QZ.res = r.questions;
+  try { const r = await api(`/api/classboard/${SID}/qbank${SQ ? SQ + "&" : "?"}q=${encodeURIComponent(v)}`); QZ.res = r.questions;
     $("#qres").innerHTML = r.questions.length ? r.questions.map((q, i) => `<button class="qopt" type="button" data-pick="${i}"><span><span class="muted" style="font-size:.75rem">${esc(q.course)} · ${esc(q.skill)}</span><br>${esc(q.stem.slice(0, 140))}</span></button>`).join("") : '<p class="muted">No matching questions.</p>';
     $("#qres").querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => { const q = QZ.res[+b.dataset.pick];
       $("#qstem").value = q.stem; $("#qchoices").value = q.choices.join("\n"); qChoicesSync(); $("#qcorrect").value = q.correct ?? ""; QZ.qid = q.id; $("#qres").innerHTML = ""; });
@@ -839,6 +1035,281 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   document.getElementById("fullexit").onclick = () => { set(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && on()) set(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && on() && !document.fullscreenElement) set(false); });
+})();
+</script>
+
+<script>
+// ===== Satya Classroom layout (v2): moves the existing controls into their new places; every control keeps its handler. =====
+(function () {
+  if (new URLSearchParams(location.search).get("classic") === "1") return;
+  const q = (x) => document.querySelector(x), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+  document.body.classList.add("v2");
+  if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embedv"); // a past class shown inside another class
+  // Media pill over the board: mic, camera, screen, hand.
+  const pill = el("div", "cb-pill"); pill.id = "pill"; pill.setAttribute("aria-label", "Your microphone and camera");
+  ["avmic", "avcam", "avscreen", "handbtn"].forEach((id) => { const b = q("#" + id); if (b) { b.innerHTML = { avmic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', avcam: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3"/></svg>', avscreen: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V7M9 10l3-3 3 3"/></svg>', handbtn: "✋" }[id]; pill.appendChild(b); } });
+  q(".cb-left").appendChild(pill);
+  const syncPill = () => { pill.querySelectorAll("#avmic,#avcam,#avscreen").forEach((b) => (b.hidden = q("#avbar").hidden)); };
+  new MutationObserver(syncPill).observe(q("#avbar"), { attributes: true, attributeFilter: ["hidden"] }); syncPill();
+  // Add menu: everything you can open in the class, in one place.
+  const add = q("#addmenu");
+  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="calc">🧮 Calculator <span class="muted">— scientific, on screen</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
+  add.addEventListener("click", (e) => { const k = e.target.closest("[data-v2]")?.dataset.v2; if (!k) return; add.hidden = true; ({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" })[k] && q({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" }[k]).click(); });
+  // Right rail.
+  const rail = el("nav", "cb-rail"); rail.setAttribute("aria-label", "Class panels");
+  rail.innerHTML = `<button type="button" id="r-chat" title="Chat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="rb" id="r-chatb" hidden></span></button>
+    <button type="button" id="r-ppl" title="People"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-4-6.3"/></svg><span class="rb" id="r-pplb" hidden></span></button>
+    <button type="button" id="r-lay" title="Layout"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="11" height="18" rx="2"/><rect x="16" y="3" width="5" height="8" rx="1"/><rect x="16" y="13" width="5" height="8" rx="1"/></svg></button>
+    <button type="button" id="r-teach" title="Teacher controls" hidden><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+    <button type="button" id="r-lib" title="My folders" hidden><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+    <button type="button" id="r-notes" title="Past class notes"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/></svg></button>
+    <button type="button" id="r-set" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button><span class="sp"></span>
+    <button type="button" id="r-full" title="Full screen"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><a id="r-leave" class="leave" title="Leave class" href="#"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></a>`;
+  q(".cb-main").appendChild(rail);
+  const pops = [];
+  const pop = (id, html) => { const p = el("div", "cb-pop", html); p.id = id; p.hidden = true; document.body.appendChild(p); pops.push(p); return p; };
+  const openPop = (p, btn) => { pops.forEach((x) => x !== p && (x.hidden = true)); const r = btn.getBoundingClientRect(); p.style.top = Math.min(r.top, innerHeight - 320) + "px"; p.style.right = innerWidth - r.left + 8 + "px"; p.hidden = !p.hidden; };
+  document.addEventListener("click", (e) => { if (!e.target.closest(".cb-pop,.cb-rail")) pops.forEach((p) => (p.hidden = true)); });
+  // Layout: board + videos / board only / videos only.
+  const lay = pop("p-lay", '<h4>Layout</h4><button class="btn" type="button" data-lay="">🖥️ Board + videos</button><button class="btn" type="button" data-lay="lay-board">✏️ Board only</button><button class="btn" type="button" data-lay="lay-gallery">👥 Videos only</button>');
+  lay.onclick = (e) => { const b = e.target.closest("[data-lay]"); if (!b) return; document.body.classList.remove("lay-board", "lay-gallery"); if (b.dataset.lay) document.body.classList.add(b.dataset.lay); lay.hidden = true; dispatchEvent(new Event("resize")); };
+  q("#r-lay").onclick = () => openPop(lay, q("#r-lay"));
+  // Teacher controls: one menu.
+  const tc = pop("p-teach", "<h4>Teacher controls</h4>");
+  ["follow", "lock", "qbtn", "clearst", "delpage"].forEach((id) => { const b = q("#" + id); if (b) tc.appendChild(b); });
+  const ext = q("#extbtn"); if (ext) { const x = el("button", "btn", "⏱ Add 5 minutes to the class"); x.type = "button"; x.onclick = () => ext.click(); tc.appendChild(x); }
+  q("#r-teach").onclick = () => openPop(tc, q("#r-teach"));
+  // Settings.
+  const st = pop("p-set", "<h4>Settings</h4>"); ["avns", "soundbtn", "avleave"].forEach((id) => { const b = q("#" + id); if (b) { b.classList.add("btn"); st.appendChild(b); } });
+  q("#soundbtn").textContent = "🔔 Notification sounds"; q("#avleave").textContent = "🎥 Leave video (stay on the board)";
+  q("#r-set").onclick = () => openPop(st, q("#r-set"));
+  // Chat / people: open the side panel on that tab; press again to hide the panel.
+  const side = q("#side"), showSide = (tab) => { const was = !side.hidden && q(tab).getAttribute("aria-selected") === "true"; if (was) { q("#sidebtn").click(); } else { if (side.hidden) q("#sidebtn").click(); q(tab).click(); }
+    q("#r-chat").setAttribute("aria-pressed", String(!side.hidden && q("#tabchat").getAttribute("aria-selected") === "true")); q("#r-ppl").setAttribute("aria-pressed", String(!side.hidden && q("#tabppl").getAttribute("aria-selected") === "true")); };
+  q("#r-chat").onclick = () => showSide("#tabchat"); q("#r-ppl").onclick = () => showSide("#tabppl");
+  q("#r-full").onclick = () => q("#fullbtn").click();
+  q("#r-leave").onclick = (e) => { e.preventDefault(); if (confirm("Leave the class?")) location.href = q("#back").href; };
+  // Badges mirror the chat and hand counts; teacher-only items appear once we know who you are.
+  setInterval(() => {
+    const cb = q("#chatbadge"), hb = q("#handbadge"), rc = q("#r-chatb"), rp = q("#r-pplb");
+    rc.textContent = cb ? cb.textContent : ""; rc.hidden = !rc.textContent; rp.textContent = hb ? hb.textContent : ""; rp.hidden = !rp.textContent;
+    const teacher = typeof B !== "undefined" && !!(B.me && B.me.teacher);
+    q("#r-teach").hidden = !teacher; add.querySelector('[data-v2="quiz"]').hidden = !teacher;
+    add.querySelector('[data-v2="files"]').hidden = q("#prepbtn").hidden;
+  }, 1000);
+  // ===== One toolbar for every tab. On a board page it drives the board; on a PDF, slides, graph, website or screen
+  // tab it drives the drawing layer on top. Tools that only work on board pages are greyed out elsewhere. =====
+  const I = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+  const ICON = { select: I('<path d="m4 3 7 17 2-7 7-2z"/>'), pen: I('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+    hl: I('<path d="m9 11-6 6v3h3l6-6M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>'), text: I('<path d="M4 7V4h16v3M9 20h6M12 4v16"/>'),
+    shapes: I('<rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/><path d="M14 4h7M3 21l7-7"/>'), eraser: I('<path d="m7 21-4-4L14 6l7 7-8 8zM22 21H7"/>'),
+    geo: I('<path d="M3 21 21 3M7 21l-4-4M11 17l-2-2M15 13l-2-2M19 9l-2-2"/>'), laser: I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
+    undo: I('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>'), redo: I('<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h4"/>'),
+    page: I('<path d="M6 3h9l3 3v15H6z"/><path d="M12 10v6M9 13h6"/>') };
+  const tbx = el("div", "tbx"); tbx.setAttribute("role", "toolbar"); tbx.setAttribute("aria-label", "Drawing tools");
+  const B1 = (k, tip, extra = "") => `<button type="button" data-k="${k}" class="${extra}">${ICON[k] || ""}<span class="tbx-tip">${tip}</span></button>`;
+  tbx.innerHTML = B1("select", "Select · move · use the page underneath (V)") + B1("pen", "Pen (P)") + B1("hl", "Highlighter (H)")
+    + `<button type="button" data-k="color" class="more"><span class="sw" id="tbxsw" style="background:#1f4fd1"></span><span class="tbx-tip">Colour &amp; size</span></button>`
+    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E)") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)")
+    + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)");
+  // Move the toolbox anywhere on the board (drag the grip) or shrink it to the current tool, so it never covers the
+  // graph's equation list or a PDF. Position is remembered on this device.
+  const grip = el("button", "tbx-grip"); grip.type = "button"; grip.title = "Drag to move the toolbox"; grip.setAttribute("aria-label", "Move toolbox"); grip.innerHTML = "<span></span>";
+  tbx.prepend(grip);
+  const minBtn = el("button", "tbx-min"); minBtn.type = "button"; minBtn.dataset.k = "minmax"; minBtn.title = "Shrink or expand the toolbox"; minBtn.setAttribute("aria-label", minBtn.title); minBtn.textContent = "▴";
+  tbx.appendChild(minBtn);
+  const TBX_KEY = "sa-tbx-pos";
+  const placeTbx = (x, y) => {
+    const box = q(".cb-left").getBoundingClientRect(), w = tbx.offsetWidth, hgt = tbx.offsetHeight;
+    x = Math.max(4, Math.min(box.width - w - 4, x)); y = Math.max(4, Math.min(box.height - hgt - 4, y));
+    tbx.style.left = x + "px"; tbx.style.top = y + "px"; tbx.style.transform = "none";
+    tbx.classList.toggle("right", x + w / 2 > box.width / 2);
+    return [x, y];
+  };
+  const saveTbx = () => { try { localStorage.setItem(TBX_KEY, JSON.stringify({ x: parseFloat(tbx.style.left) || 12, y: parseFloat(tbx.style.top) || 0, mini: tbx.classList.contains("mini") })); } catch (e) {} };
+  minBtn.addEventListener("click", (e) => { e.stopPropagation(); tbx.classList.toggle("mini"); minBtn.textContent = tbx.classList.contains("mini") ? "▾" : "▴"; tbx.querySelectorAll(".tbx-pop").forEach((p) => (p.hidden = true)); if (tbx.style.top) placeTbx(parseFloat(tbx.style.left), parseFloat(tbx.style.top)); saveTbx(); });
+  grip.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); grip.setPointerCapture(e.pointerId);
+    const r = tbx.getBoundingClientRect(), box = q(".cb-left").getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    const mv = (ev) => placeTbx(ev.clientX - box.left - dx, ev.clientY - box.top - dy);
+    const up = () => { grip.removeEventListener("pointermove", mv); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up); saveTbx(); };
+    grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
+  });
+  q(".cb-left").appendChild(tbx);
+  try { const sv = JSON.parse(localStorage.getItem(TBX_KEY) || "null"); if (sv) { if (sv.mini) { tbx.classList.add("mini"); minBtn.textContent = "▾"; } requestAnimationFrame(() => placeTbx(sv.x, sv.y)); } } catch (e) {}
+  window.addEventListener("resize", () => { if (tbx.style.top) placeTbx(parseFloat(tbx.style.left), parseFloat(tbx.style.top)); });
+  const popC = el("div", "tbx-pop"), popS = el("div", "tbx-pop"), popG = el("div", "tbx-pop"); [popC, popS, popG].forEach((p) => { p.hidden = true; p.style.width = "190px"; tbx.appendChild(p); });
+  const COLS = [["#1b1d24", "Black"], ["#1f4fd1", "Blue"], ["#d62828", "Red"], ["#1a8a3a", "Green"]];
+  popC.innerHTML = COLS.map((c, i) => `<button type="button" data-ci="${i}" title="${c[1]}"><span class="sw" style="background:${c[0]}"></span></button>`).join("")
+    + [0, 1, 2].map((i) => `<button type="button" data-si="${i}" title="${["Thin", "Medium", "Thick"][i]}"><span style="width:${4 + i * 4}px;height:${4 + i * 4}px;border-radius:50%;background:#0c1d3a;display:block"></span></button>`).join("");
+  popS.innerHTML = [["line", "／ Line"], ["arrow", "↗ Arrow"], ["rect", "▭ Box"], ["ellipse", "◯ Circle"]].map(([k, t]) => `<button type="button" data-shape="${k}">${t}</button>`).join("");
+  popG.innerHTML = [["Ruler", "📏 Ruler"], ["Protractor", "📐 Protractor"], ["Compass", "🧭 Compass"]].map(([k, t]) => `<button type="button" data-geo="${k}">${t}</button>`).join("");
+  const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
+  const native = (label) => { const bar = q("#board .sb-bar"); return bar && [...bar.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || b.title || "").startsWith(label)); };
+  const onStage = () => !q("#stagewrap").hidden;
+  const BOARD_ONLY = ["text", "shapes", "geo", "laser", "redo", "page"];
+  let cur = "pen";
+  const press = (k) => { cur = k; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k || (k in { line: 1, arrow: 1, rect: 1, ellipse: 1 } && b.dataset.k === "shapes")))); };
+  const closePops = () => [popC, popS, popG].forEach((p) => (p.hidden = true));
+  const openTPop = (p, b) => { const was = !p.hidden; closePops(); if (was) return; p.style.top = b.offsetTop + "px"; p.hidden = false; };
+  const annOn = (on) => { if (!!ANN.on !== on) q("#annpen").click(); };
+  window.TBX = { pick(k) {
+    closePops();
+    if (onStage()) {
+      if (k === "select") { ANN.erase = false; annOn(false); press("select"); return; }
+      if (k === "pen") { ANN.erase = false; if (ANN.color === "#f5c400") ANN.color = ANN.penColor || "#d62828"; annOn(true); press("pen"); return; }
+      if (k === "hl") { ANN.erase = false; ANN.penColor = ANN.color !== "#f5c400" ? ANN.color : ANN.penColor; ANN.color = "#f5c400"; annOn(true); press("hl"); return; }
+      if (k === "eraser") { ANN.erase = true; annOn(true); press("eraser"); return; }
+      if (k === "undo") { q("#annundo").click(); return; }
+      return;
+    }
+    const n = native(LABEL[k]); if (n) n.click();
+    if (!["undo", "redo", "page"].includes(k)) press(k);
+  } };
+  tbx.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled || b === grip || b.dataset.k === "minmax") return;
+    if (b.dataset.k === "color") return openTPop(popC, b);
+    if (b.dataset.k === "shapes") return openTPop(popS, b);
+    if (b.dataset.k === "geo") return openTPop(popG, b);
+    if (b.dataset.k) return TBX.pick(b.dataset.k);
+    if (b.dataset.shape) return TBX.pick(b.dataset.shape);
+    if (b.dataset.geo) { closePops(); const n = native(b.dataset.geo); if (n) n.click(); return; }
+    if (b.dataset.ci != null) { const c = COLS[+b.dataset.ci]; q("#tbxsw").style.background = c[0]; closePops();
+      if (onStage()) { ANN.erase = false; const ann = { "#1b1d24": "#1f4fd1" }[c[0]] || c[0], a = [...document.querySelectorAll("[data-ac]")].find((x) => x.dataset.ac.toLowerCase() === ann.toLowerCase()) || document.querySelector("[data-ac]"); a.click(); annOn(true); press("pen"); }
+      else { const n = q("#board .sb-bar").querySelectorAll(".sb-color")[+b.dataset.ci]; if (n) n.click(); if (cur === "eraser" || cur === "select") press("pen"); } return; }
+    if (b.dataset.si != null) { closePops(); const n = q("#board .sb-bar") && q("#board .sb-bar").querySelectorAll(".sb-size")[+b.dataset.si]; if (n) n.click(); }
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".tbx")) closePops(); });
+  // Grey out board-only tools on other tabs; keep the pressed tool in step with keyboard shortcuts on the board.
+  let lastStage = null;
+  setInterval(() => {
+    const st = onStage();
+    if (st !== lastStage) { lastStage = st; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => { b.disabled = st && BOARD_ONLY.includes(b.dataset.k); }); press(st ? (ANN.on ? "pen" : "select") : cur === "select" && !native("Select") ? "pen" : cur); }
+    if (!st) { const bar = q("#board .sb-bar"); const on = bar && bar.querySelector('.sb-btn[aria-pressed="true"]'); if (on) { const lab = on.getAttribute("aria-label") || ""; const k = Object.keys(LABEL).find((x) => lab.startsWith(LABEL[x])); if (k && k !== cur && k !== "hand") press(k); } }
+  }, 400);
+  press("pen");
+  // Paper style and "clear this page" move to Settings / Teacher controls.
+  setTimeout(() => { const ps = q("#board .sb-paper"); if (ps) { const w = el("label", "btn", "📄 Paper "); w.style.cssText = "display:flex;gap:.5rem;align-items:center"; w.appendChild(ps); ps.style.cssText = "width:auto;max-width:none;height:32px;background:#123057;color:#fff;border-color:#1d3a63"; st.insertBefore(w, st.children[1]); }
+    const cl = native("Clear this page"); if (cl) { const x = el("button", "btn", "🧽 Clear this board page"); x.type = "button"; x.onclick = () => cl.click(); tc.appendChild(x); }
+    const aa = q("#annall"); if (aa) { aa.classList.add("btn"); aa.textContent = "🗑️ Clear all drawing on this tab"; tc.appendChild(aa); } }, 1500);
+  // One top bar like the preview: logo, tabs, then connection, timer and +5 min on the right. The class name shows on hover.
+  const head = q(".cb-head"), brand = el("span", "cb-brand", '<img src="/favicon-32.png" width="22" height="22" alt="">Satya <b>Classroom</b>');
+  head.prepend(brand); const tb = q("#tabbar"); brand.after(tb);
+  const setBrandTitle = () => { brand.title = (q("#title").textContent || "") + " · " + (q("#when").textContent || ""); }; setInterval(setBrandTitle, 2000);
+  q("#avstart").textContent = "🎥 Join video";
+  // My folders (teachers): browse, make folders, upload, and insert a PDF straight into the class as pages.
+  const lib = pop("p-lib", ""); lib.style.width = "320px"; lib.style.maxHeight = "70vh"; lib.style.overflow = "auto";
+  let libAt = 0;
+  async function drawLib() {
+    lib.innerHTML = '<h4>My folders</h4><p class="muted" style="margin:.4rem .6rem">Loading…</p>';
+    let d; try { d = await api("/api/teach/library?folder=" + libAt); } catch (e) { lib.innerHTML = `<h4>My folders</h4><p style="margin:.4rem .6rem">${esc(e.message)}</p>`; return; }
+    const crumbs = [{ id: 0, name: "Home" }, ...d.path].map((c) => `<a href="#" data-go="${c.id}" style="color:#8bb8ff">${esc(c.name)}</a>`).join(" › ");
+    lib.innerHTML = `<h4>My folders</h4><div style="margin:0 .6rem .4rem;font-size:.85rem">${crumbs}</div>
+      <div style="display:flex;gap:.4rem;margin:0 .5rem .5rem"><button class="btn small" type="button" data-new>＋ Folder</button><label class="btn small" style="cursor:pointer">⬆ Upload<input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple hidden data-up></label></div>
+      ${d.items.length ? d.items.map((x) => `<div style="display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-radius:9px;background:#123057;margin:.25rem .3rem">
+        <span>${x.kind === "folder" ? "📁" : /\.pdf$/i.test(x.name) ? "📄" : "🖼️"}</span>
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(x.name)}">${x.kind === "folder" ? `<a href="#" data-go="${x.id}" style="color:#fff">${esc(x.name)}</a> <span class="muted">(${x.n})</span>` : esc(x.name)}</span>
+        ${x.kind === "file" && /\.pdf$/i.test(x.name) ? `<button class="btn small" type="button" data-ins="${x.id}" data-n="${esc(x.name)}" style="width:auto!important;background:#2f6fd6!important">Insert</button>` : ""}
+        ${x.kind === "file" ? `<a class="btn small" href="/api/teach/library/${x.id}/file" target="_blank" rel="noopener" style="width:auto">Open</a>` : ""}
+        <button class="btn small" type="button" data-del="${x.id}" title="Delete" style="width:auto!important">🗑</button></div>`).join("") : '<p class="muted" style="margin:.4rem .6rem">Empty. Upload worksheets (PDF) or make folders.</p>'}`;
+  }
+  lib.addEventListener("click", async (e) => {
+    const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); libAt = +g.dataset.go; return drawLib(); }
+    if (e.target.closest("[data-new]")) { const n = prompt("Folder name?"); if (n) { await api("/api/teach/library/folder", { json: { name: n, parent: libAt } }).catch((x) => toast(x.message, true)); drawLib(); } return; }
+    const d = e.target.closest("[data-del]"); if (d && confirm("Delete this?")) { await api(`/api/teach/library/${d.dataset.del}/delete`, { json: {} }).catch((x) => toast(x.message, true)); return drawLib(); }
+    const ins = e.target.closest("[data-ins]"); if (ins) { lib.hidden = true; try { const r = await fetch(`/api/teach/library/${ins.dataset.ins}/file`, { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not open the file.");
+      await addPdfFile(new File([await r.blob()], ins.dataset.n, { type: "application/pdf" })); } catch (x) { toast(x.message, true); } }
+  });
+  lib.addEventListener("change", async (e) => { const fs = [...(e.target.closest("[data-up]")?.files || [])]; if (!fs.length) return; let ok = 0;
+    for (const [i, f0] of fs.entries()) { toast(`Uploading ${i + 1} of ${fs.length}: ${f0.name}`); const f = await shrinkImage(f0); const fd = new FormData(); fd.append("file", f); fd.append("parent", String(libAt));
+      try { await api("/api/teach/library/upload", { form: fd }); ok++; } catch (x) { toast(`${f.name}: ${x.message}`, true); } }
+    toast(`Uploaded ${ok} of ${fs.length} file(s).`); drawLib(); });
+  q("#r-lib").onclick = () => { openPop(lib, q("#r-lib")); if (!lib.hidden) drawLib(); };
+  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="lib" hidden>📁 From my folders <span class="muted">— your saved worksheets</span></button>');
+  add.addEventListener("click", (e) => { if (e.target.closest('[data-v2="lib"]')) { add.hidden = true; setTimeout(() => q("#r-lib").click(), 0); } });
+  // Past class notes: earlier boards of this class's student(s), newest first; open read-only in a new tab.
+  const nts = pop("p-notes", ""); nts.style.width = "320px"; nts.style.maxHeight = "70vh"; nts.style.overflow = "auto";
+  q("#r-notes").onclick = async () => { openPop(nts, q("#r-notes")); if (nts.hidden) return;
+    nts.innerHTML = '<h4>Past class notes</h4><p class="muted" style="margin:.4rem .6rem">Loading…</p>';
+    try { const d = await api("/api/notes?session=" + SID); const L = d.notes.filter((n) => n.id !== SID).slice(0, 60);
+      nts.innerHTML = '<h4>Past class notes</h4>' + (L.length ? L.map((n) => `<a href="/class-board?c=${n.id}" target="_blank" rel="noopener" style="display:block;padding:.45rem .6rem;border-radius:9px;background:#123057;margin:.25rem .3rem;color:#eaf1fb;text-decoration:none">
+        <strong>${esc(new Date(n.startAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }))}</strong> · ${esc(n.course || n.title)}<br><small class="muted">${esc(n.students ? n.students : n.title)}</small></a>`).join("")
+         : '<p class="muted" style="margin:.4rem .6rem">No saved boards yet.</p>');
+    } catch (e) { nts.innerHTML = `<h4>Past class notes</h4><p style="margin:.4rem .6rem">${esc(e.message)}</p>`; } };
+  setInterval(() => { const T = typeof B !== "undefined" && !!(B.me && B.me.teacher); q("#r-lib").hidden = !T; add.querySelector('[data-v2="lib"]').hidden = !T; }, 1000);
+  // Pill: mic and camera always show; before video is on, pressing either joins video.
+  ["avmic", "avcam", "avscreen"].forEach((id) => { const b = q("#" + id); b.addEventListener("click", (e) => { if (q("#avbar").hidden) { e.stopImmediatePropagation(); q("#avstart").click(); } }, true); });
+  const syncPill2 = () => pill.querySelectorAll("#avmic,#avcam,#avscreen").forEach((b) => (b.hidden = false));
+  new MutationObserver(syncPill2).observe(q("#avbar"), { attributes: true, attributeFilter: ["hidden"] }); syncPill2();
+  q("#panechat").dataset.h = "💬 Chat"; q("#paneppl").dataset.h = "👥 People";
+  // Initials on tiles with the camera off.
+  new MutationObserver(() => document.querySelectorAll(".av-tile .off").forEach((o) => { if (!o.dataset.i) { const n = (o.closest(".av-tile").querySelector(".nm").textContent || o.textContent || "?").replace(/[^A-Za-z ]/g, "").trim(); o.dataset.i = (n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2) || o.textContent).toUpperCase(); } })).observe(q("#tiles"), { childList: true, subtree: true, characterData: true });
+  // Zoom (top right) and page pill (bottom middle) on the board.
+  const zm = el("div", "cb-zoom", '<button type="button" title="Zoom in" data-z="Zoom in">＋</button><button type="button" title="Zoom out" data-z="Zoom out">－</button><button type="button" title="Fit page width" data-z="Fit page">⤢</button>');
+  zm.onclick = (e) => { const b = e.target.closest("[data-z]"); if (b) { const n = native(b.dataset.z); if (n) n.click(); } };
+  const pg = el("div", "cb-pg", '<button type="button" data-p="-1" title="Previous page">‹</button><span id="pglab">Page 1 / 1</span><button type="button" data-p="1" title="Next page">›</button><button type="button" data-p="add" title="New page">＋</button>');
+  pg.onclick = (e) => { const b = e.target.closest("[data-p]"); if (!b || !B.board) return; if (b.dataset.p === "add") { const n = native("Add a page"); if (n) n.click(); return; }
+    const m = (q("#board .sb-pageno").textContent || "").match(/(\d+)\D+(\d+)/); if (!m) return; const to = Math.max(0, Math.min(+m[2] - 1, +m[1] - 1 + +b.dataset.p)); B.board.scrollToPage(to); };
+  q("#board").appendChild(zm); q("#board").appendChild(pg);
+  setInterval(() => { const m = ((q("#board .sb-pageno") || {}).textContent || "").match(/(\d+)\D+(\d+)/); if (m) q("#pglab").textContent = `Page ${m[1]} / ${m[2]}`; }, 500);
+  // Past class notes open inside the class, not a new tab.
+  nts.addEventListener("click", (e) => { const a = e.target.closest("a[href^='/class-board']"); if (!a) return; e.preventDefault(); nts.hidden = true;
+    const v = el("div", "cb-view", `<header><strong style="flex:1">${esc(a.querySelector("strong") ? a.textContent.trim().split("\n")[0] : "Past class")}</strong><a class="btn secondary small" href="${a.href}" target="_blank" rel="noopener">Open in new tab</a><button class="btn small" type="button">✕ Close</button></header><iframe src="${a.getAttribute("href")}&embed=1" title="Past class board"></iframe>`);
+    v.querySelector("button").onclick = () => v.remove(); document.body.appendChild(v); });
+  // Download the class notes as a PDF: every board page, with the Satya Academy logo, class name, date and website.
+  window.downloadNotes = async function () {
+    if (!B.board) return;
+    toast("Making the PDF…");
+    try {
+      if (!window.jspdf) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("Could not load the PDF maker.")); document.head.appendChild(sc); });
+      const imgs = await B.board.toImages(1.6, "image/jpeg", 0.88), logo = await fetch("/favicon-192.png").then((r) => r.blob()).then((b) => new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); })).catch(() => null);
+      const doc = new jspdf.jsPDF({ unit: "pt", format: "a4" }), PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight();
+      const title = (B.info && B.info.session && B.info.session.title) || "Class notes", when = B.info && B.info.session ? new Date(B.info.session.startAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "";
+      for (let i = 0; i < imgs.length; i++) {
+        if (i) doc.addPage();
+        if (logo) doc.addImage(logo, "PNG", 32, 22, 26, 26);
+        doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(12, 29, 58); doc.text("Satya Academy", 64, 36);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(83, 101, 127); doc.text(`${title}${when ? " · " + when : ""}`, 64, 48);
+        doc.text("satyaacademy.org", PW - 32, 36, { align: "right" }); doc.text(`Page ${i + 1} of ${imgs.length}`, PW - 32, 48, { align: "right" });
+        doc.setDrawColor(219, 228, 241); doc.line(32, 58, PW - 32, 58);
+        const url = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(imgs[i]); });
+        const top = 68, maxW = PW - 64, maxH = PH - top - 40, k = Math.min(maxW / B.board.page.w, maxH / B.board.page.h);
+        doc.addImage(url, "JPEG", (PW - B.board.page.w * k) / 2, top, B.board.page.w * k, B.board.page.h * k);
+        doc.setFontSize(8); doc.setTextColor(150, 160, 175); doc.text("Satya Academy · satyaacademy.org", PW / 2, PH - 18, { align: "center" });
+      }
+      doc.save(`${title.replace(/[^A-Za-z0-9 _-]/g, "").trim() || "Class notes"} ${B.info && B.info.session ? String(B.info.session.startAt).slice(0, 10) : ""}.pdf`);
+    } catch (e) { toast(e.message || "Could not make the PDF.", true); }
+  };
+  { const x = el("button", "btn", "⤓ Download class notes (PDF)"); x.type = "button"; x.onclick = () => { st.hidden = true; downloadNotes(); }; st.appendChild(x); }
+  nts.addEventListener("click", () => setTimeout(() => { const v = document.querySelector(".cb-view:last-of-type"); if (v && !v.dataset.dl) { v.dataset.dl = 1; const b = el("button", "btn secondary small", "⤓ PDF"); b.type = "button";
+    b.onclick = () => { try { v.querySelector("iframe").contentWindow.downloadNotes(); } catch (e) { toast("Open it first, then try again.", true); } }; v.querySelector("header").insertBefore(b, v.querySelector("header a")); } }, 0));
+  // Menus close when you press anywhere else (the board takes the click, so listen on pointerdown first).
+  document.addEventListener("pointerdown", (e) => {
+    if (!e.target.closest("#addmenu,#addtab")) add.hidden = true;
+    if (!e.target.closest(".cb-pop,.cb-rail")) pops.forEach((p) => (p.hidden = true));
+    if (!e.target.closest(".tbx")) closePops();
+  }, true);
+  addEventListener("keydown", (e) => { if (e.key === "Escape") { add.hidden = true; pops.forEach((p) => (p.hidden = true)); closePops(); } });
+  // Graph look (Settings): light or dark, saved on this device; the graph tab switches at once.
+  { const w = el("div", "", '<h4>Graph look</h4>'); const row = el("div", ""); row.style.cssText = "display:flex;gap:4px;padding:0 .4rem .4rem";
+    const cur0 = (() => { try { return localStorage.getItem("sa-graph-theme") || ""; } catch (e) { return ""; } })();
+    [["light", "☀️ Light"], ["dark", "🌙 Dark"], ["", "Auto"]].forEach(([v, t]) => { const b = el("button", "btn small", t); b.type = "button"; b.style.cssText = "width:auto!important;flex:1;justify-content:center"; b.setAttribute("aria-pressed", String(v === cur0));
+      b.onclick = () => { try { v ? localStorage.setItem("sa-graph-theme", v) : localStorage.removeItem("sa-graph-theme"); } catch (e) {} row.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        try { const g = q("#graphframe").contentWindow, gg = g.document.getElementById("gframe"); [g, gg && gg.contentWindow].forEach((wn) => wn && wn.gtApply && wn.gtApply()); } catch (e) {} }; row.appendChild(b); });
+    w.appendChild(row); st.appendChild(w); }
+  // Photos and scans are saved smaller: at most 2400 px on the long side, as WebP at high quality (text stays sharp).
+  // PDFs are kept exactly as they are (they are already compressed; squeezing them again would blur the text).
+  async function shrinkImage(file) {
+    if (!/^image\/(png|jpe?g|webp)$/.test(file.type) || file.size < 300 * 1024) return file;
+    try {
+      const bmp = await createImageBitmap(file), k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      const b = await new Promise((res) => c.toBlob(res, "image/webp", 0.9));
+      return b && b.type === "image/webp" && b.size < file.size ? new File([b], file.name.replace(/\.\w+$/, "") + ".webp", { type: "image/webp" }) : file;
+    } catch (e) { return file; }
+  }
+  // Old look, if ever needed: ?classic=1
 })();
 </script>
 </body></html>
