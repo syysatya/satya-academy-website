@@ -48,3 +48,14 @@ test("a piece that keeps failing is marked as an error after 3 tries", async () 
   for (let i = 0; i < 3; i++) await classAiQueue(env);
   assert.equal(await env.DB.prepare("SELECT status FROM class_audio").first("status"), "error");
 });
+
+test("the teacher's view leaves out possible violations", async () => {
+  const { teacherAnalysis } = await import("../cloudflare/class-ai.ts");
+  const { env } = setup(async () => ({}));
+  await env.DB.prepare("INSERT INTO class_analysis (session_id, transcript, analysis) VALUES (7, 'x', ?)")
+    .bind(JSON.stringify({ summary: "ok", possibleViolations: [{ rule: "rude words" }] })).run();
+  const a = await teacherAnalysis(env, 7);
+  assert.equal(a.analysis.summary, "ok");
+  assert.equal(a.analysis.possibleViolations, undefined);
+  assert.equal(await teacherAnalysis(env, 8), null);
+});

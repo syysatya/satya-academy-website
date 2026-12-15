@@ -5,6 +5,7 @@
 //      speaker names, count talk time, and ask the language model for the analysis -> class_analysis (status 'pending').
 // Parents see the summary only after the teacher approves it; possible violations are for the admin to review first.
 import type { Env } from "./worker";
+import { currentUser, fail, json, readJson, text } from "./platform";
 
 type Row = Record<string, unknown>;
 const STT_MODEL = "@cf/openai/whisper-large-v3-turbo";
@@ -99,4 +100,71 @@ export async function classAiQueue(env: Env) {
   if (!ok) return;
   await transcribePieces(env);
   await analyseClasses(env);
+}
+
+const parse = (v: unknown) => { try { return JSON.parse(String(v || "{}")); } catch { return {}; } };
+
+// For the teacher's glimpse form: the analysis without the possible violations (those go to the admin first).
+export async function teacherAnalysis(env: Env, sessionId: number) {
+  const r = await env.DB.prepare("SELECT stats, analysis, status FROM class_analysis WHERE session_id = ?").bind(sessionId).first<Row>().catch(() => null);
+  if (!r) return null;
+  const { possibleViolations: _v, ...analysis } = parse(r.analysis);
+  return { stats: parse(r.stats), analysis, status: r.status };
+}
+
+// Admin → Class AI tab.
+//   GET  /api/admin/classai             latest analysed classes
+//   GET  /api/admin/classai/<id>        one class: analysis and full transcript
+//   POST /api/admin/classai/<id>        { action: "reviewed" } or { action: "send", note } (a bell note to the class's teacher)
+export async function handleClassAi(request: Request, env: Env): Promise<Response | null> {
+  const url = new URL(request.url), p = url.pathname;
+  if (!p.startsWith("/api/admin/classai")) return null;
+  const user = await currentUser(request, env);
+  if (!user) return fail("Please log in.", 401, "login_required");
+  if (user.role !== "admin") return fail("Admin only.", 403);
+  const ok = await env.DB.prepare("SELECT 1 FROM sqlite_master WHERE name = 'class_analysis'").first().catch(() => null);
+  if (!ok) return fail("Not set up yet: run cloudflare/migrations/0049_class_recordings.sql in the D1 console.", 503);
+  const SEL = `SELECT x.session_id AS id, x.stats, x.analysis, x.status, x.approved_at AS approvedAt, x.admin_reviewed_at AS reviewedAt,
+      x.violation_sent_at AS sentAt, x.created_at AS createdAt, s.title, s.start_at AS startAt, t.id AS teacherId, t.display_name AS teacher,
+      (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS students
+    FROM class_analysis x LEFT JOIN class_sessions s ON s.id = x.session_id LEFT JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id
+    LEFT JOIN teachers t ON t.id = cs.teacher_id`;
+  const shape = (r: Row) => { const a = parse(r.analysis); return { ...r, stats: parse(r.stats), analysis: a,
+    violations: Array.isArray(a.possibleViolations) ? a.possibleViolations.length : 0, title: r.title || "Demo / trial class" }; };
+  try {
+    if (request.method === "GET" && p === "/api/admin/classai") {
+      const [list, waiting] = await Promise.all([
+        env.DB.prepare(SEL + " ORDER BY x.created_at DESC LIMIT 60").all<Row>(),
+        env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(duration_ms), 0) AS ms FROM class_audio WHERE status = 'new'").first<Row>(),
+      ]);
+      return json({ classes: list.results.map(shape), waiting });
+    }
+    const m = p.match(/^\/api\/admin\/classai\/(\d+)$/);
+    if (!m) return fail("Not found.", 404);
+    const r = await env.DB.prepare(SEL + " WHERE x.session_id = ?").bind(Number(m[1])).first<Row>();
+    if (!r) return fail("Not found.", 404);
+    if (request.method === "GET") {
+      const tr = await env.DB.prepare("SELECT transcript FROM class_analysis WHERE session_id = ?").bind(r.id).first<{ transcript: string }>();
+      return json({ ...shape(r), transcript: tr?.transcript || "" });
+    }
+    if (request.method !== "POST") return fail("Not found.", 404);
+    const b = await readJson(request);
+    if (b.action === "reviewed") {
+      await env.DB.prepare("UPDATE class_analysis SET admin_reviewed_at = datetime('now') WHERE session_id = ?").bind(r.id).run();
+      return json({ ok: true });
+    }
+    if (b.action === "send") {
+      const note = text(b.note, 2000);
+      if (!note) return fail("Write the note for the teacher first.");
+      if (!r.teacherId) return fail("This class has no assigned teacher to send to.");
+      await env.DB.prepare("INSERT INTO teacher_notifications (teacher_id, title, body, link) VALUES (?, ?, ?, ?)")
+        .bind(r.teacherId, `Note from the admin about your class (${String(r.startAt || "").slice(0, 10)})`, note, "/teach#/glimpse").run();
+      await env.DB.prepare("UPDATE class_analysis SET violation_sent_at = datetime('now'), admin_reviewed_at = COALESCE(admin_reviewed_at, datetime('now')) WHERE session_id = ?").bind(r.id).run();
+      return json({ ok: true });
+    }
+    return fail("Unknown action.");
+  } catch (e) {
+    console.error("Class AI admin error", e);
+    return fail("Something went wrong. Please try again.", 500);
+  }
 }

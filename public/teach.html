@@ -870,6 +870,7 @@ async function viewGlimpse(id) {
       <p class="muted" style="margin:.4rem 0">From Google Meet, Tactiq or any note-taker. The AI fills the summary, private note, topics and homework below; check and edit them before saving. The transcript itself is not saved.</p>
       <textarea id="tr" rows="6" placeholder="Paste the transcript here…"></textarea>
       <div class="actions"><button class="btn secondary small" type="button" id="tr-go">Draft with AI</button></div></details>` : ""}
+    ${aiCard(d.ai)}
     <label>Summary <span class="muted">(students and parents see this)</span><textarea id="summary" rows="4" maxlength="3000" required placeholder="What we did, how the student did, what to work on next.">${esc(g.summary || "")}</textarea></label>
     <label>Homework given<textarea id="hw" rows="2" maxlength="2000" placeholder="e.g. Worksheet 3, questions 1–10">${esc(g.homework || "")}</textarea></label>
     <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:end"><label style="flex:1 1 260px">Worksheet <span class="muted">(PDF or image: given as homework to this class's students)</span><input id="hwfile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
@@ -889,6 +890,17 @@ async function viewGlimpse(id) {
   const sync = () => { $("#testrow").hidden = kind() !== "test"; $("#topicrow").hidden = !["topic", "test", "homework", "doubts"].includes(kind());
     if ($("#nchosen")) $("#nchosen").textContent = document.querySelectorAll('input[name="skill"]:checked').length + " topic(s) ticked"; };
   $("#gl").addEventListener("change", sync); sync();
+  // The class recording's AI analysis: fill the glimpse from it (at once when the glimpse is still empty).
+  const useAi = () => { const a = d.ai.analysis, list = (x) => (Array.isArray(x) ? x : []).filter(Boolean);
+    const lines = [a.summary || ""];
+    if (list(a.strengths).length) lines.push("Strengths: " + list(a.strengths).join("; "));
+    if (list(a.weaknesses).length) lines.push("To work on: " + list(a.weaknesses).join("; "));
+    if (list(a.recommendations).length) lines.push("Next steps: " + list(a.recommendations).join("; "));
+    $("#summary").value = lines.filter(Boolean).join("\n").slice(0, 3000);
+    if (a.topics && !$("#topics").value.trim()) $("#topics").value = String(a.topics).slice(0, 500);
+    if (a.homework && !$("#hw").value.trim()) $("#hw").value = String(a.homework).slice(0, 2000); };
+  if ($("#ai-use")) $("#ai-use").addEventListener("click", () => { useAi(); toast("Filled from the AI analysis. Check it, tick the topics, then save."); });
+  if (d.ai && d.ai.analysis && d.ai.analysis.summary && !g.summary) useAi();
   if ($("#tr-go")) $("#tr-go").addEventListener("click", async () => {
     const b = $("#tr-go"); b.disabled = true; b.textContent = "Drafting… (up to a minute)";
     try {
@@ -916,6 +928,20 @@ async function viewGlimpse(id) {
     try { await api(`/api/teach/glimpse/${id}`, { form: fd }); toast("Glimpse saved."); await load(); location.hash = "#/glimpse"; }
     catch (err) { toast(err.message, true); b.disabled = false; b.textContent = "Save glimpse"; }
   });
+}
+// AI analysis of the class recording, shown in the glimpse form. Saving the glimpse approves it for students and parents.
+function aiCard(ai) {
+  if (!ai || !ai.analysis || !ai.analysis.summary) return "";
+  const a = ai.analysis, li = (x) => (Array.isArray(x) && x.length ? `<ul style="margin:.2rem 0 .5rem 1.1rem;padding:0">${x.map((v) => `<li>${esc(v)}</li>`).join("")}</ul>` : '<p class="muted" style="margin:.2rem 0 .5rem">—</p>');
+  const talk = Object.entries((ai.stats && ai.stats.talkMs) || {}), total = talk.reduce((n, [, ms]) => n + ms, 0) || 1;
+  return `<details class="card" open style="padding:.6rem .9rem;margin:.4rem 0 1rem;background:var(--surface2)"><summary style="cursor:pointer;font-weight:700">🎙️ AI analysis of the class recording ${ai.status === "approved" ? '<span class="chip ok">Approved</span>' : '<span class="chip warn">Check, then save the glimpse to approve</span>'}</summary>
+    <p class="muted" style="margin:.4rem 0">Drafted from the class audio. Students and parents see only what you save in the summary below.</p>
+    ${talk.length ? `<p style="margin:.3rem 0"><b>Talk time:</b> ${talk.map(([k, ms]) => `${esc(k)} ${Math.round(ms / 60000)} min (${Math.round((ms / total) * 100)}%)`).join(" · ")}</p>` : ""}
+    ${a.engagement ? `<p style="margin:.3rem 0"><b>Engagement:</b> ${esc(a.engagement)}</p>` : ""}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.5rem 1rem">
+      <div><b>Strengths</b>${li(a.strengths)}</div><div><b>To work on</b>${li(a.weaknesses)}</div><div><b>Next steps</b>${li(a.recommendations)}</div></div>
+    ${a.teacherFeedback ? `<p style="margin:.3rem 0"><b>For you (private):</b> ${esc(a.teacherFeedback)}</p>` : ""}
+    <div class="actions"><button class="btn secondary small" type="button" id="ai-use">Fill the glimpse from this</button></div></details>`;
 }
 // Student files shared before a class: open them right from the class card.
 document.addEventListener("click", async (e) => {
