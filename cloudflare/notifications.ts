@@ -6,6 +6,7 @@
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
 import { currentParent } from "./billing";
+import { currentTeacher } from "./teachers";
 
 type Row = Record<string, unknown>;
 const AUDIENCES = ["students", "parents", "everyone"];
@@ -57,7 +58,24 @@ export async function handleNotifications(request: Request, env: Env): Promise<R
       binds = [user.id];
     } else {
       const parent = await currentParent(request, env);
-      if (!parent) return fail("Please log in.", 401, "login_required");
+      if (!parent) {
+        // A teacher account: their own class reminders (teacher_notifications, 0047).
+        const t = await currentTeacher(request, env);
+        if (!t) return fail("Please log in.", 401, "login_required");
+        const tw = "t:" + t.id;
+        if (method === "POST" && p === "/api/notifications/seen") {
+          await db.prepare("INSERT INTO notification_seen (who, seen_at) VALUES (?, datetime('now')) ON CONFLICT (who) DO UPDATE SET seen_at = datetime('now')").bind(tw).run();
+          return json({ ok: true });
+        }
+        if (method === "GET" && p === "/api/notifications") {
+          const seen = (await db.prepare("SELECT seen_at FROM notification_seen WHERE who = ?").bind(tw).first<{ seen_at: string }>())?.seen_at || "";
+          const rows = await db.prepare(`SELECT id, 'info' AS kind, title, body, link, created_at AS createdAt FROM teacher_notifications
+            WHERE teacher_id = ? AND created_at > datetime('now', '-60 days') ORDER BY id DESC LIMIT 30`).bind(t.id).all<Row>();
+          const list = rows.results.map((r) => ({ ...r, isNew: String(r.createdAt) > seen }));
+          return json({ notifications: list, unread: list.filter((n) => n.isNew).length });
+        }
+        return fail("Not found.", 404);
+      }
       who = "p:" + parent.id;
       sql = "(audience = 'user' AND user_id IN (SELECT user_id FROM parent_students WHERE parent_id = ?1)) OR audience IN ('parents', 'everyone')";
       binds = [parent.id];
