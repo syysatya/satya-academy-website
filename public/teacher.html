@@ -27,7 +27,7 @@
 <script>
 let tab = location.hash === "#plans" ? "plans" : "home", openCourse = null, curriculumCourse = null, quizLesson = null, editLesson = null, quizReturn = "curriculum", lessonDraft = null, hwDraft = null;
 
-function setTab(name) { if (typeof leaveOk === "function" && !leaveOk()) return; tab = name; openCourse = null; curriculumCourse = null; quizLesson = null; editLesson = null; edKeys = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } if (typeof B !== "undefined") B.reset(); render(); }
+function setTab(name) { markSeen(name); if (typeof leaveOk === "function" && !leaveOk()) return; tab = name; openCourse = null; curriculumCourse = null; quizLesson = null; editLesson = null; edKeys = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } if (typeof B !== "undefined") B.reset(); render(); }
 const ADMIN_TABS = [
   { id: "students", icon: "👩‍🎓", label: "Students", group: "People", note: "Add students, passwords, progress" },
   { id: "teachers", icon: "🧑‍🏫", label: "Teachers", group: "People", note: "Teacher accounts, pay, who teaches whom" },
@@ -48,7 +48,7 @@ const ADMIN_TABS = [
 ];
 function viewAdminHome(badge) {
   const groups = [...new Set(ADMIN_TABS.map((t) => t.group))];
-  const card = (t) => `<button class="adm-card" type="button" data-go="${t.id}"><span class="ic" aria-hidden="true">${t.icon}</span><span><strong>${t.label}${badge[t.id] ? ` <span class="badge">${badge[t.id]}</span>` : ""}</strong><small>${t.note}</small></span><span class="ar" aria-hidden="true">→</span></button>`;
+  const card = (t) => `<button class="adm-card" type="button" data-go="${t.id}"><span class="ic" aria-hidden="true">${t.icon}</span><span><strong>${t.label}${newDot(t.id)}${badge[t.id] ? ` <span class="badge">${badge[t.id]}</span>` : ""}</strong><small>${t.note}</small></span><span class="ar" aria-hidden="true">→</span></button>`;
   const link = (href, icon, label, note) => `<a class="adm-card" href="${href}"><span class="ic" aria-hidden="true">${icon}</span><span><strong>${label}</strong><small>${note}</small></span><span class="ar" aria-hidden="true">↗</span></a>`;
   $("#view").innerHTML = groups.map((g) => `<h2 class="adm-h">${g}</h2><div class="adm-grid">${ADMIN_TABS.filter((t) => t.group === g).map(card).join("")}</div>`).join("") +
     `<h2 class="adm-h">Shortcuts</h2><div class="adm-grid">${link("/teach", "🎓", "Teaching view", "Your classes, glimpses, loop, assignments")}${link("/teach?as=admin#/chat/all", "💬", "All chats", "Read every student–teacher chat (view only)")}${link("/quiz", "📝", "Quiz builder", "What students see")}${link("/tools/", "📈", "Math Tools", "Graphing calculator and visual tools")}${link("/", "🌐", "Website", "satyaacademy.org")}</div>`;
@@ -77,7 +77,7 @@ async function render() {
   const T = ADMIN_TABS, badge = { marking: pending, trials: newTrials, plans: BADGES.plans };
   main.innerHTML = `<nav class="adm-bar" role="tablist" aria-label="Admin sections">
     <button role="tab" aria-selected="${tab === "home"}" data-tab="home"><span aria-hidden="true">🏠</span>Home</button>
-    ${T.map((t) => `<button role="tab" aria-selected="${tab === t.id || (tab === "curriculum" && t.id === "courses")}" data-tab="${t.id}"><span aria-hidden="true">${t.icon}</span>${t.label}${badge[t.id] ? `<span class="badge">${badge[t.id]}</span>` : ""}</button>`).join("")}</nav><div id="view"></div>`;
+    ${T.map((t) => `<button role="tab" aria-selected="${tab === t.id || (tab === "curriculum" && t.id === "courses")}" data-tab="${t.id}"><span aria-hidden="true">${t.icon}</span>${t.label}${newDot(t.id)}${badge[t.id] ? `<span class="badge">${badge[t.id]}</span>` : ""}</button>`).join("")}</nav><div id="view"></div>`;
   main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
   if (window.watchNav) { const bar = main.querySelector(".adm-bar"); delete bar.dataset.fit; watchNav(bar); }
   edKeys = null;

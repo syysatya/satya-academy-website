@@ -18,7 +18,8 @@ test("balance: oldest credit first, expiry, refunds and classes without credit",
   const credits = [{ id: 1, classes: 5, createdMs: T("2026-11-01T00:00:00Z"), expiresMs: T("2026-12-01T00:00:00Z") }, { id: 2, classes: 12, createdMs: T("2026-11-20T00:00:00Z"), expiresMs: null }];
   const used = [T("2026-11-05T10:00:00Z"), T("2026-11-10T10:00:00Z"), T("2026-12-05T10:00:00Z")].map((ms) => ({ ms, hours: 1 }));
   const b = balance(credits, used, now);
-  assert.deepEqual({ ...b, nextExpiry: undefined }, { purchased: 17, used: 3, remaining: 11, expired: 3, unpaid: 0, nextExpiry: undefined }, "the Dec class can't use the expired trial pack");
+  assert.deepEqual({ ...b, nextExpiry: undefined, packs: undefined }, { purchased: 17, used: 3, remaining: 11, expired: 3, unpaid: 0, nextExpiry: undefined, packs: undefined }, "the Dec class can't use the expired trial pack");
+  assert.equal(b.packs.reduce((s, p) => s + p.left, 0), b.remaining + b.expired, "per-package classes left add up");
   assert.equal(balance([...credits, { id: 3, classes: -4, createdMs: now, expiresMs: null }], used, now).remaining, 7, "a refund cancels 4 unused, still-valid classes");
   assert.equal(balance([{ id: 1, classes: 1, createdMs: 0, expiresMs: null }], used, now).unpaid, 2);
 });
@@ -111,12 +112,12 @@ test("Razorpay: pay link for a lead, webhook records once, then linked to a stud
   try {
     const st = await call(DB, "POST", `/api/pay/${tok}/start`, {}, undefined, { env: keys });
     assert.equal(st.body.url, "https://rzp.io/i/abc");
-    assert.equal(sent.body.amount, 7500);
+    assert.equal(sent.body.amount, 7650); // 75.00 + 2% USD transaction charge
     assert.equal(sent.body.currency, "USD");
     assert.equal(sent.body.reference_id, `Q-${q.body.id}`);
     assert.equal(sent.auth, "Basic " + Buffer.from("rzp_test_x:keysec").toString("base64"));
   } finally { globalThis.fetch = realFetch; }
-  const ev = JSON.stringify({ event: "payment_link.paid", payload: { payment_link: { entity: { id: "plink_9", reference_id: `Q-${q.body.id}`, amount_paid: 7500, currency: "USD" } }, payment: { entity: { id: "pay_77", method: "card", amount: 7500 } } } });
+  const ev = JSON.stringify({ event: "payment_link.paid", payload: { payment_link: { entity: { id: "plink_9", reference_id: `Q-${q.body.id}`, amount_paid: 7650, currency: "USD" } }, payment: { entity: { id: "pay_77", method: "card", amount: 7650 } } } });
   const sig = createHmac("sha256", "whsec").update(ev).digest("hex");
   assert.equal((await call(DB, "POST", "/api/payments/razorpay-webhook", ev, undefined, { env: keys, headers: { "X-Razorpay-Signature": "bad" } })).status, 401);
   assert.equal((await call(DB, "POST", "/api/payments/razorpay-webhook", ev, undefined, { env: keys, headers: { "X-Razorpay-Signature": sig } })).status, 200);
@@ -133,4 +134,14 @@ test("Razorpay: pay link for a lead, webhook records once, then linked to a stud
   assert.equal((await studentBalance(DB, 2)).purchased, 5);
   await call(DB, "POST", `/api/admin/payments/quotes/${q.body.id}/link`, { userId: 2 }, admin);
   assert.equal((await studentBalance(DB, 2)).purchased, 5, "credits are added once");
+});
+
+test("USD transaction charge is its own line, recomputed on edit; INR has none", async () => {
+  const { withFee, isTrialPackage } = await import("../cloudflare/payments-logic.ts");
+  const base = [{ label: "12 classes", qty: 1, rate: 204, amount: 204 }];
+  const usd = withFee(base, "USD", 4, 2);
+  assert.equal(usd.length, 2); assert.equal(usd[1].label, "Transaction charge (2%)"); assert.equal(usd[1].amount, 4);
+  assert.equal(withFee(usd, "USD", 0, 2).length, 2, "old charge line replaced, not doubled");
+  assert.equal(withFee(usd, "INR", 0, 2).length, 1);
+  assert.ok(isTrialPackage({ name: "Trial pack: 5 classes" })); assert.ok(!isTrialPackage({ name: "12 classes" }));
 });

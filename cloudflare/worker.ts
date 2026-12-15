@@ -4,6 +4,7 @@ import { handleParentPortal } from "./parent-portal";
 import { handleReport } from "./student-profile";
 import { handlePlanTemplates } from "./plan-templates";
 import { homeworkReminders } from "./notifications";
+import { classReminders, adminDailySummary, handlePush } from "./reminders";
 import { handleClassPrep } from "./class-prep";
 import { handleChat } from "./chat";
 import { handleLibrary } from "./library";
@@ -76,7 +77,10 @@ async function verifyTurnstile(token: string,secret: string): Promise<boolean> {
   const result=await response.json<{success?:boolean}>();return result.success===true;
 }
 export default {
-  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+  async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    // Every 5 minutes: upcoming-class reminders (cloudflare/reminders.ts). The daily run does the rest.
+    if (event.cron === "*/5 * * * *") { ctx.waitUntil(classReminders(env).catch((e) => console.error("Class reminders failed", e))); return; }
+    ctx.waitUntil(adminDailySummary(env).catch((e) => console.error("Admin summary failed", e)));
     ctx.waitUntil(homeworkReminders(env.DB).catch((e) => console.error("Homework reminders failed", e)));
     ctx.waitUntil(lowBalanceAlerts(env).catch((e) => console.error("Low balance alerts failed", e)));
   },
@@ -111,6 +115,8 @@ export default {
     // Teacher accounts (admin: manage teachers; teachers: their own classes).
     // Class logs (glimpses) and class notes. Before handleTeachers (both use /api/teach/).
     // Notifications for students and parents, and admin announcements.
+    const push=await handlePush(request,env); // phone/desktop alerts for class reminders
+    if(push)return push;
     const notes=await handleNotifications(request,env);
     if(notes)return notes;
     const report=await handleReport(request,env);
