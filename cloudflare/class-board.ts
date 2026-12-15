@@ -7,7 +7,7 @@ import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./worker";
 import { currentUser, fail, json, type User } from "./platform";
 import { currentTeacher } from "./teachers";
-import { DEMO_BOARD, demoFor } from "./trials";
+import { DEMO_BOARD, demoFor, demoGuest } from "./trials";
 import { liveAv } from "./live-av";
 import { annMessage, canChat, canDraw, permsOf, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
@@ -68,7 +68,12 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
   try {
     let user = await currentUser(request, env);
     let s: Row | null = null, teacher = false;
-    if (!user) {
+    const guestKey = url.searchParams.get("k") || "";
+    const guest = !user && guestKey && Number(m[1]) >= DEMO_BOARD ? await demoGuest(env, Number(m[1]), guestKey) : null;
+    if (guest) { // a demo student with the class board link (no login)
+      s = guest.s;
+      user = { id: -(2000000000 + Number(m[1]) - DEMO_BOARD), username: "", display_name: guest.name, role: "student", must_change_password: 0 } as User;
+    } else if (!user) {
       // A teacher login (not the admin): only classes in calendars assigned to them. Their board id is negative.
       const t = await currentTeacher(request, env);
       if (!t) return fail("Please log in to open the class board.", 401, "login_required");
@@ -117,19 +122,33 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
       await env.FILES.put(key, body, { httpMetadata: { contentType: type }, customMetadata: { session: String(s.id) } });
       return json({ key });
     }
-    if (!m[2]) {
-      return json({ session: { id: s.id, title: s.title, startAt: s.start_at, endAt: s.end_at, status: s.gcal_status, meetUrl: s.meet_url || "" },
-        teacher, writable, me: { id: user.id, name: user.display_name } });
+    // Each student has their own board for each class. When a calendar has one student (the usual 1:1 class) the board
+    // keeps its old name, so saved boards stay. On a calendar with several students, each student gets a separate board,
+    // and the teacher picks whose board to open (?s=<student id>).
+    const pupils = Number(s.id) >= DEMO_BOARD || !s.calendar_id ? [] : (await env.DB.prepare(`SELECT u.id, u.display_name AS name FROM calendar_students st JOIN users u ON u.id = st.user_id
+      WHERE st.calendar_id = ? ORDER BY u.display_name`).bind(s.calendar_id).all<Row>()).results;
+    let who = 0;
+    if (pupils.length > 1) {
+      if (!teacher) who = user.id;
+      else { const want = Number(url.searchParams.get("s")) || 0; who = pupils.some((x) => Number(x.id) === want) ? want : 0; }
     }
+    const needPick = pupils.length > 1 && !who;
+    if (!m[2]) {
+      return json({ session: { id: s.id, title: s.title, startAt: s.start_at, endAt: s.end_at, status: s.gcal_status, meetUrl: teacher ? s.meet_url || "" : "" },
+        teacher, writable, me: { id: user.id, name: user.display_name },
+        student: who ? { id: who, name: String(pupils.find((x) => Number(x.id) === who)?.name || "") } : null,
+        pick: needPick ? pupils.map((x) => ({ id: x.id, name: x.name })) : null });
+    }
+    if (needPick && (m[2] === "/ws" || m[2] === "/image")) return fail("Choose which student's board to open.", 400);
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return fail("Expected a live connection.", 426);
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
     const tag: BoardTag = { id: user.id, name: user.display_name, teacher, writable };
     // ?kind=graph: the class graph (a shared graphing calculator with an annotation layer), a separate board.
     const graph = url.searchParams.get("kind") === "graph";
-    const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id));
+    const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id + (who ? "-u" + who : "")));
     const endQ = !graph && s.end_at ? "&end=" + encodeURIComponent(String(s.end_at)) : "";
-    return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id) + endQ, { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
+    return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id) + endQ + "&meet=" + encodeURIComponent(graph ? "" : String(s.meet_url || "")), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
   } catch (error) {
     console.error("Class board error", error);
     return fail("Something went wrong. Please try again.", 500);
@@ -155,6 +174,14 @@ export class ClassBoard extends DurableObject<Env> {
     const all = await this.ctx.storage.list<Stroke>({ prefix: "s:" });
     for (const st of all.values()) this.strokes.set(st.id, st);
     return this.meta;
+  }
+  private meetUrl = "";
+  private meetOpen: boolean | null = null;
+  // Google Meet is only a backup: students get the link only after the teacher unlocks it.
+  private async meetMsg(tag: BoardTag) {
+    this.meetUrl ||= (await this.ctx.storage.get<string>("meetUrl")) ?? "";
+    this.meetOpen ??= (await this.ctx.storage.get<boolean>("meetOpen")) ?? false;
+    return { t: "meet", open: this.meetOpen, url: tag.teacher || this.meetOpen ? this.meetUrl : "" };
   }
   private sockets(except?: WebSocket) { return this.ctx.getWebSockets().filter((ws) => ws !== except && ws.readyState === WebSocket.OPEN); }
   private send(ws: WebSocket, msg: Record<string, unknown>) { try { ws.send(JSON.stringify(msg)); } catch { /* gone */ } }
@@ -183,6 +210,8 @@ export class ClassBoard extends DurableObject<Env> {
     const meta = await this.load();
     const session = Number(new URL(request.url).searchParams.get("session")) || 0;
     if (session && session !== this.session) { this.session = session; await this.ctx.storage.put("session", session); }
+    const meetUrl = new URL(request.url).searchParams.get("meet") || "";
+    if (meetUrl && meetUrl !== this.meetUrl) { this.meetUrl = meetUrl; await this.ctx.storage.put("meetUrl", meetUrl); }
     const end = new URL(request.url).searchParams.get("end") || "";
     if (end && end !== this.endBase) {
       const e = await this.ctx.storage.get<{ base: string; ext: number }>("end");
@@ -197,6 +226,7 @@ export class ClassBoard extends DurableObject<Env> {
     this.send(server, { t: "init", me: tag, endAt: this.endAt(), ext: this.ext, paper: meta.paper, pages: meta.pages, locked: meta.locked, follow: meta.follow, view: meta.view, total: list.length, graph: meta.graph || null, tabs: meta.tabs || null, tab: meta.tab || "", tp: meta.tp || 0 });
     for (let i = 0; i < list.length; i += INIT_CHUNK) this.send(server, { t: "strokes", strokes: list.slice(i, i + INIT_CHUNK) });
     this.send(server, { t: "ready" });
+    this.send(server, await this.meetMsg(tag));
     this.send(server, { t: "chatlog", msgs: await this.chatLog() });
     for (const ws of this.sockets(server)) { const a = ws.deserializeAttachment() as (BoardTag & { av?: Row }) | null; if (a?.av) this.send(server, { t: "av", id: a.id, name: a.name, teacher: a.teacher, av: a.av }); }
     this.deliver([{ to: "all", msg: { t: "people", people: this.people() } }]);
@@ -208,6 +238,13 @@ export class ClassBoard extends DurableObject<Env> {
     if (message === "ping") { this.send(ws, { t: "pong" }); return; }
     const tag = ws.deserializeAttachment() as BoardTag | null;
     if (!tag) return;
+    if (message.startsWith('{"t":"meet"')) { // teacher locks / unlocks the Google Meet backup link for students
+      if (!tag.teacher) return;
+      let open = false; try { open = !!(JSON.parse(message) as { open?: boolean }).open; } catch { return; }
+      this.meetOpen = open; await this.ctx.storage.put("meetOpen", open);
+      for (const s of this.sockets()) { const a = s.deserializeAttachment() as BoardTag | null; if (a) this.send(s, await this.meetMsg(a)); }
+      return;
+    }
     if (message === '{"t":"extend"}') { // the teacher adds 5 minutes (up to 2 hours in all)
       if (!this.endBase) { const e = await this.ctx.storage.get<{ base: string; ext: number }>("end"); if (e) { this.endBase = e.base; this.ext = e.ext || 0; } }
       if (!tag.teacher || !this.endBase) return;
