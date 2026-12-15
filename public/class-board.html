@@ -141,6 +141,7 @@ body.v2 .chat-form input{background:#06152b;color:#eaf1fb;border-color:#1d3a63}
 .cb-rail{width:56px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-left:1px solid #1d3a63}
 .cb-rail button,.cb-rail a{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#9db4d6;background:none;border:0;cursor:pointer;font-size:1.15rem;position:relative;text-decoration:none}
 .cb-rail button:hover,.cb-rail a:hover,.cb-rail [aria-pressed=true]{background:#123057;color:#fff}
+.cb-rail .rlk{position:absolute;right:2px;bottom:2px;font-size:10px;line-height:1}
 .cb-rail .sp{flex:1}.cb-rail .leave{color:#ff8a8a}
 .cb-rail .rb{position:absolute;right:3px;top:3px;background:#e5484d;color:#fff;border-radius:999px;font-size:10px;min-width:16px;height:16px;display:grid;place-items:center}
 .cb-pop{position:fixed;z-index:50;background:#0d2748;border:1px solid #1d3a63;border-radius:12px;padding:6px;min-width:250px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px}
@@ -1063,7 +1064,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     <button type="button" id="r-teach" title="Teacher controls" hidden><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
     <button type="button" id="r-lib" title="My folders" hidden><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
     <button type="button" id="r-notes" title="Past class notes"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/></svg></button>
-    <button type="button" id="r-set" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button><span class="sp"></span>
+    <button type="button" id="r-set" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+    <button type="button" id="r-meet" title="Google Meet backup" hidden><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3v8l-6-3"/></svg><span class="rlk" id="r-meetk">🔒</span></button><span class="sp"></span>
     <button type="button" id="r-full" title="Full screen"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><a id="r-leave" class="leave" title="Leave class" href="#"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></a>`;
   q(".cb-main").appendChild(rail);
   const pops = [];
@@ -1083,6 +1085,12 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   const st = pop("p-set", "<h4>Settings</h4>"); ["avns", "soundbtn", "avleave"].forEach((id) => { const b = q("#" + id); if (b) { b.classList.add("btn"); st.appendChild(b); } });
   q("#soundbtn").textContent = "🔔 Notification sounds"; q("#avleave").textContent = "🎥 Leave video (stay on the board)";
   q("#r-set").onclick = () => openPop(st, q("#r-set"));
+  // Google Meet backup: a small rail icon (under Settings) instead of big header buttons; its menu holds the lock and the link.
+  const mp = pop("p-meet", "<h4>Google Meet backup</h4>"), mbox = q("#meetbox"), rm = q("#r-meet");
+  if (mbox) { mp.appendChild(mbox); mbox.style.cssText = "display:flex;flex-direction:column;gap:2px"; ["#meetlock", "#meet"].forEach((x) => { const b = q(x); if (b) b.classList.remove("secondary", "small"); });
+    const syncMeet = () => { rm.hidden = mbox.hidden; const open = typeof B !== "undefined" && !!B.meetOpen; q("#r-meetk").textContent = open ? "🔓" : "🔒"; rm.title = open ? "Google Meet backup (students can see it)" : "Google Meet backup (locked for students)"; if (mbox.hidden) mp.hidden = true; };
+    new MutationObserver(syncMeet).observe(mbox, { attributes: true, subtree: true, childList: true, characterData: true }); syncMeet();
+    rm.onclick = () => openPop(mp, rm); }
   // Chat / people: open the side panel on that tab; press again to hide the panel.
   const side = q("#side"), showSide = (tab) => { const was = !side.hidden && q(tab).getAttribute("aria-selected") === "true"; if (was) { q("#sidebtn").click(); } else { if (side.hidden) q("#sidebtn").click(); q(tab).click(); }
     q("#r-chat").setAttribute("aria-pressed", String(!side.hidden && q("#tabchat").getAttribute("aria-selected") === "true")); q("#r-ppl").setAttribute("aria-pressed", String(!side.hidden && q("#tabppl").getAttribute("aria-selected") === "true")); };
