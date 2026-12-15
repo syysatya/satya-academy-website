@@ -719,7 +719,6 @@ function passwordView() {
 // ---------- Home ----------
 function card(c) {
   const now = Date.now(), s = Date.parse(c.startAt), e = Date.parse(c.endAt);
-  const canJoin = c.meetUrl && now >= s - JOIN_EARLY && now < e;
   const prev = S.classes.filter((x) => x.calendar === c.calendar && x.status === "completed" && Date.parse(x.startAt) < s).pop();
   return `<article class="tc-card ${c.status === "live" ? "live" : ""}">
     <div><p class="tc-time">${tm(c.startAt)}</p><div class="tc-sub">${dt(c.startAt)} · ${c.status === "live" ? "Happening now" : "Upcoming"}${c.classNo ? " · Class " + c.classNo : ""}${c.classNo && c.classNo % 10 === 0 ? ' <span class="chip warn">PTM due</span>' : ""}</div></div>
@@ -728,8 +727,7 @@ function card(c) {
       ${prev ? `<span class="muted" style="font-size:.85rem">Last class ${dt(prev.startAt)}</span>${prev.hasBoard ? `<a class="btn secondary small" href="/class-board?c=${prev.id}" target="_blank" rel="noopener">Last board ↗</a>` : ""}` : '<span class="muted" style="font-size:.85rem">First class in the last 30 days</span>'}
     </div></div>
     <div class="tc-sec"><h3>Teach</h3><div class="row">
-      ${c.meetUrl ? `<a class="btn small" href="${esc(c.meetUrl)}" target="_blank" rel="noopener noreferrer" ${canJoin ? "" : 'aria-disabled="true" title="Opens 15 minutes before class"'}>Join class ↗</a>` : '<span class="muted" style="font-size:.85rem">No Meet link in the calendar</span>'}
-      <a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Class board ↗</a>
+      <a class="btn small" href="/class-board?c=${c.id}" target="_blank" rel="noopener" title="Opens the Satya classroom (video, audio, board). Google Meet is the backup inside it.">Join class ↗</a>
       <button class="btn secondary small" type="button" onclick="shareClass(${c.id})" title="A plain message and link for the student (their time zone), for WhatsApp or email">Copy student link</button>
     </div></div>
     <div class="tc-sec"><h3>Wrap up</h3><div class="row">${c.status === "live" ? `<a class="btn secondary small" href="#/glimpse/${c.id}">＋ Add glimpse</a>` : '<span class="muted" style="font-size:.85rem">Write the glimpse after class</span>'}</div></div>
@@ -784,7 +782,7 @@ function demoCards() {
     return `<article class="tc-card ${live ? "live" : ""}"><div><p class="tc-time">${tm(d.demoAt)}</p><div class="tc-sub">${dt(d.demoAt)} · ${live ? "Happening now" : "Upcoming"} · ${d.demoMinutes} min · <span class="chip">Demo</span></div></div>
       <div class="tc-who"><div class="tc-av" aria-hidden="true">${esc(initials(d.studentName))}</div><div><strong>${esc(d.studentName)}</strong><div class="tc-sub" style="font-weight:500">${esc(d.subject)} · ${esc(d.grade)}${d.curriculum ? " · " + esc(d.curriculum) : ""}</div></div></div>
       ${d.notes ? `<div class="tc-sec"><h3>Parent's note</h3><div class="pre" style="font-size:.88rem">${esc(d.notes)}</div></div>` : ""}
-      <div class="tc-sec"><h3>Teach</h3><div class="row"><a class="btn small" href="/class-board?c=${DEMO_BOARD + d.id}" target="_blank" rel="noopener" ${now >= s - JOIN_EARLY ? "" : 'aria-disabled="true" title="Opens 15 minutes before class"'}>Join demo ↗</a>
+      <div class="tc-sec"><h3>Teach</h3><div class="row"><a class="btn small" href="/class-board?c=${DEMO_BOARD + d.id}" target="_blank" rel="noopener">Join demo ↗</a>
         ${d.boardKey ? `<button class="btn secondary small" type="button" title="A plain link and message for the parent (WhatsApp or email); the student needs no login" onclick="copyDemoLink(${d.id})">Copy student link</button>` : ""}</div>
         <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Opens the Satya classroom (video, audio, board).${d.meetUrl ? " Google Meet is the backup inside the classroom." : ""}</p></div>
       <div class="tc-sec"><h3>Wrap up</h3><div class="row"><a class="btn secondary small" href="#/demos">Demo feedback</a></div></div></article>`; }).join("")}</div>`;
