@@ -147,9 +147,17 @@ async function viewHealth() {
       return `<tr style="border-top:1px solid rgba(127,140,170,.2)"><td>${dt}</td><td>${n(w.requests)}</td><td>${n(w.errors)}</td><td>${w.cpuP50 != null ? w.cpuP50.toFixed(1) + " / " + w.cpuP99.toFixed(1) + " ms" : "—"}</td><td>${n(q.rowsRead)}</td><td>${n(q.rowsWritten)}</td></tr>`; }).join("")}
     </tbody></table></div>`;
   }
+  if (cf.connected && !cf.error && (cf.heavy || []).length) html += `<div class="card" style="padding:1rem;overflow:auto;margin-bottom:1rem"><h3 style="margin-top:0">Heaviest database queries · last 24 hours</h3>
+    <p class="muted" style="margin-top:0">Queries that read the most rows. A high "rows per run" usually means a missing index; send me this list if the page feels slow.</p>
+    <table style="width:100%;border-collapse:collapse;font-size:.85rem"><thead><tr style="text-align:left"><th>Rows read</th><th>Runs</th><th>Rows per run</th><th>Query</th></tr></thead><tbody>
+    ${cf.heavy.map((h) => `<tr style="border-top:1px solid rgba(127,140,170,.2)"><td>${n(h.rowsRead)}</td><td>${n(h.runs)}</td><td><strong style="color:${h.perRun > 2000 ? "#e5484d" : h.perRun > 300 ? "#f5a524" : "#30a46c"}">${n(h.perRun)}</strong></td><td><code style="font-size:.75rem">${esc(h.query)}</code></td></tr>`).join("")}</tbody></table></div>`;
+  html += `<div class="card" style="padding:1rem;margin-bottom:1rem"><div class="sectionhead"><h3 style="margin:0">Tidy database${newDot("tidy-db")}</h3><button class="btn" id="htidy" type="button">Tidy database</button></div>
+    <p class="muted" style="margin:.3rem 0 0">Refreshes the database's statistics so it picks the fastest way to run each query. Safe any time; takes a second. Most useful after a big import or once a week.</p><div id="htidyout"></div></div>`;
   if (!db.error) html += `<details class="card" style="padding:1rem"><summary><strong>Database tables</strong> · ${db.tables.length} tables, ${n(db.totalRows)} rows</summary><table style="width:100%;margin-top:.5rem;font-size:.9rem">${db.tables.map((t) => `<tr><td>${esc(t.name)}</td><td style="text-align:right">${n(t.rows)}</td></tr>`).join("")}</table></details>`;
   v.innerHTML = html;
   $("#hrefresh").onclick = viewHealth;
+  $("#htidy").onclick = async () => { const b = $("#htidy"); b.disabled = true; markSeen("tidy-db");
+    try { const r = await api("/api/admin/health/tidy", { json: {} }); $("#htidyout").innerHTML = `<p class="muted" style="margin:.4rem 0 0">Done in ${r.ms} ms.</p>`; } catch (e) { toast(e.message, true); } b.disabled = false; };
   $("#hspeed").onclick = async () => {
     const out = $("#hspeedout"), pages = [["Students", "/api/admin/students"], ["Lesson plans", "/api/teach/plans"], ["Availability", "/api/admin/availability"], ["Homework to mark", "/api/admin/submissions"], ["Trial requests", "/api/admin/trials?count=1"], ["Chat", "/api/chat/threads"]];
     out.innerHTML = '<p class="muted">Timing…</p>'; const rows = [];

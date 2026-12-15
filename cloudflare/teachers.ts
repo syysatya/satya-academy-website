@@ -278,7 +278,7 @@ export async function asTeacherLoop(request: Request, env: Env, p: string, metho
     if (kind === "reschedule") {
       // Check only the sessions these requests are about (not every class the teacher ever had).
       const ids = [...new Set((d.requests as Row[]).map((r) => Number(r.sessionId)).filter((x) => x > 0))].slice(0, 90);
-      const allowed = new Set(ids.length ? (await env.DB.prepare(`SELECT s.id FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id WHERE ${TEACHES} AND s.id IN (${ids.map((_, i) => "?" + (i + 2)).join(",")})`).bind(t.id, ...ids).all<{ id: number }>()).results.map((r) => r.id) : []);
+      const allowed = new Set(ids.length ? (await env.DB.prepare(`SELECT s.id FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id WHERE s.id IN (${ids.map((_, i) => "?" + (i + 2)).join(",")}) AND ${TEACHES}`).bind(t.id, ...ids).all<{ id: number }>()).results.map((r) => r.id) : []);
       return json({ requests: (d.requests as Row[]).filter((r) => allowed.has(Number(r.sessionId))) });
     }
     return json({ bookings: (d.bookings as Row[]).filter((b) => students.has(Number(b.userId))) });
