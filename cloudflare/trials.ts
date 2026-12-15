@@ -28,6 +28,14 @@ const SELECT = "SELECT tr.*, t.display_name AS teacher_name FROM trial_requests 
 
 export async function handleTrials(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
+  // Short student link for a demo: /demo/<id>-<12 letters> opens the demo classroom (no login).
+  const short = p.match(/^\/demo\/(\d+)-([0-9a-f]{12})$/);
+  if (short && method === "GET") {
+    const r = await env.DB.prepare("SELECT id, demo_at FROM trial_requests WHERE id = ? AND demo_at IS NOT NULL").bind(Number(short[1])).first<Row>();
+    const key = r ? await demoKey(env, Number(r.id), r.demo_at) : "";
+    if (!key || !key.startsWith(short[2])) return new Response("This demo link has expired or the class time changed. Please ask Satya Academy for a new link.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    return Response.redirect(`${url.origin}/class-board?c=${DEMO_BOARD + Number(r!.id)}&k=${key}`, 302);
+  }
   const isAdmin = p.startsWith("/api/admin/trials"), isTeach = p.startsWith("/api/teach/demos");
   if (!isAdmin && !isTeach) return null;
   try {
@@ -115,7 +123,7 @@ async function teachRoutes(request: Request, env: Env, p: string, method: string
     const { results } = await db.prepare(`${SELECT} WHERE tr.teacher_id = ? ORDER BY tr.demo_at IS NULL, tr.demo_at DESC LIMIT 200`).bind(t.id).all<Row>();
     const keys = await Promise.all(results.map((r) => r.demo_at ? demoKey(env, Number(r.id), r.demo_at) : ""));
     return json({ demos: results.map((r, i) => { const s = shape(r); return { id: s.id, boardKey: keys[i], studentName: s.studentName, grade: s.grade, subject: s.subject,
-      curriculum: s.curriculum, notes: s.notes, meetUrl: s.meetUrl, demoAt: s.demoAt, demoMinutes: s.demoMinutes, feedback: s.feedback, feedbackAt: s.feedbackAt,
+      curriculum: s.curriculum, notes: s.notes, meetUrl: s.meetUrl, demoAt: s.demoAt, studentTz: studentZone(r.preferred_time), demoMinutes: s.demoMinutes, feedback: s.feedback, feedbackAt: s.feedbackAt,
       converted: !!s.convertedAt, status: s.status }; }) });
   }
   const m = p.match(/^\/api\/teach\/demos\/(\d+)\/feedback$/);
@@ -169,3 +177,17 @@ export async function demoFor(env: Env, id: number, teacherId: number | null, us
   return { id, title: `Demo – ${r.subject} · ${r.student_name}`, start_at: r.demo_at, end_at: end, gcal_status: "confirmed", meet_url: r.meet_url || "", calendar_id: "" } as Row;
 }
 
+
+// The student's time zone from the trial form ("date | time | zone"). The form fills an IANA zone like
+// "America/New_York"; parents may also type words like "US Eastern" or "IST". "" when it can't be read.
+export function studentZone(pref: unknown): string {
+  const z = String(pref || "").split("|").pop()!.trim();
+  if (!z) return "";
+  try { new Intl.DateTimeFormat("en-US", { timeZone: z }); return z; } catch { /* not an IANA zone */ }
+  const w = z.toLowerCase();
+  const words: [RegExp, string][] = [[/eastern|\best\b|\bedt\b|new york/, "America/New_York"], [/central|\bcst\b|\bcdt\b|chicago/, "America/Chicago"],
+    [/mountain|\bmst\b|\bmdt\b|denver/, "America/Denver"], [/arizona/, "America/Phoenix"], [/pacific|\bpst\b|\bpdt\b|california|los angeles/, "America/Los_Angeles"],
+    [/india|\bist\b/, "Asia/Kolkata"], [/\buk\b|london|\bgmt\b|\bbst\b|britain/, "Europe/London"], [/toronto/, "America/Toronto"], [/dubai|\bgst\b|uae/, "Asia/Dubai"],
+    [/sydney|aest/, "Australia/Sydney"], [/singapore|\bsgt\b/, "Asia/Singapore"]];
+  return words.find(([re]) => re.test(w))?.[1] || "";
+}
