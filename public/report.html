@@ -59,7 +59,7 @@ footer{margin-top:1.6rem;padding-top:.8rem;border-top:1px solid var(--line);colo
       + ((d.topics || []).length ? '<h2>Topics covered</h2><div class="topics">' + d.topics.map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") + "</div>" : "")
       + ((d.tests || []).length ? '<h2>Tests</h2><table class="keep"><thead><tr><th>Date</th><th>Test</th><th>Score</th></tr></thead><tbody>' + d.tests.map(function (x) {
           return "<tr><td>" + day(x.date) + "</td><td>" + esc(x.name) + "</td><td>" + x.score + (x.max != null ? " / " + x.max + " (" + Math.round((x.score / x.max) * 100) + "%)" : "") + "</td></tr>"; }).join("") + "</tbody></table>" : "")
-      + ((d.plans || []).length ? "<h2>Lesson plan</h2>" + d.plans.map(function (p) { var pc = p.total ? Math.round((p.done / p.total) * 100) : 0;
+      + ((d.plans || []).length ? "<h2>Learning plan</h2>" + d.plans.map(function (p) { var pc = p.total ? Math.round((p.done / p.total) * 100) : 0;
           return '<div class="plan keep"><div class="row"><strong>' + esc(p.course) + "</strong><span>" + p.done + " of " + p.total + " units done</span></div><div class=\"bar\"><span style=\"width:" + pc + '%"></span></div>'
             + (p.next.length ? '<div style="font-size:.88rem;margin-top:.3rem;color:var(--muted)">Coming next: ' + p.next.map(esc).join(" · ") + "</div>" : "") + "</div>"; }).join("") : "")
       + "<h2>What we will focus on next</h2><p class=\"text\">" + esc(d.next) + "</p>"

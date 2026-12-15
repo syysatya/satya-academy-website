@@ -4,6 +4,7 @@
 //   POST /api/classboard/<sessionId>/av  class audio/video (live-av.ts)
 //   POST /api/classboard/<sessionId>/rec      one piece (a stretch of speaking) of this person's own mic audio (?start=<ms>&dur=<ms>) -> R2 + class_audio
 //   POST /api/classboard/<sessionId>/consent  a student agrees to audio recording (once, for all classes)
+//   POST /api/classboard/<sessionId>/feedback after class: the thank-you note's rating and suggestions (class_feedback)
 // Each board is one Durable Object ("ClassBoard") named "class-<sessionId>". Message rules: board-logic.ts.
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./worker";
@@ -12,6 +13,7 @@ import { currentTeacher } from "./teachers";
 import { DEMO_BOARD, demoFor, demoGuest } from "./trials";
 import { liveAv } from "./live-av";
 import { roomHostId } from "./rooms";
+import { recordJoin } from "./attendance";
 import { annMessage, canChat, canDraw, permsOf, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
@@ -72,9 +74,9 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
   if (room) return await boardRoom(request, env, room[1], url);
   const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
   if (img) return await boardImage(request, env, img[1]);
-  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets)?$/);
+  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/feedback)?$/);
   if (!m) return null;
-  if (request.method !== (m[2] === "/image" || m[2] === "/av" || m[2] === "/rec" || m[2] === "/consent" ? "POST" : "GET")) return fail("Not found.", 404);
+  if (request.method !== (m[2] === "/image" || m[2] === "/av" || m[2] === "/rec" || m[2] === "/consent" || m[2] === "/feedback" ? "POST" : "GET")) return fail("Not found.", 404);
   try {
     let user = await currentUser(request, env);
     let s: Row | null = null, teacher = false;
@@ -117,6 +119,19 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
       if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
       if (!writable) return fail("Video opens 30 minutes before class.", 403);
       return await liveAv(request, env, Number(s.id), user);
+    }
+    if (m[2] === "/feedback") {
+      // After class everyone sees a thank-you note with an optional rating and suggestions; one answer per person per class.
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
+      if (Date.parse(String(s.start_at)) > Date.now()) return fail("Feedback opens after the class.");
+      const b = await request.json<Row>().catch(() => ({} as Row));
+      const rating = Number(b.rating), text = typeof b.text === "string" ? b.text.trim().slice(0, 2000) : "";
+      if (!(rating >= 1 && rating <= 5) && !text) return fail("Choose a rating or write a note.");
+      await env.DB.prepare(`INSERT INTO class_feedback (session_id, person_id, role, name, rating, text) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+        ON CONFLICT (session_id, person_id) DO UPDATE SET rating = ?5, text = ?6, created_at = datetime('now')`)
+        .bind(Number(s.id), user.id, teacher ? "teacher" : "student", user.display_name, rating >= 1 && rating <= 5 ? Math.round(rating) : null, text).run();
+      return json({ ok: true });
     }
     // Recording: own voice only, after consent (demo guests tick the box on the board; the parent agreed on the trial form).
     const recordable = true;
@@ -183,6 +198,9 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     const tag: BoardTag = { id: user.id, name: user.display_name, teacher, writable };
     // ?kind=graph: the class graph (a shared graphing calculator with an annotation layer), a separate board.
     const graph = url.searchParams.get("kind") === "graph";
+    // Who came to class, and when (first time only): the 5-minute job marks a no-show when the teacher waited 14 minutes
+    // and no student joined (cloudflare/attendance.ts). A student who joins late clears that automatic mark.
+    if (!graph && Number(s.id) < DEMO_BOARD && writable) await recordJoin(env, Number(s.id), user.id, teacher).catch((e) => console.error("Join record failed", e));
     const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id + (who ? "-u" + who : "")));
     const endQ = !graph && s.end_at ? "&end=" + encodeURIComponent(String(s.end_at)) : "";
     return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id) + endQ + "&meet=" + encodeURIComponent(graph ? "" : String(s.meet_url || "")), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });

@@ -51,18 +51,18 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     return json({ ok: true, token }, 201);
   }
   if (action === "plan") {
-    if (method === "DELETE") { // admin only: take a lesson plan off the student so a new one can be assigned
-      if (!t.isAdmin) return fail("Only the admin can remove a lesson plan.", 403);
+    if (method === "DELETE") { // admin only: take a learning plan off the student so a new one can be assigned
+      if (!t.isAdmin) return fail("Only the admin can remove a learning plan.", 403);
       const courseId = Number(new URL(request.url).searchParams.get("courseId")) || 0;
       const r = await env.DB.prepare("DELETE FROM student_plans WHERE user_id = ? AND course_id = ?").bind(userId, courseId).run();
-      return r.meta.changes ? json({ ok: true }) : fail("That lesson plan was not found.", 404);
+      return r.meta.changes ? json({ ok: true }) : fail("That learning plan was not found.", 404);
     }
     if (method !== "POST") return fail("Not found.", 404);
     const b = await readJson(request), courseId = Number(b.courseId), mon = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}$/.test(v) ? v : "");
     if (!(await env.DB.prepare("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ?").bind(userId, courseId).first())) return fail("Choose one of the student's courses.");
     const units = (Array.isArray(b.units) ? b.units : []).slice(0, 200).map((u: Row) => ({ unitId: Number(u.unitId) || 0, include: u.include !== false, month: mon(u.month), done: u.done === true }));
     const extras = (Array.isArray(b.extras) ? b.extras : []).slice(0, 100).map((x: Row) => ({ title: text(x.title, 200), month: mon(x.month), done: x.done === true })).filter((x: Row) => x.title);
-    // The lesson plan this student plan was started from (so a plan in use needs the admin's approval to delete).
+    // The learning plan this student plan was started from (so a plan in use needs the admin's approval to delete).
     const tid = Number(b.templateId) || 0;
     const templateId = tid && (await env.DB.prepare("SELECT 1 FROM course_plan_templates WHERE id = ? AND course_id = ?").bind(tid, courseId).first()) ? tid : null;
     await env.DB.prepare(`INSERT INTO student_plans (user_id, course_id, units, extras, updated_by, updated_at, template_id) VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'), ?6)
@@ -95,14 +95,14 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   }
   if (action === "goal") {
     if (method !== "POST") return fail("Not found.", 404);
-    // The goal is one lesson plan. A new plan (all units of the course) is saved to the shared plans once, by name;
+    // The goal is one learning plan. A new plan (all units of the course) is saved to the shared plans once, by name;
     // the student is enrolled in the course and gets their own copy of the plan, timed up to the target date.
     const b = await readJson(request), g = (k: string, n: number) => text(b[k], n), db = env.DB;
     const status = g("status", 20) || "on_track", date = g("targetDate", 10), courseId = Number(b.courseId) || 0;
     if (!STATUSES.includes(status)) return fail("Choose a status.");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Choose the target date to finish the plan.");
     const course = await db.prepare("SELECT id, title FROM courses WHERE id = ?").bind(courseId).first<Row>();
-    if (!course) return fail("Choose a lesson plan.");
+    if (!course) return fail("Choose a learning plan.");
     const units = (await db.prepare("SELECT id FROM course_units WHERE course_id = ? ORDER BY position, id").bind(courseId).all<Row>()).results.map((u) => Number(u.id));
     const month = (d: Date) => d.toISOString().slice(0, 7), today = new Date(), end = new Date(date + "T00:00:00Z");
     const weeksLeft = Math.max(1, Math.round((end.getTime() - today.getTime()) / (7 * 86400000)));
@@ -118,7 +118,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
         tpl = { id: r.meta.last_row_id, name, units: JSON.stringify(units.map((unitId) => ({ unitId, weeks: w }))), extras: "[]" };
       }
     }
-    if (!tpl) return fail("That lesson plan was not found.");
+    if (!tpl) return fail("That learning plan was not found.");
     planId = Number(tpl.id);
     await db.prepare("INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?, ?)").bind(userId, courseId).run();
     if (!(await db.prepare("SELECT 1 FROM student_plans WHERE user_id = ? AND course_id = ?").bind(userId, courseId).first())) {
@@ -169,7 +169,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     env.DB.prepare("SELECT c.id, c.title FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? ORDER BY c.title").bind(userId).all<Row>(),
   ]);
   const reports = (await env.DB.prepare("SELECT token, period_from AS fromDate, period_to AS toDate, created_at AS createdAt FROM ptm_reports WHERE user_id = ? ORDER BY id DESC LIMIT 20").bind(userId).all<Row>().catch(() => ({ results: [] as Row[] }))).results;
-  // Lesson plans: the units and topics of each of the student's courses (the course's own plan), and this student's version.
+  // Learning plans: the units and topics of each of the student's courses (the course's own plan), and this student's version.
   const [units, plans, focus] = await Promise.all([
     env.DB.prepare(`SELECT u.course_id AS courseId, u.id, u.title, (SELECT json_group_array(k.id) FROM bank_skills k WHERE k.unit_id = u.id) AS skills, (SELECT json_group_array(json_object('id', k.id, 'title', k.title)) FROM (SELECT id, title FROM bank_skills WHERE unit_id = u.id ORDER BY position, id) k) AS topics
       FROM course_units u WHERE u.course_id IN (SELECT course_id FROM enrollments WHERE user_id = ?) ORDER BY u.course_id, u.position, u.id`).bind(userId).all<Row>(),

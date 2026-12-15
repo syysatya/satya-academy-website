@@ -65,6 +65,7 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .qs-top button{flex:1;border:0;background:none;color:inherit;font:inherit;font-weight:600;padding:.55rem;cursor:pointer}.qs-top button.on{background:var(--surface2)}
 .qs-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem}
 .qs-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}
+.ty-stars{display:flex;gap:.3rem}.ty-stars button{font-size:2rem;line-height:1;background:none;border:0;color:#f5b301;cursor:pointer;padding:0 .1rem}
 dialog.qdlg{width:min(620px,94vw);border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit}
 .cb-tabs{display:flex;gap:.3rem;align-items:center;border-bottom:1px solid var(--line);padding-bottom:.35rem}
 .cb-tabs button.tab{flex:1;border:0;background:var(--surface2);color:inherit;border-radius:8px;padding:.35rem;font:inherit;font-size:.85rem;cursor:pointer}
@@ -831,6 +832,7 @@ function tickEnd() {
   if (left > 3600) { el.textContent = ""; return; }
   el.textContent = left > 0 ? `⏱ ${mm(left)} left` : `⏱ Over by ${mm(-left)}`;
   el.classList.toggle("soon", left <= 300);
+  if (left <= 0 && left > -7200 && B.ready && B.me) thankYou();
   if (left <= 300 && left > 0 && !CT.warned) {
     CT.warned = true; beep(660); setTimeout(() => beep(880), 200); setTimeout(() => beep(990), 400);
     const w = document.createElement("div"); w.id = "endwarn"; w.className = "cb-endwarn"; w.setAttribute("role", "alert");
@@ -841,6 +843,32 @@ function tickEnd() {
   }
 }
 setInterval(tickEnd, 1000);
+// After the class ends: a thank-you note for the student and the teacher, with a rating and suggestions (once per class).
+function thankYou() {
+  const key = "cbfb_" + SID + "_" + B.me.id;
+  if (CT.thanked || document.getElementById("tydlg")) return; CT.thanked = true;
+  try { if (localStorage.getItem(key)) return; } catch (e) { /* storage off: ask anyway */ }
+  const T = !!B.me.teacher, first = String(B.me.name || "").split(" ")[0];
+  const d = document.createElement("dialog"); d.id = "tydlg"; d.className = "qdlg";
+  d.innerHTML = `<form method="dialog"><h3 style="margin-top:0">${T ? `Thank you for teaching today, ${esc(first)}! 🙏` : `Thank you for learning with us today, ${esc(first)}! 🌟`}</h3>
+    <p class="muted" style="margin-top:0">${T ? "Your effort makes a real difference to your student. Please remember to write the class glimpse." : "Great work today. Keep practising, and see you in the next class!"}</p>
+    <p style="margin:.6rem 0 .3rem;font-weight:700">How was ${T ? "the class and the class board" : "today's class"}?</p>
+    <div class="ty-stars" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-r="${n}" aria-label="${n} star${n > 1 ? "s" : ""}">☆</button>`).join("")}</div>
+    <label style="display:block;margin-top:.6rem">Any feedback or suggestions? <span class="muted">(optional)</span><textarea id="tytext" rows="3" maxlength="2000" style="width:100%" placeholder="${T ? "Anything that didn't work well, or ideas to make classes better" : "What did you like? What could be better?"}"></textarea></label>
+    <div class="actions"><button class="btn" type="button" id="tysend">Send</button><button class="btn secondary" type="button" id="tyskip">Skip</button></div></form>`;
+  document.body.appendChild(d);
+  let rating = 0; const done = () => { try { localStorage.setItem(key, "1"); } catch (e) {} d.close(); d.remove(); };
+  d.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => { rating = Number(b.dataset.r); d.querySelectorAll("[data-r]").forEach((x) => { x.textContent = Number(x.dataset.r) <= rating ? "★" : "☆"; x.classList.toggle("on", Number(x.dataset.r) <= rating); }); });
+  d.querySelector("#tyskip").onclick = done;
+  d.querySelector("#tysend").onclick = async (e) => {
+    const text = d.querySelector("#tytext").value.trim();
+    if (!rating && !text) { toast("Tap a star or write a note, or press Skip.", true); return; }
+    e.target.disabled = true;
+    try { await api(`/api/classboard/${SID}/feedback${SQ}`, { json: { rating, text } }); toast("Thank you for your feedback! 💙"); done(); }
+    catch (err) { toast(err.message, true); e.target.disabled = false; }
+  };
+  d.showModal();
+}
 function beep(f) {
   if (!CH.sound) return;
   try { const c = CH.ac ||= new AudioContext(), o = c.createOscillator(), g = c.createGain();
@@ -1128,7 +1156,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     <button type="button" id="r-teach" title="Teacher controls" hidden><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
     <button type="button" id="r-lib" title="My folders" hidden><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
     <button type="button" id="r-notes" title="Past class notes"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/></svg></button>
-    <button type="button" id="r-set" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+    <button type="button" id="r-set" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     <button type="button" id="r-meet" title="Google Meet backup" hidden><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3v8l-6-3"/></svg><span class="rlk" id="r-meetk">🔒</span></button><span class="sp"></span>
     <button type="button" id="r-full" title="Full screen"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><a id="r-leave" class="leave" title="Leave class" href="#"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></a>`;
   q(".cb-main").appendChild(rail);

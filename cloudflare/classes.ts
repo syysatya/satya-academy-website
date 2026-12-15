@@ -55,7 +55,7 @@ export function classStatus(s: { gcalStatus: string; title: string; startAt: str
 function shape(r: Row, nowIso: string): Row {
   const out = {
     id: r.id as number, title: String(r.title || r.calendar_name || "Class"), startAt: String(r.start_at), endAt: String(r.end_at),
-    gcalStatus: String(r.gcal_status), mark: (r.mark as string | null) ?? null, calendarName: String(r.calendar_name || ""),
+    gcalStatus: String(r.gcal_status), mark: (r.mark as string | null) ?? null, autoMark: r.auto_mark === 1, calendarName: String(r.calendar_name || ""),
     rescheduledFrom: r.original_start_at && r.original_start_at !== r.start_at && r.gcal_status !== "cancelled" ? String(r.original_start_at) : "",
   };
   return { ...out, status: classStatus(out, nowIso) };
@@ -323,7 +323,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     // Optional exact dates (YYYY-MM-DD, teacher's own day boundaries sent as ISO) override back/ahead. Max ~13 months.
     const fromQ = isoUtc(url.searchParams.get("from")), toQ = isoUtc(url.searchParams.get("to"));
     const range = fromQ && toQ && fromQ < toQ && Date.parse(toQ) - Date.parse(fromQ) <= 400 * DAY ? [fromQ, toQ] : null;
-    const { results } = await db.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, s.hidden, a.mark, cs.name AS calendar_name,
+    const { results } = await db.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, s.hidden, a.mark, a.auto AS auto_mark, cs.name AS calendar_name,
           u.id AS user_id, u.display_name AS student_name
         FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND cs.ignored = 0
         JOIN calendar_students st ON st.calendar_id = s.calendar_id JOIN users u ON u.id = st.user_id
@@ -364,7 +364,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     if (!ok) return fail("Class not found for this student.", 404);
     if (!mark) await db.prepare("DELETE FROM class_attendance WHERE session_id = ? AND user_id = ?").bind(sessionId, userId).run();
     else await db.prepare(`INSERT INTO class_attendance (session_id, user_id, mark) VALUES (?1, ?2, ?3)
-      ON CONFLICT (session_id, user_id) DO UPDATE SET mark = ?3, marked_at = datetime('now')`).bind(sessionId, userId, mark).run();
+      ON CONFLICT (session_id, user_id) DO UPDATE SET mark = ?3, auto = 0, marked_at = datetime('now')`).bind(sessionId, userId, mark).run();
     return json({ ok: true });
   }
   return fail("Not found.", 404);
