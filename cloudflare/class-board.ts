@@ -9,7 +9,7 @@ import { currentUser, fail, json, type User } from "./platform";
 import { currentTeacher } from "./teachers";
 import { DEMO_BOARD, demoFor, demoGuest } from "./trials";
 import { liveAv } from "./live-av";
-import { annMessage, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
+import { annMessage, canChat, canDraw, permsOf, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
 interface SetPlayer { name: string; p: Record<number, number>; sub?: boolean }
@@ -147,7 +147,8 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     // ?kind=graph: the class graph (a shared graphing calculator with an annotation layer), a separate board.
     const graph = url.searchParams.get("kind") === "graph";
     const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id + (who ? "-u" + who : "")));
-    return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id) + "&meet=" + encodeURIComponent(graph ? "" : String(s.meet_url || "")), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
+    const endQ = !graph && s.end_at ? "&end=" + encodeURIComponent(String(s.end_at)) : "";
+    return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id) + endQ + "&meet=" + encodeURIComponent(graph ? "" : String(s.meet_url || "")), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
   } catch (error) {
     console.error("Class board error", error);
     return fail("Something went wrong. Please try again.", 500);
@@ -158,6 +159,9 @@ export class ClassBoard extends DurableObject<Env> {
   private meta: BoardMeta | null = null;
   private strokes = new Map<string, Stroke>();
   private session = 0;
+  // Class end: the calendar end time plus the teacher's extensions (5 minutes each).
+  private endBase = ""; private ext = 0;
+  private endAt() { const t = Date.parse(this.endBase); return isNaN(t) ? "" : new Date(t + this.ext * 60000).toISOString(); }
   private chat: ChatMsg[] | null = null;
   private quiz: LiveQuiz | null = null;
   private sent = new Map<WebSocket, number[]>(); // recent chat times per connection (flood guard)
@@ -208,11 +212,18 @@ export class ClassBoard extends DurableObject<Env> {
     if (session && session !== this.session) { this.session = session; await this.ctx.storage.put("session", session); }
     const meetUrl = new URL(request.url).searchParams.get("meet") || "";
     if (meetUrl && meetUrl !== this.meetUrl) { this.meetUrl = meetUrl; await this.ctx.storage.put("meetUrl", meetUrl); }
+    const end = new URL(request.url).searchParams.get("end") || "";
+    if (end && end !== this.endBase) {
+      const e = await this.ctx.storage.get<{ base: string; ext: number }>("end");
+      this.endBase = end; this.ext = e?.base === end ? e.ext || 0 : 0;
+      if (e?.base !== end) await this.ctx.storage.put("end", { base: end, ext: 0 });
+    }
     const pair = new WebSocketPair(), [client, server] = [pair[0], pair[1]];
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(tag);
     const list = [...this.strokes.values()].sort((a, b) => a.n - b.n);
-    this.send(server, { t: "init", me: tag, paper: meta.paper, pages: meta.pages, locked: meta.locked, follow: meta.follow, view: meta.view, total: list.length, graph: meta.graph || null, tabs: meta.tabs || null, tab: meta.tab || "", tp: meta.tp || 0 });
+    this.send(server, { t: "perm", locked: meta.locked, ...permsOf(meta) });
+    this.send(server, { t: "init", me: tag, endAt: this.endAt(), ext: this.ext, paper: meta.paper, pages: meta.pages, locked: meta.locked, follow: meta.follow, view: meta.view, total: list.length, graph: meta.graph || null, tabs: meta.tabs || null, tab: meta.tab || "", tp: meta.tp || 0 });
     for (let i = 0; i < list.length; i += INIT_CHUNK) this.send(server, { t: "strokes", strokes: list.slice(i, i + INIT_CHUNK) });
     this.send(server, { t: "ready" });
     this.send(server, await this.meetMsg(tag));
@@ -233,6 +244,13 @@ export class ClassBoard extends DurableObject<Env> {
       this.meetOpen = open; await this.ctx.storage.put("meetOpen", open);
       for (const s of this.sockets()) { const a = s.deserializeAttachment() as BoardTag | null; if (a) this.send(s, await this.meetMsg(a)); }
       return;
+    }
+    if (message === '{"t":"extend"}') { // the teacher adds 5 minutes (up to 2 hours in all)
+      if (!this.endBase) { const e = await this.ctx.storage.get<{ base: string; ext: number }>("end"); if (e) { this.endBase = e.base; this.ext = e.ext || 0; } }
+      if (!tag.teacher || !this.endBase) return;
+      if (this.ext >= 120) { this.send(ws, { t: "error", message: "The class is already extended by 2 hours." }); return; }
+      this.ext += 5; await this.ctx.storage.put("end", { base: this.endBase, ext: this.ext });
+      this.deliver([{ to: "all", msg: { t: "endat", endAt: this.endAt(), ext: this.ext } }]); return;
     }
     if (message.startsWith('{"t":"qs')) { await this.quizSet(ws, tag, message); return; } // saved quiz run live
     if (message.startsWith('{"t":"q')) { // live quiz / poll
@@ -279,10 +297,11 @@ export class ClassBoard extends DurableObject<Env> {
       const a = annMessage(message, tag);
       if (!a) return;
       const meta = await this.load();
-      if (!tag.teacher && (meta.locked || !tag.writable)) { this.send(ws, { t: "error", message: "The teacher has locked drawing." }); return; }
+      if (!canDraw(meta, tag)) { this.send(ws, { t: "error", message: "The teacher has turned drawing off for you." }); return; }
       const key = "ann:" + a.layer, list = (await this.ctx.storage.get<Ann[]>(key)) ?? [];
       let next = list;
       if (a.st) { if (list.length >= 1500) { this.send(ws, { t: "error", message: "This page is full — clear it first." }); return; } next = [...list, a.st]; }
+      else if (a.del) next = list.filter((x) => !(a.del!.includes(x.id) && (tag.teacher || x.by === tag.id))); // eraser: your own strokes (the teacher: anyone's)
       else next = a.clear === "all" ? [] : list.filter((x) => x.by !== tag.id);
       await this.ctx.storage.put(key, next);
       this.deliver([{ to: a.st ? "others" : "all", msg: a.st ? { t: "ann", layer: a.layer, st: a.st } : { t: "annset", layer: a.layer, list: next } }], ws);
@@ -294,9 +313,17 @@ export class ClassBoard extends DurableObject<Env> {
       this.send(ws, { t: "annset", layer, list: (await this.ctx.storage.get<Ann[]>("ann:" + layer)) ?? [] });
       return;
     }
+    if (message.startsWith('{"t":"hostav"')) { // teacher: { mic?: false, cam?: false, id?: one student }
+      if (!tag.teacher) return;
+      let m: Row; try { m = JSON.parse(message); } catch { return; }
+      const id = Number(m.id) || 0, msg = { t: "hostav", mic: m.mic === false ? false : undefined, cam: m.cam === false ? false : undefined };
+      for (const s of this.sockets(ws)) { const a = s.deserializeAttachment() as BoardTag | null; if (a && !a.teacher && (!id || a.id === id)) this.send(s, msg); }
+      return;
+    }
     if (message.startsWith('{"t":"chat"')) {
       const now = Date.now(), times = (this.sent.get(ws) || []).filter((x) => now - x < 10000);
       if (times.length >= 8) { this.send(ws, { t: "error", message: "Slow down a little — too many messages." }); return; }
+      if (!canChat(await this.load(), tag)) { this.send(ws, { t: "error", message: "The teacher has turned chat off for you." }); return; }
       const c = chatMessage(message, tag, now);
       if (!c) return;
       if (typeof c === "string") { this.send(ws, { t: "error", message: c }); return; }

@@ -85,3 +85,17 @@ test("class graph: anyone who can draw shares the graph; the latest is kept", ()
   assert.equal(send(meta, map, { ...S, writable: false }, { t: "graph", state: "{}" }).out.length, 0);
   assert.equal(send(meta, map, S, { t: "graph", state: "x".repeat(60001) }).out.length, 0);
 });
+
+test("host controls: block one student's drawing keeps old ink, chat/files off for everyone", async () => {
+  const { boardMessage, newMeta, canChat, canFiles, canDraw } = await import("../cloudflare/board-logic.ts");
+  const meta = newMeta(), strokes = new Map(), T = { id: 1, name: "T", teacher: true, writable: true }, A = { id: 7, name: "A", teacher: false, writable: true }, B = { id: 8, name: "B", teacher: false, writable: true };
+  assert.equal(boardMessage(meta, strokes, A, JSON.stringify({ t: "perm", what: "draw", on: false, id: 7 })).out.length, 0); // students can't
+  boardMessage(meta, strokes, T, JSON.stringify({ t: "perm", what: "draw", on: false, id: 7 }));
+  assert.equal(canDraw(meta, A), false); assert.equal(canDraw(meta, B), true);
+  boardMessage(meta, strokes, T, JSON.stringify({ t: "perm", what: "draw", on: true, id: 7 }));
+  assert.equal(canDraw(meta, A), true);
+  boardMessage(meta, strokes, T, JSON.stringify({ t: "perm", what: "chat", on: false }));
+  assert.equal(canChat(meta, A), false); assert.equal(canChat(meta, T), true);
+  boardMessage(meta, strokes, T, JSON.stringify({ t: "perm", what: "files", on: false }));
+  assert.equal(canFiles(meta, B), false);
+});

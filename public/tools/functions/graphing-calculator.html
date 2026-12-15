@@ -8,10 +8,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/tools/tools.css">
 <link rel="stylesheet" href="/tools/lib/satya-graph.css">
-<script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add("embed")</script>
+<script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add("embed")
+// Graph look chosen in the class board (Settings → Graph): light or dark; otherwise the device setting.
+function gtApply(){var t="";try{t=localStorage.getItem("sa-graph-theme")||""}catch(e){}var h=document.documentElement;h.classList.toggle("gt-light",t==="light");h.classList.toggle("gt-dark",t==="dark");if(window.graph&&graph.redraw)graph.redraw()}gtApply();addEventListener("storage",function(e){if(e.key==="sa-graph-theme")gtApply()});</script>
 <style>
 :root{color-scheme:light;--bg:#f3f6fb;--ink:#0c1d3a;--soft:#4a5d7a}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#06152b;--ink:#eaf1fb;--soft:#9db4d6}}
+html.gt-light{color-scheme:light;--bg:#f3f6fb;--ink:#0c1d3a;--soft:#4a5d7a}html.gt-dark{color-scheme:dark;--bg:#06152b;--ink:#eaf1fb;--soft:#9db4d6}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:clamp(14px,2vw,24px) max(4vw,16px) 20px}
@@ -141,7 +144,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
   else { try { var saved = localStorage.getItem("sa-graph.v1"); if (saved) { start = JSON.parse(saved); from = "saved"; } } catch (e) {} }
 
   var saveTimer = 0;
-  var graph = SatyaGraph.create(document.getElementById("graph"), {
+  var graph = window.graph = SatyaGraph.create(document.getElementById("graph"), {
     expressions: start.expressions, view: start.view, settings: start.settings, ariaLabel: "Graph of your expressions", mathInput: true,
     onChange: function (state) {
       clearTimeout(saveTimer);

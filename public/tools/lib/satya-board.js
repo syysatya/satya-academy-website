@@ -827,14 +827,20 @@
       if (!pages.length) pages = [{ strokes: [] }];
       undo = []; redo = []; clamp(); baseDirty = true; paint(); request();
     }
-    function toImages(scale) {
+    // One image per page. Waits for every picture (PDF pages too, even ones not yet scrolled to) before drawing.
+    function toImages(scale, type, quality) {
       scale = scale || 1.6;
-      return Promise.all(pages.map(function (pg) {
+      var waits = [];
+      pages.forEach(function (pg) { pg.strokes.forEach(function (st) {
+        if (st.k !== "img" || !st.t) return; var p = picture(st.t); if (p.ok) return;
+        waits.push(new Promise(function (res) { p.img.addEventListener("load", res, { once: true }); p.img.addEventListener("error", res, { once: true }); setTimeout(res, 20000); }));
+      }); });
+      return Promise.all(waits).then(function () { return Promise.all(pages.map(function (pg) {
         var c = document.createElement("canvas"); c.width = Math.round(W * scale); c.height = Math.round(H * scale);
         var x = c.getContext("2d"); x.setTransform(scale, 0, 0, scale, 0, 0); drawPaper(x, paper);
         pg.strokes.forEach(function (st) { drawStroke(x, st); });
-        return new Promise(function (res) { c.toBlob(res, "image/png"); });
-      }));
+        return new Promise(function (res) { c.toBlob(res, type || "image/png", quality); });
+      })); });
     }
     // ---------- geometry instruments: ruler, protractor, compass ----------
     // They float over the page in board units (CM = 40 units). Lines drawn near the ruler's edge snap to it;
