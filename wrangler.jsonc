@@ -5,8 +5,9 @@
   "triggers":{"crons":["0 3 * * *","*/5 * * * *"]}, // daily jobs; class reminders every 5 minutes
   "ai":{"binding":"AI"},
   "compatibility_date":"2026-12-03",
-  // Run the code next to the database (APAC), so a page's many small queries don't each cross the world.
-  "placement":{"mode":"smart"},
+  // Run the code next to the live database (Singapore), so a page's many small queries don't each cross the world.
+  // "smart" placement had moved it to Europe (Frankfurt/Paris): every query then crossed to Singapore and back (~3 s pages).
+  "placement":{"region":"aws:ap-southeast-1"},
   "observability":{"enabled":true},
   "assets":{"directory":"./public","binding":"ASSETS"},
   "d1_databases":[{"binding":"DB","database_name":"satya-academy-db","database_id":"45eb5d8d-2087-4c3b-8a8e-9375b36231e9"}],
