@@ -780,12 +780,12 @@ function demoCards() {
     .sort((a, b) => a.demoAt.localeCompare(b.demoAt));
   if (!up.length) return "";
   return `<div class="sectionhead"><h2>Demo classes <span class="chip">${up.length}</span></h2><a href="#/demos">All demos →</a></div><div class="tc-grid">${up.map((d) => {
-    const s = Date.parse(d.demoAt), live = now >= s, canJoin = d.meetUrl && now >= s - JOIN_EARLY;
+    const s = Date.parse(d.demoAt), live = now >= s;
     return `<article class="tc-card ${live ? "live" : ""}"><div><p class="tc-time">${tm(d.demoAt)}</p><div class="tc-sub">${dt(d.demoAt)} · ${live ? "Happening now" : "Upcoming"} · ${d.demoMinutes} min · <span class="chip">Demo</span></div></div>
       <div class="tc-who"><div class="tc-av" aria-hidden="true">${esc(initials(d.studentName))}</div><div><strong>${esc(d.studentName)}</strong><div class="tc-sub" style="font-weight:500">${esc(d.subject)} · ${esc(d.grade)}${d.curriculum ? " · " + esc(d.curriculum) : ""}</div></div></div>
       ${d.notes ? `<div class="tc-sec"><h3>Parent's note</h3><div class="pre" style="font-size:.88rem">${esc(d.notes)}</div></div>` : ""}
-      <div class="tc-sec"><h3>Teach</h3><div class="row">${d.meetUrl ? `<a class="btn small" href="${esc(d.meetUrl)}" target="_blank" rel="noopener noreferrer" ${canJoin ? "" : 'aria-disabled="true" title="Opens 15 minutes before class"'}>Join demo ↗</a>` : '<span class="muted" style="font-size:.85rem">Meet link not added yet</span>'}
-        <a class="btn secondary small" href="/class-board?c=${DEMO_BOARD + d.id}" target="_blank" rel="noopener">Class board ↗</a></div></div>
+      <div class="tc-sec"><h3>Teach</h3><div class="row"><a class="btn small" href="/class-board?c=${DEMO_BOARD + d.id}" target="_blank" rel="noopener" ${now >= s - JOIN_EARLY ? "" : 'aria-disabled="true" title="Opens 15 minutes before class"'}>Join demo ↗</a></div>
+        <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Opens the Satya classroom (video, audio, board).${d.meetUrl ? " Google Meet is the backup inside the classroom." : ""}</p></div>
       <div class="tc-sec"><h3>Wrap up</h3><div class="row"><a class="btn secondary small" href="#/demos">Demo feedback</a></div></div></article>`; }).join("")}</div>`;
 }
 function demoStrip() {
