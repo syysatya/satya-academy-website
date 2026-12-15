@@ -76,3 +76,15 @@ export async function webhookSignatureOk(rawBody: string, signature: string, sec
 export async function callbackSignatureOk(p: { linkId: string; referenceId: string; status: string; paymentId: string; signature: string }, keySecret: string) {
   return !!keySecret && sameHex(String(p.signature || "").toLowerCase(), await hmacHex(keySecret, `${p.linkId}|${p.referenceId}|${p.status}|${p.paymentId}`));
 }
+
+// ---------- transaction charge (USD) ----------
+export const FEE_LABEL = "Transaction charge";
+export const isFeeLine = (l: { label: string }) => String(l.label).startsWith(FEE_LABEL);
+// Removes any old charge line and, for USD with pct > 0, adds one on the total after discount.
+export function withFee(lines: Line[], currency: string, discount: number, pct: number): Line[] {
+  const base = lines.filter((l) => !isFeeLine(l));
+  if (currency !== "USD" || !(pct > 0)) return base;
+  const fee = round2(quoteTotal(base, discount) * pct / 100);
+  return fee > 0 ? [...base, { label: `${FEE_LABEL} (${pct}%)`, qty: 1, rate: fee, amount: fee }] : base;
+}
+export const isTrialPackage = (p: { name: string }) => /trial/i.test(String(p.name));

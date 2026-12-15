@@ -22,7 +22,7 @@ import { currentUser, fail, int as toInt, json, readJson, text } from "./platfor
 import { classStatus, getSetting } from "./classes";
 import { currentParent } from "./billing";
 import { parentEmail, teacherAlert, SITE } from "./notify";
-import { balance, callbackSignatureOk, cleanLines, minorUnits, quoteTotal, receiptNumber, round2, webhookSignatureOk, type Credit, type Used } from "./payments-logic";
+import { balance, callbackSignatureOk, cleanLines, isTrialPackage, withFee, minorUnits, quoteTotal, receiptNumber, round2, webhookSignatureOk, type Credit, type Used } from "./payments-logic";
 
 type Row = Record<string, unknown>;
 type PayEnv = Env & { RAZORPAY_KEY_ID?: string; RAZORPAY_KEY_SECRET?: string; RAZORPAY_WEBHOOK_SECRET?: string };
@@ -33,6 +33,18 @@ const int = (v: unknown) => { const n = toInt(v); return n !== null && n > 0 ? n
 const token = () => [...crypto.getRandomValues(new Uint8Array(20))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const gatewayReady = (env: PayEnv) => !!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
 const settingsOf = async (db: D1Database): Promise<Row> => { try { return JSON.parse(await getSetting(db, "billing_settings")) || {}; } catch { return {}; } };
+// Extra % added to USD payments for international transaction costs (billing_settings.usdFeePct, default 2).
+const usdFeePct = async (db: D1Database) => { const v = Number((await settingsOf(db)).usdFeePct); return Number.isFinite(v) && v >= 0 && v <= 10 ? v : 2; };
+// Packages a parent may buy for one child: active, in the child's price tier (if set), trial pack only once unless the admin allows it again.
+async function offersFor(db: D1Database, userId: number) {
+  const b = await db.prepare("SELECT currency, price_tier, trial_ok FROM billing_students WHERE user_id = ?").bind(userId).first<Row>().catch(() => null);
+  const currency = b?.currency === "USD" ? "USD" : "INR", tier = String(b?.price_tier || "");
+  const pk = (await db.prepare("SELECT * FROM packages WHERE active = 1 ORDER BY sort, classes").all<Row>()).results.filter((p) => !tier || p.subject === tier);
+  const hadTrial = Number(b?.trial_ok) === 1 ? false : !!(await db.prepare("SELECT 1 FROM class_credits c JOIN packages p ON p.id = c.package_id WHERE c.user_id = ? AND c.classes > 0 AND lower(p.name) LIKE '%trial%' LIMIT 1").bind(userId).first());
+  const packages = pk.filter((p) => !(hadTrial && isTrialPackage(p as { name: string }))).map((p) => ({ id: Number(p.id), name: String(p.name), tier: String(p.subject), classes: Number(p.classes),
+    price: Number(currency === "USD" ? p.price_usd : p.price_inr), validityDays: Number(p.validity_days) })).filter((p) => p.price > 0);
+  return { currency, tier, packages };
+}
 
 // ---------- shapes ----------
 function shapeQuote(r: Row) {
@@ -153,7 +165,7 @@ export async function handlePayments(request: Request, env: PayEnv): Promise<Res
   const url = new URL(request.url), p = url.pathname, method = request.method, db = env.DB;
   const isAdmin = p === "/api/admin/payments" || p.startsWith("/api/admin/payments/");
   const isPublic = p.startsWith("/api/pay/") || p.startsWith("/api/receipt/") || p === "/api/payments/razorpay-webhook";
-  const isParent = p === "/api/parent/payments" || /^\/api\/parent\/invoices\/\d+\/pay$/.test(p);
+  const isParent = p === "/api/parent/payments" || p === "/api/parent/packages/buy" || /^\/api\/parent\/invoices\/\d+\/pay$/.test(p);
   const isStudent = p === "/api/student/balance";
   if (!isAdmin && !isPublic && !isParent && !isStudent) return null;
   // The webhook comes from Razorpay's servers; every other POST must come from this site.
@@ -248,15 +260,33 @@ async function parentRoutes(request: Request, env: PayEnv, p: string, method: st
       db.prepare(P_SQL + ` WHERE p.user_id IN (${ph}) ORDER BY p.id DESC LIMIT 100`).bind(...ids).all<Row>(),
     ]);
     const balances = [];
-    for (const k of kids) { const b = await studentBalance(db, Number(k.id)); if (b.prepaid || b.purchased) balances.push({ userId: k.id, name: k.display_name, purchased: b.purchased, used: b.used, remaining: b.remaining, unpaid: b.unpaid, expired: b.expired, nextExpiry: b.nextExpiry ? new Date(b.nextExpiry).toISOString() : "" }); }
-    return json({ quotes: qs.results.map(shapeQuote).map((q) => ({ ...q, trialId: undefined })), receipts: ps.results.map(shapePayment), balances, canPayOnline: gatewayReady(env) });
+    const offers = [];
+    for (const k of kids) {
+      const b = await studentBalance(db, Number(k.id)); if (b.prepaid || b.purchased) balances.push({ userId: k.id, name: k.display_name, purchased: b.purchased, used: b.used, remaining: b.remaining, unpaid: b.unpaid, expired: b.expired, nextExpiry: b.nextExpiry ? new Date(b.nextExpiry).toISOString() : "" });
+      if (b.prepaid) offers.push({ userId: k.id, name: k.display_name, ...(await offersFor(db, Number(k.id))) });
+    }
+    return json({ quotes: qs.results.map(shapeQuote).map((q) => ({ ...q, trialId: undefined })), receipts: ps.results.map(shapePayment), balances, offers, feePct: await usdFeePct(db), canPayOnline: gatewayReady(env) });
+  }
+  if (p === "/api/parent/packages/buy") {
+    if (method !== "POST") return fail("Method not allowed.", 405);
+    const b = await readJson(request), userId = int(b.userId), pkgId = int(b.packageId);
+    if (!userId || !ids.includes(userId)) return fail("Choose your child.");
+    const o = await offersFor(db, userId), pk = o.packages.find((x) => x.id === pkgId);
+    if (!pk) return fail("This package is not available. Please choose another one.");
+    const lines = withFee([{ label: pk.name + (pk.tier ? " – " + pk.tier : ""), qty: 1, rate: round2(pk.price), amount: round2(pk.price), classes: pk.classes, packageId: pk.id, validityDays: pk.validityDays || undefined }], o.currency, 0, await usdFeePct(db));
+    const tok = token(), kid = kids.find((k) => Number(k.id) === userId)!;
+    const r = await db.prepare(`INSERT INTO quotes (token, user_id, lead_name, currency, lines, discount, total, note, status, sent_at, expires_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?, 'sent', datetime('now'), ?)`)
+      .bind(tok, userId, String(parent.display_name || ""), o.currency, JSON.stringify(lines), quoteTotal(lines, 0), `Bought by parent for ${kid.display_name}`, new Date(Date.now() + 7 * DAY).toISOString()).run();
+    await teacherAlert(env, `Package started by a parent: ${kid.display_name}`, [`${pk.name} (${o.currency}). Classes are added when the payment is received.`, `Quote SA-Q-${String(r.meta.last_row_id).padStart(4, "0")}`]).catch(() => {});
+    return json({ ok: true, link: `${SITE}/pay?t=${tok}` });
   }
   const m = p.match(/^\/api\/parent\/invoices\/(\d+)\/pay$/)!;
   if (method !== "POST") return fail("Method not allowed.", 405);
   const inv = await db.prepare("SELECT i.*, u.display_name AS student_name FROM invoices i JOIN users u ON u.id = i.user_id WHERE i.id = ? AND i.status = 'sent'").bind(Number(m[1])).first<Row>();
   if (!inv || !ids.includes(Number(inv.user_id))) return fail("Invoice not found, or already paid.", 404);
   if (!gatewayReady(env)) return fail("Online payment is not set up yet. Please use one of the other ways to pay shown on the invoice.", 409);
-  const link = await razorpayLink(env, { amount: Number(inv.total), currency: String(inv.currency), description: `Satya Academy invoice ${inv.month} for ${inv.student_name}`,
+  const fee = inv.currency === "USD" ? round2(Number(inv.total) * (await usdFeePct(db)) / 100) : 0;
+  const link = await razorpayLink(env, { amount: round2(Number(inv.total) + fee), currency: String(inv.currency), description: `Satya Academy invoice ${inv.month} for ${inv.student_name}${fee ? ` (incl. ${fee} transaction charge)` : ""}`,
     reference: `I-${inv.id}`, name: parent.display_name, email: "", phone: "", callback: `${SITE}/parent` });
   return json({ url: link.url });
 }
@@ -269,17 +299,17 @@ async function adminRoutes(request: Request, env: PayEnv, p: string, method: str
       db.prepare("SELECT * FROM packages ORDER BY active DESC, sort, classes").all<Row>(),
       db.prepare(Q_SQL + " ORDER BY q.id DESC LIMIT 200").all<Row>(),
       db.prepare(P_SQL + " ORDER BY p.id DESC LIMIT 200").all<Row>(),
-      db.prepare(`SELECT u.id, u.display_name, COALESCE(b.prepaid, 0) AS prepaid, COALESCE(b.currency, 'INR') AS currency, COALESCE(b.parent_name, '') AS parent_name, COALESCE(b.parent_email, '') AS parent_email
+      db.prepare(`SELECT u.id, u.display_name, COALESCE(b.prepaid, 0) AS prepaid, COALESCE(b.currency, 'INR') AS currency, COALESCE(b.parent_name, '') AS parent_name, COALESCE(b.parent_email, '') AS parent_email, COALESCE(b.price_tier, '') AS price_tier, COALESCE(b.trial_ok, 0) AS trial_ok
         FROM users u LEFT JOIN billing_students b ON b.user_id = u.id WHERE u.role = 'student' AND u.active = 1 ORDER BY u.display_name COLLATE NOCASE`).all<Row>(),
     ]);
     const students = [];
     for (const s of studs.results) {
       const b = Number(s.prepaid) === 1 ? await studentBalance(db, Number(s.id)) : null;
-      students.push({ id: s.id, name: s.display_name, prepaid: Number(s.prepaid) === 1, currency: s.currency, parentName: s.parent_name, parentEmail: s.parent_email,
+      students.push({ id: s.id, name: s.display_name, prepaid: Number(s.prepaid) === 1, currency: s.currency, parentName: s.parent_name, parentEmail: s.parent_email, priceTier: s.price_tier, trialOk: Number(s.trial_ok) === 1,
         ...(b ? { purchased: b.purchased, used: b.used, remaining: b.remaining, unpaid: b.unpaid, expired: b.expired, nextExpiry: b.nextExpiry ? new Date(b.nextExpiry).toISOString() : "" } : {}) });
     }
     return json({ packages: pk.results.map((r) => ({ id: r.id, name: r.name, subject: r.subject, classes: r.classes, priceInr: r.price_inr, priceUsd: r.price_usd, validityDays: r.validity_days, active: !!r.active })),
-      quotes: qs.results.map(shapeQuote), payments: ps.results.map(shapePayment), students, gatewayReady: gatewayReady(env), webhookReady: !!env.RAZORPAY_WEBHOOK_SECRET, methods: METHODS });
+      quotes: qs.results.map(shapeQuote), payments: ps.results.map(shapePayment), students, gatewayReady: gatewayReady(env), webhookReady: !!env.RAZORPAY_WEBHOOK_SECRET, methods: METHODS, usdFeePct: await usdFeePct(db) });
   }
   if (method !== "POST" && !(m = p.match(/^\/api\/admin\/payments\/students\/(\d+)$/))) return fail("Method not allowed.", 405);
   if (method === "GET" && (m = p.match(/^\/api\/admin\/payments\/students\/(\d+)$/))) {
@@ -298,10 +328,10 @@ async function adminRoutes(request: Request, env: PayEnv, p: string, method: str
     return json({ ok: true });
   }
   if (p === "/api/admin/payments/quotes") {
-    const lines = cleanLines(b.lines), currency = b.currency === "USD" ? "USD" : "INR", userId = int(b.userId);
-    if (!lines) return fail("Add at least one line with a description and a price.");
+    const raw = cleanLines(b.lines), currency = b.currency === "USD" ? "USD" : "INR", userId = int(b.userId);
+    if (!raw) return fail("Add at least one line with a description and a price.");
     if (!userId && !text(b.leadName, 120)) return fail("Choose a student, or type the name of the person the quote is for.");
-    const discount = Math.max(0, round2(b.discount)), total = quoteTotal(lines, discount);
+    const discount = Math.max(0, round2(b.discount)), lines = withFee(raw, currency, discount, await usdFeePct(db)), total = quoteTotal(lines, discount);
     const days = Math.max(1, Math.min(90, Math.round(Number(b.expiresDays || 7)))), expires = new Date(Date.now() + days * DAY).toISOString();
     const id = int(b.id);
     if (id) {
@@ -357,6 +387,17 @@ async function adminRoutes(request: Request, env: PayEnv, p: string, method: str
     await db.batch(stmts);
     return json({ ok: true });
   }
+  if ((m = p.match(/^\/api\/admin\/payments\/students\/(\d+)\/tier$/))) {
+    await db.prepare("INSERT OR IGNORE INTO billing_students (user_id) VALUES (?)").bind(Number(m[1])).run();
+    await db.prepare("UPDATE billing_students SET price_tier = ?, trial_ok = ?, updated_at = datetime('now') WHERE user_id = ?").bind(text(b.tier, 120), b.trialOk === true ? 1 : 0, Number(m[1])).run();
+    return json({ ok: true });
+  }
+  if (p === "/api/admin/payments/fee") {
+    const v = Number(b.usdFeePct); if (!Number.isFinite(v) || v < 0 || v > 10) return fail("Give a percentage from 0 to 10.");
+    const cur = await settingsOf(db);
+    await db.prepare("INSERT INTO app_settings (key, value) VALUES ('billing_settings', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')").bind(JSON.stringify({ ...cur, usdFeePct: round2(v) })).run();
+    return json({ ok: true });
+  }
   if ((m = p.match(/^\/api\/admin\/payments\/students\/(\d+)\/mode$/))) {
     await setPrepaid(db, Number(m[1]), b.prepaid === true, new Date().toISOString());
     return json({ ok: true });
@@ -383,6 +424,9 @@ export async function lowBalanceAlerts(env: PayEnv) {
     if ((await getSetting(db, key)) === mark) continue;
     await db.prepare("INSERT INTO app_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')").bind(key, mark).run();
     lines.push(`${r.display_name}: ${b.remaining} class${b.remaining === 1 ? "" : "es"} left${b.unpaid ? `, ${b.unpaid} taken without credit` : ""}`);
+    const pe = await db.prepare("SELECT parent_name, parent_email FROM billing_students WHERE user_id = ?").bind(r.user_id).first<Row>().catch(() => null);
+    if (pe?.parent_email) await parentEmail(env, String(pe.parent_email), `${r.display_name}: ${b.remaining} class${b.remaining === 1 ? "" : "es"} left`,
+      `Dear ${pe.parent_name || "parent"},\n\n${r.display_name} has ${b.remaining} class${b.remaining === 1 ? "" : "es"} left in the current package. Classes continue as usual; to renew, open the parent portal and choose Buy / renew:\n${SITE}/parent\n\nWarm regards,\nSatyanarayana Yedla\nSatya Academy`).catch(() => {});
   }
   if (lines.length) await teacherAlert(env, `Low class balance: ${lines.length} student${lines.length > 1 ? "s" : ""}`, [...lines, "", `Send a renewal quote from the teacher dashboard → Payments: ${SITE}/teacher`]);
 }

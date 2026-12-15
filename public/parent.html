@@ -18,6 +18,10 @@
 (async () => {
   let K, I;
   let PM = { quotes: [], receipts: [], balances: [], canPayOnline: false };
+  // Buy / renew a package for one child (packages in the child's price tier; trial pack once).
+  const buyBox = (uid) => { const o = (PM.offers || []).find((x) => x.userId === uid); if (!o || !o.packages.length || !PM.canPayOnline) return "";
+    return `<div class="row" style="align-items:end;margin-top:.7rem"><div><label for="buy-${uid}">Buy / renew a package</label><select id="buy-${uid}">${o.packages.map((p) => `<option value="${p.id}">${esc(p.name)} · ${esc(fmt(p.price, o.currency))} (${esc(fmt(p.price / p.classes, o.currency))}/class)${p.validityDays ? " · use within " + Math.round(p.validityDays / 30) + " month" + (p.validityDays >= 60 ? "s" : "") : ""}</option>`).join("")}</select></div>
+      <button class="btn small" type="button" data-buy="${uid}">Continue to pay</button></div>${o.currency === "USD" && PM.feePct ? `<p class="hint" style="margin:.3rem 0 0">A ${PM.feePct}% transaction charge is added for international payments.</p>` : ""}`; };
   try { [K, I] = await Promise.all([api("/api/parent/children"), api("/api/parent/invoices")]); } catch (e) { location.href = "/login"; return; }
   try { PM = await api("/api/parent/payments"); } catch (e) { /* payments not set up yet */ }
   const fmt = (n, cur) => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur, maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
@@ -33,7 +37,9 @@
     + (PM.balances.length || PM.quotes.length || PM.receipts.length ? `<div class="sectionhead"><h2>Classes and payments</h2></div>
       ${PM.balances.map((b) => `<div class="card"><p class="eyebrow">${esc(b.name.toUpperCase())} · CLASS BALANCE</p><strong style="font-size:1.4rem">${b.remaining} class${b.remaining === 1 ? "" : "es"} left</strong>
         <div class="muted">${b.purchased} bought · ${b.used} used${b.nextExpiry ? " · use by " + esc(day(b.nextExpiry)) : ""}${b.unpaid ? ` · <span style="color:var(--bad)">${b.unpaid} taken beyond the balance</span>` : ""}</div>
-        <div class="bar" style="margin:.5rem 0 0"><span style="width:${pct(b.used, Math.max(b.purchased, b.used))}%"></span></div></div>`).join("")}
+        <div class="bar" style="margin:.5rem 0 0"><span style="width:${pct(b.used, Math.max(b.purchased, b.used))}%"></span></div>
+        ${b.remaining <= 2 ? `<p style="margin:.6rem 0 0;color:var(--bad)">${b.remaining ? "Only " + b.remaining + " class" + (b.remaining === 1 ? "" : "es") + " left." : "The package is used up."} Classes continue as usual; please renew below.</p>` : ""}
+        ${buyBox(b.userId)}</div>`).join("")}
       <div class="card hwlist">${PM.quotes.map((q) => `<div class="item"><div class="info"><strong>Quote ${esc(q.number)}</strong><div class="muted">${esc(q.lines.map((l) => l.label).join(", "))}</div></div>
         <b>${esc(fmt(q.total, q.currency))}</b>${q.status === "paid" ? '<span class="chip ok">Paid</span>' : q.status === "expired" ? '<span class="chip bad">Expired</span>' : `<a class="btn small" href="/pay?t=${esc(q.link.split("t=")[1])}">View and pay</a>`}</div>`).join("")}
         ${PM.receipts.map((r) => `<div class="item"><div class="info"><strong>Receipt ${esc(r.receiptNo)}</strong><div class="muted">${esc(day(r.paidAt))} · ${esc(r.description)}</div></div><b>${esc(fmt(r.amount, r.currency))}</b><a class="btn small secondary" href="/receipt?t=${esc(r.token)}">Receipt</a></div>`).join("")}</div>` : "");
@@ -43,6 +49,8 @@
       ${K.children.length > 1 ? `<div class="row" style="gap:.5rem;margin-bottom:1rem">${K.children.map((c) => `<button class="btn small ${c.id === cur ? "" : "secondary"}" type="button" data-kid="${c.id}">${esc(c.name)}</button>`).join("")}</div>` : ""}
       <div id="kid">${cur ? '<p class="muted">Loading…</p>' : ""}</div>${invoices}`;
     document.querySelectorAll("[data-kid]").forEach((b) => b.onclick = () => { cur = Number(b.dataset.kid); show(); });
+    document.querySelectorAll("[data-buy]").forEach((b) => b.onclick = async () => { b.disabled = true;
+      try { const r = await api("/api/parent/packages/buy", { json: { userId: Number(b.dataset.buy), packageId: Number(document.getElementById("buy-" + b.dataset.buy).value) } }); location.href = r.link; } catch (e) { b.disabled = false; toast(e.message, true); } });
     document.querySelectorAll("[data-payinv]").forEach((b) => b.onclick = async () => { b.disabled = true;
       try { const r = await api(`/api/parent/invoices/${b.dataset.payinv}/pay`, { json: {} }); location.href = r.url; } catch (e) { b.disabled = false; toast(e.message, true); } });
     if (!cur) return;
