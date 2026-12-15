@@ -2,3 +2,16 @@
 # so teachers and students always get the latest site straight after an update.
 /*
   Cache-Control: no-cache
+
+# Libraries, pictures and icons that never change in place: keep them in the browser for a week
+# (renamed or new files load fresh). Pages, app scripts and styles above stay "check every visit".
+/tools/lib/vendor/*
+  Cache-Control: public, max-age=604800
+/images/*
+  Cache-Control: public, max-age=604800
+/favicon*
+  Cache-Control: public, max-age=604800
+/logo.webp
+  Cache-Control: public, max-age=604800
+/founder-portrait.jpg
+  Cache-Control: public, max-age=604800
