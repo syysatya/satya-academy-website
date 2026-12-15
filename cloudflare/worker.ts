@@ -1,5 +1,5 @@
 import { handleReports } from "./reports";
-import { classAiQueue } from "./class-ai";
+import { classAiQueue, handleClassAi } from "./class-ai";
 import { handleOffers } from "./offers";
 import { handleParentPortal } from "./parent-portal";
 import { handleReport } from "./student-profile";
@@ -156,6 +156,9 @@ export default {
     // Parent feedback links and homepage reviews.
     const reviews=await handleReviews(request,env);
     if(reviews)return reviews;
+    // Admin → Class AI: recordings' AI analyses, transcripts, possible violations.
+    const classAi=await handleClassAi(request,env);
+    if(classAi)return classAi;
     const reports=await handleReports(request,env);
     if(reports)return reports;
     const offers=await handleOffers(request,env);

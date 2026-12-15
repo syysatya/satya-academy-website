@@ -10,6 +10,7 @@ import { currentUser, fail, json, safeFileName, storeUpload, text } from "./plat
 import { currentTeacher, TEACHES, type Teacher } from "./teachers";
 import { notifyStudents } from "./notifications";
 import { createQuiz } from "./quiz";
+import { teacherAnalysis } from "./class-ai";
 
 type Row = Record<string, unknown>;
 export const LOG_KINDS = ["topic", "random", "homework", "doubts", "test", "ptm"] as const;
@@ -68,7 +69,7 @@ async function getLog(env: Env, s: Row) {
     c.skills.push({ id: r.id, title: r.title, unit: r.unit, subtopic: r.subtopic });
   }
   const { calendarId: _c, ...session } = s;
-  return json({ session, log: log ? shapeLog(log, true) : null, courses, kinds: LOG_KINDS, quizzes: quizzes.results });
+  return json({ session, log: log ? shapeLog(log, true) : null, courses, kinds: LOG_KINDS, quizzes: quizzes.results, ai: await teacherAnalysis(env, Number(s.id)) });
 }
 
 export function shapeLog(l: Row, teacher: boolean) {
@@ -136,6 +137,8 @@ async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
     }
     if (given < studs.length) sheetNote = "Glimpse saved, but the worksheet could not go to a student who is not in any course yet.";
   }
+  // The class recording's AI analysis counts as approved once the teacher has checked it and saved the glimpse.
+  await env.DB.prepare("UPDATE class_analysis SET status = 'approved', approved_at = datetime('now') WHERE session_id = ? AND status = 'pending'").bind(s.id).run().catch(() => {});
   if (!old) { // the first time: tell the class's students (and so their parents)
     const ids = (await env.DB.prepare("SELECT user_id FROM calendar_students WHERE calendar_id = ?").bind(s.calendarId).all<{ user_id: number }>()).results.map((r) => r.user_id);
     await notifyStudents(env.DB, ids, homework ? "homework" : "summary", `Class summary is ready (${String(s.startAt).slice(0, 10)})`, homework ? "Homework: " + homework : summary.slice(0, 200), "/portal#/classes");
