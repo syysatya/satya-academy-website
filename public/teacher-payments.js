@@ -19,7 +19,7 @@ async function viewPayments() {
     ${low.length ? `<div class="card" style="border-color:var(--warn)"><strong>Low class balance</strong><p style="margin:.3rem 0 0">${low.map((s) => `${esc(s.name)}: <b>${s.remaining}</b> left <button class="btn small secondary" type="button" data-renew="${s.id}">Renewal quote</button>`).join(" &nbsp; ")}</p></div>` : ""}
     <div class="sectionhead"><h2>${PY.form && PY.form.id ? "Edit quote" : "New quote"}</h2></div><div class="card" id="py-quote"></div>
     <div class="sectionhead"><h2>Quotes</h2></div><div class="card tablewrap">${quoteTable(d.quotes)}</div>
-    <div class="sectionhead"><h2>Class balances (prepaid students)</h2></div><div class="card tablewrap">${balanceTable(d.students)}</div>
+    <div class="sectionhead"><h2>Class balances (prepaid students)</h2></div><p class="hint">USD transaction charge: <input id="fee-pct" type="number" min="0" max="10" step="0.5" value="${d.usdFeePct ?? 2}" style="width:5rem">% · added as its own line on USD quotes and online invoice payments.</p><div class="card tablewrap">${balanceTable(d.students)}</div>
     <div class="sectionhead"><h2>Payments and receipts</h2></div><div class="card tablewrap">${paymentTable(d.payments)}</div>
     <div class="sectionhead"><h2>Packages</h2></div><div class="card">${packageTable(d.packages)}</div>`;
   drawQuoteForm();
@@ -60,10 +60,14 @@ function paymentTable(P) {
     <td><div class="actions" style="margin:0"><a class="btn small secondary" href="${esc(p.receiptLink)}" target="_blank" rel="noopener">Receipt</a><a class="btn small secondary" target="_blank" rel="noopener" href="${esc(pyWa(`Thank you for your payment. Your Satya Academy receipt ${p.receiptNo}: ${p.receiptLink}`))}">WhatsApp</a>
       ${Number(p.refunded) < Number(p.amount) ? `<button class="btn small secondary" type="button" data-refund="${p.id}">Refund</button>` : ""}</div><div id="rf-${p.id}"></div></td></tr>`).join("")}</tbody></table>`;
 }
+// Price tier = a package "subject"; parents see only that tier's packages. Trial pack is offered once unless "trial again" is ticked.
+function tierPick(s) { const tiers = [...new Set((PY.d?.packages || []).map((p) => p.subject).filter(Boolean))];
+  return `<select data-tier="${s.id}" aria-label="Price tier for ${esc(s.name)}"><option value="">All packages</option>${tiers.map((t) => `<option${t === s.priceTier ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>
+    <label class="hint" style="display:block"><input type="checkbox" data-trialok="${s.id}"${s.trialOk ? " checked" : ""}> Allow trial pack again</label>`; }
 function balanceTable(S) {
   const pre = S.filter((s) => s.prepaid), rest = S.filter((s) => !s.prepaid);
-  return `${pre.length ? `<table><thead><tr><th>Student</th><th>Bought</th><th>Used</th><th>Left</th><th></th></tr></thead><tbody>${pre.map((s) => `<tr><td>${esc(s.name)}${s.nextExpiry ? `<div class="hint">Next expiry ${esc(pyDay(s.nextExpiry))}</div>` : ""}</td>
-    <td>${s.purchased}</td><td>${s.used}</td><td><b style="color:${s.remaining <= 2 ? "var(--bad)" : "inherit"}">${s.remaining}</b>${s.unpaid ? `<div class="hint" style="color:var(--bad)">${s.unpaid} taken without credit</div>` : ""}${s.expired ? `<div class="hint">${s.expired} expired</div>` : ""}</td>
+  return `${pre.length ? `<table><thead><tr><th>Student</th><th>Price tier</th><th>Bought</th><th>Used</th><th>Left</th><th></th></tr></thead><tbody>${pre.map((s) => `<tr><td>${esc(s.name)}${s.nextExpiry ? `<div class="hint">Next expiry ${esc(pyDay(s.nextExpiry))}</div>` : ""}</td>
+    <td>${tierPick(s)}</td><td>${s.purchased}</td><td>${s.used}</td><td><b style="color:${s.remaining <= 2 ? "var(--bad)" : "inherit"}">${s.remaining}</b>${s.unpaid ? `<div class="hint" style="color:var(--bad)">${s.unpaid} taken without credit</div>` : ""}${s.expired ? `<div class="hint">${s.expired} expired</div>` : ""}</td>
     <td><div class="actions" style="margin:0"><button class="btn small" type="button" data-renew="${s.id}">Quote</button><button class="btn small secondary" type="button" data-addcl="${s.id}">Add / remove classes</button><button class="btn small secondary" type="button" data-mode="${s.id}" data-on="0">Switch to monthly invoice</button></div><div id="ac-${s.id}"></div></td></tr>`).join("")}</tbody></table>` : '<p class="muted">No prepaid students yet. A student becomes prepaid when a package quote for them is paid, or when you switch them below.</p>'}
     ${rest.length ? `<details style="margin-top:.8rem"><summary>Students on monthly invoices (${rest.length})</summary><div class="list">${rest.map((s) => `<div class="item"><div class="info">${esc(s.name)}</div><button class="btn small secondary" type="button" data-mode="${s.id}" data-on="1">Switch to prepaid packages</button></div>`).join("")}</div></details>` : ""}`;
 }
@@ -125,6 +129,10 @@ function bindPayments() {
   on("[data-addcl]", (b) => { const id = b.dataset.addcl, box = $("#ac-" + id);
     box.innerHTML = `<div class="row" style="margin-top:.5rem;align-items:end"><div><label>Classes (minus to remove)</label><input id="ac-n-${id}" type="number" step="0.5"></div><div><label>Reason</label><input id="ac-l-${id}" placeholder="e.g. Opening balance, free class"></div><div class="actions"><button class="btn small" type="button" id="ac-go-${id}">Save</button></div></div>`;
     $("#ac-go-" + id).onclick = () => post("/api/admin/payments/credits", { userId: Number(id), classes: Number($("#ac-n-" + id).value), label: $("#ac-l-" + id).value }, "Balance updated."); });
+  const saveTier = (id) => post(`/api/admin/payments/students/${id}/tier`, { tier: document.querySelector(`[data-tier="${id}"]`).value, trialOk: document.querySelector(`[data-trialok="${id}"]`).checked }, "Saved.");
+  document.querySelectorAll("[data-tier]").forEach((el) => el.onchange = () => saveTier(el.dataset.tier));
+  document.querySelectorAll("[data-trialok]").forEach((el) => el.onchange = () => saveTier(el.dataset.trialok));
+  const fe = document.getElementById("fee-pct"); if (fe) fe.onchange = () => post("/api/admin/payments/fee", { usdFeePct: Number(fe.value) }, "Saved.");
   on("[data-mode]", (b) => { const onp = b.dataset.on === "1"; if (confirm(onp ? "Switch to prepaid packages? Classes from today use their class balance." : "Switch back to monthly invoices? Their class balance stays saved.")) post(`/api/admin/payments/students/${b.dataset.mode}/mode`, { prepaid: onp }, "Saved."); });
   on("[data-pkedit]", (b) => { const p = d.packages.find((x) => x.id === Number(b.dataset.pkedit));
     $("#pk-id").value = p.id; $("#pk-name").value = p.name; $("#pk-sub").value = p.subject; $("#pk-cl").value = p.classes; $("#pk-inr").value = p.priceInr; $("#pk-usd").value = p.priceUsd; $("#pk-vd").value = p.validityDays; $("#pk-act").checked = p.active; $("#pk-name").focus(); });

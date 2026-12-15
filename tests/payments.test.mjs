@@ -111,12 +111,12 @@ test("Razorpay: pay link for a lead, webhook records once, then linked to a stud
   try {
     const st = await call(DB, "POST", `/api/pay/${tok}/start`, {}, undefined, { env: keys });
     assert.equal(st.body.url, "https://rzp.io/i/abc");
-    assert.equal(sent.body.amount, 7500);
+    assert.equal(sent.body.amount, 7650); // 75.00 + 2% USD transaction charge
     assert.equal(sent.body.currency, "USD");
     assert.equal(sent.body.reference_id, `Q-${q.body.id}`);
     assert.equal(sent.auth, "Basic " + Buffer.from("rzp_test_x:keysec").toString("base64"));
   } finally { globalThis.fetch = realFetch; }
-  const ev = JSON.stringify({ event: "payment_link.paid", payload: { payment_link: { entity: { id: "plink_9", reference_id: `Q-${q.body.id}`, amount_paid: 7500, currency: "USD" } }, payment: { entity: { id: "pay_77", method: "card", amount: 7500 } } } });
+  const ev = JSON.stringify({ event: "payment_link.paid", payload: { payment_link: { entity: { id: "plink_9", reference_id: `Q-${q.body.id}`, amount_paid: 7650, currency: "USD" } }, payment: { entity: { id: "pay_77", method: "card", amount: 7650 } } } });
   const sig = createHmac("sha256", "whsec").update(ev).digest("hex");
   assert.equal((await call(DB, "POST", "/api/payments/razorpay-webhook", ev, undefined, { env: keys, headers: { "X-Razorpay-Signature": "bad" } })).status, 401);
   assert.equal((await call(DB, "POST", "/api/payments/razorpay-webhook", ev, undefined, { env: keys, headers: { "X-Razorpay-Signature": sig } })).status, 200);
@@ -133,4 +133,14 @@ test("Razorpay: pay link for a lead, webhook records once, then linked to a stud
   assert.equal((await studentBalance(DB, 2)).purchased, 5);
   await call(DB, "POST", `/api/admin/payments/quotes/${q.body.id}/link`, { userId: 2 }, admin);
   assert.equal((await studentBalance(DB, 2)).purchased, 5, "credits are added once");
+});
+
+test("USD transaction charge is its own line, recomputed on edit; INR has none", async () => {
+  const { withFee, isTrialPackage } = await import("../cloudflare/payments-logic.ts");
+  const base = [{ label: "12 classes", qty: 1, rate: 204, amount: 204 }];
+  const usd = withFee(base, "USD", 4, 2);
+  assert.equal(usd.length, 2); assert.equal(usd[1].label, "Transaction charge (2%)"); assert.equal(usd[1].amount, 4);
+  assert.equal(withFee(usd, "USD", 0, 2).length, 2, "old charge line replaced, not doubled");
+  assert.equal(withFee(usd, "INR", 0, 2).length, 1);
+  assert.ok(isTrialPackage({ name: "Trial pack: 5 classes" })); assert.ok(!isTrialPackage({ name: "12 classes" }));
 });
