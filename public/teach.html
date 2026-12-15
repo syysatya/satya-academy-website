@@ -96,9 +96,9 @@ function shareClass(id) {
   const zone = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" }).formatToParts(d).find((x) => x.type === "timeZoneName")?.value || "";
   const mins = Math.round((Date.parse(c.endAt) - d.getTime()) / 60000);
   const name = String(c.calendar || c.title || "Class").replace(/[_-]?\s*satya academy\s*$/i, "").replace(/_/g, " ").trim();
-  const text = [`📚 *Upcoming class – ${name}*`, `🗓 ${fmt({ weekday: "long", day: "numeric", month: "long" })}`, `⏰ ${fmt({ hour: "numeric", minute: "2-digit" })} ${zone} (${mins} min)`,
-    c.planNext ? `📘 Topic: ${c.planNext}` : "", `🖊 Class board: ${location.origin}/class-board?c=${c.id}`, c.meetUrl ? `🔗 Join: ${c.meetUrl}` : "", "", "See you in class! – Satya Academy"].filter((x, i, a) => x || a[i - 1]).join("\n");
-  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast("Copied. Paste it in the WhatsApp group."), () => prompt("Copy this:", text));
+  const text = [`Upcoming class: ${name}`, `${fmt({ weekday: "long", month: "long", day: "numeric" })} at ${fmt({ hour: "numeric", minute: "2-digit" })} ${zone} (${mins} min)`,
+    c.planNext ? `Topic: ${c.planNext}` : "", "Please log in and open the class a few minutes before it starts:", `${location.origin}/class/${c.id}`].filter(Boolean).join("\n");
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast("Copied. Paste it in WhatsApp or email."), () => prompt("Copy this:", text));
 }
 function studentTime(c) {
   const m = /\b(EST|EDT|ET|CST|CDT|CT|MST|MDT|MT|PST|PDT|PT|AKST|HST|GMT|BST|UK|AEST|AEDT|SGT|GST|IST)\b/.exec(String(c.title || "") + " " + String(c.calendar || ""));
@@ -730,7 +730,7 @@ function card(c) {
     <div class="tc-sec"><h3>Teach</h3><div class="row">
       ${c.meetUrl ? `<a class="btn small" href="${esc(c.meetUrl)}" target="_blank" rel="noopener noreferrer" ${canJoin ? "" : 'aria-disabled="true" title="Opens 15 minutes before class"'}>Join class ↗</a>` : '<span class="muted" style="font-size:.85rem">No Meet link in the calendar</span>'}
       <a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">Class board ↗</a>
-      <button class="btn secondary small" type="button" onclick="shareClass(${c.id})" title="Copy the class details (student's time zone) for WhatsApp">📋 Share</button>
+      <button class="btn secondary small" type="button" onclick="shareClass(${c.id})" title="A plain message and link for the student (their time zone), for WhatsApp or email">Copy student link</button>
     </div></div>
     <div class="tc-sec"><h3>Wrap up</h3><div class="row">${c.status === "live" ? `<a class="btn secondary small" href="#/glimpse/${c.id}">＋ Add glimpse</a>` : '<span class="muted" style="font-size:.85rem">Write the glimpse after class</span>'}</div></div>
     ${nextLine(c)}

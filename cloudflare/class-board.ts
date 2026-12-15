@@ -62,6 +62,9 @@ async function sessionFor(env: Env, user: User, id: number) {
 
 export async function handleClassBoard(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url);
+  // Short student link to a class: /class/<id> opens its class board (the board asks to log in if needed).
+  const short = url.pathname.match(/^\/class\/(\d+)$/);
+  if (short && request.method === "GET") return Response.redirect(`${url.origin}/class-board?c=${short[1]}`, 302);
   const room = url.pathname.match(/^\/api\/boardroom\/([A-Z0-9]{6})\/ws$/);
   if (room) return await boardRoom(request, env, room[1], url);
   const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
