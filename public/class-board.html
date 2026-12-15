@@ -252,13 +252,16 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
 <aside class="cb-side" id="side" aria-label="Class video">
   <div class="av-tiles" id="tiles"></div>
   <div id="avjoin" style="text-align:center"><button class="btn" type="button" id="avstart">🎥 Join with camera & mic</button>
-    <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Your browser will ask to use your camera and microphone.</p></div>
+    <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Your browser will ask to use your camera and microphone.</p>
+    <label id="recagree" hidden style="display:flex;gap:.4rem;align-items:flex-start;text-align:left;font-size:.8rem;margin:.5rem 0 0"><input type="checkbox" id="recok">
+      <span>I agree that my voice in classes is recorded (audio only) to make class notes and progress reports. Only my teachers and Satya Academy can see them.</span></label></div>
   <div class="av-bar" id="avbar" hidden>
     <button class="btn secondary small" type="button" id="avmic" aria-pressed="true" title="Microphone">🎙️ Mic</button>
     <button class="btn secondary small" type="button" id="avcam" aria-pressed="true" title="Camera">📷 Camera</button>
     <button class="btn secondary small cb-toggle" type="button" id="avns" aria-pressed="true" title="Strong noise filter (AI): removes fans, traffic, typing and background voices">🎧 Noise filter</button>
     <button class="btn secondary small cb-toggle" type="button" id="avscreen" aria-pressed="false" title="Share your screen, a window or a tab">🖥️ Share screen</button>
-    <button class="btn secondary small" type="button" id="avleave" title="Leave video (the board stays open)">Leave video</button></div>
+    <button class="btn secondary small" type="button" id="avleave" title="Leave video (the board stays open)">Leave video</button>
+    <span id="recbadge" hidden title="Your voice is being recorded for class notes (audio only)" style="align-self:center;font-size:.8rem;font-weight:600;color:#c33">● Recording</span></div>
   <div class="cb-tabs" role="tablist">
     <button class="tab" type="button" role="tab" id="tabchat" aria-selected="true">💬 Chat<span class="cb-badge" id="chatbadge"></span></button>
     <button class="tab" type="button" role="tab" id="tabppl" aria-selected="false">👥 People<span class="cb-badge" id="handbadge"></span></button>
@@ -293,6 +296,7 @@ async function start() {
   if (!SID) { note("No class chosen."); return; }
   try { B.info = await api(`/api/classboard/${SID}${SQ}`); }
   catch (e) { if (e.status === 401) { location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search); return; } note(e.message); $("#state").textContent = ""; return; }
+  recConsentUI();
   const s = B.info.session, st = new Date(s.startAt), en = new Date(s.endAt), t = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   $("#title").textContent = (s.title || "Class board") + (B.info.student ? " · " + B.info.student.name : "");
   if (B.info.pick) { // several students on this calendar: each has their own board
@@ -594,7 +598,7 @@ async function avStart() {
     const me = avTile("me", B.me ? B.me.name : "You", true); me.querySelector("video").srcObject = AV.local;
     AV.on = true; avToggles(); avState(me, AV.mic, AV.cam, "You");
     $("#avjoin").hidden = true; $("#avbar").hidden = false;
-    avAnnounce();
+    avAnnounce(); recStart();
     for (const p of AV.peers.values()) if (!p.pulled) avQueue(() => avPull(p));
   } catch (e) { toast(e.message || "Could not start video.", true); avLeave(); }
 }
@@ -650,6 +654,7 @@ function avRejoin() {
 }
 addEventListener("online", () => { if (AV.on && AV.pc && AV.pc.connectionState !== "connected") avRejoin(); });
 function avLeave() {
+  recStop();
   if (AV.screen) shareStop();
   if (AV.on) sendMsg({ t: "av", off: true });
   AV.on = false; if (AV.pc) AV.pc.close(); AV.pc = null;
@@ -690,10 +695,46 @@ $("#avns").onclick = async () => {
   if (!AV.on || !AV.raw) return;
   const old = AV.local.getAudioTracks()[0], t = await avMicTrack();
   t.enabled = AV.mic; if (AV.audioSender) await AV.audioSender.replaceTrack(t);
-  AV.local.removeTrack(old); AV.local.addTrack(t); old.stop();
+  AV.local.removeTrack(old); AV.local.addTrack(t); old.stop(); recStart();
   toast(AV.strong ? "Strong noise filter on." : "Strong noise filter off.");
 };
 $("#avstart").onclick = avStart;
+
+// ---------- Class audio recording: my own (cleaned) mic only, in 2-minute pieces uploaded during class ----------
+// Teachers agree through their offer letter; a student ticks the box once. Overnight, the site transcribes the pieces.
+const REC = { mr: null, timer: 0, queue: [], busy: false };
+const REC_MS = 120000;
+const recType = () => (window.MediaRecorder ? ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t)) : "") || "";
+const recAllowed = () => { const r = B.info && B.info.rec; return !!(r && r.ready && (B.info.teacher || r.agreed)); };
+function recConsentUI() { const r = B.info && B.info.rec; $("#recagree").hidden = !(r && r.ready && !B.info.teacher && !r.agreed); }
+$("#recok").onchange = async (e) => {
+  if (!e.target.checked) return;
+  try { await api(`/api/classboard/${SID}/consent${SQ}`, { json: {} }); B.info.rec.agreed = true; recConsentUI(); toast("Thank you. Your class audio will be recorded for class notes."); if (AV.on) recStart(); }
+  catch (err) { e.target.checked = false; toast(err.message || "Could not save. Try again.", true); }
+};
+function recBadge() { $("#recbadge").hidden = !(REC.mr && REC.mr.state === "recording"); }
+function recStart() {
+  recStop();
+  const type = recType(), t = AV.on && AV.local && AV.local.getAudioTracks()[0];
+  if (!t || !type || !recAllowed()) return;
+  const chunks = [], start = Date.now();
+  let mr; try { mr = new MediaRecorder(new MediaStream([t]), { mimeType: type, audioBitsPerSecond: 32000 }); } catch (e) { console.warn("recorder", e); return; }
+  mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  mr.onstop = () => { const blob = new Blob(chunks, { type: type.split(";")[0] }); if (blob.size > 500) { REC.queue.push({ blob, start, dur: Date.now() - start, tries: 0 }); recSend(); } recBadge(); };
+  mr.start(); REC.mr = mr; REC.timer = setTimeout(recStart, REC_MS); recBadge();
+}
+function recStop() { clearTimeout(REC.timer); const mr = REC.mr; REC.mr = null; if (mr && mr.state !== "inactive") mr.stop(); recBadge(); }
+async function recSend() {
+  if (REC.busy) return; REC.busy = true;
+  while (REC.queue.length) {
+    const p = REC.queue[0];
+    try {
+      const r = await fetch(`/api/classboard/${SID}/rec${SQ ? SQ + "&" : "?"}start=${p.start}&dur=${p.dur}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": p.blob.type }, body: p.blob });
+      if (r.ok || r.status < 500) REC.queue.shift(); else throw new Error(String(r.status));
+    } catch (e) { if (++p.tries >= 5) REC.queue.shift(); else await new Promise((res) => setTimeout(res, 4000 * p.tries)); }
+  }
+  REC.busy = false;
+}
 $("#avleave").onclick = () => { AV.retries = 0; avLeave(); };
 $("#extbtn").onclick = () => sendMsg({ t: "extend" });
 $("#avmic").onclick = () => { AV.mic = !AV.mic; avToggles(); avAnnounce(); };
