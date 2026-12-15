@@ -1,7 +1,7 @@
 // Satya Academy learning platform API: login, courses, lessons, enrolment, progress, homework, files.
 // Everything under /api/ that is not the original trial/feedback/health routes is handled here.
 import { usernameTaken } from "./teachers";
-import { healthReport } from "./health";
+import { healthReport, tidyDatabase } from "./health";
 import { viewAsFor } from "./viewas";
 import type { Env } from "./worker";
 import { teacherLogin, startTeacherSession, teacherCookie } from "./teachers";
@@ -256,6 +256,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
   let m: RegExpMatchArray | null;
 
   if (method === "GET" && p === "/api/admin/health") return healthReport(env, request);
+  if (method === "POST" && p === "/api/admin/health/tidy") return tidyDatabase(env);
 
   if (method === "POST" && p === "/api/admin/upload") {
     const form = await request.formData();

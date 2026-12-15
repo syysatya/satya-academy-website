@@ -93,24 +93,6 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     await notifyStudents(env.DB, [userId], "homework", "New homework: " + title, due ? "Due " + due : "", "/portal#/homework");
     return json({ ok: true }, 201);
   }
-  // Tutoring courses and their teachers (admin only): { op: "add" | "teacher" | "remove", courseId, teacherId }
-  if (action === "courses") {
-    if (method !== "POST") return fail("Not found.", 404);
-    if (!t.isAdmin) return fail("Only the admin can change a student's courses.", 403);
-    const b = await readJson(request), courseId = Number(b.courseId) || 0, teacherId = Number(b.teacherId) || null, op = String(b.op || ""), db = env.DB;
-    if (!(await db.prepare("SELECT 1 FROM courses WHERE id = ?").bind(courseId).first())) return fail("Choose a course.");
-    if (op !== "remove" && !(teacherId && (await db.prepare("SELECT 1 FROM teachers WHERE id = ? AND active = 1").bind(teacherId).first()))) return fail("Choose a teacher.");
-    if (op === "add") {
-      await db.prepare("INSERT INTO enrollments (user_id, course_id, teacher_id, tutoring) VALUES (?1, ?2, ?3, 1) ON CONFLICT (user_id, course_id) DO UPDATE SET teacher_id = ?3, tutoring = 1")
-        .bind(userId, courseId, teacherId).run();
-    } else if (op === "teacher") {
-      await db.prepare("UPDATE enrollments SET teacher_id = ? WHERE user_id = ? AND course_id = ? AND tutoring = 1").bind(teacherId, userId, courseId).run();
-    } else if (op === "remove") {
-      // The course stays as self-study material; its homework, quizzes and lesson plan are kept.
-      await db.prepare("UPDATE enrollments SET tutoring = 0, teacher_id = NULL WHERE user_id = ? AND course_id = ?").bind(userId, courseId).run();
-    } else return fail("Unknown change.");
-    return json({ ok: true });
-  }
   if (action === "goal") {
     if (method !== "POST") return fail("Not found.", 404);
     // The goal is one lesson plan. A new plan (all units of the course) is saved to the shared plans once, by name;
@@ -125,8 +107,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     const month = (d: Date) => d.toISOString().slice(0, 7), today = new Date(), end = new Date(date + "T00:00:00Z");
     const weeksLeft = Math.max(1, Math.round((end.getTime() - today.getTime()) / (7 * 86400000)));
     let planId = Number(b.planId) || 0, tpl: Row | null = null;
-    // Only approved plans can be given to students (the admin, and a plan's own author, may use it while it waits).
-    if (planId) tpl = await db.prepare("SELECT id, name, units, extras FROM course_plan_templates WHERE id = ?1 AND course_id = ?2 AND (status = 'approved' OR ?3 = 1 OR created_by = ?4)").bind(planId, courseId, t.isAdmin ? 1 : 0, t.id).first<Row>();
+    if (planId) tpl = await db.prepare("SELECT id, name, units, extras FROM course_plan_templates WHERE id = ? AND course_id = ?").bind(planId, courseId).first<Row>();
     else {
       const name = g("newPlanName", 160) || `${course.title} – All units`;
       tpl = await db.prepare("SELECT id, name, units, extras FROM course_plan_templates WHERE course_id = ? AND lower(name) = lower(?)").bind(courseId, name).first<Row>();
@@ -187,12 +168,6 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     env.DB.prepare("SELECT title FROM courses ORDER BY title").all<Row>(),
     env.DB.prepare("SELECT c.id, c.title FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? ORDER BY c.title").bind(userId).all<Row>(),
   ]);
-  const tutoring = (await env.DB.prepare(`SELECT e.course_id AS courseId, c.title, e.teacher_id AS teacherId, COALESCE(tt.display_name, '') AS teacher,
-      EXISTS (SELECT 1 FROM student_plans p WHERE p.user_id = e.user_id AND p.course_id = e.course_id) AS hasPlan
-    FROM enrollments e JOIN courses c ON c.id = e.course_id LEFT JOIN teachers tt ON tt.id = e.teacher_id WHERE e.user_id = ? AND e.tutoring = 1 ORDER BY c.title`).bind(userId).all<Row>().catch(() => ({ results: [] as Row[] }))).results
-    .map((r) => ({ ...r, hasPlan: r.hasPlan === 1 }));
-  const allCourses = t.isAdmin ? (await env.DB.prepare("SELECT id, title FROM courses ORDER BY title").all<Row>()).results : [];
-  const teacherList = t.isAdmin ? (await env.DB.prepare("SELECT id, display_name AS name FROM teachers WHERE active = 1 ORDER BY display_name").all<Row>()).results : [];
   const reports = (await env.DB.prepare("SELECT token, period_from AS fromDate, period_to AS toDate, created_at AS createdAt FROM ptm_reports WHERE user_id = ? ORDER BY id DESC LIMIT 20").bind(userId).all<Row>().catch(() => ({ results: [] as Row[] }))).results;
   // Lesson plans: the units and topics of each of the student's courses (the course's own plan), and this student's version.
   const [units, plans, focus] = await Promise.all([
@@ -213,7 +188,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     (await env.DB.prepare(`SELECT id, title FROM bank_skills WHERE id IN (${part.map(() => "?").join(",")})`).bind(...part).all<{ id: number; title: string }>()).results.forEach((k) => names.set(k.id, k.title));
   }
   return json({
-    student, tutoring, canEditCourses: !!t.isAdmin, allCourses, teachers: teacherList, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results,
+    student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results,
     units: units.results.map((u) => ({ ...u, skills: JSON.parse(String(u.skills || "[]")), topics: JSON.parse(String(u.topics || "[]")) })),
     plans: plans.results.map((p) => ({ courseId: p.courseId, units: JSON.parse(String(p.units)), extras: JSON.parse(String(p.extras)), updatedAt: p.updatedAt })),
     focus: focus.results.map((f) => ({ ...f, n: Number(f.n), right: Number(f.right) })), reports,
