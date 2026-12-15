@@ -1,4 +1,5 @@
 import { handleReports } from "./reports";
+import { classAiQueue, handleClassAi } from "./class-ai";
 import { handleOffers } from "./offers";
 import { handleParentPortal } from "./parent-portal";
 import { handleReport } from "./student-profile";
@@ -45,7 +46,7 @@ export interface Env {
   TURNSTILE_SECRET: string;
   SETUP_TOKEN?: string;
   ALLOWED_ORIGIN?: string;
-  AI?: Ai; // Workers AI: drafts class summaries from a pasted transcript
+  AI?: Ai; // Workers AI: class summaries from a pasted transcript, and class recording transcription/analysis (class-ai.ts)
   ANTHROPIC_API_KEY?: string; // secret: switches on AI marking of written practice answers
   AI_MODEL?: string;          // optional: which Claude model marks answers
   AI_DAILY_LIMIT?: string;    // optional: AI markings per student per day (default 20)
@@ -79,7 +80,8 @@ async function verifyTurnstile(token: string,secret: string): Promise<boolean> {
 export default {
   async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     // Every 5 minutes: upcoming-class reminders (cloudflare/reminders.ts). The daily run does the rest.
-    if (event.cron === "*/5 * * * *") { ctx.waitUntil(classReminders(env).catch((e) => console.error("Class reminders failed", e))); return; }
+    if (event.cron === "*/5 * * * *") { ctx.waitUntil(classReminders(env).catch((e) => console.error("Class reminders failed", e)));
+      ctx.waitUntil(classAiQueue(env).catch((e) => console.error("Class AI queue failed", e))); return; }
     ctx.waitUntil(adminDailySummary(env).catch((e) => console.error("Admin summary failed", e)));
     ctx.waitUntil(homeworkReminders(env.DB).catch((e) => console.error("Homework reminders failed", e)));
     ctx.waitUntil(lowBalanceAlerts(env).catch((e) => console.error("Low balance alerts failed", e)));
@@ -154,6 +156,9 @@ export default {
     // Parent feedback links and homepage reviews.
     const reviews=await handleReviews(request,env);
     if(reviews)return reviews;
+    // Admin → Class AI: recordings' AI analyses, transcripts, possible violations.
+    const classAi=await handleClassAi(request,env);
+    if(classAi)return classAi;
     const reports=await handleReports(request,env);
     if(reports)return reports;
     const offers=await handleOffers(request,env);

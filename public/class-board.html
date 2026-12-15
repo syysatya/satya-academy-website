@@ -261,7 +261,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <button class="btn secondary small cb-toggle" type="button" id="avns" aria-pressed="true" title="Strong noise filter (AI): removes fans, traffic, typing and background voices">🎧 Noise filter</button>
     <button class="btn secondary small cb-toggle" type="button" id="avscreen" aria-pressed="false" title="Share your screen, a window or a tab">🖥️ Share screen</button>
     <button class="btn secondary small" type="button" id="avleave" title="Leave video (the board stays open)">Leave video</button>
-    <span id="recbadge" hidden title="Your voice is being recorded for class notes (audio only)" style="align-self:center;font-size:.8rem;font-weight:600;color:#c33">● Recording</span></div>
+    <span id="recbadge" hidden title="Your voice is recorded while you speak, for class notes (audio only)" style="align-self:center;font-size:.8rem;font-weight:600;color:#c33">● Recording</span></div>
   <div class="cb-tabs" role="tablist">
     <button class="tab" type="button" role="tab" id="tabchat" aria-selected="true">💬 Chat<span class="cb-badge" id="chatbadge"></span></button>
     <button class="tab" type="button" role="tab" id="tabppl" aria-selected="false">👥 People<span class="cb-badge" id="handbadge"></span></button>
@@ -700,10 +700,12 @@ $("#avns").onclick = async () => {
 };
 $("#avstart").onclick = avStart;
 
-// ---------- Class audio recording: my own (cleaned) mic only, in 2-minute pieces uploaded during class ----------
-// Teachers agree through their offer letter; a student ticks the box once. Overnight, the site transcribes the pieces.
-const REC = { mr: null, timer: 0, queue: [], busy: false };
-const REC_MS = 120000;
+// ---------- Class audio recording: my own (cleaned) mic only, one piece per stretch of speaking ----------
+// Recording runs only while I'm speaking (a simple level check), so silence isn't stored or transcribed and each piece
+// has its real start time (the transcript can then put teacher and student in order). Pieces are uploaded during class.
+// Teachers agree through their offer letter; a student (or demo guest) ticks the box once. The site transcribes the pieces later.
+const REC = { mr: null, queue: [], busy: false, ctx: null, an: null, poll: 0, track: null, quiet: 0 };
+const REC_VOICE_DB = -48, REC_GAP_MS = 2500, REC_MAX_MS = 90000, REC_MIN_MS = 800;
 const recType = () => (window.MediaRecorder ? ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t)) : "") || "";
 const recAllowed = () => { const r = B.info && B.info.rec; return !!(r && r.ready && (B.info.teacher || r.agreed)); };
 function recConsentUI() { const r = B.info && B.info.rec; $("#recagree").hidden = !(r && r.ready && !B.info.teacher && !r.agreed); }
@@ -712,18 +714,36 @@ $("#recok").onchange = async (e) => {
   try { await api(`/api/classboard/${SID}/consent${SQ}`, { json: {} }); B.info.rec.agreed = true; recConsentUI(); toast("Thank you. Your class audio will be recorded for class notes."); if (AV.on) recStart(); }
   catch (err) { e.target.checked = false; toast(err.message || "Could not save. Try again.", true); }
 };
-function recBadge() { $("#recbadge").hidden = !(REC.mr && REC.mr.state === "recording"); }
+function recBadge() { $("#recbadge").hidden = !REC.poll; }
+function recPiece() { // start one piece now
+  const type = recType(), chunks = [], start = Date.now();
+  let mr; try { mr = new MediaRecorder(new MediaStream([REC.track]), { mimeType: type, audioBitsPerSecond: 32000 }); } catch (e) { console.warn("recorder", e); return; }
+  mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  mr.onstop = () => { const dur = Date.now() - start, blob = new Blob(chunks, { type: type.split(";")[0] });
+    if (dur >= REC_MIN_MS && blob.size > 500) { REC.queue.push({ blob, start, dur, tries: 0 }); recSend(); } };
+  mr.start(); REC.mr = mr; REC.mrAt = start;
+}
+function recEnd() { const mr = REC.mr; REC.mr = null; if (mr && mr.state !== "inactive") mr.stop(); }
 function recStart() {
   recStop();
-  const type = recType(), t = AV.on && AV.local && AV.local.getAudioTracks()[0];
-  if (!t || !type || !recAllowed()) return;
-  const chunks = [], start = Date.now();
-  let mr; try { mr = new MediaRecorder(new MediaStream([t]), { mimeType: type, audioBitsPerSecond: 32000 }); } catch (e) { console.warn("recorder", e); return; }
-  mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-  mr.onstop = () => { const blob = new Blob(chunks, { type: type.split(";")[0] }); if (blob.size > 500) { REC.queue.push({ blob, start, dur: Date.now() - start, tries: 0 }); recSend(); } recBadge(); };
-  mr.start(); REC.mr = mr; REC.timer = setTimeout(recStart, REC_MS); recBadge();
+  const t = AV.on && AV.local && AV.local.getAudioTracks()[0];
+  if (!t || !recType() || !recAllowed()) return;
+  try {
+    REC.ctx = new AudioContext(); REC.ctx.resume().catch(() => {});
+    REC.an = REC.ctx.createAnalyser(); REC.an.fftSize = 1024;
+    REC.ctx.createMediaStreamSource(new MediaStream([t])).connect(REC.an);
+  } catch (e) { console.warn("recorder level", e); return; }
+  REC.track = t; const buf = new Float32Array(REC.an.fftSize);
+  REC.poll = setInterval(() => {
+    REC.an.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v;
+    const db = 10 * Math.log10(sum / buf.length + 1e-12), now = Date.now(), voice = t.enabled && db > REC_VOICE_DB;
+    if (voice) REC.quiet = now;
+    if (!REC.mr && voice) recPiece();
+    else if (REC.mr && (now - REC.quiet > REC_GAP_MS || now - REC.mrAt > REC_MAX_MS)) { recEnd(); if (voice) recPiece(); }
+  }, 100);
+  recBadge();
 }
-function recStop() { clearTimeout(REC.timer); const mr = REC.mr; REC.mr = null; if (mr && mr.state !== "inactive") mr.stop(); recBadge(); }
+function recStop() { clearInterval(REC.poll); REC.poll = 0; recEnd(); if (REC.ctx) REC.ctx.close().catch(() => {}); REC.ctx = null; REC.an = null; recBadge(); }
 async function recSend() {
   if (REC.busy) return; REC.busy = true;
   while (REC.queue.length) {
