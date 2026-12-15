@@ -77,6 +77,11 @@ dialog.qdlg{width:min(620px,94vw);border:1px solid var(--line);border-radius:14p
 .chat-msg{font-size:.86rem;line-height:1.35;padding:.35rem .55rem;border-radius:10px;background:var(--surface2);max-width:92%;word-wrap:break-word;white-space:pre-wrap}
 .chat-msg.mine{align-self:flex-end;background:color-mix(in srgb,var(--btn) 22%,var(--surface2))}
 .chat-msg .who{display:block;font-size:.74rem;font-weight:700;opacity:.8}
+[data-nofiles]{display:none!important}
+.hostbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.hostbar button{width:38px;height:38px;border-radius:10px;border:0;background:#1f4fd1;color:#fff;cursor:pointer;font-size:1rem;display:grid;place-items:center}
+.hostbar button[aria-pressed=false]{background:#64748b}.hostbar .inv{width:auto;padding:0 12px;margin-left:auto;font-size:.85rem;font-weight:600}
+.ppl .pc{display:inline-flex;gap:2px}.ppl .pc button{border:0;background:none;cursor:pointer;font-size:.85rem;opacity:.95;padding:2px}.ppl .pc button.off{opacity:.35;text-decoration:line-through}
 .chat-form{display:flex;gap:.3rem;margin-top:.3rem}.chat-form input{flex:1;min-width:0}
 .ppl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.3rem}
 .ppl li{display:flex;align-items:center;gap:.4rem;font-size:.88rem;padding:.3rem .4rem;border-radius:8px;background:var(--surface2)}
@@ -254,7 +259,13 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <button class="btn secondary small" type="button" id="soundbtn" title="Notification sounds">🔔</button></div>
   <div class="cb-pane" id="panechat"><div class="chat-list" id="chatlist" aria-live="polite"></div>
     <form class="chat-form" id="chatform" autocomplete="off"><input id="chatin" maxlength="500" placeholder="Type a message"><button class="btn small" type="submit" aria-label="Send">➤</button></form></div>
-  <div class="cb-pane" id="paneppl" hidden><ul class="ppl" id="ppl"></ul></div>
+  <div class="cb-pane" id="paneppl" hidden><div class="hostbar" id="hostbar" hidden>
+    <button type="button" data-host="mic" title="Mute all students">🔇</button>
+    <button type="button" data-host="cam" title="Turn off all students' cameras">📷</button>
+    <button type="button" data-perm="draw" title="Students can draw (press to turn off for everyone)">✏️</button>
+    <button type="button" data-perm="chat" title="Students can chat (press to turn off for everyone)">💬</button>
+    <button type="button" data-perm="files" title="Students can add pictures and files (press to turn off for everyone)">📎</button>
+    <button type="button" class="inv" id="invite" title="Copy the class board link to share">Invite people</button></div><ul class="ppl" id="ppl"></ul></div>
 </aside></div>
 <aside class="cb-calc" id="calc" hidden aria-label="Graphing calculator"><div class="bar" id="calcbar"><strong id="calctitle">Graph</strong><span class="muted" style="font-size:.8rem;flex:1">drag to move</span>
   <button class="btn small" type="button" id="insertgraph">Insert graph on board</button><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside>
@@ -316,7 +327,11 @@ async function start() {
 
 function applyAccess() {
   const me = B.me; if (!me) return;
-  const canDraw = me.writable && (me.teacher || !B.locked);
+  const P = B.perm || { block: { draw: [], chat: [], files: [] } };
+  const canDraw = me.writable && (me.teacher || (!B.locked && !P.block.draw.includes(me.id)));
+  const canChat = me.teacher || (!P.chatOff && !P.block.chat.includes(me.id)), canFiles = me.teacher || (!P.filesOff && !P.block.files.includes(me.id));
+  $("#chatin").disabled = !canChat; $("#chatin").placeholder = canChat ? "Type a message" : "Chat is turned off by the teacher";
+  document.querySelectorAll("#pdfbtn,#imgbtn,#insertimg").forEach((b) => b.toggleAttribute("data-nofiles", !canFiles)); B.canFiles = canFiles; hostBar();
   B.board.setReadOnly(!canDraw);
   $("#insertgraph").hidden = !canDraw || $("#calctitle").textContent !== "Graph";
   loadPrep();
@@ -462,6 +477,11 @@ function connect() {
       case "repage": B.board.remote(m); B.pagesN = m.pages; break;
       case "add": case "del": case "pages": case "paper": case "live": case "laser": B.board.remote(m); if (m.t === "pages") { B.pagesN = m.pages; drawTabs(false); } break;
       case "lock": B.locked = m.on; applyAccess(); break;
+      case "perm": B.locked = m.locked; B.perm = m; applyAccess(); hostBar(); if (CH.people) drawPeople(CH.people); break;
+      case "hostav":
+        if (m.mic === false && AV.mic) { AV.mic = false; avToggles(); avAnnounce(); toast("The teacher muted your microphone. You can turn it back on."); }
+        if (m.cam === false && AV.cam) { AV.cam = false; avToggles(); avAnnounce(); toast("The teacher turned off your camera. You can turn it back on."); }
+        break;
       case "follow": B.follow = m.on; applyAccess(); if (m.on && m.view && !B.me.teacher) B.board.setView(m.view); break;
       case "view": if (B.follow && !B.me.teacher) B.board.setView(m.v); break;
       case "people": $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${p.hand ? "✋ " : ""}${esc(p.name)}</span>`).join(""); drawPeople(m.people); break;
@@ -657,6 +677,24 @@ function drawChat() {
     : '<p class="muted" style="font-size:.85rem;text-align:center">No messages yet.</p>';
   if (atEnd || CH.list.length && B.me && CH.list[CH.list.length - 1].by === B.me.id) el.scrollTop = el.scrollHeight;
 }
+// Host controls (teacher): one student at a time from the people list, or everyone from the bar above it.
+function personCtl(p) {
+  const P = B.perm || { block: { draw: [], chat: [], files: [] } }, off = (w) => (w === "draw" ? B.locked : P[w + "Off"]) || P.block[w].includes(p.id);
+  const t = { draw: ["✏️", "drawing"], chat: ["💬", "chat"], files: ["📎", "pictures and files"] };
+  return `<span class="pc">${p.av && p.mic ? `<button type="button" data-pav="mic" data-id="${p.id}" title="Mute ${esc(p.name)}">🔇</button>` : ""}${p.av && p.cam ? `<button type="button" data-pav="cam" data-id="${p.id}" title="Turn off ${esc(p.name)}'s camera">📷</button>` : ""}`
+    + Object.keys(t).map((w) => `<button type="button" class="${off(w) ? "off" : ""}" data-pperm="${w}" data-id="${p.id}" title="${off(w) ? "Allow" : "Stop"} ${t[w][1]} for ${esc(p.name)}">${t[w][0]}</button>`).join("") + "</span>";
+}
+function hostBar() {
+  const bar = $("#hostbar"); if (!bar || !B.me) return; bar.hidden = !B.me.teacher; if (!B.me.teacher) return;
+  const P = B.perm || {}, on = { draw: !B.locked, chat: !P.chatOff, files: !P.filesOff };
+  bar.querySelectorAll("[data-perm]").forEach((b) => { const w = b.dataset.perm; b.setAttribute("aria-pressed", String(on[w])); b.title = `Students ${on[w] ? "can" : "can't"} ${({ draw: "draw", chat: "chat", files: "add pictures and files" })[w]} (press to turn ${on[w] ? "off" : "on"} for everyone)`; });
+}
+$("#hostbar").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.host) { sendMsg({ t: "hostav", [b.dataset.host]: false }); toast(b.dataset.host === "mic" ? "Muted all students." : "Turned off all students' cameras."); return; }
+  if (b.dataset.perm) { sendMsg({ t: "perm", what: b.dataset.perm, on: b.getAttribute("aria-pressed") !== "true" }); return; }
+  if (b.id === "invite") { const url = location.origin + "/class-board?c=" + SID; navigator.clipboard.writeText(url).then(() => toast("Class board link copied. Students log in to join."), () => prompt("Copy this link:", url)); }
+});
 function drawPeople(people) {
   CH.people = people; CH.hands = people.filter((p) => p.hand).length;
   $("#handbadge").textContent = CH.hands ? "✋" + CH.hands : "";
@@ -664,7 +702,10 @@ function drawPeople(people) {
   const order = [...people].sort((a, b) => (b.hand - a.hand) || (b.teacher - a.teacher) || a.name.localeCompare(b.name));
   $("#ppl").innerHTML = order.map((p) => `<li class="${p.hand ? "hand" : ""}"><span class="n">${p.teacher ? "👩‍🏫 " : ""}${esc(p.name)}${B.me && p.id === B.me.id ? " (you)" : ""}</span>
     ${p.av ? `<span title="${p.mic ? "Mic on" : "Muted"}">${p.mic ? "🎙️" : "🔇"}</span><span title="${p.cam ? "Camera on" : "Camera off"}">${p.cam ? "📷" : "🚫"}</span>` : '<span class="muted" style="font-size:.75rem">board only</span>'}
-    ${p.hand ? (B.me && B.me.teacher && p.id !== B.me.id ? `<button class="btn secondary small" type="button" data-lower="${p.id}">Lower ✋</button>` : "✋") : ""}</li>`).join("");
+    ${p.hand ? (B.me && B.me.teacher && p.id !== B.me.id ? `<button class="btn secondary small" type="button" data-lower="${p.id}">Lower ✋</button>` : "✋") : ""}
+    ${B.me && B.me.teacher && !p.teacher ? personCtl(p) : ""}</li>`).join("");
+  document.querySelectorAll("[data-pperm]").forEach((b) => b.onclick = () => sendMsg({ t: "perm", what: b.dataset.pperm, id: Number(b.dataset.id), on: b.classList.contains("off") }));
+  document.querySelectorAll("[data-pav]").forEach((b) => b.onclick = () => sendMsg({ t: "hostav", id: Number(b.dataset.id), [b.dataset.pav]: false }));
   document.querySelectorAll("[data-lower]").forEach((b) => b.onclick = () => sendMsg({ t: "hand", id: Number(b.dataset.lower), on: false }));
   if (B.me) { setHand(people.some((p) => p.id === B.me.id && p.hand), true); $("#handbtn").hidden = !!B.me.teacher; }
   badges();

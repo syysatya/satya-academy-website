@@ -9,7 +9,10 @@ export const MAX_INSERT_PAGES = 40;
 export const PAPERS = ["grid", "lines", "blank"] as const;
 export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 300, pages: 60, ids: 500, message: 256 * 1024 };
 
-export interface BoardMeta { paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number }
+// Host controls: chatOff / filesOff block every student; block.* blocks single students (by user id).
+// Blocking drawing keeps what students already drew; it only stops new ink.
+export interface Perms { chatOff?: boolean; filesOff?: boolean; block?: { draw: number[]; chat: number[]; files: number[] } }
+export interface BoardMeta extends Perms { paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number }
 export interface Tab { id: string; k: "board" | "pdf" | "slides" | "screen" | "graph"; title: string; pg: number; n: number; url?: string; key?: string }
 export interface View { cx: number; ty: number; z: number }
 export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string; r?: number }
@@ -20,7 +23,10 @@ export interface Result { out: Out[]; put?: Stroke[]; del?: string[]; meta?: boo
 export const newMeta = (): BoardMeta => ({ paper: "grid", pages: 1, locked: false, follow: false, view: null, seq: 0 });
 const ID = /^[A-Za-z0-9_-]{6,40}$/;
 const num = (v: unknown, lo: number, hi: number) => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
-export const canDraw = (meta: BoardMeta, tag: BoardTag) => tag.writable && (tag.teacher || !meta.locked);
+export const canDraw = (meta: BoardMeta, tag: BoardTag) => tag.writable && (tag.teacher || (!meta.locked && !meta.block?.draw.includes(tag.id)));
+export const canChat = (meta: Perms, tag: BoardTag) => tag.teacher || (!meta.chatOff && !meta.block?.chat.includes(tag.id));
+export const canFiles = (meta: Perms, tag: BoardTag) => tag.teacher || (!meta.filesOff && !meta.block?.files.includes(tag.id));
+export const permsOf = (meta: Perms) => ({ chatOff: !!meta.chatOff, filesOff: !!meta.filesOff, block: meta.block || { draw: [], chat: [], files: [] } });
 
 // Checks a stroke sent by a browser and returns the stored shape, or null.
 export function cleanStroke(raw: unknown, meta: BoardMeta, by: number): Stroke | null {
@@ -57,7 +63,8 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
   const no = (message: string): Result => ({ out: [{ to: "me", msg: { t: "error", message } }] });
   switch (m.t) {
     case "add": {
-      if (!write) return no(meta.locked ? "The teacher has locked the board." : "This board is read-only now.");
+      if (!write) return no(meta.locked || meta.block?.draw.includes(tag.id) ? "The teacher has turned drawing off for you." : "This board is read-only now.");
+      if ((m.st as { k?: string } | null)?.k === "img" && !canFiles(meta, tag)) return no("The teacher has turned off adding pictures and files.");
       if (strokes.size >= BOARD_LIMITS.strokes) return no("This board is full. Ask the teacher to clear a page.");
       const st = cleanStroke(m.st, meta, tag.id);
       if (!st || strokes.has(st.id)) return { out: [] };
@@ -137,6 +144,15 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
       if (!tabs.length) return { out: [] };
       meta.tabs = tabs; meta.tab = tabs.some((x) => x.id === m.tab) ? String(m.tab) : tabs[0].id; meta.tp = num(m.tp, 0, 500) ? Math.round(m.tp as number) : 0;
       return { out: [{ to: "all", msg: { t: "tabs", tabs, tab: meta.tab, tp: meta.tp } }], meta: true };
+    }
+    case "perm": { // teacher: { what: "draw"|"chat"|"files", on: boolean, id?: student id (omit = everyone) }
+      const what = String(m.what), on = !!m.on, id = Number(m.id) || 0;
+      if (!["draw", "chat", "files"].includes(what)) return { out: [] };
+      const b = meta.block ||= { draw: [], chat: [], files: [] };
+      const list = b[what as "draw" | "chat" | "files"];
+      if (id) { const i = list.indexOf(id); if (on && i >= 0) list.splice(i, 1); if (!on && i < 0 && list.length < 200) list.push(id); }
+      else { if (what === "draw") meta.locked = !on; else if (what === "chat") meta.chatOff = !on; else meta.filesOff = !on; list.length = 0; }
+      return { out: [{ to: "all", msg: { t: "perm", locked: meta.locked, ...permsOf(meta) } }], meta: true };
     }
     case "lock":
       meta.locked = !!m.on;
