@@ -164,6 +164,7 @@ body.v2 .cb-timer{color:#f5a524}
 body.v2 .cb-rail svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body.v2 .cb-tabs,body.v2 #avjoin,body.v2 #board .sb-pageno{display:none!important}
 body.v2 .cb-side{background:none;padding:0;gap:10px;overflow:visible}
+body.v2 .av-tiles:not(:has(*)){display:none} /* no empty gap above the chat, so chat lines up with the board */
 body.v2 .av-tiles{grid-template-columns:1fr 1fr;gap:8px}
 body.v2 .av-tile{aspect-ratio:4/3;background:linear-gradient(135deg,#1b4a86,#0d2748)}
 body.v2 .av-tile .off{font-size:0}body.v2 .av-tile .off::before{content:attr(data-i);width:52px;height:52px;border-radius:50%;background:#2f6fd6;display:grid;place-items:center;font-size:18px;font-weight:700;color:#fff}
@@ -209,7 +210,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
   <a class="btn secondary small" id="graphlink" target="_blank" rel="noopener" title="Shared graphing calculator for this class">📈 Graph</a>
   <button class="btn secondary small cb-toggle" type="button" id="sidebtn" aria-pressed="true" title="Show or hide the video panel">🎥 Video</button>
   <button class="btn secondary small" type="button" id="fullbtn" title="Full screen: only the board and drawing tools (Esc to leave)">⛶ Full screen</button>
-  <span id="meetbox" class="row" style="gap:.3rem" hidden><button class="btn secondary small" type="button" id="meetlock" hidden title="Google Meet backup. Unlock it if video/audio here stops working; students then see the link on their board.">🔒 Meet backup</button><a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Google Meet ↗</a></span>
+  <span id="meetbox" class="row" style="gap:.3rem" hidden><button class="btn secondary small" type="button" id="meetlock" hidden title="Google Meet backup. Unlock it if video/audio here stops working; students then see the link on their board.">🔒 Meet backup</button><a class="btn small" id="meet" target="_blank" rel="noopener noreferrer" hidden>Google Meet ↗</a><span id="meetnone" class="muted" style="padding:.4rem .7rem;font-size:.85rem" hidden>This class has no Google Meet link in Google Calendar.</span></span>
 </header>
 <div class="cb-note" id="note" hidden></div>
 <button class="btn small cb-exit" type="button" id="fullexit" hidden title="Leave full screen (Esc)">✕ Exit full screen</button>
@@ -468,7 +469,8 @@ function dragCalc() {
 // Google Meet backup: teachers always see it with a lock; students see it only once the teacher unlocks it.
 function meetState(m) {
   const teacher = B.info && B.info.teacher, was = B.meetOpen; B.meetOpen = !!m.open;
-  if (!m.url && teacher) { $("#meetbox").hidden = true; return; }
+  $("#meetnone").hidden = !(teacher && !m.url);
+  if (!m.url && teacher) { $("#meetbox").hidden = false; $("#meetlock").hidden = true; $("#meet").hidden = true; return; }
   $("#meetbox").hidden = !(teacher || (m.open && m.url));
   $("#meetlock").hidden = !teacher;
   $("#meetlock").textContent = m.open ? "🔓 Meet: students can see" : "🔒 Meet backup";
