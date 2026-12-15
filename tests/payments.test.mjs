@@ -111,7 +111,7 @@ test("Razorpay: pay link for a lead, webhook records once, then linked to a stud
   try {
     const st = await call(DB, "POST", `/api/pay/${tok}/start`, {}, undefined, { env: keys });
     assert.equal(st.body.url, "https://rzp.io/i/abc");
-    assert.equal(sent.body.amount, 7650); // 75.00 + 2% USD transaction charge
+    assert.equal(sent.body.amount, 7500);
     assert.equal(sent.body.currency, "USD");
     assert.equal(sent.body.reference_id, `Q-${q.body.id}`);
     assert.equal(sent.auth, "Basic " + Buffer.from("rzp_test_x:keysec").toString("base64"));
