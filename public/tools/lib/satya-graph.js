@@ -896,6 +896,9 @@
 
     /* --- view --- */
     function setView(v, isHome) {
+      // A window with no width or height (saved while the graph was hidden or still loading) would make the scale
+      // infinite and draw nothing at all, not even the grid: fall back to the standard window.
+      if (!v || !isFinite(v.xmin) || !isFinite(v.xmax) || !isFinite(v.ymin) || !isFinite(v.ymax) || !(v.xmax - v.xmin > 1e-12) || !(v.ymax - v.ymin > 1e-12)) v = homeView || { xmin: -10, xmax: 10, ymin: -7, ymax: 7 };
       var xr = v.xmax - v.xmin, yr = v.ymax - v.ymin;
       view.cx = (v.xmin + v.xmax) / 2; view.cy = (v.ymin + v.ymax) / 2;
       if (W && H) {
@@ -906,7 +909,9 @@
       emit("view", getView()); request();
       if (typeof fillWin === "function") fillWin();
     }
-    function getView() { return { xmin: view.cx - W / 2 / view.sx, xmax: view.cx + W / 2 / view.sx, ymin: view.cy - H / 2 / view.sy, ymax: view.cy + H / 2 / view.sy }; }
+    function getView() {
+      if (!W || !H || !(view.sx > 0) || !(view.sy > 0)) { var p0 = view.pendingRange || homeView || { xmin: -10, xmax: 10, ymin: -7, ymax: 7 }; return { xmin: p0.xmin, xmax: p0.xmax, ymin: p0.ymin, ymax: p0.ymax }; } // not on screen yet
+      return { xmin: view.cx - W / 2 / view.sx, xmax: view.cx + W / 2 / view.sx, ymin: view.cy - H / 2 / view.sy, ymax: view.cy + H / 2 / view.sy }; }
     function px(x) { return W / 2 + (x - view.cx) * view.sx; }
     function py(y) { return H / 2 - (y - view.cy) * view.sy; }
     function wx(p) { return view.cx + (p - W / 2) / view.sx; }
