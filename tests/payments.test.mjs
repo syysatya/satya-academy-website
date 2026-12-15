@@ -18,7 +18,8 @@ test("balance: oldest credit first, expiry, refunds and classes without credit",
   const credits = [{ id: 1, classes: 5, createdMs: T("2026-11-01T00:00:00Z"), expiresMs: T("2026-12-01T00:00:00Z") }, { id: 2, classes: 12, createdMs: T("2026-11-20T00:00:00Z"), expiresMs: null }];
   const used = [T("2026-11-05T10:00:00Z"), T("2026-11-10T10:00:00Z"), T("2026-12-05T10:00:00Z")].map((ms) => ({ ms, hours: 1 }));
   const b = balance(credits, used, now);
-  assert.deepEqual({ ...b, nextExpiry: undefined }, { purchased: 17, used: 3, remaining: 11, expired: 3, unpaid: 0, nextExpiry: undefined }, "the Dec class can't use the expired trial pack");
+  assert.deepEqual({ ...b, nextExpiry: undefined, packs: undefined }, { purchased: 17, used: 3, remaining: 11, expired: 3, unpaid: 0, nextExpiry: undefined, packs: undefined }, "the Dec class can't use the expired trial pack");
+  assert.equal(b.packs.reduce((s, p) => s + p.left, 0), b.remaining + b.expired, "per-package classes left add up");
   assert.equal(balance([...credits, { id: 3, classes: -4, createdMs: now, expiresMs: null }], used, now).remaining, 7, "a refund cancels 4 unused, still-valid classes");
   assert.equal(balance([{ id: 1, classes: 1, createdMs: 0, expiresMs: null }], used, now).unpaid, 2);
 });

@@ -54,6 +54,8 @@ export function balance(credits: Credit[], used: Used[], nowMs: number) {
     used: r(used.reduce((s, u) => s + u.hours, 0)),
     remaining: r(live.reduce((s, c) => s + c.left, 0)),
     expired: r(expired), unpaid: r(unpaid), nextExpiry,
+    // Per package (positive credit): classes used from it and left in it.
+    packs: pos.map((c) => ({ id: c.id, used: r(c.used), left: r(c.left), expired: c.expiresMs !== null && c.expiresMs <= nowMs })),
   };
 }
 

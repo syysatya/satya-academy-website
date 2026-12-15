@@ -262,7 +262,15 @@ async function parentRoutes(request: Request, env: PayEnv, p: string, method: st
     const balances = [];
     const offers = [];
     for (const k of kids) {
-      const b = await studentBalance(db, Number(k.id)); if (b.prepaid || b.purchased) balances.push({ userId: k.id, name: k.display_name, purchased: b.purchased, used: b.used, remaining: b.remaining, unpaid: b.unpaid, expired: b.expired, nextExpiry: b.nextExpiry ? new Date(b.nextExpiry).toISOString() : "" });
+      const b = await studentBalance(db, Number(k.id));
+      // Each package bought (or classes added) for this child, newest first, with what was used from it.
+      const paid = new Map(ps.results.map((x) => [Number(x.id), x]));
+      const packs = b.credits.filter((c) => Number(c.classes) > 0).map((c) => {
+        const pk = b.packs.find((x) => x.id === Number(c.id)), pay = c.paymentId ? paid.get(Number(c.paymentId)) : undefined;
+        return { label: String(c.label), classes: Number(c.classes), used: pk?.used ?? 0, left: pk?.left ?? 0, expired: !!pk?.expired, boughtAt: String(c.createdAt || ""), expiresAt: String(c.expiresAt || ""),
+          amount: pay ? Number(pay.amount) : null, currency: pay ? String(pay.currency) : "" };
+      }).reverse();
+      if (b.prepaid || b.purchased) balances.push({ userId: k.id, name: k.display_name, purchased: b.purchased, used: b.used, remaining: b.remaining, unpaid: b.unpaid, expired: b.expired, nextExpiry: b.nextExpiry ? new Date(b.nextExpiry).toISOString() : "", packs });
       if (b.prepaid) offers.push({ userId: k.id, name: k.display_name, ...(await offersFor(db, Number(k.id))) });
     }
     return json({ quotes: qs.results.map(shapeQuote).map((q) => ({ ...q, trialId: undefined })), receipts: ps.results.map(shapePayment), balances, offers, feePct: await usdFeePct(db), canPayOnline: gatewayReady(env) });
