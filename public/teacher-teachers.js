@@ -23,8 +23,9 @@ async function viewTeachers() {
     <p class="hint">Share the username and first password with the teacher. They choose their own password when they first log in.</p></div>
     <div class="card"><h2 style="margin-top:0">Who teaches each student</h2>
     <p class="muted">Calendars you create stay in your Google account; here you choose the teacher for each one.</p>
-    <div class="tablewrap"><table><thead><tr><th>Calendar</th><th>Student</th><th>Teacher</th><th>Glimpse needed</th></tr></thead><tbody>
+    <div class="tablewrap"><table><thead><tr><th>Calendar</th><th>Student</th><th>Teacher</th><th>Course</th><th>Glimpse needed</th></tr></thead><tbody>
     ${d.calendars.map((c) => `<tr><td>${esc(c.name)}</td><td>${esc(c.students || "")}</td><td><select data-cal="${esc(c.id)}" aria-label="Teacher for ${esc(c.name)}">${opts(c.teacherId)}</select></td>
+      <td><select data-calcourse="${esc(c.id)}" aria-label="Course for ${esc(c.name)}" title="The teacher sees only this course's plan, homework and quizzes for the student"><option value="">— Choose —</option>${(d.courses || []).map((k) => `<option value="${k.id}" ${k.id === c.courseId ? "selected" : ""}>${esc(k.title)}</option>`).join("")}</select></td>
       <td><input type="checkbox" data-needlog="${esc(c.id)}" ${c.needsLog ? "checked" : ""} style="width:auto" aria-label="Glimpse needed for ${esc(c.name)}"></td></tr>`).join("")}
     </tbody></table></div></div>`;
   view.querySelectorAll("[data-savepay]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
@@ -45,6 +46,8 @@ async function viewTeachers() {
   view.querySelectorAll("[data-active]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     await api(`/api/admin/teachers/${b.dataset.active}`, { json: { active: b.dataset.on === "1" } }); await viewTeachers();
   })));
+  view.querySelectorAll("[data-calcourse]").forEach((s) => s.addEventListener("change", () => guarded(s, async () => {
+    await api("/api/admin/teachers/calendar", { json: { calendarId: s.dataset.calcourse, courseId: s.value === "" ? null : Number(s.value) } }); toast("Course set."); })));
   view.querySelectorAll("[data-cal]").forEach((s) => s.addEventListener("change", () => guarded(s, async () => {
     await api("/api/admin/teachers/calendar", { json: { calendarId: s.dataset.cal, teacherId: s.value === "" ? null : Number(s.value) } }); toast("Teacher assigned.");
   })));

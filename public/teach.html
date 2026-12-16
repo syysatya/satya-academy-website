@@ -821,6 +821,8 @@ async function viewStudent(id) {
       ${g.parentNote ? `<dt>Agreed with parents</dt><dd class="pre">${esc(g.parentNote)}</dd>` : ""}
       <dt>Parents</dt><dd>${g.parentsConfirmedAt ? `<span class="chip ok">Confirmed</span> ${esc(g.parentsConfirmedBy)} <span class="muted">· ${esc(g.parentsConfirmedAt)} UTC</span>` : '<span class="chip warn">Not confirmed yet</span>'}</dd></dl>
       <div class="actions"><button class="btn secondary small" type="button" id="g-edit">Edit goal</button></div></div>`
+    : d.noCourse ? `<div class="card sp-goal empty"><h2 style="margin-top:0">🎯 No course set for your class yet</h2><p>Ask the admin to choose the course for your class calendar (Admin → Teachers → Who teaches each student). Then you can set its goal and learning plan here.</p></div>`
+    : d.goalOther ? `<div class="card sp-goal empty"><h2 style="margin-top:0">🎯 Main goal is for another course</h2><p class="muted" style="margin:0">This student's main goal belongs to another teacher's course. Your course's learning plan is below.</p></div>`
     : `<div class="card sp-goal empty"><h2 style="margin-top:0">🎯 No primary goal yet</h2><p>Choose one learning plan after talking with the parents. The teacher and the student both work on it.</p><button class="btn" type="button" id="g-edit">Set the primary goal</button></div>`;
   const opt = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}" ${k === v ? "selected" : ""}>${esc(t)}</option>`).join("");
   const planOpts = S.tpl.courses.map((c) => `<optgroup label="${esc(c.title)}">${S.tpl.plans.filter((p) => p.courseId === c.id).map((p) => `<option value="p:${c.id}:${p.id}" ${g && g.planId === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
@@ -902,7 +904,7 @@ async function viewStudent(id) {
     catch (err) { toast(err.message, true); b.disabled = false; }
   });
   const form = $("#g-form");
-  $("#g-edit").addEventListener("click", () => { form.hidden = false; form.scrollIntoView({ block: "nearest" }); });
+  if ($("#g-edit")) $("#g-edit").addEventListener("click", () => { form.hidden = false; form.scrollIntoView({ block: "nearest" }); });
   $("#g-cancel").addEventListener("click", () => { form.hidden = true; });
   const pickPlan = () => { const v = form.plan.value, isNew = v.startsWith("n:"); $("#g-newname").hidden = !isNew;
     if (isNew && !form.newPlanName.value) { const c = S.tpl.courses.find((x) => "n:" + x.id === v); form.newPlanName.value = c ? c.title + " – All units" : ""; } };
