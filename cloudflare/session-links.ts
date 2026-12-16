@@ -2,9 +2,11 @@
 //   Teacher link  /class-board?c=<id>&as=teacher          the teacher logs in (their own login)
 //   Student link  /class-board?c=<id>&u=<userId>&k=<key>  opens the board as that student without logging in (one per student)
 //   Admin link    /class-board?c=<id>&as=admin            the admin logs in to monitor or help
+//   Demo classes (trial requests with a demo time) are listed too: their student link is the no-login demo link.
 //   GET /api/admin/sessions?days=7   admin: classes from 3 hours ago to N days ahead, with their links
 import type { Env } from "./worker";
 import { currentUser, fail, json, sha256Hex } from "./platform";
+import { DEMO_BOARD, demoKey } from "./trials";
 
 type Row = Record<string, unknown>;
 export async function classLinkKey(env: Env, sessionId: number, userId: number) {
@@ -32,6 +34,18 @@ export async function handleSessionLinks(request: Request, env: Env): Promise<Re
         links: { teacher: `${base}${id}&as=teacher`, admin: `${base}${id}&as=admin`,
           students: await Promise.all(st.map(async (x) => ({ id: x.id, name: x.name, url: `${base}${id}&u=${x.id}&k=${await classLinkKey(env, id, Number(x.id))}` }))) } };
     }));
+    // Demo classes in the same period.
+    const demos = (await env.DB.prepare(`SELECT tr.id, tr.student_name AS name, tr.subject, tr.demo_at AS startAt, tr.demo_minutes AS mins, tr.meet_url AS meetUrl, tr.phone, t.display_name AS teacher
+        FROM trial_requests tr LEFT JOIN teachers t ON t.id = tr.teacher_id WHERE tr.demo_at IS NOT NULL AND tr.demo_at <= ? AND tr.demo_at >= ? ORDER BY tr.demo_at LIMIT 100`)
+      .bind(new Date(now + days * 86400000).toISOString(), new Date(now - 3 * 3600000 - 3 * 3600000).toISOString()).all<Row>()).results;
+    for (const r of demos) {
+      const end = new Date(Date.parse(String(r.startAt)) + (Number(r.mins) || 60) * 60000).toISOString();
+      if (Date.parse(end) < now - 3 * 3600000) continue;
+      const board = DEMO_BOARD + Number(r.id), key = await demoKey(env, Number(r.id), r.startAt);
+      sessions.push({ id: board, demo: true, title: `Demo – ${r.subject || "Math"} · ${r.name || "Student"}`, startAt: r.startAt, endAt: end, teacher: r.teacher || "", meetUrl: r.meetUrl || "", phone: r.phone || "",
+        links: { teacher: `${base}${board}&as=teacher`, admin: `${base}${board}&as=admin`, students: [{ id: 0, name: String(r.name || "Student"), url: `${url.origin}/demo/${r.id}-${key.slice(0, 12)}` }] } } as never);
+    }
+    sessions.sort((a, b) => Date.parse(String(a.startAt)) - Date.parse(String(b.startAt)));
     return json({ sessions });
   } catch (e) {
     console.error("Session links error", e);
