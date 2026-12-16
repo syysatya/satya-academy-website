@@ -24,7 +24,7 @@ function monthRange(month: string): [string, string] { // India-time calendar mo
 
 export async function handleBilling(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const isAdmin = p.startsWith("/api/admin/billing") || p.startsWith("/api/admin/invoices");
+  const isAdmin = p.startsWith("/api/admin/billing") || p.startsWith("/api/admin/invoices") || /^\/api\/admin\/parents\/\d+\/gender$/.test(p);
   const isParent = p.startsWith("/api/parent/");
   if (!isAdmin && !isParent) return null;
   try {
@@ -100,7 +100,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
       db.prepare("SELECT * FROM billing_students").all<Row>(),
       db.prepare(`SELECT st.user_id, cs.calendar_id AS id, cs.name, COALESCE(r.rate, 0) AS rate FROM calendar_students st
         JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0 LEFT JOIN billing_rates r ON r.calendar_id = cs.calendar_id`).all<Row>(),
-      db.prepare("SELECT ps.user_id, p.id, p.username, p.display_name AS name FROM parent_students ps JOIN parents p ON p.id = ps.parent_id").all<Row>(),
+      db.prepare("SELECT ps.user_id, p.id, p.username, p.display_name AS name, p.gender FROM parent_students ps JOIN parents p ON p.id = ps.parent_id").all<Row>(),
     ]);
     const byUser = new Map(cfg.results.map((c) => [c.user_id, c]));
     return json({ students: students.results.map((s) => {
@@ -108,7 +108,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
       return { id: s.id, name: s.name, active: s.active, configured: byUser.has(s.id), billingType: Number(c.prepaid) === 1 ? "package" : c.billing_type || "hourly", currency: c.currency || "INR",
         monthlyFee: c.monthly_fee || 0, parentName: c.parent_name || "", parentEmail: c.parent_email || "",
         calendars: cals.results.filter((x) => x.user_id === s.id).map((x) => ({ id: x.id, name: x.name, rate: x.rate })),
-        parents: parents.results.filter((x) => x.user_id === s.id).map((x) => ({ id: x.id, username: x.username, name: x.name })) };
+        parents: parents.results.filter((x) => x.user_id === s.id).map((x) => ({ id: x.id, username: x.username, name: x.name, gender: x.gender || "" })) };
     }) });
   }
 
@@ -127,6 +127,13 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     }
     await db.batch(stmts);
     return json({ ok: true });
+  }
+
+  // Parent's salutation on their dashboard: m = Sir, f = Mam, "" = name only.
+  if (method === "POST" && (m = p.match(/^\/api\/admin\/parents\/(\d+)\/gender$/))) {
+    const b = await readJson(request), g = b.gender === "m" || b.gender === "f" ? b.gender : "";
+    const r = await db.prepare("UPDATE parents SET gender = ? WHERE id = ?").bind(g, Number(m[1])).run();
+    return r.meta.changes ? json({ ok: true }) : fail("Parent not found.", 404);
   }
 
   // Create a parent login for a student, or link an existing parent (siblings), or reset its password.

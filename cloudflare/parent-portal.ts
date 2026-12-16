@@ -25,7 +25,8 @@ export async function handleParentPortal(request: Request, env: Env): Promise<Re
     const db = env.DB;
     if (p === "/api/parent/children") {
       const kids = (await db.prepare(`SELECT u.id, u.display_name AS name FROM parent_students ps JOIN users u ON u.id = ps.user_id WHERE ps.parent_id = ? AND u.active = 1 ORDER BY u.display_name`).bind(parent.id).all<Row>()).results;
-      return json({ parent: { name: parent.display_name }, children: kids });
+      const g = await db.prepare("SELECT gender FROM parents WHERE id = ?").bind(parent.id).first<{ gender: string }>().catch(() => null); // Sir / Mam
+      return json({ parent: { name: parent.display_name, gender: g?.gender || "" }, children: kids });
     }
     const m = p.match(/^\/api\/parent\/child\/(\d+)\/(.+)$/);
     if (!m) return fail("Not found.", 404);
