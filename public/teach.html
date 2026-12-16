@@ -346,7 +346,7 @@ function viewCourseBuilder() {
   const C = { title: "", grade: "", name: "", cpw: 2, units: [{ title: "", lessons: [{ title: "", classes: 1 }] }] };
   const draw = () => {
     const total = C.units.reduce((a, u) => a + u.lessons.reduce((b, l) => b + (Number(l.classes) || 0), 0), 0);
-    $("#main").innerHTML = `<p><a href="#/plans">← Student LPs</a></p><h1 style="margin:.2rem 0">Build my own course</h1>
+    $("#main").innerHTML = `<p><a href="#/plans" data-cb-back>← Student LPs</a></p><h1 style="margin:.2rem 0">Build my own course</h1>
       <p class="muted">Type the units and lessons in teaching order, with about how many classes each lesson needs. The course and its learning plan are saved together; you can then use the plan on a student's page.</p>
       <form id="cb" class="card" novalidate>
         <div style="display:flex;gap:1rem;flex-wrap:wrap"><label style="flex:2 1 240px">Course name<input id="cb-title" maxlength="120" value="${esc(C.title)}" placeholder="e.g. Grade 8 Math – Ontario"></label>
@@ -365,7 +365,9 @@ function viewCourseBuilder() {
           <button class="btn secondary small" type="button" data-ladd="${i}" style="margin:.5rem 0 0 1rem">＋ Lesson</button></fieldset>`).join("")}
         <div class="row" style="gap:.5rem"><button class="btn secondary small" type="button" id="cb-uadd">＋ Unit</button>
           <span class="muted">${total} classes in all · about ${Math.ceil(total / Math.max(1, C.cpw))} weeks at ${C.cpw} a week</span></div>
-        <div class="actions"><button class="btn" type="submit">Save course and plan</button><a class="btn secondary" href="#/plans">Cancel</a></div></form>`;
+        <div class="actions"><button class="btn" type="submit">Save course and plan</button><a class="btn secondary" href="#/plans" data-cb-back>Cancel</a></div></form>`;
+    // The builder opens without changing the address (it stays #/plans), so these links need a handler.
+    document.querySelectorAll("[data-cb-back]").forEach((a) => a.onclick = (e) => { e.preventDefault(); viewPlans(); });
     const keep = () => { C.title = $("#cb-title").value; C.grade = $("#cb-grade").value; C.name = $("#cb-name").value; C.cpw = Math.max(1, Number($("#cb-cpw").value) || 2);
       document.querySelectorAll("[data-ut]").forEach((e) => { C.units[+e.dataset.ut].title = e.value; });
       document.querySelectorAll("[data-lt]").forEach((e) => { const [i, j] = e.dataset.lt.split(".").map(Number); C.units[i].lessons[j].title = e.value; });
