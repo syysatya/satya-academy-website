@@ -33,7 +33,7 @@
   <a class="brand" href="#/dashboard"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Main" id="nav">
     <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/homework" data-nav="homework">Homework</a>
-    <details class="navdrop"><summary data-group="learn">Learn</summary><div class="popmenu"><a href="#/plan" data-nav="plan">My Learning Plan</a><a href="#/courses" data-nav="courses">Courses</a></div></details>
+    <details class="navdrop"><summary data-group="learn">Learn</summary><div class="popmenu"><a href="#/plan" data-nav="plan">My Learning Plan</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/resources" data-nav="resources" title="Learning materials your teachers shared">Resources</a></div></details>
     <details class="navdrop"><summary>Practice</summary><div class="popmenu"><a href="#/quiz" data-nav="quiz">Quiz builder</a><a href="#/tools" data-nav="tools">Math Tools</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise with friends: start one and share the code">Practice board</a></div></details>
     <a href="#/chat" data-nav="chat" title="Message your teacher">💬 Chat <span class="badge" id="chatn" hidden></span></a>
   </nav>
@@ -627,6 +627,19 @@ async function viewStudentCurriculumCourse(id) {
   }));
 }
 
+// Resources: learning materials (folders) the student's teachers shared from their class folders. Read-only.
+async function viewResources(folder) {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  let d; try { d = await api("/api/resources" + (folder ? "?folder=" + folder : "")); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  const crumbs = [{ id: 0, name: "Resources" }, ...d.path].map((c, i, a) => i === a.length - 1 ? `<strong>${esc(c.name)}</strong>` : `<a href="#/resources${c.id ? "/" + c.id : ""}">${esc(c.name)}</a>`).join(" › ");
+  const icon = (x) => x.kind === "folder" ? "📁" : /\.pdf$/i.test(x.name) ? "📄" : "🖼️";
+  $("#main").innerHTML = `<h1 style="margin:0 0 .3rem">Resources</h1><p class="muted" style="margin:0 0 .8rem">Notes and worksheets your teachers shared with you.</p>
+    <p style="margin:0 0 .6rem">${crumbs}</p>
+    ${d.items.length ? `<div class="card" style="padding:.4rem">${d.items.map((x) => `<div class="row" style="padding:.5rem .6rem;gap:.6rem"><span>${icon(x)}</span>
+      <span style="flex:1;min-width:0">${x.kind === "folder" ? `<a href="#/resources/${x.id}">${esc(x.name)}</a>` : esc(x.name)}${x.teacher ? ` <span class="muted">· ${esc(x.teacher)}</span>` : ""}</span>
+      ${x.kind === "file" ? `<a class="btn secondary small" href="/api/resources/${x.id}/file" target="_blank" rel="noopener">Open</a>` : ""}</div>`).join("")}</div>`
+      : `<div class="card empty"><p>${folder ? "This folder is empty." : "Nothing shared yet. Your teacher will add notes and worksheets here."}</p></div>`}`;
+}
 async function route() {
   if (!S.user) return;
   if (!S.chatChecked) { S.chatChecked = true; chatUnread().then((n) => { const b = $("#chatn"); if (b && n && !location.hash.startsWith("#/chat")) { b.textContent = n; b.hidden = false; } }); }
@@ -658,6 +671,7 @@ async function route() {
     if (name === "curriculum" && parts[1]) return viewStudentCurriculumCourse(Number(parts[1]));
     if (name === "curriculum") { location.replace("#/plan"); return; } // Curriculum is now part of My Learning Plan
     if (name === "chat") { $("#chatn").hidden = true; return openChat($("#main")); }
+    if (name === "resources") return viewResources(Number(parts[1]) || 0);
     if (name === "plan") { if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); } return viewMyPlan(); }
     const show = () => ({ classes: viewClasses, courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
     if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); return show(); }

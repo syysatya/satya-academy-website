@@ -1332,11 +1332,15 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
         <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(x.name)}">${x.kind === "folder" ? `<a href="#" data-go="${x.id}" style="color:#fff">${esc(x.name)}</a> <span class="muted">(${x.n})</span>` : esc(x.name)}</span>
         ${x.kind === "file" && /\.pdf$/i.test(x.name) ? `<button class="btn small" type="button" data-ins="${x.id}" data-n="${esc(x.name)}" style="width:auto!important;background:#2f6fd6!important">Insert</button>` : ""}
         ${x.kind === "file" ? `<a class="btn small" href="/api/teach/library/${x.id}/file" target="_blank" rel="noopener" style="width:auto">Open</a>` : ""}
+        ${x.kind === "folder" ? `<button class="btn small" type="button" data-share="${x.id}" data-on="${x.shared ? 1 : 0}" title="${x.shared ? "Shared with your students in Resources. Press to stop sharing." : "Share this folder with your students (Resources, read-only)"}" style="width:auto!important;${x.shared ? "background:#1f7a4d!important" : ""}">${x.shared ? "👥 Shared" : "👥"}</button>` : ""}
         <button class="btn small" type="button" data-del="${x.id}" title="Delete" style="width:auto!important">🗑</button></div>`).join("") : '<p class="muted" style="margin:.4rem .6rem">Empty. Upload worksheets (PDF) or make folders.</p>'}`;
   }
   lib.addEventListener("click", async (e) => {
     const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); libAt = +g.dataset.go; return drawLib(); }
     if (e.target.closest("[data-new]")) { const n = prompt("Folder name?"); if (n) { await api("/api/teach/library/folder", { json: { name: n, parent: libAt } }).catch((x) => toast(x.message, true)); drawLib(); } return; }
+    const sh = e.target.closest("[data-share]"); if (sh) { const on = sh.dataset.on !== "1";
+      if (on && !confirm("Share this folder and everything in it with your students? They can open the files in Resources (read-only).")) return;
+      await api(`/api/teach/library/${sh.dataset.share}/share`, { json: { shared: on } }).then(() => toast(on ? "Shared with your students." : "No longer shared."), (x) => toast(x.message, true)); return drawLib(); }
     const d = e.target.closest("[data-del]"); if (d && confirm("Delete this?")) { await api(`/api/teach/library/${d.dataset.del}/delete`, { json: {} }).catch((x) => toast(x.message, true)); return drawLib(); }
     const ins = e.target.closest("[data-ins]"); if (ins) { lib.hidden = true; try { const r = await fetch(`/api/teach/library/${ins.dataset.ins}/file`, { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not open the file.");
       await addPdfFile(new File([await r.blob()], ins.dataset.n, { type: "application/pdf" })); } catch (x) { toast(x.message, true); } }
