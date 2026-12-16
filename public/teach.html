@@ -752,6 +752,7 @@ function demoCards() {
     return `<article class="tc-card ${live ? "live" : ""}"><div><p class="tc-time">${tm(d.demoAt)}</p><div class="tc-sub">${dt(d.demoAt)} · ${live ? "Happening now" : "Upcoming"} · ${d.demoMinutes} min · <span class="chip">Demo</span></div></div>
       <div class="tc-who"><div class="tc-av" aria-hidden="true">${esc(initials(d.studentName))}</div><div><strong>${esc(d.studentName)}</strong><div class="tc-sub" style="font-weight:500">${esc(d.subject)} · ${esc(d.grade)}${d.curriculum ? " · " + esc(d.curriculum) : ""}</div></div></div>
       ${d.notes ? `<div class="tc-sec"><h3>Parent's note</h3><div class="pre" style="font-size:.88rem">${esc(d.notes)}</div></div>` : ""}
+      ${intakeHtml(d.intake)}
       <div class="tc-sec"><h3>Teach</h3><div class="row"><a class="btn small" href="/class-board?c=${DEMO_BOARD + d.id}" target="_blank" rel="noopener">Join demo ↗</a>
         ${d.boardKey ? `<button class="btn secondary small" type="button" title="A plain link and message for the parent (WhatsApp or email); the student needs no login" onclick="copyDemoLink(${d.id})">Copy student link</button>` : ""}</div>
         <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Opens the Satya classroom (video, audio, board).${d.meetUrl ? " Google Meet is the backup inside the classroom." : ""}</p></div>
@@ -782,6 +783,7 @@ function viewDemos(openId) {
     return `<div class="card"><h3 style="margin:0">${esc(d.studentName)} · ${esc(d.subject)} ${d.converted ? '<span class="chip ok">Joined · paid</span>' : d.feedbackAt ? '<span class="chip">Feedback sent</span>' : due ? '<span class="chip warn">Feedback due</span>' : '<span class="chip">Upcoming</span>'}</h3>
       <p class="muted" style="margin:.3rem 0 0">${d.demoAt ? `${dt(d.demoAt)} · ${tm(d.demoAt)} · ${d.demoMinutes} min` : "Time not set yet"} · ${esc(d.grade)}${d.curriculum ? " · " + esc(d.curriculum) : ""}</p>
       ${d.notes ? `<p class="pre" style="margin:.4rem 0 0">${esc(d.notes)}</p>` : ""}
+      ${intakeHtml(d.intake)}
       ${open || d.feedbackAt ? `<form data-dfb="${d.id}" style="margin-top:.8rem;display:grid;gap:.5rem">
         <label>Student's level *<input name="level" maxlength="300" value="${esc(f.level || "")}" placeholder="e.g. Grade 11, about 600 in SAT Math, good in algebra"></label>
         <label>Weak areas<textarea name="weakAreas" rows="2" maxlength="1500">${esc(f.weakAreas || "")}</textarea></label>
@@ -826,6 +828,13 @@ function viewPrepNotes() {
     try { await api(`/api/teach/prep/${b.dataset.seen}/seen`, { json: { seen: b.dataset.v === "1" } }); const c = S.classes.find((x) => x.id === Number(b.dataset.seen)); if (c && c.prep) c.prep.seen = b.dataset.v === "1"; viewPrepNotes(); }
     catch (err) { toast(err.message, true); b.disabled = false; }
   }));
+}
+// The pre-demo student details (filled by the parent or the admin before the demo).
+function intakeHtml(x) {
+  if (!x) return "";
+  const L = { grade: "Grade", school: "School", curriculum: "Curriculum", country: "Country", subject: "Subject", goal: "Goal", currentTopics: "Topics now", difficulties: "Finds hard",
+    recentMarks: "Recent marks", exams: "Upcoming exams", device: "Device", penTablet: "Pen tablet", notes: "Notes" };
+  return `<div class="tc-sec"><h3>📝 Student details</h3><div style="font-size:.88rem">${Object.keys(L).filter((k) => x[k]).map((k) => `<div><b>${L[k]}:</b> ${esc(x[k])}</div>`).join("")}</div></div>`;
 }
 function viewGlimpseList() {
   const due = dueGlimpses().slice().reverse(), done = S.classes.filter((c) => c.hasLog).slice().reverse().slice(0, 20);
