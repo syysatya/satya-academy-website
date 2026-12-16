@@ -69,11 +69,13 @@ async function getLog(env: Env, s: Row) {
   const db = env.DB;
   const [log, skills, quizzes] = await Promise.all([
     db.prepare("SELECT * FROM class_logs WHERE session_id = ?").bind(s.id).first<Row>(),
-    // Topics of the courses the class's students are enrolled in.
+    // Only the topics of the units in the class's students' learning plans (units ticked "include"), in plan order.
     db.prepare(`SELECT c.id AS courseId, c.title AS course, k.id, k.title, k.subtopic, COALESCE(u.title, '') AS unit
-      FROM enrollments e JOIN calendar_students st ON st.user_id = e.user_id AND st.calendar_id = ?
-      JOIN courses c ON c.id = e.course_id JOIN bank_skills k ON k.course_id = c.id LEFT JOIN course_units u ON u.id = k.unit_id
-      GROUP BY k.id ORDER BY c.title, COALESCE(u.position, 9999), k.position, k.id`).bind(s.calendarId).all<Row>(),
+      FROM calendar_students st JOIN student_plans p ON p.user_id = st.user_id
+      JOIN json_each(p.units) j ON COALESCE(json_extract(j.value, '$.include'), 1) != 0
+      JOIN course_units u ON u.id = json_extract(j.value, '$.unitId') AND u.course_id = p.course_id
+      JOIN courses c ON c.id = p.course_id JOIN bank_skills k ON k.unit_id = u.id
+      WHERE st.calendar_id = ? GROUP BY k.id ORDER BY c.title, MIN(j.key), k.position, k.id`).bind(s.calendarId).all<Row>(),
     // Homework quizzes assigned from this glimpse, and how each student did.
     db.prepare(`SELECT q.id, u.display_name AS student, q.status, q.score, q.max_score AS maxScore, q.title FROM bank_quizzes q JOIN users u ON u.id = q.user_id
       WHERE json_extract(q.settings, '$.sessionId') = ? ORDER BY u.display_name`).bind(s.id).all<Row>(),

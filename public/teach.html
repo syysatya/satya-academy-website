@@ -764,7 +764,7 @@ async function drawPlans(d, id) {
           <td><input type="month" data-x="${i}" data-f="month" value="${x.month}" style="width:150px"></td><td><input type="checkbox" data-x="${i}" data-f="done" ${x.done ? "checked" : ""} aria-label="Done"></td>
           <td>${status(x, 0, 0)} <button class="btn secondary small" type="button" data-rm="${i}" aria-label="Remove">×</button></td></tr>`).join("");
       form.innerHTML = `<h3 style="margin-top:0">${esc(c.title)}</h3><div class="tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Use</th><th>Unit / topic</th><th>Covered in class</th><th>Target month</th><th>Done</th><th>Status</th></tr></thead><tbody>${rows}${ex}</tbody></table></div>
-        <div class="actions"><button class="btn secondary small" type="button" data-add>＋ Add a topic (e.g. school homework, revision)</button><button class="btn small" type="submit">Save plan</button>${S.t.isAdmin ? '<button class="btn secondary small" type="button" data-delplan style="margin-left:auto">Remove this plan</button>' : ""}</div>`;
+        <div class="actions"><button class="btn secondary small" type="button" data-add>＋ Add a topic (e.g. school homework, revision)</button><button class="btn small" type="submit">Save plan</button><button class="btn secondary small" type="button" data-delplan style="margin-left:auto" title="Delete this plan so you can assign a fresh one">Remove this plan</button></div>`;
       form.querySelectorAll("[data-i]").forEach((el) => el.onchange = () => { const u = plan.units[+el.dataset.i]; u[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value; draw(); });
       form.querySelectorAll("[data-x]").forEach((el) => el.onchange = () => { const x = plan.extras[+el.dataset.x]; x[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value; if (el.dataset.f !== "title") draw(); });
       form.querySelectorAll("[data-rm]").forEach((el) => el.onclick = () => { plan.extras.splice(+el.dataset.rm, 1); draw(); });
@@ -1106,7 +1106,7 @@ async function viewGlimpse(id) {
     <div id="topicrow" style="margin-top:1rem"><label for="find" style="font-weight:700">Topics covered</label>
       ${d.courses.length ? `<input id="find" type="search" placeholder="Search topics…" style="margin:.3rem 0">
         <div class="gl-skills">${d.courses.map((c) => (d.courses.length > 1 ? `<h3 style="margin:.5rem 0 0">${esc(c.title)}</h3>` : "") + course(c)).join("")}</div>
-        <p class="hint" id="nchosen"></p>` : '<p class="muted">This student is not enrolled in a course with topics yet. Type the topics below.</p>'}
+        <p class="hint" id="nchosen"></p>` : '<p class="muted">No learning plan for this student yet, so there are no topics to tick. Set the plan on the student\'s page (Students → the student → Learning plan), or type the topics below.</p>'}
     </div>
     <label>Other topics <span class="muted">(anything not in the list)</span><input id="topics" maxlength="500" value="${esc(g.topics || "")}"></label>
     ${S.t.isAdmin ? `<details class="card" style="padding:.6rem .9rem;margin:.4rem 0 1rem;background:var(--surface2)"><summary style="cursor:pointer;font-weight:700">📝 Paste the class transcript — AI drafts the glimpse</summary>

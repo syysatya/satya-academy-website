@@ -51,8 +51,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     return json({ ok: true, token }, 201);
   }
   if (action === "plan") {
-    if (method === "DELETE") { // admin only: take a learning plan off the student so a new one can be assigned
-      if (!t.isAdmin) return fail("Only the admin can remove a learning plan.", 403);
+    if (method === "DELETE") { // the student's teacher (or the admin) takes a learning plan off the student so a fresh one can be assigned
       const courseId = Number(new URL(request.url).searchParams.get("courseId")) || 0;
       const r = await env.DB.prepare("DELETE FROM student_plans WHERE user_id = ? AND course_id = ?").bind(userId, courseId).run();
       return r.meta.changes ? json({ ok: true }) : fail("That learning plan was not found.", 404);
