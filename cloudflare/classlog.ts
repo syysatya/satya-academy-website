@@ -235,10 +235,12 @@ async function assignRoutes(request: Request, env: Env, method: string) {
     if (!ids.length) return json({ students: [], courses: [], assigned: [] });
     const marks = ids.map(() => "?").join(",");
     const [enrol, skills, assigned] = await Promise.all([
-      db.prepare(`SELECT user_id AS userId, course_id AS courseId FROM enrollments WHERE user_id IN (${marks})`).bind(...ids).all<Row>(),
+      // Only the students' learning plans: their courses, and the topics of the units included in a plan.
+      db.prepare(`SELECT user_id AS userId, course_id AS courseId FROM student_plans WHERE user_id IN (${marks})`).bind(...ids).all<Row>(),
       db.prepare(`SELECT c.id AS courseId, c.title AS course, k.id, k.title, COALESCE(u.title, '') AS unit FROM courses c
         JOIN bank_skills k ON k.course_id = c.id LEFT JOIN course_units u ON u.id = k.unit_id
-        WHERE c.id IN (SELECT course_id FROM enrollments WHERE user_id IN (${marks}))
+        WHERE k.unit_id IN (SELECT json_extract(j.value, '$.unitId') FROM student_plans p, json_each(p.units) j
+          WHERE p.user_id IN (${marks}) AND COALESCE(json_extract(j.value, '$.include'), 1) != 0)
           AND EXISTS (SELECT 1 FROM bank_questions q WHERE q.skill_id = k.id AND q.status = 'live' AND q.type = 'mcq')
         ORDER BY c.title, COALESCE(u.position, 9999), k.position, k.id`).bind(...ids).all<Row>(),
       db.prepare(`SELECT q.id, u.display_name AS student, q.title, q.status, q.score, q.max_score AS maxScore, q.due_date AS dueDate, q.created_at AS createdAt
