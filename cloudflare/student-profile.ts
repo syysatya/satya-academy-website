@@ -54,6 +54,8 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     if (method === "DELETE") { // the student's teacher (or the admin) takes a learning plan off the student so a fresh one can be assigned
       const courseId = Number(new URL(request.url).searchParams.get("courseId")) || 0;
       const r = await env.DB.prepare("DELETE FROM student_plans WHERE user_id = ? AND course_id = ?").bind(userId, courseId).run();
+      // Unlink the goal too, or saving the goal would quietly rebuild the removed plan.
+      await env.DB.prepare("UPDATE student_goals SET plan_id = NULL WHERE user_id = ? AND course_id = ?").bind(userId, courseId).run().catch(() => null);
       return r.meta.changes ? json({ ok: true }) : fail("That learning plan was not found.", 404);
     }
     if (method !== "POST") return fail("Not found.", 404);
@@ -120,6 +122,10 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     if (!tpl) return fail("That learning plan was not found.");
     planId = Number(tpl.id);
     await db.prepare("INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?, ?)").bind(userId, courseId).run();
+    // A different plan chosen in the goal replaces the student's copy; the same plan keeps their progress.
+    const was = await db.prepare("SELECT plan_id AS p, course_id AS c FROM student_goals WHERE user_id = ?").bind(userId).first<Row>().catch(() => null);
+    if (was && Number(was.c) === courseId && Number(was.p || 0) !== planId)
+      await db.prepare("DELETE FROM student_plans WHERE user_id = ? AND course_id = ?").bind(userId, courseId).run();
     if (!(await db.prepare("SELECT 1 FROM student_plans WHERE user_id = ? AND course_id = ?").bind(userId, courseId).first())) {
       // Spread the plan's weeks evenly from this month to the target date.
       const tu = JSON.parse(String(tpl.units || "[]")) as { unitId: number; weeks: number }[], tx = JSON.parse(String(tpl.extras || "[]")) as { title: string; weeks: number }[];
