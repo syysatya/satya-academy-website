@@ -18,7 +18,7 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .cb-head .muted{font-size:.85rem}
 .cb-grow{flex:1}
 .cb-dot{width:9px;height:9px;border-radius:50%;background:#c33;display:inline-block}
-.cb-dot.on{background:#1a8a3a}
+.cb-dot.on{background:#1a8a3a}.cb-dot.ended{background:#8a99b3!important}
 .cb-timer{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.cb-timer.soon{color:#b45309}
 .cb-endwarn{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:.6rem;align-items:center;background:#fdf0d9;color:#3a2600;border:1px solid #f5a524;border-radius:14px;padding:.6rem 1rem;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .cb-people{display:flex;gap:.3rem;flex-wrap:wrap}
@@ -36,6 +36,9 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .av-tile .off{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#cfd6e4;font-size:2rem;font-weight:700}
 .av-tile.nocam .off{display:flex}.av-tile.nocam video{visibility:hidden}
 .av-tile.talk{outline:3px solid #2fb36b}
+.av-tile .tmic{position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(6,21,43,.75);color:#fff;cursor:default;padding:0}
+.av-tile .tmic svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.av-tile .tmic.off{background:#e5484d}.av-tile .tmic.can{cursor:pointer}.av-tile .tmic.can:hover{background:#2f6fd6}
 .av-bar{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap}
 .av-bar .btn[aria-pressed="false"]{background:#c33;color:#fff;border-color:transparent}
 .cb-left{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
@@ -133,8 +136,10 @@ body.v2 .cb-side{background:#0d2748;border:0;border-radius:14px;color:#eaf1fb}
 body.v2 .cb-side .tab{color:#9db4d6}body.v2 .cb-side .tab[aria-selected=true]{color:#fff}
 body.v2 .chat-form input{background:#06152b;color:#eaf1fb;border-color:#1d3a63}
 .cb-pill{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:7;display:flex;gap:4px;background:rgba(13,39,72,.95);border-radius:999px;padding:5px;box-shadow:0 6px 20px rgba(6,21,43,.35)}
-.cb-pill .btn{border-radius:999px!important;background:transparent!important;color:#fff!important;border:0!important;min-width:40px;height:40px;font-size:1rem}
-.cb-pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cb-pill{align-items:center;justify-content:center;gap:2px!important;padding:3px 6px!important}
+.cb-pill .btn{border-radius:999px!important;background:transparent!important;color:#fff!important;border:0!important;min-width:34px;height:30px;padding:0 8px!important;margin:0!important;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center}
+.cb-pill .btn[hidden]{display:none!important}
+.cb-pill svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cb-pill .btn:hover{background:rgba(255,255,255,.12)!important}
 .cb-pill #avmic[aria-pressed=false],.cb-pill #avcam[aria-pressed=false]{background:#e5484d!important}
 .cb-pill #avscreen[aria-pressed=true],.cb-pill #handbtn[aria-pressed=true]{background:#2f6fd6!important}
@@ -556,13 +561,27 @@ function avTile(key, name, me) {
   let el = document.getElementById("av-" + key);
   if (!el) {
     el = document.createElement("div"); el.className = "av-tile" + (me ? " me" : ""); el.id = "av-" + key;
-    el.innerHTML = `<video autoplay playsinline ${me ? "muted" : ""}></video><div class="off">${esc((name || "?").trim()[0] || "?").toUpperCase()}</div><span class="nm"></span>`;
+    el.innerHTML = `<video autoplay playsinline ${me ? "muted" : ""}></video><div class="off">${esc((name || "?").trim()[0] || "?").toUpperCase()}</div><span class="nm"></span><button class="tmic" type="button"></button>`;
+    el.querySelector(".tmic").onclick = () => {
+      if (me) { $("#avmic").click(); return; }
+      const p = AV.peers.get(key); if (!(B.me && B.me.teacher) || !p || p.id == null || !(p.av && p.av.mic)) return;
+      sendMsg({ t: "hostav", id: p.id, mic: false }); toast(`Muted ${p.name}.`);
+    };
     me ? $("#tiles").prepend(el) : $("#tiles").append(el);
   }
   el.querySelector(".nm").textContent = (me ? "You" : name) || "";
   return el;
 }
-function avState(el, mic, cam, name) { el.classList.toggle("nocam", !cam); el.querySelector(".nm").textContent = (mic ? "" : "🔇 ") + name; }
+const MIC_SVG = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const MICOFF_SVG = '<svg viewBox="0 0 24 24"><path d="M15 9.3V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 5 2.2M19 11a7 7 0 0 1-1.1 3.8M5 11a7 7 0 0 0 11.6 5.3M12 18v3M3 3l18 18"/></svg>';
+function avState(el, mic, cam, name) {
+  el.classList.toggle("nocam", !cam); el.querySelector(".nm").textContent = name;
+  const b = el.querySelector(".tmic"); if (!b) return;
+  const me = el.classList.contains("me"), can = me || (B.me && B.me.teacher && mic);
+  b.innerHTML = mic ? MIC_SVG : MICOFF_SVG; b.classList.toggle("off", !mic); b.classList.toggle("can", !!can);
+  b.title = me ? (mic ? "Mute your mic" : "Unmute your mic") : !mic ? "Muted" : can ? "Mute " + name.replace(/^👩‍🏫 /, "") : "Mic on";
+  b.setAttribute("aria-label", b.title);
+}
 async function avStart() {
   $("#avstart").disabled = true;
   // Made during the click so the browser lets it play (it is used by the noise filter after the camera prompt).
@@ -627,7 +646,7 @@ async function avRenego(r) {
 function avPeer(m) {
   const key = m.av.key; let p = AV.peers.get(key);
   if (!p) { p = { key, stream: new MediaStream(), el: avTile(key, m.name), pulled: false, mids: [] }; AV.peers.set(key, p); }
-  p.av = m.av; p.name = m.name; avState(p.el, m.av.mic, m.av.cam, (m.teacher ? "👩‍🏫 " : "") + m.name);
+  p.av = m.av; p.name = m.name; p.id = m.id; avState(p.el, m.av.mic, m.av.cam, (m.teacher ? "👩‍🏫 " : "") + m.name);
   if (AV.on) avQueue(() => avPull(p));
   screenTab(key, m.name + "'s screen", m.av.tracks.some((t) => /-screen$/.test(t.name)));
 }
@@ -830,7 +849,9 @@ function tickEnd() {
   if (!CT.end) { el.textContent = ""; return; }
   const left = Math.round((CT.end - Date.now()) / 1000), mm = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`;
   if (left > 3600) { el.textContent = ""; return; }
-  el.textContent = left > 0 ? `⏱ ${mm(left)} left` : `⏱ Over by ${mm(-left)}`;
+  const ended = left < -30 * 60; // more than 30 minutes past the end: the class is over
+  el.textContent = left > 0 ? `⏱ ${mm(left)} left` : ended ? "Class ended" : `⏱ Over by ${mm(-left)}`;
+  if (ended) { xb.hidden = true; const stt = $("#state"); if (stt && stt.textContent === "Live") stt.textContent = "Ended"; const dt = $("#dot"); if (dt) dt.classList.add("ended"); }
   el.classList.toggle("soon", left <= 300);
   if (left <= 0 && left > -7200 && B.ready && B.me) thankYou();
   if (left <= 300 && left > 0 && !CT.warned) {
