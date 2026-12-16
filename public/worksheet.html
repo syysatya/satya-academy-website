@@ -30,7 +30,25 @@
 <script>
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const q = new URLSearchParams(location.search), tok = q.get("t") || "", box = document.getElementById("box");
-const lines = (s) => esc(s).replace(/\n/g, "<br>");
+// Plain maths typed without $ … $ (e.g. "x = 4", "4 × 3 / 2 = 6", "180° - 72° = 108°") becomes LaTeX between $ signs,
+// so it prints as real maths. Text that already has $ … $ is left as it is.
+function autoMath(t) {
+  t = String(t || ""); if (t.includes("$") || /\\\(|\\\[/.test(t)) return t;
+  const isOp = (x) => /^[=+\-−×÷*/^<>≤≥·]$/.test(x), isVal = (x) => /^(\d+(\.\d+)?|[A-Z]{1,3}|[a-z]|°)$/.test(x), tex = (s) => s.replace(/×/g, "\\times ").replace(/÷/g, "\\div ").replace(/−/g, "-").replace(/·/g, "\\cdot ").replace(/≤/g, "\\le ").replace(/≥/g, "\\ge ").replace(/°/g, "^\\circ").replace(/\*/g, "\\cdot ").replace(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/g, "\\frac{$1}{$2}");
+  return t.split("\n").map((line) => {
+    const tok = line.match(/[A-Za-z]+|\d+(?:\.\d+)?|\s+|./g) || [], out = []; let run = [];
+    const flush = () => {
+      while (run.length && /^\s+$|^\($/.test(run[run.length - 1]) && run[run.length - 1] !== "(") run.pop();
+      let lead = ""; while (run.length && /^\s+$/.test(run[0])) lead += run.shift();
+      const s = run.join(""), ops = run.filter(isOp).length, vals = run.filter(isVal).length;
+      const open = (s.match(/\(/g) || []).length, close = (s.match(/\)/g) || []).length;
+      out.push(lead + (ops && vals >= 2 && open === close ? "$" + tex(s.trim()) + "$" : s)); run = [];
+    };
+    for (const x of tok) { if (isOp(x) || isVal(x) || /^\s+$/.test(x) || x === "(" || x === ")") run.push(x); else { const tail = []; while (run.length && /^\s+$/.test(run[run.length - 1])) tail.unshift(run.pop()); flush(); out.push(tail.join(""), x); } }
+    flush(); return out.join("");
+  }).join("\n");
+}
+const lines = (s) => esc(autoMath(s)).replace(/\n/g, "<br>");
 (async () => {
   const r = await fetch("/api/worksheet/" + encodeURIComponent(tok) + (q.get("key") === "1" ? "?key=1" : ""), { credentials: "same-origin" }), d = await r.json().catch(() => ({}));
   if (!r.ok) { box.innerHTML = `<p>${esc(d.error || "Worksheet not found.")}</p>`; return; }
