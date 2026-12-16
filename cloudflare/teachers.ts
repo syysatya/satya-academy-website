@@ -183,15 +183,16 @@ async function teacherClasses(env: Env, t: Teacher) {
 async function adminRoutes(request: Request, env: Env, p: string, method: string) {
   const db = env.DB;
   if (p === "/api/admin/teachers" && method === "GET") {
-    const [teachers, cals] = await Promise.all([
+    const [teachers, cals, courses] = await Promise.all([
       db.prepare(`SELECT id, username, display_name AS name, user_id IS NOT NULL AS isAdmin, pay_per_class AS pay, pay_currency AS currency, active,
         (SELECT COUNT(*) FROM teacher_sessions s WHERE s.teacher_id = teachers.id AND s.expires_at > datetime('now')) AS loggedIn
         FROM teachers ORDER BY user_id IS NULL, display_name COLLATE NOCASE`).all<Row>(),
-      db.prepare(`SELECT cs.calendar_id AS id, cs.name, cs.teacher_id AS teacherId, cs.needs_log AS needsLog,
+      db.prepare(`SELECT cs.calendar_id AS id, cs.name, cs.teacher_id AS teacherId, cs.needs_log AS needsLog, cs.course_id AS courseId,
         (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = cs.calendar_id) AS students
         FROM calendar_sources cs WHERE cs.ignored = 0 AND EXISTS (SELECT 1 FROM calendar_students st WHERE st.calendar_id = cs.calendar_id) ORDER BY cs.name COLLATE NOCASE`).all<Row>(),
+      db.prepare("SELECT id, title FROM courses ORDER BY title COLLATE NOCASE").all<Row>(),
     ]);
-    return json({ teachers: teachers.results.map((t) => ({ ...t, isAdmin: t.isAdmin === 1, active: t.active === 1 })), calendars: cals.results });
+    return json({ teachers: teachers.results.map((t) => ({ ...t, isAdmin: t.isAdmin === 1, active: t.active === 1 })), calendars: cals.results, courses: courses.results });
   }
   if (p === "/api/admin/teachers" && method === "POST") {
     const b = await readJson(request);
@@ -211,6 +212,13 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
   if (p === "/api/admin/teachers/calendar" && method === "POST") {
     const b = await readJson(request), cal = text(b.calendarId, 300), tid = b.teacherId === null || b.teacherId === "" ? null : int(b.teacherId);
     if (!cal) return fail("Which calendar?");
+    if (b.courseId !== undefined) { // the course taught in this calendar; its students are enrolled in it
+      const cid = b.courseId === null || b.courseId === "" ? null : int(b.courseId);
+      if (cid !== null && !(await db.prepare("SELECT 1 AS ok FROM courses WHERE id = ?").bind(cid).first())) return fail("Course not found.", 404);
+      await db.prepare("UPDATE calendar_sources SET course_id = ? WHERE calendar_id = ?").bind(cid, cal).run();
+      if (cid !== null) await db.prepare("INSERT OR IGNORE INTO enrollments (user_id, course_id) SELECT user_id, ? FROM calendar_students WHERE calendar_id = ?").bind(cid, cal).run();
+      return json({ ok: true });
+    }
     if (b.needsLog !== undefined) {
       await db.prepare("UPDATE calendar_sources SET needs_log = ? WHERE calendar_id = ?").bind(b.needsLog ? 1 : 0, cal).run();
       return json({ ok: true });
