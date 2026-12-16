@@ -12,6 +12,7 @@ import { handleBugs } from "./bugs";
 import { handleWorksheets } from "./worksheets";
 import { handleSessionLinks } from "./session-links";
 import { autoNoShows } from "./attendance";
+import { classMirror } from "./class-mirror";
 import { handleLibrary } from "./library";
 import { handlePlatform } from "./platform";
 import { handlePractice } from "./practice";
@@ -86,7 +87,7 @@ export default {
     // Every 5 minutes: upcoming-class reminders (cloudflare/reminders.ts). The daily run does the rest.
     if (event.cron === "*/5 * * * *") { ctx.waitUntil(classReminders(env).catch((e) => console.error("Class reminders failed", e)));
       ctx.waitUntil(classAiQueue(env).catch((e) => console.error("Class AI queue failed", e)));
-      ctx.waitUntil(autoNoShows(env).catch((e) => console.error("Auto no-shows failed", e))); return; }
+      ctx.waitUntil(classMirror(env).then(() => autoNoShows(env)).catch((e) => console.error("Class mirror / auto no-shows failed", e))); return; }
     ctx.waitUntil(adminDailySummary(env).catch((e) => console.error("Admin summary failed", e)));
     ctx.waitUntil(homeworkReminders(env.DB).catch((e) => console.error("Homework reminders failed", e)));
     ctx.waitUntil(lowBalanceAlerts(env).catch((e) => console.error("Low balance alerts failed", e)));
