@@ -54,7 +54,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Student LPs</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="#/availability" data-nav="availability">Availability</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise or plan with others: start one and share the code">Practice board</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Student LPs</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="#/availability" data-nav="availability">Availability</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise or plan with others: start one and share the code">Practice board</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -149,10 +149,10 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/homework") ? "homework" : h.startsWith("#/worksheet") ? "worksheet" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; openChat($("#main"), { all: h === "#/chat/all" }); } else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "homework") viewHomework(); else if (nav === "worksheet") viewWorksheet(Number((h.match(/^#\/worksheet\/(\d+)/) || [])[1]) || 0); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; openChat($("#main"), { all: h === "#/chat/all" }); } else viewHome();
 }
 
 // ---------- My students ----------
@@ -280,15 +280,16 @@ async function viewPlans(editId) {
   try { S.tpl = await apiCached("/api/teach/plans"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
   const T = S.tpl, edit = editId === "new" ? { id: 0, courseId: (T.courses[0] || {}).id, name: "", units: [], extras: [], canEdit: true } : T.plans.find((x) => x.id === editId);
   if (!edit) {
-    $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Student LPs</h1><span class="row" style="gap:.5rem">${S.t.isAdmin ? '<button class="btn secondary small" type="button" id="cp-imp">⬆ Import plan</button>' : ""}<button class="btn small" type="button" id="cp-new">＋ New plan</button></span></div>
+    $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Student LPs</h1><span class="row" style="gap:.5rem">${S.t.isAdmin ? '<button class="btn secondary small" type="button" id="cp-imp">⬆ Import plan</button>' : ""}<button class="btn secondary small" type="button" id="cp-build" title="Type your own course: units, lessons and estimated classes">🧱 Build my own course</button><button class="btn small" type="button" id="cp-new">＋ New plan</button></span></div>
       <p class="muted">Ready-made plans for a course (units in order, weeks for each). On a student's page you start from one and adjust it for the student.</p>
       ${T.plans.length ? T.courses.filter((c) => T.plans.some((x) => x.courseId === c.id)).map((c) => `<div class="card tc-list"><h2 style="margin-top:0">${esc(c.title)}</h2>
         ${T.plans.filter((x) => x.courseId === c.id).map((x) => { const wk = x.units.reduce((a, u) => a + u.weeks, 0) + x.extras.reduce((a, u) => a + u.weeks, 0);
-          return `<div class="row"><span style="flex:1"><strong>${esc(x.name)}</strong> <span class="muted">· ${x.units.length} units${x.extras.length ? ` + ${x.extras.length} topics` : ""} · ${wk} weeks (≈${Math.round(wk / 4.345)} months)${x.author ? " · " + esc(x.author) : ""}${x.usedBy ? ` · used by ${x.usedBy} student${x.usedBy > 1 ? "s" : ""}` : ""}</span>${x.deleteRequestedAt ? ' <span class="chip warn">Delete requested</span>' : ""}</span>
+          return `<div class="row"><span style="flex:1"><strong>${esc(x.name)}</strong> <span class="muted">· ${x.units.length} units${x.extras.length ? ` + ${x.extras.length} topics` : ""} · ${wk} weeks (≈${Math.round(wk / 4.345)} months)${x.units.some((u) => u.classes) ? ` · ${x.units.reduce((a, u) => a + (u.classes || 0), 0)} classes` : ""}${x.author ? " · " + esc(x.author) : ""}${x.usedBy ? ` · used by ${x.usedBy} student${x.usedBy > 1 ? "s" : ""}` : ""}</span>${x.deleteRequestedAt ? ' <span class="chip warn">Delete requested</span>' : ""}</span>
           <button class="btn secondary small" type="button" data-page="${x.id}" title="Open the plan page (logo, prerequisites, units, concepts). Share the link with parents.">📄 Plan page</button>
           <button class="btn secondary small" type="button" data-edit="${x.id}">${x.canEdit ? "Edit" : "View"}</button></div>`; }).join("")}</div>`).join("")
         : '<div class="card empty"><h3>No learning plans yet</h3><p>Make one for each way you teach a course, e.g. "AP Calc AB – 9 months" and "AP Calc AB – fast track".</p></div>'}`;
     $("#cp-new").onclick = () => viewPlans("new");
+    $("#cp-build").onclick = () => viewCourseBuilder();
     if ($("#cp-imp")) $("#cp-imp").onclick = () => viewPlanImport(); // Import plan: admin only
     document.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => viewPlans(Number(b.dataset.edit)));
     document.querySelectorAll("[data-page]").forEach((b) => b.onclick = async () => { const w = window.open("", "_blank");
@@ -336,6 +337,186 @@ async function viewPlans(editId) {
     $("#cp").onsubmit = async (e) => { e.preventDefault(); keep();
       try { await api("/api/teach/plans", { json: { id: P.id, courseId: P.courseId, name: P.name, units: P.units, extras: P.extras.filter((x) => x.title.trim()) } }); toast("Plan saved."); viewPlans(); }
       catch (err) { toast(err.message, true); } };
+  };
+  draw();
+}
+// ---------- Build my own course (teachers): course, units, lessons and estimated classes, typed by hand ----------
+function viewCourseBuilder() {
+  const C = { title: "", grade: "", name: "", cpw: 2, units: [{ title: "", lessons: [{ title: "", classes: 1 }] }] };
+  const draw = () => {
+    const total = C.units.reduce((a, u) => a + u.lessons.reduce((b, l) => b + (Number(l.classes) || 0), 0), 0);
+    $("#main").innerHTML = `<p><a href="#/plans">← Student LPs</a></p><h1 style="margin:.2rem 0">Build my own course</h1>
+      <p class="muted">Type the units and lessons in teaching order, with about how many classes each lesson needs. The course and its learning plan are saved together; you can then use the plan on a student's page.</p>
+      <form id="cb" class="card" novalidate>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap"><label style="flex:2 1 240px">Course name<input id="cb-title" maxlength="120" value="${esc(C.title)}" placeholder="e.g. Grade 8 Math – Ontario"></label>
+          <label style="flex:1 1 120px">Grade<input id="cb-grade" maxlength="40" value="${esc(C.grade)}" placeholder="e.g. Grade 8"></label>
+          <label style="flex:1 1 120px">Classes per week<input id="cb-cpw" type="number" min="1" max="7" value="${C.cpw}"></label></div>
+        <label>Plan name <span class="muted">(optional)</span><input id="cb-name" maxlength="120" value="${esc(C.name)}" placeholder="e.g. Grade 8 Math – full year"></label>
+        ${C.units.map((u, i) => `<fieldset style="border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;margin:.8rem 0">
+          <legend style="font-weight:700;padding:0 .3rem">Unit ${i + 1}</legend>
+          <div class="row" style="gap:.5rem"><input data-ut="${i}" maxlength="200" value="${esc(u.title)}" placeholder="Unit name, e.g. Linear equations" style="flex:1">
+            <span class="muted" style="white-space:nowrap">${u.lessons.reduce((b, l) => b + (Number(l.classes) || 0), 0)} classes</span>
+            <button class="btn secondary small" type="button" data-urm="${i}" aria-label="Remove unit">×</button></div>
+          ${u.lessons.map((l, j) => `<div class="row" style="gap:.5rem;margin:.4rem 0 0 1rem"><span class="muted">${i + 1}.${j + 1}</span>
+            <input data-lt="${i}.${j}" maxlength="200" value="${esc(l.title)}" placeholder="Lesson name" style="flex:1">
+            <label style="display:flex;gap:.3rem;align-items:center;margin:0;font-weight:400">Classes<input data-lc="${i}.${j}" type="number" min="0" max="50" step="1" value="${l.classes}" style="width:70px"></label>
+            <button class="btn secondary small" type="button" data-lrm="${i}.${j}" aria-label="Remove lesson">×</button></div>`).join("")}
+          <button class="btn secondary small" type="button" data-ladd="${i}" style="margin:.5rem 0 0 1rem">＋ Lesson</button></fieldset>`).join("")}
+        <div class="row" style="gap:.5rem"><button class="btn secondary small" type="button" id="cb-uadd">＋ Unit</button>
+          <span class="muted">${total} classes in all · about ${Math.ceil(total / Math.max(1, C.cpw))} weeks at ${C.cpw} a week</span></div>
+        <div class="actions"><button class="btn" type="submit">Save course and plan</button><a class="btn secondary" href="#/plans">Cancel</a></div></form>`;
+    const keep = () => { C.title = $("#cb-title").value; C.grade = $("#cb-grade").value; C.name = $("#cb-name").value; C.cpw = Math.max(1, Number($("#cb-cpw").value) || 2);
+      document.querySelectorAll("[data-ut]").forEach((e) => { C.units[+e.dataset.ut].title = e.value; });
+      document.querySelectorAll("[data-lt]").forEach((e) => { const [i, j] = e.dataset.lt.split(".").map(Number); C.units[i].lessons[j].title = e.value; });
+      document.querySelectorAll("[data-lc]").forEach((e) => { const [i, j] = e.dataset.lc.split(".").map(Number); C.units[i].lessons[j].classes = Math.max(0, Number(e.value) || 0); }); };
+    $("#cb").addEventListener("change", (e) => { if (e.target.matches("[data-lc],#cb-cpw")) { keep(); draw(); } });
+    $("#cb-uadd").onclick = () => { keep(); C.units.push({ title: "", lessons: [{ title: "", classes: 1 }] }); draw(); };
+    document.querySelectorAll("[data-ladd]").forEach((b) => b.onclick = () => { keep(); C.units[+b.dataset.ladd].lessons.push({ title: "", classes: 1 }); draw(); });
+    document.querySelectorAll("[data-urm]").forEach((b) => b.onclick = () => { keep(); C.units.splice(+b.dataset.urm, 1); if (!C.units.length) C.units.push({ title: "", lessons: [] }); draw(); });
+    document.querySelectorAll("[data-lrm]").forEach((b) => b.onclick = () => { keep(); const [i, j] = b.dataset.lrm.split(".").map(Number); C.units[i].lessons.splice(j, 1); draw(); });
+    $("#cb").onsubmit = async (e) => { e.preventDefault(); keep();
+      const units = C.units.filter((u) => u.title.trim()).map((u) => { const ls = u.lessons.filter((l) => l.title.trim()), cls = ls.reduce((a, l) => a + (Number(l.classes) || 0), 0);
+        return { title: u.title.trim(), weeks: Math.max(1, Math.ceil(cls / C.cpw)), classes: cls, topics: ls.map((l) => ({ title: l.title.trim(), classes: Number(l.classes) || 0 })) }; });
+      if (!C.title.trim()) return toast("Give the course a name.", true);
+      if (!units.length) return toast("Add at least one unit with a name.", true);
+      try { await api("/api/teach/plans/import", { json: { manual: true, newCourse: { title: C.title.trim(), grade: C.grade.trim() }, name: (C.name || C.title).trim(), units } });
+        _apiCache.clear(); toast("Course and plan saved."); location.hash = "#/plans"; viewPlans(); }
+      catch (err) { toast(err.message, true); } };
+  };
+  draw();
+}
+// ---------- Homework for one or more students (from a class card, the Glimpse list or the Homework page) ----------
+async function hwDialog(ids, preset = {}) {
+  let d; try { d = await api("/api/teach/hw-students" + (ids && ids.length ? "?ids=" + ids.join(",") : "")); } catch (e) { return toast(e.message, true); }
+  const st = d.students; if (!st.length) return toast("No student found for this class.", true);
+  let dlg = document.getElementById("hwdlg"); if (dlg) dlg.remove();
+  dlg = document.createElement("dialog"); dlg.id = "hwdlg"; dlg.style.cssText = "width:min(560px,94vw);border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit";
+  const due = new Date(Date.now() + 7 * DAY).toISOString().slice(0, 10);
+  dlg.innerHTML = `<form method="dialog" id="hwf"><h3 style="margin-top:0">＋ Give homework</h3>
+    ${st.length > 1 ? `<fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700">Students</legend>${st.map((s) => `<label style="display:inline-flex;gap:.3rem;margin:.2rem .8rem .2rem 0;font-weight:400"><input type="checkbox" name="sid" value="${s.id}" style="width:auto" checked> ${esc(s.name)}</label>`).join("")}</fieldset>` : `<p style="margin:0"><b>${esc(st[0].name)}</b>${st[0].grade ? " · " + esc(st[0].grade) : ""}</p><input type="hidden" name="sid" value="${st[0].id}">`}
+    <label>Title<input name="title" maxlength="140" required value="${esc(preset.title || "")}" placeholder="e.g. Worksheet: Solving linear equations"></label>
+    <label>Instructions<textarea name="instructions" rows="3" maxlength="10000">${esc(preset.instructions || "")}</textarea></label>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap"><label>Due<input type="date" name="dueDate" value="${due}"></label><label>Marks out of<input type="number" name="maxScore" min="1" max="1000" value="${preset.maxScore || 10}" style="width:100px"></label></div>
+    <label>File <span class="muted">(optional PDF or image)</span><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
+    <p class="muted" style="font-size:.85rem;margin:.3rem 0">It goes on each student's Homework page with a notification. ${preset.worksheet ? "" : '<a href="#/worksheet" id="hw-ws">Make a worksheet with AI →</a>'}</p>
+    <div class="actions"><button class="btn" type="submit">Give homework</button><button class="btn secondary" type="button" data-x>Cancel</button></div></form>`;
+  document.body.appendChild(dlg); dlg.showModal();
+  dlg.querySelector("[data-x]").onclick = () => dlg.close();
+  if (dlg.querySelector("#hw-ws")) dlg.querySelector("#hw-ws").onclick = () => dlg.close();
+  dlg.querySelector("form").onsubmit = async (e) => {
+    e.preventDefault(); const f = new FormData(e.target), chosen = f.getAll("sid").map(Number), b = e.target.querySelector("[type=submit]");
+    if (!chosen.length) return toast("Choose at least one student.", true);
+    b.disabled = true; let ok = 0;
+    for (const sid of chosen) {
+      const s = st.find((x) => x.id === sid), c = s && s.courses[0];
+      if (!c) { toast(`${s ? s.name : "A student"} is not enrolled in a course yet, so homework can't be added.`, true); continue; }
+      const fd = new FormData(); ["title", "instructions", "dueDate", "maxScore"].forEach((k) => fd.set(k, f.get(k) || "")); fd.set("courseId", c.id);
+      const file = f.get("file"); if (file && file.size) fd.set("file", file);
+      try { await api(`/api/teach/students/${sid}/homework`, { form: fd }); ok++; } catch (err) { toast(`${s.name}: ${err.message}`, true); }
+    }
+    b.disabled = false; if (ok) { toast(`Homework given to ${ok} student${ok > 1 ? "s" : ""}.`); dlg.close(); }
+  };
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-hw]"); if (!b) return; e.preventDefault(); hwDialog(b.dataset.hw.split(",").map(Number).filter(Boolean)); });
+// ---------- Homework page: give homework, and the AI worksheet generator ----------
+async function viewHomework() {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  let d, w; try { [d, w] = await Promise.all([api("/api/teach/hw-students"), api("/api/teach/worksheets")]); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Homework</h1><a class="btn" href="#/worksheet">✨ AI worksheet generator</a></div>
+    <div class="card tc-list"><h2 style="margin-top:0">Give homework</h2>${d.students.length ? d.students.map((s) => `<div class="row"><span style="flex:1"><strong>${esc(s.name)}</strong>${s.grade ? ` <span class="muted">· ${esc(s.grade)}</span>` : ""}${s.courses.length ? ` <span class="muted">· ${s.courses.map((c) => esc(c.title)).join(", ")}</span>` : ' <span class="chip warn">No course</span>'}</span>
+      <button class="btn small" type="button" data-hw="${s.id}">＋ Homework</button></div>`).join("") : '<p class="muted" style="margin:0">No students linked to your classes yet.</p>'}</div>
+    <div class="card tc-list"><h2 style="margin-top:0">My worksheets</h2>${w.worksheets.length ? w.worksheets.map((x) => `<div class="row"><span style="flex:1"><strong>${esc(x.meta.lesson || x.meta.unit || "Worksheet")}</strong> <span class="muted">· ${esc(x.meta.studentName || "")} · ${x.n} questions · ${esc(String(x.updatedAt).slice(0, 10))}</span></span>
+      <a class="btn secondary small" href="/worksheet?t=${x.token}&key=1" target="_blank" rel="noopener">Open ↗</a><a class="btn secondary small" href="#/worksheet/${x.id}">Edit</a></div>`).join("") : '<p class="muted" style="margin:0">None yet. Make one with the AI worksheet generator.</p>'}</div>`;
+}
+function wsPrompt(m) {
+  return `You are an experienced math teacher at Satya Academy. Write a homework worksheet.
+
+Subject: ${m.subject}
+Unit: ${m.unit}
+Lesson: ${m.lesson}
+Student grade: ${m.grade || "not given"}
+Difficulty: ${m.difficulty}
+Number of questions: ${m.count}
+
+Rules:
+- Write exactly ${m.count} questions on this lesson only, numbered 1., 2., 3., … Start a little easier and build up, all at ${m.difficulty.toLowerCase()} level for this grade.
+- Write all maths in LaTeX between dollar signs, for example $x^2 + 3x - 4 = 0$ or $\\frac{3}{4}$.
+- Text only: no tables, images, diagrams or graphs. No hints or answers under the questions.
+- After the last question write one line that says exactly: ANSWER KEY
+- Then give the answer to every question, numbered the same way: the final answer, plus one short line of working where it helps.
+- Nothing before the first question and nothing after the last answer.
+
+Format:
+1. (question)
+2. (question)
+ANSWER KEY
+1. (answer)
+2. (answer)`;
+}
+function wsParse(t) {
+  t = String(t || "").replace(/```[a-z]*\n?/gi, "").replace(/\*\*/g, "").replace(/\r/g, "");
+  const parts = t.split(/^\s*#*\s*answer\s*key\s*:?\s*$/im), take = (s) => { const out = []; let cur = null;
+    for (const line of String(s || "").split("\n")) { const m = line.match(/^\s*(?:Q(?:uestion)?\s*)?(\d{1,2})\s*[.):]\s*(.*)$/i);
+      if (m) { cur = { n: Number(m[1]), t: m[2].trim() }; out.push(cur); } else if (cur && line.trim() && !/^\s*#*\s*questions?\s*:?\s*$/i.test(line)) cur.t += "\n" + line.trim(); }
+    return out; };
+  const qs = take(parts[0]), as = take(parts[1]);
+  return qs.map((q) => ({ q: q.t, a: (as.find((a) => a.n === q.n) || {}).t || "" }));
+}
+async function viewWorksheet(id) {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  let d, tpl, w = null;
+  try { [d, tpl, w] = await Promise.all([api("/api/teach/hw-students"), apiCached("/api/teach/plans"), id ? api("/api/teach/worksheets/" + id) : null]); }
+  catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  const W = { id: w ? w.id : 0, token: w ? w.token : "", studentId: w ? w.studentId : null, meta: Object.assign({ subject: "", unit: "", lesson: "", difficulty: "Medium", count: 10, studentName: "", grade: "" }, w ? w.meta : {}), items: w ? w.items : [] };
+  const units = (tpl.courses.find((c) => c.title === W.meta.subject) || { units: [] }).units;
+  const draw = () => {
+    const m = W.meta;
+    $("#main").innerHTML = `<p><a href="#/homework">← Homework</a></p><h1 style="margin:.2rem 0">✨ AI worksheet generator</h1>
+      <p class="muted">1. Fill in the details · 2. Copy the prompt into ChatGPT · 3. Copy ChatGPT's reply (its Copy button) and paste it below · 4. Check the key, save, print or give as homework.</p>
+      <div class="card"><h2 style="margin-top:0">1. Details</h2>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap">
+          <label style="flex:1 1 200px">Student<select id="ws-st"><option value="">— none (blank name) —</option>${d.students.map((s) => `<option value="${s.id}" ${s.id === W.studentId ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>
+          <label style="flex:1 1 160px">Name on sheet<input id="ws-name" maxlength="80" value="${esc(m.studentName)}"></label>
+          <label style="flex:0 1 120px">Grade<input id="ws-grade" maxlength="40" value="${esc(m.grade)}"></label></div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap">
+          <label style="flex:1 1 200px">Subject<input id="ws-subject" list="ws-subjects" maxlength="120" value="${esc(m.subject)}" placeholder="e.g. AP Precalculus"></label>
+          <label style="flex:1 1 200px">Unit<input id="ws-unit" list="ws-units" maxlength="200" value="${esc(m.unit)}"></label>
+          <label style="flex:1 1 200px">Lesson<input id="ws-lesson" maxlength="200" value="${esc(m.lesson)}"></label></div>
+        <datalist id="ws-subjects">${tpl.courses.map((c) => `<option value="${esc(c.title)}">`).join("")}</datalist><datalist id="ws-units">${units.map((u) => `<option value="${esc(u.title)}">`).join("")}</datalist>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:end"><label>Difficulty<select id="ws-diff">${["Easy", "Medium", "Hard"].map((x) => `<option ${x === m.difficulty ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+          <label>Questions<input id="ws-count" type="number" min="1" max="40" value="${m.count}" style="width:90px"></label>
+          <button class="btn" type="button" id="ws-make">2. Make ChatGPT prompt</button></div>
+        <div id="ws-pbox" hidden><textarea id="ws-prompt" rows="8" readonly style="margin-top:.8rem;font-size:.85rem"></textarea>
+          <div class="actions"><button class="btn small" type="button" id="ws-copy">📋 Copy prompt</button><a class="btn secondary small" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ↗</a></div></div></div>
+      <div class="card"><h2 style="margin-top:0">3. Paste ChatGPT's reply</h2>
+        <textarea id="ws-paste" rows="6" placeholder="Paste the whole reply here (questions, then ANSWER KEY, then the answers)"></textarea>
+        <div class="actions"><button class="btn secondary small" type="button" id="ws-read">Read questions</button></div></div>
+      <div class="card"><h2 style="margin-top:0">4. Check the questions and the key (${W.items.length})</h2>
+        ${W.items.length ? W.items.map((x, i) => `<div style="border-top:1px solid var(--line);padding:.6rem 0"><div class="row" style="gap:.5rem;align-items:start"><b>${i + 1}.</b>
+          <div style="flex:1"><textarea data-q="${i}" rows="2" maxlength="3000">${esc(x.q)}</textarea>
+          <label style="margin:.3rem 0 0;font-weight:600">Answer<input data-a="${i}" maxlength="2000" value="${esc(x.a)}"></label></div>
+          <button class="btn secondary small" type="button" data-qrm="${i}" aria-label="Remove question">×</button></div></div>`).join("")
+          : '<p class="muted" style="margin:0">The questions appear here after you paste and press Read questions. You can fix any wrong answer before saving.</p>'}
+        ${W.items.length ? `<div class="actions"><button class="btn" type="button" id="ws-save">Save worksheet</button>
+          ${W.token ? `<a class="btn secondary" href="/worksheet?t=${W.token}&key=1" target="_blank" rel="noopener">Preview with key ↗</a><a class="btn secondary" href="/worksheet?t=${W.token}" target="_blank" rel="noopener">Student copy ↗</a><button class="btn secondary" type="button" id="ws-hw">＋ Give as homework</button>` : ""}</div>` : ""}</div>`;
+    const keep = () => { Object.assign(W.meta, { studentName: $("#ws-name").value, grade: $("#ws-grade").value, subject: $("#ws-subject").value, unit: $("#ws-unit").value, lesson: $("#ws-lesson").value,
+      difficulty: $("#ws-diff").value, count: Math.max(1, Math.min(40, Number($("#ws-count").value) || 10)) }); W.studentId = Number($("#ws-st").value) || null;
+      document.querySelectorAll("[data-q]").forEach((e) => { W.items[+e.dataset.q].q = e.value; }); document.querySelectorAll("[data-a]").forEach((e) => { W.items[+e.dataset.a].a = e.value; }); };
+    $("#ws-st").onchange = () => { const s = d.students.find((x) => x.id === Number($("#ws-st").value)); keep();
+      if (s) { W.meta.studentName = s.name; if (s.grade) W.meta.grade = s.grade; if (!W.meta.subject && s.courses[0]) W.meta.subject = s.courses[0].title; } draw(); };
+    $("#ws-subject").onchange = () => { keep(); const c = tpl.courses.find((x) => x.title === W.meta.subject); $("#ws-units").innerHTML = (c ? c.units : []).map((u) => `<option value="${esc(u.title)}">`).join(""); };
+    $("#ws-make").onclick = () => { keep(); const m = W.meta; if (!m.subject || !m.lesson) return toast("Fill in at least the subject and the lesson.", true);
+      $("#ws-prompt").value = wsPrompt(m); $("#ws-pbox").hidden = false; };
+    $("#ws-copy").onclick = async () => { try { await navigator.clipboard.writeText($("#ws-prompt").value); toast("Prompt copied. Paste it into ChatGPT."); } catch (e) { $("#ws-prompt").select(); toast("Press Ctrl+C to copy.", true); } };
+    $("#ws-read").onclick = () => { keep(); const items = wsParse($("#ws-paste").value);
+      if (!items.length) return toast('No numbered questions found. Paste ChatGPT\'s whole reply (1., 2., … then "ANSWER KEY").', true);
+      W.items = items; draw(); toast(`${items.length} questions read${items.some((x) => !x.a) ? " — some have no answer, please fill them in" : ""}.`); };
+    document.querySelectorAll("[data-qrm]").forEach((b) => b.onclick = () => { keep(); W.items.splice(+b.dataset.qrm, 1); draw(); });
+    if ($("#ws-save")) $("#ws-save").onclick = async () => { keep();
+      try { const r = await api("/api/teach/worksheets", { json: { id: W.id, studentId: W.studentId, meta: W.meta, items: W.items } }); W.id = r.id; W.token = r.token; toast("Worksheet saved."); draw(); }
+      catch (err) { toast(err.message, true); } };
+    if ($("#ws-hw")) $("#ws-hw").onclick = () => { keep(); hwDialog(W.studentId ? [W.studentId] : [], { worksheet: true, title: "Worksheet: " + (W.meta.lesson || W.meta.unit), maxScore: W.items.length,
+      instructions: `Open the worksheet, print it or write on paper, show your working, then upload a photo or PDF of your answers.\n${location.origin}/worksheet?t=${W.token}` }); };
   };
   draw();
 }
@@ -697,6 +878,7 @@ function card(c) {
       ${prev ? `<span class="muted" style="font-size:.85rem">Last class ${dt(prev.startAt)}</span>${prev.hasBoard ? `<a class="btn secondary small" href="/class-board?c=${prev.id}" target="_blank" rel="noopener">Last board ↗</a>` : ""}` : '<span class="muted" style="font-size:.85rem">First class in the last 30 days</span>'}
     </div></div>
     <div class="tc-sec"><h3>Teach</h3><div class="row">
+      ${(c.studentIds || []).length ? `<button class="btn secondary small" type="button" data-hw="${c.studentIds.join(",")}" title="Give homework to this class's student(s)">＋ Homework</button>` : ""}
       <a class="btn small" href="/class-board?c=${c.id}" target="_blank" rel="noopener" title="Opens the Satya classroom (video, audio, board). Google Meet is the backup inside it.">Join class ↗</a>
       <button class="btn secondary small" type="button" onclick="shareClass(${c.id})" title="A plain message and link for the student (their time zone), for WhatsApp or email">Copy student link</button>
     </div></div>
@@ -840,7 +1022,7 @@ function viewGlimpseList() {
   const due = dueGlimpses().slice().reverse(), done = S.classes.filter((c) => c.hasLog).slice().reverse().slice(0, 20);
   const row = (c, btn) => `<div class="row"><div style="flex:1 1 260px"><strong>${dt(c.startAt)} · ${tm(c.startAt)}</strong><div class="muted">${esc(c.students)} · ${esc(c.calendar)}${c.classNo ? " · Class " + c.classNo : ""}</div></div>
     ${btn ? (overdue(c) ? '<span class="chip bad">Overdue</span>' : '<span class="chip warn">Due in 2 days</span>') : '<span class="chip ok">Written</span>'}
-    ${btn ? `<button class="btn secondary small" type="button" data-absent="${c.id}" title="The student did not come: mark a no-show instead of writing a glimpse">Absent</button>` : ""}<a class="btn ${btn ? "" : "secondary"} small" href="#/glimpse/${c.id}">${btn ? "Write glimpse" : "Edit"}</a></div>`;
+    ${(c.studentIds || []).length ? `<button class="btn secondary small" type="button" data-hw="${c.studentIds.join(",")}">＋ Homework</button>` : ""}${btn ? `<button class="btn secondary small" type="button" data-absent="${c.id}" title="The student did not come: mark a no-show instead of writing a glimpse">Absent</button>` : ""}<a class="btn ${btn ? "" : "secondary"} small" href="#/glimpse/${c.id}">${btn ? "Write glimpse" : "Edit"}</a></div>`;
   $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Glimpse</h1></div><p class="muted">After each class, write a short glimpse within 2 days: what kind of class it was, topics covered, a summary, homework and notes. Students and parents see it (except your private note).</p>
     <div class="card tc-list"><h2 style="margin-top:0">To write (${due.length})</h2>${due.length ? due.map((c) => row(c, true)).join("") : '<p class="muted" style="margin:0">All caught up. 🎉</p>'}</div>
     <div class="card tc-list"><h2 style="margin-top:0">Recently written</h2>${done.length ? done.map((c) => row(c, false)).join("") : '<p class="muted" style="margin:0">None yet.</p>'}</div>`;

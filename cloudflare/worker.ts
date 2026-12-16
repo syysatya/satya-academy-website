@@ -9,6 +9,7 @@ import { classReminders, adminDailySummary, handlePush } from "./reminders";
 import { handleClassPrep } from "./class-prep";
 import { handleChat } from "./chat";
 import { handleBugs } from "./bugs";
+import { handleWorksheets } from "./worksheets";
 import { autoNoShows } from "./attendance";
 import { handleLibrary } from "./library";
 import { handlePlatform } from "./platform";
@@ -134,6 +135,8 @@ export default {
     if(lib)return lib;
     const bugs=await handleBugs(request,env);
     if(bugs)return bugs;
+    const ws=await handleWorksheets(request,env);
+    if(ws)return ws;
     const chat=await handleChat(request,env);
     if(chat)return chat;
     const classlog=await handleClassLog(request,env);
