@@ -930,7 +930,11 @@
       ["bg", "grid", "major", "axis", "label", "ink", "poi"].forEach(function (k) { colors[k] = cs.getPropertyValue("--sg-" + k).trim() || "#000"; });
     }
     function colorOf(it) { var c = it.color || "ink"; return c === "ink" ? colors.ink : c; }
-    function nextColor() { var c = PALETTE[colorTurn % PALETTE.length]; colorTurn++; return c; }
+    function nextColor() {
+      var used = {}; model.items.forEach(function (i) { if (i.color && !i.note) used[i.color] = (used[i.color] || 0) + 1; });
+      var best = null; PALETTE.forEach(function (c) { if (best === null || (used[c] || 0) < (used[best] || 0)) best = c; });
+      colorTurn++; return best;
+    }
 
     /* --- drawing --- */
     function request() { if (!pending) pending = requestAnimationFrame(function () { pending = 0; draw(); }); }
@@ -1145,7 +1149,7 @@
       var items = model.items.filter(function (it) { return !it.hidden && (it.evalFns || it.kind === "table"); });
       items.forEach(function (it) { if (it.kind === "ineqY" || it.kind === "ineqX" || it.kind === "region") shade(it, colorOf(it)); });
       items.forEach(function (it) {
-        var col = colorOf(it), F = it.evalFns, segs = null, w = it.id === selected ? 3.5 : 2.5;
+        var col = colorOf(it), F = it.evalFns, segs = null, w = (it.width || 2.5) + (it.id === selected ? 1 : 0);
         try {
           switch (it.kind) {
             case "explicit": case "function": if (it.kind === "function" && it.info.param !== "x") return; segs = sampleExplicit(F.f, false); break;
@@ -1250,6 +1254,11 @@
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
       var ids = Object.keys(pointers);
       if (ids.length === 1) drag = { start: local(e), view: { cx: view.cx, cy: view.cy }, moved: false };
+      clearTimeout(press); hidePoiBtn();
+      if (ids.length === 1) { var P0 = local(e); press = setTimeout(function () {
+        if (!drag || drag.moved) return; var h0 = nearest(P0[0], P0[1]), it0 = h0 && h0.id && model.get(h0.id);
+        if (!it0) return; drag = null; delete pointers[e.pointerId]; selected = it0.id; request(); openStyle(it0, null, P0);
+      }, 550); }
       else if (ids.length === 2 && o.zoom) { var a = pointers[ids[0]], b = pointers[ids[1]]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), sx: view.sx, sy: view.sy, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], cx: view.cx, cy: view.cy }; drag = null; }
     });
     cv.addEventListener("pointermove", function (e) {
@@ -1266,14 +1275,15 @@
       }
       if (drag && pointers[e.pointerId]) {
         var dx = P[0] - drag.start[0], dy = P[1] - drag.start[1];
-        if (!drag.moved && Math.hypot(dx, dy) > 4) drag.moved = true;
+        if (!drag.moved && Math.hypot(dx, dy) > 4) { drag.moved = true; clearTimeout(press); }
         if (drag.moved && o.pan) { view.cx = drag.view.cx - dx / view.sx; view.cy = drag.view.cy + dy / view.sy; hover = null; emit("view", getView()); request(); fillWin(); return; }
       }
       emit("pointer", { x: wx(P[0]), y: wy(P[1]), X: P[0], Y: P[1], down: !!pointers[e.pointerId] });
       if (o.trace && e.pointerType !== "touch") { hover = nearest(P[0], P[1]); request(); }
     });
     function up(e) {
-      var P = local(e), was = drag;
+      var P = local(e), was = drag; clearTimeout(press);
+      if (!pointers[e.pointerId]) return;
       delete pointers[e.pointerId];
       if (Object.keys(pointers).length < 2) pinch = null;
       if (was && !was.moved && Object.keys(pointers).length === 0) {
@@ -1283,9 +1293,21 @@
           pois = o.pois && it && it.evalFns && (it.kind === "explicit" || (it.kind === "function" && it.info.param === "x")) ? findPOIs(it) : [];
         } else if (!hit) { selected = null; pois = []; }
         hover = hit; request();
+        if (hit && hit.poi) showPoiBtn(hit);
         emit("click", { x: wx(P[0]), y: wy(P[1]), hit: hit });
       }
       drag = Object.keys(pointers).length === 1 ? { start: pointers[Object.keys(pointers)[0]], view: { cx: view.cx, cy: view.cy }, moved: true } : null;
+    }
+    var press = 0, poiBtn = null;
+    function hidePoiBtn() { if (poiBtn) { poiBtn.remove(); poiBtn = null; } }
+    function showPoiBtn(h) {
+      hidePoiBtn(); if (!o.panel) return;
+      var r6 = function (v) { var t = String(Math.round(v * 1e6) / 1e6); return t === "-0" ? "0" : t; };
+      poiBtn = el("button", "sg-btn sg-poi-add", "\uff0b Add point (" + fmt(h.x, 4) + ", " + fmt(h.y, 4) + ")"); poiBtn.type = "button";
+      poiBtn.style.cssText = "position:absolute;z-index:6;left:" + Math.max(4, Math.min(h.X + 10, W - 220)) + "px;top:" + Math.max(4, Math.min(h.Y + 14, H - 40)) + "px";
+      poiBtn.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+      poiBtn.addEventListener("click", function () { var n = model.add("(" + r6(h.x) + ", " + r6(h.y) + ")", { color: nextColor() }); insertAfter(-1, n); hidePoiBtn(); changed(true); });
+      plot.appendChild(poiBtn);
     }
     cv.addEventListener("pointerup", up);
     cv.addEventListener("pointercancel", up);
@@ -1363,6 +1385,12 @@
     function notify() { var st = getState(); emit("change", st); if (o.onChange) o.onChange(st); }
     function mathAvailable() { return o.mathInput && typeof window.MathfieldElement === "function"; }
     function useMath() { return mathAvailable() && S.editor !== false; }
+    // Rendered maths (MathLive's static markup) for a LaTeX string; "" when MathLive is not on this page.
+    function mathMarkup(latex) { try { return window.MathLive && MathLive.convertLatexToMarkup ? MathLive.convertLatexToMarkup(latex) : ""; } catch (e) { return ""; } }
+    function noteMarkup(t) {
+      var esc2 = function (x) { return x.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+      return t.split(/(\$[^$]+\$)/).map(function (part) { if (/^\$[^$]+\$$/.test(part)) { var m = mathMarkup(part.slice(1, -1)); return m || esc2(part.slice(1, -1)); } return esc2(part).replace(/\n/g, "<br>"); }).join("");
+    }
     function setSetting(key, val) {
       S[key] = val;
       if (segs[key]) Array.prototype.forEach.call(segs[key].children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === val)); });
@@ -1506,10 +1534,11 @@
       }
       var my = Y.reduce(function (s0, v) { return s0 + v; }, 0) / Y.length, ssr = 0, sst = 0;
       Y.forEach(function (v, i) { ssr += Math.pow(v - f(X[i]), 2); sst += Math.pow(v - my, 2); });
-      var r2 = sst ? 1 - ssr / sst : 1, info = label + " regression on " + P.length + " points: " + text.replace(/\)\(/g, ") · (").replace(/\+ \(-/g, "− (").replace(/\(|\)/g, "") + "   R² = " + R(r2);
+      var tidy = /\de[-+]/.test(text) ? text : text.replace(/\)\(/g, ")*(").replace(/\+ \((-[^()]*)\)/g, "$1").replace(/\(([^()]*)\)/g, "$1").replace(/(\d)(\d*\.?\d*)([a-z(])/g, "$1$2*$3");
+      var r2 = sst ? 1 - ssr / sst : 1, info = label + " regression on " + P.length + " points:  $" + (textToLatex(tidy) || tidy) + "$   $R^2 = " + R(r2) + "$";
       if (kind === "lin") { var mx = X.reduce(function (s0, v) { return s0 + v; }, 0) / X.length, sxy = 0, sxx = 0, syy = 0;
         X.forEach(function (x, i) { sxy += (x - mx) * (Y[i] - my); sxx += (x - mx) * (x - mx); syy += (Y[i] - my) * (Y[i] - my); });
-        info += "   r = " + R(sxy / Math.sqrt(sxx * syy || 1)); }
+        info += "   $r = " + R(sxy / Math.sqrt(sxx * syy || 1)) + "$"; }
       if (kind === "exp" || kind === "pow") info += "   (fitted on ln y, like a graphing calculator)";
       var at = model.items.indexOf(it);
       var line = model.add(text, { color: it.color || nextColor() }); insertAfter(at, line);
@@ -1615,12 +1644,12 @@
       return null;
     }
     function duplicate(it) {
-      var c = { color: it.color, hidden: it.hidden, style: it.style, decimal: it.decimal, sliderMin: it.sliderMin, sliderMax: it.sliderMax, sliderStep: it.sliderStep };
+      var c = { color: it.color, hidden: it.hidden, style: it.style, width: it.width, decimal: it.decimal, sliderMin: it.sliderMin, sliderMax: it.sliderMax, sliderStep: it.sliderStep };
       if (it.table) c.table = JSON.parse(JSON.stringify(it.table)); if (it.note) c.note = true; if (it.range) c.range = Object.assign({}, it.range);
       var n = model.add(it.text, c);
       insertAfter(model.items.indexOf(it), n); changed(true); focusRow(n.id);
     }
-    function openStyle(it, anchor) {
+    function openStyle(it, anchor, at) {
       if (stylePop) { var same = stylePop.dataset.id === it.id; closePops(); if (same) return; }
       stylePop = el("div", "sg-pop sg-style"); stylePop.dataset.id = it.id;
       var dots = el("div", "sg-dots");
@@ -1639,10 +1668,22 @@
           seg.appendChild(b);
         });
         stylePop.appendChild(seg);
+        var th = el("div", "sg-seg");
+        [[1.5, "Thin"], [2.5, "Normal"], [4, "Thick"]].forEach(function (t) {
+          var b = el("button", null, t[1]); b.type = "button"; b.setAttribute("aria-pressed", String((it.width || 2.5) === t[0]));
+          b.addEventListener("click", function () { it.width = t[0] === 2.5 ? undefined : t[0]; closePops(); changed(true); });
+          th.appendChild(b);
+        });
+        stylePop.appendChild(th);
       }
       var hide = el("button", "sg-btn", it.hidden ? "Show this graph" : "Hide this graph"); hide.type = "button";
       hide.addEventListener("click", function () { it.hidden = !it.hidden; closePops(); changed(true); });
       stylePop.appendChild(hide);
+      if (at || !panel) { // long press on the graph: the menu opens where the finger / pen is
+        plot.appendChild(stylePop);
+        stylePop.style.left = Math.max(4, Math.min(at ? at[0] : 8, W - 220)) + "px"; stylePop.style.top = Math.max(4, Math.min(at ? at[1] + 12 : 8, H - 200)) + "px";
+        return;
+      }
       panel.appendChild(stylePop);
       var pr = panel.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
       stylePop.style.top = Math.max(4, ar.bottom - pr.top + panel.scrollTop + 4) + "px";
@@ -1663,7 +1704,7 @@
             if (r.input.value !== want) r.input.setValue(want, { silenceNotifications: true });
           } else if (r.input.value !== it.text) r.input.value = it.text;
         }
-        if (r.note && document.activeElement !== r.input && r.input.value !== it.text) { r.input.value = it.text; fitNote(r.input); }
+        if (r.note && document.activeElement !== r.input && r.input.value !== it.text) { r.input.value = it.text; fitNote(r.input); if (r.showView) r.showView(); }
         /* the icon on the left: colour circle, play button, note mark or value mark */
         var kindKey, drawable = drawableKind(it);
         if (it.note) kindKey = "note";
@@ -1721,7 +1762,11 @@
         r.input = el("textarea", "sg-note"); r.input.rows = 2; r.input.value = it.text; r.input.placeholder = "Type a note";
         r.input.setAttribute("aria-label", "Note");
         r.input.addEventListener("input", function () { it.text = r.input.value; fitNote(r.input); changed(false); });
-        r.main.appendChild(r.input);
+        r.view = el("div", "sg-note sg-note-view"); r.view.tabIndex = 0; r.view.title = "Click to edit";
+        var showView = function () { var html = it.text.indexOf("$") >= 0 ? noteMarkup(it.text) : ""; r.view.hidden = !html; r.input.hidden = !!html; if (html) r.view.innerHTML = html; };
+        r.view.addEventListener("click", function () { r.view.hidden = true; r.input.hidden = false; fitNote(r.input); r.input.focus(); });
+        r.input.addEventListener("blur", showView); r.showView = showView;
+        r.main.appendChild(r.view); r.main.appendChild(r.input); setTimeout(showView, 0);
         setTimeout(function () { fitNote(r.input); }, 0);
       } else {
         r.math = useMath();
@@ -1813,9 +1858,12 @@
     function tableUI(it, r) {
       var T = it.table, box = el("div", "sg-table");
       var head = el("div", "sg-trow sg-thead");
-      head.appendChild(el("span", "sg-th", "x"));
-      var fin = el("input", "sg-tcell sg-tformula"); fin.type = "text"; fin.placeholder = "y, or a formula like x^2"; fin.value = T.formula || "";
-      fin.spellcheck = false; fin.autocomplete = "off"; fin.setAttribute("aria-label", "Second column: type y values below, or a formula in x here");
+      var thx = el("span", "sg-th"); thx.innerHTML = mathMarkup("x") || "x"; head.appendChild(thx);
+      var mathHead = useMath(), fin;
+      if (mathHead) { fin = document.createElement("math-field"); fin.className = "sg-tcell sg-tformula sg-math"; fin.mathVirtualKeyboardPolicy = "auto"; fin.placeholder = "y";
+        var lx0 = T.formula ? textToLatex(T.formula) : ""; setTimeout(function () { try { fin.value = lx0 || T.formula || ""; } catch (e) {} }, 0); }
+      else { fin = el("input", "sg-tcell sg-tformula"); fin.type = "text"; fin.placeholder = "y, or a formula like x^2"; fin.value = T.formula || ""; fin.spellcheck = false; fin.autocomplete = "off"; }
+      fin.title = "Type y values below, or a formula in x here (like x^2)"; fin.setAttribute("aria-label", "Second column: type y values below, or a formula in x here");
       head.appendChild(fin); box.appendChild(head);
       var body = el("div", "sg-tbody"); box.appendChild(body);
       var foot = el("label", "sg-check sg-tlines"), cb = el("input"); cb.type = "checkbox"; cb.checked = !!T.lines;
@@ -1847,7 +1895,8 @@
       ensureEnd();
       var lastMode = formulaMode();
       fin.addEventListener("input", function () {
-        T.formula = fin.value;
+        if (mathHead) { try { T.formula = fin.value ? latexToText(fin.value) : ""; } catch (e) { if (!e.isMath) throw e; T.formula = fin.value; } }
+        else T.formula = fin.value;
         if (formulaMode() !== lastMode) { lastMode = formulaMode(); rowsT.forEach(function (rt, i) { var ny = yCell(i); rt.row.replaceChild(ny, rt.y); rt.y = ny; }); ensureEnd(); }
         changed(false);
       });
@@ -1934,7 +1983,7 @@
           }
           if (it.note) return { note: it.text };
           var o2 = { text: it.text };
-          if (it.color) o2.color = it.color; if (it.hidden) o2.hidden = true; if (it.style && it.style !== "solid") o2.style = it.style;
+          if (it.color) o2.color = it.color; if (it.hidden) o2.hidden = true; if (it.style && it.style !== "solid") o2.style = it.style; if (it.width && it.width !== 2.5) o2.width = it.width;
           if (it.sliderStep) o2.sliderStep = it.sliderStep; if (it.decimal) o2.decimal = true;
           if (it.range) o2.range = { min: it.range.min, max: it.range.max };
           if (it.sliderMin != null) o2.sliderMin = it.sliderMin; if (it.sliderMax != null) o2.sliderMax = it.sliderMax;
@@ -1957,7 +2006,7 @@
         var x = typeof e === "string" ? { text: e } : e;
         if (x.note !== undefined) { model.add(String(x.note), { note: true }); return; }
         if (x.table) { model.add("", { color: x.color || nextColor(), hidden: !!x.hidden, table: { x: (x.table.x || []).map(String), y: (x.table.y || []).map(String), formula: x.table.formula || "", lines: !!x.table.lines } }); return; }
-        var it = model.add(x.text, { color: x.color || nextColor(), hidden: !!x.hidden, sliderMin: x.sliderMin, sliderMax: x.sliderMax, sliderStep: x.sliderStep, style: x.style, decimal: !!x.decimal });
+        var it = model.add(x.text, { color: x.color || nextColor(), hidden: !!x.hidden, sliderMin: x.sliderMin, sliderMax: x.sliderMax, sliderStep: x.sliderStep, style: x.style, width: Number(x.width) || undefined, decimal: !!x.decimal });
         if (x.range) it.range = { min: x.range.min, max: x.range.max, minText: x.range.min != null ? fmt(x.range.min, 6).replace("\u2212", "-") : undefined, maxText: x.range.max != null ? fmt(x.range.max, 6).replace("\u2212", "-") : undefined };
       });
       if (!model.items.length && o.panel) model.add("", { color: nextColor() });

@@ -22,6 +22,9 @@ function setup() {
     INSERT INTO bank_skills (id, course_id, unit_id, title) VALUES (5, 2, 1, '1.6 Limits'), (6, 2, 1, '1.13 Continuity');
     INSERT INTO bank_questions (skill_id, type, stem, choices, correct_index, status) VALUES (5, 'mcq', 'Q1', '["a","b","c","d"]', 0, 'live'), (5, 'mcq', 'Q2', '["a","b","c","d"]', 1, 'live'), (6, 'mcq', 'Q3', '["a","b","c","d"]', 2, 'live');
     INSERT INTO enrollments (user_id, course_id) VALUES (2, 2);
+    INSERT INTO course_units (id, course_id, position, title) VALUES (9, 2, 2, 'Unit 2 (not in the plan)');
+    INSERT INTO bank_skills (id, course_id, unit_id, title) VALUES (7, 2, 9, '2.1 Derivatives');
+    INSERT INTO student_plans (user_id, course_id, units) VALUES (2, 2, '[{"unitId":1,"include":true},{"unitId":9,"include":false}]');
     INSERT INTO calendar_sources (calendar_id, name) VALUES ('calA', 'Asha Math'), ('calR', 'Ravi Math');
     INSERT INTO calendar_students (calendar_id, user_id) VALUES ('calA', 2), ('calR', 3);
     INSERT INTO class_sessions (id, calendar_id, event_id, title, start_at, end_at) VALUES

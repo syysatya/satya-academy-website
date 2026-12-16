@@ -10,6 +10,7 @@ import { currentUser, fail, json, safeFileName, storeUpload, text } from "./plat
 import { currentTeacher, TEACHES, type Teacher } from "./teachers";
 import { notifyStudents } from "./notifications";
 import { createQuiz } from "./quiz";
+import { teacherAnalysis } from "./class-ai";
 
 type Row = Record<string, unknown>;
 export const LOG_KINDS = ["topic", "random", "homework", "doubts", "test", "ptm"] as const;
@@ -24,7 +25,7 @@ async function teacherSession(env: Env, t: Teacher, id: number) {
 
 export async function handleClassLog(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const mt = p.match(/^\/api\/teach\/glimpse\/(\d+)(\/draft)?$/), mn = p.match(/^\/api\/classlog\/(\d+)\/notes$/);
+  const mt = p.match(/^\/api\/teach\/glimpse\/(\d+)(\/draft|\/absent)?$/), mn = p.match(/^\/api\/classlog\/(\d+)\/notes$/);
   if (p === "/api/teach/assign") return await assignRoutes(request, env, method);
   if (!mt && !mn) return null;
   if (method !== "GET") {
@@ -38,6 +39,7 @@ export async function handleClassLog(request: Request, env: Env): Promise<Respon
     const id = Number(mt![1]);
     const s = await teacherSession(env, t, id);
     if (!s) return fail("That class was not found among your classes.", 404);
+    if (mt![2] === "/absent") return method === "POST" ? await markAbsent(request, env, s) : fail("Not found.", 404);
     if (mt![2]) { if (!t.isAdmin) return fail("Transcript drafting is for the admin only.", 403); return method === "POST" ? await draftFromTranscript(request, env, s) : fail("Not found.", 404); }
     if (method === "GET") return await getLog(env, s);
     if (method === "POST") return await saveLog(request, env, t, s);
@@ -48,15 +50,32 @@ export async function handleClassLog(request: Request, env: Env): Promise<Respon
   }
 }
 
+// The student did not come: mark every student of the class a no-show (no glimpse is then needed), or undo it.
+// The admin can change a no-show to Cancelled in Admin -> Classes (for example after the parent's message).
+async function markAbsent(request: Request, env: Env, s: Row) {
+  if (Date.parse(String(s.startAt)) > Date.now()) return fail("You can mark the student absent once the class has started.");
+  const b = await request.json<Row>().catch(() => ({} as Row)), undo = b.absent === false;
+  const ids = (await env.DB.prepare("SELECT user_id AS id FROM calendar_students WHERE calendar_id = ?").bind(s.calendarId).all<{ id: number }>()).results.map((r) => r.id);
+  if (!ids.length) return fail("No student is linked to this class.");
+  for (const id of ids) {
+    if (undo) await env.DB.prepare("DELETE FROM class_attendance WHERE session_id = ? AND user_id = ? AND mark = 'no_show'").bind(s.id, id).run();
+    else await env.DB.prepare(`INSERT INTO class_attendance (session_id, user_id, mark, auto) VALUES (?1, ?2, 'no_show', 0)
+      ON CONFLICT (session_id, user_id) DO UPDATE SET mark = 'no_show', auto = 0, marked_at = datetime('now')`).bind(s.id, id).run();
+  }
+  return json({ ok: true });
+}
+
 async function getLog(env: Env, s: Row) {
   const db = env.DB;
   const [log, skills, quizzes] = await Promise.all([
     db.prepare("SELECT * FROM class_logs WHERE session_id = ?").bind(s.id).first<Row>(),
-    // Topics of the courses the class's students are enrolled in.
+    // Only the topics of the units in the class's students' learning plans (units ticked "include"), in plan order.
     db.prepare(`SELECT c.id AS courseId, c.title AS course, k.id, k.title, k.subtopic, COALESCE(u.title, '') AS unit
-      FROM enrollments e JOIN calendar_students st ON st.user_id = e.user_id AND st.calendar_id = ?
-      JOIN courses c ON c.id = e.course_id JOIN bank_skills k ON k.course_id = c.id LEFT JOIN course_units u ON u.id = k.unit_id
-      GROUP BY k.id ORDER BY c.title, COALESCE(u.position, 9999), k.position, k.id`).bind(s.calendarId).all<Row>(),
+      FROM calendar_students st JOIN student_plans p ON p.user_id = st.user_id
+      JOIN json_each(p.units) j ON COALESCE(json_extract(j.value, '$.include'), 1) != 0
+      JOIN course_units u ON u.id = json_extract(j.value, '$.unitId') AND u.course_id = p.course_id
+      JOIN courses c ON c.id = p.course_id JOIN bank_skills k ON k.unit_id = u.id
+      WHERE st.calendar_id = ? GROUP BY k.id ORDER BY c.title, MIN(j.key), k.position, k.id`).bind(s.calendarId).all<Row>(),
     // Homework quizzes assigned from this glimpse, and how each student did.
     db.prepare(`SELECT q.id, u.display_name AS student, q.status, q.score, q.max_score AS maxScore, q.title FROM bank_quizzes q JOIN users u ON u.id = q.user_id
       WHERE json_extract(q.settings, '$.sessionId') = ? ORDER BY u.display_name`).bind(s.id).all<Row>(),
@@ -68,7 +87,8 @@ async function getLog(env: Env, s: Row) {
     c.skills.push({ id: r.id, title: r.title, unit: r.unit, subtopic: r.subtopic });
   }
   const { calendarId: _c, ...session } = s;
-  return json({ session, log: log ? shapeLog(log, true) : null, courses, kinds: LOG_KINDS, quizzes: quizzes.results });
+  const absent = !!(await db.prepare("SELECT 1 AS x FROM class_attendance WHERE session_id = ? AND mark = 'no_show' LIMIT 1").bind(s.id).first());
+  return json({ session: { ...session, absent }, log: log ? shapeLog(log, true) : null, courses, kinds: LOG_KINDS, quizzes: quizzes.results, ai: await teacherAnalysis(env, Number(s.id)) });
 }
 
 export function shapeLog(l: Row, teacher: boolean) {
@@ -136,6 +156,8 @@ async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
     }
     if (given < studs.length) sheetNote = "Glimpse saved, but the worksheet could not go to a student who is not in any course yet.";
   }
+  // The class recording's AI analysis counts as approved once the teacher has checked it and saved the glimpse.
+  await env.DB.prepare("UPDATE class_analysis SET status = 'approved', approved_at = datetime('now') WHERE session_id = ? AND status = 'pending'").bind(s.id).run().catch(() => {});
   if (!old) { // the first time: tell the class's students (and so their parents)
     const ids = (await env.DB.prepare("SELECT user_id FROM calendar_students WHERE calendar_id = ?").bind(s.calendarId).all<{ user_id: number }>()).results.map((r) => r.user_id);
     await notifyStudents(env.DB, ids, homework ? "homework" : "summary", `Class summary is ready (${String(s.startAt).slice(0, 10)})`, homework ? "Homework: " + homework : summary.slice(0, 200), "/portal#/classes");
@@ -213,10 +235,12 @@ async function assignRoutes(request: Request, env: Env, method: string) {
     if (!ids.length) return json({ students: [], courses: [], assigned: [] });
     const marks = ids.map(() => "?").join(",");
     const [enrol, skills, assigned] = await Promise.all([
-      db.prepare(`SELECT user_id AS userId, course_id AS courseId FROM enrollments WHERE user_id IN (${marks})`).bind(...ids).all<Row>(),
+      // Only the students' learning plans: their courses, and the topics of the units included in a plan.
+      db.prepare(`SELECT user_id AS userId, course_id AS courseId FROM student_plans WHERE user_id IN (${marks})`).bind(...ids).all<Row>(),
       db.prepare(`SELECT c.id AS courseId, c.title AS course, k.id, k.title, COALESCE(u.title, '') AS unit FROM courses c
         JOIN bank_skills k ON k.course_id = c.id LEFT JOIN course_units u ON u.id = k.unit_id
-        WHERE c.id IN (SELECT course_id FROM enrollments WHERE user_id IN (${marks}))
+        WHERE k.unit_id IN (SELECT json_extract(j.value, '$.unitId') FROM student_plans p, json_each(p.units) j
+          WHERE p.user_id IN (${marks}) AND COALESCE(json_extract(j.value, '$.include'), 1) != 0)
           AND EXISTS (SELECT 1 FROM bank_questions q WHERE q.skill_id = k.id AND q.status = 'live' AND q.type = 'mcq')
         ORDER BY c.title, COALESCE(u.position, 9999), k.position, k.id`).bind(...ids).all<Row>(),
       db.prepare(`SELECT q.id, u.display_name AS student, q.title, q.status, q.score, q.max_score AS maxScore, q.due_date AS dueDate, q.created_at AS createdAt

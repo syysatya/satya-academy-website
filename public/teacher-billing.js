@@ -34,7 +34,7 @@ async function viewBilling() {
       <div class="row">${x.calendars.map((c) => `<div><label for="bl-r-${esc(c.id)}">${esc(c.name)}</label><input type="number" min="0" step="0.01" data-rate="${esc(c.id)}" id="bl-r-${esc(c.id)}" value="${c.rate}"></div>`).join("") || '<p class="muted">No calendar linked to this student yet (Classes tab).</p>'}</div>
       <div class="row"><div><label for="bl-pn">Parent name (shown on invoices)</label><input id="bl-pn" value="${esc(x.parentName)}"></div><div><label for="bl-pe">Parent email</label><input id="bl-pe" type="email" value="${esc(x.parentEmail)}"></div></div>
       <div class="actions"><button class="btn small" type="submit">Save</button><button class="btn small secondary" type="button" id="bl-cancel">Cancel</button></div></form>
-      <form id="bl-parent" style="margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem"><p style="margin:0"><b>Parent login</b> ${x.parents.map((pa) => `<span class="chip">${esc(pa.username)} <button type="button" class="linkbtn" data-unlink="${pa.id}" title="Unlink" style="background:none;border:0;cursor:pointer">✕</button></span>`).join(" ") || '<span class="muted">none yet</span>'}</p>
+      <form id="bl-parent" style="margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem"><p style="margin:0"><b>Parent login</b> ${x.parents.map((pa) => `<span class="chip">${esc(pa.username)} <select data-pg="${pa.id}" aria-label="Greet as" title="How the parent dashboard greets them" style="width:auto;padding:0 .3rem;font-size:.8rem;margin:0 .2rem"><option value="" ${!pa.gender ? "selected" : ""}>—</option><option value="m" ${pa.gender === "m" ? "selected" : ""}>♂ Sir</option><option value="f" ${pa.gender === "f" ? "selected" : ""}>♀ Mam</option></select><button type="button" class="linkbtn" data-unlink="${pa.id}" title="Unlink" style="background:none;border:0;cursor:pointer">✕</button></span>`).join(" ") || '<span class="muted">none yet</span>'}</p>
         <p class="hint">Create a login for the parent, or type an existing parent username to link a sibling (this also resets that password). Share the username and password with the parent; they log in at the normal login page.</p>
         <div class="row"><div><label for="bl-pu">Username</label><input id="bl-pu" autocomplete="off"></div><div><label for="bl-pp">Password (8+ characters)</label><input id="bl-pp" autocomplete="new-password"></div></div>
         <div class="actions"><button class="btn small secondary" type="submit">Save parent login</button></div></form></td></tr>`;
@@ -89,6 +89,9 @@ async function viewBilling() {
       await api(`/api/admin/billing/students/${x.id}/parent`, { json: { username: $("#bl-pu").value, password: $("#bl-pp").value, name: $("#bl-pn").value } });
       toast("Parent login saved"); await viewBilling();
     }); });
+    document.querySelectorAll("[data-pg]").forEach((sel) => sel.addEventListener("change", async () => {
+      try { await api(`/api/admin/parents/${sel.dataset.pg}/gender`, { json: { gender: sel.value } }); toast(sel.value ? `Saved: greeted as ${sel.value === "m" ? "Sir" : "Mam"}.` : "Saved: name only."); } catch (e) { toast(e.message, true); }
+    }));
     document.querySelectorAll("[data-unlink]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
       if (!confirm("Unlink this parent login from the student?")) return;
       await api(`/api/admin/billing/students/${x.id}/parent/${b.dataset.unlink}/remove`, { json: {} }); await viewBilling();

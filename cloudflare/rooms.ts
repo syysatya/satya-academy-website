@@ -8,17 +8,20 @@
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
+import { currentTeacher } from "./teachers";
 import {
   ROOM_TOOLS, LIMITS, newCode, normalizeCode, peopleList, joinRefusal, roomMessage, afterLeave, nextCheck,
   type Person, type RoomMeta, type Out,
 } from "./room-logic";
 
-interface RoomRow { code: string; host_user_id: number; host_name: string; tool_path: string; tool_name: string; open: number; expires_ms: number }
+interface RoomRow { code: string; host_user_id: number; host_teacher_id: number | null; host_name: string; tool_path: string; tool_name: string; open: number; expires_ms: number }
 
-const ROOM_SQL = `SELECT r.code, r.host_user_id, u.display_name AS host_name, r.tool_path, r.tool_name,
+// A teacher login's room keeps the teacher in host_teacher_id (host_user_id is then only a placeholder).
+const ROOM_SQL = `SELECT r.code, r.host_user_id, r.host_teacher_id, COALESCE(t.display_name, u.display_name) AS host_name, r.tool_path, r.tool_name,
     (r.status = 'open' AND r.expires_at > datetime('now')) AS open,
     CAST(strftime('%s', r.expires_at) AS INTEGER) * 1000 AS expires_ms
-  FROM tool_rooms r JOIN users u ON u.id = r.host_user_id`;
+  FROM tool_rooms r JOIN users u ON u.id = r.host_user_id LEFT JOIN teachers t ON t.id = r.host_teacher_id`;
+export const roomHostId = (r: { host_user_id: number; host_teacher_id: number | null }) => (r.host_teacher_id ? -r.host_teacher_id : r.host_user_id);
 
 const roomStub = (env: Env, code: string) => env.ROOMS.get(env.ROOMS.idFromName(code));
 const publicRoom = (r: RoomRow) => ({ code: r.code, toolPath: r.tool_path, toolName: r.tool_name, hostName: r.host_name, expiresAt: r.expires_ms });
@@ -37,7 +40,10 @@ export async function handleRooms(request: Request, env: Env): Promise<Response 
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
   try {
-    const user = await currentUser(request, env);
+    // Students and the admin log in as users; other teachers have their own login (id negative here, as on the class board).
+    let user: { id: number; display_name: string; role: string } | null = await currentUser(request, env);
+    let teacherId = 0;
+    if (!user) { const t = await currentTeacher(request, env); if (t) { user = { id: -t.id, display_name: t.display_name, role: "teacher" }; teacherId = t.id; } }
     if (!user) return fail("Please log in to start or join a study room.", 401, "login");
     const me: Person = { id: user.id, name: user.display_name, role: user.role };
 
@@ -46,15 +52,20 @@ export async function handleRooms(request: Request, env: Env): Promise<Response 
       const toolPath = text(b.tool, 200), toolName = ROOM_TOOLS[toolPath];
       if (!toolName) return fail("This tool does not have study rooms yet.");
       if (user.role !== "admin") {
-        const open = await env.DB.prepare(`${ROOM_SQL} WHERE r.host_user_id = ? AND r.status = 'open' AND r.expires_at > datetime('now')`).bind(user.id).first<RoomRow>();
+        const live = "r.status = 'open' AND r.expires_at > datetime('now')";
+        const open = await (teacherId ? env.DB.prepare(`${ROOM_SQL} WHERE r.host_teacher_id = ? AND ${live}`).bind(teacherId)
+          : env.DB.prepare(`${ROOM_SQL} WHERE r.host_user_id = ? AND r.host_teacher_id IS NULL AND ${live}`).bind(user.id)).first<RoomRow>();
         if (open && b.replace !== true) return json({ error: `You already have room ${open.code} open.`, code: "has_room", room: publicRoom(open) }, 409);
         if (open) await endRoom(env, open.code, "host started a new room");
       }
+      if (teacherId && toolPath !== "/tools/geometry/whiteboard") return fail("Teachers can start practice boards (Whiteboard) here.");
+      const placeholder = teacherId ? (await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1").first<{ id: number }>())?.id : user.id;
+      if (!placeholder) return fail("Could not start the room. Please try again.", 500);
       let code = "";
       for (let i = 0; i < 6 && !code; i++) {
         const c = newCode((n) => crypto.getRandomValues(new Uint8Array(n)));
-        const r = await env.DB.prepare(`INSERT OR IGNORE INTO tool_rooms (code, host_user_id, tool_path, tool_name, expires_at)
-          VALUES (?, ?, ?, ?, datetime('now', '+${LIMITS.roomHours} hours'))`).bind(c, user.id, toolPath, toolName).run();
+        const r = await env.DB.prepare(`INSERT OR IGNORE INTO tool_rooms (code, host_user_id, host_teacher_id, tool_path, tool_name, expires_at)
+          VALUES (?, ?, ?, ?, ?, datetime('now', '+${LIMITS.roomHours} hours'))`).bind(c, placeholder, teacherId || null, toolPath, toolName).run();
         if (r.meta.changes) code = c;
       }
       if (!code) return fail("Could not make a room code. Please try again.", 503);
@@ -81,8 +92,9 @@ export async function handleRooms(request: Request, env: Env): Promise<Response 
     }
 
     if (method === "POST" && m[2] === "/end") {
-      if (user.id !== row.host_user_id && user.role !== "admin") return fail("Only the room's host or the teacher can end it.", 403);
-      await endRoom(env, code, user.role === "admin" && user.id !== row.host_user_id ? "ended by the teacher" : "ended by the host");
+      const hostId = roomHostId(row);
+      if (user.id !== hostId && user.role !== "admin") return fail("Only the room's host or the teacher can end it.", 403);
+      await endRoom(env, code, user.role === "admin" && user.id !== hostId ? "ended by the teacher" : "ended by the host");
       return json({ ok: true });
     }
     return fail("Not found.", 404);
@@ -165,7 +177,7 @@ export class ToolRoom extends DurableObject<Env> {
       const count = new Set(this.present().map((p) => p.id)).size;
       try {
         await this.env.DB.batch([
-          this.env.DB.prepare("INSERT OR IGNORE INTO tool_room_visits (code, user_id) VALUES (?, ?)").bind(meta.code, person.id),
+          this.env.DB.prepare("INSERT OR IGNORE INTO tool_room_visits (code, user_id) SELECT ?, ? WHERE ? > 0").bind(meta.code, person.id, person.id), // teacher logins (negative ids) aren't users
           this.env.DB.prepare("UPDATE tool_rooms SET peak_people = MAX(peak_people, ?) WHERE code = ?").bind(count, meta.code),
         ]);
       } catch (e) { console.error("Room visit not recorded", e); }

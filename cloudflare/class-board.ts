@@ -2,6 +2,9 @@
 //   GET /api/classboard/<sessionId>      class details and what this person may do   (teacher, or a student of that class)
 //   GET /api/classboard/<sessionId>/ws   the live connection                          (WebSocket)
 //   POST /api/classboard/<sessionId>/av  class audio/video (live-av.ts)
+//   POST /api/classboard/<sessionId>/rec      one piece (a stretch of speaking) of this person's own mic audio (?start=<ms>&dur=<ms>) -> R2 + class_audio
+//   POST /api/classboard/<sessionId>/consent  a student agrees to audio recording (once, for all classes)
+//   POST /api/classboard/<sessionId>/feedback after class: the thank-you note's rating and suggestions (class_feedback)
 // Each board is one Durable Object ("ClassBoard") named "class-<sessionId>". Message rules: board-logic.ts.
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./worker";
@@ -9,6 +12,9 @@ import { currentUser, fail, json, type User } from "./platform";
 import { currentTeacher } from "./teachers";
 import { DEMO_BOARD, demoFor, demoGuest } from "./trials";
 import { liveAv } from "./live-av";
+import { roomHostId } from "./rooms";
+import { recordJoin } from "./attendance";
+import { classLinkKey } from "./session-links";
 import { annMessage, canChat, canDraw, permsOf, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
@@ -17,20 +23,24 @@ interface LiveSet { title: string; qs: { id: number; stem: string; choices: stri
 interface LiveQuiz { q: { stem: string; choices: string[]; correct: number | null; qid: number }; ans: { id: number; name: string; i: number }[]; open: boolean; saved?: boolean }
 const INIT_CHUNK = 400; // strokes per message when someone joins
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 4 * 1024 * 1024; // a piece is at most ~90 seconds of voice (well under 1 MB)
+const AUDIO_TYPES: Record<string, string> = { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a" };
 
 // Whiteboard study rooms (Math Tools → Whiteboard → Start a room): the room's code comes from tool_rooms (rooms.ts);
 // the host (and the admin) get the teacher's controls; everyone in the room draws. Board name "room-<code>".
 async function boardRoom(request: Request, env: Env, code: string, url: URL) {
   try {
-    const user = await currentUser(request, env);
+    // Students and the admin log in as users; other teachers have their own login (negative id, as on class boards).
+    let user: { id: number; display_name: string; role: string } | null = await currentUser(request, env);
+    if (!user) { const t = await currentTeacher(request, env); if (t) user = { id: -t.id, display_name: t.display_name, role: "teacher" }; }
     if (!user) return fail("Please log in to join the room.", 401, "login_required");
-    const row = await env.DB.prepare(`SELECT host_user_id FROM tool_rooms WHERE code = ? AND status = 'open' AND expires_at > datetime('now') AND tool_path = '/tools/geometry/whiteboard'`)
-      .bind(code).first<{ host_user_id: number }>();
+    const row = await env.DB.prepare(`SELECT host_user_id, host_teacher_id FROM tool_rooms WHERE code = ? AND status = 'open' AND expires_at > datetime('now') AND tool_path = '/tools/geometry/whiteboard'`)
+      .bind(code).first<{ host_user_id: number; host_teacher_id: number | null }>();
     if (!row) return fail("No open whiteboard room with that code.", 404, "no_room");
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return fail("Expected a live connection.", 426);
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
-    const tag: BoardTag = { id: user.id, name: user.display_name, teacher: user.role === "admin" || user.id === row.host_user_id, writable: true };
+    const tag: BoardTag = { id: user.id, name: user.display_name, teacher: user.role === "admin" || user.id === roomHostId(row), writable: true };
     return env.BOARDS.get(env.BOARDS.idFromName("room-" + code)).fetch("https://board/ws?session=0", { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
   } catch (error) {
     console.error("Board room error", error);
@@ -58,18 +68,25 @@ async function sessionFor(env: Env, user: User, id: number) {
 
 export async function handleClassBoard(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url);
+  // Short student link to a class: /class/<id> opens its class board (the board asks to log in if needed).
+  const short = url.pathname.match(/^\/class\/(\d+)$/);
+  if (short && request.method === "GET") return Response.redirect(`${url.origin}/class-board?c=${short[1]}`, 302);
   const room = url.pathname.match(/^\/api\/boardroom\/([A-Z0-9]{6})\/ws$/);
   if (room) return await boardRoom(request, env, room[1], url);
   const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
   if (img) return await boardImage(request, env, img[1]);
-  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/image|\/av|\/qbank|\/qsets)?$/);
+  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/feedback)?$/);
   if (!m) return null;
-  if (request.method !== (m[2] === "/image" || m[2] === "/av" ? "POST" : "GET")) return fail("Not found.", 404);
+  if (request.method !== (m[2] === "/image" || m[2] === "/av" || m[2] === "/rec" || m[2] === "/consent" || m[2] === "/feedback" ? "POST" : "GET")) return fail("Not found.", 404);
   try {
     let user = await currentUser(request, env);
     let s: Row | null = null, teacher = false;
     const guestKey = url.searchParams.get("k") || "";
     const guest = !user && guestKey && Number(m[1]) >= DEMO_BOARD ? await demoGuest(env, Number(m[1]), guestKey) : null;
+    // A student's invite link to a regular class (Admin -> Sessions): opens the board as that student without logging in.
+    const linkUid = Number(url.searchParams.get("u")) || 0;
+    if (!user && guestKey && linkUid && Number(m[1]) < DEMO_BOARD && guestKey === await classLinkKey(env, Number(m[1]), linkUid))
+      user = await env.DB.prepare("SELECT id, username, display_name, role, 0 AS must_change_password FROM users WHERE id = ? AND role = 'student'").bind(linkUid).first<User>();
     if (guest) { // a demo student with the class board link (no login)
       s = guest.s;
       user = { id: -(2000000000 + Number(m[1]) - DEMO_BOARD), username: "", display_name: guest.name, role: "student", must_change_password: 0 } as User;
@@ -108,6 +125,45 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
       if (!writable) return fail("Video opens 30 minutes before class.", 403);
       return await liveAv(request, env, Number(s.id), user);
     }
+    if (m[2] === "/feedback") {
+      // After class everyone sees a thank-you note with an optional rating and suggestions; one answer per person per class.
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
+      if (Date.parse(String(s.start_at)) > Date.now()) return fail("Feedback opens after the class.");
+      const b = await request.json<Row>().catch(() => ({} as Row));
+      const rating = Number(b.rating), text = typeof b.text === "string" ? b.text.trim().slice(0, 2000) : "";
+      if (!(rating >= 1 && rating <= 5) && !text) return fail("Choose a rating or write a note.");
+      await env.DB.prepare(`INSERT INTO class_feedback (session_id, person_id, role, name, rating, text) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+        ON CONFLICT (session_id, person_id) DO UPDATE SET rating = ?5, text = ?6, created_at = datetime('now')`)
+        .bind(Number(s.id), user.id, teacher ? "teacher" : "student", user.display_name, rating >= 1 && rating <= 5 ? Math.round(rating) : null, text).run();
+      return json({ ok: true });
+    }
+    // Recording: own voice only, after consent (demo guests tick the box on the board; the parent agreed on the trial form).
+    const recordable = true;
+    // (If the recording tables are not in the database yet, nobody is recorded and the board still opens.)
+    const agreed = async () => teacher || !!(await env.DB.prepare("SELECT 1 AS ok FROM recording_consent WHERE user_id = ?").bind(user!.id).first().catch(() => null));
+    if (m[2] === "/consent") {
+      if (teacher || !recordable) return json({ ok: true });
+      await env.DB.prepare("INSERT OR IGNORE INTO recording_consent (user_id) VALUES (?)").bind(user.id).run();
+      return json({ ok: true });
+    }
+    if (m[2] === "/rec") {
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
+      if (!recordable || !writable) return fail("This class is not being recorded.", 403);
+      if (!(await agreed())) return fail("Recording was not agreed.", 403);
+      const type = (request.headers.get("Content-Type") || "").split(";")[0].trim(), ext = AUDIO_TYPES[type];
+      if (!ext) return fail("Unsupported audio type.", 415);
+      const start = Number(url.searchParams.get("start")), dur = Math.round(Number(url.searchParams.get("dur")) || 0);
+      if (!Number.isFinite(start) || Math.abs(Date.now() - start) > 6 * 3600000 || dur < 0 || dur > 15 * 60000) return fail("Bad timing.");
+      const body = await request.arrayBuffer();
+      if (body.byteLength < 500 || body.byteLength > MAX_AUDIO_BYTES) return fail("Audio piece is empty or too big.", 413);
+      const key = `recordings/${s.id}/${user.id}/${start}.${ext}`;
+      await env.FILES.put(key, body, { httpMetadata: { contentType: type }, customMetadata: { session: String(s.id), user: String(user.id) } });
+      await env.DB.prepare(`INSERT OR IGNORE INTO class_audio (session_id, user_id, speaker, speaker_name, r2_key, mime, started_at, duration_ms, bytes)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(s.id, user.id, teacher ? "teacher" : "student", user.display_name, key, type, new Date(start).toISOString(), dur, body.byteLength).run();
+      return json({ ok: true });
+    }
     if (m[2] === "/image") {
       // A picture for the board (a PDF page or a graph), stored once in R2; the board keeps only its name.
       const origin = request.headers.get("Origin");
@@ -136,6 +192,7 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     if (!m[2]) {
       return json({ session: { id: s.id, title: s.title, startAt: s.start_at, endAt: s.end_at, status: s.gcal_status, meetUrl: teacher ? s.meet_url || "" : "" },
         teacher, writable, me: { id: user.id, name: user.display_name },
+        rec: recordable ? { agreed: await agreed(), ready: !!(await env.DB.prepare("SELECT 1 FROM sqlite_master WHERE name = 'class_audio'").first().catch(() => null)) } : null,
         student: who ? { id: who, name: String(pupils.find((x) => Number(x.id) === who)?.name || "") } : null,
         pick: needPick ? pupils.map((x) => ({ id: x.id, name: x.name })) : null });
     }
@@ -146,6 +203,9 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     const tag: BoardTag = { id: user.id, name: user.display_name, teacher, writable };
     // ?kind=graph: the class graph (a shared graphing calculator with an annotation layer), a separate board.
     const graph = url.searchParams.get("kind") === "graph";
+    // Who came to class, and when (first time only): the 5-minute job marks a no-show when the teacher waited 14 minutes
+    // and no student joined (cloudflare/attendance.ts). A student who joins late clears that automatic mark.
+    if (!graph && Number(s.id) < DEMO_BOARD && writable) await recordJoin(env, Number(s.id), user.id, teacher).catch((e) => console.error("Join record failed", e));
     const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id + (who ? "-u" + who : "")));
     const endQ = !graph && s.end_at ? "&end=" + encodeURIComponent(String(s.end_at)) : "";
     return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id) + endQ + "&meet=" + encodeURIComponent(graph ? "" : String(s.meet_url || "")), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });

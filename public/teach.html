@@ -47,6 +47,7 @@
 .gl-kinds{display:flex;flex-wrap:wrap;gap:.4rem}
 .gl-kinds label{margin:0;cursor:pointer}.gl-kinds input{position:absolute;opacity:0}
 .gl-kinds span{display:inline-block;padding:.4rem .8rem;border:1px solid var(--line);border-radius:999px}
+.ws-pv .katex-display{margin:.3rem 0;text-align:left}.ws-pv .katex-display>.katex{text-align:left}
 .gl-kinds input:checked+span{background:var(--btn);color:#fff;border-color:transparent}
 .gl-kinds input:focus-visible+span{outline:3px solid var(--btn);outline-offset:2px}
 </style></head>
@@ -54,11 +55,12 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Lesson plans</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="#/availability" data-nav="availability">Availability</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Student LPs</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="#/availability" data-nav="availability">Availability</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise or plan with others: start one and share the code">Practice board</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
     <span class="muted" id="nm"></span>
+    <button class="btn secondary small" type="button" onclick="reportBug()" title="Tell the admin about a problem on the site">🐞 Report</button>
     <button class="btn secondary small" id="out" type="button">Log out</button>
   </div>
 </header>
@@ -96,9 +98,9 @@ function shareClass(id) {
   const zone = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" }).formatToParts(d).find((x) => x.type === "timeZoneName")?.value || "";
   const mins = Math.round((Date.parse(c.endAt) - d.getTime()) / 60000);
   const name = String(c.calendar || c.title || "Class").replace(/[_-]?\s*satya academy\s*$/i, "").replace(/_/g, " ").trim();
-  const text = [`📚 *Upcoming class – ${name}*`, `🗓 ${fmt({ weekday: "long", day: "numeric", month: "long" })}`, `⏰ ${fmt({ hour: "numeric", minute: "2-digit" })} ${zone} (${mins} min)`,
-    c.planNext ? `📘 Topic: ${c.planNext}` : "", `🖊 Class board: ${location.origin}/class-board?c=${c.id}`, c.meetUrl ? `🔗 Join: ${c.meetUrl}` : "", "", "See you in class! – Satya Academy"].filter((x, i, a) => x || a[i - 1]).join("\n");
-  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast("Copied. Paste it in the WhatsApp group."), () => prompt("Copy this:", text));
+  const text = [`Upcoming class: ${name}`, `${fmt({ weekday: "long", month: "long", day: "numeric" })} at ${fmt({ hour: "numeric", minute: "2-digit" })} ${zone} (${mins} min)`,
+    c.planNext ? `Topic: ${c.planNext}` : "", "Please log in and open the class a few minutes before it starts:", `${location.origin}/class/${c.id}`].filter(Boolean).join("\n");
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast("Copied. Paste it in WhatsApp or email."), () => prompt("Copy this:", text));
 }
 function studentTime(c) {
   const m = /\b(EST|EDT|ET|CST|CDT|CT|MST|MDT|MT|PST|PDT|PT|AKST|HST|GMT|BST|UK|AEST|AEDT|SGT|GST|IST)\b/.exec(String(c.title || "") + " " + String(c.calendar || ""));
@@ -148,10 +150,10 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/homework") ? "homework" : h.startsWith("#/worksheet") ? "worksheet" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; openChat($("#main"), { all: h === "#/chat/all" }); } else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "homework") viewHomework(); else if (nav === "worksheet") viewWorksheet(Number((h.match(/^#\/worksheet\/(\d+)/) || [])[1]) || 0); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; openChat($("#main"), { all: h === "#/chat/all" }); } else viewHome();
 }
 
 // ---------- My students ----------
@@ -265,7 +267,7 @@ async function viewEarnings(month) {
     <button class="btn secondary small" type="button" onclick="window.print()">Download statement (PDF)</button>`;
   $("#em").onchange = (e) => viewEarnings(e.target.value);
 }
-// ---------- Lesson plans: named plans for a course, used to start a student's plan ----------
+// ---------- Student LPs: named plans for a course, used to start a student's plan ----------
 async function openPlansHash(h) {
   const mp = h.match(/^#\/plans\/(new|import|\d+)$/);
   if (!mp) return viewPlans();
@@ -273,21 +275,22 @@ async function openPlansHash(h) {
   return viewPlans(mp[1] === "new" ? "new" : Number(mp[1]));
 }
 async function viewPlans(editId) {
-  // In the admin frame the plans list is the admin's own Lesson plans page.
+  // In the admin frame the plans list is the admin's own Student LPs page.
   if (!editId && S.t && S.t.isAdmin && new URLSearchParams(location.search).get("as") === "admin") { location.href = "/teacher#plans"; return; }
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
   try { S.tpl = await apiCached("/api/teach/plans"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
   const T = S.tpl, edit = editId === "new" ? { id: 0, courseId: (T.courses[0] || {}).id, name: "", units: [], extras: [], canEdit: true } : T.plans.find((x) => x.id === editId);
   if (!edit) {
-    $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Lesson plans</h1><span class="row" style="gap:.5rem">${S.t.isAdmin ? '<button class="btn secondary small" type="button" id="cp-imp">⬆ Import plan</button>' : ""}<button class="btn small" type="button" id="cp-new">＋ New plan</button></span></div>
+    $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Student LPs</h1><span class="row" style="gap:.5rem">${S.t.isAdmin ? '<button class="btn secondary small" type="button" id="cp-imp">⬆ Import plan</button>' : ""}<button class="btn secondary small" type="button" id="cp-build" title="Type your own course: units, lessons and estimated classes">🧱 Build my own course</button><button class="btn small" type="button" id="cp-new">＋ New plan</button></span></div>
       <p class="muted">Ready-made plans for a course (units in order, weeks for each). On a student's page you start from one and adjust it for the student.</p>
       ${T.plans.length ? T.courses.filter((c) => T.plans.some((x) => x.courseId === c.id)).map((c) => `<div class="card tc-list"><h2 style="margin-top:0">${esc(c.title)}</h2>
         ${T.plans.filter((x) => x.courseId === c.id).map((x) => { const wk = x.units.reduce((a, u) => a + u.weeks, 0) + x.extras.reduce((a, u) => a + u.weeks, 0);
-          return `<div class="row"><span style="flex:1"><strong>${esc(x.name)}</strong> <span class="muted">· ${x.units.length} units${x.extras.length ? ` + ${x.extras.length} topics` : ""} · ${wk} weeks (≈${Math.round(wk / 4.345)} months)${x.author ? " · " + esc(x.author) : ""}${x.usedBy ? ` · used by ${x.usedBy} student${x.usedBy > 1 ? "s" : ""}` : ""}</span>${x.deleteRequestedAt ? ' <span class="chip warn">Delete requested</span>' : ""}</span>
+          return `<div class="row"><span style="flex:1"><strong>${esc(x.name)}</strong> <span class="muted">· ${x.units.length} units${x.extras.length ? ` + ${x.extras.length} topics` : ""} · ${wk} weeks (≈${Math.round(wk / 4.345)} months)${x.units.some((u) => u.classes) ? ` · ${x.units.reduce((a, u) => a + (u.classes || 0), 0)} classes` : ""}${x.author ? " · " + esc(x.author) : ""}${x.usedBy ? ` · used by ${x.usedBy} student${x.usedBy > 1 ? "s" : ""}` : ""}</span>${x.deleteRequestedAt ? ' <span class="chip warn">Delete requested</span>' : ""}</span>
           <button class="btn secondary small" type="button" data-page="${x.id}" title="Open the plan page (logo, prerequisites, units, concepts). Share the link with parents.">📄 Plan page</button>
           <button class="btn secondary small" type="button" data-edit="${x.id}">${x.canEdit ? "Edit" : "View"}</button></div>`; }).join("")}</div>`).join("")
-        : '<div class="card empty"><h3>No lesson plans yet</h3><p>Make one for each way you teach a course, e.g. "AP Calc AB – 9 months" and "AP Calc AB – fast track".</p></div>'}`;
+        : '<div class="card empty"><h3>No learning plans yet</h3><p>Make one for each way you teach a course, e.g. "AP Calc AB – 9 months" and "AP Calc AB – fast track".</p></div>'}`;
     $("#cp-new").onclick = () => viewPlans("new");
+    $("#cp-build").onclick = () => viewCourseBuilder();
     if ($("#cp-imp")) $("#cp-imp").onclick = () => viewPlanImport(); // Import plan: admin only
     document.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => viewPlans(Number(b.dataset.edit)));
     document.querySelectorAll("[data-page]").forEach((b) => b.onclick = async () => { const w = window.open("", "_blank");
@@ -300,7 +303,7 @@ async function viewPlans(editId) {
     const c = T.courses.find((x) => x.id === P.courseId) || { units: [] }, title = (id) => (c.units.find((u) => u.id === id) || {}).title || "?";
     const unused = c.units.filter((u) => !P.units.some((x) => x.unitId === u.id));
     const wk = P.units.reduce((a, u) => a + u.weeks, 0) + P.extras.reduce((a, u) => a + u.weeks, 0);
-    $("#main").innerHTML = `<p><a href="#/plans" id="cp-back">← Lesson plans</a></p><h1 style="margin:.2rem 0">${P.id ? esc(P.name) : "New lesson plan"}</h1>
+    $("#main").innerHTML = `<p><a href="#/plans" id="cp-back">← Student LPs</a></p><h1 style="margin:.2rem 0">${P.id ? esc(P.name) : "New learning plan"}</h1>
       <form id="cp" class="card" novalidate><fieldset ${ro ? "disabled" : ""} style="border:0;padding:0;margin:0">
       <div style="display:flex;gap:1rem;flex-wrap:wrap"><label style="flex:1 1 220px">Name<input id="cp-name" maxlength="120" value="${esc(P.name)}" placeholder="e.g. AP Calc AB – 9 months"></label>
       <label>Course<select id="cp-course">${T.courses.map((x) => `<option value="${x.id}" ${x.id === P.courseId ? "selected" : ""}>${esc(x.title)}</option>`).join("")}</select></label></div>
@@ -338,7 +341,236 @@ async function viewPlans(editId) {
   };
   draw();
 }
-// ---------- Import a lesson plan from a CSV (e.g. made with ChatGPT): Unit, Weeks, Topic ----------
+// ---------- Build my own course (teachers): course, units, lessons and estimated classes, typed by hand ----------
+function viewCourseBuilder() {
+  const C = { title: "", grade: "", name: "", cpw: 2, units: [{ title: "", lessons: [{ title: "", classes: 1 }] }] };
+  const draw = () => {
+    const total = C.units.reduce((a, u) => a + u.lessons.reduce((b, l) => b + (Number(l.classes) || 0), 0), 0);
+    $("#main").innerHTML = `<p><a href="#/plans">← Student LPs</a></p><h1 style="margin:.2rem 0">Build my own course</h1>
+      <p class="muted">Type the units and lessons in teaching order, with about how many classes each lesson needs. The course and its learning plan are saved together; you can then use the plan on a student's page.</p>
+      <form id="cb" class="card" novalidate>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap"><label style="flex:2 1 240px">Course name<input id="cb-title" maxlength="120" value="${esc(C.title)}" placeholder="e.g. Grade 8 Math – Ontario"></label>
+          <label style="flex:1 1 120px">Grade<input id="cb-grade" maxlength="40" value="${esc(C.grade)}" placeholder="e.g. Grade 8"></label>
+          <label style="flex:1 1 120px">Classes per week<input id="cb-cpw" type="number" min="1" max="7" value="${C.cpw}"></label></div>
+        <label>Plan name <span class="muted">(optional)</span><input id="cb-name" maxlength="120" value="${esc(C.name)}" placeholder="e.g. Grade 8 Math – full year"></label>
+        ${C.units.map((u, i) => `<fieldset style="border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;margin:.8rem 0">
+          <legend style="font-weight:700;padding:0 .3rem">Unit ${i + 1}</legend>
+          <div class="row" style="gap:.5rem"><input data-ut="${i}" maxlength="200" value="${esc(u.title)}" placeholder="Unit name, e.g. Linear equations" style="flex:1">
+            <span class="muted" style="white-space:nowrap">${u.lessons.reduce((b, l) => b + (Number(l.classes) || 0), 0)} classes</span>
+            <button class="btn secondary small" type="button" data-urm="${i}" aria-label="Remove unit">×</button></div>
+          ${u.lessons.map((l, j) => `<div class="row" style="gap:.5rem;margin:.4rem 0 0 1rem"><span class="muted">${i + 1}.${j + 1}</span>
+            <input data-lt="${i}.${j}" maxlength="200" value="${esc(l.title)}" placeholder="Lesson name" style="flex:1">
+            <label style="display:flex;gap:.3rem;align-items:center;margin:0;font-weight:400">Classes<input data-lc="${i}.${j}" type="number" min="0" max="50" step="1" value="${l.classes}" style="width:70px"></label>
+            <button class="btn secondary small" type="button" data-lrm="${i}.${j}" aria-label="Remove lesson">×</button></div>`).join("")}
+          <button class="btn secondary small" type="button" data-ladd="${i}" style="margin:.5rem 0 0 1rem">＋ Lesson</button></fieldset>`).join("")}
+        <div class="row" style="gap:.5rem"><button class="btn secondary small" type="button" id="cb-uadd">＋ Unit</button>
+          <span class="muted">${total} classes in all · about ${Math.ceil(total / Math.max(1, C.cpw))} weeks at ${C.cpw} a week</span></div>
+        <div class="actions"><button class="btn" type="submit">Save course and plan</button><a class="btn secondary" href="#/plans">Cancel</a></div></form>`;
+    const keep = () => { C.title = $("#cb-title").value; C.grade = $("#cb-grade").value; C.name = $("#cb-name").value; C.cpw = Math.max(1, Number($("#cb-cpw").value) || 2);
+      document.querySelectorAll("[data-ut]").forEach((e) => { C.units[+e.dataset.ut].title = e.value; });
+      document.querySelectorAll("[data-lt]").forEach((e) => { const [i, j] = e.dataset.lt.split(".").map(Number); C.units[i].lessons[j].title = e.value; });
+      document.querySelectorAll("[data-lc]").forEach((e) => { const [i, j] = e.dataset.lc.split(".").map(Number); C.units[i].lessons[j].classes = Math.max(0, Number(e.value) || 0); }); };
+    $("#cb").addEventListener("change", (e) => { if (e.target.matches("[data-lc],#cb-cpw")) { keep(); draw(); } });
+    $("#cb-uadd").onclick = () => { keep(); C.units.push({ title: "", lessons: [{ title: "", classes: 1 }] }); draw(); };
+    document.querySelectorAll("[data-ladd]").forEach((b) => b.onclick = () => { keep(); C.units[+b.dataset.ladd].lessons.push({ title: "", classes: 1 }); draw(); });
+    document.querySelectorAll("[data-urm]").forEach((b) => b.onclick = () => { keep(); C.units.splice(+b.dataset.urm, 1); if (!C.units.length) C.units.push({ title: "", lessons: [] }); draw(); });
+    document.querySelectorAll("[data-lrm]").forEach((b) => b.onclick = () => { keep(); const [i, j] = b.dataset.lrm.split(".").map(Number); C.units[i].lessons.splice(j, 1); draw(); });
+    $("#cb").onsubmit = async (e) => { e.preventDefault(); keep();
+      const units = C.units.filter((u) => u.title.trim()).map((u) => { const ls = u.lessons.filter((l) => l.title.trim()), cls = ls.reduce((a, l) => a + (Number(l.classes) || 0), 0);
+        return { title: u.title.trim(), weeks: Math.max(1, Math.ceil(cls / C.cpw)), classes: cls, topics: ls.map((l) => ({ title: l.title.trim(), classes: Number(l.classes) || 0 })) }; });
+      if (!C.title.trim()) return toast("Give the course a name.", true);
+      if (!units.length) return toast("Add at least one unit with a name.", true);
+      try { await api("/api/teach/plans/import", { json: { manual: true, newCourse: { title: C.title.trim(), grade: C.grade.trim() }, name: (C.name || C.title).trim(), units } });
+        _apiCache.clear(); toast("Course and plan saved."); location.hash = "#/plans"; viewPlans(); }
+      catch (err) { toast(err.message, true); } };
+  };
+  draw();
+}
+// ---------- Homework for one or more students (from a class card, the Glimpse list or the Homework page) ----------
+async function hwDialog(ids, preset = {}) {
+  let d; try { d = await api("/api/teach/hw-students" + (ids && ids.length ? "?ids=" + ids.join(",") : "")); } catch (e) { return toast(e.message, true); }
+  const st = d.students; if (!st.length) return toast("No student found for this class.", true);
+  let dlg = document.getElementById("hwdlg"); if (dlg) dlg.remove();
+  dlg = document.createElement("dialog"); dlg.id = "hwdlg"; dlg.style.cssText = "width:min(560px,94vw);border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit";
+  const due = new Date(Date.now() + 7 * DAY).toISOString().slice(0, 10);
+  dlg.innerHTML = `<form method="dialog" id="hwf"><h3 style="margin-top:0">＋ Give homework</h3>
+    ${st.length > 1 ? `<fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700">Students</legend>${st.map((s) => `<label style="display:inline-flex;gap:.3rem;margin:.2rem .8rem .2rem 0;font-weight:400"><input type="checkbox" name="sid" value="${s.id}" style="width:auto" checked> ${esc(s.name)}</label>`).join("")}</fieldset>` : `<p style="margin:0"><b>${esc(st[0].name)}</b>${st[0].grade ? " · " + esc(st[0].grade) : ""}</p><input type="hidden" name="sid" value="${st[0].id}">`}
+    <label>Title<input name="title" maxlength="140" required value="${esc(preset.title || "")}" placeholder="e.g. Worksheet: Solving linear equations"></label>
+    <label>Instructions<textarea name="instructions" rows="3" maxlength="10000">${esc(preset.instructions || "")}</textarea></label>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap"><label>Due<input type="date" name="dueDate" value="${due}"></label><label>Marks out of<input type="number" name="maxScore" min="1" max="1000" value="${preset.maxScore || 10}" style="width:100px"></label></div>
+    <label>File <span class="muted">(optional PDF or image)</span><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
+    <p class="muted" style="font-size:.85rem;margin:.3rem 0">It goes on each student's Homework page with a notification. ${preset.worksheet ? "" : '<a href="#/worksheet" id="hw-ws">Make a worksheet with AI →</a>'}</p>
+    <div class="actions"><button class="btn" type="submit">Give homework</button><button class="btn secondary" type="button" data-x>Cancel</button></div></form>`;
+  document.body.appendChild(dlg); dlg.showModal();
+  dlg.querySelector("[data-x]").onclick = () => dlg.close();
+  if (dlg.querySelector("#hw-ws")) dlg.querySelector("#hw-ws").onclick = () => dlg.close();
+  dlg.querySelector("form").onsubmit = async (e) => {
+    e.preventDefault(); const f = new FormData(e.target), chosen = f.getAll("sid").map(Number), b = e.target.querySelector("[type=submit]");
+    if (!chosen.length) return toast("Choose at least one student.", true);
+    b.disabled = true; let ok = 0;
+    for (const sid of chosen) {
+      const s = st.find((x) => x.id === sid), c = s && s.courses[0];
+      if (!c) { toast(`${s ? s.name : "A student"} is not enrolled in a course yet, so homework can't be added.`, true); continue; }
+      const fd = new FormData(); ["title", "instructions", "dueDate", "maxScore"].forEach((k) => fd.set(k, f.get(k) || "")); fd.set("courseId", c.id);
+      const file = f.get("file"); if (file && file.size) fd.set("file", file);
+      try { await api(`/api/teach/students/${sid}/homework`, { form: fd }); ok++; } catch (err) { toast(`${s.name}: ${err.message}`, true); }
+    }
+    b.disabled = false; if (ok) { toast(`Homework given to ${ok} student${ok > 1 ? "s" : ""}.`); dlg.close(); }
+  };
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-hw]"); if (!b) return; e.preventDefault(); hwDialog(b.dataset.hw.split(",").map(Number).filter(Boolean)); });
+// ---------- Homework page: give homework, and the AI worksheet generator ----------
+async function viewHomework() {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  let d, w; try { [d, w] = await Promise.all([api("/api/teach/hw-students"), api("/api/teach/worksheets")]); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Homework</h1><a class="btn" href="#/worksheet">✨ AI worksheet generator</a></div>
+    <div class="card tc-list"><h2 style="margin-top:0">Give homework</h2>${d.students.length ? d.students.map((s) => `<div class="row"><span style="flex:1"><strong>${esc(s.name)}</strong>${s.grade ? ` <span class="muted">· ${esc(s.grade)}</span>` : ""}${s.courses.length ? ` <span class="muted">· ${s.courses.map((c) => esc(c.title)).join(", ")}</span>` : ' <span class="chip warn">No course</span>'}</span>
+      <button class="btn small" type="button" data-hw="${s.id}">＋ Homework</button></div>`).join("") : '<p class="muted" style="margin:0">No students linked to your classes yet.</p>'}</div>
+    <div class="card tc-list"><h2 style="margin-top:0">My worksheets</h2>${w.worksheets.length ? w.worksheets.map((x) => `<div class="row"><span style="flex:1"><strong>${esc(x.meta.lesson || x.meta.unit || "Worksheet")}</strong> <span class="muted">· ${esc(x.meta.studentName || "")} · ${x.n} questions · ${esc(String(x.updatedAt).slice(0, 10))}</span></span>
+      <a class="btn secondary small" href="/worksheet?t=${x.token}&key=1" target="_blank" rel="noopener">Open ↗</a><a class="btn secondary small" href="#/worksheet/${x.id}">Edit</a></div>`).join("") : '<p class="muted" style="margin:0">None yet. Make one with the AI worksheet generator.</p>'}</div>`;
+}
+function wsPrompt(m) {
+  return `You are an experienced math teacher at Satya Academy. Write a homework worksheet.
+
+Subject: ${m.subject}
+Unit: ${m.unit}
+Lesson: ${m.lesson}
+Student grade: ${m.grade || "not given"}
+Difficulty: ${m.difficulty}
+Number of questions: ${m.count}
+
+Rules:
+- Write exactly ${m.count} questions on this lesson only, numbered 1., 2., 3., … Start a little easier and build up, all at ${m.difficulty.toLowerCase()} level for this grade.
+- Write all maths in LaTeX between dollar signs, for example $x^2 + 3x - 4 = 0$ or $\\frac{3}{4}$.
+- Text only: no tables, images, diagrams or graphs. No hints or answers under the questions.
+- After the last question write one line that says exactly: ANSWER KEY
+- Then give the answer to every question, numbered the same way: the final answer, plus one short line of working where it helps.
+- Nothing before the first question and nothing after the last answer.
+- IMPORTANT: put your whole reply inside ONE plain-text code block (start with three backticks and the word text), so the LaTeX copies exactly. Then I copy it with the code block's Copy button.
+
+Format:
+1. (question)
+2. (question)
+ANSWER KEY
+1. (answer)
+2. (answer)`;
+}
+// KaTeX, loaded only when the worksheet preview needs it.
+let katexReady = null;
+function mathIn(el) {
+  const go = () => window.renderMathInElement && renderMathInElement(el, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }, { left: "$", right: "$", display: false }], throwOnError: false });
+  if (window.renderMathInElement) return go();
+  katexReady ||= new Promise((ok) => { const base = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/", css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "katex.min.css"; document.head.appendChild(css);
+    const a = document.createElement("script"); a.src = base + "katex.min.js"; a.onload = () => { const b = document.createElement("script"); b.src = base + "contrib/auto-render.min.js"; b.onload = ok; document.head.appendChild(b); }; document.head.appendChild(a); });
+  katexReady.then(() => document.querySelectorAll(".ws-pv").forEach((x) => renderMathInElement(x, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "\\(", right: "\\)", display: false }, { left: "$", right: "$", display: false }], throwOnError: false })));
+}
+// Plain maths typed without $ … $ (e.g. "x = 4", "4 × 3 / 2 = 6", "180° - 72° = 108°") becomes LaTeX between $ signs,
+// so it prints as real maths. Text that already has $ … $ is left as it is.
+function autoMath(t) {
+  t = String(t || ""); if (t.includes("$") || /\\\(|\\\[/.test(t)) return t;
+  const isOp = (x) => /^[=+\-−×÷*/^<>≤≥·]$/.test(x), isVal = (x) => /^(\d+(\.\d+)?|[A-Z]{1,3}|[a-z]|°)$/.test(x), tex = (s) => s.replace(/×/g, "\\times ").replace(/÷/g, "\\div ").replace(/−/g, "-").replace(/·/g, "\\cdot ").replace(/≤/g, "\\le ").replace(/≥/g, "\\ge ").replace(/°/g, "^\\circ").replace(/\*/g, "\\cdot ").replace(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/g, "\\frac{$1}{$2}");
+  return t.split("\n").map((line) => {
+    const tok = line.match(/[A-Za-z]+|\d+(?:\.\d+)?|\s+|./g) || [], out = []; let run = [];
+    const flush = () => {
+      while (run.length && /^\s+$|^\($/.test(run[run.length - 1]) && run[run.length - 1] !== "(") run.pop();
+      let lead = ""; while (run.length && /^\s+$/.test(run[0])) lead += run.shift();
+      const s = run.join(""), ops = run.filter(isOp).length, vals = run.filter(isVal).length;
+      const open = (s.match(/\(/g) || []).length, close = (s.match(/\)/g) || []).length;
+      out.push(lead + (ops && vals >= 2 && open === close ? "$" + tex(s.trim()) + "$" : s)); run = [];
+    };
+    for (const x of tok) { if (isOp(x) || isVal(x) || /^\s+$/.test(x) || x === "(" || x === ")") run.push(x); else { const tail = []; while (run.length && /^\s+$/.test(run[run.length - 1])) tail.unshift(run.pop()); flush(); out.push(tail.join(""), x); } }
+    flush(); return out.join("");
+  }).join("\n");
+}
+// Two or more lines in a row that are each one equation (working steps) are shown as one block lined up at the "=" signs.
+function alignEq(t) {
+  const lines = String(t || "").split("\n"), out = []; let grp = [];
+  const one = (l) => { const m = l.match(/^\s*\$([^$]+)\$\s*([A-Za-z]{0,4})?\s*([.,;]?)\s*$/); return m && m[1].includes("=") ? m : null; };
+  const flush = () => {
+    if (grp.length >= 2) out.push("$$\\begin{aligned}" + grp.map((m) => { const i = m[1].indexOf("="); return m[1].slice(0, i).trim() + " &= " + m[1].slice(i + 1).trim() + (m[2] || m[3] ? "\\text{" + (m[2] ? " " + m[2] : "") + (m[3] || "") + "}" : ""); }).join(" \\\\ ") + "\\end{aligned}$$");
+    else grp.forEach((m) => out.push(m.input));
+    grp = [];
+  };
+  for (const l of lines) { const m = one(l); if (m) grp.push(m); else { flush(); out.push(l); } }
+  flush(); return out.join("\n");
+}
+function wsParse(t) {
+  t = String(t || "").replace(/```[a-z]*\n?/gi, "").replace(/\*\*/g, "").replace(/\r/g, "")
+    .replace(/^(\s*\d{1,2})\\([.)])/gm, "$1$2").replace(/\\([*_#>\-+!|`])/g, "$1"); // markdown escapes from a copied chat reply, e.g. "7\." -> "7."
+  const parts = t.split(/^\s*#*\s*answer\s*key\s*:?\s*$/im), take = (s) => { const out = []; let cur = null;
+    for (const line of String(s || "").split("\n")) { const m = line.match(/^\s*(?:Q(?:uestion)?\s*)?(\d{1,2})\s*[.):]\s*(.*)$/i);
+      if (m) { cur = { n: Number(m[1]), t: m[2].trim() }; out.push(cur); } else if (cur && line.trim() && !/^\s*#*\s*questions?\s*:?\s*$/i.test(line)) cur.t += "\n" + line.trim(); }
+    return out; };
+  const qs = take(parts[0]), as = take(parts[1]);
+  return qs.map((q) => ({ q: autoMath(q.t), a: autoMath((as.find((a) => a.n === q.n) || {}).t || "") }));
+}
+async function viewWorksheet(id) {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  let d, tpl, w = null;
+  try { [d, tpl, w] = await Promise.all([api("/api/teach/hw-students"), apiCached("/api/teach/plans"), id ? api("/api/teach/worksheets/" + id) : null]); }
+  catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  const W = { id: w ? w.id : 0, token: w ? w.token : "", studentId: w ? w.studentId : null, meta: Object.assign({ subject: "", unit: "", lesson: "", difficulty: "Medium", count: 10, studentName: "", grade: "" }, w ? w.meta : {}), items: w ? w.items : [] };
+  const units = (tpl.courses.find((c) => c.title === W.meta.subject) || { units: [] }).units;
+  const draw = () => {
+    const m = W.meta;
+    $("#main").innerHTML = `<p><a href="#/homework">← Homework</a></p><h1 style="margin:.2rem 0">✨ AI worksheet generator</h1>
+      <p class="muted">1. Fill in the details · 2. Copy the prompt into ChatGPT · 3. Copy ChatGPT's reply (its Copy button) and paste it below · 4. Check the key, save, print or give as homework.</p>
+      <div class="card"><h2 style="margin-top:0">1. Details</h2>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap">
+          <label style="flex:1 1 200px">Student<select id="ws-st"><option value="">— none (blank name) —</option>${d.students.map((s) => `<option value="${s.id}" ${s.id === W.studentId ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>
+          <label style="flex:1 1 160px">Name on sheet<input id="ws-name" maxlength="80" value="${esc(m.studentName)}"></label>
+          <label style="flex:0 1 120px">Grade<input id="ws-grade" maxlength="40" value="${esc(m.grade)}"></label></div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap">
+          <label style="flex:1 1 200px">Subject<input id="ws-subject" list="ws-subjects" maxlength="120" value="${esc(m.subject)}" placeholder="e.g. AP Precalculus"></label>
+          <label style="flex:1 1 200px">Unit<input id="ws-unit" list="ws-units" maxlength="200" value="${esc(m.unit)}"></label>
+          <label style="flex:1 1 200px">Lesson<input id="ws-lesson" maxlength="200" value="${esc(m.lesson)}"></label></div>
+        <datalist id="ws-subjects">${tpl.courses.map((c) => `<option value="${esc(c.title)}">`).join("")}</datalist><datalist id="ws-units">${units.map((u) => `<option value="${esc(u.title)}">`).join("")}</datalist>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:end"><label>Difficulty<select id="ws-diff">${["Easy", "Medium", "Hard"].map((x) => `<option ${x === m.difficulty ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+          <label>Questions<input id="ws-count" type="number" min="1" max="40" value="${m.count}" style="width:90px"></label>
+          <button class="btn" type="button" id="ws-make">2. Make ChatGPT prompt</button></div>
+        <div id="ws-pbox" hidden><textarea id="ws-prompt" rows="8" readonly style="margin-top:.8rem;font-size:.85rem"></textarea>
+          <div class="actions"><button class="btn small" type="button" id="ws-copy">📋 Copy prompt</button><a class="btn secondary small" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ↗</a></div></div></div>
+      <div class="card"><h2 style="margin-top:0">3. Paste ChatGPT's reply</h2>
+        <textarea id="ws-paste" rows="6" placeholder="Paste the whole reply here (questions, then ANSWER KEY, then the answers)"></textarea>
+        <div class="actions"><button class="btn secondary small" type="button" id="ws-read">Read questions</button></div></div>
+      <div class="card"><h2 style="margin-top:0">4. Check the questions and the key (${W.items.length})</h2>
+        ${W.items.length ? `<p class="muted" style="margin:0 0 .4rem">Left: the text (maths between $ … $). Right: how it prints. Fix anything that looks wrong on the left.
+          <button class="btn secondary small" type="button" id="ws-pv">${W.noPreview ? "Show preview" : "Hide preview"}</button></p>` + W.items.map((x, i) => `<div style="border-top:1px solid var(--line);padding:.6rem 0"><div class="row" style="gap:.5rem;align-items:start"><b>${i + 1}.</b>
+          <div style="flex:1;display:grid;grid-template-columns:${W.noPreview ? "1fr" : "repeat(auto-fit,minmax(260px,1fr))"};gap:.6rem">
+          <div><textarea data-q="${i}" rows="3" maxlength="3000">${esc(x.q)}</textarea>
+          <label style="margin:.3rem 0 0;font-weight:600">Answer<textarea data-a="${i}" rows="2" maxlength="2000">${esc(x.a)}</textarea></label></div>
+          ${W.noPreview ? "" : `<div class="ws-pv" data-pv="${i}" style="background:#fff;color:#14213d;border-radius:10px;padding:.6rem .8rem;font-size:.95rem;min-height:3rem"></div>`}</div>
+          <button class="btn secondary small" type="button" data-qrm="${i}" aria-label="Remove question">×</button></div></div>`).join("")
+          : '<p class="muted" style="margin:0">The questions appear here after you paste and press Read questions. You can fix any wrong answer before saving.</p>'}
+        ${W.items.length ? `<div class="actions"><button class="btn" type="button" id="ws-save">Save worksheet</button>
+          ${W.token ? `<a class="btn secondary" href="/worksheet?t=${W.token}&key=1" target="_blank" rel="noopener">Preview with key ↗</a><a class="btn secondary" href="/worksheet?t=${W.token}" target="_blank" rel="noopener">Student copy ↗</a><button class="btn secondary" type="button" id="ws-hw">＋ Give as homework</button>` : ""}</div>` : ""}</div>`;
+    const keep = () => { Object.assign(W.meta, { studentName: $("#ws-name").value, grade: $("#ws-grade").value, subject: $("#ws-subject").value, unit: $("#ws-unit").value, lesson: $("#ws-lesson").value,
+      difficulty: $("#ws-diff").value, count: Math.max(1, Math.min(40, Number($("#ws-count").value) || 10)) }); W.studentId = Number($("#ws-st").value) || null;
+      document.querySelectorAll("[data-q]").forEach((e) => { W.items[+e.dataset.q].q = e.value; }); document.querySelectorAll("[data-a]").forEach((e) => { W.items[+e.dataset.a].a = e.value; }); };
+    $("#ws-st").onchange = () => { const s = d.students.find((x) => x.id === Number($("#ws-st").value)); keep();
+      if (s) { W.meta.studentName = s.name; if (s.grade) W.meta.grade = s.grade; if (!W.meta.subject && s.courses[0]) W.meta.subject = s.courses[0].title; } draw(); };
+    $("#ws-subject").onchange = () => { keep(); const c = tpl.courses.find((x) => x.title === W.meta.subject); $("#ws-units").innerHTML = (c ? c.units : []).map((u) => `<option value="${esc(u.title)}">`).join(""); };
+    $("#ws-make").onclick = () => { keep(); const m = W.meta; if (!m.subject || !m.lesson) return toast("Fill in at least the subject and the lesson.", true);
+      $("#ws-prompt").value = wsPrompt(m); $("#ws-pbox").hidden = false; };
+    $("#ws-copy").onclick = async () => { try { await navigator.clipboard.writeText($("#ws-prompt").value); toast("Prompt copied. Paste it into ChatGPT."); } catch (e) { $("#ws-prompt").select(); toast("Press Ctrl+C to copy.", true); } };
+    $("#ws-read").onclick = () => { keep(); const items = wsParse($("#ws-paste").value);
+      if (!items.length) return toast('No numbered questions found. Paste ChatGPT\'s whole reply (1., 2., … then "ANSWER KEY").', true);
+      W.items = items; draw(); toast(`${items.length} questions read${items.some((x) => !x.a) ? " — some have no answer, please fill them in" : ""}.`); };
+    document.querySelectorAll("[data-qrm]").forEach((b) => b.onclick = () => { keep(); W.items.splice(+b.dataset.qrm, 1); draw(); });
+    if ($("#ws-pv")) $("#ws-pv").onclick = () => { keep(); W.noPreview = !W.noPreview; draw(); };
+    const pv = (i) => { const box = document.querySelector(`[data-pv="${i}"]`); if (!box) return; const x = W.items[i];
+      box.innerHTML = `<div>${esc(alignEq(autoMath(x.q))).replace(/\n/g, "<br>")}</div><div style="margin-top:.4rem;padding-top:.4rem;border-top:1px dashed #cfd6e4"><b style="color:#0f2a5c">Answer:</b> ${esc(alignEq(autoMath(x.a)) || "—").replace(/\n/g, "<br>")}</div>`; mathIn(box); };
+    W.items.forEach((_, i) => pv(i));
+    document.querySelectorAll("[data-q],[data-a]").forEach((e) => e.addEventListener("input", () => { const i = +(e.dataset.q ?? e.dataset.a); if (e.dataset.q != null) W.items[i].q = e.value; else W.items[i].a = e.value; pv(i); }));
+    if ($("#ws-save")) $("#ws-save").onclick = async () => { keep();
+      try { const r = await api("/api/teach/worksheets", { json: { id: W.id, studentId: W.studentId, meta: W.meta, items: W.items } }); W.id = r.id; W.token = r.token; toast("Worksheet saved."); draw(); }
+      catch (err) { toast(err.message, true); } };
+    if ($("#ws-hw")) $("#ws-hw").onclick = () => { keep(); hwDialog(W.studentId ? [W.studentId] : [], { worksheet: true, title: "Worksheet: " + (W.meta.lesson || W.meta.unit), maxScore: W.items.length,
+      instructions: `Open the worksheet, print it or write on paper, show your working, then upload a photo or PDF of your answers.\n${location.origin}/worksheet?t=${W.token}` }); };
+  };
+  draw();
+}
+// ---------- Import a learning plan from a CSV (e.g. made with ChatGPT): Unit, Weeks, Topic ----------
 function planCsv(textIn) {
   const s = textIn.replace(/^\uFEFF/, ""), rows = []; let row = [], cell = "", q = false;
   for (let i = 0; i < s.length; i++) { const ch = s[i];
@@ -370,7 +602,7 @@ function planCsv(textIn) {
 }
 async function viewPlanImport() {
   const T = S.tpl, I = { units: null, info: null };
-  const prompt = (course) => `Make a complete lesson plan for "${course || "COURSE NAME"}" for Satya Academy, aligned to the standard US curriculum (and AP where it fits), as a CSV file with exactly these 4 columns: Unit,Weeks,Tag,Topic
+  const prompt = (course) => `Make a complete learning plan for "${course || "COURSE NAME"}" for Satya Academy, aligned to the standard US curriculum (and AP where it fits), as a CSV file with exactly these 4 columns: Unit,Weeks,Tag,Topic
 Part 1 — plan details: rows where Unit starts with @ (leave Weeks and Tag empty, the value goes in Topic):
 @Subtitle (e.g. Satya Academy – College Mathematics), @Target students, @Duration, @Course type, @Prerequisites, @Alignment, @About (2–3 sentences)
 @Concept — one row per key idea: Title | LaTeX formula without $ signs | one-sentence explanation
@@ -392,7 +624,7 @@ Give me only the CSV as a downloadable .csv file.`;
     const c = $("#pi-course") ? $("#pi-course").value : String((T.courses[0] || {}).id || "");
     const cTitle = c === "new" ? ($("#pi-ntitle") || {}).value : (T.courses.find((x) => String(x.id) === c) || {}).title;
     const nUnits = I.units ? I.units.length : 0, nTopics = I.units ? I.units.reduce((a, u) => a + u.topics.length, 0) : 0, wk = I.units ? I.units.reduce((a, u) => a + u.weeks, 0) : 0;
-    $("#main").innerHTML = `<p><a href="#/plans" id="pi-back">← Lesson plans</a></p><h1 style="margin:.2rem 0">Import a lesson plan</h1>
+    $("#main").innerHTML = `<p><a href="#/plans" id="pi-back">← Student LPs</a></p><h1 style="margin:.2rem 0">Import a learning plan</h1>
       <div class="card"><ol style="margin:0;padding-left:1.2rem;line-height:1.7"><li>Choose the course, copy the ChatGPT prompt and ask ChatGPT for the CSV (or make it in Excel/Sheets).</li>
         <li>Columns: <strong>Unit, Weeks, Tag, Topic</strong> — one row per topic, plus <strong>@</strong> rows for the plan details (target students, prerequisites, key concepts, books). Save as <strong>CSV UTF-8</strong>.</li>
         <li>Choose the file and press <strong>Check file</strong>. Nothing is saved until you press <strong>Save plan</strong>.</li></ol>
@@ -486,7 +718,7 @@ function bindReport(d, id) {
     draw(from, to);
   };
 }
-// ---------- Lesson plan and areas to focus (student page) ----------
+// ---------- Learning plan and areas to focus (student page) ----------
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const addMonths = (m, n) => { const [y, mo] = m.split("-").map(Number), d = new Date(Date.UTC(y, mo - 1 + n, 1)); return d.toISOString().slice(0, 7); };
 const monthName = (m) => (m ? new Date(m + "-01T00:00").toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "");
@@ -496,12 +728,24 @@ function focusBox(d) {
   return `<div class="card tc-list">${d.focus.map((f) => `<div class="row"><span style="flex:1"><strong>${esc(f.title)}</strong> <span class="muted">· ${esc(f.course)}</span></span><span class="chip ${f.right / f.n < 0.5 ? "bad" : "warn"}">${f.right}/${f.n} right · ${pct(f.right, f.n)}</span></div>`).join("")}
     ${low.map((h) => `<div class="row"><span style="flex:1"><strong>${esc(h.title)}</strong> <span class="muted">· homework</span></span><span class="chip bad">${h.score}/${h.maxScore}</span></div>`).join("")}</div>`;
 }
-async function drawPlans(d, id) {
+// Only the learning plans assigned to the student are shown (not every enrolled course). "Assign a learning plan" adds one;
+// each plan can be edited or removed, and "Delete all plans" clears them so fresh ones can be assigned.
+async function drawPlans(d, id, adding = []) {
   if (!S.tpl) { try { S.tpl = await apiCached("/api/teach/plans"); } catch (e) { S.tpl = { plans: [], courses: [] }; } }
   const covered = new Set(d.classes.flatMap((c) => (c.log && c.log.skillIds) || []));
   const box = $("#plans"); if (!box || !d.enrolled.length) return;
-  box.innerHTML = d.enrolled.map((c) => `<form class="card" data-course="${c.id}" novalidate></form>`).join("");
-  d.enrolled.forEach((c) => {
+  const shown = d.enrolled.filter((c) => d.plans.some((p) => p.courseId === c.id) || adding.includes(c.id)), free = d.enrolled.filter((c) => !shown.includes(c));
+  box.innerHTML = `<div class="card" style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;padding:.7rem 1rem">
+      ${free.length ? `<label style="margin:0">Assign a learning plan for<select id="pl-course">${free.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select></label><button class="btn small" type="button" id="pl-add">＋ Assign</button>` : '<span class="muted">Every course of this student has a plan.</span>'}
+      ${d.plans.length ? `<button class="btn secondary small" type="button" id="pl-delall" style="margin-left:auto">🗑 Delete all plans (${d.plans.length})</button>` : ""}</div>
+    ${shown.length ? "" : '<p class="muted">No learning plan assigned yet. Glimpse and Assign show topics only from assigned plans.</p>'}`
+    + shown.map((c) => `<form class="card" data-course="${c.id}" novalidate></form>`).join("");
+  if ($("#pl-add")) $("#pl-add").onclick = () => drawPlans(d, id, adding.concat(Number($("#pl-course").value)));
+  if ($("#pl-delall")) $("#pl-delall").onclick = async () => {
+    if (!confirm(`Delete all ${d.plans.length} learning plan(s) of this student? Their progress ticks are deleted. You can then assign fresh plans.`)) return;
+    try { for (const p of d.plans) await api(`/api/teach/students/${id}/plan?courseId=${p.courseId}`, { method: "DELETE" }); toast("All plans deleted."); viewStudent(id); }
+    catch (err) { toast(err.message, true); viewStudent(id); } };
+  shown.forEach((c) => {
     const form = box.querySelector(`form[data-course="${c.id}"]`), units = d.units.filter((u) => u.courseId === c.id);
     const saved = d.plans.find((p) => p.courseId === c.id);
     let plan = saved ? { units: saved.units.filter((x) => units.some((u) => u.id === x.unitId)).concat(units.filter((u) => !saved.units.some((x) => x.unitId === u.id)).map((u) => ({ unitId: u.id, include: false, month: "", done: false }))), extras: saved.extras.slice() } : null;
@@ -511,10 +755,11 @@ async function drawPlans(d, id) {
       if (m === now) return '<span class="chip warn">This month</span>';
       return cov ? '<span class="chip">Started</span>' : '<span class="chip">Planned</span>'; };
     const draw = () => {
-      if (!plan) { form.innerHTML = `<h3 style="margin-top:0">${esc(c.title)}</h3><p class="muted">No plan for this student yet.</p>
+      if (!plan) { form.innerHTML = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(c.title)}</h3><button class="btn secondary small" type="button" data-cancel>Cancel</button></div><p class="muted">Choose how to start this plan.</p>
         <div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:end"><label>Start from a plan<select data-tpl><option value="all">All units, one per month</option>
           ${(S.tpl ? S.tpl.plans.filter((x) => x.courseId === c.id) : []).map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}<option value="empty">Empty (own topics only)</option></select></label>
           <label>From<input type="month" data-from value="${thisMonth()}"></label><button class="btn small" type="button" data-start>Start</button></div>`;
+        form.querySelector("[data-cancel]").onclick = () => drawPlans(d, id, adding.filter((x) => x !== c.id));
         form.querySelector("[data-start]").onclick = () => {
           const v = form.querySelector("[data-tpl]").value, m0 = form.querySelector("[data-from]").value || thisMonth();
           if (v === "all" || v === "empty") plan = { units: units.map((u, i) => ({ unitId: u.id, include: v === "all", month: v === "all" ? addMonths(m0, i) : "", done: false })), extras: [] };
@@ -532,13 +777,13 @@ async function drawPlans(d, id) {
           <td><input type="month" data-x="${i}" data-f="month" value="${x.month}" style="width:150px"></td><td><input type="checkbox" data-x="${i}" data-f="done" ${x.done ? "checked" : ""} aria-label="Done"></td>
           <td>${status(x, 0, 0)} <button class="btn secondary small" type="button" data-rm="${i}" aria-label="Remove">×</button></td></tr>`).join("");
       form.innerHTML = `<h3 style="margin-top:0">${esc(c.title)}</h3><div class="tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Use</th><th>Unit / topic</th><th>Covered in class</th><th>Target month</th><th>Done</th><th>Status</th></tr></thead><tbody>${rows}${ex}</tbody></table></div>
-        <div class="actions"><button class="btn secondary small" type="button" data-add>＋ Add a topic (e.g. school homework, revision)</button><button class="btn small" type="submit">Save plan</button>${S.t.isAdmin ? '<button class="btn secondary small" type="button" data-delplan style="margin-left:auto">Remove this plan</button>' : ""}</div>`;
+        <div class="actions"><button class="btn secondary small" type="button" data-add>＋ Add a topic (e.g. school homework, revision)</button><button class="btn small" type="submit">Save plan</button><button class="btn secondary small" type="button" data-delplan style="margin-left:auto" title="Delete this plan so you can assign a fresh one">Remove this plan</button></div>`;
       form.querySelectorAll("[data-i]").forEach((el) => el.onchange = () => { const u = plan.units[+el.dataset.i]; u[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value; draw(); });
       form.querySelectorAll("[data-x]").forEach((el) => el.onchange = () => { const x = plan.extras[+el.dataset.x]; x[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value; if (el.dataset.f !== "title") draw(); });
       form.querySelectorAll("[data-rm]").forEach((el) => el.onclick = () => { plan.extras.splice(+el.dataset.rm, 1); draw(); });
       const del = form.querySelector("[data-delplan]");
       if (del) del.onclick = async () => {
-        if (!confirm(`Remove the ${c.title} lesson plan from this student? Its progress ticks are deleted. You can then assign a new plan.`)) return;
+        if (!confirm(`Remove the ${c.title} learning plan from this student? Its progress ticks are deleted. You can then assign a new plan.`)) return;
         try { await api(`/api/teach/students/${id}/plan?courseId=${c.id}`, { method: "DELETE" }); toast("Plan removed."); viewStudent(id); } catch (err) { toast(err.message, true); } };
       form.querySelector("[data-add]").onclick = () => { plan.extras.push({ title: "", month: thisMonth(), done: false }); draw(); form.querySelector(`[data-x="${plan.extras.length - 1}"][data-f="title"]`).focus(); };
     };
@@ -576,13 +821,13 @@ async function viewStudent(id) {
       ${g.parentNote ? `<dt>Agreed with parents</dt><dd class="pre">${esc(g.parentNote)}</dd>` : ""}
       <dt>Parents</dt><dd>${g.parentsConfirmedAt ? `<span class="chip ok">Confirmed</span> ${esc(g.parentsConfirmedBy)} <span class="muted">· ${esc(g.parentsConfirmedAt)} UTC</span>` : '<span class="chip warn">Not confirmed yet</span>'}</dd></dl>
       <div class="actions"><button class="btn secondary small" type="button" id="g-edit">Edit goal</button></div></div>`
-    : `<div class="card sp-goal empty"><h2 style="margin-top:0">🎯 No primary goal yet</h2><p>Choose one lesson plan after talking with the parents. The teacher and the student both work on it.</p><button class="btn" type="button" id="g-edit">Set the primary goal</button></div>`;
+    : `<div class="card sp-goal empty"><h2 style="margin-top:0">🎯 No primary goal yet</h2><p>Choose one learning plan after talking with the parents. The teacher and the student both work on it.</p><button class="btn" type="button" id="g-edit">Set the primary goal</button></div>`;
   const opt = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}" ${k === v ? "selected" : ""}>${esc(t)}</option>`).join("");
   const planOpts = S.tpl.courses.map((c) => `<optgroup label="${esc(c.title)}">${S.tpl.plans.filter((p) => p.courseId === c.id).map((p) => `<option value="p:${c.id}:${p.id}" ${g && g.planId === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
     <option value="n:${c.id}">＋ New plan: all units of ${esc(c.title)}</option></optgroup>`).join("");
-  const goalForm = `<form id="g-form" class="card" hidden novalidate><h2 style="margin-top:0">Primary goal: one lesson plan</h2>
-    <label>Lesson plan<select name="plan" required><option value="">Choose…</option>${planOpts}</select></label>
-    <label id="g-newname" hidden>New plan name <span class="muted">(saved to the shared lesson plans)</span><input name="newPlanName" maxlength="160"></label>
+  const goalForm = `<form id="g-form" class="card" hidden novalidate><h2 style="margin-top:0">Primary goal: one learning plan</h2>
+    <label>Learning plan<select name="plan" required><option value="">Choose…</option>${planOpts}</select></label>
+    <label id="g-newname" hidden>New plan name <span class="muted">(saved to the shared learning plans)</span><input name="newPlanName" maxlength="160"></label>
     <label>Target date to finish<input type="date" name="targetDate" required value="${esc((g && g.targetDate) || "")}"></label>
     <label>Curriculum alignment<input name="curriculum" list="g-curr" value="${esc((g && g.curriculum) || "Common Core (US)")}"></label><datalist id="g-curr">${CURRICULA.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
     <p class="hint" style="margin:-.4rem 0 .6rem">Student doesn't know their curriculum? Ask their grade and school below and keep Common Core (US), or the course the student and parents asked for.</p>
@@ -627,7 +872,7 @@ async function viewStudent(id) {
     <div class="sectionhead"><h2>PTM progress report</h2><button class="btn small" type="button" id="rp-new">＋ Create report</button></div>
     <div class="card" id="rp-box">${d.reports.length ? `<div class="tc-list">${d.reports.map((r) => `<div class="row"><span style="flex:1">${esc(r.fromDate)} → ${esc(r.toDate)} <span class="muted">· made ${dt(r.createdAt.replace(" ", "T") + "Z")}</span></span>
       <a class="btn secondary small" href="/report?t=${r.token}" target="_blank" rel="noopener">Open ↗</a><button class="btn secondary small" type="button" data-copy="${r.token}">Copy link</button></div>`).join("")}</div>` : '<p class="muted" style="margin:0">No reports yet. Make one before each PTM and send the link to the parents.</p>'}</div>
-    <div class="sectionhead"><h2>Lesson plan</h2></div><div id="plans">${d.enrolled.length ? "" : '<div class="card"><p class="muted" style="margin:0">Add the student to a course first (admin dashboard → Courses).</p></div>'}</div>
+    <div class="sectionhead"><h2>Learning plan</h2></div><div id="plans">${d.enrolled.length ? "" : '<div class="card"><p class="muted" style="margin:0">Add the student to a course first (admin dashboard → Courses).</p></div>'}</div>
     <div class="sectionhead"><h2>Areas to focus</h2></div>${focusBox(d)}
     <div class="sectionhead"><h2>Tests</h2></div>${table(["Date", "Test", "Score"], tests.map((x) => `<tr><td>${x.when ? dt(x.when) : ""}</td><td>${esc(x.name)}</td><td>${x.score}${x.max != null ? " / " + x.max + " · " + pct(x.score, x.max) : ""}</td></tr>`), "No test scores yet. Add them in a glimpse (kind: Test) or give a mid-term from the Quiz builder.")}
     <div class="sectionhead"><h2>PTM discussions</h2></div>${ptms.length ? ptms.map((c) => `<div class="card"><strong>${dt(c.startAt)}</strong><p class="pre" style="margin:.4rem 0 0">${esc(c.log.summary || "")}</p>${c.log.privateNote ? `<p class="muted pre" style="margin:.4rem 0 0">Private: ${esc(c.log.privateNote)}</p>` : ""}</div>`).join("") : '<div class="card"><p class="muted" style="margin:0">No PTMs yet. Mark a class as PTM in its glimpse.</p></div>'}
@@ -664,11 +909,11 @@ async function viewStudent(id) {
   form.plan.addEventListener("change", () => { form.newPlanName.value = ""; pickPlan(); }); pickPlan();
   form.addEventListener("submit", async (e) => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(form)), [k, c, p] = String(f.plan || "").split(":");
-    if (!k) return toast("Choose a lesson plan.", true);
+    if (!k) return toast("Choose a learning plan.", true);
     if (!f.targetDate) return toast("Choose the target date.", true);
     if (f.parentsConfirmed && !f.confirmedBy.trim()) return toast("Say who confirmed it and how.", true);
     f.courseId = Number(c); f.planId = k === "p" ? Number(p) : 0; delete f.plan;
-    try { await api(`/api/teach/students/${id}/goal`, { json: f }); S.tpl = null; toast("Goal saved. The lesson plan is set for the student."); viewStudent(id); } catch (err) { toast(err.message, true); }
+    try { await api(`/api/teach/students/${id}/goal`, { json: f }); S.tpl = null; toast("Goal saved. The learning plan is set for the student."); viewStudent(id); } catch (err) { toast(err.message, true); }
   });
 }
 
@@ -688,7 +933,7 @@ function passwordView() {
 // ---------- Home ----------
 function card(c) {
   const now = Date.now(), s = Date.parse(c.startAt), e = Date.parse(c.endAt);
-    const prev = S.classes.filter((x) => x.calendar === c.calendar && x.status === "completed" && Date.parse(x.startAt) < s).pop();
+  const prev = S.classes.filter((x) => x.calendar === c.calendar && x.status === "completed" && Date.parse(x.startAt) < s).pop();
   return `<article class="tc-card ${c.status === "live" ? "live" : ""}">
     <div><p class="tc-time">${tm(c.startAt)}</p><div class="tc-sub">${dt(c.startAt)} · ${c.status === "live" ? "Happening now" : "Upcoming"}${c.classNo ? " · Class " + c.classNo : ""}${c.classNo && c.classNo % 10 === 0 ? ' <span class="chip warn">PTM due</span>' : ""}</div></div>
     <div class="tc-who"><div class="tc-av" aria-hidden="true">${esc(initials(c.students))}</div><div><strong>${esc(c.students || "No student linked")}</strong><div class="tc-sub" style="font-weight:500">${esc(c.calendar)}</div></div></div>
@@ -696,8 +941,9 @@ function card(c) {
       ${prev ? `<span class="muted" style="font-size:.85rem">Last class ${dt(prev.startAt)}</span>${prev.hasBoard ? `<a class="btn secondary small" href="/class-board?c=${prev.id}" target="_blank" rel="noopener">Last board ↗</a>` : ""}` : '<span class="muted" style="font-size:.85rem">First class in the last 30 days</span>'}
     </div></div>
     <div class="tc-sec"><h3>Teach</h3><div class="row">
-      <a class="btn small" href="/class-board?c=${c.id}" target="_blank" rel="noopener" title="Opens the class board (video, audio and board). Google Meet is a locked backup inside it.">Join class ↗</a>
-      <button class="btn secondary small" type="button" onclick="shareClass(${c.id})" title="Copy the class details (student's time zone) for WhatsApp">📋 Share</button>
+      ${(c.studentIds || []).length ? `<button class="btn secondary small" type="button" data-hw="${c.studentIds.join(",")}" title="Give homework to this class's student(s)">＋ Homework</button>` : ""}
+      <a class="btn small" href="/class-board?c=${c.id}" target="_blank" rel="noopener" title="Opens the Satya classroom (video, audio, board). Google Meet is the backup inside it.">Join class ↗</a>
+      <button class="btn secondary small" type="button" onclick="shareClass(${c.id})" title="A plain message and link for the student (their time zone), for WhatsApp or email">Copy student link</button>
     </div></div>
     <div class="tc-sec"><h3>Wrap up</h3><div class="row">${c.status === "live" ? `<a class="btn secondary small" href="#/glimpse/${c.id}">＋ Add glimpse</a>` : '<span class="muted" style="font-size:.85rem">Write the glimpse after class</span>'}</div></div>
     ${nextLine(c)}
@@ -747,19 +993,29 @@ function demoCards() {
     .sort((a, b) => a.demoAt.localeCompare(b.demoAt));
   if (!up.length) return "";
   return `<div class="sectionhead"><h2>Demo classes <span class="chip">${up.length}</span></h2><a href="#/demos">All demos →</a></div><div class="tc-grid">${up.map((d) => {
-    const s = Date.parse(d.demoAt), live = now >= s, canJoin = d.meetUrl && now >= s - JOIN_EARLY;
+    const s = Date.parse(d.demoAt), live = now >= s;
     return `<article class="tc-card ${live ? "live" : ""}"><div><p class="tc-time">${tm(d.demoAt)}</p><div class="tc-sub">${dt(d.demoAt)} · ${live ? "Happening now" : "Upcoming"} · ${d.demoMinutes} min · <span class="chip">Demo</span></div></div>
       <div class="tc-who"><div class="tc-av" aria-hidden="true">${esc(initials(d.studentName))}</div><div><strong>${esc(d.studentName)}</strong><div class="tc-sub" style="font-weight:500">${esc(d.subject)} · ${esc(d.grade)}${d.curriculum ? " · " + esc(d.curriculum) : ""}</div></div></div>
       ${d.notes ? `<div class="tc-sec"><h3>Parent's note</h3><div class="pre" style="font-size:.88rem">${esc(d.notes)}</div></div>` : ""}
-      <div class="tc-sec"><h3>Teach</h3><div class="row">${d.meetUrl ? `<a class="btn small" href="${esc(d.meetUrl)}" target="_blank" rel="noopener noreferrer" ${canJoin ? "" : 'aria-disabled="true" title="Opens 15 minutes before class"'}>Join demo ↗</a>` : '<span class="muted" style="font-size:.85rem">Meet link not added yet</span>'}
-        <a class="btn secondary small" href="/class-board?c=${DEMO_BOARD + d.id}" target="_blank" rel="noopener">Class board ↗</a>
-        ${d.boardKey ? `<button class="btn secondary small" type="button" title="A class board link the student opens without logging in" onclick="copyDemoLink(${d.id}, '${d.boardKey}')">🔗 Copy student link</button>` : ""}</div></div>
+      ${intakeHtml(d.intake)}
+      <div class="tc-sec"><h3>Teach</h3><div class="row"><a class="btn small" href="/class-board?c=${DEMO_BOARD + d.id}" target="_blank" rel="noopener">Join demo ↗</a>
+        ${d.boardKey ? `<button class="btn secondary small" type="button" title="A plain link and message for the parent (WhatsApp or email); the student needs no login" onclick="copyDemoLink(${d.id})">Copy student link</button>` : ""}</div>
+        <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Opens the Satya classroom (video, audio, board).${d.meetUrl ? " Google Meet is the backup inside the classroom." : ""}</p></div>
       <div class="tc-sec"><h3>Wrap up</h3><div class="row"><a class="btn secondary small" href="#/demos">Demo feedback</a></div></div></article>`; }).join("")}</div>`;
 }
-function copyDemoLink(id, key) {
-  const d = (S.demos || []).find((x) => x.id === id), url = `${location.origin}/class-board?c=${DEMO_BOARD + id}&k=${key}`;
-  const text = d ? `Hi! Here is the link for ${d.studentName}'s free demo class (${d.subject}) on ${dt(d.demoAt)} at ${tm(d.demoAt)}. No login needed, just open it a few minutes before class:\n${url}` : url;
-  navigator.clipboard.writeText(text).then(() => toast("Student link copied. Paste it in WhatsApp or email."), () => prompt("Copy this link:", url));
+// The message to send the parent: the class time in the student's time zone (from the trial form), and a short plain link.
+function copyDemoLink(id) {
+  const d = (S.demos || []).find((x) => x.id === id); if (!d) return;
+  const url = `${location.origin}/demo/${id}-${d.boardKey.slice(0, 12)}`, at = new Date(d.demoAt);
+  let when;
+  try {
+    const tz = d.studentTz || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const day = at.toLocaleDateString("en-US", { timeZone: tz, weekday: "short", month: "short", day: "numeric" });
+    const time = at.toLocaleTimeString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit", timeZoneName: "long" });
+    when = `${day} at ${time}`;
+  } catch (e) { when = `${dt(d.demoAt)} at ${tm(d.demoAt)}`; }
+  const text = `Hello! Here is the link for ${d.studentName}'s free demo class (${d.subject}) on ${when}.\nNo login is needed. Please open it a few minutes before the class:\n${url}`;
+  navigator.clipboard.writeText(text).then(() => toast(d.studentTz ? "Copied. Paste it in WhatsApp or email." : "Copied. The student's time zone wasn't on the trial form, so the time is in your time zone.", !d.studentTz), () => prompt("Copy this message:", text));
 }
 function demoStrip() {
   const n = (S.demos || []).filter(demoNeedsFeedback).length, up = (S.demos || []).filter((d) => d.demoAt && Date.parse(d.demoAt) > Date.now()).length;
@@ -772,6 +1028,7 @@ function viewDemos(openId) {
     return `<div class="card"><h3 style="margin:0">${esc(d.studentName)} · ${esc(d.subject)} ${d.converted ? '<span class="chip ok">Joined · paid</span>' : d.feedbackAt ? '<span class="chip">Feedback sent</span>' : due ? '<span class="chip warn">Feedback due</span>' : '<span class="chip">Upcoming</span>'}</h3>
       <p class="muted" style="margin:.3rem 0 0">${d.demoAt ? `${dt(d.demoAt)} · ${tm(d.demoAt)} · ${d.demoMinutes} min` : "Time not set yet"} · ${esc(d.grade)}${d.curriculum ? " · " + esc(d.curriculum) : ""}</p>
       ${d.notes ? `<p class="pre" style="margin:.4rem 0 0">${esc(d.notes)}</p>` : ""}
+      ${intakeHtml(d.intake)}
       ${open || d.feedbackAt ? `<form data-dfb="${d.id}" style="margin-top:.8rem;display:grid;gap:.5rem">
         <label>Student's level *<input name="level" maxlength="300" value="${esc(f.level || "")}" placeholder="e.g. Grade 11, about 600 in SAT Math, good in algebra"></label>
         <label>Weak areas<textarea name="weakAreas" rows="2" maxlength="1500">${esc(f.weakAreas || "")}</textarea></label>
@@ -817,14 +1074,30 @@ function viewPrepNotes() {
     catch (err) { toast(err.message, true); b.disabled = false; }
   }));
 }
+// The pre-demo student details (filled by the parent or the admin before the demo).
+function intakeHtml(x) {
+  if (!x) return "";
+  const L = { grade: "Grade", school: "School", curriculum: "Curriculum", country: "Country", subject: "Subject", goal: "Goal", currentTopics: "Topics now", difficulties: "Finds hard",
+    recentMarks: "Recent marks", exams: "Upcoming exams", device: "Device", penTablet: "Pen tablet", notes: "Notes" };
+  return `<div class="tc-sec"><h3>📝 Student details</h3><div style="font-size:.88rem">${Object.keys(L).filter((k) => x[k]).map((k) => `<div><b>${L[k]}:</b> ${esc(x[k])}</div>`).join("")}</div></div>`;
+}
 function viewGlimpseList() {
   const due = dueGlimpses().slice().reverse(), done = S.classes.filter((c) => c.hasLog).slice().reverse().slice(0, 20);
   const row = (c, btn) => `<div class="row"><div style="flex:1 1 260px"><strong>${dt(c.startAt)} · ${tm(c.startAt)}</strong><div class="muted">${esc(c.students)} · ${esc(c.calendar)}${c.classNo ? " · Class " + c.classNo : ""}</div></div>
     ${btn ? (overdue(c) ? '<span class="chip bad">Overdue</span>' : '<span class="chip warn">Due in 2 days</span>') : '<span class="chip ok">Written</span>'}
-    <a class="btn ${btn ? "" : "secondary"} small" href="#/glimpse/${c.id}">${btn ? "Write glimpse" : "Edit"}</a></div>`;
+    ${(c.studentIds || []).length ? `<button class="btn secondary small" type="button" data-hw="${c.studentIds.join(",")}">＋ Homework</button>` : ""}${btn ? `<button class="btn secondary small" type="button" data-absent="${c.id}" title="The student did not come: mark a no-show instead of writing a glimpse">Absent</button>` : ""}<a class="btn ${btn ? "" : "secondary"} small" href="#/glimpse/${c.id}">${btn ? "Write glimpse" : "Edit"}</a></div>`;
   $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Glimpse</h1></div><p class="muted">After each class, write a short glimpse within 2 days: what kind of class it was, topics covered, a summary, homework and notes. Students and parents see it (except your private note).</p>
     <div class="card tc-list"><h2 style="margin-top:0">To write (${due.length})</h2>${due.length ? due.map((c) => row(c, true)).join("") : '<p class="muted" style="margin:0">All caught up. 🎉</p>'}</div>
     <div class="card tc-list"><h2 style="margin-top:0">Recently written</h2>${done.length ? done.map((c) => row(c, false)).join("") : '<p class="muted" style="margin:0">None yet.</p>'}</div>`;
+  $("#main").querySelectorAll("[data-absent]").forEach((b) => b.addEventListener("click", () => markAbsent(Number(b.dataset.absent), true, b)));
+}
+// The student did not come: mark a no-show (no glimpse needed). The admin can change it to Cancelled after the parent's message.
+async function markAbsent(id, on, b) {
+  if (on && !confirm("Mark the student absent (no-show) for this class? No glimpse is needed then.")) return;
+  if (b) b.disabled = true;
+  try { await api(`/api/teach/glimpse/${id}/absent`, { json: { absent: on } }); toast(on ? "Marked absent (no-show)." : "Absent mark removed."); await load();
+    if (on) { if (location.hash === "#/glimpse") viewGlimpseList(); else location.hash = "#/glimpse"; } else viewGlimpse(id); }
+  catch (err) { toast(err.message, true); if (b) b.disabled = false; }
 }
 async function viewGlimpse(id) {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
@@ -836,6 +1109,9 @@ async function viewGlimpse(id) {
   const s = d.session;
   $("#main").innerHTML = `<p><a href="#/glimpse">← Glimpse</a></p><h1 style="margin:.2rem 0">Glimpse · ${esc(s.students)}</h1>
   <p class="muted">${dt(s.startAt)} · ${tm(s.startAt)} – ${tm(s.endAt)} · ${esc(s.calendar)}${g.updatedAt ? ` · last saved ${esc(String(g.updatedAt).slice(0, 16))} UTC` : ""}</p>
+  <div class="card" style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;padding:.7rem 1rem">${s.absent
+    ? `<span class="chip bad">Marked absent (no-show)</span><span class="muted" style="flex:1 1 220px">No glimpse is needed. The admin can change it to Cancelled if the parent informed us.</span><button class="btn secondary small" type="button" id="gl-abs">Undo absent</button>`
+    : `<span style="flex:1 1 220px"><b>Student didn't come?</b> <span class="muted">Mark absent instead of writing a glimpse.</span></span><button class="btn danger small" type="button" id="gl-abs">Mark absent (no-show)</button>`}</div>
   <form id="gl" class="card" novalidate>
     <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;margin-bottom:.4rem">What kind of class was it?</legend><div class="gl-kinds">
       ${d.kinds.map((k) => `<label><input type="radio" name="kind" value="${k}" ${g.kind === k ? "checked" : ""}><span>${KIND[k]}</span></label>`).join("")}</div></fieldset>
@@ -843,13 +1119,14 @@ async function viewGlimpse(id) {
     <div id="topicrow" style="margin-top:1rem"><label for="find" style="font-weight:700">Topics covered</label>
       ${d.courses.length ? `<input id="find" type="search" placeholder="Search topics…" style="margin:.3rem 0">
         <div class="gl-skills">${d.courses.map((c) => (d.courses.length > 1 ? `<h3 style="margin:.5rem 0 0">${esc(c.title)}</h3>` : "") + course(c)).join("")}</div>
-        <p class="hint" id="nchosen"></p>` : '<p class="muted">This student is not enrolled in a course with topics yet. Type the topics below.</p>'}
+        <p class="hint" id="nchosen"></p>` : '<p class="muted">No learning plan for this student yet, so there are no topics to tick. Set the plan on the student\'s page (Students → the student → Learning plan), or type the topics below.</p>'}
     </div>
     <label>Other topics <span class="muted">(anything not in the list)</span><input id="topics" maxlength="500" value="${esc(g.topics || "")}"></label>
     ${S.t.isAdmin ? `<details class="card" style="padding:.6rem .9rem;margin:.4rem 0 1rem;background:var(--surface2)"><summary style="cursor:pointer;font-weight:700">📝 Paste the class transcript — AI drafts the glimpse</summary>
       <p class="muted" style="margin:.4rem 0">From Google Meet, Tactiq or any note-taker. The AI fills the summary, private note, topics and homework below; check and edit them before saving. The transcript itself is not saved.</p>
       <textarea id="tr" rows="6" placeholder="Paste the transcript here…"></textarea>
       <div class="actions"><button class="btn secondary small" type="button" id="tr-go">Draft with AI</button></div></details>` : ""}
+    ${aiCard(d.ai)}
     <label>Summary <span class="muted">(students and parents see this)</span><textarea id="summary" rows="4" maxlength="3000" required placeholder="What we did, how the student did, what to work on next.">${esc(g.summary || "")}</textarea></label>
     <label>Homework given<textarea id="hw" rows="2" maxlength="2000" placeholder="e.g. Worksheet 3, questions 1–10">${esc(g.homework || "")}</textarea></label>
     <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:end"><label style="flex:1 1 260px">Worksheet <span class="muted">(PDF or image: given as homework to this class's students)</span><input id="hwfile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
@@ -865,10 +1142,22 @@ async function viewGlimpse(id) {
     <label>Private note <span class="muted">(only you and the admin see this)</span><textarea id="pnote" rows="2" maxlength="2000">${esc(g.privateNote || "")}</textarea></label>
     <div class="actions"><button class="btn" type="submit" id="save">Save glimpse</button><a class="btn secondary" href="#/glimpse">Cancel</a></div>
   </form>`;
+  $("#gl-abs").addEventListener("click", (e) => markAbsent(Number(id), !s.absent, e.currentTarget));
   const kind = () => (document.querySelector('input[name="kind"]:checked') || {}).value;
   const sync = () => { $("#testrow").hidden = kind() !== "test"; $("#topicrow").hidden = !["topic", "test", "homework", "doubts"].includes(kind());
     if ($("#nchosen")) $("#nchosen").textContent = document.querySelectorAll('input[name="skill"]:checked').length + " topic(s) ticked"; };
   $("#gl").addEventListener("change", sync); sync();
+  // The class recording's AI analysis: fill the glimpse from it (at once when the glimpse is still empty).
+  const useAi = () => { const a = d.ai.analysis, list = (x) => (Array.isArray(x) ? x : []).filter(Boolean);
+    const lines = [a.summary || ""];
+    if (list(a.strengths).length) lines.push("Strengths: " + list(a.strengths).join("; "));
+    if (list(a.weaknesses).length) lines.push("To work on: " + list(a.weaknesses).join("; "));
+    if (list(a.recommendations).length) lines.push("Next steps: " + list(a.recommendations).join("; "));
+    $("#summary").value = lines.filter(Boolean).join("\n").slice(0, 3000);
+    if (a.topics && !$("#topics").value.trim()) $("#topics").value = String(a.topics).slice(0, 500);
+    if (a.homework && !$("#hw").value.trim()) $("#hw").value = String(a.homework).slice(0, 2000); };
+  if ($("#ai-use")) $("#ai-use").addEventListener("click", () => { useAi(); toast("Filled from the AI analysis. Check it, tick the topics, then save."); });
+  if (d.ai && d.ai.analysis && d.ai.analysis.summary && !g.summary) useAi();
   if ($("#tr-go")) $("#tr-go").addEventListener("click", async () => {
     const b = $("#tr-go"); b.disabled = true; b.textContent = "Drafting… (up to a minute)";
     try {
@@ -896,6 +1185,20 @@ async function viewGlimpse(id) {
     try { await api(`/api/teach/glimpse/${id}`, { form: fd }); toast("Glimpse saved."); await load(); location.hash = "#/glimpse"; }
     catch (err) { toast(err.message, true); b.disabled = false; b.textContent = "Save glimpse"; }
   });
+}
+// AI analysis of the class recording, shown in the glimpse form. Saving the glimpse approves it for students and parents.
+function aiCard(ai) {
+  if (!ai || !ai.analysis || !ai.analysis.summary) return "";
+  const a = ai.analysis, li = (x) => (Array.isArray(x) && x.length ? `<ul style="margin:.2rem 0 .5rem 1.1rem;padding:0">${x.map((v) => `<li>${esc(v)}</li>`).join("")}</ul>` : '<p class="muted" style="margin:.2rem 0 .5rem">—</p>');
+  const talk = Object.entries((ai.stats && ai.stats.talkMs) || {}), total = talk.reduce((n, [, ms]) => n + ms, 0) || 1;
+  return `<details class="card" open style="padding:.6rem .9rem;margin:.4rem 0 1rem;background:var(--surface2)"><summary style="cursor:pointer;font-weight:700">🎙️ AI analysis of the class recording ${ai.status === "approved" ? '<span class="chip ok">Approved</span>' : '<span class="chip warn">Check, then save the glimpse to approve</span>'}</summary>
+    <p class="muted" style="margin:.4rem 0">Drafted from the class audio. Students and parents see only what you save in the summary below.</p>
+    ${talk.length ? `<p style="margin:.3rem 0"><b>Talk time:</b> ${talk.map(([k, ms]) => `${esc(k)} ${Math.round(ms / 60000)} min (${Math.round((ms / total) * 100)}%)`).join(" · ")}</p>` : ""}
+    ${a.engagement ? `<p style="margin:.3rem 0"><b>Engagement:</b> ${esc(a.engagement)}</p>` : ""}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.5rem 1rem">
+      <div><b>Strengths</b>${li(a.strengths)}</div><div><b>To work on</b>${li(a.weaknesses)}</div><div><b>Next steps</b>${li(a.recommendations)}</div></div>
+    ${a.teacherFeedback ? `<p style="margin:.3rem 0"><b>For you (private):</b> ${esc(a.teacherFeedback)}</p>` : ""}
+    <div class="actions"><button class="btn secondary small" type="button" id="ai-use">Fill the glimpse from this</button></div></details>`;
 }
 // Student files shared before a class: open them right from the class card.
 document.addEventListener("click", async (e) => {

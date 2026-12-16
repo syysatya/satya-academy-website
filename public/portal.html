@@ -33,15 +33,15 @@
   <a class="brand" href="#/dashboard"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Main" id="nav">
     <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/homework" data-nav="homework">Homework</a>
-    <details class="navdrop"><summary data-group="learn">Learn</summary><div class="popmenu"><a href="#/plan" data-nav="plan">My lesson plan</a><a href="#/courses" data-nav="courses">Courses</a></div></details>
-    <details class="navdrop"><summary>Practice</summary><div class="popmenu"><a href="#/quiz" data-nav="quiz">Quiz builder</a><a href="#/tools" data-nav="tools">Math Tools</a></div></details>
+    <details class="navdrop"><summary data-group="learn">Learn</summary><div class="popmenu"><a href="#/plan" data-nav="plan">My Learning Plan</a><a href="#/courses" data-nav="courses">Courses</a></div></details>
+    <details class="navdrop"><summary>Practice</summary><div class="popmenu"><a href="#/quiz" data-nav="quiz">Quiz builder</a><a href="#/tools" data-nav="tools">Math Tools</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise with friends: start one and share the code">Practice board</a></div></details>
     <a href="#/chat" data-nav="chat" title="Message your teacher">💬 Chat <span class="badge" id="chatn" hidden></span></a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
     <button class="userchip" id="chip" type="button" aria-haspopup="true" aria-expanded="false"><span class="avatar" id="av"></span><span class="nm" id="nm"></span></button>
     <div class="popmenu" id="menu" hidden>
-      <a href="#/profile">My profile</a><button type="button" id="m-pw">Change password</button><a href="/">Back to website</a><button type="button" id="m-out">Log out</button>
+      <a href="#/profile">My profile</a><button type="button" id="m-pw">Change password</button><a href="/">Back to website</a><button type="button" onclick="reportBug()">🐞 Report a problem</button><button type="button" id="m-out">Log out</button>
     </div>
   </div>
 </header>
@@ -274,7 +274,7 @@ async function openPrep(id) {
   };
   draw(); dlg.showModal();
 }
-// ---------- My lesson plan: units and topics with progress, and how well each topic is known ----------
+// ---------- My Learning Plan: units and topics with progress, and how well each topic is known ----------
 async function viewMyPlan() {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
   let d; try { d = await api("/api/student/plan"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
@@ -298,11 +298,11 @@ async function viewMyPlan() {
       ${p.units.map(unit).join("")}
       ${p.extras.length ? `<div class="card"><p class="eyebrow">ALSO IN YOUR PLAN</p>${p.extras.map((x) => `<div>${x.done ? "✅" : "⬜"} ${esc(x.title)} <span class="muted">${mon(x.month)}</span></div>`).join("")}</div>` : ""}`;
   };
-  $("#main").innerHTML = `<div class="greet"><div><h1>My lesson plan</h1><p>What you have learned, what is coming next, and the topics to practise.</p></div></div>
+  $("#main").innerHTML = `<div class="greet"><div><h1>My Learning Plan</h1><p>What you have learned, what is coming next, and the topics to practise.</p></div></div>
     ${d.plans.map(plan).join("")}
     ${(() => { if (!S.loaded) return ""; const rest = S.courses.filter((c) => !d.plans.some((p) => p.courseId === c.id));
       if (!rest.length && d.plans.length) return "";
-      return (d.plans.length ? '<div class="sectionhead"><h2>Other courses</h2></div>' : '<div class="card"><p style="margin:0">Your teacher will set up your lesson plan with you and your parents. Meanwhile, here are your courses.</p></div>')
+      return (d.plans.length ? '<div class="sectionhead"><h2>Other courses</h2></div>' : '<div class="card"><p style="margin:0">Your teacher will set up your learning plan with you and your parents. Meanwhile, here are your courses.</p></div>')
         + (rest.length ? `<div class="cgrid">${rest.map((c) => `<a class="card coursecard" href="#/curriculum/${c.id}"><h3>${esc(c.title)}</h3><p>${c.lessonsDone} of ${c.lessonsTotal} topics completed · ${pct(c.lessonsDone, c.lessonsTotal)}%</p><div class="bar"><span style="width:${pct(c.lessonsDone, c.lessonsTotal)}%"></span></div><p class="muted" style="margin:0">Lessons, reflections &amp; feedback →</p></a>`).join("")}</div>` : ""); })()}
     <p class="muted">Mastered, Needs improvement and Weak come from your quiz answers in the last 6 months (at least 3 answers on a topic).</p>`;
 }
@@ -421,12 +421,12 @@ function bindOpen() {
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.hw ? "#/homework/" + b.dataset.hw : "#/course/" + b.dataset.open; }));
 }
 
-// The student's lesson plan is the main goal, so it leads the dashboard.
+// The student's learning plan is the main goal, so it leads the dashboard.
 function planHero(d) {
   const p = (d.plans || [])[0];
-  if (!p) return '<div class="card"><p class="eyebrow">MY LESSON PLAN</p><p class="muted" style="margin:0">Your teacher will set up your lesson plan with you soon.</p></div>';
+  if (!p) return '<div class="card"><p class="eyebrow">MY LEARNING PLAN</p><p class="muted" style="margin:0">Your teacher will set up your learning plan with you soon.</p></div>';
   const topics = p.units.flatMap((u) => u.topics), done = topics.filter((t) => t.doneAt).length, next = topics.find((t) => !t.doneAt);
-  return `<div class="card hero-plan"><div class="ringwrap">${ring(pct(done, topics.length))}<div style="flex:1;min-width:0"><p class="eyebrow">MY LESSON PLAN · ${esc(p.course)}</p>
+  return `<div class="card hero-plan"><div class="ringwrap">${ring(pct(done, topics.length))}<div style="flex:1;min-width:0"><p class="eyebrow">MY LEARNING PLAN · ${esc(p.course)}</p>
     <strong>${next ? "Next: " + esc(next.title) : "All topics done 🎉"}</strong><p class="muted" style="margin:0">${done} of ${topics.length} topics done${d.plans.length > 1 ? ` · +${d.plans.length - 1} more plan${d.plans.length > 2 ? "s" : ""}` : ""}</p></div>
     <a class="btn" href="#/plan">Open plan</a></div></div>`;
 }
@@ -434,11 +434,11 @@ function viewDashboard() {
   const hw = allHomework(), todo = hw.filter((a) => bucket(a) === "todo"), sub = hw.filter((a) => bucket(a) === "submitted"), mk = hw.filter((a) => bucket(a) === "marked");
   const tl = S.courses.reduce((s, c) => s + c.lessonsTotal, 0), dl = S.courses.reduce((s, c) => s + c.lessonsDone, 0), p = pct(dl, tl), nx = nextLesson();
   const first = (S.user.displayName || S.user.username).split(" ")[0];
-  // Courses are supplementary: one small "extra practice" line, below the lesson plan, homework and classes.
+  // Courses are supplementary: one small "extra practice" line, below the learning plan, homework and classes.
   const extra = nx ? `<div class="card" style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.7rem 1rem"><div style="flex:1;min-width:0"><p class="eyebrow" style="margin:0">EXTRA PRACTICE · ${esc(nx.course.title)}</p><span>${esc(nx.lesson.title)}</span> <span class="muted">· ${dl} of ${tl} lessons</span></div>
     <a class="btn secondary small" href="/learn#/l/${nx.lesson.id}">${nx.started ? "Continue" : "Start"}</a></div>` : "";
   $("#main").innerHTML = `<div class="greet"><div><h1>${greeting()}, ${esc(first)}</h1><p>Here is how your learning is going.</p></div></div>
-  <div id="planhero">${S.plan ? planHero(S.plan) : '<div class="card"><p class="muted" style="margin:0">Loading your lesson plan…</p></div>'}</div>
+  <div id="planhero">${S.plan ? planHero(S.plan) : '<div class="card"><p class="muted" style="margin:0">Loading your learning plan…</p></div>'}</div>
   <div class="card hw-card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>
   ${todo.length ? `<div class="hwlist" style="margin-top:.6rem">${todo.slice(0, 3).map((a) => hwItem(a, true)).join("")}</div>` : ""}</div>
   ${upcomingCards()}
@@ -583,7 +583,7 @@ async function viewStudentCurriculumCourse(id) {
   for(const l of d.lessons){const key=l.unitTitle || "Learning topics";if(!groups.has(key))groups.set(key,[]);groups.get(key).push(l);}
   const masteryOptions = [["starting","Just starting"],["developing","Developing"],["confident","Confident"],["mastered","Mastered"]];
   const done=d.lessons.filter(l=>l.completed).length, progress=pct(done,d.lessons.length);
-  $("#main").innerHTML = `<button class="back" id="curriculum-student-back" type="button">← My lesson plan</button>
+  $("#main").innerHTML = `<button class="back" id="curriculum-student-back" type="button">← My Learning Plan</button>
     <div class="card" style="margin-top:.6rem"><h1>${esc(d.course.title)}</h1><p class="muted">${esc(d.course.grade || "")}</p>
       ${d.course.description ? `<p>${esc(d.course.description)}</p>` : ""}
       <div class="bar"><span style="width:${progress}%"></span></div><p class="muted">${done} of ${d.lessons.length} topics completed · ${progress}%</p></div>
@@ -656,7 +656,7 @@ async function route() {
       return viewHomeworkItem(Number(parts[1]));
     }
     if (name === "curriculum" && parts[1]) return viewStudentCurriculumCourse(Number(parts[1]));
-    if (name === "curriculum") { location.replace("#/plan"); return; } // Curriculum is now part of My lesson plan
+    if (name === "curriculum") { location.replace("#/plan"); return; } // Curriculum is now part of My Learning Plan
     if (name === "chat") { $("#chatn").hidden = true; return openChat($("#main")); }
     if (name === "plan") { if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); } return viewMyPlan(); }
     const show = () => ({ classes: viewClasses, courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();

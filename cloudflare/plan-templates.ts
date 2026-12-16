@@ -1,4 +1,4 @@
-// Lesson plans (templates) and the student's own "My lesson plan" page.
+// Learning plans (templates) and the student's own "My Learning Plan" page.
 //   GET  /api/teach/plans               { courses: [{ id, title, units: [{ id, title }] }], plans: [...] }
 //   POST /api/teach/plans               { id?, courseId, name, units: [{ unitId, weeks }], extras: [{ title, weeks }] }
 //   POST /api/teach/plans/<id>/delete   { reason? } admin: deletes. Author: deletes a plan no student uses; a plan in use
@@ -51,8 +51,10 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
     }
     if (mt![3]) {
       if (method !== "POST") return fail("Not found.", 404);
-      if (!t.isAdmin) return fail("Importing plans is for the admin only.", 403);
-      return await importPlan(db, t, await readJson(request));
+      // Importing a file is the admin's; a teacher may only build their own new course by hand (b.manual + b.newCourse).
+      const body = await readJson(request);
+      if (!t.isAdmin && !(body.manual === true && body.newCourse)) return fail("Importing plans is for the admin only.", 403);
+      return await importPlan(db, t, body);
     }
     if (mt![1]) {
       if (method !== "POST") return fail("Not found.", 404);
@@ -79,11 +81,11 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
       if (row.delete_requested_at) return json({ ok: true, requested: true });
       const reason = text((await readJson(request)).reason, 300);
       await db.prepare("UPDATE course_plan_templates SET delete_requested_by = ?, delete_requested_at = datetime('now'), delete_reason = ? WHERE id = ?").bind(t.id, reason, pid).run();
-      await teacherAlert(env, `Lesson plan delete request: ${row.name}`, [
-        `${t.display_name} asked to delete the lesson plan "${row.name}" (${row.course}).`,
+      await teacherAlert(env, `Learning plan delete request: ${row.name}`, [
+        `${t.display_name} asked to delete the learning plan "${row.name}" (${row.course}).`,
         `${used} student plan(s) were started from it; they will not change.`,
         reason ? `Reason: ${reason}` : "",
-        "Approve or keep it in Admin → Lesson plans: https://satyaacademy.org/teacher",
+        "Approve or keep it in Admin → Learning plans: https://satyaacademy.org/teacher",
       ]);
       return json({ ok: true, requested: true });
     }
@@ -109,7 +111,9 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
     if (!name) return fail("Give the plan a name.");
     if (!(await db.prepare("SELECT 1 FROM courses WHERE id = ?").bind(courseId).first())) return fail("Choose a course.");
     const wk = (v: unknown) => Math.max(1, Math.min(52, Math.round(Number(v) || 4)));
-    const units = (Array.isArray(b.units) ? b.units : []).slice(0, 200).map((u: Row) => ({ unitId: Number(u.unitId) || 0, weeks: wk(u.weeks) })).filter((u: Row) => u.unitId);
+    const units = (Array.isArray(b.units) ? b.units : []).slice(0, 200).map((u: Row) => ({ unitId: Number(u.unitId) || 0, weeks: wk(u.weeks),
+      ...(Number(u.classes) > 0 ? { classes: Math.min(500, Math.round(Number(u.classes))) } : {}),
+      ...(Array.isArray(u.lessons) ? { lessons: (u.lessons as Row[]).slice(0, 150).map((x) => ({ title: text(x.title, 200), classes: Math.max(0, Math.min(200, Math.round(Number(x.classes) || 0))) })) } : {}) })).filter((u: Row) => u.unitId);
     const extras = (Array.isArray(b.extras) ? b.extras : []).slice(0, 100).map((x: Row) => ({ title: text(x.title, 200), weeks: wk(x.weeks) })).filter((x: Row) => x.title);
     if (!units.length && !extras.length) return fail("Add at least one unit or topic.");
     if (id) {
@@ -124,7 +128,7 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
       .bind(courseId, name, JSON.stringify(units), JSON.stringify(extras), t.id).run();
     return json({ ok: true, id: r.meta.last_row_id }, 201);
   } catch (error) {
-    console.error("Lesson plans error", error);
+    console.error("Learning plans error", error);
     return fail("Something went wrong. Please try again.", 500);
   }
 }
@@ -139,8 +143,13 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
   const seenU = new Set<string>();
   const units = (Array.isArray(b.units) ? b.units : []).slice(0, 200).map((u: Row) => {
     const seenT = new Set<string>();
-    const topics = (Array.isArray(u.topics) ? u.topics : []).map((x: unknown) => text(x, 200)).filter((x: string) => x && !seenT.has(key(x)) && seenT.add(key(x))).slice(0, 150);
-    return { title: text(u.title, 200), weeks: wk(u.weeks), tag: text(u.tag, 30), topics };
+    // Topics are titles, or { title, classes } when the teacher builds a course by hand (estimated classes per lesson).
+    const cls = (v: unknown) => { const n = Math.round(Number(v) || 0); return n > 0 && n <= 200 ? n : 0; };
+    const raw = (Array.isArray(u.topics) ? u.topics : []).map((x: unknown) => typeof x === "object" && x ? { title: text((x as Row).title, 200), classes: cls((x as Row).classes) } : { title: text(x, 200), classes: 0 });
+    const kept = raw.filter((x: { title: string }) => x.title && !seenT.has(key(x.title)) && seenT.add(key(x.title))).slice(0, 150);
+    const lessonClasses = kept.map((x: { classes: number }) => x.classes);
+    const classes = cls(u.classes) || lessonClasses.reduce((a: number, n: number) => a + n, 0);
+    return { title: text(u.title, 200), weeks: wk(u.weeks), tag: text(u.tag, 30), topics: kept.map((x: { title: string }) => x.title), classes, lessonClasses: lessonClasses.some(Boolean) ? lessonClasses : null };
   }).filter((u: { title: string }) => u.title && !seenU.has(key(u.title)) && seenU.add(key(u.title)));
   if (!units.length) return fail("The file has no units.");
   if (units.reduce((a: number, u: { topics: string[] }) => a + u.topics.length, 0) > 3000) return fail("Too many topics (3000 at most per plan).");
@@ -148,9 +157,9 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
   let courseId = Number(b.courseId) || 0, newCourse = "";
   const nc = (b.newCourse && typeof b.newCourse === "object" ? b.newCourse : null) as Row | null;
   if (nc) {
-    if (!t.isAdmin) return fail("Only the admin can add a new course.", 403);
     const title = text(nc.title, 120); if (!title) return fail("Give the new course a title.");
     const found = await db.prepare("SELECT id FROM courses WHERE lower(title) = lower(?)").bind(title).first<{ id: number }>();
+    if (found && !t.isAdmin) return fail(`A course called "${title}" already exists. Use "New plan" and choose it, or give your course another name.`, 409);
     if (found) courseId = found.id; else newCourse = title;
     if (!found && !dryRun) courseId = Number((await db.prepare("INSERT INTO courses (title, grade, published) VALUES (?, ?, 0)").bind(title, text(nc.grade, 40)).run()).meta.last_row_id);
   } else if (!(await db.prepare("SELECT 1 FROM courses WHERE id = ?").bind(courseId).first())) return fail("Choose a course.");
@@ -162,11 +171,11 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
   const kByKey = new Map(kRows.results.map((k) => [key(String(k.title)), k]));
   const newUnits = units.filter((u: { title: string }) => !uByKey.has(key(u.title))).length;
   const newTopics = units.reduce((a: number, u: { topics: string[] }) => a + u.topics.filter((x) => !kByKey.has(key(x))).length, 0);
-  const grow = t.isAdmin; // only the admin may add units and topics to a shared course
+  const grow = t.isAdmin || !!newCourse; // only the admin may add units and topics to a shared course; a teacher fills their own new course
   const summary = { units: units.length, topics: units.reduce((a: number, u: { topics: string[] }) => a + u.topics.length, 0), newUnits, newTopics, newCourse, adminOnly: !grow };
   if (dryRun) return json({ ok: true, ...summary });
   let uPos = uRows.results.reduce((m, u) => Math.max(m, Number(u.position) || 0), 0);
-  const planUnits: { unitId: number; weeks: number; tag?: string }[] = [], extras: { title: string; weeks: number; tag?: string; topics?: string[] }[] = [];
+  const planUnits: Row[] = [], extras: { title: string; weeks: number; tag?: string; topics?: string[] }[] = [];
   for (const u of units) {
     let uid = uByKey.get(key(u.title));
     if (!uid && !grow) { extras.push({ title: u.title, weeks: u.weeks, tag: u.tag, topics: u.topics.slice(0, 40) }); continue; }
@@ -174,7 +183,7 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
       uid = Number((await db.prepare("INSERT INTO course_units (course_id, position, title) VALUES (?, ?, ?)").bind(courseId, ++uPos, u.title).run()).meta.last_row_id);
       uByKey.set(key(u.title), uid);
     }
-    planUnits.push({ unitId: uid, weeks: u.weeks, tag: u.tag });
+    planUnits.push({ unitId: uid, weeks: u.weeks, tag: u.tag, ...(u.classes ? { classes: u.classes } : {}), ...(u.lessonClasses ? { lessons: u.topics.map((x: string, i: number) => ({ title: x, classes: u.lessonClasses![i] || 0 })) } : {}) });
     const stmts = u.topics.map((x: string, i: number) => {
       const k = kByKey.get(key(x));
       if (!k && !grow) return null;
@@ -189,7 +198,7 @@ async function importPlan(db: Env["DB"], t: { id: number; isAdmin: boolean }, b:
   return json({ ok: true, id: r.meta.last_row_id, courseId, ...summary }, 201);
 }
 
-// My lesson plan: units in order with target months, topics done in class, and how well each topic is known
+// My Learning Plan: units in order with target months, topics done in class, and how well each topic is known
 // (quiz answers in the last 180 days: Mastered 80%+, Needs improvement 50–79%, Weak under 50%, at least 3 answers).
 export async function studentPlan(env: Env, userId: number) {
   const db = env.DB;
