@@ -47,6 +47,7 @@
 .gl-kinds{display:flex;flex-wrap:wrap;gap:.4rem}
 .gl-kinds label{margin:0;cursor:pointer}.gl-kinds input{position:absolute;opacity:0}
 .gl-kinds span{display:inline-block;padding:.4rem .8rem;border:1px solid var(--line);border-radius:999px}
+.ws-pv .katex-display{margin:.3rem 0;text-align:left}.ws-pv .katex-display>.katex{text-align:left}
 .gl-kinds input:checked+span{background:var(--btn);color:#fff;border-color:transparent}
 .gl-kinds input:focus-visible+span{outline:3px solid var(--btn);outline-offset:2px}
 </style></head>
@@ -481,6 +482,18 @@ function autoMath(t) {
     flush(); return out.join("");
   }).join("\n");
 }
+// Two or more lines in a row that are each one equation (working steps) are shown as one block lined up at the "=" signs.
+function alignEq(t) {
+  const lines = String(t || "").split("\n"), out = []; let grp = [];
+  const one = (l) => { const m = l.match(/^\s*\$([^$]+)\$\s*([A-Za-z]{0,4})?\s*([.,;]?)\s*$/); return m && m[1].includes("=") ? m : null; };
+  const flush = () => {
+    if (grp.length >= 2) out.push("$$\\begin{aligned}" + grp.map((m) => { const i = m[1].indexOf("="); return m[1].slice(0, i).trim() + " &= " + m[1].slice(i + 1).trim() + (m[2] || m[3] ? "\\text{" + (m[2] ? " " + m[2] : "") + (m[3] || "") + "}" : ""); }).join(" \\\\ ") + "\\end{aligned}$$");
+    else grp.forEach((m) => out.push(m.input));
+    grp = [];
+  };
+  for (const l of lines) { const m = one(l); if (m) grp.push(m); else { flush(); out.push(l); } }
+  flush(); return out.join("\n");
+}
 function wsParse(t) {
   t = String(t || "").replace(/```[a-z]*\n?/gi, "").replace(/\*\*/g, "").replace(/\r/g, "")
     .replace(/^(\s*\d{1,2})\\([.)])/gm, "$1$2").replace(/\\([*_#>\-+!|`])/g, "$1"); // markdown escapes from a copied chat reply, e.g. "7\." -> "7."
@@ -546,7 +559,7 @@ async function viewWorksheet(id) {
     document.querySelectorAll("[data-qrm]").forEach((b) => b.onclick = () => { keep(); W.items.splice(+b.dataset.qrm, 1); draw(); });
     if ($("#ws-pv")) $("#ws-pv").onclick = () => { keep(); W.noPreview = !W.noPreview; draw(); };
     const pv = (i) => { const box = document.querySelector(`[data-pv="${i}"]`); if (!box) return; const x = W.items[i];
-      box.innerHTML = `<div>${esc(autoMath(x.q)).replace(/\n/g, "<br>")}</div><div style="margin-top:.4rem;padding-top:.4rem;border-top:1px dashed #cfd6e4"><b style="color:#0f2a5c">Answer:</b> ${esc(autoMath(x.a) || "—").replace(/\n/g, "<br>")}</div>`; mathIn(box); };
+      box.innerHTML = `<div>${esc(alignEq(autoMath(x.q))).replace(/\n/g, "<br>")}</div><div style="margin-top:.4rem;padding-top:.4rem;border-top:1px dashed #cfd6e4"><b style="color:#0f2a5c">Answer:</b> ${esc(alignEq(autoMath(x.a)) || "—").replace(/\n/g, "<br>")}</div>`; mathIn(box); };
     W.items.forEach((_, i) => pv(i));
     document.querySelectorAll("[data-q],[data-a]").forEach((e) => e.addEventListener("input", () => { const i = +(e.dataset.q ?? e.dataset.a); if (e.dataset.q != null) W.items[i].q = e.value; else W.items[i].a = e.value; pv(i); }));
     if ($("#ws-save")) $("#ws-save").onclick = async () => { keep();
