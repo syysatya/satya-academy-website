@@ -55,7 +55,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Student LPs</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="#/availability" data-nav="availability">Availability</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise or plan with others: start one and share the code">Practice board</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Student LPs</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="#/availability" data-nav="availability">Availability</a><a href="#/profile" data-nav="profile" title="What you teach: subjects, grades, curricula, experience">Teaching profile</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise or plan with others: start one and share the code">Practice board</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -150,10 +150,10 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/homework") ? "homework" : h.startsWith("#/worksheet") ? "worksheet" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/homework") ? "homework" : h.startsWith("#/worksheet") ? "worksheet" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : h.startsWith("#/profile") ? "profile" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "homework") viewHomework(); else if (nav === "worksheet") viewWorksheet(Number((h.match(/^#\/worksheet\/(\d+)/) || [])[1]) || 0); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; openChat($("#main"), { all: h === "#/chat/all" }); } else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "homework") viewHomework(); else if (nav === "worksheet") viewWorksheet(Number((h.match(/^#\/worksheet\/(\d+)/) || [])[1]) || 0); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else if (nav === "profile") viewTeachingProfile(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; openChat($("#main"), { all: h === "#/chat/all" }); } else viewHome();
 }
 
 // ---------- My students ----------
@@ -266,6 +266,30 @@ async function viewEarnings(month) {
     <p class="muted">Completed classes are counted after they end. A class where every student was marked absent is not counted.</p>
     <button class="btn secondary small" type="button" onclick="window.print()">Download statement (PDF)</button>`;
   $("#em").onchange = (e) => viewEarnings(e.target.value);
+}
+// ---------- Teaching profile: what the teacher can teach (subjects, grades, curricula, qualifications need the admin's approval) ----------
+async function viewTeachingProfile() {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  let d; try { d = await api("/api/teach/profile"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  const v = Object.assign({}, d.profile, d.pending || {}), j = (a) => esc((a || []).join(", "));
+  $("#main").innerHTML = `<h1 style="margin:.2rem 0">Teaching profile</h1>
+    <p class="muted">Shown on the website's Our teachers page and to your students and parents.${d.isAdmin ? "" : " Changes to subjects, grade levels, curriculum and qualifications go live after the admin approves them; the rest saves at once."}</p>
+    ${d.pending ? `<div class="card" style="background:var(--warn-bg)">⏳ Waiting for the admin's approval (sent ${esc(String(d.pendingAt).slice(0, 10))}): subjects, grades, curriculum and qualifications below are your requested changes.</div>` : ""}
+    ${d.reviewNote && !d.pending ? `<div class="card" style="background:var(--warn-bg)">Your last change was not approved: ${esc(d.reviewNote)}</div>` : ""}
+    <form id="tp" class="card" novalidate>
+      <label>Subjects <span class="muted">(comma between them)</span><input name="subjects" maxlength="600" value="${j(v.subjects)}" placeholder="Algebra 1, Geometry, SAT Math"></label>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap"><label style="flex:1 1 160px">Grade levels<input name="grades" maxlength="60" value="${esc(v.grades)}" placeholder="6–12"></label>
+        <label style="flex:2 1 240px">Curriculum<input name="curricula" maxlength="300" value="${j(v.curricula)}" placeholder="US, IB, AP"></label>
+        <label style="flex:1 1 140px">Teaching experience (years)<input name="experienceYears" type="number" min="0" max="60" value="${Number(v.experienceYears) || 0}"></label></div>
+      <label>Qualifications<textarea name="qualifications" rows="3" maxlength="1500" placeholder="e.g. M.Sc. Mathematics, B.Ed.">${esc(v.qualifications)}</textarea></label>
+      <label>Languages<input name="languages" maxlength="300" value="${j(v.languages)}" placeholder="English, Hindi, Telugu"></label>
+      <label>Teaching description <span class="muted">(short professional bio)</span><textarea name="bio" rows="4" maxlength="1500">${esc(v.bio)}</textarea></label>
+      <div class="actions"><button class="btn" type="submit">Save profile</button></div></form>`;
+  const f = $("#tp");
+  f.onsubmit = async (e) => { e.preventDefault();
+    const body = { subjects: f.subjects.value, grades: f.grades.value, curricula: f.curricula.value, qualifications: f.qualifications.value, experienceYears: Number(f.experienceYears.value) || 0, languages: f.languages.value, bio: f.bio.value };
+    try { const r = await api("/api/teach/profile", { json: body }); toast(r.pending ? "Saved. Subject, grade, curriculum and qualification changes are sent to the admin for approval." : "Profile saved."); viewTeachingProfile(); }
+    catch (err) { toast(err.message, true); } };
 }
 // ---------- Student LPs: named plans for a course, used to start a student's plan ----------
 async function openPlansHash(h) {

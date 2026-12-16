@@ -26,6 +26,7 @@ import { handleFlags } from "./flags";
 import { handleQuiz } from "./quiz";
 import { handleClassBoard } from "./class-board";
 import { handleTeachers } from "./teachers";
+import { handleTeacherProfile } from "./teacher-profile";
 import { handleAvailability } from "./availability";
 import { handleClassLog } from "./classlog";
 import { handleNotifications } from "./notifications";
@@ -133,6 +134,8 @@ export default {
     if(plansT)return plansT;
     const prep=await handleClassPrep(request,env);
     if(prep)return prep;
+    const tprof=await handleTeacherProfile(request,env); // teaching profiles (before handleTeachers: /api/teach/ and /api/admin/)
+    if(tprof)return tprof;
     const lib=await handleLibrary(request,env);
     if(lib)return lib;
     const bugs=await handleBugs(request,env);
