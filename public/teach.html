@@ -445,6 +445,7 @@ Rules:
 - After the last question write one line that says exactly: ANSWER KEY
 - Then give the answer to every question, numbered the same way: the final answer, plus one short line of working where it helps.
 - Nothing before the first question and nothing after the last answer.
+- IMPORTANT: put your whole reply inside ONE plain-text code block (start with three backticks and the word text), so the LaTeX copies exactly. Then I copy it with the code block's Copy button.
 
 Format:
 1. (question)
@@ -453,8 +454,18 @@ ANSWER KEY
 1. (answer)
 2. (answer)`;
 }
+// KaTeX, loaded only when the worksheet preview needs it.
+let katexReady = null;
+function mathIn(el) {
+  const go = () => window.renderMathInElement && renderMathInElement(el, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }, { left: "$", right: "$", display: false }], throwOnError: false });
+  if (window.renderMathInElement) return go();
+  katexReady ||= new Promise((ok) => { const base = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/", css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "katex.min.css"; document.head.appendChild(css);
+    const a = document.createElement("script"); a.src = base + "katex.min.js"; a.onload = () => { const b = document.createElement("script"); b.src = base + "contrib/auto-render.min.js"; b.onload = ok; document.head.appendChild(b); }; document.head.appendChild(a); });
+  katexReady.then(() => document.querySelectorAll(".ws-pv").forEach((x) => renderMathInElement(x, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "\\(", right: "\\)", display: false }, { left: "$", right: "$", display: false }], throwOnError: false })));
+}
 function wsParse(t) {
-  t = String(t || "").replace(/```[a-z]*\n?/gi, "").replace(/\*\*/g, "").replace(/\r/g, "");
+  t = String(t || "").replace(/```[a-z]*\n?/gi, "").replace(/\*\*/g, "").replace(/\r/g, "")
+    .replace(/^(\s*\d{1,2})\\([.)])/gm, "$1$2").replace(/\\([*_#>\-+!|`])/g, "$1"); // markdown escapes from a copied chat reply, e.g. "7\." -> "7."
   const parts = t.split(/^\s*#*\s*answer\s*key\s*:?\s*$/im), take = (s) => { const out = []; let cur = null;
     for (const line of String(s || "").split("\n")) { const m = line.match(/^\s*(?:Q(?:uestion)?\s*)?(\d{1,2})\s*[.):]\s*(.*)$/i);
       if (m) { cur = { n: Number(m[1]), t: m[2].trim() }; out.push(cur); } else if (cur && line.trim() && !/^\s*#*\s*questions?\s*:?\s*$/i.test(line)) cur.t += "\n" + line.trim(); }
@@ -492,9 +503,12 @@ async function viewWorksheet(id) {
         <textarea id="ws-paste" rows="6" placeholder="Paste the whole reply here (questions, then ANSWER KEY, then the answers)"></textarea>
         <div class="actions"><button class="btn secondary small" type="button" id="ws-read">Read questions</button></div></div>
       <div class="card"><h2 style="margin-top:0">4. Check the questions and the key (${W.items.length})</h2>
-        ${W.items.length ? W.items.map((x, i) => `<div style="border-top:1px solid var(--line);padding:.6rem 0"><div class="row" style="gap:.5rem;align-items:start"><b>${i + 1}.</b>
-          <div style="flex:1"><textarea data-q="${i}" rows="2" maxlength="3000">${esc(x.q)}</textarea>
+        ${W.items.length ? `<p class="muted" style="margin:0 0 .4rem">Left: the text (maths between $ … $). Right: how it prints. Fix anything that looks wrong on the left.
+          <button class="btn secondary small" type="button" id="ws-pv">${W.noPreview ? "Show preview" : "Hide preview"}</button></p>` + W.items.map((x, i) => `<div style="border-top:1px solid var(--line);padding:.6rem 0"><div class="row" style="gap:.5rem;align-items:start"><b>${i + 1}.</b>
+          <div style="flex:1;display:grid;grid-template-columns:${W.noPreview ? "1fr" : "repeat(auto-fit,minmax(260px,1fr))"};gap:.6rem">
+          <div><textarea data-q="${i}" rows="3" maxlength="3000">${esc(x.q)}</textarea>
           <label style="margin:.3rem 0 0;font-weight:600">Answer<input data-a="${i}" maxlength="2000" value="${esc(x.a)}"></label></div>
+          ${W.noPreview ? "" : `<div class="ws-pv" data-pv="${i}" style="background:#fff;color:#14213d;border-radius:10px;padding:.6rem .8rem;font-size:.95rem;min-height:3rem"></div>`}</div>
           <button class="btn secondary small" type="button" data-qrm="${i}" aria-label="Remove question">×</button></div></div>`).join("")
           : '<p class="muted" style="margin:0">The questions appear here after you paste and press Read questions. You can fix any wrong answer before saving.</p>'}
         ${W.items.length ? `<div class="actions"><button class="btn" type="button" id="ws-save">Save worksheet</button>
@@ -512,6 +526,11 @@ async function viewWorksheet(id) {
       if (!items.length) return toast('No numbered questions found. Paste ChatGPT\'s whole reply (1., 2., … then "ANSWER KEY").', true);
       W.items = items; draw(); toast(`${items.length} questions read${items.some((x) => !x.a) ? " — some have no answer, please fill them in" : ""}.`); };
     document.querySelectorAll("[data-qrm]").forEach((b) => b.onclick = () => { keep(); W.items.splice(+b.dataset.qrm, 1); draw(); });
+    if ($("#ws-pv")) $("#ws-pv").onclick = () => { keep(); W.noPreview = !W.noPreview; draw(); };
+    const pv = (i) => { const box = document.querySelector(`[data-pv="${i}"]`); if (!box) return; const x = W.items[i];
+      box.innerHTML = `<div>${esc(x.q).replace(/\n/g, "<br>")}</div><div style="margin-top:.4rem;padding-top:.4rem;border-top:1px dashed #cfd6e4"><b style="color:#0f2a5c">Answer:</b> ${esc(x.a || "—")}</div>`; mathIn(box); };
+    W.items.forEach((_, i) => pv(i));
+    document.querySelectorAll("[data-q],[data-a]").forEach((e) => e.addEventListener("input", () => { const i = +(e.dataset.q ?? e.dataset.a); if (e.dataset.q != null) W.items[i].q = e.value; else W.items[i].a = e.value; pv(i); }));
     if ($("#ws-save")) $("#ws-save").onclick = async () => { keep();
       try { const r = await api("/api/teach/worksheets", { json: { id: W.id, studentId: W.studentId, meta: W.meta, items: W.items } }); W.id = r.id; W.token = r.token; toast("Worksheet saved."); draw(); }
       catch (err) { toast(err.message, true); } };
