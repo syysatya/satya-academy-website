@@ -10,6 +10,7 @@ import { handleClassPrep } from "./class-prep";
 import { handleChat } from "./chat";
 import { handleBugs } from "./bugs";
 import { handleWorksheets } from "./worksheets";
+import { handleSessionLinks } from "./session-links";
 import { autoNoShows } from "./attendance";
 import { handleLibrary } from "./library";
 import { handlePlatform } from "./platform";
@@ -135,6 +136,8 @@ export default {
     if(lib)return lib;
     const bugs=await handleBugs(request,env);
     if(bugs)return bugs;
+    const sl=await handleSessionLinks(request,env);
+    if(sl)return sl;
     const ws=await handleWorksheets(request,env);
     if(ws)return ws;
     const chat=await handleChat(request,env);

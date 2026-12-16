@@ -14,6 +14,7 @@ import { DEMO_BOARD, demoFor, demoGuest } from "./trials";
 import { liveAv } from "./live-av";
 import { roomHostId } from "./rooms";
 import { recordJoin } from "./attendance";
+import { classLinkKey } from "./session-links";
 import { annMessage, canChat, canDraw, permsOf, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
@@ -82,6 +83,10 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     let s: Row | null = null, teacher = false;
     const guestKey = url.searchParams.get("k") || "";
     const guest = !user && guestKey && Number(m[1]) >= DEMO_BOARD ? await demoGuest(env, Number(m[1]), guestKey) : null;
+    // A student's invite link to a regular class (Admin -> Sessions): opens the board as that student without logging in.
+    const linkUid = Number(url.searchParams.get("u")) || 0;
+    if (!user && guestKey && linkUid && Number(m[1]) < DEMO_BOARD && guestKey === await classLinkKey(env, Number(m[1]), linkUid))
+      user = await env.DB.prepare("SELECT id, username, display_name, role, 0 AS must_change_password FROM users WHERE id = ? AND role = 'student'").bind(linkUid).first<User>();
     if (guest) { // a demo student with the class board link (no login)
       s = guest.s;
       user = { id: -(2000000000 + Number(m[1]) - DEMO_BOARD), username: "", display_name: guest.name, role: "student", must_change_password: 0 } as User;
