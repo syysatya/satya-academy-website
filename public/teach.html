@@ -728,12 +728,24 @@ function focusBox(d) {
   return `<div class="card tc-list">${d.focus.map((f) => `<div class="row"><span style="flex:1"><strong>${esc(f.title)}</strong> <span class="muted">· ${esc(f.course)}</span></span><span class="chip ${f.right / f.n < 0.5 ? "bad" : "warn"}">${f.right}/${f.n} right · ${pct(f.right, f.n)}</span></div>`).join("")}
     ${low.map((h) => `<div class="row"><span style="flex:1"><strong>${esc(h.title)}</strong> <span class="muted">· homework</span></span><span class="chip bad">${h.score}/${h.maxScore}</span></div>`).join("")}</div>`;
 }
-async function drawPlans(d, id) {
+// Only the learning plans assigned to the student are shown (not every enrolled course). "Assign a learning plan" adds one;
+// each plan can be edited or removed, and "Delete all plans" clears them so fresh ones can be assigned.
+async function drawPlans(d, id, adding = []) {
   if (!S.tpl) { try { S.tpl = await apiCached("/api/teach/plans"); } catch (e) { S.tpl = { plans: [], courses: [] }; } }
   const covered = new Set(d.classes.flatMap((c) => (c.log && c.log.skillIds) || []));
   const box = $("#plans"); if (!box || !d.enrolled.length) return;
-  box.innerHTML = d.enrolled.map((c) => `<form class="card" data-course="${c.id}" novalidate></form>`).join("");
-  d.enrolled.forEach((c) => {
+  const shown = d.enrolled.filter((c) => d.plans.some((p) => p.courseId === c.id) || adding.includes(c.id)), free = d.enrolled.filter((c) => !shown.includes(c));
+  box.innerHTML = `<div class="card" style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;padding:.7rem 1rem">
+      ${free.length ? `<label style="margin:0">Assign a learning plan for<select id="pl-course">${free.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select></label><button class="btn small" type="button" id="pl-add">＋ Assign</button>` : '<span class="muted">Every course of this student has a plan.</span>'}
+      ${d.plans.length ? `<button class="btn secondary small" type="button" id="pl-delall" style="margin-left:auto">🗑 Delete all plans (${d.plans.length})</button>` : ""}</div>
+    ${shown.length ? "" : '<p class="muted">No learning plan assigned yet. Glimpse and Assign show topics only from assigned plans.</p>'}`
+    + shown.map((c) => `<form class="card" data-course="${c.id}" novalidate></form>`).join("");
+  if ($("#pl-add")) $("#pl-add").onclick = () => drawPlans(d, id, adding.concat(Number($("#pl-course").value)));
+  if ($("#pl-delall")) $("#pl-delall").onclick = async () => {
+    if (!confirm(`Delete all ${d.plans.length} learning plan(s) of this student? Their progress ticks are deleted. You can then assign fresh plans.`)) return;
+    try { for (const p of d.plans) await api(`/api/teach/students/${id}/plan?courseId=${p.courseId}`, { method: "DELETE" }); toast("All plans deleted."); viewStudent(id); }
+    catch (err) { toast(err.message, true); viewStudent(id); } };
+  shown.forEach((c) => {
     const form = box.querySelector(`form[data-course="${c.id}"]`), units = d.units.filter((u) => u.courseId === c.id);
     const saved = d.plans.find((p) => p.courseId === c.id);
     let plan = saved ? { units: saved.units.filter((x) => units.some((u) => u.id === x.unitId)).concat(units.filter((u) => !saved.units.some((x) => x.unitId === u.id)).map((u) => ({ unitId: u.id, include: false, month: "", done: false }))), extras: saved.extras.slice() } : null;
@@ -743,10 +755,11 @@ async function drawPlans(d, id) {
       if (m === now) return '<span class="chip warn">This month</span>';
       return cov ? '<span class="chip">Started</span>' : '<span class="chip">Planned</span>'; };
     const draw = () => {
-      if (!plan) { form.innerHTML = `<h3 style="margin-top:0">${esc(c.title)}</h3><p class="muted">No plan for this student yet.</p>
+      if (!plan) { form.innerHTML = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(c.title)}</h3><button class="btn secondary small" type="button" data-cancel>Cancel</button></div><p class="muted">Choose how to start this plan.</p>
         <div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:end"><label>Start from a plan<select data-tpl><option value="all">All units, one per month</option>
           ${(S.tpl ? S.tpl.plans.filter((x) => x.courseId === c.id) : []).map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}<option value="empty">Empty (own topics only)</option></select></label>
           <label>From<input type="month" data-from value="${thisMonth()}"></label><button class="btn small" type="button" data-start>Start</button></div>`;
+        form.querySelector("[data-cancel]").onclick = () => drawPlans(d, id, adding.filter((x) => x !== c.id));
         form.querySelector("[data-start]").onclick = () => {
           const v = form.querySelector("[data-tpl]").value, m0 = form.querySelector("[data-from]").value || thisMonth();
           if (v === "all" || v === "empty") plan = { units: units.map((u, i) => ({ unitId: u.id, include: v === "all", month: v === "all" ? addMonths(m0, i) : "", done: false })), extras: [] };
