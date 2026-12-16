@@ -293,7 +293,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
 <script>
 const SID = Number(new URLSearchParams(location.search).get("c"));
 const SQ = (() => { const q = new URLSearchParams(location.search), o = new URLSearchParams(); // whose board (shared calendars); k = demo guest link
-  if (Number(q.get("s"))) o.set("s", q.get("s")); if (q.get("k")) o.set("k", q.get("k")); const t = o.toString(); return t ? "?" + t : ""; })();
+  if (Number(q.get("s"))) o.set("s", q.get("s")); if (q.get("k")) o.set("k", q.get("k")); if (Number(q.get("u"))) o.set("u", q.get("u")); const t = o.toString(); return t ? "?" + t : ""; })();
 const B = { info: null, board: null, ws: null, ready: false, buf: [], meta: null, locked: false, follow: false, tries: 0, pingT: 0, me: null };
 function throttle(fn, ms) { let last = 0, timer = 0, args = null; return (...a) => { args = a; const now = Date.now(); if (now - last >= ms) { last = now; fn(...args); } else if (!timer) timer = setTimeout(() => { timer = 0; last = Date.now(); fn(...args); }, ms - (now - last)); }; }
 function sendMsg(m) { if (B.ws && B.ws.readyState === 1 && B.ready) B.ws.send(JSON.stringify(m)); }
