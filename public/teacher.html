@@ -38,7 +38,7 @@ const ADMIN_TABS = [
   { id: "classes", icon: "📅", label: "Classes", group: "Classes and teaching", note: "Calendar sync, attendance, requests" },
   { id: "availability", icon: "🗓️", label: "Availability", group: "Classes and teaching", note: "Teachers' free times, in any time zone" },
   { id: "courses", icon: "📚", label: "Courses", group: "Classes and teaching", note: "Units, lessons, objectives, student progress" },
-  { id: "plans", icon: "🧭", label: "Student Learning Plans", group: "Classes and teaching", note: "Teaching timelines; teachers' delete requests" },
+  { id: "plans", icon: "🧭", label: "Student LPs", group: "Classes and teaching", note: "Teaching timelines; teachers' delete requests" },
   { id: "classai", icon: "🎙️", label: "Class AI", group: "Classes and teaching", note: "Recorded classes: AI summaries, talk time, possible violations" },
   { id: "marking", icon: "✍️", label: "Homework to mark", group: "Classes and teaching", note: "Submissions waiting for marks" },
   { id: "bank", icon: "🗃️", label: "Question bank", group: "Classes and teaching", note: "Questions, tags, flags" },
@@ -165,7 +165,7 @@ async function viewHealth() {
   $("#htidy").onclick = async () => { const b = $("#htidy"); b.disabled = true; markSeen("tidy-db");
     try { const r = await api("/api/admin/health/tidy", { json: {} }); $("#htidyout").innerHTML = `<p class="muted" style="margin:.4rem 0 0">Done in ${r.ms} ms.</p>`; } catch (e) { toast(e.message, true); } b.disabled = false; };
   $("#hspeed").onclick = async () => {
-    const out = $("#hspeedout"), pages = [["Students", "/api/admin/students"], ["Student Learning Plans", "/api/teach/plans"], ["Availability", "/api/admin/availability"], ["Homework to mark", "/api/admin/submissions"], ["Trial requests", "/api/admin/trials?count=1"], ["Chat", "/api/chat/threads"]];
+    const out = $("#hspeedout"), pages = [["Students", "/api/admin/students"], ["Student LPs", "/api/teach/plans"], ["Availability", "/api/admin/availability"], ["Homework to mark", "/api/admin/submissions"], ["Trial requests", "/api/admin/trials?count=1"], ["Chat", "/api/chat/threads"]];
     out.innerHTML = '<p class="muted">Timing…</p>'; const rows = [];
     for (const [label, path] of pages) { const s = performance.now(); let okk = true; try { await api(path); } catch (e) { okk = e.status !== 404 && e.status < 500; } rows.push([label, performance.now() - s, okk]); }
     out.innerHTML = `<table style="width:100%;margin-top:.5rem">${rows.map(([l, t, okk]) => `<tr><td>${l}</td><td style="text-align:right">${okk ? ms(t, 600, 1500) : '<span style="color:#e5484d">error</span>'}</td></tr>`).join("")}</table><small class="muted">Under 600 ms feels instant; over 1.5 s feels slow.</small>`;
@@ -290,7 +290,7 @@ async function viewStudents() {
 }
 
 
-// ---------- Student Learning Plans (admin): all plans, edit/delete any, approve teachers' delete requests ----------
+// ---------- Student LPs (admin): all plans, edit/delete any, approve teachers' delete requests ----------
 // The plan editor and import live on the teaching page (/teach#/plans/...), so there is one editor for everyone.
 async function viewCoursePlans() {
   const T = await apiCached("/api/teach/plans"), course = new Map(T.courses.map((c) => [c.id, c.title]));
@@ -299,7 +299,7 @@ async function viewCoursePlans() {
   const row = (x) => `<tr><td><strong>${esc(x.name)}</strong>${x.deleteRequestedAt ? ' <span class="badge">Delete requested</span>' : ""}</td><td>${esc(course.get(x.courseId) || "?")}</td>
     <td>${esc(x.author || "—")}</td><td>${x.units.length} units${x.extras.length ? ` + ${x.extras.length}` : ""} · ${weeks(x)} wk</td><td>${x.usedBy || 0}</td><td>${esc(String(x.updatedAt || "").slice(0, 10))}</td>
     <td style="white-space:nowrap"><button class="btn secondary small" type="button" data-pview="${x.id}">View</button> <button class="btn secondary small" type="button" data-ppage="${x.id}" title="Plan page to share with parents">📄 Plan page</button> <a class="btn secondary small" href="/teach?as=admin#/plans/${x.id}">Edit</a> <button class="btn secondary small" type="button" data-pdel="${x.id}">Delete</button></td></tr>`;
-  $("#view").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Student Learning Plans</h1><span class="row" style="gap:.5rem"><a class="btn secondary small" href="/teach?as=admin#/plans/import">⬆ Import plan</a><a class="btn small" href="/teach?as=admin#/plans/new">＋ New plan</a></span></div>
+  $("#view").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Student LPs</h1><span class="row" style="gap:.5rem"><a class="btn secondary small" href="/teach?as=admin#/plans/import">⬆ Import plan</a><a class="btn small" href="/teach?as=admin#/plans/new">＋ New plan</a></span></div>
     <p class="muted">Teaching timelines for a course (units in order, weeks for each). Teachers add and change their own; deleting a plan that students use needs your approval. Students' own plans never change when a plan is deleted.</p>
     ${reqs.length ? `<div class="card"><h2 style="margin-top:0">Delete requests (${reqs.length})</h2>${reqs.map((x) => `<div class="row" style="gap:.6rem;flex-wrap:wrap;margin:.4rem 0">
       <span style="flex:1 1 260px"><strong>${esc(x.name)}</strong> <span class="muted">· ${esc(course.get(x.courseId) || "")} · by ${esc(x.deleteRequestedBy || "a teacher")} · used by ${x.usedBy} student(s)${x.deleteReason ? " · “" + esc(x.deleteReason) + "”" : ""}</span></span>

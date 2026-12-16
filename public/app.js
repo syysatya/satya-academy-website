@@ -172,7 +172,7 @@ const NAV_HELP = {
   "Reviews": "Parent feedback and reviews collected from the website.",
   "Glimpse": "Class logs. After each class, tick what kind of class it was, the topics, a short summary and homework.",
   "Class requests": "Reschedule, cancel and make-up requests from students and parents. Approve or decline them.",
-  "Student Learning Plans": "Saved plans for a course (units in order, weeks each). Use one to set a student's goal.",
+  "Student LPs": "Saved plans for a course (units in order, weeks each). Use one to set a student's goal.",
   "Earnings": "Your completed classes this month and what they pay.",
   "Assign": "Give homework, a quiz, a unit test or a mid-term to a student.",
   "Quiz builder": "Pick topics, difficulty and number of questions to make a quiz; save it to finish later.",
