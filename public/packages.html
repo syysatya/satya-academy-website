@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="/app.css"><title>Class packages | Satya Academy</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Class packages | Satya Academy">
+<meta property="og:description" content="One-to-one live math classes with Satya Academy. Choose a package of 24, 48, 96 or 144 classes — bigger packs save more."><meta property="og:image" content="https://satyaacademy.org/og-image.png">
+<meta name="description" content="Satya Academy class packages for K–5, middle school, high school and test prep (AP, SAT, ACT). Prices in INR and USD."></head>
+<body><main class="doc" style="max-width:980px">
+<a class="loginlogo" href="/"><img src="/logo.webp" alt="">Satya Academy</a>
+<style>
+.pk-tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}.pk-tabs button,.pk-cur button{border:1px solid rgba(127,140,170,.35);background:none;color:inherit;border-radius:99px;padding:.45rem .9rem;font:inherit;cursor:pointer}
+.pk-tabs button[aria-pressed=true],.pk-cur button[aria-pressed=true]{background:var(--accent,#1f4fd1);border-color:var(--accent,#1f4fd1);color:#fff}
+.pk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:1rem 0}
+.pk{border:1px solid rgba(127,140,170,.3);border-radius:16px;padding:1.2rem;position:relative;display:flex;flex-direction:column;gap:.35rem}
+.pk.best{border:2px solid var(--accent,#1f4fd1)}.pk .tag{position:absolute;top:-.7rem;left:1rem;background:#30a46c;color:#fff;font-size:.75rem;font-weight:700;padding:.15rem .55rem;border-radius:99px}
+.pk .n{font-family:"Bricolage Grotesque",sans-serif;font-size:2.2rem;font-weight:800;line-height:1}.pk .price{font-size:1.35rem;font-weight:700}.pk small{opacity:.75}
+.pk-cur{display:inline-flex;gap:.3rem}
+</style>
+<div class="card">
+<h1 id="pk-h">Class packages</h1>
+<p id="pk-hi" style="margin-top:0">One-to-one live online classes with a personal learning plan, homework, progress reports and a parent page to follow every class.</p>
+<div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between"><div class="pk-tabs" id="pk-tabs" role="group" aria-label="Level"></div>
+<div class="pk-cur" role="group" aria-label="Currency"><button data-c="USD">$ USD</button><button data-c="INR">₹ INR</button></div></div>
+<div class="pk-grid" id="pk-grid"><p class="muted">Loading packages…</p></div>
+<h2>What every package includes</h2>
+<ul><li>One-hour live classes, one-to-one, at a regular weekly time shown in your time zone.</li>
+<li>A learning plan agreed with you, class notes and homework after each class, and a progress report with a parent meeting every 10 classes.</li>
+<li>A parent login to see classes, homework, progress and payments, and to ask to move a class.</li>
+<li>Cancel at least 24 hours before a class and it is not charged; book a make-up class instead.</li>
+<li>Unused classes can be refunded (less payment transaction charges). See the <a href="/refund-policy">refund policy</a> and <a href="/enrollment-terms">enrollment terms</a>.</li></ul>
+<h2>How to buy</h2>
+<p>Already enrolled? <a href="/parent">Log in to your parent page</a> and choose a package under Payments — you can pay online by card or UPI. New to Satya Academy? <a href="/#trial-booking">Book a free demo class</a> first, or message us.</p>
+<div class="actions"><a class="btn" href="/parent">Buy on parent page</a><a class="btn secondary" id="pk-wa" target="_blank" rel="noopener" href="https://wa.me/919848383468">Ask on WhatsApp</a></div>
+</div>
+<p class="muted" style="text-align:center"><a href="/">satyaacademy.org</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var SLUG = { k5: "K–5", "6-8": "6–8", "9-12": "9–12", test: "Test Prep" };
+  var cur = (q.get("cur") || "").toUpperCase() === "INR" ? "INR" : (q.get("cur") || "").toUpperCase() === "USD" ? "USD" : (Intl.DateTimeFormat().resolvedOptions().timeZone || "").indexOf("Asia/Calcutta") === 0 || (Intl.DateTimeFormat().resolvedOptions().timeZone || "").indexOf("Asia/Kolkata") === 0 ? "INR" : "USD";
+  var who = (q.get("for") || "").replace(/[^A-Za-z .'-]/g, "").slice(0, 40), level = null, all = [];
+  if (who) { document.getElementById("pk-h").textContent = "Class packages for " + who; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function money(n) { return (cur === "USD" ? "$" : "₹") + Number(n).toLocaleString(cur === "USD" ? "en-US" : "en-IN", { maximumFractionDigits: 2 }); }
+  function paint() {
+    var levels = []; all.forEach(function (p) { if (levels.indexOf(p.level) < 0) levels.push(p.level); });
+    if (!level || levels.indexOf(level) < 0) { var want = SLUG[q.get("level")] || ""; level = levels.filter(function (l) { return want && l.indexOf(want) >= 0; })[0] || levels[0]; }
+    document.getElementById("pk-tabs").innerHTML = levels.map(function (l) { return '<button aria-pressed="' + (l === level) + '" data-l="' + esc(l) + '">' + esc(l) + "</button>"; }).join("");
+    document.querySelectorAll(".pk-cur button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.c === cur); });
+    var list = all.filter(function (p) { return p.level === level; }), base = list.length ? (cur === "USD" ? list[0].usd : list[0].inr) / list[0].classes : 0;
+    document.getElementById("pk-grid").innerHTML = list.map(function (p, i) {
+      var price = cur === "USD" ? p.usd : p.inr, per = price / p.classes, save = base ? Math.round((1 - per / base) * 1000) / 10 : 0;
+      return '<div class="pk' + (i === list.length - 1 && list.length > 1 ? " best" : "") + '">' + (save > 0 ? '<span class="tag">Save ' + save + "%</span>" : "") +
+        '<div class="n">' + p.classes + '</div><small>one-hour classes</small><div class="price">' + money(price) + "</div><small>" + money(Math.round(per * 100) / 100) + " per class</small>" +
+        "<small>Use within " + (p.days >= 365 ? Math.round(p.days / 30.4) + " months" : Math.round(p.days / 30) + " months") + "</small></div>";
+    }).join("") || '<p class="muted">No packages for this level yet.</p>';
+    document.querySelectorAll("#pk-tabs button").forEach(function (b) { b.onclick = function () { level = b.dataset.l; paint(); }; });
+    document.getElementById("pk-wa").href = "https://wa.me/919848383468?text=" + encodeURIComponent("Hello Satya Academy, I'd like to know more about the " + level + " class packages" + (who ? " for " + who : "") + ".");
+  }
+  document.querySelectorAll(".pk-cur button").forEach(function (b) { b.onclick = function () { cur = b.dataset.c; paint(); }; });
+  fetch("/api/packages").then(function (r) { return r.json(); }).then(function (d) { all = d.packages || []; paint(); })
+    .catch(function () { document.getElementById("pk-grid").innerHTML = '<p class="muted">Couldn\'t load packages. Please refresh or message us on WhatsApp.</p>'; });
+})();
+</script>
+</body></html>

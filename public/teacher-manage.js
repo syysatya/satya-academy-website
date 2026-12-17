@@ -91,10 +91,12 @@ async function openManage(id) {
     $q("#mg-cred").onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target);
       act(e.submitter, () => api("/api/admin/payments/credits", { json: { userId: id, classes: Number(f.get("classes")), label: f.get("label") } })); };
     $q("#mg-share").onclick = () => {
-      if (B.mode !== "package") return toast("Set Billing to “Prepaid packages” and Save first, so the parent can buy on their page.", true);
-      const first = s.name.split(" ")[0], lines = [`Hello! Here are the class packages for ${first} at Satya Academy${B.tier ? " (" + B.tier + ")" : ""}:`, ""];
-      for (const p of tierPk) { const pr = cur === "USD" ? p.usd : p.inr; lines.push(`• ${p.name}: ${money(pr, cur)} (${money(Math.round(pr / p.classes * 100) / 100, cur)} per class, valid ${p.days} days)`); }
-      lines.push("", "To buy, log in to your parent page and choose a package under Payments:", "https://satyaacademy.org/parent", "", "Bigger packs save more. Please message us with any questions. — Satya Academy");
+      if (B.mode !== "package") toast("Tip: set Billing to “Prepaid packages” and Save, so the parent can also buy on their parent page.");
+      const first = s.name.split(" ")[0], lvl = (B.tier.includes("K–5") ? "k5" : B.tier.includes("6–8") ? "6-8" : B.tier.includes("9–12") ? "9-12" : B.tier.includes("Test") ? "test" : "");
+      const link = `https://satyaacademy.org/packages?for=${encodeURIComponent(first)}&cur=${cur}${lvl ? "&level=" + lvl : ""}`;
+      const lines = [`Hello! Here are the class packages for ${first} at Satya Academy${B.tier ? " (" + B.tier + ")" : ""}:`, "", link, ""];
+      for (const p of tierPk) { const pr = cur === "USD" ? p.usd : p.inr; lines.push(`• ${p.name}: ${money(pr, cur)} (${money(Math.round(pr / p.classes * 100) / 100, cur)} per class)`); }
+      lines.push("", "To buy, log in to your parent page and choose a package under Payments: https://satyaacademy.org/parent", "", "Please message us with any questions. — Satya Academy");
       const msg = lines.join("\n"), box = document.createElement("dialog");
       box.className = "card"; box.style.cssText = "max-width:560px;width:calc(100vw - 2rem)";
       box.innerHTML = `<h3 style="margin-top:0">Packages message</h3><textarea rows="14" style="width:100%">${esc(msg)}</textarea>
@@ -166,13 +168,16 @@ async function viewPeople() {
   v.innerHTML = `<style>.pp-card{display:flex;gap:.9rem;align-items:flex-start;padding:.9rem 1rem;margin:.6rem 0}.pp-av{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;text-transform:capitalize;background:rgba(31,79,209,.12);color:var(--accent,#1f4fd1)}
     .pp-meta{font-size:.85rem;margin:.25rem 0}.pp-strip{display:flex;flex-wrap:wrap;gap:.25rem .9rem;border-top:1px solid rgba(127,140,170,.2);padding-top:.45rem;margin-top:.45rem}
     .pp-strip button,.pp-strip a{background:none;border:0;padding:0;color:var(--accent,#1f4fd1);font:inherit;font-size:.88rem;cursor:pointer;text-decoration:none}.pp-tabs button[aria-selected=true]{font-weight:700;border-bottom:2px solid currentColor}</style>
-    <h1>People</h1>
+    <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap"><h1 style="flex:1;margin:0">People</h1>
+      <button class="btn small" id="pp-share" title="Public price list for any parent or lead (no login)">🔗 Share packages page${newDot("packages-page")}</button></div>
     <div class="pp-tabs actions" role="tablist">${[["students", "Students"], ["parents", "Parents"], ["teachers", "Teachers"], ["leads", "Leads"]].map(([k, n]) =>
       `<button class="btn secondary small" role="tab" aria-selected="${PEOPLE_TAB === k}" data-pt="${k}">${n} (${count[k]})</button>`).join("")}
       <input id="pp-q" placeholder="Search name, username, parent…" value="${esc(PEOPLE_Q)}" style="margin-left:auto;max-width:260px"></div>
     ${FILTERS[PEOPLE_TAB] ? `<div class="actions" style="margin:.2rem 0">${FILTERS[PEOPLE_TAB].map(([k, n]) => `<button class="btn ${PEOPLE_F === k ? "" : "secondary"} small" data-pf="${k}">${n}</button>`).join("")}</div>` : ""}
     <div id="dupes"></div>${rows || '<p class="muted">Nobody here.</p>'}`;
   paintDuplicates($("#dupes"));
+  $("#pp-share").onclick = () => { markSeen("packages-page"); const link = "https://satyaacademy.org/packages";
+    navigator.clipboard.writeText(link).then(() => toast("Link copied: " + link + " — add ?cur=INR or ?level=test if you like."), () => prompt("Copy this link:", link)); };
   v.querySelectorAll("[data-pt]").forEach((b) => b.onclick = () => { PEOPLE_TAB = b.dataset.pt; PEOPLE_F = ""; viewPeople(); });
   v.querySelectorAll("[data-pf]").forEach((b) => b.onclick = () => { PEOPLE_F = b.dataset.pf; viewPeople(); });
   v.querySelectorAll("[data-pm]").forEach((b) => b.onclick = () => openManage(Number(b.dataset.pm)));

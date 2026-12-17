@@ -23,6 +23,11 @@ const OWNED: [string, string][] = [["submissions", "user_id"], ["assignments", "
 
 export async function handleStudentManage(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
+  // Public price list for the shareable /packages page (no login).
+  if (p === "/api/packages" && method === "GET") {
+    const r = await env.DB.prepare("SELECT name, subject AS level, classes, price_inr AS inr, price_usd AS usd, validity_days AS days FROM packages WHERE active = 1 ORDER BY sort, classes").all<Row>();
+    return json({ packages: r.results }, 200, { "Cache-Control": "public, max-age=300" });
+  }
   const mm = p.match(/^\/api\/admin\/students\/(\d+)\/(manage|calendar|delete)$/), pd = p.match(/^\/api\/admin\/parents\/(\d+)\/delete$/);
   if (!mm && !pd && p !== "/api/admin/people/duplicates" && p !== "/api/admin/people") return null;
   const user = await currentUser(request, env);
