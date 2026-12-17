@@ -19,6 +19,7 @@ async function openManage(id) {
     const tOpts = (sel) => d.teachers.map((t) => `<option value="${t.id}" ${Number(sel) === Number(t.id) ? "selected" : ""}>${esc(t.name)}${t.active ? "" : " (off)"}</option>`).join("");
     const cOpts = (sel) => `<option value="">— no course —</option>` + d.courses.map((c) => `<option value="${c.id}" ${Number(sel) === Number(c.id) ? "selected" : ""}>${esc(c.title)}</option>`).join("");
     const tierPk = d.packages.filter((p) => !B.tier || p.subject === B.tier);
+    const disc = (x) => Math.round(Number(x) * (1 - (B.discount || 0) / 100) * 100) / 100;
     const warn = [!d.parents.length && "No parent login", !linked.length && "No class calendar", B.mode === "package" && d.balance && d.balance.remaining <= 2 && "Low class balance"].filter(Boolean);
 
     dlg.innerHTML = `<div style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap">
@@ -54,10 +55,12 @@ async function openManage(id) {
         <div><label>Billing</label><select id="mg-mode"><option value="package" ${B.mode === "package" ? "selected" : ""}>Prepaid packages</option><option value="hourly" ${B.mode === "hourly" ? "selected" : ""}>Monthly invoice (per class)</option><option value="fixed" ${B.mode === "fixed" ? "selected" : ""}>Monthly invoice (fixed fee)</option></select></div>
         <div><label>Currency</label><select id="mg-cur"><option ${cur === "INR" ? "selected" : ""}>INR</option><option ${cur === "USD" ? "selected" : ""}>USD</option></select></div>
         <div style="flex:2"><label>Level (packages the parent sees)</label><select id="mg-tier"><option value="">All levels</option>${d.tiers.map((t) => `<option ${t === B.tier ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>
+        <div><label>Extra discount %</label><input id="mg-off" type="number" min="0" max="50" step="0.5" value="${B.discount || 0}" style="max-width:7rem" title="On top of the bigger-pack discount — also applied when the parent pays"></div>
         <div style="align-self:end"><button class="btn small" id="mg-bill">Save</button></div></div>
       ${d.balance ? `<p style="margin:.6rem 0"><strong>${d.balance.remaining}</strong> classes left · ${d.balance.purchased} bought · ${d.balance.used} used${d.balance.unpaid ? ` · <span class="chip bad">${d.balance.unpaid} owed</span>` : ""}${d.balance.nextExpiry ? ` · next expiry ${esc(d.balance.nextExpiry.slice(0, 10))}` : ""}</p>` : ""}
-      <div class="tablewrap"><table><thead><tr><th>Package</th><th>Level</th><th>Price</th><th>Per class</th><th>Valid</th></tr></thead><tbody>
-        ${tierPk.map((p) => { const pr = cur === "USD" ? p.usd : p.inr; return `<tr><td>${esc(p.name)}</td><td>${esc(p.subject)}</td><td>${money(pr, cur)}</td><td>${money(Math.round(pr / p.classes * 100) / 100, cur)}</td><td>${p.days ? p.days + " days" : "—"}</td></tr>`; }).join("")}</tbody></table></div>
+      <div class="tablewrap"><table><thead><tr><th>Package</th><th>Level</th><th>Price${B.discount ? ` (−${B.discount}%)` : ""}</th><th>Per class</th><th>Valid</th><th></th></tr></thead><tbody>
+        ${tierPk.map((p) => { const pr = disc(cur === "USD" ? p.usd : p.inr); return `<tr><td>${esc(p.name)}</td><td>${esc(p.subject)}</td><td>${money(pr, cur)}${B.discount ? ` <small class="muted"><s>${money(cur === "USD" ? p.usd : p.inr, cur)}</s></small>` : ""}</td><td>${money(Math.round(pr / p.classes * 100) / 100, cur)}</td><td>${p.days ? p.days + " days" : "—"}</td>
+          <td><button class="btn secondary small" data-pked="${p.id}">Edit</button></td></tr>`; }).join("")}</tbody></table></div>
       <div class="actions"><button class="btn" id="mg-share" ${d.parents.length ? "" : "disabled title=\"Add a parent first\""}>Share packages with parent</button></div>
       <form id="mg-cred" class="row"><div><label>Add or remove classes</label><input name="classes" type="number" step="0.5" placeholder="e.g. 24 or -1" required></div>
         <div style="flex:2"><label>Note</label><input name="label" placeholder="e.g. Paid by bank transfer, 24 classes"></div>
@@ -87,15 +90,18 @@ async function openManage(id) {
     $q("#mg-bill").onclick = (e) => act(e.currentTarget, async () => {
       await api(`/api/admin/billing/students/${id}`, { json: { billingType: $q("#mg-mode").value, currency: $q("#mg-cur").value, monthlyFee: B.monthlyFee, parentName: B.parentName, parentEmail: B.parentEmail } });
       await api(`/api/admin/payments/students/${id}/tier`, { json: { tier: $q("#mg-tier").value, trialOk: B.trialOk } });
+      await api(`/api/admin/students/${id}/discount`, { json: { pct: Number($q("#mg-off").value || 0) } });
     });
+    $$("[data-pked]").forEach((b) => b.onclick = () => editPackage(d.packages.find((p) => p.id === Number(b.dataset.pked)), paint));
     $q("#mg-cred").onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target);
       act(e.submitter, () => api("/api/admin/payments/credits", { json: { userId: id, classes: Number(f.get("classes")), label: f.get("label") } })); };
     $q("#mg-share").onclick = () => {
       if (B.mode !== "package") toast("Tip: set Billing to “Prepaid packages” and Save, so the parent can also buy on their parent page.");
       const first = s.name.split(" ")[0], lvl = (B.tier.includes("K–5") ? "k5" : B.tier.includes("6–8") ? "6-8" : B.tier.includes("9–12") ? "9-12" : B.tier.includes("Test") ? "test" : "");
-      const link = `https://satyaacademy.org/packages?for=${encodeURIComponent(first)}&cur=${cur}${lvl ? "&level=" + lvl : ""}`;
+      const link = `https://satyaacademy.org/packages?for=${encodeURIComponent(first)}&cur=${cur}${lvl ? "&level=" + lvl : ""}${B.discount ? "&off=" + B.discount : ""}`;
       const lines = [`Hello! Here are the class packages for ${first} at Satya Academy${B.tier ? " (" + B.tier + ")" : ""}:`, "", link, ""];
-      for (const p of tierPk) { const pr = cur === "USD" ? p.usd : p.inr; lines.push(`• ${p.name}: ${money(pr, cur)} (${money(Math.round(pr / p.classes * 100) / 100, cur)} per class)`); }
+      if (B.discount) lines.push(`Special offer: an extra ${B.discount}% off every package for ${first}.`, "");
+      for (const p of tierPk) { const pr = disc(cur === "USD" ? p.usd : p.inr); lines.push(`• ${p.name}: ${money(pr, cur)} (${money(Math.round(pr / p.classes * 100) / 100, cur)} per class)`); }
       lines.push("", "To buy, log in to your parent page and choose a package under Payments: https://satyaacademy.org/parent", "", "Please message us with any questions. — Satya Academy");
       const msg = lines.join("\n"), box = document.createElement("dialog");
       box.className = "card"; box.style.cssText = "max-width:560px;width:calc(100vw - 2rem)";
@@ -176,8 +182,7 @@ async function viewPeople() {
     ${FILTERS[PEOPLE_TAB] ? `<div class="actions" style="margin:.2rem 0">${FILTERS[PEOPLE_TAB].map(([k, n]) => `<button class="btn ${PEOPLE_F === k ? "" : "secondary"} small" data-pf="${k}">${n}</button>`).join("")}</div>` : ""}
     <div id="dupes"></div>${rows || '<p class="muted">Nobody here.</p>'}`;
   paintDuplicates($("#dupes"));
-  $("#pp-share").onclick = () => { markSeen("packages-page"); const link = "https://satyaacademy.org/packages";
-    navigator.clipboard.writeText(link).then(() => toast("Link copied: " + link + " — add ?cur=INR or ?level=test if you like."), () => prompt("Copy this link:", link)); };
+  $("#pp-share").onclick = sharePackagesLead;
   v.querySelectorAll("[data-pt]").forEach((b) => b.onclick = () => { PEOPLE_TAB = b.dataset.pt; PEOPLE_F = ""; viewPeople(); });
   v.querySelectorAll("[data-pf]").forEach((b) => b.onclick = () => { PEOPLE_F = b.dataset.pf; viewPeople(); });
   v.querySelectorAll("[data-pm]").forEach((b) => b.onclick = () => openManage(Number(b.dataset.pm)));
@@ -218,4 +223,59 @@ async function openSessions(id, name) {
     };
   };
   paint();
+}
+
+// Edit one package (name, prices, classes, validity, on/off). Same endpoint as Payments → Packages.
+function editPackage(p, after) {
+  if (!p) return;
+  const dlg = document.createElement("dialog"); dlg.className = "card"; dlg.style.cssText = "max-width:520px;width:calc(100vw - 2rem)";
+  dlg.innerHTML = `<h3 style="margin-top:0">Edit package</h3><form class="row" style="flex-wrap:wrap">
+    <div style="flex:1 1 100%"><label>Name</label><input name="name" value="${esc(p.name)}" required></div>
+    <div style="flex:1 1 100%"><label>Level</label><input name="subject" value="${esc(p.subject)}"></div>
+    <div><label>Classes</label><input name="classes" type="number" min="1" step="0.5" value="${p.classes}" required></div>
+    <div><label>Price ₹</label><input name="inr" type="number" min="0" value="${p.inr}"></div>
+    <div><label>Price $</label><input name="usd" type="number" min="0" step="0.01" value="${p.usd}"></div>
+    <div><label>Valid (days)</label><input name="days" type="number" min="0" value="${p.days}"></div>
+    <label style="flex:1 1 100%;font-weight:400"><input type="checkbox" name="active" checked> Active (parents can see and buy it)</label>
+    <div class="actions" style="flex:1 1 100%"><button class="btn" type="submit">Save package</button><button class="btn secondary" type="button" data-x>Cancel</button></div></form>
+    <p class="hint">Changes apply to everyone on this level and to the public packages page. Packages already bought keep their old price.</p>`;
+  document.body.appendChild(dlg); dlg.showModal();
+  dlg.querySelector("[data-x]").onclick = () => { dlg.close(); dlg.remove(); };
+  dlg.querySelector("form").onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target);
+    guarded(e.submitter, async () => { await api("/api/admin/payments/packages", { json: { id: p.id, name: f.get("name"), subject: f.get("subject"), classes: Number(f.get("classes")),
+      priceInr: Number(f.get("inr")), priceUsd: Number(f.get("usd")), validityDays: Number(f.get("days")), active: f.get("active") === "on" } }); toast("Package saved."); dlg.close(); dlg.remove(); after && after(); }); };
+}
+
+// Share the public packages page with a lead (no student account yet): level, currency, name and an optional extra discount.
+function sharePackagesLead() {
+  markSeen("packages-page");
+  const dlg = document.createElement("dialog"); dlg.className = "card"; dlg.style.cssText = "max-width:560px;width:calc(100vw - 2rem)";
+  dlg.innerHTML = `<h3 style="margin-top:0">Share packages with a parent</h3><div class="row" style="flex-wrap:wrap">
+    <div><label>Child's name (optional)</label><input id="sl-n" placeholder="e.g. Aarav"></div>
+    <div><label>Level</label><select id="sl-l"><option value="">All levels</option><option value="k5">K–5</option><option value="6-8">Grades 6–8</option><option value="9-12">Grades 9–12</option><option value="test">Test Prep (AP, SAT, ACT)</option></select></div>
+    <div><label>Currency</label><select id="sl-c"><option>USD</option><option>INR</option></select></div>
+    <div><label>Extra discount %</label><input id="sl-o" type="number" min="0" max="50" step="0.5" value="0" style="max-width:7rem"></div></div>
+    <textarea id="sl-m" rows="12" style="width:100%;margin-top:.6rem"></textarea>
+    <div class="actions"><a class="btn" id="sl-wa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn secondary" data-c>Copy</button><button class="btn secondary" data-x>Close</button></div>
+    <p class="hint">The discount is shown to the parent. When they enroll, set the same % in Manage → Extra discount so it applies at payment.</p>`;
+  document.body.appendChild(dlg); dlg.showModal();
+  const g = (x) => dlg.querySelector(x);
+  let pk = [];
+  const LV = { k5: "K–5", "6-8": "6–8", "9-12": "9–12", test: "Test Prep" };
+  const build = () => {
+    const n = g("#sl-n").value.trim(), l = g("#sl-l").value, c = g("#sl-c").value, o = Math.min(50, Math.max(0, Number(g("#sl-o").value) || 0));
+    const link = "https://satyaacademy.org/packages?" + new URLSearchParams(Object.entries({ for: n, level: l, cur: c, off: o || "" }).filter(([, v]) => v)).toString();
+    const m = (x) => (c === "USD" ? "$" : "₹") + Number(Math.round(x * 100) / 100).toLocaleString(c === "USD" ? "en-US" : "en-IN");
+    const lines = [`Hello! Here are Satya Academy's class packages${n ? " for " + n : ""} (one-to-one live online classes, 1 hour each):`, "", link, ""];
+    if (o) lines.push(`Special offer: an extra ${o}% off every package.`, "");
+    const levels = [...new Set(pk.map((p) => p.level))].filter((x) => !l || x.includes(LV[l]));
+    for (const lv of levels) { lines.push(lv + ":"); pk.filter((p) => p.level === lv).forEach((p) => { const pr = (c === "USD" ? p.usd : p.inr) * (1 - o / 100); lines.push(`• ${p.name}: ${m(pr)} (${m(pr / p.classes)} per class)`); }); lines.push(""); }
+    lines.push("Every package includes a learning plan, homework, progress reports and a parent login. We'd be happy to start with a free demo class! — Satya Academy");
+    g("#sl-m").value = lines.join("\n"); g("#sl-wa").href = "https://wa.me/?text=" + encodeURIComponent(g("#sl-m").value);
+  };
+  ["#sl-n", "#sl-l", "#sl-c", "#sl-o"].forEach((x) => g(x).oninput = build);
+  g("#sl-m").oninput = () => { g("#sl-wa").href = "https://wa.me/?text=" + encodeURIComponent(g("#sl-m").value); };
+  g("[data-c]").onclick = () => navigator.clipboard.writeText(g("#sl-m").value).then(() => toast("Copied."));
+  g("[data-x]").onclick = () => { dlg.close(); dlg.remove(); };
+  fetch("/api/packages").then((r) => r.json()).then((d) => { pk = d.packages || []; build(); });
 }

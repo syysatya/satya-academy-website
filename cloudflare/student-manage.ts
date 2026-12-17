@@ -28,7 +28,7 @@ export async function handleStudentManage(request: Request, env: Env): Promise<R
     const r = await env.DB.prepare("SELECT name, subject AS level, classes, price_inr AS inr, price_usd AS usd, validity_days AS days FROM packages WHERE active = 1 ORDER BY sort, classes").all<Row>();
     return json({ packages: r.results }, 200, { "Cache-Control": "public, max-age=300" });
   }
-  const mm = p.match(/^\/api\/admin\/students\/(\d+)\/(manage|calendar|delete)$/), pd = p.match(/^\/api\/admin\/parents\/(\d+)\/delete$/);
+  const mm = p.match(/^\/api\/admin\/students\/(\d+)\/(manage|calendar|delete|discount)$/), pd = p.match(/^\/api\/admin\/parents\/(\d+)\/delete$/);
   if (!mm && !pd && p !== "/api/admin/people/duplicates" && p !== "/api/admin/people") return null;
   const user = await currentUser(request, env);
   if (!user) return fail("Please log in.", 401, "login_required");
@@ -106,7 +106,7 @@ export async function handleStudentManage(request: Request, env: Env): Promise<R
       db.prepare("SELECT id, title FROM courses ORDER BY title COLLATE NOCASE").all<Row>(),
       db.prepare("SELECT course_id FROM enrollments WHERE user_id = ?").bind(id).all<Row>(),
       db.prepare("SELECT * FROM billing_students WHERE user_id = ?").bind(id).first<Row>(),
-      db.prepare("SELECT id, name, subject, classes, price_inr AS inr, price_usd AS usd, validity_days AS days FROM packages WHERE active = 1 ORDER BY subject, classes").all<Row>(),
+      db.prepare("SELECT id, name, subject, classes, price_inr AS inr, price_usd AS usd, validity_days AS days, active, sort FROM packages WHERE active = 1 ORDER BY sort, classes").all<Row>(),
       db.prepare("SELECT id, status, currency, total, lines, created_at AS createdAt, token FROM quotes WHERE user_id = ? ORDER BY id DESC LIMIT 10").bind(id).all<Row>(),
       db.prepare(`SELECT DISTINCT u.id, u.display_name AS name FROM parent_students a JOIN parent_students b ON b.parent_id = a.parent_id AND b.user_id <> a.user_id
         JOIN users u ON u.id = b.user_id WHERE a.user_id = ?`).bind(id).all<Row>(),
@@ -118,7 +118,7 @@ export async function handleStudentManage(request: Request, env: Env): Promise<R
       calendars: cals.results.map((c) => ({ ...c, linked: !!c.linked, ignored: !!c.ignored, teacherId: c.teacherId ?? (own ? own.id : null) })),
       teachers: teachers.results, courses: courses.results, enrolled: enr.results.map((e) => e.course_id),
       billing: { mode: !bill ? "hourly" : Number(bill.prepaid) === 1 ? "package" : String(bill.billing_type || "hourly"), currency: bill?.currency || "INR", tier: bill?.price_tier || "", trialOk: Number(bill?.trial_ok) === 1,
-        monthlyFee: bill?.monthly_fee || 0, parentName: bill?.parent_name || "", parentEmail: bill?.parent_email || "" },
+        discount: Number(bill?.discount_pct) || 0, monthlyFee: bill?.monthly_fee || 0, parentName: bill?.parent_name || "", parentEmail: bill?.parent_email || "" },
       balance: bal ? { purchased: bal.purchased, used: bal.used, remaining: bal.remaining, unpaid: bal.unpaid, nextExpiry: bal.nextExpiry ? new Date(bal.nextExpiry).toISOString() : "" } : null,
       packages: pkgs.results, tiers: [...new Set(pkgs.results.map((x) => String(x.subject)))],
       quotes: quotes.results.map((q) => ({ ...q, lines: JSON.parse(String(q.lines || "[]")) })),
@@ -127,6 +127,13 @@ export async function handleStudentManage(request: Request, env: Env): Promise<R
   if (method !== "POST") return fail("Method not allowed.", 405);
   const b = await readJson(request);
 
+  if (what === "discount") {
+    const pct = Number(b.pct);
+    if (!Number.isFinite(pct) || pct < 0 || pct > 50) return fail("Give a discount from 0 to 50%.");
+    await db.batch([db.prepare("INSERT OR IGNORE INTO billing_students (user_id) VALUES (?)").bind(id),
+      db.prepare("UPDATE billing_students SET discount_pct = ?, updated_at = datetime('now') WHERE user_id = ?").bind(Math.round(pct * 10) / 10, id)]);
+    return json({ ok: true });
+  }
   if (what === "calendar") {
     const cal = text(b.calendarId, 300);
     if (!cal || !(await db.prepare("SELECT 1 AS ok FROM calendar_sources WHERE calendar_id = ?").bind(cal).first())) return fail("Calendar not found.", 404);

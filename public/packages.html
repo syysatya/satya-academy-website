@@ -42,8 +42,10 @@
   var q = new URLSearchParams(location.search);
   var SLUG = { k5: "K–5", "6-8": "6–8", "9-12": "9–12", test: "Test Prep" };
   var cur = (q.get("cur") || "").toUpperCase() === "INR" ? "INR" : (q.get("cur") || "").toUpperCase() === "USD" ? "USD" : (Intl.DateTimeFormat().resolvedOptions().timeZone || "").indexOf("Asia/Calcutta") === 0 || (Intl.DateTimeFormat().resolvedOptions().timeZone || "").indexOf("Asia/Kolkata") === 0 ? "INR" : "USD";
+  var off = Math.min(50, Math.max(0, parseFloat(q.get("off")) || 0));
   var who = (q.get("for") || "").replace(/[^A-Za-z .'-]/g, "").slice(0, 40), level = null, all = [];
   if (who) { document.getElementById("pk-h").textContent = "Class packages for " + who; }
+  if (off) { document.getElementById("pk-hi").insertAdjacentHTML("afterend", '<p style="background:rgba(48,164,108,.15);border-radius:12px;padding:.6rem .9rem;font-weight:600">🎁 Special offer: an extra ' + off + '% off every package (prices below include it).</p>'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function money(n) { return (cur === "USD" ? "$" : "₹") + Number(n).toLocaleString(cur === "USD" ? "en-US" : "en-IN", { maximumFractionDigits: 2 }); }
   function paint() {
@@ -53,9 +55,9 @@
     document.querySelectorAll(".pk-cur button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.c === cur); });
     var list = all.filter(function (p) { return p.level === level; }), base = list.length ? (cur === "USD" ? list[0].usd : list[0].inr) / list[0].classes : 0;
     document.getElementById("pk-grid").innerHTML = list.map(function (p, i) {
-      var price = cur === "USD" ? p.usd : p.inr, per = price / p.classes, save = base ? Math.round((1 - per / base) * 1000) / 10 : 0;
+      var list0 = cur === "USD" ? p.usd : p.inr, price = Math.round(list0 * (1 - off / 100) * 100) / 100, per = price / p.classes, save = base ? Math.round((1 - per / base) * 1000) / 10 : 0;
       return '<div class="pk' + (i === list.length - 1 && list.length > 1 ? " best" : "") + '">' + (save > 0 ? '<span class="tag">Save ' + save + "%</span>" : "") +
-        '<div class="n">' + p.classes + '</div><small>one-hour classes</small><div class="price">' + money(price) + "</div><small>" + money(Math.round(per * 100) / 100) + " per class</small>" +
+        '<div class="n">' + p.classes + '</div><small>one-hour classes</small><div class="price">' + money(price) + "</div>" + (off ? "<small><s>" + money(list0) + "</s></small>" : "") + "<small>" + money(Math.round(per * 100) / 100) + " per class</small>" +
         "<small>Use within " + (p.days >= 365 ? Math.round(p.days / 30.4) + " months" : Math.round(p.days / 30) + " months") + "</small></div>";
     }).join("") || '<p class="muted">No packages for this level yet.</p>';
     document.querySelectorAll("#pk-tabs button").forEach(function (b) { b.onclick = function () { level = b.dataset.l; paint(); }; });
