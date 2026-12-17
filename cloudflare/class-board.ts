@@ -48,9 +48,16 @@ async function boardRoom(request: Request, env: Env, code: string, url: URL) {
   }
 }
 
-// Board pictures: any logged-in person (names are random and only appear on boards they can open).
+// Board pictures: any logged-in person (names are random and only appear on boards they can open),
+// or a guest holding a valid no-login board link (?c=<board>&k=<key>[&u=<student>]).
+async function boardGuestOk(env: Env, url: URL) {
+  const c = Number(url.searchParams.get("c")) || 0, k = url.searchParams.get("k") || "", u = Number(url.searchParams.get("u")) || 0;
+  if (!c || !k) return false;
+  if (c >= DEMO_BOARD) return !!(await demoGuest(env, c, k));
+  return !!u && k === await classLinkKey(env, c, u);
+}
 async function boardImage(request: Request, env: Env, name: string) {
-  if (!(await currentUser(request, env)) && !(await currentTeacher(request, env))) return fail("Please log in.", 401);
+  if (!(await currentUser(request, env)) && !(await currentTeacher(request, env)) && !(await boardGuestOk(env, new URL(request.url)))) return fail("Please log in.", 401);
   const obj = await env.FILES.get("boardimg/" + name);
   if (!obj) return fail("Not found.", 404);
   return new Response(obj.body, { headers: { "Content-Type": obj.httpMetadata?.contentType || "image/webp",
@@ -82,7 +89,8 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     let user = await currentUser(request, env);
     let s: Row | null = null, teacher = false;
     const guestKey = url.searchParams.get("k") || "";
-    const guest = !user && guestKey && Number(m[1]) >= DEMO_BOARD ? await demoGuest(env, Number(m[1]), guestKey) : null;
+    // A valid demo link wins over any other (student/parent) login in the same browser; an admin login keeps the admin view.
+    const guest = (!user || user.role !== "admin") && guestKey && Number(m[1]) >= DEMO_BOARD ? await demoGuest(env, Number(m[1]), guestKey) : null;
     // A student's invite link to a regular class (Admin -> Sessions): opens the board as that student without logging in.
     const linkUid = Number(url.searchParams.get("u")) || 0;
     if (!user && guestKey && linkUid && Number(m[1]) < DEMO_BOARD && guestKey === await classLinkKey(env, Number(m[1]), linkUid))
