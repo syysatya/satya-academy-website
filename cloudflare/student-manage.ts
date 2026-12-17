@@ -1,0 +1,113 @@
+// Admin → Students → Manage: everything about one student on one screen (MeritHub-style person hub).
+//   GET  /api/admin/students/<id>/manage          profile, parents, class calendars (+ teacher, course), courses, package setup and balance, quotes
+//   POST /api/admin/students/<id>/calendar        {calendarId, linked}  link or unlink one class calendar
+//   POST /api/admin/students/<id>/delete          {confirm: username}   delete the student and everything that belongs only to them
+//   POST /api/admin/parents/<id>/delete           {confirm: username}   delete a parent login (children stay)
+//   GET  /api/admin/people/duplicates             people who look like the same person (same name), for cleanup
+// The actions themselves (teacher, course, parent login, credits, price tier) use the existing endpoints.
+import type { Env } from "./worker";
+import { currentUser, fail, json, readJson, text } from "./platform";
+import { studentBalance } from "./payments";
+
+type Row = Record<string, unknown>;
+
+// A student's own rows, deleted child-first before the login (most also cascade). Money records (payments, paid quotes/invoices) are kept;
+// worksheets are shared resources and are only unlinked. Each delete runs on its own, so a table missing on one database can't block the rest.
+const OWNED: [string, string][] = [["submissions", "user_id"], ["assignments", "user_id"], ["lesson_progress", "user_id"], ["lesson_reflections", "user_id"],
+  ["lesson_quiz_results", "user_id"], ["practice_attempts", "user_id"], ["practice_access", "user_id"], ["bank_answers", "user_id"], ["bank_question_flags", "user_id"],
+  ["bank_quizzes", "user_id"], ["enrollments", "user_id"], ["calendar_students", "user_id"], ["class_attendance", "user_id"], ["class_reschedule_requests", "user_id"],
+  ["class_bookings", "user_id"], ["class_prep", "user_id"], ["class_audio", "user_id"], ["recording_consent", "user_id"], ["class_credits", "user_id"],
+  ["student_goals", "user_id"], ["student_plans", "user_id"], ["ptm_reports", "user_id"], ["review_links", "user_id"], ["reviews", "user_id"],
+  ["notifications", "user_id"], ["chat_messages", "student_id"], ["parent_students", "user_id"], ["billing_students", "user_id"], ["sessions", "user_id"]];
+
+export async function handleStudentManage(request: Request, env: Env): Promise<Response | null> {
+  const url = new URL(request.url), p = url.pathname, method = request.method;
+  const mm = p.match(/^\/api\/admin\/students\/(\d+)\/(manage|calendar|delete)$/), pd = p.match(/^\/api\/admin\/parents\/(\d+)\/delete$/);
+  if (!mm && !pd && p !== "/api/admin/people/duplicates") return null;
+  const user = await currentUser(request, env);
+  if (!user) return fail("Please log in.", 401, "login_required");
+  if (user.role !== "admin") return fail("Admin only.", 403);
+  if (method === "POST") { const o = request.headers.get("Origin"); if (o && o !== url.origin) return fail("Origin not allowed.", 403); }
+  const db = env.DB;
+
+  if (p === "/api/admin/people/duplicates" && method === "GET") {
+    const r = await db.prepare(`SELECT 'student' AS kind, id, username, display_name AS name, active FROM users WHERE role = 'student'
+      UNION ALL SELECT 'parent', id, username, display_name, active FROM parents`).all<Row>();
+    const key = (n: unknown) => String(n || "").toLowerCase().replace(/^(mr|mrs|ms|dr)\.?\s+/, "").replace(/[^a-z]/g, "");
+    const groups = new Map<string, Row[]>();
+    for (const x of r.results) { const k = x.kind + ":" + key(x.name); if (key(x.name)) groups.set(k, [...(groups.get(k) || []), x]); }
+    return json({ groups: [...groups.values()].filter((g) => g.length > 1) });
+  }
+
+  if (pd) {
+    if (method !== "POST") return fail("Method not allowed.", 405);
+    const id = Number(pd[1]), b = await readJson(request);
+    const par = await db.prepare("SELECT username FROM parents WHERE id = ?").bind(id).first<Row>();
+    if (!par) return fail("Parent not found.", 404);
+    if (String(b.confirm || "").trim().toLowerCase() !== String(par.username).toLowerCase()) return fail("Type the parent's username to confirm.");
+    await db.batch([db.prepare("DELETE FROM parent_sessions WHERE parent_id = ?").bind(id), db.prepare("DELETE FROM parent_students WHERE parent_id = ?").bind(id),
+      db.prepare("DELETE FROM parents WHERE id = ?").bind(id)]);
+    return json({ ok: true });
+  }
+
+  const id = Number(mm![1]), what = mm![2];
+  const st = await db.prepare("SELECT id, username, display_name AS name, active, last_login_at AS lastLoginAt, created_at AS createdAt FROM users WHERE id = ? AND role = 'student'").bind(id).first<Row>();
+  if (!st) return fail("Student not found.", 404);
+
+  if (what === "manage" && method === "GET") {
+    const [parents, cals, teachers, courses, enr, bill, pkgs, quotes, siblings] = await Promise.all([
+      db.prepare("SELECT p.id, p.username, p.display_name AS name, p.gender, p.active FROM parent_students ps JOIN parents p ON p.id = ps.parent_id WHERE ps.user_id = ?").bind(id).all<Row>(),
+      db.prepare(`SELECT cs.calendar_id AS id, cs.name, cs.teacher_id AS teacherId, cs.course_id AS courseId, cs.ignored,
+          EXISTS (SELECT 1 FROM calendar_students x WHERE x.calendar_id = cs.calendar_id AND x.user_id = ?1) AS linked,
+          (SELECT group_concat(u.display_name, ', ') FROM calendar_students x JOIN users u ON u.id = x.user_id WHERE x.calendar_id = cs.calendar_id AND x.user_id <> ?1) AS others,
+          (SELECT MIN(s.start_at) FROM class_sessions s WHERE s.calendar_id = cs.calendar_id AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.start_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')) AS nextAt
+        FROM calendar_sources cs ORDER BY linked DESC, cs.ignored, cs.name COLLATE NOCASE`).bind(id).all<Row>(),
+      db.prepare("SELECT id, display_name AS name, user_id IS NOT NULL AS own, active FROM teachers ORDER BY (user_id IS NULL), display_name COLLATE NOCASE").all<Row>(),
+      db.prepare("SELECT id, title FROM courses ORDER BY title COLLATE NOCASE").all<Row>(),
+      db.prepare("SELECT course_id FROM enrollments WHERE user_id = ?").bind(id).all<Row>(),
+      db.prepare("SELECT * FROM billing_students WHERE user_id = ?").bind(id).first<Row>(),
+      db.prepare("SELECT id, name, subject, classes, price_inr AS inr, price_usd AS usd, validity_days AS days FROM packages WHERE active = 1 ORDER BY subject, classes").all<Row>(),
+      db.prepare("SELECT id, status, currency, total, lines, created_at AS createdAt, token FROM quotes WHERE user_id = ? ORDER BY id DESC LIMIT 10").bind(id).all<Row>(),
+      db.prepare(`SELECT DISTINCT u.id, u.display_name AS name FROM parent_students a JOIN parent_students b ON b.parent_id = a.parent_id AND b.user_id <> a.user_id
+        JOIN users u ON u.id = b.user_id WHERE a.user_id = ?`).bind(id).all<Row>(),
+    ]);
+    const own = teachers.results.find((t) => Number(t.own) === 1);
+    const bal = bill && Number(bill.prepaid) === 1 ? await studentBalance(db, id) : null;
+    return json({
+      student: st, parents: parents.results, siblings: siblings.results,
+      calendars: cals.results.map((c) => ({ ...c, linked: !!c.linked, ignored: !!c.ignored, teacherId: c.teacherId ?? (own ? own.id : null) })),
+      teachers: teachers.results, courses: courses.results, enrolled: enr.results.map((e) => e.course_id),
+      billing: { mode: !bill ? "hourly" : Number(bill.prepaid) === 1 ? "package" : String(bill.billing_type || "hourly"), currency: bill?.currency || "INR", tier: bill?.price_tier || "", trialOk: Number(bill?.trial_ok) === 1,
+        monthlyFee: bill?.monthly_fee || 0, parentName: bill?.parent_name || "", parentEmail: bill?.parent_email || "" },
+      balance: bal ? { purchased: bal.purchased, used: bal.used, remaining: bal.remaining, unpaid: bal.unpaid, nextExpiry: bal.nextExpiry ? new Date(bal.nextExpiry).toISOString() : "" } : null,
+      packages: pkgs.results, tiers: [...new Set(pkgs.results.map((x) => String(x.subject)))],
+      quotes: quotes.results.map((q) => ({ ...q, lines: JSON.parse(String(q.lines || "[]")) })),
+    });
+  }
+  if (method !== "POST") return fail("Method not allowed.", 405);
+  const b = await readJson(request);
+
+  if (what === "calendar") {
+    const cal = text(b.calendarId, 300);
+    if (!cal || !(await db.prepare("SELECT 1 AS ok FROM calendar_sources WHERE calendar_id = ?").bind(cal).first())) return fail("Calendar not found.", 404);
+    if (b.linked === true) {
+      const c = await db.prepare("SELECT course_id FROM calendar_sources WHERE calendar_id = ?").bind(cal).first<Row>();
+      await db.batch([db.prepare("INSERT OR IGNORE INTO calendar_students (calendar_id, user_id) VALUES (?, ?)").bind(cal, id),
+        db.prepare("UPDATE calendar_sources SET ignored = 0 WHERE calendar_id = ?").bind(cal),
+        ...(c?.course_id ? [db.prepare("INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?, ?)").bind(id, c.course_id)] : [])]);
+    } else await db.prepare("DELETE FROM calendar_students WHERE calendar_id = ? AND user_id = ?").bind(cal, id).run();
+    return json({ ok: true });
+  }
+
+  // delete: only with the username typed back; removes the student's own rows in every table, then the login.
+  if (String(b.confirm || "").trim().toLowerCase() !== String(st.username).toLowerCase()) return fail("Type the student's username to confirm.");
+  const money = await db.prepare(`SELECT (SELECT COUNT(*) FROM payments WHERE user_id = ?1) + (SELECT COUNT(*) FROM invoices WHERE user_id = ?1 AND status = 'paid')
+    + (SELECT COUNT(*) FROM quotes WHERE user_id = ?1 AND status = 'paid') AS n`).bind(id).first<{ n: number }>();
+  if (Number(money?.n) > 0) return fail("This student has payment records, so they can't be deleted. Switch them off (archive) instead — their payments stay on record.", 409);
+  await db.batch([db.prepare("UPDATE worksheets SET student_id = NULL WHERE student_id = ?").bind(id), db.prepare("UPDATE quotes SET user_id = NULL WHERE user_id = ?").bind(id),
+    db.prepare("DELETE FROM invoices WHERE user_id = ? AND status <> 'paid'").bind(id)]).catch(() => {});
+  for (const [t, c] of OWNED) await db.prepare(`DELETE FROM ${t} WHERE ${c} = ?`).bind(id).run().catch(() => {});
+  try { await db.prepare("DELETE FROM users WHERE id = ? AND role = 'student'").bind(id).run(); }
+  catch (e) { return fail("Couldn't delete this student completely (" + String((e as Error).message).slice(0, 120) + "). Archive (switch off) instead.", 409); }
+  return json({ ok: true });
+}
