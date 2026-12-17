@@ -51,6 +51,7 @@ const brand = (name) => `<div class="brand"><img src="/logo.webp" alt=""><div><b
   const box = document.getElementById("doc");
   let d; try { const r = await fetch("/api/pay/" + encodeURIComponent(T)); d = await r.json(); if (!r.ok) throw new Error(d.error || "This link is not valid."); }
   catch (e) { box.innerHTML = `<p>${esc(e.message)}</p><p class="small">Please ask Satya Academy for a new link.</p>`; return; }
+  if (d.enrollFirst) { location.replace("/enroll?t=" + encodeURIComponent(T)); return; }
   const q = d.quote, cur = q.currency, back = new URLSearchParams(location.search).get("back");
   const status = q.status === "paid" ? '<span class="status paid">Paid</span>' : q.status === "expired" ? '<span class="status">Expired</span>' : q.status === "cancelled" ? '<span class="status">Cancelled</span>' : '<span class="status">Awaiting payment</span>';
   const other = [["UPI", d.payOther.upi], ["Bank transfer", d.payOther.bank], ["PayPal", d.payOther.paypal]].filter((x) => x[1]);

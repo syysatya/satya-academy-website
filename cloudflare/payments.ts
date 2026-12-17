@@ -14,11 +14,15 @@
 //   Parent:  GET  /api/parent/payments        quotes, receipts and class balances of their children
 //            POST /api/parent/invoices/<id>/pay   -> Razorpay link for a sent monthly invoice
 //   Student: GET  /api/student/balance
+//   Enrollment links (0059_enrollment.sql): POST /api/admin/payments/enrollments {packageIds, currency, course, leadName?, leadEmail?, leadPhone?, expiresDays, note}
+//            GET/POST /api/enroll/<token>   the parent's form (student + parent details, package, logins, terms) -> then /pay?t=<token>
+//            On payment the student + parent logins are made, linked, and the package's classes added.
 // Razorpay keys are Cloudflare secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET.
 // No GST registration yet: documents are receipts, not tax invoices.
 import type { Env } from "./worker";
 import { isDemoTitle } from "./trials"; // demos are free for parents
-import { currentUser, fail, int as toInt, json, readJson, text } from "./platform";
+import { currentUser, fail, hashPassword, int as toInt, json, readJson, text } from "./platform";
+import { checkEnrollment, nextFreeName } from "./enroll-logic";
 import { classStatus, getSetting } from "./classes";
 import { currentParent } from "./billing";
 import { parentEmail, teacherAlert, SITE } from "./notify";
@@ -52,7 +56,9 @@ function shapeQuote(r: Row) {
   return { id: r.id, number: `SA-Q-${String(r.id).padStart(4, "0")}`, token: r.token, userId: r.user_id ?? null, studentName: r.student_name || "",
     leadName: r.lead_name, leadEmail: r.lead_email, leadPhone: r.lead_phone, trialId: r.trial_id ?? null, currency: r.currency,
     lines: JSON.parse(String(r.lines || "[]")), discount: r.discount, total: r.total, note: r.note, status: expired ? "expired" : r.status,
-    expiresAt: r.expires_at, createdAt: r.created_at, sentAt: r.sent_at, paidAt: r.paid_at, credited: !!r.credited, link: `${SITE}/pay?t=${r.token}` };
+    expiresAt: r.expires_at, createdAt: r.created_at, sentAt: r.sent_at, paidAt: r.paid_at, credited: !!r.credited,
+    enroll: Number(r.enroll) === 1, enrollAt: r.enroll_at ?? null, enrollData: enrollPublic(r.enroll_data),
+    link: Number(r.enroll) === 1 ? `${SITE}/enroll?t=${r.token}` : `${SITE}/pay?t=${r.token}` };
 }
 function shapePayment(r: Row) {
   return { id: r.id, receiptNo: receiptNumber(Number(r.id), String(r.paid_at)), token: r.token, quoteId: r.quote_id ?? null, invoiceId: r.invoice_id ?? null,
@@ -60,6 +66,8 @@ function shapePayment(r: Row) {
     currency: r.currency, amount: r.amount, method: r.method, reference: r.reference, refunded: r.refunded_amount, note: r.note, paidAt: r.paid_at,
     receiptLink: `${SITE}/receipt?t=${r.token}` };
 }
+// The parent's answers without the password hashes (admin view).
+function enrollPublic(raw: unknown) { if (!raw) return null; try { const d = JSON.parse(String(raw)); delete d.secrets; return d; } catch { return null; } }
 const Q_SQL = "SELECT q.*, u.display_name AS student_name FROM quotes q LEFT JOIN users u ON u.id = q.user_id";
 const P_SQL = "SELECT p.*, u.display_name AS student_name FROM payments p LEFT JOIN users u ON u.id = p.user_id";
 
@@ -137,6 +145,10 @@ async function recordPayment(env: PayEnv, p: { quoteId?: number | null; invoiceI
   const paymentId = Number(r.meta.last_row_id);
   if (q) {
     await db.prepare("UPDATE quotes SET status = 'paid', paid_at = ? WHERE id = ? AND status <> 'paid'").bind(nowIso, q.id).run();
+    if (Number(q.enroll) === 1 && !q.user_id && q.enroll_at) {
+      const uid = await enrollAccounts(env, q).catch((e) => { console.error("Enrollment accounts failed", e); return null; });
+      if (uid) { q = { ...q, user_id: uid }; await db.prepare("UPDATE payments SET user_id = ? WHERE id = ?").bind(uid, paymentId).run(); }
+    }
     await creditQuote(db, { ...q, status: "paid", paid_at: nowIso }, paymentId);
   }
   if (p.invoiceId) await db.prepare("UPDATE invoices SET status = 'paid', paid_at = datetime('now') WHERE id = ?").bind(p.invoiceId).run();
@@ -164,7 +176,7 @@ async function razorpayLink(env: PayEnv, o: { amount: number; currency: string; 
 export async function handlePayments(request: Request, env: PayEnv): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method, db = env.DB;
   const isAdmin = p === "/api/admin/payments" || p.startsWith("/api/admin/payments/");
-  const isPublic = p.startsWith("/api/pay/") || p.startsWith("/api/receipt/") || p === "/api/payments/razorpay-webhook";
+  const isPublic = p.startsWith("/api/pay/") || p.startsWith("/api/enroll/") || p.startsWith("/api/receipt/") || p === "/api/payments/razorpay-webhook";
   const isParent = p === "/api/parent/payments" || p === "/api/parent/packages/buy" || /^\/api\/parent\/invoices\/\d+\/pay$/.test(p);
   const isStudent = p === "/api/student/balance";
   if (!isAdmin && !isPublic && !isParent && !isStudent) return null;
@@ -215,6 +227,7 @@ async function publicRoutes(request: Request, env: PayEnv, url: URL, p: string, 
     const s = await settingsOf(db);
     return json({ receipt: shapePayment(r), academy: { name: s.academy || "Satya Academy", address: s.address || "Visakhapatnam, Andhra Pradesh, India", footer: s.footer || "" } });
   }
+  if ((m = p.match(/^\/api\/enroll\/([a-f0-9]{40})$/))) return await enrollRoutes(request, env, m[1], method);
   if (!(m = p.match(/^\/api\/pay\/([a-f0-9]{40})(?:\/(start|return))?$/))) return fail("Not found.", 404);
   const q = await db.prepare(Q_SQL + " WHERE q.token = ?").bind(m[1]).first<Row>();
   if (!q || q.status === "draft") return fail("This link is not valid.", 404);
@@ -222,11 +235,13 @@ async function publicRoutes(request: Request, env: PayEnv, url: URL, p: string, 
   if (method === "GET" && !m[2]) {
     const paid = quote.status === "paid" ? await db.prepare("SELECT token FROM payments WHERE quote_id = ? ORDER BY id DESC LIMIT 1").bind(q.id).first<Row>() : null;
     const s = await settingsOf(db);
-    return json({ quote: { ...quote, token: undefined, trialId: undefined, userId: undefined }, canPayOnline: gatewayReady(env), receiptToken: paid?.token || "",
+    if (quote.enroll && !quote.enrollAt) return json({ enrollFirst: true });
+    return json({ quote: { ...quote, token: undefined, trialId: undefined, userId: undefined, enrollData: undefined }, canPayOnline: gatewayReady(env), receiptToken: paid?.token || "",
       payOther: { upi: s.upi || "", bank: s.bank || "", paypal: s.paypal || "" }, academy: { name: s.academy || "Satya Academy" } });
   }
   if (method === "POST" && m[2] === "start") {
     if (quote.status === "paid") return fail("This quote is already paid.", 409);
+    if (quote.enroll && !quote.enrollAt) return fail("Please fill in the enrollment form first.", 409);
     if (quote.status !== "sent") return fail(quote.status === "expired" ? "This quote has expired. Please ask Satya Academy for a new one." : "This quote can't be paid.", 409);
     if (!gatewayReady(env)) return fail("Online payment is not set up yet. Please use one of the other ways to pay.", 409);
     if (q.gateway_link_url) return json({ url: q.gateway_link_url });
@@ -344,13 +359,29 @@ async function adminRoutes(request: Request, env: PayEnv, p: string, method: str
     const id = int(b.id);
     if (id) {
       const r = await db.prepare(`UPDATE quotes SET user_id = ?, lead_name = ?, lead_email = ?, lead_phone = ?, currency = ?, lines = ?, discount = ?, total = ?, note = ?, expires_at = ?,
-        gateway_link_id = '', gateway_link_url = '' WHERE id = ? AND status IN ('draft','sent')`).bind(userId, text(b.leadName, 120), text(b.leadEmail, 200), text(b.leadPhone, 40), currency, JSON.stringify(lines), discount, total, text(b.note, 1000), expires, id).run();
+        gateway_link_id = '', gateway_link_url = '' WHERE id = ? AND status IN ('draft','sent') AND enroll = 0`).bind(userId, text(b.leadName, 120), text(b.leadEmail, 200), text(b.leadPhone, 40), currency, JSON.stringify(lines), discount, total, text(b.note, 1000), expires, id).run();
       if (!r.meta.changes) return fail("A paid or cancelled quote can't be changed.", 409);
       return json({ ok: true, id });
     }
     const r = await db.prepare(`INSERT INTO quotes (token, user_id, lead_name, lead_email, lead_phone, trial_id, currency, lines, discount, total, note, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .bind(token(), userId, text(b.leadName, 120), text(b.leadEmail, 200), text(b.leadPhone, 40), int(b.trialId), currency, JSON.stringify(lines), discount, total, text(b.note, 1000), expires).run();
     return json({ ok: true, id: r.meta.last_row_id });
+  }
+  if (p === "/api/admin/payments/enrollments") {
+    const ids = Array.isArray(b.packageIds) ? [...new Set(b.packageIds.map(Number).filter((n) => n > 0))].slice(0, 20) : [];
+    const currency = b.currency === "USD" ? "USD" : "INR", course = text(b.course, 80);
+    if (!course) return fail("Type the course, e.g. SAT Math.");
+    if (!ids.length) return fail("Choose at least one package to offer.");
+    const ph = ids.map(() => "?").join(",");
+    const ok = (await db.prepare(`SELECT id, price_inr, price_usd FROM packages WHERE active = 1 AND id IN (${ph})`).bind(...ids).all<Row>()).results
+      .filter((r) => Number(currency === "USD" ? r.price_usd : r.price_inr) > 0).map((r) => Number(r.id));
+    if (!ok.length) return fail(`None of those packages has a ${currency} price.`);
+    const days = Math.max(1, Math.min(90, Math.round(Number(b.expiresDays || 14)))), expires = new Date(Date.now() + days * DAY).toISOString();
+    const tk = token();
+    const r = await db.prepare(`INSERT INTO quotes (token, lead_name, lead_email, lead_phone, trial_id, currency, lines, total, note, status, sent_at, expires_at, enroll, enroll_packages, enroll_data)
+      VALUES (?, ?, ?, ?, ?, ?, '[]', 0, ?, 'sent', datetime('now'), ?, 1, ?, ?)`).bind(tk, text(b.leadName, 120), text(b.leadEmail, 200), text(b.leadPhone, 40), int(b.trialId),
+      currency, text(b.note, 1000), expires, JSON.stringify(ok), JSON.stringify({ course })).run();
+    return json({ ok: true, id: r.meta.last_row_id, link: `${SITE}/enroll?t=${tk}` });
   }
   if ((m = p.match(/^\/api\/admin\/payments\/quotes\/(\d+)\/(send|cancel|link)$/))) {
     const q = await db.prepare(Q_SQL + " WHERE q.id = ?").bind(Number(m[1])).first<Row>();
@@ -381,7 +412,8 @@ async function adminRoutes(request: Request, env: PayEnv, p: string, method: str
     if (!(amount > 0)) return fail("Enter the amount received.");
     const quoteId = int(b.quoteId), invoiceId = int(b.invoiceId), userId = int(b.userId);
     if (!quoteId && !invoiceId && !userId) return fail("Choose what this payment is for.");
-    if (quoteId) { const q = await db.prepare("SELECT status FROM quotes WHERE id = ?").bind(quoteId).first<Row>(); if (!q || q.status === "paid" || q.status === "cancelled") return fail("That quote is already paid or cancelled.", 409); }
+    if (quoteId) { const q = await db.prepare("SELECT status, enroll, enroll_at FROM quotes WHERE id = ?").bind(quoteId).first<Row>(); if (!q || q.status === "paid" || q.status === "cancelled") return fail("That quote is already paid or cancelled.", 409);
+      if (Number(q.enroll) === 1 && !q.enroll_at) return fail("The parent has not filled in the enrollment form yet.", 409); }
     const pay = await recordPayment(env, { quoteId, invoiceId, userId, amount, currency: b.currency === "USD" ? "USD" : "INR", method: mth, reference: text(b.reference, 200), note: text(b.note, 300) });
     return json({ ok: true, payment: shapePayment(pay) });
   }
@@ -437,4 +469,75 @@ export async function lowBalanceAlerts(env: PayEnv) {
       `Dear ${pe.parent_name || "parent"},\n\n${r.display_name} has ${b.remaining} class${b.remaining === 1 ? "" : "es"} left in the current package. Classes continue as usual; to renew, open the parent portal and choose Buy / renew:\n${SITE}/parent\n\nWarm regards,\nSatyanarayana Yedla\nSatya Academy`).catch(() => {});
   }
   if (lines.length) await teacherAlert(env, `Low class balance: ${lines.length} student${lines.length > 1 ? "s" : ""}`, [...lines, "", `Send a renewal quote from the teacher dashboard → Payments: ${SITE}/teacher`]);
+}
+
+// ---------- enrollment ----------
+// The parent's form for an enrollment link. They may correct and resend it until it is paid.
+async function enrollRoutes(request: Request, env: PayEnv, tk: string, method: string): Promise<Response> {
+  const db = env.DB;
+  const q = await db.prepare(Q_SQL + " WHERE q.token = ? AND q.enroll = 1").bind(tk).first<Row>();
+  if (!q) return fail("This enrollment link is not valid.", 404);
+  const quote = shapeQuote(q), offered = JSON.parse(String(q.enroll_packages || "[]")) as number[];
+  const data = (enrollPublic(q.enroll_data) || {}) as Row, course = String(data.course || "");
+  if (method === "GET") {
+    const ph = offered.map(() => "?").join(",") || "NULL", cur = String(q.currency);
+    const pk = (await db.prepare(`SELECT * FROM packages WHERE id IN (${ph}) ORDER BY sort, classes`).bind(...offered).all<Row>()).results;
+    return json({ status: quote.status, course, currency: cur, submitted: !!q.enroll_at, expiresAt: q.expires_at, payLink: `/pay?t=${tk}`,
+      lead: { name: q.lead_name, email: q.lead_email, phone: q.lead_phone }, feePct: cur === "USD" ? await usdFeePct(db) : 0,
+      packages: pk.map((p) => ({ id: Number(p.id), name: String(p.name), tier: String(p.subject), classes: Number(p.classes), price: Number(cur === "USD" ? p.price_usd : p.price_inr), validityDays: Number(p.validity_days) })) });
+  }
+  if (method !== "POST") return fail("Method not allowed.", 405);
+  if (quote.status === "paid") return fail("This enrollment is already paid. Thank you!", 409);
+  if (quote.status !== "sent") return fail(quote.status === "expired" ? "This link has expired. Please ask Satya Academy for a new one." : "This link can't be used any more.", 409);
+  const c = checkEnrollment(await readJson(request), offered, course);
+  if (!c.ok) return fail(c.error);
+  const a = c.answers;
+  for (const u of [a.student.username, a.parent.username]) {
+    const t = await db.prepare(`SELECT (SELECT 1 FROM users WHERE username = ?1) AS u, (SELECT 1 FROM parents WHERE username = ?1) AS p, (SELECT 1 FROM teachers WHERE username = ?1) AS t`).bind(u).first<Row>();
+    if (t?.u || t?.p || t?.t) return fail(`The username "${u}" is already taken. Please choose another.`, 409);
+  }
+  const pk = await db.prepare("SELECT * FROM packages WHERE id = ?").bind(a.packageId).first<Row>();
+  const price = Number(q.currency === "USD" ? pk?.price_usd : pk?.price_inr);
+  if (!pk || !(price > 0)) return fail("That package is not available. Please choose another.");
+  const lines = withFee([{ label: `${course}: ${pk.name}`, qty: 1, rate: round2(price), amount: round2(price), packageId: Number(pk.id), classes: Number(pk.classes), validityDays: Number(pk.validity_days) }],
+    String(q.currency), 0, await usdFeePct(db));
+  const [sh, ph] = await Promise.all([hashPassword(c.studentPassword), hashPassword(c.parentPassword)]);
+  const stored = { ...a, tier: String(pk.subject || ""), secrets: { student: sh, parent: ph } };
+  await db.prepare(`UPDATE quotes SET lines = ?, discount = 0, total = ?, lead_name = ?, lead_email = ?, lead_phone = ?, enroll_data = ?, enroll_at = datetime('now'),
+    gateway_link_id = '', gateway_link_url = '' WHERE id = ? AND status = 'sent'`).bind(JSON.stringify(lines), quoteTotal(lines, 0), a.parent.name, a.parent.email, a.parent.phone, JSON.stringify(stored), q.id).run();
+  if (!q.enroll_at) await teacherAlert(env, `Enrollment form: ${a.student.name} (${course})`, [`${a.parent.name} (${a.parent.relation}) filled in the enrollment form for ${a.student.name}, grade ${a.student.grade}.`,
+    `Package: ${pk.name}. Waiting for payment.`, `Preferred times (${a.timeZone}): ${a.preferredTimes}`, "", `Admin → Payments: ${SITE}/teacher`]).catch(() => {});
+  return json({ ok: true, payLink: `/pay?t=${tk}` });
+}
+
+// After payment: student login, parent login (linked), billing details. Returns the student's user id.
+async function enrollAccounts(env: PayEnv, q: Row): Promise<number> {
+  const db = env.DB, d = JSON.parse(String(q.enroll_data || "{}"));
+  const s = d.student, pa = d.parent, sec = d.secrets;
+  if (!s?.username || !pa?.username || !sec?.student || !sec?.parent) throw new Error("enrollment data incomplete");
+  const takenIn = async (base: string) => new Set((await db.prepare(`SELECT username AS n FROM users WHERE username LIKE ?1 UNION SELECT username FROM parents WHERE username LIKE ?1 UNION SELECT username FROM teachers WHERE username LIKE ?1`)
+    .bind(base.slice(0, 26) + "%").all<{ n: string }>()).results.map((r) => String(r.n).toLowerCase()));
+  const sTaken = await takenIn(s.username);
+  const studentName = nextFreeName(s.username, (u) => sTaken.has(u));
+  const pTaken = await takenIn(pa.username); pTaken.add(studentName);
+  const parentName = nextFreeName(pa.username, (u) => pTaken.has(u));
+  const r = await db.prepare("INSERT INTO users (username, display_name, role, password_hash, password_salt, must_change_password, time_zone) VALUES (?, ?, 'student', ?, ?, 0, ?)")
+    .bind(studentName, s.name, sec.student.hash, sec.student.salt, d.timeZone || "").run();
+  const userId = Number(r.meta.last_row_id);
+  const pr = await db.prepare("INSERT INTO parents (username, display_name, password_hash, password_salt) VALUES (?, ?, ?, ?)").bind(parentName, pa.name, sec.parent.hash, sec.parent.salt).run();
+  await db.batch([
+    db.prepare("INSERT OR IGNORE INTO parent_students (parent_id, user_id) VALUES (?, ?)").bind(Number(pr.meta.last_row_id), userId),
+    db.prepare("INSERT OR IGNORE INTO billing_students (user_id) VALUES (?)").bind(userId),
+    db.prepare("UPDATE billing_students SET currency = ?, parent_name = ?, parent_email = ?, price_tier = ?, updated_at = datetime('now') WHERE user_id = ?").bind(q.currency === "USD" ? "USD" : "INR", pa.name, pa.email, d.tier || "", userId),
+    db.prepare("UPDATE quotes SET user_id = ?, enroll_data = ? WHERE id = ?").bind(userId, JSON.stringify({ ...d, secrets: undefined, student: { ...s, username: studentName }, parent: { ...pa, username: parentName } }), q.id),
+    ...(q.trial_id ? [db.prepare("UPDATE trial_requests SET status = 'enrolled', converted_at = COALESCE(converted_at, datetime('now')), user_id = ? WHERE id = ?").bind(userId, q.trial_id)] : []),
+  ]);
+  const renamed = studentName !== s.username || parentName !== pa.username;
+  await teacherAlert(env, `New student enrolled: ${s.name} (${d.course})`, [`${pa.name} paid and ${s.name} is now a student. Logins created: student "${studentName}", parent "${parentName}".`,
+    renamed ? "Note: a chosen username was taken just before payment, so a number was added. Please tell the parent." : "",
+    `Grade ${s.grade}${s.school ? ", " + s.school : ""}${s.curriculum ? ", " + s.curriculum : ""}. Goal: ${s.goal || "-"}`, `Preferred times (${d.timeZone}): ${d.preferredTimes}`,
+    "", "Next: assign a teacher and a Learning Plan, and create the class calendar."]).catch(() => {});
+  if (pa.email) await parentEmail(env, pa.email, `Welcome to Satya Academy, ${s.name}!`,
+    `Dear ${pa.name},\n\nThank you for enrolling ${s.name} in ${d.course}. Your payment is received and the classes are added.\n\nLog in at ${SITE}/login\n  Student username: ${studentName}\n  Parent username: ${parentName}\n(with the passwords you chose on the form)\n\nWe will confirm the class times with you shortly on WhatsApp.\n\nWarm regards,\nSatyanarayana Yedla\nSatya Academy`).catch(() => {});
+  return userId;
 }

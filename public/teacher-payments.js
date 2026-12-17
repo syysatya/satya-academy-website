@@ -17,6 +17,7 @@ async function viewPayments() {
       <p class="hint" style="margin:.4rem 0 0">${d.gatewayReady ? "Parents can pay quotes and invoices online. Payments are recorded automatically." : "Until Razorpay is connected, quotes show your UPI / bank / PayPal details (Billing → payment details) and you record payments here by hand."}
       Unused classes can be refunded less transaction charges: refund in the Razorpay dashboard (or by bank), then record it here.</p></div>
     ${low.length ? `<div class="card" style="border-color:var(--warn)"><strong>Low class balance</strong><p style="margin:.3rem 0 0">${low.map((s) => `${esc(s.name)}: <b>${s.remaining}</b> left <button class="btn small secondary" type="button" data-renew="${s.id}">Renewal quote</button>`).join(" &nbsp; ")}</p></div>` : ""}
+    <div class="sectionhead"><h2>New enrollment link</h2></div><div class="card" id="py-enroll">${enrollForm(d)}</div>
     <div class="sectionhead"><h2>${PY.form && PY.form.id ? "Edit quote" : "New quote"}</h2></div><div class="card" id="py-quote"></div>
     <div class="sectionhead"><h2>Quotes</h2></div><div class="card tablewrap">${quoteTable(d.quotes)}</div>
     <div class="sectionhead"><h2>Class balances (prepaid students)</h2></div><p class="hint">USD transaction charge: <input id="fee-pct" type="number" min="0" max="10" step="0.5" value="${d.usdFeePct ?? 2}" style="width:5rem">% · added as its own line on USD quotes and online invoice payments.</p><div class="card tablewrap">${balanceTable(d.students)}</div>
@@ -24,6 +25,47 @@ async function viewPayments() {
     <div class="sectionhead"><h2>Packages</h2></div><div class="card">${packageTable(d.packages)}</div>`;
   drawQuoteForm();
   bindPayments();
+  bindEnroll();
+}
+
+// Enrollment link: the parent fills in student + parent details, picks one of the packages you tick, accepts the terms and pays.
+// On payment the student and parent logins are made automatically and the classes added.
+function enrollForm(d) {
+  const tiers = [...new Set(d.packages.filter((p) => p.active).map((p) => p.subject || "Other"))];
+  return `<p class="hint" style="margin-top:0">The parent fills in the student's and their own details, chooses one of the packages you tick, sets the logins, accepts the <a href="/enrollment-terms" target="_blank" rel="noopener">enrollment terms</a> and pays. After payment the student and parent logins are created and the classes added. Then assign the teacher, Learning Plan and class calendar.</p>
+    <div class="row"><div><label for="en-course">Course</label><input id="en-course" value="SAT Math" maxlength="80"></div>
+      <div><label for="en-cur">Currency</label><select id="en-cur"><option>USD</option><option>INR</option></select></div>
+      <div><label for="en-days">Link valid for (days)</label><input id="en-days" type="number" min="1" max="90" value="14"></div></div>
+    <div class="row"><div><label for="en-ln">Parent's name (optional)</label><input id="en-ln"></div><div><label for="en-le">Email (optional)</label><input id="en-le" type="email"></div><div><label for="en-lp">Phone / WhatsApp (optional)</label><input id="en-lp"></div></div>
+    <label style="margin-top:.8rem">Packages to offer</label>
+    ${tiers.map((t) => `<div style="margin:.3rem 0"><b class="hint">${esc(t)}</b><div class="actions" style="margin:.2rem 0">${d.packages.filter((p) => p.active && (p.subject || "Other") === t).map((p) =>
+      `<label class="chip" style="cursor:pointer"><input type="checkbox" data-enpk="${p.id}" ${/test prep|sat/i.test(t) ? "checked" : ""}> ${esc(p.name)} · ${pyMoney(p.priceUsd, "USD")} / ${pyMoney(p.priceInr, "INR")}</label>`).join(" ")}</div></div>`).join("")}
+    <div class="actions"><button class="btn" type="button" id="en-make">Create link and copy</button></div><div id="en-out"></div>`;
+}
+function bindEnroll() {
+  const b = $("#en-make"); if (!b) return;
+  b.addEventListener("click", async () => {
+    const ids = [...document.querySelectorAll("[data-enpk]:checked")].map((x) => Number(x.dataset.enpk));
+    try {
+      const r = await api("/api/admin/payments/enrollments", { json: { course: $("#en-course").value, currency: $("#en-cur").value, expiresDays: Number($("#en-days").value) || 14,
+        leadName: $("#en-ln").value, leadEmail: $("#en-le").value, leadPhone: $("#en-lp").value, packageIds: ids } });
+      const msg = `Hello! Here is the Satya Academy enrollment form for ${$("#en-course").value}. Please fill in the details, choose a package and pay here: ${r.link}`;
+      try { await navigator.clipboard.writeText(r.link); toast("Enrollment link copied."); } catch (e) { toast("Enrollment link created."); }
+      $("#en-out").innerHTML = `<p style="margin:.6rem 0 0"><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a> &nbsp;<a class="btn small secondary" target="_blank" rel="noopener" href="${esc(pyWa(msg))}">Send on WhatsApp</a></p>`;
+      setTimeout(viewPayments, 4000);
+    } catch (e) { toast(e.message, true); }
+  });
+}
+function enrollInfo(q) {
+  if (!q.enroll) return "";
+  const e = q.enrollData || {}, s = e.student, p = e.parent;
+  if (!q.enrollAt || !s) return `<div class="hint"><span class="chip">Enrollment · ${esc(e.course || "")}</span> waiting for the parent to fill in the form</div>`;
+  return `<details class="hint"><summary><span class="chip">Enrollment · ${esc(e.course || "")}</span> form filled ${esc(pyDay(q.enrollAt))}</summary><div style="white-space:pre-line">${esc([
+    `Student: ${s.name}, ${s.grade}${s.school ? ", " + s.school : ""}${s.curriculum ? ", " + s.curriculum : ""}${s.country ? ", " + s.country : ""}`,
+    s.email ? `Student email: ${s.email}` : "", s.currentScore || s.targetScore ? `SAT Math: now ${s.currentScore || "-"}, target ${s.targetScore || "-"}${s.testDate ? ", test " + s.testDate : ""}` : "",
+    s.goal ? `Goal: ${s.goal}` : "", `Parent: ${p.name} (${p.relation}), ${p.email}, ${p.phone}`, `Times (${e.timeZone}): ${e.preferredTimes}`,
+    `Logins: student "${s.username}", parent "${p.username}"${q.userId ? "" : " (created after payment)"}`, e.notes ? `Notes: ${e.notes}` : "", e.heard ? `Heard via: ${e.heard}` : "",
+    `Accepted terms v${e.termsVersion} and recording consent`].filter(Boolean).join("\n"))}</div></details>`;
 }
 
 function packageTable(P) {
@@ -42,11 +84,11 @@ function quoteTable(Q) {
   if (!Q.length) return '<p class="muted" style="margin:0">No quotes yet.</p>';
   return `<table><thead><tr><th>Quote</th><th>For</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${Q.map((q) => {
     const who = q.studentName || q.leadName || "—", msg = `Hello! Here is your Satya Academy quote ${q.number} for ${pyMoney(q.total, q.currency)}. You can view and pay it here: ${q.link}`;
-    return `<tr><td>${esc(q.number)}<div class="hint">${esc(pyDay(q.createdAt))}</div></td><td>${esc(who)}${!q.userId ? ' <span class="chip">New</span>' : ""}<div class="hint">${esc(q.lines.map((l) => l.label).join(", "))}</div></td>
+    return `<tr><td>${esc(q.number)}<div class="hint">${esc(pyDay(q.createdAt))}</div></td><td>${esc(who)}${!q.userId ? ' <span class="chip">New</span>' : ""}<div class="hint">${esc(q.lines.map((l) => l.label).join(", "))}</div>${enrollInfo(q)}</td>
       <td><b>${pyMoney(q.total, q.currency)}</b></td><td>${PY_CHIP[q.status] || esc(q.status)}${q.status === "paid" && !q.userId ? '<div class="hint">Link to a student to add the classes</div>' : ""}</td>
       <td><div class="actions" style="margin:0">
       ${q.status === "draft" ? `<button class="btn small" type="button" data-qsend="${q.id}">Send</button><button class="btn small secondary" type="button" data-qedit="${q.id}">Edit</button>` : ""}
-      ${q.status === "sent" || q.status === "expired" ? `<a class="btn small secondary" href="${esc(pyWa(msg))}" target="_blank" rel="noopener">WhatsApp</a><button class="btn small secondary" type="button" data-copy="${esc(q.link)}">Copy link</button><button class="btn small" type="button" data-qpaid="${q.id}">Record payment</button>${q.status === "expired" ? `<button class="btn small secondary" type="button" data-qsend="${q.id}">Re-send</button>` : `<button class="btn small secondary" type="button" data-qedit="${q.id}">Edit</button>`}` : ""}
+      ${q.status === "sent" || q.status === "expired" ? `<a class="btn small secondary" href="${esc(pyWa(msg))}" target="_blank" rel="noopener">WhatsApp</a><button class="btn small secondary" type="button" data-copy="${esc(q.link)}">Copy link</button><button class="btn small" type="button" data-qpaid="${q.id}">Record payment</button>${q.status === "expired" ? `<button class="btn small secondary" type="button" data-qsend="${q.id}">Re-send</button>` : (q.enroll ? "" : `<button class="btn small secondary" type="button" data-qedit="${q.id}">Edit</button>`)}` : ""}
       ${q.status !== "paid" && q.status !== "cancelled" ? `<button class="btn small danger" type="button" data-qcancel="${q.id}">Cancel</button>` : ""}
       ${q.status !== "draft" ? `<a class="btn small secondary" href="${esc(q.link)}" target="_blank" rel="noopener">Open</a>` : ""}
       ${q.status === "paid" && !q.userId ? `<select data-qlink="${q.id}" aria-label="Link to student"><option value="">Link to student…</option>${PY.d.students.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select>` : ""}
