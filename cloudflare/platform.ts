@@ -271,7 +271,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const { results } = await db.prepare(
       `SELECT u.id, u.username, u.display_name AS displayName, u.active, u.last_login_at AS lastLoginAt,
               (SELECT COUNT(*) FROM enrollments e WHERE e.user_id = u.id) AS courseCount
-         FROM users u WHERE u.role = 'student' ORDER BY u.display_name COLLATE NOCASE`).all();
+         FROM users u WHERE u.role = 'student' ORDER BY u.active DESC, u.display_name COLLATE NOCASE`).all(); // archived (switched off) last
     return json({ students: results });
   }
   if (method === "POST" && p === "/api/admin/students") {
