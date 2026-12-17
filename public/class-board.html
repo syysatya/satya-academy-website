@@ -319,7 +319,7 @@ async function start() {
   B.board = SatyaBoard.create($("#board"), {
     live: true, me: B.info.me.id, teacher, color: teacher ? "#1f4fd1" : "#1b1d24", paper: "grid",
     canErase: (st) => teacher || st.by === B.info.me.id,
-    imageUrl: (key) => "/api/classboard/img/" + key.slice("boardimg/".length),
+    imageUrl: (key) => "/api/classboard/img/" + key.slice("boardimg/".length) + (SQ.includes("k=") ? SQ + "&c=" + SID : ""), // guests: pass the link key
     onOp: (op) => sendMsg(op),
     pageAt: () => { const c = curTab(), end = c.pg + tabLen(c); return c.k === "board" && end < (B.pagesN || 1) ? end : null; }, // new page stays in this board
     onLive: throttle((d) => sendMsg({ t: "live", st: d ? d.st : null }), 80),
