@@ -117,3 +117,100 @@ async function paintDuplicates(el) {
       <br><small class="muted">Open each with Manage, then archive or delete the extra one.</small></div>`;
   } catch (e) { /* banner only */ }
 }
+
+// ---------- People hub: Students · Parents · Teachers · Leads (MeritHub-style, our theme) ----------
+let PEOPLE_TAB = "students", PEOPLE_Q = "", PEOPLE_F = "";
+async function viewPeople() {
+  markSeen("people");
+  const v = $("#view"); v.innerHTML = '<p class="muted">Loading…</p>';
+  const d = await api("/api/admin/people");
+  const when = (iso) => iso ? new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "—";
+  const chip = (t, bad) => `<span class="chip ${bad ? "bad" : ""}">${t}</span>`;
+  const act = d.students.filter((s) => s.active);
+  const FILTERS = { students: [["", "All active"], ["noparent", "No parent"], ["nocal", "No class calendar"], ["low", "Low balance"], ["off", "Archived"]],
+    leads: [["", "Open"], ["new", "New"], ["booked", "Demo booked"], ["done", "Demo done"], ["enrolled", "Enrolled"], ["lost", "Closed"]] };
+  const count = { students: act.length, parents: d.parents.length, teachers: d.teachers.length, leads: d.leads.filter((l) => !["enrolled", "lost", "closed"].includes(l.status)).length };
+  const q = PEOPLE_Q.toLowerCase(), hit = (...xs) => !q || xs.some((x) => String(x || "").toLowerCase().includes(q));
+  let rows = "";
+  if (PEOPLE_TAB === "students") {
+    const list = d.students.filter((s) => PEOPLE_F === "off" ? !s.active : s.active).filter((s) => !PEOPLE_F || PEOPLE_F === "off" ||
+      (PEOPLE_F === "noparent" && !s.parents.length) || (PEOPLE_F === "nocal" && !s.calendars) || (PEOPLE_F === "low" && s.prepaid && s.remaining !== null && s.remaining <= 2))
+      .filter((s) => hit(s.name, s.username, ...s.parents, ...s.teachers));
+    rows = list.map((s) => `<div class="card pp-card"><div class="pp-av">${esc(String(s.name || "?").slice(0, 2))}</div><div style="flex:1;min-width:0">
+      <strong>${esc(s.name)}</strong> <span class="muted">@${esc(s.username)}</span> ${s.active ? "" : chip("Archived", true)}
+      <div class="muted pp-meta">👪 ${s.parents.length ? esc(s.parents.join(", ")) : '<span style="color:#e5484d">No parent</span>'} · 🧑‍🏫 ${s.teachers.length ? esc(s.teachers.join(", ")) : "—"} · 📅 next ${esc(when(s.nextAt))}
+        ${s.prepaid ? ` · 💳 ${s.remaining ?? 0} classes left` : ""} · ${esc(s.currency)}${s.tier ? " · " + esc(s.tier) : ""}</div>
+      <div class="pp-strip"><button data-pm="${s.id}">⚙️ Manage</button><button data-ps="${s.id}" data-n="${esc(s.name)}">📅 Classes</button>
+        <a href="/teach?as=admin#/students/${s.id}">📈 Student page</a><a href="/teach?as=admin#/chat">💬 Chat</a></div></div></div>`).join("");
+  } else if (PEOPLE_TAB === "parents") {
+    rows = d.parents.filter((p) => hit(p.name, p.username, ...p.children.map((c) => c.name))).map((p) => `<div class="card pp-card"><div class="pp-av">${esc(String(p.name || "?").replace(/^(mr|mrs|ms)\.?\s*/i, "").slice(0, 2))}</div><div style="flex:1">
+      <strong>${esc(p.name)}</strong> <span class="muted">@${esc(p.username)}</span> ${p.active ? "" : chip("Off", true)}
+      <div class="pp-strip">${p.children.length ? p.children.map((c) => `<button data-pm="${c.id}">👩‍🎓 ${esc(c.name)}</button>`).join("") : '<span class="muted">No children linked</span>'}</div></div></div>`).join("");
+  } else if (PEOPLE_TAB === "teachers") {
+    rows = d.teachers.filter((t) => hit(t.name, t.username)).map((t) => `<div class="card pp-card"><div class="pp-av">${esc(String(t.name).slice(0, 2))}</div><div style="flex:1">
+      <strong>${esc(t.name)}</strong> ${t.own ? chip("You (admin)") : `<span class="muted">@${esc(t.username || "")}</span>`} ${t.active ? "" : chip("Off", true)}
+      <div class="muted pp-meta">${t.students} student${t.students === 1 ? "" : "s"}</div>
+      <div class="pp-strip"><button data-goto="teachers">🧑‍🏫 Teacher settings</button><button data-goto="availability">🕒 Availability</button></div></div></div>`).join("");
+  } else {
+    const open = (l) => !["enrolled", "lost", "closed"].includes(l.status);
+    const list = d.leads.filter((l) => !PEOPLE_F ? open(l) : PEOPLE_F === "lost" ? ["lost", "closed"].includes(l.status) : l.status === PEOPLE_F).filter((l) => hit(l.studentName, l.parentName, l.email, l.phone));
+    const stage = (k) => d.leads.filter((l) => l.status === k).length;
+    rows = `<div class="card" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center"><strong>Pipeline:</strong>
+      ${[["new", "New"], ["contacted", "Contacted"], ["booked", "Demo booked"], ["done", "Demo done"], ["enrolled", "Enrolled"]].map(([k, n], i) => `${i ? "→" : ""} ${chip(n + " " + stage(k))}`).join(" ")}</div>` +
+      list.map((l) => `<div class="card pp-card"><div class="pp-av">${esc(String(l.studentName || "?").slice(0, 2))}</div><div style="flex:1">
+      <strong>${esc(l.studentName)}</strong> <span class="muted">${esc(l.grade || "")} · ${esc(l.subject || "")}</span> ${chip(esc(l.status))}
+      ${l.match ? ` <span class="chip bad" title="A student with this name already exists — convert by linking to them, not as a new student">Same name as student “${esc(l.match)}”</span>` : ""}
+      <div class="muted pp-meta">👪 ${esc(l.parentName || "")} · ${esc(l.email || "")} · ${esc(l.phone || "")} · asked ${esc(String(l.createdAt || "").slice(0, 10))}${l.demoAt ? " · demo " + esc(when(l.demoAt)) : ""}</div>
+      <div class="pp-strip"><button data-goto="trials">📥 Open in Trial requests</button>${l.userId ? `<button data-pm="${l.userId}">⚙️ Manage student</button>` : ""}</div></div></div>`).join("");
+  }
+  v.innerHTML = `<style>.pp-card{display:flex;gap:.9rem;align-items:flex-start;padding:.9rem 1rem;margin:.6rem 0}.pp-av{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;text-transform:capitalize;background:rgba(31,79,209,.12);color:var(--accent,#1f4fd1)}
+    .pp-meta{font-size:.85rem;margin:.25rem 0}.pp-strip{display:flex;flex-wrap:wrap;gap:.25rem .9rem;border-top:1px solid rgba(127,140,170,.2);padding-top:.45rem;margin-top:.45rem}
+    .pp-strip button,.pp-strip a{background:none;border:0;padding:0;color:var(--accent,#1f4fd1);font:inherit;font-size:.88rem;cursor:pointer;text-decoration:none}.pp-tabs button[aria-selected=true]{font-weight:700;border-bottom:2px solid currentColor}</style>
+    <h1>People</h1>
+    <div class="pp-tabs actions" role="tablist">${[["students", "Students"], ["parents", "Parents"], ["teachers", "Teachers"], ["leads", "Leads"]].map(([k, n]) =>
+      `<button class="btn secondary small" role="tab" aria-selected="${PEOPLE_TAB === k}" data-pt="${k}">${n} (${count[k]})</button>`).join("")}
+      <input id="pp-q" placeholder="Search name, username, parent…" value="${esc(PEOPLE_Q)}" style="margin-left:auto;max-width:260px"></div>
+    ${FILTERS[PEOPLE_TAB] ? `<div class="actions" style="margin:.2rem 0">${FILTERS[PEOPLE_TAB].map(([k, n]) => `<button class="btn ${PEOPLE_F === k ? "" : "secondary"} small" data-pf="${k}">${n}</button>`).join("")}</div>` : ""}
+    <div id="dupes"></div>${rows || '<p class="muted">Nobody here.</p>'}`;
+  paintDuplicates($("#dupes"));
+  v.querySelectorAll("[data-pt]").forEach((b) => b.onclick = () => { PEOPLE_TAB = b.dataset.pt; PEOPLE_F = ""; viewPeople(); });
+  v.querySelectorAll("[data-pf]").forEach((b) => b.onclick = () => { PEOPLE_F = b.dataset.pf; viewPeople(); });
+  v.querySelectorAll("[data-pm]").forEach((b) => b.onclick = () => openManage(Number(b.dataset.pm)));
+  v.querySelectorAll("[data-ps]").forEach((b) => b.onclick = () => openSessions(Number(b.dataset.ps), b.dataset.n));
+  v.querySelectorAll("[data-goto]").forEach((b) => b.onclick = () => setTab(b.dataset.goto));
+  const qi = $("#pp-q"); let t = 0;
+  qi.oninput = () => { clearTimeout(t); t = setTimeout(() => { PEOPLE_Q = qi.value; viewPeople().then(() => { const n = $("#pp-q"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }, 300); };
+}
+
+// One student's classes: Upcoming · Past · Summary, with attendance export (CSV).
+async function openSessions(id, name) {
+  const dlg = document.createElement("dialog");
+  dlg.className = "card"; dlg.style.cssText = "max-width:860px;width:calc(100vw - 2rem);max-height:calc(100vh - 2rem);overflow:auto";
+  document.body.appendChild(dlg); dlg.showModal(); dlg.innerHTML = '<p class="muted">Loading…</p>';
+  const end = () => { dlg.close(); dlg.remove(); };
+  dlg.addEventListener("close", () => dlg.remove());
+  let d; try { d = await api(`/api/admin/classes?student=${id}&back=180&ahead=60`); } catch (e) { dlg.innerHTML = `<p>${esc(e.message)}</p>`; return; }
+  const cls = d.classes.filter((c) => !c.hidden).sort((a, b) => a.startAt.localeCompare(b.startAt));
+  const up = cls.filter((c) => c.status === "upcoming" || c.status === "live"), past = cls.filter((c) => !up.includes(c)).reverse();
+  const lab = { completed: "Completed", cancelled: "Cancelled", expired: "Missed (no-show)", upcoming: "Upcoming", live: "Live now" };
+  const fmt = (iso) => new Date(iso).toLocaleString([], { weekday: "short", year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const tbl = (xs) => xs.length ? `<div class="tablewrap"><table><thead><tr><th>When (your time)</th><th>Class</th><th>Status</th></tr></thead><tbody>${xs.map((c) =>
+    `<tr><td>${esc(fmt(c.startAt))}</td><td>${esc(c.title)}</td><td>${esc(lab[c.status] || c.status)}${c.rescheduledFrom ? ' <span class="chip">moved</span>' : ""}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted">None.</p>';
+  const months = {}; past.forEach((c) => { const k = c.startAt.slice(0, 7); (months[k] ||= { completed: 0, cancelled: 0, expired: 0 }); if (months[k][c.status] !== undefined) months[k][c.status]++; });
+  const summary = `<div class="tablewrap"><table><thead><tr><th>Month</th><th>Completed</th><th>Cancelled</th><th>Missed</th><th>Attendance</th></tr></thead><tbody>${Object.entries(months).map(([m, x]) => {
+    const all = x.completed + x.expired; return `<tr><td>${m}</td><td>${x.completed}</td><td>${x.cancelled}</td><td>${x.expired}</td><td>${all ? Math.round(x.completed / all * 100) + "%" : "—"}</td></tr>`; }).join("")}</tbody></table></div>`;
+  let tab = "up";
+  const paint = () => {
+    dlg.innerHTML = `<div style="display:flex;align-items:center;gap:.5rem"><h2 style="margin:0;flex:1">Classes — ${esc(name)}</h2><button class="btn secondary small" data-csv>⬇ Attendance CSV</button><button class="btn secondary small" data-x>✕</button></div>
+      <div class="actions">${[["up", `Upcoming (${up.length})`], ["past", `Past (${past.length})`], ["sum", "Summary"]].map(([k, n]) => `<button class="btn ${tab === k ? "" : "secondary"} small" data-t="${k}">${n}</button>`).join("")}</div>
+      ${tab === "up" ? tbl(up) : tab === "past" ? tbl(past) : summary}<p class="hint">Last 6 months and next 2 months.</p>`;
+    dlg.querySelector("[data-x]").onclick = end;
+    dlg.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => { tab = b.dataset.t; paint(); });
+    dlg.querySelector("[data-csv]").onclick = () => {
+      const q = (x) => `"${String(x).replace(/"/g, '""')}"`;
+      const csv = ["Date (UTC),Class,Status", ...past.slice().reverse().map((c) => [c.startAt.slice(0, 16).replace("T", " "), c.title, lab[c.status] || c.status].map(q).join(","))].join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `attendance-${name.replace(/\W+/g, "-")}.csv`; a.click();
+    };
+  };
+  paint();
+}

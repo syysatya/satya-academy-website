@@ -3,6 +3,7 @@
 //   POST /api/admin/students/<id>/calendar        {calendarId, linked}  link or unlink one class calendar
 //   POST /api/admin/students/<id>/delete          {confirm: username}   delete the student and everything that belongs only to them
 //   POST /api/admin/parents/<id>/delete           {confirm: username}   delete a parent login (children stay)
+//   GET  /api/admin/people                         People hub: students, parents, teachers, leads (one call)
 //   GET  /api/admin/people/duplicates             people who look like the same person (same name), for cleanup
 // The actions themselves (teacher, course, parent login, credits, price tier) use the existing endpoints.
 import type { Env } from "./worker";
@@ -23,13 +24,47 @@ const OWNED: [string, string][] = [["submissions", "user_id"], ["assignments", "
 export async function handleStudentManage(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
   const mm = p.match(/^\/api\/admin\/students\/(\d+)\/(manage|calendar|delete)$/), pd = p.match(/^\/api\/admin\/parents\/(\d+)\/delete$/);
-  if (!mm && !pd && p !== "/api/admin/people/duplicates") return null;
+  if (!mm && !pd && p !== "/api/admin/people/duplicates" && p !== "/api/admin/people") return null;
   const user = await currentUser(request, env);
   if (!user) return fail("Please log in.", 401, "login_required");
   if (user.role !== "admin") return fail("Admin only.", 403);
   if (method === "POST") { const o = request.headers.get("Origin"); if (o && o !== url.origin) return fail("Origin not allowed.", 403); }
   const db = env.DB;
 
+  if (p === "/api/admin/people" && method === "GET") {
+    const now = new Date().toISOString();
+    const [studs, pars, links, teach, leads] = await Promise.all([
+      db.prepare(`SELECT u.id, u.username, u.display_name AS name, u.active, u.last_login_at AS lastLoginAt, COALESCE(b.prepaid, 0) AS prepaid, COALESCE(b.currency, 'INR') AS currency,
+          COALESCE(b.price_tier, '') AS tier, (SELECT COUNT(*) FROM enrollments e WHERE e.user_id = u.id) AS courses,
+          (SELECT MIN(s.start_at) FROM calendar_students x JOIN class_sessions s ON s.calendar_id = x.calendar_id WHERE x.user_id = u.id AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.start_at > ?1) AS nextAt
+        FROM users u LEFT JOIN billing_students b ON b.user_id = u.id WHERE u.role = 'student' ORDER BY u.active DESC, u.display_name COLLATE NOCASE`).bind(now).all<Row>(),
+      db.prepare("SELECT id, username, display_name AS name, active FROM parents ORDER BY display_name COLLATE NOCASE").all<Row>(),
+      db.prepare("SELECT ps.parent_id, ps.user_id FROM parent_students ps").all<Row>(),
+      db.prepare(`SELECT t.id, t.username, t.display_name AS name, t.active, t.user_id IS NOT NULL AS own,
+          (SELECT COUNT(DISTINCT x.user_id) FROM calendar_sources cs JOIN calendar_students x ON x.calendar_id = cs.calendar_id
+            WHERE cs.ignored = 0 AND (cs.teacher_id = t.id OR (cs.teacher_id IS NULL AND t.user_id IS NOT NULL))) AS students
+        FROM teachers t ORDER BY (t.user_id IS NULL), t.display_name COLLATE NOCASE`).all<Row>(),
+      db.prepare(`SELECT id, parent_name AS parentName, student_name AS studentName, email, phone, grade, subject, status, demo_at AS demoAt, created_at AS createdAt, user_id AS userId
+        FROM trial_requests ORDER BY id DESC LIMIT 300`).all<Row>(),
+    ]);
+    const cal = await db.prepare(`SELECT x.user_id, cs.calendar_id, COALESCE(t.display_name, (SELECT display_name FROM teachers WHERE user_id IS NOT NULL LIMIT 1)) AS teacher
+      FROM calendar_students x JOIN calendar_sources cs ON cs.calendar_id = x.calendar_id AND cs.ignored = 0 LEFT JOIN teachers t ON t.id = cs.teacher_id`).all<Row>();
+    const names = new Map(studs.results.map((x) => [x.id, x.name])), pnames = new Map(pars.results.map((x) => [x.id, x.name]));
+    const norm = (n: unknown) => String(n || "").toLowerCase().replace(/[^a-z]/g, "");
+    const students = [];
+    for (const x of studs.results) {
+      const mine = cal.results.filter((c) => c.user_id === x.id);
+      const bal = Number(x.prepaid) === 1 ? await studentBalance(db, Number(x.id)) : null;
+      students.push({ ...x, active: !!x.active, prepaid: Number(x.prepaid) === 1, calendars: mine.length, teachers: [...new Set(mine.map((c) => String(c.teacher || "")))].filter(Boolean),
+        parents: links.results.filter((l) => l.user_id === x.id).map((l) => pnames.get(l.parent_id)).filter(Boolean), remaining: bal ? bal.remaining : null });
+    }
+    return json({
+      students,
+      parents: pars.results.map((x) => ({ ...x, active: !!x.active, children: links.results.filter((l) => l.parent_id === x.id).map((l) => ({ id: l.user_id, name: names.get(l.user_id) })) })),
+      teachers: teach.results.map((x) => ({ ...x, active: !!x.active, own: !!x.own })),
+      leads: leads.results.map((l) => ({ ...l, match: l.userId ? null : (studs.results.find((x) => norm(x.name) && norm(x.name) === norm(l.studentName))?.name ?? null) })),
+    });
+  }
   if (p === "/api/admin/people/duplicates" && method === "GET") {
     const r = await db.prepare(`SELECT 'student' AS kind, id, username, display_name AS name, active FROM users WHERE role = 'student'
       UNION ALL SELECT 'parent', id, username, display_name, active FROM parents`).all<Row>();

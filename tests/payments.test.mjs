@@ -112,12 +112,12 @@ test("Razorpay: pay link for a lead, webhook records once, then linked to a stud
   try {
     const st = await call(DB, "POST", `/api/pay/${tok}/start`, {}, undefined, { env: keys });
     assert.equal(st.body.url, "https://rzp.io/i/abc");
-    assert.equal(sent.body.amount, 7650); // 75.00 + 2% USD transaction charge
+    assert.equal(sent.body.amount, 7500); // 75.00 — no transaction charge on payments (only deducted from refunds)
     assert.equal(sent.body.currency, "USD");
     assert.equal(sent.body.reference_id, `Q-${q.body.id}`);
     assert.equal(sent.auth, "Basic " + Buffer.from("rzp_test_x:keysec").toString("base64"));
   } finally { globalThis.fetch = realFetch; }
-  const ev = JSON.stringify({ event: "payment_link.paid", payload: { payment_link: { entity: { id: "plink_9", reference_id: `Q-${q.body.id}`, amount_paid: 7650, currency: "USD" } }, payment: { entity: { id: "pay_77", method: "card", amount: 7650 } } } });
+  const ev = JSON.stringify({ event: "payment_link.paid", payload: { payment_link: { entity: { id: "plink_9", reference_id: `Q-${q.body.id}`, amount_paid: 7500, currency: "USD" } }, payment: { entity: { id: "pay_77", method: "card", amount: 7650 } } } });
   const sig = createHmac("sha256", "whsec").update(ev).digest("hex");
   assert.equal((await call(DB, "POST", "/api/payments/razorpay-webhook", ev, undefined, { env: keys, headers: { "X-Razorpay-Signature": "bad" } })).status, 401);
   assert.equal((await call(DB, "POST", "/api/payments/razorpay-webhook", ev, undefined, { env: keys, headers: { "X-Razorpay-Signature": sig } })).status, 200);

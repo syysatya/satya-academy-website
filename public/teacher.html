@@ -33,6 +33,7 @@ let tab = location.hash === "#plans" ? "plans" : "home", openCourse = null, curr
 
 function setTab(name) { markSeen(name); if (typeof leaveOk === "function" && !leaveOk()) return; tab = name; openCourse = null; curriculumCourse = null; quizLesson = null; editLesson = null; edKeys = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } if (typeof B !== "undefined") B.reset(); render(); }
 const ADMIN_TABS = [
+  { id: "people", icon: "🗂️", label: "People", group: "People", note: "Everyone in one place: students, parents, teachers, leads" },
   { id: "students", icon: "👩‍🎓", label: "Students", group: "People", note: "Add students, passwords, progress" },
   { id: "teachers", icon: "🧑‍🏫", label: "Teachers", group: "People", note: "Teacher accounts, pay, who teaches whom" },
   { id: "trials", icon: "📥", label: "Trial requests", group: "People", note: "Free-trial forms from the website" },
@@ -90,6 +91,7 @@ async function render() {
   edKeys = null;
   if (tab === "home") return viewAdminHome(badge);
   if (quizLesson) await viewQuizEditor(quizLesson);
+  else if (tab === "people") await viewPeople();
   else if (tab === "students") await viewStudents();
   else if (tab === "courses") await (editLesson ? viewLessonEditor(editLesson) : openCourse ? viewCourse(openCourse) : viewCourses());
   else if (tab === "plans") await viewCoursePlans();
@@ -234,9 +236,9 @@ async function viewStudents() {
     <div class="actions"><button class="btn" type="submit">Add student</button></div></form></div>
   <div class="card tablewrap">${students.length ? `<table><thead><tr><th>Name</th><th>Username</th><th>Courses</th><th>Last login</th><th>Actions</th></tr></thead><tbody>
   ${students.map((s) => `<tr><td>${esc(s.displayName)} ${s.active ? "" : '<span class="chip bad">Switched off</span>'}</td><td>${esc(s.username)}</td><td>${s.courseCount}</td><td>${esc(formatDate(s.lastLoginAt)) || '<span class="muted">never</span>'}</td>
-  <td><div class="actions" style="margin:0"><button class="btn small" data-manage="${s.id}" title="Parents, classes, teacher, course, packages, balance — all in one place">Manage</button><a class="btn secondary small" href="/teach?as=admin#/students/${s.id}" title="Goal, learning plan, homework, quizzes, reports">Student page</a><button class="btn secondary small" data-prog="${s.id}">Progress</button><button class="btn secondary small" data-sedit="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}">Edit</button><button class="btn secondary small" data-reset="${s.id}" data-name="${esc(s.displayName)}">Reset password</button><button class="btn small" data-share="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}" title="New temporary passwords for the student and their parent, as a message to send on WhatsApp">Share logins</button>
+  <td><div class="actions" style="margin:0"><button class="btn small" data-manage="${s.id}" title="Parents, classes, teacher, course, packages, balance — all in one place">Manage${newDot("student-manage")}</button><a class="btn secondary small" href="/teach?as=admin#/students/${s.id}" title="Goal, learning plan, homework, quizzes, reports">Student page</a><button class="btn secondary small" data-prog="${s.id}">Progress</button><button class="btn secondary small" data-sedit="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}">Edit</button><button class="btn secondary small" data-reset="${s.id}" data-name="${esc(s.displayName)}">Reset password</button><button class="btn small" data-share="${s.id}" data-name="${esc(s.displayName)}" data-user="${esc(s.username)}" title="New temporary passwords for the student and their parent, as a message to send on WhatsApp">Share logins</button>
   <button class="btn ${s.active ? "danger" : "secondary"} small" data-active="${s.id}" data-on="${s.active ? 0 : 1}">${s.active ? "Switch off" : "Switch on"}</button></div></td></tr>`).join("")}</tbody></table>` : '<p class="muted">No students yet. Add your first student above.</p>'}</div><div id="progress"></div>`;
-  document.querySelectorAll("[data-manage]").forEach((b) => b.addEventListener("click", () => openManage(Number(b.dataset.manage))));
+  document.querySelectorAll("[data-manage]").forEach((b) => b.addEventListener("click", () => { markSeen("student-manage"); openManage(Number(b.dataset.manage)); }));
   paintDuplicates($("#dupes"));
   $("#addstu").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
     const password = $("#s-pass").value;

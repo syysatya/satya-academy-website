@@ -197,7 +197,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.q
 // ---------- "New" dots ----------
 // A small dot beside a new feature. It goes away when the user opens the feature (markSeen), or 30 days after the
 // date below. To mark a new feature: add "<key>": "YYYY-MM-DD" here, then put newDot("<key>") next to its name.
-const NEW_FEATURES = { sessions: "2026-12-16", bugs: "2026-12-16", payments: "2026-12-15", "parent-packages": "2026-12-15", "admin-availability": "2026-12-15", "tidy-db": "2026-12-15" };
+const NEW_FEATURES = { people: "2026-12-18", "student-manage": "2026-12-18", sessions: "2026-12-16", bugs: "2026-12-16", payments: "2026-12-15", "parent-packages": "2026-12-15", "admin-availability": "2026-12-15", "tidy-db": "2026-12-15" };
 function seenNew(key) { try { return localStorage.getItem("seen_" + key) === "1"; } catch { return false; } }
 function markSeen(key) { try { localStorage.setItem("seen_" + key, "1"); } catch { /* storage off: dot stays until it expires */ } document.querySelectorAll(`.new-dot[data-new="${key}"]`).forEach((d) => d.remove()); }
 function newDot(key) {
