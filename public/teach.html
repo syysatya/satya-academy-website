@@ -55,7 +55,7 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Student LPs</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="#/availability" data-nav="availability">Availability</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise or plan with others: start one and share the code">Practice board</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Student LPs</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="#/availability" data-nav="availability">Availability</a><a href="#/profile" data-nav="profile" title="What you teach: subjects, grades, curricula, experience">Teaching profile</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise or plan with others: start one and share the code">Practice board</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -150,10 +150,10 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/homework") ? "homework" : h.startsWith("#/worksheet") ? "worksheet" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/homework") ? "homework" : h.startsWith("#/worksheet") ? "worksheet" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : h.startsWith("#/profile") ? "profile" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "homework") viewHomework(); else if (nav === "worksheet") viewWorksheet(Number((h.match(/^#\/worksheet\/(\d+)/) || [])[1]) || 0); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; openChat($("#main"), { all: h === "#/chat/all" }); } else viewHome();
+  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "homework") viewHomework(); else if (nav === "worksheet") viewWorksheet(Number((h.match(/^#\/worksheet\/(\d+)/) || [])[1]) || 0); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else if (nav === "profile") viewTeachingProfile(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; openChat($("#main"), { all: h === "#/chat/all" }); } else viewHome();
 }
 
 // ---------- My students ----------
@@ -267,6 +267,30 @@ async function viewEarnings(month) {
     <button class="btn secondary small" type="button" onclick="window.print()">Download statement (PDF)</button>`;
   $("#em").onchange = (e) => viewEarnings(e.target.value);
 }
+// ---------- Teaching profile: what the teacher can teach (subjects, grades, curricula, qualifications need the admin's approval) ----------
+async function viewTeachingProfile() {
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  let d; try { d = await api("/api/teach/profile"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  const v = Object.assign({}, d.profile, d.pending || {}), j = (a) => esc((a || []).join(", "));
+  $("#main").innerHTML = `<h1 style="margin:.2rem 0">Teaching profile</h1>
+    <p class="muted">Shown on the website's Our teachers page and to your students and parents.${d.isAdmin ? "" : " Changes to subjects, grade levels, curriculum and qualifications go live after the admin approves them; the rest saves at once."}</p>
+    ${d.pending ? `<div class="card" style="background:var(--warn-bg)">⏳ Waiting for the admin's approval (sent ${esc(String(d.pendingAt).slice(0, 10))}): subjects, grades, curriculum and qualifications below are your requested changes.</div>` : ""}
+    ${d.reviewNote && !d.pending ? `<div class="card" style="background:var(--warn-bg)">Your last change was not approved: ${esc(d.reviewNote)}</div>` : ""}
+    <form id="tp" class="card" novalidate>
+      <label>Subjects <span class="muted">(comma between them)</span><input name="subjects" maxlength="600" value="${j(v.subjects)}" placeholder="Algebra 1, Geometry, SAT Math"></label>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap"><label style="flex:1 1 160px">Grade levels<input name="grades" maxlength="60" value="${esc(v.grades)}" placeholder="6–12"></label>
+        <label style="flex:2 1 240px">Curriculum<input name="curricula" maxlength="300" value="${j(v.curricula)}" placeholder="US, IB, AP"></label>
+        <label style="flex:1 1 140px">Teaching experience (years)<input name="experienceYears" type="number" min="0" max="60" value="${Number(v.experienceYears) || 0}"></label></div>
+      <label>Qualifications<textarea name="qualifications" rows="3" maxlength="1500" placeholder="e.g. M.Sc. Mathematics, B.Ed.">${esc(v.qualifications)}</textarea></label>
+      <label>Languages<input name="languages" maxlength="300" value="${j(v.languages)}" placeholder="English, Hindi, Telugu"></label>
+      <label>Teaching description <span class="muted">(short professional bio)</span><textarea name="bio" rows="4" maxlength="1500">${esc(v.bio)}</textarea></label>
+      <div class="actions"><button class="btn" type="submit">Save profile</button></div></form>`;
+  const f = $("#tp");
+  f.onsubmit = async (e) => { e.preventDefault();
+    const body = { subjects: f.subjects.value, grades: f.grades.value, curricula: f.curricula.value, qualifications: f.qualifications.value, experienceYears: Number(f.experienceYears.value) || 0, languages: f.languages.value, bio: f.bio.value };
+    try { const r = await api("/api/teach/profile", { json: body }); toast(r.pending ? "Saved. Subject, grade, curriculum and qualification changes are sent to the admin for approval." : "Profile saved."); viewTeachingProfile(); }
+    catch (err) { toast(err.message, true); } };
+}
 // ---------- Student LPs: named plans for a course, used to start a student's plan ----------
 async function openPlansHash(h) {
   const mp = h.match(/^#\/plans\/(new|import|\d+)$/);
@@ -281,7 +305,7 @@ async function viewPlans(editId) {
   try { S.tpl = await apiCached("/api/teach/plans"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
   const T = S.tpl, edit = editId === "new" ? { id: 0, courseId: (T.courses[0] || {}).id, name: "", units: [], extras: [], canEdit: true } : T.plans.find((x) => x.id === editId);
   if (!edit) {
-    $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Student LPs</h1><span class="row" style="gap:.5rem">${S.t.isAdmin ? '<button class="btn secondary small" type="button" id="cp-imp">⬆ Import plan</button>' : ""}<button class="btn secondary small" type="button" id="cp-build" title="Type your own course: units, lessons and estimated classes">🧱 Build my own course</button><button class="btn small" type="button" id="cp-new">＋ New plan</button></span></div>
+    $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Student LPs</h1><span class="row" style="gap:.5rem">${S.t.isAdmin ? '<button class="btn secondary small" type="button" id="cp-imp">⬆ Import plan</button>' : ""}<button class="btn secondary small" type="button" id="cp-build" title="Type your own course: units, lessons and estimated classes">🧱 Build my own course</button>${S.t.isAdmin ? '<button class="btn small" type="button" id="cp-new">＋ New plan</button>' : ""}</span></div>
       <p class="muted">Ready-made plans for a course (units in order, weeks for each). On a student's page you start from one and adjust it for the student.</p>
       ${T.plans.length ? T.courses.filter((c) => T.plans.some((x) => x.courseId === c.id)).map((c) => `<div class="card tc-list"><h2 style="margin-top:0">${esc(c.title)}</h2>
         ${T.plans.filter((x) => x.courseId === c.id).map((x) => { const wk = x.units.reduce((a, u) => a + u.weeks, 0) + x.extras.reduce((a, u) => a + u.weeks, 0);
@@ -289,7 +313,7 @@ async function viewPlans(editId) {
           <button class="btn secondary small" type="button" data-page="${x.id}" title="Open the plan page (logo, prerequisites, units, concepts). Share the link with parents.">📄 Plan page</button>
           <button class="btn secondary small" type="button" data-edit="${x.id}">${x.canEdit ? "Edit" : "View"}</button></div>`; }).join("")}</div>`).join("")
         : '<div class="card empty"><h3>No learning plans yet</h3><p>Make one for each way you teach a course, e.g. "AP Calc AB – 9 months" and "AP Calc AB – fast track".</p></div>'}`;
-    $("#cp-new").onclick = () => viewPlans("new");
+    if ($("#cp-new")) $("#cp-new").onclick = () => viewPlans("new"); // New plan: admin only; teachers use Build my own course
     $("#cp-build").onclick = () => viewCourseBuilder();
     if ($("#cp-imp")) $("#cp-imp").onclick = () => viewPlanImport(); // Import plan: admin only
     document.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => viewPlans(Number(b.dataset.edit)));
@@ -346,7 +370,7 @@ function viewCourseBuilder() {
   const C = { title: "", grade: "", name: "", cpw: 2, units: [{ title: "", lessons: [{ title: "", classes: 1 }] }] };
   const draw = () => {
     const total = C.units.reduce((a, u) => a + u.lessons.reduce((b, l) => b + (Number(l.classes) || 0), 0), 0);
-    $("#main").innerHTML = `<p><a href="#/plans">← Student LPs</a></p><h1 style="margin:.2rem 0">Build my own course</h1>
+    $("#main").innerHTML = `<p><a href="#/plans" data-cb-back>← Student LPs</a></p><h1 style="margin:.2rem 0">Build my own course</h1>
       <p class="muted">Type the units and lessons in teaching order, with about how many classes each lesson needs. The course and its learning plan are saved together; you can then use the plan on a student's page.</p>
       <form id="cb" class="card" novalidate>
         <div style="display:flex;gap:1rem;flex-wrap:wrap"><label style="flex:2 1 240px">Course name<input id="cb-title" maxlength="120" value="${esc(C.title)}" placeholder="e.g. Grade 8 Math – Ontario"></label>
@@ -365,7 +389,9 @@ function viewCourseBuilder() {
           <button class="btn secondary small" type="button" data-ladd="${i}" style="margin:.5rem 0 0 1rem">＋ Lesson</button></fieldset>`).join("")}
         <div class="row" style="gap:.5rem"><button class="btn secondary small" type="button" id="cb-uadd">＋ Unit</button>
           <span class="muted">${total} classes in all · about ${Math.ceil(total / Math.max(1, C.cpw))} weeks at ${C.cpw} a week</span></div>
-        <div class="actions"><button class="btn" type="submit">Save course and plan</button><a class="btn secondary" href="#/plans">Cancel</a></div></form>`;
+        <div class="actions"><button class="btn" type="submit">Save course and plan</button><a class="btn secondary" href="#/plans" data-cb-back>Cancel</a></div></form>`;
+    // The builder opens without changing the address (it stays #/plans), so these links need a handler.
+    document.querySelectorAll("[data-cb-back]").forEach((a) => a.onclick = (e) => { e.preventDefault(); viewPlans(); });
     const keep = () => { C.title = $("#cb-title").value; C.grade = $("#cb-grade").value; C.name = $("#cb-name").value; C.cpw = Math.max(1, Number($("#cb-cpw").value) || 2);
       document.querySelectorAll("[data-ut]").forEach((e) => { C.units[+e.dataset.ut].title = e.value; });
       document.querySelectorAll("[data-lt]").forEach((e) => { const [i, j] = e.dataset.lt.split(".").map(Number); C.units[i].lessons[j].title = e.value; });
@@ -821,6 +847,8 @@ async function viewStudent(id) {
       ${g.parentNote ? `<dt>Agreed with parents</dt><dd class="pre">${esc(g.parentNote)}</dd>` : ""}
       <dt>Parents</dt><dd>${g.parentsConfirmedAt ? `<span class="chip ok">Confirmed</span> ${esc(g.parentsConfirmedBy)} <span class="muted">· ${esc(g.parentsConfirmedAt)} UTC</span>` : '<span class="chip warn">Not confirmed yet</span>'}</dd></dl>
       <div class="actions"><button class="btn secondary small" type="button" id="g-edit">Edit goal</button></div></div>`
+    : d.noCourse ? `<div class="card sp-goal empty"><h2 style="margin-top:0">🎯 No course set for your class yet</h2><p>Ask the admin to choose the course for your class calendar (Admin → Teachers → Who teaches each student). Then you can set its goal and learning plan here.</p></div>`
+    : d.goalOther ? `<div class="card sp-goal empty"><h2 style="margin-top:0">🎯 Main goal is for another course</h2><p class="muted" style="margin:0">This student's main goal belongs to another teacher's course. Your course's learning plan is below.</p></div>`
     : `<div class="card sp-goal empty"><h2 style="margin-top:0">🎯 No primary goal yet</h2><p>Choose one learning plan after talking with the parents. The teacher and the student both work on it.</p><button class="btn" type="button" id="g-edit">Set the primary goal</button></div>`;
   const opt = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}" ${k === v ? "selected" : ""}>${esc(t)}</option>`).join("");
   const planOpts = S.tpl.courses.map((c) => `<optgroup label="${esc(c.title)}">${S.tpl.plans.filter((p) => p.courseId === c.id).map((p) => `<option value="p:${c.id}:${p.id}" ${g && g.planId === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
@@ -902,7 +930,7 @@ async function viewStudent(id) {
     catch (err) { toast(err.message, true); b.disabled = false; }
   });
   const form = $("#g-form");
-  $("#g-edit").addEventListener("click", () => { form.hidden = false; form.scrollIntoView({ block: "nearest" }); });
+  if ($("#g-edit")) $("#g-edit").addEventListener("click", () => { form.hidden = false; form.scrollIntoView({ block: "nearest" }); });
   $("#g-cancel").addEventListener("click", () => { form.hidden = true; });
   const pickPlan = () => { const v = form.plan.value, isNew = v.startsWith("n:"); $("#g-newname").hidden = !isNew;
     if (isNew && !form.newPlanName.value) { const c = S.tpl.courses.find((x) => "n:" + x.id === v); form.newPlanName.value = c ? c.title + " – All units" : ""; } };
@@ -937,7 +965,7 @@ function card(c) {
   return `<article class="tc-card ${c.status === "live" ? "live" : ""}">
     <div><p class="tc-time">${tm(c.startAt)}</p><div class="tc-sub">${dt(c.startAt)} · ${c.status === "live" ? "Happening now" : "Upcoming"}${c.classNo ? " · Class " + c.classNo : ""}${c.classNo && c.classNo % 10 === 0 ? ' <span class="chip warn">PTM due</span>' : ""}</div></div>
     <div class="tc-who"><div class="tc-av" aria-hidden="true">${esc(initials(c.students))}</div><div><strong>${esc(c.students || "No student linked")}</strong><div class="tc-sub" style="font-weight:500">${esc(c.calendar)}</div></div></div>
-    <div class="tc-sec"><h3>Prepare</h3>${c.prep ? `<div style="margin:0 0 .5rem;padding:.45rem .6rem;border-radius:10px;background:var(--warn-bg);font-size:.88rem">📎 Student shared${c.prep.files ? ` ${c.prep.files} file${c.prep.files === 1 ? "" : "s"} <button class="btn secondary small" type="button" data-prepview="${c.id}">View files</button><div id="prepv-${c.id}"></div>` : ""}${c.prep.notes.map((n) => `<div class="pre">${esc(n)}</div>`).join("")}</div>` : ""}${c.planNext ? `<p style="margin:0 0 .4rem;font-size:.9rem">📘 This class: <strong>${esc(c.planNext)}</strong></p>` : ""}<div class="row">
+    <div class="tc-sec"><h3>Prepare</h3>${c.prep && !c.prep.seen ? `<div style="margin:0 0 .5rem;padding:.45rem .6rem;border-radius:10px;background:var(--warn-bg);font-size:.88rem">📎 Student shared${c.prep.files ? ` ${c.prep.files} file${c.prep.files === 1 ? "" : "s"} <button class="btn secondary small" type="button" data-prepview="${c.id}">View files</button><div id="prepv-${c.id}"></div>` : ""}${c.prep.notes.map((n) => `<div class="pre">${esc(n)}</div>`).join("")}</div>` : ""}${c.planNext ? `<p style="margin:0 0 .4rem;font-size:.9rem">📘 This class: <strong>${esc(c.planNext)}</strong></p>` : ""}<div class="row">
       ${prev ? `<span class="muted" style="font-size:.85rem">Last class ${dt(prev.startAt)}</span>${prev.hasBoard ? `<a class="btn secondary small" href="/class-board?c=${prev.id}" target="_blank" rel="noopener">Last board ↗</a>` : ""}` : '<span class="muted" style="font-size:.85rem">First class in the last 30 days</span>'}
     </div></div>
     <div class="tc-sec"><h3>Teach</h3><div class="row">
@@ -1065,7 +1093,7 @@ function viewPrepNotes() {
     <button class="btn ${c.prep.seen ? "secondary" : ""} small" type="button" data-seen="${c.id}" data-v="${c.prep.seen ? 0 : 1}">${c.prep.seen ? "Mark unseen" : "✓ Seen"}</button></div></div>
     ${c.prep.notes.map((n) => `<div class="pre" style="margin-top:.5rem">${esc(n)}</div>`).join("")}
     ${c.prep.files ? `<p style="margin:.5rem 0 0">📎 ${c.prep.files} file${c.prep.files === 1 ? "" : "s"} <button class="btn secondary small" type="button" data-prepview="${c.id}">View files</button></p><div id="prepv-${c.id}"></div>` : ""}</div>`;
-  $("#main").innerHTML = `<p><a href="#/">← Home</a></p><div class="sectionhead"><h1 style="margin:0">Student notes for upcoming classes</h1></div><p class="muted">Notes and files your students shared for their next classes. Press ✓ Seen to clear a note from your pending actions; it stays on that class card.</p>
+  $("#main").innerHTML = `<p><a href="#/">← Home</a></p><div class="sectionhead"><h1 style="margin:0">Student notes for upcoming classes</h1></div><p class="muted">Notes and files your students shared for their next classes. Press ✓ Seen to clear a note from your pending actions and the class card; seen notes stay listed here.</p>
     ${fresh.length ? fresh.map(row).join("") : '<div class="card empty"><h3>All caught up</h3><p>When a student adds a note or file to an upcoming class, it shows here.</p></div>'}
     ${seen.length ? `<h2 style="margin:1.2rem 0 .4rem">Seen</h2>${seen.map(row).join("")}` : ""}`;
   $("#main").querySelectorAll("[data-seen]").forEach((b) => b.addEventListener("click", async () => {

@@ -26,6 +26,7 @@ import { handleFlags } from "./flags";
 import { handleQuiz } from "./quiz";
 import { handleClassBoard } from "./class-board";
 import { handleTeachers } from "./teachers";
+import { handleTeacherProfile } from "./teacher-profile";
 import { handleAvailability } from "./availability";
 import { handleClassLog } from "./classlog";
 import { handleNotifications } from "./notifications";
@@ -36,6 +37,8 @@ import { handleReviews } from "./reviews";
 import { handleRooms } from "./rooms";
 import { teacherAlert, parentEmail } from "./notify";
 import { handleTrials } from "./trials";
+import { handleStudentManage } from "./student-manage";
+import { handleEnroll } from "./enroll";
 import { handleViewAs, viewAsBlocked } from "./viewas";
 // The live study rooms for Math Tools. Cloudflare needs the room class exported from this file.
 export { ToolRoom } from "./rooms";
@@ -133,6 +136,8 @@ export default {
     if(plansT)return plansT;
     const prep=await handleClassPrep(request,env);
     if(prep)return prep;
+    const tprof=await handleTeacherProfile(request,env); // teaching profiles (before handleTeachers: /api/teach/ and /api/admin/)
+    if(tprof)return tprof;
     const lib=await handleLibrary(request,env);
     if(lib)return lib;
     const bugs=await handleBugs(request,env);
@@ -149,6 +154,12 @@ export default {
     const availability=await handleAvailability(request,env);
     if(availability) return availability;
     // Trial requests and demo classes (/api/admin/trials, /api/teach/demos). Before handleTeachers (both use /api/teach/).
+    // Student enrollment forms (/api/admin/enrollments, /api/enrollment/<token>).
+    // Admin → Students → Manage (one screen per student), delete, duplicate check.
+    const manage=await handleStudentManage(request,env);
+    if(manage)return manage;
+    const enroll=await handleEnroll(request,env);
+    if(enroll)return enroll;
     const trials=await handleTrials(request,env);
     if(trials)return trials;
     const teachers=await handleTeachers(request,env);

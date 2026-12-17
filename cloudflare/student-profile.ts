@@ -18,6 +18,10 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   const mine = await env.DB.prepare(`SELECT 1 FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id
     WHERE st.user_id = ?2 AND ${TEACHES} LIMIT 1`).bind(t.id, userId).first();
   if (!mine && !t.isAdmin) return fail("Not found.", 404); // the admin can open every student
+  // The courses this teacher teaches this student (the course set on each class calendar). The admin sees every course.
+  const myCourses = t.isAdmin ? null : new Set((await env.DB.prepare(`SELECT DISTINCT cs.course_id AS c FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id
+    WHERE st.user_id = ?2 AND cs.course_id IS NOT NULL AND ${TEACHES}`).bind(t.id, userId).all<Row>().catch(() => ({ results: [] as Row[] }))).results.map((r) => Number(r.c)));
+  const mayCourse = (cid: number) => !myCourses || myCourses.has(cid);
   // Homework of this student: whole-course homework in their courses, or their own.
   const hwRow = (aid: number) => env.DB.prepare(`SELECT a.max_score AS maxScore, a.title, a.file_key AS sheetKey, a.file_name AS sheetName, s.id AS subId, s.file_key AS answerKey, s.file_name AS answerName
     FROM assignments a JOIN enrollments e ON e.course_id = a.course_id AND e.user_id = ?1 LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = ?1
@@ -53,12 +57,16 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   if (action === "plan") {
     if (method === "DELETE") { // the student's teacher (or the admin) takes a learning plan off the student so a fresh one can be assigned
       const courseId = Number(new URL(request.url).searchParams.get("courseId")) || 0;
+      if (!mayCourse(courseId)) return fail("You can change only the plan of the course you teach this student.", 403);
       const r = await env.DB.prepare("DELETE FROM student_plans WHERE user_id = ? AND course_id = ?").bind(userId, courseId).run();
+      // Unlink the goal too, or saving the goal would quietly rebuild the removed plan.
+      await env.DB.prepare("UPDATE student_goals SET plan_id = NULL WHERE user_id = ? AND course_id = ?").bind(userId, courseId).run().catch(() => null);
       return r.meta.changes ? json({ ok: true }) : fail("That learning plan was not found.", 404);
     }
     if (method !== "POST") return fail("Not found.", 404);
     const b = await readJson(request), courseId = Number(b.courseId), mon = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}$/.test(v) ? v : "");
     if (!(await env.DB.prepare("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ?").bind(userId, courseId).first())) return fail("Choose one of the student's courses.");
+    if (!mayCourse(courseId)) return fail("You can change only the plan of the course you teach this student.", 403);
     const units = (Array.isArray(b.units) ? b.units : []).slice(0, 200).map((u: Row) => ({ unitId: Number(u.unitId) || 0, include: u.include !== false, month: mon(u.month), done: u.done === true }));
     const extras = (Array.isArray(b.extras) ? b.extras : []).slice(0, 100).map((x: Row) => ({ title: text(x.title, 200), month: mon(x.month), done: x.done === true })).filter((x: Row) => x.title);
     // The learning plan this student plan was started from (so a plan in use needs the admin's approval to delete).
@@ -102,6 +110,9 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Choose the target date to finish the plan.");
     const course = await db.prepare("SELECT id, title FROM courses WHERE id = ?").bind(courseId).first<Row>();
     if (!course) return fail("Choose a learning plan.");
+    if (!mayCourse(courseId)) return fail("Choose the course you teach this student.", 403);
+    if (myCourses) { const og = await db.prepare("SELECT course_id AS c FROM student_goals WHERE user_id = ?").bind(userId).first<Row>().catch(() => null);
+      if (og && og.c != null && !myCourses.has(Number(og.c))) return fail("This student's main goal is set for another teacher's course. Ask the admin.", 403); }
     const units = (await db.prepare("SELECT id FROM course_units WHERE course_id = ? ORDER BY position, id").bind(courseId).all<Row>()).results.map((u) => Number(u.id));
     const month = (d: Date) => d.toISOString().slice(0, 7), today = new Date(), end = new Date(date + "T00:00:00Z");
     const weeksLeft = Math.max(1, Math.round((end.getTime() - today.getTime()) / (7 * 86400000)));
@@ -120,6 +131,10 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     if (!tpl) return fail("That learning plan was not found.");
     planId = Number(tpl.id);
     await db.prepare("INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?, ?)").bind(userId, courseId).run();
+    // A different plan chosen in the goal replaces the student's copy; the same plan keeps their progress.
+    const was = await db.prepare("SELECT plan_id AS p, course_id AS c FROM student_goals WHERE user_id = ?").bind(userId).first<Row>().catch(() => null);
+    if (was && Number(was.c) === courseId && Number(was.p || 0) !== planId)
+      await db.prepare("DELETE FROM student_plans WHERE user_id = ? AND course_id = ?").bind(userId, courseId).run();
     if (!(await db.prepare("SELECT 1 FROM student_plans WHERE user_id = ? AND course_id = ?").bind(userId, courseId).first())) {
       // Spread the plan's weeks evenly from this month to the target date.
       const tu = JSON.parse(String(tpl.units || "[]")) as { unitId: number; weeks: number }[], tx = JSON.parse(String(tpl.extras || "[]")) as { title: string; weeks: number }[];
@@ -146,7 +161,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   }
   if (method !== "GET") return fail("Not found.", 404);
   const now = new Date().toISOString(), from = new Date(Date.now() - 365 * 86400000).toISOString();
-  const [student, cals, goalRow, classes, homework, quizzes, courses, enrolled] = await Promise.all([
+  let [student, cals, goalRow, classes, homework, quizzes, courses, enrolled] = await Promise.all([
     env.DB.prepare("SELECT id, display_name AS name, username, time_zone AS timeZone FROM users WHERE id = ?").bind(userId).first<Row>(),
     env.DB.prepare(`SELECT cs.name FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE st.user_id = ?2 AND ${TEACHES}`).bind(t.id, userId).all<Row>(),
     env.DB.prepare("SELECT * FROM student_goals WHERE user_id = ?").bind(userId).first<Row>().catch(() => null),
@@ -157,11 +172,11 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
       LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = st.user_id
       LEFT JOIN class_logs l ON l.session_id = s.id
       WHERE st.user_id = ?2 AND ${TEACHES} ORDER BY s.start_at DESC LIMIT 300`).bind(t.id, userId, from, now).all<Row>(),
-    env.DB.prepare(`SELECT a.id, a.title, a.due_date AS due, a.max_score AS maxScore, c.title AS course, a.file_key <> '' AS hasSheet, s.submitted_at AS submittedAt, s.score, s.graded_at AS gradedAt,
+    env.DB.prepare(`SELECT a.id, a.course_id AS courseId, a.title, a.due_date AS due, a.max_score AS maxScore, c.title AS course, a.file_key <> '' AS hasSheet, s.submitted_at AS submittedAt, s.score, s.graded_at AS gradedAt,
         s.text_answer AS answer, s.file_key <> '' AS hasAnswer, s.feedback
       FROM enrollments e JOIN assignments a ON a.course_id = e.course_id JOIN courses c ON c.id = a.course_id
       LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = e.user_id WHERE e.user_id = ?1 AND a.user_id = ?1 ORDER BY COALESCE(NULLIF(a.due_date, ''), a.created_at) DESC LIMIT 100`).bind(userId).all<Row>(),
-    env.DB.prepare(`SELECT q.id, q.title, q.mode, COALESCE(json_extract(q.settings, '$.testKind'), '') AS testKind, q.status, q.score, q.max_score AS maxScore, q.submitted_at AS submittedAt, q.created_at AS createdAt, c.title AS course,
+    env.DB.prepare(`SELECT q.id, q.course_id AS courseId, q.title, q.mode, COALESCE(json_extract(q.settings, '$.testKind'), '') AS testKind, q.status, q.score, q.max_score AS maxScore, q.submitted_at AS submittedAt, q.created_at AS createdAt, c.title AS course,
         (q.created_by IS NOT NULL AND q.created_by <> q.user_id) AS assigned
       FROM bank_quizzes q JOIN courses c ON c.id = q.course_id WHERE q.user_id = ? ORDER BY q.created_at DESC LIMIT 100`).bind(userId).all<Row>(),
     env.DB.prepare("SELECT title FROM courses ORDER BY title").all<Row>(),
@@ -174,7 +189,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
       FROM course_units u WHERE u.course_id IN (SELECT course_id FROM enrollments WHERE user_id = ?) ORDER BY u.course_id, u.position, u.id`).bind(userId).all<Row>(),
     env.DB.prepare("SELECT course_id AS courseId, units, extras, updated_at AS updatedAt FROM student_plans WHERE user_id = ?").bind(userId).all<Row>().catch(() => ({ results: [] as Row[] })),
     // Areas to focus: topics answered correctly less than 70% of the time (at least 3 answers in the last 120 days).
-    env.DB.prepare(`SELECT k.id, k.title, c.title AS course, COUNT(*) AS n, SUM(a.is_correct) AS right FROM bank_answers a JOIN bank_questions q ON q.id = a.question_id
+    env.DB.prepare(`SELECT k.id, k.course_id AS courseId, k.title, c.title AS course, COUNT(*) AS n, SUM(a.is_correct) AS right FROM bank_answers a JOIN bank_questions q ON q.id = a.question_id
       JOIN bank_skills k ON k.id = q.skill_id JOIN courses c ON c.id = k.course_id WHERE a.user_id = ? AND a.created_at >= datetime('now', '-120 days')
       GROUP BY k.id HAVING COUNT(*) >= 3 AND SUM(a.is_correct) * 1.0 / COUNT(*) < 0.7 ORDER BY SUM(a.is_correct) * 1.0 / COUNT(*), COUNT(*) DESC LIMIT 10`).bind(userId).all<Row>(),
   ]);
@@ -186,11 +201,16 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     const part = ids.slice(i, i + 90);
     (await env.DB.prepare(`SELECT id, title FROM bank_skills WHERE id IN (${part.map(() => "?").join(",")})`).bind(...part).all<{ id: number; title: string }>()).results.forEach((k) => names.set(k.id, k.title));
   }
+  // Other teachers see only their own course's plan, homework, quizzes and areas to focus.
+  const own = (r: Row) => mayCourse(Number(r.courseId));
+  const goalOther = !!(myCourses && goalRow && goalRow.course_id != null && !myCourses.has(Number(goalRow.course_id)));
+  if (goalOther) goalRow = null;
   return json({
-    student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results,
-    units: units.results.map((u) => ({ ...u, skills: JSON.parse(String(u.skills || "[]")), topics: JSON.parse(String(u.topics || "[]")) })),
-    plans: plans.results.map((p) => ({ courseId: p.courseId, units: JSON.parse(String(p.units)), extras: JSON.parse(String(p.extras)), updatedAt: p.updatedAt })),
-    focus: focus.results.map((f) => ({ ...f, n: Number(f.n), right: Number(f.right) })), reports,
+    student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results.filter((c) => mayCourse(Number(c.id))),
+    goalOther, noCourse: !!myCourses && !myCourses.size,
+    units: units.results.filter(own).map((u) => ({ ...u, skills: JSON.parse(String(u.skills || "[]")), topics: JSON.parse(String(u.topics || "[]")) })),
+    plans: plans.results.filter(own).map((p) => ({ courseId: p.courseId, units: JSON.parse(String(p.units)), extras: JSON.parse(String(p.extras)), updatedAt: p.updatedAt })),
+    focus: focus.results.filter(own).map((f) => ({ ...f, n: Number(f.n), right: Number(f.right) })), reports,
     goal: goalRow ? { goalType: goalRow.goal_type, courseName: goalRow.course_name, curriculum: goalRow.curriculum, target: goalRow.target, targetDate: goalRow.target_date,
       status: goalRow.status, parentNote: goalRow.parent_note, shareParents: goalRow.share_parents === 1, updatedAt: goalRow.updated_at,
       courseId: goalRow.course_id ?? null, planId: goalRow.plan_id ?? null, grade: goalRow.grade || "", school: goalRow.school || "",
@@ -200,7 +220,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
       return { id: r.id, title: r.title, startAt: r.startAt, calendar: r.calendar, status: r.gcal === "cancelled" ? "cancelled" : r.mark === "no_show" ? "no_show" : "completed",
         hasBoard: r.hasBoard === 1, log: l ? { ...l, skills: (l.skillIds as number[]).map((k) => names.get(k)).filter(Boolean) } : null };
     }),
-    homework: homework.results, quizzes: quizzes.results.map((q) => ({ ...q, assigned: q.assigned === 1 })),
+    homework: homework.results.filter(own), quizzes: quizzes.results.filter(own).map((q) => ({ ...q, assigned: q.assigned === 1 })),
   });
 }
 

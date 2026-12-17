@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="/app.css"><title>Our teachers | Satya Academy</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Our teachers | Satya Academy"><meta property="og:description" content="Meet the Satya Academy teachers: subjects, grade levels, curricula and experience."><meta property="og:url" content="https://satyaacademy.org/about"><meta property="og:image" content="https://satyaacademy.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://satyaacademy.org/og-image.png">
+<meta name="description" content="Meet the Satya Academy teachers: subjects, grade levels, curricula and experience."></head>
+<body><main class="doc"><a class="loginlogo" href="/"><img src="/logo.webp" alt="">Satya Academy</a>
+<h1>Our teachers</h1><p class="muted">One-on-one online classes with experienced teachers.</p>
+<div id="list"><p class="muted">Loading…</p></div>
+<script>
+(function () {
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function row(k, v) { return v ? '<p style="margin:.25rem 0"><strong>' + k + ':</strong> ' + esc(v) + '</p>' : ""; }
+  fetch("/api/teachers").then(function (r) { return r.json(); }).then(function (d) {
+    var t = d.teachers || [];
+    document.getElementById("list").innerHTML = t.length ? t.map(function (x) {
+      return '<div class="card"><h2 style="margin-top:0">' + esc(x.name) + '</h2>' + (x.bio ? '<p>' + esc(x.bio) + '</p>' : "") +
+        row("Subjects", x.subjects.join(", ")) + row("Grade levels", x.grades) + row("Curriculum", x.curricula.join(", ")) +
+        row("Experience", x.experienceYears ? x.experienceYears + (x.experienceYears === 1 ? " year" : " years") : "") +
+        row("Qualifications", x.qualifications) + row("Languages", x.languages.join(", ")) + '</div>';
+    }).join("") : '<div class="card"><p>Teacher profiles are coming soon.</p></div>';
+  }).catch(function () { document.getElementById("list").innerHTML = '<div class="card"><p>Could not load the teachers. Please try again.</p></div>'; });
+})();
+</script>
+</main></body></html>

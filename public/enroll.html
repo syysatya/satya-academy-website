@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student enrollment | Satya Academy</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#14213d;--muted:#6b7280;--line:#e5e7eb;--accent:#1d4ed8;--navy:#1e3a8a;--ok:#067647}
+  *{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:var(--ink);font:400 16px/1.6 Figtree,system-ui,sans-serif}
+  .card{max-width:680px;margin:2rem auto;background:#fff;border-radius:16px;padding:2rem 1.8rem;box-shadow:0 1px 3px rgba(20,33,61,.06)}
+  @media(max-width:600px){.card{margin:0;border-radius:0;padding:1.5rem 1.1rem}}
+  .brand{display:flex;gap:.6rem;align-items:center;font-weight:600}.brand img{width:36px;height:36px;padding:5px;border-radius:9px;background:var(--navy)}
+  h1{font-weight:600;font-size:1.5rem;margin:1.4rem 0 .3rem}h2{font-size:1.05rem;margin:2rem 0 0;color:var(--navy);padding-top:1.2rem;border-top:1px solid var(--line)}
+  .muted,.hint{color:var(--muted)}.hint{font-size:.86rem;margin:.25rem 0 0}
+  label{display:block;font-weight:500;margin:1rem 0 .35rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}@media(max-width:560px){.two{grid-template-columns:1fr}}
+  input,textarea,select{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;background:#fff;color:inherit}textarea{min-height:76px}
+  input:focus,textarea:focus,select:focus{outline:2px solid #bfdbfe;border-color:var(--accent)}
+  .tick{display:flex;gap:.6rem;align-items:flex-start;font-weight:400;margin:.9rem 0 0}.tick input{width:auto;margin-top:.35rem}
+  .btn{margin-top:1.6rem;width:100%;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:.9rem;font:600 1rem Figtree,sans-serif;cursor:pointer}.btn[disabled]{opacity:.6}
+  .err{color:#b42318;margin-top:.8rem;min-height:1.2em}.req{color:#b42318}.done{color:var(--ok)}
+  a{color:var(--accent)}
+</style></head>
+<body><main class="card" id="box"><p class="muted">Loading…</p></main>
+<script>
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const T = new URLSearchParams(location.search).get("t") || "", API = "/api/enrollment/" + encodeURIComponent(T), box = document.getElementById("box");
+const head = '<div class="brand"><img src="/logo.webp" alt="">Satya Academy</div>';
+const f = (id, label, o = {}) => `<div><label for="${id}">${label}${o.req ? ' <span class="req">*</span>' : ""}</label>${o.area
+  ? `<textarea id="${id}" maxlength="${o.max || 500}" placeholder="${esc(o.ph || "")}">${esc(o.v || "")}</textarea>`
+  : o.sel ? `<select id="${id}"><option value="">Choose…</option>${o.sel.map((x) => `<option>${esc(x)}</option>`).join("")}</select>`
+  : `<input id="${id}" type="${o.type || "text"}" maxlength="${o.max || 120}" value="${esc(o.v || "")}" placeholder="${esc(o.ph || "")}" ${o.list ? `list="${o.list}"` : ""} autocomplete="${o.ac || "off"}">`}${o.hint ? `<p class="hint">${o.hint}</p>` : ""}</div>`;
+const val = (id) => (document.getElementById(id)?.value || "").trim();
+(async () => {
+  let d; try { const r = await fetch(API); d = await r.json(); if (!r.ok) throw new Error(d.error || "This link is not valid."); }
+  catch (e) { box.innerHTML = head + `<h1>Link not valid</h1><p class="muted">${esc(e.message)} Please ask Satya Academy for a new link.</p>`; return; }
+  if (d.done) { box.innerHTML = head + `<h1 class="done">Enrollment complete</h1><p>Thank you! This enrollment is already complete. Log in at <a href="/login">satyaacademy.org/login</a> with the details Satya Academy shared with you.</p>`; return; }
+  const A = d.answers || {}, AS = A.student || {}, AP = A.parent || {};
+  const sat = /sat/i.test(d.course), tz = A.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const zones = (Intl.supportedValuesOf ? Intl.supportedValuesOf("timeZone") : []).map((z) => `<option value="${z}">`).join("");
+  box.innerHTML = head + `<h1>Enroll in ${esc(d.course)}</h1>
+  <p class="muted">Welcome to Satya Academy! This form takes about 3 minutes. After you send it, we will share the student and parent logins and the payment details with you.${d.filled ? " <b>You already filled this in; you can correct it and send it again.</b>" : ""}</p>
+  <form id="fm" novalidate>
+    <h2>1. Student</h2>
+    <div class="two">${f("sName", "Student's full name", { req: 1, max: 80, v: AS.name })}${f("sGrade", "Grade / year", { req: 1, max: 40, ph: "e.g. Grade 11", v: AS.grade })}</div>
+    <div class="two">${f("sSchool", "School", { v: AS.school })}${f("sCurr", "Curriculum / board", { max: 80, ph: "e.g. Common Core, IB, CBSE", v: AS.curriculum })}</div>
+    <div class="two">${f("sCountry", "Country", { max: 60, v: AS.country })}${f("sEmail", "Student's email (optional)", { type: "email", max: 200, hint: "Gmail is best: used for class invites.", v: AS.email })}</div>
+    ${sat ? `<div class="two">${f("sCur", "Latest SAT / PSAT Math score", { max: 40, ph: "e.g. 610, or not taken yet", v: AS.currentScore })}${f("sTarget", "Target SAT Math score", { max: 40, ph: "e.g. 750", v: AS.targetScore })}</div>
+    ${f("sDate", "Planned SAT test date", { max: 40, ph: "e.g. March 2027", v: AS.testDate })}` : ""}
+    ${f("sGoal", "Main goal for these classes", { area: 1, ph: sat ? "e.g. Raise my Math score from 610 to 750 before the March test" : "e.g. Improve school marks, prepare for the AP exam", v: AS.goal })}
+
+    <h2>2. Parent or guardian</h2>
+    <div class="two">${f("pName", "Parent's / guardian's name", { req: 1, max: 80, v: AP.name || d.leadName })}${f("pRel", "Relationship to the student", { req: 1, sel: ["Mother", "Father", "Guardian", "Self (adult student)"] }).replace(`<option>${esc(AP.relation)}</option>`, `<option selected>${esc(AP.relation)}</option>`)}</div>
+    <div class="two">${f("pEmail", "Email", { req: 1, type: "email", max: 200, v: AP.email, hint: "Receipts and updates are sent here." })}${f("pPhone", "Phone / WhatsApp (with country code)", { req: 1, max: 40, v: AP.phone, ph: "+1 555 123 4567" })}</div>
+
+    <h2>3. Class times</h2>
+    <datalist id="zones">${zones}</datalist>
+    ${f("tz", "Your time zone", { req: 1, max: 60, v: tz, list: "zones" })}
+    ${f("times", "Days and times that suit you", { req: 1, area: 1, ph: "e.g. Mon & Wed after 5 pm, Sat morning. 2 classes a week.", v: A.preferredTimes })}
+
+    <h2>4. Anything else</h2>
+    ${f("notes", "Notes for the teacher (optional)", { area: 1, max: 1000, ph: "Topics they find hard, learning needs, anything we should know", v: A.notes })}
+    ${f("heard", "How did you hear about us? (optional)", { max: 120, v: A.heard })}
+
+    <h2>5. Agreement</h2>
+    <label class="tick"><input type="checkbox" id="agree"> <span>I have read and accept the <a href="/enrollment-terms" target="_blank" rel="noopener">enrollment terms</a>, the <a href="/terms" target="_blank" rel="noopener">terms and conditions</a> and the <a href="/refund-policy" target="_blank" rel="noopener">refund policy</a>. <span class="req">*</span></span></label>
+    <label class="tick"><input type="checkbox" id="rec"> <span>I consent to classes being audio-recorded and transcribed, kept private, and used only for class notes, summaries and progress reports. <span class="req">*</span></span></label>
+    <button class="btn" type="submit" id="go">Send enrollment form</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>`;
+  document.getElementById("fm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = document.getElementById("err"), go = document.getElementById("go"); err.textContent = "";
+    const body = {
+      student: { name: val("sName"), grade: val("sGrade"), school: val("sSchool"), curriculum: val("sCurr"), country: val("sCountry"), email: val("sEmail"),
+        currentScore: val("sCur"), targetScore: val("sTarget"), testDate: val("sDate"), goal: val("sGoal") },
+      parent: { name: val("pName"), relation: val("pRel"), email: val("pEmail"), phone: val("pPhone") },
+      timeZone: val("tz"), preferredTimes: val("times"), notes: val("notes"), heard: val("heard"),
+      agreeTerms: document.getElementById("agree").checked, recordingConsent: document.getElementById("rec").checked };
+    go.disabled = true; go.textContent = "Saving…";
+    try {
+      const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again.");
+      box.innerHTML = head + `<h1 class="done">Thank you!</h1><p>We have received the enrollment form for <b>${esc(body.student.name)}</b>. Satya Academy will share the logins and the payment details with you on WhatsApp / email shortly.</p>`;
+      scrollTo(0, 0);
+    } catch (x) { err.textContent = x.message; go.disabled = false; go.textContent = "Send enrollment form"; }
+  });
+})();
+</script>
+</body></html>
