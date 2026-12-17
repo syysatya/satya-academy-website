@@ -229,7 +229,7 @@ async function openSessions(id, name) {
 function editPackage(p, after) {
   if (!p) return;
   const dlg = document.createElement("dialog"); dlg.className = "card"; dlg.style.cssText = "max-width:520px;width:calc(100vw - 2rem)";
-  dlg.innerHTML = `<h3 style="margin-top:0">Edit package</h3><form class="row" style="flex-wrap:wrap">
+  dlg.innerHTML = `<h3 style="margin-top:0">${p.id ? "Edit package" : "Add package"}</h3><form class="row" style="flex-wrap:wrap">
     <div style="flex:1 1 100%"><label>Name</label><input name="name" value="${esc(p.name)}" required></div>
     <div style="flex:1 1 100%"><label>Level</label><input name="subject" value="${esc(p.subject)}"></div>
     <div><label>Classes</label><input name="classes" type="number" min="1" step="0.5" value="${p.classes}" required></div>
@@ -242,12 +242,12 @@ function editPackage(p, after) {
   document.body.appendChild(dlg); dlg.showModal();
   dlg.querySelector("[data-x]").onclick = () => { dlg.close(); dlg.remove(); };
   dlg.querySelector("form").onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target);
-    guarded(e.submitter, async () => { await api("/api/admin/payments/packages", { json: { id: p.id, name: f.get("name"), subject: f.get("subject"), classes: Number(f.get("classes")),
+    guarded(e.submitter, async () => { await api("/api/admin/payments/packages", { json: { id: p.id || undefined, name: f.get("name"), subject: f.get("subject"), classes: Number(f.get("classes")),
       priceInr: Number(f.get("inr")), priceUsd: Number(f.get("usd")), validityDays: Number(f.get("days")), active: f.get("active") === "on" } }); toast("Package saved."); dlg.close(); dlg.remove(); after && after(); }); };
 }
 
 // Share the public packages page with a lead (no student account yet): level, currency, name and an optional extra discount.
-function sharePackagesLead() {
+function sharePackagesLead(level) {
   markSeen("packages-page");
   const dlg = document.createElement("dialog"); dlg.className = "card"; dlg.style.cssText = "max-width:560px;width:calc(100vw - 2rem)";
   dlg.innerHTML = `<h3 style="margin-top:0">Share packages with a parent</h3><div class="row" style="flex-wrap:wrap">
@@ -277,5 +277,37 @@ function sharePackagesLead() {
   g("#sl-m").oninput = () => { g("#sl-wa").href = "https://wa.me/?text=" + encodeURIComponent(g("#sl-m").value); };
   g("[data-c]").onclick = () => navigator.clipboard.writeText(g("#sl-m").value).then(() => toast("Copied."));
   g("[data-x]").onclick = () => { dlg.close(); dlg.remove(); };
+  if (level) g("#sl-l").value = level;
   fetch("/api/packages").then((r) => r.json()).then((d) => { pk = d.packages || []; build(); });
+}
+
+// ---------- Admin → Packages: price list by level, edit/add, and share with parents ----------
+async function viewPackagesTab() {
+  markSeen("packages-tab");
+  const v = $("#view"); v.innerHTML = '<p class="muted">Loading…</p>';
+  const d = await api("/api/admin/payments");
+  const pk = (d.packages || []).map((p) => ({ id: p.id, name: p.name, subject: p.subject, classes: p.classes, inr: p.priceInr, usd: p.priceUsd, days: p.validityDays, active: p.active }));
+  const levels = [...new Set(pk.filter((p) => p.active).map((p) => p.subject))];
+  const slug = (l) => l.includes("K–5") ? "k5" : l.includes("6–8") ? "6-8" : l.includes("9–12") ? "9-12" : l.includes("Test") ? "test" : "";
+  const inr = (x) => "₹" + Number(x).toLocaleString("en-IN"), usd = (x) => "$" + Number(x).toLocaleString("en-US");
+  const per = (x, n) => Math.round(x / n * 100) / 100;
+  const off = pk.filter((p) => !p.active);
+  v.innerHTML = `<div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><h1 style="flex:1;margin:0">Packages</h1>
+      <button class="btn" id="pt-share">📤 Share with a parent</button><button class="btn secondary" id="pt-add">＋ Add package</button>
+      <a class="btn secondary" href="/packages" target="_blank" rel="noopener">👁 View public page</a></div>
+    <p class="muted">Parents see these on <strong>satyaacademy.org/packages</strong> (no login) and buy them on their parent page. Prices already paid never change.</p>
+    ${levels.map((l) => { const list = pk.filter((p) => p.active && p.subject === l), link = "https://satyaacademy.org/packages?level=" + slug(l);
+      return `<div class="card"><div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><h2 style="margin:0;flex:1">${esc(l)}</h2>
+        <button class="btn secondary small" data-cp="${esc(link)}&cur=USD">🔗 Copy $ link</button><button class="btn secondary small" data-cp="${esc(link)}&cur=INR">🔗 Copy ₹ link</button>
+        <button class="btn small" data-sl="${slug(l)}">📤 Share</button></div>
+        <div class="tablewrap"><table><thead><tr><th>Package</th><th>Classes</th><th>₹ price</th><th>₹ / class</th><th>$ price</th><th>$ / class</th><th>Valid</th><th></th></tr></thead><tbody>
+        ${list.map((p) => `<tr><td>${esc(p.name)}</td><td>${p.classes}</td><td>${inr(p.inr)}</td><td>${inr(per(p.inr, p.classes))}</td><td>${usd(p.usd)}</td><td>${usd(per(p.usd, p.classes))}</td><td>${p.days ? p.days + " days" : "—"}</td>
+          <td><button class="btn secondary small" data-ed="${p.id}">Edit</button></td></tr>`).join("")}</tbody></table></div></div>`; }).join("") || '<div class="card"><p class="muted">No active packages yet.</p></div>'}
+    ${off.length ? `<details class="card"><summary>Switched-off packages (${off.length}) — kept for history</summary><div class="tablewrap"><table><tbody>${off.map((p) =>
+      `<tr style="opacity:.65"><td>${esc(p.name)}</td><td>${esc(p.subject)}</td><td>${p.classes}</td><td>${inr(p.inr)}</td><td>${usd(p.usd)}</td><td><button class="btn secondary small" data-ed="${p.id}">Edit / switch on</button></td></tr>`).join("")}</tbody></table></div></details>` : ""}`;
+  v.querySelectorAll("[data-ed]").forEach((b) => b.onclick = () => editPackage(pk.find((p) => p.id === Number(b.dataset.ed)), viewPackagesTab));
+  v.querySelectorAll("[data-cp]").forEach((b) => b.onclick = () => navigator.clipboard.writeText(b.dataset.cp).then(() => toast("Copied: " + b.dataset.cp), () => prompt("Copy this link:", b.dataset.cp)));
+  v.querySelectorAll("[data-sl]").forEach((b) => b.onclick = () => sharePackagesLead(b.dataset.sl));
+  $("#pt-share").onclick = () => sharePackagesLead();
+  $("#pt-add").onclick = () => editPackage({ id: 0, name: "", subject: levels[0] || "", classes: 24, inr: 0, usd: 0, days: 120, active: true }, viewPackagesTab);
 }

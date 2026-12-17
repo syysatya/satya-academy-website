@@ -46,6 +46,7 @@ const ADMIN_TABS = [
   { id: "classai", icon: "🎙️", label: "Class AI", group: "Classes and teaching", note: "Recorded classes: AI summaries, talk time, possible violations" },
   { id: "marking", icon: "✍️", label: "Homework to mark", group: "Classes and teaching", note: "Submissions waiting for marks" },
   { id: "bank", icon: "🗃️", label: "Question bank", group: "Classes and teaching", note: "Questions, tags, flags" },
+  { id: "packages", icon: "📦", label: "Packages", group: "Money", note: "Price list by level — edit, add, share with parents" },
   { id: "payments", icon: "💰", label: "Payments", group: "Money", note: "Packages, quotes, Razorpay, receipts, class balances" },
   { id: "billing", icon: "💳", label: "Billing", group: "Money", note: "Rates, invoices, parent logins" },
   { id: "reports", icon: "📊", label: "Reports", group: "Money", note: "Monthly summary, attendance, teacher payouts" },
@@ -92,6 +93,7 @@ async function render() {
   if (tab === "home") return viewAdminHome(badge);
   if (quizLesson) await viewQuizEditor(quizLesson);
   else if (tab === "people") await viewPeople();
+  else if (tab === "packages") await viewPackagesTab();
   else if (tab === "students") await viewStudents();
   else if (tab === "courses") await (editLesson ? viewLessonEditor(editLesson) : openCourse ? viewCourse(openCourse) : viewCourses());
   else if (tab === "plans") await viewCoursePlans();
