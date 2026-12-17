@@ -63,9 +63,36 @@
     document.querySelectorAll("#pk-tabs button").forEach(function (b) { b.onclick = function () { level = b.dataset.l; paint(); }; });
     document.getElementById("pk-wa").href = "https://wa.me/919848383468?text=" + encodeURIComponent("Hello Satya Academy, I'd like to know more about the " + level + " class packages" + (who ? " for " + who : "") + ".");
   }
+  var ot = (q.get("o") || "").replace(/[^0-9a-f]/g, "");
+  if (ot) { offer(ot); return; }
   document.querySelectorAll(".pk-cur button").forEach(function (b) { b.onclick = function () { cur = b.dataset.c; paint(); }; });
   fetch("/api/packages").then(function (r) { return r.json(); }).then(function (d) { all = d.packages || []; paint(); })
     .catch(function () { document.getElementById("pk-grid").innerHTML = '<p class="muted">Couldn\'t load packages. Please refresh or message us on WhatsApp.</p>'; });
+  // A parent's own offer (after the demo): fixed level, currency and discount; choose one package and pay for it.
+  function offer(t) {
+    document.querySelector(".pk-cur").style.display = "none"; document.getElementById("pk-tabs").style.display = "none";
+    fetch("/api/offer/" + t).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "Offer not found."); return d; }); }).then(function (d) {
+      cur = d.currency;
+      document.getElementById("pk-h").textContent = d.name ? "Class packages for " + d.name : "Your class packages";
+      document.getElementById("pk-hi").innerHTML = (d.parentName ? "Dear " + esc(d.parentName) + ", thank you for attending the demo class! " : "") + "Here are the packages" + (d.level ? " for <strong>" + esc(d.level) + "</strong>" : "") +
+        ". Choose one to pay securely online." + (d.discount ? '<br><span style="display:inline-block;margin-top:.5rem;background:rgba(48,164,108,.15);border-radius:10px;padding:.4rem .7rem;font-weight:600">🎁 Special offer: an extra ' + d.discount + "% off (prices below include it)</span>" : "") +
+        '<br><small class="muted">Offer valid until ' + new Date(d.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) + ".</small>";
+      var base = d.packages.length ? d.packages[0].list / d.packages[0].classes : 0;
+      document.getElementById("pk-grid").innerHTML = d.packages.map(function (p, i) {
+        var per = p.price / p.classes, save = base ? Math.round((1 - per / base) * 1000) / 10 : 0;
+        return '<div class="pk' + (i === d.packages.length - 1 && d.packages.length > 1 ? " best" : "") + '">' + (save > 0 ? '<span class="tag">Save ' + save + "%</span>" : "") +
+          (d.level ? "" : "<small>" + esc(p.level) + "</small>") + '<div class="n">' + p.classes + '</div><small>one-hour classes</small><div class="price">' + money(p.price) + "</div>" +
+          (p.price < p.list ? "<small><s>" + money(p.list) + "</s></small>" : "") + "<small>" + money(Math.round(per * 100) / 100) + " per class · use within " + Math.round(p.days / 30) + " months</small>" +
+          '<button class="btn" style="margin-top:.6rem" data-pick="' + p.id + '">Choose this package</button></div>';
+      }).join("") || '<p class="muted">No packages in this offer.</p>';
+      document.querySelectorAll("[data-pick]").forEach(function (b) { b.onclick = function () {
+        b.disabled = true; b.textContent = "Opening payment…";
+        fetch("/api/offer/" + t + "/choose", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ packageId: Number(b.dataset.pick) }) })
+          .then(function (r) { return r.json(); }).then(function (x) { if (x.link) location.href = x.link; else { alert(x.error || "Please try again."); b.disabled = false; b.textContent = "Choose this package"; } });
+      }; });
+      document.getElementById("pk-wa").href = "https://wa.me/919848383468?text=" + encodeURIComponent("Hello Satya Academy, I have a question about the packages" + (d.name ? " for " + d.name : "") + ".");
+    }).catch(function (e) { document.getElementById("pk-grid").innerHTML = '<p class="muted">' + esc(e.message) + " Message us on WhatsApp and we'll send a new link.</p>"; });
+  }
 })();
 </script>
 </body></html>

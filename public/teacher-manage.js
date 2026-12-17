@@ -61,7 +61,7 @@ async function openManage(id) {
       <div class="tablewrap"><table><thead><tr><th>Package</th><th>Level</th><th>Price${B.discount ? ` (−${B.discount}%)` : ""}</th><th>Per class</th><th>Valid</th><th></th></tr></thead><tbody>
         ${tierPk.map((p) => { const pr = disc(cur === "USD" ? p.usd : p.inr); return `<tr><td>${esc(p.name)}</td><td>${esc(p.subject)}</td><td>${money(pr, cur)}${B.discount ? ` <small class="muted"><s>${money(cur === "USD" ? p.usd : p.inr, cur)}</s></small>` : ""}</td><td>${money(Math.round(pr / p.classes * 100) / 100, cur)}</td><td>${p.days ? p.days + " days" : "—"}</td>
           <td><button class="btn secondary small" data-pked="${p.id}">Edit</button></td></tr>`; }).join("")}</tbody></table></div>
-      <div class="actions"><button class="btn" id="mg-share" ${d.parents.length ? "" : "disabled title=\"Add a parent first\""}>Share packages with parent</button></div>
+      <div class="actions"><button class="btn" id="mg-offer" title="Parent chooses one package and pays online">📦 Send package offer</button><button class="btn secondary" id="mg-share" ${d.parents.length ? "" : "disabled title=\"Add a parent first\""}>Share packages with parent</button></div>
       <form id="mg-cred" class="row"><div><label>Add or remove classes</label><input name="classes" type="number" step="0.5" placeholder="e.g. 24 or -1" required></div>
         <div style="flex:2"><label>Note</label><input name="label" placeholder="e.g. Paid by bank transfer, 24 classes"></div>
         <div style="align-self:end"><button class="btn secondary small" type="submit">Update balance</button></div></form>
@@ -95,6 +95,7 @@ async function openManage(id) {
     $$("[data-pked]").forEach((b) => b.onclick = () => editPackage(d.packages.find((p) => p.id === Number(b.dataset.pked)), paint));
     $q("#mg-cred").onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target);
       act(e.submitter, () => api("/api/admin/payments/credits", { json: { userId: id, classes: Number(f.get("classes")), label: f.get("label") } })); };
+    $q("#mg-offer").onclick = () => sendOffer({ userId: id, name: s.name, level: B.tier, currency: cur, discount: B.discount });
     $q("#mg-share").onclick = () => {
       if (B.mode !== "package") toast("Tip: set Billing to “Prepaid packages” and Save, so the parent can also buy on their parent page.");
       const first = s.name.split(" ")[0], lvl = (B.tier.includes("K–5") ? "k5" : B.tier.includes("6–8") ? "6-8" : B.tier.includes("9–12") ? "9-12" : B.tier.includes("Test") ? "test" : "");
@@ -169,7 +170,7 @@ async function viewPeople() {
       <strong>${esc(l.studentName)}</strong> <span class="muted">${esc(l.grade || "")} · ${esc(l.subject || "")}</span> ${chip(esc(l.status))}
       ${l.match ? ` <span class="chip bad" title="A student with this name already exists — convert by linking to them, not as a new student">Same name as student “${esc(l.match)}”</span>` : ""}
       <div class="muted pp-meta">👪 ${esc(l.parentName || "")} · ${esc(l.email || "")} · ${esc(l.phone || "")} · asked ${esc(String(l.createdAt || "").slice(0, 10))}${l.demoAt ? " · demo " + esc(when(l.demoAt)) : ""}</div>
-      <div class="pp-strip"><button data-goto="trials">📥 Open in Trial requests</button>${l.userId ? `<button data-pm="${l.userId}">⚙️ Manage student</button>` : ""}</div></div></div>`).join("");
+      <div class="pp-strip"><button data-offer="${l.id}" data-n="${esc(l.studentName)}" data-ph="${esc(l.phone || "")}">📦 Send packages${newDot("package-offer")}</button><button data-goto="trials">📥 Open in Trial requests</button>${l.userId ? `<button data-pm="${l.userId}">⚙️ Manage student</button>` : ""}</div></div></div>`).join("");
   }
   v.innerHTML = `<style>.pp-card{display:flex;gap:.9rem;align-items:flex-start;padding:.9rem 1rem;margin:.6rem 0}.pp-av{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;text-transform:capitalize;background:rgba(31,79,209,.12);color:var(--accent,#1f4fd1)}
     .pp-meta{font-size:.85rem;margin:.25rem 0}.pp-strip{display:flex;flex-wrap:wrap;gap:.25rem .9rem;border-top:1px solid rgba(127,140,170,.2);padding-top:.45rem;margin-top:.45rem}
@@ -187,6 +188,7 @@ async function viewPeople() {
   v.querySelectorAll("[data-pf]").forEach((b) => b.onclick = () => { PEOPLE_F = b.dataset.pf; viewPeople(); });
   v.querySelectorAll("[data-pm]").forEach((b) => b.onclick = () => openManage(Number(b.dataset.pm)));
   v.querySelectorAll("[data-ps]").forEach((b) => b.onclick = () => openSessions(Number(b.dataset.ps), b.dataset.n));
+  v.querySelectorAll("[data-offer]").forEach((b) => b.onclick = () => sendOffer({ trialId: Number(b.dataset.offer), name: b.dataset.n, phone: b.dataset.ph }));
   v.querySelectorAll("[data-goto]").forEach((b) => b.onclick = () => setTab(b.dataset.goto));
   const qi = $("#pp-q"); let t = 0;
   qi.oninput = () => { clearTimeout(t); t = setTimeout(() => { PEOPLE_Q = qi.value; viewPeople().then(() => { const n = $("#pp-q"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }, 300); };
@@ -310,4 +312,35 @@ async function viewPackagesTab() {
   v.querySelectorAll("[data-sl]").forEach((b) => b.onclick = () => sharePackagesLead(b.dataset.sl));
   $("#pt-share").onclick = () => sharePackagesLead();
   $("#pt-add").onclick = () => editPackage({ id: 0, name: "", subject: levels[0] || "", classes: 24, inr: 0, usd: 0, days: 120, active: true }, viewPackagesTab);
+}
+
+// Send a parent their own package offer (after the demo): choose level, currency, extra discount, how long it's valid.
+// The parent opens the link, picks ONE package and pays for just that one.
+async function sendOffer(o) {
+  markSeen("package-offer");
+  const pk = (await fetch("/api/packages").then((r) => r.json())).packages || [];
+  const levels = [...new Set(pk.map((p) => p.level))];
+  const dlg = document.createElement("dialog"); dlg.className = "card"; dlg.style.cssText = "max-width:580px;width:calc(100vw - 2rem)";
+  dlg.innerHTML = `<h3 style="margin-top:0">Send packages${o.name ? " — " + esc(o.name) : ""}</h3>
+    <p class="muted" style="margin-top:0">The parent sees the packages for this level, chooses one, and pays for just that package.</p>
+    <div class="row" style="flex-wrap:wrap"><div style="flex:2"><label>Level</label><select id="of-l"><option value="">All levels</option>${levels.map((l) => `<option ${o.level === l ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
+      <div><label>Currency</label><select id="of-c"><option ${o.currency !== "INR" ? "selected" : ""}>USD</option><option ${o.currency === "INR" ? "selected" : ""}>INR</option></select></div>
+      <div><label>Extra discount %</label><input id="of-o" type="number" min="0" max="50" step="0.5" value="${o.discount || 0}" style="max-width:7rem"></div>
+      <div><label>Valid for (days)</label><input id="of-d" type="number" min="1" max="60" value="14" style="max-width:6rem"></div></div>
+    <div class="actions"><button class="btn" id="of-go">Create offer link</button><button class="btn secondary" data-x>Close</button></div><div id="of-out"></div>`;
+  document.body.appendChild(dlg); dlg.showModal();
+  const g = (x) => dlg.querySelector(x);
+  g("[data-x]").onclick = () => { dlg.close(); dlg.remove(); };
+  g("#of-go").onclick = (e) => guarded(e.currentTarget, async () => {
+    const r = await api("/api/admin/offers", { json: { trialId: o.trialId, userId: o.userId, name: o.name, level: g("#of-l").value, currency: g("#of-c").value, discount: Number(g("#of-o").value || 0), days: Number(g("#of-d").value || 14) } });
+    const first = String(r.name || o.name || "").split(" ")[0], off = Number(g("#of-o").value || 0);
+    const msg = [`Hello${r.parentName ? " " + r.parentName : ""}! Thank you for attending the demo class${first ? " with " + first : ""} at Satya Academy.`, "",
+      `Here are the class packages${g("#of-l").value ? " for " + g("#of-l").value : ""}${off ? `, with a special extra ${off}% off for you` : ""}. Please choose one and pay securely online:`, "", r.link, "",
+      `This offer is valid for ${g("#of-d").value} days. Please message us with any questions. — Satya Academy`].join("\n");
+    const phone = String(r.phone || o.phone || "").replace(/[^\d]/g, "");
+    g("#of-out").innerHTML = `<textarea rows="9" style="width:100%;margin-top:.6rem">${esc(msg)}</textarea>
+      <div class="actions"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(msg)}">Send on WhatsApp${phone ? "" : " (choose chat)"}</a>
+      <button class="btn secondary" data-c>Copy message</button><a class="btn secondary" href="${esc(r.link)}" target="_blank" rel="noopener">Preview ↗</a></div>`;
+    g("[data-c]").onclick = () => navigator.clipboard.writeText(g("#of-out textarea").value).then(() => toast("Copied."));
+  });
 }

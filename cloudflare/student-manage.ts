@@ -3,12 +3,27 @@
 //   POST /api/admin/students/<id>/calendar        {calendarId, linked}  link or unlink one class calendar
 //   POST /api/admin/students/<id>/delete          {confirm: username}   delete the student and everything that belongs only to them
 //   POST /api/admin/parents/<id>/delete           {confirm: username}   delete a parent login (children stay)
+//   POST /api/admin/offers                         {trialId?|userId?, level, currency, discount, days} -> package offer link (/packages?o=…)
+//   GET  /api/offer/<token>, POST /api/offer/<token>/choose {packageId} -> pay link for just that package (public)
 //   GET  /api/admin/people                         People hub: students, parents, teachers, leads (one call)
 //   GET  /api/admin/people/duplicates             people who look like the same person (same name), for cleanup
 // The actions themselves (teacher, course, parent login, credits, price tier) use the existing endpoints.
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
 import { studentBalance } from "./payments";
+import { round2, quoteTotal } from "./payments-logic";
+
+const SITE = "https://satyaacademy.org";
+const tok = () => [...crypto.getRandomValues(new Uint8Array(18))].map((b) => b.toString(16).padStart(2, "0")).join("");
+async function offerFor(db: D1Database, t: string) {
+  const o = await db.prepare("SELECT * FROM package_offers WHERE token = ?").bind(t).first<Row>();
+  if (!o || Date.parse(String(o.expires_at)) < Date.now()) return null;
+  const pk = (await db.prepare("SELECT id, name, subject AS level, classes, price_inr, price_usd, validity_days AS days FROM packages WHERE active = 1 ORDER BY sort, classes").all<Row>()).results
+    .filter((p) => !o.level || p.level === o.level);
+  const off = Math.min(50, Math.max(0, Number(o.discount_pct) || 0)), usd = o.currency === "USD";
+  return { o, off, packages: pk.map((p) => { const list = Number(usd ? p.price_usd : p.price_inr);
+    return { id: Number(p.id), name: String(p.name), level: String(p.level), classes: Number(p.classes), days: Number(p.days), list, price: round2(list * (1 - off / 100)) }; }).filter((p) => p.list > 0) };
+}
 
 type Row = Record<string, unknown>;
 
@@ -23,19 +38,47 @@ const OWNED: [string, string][] = [["submissions", "user_id"], ["assignments", "
 
 export async function handleStudentManage(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
+  // Public: one parent's package offer, and choosing a package from it.
+  const om = p.match(/^\/api\/offer\/([0-9a-f]{36})(\/choose)?$/);
+  if (om) {
+    const db = env.DB, f = await offerFor(db, om[1]);
+    if (!f) return fail("This offer link has expired. Please ask Satya Academy for a new one.", 404);
+    if (!om[2] && method === "GET") return json({ name: f.o.name, parentName: f.o.parent_name, level: f.o.level, currency: f.o.currency, discount: f.off, expiresAt: f.o.expires_at, packages: f.packages });
+    if (method !== "POST") return fail("Method not allowed.", 405);
+    const b = await readJson(request), pk = f.packages.find((x) => x.id === Number(b.packageId));
+    if (!pk) return fail("Please choose one of the packages shown.");
+    const lines = [{ label: `${pk.name} – ${pk.level}${f.off ? ` (incl. ${f.off}% special discount)` : ""}`, qty: 1, rate: pk.price, amount: pk.price, classes: pk.classes, packageId: pk.id, validityDays: pk.days || undefined }];
+    const t = tok(), o = f.o, who = String(o.parent_name || o.name || "Parent");
+    const r = await db.prepare(`INSERT INTO quotes (token, user_id, lead_name, lead_email, lead_phone, trial_id, currency, lines, discount, total, note, status, sent_at, expires_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'sent', datetime('now'), ?)`).bind(t, o.user_id ?? null, who, String(o.email || ""), String(o.phone || ""), o.trial_id ?? null, String(o.currency),
+      JSON.stringify(lines), quoteTotal(lines, 0), `Chosen by the parent from a package offer${o.name ? " for " + o.name : ""}`, new Date(Date.now() + 7 * 86400000).toISOString()).run();
+    await db.prepare("UPDATE package_offers SET quote_id = ? WHERE id = ?").bind(r.meta.last_row_id, o.id).run();
+    return json({ ok: true, link: `${SITE}/pay?t=${t}` });
+  }
   // Public price list for the shareable /packages page (no login).
   if (p === "/api/packages" && method === "GET") {
     const r = await env.DB.prepare("SELECT name, subject AS level, classes, price_inr AS inr, price_usd AS usd, validity_days AS days FROM packages WHERE active = 1 ORDER BY sort, classes").all<Row>();
     return json({ packages: r.results }, 200, { "Cache-Control": "public, max-age=300" });
   }
   const mm = p.match(/^\/api\/admin\/students\/(\d+)\/(manage|calendar|delete|discount)$/), pd = p.match(/^\/api\/admin\/parents\/(\d+)\/delete$/);
-  if (!mm && !pd && p !== "/api/admin/people/duplicates" && p !== "/api/admin/people") return null;
+  if (!mm && !pd && p !== "/api/admin/people/duplicates" && p !== "/api/admin/people" && p !== "/api/admin/offers") return null;
   const user = await currentUser(request, env);
   if (!user) return fail("Please log in.", 401, "login_required");
   if (user.role !== "admin") return fail("Admin only.", 403);
   if (method === "POST") { const o = request.headers.get("Origin"); if (o && o !== url.origin) return fail("Origin not allowed.", 403); }
   const db = env.DB;
 
+  if (p === "/api/admin/offers" && method === "POST") {
+    const b = await readJson(request), trialId = Number(b.trialId) || null, userId = Number(b.userId) || null;
+    let name = text(b.name, 80), parent = "", email = "", phone = "";
+    if (trialId) { const t = await db.prepare("SELECT student_name, parent_name, email, phone FROM trial_requests WHERE id = ?").bind(trialId).first<Row>();
+      if (!t) return fail("Trial request not found.", 404); name ||= String(t.student_name || ""); parent = String(t.parent_name || ""); email = String(t.email || ""); phone = String(t.phone || ""); }
+    if (userId) { const u = await db.prepare("SELECT display_name FROM users WHERE id = ? AND role = 'student'").bind(userId).first<Row>(); if (!u) return fail("Student not found.", 404); name ||= String(u.display_name); }
+    const disc = Math.min(50, Math.max(0, Number(b.discount) || 0)), days = Math.min(60, Math.max(1, Math.round(Number(b.days) || 14))), t = tok();
+    await db.prepare(`INSERT INTO package_offers (token, trial_id, user_id, name, parent_name, email, phone, level, currency, discount_pct, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(t, trialId, userId, name, parent, email, phone, text(b.level, 120), b.currency === "INR" ? "INR" : "USD", disc, new Date(Date.now() + days * 86400000).toISOString()).run();
+    return json({ ok: true, link: `${SITE}/packages?o=${t}`, name, parentName: parent, phone });
+  }
   if (p === "/api/admin/people" && method === "GET") {
     const now = new Date().toISOString();
     const [studs, pars, links, teach, leads] = await Promise.all([
