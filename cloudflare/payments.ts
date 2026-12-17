@@ -51,14 +51,15 @@ async function offersFor(db: D1Database, userId: number) {
 }
 
 // ---------- shapes ----------
-function shapeQuote(r: Row) {
+// base = the site the link is for (the test site gives its own address, so its links open on the test site).
+function shapeQuote(r: Row, base: string = SITE) {
   const expired = r.status === "sent" && !!r.expires_at && Date.parse(String(r.expires_at)) < Date.now();
   return { id: r.id, number: `SA-Q-${String(r.id).padStart(4, "0")}`, token: r.token, userId: r.user_id ?? null, studentName: r.student_name || "",
     leadName: r.lead_name, leadEmail: r.lead_email, leadPhone: r.lead_phone, trialId: r.trial_id ?? null, currency: r.currency,
     lines: JSON.parse(String(r.lines || "[]")), discount: r.discount, total: r.total, note: r.note, status: expired ? "expired" : r.status,
     expiresAt: r.expires_at, createdAt: r.created_at, sentAt: r.sent_at, paidAt: r.paid_at, credited: !!r.credited,
     enroll: Number(r.enroll) === 1, enrollAt: r.enroll_at ?? null, enrollData: enrollPublic(r.enroll_data),
-    link: Number(r.enroll) === 1 ? `${SITE}/enroll?t=${r.token}` : `${SITE}/pay?t=${r.token}` };
+    link: Number(r.enroll) === 1 ? `${base}/enroll?t=${r.token}` : `${base}/pay?t=${r.token}` };
 }
 function shapePayment(r: Row) {
   return { id: r.id, receiptNo: receiptNumber(Number(r.id), String(r.paid_at)), token: r.token, quoteId: r.quote_id ?? null, invoiceId: r.invoice_id ?? null,
@@ -332,7 +333,7 @@ async function adminRoutes(request: Request, env: PayEnv, p: string, method: str
         ...(b ? { purchased: b.purchased, used: b.used, remaining: b.remaining, unpaid: b.unpaid, expired: b.expired, nextExpiry: b.nextExpiry ? new Date(b.nextExpiry).toISOString() : "" } : {}) });
     }
     return json({ packages: pk.results.map((r) => ({ id: r.id, name: r.name, subject: r.subject, classes: r.classes, priceInr: r.price_inr, priceUsd: r.price_usd, validityDays: r.validity_days, active: !!r.active })),
-      quotes: qs.results.map(shapeQuote), payments: ps.results.map(shapePayment), students, gatewayReady: gatewayReady(env), webhookReady: !!env.RAZORPAY_WEBHOOK_SECRET, methods: METHODS, usdFeePct: await usdFeePct(db) });
+      quotes: qs.results.map((r) => shapeQuote(r, new URL(request.url).origin)), payments: ps.results.map(shapePayment), students, gatewayReady: gatewayReady(env), webhookReady: !!env.RAZORPAY_WEBHOOK_SECRET, methods: METHODS, usdFeePct: await usdFeePct(db) });
   }
   if (method !== "POST" && !(m = p.match(/^\/api\/admin\/payments\/students\/(\d+)$/))) return fail("Method not allowed.", 405);
   if (method === "GET" && (m = p.match(/^\/api\/admin\/payments\/students\/(\d+)$/))) {
@@ -381,7 +382,7 @@ async function adminRoutes(request: Request, env: PayEnv, p: string, method: str
     const r = await db.prepare(`INSERT INTO quotes (token, lead_name, lead_email, lead_phone, trial_id, currency, lines, total, note, status, sent_at, expires_at, enroll, enroll_packages, enroll_data)
       VALUES (?, ?, ?, ?, ?, ?, '[]', 0, ?, 'sent', datetime('now'), ?, 1, ?, ?)`).bind(tk, text(b.leadName, 120), text(b.leadEmail, 200), text(b.leadPhone, 40), int(b.trialId),
       currency, text(b.note, 1000), expires, JSON.stringify(ok), JSON.stringify({ course })).run();
-    return json({ ok: true, id: r.meta.last_row_id, link: `${SITE}/enroll?t=${tk}` });
+    return json({ ok: true, id: r.meta.last_row_id, link: `${new URL(request.url).origin}/enroll?t=${tk}` });
   }
   if ((m = p.match(/^\/api\/admin\/payments\/quotes\/(\d+)\/(send|cancel|link)$/))) {
     const q = await db.prepare(Q_SQL + " WHERE q.id = ?").bind(Number(m[1])).first<Row>();
@@ -389,7 +390,7 @@ async function adminRoutes(request: Request, env: PayEnv, p: string, method: str
     if (m[2] === "send") {
       if (q.status === "paid" || q.status === "cancelled") return fail("This quote is already " + q.status + ".", 409);
       await db.prepare("UPDATE quotes SET status = 'sent', sent_at = datetime('now') WHERE id = ?").bind(q.id).run();
-      const s = shapeQuote({ ...q, status: "sent" });
+      const s = shapeQuote({ ...q, status: "sent" }, new URL(request.url).origin);
       const to = String(q.lead_email || (q.user_id ? (await db.prepare("SELECT parent_email FROM billing_students WHERE user_id = ?").bind(q.user_id).first<Row>())?.parent_email || "" : ""));
       if (to) await parentEmail(env, to, `Your Satya Academy quote ${s.number}`, `Dear ${q.lead_name || "parent"},\n\nHere is your quote from Satya Academy:\n${s.link}\n\nYou can pay online from that page.\n\nWarm regards,\nSatyanarayana Yedla\nSatya Academy`).catch(() => {});
       return json({ ok: true, link: s.link });
