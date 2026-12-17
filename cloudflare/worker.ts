@@ -37,6 +37,7 @@ import { handleReviews } from "./reviews";
 import { handleRooms } from "./rooms";
 import { teacherAlert, parentEmail } from "./notify";
 import { handleTrials } from "./trials";
+import { handleEnroll } from "./enroll";
 import { handleViewAs, viewAsBlocked } from "./viewas";
 // The live study rooms for Math Tools. Cloudflare needs the room class exported from this file.
 export { ToolRoom } from "./rooms";
@@ -152,6 +153,9 @@ export default {
     const availability=await handleAvailability(request,env);
     if(availability) return availability;
     // Trial requests and demo classes (/api/admin/trials, /api/teach/demos). Before handleTeachers (both use /api/teach/).
+    // Student enrollment forms (/api/admin/enrollments, /api/enrollment/<token>).
+    const enroll=await handleEnroll(request,env);
+    if(enroll)return enroll;
     const trials=await handleTrials(request,env);
     if(trials)return trials;
     const teachers=await handleTeachers(request,env);
