@@ -34,7 +34,7 @@ test("new session returns a token tied to the person and class; tracks need that
 test("av messages are cleaned", () => {
   assert.deepEqual(avMessage('{"t":"av","off":true}'), { av: null });
   const m = avMessage(JSON.stringify({ t: "av", key: "k1", sid: "S1", mic: false, tracks: [{ name: "k1-audio", kind: "audio" }, { name: "x y", kind: "audio" }, { name: "k1-v", kind: "screen" }] }));
-  assert.deepEqual(m.av, { key: "k1", sid: "S1", tracks: [{ name: "k1-audio", kind: "audio" }], mic: false, cam: true, hand: false });
+  assert.deepEqual(m.av, { key: "k1", sid: "S1", tracks: [{ name: "k1-audio", kind: "audio" }], mic: false, cam: true, hand: false, at: 0 });
   assert.equal(avMessage('{"t":"av","key":"bad key","sid":"S","tracks":[]}'), null);
 });
 

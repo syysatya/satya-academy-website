@@ -186,7 +186,7 @@ export function avMessage(raw: string): { av: Record<string, unknown> | null } |
   const ok = (v: unknown) => typeof v === "string" && /^[A-Za-z0-9_-]{1,100}$/.test(v);
   if (!ok(m.key) || !ok(m.sid) || !Array.isArray(m.tracks)) return null;
   const tracks = (m.tracks as Record<string, unknown>[]).slice(0, 4).filter((t) => t && ok(t.name) && (t.kind === "audio" || t.kind === "video")).map((t) => ({ name: t.name, kind: t.kind }));
-  return { av: { key: m.key, sid: m.sid, tracks, mic: m.mic !== false, cam: m.cam !== false, hand: m.hand === true } };
+  return { av: { key: m.key, sid: m.sid, tracks, mic: m.mic !== false, cam: m.cam !== false, hand: m.hand === true, at: typeof m.at === "number" && Number.isFinite(m.at) ? m.at : 0 } };
 }
 
 // Class chat: { t: "chat", text } -> a message everyone sees (and people who join later, up to CHAT_KEEP).
