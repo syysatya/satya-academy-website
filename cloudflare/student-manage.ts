@@ -3,7 +3,7 @@
 //   POST /api/admin/students/<id>/calendar        {calendarId, linked}  link or unlink one class calendar
 //   POST /api/admin/students/<id>/delete          {confirm: username}   delete the student and everything that belongs only to them
 //   POST /api/admin/parents/<id>/delete           {confirm: username}   delete a parent login (children stay)
-//   POST /api/admin/offers                         {trialId?|userId?, level, currency, discount, days} -> package offer link (/packages?o=…)
+//   POST /api/admin/package-offers                       {trialId?|userId?, level, currency, discount, days} -> package offer link (/packages?o=…)
 //   GET  /api/offer/<token>, POST /api/offer/<token>/choose {packageId} -> pay link for just that package (public)
 //   GET  /api/admin/people                         People hub: students, parents, teachers, leads (one call)
 //   GET  /api/admin/people/duplicates             people who look like the same person (same name), for cleanup
@@ -61,14 +61,14 @@ export async function handleStudentManage(request: Request, env: Env): Promise<R
     return json({ packages: r.results }, 200, { "Cache-Control": "public, max-age=300" });
   }
   const mm = p.match(/^\/api\/admin\/students\/(\d+)\/(manage|calendar|delete|discount)$/), pd = p.match(/^\/api\/admin\/parents\/(\d+)\/delete$/);
-  if (!mm && !pd && p !== "/api/admin/people/duplicates" && p !== "/api/admin/people" && p !== "/api/admin/offers") return null;
+  if (!mm && !pd && p !== "/api/admin/people/duplicates" && p !== "/api/admin/people" && p !== "/api/admin/package-offers") return null;
   const user = await currentUser(request, env);
   if (!user) return fail("Please log in.", 401, "login_required");
   if (user.role !== "admin") return fail("Admin only.", 403);
   if (method === "POST") { const o = request.headers.get("Origin"); if (o && o !== url.origin) return fail("Origin not allowed.", 403); }
   const db = env.DB;
 
-  if (p === "/api/admin/offers" && method === "POST") {
+  if (p === "/api/admin/package-offers" && method === "POST") {
     const b = await readJson(request), trialId = Number(b.trialId) || null, userId = Number(b.userId) || null;
     let name = text(b.name, 80), parent = "", email = "", phone = "";
     if (trialId) { const t = await db.prepare("SELECT student_name, parent_name, email, phone FROM trial_requests WHERE id = ?").bind(trialId).first<Row>();
