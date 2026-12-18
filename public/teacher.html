@@ -25,7 +25,7 @@
 <script src="/teacher-manage.js"></script>
 <script src="/teacher-trials.js"></script>
 <script src="/teacher-viewas.js"></script>
-<script src="/teacher-teachers.js"></script><script src="/teacher-reports.js"></script>
+<script src="/teacher-teachers.js"></script><script src="/admin-search.js"></script><script src="/teacher-reports.js"></script>
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
 <script>
@@ -61,7 +61,7 @@ function viewAdminHome(badge) {
   const groups = [...new Set(ADMIN_TABS.map((t) => t.group))];
   const card = (t) => `<button class="adm-card" type="button" data-go="${t.id}"><span class="ic" aria-hidden="true">${t.icon}</span><span><strong>${t.label}${newDot(t.id)}${badge[t.id] ? ` <span class="badge">${badge[t.id]}</span>` : ""}</strong><small>${t.note}</small></span><span class="ar" aria-hidden="true">→</span></button>`;
   const link = (href, icon, label, note) => `<a class="adm-card" href="${href}"><span class="ic" aria-hidden="true">${icon}</span><span><strong>${label}</strong><small>${note}</small></span><span class="ar" aria-hidden="true">↗</span></a>`;
-  $("#view").innerHTML = groups.map((g) => `<h2 class="adm-h">${g}</h2><div class="adm-grid">${ADMIN_TABS.filter((t) => t.group === g).map(card).join("")}</div>`).join("") +
+  $("#view").innerHTML = `<button type="button" class="adm-card" onclick="openAdminSearch()" style="width:100%;margin-bottom:.8rem"><span class="ic" aria-hidden="true">🔍</span><span><strong>Search admin</strong><small>Find any tab or feature: offer letters, invoices, duplicates… (Ctrl+K or /)</small></span></button>` + groups.map((g) => `<h2 class="adm-h">${g}</h2><div class="adm-grid">${ADMIN_TABS.filter((t) => t.group === g).map(card).join("")}</div>`).join("") +
     `<h2 class="adm-h">Shortcuts</h2><div class="adm-grid">${link("/teach", "🎓", "Teaching view", "Your classes, glimpses, loop, assignments")}${link("/quiz", "📝", "Quiz builder", "What students see")}${link("/tools/", "📈", "Math Tools", "Graphing calculator and visual tools")}${link("/", "🌐", "Website", "satyaacademy.org")}</div>`;
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.go)));
 }
@@ -87,6 +87,7 @@ async function render() {
   // Admin console: a home grid of sections, and a slim icon bar to move between them.
   const T = ADMIN_TABS, badge = { marking: pending, trials: newTrials, plans: BADGES.plans };
   main.innerHTML = `<nav class="adm-bar" role="tablist" aria-label="Admin sections">
+    <button type="button" onclick="openAdminSearch()" title="Search tabs and features (Ctrl+K or /)" aria-label="Search admin"><span aria-hidden="true">🔍</span>Search</button>
     <button role="tab" aria-selected="${tab === "home"}" data-tab="home"><span aria-hidden="true">🏠</span>Home</button>
     ${T.map((t) => `<button role="tab" aria-selected="${tab === t.id || (tab === "curriculum" && t.id === "courses")}" data-tab="${t.id}"><span aria-hidden="true">${t.icon}</span>${t.label}${newDot(t.id)}${badge[t.id] ? `<span class="badge">${badge[t.id]}</span>` : ""}</button>`).join("")}</nav><div id="view"></div>`;
   main.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
