@@ -33,16 +33,18 @@ const int = (v: unknown) => { const n = toInt(v); return n !== null && n > 0 ? n
 const token = () => [...crypto.getRandomValues(new Uint8Array(20))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const gatewayReady = (env: PayEnv) => !!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
 const settingsOf = async (db: D1Database): Promise<Row> => { try { return JSON.parse(await getSetting(db, "billing_settings")) || {}; } catch { return {}; } };
-// Extra % added to USD payments for international transaction costs (billing_settings.usdFeePct, default 2).
+// Transaction charge %: no longer added to any payment (packages, quotes, invoices) — it is only kept off refunds
+// (refund = unused classes × price per class, less transaction charges; see refund policy). Setting kept for refund notes.
 const usdFeePct = async (db: D1Database) => { const v = Number((await settingsOf(db)).usdFeePct); return Number.isFinite(v) && v >= 0 && v <= 10 ? v : 2; };
 // Packages a parent may buy for one child: active, in the child's price tier (if set), trial pack only once unless the admin allows it again.
 async function offersFor(db: D1Database, userId: number) {
-  const b = await db.prepare("SELECT currency, price_tier, trial_ok FROM billing_students WHERE user_id = ?").bind(userId).first<Row>().catch(() => null);
+  const b = await db.prepare("SELECT currency, price_tier, trial_ok, discount_pct FROM billing_students WHERE user_id = ?").bind(userId).first<Row>().catch(() => null);
+  const off = Math.min(50, Math.max(0, Number(b?.discount_pct) || 0)); // the student's extra discount %
   const currency = b?.currency === "USD" ? "USD" : "INR", tier = String(b?.price_tier || "");
   const pk = (await db.prepare("SELECT * FROM packages WHERE active = 1 ORDER BY sort, classes").all<Row>()).results.filter((p) => !tier || p.subject === tier);
   const hadTrial = Number(b?.trial_ok) === 1 ? false : !!(await db.prepare("SELECT 1 FROM class_credits c JOIN packages p ON p.id = c.package_id WHERE c.user_id = ? AND c.classes > 0 AND lower(p.name) LIKE '%trial%' LIMIT 1").bind(userId).first());
   const packages = pk.filter((p) => !(hadTrial && isTrialPackage(p as { name: string }))).map((p) => ({ id: Number(p.id), name: String(p.name), tier: String(p.subject), classes: Number(p.classes),
-    price: Number(currency === "USD" ? p.price_usd : p.price_inr), validityDays: Number(p.validity_days) })).filter((p) => p.price > 0);
+    price: round2(Number(currency === "USD" ? p.price_usd : p.price_inr) * (1 - off / 100)), extraOff: off, validityDays: Number(p.validity_days) })).filter((p) => p.price > 0);
   return { currency, tier, packages };
 }
 
@@ -281,7 +283,7 @@ async function parentRoutes(request: Request, env: PayEnv, p: string, method: st
     if (!userId || !ids.includes(userId)) return fail("Choose your child.");
     const o = await offersFor(db, userId), pk = o.packages.find((x) => x.id === pkgId);
     if (!pk) return fail("This package is not available. Please choose another one.");
-    const lines = withFee([{ label: pk.name + (pk.tier ? " – " + pk.tier : ""), qty: 1, rate: round2(pk.price), amount: round2(pk.price), classes: pk.classes, packageId: pk.id, validityDays: pk.validityDays || undefined }], o.currency, 0, await usdFeePct(db));
+    const lines = withFee([{ label: pk.name + (pk.tier ? " – " + pk.tier : "") + (pk.extraOff ? ` (incl. ${pk.extraOff}% special discount)` : ""), qty: 1, rate: round2(pk.price), amount: round2(pk.price), classes: pk.classes, packageId: pk.id, validityDays: pk.validityDays || undefined }], o.currency, 0, 0);
     const tok = token(), kid = kids.find((k) => Number(k.id) === userId)!;
     const r = await db.prepare(`INSERT INTO quotes (token, user_id, lead_name, currency, lines, discount, total, note, status, sent_at, expires_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?, 'sent', datetime('now'), ?)`)
       .bind(tok, userId, String(parent.display_name || ""), o.currency, JSON.stringify(lines), quoteTotal(lines, 0), `Bought by parent for ${kid.display_name}`, new Date(Date.now() + 7 * DAY).toISOString()).run();
@@ -293,7 +295,7 @@ async function parentRoutes(request: Request, env: PayEnv, p: string, method: st
   const inv = await db.prepare("SELECT i.*, u.display_name AS student_name FROM invoices i JOIN users u ON u.id = i.user_id WHERE i.id = ? AND i.status = 'sent'").bind(Number(m[1])).first<Row>();
   if (!inv || !ids.includes(Number(inv.user_id))) return fail("Invoice not found, or already paid.", 404);
   if (!gatewayReady(env)) return fail("Online payment is not set up yet. Please use one of the other ways to pay shown on the invoice.", 409);
-  const fee = inv.currency === "USD" ? round2(Number(inv.total) * (await usdFeePct(db)) / 100) : 0;
+  const fee = 0; // no transaction charge on invoices (only deducted from refunds)
   const link = await razorpayLink(env, { amount: round2(Number(inv.total) + fee), currency: String(inv.currency), description: `Satya Academy invoice ${inv.month} for ${inv.student_name}${fee ? ` (incl. ${fee} transaction charge)` : ""}`,
     reference: `I-${inv.id}`, name: parent.display_name, email: "", phone: "", callback: `${SITE}/parent` });
   return json({ url: link.url });
@@ -339,7 +341,7 @@ async function adminRoutes(request: Request, env: PayEnv, p: string, method: str
     const raw = cleanLines(b.lines), currency = b.currency === "USD" ? "USD" : "INR", userId = int(b.userId);
     if (!raw) return fail("Add at least one line with a description and a price.");
     if (!userId && !text(b.leadName, 120)) return fail("Choose a student, or type the name of the person the quote is for.");
-    const discount = Math.max(0, round2(b.discount)), lines = withFee(raw, currency, discount, await usdFeePct(db)), total = quoteTotal(lines, discount);
+    const discount = Math.max(0, round2(b.discount)), lines = withFee(raw, currency, discount, 0), total = quoteTotal(lines, discount);
     const days = Math.max(1, Math.min(90, Math.round(Number(b.expiresDays || 7)))), expires = new Date(Date.now() + days * DAY).toISOString();
     const id = int(b.id);
     if (id) {

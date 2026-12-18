@@ -20,7 +20,7 @@ async function viewPayments() {
     <div class="sectionhead"><h2>Enrollment forms</h2></div><div class="card" id="py-enroll"><p class="muted" style="margin:0">Loading…</p></div>
     <div class="sectionhead"><h2>${PY.form && PY.form.id ? "Edit quote" : "New quote"}</h2></div><div class="card" id="py-quote"></div>
     <div class="sectionhead"><h2>Quotes</h2></div><div class="card tablewrap">${quoteTable(d.quotes)}</div>
-    <div class="sectionhead"><h2>Class balances (prepaid students)</h2></div><p class="hint">USD transaction charge: <input id="fee-pct" type="number" min="0" max="10" step="0.5" value="${d.usdFeePct ?? 2}" style="width:5rem">% · added as its own line on USD quotes and online invoice payments.</p><div class="card tablewrap">${balanceTable(d.students)}</div>
+    <div class="sectionhead"><h2>Class balances (prepaid students)</h2></div><p class="hint">USD transaction charge: <input id="fee-pct" type="number" min="0" max="10" step="0.5" value="${d.usdFeePct ?? 2}" style="width:5rem">% · not added to packages, quotes or invoices — only kept off refunds (refund = unused classes × price per class, less this charge).</p><div class="card tablewrap">${balanceTable(d.students)}</div>
     <div class="sectionhead"><h2>Payments and receipts</h2></div><div class="card tablewrap">${paymentTable(d.payments)}</div>
     <div class="sectionhead"><h2>Packages</h2></div><div class="card">${packageTable(d.packages)}</div>`;
   drawQuoteForm();

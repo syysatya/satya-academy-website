@@ -64,7 +64,7 @@ async function syncRoutes(request: Request, env: Env, p: string): Promise<Respon
       FROM class_bookings b JOIN users u ON u.id = b.user_id LEFT JOIN class_sessions s ON s.id = b.for_session_id
       WHERE b.status = 'approved' ORDER BY b.id LIMIT 20`).all<Row>();
     return json({ creates: results.map((r) => ({ id: r.id, calendarId: r.calendar_id, start: r.start_at, end: r.end_at, copyFrom: r.copy_from || "",
-      title: r.kind === "makeup" ? `${String(r.title || r.display_name)} (Make-up)` : `${String(r.display_name)} – Extra class` })) });
+      title: r.kind === "makeup" ? `${String(r.title || r.display_name).replace(/\s*[(\[]?\s*\bcancel(?:l?ed)?\b\s*[)\]]?\s*/gi, " ").replace(/\s+/g, " ").trim()} (Make-up)` : `${String(r.display_name)} – Extra class` })) });
   }
   const id = int(b.id);
   if (id === null) return fail("id is required.");

@@ -26,7 +26,7 @@ async function viewTrials() {
         <div class="muted">${esc(t.grade)}${t.curriculum ? " · " + esc(t.curriculum) : ""} · received ${esc(String(t.createdAt).slice(0, 16))} UTC</div></div>
       <div class="actions" style="margin:0"><select data-tstatus="${t.id}" aria-label="Status">${Object.keys(TRIAL_LABEL).map((k) => `<option value="${k}" ${k === t.status ? "selected" : ""} ${k === "enrolled" && t.status !== "enrolled" ? "disabled" : ""}>${TRIAL_LABEL[k]}</option>`).join("")}</select>
         ${t.convertedAt ? "" : `<button class="btn small" type="button" data-tconv="${t.id}">Convert</button>`}
-        <button class="btn small secondary" type="button" data-tquote="${t.id}">Send quote</button><button class="btn small danger" type="button" data-tdel="${t.id}">Delete</button></div></div>
+        <button class="btn small" type="button" data-toffer="${t.id}" title="Parent picks one package and pays online">📦 Send packages${newDot("package-offer")}</button><button class="btn small secondary" type="button" data-tquote="${t.id}">Send quote</button><button class="btn small danger" type="button" data-tdel="${t.id}">Delete</button></div></div>
     <p style="margin:.6rem 0 0"><b>${esc(t.parentName)}</b> · <a href="mailto:${esc(t.email)}">${esc(t.email)}</a> · <a href="${wa(t.phone, t.parentName, t.studentName)}" target="_blank" rel="noopener">WhatsApp ${esc(t.phone)}</a></p>
     ${t.preferredTime ? `<p class="muted" style="margin:.3rem 0 0">Preferred time: ${esc(t.preferredTime)}</p>` : ""}
     ${t.notes ? `<p class="pre" style="margin:.4rem 0 0">${esc(t.notes)}</p>` : ""}
@@ -52,6 +52,7 @@ async function viewTrials() {
   // A quote for a trial, last-minute or topic class: opens Payments with this person filled in.
   const quote = (t) => { window.PAY_PREFILL = { leadName: t.parentName || t.studentName || "", leadEmail: t.email || "", leadPhone: t.phone || "", trialId: t.id, note: [t.studentName, t.grade, t.subject].filter(Boolean).join(" · ") }; setTab("payments"); };
   document.querySelectorAll("[data-tquote]").forEach((b) => b.addEventListener("click", () => quote(find(b.dataset.tquote))));
+  document.querySelectorAll("[data-toffer]").forEach((b) => b.addEventListener("click", () => { const t = find(b.dataset.toffer); sendOffer({ trialId: t.id, name: t.studentName, phone: t.phone }); }));
   document.querySelectorAll("[data-tdemo]").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); const btn = f.querySelector("button"); guarded(btn, async () => {
     const v = f.demoAt.value;
     await api("/api/admin/trials/" + f.dataset.tdemo, { json: { teacherId: f.teacherId.value || null, demoAt: v ? new Date(v).toISOString() : null, demoMinutes: Number(f.demoMinutes.value), meetUrl: f.meetUrl.value.trim() } });

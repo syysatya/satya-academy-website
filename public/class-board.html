@@ -267,6 +267,8 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <button class="btn secondary small" type="button" id="avcam" aria-pressed="true" title="Camera">📷 Camera</button>
     <button class="btn secondary small cb-toggle" type="button" id="avns" aria-pressed="true" title="Strong noise filter (AI): removes fans, traffic, typing and background voices">🎧 Noise filter</button>
     <button class="btn secondary small cb-toggle" type="button" id="avscreen" aria-pressed="false" title="Share your screen, a window or a tab">🖥️ Share screen</button>
+    <label id="avgainwrap" title="Make your voice louder (up to 200%) or quieter (down to 50%) for everyone" style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:600">🔊 Mic volume
+      <input type="range" id="avgain" min="50" max="200" step="10" value="100" style="width:130px" aria-label="Mic volume"><output id="avgainv" style="min-width:3.2em">100%</output></label>
     <button class="btn secondary small" type="button" id="avleave" title="Leave video (the board stays open)">Leave video</button>
     <span id="recbadge" hidden title="Your voice is recorded while you speak, for class notes (audio only)" style="align-self:center;font-size:.8rem;font-weight:600;color:#c33">● Recording</span></div>
   <div class="cb-tabs" role="tablist">
@@ -555,7 +557,7 @@ const avApi = (op, body) => api(`/api/classboard/${SID}/av${SQ}`, { json: { op, 
 const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
 function avAnnounce() {
   if (!AV.on) return;
-  sendMsg({ t: "av", key: AV.key, sid: AV.sid, mic: AV.mic, cam: AV.cam, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.key + "-screen", kind: "video" }] : []).concat(AV.screen && AV.screen.sound ? [{ name: AV.key + "-saudio", kind: "audio" }] : []) });
+  sendMsg({ t: "av", key: AV.key, sid: AV.sid, at: AV.at || 0, mic: AV.mic, cam: AV.cam, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.key + "-screen", kind: "video" }] : []).concat(AV.screen && AV.screen.sound ? [{ name: AV.key + "-saudio", kind: "audio" }] : []) });
 }
 function avTile(key, name, me) {
   let el = document.getElementById("av-" + key);
@@ -585,7 +587,7 @@ function avState(el, mic, cam, name) {
 async function avStart() {
   $("#avstart").disabled = true;
   // Made during the click so the browser lets it play (it is used by the noise filter after the camera prompt).
-  try { AV.preCtx = AV.strong && window.AudioWorkletNode ? new AudioContext({ sampleRate: 48000, latencyHint: "interactive" }) : null; } catch (e) { AV.preCtx = null; }
+  try { AV.preCtx = window.AudioContext ? new AudioContext({ sampleRate: 48000, latencyHint: "interactive" }) : null; } catch (e) { AV.preCtx = null; }
   try {
     AV.local = await navigator.mediaDevices.getUserMedia({ audio: AUDIO_IN,
       video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 20, max: 24 } } });
@@ -598,7 +600,7 @@ async function avStart() {
   AV.local = new MediaStream([await avMicTrack(), ...AV.local.getVideoTracks()]);
   try {
     const s = await avApi("new", {});
-    AV.sid = s.sessionId; AV.token = s.token; AV.key = "k" + Math.random().toString(36).slice(2, 12);
+    AV.sid = s.sessionId; AV.token = s.token; AV.key = "k" + Math.random().toString(36).slice(2, 12); AV.at = Date.now();
     const pc = AV.pc = new RTCPeerConnection({ iceServers: s.iceServers, bundlePolicy: "max-bundle" });
     pc.ontrack = (e) => { const info = AV.byMid.get(e.transceiver.mid) || {}, p = AV.peers.get(info.key); if (!p) return;
       if (/-saudio$/.test(info.name || "")) { const a = p.sa ||= document.body.appendChild(Object.assign(document.createElement("audio"), { autoplay: true })); a.srcObject = new MediaStream([e.track]); a.play().catch(() => {}); return; }
@@ -644,6 +646,11 @@ async function avRenego(r) {
   await avApi("renegotiate", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp });
 }
 function avPeer(m) {
+  // Me in another tab or device: never show a second "me" or play my own voice back. The newest one keeps video.
+  if (B.me && m.id === B.me.id && !!m.teacher === !!B.me.teacher) {
+    if (AV.on && (m.av.at || 0) > (AV.at || 0)) { avLeave(); toast("Your video moved to your other tab or device. This tab stays on the board only."); }
+    return;
+  }
   const key = m.av.key; let p = AV.peers.get(key);
   if (!p) { p = { key, stream: new MediaStream(), el: avTile(key, m.name), pulled: false, mids: [] }; AV.peers.set(key, p); }
   p.av = m.av; p.name = m.name; p.id = m.id; avState(p.el, m.av.mic, m.av.cam, (m.teacher ? "👩‍🏫 " : "") + m.name);
@@ -687,10 +694,26 @@ function avLeave() {
 }
 // Mic settings: one voice channel at 48 kHz with the browser's own echo, noise and level control (voiceIsolation where supported).
 const AUDIO_IN = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000, voiceIsolation: true };
+// Mic volume (50–200%), set by each person for their own voice; a limiter after it stops loud voices from distorting.
+AV.gain = (() => { try { const v = Number(localStorage.getItem("sa-micgain")); return v >= 50 && v <= 200 ? v / 100 : 1; } catch (e) { return 1; } })();
+function gainOut(ctx, input) {
+  const g = AV.gainNode = ctx.createGain(); g.gain.value = AV.gain;
+  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
+  const dest = ctx.createMediaStreamDestination(); input.connect(g); g.connect(lim); lim.connect(dest); return dest;
+}
+async function plainMic() { // browser filters only, plus the volume control
+  try {
+    const ctx = AV.preCtx || new AudioContext({ sampleRate: 48000, latencyHint: "interactive" }); AV.preCtx = null;
+    const dest = gainOut(ctx, ctx.createMediaStreamSource(new MediaStream([AV.raw])));
+    await ctx.resume(); if (ctx.state !== "running") { ctx.close().catch(() => {}); return AV.raw.clone(); }
+    AV.ctx = ctx; return dest.stream.getAudioTracks()[0];
+  } catch (e) { return AV.raw.clone(); }
+}
 async function avMicTrack() {
   if (!AV.raw) return null;
   if (AV.ctx) { AV.ctx.close().catch(() => {}); AV.ctx = null; }
-  if (!AV.strong || !window.AudioWorkletNode) return AV.raw.clone();
+  AV.gainNode = null;
+  if (!AV.strong || !window.AudioWorkletNode) return plainMic();
   let ctx = null;
   try {
     const ns = await import(NS_BASE + "index.js");
@@ -701,13 +724,13 @@ async function avMicTrack() {
     const rn = new ns.RnnoiseWorkletNode(ctx, { maxChannels: 1, wasmBinary: wasm });         // AI noise removal
     const comp = ctx.createDynamicsCompressor();                                              // steady, clear voice level
     comp.threshold.value = -26; comp.knee.value = 18; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.2;
-    const dest = ctx.createMediaStreamDestination();
-    src.connect(hp); hp.connect(rn); rn.connect(comp); comp.connect(dest);
+    src.connect(hp); hp.connect(rn); rn.connect(comp);
+    const dest = gainOut(ctx, comp);
     await ctx.resume();
     if (ctx.state !== "running") throw new Error("audio not allowed to start");
     AV.ctx = ctx;
     return dest.stream.getAudioTracks()[0];
-  } catch (e) { console.warn("noise filter", e); if (ctx) ctx.close().catch(() => {}); toast("Strong noise filter is not available in this browser; using the normal filter."); return AV.raw.clone(); }
+  } catch (e) { console.warn("noise filter", e); if (ctx) ctx.close().catch(() => {}); toast("Strong noise filter is not available in this browser; using the normal filter."); return plainMic(); }
 }
 function nsButton() { $("#avns").setAttribute("aria-pressed", String(AV.strong)); }
 nsButton();
@@ -720,6 +743,11 @@ $("#avns").onclick = async () => {
   toast(AV.strong ? "Strong noise filter on." : "Strong noise filter off.");
 };
 $("#avstart").onclick = avStart;
+(() => { const r = $("#avgain"), o = $("#avgainv"), show = () => { o.textContent = r.value + "%"; };
+  r.value = String(Math.round(AV.gain * 100)); show();
+  r.oninput = () => { AV.gain = Number(r.value) / 100; show(); if (AV.gainNode) AV.gainNode.gain.setTargetAtTime(AV.gain, AV.gainNode.context.currentTime, 0.05);
+    try { localStorage.setItem("sa-micgain", r.value); } catch (e) {} };
+  r.ondblclick = () => { r.value = "100"; r.oninput(); }; })();
 
 // ---------- Class audio recording: my own (cleaned) mic only, one piece per stretch of speaking ----------
 // Recording runs only while I'm speaking (a simple level check), so silence isn't stored or transcribed and each piece
@@ -1196,6 +1224,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   q("#r-teach").onclick = () => openPop(tc, q("#r-teach"));
   // Settings.
   const st = pop("p-set", "<h4>Settings</h4>"); ["avns", "soundbtn", "avleave"].forEach((id) => { const b = q("#" + id); if (b) { b.classList.add("btn"); st.appendChild(b); } });
+  { const gw = q("#avgainwrap"); if (gw) { gw.style.margin = ".4rem 0"; st.appendChild(gw); } }
   q("#soundbtn").textContent = "🔔 Notification sounds"; q("#avleave").textContent = "🎥 Leave video (stay on the board)";
   q("#r-set").onclick = () => openPop(st, q("#r-set"));
   // Google Meet backup: a small rail icon (under Settings) instead of big header buttons; its menu holds the lock and the link.

@@ -46,7 +46,8 @@ export type ClassStatus = "upcoming" | "live" | "completed" | "cancelled" | "exp
 //  upcoming   – has not started yet;  live – happening now
 //  completed  – has finished (the teacher can also tick "present" to confirm)
 export function classStatus(s: { gcalStatus: string; title: string; startAt: string; endAt: string; mark: string | null }, nowIso: string): ClassStatus {
-  if (s.mark === "cancelled" || s.gcalStatus === "cancelled" || /\bcancel(l?ed)?\b/i.test(s.title)) return "cancelled";
+  // A make-up, extra or rescheduled class is a real class even if its title still carries "Cancelled" from the class it replaces.
+  if (s.mark === "cancelled" || s.gcalStatus === "cancelled" || (/\bcancel(l?ed)?\b/i.test(s.title) && !/\b(make[- ]?up|extra class|rescheduled)\b/i.test(s.title))) return "cancelled";
   if (s.mark === "no_show") return "expired";
   if (s.startAt > nowIso) return "upcoming";
   if (s.endAt > nowIso) return "live";
