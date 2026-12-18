@@ -49,7 +49,7 @@ async function sendTo(env: Env, s: Session, title: string, body: string) {
 const SESSIONS = `SELECT s.id, s.title, s.start_at, s.calendar_id, cs.teacher_id, t.user_id AS teacher_user, cs.name AS cal_name
   FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id LEFT JOIN teachers t ON t.id = cs.teacher_id
   WHERE s.gcal_status = 'confirmed' AND s.hidden = 0 AND s.start_at > ?1 AND s.start_at <= ?2 ORDER BY s.start_at`;
-const cancelledTitle = (t: string) => /\bcancel(l?ed)?\b/i.test(t);
+const cancelledTitle = (t: string) => /\bcancel(l?ed)?\b/i.test(t) && !/\b(make[- ]?up|extra class|rescheduled)\b/i.test(t); // make-ups keep reminders
 
 // Every 5 minutes. A class gets "in 1 hour" when it is 40–65 minutes away and "in 15 minutes" when 0–16 minutes away;
 // class_reminders makes sure each goes out once, even if a run is late or missed.
