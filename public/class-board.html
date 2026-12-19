@@ -438,7 +438,7 @@ function pickSheet() {
   if (c === "2") { const r = document.querySelector("#r-lib"); if (r) r.click(); return toast("Pick a .md sheet in My folders and press Insert."); }
   if (c === "3") return fetch("/sheets/sample-ap-precalc-1-1.md").then((r) => r.text()).then((t) => addSheet(t, "1.1 Change in Tandem"), () => toast("Could not load the sample sheet.", true));
 }
-$("#sheetfile").addEventListener("change", async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; if (f.size > 300 * 1024) return toast("That sheet file is over 300 KB.", true); addSheet(await f.text(), f.name.replace(/\.(md|txt)$/i, "")); });
+$("#sheetfile").addEventListener("change", async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; if (f.size > 4 * 1024 * 1024) return toast("That sheet file is over 4 MB.", true); addSheet(await f.text(), f.name.replace(/\.(md|txt)$/i, "")); });
 async function addSheet(text, name) {
   if (!B.ready || !B.me || !B.me.teacher) return toast("Only the teacher can add a sheet.", true);
   try {

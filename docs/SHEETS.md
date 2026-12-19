@@ -50,9 +50,18 @@ Stretch question.
 | `+++` | Start a new page (long pages also break by themselves) |
 | `:::answer` / `:::solution` / `:::hint` | Kept in the file, never drawn |
 | `![picture](/api/images/...)` | A picture uploaded to the site |
+| `![graph right](data:image/webp;base64,...)` | A picture kept inside the file ("right" puts it beside the text), so a sheet with graphs is still one private file |
 
 ## Turning a worksheet into a sheet with ChatGPT
 
 Paste the worksheet text and ask: *"Convert this worksheet to the Satya Academy sheet format below. Keep my questions word for
 word. Put worked examples in :::wedo blocks and practice questions in :::yourturn blocks, numbered 1a, 1b… Put answers in
 :::answer blocks. Use $...$ for maths. Start a new page with +++ every 3–4 blocks."* followed by the format above.
+
+## Sheet maker (admin)
+
+`/sheet-maker` (admin dashboard → Academics → 📝 Sheet maker), all in the browser, no database:
+1. Open a worksheet PDF. 2. Drag a box round each graph (numbered in the order boxed).
+3. Copy the ChatGPT prompt, attach the PDF (and solutions PDF) in ChatGPT and send.
+4. Paste the answer back; `[graph N right]` lines become the cropped graphs. Preview the pages.
+5. Save to My folders (or download the .md).
