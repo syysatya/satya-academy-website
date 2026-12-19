@@ -60,12 +60,19 @@ const toastMsg = (m, bad) => { const t = Q("#msg"); if (t) { t.textContent = m; 
       <button class="btn small" type="button" id="save" style="width:auto">💾 Save to My folders</button>
       <button class="btn secondary small" type="button" id="dl" style="width:auto">⬇ Download .md</button>
       <button class="btn secondary small" type="button" id="pdfdl" style="width:auto">📄 Download PDF</button></div>
-    <p class="note">Saved sheets appear in My folders (top level). In class: My folders → Insert.</p></section>`;
+    <p class="note">Saved sheets appear in My folders (top level). In class: My folders → Insert.</p></section>
+  <section class="step" id="s6" hidden><h2><b>6</b>Homework sheets</h2>
+    <p class="note">Save the class sheet first. Each button copies a ChatGPT prompt built from the sheet above. Paste ChatGPT's answer into step 4 (replacing the text), check the preview, then save or download it — the file name is set for you.</p>
+    <div class="row"><label>Questions <input id="hwn" type="number" min="4" max="20" value="8" style="width:4.5rem"></label>
+      <button class="btn small" type="button" data-hw="1" style="width:auto">📝 Homework sheet 1</button>
+      <button class="btn small" type="button" data-hw="2" style="width:auto">📝 Homework sheet 2</button></div>
+    <p class="note">Sheet 1: same skills and level as the lesson. Sheet 2: different numbers and contexts, a little harder, with one challenge question.</p></section>`;
   Q("#pdf").onchange = openPdf;
   Q("#copy").onclick = () => { navigator.clipboard.writeText(Q("#prompt").value).then(() => toastMsg("Prompt copied. Paste it into ChatGPT with the PDF attached."), () => { Q("#prompt").select(); toastMsg("Press Ctrl+C to copy."); }); };
   ["hasSol", "course", "unit"].forEach((id) => Q("#" + id).addEventListener("input", writePrompt));
   Q("#prevbtn").onclick = preview;
   Q("#save").onclick = save; Q("#dl").onclick = download; Q("#pdfdl").onclick = downloadPdf;
+  document.querySelectorAll("[data-hw]").forEach((b) => b.onclick = () => hwPrompt(+b.dataset.hw));
 })();
 
 async function openPdf(e) {
@@ -88,7 +95,7 @@ async function openPdf(e) {
       Q("#pages").appendChild(wrap); SM.pages.push(cv); boxEvents(wrap, cv, i);
     }
     Q("#fname").value = SM.pdfName.replace(/[^\w.\- ]+/g, " ").trim().slice(0, 80) || "sheet";
-    ["#s2", "#s3", "#s4", "#s5"].forEach((s) => ($(s).hidden = false));
+    ["#s2", "#s3", "#s4", "#s5", "#s6"].forEach((s) => ($(s).hidden = false));
     drawGraphs(); writePrompt(); toastMsg(pdf.numPages > 20 ? "Only the first 20 pages are shown." : "Now box each graph (or skip if there are none).");
   } catch (err) { toastMsg(err.message || "Could not read that PDF.", true); }
 }
@@ -201,6 +208,31 @@ async function downloadPdf() {
     toastMsg(`PDF ready: ${n} page${n > 1 ? "s" : ""}.`);
   } catch (err) { toastMsg(err.message || "Could not make the PDF.", true); }
   finally { b.disabled = false; }
+}
+// Homework sheet 1 / 2: a ChatGPT prompt made from the lesson sheet in step 4.
+function hwPrompt(k) {
+  const lesson = Q("#md").value.trim(); if (!lesson) return toastMsg("Paste and check the class sheet in step 4 first.", true);
+  const n = Math.max(4, Math.min(20, +Q("#hwn").value || 8)), meta = window.sheetMeta ? window.sheetMeta(lesson) : {};
+  const title = (meta.title || Q("#fname").value || "Lesson").replace(/\s*·\s*Homework.*$/i, "");
+  const p = `Write HOMEWORK SHEET ${k} for the lesson below, in exactly the same Satya Academy sheet format. Reply with ONLY the sheet text in one code block.
+
+Rules:
+- First three lines, each on its own line:
+title: ${title} · Homework ${k}
+course: ${meta.course || Q("#course").value.trim()}
+unit: ${meta.unit || Q("#unit").value.trim() || "<unit>"}
+- ${n} NEW questions, each in its own :::yourturn N block (numbered 1, 2, 3…), closed by ::: — no :::wedo blocks and no :::objectives block.
+- ${k === 1 ? "Practise the same skills at the same level as the lesson, in the same order, with new numbers and contexts. Never copy a lesson question." : "Use different numbers and real-life contexts from the lesson and from Homework 1, make them a little harder, mix the skills, and make the last question a :::challenge block."}
+- Parts on their own lines as **a.** **b.** with [space 70] after each part that needs working ([space 120] for longer working).
+- Maths in LaTeX: $...$ inline, \\dfrac for fractions.
+- You cannot draw new graphs. You may reuse a lesson graph by writing its [graph N right] line before the question, exactly as it appears in the lesson; otherwise use tables or equations instead of graphs.
+- Add an :::answer block with short answers straight after each question block, closed by :::.
+- Put +++ on its own line about every 3 blocks.
+
+LESSON SHEET:
+${lesson.replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/g, "picture")}`;
+  Q("#fname").value = `${title} · Homework ${k}`.replace(/[^\w.\- ·]+/g, " ").trim().slice(0, 100);
+  navigator.clipboard.writeText(p).then(() => toastMsg(`Homework sheet ${k} prompt copied. Paste it into ChatGPT, then paste the answer into step 4.`), () => { Q("#prompt").value = p; Q("#prompt").select(); toastMsg("Copy the prompt from step 3 (Ctrl+C).", true); });
 }
 function download() { const f = sheetFile(); if (!f) return; const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); }
 </script>
