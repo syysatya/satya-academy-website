@@ -9,7 +9,8 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 <style>
   :root{--ink:#14213d;--muted:#5b6475;--line:#d6dce6;--navy:#0f2a5c;--accent:#e8531d}
-  *{box-sizing:border-box}body{margin:0;background:#eef1f6;color:var(--ink);font:400 15px/1.55 Figtree,system-ui,sans-serif}
+  *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact} /* keep logo, tag and ruled lines when printing */
+  body{margin:0;background:#eef1f6;color:var(--ink);font:400 15px/1.55 Figtree,system-ui,sans-serif}
   .page{max-width:820px;margin:1.2rem auto;background:#fff;padding:2.2rem 2.4rem;box-shadow:0 2px 10px rgba(20,33,61,.08)}
   .bar{max-width:820px;margin:1rem auto 0;display:flex;gap:.5rem;justify-content:flex-end}
   .bar button{background:var(--navy);color:#fff;border:0;border-radius:999px;padding:.55rem 1.1rem;font:600 .95rem Figtree,sans-serif;cursor:pointer}
@@ -21,7 +22,7 @@
   .who{display:grid;grid-template-columns:2fr 1fr 1fr;gap:1rem;margin:.6rem 0 1.2rem}
   .who div{border-bottom:1px solid var(--ink);padding:.2rem 0;font-size:.9rem}.who b{color:var(--muted);font-weight:600;margin-right:.4rem}
   .q{break-inside:avoid;margin:0 0 .6rem}.q .n{font-weight:700;margin-right:.35rem;color:var(--navy)}
-  .work{border:1px dashed var(--line);border-radius:8px;margin:.4rem 0 1rem;background:repeating-linear-gradient(#fff 0 27px,#eef2f8 27px 28px)}
+  .work{border:1px dashed var(--line);border-radius:8px;margin:.4rem 0 1rem;background:repeating-linear-gradient(#fff 0 27px,#cfd8e6 27px 28px)}
   .katex-display{margin:.3rem 0 .3rem 1.2rem!important;text-align:left}.katex-display>.katex{text-align:left!important}
   .key{break-before:page;margin-top:2rem}.key h2{font-size:1.1rem;border-bottom:2px solid var(--navy);padding-bottom:.3rem}.key li{margin:.3rem 0}
   .foot{margin-top:1.5rem;padding-top:.5rem;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between}
