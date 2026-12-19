@@ -50,6 +50,7 @@ Stretch question.
 | `+++` | Start a new page (long pages also break by themselves) |
 | `:::answer` / `:::solution` / `:::hint` | Kept in the file, never drawn |
 | `![picture](/api/images/...)` | A picture uploaded to the site |
+| `![graph right](data:image/webp;base64,...)` | A picture kept inside the file ("right" puts it beside the text), so a sheet with graphs is still one private file |
 
 ## Turning a worksheet into a sheet with ChatGPT
 

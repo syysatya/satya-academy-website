@@ -6,6 +6,7 @@
 //   :::yourturn 2a ... :::   student block (green), with writing space under it
 //   :::challenge ... :::     stretch problem (orange), with writing space under it
 //   [space 300]              extra writing space (in pixels, 40-1200) wherever it is written
+//   ![graph right](data:image/png;base64,...)  a picture kept inside the file ("right" = beside the text)
 //   +++                      start a new page
 //   :::solution / :::answer  answers stay in the file for the teacher; they are never drawn on the sheet
 // window.renderSheet(text, onStep) -> Promise<{ meta, pages: [{ blob, width, height }] }>, one picture per A4 page (1000 x 1414 board units, drawn at 1.4x).
@@ -30,6 +31,8 @@
 .sh-body .box.challenge{background:#fff3e6;border-color:#ffc99a}.sh-body .box.challenge .boxtitle{background:#ffdcb8;color:#8a3d00}
 .sh-body .write{border:1.5px dashed #b9c6d8;border-radius:10px;margin-top:10px;background:#fff}
 .sh-body .gap{height:1px}
+.sh-body img.pic{display:block;max-width:100%;max-height:420px;margin:6px auto}.sh-body img.pic.right{float:right;width:38%;margin:0 0 8px 18px}
+.sh-body .box::after{content:"";display:block;clear:both}.sh-body p.picrow{margin:0}
 .sh-body details{display:none}`;
   const ESC = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let style;
@@ -54,10 +57,18 @@
   }
 
   function blocksOf(md) {
+    // Pictures embedded in the file: ![alt](data:image/...;base64,...). Alt "right" puts the picture beside the text.
+    const pics = [];
+    md = md.replace(/!\[([^\]\n]{0,80})\]\((data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)\)/g, (m, alt, src) => `§§PIC${pics.push({ alt, src }) - 1}§§`);
     const box = document.createElement("div");
     box.innerHTML = window.lessonHtml(md.replace(/^\s*\[space\s+(\d{2,4})\]\s*$/gim, (m, n) => `\n§§SPACE${Math.max(40, Math.min(1200, +n))}§§\n`));
     box.querySelectorAll("p").forEach((p) => { const m = p.textContent.trim().match(/^§§SPACE(\d+)§§$/); if (m) { const d = document.createElement("div"); d.className = "write"; d.style.height = m[1] + "px"; p.replaceWith(d); } });
     box.querySelectorAll("details").forEach((d) => d.remove());
+    if (pics.length) { const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), hits = []; while (walk.nextNode()) if (/§§PIC\d+§§/.test(walk.currentNode.nodeValue)) hits.push(walk.currentNode);
+      hits.forEach((t) => { const frag = document.createDocumentFragment(); t.nodeValue.split(/(§§PIC\d+§§)/).forEach((part) => { const m = part.match(/^§§PIC(\d+)§§$/);
+        if (!m) { if (part) frag.appendChild(document.createTextNode(part)); return; }
+        const pic = pics[+m[1]], img = document.createElement("img"); img.src = pic.src; img.alt = pic.alt.replace(/\bright\b/i, "").trim(); img.className = /\bright\b/i.test(pic.alt) ? "pic right" : "pic"; frag.appendChild(img); });
+        const par = t.parentNode; par.replaceChild(frag, t); if (par.tagName === "P" && par.textContent.trim() === "") par.classList.add("picrow"); }); }
     box.querySelectorAll(".box.wedo,.box.yourturn,.box.challenge").forEach((b) => { if (b.querySelector(".write")) return; const k = ["wedo", "yourturn", "challenge"].find((c) => b.classList.contains(c)); const d = document.createElement("div"); d.className = "write"; d.style.height = SPACE[k] + "px"; b.appendChild(d); });
     if (window.typesetMath) window.typesetMath(box);
     const root = box.children.length === 1 && box.firstElementChild.classList.contains("md") ? box.firstElementChild : box; // lessonHtml wraps everything in <div class="md">
