@@ -332,7 +332,7 @@ async function sendOffer(o) {
   const g = (x) => dlg.querySelector(x);
   g("[data-x]").onclick = () => { dlg.close(); dlg.remove(); };
   g("#of-go").onclick = (e) => guarded(e.currentTarget, async () => {
-    const r = await api("/api/admin/offers", { json: { trialId: o.trialId, userId: o.userId, name: o.name, level: g("#of-l").value, currency: g("#of-c").value, discount: Number(g("#of-o").value || 0), days: Number(g("#of-d").value || 14) } });
+    const r = await api("/api/admin/package-offers", { json: { trialId: o.trialId, userId: o.userId, name: o.name, level: g("#of-l").value, currency: g("#of-c").value, discount: Number(g("#of-o").value || 0), days: Number(g("#of-d").value || 14) } });
     const first = String(r.name || o.name || "").split(" ")[0], off = Number(g("#of-o").value || 0);
     const msg = [`Hello${r.parentName ? " " + r.parentName : ""}! Thank you for attending the demo class${first ? " with " + first : ""} at Satya Academy.`, "",
       `Here are the class packages${g("#of-l").value ? " for " + g("#of-l").value : ""}${off ? `, with a special extra ${off}% off for you` : ""}. Please choose one and pay securely online:`, "", r.link, "",

@@ -1,5 +1,5 @@
 // Student enrollment form: checks the parent's answers (no database here, so it is easy to test).
-export const ENROLL_TERMS_VERSION = "2026-12-17";
+export const ENROLL_TERMS_VERSION = "2026-12-19";
 export const RELATIONS = ["Mother", "Father", "Guardian", "Self (adult student)"];
 
 type Row = Record<string, unknown>;
