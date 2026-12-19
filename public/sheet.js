@@ -105,7 +105,7 @@
           const cv = document.createElement("canvas"); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
           const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0); const d = cx.getImageData(0, 0, cv.width, cv.height), px = d.data;
           for (let i = 0; i < px.length; i += 4) { const m = Math.min(px[i], px[i + 1], px[i + 2]); if (m > 200) { const a = Math.max(0, Math.min(1, (248 - m) / 48)); px[i + 3] = Math.round(px[i + 3] * a); } }
-          cx.putImageData(d, 0, 0); let out = cv.toDataURL("image/webp", 0.9); if (!/^data:image\/webp/.test(out)) out = cv.toDataURL("image/png");
+          cx.putImageData(d, 0, 0); let out = cv.toDataURL("image/webp", 0.96); if (!/^data:image\/webp/.test(out)) out = cv.toDataURL("image/png");
           clearCache.set(u, out);
         } catch (e) { clearCache.set(u, u); }
       }
@@ -155,9 +155,9 @@
         const limit = H - FOOT - 8, spill = [];
         while (body.children.length > 1 && body.lastElementChild.getBoundingClientRect().bottom - el.getBoundingClientRect().top > limit) { const x = body.lastElementChild; x.remove(); spill.unshift(x); }
         if (spill.length) { if (groups[i + 1]) groups[i + 1].unshift(...spill); else groups.push(spill); }
-        const cv = await window.html2canvas(el, { scale: 1.4, backgroundColor: "#ffffff", useCORS: true, logging: false, width: W, height: H, windowWidth: W });
+        const cv = await window.html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false, width: W, height: H, windowWidth: W });
         el.remove();
-        const blob = await new Promise((res) => cv.toBlob((b) => (b && b.type === "image/webp" ? res(b) : cv.toBlob(res, "image/jpeg", 0.85)), "image/webp", 0.85));
+        const blob = await new Promise((res) => cv.toBlob((b) => (b && b.type === "image/webp" ? res(b) : cv.toBlob(res, "image/jpeg", 0.9)), "image/webp", 0.9)); // 2x pages: sharp graphs and maths
         out.push({ blob, width: cv.width, height: cv.height });
       }
       return { meta, pages: out };
