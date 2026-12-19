@@ -75,7 +75,7 @@ async function openPdf(e) {
   try {
     const pdfjs = await import(PDFJS + "pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.mjs";
     const pdf = await pdfjs.getDocument({ data: await f.arrayBuffer() }).promise, n = Math.min(pdf.numPages, 20);
-    SM.pdfName = f.name.replace(/\.pdf$/i, ""); SM.pages = []; SM.graphs = [];
+    SM.pdfName = f.name.replace(/\.pdf$/i, ""); SM.pages = []; SM.graphs = []; SM.pdf = pdf;
     Q("#pages").innerHTML = "";
     for (let i = 1; i <= n; i++) {
       toastMsg(`Opening page ${i} of ${n}…`);
@@ -98,14 +98,19 @@ function boxEvents(wrap, cv, pageNo) {
   wrap.addEventListener("pointerdown", (e) => { if (e.button) return; wrap.setPointerCapture(e.pointerId); const p = at(e), el = document.createElement("div"); el.className = "cropbox"; wrap.appendChild(el); SM.drag = { p, el }; });
   wrap.addEventListener("pointermove", (e) => { if (!SM.drag) return; const [x0, y0] = SM.drag.p, [x1, y1] = at(e);
     Object.assign(SM.drag.el.style, { left: Math.min(x0, x1) + "px", top: Math.min(y0, y1) + "px", width: Math.abs(x1 - x0) + "px", height: Math.abs(y1 - y0) + "px" }); });
-  wrap.addEventListener("pointerup", (e) => { const d = SM.drag; SM.drag = null; if (!d) return; d.el.remove();
+  wrap.addEventListener("pointerup", async (e) => { const d = SM.drag; SM.drag = null; if (!d) return; d.el.remove();
     const [x0, y0] = d.p, [x1, y1] = at(e), r = wrap.getBoundingClientRect(), k = cv.width / r.width;
     const x = Math.min(x0, x1) * k, y = Math.min(y0, y1) * k, w = Math.abs(x1 - x0) * k, h = Math.abs(y1 - y0) * k;
     if (w < 40 || h < 40) return;
-    const out = document.createElement("canvas"), s = Math.min(1, 900 / w); out.width = Math.round(w * s); out.height = Math.round(h * s);
-    out.getContext("2d").drawImage(cv, x, y, w, h, 0, 0, out.width, out.height);
-    let src = out.toDataURL("image/webp", 0.8); if (!/^data:image\/webp/.test(src)) src = out.toDataURL("image/jpeg", 0.85);
-    SM.graphs.push({ page: pageNo, src, rel: [x / cv.width, y / cv.height, w / cv.width, h / cv.height] });
+    const rel = [x / cv.width, y / cv.height, w / cv.width, h / cv.height]; let out;
+    try { // draw just the boxed area again from the PDF itself, about 1400 px wide, so lines and labels stay sharp
+      const page = await SM.pdf.getPage(pageNo), v1 = page.getViewport({ scale: 1 }), sc = Math.min(8, Math.max(1800 / v1.width, 1400 / (rel[2] * v1.width)));
+      const vp = page.getViewport({ scale: sc, offsetX: -rel[0] * v1.width * sc, offsetY: -rel[1] * v1.height * sc });
+      out = document.createElement("canvas"); out.width = Math.round(rel[2] * v1.width * sc); out.height = Math.round(rel[3] * v1.height * sc);
+      const ox = out.getContext("2d"); ox.fillStyle = "#fff"; ox.fillRect(0, 0, out.width, out.height); await page.render({ canvasContext: ox, viewport: vp }).promise;
+    } catch (err) { out = document.createElement("canvas"); out.width = Math.round(w); out.height = Math.round(h); out.getContext("2d").drawImage(cv, x, y, w, h, 0, 0, out.width, out.height); }
+    let src = out.toDataURL("image/webp", 0.92); if (!/^data:image\/webp/.test(src)) src = out.toDataURL("image/png");
+    SM.graphs.push({ page: pageNo, src, rel });
     drawGraphs(); writePrompt(); });
 }
 
