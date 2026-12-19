@@ -70,14 +70,18 @@
         if (!m) { if (part) frag.appendChild(document.createTextNode(part)); return; }
         const pic = pics[+m[1]], img = document.createElement("img"); img.src = pic.src; img.alt = pic.alt.replace(/\bright\b/i, "").trim(); img.className = /\bright\b/i.test(pic.alt) ? "pic right" : "pic"; frag.appendChild(img); });
         const par = t.parentNode; par.replaceChild(frag, t); if (par.tagName === "P" && par.textContent.trim() === "") par.classList.add("picrow"); });
-      // A "right" picture sits beside the question's opening text (up to the first part / writing space); the parts run full width below it.
+      // A "right" picture sits beside the question it belongs to: the text after it (up to the next writing space or next
+      // question/part), or if the picture comes after its writing space, the question text just before that space.
+      const isWrite = (n) => n.classList.contains("write"), isStart = (n) => /^\s*(\d{1,3}|[a-h])[.)]/i.test(n.textContent);
       box.querySelectorAll("img.pic.right").forEach((img) => {
-        const block = img.closest(".box") || img.parentElement, holder = img.closest("p.picrow") || img; if (!block || !block.contains(holder)) return;
-        const kids = [...block.children].filter((k) => k !== holder && !k.classList.contains("boxtitle"));
-        const stop = kids.findIndex((k) => k.classList.contains("write") || /^\s*[a-h][.)]\s/i.test(k.textContent));
-        const top = stop < 0 ? kids : kids.slice(0, Math.max(1, stop)); if (!top.length) return;
-        const row = document.createElement("div"); row.className = "picside"; const left = document.createElement("div"); left.className = "picleft";
-        block.insertBefore(row, top[0]); top.forEach((k) => left.appendChild(k)); img.classList.remove("right"); row.append(left, img); if (holder !== img) holder.remove();
+        const holder = img.closest("p.picrow") || img; if (holder.parentElement && holder.parentElement.classList.contains("picside")) return;
+        let group = [], n = holder.nextElementSibling;
+        while (n && !isWrite(n) && !(group.length && isStart(n)) && !n.classList.contains("picside")) { group.push(n); n = n.nextElementSibling; }
+        if (!group.length) { n = holder.previousElementSibling; while (n && isWrite(n)) n = n.previousElementSibling;
+          while (n && !isWrite(n) && !n.classList.contains("boxtitle") && !n.classList.contains("picside")) { group.unshift(n); if (isStart(n)) break; n = n.previousElementSibling; } }
+        const row = document.createElement("div"), left = document.createElement("div"); row.className = "picside"; left.className = "picleft";
+        if (!group.length) { holder.replaceWith(row); row.append(left, img); img.classList.remove("right"); return; }
+        group[0].before(row); group.forEach((k) => left.appendChild(k)); img.classList.remove("right"); row.append(left, img); if (holder !== img) holder.remove();
       }); }
     box.querySelectorAll(".box.wedo,.box.yourturn,.box.challenge").forEach((b) => { if (b.querySelector(".write")) return; const k = ["wedo", "yourturn", "challenge"].find((c) => b.classList.contains(c)); const d = document.createElement("div"); d.className = "write"; d.style.height = SPACE[k] + "px"; b.appendChild(d); });
     if (window.typesetMath) window.typesetMath(box);
