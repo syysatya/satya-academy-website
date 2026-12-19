@@ -58,13 +58,14 @@ const toastMsg = (m, bad) => { const t = Q("#msg"); if (t) { t.textContent = m; 
   <section class="step" id="s5" hidden><h2><b>5</b>Save</h2>
     <div class="row"><label>File name <input id="fname" style="width:22rem"></label>
       <button class="btn small" type="button" id="save" style="width:auto">💾 Save to My folders</button>
-      <button class="btn secondary small" type="button" id="dl" style="width:auto">⬇ Download .md</button></div>
+      <button class="btn secondary small" type="button" id="dl" style="width:auto">⬇ Download .md</button>
+      <button class="btn secondary small" type="button" id="pdfdl" style="width:auto">📄 Download PDF</button></div>
     <p class="note">Saved sheets appear in My folders (top level). In class: My folders → Insert.</p></section>`;
   Q("#pdf").onchange = openPdf;
   Q("#copy").onclick = () => { navigator.clipboard.writeText(Q("#prompt").value).then(() => toastMsg("Prompt copied. Paste it into ChatGPT with the PDF attached."), () => { Q("#prompt").select(); toastMsg("Press Ctrl+C to copy."); }); };
   ["hasSol", "course", "unit"].forEach((id) => Q("#" + id).addEventListener("input", writePrompt));
   Q("#prevbtn").onclick = preview;
-  Q("#save").onclick = save; Q("#dl").onclick = download;
+  Q("#save").onclick = save; Q("#dl").onclick = download; Q("#pdfdl").onclick = downloadPdf;
 })();
 
 async function openPdf(e) {
@@ -164,6 +165,41 @@ async function save() {
   const f = sheetFile(); if (!f) return;
   const fd = new FormData(); fd.append("file", f); fd.append("parent", "0");
   try { await api("/api/teach/library/upload", { form: fd }); toastMsg(`Saved "${f.name}" to My folders.`); } catch (e) { toastMsg(e.message, true); }
+}
+// PDF of the sheet pages (A4, one picture per page) made in the browser, no library needed.
+async function downloadPdf() {
+  const f = sheetFile(); if (!f) return;
+  const b = Q("#pdfdl"); b.disabled = true;
+  try {
+    if (!window.renderSheet) await new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "/sheet.js"; sc.onload = res; sc.onerror = () => rej(new Error("Could not load the sheet maker.")); document.head.appendChild(sc); });
+    const { pages } = await window.renderSheet(await f.text(), (i, n) => toastMsg(`Making PDF page ${i} of ${n}…`));
+    const jpgs = [];
+    for (const p of pages) { // the PDF needs JPEG pictures
+      const img = new Image(); img.src = URL.createObjectURL(p.blob); await img.decode();
+      const cv = document.createElement("canvas"); cv.width = img.naturalWidth; cv.height = img.naturalHeight; const cx = cv.getContext("2d");
+      cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0); URL.revokeObjectURL(img.src);
+      const jb = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.9)); jpgs.push({ w: cv.width, h: cv.height, data: new Uint8Array(await jb.arrayBuffer()) });
+    }
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const put = (x) => { const u = typeof x === "string" ? enc.encode(x) : x; parts.push(u); len += u.length; };
+    const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); body(); put("\nendobj\n"); };
+    const W = 595.28, H = 841.89, n = jpgs.length, kids = jpgs.map((_, i) => `${3 + i * 3} 0 R`).join(" ");
+    put("%PDF-1.4\n%\xE2\xE3\n");
+    obj(1, () => put("<< /Type /Catalog /Pages 2 0 R >>"));
+    obj(2, () => put(`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`));
+    jpgs.forEach((j, i) => {
+      const pg = 3 + i * 3, im = pg + 1, ct = pg + 2, draw = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+      obj(pg, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+      obj(im, () => { put(`<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.data.length} >>\nstream\n`); put(j.data); put("\nendstream"); });
+      obj(ct, () => put(`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`));
+    });
+    const xref = len, count = 3 + n * 3;
+    put(`xref\n0 ${count}\n0000000000 65535 f \n` + offs.slice(1).map((o) => String(o).padStart(10, "0") + " 00000 n \n").join(""));
+    put(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(parts, { type: "application/pdf" })); a.download = f.name.replace(/\.md$/i, ".pdf"); a.click();
+    toastMsg(`PDF ready: ${n} page${n > 1 ? "s" : ""}.`);
+  } catch (err) { toastMsg(err.message || "Could not make the PDF.", true); }
+  finally { b.disabled = false; }
 }
 function download() { const f = sheetFile(); if (!f) return; const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); }
 </script>
