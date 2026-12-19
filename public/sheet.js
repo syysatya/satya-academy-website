@@ -33,7 +33,8 @@
 .sh-body .gap{height:1px}
 .sh-body img.pic{display:block;max-width:100%;max-height:420px;margin:6px auto}.sh-body img.pic.right{float:right;width:38%;margin:0 0 8px 18px}
 .sh-body .box::after{content:"";display:block;clear:both}
-.sh-body .picside{display:flex;gap:18px;align-items:flex-start;margin-bottom:8px}.sh-body .picside .picleft{flex:1;min-width:0}.sh-body .picside img.pic{flex:0 0 36%;width:36%;max-height:300px;object-fit:contain;margin:0}.sh-body p.picrow{margin:0}
+.sh-body .picside{display:flex;gap:18px;align-items:flex-start;margin-bottom:8px}.sh-body .picside .picleft{flex:1;min-width:0}.sh-body .picside img.pic{flex:0 0 36%;width:36%;max-height:300px;object-fit:contain;margin:0;padding:8px;box-sizing:border-box;border:1.5px solid #c9d3e2;border-radius:12px}
+.sh-body .box.wedo img.pic{border-color:#9fd3ff}.sh-body .box.yourturn img.pic{border-color:#9ee0b9}.sh-body .box.challenge img.pic{border-color:#ffc99a}.sh-body p.picrow{margin:0}
 .sh-body details{display:none}`;
   const ESC = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let style;
@@ -74,6 +75,8 @@
       // question/part), or if the picture comes after its writing space, the question text just before that space.
       const isWrite = (n) => n.classList.contains("write"), isStart = (n) => /^\s*(\d{1,3}|[a-h])[.)]/i.test(n.textContent);
       box.querySelectorAll("img.pic.right").forEach((img) => {
+        if (!img.closest("p.picrow") && img.parentElement && img.parentElement.tagName === "P") { // picture written on the same line as text: give it its own row first
+          const pr = document.createElement("p"); pr.className = "picrow"; img.parentElement.before(pr); pr.appendChild(img); }
         const holder = img.closest("p.picrow") || img; if (holder.parentElement && holder.parentElement.classList.contains("picside")) return;
         let group = [], n = holder.nextElementSibling;
         while (n && !isWrite(n) && !(group.length && isStart(n)) && !n.classList.contains("picside")) { group.push(n); n = n.nextElementSibling; }
@@ -89,6 +92,26 @@
     return [...root.children];
   }
 
+  // Graph pictures: white paper becomes see-through, so a graph blends into the coloured block.
+  const clearCache = new Map();
+  async function clearWhite(text) {
+    const urls = [...new Set(text.match(/data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+/g) || [])];
+    for (const u of urls) {
+      if (!clearCache.has(u)) {
+        try {
+          const img = new Image(); img.src = u; await img.decode();
+          const cv = document.createElement("canvas"); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+          const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0); const d = cx.getImageData(0, 0, cv.width, cv.height), px = d.data;
+          for (let i = 0; i < px.length; i += 4) { const m = Math.min(px[i], px[i + 1], px[i + 2]); if (m > 200) { const a = Math.max(0, Math.min(1, (248 - m) / 48)); px[i + 3] = Math.round(px[i + 3] * a); } }
+          cx.putImageData(d, 0, 0); let out = cv.toDataURL("image/webp", 0.9); if (!/^data:image\/webp/.test(out)) out = cv.toDataURL("image/png");
+          clearCache.set(u, out);
+        } catch (e) { clearCache.set(u, u); }
+      }
+      text = text.split(u).join(clearCache.get(u));
+    }
+    return text;
+  }
+
   function pageEl(meta, n, total) {
     const el = document.createElement("div"); el.className = "sh-page";
     el.innerHTML = `<div class="sh-head"><b>${ESC(meta.title)}</b><span>${ESC([meta.course, meta.unit].filter(Boolean).join(" · ") || "Satya Academy")}</span></div><div class="sh-body"></div>
@@ -100,6 +123,7 @@
     await libs();
     if (!style) { style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style); }
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    text = await clearWhite(text);
     const { meta, pages } = parse(text);
     if (!pages.length) throw new Error("This sheet is empty.");
     const stage = document.createElement("div"); stage.style.cssText = "position:fixed;left:-20000px;top:0;width:" + W + "px";
