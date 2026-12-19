@@ -212,7 +212,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
   <button class="btn secondary small" type="button" id="graphbtn" title="The class graph: everyone in the class sees the same graph">📈 Graph</button>
   <button class="btn secondary small" type="button" id="calcbtn" title="Scientific calculator">🧮 Calculator</button>
   <button class="btn secondary small" type="button" id="pdfbtn" hidden title="Add a PDF as printout pages">📄 Insert PDF</button>
-  <input type="file" id="pdffile" accept="application/pdf" hidden>
+  <input type="file" id="pdffile" accept="application/pdf" hidden><input type="file" id="sheetfile" accept=".md,text/markdown,text/plain" hidden>
   <button class="btn small" type="button" id="prepbtn" hidden title="Worksheets the student shared for this class">📎 Student files</button>
   <a class="btn secondary small" id="graphlink" target="_blank" rel="noopener" title="Shared graphing calculator for this class">📈 Graph</a>
   <button class="btn secondary small cb-toggle" type="button" id="sidebtn" aria-pressed="true" title="Show or hide the video panel">🎥 Video</button>
@@ -225,6 +225,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
   <div class="cb-tabbar" id="tabbar" role="tablist" aria-label="Class content"></div>
   <div class="cb-menu" id="addmenu" hidden>
     <button type="button" data-add="board">🖊️ Board <span class="muted">— a new blank board</span></button>
+    <button type="button" data-add="sheet">📝 Sheet <span class="muted">— an interactive lesson sheet (.md)</span></button>
     <button type="button" data-add="pdf">📄 PDF / PPT <span class="muted">— PPT: save as PDF first</span></button>
     <button type="button" data-add="slides">🟨 Google Slides link</button>
     <button type="button" data-add="graph">📈 Graph <span class="muted">— the shared class graph</span></button></div>
@@ -428,6 +429,34 @@ async function addPdfFile(file) {
     note(""); toast(`Added ${n} page${n === 1 ? "" : "s"} at the end of the board.`);
   } catch (err) { note(""); toast(err.message || "Could not read that PDF.", true); }
   finally { btn.disabled = false; applyAccess(); }
+}
+// Interactive sheets: a lesson sheet (.md, see /sheet.js) is drawn as A4 pages at the end of the board, like a PDF,
+// so everyone writes on it with the usual pen and it is saved with the class notes.
+function pickSheet() {
+  const c = prompt("Add a sheet:\n1 = from my computer (.md file)\n2 = from My folders\n3 = sample sheet (AP Precalculus 1.1 Change in Tandem)", "1");
+  if (c === "1") return $("#sheetfile").click();
+  if (c === "2") { const r = document.querySelector("#r-lib"); if (r) r.click(); return toast("Pick a .md sheet in My folders and press Insert."); }
+  if (c === "3") return fetch("/sheets/sample-ap-precalc-1-1.md").then((r) => r.text()).then((t) => addSheet(t, "1.1 Change in Tandem"), () => toast("Could not load the sample sheet.", true));
+}
+$("#sheetfile").addEventListener("change", async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; if (f.size > 300 * 1024) return toast("That sheet file is over 300 KB.", true); addSheet(await f.text(), f.name.replace(/\.(md|txt)$/i, "")); });
+async function addSheet(text, name) {
+  if (!B.ready || !B.me || !B.me.teacher) return toast("Only the teacher can add a sheet.", true);
+  try {
+    note("Preparing the sheet…");
+    if (!window.renderSheet) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "/sheet.js"; s.onload = res; s.onerror = () => rej(new Error("Could not load the sheet maker.")); document.head.appendChild(s); });
+    const { meta, pages } = await window.renderSheet(text, (i, n) => note(`Drawing sheet page ${i} of ${n}…`));
+    const P = B.board.page, strokes = [];
+    for (let i = 0; i < pages.length; i++) {
+      note(`Adding sheet page ${i + 1} of ${pages.length}…`);
+      const key = await uploadPicture(pages[i].blob);
+      strokes.push({ id: "pdfsht" + Math.random().toString(36).slice(2, 12) + i, pg: i, k: "img", c: "#000000", s: 1, pr: 0, t: key, f: [0, 0, 0.5, P.w, P.h, 0.5] });
+    }
+    B.board.expectPages();
+    const first = B.pagesN || 1;
+    sendMsg({ t: "insertPages", strokes });
+    tabsAdd({ k: "sheet", title: (meta.title || name || "Sheet").slice(0, 40), pg: first, n: pages.length });
+    note(""); toast(`Sheet added: ${pages.length} page${pages.length === 1 ? "" : "s"}. Everyone can write on it.`);
+  } catch (err) { note(""); toast(err.message || "Could not make that sheet.", true); }
 }
 // One floating window: the graphing calculator (graph can be put on the board) or the scientific calculator.
 async function placePicture(file) {
@@ -962,7 +991,7 @@ function sendTabs(tabs, tab, tp) { if (!B.me || !B.me.teacher) return; sendMsg({
 function tabsAdd(t) { const id = "t" + Date.now().toString(36); sendTabs([...tabList(), { id, ...t }], id, 0); }
 function drawTabs(go) {
   const T = !!(B.me && B.me.teacher), cur = curTab();
-  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!T && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : "🖊️"} ${esc(t.title)}${T && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
+  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!T && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "sheet" ? "📝" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : "🖊️"} ${esc(t.title)}${T && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
     + (T ? '<button class="ct" type="button" id="addtab" title="Add content">＋</button>' : "");
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = (e) => {
     const c = e.target.dataset.close;
@@ -980,7 +1009,7 @@ function drawTabs(go) {
   if (graph && ANN.on && window.TBX) TBX.pick("select"); // on the graph, start by using the graph itself
   if (stage) fitStage();
   else if (go && B.board) B.board.scrollToPage(Math.max(0, cur.pg + Math.min(TB.tp, Math.max(0, n - 1))));
-  $("#pnav").hidden = !(slides || cur.k === "pdf");
+  $("#pnav").hidden = !(slides || cur.k === "pdf" || cur.k === "sheet");
   $("#plabel").textContent = slides ? `Slide ${TB.tp + 1}` : `${Math.min(TB.tp + 1, n)} of ${n}`;
   $("#pprev").hidden = $("#pnext").hidden = !T;
 }
@@ -995,6 +1024,7 @@ $("#pnext").onclick = () => tabPage(1);
 $("#addmenu").onclick = (e) => {
   const k = e.target.closest("[data-add]")?.dataset.add; if (!k) return; $("#addmenu").hidden = true;
   if (k === "pdf") return $("#pdffile").click();
+  if (k === "sheet") return pickSheet();
   if (k === "graph") return openGraphTab();
   if (k === "board") { const first = B.pagesN || 1, nb = tabList().filter((x) => x.k === "board").length + 1; sendMsg({ t: "page" }); return tabsAdd({ k: "board", title: "Board-" + nb, pg: first, n: 0 }); }
   const u = prompt("Paste the Google Slides link (Share → Anyone with the link can view):") || "", mt = u.match(/https:\/\/docs\.google\.com\/presentation\/d\/[A-Za-z0-9_-]{10,100}/);
@@ -1355,11 +1385,11 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     let d; try { d = await api("/api/teach/library?folder=" + libAt); } catch (e) { lib.innerHTML = `<h4>My folders</h4><p style="margin:.4rem .6rem">${esc(e.message)}</p>`; return; }
     const crumbs = [{ id: 0, name: "Home" }, ...d.path].map((c) => `<a href="#" data-go="${c.id}" style="color:#8bb8ff">${esc(c.name)}</a>`).join(" › ");
     lib.innerHTML = `<h4>My folders</h4><div style="margin:0 .6rem .4rem;font-size:.85rem">${crumbs}</div>
-      <div style="display:flex;gap:.4rem;margin:0 .5rem .5rem"><button class="btn small" type="button" data-new>＋ Folder</button><label class="btn small" style="cursor:pointer">⬆ Upload<input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple hidden data-up></label></div>
+      <div style="display:flex;gap:.4rem;margin:0 .5rem .5rem"><button class="btn small" type="button" data-new>＋ Folder</button><label class="btn small" style="cursor:pointer">⬆ Upload<input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.md" multiple hidden data-up></label></div>
       ${d.items.length ? d.items.map((x) => `<div style="display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-radius:9px;background:#123057;margin:.25rem .3rem">
         <span>${x.kind === "folder" ? "📁" : /\.pdf$/i.test(x.name) ? "📄" : "🖼️"}</span>
         <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(x.name)}">${x.kind === "folder" ? `<a href="#" data-go="${x.id}" style="color:#fff">${esc(x.name)}</a> <span class="muted">(${x.n})</span>` : esc(x.name)}</span>
-        ${x.kind === "file" && /\.pdf$/i.test(x.name) ? `<button class="btn small" type="button" data-ins="${x.id}" data-n="${esc(x.name)}" style="width:auto!important;background:#2f6fd6!important">Insert</button>` : ""}
+        ${x.kind === "file" && /\.(pdf|md)$/i.test(x.name) ? `<button class="btn small" type="button" data-ins="${x.id}" data-n="${esc(x.name)}" style="width:auto!important;background:#2f6fd6!important">Insert</button>` : ""}
         ${x.kind === "file" ? `<a class="btn small" href="/api/teach/library/${x.id}/file" target="_blank" rel="noopener" style="width:auto">Open</a>` : ""}
         ${x.kind === "folder" ? `<button class="btn small" type="button" data-share="${x.id}" data-on="${x.shared ? 1 : 0}" title="${x.shared ? "Shared with your students in Resources. Press to stop sharing." : "Share this folder with your students (Resources, read-only)"}" style="width:auto!important;${x.shared ? "background:#1f7a4d!important" : ""}">${x.shared ? "👥 Shared" : "👥"}</button>` : ""}
         <button class="btn small" type="button" data-del="${x.id}" title="Delete" style="width:auto!important">🗑</button></div>`).join("") : '<p class="muted" style="margin:.4rem .6rem">Empty. Upload worksheets (PDF) or make folders.</p>'}`;
@@ -1372,7 +1402,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
       await api(`/api/teach/library/${sh.dataset.share}/share`, { json: { shared: on } }).then(() => toast(on ? "Shared with your students." : "No longer shared."), (x) => toast(x.message, true)); return drawLib(); }
     const d = e.target.closest("[data-del]"); if (d && confirm("Delete this?")) { await api(`/api/teach/library/${d.dataset.del}/delete`, { json: {} }).catch((x) => toast(x.message, true)); return drawLib(); }
     const ins = e.target.closest("[data-ins]"); if (ins) { lib.hidden = true; try { const r = await fetch(`/api/teach/library/${ins.dataset.ins}/file`, { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not open the file.");
-      await addPdfFile(new File([await r.blob()], ins.dataset.n, { type: "application/pdf" })); } catch (x) { toast(x.message, true); } }
+      if (/\.md$/i.test(ins.dataset.n || "")) await addSheet(await r.text(), ins.dataset.n.replace(/\.md$/i, "")); else await addPdfFile(new File([await r.blob()], ins.dataset.n, { type: "application/pdf" })); } catch (x) { toast(x.message, true); } }
   });
   lib.addEventListener("change", async (e) => { const fs = [...(e.target.closest("[data-up]")?.files || [])]; if (!fs.length) return; let ok = 0;
     for (const [i, f0] of fs.entries()) { toast(`Uploading ${i + 1} of ${fs.length}: ${f0.name}`); const f = await shrinkImage(f0); const fd = new FormData(); fd.append("file", f); fd.append("parent", String(libAt));

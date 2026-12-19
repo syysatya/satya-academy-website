@@ -1,0 +1,116 @@
+// Interactive sheets (Cuemath-style learn sheets) for the class board.
+// A sheet is a Markdown file (*.md) written in the lesson format (see markdown.js) plus a few sheet rules:
+//   First lines (optional):  title: 1.1 Change in Tandem     course: AP Precalculus     unit: Unit 1
+//   :::objectives ... :::    "By the end of this lesson, I will be able to" box
+//   :::wedo 1a ... :::       teacher-led block (blue), with writing space under it
+//   :::yourturn 2a ... :::   student block (green), with writing space under it
+//   :::challenge ... :::     stretch problem (orange), with writing space under it
+//   [space 300]              extra writing space (in pixels, 40-1200) wherever it is written
+//   +++                      start a new page
+//   :::solution / :::answer  answers stay in the file for the teacher; they are never drawn on the sheet
+// window.renderSheet(text, onStep) -> Promise<{ meta, pages: [{ blob, width, height }] }>, one picture per A4 page (1000 x 1414 board units, drawn at 1.4x).
+(function () {
+  const W = 1000, H = 1414, PAD = 56, HEAD = 64, FOOT = 40, SPACE = { wedo: 220, yourturn: 260, challenge: 260 };
+  const CSS = `
+.sh-page{width:${W}px;height:${H}px;box-sizing:border-box;background:#fff;color:#14213d;font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;position:relative;overflow:hidden}
+.sh-head{height:${HEAD}px;display:flex;align-items:center;justify-content:space-between;padding:0 ${PAD}px;background:#0b2a55;color:#fff}
+.sh-head b{font-size:18px}.sh-head span{font-size:14px;opacity:.85}
+.sh-body{padding:22px ${PAD}px 0}
+.sh-foot{position:absolute;left:0;right:0;bottom:0;height:${FOOT}px;display:flex;align-items:center;justify-content:space-between;padding:0 ${PAD}px;font-size:12px;color:#6b7a90;border-top:1px solid #e3e8f0}
+.sh-body h1{font-size:30px;margin:6px 0 14px;color:#0b2a55}.sh-body h2{font-size:23px;margin:16px 0 8px;color:#0b2a55}.sh-body h3{font-size:19px;margin:12px 0 6px}
+.sh-body p{margin:0 0 10px}.sh-body ul,.sh-body ol{margin:0 0 10px;padding-left:26px}
+.sh-body table{border-collapse:collapse;margin:6px 0 12px}.sh-body td,.sh-body th{border:1px solid #9aa8bd;padding:6px 14px}
+.sh-body img{max-width:100%}
+.sh-body .box{margin:0 0 18px;padding:14px 18px;border-radius:14px;border:1px solid #d7deea;background:#f6f8fc}
+.sh-body .box>:last-child{margin-bottom:0}
+.sh-body .boxtitle{display:inline-block;margin:0 0 8px;padding:2px 12px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;background:#e3e8f0;color:#0b2a55}
+.sh-body .box.objectives{background:#e7f4ff;border-color:#9fd3ff}.sh-body .box.objectives .boxtitle{background:none;padding:0;text-transform:none;letter-spacing:0;font-size:20px}
+.sh-body .box.wedo{background:#e6f4ff;border-color:#9fd3ff}.sh-body .box.wedo .boxtitle{background:#bfe3ff;color:#0b3d6e}
+.sh-body .box.yourturn{background:#e8f8ef;border-color:#9ee0b9}.sh-body .box.yourturn .boxtitle{background:#bdeccf;color:#0f5a32}
+.sh-body .box.challenge{background:#fff3e6;border-color:#ffc99a}.sh-body .box.challenge .boxtitle{background:#ffdcb8;color:#8a3d00}
+.sh-body .write{border:1.5px dashed #b9c6d8;border-radius:10px;margin-top:10px;background:#fff}
+.sh-body .gap{height:1px}
+.sh-body details{display:none}`;
+  const ESC = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let style;
+
+  function load(src, ok) { return ok() ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("Could not load " + src)); document.head.appendChild(s); }); }
+  async function libs() {
+    if (typeof window.esc !== "function") window.esc = ESC; // markdown.js uses the site-wide esc() from app.js
+    await load("/markdown.js", () => window.lessonHtml);
+    await load("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js", () => window.katex);
+    if (!document.querySelector('link[href*="katex.min.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"; l.crossOrigin = "anonymous"; document.head.appendChild(l); }
+    await load("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js", () => window.html2canvas);
+  }
+
+  // Header lines (title:, course:, unit:) then pages split on +++ lines.
+  function parse(text) {
+    const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n"), meta = {};
+    while (lines.length && /^\s*(title|course|unit)\s*:/i.test(lines[0])) { const m = lines.shift().match(/^\s*(\w+)\s*:\s*(.*)$/); meta[m[1].toLowerCase()] = m[2].trim().slice(0, 80); }
+    const pages = [[]];
+    for (const l of lines) { if (l.trim() === "+++") pages.push([]); else pages[pages.length - 1].push(l); }
+    if (!meta.title) { const h = lines.find((l) => /^#\s+/.test(l)); meta.title = h ? h.replace(/^#\s+/, "").slice(0, 80) : "Sheet"; }
+    return { meta, pages: pages.map((p) => p.join("\n")).filter((p) => p.trim()) };
+  }
+
+  function blocksOf(md) {
+    const box = document.createElement("div");
+    box.innerHTML = window.lessonHtml(md.replace(/^\s*\[space\s+(\d{2,4})\]\s*$/gim, (m, n) => `\n§§SPACE${Math.max(40, Math.min(1200, +n))}§§\n`));
+    box.querySelectorAll("p").forEach((p) => { const m = p.textContent.trim().match(/^§§SPACE(\d+)§§$/); if (m) { const d = document.createElement("div"); d.className = "write"; d.style.height = m[1] + "px"; p.replaceWith(d); } });
+    box.querySelectorAll("details").forEach((d) => d.remove());
+    box.querySelectorAll(".box.wedo,.box.yourturn,.box.challenge").forEach((b) => { if (b.querySelector(".write")) return; const k = ["wedo", "yourturn", "challenge"].find((c) => b.classList.contains(c)); const d = document.createElement("div"); d.className = "write"; d.style.height = SPACE[k] + "px"; b.appendChild(d); });
+    if (window.typesetMath) window.typesetMath(box);
+    const root = box.children.length === 1 && box.firstElementChild.classList.contains("md") ? box.firstElementChild : box; // lessonHtml wraps everything in <div class="md">
+    return [...root.children];
+  }
+
+  function pageEl(meta, n, total) {
+    const el = document.createElement("div"); el.className = "sh-page";
+    el.innerHTML = `<div class="sh-head"><b>${ESC(meta.title)}</b><span>${ESC([meta.course, meta.unit].filter(Boolean).join(" · ") || "Satya Academy")}</span></div><div class="sh-body"></div>
+      <div class="sh-foot"><span>Satya Academy · satyaacademy.org</span><span>Page ${n}</span></div>`;
+    return el;
+  }
+
+  window.renderSheet = async function (text, onStep) {
+    await libs();
+    if (!style) { style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style); }
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const { meta, pages } = parse(text);
+    if (!pages.length) throw new Error("This sheet is empty.");
+    const stage = document.createElement("div"); stage.style.cssText = "position:fixed;left:-20000px;top:0;width:" + W + "px";
+    document.body.appendChild(stage);
+    try {
+      // Lay out each +++ page; blocks that do not fit move on to a new page.
+      const groups = [], room = H - HEAD - FOOT - 22 - 60; // 60: safety so a box never runs into the footer
+      for (const md of pages) {
+        const probe = pageEl(meta, 1, 1); probe.style.height = "auto"; stage.appendChild(probe);
+        const body = probe.querySelector(".sh-body"), blocks = blocksOf(md);
+        blocks.forEach((b) => body.appendChild(b));
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        let cur = [], used = 0;
+        for (const b of blocks) {
+          const cs = getComputedStyle(b), h = b.getBoundingClientRect().height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
+          if (cur.length && used + h > room) { groups.push(cur); cur = []; used = 0; }
+          cur.push(b); used += h;
+        }
+        if (cur.length) groups.push(cur);
+        probe.remove();
+      }
+      const out = [];
+      for (let i = 0; i < groups.length; i++) {
+        if (onStep) onStep(i + 1, groups.length);
+        const el = pageEl(meta, i + 1, groups.length), body = el.querySelector(".sh-body"); groups[i].forEach((x) => body.appendChild(x)); stage.appendChild(el);
+        // Final check on the real page: blocks that run into the footer move to the next page.
+        const limit = H - FOOT - 8, spill = [];
+        while (body.children.length > 1 && body.lastElementChild.getBoundingClientRect().bottom - el.getBoundingClientRect().top > limit) { const x = body.lastElementChild; x.remove(); spill.unshift(x); }
+        if (spill.length) { if (groups[i + 1]) groups[i + 1].unshift(...spill); else groups.push(spill); }
+        const cv = await window.html2canvas(el, { scale: 1.4, backgroundColor: "#ffffff", useCORS: true, logging: false, width: W, height: H, windowWidth: W });
+        el.remove();
+        const blob = await new Promise((res) => cv.toBlob((b) => (b && b.type === "image/webp" ? res(b) : cv.toBlob(res, "image/jpeg", 0.85)), "image/webp", 0.85));
+        out.push({ blob, width: cv.width, height: cv.height });
+      }
+      return { meta, pages: out };
+    } finally { stage.remove(); }
+  };
+  window.sheetMeta = (text) => parse(text).meta;
+})();

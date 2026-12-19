@@ -13,7 +13,7 @@ export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 300, pages: 60
 // Blocking drawing keeps what students already drew; it only stops new ink.
 export interface Perms { chatOff?: boolean; filesOff?: boolean; block?: { draw: number[]; chat: number[]; files: number[] } }
 export interface BoardMeta extends Perms { paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number }
-export interface Tab { id: string; k: "board" | "pdf" | "slides" | "screen" | "graph"; title: string; pg: number; n: number; url?: string; key?: string }
+export interface Tab { id: string; k: "board" | "pdf" | "sheet" | "slides" | "screen" | "graph"; title: string; pg: number; n: number; url?: string; key?: string }
 export interface View { cx: number; ty: number; z: number }
 export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string; r?: number }
 export interface BoardTag { id: number; name: string; teacher: boolean; writable: boolean }
@@ -208,7 +208,7 @@ export function cleanTabs(raw: unknown[], pages: number): Tab[] {
   const out: Tab[] = [];
   for (const r of raw.slice(0, 30) as Record<string, unknown>[]) {
     if (!r || typeof r.id !== "string" || !/^[a-z0-9]{1,20}$/.test(r.id) || out.some((x) => x.id === r.id)) continue;
-    const k = r.k === "pdf" || r.k === "slides" || r.k === "screen" || r.k === "graph" ? r.k : "board";
+    const k = r.k === "pdf" || r.k === "sheet" || r.k === "slides" || r.k === "screen" || r.k === "graph" ? r.k : "board";
     const t: Tab = { id: r.id, k, title: typeof r.title === "string" ? r.title.trim().slice(0, 60) || "Tab" : "Tab",
       pg: num(r.pg, 0, Math.max(0, pages - 1)) ? Math.round(r.pg as number) : 0, n: num(r.n, 0, 500) ? Math.round(r.n as number) : 0 };
     if (k === "screen") { if (typeof r.key !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(r.key)) continue; t.key = r.key; }
@@ -240,7 +240,7 @@ function shiftTabs(meta: BoardMeta, at: number, d: number) {
   for (const t of meta.tabs) {
     if (t.k === "slides" || t.k === "screen" || t.k === "graph") continue;
     if (d > 0 ? t.pg >= at : t.pg > at) t.pg = Math.max(0, t.pg + d);
-    else if (d < 0 && t.k === "pdf" && at >= t.pg && at < t.pg + t.n) t.n = Math.max(0, t.n - 1);
+    else if (d < 0 && (t.k === "pdf" || t.k === "sheet") && at >= t.pg && at < t.pg + t.n) t.n = Math.max(0, t.n - 1);
   }
 }
 const tabsOut = (meta: BoardMeta): Out[] => meta.tabs ? [{ to: "all", msg: { t: "tabs", tabs: meta.tabs, tab: meta.tab || meta.tabs[0].id, tp: meta.tp || 0 } }] : [];

@@ -99,3 +99,9 @@ test("host controls: block one student's drawing keeps old ink, chat/files off f
   boardMessage(meta, strokes, T, JSON.stringify({ t: "perm", what: "files", on: false }));
   assert.equal(canFiles(meta, B), false);
 });
+
+test("sheet tabs are kept like PDF tabs", async () => {
+  const { cleanTabs } = await import("../cloudflare/board-logic.ts");
+  const t = cleanTabs([{ id: "s1", k: "sheet", title: "1.1 Change in Tandem", pg: 2, n: 4 }], 10);
+  assert.equal(t[0].k, "sheet"); assert.equal(t[0].pg, 2); assert.equal(t[0].n, 4);
+});

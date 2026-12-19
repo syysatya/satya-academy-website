@@ -1,7 +1,7 @@
 // My folders (teachers' materials) and Past class notes (saved class boards).
 //   GET  /api/teach/library?folder=<id>[&teacher=<id> admin]   { path: [{id,name}], items: [{ id, kind, name, size, createdAt }], teachers? }
 //   POST /api/teach/library/folder        { name, parent }
-//   POST /api/teach/library/upload        form: file (PDF, PNG, JPG, WEBP; 25 MB), parent
+//   POST /api/teach/library/upload        form: file (PDF, PNG, JPG, WEBP, .md sheet; 25 MB), parent
 //   POST /api/teach/library/<id>/rename   { name }        POST /api/teach/library/<id>/delete  (a folder must be empty)
 //   GET  /api/teach/library/<id>/file     the file (owner or admin)
 //   GET  /api/notes                       saved class boards: teacher → the classes they teach (admin: all); student → their own
@@ -44,7 +44,7 @@ export async function handleLibrary(request: Request, env: Env): Promise<Respons
     if (parent && !(await owner(parent))) return fail("Folder not found.", 404);
     const used = (await db.prepare("SELECT COALESCE(SUM(size), 0) AS s FROM library_items WHERE teacher_id = ?").bind(t.id).first<{ s: number }>())?.s || 0;
     if (used + file.size > 2e9) return fail("Your folders are full (2 GB). Delete some files first.");
-    const st = await storeUpload(env, file); if (typeof st === "string") return fail(st);
+    const st = await storeUpload(env, file, { md: "text/markdown; charset=utf-8" }); if (typeof st === "string") return fail(st); // .md = interactive sheet
     const r = await db.prepare("INSERT INTO library_items (teacher_id, parent_id, kind, name, file_key, size) VALUES (?, ?, 'file', ?, ?, ?)").bind(t.id, parent, st.name, st.key, file.size).run();
     return json({ ok: true, id: r.meta.last_row_id }, 201);
   }
