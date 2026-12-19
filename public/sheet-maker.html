@@ -118,7 +118,7 @@ function drawGraphs() {
 
 function writePrompt() {
   const sol = Q("#hasSol").checked, g = SM.graphs, title = SM.pdfName;
-  const graphLines = g.length ? `The worksheet has ${g.length} graph${g.length > 1 ? "s" : ""}, numbered in reading order: ${g.map((x, i) => `Graph ${i + 1} is on page ${x.page}`).join("; ")}. Do not describe the graphs. Write [graph N right] on its own line at the start of the block for the question that uses Graph N.` : "There are no graphs to place.";
+  const graphLines = g.length ? `The worksheet has ${g.length} graph${g.length > 1 ? "s" : ""}, numbered in reading order: ${g.map((x, i) => `Graph ${i + 1} is on page ${x.page}`).join("; ")}. Do not describe the graphs. Write [graph N right] on its own line directly BEFORE the text of the question that uses Graph N (never after its [space] line).` : "There are no graphs to place.";
   Q("#prompt").value = `Convert the attached worksheet into the Satya Academy sheet format. Reply with ONLY the sheet text in one code block.
 
 Rules:
@@ -128,6 +128,7 @@ Rules:
 - Keep my question wording exactly. Put each part on its own line as **a.** **b.** **c.**, and write [space 70] on the line after each part that needs a written answer (use [space 120] for longer working).
 - Maths in LaTeX: $...$ inline, use \\dfrac for fractions, \\le and \\ge for inequalities.
 - ${graphLines}
+- If the worksheet has many short numbered questions, put each question (or each pair sharing a graph) in its own :::yourturn block.
 - Put +++ on its own line to start a new page between the notes part and the practice part, and about every 3 blocks.
 - ${sol ? "Using the attached solutions, add an :::answer block straight after each question block with the short answers, closed by :::." : "If you know the answers, add an :::answer block straight after each question block, closed by :::."}
 - No pictures of people, no headings outside blocks, no extra commentary.
