@@ -32,7 +32,8 @@
 .sh-body .write{border:1.5px dashed #b9c6d8;border-radius:10px;margin-top:10px;background:#fff}
 .sh-body .gap{height:1px}
 .sh-body img.pic{display:block;max-width:100%;max-height:420px;margin:6px auto}.sh-body img.pic.right{float:right;width:38%;margin:0 0 8px 18px}
-.sh-body .box::after{content:"";display:block;clear:both}.sh-body p.picrow{margin:0}
+.sh-body .box::after{content:"";display:block;clear:both}
+.sh-body .picside{display:flex;gap:18px;align-items:flex-start;margin-bottom:8px}.sh-body .picside .picleft{flex:1;min-width:0}.sh-body .picside img.pic{flex:0 0 36%;width:36%;max-height:300px;object-fit:contain;margin:0}.sh-body p.picrow{margin:0}
 .sh-body details{display:none}`;
   const ESC = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let style;
@@ -49,7 +50,10 @@
   // Header lines (title:, course:, unit:) then pages split on +++ lines.
   function parse(text) {
     const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n"), meta = {};
-    while (lines.length && /^\s*(title|course|unit)\s*:/i.test(lines[0])) { const m = lines.shift().match(/^\s*(\w+)\s*:\s*(.*)$/); meta[m[1].toLowerCase()] = m[2].trim().slice(0, 80); }
+    while (lines.length && /^\s*(title|course|unit)\s*:/i.test(lines[0])) {
+      const l = lines.shift(), re = /(title|course|unit)\s*:\s*(.*?)(?=\s+(?:title|course|unit)\s*:|$)/gi; let m; // one per line, or all on one line
+      while ((m = re.exec(l))) meta[m[1].toLowerCase()] = m[2].trim().slice(0, 80);
+    }
     const pages = [[]];
     for (const l of lines) { if (l.trim() === "+++") pages.push([]); else pages[pages.length - 1].push(l); }
     if (!meta.title) { const h = lines.find((l) => /^#\s+/.test(l)); meta.title = h ? h.replace(/^#\s+/, "").slice(0, 80) : "Sheet"; }
@@ -68,11 +72,46 @@
       hits.forEach((t) => { const frag = document.createDocumentFragment(); t.nodeValue.split(/(§§PIC\d+§§)/).forEach((part) => { const m = part.match(/^§§PIC(\d+)§§$/);
         if (!m) { if (part) frag.appendChild(document.createTextNode(part)); return; }
         const pic = pics[+m[1]], img = document.createElement("img"); img.src = pic.src; img.alt = pic.alt.replace(/\bright\b/i, "").trim(); img.className = /\bright\b/i.test(pic.alt) ? "pic right" : "pic"; frag.appendChild(img); });
-        const par = t.parentNode; par.replaceChild(frag, t); if (par.tagName === "P" && par.textContent.trim() === "") par.classList.add("picrow"); }); }
+        const par = t.parentNode; par.replaceChild(frag, t); if (par.tagName === "P" && par.textContent.trim() === "") par.classList.add("picrow"); });
+      // A "right" picture sits beside the question it belongs to: the text after it (up to the next writing space or next
+      // question/part), or if the picture comes after its writing space, the question text just before that space.
+      const isWrite = (n) => n.classList.contains("write"), isStart = (n) => /^\s*(\d{1,3}|[a-h])[.)]/i.test(n.textContent);
+      box.querySelectorAll("img.pic.right").forEach((img) => {
+        if (!img.closest("p.picrow") && img.parentElement && img.parentElement.tagName === "P") { // picture written on the same line as text: give it its own row first
+          const pr = document.createElement("p"); pr.className = "picrow"; img.parentElement.before(pr); pr.appendChild(img); }
+        const holder = img.closest("p.picrow") || img; if (holder.parentElement && holder.parentElement.classList.contains("picside")) return;
+        let group = [], n = holder.nextElementSibling;
+        while (n && !isWrite(n) && !(group.length && isStart(n)) && !n.classList.contains("picside")) { group.push(n); n = n.nextElementSibling; }
+        if (!group.length) { n = holder.previousElementSibling; while (n && isWrite(n)) n = n.previousElementSibling;
+          while (n && !isWrite(n) && !n.classList.contains("boxtitle") && !n.classList.contains("picside")) { group.unshift(n); if (isStart(n)) break; n = n.previousElementSibling; } }
+        const row = document.createElement("div"), left = document.createElement("div"); row.className = "picside"; left.className = "picleft";
+        if (!group.length) { holder.replaceWith(row); row.append(left, img); img.classList.remove("right"); return; }
+        group[0].before(row); group.forEach((k) => left.appendChild(k)); img.classList.remove("right"); row.append(left, img); if (holder !== img) holder.remove();
+      }); }
     box.querySelectorAll(".box.wedo,.box.yourturn,.box.challenge").forEach((b) => { if (b.querySelector(".write")) return; const k = ["wedo", "yourturn", "challenge"].find((c) => b.classList.contains(c)); const d = document.createElement("div"); d.className = "write"; d.style.height = SPACE[k] + "px"; b.appendChild(d); });
     if (window.typesetMath) window.typesetMath(box);
     const root = box.children.length === 1 && box.firstElementChild.classList.contains("md") ? box.firstElementChild : box; // lessonHtml wraps everything in <div class="md">
     return [...root.children];
+  }
+
+  // Graph pictures: white paper becomes see-through, so a graph blends into the coloured block.
+  const clearCache = new Map();
+  async function clearWhite(text) {
+    const urls = [...new Set(text.match(/data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+/g) || [])];
+    for (const u of urls) {
+      if (!clearCache.has(u)) {
+        try {
+          const img = new Image(); img.src = u; await img.decode();
+          const cv = document.createElement("canvas"); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+          const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0); const d = cx.getImageData(0, 0, cv.width, cv.height), px = d.data;
+          for (let i = 0; i < px.length; i += 4) { const m = Math.min(px[i], px[i + 1], px[i + 2]); if (m > 200) { const a = Math.max(0, Math.min(1, (248 - m) / 48)); px[i + 3] = Math.round(px[i + 3] * a); } }
+          cx.putImageData(d, 0, 0); let out = cv.toDataURL("image/webp", 0.9); if (!/^data:image\/webp/.test(out)) out = cv.toDataURL("image/png");
+          clearCache.set(u, out);
+        } catch (e) { clearCache.set(u, u); }
+      }
+      text = text.split(u).join(clearCache.get(u));
+    }
+    return text;
   }
 
   function pageEl(meta, n, total) {
@@ -86,6 +125,7 @@
     await libs();
     if (!style) { style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style); }
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    text = await clearWhite(text);
     const { meta, pages } = parse(text);
     if (!pages.length) throw new Error("This sheet is empty.");
     const stage = document.createElement("div"); stage.style.cssText = "position:fixed;left:-20000px;top:0;width:" + W + "px";
