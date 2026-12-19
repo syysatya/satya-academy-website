@@ -20,7 +20,7 @@
 .sh-foot{position:absolute;left:0;right:0;bottom:0;height:${FOOT}px;display:flex;align-items:center;justify-content:space-between;padding:0 ${PAD}px;font-size:12px;color:#6b7a90;border-top:1px solid #e3e8f0}
 .sh-body h1{font-size:30px;margin:6px 0 14px;color:#0b2a55}.sh-body h2{font-size:23px;margin:16px 0 8px;color:#0b2a55}.sh-body h3{font-size:19px;margin:12px 0 6px}
 .sh-body p{margin:0 0 10px}.sh-body ul,.sh-body ol{margin:0 0 10px;padding-left:26px}
-.sh-body table{border-collapse:collapse;margin:6px 0 12px}.sh-body td,.sh-body th{border:1px solid #9aa8bd;padding:6px 14px}
+.sh-body table{border-collapse:collapse;margin:6px 0 12px}.sh-body td,.sh-body th{border:1px solid #9aa8bd;padding:6px 14px;color:#14213d}.sh-body th{font-weight:700;background:#e9eef6;color:#0b2a55}.sh-body th .katex{font-weight:700}
 .sh-body img{max-width:100%}
 .sh-body .box{margin:0 0 18px;padding:14px 18px;border-radius:14px;border:1px solid #d7deea;background:#f6f8fc}
 .sh-body .box>:last-child{margin-bottom:0}
@@ -121,7 +121,7 @@
     return el;
   }
 
-  window.renderSheet = async function (text, onStep) {
+  window.renderSheet = async function (text, onStep, opts = {}) { // opts.jpeg: JPEG pictures (for PDFs)
     await libs();
     if (!style) { style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style); }
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
@@ -157,7 +157,7 @@
         if (spill.length) { if (groups[i + 1]) groups[i + 1].unshift(...spill); else groups.push(spill); }
         const cv = await window.html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false, width: W, height: H, windowWidth: W });
         el.remove();
-        const blob = await new Promise((res) => cv.toBlob((b) => (b && b.type === "image/webp" ? res(b) : cv.toBlob(res, "image/jpeg", 0.9)), "image/webp", 0.9)); // 2x pages: sharp graphs and maths
+        const blob = await new Promise((res) => opts.jpeg ? cv.toBlob(res, "image/jpeg", 0.9) : cv.toBlob((b) => (b && b.type === "image/webp" ? res(b) : cv.toBlob(res, "image/jpeg", 0.9)), "image/webp", 0.9)); // 2x pages: sharp graphs and maths
         out.push({ blob, width: cv.width, height: cv.height });
       }
       return { meta, pages: out };
