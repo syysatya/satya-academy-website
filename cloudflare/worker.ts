@@ -10,7 +10,7 @@ import { handleClassPrep } from "./class-prep";
 import { handleChat } from "./chat";
 import { handleBugs } from "./bugs";
 import { handleWorksheets } from "./worksheets";
-import { handleLearnSheets } from "./learn-sheets";
+import { handleLearnSheets, sheetsOn } from "./learn-sheets";
 import { handleSessionLinks } from "./session-links";
 import { autoNoShows } from "./attendance";
 import { classMirror } from "./class-mirror";
@@ -107,6 +107,8 @@ export default {
     const viewAs=await handleViewAs(request,env);
     if(viewAs)return viewAs;
     if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,service:"satya-academy-worker"},200,origin,allowed);
+    // Site switches for the pages (public/features.js): interactive sheets are hidden unless LEARN_SHEETS is "on".
+    if(url.pathname==="/api/features"&&request.method==="GET")return json({sheets:sheetsOn(env)},200,origin,allowed);
     // Study rooms for Math Tools (start, join with a code, live connection). Before handlePlatform.
     const rooms=await handleRooms(request,env);
     if(rooms)return rooms;

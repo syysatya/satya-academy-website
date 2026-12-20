@@ -112,4 +112,5 @@ The interactive prompt asks ChatGPT for two sheets (`=== Title Notes | notes | C
 ### Paused on the live site (LEARN_SHEETS)
 
 Interactive lesson sheets are **off on the live site** and **on in staging**: `wrangler.jsonc` sets `LEARN_SHEETS = "on"` only in the staging env. When it is not "on": every sheet route answers "Interactive sheets are not switched on yet" (`sheets_off`), lessons are never locked, lesson pages show no sheet cards, and no sheet table is read, so migrations 0064 to 0066 are not needed on the live database until the feature is switched on.
+The pages follow the same switch through `GET /api/features` and `public/features.js`: the class board "+ Sheet" button and the admin "Sheet maker" card stay hidden, and `/sheet-maker`, `/my-sheets` and `/learn-sheet` show "Not available yet".
 **To switch it on later:** apply migrations 0064, 0065, 0066 to the live database, then add `"LEARN_SHEETS": "on"` to the top-level `vars` in `wrangler.jsonc` and deploy.

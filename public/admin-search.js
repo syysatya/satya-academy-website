@@ -36,7 +36,7 @@
     ["Parent reviews", "reviews", "", "review rating feedback google homepage testimonial"],
     ["View a dashboard as someone", "viewas", "", "view as impersonate student dashboard teacher dashboard"],
   ];
-  const tabs = () => (typeof ADMIN_TABS !== "undefined" ? ADMIN_TABS : []);
+  const tabs = () => (typeof ADMIN_TABS !== "undefined" ? ADMIN_TABS : []).filter((t) => t.id !== "sheetmaker" || (window.SA_FEATURES && window.SA_FEATURES.sheets)); // sheets: see features.js
   const items = () => [
     ...tabs().map((t) => ({ label: t.label, icon: t.icon, sub: t.note, tab: t.id, head: "", kw: `${t.group} ${t.note}` })),
     ...F.map(([label, tab, head, kw]) => { const t = tabs().find((x) => x.id === tab); return { label, icon: t ? t.icon : "•", sub: t ? "in " + t.label : "", tab, head, kw }; }),
