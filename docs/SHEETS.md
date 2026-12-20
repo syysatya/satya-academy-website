@@ -65,3 +65,19 @@ word. Put worked examples in :::wedo blocks and practice questions in :::yourtur
 3. Copy the ChatGPT prompt, attach the PDF (and solutions PDF) in ChatGPT and send.
 4. Paste the answer back; `[graph N right]` lines become the cropped graphs. Preview the pages.
 5. Save to My folders (or download the .md).
+
+## Interactive lesson sheets (blanks checked on the server)
+
+Separate from the A4 board sheets above: `/learn-sheet` (teacher: `/learn-sheet`, no link, to write one; students open `/learn-sheet?t=<token>` after login).
+Blanks are written inside the sheet text:
+
+| Blank | Student sees | Right answer |
+|---|---|---|
+| `[[ans: 3/4 \| 0.75]]` | maths answer box (the graph tool's math keyboard) | any equal value: `3/4`, `0.75`, `6/8`; `x^2+2x+1` = `(x+1)^2`; lists such as `2, 3` in any order |
+| `[[text: parabola \| a parabola]]` | text box | same words, ignoring case and spaces |
+| `[[pick: even \| odd* \| neither]]` | dropdown | the choice marked `*` |
+| `[[show: continuous]]` | "Click to reveal" button | not scored |
+
+Answers are kept on the server (`lesson_sheets.source`) and are never sent to a student; a correct answer comes back with a green ✓ and the answer. The teacher (owner/admin) sees the answers in grey.
+Students can retry until right. The score is **first-try accuracy** over the scored blanks (answer box, text, dropdown); lessons are meant to unlock at 80% (wired up in a later step).
+Tables: `lesson_sheets`, `lesson_sheet_progress` (migration 0064). API: `cloudflare/learn-sheets.ts`; checking: `cloudflare/sheet-check.ts`.
