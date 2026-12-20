@@ -75,7 +75,9 @@ const toastMsg = (m, bad) => { const t = Q("#msg"); if (t) { t.textContent = m; 
       <label>Type <select id="ikind"><option value="notes">Class notes</option><option value="practice">Practice</option><option value="homework">Homework</option></select></label>
       <label>Course <select id="icourse"><option value="">Course</option></select></label>
       <label>Lesson <select id="ilesson"><option value="">Lesson</option></select></label>
-      <button class="btn small" type="button" id="isave" style="width:auto">💾 Save to lesson</button></div>
+      <button class="btn small" type="button" id="icheck" style="width:auto">✔ Check sheet</button>
+      <button class="btn small" type="button" id="isave" style="width:auto">💾 Save to lesson</button>
+      <button class="btn secondary small" type="button" id="idl" style="width:auto">⬇ Download .md</button></div>
     <p class="note" id="imsg" aria-live="polite"></p></section>`;
   Q("#pdf").onchange = openPdf;
   Q("#copy").onclick = () => { navigator.clipboard.writeText(Q("#prompt").value).then(() => toastMsg("Prompt copied. Paste it into ChatGPT with the PDF attached."), () => { Q("#prompt").select(); toastMsg("Press Ctrl+C to copy."); }); };
@@ -85,7 +87,7 @@ const toastMsg = (m, bad) => { const t = Q("#msg"); if (t) { t.textContent = m; 
   let IDX = { courses: [] }; try { IDX = await api("/api/teach/lesson-index"); } catch (e) { /* pickers stay empty */ }
   Q("#icourse").innerHTML += IDX.courses.map((c) => `<option value="${c.id}">${c.title.replace(/[<&]/g, "")}</option>`).join("");
   Q("#icourse").onchange = () => { const c = IDX.courses.find((x) => String(x.id) === Q("#icourse").value); Q("#ilesson").innerHTML = '<option value="">Lesson</option>' + (c ? c.lessons.map((l) => `<option value="${l.id}">${String(l.title).replace(/[<&]/g, "")}</option>`).join("") : ""); };
-  Q("#isave").onclick = saveInteractive;
+  Q("#isave").onclick = saveInteractive; Q("#icheck").onclick = () => showLint(true); Q("#idl").onclick = downloadInteractive;
   Q("#save").onclick = save; Q("#dl").onclick = download; Q("#pdfdl").onclick = downloadPdf;
   document.querySelectorAll("[data-hw]").forEach((b) => b.onclick = () => hwPrompt(+b.dataset.hw));
 })();
@@ -189,38 +191,109 @@ function sheetFile() {
   const name = (Q("#fname").value.trim().replace(/[^\w.\- ]+/g, " ").replace(/\.md$/i, "") || "sheet").slice(0, 100) + ".md";
   return new File([withGraphs(text) + "\n"], name, { type: "text/markdown" });
 }
-// Interactive lesson sheet: the prompt, and saving straight to a lesson (graphs travel as pictures and are stored as files by the server).
+// Interactive lesson sheet: the prompt, a checker that catches the mistakes the server would reject (or that would mark right answers wrong), and saving to a lesson.
 function interactivePrompt() {
-  const g = SM.graphs, graphLines = g.length ? `The worksheet has ${g.length} graph${g.length > 1 ? "s" : ""}, numbered in reading order: ${g.map((x, i) => `Graph ${i + 1} is on page ${x.page}`).join("; ")}. Do not describe the graphs. Write [graph N] on its own line directly BEFORE the question that uses Graph N.` : "There are no graphs to place.";
-  return `Convert the attached worksheet into an interactive Satya Academy sheet. Reply with ONLY the sheet text in one code block.
+  const g = SM.graphs, opt = (id) => { const e = Q(id); return e && e.value ? e.options[e.selectedIndex].text : ""; };
+  const course = opt("#icourse") || Q("#course").value.trim() || "<course>", lesson = opt("#ilesson") || "<lesson, e.g. 1.1 Change in Tandem>", title = Q("#ititle").value.trim() || SM.pdfName || "<worksheet title>";
+  const graphLines = g.length ? `The worksheet has ${g.length} graph${g.length > 1 ? "s" : ""}, numbered in reading order: ${g.map((x, i) => `Graph ${i + 1} is on page ${x.page}`).join("; ")}. Do not describe the graphs. Write [graph N] on its own line directly BEFORE the question that uses Graph N (a graph used by several questions is written once, before the first).` : "There are no graphs to place.";
+  return `Convert the attached worksheet into an interactive Satya Academy sheet. Reply with ONLY the sheet text in one code block, as TWO sheets, each starting with its header line exactly like this:
 
-Rules:
-- Start with "# <worksheet title>". Use ## for sections. Keep my question wording exactly.
-- Maths in LaTeX: $...$ inline, \\dfrac for fractions.
-- Every blank in the worksheet becomes an answer box written inside the sentence, with the right answer from the answer key:
-  [[ans: 3/4 | 0.75]] = maths answer (separate extra accepted forms with |; write plain numbers or expressions like x^2+2x+1, not LaTeX)
-  [[text: parabola | a parabola]] = a word or short phrase
-  [[pick: increasing* | decreasing | constant]] = dropdown for a "choose one" (put * after the right choice)
-  [[check: f(0)=2* | f is even | the graph rises*]] = tick boxes for "select all that apply" (put * after every right choice)
-  [[show: continuous]] = a word hidden until the student clicks it (for vocabulary in guided notes)
-- Questions about a graph: keep the graph with [graph N] and put the answer boxes under it.
+=== ${title} Notes | notes | ${course} | ${lesson} ===
+=== ${title} Practice | practice | ${course} | ${lesson} ===
+
+Notes = the guided notes and worked examples. Practice = the "your turn" / practice questions. (If the worksheet has only one part, write only that sheet.)
+
+Rules for each sheet:
+- First line "# <title>", then "## " section headings. Keep my question wording. Maths in LaTeX: $...$ inline, \\\\dfrac for fractions.
+- Every blank or answer becomes an answer box written inside the sentence, using the answer key:
+  [[ans: 3/4 | 0.75]] = a NUMBER or algebra expression only (extra accepted forms after |; plain text like x^2+2x+1, not LaTeX)
+  [[text: parabola | a parabola]] = a vocabulary word (list the likely spellings after |)
+  [[pick: increasing* | decreasing]] = dropdown when ONE choice is right (put * after the right choice). Use it for "what does the variable represent", "increasing or decreasing", true/false and multiple-choice questions.
+  [[check: (-inf, 2)* | (2, 5) | (5, inf)*]] = tick boxes when SEVERAL choices can be right (put * after every right choice). Use it for intervals, zeros and "select all that apply". Give 4 choices.
+  [[show: continuous]] = a word hidden until the student clicks it
+- NEVER put an interval, coordinate pair or list like (2, 5) in [[ans: ]]; use [[check: ]] or [[pick: ]] with it as a choice.
+- Inside [[ ]] use plain text only (no LaTeX, no $). A choice must not end with ] or contain |. Write 2 ≤ x ≤ 9 rather than [2, 9].
+- Do not put a blank inside a table row; put the blank in the sentence under the table.
+- Every question must end with its blank(s). No [space ...] lines, no :::wedo / :::yourturn / :::answer blocks.
+- Wrong choices must be plausible (other intervals or letters from the same graph).
 - ${graphLines}
-- Work the answer key for every box; if you are unsure, leave a [[show: ...]] instead of guessing.
-- Optionally put a hint in a :::hint block and the full working in a :::solution block (students do not see them).
+- If you are unsure of an answer, use [[show: ...]] instead of guessing.
 - No extra commentary.
 Worksheet: ${SM.pdfName}`;
 }
+function splitSheets(raw) {
+  const parts = raw.split(/^===\s*(.+?)\s*===\s*$/m), out = [];
+  if (parts.length < 3) return [{ header: "", body: raw.trim() }];
+  for (let i = 1; i + 1 < parts.length; i += 2) out.push({ header: parts[i], body: parts[i + 1].trim() });
+  return out;
+}
+// The same rules the server applies, plus the traps that would mark a right answer wrong.
+function lintSheet(raw) {
+  const errors = [], warnings = [], sheets = splitSheets(raw), stats = [];
+  if (/^:::(wedo|yourturn|objectives)/m.test(raw) || /^title:/m.test(raw)) errors.push("This is the class-board format. Use the interactive prompt (Copy interactive prompt) and paste that answer.");
+  sheets.forEach((sh, si) => {
+    const name = sh.header ? sh.header.split("|")[0].trim() : "Sheet", re = /\[\[(ans|text|pick|check|show)\s*:\s*([\s\S]*?)\]\]/g;
+    let m, n = 0, scored = 0;
+    while ((m = re.exec(sh.body))) {
+      n++; const type = m[1], body = m[2], at = `${name}, blank ${n}`;
+      const parts = []; let depth = 0, cur = ""; for (const ch of body) { if ("([{".includes(ch)) depth++; else if (")]}".includes(ch)) depth = Math.max(0, depth - 1); if (ch === "|" && depth === 0) { parts.push(cur.trim()); cur = ""; } else cur += ch; } parts.push(cur.trim());
+      const opts = parts.filter(Boolean);
+      if (type !== "show") scored++;
+      if (!opts.length) errors.push(`${at}: it is empty.`);
+      if (type === "pick" || type === "check") {
+        const right = opts.filter((o) => o.endsWith("*")).length;
+        if (opts.length < 2) errors.push(`${at}: needs at least two choices.`);
+        if (!right) errors.push(`${at}: mark the right choice with * (${opts[0] ? `"${opts[0].slice(0, 30)}"` : "…"}).`);
+        if (type === "pick" && right > 1) errors.push(`${at}: a dropdown has one right choice; use [[check: ]] for several.`);
+        if (opts.some((o) => /\$|\\\\[a-z]/i.test(o))) warnings.push(`${at}: choices show as plain text, so LaTeX like $x$ will not render.`);
+      }
+      if (type === "ans" && /\(\s*[-−]?[\w∞]+\s*,\s*[-−]?[\w∞]+\s*\)|inf|∞|\boo\b/i.test(opts[0] || "")) errors.push(`${at}: an interval or coordinate cannot be checked in [[ans: ]]. Use [[check: ]] or [[pick: ]].`);
+      const line = sh.body.slice(sh.body.lastIndexOf("\n", m.index) + 1, sh.body.indexOf("\n", m.index) < 0 ? undefined : sh.body.indexOf("\n", m.index));
+      if (/^\s*\|/.test(line)) errors.push(`${at}: a blank inside a table row will not work. Move it under the table.`);
+    }
+    if (!scored) errors.push(`${name}: no answer boxes. Every sheet needs at least one.`);
+    if (/\[space\s+\d+\]/.test(sh.body)) warnings.push(`${name}: still has [space …] writing lines (they are ignored).`);
+    const open = (sh.body.match(/\[\[/g) || []).length; if (open !== n) errors.push(`${name}: a [[ ]] blank is not closed properly (${open} opened, ${n} read).`);
+    stats.push(`${name}: ${n} blank${n === 1 ? "" : "s"}`);
+  });
+  const need = [...raw.matchAll(/\[graph\s+(\d{1,2})\b/gi)].map((x) => +x[1]);
+  const missing = [...new Set(need.filter((k) => !SM.graphs[k - 1]))]; if (missing.length) errors.push(`The text asks for Graph ${missing.join(", ")}, which you haven't boxed in step 2.`);
+  const plain = raw.replace(/\[graph\s+\d+(?:\s+right)?\]/gi, ""); if (/(^|[^!])\[graph/i.test(plain)) warnings.push("A [graph …] line looks malformed.");
+  const imgs = (raw.match(/\[graph\s+\d+/gi) || []).length; if (SM.graphs.length && !imgs && !/data:image|\/api\/images\//.test(raw)) warnings.push("None of your boxed graphs is used in the text.");
+  return { errors, warnings, stats };
+}
+function showLint(verbose) {
+  const raw = Q("#imd").value.replace(/^```\w*\s*$/gm, "").trim(), m = Q("#imsg");
+  if (!raw) { m.textContent = "Paste ChatGPT's interactive sheet first."; return null; }
+  const r = lintSheet(raw), li = (a, c) => a.map((x) => `<li style="color:${c}">${x.replace(/[<&]/g, (ch) => ({ "<": "&lt;", "&": "&amp;" }[ch]))}</li>`).join("");
+  m.innerHTML = (r.errors.length ? `<b style="color:#c0392b">Fix these first:</b><ul>${li(r.errors, "#c0392b")}</ul>` : `<b style="color:#0f7a43">✓ Looks right.</b> ${r.stats.join(" · ")}`) + (r.warnings.length ? `<ul>${li(r.warnings, "#8a6d00")}</ul>` : "");
+  return r.errors.length ? null : raw;
+}
+function interactiveText(raw) {
+  // With a lesson chosen in the pickers, every sheet header is pointed at it; otherwise the header's own course and lesson are used.
+  const lessonSel = Q("#ilesson"), courseSel = Q("#icourse"), kind = Q("#ikind").value, title = Q("#ititle").value.trim();
+  const course = courseSel.value ? courseSel.options[courseSel.selectedIndex].text : "", lesson = lessonSel.value ? lessonSel.options[lessonSel.selectedIndex].text : "";
+  const sheets = splitSheets(raw);
+  const out = sheets.map((sh) => {
+    const [t = "", k = "", c = "", l = ""] = (sh.header || "").split("|").map((x) => x.trim());
+    return `=== ${t || title || SM.pdfName || "Sheet"} | ${k || kind} | ${lesson ? course : c} | ${lesson || l} ===\n${sh.body}`;
+  }).join("\n");
+  return withGraphs(out);
+}
 async function saveInteractive() {
-  const m = Q("#imsg"), lessonId = +Q("#ilesson").value || 0, title = Q("#ititle").value.trim(), raw = Q("#imd").value.replace(/^```\w*\s*$/gm, "").trim();
-  if (!raw) return (m.textContent = "Paste ChatGPT's interactive sheet first.");
-  if (!title) return (m.textContent = "Give the sheet a title.");
-  if (!lessonId) return (m.textContent = "Choose a course and lesson.");
-  const missing = [...raw.matchAll(/\[graph\s+(\d{1,2})/gi)].map((x) => +x[1]).filter((n) => !SM.graphs[n - 1]);
-  if (missing.length) return (m.textContent = `The text asks for Graph ${missing.join(", ")}, which you haven't boxed in step 2.`);
-  m.textContent = "Saving…";
-  try { const r = await api("/api/teach/lsheets", { json: { title, source: withGraphs(raw), kind: Q("#ikind").value, lessonId } });
-    m.innerHTML = `${r.updated ? "Updated" : "Saved"} ✓ <a href="/learn-sheet?t=${r.token}" target="_blank" rel="noopener">Open the sheet</a> (you see the answers in grey) · <a href="/my-sheets" target="_blank" rel="noopener">My sheets</a>`; }
+  const m = Q("#imsg"), raw = showLint(); if (!raw) return;
+  const text = interactiveText(raw);
+  if (!Q("#ilesson").value && !/^===.*\|.*\|.*\|\s*\S.*===/m.test(text)) return void m.insertAdjacentHTML("beforeend", '<p style="color:#c0392b">Choose a course and lesson, or write them in the === header line.</p>');
+  m.insertAdjacentHTML("beforeend", "<p>Saving…</p>");
+  try { const r = await api("/api/teach/lsheets/bulk", { json: { text } });
+    const rows = r.results.map((x) => `<li style="color:${x.status === "skipped" ? "#c0392b" : "#0f7a43"}">${x.status === "skipped" ? "✗" : "✓"} ${x.title.replace(/[<&]/g, "")} — ${x.status}${x.message ? ". " + x.message.replace(/[<&]/g, "") : ""}</li>`).join("");
+    m.innerHTML = `<ul>${rows}</ul><a href="/my-sheets" target="_blank" rel="noopener">Open My sheets</a> to see them (answers show in grey for you).`; }
   catch (e) { m.textContent = e.message; }
+}
+function downloadInteractive() {
+  const raw = showLint(); if (!raw) return;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([interactiveText(raw) + "\n"], { type: "text/markdown" }));
+  a.download = ((Q("#ititle").value.trim() || SM.pdfName || "sheet").replace(/[^\w.\- ]+/g, " ").trim().slice(0, 80)) + " interactive.md"; a.click();
 }
 async function save() {
   const f = sheetFile(); if (!f) return;
