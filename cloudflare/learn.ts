@@ -2,7 +2,7 @@
 // Builds on the existing courses, lessons, enrolments and lesson_progress records.
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
-import { lessonSheetStatus, redoLessonSheets } from "./learn-sheets";
+import { lessonSheetStatus, redoLessonSheets, sheetsOn } from "./learn-sheets";
 
 type Row = Record<string, unknown>;
 const MAX_QUESTIONS = 50;
@@ -68,7 +68,7 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
   const user = (await currentUser(request, env)) || (method === "GET" ? ({ id: 0, username: "", display_name: "Guest", role: "student", must_change_password: 0 } as User) : null);
   if (!user) return fail("Please log in.", 401, "login_required");
   if (user.must_change_password === 1) return fail("Please set a new password first.", 403, "must_change_password");
-  const db = env.DB, admin = user.role === "admin";
+  const db = env.DB, admin = user.role === "admin", SHEETS = sheetsOn(env);
   let m: RegExpMatchArray | null;
 
   // ---- Course overview: units, topics, mastery ----
@@ -83,8 +83,8 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
       LEFT JOIN lesson_quiz_results r ON r.lesson_id=l.id AND r.user_id=?1
       WHERE l.course_id=?2 ${admin ? "" : "AND l.published=1"} ORDER BY l.position,l.id`).bind(user.id, course.id).all();
     const units = await db.prepare("SELECT title,description FROM course_units WHERE course_id=? ORDER BY position,id").bind(course.id).all().catch(() => ({ results: [] }));
-    const locks = admin || !user.id ? new Set<number>() : await lockedLessons(db, user.id, course.id as number);
-    const sheetCounts = new Map<number, number>((await db.prepare("SELECT s.lesson_id AS id, COUNT(*) AS n FROM lesson_sheets s JOIN lessons l ON l.id = s.lesson_id WHERE l.course_id = ? GROUP BY s.lesson_id").bind(course.id).all<Row>().catch(() => ({ results: [] as Row[] }))).results.map((r) => [Number(r.id), Number(r.n)]));
+    const locks = admin || !user.id || !SHEETS ? new Set<number>() : await lockedLessons(db, user.id, course.id as number);
+    const sheetCounts = new Map<number, number>(!SHEETS ? [] : (await db.prepare("SELECT s.lesson_id AS id, COUNT(*) AS n FROM lesson_sheets s JOIN lessons l ON l.id = s.lesson_id WHERE l.course_id = ? GROUP BY s.lesson_id").bind(course.id).all<Row>().catch(() => ({ results: [] as Row[] }))).results.map((r) => [Number(r.id), Number(r.n)]));
     return json({ course, lessons: (results as Row[]).map((l) => ({ ...l, locked: locks.has(Number(l.id)), sheetCount: sheetCounts.get(Number(l.id)) || 0 })), units: units.results, role: user.role });
   }
 
@@ -98,8 +98,8 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
       db.prepare("SELECT 1 AS ok FROM lesson_progress WHERE user_id=? AND lesson_id=?").bind(user.id, lesson.id).first(),
       db.prepare(`SELECT id FROM lessons WHERE course_id=? ${admin ? "" : "AND published=1"} ORDER BY position,id`).bind(lesson.courseId).all<{ id: number }>(),
     ]);
-    if (!admin && user.id && (await lockedLessons(db, user.id, lesson.courseId as number)).has(Number(lesson.id))) return fail("This lesson opens when you finish the one before it (class notes and practice sheets, 80% right the first time). Your teacher can also open it.", 403, "locked");
-    const st = user.id ? await lessonSheetStatus(db, user.id, Number(lesson.id)).catch(() => null) : null;
+    if (SHEETS && !admin && user.id && (await lockedLessons(db, user.id, lesson.courseId as number)).has(Number(lesson.id))) return fail("This lesson opens when you finish the one before it (class notes and practice sheets, 80% right the first time). Your teacher can also open it.", 403, "locked");
+    const st = SHEETS && user.id ? await lessonSheetStatus(db, user.id, Number(lesson.id)).catch(() => null) : null;
     const ids = sibs.results.map((r) => r.id), at = ids.indexOf(lesson.id as number);
     return json({
       sheets: st?.sheets || [], sheetScore: st?.learn || null,
@@ -113,6 +113,7 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
 
   // ---- A student starts the lesson's notes and practice sheets over (finished, but under 80%) ----
   if (method === "POST" && (m = p.match(/^\/api\/learn\/lessons\/(\d+)\/sheets\/redo$/))) {
+    if (!SHEETS) return fail("Not found.", 404);
     if (!user.id || admin) return fail("Log in as a student to do this.", 403);
     const lesson = await lessonFor(db, user, Number(m[1]));
     if (!lesson) return fail("Lesson not found.", 404);
@@ -131,7 +132,7 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
   if (method === "POST" && (m = p.match(/^\/api\/learn\/lessons\/(\d+)\/quiz$/))) {
     const lesson = await lessonFor(db, user, Number(m[1]));
     if (!lesson) return fail("Lesson not found.", 404);
-    if (!admin && user.id && (await lockedLessons(db, user.id, lesson.courseId as number)).has(Number(lesson.id))) return fail("This lesson is still locked.", 403, "locked");
+    if (SHEETS && !admin && user.id && (await lockedLessons(db, user.id, lesson.courseId as number)).has(Number(lesson.id))) return fail("This lesson is still locked.", 403, "locked");
     const b = await readJson(request), answers = (b.answers && typeof b.answers === "object" ? b.answers : {}) as Record<string, unknown>;
     const { results } = await db.prepare("SELECT id,correct_index AS correctIndex FROM lesson_questions WHERE lesson_id=?").bind(lesson.id).all<{ id: number; correctIndex: number }>();
     if (!results.length) return fail("This topic has no quiz yet.");

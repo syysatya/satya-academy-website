@@ -38,7 +38,7 @@ async function setup() {
   const DB = makeD1(), T = "a".repeat(64), S = "b".repeat(64);
   DB.raw.exec(`INSERT INTO users (id, username, display_name, role, password_hash, password_salt) VALUES (1, 'admin', 'Admin', 'admin', 'x', 'y'), (2, 'stu', 'Student', 'student', 'x', 'y');
     INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('${sha(T)}', 1, datetime('now', '+1 day')), ('${sha(S)}', 2, datetime('now', '+1 day'));`);
-  const env = { DB }, go = (path, cookie, body) => handleLearnSheets(new Request("https://x" + path, { method: body ? "POST" : "GET", headers: { Cookie: cookie ? `sa_session=${cookie}` : "", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }), env);
+  const env = { DB, LEARN_SHEETS: "on" }, go = (path, cookie, body) => handleLearnSheets(new Request("https://x" + path, { method: body ? "POST" : "GET", headers: { Cookie: cookie ? `sa_session=${cookie}` : "", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }), env);
   return { go, T, S };
 }
 test("a student never receives answers, and the first-try score counts only the first answer", async () => {

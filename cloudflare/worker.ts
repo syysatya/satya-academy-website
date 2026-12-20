@@ -69,6 +69,7 @@ export interface Env {
   REALTIME_TURN_KEY_TOKEN?: string;  // optional secret: Realtime TURN key token
   CF_ACCOUNT_ID?: string;     // optional secret: Cloudflare account id (admin System health usage numbers)
   CF_API_TOKEN?: string;      // optional secret: token with "Account Analytics: Read" (health.ts)
+  LEARN_SHEETS?: string;      // "on" switches on interactive lesson sheets (learn-sheets.ts); staging only for now
   PARENT_EMAILS?: string;     // "on" sends confirmation emails to parents (needs Workers Paid)
 }
 const allowedOrigins = ["https://satyaacademy.org", "https://www.satyaacademy.org"];
