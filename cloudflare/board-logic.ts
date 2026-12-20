@@ -20,7 +20,7 @@ export interface BoardTag { id: number; name: string; teacher: boolean; writable
 export type Out = { to: "all" | "others" | "me"; msg: Record<string, unknown> };
 export interface Result { out: Out[]; put?: Stroke[]; del?: string[]; meta?: boolean }
 
-export const newMeta = (): BoardMeta => ({ paper: "grid", pages: 1, locked: false, follow: false, view: null, seq: 0 });
+export const newMeta = (): BoardMeta => ({ paper: "grid", pages: 1, locked: false, follow: true, view: null, seq: 0 }); // Follow me starts on: students see the teacher's page
 const ID = /^[A-Za-z0-9_-]{6,40}$/;
 const num = (v: unknown, lo: number, hi: number) => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
 export const canDraw = (meta: BoardMeta, tag: BoardTag) => tag.writable && (tag.teacher || (!meta.locked && !meta.block?.draw.includes(tag.id)));
