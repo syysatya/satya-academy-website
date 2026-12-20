@@ -50,7 +50,7 @@ async function viewCourse(id) {
   const counts = {}; ORDER.forEach((k) => counts[k] = 0); d.lessons.forEach((l) => counts[l.mastery || ""]++);
   const total = d.lessons.length || 1;
   const points = d.lessons.reduce((s, l) => s + ORDER.indexOf(l.mastery || ""), 0), maxPts = d.lessons.length * 4;
-  const next = d.lessons.find((l) => !["proficient", "mastered"].includes(l.mastery));
+  const next = d.lessons.find((l) => !l.locked && !l.completed && !["proficient", "mastered"].includes(l.mastery));
   $("#main").innerHTML = `${d.role === "admin" ? `<div class="verdict warn">Teacher preview${d.course.published ? "" : " · this course is a draft, students can't see it"}. Quiz answers you give here are not saved.</div>` : ""}
   <section class="card coursehero"><div><p class="eyebrow">${esc(d.course.grade || "COURSE")}</p><h1 style="margin:.1rem 0 .4rem">${esc(d.course.title)}</h1>
     <p class="muted" style="margin:0">${d.lessons.length} topics · ${units.size} units · ${maxPts ? Math.round(100 * points / maxPts) : 0}% course mastery</p></div>
@@ -65,9 +65,28 @@ async function viewCourse(id) {
     ${ls.map((l) => `<a class="topicrow linkrow2" href="#/l/${l.id}">${badge(l.mastery)}<div class="main"><h3>${esc(l.title)}</h3>
       <p class="muted" style="margin:0">${l.estimatedMinutes ? l.estimatedMinutes + " min · " : ""}${l.questionCount ? l.questionCount + "-question quiz" : "Quiz coming soon"}${l.mastery ? ` · best ${l.bestScore}%` : ""}${d.role === "admin" && !l.published ? " · hidden from students" : ""}</p></div>
       <span class="chip ${l.mastery === "mastered" || l.mastery === "proficient" ? "ok" : l.mastery ? "warn" : ""}">${LEVELS[l.mastery || ""]}</span></a>`).join("")}</section>`; }).join("")}`;
+  // Locked lessons (the one before is not finished yet): no link, a lock, and a short reason.
+  d.lessons.filter((l) => l.locked).forEach((l) => {
+    document.querySelectorAll(`a[href="#/l/${l.id}"]`).forEach((a) => {
+      a.removeAttribute("href"); a.classList.add("locked"); a.style.opacity = ".6"; a.style.cursor = "not-allowed"; a.title = "Opens when you finish the lesson before it";
+      const chip = a.querySelector(".chip"); if (chip) { chip.textContent = "🔒 Locked"; chip.className = "chip"; }
+    });
+  });
 }
 
 // ---------- Lesson page ----------
+const KIND_LABEL = { notes: "Class notes", practice: "Practice", homework: "Homework" };
+function sheetsCard(d) {
+  if (!d.sheets || !d.sheets.length) return "";
+  const sc = d.sheetScore, rows = d.sheets.map((x) => `<div class="topicrow"><div class="main"><h3 style="margin:0">${esc(x.title)}</h3>
+      <p class="muted" style="margin:0">${KIND_LABEL[x.kind] || x.kind} · ${x.solved} of ${x.total} answered · first-try ${x.percent}%</p></div>
+      <a class="btn ${x.solved === x.total && x.total ? "secondary" : ""}" href="/learn-sheet?t=${x.token}">${x.solved === 0 ? "Start" : x.solved === x.total ? "Review" : "Continue"}</a></div>`).join("");
+  let status = "";
+  if (sc) status = sc.complete ? `<p><span class="chip ok">✓ Lesson complete</span> First-try score ${sc.percent}% (80% needed). The next lesson is open.</p>`
+    : sc.solved === sc.total ? `<p><span class="chip warn">Finished, ${sc.percent}%</span> You need 80% right the first time. Try the class notes and practice again, or ask your teacher.</p><p><button class="btn" id="redosheets" type="button">Try again</button></p>`
+    : `<p class="muted">Class notes and practice score: first-try <b>${sc.percent}%</b> so far. Answer every blank, with at least 80% right the first time, to finish this lesson.</p>`;
+  return `<section class="card"><p class="eyebrow">SHEETS</p>${status}${rows}</section>`;
+}
 async function viewLesson(id) {
   const d = await api("/api/learn/lessons/" + id); setRole(d.role);
   const l = d.lesson; Q.lesson = l; Q.questions = d.questions; Q.result = d.result; Q.next = d.nextId; Q.prev = d.prevId;
@@ -80,6 +99,7 @@ async function viewLesson(id) {
     <p class="muted" style="margin:0">${l.estimatedMinutes ? l.estimatedMinutes + " minutes · " : ""}${badge(lv, true)} ${LEVELS[lv]}${d.result ? ` · best quiz score ${d.result.bestScore}%` : ""}</p></div>
     ${d.questions.length ? '<button class="btn" id="jumpquiz" type="button">Jump to quiz</button>' : ""}</section>
   ${l.objectives ? `<div class="card objectives"><p class="eyebrow">YOU WILL LEARN TO</p><ul>${l.objectives.split("\n").filter((s) => s.trim()).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
+  ${sheetsCard(d)}
   ${l.content ? `<article class="card lessonbody rich" id="body">${lessonHtml(l.content)}</article>` : '<div class="card"><p class="muted">The lesson notes for this topic are on the way.</p></div>'}
   ${youtubeId(l.videoUrl) ? `<div class="card"><div class="videowrap"><iframe src="https://www.youtube-nocookie.com/embed/${youtubeId(l.videoUrl)}?rel=0" title="Lesson video" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>` : ""}
   ${(l.videoUrl && !youtubeId(l.videoUrl)) || l.fileKey ? `<div class="card linkrow">${l.videoUrl && !youtubeId(l.videoUrl) ? `<a class="btn secondary" href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">▶ Watch the video</a>` : ""}${l.fileKey ? `<a class="btn secondary" href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "notes")}</a>` : ""}</div>` : ""}
@@ -87,6 +107,7 @@ async function viewLesson(id) {
   <div class="actions qnav">${d.prevId ? `<a class="btn secondary" href="#/l/${d.prevId}">← Previous topic</a>` : "<span></span>"}${d.nextId ? `<a class="btn secondary" href="#/l/${d.nextId}">Next topic →</a>` : `<a class="btn secondary" href="#/c/${l.courseId}">Back to course</a>`}</div>`;
   draw($("#main"));
   quizIntro();
+  const rs = $("#redosheets"); if (rs) rs.addEventListener("click", async () => { try { await api(`/api/learn/lessons/${l.id}/sheets/redo`, { json: {} }); location.reload(); } catch (e) { toast(e.message, true); } });
   const jq = $("#jumpquiz"); if (jq) jq.addEventListener("click", () => $("#quiz").scrollIntoView({ behavior: "smooth" }));
 }
 function quizIntro() {

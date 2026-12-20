@@ -81,3 +81,18 @@ Blanks are written inside the sheet text:
 Answers are kept on the server (`lesson_sheets.source`) and are never sent to a student; a correct answer comes back with a green ✓ and the answer. The teacher (owner/admin) sees the answers in grey.
 Students can retry until right. The score is **first-try accuracy** over the scored blanks (answer box, text, dropdown); lessons are meant to unlock at 80% (wired up in a later step).
 Tables: `lesson_sheets`, `lesson_sheet_progress` (migration 0064). API: `cloudflare/learn-sheets.ts`; checking: `cloudflare/sheet-check.ts`.
+
+### Sheets on lessons (migration 0065)
+
+Each interactive sheet has a **type** (Class notes, Practice, Homework) and can be attached to a **lesson** (the course lessons on the site). `/my-sheets` lists everything by course and lesson and imports many sheets from one file:
+
+```
+=== 1.1 Change in Tandem | notes | AP Precalculus | 1.1 ===
+# 1.1 Change in Tandem
+... text with [[ans: ...]] blanks ...
+=== 1.1 Practice | practice | AP Precalculus | 1.1 ===
+...
+```
+
+Importing the same title, type and lesson again updates that sheet. **Completion:** a lesson is complete when every class-notes and practice blank is answered and at least 80% were right the first time (homework is scored separately). That marks the lesson done (`lesson_progress`).
+**Locking:** once any lesson of a course has class-notes or practice sheets, each lesson opens only when the one before is complete. Lessons with no quiz and no sheets never hold a student up. A student who finished under 80% can press "Try again" on the lesson; a teacher can open a lesson for one student on `/my-sheets` (table `lesson_unlocks`). Admins and teacher previews are never locked.
