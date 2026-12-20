@@ -40,7 +40,7 @@ export async function handleBugs(request: Request, env: Env): Promise<Response |
              LEFT JOIN class_joins j ON j.session_id = s.id AND j.person_id = c.user_id WHERE c.calendar_id = s.calendar_id) AS students
         FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id LEFT JOIN teachers t ON t.id = cs.teacher_id
         WHERE s.gcal_status = 'confirmed' AND s.hidden = 0 AND cs.ignored = 0 AND s.start_at >= ? AND s.start_at <= ? AND s.end_at >= ? ORDER BY s.start_at LIMIT 100`)
-        .bind(iso(now - 6 * 3600000), iso(now + 15 * 60000), iso(now - 30 * 60000)) // start_at range uses its index.all<Record<string, unknown>>();
+        .bind(iso(now - 6 * 3600000), iso(now + 15 * 60000), iso(now - 30 * 60000)).all<Record<string, unknown>>(); // start_at range uses its index
       const classes = results.map((r) => ({ ...r, students: String(r.students || "").split(";").filter(Boolean).map((x) => { const [name, at] = x.split("|"); return { name, at: at || null }; }) }));
       return json({ now: iso(now), classes });
     }
