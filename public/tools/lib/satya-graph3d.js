@@ -255,6 +255,7 @@
   function create(rootEl, opts) {
     opts = opts || {};
     var root = h("div", "s3"), panel = h("div", "s3-panel"), head = h("div", "s3-head"), list = h("div", "s3-list"), plot = h("div", "s3-plot");
+    if (opts.panel === false) root.classList.add("s3-nolist"); // a page that draws its own shapes (setExtras) and needs no expression list
     rootEl.appendChild(root); root.appendChild(panel); root.appendChild(plot); panel.appendChild(head); panel.appendChild(list);
     var addBtn = h("button", "s3-btn", ICON.plus + "<span>Add</span>"); addBtn.type = "button"; addBtn.title = "Add an expression";
     var hideBtn = h("button", "s3-ib", ICON.hide); hideBtn.type = "button"; hideBtn.title = "Hide the list"; hideBtn.setAttribute("aria-label", "Hide the list");
@@ -267,7 +268,7 @@
     var tip = h("div", "s3-tip"); plot.appendChild(tip);
 
     var items = [], settings = Object.assign({}, DEFAULT_SETTINGS, opts.settings || {}), cam = Object.assign({}, HOME, opts.camera || {});
-    var listeners = {}, nextId = 1, spinning = false, W = 0, H = 0, dpr = 1, raf = 0, colorCache = {};
+    var extras = [], listeners = {}, nextId = 1, spinning = false, W = 0, H = 0, dpr = 1, raf = 0, colorCache = {};
     function emit(name) { (listeners[name] || []).forEach(function (fn) { try { fn(api.getState()); } catch (e) { } }); if (name === "change" && opts.onChange) opts.onChange(api.getState()); }
 
     /* WebGL */
@@ -360,7 +361,7 @@
       gl.uniform3f(L.lo, F.b.xmin - eps, F.b.ymin - eps, F.b.zmin - eps); gl.uniform3f(L.hi, F.b.xmax + eps, F.b.ymax + eps, F.b.zmax + eps);
       gl.uniform3fv(L.L, F.L); gl.uniform3fv(L.H, F.H); gl.uniform3fv(L.V, F.dir);
       [false, true].forEach(function (seeThrough) {
-        items.forEach(function (it) {
+        items.concat(extras).forEach(function (it) {
           if (it.hidden || !it.buf || !it.count || (it.opacity < 1) !== seeThrough) return;
           var c = color(it.color); gl.uniform4f(L.col, c[0], c[1], c[2], it.opacity); gl.uniform1f(L.mesh, it.mesh ? 1 : 0);
           if (seeThrough) { gl.enable(gl.BLEND); gl.depthMask(false); } else { gl.disable(gl.BLEND); gl.depthMask(true); }
@@ -382,9 +383,10 @@
             var txt = String(+v.toFixed(6)); ctx.fillText(txt, s[0] + (a === 2 ? -12 : 0), s[1] + (a === 2 ? 0 : 12));
           }
           var pe = o.slice(); pe[a] = hi + (hi - lo) * 0.06; var se = project(F, pe);
-          if (se) { ctx.save(); ctx.font = "italic 700 16px Georgia, serif"; ctx.fillStyle = themeVar("--s3-axis"); ctx.fillText(ax, se[0], se[1]); ctx.restore(); }
+          if (se) { ctx.save(); ctx.font = "italic 700 16px Georgia, serif"; ctx.fillStyle = themeVar("--s3-axis"); ctx.fillText((opts.axisNames && opts.axisNames[ax]) || ax, se[0], se[1]); ctx.restore(); }
         });
       }
+      if (opts.overlay) { try { opts.overlay(ctx, function (p) { return project(F, p); }, themeVar); } catch (e) { } }
     }
 
     /* surfaces */
@@ -569,7 +571,7 @@
     function setZoom(z) { cam.zoom = Math.max(0.3, Math.min(8, z)); request(); emitView(); }
     var viewT = 0; function emitView() { clearTimeout(viewT); viewT = setTimeout(function () { emit("view"); emit("change"); }, 300); }
     function home() { Object.assign(cam, HOME); request(); emitView(); }
-    tb("wrench", "Graph settings", openSettings);
+    if (opts.settingsButton !== false) tb("wrench", "Graph settings", openSettings);
     tb("plus", "Zoom in", function () { setZoom(cam.zoom * 1.25); });
     tb("minus", "Zoom out", function () { setZoom(cam.zoom / 1.25); });
     tb("home", "Back to the starting view", home);
@@ -645,6 +647,20 @@
         return api;
       },
       getSettings: function () { return Object.assign({}, settings); },
+      setSettings: function (s) { settings = Object.assign({}, settings, s || {}); buildLines(); schedule(true); return api; },
+      setCamera: function (c) { cam = Object.assign({}, HOME, c || {}); request(); return api; },
+      /* Shapes a page builds itself (no expression list): [{ geom: { pos, nor, uv, count }, color, opacity, mesh }].
+         Buffers are reused in order, so calling this every animation frame is fine. */
+      setExtras: function (list) {
+        list = list || [];
+        while (extras.length > list.length) { var old = extras.pop(); if (old.buf && gl) { gl.deleteBuffer(old.buf.p); gl.deleteBuffer(old.buf.n); gl.deleteBuffer(old.buf.uv); } }
+        list.forEach(function (e, i) {
+          var it = extras[i] || (extras[i] = {});
+          it.color = e.color || PALETTE[0]; it.opacity = e.opacity == null ? 1 : +e.opacity; it.mesh = !!e.mesh; it.hidden = !e.geom || !e.geom.count;
+          if (!it.hidden) upload(it, e.geom); else it.count = 0;
+        });
+        request(); return api;
+      },
       on: function (n, fn) { (listeners[n] = listeners[n] || []).push(fn); return api; },
       redraw: function () { colorCache = {}; request(); return api; },
       toPNG: function () {

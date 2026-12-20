@@ -10,6 +10,8 @@ html.gt-dark .s3{--s3-bg:#0a1d38;--s3-panel:#0d2748;--s3-gut:#0b2242;--s3-line:#
 .s3 button:focus-visible,.s3 input:focus-visible,.s3 select:focus-visible,.s3 canvas:focus-visible,.s3 math-field:focus-within{outline:3px solid var(--s3-focus);outline-offset:1px}
 .s3.s3-collapsed{grid-template-columns:0 minmax(0,1fr)}
 .s3-collapsed .s3-panel{visibility:hidden}
+.s3.s3-nolist{grid-template-columns:minmax(0,1fr)}
+.s3-nolist .s3-panel,.s3-nolist .s3-showlist,.s3-nolist .s3-collapsed .s3-showlist{display:none!important}
 .s3:fullscreen{height:100vh;width:100vw;border:0;border-radius:0}
 .s3.s3-full{position:fixed;inset:0;z-index:2147483000;height:100vh;height:100dvh;border:0;border-radius:0}
 html.s3-noscroll,html.s3-noscroll body{overflow:hidden}
@@ -86,4 +88,5 @@ html.s3-noscroll,html.s3-noscroll body{overflow:hidden}
   .s3-plot{order:1}
   .s3.s3-collapsed{grid-template-columns:minmax(0,1fr)}
   .s3-collapsed .s3-panel{display:none}
+  .s3.s3-nolist{grid-template-rows:minmax(340px,62vh)}
 }
