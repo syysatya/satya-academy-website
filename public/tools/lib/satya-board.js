@@ -90,6 +90,7 @@
     ellipse: '<ellipse cx="12" cy="12" rx="8" ry="6"/>',
     text: '<path d="M5 6V4h14v2"/><path d="M12 4v16M9 20h6"/>',
     laser: '<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',
+    gap: '<path d="M3 8h18M3 16h18M12 10v4M10 12l2 2 2-2"/>',
     ruler: '<rect x="2" y="8" width="20" height="8" rx="1" transform="rotate(-30 12 12)"/><path d="M7 9.5l1 1.7M10 7.8l1 1.7M13 6.1l1 1.7"/>',
     protractor: '<path d="M3 17a9 9 0 0 1 18 0z"/><path d="M12 17l5-6"/>',
     compass: '<circle cx="12" cy="4" r="1.6"/><path d="M11.2 5.4L6 20M12.8 5.4L18 20"/>'
@@ -106,7 +107,7 @@
     var pages = [{ strokes: [] }], paper = opts.paper || "grid";
     var tool = "pen", color = opts.color || COLORS[0][0], sizeIx = 1;
     var geo = {}, geoBtns = {}, geoDrag = null, CM = 40;
-    var LIVE = !!opts.live, readOnly = false, remoteLive = {}, lasers = {}, lastView = "", textBox = null;
+    var LIVE = !!opts.live, readOnly = false, remoteLive = {}, lasers = {}, lastView = "", textBox = null, cursors = {}, gapDrag = null;
     var undo = [], redo = [];
     var view = { s: 1, tx: 0, ty: 0, zoom: 1 }, fitted = false;
     var hover = null, penSeen = false, spaceDown = false, live = null, erasing = null, pan = null, touches = {};
@@ -131,7 +132,7 @@
     }
     var toolBtns = {};
     var TOOLS = [["pen", "Pen (P)"], ["hl", "Highlighter (H)"], ["eraser", "Eraser (E)"], ["line", "Straight line (L)"]];
-    if (LIVE) TOOLS = TOOLS.concat([["arrow", "Arrow (A)"], ["rect", "Rectangle (R)"], ["ellipse", "Circle or ellipse (O)"], ["text", "Text (T)"], ["laser", "Laser pointer (X)"]]);
+    if (LIVE) TOOLS = TOOLS.concat([["arrow", "Arrow (A)"], ["rect", "Rectangle (R)"], ["ellipse", "Circle or ellipse (O)"], ["text", "Text (T)"], ["laser", "Laser pointer (X)"], ["gap", "Insert space: drag down where you need room"]]);
     TOOLS.push(["select", "Select (S): click or drag a box; then move, resize or rotate"], ["lasso", "Lasso select (Q)"]);
     TOOLS.push(["hand", "Move the page (hold Space)"]);
     var GEO_ON = opts.geometry !== false && (LIVE || opts.geometry);
@@ -383,6 +384,18 @@
         ctx.setTransform(view.s * dpr, 0, 0, view.s * dpr, view.tx * dpr, (pageTop(rl.p) * view.s + view.ty) * dpr);
         ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); drawStroke(ctx, rl.st); ctx.restore();
       });
+      Object.keys(cursors).forEach(function (k) { // other people's pointers, with their name
+        var c = cursors[k]; if (now - c.t > 15000 || !pages[c.p]) return;
+        var sx = c.x * view.s + view.tx, sy = (pageTop(c.p) + c.y) * view.s + view.ty, col = c.teacher ? "#1f4fd1" : "#1a8a3a";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy + 17); ctx.lineTo(sx + 4.5, sy + 13); ctx.lineTo(sx + 11, sy + 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+        var nm = String(c.name || "").split(" ")[0]; if (nm) { ctx.font = "600 11px system-ui,sans-serif"; var tw = ctx.measureText(nm).width; ctx.fillRect(sx + 10, sy + 15, tw + 10, 17); ctx.fillStyle = "#fff"; ctx.fillText(nm, sx + 15, sy + 27); }
+      });
+      if (gapDrag) { // insert-space guide: the line and the room being made
+        var gy = (pageTop(gapDrag.p) + gapDrag.y) * view.s + view.ty;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "rgba(31,79,209,.12)"; ctx.fillRect(view.tx, gy, W * view.s, gapDrag.dy * view.s);
+        ctx.strokeStyle = "#1f4fd1"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(view.tx, gy); ctx.lineTo(view.tx + W * view.s, gy); ctx.stroke(); ctx.setLineDash([]);
+      }
       Object.keys(lasers).forEach(function (k) { // a glowing trail that fades out behind the pointer
         var T = lasers[k].filter(function (q) { return now - q.t < LASER_MS && pages[q.p]; });
         if (!T.length) { delete lasers[k]; return; }
@@ -617,6 +630,7 @@
       var ly = b.y - pageTop(p);
       if (readOnly || tool === "hand") return false;
       if (tool === "eraser") { erasing = { p: p, strokes: [], at: at }; eraseAt(b.x, ly, p); return true; }
+      if (tool === "gap") { gapDrag = { p: p, y: Math.max(0, ly), sy: at.y, dy: 0 }; request(); return true; }
       if (tool === "laser") { laserAt(p, b.x, ly); live = { laser: true, p: p, id: e.pointerId }; return true; }
       if (tool === "text") { openText(p, b.x, ly); return false; }
       var pr = e.pointerType === "pen" && e.pressure > 0 && e.pressure !== 0.5;
@@ -739,6 +753,8 @@
     });
     cv.addEventListener("pointermove", function (e) {
       var at = pos(e);
+      if (opts.onCursor && e.pointerType !== "touch") { var cb = toBoard(at.x, at.y), cp = pageAt(cb.y); if (cp >= 0) opts.onCursor({ pg: cp, x: r1(cb.x), y: r1(cb.y - pageTop(cp)) }); }
+      if (gapDrag) { gapDrag.dy = Math.max(0, (at.y - gapDrag.sy) / view.s); request(); return; }
       if (e.pointerType === "touch" && touches[e.pointerId]) {
         touches[e.pointerId] = at;
         var ids = Object.keys(touches);
@@ -757,8 +773,10 @@
       if (tool === "eraser" && e.pointerType !== "touch") { hover = at; request(); }
       // The laser shows only while pressing (pen touching or mouse button held), never on hover.
     });
-    cv.addEventListener("pointerleave", function () { if (hover) { hover = null; request(); } });
+    cv.addEventListener("pointerleave", function () { if (hover) { hover = null; request(); } if (opts.onCursor) opts.onCursor(null); });
     function up(e) {
+      if (gapDrag) { var g = gapDrag; gapDrag = null; if (e.pointerType === "touch") delete touches[e.pointerId]; request(); // a click without dragging makes a medium gap (on a PDF page: a blank page after it)
+        if (opts.onOp && !readOnly) opts.onOp({ t: "space", pg: g.p, y: r1(g.y), dy: Math.round(g.dy >= 10 ? Math.min(g.dy, H) : 250) }); return; }
       if (e.pointerType === "touch") { delete touches[e.pointerId]; if (pan && pan.pinch) { if (!Object.keys(touches).length) pan = null; return; } }
       if (pan) { pan = null; stage.classList.remove("sb-panning"); return; }
       if (geoDrag) { geoUp(); return; }
@@ -1027,6 +1045,18 @@
         if (op.st) { var st = unser(op.st); st._live = true; remoteLive[op.by] = { p: op.st.pg, st: st, id: op.st.id }; } else delete remoteLive[op.by];
         request(); return;
       } else if (op.t === "laser") { trail(op.by, op.pg, op.x, op.y); request(); return; }
+      else if (op.t === "cur") { if (op.x == null) delete cursors[op.by]; else cursors[op.by] = { p: op.pg, x: op.x, y: op.y, name: op.name, teacher: op.teacher, t: Date.now() }; request(); return; }
+      else if (op.t === "space") { // same move the server made: listed strokes go down, or to the new page after
+        if (op.ins) pages.splice(op.pg + 1, 0, { strokes: [] });
+        ensurePages(op.pages);
+        if (op.ids && op.ids.length && pages[op.pg]) {
+          var mv = {}; op.ids.forEach(function (id) { mv[id] = 1; });
+          var keep = [], go = [];
+          pages[op.pg].strokes.forEach(function (x) { if (mv[x.id]) { x.pts.forEach(function (q) { q[1] = Math.round((q[1] + op.off) * 10) / 10; }); (op.move ? go : keep).push(x); } else keep.push(x); });
+          pages[op.pg].strokes = keep; if (go.length) pages[op.pg + 1].strokes = pages[op.pg + 1].strokes.concat(go);
+        }
+        sel = null;
+      }
       clamp(); baseDirty = true; paint(); request();
     }
     function setReadOnly(on) {
@@ -1047,6 +1077,7 @@
     paint();
     return {
       load: load, remote: remote, setReadOnly: setReadOnly, getView: getView, setView: setView,
+      clearCursors: function () { cursors = {}; request(); },
       addImage: addImage, expectPages: expectPages, page: { w: W, h: H }, scrollToPage: scrollToPage, currentPage: function () { return currentPage(); },
       getData: getData, setData: setData, toImages: toImages,
       isEmpty: function () { return pages.every(function (p) { return !p.strokes.length; }); },

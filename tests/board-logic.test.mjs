@@ -107,3 +107,32 @@ test("sheet tabs are kept like PDF tabs", async () => {
   const t = cleanTabs([{ id: "s1", k: "sheet", title: "1.1 Change in Tandem", pg: 2, n: 4 }], 10);
   assert.equal(t[0].k, "sheet"); assert.equal(t[0].pg, 2); assert.equal(t[0].n, 4);
 });
+
+test("cursors: teacher's pointer to everyone, a student's only to teachers; teacher can turn them off", () => {
+  const meta = newMeta(), map = new Map();
+  assert.equal(send(meta, map, T, { t: "cur", pg: 0, x: 100, y: 200 }).out[0].to, "others");
+  const r = send(meta, map, S, { t: "cur", pg: 0, x: 100, y: 200 });
+  assert.equal(r.out[0].to, "teachers"); assert.equal(r.out[0].msg.name, "Asha");
+  assert.equal(send(meta, map, S, { t: "cur", pg: 9, x: 1, y: 1 }).out.length, 0, "page must exist");
+  assert.equal(send(meta, map, S, { t: "cursors", on: false }).out.length, 0, "students can't change it");
+  send(meta, map, T, { t: "cursors", on: false });
+  assert.equal(send(meta, map, S, { t: "cur", pg: 0, x: 1, y: 1 }).out.length, 0);
+});
+
+test("insert space: strokes below the line move down, or to a new page when they no longer fit", () => {
+  const meta = newMeta(), map = new Map();
+  send(meta, map, T, { t: "add", st: st("above01", { f: [10, 100, 0.5, 20, 120, 0.5] }) });
+  send(meta, map, T, { t: "add", st: st("below01", { f: [10, 500, 0.5, 20, 600, 0.5] }) });
+  let r = send(meta, map, T, { t: "space", pg: 0, y: 300, dy: 200 });
+  assert.deepEqual(r.out[0].msg.ids, ["below01"]); assert.equal(map.get("below01").f[1], 700); assert.equal(map.get("above01").f[1], 100);
+  r = send(meta, map, T, { t: "space", pg: 0, y: 300, dy: 900 }); // 1600 > page height: new page
+  assert.equal(meta.pages, 2); assert.equal(map.get("below01").pg, 1); assert.equal(map.get("below01").f[1], 430); assert.equal(r.out[0].msg.ins, true);
+});
+
+test("insert space on a PDF page adds a blank page inside the PDF tab", () => {
+  const meta = newMeta(), map = new Map();
+  meta.pages = 3; meta.tabs = [{ id: "b1", k: "board", title: "Board-1", pg: 0, n: 0 }, { id: "p1", k: "pdf", title: "PDF", pg: 1, n: 2 }];
+  map.set("img0001", { id: "img0001", n: 1, by: 1, pg: 1, k: "img", c: "#000000", s: 1, pr: 0, f: [0, 0, 0.5, 1000, 1414, 0.5], t: "boardimg/x" });
+  const r = send(meta, map, T, { t: "space", pg: 1, y: 500, dy: 100 });
+  assert.equal(meta.pages, 4); assert.equal(r.out[0].msg.ins, true); assert.equal(meta.tabs[1].n, 3); assert.equal(map.get("img0001").pg, 1);
+});

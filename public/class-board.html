@@ -26,7 +26,7 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .cb-toggle[aria-pressed="true"]{background:var(--btn);color:#fff;border-color:transparent}
 .cb-main{flex:1;min-height:0;display:flex}
 #board{flex:1;min-height:0;min-width:0}
-.cb-side{width:300px;flex:none;display:flex;flex-direction:column;gap:.5rem;padding:.5rem;border-left:1px solid var(--line);background:var(--surface);overflow:auto}
+.cb-side{width:var(--vidw,300px);flex:none;display:flex;flex-direction:column;gap:.5rem;padding:.5rem;border-left:1px solid var(--line);background:var(--surface);overflow:auto}
 .cb-side[hidden]{display:none}
 .av-tiles{display:grid;gap:.5rem}
 .av-tile{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#1d2433}
@@ -270,6 +270,9 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <button class="btn secondary small cb-toggle" type="button" id="avscreen" aria-pressed="false" title="Share your screen, a window or a tab">🖥️ Share screen</button>
     <label id="avgainwrap" title="Make your voice louder (up to 200%) or quieter (down to 50%) for everyone" style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:600">🔊 Mic volume
       <input type="range" id="avgain" min="50" max="200" step="10" value="100" style="width:130px" aria-label="Mic volume"><output id="avgainv" style="min-width:3.2em">100%</output></label>
+    <button class="btn secondary small cb-toggle" type="button" id="curbtn" aria-pressed="true" hidden title="Show the teacher's and students' pointers on the board">🖱️ Show cursors</button>
+    <label id="vidwwrap" title="Make the video panel wider or narrower" style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:600">🎞️ Video panel size
+      <input type="range" id="vidw" min="240" max="640" step="20" value="300" style="width:130px" aria-label="Video panel size"></label>
     <button class="btn secondary small" type="button" id="avleave" title="Leave video (the board stays open)">Leave video</button>
     <span id="recbadge" hidden title="Your voice is recorded while you speak, for class notes (audio only)" style="align-self:center;font-size:.8rem;font-weight:600;color:#c33">● Recording</span></div>
   <div class="cb-tabs" role="tablist">
@@ -297,7 +300,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
 const SID = Number(new URLSearchParams(location.search).get("c"));
 const SQ = (() => { const q = new URLSearchParams(location.search), o = new URLSearchParams(); // whose board (shared calendars); k = demo guest link
   if (Number(q.get("s"))) o.set("s", q.get("s")); if (q.get("k")) o.set("k", q.get("k")); if (Number(q.get("u"))) o.set("u", q.get("u")); const t = o.toString(); return t ? "?" + t : ""; })();
-const B = { info: null, board: null, ws: null, ready: false, buf: [], meta: null, locked: false, follow: false, tries: 0, pingT: 0, me: null };
+const B = { info: null, board: null, ws: null, ready: false, buf: [], meta: null, locked: false, follow: false, cursors: true, curShown: false, tries: 0, pingT: 0, me: null };
 function throttle(fn, ms) { let last = 0, timer = 0, args = null; return (...a) => { args = a; const now = Date.now(); if (now - last >= ms) { last = now; fn(...args); } else if (!timer) timer = setTimeout(() => { timer = 0; last = Date.now(); fn(...args); }, ms - (now - last)); }; }
 function sendMsg(m) { if (B.ws && B.ws.readyState === 1 && B.ready) B.ws.send(JSON.stringify(m)); }
 function note(text) { $("#note").hidden = !text; $("#note").textContent = text || ""; }
@@ -327,6 +330,8 @@ async function start() {
     pageAt: () => { const c = curTab(), end = c.pg + tabLen(c); return c.k === "board" && end < (B.pagesN || 1) ? end : null; }, // new page stays in this board
     onLive: throttle((d) => sendMsg({ t: "live", st: d ? d.st : null }), 80),
     onLaser: throttle((p) => sendMsg({ t: "laser", pg: p.pg, x: p.x, y: p.y }), 50),
+    // Live pointer: about 10 updates a second, and only while cursors are on (students' go only to the teacher).
+    onCursor: throttle((c) => { if (!B.cursors) return; if (c) { B.curShown = true; sendMsg({ t: "cur", pg: c.pg, x: c.x, y: c.y }); } else if (B.curShown) { B.curShown = false; sendMsg({ t: "cur", x: null }); } }, 100),
     onView: throttle((v) => { if (B.ready && TB.tab) { TB.views[TB.tab] = v; saveViews(); } if (teacher && B.follow) sendMsg({ t: "view", v }); }, 200),
   });
   B.board.setReadOnly(true); // until the board has loaded
@@ -533,7 +538,7 @@ function connect() {
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     switch (m.t) {
-      case "init": setEnd(m.endAt); TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; B.pagesN = m.pages; B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; break;
+      case "init": setEnd(m.endAt); TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; B.pagesN = m.pages; B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; B.cursors = m.cursors !== false; curBtn(); break;
       case "strokes": B.buf.push(...m.strokes); break;
       case "meet": meetState(m); break;
       case "ready":
@@ -559,6 +564,8 @@ function connect() {
         if (m.mic === false && AV.mic) { AV.mic = false; avToggles(); avAnnounce(); toast("The teacher muted your microphone. You can turn it back on."); }
         if (m.cam === false && AV.cam) { AV.cam = false; avToggles(); avAnnounce(); toast("The teacher turned off your camera. You can turn it back on."); }
         break;
+      case "cur": case "space": if (B.ready) B.board.remote(m); break;
+      case "cursors": B.cursors = !!m.on; if (!B.cursors) B.board.clearCursors(); curBtn(); break;
       case "follow": B.follow = m.on; applyAccess(); if (m.on && m.view && !B.me.teacher) B.board.setView(m.view); break;
       case "view": if (B.follow && !B.me.teacher) B.board.setView(m.v); break;
       case "people": $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${p.hand ? "✋ " : ""}${esc(p.name)}</span>`).join(""); drawPeople(m.people); break;
@@ -957,6 +964,14 @@ $("#back").addEventListener("click", (e) => {
   const s = B.info && B.info.session; if (!B.ready || !s || Date.now() < new Date(s.startAt).getTime()) return;
   e.preventDefault(); const go = $("#back").href; try { avLeave(); } catch (x) {} thankYou(() => { location.href = go; });
 });
+function curBtn() { const b = $("#curbtn"); if (!b) return; b.hidden = !(B.me && B.me.teacher); b.setAttribute("aria-pressed", String(B.cursors)); }
+$("#curbtn").onclick = () => sendMsg({ t: "cursors", on: !B.cursors });
+(() => { // video panel width, remembered on this device
+  const r = $("#vidw"), set = (v) => { document.documentElement.style.setProperty("--vidw", v + "px"); };
+  let v = 300; try { v = Number(localStorage.getItem("sa-vidw")) || 300; } catch (e) {}
+  r.value = String(v); set(v);
+  r.oninput = () => { set(r.value); try { localStorage.setItem("sa-vidw", r.value); } catch (e) {} window.dispatchEvent(new Event("resize")); };
+})();
 function beep(f) {
   if (!CH.sound) return;
   try { const c = CH.ac ||= new AudioContext(), o = c.createOscillator(), g = c.createGain();
@@ -1267,8 +1282,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   const ext = q("#extbtn"); if (ext) { const x = el("button", "btn", "⏱ Add 5 minutes to the class"); x.type = "button"; x.onclick = () => ext.click(); tc.appendChild(x); }
   q("#r-teach").onclick = () => openPop(tc, q("#r-teach"));
   // Settings.
-  const st = pop("p-set", "<h4>Settings</h4>"); ["avns", "soundbtn", "avleave"].forEach((id) => { const b = q("#" + id); if (b) { b.classList.add("btn"); st.appendChild(b); } });
-  { const gw = q("#avgainwrap"); if (gw) { gw.style.margin = ".4rem 0"; st.appendChild(gw); } }
+  const st = pop("p-set", "<h4>Settings</h4>"); ["avns", "curbtn", "soundbtn", "avleave"].forEach((id) => { const b = q("#" + id); if (b) { b.classList.add("btn"); st.appendChild(b); } });
+  ["#avgainwrap", "#vidwwrap"].forEach((x) => { const gw = q(x); if (gw) { gw.style.margin = ".4rem 0"; st.appendChild(gw); } });
   q("#soundbtn").textContent = "🔔 Notification sounds"; q("#avleave").textContent = "🎥 Leave video (stay on the board)";
   q("#r-set").onclick = () => openPop(st, q("#r-set"));
   // Google Meet backup: a small rail icon (under Settings) instead of big header buttons; its menu holds the lock and the link.
@@ -1299,12 +1314,12 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     shapes: I('<rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/><path d="M14 4h7M3 21l7-7"/>'), eraser: I('<path d="m7 21-4-4L14 6l7 7-8 8zM22 21H7"/>'),
     geo: I('<path d="M3 21 21 3M7 21l-4-4M11 17l-2-2M15 13l-2-2M19 9l-2-2"/>'), laser: I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
     undo: I('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>'), redo: I('<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h4"/>'),
-    page: I('<path d="M6 3h9l3 3v15H6z"/><path d="M12 10v6M9 13h6"/>') };
+    page: I('<path d="M6 3h9l3 3v15H6z"/><path d="M12 10v6M9 13h6"/>'), gap: I('<path d="M3 7h18M3 17h18M12 9v6M9.5 12.5 12 15l2.5-2.5"/>') };
   const tbx = el("div", "tbx"); tbx.setAttribute("role", "toolbar"); tbx.setAttribute("aria-label", "Drawing tools");
   const B1 = (k, tip, extra = "") => `<button type="button" data-k="${k}" class="${extra}">${ICON[k] || ""}<span class="tbx-tip">${tip}</span></button>`;
   tbx.innerHTML = B1("select", "Select · move · use the page underneath (V)") + B1("pen", "Pen (P)") + B1("hl", "Highlighter (H)")
     + `<button type="button" data-k="color" class="more"><span class="sw" id="tbxsw" style="background:#1f4fd1"></span><span class="tbx-tip">Colour &amp; size</span></button>`
-    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E)") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)")
+    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E)") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)")
     + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)");
   // Move the toolbox anywhere on the board (drag the grip) or shrink it to the current tool, so it never covers the
   // graph's equation list or a PDF. Position is remembered on this device.
@@ -1338,10 +1353,10 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     + [0, 1, 2].map((i) => `<button type="button" data-si="${i}" title="${["Thin", "Medium", "Thick"][i]}"><span style="width:${4 + i * 4}px;height:${4 + i * 4}px;border-radius:50%;background:#0c1d3a;display:block"></span></button>`).join("");
   popS.innerHTML = [["line", "／ Line"], ["arrow", "↗ Arrow"], ["rect", "▭ Box"], ["ellipse", "◯ Circle"]].map(([k, t]) => `<button type="button" data-shape="${k}">${t}</button>`).join("");
   popG.innerHTML = [["Ruler", "📏 Ruler"], ["Protractor", "📐 Protractor"], ["Compass", "🧭 Compass"]].map(([k, t]) => `<button type="button" data-geo="${k}">${t}</button>`).join("");
-  const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
+  const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", gap: "Insert space", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
   const native = (label) => { const bar = q("#board .sb-bar"); return bar && [...bar.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || b.title || "").startsWith(label)); };
   const onStage = () => !q("#stagewrap").hidden;
-  const BOARD_ONLY = ["text", "shapes", "geo", "laser", "redo", "page"];
+  const BOARD_ONLY = ["text", "shapes", "geo", "laser", "gap", "redo", "page"];
   let cur = "pen";
   const press = (k) => { cur = k; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k || (k in { line: 1, arrow: 1, rect: 1, ellipse: 1 } && b.dataset.k === "shapes")))); };
   const closePops = () => [popC, popS, popG].forEach((p) => (p.hidden = true));
