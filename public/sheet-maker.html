@@ -204,7 +204,9 @@ function interactivePrompt() {
 Notes = the guided notes and worked examples. Practice = the "your turn" / practice questions. (If the worksheet has only one part, write only that sheet.)
 
 Rules for each sheet:
-- First line "# <title>", then "## " section headings. Keep my question wording. Maths in LaTeX: $...$ inline, \\\\dfrac for fractions.
+- First line "# <title>", then an italic line "*<course> · <unit>*".
+- Notes sheet: start with an :::objectives block (2-3 "I can" bullets), then one :::wedo N block per worked example / notes section (N = 1, 2, 3...). Practice sheet: one :::yourturn N block per question, numbered as on the worksheet. Close every block with ::: on its own line. Put a graph and its lead-in sentence inside the block of the question that uses it.
+- Keep my question wording. Maths in LaTeX: $...$ inline, \\dfrac for fractions.
 - Every blank or answer becomes an answer box written inside the sentence, using the answer key:
   [[ans: 3/4 | 0.75]] = a NUMBER or algebra expression only (extra accepted forms after |; plain text like x^2+2x+1, not LaTeX)
   [[text: parabola | a parabola]] = a vocabulary word (list the likely spellings after |)
@@ -214,7 +216,7 @@ Rules for each sheet:
 - NEVER put an interval, coordinate pair or list like (2, 5) in [[ans: ]]; use [[check: ]] or [[pick: ]] with it as a choice.
 - Inside [[ ]] use plain text only (no LaTeX, no $). A choice must not end with ] or contain |. Write 2 ≤ x ≤ 9 rather than [2, 9].
 - Do not put a blank inside a table row; put the blank in the sentence under the table.
-- Every question must end with its blank(s). No [space ...] lines, no :::wedo / :::yourturn / :::answer blocks.
+- Every question must end with its blank(s). No [space ...] lines and no :::answer blocks (the answers live inside the blanks).
 - Wrong choices must be plausible (other intervals or letters from the same graph).
 - ${graphLines}
 - If you are unsure of an answer, use [[show: ...]] instead of guessing.
@@ -230,7 +232,7 @@ function splitSheets(raw) {
 // The same rules the server applies, plus the traps that would mark a right answer wrong.
 function lintSheet(raw) {
   const errors = [], warnings = [], sheets = splitSheets(raw), stats = [];
-  if (/^:::(wedo|yourturn|objectives)/m.test(raw) || /^title:/m.test(raw)) errors.push("This is the class-board format. Use the interactive prompt (Copy interactive prompt) and paste that answer.");
+  if ((/^title:/m.test(raw) || /\[space\s+\d+\]/.test(raw)) && !/\[\[(ans|text|pick|check|show)/.test(raw)) errors.push("This is the class-board format. Use the interactive prompt (Copy interactive prompt) and paste that answer.");
   sheets.forEach((sh, si) => {
     const name = sh.header ? sh.header.split("|")[0].trim() : "Sheet", re = /\[\[(ans|text|pick|check|show)\s*:\s*([\s\S]*?)\]\]/g;
     let m, n = 0, scored = 0;
@@ -253,6 +255,8 @@ function lintSheet(raw) {
     }
     if (!scored) errors.push(`${name}: no answer boxes. Every sheet needs at least one.`);
     if (/\[space\s+\d+\]/.test(sh.body)) warnings.push(`${name}: still has [space …] writing lines (they are ignored).`);
+    const opens = (sh.body.match(/^:::(?:wedo|yourturn|objectives|key|example|tip|warning)\b/gm) || []).length, closes = (sh.body.match(/^:::\s*$/gm) || []).length;
+    if (opens !== closes) errors.push(`${name}: ${opens} blocks opened (:::wedo, :::yourturn…) but ${closes} closed with a lone :::.`);
     const open = (sh.body.match(/\[\[/g) || []).length; if (open !== n) errors.push(`${name}: a [[ ]] blank is not closed properly (${open} opened, ${n} read).`);
     stats.push(`${name}: ${n} blank${n === 1 ? "" : "s"}`);
   });
@@ -278,7 +282,7 @@ function interactiveText(raw) {
     const [t = "", k = "", c = "", l = ""] = (sh.header || "").split("|").map((x) => x.trim());
     return `=== ${t || title || SM.pdfName || "Sheet"} | ${k || kind} | ${lesson ? course : c} | ${lesson || l} ===\n${sh.body}`;
   }).join("\n");
-  return withGraphs(out);
+  return out.replace(/\[graph\s+(\d{1,2})(\s+right)?\]/gi, (m, n) => (SM.graphs[+n - 1] ? `![](${SM.graphs[+n - 1].src})` : m));
 }
 async function saveInteractive() {
   const m = Q("#imsg"), raw = showLint(); if (!raw) return;
