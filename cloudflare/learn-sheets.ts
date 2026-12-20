@@ -185,6 +185,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
     if (p === "/api/teach/lsheets/bulk" && method === "POST") {
       const b = await readJson(request), raw = text(b.text, 2000000);
       const parts = raw.replace(/\r\n?/g, "\n").split(/^===\s*(.+?)\s*===\s*$/m); // [before, header1, body1, header2, body2, ...]
+      if (parts.length < 3 && /^\s*(title:|:::(objectives|wedo|yourturn))/im.test(raw)) return fail("This is a class-board file (the older format). To make the interactive version for students, use the Sheet maker, step 7, then Save to lesson.");
       if (parts.length < 3) return fail("Start each sheet with a line like: === 1.1 Change in Tandem | notes | AP Precalculus | 1.1 ===");
       const lessons = (await db.prepare("SELECT l.id, l.title, c.title AS course FROM lessons l JOIN courses c ON c.id = l.course_id").all<Row>()).results;
       const results: { title: string; status: string; message?: string }[] = [];

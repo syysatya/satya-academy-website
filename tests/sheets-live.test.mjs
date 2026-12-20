@@ -58,3 +58,9 @@ test("class notes open only in a live class; homework only when given and before
   assert.equal((await sheets(`/api/teach/lsheets/${notes.id}/assign`, T, { userIds: [2] })).status, 400); // only homework is given
   assert.equal((await sheets("/api/lsheet/" + notes.token, T)).status, 200); // the teacher is never gated
 });
+
+test("importing an old class-board file explains what to do", async () => {
+  const { T, sheets } = await setup();
+  const r = await sheets("/api/teach/lsheets/bulk", T, { text: "title: 1.1\ncourse: AP\n\n:::objectives\n- I can\n:::\n:::wedo 1\nQ\n:::" });
+  assert.equal(r.status, 400); assert.match((await r.json()).error || "", /Sheet maker, step 7/);
+});
