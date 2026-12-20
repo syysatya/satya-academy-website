@@ -67,16 +67,22 @@ async function author() {
   let cur = { id: 0, title: "", source: "" };
   try { await api("/api/teach/lsheets"); } catch (e) { return (app.innerHTML = `<div class="msg">${e.status === 401 ? 'Please <a href="/login">log in</a> as a teacher to make a sheet.' : esc(e.message)}</div>`); }
   if (+q.get("edit")) { try { cur = await api("/api/teach/lsheets/" + +q.get("edit")); } catch (e) { return (app.innerHTML = `<div class="msg">${esc(e.message)}</div>`); } }
-  app.innerHTML = `<div class="ed"><h2>Interactive lesson sheet</h2>
+  let idx = { courses: [] }; try { idx = await api("/api/teach/lesson-index"); } catch (e) { /* pickers stay empty */ }
+  const lessonRow = idx.courses.map((c) => c.lessons.map((l) => ({ ...l, courseId: c.id }))).flat().find((l) => l.id === cur.lessonId);
+  app.innerHTML = `<div class="ed"><p><a href="/my-sheets">← My sheets</a></p><h2>Interactive lesson sheet</h2>
    <p style="color:#6b7a90;font-size:.95rem">Write the sheet in the lesson format (<code>:::wedo</code>, <code>:::yourturn</code>, maths in <code>$…$</code>) and add blanks:
    <code>[[ans: 3/4 | 0.75]]</code> answer box (equal values match; <code>|</code> adds accepted answers) · <code>[[text: parabola]]</code> word answer ·
    <code>[[pick: even | odd* | neither]]</code> dropdown (* = right) · <code>[[show: word]]</code> click to reveal. Students never receive the answers.</p>
-   <input id="t" placeholder="Title, e.g. 1.1 Even and odd functions" value="${esc(cur.title)}"><textarea id="s" spellcheck="false" placeholder="Paste or write the sheet here"></textarea>
+   <input id="t" placeholder="Title, e.g. 1.1 Even and odd functions" value="${esc(cur.title)}">
+   <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem"><select id="k"><option value="notes">Class notes</option><option value="practice">Practice</option><option value="homework">Homework</option></select>
+   <select id="c"><option value="">Course (optional)</option>${idx.courses.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select><select id="l"><option value="">Lesson</option></select></div><textarea id="s" spellcheck="false" placeholder="Paste or write the sheet here"></textarea>
    <button id="save">Save and preview</button> <button id="sample" style="background:#e3e8f0;color:#0b2a55">Load example</button><p id="m"></p></div>`;
-  $("#s").value = cur.source;
+  $("#s").value = cur.source; $("#k").value = cur.kind || "notes";
+  const fillLessons = () => { const c = idx.courses.find((x) => String(x.id) === $("#c").value); $("#l").innerHTML = '<option value="">Lesson</option>' + (c ? c.lessons.map((l) => `<option value="${l.id}">${esc((l.unit ? l.unit + " · " : "") + l.title)}</option>`).join("") : ""); };
+  $("#c").onchange = fillLessons; if (lessonRow) { $("#c").value = String(lessonRow.courseId); fillLessons(); $("#l").value = String(lessonRow.id); }
   $("#sample").onclick = () => { $("#s").value = SAMPLE; if (!$("#t").value) $("#t").value = "Even and odd functions"; };
   $("#save").onclick = async () => {
-    try { const r = await api("/api/teach/lsheets", { id: cur.id, title: $("#t").value, source: $("#s").value }); location.href = "/learn-sheet?t=" + r.token; }
+    try { const r = await api("/api/teach/lsheets", { id: cur.id, title: $("#t").value, source: $("#s").value, kind: $("#k").value, lessonId: +$("#l").value || 0 }); location.href = "/learn-sheet?t=" + r.token; }
     catch (e) { $("#m").style.color = "#c0392b"; $("#m").textContent = e.message; }
   };
 }
@@ -97,17 +103,17 @@ async function open(token) {
     t.nodeValue.split(/(§§B\d+§§)/).forEach((part) => { const m = part.match(/^§§B(\d+)§§$/); if (!m) return part && frag.appendChild(document.createTextNode(part)); frag.appendChild(widget(token, d, kinds["b" + m[1]])); });
     t.parentNode.replaceChild(frag, t); });
   const bar = document.createElement("div"); bar.className = "top";
-  bar.innerHTML = `<b>${esc(d.title)}</b><span class="sc" id="sc"></span>`;
+  bar.innerHTML = `<span><b>${esc(d.title)}</b>${d.lesson ? ` · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a>` : ""}${d.owner ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a> · <a style="color:#bfe3ff" href="/my-sheets">My sheets</a>` : ""}</span><span class="sc" id="sc"></span>`;
   app.innerHTML = ""; app.append(bar, box);
-  showScore(d.score, d.owner);
+  showScore(d.score, d.owner, d.lessonScore, d.kind);
 }
-function showScore(s, owner) {
+function showScore(s, owner, lessonScore, kind) {
   const el = $("#sc"); if (!el) return;
   if (owner) { el.innerHTML = "Teacher view · answers shown in grey, only you can see them"; return; }
   el.className = "sc" + (s.total && s.solved === s.total && s.percent >= 80 ? " good" : "");
-  el.innerHTML = `Solved <b>${s.solved}</b> of <b>${s.total}</b> · first-try score <b>${s.percent}%</b> (aim for 80%)`;
+  el.innerHTML = `Solved <b>${s.solved}</b> of <b>${s.total}</b> · this sheet, first try <b>${s.percent}%</b>` +
+    (lessonScore && kind !== "homework" ? ` · lesson <b>${lessonScore.percent}%</b> (need 80%)${lessonScore.complete ? " ✓ complete" : ""}` : kind === "homework" ? " · homework is scored separately" : "");
 }
-
 function widget(token, d, b) {
   const wrap = document.createElement("span"); wrap.className = "bl";
   if (!b) return wrap;
@@ -118,7 +124,7 @@ function widget(token, d, b) {
   const check = async (value) => {
     if (!String(value).trim()) return tell("Type an answer first.");
     try { const r = await api(`/api/lsheet/${token}/check`, { blankId: b.id, value });
-      if (r.correct) { finish(r.answer); if (r.score) showScore(r.score, d.owner); } else { wrap.classList.remove("wrong"); void wrap.offsetWidth; wrap.classList.add("wrong"); tell(r.tries > 1 ? `Not yet. Try again (${r.tries} tries).` : "Not yet. Try again."); if (r.score) showScore(r.score, d.owner); } }
+      if (r.correct) { finish(r.answer); if (r.score) showScore(r.score, d.owner, r.lessonScore, d.kind); } else { wrap.classList.remove("wrong"); void wrap.offsetWidth; wrap.classList.add("wrong"); tell(r.tries > 1 ? `Not yet. Try again (${r.tries} tries).` : "Not yet. Try again."); if (r.score) showScore(r.score, d.owner, r.lessonScore, d.kind); } }
     catch (e) { tell(e.message); }
   };
   if (b.type === "show") {
