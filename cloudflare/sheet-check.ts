@@ -4,16 +4,17 @@
 //   [[ans: 3/4 | 0.75]]            answer box, checked by value (3/4, 0.75 and (6)/(8) all match); "|" separates extra accepted answers
 //   [[text: parabola | a parabola]] answer box, checked as words (ignores case and extra spaces)
 //   [[pick: even | odd* | neither]] dropdown; the * marks the right choice
+//   [[check: a* | b | c*]]         tick boxes; right only when exactly the * choices are ticked
 //   [[show: continuous]]            hidden word, revealed when the student clicks it (not scored)
 // The answers never leave the server for a student: studentMd() swaps each blank for a marker (§§B3§§).
 
-export type BlankType = "ans" | "text" | "pick" | "show";
-export interface Blank { id: string; type: BlankType; answers: string[]; options?: string[]; correctIndex?: number }
+export type BlankType = "ans" | "text" | "pick" | "check" | "show";
+export interface Blank { id: string; type: BlankType; answers: string[]; options?: string[]; correctIndex?: number; correctIndices?: number[] }
 
-const BLANK = /\[\[(ans|text|pick|show)\s*:\s*([\s\S]*?)\]\]/g;
+const BLANK = /\[\[(ans|text|pick|check|show)\s*:\s*([\s\S]*?)\]\]/g;
 const ANSWER_BLOCK = /^:::(?:answer|solution|hint)[^\n]*\n[\s\S]*?^:::\s*$/gim;
 
-export const SCORED: BlankType[] = ["ans", "text", "pick"];
+export const SCORED: BlankType[] = ["ans", "text", "pick", "check"];
 
 // Splits on "|" outside brackets, so |x| (absolute value) inside (...) or {...} survives.
 function splitBar(s: string): string[] {
@@ -34,6 +35,9 @@ export function parseSheet(source: string): { md: string; blanks: Blank[] } {
       const options = parts.map((p) => p.replace(/\*$/, "").trim());
       const idx = parts.findIndex((p) => p.endsWith("*"));
       blanks.push({ id, type, answers: idx >= 0 ? [options[idx]] : [], options, correctIndex: idx });
+    } else if (type === "check") {
+      const options = parts.map((p) => p.replace(/\*$/, "").trim()), correctIndices = parts.map((p, i) => (p.endsWith("*") ? i : -1)).filter((i) => i >= 0);
+      blanks.push({ id, type, answers: correctIndices.map((i) => options[i]), options, correctIndices });
     } else blanks.push({ id, type, answers: parts });
     return `§§B${blanks.length}§§`;
   });
@@ -42,13 +46,14 @@ export function parseSheet(source: string): { md: string; blanks: Blank[] } {
 
 // What a student may see: the sheet with blanks replaced by markers, and no :::answer blocks.
 export function studentMd(md: string): string { return md.replace(ANSWER_BLOCK, ""); }
-export function publicBlanks(blanks: Blank[]) { return blanks.map((b) => ({ id: b.id, type: b.type, ...(b.type === "pick" ? { options: b.options } : {}) })); }
+export function publicBlanks(blanks: Blank[]) { return blanks.map((b) => ({ id: b.id, type: b.type, ...(b.type === "pick" || b.type === "check" ? { options: b.options } : {}) })); }
 export function validateSheet(blanks: Blank[]): string | null {
   if (!blanks.length) return "Add at least one blank, for example [[ans: 3/4]].";
   if (blanks.length > 200) return "A sheet can have up to 200 blanks.";
   for (const b of blanks) {
+    if (b.type === "check" && ((b.options || []).length < 2 || !(b.correctIndices || []).length)) return `Blank ${b.id}: tick boxes need at least two choices and one or more marked with *.`;
     if (b.type === "pick" && ((b.options || []).length < 2 || (b.correctIndex ?? -1) < 0)) return `Blank ${b.id}: a dropdown needs at least two choices and one marked with *.`;
-    if (b.type !== "pick" && !b.answers.length) return `Blank ${b.id} has no answer.`;
+    if (b.type !== "pick" && b.type !== "check" && !b.answers.length) return `Blank ${b.id} has no answer.`;
   }
   return null;
 }
@@ -142,9 +147,13 @@ const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").r
 export function isCorrect(blank: Blank, value: string): boolean {
   const v = String(value ?? "").slice(0, 300);
   if (!v.trim()) return false;
+  if (blank.type === "check") { // the student sends the ticked choices' numbers, e.g. "0,2"
+    const got = [...new Set(v.split(",").map((x) => Number(x.trim())).filter((x) => Number.isInteger(x)))].sort((a, b) => a - b);
+    return got.length === (blank.correctIndices || []).length && got.every((x, i) => x === (blank.correctIndices || [])[i]);
+  }
   if (blank.type === "pick") return blank.options?.[blank.correctIndex ?? -1] === v;
   if (blank.type === "text") return blank.answers.some((a) => words(a) === words(v));
   if (blank.type === "ans") return blank.answers.some((a) => mathMatch(v, a));
   return false;
 }
-export const displayAnswer = (b: Blank) => (b.type === "pick" ? b.options![b.correctIndex!] : b.answers[0] || "");
+export const displayAnswer = (b: Blank) => (b.type === "check" ? b.answers.join(", ") : b.type === "pick" ? b.options![b.correctIndex!] : b.answers[0] || "");

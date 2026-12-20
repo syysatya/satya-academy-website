@@ -66,11 +66,26 @@ const toastMsg = (m, bad) => { const t = Q("#msg"); if (t) { t.textContent = m; 
     <div class="row"><label>Questions <input id="hwn" type="number" min="4" max="20" value="8" style="width:4.5rem"></label>
       <button class="btn small" type="button" data-hw="1" style="width:auto">📝 Homework sheet 1</button>
       <button class="btn small" type="button" data-hw="2" style="width:auto">📝 Homework sheet 2</button></div>
-    <p class="note">Sheet 1: same skills and level as the lesson. Sheet 2: different numbers and contexts, a little harder, with one challenge question.</p></section>`;
+    <p class="note">Sheet 1: same skills and level as the lesson. Sheet 2: different numbers and contexts, a little harder, with one challenge question.</p></section>
+  <section class="step" id="s7" hidden><h2><b>7</b>Interactive lesson sheet (answer boxes)</h2>
+    <p class="note">For the student portal: graphs stay as pictures, and each question gets an answer box, dropdown or tick boxes that are checked automatically. Uses the graphs you boxed in step 2.</p>
+    <div class="row"><button class="btn small" type="button" id="icopy" style="width:auto">📋 Copy interactive prompt</button><span class="note">Paste it into ChatGPT with the PDF attached, then paste the answer below.</span></div>
+    <textarea id="imd" rows="14" placeholder="Paste ChatGPT's interactive sheet here" style="margin-top:.5rem"></textarea>
+    <div class="row"><label>Title <input id="ititle" style="width:16rem"></label>
+      <label>Type <select id="ikind"><option value="notes">Class notes</option><option value="practice">Practice</option><option value="homework">Homework</option></select></label>
+      <label>Course <select id="icourse"><option value="">Course</option></select></label>
+      <label>Lesson <select id="ilesson"><option value="">Lesson</option></select></label>
+      <button class="btn small" type="button" id="isave" style="width:auto">💾 Save to lesson</button></div>
+    <p class="note" id="imsg" aria-live="polite"></p></section>`;
   Q("#pdf").onchange = openPdf;
   Q("#copy").onclick = () => { navigator.clipboard.writeText(Q("#prompt").value).then(() => toastMsg("Prompt copied. Paste it into ChatGPT with the PDF attached."), () => { Q("#prompt").select(); toastMsg("Press Ctrl+C to copy."); }); };
   ["hasSol", "course", "unit"].forEach((id) => Q("#" + id).addEventListener("input", writePrompt));
   Q("#prevbtn").onclick = preview;
+  Q("#icopy").onclick = () => navigator.clipboard.writeText(interactivePrompt()).then(() => toastMsg("Interactive prompt copied. Paste it into ChatGPT with the PDF attached."), () => toastMsg("Could not copy.", true));
+  let IDX = { courses: [] }; try { IDX = await api("/api/teach/lesson-index"); } catch (e) { /* pickers stay empty */ }
+  Q("#icourse").innerHTML += IDX.courses.map((c) => `<option value="${c.id}">${c.title.replace(/[<&]/g, "")}</option>`).join("");
+  Q("#icourse").onchange = () => { const c = IDX.courses.find((x) => String(x.id) === Q("#icourse").value); Q("#ilesson").innerHTML = '<option value="">Lesson</option>' + (c ? c.lessons.map((l) => `<option value="${l.id}">${String(l.title).replace(/[<&]/g, "")}</option>`).join("") : ""); };
+  Q("#isave").onclick = saveInteractive;
   Q("#save").onclick = save; Q("#dl").onclick = download; Q("#pdfdl").onclick = downloadPdf;
   document.querySelectorAll("[data-hw]").forEach((b) => b.onclick = () => hwPrompt(+b.dataset.hw));
 })();
@@ -95,7 +110,7 @@ async function openPdf(e) {
       Q("#pages").appendChild(wrap); SM.pages.push(cv); boxEvents(wrap, cv, i);
     }
     Q("#fname").value = SM.pdfName.replace(/[^\w.\- ]+/g, " ").trim().slice(0, 80) || "sheet";
-    ["#s2", "#s3", "#s4", "#s5", "#s6"].forEach((s) => ($(s).hidden = false));
+    ["#s2", "#s3", "#s4", "#s5", "#s6", "#s7"].forEach((s) => ($(s).hidden = false));
     drawGraphs(); writePrompt(); toastMsg(pdf.numPages > 20 ? "Only the first 20 pages are shown." : "Now box each graph (or skip if there are none).");
   } catch (err) { toastMsg(err.message || "Could not read that PDF.", true); }
 }
@@ -173,6 +188,39 @@ function sheetFile() {
   const text = Q("#md").value.trim(); if (!text) { toastMsg("Paste ChatGPT's answer first.", true); return null; }
   const name = (Q("#fname").value.trim().replace(/[^\w.\- ]+/g, " ").replace(/\.md$/i, "") || "sheet").slice(0, 100) + ".md";
   return new File([withGraphs(text) + "\n"], name, { type: "text/markdown" });
+}
+// Interactive lesson sheet: the prompt, and saving straight to a lesson (graphs travel as pictures and are stored as files by the server).
+function interactivePrompt() {
+  const g = SM.graphs, graphLines = g.length ? `The worksheet has ${g.length} graph${g.length > 1 ? "s" : ""}, numbered in reading order: ${g.map((x, i) => `Graph ${i + 1} is on page ${x.page}`).join("; ")}. Do not describe the graphs. Write [graph N] on its own line directly BEFORE the question that uses Graph N.` : "There are no graphs to place.";
+  return `Convert the attached worksheet into an interactive Satya Academy sheet. Reply with ONLY the sheet text in one code block.
+
+Rules:
+- Start with "# <worksheet title>". Use ## for sections. Keep my question wording exactly.
+- Maths in LaTeX: $...$ inline, \\dfrac for fractions.
+- Every blank in the worksheet becomes an answer box written inside the sentence, with the right answer from the answer key:
+  [[ans: 3/4 | 0.75]] = maths answer (separate extra accepted forms with |; write plain numbers or expressions like x^2+2x+1, not LaTeX)
+  [[text: parabola | a parabola]] = a word or short phrase
+  [[pick: increasing* | decreasing | constant]] = dropdown for a "choose one" (put * after the right choice)
+  [[check: f(0)=2* | f is even | the graph rises*]] = tick boxes for "select all that apply" (put * after every right choice)
+  [[show: continuous]] = a word hidden until the student clicks it (for vocabulary in guided notes)
+- Questions about a graph: keep the graph with [graph N] and put the answer boxes under it.
+- ${graphLines}
+- Work the answer key for every box; if you are unsure, leave a [[show: ...]] instead of guessing.
+- Optionally put a hint in a :::hint block and the full working in a :::solution block (students do not see them).
+- No extra commentary.
+Worksheet: ${SM.pdfName}`;
+}
+async function saveInteractive() {
+  const m = Q("#imsg"), lessonId = +Q("#ilesson").value || 0, title = Q("#ititle").value.trim(), raw = Q("#imd").value.replace(/^```\w*\s*$/gm, "").trim();
+  if (!raw) return (m.textContent = "Paste ChatGPT's interactive sheet first.");
+  if (!title) return (m.textContent = "Give the sheet a title.");
+  if (!lessonId) return (m.textContent = "Choose a course and lesson.");
+  const missing = [...raw.matchAll(/\[graph\s+(\d{1,2})/gi)].map((x) => +x[1]).filter((n) => !SM.graphs[n - 1]);
+  if (missing.length) return (m.textContent = `The text asks for Graph ${missing.join(", ")}, which you haven't boxed in step 2.`);
+  m.textContent = "Saving…";
+  try { const r = await api("/api/teach/lsheets", { json: { title, source: withGraphs(raw), kind: Q("#ikind").value, lessonId } });
+    m.innerHTML = `${r.updated ? "Updated" : "Saved"} ✓ <a href="/learn-sheet?t=${r.token}" target="_blank" rel="noopener">Open the sheet</a> (you see the answers in grey) · <a href="/my-sheets" target="_blank" rel="noopener">My sheets</a>`; }
+  catch (e) { m.textContent = e.message; }
 }
 async function save() {
   const f = sheetFile(); if (!f) return;

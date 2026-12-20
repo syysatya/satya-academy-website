@@ -29,6 +29,7 @@ math-field:focus-within{border-color:#2d6cdf;outline:none}
 .bl button{font:600 .8rem Figtree,sans-serif;border:0;border-radius:999px;padding:.2rem .65rem;background:var(--navy);color:#fff;cursor:pointer}
 .bl .rv{background:#e3e8f0;color:var(--navy);border:1px dashed #6b7a90}
 .bl.wrong math-field,.bl.wrong input,.bl.wrong select{border-color:var(--bad);animation:sh .25s}
+.bl .ck{display:inline-flex;gap:4px;align-items:center;margin-right:.5rem}
 .bl .hint{font-size:.8rem;color:var(--bad)}
 .bl.ok .done{display:inline-flex;gap:.3rem;align-items:center;background:#e1f6ea;color:var(--ok);font-weight:700;border-radius:8px;padding:2px 10px;border:2px solid #7fd3a3}
 .key{font-size:.8rem;color:#9aa3b2;background:#f3f4f6;border-radius:6px;padding:1px 8px;margin-left:.3rem}
@@ -72,7 +73,7 @@ async function author() {
   app.innerHTML = `<div class="ed"><p><a href="/my-sheets">← My sheets</a></p><h2>Interactive lesson sheet</h2>
    <p style="color:#6b7a90;font-size:.95rem">Write the sheet in the lesson format (<code>:::wedo</code>, <code>:::yourturn</code>, maths in <code>$…$</code>) and add blanks:
    <code>[[ans: 3/4 | 0.75]]</code> answer box (equal values match; <code>|</code> adds accepted answers) · <code>[[text: parabola]]</code> word answer ·
-   <code>[[pick: even | odd* | neither]]</code> dropdown (* = right) · <code>[[show: word]]</code> click to reveal. Students never receive the answers.</p>
+   <code>[[pick: even | odd* | neither]]</code> dropdown (* = right) · <code>[[check: a* | b | c*]]</code> tick boxes · <code>[[show: word]]</code> click to reveal. Students never receive the answers.</p>
    <input id="t" placeholder="Title, e.g. 1.1 Even and odd functions" value="${esc(cur.title)}">
    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem"><select id="k"><option value="notes">Class notes</option><option value="practice">Practice</option><option value="homework">Homework</option></select>
    <select id="c"><option value="">Course (optional)</option>${idx.courses.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select><select id="l"><option value="">Lesson</option></select></div><textarea id="s" spellcheck="false" placeholder="Paste or write the sheet here"></textarea>
@@ -122,7 +123,7 @@ function widget(token, d, b) {
   if (d.done[b.id] != null && b.type !== "show") return finish(d.done[b.id]), wrap;
   const tell = (txt) => { let h = wrap.querySelector(".hint"); if (!h) { h = document.createElement("span"); h.className = "hint"; wrap.append(h); } h.textContent = txt; };
   const check = async (value) => {
-    if (!String(value).trim()) return tell("Type an answer first.");
+    if (!String(value).trim()) return tell(b.type === "check" ? "Tick at least one box first." : "Type an answer first.");
     try { const r = await api(`/api/lsheet/${token}/check`, { blankId: b.id, value });
       if (r.correct) { finish(r.answer); if (r.score) showScore(r.score, d.owner, r.lessonScore, d.kind); } else { wrap.classList.remove("wrong"); void wrap.offsetWidth; wrap.classList.add("wrong"); tell(r.tries > 1 ? `Not yet. Try again (${r.tries} tries).` : "Not yet. Try again."); if (r.score) showScore(r.score, d.owner, r.lessonScore, d.kind); } }
     catch (e) { tell(e.message); }
@@ -133,6 +134,9 @@ function widget(token, d, b) {
   } else if (b.type === "pick") {
     wrap.innerHTML = `<select><option value="">Choose…</option>${b.options.map((o) => `<option>${esc(o)}</option>`).join("")}</select>${key}`;
     wrap.firstChild.onchange = (e) => e.target.value && check(e.target.value);
+  } else if (b.type === "check") {
+    wrap.innerHTML = b.options.map((o, i) => `<label class="ck"><input type="checkbox" value="${i}"> ${esc(o)}</label>`).join(" ") + `<button type="button">Check</button>${key}`;
+    wrap.querySelector("button").onclick = () => check([...wrap.querySelectorAll("input:checked")].map((x) => x.value).join(",") || "");
   } else if (b.type === "ans" && window.customElements && customElements.get("math-field")) {
     wrap.innerHTML = `<math-field></math-field><button type="button">Check</button>${key}`;
     const mf = wrap.firstChild, go = () => check(mf.getValue("ascii-math"));
