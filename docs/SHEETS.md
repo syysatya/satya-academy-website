@@ -96,3 +96,11 @@ Each interactive sheet has a **type** (Class notes, Practice, Homework) and can 
 
 Importing the same title, type and lesson again updates that sheet. **Completion:** a lesson is complete when every class-notes and practice blank is answered and at least 80% were right the first time (homework is scored separately). That marks the lesson done (`lesson_progress`).
 **Locking:** once any lesson of a course has class-notes or practice sheets, each lesson opens only when the one before is complete. Lessons with no quiz and no sheets never hold a student up. A student who finished under 80% can press "Try again" on the lesson; a teacher can open a lesson for one student on `/my-sheets` (table `lesson_unlocks`). Admins and teacher previews are never locked.
+
+### Live class, homework, graphs and tick boxes (migration 0066)
+
+- **Live class:** notes and practice sheets on a lesson open for a student only while a teacher has the class live (`/my-sheets` → "Live class", table `sheet_live`, closes after 4 hours or on "End class"). Teachers and admin are never gated. Sheets not attached to a lesson stay open to anyone with the link.
+- **Homework:** a homework sheet on a lesson opens when the teacher gives it (`/my-sheets` → "Give homework", table `sheet_assignments`) and closes after its due date (end of that day, India time). Not-given homework is hidden on the lesson page.
+- **Tick boxes:** `[[check: a* | b | c*]]` is right only when exactly the starred choices are ticked.
+- **Graphs:** in `/sheet-maker` step 7 the graphs you boxed travel as pictures; the server saves each `![](data:image/...)` as a file (`/api/images/<id>`), so sheet text stays small. Up to 40 pictures of 4 MB per sheet.
+- **Save to lesson:** `/sheet-maker` step 7 pastes ChatGPT's interactive sheet and saves it straight to a course lesson.
