@@ -104,3 +104,7 @@ Importing the same title, type and lesson again updates that sheet. **Completion
 - **Tick boxes:** `[[check: a* | b | c*]]` is right only when exactly the starred choices are ticked.
 - **Graphs:** in `/sheet-maker` step 7 the graphs you boxed travel as pictures; the server saves each `![](data:image/...)` as a file (`/api/images/<id>`), so sheet text stays small. Up to 40 pictures of 4 MB per sheet.
 - **Save to lesson:** `/sheet-maker` step 7 pastes ChatGPT's interactive sheet and saves it straight to a course lesson.
+
+### Sheet maker step 7 (interactive sheets)
+
+The interactive prompt asks ChatGPT for two sheets (`=== Title Notes | notes | Course | Lesson ===` and `... Practice | practice ...`) using blanks that check reliably: `[[pick: ]]` for one right choice, `[[check: ]]` for intervals, zeros and "select all", `[[ans: ]]` only for numbers and algebra. **Check sheet** reports mistakes before saving (intervals in `[[ans: ]]`, a choice with no `*`, blanks inside table rows, graphs not boxed, class-board format pasted). **Save to lesson** saves every sheet through the bulk import (graphs become files), and **Download .md** gives the same text as a file for `/my-sheets`.
