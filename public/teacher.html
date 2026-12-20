@@ -55,6 +55,7 @@ const ADMIN_TABS = [
   { id: "reviews", icon: "⭐", label: "Reviews", group: "Communication", note: "Parent feedback and homepage reviews" },
   { id: "plans", icon: "🧭", label: "Student learning progress", group: "Quality control", note: "Student LPs, timelines, teachers' delete requests" },
   { id: "classai", icon: "🎙️", label: "Class AI", group: "Quality control", note: "Recorded classes: AI summaries, talk time, possible violations" },
+  { id: "live", icon: "🔴", label: "Live classes", group: "Quality control", note: "Classes happening now: started, teacher and students joined (without joining)" },
   { id: "bugs", icon: "🐞", label: "Bug tracker", group: "Quality control", note: "Reported problems, status, after-class feedback" },
   { id: "health", icon: "🩺", label: "System health", group: "System", note: "Site speed, database and storage use vs free limits" },
 ];
@@ -120,6 +121,7 @@ async function render() {
   else if (tab === "reports") await viewReports();
   else if (tab === "news") await viewAnnouncements();
   else if (tab === "health") await viewHealth();
+  else if (tab === "live") await viewLive();
   else if (tab === "bugs") await viewBugs();
   else await viewMarking();
 }

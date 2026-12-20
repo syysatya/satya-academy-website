@@ -1,7 +1,7 @@
 // AI class analysis (step 2). Runs with the 5-minute timer, a few pieces at a time, so the free Workers AI daily
 // allowance is shared out: when it runs out, the rest simply waits for the next day.
 //   1. Transcribe new class_audio pieces (Whisper).
-//   2. When a class has gone quiet (nothing new for 45 minutes), join its pieces in time order into one transcript with
+//   2. When a class is over (5 minutes after its end time, with nothing new for 5 minutes; or quiet for 45 minutes), join its pieces in time order into one transcript with
 //      speaker names, count talk time, and ask the language model for the analysis -> class_analysis (status 'pending').
 // Parents see the summary only after the teacher approves it; possible violations are for the admin to review first.
 import type { Env } from "./worker";
@@ -56,10 +56,17 @@ Reply with JSON only, no other text, with these keys:
 
 export async function analyseClasses(env: Env): Promise<number> {
   if (!env.AI) return 0;
-  // A class is ready when it has pieces, none still waiting, and nothing new for 45 minutes.
+  // A class is ready when it has pieces, none still waiting, and either it ended 5+ minutes ago with nothing new for
+  // 5 minutes (so the AI glimpse is ready soon after class), or nothing new for 45 minutes (a class that ran long).
+  // If today's free AI allowance runs out, the rest simply waits for a later run, so nothing is lost.
   const ready = await env.DB.prepare(`SELECT a.session_id FROM class_audio a LEFT JOIN class_analysis x ON x.session_id = a.session_id
-    WHERE x.session_id IS NULL GROUP BY a.session_id
-    HAVING SUM(a.status = 'new') = 0 AND SUM(a.status = 'done') > 0 AND MAX(a.created_at) < datetime('now', '-45 minutes') LIMIT 1`).first<{ session_id: number }>();
+    LEFT JOIN class_sessions s ON s.id = a.session_id
+    WHERE x.session_id IS NULL AND a.id > (SELECT COALESCE(MAX(id), 0) - 800 FROM class_audio) -- recent pieces only: reads stay small as the table grows
+    GROUP BY a.session_id
+    HAVING SUM(a.status = 'new') = 0 AND SUM(a.status = 'done') > 0
+      AND (MAX(a.created_at) < datetime('now', '-45 minutes')
+        OR (MAX(a.created_at) < datetime('now', '-5 minutes') AND MAX(s.end_at) < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-5 minutes')))
+    ORDER BY MAX(a.created_at) LIMIT 1`).first<{ session_id: number }>();
   if (!ready) return 0;
   const sid = ready.session_id;
   const { results } = await env.DB.prepare(`SELECT speaker, speaker_name, started_at, duration_ms, transcript FROM class_audio
