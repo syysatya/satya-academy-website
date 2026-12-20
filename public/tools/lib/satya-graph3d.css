@@ -1,0 +1,89 @@
+/* Satya Graph 3D: the 3D graph and its expression list. Same look as Satya Graph (satya-graph.css). Every class starts with "s3-". */
+.s3{--s3-bg:#ffffff;--s3-panel:#f6f8fc;--s3-gut:#eef2f8;--s3-line:#d3deee;--s3-ink:#0c1d3a;--s3-soft:#4a5d7a;--s3-err:#c62828;--s3-focus:#e8531d;--s3-royal:#0f47a1;
+  --s3-axis:#3b4a66;--s3-label:#4a5d7a;--s3-box:rgba(59,74,102,.32);--s3-grid:rgba(59,74,102,.14);
+  position:relative;display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);height:100%;min-height:380px;border:1px solid var(--s3-line);border-radius:16px;overflow:hidden;background:var(--s3-bg);color:var(--s3-ink);font:400 15px/1.4 Figtree,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){.s3{--s3-bg:#0a1d38;--s3-panel:#0d2748;--s3-gut:#0b2242;--s3-line:#1d3a63;--s3-ink:#eaf1fb;--s3-soft:#9db4d6;--s3-err:#ff8a80;--s3-royal:#7fb0ff;--s3-axis:#9db4d6;--s3-label:#9db4d6;--s3-box:rgba(157,180,214,.34);--s3-grid:rgba(157,180,214,.14)}}
+html.gt-light .s3{--s3-bg:#ffffff;--s3-panel:#f6f8fc;--s3-gut:#eef2f8;--s3-line:#d3deee;--s3-ink:#0c1d3a;--s3-soft:#4a5d7a;--s3-err:#c62828;--s3-royal:#0f47a1;--s3-axis:#3b4a66;--s3-label:#4a5d7a;--s3-box:rgba(59,74,102,.32);--s3-grid:rgba(59,74,102,.14)}
+html.gt-dark .s3{--s3-bg:#0a1d38;--s3-panel:#0d2748;--s3-gut:#0b2242;--s3-line:#1d3a63;--s3-ink:#eaf1fb;--s3-soft:#9db4d6;--s3-err:#ff8a80;--s3-royal:#7fb0ff;--s3-axis:#9db4d6;--s3-label:#9db4d6;--s3-box:rgba(157,180,214,.34);--s3-grid:rgba(157,180,214,.14)}
+.s3 *{box-sizing:border-box;min-width:0}
+.s3 button{font-family:inherit}
+.s3 button:focus-visible,.s3 input:focus-visible,.s3 select:focus-visible,.s3 canvas:focus-visible,.s3 math-field:focus-within{outline:3px solid var(--s3-focus);outline-offset:1px}
+.s3.s3-collapsed{grid-template-columns:0 minmax(0,1fr)}
+.s3-collapsed .s3-panel{visibility:hidden}
+.s3:fullscreen{height:100vh;width:100vw;border:0;border-radius:0}
+.s3.s3-full{position:fixed;inset:0;z-index:2147483000;height:100vh;height:100dvh;border:0;border-radius:0}
+html.s3-noscroll,html.s3-noscroll body{overflow:hidden}
+
+.s3-panel{display:flex;flex-direction:column;background:var(--s3-bg);border-right:1px solid var(--s3-line);min-height:0;overflow:auto}
+.s3-head{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--s3-line);position:sticky;top:0;background:var(--s3-panel);z-index:3;min-height:52px}
+.s3-sp{flex:1}
+.s3-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:10px;border:1px solid var(--s3-line);background:var(--s3-bg);color:var(--s3-ink);font:600 14px/1.2 Figtree,system-ui,sans-serif;cursor:pointer}
+.s3-btn:hover{border-color:var(--s3-focus)}
+.s3-btn.s3-primary{background:var(--s3-royal);border-color:var(--s3-royal);color:#fff}
+.s3-btn.s3-small{display:flex;min-height:30px;padding:4px 10px;font-size:13px;margin-top:6px}
+.s3-ib{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--s3-ink);cursor:pointer;padding:0;flex:none}
+.s3-ib:hover{background:var(--s3-gut)}
+.s3-ib.s3-on{background:var(--s3-royal);color:#fff}
+.s3-row{display:grid;grid-template-columns:44px minmax(0,1fr) 34px;border-bottom:1px solid var(--s3-line)}
+.s3-row:focus-within{box-shadow:inset 3px 0 0 var(--s3-focus)}
+.s3-gut{position:relative;display:flex;justify-content:center;align-items:flex-start;background:var(--s3-gut);padding-top:12px}
+.s3-idx{position:absolute;top:2px;left:4px;font-size:10px;color:var(--s3-soft);line-height:1}
+.s3-dot{width:24px;height:24px;border-radius:50%;border:3px solid var(--c);background:var(--c);cursor:pointer;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}
+.s3-dot.s3-off{background:transparent}
+.s3-main{padding:8px 8px 8px 10px}
+.s3-in{width:100%;min-height:36px;border:0;background:transparent;color:var(--s3-ink);font:500 17px/1.3 Figtree,system-ui,sans-serif;padding:4px 2px}
+.s3-in:focus{outline:none}
+.s3-mf{display:block;width:100%;min-height:36px;font-size:19px;border:0;background:transparent;color:var(--s3-ink);--caret-color:var(--s3-focus);--selection-background-color:rgba(232,83,29,.18);padding:2px}
+.s3-mf::part(menu-toggle){display:none}
+.s3-mf::part(virtual-keyboard-toggle){color:var(--s3-soft)}
+.s3-info{font-size:12.5px;color:var(--s3-soft);min-height:0}
+.s3-err{font-size:13.5px;color:var(--s3-err)}
+.s3-err:empty,.s3-info:empty{display:none}
+.s3-slide{display:flex;align-items:center;gap:6px}
+.s3-slide:empty{display:none}
+.s3-slide input[type=range]{flex:1;accent-color:var(--s3-royal)}
+.s3-lim{width:56px;min-height:30px;border:1px solid var(--s3-line);border-radius:8px;background:var(--s3-bg);color:var(--s3-ink);font:500 13px Figtree,system-ui,sans-serif;padding:2px 4px;text-align:center}
+.s3-play{width:32px;height:32px;font-size:12px;border-color:var(--s3-line)}
+.s3-x{border:0;background:transparent;color:var(--s3-soft);font-size:22px;line-height:1;cursor:pointer;padding:8px 0;align-self:start}
+.s3-x:hover{color:var(--s3-err)}
+
+.s3-plot{position:relative;min-height:340px;overflow:hidden}
+.s3-plot canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.s3-plot canvas:active{cursor:grabbing}
+.s3-plot .s3-ov{pointer-events:none}
+.s3-tools{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.s3-tools .s3-ib,.s3-showlist{width:40px;height:40px;border-color:var(--s3-line);background:var(--s3-bg)}
+.s3-tools .s3-ib:hover{border-color:var(--s3-focus)}
+.s3-tools .s3-ib.s3-on{background:var(--s3-royal);border-color:var(--s3-royal);color:#fff}
+.s3-showlist{position:absolute;top:10px;left:10px;z-index:2;display:none}
+.s3-collapsed .s3-showlist{display:inline-flex}
+.s3-tip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:92%;padding:6px 12px;border-radius:999px;background:var(--s3-panel);border:1px solid var(--s3-line);color:var(--s3-soft);font-size:13px;text-align:center;pointer-events:none}
+.s3-tip[hidden]{display:none}
+.s3-nogl{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--s3-soft)}
+
+.s3-menu,.s3-set{position:absolute;z-index:5;background:var(--s3-bg);border:1px solid var(--s3-line);border-radius:14px;box-shadow:0 12px 32px rgba(6,21,43,.22);padding:12px;display:grid;gap:10px}
+.s3-menu{width:240px}
+.s3-menu[hidden],.s3-set[hidden]{display:none}
+.s3-sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.s3-swb{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.s3-swb.s3-on{box-shadow:0 0 0 2px var(--s3-bg),0 0 0 4px var(--s3-ink)}
+.s3-mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;color:var(--s3-ink)}
+.s3-mrow input[type=range]{flex:1;max-width:120px;accent-color:var(--s3-royal)}
+.s3-mrow select{min-height:34px;border:1px solid var(--s3-line);border-radius:8px;background:var(--s3-bg);color:var(--s3-ink);font:500 14px Figtree,system-ui,sans-serif;padding:2px 6px}
+.s3-check{justify-content:flex-start;font-weight:500}
+.s3-check input{width:18px;height:18px;accent-color:var(--s3-royal)}
+.s3-set{top:10px;right:58px;width:min(300px,calc(100% - 70px));max-height:calc(100% - 20px);overflow:auto}
+.s3-set-h{margin:0;font-weight:700}
+.s3-range{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.s3-range label{display:grid;gap:2px;font-size:12.5px;color:var(--s3-soft);font-weight:600}
+.s3-range input{min-height:34px;border:1px solid var(--s3-line);border-radius:8px;background:var(--s3-bg);color:var(--s3-ink);font:500 14px Figtree,system-ui,sans-serif;padding:2px 6px;width:100%}
+.s3-set-err{margin:0;color:var(--s3-err);font-size:13px}
+.s3-set-err:empty{display:none}
+
+@media(max-width:760px){
+  .s3{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(340px,62vh) auto;height:auto}
+  .s3-panel{order:2;border-right:0;border-top:1px solid var(--s3-line);max-height:none}
+  .s3-plot{order:1}
+  .s3.s3-collapsed{grid-template-columns:minmax(0,1fr)}
+  .s3-collapsed .s3-panel{display:none}
+}

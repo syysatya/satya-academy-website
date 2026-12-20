@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Graphing Calculator | Satya Academy</title>
+<meta name="description" content="Free online 3D graphing calculator from Satya Academy. Graph surfaces z = f(x, y), implicit surfaces such as spheres, and cylindrical and spherical coordinates. Turn, zoom and move the graph, add sliders and share a link.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
+<link rel="stylesheet" href="/tools/lib/satya-graph3d.css">
+<script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add("embed")
+// Graph look chosen in the class board (Settings → Graph): light or dark; otherwise the device setting.
+function gtApply(){var t="";try{t=localStorage.getItem("sa-graph-theme")||""}catch(e){}var h=document.documentElement;h.classList.toggle("gt-light",t==="light");h.classList.toggle("gt-dark",t==="dark");if(window.graph3d&&graph3d.redraw)graph3d.redraw()}gtApply();addEventListener("storage",function(e){if(e.key==="sa-graph-theme")gtApply()});</script>
+<style>
+:root{color-scheme:light;--bg:#f3f6fb;--ink:#0c1d3a;--soft:#4a5d7a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#06152b;--ink:#eaf1fb;--soft:#9db4d6}}
+html.gt-light{color-scheme:light;--bg:#f3f6fb;--ink:#0c1d3a;--soft:#4a5d7a}html.gt-dark{color-scheme:dark;--bg:#06152b;--ink:#eaf1fb;--soft:#9db4d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(14px,2vw,24px) max(4vw,16px) 20px}
+.head h1{font-family:"Bricolage Grotesque",Georgia,sans-serif;font-size:clamp(2rem,4.5vw,3rem);font-weight:800;line-height:1.1;letter-spacing:-.01em;margin:0}
+.head p{color:var(--soft);max-width:72ch;margin:8px 0 16px}
+#graph{height:clamp(480px,76vh,860px)}
+@media(max-width:760px){#graph{height:auto}}
+.msg{min-height:1.4em;margin:8px 2px 0;color:var(--soft);font-size:14px}
+.gbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.gsp{flex:1}
+.gex{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--soft);font-size:15px}
+.gex select,.gbtn{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--sa-line);background:var(--sa-surface);color:var(--ink);font:600 15px/1.2 Figtree,system-ui,sans-serif;cursor:pointer}
+.gex select{max-width:70vw}
+.gbtn:hover,.gex select:hover{border-color:#e8531d}
+.sa-learn table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+.sa-learn td{padding:6px 8px;border-bottom:1px solid var(--sa-line);vertical-align:top}
+.sa-learn td:first-child{white-space:nowrap;font-weight:600}
+</style>
+</head>
+<body>
+<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
+<p class="sa-crumb"><a href="/tools/">Math Tools</a><span aria-hidden="true">›</span><a href="/tools/functions/">Functions &amp; Precalculus</a><span aria-hidden="true">›</span>3D Graphing Calculator</p>
+<main class="wrap">
+  <header class="head">
+    <h1>3D Graphing Calculator</h1>
+    <p>Graph surfaces in space: z = f(x, y), any equation in x, y and z, and cylindrical and spherical coordinates. Drag to turn the graph, zoom in and out, and add sliders to watch a surface change.</p>
+  </header>
+  <div class="gbar">
+    <label class="gex">Examples<select id="examples" aria-label="Load an example"><option value="">Choose an example…</option></select></label>
+    <span class="gsp"></span>
+    <button type="button" class="gbtn" id="share">Share link</button>
+    <button type="button" class="gbtn" id="image">Save image</button>
+  </div>
+  <div id="graph"></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</main>
+
+<section class="sa-learn" aria-label="How to use and what you can type">
+  <div>
+    <h2>How to use this tool</h2>
+    <ol>
+      <li>Type in the list on the left (below the graph on a phone). Each line is drawn in its own colour. Press <b>Enter</b> for a new line, or use <b>+ Add</b>.</li>
+      <li><b>Drag</b> the graph to turn it. <b>Scroll</b>, pinch, or use <b>+</b> and <b>−</b> to zoom. To move the graph sideways, drag with the right mouse button, hold <b>Shift</b> while you drag, or use two fingers on a touch screen. ⌂ goes back to the starting view.</li>
+      <li>The <b>spin</b> button turns the graph slowly by itself, which is handy on a class screen. Press it again to stop.</li>
+      <li>Click a coloured circle to hide or show that surface. <b>Hold</b> the circle (or right-click it) to change its colour, make it see-through, or switch its mesh lines on or off.</li>
+      <li>Use a letter such as <code>a</code> in an equation and press <b>Add slider</b>. Drag the slider, or press ▶ to animate it. The small boxes at each end set the slider's limits.</li>
+      <li>The <b>wrench</b> opens the graph settings: the box (x, y and z from min to max), the detail (Fast, Balanced or Sharp), the axes, the box lines, the floor grid and the equation editor. Only the part of a surface inside the box is drawn.</li>
+      <li>The equation editor turns what you type into real maths: <code>^</code> for a power, <code>/</code> for a fraction, <code>sqrt</code> for √, <code>theta</code> for θ, <code>rho</code> for ρ, <code>phi</code> for φ and <code>pi</code> for π. Switch it off in the settings to type plain text.</li>
+      <li><b>Share link</b> copies a link to exactly this graph and view. <b>Save image</b> downloads a picture.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>What you can type</h2>
+    <table>
+      <tr><td>Explicit surfaces</td><td><code>z = x^2 − y^2</code>, <code>z = sin x cos y</code>, or just <code>x^2 + y^2</code> (read as z = …). Also <code>x = y^2</code> and <code>y = sin z</code>.</td></tr>
+      <tr><td>Implicit surfaces</td><td><code>x^2 + y^2 + z^2 = 16</code>, <code>x^2 + y^2 − z^2 = 4</code>, <code>x + 2y + z = 4</code></td></tr>
+      <tr><td>Cylindrical</td><td><code>r = 3</code> (a cylinder), <code>z = r</code> (a cone), <code>z = cos(3θ)</code>, <code>θ = z</code> (a spiral ramp), <code>r^2 + z^2 = 9</code></td></tr>
+      <tr><td>Spherical</td><td><code>ρ = 4</code> (a sphere), <code>φ = π/6</code> (a cone), <code>θ = π/4</code> (a half-plane), <code>ρ = 1 + cos φ</code></td></tr>
+      <tr><td>Sliders</td><td><code>a = 2</code>, then <code>z = a(x^2 + y^2)/10</code></td></tr>
+    </table>
+    <p>Functions you can use: sin, cos, tan, sec, csc, cot, arcsin, arccos, arctan, sinh, cosh, tanh, exp, ln, log, sqrt, abs, floor, ceil, min, max. Constants π (pi) and e.</p>
+    <h2>The math behind it</h2>
+    <p>A point in space can be named in three ways.</p>
+    <table>
+      <tr><td>Cartesian</td><td>(x, y, z)</td></tr>
+      <tr><td>Cylindrical</td><td>(r, θ, z): x = r cos θ, y = r sin θ, z = z. r is the distance from the z-axis and θ is the angle from the positive x-axis.</td></tr>
+      <tr><td>Spherical</td><td>(ρ, θ, φ): x = ρ sin φ cos θ, y = ρ sin φ sin θ, z = ρ cos φ. ρ is the distance from the origin, θ is the same angle as in cylindrical, and φ is the angle down from the positive z-axis (0 ≤ φ ≤ π).</td></tr>
+    </table>
+    <p>Setting one coordinate equal to a constant gives the simplest surfaces: r = 3 is a cylinder, ρ = 3 is a sphere, φ = π/4 is a cone and θ = π/4 is a half-plane. An equation solved for one coordinate is drawn directly from the other two; any other equation, such as x² + y² + z² = 16, is drawn by finding every point in the box where it is true.</p>
+  </div>
+</section>
+<section class="sa-related" id="sa-related" data-tool="3d-graphing-calculator" hidden></section>
+<footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
+
+<script src="/tools/lib/vendor/mathlive/mathlive.min.js"></script>
+<script>if (window.MathfieldElement) { MathfieldElement.fontsDirectory = "/tools/lib/vendor/mathlive/fonts"; MathfieldElement.soundsDirectory = null; }</script>
+<script src="/tools/lib/satya-graph.js"></script>
+<script src="/tools/lib/satya-graph3d.js"></script>
+<script>
+(function () {
+  "use strict";
+  var B5 = { xmin: -5, xmax: 5, ymin: -5, ymax: 5, zmin: -5, zmax: 5 };
+  var EXAMPLES = [
+    { name: "Saddle: z = x² − y²", expressions: ["z = (x^2 - y^2)/4"] },
+    { name: "Paraboloid and plane", expressions: ["z = (x^2 + y^2)/5", "z = 3"] },
+    { name: "Ripples", expressions: ["z = 2cos(sqrt(x^2 + y^2))"] },
+    { name: "Monkey saddle", expressions: ["z = (x^3 - 3x y^2)/15"] },
+    { name: "Slider: stretch a surface", expressions: ["z = a sin(x) cos(y)", "a = 2"] },
+    { name: "Sphere and plane (implicit)", expressions: ["x^2 + y^2 + z^2 = 16", "x + y + z = 2"] },
+    { name: "Hyperboloid of one sheet", expressions: ["x^2 + y^2 - z^2 = 4"] },
+    { name: "Hyperboloid of two sheets", expressions: ["z^2 - x^2 - y^2 = 4"] },
+    { name: "Torus (doughnut)", expressions: ["(sqrt(x^2 + y^2) - 3)^2 + z^2 = 1"] },
+    { name: "Cylindrical: cylinder r = 3", expressions: ["r = 3"] },
+    { name: "Cylindrical: cone z = r", expressions: ["z = r"] },
+    { name: "Cylindrical: spiral ramp θ = z", expressions: ["theta = z"] },
+    { name: "Cylindrical: wavy surface z = r cos(3θ)", expressions: ["z = r cos(3theta)/2"] },
+    { name: "Spherical: sphere ρ = 4", expressions: ["rho = 4"] },
+    { name: "Spherical: cone φ = π/6 and half-plane θ = π/4", expressions: ["phi = pi/6", "theta = pi/4"] },
+    { name: "Spherical: ice cream cone", expressions: ["rho = 4cos(phi)", "phi = pi/6"] },
+    { name: "Spherical: apple ρ = 2 + 2cos φ", expressions: ["rho = 2 + 2cos(phi)"] },
+    { name: "Slider: growing sphere", expressions: ["rho = k", "k = 3"] }
+  ];
+  var msg = document.getElementById("msg");
+  function say(t) { msg.textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { msg.textContent = ""; }, 5000); }
+  function encode(state) { return btoa(unescape(encodeURIComponent(JSON.stringify(state)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function decode(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
+  function shareable(s) { s = JSON.parse(JSON.stringify(s)); delete s.settings.editor; return s; }
+
+  var start = { expressions: EXAMPLES[0].expressions.concat([""]) }, from = "";
+  var m = /[#&]g=([^&]+)/.exec(location.hash);
+  if (m) { try { start = decode(m[1]); from = "link"; } catch (e) { say("That link could not be read, so a starting graph is shown."); } }
+  else { try { var saved = localStorage.getItem("sa-graph3d.v1"); if (saved) { start = JSON.parse(saved); from = "saved"; } } catch (e) {} }
+
+  var saveTimer = 0;
+  var graph = window.graph3d = SatyaGraph3D.create(document.getElementById("graph"), {
+    expressions: start.expressions, settings: start.settings, camera: start.camera,
+    onChange: function (state) { clearTimeout(saveTimer); saveTimer = setTimeout(function () { try { localStorage.setItem("sa-graph3d.v1", JSON.stringify(state)); } catch (e) {} }, 400); }
+  });
+  if (from === "link") say("Showing the graph from your link.");
+  var sel = document.getElementById("examples");
+  EXAMPLES.forEach(function (ex, i) { var op = document.createElement("option"); op.value = String(i); op.textContent = ex.name; sel.appendChild(op); });
+  sel.addEventListener("change", function () {
+    var ex = EXAMPLES[+sel.value]; sel.value = ""; if (!ex) return;
+    var keep = graph.getSettings();
+    graph.setState({ expressions: ex.expressions.concat([""]), settings: Object.assign({}, B5, { quality: keep.quality, axes: true, box: true, grid: true, editor: keep.editor }, ex.settings || {}) });
+  });
+  document.getElementById("share").addEventListener("click", function () {
+    var url = location.origin + location.pathname + "#g=" + encode(shareable(graph.getState()));
+    try { history.replaceState(null, "", url); } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { say("Link copied. Anyone who opens it sees this graph."); }, function () { say("Copy the link from the address bar."); });
+    else say("Copy the link from the address bar.");
+  });
+  document.getElementById("image").addEventListener("click", function () {
+    var a = document.createElement("a"); a.href = graph.toPNG(); a.download = "satya-academy-3d-graph.png"; document.body.appendChild(a); a.click(); a.remove();
+  });
+})();
+</script>
+<script src="/tools.js" defer></script>
+<script src="/tools/lib/scratchpad.js" defer></script>
+</body>
+</html>
