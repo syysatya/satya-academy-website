@@ -50,6 +50,8 @@ test("lock, read-only and teacher-only controls", () => {
 
 test("follow: the teacher's view is passed on only while following", () => {
   const meta = newMeta(), map = new Map();
+  assert.equal(meta.follow, true); // Follow me starts on
+  send(meta, map, T, { t: "follow", on: false });
   assert.equal(send(meta, map, T, { t: "view", v: { cx: 500, ty: 0, z: 1 } }).out.length, 0);
   send(meta, map, T, { t: "follow", on: true });
   const r = send(meta, map, T, { t: "view", v: { cx: 500, ty: 1400, z: 1.5 } });

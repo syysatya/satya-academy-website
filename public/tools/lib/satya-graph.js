@@ -726,8 +726,10 @@
   /* Read the LaTeX that the equation editor holds, and write it in the plain form the parser reads. */
   var TEX_WORD = { cdot: "*", times: "*", div: "/", le: "<=", leq: "<=", ge: ">=", geq: ">=", lt: "<", gt: ">", infty: " inf ", theta: " theta ", vartheta: " theta ", pi: " pi ", tau: " tau ", varepsilon: " epsilon ", varphi: " phi ", lbrace: "{", rbrace: "}", "{": "{", "}": "}", "|": "|", vert: "|", lfloor: "floor(", rfloor: ")", lceil: "ceil(", rceil: ")", mid: "|" };
   var TEX_SKIP = { ",": 1, ";": 1, ":": 1, "!": 1, " ": 1, quad: 1, qquad: 1, displaystyle: 1, limits: 1, nolimits: 1, mathrm: 0 };
+  /* The editor writes a typed "dx" as \differentialD x; Desmos writes plain dx. Both mean the same here. */
+  function desmosTex(t) { return String(t || "").replace(/\\differentialD\s*/g, "d").replace(/\\mathrm\{d\}\s*/g, "d").replace(/\\mathrm\{d\s*([A-Za-z])\}/g, "d$1"); }
   function latexToText(src) {
-    var str = String(src || ""), i = 0;
+    var str = desmosTex(src), i = 0;
     function lex() {
       var root = [], stack = [root];
       while (i < str.length) {
@@ -1774,6 +1776,10 @@
           r.input = document.createElement("math-field"); r.input.className = "sg-input sg-math";
           r.input.mathVirtualKeyboardPolicy = "auto"; r.input.smartFence = true;
           r.input.addEventListener("focus", function () { lastMath = r.input; });
+          r.input.addEventListener("copy", function (e) { // copy in Desmos's form, so pasting there adds no "d" slider
+            try { var sel = r.input.selection, tx = sel && sel.ranges && sel.ranges[0] && sel.ranges[0][0] !== sel.ranges[0][1] ? r.input.getValue(sel, "latex") : r.input.value;
+              if (e.clipboardData && tx) { e.clipboardData.setData("text/plain", desmosTex(tx)); e.preventDefault(); } } catch (x) { /* keep the editor's own copy */ }
+          });
         } else {
           r.input = el("input", "sg-input"); r.input.type = "text"; r.input.spellcheck = false; r.input.autocomplete = "off"; r.input.setAttribute("autocapitalize", "off");
         }

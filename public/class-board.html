@@ -327,7 +327,7 @@ async function start() {
     pageAt: () => { const c = curTab(), end = c.pg + tabLen(c); return c.k === "board" && end < (B.pagesN || 1) ? end : null; }, // new page stays in this board
     onLive: throttle((d) => sendMsg({ t: "live", st: d ? d.st : null }), 80),
     onLaser: throttle((p) => sendMsg({ t: "laser", pg: p.pg, x: p.x, y: p.y }), 50),
-    onView: throttle((v) => { if (teacher && B.follow) sendMsg({ t: "view", v }); }, 200),
+    onView: throttle((v) => { if (B.ready && TB.tab) { TB.views[TB.tab] = v; saveViews(); } if (teacher && B.follow) sendMsg({ t: "view", v }); }, 200),
   });
   B.board.setReadOnly(true); // until the board has loaded
   $("#lock").addEventListener("click", () => sendMsg({ t: "lock", on: !B.locked }));
@@ -538,7 +538,7 @@ function connect() {
       case "meet": meetState(m); break;
       case "ready":
         B.board.load(B.buf, B.meta.pages, B.meta.paper); B.buf = []; B.ready = true;
-        $("#state").textContent = "Live"; applyAccess(); avAnnounce(); $("#annall").hidden = !B.me.teacher; ANN.layer = ""; drawTabs(true); sendMsg({ t: "qget" }); sendMsg({ t: "qsget" });
+        $("#state").textContent = "Live"; applyAccess(); avAnnounce(); $("#annall").hidden = !B.me.teacher; ANN.layer = ""; drawTabs(true); if (!(B.follow && !B.me.teacher)) restoreView(); sendMsg({ t: "qget" }); sendMsg({ t: "qsget" });
         if (B.follow && !B.me.teacher && B.meta.view) B.board.setView(B.meta.view);
         break;
       case "qstart": QZ.q = m.q; QZ.mine = null; QZ.stat = null; QZ.correct = undefined; drawQ(); if (B.me && !B.me.teacher) beep(740); break;
@@ -549,7 +549,8 @@ function connect() {
       case "qsstate": QS.st = m.none ? null : m; if (QS.st && !QS.st.ended && QS.st.mode === "inst") QS.i = QS.st.cur; drawQS(); break;
       case "ann": if (m.layer === ANN.layer) { ANN.list.push(m.st); annDraw(); } break;
       case "annset": if (m.layer === ANN.layer) { ANN.list = m.list; annDraw(); } break;
-      case "tabs": TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; drawTabs(true); break;
+      case "tabs": { const prev = TB.tab; if (prev) TB.pages[prev] = TB.tp; TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; TB.pages[m.tab] = m.tp; saveViews();
+        if (m.tab !== prev && TB.views[m.tab] && !(B.follow && !B.me.teacher)) { drawTabs(false); restoreView(); } else drawTabs(true); break; }
       case "repage": B.board.remote(m); B.pagesN = m.pages; break;
       case "add": case "del": case "pages": case "paper": case "live": case "laser": B.board.remote(m); if (m.t === "pages") { B.pagesN = m.pages; drawTabs(false); } break;
       case "lock": B.locked = m.on; applyAccess(); break;
@@ -581,7 +582,7 @@ start();
 
 // ---------- Class video (Cloudflare Realtime): push my camera/mic, pull everyone else's ----------
 const NS_BASE = "/tools/lib/vendor/noise-suppressor/";
-const AV = { on: false, pc: null, sid: "", token: "", local: null, raw: null, ctx: null, strong: (() => { try { return localStorage.getItem("sa-ns") !== "off"; } catch (e) { return true; } })(), key: "", peers: new Map(), byMid: new Map(), q: Promise.resolve(), mic: true, cam: true };
+const AV = { on: false, pc: null, sid: "", token: "", local: null, raw: null, ctx: null, strong: true /* strong noise filter on at the start of every class, for everyone */, key: "", peers: new Map(), byMid: new Map(), q: Promise.resolve(), mic: true, cam: true };
 const avApi = (op, body) => api(`/api/classboard/${SID}/av${SQ}`, { json: { op, ...body } });
 const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
 function avAnnounce() {
@@ -764,7 +765,7 @@ async function avMicTrack() {
 function nsButton() { $("#avns").setAttribute("aria-pressed", String(AV.strong)); }
 nsButton();
 $("#avns").onclick = async () => {
-  AV.strong = !AV.strong; nsButton(); try { localStorage.setItem("sa-ns", AV.strong ? "on" : "off"); } catch (e) {}
+  AV.strong = !AV.strong; nsButton();
   if (!AV.on || !AV.raw) return;
   const old = AV.local.getAudioTracks()[0], t = await avMicTrack();
   t.enabled = AV.mic; if (AV.audioSender) await AV.audioSender.replaceTrack(t);
@@ -922,10 +923,14 @@ function tickEnd() {
 }
 setInterval(tickEnd, 1000);
 // After the class ends: a thank-you note for the student and the teacher, with a rating and suggestions (once per class).
-function thankYou() {
+// Also shown when someone leaves the class early; after(): where to go once they send or skip.
+function thankYou(after) {
+  if (!B.me) { if (after) after(); return; }
   const key = "cbfb_" + SID + "_" + B.me.id;
-  if (CT.thanked || document.getElementById("tydlg")) return; CT.thanked = true;
-  try { if (localStorage.getItem(key)) return; } catch (e) { /* storage off: ask anyway */ }
+  if (document.getElementById("tydlg")) return;
+  let seen = false; try { seen = !!localStorage.getItem(key); } catch (e) { /* storage off: ask anyway */ }
+  if (seen || (CT.thanked && !after)) { if (after) after(); return; }
+  CT.thanked = true;
   const T = !!B.me.teacher, first = String(B.me.name || "").split(" ")[0];
   const d = document.createElement("dialog"); d.id = "tydlg"; d.className = "qdlg";
   d.innerHTML = `<form method="dialog"><h3 style="margin-top:0">${T ? `Thank you for teaching today, ${esc(first)}! 🙏` : `Thank you for learning with us today, ${esc(first)}! 🌟`}</h3>
@@ -935,9 +940,9 @@ function thankYou() {
     <label style="display:block;margin-top:.6rem">Any feedback or suggestions? <span class="muted">(optional)</span><textarea id="tytext" rows="3" maxlength="2000" style="width:100%" placeholder="${T ? "Anything that didn't work well, or ideas to make classes better" : "What did you like? What could be better?"}"></textarea></label>
     <div class="actions"><button class="btn" type="button" id="tysend">Send</button><button class="btn secondary" type="button" id="tyskip">Skip</button></div></form>`;
   document.body.appendChild(d);
-  let rating = 0; const done = () => { try { localStorage.setItem(key, "1"); } catch (e) {} d.close(); d.remove(); };
+  let rating = 0; const done = () => { try { localStorage.setItem(key, "1"); } catch (e) {} d.close(); d.remove(); if (after) after(); };
   d.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => { rating = Number(b.dataset.r); d.querySelectorAll("[data-r]").forEach((x) => { x.textContent = Number(x.dataset.r) <= rating ? "★" : "☆"; x.classList.toggle("on", Number(x.dataset.r) <= rating); }); });
-  d.querySelector("#tyskip").onclick = done;
+  d.querySelector("#tyskip").onclick = done; d.oncancel = (e) => { e.preventDefault(); done(); }; // Esc = Skip
   d.querySelector("#tysend").onclick = async (e) => {
     const text = d.querySelector("#tytext").value.trim();
     if (!rating && !text) { toast("Tap a star or write a note, or press Skip.", true); return; }
@@ -947,6 +952,11 @@ function thankYou() {
   };
   d.showModal();
 }
+// The ← button leaves the class too: thank-you card first, once the class has started.
+$("#back").addEventListener("click", (e) => {
+  const s = B.info && B.info.session; if (!B.ready || !s || Date.now() < new Date(s.startAt).getTime()) return;
+  e.preventDefault(); const go = $("#back").href; try { avLeave(); } catch (x) {} thankYou(() => { location.href = go; });
+});
 function beep(f) {
   if (!CH.sound) return;
   try { const c = CH.ac ||= new AudioContext(), o = c.createOscillator(), g = c.createGain();
@@ -983,7 +993,11 @@ $("#delpage").onclick = (e) => { const pg = B.board.currentPage(), c = curTab();
 let delArm = false;
 
 // ---------- Content tabs: boards, PDFs (page ranges of this board) and Google Slides; students see the teacher's tab ----------
-const TB = { tabs: null, tab: "", tp: 0 };
+const TB = { tabs: null, tab: "", tp: 0, pages: {}, views: {} };
+// Remember where each tab was (page and scroll), so switching tabs, switching browser tabs or reconnecting comes back to the same place.
+try { const s = JSON.parse(sessionStorage.getItem("cbv_" + SID) || "{}"); TB.pages = s.p || {}; TB.views = s.v || {}; } catch (e) {}
+const saveViews = throttle(() => { try { sessionStorage.setItem("cbv_" + SID, JSON.stringify({ p: TB.pages, v: TB.views })); } catch (e) {} }, 1000);
+function restoreView() { const c = curTab(), v = TB.views[c.id]; if (v && c.k !== "slides" && c.k !== "screen" && c.k !== "graph" && B.board) { B.board.setView(v); return true; } return false; }
 const tabList = () => TB.tabs && TB.tabs.length ? TB.tabs : [{ id: "b1", k: "board", title: "Board-1", pg: 0, n: 0 }];
 const curTab = () => tabList().find((x) => x.id === TB.tab) || tabList()[0];
 function tabLen(t) { if (t.k !== "board") return t.n; const L = tabList(), next = L.filter((x) => x.pg > t.pg).sort((a, b) => a.pg - b.pg)[0]; return (next ? next.pg : (B.pagesN || 1)) - t.pg; }
@@ -996,7 +1010,7 @@ function drawTabs(go) {
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = (e) => {
     const c = e.target.dataset.close;
     if (c) { const L = tabList().filter((x) => x.id !== c); return sendTabs(L, TB.tab === c ? L[0].id : TB.tab, TB.tab === c ? 0 : TB.tp); }
-    if (T && b.dataset.tab !== TB.tab) sendTabs(tabList(), b.dataset.tab, 0);
+    if (T && b.dataset.tab !== TB.tab) sendTabs(tabList(), b.dataset.tab, TB.pages[b.dataset.tab] || 0); // back to the page it was on
   });
   if ($("#addtab")) $("#addtab").onclick = () => { $("#addmenu").hidden = !$("#addmenu").hidden; };
   const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", stage = slides || scr || graph, n = tabLen(cur);
@@ -1268,7 +1282,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     q("#r-chat").setAttribute("aria-pressed", String(!side.hidden && q("#tabchat").getAttribute("aria-selected") === "true")); q("#r-ppl").setAttribute("aria-pressed", String(!side.hidden && q("#tabppl").getAttribute("aria-selected") === "true")); };
   q("#r-chat").onclick = () => showSide("#tabchat"); q("#r-ppl").onclick = () => showSide("#tabppl");
   q("#r-full").onclick = () => q("#fullbtn").click();
-  q("#r-leave").onclick = (e) => { e.preventDefault(); if (confirm("Leave the class?")) location.href = q("#back").href; };
+  q("#r-leave").onclick = (e) => { e.preventDefault(); if (confirm("Leave the class?")) { if (window.avLeave) try { avLeave(); } catch (x) {} thankYou(() => { location.href = q("#back").href; }); } };
   // Badges mirror the chat and hand counts; teacher-only items appear once we know who you are.
   setInterval(() => {
     const cb = q("#chatbadge"), hb = q("#handbadge"), rc = q("#r-chatb"), rp = q("#r-pplb");
