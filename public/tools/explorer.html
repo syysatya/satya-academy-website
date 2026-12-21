@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>Subject Explorer | Satya Academy Math Tools</title>
+<meta name="description" content="Fly through a galaxy of maths: every subject is a planet, its units are moons, and each stop opens a free interactive Satya Academy math tool.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050b1a;--ink:#eaf1ff;--mut:#9fb2d6;--pan:rgba(10,24,52,.88);--acc:#3d8bff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow:hidden;height:100vh}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:14px 18px;z-index:5;pointer-events:none}
+header *{pointer-events:auto}
+h1{font-size:clamp(20px,3.4vw,32px);line-height:1.05;margin:0;font-weight:800}
+.sub{color:var(--mut);font-size:14px;margin:4px 0 0}
+#back{margin-left:auto;background:var(--pan);color:var(--ink);border:1px solid #2b4677;border-radius:999px;padding:10px 16px;min-height:44px}
+#back[hidden]{display:none}
+.crumb{color:var(--mut);font-size:14px}
+</style>
+<header><div><h1>Subject Explorer</h1><p class="sub" id="hint">Drag to look around · tap a planet to fly there</p></div><button id="back" hidden>← Back</button></header>
+<style>
+#lab{position:fixed;inset:0;pointer-events:none;z-index:3}
+.lb{position:absolute;transform:translate(-50%,0);font-size:13px;font-weight:700;white-space:nowrap;padding:3px 9px;border-radius:999px;background:rgba(5,11,26,.6);pointer-events:auto;cursor:pointer;border:0;color:var(--ink)}
+.lb:hover{background:var(--acc)}
+#panel{position:fixed;right:16px;bottom:16px;width:min(360px,calc(100% - 32px));max-height:55vh;overflow:auto;background:var(--pan);border:1px solid #2b4677;border-radius:16px;padding:16px;z-index:6;backdrop-filter:blur(8px)}
+#panel[hidden]{display:none}
+#panel h2{margin:0 0 4px;font-size:22px;line-height:1.1}
+#panel ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+#panel li button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px;background:#11264d;border:1px solid #23406f;color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px}
+#panel li button:hover{border-color:var(--acc)}
+.tag{font-size:12px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--acc);padding:10px 16px;border-radius:10px;z-index:7;opacity:0;transition:.2s;pointer-events:none;font-size:14px}
+#note{position:fixed;left:16px;bottom:14px;font-size:13px;color:var(--mut);z-index:4}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);z-index:2}
+</style>
+<div id="load">Warming up the engines…</div>
+<div id="lab"></div>
+<aside id="panel" hidden></aside>
+<div id="toast"></div>
+<p id="note"><a href="/tools/" style="color:inherit">← All math tools (list view)</a></p>
+<script src="/tools/lib/vendor/three/three.min.js"></script>
+<script>
+{
+
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+fetch("/data/math-tools.json").then(r=>r.json()).then(D=>{
+const TY=Object.fromEntries((D.types||[]).map(t=>[t.id,t.name]));
+const S=D.subjects.map(x=>{const by=Object.fromEntries(x.tools.map(t=>[t.id,t]));const used=new Set();const units=(x.units||[]).map(u=>[u.name,u.tools.filter(i=>by[i]).map(i=>(used.add(i),by[i]))]);const rest=x.tools.filter(t=>!used.has(t.id));if(rest.length)units.push(["More tools",rest]);return [x.name,x.color||"#3d8bff",units];});
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);document.body.prepend(R.domElement);$("load").remove();
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,4000);
+sc.add(new THREE.AmbientLight(0x6677aa,.55));const sunL=new THREE.PointLight(0xffffff,1.6,0);sc.add(sunL);
+// stars
+{const g=new THREE.BufferGeometry(),n=3000,p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[i]=(Math.random()-.5)*2600;g.setAttribute("position",new THREE.BufferAttribute(p,3));sc.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xcfe0ff,size:1.6,sizeAttenuation:false})));}
+// sun
+const sun=new THREE.Mesh(new THREE.SphereGeometry(9,40,40),new THREE.MeshBasicMaterial({color:0xffd27a}));sc.add(sun);
+const glow=new THREE.Mesh(new THREE.SphereGeometry(13,32,32),new THREE.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.18}));sc.add(glow);
+const pick=[],labels=[],lab=$("lab");
+const addLabel=(obj,text,fn)=>{const b=document.createElement("button");b.className="lb";b.textContent=text;b.onclick=fn;lab.appendChild(b);labels.push({obj,b});return b;};
+const planets=S.map(([name,col,units],i)=>{
+  const rad=28+i*13,ang=i*2.4,size=3+units.length*.7;
+  const piv=new THREE.Object3D();sc.add(piv);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(rad-.08,rad+.08,128),new THREE.MeshBasicMaterial({color:0x2b4677,side:THREE.DoubleSide,transparent:true,opacity:.5}));ring.rotation.x=Math.PI/2;sc.add(ring);
+  const m=new THREE.Mesh(new THREE.SphereGeometry(size,32,32),new THREE.MeshStandardMaterial({color:col,roughness:.55,emissive:col,emissiveIntensity:.18}));
+  m.position.set(Math.cos(ang)*rad,(i%3-1)*2,Math.sin(ang)*rad);piv.add(m);
+  const P={i,name,col,units,m,piv,size,speed:.02/(1+i*.35),moons:[]};m.userData={P};pick.push(m);
+  units.forEach((u,j)=>{const mm=new THREE.Mesh(new THREE.SphereGeometry(.9,20,20),new THREE.MeshStandardMaterial({color:0xdfe8ff,emissive:col,emissiveIntensity:.35}));const mp=new THREE.Object3D();m.add(mp);mm.position.set(size+2.6+j*1.5,0,0);mp.rotation.y=j*(Math.PI*2/units.length);mp.rotation.z=.25;mp.add(mm);mm.userData={P,u:j};mm.visible=false;P.moons.push({mm,mp});pick.push(mm);});
+  P.label=addLabel(m,name,()=>fly(P));return P;});
+// camera orbit state
+let yaw=.6,pit=.45,dist=210,tgt=new THREE.Vector3(),focus=null,fl=null;
+const camPos=()=>new THREE.Vector3(Math.cos(yaw)*Math.cos(pit),Math.sin(pit),Math.sin(yaw)*Math.cos(pit)).multiplyScalar(dist).add(tgt);
+let drag=null;
+R.domElement.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,m:0};});
+addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;yaw+=dx*.005;pit=Math.max(-1.3,Math.min(1.3,pit+dy*.005));});
+addEventListener("pointerup",e=>{if(drag&&drag.m<6)click(e);drag=null;});
+R.domElement.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(focus?8:40,Math.min(400,dist*(1+e.deltaY*.001)));},{passive:false});
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+function click(e){if(e.target!==R.domElement)return;mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mv,cam);const h=ray.intersectObjects(pick.filter(o=>o.visible))[0];if(!h)return;const d=h.object.userData;if(d.u!=null)showUnit(d.P,d.u);else fly(d.P);}
+function fly(P){focus&&focus.moons.forEach(o=>o.mm.visible=false);focus=P;P.moons.forEach(o=>o.mm.visible=true);fl={from:tgt.clone(),fd:dist,td:P.size*5+14,t:0};$("back").hidden=false;$("hint").textContent=P.name+" · tap a moon (unit) to see its tools";labels.forEach(l=>l.b.style.display="none");P.moons.forEach((o,j)=>{if(!o.lb)o.lb=addLabel(o.mm,P.units[j][0],()=>showUnit(P,j));o.lb.style.display="";});
+  const p=$("panel");p.hidden=false;p.innerHTML=`<h2 style="color:${P.col}">${esc(P.name)}</h2><p class="crumb">${P.units.length} units · ${P.units.reduce((a,u)=>a+u[1].length,0)} tools</p><ul>${P.units.map((u,j)=>`<li><button data-u="${j}"><span>${esc(u[0])}</span><span class="tag">${u[1].length} tools →</span></button></li>`).join("")}</ul>`;p.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>showUnit(P,+b.dataset.u));}
+function showUnit(P,j){const u=P.units[j],p=$("panel");p.innerHTML=`<p class="crumb"><button class="lb" style="position:static;transform:none" id="ub">← ${esc(P.name)}</button></p><h2>${esc(u[0])}</h2><ul>${u[1].map(t=>t.soon?`<li><button disabled style="opacity:.6"><span>${esc(t.name)}</span><span class="tag">Coming soon</span></button></li>`:`<li><button data-href="${esc(t.url)}"><span>${esc(t.name)}</span><span class="tag">${esc(TY[t.type]||"Tool")} →</span></button></li>`).join("")}</ul>`;$("ub").onclick=()=>fly(P);p.querySelectorAll("[data-href]").forEach(b=>b.onclick=()=>{location.href=b.dataset.href;});const mm=P.moons[j].mm;mm.scale.setScalar(1.8);P.moons.forEach((o,k)=>k!==j&&o.mm.scale.setScalar(1));}
+function home(){focus&&focus.moons.forEach(o=>{o.mm.visible=false;o.lb&&(o.lb.style.display="none");});focus=null;fl={from:tgt.clone(),fd:dist,td:210,t:0,home:1};$("back").hidden=true;$("panel").hidden=true;$("hint").textContent="Drag to look around · tap a planet to fly there";labels.forEach(l=>{if(planets.some(P=>P.label===l.b))l.b.style.display="";});}
+$("back").onclick=home;addEventListener("keydown",e=>{if(e.key==="Escape")home();});
+function toast(t){const x=$("toast");x.textContent=t;x.style.opacity=1;clearTimeout(x.t);x.t=setTimeout(()=>x.style.opacity=0,1800);}
+const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,v=new THREE.Vector3();let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  planets.forEach(P=>{if(focus!==P&&!RM)P.piv.rotation.y+=P.speed*dt*6;P.m.rotation.y+=dt*.3;P.moons.forEach((o,j)=>{if(!RM)o.mp.rotation.y+=dt*(.5+j*.12);});});
+  glow.scale.setScalar(1+Math.sin(now/600)*.04);
+  if(fl){fl.t=Math.min(1,fl.t+dt*(RM?10:.9));const k=fl.t<.5?2*fl.t*fl.t:1-(-2*fl.t+2)**2/2;const goal=fl.home?new THREE.Vector3():focus.m.getWorldPosition(v).clone();tgt.lerpVectors(fl.from,goal,k);dist=fl.fd+(fl.td-fl.fd)*k;if(fl.t>=1)fl=null;}
+  else if(focus)tgt.copy(focus.m.getWorldPosition(v));
+  cam.position.copy(camPos());cam.lookAt(tgt);R.render(sc,cam);
+  labels.forEach(({obj,b})=>{if(b.style.display==="none"||!obj.visible)return;obj.getWorldPosition(v);const r=obj.geometry.parameters.radius*obj.scale.x;v.y-=r;v.project(cam);const off=v.z>1;b.style.visibility=off?"hidden":"visible";b.style.left=(v.x+1)/2*innerWidth+"px";b.style.top=(1-v.y)/2*innerHeight+6+"px";});
+  requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+addEventListener("resize",()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);});
+}).catch(()=>{const l=$("load")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"load"}));l.innerHTML='Could not load the explorer on this device. <a href="/tools/" style="color:#9fc3ff">Open the list of math tools</a>';});
+}
+</script>
+</body></html>
