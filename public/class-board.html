@@ -195,7 +195,7 @@ body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius
 .cb-scrload{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#0c1d3a;color:#fff;font-size:15px;text-align:center}.cb-scrload[hidden]{display:none}
 .cb-scrload i{display:block;width:38px;height:38px;margin:0 auto 12px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:cbspin .8s linear infinite}@keyframes cbspin{to{transform:rotate(360deg)}}
 .cb-menu{position:fixed;z-index:60;width:max-content;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;background:#fff;color:#0c1d3a;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:8px;font-size:13px;z-index:9}
-.cb-menu[hidden]{display:none}.cb-menu td{vertical-align:top}.cb-menu td:last-child{white-space:normal;min-width:120px}.cb-menu table{border-collapse:collapse;width:100%}.cb-menu td{padding:3px 6px}.cb-menu kbd{background:#eef3fb;border:1px solid #dbe4f1;border-radius:5px;padding:1px 6px;font:600 12px system-ui;white-space:nowrap}
+.cb-menu[hidden]{display:none}.cb-menu td{vertical-align:top}.cb-menu td:last-child{white-space:normal;min-width:120px}.cb-menu table{border-collapse:collapse;width:100%}.cb-menu td{padding:3px 6px}.cb-menu kbd{color:#0c1d3a;background:#eef3fb;border:1px solid #dbe4f1;border-radius:5px;padding:1px 6px;font:600 12px system-ui;white-space:nowrap}
 .cb-menu button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:7px 9px;font:inherit;cursor:pointer;color:inherit}.cb-menu button:hover{background:#eef3fb}
 body.v2 .cb-pnav .btn{background:none!important;border:0!important;color:#fff!important;width:26px;height:26px;min-width:0;padding:0;border-radius:50%!important}
 body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
@@ -1041,14 +1041,14 @@ function drawTabs(go) {
   if ($("#addtab")) $("#addtab").onclick = () => { $("#addmenu").hidden = !$("#addmenu").hidden; };
   const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", yt = cur.k === "yt", web = cur.k === "doc" || cur.k === "web", stage = slides || scr || graph || yt || web, n = tabLen(cur);
   $("#stagewrap").hidden = !stage; $("#board").style.display = stage ? "none" : "";
-  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = yt || web; $("#anntools").style.display = yt || web ? "none" : ""; $("#ytbox").hidden = !yt; $("#webframe").hidden = !web; // one drawing layer for every tab (the graph too); YouTube, Docs and websites need clicks and typing, so no drawing layer there
+  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = yt; $("#anntools").style.display = yt ? "none" : ""; $("#ytbox").hidden = !yt; $("#webframe").hidden = !web; // one drawing layer for every tab (the graph too); YouTube, Docs and websites need clicks and typing, so no drawing layer there
   if (graph && !$("#graphframe").getAttribute("src")) $("#graphframe").src = `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   if (slides) { const src = cur.url + "/embed?start=false&loop=false&rm=minimal&slide=" + (TB.tp + 1); if ($("#slides").src !== src) $("#slides").src = src; }
   if (scr) showScreen(cur.key);
-  if (web && $("#webframe").getAttribute("src") !== cur.url) $("#webframe").src = cur.url;
-  if (yt) ytApply(cur); else if (YT.p) { try { YT.p.pauseVideo(); } catch (e) {} }
+  if (web && $("#webframe").getAttribute("src") !== cur.url) { webLoading(cur.url); $("#webframe").src = cur.url; } else if (!web) webLoading("");
+  if (yt) ytApply(cur); else if (YTS.p) { try { YTS.p.pauseVideo(); } catch (e) {} }
   annLayer(stage ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
-  if (graph && ANN.on && window.TBX) TBX.pick("select"); // on the graph, start by using the graph itself
+  if ((graph || web) && ANN.on && window.TBX) TBX.pick("select"); // on the graph, start by using the graph itself
   if (stage) fitStage();
   else if (go && B.board) B.board.scrollToPage(Math.max(0, cur.pg + Math.min(TB.tp, Math.max(0, n - 1))));
   $("#pnav").hidden = !(slides || cur.k === "pdf" || cur.k === "sheet");
@@ -1082,54 +1082,70 @@ document.addEventListener("keydown", (e) => { if (!B.me || !B.me.teacher || $("#
 
 
 // ---------- YouTube (the teacher plays, pauses and seeks; every student's player follows), Google Docs, websites, second camera ----------
-const YT = { p: null, vid: "", ready: false, q: null, hb: 0, lock: 0 };
+const YTS = { p: null, vid: "", ready: false, q: null, hb: 0, lock: 0 };
 function ytId(u) { const m = String(u).trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/) || String(u).trim().match(/^([A-Za-z0-9_-]{11})$/); return m ? m[1] : ""; }
 function addYouTube() {
   const id = ytId(prompt("Paste the YouTube link:") || ""); if (!id) return toast("That is not a YouTube link.", true);
   tabsAdd({ k: "yt", title: (prompt("Tab name:", "YouTube") || "YouTube").slice(0, 40), pg: 0, n: 0, vid: id, play: false, at: 0 });
 }
 function addDoc() {
-  const u = (prompt("Paste the Google Docs / Sheets / Forms link (Share → Anyone with the link can edit):") || "").trim().replace(/[?#].*$/, ""), m = u.match(/^https:\/\/docs\.google\.com\/(document|spreadsheets|presentation|forms)\/d\/[A-Za-z0-9_-]{10,100}/);
-  if (!m) return u && toast("That is not a Google Docs, Sheets or Forms link.", true);
-  tabsAdd({ k: "doc", title: (prompt("Tab name:", m[1] === "spreadsheets" ? "Sheet" : "Doc") || "Doc").slice(0, 40), pg: 0, n: 0, url: m[0] + "/edit?rm=minimal&embedded=true" });
+  const raw = (prompt("Paste the Google Docs / Sheets / Slides / Forms link (Share → Anyone with the link can edit):") || "").trim();
+  const u = raw.replace(/[?#].*$/, "").replace(/\/u\/\d+\//, "/");
+  const pub = u.match(/^https:\/\/docs\.google\.com\/(document|spreadsheets|presentation|forms)\/d\/e\/[A-Za-z0-9_-]{10,200}/);
+  const m = pub || u.match(/^https:\/\/docs\.google\.com\/(document|spreadsheets|presentation|forms)\/d\/[A-Za-z0-9_-]{10,100}/);
+  if (!m) return raw && toast("That is not a Google Docs, Sheets, Slides or Forms link.", true);
+  const k = m[1], url = pub ? m[0] + (k === "spreadsheets" ? "/pubhtml?widget=true&headers=false" : k === "forms" ? "/viewform?embedded=true" : "/pub?embedded=true")
+    : m[0] + (k === "forms" ? "/viewform?embedded=true" : "/edit?rm=minimal&embedded=true");
+  tabsAdd({ k: "doc", title: (prompt("Tab name:", k === "spreadsheets" ? "Sheet" : k === "presentation" ? "Slides" : k === "forms" ? "Form" : "Doc") || "Doc").slice(0, 40), pg: 0, n: 0, url });
+}
+// Loading cover for Docs / web tabs, with an "open in new tab" way out if the page stays blank.
+function webLoading(url) {
+  let c = $("#webload"); if (!c) { c = document.createElement("div"); c.id = "webload"; c.style.cssText = "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#111;color:#cfd8e6;font:14px system-ui;z-index:2;text-align:center;padding:20px"; $("#stage").appendChild(c);
+    $("#webframe").addEventListener("load", () => { if ($("#webframe").getAttribute("src")) setTimeout(() => (c.hidden = true), 300); }); }
+  if (!url) { c.hidden = true; return; }
+  c.innerHTML = '<div>Loading the page…</div><div style="font-size:12px;opacity:.75">Google Docs and Sheets can take a few seconds. If it stays blank, the site may not allow being shown here.</div><a target="_blank" rel="noopener" style="color:#8fb8ff">Open it in a new tab</a>';
+  c.querySelector("a").href = url.replace("&embedded=true", "").replace("?rm=minimal", ""); c.hidden = false;
 }
 function addWeb() {
   let u = (prompt("Paste the web page link (https). Some sites do not allow being shown inside another page; then you will see a blank box:") || "").trim(); if (!u) return;
   if (!/^https:\/\//i.test(u)) u = "https://" + u.replace(/^http:\/\//i, "");
   if (!/^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(:\d{2,5})?(\/[^\s"'<>\\]{0,300})?$/.test(u) || u.includes("@")) return toast("That is not a valid https link.", true);
-  tabsAdd({ k: "web", title: (prompt("Tab name:", "Web page") || "Web page").slice(0, 40), pg: 0, n: 0, url: u });
+  fetch("/api/frame-check?u=" + encodeURIComponent(u), { credentials: "same-origin" }).then((r) => r.json()).catch(() => ({})).then((d) => {
+    if (d && d.blocked) { if (confirm(new URL(u).hostname + " does not allow being shown inside another page (the site blocks it).\n\nOK = open it in a new tab, then share that tab with Share screen.\nCancel = do nothing.")) window.open(u, "_blank", "noopener"); return; }
+    tabsAdd({ k: "web", title: (prompt("Tab name:", "Web page") || "Web page").slice(0, 40), pg: 0, n: 0, url: u });
+  });
 }
-function ytLoad(cb) { if (window.YT && window.YT.Player) return cb(); (YT.q = YT.q || []).push(cb); if (YT.loading) return; YT.loading = true;
-  window.onYouTubeIframeAPIReady = () => { (YT.q || []).splice(0).forEach((f) => f()); }; const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.onerror = () => { YT.loading = false; toast("YouTube could not load. Check the internet.", true); }; document.head.appendChild(sc); }
+function ytLoad(cb) { if (window.YT && window.YT.Player) return cb(); (YTS.q = YTS.q || []).push(cb); if (YTS.loading) return; YTS.loading = true;
+  window.onYouTubeIframeAPIReady = () => { (YTS.q || []).splice(0).forEach((f) => f()); }; const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.onerror = () => { YTS.loading = false; toast("YouTube could not load. Check the internet.", true); }; document.head.appendChild(sc); }
 function ytApply(cur) {
   const T = !!(B.me && B.me.teacher); $("#ytbox").classList.toggle("t", T);
   ytLoad(() => {
     const c = curTab(); if (c.k !== "yt") return;
-    if (!YT.p) {
-      YT.p = new window.YT.Player("ytp", { videoId: c.vid, width: "100%", height: "100%", playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: B.me && B.me.teacher ? 1 : 0, disablekb: B.me && B.me.teacher ? 0 : 1, origin: location.origin },
-        events: { onReady: () => { YT.ready = true; YT.vid = c.vid; ytSync(curTab()); }, onStateChange: ytState } });
-    } else if (YT.ready) { if (YT.vid !== c.vid) { YT.vid = c.vid; YT.p.cueVideoById(c.vid, c.at || 0); } ytSync(c); }
+    if (!YTS.p) {
+      YTS.p = new window.YT.Player("ytp", { videoId: c.vid, width: "100%", height: "100%", playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: B.me && B.me.teacher ? 1 : 0, disablekb: B.me && B.me.teacher ? 0 : 1, origin: location.origin },
+        events: { onReady: () => { YTS.ready = true; YTS.vid = c.vid; ytSync(curTab()); }, onStateChange: ytState } });
+    } else if (YTS.ready) { if (YTS.vid !== c.vid) { YTS.vid = c.vid; YTS.p.cueVideoById(c.vid, c.at || 0); } ytSync(c); }
   });
 }
 // A student's player follows the teacher's play / pause / position (the tab carries them). Browsers may block sound autoplay until the student taps once.
 function ytSync(c) {
-  if (!YT.ready || !c || c.k !== "yt" || (B.me && B.me.teacher)) return;
+  if (!YTS.ready || !c || c.k !== "yt" || (B.me && B.me.teacher)) return;
   try {
-    const now = YT.p.getCurrentTime() || 0, st = YT.p.getPlayerState();
-    if (Math.abs(now - (c.at || 0)) > 2.5) YT.p.seekTo(c.at || 0, true);
-    if (c.play && st !== 1) { YT.p.playVideo(); setTimeout(() => { if (YT.p.getPlayerState() !== 1) toast("Tap the video once to start the sound.", false); }, 1500); }
-    if (!c.play && st === 1) YT.p.pauseVideo();
+    const now = YTS.p.getCurrentTime() || 0, st = YTS.p.getPlayerState();
+    if (Math.abs(now - (c.at || 0)) > 2.5) YTS.p.seekTo(c.at || 0, true);
+    if (c.play && st !== 1) { YTS.p.playVideo(); setTimeout(() => { if (YTS.p.getPlayerState() !== 1) toast("Tap the video once to start the sound.", false); }, 1500); }
+    if (!c.play && st === 1) YTS.p.pauseVideo();
   } catch (e) {}
 }
 function ytState(e) {
-  if (!B.me || !B.me.teacher || Date.now() < YT.lock) return;
+  if (!B.me || !B.me.teacher || Date.now() < YTS.lock) return;
   const s = e.data; if (s !== 1 && s !== 2) return; ytPush(s === 1);
-  clearInterval(YT.hb); if (s === 1) YT.hb = setInterval(() => ytPush(true), 12000); // keeps late joiners and drifting students in step
+  clearInterval(YTS.hb); if (s === 1) YTS.hb = setInterval(() => ytPush(true), 12000); // keeps late joiners and drifting students in step
 }
 function ytPush(play) {
-  const c = curTab(); if (c.k !== "yt" || !YT.ready) return;
-  let at = 0; try { at = Math.round(YT.p.getCurrentTime() * 10) / 10; } catch (e) {}
-  YT.lock = Date.now() + 300; sendTabs(tabList().map((t) => t.id === c.id ? { ...t, play, at } : t), c.id, 0);
+  const c = curTab(); if (c.k !== "yt" || !YTS.ready) return;
+  let at = 0; try { at = Math.round(YTS.p.getCurrentTime() * 10) / 10; } catch (e) {}
+  YTS.lock = Date.now() + 300; sendTabs(tabList().map((t) => t.id === c.id ? { ...t, play, at } : t), c.id, 0);
 }
 // Second camera: a document camera / phone camera shared like a screen, so it uses the same video path as a screen share.
 async function addCamera() {
@@ -1149,6 +1165,11 @@ function showScreen(key) {
   v.srcObject = src; if (src) v.play().catch(() => {});
   scrWatch(key);
 }
+function shareBar(on, text) {
+  let b = $("#sharebar"); if (!b) { b = document.createElement("div"); b.id = "sharebar"; b.style.cssText = "position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:80;background:#c62828;color:#fff;font:600 13px system-ui;padding:6px 8px 6px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center";
+    b.innerHTML = '<span></span><button type="button" style="border:0;border-radius:999px;background:#fff;color:#c62828;font:600 12px system-ui;padding:3px 10px;cursor:pointer">Stop sharing</button>'; b.querySelector("button").onclick = () => shareStop(); document.body.appendChild(b); }
+  b.hidden = !on; if (on) b.querySelector("span").textContent = text || "🔴 Your screen is being shared";
+}
 async function shareStart(source, label) {
   if (!AV.on) return toast("Join video first, then share your screen.", true);
   if (AV.sharing) return; AV.sharing = true;
@@ -1159,7 +1180,7 @@ async function shareStart(source, label) {
   try { const ds = source ? await source() : await navigator.mediaDevices.getDisplayMedia({ video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 15, max: 20 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: "include" });
     track = ds.getVideoTracks()[0]; sound = ds.getAudioTracks()[0] || null; } catch (e) { done(); return; } // sound: only if "Share audio" was ticked in the browser's picker
   track.contentHint = "detail";
-  toast("Starting screen share…");
+  toast("Starting screen share…"); shareBar(true, "Connecting your screen share…");
   // In the video queue, so it never clashes with someone else's video being connected at the same moment (that clash left a black screen).
   await avQueue(async () => {
     try {
@@ -1172,10 +1193,10 @@ async function shareStart(source, label) {
         tracks: [{ location: "local", mid: tr.mid, trackName: AV.key + "-screen" }].concat(ta ? [{ location: "local", mid: ta.mid, trackName: AV.key + "-saudio" }] : []) });
       await AV.pc.setRemoteDescription(r.sessionDescription);
       AV.screen = { track, tr, sound, ta }; track.onended = shareStop;
-      toast(sound ? "Sharing screen with sound." : "You are sharing your screen.");
+      toast(sound ? "Sharing screen with sound." : "You are sharing your screen."); shareBar(true, sound ? "🔴 Your screen (with sound) is being shared" : "🔴 Your screen is being shared");
       $("#avscreen").setAttribute("aria-pressed", "true"); avAnnounce();
       if (B.me.teacher) screenTab(AV.key, label || "My screen", true);
-    } catch (e) { track.stop(); if (sound) sound.stop(); toast("Could not share the screen. Please try again.", true); }
+    } catch (e) { track.stop(); if (sound) sound.stop(); shareBar(false); toast("Could not share the screen. Please try again.", true); }
   });
   done();
 }
@@ -1205,7 +1226,7 @@ function scrWatch(key) {
   tick(); scrWatch.t = setInterval(tick, 400);
 }
 async function shareStop() {
-  const sc = AV.screen; if (!sc) return; AV.screen = null; sc.track.stop(); if (sc.sound) sc.sound.stop();
+  const sc = AV.screen; shareBar(false); if (!sc) return; AV.screen = null; sc.track.stop(); if (sc.sound) sc.sound.stop();
   $("#avscreen").setAttribute("aria-pressed", "false"); avAnnounce();
   if (B.me && B.me.teacher) screenTab(AV.key, "", false);
   if (AV.on) avQueue(async () => { try { [sc.tr, sc.ta].forEach((t) => { if (t) { t.sender.replaceTrack(null); t.direction = "inactive"; } });
@@ -1585,8 +1606,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   // Keyboard shortcuts list (⌨ or ?), and Find student (teacher): jump to where a student's pointer is.
   const SC = [["V or S", "Select"], ["Q", "Lasso select"], ["P", "Pen"], ["H", "Highlighter"], ["E", "Eraser"], ["T", "Text"], ["L", "Straight line"], ["A", "Arrow"], ["R", "Rectangle"], ["O", "Circle"], ["X", "Laser pointer"],
     ["M", "Handwriting → maths"], ["Double-click", "Edit a text"], ["Enter", "New line in a text"], ["Ctrl+Enter", "Finish the text"], ["Ctrl+Z / Ctrl+Y", "Undo / redo"], ["Ctrl+C / X / V", "Copy / cut / paste"], ["Ctrl+D", "Duplicate"], ["Delete", "Delete selection"],
-    ["Space + drag", "Move around"], ["+ / −", "Zoom in / out"], ["PgUp / PgDn", "Previous / next page"], ["Esc", "Leave full screen"], ["?", "Show this list"]];
-  zm.insertAdjacentHTML("beforeend", '<button type="button" id="r-find" title="Find student: jump to where a student is on the board" hidden>🔍</button><button type="button" id="r-keys" title="Keyboard shortcuts (?)">⌨</button>'
+    ["Space + drag", "Move around"], ["+ / −", "Zoom in / out"], ["PgUp / PgDn", "Previous / next page"], ["Esc", "Leave full screen"], ["~ or ?", "Show this list"]];
+  zm.insertAdjacentHTML("beforeend", '<button type="button" id="r-find" title="Find student: jump to where a student is on the board" hidden>🔍</button><button type="button" id="r-keys" title="Keyboard shortcuts (~)">~</button>'
     + '<div class="cb-menu" id="r-keysm" hidden><strong>Keyboard shortcuts</strong><table>' + SC.map(([k, d]) => `<tr><td><kbd>${k}</kbd></td><td>${d}</td></tr>`).join("") + '</table></div><div class="cb-menu" id="r-findm" hidden></div>');
   const keysM = q("#r-keysm"), findM = q("#r-findm"); document.body.append(keysM, findM); // on the page itself, so the board's edges never clip them
   const placeM = (m, btn) => { m.hidden = false; const b = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
@@ -1621,7 +1642,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   };
   document.addEventListener("keydown", (e) => {
     const t = e.target; if (e.ctrlKey || e.metaKey || e.altKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
-    if (e.key === "?") { e.preventDefault(); toggleKeys(); }
+    if (e.key === "?" || e.key === "~" || e.key === "`") { e.preventDefault(); toggleKeys(); }
     else if ((e.key === "m" || e.key === "M") && curTab().k === "board") { e.preventDefault(); inkToMath(); }
   });
   setInterval(() => { const m = ((q("#board .sb-pageno") || {}).textContent || "").match(/(\d+)\D+(\d+)/); if (m) q("#pglab").textContent = `Page ${m[1]} / ${m[2]}`; }, 500);
@@ -1683,6 +1704,15 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     } catch (e) { return file; }
   }
   // Old look, if ever needed: ?classic=1
+})();
+
+// Close every open menu/popup when pressing anywhere outside it (the board and the Docs/graph frames swallow normal clicks).
+(function () {
+  const SEL = ".cb-pop:not([hidden]),.cb-menu:not([hidden]),.tbx-pop:not([hidden])", KEEP = ".cb-pop,.cb-menu,.tbx-pop,.cb-rail,.cb-zoom,.tbx,#addtab";
+  const closeAll = (t) => document.querySelectorAll(SEL).forEach((m) => { if (!t || !m.contains(t)) m.hidden = true; });
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest(KEEP)) closeAll(e.target); }, true);
+  window.addEventListener("blur", () => setTimeout(() => { if (document.activeElement && document.activeElement.tagName === "IFRAME") closeAll(); }, 0));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
 })();
 </script>
 </body></html>
