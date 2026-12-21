@@ -13,7 +13,8 @@
   var WORDS = [" nPr ", " nCr ", " and ", " or ", " xor ", "ˣ√", "Ans", "rand", "→", "⁄", "ᴇ", "π", "e", "i", "⁻", "θ",
     "+", "−", "×", "÷", "^", "(", ")", ",", ".", "=", "≠", ">", "≥", "<", "≤"];
   var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  var ALL = FUNCS.concat(CONV, POST, WORDS, LETTERS.split(""), "0123456789".split("")).sort(function (a, b) { return b.length - a.length; });
+  var YS = ["Y₁", "Y₂", "Y₃", "Y₄", "Y₅", "Y₆", "Y₇", "Y₈", "Y₉", "Y₀"]; // the Y= functions
+  var ALL = FUNCS.concat(CONV, POST, WORDS, LETTERS.split(""), "0123456789".split(""), YS).sort(function (a, b) { return b.length - a.length; });
 
   // Text -> tokens (for typing on a computer keyboard, pasting and tests). Spaces are allowed around words.
   function tokenize(s) {
@@ -30,8 +31,8 @@
     }
     return out;
   }
-  function endsValue(t) { return /^[0-9.A-Zθπei)²³!°ʳ′″]$/.test(t) || t === "Ans" || t === "rand" || t === "⁻¹"; }
-  function startsValue(t) { return t != null && (/^[0-9.A-Zθπeiᴇ(⁻]$/.test(t) || t === "Ans" || t === "rand" || FUNCS.indexOf(t) >= 0); }
+  function endsValue(t) { return /^[0-9.A-Zθπei)²³!°ʳ′″]$/.test(t) || t === "Ans" || t === "rand" || t === "⁻¹" || YS.indexOf(t) >= 0; }
+  function startsValue(t) { return t != null && (/^[0-9.A-Zθπeiᴇ(⁻]$/.test(t) || t === "Ans" || t === "rand" || FUNCS.indexOf(t) >= 0 || YS.indexOf(t) >= 0); }
 
   function CalcError(name, pos) { this.name = name; this.pos = pos == null ? -1 : pos; this.message = "ERR:" + name; }
   CalcError.prototype = Object.create(Error.prototype);
@@ -99,6 +100,10 @@
       if (p === "π" || p === "e") { next(); return { t: "const", n: p }; }
       if (p === "i") { next(); hasI = true; return { t: "const", n: "i" }; }
       if (p === "Ans") { next(); return { t: "ans" }; }
+      if (YS.indexOf(p) >= 0) { // Y₁ is its value at the current X; Y₁(3) is its value at 3
+        next(); var arg = null; if (peek() === "(") { next(); arg = orX(); expect(")"); }
+        return { t: "yfn", n: p, arg: arg, at: at };
+      }
       if (p === "rand") { next(); return { t: "rand" }; }
       if (p === "(") { next(); var e = orX(); expect(")"); return { t: "group", a: e }; }
       if (FUNCS.indexOf(p) >= 0) {
@@ -270,6 +275,11 @@
         case "var": return ctx.vars[n.n] !== undefined ? ctx.vars[n.n] : 0;
         case "const": return n.n === "π" ? Math.PI : n.n === "e" ? Math.E : C(0, 1);
         case "ans": return ctx.ans !== undefined ? ctx.ans : 0;
+        case "yfn": {
+          var tree2 = ctx.funcs && ctx.funcs[n.n]; if (!tree2) err("UNDEFINED", n.at);
+          ctx.depth = (ctx.depth || 0) + 1; if (ctx.depth > 12) { ctx.depth = 0; err("INVALID", n.at); }
+          try { return n.arg ? withVar("X", real(ev(n.arg), n.at), function () { return ev(tree2); }) : ev(tree2); } finally { ctx.depth--; }
+        }
         case "rand": return Math.random();
         case "neg": { var a = ev(n.a); return isC(a) ? C(-a.re, -a.im) : -a; }
         case "frac": return check(cDiv(ev(n.a), ev(n.b)));
@@ -433,7 +443,12 @@
     return out.replace(/\u0001/g, "");
   }
 
-  var API = { tokenize: tokenize, parse: parse, run: run, show: show, numText: numText, toFrac: toFrac, pretty: pretty, CalcError: CalcError, FUNCS: FUNCS, CONV: CONV, endsValue: endsValue,
+  // f(x) for graphs and tables: the value of a Y= tree at x (real numbers only), or NaN where it is undefined.
+  function fx(tree, x, ctx) {
+    var c = { vars: Object.assign({}, ctx.vars, { X: x }), ans: ctx.ans, mode: ctx.mode, funcs: ctx.funcs };
+    try { var r = run(tree, c).value; return typeof r === "number" ? r : NaN; } catch (e) { return NaN; }
+  }
+  var API = { YS: YS, fx: fx, integrate: function (f, a, b) { return integrate(f, a, b); }, golden: function (f, a, b) { return golden(f, a, b); }, tokenize: tokenize, parse: parse, run: run, show: show, numText: numText, toFrac: toFrac, pretty: pretty, CalcError: CalcError, FUNCS: FUNCS, CONV: CONV, endsValue: endsValue,
     // One call for tests and quick use: text in, answer text out (or "ERR:…").
     calc: function (src, ctx) {
       ctx = ctx || {}; ctx.vars = ctx.vars || {}; ctx.mode = ctx.mode || {};
