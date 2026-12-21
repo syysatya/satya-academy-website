@@ -1366,15 +1366,15 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)");
   // Move the toolbox anywhere on the board (drag the grip) or shrink it to the current tool, so it never covers the
   // graph's equation list or a PDF. Position is remembered on this device.
-  const grip = el("button", "tbx-grip"); grip.type = "button"; grip.title = "Drag to move the toolbox"; grip.setAttribute("aria-label", "Move toolbox"); grip.innerHTML = "<span></span>";
+  const grip = el("button", "tbx-grip"); grip.type = "button"; grip.title = "Drag to move the toolbox · double-click to put it back at the bottom"; grip.setAttribute("aria-label", "Move toolbox"); grip.innerHTML = "<span></span>";
   tbx.prepend(grip);
   const minBtn = el("button", "tbx-min"); minBtn.type = "button"; minBtn.dataset.k = "minmax"; minBtn.title = "Shrink or expand the toolbox"; minBtn.setAttribute("aria-label", minBtn.title); minBtn.textContent = "▴";
   tbx.appendChild(minBtn);
-  const TBX_KEY = "sa-tbx-pos2"; // new default: a bar along the bottom
+  const TBX_KEY = "sa-tbx-pos3"; // reset: a bar along the bottom
   const placeTbx = (x, y) => {
     const box = q(".cb-left").getBoundingClientRect(), w = tbx.offsetWidth, hgt = tbx.offsetHeight;
     x = Math.max(4, Math.min(box.width - w - 4, x)); y = Math.max(4, Math.min(box.height - hgt - 4, y));
-    tbx.style.left = x + "px"; tbx.style.top = y + "px"; tbx.style.transform = "none";
+    tbx.style.left = x + "px"; tbx.style.top = y + "px"; tbx.style.bottom = "auto"; tbx.style.transform = "none";
     tbx.classList.toggle("high", y + hgt / 2 < box.height / 2); // pop-ups open below when the bar is near the top
     return [x, y];
   };
@@ -1387,6 +1387,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     const up = () => { grip.removeEventListener("pointermove", mv); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up); saveTbx(); };
     grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
   });
+  grip.addEventListener("dblclick", () => { ["left", "top", "bottom", "transform"].forEach((k) => tbx.style.removeProperty(k)); tbx.classList.remove("high"); try { localStorage.removeItem(TBX_KEY); } catch (e) {} });
   q(".cb-left").appendChild(tbx);
   try { const sv = JSON.parse(localStorage.getItem(TBX_KEY) || "null"); if (sv) { if (sv.mini) { tbx.classList.add("mini"); minBtn.textContent = "▾"; } requestAnimationFrame(() => placeTbx(sv.x, sv.y)); } } catch (e) {}
   window.addEventListener("resize", () => { if (tbx.style.top) placeTbx(parseFloat(tbx.style.left), parseFloat(tbx.style.top)); });
