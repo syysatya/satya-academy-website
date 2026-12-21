@@ -97,6 +97,12 @@ dialog.qdlg{width:min(620px,94vw);border:1px solid var(--line);border-radius:14p
 .cb-note[hidden]{display:none}
 .cb-calc{position:fixed;z-index:50;right:16px;bottom:16px;width:min(720px,calc(100vw - 32px));height:min(480px,calc(100vh - 120px));min-width:280px;min-height:260px;resize:both;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.35)}
 .cb-calc[hidden]{display:none}
+.cb-calc.ti84{background:transparent;border:0;box-shadow:none;border-radius:0;resize:none;min-width:0;min-height:0}
+.cb-calc.ti84 .bar{position:absolute;top:0;left:0;right:0;height:42px;min-height:0;background:transparent;border:0;z-index:2;padding:0 12px;justify-content:flex-end;gap:6px}
+.cb-calc.ti84 #calctitle,.cb-calc.ti84 .bar .muted,.cb-calc.ti84 #insertgraph{display:none!important}
+.cb-calc.ti84 .bar button{padding:3px 9px;min-height:0;height:24px;font:600 12px system-ui;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;box-shadow:none}
+.cb-calc.ti84 .bar button:hover{background:rgba(255,255,255,.28)}.cb-calc.ti84 iframe{background:transparent}
+
 #board .sb-paper{width:auto;max-width:11rem;margin:0}
 body.cb-full .cb-head,body.cb-full .cb-note{display:none}
 .cb-exit{position:fixed;z-index:60;right:10px;bottom:10px;opacity:.85}
@@ -495,10 +501,11 @@ function toggleCalc(on, which) {
   if (!on) return;
   // The graph is the live class graph, so students see what the teacher graphs (and can try their own) without leaving the board.
   const live = which === "ti84" && CALC.on ? (B.me && B.me.teacher ? "t" : "v") : "";
-  $("#calclive").hidden = !(which === "ti84" && B.me && B.me.teacher); $("#calclive").textContent = CALC.on ? "⏹ Stop showing" : "📡 Show to class";
-  const src = which === "ti84" ? "/tools/lib/ti84/embed.html" + (live ? "?live=" + live : "") : which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
+  $("#calclive").hidden = !(which === "ti84" && B.me && B.me.teacher); $("#calclive").textContent = CALC.on ? "⏹ Stop" : "📡 Show"; $("#closecalc").textContent = which === "ti84" ? "✕" : "Close";
+  const src = which === "ti84" ? "/tools/lib/ti84/embed.html?bare=1" + (live ? "&live=" + live : "") : which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   $("#calctitle").textContent = which === "ti84" ? "Satya Calc 84" : which === "sci" ? "Calculator" : "Graph";
-  if (which === "ti84") { const w = $("#calc"), h = Math.min(820, innerHeight - 90); w.style.height = h + "px"; w.style.width = Math.min(innerWidth - 32, Math.round((h - 40) * 0.43) + 16) + "px"; } else { $("#calc").style.width = ""; $("#calc").style.height = ""; }
+  $("#calc").classList.toggle("ti84", which === "ti84");
+  if (which === "ti84") { const w = $("#calc"), h = Math.min(820, innerHeight - 80); w.style.height = h + "px"; w.style.width = Math.min(innerWidth - 24, Math.round(h * 0.43)) + "px"; } else { $("#calc").style.width = ""; $("#calc").style.height = ""; }
   $("#insertgraph").hidden = which === "sci" || which === "ti84" || !(B.me && B.me.writable && (B.me.teacher || !B.locked));
   const f = $("#calc iframe");
   if (!f) $("#calc").insertAdjacentHTML("beforeend", `<iframe src="${src}" title="${which === "ti84" ? "Satya Calc 84" : which === "sci" ? "Scientific" : "Graphing"} calculator"></iframe>`);

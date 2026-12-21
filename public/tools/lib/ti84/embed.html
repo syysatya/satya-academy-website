@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Satya Calc 84 | Satya Academy</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="/tools/lib/ti84/ti84.css">
-<style>html,body{margin:0;background:#e9eef6;height:100%;overflow:hidden}body{display:flex;justify-content:center;align-items:flex-start;padding:6px 0;box-sizing:border-box}
+<style>html,body{margin:0;background:transparent;height:100%;overflow:hidden}body{display:flex;justify-content:center;align-items:flex-start;padding:0;box-sizing:border-box}.sc84{box-shadow:none}.bare .sc84-brand>span{visibility:hidden}
 #viewonly{position:fixed;inset:0;z-index:5;cursor:not-allowed}#livetag{position:fixed;left:50%;bottom:3px;white-space:nowrap;transform:translateX(-50%);z-index:6;background:#c62828;color:#fff;font:600 11px system-ui;padding:2px 9px;border-radius:999px;pointer-events:none}</style>
 </head><body>
 <div id="calc"></div>
@@ -10,7 +10,7 @@
 <script>
 // In the class board's movable window. ?live=t : the teacher's calculator shown to the class (every key goes to the board);
 // ?live=v : a student's view of it (read-only, keys arrive from the teacher). Otherwise: the person's own calculator.
-var Q = new URLSearchParams(location.search), LIVE = Q.get("live"), el = document.getElementById("calc"), replaying = false;
+var Q = new URLSearchParams(location.search); if (Q.get("bare")) document.documentElement.className = "bare"; var LIVE = Q.get("live"), el = document.getElementById("calc"), replaying = false;
 var c = SatyaTI84.mount(el, LIVE ? { fresh: true, onPress: function (a) { if (LIVE === "t" && !replaying) parent.postMessage({ t: "ti84act", a: a }, location.origin); } } : { key: "satya-calc84" });
 if (LIVE === "v") document.body.insertAdjacentHTML("beforeend", '<div id="viewonly" title="The teacher is using this calculator"></div><div id="livetag">● Teacher\'s calculator (live)</div>');
 if (LIVE === "t") document.body.insertAdjacentHTML("beforeend", '<div id="livetag">● Showing to class</div>');
@@ -22,7 +22,7 @@ addEventListener("message", function (e) {
 var nat = null;
 function fit() {
   if (!nat) { el.style.setProperty("--s", "1"); nat = { w: el.offsetWidth || 360, h: el.offsetHeight || 840 }; }
-  var s = Math.max(0.4, Math.min(1.5, (innerWidth - 10) / nat.w, (innerHeight - 12) / nat.h));
+  var s = Math.max(0.4, Math.min(1.5, innerWidth / nat.w, innerHeight / nat.h));
   el.style.setProperty("--s", s.toFixed(3));
 }
 addEventListener("resize", fit); fit(); setTimeout(function () { nat = null; fit(); }, 300); el.focus({ preventScroll: true });
