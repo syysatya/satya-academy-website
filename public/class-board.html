@@ -114,23 +114,23 @@ body.v2 .cb-left{position:relative;border-radius:14px;overflow:hidden}
 body.v2 .cb-tabbar{background:#06152b;border:0}
 body.v2 #board .sb{border:0;border-radius:14px}
 body.v2 #board .sb-bar,body.v2 #anntools{display:none!important}
-.tbx{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(12,29,58,.3);color:#0c1d3a}
+.tbx{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:row;align-items:center;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(12,29,58,.3);color:#0c1d3a}
 .tbx>button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer;position:relative;font-size:1.05rem}
 .tbx>button:hover{background:#eef3fb}.tbx>button[aria-pressed=true]{background:#dce8fd;color:#0f47a1}
 .tbx>button:disabled{opacity:.3;cursor:not-allowed}
-.tbx hr{border:0;border-top:1px solid #dbe4f1;margin:3px 6px;width:28px}
+.tbx hr{border:0;border-left:1px solid #dbe4f1;margin:6px 3px;height:28px;width:0}
 .tbx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tbx .sw{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(12,29,58,.35)}
 .tbx .more::after{content:"";position:absolute;right:4px;bottom:4px;border:3px solid transparent;border-right-color:#94a3b8;border-bottom-color:#94a3b8}
-.tbx-pop{position:absolute;left:54px;background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:6px;display:flex;gap:4px;flex-wrap:wrap;color:#0c1d3a;z-index:8}
+.tbx-pop{position:absolute;bottom:54px;background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:6px;display:flex;gap:4px;flex-wrap:wrap;color:#0c1d3a;z-index:8}
 .tbx-pop[hidden]{display:none}.tbx-pop button{min-width:38px;height:38px;border-radius:9px;border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0 8px;color:inherit;font:inherit;font-size:.9rem}
 .tbx-pop button:hover{background:#eef3fb}.tbx-pop button[aria-pressed=true]{background:#dce8fd}
-.tbx-grip{height:16px;width:40px;border:0;background:none;cursor:grab;display:grid;place-items:center;color:#94a3b8;touch-action:none;padding:0}
-.tbx-grip:active{cursor:grabbing}.tbx-grip span{width:22px;height:4px;border-radius:2px;background:currentColor;box-shadow:0 -5px 0 currentColor;display:block;margin-top:5px}
-.tbx-min{height:22px!important;font-size:.8rem!important;color:#64748b!important}
+.tbx-grip{height:40px;width:16px;border:0;background:none;cursor:grab;display:grid;place-items:center;color:#94a3b8;touch-action:none;padding:0}
+.tbx-grip:active{cursor:grabbing}.tbx-grip span{width:4px;height:22px;border-radius:2px;background:currentColor;box-shadow:-5px 0 0 currentColor;display:block;margin-left:5px}
+.tbx-min{width:22px!important;font-size:.8rem!important;color:#64748b!important}
 .tbx.mini>button:not([data-k=minmax]):not([aria-pressed=true]),.tbx.mini>hr{display:none}
-.tbx.right .tbx-pop{left:auto;right:54px}.tbx.right .tbx-tip{left:auto;right:50px}
-.tbx-tip{position:absolute;left:50px;white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.12s;z-index:9}
+.tbx.high .tbx-pop{bottom:auto;top:54px}.tbx.high .tbx-tip{bottom:auto;top:48px}
+.tbx-tip{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.12s;z-index:9}
 .tbx>button:hover .tbx-tip{opacity:1}.tbx:has(.tbx-pop:not([hidden])) .tbx-tip{opacity:0!important}
 body.v2 .cb-side{background:#0d2748;border:0;border-radius:14px;color:#eaf1fb}
 body.v2 .cb-side .tab{color:#9db4d6}body.v2 .cb-side .tab[aria-selected=true]{color:#fff}
@@ -184,13 +184,18 @@ body.v2 .chat-list{flex:1;overflow:auto;padding:12px}
 .cb-zoom{position:absolute;right:12px;top:12px;z-index:6;display:flex;flex-direction:column;gap:6px}
 .cb-zoom button,.cb-pg button{border:0;cursor:pointer}
 .cb-zoom button{width:38px;height:38px;border-radius:50%;background:#fff;color:#0c1d3a;box-shadow:0 2px 10px rgba(12,29,58,.15);font-size:18px;display:grid;place-items:center}
-.cb-pg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;gap:6px;align-items:center;background:rgba(13,39,72,.92);color:#fff;border-radius:999px;padding:4px 8px;font-size:13px}
+.cb-pg{position:absolute;right:62px;top:12px;z-index:6;display:flex;gap:6px;align-items:center;background:rgba(13,39,72,.92);color:#fff;border-radius:999px;padding:4px 8px;font-size:13px}
 .cb-pg button{width:26px;height:26px;border-radius:50%;background:none;color:#fff;font-size:15px}.cb-pg button:hover{background:rgba(255,255,255,.15)}
 .cb-view{position:fixed;inset:4vh 4vw;z-index:80;background:#06152b;border:1px solid #1d3a63;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
 .cb-view header{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;color:#fff}.cb-view iframe{flex:1;border:0;background:#fff}
 body.embedv .cb-rail,body.embedv .cb-pill,body.embedv .cb-side,body.embedv .cb-head .cb-brand,body.embedv #extbtn,body.embedv .cb-timer{display:none!important}
 body.v2 #board .sb-stage{--sb-desk:#ffffff}
-body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius:999px;padding:4px 8px;bottom:12px}
+body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius:999px;padding:4px 8px;top:12px;bottom:auto;left:auto;right:62px;transform:none}
+.cb-scrload{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#0c1d3a;color:#fff;font-size:15px;text-align:center}.cb-scrload[hidden]{display:none}
+.cb-scrload i{display:block;width:38px;height:38px;margin:0 auto 12px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:cbspin .8s linear infinite}@keyframes cbspin{to{transform:rotate(360deg)}}
+.cb-zoom .cb-menu{position:absolute;right:46px;top:0;min-width:220px;max-height:70vh;overflow:auto;background:#fff;color:#0c1d3a;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:8px;font-size:13px;z-index:9}
+.cb-zoom .cb-menu[hidden]{display:none}.cb-menu table{border-collapse:collapse;width:100%}.cb-menu td{padding:3px 6px}.cb-menu kbd{background:#eef3fb;border:1px solid #dbe4f1;border-radius:5px;padding:1px 6px;font:600 12px system-ui;white-space:nowrap}
+.cb-menu button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:7px 9px;font:inherit;cursor:pointer;color:inherit}.cb-menu button:hover{background:#eef3fb}
 body.v2 .cb-pnav .btn{background:none!important;border:0!important;color:#fff!important;width:26px;height:26px;min-width:0;padding:0;border-radius:50%!important}
 body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
 </style><script src="/features.js"></script></head>
@@ -328,7 +333,7 @@ async function start() {
     imageUrl: (key) => "/api/classboard/img/" + key.slice("boardimg/".length) + (SQ.includes("k=") ? SQ + "&c=" + SID : ""), // guests: pass the link key
     onOp: (op) => sendMsg(op),
     pageAt: () => { const c = curTab(), end = c.pg + tabLen(c); return c.k === "board" && end < (B.pagesN || 1) ? end : null; }, // new page stays in this board
-    onLive: throttle((d) => sendMsg({ t: "live", st: d ? d.st : null }), 80),
+    onLive: throttle((d) => sendMsg(d && d.ed ? { t: "live", st: d.st, ed: d.ed } : { t: "live", st: d ? d.st : null }), 80),
     onLaser: throttle((p) => sendMsg({ t: "laser", pg: p.pg, x: p.x, y: p.y }), 50),
     // Live pointer: about 10 updates a second, and only while cursors are on (students' go only to the teacher).
     onCursor: throttle((c) => { if (!B.cursors) return; if (c) { B.curShown = true; sendMsg({ t: "cur", pg: c.pg, x: c.x, y: c.y }); } else if (B.curShown) { B.curShown = false; sendMsg({ t: "cur", x: null }); } }, 100),
@@ -1066,27 +1071,64 @@ document.addEventListener("keydown", (e) => { if (!B.me || !B.me.teacher || $("#
 // ---------- Screen share (pushed through the class video session) ----------
 function showScreen(key) {
   const v = $("#screenvid"), src = key === AV.key && AV.screen ? new MediaStream([AV.screen.track]) : (AV.peers.get(key) || {}).screen || null;
-  if (src && v.srcObject && v.srcObject.getTracks()[0] === src.getTracks()[0]) return;
+  if (src && v.srcObject && v.srcObject.getTracks()[0] === src.getTracks()[0]) return scrWatch(key);
   v.srcObject = src; if (src) v.play().catch(() => {});
+  scrWatch(key);
 }
 async function shareStart() {
   if (!AV.on) return toast("Join video first, then share your screen.", true);
+  if (AV.sharing) return; AV.sharing = true;
+  const btn = $("#avscreen"); btn.setAttribute("aria-busy", "true"); btn.style.opacity = ".6";
+  const done = () => { AV.sharing = false; btn.removeAttribute("aria-busy"); btn.style.opacity = ""; };
   let track, sound;
-  try { const ds = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 20 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: "include" });
-    track = ds.getVideoTracks()[0]; sound = ds.getAudioTracks()[0] || null; } catch (e) { return; } // sound: only if "Share audio" was ticked in the browser's picker
+  // At most Full HD: a 4K screen's first frame took many seconds to arrive and showed black meanwhile.
+  try { const ds = await navigator.mediaDevices.getDisplayMedia({ video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 15, max: 20 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: "include" });
+    track = ds.getVideoTracks()[0]; sound = ds.getAudioTracks()[0] || null; } catch (e) { done(); return; } // sound: only if "Share audio" was ticked in the browser's picker
   track.contentHint = "detail";
-  try {
-    const tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ maxBitrate: 1500000, priority: "medium" }] });
-    const ta = sound ? AV.pc.addTransceiver(sound, { direction: "sendonly", sendEncodings: [{ maxBitrate: 96000 }] }) : null;
-    await AV.pc.setLocalDescription(await AV.pc.createOffer());
-    const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp,
-      tracks: [{ location: "local", mid: tr.mid, trackName: AV.key + "-screen" }].concat(ta ? [{ location: "local", mid: ta.mid, trackName: AV.key + "-saudio" }] : []) });
-    await AV.pc.setRemoteDescription(r.sessionDescription);
-    AV.screen = { track, tr, sound, ta }; track.onended = shareStop;
-    if (sound) toast("Sharing screen with sound.");
-    $("#avscreen").setAttribute("aria-pressed", "true"); avAnnounce();
-    if (B.me.teacher) screenTab(AV.key, "My screen", true);
-  } catch (e) { track.stop(); toast("Could not share the screen.", true); }
+  toast("Starting screen share…");
+  // In the video queue, so it never clashes with someone else's video being connected at the same moment (that clash left a black screen).
+  await avQueue(async () => {
+    try {
+      if (!AV.on) throw new Error("video off");
+      const tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ maxBitrate: 1500000, maxFramerate: 15, priority: "medium" }] });
+      try { const ps = tr.sender.getParameters(); ps.degradationPreference = "maintain-resolution"; await tr.sender.setParameters(ps); } catch (e) {}
+      const ta = sound ? AV.pc.addTransceiver(sound, { direction: "sendonly", sendEncodings: [{ maxBitrate: 96000 }] }) : null;
+      await AV.pc.setLocalDescription(await AV.pc.createOffer());
+      const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp,
+        tracks: [{ location: "local", mid: tr.mid, trackName: AV.key + "-screen" }].concat(ta ? [{ location: "local", mid: ta.mid, trackName: AV.key + "-saudio" }] : []) });
+      await AV.pc.setRemoteDescription(r.sessionDescription);
+      AV.screen = { track, tr, sound, ta }; track.onended = shareStop;
+      toast(sound ? "Sharing screen with sound." : "You are sharing your screen.");
+      $("#avscreen").setAttribute("aria-pressed", "true"); avAnnounce();
+      if (B.me.teacher) screenTab(AV.key, "My screen", true);
+    } catch (e) { track.stop(); if (sound) sound.stop(); toast("Could not share the screen. Please try again.", true); }
+  });
+  done();
+}
+// A shared screen that stays black: drop that one video and fetch it again (the sender then sends a fresh full picture).
+function screenRepull(key) {
+  const p = AV.peers.get(key); if (!p || !AV.on || !p.names) return;
+  const n = key + "-screen", mid = p.names.get(n); if (!mid) { avQueue(() => avPull(p)); return; }
+  avQueue(async () => { try { AV.byMid.delete(mid); p.names.delete(n); p.screen = null; await avRenego(await avApi("close", { sessionId: AV.sid, token: AV.token, mids: [mid] })); } catch (e) {} await avPull(p); });
+}
+// "Loading…" over a screen tab until the first picture arrives; one automatic retry after 6 s.
+function scrWatch(key) {
+  let ld = $("#scrload"); if (!ld) { ld = document.createElement("div"); ld.id = "scrload"; ld.className = "cb-scrload"; $("#stagewrap").appendChild(ld); }
+  clearInterval(scrWatch.t);
+  if (scrWatch.key !== key) { scrWatch.key = key; scrWatch.at = Date.now(); scrWatch.retried = false; }
+  const v = $("#screenvid");
+  const tick = () => {
+    const c = curTab();
+    if (c.k !== "screen" || c.key !== key) { ld.hidden = true; clearInterval(scrWatch.t); scrWatch.key = null; return; }
+    if (v.srcObject && v.videoWidth > 0 && v.readyState >= 2) { ld.hidden = true; clearInterval(scrWatch.t); return; }
+    const wait = Date.now() - scrWatch.at;
+    const html = !AV.on && key !== AV.key ? "<div>Press <b>Join</b> (video/audio) to see the shared screen.</div>"
+      : `<div><i></i>${wait > 12000 ? "Still connecting to the shared screen…<br><small>If it stays like this, ask them to stop sharing and share again.</small>" : "Loading the shared screen…"}</div>`;
+    if (ld.dataset.h !== html) { ld.dataset.h = html; ld.innerHTML = html; }
+    ld.hidden = false;
+    if (wait > 6000 && !scrWatch.retried && key !== AV.key && AV.on) { scrWatch.retried = true; screenRepull(key); }
+  };
+  tick(); scrWatch.t = setInterval(tick, 400);
 }
 async function shareStop() {
   const sc = AV.screen; if (!sc) return; AV.screen = null; sc.track.stop(); if (sc.sound) sc.sound.stop();
@@ -1314,12 +1356,12 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     shapes: I('<rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/><path d="M14 4h7M3 21l7-7"/>'), eraser: I('<path d="m7 21-4-4L14 6l7 7-8 8zM22 21H7"/>'),
     geo: I('<path d="M3 21 21 3M7 21l-4-4M11 17l-2-2M15 13l-2-2M19 9l-2-2"/>'), laser: I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
     undo: I('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>'), redo: I('<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h4"/>'),
-    page: I('<path d="M6 3h9l3 3v15H6z"/><path d="M12 10v6M9 13h6"/>'), gap: I('<path d="M3 7h18M3 17h18M12 9v6M9.5 12.5 12 15l2.5-2.5"/>') };
+    page: I('<path d="M6 3h9l3 3v15H6z"/><path d="M12 10v6M9 13h6"/>'), math: I('<path d="M18 5H6l6 7-6 7h12"/>'), gap: I('<path d="M3 7h18M3 17h18M12 9v6M9.5 12.5 12 15l2.5-2.5"/>') };
   const tbx = el("div", "tbx"); tbx.setAttribute("role", "toolbar"); tbx.setAttribute("aria-label", "Drawing tools");
   const B1 = (k, tip, extra = "") => `<button type="button" data-k="${k}" class="${extra}">${ICON[k] || ""}<span class="tbx-tip">${tip}</span></button>`;
   tbx.innerHTML = B1("select", "Select · move · use the page underneath (V)") + B1("pen", "Pen (P)") + B1("hl", "Highlighter (H)")
     + `<button type="button" data-k="color" class="more"><span class="sw" id="tbxsw" style="background:#1f4fd1"></span><span class="tbx-tip">Colour &amp; size</span></button>`
-    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E)") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)")
+    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E)") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)") + B1("math", "Handwriting → maths: select your writing first (M)")
     + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)");
   // Move the toolbox anywhere on the board (drag the grip) or shrink it to the current tool, so it never covers the
   // graph's equation list or a PDF. Position is remembered on this device.
@@ -1327,12 +1369,12 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   tbx.prepend(grip);
   const minBtn = el("button", "tbx-min"); minBtn.type = "button"; minBtn.dataset.k = "minmax"; minBtn.title = "Shrink or expand the toolbox"; minBtn.setAttribute("aria-label", minBtn.title); minBtn.textContent = "▴";
   tbx.appendChild(minBtn);
-  const TBX_KEY = "sa-tbx-pos";
+  const TBX_KEY = "sa-tbx-pos2"; // new default: a bar along the bottom
   const placeTbx = (x, y) => {
     const box = q(".cb-left").getBoundingClientRect(), w = tbx.offsetWidth, hgt = tbx.offsetHeight;
     x = Math.max(4, Math.min(box.width - w - 4, x)); y = Math.max(4, Math.min(box.height - hgt - 4, y));
     tbx.style.left = x + "px"; tbx.style.top = y + "px"; tbx.style.transform = "none";
-    tbx.classList.toggle("right", x + w / 2 > box.width / 2);
+    tbx.classList.toggle("high", y + hgt / 2 < box.height / 2); // pop-ups open below when the bar is near the top
     return [x, y];
   };
   const saveTbx = () => { try { localStorage.setItem(TBX_KEY, JSON.stringify({ x: parseFloat(tbx.style.left) || 12, y: parseFloat(tbx.style.top) || 0, mini: tbx.classList.contains("mini") })); } catch (e) {} };
@@ -1356,11 +1398,11 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", gap: "Insert space", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
   const native = (label) => { const bar = q("#board .sb-bar"); return bar && [...bar.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || b.title || "").startsWith(label)); };
   const onStage = () => !q("#stagewrap").hidden;
-  const BOARD_ONLY = ["text", "shapes", "geo", "laser", "gap", "redo", "page"];
+  const BOARD_ONLY = ["text", "shapes", "geo", "laser", "gap", "redo", "page", "math"];
   let cur = "pen";
   const press = (k) => { cur = k; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k || (k in { line: 1, arrow: 1, rect: 1, ellipse: 1 } && b.dataset.k === "shapes")))); };
   const closePops = () => [popC, popS, popG].forEach((p) => (p.hidden = true));
-  const openTPop = (p, b) => { const was = !p.hidden; closePops(); if (was) return; p.style.top = b.offsetTop + "px"; p.hidden = false; };
+  const openTPop = (p, b) => { const was = !p.hidden; closePops(); if (was) return; p.style.left = Math.max(0, b.offsetLeft - 60) + "px"; p.hidden = false; };
   const annOn = (on) => { if (!!ANN.on !== on) q("#annpen").click(); };
   window.TBX = { pick(k) {
     closePops();
@@ -1380,6 +1422,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     if (b.dataset.k === "color") return openTPop(popC, b);
     if (b.dataset.k === "shapes") return openTPop(popS, b);
     if (b.dataset.k === "geo") return openTPop(popG, b);
+    if (b.dataset.k === "math") { closePops(); return inkToMath(); }
     if (b.dataset.k) return TBX.pick(b.dataset.k);
     if (b.dataset.shape) return TBX.pick(b.dataset.shape);
     if (b.dataset.geo) { closePops(); const n = native(b.dataset.geo); if (n) n.click(); return; }
@@ -1464,6 +1507,44 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   pg.onclick = (e) => { const b = e.target.closest("[data-p]"); if (!b || !B.board) return; if (b.dataset.p === "add") { const n = native("Add a page"); if (n) n.click(); return; }
     const m = (q("#board .sb-pageno").textContent || "").match(/(\d+)\D+(\d+)/); if (!m) return; const to = Math.max(0, Math.min(+m[2] - 1, +m[1] - 1 + +b.dataset.p)); B.board.scrollToPage(to); };
   q("#board").appendChild(zm); q("#board").appendChild(pg);
+  // Keyboard shortcuts list (⌨ or ?), and Find student (teacher): jump to where a student's pointer is.
+  const SC = [["V or S", "Select"], ["Q", "Lasso select"], ["P", "Pen"], ["H", "Highlighter"], ["E", "Eraser"], ["T", "Text (click a text to edit it)"], ["L", "Straight line"], ["A", "Arrow"], ["R", "Rectangle"], ["O", "Circle"], ["X", "Laser pointer"],
+    ["M", "Handwriting → maths (select first)"], ["Double-click", "Edit a text"], ["Enter", "New line in a text"], ["Ctrl+Enter", "Finish the text"], ["Ctrl+Z / Ctrl+Y", "Undo / redo"], ["Ctrl+C / X / V", "Copy / cut / paste"], ["Ctrl+D", "Duplicate"], ["Delete", "Delete selection"],
+    ["Space + drag", "Move around"], ["+ / −", "Zoom in / out"], ["PageUp / PageDown", "Previous / next page"], ["Esc", "Leave full screen"], ["?", "Show this list"]];
+  zm.insertAdjacentHTML("beforeend", '<button type="button" id="r-find" title="Find student: jump to where a student is on the board" hidden>🔍</button><button type="button" id="r-keys" title="Keyboard shortcuts (?)">⌨</button>'
+    + '<div class="cb-menu" id="r-keysm" hidden><strong>Keyboard shortcuts</strong><table>' + SC.map(([k, d]) => `<tr><td><kbd>${k}</kbd></td><td>${d}</td></tr>`).join("") + '</table></div><div class="cb-menu" id="r-findm" hidden></div>');
+  const keysM = q("#r-keysm"), findM = q("#r-findm");
+  const toggleKeys = () => { findM.hidden = true; keysM.hidden = !keysM.hidden; };
+  q("#r-keys").onclick = (e) => { e.stopPropagation(); toggleKeys(); };
+  q("#r-find").onclick = (e) => { e.stopPropagation(); keysM.hidden = true; if (!findM.hidden) { findM.hidden = true; return; }
+    const list = B.board && B.board.cursorList ? B.board.cursorList().filter((c) => !c.teacher) : [];
+    findM.innerHTML = "<strong>Find student</strong>" + (list.length ? list.map((c) => `<button type="button" data-by="${esc(c.by)}">📍 ${esc(c.name || "Student")}</button>`).join("")
+      : '<p class="muted" style="margin:6px 2px">No student on the board right now. A student shows here once they move their mouse or pen on the board (Show cursors must be on).</p>');
+    findM.hidden = false; };
+  findM.onclick = (e) => { e.stopPropagation(); const b = e.target.closest("[data-by]"); if (!b) return; findM.hidden = true;
+    if (!q("#stagewrap").hidden) return toast("Open the board tab first, then use Find student.", true);
+    if (!B.board.findCursor(b.dataset.by)) toast("That student isn't on the board right now.", true); };
+  document.addEventListener("click", (e) => { if (!e.target.closest(".cb-zoom")) { keysM.hidden = true; findM.hidden = true; } });
+  setInterval(() => { q("#r-find").hidden = !(B.me && B.me.teacher); }, 1000);
+  // Handwriting → maths: the selected ink is read by AI and replaced with typed maths in the same place.
+  window.inkToMath = async () => {
+    if (!B.board || !B.board.selectionImage) return;
+    if (!B.board.hasSelection()) { TBX.pick("select"); return toast("Select your handwriting first (drag a box around it with Select, or Q for lasso), then press ∑ again."); }
+    const shot = B.board.selectionImage(); if (!shot) return;
+    const mb = tbx.querySelector('[data-k="math"]'); mb.disabled = true; toast("Reading your handwriting…");
+    try { const r = await fetch("/api/ink-math", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ image: shot.image }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.latex) throw new Error(d.error || "Could not read the handwriting.");
+      if (!B.board.replaceWithMath(shot, d.latex)) throw new Error("The writing changed while it was being read. Try again.");
+      toast("Converted. Undo (Ctrl+Z) brings the handwriting back.");
+    } catch (e) { toast(e.message || "Could not read the handwriting.", true); }
+    mb.disabled = false;
+  };
+  document.addEventListener("keydown", (e) => {
+    const t = e.target; if (e.ctrlKey || e.metaKey || e.altKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+    if (e.key === "?") { e.preventDefault(); toggleKeys(); }
+    else if ((e.key === "m" || e.key === "M") && curTab().k === "board") { e.preventDefault(); inkToMath(); }
+  });
   setInterval(() => { const m = ((q("#board .sb-pageno") || {}).textContent || "").match(/(\d+)\D+(\d+)/); if (m) q("#pglab").textContent = `Page ${m[1]} / ${m[2]}`; }, 500);
   // Past class notes open inside the class, not a new tab.
   nts.addEventListener("click", (e) => { const a = e.target.closest("a[href^='/class-board']"); if (!a) return; e.preventDefault(); nts.hidden = true;
