@@ -22,6 +22,7 @@ export function viewAsFor(request: Request, kind: "t" | "s" | "p"): number | nul
   const p = new URL(request.url).pathname;
   if (p.startsWith("/api/admin/") || (p.startsWith("/api/auth/") && p !== "/api/auth/me") || onAdminPage(request)) return null;
   if (kind === "t" && !onTeachPage(request)) return null;
+  if (kind === "s" && onTeachPage(request)) return null; // the teacher dashboard (and its login) is always the admin's own
   if (kind === "p" && !onParentPage(request)) return null;
   return v.id;
 }
