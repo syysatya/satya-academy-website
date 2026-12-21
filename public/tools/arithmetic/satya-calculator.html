@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Satya Calc 84: TI-84-style calculator | Satya Academy</title>
+<meta name="description" content="A free online TI-84 style calculator: the same keys, menus and answers as the TI-84 Plus CE, made by Satya Academy for SAT, AP and school maths practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
+<link rel="stylesheet" href="/tools/lib/ti84/ti84.css">
+<style>
+/* Styles for this tool only. Colours follow the site: royal blue #0f47a1, pencil orange #e8531d. */
+:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#0c1d3a;--soft:#4a5d7a;--line:#d3deee}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#06152b;--card:#0d2748;--ink:#eaf1fb;--soft:#9db4d6;--line:#1d3a63}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bricolage Grotesque",Georgia,sans-serif;line-height:1.1;margin:0;letter-spacing:-.01em}
+:focus-visible{outline:3px solid #e8531d;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,2.5vw,28px) max(4vw,16px) 24px}
+.head h1{font-size:clamp(2rem,4.5vw,3rem);font-weight:800}
+.head p{color:var(--soft);max-width:66ch;margin:8px 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.zoom{display:flex;justify-content:center;gap:10px;margin-bottom:14px}.zoom button{width:46px;height:38px;border:0;border-radius:10px;background:#0f47a1;color:#fff;font-size:20px;cursor:pointer}
+.tips{color:var(--soft);font-size:.9rem;text-align:center;margin:12px 0 0}
+</style>
+</head>
+<body>
+<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
+<p class="sa-crumb"><a href="/tools/">Math Tools</a><span aria-hidden="true">›</span><a href="/tools/arithmetic/">Number &amp; Arithmetic</a><span aria-hidden="true">›</span>Satya Calc 84</p>
+<main class="wrap">
+  <header class="head">
+    <h1>Satya Calc 84</h1>
+    <p>A TI-84-style calculator with the same keys and menus as the TI-84 Plus CE, so the button habits you learn here work on exam day.</p>
+  </header>
+  <section class="card">
+    <div class="zoom"><button type="button" id="zin" aria-label="Bigger">+</button><button type="button" id="zout" aria-label="Smaller">−</button></div>
+    <div id="calc"></div>
+    <p class="tips">Tip: click the calculator, then you can type on your keyboard too (Enter, Backspace, arrows, Esc = clear).</p>
+  </section>
+</main>
+
+<section class="sa-learn" aria-label="How to use and the math behind it">
+  <div>
+    <h2>How to use this tool</h2>
+    <ol>
+      <li>Press keys as on a TI-84: <b>2nd</b> (blue) gives the blue word above a key, <b>alpha</b> (green) gives the green letter.</li>
+      <li><b>enter</b> works it out. <b>2nd enter</b> (entry) brings back what you typed before; <b>▲</b> picks an earlier answer, enter pastes it.</li>
+      <li><b>math</b> opens MATH, NUM, CMPLX, PROB and FRAC menus (◀ ▶ change tab, a number picks). <b>2nd math</b> = TEST, <b>2nd apps</b> = ANGLE, <b>2nd 0</b> = CATALOG.</li>
+      <li><b>mode</b> sets degrees or radians, decimals (FLOAT / FIX), fractions and complex numbers.</li>
+      <li>Type a fraction with <b>alpha y=</b> → 1:n/d. Change an answer with ►Frac or ►Dec.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>The math behind it</h2>
+    <h3>Order of operations, the TI-84 way</h3>
+    <p>Brackets and functions first, then powers (worked left to right, so 2^3^2 = 64), then the negative sign (so −2² = −4), then nPr/nCr, then × and ÷ (including 2π-style multiplication), then + and −.</p>
+    <h3>Try this</h3>
+    <ul>
+      <li>Work out −2² and (−2)². Why are they different?</li>
+      <li>In DEGREE mode find sin(30). Switch to RADIAN and try sin(π/6).</li>
+      <li>Find 1/3 + 1/6 with the n/d template, then press ►Dec.</li>
+      <li>Use fnInt(X²,X,0,3) and check it by hand.</li>
+    </ul>
+    <p class="muted">Graphs, tables, lists, statistics, distributions, matrices and programs are coming in the next updates. Satya Calc 84 is Satya Academy's own calculator; it is not made by or connected with Texas Instruments.</p>
+  </div>
+</section>
+<section class="sa-related" id="sa-related" data-tool="satya-calc-84" hidden></section>
+<footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
+<script src="/tools/lib/ti84/engine.js"></script><script src="/tools/lib/ti84/ti84.js"></script>
+<script>
+var el = document.getElementById("calc"), calc = SatyaTI84.mount(el, { key: "satya-calc84" }), size = 1;
+try { size = Number(localStorage.getItem("satya-calc84-size")) || 1; } catch (e) {}
+function setSize(s) { size = Math.max(0.7, Math.min(1.6, s)); el.style.setProperty("--s", size); try { localStorage.setItem("satya-calc84-size", size); } catch (e) {} }
+document.getElementById("zin").onclick = function () { setSize(size + 0.1); };
+document.getElementById("zout").onclick = function () { setSize(size - 0.1); };
+setSize(Math.min(size, (innerWidth - 40) / 360));
+</script>
+<script src="/tools.js" defer></script>
+<script src="/tools/lib/scratchpad.js" defer></script>
+</body>
+</html>
