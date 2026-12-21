@@ -1644,7 +1644,11 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   add.addEventListener("click", (e) => { if (e.target.closest('[data-v2="lib"]')) { add.hidden = true; setTimeout(() => q("#r-lib").click(), 0); } });
   // Past class notes: earlier boards of this class's student(s), newest first; open read-only in a new tab.
   const nts = pop("p-notes", ""); nts.style.width = "320px"; nts.style.maxHeight = "70vh"; nts.style.overflow = "auto";
-  q("#r-notes").onclick = async () => { openPop(nts, q("#r-notes")); if (nts.hidden) return;
+  q("#r-notes").title = "Notebook: this student's past class boards"; q("#r-notes").onclick = () => { // Student Notebook inside the class (same window, closes back to the class)
+    const old = document.querySelector(".cb-view.nbv"); if (old) { old.remove(); return; }
+    const v = el("div", "cb-view nbv", `<header><strong style="flex:1">📓 Notebook</strong><a class="btn secondary small" href="/notebook?session=${SID}" target="_blank" rel="noopener">Open in new tab</a><button class="btn small" type="button">✕ Close</button></header><iframe src="/notebook?session=${SID}&embed=1" title="Student notebook"></iframe>`);
+    v.querySelector("button").onclick = () => v.remove(); document.body.appendChild(v); };
+  q("#r-notes").dataset.oldNotes = "1"; const oldNotes = async () => { openPop(nts, q("#r-notes")); if (nts.hidden) return;
     nts.innerHTML = '<h4>Past class notes</h4><p class="muted" style="margin:.4rem .6rem">Loading…</p>';
     try { const d = await api("/api/notes?session=" + SID); const L = d.notes.filter((n) => n.id !== SID).slice(0, 60);
       nts.innerHTML = '<h4>Past class notes</h4>' + (L.length ? L.map((n) => `<a href="/class-board?c=${n.id}" target="_blank" rel="noopener" style="display:block;padding:.45rem .6rem;border-radius:9px;background:#123057;margin:.25rem .3rem;color:#eaf1fb;text-decoration:none">
