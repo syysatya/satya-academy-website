@@ -30,3 +30,14 @@ test("variables and Ans", () => {
   const ctx = { vars: {}, mode: {} };
   assert.equal(C.calc("5→A", ctx), "5"); assert.equal(C.calc("A²", ctx), "25"); assert.equal(C.calc("Ans+1", ctx), "26");
 });
+test("Y= functions (phase 2)", () => {
+  const funcs = { "Y₁": C.parse(C.tokenize("X²+1")), "Y₂": C.parse(C.tokenize("Y₁(X)×2")) };
+  const ctx = { vars: { X: 2 }, mode: {}, funcs };
+  assert.equal(C.calc("Y₁(3)", ctx), "10"); assert.equal(C.calc("Y₁", ctx), "5"); assert.equal(C.calc("Y₂(1)", ctx), "4");
+  assert.equal(C.calc("Y₃", ctx), "ERR:UNDEFINED");
+  assert.equal(C.fx(funcs["Y₁"], 4, { vars: {}, mode: {}, funcs }), 17);
+  assert.ok(Number.isNaN(C.fx(C.parse(C.tokenize("√(X)")), -1, { vars: {}, mode: {}, funcs })));
+  const loop = { "Y₁": C.parse(C.tokenize("Y₁+1")) };
+  assert.equal(C.calc("Y₁", { vars: {}, mode: {}, funcs: loop }), "ERR:INVALID");
+  assert.ok(Math.abs(C.integrate((x) => x * x, -2, 2) - 16 / 3) < 1e-9);
+});
