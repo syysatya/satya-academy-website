@@ -12,7 +12,7 @@ export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 2000, pages: 6
 // Host controls: chatOff / filesOff block every student; block.* blocks single students (by user id).
 // Blocking drawing keeps what students already drew; it only stops new ink.
 export interface Perms { chatOff?: boolean; filesOff?: boolean; block?: { draw: number[]; chat: number[]; files: number[] } }
-export interface BoardMeta extends Perms { curOff?: boolean; paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number; timer?: Timer | null }
+export interface BoardMeta extends Perms { curOff?: boolean; paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number; timer?: Timer | null; calc?: { acts: string[] } | null }
 export interface Timer { end: number; dur: number; label: string; paused?: number }
 export interface Tab { id: string; k: "board" | "pdf" | "sheet" | "slides" | "screen" | "graph" | "yt" | "doc" | "web"; title: string; pg: number; n: number; url?: string; key?: string; vid?: string; play?: boolean; at?: number }
 export interface View { cx: number; ty: number; z: number }
@@ -179,6 +179,15 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
       if (id) { const i = list.indexOf(id); if (on && i >= 0) list.splice(i, 1); if (!on && i < 0 && list.length < 200) list.push(id); }
       else { if (what === "draw") meta.locked = !on; else if (what === "chat") meta.chatOff = !on; else meta.filesOff = !on; list.length = 0; }
       return { out: [{ to: "all", msg: { t: "perm", locked: meta.locked, ...permsOf(meta) } }], meta: true };
+    }
+    case "calc": // teacher shows their Satya Calc 84 to the class (on) or stops (off); a fresh shared calculator each time
+      meta.calc = m.on ? { acts: [] } : null;
+      return { out: [{ to: "all", msg: { t: "calc", on: !!meta.calc } }], meta: true };
+    case "calcact": { // one key action on the shared calculator; kept so late joiners replay it
+      const a = String(m.a || "");
+      if (!meta.calc || !a || a.length > 40 || meta.calc.acts.length >= 4000) return { out: [] };
+      meta.calc.acts.push(a);
+      return { out: [{ to: "others", msg: { t: "calcact", a } }], meta: meta.calc.acts.length % 20 === 0 }; // saved every 20 keys (kept in memory meanwhile)
     }
     case "timer": { // teacher: { sec: 1..5999 to start, 0 = stop, pause: true/false }
       const sec = Math.round(Number(m.sec) || 0), now = Date.now();

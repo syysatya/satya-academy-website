@@ -102,7 +102,7 @@ body.cb-full .cb-head,body.cb-full .cb-note{display:none}
 .cb-exit{position:fixed;z-index:60;right:10px;bottom:10px;opacity:.85}
 .cb-exit[hidden]{display:none}
 .cb-calc iframe{flex:1;width:100%;border:0}
-.cb-calc .bar{display:flex;align-items:center;gap:.5rem;padding:.35rem .5rem .35rem .8rem;border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}
+.cb-calc .bar{flex-shrink:0;min-height:34px;box-sizing:border-box;display:flex;align-items:center;gap:.5rem;padding:.35rem .5rem .35rem .8rem;border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}
 
 /* ===== Satya Classroom layout (v2): navy theme, tools left, media pill on the board, icon rail right ===== */
 body.v2{background:#06152b;color:#eaf1fb;--line:#1d3a63;--surface:#0d2748;--surface2:#123057;--muted:#9db4d6;--ink:#eaf1fb}
@@ -301,7 +301,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <button type="button" class="inv" id="invite" title="Copy the class board link to share">Invite people</button></div><ul class="ppl" id="ppl"></ul></div>
 </aside></div>
 <aside class="cb-calc" id="calc" hidden aria-label="Graphing calculator"><div class="bar" id="calcbar"><strong id="calctitle">Graph</strong><span class="muted" style="font-size:.8rem;flex:1">drag to move</span>
-  <button class="btn small" type="button" id="insertgraph">Insert graph on board</button><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside>
+  <button class="btn small" type="button" id="calclive" hidden title="Students see this calculator and every key you press, live">📡 Show to class</button><button class="btn small" type="button" id="insertgraph">Insert graph on board</button><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside>
 <script defer src="/tools/lib/vendor/mathlive/mathlive.min.js" onload="MathfieldElement.fontsDirectory='/tools/lib/vendor/mathlive/fonts';MathfieldElement.soundsDirectory=null"></script><!-- the graph's math keyboard opens in this (top) page -->
 <script src="/app.js"></script>
 <script src="/tools/lib/vendor/perfect-freehand/perfect-freehand.min.js"></script>
@@ -363,6 +363,7 @@ async function start() {
   $("#prepbtn").addEventListener("click", addPrep);
   $("#calcbtn").addEventListener("click", () => toggleCalc(true, "sci"));
   $("#closecalc").addEventListener("click", () => toggleCalc(false));
+  $("#calclive").addEventListener("click", () => sendMsg({ t: "calc", on: !CALC.on }));
   $("#insertgraph").addEventListener("click", insertGraph);
   dragCalc();
   $("#clearst").addEventListener("click", () => { if (confirm("Remove everything the students drew on every page?")) sendMsg({ t: "clearStudents" }); });
@@ -486,14 +487,18 @@ async function placePicture(file) {
     note(""); applyAccess(); toast("Picture added. Write on it with the pen.");
   } catch (err) { note(""); applyAccess(); toast(err.message || "Could not add that picture.", true); }
 }
+const CALC = { on: false, acts: [], which: "" };
 function toggleCalc(on, which) {
+  if (on) CALC.which = which; if (!on && CALC.on && B.me && B.me.teacher) { sendMsg({ t: "calc", on: false }); }
   if (which === "sci") which = "ti84"; // the old scientific calculator is archived (file kept at /tools/lib/sci-calc.html); Satya Calc 84 replaces it
   $("#calc").hidden = !on;
   if (!on) return;
   // The graph is the live class graph, so students see what the teacher graphs (and can try their own) without leaving the board.
-  const src = which === "ti84" ? "/tools/lib/ti84/embed.html" : which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
+  const live = which === "ti84" && CALC.on ? (B.me && B.me.teacher ? "t" : "v") : "";
+  $("#calclive").hidden = !(which === "ti84" && B.me && B.me.teacher); $("#calclive").textContent = CALC.on ? "⏹ Stop showing" : "📡 Show to class";
+  const src = which === "ti84" ? "/tools/lib/ti84/embed.html" + (live ? "?live=" + live : "") : which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   $("#calctitle").textContent = which === "ti84" ? "Satya Calc 84" : which === "sci" ? "Calculator" : "Graph";
-  if (which === "ti84") { const w = $("#calc"); w.style.width = "min(380px, calc(100vw - 32px))"; w.style.height = "min(760px, calc(100vh - 80px))"; } else { $("#calc").style.width = ""; $("#calc").style.height = ""; }
+  if (which === "ti84") { const w = $("#calc"), h = Math.min(820, innerHeight - 90); w.style.height = h + "px"; w.style.width = Math.min(innerWidth - 32, Math.round((h - 40) * 0.43) + 16) + "px"; } else { $("#calc").style.width = ""; $("#calc").style.height = ""; }
   $("#insertgraph").hidden = which === "sci" || which === "ti84" || !(B.me && B.me.writable && (B.me.teacher || !B.locked));
   const f = $("#calc iframe");
   if (!f) $("#calc").insertAdjacentHTML("beforeend", `<iframe src="${src}" title="${which === "ti84" ? "Satya Calc 84" : which === "sci" ? "Scientific" : "Graphing"} calculator"></iframe>`);
@@ -521,7 +526,7 @@ function dragCalc() {
     bar.setPointerCapture(e.pointerId);
     const move = (ev) => Object.assign(box.style, { left: Math.min(Math.max(0, ev.clientX - dx), innerWidth - 80) + "px", top: Math.min(Math.max(0, ev.clientY - dy), innerHeight - 44) + "px", right: "auto", bottom: "auto" });
     const up = () => { bar.removeEventListener("pointermove", move); bar.removeEventListener("pointerup", up); if (frame) frame.style.pointerEvents = ""; };
-    bar.addEventListener("pointermove", move); bar.addEventListener("pointerup", up);
+    bar.addEventListener("pointermove", move); bar.addEventListener("pointerup", up); bar.addEventListener("pointercancel", up); bar.addEventListener("lostpointercapture", up);
   });
 }
 
@@ -550,7 +555,7 @@ function connect() {
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     switch (m.t) {
-      case "init": timerSet(m.timer, m.now); setEnd(m.endAt); TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; B.pagesN = m.pages; B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; B.cursors = m.cursors !== false; curBtn(); break;
+      case "init": calcLive(!!m.calc, m.calc ? m.calc.acts : [], true); timerSet(m.timer, m.now); setEnd(m.endAt); TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; B.pagesN = m.pages; B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; B.cursors = m.cursors !== false; curBtn(); break;
       case "strokes": B.buf.push(...m.strokes); break;
       case "meet": meetState(m); break;
       case "ready":
@@ -585,6 +590,8 @@ function connect() {
       case "chat": CH.list.push(m.msg); if (CH.list.length > 200) CH.list.shift(); drawChat(); if (B.me && m.msg.by !== B.me.id) notify("chat", m.msg); break;
       case "hand": if (B.me && m.id === B.me.id) setHand(m.on, true); if (m.on && B.me && m.id !== B.me.id && B.me.teacher) notify("hand", m); break;
       case "timer": timerSet(m.timer, m.now, true); break;
+      case "calc": calcLive(m.on, [], false); break;
+      case "calcact": CALC.acts.push(m.a); calcPost({ t: "ti84act", a: m.a }); break;
       case "error": toast(m.message, true); break;
       case "endat": setEnd(m.endAt); toast(`⏱ Class extended — now ${m.ext} min longer`); break;
       case "av": avPeer(m); break;
@@ -1812,5 +1819,35 @@ function timerDialog() {
     d.put = put; }
   d.put(5, 0); $("#tmrlab").value = ""; d.hidden = false;
 }
+
+// ---------- Live Satya Calc 84: the teacher shows their calculator; students' copies replay every key ----------
+function calcPost(msg) { const f = $("#calc iframe"); if (f && f.contentWindow && !$("#calc").hidden && CALC.which === "ti84") f.contentWindow.postMessage(msg, location.origin); }
+function calcLive(on, acts, first) {
+  const was = CALC.on; CALC.on = on; CALC.acts = (acts || []).slice();
+  const T = !!(B.me && B.me.teacher);
+  if (on) { if (!was || first) { const f = $("#calc iframe"); if (f) f.remove(); toggleCalc(true, "ti84"); }
+    if (!first && !T) pop2("📟 The teacher is showing the calculator", "join"); }
+  else if (was) { const f = $("#calc iframe"); if (f) f.remove(); if (T) toggleCalc(true, "ti84"); else { toggleCalc(false); pop2("📟 Calculator sharing ended", "leave"); } }
+}
+addEventListener("message", (e) => {
+  if (e.origin !== location.origin || !e.data) return;
+  if (e.data.t === "ti84ready" && CALC.acts.length) calcPost({ t: "ti84replay", acts: CALC.acts });
+  if (e.data.t === "ti84act" && CALC.on && B.me && B.me.teacher) { CALC.acts.push(e.data.a); sendMsg({ t: "calcact", a: e.data.a }); }
+});
+// The timer box can be dragged anywhere (remembered on this device).
+(function () {
+  let w0 = null;
+  document.addEventListener("pointerdown", (e) => {
+    const w = e.target.closest("#tmrw"); if (!w || e.target.closest("button")) return;
+    const r = w.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; w0 = w; w.setPointerCapture(e.pointerId); w.style.cursor = "grabbing";
+    const mv = (ev) => { Object.assign(w.style, { left: Math.max(4, Math.min(innerWidth - r.width - 4, ev.clientX - dx)) + "px", top: Math.max(4, Math.min(innerHeight - r.height - 4, ev.clientY - dy)) + "px", right: "auto" }); };
+    const up = () => { w.removeEventListener("pointermove", mv); w.removeEventListener("pointerup", up); w.removeEventListener("pointercancel", up); w.style.cursor = "grab";
+      try { localStorage.setItem("cb-timer-pos", JSON.stringify([w.style.left, w.style.top])); } catch (x) {} };
+    w.addEventListener("pointermove", mv); w.addEventListener("pointerup", up); w.addEventListener("pointercancel", up);
+  });
+  new MutationObserver(() => { const w = $("#tmrw"); if (!w || w.dataset.pos) return; w.dataset.pos = 1; w.style.cursor = "grab"; w.title = "Drag to move";
+    try { const p = JSON.parse(localStorage.getItem("cb-timer-pos") || "null"); if (p) Object.assign(w.style, { left: p[0], top: p[1], right: "auto" }); else Object.assign(w.style, { top: "64px", right: "auto", left: "12px" }); } catch (x) {} })
+    .observe(document.body, { childList: true });
+})();
 </script>
 </body></html>

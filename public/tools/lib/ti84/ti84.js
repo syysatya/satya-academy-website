@@ -83,7 +83,7 @@
       zprev: null, zsto: null, ed: null, g: null, tb: null,
       lists: { "L₁": [], "L₂": [], "L₃": [], "L₄": [], "L₅": [], "L₆": [] }, mats: {}, me: null, fm: null, plots: [0, 1, 2].map(function () { return { on: false, type: "scatter", x: "L₁", y: "L₂", mark: "□" }; }), se: null, wz: null, plotAt: [0, 0], plotK: 0 };
     try {
-      var sv = JSON.parse(localStorage.getItem(KEY) || "null");
+      var sv = opts.fresh ? null : JSON.parse(localStorage.getItem(KEY) || "null");
       if (sv) { Object.assign(S.mode, sv.mode || {}); S.vars = sv.vars || {}; S.ans = sv.ans != null ? sv.ans : 0; S.hist = (sv.hist || []).slice(-40); S.entries = (sv.entries || []).slice(-20);
         if (sv.Y) sv.Y.forEach(function (y, i) { if (S.Y[i]) { S.Y[i].t = y.t || []; S.Y[i].on = y.on !== false; } });
         Object.assign(S.win, sv.win || {}); Object.assign(S.fmt, sv.fmt || {}); Object.assign(S.tbl, sv.tbl || {}); S.zsto = sv.zsto || null;
@@ -91,7 +91,7 @@
         if (sv.mats) S.mats = sv.mats;
         if (sv.plots) sv.plots.forEach(function (pl, i) { if (S.plots[i]) Object.assign(S.plots[i], pl); }); }
     } catch (e) {}
-    var save = function () { try { localStorage.setItem(KEY, JSON.stringify({ mode: S.mode, vars: S.vars, ans: S.ans, hist: S.hist.slice(-40), entries: S.entries.slice(-20),
+    var save = function () { if (opts.fresh) return; try { localStorage.setItem(KEY, JSON.stringify({ mode: S.mode, vars: S.vars, ans: S.ans, hist: S.hist.slice(-40), entries: S.entries.slice(-20),
       Y: S.Y.map(function (y) { return { t: y.t, on: y.on }; }), win: S.win, fmt: S.fmt, tbl: S.tbl, zsto: S.zsto, lists: S.lists, plots: S.plots, mats: S.mats })); } catch (e) {} };
 
     root.classList.add("sc84");
@@ -126,6 +126,7 @@
     // ---------- commands ----------
     var NAV = ["@yeq", "@window", "@tblset", "@format", "@graph", "@trace", "@table", "@mode", "@quit", "@catalog"];
     function press(a, k) {
+      if (opts.onPress) try { opts.onPress(a); } catch (e) {} // live class: the teacher's calculator sends each action to the students' copies
       var shifted = S.shift; if (a !== "@2nd" && a !== "@alpha") S.shift = "";
       if (a === "@2nd") { S.shift = shifted === "2nd" ? "" : "2nd"; return draw(); }
       if (a === "@alpha") { if (S.alock) { S.alock = false; S.shift = ""; } else S.shift = shifted === "alpha" ? "" : "alpha"; return draw(); }
