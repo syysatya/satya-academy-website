@@ -41,3 +41,24 @@ test("Y= functions (phase 2)", () => {
   assert.equal(C.calc("Y₁", { vars: {}, mode: {}, funcs: loop }), "ERR:INVALID");
   assert.ok(Math.abs(C.integrate((x) => x * x, -2, 2) - 16 / 3) < 1e-9);
 });
+test("lists (phase 3)", () => {
+  const ctx = { vars: {}, mode: {}, lists: {} };
+  const q = (s) => C.calc(s, ctx);
+  assert.equal(q("{1,2,3}→L₁"), "{1 2 3}"); assert.equal(q("L₁²"), "{1 4 9}"); assert.equal(q("L₁+{10,20,30}"), "{11 22 33}");
+  assert.equal(q("sum(L₁)"), "6"); assert.equal(q("L₁(2)"), "2"); assert.equal(q("dim(L₁)"), "3"); assert.equal(q("seq(X²,X,1,5)"), "{1 4 9 16 25}");
+  assert.equal(q("cumSum({1,2,3})"), "{1 3 6}"); assert.equal(q("{1,2}+{1,2,3}"), "ERR:DIM MISMATCH"); assert.equal(q("L₁(4)"), "ERR:INVALID DIM");
+  assert.equal(q("SortD(L₁)"), "Done"); assert.equal(q("L₁"), "{3 2 1}"); assert.equal(q("{.5,.25}►Frac"), "{1/2 1/4}");
+  assert.equal(q("mean({2,4,4,4,5,5,7,9})"), "5"); assert.equal(q("stdDev({2,4,4,4,5,5,7,9})"), "2.138089935"); assert.equal(q("median({1,3,2,4})"), "2.5");
+});
+test("distributions (phase 3)", () => {
+  eq("normalcdf(-1,1)", ".6826894921"); eq("normalcdf(-1E99,1.96)", ".9750021049"); eq("invNorm(.975)", "1.959963985"); eq("invNorm(.05,100,15)", "75.3271956");
+  eq("tcdf(-2,2,10)", ".9266119652"); eq("invT(.975,10)", "2.228138852"); eq("binompdf(10,.5,3)", ".1171875"); eq("binomcdf(10,.5,3)", ".171875");
+  eq("poissonpdf(3,2)", ".2240418077"); eq("geometcdf(.2,3)", ".488"); eq("binompdf(2,.5)", "{.25 .5 .25}"); eq("normalpdf(0)", ".3989422804");
+});
+test("statistics (phase 3)", () => {
+  const o = C.STAT.oneVar([1, 2, 3, 4, 5, 6, 7]); assert.equal(o.Q1, 2); assert.equal(o.med, 4); assert.equal(o.Q3, 6); assert.ok(Math.abs(o.Sx - 2.160246899) < 1e-9);
+  const e = C.STAT.oneVar([1, 2, 3, 4]); assert.equal(e.Q1, 1.5); assert.equal(e.Q3, 3.5);
+  const L = C.STAT.regress("lin", [1, 2, 3, 4, 5], [2, 4.1, 5.9, 8.2, 9.8]); assert.ok(Math.abs(L.a - 1.97) < 1e-12 && Math.abs(L.b - 0.09) < 1e-12 && Math.abs(L.r - 0.9988296493) < 1e-9);
+  const Q = C.STAT.regress("quad", [0, 1, 2, 3], [1, 2, 5, 10]); assert.ok(Math.abs(Q.a - 1) < 1e-9 && Q.b === 0 && Math.abs(Q.c - 1) < 1e-9);
+  const X = C.STAT.regress("exp", [0, 1, 2], [3, 6, 12]); assert.ok(Math.abs(X.a - 3) < 1e-9 && Math.abs(X.b - 2) < 1e-9);
+});
