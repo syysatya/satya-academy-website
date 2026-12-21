@@ -1,0 +1,445 @@
+// Satya Calculator engine: a TI-84-style calculator written from scratch for Satya Academy (no TI code).
+// Input is a list of tokens (what each key types). parse() builds a tree, run() works it out, show() formats the answer
+// the way the TI-84 Plus CE does: 10 significant digits, no leading zero (.5), ᴇ for powers of ten, fractions on request.
+(function (root) {
+  "use strict";
+
+  // ---------- tokens ----------
+  var FUNCS = ["sin(", "cos(", "tan(", "sin⁻¹(", "cos⁻¹(", "tan⁻¹(", "sinh(", "cosh(", "tanh(", "sinh⁻¹(", "cosh⁻¹(", "tanh⁻¹(",
+    "log(", "ln(", "10^(", "e^(", "√(", "³√(", "abs(", "round(", "iPart(", "fPart(", "int(", "min(", "max(", "lcm(", "gcd(", "remainder(",
+    "logBASE(", "nDeriv(", "fMin(", "fMax(", "fnInt(", "Σ(", "randInt(", "real(", "imag(", "conj(", "angle(", "P►Rx(", "P►Ry(", "R►Pr(", "R►Pθ(", "not("];
+  var CONV = ["►Frac", "►Dec", "►DMS", "►F◄►D", "►n/d◄►Un/d", "►Rect", "►Polar"];
+  var POST = ["²", "³", "⁻¹", "!", "°", "ʳ", "′", "″"];
+  var WORDS = [" nPr ", " nCr ", " and ", " or ", " xor ", "ˣ√", "Ans", "rand", "→", "⁄", "ᴇ", "π", "e", "i", "⁻", "θ",
+    "+", "−", "×", "÷", "^", "(", ")", ",", ".", "=", "≠", ">", "≥", "<", "≤"];
+  var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  var ALL = FUNCS.concat(CONV, POST, WORDS, LETTERS.split(""), "0123456789".split("")).sort(function (a, b) { return b.length - a.length; });
+
+  // Text -> tokens (for typing on a computer keyboard, pasting and tests). Spaces are allowed around words.
+  function tokenize(s) {
+    s = String(s).replace(/►n\/d◄►Un\/d/g, "\u0002").replace(/\*/g, "×").replace(/\//g, "÷").replace(/\u0002/g, "►n/d◄►Un/d").replace(/sqrt\(/g, "√(").replace(/pi/g, "π").replace(/E(?=[-−⁻]?\d)/g, function (m, i, all) { return /[\d.]/.test(all[i - 1] || "") ? "ᴇ" : m; })
+      .replace(/->/g, "→").replace(/nPr/g, " nPr ").replace(/nCr/g, " nCr ").replace(/\band\b/g, " and ").replace(/\bxor\b/g, " xor ").replace(/\bor\b/g, " or ");
+    var out = [], i = 0;
+    while (i < s.length) {
+      if (s[i] === " " && !ALL.some(function (t) { return t[0] === " " && s.substr(i, t.length) === t; })) { i++; continue; }
+      if (s[i] === "-") { var prev = out[out.length - 1]; out.push(prev && endsValue(prev) ? "−" : "⁻"); i++; continue; }
+      var hit = null;
+      for (var k = 0; k < ALL.length; k++) if (s.substr(i, ALL[k].length) === ALL[k]) { hit = ALL[k]; break; }
+      if (!hit) throw new CalcError("SYNTAX", out.length);
+      out.push(hit); i += hit.length;
+    }
+    return out;
+  }
+  function endsValue(t) { return /^[0-9.A-Zθπei)²³!°ʳ′″]$/.test(t) || t === "Ans" || t === "rand" || t === "⁻¹"; }
+  function startsValue(t) { return t != null && (/^[0-9.A-Zθπeiᴇ(⁻]$/.test(t) || t === "Ans" || t === "rand" || FUNCS.indexOf(t) >= 0); }
+
+  function CalcError(name, pos) { this.name = name; this.pos = pos == null ? -1 : pos; this.message = "ERR:" + name; }
+  CalcError.prototype = Object.create(Error.prototype);
+  function err(name, pos) { throw new CalcError(name, pos); }
+
+  // ---------- parser (TI-84 order of operations) ----------
+  function parse(toks) {
+    var i = 0, hasI = false;
+    var peek = function () { return toks[i]; }, next = function () { return toks[i++]; };
+    function expect(t) { if (toks[i] === t) { i++; return; } if (i >= toks.length && t === ")") return; err("SYNTAX", i); } // closing ")" may be left off at the end
+    function top() {
+      var e = orX();
+      while (CONV.indexOf(peek()) >= 0) e = { t: "conv", op: next(), a: e };
+      if (peek() === "→") { next(); var v = next(); if (!v || !(LETTERS.indexOf(v) >= 0 || v === "θ")) err("SYNTAX", i - 1); e = { t: "store", a: e, n: v }; }
+      if (i < toks.length) err("SYNTAX", i);
+      return e;
+    }
+    function bin(fn, ops) { return function () { var a = fn(); while (ops.indexOf(peek()) >= 0) { var o = next(); a = { t: "bin", op: o, a: a, b: fn() }; } return a; }; }
+    function mul() {
+      var a = perm();
+      for (;;) {
+        var p = peek();
+        if (p === "×" || p === "÷") { next(); a = { t: "bin", op: p, a: a, b: perm() }; }
+        else if (startsValue(p) && p !== "⁻") { var b = perm(); a = isDms(a) && b.t === "post" && (b.op === "′" || b.op === "″") ? { t: "bin", op: "+", a: a, b: b, dms: 1 } : { t: "bin", op: "×", a: a, b: b, imp: 1 }; }
+        else if (p === "⁻" && i > 0) { var b2 = perm(); a = { t: "bin", op: "×", a: a, b: b2, imp: 1 }; } // 2(−)3 = 2 × −3
+        else return a;
+      }
+    }
+    function isDms(n) { return n.dms || n.t === "post" && (n.op === "°" || n.op === "′"); }
+    var add = bin(mul, ["+", "−"]), rel = bin(add, ["=", "≠", ">", "≥", "<", "≤"]), andX = bin(rel, [" and "]), orX = bin(andX, [" or ", " xor "]);
+    function perm() { var a = neg(); while (peek() === " nPr " || peek() === " nCr ") { var o = next(); a = { t: "bin", op: o, a: a, b: neg() }; } return a; }
+    function neg() { if (peek() === "⁻") { next(); return { t: "neg", a: neg() }; } return pow(); }
+    function pow() {
+      var a = post();
+      while (peek() === "^" || peek() === "ˣ√") { var o = next(), b = peek() === "⁻" ? (next(), { t: "neg", a: post() }) : post(); a = { t: "bin", op: o, a: a, b: b }; }
+      return a;
+    }
+    function post() {
+      var a = prim();
+      for (;;) {
+        var p = peek();
+        if (POST.indexOf(p) >= 0) { next(); a = { t: "post", op: p, a: a }; }
+        else if (p === "⁄") { next(); var b = peek() === "⁻" ? (next(), { t: "neg", a: prim() }) : prim(); a = { t: "frac", a: a, b: b }; }
+        else return a;
+      }
+    }
+    function num() {
+      var s = "", at = i, dot = false;
+      while (/^[0-9.]$/.test(peek() || "")) { var d = next(); if (d === ".") { if (dot) err("SYNTAX", i - 1); dot = true; } s += d; }
+      if (s === ".") err("SYNTAX", at);
+      if (peek() === "ᴇ") {
+        next(); var e = "";
+        if (peek() === "⁻") { next(); e = "-"; }
+        var ds = ""; while (/^[0-9]$/.test(peek() || "")) ds += next();
+        if (!ds) err("SYNTAX", i);
+        s = (s || "1") + "e" + e + ds;
+      }
+      return { t: "num", v: Number(s) };
+    }
+    function prim() {
+      var p = peek(), at = i;
+      if (p == null) err("SYNTAX", i);
+      if (/^[0-9.ᴇ]$/.test(p)) return num();
+      if (LETTERS.indexOf(p) >= 0 || p === "θ") { next(); return { t: "var", n: p }; }
+      if (p === "π" || p === "e") { next(); return { t: "const", n: p }; }
+      if (p === "i") { next(); hasI = true; return { t: "const", n: "i" }; }
+      if (p === "Ans") { next(); return { t: "ans" }; }
+      if (p === "rand") { next(); return { t: "rand" }; }
+      if (p === "(") { next(); var e = orX(); expect(")"); return { t: "group", a: e }; }
+      if (FUNCS.indexOf(p) >= 0) {
+        next(); var args = [];
+        if (peek() !== ")" && peek() != null) { args.push(orX()); while (peek() === ",") { next(); args.push(orX()); } }
+        expect(")");
+        return { t: "call", f: p, args: args, at: at };
+      }
+      err("SYNTAX", at);
+    }
+    var tree = top();
+    tree.hasI = hasI;
+    return tree;
+  }
+
+  // ---------- numbers: real (JS number) or complex {re, im} ----------
+  function C(re, im) { return im === 0 ? re : { re: re, im: im }; }
+  var isC = function (v) { return typeof v === "object" && v !== null; };
+  var re = function (v) { return isC(v) ? v.re : v; }, im = function (v) { return isC(v) ? v.im : 0; };
+  function cAdd(a, b) { return C(re(a) + re(b), im(a) + im(b)); }
+  function cSub(a, b) { return C(re(a) - re(b), im(a) - im(b)); }
+  function cMul(a, b) { return C(re(a) * re(b) - im(a) * im(b), re(a) * im(b) + im(a) * re(b)); }
+  function cDiv(a, b) {
+    var d = re(b) * re(b) + im(b) * im(b); if (d === 0) err("DIVIDE BY 0");
+    if (!isC(a) && !isC(b)) return a / b;
+    return C((re(a) * re(b) + im(a) * im(b)) / d, (im(a) * re(b) - re(a) * im(b)) / d);
+  }
+  var cAbs = function (v) { return Math.hypot(re(v), im(v)); }, cArg = function (v) { return Math.atan2(im(v), re(v)); };
+  function cExp(v) { var m = Math.exp(re(v)); return C(m * Math.cos(im(v)), m * Math.sin(im(v))); }
+  function cLn(v) { return C(Math.log(cAbs(v)), cArg(v)); }
+
+  // Fractions: the closest p/q with q ≤ 9999 that matches to the calculator's precision, or null.
+  function toFrac(x, maxDen) {
+    maxDen = maxDen || 9999;
+    if (!isFinite(x) || Number.isInteger(x)) return null;
+    var h0 = 1, h1 = 0, k0 = 0, k1 = 1, b = x;
+    for (var n = 0; n < 40; n++) {
+      var a = Math.floor(b), h2 = a * h0 + h1, k2 = a * k0 + k1;
+      if (k2 > maxDen) break;
+      h1 = h0; h0 = h2; k1 = k0; k0 = k2;
+      if (Math.abs(x - h0 / k0) <= 1e-12 * Math.max(1, Math.abs(x))) return k0 === 1 ? null : { n: h0, d: k0 };
+      if (b === a) break; b = 1 / (b - a);
+    }
+    return null;
+  }
+
+  // ---------- evaluation ----------
+  var DEG = Math.PI / 180;
+  function run(tree, ctx) {
+    var angle = ctx.mode && ctx.mode.angle === "deg" ? "deg" : "rad";
+    var complexOk = ctx.mode && ctx.mode.cplx && ctx.mode.cplx !== "real";
+    var hint = null;
+    var toRad = function (x) { return angle === "deg" ? x * DEG : x; }, fromRad = function (x) { return angle === "deg" ? x / DEG : x; };
+    function real(v, at) { if (isC(v)) err("DATA TYPE", at); return v; }
+    function int(v, at) { v = real(v, at); if (!Number.isInteger(v)) err("DOMAIN", at); return v; }
+    function check(v) {
+      if (isC(v)) { if (!isFinite(v.re) || !isFinite(v.im)) err(isNaN(v.re) || isNaN(v.im) ? "DOMAIN" : "OVERFLOW"); if (Math.abs(v.im) < 1e-13 * Math.abs(v.re)) return v.re; return v; }
+      if (isNaN(v)) err("DOMAIN"); if (!isFinite(v) || Math.abs(v) >= 1e100) err("OVERFLOW"); return v;
+    }
+    function tidyTrig(v) { return Math.abs(v) < 1e-13 ? 0 : v; }
+    function powR(a, b) {
+      if (a === 0 && b === 0) err("DOMAIN");
+      if (a === 0 && b < 0) err("DIVIDE BY 0");
+      if (a < 0 && !Number.isInteger(b)) {
+        var f = toFrac(b, 999); // odd roots of negatives stay real: (−8)^(1/3) = −2
+        if (f && Math.abs(f.d) % 2 === 1) return (Math.abs(f.n) % 2 ? -1 : 1) * Math.pow(-a, b);
+        if (complexOk) return cExp(cMul(b, cLn(a)));
+        err("NONREAL ANS");
+      }
+      return Math.pow(a, b);
+    }
+    function pow(a, b) {
+      if (!isC(a) && !isC(b)) return powR(a, b);
+      if (!isC(b) && Number.isInteger(b) && Math.abs(b) <= 64) { var r = 1, x = b < 0 ? cDiv(1, a) : a; for (var k = 0; k < Math.abs(b); k++) r = cMul(r, x); return r; }
+      if (re(a) === 0 && im(a) === 0) return 0;
+      return cExp(cMul(b, cLn(a)));
+    }
+    function sqrt(v) {
+      if (isC(v)) return pow(v, 0.5);
+      if (v < 0) { if (complexOk) return C(0, Math.sqrt(-v)); err("NONREAL ANS"); }
+      return Math.sqrt(v);
+    }
+    function lnF(v, base) {
+      if (!isC(v) && v === 0) err("DOMAIN");
+      if (!isC(v) && v < 0 && !complexOk) err("NONREAL ANS");
+      var r = !isC(v) && v > 0 ? Math.log(v) : cLn(v);
+      return base ? cDiv(r, Math.log(base)) : r;
+    }
+    function fact(n) {
+      n = real(n); if (n < 0 || !Number.isInteger(n)) err("DOMAIN"); if (n > 69) err("OVERFLOW");
+      var p = 1; for (var k = 2; k <= n; k++) p *= k; return p;
+    }
+    function withVar(name, val, fn) { var old = ctx.vars[name]; ctx.vars[name] = val; try { return fn(); } finally { if (old === undefined) delete ctx.vars[name]; else ctx.vars[name] = old; } }
+    function varName(node, at) { if (!node || node.t !== "var") err("SYNTAX", at); return node.n; }
+    function call(n) {
+      var f = n.f, A = n.args, at = n.at, v = function (k) { if (!A[k]) err("ARGUMENT", at); return ev(A[k]); };
+      var need = function (lo, hi) { if (A.length < lo || A.length > (hi || lo)) err("ARGUMENT", at); };
+      switch (f) {
+        case "sin(": need(1); return tidyTrig(Math.sin(toRad(real(v(0), at))));
+        case "cos(": need(1); return tidyTrig(Math.cos(toRad(real(v(0), at))));
+        case "tan(": { need(1); var x = real(v(0), at), c = tidyTrig(Math.cos(toRad(x))); if (c === 0) err("DOMAIN", at); return tidyTrig(Math.sin(toRad(x))) / c; }
+        case "sin⁻¹(": case "cos⁻¹(": { need(1); var y = real(v(0), at); if (Math.abs(y) > 1) err("DOMAIN", at); return fromRad(f === "sin⁻¹(" ? Math.asin(y) : Math.acos(y)); }
+        case "tan⁻¹(": need(1); return fromRad(Math.atan(real(v(0), at)));
+        case "sinh(": need(1); return Math.sinh(real(v(0), at));
+        case "cosh(": need(1); return Math.cosh(real(v(0), at));
+        case "tanh(": need(1); return Math.tanh(real(v(0), at));
+        case "sinh⁻¹(": need(1); return Math.asinh(real(v(0), at));
+        case "cosh⁻¹(": { need(1); var ch = real(v(0), at); if (ch < 1) err("DOMAIN", at); return Math.acosh(ch); }
+        case "tanh⁻¹(": { need(1); var th = real(v(0), at); if (Math.abs(th) >= 1) err("DOMAIN", at); return Math.atanh(th); }
+        case "log(": need(1, 2); return A.length === 2 ? lnF(v(0), real(v(1), at)) : cDiv(lnF(v(0)), Math.LN10);
+        case "logBASE(": { need(2); var bs = real(v(1), at); if (bs <= 0 || bs === 1) err("DOMAIN", at); return lnF(v(0), bs); }
+        case "ln(": need(1); return lnF(v(0));
+        case "10^(": need(1); return pow(10, v(0));
+        case "e^(": need(1); { var ex = v(0); return isC(ex) ? cExp(ex) : Math.exp(ex); }
+        case "√(": need(1); return sqrt(v(0));
+        case "³√(": need(1); return Math.cbrt(real(v(0), at));
+        case "abs(": need(1); return cAbs(v(0));
+        case "round(": { need(1, 2); var rv = real(v(0), at), d = A.length > 1 ? int(v(1), at) : 9; if (d < 0 || d > 9) err("DOMAIN", at); var m = Math.pow(10, d); return Math.sign(rv) * Math.round(Math.abs(rv) * m + 1e-9) / m; }
+        case "iPart(": need(1); return Math.trunc(real(v(0), at));
+        case "fPart(": { need(1); var fv = real(v(0), at); return fv - Math.trunc(fv); }
+        case "int(": need(1); return Math.floor(real(v(0), at) + 1e-12 * 0);
+        case "min(": need(2); return Math.min(real(v(0), at), real(v(1), at));
+        case "max(": need(2); return Math.max(real(v(0), at), real(v(1), at));
+        case "lcm(": case "gcd(": {
+          need(2); var a = int(v(0), at), b = int(v(1), at); if (a < 0 || b < 0 || a > 1e12 || b > 1e12) err("DOMAIN", at);
+          var g = function (x, y) { while (y) { var t = y; y = x % y; x = t; } return x; }, gg = g(a, b);
+          return f === "gcd(" ? gg : gg === 0 ? 0 : a / gg * b;
+        }
+        case "remainder(": { need(2); var ra = int(v(0), at), rb = int(v(1), at); if (rb === 0) err("DIVIDE BY 0", at); if (ra < 0 || rb < 0) err("DOMAIN", at); return ra % rb; }
+        case "randInt(": { need(2); var lo = int(v(0), at), hi = int(v(1), at); if (lo > hi) { var t = lo; lo = hi; hi = t; } return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+        case "real(": need(1); return re(v(0));
+        case "imag(": need(1); return im(v(0));
+        case "conj(": { need(1); var cv = v(0); return C(re(cv), -im(cv)); }
+        case "angle(": need(1); return fromRad(cArg(v(0)));
+        case "P►Rx(": need(2); return tidyTrig(real(v(0), at) * Math.cos(toRad(real(v(1), at))));
+        case "P►Ry(": need(2); return tidyTrig(real(v(0), at) * Math.sin(toRad(real(v(1), at))));
+        case "R►Pr(": need(2); return Math.hypot(real(v(0), at), real(v(1), at));
+        case "R►Pθ(": need(2); return fromRad(Math.atan2(real(v(1), at), real(v(0), at)));
+        case "not(": need(1); return real(v(0), at) === 0 ? 1 : 0;
+        case "nDeriv(": { // symmetric difference, as on the TI-84: (f(x+h) − f(x−h)) / 2h, h = 0.001
+          need(3, 4); var nv = varName(A[1], at), x0 = real(v(2), at), h = A.length > 3 ? real(v(3), at) : 1e-3; if (h === 0) err("DOMAIN", at);
+          var fx = function (x) { return real(withVar(nv, x, function () { return ev(A[0]); }), at); };
+          return (fx(x0 + h) - fx(x0 - h)) / (2 * h);
+        }
+        case "fnInt(": {
+          need(4, 5); var iv = varName(A[1], at), a0 = real(v(2), at), b0 = real(v(3), at);
+          var fi = function (x) { return real(withVar(iv, x, function () { return ev(A[0]); }), at); };
+          return integrate(fi, a0, b0);
+        }
+        case "fMin(": case "fMax(": {
+          need(4, 5); var mv = varName(A[1], at), lo2 = real(v(2), at), hi2 = real(v(3), at), sgn = f === "fMin(" ? 1 : -1;
+          if (lo2 >= hi2) err("DOMAIN", at);
+          var fm = function (x) { return sgn * real(withVar(mv, x, function () { return ev(A[0]); }), at); };
+          return golden(fm, lo2, hi2);
+        }
+        case "Σ(": {
+          need(4); var sv = varName(A[1], at), s0 = int(v(2), at), s1 = int(v(3), at);
+          if (s1 - s0 > 100000) err("DOMAIN", at);
+          var sum = 0; for (var k = s0; k <= s1; k++) sum = cAdd(sum, withVar(sv, k, function () { return ev(A[0]); }));
+          return sum;
+        }
+      }
+      err("SYNTAX", at);
+    }
+    function ev(n) {
+      switch (n.t) {
+        case "num": return n.v;
+        case "group": return ev(n.a);
+        case "var": return ctx.vars[n.n] !== undefined ? ctx.vars[n.n] : 0;
+        case "const": return n.n === "π" ? Math.PI : n.n === "e" ? Math.E : C(0, 1);
+        case "ans": return ctx.ans !== undefined ? ctx.ans : 0;
+        case "rand": return Math.random();
+        case "neg": { var a = ev(n.a); return isC(a) ? C(-a.re, -a.im) : -a; }
+        case "frac": return check(cDiv(ev(n.a), ev(n.b)));
+        case "call": return check(call(n));
+        case "conv": {
+          var cv = ev(n.a);
+          hint = n.op === "►F◄►D" ? (hint === "frac" ? "dec" : hint === "dec" ? "frac" : "toggle") : n.op === "►n/d◄►Un/d" ? "mixtoggle" : { "►Frac": "frac", "►Dec": "dec", "►DMS": "dms", "►Rect": "rect", "►Polar": "polar" }[n.op];
+          return cv;
+        }
+        case "store": { var sv = ev(n.a); ctx.vars[n.n] = sv; return sv; }
+        case "post": {
+          var x = ev(n.a);
+          switch (n.op) {
+            case "²": return check(isC(x) ? cMul(x, x) : x * x);
+            case "³": return check(pow(x, 3));
+            case "⁻¹": return check(cDiv(1, x));
+            case "!": return fact(x);
+            case "°": return angle === "deg" ? real(x) : real(x) * DEG;
+            case "′": return (angle === "deg" ? 1 : DEG) * real(x) / 60;
+            case "″": return (angle === "deg" ? 1 : DEG) * real(x) / 3600;
+            case "ʳ": return angle === "deg" ? real(x) / DEG : real(x);
+          }
+          break;
+        }
+        case "bin": {
+          var A = ev(n.a), B = ev(n.b);
+          switch (n.op) {
+            case "+": return check(cAdd(A, B));
+            case "−": return check(cSub(A, B));
+            case "×": return check(cMul(A, B));
+            case "÷": return check(cDiv(A, B));
+            case "^": return check(pow(A, B));
+            case "ˣ√": { var rt = real(A), rad = real(B); if (rt === 0) err("DOMAIN"); if (rad < 0 && Number.isInteger(rt) && Math.abs(rt) % 2 === 1) return -Math.pow(-rad, 1 / rt); return check(pow(B, 1 / rt)); }
+            case " nPr ": case " nCr ": {
+              var nn = real(A), rr = real(B); if (!Number.isInteger(nn) || !Number.isInteger(rr) || nn < 0 || rr < 0) err("DOMAIN");
+              if (rr > nn) return 0; var p = 1; for (var k = 0; k < rr; k++) p *= (nn - k); if (n.op === " nCr ") { p = 1; for (var j = 1; j <= rr; j++) p = p * (nn - rr + j) / j; p = Math.round(p); }
+              return check(p);
+            }
+            case "=": return re(A) === re(B) && im(A) === im(B) ? 1 : 0;
+            case "≠": return re(A) === re(B) && im(A) === im(B) ? 0 : 1;
+            case ">": return real(A) > real(B) ? 1 : 0;
+            case "≥": return real(A) >= real(B) ? 1 : 0;
+            case "<": return real(A) < real(B) ? 1 : 0;
+            case "≤": return real(A) <= real(B) ? 1 : 0;
+            case " and ": return real(A) !== 0 && real(B) !== 0 ? 1 : 0;
+            case " or ": return real(A) !== 0 || real(B) !== 0 ? 1 : 0;
+            case " xor ": return (real(A) !== 0) !== (real(B) !== 0) ? 1 : 0;
+          }
+        }
+      }
+      err("SYNTAX");
+    }
+    var value = check(ev(tree));
+    if (isC(value) && !tree.hasI && !complexOk) err("NONREAL ANS");
+    return { value: value, hint: hint, usedFrac: hasFrac(tree) };
+  }
+  function hasFrac(n) { if (!n || typeof n !== "object") return false; if (n.t === "frac") return true; return ["a", "b"].some(function (k) { return hasFrac(n[k]); }) || (n.args || []).some(hasFrac); }
+  function integrate(f, a, b) { // adaptive Simpson
+    if (a === b) return 0;
+    function simp(a, b, fa, fm, fb) { return (b - a) / 6 * (fa + 4 * fm + fb); }
+    function rec(a, b, fa, fm, fb, whole, eps, depth) {
+      var m = (a + b) / 2, lm = (a + m) / 2, rm = (m + b) / 2, flm = f(lm), frm = f(rm);
+      var left = simp(a, m, fa, flm, fm), right = simp(m, b, fm, frm, fb);
+      if (depth <= 0 || Math.abs(left + right - whole) <= 15 * eps) return left + right + (left + right - whole) / 15;
+      return rec(a, m, fa, flm, fm, left, eps / 2, depth - 1) + rec(m, b, fm, frm, fb, right, eps / 2, depth - 1);
+    }
+    var fa = f(a), fb = f(b), fm = f((a + b) / 2);
+    var r = rec(a, b, fa, fm, fb, simp(a, b, fa, fm, fb), 1e-11, 40);
+    if (!isFinite(r)) err("DOMAIN");
+    return r;
+  }
+  function golden(f, a, b) {
+    var g = (Math.sqrt(5) - 1) / 2, c = b - g * (b - a), d = a + g * (b - a), fc = f(c), fd = f(d);
+    for (var k = 0; k < 200 && b - a > 1e-9; k++) {
+      if (fc < fd) { b = d; d = c; fd = fc; c = b - g * (b - a); fc = f(c); } else { a = c; c = d; fc = fd; d = a + g * (b - a); fd = f(d); }
+    }
+    var x = (a + b) / 2, r = Math.round(x * 1e6) / 1e6; return Math.abs(r - x) < 2e-6 ? r : x;
+  }
+
+  // ---------- showing answers ----------
+  // mode: { fmt: "normal"|"sci"|"eng", fix: -1 (FLOAT) or 0..9, ans: "auto"|"dec"|"frac", fracType: "n/d"|"Un/d", cplx: "real"|"a+bi"|"polar", angle }
+  function numText(x, mode) {
+    mode = mode || {};
+    if (x === 0) return "0";
+    var fix = mode.fix == null ? -1 : mode.fix, fmt = mode.fmt || "normal", neg = x < 0, ax = Number(Math.abs(x).toPrecision(10));
+    var e = Math.floor(Math.log10(ax)); if (ax / Math.pow(10, e) >= 10) e++; if (ax / Math.pow(10, e) < 1) e--;
+    var lead = function (s) { return (neg ? "-" : "") + s.replace(/^0(?=\.)/, ""); };
+    if (fmt === "normal" && e < 10 && (e >= -3 || fix >= 0)) {
+      if (fix >= 0) { var r = Number(ax.toFixed(fix)); if (r === 0 && fix < 10 && e < -fix - 1) { /* too small for FIX: show in ᴇ form */ } else return lead(r.toFixed(fix)); }
+      else { var s = ax.toFixed(Math.max(0, 9 - e)).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, ""); return lead(s); }
+    }
+    var ee = fmt === "eng" ? Math.floor(e / 3) * 3 : e, m = ax / Math.pow(10, ee);
+    var ms = fix >= 0 ? m.toFixed(fix) : Number(m.toPrecision(10)).toString();
+    return lead(ms) + "ᴇ" + ee;
+  }
+  function fracParts(x, mode, mixed) {
+    var f = toFrac(x); if (!f) return null;
+    var neg = f.n < 0, n = Math.abs(f.n), d = f.d;
+    if (mixed && n > d) return { neg: neg, w: Math.floor(n / d), n: n % d, d: d };
+    return { neg: neg, n: n, d: d };
+  }
+  // Returns { text (plain), html (MathPrint look) } for an answer.
+  function show(res, mode) {
+    mode = mode || {};
+    var v = res.value, hint = res.hint, mp = mode.print !== "classic";
+    var mixed = mode.fracType === "Un/d"; if (hint === "mixtoggle") mixed = !mixed;
+    if (isC(v) || hint === "rect" || hint === "polar") {
+      var polar = hint === "polar" || hint !== "rect" && mode.cplx === "polar";
+      if (polar) {
+        var r = cAbs(v), t = cArg(v), rt = numText(r, mode);
+        if (t === 0) return { text: rt, html: esc(rt) };
+        var tt = numText(t, mode); return { text: rt + "e^(" + tt + "i)", html: esc(rt) + "e<sup>" + esc(tt) + "i</sup>" };
+      }
+      var a = re(v), b = im(v), at = a ? numText(a, mode) : "", bt = b === 1 ? "" : b === -1 ? "-" : numText(b, mode);
+      var txt = b === 0 ? numText(a, mode) : at + (at && b > 0 ? "+" : "") + bt + "i";
+      return { text: txt, html: esc(txt) };
+    }
+    if (hint === "dms") {
+      var neg = v < 0, x = Math.abs(v), dd = Math.floor(x), mm = Math.floor((x - dd) * 60), ss = Number(((x - dd) * 3600 - mm * 60).toPrecision(8));
+      if (ss >= 60) { ss -= 60; mm++; } if (mm >= 60) { mm -= 60; dd++; }
+      var tx = (neg ? "-" : "") + dd + "°" + mm + "′" + numText(ss, {}) + "″"; return { text: tx, html: esc(tx) };
+    }
+    var wantFrac = hint === "frac" || hint === "mixtoggle" || hint === "toggle" || hint !== "dec" && (mode.ans === "frac" || (mode.ans || "auto") === "auto" && res.usedFrac);
+    if (wantFrac) {
+      var p = fracParts(v, mode, mixed);
+      if (p) {
+        var sign = p.neg ? "-" : "", plain = sign + (p.w ? p.w + " " : "") + p.n + "/" + p.d;
+        var html = mp ? sign + (p.w ? p.w : "") + '<span class="fr"><span>' + p.n + "</span><span>" + p.d + "</span></span>" : esc(sign + (p.w ? p.w + "ᵤ" : "") + p.n + "/" + p.d);
+        return { text: plain, html: html };
+      }
+    }
+    var t2 = numText(v, mode); return { text: t2, html: esc(t2) };
+  }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  // Pretty (MathPrint) view of an entered line, for the history: fractions stacked, powers raised, roots drawn.
+  function pretty(toks) {
+    var out = "", i = 0;
+    function grab() { // one operand after ^ or ⁄: a group in brackets, a function call, or a run of digits / a name
+      var s = i, depth = 0;
+      if (toks[i] === "⁻") i++;
+      if (toks[i] === "(" || FUNCS.indexOf(toks[i]) >= 0) { do { if (toks[i] === "(" || FUNCS.indexOf(toks[i]) >= 0) depth++; else if (toks[i] === ")") depth--; i++; } while (i < toks.length && depth > 0); }
+      else if (/^[0-9.]$/.test(toks[i] || "")) { while (/^[0-9.ᴇ]$/.test(toks[i] || "")) i++; }
+      else i++;
+      var part = toks.slice(s, i); if (part[0] === "(" && part[part.length - 1] === ")" && part.length > 2) part = part.slice(1, -1);
+      return pretty(part);
+    }
+    while (i < toks.length) {
+      var t = toks[i];
+      if (t === "^" ) { i++; out += "<sup>" + grab() + "</sup>"; continue; }
+      if (t === "⁄") { // numerator = what was just written (last operand)
+        var j = out.lastIndexOf("\u0001"); var num = j >= 0 ? out.slice(j + 1) : out; out = j >= 0 ? out.slice(0, j) : "";
+        i++; out += '<span class="fr"><span>' + num + "</span><span>" + grab() + "</span></span>"; continue;
+      }
+      if (t === "√(") { i++; var s0 = i, dep = 1; while (i < toks.length && dep) { if (toks[i] === "(" || FUNCS.indexOf(toks[i]) >= 0) dep++; else if (toks[i] === ")") dep--; i++; } var inner = toks.slice(s0, dep ? i : i - 1); out += '√<span class="ov">' + pretty(inner) + "</span>"; continue; }
+      if (/^[0-9.]$/.test(t) && !/^[0-9.]$/.test(toks[i - 1] || "")) out += "\u0001"; // start of a number: a fraction can take it as its top
+      else if (!/^[0-9.ᴇ]$/.test(t)) out += "\u0001";
+      out += esc(t.trim() === t ? t : t); i++;
+      if (t === ")") { /* a closing bracket ends a group that a fraction could take whole */ }
+    }
+    return out.replace(/\u0001/g, "");
+  }
+
+  var API = { tokenize: tokenize, parse: parse, run: run, show: show, numText: numText, toFrac: toFrac, pretty: pretty, CalcError: CalcError, FUNCS: FUNCS, CONV: CONV, endsValue: endsValue,
+    // One call for tests and quick use: text in, answer text out (or "ERR:…").
+    calc: function (src, ctx) {
+      ctx = ctx || {}; ctx.vars = ctx.vars || {}; ctx.mode = ctx.mode || {};
+      try { var r = run(parse(Array.isArray(src) ? src : tokenize(src)), ctx); ctx.ans = r.value; return show(r, ctx.mode).text; }
+      catch (e) { if (e instanceof CalcError) return e.message; throw e; }
+    } };
+  root.SatyaCalc = API;
+  if (typeof module !== "undefined" && module.exports) module.exports = API;
+})(typeof window !== "undefined" ? window : globalThis);

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Satya Calc 84 | Satya Academy</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="/tools/lib/ti84/ti84.css">
+<style>html,body{margin:0;background:#e9eef6;height:100%}body{display:grid;place-items:start center;padding:8px 0;overflow:auto}</style>
+</head><body>
+<div id="calc"></div>
+<script src="/tools/lib/ti84/engine.js"></script><script src="/tools/lib/ti84/ti84.js"></script>
+<script>
+// Fits the calculator to the window it is shown in (the class board's movable calculator window).
+var el = document.getElementById("calc"), c = SatyaTI84.mount(el, { key: "satya-calc84" });
+function fit() { var s = Math.max(0.55, Math.min(1.4, (innerWidth - 16) / 360, (innerHeight - 16) / 700)); el.style.setProperty("--s", s.toFixed(3)); }
+addEventListener("resize", fit); fit(); el.focus();
+</script>
+</body></html>

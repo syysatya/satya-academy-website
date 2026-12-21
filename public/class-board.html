@@ -485,11 +485,12 @@ function toggleCalc(on, which) {
   $("#calc").hidden = !on;
   if (!on) return;
   // The graph is the live class graph, so students see what the teacher graphs (and can try their own) without leaving the board.
-  const src = which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
-  $("#calctitle").textContent = which === "sci" ? "Calculator" : "Graph";
-  $("#insertgraph").hidden = which === "sci" || !(B.me && B.me.writable && (B.me.teacher || !B.locked));
+  const src = which === "ti84" ? "/tools/lib/ti84/embed.html" : which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
+  $("#calctitle").textContent = which === "ti84" ? "Satya Calc 84" : which === "sci" ? "Calculator" : "Graph";
+  if (which === "ti84") { const w = $("#calc"); w.style.width = "min(380px, calc(100vw - 32px))"; w.style.height = "min(760px, calc(100vh - 80px))"; } else { $("#calc").style.width = ""; $("#calc").style.height = ""; }
+  $("#insertgraph").hidden = which === "sci" || which === "ti84" || !(B.me && B.me.writable && (B.me.teacher || !B.locked));
   const f = $("#calc iframe");
-  if (!f) $("#calc").insertAdjacentHTML("beforeend", `<iframe src="${src}" title="${which === "sci" ? "Scientific" : "Graphing"} calculator"></iframe>`);
+  if (!f) $("#calc").insertAdjacentHTML("beforeend", `<iframe src="${src}" title="${which === "ti84" ? "Satya Calc 84" : which === "sci" ? "Scientific" : "Graphing"} calculator"></iframe>`);
   else if (!f.src.endsWith(src)) f.src = src;
 }
 async function insertGraph() {
@@ -1296,8 +1297,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   new MutationObserver(syncPill).observe(q("#avbar"), { attributes: true, attributeFilter: ["hidden"] }); syncPill();
   // Add menu: everything you can open in the class, in one place.
   const add = q("#addmenu");
-  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="calc">🧮 Calculator <span class="muted">— scientific, on screen</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
-  add.addEventListener("click", (e) => { const k = e.target.closest("[data-v2]")?.dataset.v2; if (!k) return; add.hidden = true; ({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" })[k] && q({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" }[k]).click(); });
+  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="calc">🧮 Calculator <span class="muted">— scientific, on screen</span></button><button type="button" data-v2="ti84">📟 Satya Calc 84 <span class="muted">— TI-84 style keys and menus</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
+  add.addEventListener("click", (e) => { const k = e.target.closest("[data-v2]")?.dataset.v2; if (!k) return; add.hidden = true; if (k === "ti84") return toggleCalc(true, "ti84"); ({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" })[k] && q({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" }[k]).click(); });
   // Right rail.
   const rail = el("nav", "cb-rail"); rail.setAttribute("aria-label", "Class panels");
   rail.innerHTML = `<button type="button" id="r-chat" title="Chat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="rb" id="r-chatb" hidden></span></button>
