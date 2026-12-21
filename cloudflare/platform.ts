@@ -180,7 +180,9 @@ async function route(request: Request, env: Env, url: URL, p: string, method: st
     ]);
     const token = await startSession(env, row.id);
     const user = await db.prepare("SELECT id, username, display_name, role, must_change_password FROM users WHERE id = ?").bind(row.id).first<User>();
-    return json({ ok: true, user: publicUser(user!) }, 200, { "Set-Cookie": sessionCookie(token, SESSION_DAYS * 86400) });
+    const res = json({ ok: true, user: publicUser(user!) }, 200, { "Set-Cookie": sessionCookie(token, SESSION_DAYS * 86400) });
+    res.headers.append("Set-Cookie", "sa_viewas=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0"); // a fresh login always ends "view as"
+    return res;
   }
 
   if (method === "POST" && p === "/api/auth/setup-admin") {
