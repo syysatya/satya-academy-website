@@ -43,7 +43,7 @@ export async function handleNotebook(request: Request, env: Env): Promise<Respon
     JOIN calendar_students st ON st.calendar_id = s.calendar_id AND st.user_id = ?1 LEFT JOIN class_logs l ON l.session_id = s.id
     WHERE s.start_at <= datetime('now', '+1 day') AND s.gcal_status <> 'removed'${mine}
       AND (EXISTS (SELECT 1 FROM class_boards b WHERE b.session_id = s.id) OR COALESCE(l.notes_key, '') <> '') ORDER BY s.start_at DESC LIMIT 400`)
-    .bind(sid, t ? t.id : 0).all<Row>()).results;
+    .bind(...(mine ? [sid, t!.id] : [sid])).all<Row>()).results; // D1 refuses a value the query doesn't use
 
   // Topics ticked in each class log → their unit and course.
   const first = new Map<number, number>(); const allSkills = new Set<number>();
