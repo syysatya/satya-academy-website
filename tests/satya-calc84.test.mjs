@@ -62,3 +62,16 @@ test("statistics (phase 3)", () => {
   const Q = C.STAT.regress("quad", [0, 1, 2, 3], [1, 2, 5, 10]); assert.ok(Math.abs(Q.a - 1) < 1e-9 && Q.b === 0 && Math.abs(Q.c - 1) < 1e-9);
   const X = C.STAT.regress("exp", [0, 1, 2], [3, 6, 12]); assert.ok(Math.abs(X.a - 3) < 1e-9 && Math.abs(X.b - 2) < 1e-9);
 });
+test("matrices (phase 4)", () => {
+  const ctx = { vars: {}, mode: {}, lists: {}, mats: {} };
+  const q = (s) => C.calc(s, ctx);
+  assert.equal(q("[[1,2][3,4]]→[A]"), "[[1 2][3 4]]"); assert.equal(q("det([A])"), "-2"); assert.equal(q("[A]⁻¹"), "[[-2 1][1.5 -.5]]");
+  assert.equal(q("[A]ᵀ"), "[[1 3][2 4]]"); assert.equal(q("[A]×[A]"), "[[7 10][15 22]]"); assert.equal(q("[A]^3"), "[[37 54][81 118]]");
+  assert.equal(q("rref([[1,2,3][4,5,6]])"), "[[1 0 -1][0 1 2]]"); assert.equal(q("[A](2,1)"), "3"); assert.equal(q("dim([A])"), "{2 2}");
+  assert.equal(q("[[1,2][2,4]]⁻¹"), "ERR:SINGULAR MAT"); assert.equal(q("[[1,2]]+[A]"), "ERR:DIM MISMATCH"); assert.equal(q("*row+(-3,[A],1,2)"), "[[1 2][0 -2]]");
+});
+test("Med-Med and tests helpers (phase 4)", () => {
+  const m = C.STAT.regress("med", [1, 2, 3, 4, 5, 6, 7, 8, 9], [2, 4, 5, 4, 5, 7, 8, 9, 10]); assert.ok(Math.abs(m.a - 5 / 6) < 1e-12 && Math.abs(m.b - 11 / 6) < 1e-12);
+  const T = C.TESTS; assert.ok(Math.abs(T.p2(2, "≠", T.zc) - 0.0455002639) < 1e-9); assert.ok(Math.abs(T.tcrit(0.95, 24) - 2.063898562) < 1e-8);
+  const x = T.chiFromMats([[10, 20], [30, 40]]); assert.ok(Math.abs(x.x2 - 0.7936507937) < 1e-9 && x.df === 1);
+});
