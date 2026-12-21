@@ -874,7 +874,7 @@ async function viewStudent(id) {
       <td style="white-space:nowrap">${c.hasBoard ? `<a href="/class-board?c=${c.id}" target="_blank" rel="noopener">Board</a>` : ""}${c.hasBoard && l && l.hasNotes ? " · " : ""}${l && l.hasNotes ? `<a href="/api/classlog/${c.id}/notes" target="_blank" rel="noopener">Notes</a>` : ""}</td></tr>`; };
   const table = (head, rows, empty) => rows.length ? `<div class="card tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>` : `<div class="card"><p class="muted" style="margin:0">${empty}</p></div>`;
   $("#main").innerHTML = `<p><a href="#/students">← My students</a></p>
-    <h1 style="margin:.2rem 0">${esc(st.name)}</h1><p class="muted" style="margin:0 0 .8rem">${esc(st.username)} · ${d.calendars.map(esc).join(", ")}${st.timeZone ? " · " + esc(st.timeZone.replace(/_/g, " ")) : ""}</p>
+    <h1 style="margin:.2rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem">${esc(st.name)}<a class="btn secondary small" href="/notebook?student=${id}" title="Every class board of this student, filed by Learning Plan unit">📓 Notebook</a></h1><p class="muted" style="margin:0 0 .8rem">${esc(st.username)} · ${d.calendars.map(esc).join(", ")}${st.timeZone ? " · " + esc(st.timeZone.replace(/_/g, " ")) : ""}</p>
     ${goalBox}${goalForm}
     <div class="card"><h2 style="margin-top:0">Assign</h2><div class="row" style="gap:.5rem;flex-wrap:wrap">
       <button class="btn small" type="button" id="hw-open">＋ Homework</button>

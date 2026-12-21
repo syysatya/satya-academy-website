@@ -2,6 +2,7 @@ import { handleReports } from "./reports";
 import { classAiQueue, handleClassAi } from "./class-ai";
 import { handleInkMath } from "./ink-math";
 import { handleFrameCheck, handleGdocPdf } from "./frame-check";
+import { handleNotebook } from "./notebook";
 import { handleOffers } from "./offers";
 import { handleParentPortal } from "./parent-portal";
 import { handleReport } from "./student-profile";
@@ -194,6 +195,8 @@ export default {
     const frameCheck=await handleFrameCheck(request,env);
     if(frameCheck)return frameCheck;
     const gdocPdf=await handleGdocPdf(request,env);
+    const notebook=await handleNotebook(request,env);
+    if(notebook)return notebook;
     if(gdocPdf)return gdocPdf;
     const classAi=await handleClassAi(request,env);
     if(classAi)return classAi;

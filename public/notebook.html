@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notebook · Satya Academy</title><meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#06152b;color:#eaf1fb;font-family:Figtree,Inter,system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;color:inherit}
+.nb-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 16px;background:#071a33;border-bottom:1px solid #1d3a63}
+.nb-top a.back{color:#9db4d6;text-decoration:none;font-size:14px}
+.nb-main{flex:1;display:flex;min-height:0}
+.col{overflow:auto;padding:12px 10px;display:flex;flex-direction:column;gap:3px}
+.c1{width:270px;flex-shrink:0;background:#0a1e3a;border-right:1px solid #1d3a63}
+.c2{width:310px;flex-shrink:0;background:#0d2748;border-right:1px solid #1d3a63}
+.c3{flex:1;min-width:0;display:flex;flex-direction:column}
+.lab{font-size:11px;color:#9db4d6;text-transform:uppercase;letter-spacing:.06em;padding:4px 8px}
+.row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-radius:8px;padding:9px 10px;min-height:38px;font-size:13px;background:transparent}
+.row:hover{background:#123057}.row.on{background:#17386a;font-weight:600}
+.row .n{font-size:12px;color:#9db4d6;width:20px;flex-shrink:0}.row .c{margin-left:auto;font-size:11px;color:#9db4d6;font-weight:400}
+.sbar{width:4px;height:18px;border-radius:2px;flex-shrink:0}
+.pg{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;border:1px solid transparent;border-radius:10px;padding:10px;background:transparent}
+.pg:hover{background:#123057}.pg.on{background:#17386a;border-color:#2f6fd6}
+.pg .t{font-size:13px;font-weight:600;line-height:1.3}.pg .d{font-size:11px;color:#9db4d6}
+.tag{font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:999px;background:#12372a;color:#6ad39a}
+.tag.TEST{background:#3d1a18;color:#ff8f86}.tag.PTM,.tag.HOMEWORK,.tag.DOUBTS{background:#3b2d12;color:#f1b663}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid #1d3a63}
+.head h1{font-size:18px;margin:0}.head .m{font-size:12px;color:#9db4d6;margin-top:2px}
+.btn{border:1px solid #1d3a63;background:#0d2748;border-radius:10px;padding:9px 14px;font-size:13px;min-height:40px}
+.btn.pri{border:0;background:#2f6fd6;color:#fff;font-weight:600}
+.vo{font-size:12px;color:#f1b663;border:1px solid #5a4a22;background:#3b2d12;border-radius:999px;padding:4px 10px}
+.view{flex:1;min-height:0;position:relative;background:#06152b}
+.view iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.empty{margin:auto;color:#9db4d6;text-align:center;padding:40px;font-size:14px;line-height:1.6}
+.hw{font-size:12px;color:#9db4d6;padding:6px 18px;border-bottom:1px solid #1d3a63}
+@media (max-width:900px){.nb-main{flex-direction:column;overflow:auto}.c1,.c2{width:auto;max-height:240px;border-right:0;border-bottom:1px solid #1d3a63}.c3{min-height:70vh}}
+body.embed .nb-top a.back{display:none}
+</style>
+</head>
+<body>
+<div class="nb-top">
+  <a class="back" href="javascript:history.back()">← Back</a>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8bb8ff" stroke-width="1.8" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18M11 8h4M11 12h4"/></svg>
+  <strong style="font-size:16px">Notebook</strong><span id="who" style="font-size:13px;color:#9db4d6"></span>
+</div>
+<div class="nb-main">
+  <div class="col c1" id="c1"><p class="lab">Loading…</p></div>
+  <div class="col c2" id="c2"></div>
+  <div class="c3">
+    <div class="head" id="head" hidden><div style="flex:1;min-width:220px"><h1 id="ptitle"></h1><div class="m" id="pmeta"></div></div>
+      <span id="vo" class="vo" hidden>View only</span>
+      <button type="button" class="btn pri" id="openb" hidden>Open on the board</button>
+      <button type="button" class="btn" id="pdfb">Download PDF</button></div>
+    <div class="hw" id="hw" hidden></div>
+    <div class="view" id="view"><div class="empty" id="ve">Pick a page to see that class's board.</div></div>
+  </div>
+</div>
+<script src="/app.js"></script>
+<script>
+const P = new URLSearchParams(location.search); // $ comes from app.js
+if (P.get("embed") === "1") document.body.classList.add("embed");
+const NB = { d: null, sec: "", pg: 0, student: Number(P.get("student")) || 0 };
+const COLORS = ["#2f8cff", "#e8318a", "#a35cff", "#21b573", "#f39c32", "#18b7c9"];
+const fmtD = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+async function load() {
+  const q = NB.student ? "?student=" + NB.student : P.get("session") ? "?session=" + P.get("session") : "";
+  try { NB.d = await api("/api/notebook" + q); }
+  catch (e) { if (e.status === 401) { location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search); return; } $("#c1").innerHTML = `<p class="lab">${esc(e.message)}</p>`; return; }
+  if (NB.d.student) NB.student = NB.d.student.id;
+  const first = NB.d.sections.find((s) => s.pages.length); NB.sec = first ? first.key : (NB.d.sections[0] || {}).key || ""; NB.pg = 0;
+  draw(); pickPage();
+}
+function draw() {
+  const d = NB.d, staff = d.staff;
+  $("#who").textContent = d.student ? "· " + d.student.name : "";
+  let h = "";
+  if (staff && d.students) {
+    h += '<div class="lab">Student</div>' + d.students.map((s, i) => `<button type="button" class="row${s.id === NB.student ? " on" : ""}" data-stu="${s.id}"><span class="sbar" style="background:${COLORS[i % COLORS.length]}"></span>${esc(s.name)}</button>`).join("")
+      + '<div style="height:10px"></div>';
+  }
+  if (d.student) {
+    h += `<div class="lab">${esc(d.student.name)}</div><div style="font-size:11px;color:#9db4d6;padding:0 8px 6px">Sections follow the Learning Plan units</div>`;
+    let lastCourse = null;
+    d.sections.forEach((s) => { if (s.course && s.course !== lastCourse && d.sections.filter((x) => x.course).map((x) => x.course).filter((v, i, a) => a.indexOf(v) === i).length > 1) { h += `<div class="lab" style="margin-top:6px">${esc(s.course)}</div>`; } lastCourse = s.course;
+      h += `<button type="button" class="row${s.key === NB.sec ? " on" : ""}" data-sec="${s.key}"><span class="n">${s.no || ""}</span><span style="flex:1">${esc(s.unit)}</span><span class="c">${s.pages.length || ""}</span></button>`; });
+    if (!d.sections.length) h += '<p style="font-size:12px;color:#9db4d6;padding:6px 8px">No saved class boards yet.</p>';
+  } else if (staff) h += '<p style="font-size:12px;color:#9db4d6;padding:6px 8px">Pick a student.</p>';
+  $("#c1").innerHTML = h;
+  const sec = d.sections.find((s) => s.key === NB.sec);
+  $("#c2").innerHTML = sec ? `<div style="padding:0 4px 8px"><strong style="font-size:13px">${sec.no ? "Unit " + sec.no + " · " : ""}${esc(sec.unit)}</strong>${sec.course ? `<div style="font-size:11px;color:#9db4d6">${esc(sec.course)}</div>` : ""}</div>`
+    + (sec.pages.length ? sec.pages.map((p, i) => `<button type="button" class="pg${i === NB.pg ? " on" : ""}" data-pg="${i}"><span style="display:flex;align-items:center;gap:6px"><span class="tag ${p.tag}">${p.tag}</span><span class="d">${esc(fmtD(p.date))}${p.logged ? "" : " · log pending"}</span></span><span class="t">${esc(p.title)}</span></button>`).join("")
+      : '<p style="font-size:12px;color:#9db4d6;padding:8px 6px">No classes on this unit yet. Its pages appear here after each class.</p>') : "";
+}
+function curPage() { const s = NB.d && NB.d.sections.find((x) => x.key === NB.sec); return s ? s.pages[NB.pg] : null; }
+function pickPage() {
+  const p = curPage(), staff = NB.d && NB.d.staff;
+  $("#head").hidden = !p; $("#hw").hidden = !(p && p.homework);
+  if (!p) { $("#view").innerHTML = `<div class="empty">${NB.d && NB.d.student ? "No page here yet." : "Pick a student."}</div>`; return; }
+  $("#ptitle").textContent = p.title; $("#pmeta").textContent = (NB.d.student ? NB.d.student.name + " · " : "") + fmtD(p.date);
+  $("#hw").textContent = p.homework ? "Homework: " + p.homework : "";
+  $("#openb").hidden = !staff; $("#vo").hidden = !!staff;
+  const src = `/class-board?c=${p.id}${p.s ? "&s=" + p.s : ""}&embed=1`;
+  $("#view").innerHTML = `<iframe src="${src}" title="Class board, ${esc(p.title)}"></iframe>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-stu],[data-sec],[data-pg]"); if (!b) return;
+  if (b.dataset.stu) { NB.student = Number(b.dataset.stu); history.replaceState(null, "", "?student=" + NB.student + (P.get("embed") ? "&embed=1" : "")); return load(); }
+  if (b.dataset.sec) { NB.sec = b.dataset.sec; NB.pg = 0; } else NB.pg = Number(b.dataset.pg);
+  draw(); pickPage();
+});
+$("#openb").onclick = () => { const p = curPage(); if (p) window.open(`/class-board?c=${p.id}${p.s ? "&s=" + p.s : ""}`, "_blank", "noopener"); };
+$("#pdfb").onclick = () => { const f = $("#view iframe"); try { f.contentWindow.downloadNotes(); } catch (e) { alert("Wait for the page to finish loading, then try again."); } };
+load();
+</script>
+</body>
+</html>
