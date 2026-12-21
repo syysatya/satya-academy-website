@@ -216,7 +216,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <button class="btn secondary small" type="button" id="clearst" title="Remove everything students drew">Clear student ink</button>
   </span>
   <button class="btn secondary small" type="button" id="graphbtn" title="The class graph: everyone in the class sees the same graph">📈 Graph</button>
-  <button class="btn secondary small" type="button" id="calcbtn" title="Scientific calculator">🧮 Calculator</button>
+  <button class="btn secondary small" type="button" id="calcbtn" title="Satya Calc 84">📟 Calculator</button>
   <button class="btn secondary small" type="button" id="pdfbtn" hidden title="Add a PDF as printout pages">📄 Insert PDF</button>
   <input type="file" id="pdffile" accept="application/pdf" hidden><input type="file" id="sheetfile" accept=".md,text/markdown,text/plain" hidden>
   <button class="btn small" type="button" id="prepbtn" hidden title="Worksheets the student shared for this class">📎 Student files</button>
@@ -487,6 +487,7 @@ async function placePicture(file) {
   } catch (err) { note(""); applyAccess(); toast(err.message || "Could not add that picture.", true); }
 }
 function toggleCalc(on, which) {
+  if (which === "sci") which = "ti84"; // the old scientific calculator is archived (file kept at /tools/lib/sci-calc.html); Satya Calc 84 replaces it
   $("#calc").hidden = !on;
   if (!on) return;
   // The graph is the live class graph, so students see what the teacher graphs (and can try their own) without leaving the board.
@@ -1439,7 +1440,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   new MutationObserver(syncPill).observe(q("#avbar"), { attributes: true, attributeFilter: ["hidden"] }); syncPill();
   // Add menu: everything you can open in the class, in one place.
   const add = q("#addmenu");
-  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="calc">🧮 Calculator <span class="muted">— scientific, on screen</span></button><button type="button" data-v2="ti84">📟 Satya Calc 84 <span class="muted">— TI-84 style keys and menus</span></button><button type="button" data-v2="timer" hidden>⏱ Timer <span class="muted">— countdown for the whole class</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
+  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="ti84">📟 Satya Calc 84 <span class="muted">— TI-84 style keys and menus</span></button><button type="button" data-v2="timer" hidden>⏱ Timer <span class="muted">— countdown for the whole class</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
   add.addEventListener("click", (e) => { const k = e.target.closest("[data-v2]")?.dataset.v2; if (!k) return; add.hidden = true; if (k === "timer") return timerDialog(); if (k === "ti84") return toggleCalc(true, "ti84"); ({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" })[k] && q({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" }[k]).click(); });
   // Right rail.
   const rail = el("nav", "cb-rail"); rail.setAttribute("aria-label", "Class panels");
