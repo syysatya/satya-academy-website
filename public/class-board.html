@@ -51,7 +51,7 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .cb-menu button:hover{background:var(--surface2)}
 #stagewrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#111;position:relative}#stagewrap[hidden]{display:none}
 #stage{position:relative}#stage iframe,#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;border:0}
-#ytbox{position:absolute;inset:0;background:#000}#ytbox iframe{position:absolute;inset:0;width:100%;height:100%}#ytshield{position:absolute;inset:0}#ytbox.t #ytshield{display:none}
+#stage #calcframe{inset:0 auto 0 50%;width:min(100%,430px);transform:translateX(-50%);background:#0d2748}#ytbox{position:absolute;inset:0;background:#000}#ytbox iframe{position:absolute;inset:0;width:100%;height:100%}#ytshield{position:absolute;inset:0}#ytbox.t #ytshield{display:none}
 #stage video{object-fit:contain;background:#000}#stage [hidden]{display:none}
 #ann{touch-action:none;cursor:crosshair}#ann.off{pointer-events:none;cursor:default}
 .ann-tools{position:absolute;z-index:31;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.3rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.35rem}
@@ -238,8 +238,9 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <button type="button" data-add="yt">▶️ YouTube <span class="muted">— plays together for everyone</span></button>
     <button type="button" data-add="doc">📃 Google Docs / Sheets <span class="muted">— shared link, everyone can type</span></button>
     <button type="button" data-add="web">🌐 Embed website <span class="muted">— a web page inside the class</span></button>
+    <button type="button" data-add="calc">📟 Satya Calc 84 <span class="muted">— TI-84 style calculator as a tab</span></button>
     <button type="button" data-add="cam">📷 Second camera <span class="muted">— a document camera or phone as content</span></button></div>
-  <div id="board"></div><div id="stagewrap" hidden><div id="stage"><iframe id="slides" allowfullscreen title="Slides"></iframe><iframe id="graphframe" title="Class graph" hidden></iframe><iframe id="webframe" title="Shared page" hidden allow="clipboard-read; clipboard-write; fullscreen"></iframe><div id="ytbox" hidden><div id="ytp"></div><div id="ytshield"></div></div><video id="screenvid" autoplay playsinline muted></video><canvas id="ann"></canvas></div>
+  <div id="board"></div><div id="stagewrap" hidden><div id="stage"><iframe id="slides" allowfullscreen title="Slides"></iframe><iframe id="graphframe" title="Class graph" hidden></iframe><iframe id="webframe" title="Shared page" hidden allow="clipboard-read; clipboard-write; fullscreen"></iframe><iframe id="calcframe" title="Satya Calc 84" hidden></iframe><div id="ytbox" hidden><div id="ytp"></div><div id="ytshield"></div></div><video id="screenvid" autoplay playsinline muted></video><canvas id="ann"></canvas></div>
     <div class="ann-tools" id="anntools"><button type="button" id="annpen" aria-pressed="true" title="Draw on top (off: use the slides/page underneath)">✏️</button>
       <button type="button" data-ac="#d62828" aria-pressed="true" style="color:#d62828" title="Red">●</button><button type="button" data-ac="#1f4fd1" style="color:#1f4fd1" title="Blue">●</button>
       <button type="button" data-ac="#1a8a3a" style="color:#1a8a3a" title="Green">●</button><button type="button" data-ac="#f5c400" style="color:#f5c400" title="Yellow">●</button>
@@ -302,7 +303,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
 </aside></div>
 <aside class="cb-calc" id="calc" hidden aria-label="Graphing calculator"><div class="bar" id="calcbar"><strong id="calctitle">Graph</strong><span class="muted" style="font-size:.8rem;flex:1">drag to move</span>
   <button class="btn small" type="button" id="insertgraph">Insert graph on board</button><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside>
-<script defer src="/tools/lib/vendor/mathlive/mathlive.min.js" onload="MathfieldElement.fontsDirectory='/tools/lib/vendor/mathlive/fonts';MathfieldElement.soundsDirectory=null"></script><!-- the graph's math keyboard opens in this (top) page -->
+<!-- The math keyboard (850 KB) used by the graph is loaded the first time the graph is opened, not when joining the class: loadMathLive() -->
 <script src="/app.js"></script>
 <script src="/tools/lib/vendor/perfect-freehand/perfect-freehand.min.js"></script>
 <script src="/tools/lib/satya-board.js"></script>
@@ -338,7 +339,7 @@ async function start() {
     imageUrl: (key) => "/api/classboard/img/" + key.slice("boardimg/".length) + (SQ.includes("k=") ? SQ + "&c=" + SID : ""), // guests: pass the link key
     onOp: (op) => sendMsg(op),
     pageAt: () => { const c = curTab(), end = c.pg + tabLen(c); return c.k === "board" && end < (B.pagesN || 1) ? end : null; }, // new page stays in this board
-    onLive: throttle((d) => sendMsg(d && d.ed ? { t: "live", st: d.st, ed: d.ed } : { t: "live", st: d ? d.st : null }), 80),
+    onLive: throttle((d) => liveSend(d), 80),
     onLaser: throttle((p) => sendMsg({ t: "laser", pg: p.pg, x: p.x, y: p.y }), 50),
     // Live pointer: about 10 updates a second, and only while cursors are on (students' go only to the teacher).
     onCursor: throttle((c) => { if (!B.cursors) return; if (c) { B.curShown = true; sendMsg({ t: "cur", pg: c.pg, x: c.x, y: c.y }); } else if (B.curShown) { B.curShown = false; sendMsg({ t: "cur", x: null }); } }, 100),
@@ -486,9 +487,11 @@ async function placePicture(file) {
     note(""); applyAccess(); toast("Picture added. Write on it with the pen.");
   } catch (err) { note(""); applyAccess(); toast(err.message || "Could not add that picture.", true); }
 }
+function loadMathLive() { if (window.MathfieldElement || document.getElementById("mlscript")) return; const sc = document.createElement("script"); sc.id = "mlscript"; sc.src = "/tools/lib/vendor/mathlive/mathlive.min.js"; sc.onload = () => { try { MathfieldElement.fontsDirectory = "/tools/lib/vendor/mathlive/fonts"; MathfieldElement.soundsDirectory = null; } catch (e) {} }; document.head.appendChild(sc); }
 function toggleCalc(on, which) {
   $("#calc").hidden = !on;
   if (!on) return;
+  if (!which || which === "graph") loadMathLive();
   // The graph is the live class graph, so students see what the teacher graphs (and can try their own) without leaving the board.
   const src = which === "ti84" ? "/tools/lib/ti84/embed.html" : which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   $("#calctitle").textContent = which === "ti84" ? "Satya Calc 84" : which === "sci" ? "Calculator" : "Graph";
@@ -1029,9 +1032,19 @@ const curTab = () => tabList().find((x) => x.id === TB.tab) || tabList()[0];
 function tabLen(t) { if (t.k !== "board") return t.n; const L = tabList(), next = L.filter((x) => x.pg > t.pg).sort((a, b) => a.pg - b.pg)[0]; return (next ? next.pg : (B.pagesN || 1)) - t.pg; }
 function sendTabs(tabs, tab, tp) { if (!B.me || !B.me.teacher) return; sendMsg({ t: "tabs", tabs, tab, tp: tp || 0 }); }
 function tabsAdd(t) { const id = "t" + Date.now().toString(36); sendTabs([...tabList(), { id, ...t }], id, 0); }
+// Pen strokes in progress go out as the new points only (the whole stroke was resent every 80 ms, so long strokes got slower and slower).
+// Every 15th packet is a full copy, so someone who joins or misses a packet catches up. The finished stroke always arrives complete as a normal "add".
+const LV = { id: "", n: 0, c: 0 };
+function liveSend(d) {
+  if (!d || !d.st) { LV.id = ""; return sendMsg({ t: "live", st: null }); }
+  const st = d.st;
+  if (d.ed || (st.k !== "pen" && st.k !== "hl") || !Array.isArray(st.f)) { LV.id = ""; return sendMsg(d.ed ? { t: "live", st, ed: d.ed } : { t: "live", st }); }
+  if (LV.id === st.id && st.f.length > LV.n && LV.c < 15) { const tail = { ...st, f: st.f.slice(LV.n) }; sendMsg({ t: "live", st: tail, a: LV.n }); LV.n = st.f.length; LV.c++; return; }
+  LV.id = st.id; LV.n = st.f.length; LV.c = 0; sendMsg({ t: "live", st });
+}
 function drawTabs(go) {
   const T = !!(B.me && B.me.teacher), cur = curTab();
-  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!T && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "sheet" ? "📝" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : t.k === "yt" ? "▶️" : t.k === "doc" ? "📃" : t.k === "web" ? "🌐" : t.k === "screen" ? "🖥️" : "🖊️"} ${esc(t.title)}${T && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
+  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!T && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "sheet" ? "📝" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : t.k === "yt" ? "▶️" : t.k === "doc" ? "📃" : t.k === "web" ? "🌐" : t.k === "calc" ? "📟" : t.k === "screen" ? "🖥️" : "🖊️"} ${esc(t.title)}${T && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
     + (T ? '<button class="ct" type="button" id="addtab" title="Add content">＋</button>' : "");
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = (e) => {
     const c = e.target.dataset.close;
@@ -1039,9 +1052,10 @@ function drawTabs(go) {
     if (T && b.dataset.tab !== TB.tab) sendTabs(tabList(), b.dataset.tab, TB.pages[b.dataset.tab] || 0); // back to the page it was on
   });
   if ($("#addtab")) $("#addtab").onclick = () => { $("#addmenu").hidden = !$("#addmenu").hidden; };
-  const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", yt = cur.k === "yt", web = cur.k === "doc" || cur.k === "web", stage = slides || scr || graph || yt || web, n = tabLen(cur);
+  const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", yt = cur.k === "yt", web = cur.k === "doc" || cur.k === "web", calc = cur.k === "calc", stage = slides || scr || graph || yt || web || calc, n = tabLen(cur);
   $("#stagewrap").hidden = !stage; $("#board").style.display = stage ? "none" : "";
-  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = yt || web; $("#anntools").style.display = yt || web ? "none" : ""; $("#ytbox").hidden = !yt; $("#webframe").hidden = !web; // one drawing layer for every tab (the graph too); YouTube, Docs and websites need clicks and typing, so no drawing layer there
+  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = yt || web || calc; $("#anntools").style.display = yt || web || calc ? "none" : ""; $("#calcframe").hidden = !calc; if (calc && !$("#calcframe").getAttribute("src")) $("#calcframe").src = "/tools/lib/ti84/embed.html"; $("#ytbox").hidden = !yt; $("#webframe").hidden = !web; // one drawing layer for every tab (the graph too); YouTube, Docs and websites need clicks and typing, so no drawing layer there
+  if (graph) loadMathLive();
   if (graph && !$("#graphframe").getAttribute("src")) $("#graphframe").src = `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   if (slides) { const src = cur.url + "/embed?start=false&loop=false&rm=minimal&slide=" + (TB.tp + 1); if ($("#slides").src !== src) $("#slides").src = src; }
   if (scr) showScreen(cur.key);
@@ -1069,6 +1083,7 @@ $("#addmenu").onclick = (e) => {
   if (k === "sheet") return pickSheet();
   if (k === "graph") return openGraphTab();
   if (k === "yt") return addYouTube();
+  if (k === "calc") return tabsAdd({ k: "calc", title: "Satya Calc 84", pg: 0, n: 0 });
   if (k === "doc") return addDoc();
   if (k === "web") return addWeb();
   if (k === "cam") return addCamera();
@@ -1226,7 +1241,7 @@ const ANN = { layer: "", list: [], color: "#d62828", on: true, cur: null };
 function fitStage() {
   const w = $("#stagewrap"), cur = curTab(), v = $("#screenvid");
   const W = w.clientWidth - 8, H = w.clientHeight - 8;
-  const ar = cur.k === "graph" || cur.k === "doc" || cur.k === "web" ? W / Math.max(H, 1) : cur.k === "screen" && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9; // the graph fills the whole space
+  const ar = cur.k === "graph" || cur.k === "doc" || cur.k === "web" || cur.k === "calc" ? W / Math.max(H, 1) : cur.k === "screen" && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9; // the graph fills the whole space
   const width = Math.min(W, H * ar), st = $("#stage");
   st.style.width = width + "px"; st.style.height = width / ar + "px";
   const c = $("#ann"), dpr = window.devicePixelRatio || 1; c.width = Math.round(width * dpr); c.height = Math.round(width / ar * dpr); annDraw();

@@ -13,7 +13,7 @@ export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 2000, pages: 6
 // Blocking drawing keeps what students already drew; it only stops new ink.
 export interface Perms { chatOff?: boolean; filesOff?: boolean; block?: { draw: number[]; chat: number[]; files: number[] } }
 export interface BoardMeta extends Perms { curOff?: boolean; paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number }
-export interface Tab { id: string; k: "board" | "pdf" | "sheet" | "slides" | "screen" | "graph" | "yt" | "doc" | "web"; title: string; pg: number; n: number; url?: string; key?: string; vid?: string; play?: boolean; at?: number }
+export interface Tab { id: string; k: "board" | "pdf" | "sheet" | "slides" | "screen" | "graph" | "yt" | "doc" | "web" | "calc"; title: string; pg: number; n: number; url?: string; key?: string; vid?: string; play?: boolean; at?: number }
 export interface View { cx: number; ty: number; z: number }
 export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string; r?: number }
 export interface BoardTag { id: number; name: string; teacher: boolean; writable: boolean }
@@ -238,7 +238,7 @@ export function cleanTabs(raw: unknown[], pages: number): Tab[] {
   const out: Tab[] = [];
   for (const r of raw.slice(0, 30) as Record<string, unknown>[]) {
     if (!r || typeof r.id !== "string" || !/^[a-z0-9]{1,20}$/.test(r.id) || out.some((x) => x.id === r.id)) continue;
-    const k = r.k === "pdf" || r.k === "sheet" || r.k === "slides" || r.k === "screen" || r.k === "graph" || r.k === "yt" || r.k === "doc" || r.k === "web" ? r.k : "board";
+    const k = r.k === "pdf" || r.k === "sheet" || r.k === "slides" || r.k === "screen" || r.k === "graph" || r.k === "yt" || r.k === "doc" || r.k === "web" || r.k === "calc" ? r.k : "board";
     const t: Tab = { id: r.id, k, title: typeof r.title === "string" ? r.title.trim().slice(0, 60) || "Tab" : "Tab",
       pg: num(r.pg, 0, Math.max(0, pages - 1)) ? Math.round(r.pg as number) : 0, n: num(r.n, 0, 500) ? Math.round(r.n as number) : 0 };
     if (k === "screen") { if (typeof r.key !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(r.key)) continue; t.key = r.key; }

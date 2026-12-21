@@ -1085,6 +1085,11 @@
       } else if (op.t === "paper") { paper = op.to; }
       else if (op.t === "live") {
         var was = remoteLive[op.by]; if (was && was.ed) was.ed._hidden = false, baseDirty = true;
+        if (op.st && op.a > 0) { // only the new points of a pen stroke (sent to save bandwidth); a full copy follows every few packets
+          var rl = remoteLive[op.by];
+          if (rl && rl.id === op.st.id && rl.st.pts.length * 3 === op.a) { for (var j = 0; j + 2 < op.st.f.length; j += 3) rl.st.pts.push([op.st.f[j], op.st.f[j + 1], op.st.f[j + 2]]); request(); }
+          return;
+        }
         if (op.st) { var st = unser(op.st); st._live = true; var ed = null;
           if (op.ed && pages[op.st.pg]) { ed = pages[op.st.pg].strokes.filter(function (x) { return x.id === op.ed; })[0] || null; if (ed) { ed._hidden = true; baseDirty = true; } }
           remoteLive[op.by] = { p: op.st.pg, st: st, id: op.st.id, ed: ed }; } else delete remoteLive[op.by];

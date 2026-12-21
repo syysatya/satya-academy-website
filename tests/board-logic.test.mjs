@@ -143,8 +143,9 @@ test("tabs: YouTube, Google Docs and website tabs keep only safe values", async 
     { id: "a1", k: "yt", title: "Video", vid: "dQw4w9WgXcQ", play: true, at: 12.34 },
     { id: "a2", k: "doc", title: "Doc", url: "https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUv/edit?rm=minimal&embedded=true" },
     { id: "a3", k: "web", title: "Page", url: "https://www.desmos.com/calculator" },
+    { id: "a4", k: "calc", title: "Satya Calc 84" },
   ], 5);
-  assert.equal(ok.length, 3); assert.equal(ok[0].play, true); assert.equal(ok[0].at, 12.3);
+  assert.equal(ok.length, 4); assert.equal(ok[3].k, "calc"); assert.equal(ok[0].play, true); assert.equal(ok[0].at, 12.3);
   const bad = cleanTabs([
     { id: "b1", k: "yt", title: "x", vid: "short" },
     { id: "b2", k: "yt", title: "x", vid: "dQw4w9WgXc\"" },
