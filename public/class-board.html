@@ -1117,9 +1117,9 @@ function addDoc() {
   const m = pub || u.match(/^https:\/\/docs\.google\.com\/(document|spreadsheets|presentation|forms)\/d\/[A-Za-z0-9_-]{10,100}/);
   if (!m) return raw && toast("That is not a Google Docs, Sheets, Slides or Forms link.", true);
   const k = m[1];
-  if (!pub && k !== "forms" && confirm("Open this " + (k === "spreadsheets" ? "Sheet" : k === "presentation" ? "Slides file" : "Doc") + " as pages on the board?\n\nOK = pages you and students can write on (writing is saved, like a PDF upload).\nCancel = live Google page you can type and edit in (writing on it is not saved).")) return addGdocPages(m[0]);
+  if (!pub && k !== "forms" && confirm("Open this " + (k === "spreadsheets" ? "Sheet" : k === "presentation" ? "Slides file" : "Doc") + " as pages on the board?\n\nOK = pages you and students can write on (writing is saved, like a PDF upload).\nCancel = the live Google editor (full menus and toolbar, like MeritHub\'s Embed) — type and edit together; pen writing on top is not kept in the document.")) return addGdocPages(m[0]);
   const url = pub ? m[0] + (k === "spreadsheets" ? "/pubhtml?widget=true&headers=false" : k === "forms" ? "/viewform?embedded=true" : "/pub?embedded=true")
-    : m[0] + (k === "forms" ? "/viewform?embedded=true" : "/edit?rm=minimal&embedded=true");
+    : m[0] + (k === "forms" ? "/viewform?embedded=true" : "/edit");
   tabsAdd({ k: "doc", title: (prompt("Tab name:", k === "spreadsheets" ? "Sheet" : k === "presentation" ? "Slides" : k === "forms" ? "Form" : "Doc") || "Doc").slice(0, 40), pg: 0, n: 0, url });
 }
 async function addGdocPages(link) {
