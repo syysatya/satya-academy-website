@@ -940,6 +940,9 @@
       body.innerHTML = '<canvas class="sc84-cv"></canvas><div class="sc84-gt"></div><div class="sc84-gb"></div>';
       var cv = body.querySelector("canvas"), dpr = window.devicePixelRatio || 1, cw = body.clientWidth, ch = body.clientHeight;
       cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+      if (w.Xmin === -10 && w.Xmax === 10 && w.Ymin === -10 && w.Ymax === 10 && ch > 0) { // the standard window: widen X so one unit is the same length on both axes (circles look round)
+        var hx = Math.round(10 * cw / ch * 10) / 10; if (Math.abs(hx - 10) > 0.05) { w.Xmin = -hx; w.Xmax = hx; save(); }
+      }
       var c = cv.getContext("2d"), sx = cv.width / GW, sy = cv.height / GH;
       var PX = function (x) { return (x - w.Xmin) / (w.Xmax - w.Xmin) * (GW - 1) * sx; }, PY = function (y) { return (w.Ymax - y) / (w.Ymax - w.Ymin) * (GH - 1) * sy; };
       c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height);
