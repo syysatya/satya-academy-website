@@ -28,6 +28,10 @@ export async function handleReports(request: Request, env: Env): Promise<Respons
   }
 }
 
+// Test accounts (usernames starting test_) stay out of reports and payouts, and so do classes that have
+// a test teacher or only test students (e.g. a calendar used to try the classroom).
+const REAL_CLASS = `NOT EXISTS (SELECT 1 FROM teachers tt WHERE tt.id = cs.teacher_id AND tt.username LIKE 'test\\_%' ESCAPE '\\')
+      AND EXISTS (SELECT 1 FROM calendar_students rs JOIN users ru ON ru.id = rs.user_id WHERE rs.calendar_id = cs.calendar_id AND ru.username NOT LIKE 'test\\_%' ESCAPE '\\')`;
 async function monthReport(env: Env, monthIn: string) {
   const db = env.DB, now = new Date(Date.now() + IST);
   const month = /^\d{4}-\d{2}$/.test(monthIn) ? monthIn : now.toISOString().slice(0, 7);
@@ -39,13 +43,13 @@ async function monthReport(env: Env, monthIn: string) {
       (SELECT COUNT(*) FROM calendar_students st WHERE st.calendar_id = s.calendar_id) AS students,
       (SELECT COUNT(*) FROM class_attendance a WHERE a.session_id = s.id AND a.mark = 'no_show') AS absent
     FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND cs.ignored = 0
-    WHERE s.hidden = 0 AND s.gcal_status IN ('confirmed','cancelled') AND s.start_at >= ?1 AND s.start_at < ?2`).bind(from, to, nowIso).all<Row>()).results;
+    WHERE ${REAL_CLASS} AND s.hidden = 0 AND s.gcal_status IN ('confirmed','cancelled') AND s.start_at >= ?1 AND s.start_at < ?2`).bind(from, to, nowIso).all<Row>()).results;
   const kind = (c: Row) => c.gcal === "cancelled" ? "cancelled" : !c.ended ? "upcoming" : Number(c.students) > 0 && Number(c.absent) >= Number(c.students) ? "no_show" : "completed";
   const count = (k: string) => classes.filter((c) => kind(c) === k).length;
   // Attendance per student.
   const marks = (await db.prepare(`SELECT st.user_id AS uid, u.display_name AS name, s.id AS sid, s.gcal_status AS gcal, s.end_at <= ?3 AS ended,
       EXISTS (SELECT 1 FROM class_attendance a WHERE a.session_id = s.id AND a.user_id = st.user_id AND a.mark = 'no_show') AS absent
-    FROM calendar_students st JOIN users u ON u.id = st.user_id JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
+    FROM calendar_students st JOIN users u ON u.id = st.user_id JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0 AND ${REAL_CLASS} AND u.username NOT LIKE 'test\\_%' ESCAPE '\\'
     JOIN class_sessions s ON s.calendar_id = st.calendar_id AND s.hidden = 0 AND s.gcal_status IN ('confirmed','cancelled') AND s.start_at >= ?1 AND s.start_at < ?2`).bind(from, to, nowIso).all<Row>()).results;
   const byStudent = new Map<number, Row>();
   for (const r of marks) {
@@ -56,11 +60,11 @@ async function monthReport(env: Env, monthIn: string) {
   const attendance: Row[] = [...byStudent.values()].map((s): Row => ({ ...s, pct: Number(s.attended) + Number(s.missed) ? Math.round(Number(s.attended) / (Number(s.attended) + Number(s.missed)) * 100) : null }))
     .sort((a, b) => String(a.name).localeCompare(String(b.name)));
   // Teacher payouts: completed classes × pay per class.
-  const teachers = (await db.prepare("SELECT id, display_name AS name, pay_per_class AS pay, pay_currency AS currency FROM teachers").all<Row>()).results;
+  const teachers = (await db.prepare("SELECT id, display_name AS name, pay_per_class AS pay, pay_currency AS currency FROM teachers WHERE COALESCE(username, '') NOT LIKE 'test\\_%' ESCAPE '\\'").all<Row>()).results;
   const payouts = teachers.map((t) => { const n = classes.filter((c) => Number(c.teacher) === Number(t.id) && kind(c) === "completed").length;
     return { name: t.name, classes: n, pay: Number(t.pay), currency: t.currency, amount: Math.round(n * Number(t.pay) * 100) / 100 }; }).filter((t) => t.classes > 0);
   const inv = (await db.prepare("SELECT status, currency, COUNT(*) AS n, SUM(total) AS total FROM invoices WHERE month = ? GROUP BY status, currency").bind(month).all<Row>()).results;
-  const newStudents = (await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'student' AND created_at >= ? AND created_at < ?").bind(from.replace("T", " ").slice(0, 19), to.replace("T", " ").slice(0, 19)).first<{ n: number }>())?.n || 0;
+  const newStudents = (await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'student' AND username NOT LIKE 'test\\_%' ESCAPE '\\' AND created_at >= ? AND created_at < ?").bind(from.replace("T", " ").slice(0, 19), to.replace("T", " ").slice(0, 19)).first<{ n: number }>())?.n || 0;
   return json({ month, summary: { completed: count("completed"), noShows: count("no_show"), cancelled: count("cancelled"), upcoming: count("upcoming"),
     activeStudents: attendance.filter((s) => Number(s.attended) > 0).length, newStudents, invoices: inv }, attendance, payouts });
 }

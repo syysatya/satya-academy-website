@@ -79,7 +79,7 @@ export async function healthReport(env: Env, request: Request): Promise<Response
   const t0 = Date.now();
   const staging = new URL(request.url).hostname.includes("staging");
   const worker = staging ? "satya-academy-staging" : "satya-academy-website";
-  const dbId = staging ? "e5866fe9-07b1-485f-abae-87b5c7b6c925" : "45eb5d8d-2087-4c3b-8a8e-9375b36231e9";
+  const dbId = staging ? "9abe698f-b1f6-4221-90f3-818acd64cca1" : "45eb5d8d-2087-4c3b-8a8e-9375b36231e9";
   const [db, r2, cf] = await Promise.all([
     database(env).catch((e) => ({ error: String(e) })),
     files(env).catch((e) => ({ error: String(e) })),
