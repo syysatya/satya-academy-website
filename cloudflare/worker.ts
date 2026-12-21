@@ -1,7 +1,7 @@
 import { handleReports } from "./reports";
 import { classAiQueue, handleClassAi } from "./class-ai";
 import { handleInkMath } from "./ink-math";
-import { handleFrameCheck } from "./frame-check";
+import { handleFrameCheck, handleGdocPdf } from "./frame-check";
 import { handleOffers } from "./offers";
 import { handleParentPortal } from "./parent-portal";
 import { handleReport } from "./student-profile";
@@ -193,6 +193,8 @@ export default {
     if(inkMath)return inkMath;
     const frameCheck=await handleFrameCheck(request,env);
     if(frameCheck)return frameCheck;
+    const gdocPdf=await handleGdocPdf(request,env);
+    if(gdocPdf)return gdocPdf;
     const classAi=await handleClassAi(request,env);
     if(classAi)return classAi;
     const reports=await handleReports(request,env);
