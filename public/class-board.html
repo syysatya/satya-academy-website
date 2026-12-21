@@ -545,7 +545,7 @@ $("#meetlock").addEventListener("click", () => {
 function connect() {
   const ws = new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + `/api/classboard/${SID}/ws${SQ}`);
   B.ws = ws; B.ready = false; B.buf = [];
-  ws.onopen = () => { B.tries = 0; $("#dot").classList.add("on"); $("#state").textContent = "Loading…"; clearInterval(B.pingT); B.pingT = setInterval(() => { if (ws.readyState === 1) ws.send("ping"); }, 25000); };
+  ws.onopen = () => { if (B.tries > 0 && B.wasOn) pop2("✅ You are back online", "ok"); B.wasOn = true; B.tries = 0; $("#dot").classList.add("on"); $("#state").textContent = "Loading…"; clearInterval(B.pingT); B.pingT = setInterval(() => { if (ws.readyState === 1) ws.send("ping"); }, 25000); };
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     switch (m.t) {
@@ -579,7 +579,7 @@ function connect() {
       case "cursors": B.cursors = !!m.on; if (!B.cursors) B.board.clearCursors(); curBtn(); break;
       case "follow": B.follow = m.on; applyAccess(); if (m.on && m.view && !B.me.teacher) B.board.setView(m.view); break;
       case "view": if (B.follow && !B.me.teacher) B.board.setView(m.v); break;
-      case "people": $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${p.hand ? "✋ " : ""}${esc(p.name)}</span>`).join(""); drawPeople(m.people); break;
+      case "people": presencePops(m.people); $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${p.hand ? "✋ " : ""}${esc(p.name)}</span>`).join(""); drawPeople(m.people); break;
       case "chatlog": CH.list = m.msgs; drawChat(); break;
       case "chat": CH.list.push(m.msg); if (CH.list.length > 200) CH.list.shift(); drawChat(); if (B.me && m.msg.by !== B.me.id) notify("chat", m.msg); break;
       case "hand": if (B.me && m.id === B.me.id) setHand(m.on, true); if (m.on && B.me && m.id !== B.me.id && B.me.teacher) notify("hand", m); break;
@@ -593,7 +593,7 @@ function connect() {
     clearInterval(B.pingT); B.ready = false; $("#dot").classList.remove("on");
     B.board.setReadOnly(true);
     const wait = Math.min(15000, 1000 * 2 ** B.tries++);
-    $("#state").textContent = "Reconnecting…"; setTimeout(connect, wait);
+    $("#state").textContent = "Reconnecting…"; if (B.tries === 1) pop2("⚠️ You are offline — reconnecting…", "warn"); setTimeout(connect, wait);
   };
 }
 start();
@@ -728,6 +728,7 @@ function avRejoin() {
   setTimeout(async () => { await avStart(); AV.rejoining = false;
     if (!AV.on && AV.retries < 4) { AV.on = true; avRejoin(); } else if (!AV.on) toast("Could not reconnect video. Check the internet, then press Join video.", true); }, Math.min(8000, 1500 * AV.retries));
 }
+addEventListener("offline", () => pop2("⚠️ Your internet is off — trying to reconnect…", "warn"));
 addEventListener("online", () => { if (AV.on && AV.pc && AV.pc.connectionState !== "connected") avRejoin(); });
 function avLeave() {
   recStop();
@@ -887,6 +888,27 @@ $("#hostbar").addEventListener("click", (e) => {
   if (b.dataset.perm) { sendMsg({ t: "perm", what: b.dataset.perm, on: b.getAttribute("aria-pressed") !== "true" }); return; }
   if (b.id === "invite") { const url = location.origin + "/class-board?c=" + SID; navigator.clipboard.writeText(url).then(() => toast("Class board link copied. Students log in to join."), () => prompt("Copy this link:", url)); }
 });
+// Small on-screen pops: who joined / left, and your own connection going offline / online.
+function pop2(text, kind) {
+  let box = $("#pops2"); if (!box) { box = document.createElement("div"); box.id = "pops2"; box.style.cssText = "position:fixed;left:12px;bottom:76px;z-index:85;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:280px"; document.body.appendChild(box); }
+  const d = document.createElement("div"), bg = { join: "#1b6e3a", leave: "#5b6472", warn: "#b4561a", ok: "#1b6e3a" }[kind] || "#0d2748";
+  d.textContent = text; d.style.cssText = `background:${bg};color:#fff;font:600 13px system-ui;padding:7px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.3);opacity:0;transform:translateY(6px);transition:.25s`;
+  box.appendChild(d); while (box.children.length > 4) box.firstChild.remove();
+  requestAnimationFrame(() => { d.style.opacity = "1"; d.style.transform = "none"; });
+  setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 300); }, 3500);
+}
+const PRES = { seen: null, gone: new Map() };
+function presencePops(people) {
+  const now = new Map(people.map((p) => [p.id, p])), meId = B.me && B.me.id;
+  if (PRES.seen) {
+    now.forEach((p, id) => { if (!PRES.seen.has(id) && id !== meId) {
+      const back = PRES.gone.has(id) && Date.now() - PRES.gone.get(id) < 5 * 60000; PRES.gone.delete(id);
+      pop2(`${p.teacher ? "👩‍🏫 Teacher" : "🎓 Student"} ${p.name || ""} ${back ? "is back online" : "joined"}`, "join"); } });
+    PRES.seen.forEach((p, id) => { if (!now.has(id) && id !== meId) { PRES.gone.set(id, Date.now());
+      pop2(`${p.teacher ? "👩‍🏫 Teacher" : "🎓 Student"} ${p.name || ""} left / went offline`, "leave"); } });
+  }
+  PRES.seen = now;
+}
 function drawPeople(people) {
   CH.people = people; CH.hands = people.filter((p) => p.hand).length;
   $("#handbadge").textContent = CH.hands ? "✋" + CH.hands : "";
@@ -1110,10 +1132,14 @@ async function addGdocPages(link) {
 // Loading cover for Docs / web tabs, with an "open in new tab" way out if the page stays blank.
 function webLoading(url) {
   let c = $("#webload"); if (!c) { c = document.createElement("div"); c.id = "webload"; c.style.cssText = "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#111;color:#cfd8e6;font:14px system-ui;z-index:2;text-align:center;padding:20px"; $("#stage").appendChild(c);
-    $("#webframe").addEventListener("load", () => { if ($("#webframe").getAttribute("src")) setTimeout(() => (c.hidden = true), 300); }); }
+    $("#webframe").addEventListener("load", () => { const src = $("#webframe").getAttribute("src"); if (src) setTimeout(() => { if (c.dataset.blocked !== src) c.hidden = true; }, 300); }); }
   if (!url) { c.hidden = true; return; }
   c.innerHTML = '<div>Loading the page…</div><div style="font-size:12px;opacity:.75">Google Docs and Sheets can take a few seconds. If it stays blank, the site may not allow being shown here.</div><a target="_blank" rel="noopener" style="color:#8fb8ff">Open it in a new tab</a>';
   c.querySelector("a").href = url.replace("&embedded=true", "").replace("?rm=minimal", ""); c.hidden = false;
+  if (!/^https:\/\/docs\.google\.com\//.test(url)) fetch("/api/frame-check?u=" + encodeURIComponent(url), { credentials: "same-origin" }).then((r) => r.json()).then((d) => {
+    if (!d || !d.blocked || $("#webframe").getAttribute("src") !== url) return; c.dataset.blocked = url;
+    c.innerHTML = '<div style="font-size:16px">🚫 ' + esc(new URL(url).hostname) + ' does not allow being shown inside the classroom</div><div style="font-size:12px;opacity:.75">The site blocks it. Open it in a new tab, then use Share screen to show it to the class.</div><a target="_blank" rel="noopener" style="color:#8fb8ff">Open it in a new tab</a>';
+    c.querySelector("a").href = url; c.hidden = false; }).catch(() => {});
 }
 function addWeb() {
   let u = (prompt("Paste the web page link (https). Some sites do not allow being shown inside another page; then you will see a blank box:") || "").trim(); if (!u) return;
