@@ -7,14 +7,17 @@
   // ---------- tokens ----------
   var FUNCS = ["sin(", "cos(", "tan(", "sin⁻¹(", "cos⁻¹(", "tan⁻¹(", "sinh(", "cosh(", "tanh(", "sinh⁻¹(", "cosh⁻¹(", "tanh⁻¹(",
     "log(", "ln(", "10^(", "e^(", "√(", "³√(", "abs(", "round(", "iPart(", "fPart(", "int(", "min(", "max(", "lcm(", "gcd(", "remainder(",
-    "logBASE(", "nDeriv(", "fMin(", "fMax(", "fnInt(", "Σ(", "randInt(", "real(", "imag(", "conj(", "angle(", "P►Rx(", "P►Ry(", "R►Pr(", "R►Pθ(", "not("];
+    "logBASE(", "nDeriv(", "fMin(", "fMax(", "fnInt(", "Σ(", "randInt(", "real(", "imag(", "conj(", "angle(", "P►Rx(", "P►Ry(", "R►Pr(", "R►Pθ(", "not(",
+    "dim(", "sum(", "prod(", "mean(", "median(", "stdDev(", "variance(", "seq(", "cumSum(", "ΔList(", "SortA(", "SortD(", "augment(",
+    "normalpdf(", "normalcdf(", "invNorm(", "invT(", "tpdf(", "tcdf(", "χ²pdf(", "χ²cdf(", "Fpdf(", "Fcdf(", "binompdf(", "binomcdf(", "poissonpdf(", "poissoncdf(", "geometpdf(", "geometcdf("];
   var CONV = ["►Frac", "►Dec", "►DMS", "►F◄►D", "►n/d◄►Un/d", "►Rect", "►Polar"];
   var POST = ["²", "³", "⁻¹", "!", "°", "ʳ", "′", "″"];
   var WORDS = [" nPr ", " nCr ", " and ", " or ", " xor ", "ˣ√", "Ans", "rand", "→", "⁄", "ᴇ", "π", "e", "i", "⁻", "θ",
     "+", "−", "×", "÷", "^", "(", ")", ",", ".", "=", "≠", ">", "≥", "<", "≤"];
   var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  var LS = ["L₁", "L₂", "L₃", "L₄", "L₅", "L₆"]; // lists
   var YS = ["Y₁", "Y₂", "Y₃", "Y₄", "Y₅", "Y₆", "Y₇", "Y₈", "Y₉", "Y₀"]; // the Y= functions
-  var ALL = FUNCS.concat(CONV, POST, WORDS, LETTERS.split(""), "0123456789".split(""), YS).sort(function (a, b) { return b.length - a.length; });
+  var ALL = FUNCS.concat(CONV, POST, WORDS, LETTERS.split(""), "0123456789".split(""), YS, LS, ["{", "}"]).sort(function (a, b) { return b.length - a.length; });
 
   // Text -> tokens (for typing on a computer keyboard, pasting and tests). Spaces are allowed around words.
   function tokenize(s) {
@@ -31,8 +34,8 @@
     }
     return out;
   }
-  function endsValue(t) { return /^[0-9.A-Zθπei)²³!°ʳ′″]$/.test(t) || t === "Ans" || t === "rand" || t === "⁻¹" || YS.indexOf(t) >= 0; }
-  function startsValue(t) { return t != null && (/^[0-9.A-Zθπeiᴇ(⁻]$/.test(t) || t === "Ans" || t === "rand" || FUNCS.indexOf(t) >= 0 || YS.indexOf(t) >= 0); }
+  function endsValue(t) { return /^[0-9.A-Zθπei)²³!°ʳ′″]$/.test(t) || t === "Ans" || t === "rand" || t === "⁻¹" || YS.indexOf(t) >= 0 || LS.indexOf(t) >= 0 || t === "}"; }
+  function startsValue(t) { return t != null && (/^[0-9.A-Zθπeiᴇ(⁻]$/.test(t) || t === "Ans" || t === "rand" || FUNCS.indexOf(t) >= 0 || YS.indexOf(t) >= 0 || LS.indexOf(t) >= 0 || t === "{"); }
 
   function CalcError(name, pos) { this.name = name; this.pos = pos == null ? -1 : pos; this.message = "ERR:" + name; }
   CalcError.prototype = Object.create(Error.prototype);
@@ -42,11 +45,12 @@
   function parse(toks) {
     var i = 0, hasI = false;
     var peek = function () { return toks[i]; }, next = function () { return toks[i++]; };
+    function expect2(t) { if (toks[i] === t) { i++; return; } if (i >= toks.length || toks[i] === "→") return; err("SYNTAX", i); }
     function expect(t) { if (toks[i] === t) { i++; return; } if (i >= toks.length && t === ")") return; err("SYNTAX", i); } // closing ")" may be left off at the end
     function top() {
       var e = orX();
       while (CONV.indexOf(peek()) >= 0) e = { t: "conv", op: next(), a: e };
-      if (peek() === "→") { next(); var v = next(); if (!v || !(LETTERS.indexOf(v) >= 0 || v === "θ")) err("SYNTAX", i - 1); e = { t: "store", a: e, n: v }; }
+      if (peek() === "→") { next(); var v = next(); if (!v || !(LETTERS.indexOf(v) >= 0 || v === "θ" || LS.indexOf(v) >= 0)) err("SYNTAX", i - 1); e = { t: "store", a: e, n: v }; }
       if (i < toks.length) err("SYNTAX", i);
       return e;
     }
@@ -100,6 +104,8 @@
       if (p === "π" || p === "e") { next(); return { t: "const", n: p }; }
       if (p === "i") { next(); hasI = true; return { t: "const", n: "i" }; }
       if (p === "Ans") { next(); return { t: "ans" }; }
+      if (p === "{") { next(); var items = []; if (peek() !== "}") { items.push(orX()); while (peek() === ",") { next(); items.push(orX()); } } expect2("}"); return { t: "lit", items: items, at: at }; }
+      if (LS.indexOf(p) >= 0) { next(); var ix = null; if (peek() === "(") { next(); ix = orX(); expect(")"); } return { t: "list", n: p, ix: ix, at: at }; }
       if (YS.indexOf(p) >= 0) { // Y₁ is its value at the current X; Y₁(3) is its value at 3
         next(); var arg = null; if (peek() === "(") { next(); arg = orX(); expect(")"); }
         return { t: "yfn", n: p, arg: arg, at: at };
@@ -121,7 +127,7 @@
 
   // ---------- numbers: real (JS number) or complex {re, im} ----------
   function C(re, im) { return im === 0 ? re : { re: re, im: im }; }
-  var isC = function (v) { return typeof v === "object" && v !== null; };
+  var isC = function (v) { return typeof v === "object" && v !== null && !Array.isArray(v); };
   var re = function (v) { return isC(v) ? v.re : v; }, im = function (v) { return isC(v) ? v.im : 0; };
   function cAdd(a, b) { return C(re(a) + re(b), im(a) + im(b)); }
   function cSub(a, b) { return C(re(a) - re(b), im(a) - im(b)); }
@@ -150,6 +156,135 @@
     return null;
   }
 
+  // Functions of a single number: given a list, they work on each item.
+  var ELEM = {}; ["sin(", "cos(", "tan(", "sin⁻¹(", "cos⁻¹(", "tan⁻¹(", "sinh(", "cosh(", "tanh(", "sinh⁻¹(", "cosh⁻¹(", "tanh⁻¹(", "log(", "ln(", "10^(", "e^(", "√(", "³√(", "abs(", "round(", "iPart(", "fPart(", "int(",
+    "lcm(", "gcd(", "remainder(", "real(", "imag(", "conj(", "angle(", "not(", "P►Rx(", "P►Ry(", "R►Pr(", "R►Pθ(", "logBASE("].forEach(function (f) { ELEM[f] = 1; });
+
+  // ---------- probability distributions ----------
+  var DIST = (function () {
+    function lgamma(x) { // Lanczos
+      var g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+      if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgamma(1 - x);
+      x -= 1; var a = c[0], t = x + g + 0.5; for (var i = 1; i < 9; i++) a += c[i] / (x + i);
+      return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+    }
+    function erfc(x) { // series near 0, continued fraction in the tails: about 15 correct digits
+      if (x < 0) return 2 - erfc(-x);
+      if (x < 3) { var sum = x, term = x, x2 = x * x; for (var n = 1; n < 200; n++) { term *= 2 * x2 / (2 * n + 1); sum += term; if (term < sum * 1e-17) break; } return 1 - 2 / Math.sqrt(Math.PI) * Math.exp(-x2) * sum; }
+      var f = x, C0 = x, D = 0, tiny = 1e-300; // Lentz: x + 1/2/(x + 1/(x + 3/2/(x + ...)))
+      for (var k = 1; k < 300; k++) { var an = k / 2; D = x + an * D; D = D === 0 ? tiny : 1 / D; C0 = x + an / C0; if (C0 === 0) C0 = tiny; var del = C0 * D; f *= del; if (Math.abs(del - 1) < 1e-16) break; }
+      return Math.exp(-x * x) / Math.sqrt(Math.PI) / f;
+    }
+    function Phi(z) { return 0.5 * erfc(-z / Math.SQRT2); }
+    function normCdf(a, b, mu, s) { var za = (a - mu) / s, zb = (b - mu) / s; if (za > 0) return Math.max(0, 0.5 * erfc(za / Math.SQRT2) - 0.5 * erfc(zb / Math.SQRT2)); return Math.max(0, Phi(zb) - Phi(za)); }
+    function invNorm(p) { // Acklam's start, then Newton steps on the exact cdf
+      var a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239], b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+        c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416], q, r, x;
+      if (p < 0.02425) { q = Math.sqrt(-2 * Math.log(p)); x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+      else if (p > 1 - 0.02425) { q = Math.sqrt(-2 * Math.log(1 - p)); x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+      else { q = p - 0.5; r = q * q; x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1); }
+      for (var k = 0; k < 3; k++) { var e = Phi(x) - p, u = e * Math.sqrt(2 * Math.PI) * Math.exp(x * x / 2); x = x - u / (1 + x * u / 2); }
+      return x;
+    }
+    function betacf(a, b, x) {
+      var qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap, tiny = 1e-300; if (Math.abs(d) < tiny) d = tiny; d = 1 / d; var h = d;
+      for (var m = 1; m <= 500; m++) { var m2 = 2 * m, aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+        d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny; c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny; d = 1 / d; h *= d * c;
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny; c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny; d = 1 / d; var del = d * c; h *= del; if (Math.abs(del - 1) < 1e-16) break; }
+      return h;
+    }
+    function betai(a, b, x) { // regularized incomplete beta I_x(a, b)
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      var bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+      return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+    }
+    function gammp(a, x) { // regularized lower incomplete gamma P(a, x)
+      if (x <= 0) return 0;
+      var gln = lgamma(a);
+      if (x < a + 1) { var ap = a, sum = 1 / a, del = sum; for (var n = 0; n < 1000; n++) { ap++; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-16) break; } return sum * Math.exp(-x + a * Math.log(x) - gln); }
+      var b = x + 1 - a, c = 1 / 1e-300, d = 1 / b, h = d;
+      for (var i = 1; i < 1000; i++) { var an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; var dl = d * c; h *= dl; if (Math.abs(dl - 1) < 1e-16) break; }
+      return 1 - Math.exp(-x + a * Math.log(x) - gln) * h;
+    }
+    function tCdf(t, df) { if (t === Infinity || t >= 1e99) return 1; if (t <= -1e99) return 0; var x = df / (df + t * t), p = 0.5 * betai(df / 2, 0.5, x); return t > 0 ? 1 - p : p; }
+    function tPdf(t, df) { return Math.exp(lgamma((df + 1) / 2) - lgamma(df / 2) - 0.5 * Math.log(df * Math.PI) - (df + 1) / 2 * Math.log(1 + t * t / df)); }
+    function invT(p, df) { var lo = -1e3, hi = 1e3; for (var k = 0; k < 200; k++) { var m = (lo + hi) / 2; if (tCdf(m, df) < p) lo = m; else hi = m; if (hi - lo < 1e-14 * Math.max(1, Math.abs(m))) break; } return (lo + hi) / 2; }
+    function chiCdf(x, df) { return x <= 0 ? 0 : x >= 1e99 ? 1 : gammp(df / 2, x / 2); }
+    function chiPdf(x, df) { return x <= 0 ? 0 : Math.exp((df / 2 - 1) * Math.log(x) - x / 2 - df / 2 * Math.log(2) - lgamma(df / 2)); }
+    function fCdf(x, d1, d2) { return x <= 0 ? 0 : x >= 1e99 ? 1 : betai(d1 / 2, d2 / 2, d1 * x / (d1 * x + d2)); }
+    function fPdf(x, d1, d2) { return x <= 0 ? 0 : Math.exp(0.5 * (d1 * Math.log(d1 * x) + d2 * Math.log(d2) - (d1 + d2) * Math.log(d1 * x + d2)) - Math.log(x) - (lgamma(d1 / 2) + lgamma(d2 / 2) - lgamma((d1 + d2) / 2))); }
+    function normPdf(x, mu, s) { var z = (x - mu) / s; return Math.exp(-z * z / 2) / (s * Math.sqrt(2 * Math.PI)); }
+    function lchoose(n, k) { return lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1); }
+    return { lgamma: lgamma, normCdf: normCdf, normPdf: normPdf, invNorm: invNorm, tCdf: tCdf, tPdf: tPdf, invT: invT, chiCdf: chiCdf, chiPdf: chiPdf, fCdf: fCdf, fPdf: fPdf, lchoose: lchoose };
+  })();
+
+  // ---------- statistics: 1-Var, 2-Var and regressions, worked out the way the TI-84 does ----------
+  var STAT = (function () {
+    function expand(xs, fs) {
+      if (!xs.length) throw new CalcError("INVALID DIM");
+      if (fs && fs.length !== xs.length) throw new CalcError("DIM MISMATCH");
+      var w = fs ? fs.slice() : xs.map(function () { return 1; });
+      if (w.some(function (f) { return f < 0 || !isFinite(f); })) throw new CalcError("DOMAIN");
+      return w;
+    }
+    function median(sorted, from, to) { var n = to - from; if (n <= 0) return NaN; var m = from + Math.floor(n / 2); return n % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2; }
+    function oneVar(xs, fs) {
+      var w = expand(xs, fs), n = 0, sx = 0, sx2 = 0;
+      xs.forEach(function (x, i) { n += w[i]; sx += w[i] * x; sx2 += w[i] * x * x; });
+      if (n === 0) throw new CalcError("STAT");
+      var mean = sx / n, ss = Math.max(0, sx2 - sx * sx / n);
+      // quartiles: medians of the lower and upper halves (the middle value left out when n is odd); whole-number frequencies
+      var all = []; xs.forEach(function (x, i) { for (var k = 0; k < Math.round(w[i]) && all.length < 1e5; k++) all.push(x); }); all.sort(function (a, b) { return a - b; });
+      var N = all.length, half = Math.floor(N / 2);
+      return { n: n, mean: mean, sum: sx, sum2: sx2, Sx: n > 1 ? Math.sqrt(ss / (n - 1)) : NaN, sx: Math.sqrt(ss / n), min: Math.min.apply(null, xs), max: Math.max.apply(null, xs),
+        Q1: N > 1 ? median(all, 0, half) : NaN, med: median(all, 0, N), Q3: N > 1 ? median(all, N - half, N) : NaN };
+    }
+    function twoVar(xs, ys, fs) {
+      if (xs.length !== ys.length) throw new CalcError("DIM MISMATCH");
+      var w = expand(xs, fs), n = 0, sx = 0, sy = 0, sx2 = 0, sy2 = 0, sxy = 0;
+      xs.forEach(function (x, i) { var y = ys[i], f = w[i]; n += f; sx += f * x; sy += f * y; sx2 += f * x * x; sy2 += f * y * y; sxy += f * x * y; });
+      if (n === 0) throw new CalcError("STAT");
+      var ssx = Math.max(0, sx2 - sx * sx / n), ssy = Math.max(0, sy2 - sy * sy / n);
+      return { n: n, xmean: sx / n, sumx: sx, sumx2: sx2, Sx: n > 1 ? Math.sqrt(ssx / (n - 1)) : NaN, sx: Math.sqrt(ssx / n), ymean: sy / n, sumy: sy, sumy2: sy2, Sy: n > 1 ? Math.sqrt(ssy / (n - 1)) : NaN, sy: Math.sqrt(ssy / n),
+        sumxy: sxy, minX: Math.min.apply(null, xs), maxX: Math.max.apply(null, xs), minY: Math.min.apply(null, ys), maxY: Math.max.apply(null, ys) };
+    }
+    function solveLin(M, v) { // Gaussian elimination with pivoting
+      var n = v.length; M = M.map(function (r, i) { return r.concat([v[i]]); });
+      for (var c = 0; c < n; c++) { var p = c; for (var r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; var t = M[c]; M[c] = M[p]; M[p] = t;
+        if (Math.abs(M[c][c]) < 1e-300) throw new CalcError("SINGULAR MAT");
+        for (var r2 = 0; r2 < n; r2++) if (r2 !== c) { var k = M[r2][c] / M[c][c]; for (var j = c; j <= n; j++) M[r2][j] -= k * M[c][j]; } }
+      return M.map(function (r, i) { return r[n] / r[i]; });
+    }
+    function linFit(xs, ys, w) {
+      var n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0; xs.forEach(function (x, i) { var y = ys[i], f = w[i]; n += f; sx += f * x; sy += f * y; sxx += f * x * x; sxy += f * x * y; syy += f * y * y; });
+      var d = n * sxx - sx * sx; if (n < 2 || d === 0) throw new CalcError("STAT");
+      var b = (n * sxy - sx * sy) / d, a = (sy - b * sx) / n, r = (n * sxy - sx * sy) / Math.sqrt(d * (n * syy - sy * sy));
+      return { slope: b, icept: a, r: isFinite(r) ? r : 0 };
+    }
+    // type: lin (ax+b), lina (a+bx), quad, cubic, quart, ln, exp, pwr. Returns coefficients, r/R², and the equation as tokens for Y=.
+    function regress(type, xs, ys, fs) {
+      if (xs.length !== ys.length) throw new CalcError("DIM MISMATCH");
+      var w = expand(xs, fs);
+      if (type === "lin" || type === "lina") { var L = linFit(xs, ys, w); return type === "lin" ? { eq: "y=ax+b", a: L.slope, b: L.icept, r: L.r, r2: L.r * L.r, f: function (x) { return L.slope * x + L.icept; } }
+        : { eq: "y=a+bx", a: L.icept, b: L.slope, r: L.r, r2: L.r * L.r, f: function (x) { return L.icept + L.slope * x; } }; }
+      if (type === "ln") { if (xs.some(function (x) { return x <= 0; })) throw new CalcError("DOMAIN"); var Ln = linFit(xs.map(Math.log), ys, w); return { eq: "y=a+b·ln(x)", a: Ln.icept, b: Ln.slope, r: Ln.r, r2: Ln.r * Ln.r, f: function (x) { return Ln.icept + Ln.slope * Math.log(x); } }; }
+      if (type === "exp") { if (ys.some(function (y) { return y <= 0; })) throw new CalcError("DOMAIN"); var Le = linFit(xs, ys.map(Math.log), w), ea = Math.exp(Le.icept), eb = Math.exp(Le.slope); return { eq: "y=a·b^x", a: ea, b: eb, r: Le.r, r2: Le.r * Le.r, f: function (x) { return ea * Math.pow(eb, x); } }; }
+      if (type === "pwr") { if (xs.some(function (x) { return x <= 0; }) || ys.some(function (y) { return y <= 0; })) throw new CalcError("DOMAIN"); var Lp = linFit(xs.map(Math.log), ys.map(Math.log), w), pa = Math.exp(Lp.icept), pb = Lp.slope; return { eq: "y=a·x^b", a: pa, b: pb, r: Lp.r, r2: Lp.r * Lp.r, f: function (x) { return pa * Math.pow(x, pb); } }; }
+      var deg = { quad: 2, cubic: 3, quart: 4 }[type], n = 0; w.forEach(function (f) { n += f; });
+      if (n < deg + 1) throw new CalcError("DIM MISMATCH");
+      var M = [], v = [];
+      for (var i = 0; i <= deg; i++) { M.push([]); v.push(0); for (var j = 0; j <= deg; j++) M[i].push(0); }
+      xs.forEach(function (x, k) { for (var i = 0; i <= deg; i++) { v[i] += w[k] * ys[k] * Math.pow(x, deg - i); for (var j = 0; j <= deg; j++) M[i][j] += w[k] * Math.pow(x, 2 * deg - i - j); } });
+      var co = solveLin(M, v), fn = function (x) { var y = 0; co.forEach(function (c) { y = y * x + c; }); return y; };
+      var my = 0; xs.forEach(function (x, k) { my += w[k] * ys[k]; }); my /= n;
+      var sse = 0, sst = 0; xs.forEach(function (x, k) { sse += w[k] * Math.pow(ys[k] - fn(x), 2); sst += w[k] * Math.pow(ys[k] - my, 2); });
+      var names = "abcde".split(""), out = { eq: ["y=ax²+bx+c", "y=ax³+bx²+cx+d", "y=ax⁴+bx³+cx²+dx+e"][deg - 2], R2: sst ? 1 - sse / sst : 1, f: fn };
+      var big = Math.max.apply(null, co.map(Math.abs)); co.forEach(function (c, k) { out[names[k]] = Math.abs(c) < 1e-12 * big ? 0 : c; });
+      return out;
+    }
+    return { oneVar: oneVar, twoVar: twoVar, regress: regress };
+  })();
+
   // ---------- evaluation ----------
   var DEG = Math.PI / 180;
   function run(tree, ctx) {
@@ -160,6 +295,7 @@
     function real(v, at) { if (isC(v)) err("DATA TYPE", at); return v; }
     function int(v, at) { v = real(v, at); if (!Number.isInteger(v)) err("DOMAIN", at); return v; }
     function check(v) {
+      if (Array.isArray(v)) return v.map(check);
       if (isC(v)) { if (!isFinite(v.re) || !isFinite(v.im)) err(isNaN(v.re) || isNaN(v.im) ? "DOMAIN" : "OVERFLOW"); if (Math.abs(v.im) < 1e-13 * Math.abs(v.re)) return v.re; return v; }
       if (isNaN(v)) err("DOMAIN"); if (!isFinite(v) || Math.abs(v) >= 1e100) err("OVERFLOW"); return v;
     }
@@ -201,6 +337,16 @@
     function call(n) {
       var f = n.f, A = n.args, at = n.at, v = function (k) { if (!A[k]) err("ARGUMENT", at); return ev(A[k]); };
       var need = function (lo, hi) { if (A.length < lo || A.length > (hi || lo)) err("ARGUMENT", at); };
+      var list = function (k) { var x = v(k); if (!Array.isArray(x)) err("DATA TYPE", at); return x; };
+      if (ELEM[f] && A.length) { // functions of one number work on each item of a list
+        var vals = A.map(ev);
+        if (vals.some(Array.isArray)) {
+          var len = -1; vals.forEach(function (x) { if (Array.isArray(x)) { if (len >= 0 && x.length !== len) err("DIM MISMATCH", at); len = x.length; } });
+          var out = []; for (var q = 0; q < len; q++) out.push(call({ f: f, at: at, args: vals.map(function (x) { return { t: "num", v: Array.isArray(x) ? x[q] : x }; }) }));
+          return out;
+        }
+        A = vals.map(function (x) { return { t: "num", v: x }; });
+      }
       switch (f) {
         case "sin(": need(1); return tidyTrig(Math.sin(toRad(real(v(0), at))));
         case "cos(": need(1); return tidyTrig(Math.cos(toRad(real(v(0), at))));
@@ -225,8 +371,60 @@
         case "iPart(": need(1); return Math.trunc(real(v(0), at));
         case "fPart(": { need(1); var fv = real(v(0), at); return fv - Math.trunc(fv); }
         case "int(": need(1); return Math.floor(real(v(0), at) + 1e-12 * 0);
-        case "min(": need(2); return Math.min(real(v(0), at), real(v(1), at));
-        case "max(": need(2); return Math.max(real(v(0), at), real(v(1), at));
+        case "min(": case "max(": {
+          need(1, 2); var m0 = v(0);
+          if (A.length === 1) { if (!Array.isArray(m0)) err("DATA TYPE", at); return (f === "min(" ? Math.min : Math.max).apply(null, m0.map(function (x) { return real(x, at); })); }
+          var m1 = v(1); return lift2(m0, m1, function (a, b) { return (f === "min(" ? Math.min : Math.max)(real(a, at), real(b, at)); });
+        }
+        case "dim(": need(1); return list(0).length;
+        case "sum(": case "prod(": { need(1, 3); var sl = list(0), a1 = A.length > 1 ? int(v(1), at) : 1, b1 = A.length > 2 ? int(v(2), at) : sl.length; if (a1 < 1 || b1 > sl.length) err("INVALID DIM", at);
+          var acc = f === "sum(" ? 0 : 1; for (var q2 = a1 - 1; q2 < b1; q2++) acc = f === "sum(" ? cAdd(acc, sl[q2]) : cMul(acc, sl[q2]); return acc; }
+        case "mean(": case "median(": case "stdDev(": case "variance(": {
+          need(1, 2); var xs = list(0).map(function (x) { return real(x, at); }), fq = A.length > 1 ? list(1).map(function (x) { return real(x, at); }) : null;
+          var st = STAT.oneVar(xs, fq);
+          if (f === "mean(") return st.mean; if (f === "median(") return st.med;
+          if (st.n < 2) err("DIVIDE BY 0", at); return f === "stdDev(" ? st.Sx : st.Sx * st.Sx;
+        }
+        case "seq(": {
+          need(4, 5); var qv = varName(A[1], at), s0 = real(v(2), at), s1 = real(v(3), at), stp = A.length > 4 ? real(v(4), at) : 1;
+          if (stp === 0 || (s1 - s0) / stp > 999) err("INVALID DIM", at);
+          var res = []; for (var x = s0; stp > 0 ? x <= s1 + 1e-12 : x >= s1 - 1e-12; x += stp) { var xx = Number(x.toPrecision(12)); res.push(withVar(qv, xx, function () { return ev(A[0]); })); }
+          return res;
+        }
+        case "cumSum(": { need(1); var cs = 0; return list(0).map(function (x) { cs = cAdd(cs, x); return cs; }); }
+        case "ΔList(": { need(1); var dl = list(0); if (dl.length < 2) err("INVALID DIM", at); return dl.slice(1).map(function (x, k) { return cSub(x, dl[k]); }); }
+        case "augment(": need(2); return list(0).concat(list(1));
+        case "SortA(": case "SortD(": {
+          need(1); var nm = A[0].t === "list" && !A[0].ix ? A[0].n : null; if (!nm) err("SYNTAX", at);
+          var srt = list(0).map(function (x) { return real(x, at); }).sort(function (a, b) { return f === "SortA(" ? a - b : b - a; }); ctx.lists[nm] = srt; hint = "done"; return 0;
+        }
+        case "normalpdf(": { need(1, 3); var mu = A.length > 1 ? real(v(1), at) : 0, sg = A.length > 2 ? real(v(2), at) : 1; if (sg <= 0) err("DOMAIN", at); return DIST.normPdf(real(v(0), at), mu, sg); }
+        case "normalcdf(": { need(2, 4); var mu2 = A.length > 2 ? real(v(2), at) : 0, sg2 = A.length > 3 ? real(v(3), at) : 1; if (sg2 <= 0) err("DOMAIN", at);
+          return DIST.normCdf(real(v(0), at), real(v(1), at), mu2, sg2); }
+        case "invNorm(": { need(1, 3); var ar = real(v(0), at), mu3 = A.length > 1 ? real(v(1), at) : 0, sg3 = A.length > 2 ? real(v(2), at) : 1; if (ar <= 0 || ar >= 1 || sg3 <= 0) err("DOMAIN", at); return mu3 + sg3 * DIST.invNorm(ar); }
+        case "invT(": { need(2); var at2 = real(v(0), at), df0 = real(v(1), at); if (at2 <= 0 || at2 >= 1 || df0 <= 0) err("DOMAIN", at); return DIST.invT(at2, df0); }
+        case "tpdf(": { need(2); var dft = real(v(1), at); if (dft <= 0) err("DOMAIN", at); return DIST.tPdf(real(v(0), at), dft); }
+        case "tcdf(": { need(3); var dft2 = real(v(2), at); if (dft2 <= 0) err("DOMAIN", at); return DIST.tCdf(real(v(1), at), dft2) - DIST.tCdf(real(v(0), at), dft2); }
+        case "χ²pdf(": { need(2); var dfc = real(v(1), at); if (dfc <= 0) err("DOMAIN", at); return DIST.chiPdf(real(v(0), at), dfc); }
+        case "χ²cdf(": { need(3); var dfc2 = real(v(2), at); if (dfc2 <= 0) err("DOMAIN", at); return DIST.chiCdf(real(v(1), at), dfc2) - DIST.chiCdf(real(v(0), at), dfc2); }
+        case "Fpdf(": { need(3); var d1 = real(v(1), at), d2 = real(v(2), at); if (d1 <= 0 || d2 <= 0) err("DOMAIN", at); return DIST.fPdf(real(v(0), at), d1, d2); }
+        case "Fcdf(": { need(4); var e1 = real(v(2), at), e2 = real(v(3), at); if (e1 <= 0 || e2 <= 0) err("DOMAIN", at); return DIST.fCdf(real(v(1), at), e1, e2) - DIST.fCdf(real(v(0), at), e1, e2); }
+        case "binompdf(": case "binomcdf(": {
+          need(2, 3); var bn = int(v(0), at), bp = real(v(1), at); if (bn < 0 || bp < 0 || bp > 1) err("DOMAIN", at);
+          var pmf = function (k) { return Math.exp(DIST.lchoose(bn, k) + (k ? k * Math.log(bp) : 0) + (bn - k ? (bn - k) * Math.log(1 - bp) : 0)); };
+          var one = function (k) { if (!Number.isInteger(k)) k = Math.floor(k); if (k < 0) return 0; if (k > bn) return f === "binomcdf(" ? 1 : 0; if (f === "binompdf(") return pmf(k); var t = 0; for (var j = 0; j <= k; j++) t += pmf(j); return Math.min(1, t); };
+          if (A.length < 3) { var all = []; for (var j2 = 0; j2 <= bn && j2 <= 998; j2++) all.push(one(j2)); return all; }
+          return lift1(v(2), function (k) { return one(real(k, at)); });
+        }
+        case "poissonpdf(": case "poissoncdf(": {
+          need(2); var lam = real(v(0), at); if (lam <= 0) err("DOMAIN", at);
+          var pp = function (k) { return Math.exp(-lam + k * Math.log(lam) - DIST.lgamma(k + 1)); };
+          return lift1(v(1), function (k) { k = Math.floor(real(k, at)); if (k < 0) return 0; if (f === "poissonpdf(") return pp(k); var t = 0; for (var j = 0; j <= k; j++) t += pp(j); return Math.min(1, t); });
+        }
+        case "geometpdf(": case "geometcdf(": {
+          need(2); var gp = real(v(0), at); if (gp <= 0 || gp > 1) err("DOMAIN", at);
+          return lift1(v(1), function (k) { k = real(k, at); if (k < 1 || !Number.isInteger(k)) err("DOMAIN", at); return f === "geometpdf(" ? gp * Math.pow(1 - gp, k - 1) : 1 - Math.pow(1 - gp, k); });
+        }
         case "lcm(": case "gcd(": {
           need(2); var a = int(v(0), at), b = int(v(1), at); if (a < 0 || b < 0 || a > 1e12 || b > 1e12) err("DOMAIN", at);
           var g = function (x, y) { while (y) { var t = y; y = x % y; x = t; } return x; }, gg = g(a, b);
@@ -281,18 +479,36 @@
           try { return n.arg ? withVar("X", real(ev(n.arg), n.at), function () { return ev(tree2); }) : ev(tree2); } finally { ctx.depth--; }
         }
         case "rand": return Math.random();
-        case "neg": { var a = ev(n.a); return isC(a) ? C(-a.re, -a.im) : -a; }
-        case "frac": return check(cDiv(ev(n.a), ev(n.b)));
+        case "neg": { var a = ev(n.a); return lift1(a, function (x) { return isC(x) ? C(-x.re, -x.im) : -x; }); }
+        case "frac": return check(lift2(ev(n.a), ev(n.b), cDiv));
+        case "lit": { var arr = n.items.map(function (it) { var v = ev(it); if (Array.isArray(v)) err("DATA TYPE", n.at); return v; }); if (arr.length > 999) err("INVALID DIM", n.at); return arr; }
+        case "list": {
+          var L = ctx.lists && ctx.lists[n.n]; if (!L || !L.length) err("INVALID DIM", n.at);
+          if (!n.ix) return L.slice();
+          var k = int(ev(n.ix), n.at); if (k < 1 || k > L.length) err("INVALID DIM", n.at); return L[k - 1];
+        }
         case "call": return check(call(n));
         case "conv": {
           var cv = ev(n.a);
           hint = n.op === "►F◄►D" ? (hint === "frac" ? "dec" : hint === "dec" ? "frac" : "toggle") : n.op === "►n/d◄►Un/d" ? "mixtoggle" : { "►Frac": "frac", "►Dec": "dec", "►DMS": "dms", "►Rect": "rect", "►Polar": "polar" }[n.op];
           return cv;
         }
-        case "store": { var sv = ev(n.a); ctx.vars[n.n] = sv; return sv; }
-        case "post": {
-          var x = ev(n.a);
-          switch (n.op) {
+        case "store": { var sv = ev(n.a); if (LS.indexOf(n.n) >= 0) { if (!Array.isArray(sv)) err("DATA TYPE"); ctx.lists = ctx.lists || {}; ctx.lists[n.n] = sv.slice(); } else { if (Array.isArray(sv)) err("DATA TYPE"); ctx.vars[n.n] = sv; } return sv; }
+        case "post": return lift1(ev(n.a), function (x) { return postop(n.op, x); });
+        case "bin": { var A0 = ev(n.a), B0 = ev(n.b); return lift2(A0, B0, function (A, B) { return binop(n.op, A, B); }); }
+      }
+      err("SYNTAX");
+    }
+    function lift1(a, fn) { return Array.isArray(a) ? a.map(fn) : fn(a); }
+    function lift2(a, b, fn) {
+      var la = Array.isArray(a), lb = Array.isArray(b);
+      if (la && lb) { if (a.length !== b.length) err("DIM MISMATCH"); return a.map(function (x, k) { return fn(x, b[k]); }); }
+      if (la) return a.map(function (x) { return fn(x, b); });
+      if (lb) return b.map(function (y) { return fn(a, y); });
+      return fn(a, b);
+    }
+    function postop(op, x) {
+          switch (op) {
             case "²": return check(isC(x) ? cMul(x, x) : x * x);
             case "³": return check(pow(x, 3));
             case "⁻¹": return check(cDiv(1, x));
@@ -302,11 +518,9 @@
             case "″": return (angle === "deg" ? 1 : DEG) * real(x) / 3600;
             case "ʳ": return angle === "deg" ? real(x) / DEG : real(x);
           }
-          break;
-        }
-        case "bin": {
-          var A = ev(n.a), B = ev(n.b);
-          switch (n.op) {
+    }
+    function binop(op, A, B) {
+          switch (op) {
             case "+": return check(cAdd(A, B));
             case "−": return check(cSub(A, B));
             case "×": return check(cMul(A, B));
@@ -315,7 +529,7 @@
             case "ˣ√": { var rt = real(A), rad = real(B); if (rt === 0) err("DOMAIN"); if (rad < 0 && Number.isInteger(rt) && Math.abs(rt) % 2 === 1) return -Math.pow(-rad, 1 / rt); return check(pow(B, 1 / rt)); }
             case " nPr ": case " nCr ": {
               var nn = real(A), rr = real(B); if (!Number.isInteger(nn) || !Number.isInteger(rr) || nn < 0 || rr < 0) err("DOMAIN");
-              if (rr > nn) return 0; var p = 1; for (var k = 0; k < rr; k++) p *= (nn - k); if (n.op === " nCr ") { p = 1; for (var j = 1; j <= rr; j++) p = p * (nn - rr + j) / j; p = Math.round(p); }
+              if (rr > nn) return 0; var p = 1; for (var k = 0; k < rr; k++) p *= (nn - k); if (op === " nCr ") { p = 1; for (var j = 1; j <= rr; j++) p = p * (nn - rr + j) / j; p = Math.round(p); }
               return check(p);
             }
             case "=": return re(A) === re(B) && im(A) === im(B) ? 1 : 0;
@@ -328,12 +542,10 @@
             case " or ": return real(A) !== 0 || real(B) !== 0 ? 1 : 0;
             case " xor ": return (real(A) !== 0) !== (real(B) !== 0) ? 1 : 0;
           }
-        }
-      }
-      err("SYNTAX");
+          err("SYNTAX");
     }
     var value = check(ev(tree));
-    if (isC(value) && !tree.hasI && !complexOk) err("NONREAL ANS");
+    if ((isC(value) || Array.isArray(value) && value.some(isC)) && !tree.hasI && !complexOk) err("NONREAL ANS");
     return { value: value, hint: hint, usedFrac: hasFrac(tree) };
   }
   function hasFrac(n) { if (!n || typeof n !== "object") return false; if (n.t === "frac") return true; return ["a", "b"].some(function (k) { return hasFrac(n[k]); }) || (n.args || []).some(hasFrac); }
@@ -384,6 +596,11 @@
   // Returns { text (plain), html (MathPrint look) } for an answer.
   function show(res, mode) {
     mode = mode || {};
+    if (res.hint === "done") return { text: "Done", html: "Done" };
+    if (Array.isArray(res.value)) {
+      var parts = res.value.map(function (x) { return show({ value: x, hint: res.hint, usedFrac: res.usedFrac }, mode); });
+      return { text: "{" + parts.map(function (p) { return p.text; }).join(" ") + "}", html: "{" + parts.map(function (p) { return p.html; }).join(" ") + "}" };
+    }
     var v = res.value, hint = res.hint, mp = mode.print !== "classic";
     var mixed = mode.fracType === "Un/d"; if (hint === "mixtoggle") mixed = !mixed;
     if (isC(v) || hint === "rect" || hint === "polar") {
@@ -448,7 +665,7 @@
     var c = { vars: Object.assign({}, ctx.vars, { X: x }), ans: ctx.ans, mode: ctx.mode, funcs: ctx.funcs };
     try { var r = run(tree, c).value; return typeof r === "number" ? r : NaN; } catch (e) { return NaN; }
   }
-  var API = { YS: YS, fx: fx, integrate: function (f, a, b) { return integrate(f, a, b); }, golden: function (f, a, b) { return golden(f, a, b); }, tokenize: tokenize, parse: parse, run: run, show: show, numText: numText, toFrac: toFrac, pretty: pretty, CalcError: CalcError, FUNCS: FUNCS, CONV: CONV, endsValue: endsValue,
+  var API = { YS: YS, LS: LS, STAT: STAT, DIST: DIST, fx: fx, integrate: function (f, a, b) { return integrate(f, a, b); }, golden: function (f, a, b) { return golden(f, a, b); }, tokenize: tokenize, parse: parse, run: run, show: show, numText: numText, toFrac: toFrac, pretty: pretty, CalcError: CalcError, FUNCS: FUNCS, CONV: CONV, endsValue: endsValue,
     // One call for tests and quick use: text in, answer text out (or "ERR:…").
     calc: function (src, ctx) {
       ctx = ctx || {}; ctx.vars = ctx.vars || {}; ctx.mode = ctx.mode || {};

@@ -7,19 +7,19 @@
   var SOON = "@soon";
   // [class, main label, 2nd label, alpha label, main action, 2nd action, alpha action]. An action is a token to type, or "@command".
   var F = [
-    ["fn", "y=", "stat plot", "f1", "@yeq", SOON, "@menu:frac"], ["fn", "window", "tblset", "f2", "@window", "@tblset", "@menu:func"],
+    ["fn", "y=", "stat plot", "f1", "@yeq", "@menu:plots", "@menu:frac"], ["fn", "window", "tblset", "f2", "@window", "@tblset", "@menu:func"],
     ["fn", "zoom", "format", "f3", "@menu:zoom", "@format", SOON], ["fn", "trace", "calc", "f4", "@trace", "@menu:calc", "@menu:yvars"], ["fn", "graph", "table", "f5", "@graph", "@table", SOON]];
   var BLK = [
     ["k2", "2nd", "", "", "@2nd", "@2nd", "@2nd"], ["", "mode", "quit", "", "@mode", "@quit", "@mode"], ["", "del", "ins", "", "@del", "@ins", "@del"],
-    ["ka", "alpha", "A-lock", "", "@alpha", "@alock", "@alpha"], ["", "X,T,θ,n", "link", "", "X", SOON, "X"], ["", "stat", "list", "", SOON, SOON, SOON]];
+    ["ka", "alpha", "A-lock", "", "@alpha", "@alock", "@alpha"], ["", "X,T,θ,n", "link", "", "X", SOON, "X"], ["", "stat", "list", "", "@menu:stat", "@menu:list", SOON]];
   var K = [
     ["", "math", "test", "A", "@menu:math", "@menu:test", "A"], ["", "apps", "angle", "B", SOON, "@menu:angle", "B"], ["", "prgm", "draw", "C", SOON, SOON, "C"],
-    ["", "vars", "distr", "", "@menu:vars", SOON, SOON], ["", "clear", "", "", "@clear", "@clear", "@clear"],
+    ["", "vars", "distr", "", "@menu:vars", "@menu:distr", SOON], ["", "clear", "", "", "@clear", "@clear", "@clear"],
     ["", "x⁻¹", "matrix", "D", "⁻¹", SOON, "D"], ["", "sin", "sin⁻¹", "E", "sin(", "sin⁻¹(", "E"], ["", "cos", "cos⁻¹", "F", "cos(", "cos⁻¹(", "F"], ["", "tan", "tan⁻¹", "G", "tan(", "tan⁻¹(", "G"], ["op", "^", "π", "H", "^", "π", "H"],
-    ["", "x²", "√", "I", "²", "√(", "I"], ["", ",", "EE", "J", ",", "ᴇ", "J"], ["", "(", "{", "K", "(", SOON, "K"], ["", ")", "}", "L", ")", SOON, "L"], ["op", "÷", "e", "M", "÷", "e", "M"],
+    ["", "x²", "√", "I", "²", "√(", "I"], ["", ",", "EE", "J", ",", "ᴇ", "J"], ["", "(", "{", "K", "(", "{", "K"], ["", ")", "}", "L", ")", "}", "L"], ["op", "÷", "e", "M", "÷", "e", "M"],
     ["", "log", "10ˣ", "N", "log(", "10^(", "N"], ["num", "7", "u", "O", "7", SOON, "O"], ["num", "8", "v", "P", "8", SOON, "P"], ["num", "9", "w", "Q", "9", SOON, "Q"], ["op", "×", "[", "R", "×", SOON, "R"],
-    ["", "ln", "eˣ", "S", "ln(", "e^(", "S"], ["num", "4", "L4", "T", "4", SOON, "T"], ["num", "5", "L5", "U", "5", SOON, "U"], ["num", "6", "L6", "V", "6", SOON, "V"], ["op", "−", "]", "W", "−", SOON, "W"],
-    ["", "sto→", "rcl", "X", "→", "@rcl", "X"], ["num", "1", "L1", "Y", "1", SOON, "Y"], ["num", "2", "L2", "Z", "2", SOON, "Z"], ["num", "3", "L3", "θ", "3", SOON, "θ"], ["op", "+", "mem", "\"", "+", "@menu:mem", "@none"],
+    ["", "ln", "eˣ", "S", "ln(", "e^(", "S"], ["num", "4", "L4", "T", "4", "L₄", "T"], ["num", "5", "L5", "U", "5", "L₅", "U"], ["num", "6", "L6", "V", "6", "L₆", "V"], ["op", "−", "]", "W", "−", SOON, "W"],
+    ["", "sto→", "rcl", "X", "→", "@rcl", "X"], ["num", "1", "L1", "Y", "1", "L₁", "Y"], ["num", "2", "L2", "Z", "2", "L₂", "Z"], ["num", "3", "L3", "θ", "3", "L₃", "θ"], ["op", "+", "mem", "\"", "+", "@menu:mem", "@none"],
     ["", "on", "off", "", "@quit", "@quit", "@quit"], ["num", "0", "catalog", "␣", "0", "@catalog", "@none"], ["num", ".", "i", ":", ".", "i", "@none"], ["num", "(−)", "ans", "?", "⁻", "Ans", "@none"], ["op", "enter", "entry", "solve", "@enter", "@entry", SOON]];
 
   var MENUS = {
@@ -33,13 +33,24 @@
     test: [["TEST", [["=", "="], ["≠", "≠"], [">", ">"], ["≥", "≥"], ["<", "<"], ["≤", "≤"]]], ["LOGIC", [["and", " and "], ["or", " or "], ["xor", " xor "], ["not(", "not("]]]],
     angle: [["ANGLE", [["°", "°"], ["′", "′"], ["ʳ", "ʳ"], ["►DMS", "►DMS"], ["R►Pr(", "R►Pr("], ["R►Pθ(", "R►Pθ("], ["P►Rx(", "P►Rx("], ["P►Ry(", "P►Ry("]]]],
     mem: [["MEMORY", [["About", "@about"], ["Clear Home screen", "@clrhome"], ["Clear variables A–Z", "@clrvars"], ["Reset (RAM cleared)", "@reset"]]]],
-    zoom: [["ZOOM", [["ZBox", "@zbox"], ["Zoom In", "@z:in"], ["Zoom Out", "@z:out"], ["ZDecimal", "@z:dec"], ["ZSquare", "@z:sq"], ["ZStandard", "@z:std"], ["ZTrig", "@z:trig"], ["ZInteger", "@z:int"], ["ZoomStat", SOON], ["ZoomFit", "@z:fit"], ["ZQuadrant1", "@z:q1"], ["ZFrac1/2", "@z:f2"], ["ZFrac1/3", "@z:f3"]]],
+    zoom: [["ZOOM", [["ZBox", "@zbox"], ["Zoom In", "@z:in"], ["Zoom Out", "@z:out"], ["ZDecimal", "@z:dec"], ["ZSquare", "@z:sq"], ["ZStandard", "@z:std"], ["ZTrig", "@z:trig"], ["ZInteger", "@z:int"], ["ZoomStat", "@z:stat"], ["ZoomFit", "@z:fit"], ["ZQuadrant1", "@z:q1"], ["ZFrac1/2", "@z:f2"], ["ZFrac1/3", "@z:f3"]]],
       ["MEMORY", [["ZPrevious", "@z:prev"], ["ZoomSto", "@z:sto"], ["ZoomRcl", "@z:rcl"]]]],
     calc: [["CALCULATE", [["value", "@c:value"], ["zero", "@c:zero"], ["minimum", "@c:min"], ["maximum", "@c:max"], ["intersect", "@c:int"], ["dy/dx", "@c:dydx"], ["∫f(x)dx", "@c:integ"]]]],
     vars: [["VARS", [["Window…", "@menu:wvars"]]], ["Y-VARS", [["Function…", "@menu:yvars"]]]],
     wvars: [["X/Y", [["Xmin", "Xmin"], ["Xmax", "Xmax"], ["Xscl", "Xscl"], ["Ymin", "Ymin"], ["Ymax", "Ymax"], ["Yscl", "Yscl"]]], ["TABLE", [["TblStart", "TblStart"], ["ΔTbl", "ΔTbl"]]]],
-    yvars: [["FUNCTION", E.YS.map(function (y) { return [y, y]; })]]
+    yvars: [["FUNCTION", E.YS.map(function (y) { return [y, y]; })]],
+    stat: [["EDIT", [["Edit…", "@sted"], ["SortA(", "SortA("], ["SortD(", "SortD("], ["ClrAllLists", "@clrlists"]]],
+      ["CALC", [["1-Var Stats", "@w:1var"], ["2-Var Stats", "@w:2var"], ["Med-Med", SOON], ["LinReg(ax+b)", "@w:lin"], ["QuadReg", "@w:quad"], ["CubicReg", "@w:cubic"], ["QuartReg", "@w:quart"], ["LinReg(a+bx)", "@w:lina"], ["LnReg", "@w:ln"], ["ExpReg", "@w:exp"], ["PwrReg", "@w:pwr"]]],
+      ["TESTS", [["Z-Test… (coming soon)", SOON], ["T-Test… (coming soon)", SOON], ["1-PropZInt… (coming soon)", SOON]]]],
+    list: [["NAMES", E.LS.map(function (l) { return [l, l]; })], ["OPS", [["SortA(", "SortA("], ["SortD(", "SortD("], ["dim(", "dim("], ["seq(", "seq("], ["cumSum(", "cumSum("], ["ΔList(", "ΔList("], ["augment(", "augment("]]],
+      ["MATH", [["min(", "min("], ["max(", "max("], ["mean(", "mean("], ["median(", "median("], ["sum(", "sum("], ["prod(", "prod("], ["stdDev(", "stdDev("], ["variance(", "variance("]]]],
+    distr: [["DISTR", ["normalpdf(", "normalcdf(", "invNorm(", "invT(", "tpdf(", "tcdf(", "χ²pdf(", "χ²cdf(", "Fpdf(", "Fcdf(", "binompdf(", "binomcdf(", "poissonpdf(", "poissoncdf(", "geometpdf(", "geometcdf("].map(function (f) { return [f, f]; })]],
+    plots: [["STAT PLOTS", [["Plot1…", "@plot:0"], ["Plot2…", "@plot:1"], ["Plot3…", "@plot:2"], ["PlotsOff", "@plotsoff"], ["PlotsOn", "@plotson"]]]]
   };
+  var PLOTROWS = [["on", [[true, "On"], [false, "Off"]]], ["type", [["scatter", "Scatter"], ["xyline", "xyLine"], ["hist", "Histogram"], ["box", "Box"]]], ["x", [["L₁", "L₁"], ["L₂", "L₂"], ["L₃", "L₃"], ["L₄", "L₄"], ["L₅", "L₅"], ["L₆", "L₆"]], "Xlist:"],
+    ["y", [["L₁", "L₁"], ["L₂", "L₂"], ["L₃", "L₃"], ["L₄", "L₄"], ["L₅", "L₅"], ["L₆", "L₆"]], "Ylist:"], ["mark", [["□", "□"], ["+", "+"], ["•", "•"]], "Mark:"]];
+  var PLOTCOL = ["#1f4fd1", "#d62828", "#1a8a3a"];
+  var REG = { lin: "LinReg(ax+b)", quad: "QuadReg", cubic: "CubicReg", quart: "QuartReg", lina: "LinReg(a+bx)", ln: "LnReg", exp: "ExpReg", pwr: "PwrReg", "1var": "1-Var Stats", "2var": "2-Var Stats" };
   var CATALOG = E.FUNCS.concat(E.CONV, ["Ans", "rand", " nPr ", " nCr ", " and ", " or ", " xor ", "ˣ√", "i", "π", "e", "→", "°", "′", "″", "ʳ", "!", "=", "≠", ">", "≥", "<", "≤"])
     .filter(function (t, i, a) { return a.indexOf(t) === i; }).sort(function (a, b) { return a.trim().replace(/^►/, "").localeCompare(b.trim().replace(/^►/, ""), "en", { sensitivity: "base" }); });
   var MODES = [
@@ -67,15 +78,18 @@
     var S = { mode: Object.assign({}, DEF_MODE), vars: {}, ans: 0, hist: [], L: { t: [], c: 0 }, shift: "", alock: false, ins: true,
       screen: "home", back: "home", menu: null, sel: -1, err: null, msg: null, entries: [], entryAt: -1, modeAt: [0, 0], fmtAt: [0, 0], cat: 0,
       Y: E.YS.map(function () { return { t: [], c: 0, on: true }; }), win: Object.assign({}, DEF_WIN), fmt: Object.assign({}, DEF_FMT), tbl: { start: 0, step: 1 },
-      zprev: null, zsto: null, ed: null, g: null, tb: null };
+      zprev: null, zsto: null, ed: null, g: null, tb: null,
+      lists: { "L₁": [], "L₂": [], "L₃": [], "L₄": [], "L₅": [], "L₆": [] }, plots: [0, 1, 2].map(function () { return { on: false, type: "scatter", x: "L₁", y: "L₂", mark: "□" }; }), se: null, wz: null, plotAt: [0, 0], plotK: 0 };
     try {
       var sv = JSON.parse(localStorage.getItem(KEY) || "null");
       if (sv) { Object.assign(S.mode, sv.mode || {}); S.vars = sv.vars || {}; S.ans = sv.ans != null ? sv.ans : 0; S.hist = (sv.hist || []).slice(-40); S.entries = (sv.entries || []).slice(-20);
         if (sv.Y) sv.Y.forEach(function (y, i) { if (S.Y[i]) { S.Y[i].t = y.t || []; S.Y[i].on = y.on !== false; } });
-        Object.assign(S.win, sv.win || {}); Object.assign(S.fmt, sv.fmt || {}); Object.assign(S.tbl, sv.tbl || {}); S.zsto = sv.zsto || null; }
+        Object.assign(S.win, sv.win || {}); Object.assign(S.fmt, sv.fmt || {}); Object.assign(S.tbl, sv.tbl || {}); S.zsto = sv.zsto || null;
+        if (sv.lists) Object.keys(S.lists).forEach(function (k) { if (Array.isArray(sv.lists[k])) S.lists[k] = sv.lists[k]; });
+        if (sv.plots) sv.plots.forEach(function (pl, i) { if (S.plots[i]) Object.assign(S.plots[i], pl); }); }
     } catch (e) {}
     var save = function () { try { localStorage.setItem(KEY, JSON.stringify({ mode: S.mode, vars: S.vars, ans: S.ans, hist: S.hist.slice(-40), entries: S.entries.slice(-20),
-      Y: S.Y.map(function (y) { return { t: y.t, on: y.on }; }), win: S.win, fmt: S.fmt, tbl: S.tbl, zsto: S.zsto })); } catch (e) {} };
+      Y: S.Y.map(function (y) { return { t: y.t, on: y.on }; }), win: S.win, fmt: S.fmt, tbl: S.tbl, zsto: S.zsto, lists: S.lists, plots: S.plots })); } catch (e) {} };
 
     root.classList.add("sc84");
     root.setAttribute("role", "application"); root.setAttribute("aria-label", "Satya Calculator, TI-84 style. You can also type on your keyboard.");
@@ -103,7 +117,7 @@
 
     // ---------- the Y= functions, compiled for the engine ----------
     function funcs() { var f = {}; S.Y.forEach(function (y, i) { if (y.t.length) try { f[E.YS[i]] = E.parse(expand(y.t)); } catch (e) { /* a broken line just isn't drawn */ } }); return f; }
-    function ctxG() { return { vars: S.vars, ans: S.ans, mode: S.mode, funcs: funcs() }; }
+    function ctxG() { return { vars: S.vars, ans: S.ans, mode: S.mode, funcs: funcs(), lists: S.lists }; }
     function onFns() { var f = funcs(), out = []; S.Y.forEach(function (y, i) { if (y.on && f[E.YS[i]]) out.push({ i: i, tree: f[E.YS[i]] }); }); return out; }
 
     // ---------- commands ----------
@@ -114,13 +128,16 @@
       if (a === "@alpha") { if (S.alock) { S.alock = false; S.shift = ""; } else S.shift = shifted === "alpha" ? "" : "alpha"; return draw(); }
       if (a === "@alock") { S.alock = true; S.shift = ""; return draw(); }
       if (a === "@none") return draw();
-      if (a === SOON) { S.msg = { title: (k ? (shifted === "2nd" ? k[2] : shifted === "alpha" ? k[3] : k[1]) : "").toUpperCase(), text: "Lists, statistics, distributions, matrices and programs are coming in the next updates of Satya Calc 84." }; if (S.screen !== "msg") S.back = S.screen === "menu" ? "home" : S.screen; S.screen = "msg"; return draw(); }
+      if (a === SOON) { S.msg = { title: (k ? (shifted === "2nd" ? k[2] : shifted === "alpha" ? k[3] : k[1]) : "").toUpperCase(), text: "Matrices, statistics tests and programs are coming in the next updates of Satya Calc 84." }; if (S.screen !== "msg") S.back = S.screen === "menu" ? "home" : S.screen; S.screen = "msg"; return draw(); }
       if (S.screen === "msg") { S.screen = S.msg.back || S.back || "home"; if (a === "@clear" || a === "@enter") return draw(); }
       if (S.screen === "err") return errKey(a);
       var nav = NAV.indexOf(a) >= 0 || a.indexOf("@menu:") === 0;
       if (S.screen === "menu" && !nav) return menuKey(a);
       if (S.screen === "mode" && !nav) return setKey(a, MODES, S.mode, S.modeAt);
       if (S.screen === "format" && !nav) return setKey(a, FORMATS, S.fmt, S.fmtAt);
+      if (S.screen === "ploted" && !nav) return setKey(a, PLOTROWS, S.plots[S.plotK], S.plotAt);
+      if (S.screen === "wiz" && !nav) return wizKey(a);
+      if (S.screen === "sted" && !nav) return stedKey(a);
       if (a.indexOf("@menu:") === 0) { if (S.screen !== "menu") S.back = S.screen; S.menu = { id: a.slice(6), tab: 0, at: 0 }; S.screen = "menu"; return draw(); }
       switch (a) {
         case "@quit": S.screen = "home"; S.menu = null; S.sel = -1; S.g = null; return draw();
@@ -135,6 +152,12 @@
         case "@table": S.screen = "table"; S.tb = { row: 0, col: 0, top: S.tbl.start }; return draw();
         case "@rcl": S.msg = { title: "RCL", text: "Recall is coming soon. Type the letter (alpha + key) to use a stored value." }; S.back = S.screen; S.screen = "msg"; return draw();
       }
+      if (a === "@sted") { S.screen = "sted"; S.se = S.se || { col: 0, row: 0, left: 0, top: 0, L: null }; S.se.L = null; return draw(); }
+      if (a.indexOf("@w:") === 0) { var wt = a.slice(3); S.wz = { type: wt, at: 0, x: "L₁", y: "L₂", f: "", st: "" }; S.screen = "wiz"; return draw(); }
+      if (a.indexOf("@plot:") === 0) { S.plotK = +a.slice(6); S.plotAt = [0, 0]; S.screen = "ploted"; return draw(); }
+      if (a === "@plotsoff" || a === "@plotson") { S.plots.forEach(function (pl) { pl.on = a === "@plotson"; }); save(); S.screen = "home"; S.hist.push({ in: [a === "@plotson" ? "PlotsOn" : "PlotsOff"], out: { text: "Done", html: "Done" }, label: 1 }); return draw(); }
+      if (a === "@clrlists") { Object.keys(S.lists).forEach(function (k) { S.lists[k] = []; }); save(); S.screen = "home"; S.hist.push({ in: ["ClrAllLists"], out: { text: "Done", html: "Done" }, label: 1 }); return draw(); }
+      if (a === "@z:stat") return zoomStat();
       if (a.indexOf("@z:") === 0) return zoom(a.slice(3));
       if (a === "@zbox") return zoom("box");
       if (a.indexOf("@c:") === 0) return calcStart(a.slice(3));
@@ -167,7 +190,7 @@
       if (S.sel >= 0) { // a line of the history is picked with ▲ ▼
         if (a === "@up") { S.sel = Math.min(S.sel + 1, S.hist.length * 2 - 1); return draw(); }
         if (a === "@down") { S.sel--; return draw(); }
-        if (a === "@enter") { var h = S.hist[S.hist.length - 1 - (S.sel >> 1)], t = S.sel % 2 === 0 ? safeTok(h.out.text) : h.in.slice(); S.sel = -1; t.forEach(typeTok); return draw(); }
+        if (a === "@enter") { var h = S.hist[S.hist.length - 1 - (S.sel >> 1)], t = S.sel % 2 === 0 ? (h.block ? [] : safeTok(h.out.text)) : h.label ? [] : h.in.slice(); S.sel = -1; t.forEach(typeTok); return draw(); }
         S.sel = -1; if (a === "@clear") return draw();
       }
       if (lineEdit(a, S.L)) return draw();
@@ -207,7 +230,7 @@
     function errKey(a) {
       var go = function (quit) {
         var e = S.err; S.err = null;
-        if (e.ed) { if (quit) { S.screen = "home"; return draw(); } S.screen = "ed"; return draw(); }
+        if (e.ed) { if (quit) { S.screen = "home"; return draw(); } S.screen = e.back || (S.ed ? "ed" : "home"); return draw(); }
         S.screen = "home";
         if (quit) S.L = { t: [], c: 0 }; else S.L = { t: e.toks.slice(), c: e.pos >= 0 ? Math.min(e.pos, e.toks.length) : e.toks.length };
         draw();
@@ -228,6 +251,7 @@
         var it = items[i]; if (!it) return draw(); if (m.id === "catalog") S.cat = i;
         S.screen = S.back || "home"; S.menu = null;
         if (it[1][0] === "@") return press(it[1]);
+        if (S.screen === "sted") { stedType(it[1]); return draw(); }
         if (S.screen !== "ed") S.screen = "home"; // a token goes into the Y=/WINDOW line being edited, or the home screen
         typeTok(it[1]); draw();
       };
@@ -252,11 +276,11 @@
       draw();
     }
     function memCmd(a) {
-      if (a === "@about") { S.msg = { title: "ABOUT", text: "Satya Calc 84 · version 2 (home screen maths, graphs, tables, CALC). A TI-84-style calculator made by Satya Academy for students. satyaacademy.org", back: "home" }; S.screen = "msg"; return draw(); }
+      if (a === "@about") { S.msg = { title: "ABOUT", text: "Satya Calc 84 · version 3 (home screen maths, graphs, tables, CALC, lists, statistics, distributions). A TI-84-style calculator made by Satya Academy for students. satyaacademy.org", back: "home" }; S.screen = "msg"; return draw(); }
       if (a === "@clrhome") S.hist = [];
       if (a === "@clrvars") { S.vars = {}; S.hist.push({ in: ["Clear variables"], out: { text: "Done", html: "Done" }, label: 1 }); }
       if (a === "@reset") { S.vars = {}; S.ans = 0; S.hist = []; S.entries = []; S.mode = Object.assign({}, DEF_MODE); S.win = Object.assign({}, DEF_WIN); S.fmt = Object.assign({}, DEF_FMT); S.tbl = { start: 0, step: 1 };
-        S.Y.forEach(function (y) { y.t = []; y.c = 0; y.on = true; }); S.msg = { title: "", text: "RAM Cleared", back: "home", center: 1 }; S.screen = "msg"; }
+        S.Y.forEach(function (y) { y.t = []; y.c = 0; y.on = true; }); Object.keys(S.lists).forEach(function (k) { S.lists[k] = []; }); S.plots.forEach(function (pl) { pl.on = false; }); S.msg = { title: "", text: "RAM Cleared", back: "home", center: 1 }; S.screen = "msg"; }
       save(); draw();
     }
 
@@ -428,6 +452,138 @@
       return { label: c.type === "zero" ? "Zero" : "Intersection", x: xz, y: Math.abs(yz) < 1e-11 ? 0 : yz };
     }
 
+    // ---------- lists: the STAT editor ----------
+    var LN = ["L₁", "L₂", "L₃", "L₄", "L₅", "L₆"];
+    function stedType(t) { var se = S.se; if (!se.L) se.L = { t: [], c: 0 }; se.L.t.splice(se.L.c, 0, t); se.L.c++; }
+    function stedKey(a) {
+      var se = S.se, name = LN[se.col], list = S.lists[name];
+      if (se.L) { // typing a value for the cell
+        if (lineEdit(a, se.L)) return draw();
+        if (a === "@clear") { se.L = null; return draw(); }
+        if (a === "@enter" || a === "@down" || a === "@up") {
+          if (se.row < 0) { se.L = null; return draw(); }
+          try { var v = E.run(E.parse(expand(se.L.t)), ctxG()).value; if (typeof v !== "number") throw new E.CalcError("DATA TYPE");
+            if (se.row >= list.length) { list.push(v); se.row = list.length - 1; } else list[se.row] = v; se.L = null; save();
+          } catch (e) { S.err = { name: e.name || "SYNTAX", pos: -1, toks: [], at: 0, ed: 1 }; S.err.back = "sted"; S.screen = "err"; se.L = null; return draw(); }
+          if (a !== "@up") se.row = Math.min(list.length, se.row + 1); else se.row = Math.max(0, se.row - 1);
+          return draw();
+        }
+        if (a[0] !== "@") stedType(a);
+        return draw();
+      }
+      switch (a) {
+        case "@up": se.row = Math.max(-1, se.row - 1); break;
+        case "@down": se.row = Math.min(list.length, se.row + 1); break;
+        case "@left": se.col = Math.max(0, se.col - 1); se.row = Math.min(se.row, S.lists[LN[se.col]].length); break;
+        case "@right": se.col = Math.min(5, se.col + 1); se.row = Math.min(se.row, S.lists[LN[se.col]].length); break;
+        case "@del": case "@back": if (se.row >= 0 && se.row < list.length) { list.splice(se.row, 1); save(); } break;
+        case "@clear": if (se.row < 0) { S.lists[name] = []; save(); } else { se.L = { t: [], c: 0 }; } break;
+        case "@enter": if (se.row >= 0) { se.L = { t: se.row < list.length ? safeTok(E.numText(list[se.row], {})) : [], c: 0 }; se.L.c = se.L.t.length; } break;
+        default: if (a[0] !== "@" && se.row >= 0) { se.L = { t: [], c: 0 }; stedType(a); }
+      }
+      se.left = Math.max(Math.min(se.left, se.col), se.col - 2);
+      draw();
+    }
+    function drawSted() {
+      var se = S.se, cols = LN.slice(se.left, se.left + 3), top = Math.max(0, Math.min(se.row - 3, 9999));
+      if (se.row < top) top = Math.max(0, se.row);
+      var html = '<table class="sc84-tbl"><tr>' + cols.map(function (n, j) { return '<th class="' + (se.left + j === se.col && se.row < 0 ? "hl" : "") + '">' + n + "</th>"; }).join("") + "</tr>";
+      for (var r = top; r < top + 6; r++) html += "<tr>" + cols.map(function (n, j) { var L = S.lists[n], c = se.left + j === se.col && r === se.row; return '<td class="' + (c ? "hl" : "") + '">' + (r < L.length ? cell(L[r]) : c ? "&nbsp;" : r === L.length ? "-----" : "") + "</td>"; }).join("") + "</tr>";
+      var nm = LN[se.col];
+      body.innerHTML = html + '</table><div class="sc84-gl">' + (se.row < 0 ? esc(nm) + "=" + (S.lists[nm].length ? "{" + esc(S.lists[nm].slice(0, 4).map(function (v) { return cell(v); }).join(",")) + (S.lists[nm].length > 4 ? "…" : "") + "}" : '<span class="soon">CLEAR empties this list</span>')
+        : esc(nm) + "(" + (se.row + 1) + ")=" + (se.L ? lineHtml(se.L, true) : esc(se.row < S.lists[nm].length ? short(S.lists[nm][se.row]) : ""))) + "</div>";
+    }
+    // ---------- STAT CALC wizards (1-Var, 2-Var, regressions) ----------
+    function wizRows() {
+      var t = S.wz.type, rows = [["x", (t === "1var" ? "List:" : "Xlist:"), LN]];
+      if (t !== "1var") rows.push(["y", "Ylist:", LN]);
+      rows.push(["f", "FreqList:", [""].concat(LN)]);
+      if (t !== "1var" && t !== "2var") rows.push(["st", "Store RegEQ:", [""].concat(E.YS)]);
+      rows.push(["go", "Calculate", null]);
+      return rows;
+    }
+    function wizKey(a) {
+      var rows = wizRows(), w = S.wz, r = rows[w.at];
+      if (a === "@clear") { S.screen = "home"; return draw(); }
+      if (a === "@up") w.at = (w.at - 1 + rows.length) % rows.length;
+      else if (a === "@down") w.at = (w.at + 1) % rows.length;
+      else if ((a === "@left" || a === "@right") && r[2]) { var o = r[2], k = o.indexOf(w[r[0]]); w[r[0]] = o[(k + (a === "@left" ? -1 : 1) + o.length) % o.length]; }
+      else if (a === "@enter" && r[0] === "go") return statRun();
+      else if (a === "@enter") w.at = Math.min(rows.length - 1, w.at + 1);
+      draw();
+    }
+    function drawWiz() {
+      var rows = wizRows(), w = S.wz;
+      body.innerHTML = '<div class="sc84-mode"><div class="row"><b>' + esc(REG[w.type]) + "</b></div>" + rows.map(function (r, i) {
+        var val = r[2] ? '<span class="' + (w.at === i ? "set" : "") + '">' + (w[r[0]] ? esc(w[r[0]]) : "&nbsp;&nbsp;") + "</span>" + (w.at === i ? " ◀▶" : "") : "";
+        return '<div class="row">' + (r[0] === "go" ? '<span class="' + (w.at === i ? "set" : "") + '">Calculate</span>' : "<em>" + esc(r[1]) + "</em> " + val) + "</div>";
+      }).join("") + "</div>";
+    }
+    function statRun() {
+      var w = S.wz, X = S.lists[w.x], Y = w.y ? S.lists[w.y] : null, Fq = w.f ? S.lists[w.f] : null, lines = [], N = function (v) { return isFinite(v) ? E.numText(v, S.mode) : "undef"; };
+      try {
+        if (w.type === "1var") {
+          var o = E.STAT.oneVar(X, Fq);
+          lines = [["x̄", o.mean], ["Σx", o.sum], ["Σx²", o.sum2], ["Sx", o.Sx], ["σx", o.sx], ["n", o.n], ["minX", o.min], ["Q₁", o.Q1], ["Med", o.med], ["Q₃", o.Q3], ["maxX", o.max]];
+          S.statv = o;
+        } else if (w.type === "2var") {
+          var t = E.STAT.twoVar(X, Y, Fq);
+          lines = [["x̄", t.xmean], ["Σx", t.sumx], ["Σx²", t.sumx2], ["Sx", t.Sx], ["σx", t.sx], ["ȳ", t.ymean], ["Σy", t.sumy], ["Σy²", t.sumy2], ["Sy", t.Sy], ["σy", t.sy], ["Σxy", t.sumxy], ["n", t.n], ["minX", t.minX], ["maxX", t.maxX], ["minY", t.minY], ["maxY", t.maxY]];
+        } else {
+          var g = E.STAT.regress(w.type, X, Y, Fq);
+          lines = [["", g.eq]].concat("abcde".split("").filter(function (k) { return g[k] != null; }).map(function (k) { return [k, g[k]]; }));
+          if (g.R2 != null) lines.push(["R²", g.R2]); else lines.push(["r²", g.r2], ["r", g.r]);
+          if (w.st) { var Yi = E.YS.indexOf(w.st); S.Y[Yi].t = regTokens(w.type, g); S.Y[Yi].on = true; }
+        }
+      } catch (e) { S.err = { name: e.name || "STAT", pos: -1, toks: [], at: 0, ed: 1, back: "wiz" }; S.screen = "err"; return draw(); }
+      var html = lines.map(function (l) { return l[0] ? "<div>" + esc(l[0]) + "=" + esc(N(l[1])) + "</div>" : "<div>" + esc(l[1]) + "</div>"; }).join("");
+      var cmd = REG[w.type] + " " + w.x + (w.y && w.type !== "1var" ? "," + w.y : "") + (w.f ? "," + w.f : "") + (w.st ? "," + w.st : "");
+      S.hist.push({ in: [cmd], out: { text: "", html: html }, label: 1, block: 1 }); S.screen = "home"; save(); draw();
+    }
+    function regTokens(type, g) {
+      var n = function (v) { return "(" + Number(v.toPrecision(10)).toString().replace("e", "E").replace("E+", "E") + ")"; };
+      var src = { lin: function () { return n(g.a) + "X+" + n(g.b); }, lina: function () { return n(g.a) + "+" + n(g.b) + "X"; }, quad: function () { return n(g.a) + "X²+" + n(g.b) + "X+" + n(g.c); },
+        cubic: function () { return n(g.a) + "X^3+" + n(g.b) + "X²+" + n(g.c) + "X+" + n(g.d); }, quart: function () { return n(g.a) + "X^4+" + n(g.b) + "X^3+" + n(g.c) + "X²+" + n(g.d) + "X+" + n(g.e); },
+        ln: function () { return n(g.a) + "+" + n(g.b) + "ln(X)"; }, exp: function () { return n(g.a) + "*" + n(g.b) + "^X"; }, pwr: function () { return n(g.a) + "*X^" + n(g.b); } }[type]();
+      return safeTok(src);
+    }
+    // ---------- stat plots ----------
+    function plotData(pl) { var xs = S.lists[pl.x] || [], ys = S.lists[pl.y] || []; return { xs: xs, ys: ys }; }
+    function drawPlots(c, PX, PY, dpr, cv) {
+      var w = S.win;
+      S.plots.forEach(function (pl, k) {
+        if (!pl.on) return; var d = plotData(pl), col = PLOTCOL[k]; if (!d.xs.length) return;
+        c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 1.5 * dpr;
+        var mark = function (x, y) { var px = PX(x), py = PY(y), r = 2.5 * dpr; if (pl.mark === "+") { c.beginPath(); c.moveTo(px - r, py); c.lineTo(px + r, py); c.moveTo(px, py - r); c.lineTo(px, py + r); c.stroke(); } else if (pl.mark === "•") { c.fillRect(px - dpr, py - dpr, 2 * dpr, 2 * dpr); } else c.strokeRect(px - r, py - r, 2 * r, 2 * r); };
+        if (pl.type === "scatter" || pl.type === "xyline") {
+          var n = Math.min(d.xs.length, d.ys.length);
+          if (pl.type === "xyline") { c.beginPath(); for (var i = 0; i < n; i++) (i ? c.lineTo : c.moveTo).call(c, PX(d.xs[i]), PY(d.ys[i])); c.stroke(); }
+          for (var j = 0; j < n; j++) mark(d.xs[j], d.ys[j]);
+        } else if (pl.type === "hist") {
+          if (!(w.Xscl > 0)) return; var bins = {};
+          d.xs.forEach(function (x) { var b = Math.floor((x - w.Xmin) / w.Xscl + 1e-9); bins[b] = (bins[b] || 0) + 1; });
+          c.fillStyle = col + "33"; Object.keys(bins).forEach(function (b) { var x0 = w.Xmin + b * w.Xscl, x1 = x0 + w.Xscl; c.fillRect(PX(x0), PY(bins[b]), PX(x1) - PX(x0), PY(0) - PY(bins[b])); c.strokeRect(PX(x0), PY(bins[b]), PX(x1) - PX(x0), PY(0) - PY(bins[b])); });
+        } else if (pl.type === "box") {
+          var o = E.STAT.oneVar(d.xs, null), yc = cv.height * (0.2 + 0.25 * k), hh = cv.height * 0.07;
+          c.beginPath(); c.moveTo(PX(o.min), yc); c.lineTo(PX(o.Q1), yc); c.moveTo(PX(o.Q3), yc); c.lineTo(PX(o.max), yc);
+          c.moveTo(PX(o.min), yc - hh / 2); c.lineTo(PX(o.min), yc + hh / 2); c.moveTo(PX(o.max), yc - hh / 2); c.lineTo(PX(o.max), yc + hh / 2); c.stroke();
+          c.strokeRect(PX(o.Q1), yc - hh, PX(o.Q3) - PX(o.Q1), 2 * hh); c.beginPath(); c.moveTo(PX(o.med), yc - hh); c.lineTo(PX(o.med), yc + hh); c.stroke();
+        }
+      });
+    }
+    function zoomStat() {
+      var on = S.plots.filter(function (pl) { return pl.on && (S.lists[pl.x] || []).length; });
+      if (!on.length) { S.msg = { title: "ZOOMSTAT", text: "Turn on a stat plot (2nd y=) with data in its lists first." }; S.back = "home"; S.screen = "msg"; return draw(); }
+      var xs = [], ys = [], hist = null; on.forEach(function (pl) { var d = plotData(pl); xs = xs.concat(d.xs); if (pl.type === "scatter" || pl.type === "xyline") ys = ys.concat(d.ys.slice(0, d.xs.length)); if (pl.type === "hist") hist = d.xs; });
+      var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), pad = (x1 - x0 || 1) * 0.1, prev = Object.assign({}, S.win);
+      S.win.Xmin = x0 - pad; S.win.Xmax = x1 + pad;
+      if (hist) { var k = Math.max(1, Math.ceil(Math.sqrt(hist.length))), sc = (x1 - x0 || 1) / k; S.win.Xmin = x0; S.win.Xscl = sc; S.win.Xmax = x0 + sc * (k + 1);
+        var cnt = {}, mx = 1; hist.forEach(function (x) { var b = Math.floor((x - x0) / sc + 1e-9); cnt[b] = (cnt[b] || 0) + 1; mx = Math.max(mx, cnt[b]); }); S.win.Ymin = -mx / 4; S.win.Ymax = mx * 1.25; S.win.Yscl = Math.max(1, Math.round(mx / 5)); }
+      else if (ys.length) { var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pd = (y1 - y0 || 1) * 0.1; S.win.Ymin = y0 - pd; S.win.Ymax = y1 + pd; }
+      else { S.win.Ymin = -10; S.win.Ymax = 10; }
+      S.zprev = prev; save(); S.screen = "graph"; S.g = { mode: "free", x: snapX((S.win.Xmin + S.win.Xmax) / 2), y: (S.win.Ymin + S.win.Ymax) / 2, fi: 0 }; draw();
+    }
+
     // ---------- table ----------
     function tableKey(a) {
       var t = S.tb, fs = onFns();
@@ -466,7 +622,7 @@
         S.hist.forEach(function (h, i) {
           var back = (S.hist.length - 1 - i) * 2;
           html += '<div class="sc84-in' + (S.sel === back + 1 ? " sc84-sel" : "") + '">' + lineIn(h) + "</div>";
-          html += '<div class="sc84-out' + (S.sel === back ? " sc84-sel" : "") + '">' + (h.out.html || "") + "</div>";
+          html += '<div class="sc84-out' + (h.block ? " blk" : "") + (S.sel === back ? " sc84-sel" : "") + '">' + (h.out.html || "") + "</div>";
         });
         html += '<div class="sc84-in">' + lineHtml(S.L, true) + "</div>";
         body.innerHTML = html;
@@ -492,10 +648,13 @@
         body.innerHTML = html + "</div>";
         return;
       }
-      if (S.screen === "mode" || S.screen === "format") {
-        var LIST = S.screen === "mode" ? MODES : FORMATS, obj = S.screen === "mode" ? S.mode : S.fmt, at = S.screen === "mode" ? S.modeAt : S.fmtAt;
-        html = '<div class="sc84-mode">';
+      if (S.screen === "sted") return drawSted();
+      if (S.screen === "wiz") return drawWiz();
+      if (S.screen === "mode" || S.screen === "format" || S.screen === "ploted") {
+        var LIST = S.screen === "mode" ? MODES : S.screen === "format" ? FORMATS : PLOTROWS, obj = S.screen === "mode" ? S.mode : S.screen === "format" ? S.fmt : S.plots[S.plotK], at = S.screen === "mode" ? S.modeAt : S.screen === "format" ? S.fmtAt : S.plotAt;
+        html = '<div class="sc84-mode">' + (S.screen === "ploted" ? '<div class="row"><b>Plot' + (S.plotK + 1) + "</b></div>" : "");
         LIST.forEach(function (row, r) {
+          if (S.screen === "ploted" && row[0] === "y" && (obj.type === "hist" || obj.type === "box")) return;
           html += '<div class="row">' + (row[2] ? "<em>" + esc(row[2]) + "</em> " : "") + row[1].map(function (o, c) {
             var cls = (obj[row[0]] === o[0] ? "set" : "") + (at[0] === r && at[1] === c ? " at" : "");
             return '<span class="' + cls + '">' + esc(o[1]) + "</span>";
@@ -506,7 +665,7 @@
       }
       if (S.screen === "ed") {
         var ed = S.ed;
-        html = '<div class="sc84-ed"><div class="hd">' + (ed.kind === "yeq" ? "Plot1 Plot2 Plot3" : ed.kind === "window" ? "WINDOW" : "TABLE SETUP") + "</div>";
+        html = '<div class="sc84-ed"><div class="hd">' + (ed.kind === "yeq" ? S.plots.map(function (pl, i) { return pl.on ? '<span class="set">Plot' + (i + 1) + "</span>" : "Plot" + (i + 1); }).join(" ") : ed.kind === "window" ? "WINDOW" : "TABLE SETUP") + "</div>";
         ed.rows.forEach(function (r, i) {
           var lab = r.y ? '<span class="sw" style="background:' + COLORS[r.i] + '"></span><span class="eq' + (r.y.on ? " on" : "") + (ed.at === i && ed.eq ? " pick" : "") + '">' + esc(r.label.slice(0, -1)) + "=</span>" : '<span class="lab">' + esc(r.label) + "</span>";
           html += '<div class="row' + (ed.at === i ? " at" : "") + '">' + lab + "<span>" + lineHtml(r.L, ed.at === i && !ed.eq) + "</span></div>";
@@ -561,6 +720,7 @@
         c.stroke();
         if (S.fmt.label === "on") { c.fillStyle = "#111"; c.font = 11 * dpr + "px sans-serif"; if (xa) c.fillText("x", cv.width - 10 * dpr, PY(0) - 5 * dpr); if (ya) c.fillText("y", PX(0) + 5 * dpr, 12 * dpr); }
       }
+      drawPlots(c, PX, PY, dpr, cv);
       // functions: two samples per screen pixel; a big jump (an asymptote) breaks the line
       fs.forEach(function (f) {
         c.strokeStyle = COLORS[f.i]; c.lineWidth = 2 * dpr; c.lineJoin = "round"; c.beginPath();
