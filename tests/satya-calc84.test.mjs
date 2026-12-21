@@ -75,3 +75,9 @@ test("Med-Med and tests helpers (phase 4)", () => {
   const T = C.TESTS; assert.ok(Math.abs(T.p2(2, "≠", T.zc) - 0.0455002639) < 1e-9); assert.ok(Math.abs(T.tcrit(0.95, 24) - 2.063898562) < 1e-8);
   const x = T.chiFromMats([[10, 20], [30, 40]]); assert.ok(Math.abs(x.x2 - 0.7936507937) < 1e-9 && x.df === 1);
 });
+test("ANOVA (phase 5)", () => {
+  const ctx = { vars: {}, mode: {}, lists: { "L₁": [1, 2, 3], "L₂": [2, 3, 4], "L₃": [5, 6, 7] } };
+  const r = C.run(C.parse(C.tokenize("ANOVA(L₁,L₂,L₃)")), ctx), x = r.extra;
+  assert.equal(x.F, 13); assert.equal(x.dff, 2); assert.equal(x.dfe, 6); assert.equal(x.ssf, 26); assert.equal(x.sse, 6); assert.ok(Math.abs(x.p - 0.006591796875) < 1e-10);
+  assert.ok(C.show(r, {}).block);
+});
