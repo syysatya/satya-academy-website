@@ -9,19 +9,21 @@
     "log(", "ln(", "10^(", "e^(", "√(", "³√(", "abs(", "round(", "iPart(", "fPart(", "int(", "min(", "max(", "lcm(", "gcd(", "remainder(",
     "logBASE(", "nDeriv(", "fMin(", "fMax(", "fnInt(", "Σ(", "randInt(", "real(", "imag(", "conj(", "angle(", "P►Rx(", "P►Ry(", "R►Pr(", "R►Pθ(", "not(",
     "dim(", "sum(", "prod(", "mean(", "median(", "stdDev(", "variance(", "seq(", "cumSum(", "ΔList(", "SortA(", "SortD(", "augment(",
-    "normalpdf(", "normalcdf(", "invNorm(", "invT(", "tpdf(", "tcdf(", "χ²pdf(", "χ²cdf(", "Fpdf(", "Fcdf(", "binompdf(", "binomcdf(", "poissonpdf(", "poissoncdf(", "geometpdf(", "geometcdf("];
+    "normalpdf(", "normalcdf(", "invNorm(", "invT(", "tpdf(", "tcdf(", "χ²pdf(", "χ²cdf(", "Fpdf(", "Fcdf(", "binompdf(", "binomcdf(", "poissonpdf(", "poissoncdf(", "geometpdf(", "geometcdf(",
+    "det(", "identity(", "ref(", "rref(", "rowSwap(", "row+(", "*row(", "*row+(", "randM("];
   var CONV = ["►Frac", "►Dec", "►DMS", "►F◄►D", "►n/d◄►Un/d", "►Rect", "►Polar"];
-  var POST = ["²", "³", "⁻¹", "!", "°", "ʳ", "′", "″"];
+  var POST = ["²", "³", "⁻¹", "!", "°", "ʳ", "′", "″", "ᵀ"];
   var WORDS = [" nPr ", " nCr ", " and ", " or ", " xor ", "ˣ√", "Ans", "rand", "→", "⁄", "ᴇ", "π", "e", "i", "⁻", "θ",
     "+", "−", "×", "÷", "^", "(", ")", ",", ".", "=", "≠", ">", "≥", "<", "≤"];
   var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  var MS = ["[A]", "[B]", "[C]", "[D]", "[E]", "[F]", "[G]", "[H]", "[I]", "[J]"]; // matrices
   var LS = ["L₁", "L₂", "L₃", "L₄", "L₅", "L₆"]; // lists
   var YS = ["Y₁", "Y₂", "Y₃", "Y₄", "Y₅", "Y₆", "Y₇", "Y₈", "Y₉", "Y₀"]; // the Y= functions
-  var ALL = FUNCS.concat(CONV, POST, WORDS, LETTERS.split(""), "0123456789".split(""), YS, LS, ["{", "}"]).sort(function (a, b) { return b.length - a.length; });
+  var ALL = FUNCS.concat(CONV, POST, WORDS, LETTERS.split(""), "0123456789".split(""), YS, LS, MS, ["{", "}", "[", "]"]).sort(function (a, b) { return b.length - a.length; });
 
   // Text -> tokens (for typing on a computer keyboard, pasting and tests). Spaces are allowed around words.
   function tokenize(s) {
-    s = String(s).replace(/►n\/d◄►Un\/d/g, "\u0002").replace(/\*/g, "×").replace(/\//g, "÷").replace(/\u0002/g, "►n/d◄►Un/d").replace(/sqrt\(/g, "√(").replace(/pi/g, "π").replace(/E(?=[-−⁻]?\d)/g, function (m, i, all) { return /[\d.]/.test(all[i - 1] || "") ? "ᴇ" : m; })
+    s = String(s).replace(/\*row/g, "\u0003").replace(/►n\/d◄►Un\/d/g, "\u0002").replace(/\*/g, "×").replace(/\//g, "÷").replace(/\u0002/g, "►n/d◄►Un/d").replace(/\u0003/g, "*row").replace(/sqrt\(/g, "√(").replace(/pi/g, "π").replace(/E(?=[-−⁻]?\d)/g, function (m, i, all) { return /[\d.]/.test(all[i - 1] || "") ? "ᴇ" : m; })
       .replace(/->/g, "→").replace(/nPr/g, " nPr ").replace(/nCr/g, " nCr ").replace(/\band\b/g, " and ").replace(/\bxor\b/g, " xor ").replace(/\bor\b/g, " or ");
     var out = [], i = 0;
     while (i < s.length) {
@@ -34,8 +36,8 @@
     }
     return out;
   }
-  function endsValue(t) { return /^[0-9.A-Zθπei)²³!°ʳ′″]$/.test(t) || t === "Ans" || t === "rand" || t === "⁻¹" || YS.indexOf(t) >= 0 || LS.indexOf(t) >= 0 || t === "}"; }
-  function startsValue(t) { return t != null && (/^[0-9.A-Zθπeiᴇ(⁻]$/.test(t) || t === "Ans" || t === "rand" || FUNCS.indexOf(t) >= 0 || YS.indexOf(t) >= 0 || LS.indexOf(t) >= 0 || t === "{"); }
+  function endsValue(t) { return /^[0-9.A-Zθπei)²³!°ʳ′″]$/.test(t) || t === "Ans" || t === "rand" || t === "⁻¹" || YS.indexOf(t) >= 0 || LS.indexOf(t) >= 0 || MS.indexOf(t) >= 0 || t === "}" || t === "]" || t === "ᵀ"; }
+  function startsValue(t) { return t != null && (/^[0-9.A-Zθπeiᴇ(⁻]$/.test(t) || t === "Ans" || t === "rand" || FUNCS.indexOf(t) >= 0 || YS.indexOf(t) >= 0 || LS.indexOf(t) >= 0 || MS.indexOf(t) >= 0 || t === "{" || t === "["); }
 
   function CalcError(name, pos) { this.name = name; this.pos = pos == null ? -1 : pos; this.message = "ERR:" + name; }
   CalcError.prototype = Object.create(Error.prototype);
@@ -50,7 +52,7 @@
     function top() {
       var e = orX();
       while (CONV.indexOf(peek()) >= 0) e = { t: "conv", op: next(), a: e };
-      if (peek() === "→") { next(); var v = next(); if (!v || !(LETTERS.indexOf(v) >= 0 || v === "θ" || LS.indexOf(v) >= 0)) err("SYNTAX", i - 1); e = { t: "store", a: e, n: v }; }
+      if (peek() === "→") { next(); var v = next(); if (!v || !(LETTERS.indexOf(v) >= 0 || v === "θ" || LS.indexOf(v) >= 0 || MS.indexOf(v) >= 0)) err("SYNTAX", i - 1); e = { t: "store", a: e, n: v }; }
       if (i < toks.length) err("SYNTAX", i);
       return e;
     }
@@ -105,6 +107,12 @@
       if (p === "i") { next(); hasI = true; return { t: "const", n: "i" }; }
       if (p === "Ans") { next(); return { t: "ans" }; }
       if (p === "{") { next(); var items = []; if (peek() !== "}") { items.push(orX()); while (peek() === ",") { next(); items.push(orX()); } } expect2("}"); return { t: "lit", items: items, at: at }; }
+      if (p === "[") { // [[1,2][3,4]]
+        next(); var rows = [];
+        while (peek() === "[") { next(); var row = [orX()]; while (peek() === ",") { next(); row.push(orX()); } expect2("]"); rows.push(row); }
+        if (!rows.length) err("SYNTAX", at); expect2("]"); return { t: "mlit", rows: rows, at: at };
+      }
+      if (MS.indexOf(p) >= 0) { next(); var mi = null; if (peek() === "(") { next(); mi = [orX()]; if (peek() === ",") { next(); mi.push(orX()); } expect(")"); } return { t: "mat", n: p, ix: mi, at: at }; }
       if (LS.indexOf(p) >= 0) { next(); var ix = null; if (peek() === "(") { next(); ix = orX(); expect(")"); } return { t: "list", n: p, ix: ix, at: at }; }
       if (YS.indexOf(p) >= 0) { // Y₁ is its value at the current X; Y₁(3) is its value at 3
         next(); var arg = null; if (peek() === "(") { next(); arg = orX(); expect(")"); }
@@ -127,7 +135,9 @@
 
   // ---------- numbers: real (JS number) or complex {re, im} ----------
   function C(re, im) { return im === 0 ? re : { re: re, im: im }; }
-  var isC = function (v) { return typeof v === "object" && v !== null && !Array.isArray(v); };
+  var isC = function (v) { return typeof v === "object" && v !== null && !Array.isArray(v) && !v.mat; };
+  var isM = function (v) { return v != null && typeof v === "object" && !!v.mat; };
+  function M(rows) { return { mat: rows }; }
   var re = function (v) { return isC(v) ? v.re : v; }, im = function (v) { return isC(v) ? v.im : 0; };
   function cAdd(a, b) { return C(re(a) + re(b), im(a) + im(b)); }
   function cSub(a, b) { return C(re(a) - re(b), im(a) - im(b)); }
@@ -270,6 +280,17 @@
       if (type === "ln") { if (xs.some(function (x) { return x <= 0; })) throw new CalcError("DOMAIN"); var Ln = linFit(xs.map(Math.log), ys, w); return { eq: "y=a+b·ln(x)", a: Ln.icept, b: Ln.slope, r: Ln.r, r2: Ln.r * Ln.r, f: function (x) { return Ln.icept + Ln.slope * Math.log(x); } }; }
       if (type === "exp") { if (ys.some(function (y) { return y <= 0; })) throw new CalcError("DOMAIN"); var Le = linFit(xs, ys.map(Math.log), w), ea = Math.exp(Le.icept), eb = Math.exp(Le.slope); return { eq: "y=a·b^x", a: ea, b: eb, r: Le.r, r2: Le.r * Le.r, f: function (x) { return ea * Math.pow(eb, x); } }; }
       if (type === "pwr") { if (xs.some(function (x) { return x <= 0; }) || ys.some(function (y) { return y <= 0; })) throw new CalcError("DOMAIN"); var Lp = linFit(xs.map(Math.log), ys.map(Math.log), w), pa = Math.exp(Lp.icept), pb = Lp.slope; return { eq: "y=a·x^b", a: pa, b: pb, r: Lp.r, r2: Lp.r * Lp.r, f: function (x) { return pa * Math.pow(x, pb); } }; }
+      if (type === "med") { // median-median line, the TI-84 way: three groups by x, medians of each
+        var pts = []; xs.forEach(function (x, k) { for (var c = 0; c < Math.round(w[k]); c++) pts.push([x, ys[k]]); }); pts.sort(function (p, q) { return p[0] - q[0]; });
+        var N = pts.length; if (N < 3) throw new CalcError("DIM MISMATCH");
+        var k3 = Math.floor(N / 3), sz = N % 3 === 0 ? [k3, k3, k3] : N % 3 === 1 ? [k3, k3 + 1, k3] : [k3 + 1, k3, k3 + 1];
+        var g = [pts.slice(0, sz[0]), pts.slice(sz[0], sz[0] + sz[1]), pts.slice(sz[0] + sz[1])];
+        var md = function (arr) { arr = arr.slice().sort(function (p, q) { return p - q; }); var m = arr.length >> 1; return arr.length % 2 ? arr[m] : (arr[m - 1] + arr[m]) / 2; };
+        var P = g.map(function (gr) { return [md(gr.map(function (p) { return p[0]; })), md(gr.map(function (p) { return p[1]; }))]; });
+        if (P[2][0] === P[0][0]) throw new CalcError("DIVIDE BY 0");
+        var sl = (P[2][1] - P[0][1]) / (P[2][0] - P[0][0]), bb = ((P[0][1] - sl * P[0][0]) + (P[1][1] - sl * P[1][0]) + (P[2][1] - sl * P[2][0])) / 3;
+        return { eq: "y=ax+b", a: sl, b: bb, f: function (x) { return sl * x + bb; } };
+      }
       var deg = { quad: 2, cubic: 3, quart: 4 }[type], n = 0; w.forEach(function (f) { n += f; });
       if (n < deg + 1) throw new CalcError("DIM MISMATCH");
       var M = [], v = [];
@@ -296,6 +317,7 @@
     function int(v, at) { v = real(v, at); if (!Number.isInteger(v)) err("DOMAIN", at); return v; }
     function check(v) {
       if (Array.isArray(v)) return v.map(check);
+      if (isM(v)) return M(v.mat.map(function (r) { return r.map(check); }));
       if (isC(v)) { if (!isFinite(v.re) || !isFinite(v.im)) err(isNaN(v.re) || isNaN(v.im) ? "DOMAIN" : "OVERFLOW"); if (Math.abs(v.im) < 1e-13 * Math.abs(v.re)) return v.re; return v; }
       if (isNaN(v)) err("DOMAIN"); if (!isFinite(v) || Math.abs(v) >= 1e100) err("OVERFLOW"); return v;
     }
@@ -376,7 +398,22 @@
           if (A.length === 1) { if (!Array.isArray(m0)) err("DATA TYPE", at); return (f === "min(" ? Math.min : Math.max).apply(null, m0.map(function (x) { return real(x, at); })); }
           var m1 = v(1); return lift2(m0, m1, function (a, b) { return (f === "min(" ? Math.min : Math.max)(real(a, at), real(b, at)); });
         }
-        case "dim(": need(1); return list(0).length;
+        case "dim(": { need(1); var dv = v(0); if (isM(dv)) return mdim(dv); if (!Array.isArray(dv)) err("DATA TYPE", at); return dv.length; }
+        case "det(": { need(1); var dm = v(0); if (!isM(dm)) err("DATA TYPE", at); return det(dm); }
+        case "identity(": { need(1); var idn = int(v(0), at); if (idn < 1 || idn > 99) err("INVALID DIM", at); return ident(idn); }
+        case "ref(": case "rref(": { need(1); var rm = v(0); if (!isM(rm)) err("DATA TYPE", at); return rrefM(rm, f === "rref(").m; }
+        case "randM(": { need(2); var rr2 = int(v(0), at), cc2 = int(v(1), at); if (rr2 < 1 || cc2 < 1 || rr2 > 99 || cc2 > 99) err("INVALID DIM", at); var out2 = []; for (var i2 = 0; i2 < rr2; i2++) { out2.push([]); for (var j3 = 0; j3 < cc2; j3++) out2[i2].push(Math.floor(Math.random() * 19) - 9); } return M(out2); }
+        case "rowSwap(": case "row+(": case "*row(": case "*row+(": {
+          var sc = f === "*row(" || f === "*row+(" ? v(0) : null, mm2 = v(sc != null ? 1 : 0); if (!isM(mm2)) err("DATA TYPE", at);
+          var base = sc != null ? 2 : 1, ri1 = int(v(base), at), ri2 = f === "*row(" ? 0 : int(v(base + 1), at), Rw = mm2.mat.map(function (r) { return r.slice(); }), nr = Rw.length;
+          need(f === "*row(" ? 3 : f === "*row+(" ? 4 : 3);
+          if (ri1 < 1 || ri1 > nr || (f !== "*row(" && (ri2 < 1 || ri2 > nr))) err("INVALID DIM", at);
+          if (f === "rowSwap(") { var tmp = Rw[ri1 - 1]; Rw[ri1 - 1] = Rw[ri2 - 1]; Rw[ri2 - 1] = tmp; }
+          else if (f === "row+(") Rw[ri2 - 1] = Rw[ri2 - 1].map(function (x, j) { return cAdd(x, Rw[ri1 - 1][j]); });
+          else if (f === "*row(") Rw[ri1 - 1] = Rw[ri1 - 1].map(function (x) { return cMul(sc, x); });
+          else Rw[ri2 - 1] = Rw[ri2 - 1].map(function (x, j) { return cAdd(x, cMul(sc, Rw[ri1 - 1][j])); });
+          return M(Rw);
+        }
         case "sum(": case "prod(": { need(1, 3); var sl = list(0), a1 = A.length > 1 ? int(v(1), at) : 1, b1 = A.length > 2 ? int(v(2), at) : sl.length; if (a1 < 1 || b1 > sl.length) err("INVALID DIM", at);
           var acc = f === "sum(" ? 0 : 1; for (var q2 = a1 - 1; q2 < b1; q2++) acc = f === "sum(" ? cAdd(acc, sl[q2]) : cMul(acc, sl[q2]); return acc; }
         case "mean(": case "median(": case "stdDev(": case "variance(": {
@@ -393,7 +430,9 @@
         }
         case "cumSum(": { need(1); var cs = 0; return list(0).map(function (x) { cs = cAdd(cs, x); return cs; }); }
         case "ΔList(": { need(1); var dl = list(0); if (dl.length < 2) err("INVALID DIM", at); return dl.slice(1).map(function (x, k) { return cSub(x, dl[k]); }); }
-        case "augment(": need(2); return list(0).concat(list(1));
+        case "augment(": { need(2); var g0 = v(0), g1 = v(1);
+          if (isM(g0) && isM(g1)) { if (g0.mat.length !== g1.mat.length) err("DIM MISMATCH", at); return M(g0.mat.map(function (r, i) { return r.concat(g1.mat[i]); })); }
+          if (!Array.isArray(g0) || !Array.isArray(g1)) err("DATA TYPE", at); return g0.concat(g1); }
         case "SortA(": case "SortD(": {
           need(1); var nm = A[0].t === "list" && !A[0].ix ? A[0].n : null; if (!nm) err("SYNTAX", at);
           var srt = list(0).map(function (x) { return real(x, at); }).sort(function (a, b) { return f === "SortA(" ? a - b : b - a; }); ctx.lists[nm] = srt; hint = "done"; return 0;
@@ -479,8 +518,18 @@
           try { return n.arg ? withVar("X", real(ev(n.arg), n.at), function () { return ev(tree2); }) : ev(tree2); } finally { ctx.depth--; }
         }
         case "rand": return Math.random();
-        case "neg": { var a = ev(n.a); return lift1(a, function (x) { return isC(x) ? C(-x.re, -x.im) : -x; }); }
+        case "neg": { var a = ev(n.a); var ng = function (x) { return isC(x) ? C(-x.re, -x.im) : -x; }; return isM(a) ? mmap(a, ng) : lift1(a, ng); }
         case "frac": return check(lift2(ev(n.a), ev(n.b), cDiv));
+        case "mlit": {
+          var rr = n.rows.map(function (r) { return r.map(function (it) { var x = ev(it); if (Array.isArray(x) || isM(x)) err("DATA TYPE", n.at); return x; }); });
+          if (rr.some(function (r) { return r.length !== rr[0].length; })) err("INVALID DIM", n.at); return M(rr);
+        }
+        case "mat": {
+          var mm = ctx.mats && ctx.mats[n.n]; if (!mm) err("UNDEFINED", n.at);
+          if (!n.ix) return M(mm.map(function (r) { return r.slice(); }));
+          if (n.ix.length !== 2) err("SYNTAX", n.at);
+          var ri = int(ev(n.ix[0]), n.at), ci = int(ev(n.ix[1]), n.at); if (ri < 1 || ci < 1 || ri > mm.length || ci > mm[0].length) err("INVALID DIM", n.at); return mm[ri - 1][ci - 1];
+        }
         case "lit": { var arr = n.items.map(function (it) { var v = ev(it); if (Array.isArray(v)) err("DATA TYPE", n.at); return v; }); if (arr.length > 999) err("INVALID DIM", n.at); return arr; }
         case "list": {
           var L = ctx.lists && ctx.lists[n.n]; if (!L || !L.length) err("INVALID DIM", n.at);
@@ -493,13 +542,54 @@
           hint = n.op === "►F◄►D" ? (hint === "frac" ? "dec" : hint === "dec" ? "frac" : "toggle") : n.op === "►n/d◄►Un/d" ? "mixtoggle" : { "►Frac": "frac", "►Dec": "dec", "►DMS": "dms", "►Rect": "rect", "►Polar": "polar" }[n.op];
           return cv;
         }
-        case "store": { var sv = ev(n.a); if (LS.indexOf(n.n) >= 0) { if (!Array.isArray(sv)) err("DATA TYPE"); ctx.lists = ctx.lists || {}; ctx.lists[n.n] = sv.slice(); } else { if (Array.isArray(sv)) err("DATA TYPE"); ctx.vars[n.n] = sv; } return sv; }
+        case "store": { var sv = ev(n.a); if (MS.indexOf(n.n) >= 0) { if (!isM(sv)) err("DATA TYPE"); ctx.mats = ctx.mats || {}; ctx.mats[n.n] = sv.mat.map(function (r) { return r.slice(); }); return sv; }
+          if (isM(sv)) err("DATA TYPE"); if (LS.indexOf(n.n) >= 0) { if (!Array.isArray(sv)) err("DATA TYPE"); ctx.lists = ctx.lists || {}; ctx.lists[n.n] = sv.slice(); } else { if (Array.isArray(sv)) err("DATA TYPE"); ctx.vars[n.n] = sv; } return sv; }
         case "post": return lift1(ev(n.a), function (x) { return postop(n.op, x); });
         case "bin": { var A0 = ev(n.a), B0 = ev(n.b); return lift2(A0, B0, function (A, B) { return binop(n.op, A, B); }); }
       }
       err("SYNTAX");
     }
     function lift1(a, fn) { return Array.isArray(a) ? a.map(fn) : fn(a); }
+    // ---------- matrices ----------
+    function mdim(a) { return [a.mat.length, a.mat[0].length]; }
+    function mmap(a, fn) { return M(a.mat.map(function (r) { return r.map(fn); })); }
+    function mmul(a, b) {
+      var A = a.mat, B = b.mat; if (A[0].length !== B.length) err("DIM MISMATCH");
+      return M(A.map(function (r) { return B[0].map(function (_, j) { var s = 0; for (var k = 0; k < B.length; k++) s = cAdd(s, cMul(r[k], B[k][j])); return s; }); }));
+    }
+    function ident(n) { var r = []; for (var i = 0; i < n; i++) { r.push([]); for (var j = 0; j < n; j++) r[i].push(i === j ? 1 : 0); } return M(r); }
+    function rrefM(a, full) { // row echelon by Gauss-Jordan with partial pivoting; returns { m, det }
+      var A = a.mat.map(function (r) { return r.map(function (x) { return real(x); }); }), R = A.length, Cn = A[0].length, lead = 0, det = 1;
+      for (var r = 0; r < R && lead < Cn; r++, lead++) {
+        var p = r; for (var k = r + 1; k < R; k++) if (Math.abs(A[k][lead]) > Math.abs(A[p][lead])) p = k;
+        if (Math.abs(A[p][lead]) < 1e-13) { det = 0; r--; continue; }
+        if (p !== r) { var t = A[p]; A[p] = A[r]; A[r] = t; det = -det; }
+        var pv = A[r][lead]; det *= pv; A[r] = A[r].map(function (x) { return x / pv; });
+        for (var k2 = full ? 0 : r + 1; k2 < R; k2++) if (k2 !== r) { var f = A[k2][lead]; if (f) A[k2] = A[k2].map(function (x, j) { return x - f * A[r][j]; }); }
+      }
+      A = A.map(function (row) { return row.map(function (x) { return Math.abs(x) < 1e-13 ? 0 : x; }); });
+      return { m: M(A), det: det };
+    }
+    function det(a) { var d = mdim(a); if (d[0] !== d[1]) err("INVALID DIM"); var r = rrefM(a, false), dd = r.det; for (var i = 0; i < d[0]; i++) if (r.m.mat[i][i] === 0) return 0; return Math.abs(dd) < 1e-13 ? 0 : dd; }
+    function minv(a) {
+      var d = mdim(a); if (d[0] !== d[1]) err("INVALID DIM");
+      var aug = M(a.mat.map(function (r, i) { return r.concat(ident(d[0]).mat[i]); })), r = rrefM(aug, true);
+      for (var i = 0; i < d[0]; i++) if (Math.abs(r.m.mat[i][i] - 1) > 1e-9) err("SINGULAR MAT");
+      return M(r.m.mat.map(function (row) { return row.slice(d[0]); }));
+    }
+    function matBin(op, A, B) {
+      var am = isM(A), bm = isM(B);
+      if (am && bm) {
+        if (op === "×") return mmul(A, B);
+        if (op === "+" || op === "−") { var da = mdim(A), db = mdim(B); if (da[0] !== db[0] || da[1] !== db[1]) err("DIM MISMATCH"); return M(A.mat.map(function (r, i) { return r.map(function (x, j) { return op === "+" ? cAdd(x, B.mat[i][j]) : cSub(x, B.mat[i][j]); }); })); }
+        if (op === "=" || op === "≠") { var same = JSON.stringify(A.mat) === JSON.stringify(B.mat); return (op === "=") === same ? 1 : 0; }
+        err("DATA TYPE");
+      }
+      if (am && op === "^") { var n = real(B); if (!Number.isInteger(n) || n < 0 || mdim(A)[0] !== mdim(A)[1]) err("DOMAIN"); var r = ident(mdim(A)[0]); for (var k = 0; k < n; k++) r = mmul(r, A); return r; }
+      if (op === "×") return am ? mmap(A, function (x) { return cMul(x, B); }) : mmap(B, function (x) { return cMul(A, x); });
+      if (op === "÷" && am) return mmap(A, function (x) { return cDiv(x, B); });
+      err("DATA TYPE");
+    }
     function lift2(a, b, fn) {
       var la = Array.isArray(a), lb = Array.isArray(b);
       if (la && lb) { if (a.length !== b.length) err("DIM MISMATCH"); return a.map(function (x, k) { return fn(x, b[k]); }); }
@@ -508,7 +598,9 @@
       return fn(a, b);
     }
     function postop(op, x) {
+          if (isM(x)) { if (op === "ᵀ") return M(x.mat[0].map(function (_, j) { return x.mat.map(function (r) { return r[j]; }); })); if (op === "⁻¹") return minv(x); if (op === "²") return mmul(x, x); if (op === "³") return mmul(mmul(x, x), x); err("DATA TYPE"); }
           switch (op) {
+            case "ᵀ": err("DATA TYPE");
             case "²": return check(isC(x) ? cMul(x, x) : x * x);
             case "³": return check(pow(x, 3));
             case "⁻¹": return check(cDiv(1, x));
@@ -520,6 +612,7 @@
           }
     }
     function binop(op, A, B) {
+          if (isM(A) || isM(B)) return matBin(op, A, B);
           switch (op) {
             case "+": return check(cAdd(A, B));
             case "−": return check(cSub(A, B));
@@ -597,6 +690,11 @@
   function show(res, mode) {
     mode = mode || {};
     if (res.hint === "done") return { text: "Done", html: "Done" };
+    if (isM(res.value)) {
+      var cells = res.value.mat.map(function (r) { return r.map(function (x) { return show({ value: x, hint: res.hint, usedFrac: res.usedFrac }, mode); }); });
+      return { text: "[" + cells.map(function (r) { return "[" + r.map(function (c) { return c.text; }).join(" ") + "]"; }).join("") + "]",
+        html: '<table class="mx">' + cells.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + c.html + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>" };
+    }
     if (Array.isArray(res.value)) {
       var parts = res.value.map(function (x) { return show({ value: x, hint: res.hint, usedFrac: res.usedFrac }, mode); });
       return { text: "{" + parts.map(function (p) { return p.text; }).join(" ") + "}", html: "{" + parts.map(function (p) { return p.html; }).join(" ") + "}" };
@@ -665,7 +763,23 @@
     var c = { vars: Object.assign({}, ctx.vars, { X: x }), ans: ctx.ans, mode: ctx.mode, funcs: ctx.funcs };
     try { var r = run(tree, c).value; return typeof r === "number" ? r : NaN; } catch (e) { return NaN; }
   }
-  var API = { YS: YS, LS: LS, STAT: STAT, DIST: DIST, fx: fx, integrate: function (f, a, b) { return integrate(f, a, b); }, golden: function (f, a, b) { return golden(f, a, b); }, tokenize: tokenize, parse: parse, run: run, show: show, numText: numText, toFrac: toFrac, pretty: pretty, CalcError: CalcError, FUNCS: FUNCS, CONV: CONV, endsValue: endsValue,
+  // ---------- STAT TESTS and intervals (AP Statistics), as the TI-84 works them out ----------
+  var TESTS = (function () {
+    function p2(z, alt, cdf) { var c = cdf(z); return alt === "<" ? c : alt === ">" ? 1 - c : 2 * Math.min(c, 1 - c); }
+    var zc = function (z) { return DIST.normCdf(-1e99, z, 0, 1); }, tc = function (df) { return function (t) { return DIST.tCdf(t, df); }; };
+    var zcrit = function (C) { return DIST.invNorm(0.5 + C / 2); }, tcrit = function (C, df) { return DIST.invT(0.5 + C / 2, df); };
+    function welchDf(s1, n1, s2, n2) { var a = s1 * s1 / n1, b = s2 * s2 / n2; return (a + b) * (a + b) / (a * a / (n1 - 1) + b * b / (n2 - 1)); }
+    function chiFromMats(O) { // observed matrix -> expected, χ², df
+      var R = O.length, Cc = O[0].length, rs = O.map(function (r) { return r.reduce(function (a, b) { return a + b; }, 0); }), cs = O[0].map(function (_, j) { return O.reduce(function (a, r) { return a + r[j]; }, 0); }), T = rs.reduce(function (a, b) { return a + b; }, 0);
+      if (R < 2 || Cc < 2 || !T) throw new CalcError("INVALID DIM");
+      var E = rs.map(function (r) { return cs.map(function (c) { return r * c / T; }); }), x2 = 0;
+      O.forEach(function (r, i) { r.forEach(function (o, j) { x2 += (o - E[i][j]) * (o - E[i][j]) / E[i][j]; }); });
+      var df = (R - 1) * (Cc - 1); return { E: E, x2: x2, df: df, p: 1 - DIST.chiCdf(x2, df) };
+    }
+    return { p2: p2, zc: zc, tc: tc, zcrit: zcrit, tcrit: tcrit, welchDf: welchDf, chiFromMats: chiFromMats };
+  })();
+
+  var API = { MS: MS, TESTS: TESTS, YS: YS, LS: LS, STAT: STAT, DIST: DIST, fx: fx, integrate: function (f, a, b) { return integrate(f, a, b); }, golden: function (f, a, b) { return golden(f, a, b); }, tokenize: tokenize, parse: parse, run: run, show: show, numText: numText, toFrac: toFrac, pretty: pretty, CalcError: CalcError, FUNCS: FUNCS, CONV: CONV, endsValue: endsValue,
     // One call for tests and quick use: text in, answer text out (or "ERR:…").
     calc: function (src, ctx) {
       ctx = ctx || {}; ctx.vars = ctx.vars || {}; ctx.mode = ctx.mode || {};
