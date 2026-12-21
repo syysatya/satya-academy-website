@@ -26,7 +26,9 @@ fetch("/api/classboard/" + C + "/snap" + SQ, { credentials: "same-origin" }).the
     B.board = SatyaBoard.create(document.getElementById("board"), { live: true, me: 0, teacher: false, paper: d.paper || "grid", canErase: function () { return false; },
       imageUrl: function (key) { return "/api/classboard/img/" + key.slice("boardimg/".length); }, onOp: function () {} });
     B.board.load(d.strokes || [], d.pages || 1, d.paper || "grid"); B.board.setReadOnly(true);
-    document.getElementById("msg").style.display = "none";
+    var m = document.getElementById("msg");
+    if (!(d.strokes || []).length) { m.textContent = "Nothing was written on this board."; m.style.inset = "auto 0 24px 0"; m.style.pointerEvents = "none"; }
+    else m.style.display = "none";
   }).catch(function (e) { document.getElementById("msg").textContent = e.message; });
 // Download PDF (the notebook calls this): every page, with the Satya Academy logo, class name, date and website.
 window.downloadNotes = async function () {
