@@ -109,7 +109,7 @@ function pickPage() {
   document.querySelectorAll("#tabs [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
   $("#openb").hidden = !staff || v !== "board"; $("#vo").hidden = !!staff; $("#delb").hidden = !(staff && p.file);
   NB.cur = v === "file" ? "/api/notebook/file/" + p.file : v === "notes" ? `/api/classlog/${p.id}/notes` : "";
-  const src = NB.cur || `/class-board?c=${p.id}${p.s ? "&s=" + p.s : ""}&embed=1`;
+  const src = NB.cur || `/nb-view?c=${p.id}${p.s ? "&s=" + p.s : ""}&t=${encodeURIComponent(p.title)}&d=${encodeURIComponent(p.date)}`; // fast read-only snapshot
   $("#view").innerHTML = `<iframe src="${src}" title="${esc(p.title)}"></iframe>`;
 }
 document.addEventListener("click", (e) => {

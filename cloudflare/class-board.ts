@@ -82,7 +82,7 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
   if (room) return await boardRoom(request, env, room[1], url);
   const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
   if (img) return await boardImage(request, env, img[1]);
-  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/feedback)?$/);
+  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/snap|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/feedback)?$/);
   if (!m) return null;
   if (request.method !== (m[2] === "/image" || m[2] === "/av" || m[2] === "/rec" || m[2] === "/consent" || m[2] === "/feedback" ? "POST" : "GET")) return fail("Not found.", 404);
   try {
@@ -205,6 +205,14 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
         pick: needPick ? pupils.map((x) => ({ id: x.id, name: x.name })) : null });
     }
     if (needPick && (m[2] === "/ws" || m[2] === "/image")) return fail("Choose which student's board to open.", 400);
+    // Notebook: a past board as one read-only snapshot (no live connection, video or chat), so pages open fast.
+    if (m[2] === "/snap") {
+      if (needPick) return fail("Choose which student's board to open.", 400);
+      const st = env.BOARDS.get(env.BOARDS.idFromName("class-" + s.id + (who ? "-u" + who : "")));
+      const r = await st.fetch("https://board/snap", { headers: { "X-SA-Board": JSON.stringify({ id: user.id, name: user.display_name, teacher, writable: false }) } });
+      const body = await r.text();
+      return new Response(body, { status: r.status, headers: { "Content-Type": "application/json", "Cache-Control": "private, max-age=60" } });
+    }
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return fail("Expected a live connection.", 426);
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
@@ -277,6 +285,10 @@ export class ClassBoard extends DurableObject<Env> {
     const tag = JSON.parse(request.headers.get("X-SA-Board") || "null") as BoardTag | null;
     if (!tag) return new Response("Missing person", { status: 400 });
     const meta = await this.load();
+    if (new URL(request.url).pathname === "/snap") {
+      const list = [...this.strokes.values()].sort((a, b) => a.n - b.n);
+      return new Response(JSON.stringify({ paper: meta.paper, pages: meta.pages, strokes: list }), { headers: { "Content-Type": "application/json" } });
+    }
     const session = Number(new URL(request.url).searchParams.get("session")) || 0;
     if (session && session !== this.session) { this.session = session; await this.ctx.storage.put("session", session); }
     const meetUrl = new URL(request.url).searchParams.get("meet") || "";
