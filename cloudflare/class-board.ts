@@ -268,6 +268,7 @@ export class ClassBoard extends DurableObject<Env> {
     const all = this.sockets();
     for (const o of out) {
       if (o.to === "me") { if (sender) this.send(sender, o.msg); continue; }
+      if (o.to === "teachers") { for (const ws of all) if (ws !== sender && (ws.deserializeAttachment() as BoardTag | null)?.teacher) this.send(ws, o.msg); continue; }
       for (const ws of all) if (o.to === "all" || ws !== sender) this.send(ws, o.msg);
     }
   }
@@ -291,7 +292,7 @@ export class ClassBoard extends DurableObject<Env> {
     server.serializeAttachment(tag);
     const list = [...this.strokes.values()].sort((a, b) => a.n - b.n);
     this.send(server, { t: "perm", locked: meta.locked, ...permsOf(meta) });
-    this.send(server, { t: "init", me: tag, endAt: this.endAt(), ext: this.ext, paper: meta.paper, pages: meta.pages, locked: meta.locked, follow: meta.follow, view: meta.view, total: list.length, graph: meta.graph || null, tabs: meta.tabs || null, tab: meta.tab || "", tp: meta.tp || 0 });
+    this.send(server, { t: "init", me: tag, endAt: this.endAt(), ext: this.ext, paper: meta.paper, pages: meta.pages, locked: meta.locked, follow: meta.follow, cursors: !meta.curOff, view: meta.view, total: list.length, graph: meta.graph || null, tabs: meta.tabs || null, tab: meta.tab || "", tp: meta.tp || 0 });
     for (let i = 0; i < list.length; i += INIT_CHUNK) this.send(server, { t: "strokes", strokes: list.slice(i, i + INIT_CHUNK) });
     this.send(server, { t: "ready" });
     this.send(server, await this.meetMsg(tag));

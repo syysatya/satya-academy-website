@@ -9,6 +9,7 @@
 <header class="topbar"><a class="brand" href="/teacher"><img src="/logo.webp" alt="">Satya <span class="brand-ac">Academy</span></a><span class="chip">Admin</span><a class="btn secondary small" href="/teach" style="margin-left:.5rem">Teaching view →</a><span class="who" id="who"></span>
 <button class="btn secondary small" id="chpw" type="button">Change password</button><button class="btn secondary small" id="out" type="button">Log out</button></header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
+<script src="/features.js"></script>
 <script src="/app.js"></script>
 <script src="/availability.js"></script>
 <script src="/markdown.js"></script>
@@ -46,6 +47,7 @@ const ADMIN_TABS = [
   { id: "availability", icon: "🗓️", label: "Availability", group: "Academics", note: "Teachers' free times, in any time zone" },
   { id: "marking", icon: "✍️", label: "Homework", group: "Academics", note: "Submissions waiting for marks" },
   { id: "bank", icon: "🗃️", label: "Question bank", group: "Academics", note: "Questions, tags, flags" },
+  { id: "sheetmaker", icon: "📝", label: "Sheet maker", group: "Academics", note: "Worksheet PDF → interactive class sheet with graphs" },
   { id: "packages", icon: "📦", label: "Packages", group: "Finance", note: "Price list by level — edit, add, share with parents" },
   { id: "payments", icon: "💰", label: "Payments", group: "Finance", note: "Quotes, Razorpay, receipts, class balances" },
   { id: "billing", icon: "💳", label: "Billing", group: "Finance", note: "Rates, monthly invoices, parent logins" },
@@ -54,6 +56,7 @@ const ADMIN_TABS = [
   { id: "reviews", icon: "⭐", label: "Reviews", group: "Communication", note: "Parent feedback and homepage reviews" },
   { id: "plans", icon: "🧭", label: "Student learning progress", group: "Quality control", note: "Student LPs, timelines, teachers' delete requests" },
   { id: "classai", icon: "🎙️", label: "Class AI", group: "Quality control", note: "Recorded classes: AI summaries, talk time, possible violations" },
+  { id: "live", icon: "🔴", label: "Live classes", group: "Quality control", note: "Classes happening now: started, teacher and students joined (without joining)" },
   { id: "bugs", icon: "🐞", label: "Bug tracker", group: "Quality control", note: "Reported problems, status, after-class feedback" },
   { id: "health", icon: "🩺", label: "System health", group: "System", note: "Site speed, database and storage use vs free limits" },
 ];
@@ -99,6 +102,7 @@ async function render() {
   else if (tab === "packages") await viewPackagesTab();
   else if (tab === "parents") { PEOPLE_TAB = "parents"; PEOPLE_F = ""; await viewPeople(); }
   else if (tab === "messages") { location.href = "/teach?as=admin#/chat/all"; return; }
+  else if (tab === "sheetmaker") { location.href = "/sheet-maker"; return; }
   else if (tab === "students") await viewStudents();
   else if (tab === "courses") await (editLesson ? viewLessonEditor(editLesson) : openCourse ? viewCourse(openCourse) : viewCourses());
   else if (tab === "plans") await viewCoursePlans();
@@ -118,6 +122,7 @@ async function render() {
   else if (tab === "reports") await viewReports();
   else if (tab === "news") await viewAnnouncements();
   else if (tab === "health") await viewHealth();
+  else if (tab === "live") await viewLive();
   else if (tab === "bugs") await viewBugs();
   else await viewMarking();
 }

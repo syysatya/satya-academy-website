@@ -2,6 +2,7 @@
 //   POST /api/bugs                    anyone logged in (student, teacher, admin): report a problem {title, details, page, severity}
 //   GET  /api/admin/bugs              admin: all reports with counts, and the latest after-class feedback (class_feedback)
 //   POST /api/admin/bugs/<id>         admin: change status / severity / note
+//   GET  /api/admin/live              admin: classes happening now (started? teacher/students joined?) without joining them
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
 import { currentTeacher } from "./teachers";
@@ -10,7 +11,7 @@ const SEV = ["low", "medium", "high", "critical"], STATUS = ["open", "in_progres
 
 export async function handleBugs(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  if (p !== "/api/bugs" && !p.startsWith("/api/admin/bugs")) return null;
+  if (p !== "/api/bugs" && !p.startsWith("/api/admin/bugs") && p !== "/api/admin/live") return null;
   if (method !== "GET") {
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
@@ -31,6 +32,18 @@ export async function handleBugs(request: Request, env: Env): Promise<Response |
       return json({ ok: true, id: r.meta.last_row_id });
     }
     if (!user || user.role !== "admin") return fail("Admin only.", 403);
+    if (p === "/api/admin/live" && method === "GET") { // one small query; the page refreshes it every 30 seconds
+      const now = Date.now(), iso = (ms: number) => new Date(ms).toISOString();
+      const { results } = await db.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, COALESCE(t.display_name, 'Satya') AS teacher,
+          (SELECT MIN(first_at) FROM class_joins WHERE session_id = s.id AND is_teacher = 1) AS teacherAt,
+          (SELECT group_concat(u.display_name || '|' || COALESCE(j.first_at, ''), ';') FROM calendar_students c JOIN users u ON u.id = c.user_id
+             LEFT JOIN class_joins j ON j.session_id = s.id AND j.person_id = c.user_id WHERE c.calendar_id = s.calendar_id) AS students
+        FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id LEFT JOIN teachers t ON t.id = cs.teacher_id
+        WHERE s.gcal_status = 'confirmed' AND s.hidden = 0 AND cs.ignored = 0 AND s.start_at >= ? AND s.start_at <= ? AND s.end_at >= ? ORDER BY s.start_at LIMIT 100`)
+        .bind(iso(now - 6 * 3600000), iso(now + 15 * 60000), iso(now - 30 * 60000)).all<Record<string, unknown>>(); // start_at range uses its index
+      const classes = results.map((r) => ({ ...r, students: String(r.students || "").split(";").filter(Boolean).map((x) => { const [name, at] = x.split("|"); return { name, at: at || null }; }) }));
+      return json({ now: iso(now), classes });
+    }
     if (p === "/api/admin/bugs" && method === "GET") {
       const [bugs, feedback] = await Promise.all([
         db.prepare(`SELECT id, title, details, page, severity, status, reporter, reporter_role AS role, admin_note AS note, created_at AS createdAt, updated_at AS updatedAt

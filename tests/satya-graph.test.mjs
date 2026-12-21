@@ -296,3 +296,10 @@ test("capital letters are their own variables", () => {
   near(val("e"), Math.E);
   assert.equal(one("E = 2d", ["d = 1"]).kind, "define");
 });
+
+test("fromLatex: a typed dx (\\differentialD x) works the same as Desmos's dx", () => {
+  const typed = SG.fromLatex("\\int_0^{0.373}\\left(\\frac{1}{2}\\right)\\cdot\\left(\\frac{5}{2}\\cdot x\\right)^2\\differentialD x");
+  const pasted = SG.fromLatex("\\int_0^{0.373}\\left(\\frac{1}{2}\\right)\\cdot\\left(\\frac{5}{2}\\cdot x\\right)^2dx");
+  assert.equal(typed, pasted);
+  assert.equal(SG.fromLatex("\\int_{0}^{1}x^2\\mathrm{dx}"), "int(0, 1, x^(2), x)");
+});

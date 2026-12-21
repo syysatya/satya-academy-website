@@ -1,0 +1,116 @@
+# Interactive sheets (class board)
+
+A sheet is a lesson worksheet written as a plain-text `.md` file. In class, the teacher adds it with **＋ → 📝 Sheet**.
+The site draws it as A4 pages at the end of the board, in a new 📝 tab. Teacher and student write on it with the usual pen,
+and it is saved with the class notes like any board page.
+
+Files: `public/sheet.js` (turns the text into pages), `public/markdown.js` (maths and formatting),
+`public/class-board.html` (Sheet menu, My folders insert), sample `public/sheets/sample-ap-precalc-1-1.md`.
+Teachers can keep sheets in **My folders** (upload the `.md` file) and press **Insert** in class.
+
+## Format
+
+```
+title: 1.1 Change in Tandem
+course: AP Precalculus
+unit: Unit 1 · Polynomial and Rational Functions
+
+:::objectives
+- Describe how the output of a function changes as the input changes.
+:::
+
+:::wedo 1a
+Teacher-led question. Maths in dollars: $f(x) = x^2$, display maths in $$...$$. Tables, lists and **bold** work.
+:::
+
+:::yourturn 2a
+Student question.
+:::
+
+:::answer
+Answers stay in the file for the teacher and are never shown on the sheet.
+:::
+
++++
+
+:::challenge 3
+Stretch question.
+[space 400]
+:::
+```
+
+| Rule | What it does |
+|---|---|
+| `title:` `course:` `unit:` (first lines) | Header on every page |
+| `:::objectives` | "By the end of this lesson, I will be able to" box |
+| `:::wedo 1a` | Blue teacher-led block with writing space under it |
+| `:::yourturn 2a` | Green student block with writing space under it |
+| `:::challenge 3` | Orange stretch block with writing space under it |
+| `[space 300]` | Writing space of that height (40–1200) instead of the default |
+| `+++` | Start a new page (long pages also break by themselves) |
+| `:::answer` / `:::solution` / `:::hint` | Kept in the file, never drawn |
+| `![picture](/api/images/...)` | A picture uploaded to the site |
+| `![graph right](data:image/webp;base64,...)` | A picture kept inside the file ("right" puts it beside the text), so a sheet with graphs is still one private file |
+
+## Turning a worksheet into a sheet with ChatGPT
+
+Paste the worksheet text and ask: *"Convert this worksheet to the Satya Academy sheet format below. Keep my questions word for
+word. Put worked examples in :::wedo blocks and practice questions in :::yourturn blocks, numbered 1a, 1b… Put answers in
+:::answer blocks. Use $...$ for maths. Start a new page with +++ every 3–4 blocks."* followed by the format above.
+
+## Sheet maker (admin)
+
+`/sheet-maker` (admin dashboard → Academics → 📝 Sheet maker), all in the browser, no database:
+1. Open a worksheet PDF. 2. Drag a box round each graph (numbered in the order boxed).
+3. Copy the ChatGPT prompt, attach the PDF (and solutions PDF) in ChatGPT and send.
+4. Paste the answer back; `[graph N right]` lines become the cropped graphs. Preview the pages.
+5. Save to My folders (or download the .md).
+
+## Interactive lesson sheets (blanks checked on the server)
+
+Separate from the A4 board sheets above: `/learn-sheet` (teacher: `/learn-sheet`, no link, to write one; students open `/learn-sheet?t=<token>` after login).
+Blanks are written inside the sheet text:
+
+| Blank | Student sees | Right answer |
+|---|---|---|
+| `[[ans: 3/4 \| 0.75]]` | maths answer box (the graph tool's math keyboard) | any equal value: `3/4`, `0.75`, `6/8`; `x^2+2x+1` = `(x+1)^2`; lists such as `2, 3` in any order |
+| `[[text: parabola \| a parabola]]` | text box | same words, ignoring case and spaces |
+| `[[pick: even \| odd* \| neither]]` | dropdown | the choice marked `*` |
+| `[[show: continuous]]` | "Click to reveal" button | not scored |
+
+Answers are kept on the server (`lesson_sheets.source`) and are never sent to a student; a correct answer comes back with a green ✓ and the answer. The teacher (owner/admin) sees the answers in grey.
+Students can retry until right. The score is **first-try accuracy** over the scored blanks (answer box, text, dropdown); lessons are meant to unlock at 80% (wired up in a later step).
+Tables: `lesson_sheets`, `lesson_sheet_progress` (migration 0064). API: `cloudflare/learn-sheets.ts`; checking: `cloudflare/sheet-check.ts`.
+
+### Sheets on lessons (migration 0065)
+
+Each interactive sheet has a **type** (Class notes, Practice, Homework) and can be attached to a **lesson** (the course lessons on the site). `/my-sheets` lists everything by course and lesson and imports many sheets from one file:
+
+```
+=== 1.1 Change in Tandem | notes | AP Precalculus | 1.1 ===
+# 1.1 Change in Tandem
+... text with [[ans: ...]] blanks ...
+=== 1.1 Practice | practice | AP Precalculus | 1.1 ===
+...
+```
+
+Importing the same title, type and lesson again updates that sheet. **Completion:** a lesson is complete when every class-notes and practice blank is answered and at least 80% were right the first time (homework is scored separately). That marks the lesson done (`lesson_progress`).
+**Locking:** once any lesson of a course has class-notes or practice sheets, each lesson opens only when the one before is complete. Lessons with no quiz and no sheets never hold a student up. A student who finished under 80% can press "Try again" on the lesson; a teacher can open a lesson for one student on `/my-sheets` (table `lesson_unlocks`). Admins and teacher previews are never locked.
+
+### Live class, homework, graphs and tick boxes (migration 0066)
+
+- **Live class:** notes and practice sheets on a lesson open for a student only while a teacher has the class live (`/my-sheets` → "Live class", table `sheet_live`, closes after 4 hours or on "End class"). Teachers and admin are never gated. Sheets not attached to a lesson stay open to anyone with the link.
+- **Homework:** a homework sheet on a lesson opens when the teacher gives it (`/my-sheets` → "Give homework", table `sheet_assignments`) and closes after its due date (end of that day, India time). Not-given homework is hidden on the lesson page.
+- **Tick boxes:** `[[check: a* | b | c*]]` is right only when exactly the starred choices are ticked.
+- **Graphs:** in `/sheet-maker` step 7 the graphs you boxed travel as pictures; the server saves each `![](data:image/...)` as a file (`/api/images/<id>`), so sheet text stays small. Up to 40 pictures of 4 MB per sheet.
+- **Save to lesson:** `/sheet-maker` step 7 pastes ChatGPT's interactive sheet and saves it straight to a course lesson.
+
+### Sheet maker step 7 (interactive sheets)
+
+The interactive prompt asks ChatGPT for two sheets (`=== Title Notes | notes | Course | Lesson ===` and `... Practice | practice ...`) using blanks that check reliably: `[[pick: ]]` for one right choice, `[[check: ]]` for intervals, zeros and "select all", `[[ans: ]]` only for numbers and algebra. **Check sheet** reports mistakes before saving (intervals in `[[ans: ]]`, a choice with no `*`, blanks inside table rows, graphs not boxed, class-board format pasted). **Save to lesson** saves every sheet through the bulk import (graphs become files), and **Download .md** gives the same text as a file for `/my-sheets`.
+
+### Paused on the live site (LEARN_SHEETS)
+
+Interactive lesson sheets are **off on the live site** and **on in staging**: `wrangler.jsonc` sets `LEARN_SHEETS = "on"` only in the staging env. When it is not "on": every sheet route answers "Interactive sheets are not switched on yet" (`sheets_off`), lessons are never locked, lesson pages show no sheet cards, and no sheet table is read, so migrations 0064 to 0066 are not needed on the live database until the feature is switched on.
+The pages follow the same switch through `GET /api/features` and `public/features.js`: the class board "+ Sheet" button and the admin "Sheet maker" card stay hidden, and `/sheet-maker`, `/my-sheets` and `/learn-sheet` show "Not available yet".
+**To switch it on later:** apply migrations 0064, 0065, 0066 to the live database, then add `"LEARN_SHEETS": "on"` to the top-level `vars` in `wrangler.jsonc` and deploy.

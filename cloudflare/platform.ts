@@ -97,10 +97,10 @@ async function startParentSession(env: Env, parentId: number): Promise<string> {
 }
 const publicUser = (u: User) => ({ id: u.id, username: u.username, displayName: u.display_name, role: u.role, mustChangePassword: u.must_change_password === 1 });
 
-export async function storeUpload(env: Env, file: File): Promise<{ key: string; name: string } | string> {
+export async function storeUpload(env: Env, file: File, extra: Record<string, string> = {}): Promise<{ key: string; name: string } | string> {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
-  const type = ALLOWED_UPLOAD_TYPES[ext];
-  if (!type) return "Only PDF, PNG, JPG and WEBP files are allowed.";
+  const type = ALLOWED_UPLOAD_TYPES[ext] || extra[ext];
+  if (!type) return extra.md ? "Only PDF, PNG, JPG, WEBP and .md sheet files are allowed." : "Only PDF, PNG, JPG and WEBP files are allowed.";
   if (file.size > MAX_UPLOAD_BYTES) return "File is too large (limit 25 MB).";
   if (file.size === 0) return "File is empty.";
   const key = `uploads/${crypto.randomUUID()}`;

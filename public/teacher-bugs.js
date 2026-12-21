@@ -37,3 +37,28 @@ async function viewBugs() {
   v.querySelectorAll("[data-bn]").forEach((s) => s.addEventListener("change", () => save(s.dataset.bn, { note: s.value })));
   $("#bug-add").addEventListener("click", () => { reportBug(); const d2 = document.getElementById("bugdlg"); d2.addEventListener("close", () => viewBugs(), { once: true }); });
 }
+
+// Admin → Live classes: every class from 15 minutes before it starts to 30 minutes after it ends — started or not,
+// teacher joined or not, each student joined or not. The admin only watches; nobody in the class sees it.
+let LIVE_T = 0;
+async function viewLive() {
+  clearTimeout(LIVE_T);
+  const v = $("#view"); if (!v.querySelector("#livebox")) v.innerHTML = '<h1>Live classes</h1><p class="muted">Classes from 15 minutes before the start to 30 minutes after the end. Refreshes every 30 seconds. You are not shown in the class.</p><div id="livebox"><p class="muted">Loading…</p></div>';
+  const box = $("#livebox");
+  let d; try { d = await api("/api/admin/live"); } catch (e) { box.innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  const now = Date.parse(d.now), t = (x) => new Date(x).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const ago = (x) => { const m = Math.round((now - Date.parse(x)) / 60000); return m <= 0 ? "just now" : m + " min ago"; };
+  const yes = (txt) => `<span class="chip ok">✓ ${txt}</span>`, no = (txt, bad) => `<span class="chip ${bad ? "bad" : "warn"}">✗ ${txt}</span>`;
+  box.innerHTML = d.classes.length ? d.classes.map((c) => {
+    const st = Date.parse(c.startAt), en = Date.parse(c.endAt), late = now > st + 5 * 60000;
+    const phase = now < st ? `<span class="chip">Starts in ${Math.ceil((st - now) / 60000)} min</span>` : now <= en ? `<span class="chip ok">● Live · ${Math.floor((now - st) / 60000)} min in</span>` : `<span class="chip">Ended ${t(c.endAt)}</span>`;
+    return `<div class="card" style="padding:.8rem 1rem"><div style="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap">
+      <b>${esc(c.title || "Class")}</b><span>${phase}</span></div>
+      <div class="muted" style="font-size:.85rem">${t(c.startAt)} – ${t(c.endAt)}</div>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem">
+        ${c.teacherAt ? yes(`Teacher ${esc(c.teacher)} joined ${ago(c.teacherAt)}`) : no(`Teacher ${esc(c.teacher)} not joined`, late)}
+        ${c.students.map((s) => s.at ? yes(`${esc(s.name)} joined ${ago(s.at)}`) : no(`${esc(s.name)} not joined`, late)).join("")}</div></div>`;
+  }).join("") : '<div class="card empty"><p class="muted">No classes right now.</p></div>';
+  const tick = () => { if (!document.getElementById("livebox")) return; if (document.visibilityState === "visible") viewLive(); else LIVE_T = setTimeout(tick, 30000); };
+  LIVE_T = setTimeout(tick, 30000); // no requests while the page is hidden or another tab is open
+}

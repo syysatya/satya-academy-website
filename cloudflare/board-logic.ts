@@ -12,15 +12,16 @@ export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 300, pages: 60
 // Host controls: chatOff / filesOff block every student; block.* blocks single students (by user id).
 // Blocking drawing keeps what students already drew; it only stops new ink.
 export interface Perms { chatOff?: boolean; filesOff?: boolean; block?: { draw: number[]; chat: number[]; files: number[] } }
-export interface BoardMeta extends Perms { paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number }
-export interface Tab { id: string; k: "board" | "pdf" | "slides" | "screen" | "graph"; title: string; pg: number; n: number; url?: string; key?: string }
+export interface BoardMeta extends Perms { curOff?: boolean; paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number }
+export interface Tab { id: string; k: "board" | "pdf" | "sheet" | "slides" | "screen" | "graph"; title: string; pg: number; n: number; url?: string; key?: string }
 export interface View { cx: number; ty: number; z: number }
 export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string; r?: number }
 export interface BoardTag { id: number; name: string; teacher: boolean; writable: boolean }
-export type Out = { to: "all" | "others" | "me"; msg: Record<string, unknown> };
+export type Out = { to: "all" | "others" | "me" | "teachers"; msg: Record<string, unknown> };
+export const PAGE_H = 1414; // board page height (satya-board.js default)
 export interface Result { out: Out[]; put?: Stroke[]; del?: string[]; meta?: boolean }
 
-export const newMeta = (): BoardMeta => ({ paper: "grid", pages: 1, locked: false, follow: false, view: null, seq: 0 });
+export const newMeta = (): BoardMeta => ({ paper: "grid", pages: 1, locked: false, follow: true, view: null, seq: 0 }); // Follow me starts on: students see the teacher's page
 const ID = /^[A-Za-z0-9_-]{6,40}$/;
 const num = (v: unknown, lo: number, hi: number) => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
 export const canDraw = (meta: BoardMeta, tag: BoardTag) => tag.writable && (tag.teacher || (!meta.locked && !meta.block?.draw.includes(tag.id)));
@@ -120,6 +121,30 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
       meta.graph = m.state;
       return { out: [{ to: "others", msg: { t: "graph", state: m.state, by: tag.id } }], meta: true };
     }
+    case "cur": { // live mouse/pen pointer: the teacher's goes to everyone, a student's only to the teacher; not kept
+      if (meta.curOff && !tag.teacher) return { out: [] };
+      if (m.x === null) return { out: [{ to: tag.teacher ? "others" : "teachers", msg: { t: "cur", by: tag.id, x: null } }] };
+      if (!Number.isInteger(m.pg) || (m.pg as number) < 0 || (m.pg as number) >= meta.pages || !num(m.x, -200, 1300) || !num(m.y, -200, PAGE_H + 200)) return { out: [] };
+      if (meta.curOff) return { out: [] };
+      return { out: [{ to: tag.teacher ? "others" : "teachers", msg: { t: "cur", by: tag.id, name: tag.name, teacher: tag.teacher, pg: m.pg, x: Math.round(m.x as number), y: Math.round(m.y as number) } }] };
+    }
+    case "space": { // insert space: everything on the page below y moves down by dy; if it no longer fits, it moves to a new page right after
+      const p = Number(m.pg), y = Number(m.y), dy = Number(m.dy);
+      if (!write || !Number.isInteger(p) || p < 0 || p >= meta.pages || !num(y, 0, PAGE_H) || !num(dy, 10, PAGE_H)) return { out: [] };
+      const fullPage = (st: Stroke) => st.k === "img" && Math.abs((st.f[4] ?? 0) - (st.f[1] ?? 0)) >= PAGE_H * 0.8; // a PDF page picture stays put
+      const ys = (st: Stroke) => { const a: number[] = []; for (let i = 1; i < st.f.length; i += 3) a.push(st.f[i]); return a; };
+      const below = [...strokes.values()].filter((st) => st.pg === p && !fullPage(st) && Math.min(...ys(st)) >= y);
+      const bottom = below.length ? Math.max(...below.map((st) => Math.max(...ys(st)))) : 0;
+      const ins = !!below.length && bottom + dy > PAGE_H && meta.pages < BOARD_LIMITS.pages; // a PDF page: always a blank page after it
+      const pdfPage = [...strokes.values()].some((st) => st.pg === p && fullPage(st));
+      const newPage = ins || (pdfPage && meta.pages < BOARD_LIMITS.pages);
+      const moved: Stroke[] = [];
+      if (newPage) { meta.pages++; for (const st of strokes.values()) if (st.pg > p) { st.pg++; moved.push(st); } shiftTabs(meta, p + 1, 1); }
+      const off = ins ? 30 - y : dy; // to the top of the new page, or just down
+      if (!pdfPage || ins) for (const st of below) { if (ins) st.pg = p + 1; for (let i = 1; i < st.f.length; i += 3) st.f[i] = Math.round((st.f[i] + off) * 10) / 10; if (!moved.includes(st)) moved.push(st); }
+      const ids = (!pdfPage || ins) ? below.map((st) => st.id) : [];
+      return { out: [{ to: "all", msg: { t: "space", pg: p, ins: newPage, ids, off, move: ins, pages: meta.pages, by: tag.id } }, ...(newPage ? tabsOut(meta) : [])], put: moved, meta: newPage };
+    }
     case "live": case "laser": {
       if (!write) return { out: [] };
       return { out: [{ to: "others", msg: { ...m, by: tag.id } }] }; // drawing in progress and the laser pointer: passed on, not kept
@@ -157,6 +182,9 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
     case "lock":
       meta.locked = !!m.on;
       return { out: [{ to: "all", msg: { t: "lock", on: meta.locked } }], meta: true };
+    case "cursors": // teacher: show live pointers (on by default)
+      meta.curOff = !m.on;
+      return { out: [{ to: "all", msg: { t: "cursors", on: !meta.curOff } }], meta: true };
     case "follow":
       meta.follow = !!m.on;
       if (!meta.follow) meta.view = null;
@@ -208,7 +236,7 @@ export function cleanTabs(raw: unknown[], pages: number): Tab[] {
   const out: Tab[] = [];
   for (const r of raw.slice(0, 30) as Record<string, unknown>[]) {
     if (!r || typeof r.id !== "string" || !/^[a-z0-9]{1,20}$/.test(r.id) || out.some((x) => x.id === r.id)) continue;
-    const k = r.k === "pdf" || r.k === "slides" || r.k === "screen" || r.k === "graph" ? r.k : "board";
+    const k = r.k === "pdf" || r.k === "sheet" || r.k === "slides" || r.k === "screen" || r.k === "graph" ? r.k : "board";
     const t: Tab = { id: r.id, k, title: typeof r.title === "string" ? r.title.trim().slice(0, 60) || "Tab" : "Tab",
       pg: num(r.pg, 0, Math.max(0, pages - 1)) ? Math.round(r.pg as number) : 0, n: num(r.n, 0, 500) ? Math.round(r.n as number) : 0 };
     if (k === "screen") { if (typeof r.key !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(r.key)) continue; t.key = r.key; }
@@ -239,8 +267,9 @@ function shiftTabs(meta: BoardMeta, at: number, d: number) {
   if (!meta.tabs) return;
   for (const t of meta.tabs) {
     if (t.k === "slides" || t.k === "screen" || t.k === "graph") continue;
+    if (d > 0 && (t.k === "pdf" || t.k === "sheet") && at > t.pg && at <= t.pg + t.n) { t.n++; continue; } // a page added inside a PDF stays in it
     if (d > 0 ? t.pg >= at : t.pg > at) t.pg = Math.max(0, t.pg + d);
-    else if (d < 0 && t.k === "pdf" && at >= t.pg && at < t.pg + t.n) t.n = Math.max(0, t.n - 1);
+    else if (d < 0 && (t.k === "pdf" || t.k === "sheet") && at >= t.pg && at < t.pg + t.n) t.n = Math.max(0, t.n - 1);
   }
 }
 const tabsOut = (meta: BoardMeta): Out[] => meta.tabs ? [{ to: "all", msg: { t: "tabs", tabs: meta.tabs, tab: meta.tab || meta.tabs[0].id, tp: meta.tp || 0 } }] : [];

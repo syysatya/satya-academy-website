@@ -10,6 +10,7 @@ import { handleClassPrep } from "./class-prep";
 import { handleChat } from "./chat";
 import { handleBugs } from "./bugs";
 import { handleWorksheets } from "./worksheets";
+import { handleLearnSheets, sheetsOn } from "./learn-sheets";
 import { handleSessionLinks } from "./session-links";
 import { autoNoShows } from "./attendance";
 import { classMirror } from "./class-mirror";
@@ -68,6 +69,7 @@ export interface Env {
   REALTIME_TURN_KEY_TOKEN?: string;  // optional secret: Realtime TURN key token
   CF_ACCOUNT_ID?: string;     // optional secret: Cloudflare account id (admin System health usage numbers)
   CF_API_TOKEN?: string;      // optional secret: token with "Account Analytics: Read" (health.ts)
+  LEARN_SHEETS?: string;      // "on" switches on interactive lesson sheets (learn-sheets.ts); staging only for now
   PARENT_EMAILS?: string;     // "on" sends confirmation emails to parents (needs Workers Paid)
 }
 const allowedOrigins = ["https://satyaacademy.org", "https://www.satyaacademy.org"];
@@ -105,6 +107,8 @@ export default {
     const viewAs=await handleViewAs(request,env);
     if(viewAs)return viewAs;
     if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,service:"satya-academy-worker"},200,origin,allowed);
+    // Site switches for the pages (public/features.js): interactive sheets are hidden unless LEARN_SHEETS is "on".
+    if(url.pathname==="/api/features"&&request.method==="GET")return json({sheets:sheetsOn(env)},200,origin,allowed);
     // Study rooms for Math Tools (start, join with a code, live connection). Before handlePlatform.
     const rooms=await handleRooms(request,env);
     if(rooms)return rooms;
@@ -146,6 +150,8 @@ export default {
     if(sl)return sl;
     const ws=await handleWorksheets(request,env);
     if(ws)return ws;
+    const lsh=await handleLearnSheets(request,env);
+    if(lsh)return lsh;
     const chat=await handleChat(request,env);
     if(chat)return chat;
     const classlog=await handleClassLog(request,env);

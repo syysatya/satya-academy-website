@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volumes of Revolution: Disk, Washer and Shell Methods | Satya Academy</title>
+<meta name="description" content="Free interactive volumes of revolution tool from Satya Academy. Watch a region turn about an axis and build a solid, see one disk, washer or shell, add more slices, and get the integral and the volume. For AP Calculus AB and BC Unit 8.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools/tools.css">
+<link rel="stylesheet" href="/tools/lib/satya-graph3d.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add("embed")
+function gtApply(){var t="";try{t=localStorage.getItem("sa-graph-theme")||""}catch(e){}var h=document.documentElement;h.classList.toggle("gt-light",t==="light");h.classList.toggle("gt-dark",t==="dark");if(window.vrDraw)vrDraw()}gtApply();addEventListener("storage",function(e){if(e.key==="sa-graph-theme")gtApply()});</script>
+<style>
+:root{color-scheme:light;--bg:#f3f6fb;--ink:#0c1d3a;--soft:#4a5d7a;--card:#fff;--line:#d3deee;--royal:#0f47a1;--slice:#e0751a;--axis:#c74440}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#06152b;--ink:#eaf1fb;--soft:#9db4d6;--card:#0a1d38;--line:#1d3a63;--royal:#7fb0ff;--slice:#ff9a4a;--axis:#ff7a75}}
+html.gt-light{color-scheme:light;--bg:#f3f6fb;--ink:#0c1d3a;--soft:#4a5d7a;--card:#fff;--line:#d3deee;--royal:#0f47a1;--slice:#e0751a;--axis:#c74440}
+html.gt-dark{color-scheme:dark;--bg:#06152b;--ink:#eaf1fb;--soft:#9db4d6;--card:#0a1d38;--line:#1d3a63;--royal:#7fb0ff;--slice:#ff9a4a;--axis:#ff7a75}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1300px;margin:0 auto;padding:clamp(14px,2vw,24px) max(4vw,16px) 20px}
+.head h1{font-family:"Bricolage Grotesque",Georgia,sans-serif;font-size:clamp(2rem,4.5vw,3rem);font-weight:800;line-height:1.1;letter-spacing:-.01em;margin:0}
+.head p{color:var(--soft);max-width:76ch;margin:8px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.setup{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:12px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--soft)}
+.fld input,.fld select{min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px/1.2 Figtree,system-ui,sans-serif}
+.fld input:focus-visible,.fld select:focus-visible,.seg button:focus-visible,.btn:focus-visible{outline:3px solid #e8531d;outline-offset:1px}
+.fld.curve input{width:min(260px,70vw)}
+.fld.num input{width:84px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:40px;padding:6px 14px;border:0;background:var(--bg);color:var(--ink);font:600 15px Figtree,system-ui,sans-serif;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--royal);color:#fff}
+.btn{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px/1.2 Figtree,system-ui,sans-serif;cursor:pointer}
+.btn:hover{border-color:#e8531d}
+.btn.primary{background:var(--royal);border-color:var(--royal);color:#fff}
+.err{color:#c62828;font-size:14.5px;margin:4px 0 0;min-height:1.2em}
+.warn{color:#a15c00;font-size:14.5px;margin:4px 0 0}
+@media(prefers-color-scheme:dark){.err{color:#ff8a80}.warn{color:#ffcc80}}
+.views{display:grid;grid-template-columns:minmax(260px,2fr) minmax(0,3fr);gap:12px}
+.pane{display:flex;flex-direction:column;gap:6px}
+.pane h2{font:700 16px/1.2 "Bricolage Grotesque",Georgia,sans-serif;margin:0;color:var(--soft)}
+#plane{width:100%;aspect-ratio:1/1;max-height:560px;border:1px solid var(--line);border-radius:16px;background:var(--card);display:block}
+#solid{height:clamp(380px,62vh,620px)}
+.play{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px}
+.play label{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.play input[type=range]{width:min(220px,60vw);accent-color:var(--royal)}
+.play .chk{font-weight:500}
+.play .chk input{width:18px;height:18px;accent-color:var(--royal)}
+.out{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,2fr);gap:12px;margin-top:12px}
+.tex{overflow-x:auto;font-size:17px}
+.tex .ln{margin:6px 0}
+.res{display:flex;flex-direction:column;gap:6px;font-size:16px}
+.big{font:800 26px/1.2 "Bricolage Grotesque",Georgia,sans-serif;color:var(--royal)}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--soft)}
+.key i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+@media(max-width:860px){.views,.out{grid-template-columns:minmax(0,1fr)}#plane{max-height:420px}}
+.sa-learn table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+.sa-learn td{padding:6px 8px;border-bottom:1px solid var(--sa-line);vertical-align:top}
+.sa-learn td:first-child{white-space:nowrap;font-weight:600}
+</style>
+</head>
+<body>
+<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
+<p class="sa-crumb"><a href="/tools/">Math Tools</a><span aria-hidden="true">›</span><a href="/tools/calculus/">Calculus</a><span aria-hidden="true">›</span>Volumes of Revolution</p>
+<main class="wrap">
+  <header class="head">
+    <h1>Volumes of Revolution</h1>
+    <p>Turn a flat region about an axis and watch the solid form. See one disk, washer or shell, add more slices until they fill the solid, and read the integral that adds them up.</p>
+  </header>
+
+  <section class="card" aria-label="Set up the problem">
+    <div class="setup">
+      <label class="fld">Example<select id="ex"><option value="">Choose an example…</option></select></label>
+      <div class="fld"><span id="mlab">Method</span><div class="seg" role="group" aria-labelledby="mlab">
+        <button type="button" data-m="disk" aria-pressed="true">Disk</button><button type="button" data-m="washer" aria-pressed="false">Washer</button><button type="button" data-m="shell" aria-pressed="false">Shell</button>
+      </div></div>
+      <label class="fld">Axis of rotation<select id="axis">
+        <option value="x">x-axis (y = 0)</option><option value="y">y-axis (x = 0)</option><option value="h">Horizontal line y = k</option><option value="v">Vertical line x = k</option>
+      </select></label>
+      <label class="fld num" id="kwrap" hidden><span id="klab">k</span><input id="k" value="1" inputmode="decimal"></label>
+    </div>
+    <div class="setup">
+      <label class="fld curve"><span id="flab">Curve</span><input id="f" spellcheck="false" autocomplete="off"></label>
+      <label class="fld curve" id="gwrap"><span id="glab">Second curve</span><input id="g" spellcheck="false" autocomplete="off"></label>
+      <label class="fld num"><span id="alab">a</span><input id="a" inputmode="decimal"></label>
+      <label class="fld num"><span id="blab">b</span><input id="b" inputmode="decimal"></label>
+    </div>
+    <p class="err" id="err" aria-live="polite"></p>
+    <p class="warn" id="warn" hidden></p>
+  </section>
+
+  <div class="play card" aria-label="Rotate and slice">
+    <button type="button" class="btn primary" id="go">▶ Rotate</button>
+    <label>Angle <input type="range" id="th" min="0" max="360" step="1" value="360"><span id="thv">360°</span></label>
+    <label class="chk"><input type="checkbox" id="showSolid" checked> Solid</label>
+    <label class="chk"><input type="checkbox" id="showOne" checked> <span id="oneLab">One disk</span></label>
+    <label class="chk"><input type="checkbox" id="showAll"> <span id="allLab">All slices</span></label>
+    <label>Slices <input type="range" id="n" min="1" max="50" step="1" value="8"><span id="nv">8</span></label>
+    <label><span id="poslab">Slice</span> <input type="range" id="pos" min="1" max="8" step="1" value="4"><span id="posv">4</span></label>
+  </div>
+
+  <div class="views" style="margin-top:12px">
+    <div class="pane"><h2>The region (flat)</h2><canvas id="plane" aria-label="The region in the plane, with the axis of rotation and the slice shown"></canvas></div>
+    <div class="pane"><h2>The solid (drag to turn it)</h2><div id="solid"></div></div>
+  </div>
+  <div class="key" style="margin-top:8px"><span><i style="background:#2d70b3"></i>Solid</span><span><i style="background:#0f47a1"></i>Region</span><span><i style="background:#e0751a"></i>The slice you picked</span><span><i style="background:#0f8b8d"></i>All slices</span><span><i style="background:#c74440"></i>Axis of rotation</span></div>
+
+  <div class="out">
+    <section class="card tex" aria-label="The integral"><div id="tex"></div></section>
+    <section class="card res" aria-label="The volume" aria-live="polite">
+      <div>Volume</div><div class="big" id="vol">–</div>
+      <div id="sum"></div>
+      <div id="one"></div>
+    </section>
+  </div>
+</main>
+
+<section class="sa-learn" aria-label="How to use and the math behind it">
+  <div>
+    <h2>How to use this tool</h2>
+    <ol>
+      <li>Pick an <b>example</b>, or choose a <b>method</b> and an <b>axis</b> and type your own curves and limits a and b.</li>
+      <li>Press <b>▶ Rotate</b> to watch the region turn about the axis, or drag the <b>Angle</b> slider yourself.</li>
+      <li><b>One disk</b> (or washer, or shell) shows a single slice. Move the <b>Slice</b> slider to choose which one. The flat picture shows the same slice as a thin rectangle.</li>
+      <li>Tick <b>All slices</b> and raise the number of <b>Slices</b>. The slices fill the solid, and their total gets closer to the exact volume.</li>
+      <li>Drag the solid to turn it, scroll or pinch to zoom, and use the buttons on the right to spin it or go full screen.</li>
+      <li>Type curves the way you would in the graphing calculator: <code>sqrt(x)</code>, <code>x^2</code>, <code>4 - x^2</code>, <code>sin(x)</code>, <code>e^(-x)</code>. When the method needs curves in y, type them as <code>x = y^2</code> or just <code>y^2</code>.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>The math behind it</h2>
+    <p>Turning a thin rectangle about an axis makes a thin solid. Add up all the thin solids and you get the volume.</p>
+    <table>
+      <tr><td>Disk</td><td>The rectangle touches the axis and is across it. It makes a coin of radius R and thickness dx: volume πR² dx. So V = π∫ [R(x)]² dx.</td></tr>
+      <tr><td>Washer</td><td>The rectangle is across the axis but has a gap. It makes a coin with a hole: π(R² − r²) dx. So V = π∫ ([R(x)]² − [r(x)]²) dx.</td></tr>
+      <tr><td>Shell</td><td>The rectangle is parallel to the axis. It makes a thin tube. Cut and unroll it and it is nearly a flat box: 2π(radius) × (height) × dx. So V = 2π∫ (radius)(height) dx.</td></tr>
+    </table>
+    <p>Disks and washers are sliced across the axis, so about a horizontal axis you integrate in x, and about a vertical axis in y. Shells run along the axis, so it is the other way round. The radius is always measured from the axis of rotation, so for an axis such as y = −1, R(x) = f(x) + 1.</p>
+  </div>
+</section>
+<section class="sa-related" id="sa-related" data-tool="volumes" hidden></section>
+<footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
+
+<script src="/tools/lib/satya-graph.js"></script>
+<script src="/tools/lib/satya-graph3d.js"></script>
+<script src="/tools/calculus/volumes-core.js"></script>
+<script>
+(function () {
+  "use strict";
+  var VC = window.VolumesCore, $ = function (id) { return document.getElementById(id); };
+  var C = { solid: "#2d70b3", region: "#0f47a1", slice: "#e0751a", all: "#0f8b8d", axis: "#c74440" };
+  var EXAMPLES = [
+    { name: "Disk: y = x² about the x-axis", method: "disk", axis: "x", f: "x^2", a: "0", b: "2" },
+    { name: "Disk: y = √x about the x-axis", method: "disk", axis: "x", f: "sqrt(x)", a: "0", b: "4" },
+    { name: "Disk: a sphere from y = √(4 − x²)", method: "disk", axis: "x", f: "sqrt(4 - x^2)", a: "-2", b: "2" },
+    { name: "Disk: x = y² about the y-axis", method: "disk", axis: "y", f: "y^2", a: "0", b: "2" },
+    { name: "Disk: y = 2 − x² about the line y = 1", method: "disk", axis: "h", k: "1", f: "2 - x^2", a: "-1", b: "1" },
+    { name: "Washer: between y = x and y = x² about the x-axis", method: "washer", axis: "x", f: "x", g: "x^2", a: "0", b: "1" },
+    { name: "Washer: the same region about y = −1", method: "washer", axis: "h", k: "-1", f: "x", g: "x^2", a: "0", b: "1" },
+    { name: "Washer: between x = √y and x = y about the y-axis", method: "washer", axis: "y", f: "sqrt(y)", g: "y", a: "0", b: "1" },
+    { name: "Washer: a doughnut (circle about the x-axis)", method: "washer", axis: "x", f: "3 + sqrt(1 - x^2)", g: "3 - sqrt(1 - x^2)", a: "-1", b: "1" },
+    { name: "Shell: y = x − x² about the y-axis", method: "shell", axis: "y", f: "x - x^2", g: "0", a: "0", b: "1" },
+    { name: "Shell: between y = 2x and y = x² about x = −1", method: "shell", axis: "v", k: "-1", f: "2x", g: "x^2", a: "0", b: "2" },
+    { name: "Shell: under y = √x about the x-axis (same solid as the second disk)", method: "shell", axis: "x", f: "4", g: "y^2", a: "0", b: "2" }
+  ];
+  var state = { method: "disk", theta: 360, playing: false }, P = null, box = null, raf = 0, last = 0;
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var g3 = SatyaGraph3D.create($("solid"), {
+    panel: false, settingsButton: false, expressions: [], axisNames: { x: "x", y: "z", z: "y" },
+    ariaLabel: "The solid of revolution in 3D. Drag to turn it, scroll or pinch to zoom.",
+    settings: { axes: true, box: false, grid: false },
+    overlay: function (ctx, project, cssVar) {
+      if (!P || !box) return;
+      var end = P.horizontal ? [box.xmax, 0, P.k] : [P.k, 0, box.zmax], s = project(end);
+      if (!s) return;
+      ctx.font = "600 13px Figtree, system-ui, sans-serif"; ctx.fillStyle = C.axis; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+      ctx.fillText("axis " + axisText(), s[0] - 6, s[1] - 6);
+    }
+  });
+
+  /* ---------- the form ---------- */
+  function axisText() { var a = $("axis").value, k = $("k").value.trim() || "0"; return a === "x" ? "y = 0" : a === "y" ? "x = 0" : a === "h" ? "y = " + k : "x = " + k; }
+  function syncLabels() {
+    var axis = $("axis").value, horiz = axis === "x" || axis === "h", v = VC.variable(state.method, horiz), o = v === "x" ? "y" : "x";
+    document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.m === state.method)); });
+    $("kwrap").hidden = !(axis === "h" || axis === "v"); $("klab").textContent = axis === "h" ? "k  (y = k)" : "k  (x = k)";
+    $("gwrap").hidden = state.method === "disk";
+    if (state.method === "shell") { $("flab").textContent = (horiz ? "Right curve  x = f(y)" : "Top curve  y = f(x)"); $("glab").textContent = horiz ? "Left curve  x = g(y)" : "Bottom curve  y = g(x)"; }
+    else if (state.method === "washer") { $("flab").textContent = "Outer curve  " + o + " = f(" + v + ")"; $("glab").textContent = "Inner curve  " + o + " = g(" + v + ")"; }
+    else $("flab").textContent = "Curve  " + o + " = f(" + v + ")";
+    $("alab").textContent = v + " from a"; $("blab").textContent = "to b";
+    $("f").placeholder = v === "x" ? "sqrt(x)" : "y^2"; $("g").placeholder = v === "x" ? "x^2" : "y";
+    var word = state.method === "shell" ? "shell" : state.method;
+    $("oneLab").textContent = "One " + word; $("allLab").textContent = "All " + word + "s"; $("poslab").textContent = word.charAt(0).toUpperCase() + word.slice(1);
+  }
+  function read() {
+    var spec = { method: state.method, axis: $("axis").value, k: $("k").value, f: $("f").value, g: $("g").value, a: $("a").value, b: $("b").value };
+    var p = VC.setup(spec);
+    $("err").textContent = p.error || "";
+    $("warn").hidden = !(p && p.warn); $("warn").textContent = (p && p.warn) || "";
+    if (p.error) return;
+    P = p; box = VC.bounds(P);
+    g3.setSettings(box);
+    writeMath();
+    build();
+  }
+  function load(ex, animate) {
+    state.method = ex.method; $("axis").value = ex.axis; $("k").value = ex.k || "1";
+    $("f").value = ex.f; $("g").value = ex.g || ""; $("a").value = ex.a; $("b").value = ex.b;
+    syncLabels(); g3.setCamera({ az: 0.95, el: 0.38, zoom: 1.05 }); read();
+    if (animate && !reduce) start(); else setTheta(360);
+  }
+
+  /* ---------- the maths text ---------- */
+  function tex(t, el, display) { if (window.katex) { try { katex.render(t, el, { displayMode: !!display, throwOnError: false }); return; } catch (e) {} } el.textContent = t; }
+  function writeMath() {
+    var T = VC.setupTex(P), box2 = $("tex"); box2.innerHTML = "";
+    var head = document.createElement("div"); head.className = "ln"; box2.appendChild(head);
+    head.textContent = "Rotating about " + T.axis.replace(/\\,/g, "") + ", " + (P.method === "shell" ? "shells" : P.method === "washer" ? "washers" : "disks") + " of thickness d" + P.v + ":";
+    T.lines.forEach(function (l) { var d = document.createElement("div"); d.className = "ln"; box2.appendChild(d); tex(l, d, true); });
+    var V = VC.volume(P), pf = VC.piForm(V);
+    tex("V " + (pf ? "= " + pf + " " : "") + "\\approx " + VC.fmt(V, 6), $("vol"));
+    updateNumbers();
+  }
+  function updateNumbers() {
+    if (!P) return;
+    var n = +$("n").value, V = VC.volume(P), S = VC.sliceSum(P, n), d = (P.b - P.a) / n, i = Math.min(+$("pos").value, n) - 1, t = P.a + (i + 0.5) * d, s = VC.slice(P, t);
+    var word = P.method === "shell" ? "shells" : P.method === "washer" ? "washers" : "disks";
+    $("sum").textContent = "Adding " + n + " " + (n === 1 ? word.slice(0, -1) : word) + ": " + VC.fmt(S, 6) + "  (off by " + VC.fmt(Math.abs(S - V), 3) + ")";
+    if (!s) { $("one").textContent = ""; return; }
+    var dv = "Δ" + P.v + " = " + VC.fmt(d, 4);
+    $("one").textContent = P.method === "shell"
+      ? "This shell at " + P.v + " = " + VC.fmt(t, 4) + ": radius " + VC.fmt(s.radius, 4) + ", height " + VC.fmt(s.height, 4) + ", " + dv + ", volume ≈ 2π·radius·height·Δ" + P.v + " = " + VC.fmt(VC.crossArea(P, t) * d, 4)
+      : "This " + (s.r > 1e-9 ? "washer" : "disk") + " at " + P.v + " = " + VC.fmt(t, 4) + ": R = " + VC.fmt(s.R, 4) + (s.r > 1e-9 ? ", r = " + VC.fmt(s.r, 4) : "") + ", " + dv + ", volume ≈ " + (s.r > 1e-9 ? "π(R² − r²)" : "πR²") + "·Δ" + P.v + " = " + VC.fmt(VC.crossArea(P, t) * d, 4);
+  }
+
+  /* ---------- the 3D picture ---------- */
+  var regionCache = null;
+  function build() {
+    if (!P) return;
+    var th = state.theta * Math.PI / 180, n = +$("n").value, d = (P.b - P.a) / n, i = Math.min(+$("pos").value, n) - 1;
+    var showSolid = $("showSolid").checked, showOne = $("showOne").checked, showAll = $("showAll").checked, slicesOn = showOne || showAll;
+    if (!regionCache || regionCache.P !== P) regionCache = { P: P, segs: VC.regionSegs(P, 110) };
+    var segs = regionCache.segs, list = [], span = box.xmax - box.xmin;
+    var ax = P.horizontal ? VC.axisRod(P, box.xmin, box.xmax, span * 0.004) : VC.axisRod(P, box.zmin, box.zmax, span * 0.004);
+    list.push({ geom: ax, color: C.axis });
+    if (showSolid && th > 0.001) list.push({ geom: VC.revolve(P, segs, th, { caps: false, ringLines: 12 }), color: C.solid, opacity: slicesOn ? 0.28 : 1, mesh: !slicesOn });
+    list.push({ geom: VC.cap(P, segs, 0), color: C.region });
+    if (th > 0.001 && th < 2 * Math.PI - 1e-6) list.push({ geom: VC.cap(P, segs, th), color: C.region });
+    if (showAll) list.push({ geom: VC.allSlices(P, n, Math.max(th, 0.02)), color: C.all, opacity: 0.9 });
+    if (showOne) { var ss = VC.sliceSegs(P, P.a + (i + 0.5) * d, d); if (ss) list.push({ geom: VC.revolve(P, ss, Math.max(th, 0.02), { around: 64 }), color: C.slice }); }
+    g3.setExtras(list);
+    drawPlane();
+  }
+
+  /* ---------- the flat picture ---------- */
+  var cv = $("plane"), view = null;
+  function nice(span) { var p = Math.pow(10, Math.floor(Math.log10(span))), m = span / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+  function cssv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function toXY(u, p) { return P.horizontal ? [u, P.k + p] : [P.k + p, u]; }
+  function drawPlane() {
+    if (!P) return;
+    var r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.max(1, r.width), H = Math.max(1, r.height);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    var x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+    // view: the region, the axis line and the origin, with equal scales
+    var segs = regionCache.segs, xs = [0], ys = [0];
+    segs.forEach(function (s) { s.forEach(function (q) { var p = toXY(q[0], q[1]); xs.push(p[0]); ys.push(p[1]); }); });
+    if (P.horizontal) ys.push(P.k); else xs.push(P.k);
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var span = Math.max(x1 - x0, y1 - y0, 1) * 1.3, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, sc = Math.min(W, H) / span;
+    var X = function (v) { return W / 2 + (v - cx) * sc; }, Y = function (v) { return H / 2 - (v - cy) * sc; };
+    var ink = cssv("--ink"), soft = cssv("--soft"), line = cssv("--line");
+    // grid and axes
+    var st = nice(span / 8), vx0 = cx - W / 2 / sc, vx1 = cx + W / 2 / sc, vy0 = cy - H / 2 / sc, vy1 = cy + H / 2 / sc;
+    x.lineWidth = 1; x.strokeStyle = line; x.beginPath();
+    for (var gx = Math.ceil(vx0 / st) * st; gx <= vx1; gx += st) { x.moveTo(X(gx), 0); x.lineTo(X(gx), H); }
+    for (var gy = Math.ceil(vy0 / st) * st; gy <= vy1; gy += st) { x.moveTo(0, Y(gy)); x.lineTo(W, Y(gy)); }
+    x.stroke();
+    x.strokeStyle = soft; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, Y(0)); x.lineTo(W, Y(0)); x.moveTo(X(0), 0); x.lineTo(X(0), H); x.stroke();
+    x.fillStyle = soft; x.font = "500 12px Figtree, system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "top";
+    for (gx = Math.ceil(vx0 / st) * st; gx <= vx1; gx += st) if (Math.abs(gx) > st / 1e6) x.fillText(String(+gx.toFixed(6)), X(gx), Y(0) + 3);
+    x.textAlign = "right"; x.textBaseline = "middle";
+    for (gy = Math.ceil(vy0 / st) * st; gy <= vy1; gy += st) if (Math.abs(gy) > st / 1e6) x.fillText(String(+gy.toFixed(6)), X(0) - 4, Y(gy));
+    x.font = "italic 700 15px Georgia, serif"; x.fillStyle = ink; x.textAlign = "right"; x.fillText("x", W - 6, Y(0) - 10); x.textAlign = "left"; x.fillText("y", X(0) + 6, 10);
+    // the region
+    x.fillStyle = "rgba(45,112,179,.28)"; x.beginPath();
+    segs.forEach(function (s, i) { var p = toXY(s[0][0], s[0][1]); if (i) x.lineTo(X(p[0]), Y(p[1])); else x.moveTo(X(p[0]), Y(p[1])); });
+    for (var j = segs.length - 1; j >= 0; j--) { var p2 = toXY(segs[j][1][0], segs[j][1][1]); x.lineTo(X(p2[0]), Y(p2[1])); }
+    x.closePath(); x.fill();
+    // the curves across the whole view
+    function curve(fn, col) {
+      x.strokeStyle = col; x.lineWidth = 2.5; x.beginPath(); var on = false, t0 = P.v === "x" ? vx0 : vy0, t1 = P.v === "x" ? vx1 : vy1;
+      for (var i = 0; i <= 400; i++) {
+        var t = t0 + (t1 - t0) * i / 400, w = fn(t); if (!isFinite(w) || Math.abs(w) > 1e6) { on = false; continue; }
+        var px = P.v === "x" ? X(t) : X(w), py = P.v === "x" ? Y(w) : Y(t);
+        if (on) x.lineTo(px, py); else x.moveTo(px, py); on = true;
+      }
+      x.stroke();
+    }
+    curve(P.F.f, "#2d70b3"); if (!P.G.isAxis) curve(P.G.f, "#388c46");
+    // the axis of rotation
+    x.strokeStyle = C.axis; x.lineWidth = 2; x.setLineDash([8, 6]); x.beginPath();
+    if (P.horizontal) { x.moveTo(0, Y(P.k)); x.lineTo(W, Y(P.k)); } else { x.moveTo(X(P.k), 0); x.lineTo(X(P.k), H); }
+    x.stroke(); x.setLineDash([]);
+    x.fillStyle = C.axis; x.font = "600 13px Figtree, system-ui, sans-serif"; x.textAlign = "left"; x.textBaseline = "bottom";
+    if (P.horizontal) x.fillText("axis " + axisText(), 8, Y(P.k) - 4); else { x.save(); x.translate(X(P.k) + 4, 10); x.textBaseline = "top"; x.fillText("axis " + axisText(), 0, 0); x.restore(); }
+    // slices as rectangles
+    var n = +$("n").value, d = (P.b - P.a) / n, pick = Math.min(+$("pos").value, n) - 1;
+    function rect(i, fill, stroke) {
+      var ss = VC.sliceSegs(P, P.a + (i + 0.5) * d, d); if (!ss) return null;
+      var A = toXY(ss[0][0][0], ss[0][0][1]), B = toXY(ss[1][1][0], ss[1][1][1]);
+      var l = Math.min(X(A[0]), X(B[0])), tp = Math.min(Y(A[1]), Y(B[1])), w = Math.abs(X(B[0]) - X(A[0])), h = Math.abs(Y(B[1]) - Y(A[1]));
+      if (fill) { x.fillStyle = fill; x.fillRect(l, tp, w, h); }
+      x.strokeStyle = stroke; x.lineWidth = 1.5; x.strokeRect(l, tp, w, h);
+      return ss;
+    }
+    if ($("showAll").checked) for (var i = 0; i < n; i++) rect(i, null, C.all);
+    if ($("showOne").checked) {
+      var ss = rect(pick, "rgba(224,117,26,.55)", C.slice);
+      if (ss) { // radius arrows from the axis
+        x.strokeStyle = C.slice; x.fillStyle = C.slice; x.lineWidth = 2; x.font = "italic 700 14px Georgia, serif"; x.textBaseline = "middle"; x.textAlign = "left";
+        var tm = P.a + (pick + 0.5) * d, sl = VC.slice(P, tm);
+        if (P.method === "shell") {
+          var um = (sl.lo + sl.hi) / 2, from = toXY(um, 0), to = toXY(um, tm - P.k); arrow(from, to, "radius");
+        } else {
+          var side = (P.F.f(tm) - P.k) + (P.G.f(tm) - P.k) >= 0 ? 1 : -1, u = tm + d * 0.9;
+          arrow(toXY(u, 0), toXY(u, side * sl.R), "R");
+          if (sl.r > 1e-9) arrow(toXY(tm - d * 0.9, 0), toXY(tm - d * 0.9, side * sl.r), "r");
+        }
+      }
+    }
+    function arrow(p0, p1, label) {
+      var ax0 = X(p0[0]), ay0 = Y(p0[1]), ax1 = X(p1[0]), ay1 = Y(p1[1]), an = Math.atan2(ay1 - ay0, ax1 - ax0);
+      if (Math.hypot(ax1 - ax0, ay1 - ay0) < 6) return;
+      x.beginPath(); x.moveTo(ax0, ay0); x.lineTo(ax1, ay1); x.stroke();
+      x.beginPath(); x.moveTo(ax1, ay1); x.lineTo(ax1 - 9 * Math.cos(an - 0.4), ay1 - 9 * Math.sin(an - 0.4)); x.lineTo(ax1 - 9 * Math.cos(an + 0.4), ay1 - 9 * Math.sin(an + 0.4)); x.closePath(); x.fill();
+      x.fillText(label, (ax0 + ax1) / 2 + 6, (ay0 + ay1) / 2 + (label === "radius" ? -10 : 0));
+    }
+  }
+  window.vrDraw = function () { drawPlane(); g3.redraw(); };
+  new ResizeObserver(function () { drawPlane(); }).observe(cv);
+
+  /* ---------- rotating ---------- */
+  function setTheta(v) { state.theta = Math.max(0, Math.min(360, v)); $("th").value = String(Math.round(state.theta)); $("thv").textContent = Math.round(state.theta) + "°"; build(); }
+  function start() { state.playing = true; $("go").textContent = "❚❚ Pause"; if (state.theta >= 360) state.theta = 0; last = 0; if (!raf) raf = requestAnimationFrame(tick); }
+  function stop() { state.playing = false; $("go").textContent = "▶ Rotate"; }
+  function tick(now) {
+    raf = 0; if (!state.playing) return;
+    var dt = last ? Math.min(now - last, 60) : 16; last = now;
+    setTheta(state.theta + dt * 0.09); // a full turn in about 4 seconds
+    if (state.theta >= 360) { stop(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  $("go").addEventListener("click", function () { if (state.playing) stop(); else start(); });
+  $("th").addEventListener("input", function () { stop(); setTheta(+$("th").value); });
+
+  /* ---------- controls ---------- */
+  function slicesChanged() {
+    var n = +$("n").value; $("nv").textContent = String(n);
+    $("pos").max = String(n); if (+$("pos").value > n) $("pos").value = String(n); $("posv").textContent = $("pos").value;
+    updateNumbers(); build();
+  }
+  $("n").addEventListener("input", function () { $("pos").value = String(Math.ceil(+$("n").value / 2)); slicesChanged(); });
+  $("pos").addEventListener("input", slicesChanged);
+  ["showSolid", "showOne", "showAll"].forEach(function (id) { $(id).addEventListener("change", build); });
+  var typing = 0;
+  ["f", "g", "a", "b", "k"].forEach(function (id) { $(id).addEventListener("input", function () { $("ex").value = ""; clearTimeout(typing); typing = setTimeout(read, 300); }); });
+  $("axis").addEventListener("change", function () { $("ex").value = ""; syncLabels(); read(); });
+  document.querySelectorAll(".seg button").forEach(function (btn) { btn.addEventListener("click", function () { state.method = btn.dataset.m; $("ex").value = ""; syncLabels(); read(); }); });
+  var sel = $("ex");
+  EXAMPLES.forEach(function (ex, i) { var o = document.createElement("option"); o.value = String(i); o.textContent = ex.name; sel.appendChild(o); });
+  sel.addEventListener("change", function () { var ex = EXAMPLES[+sel.value]; if (ex) load(ex, true); });
+
+  load(EXAMPLES[0], true); sel.value = "0";
+  if (!window.katex) addEventListener("load", function () { if (P) writeMath(); });
+})();
+</script>
+<script src="/tools.js" defer></script>
+<script src="/tools/lib/scratchpad.js" defer></script>
+</body>
+</html>
