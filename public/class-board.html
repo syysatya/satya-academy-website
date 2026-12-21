@@ -1772,7 +1772,7 @@ function timerSet(t, serverNow, live) {
   if (live && t && (!was || was.end !== t.end) && !t.paused) pop2("⏱ Timer started" + (t.label ? ": " + t.label : ""), "join");
   timerDraw(); clearInterval(TMR.iv); if (TMR.t) TMR.iv = setInterval(timerDraw, 250);
 }
-function fmtT(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function tmrFmt(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
 function timerDraw() {
   let w = $("#tmrw"); const T = !!(B.me && B.me.teacher);
   if (!TMR.t) { if (w) w.hidden = true; return; }
@@ -1782,7 +1782,7 @@ function timerDraw() {
     document.body.appendChild(w); }
   w.hidden = false; $("#tmrc").style.display = T ? "flex" : "none"; w.querySelector('[data-tm="pause"]').textContent = TMR.t.paused ? "▶" : "⏸";
   const left = TMR.t.paused != null ? TMR.t.paused : TMR.end - Date.now();
-  $("#tmrv").textContent = fmtT(left); $("#tmrl").textContent = (TMR.t.label || "Timer") + (TMR.t.paused != null ? " · paused" : "");
+  $("#tmrv").textContent = tmrFmt(left); $("#tmrl").textContent = (TMR.t.label || "Timer") + (TMR.t.paused != null ? " · paused" : "");
   const up = left <= 0 && TMR.t.paused == null; w.style.background = up ? "#c62828" : left <= 10000 && TMR.t.paused == null ? "#b4561a" : "#0d2748";
   if (up && !TMR.rang) { TMR.rang = TMR.t.end; $("#tmrl").textContent = "Time's up!"; pop2("⏰ Time's up" + (TMR.t.label ? ": " + TMR.t.label : ""), "warn"); try { beep(880); setTimeout(() => beep(880), 350); } catch (e) {} }
   if (!up) TMR.rang = 0;
