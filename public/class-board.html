@@ -51,6 +51,7 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .cb-menu button:hover{background:var(--surface2)}
 #stagewrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#111;position:relative}#stagewrap[hidden]{display:none}
 #stage{position:relative}#stage iframe,#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;border:0}
+#ytbox{position:absolute;inset:0;background:#000}#ytbox iframe{position:absolute;inset:0;width:100%;height:100%}#ytshield{position:absolute;inset:0}#ytbox.t #ytshield{display:none}
 #stage video{object-fit:contain;background:#000}#stage [hidden]{display:none}
 #ann{touch-action:none;cursor:crosshair}#ann.off{pointer-events:none;cursor:default}
 .ann-tools{position:absolute;z-index:31;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.3rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.35rem}
@@ -233,8 +234,12 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <button type="button" data-add="sheet">📝 Sheet <span class="muted">— an interactive lesson sheet (.md)</span></button>
     <button type="button" data-add="pdf">📄 PDF / PPT <span class="muted">— PPT: save as PDF first</span></button>
     <button type="button" data-add="slides">🟨 Google Slides link</button>
-    <button type="button" data-add="graph">📈 Graph <span class="muted">— the shared class graph</span></button></div>
-  <div id="board"></div><div id="stagewrap" hidden><div id="stage"><iframe id="slides" allowfullscreen title="Slides"></iframe><iframe id="graphframe" title="Class graph" hidden></iframe><video id="screenvid" autoplay playsinline muted></video><canvas id="ann"></canvas></div>
+    <button type="button" data-add="graph">📈 Graph <span class="muted">— the shared class graph</span></button>
+    <button type="button" data-add="yt">▶️ YouTube <span class="muted">— plays together for everyone</span></button>
+    <button type="button" data-add="doc">📃 Google Docs / Sheets <span class="muted">— shared link, everyone can type</span></button>
+    <button type="button" data-add="web">🌐 Embed website <span class="muted">— a web page inside the class</span></button>
+    <button type="button" data-add="cam">📷 Second camera <span class="muted">— a document camera or phone as content</span></button></div>
+  <div id="board"></div><div id="stagewrap" hidden><div id="stage"><iframe id="slides" allowfullscreen title="Slides"></iframe><iframe id="graphframe" title="Class graph" hidden></iframe><iframe id="webframe" title="Shared page" hidden allow="clipboard-read; clipboard-write; fullscreen"></iframe><div id="ytbox" hidden><div id="ytp"></div><div id="ytshield"></div></div><video id="screenvid" autoplay playsinline muted></video><canvas id="ann"></canvas></div>
     <div class="ann-tools" id="anntools"><button type="button" id="annpen" aria-pressed="true" title="Draw on top (off: use the slides/page underneath)">✏️</button>
       <button type="button" data-ac="#d62828" aria-pressed="true" style="color:#d62828" title="Red">●</button><button type="button" data-ac="#1f4fd1" style="color:#1f4fd1" title="Blue">●</button>
       <button type="button" data-ac="#1a8a3a" style="color:#1a8a3a" title="Green">●</button><button type="button" data-ac="#f5c400" style="color:#f5c400" title="Yellow">●</button>
@@ -1026,7 +1031,7 @@ function sendTabs(tabs, tab, tp) { if (!B.me || !B.me.teacher) return; sendMsg({
 function tabsAdd(t) { const id = "t" + Date.now().toString(36); sendTabs([...tabList(), { id, ...t }], id, 0); }
 function drawTabs(go) {
   const T = !!(B.me && B.me.teacher), cur = curTab();
-  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!T && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "sheet" ? "📝" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : "🖊️"} ${esc(t.title)}${T && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
+  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!T && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "sheet" ? "📝" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : t.k === "yt" ? "▶️" : t.k === "doc" ? "📃" : t.k === "web" ? "🌐" : t.k === "screen" ? "🖥️" : "🖊️"} ${esc(t.title)}${T && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
     + (T ? '<button class="ct" type="button" id="addtab" title="Add content">＋</button>' : "");
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = (e) => {
     const c = e.target.dataset.close;
@@ -1034,12 +1039,14 @@ function drawTabs(go) {
     if (T && b.dataset.tab !== TB.tab) sendTabs(tabList(), b.dataset.tab, TB.pages[b.dataset.tab] || 0); // back to the page it was on
   });
   if ($("#addtab")) $("#addtab").onclick = () => { $("#addmenu").hidden = !$("#addmenu").hidden; };
-  const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", stage = slides || scr || graph, n = tabLen(cur);
+  const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", yt = cur.k === "yt", web = cur.k === "doc" || cur.k === "web", stage = slides || scr || graph || yt || web, n = tabLen(cur);
   $("#stagewrap").hidden = !stage; $("#board").style.display = stage ? "none" : "";
-  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = false; // one drawing layer for every tab (the graph too)
+  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = yt || web; $("#anntools").style.display = yt || web ? "none" : ""; $("#ytbox").hidden = !yt; $("#webframe").hidden = !web; // one drawing layer for every tab (the graph too); YouTube, Docs and websites need clicks and typing, so no drawing layer there
   if (graph && !$("#graphframe").getAttribute("src")) $("#graphframe").src = `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   if (slides) { const src = cur.url + "/embed?start=false&loop=false&rm=minimal&slide=" + (TB.tp + 1); if ($("#slides").src !== src) $("#slides").src = src; }
   if (scr) showScreen(cur.key);
+  if (web && $("#webframe").getAttribute("src") !== cur.url) $("#webframe").src = cur.url;
+  if (yt) ytApply(cur); else if (YT.p) { try { YT.p.pauseVideo(); } catch (e) {} }
   annLayer(stage ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
   if (graph && ANN.on && window.TBX) TBX.pick("select"); // on the graph, start by using the graph itself
   if (stage) fitStage();
@@ -1061,6 +1068,10 @@ $("#addmenu").onclick = (e) => {
   if (k === "pdf") return $("#pdffile").click();
   if (k === "sheet") return pickSheet();
   if (k === "graph") return openGraphTab();
+  if (k === "yt") return addYouTube();
+  if (k === "doc") return addDoc();
+  if (k === "web") return addWeb();
+  if (k === "cam") return addCamera();
   if (k === "board") { const first = B.pagesN || 1, nb = tabList().filter((x) => x.k === "board").length + 1; sendMsg({ t: "page" }); return tabsAdd({ k: "board", title: "Board-" + nb, pg: first, n: 0 }); }
   const u = prompt("Paste the Google Slides link (Share → Anyone with the link can view):") || "", mt = u.match(/https:\/\/docs\.google\.com\/presentation\/d\/[A-Za-z0-9_-]{10,100}/);
   if (!mt) return u && toast("That is not a Google Slides link.", true);
@@ -1069,6 +1080,68 @@ $("#addmenu").onclick = (e) => {
 document.addEventListener("keydown", (e) => { if (!B.me || !B.me.teacher || $("#pnav").hidden || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === "PageDown") tabPage(1); else if (e.key === "PageUp") tabPage(-1); });
 
+
+// ---------- YouTube (the teacher plays, pauses and seeks; every student's player follows), Google Docs, websites, second camera ----------
+const YT = { p: null, vid: "", ready: false, q: null, hb: 0, lock: 0 };
+function ytId(u) { const m = String(u).trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/) || String(u).trim().match(/^([A-Za-z0-9_-]{11})$/); return m ? m[1] : ""; }
+function addYouTube() {
+  const id = ytId(prompt("Paste the YouTube link:") || ""); if (!id) return toast("That is not a YouTube link.", true);
+  tabsAdd({ k: "yt", title: (prompt("Tab name:", "YouTube") || "YouTube").slice(0, 40), pg: 0, n: 0, vid: id, play: false, at: 0 });
+}
+function addDoc() {
+  const u = (prompt("Paste the Google Docs / Sheets / Forms link (Share → Anyone with the link can edit):") || "").trim().replace(/[?#].*$/, ""), m = u.match(/^https:\/\/docs\.google\.com\/(document|spreadsheets|presentation|forms)\/d\/[A-Za-z0-9_-]{10,100}/);
+  if (!m) return u && toast("That is not a Google Docs, Sheets or Forms link.", true);
+  tabsAdd({ k: "doc", title: (prompt("Tab name:", m[1] === "spreadsheets" ? "Sheet" : "Doc") || "Doc").slice(0, 40), pg: 0, n: 0, url: m[0] + "/edit?rm=minimal&embedded=true" });
+}
+function addWeb() {
+  let u = (prompt("Paste the web page link (https). Some sites do not allow being shown inside another page; then you will see a blank box:") || "").trim(); if (!u) return;
+  if (!/^https:\/\//i.test(u)) u = "https://" + u.replace(/^http:\/\//i, "");
+  if (!/^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(:\d{2,5})?(\/[^\s"'<>\\]{0,300})?$/.test(u) || u.includes("@")) return toast("That is not a valid https link.", true);
+  tabsAdd({ k: "web", title: (prompt("Tab name:", "Web page") || "Web page").slice(0, 40), pg: 0, n: 0, url: u });
+}
+function ytLoad(cb) { if (window.YT && window.YT.Player) return cb(); (YT.q = YT.q || []).push(cb); if (YT.loading) return; YT.loading = true;
+  window.onYouTubeIframeAPIReady = () => { (YT.q || []).splice(0).forEach((f) => f()); }; const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.onerror = () => { YT.loading = false; toast("YouTube could not load. Check the internet.", true); }; document.head.appendChild(sc); }
+function ytApply(cur) {
+  const T = !!(B.me && B.me.teacher); $("#ytbox").classList.toggle("t", T);
+  ytLoad(() => {
+    const c = curTab(); if (c.k !== "yt") return;
+    if (!YT.p) {
+      YT.p = new window.YT.Player("ytp", { videoId: c.vid, width: "100%", height: "100%", playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: B.me && B.me.teacher ? 1 : 0, disablekb: B.me && B.me.teacher ? 0 : 1, origin: location.origin },
+        events: { onReady: () => { YT.ready = true; YT.vid = c.vid; ytSync(curTab()); }, onStateChange: ytState } });
+    } else if (YT.ready) { if (YT.vid !== c.vid) { YT.vid = c.vid; YT.p.cueVideoById(c.vid, c.at || 0); } ytSync(c); }
+  });
+}
+// A student's player follows the teacher's play / pause / position (the tab carries them). Browsers may block sound autoplay until the student taps once.
+function ytSync(c) {
+  if (!YT.ready || !c || c.k !== "yt" || (B.me && B.me.teacher)) return;
+  try {
+    const now = YT.p.getCurrentTime() || 0, st = YT.p.getPlayerState();
+    if (Math.abs(now - (c.at || 0)) > 2.5) YT.p.seekTo(c.at || 0, true);
+    if (c.play && st !== 1) { YT.p.playVideo(); setTimeout(() => { if (YT.p.getPlayerState() !== 1) toast("Tap the video once to start the sound.", false); }, 1500); }
+    if (!c.play && st === 1) YT.p.pauseVideo();
+  } catch (e) {}
+}
+function ytState(e) {
+  if (!B.me || !B.me.teacher || Date.now() < YT.lock) return;
+  const s = e.data; if (s !== 1 && s !== 2) return; ytPush(s === 1);
+  clearInterval(YT.hb); if (s === 1) YT.hb = setInterval(() => ytPush(true), 12000); // keeps late joiners and drifting students in step
+}
+function ytPush(play) {
+  const c = curTab(); if (c.k !== "yt" || !YT.ready) return;
+  let at = 0; try { at = Math.round(YT.p.getCurrentTime() * 10) / 10; } catch (e) {}
+  YT.lock = Date.now() + 300; sendTabs(tabList().map((t) => t.id === c.id ? { ...t, play, at } : t), c.id, 0);
+}
+// Second camera: a document camera / phone camera shared like a screen, so it uses the same video path as a screen share.
+async function addCamera() {
+  if (!AV.on) return toast("Join video first, then add a second camera.", true);
+  if (AV.sharing || AV.screen) return toast("Stop the current screen share first.", true);
+  let cams = []; try { (await navigator.mediaDevices.getUserMedia({ video: true })).getTracks().forEach((t) => t.stop()); cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput"); } catch (e) { return toast("Camera permission is needed.", true); }
+  if (!cams.length) return toast("No camera found.", true);
+  let pick = cams[0];
+  if (cams.length > 1) { const n = parseInt(prompt("Which camera?\n" + cams.map((d, i) => `${i + 1}. ${d.label || "Camera " + (i + 1)}`).join("\n"), cams.length > 1 ? "2" : "1"), 10); if (!(n >= 1 && n <= cams.length)) return; pick = cams[n - 1]; }
+  shareStart(async () => { const ms = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: pick.deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 15, max: 20 } }, audio: false }); return ms; }, "Second camera");
+}
+
 // ---------- Screen share (pushed through the class video session) ----------
 function showScreen(key) {
   const v = $("#screenvid"), src = key === AV.key && AV.screen ? new MediaStream([AV.screen.track]) : (AV.peers.get(key) || {}).screen || null;
@@ -1076,14 +1149,14 @@ function showScreen(key) {
   v.srcObject = src; if (src) v.play().catch(() => {});
   scrWatch(key);
 }
-async function shareStart() {
+async function shareStart(source, label) {
   if (!AV.on) return toast("Join video first, then share your screen.", true);
   if (AV.sharing) return; AV.sharing = true;
   const btn = $("#avscreen"); btn.setAttribute("aria-busy", "true"); btn.style.opacity = ".6";
   const done = () => { AV.sharing = false; btn.removeAttribute("aria-busy"); btn.style.opacity = ""; };
   let track, sound;
   // At most Full HD: a 4K screen's first frame took many seconds to arrive and showed black meanwhile.
-  try { const ds = await navigator.mediaDevices.getDisplayMedia({ video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 15, max: 20 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: "include" });
+  try { const ds = source ? await source() : await navigator.mediaDevices.getDisplayMedia({ video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 15, max: 20 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: "include" });
     track = ds.getVideoTracks()[0]; sound = ds.getAudioTracks()[0] || null; } catch (e) { done(); return; } // sound: only if "Share audio" was ticked in the browser's picker
   track.contentHint = "detail";
   toast("Starting screen share…");
@@ -1101,7 +1174,7 @@ async function shareStart() {
       AV.screen = { track, tr, sound, ta }; track.onended = shareStop;
       toast(sound ? "Sharing screen with sound." : "You are sharing your screen.");
       $("#avscreen").setAttribute("aria-pressed", "true"); avAnnounce();
-      if (B.me.teacher) screenTab(AV.key, "My screen", true);
+      if (B.me.teacher) screenTab(AV.key, label || "My screen", true);
     } catch (e) { track.stop(); if (sound) sound.stop(); toast("Could not share the screen. Please try again.", true); }
   });
   done();
@@ -1153,7 +1226,7 @@ const ANN = { layer: "", list: [], color: "#d62828", on: true, cur: null };
 function fitStage() {
   const w = $("#stagewrap"), cur = curTab(), v = $("#screenvid");
   const W = w.clientWidth - 8, H = w.clientHeight - 8;
-  const ar = cur.k === "graph" ? W / Math.max(H, 1) : cur.k === "screen" && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9; // the graph fills the whole space
+  const ar = cur.k === "graph" || cur.k === "doc" || cur.k === "web" ? W / Math.max(H, 1) : cur.k === "screen" && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9; // the graph fills the whole space
   const width = Math.min(W, H * ar), st = $("#stage");
   st.style.width = width + "px"; st.style.height = width / ar + "px";
   const c = $("#ann"), dpr = window.devicePixelRatio || 1; c.width = Math.round(width * dpr); c.height = Math.round(width / ar * dpr); annDraw();
