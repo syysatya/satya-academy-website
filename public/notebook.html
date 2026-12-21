@@ -25,6 +25,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .pg:hover{background:#123057}.pg.on{background:#17386a;border-color:#2f6fd6}
 .pg .t{font-size:13px;font-weight:600;line-height:1.3}.pg .d{font-size:11px;color:#9db4d6}
 .tag{font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:999px;background:#12372a;color:#6ad39a}
+.tag.PDF{background:#17386a;color:#a9c9ff}.tabs{display:flex;gap:4px;padding:8px 18px 0}.tabs[hidden],.hw[hidden],.head[hidden]{display:none}.tabs button{border:1px solid #1d3a63;border-bottom:0;background:#0a1e3a;border-radius:8px 8px 0 0;padding:6px 12px;font-size:12px}.tabs button.on{background:#17386a;border-color:#2f6fd6}
 .tag.TEST{background:#3d1a18;color:#ff8f86}.tag.PTM,.tag.HOMEWORK,.tag.DOUBTS{background:#3b2d12;color:#f1b663}
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid #1d3a63}
 .head h1{font-size:18px;margin:0}.head .m{font-size:12px;color:#9db4d6;margin-top:2px}
@@ -52,16 +53,18 @@ body.embed .nb-top a.back{display:none}
     <div class="head" id="head" hidden><div style="flex:1;min-width:220px"><h1 id="ptitle"></h1><div class="m" id="pmeta"></div></div>
       <span id="vo" class="vo" hidden>View only</span>
       <button type="button" class="btn pri" id="openb" hidden>Open on the board</button>
-      <button type="button" class="btn" id="pdfb">Download PDF</button></div>
+      <button type="button" class="btn" id="pdfb">Download PDF</button><button type="button" class="btn" id="delb" hidden title="Remove this PDF from the notebook">Delete</button></div>
+    <div class="tabs" id="tabs" hidden><button type="button" data-v="board">Board</button><button type="button" data-v="notes">Class notes PDF</button></div>
     <div class="hw" id="hw" hidden></div>
     <div class="view" id="view"><div class="empty" id="ve">Pick a page to see that class's board.</div></div>
   </div>
 </div>
+<input type="file" id="upf" accept="application/pdf,.pdf" multiple hidden>
 <script src="/app.js"></script>
 <script>
 const P = new URLSearchParams(location.search); // $ comes from app.js
 if (P.get("embed") === "1") document.body.classList.add("embed");
-const NB = { d: null, sec: "", pg: 0, student: Number(P.get("student")) || 0 };
+const NB = { v: "board", d: null, sec: "", pg: 0, student: Number(P.get("student")) || 0 };
 const COLORS = ["#2f8cff", "#e8318a", "#a35cff", "#21b573", "#f39c32", "#18b7c9"];
 const fmtD = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 async function load() {
@@ -69,6 +72,7 @@ async function load() {
   try { NB.d = await api("/api/notebook" + q); }
   catch (e) { if (e.status === 401) { location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search); return; } $("#c1").innerHTML = `<p class="lab">${esc(e.message)}</p>`; return; }
   if (NB.d.student) NB.student = NB.d.student.id;
+  if (NB.d.staff && NB.d.student && !NB.d.sections.some((x) => x.key === "none")) NB.d.sections.push({ key: "none", course: "", unit: "Unsorted", no: 0, pages: [] }); // somewhere to add PDFs
   const first = NB.d.sections.find((s) => s.pages.length); NB.sec = first ? first.key : (NB.d.sections[0] || {}).key || ""; NB.pg = 0;
   draw(); pickPage();
 }
@@ -89,7 +93,7 @@ function draw() {
   } else if (staff) h += '<p style="font-size:12px;color:#9db4d6;padding:6px 8px">Pick a student.</p>';
   $("#c1").innerHTML = h;
   const sec = d.sections.find((s) => s.key === NB.sec);
-  $("#c2").innerHTML = sec ? `<div style="padding:0 4px 8px"><strong style="font-size:13px">${sec.no ? "Unit " + sec.no + " · " : ""}${esc(sec.unit)}</strong>${sec.course ? `<div style="font-size:11px;color:#9db4d6">${esc(sec.course)}</div>` : ""}</div>`
+  $("#c2").innerHTML = sec ? `<div style="padding:0 4px 8px;display:flex;align-items:flex-start;gap:8px"><div style="flex:1"><strong style="font-size:13px">${sec.no ? "Unit " + sec.no + " · " : ""}${esc(sec.unit)}</strong>${sec.course ? `<div style="font-size:11px;color:#9db4d6">${esc(sec.course)}</div>` : ""}</div>${staff ? '<button type="button" class="btn" id="addpdf" style="min-height:32px;padding:5px 10px;font-size:12px;border-color:#2f6fd6;background:#123057" title="Add old notes (e.g. exported from OneNote as PDF) to this unit">+ Add PDF</button>' : ""}</div>`
     + (sec.pages.length ? sec.pages.map((p, i) => `<button type="button" class="pg${i === NB.pg ? " on" : ""}" data-pg="${i}"><span style="display:flex;align-items:center;gap:6px"><span class="tag ${p.tag}">${p.tag}</span><span class="d">${esc(fmtD(p.date))}${p.logged ? "" : " · log pending"}</span></span><span class="t">${esc(p.title)}</span></button>`).join("")
       : '<p style="font-size:12px;color:#9db4d6;padding:8px 6px">No classes on this unit yet. Its pages appear here after each class.</p>') : "";
 }
@@ -100,9 +104,13 @@ function pickPage() {
   if (!p) { $("#view").innerHTML = `<div class="empty">${NB.d && NB.d.student ? "No page here yet." : "Pick a student."}</div>`; return; }
   $("#ptitle").textContent = p.title; $("#pmeta").textContent = (NB.d.student ? NB.d.student.name + " · " : "") + fmtD(p.date);
   $("#hw").textContent = p.homework ? "Homework: " + p.homework : "";
-  $("#openb").hidden = !staff; $("#vo").hidden = !!staff;
-  const src = `/class-board?c=${p.id}${p.s ? "&s=" + p.s : ""}&embed=1`;
-  $("#view").innerHTML = `<iframe src="${src}" title="Class board, ${esc(p.title)}"></iframe>`;
+  const both = !p.file && p.board && p.notes; $("#tabs").hidden = !both;
+  const v = p.file ? "file" : !p.board ? "notes" : !p.notes ? "board" : NB.v;
+  document.querySelectorAll("#tabs [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  $("#openb").hidden = !staff || v !== "board"; $("#vo").hidden = !!staff; $("#delb").hidden = !(staff && p.file);
+  NB.cur = v === "file" ? "/api/notebook/file/" + p.file : v === "notes" ? `/api/classlog/${p.id}/notes` : "";
+  const src = NB.cur || `/class-board?c=${p.id}${p.s ? "&s=" + p.s : ""}&embed=1`;
+  $("#view").innerHTML = `<iframe src="${src}" title="${esc(p.title)}"></iframe>`;
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-stu],[data-sec],[data-pg]"); if (!b) return;
@@ -111,7 +119,21 @@ document.addEventListener("click", (e) => {
   draw(); pickPage();
 });
 $("#openb").onclick = () => { const p = curPage(); if (p) window.open(`/class-board?c=${p.id}${p.s ? "&s=" + p.s : ""}`, "_blank", "noopener"); };
-$("#pdfb").onclick = () => { const f = $("#view iframe"); try { f.contentWindow.downloadNotes(); } catch (e) { alert("Wait for the page to finish loading, then try again."); } };
+$("#tabs").onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) { NB.v = b.dataset.v; pickPage(); } };
+$("#delb").onclick = async () => { const p = curPage(); if (!p || !p.file || !confirm("Remove \"" + p.title + "\" from this notebook?")) return;
+  try { await api("/api/notebook/file/" + p.file + "/delete", { json: {} }); load(); } catch (e) { alert(e.message); } };
+document.addEventListener("click", (e) => { if (e.target.id === "addpdf") $("#upf").click(); });
+$("#upf").onchange = async () => {
+  const files = [...$("#upf").files]; $("#upf").value = ""; if (!files.length) return;
+  const unit = NB.sec && NB.sec[0] === "u" ? NB.sec.slice(1) : "0", btn = $("#addpdf");
+  for (let i = 0; i < files.length; i++) {
+    if (btn) btn.textContent = `Uploading ${i + 1}/${files.length}…`;
+    const f = new FormData(); f.append("student", NB.student); f.append("unit", unit); f.append("file", files[i]);
+    try { await api("/api/notebook/upload", { form: f }); } catch (e) { alert(files[i].name + ": " + e.message); }
+  }
+  const keep = NB.sec; await load(); NB.sec = keep; NB.pg = 0; draw(); pickPage();
+};
+$("#pdfb").onclick = () => { if (NB.cur) { window.open(NB.cur, "_blank", "noopener"); return; } const f = $("#view iframe"); try { f.contentWindow.downloadNotes(); } catch (e) { alert("Wait for the page to finish loading, then try again."); } };
 load();
 </script>
 </body>
