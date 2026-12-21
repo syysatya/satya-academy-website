@@ -93,7 +93,8 @@
         if (sv.Y) sv.Y.forEach(function (y, i) { if (S.Y[i]) { S.Y[i].t = y.t || []; S.Y[i].on = y.on !== false; } });
         if (sv.P) sv.P.forEach(function (q, i) { if (S.P[i]) { S.P[i].on = q.on !== false; S.P[i].x.t = q.x || []; S.P[i].y.t = q.y || []; } });
         if (sv.R) sv.R.forEach(function (q, i) { if (S.R[i]) { S.R[i].t = q.t || []; S.R[i].on = q.on !== false; } });
-        Object.assign(S.win, sv.win || {}); Object.assign(S.fmt, sv.fmt || {}); Object.assign(S.tbl, sv.tbl || {}); S.zsto = sv.zsto || null;
+        Object.assign(S.win, sv.win || {});
+        if (S.mode.angle === "deg" && !(sv.win && sv.win.Tmax != null)) { S.win.Tmin = S.win["θmin"] = 0; S.win.Tmax = S.win["θmax"] = 360; S.win.Tstep = S.win["θstep"] = 7.5; } // saved before T/θ windows existed: start them in degrees Object.assign(S.fmt, sv.fmt || {}); Object.assign(S.tbl, sv.tbl || {}); S.zsto = sv.zsto || null;
         if (sv.lists) Object.keys(S.lists).forEach(function (k) { if (Array.isArray(sv.lists[k])) S.lists[k] = sv.lists[k]; });
         if (sv.mats) S.mats = sv.mats;
         if (sv.plots) sv.plots.forEach(function (pl, i) { if (S.plots[i]) Object.assign(S.plots[i], pl); }); }
