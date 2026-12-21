@@ -1,5 +1,6 @@
 import { handleReports } from "./reports";
 import { classAiQueue, handleClassAi } from "./class-ai";
+import { handleInkMath } from "./ink-math";
 import { handleOffers } from "./offers";
 import { handleParentPortal } from "./parent-portal";
 import { handleReport } from "./student-profile";
@@ -186,6 +187,9 @@ export default {
     const reviews=await handleReviews(request,env);
     if(reviews)return reviews;
     // Admin → Class AI: recordings' AI analyses, transcripts, possible violations.
+    // Class board: handwriting -> LaTeX (Workers AI vision).
+    const inkMath=await handleInkMath(request,env);
+    if(inkMath)return inkMath;
     const classAi=await handleClassAi(request,env);
     if(classAi)return classAi;
     const reports=await handleReports(request,env);

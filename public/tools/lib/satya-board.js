@@ -243,8 +243,8 @@
     function bbox(st) {
       var a = st.pts[0], b = st.pts[st.pts.length - 1];
       if (st.k === "text") {
-        var fs = textSize(st.s), lines = String(st.t || "").split("\n"), wmax = 0;
-        lines.forEach(function (l) { wmax = Math.max(wmax, l.length * fs * 0.55); });
+        var fs = textSize(st.s), lines = textLines(st), wmax = 0;
+        lines.forEach(function (l) { wmax = Math.max(wmax, MEAS.measureText(l).width); });
         return [a[0], a[1], a[0] + wmax, a[1] + lines.length * fs * 1.25];
       }
       if (st.k === "poly") { var xs = st.pts.map(function (q) { return q[0]; }), ys = st.pts.map(function (q) { return q[1]; }); return [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)]; }
@@ -296,7 +296,7 @@
       }
       if (st.k === "text") {
         var fs = textSize(st.s); c.fillStyle = st.c; c.font = "500 " + fs + "px Figtree, system-ui, sans-serif"; c.textBaseline = "top";
-        String(st.t || "").split("\n").forEach(function (line, i) {
+        textLines(st).forEach(function (line, i) {
           var x = st.pts[0][0], y = st.pts[0][1] + i * fs * 1.25, img = /\$[^$]+\$/.test(line) ? mathImage(line, st.c) : null;
           if (img && img.ok) c.drawImage(img.el, x, y, img.w * fs, img.h * fs); else c.fillText(line, x, y); // LaTeX between $…$ (plain text until it is ready)
         });
@@ -304,6 +304,26 @@
       }
       if (st.k === "hl") { c.save(); c.globalAlpha = 0.32; c.fillStyle = st.c; c.fill(p); c.restore(); return; }
       c.fillStyle = st.c; c.fill(p);
+    }
+    // ---------- text wrapping: a second point on a text stroke is its right edge (wrap width) ----------
+    var MEAS = document.createElement("canvas").getContext("2d");
+    function textW(st) { return st.pts.length > 1 ? st.pts[1][0] - st.pts[0][0] : 0; }
+    function textLines(st) {
+      var fs = textSize(st.s), w = textW(st), key = st.t + "|" + w + "|" + fs;
+      MEAS.font = "500 " + fs + "px Figtree, system-ui, sans-serif";
+      if (st._wk === key) return st._wl;
+      var out = [];
+      String(st.t || "").split("\n").forEach(function (para) {
+        if (!(w > 20)) { out.push(para); return; }
+        var toks = [], cur = null; // keep $…$ maths in one piece
+        para.split(" ").forEach(function (t) { var odd = (t.match(/\$/g) || []).length % 2;
+          if (cur != null) { cur += " " + t; if (odd) { toks.push(cur); cur = null; } } else if (odd) cur = t; else toks.push(t); });
+        if (cur != null) toks.push(cur);
+        var line = "";
+        toks.forEach(function (t) { var tryL = line ? line + " " + t : t; if (line && MEAS.measureText(tryL).width > w) { out.push(line); line = t; } else line = tryL; });
+        out.push(line);
+      });
+      st._wk = key; st._wl = out; return out;
     }
     // ---------- LaTeX in text: $…$ parts are drawn with MathJax (SVG), loaded only when a board first needs it ----------
     var MATH = {}, mjLoading = false;
@@ -632,7 +652,7 @@
       if (tool === "eraser") { erasing = { p: p, strokes: [], at: at }; eraseAt(b.x, ly, p); return true; }
       if (tool === "gap") { gapDrag = { p: p, y: Math.max(0, ly), sy: at.y, dy: 0 }; request(); return true; }
       if (tool === "laser") { laserAt(p, b.x, ly); live = { laser: true, p: p, id: e.pointerId }; return true; }
-      if (tool === "text") { openText(p, b.x, ly); return false; }
+      if (tool === "text") { var ht = hitItem(p, b.x, ly); openText(p, b.x, ly, ht && ht.k === "text" ? ht : null); return false; }
       var pr = e.pointerType === "pen" && e.pressure > 0 && e.pressure !== 0.5;
       var k = tool === "hl" ? "hl" : SHAPES[tool] ? tool : "pen";
       var st = { id: newId(), by: opts.me, k: k, c: color, s: strokeSize(k === "hl" ? "hl" : k === "pen" ? "pen" : "line", sizeIx), pr: pr || e.pointerType === "pen", pts: [[r1(b.x), r1(ly), e.pointerType === "pen" ? e.pressure || 0.5 : 0.5]], _live: true, _n: ++counter };
@@ -726,6 +746,10 @@
       request();
     }
 
+    cv.addEventListener("dblclick", function (e) { // double-click a text to edit it
+      if (readOnly || !LIVE) return; var at = pos(e), b = toBoard(at.x, at.y), p = pageAt(b.y); if (p < 0) return;
+      var ht = hitItem(p, b.x, b.y - pageTop(p)); if (ht && ht.k === "text") { e.preventDefault(); sel = null; openText(p, 0, 0, ht); }
+    });
     cv.addEventListener("pointerdown", function (e) {
       root.focus({ preventScroll: true });
       var at = pos(e);
@@ -809,7 +833,7 @@
       if (k === "escape" && sel) { sel = null; request(); return; }
       if (mod || e.altKey) return;
       if (k === " ") { spaceDown = true; stage.classList.add("sb-panning"); e.preventDefault(); return; }
-      var map = LIVE ? { p: "pen", h: "hl", e: "eraser", l: "line", a: "arrow", r: "rect", o: "ellipse", t: "text", x: "laser", s: "select", q: "lasso" } : { p: "pen", h: "hl", e: "eraser", l: "line", s: "select", q: "lasso" };
+      var map = LIVE ? { v: "select", p: "pen", h: "hl", e: "eraser", l: "line", a: "arrow", r: "rect", o: "ellipse", t: "text", x: "laser", s: "select", q: "lasso" } : { v: "select", p: "pen", h: "hl", e: "eraser", l: "line", s: "select", q: "lasso" };
       if (map[k]) { setTool(map[k]); e.preventDefault(); }
       else if (k === "+" || k === "=") zoomAt(1.25, cw / 2, ch / 2);
       else if (k === "-") zoomAt(1 / 1.25, cw / 2, ch / 2);
@@ -990,29 +1014,47 @@
     }
 
     // ---------- text (live mode) ----------
-    function openText(p, x, y) {
+    // Typing shows live to everyone (like a shared doc); click a text with the Text tool (or double-click it) to edit it.
+    function openText(p, x, y, old) {
       commitText();
-      var ta = h("textarea", "sb-text"); ta.rows = 1; ta.setAttribute("aria-label", "Type text, then press Enter");
-      var fs = textSize(SIZES.line[sizeIx]);
-      ta.style.cssText = "position:absolute;z-index:3;min-width:160px;border:1.5px dashed " + color + ";background:rgba(255,255,255,.92);color:" + color +
-        ";font:500 " + fs * view.s + "px Figtree,system-ui,sans-serif;line-height:1.25;padding:0;resize:none;outline:none;left:" + (x * view.s + view.tx) + "px;top:" + ((pageTop(p) + y) * view.s + view.ty) + "px";
+      if (old) { x = old.pts[0][0]; y = old.pts[0][1]; old._hidden = true; baseDirty = true; request(); }
+      var s0 = old ? old.s : SIZES.line[sizeIx], c0 = old ? old.c : color, fs = textSize(s0);
+      var wB = old && textW(old) > 20 ? textW(old) : Math.max(160, Math.min(520, W - x - 20));
+      var ta = h("textarea", "sb-text"); ta.rows = 1; ta.setAttribute("aria-label", "Type text. Enter for a new line; click outside or Ctrl+Enter to finish");
+      ta.style.cssText = "position:absolute;z-index:3;box-sizing:content-box;border:1.5px dashed " + c0 + ";background:rgba(255,255,255,.92);color:" + c0 +
+        ";font:500 " + fs * view.s + "px Figtree,system-ui,sans-serif;line-height:1.25;padding:0;resize:horizontal;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;outline:none;width:" + wB * view.s + "px;left:" + (x * view.s + view.tx) + "px;top:" + ((pageTop(p) + y) * view.s + view.ty) + "px";
+      if (old) ta.value = old.t || "";
       stage.appendChild(ta);
-      textBox = { ta: ta, p: p, x: x, y: y, s: SIZES.line[sizeIx], c: color };
+      var tb = textBox = { ta: ta, p: p, x: x, y: y, s: s0, c: c0, old: old, id: old ? old.id : newId() };
+      var fit = function () { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; };
+      var lt = 0, liveSend = function () { clearTimeout(lt); lt = setTimeout(function () { if (textBox !== tb || !opts.onLive) return; var st = textStroke(tb); opts.onLive(st ? { st: ser(st, tb.p), ed: old ? old.id : null } : null); }, 120); };
       ta.addEventListener("keydown", function (e) {
         e.stopPropagation();
-        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); commitText(); }
-        else if (e.key === "Escape") { textBox = null; ta.remove(); }
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); commitText(); }
+        else if (e.key === "Escape") { textBox = null; ta.remove(); if (old) { old._hidden = false; baseDirty = true; request(); } if (opts.onLive) opts.onLive(null); }
       });
-      ta.addEventListener("input", function () { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; });
+      ta.addEventListener("input", function () { fit(); liveSend(); });
+      if (window.ResizeObserver) new ResizeObserver(function () { fit(); liveSend(); }).observe(ta);
       ta.addEventListener("blur", function () { setTimeout(commitText, 0); });
-      setTimeout(function () { ta.focus(); }, 0);
+      setTimeout(function () { fit(); ta.focus(); if (old) ta.setSelectionRange(ta.value.length, ta.value.length); }, 0);
+    }
+    function textStroke(tb) {
+      var t = tb.ta.value.replace(/\s+$/, ""); if (!t) return null;
+      var w = r1(Math.max(40, tb.ta.clientWidth / view.s));
+      return { id: tb.id, by: opts.me, k: "text", c: tb.c, s: tb.s, pr: false, t: t.slice(0, 2000), r: tb.old ? tb.old.r || 0 : 0, pts: [[r1(tb.x), r1(tb.y), 0.5], [r1(tb.x + w), r1(tb.y), 0.5]], _n: tb.old ? tb.old._n : ++counter };
     }
     function commitText() {
       if (!textBox) return;
       var tb = textBox; textBox = null;
-      var t = tb.ta.value.replace(/\s+$/, ""); tb.ta.remove();
-      if (!t) return;
-      act({ t: "add", p: tb.p, st: { id: newId(), by: opts.me, k: "text", c: tb.c, s: tb.s, pr: false, t: t.slice(0, 300), pts: [[r1(tb.x), r1(tb.y), 0.5]], _n: ++counter } });
+      var st = textStroke(tb); tb.ta.remove();
+      if (opts.onLive) opts.onLive(null);
+      if (tb.old) {
+        tb.old._hidden = false; baseDirty = true;
+        if (st && st.t === tb.old.t && textW(st) === textW(tb.old)) { request(); return; }
+        if (st) st.id = newId();
+        act({ t: "move", p: tb.p, from: [tb.old], to: st ? [st] : [] }); return;
+      }
+      if (st) act({ t: "add", p: tb.p, st: st });
     }
     // ---------- live mode: others' changes ----------
     function load(list, n, pp) {
@@ -1042,7 +1084,10 @@
         if (wantPage) { wantPage = false; scrollToPage(op.first != null ? op.first : pages.length - 1); }
       } else if (op.t === "paper") { paper = op.to; }
       else if (op.t === "live") {
-        if (op.st) { var st = unser(op.st); st._live = true; remoteLive[op.by] = { p: op.st.pg, st: st, id: op.st.id }; } else delete remoteLive[op.by];
+        var was = remoteLive[op.by]; if (was && was.ed) was.ed._hidden = false, baseDirty = true;
+        if (op.st) { var st = unser(op.st); st._live = true; var ed = null;
+          if (op.ed && pages[op.st.pg]) { ed = pages[op.st.pg].strokes.filter(function (x) { return x.id === op.ed; })[0] || null; if (ed) { ed._hidden = true; baseDirty = true; } }
+          remoteLive[op.by] = { p: op.st.pg, st: st, id: op.st.id, ed: ed }; } else delete remoteLive[op.by];
         request(); return;
       } else if (op.t === "laser") { trail(op.by, op.pg, op.x, op.y); request(); return; }
       else if (op.t === "cur") { if (op.x == null) delete cursors[op.by]; else cursors[op.by] = { p: op.pg, x: op.x, y: op.y, name: op.name, teacher: op.teacher, t: Date.now() }; request(); return; }
@@ -1078,6 +1123,29 @@
     return {
       load: load, remote: remote, setReadOnly: setReadOnly, getView: getView, setView: setView,
       clearCursors: function () { cursors = {}; request(); },
+      // Handwriting -> maths: a white PNG of the selected ink, then swap that ink for typed maths in the same place.
+      hasSelection: function () { return !!(sel && sel.items.length); },
+      selectionImage: function () {
+        if (!sel || !sel.items.length) return null;
+        var b = boxOf(sel.items), pad = 16, bw = b[2] - b[0] + pad * 2, bh = b[3] - b[1] + pad * 2, k = Math.min(2, 900 / Math.max(bw, bh));
+        var c = document.createElement("canvas"); c.width = Math.max(8, Math.round(bw * k)); c.height = Math.max(8, Math.round(bh * k));
+        var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, k, (pad - b[0]) * k, (pad - b[1]) * k);
+        sel.items.forEach(function (st) { drawStroke(x, st); });
+        return { image: c.toDataURL("image/png"), box: b, p: sel.p, items: sel.items.slice() };
+      },
+      replaceWithMath: function (shot, latex) {
+        if (readOnly || !shot || !pages[shot.p]) return false;
+        var still = shot.items.filter(function (st) { return pages[shot.p].strokes.indexOf(st) >= 0; }); if (!still.length) return false;
+        var lines = String(latex).split(/\\\\/).map(function (l) { return l.trim(); }).filter(Boolean);
+        var lh = (shot.box[3] - shot.box[1]) / Math.max(1, lines.length), sz = lh > 60 ? 11 : lh > 35 ? 6 : 3;
+        var col = (still.filter(function (st) { return st.k === "pen"; })[0] || still[0]).c;
+        var st = { id: newId(), by: opts.me, k: "text", c: col, s: sz, pr: false, t: lines.map(function (l) { return "$" + l.replace(/\$/g, "") + "$"; }).join("\n").slice(0, 2000),
+          pts: [[r1(shot.box[0]), r1(shot.box[1]), 0.5]], _n: ++counter };
+        act({ t: "move", p: shot.p, from: still, to: [st] }); sel = { p: shot.p, items: [st] }; request(); return true;
+      },
+      // Pointers seen in the last 15 s: [{ by, name, teacher }]; findCursor(by) centres the view on that person.
+      cursorList: function () { var now = Date.now(); return Object.keys(cursors).filter(function (k) { return now - cursors[k].t < 15000; }).map(function (k) { return { by: k, name: cursors[k].name, teacher: !!cursors[k].teacher }; }); },
+      findCursor: function (by) { var c = cursors[by]; if (!c || !pages[c.p]) return false; view.tx = cw / 2 - c.x * view.s; view.ty = ch / 2 - (pageTop(c.p) + c.y) * view.s; clamp(); baseDirty = true; request(); return true; },
       addImage: addImage, expectPages: expectPages, page: { w: W, h: H }, scrollToPage: scrollToPage, currentPage: function () { return currentPage(); },
       getData: getData, setData: setData, toImages: toImages,
       isEmpty: function () { return pages.every(function (p) { return !p.strokes.length; }); },

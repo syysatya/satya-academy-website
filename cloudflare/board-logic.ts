@@ -7,7 +7,7 @@ export const KINDS = ["pen", "hl", "line", "arrow", "rect", "ellipse", "text", "
 export const IMG_KEY = /^boardimg\/[0-9a-f-]{36}\.(webp|png|jpg)$/;
 export const MAX_INSERT_PAGES = 40;
 export const PAPERS = ["grid", "lines", "blank"] as const;
-export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 300, pages: 60, ids: 500, message: 256 * 1024 };
+export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 2000, pages: 60, ids: 500, message: 256 * 1024 };
 
 // Host controls: chatOff / filesOff block every student; block.* blocks single students (by user id).
 // Blocking drawing keeps what students already drew; it only stops new ink.
