@@ -549,7 +549,7 @@ function connect() {
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     switch (m.t) {
-      case "init": setEnd(m.endAt); TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; B.pagesN = m.pages; B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; B.cursors = m.cursors !== false; curBtn(); break;
+      case "init": timerSet(m.timer, m.now); setEnd(m.endAt); TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; B.pagesN = m.pages; B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; B.cursors = m.cursors !== false; curBtn(); break;
       case "strokes": B.buf.push(...m.strokes); break;
       case "meet": meetState(m); break;
       case "ready":
@@ -583,6 +583,7 @@ function connect() {
       case "chatlog": CH.list = m.msgs; drawChat(); break;
       case "chat": CH.list.push(m.msg); if (CH.list.length > 200) CH.list.shift(); drawChat(); if (B.me && m.msg.by !== B.me.id) notify("chat", m.msg); break;
       case "hand": if (B.me && m.id === B.me.id) setHand(m.on, true); if (m.on && B.me && m.id !== B.me.id && B.me.teacher) notify("hand", m); break;
+      case "timer": timerSet(m.timer, m.now, true); break;
       case "error": toast(m.message, true); break;
       case "endat": setEnd(m.endAt); toast(`⏱ Class extended — now ${m.ext} min longer`); break;
       case "av": avPeer(m); break;
@@ -1426,8 +1427,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   new MutationObserver(syncPill).observe(q("#avbar"), { attributes: true, attributeFilter: ["hidden"] }); syncPill();
   // Add menu: everything you can open in the class, in one place.
   const add = q("#addmenu");
-  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="calc">🧮 Calculator <span class="muted">— scientific, on screen</span></button><button type="button" data-v2="ti84">📟 Satya Calc 84 <span class="muted">— TI-84 style keys and menus</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
-  add.addEventListener("click", (e) => { const k = e.target.closest("[data-v2]")?.dataset.v2; if (!k) return; add.hidden = true; if (k === "ti84") return toggleCalc(true, "ti84"); ({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" })[k] && q({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" }[k]).click(); });
+  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="calc">🧮 Calculator <span class="muted">— scientific, on screen</span></button><button type="button" data-v2="ti84">📟 Satya Calc 84 <span class="muted">— TI-84 style keys and menus</span></button><button type="button" data-v2="timer" hidden>⏱ Timer <span class="muted">— countdown for the whole class</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
+  add.addEventListener("click", (e) => { const k = e.target.closest("[data-v2]")?.dataset.v2; if (!k) return; add.hidden = true; if (k === "timer") return timerDialog(); if (k === "ti84") return toggleCalc(true, "ti84"); ({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" })[k] && q({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" }[k]).click(); });
   // Right rail.
   const rail = el("nav", "cb-rail"); rail.setAttribute("aria-label", "Class panels");
   rail.innerHTML = `<button type="button" id="r-chat" title="Chat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="rb" id="r-chatb" hidden></span></button>
@@ -1475,7 +1476,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     const cb = q("#chatbadge"), hb = q("#handbadge"), rc = q("#r-chatb"), rp = q("#r-pplb");
     rc.textContent = cb ? cb.textContent : ""; rc.hidden = !rc.textContent; rp.textContent = hb ? hb.textContent : ""; rp.hidden = !rp.textContent;
     const teacher = typeof B !== "undefined" && !!(B.me && B.me.teacher);
-    q("#r-teach").hidden = !teacher; add.querySelector('[data-v2="quiz"]').hidden = !teacher;
+    q("#r-teach").hidden = !teacher; add.querySelector('[data-v2="quiz"]').hidden = !teacher; add.querySelector('[data-v2="timer"]').hidden = !teacher;
     add.querySelector('[data-v2="files"]').hidden = q("#prepbtn").hidden;
   }, 1000);
   // ===== One toolbar for every tab. On a board page it drives the board; on a PDF, slides, graph, website or screen
@@ -1749,5 +1750,54 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   window.addEventListener("blur", () => setTimeout(() => { if (document.activeElement && document.activeElement.tagName === "IFRAME") closeAll(); }, 0));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
 })();
+
+// ---------- Class timer: the teacher sets it, everyone sees the same countdown (kept in the room, so late joiners see it too) ----------
+const TMR = { t: null, end: 0, iv: 0 };
+function timerSet(t, serverNow, live) {
+  const was = TMR.t; TMR.t = t || null; TMR.end = t && !t.paused ? Date.now() + (t.end - (serverNow || Date.now())) : 0;
+  if (live && !t && was && !TMR.done) pop2("⏱ Timer stopped", "leave"); TMR.done = false;
+  if (live && t && (!was || was.end !== t.end) && !t.paused) pop2("⏱ Timer started" + (t.label ? ": " + t.label : ""), "join");
+  timerDraw(); clearInterval(TMR.iv); if (TMR.t) TMR.iv = setInterval(timerDraw, 250);
+}
+function fmtT(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function timerDraw() {
+  let w = $("#tmrw"); const T = !!(B.me && B.me.teacher);
+  if (!TMR.t) { if (w) w.hidden = true; return; }
+  if (!w) { w = document.createElement("div"); w.id = "tmrw"; w.style.cssText = "position:fixed;top:58px;right:70px;z-index:70;background:#0d2748;color:#fff;border:1px solid #1d3a63;border-radius:14px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35);font:600 13px system-ui;display:flex;align-items:center;gap:10px";
+    w.innerHTML = '<div><div id="tmrl" style="font-size:11px;opacity:.75"></div><div id="tmrv" style="font:700 26px ui-monospace,monospace;letter-spacing:1px">00:00</div></div><span id="tmrc" style="display:flex;gap:4px"><button type="button" data-tm="pause" style="border:0;border-radius:8px;background:#123057;color:#fff;padding:5px 8px;cursor:pointer">⏸</button><button type="button" data-tm="stop" style="border:0;border-radius:8px;background:#123057;color:#fff;padding:5px 8px;cursor:pointer">✕</button></span>';
+    w.onclick = (e) => { const b = e.target.closest("[data-tm]"); if (!b) return; if (b.dataset.tm === "stop") sendMsg({ t: "timer", sec: 0 }); else sendMsg({ t: "timer", pause: !TMR.t.paused }); };
+    document.body.appendChild(w); }
+  w.hidden = false; $("#tmrc").style.display = T ? "flex" : "none"; w.querySelector('[data-tm="pause"]').textContent = TMR.t.paused ? "▶" : "⏸";
+  const left = TMR.t.paused != null ? TMR.t.paused : TMR.end - Date.now();
+  $("#tmrv").textContent = fmtT(left); $("#tmrl").textContent = (TMR.t.label || "Timer") + (TMR.t.paused != null ? " · paused" : "");
+  const up = left <= 0 && TMR.t.paused == null; w.style.background = up ? "#c62828" : left <= 10000 && TMR.t.paused == null ? "#b4561a" : "#0d2748";
+  if (up && !TMR.rang) { TMR.rang = TMR.t.end; $("#tmrl").textContent = "Time's up!"; pop2("⏰ Time's up" + (TMR.t.label ? ": " + TMR.t.label : ""), "warn"); try { beep(880); setTimeout(() => beep(880), 350); } catch (e) {} }
+  if (!up) TMR.rang = 0;
+}
+function timerDialog() {
+  let d = $("#tmrd");
+  if (!d) { d = document.createElement("div"); d.id = "tmrd"; d.style.cssText = "position:fixed;inset:0;z-index:90;background:rgba(5,15,30,.55);display:flex;align-items:center;justify-content:center";
+    const box = 'border:1px solid #dbe4f1;border-radius:10px;background:#fff;cursor:pointer;padding:8px 0;font:600 13px system-ui;color:#0c1d3a';
+    d.innerHTML = `<div style="background:#fff;color:#0c1d3a;border-radius:16px;padding:18px;width:min(380px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.4);font:14px system-ui">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="font-size:22px">⏱</div><div style="flex:1"><strong style="font-size:16px">Timer</strong><div style="font-size:12px;color:#5b6472">A countdown everyone in the class sees</div></div><button type="button" data-x style="border:0;background:none;font-size:18px;cursor:pointer">✕</button></div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;background:#f4f7fc;border-radius:12px;padding:14px">
+        ${["m", "s"].map((u) => `<div style="text-align:center"><button type="button" data-up="${u}" style="border:0;background:none;cursor:pointer;font-size:16px">⌃</button><input id="tmr${u}" inputmode="numeric" maxlength="2" style="display:block;width:64px;font:700 32px ui-monospace,monospace;text-align:center;border:1px solid #dbe4f1;border-radius:10px;padding:6px 0"><button type="button" data-dn="${u}" style="border:0;background:none;cursor:pointer;font-size:16px">⌄</button><div style="font-size:12px;color:#5b6472">${u === "m" ? "Minutes" : "Seconds"}</div></div>`).join('<div style="font:700 28px system-ui;color:#9aa6b8">:</div>')}
+      </div>
+      <div style="margin:12px 0 4px;font-size:12px;color:#5b6472">Quick select</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${[1, 2, 5, 10].map((n) => `<button type="button" data-q="${n}" style="${box}">${n} min</button>`).join("")}</div>
+      <div style="margin:12px 0 4px;font-size:12px;color:#5b6472">Label (optional)</div>
+      <input id="tmrlab" maxlength="60" placeholder="e.g. Try question 3" style="width:100%;box-sizing:border-box;border:1px solid #dbe4f1;border-radius:10px;padding:8px">
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" data-x style="${box};padding:8px 16px">Cancel</button><button type="button" data-go style="border:0;border-radius:10px;background:#1f4fd1;color:#fff;cursor:pointer;padding:8px 16px;font:600 13px system-ui">▶ Start timer</button></div></div>`;
+    document.body.appendChild(d);
+    const get = () => [Math.min(99, +$("#tmrm").value || 0), Math.min(59, +$("#tmrs").value || 0)], put = (m, s) => { $("#tmrm").value = String(m).padStart(2, "0"); $("#tmrs").value = String(s).padStart(2, "0"); };
+    d.onclick = (e) => { const b = e.target.closest("button"); if (e.target === d || (b && b.hasAttribute("data-x"))) { d.hidden = true; return; } if (!b) return;
+      let [m, s] = get();
+      if (b.dataset.q) put(+b.dataset.q, 0);
+      else if (b.dataset.up) { if (b.dataset.up === "m") m = Math.min(99, m + 1); else s = s >= 59 ? 0 : s + 5 > 59 ? 59 : s + 5; put(m, s); }
+      else if (b.dataset.dn) { if (b.dataset.dn === "m") m = Math.max(0, m - 1); else s = Math.max(0, s - 5); put(m, s); }
+      else if (b.hasAttribute("data-go")) { const sec = m * 60 + s; if (!sec) return toast("Set a time first.", true); sendMsg({ t: "timer", sec, label: $("#tmrlab").value.trim() }); d.hidden = true; } };
+    d.put = put; }
+  d.put(5, 0); $("#tmrlab").value = ""; d.hidden = false;
+}
 </script>
 </body></html>

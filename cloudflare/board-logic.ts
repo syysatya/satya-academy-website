@@ -12,7 +12,8 @@ export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 2000, pages: 6
 // Host controls: chatOff / filesOff block every student; block.* blocks single students (by user id).
 // Blocking drawing keeps what students already drew; it only stops new ink.
 export interface Perms { chatOff?: boolean; filesOff?: boolean; block?: { draw: number[]; chat: number[]; files: number[] } }
-export interface BoardMeta extends Perms { curOff?: boolean; paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number }
+export interface BoardMeta extends Perms { curOff?: boolean; paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number; timer?: Timer | null }
+export interface Timer { end: number; dur: number; label: string; paused?: number }
 export interface Tab { id: string; k: "board" | "pdf" | "sheet" | "slides" | "screen" | "graph" | "yt" | "doc" | "web"; title: string; pg: number; n: number; url?: string; key?: string; vid?: string; play?: boolean; at?: number }
 export interface View { cx: number; ty: number; z: number }
 export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string; r?: number }
@@ -178,6 +179,14 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
       if (id) { const i = list.indexOf(id); if (on && i >= 0) list.splice(i, 1); if (!on && i < 0 && list.length < 200) list.push(id); }
       else { if (what === "draw") meta.locked = !on; else if (what === "chat") meta.chatOff = !on; else meta.filesOff = !on; list.length = 0; }
       return { out: [{ to: "all", msg: { t: "perm", locked: meta.locked, ...permsOf(meta) } }], meta: true };
+    }
+    case "timer": { // teacher: { sec: 1..5999 to start, 0 = stop, pause: true/false }
+      const sec = Math.round(Number(m.sec) || 0), now = Date.now();
+      if (m.pause !== undefined && meta.timer) {
+        if (m.pause && !meta.timer.paused) meta.timer.paused = Math.max(0, meta.timer.end - now);
+        else if (!m.pause && meta.timer.paused) { meta.timer.end = now + meta.timer.paused; delete meta.timer.paused; }
+      } else meta.timer = sec > 0 && sec < 6000 ? { end: now + sec * 1000, dur: sec, label: String(m.label || "").slice(0, 60) } : null;
+      return { out: [{ to: "all", msg: { t: "timer", timer: meta.timer || null, now } }], meta: true };
     }
     case "lock":
       meta.locked = !!m.on;
