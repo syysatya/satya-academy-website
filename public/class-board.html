@@ -114,7 +114,7 @@ body.v2 .cb-left{position:relative;border-radius:14px;overflow:hidden}
 body.v2 .cb-tabbar{background:#06152b;border:0}
 body.v2 #board .sb{border:0;border-radius:14px}
 body.v2 #board .sb-bar,body.v2 #anntools{display:none!important}
-.tbx{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:row;align-items:center;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(12,29,58,.3);color:#0c1d3a}
+.tbx{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px);box-sizing:border-box;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(12,29,58,.3);color:#0c1d3a}
 .tbx>button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer;position:relative;font-size:1.05rem}
 .tbx>button:hover{background:#eef3fb}.tbx>button[aria-pressed=true]{background:#dce8fd;color:#0f47a1}
 .tbx>button:disabled{opacity:.3;cursor:not-allowed}
@@ -193,8 +193,8 @@ body.v2 #board .sb-stage{--sb-desk:#ffffff}
 body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius:999px;padding:4px 8px;top:12px;bottom:auto;left:auto;right:62px;transform:none}
 .cb-scrload{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#0c1d3a;color:#fff;font-size:15px;text-align:center}.cb-scrload[hidden]{display:none}
 .cb-scrload i{display:block;width:38px;height:38px;margin:0 auto 12px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:cbspin .8s linear infinite}@keyframes cbspin{to{transform:rotate(360deg)}}
-.cb-zoom .cb-menu{position:absolute;right:46px;top:0;min-width:220px;max-height:70vh;overflow:auto;background:#fff;color:#0c1d3a;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:8px;font-size:13px;z-index:9}
-.cb-zoom .cb-menu[hidden]{display:none}.cb-menu table{border-collapse:collapse;width:100%}.cb-menu td{padding:3px 6px}.cb-menu kbd{background:#eef3fb;border:1px solid #dbe4f1;border-radius:5px;padding:1px 6px;font:600 12px system-ui;white-space:nowrap}
+.cb-menu{position:fixed;z-index:60;width:max-content;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;background:#fff;color:#0c1d3a;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:8px;font-size:13px;z-index:9}
+.cb-menu[hidden]{display:none}.cb-menu td{vertical-align:top}.cb-menu td:last-child{white-space:normal;min-width:120px}.cb-menu table{border-collapse:collapse;width:100%}.cb-menu td{padding:3px 6px}.cb-menu kbd{background:#eef3fb;border:1px solid #dbe4f1;border-radius:5px;padding:1px 6px;font:600 12px system-ui;white-space:nowrap}
 .cb-menu button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:7px 9px;font:inherit;cursor:pointer;color:inherit}.cb-menu button:hover{background:#eef3fb}
 body.v2 .cb-pnav .btn{background:none!important;border:0!important;color:#fff!important;width:26px;height:26px;min-width:0;padding:0;border-radius:50%!important}
 body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
@@ -1508,23 +1508,27 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     const m = (q("#board .sb-pageno").textContent || "").match(/(\d+)\D+(\d+)/); if (!m) return; const to = Math.max(0, Math.min(+m[2] - 1, +m[1] - 1 + +b.dataset.p)); B.board.scrollToPage(to); };
   q("#board").appendChild(zm); q("#board").appendChild(pg);
   // Keyboard shortcuts list (⌨ or ?), and Find student (teacher): jump to where a student's pointer is.
-  const SC = [["V or S", "Select"], ["Q", "Lasso select"], ["P", "Pen"], ["H", "Highlighter"], ["E", "Eraser"], ["T", "Text (click a text to edit it)"], ["L", "Straight line"], ["A", "Arrow"], ["R", "Rectangle"], ["O", "Circle"], ["X", "Laser pointer"],
-    ["M", "Handwriting → maths (select first)"], ["Double-click", "Edit a text"], ["Enter", "New line in a text"], ["Ctrl+Enter", "Finish the text"], ["Ctrl+Z / Ctrl+Y", "Undo / redo"], ["Ctrl+C / X / V", "Copy / cut / paste"], ["Ctrl+D", "Duplicate"], ["Delete", "Delete selection"],
-    ["Space + drag", "Move around"], ["+ / −", "Zoom in / out"], ["PageUp / PageDown", "Previous / next page"], ["Esc", "Leave full screen"], ["?", "Show this list"]];
+  const SC = [["V or S", "Select"], ["Q", "Lasso select"], ["P", "Pen"], ["H", "Highlighter"], ["E", "Eraser"], ["T", "Text"], ["L", "Straight line"], ["A", "Arrow"], ["R", "Rectangle"], ["O", "Circle"], ["X", "Laser pointer"],
+    ["M", "Handwriting → maths"], ["Double-click", "Edit a text"], ["Enter", "New line in a text"], ["Ctrl+Enter", "Finish the text"], ["Ctrl+Z / Ctrl+Y", "Undo / redo"], ["Ctrl+C / X / V", "Copy / cut / paste"], ["Ctrl+D", "Duplicate"], ["Delete", "Delete selection"],
+    ["Space + drag", "Move around"], ["+ / −", "Zoom in / out"], ["PgUp / PgDn", "Previous / next page"], ["Esc", "Leave full screen"], ["?", "Show this list"]];
   zm.insertAdjacentHTML("beforeend", '<button type="button" id="r-find" title="Find student: jump to where a student is on the board" hidden>🔍</button><button type="button" id="r-keys" title="Keyboard shortcuts (?)">⌨</button>'
     + '<div class="cb-menu" id="r-keysm" hidden><strong>Keyboard shortcuts</strong><table>' + SC.map(([k, d]) => `<tr><td><kbd>${k}</kbd></td><td>${d}</td></tr>`).join("") + '</table></div><div class="cb-menu" id="r-findm" hidden></div>');
-  const keysM = q("#r-keysm"), findM = q("#r-findm");
-  const toggleKeys = () => { findM.hidden = true; keysM.hidden = !keysM.hidden; };
+  const keysM = q("#r-keysm"), findM = q("#r-findm"); document.body.append(keysM, findM); // on the page itself, so the board's edges never clip them
+  const placeM = (m, btn) => { m.hidden = false; const b = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    let x = b.left - w - 8; if (x < 8) x = Math.max(8, Math.min(window.innerWidth - w - 8, b.left)); const y = Math.max(8, Math.min(window.innerHeight - h - 8, x === b.left - w - 8 ? b.top : b.bottom + 8));
+    m.style.left = x + "px"; m.style.top = y + "px"; };
+  const toggleKeys = () => { findM.hidden = true; if (keysM.hidden) placeM(keysM, q("#r-keys")); else keysM.hidden = true; };
   q("#r-keys").onclick = (e) => { e.stopPropagation(); toggleKeys(); };
   q("#r-find").onclick = (e) => { e.stopPropagation(); keysM.hidden = true; if (!findM.hidden) { findM.hidden = true; return; }
     const list = B.board && B.board.cursorList ? B.board.cursorList().filter((c) => !c.teacher) : [];
     findM.innerHTML = "<strong>Find student</strong>" + (list.length ? list.map((c) => `<button type="button" data-by="${esc(c.by)}">📍 ${esc(c.name || "Student")}</button>`).join("")
       : '<p class="muted" style="margin:6px 2px">No student on the board right now. A student shows here once they move their mouse or pen on the board (Show cursors must be on).</p>');
-    findM.hidden = false; };
+    placeM(findM, q("#r-find")); };
   findM.onclick = (e) => { e.stopPropagation(); const b = e.target.closest("[data-by]"); if (!b) return; findM.hidden = true;
     if (!q("#stagewrap").hidden) return toast("Open the board tab first, then use Find student.", true);
     if (!B.board.findCursor(b.dataset.by)) toast("That student isn't on the board right now.", true); };
-  document.addEventListener("click", (e) => { if (!e.target.closest(".cb-zoom")) { keysM.hidden = true; findM.hidden = true; } });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".cb-zoom") && !e.target.closest(".cb-menu")) { keysM.hidden = true; findM.hidden = true; } });
+  window.addEventListener("resize", () => { keysM.hidden = true; findM.hidden = true; });
   setInterval(() => { q("#r-find").hidden = !(B.me && B.me.teacher); }, 1000);
   // Handwriting → maths: the selected ink is read by AI and replaced with typed maths in the same place.
   window.inkToMath = async () => {
