@@ -42,7 +42,7 @@
     stat: [["EDIT", [["Edit…", "@sted"], ["SortA(", "SortA("], ["SortD(", "SortD("], ["ClrAllLists", "@clrlists"]]],
       ["CALC", [["1-Var Stats", "@w:1var"], ["2-Var Stats", "@w:2var"], ["Med-Med", "@w:med"], ["LinReg(ax+b)", "@w:lin"], ["QuadReg", "@w:quad"], ["CubicReg", "@w:cubic"], ["QuartReg", "@w:quart"], ["LinReg(a+bx)", "@w:lina"], ["LnReg", "@w:ln"], ["ExpReg", "@w:exp"], ["PwrReg", "@w:pwr"]]],
       ["TESTS", [["Z-Test…", "@t:z"], ["T-Test…", "@t:t"], ["2-SampZTest…", "@t:z2"], ["2-SampTTest…", "@t:t2"], ["1-PropZTest…", "@t:p1"], ["2-PropZTest…", "@t:p2"], ["ZInterval…", "@t:zi"], ["TInterval…", "@t:ti"],
-        ["2-SampZInt…", "@t:zi2"], ["2-SampTInt…", "@t:ti2"], ["1-PropZInt…", "@t:pi1"], ["2-PropZInt…", "@t:pi2"], ["χ²-Test…", "@t:chi"], ["χ²GOF-Test…", "@t:gof"], ["2-SampFTest…", "@t:f2"], ["LinRegTTest…", "@t:lrt"], ["LinRegTInt…", "@t:lri"], ["ANOVA( (coming soon)", SOON]]]],
+        ["2-SampZInt…", "@t:zi2"], ["2-SampTInt…", "@t:ti2"], ["1-PropZInt…", "@t:pi1"], ["2-PropZInt…", "@t:pi2"], ["χ²-Test…", "@t:chi"], ["χ²GOF-Test…", "@t:gof"], ["2-SampFTest…", "@t:f2"], ["LinRegTTest…", "@t:lrt"], ["LinRegTInt…", "@t:lri"], ["ANOVA(", "ANOVA("]]]],
     matrix: [["NAMES", []], ["MATH", [["det(", "det("], ["ᵀ", "ᵀ"], ["dim(", "dim("], ["identity(", "identity("], ["randM(", "randM("], ["augment(", "augment("], ["ref(", "ref("], ["rref(", "rref("], ["rowSwap(", "rowSwap("], ["row+(", "row+("], ["*row(", "*row("], ["*row+(", "*row+("]]], ["EDIT", []]],
     list: [["NAMES", E.LS.map(function (l) { return [l, l]; })], ["OPS", [["SortA(", "SortA("], ["SortD(", "SortD("], ["dim(", "dim("], ["seq(", "seq("], ["cumSum(", "cumSum("], ["ΔList(", "ΔList("], ["augment(", "augment("]]],
       ["MATH", [["min(", "min("], ["max(", "max("], ["mean(", "mean("], ["median(", "median("], ["sum(", "sum("], ["prod(", "prod("], ["stdDev(", "stdDev("], ["variance(", "variance("]]]],
@@ -143,6 +143,7 @@
       if (S.screen === "sted" && !nav) return stedKey(a);
       if (S.screen === "med" && !nav) return medKey(a);
       if (S.screen === "form" && !nav) return formKey(a);
+      if (S.screen === "tdraw" && !nav) { S.screen = a === "@clear" ? "home" : "form"; return draw(); }
       if (a.indexOf("@menu:") === 0) { if (S.screen !== "menu") S.back = S.screen; S.menu = { id: a.slice(6), tab: 0, at: 0 }; S.screen = "menu"; return draw(); }
       switch (a) {
         case "@quit": S.screen = "home"; S.menu = null; S.sel = -1; S.g = null; return draw();
@@ -224,7 +225,7 @@
       if (!toks.length) return draw();
       try {
         var r = E.run(E.parse(expand(toks)), ctxG());
-        S.ans = r.value; S.hist.push({ in: toks, out: E.show(r, S.mode) });
+        S.ans = r.value; var shown = E.show(r, S.mode); S.hist.push({ in: toks, out: shown, block: !!shown.block });
         S.L = { t: [], c: 0 };
       } catch (e) {
         if (!(e instanceof E.CalcError)) { console.error(e); e = new E.CalcError("SYNTAX"); }
@@ -664,7 +665,7 @@
       var v = S.fmMem && S.fmMem[id] ? JSON.parse(JSON.stringify(S.fmMem[id])) : { inpt: "data", L: "L₁", L2: "L₂", F: "", F2: "", alt: "≠", pool: "no", O: id === "chi" ? "[A]" : "L₁", Ex: id === "chi" ? "[B]" : "L₂" };
       S.fm = { id: id, at: 0, v: v, L: {} }; S.screen = "form"; draw();
     }
-    function formRows() { var r = TDEF[S.fm.id][1](S.fm.v); r.forEach(function (row) { if (row.num != null && S.fm.L[row.k] == null) { var t = S.fm.v[row.k] != null ? String(S.fm.v[row.k]) : row.num; S.fm.L[row.k] = { t: safeTok(t), c: 0, fresh: true }; } }); return r.concat([{ k: "go", label: "Calculate" }]); }
+    function formRows() { var r = TDEF[S.fm.id][1](S.fm.v); r.forEach(function (row) { if (row.num != null && S.fm.L[row.k] == null) { var t = S.fm.v[row.k] != null ? String(S.fm.v[row.k]) : row.num; S.fm.L[row.k] = { t: safeTok(t), c: 0, fresh: true }; } }); return r.concat([{ k: "go", label: "Calculate" }]).concat(["zi", "ti", "zi2", "ti2", "pi1", "pi2", "lri"].indexOf(S.fm.id) >= 0 ? [] : [{ k: "draw", label: "Draw" }]); }
     function formType(t) { var rows = formRows(), r = rows[S.fm.at]; if (r.num == null) return; var L = S.fm.L[r.k]; if (L.fresh) { L.t = []; L.c = 0; L.fresh = false; } L.t.splice(L.c, 0, t); L.c++; }
     function formKey(a) {
       var fm = S.fm, rows = formRows(), r = rows[fm.at];
@@ -673,7 +674,7 @@
       else if (a === "@down") fm.at = (fm.at + 1) % rows.length;
       else if (r.opts && (a === "@left" || a === "@right")) { var k = r.opts.findIndex(function (o) { return o[0] === fm.v[r.k]; }); fm.v[r.k] = r.opts[(k + (a === "@left" ? -1 : 1) + r.opts.length) % r.opts.length][0]; }
       else if (r.num != null && lineEdit(a, fm.L[r.k])) fm.L[r.k].fresh = false;
-      else if (a === "@enter") { if (r.k === "go") return formRun(); fm.at = Math.min(rows.length - 1, fm.at + 1); }
+      else if (a === "@enter") { if (r.k === "go") return formRun(false); if (r.k === "draw") return formRun(true); fm.at = Math.min(rows.length - 1, fm.at + 1); }
       else if (a[0] !== "@") formType(a);
       draw();
     }
@@ -681,12 +682,13 @@
       var fm = S.fm, rows = formRows(), top = Math.max(0, fm.at - 7);
       body.innerHTML = '<div class="sc84-mode"><div class="row"><b>' + esc(TDEF[fm.id][0]) + "</b></div>" + rows.slice(top, top + 9).map(function (r, j) {
         var i = top + j, on = fm.at === i;
-        if (r.k === "go") return '<div class="row"><span class="' + (on ? "set" : "") + '">Calculate</span></div>';
+        if (r.k === "go" || r.k === "draw") return '<div class="row"><span class="' + (on ? "set" : "") + '">' + r.label + "</span></div>";
         if (r.opts) return '<div class="row"><em>' + esc(r.label) + "</em> " + r.opts.map(function (o) { return '<span class="' + (fm.v[r.k] === o[0] ? "set" : "") + (on && fm.v[r.k] === o[0] ? " at" : "") + '">' + esc(o[1]) + "</span>"; }).join("") + "</div>";
         return '<div class="row"><em>' + esc(r.label) + "</em> " + lineHtml(fm.L[r.k], on) + "</div>";
       }).join("") + "</div>";
     }
-    function formRun() {
+    function formRun(wantDraw) {
+      var DI = null; // what Draw needs: the curve, the statistic and which tail(s) to shade
       var fm = S.fm, v = fm.v, id = fm.id, rows = formRows(), N = function (x) { return isFinite(x) ? E.numText(x, S.mode) : "undef"; }, T = E.TESTS, D = E.DIST, lines = [];
       var num = {};
       try {
@@ -698,45 +700,71 @@
         var C = num.C != null ? (num.C > 1 ? num.C / 100 : num.C) : 0; if (num.C != null && !(C > 0 && C < 1)) throw new E.CalcError("DOMAIN");
         var altTxt = function (sym, rhs) { return sym + v.alt + rhs; }, iv = function (lo, hi) { return "(" + N(lo) + "," + N(hi) + ")"; };
         switch (id) {
-          case "z": { var o = one(); pos(num.sg, o.n); var z = (o.xb - num.mu) / (num.sg / Math.sqrt(o.n)); lines = [altTxt("μ", N(num.mu)), "z=" + N(z), "p=" + N(T.p2(z, v.alt, T.zc)), "x̄=" + N(o.xb)].concat(v.inpt === "data" ? ["Sx=" + N(o.sx)] : []).concat(["n=" + N(o.n)]); break; }
-          case "t": { var o2 = one(); pos(o2.sx, o2.n - 1); var df = o2.n - 1, t = (o2.xb - num.mu) / (o2.sx / Math.sqrt(o2.n)); lines = [altTxt("μ", N(num.mu)), "t=" + N(t), "p=" + N(T.p2(t, v.alt, T.tc(df))), "df=" + N(df), "x̄=" + N(o2.xb), "Sx=" + N(o2.sx), "n=" + N(o2.n)]; break; }
-          case "z2": { var q = two(); pos(num.s1, num.s2, q.n1, q.n2); var z2 = (q.x1 - q.x2) / Math.sqrt(num.s1 * num.s1 / q.n1 + num.s2 * num.s2 / q.n2); lines = [altTxt("μ1", "μ2"), "z=" + N(z2), "p=" + N(T.p2(z2, v.alt, T.zc)), "x̄1=" + N(q.x1), "x̄2=" + N(q.x2), "n1=" + N(q.n1), "n2=" + N(q.n2)]; break; }
+          case "z": { var o = one(); pos(num.sg, o.n); var z = (o.xb - num.mu) / (num.sg / Math.sqrt(o.n)); DI = { d: "z", x: z, lab: "z" }; lines = [altTxt("μ", N(num.mu)), "z=" + N(z), "p=" + N(T.p2(z, v.alt, T.zc)), "x̄=" + N(o.xb)].concat(v.inpt === "data" ? ["Sx=" + N(o.sx)] : []).concat(["n=" + N(o.n)]); break; }
+          case "t": { var o2 = one(); pos(o2.sx, o2.n - 1); var df = o2.n - 1, t = (o2.xb - num.mu) / (o2.sx / Math.sqrt(o2.n)); DI = { d: "t", df: df, x: t, lab: "t" }; lines = [altTxt("μ", N(num.mu)), "t=" + N(t), "p=" + N(T.p2(t, v.alt, T.tc(df))), "df=" + N(df), "x̄=" + N(o2.xb), "Sx=" + N(o2.sx), "n=" + N(o2.n)]; break; }
+          case "z2": { var q = two(); pos(num.s1, num.s2, q.n1, q.n2); var z2 = (q.x1 - q.x2) / Math.sqrt(num.s1 * num.s1 / q.n1 + num.s2 * num.s2 / q.n2); DI = { d: "z", x: z2, lab: "z" }; lines = [altTxt("μ1", "μ2"), "z=" + N(z2), "p=" + N(T.p2(z2, v.alt, T.zc)), "x̄1=" + N(q.x1), "x̄2=" + N(q.x2), "n1=" + N(q.n1), "n2=" + N(q.n2)]; break; }
           case "t2": case "ti2": {
             var q2 = two(); pos(q2.s1, q2.s2, q2.n1 - 1, q2.n2 - 1); var df2, se, sp;
             if (v.pool === "yes") { df2 = q2.n1 + q2.n2 - 2; sp = Math.sqrt(((q2.n1 - 1) * q2.s1 * q2.s1 + (q2.n2 - 1) * q2.s2 * q2.s2) / df2); se = sp * Math.sqrt(1 / q2.n1 + 1 / q2.n2); }
             else { df2 = T.welchDf(q2.s1, q2.n1, q2.s2, q2.n2); se = Math.sqrt(q2.s1 * q2.s1 / q2.n1 + q2.s2 * q2.s2 / q2.n2); }
             var d = q2.x1 - q2.x2;
-            if (id === "t2") { var t2 = d / se; lines = [altTxt("μ1", "μ2"), "t=" + N(t2), "p=" + N(T.p2(t2, v.alt, T.tc(df2))), "df=" + N(df2)]; }
+            if (id === "t2") { var t2 = d / se; DI = { d: "t", df: df2, x: t2, lab: "t" }; lines = [altTxt("μ1", "μ2"), "t=" + N(t2), "p=" + N(T.p2(t2, v.alt, T.tc(df2))), "df=" + N(df2)]; }
             else { var me = T.tcrit(C, df2) * se; lines = [iv(d - me, d + me), "df=" + N(df2)]; }
             lines = lines.concat(["x̄1=" + N(q2.x1), "x̄2=" + N(q2.x2), "Sx1=" + N(q2.s1), "Sx2=" + N(q2.s2)]).concat(sp ? ["Sxp=" + N(sp)] : []).concat(["n1=" + N(q2.n1), "n2=" + N(q2.n2)]);
             break;
           }
-          case "p1": { pos(num.n, num.p0, 1 - num.p0); if (num.x < 0 || num.x > num.n) throw new E.CalcError("DOMAIN"); var ph = num.x / num.n, zp = (ph - num.p0) / Math.sqrt(num.p0 * (1 - num.p0) / num.n); lines = [altTxt("prop", N(num.p0)), "z=" + N(zp), "p=" + N(T.p2(zp, v.alt, T.zc)), "p̂=" + N(ph), "n=" + N(num.n)]; break; }
-          case "p2": { pos(num.n1, num.n2); var a1 = num.x1 / num.n1, a2 = num.x2 / num.n2, pp = (num.x1 + num.x2) / (num.n1 + num.n2), zz = (a1 - a2) / Math.sqrt(pp * (1 - pp) * (1 / num.n1 + 1 / num.n2));
+          case "p1": { pos(num.n, num.p0, 1 - num.p0); if (num.x < 0 || num.x > num.n) throw new E.CalcError("DOMAIN"); var ph = num.x / num.n, zp = (ph - num.p0) / Math.sqrt(num.p0 * (1 - num.p0) / num.n); DI = { d: "z", x: zp, lab: "z" }; lines = [altTxt("prop", N(num.p0)), "z=" + N(zp), "p=" + N(T.p2(zp, v.alt, T.zc)), "p̂=" + N(ph), "n=" + N(num.n)]; break; }
+          case "p2": { pos(num.n1, num.n2); var a1 = num.x1 / num.n1, a2 = num.x2 / num.n2, pp = (num.x1 + num.x2) / (num.n1 + num.n2), zz = (a1 - a2) / Math.sqrt(pp * (1 - pp) * (1 / num.n1 + 1 / num.n2)); DI = { d: "z", x: zz, lab: "z" };
             lines = [altTxt("p1", "p2"), "z=" + N(zz), "p=" + N(T.p2(zz, v.alt, T.zc)), "p̂1=" + N(a1), "p̂2=" + N(a2), "p̂=" + N(pp), "n1=" + N(num.n1), "n2=" + N(num.n2)]; break; }
           case "zi": { var o3 = one(); pos(num.sg, o3.n); var m3 = T.zcrit(C) * num.sg / Math.sqrt(o3.n); lines = [iv(o3.xb - m3, o3.xb + m3), "x̄=" + N(o3.xb)].concat(v.inpt === "data" ? ["Sx=" + N(o3.sx)] : []).concat(["n=" + N(o3.n)]); break; }
           case "ti": { var o4 = one(); pos(o4.sx, o4.n - 1); var m4 = T.tcrit(C, o4.n - 1) * o4.sx / Math.sqrt(o4.n); lines = [iv(o4.xb - m4, o4.xb + m4), "x̄=" + N(o4.xb), "df=" + N(o4.n - 1), "Sx=" + N(o4.sx), "n=" + N(o4.n)]; break; }
           case "zi2": { var q3 = two(); pos(num.s1, num.s2, q3.n1, q3.n2); var d3 = q3.x1 - q3.x2, m5 = T.zcrit(C) * Math.sqrt(num.s1 * num.s1 / q3.n1 + num.s2 * num.s2 / q3.n2); lines = [iv(d3 - m5, d3 + m5), "x̄1=" + N(q3.x1), "x̄2=" + N(q3.x2), "n1=" + N(q3.n1), "n2=" + N(q3.n2)]; break; }
           case "pi1": { pos(num.n); var ph1 = num.x / num.n, m6 = T.zcrit(C) * Math.sqrt(ph1 * (1 - ph1) / num.n); lines = [iv(ph1 - m6, ph1 + m6), "p̂=" + N(ph1), "n=" + N(num.n)]; break; }
           case "pi2": { pos(num.n1, num.n2); var b1 = num.x1 / num.n1, b2 = num.x2 / num.n2, m7 = T.zcrit(C) * Math.sqrt(b1 * (1 - b1) / num.n1 + b2 * (1 - b2) / num.n2); lines = [iv(b1 - b2 - m7, b1 - b2 + m7), "p̂1=" + N(b1), "p̂2=" + N(b2), "n1=" + N(num.n1), "n2=" + N(num.n2)]; break; }
-          case "chi": { var Om = S.mats[v.O]; if (!Om) throw new E.CalcError("UNDEFINED"); var ch = T.chiFromMats(Om); S.mats[v.Ex] = ch.E; lines = ["χ²=" + N(ch.x2), "p=" + N(ch.p), "df=" + N(ch.df), "Expected values saved in " + v.Ex]; break; }
+          case "chi": { var Om = S.mats[v.O]; if (!Om) throw new E.CalcError("UNDEFINED"); var ch = T.chiFromMats(Om); S.mats[v.Ex] = ch.E; DI = { d: "chi", df: ch.df, x: ch.x2, lab: "χ²", alt: ">" }; lines = ["χ²=" + N(ch.x2), "p=" + N(ch.p), "df=" + N(ch.df), "Expected values saved in " + v.Ex]; break; }
           case "gof": { var Ol = S.lists[v.O], El = S.lists[v.Ex]; if (!Ol.length || Ol.length !== El.length) throw new E.CalcError("DIM MISMATCH"); pos(num.df); var x2 = 0, cn = Ol.map(function (o, i) { var c = (o - El[i]) * (o - El[i]) / El[i]; x2 += c; return c; });
+            DI = { d: "chi", df: num.df, x: x2, lab: "χ²", alt: ">" };
             lines = ["χ²=" + N(x2), "p=" + N(1 - D.chiCdf(x2, num.df)), "df=" + N(num.df), "CNTRB={" + cn.map(function (c) { return cell(c); }).join(" ") + "}"]; break; }
-          case "f2": { var q4 = v.inpt === "data" ? two() : { s1: num.sx1, n1: num.n1, s2: num.sx2, n2: num.n2 }; pos(q4.s1, q4.s2, q4.n1 - 1, q4.n2 - 1); var Fv = q4.s1 * q4.s1 / (q4.s2 * q4.s2), d1 = q4.n1 - 1, d2 = q4.n2 - 1, cf = D.fCdf(Fv, d1, d2);
+          case "f2": { var q4 = v.inpt === "data" ? two() : { s1: num.sx1, n1: num.n1, s2: num.sx2, n2: num.n2 }; pos(q4.s1, q4.s2, q4.n1 - 1, q4.n2 - 1); var Fv = q4.s1 * q4.s1 / (q4.s2 * q4.s2), d1 = q4.n1 - 1, d2 = q4.n2 - 1, cf = D.fCdf(Fv, d1, d2); DI = { d: "f", d1: d1, d2: d2, x: Fv, lab: "F" };
             lines = [altTxt("σ1", "σ2"), "F=" + N(Fv), "p=" + N(v.alt === "<" ? cf : v.alt === ">" ? 1 - cf : 2 * Math.min(cf, 1 - cf)), "Sx1=" + N(q4.s1), "Sx2=" + N(q4.s2), "n1=" + N(q4.n1), "n2=" + N(q4.n2)]; break; }
           case "lrt": case "lri": {
             var X = S.lists[v.L], Y = S.lists[v.L2], W = v.F ? S.lists[v.F] : X.map(function () { return 1; }); if (X.length !== Y.length || W.length !== X.length) throw new E.CalcError("DIM MISMATCH");
             var g = E.STAT.regress("lina", X, Y, v.F ? W : null), n = 0, mx = 0, sxx = 0, sse = 0; W.forEach(function (w, i) { n += w; mx += w * X[i]; }); mx /= n;
             W.forEach(function (w, i) { sxx += w * (X[i] - mx) * (X[i] - mx); sse += w * Math.pow(Y[i] - g.f(X[i]), 2); });
             var dfr = n - 2; pos(dfr, sxx); var sres = Math.sqrt(sse / dfr), seb = sres / Math.sqrt(sxx);
-            if (id === "lrt") { var tt = g.b / seb; lines = ["y=a+bx", altTxt("β&ρ", "0"), "t=" + N(tt), "p=" + N(T.p2(tt, v.alt, T.tc(dfr))), "df=" + N(dfr), "a=" + N(g.a), "b=" + N(g.b), "s=" + N(sres), "r²=" + N(g.r2), "r=" + N(g.r)]; }
+            if (id === "lrt") { var tt = g.b / seb; DI = { d: "t", df: dfr, x: tt, lab: "t" }; lines = ["y=a+bx", altTxt("β&ρ", "0"), "t=" + N(tt), "p=" + N(T.p2(tt, v.alt, T.tc(dfr))), "df=" + N(dfr), "a=" + N(g.a), "b=" + N(g.b), "s=" + N(sres), "r²=" + N(g.r2), "r=" + N(g.r)]; }
             else { var mb = T.tcrit(C, dfr) * seb; lines = ["y=a+bx", iv(g.b - mb, g.b + mb), "b=" + N(g.b), "df=" + N(dfr), "s=" + N(sres), "a=" + N(g.a), "r²=" + N(g.r2), "r=" + N(g.r)]; }
             break;
           }
         }
       } catch (e) { if (!(e instanceof E.CalcError)) { console.error(e); e = new E.CalcError("STAT"); } S.err = { name: e.name, pos: -1, toks: [], at: 0, ed: 1, back: "form" }; S.screen = "err"; return draw(); }
       S.fmMem = S.fmMem || {}; S.fmMem[id] = JSON.parse(JSON.stringify(v));
+      if (wantDraw && DI) { var pl = lines.filter(function (l) { return /^p=/.test(l); })[0] || ""; S.td = Object.assign({ alt: v.alt || "≠", p: pl.slice(2) }, DI); S.screen = "tdraw"; save(); return draw(); }
       S.hist.push({ in: [TDEF[id][0]], out: { text: "", html: lines.map(function (l) { return "<div>" + esc(l) + "</div>"; }).join("") }, label: 1, block: 1 }); S.screen = "home"; save(); draw();
+    }
+
+    // Draw for a test: the curve, the shaded p-value area, the statistic and p at the bottom.
+    function drawTD() {
+      var td = S.td, D = E.DIST, pdf, x0, x1;
+      if (td.d === "z") { pdf = function (x) { return D.normPdf(x, 0, 1); }; x1 = Math.max(3.5, Math.min(8, Math.abs(td.x) + 0.5)); x0 = -x1; }
+      else if (td.d === "t") { pdf = function (x) { return D.tPdf(x, td.df); }; x1 = Math.max(3.5, Math.min(10, Math.abs(td.x) + 0.5)); x0 = -x1; }
+      else if (td.d === "chi") { pdf = function (x) { return D.chiPdf(x, td.df); }; x0 = 0; x1 = Math.max(td.df + 4 * Math.sqrt(2 * td.df), Math.min(td.x * 1.15, 4 * (td.df + 10))); }
+      else { pdf = function (x) { return D.fPdf(x, td.d1, td.d2); }; x0 = 0; x1 = Math.max(5, Math.min(td.x * 1.2, 30)); }
+      var top = 0; for (var k = 1; k < 300; k++) { var yy = pdf(x0 + (x1 - x0) * k / 300); if (isFinite(yy)) top = Math.max(top, yy); } top = Math.min(top, 3) || 0.5;
+      body.classList.add("sc84-gbody");
+      body.innerHTML = '<canvas class="sc84-cv"></canvas><div class="sc84-gt"></div><div class="sc84-gb"></div>';
+      var cv = body.querySelector("canvas"), dpr = window.devicePixelRatio || 1; cv.width = Math.round(body.clientWidth * dpr); cv.height = Math.round(body.clientHeight * dpr);
+      var c = cv.getContext("2d"), y0 = -0.25 * top, y1 = 1.15 * top, PX = function (x) { return (x - x0) / (x1 - x0) * cv.width; }, PY = function (y) { return (y1 - y) / (y1 - y0) * cv.height; };
+      c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height);
+      var inside = function (x) { var s = td.x; if (td.alt === "<") return x <= s; if (td.alt === ">") return x >= s; var a = td.d === "z" || td.d === "t" ? Math.abs(s) : s; return td.d === "z" || td.d === "t" ? Math.abs(x) >= a : x >= s; };
+      if (td.alt === "≠" && (td.d === "chi" || td.d === "f")) { var m = td.d === "f" ? 1 : td.df; inside = function (x) { return td.x >= m ? x >= td.x : x <= td.x; }; } // F/χ² two-sided: the tail on the statistic's side
+      c.fillStyle = "rgba(31,79,209,.45)";
+      var N = 600; for (var i = 0; i < N; i++) { var xa = x0 + (x1 - x0) * i / N, xb = x0 + (x1 - x0) * (i + 1) / N, xm = (xa + xb) / 2; if (inside(xm)) { var yv = pdf(xm); if (isFinite(yv)) c.fillRect(PX(xa), PY(Math.min(yv, y1)), PX(xb) - PX(xa) + 1, PY(0) - PY(Math.min(yv, y1))); } }
+      c.strokeStyle = "#111"; c.lineWidth = 1.2 * dpr; c.beginPath(); c.moveTo(0, PY(0)); c.lineTo(cv.width, PY(0)); c.stroke();
+      c.strokeStyle = "#1f4fd1"; c.lineWidth = 2 * dpr; c.beginPath();
+      for (var j = 0; j <= N; j++) { var x = x0 + (x1 - x0) * j / N, y = pdf(x); if (!isFinite(y)) continue; var py = PY(Math.min(y, y1 * 1.5)); j ? c.lineTo(PX(x), py) : c.moveTo(PX(x), py); } c.stroke();
+      body.querySelector(".sc84-gt").textContent = TDEF[S.fm.id][0] + (td.df != null ? "  df=" + short(td.df) : td.d1 != null ? "  df=" + td.d1 + "," + td.d2 : "");
+      body.querySelector(".sc84-gb").innerHTML = esc(td.lab) + "=" + esc(short(td.x)) + '<span class="r">p=' + esc(td.p) + "</span>";
     }
 
     // ---------- table ----------
@@ -806,6 +834,7 @@
       if (S.screen === "sted") return drawSted();
       if (S.screen === "med") return drawMed();
       if (S.screen === "form") return drawForm();
+      if (S.screen === "tdraw") return drawTD();
       if (S.screen === "wiz") return drawWiz();
       if (S.screen === "mode" || S.screen === "format" || S.screen === "ploted") {
         var LIST = S.screen === "mode" ? MODES : S.screen === "format" ? FORMATS : PLOTROWS, obj = S.screen === "mode" ? S.mode : S.screen === "format" ? S.fmt : S.plots[S.plotK], at = S.screen === "mode" ? S.modeAt : S.screen === "format" ? S.fmtAt : S.plotAt;

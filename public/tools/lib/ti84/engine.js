@@ -10,7 +10,7 @@
     "logBASE(", "nDeriv(", "fMin(", "fMax(", "fnInt(", "Σ(", "randInt(", "real(", "imag(", "conj(", "angle(", "P►Rx(", "P►Ry(", "R►Pr(", "R►Pθ(", "not(",
     "dim(", "sum(", "prod(", "mean(", "median(", "stdDev(", "variance(", "seq(", "cumSum(", "ΔList(", "SortA(", "SortD(", "augment(",
     "normalpdf(", "normalcdf(", "invNorm(", "invT(", "tpdf(", "tcdf(", "χ²pdf(", "χ²cdf(", "Fpdf(", "Fcdf(", "binompdf(", "binomcdf(", "poissonpdf(", "poissoncdf(", "geometpdf(", "geometcdf(",
-    "det(", "identity(", "ref(", "rref(", "rowSwap(", "row+(", "*row(", "*row+(", "randM("];
+    "ANOVA(", "det(", "identity(", "ref(", "rref(", "rowSwap(", "row+(", "*row(", "*row+(", "randM("];
   var CONV = ["►Frac", "►Dec", "►DMS", "►F◄►D", "►n/d◄►Un/d", "►Rect", "►Polar"];
   var POST = ["²", "³", "⁻¹", "!", "°", "ʳ", "′", "″", "ᵀ"];
   var WORDS = [" nPr ", " nCr ", " and ", " or ", " xor ", "ˣ√", "Ans", "rand", "→", "⁄", "ᴇ", "π", "e", "i", "⁻", "θ",
@@ -399,6 +399,17 @@
           var m1 = v(1); return lift2(m0, m1, function (a, b) { return (f === "min(" ? Math.min : Math.max)(real(a, at), real(b, at)); });
         }
         case "dim(": { need(1); var dv = v(0); if (isM(dv)) return mdim(dv); if (!Array.isArray(dv)) err("DATA TYPE", at); return dv.length; }
+        case "ANOVA(": { // one-way analysis of variance on 2 to 20 lists
+          if (A.length < 2 || A.length > 20) err("ARGUMENT", at);
+          var groups = A.map(function (_, k) { return list(k).map(function (x) { return real(x, at); }); }), Nn = 0, tot = 0;
+          groups.forEach(function (g) { if (!g.length) err("INVALID DIM", at); Nn += g.length; g.forEach(function (x) { tot += x; }); });
+          var GM = tot / Nn, ssf = 0, sse = 0;
+          groups.forEach(function (g) { var m = g.reduce(function (a, b) { return a + b; }, 0) / g.length; ssf += g.length * (m - GM) * (m - GM); g.forEach(function (x) { sse += (x - m) * (x - m); }); });
+          var dff = groups.length - 1, dfe = Nn - groups.length; if (dfe < 1) err("DIVIDE BY 0", at);
+          var msf = ssf / dff, mse = sse / dfe, Fa = mse ? msf / mse : Infinity;
+          ctx.extra = { F: Fa, p: isFinite(Fa) ? 1 - DIST.fCdf(Fa, dff, dfe) : 0, dff: dff, ssf: ssf, msf: msf, dfe: dfe, sse: sse, mse: mse, sxp: Math.sqrt(mse) };
+          hint = "anova"; return Fa;
+        }
         case "det(": { need(1); var dm = v(0); if (!isM(dm)) err("DATA TYPE", at); return det(dm); }
         case "identity(": { need(1); var idn = int(v(0), at); if (idn < 1 || idn > 99) err("INVALID DIM", at); return ident(idn); }
         case "ref(": case "rref(": { need(1); var rm = v(0); if (!isM(rm)) err("DATA TYPE", at); return rrefM(rm, f === "rref(").m; }
@@ -639,7 +650,7 @@
     }
     var value = check(ev(tree));
     if ((isC(value) || Array.isArray(value) && value.some(isC)) && !tree.hasI && !complexOk) err("NONREAL ANS");
-    return { value: value, hint: hint, usedFrac: hasFrac(tree) };
+    return { value: value, hint: hint, usedFrac: hasFrac(tree), extra: ctx.extra };
   }
   function hasFrac(n) { if (!n || typeof n !== "object") return false; if (n.t === "frac") return true; return ["a", "b"].some(function (k) { return hasFrac(n[k]); }) || (n.args || []).some(hasFrac); }
   function integrate(f, a, b) { // adaptive Simpson
@@ -690,6 +701,11 @@
   function show(res, mode) {
     mode = mode || {};
     if (res.hint === "done") return { text: "Done", html: "Done" };
+    if (res.hint === "anova" && res.extra) {
+      var x = res.extra, N = function (v) { return isFinite(v) ? numText(v, mode) : "undef"; };
+      var L = ["One-way ANOVA", "F=" + N(x.F), "p=" + N(x.p), "Factor", " df=" + N(x.dff), " SS=" + N(x.ssf), " MS=" + N(x.msf), "Error", " df=" + N(x.dfe), " SS=" + N(x.sse), " MS=" + N(x.mse), "Sxp=" + N(x.sxp)];
+      return { text: "F=" + N(x.F), html: L.map(function (l) { return "<div>" + esc(l).replace(/^ /, "&nbsp;&nbsp;") + "</div>"; }).join(""), block: true };
+    }
     if (isM(res.value)) {
       var cells = res.value.mat.map(function (r) { return r.map(function (x) { return show({ value: x, hint: res.hint, usedFrac: res.usedFrac }, mode); }); });
       return { text: "[" + cells.map(function (r) { return "[" + r.map(function (c) { return c.text; }).join(" ") + "]"; }).join("") + "]",
