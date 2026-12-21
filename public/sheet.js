@@ -132,7 +132,7 @@
     document.body.appendChild(stage);
     try {
       // Lay out each +++ page; blocks that do not fit move on to a new page.
-      const groups = [], room = H - HEAD - FOOT - 22 - 60; // 60: safety so a box never runs into the footer
+      const groups = [], tall = [], room = H - HEAD - FOOT - 22 - 60; // 60: safety so a box never runs into the footer
       for (const md of pages) {
         const probe = pageEl(meta, 1, 1); probe.style.height = "auto"; stage.appendChild(probe);
         const body = probe.querySelector(".sh-body"), blocks = blocksOf(md);
@@ -141,6 +141,7 @@
         let cur = [], used = 0;
         for (const b of blocks) {
           const cs = getComputedStyle(b), h = b.getBoundingClientRect().height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
+          if (h > room + 40) { const t = b.querySelector(".boxtitle"); tall.push(t ? t.textContent.trim() : "A block"); } // taller than a page: it would be cut off
           if (cur.length && used + h > room) { groups.push(cur); cur = []; used = 0; }
           cur.push(b); used += h;
         }
@@ -160,7 +161,7 @@
         const blob = await new Promise((res) => opts.jpeg ? cv.toBlob(res, "image/jpeg", 0.9) : cv.toBlob((b) => (b && b.type === "image/webp" ? res(b) : cv.toBlob(res, "image/jpeg", 0.9)), "image/webp", 0.9)); // 2x pages: sharp graphs and maths
         out.push({ blob, width: cv.width, height: cv.height });
       }
-      return { meta, pages: out };
+      return { meta, pages: out, tall };
     } finally { stage.remove(); }
   };
   window.sheetMeta = (text) => parse(text).meta;
