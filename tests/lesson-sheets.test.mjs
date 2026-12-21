@@ -17,7 +17,7 @@ async function setup() {
     INSERT INTO enrollments (user_id, course_id) VALUES (2, 7);
     INSERT INTO lessons (id, course_id, position, title, unit_title) VALUES (71, 7, 1, '1.1 Change in Tandem', 'Unit 1'), (72, 7, 2, '1.2 Rates of Change', 'Unit 1'), (73, 7, 3, '1.3 Rates in Polynomials', 'Unit 1');
     INSERT INTO sheet_live (user_id, lesson_id, teacher_id, expires_at) VALUES (2, 71, 1, datetime('now', '+2 hours')), (2, 72, 1, datetime('now', '+2 hours')), (2, 73, 1, datetime('now', '+2 hours'));`);
-  const env = { DB };
+  const env = { DB, LEARN_SHEETS: "on" };
   const req = (path, cookie, body, method) => new Request("https://x" + path, { method: method || (body ? "POST" : "GET"), headers: { Cookie: `sa_session=${cookie}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
   return { DB, T, S, sheets: (p, c, b, m) => handleLearnSheets(req(p, c, b, m), env), learn: (p, c, b) => handleLearn(req(p, c, b), env) };
 }

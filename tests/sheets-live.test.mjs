@@ -16,7 +16,7 @@ async function setup() {
     INSERT INTO courses (id, title, published) VALUES (7, 'AP Precalculus', 1);
     INSERT INTO enrollments (user_id, course_id) VALUES (2, 7);
     INSERT INTO lessons (id, course_id, position, title, unit_title) VALUES (71, 7, 1, '1.1 Change in Tandem', 'Unit 1');`);
-  const env = { DB, FILES: { put: async (k, v) => files.set(k, v) } };
+  const env = { DB, LEARN_SHEETS: "on", FILES: { put: async (k, v) => files.set(k, v) } };
   const req = (path, cookie, body, method) => new Request("https://x" + path, { method: method || (body ? "POST" : "GET"), headers: { Cookie: `sa_session=${cookie}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
   return { DB, T, S, files, sheets: (p, c, b, m) => handleLearnSheets(req(p, c, b, m), env) };
 }
@@ -57,4 +57,18 @@ test("class notes open only in a live class; homework only when given and before
   const late = await open(hw.token); assert.equal(late.status, 403); assert.equal((await late.json()).code, "closed");
   assert.equal((await sheets(`/api/teach/lsheets/${notes.id}/assign`, T, { userIds: [2] })).status, 400); // only homework is given
   assert.equal((await sheets("/api/lsheet/" + notes.token, T)).status, 200); // the teacher is never gated
+});
+
+test("with LEARN_SHEETS off nothing about sheets is touched or locked (the live site)", async () => {
+  const { DB, T, S } = await setup();
+  const { handleLearn } = await import("../cloudflare/learn.ts");
+  DB.raw.exec("DROP TABLE sheet_live; DROP TABLE sheet_assignments; DROP TABLE lesson_unlocks; DROP TABLE lesson_sheet_progress; DROP TABLE lesson_sheets;"); // the live database has none of these tables yet
+  const off = { DB }, call = (h, p, c, b) => h(new Request("https://x" + p, { method: b ? "POST" : "GET", headers: { Cookie: `sa_session=${c}`, "Content-Type": "application/json" }, body: b ? JSON.stringify(b) : undefined }), off);
+  const r = await call(handleLearnSheets, "/api/teach/lsheets", T);
+  assert.equal(r.status, 404); assert.equal((await r.json()).code, "sheets_off");
+  assert.equal((await call(handleLearnSheets, "/api/lsheet/" + "a".repeat(24), S)).status, 404);
+  const course = await call(handleLearn, "/api/learn/courses/7", S); assert.equal(course.status, 200);
+  assert.equal((await course.json()).lessons[0].locked, false);
+  const lesson = await call(handleLearn, "/api/learn/lessons/71", S); assert.equal(lesson.status, 200);
+  assert.deepEqual((await lesson.json()).sheets, []);
 });

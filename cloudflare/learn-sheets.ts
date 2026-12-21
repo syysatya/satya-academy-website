@@ -22,6 +22,9 @@ type Row = Record<string, unknown>;
 export const KINDS = ["notes", "practice", "homework"];
 const KIND_NAMES: Record<string, string> = { notes: "notes", note: "notes", "class notes": "notes", "class-notes": "notes", practice: "practice", "practice sheet": "practice", homework: "homework", hw: "homework", "home work": "homework" };
 export const PASS_PERCENT = 80;
+// Interactive lesson sheets are switched on per site with the variable LEARN_SHEETS = "on" (wrangler.jsonc, staging only for now).
+// Off: no sheet routes, no lesson locking, no sheet cards, and none of the sheet tables are touched, so the live database does not need migrations 0064 to 0066 yet.
+export const sheetsOn = (env: { LEARN_SHEETS?: string }) => env.LEARN_SHEETS === "on";
 const IST_MS = 330 * 60000; // homework is due at the end of the day in India
 const LIVE_HOURS = 4;
 
@@ -89,6 +92,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
   const url = new URL(request.url), p = url.pathname, method = request.method;
   const pub = p.match(/^\/api\/lsheet\/([0-9a-f]{24})(?:\/(check|reveal))?$/);
   if (!pub && !p.startsWith("/api/teach/lsheets") && p !== "/api/teach/lesson-index" && p !== "/api/teach/live" && !/^\/api\/teach\/lessons\/\d+\/unlock$/.test(p)) return null;
+  if (!sheetsOn(env)) return fail("Interactive sheets are not switched on yet.", 404, "sheets_off");
   if (method !== "GET") { const o = request.headers.get("Origin"); if (o && o !== url.origin) return fail("Origin not allowed.", 403); }
   try {
     const db = env.DB;
