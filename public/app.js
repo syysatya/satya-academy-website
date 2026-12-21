@@ -204,3 +204,21 @@ function newDot(key) {
   const d = NEW_FEATURES[key]; if (!d || seenNew(key) || Date.now() > Date.parse(d + "T00:00") + 30 * 86400000) return "";
   return `<span class="new-dot" data-new="${key}" title="New" aria-label="New"></span>`;
 }
+
+// Automatic bug reports: a JavaScript error on a logged-in page goes to the admin Bug tracker by itself
+// (at most 3 per page visit, each message once per browser session; the server keeps one open report per message).
+(function () {
+  var sent = 0, NOISE = /ResizeObserver loop|^Script error\.?$|Non-Error promise rejection|AbortError|NetworkError|Failed to fetch|Load failed|extension:\/\//i;
+  function report(msg, stack) {
+    msg = String(msg || "Unknown error").slice(0, 120);
+    if (NOISE.test(msg) || NOISE.test(String(stack || "")) || sent >= 3 || location.pathname === "/login") return;
+    var key = "sa_err:" + msg;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) {}
+    sent++;
+    fetch("/api/bugs", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, keepalive: true,
+      body: JSON.stringify({ auto: true, severity: "high", title: "Auto: " + msg, page: location.pathname + location.hash,
+        details: String(stack || "").slice(0, 3000) + "\n\nBrowser: " + navigator.userAgent }) }).catch(function () {});
+  }
+  window.addEventListener("error", function (e) { report(e.message, e.error && e.error.stack ? e.error.stack : (e.filename || "") + ":" + (e.lineno || "")); });
+  window.addEventListener("unhandledrejection", function (e) { var r = e.reason; report(r && r.message ? r.message : r, r && r.stack); });
+})();
