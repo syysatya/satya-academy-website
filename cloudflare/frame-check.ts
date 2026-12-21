@@ -3,6 +3,9 @@
 import type { Env } from "./worker";
 import { currentUser, fail, json } from "./platform";
 
+// Sites known to refuse being shown inside other pages. Checked first, because some (e.g. Khan Academy) also block our server's check.
+const KNOWN_BLOCKED = /(^|\.)(khanacademy\.org|google\.com|youtube\.com|facebook\.com|instagram\.com|x\.com|twitter\.com|linkedin\.com|github\.com|stackoverflow\.com|chatgpt\.com|openai\.com|claude\.ai|quizlet\.com|chegg\.com|coursera\.org|udemy\.com|ixl\.com|collegeboard\.org|brilliant\.org|byjus\.com|wolframalpha\.com|mathway\.com|symbolab\.com|amazon\.com|reddit\.com|microsoft\.com|live\.com|office\.com)$/i;
+
 export async function handleFrameCheck(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url);
   if (url.pathname !== "/api/frame-check") return null;
@@ -11,9 +14,11 @@ export async function handleFrameCheck(request: Request, env: Env): Promise<Resp
   let t: URL;
   try { t = new URL(target); } catch { return fail("Not a link.", 400); }
   if (t.protocol !== "https:" || /^(localhost|127\.|10\.|192\.168\.|169\.254\.)/i.test(t.hostname)) return fail("Use an https link.", 400);
+  if (KNOWN_BLOCKED.test(t.hostname)) return json({ ok: true, blocked: true });
   try {
     const r = await fetch(t.toString(), { method: "GET", redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (SatyaClassroom frame check)" }, signal: AbortSignal.timeout(6000) });
     try { await r.body?.cancel(); } catch {}
+    if (!r.ok) return json({ ok: false, blocked: false }); // the site refused our check (bot protection): unknown
     const xfo = (r.headers.get("x-frame-options") || "").toLowerCase();
     const fa = ((r.headers.get("content-security-policy") || "").match(/frame-ancestors([^;]*)/i) || [])[1] || "";
     const faList = fa.trim().toLowerCase().split(/\s+/).filter(Boolean);

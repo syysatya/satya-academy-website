@@ -1131,23 +1131,35 @@ async function addGdocPages(link) {
   } catch (e) { note(""); toast(e.message || "Could not get the file from Google.", true); }
 }
 // Loading cover for Docs / web tabs, with an "open in new tab" way out if the page stays blank.
+const KNOWN_BLOCKED = /(^|\.)(khanacademy\.org|google\.com|youtube\.com|facebook\.com|instagram\.com|x\.com|twitter\.com|linkedin\.com|github\.com|stackoverflow\.com|chatgpt\.com|openai\.com|claude\.ai|quizlet\.com|chegg\.com|coursera\.org|udemy\.com|ixl\.com|collegeboard\.org|brilliant\.org|byjus\.com|wolframalpha\.com|mathway\.com|symbolab\.com|amazon\.com|reddit\.com|microsoft\.com|live\.com|office\.com)$/i;
+const blockedHost = (u) => { try { const h = new URL(u).hostname; return !/^docs\.google\.com$/i.test(h) && KNOWN_BLOCKED.test(h); } catch (e) { return false; } };
+// Always-there help strip on web tabs: if the page is blank, open it in a new tab and share it.
+function webHelp(url) {
+  let h = $("#webhelp"); if (!h) { h = document.createElement("div"); h.id = "webhelp"; h.style.cssText = "position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;background:rgba(13,39,72,.92);color:#eaf1fb;font:12px system-ui;padding:5px 6px 5px 12px;border-radius:999px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3)";
+    h.innerHTML = '<span>Page blank or "refused to connect"? The site blocks being shown here.</span><a target="_blank" rel="noopener" style="background:#1f4fd1;color:#fff;border-radius:999px;padding:3px 10px;text-decoration:none">Open in new tab</a><button type="button" title="Hide" style="border:0;background:none;color:#cfd8e6;cursor:pointer">✕</button>';
+    h.querySelector("button").onclick = () => (h.hidden = true); $("#stage").appendChild(h); }
+  h.hidden = !url || /^https:\/\/docs\.google\.com\//.test(url); if (url) h.querySelector("a").href = url;
+}
 function webLoading(url) {
+  webHelp(url);
   let c = $("#webload"); if (!c) { c = document.createElement("div"); c.id = "webload"; c.style.cssText = "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#111;color:#cfd8e6;font:14px system-ui;z-index:2;text-align:center;padding:20px"; $("#stage").appendChild(c);
     $("#webframe").addEventListener("load", () => { const src = $("#webframe").getAttribute("src"); if (src) setTimeout(() => { if (c.dataset.blocked !== src) c.hidden = true; }, 300); }); }
   if (!url) { c.hidden = true; return; }
   c.innerHTML = '<div>Loading the page…</div><div style="font-size:12px;opacity:.75">Google Docs and Sheets can take a few seconds. If it stays blank, the site may not allow being shown here.</div><a target="_blank" rel="noopener" style="color:#8fb8ff">Open it in a new tab</a>';
   c.querySelector("a").href = url.replace("&embedded=true", "").replace("?rm=minimal", ""); c.hidden = false;
+  const showBlocked = () => { c.dataset.blocked = url;
+    c.innerHTML = '<div style="font-size:16px">🚫 ' + esc(new URL(url).hostname) + ' does not allow being shown inside the classroom</div><div style="font-size:12px;opacity:.75">The site blocks it. Open it in a new tab, then use Share screen to show it to the class.</div><a target="_blank" rel="noopener" style="color:#8fb8ff;font-size:15px">Open it in a new tab</a>';
+    c.querySelector("a").href = url; c.hidden = false; $("#webhelp").hidden = true; };
+  if (blockedHost(url)) return showBlocked();
   if (!/^https:\/\/docs\.google\.com\//.test(url)) fetch("/api/frame-check?u=" + encodeURIComponent(url), { credentials: "same-origin" }).then((r) => r.json()).then((d) => {
-    if (!d || !d.blocked || $("#webframe").getAttribute("src") !== url) return; c.dataset.blocked = url;
-    c.innerHTML = '<div style="font-size:16px">🚫 ' + esc(new URL(url).hostname) + ' does not allow being shown inside the classroom</div><div style="font-size:12px;opacity:.75">The site blocks it. Open it in a new tab, then use Share screen to show it to the class.</div><a target="_blank" rel="noopener" style="color:#8fb8ff">Open it in a new tab</a>';
-    c.querySelector("a").href = url; c.hidden = false; }).catch(() => {});
+    if (!d || !d.blocked || $("#webframe").getAttribute("src") !== url) return; showBlocked(); }).catch(() => {});
 }
 function addWeb() {
   let u = (prompt("Paste the web page link (https). Some sites do not allow being shown inside another page; then you will see a blank box:") || "").trim(); if (!u) return;
   if (!/^https:\/\//i.test(u)) u = "https://" + u.replace(/^http:\/\//i, "");
   if (!/^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(:\d{2,5})?(\/[^\s"'<>\\]{0,300})?$/.test(u) || u.includes("@")) return toast("That is not a valid https link.", true);
   fetch("/api/frame-check?u=" + encodeURIComponent(u), { credentials: "same-origin" }).then((r) => r.json()).catch(() => ({})).then((d) => {
-    if (d && d.blocked) { if (confirm(new URL(u).hostname + " does not allow being shown inside another page (the site blocks it).\n\nOK = open it in a new tab, then share that tab with Share screen.\nCancel = do nothing.")) window.open(u, "_blank", "noopener"); return; }
+    if (blockedHost(u) || (d && d.blocked)) { if (confirm(new URL(u).hostname + " does not allow being shown inside another page (the site blocks it).\n\nOK = open it in a new tab, then share that tab with Share screen.\nCancel = do nothing.")) window.open(u, "_blank", "noopener"); return; }
     tabsAdd({ k: "web", title: (prompt("Tab name:", "Web page") || "Web page").slice(0, 40), pg: 0, n: 0, url: u });
   });
 }
