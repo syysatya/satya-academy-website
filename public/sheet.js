@@ -42,6 +42,7 @@
 .sh-body h2.sh-key{margin:4px 0 14px;font-size:25px}
 .sh-body .ansrow{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;border-bottom:1px solid #e3e8f0}
 .sh-body .ans{display:flex;gap:12px;padding:9px 0;min-width:0}.sh-body .ans>b{color:#0b2a55;flex:none;min-width:38px}.sh-body .ans>div{flex:1;min-width:0}.sh-body .ans p{margin:0 0 4px}`;
+  const HW_NOTE = "AI-generated, expert-reviewed. If you still find any errors, please let us know."; // foot of every homework page
   const ESC = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let style;
 
@@ -158,7 +159,7 @@
   function pageEl(meta, n, total) {
     const el = document.createElement("div"); el.className = "sh-page";
     el.innerHTML = `<div class="sh-head"><b>${ESC(meta.title)}</b><span>${ESC([meta.course, meta.unit].filter(Boolean).join(" · ") || "Satya Academy")}</span></div><div class="sh-body"></div>
-      <div class="sh-foot"><span>Satya Academy · satyaacademy.org</span><span>Page ${n}</span></div>`;
+      <div class="sh-foot"><span>Satya Academy · satyaacademy.org</span>${meta.homework ? `<span>${HW_NOTE}</span>` : ""}<span>Page ${n}</span></div>`;
     return el;
   }
 
