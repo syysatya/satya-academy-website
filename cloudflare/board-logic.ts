@@ -7,13 +7,14 @@ export const KINDS = ["pen", "hl", "line", "arrow", "rect", "ellipse", "text", "
 export const IMG_KEY = /^boardimg\/[0-9a-f-]{36}\.(webp|png|jpg)$/;
 export const MAX_INSERT_PAGES = 40;
 export const PAPERS = ["grid", "lines", "blank"] as const;
-export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 300, pages: 60, ids: 500, message: 256 * 1024 };
+export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 2000, pages: 60, ids: 500, message: 256 * 1024 };
 
 // Host controls: chatOff / filesOff block every student; block.* blocks single students (by user id).
 // Blocking drawing keeps what students already drew; it only stops new ink.
 export interface Perms { chatOff?: boolean; filesOff?: boolean; block?: { draw: number[]; chat: number[]; files: number[] } }
-export interface BoardMeta extends Perms { curOff?: boolean; paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number }
-export interface Tab { id: string; k: "board" | "pdf" | "sheet" | "slides" | "screen" | "graph"; title: string; pg: number; n: number; url?: string; key?: string }
+export interface BoardMeta extends Perms { curOff?: boolean; paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number; timer?: Timer | null; calc?: { acts: string[] } | null }
+export interface Timer { end: number; dur: number; label: string; paused?: number }
+export interface Tab { id: string; k: "board" | "pdf" | "sheet" | "slides" | "screen" | "graph" | "yt" | "doc" | "web"; title: string; pg: number; n: number; url?: string; key?: string; vid?: string; play?: boolean; at?: number }
 export interface View { cx: number; ty: number; z: number }
 export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string; r?: number }
 export interface BoardTag { id: number; name: string; teacher: boolean; writable: boolean }
@@ -179,6 +180,23 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
       else { if (what === "draw") meta.locked = !on; else if (what === "chat") meta.chatOff = !on; else meta.filesOff = !on; list.length = 0; }
       return { out: [{ to: "all", msg: { t: "perm", locked: meta.locked, ...permsOf(meta) } }], meta: true };
     }
+    case "calc": // teacher shows their Satya Calc 84 to the class (on) or stops (off); a fresh shared calculator each time
+      meta.calc = m.on ? { acts: [] } : null;
+      return { out: [{ to: "all", msg: { t: "calc", on: !!meta.calc } }], meta: true };
+    case "calcact": { // one key action on the shared calculator; kept so late joiners replay it
+      const a = String(m.a || "");
+      if (!meta.calc || !a || a.length > 40 || meta.calc.acts.length >= 4000) return { out: [] };
+      meta.calc.acts.push(a);
+      return { out: [{ to: "others", msg: { t: "calcact", a } }], meta: meta.calc.acts.length % 20 === 0 }; // saved every 20 keys (kept in memory meanwhile)
+    }
+    case "timer": { // teacher: { sec: 1..5999 to start, 0 = stop, pause: true/false }
+      const sec = Math.round(Number(m.sec) || 0), now = Date.now();
+      if (m.pause !== undefined && meta.timer) {
+        if (m.pause && !meta.timer.paused) meta.timer.paused = Math.max(0, meta.timer.end - now);
+        else if (!m.pause && meta.timer.paused) { meta.timer.end = now + meta.timer.paused; delete meta.timer.paused; }
+      } else meta.timer = sec > 0 && sec < 6000 ? { end: now + sec * 1000, dur: sec, label: String(m.label || "").slice(0, 60) } : null;
+      return { out: [{ to: "all", msg: { t: "timer", timer: meta.timer || null, now } }], meta: true };
+    }
     case "lock":
       meta.locked = !!m.on;
       return { out: [{ to: "all", msg: { t: "lock", on: meta.locked } }], meta: true };
@@ -231,16 +249,21 @@ export function chatMessage(raw: string, tag: BoardTag, now = Date.now()): ChatM
   return { id: now.toString(36) + Math.random().toString(36).slice(2, 6), by: tag.id, name: tag.name, teacher: tag.teacher, text, at: now };
 }
 
+const DOCS = /^https:\/\/docs\.google\.com\/(document|spreadsheets|presentation|forms)\/d\/[A-Za-z0-9_-]{10,100}(\/[a-z]+)?(\?[A-Za-z0-9_=&%.-]{0,200})?$/;
+const WEB = /^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(:\d{2,5})?(\/[^\s"'<>\\]{0,300})?$/;
 const SLIDES = /^https:\/\/docs\.google\.com\/presentation\/d\/[A-Za-z0-9_-]{10,100}$/;
 export function cleanTabs(raw: unknown[], pages: number): Tab[] {
   const out: Tab[] = [];
   for (const r of raw.slice(0, 30) as Record<string, unknown>[]) {
     if (!r || typeof r.id !== "string" || !/^[a-z0-9]{1,20}$/.test(r.id) || out.some((x) => x.id === r.id)) continue;
-    const k = r.k === "pdf" || r.k === "sheet" || r.k === "slides" || r.k === "screen" || r.k === "graph" ? r.k : "board";
+    const k = r.k === "pdf" || r.k === "sheet" || r.k === "slides" || r.k === "screen" || r.k === "graph" || r.k === "yt" || r.k === "doc" || r.k === "web" ? r.k : "board";
     const t: Tab = { id: r.id, k, title: typeof r.title === "string" ? r.title.trim().slice(0, 60) || "Tab" : "Tab",
       pg: num(r.pg, 0, Math.max(0, pages - 1)) ? Math.round(r.pg as number) : 0, n: num(r.n, 0, 500) ? Math.round(r.n as number) : 0 };
     if (k === "screen") { if (typeof r.key !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(r.key)) continue; t.key = r.key; }
     if (k === "slides") { if (typeof r.url !== "string" || !SLIDES.test(r.url)) continue; t.url = r.url; }
+    if (k === "doc") { if (typeof r.url !== "string" || !DOCS.test(r.url)) continue; t.url = r.url; }
+    if (k === "web") { if (typeof r.url !== "string" || !WEB.test(r.url) || r.url.includes("@")) continue; t.url = r.url; }
+    if (k === "yt") { if (typeof r.vid !== "string" || !/^[A-Za-z0-9_-]{11}$/.test(r.vid)) continue; t.vid = r.vid; t.play = r.play === true; t.at = num(r.at, 0, 864000) ? Math.round((r.at as number) * 10) / 10 : 0; }
     out.push(t);
   }
   return out;

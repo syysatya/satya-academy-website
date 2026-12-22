@@ -66,6 +66,13 @@ word. Put worked examples in :::wedo blocks and practice questions in :::yourtur
 4. Paste the answer back; `[graph N right]` lines become the cropped graphs. Preview the pages.
 5. Save to My folders (or download the .md).
 
+**Homework from your exact problems:** in step 3 choose *Homework — my exact problems* (or press the button in step 6). The prompt keeps every
+question word for word, places the boxed graphs, and uses only green `:::yourturn` blocks. The preview reports the question count, unused graphs
+and blocks too tall for a page. **Save and get PDF** stores the `.md` in My folders and downloads the PDF.
+
+**Homework look:** a sheet whose title ends in `· Homework` (or `· Homework 2`) gets a title block (logo, Name / Grade / Date), "Question 5" labels
+instead of "Your turn: 5", and in the Sheet maker an answer key page made from its `:::answer` blocks (tick box in step 4). On the class board the key is never drawn.
+
 ## Interactive lesson sheets (blanks checked on the server)
 
 Separate from the A4 board sheets above: `/learn-sheet` (teacher: `/learn-sheet`, no link, to write one; students open `/learn-sheet?t=<token>` after login).

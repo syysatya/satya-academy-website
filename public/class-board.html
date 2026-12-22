@@ -51,6 +51,7 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .cb-menu button:hover{background:var(--surface2)}
 #stagewrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#111;position:relative}#stagewrap[hidden]{display:none}
 #stage{position:relative}#stage iframe,#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;border:0}
+#ytbox{position:absolute;inset:0;background:#000}#ytbox iframe{position:absolute;inset:0;width:100%;height:100%}#ytshield{position:absolute;inset:0}#ytbox.t #ytshield{display:none}
 #stage video{object-fit:contain;background:#000}#stage [hidden]{display:none}
 #ann{touch-action:none;cursor:crosshair}#ann.off{pointer-events:none;cursor:default}
 .ann-tools{position:absolute;z-index:31;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.3rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.35rem}
@@ -96,12 +97,18 @@ dialog.qdlg{width:min(620px,94vw);border:1px solid var(--line);border-radius:14p
 .cb-note[hidden]{display:none}
 .cb-calc{position:fixed;z-index:50;right:16px;bottom:16px;width:min(720px,calc(100vw - 32px));height:min(480px,calc(100vh - 120px));min-width:280px;min-height:260px;resize:both;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.35)}
 .cb-calc[hidden]{display:none}
+.cb-calc.ti84{background:transparent;border:0;box-shadow:none;border-radius:0;resize:none;min-width:0;min-height:0}
+.cb-calc.ti84 .bar{position:absolute;top:0;left:0;right:0;height:42px;min-height:0;background:transparent;border:0;z-index:2;padding:0 12px;justify-content:flex-end;gap:6px}
+.cb-calc.ti84 #calctitle,.cb-calc.ti84 .bar .muted,.cb-calc.ti84 #insertgraph{display:none!important}
+.cb-calc.ti84 .bar button{padding:3px 9px;min-height:0;height:24px;font:600 12px system-ui;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;box-shadow:none}
+.cb-calc.ti84 .bar button:hover{background:rgba(255,255,255,.28)}.cb-calc.ti84 iframe{background:transparent;color-scheme:light}
+
 #board .sb-paper{width:auto;max-width:11rem;margin:0}
 body.cb-full .cb-head,body.cb-full .cb-note{display:none}
 .cb-exit{position:fixed;z-index:60;right:10px;bottom:10px;opacity:.85}
 .cb-exit[hidden]{display:none}
 .cb-calc iframe{flex:1;width:100%;border:0}
-.cb-calc .bar{display:flex;align-items:center;gap:.5rem;padding:.35rem .5rem .35rem .8rem;border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}
+.cb-calc .bar{flex-shrink:0;min-height:34px;box-sizing:border-box;display:flex;align-items:center;gap:.5rem;padding:.35rem .5rem .35rem .8rem;border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}
 
 /* ===== Satya Classroom layout (v2): navy theme, tools left, media pill on the board, icon rail right ===== */
 body.v2{background:#06152b;color:#eaf1fb;--line:#1d3a63;--surface:#0d2748;--surface2:#123057;--muted:#9db4d6;--ink:#eaf1fb}
@@ -114,23 +121,23 @@ body.v2 .cb-left{position:relative;border-radius:14px;overflow:hidden}
 body.v2 .cb-tabbar{background:#06152b;border:0}
 body.v2 #board .sb{border:0;border-radius:14px}
 body.v2 #board .sb-bar,body.v2 #anntools{display:none!important}
-.tbx{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(12,29,58,.3);color:#0c1d3a}
+.tbx{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px);box-sizing:border-box;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(12,29,58,.3);color:#0c1d3a}
 .tbx>button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer;position:relative;font-size:1.05rem}
 .tbx>button:hover{background:#eef3fb}.tbx>button[aria-pressed=true]{background:#dce8fd;color:#0f47a1}
 .tbx>button:disabled{opacity:.3;cursor:not-allowed}
-.tbx hr{border:0;border-top:1px solid #dbe4f1;margin:3px 6px;width:28px}
+.tbx hr{border:0;border-left:1px solid #dbe4f1;margin:6px 3px;height:28px;width:0}
 .tbx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tbx .sw{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(12,29,58,.35)}
 .tbx .more::after{content:"";position:absolute;right:4px;bottom:4px;border:3px solid transparent;border-right-color:#94a3b8;border-bottom-color:#94a3b8}
-.tbx-pop{position:absolute;left:54px;background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:6px;display:flex;gap:4px;flex-wrap:wrap;color:#0c1d3a;z-index:8}
+.tbx-pop{position:absolute;bottom:54px;background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:6px;display:flex;gap:4px;flex-wrap:wrap;color:#0c1d3a;z-index:8}
 .tbx-pop[hidden]{display:none}.tbx-pop button{min-width:38px;height:38px;border-radius:9px;border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0 8px;color:inherit;font:inherit;font-size:.9rem}
 .tbx-pop button:hover{background:#eef3fb}.tbx-pop button[aria-pressed=true]{background:#dce8fd}
-.tbx-grip{height:16px;width:40px;border:0;background:none;cursor:grab;display:grid;place-items:center;color:#94a3b8;touch-action:none;padding:0}
-.tbx-grip:active{cursor:grabbing}.tbx-grip span{width:22px;height:4px;border-radius:2px;background:currentColor;box-shadow:0 -5px 0 currentColor;display:block;margin-top:5px}
-.tbx-min{height:22px!important;font-size:.8rem!important;color:#64748b!important}
+.tbx-grip{height:40px;width:16px;border:0;background:none;cursor:grab;display:grid;place-items:center;color:#94a3b8;touch-action:none;padding:0}
+.tbx-grip:active{cursor:grabbing}.tbx-grip span{width:4px;height:22px;border-radius:2px;background:currentColor;box-shadow:-5px 0 0 currentColor;display:block;margin-left:5px}
+.tbx-min{width:22px!important;font-size:.8rem!important;color:#64748b!important}
 .tbx.mini>button:not([data-k=minmax]):not([aria-pressed=true]),.tbx.mini>hr{display:none}
-.tbx.right .tbx-pop{left:auto;right:54px}.tbx.right .tbx-tip{left:auto;right:50px}
-.tbx-tip{position:absolute;left:50px;white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.12s;z-index:9}
+.tbx.high .tbx-pop{bottom:auto;top:54px}.tbx.high .tbx-tip{bottom:auto;top:48px}
+.tbx-tip{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.12s;z-index:9}
 .tbx>button:hover .tbx-tip{opacity:1}.tbx:has(.tbx-pop:not([hidden])) .tbx-tip{opacity:0!important}
 body.v2 .cb-side{background:#0d2748;border:0;border-radius:14px;color:#eaf1fb}
 body.v2 .cb-side .tab{color:#9db4d6}body.v2 .cb-side .tab[aria-selected=true]{color:#fff}
@@ -184,13 +191,18 @@ body.v2 .chat-list{flex:1;overflow:auto;padding:12px}
 .cb-zoom{position:absolute;right:12px;top:12px;z-index:6;display:flex;flex-direction:column;gap:6px}
 .cb-zoom button,.cb-pg button{border:0;cursor:pointer}
 .cb-zoom button{width:38px;height:38px;border-radius:50%;background:#fff;color:#0c1d3a;box-shadow:0 2px 10px rgba(12,29,58,.15);font-size:18px;display:grid;place-items:center}
-.cb-pg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;gap:6px;align-items:center;background:rgba(13,39,72,.92);color:#fff;border-radius:999px;padding:4px 8px;font-size:13px}
+.cb-pg{position:absolute;right:62px;top:12px;z-index:6;display:flex;gap:6px;align-items:center;background:rgba(13,39,72,.92);color:#fff;border-radius:999px;padding:4px 8px;font-size:13px}
 .cb-pg button{width:26px;height:26px;border-radius:50%;background:none;color:#fff;font-size:15px}.cb-pg button:hover{background:rgba(255,255,255,.15)}
 .cb-view{position:fixed;inset:4vh 4vw;z-index:80;background:#06152b;border:1px solid #1d3a63;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
 .cb-view header{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;color:#fff}.cb-view iframe{flex:1;border:0;background:#fff}
 body.embedv .cb-rail,body.embedv .cb-pill,body.embedv .cb-side,body.embedv .cb-head .cb-brand,body.embedv #extbtn,body.embedv .cb-timer{display:none!important}
 body.v2 #board .sb-stage{--sb-desk:#ffffff}
-body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius:999px;padding:4px 8px;bottom:12px}
+body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius:999px;padding:4px 8px;top:12px;bottom:auto;left:auto;right:62px;transform:none}
+.cb-scrload{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#0c1d3a;color:#fff;font-size:15px;text-align:center}.cb-scrload[hidden]{display:none}
+.cb-scrload i{display:block;width:38px;height:38px;margin:0 auto 12px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:cbspin .8s linear infinite}@keyframes cbspin{to{transform:rotate(360deg)}}
+.cb-menu{position:fixed;z-index:60;width:max-content;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;background:#fff;color:#0c1d3a;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:8px;font-size:13px;z-index:9}
+.cb-menu[hidden]{display:none}.cb-menu td{vertical-align:top}.cb-menu td:last-child{white-space:normal;min-width:120px}.cb-menu table{border-collapse:collapse;width:100%}.cb-menu td{padding:3px 6px}.cb-menu kbd{color:#0c1d3a;background:#eef3fb;border:1px solid #dbe4f1;border-radius:5px;padding:1px 6px;font:600 12px system-ui;white-space:nowrap}
+.cb-menu button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:7px 9px;font:inherit;cursor:pointer;color:inherit}.cb-menu button:hover{background:#eef3fb}
 body.v2 .cb-pnav .btn{background:none!important;border:0!important;color:#fff!important;width:26px;height:26px;min-width:0;padding:0;border-radius:50%!important}
 body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
 </style><script src="/features.js"></script></head>
@@ -210,7 +222,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <button class="btn secondary small" type="button" id="clearst" title="Remove everything students drew">Clear student ink</button>
   </span>
   <button class="btn secondary small" type="button" id="graphbtn" title="The class graph: everyone in the class sees the same graph">📈 Graph</button>
-  <button class="btn secondary small" type="button" id="calcbtn" title="Scientific calculator">🧮 Calculator</button>
+  <button class="btn secondary small" type="button" id="calcbtn" title="Satya Calc 84">📟 Calculator</button>
   <button class="btn secondary small" type="button" id="pdfbtn" hidden title="Add a PDF as printout pages">📄 Insert PDF</button>
   <input type="file" id="pdffile" accept="application/pdf" hidden><input type="file" id="sheetfile" accept=".md,text/markdown,text/plain" hidden>
   <button class="btn small" type="button" id="prepbtn" hidden title="Worksheets the student shared for this class">📎 Student files</button>
@@ -228,8 +240,13 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <button type="button" data-add="sheet">📝 Sheet <span class="muted">— an interactive lesson sheet (.md)</span></button>
     <button type="button" data-add="pdf">📄 PDF / PPT <span class="muted">— PPT: save as PDF first</span></button>
     <button type="button" data-add="slides">🟨 Google Slides link</button>
-    <button type="button" data-add="graph">📈 Graph <span class="muted">— the shared class graph</span></button></div>
-  <div id="board"></div><div id="stagewrap" hidden><div id="stage"><iframe id="slides" allowfullscreen title="Slides"></iframe><iframe id="graphframe" title="Class graph" hidden></iframe><video id="screenvid" autoplay playsinline muted></video><canvas id="ann"></canvas></div>
+    <button type="button" data-add="graph">📈 Graph <span class="muted">— the shared class graph</span></button>
+    <button type="button" data-add="yt">▶️ YouTube <span class="muted">— plays together for everyone</span></button>
+    <button type="button" data-add="doc">📃 Google Docs / Sheets <span class="muted">— shared link, everyone can type</span></button>
+    <button type="button" data-add="web">🌐 Embed website <span class="muted">— a web page inside the class</span></button>
+    <!-- Second camera archived (2026-12-21): not needed for now; its code below is kept so it can come back by restoring this button.
+    <button type="button" data-add="cam">📷 Second camera <span class="muted">— a document camera or phone as content</span></button> --></div>
+  <div id="board"></div><div id="stagewrap" hidden><div id="stage"><iframe id="slides" allowfullscreen title="Slides"></iframe><iframe id="graphframe" title="Class graph" hidden></iframe><iframe id="webframe" title="Shared page" hidden allow="clipboard-read; clipboard-write; fullscreen"></iframe><div id="ytbox" hidden><div id="ytp"></div><div id="ytshield"></div></div><video id="screenvid" autoplay playsinline muted></video><canvas id="ann"></canvas></div>
     <div class="ann-tools" id="anntools"><button type="button" id="annpen" aria-pressed="true" title="Draw on top (off: use the slides/page underneath)">✏️</button>
       <button type="button" data-ac="#d62828" aria-pressed="true" style="color:#d62828" title="Red">●</button><button type="button" data-ac="#1f4fd1" style="color:#1f4fd1" title="Blue">●</button>
       <button type="button" data-ac="#1a8a3a" style="color:#1a8a3a" title="Green">●</button><button type="button" data-ac="#f5c400" style="color:#f5c400" title="Yellow">●</button>
@@ -291,7 +308,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <button type="button" class="inv" id="invite" title="Copy the class board link to share">Invite people</button></div><ul class="ppl" id="ppl"></ul></div>
 </aside></div>
 <aside class="cb-calc" id="calc" hidden aria-label="Graphing calculator"><div class="bar" id="calcbar"><strong id="calctitle">Graph</strong><span class="muted" style="font-size:.8rem;flex:1">drag to move</span>
-  <button class="btn small" type="button" id="insertgraph">Insert graph on board</button><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside>
+  <button class="btn small" type="button" id="calclive" hidden title="Students see this calculator and every key you press, live">📡 Show to class</button><button class="btn small" type="button" id="insertgraph">Insert graph on board</button><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside>
 <script defer src="/tools/lib/vendor/mathlive/mathlive.min.js" onload="MathfieldElement.fontsDirectory='/tools/lib/vendor/mathlive/fonts';MathfieldElement.soundsDirectory=null"></script><!-- the graph's math keyboard opens in this (top) page -->
 <script src="/app.js"></script>
 <script src="/tools/lib/vendor/perfect-freehand/perfect-freehand.min.js"></script>
@@ -328,7 +345,7 @@ async function start() {
     imageUrl: (key) => "/api/classboard/img/" + key.slice("boardimg/".length) + (SQ.includes("k=") ? SQ + "&c=" + SID : ""), // guests: pass the link key
     onOp: (op) => sendMsg(op),
     pageAt: () => { const c = curTab(), end = c.pg + tabLen(c); return c.k === "board" && end < (B.pagesN || 1) ? end : null; }, // new page stays in this board
-    onLive: throttle((d) => sendMsg({ t: "live", st: d ? d.st : null }), 80),
+    onLive: throttle((d) => sendMsg(d && d.ed ? { t: "live", st: d.st, ed: d.ed } : { t: "live", st: d ? d.st : null }), 80),
     onLaser: throttle((p) => sendMsg({ t: "laser", pg: p.pg, x: p.x, y: p.y }), 50),
     // Live pointer: about 10 updates a second, and only while cursors are on (students' go only to the teacher).
     onCursor: throttle((c) => { if (!B.cursors) return; if (c) { B.curShown = true; sendMsg({ t: "cur", pg: c.pg, x: c.x, y: c.y }); } else if (B.curShown) { B.curShown = false; sendMsg({ t: "cur", x: null }); } }, 100),
@@ -353,6 +370,7 @@ async function start() {
   $("#prepbtn").addEventListener("click", addPrep);
   $("#calcbtn").addEventListener("click", () => toggleCalc(true, "sci"));
   $("#closecalc").addEventListener("click", () => toggleCalc(false));
+  $("#calclive").addEventListener("click", () => sendMsg({ t: "calc", on: !CALC.on }));
   $("#insertgraph").addEventListener("click", insertGraph);
   dragCalc();
   $("#clearst").addEventListener("click", () => { if (confirm("Remove everything the students drew on every page?")) sendMsg({ t: "clearStudents" }); });
@@ -476,15 +494,22 @@ async function placePicture(file) {
     note(""); applyAccess(); toast("Picture added. Write on it with the pen.");
   } catch (err) { note(""); applyAccess(); toast(err.message || "Could not add that picture.", true); }
 }
+const CALC = { on: false, acts: [], which: "" };
 function toggleCalc(on, which) {
+  if (on) CALC.which = which; if (!on && CALC.on && B.me && B.me.teacher) { sendMsg({ t: "calc", on: false }); }
+  if (which === "sci") which = "ti84"; // the old scientific calculator is archived (file kept at /tools/lib/sci-calc.html); Satya Calc 84 replaces it
   $("#calc").hidden = !on;
   if (!on) return;
   // The graph is the live class graph, so students see what the teacher graphs (and can try their own) without leaving the board.
-  const src = which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
-  $("#calctitle").textContent = which === "sci" ? "Calculator" : "Graph";
-  $("#insertgraph").hidden = which === "sci" || !(B.me && B.me.writable && (B.me.teacher || !B.locked));
+  const live = which === "ti84" && CALC.on ? (B.me && B.me.teacher ? "t" : "v") : "";
+  $("#calclive").hidden = !(which === "ti84" && B.me && B.me.teacher); $("#calclive").textContent = CALC.on ? "⏹ Stop" : "📡 Show"; $("#closecalc").textContent = which === "ti84" ? "✕" : "Close";
+  const src = which === "ti84" ? "/tools/lib/ti84/embed.html?bare=1" + (live ? "&live=" + live : "") : which === "sci" ? "/tools/lib/sci-calc.html" : `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
+  $("#calctitle").textContent = which === "ti84" ? "Satya Calc 84" : which === "sci" ? "Calculator" : "Graph";
+  $("#calc").classList.toggle("ti84", which === "ti84");
+  if (which === "ti84") { const w = $("#calc"), h = Math.min(820, innerHeight - 80); w.style.height = h + "px"; w.style.width = Math.min(innerWidth - 24, Math.round(h * 0.43)) + "px"; } else { $("#calc").style.width = ""; $("#calc").style.height = ""; }
+  $("#insertgraph").hidden = which === "sci" || which === "ti84" || !(B.me && B.me.writable && (B.me.teacher || !B.locked));
   const f = $("#calc iframe");
-  if (!f) $("#calc").insertAdjacentHTML("beforeend", `<iframe src="${src}" title="${which === "sci" ? "Scientific" : "Graphing"} calculator"></iframe>`);
+  if (!f) $("#calc").insertAdjacentHTML("beforeend", `<iframe src="${src}" title="${which === "ti84" ? "Satya Calc 84" : which === "sci" ? "Scientific" : "Graphing"} calculator"></iframe>`);
   else if (!f.src.endsWith(src)) f.src = src;
 }
 async function insertGraph() {
@@ -509,7 +534,7 @@ function dragCalc() {
     bar.setPointerCapture(e.pointerId);
     const move = (ev) => Object.assign(box.style, { left: Math.min(Math.max(0, ev.clientX - dx), innerWidth - 80) + "px", top: Math.min(Math.max(0, ev.clientY - dy), innerHeight - 44) + "px", right: "auto", bottom: "auto" });
     const up = () => { bar.removeEventListener("pointermove", move); bar.removeEventListener("pointerup", up); if (frame) frame.style.pointerEvents = ""; };
-    bar.addEventListener("pointermove", move); bar.addEventListener("pointerup", up);
+    bar.addEventListener("pointermove", move); bar.addEventListener("pointerup", up); bar.addEventListener("pointercancel", up); bar.addEventListener("lostpointercapture", up);
   });
 }
 
@@ -534,11 +559,11 @@ $("#meetlock").addEventListener("click", () => {
 function connect() {
   const ws = new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + `/api/classboard/${SID}/ws${SQ}`);
   B.ws = ws; B.ready = false; B.buf = [];
-  ws.onopen = () => { B.tries = 0; $("#dot").classList.add("on"); $("#state").textContent = "Loading…"; clearInterval(B.pingT); B.pingT = setInterval(() => { if (ws.readyState === 1) ws.send("ping"); }, 25000); };
+  ws.onopen = () => { if (B.tries > 0 && B.wasOn) pop2("✅ You are back online", "ok"); B.wasOn = true; B.tries = 0; $("#dot").classList.add("on"); $("#state").textContent = "Loading…"; clearInterval(B.pingT); B.pingT = setInterval(() => { if (ws.readyState === 1) ws.send("ping"); }, 25000); };
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     switch (m.t) {
-      case "init": setEnd(m.endAt); TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; B.pagesN = m.pages; B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; B.cursors = m.cursors !== false; curBtn(); break;
+      case "init": calcLive(!!m.calc, m.calc ? m.calc.acts : [], true); timerSet(m.timer, m.now); setEnd(m.endAt); TB.tabs = m.tabs; TB.tab = m.tab; TB.tp = m.tp; B.pagesN = m.pages; B.me = m.me; B.meta = m; B.locked = m.locked; B.follow = m.follow; B.cursors = m.cursors !== false; curBtn(); break;
       case "strokes": B.buf.push(...m.strokes); break;
       case "meet": meetState(m); break;
       case "ready":
@@ -568,10 +593,13 @@ function connect() {
       case "cursors": B.cursors = !!m.on; if (!B.cursors) B.board.clearCursors(); curBtn(); break;
       case "follow": B.follow = m.on; applyAccess(); if (m.on && m.view && !B.me.teacher) B.board.setView(m.view); break;
       case "view": if (B.follow && !B.me.teacher) B.board.setView(m.v); break;
-      case "people": $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${p.hand ? "✋ " : ""}${esc(p.name)}</span>`).join(""); drawPeople(m.people); break;
+      case "people": presencePops(m.people); $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${p.hand ? "✋ " : ""}${esc(p.name)}</span>`).join(""); drawPeople(m.people); break;
       case "chatlog": CH.list = m.msgs; drawChat(); break;
       case "chat": CH.list.push(m.msg); if (CH.list.length > 200) CH.list.shift(); drawChat(); if (B.me && m.msg.by !== B.me.id) notify("chat", m.msg); break;
       case "hand": if (B.me && m.id === B.me.id) setHand(m.on, true); if (m.on && B.me && m.id !== B.me.id && B.me.teacher) notify("hand", m); break;
+      case "timer": timerSet(m.timer, m.now, true); break;
+      case "calc": calcLive(m.on, [], false); break;
+      case "calcact": CALC.acts.push(m.a); calcPost({ t: "ti84act", a: m.a }); break;
       case "error": toast(m.message, true); break;
       case "endat": setEnd(m.endAt); toast(`⏱ Class extended — now ${m.ext} min longer`); break;
       case "av": avPeer(m); break;
@@ -582,7 +610,7 @@ function connect() {
     clearInterval(B.pingT); B.ready = false; $("#dot").classList.remove("on");
     B.board.setReadOnly(true);
     const wait = Math.min(15000, 1000 * 2 ** B.tries++);
-    $("#state").textContent = "Reconnecting…"; setTimeout(connect, wait);
+    $("#state").textContent = "Reconnecting…"; if (B.tries === 1) pop2("⚠️ You are offline — reconnecting…", "warn"); setTimeout(connect, wait);
   };
 }
 start();
@@ -717,6 +745,7 @@ function avRejoin() {
   setTimeout(async () => { await avStart(); AV.rejoining = false;
     if (!AV.on && AV.retries < 4) { AV.on = true; avRejoin(); } else if (!AV.on) toast("Could not reconnect video. Check the internet, then press Join video.", true); }, Math.min(8000, 1500 * AV.retries));
 }
+addEventListener("offline", () => pop2("⚠️ Your internet is off — trying to reconnect…", "warn"));
 addEventListener("online", () => { if (AV.on && AV.pc && AV.pc.connectionState !== "connected") avRejoin(); });
 function avLeave() {
   recStop();
@@ -876,6 +905,27 @@ $("#hostbar").addEventListener("click", (e) => {
   if (b.dataset.perm) { sendMsg({ t: "perm", what: b.dataset.perm, on: b.getAttribute("aria-pressed") !== "true" }); return; }
   if (b.id === "invite") { const url = location.origin + "/class-board?c=" + SID; navigator.clipboard.writeText(url).then(() => toast("Class board link copied. Students log in to join."), () => prompt("Copy this link:", url)); }
 });
+// Small on-screen pops: who joined / left, and your own connection going offline / online.
+function pop2(text, kind) {
+  let box = $("#pops2"); if (!box) { box = document.createElement("div"); box.id = "pops2"; box.style.cssText = "position:fixed;left:12px;bottom:76px;z-index:85;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:280px"; document.body.appendChild(box); }
+  const d = document.createElement("div"), bg = { join: "#1b6e3a", leave: "#5b6472", warn: "#b4561a", ok: "#1b6e3a" }[kind] || "#0d2748";
+  d.textContent = text; d.style.cssText = `background:${bg};color:#fff;font:600 13px system-ui;padding:7px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.3);opacity:0;transform:translateY(6px);transition:.25s`;
+  box.appendChild(d); while (box.children.length > 4) box.firstChild.remove();
+  requestAnimationFrame(() => { d.style.opacity = "1"; d.style.transform = "none"; });
+  setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 300); }, 3500);
+}
+const PRES = { seen: null, gone: new Map() };
+function presencePops(people) {
+  const now = new Map(people.map((p) => [p.id, p])), meId = B.me && B.me.id;
+  if (PRES.seen) {
+    now.forEach((p, id) => { if (!PRES.seen.has(id) && id !== meId) {
+      const back = PRES.gone.has(id) && Date.now() - PRES.gone.get(id) < 5 * 60000; PRES.gone.delete(id);
+      pop2(`${p.teacher ? "👩‍🏫 Teacher" : "🎓 Student"} ${p.name || ""} ${back ? "is back online" : "joined"}`, "join"); } });
+    PRES.seen.forEach((p, id) => { if (!now.has(id) && id !== meId) { PRES.gone.set(id, Date.now());
+      pop2(`${p.teacher ? "👩‍🏫 Teacher" : "🎓 Student"} ${p.name || ""} left / went offline`, "leave"); } });
+  }
+  PRES.seen = now;
+}
 function drawPeople(people) {
   CH.people = people; CH.hands = people.filter((p) => p.hand).length;
   $("#handbadge").textContent = CH.hands ? "✋" + CH.hands : "";
@@ -1020,7 +1070,7 @@ function sendTabs(tabs, tab, tp) { if (!B.me || !B.me.teacher) return; sendMsg({
 function tabsAdd(t) { const id = "t" + Date.now().toString(36); sendTabs([...tabList(), { id, ...t }], id, 0); }
 function drawTabs(go) {
   const T = !!(B.me && B.me.teacher), cur = curTab();
-  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!T && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "sheet" ? "📝" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : "🖊️"} ${esc(t.title)}${T && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
+  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!T && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "sheet" ? "📝" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : t.k === "yt" ? "▶️" : t.k === "doc" ? "📃" : t.k === "web" ? "🌐" : t.k === "screen" ? "🖥️" : "🖊️"} ${esc(t.title)}${T && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
     + (T ? '<button class="ct" type="button" id="addtab" title="Add content">＋</button>' : "");
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = (e) => {
     const c = e.target.dataset.close;
@@ -1028,14 +1078,16 @@ function drawTabs(go) {
     if (T && b.dataset.tab !== TB.tab) sendTabs(tabList(), b.dataset.tab, TB.pages[b.dataset.tab] || 0); // back to the page it was on
   });
   if ($("#addtab")) $("#addtab").onclick = () => { $("#addmenu").hidden = !$("#addmenu").hidden; };
-  const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", stage = slides || scr || graph, n = tabLen(cur);
+  const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", yt = cur.k === "yt", web = cur.k === "doc" || cur.k === "web", stage = slides || scr || graph || yt || web, n = tabLen(cur);
   $("#stagewrap").hidden = !stage; $("#board").style.display = stage ? "none" : "";
-  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = false; // one drawing layer for every tab (the graph too)
+  $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = yt; $("#anntools").style.display = yt ? "none" : ""; $("#ytbox").hidden = !yt; $("#webframe").hidden = !web; // one drawing layer for every tab (the graph too); YouTube, Docs and websites need clicks and typing, so no drawing layer there
   if (graph && !$("#graphframe").getAttribute("src")) $("#graphframe").src = `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   if (slides) { const src = cur.url + "/embed?start=false&loop=false&rm=minimal&slide=" + (TB.tp + 1); if ($("#slides").src !== src) $("#slides").src = src; }
   if (scr) showScreen(cur.key);
+  if (web && $("#webframe").getAttribute("src") !== cur.url) { webLoading(cur.url); $("#webframe").src = cur.url; } else if (!web) webLoading("");
+  if (yt) ytApply(cur); else if (YTS.p) { try { YTS.p.pauseVideo(); } catch (e) {} }
   annLayer(stage ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
-  if (graph && ANN.on && window.TBX) TBX.pick("select"); // on the graph, start by using the graph itself
+  if ((graph || web) && ANN.on && window.TBX) TBX.pick("select"); // on the graph, start by using the graph itself
   if (stage) fitStage();
   else if (go && B.board) B.board.scrollToPage(Math.max(0, cur.pg + Math.min(TB.tp, Math.max(0, n - 1))));
   $("#pnav").hidden = !(slides || cur.k === "pdf" || cur.k === "sheet");
@@ -1055,6 +1107,10 @@ $("#addmenu").onclick = (e) => {
   if (k === "pdf") return $("#pdffile").click();
   if (k === "sheet") return pickSheet();
   if (k === "graph") return openGraphTab();
+  if (k === "yt") return addYouTube();
+  if (k === "doc") return addDoc();
+  if (k === "web") return addWeb();
+  if (k === "cam") return addCamera();
   if (k === "board") { const first = B.pagesN || 1, nb = tabList().filter((x) => x.k === "board").length + 1; sendMsg({ t: "page" }); return tabsAdd({ k: "board", title: "Board-" + nb, pg: first, n: 0 }); }
   const u = prompt("Paste the Google Slides link (Share → Anyone with the link can view):") || "", mt = u.match(/https:\/\/docs\.google\.com\/presentation\/d\/[A-Za-z0-9_-]{10,100}/);
   if (!mt) return u && toast("That is not a Google Slides link.", true);
@@ -1063,33 +1119,178 @@ $("#addmenu").onclick = (e) => {
 document.addEventListener("keydown", (e) => { if (!B.me || !B.me.teacher || $("#pnav").hidden || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === "PageDown") tabPage(1); else if (e.key === "PageUp") tabPage(-1); });
 
+
+// ---------- YouTube (the teacher plays, pauses and seeks; every student's player follows), Google Docs, websites, second camera ----------
+const YTS = { p: null, vid: "", ready: false, q: null, hb: 0, lock: 0 };
+function ytId(u) { const m = String(u).trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/) || String(u).trim().match(/^([A-Za-z0-9_-]{11})$/); return m ? m[1] : ""; }
+function addYouTube() {
+  const id = ytId(prompt("Paste the YouTube link:") || ""); if (!id) return toast("That is not a YouTube link.", true);
+  tabsAdd({ k: "yt", title: (prompt("Tab name:", "YouTube") || "YouTube").slice(0, 40), pg: 0, n: 0, vid: id, play: false, at: 0 });
+}
+function addDoc() {
+  const raw = (prompt("Paste the Google Docs / Sheets / Slides / Forms link (Share → Anyone with the link can edit):") || "").trim();
+  const u = raw.replace(/[?#].*$/, "").replace(/\/u\/\d+\//, "/");
+  const pub = u.match(/^https:\/\/docs\.google\.com\/(document|spreadsheets|presentation|forms)\/d\/e\/[A-Za-z0-9_-]{10,200}/);
+  const m = pub || u.match(/^https:\/\/docs\.google\.com\/(document|spreadsheets|presentation|forms)\/d\/[A-Za-z0-9_-]{10,100}/);
+  if (!m) return raw && toast("That is not a Google Docs, Sheets, Slides or Forms link.", true);
+  const k = m[1];
+  if (!pub && k !== "forms" && confirm("Open this " + (k === "spreadsheets" ? "Sheet" : k === "presentation" ? "Slides file" : "Doc") + " as pages on the board?\n\nOK = pages you and students can write on (writing is saved, like a PDF upload).\nCancel = the live Google editor (full menus and toolbar, like MeritHub\'s Embed) — type and edit together; pen writing on top is not kept in the document.")) return addGdocPages(m[0]);
+  const url = pub ? m[0] + (k === "spreadsheets" ? "/pubhtml?widget=true&headers=false" : k === "forms" ? "/viewform?embedded=true" : "/pub?embedded=true")
+    : m[0] + (k === "forms" ? "/viewform?embedded=true" : "/edit");
+  tabsAdd({ k: "doc", title: (prompt("Tab name:", k === "spreadsheets" ? "Sheet" : k === "presentation" ? "Slides" : k === "forms" ? "Form" : "Doc") || "Doc").slice(0, 40), pg: 0, n: 0, url });
+}
+async function addGdocPages(link) {
+  note("Getting the file from Google…");
+  try { const r = await fetch("/api/gdoc-pdf?u=" + encodeURIComponent(link), { credentials: "same-origin" });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || "Could not get the file from Google."); }
+    await addPdfFile(new File([await r.blob()], "google-doc.pdf", { type: "application/pdf" }));
+  } catch (e) { note(""); toast(e.message || "Could not get the file from Google.", true); }
+}
+// Loading cover for Docs / web tabs, with an "open in new tab" way out if the page stays blank.
+const KNOWN_BLOCKED = /(^|\.)(khanacademy\.org|google\.com|youtube\.com|facebook\.com|instagram\.com|x\.com|twitter\.com|linkedin\.com|github\.com|stackoverflow\.com|chatgpt\.com|openai\.com|claude\.ai|quizlet\.com|chegg\.com|coursera\.org|udemy\.com|ixl\.com|collegeboard\.org|brilliant\.org|byjus\.com|wolframalpha\.com|mathway\.com|symbolab\.com|amazon\.com|reddit\.com|microsoft\.com|live\.com|office\.com)$/i;
+const blockedHost = (u) => { try { const h = new URL(u).hostname; return !/^docs\.google\.com$/i.test(h) && KNOWN_BLOCKED.test(h); } catch (e) { return false; } };
+// Always-there help strip on web tabs: if the page is blank, open it in a new tab and share it.
+function webHelp(url) {
+  let h = $("#webhelp"); if (!h) { h = document.createElement("div"); h.id = "webhelp"; h.style.cssText = "position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;background:rgba(13,39,72,.92);color:#eaf1fb;font:12px system-ui;padding:5px 6px 5px 12px;border-radius:999px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3)";
+    h.innerHTML = '<span>Page blank or "refused to connect"? The site blocks being shown here.</span><a target="_blank" rel="noopener" style="background:#1f4fd1;color:#fff;border-radius:999px;padding:3px 10px;text-decoration:none">Open in new tab</a><button type="button" title="Hide" style="border:0;background:none;color:#cfd8e6;cursor:pointer">✕</button>';
+    h.querySelector("button").onclick = () => (h.hidden = true); $("#stage").appendChild(h); }
+  h.hidden = !url || /^https:\/\/docs\.google\.com\//.test(url); if (url) h.querySelector("a").href = url;
+}
+function webLoading(url) {
+  webHelp(url);
+  let c = $("#webload"); if (!c) { c = document.createElement("div"); c.id = "webload"; c.style.cssText = "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#111;color:#cfd8e6;font:14px system-ui;z-index:2;text-align:center;padding:20px"; $("#stage").appendChild(c);
+    $("#webframe").addEventListener("load", () => { const src = $("#webframe").getAttribute("src"); if (src) setTimeout(() => { if (c.dataset.blocked !== src) c.hidden = true; }, 300); }); }
+  if (!url) { c.hidden = true; return; }
+  c.innerHTML = '<div>Loading the page…</div><div style="font-size:12px;opacity:.75">Google Docs and Sheets can take a few seconds. If it stays blank, the site may not allow being shown here.</div><a target="_blank" rel="noopener" style="color:#8fb8ff">Open it in a new tab</a>';
+  c.querySelector("a").href = url.replace("&embedded=true", "").replace("?rm=minimal", ""); c.hidden = false;
+  const showBlocked = () => { c.dataset.blocked = url;
+    c.innerHTML = '<div style="font-size:16px">🚫 ' + esc(new URL(url).hostname) + ' does not allow being shown inside the classroom</div><div style="font-size:12px;opacity:.75">The site blocks it. Open it in a new tab, then use Share screen to show it to the class.</div><a target="_blank" rel="noopener" style="color:#8fb8ff;font-size:15px">Open it in a new tab</a>';
+    c.querySelector("a").href = url; c.hidden = false; $("#webhelp").hidden = true; };
+  if (blockedHost(url)) return showBlocked();
+  if (!/^https:\/\/docs\.google\.com\//.test(url)) fetch("/api/frame-check?u=" + encodeURIComponent(url), { credentials: "same-origin" }).then((r) => r.json()).then((d) => {
+    if (!d || !d.blocked || $("#webframe").getAttribute("src") !== url) return; showBlocked(); }).catch(() => {});
+}
+function addWeb() {
+  let u = (prompt("Paste the web page link (https). Some sites do not allow being shown inside another page; then you will see a blank box:") || "").trim(); if (!u) return;
+  if (!/^https:\/\//i.test(u)) u = "https://" + u.replace(/^http:\/\//i, "");
+  if (!/^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(:\d{2,5})?(\/[^\s"'<>\\]{0,300})?$/.test(u) || u.includes("@")) return toast("That is not a valid https link.", true);
+  fetch("/api/frame-check?u=" + encodeURIComponent(u), { credentials: "same-origin" }).then((r) => r.json()).catch(() => ({})).then((d) => {
+    if (blockedHost(u) || (d && d.blocked)) { if (confirm(new URL(u).hostname + " does not allow being shown inside another page (the site blocks it).\n\nOK = open it in a new tab, then share that tab with Share screen.\nCancel = do nothing.")) window.open(u, "_blank", "noopener"); return; }
+    tabsAdd({ k: "web", title: (prompt("Tab name:", "Web page") || "Web page").slice(0, 40), pg: 0, n: 0, url: u });
+  });
+}
+function ytLoad(cb) { if (window.YT && window.YT.Player) return cb(); (YTS.q = YTS.q || []).push(cb); if (YTS.loading) return; YTS.loading = true;
+  window.onYouTubeIframeAPIReady = () => { (YTS.q || []).splice(0).forEach((f) => f()); }; const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.onerror = () => { YTS.loading = false; toast("YouTube could not load. Check the internet.", true); }; document.head.appendChild(sc); }
+function ytApply(cur) {
+  const T = !!(B.me && B.me.teacher); $("#ytbox").classList.toggle("t", T);
+  ytLoad(() => {
+    const c = curTab(); if (c.k !== "yt") return;
+    if (!YTS.p) {
+      YTS.p = new window.YT.Player("ytp", { videoId: c.vid, width: "100%", height: "100%", playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: B.me && B.me.teacher ? 1 : 0, disablekb: B.me && B.me.teacher ? 0 : 1, origin: location.origin },
+        events: { onReady: () => { YTS.ready = true; YTS.vid = c.vid; ytSync(curTab()); }, onStateChange: ytState } });
+    } else if (YTS.ready) { if (YTS.vid !== c.vid) { YTS.vid = c.vid; YTS.p.cueVideoById(c.vid, c.at || 0); } ytSync(c); }
+  });
+}
+// A student's player follows the teacher's play / pause / position (the tab carries them). Browsers may block sound autoplay until the student taps once.
+function ytSync(c) {
+  if (!YTS.ready || !c || c.k !== "yt" || (B.me && B.me.teacher)) return;
+  try {
+    const now = YTS.p.getCurrentTime() || 0, st = YTS.p.getPlayerState();
+    if (Math.abs(now - (c.at || 0)) > 2.5) YTS.p.seekTo(c.at || 0, true);
+    if (c.play && st !== 1) { YTS.p.playVideo(); setTimeout(() => { if (YTS.p.getPlayerState() !== 1) toast("Tap the video once to start the sound.", false); }, 1500); }
+    if (!c.play && st === 1) YTS.p.pauseVideo();
+  } catch (e) {}
+}
+function ytState(e) {
+  if (!B.me || !B.me.teacher || Date.now() < YTS.lock) return;
+  const s = e.data; if (s !== 1 && s !== 2) return; ytPush(s === 1);
+  clearInterval(YTS.hb); if (s === 1) YTS.hb = setInterval(() => ytPush(true), 12000); // keeps late joiners and drifting students in step
+}
+function ytPush(play) {
+  const c = curTab(); if (c.k !== "yt" || !YTS.ready) return;
+  let at = 0; try { at = Math.round(YTS.p.getCurrentTime() * 10) / 10; } catch (e) {}
+  YTS.lock = Date.now() + 300; sendTabs(tabList().map((t) => t.id === c.id ? { ...t, play, at } : t), c.id, 0);
+}
+// Second camera: a document camera / phone camera shared like a screen, so it uses the same video path as a screen share.
+async function addCamera() {
+  if (!AV.on) return toast("Join video first, then add a second camera.", true);
+  if (AV.sharing || AV.screen) return toast("Stop the current screen share first.", true);
+  let cams = []; try { (await navigator.mediaDevices.getUserMedia({ video: true })).getTracks().forEach((t) => t.stop()); cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput"); } catch (e) { return toast("Camera permission is needed.", true); }
+  if (!cams.length) return toast("No camera found.", true);
+  let pick = cams[0];
+  if (cams.length > 1) { const n = parseInt(prompt("Which camera?\n" + cams.map((d, i) => `${i + 1}. ${d.label || "Camera " + (i + 1)}`).join("\n"), cams.length > 1 ? "2" : "1"), 10); if (!(n >= 1 && n <= cams.length)) return; pick = cams[n - 1]; }
+  shareStart(async () => { const ms = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: pick.deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 15, max: 20 } }, audio: false }); return ms; }, "Second camera");
+}
+
 // ---------- Screen share (pushed through the class video session) ----------
 function showScreen(key) {
   const v = $("#screenvid"), src = key === AV.key && AV.screen ? new MediaStream([AV.screen.track]) : (AV.peers.get(key) || {}).screen || null;
-  if (src && v.srcObject && v.srcObject.getTracks()[0] === src.getTracks()[0]) return;
+  if (src && v.srcObject && v.srcObject.getTracks()[0] === src.getTracks()[0]) return scrWatch(key);
   v.srcObject = src; if (src) v.play().catch(() => {});
+  scrWatch(key);
 }
-async function shareStart() {
+function shareBar(on, text) {
+  let b = $("#sharebar"); if (!b) { b = document.createElement("div"); b.id = "sharebar"; b.style.cssText = "position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:80;background:#c62828;color:#fff;font:600 13px system-ui;padding:6px 8px 6px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center";
+    b.innerHTML = '<span></span><button type="button" style="border:0;border-radius:999px;background:#fff;color:#c62828;font:600 12px system-ui;padding:3px 10px;cursor:pointer">Stop sharing</button>'; b.querySelector("button").onclick = () => shareStop(); document.body.appendChild(b); }
+  b.hidden = !on; if (on) b.querySelector("span").textContent = text || "🔴 Your screen is being shared";
+}
+async function shareStart(source, label) {
   if (!AV.on) return toast("Join video first, then share your screen.", true);
+  if (AV.sharing) return; AV.sharing = true;
+  const btn = $("#avscreen"); btn.setAttribute("aria-busy", "true"); btn.style.opacity = ".6";
+  const done = () => { AV.sharing = false; btn.removeAttribute("aria-busy"); btn.style.opacity = ""; };
   let track, sound;
-  try { const ds = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 20 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: "include" });
-    track = ds.getVideoTracks()[0]; sound = ds.getAudioTracks()[0] || null; } catch (e) { return; } // sound: only if "Share audio" was ticked in the browser's picker
+  // At most Full HD: a 4K screen's first frame took many seconds to arrive and showed black meanwhile.
+  try { const ds = source ? await source() : await navigator.mediaDevices.getDisplayMedia({ video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 15, max: 20 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: "include" });
+    track = ds.getVideoTracks()[0]; sound = ds.getAudioTracks()[0] || null; } catch (e) { done(); return; } // sound: only if "Share audio" was ticked in the browser's picker
   track.contentHint = "detail";
-  try {
-    const tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ maxBitrate: 1500000, priority: "medium" }] });
-    const ta = sound ? AV.pc.addTransceiver(sound, { direction: "sendonly", sendEncodings: [{ maxBitrate: 96000 }] }) : null;
-    await AV.pc.setLocalDescription(await AV.pc.createOffer());
-    const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp,
-      tracks: [{ location: "local", mid: tr.mid, trackName: AV.key + "-screen" }].concat(ta ? [{ location: "local", mid: ta.mid, trackName: AV.key + "-saudio" }] : []) });
-    await AV.pc.setRemoteDescription(r.sessionDescription);
-    AV.screen = { track, tr, sound, ta }; track.onended = shareStop;
-    if (sound) toast("Sharing screen with sound.");
-    $("#avscreen").setAttribute("aria-pressed", "true"); avAnnounce();
-    if (B.me.teacher) screenTab(AV.key, "My screen", true);
-  } catch (e) { track.stop(); toast("Could not share the screen.", true); }
+  toast("Starting screen share…"); shareBar(true, "Connecting your screen share…");
+  // In the video queue, so it never clashes with someone else's video being connected at the same moment (that clash left a black screen).
+  await avQueue(async () => {
+    try {
+      if (!AV.on) throw new Error("video off");
+      const tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ maxBitrate: 1500000, maxFramerate: 15, priority: "medium" }] });
+      try { const ps = tr.sender.getParameters(); ps.degradationPreference = "maintain-resolution"; await tr.sender.setParameters(ps); } catch (e) {}
+      const ta = sound ? AV.pc.addTransceiver(sound, { direction: "sendonly", sendEncodings: [{ maxBitrate: 96000 }] }) : null;
+      await AV.pc.setLocalDescription(await AV.pc.createOffer());
+      const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp,
+        tracks: [{ location: "local", mid: tr.mid, trackName: AV.key + "-screen" }].concat(ta ? [{ location: "local", mid: ta.mid, trackName: AV.key + "-saudio" }] : []) });
+      await AV.pc.setRemoteDescription(r.sessionDescription);
+      AV.screen = { track, tr, sound, ta }; track.onended = shareStop;
+      toast(sound ? "Sharing screen with sound." : "You are sharing your screen."); shareBar(true, sound ? "🔴 Your screen (with sound) is being shared" : "🔴 Your screen is being shared");
+      $("#avscreen").setAttribute("aria-pressed", "true"); avAnnounce();
+      if (B.me.teacher) screenTab(AV.key, label || "My screen", true);
+    } catch (e) { track.stop(); if (sound) sound.stop(); shareBar(false); toast("Could not share the screen. Please try again.", true); }
+  });
+  done();
+}
+// A shared screen that stays black: drop that one video and fetch it again (the sender then sends a fresh full picture).
+function screenRepull(key) {
+  const p = AV.peers.get(key); if (!p || !AV.on || !p.names) return;
+  const n = key + "-screen", mid = p.names.get(n); if (!mid) { avQueue(() => avPull(p)); return; }
+  avQueue(async () => { try { AV.byMid.delete(mid); p.names.delete(n); p.screen = null; await avRenego(await avApi("close", { sessionId: AV.sid, token: AV.token, mids: [mid] })); } catch (e) {} await avPull(p); });
+}
+// "Loading…" over a screen tab until the first picture arrives; one automatic retry after 6 s.
+function scrWatch(key) {
+  let ld = $("#scrload"); if (!ld) { ld = document.createElement("div"); ld.id = "scrload"; ld.className = "cb-scrload"; $("#stagewrap").appendChild(ld); }
+  clearInterval(scrWatch.t);
+  if (scrWatch.key !== key) { scrWatch.key = key; scrWatch.at = Date.now(); scrWatch.retried = false; }
+  const v = $("#screenvid");
+  const tick = () => {
+    const c = curTab();
+    if (c.k !== "screen" || c.key !== key) { ld.hidden = true; clearInterval(scrWatch.t); scrWatch.key = null; return; }
+    if (v.srcObject && v.videoWidth > 0 && v.readyState >= 2) { ld.hidden = true; clearInterval(scrWatch.t); return; }
+    const wait = Date.now() - scrWatch.at;
+    const html = !AV.on && key !== AV.key ? "<div>Press <b>Join</b> (video/audio) to see the shared screen.</div>"
+      : `<div><i></i>${wait > 12000 ? "Still connecting to the shared screen…<br><small>If it stays like this, ask them to stop sharing and share again.</small>" : "Loading the shared screen…"}</div>`;
+    if (ld.dataset.h !== html) { ld.dataset.h = html; ld.innerHTML = html; }
+    ld.hidden = false;
+    if (wait > 6000 && !scrWatch.retried && key !== AV.key && AV.on) { scrWatch.retried = true; screenRepull(key); }
+  };
+  tick(); scrWatch.t = setInterval(tick, 400);
 }
 async function shareStop() {
-  const sc = AV.screen; if (!sc) return; AV.screen = null; sc.track.stop(); if (sc.sound) sc.sound.stop();
+  const sc = AV.screen; shareBar(false); if (!sc) return; AV.screen = null; sc.track.stop(); if (sc.sound) sc.sound.stop();
   $("#avscreen").setAttribute("aria-pressed", "false"); avAnnounce();
   if (B.me && B.me.teacher) screenTab(AV.key, "", false);
   if (AV.on) avQueue(async () => { try { [sc.tr, sc.ta].forEach((t) => { if (t) { t.sender.replaceTrack(null); t.direction = "inactive"; } });
@@ -1110,7 +1311,7 @@ const ANN = { layer: "", list: [], color: "#d62828", on: true, cur: null };
 function fitStage() {
   const w = $("#stagewrap"), cur = curTab(), v = $("#screenvid");
   const W = w.clientWidth - 8, H = w.clientHeight - 8;
-  const ar = cur.k === "graph" ? W / Math.max(H, 1) : cur.k === "screen" && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9; // the graph fills the whole space
+  const ar = cur.k === "graph" || cur.k === "doc" || cur.k === "web" ? W / Math.max(H, 1) : cur.k === "screen" && v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9; // the graph fills the whole space
   const width = Math.min(W, H * ar), st = $("#stage");
   st.style.width = width + "px"; st.style.height = width / ar + "px";
   const c = $("#ann"), dpr = window.devicePixelRatio || 1; c.width = Math.round(width * dpr); c.height = Math.round(width / ar * dpr); annDraw();
@@ -1254,8 +1455,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   new MutationObserver(syncPill).observe(q("#avbar"), { attributes: true, attributeFilter: ["hidden"] }); syncPill();
   // Add menu: everything you can open in the class, in one place.
   const add = q("#addmenu");
-  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="calc">🧮 Calculator <span class="muted">— scientific, on screen</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
-  add.addEventListener("click", (e) => { const k = e.target.closest("[data-v2]")?.dataset.v2; if (!k) return; add.hidden = true; ({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" })[k] && q({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" }[k]).click(); });
+  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="ti84">📟 Satya Calc 84 <span class="muted">— TI-84 style keys and menus</span></button><button type="button" data-v2="timer" hidden>⏱ Timer <span class="muted">— countdown for the whole class</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
+  add.addEventListener("click", (e) => { const k = e.target.closest("[data-v2]")?.dataset.v2; if (!k) return; add.hidden = true; if (k === "timer") return timerDialog(); if (k === "ti84") return toggleCalc(true, "ti84"); ({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" })[k] && q({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" }[k]).click(); });
   // Right rail.
   const rail = el("nav", "cb-rail"); rail.setAttribute("aria-label", "Class panels");
   rail.innerHTML = `<button type="button" id="r-chat" title="Chat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="rb" id="r-chatb" hidden></span></button>
@@ -1303,7 +1504,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     const cb = q("#chatbadge"), hb = q("#handbadge"), rc = q("#r-chatb"), rp = q("#r-pplb");
     rc.textContent = cb ? cb.textContent : ""; rc.hidden = !rc.textContent; rp.textContent = hb ? hb.textContent : ""; rp.hidden = !rp.textContent;
     const teacher = typeof B !== "undefined" && !!(B.me && B.me.teacher);
-    q("#r-teach").hidden = !teacher; add.querySelector('[data-v2="quiz"]').hidden = !teacher;
+    q("#r-teach").hidden = !teacher; add.querySelector('[data-v2="quiz"]').hidden = !teacher; add.querySelector('[data-v2="timer"]').hidden = !teacher;
     add.querySelector('[data-v2="files"]').hidden = q("#prepbtn").hidden;
   }, 1000);
   // ===== One toolbar for every tab. On a board page it drives the board; on a PDF, slides, graph, website or screen
@@ -1314,25 +1515,25 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     shapes: I('<rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/><path d="M14 4h7M3 21l7-7"/>'), eraser: I('<path d="m7 21-4-4L14 6l7 7-8 8zM22 21H7"/>'),
     geo: I('<path d="M3 21 21 3M7 21l-4-4M11 17l-2-2M15 13l-2-2M19 9l-2-2"/>'), laser: I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
     undo: I('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>'), redo: I('<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h4"/>'),
-    page: I('<path d="M6 3h9l3 3v15H6z"/><path d="M12 10v6M9 13h6"/>'), gap: I('<path d="M3 7h18M3 17h18M12 9v6M9.5 12.5 12 15l2.5-2.5"/>') };
+    page: I('<path d="M6 3h9l3 3v15H6z"/><path d="M12 10v6M9 13h6"/>'), math: I('<path d="M18 5H6l6 7-6 7h12"/>'), gap: I('<path d="M3 7h18M3 17h18M12 9v6M9.5 12.5 12 15l2.5-2.5"/>') };
   const tbx = el("div", "tbx"); tbx.setAttribute("role", "toolbar"); tbx.setAttribute("aria-label", "Drawing tools");
   const B1 = (k, tip, extra = "") => `<button type="button" data-k="${k}" class="${extra}">${ICON[k] || ""}<span class="tbx-tip">${tip}</span></button>`;
   tbx.innerHTML = B1("select", "Select · move · use the page underneath (V)") + B1("pen", "Pen (P)") + B1("hl", "Highlighter (H)")
     + `<button type="button" data-k="color" class="more"><span class="sw" id="tbxsw" style="background:#1f4fd1"></span><span class="tbx-tip">Colour &amp; size</span></button>`
-    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E)") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)")
+    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E)") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)") + B1("math", "Handwriting → maths: select your writing first (M)")
     + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)");
   // Move the toolbox anywhere on the board (drag the grip) or shrink it to the current tool, so it never covers the
   // graph's equation list or a PDF. Position is remembered on this device.
-  const grip = el("button", "tbx-grip"); grip.type = "button"; grip.title = "Drag to move the toolbox"; grip.setAttribute("aria-label", "Move toolbox"); grip.innerHTML = "<span></span>";
+  const grip = el("button", "tbx-grip"); grip.type = "button"; grip.title = "Drag to move the toolbox · double-click to put it back at the bottom"; grip.setAttribute("aria-label", "Move toolbox"); grip.innerHTML = "<span></span>";
   tbx.prepend(grip);
   const minBtn = el("button", "tbx-min"); minBtn.type = "button"; minBtn.dataset.k = "minmax"; minBtn.title = "Shrink or expand the toolbox"; minBtn.setAttribute("aria-label", minBtn.title); minBtn.textContent = "▴";
   tbx.appendChild(minBtn);
-  const TBX_KEY = "sa-tbx-pos";
+  const TBX_KEY = "sa-tbx-pos3"; // reset: a bar along the bottom
   const placeTbx = (x, y) => {
     const box = q(".cb-left").getBoundingClientRect(), w = tbx.offsetWidth, hgt = tbx.offsetHeight;
     x = Math.max(4, Math.min(box.width - w - 4, x)); y = Math.max(4, Math.min(box.height - hgt - 4, y));
-    tbx.style.left = x + "px"; tbx.style.top = y + "px"; tbx.style.transform = "none";
-    tbx.classList.toggle("right", x + w / 2 > box.width / 2);
+    tbx.style.left = x + "px"; tbx.style.top = y + "px"; tbx.style.bottom = "auto"; tbx.style.transform = "none";
+    tbx.classList.toggle("high", y + hgt / 2 < box.height / 2); // pop-ups open below when the bar is near the top
     return [x, y];
   };
   const saveTbx = () => { try { localStorage.setItem(TBX_KEY, JSON.stringify({ x: parseFloat(tbx.style.left) || 12, y: parseFloat(tbx.style.top) || 0, mini: tbx.classList.contains("mini") })); } catch (e) {} };
@@ -1344,6 +1545,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     const up = () => { grip.removeEventListener("pointermove", mv); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up); saveTbx(); };
     grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
   });
+  grip.addEventListener("dblclick", () => { ["left", "top", "bottom", "transform"].forEach((k) => tbx.style.removeProperty(k)); tbx.classList.remove("high"); try { localStorage.removeItem(TBX_KEY); } catch (e) {} });
   q(".cb-left").appendChild(tbx);
   try { const sv = JSON.parse(localStorage.getItem(TBX_KEY) || "null"); if (sv) { if (sv.mini) { tbx.classList.add("mini"); minBtn.textContent = "▾"; } requestAnimationFrame(() => placeTbx(sv.x, sv.y)); } } catch (e) {}
   window.addEventListener("resize", () => { if (tbx.style.top) placeTbx(parseFloat(tbx.style.left), parseFloat(tbx.style.top)); });
@@ -1356,11 +1558,11 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", gap: "Insert space", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
   const native = (label) => { const bar = q("#board .sb-bar"); return bar && [...bar.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || b.title || "").startsWith(label)); };
   const onStage = () => !q("#stagewrap").hidden;
-  const BOARD_ONLY = ["text", "shapes", "geo", "laser", "gap", "redo", "page"];
+  const BOARD_ONLY = ["text", "shapes", "geo", "laser", "gap", "redo", "page", "math"];
   let cur = "pen";
   const press = (k) => { cur = k; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k || (k in { line: 1, arrow: 1, rect: 1, ellipse: 1 } && b.dataset.k === "shapes")))); };
   const closePops = () => [popC, popS, popG].forEach((p) => (p.hidden = true));
-  const openTPop = (p, b) => { const was = !p.hidden; closePops(); if (was) return; p.style.top = b.offsetTop + "px"; p.hidden = false; };
+  const openTPop = (p, b) => { const was = !p.hidden; closePops(); if (was) return; p.style.left = Math.max(0, b.offsetLeft - 60) + "px"; p.hidden = false; };
   const annOn = (on) => { if (!!ANN.on !== on) q("#annpen").click(); };
   window.TBX = { pick(k) {
     closePops();
@@ -1380,6 +1582,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     if (b.dataset.k === "color") return openTPop(popC, b);
     if (b.dataset.k === "shapes") return openTPop(popS, b);
     if (b.dataset.k === "geo") return openTPop(popG, b);
+    if (b.dataset.k === "math") { closePops(); return inkToMath(); }
     if (b.dataset.k) return TBX.pick(b.dataset.k);
     if (b.dataset.shape) return TBX.pick(b.dataset.shape);
     if (b.dataset.geo) { closePops(); const n = native(b.dataset.geo); if (n) n.click(); return; }
@@ -1442,7 +1645,11 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   add.addEventListener("click", (e) => { if (e.target.closest('[data-v2="lib"]')) { add.hidden = true; setTimeout(() => q("#r-lib").click(), 0); } });
   // Past class notes: earlier boards of this class's student(s), newest first; open read-only in a new tab.
   const nts = pop("p-notes", ""); nts.style.width = "320px"; nts.style.maxHeight = "70vh"; nts.style.overflow = "auto";
-  q("#r-notes").onclick = async () => { openPop(nts, q("#r-notes")); if (nts.hidden) return;
+  q("#r-notes").title = "Notebook: this student's past class boards"; q("#r-notes").onclick = () => { // Student Notebook inside the class (same window, closes back to the class)
+    const old = document.querySelector(".cb-view.nbv"); if (old) { old.remove(); return; }
+    const v = el("div", "cb-view nbv", `<header><strong style="flex:1">📓 Notebook</strong><a class="btn secondary small" href="/notebook?session=${SID}" target="_blank" rel="noopener">Open in new tab</a><button class="btn small" type="button">✕ Close</button></header><iframe src="/notebook?session=${SID}&embed=1" title="Student notebook"></iframe>`);
+    v.querySelector("button").onclick = () => v.remove(); document.body.appendChild(v); };
+  q("#r-notes").dataset.oldNotes = "1"; const oldNotes = async () => { openPop(nts, q("#r-notes")); if (nts.hidden) return;
     nts.innerHTML = '<h4>Past class notes</h4><p class="muted" style="margin:.4rem .6rem">Loading…</p>';
     try { const d = await api("/api/notes?session=" + SID); const L = d.notes.filter((n) => n.id !== SID).slice(0, 60);
       nts.innerHTML = '<h4>Past class notes</h4>' + (L.length ? L.map((n) => `<a href="/class-board?c=${n.id}" target="_blank" rel="noopener" style="display:block;padding:.45rem .6rem;border-radius:9px;background:#123057;margin:.25rem .3rem;color:#eaf1fb;text-decoration:none">
@@ -1464,6 +1671,48 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   pg.onclick = (e) => { const b = e.target.closest("[data-p]"); if (!b || !B.board) return; if (b.dataset.p === "add") { const n = native("Add a page"); if (n) n.click(); return; }
     const m = (q("#board .sb-pageno").textContent || "").match(/(\d+)\D+(\d+)/); if (!m) return; const to = Math.max(0, Math.min(+m[2] - 1, +m[1] - 1 + +b.dataset.p)); B.board.scrollToPage(to); };
   q("#board").appendChild(zm); q("#board").appendChild(pg);
+  // Keyboard shortcuts list (⌨ or ?), and Find student (teacher): jump to where a student's pointer is.
+  const SC = [["V or S", "Select"], ["Q", "Lasso select"], ["P", "Pen"], ["H", "Highlighter"], ["E", "Eraser"], ["T", "Text"], ["L", "Straight line"], ["A", "Arrow"], ["R", "Rectangle"], ["O", "Circle"], ["X", "Laser pointer"],
+    ["M", "Handwriting → maths"], ["Double-click", "Edit a text"], ["Enter", "New line in a text"], ["Ctrl+Enter", "Finish the text"], ["Ctrl+Z / Ctrl+Y", "Undo / redo"], ["Ctrl+C / X / V", "Copy / cut / paste"], ["Ctrl+D", "Duplicate"], ["Delete", "Delete selection"],
+    ["Space + drag", "Move around"], ["+ / −", "Zoom in / out"], ["PgUp / PgDn", "Previous / next page"], ["Esc", "Leave full screen"], ["~ or ?", "Show this list"]];
+  zm.insertAdjacentHTML("beforeend", '<button type="button" id="r-find" title="Find student: jump to where a student is on the board" hidden>🔍</button><button type="button" id="r-keys" title="Keyboard shortcuts (~)">~</button>'
+    + '<div class="cb-menu" id="r-keysm" hidden><strong>Keyboard shortcuts</strong><table>' + SC.map(([k, d]) => `<tr><td><kbd>${k}</kbd></td><td>${d}</td></tr>`).join("") + '</table></div><div class="cb-menu" id="r-findm" hidden></div>');
+  const keysM = q("#r-keysm"), findM = q("#r-findm"); document.body.append(keysM, findM); // on the page itself, so the board's edges never clip them
+  const placeM = (m, btn) => { m.hidden = false; const b = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    let x = b.left - w - 8; if (x < 8) x = Math.max(8, Math.min(window.innerWidth - w - 8, b.left)); const y = Math.max(8, Math.min(window.innerHeight - h - 8, x === b.left - w - 8 ? b.top : b.bottom + 8));
+    m.style.left = x + "px"; m.style.top = y + "px"; };
+  const toggleKeys = () => { findM.hidden = true; if (keysM.hidden) placeM(keysM, q("#r-keys")); else keysM.hidden = true; };
+  q("#r-keys").onclick = (e) => { e.stopPropagation(); toggleKeys(); };
+  q("#r-find").onclick = (e) => { e.stopPropagation(); keysM.hidden = true; if (!findM.hidden) { findM.hidden = true; return; }
+    const list = B.board && B.board.cursorList ? B.board.cursorList().filter((c) => !c.teacher) : [];
+    findM.innerHTML = "<strong>Find student</strong>" + (list.length ? list.map((c) => `<button type="button" data-by="${esc(c.by)}">📍 ${esc(c.name || "Student")}</button>`).join("")
+      : '<p class="muted" style="margin:6px 2px">No student on the board right now. A student shows here once they move their mouse or pen on the board (Show cursors must be on).</p>');
+    placeM(findM, q("#r-find")); };
+  findM.onclick = (e) => { e.stopPropagation(); const b = e.target.closest("[data-by]"); if (!b) return; findM.hidden = true;
+    if (!q("#stagewrap").hidden) return toast("Open the board tab first, then use Find student.", true);
+    if (!B.board.findCursor(b.dataset.by)) toast("That student isn't on the board right now.", true); };
+  document.addEventListener("click", (e) => { if (!e.target.closest(".cb-zoom") && !e.target.closest(".cb-menu")) { keysM.hidden = true; findM.hidden = true; } });
+  window.addEventListener("resize", () => { keysM.hidden = true; findM.hidden = true; });
+  setInterval(() => { q("#r-find").hidden = !(B.me && B.me.teacher); }, 1000);
+  // Handwriting → maths: the selected ink is read by AI and replaced with typed maths in the same place.
+  window.inkToMath = async () => {
+    if (!B.board || !B.board.selectionImage) return;
+    if (!B.board.hasSelection()) { TBX.pick("select"); return toast("Select your handwriting first (drag a box around it with Select, or Q for lasso), then press ∑ again."); }
+    const shot = B.board.selectionImage(); if (!shot) return;
+    const mb = tbx.querySelector('[data-k="math"]'); mb.disabled = true; toast("Reading your handwriting…");
+    try { const r = await fetch("/api/ink-math", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ image: shot.image }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.latex) throw new Error(d.error || "Could not read the handwriting.");
+      if (!B.board.replaceWithMath(shot, d.latex)) throw new Error("The writing changed while it was being read. Try again.");
+      toast("Converted. Undo (Ctrl+Z) brings the handwriting back.");
+    } catch (e) { toast(e.message || "Could not read the handwriting.", true); }
+    mb.disabled = false;
+  };
+  document.addEventListener("keydown", (e) => {
+    const t = e.target; if (e.ctrlKey || e.metaKey || e.altKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+    if (e.key === "?" || e.key === "~" || e.key === "`") { e.preventDefault(); toggleKeys(); }
+    else if ((e.key === "m" || e.key === "M") && curTab().k === "board") { e.preventDefault(); inkToMath(); }
+  });
   setInterval(() => { const m = ((q("#board .sb-pageno") || {}).textContent || "").match(/(\d+)\D+(\d+)/); if (m) q("#pglab").textContent = `Page ${m[1]} / ${m[2]}`; }, 500);
   // Past class notes open inside the class, not a new tab.
   nts.addEventListener("click", (e) => { const a = e.target.closest("a[href^='/class-board']"); if (!a) return; e.preventDefault(); nts.hidden = true;
@@ -1523,6 +1772,94 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     } catch (e) { return file; }
   }
   // Old look, if ever needed: ?classic=1
+})();
+
+// Close every open menu/popup when pressing anywhere outside it (the board and the Docs/graph frames swallow normal clicks).
+(function () {
+  const SEL = ".cb-pop:not([hidden]),.cb-menu:not([hidden]),.tbx-pop:not([hidden])", KEEP = ".cb-pop,.cb-menu,.tbx-pop,.cb-rail,.cb-zoom,.tbx,#addtab";
+  const closeAll = (t) => document.querySelectorAll(SEL).forEach((m) => { if (!t || !m.contains(t)) m.hidden = true; });
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest(KEEP)) closeAll(e.target); }, true);
+  window.addEventListener("blur", () => setTimeout(() => { if (document.activeElement && document.activeElement.tagName === "IFRAME") closeAll(); }, 0));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+})();
+
+// ---------- Class timer: the teacher sets it, everyone sees the same countdown (kept in the room, so late joiners see it too) ----------
+const TMR = { t: null, end: 0, iv: 0 };
+function timerSet(t, serverNow, live) {
+  const was = TMR.t; TMR.t = t || null; TMR.end = t && !t.paused ? Date.now() + (t.end - (serverNow || Date.now())) : 0;
+  if (live && !t && was && !TMR.done) pop2("⏱ Timer stopped", "leave"); TMR.done = false;
+  if (live && t && (!was || was.end !== t.end) && !t.paused) pop2("⏱ Timer started" + (t.label ? ": " + t.label : ""), "join");
+  timerDraw(); clearInterval(TMR.iv); if (TMR.t) TMR.iv = setInterval(timerDraw, 250);
+}
+function tmrFmt(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function timerDraw() {
+  let w = $("#tmrw"); const T = !!(B.me && B.me.teacher);
+  if (!TMR.t) { if (w) w.hidden = true; return; }
+  if (!w) { w = document.createElement("div"); w.id = "tmrw"; w.style.cssText = "position:fixed;top:58px;right:70px;z-index:70;background:#0d2748;color:#fff;border:1px solid #1d3a63;border-radius:14px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35);font:600 13px system-ui;display:flex;align-items:center;gap:10px";
+    w.innerHTML = '<div><div id="tmrl" style="font-size:11px;opacity:.75"></div><div id="tmrv" style="font:700 26px ui-monospace,monospace;letter-spacing:1px">00:00</div></div><span id="tmrc" style="display:flex;gap:4px"><button type="button" data-tm="pause" style="border:0;border-radius:8px;background:#123057;color:#fff;padding:5px 8px;cursor:pointer">⏸</button><button type="button" data-tm="stop" style="border:0;border-radius:8px;background:#123057;color:#fff;padding:5px 8px;cursor:pointer">✕</button></span>';
+    w.onclick = (e) => { const b = e.target.closest("[data-tm]"); if (!b) return; if (b.dataset.tm === "stop") sendMsg({ t: "timer", sec: 0 }); else sendMsg({ t: "timer", pause: !TMR.t.paused }); };
+    document.body.appendChild(w); }
+  w.hidden = false; $("#tmrc").style.display = T ? "flex" : "none"; w.querySelector('[data-tm="pause"]').textContent = TMR.t.paused ? "▶" : "⏸";
+  const left = TMR.t.paused != null ? TMR.t.paused : TMR.end - Date.now();
+  $("#tmrv").textContent = tmrFmt(left); $("#tmrl").textContent = (TMR.t.label || "Timer") + (TMR.t.paused != null ? " · paused" : "");
+  const up = left <= 0 && TMR.t.paused == null; w.style.background = up ? "#c62828" : left <= 10000 && TMR.t.paused == null ? "#b4561a" : "#0d2748";
+  if (up && !TMR.rang) { TMR.rang = TMR.t.end; $("#tmrl").textContent = "Time's up!"; pop2("⏰ Time's up" + (TMR.t.label ? ": " + TMR.t.label : ""), "warn"); try { beep(880); setTimeout(() => beep(880), 350); } catch (e) {} }
+  if (!up) TMR.rang = 0;
+}
+function timerDialog() {
+  let d = $("#tmrd");
+  if (!d) { d = document.createElement("div"); d.id = "tmrd"; d.style.cssText = "position:fixed;inset:0;z-index:90;background:rgba(5,15,30,.55);display:flex;align-items:center;justify-content:center";
+    const box = 'border:1px solid #dbe4f1;border-radius:10px;background:#fff;cursor:pointer;padding:8px 0;font:600 13px system-ui;color:#0c1d3a';
+    d.innerHTML = `<div style="background:#fff;color:#0c1d3a;border-radius:16px;padding:18px;width:min(380px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.4);font:14px system-ui">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="font-size:22px">⏱</div><div style="flex:1"><strong style="font-size:16px">Timer</strong><div style="font-size:12px;color:#5b6472">A countdown everyone in the class sees</div></div><button type="button" data-x style="border:0;background:none;font-size:18px;cursor:pointer">✕</button></div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;background:#f4f7fc;border-radius:12px;padding:14px">
+        ${["m", "s"].map((u) => `<div style="text-align:center"><button type="button" data-up="${u}" style="border:0;background:none;cursor:pointer;font-size:16px">⌃</button><input id="tmr${u}" inputmode="numeric" maxlength="2" style="display:block;width:64px;font:700 32px ui-monospace,monospace;text-align:center;border:1px solid #dbe4f1;border-radius:10px;padding:6px 0"><button type="button" data-dn="${u}" style="border:0;background:none;cursor:pointer;font-size:16px">⌄</button><div style="font-size:12px;color:#5b6472">${u === "m" ? "Minutes" : "Seconds"}</div></div>`).join('<div style="font:700 28px system-ui;color:#9aa6b8">:</div>')}
+      </div>
+      <div style="margin:12px 0 4px;font-size:12px;color:#5b6472">Quick select</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${[1, 2, 5, 10].map((n) => `<button type="button" data-q="${n}" style="${box}">${n} min</button>`).join("")}</div>
+      <div style="margin:12px 0 4px;font-size:12px;color:#5b6472">Label (optional)</div>
+      <input id="tmrlab" maxlength="60" placeholder="e.g. Try question 3" style="width:100%;box-sizing:border-box;border:1px solid #dbe4f1;border-radius:10px;padding:8px">
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" data-x style="${box};padding:8px 16px">Cancel</button><button type="button" data-go style="border:0;border-radius:10px;background:#1f4fd1;color:#fff;cursor:pointer;padding:8px 16px;font:600 13px system-ui">▶ Start timer</button></div></div>`;
+    document.body.appendChild(d);
+    const get = () => [Math.min(99, +$("#tmrm").value || 0), Math.min(59, +$("#tmrs").value || 0)], put = (m, s) => { $("#tmrm").value = String(m).padStart(2, "0"); $("#tmrs").value = String(s).padStart(2, "0"); };
+    d.onclick = (e) => { const b = e.target.closest("button"); if (e.target === d || (b && b.hasAttribute("data-x"))) { d.hidden = true; return; } if (!b) return;
+      let [m, s] = get();
+      if (b.dataset.q) put(+b.dataset.q, 0);
+      else if (b.dataset.up) { if (b.dataset.up === "m") m = Math.min(99, m + 1); else s = s >= 59 ? 0 : s + 5 > 59 ? 59 : s + 5; put(m, s); }
+      else if (b.dataset.dn) { if (b.dataset.dn === "m") m = Math.max(0, m - 1); else s = Math.max(0, s - 5); put(m, s); }
+      else if (b.hasAttribute("data-go")) { const sec = m * 60 + s; if (!sec) return toast("Set a time first.", true); sendMsg({ t: "timer", sec, label: $("#tmrlab").value.trim() }); d.hidden = true; } };
+    d.put = put; }
+  d.put(5, 0); $("#tmrlab").value = ""; d.hidden = false;
+}
+
+// ---------- Live Satya Calc 84: the teacher shows their calculator; students' copies replay every key ----------
+function calcPost(msg) { const f = $("#calc iframe"); if (f && f.contentWindow && !$("#calc").hidden && CALC.which === "ti84") f.contentWindow.postMessage(msg, location.origin); }
+function calcLive(on, acts, first) {
+  const was = CALC.on; CALC.on = on; CALC.acts = (acts || []).slice();
+  const T = !!(B.me && B.me.teacher);
+  if (on) { if (!was || first) { const f = $("#calc iframe"); if (f) f.remove(); toggleCalc(true, "ti84"); }
+    if (!first && !T) pop2("📟 The teacher is showing the calculator", "join"); }
+  else if (was) { const f = $("#calc iframe"); if (f) f.remove(); if (T) toggleCalc(true, "ti84"); else { toggleCalc(false); pop2("📟 Calculator sharing ended", "leave"); } }
+}
+addEventListener("message", (e) => {
+  if (e.origin !== location.origin || !e.data) return;
+  if (e.data.t === "ti84ready" && CALC.acts.length) calcPost({ t: "ti84replay", acts: CALC.acts });
+  if (e.data.t === "ti84act" && CALC.on && B.me && B.me.teacher) { CALC.acts.push(e.data.a); sendMsg({ t: "calcact", a: e.data.a }); }
+});
+// The timer box can be dragged anywhere (remembered on this device).
+(function () {
+  let w0 = null;
+  document.addEventListener("pointerdown", (e) => {
+    const w = e.target.closest("#tmrw"); if (!w || e.target.closest("button")) return;
+    const r = w.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; w0 = w; w.setPointerCapture(e.pointerId); w.style.cursor = "grabbing";
+    const mv = (ev) => { Object.assign(w.style, { left: Math.max(4, Math.min(innerWidth - r.width - 4, ev.clientX - dx)) + "px", top: Math.max(4, Math.min(innerHeight - r.height - 4, ev.clientY - dy)) + "px", right: "auto" }); };
+    const up = () => { w.removeEventListener("pointermove", mv); w.removeEventListener("pointerup", up); w.removeEventListener("pointercancel", up); w.style.cursor = "grab";
+      try { localStorage.setItem("cb-timer-pos", JSON.stringify([w.style.left, w.style.top])); } catch (x) {} };
+    w.addEventListener("pointermove", mv); w.addEventListener("pointerup", up); w.addEventListener("pointercancel", up);
+  });
+  new MutationObserver(() => { const w = $("#tmrw"); if (!w || w.dataset.pos) return; w.dataset.pos = 1; w.style.cursor = "grab"; w.title = "Drag to move";
+    try { const p = JSON.parse(localStorage.getItem("cb-timer-pos") || "null"); if (p) Object.assign(w.style, { left: p[0], top: p[1], right: "auto" }); else Object.assign(w.style, { top: "64px", right: "auto", left: "12px" }); } catch (x) {} })
+    .observe(document.body, { childList: true });
 })();
 </script>
 </body></html>

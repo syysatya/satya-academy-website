@@ -8,6 +8,7 @@ import { shapeLog } from "./classlog";
 import { currentUser, fail, int, json, readJson, text } from "./platform";
 import { deletedFate, liveBySeries, seriesId, slotContinues } from "./class-rules";
 import { validTimeZone } from "./reschedule-slots";
+import { viewAsCookie } from "./viewas";
 
 type Row = Record<string, unknown>;
 const KEY_SETTING = "calendar_sync_key_hash";
@@ -93,9 +94,9 @@ export async function handleClasses(request: Request, env: Env): Promise<Respons
     if (user.must_change_password === 1) return fail("Please set a new password first.", 403, "must_change_password");
     if (isStudent) {
       if (method !== "GET" || user.role !== "student") return fail("Not found.", 404);
-      // The portal sends the student's own time zone, so teachers can see class times as the student sees them.
+      // The portal sends the student's own time zone, so teachers can see class times as the student sees them. Not while the admin views as the student: that is the admin's zone.
       const tz = text(url.searchParams.get("tz"), 60);
-      if (tz && validTimeZone(tz)) await env.DB.prepare("UPDATE users SET time_zone = ?1 WHERE id = ?2 AND time_zone <> ?1").bind(tz, user.id).run().catch(() => {});
+      if (tz && validTimeZone(tz) && !viewAsCookie(request)) await env.DB.prepare("UPDATE users SET time_zone = ?1 WHERE id = ?2 AND time_zone <> ?1").bind(tz, user.id).run().catch(() => {});
       return await studentClasses(env, user.id);
     }
     if (user.role !== "admin") return fail("Teacher only.", 403);

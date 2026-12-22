@@ -6,6 +6,8 @@ async function viewTrials() {
   const d = await api("/api/admin/trials");
   const chipCls = { new: "warn", booked: "ok", done: "ok", enrolled: "ok", closed: "bad" };
   const shown = d.trials.filter((t) => trialFilter === "all" || (trialFilter === "open" ? !["enrolled", "closed"].includes(t.status) : t.status === trialFilter));
+  // Trial times are stored in UTC ("2026-12-17 16:35:00"); show them in the viewer's own time.
+  const whenAt = (v) => { const d = new Date(String(v || "").replace(" ", "T") + (/[zZ]|[+-]\d\d:?\d\d$/.test(String(v)) ? "" : "Z")); return isNaN(d) ? String(v || "") : d.toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }); };
   const wa = (phone, parent, student) => "https://wa.me/" + String(phone).replace(/[^\d]/g, "") + "?text=" + encodeURIComponent(`Hello ${parent}, this is Satya from Satya Academy about the free maths trial for ${student}.`);
   const local = (iso) => { if (!iso) return ""; const x = new Date(iso); return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
   const when = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -23,18 +25,18 @@ async function viewTrials() {
       ${t.intake ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.2rem 1rem;margin-top:.5rem">${Object.keys(LBL).filter((k) => t.intake[k]).map((k) => `<div><b>${LBL[k]}:</b> ${esc(t.intake[k])}</div>`).join("")}</div>` : ""}</div>`;
   const card = (t) => `<div class="card"><div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
       <div><h3 style="margin:0">${esc(t.studentName)} · ${esc(t.subject)} <span class="chip ${chipCls[t.status] || ""}">${esc(TRIAL_LABEL[t.status] || t.status)}</span></h3>
-        <div class="muted">${esc(t.grade)}${t.curriculum ? " · " + esc(t.curriculum) : ""} · received ${esc(String(t.createdAt).slice(0, 16))} UTC</div></div>
+        <div class="muted">${esc(t.grade)}${t.curriculum ? " · " + esc(t.curriculum) : ""} · received ${esc(whenAt(t.createdAt))}</div></div>
       <div class="actions" style="margin:0"><select data-tstatus="${t.id}" aria-label="Status">${Object.keys(TRIAL_LABEL).map((k) => `<option value="${k}" ${k === t.status ? "selected" : ""} ${k === "enrolled" && t.status !== "enrolled" ? "disabled" : ""}>${TRIAL_LABEL[k]}</option>`).join("")}</select>
         ${t.convertedAt ? "" : `<button class="btn small" type="button" data-tconv="${t.id}">Convert</button>`}
         <button class="btn small" type="button" data-toffer="${t.id}" title="Parent picks one package and pays online">📦 Send packages${newDot("package-offer")}</button><button class="btn small secondary" type="button" data-tquote="${t.id}">Send quote</button><button class="btn small danger" type="button" data-tdel="${t.id}">Delete</button></div></div>
-    <p style="margin:.6rem 0 0"><b>${esc(t.parentName)}</b> · <a href="mailto:${esc(t.email)}">${esc(t.email)}</a> · <a href="${wa(t.phone, t.parentName, t.studentName)}" target="_blank" rel="noopener">WhatsApp ${esc(t.phone)}</a></p>
+    <p style="margin:.6rem 0 0">${[t.parentName ? `<b>${esc(t.parentName)}</b>` : "", t.email ? `<a href="mailto:${esc(t.email)}">${esc(t.email)}</a>` : "", t.phone ? `<a href="${wa(t.phone, t.parentName || "", t.studentName)}" target="_blank" rel="noopener">WhatsApp ${esc(t.phone)}</a>` : ""].filter(Boolean).join(" · ") || '<span class="muted">No contact details yet: share the student details form below, or fill it yourself.</span>'}</p>
     ${t.preferredTime ? `<p class="muted" style="margin:.3rem 0 0">Preferred time: ${esc(t.preferredTime)}</p>` : ""}
     ${t.notes ? `<p class="pre" style="margin:.4rem 0 0">${esc(t.notes)}</p>` : ""}
     <form class="actions" data-tdemo="${t.id}" style="margin:.6rem 0 0;align-items:end;flex-wrap:wrap">
       <label>Demo teacher<br><select name="teacherId"><option value="">— not assigned —</option>${d.teachers.map((x) => `<option value="${x.id}" ${x.id === t.teacherId ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
       <label>Date &amp; time (your time)<br><input type="datetime-local" name="demoAt" value="${local(t.demoAt)}"></label>
-      <label>Length<br><select name="demoMinutes">${[30, 45, 60].map((m) => `<option ${m === t.demoMinutes ? "selected" : ""}>${m}</option>`).join("")}</select> min</label>
-      <label>Google Meet link<br><input type="url" name="meetUrl" placeholder="https://meet.google.com/…" value="${esc(t.meetUrl || "")}" style="min-width:16rem"></label>
+      <label>Length<br><span style="white-space:nowrap"><select name="demoMinutes">${[30, 45, 60].map((m) => `<option ${m === t.demoMinutes ? "selected" : ""}>${m}</option>`).join("")}</select> min</span></label>
+      <label>Backup Google Meet link (optional)<br><input type="url" name="meetUrl" placeholder="Demo runs in the Satya classroom; Meet only if needed" value="${esc(t.meetUrl || "")}" style="min-width:16rem"></label>
       <button class="btn small" type="submit">Save demo</button></form>
     ${t.demoAt ? `<p class="muted" style="margin:.3rem 0 0">Demo: ${esc(when(t.demoAt))} · ${t.demoMinutes} min${t.teacherName ? " · " + esc(t.teacherName) : ""}. Add it to Google Calendar with a title starting “DEMO –” so it is never billed.</p>` : ""}
     ${intakeBlock(t)}

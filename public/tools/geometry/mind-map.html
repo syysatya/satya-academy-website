@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>Mind Map Maker | Satya Academy Math Tools</title>
+<meta name="description" content="Free mind map maker for maths: branch out ideas, colour each branch, write formulas inside bubbles, tidy up and copy the outline.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f8fd,#0b1424);--ink:light-dark(#0c1d3a,#e8effc);--mut:light-dark(#5b6b86,#9db0d0);--bar:light-dark(#fff,#13213a);--line:light-dark(#dbe4f1,#26395c);--acc:#1f4fd1;--dot:light-dark(#dbe4f1,#1b2a45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.nd:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;background:var(--bar);border-bottom:1px solid var(--line)}
+h1{font-size:clamp(20px,3vw,28px);line-height:1.05;margin:0;font-weight:800}
+.lede{margin:0;color:var(--mut);font-size:14px}
+.tb{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto;align-items:center}
+.tb button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bar);font-weight:600;font-size:14px}
+.tb button:hover{border-color:var(--acc)}
+.tb button:disabled{opacity:.4;cursor:not-allowed}
+.sw{display:flex;gap:4px}.sw button{width:28px;min-height:28px;height:28px;padding:0;border-radius:50%;border:2px solid var(--bar);box-shadow:0 0 0 1px var(--line)}
+</style>
+<header>
+ <div><p class="lede" style="margin-bottom:2px"><a href="/tools/" style="color:inherit">← All math tools</a></p><h1>Mind Map Maker</h1><p class="lede">Tab adds a sub-idea · Enter adds a sibling · double-click to edit · write maths between $ signs</p></div>
+ <div class="tb" role="toolbar" aria-label="Mind map tools">
+  <button id="bChild">+ Sub-idea</button><button id="bSib">+ Sibling</button><button id="bEdit">Edit</button><button id="bDel">Delete</button>
+  <span class="sw" id="sw" aria-label="Branch colour"></span>
+  <button id="bUndo">Undo</button><button id="bLay">Tidy up</button><button id="bFit">Fit</button><button id="bCopy">Copy outline</button><button id="bNew">New map</button>
+ </div>
+</header>
+<style>
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none;background:radial-gradient(var(--dot) 1.2px,transparent 1.3px) 0 0/22px 22px;cursor:grab}
+#stage.pan{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.nd{position:absolute;transform:translate(-50%,-50%);padding:8px 14px;border-radius:14px;background:var(--bar);border:2px solid var(--c);font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;box-shadow:0 2px 8px rgba(12,29,58,.12);max-width:340px}
+.nd.root{background:var(--c);color:#fff;font-size:20px;font-weight:800;padding:12px 20px;border-radius:18px}
+.nd.sel{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 35%,transparent)}
+.nd input{font:inherit;color:inherit;background:none;border:0;outline:0;width:max(8ch,calc(var(--w,8) * 1ch))}
+#ed{position:absolute;z-index:3}
+.note{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut);background:var(--bar);padding:4px 10px;border-radius:8px;border:1px solid var(--line)}
+#zoom{position:absolute;right:12px;bottom:10px;display:flex;gap:4px}
+#zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bar);font-size:20px}
+#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}
+</style>
+<main id="stage" aria-label="Mind map canvas"><div id="world"><svg id="edges"></svg></div>
+<p class="note">Starts with a sample map · your map is kept in this browser</p>
+<div id="zoom"><button id="zOut" aria-label="Zoom out">−</button><button id="zIn" aria-label="Zoom in">+</button></div></main>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+{
+const COL=["#1f4fd1","#e5484d","#12a150","#f59e0b","#8b5cf6","#0ea5b7","#db2777","#475569"];
+const $=i=>document.getElementById(i),stage=$("stage"),world=$("world"),edges=$("edges");
+const SAMPLE={n:[{id:1,p:0,t:"Quadratic functions",x:0,y:0},
+{id:2,p:1,t:"Standard form",c:COL[0]},{id:3,p:2,t:"$y=ax^2+bx+c$"},{id:4,p:2,t:"$a>0$ opens up"},
+{id:5,p:1,t:"Vertex form",c:COL[1]},{id:6,p:5,t:"$y=a(x-h)^2+k$"},{id:7,p:5,t:"Vertex $(h,k)$"},
+{id:8,p:1,t:"Roots",c:COL[2]},{id:9,p:8,t:"$x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$"},{id:10,p:8,t:"Discriminant $b^2-4ac$"},
+{id:11,p:1,t:"Graph",c:COL[3]},{id:12,p:11,t:"Axis of symmetry $x=-\\frac{b}{2a}$"},{id:13,p:11,t:"y-intercept $(0,c)$"}]};
+let M,sel=1,view={x:0,y:0,k:1},hist=[],nid=100;
+const KEY="sa-mindmap-v1";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(M));if(hist.length>60)hist.shift();$("bUndo").disabled=false;};
+const node=id=>M.n.find(n=>n.id===id),kids=id=>M.n.filter(n=>n.p===id);
+const colorOf=n=>{while(n&&!n.c&&n.p)n=node(n.p);return n&&n.c||"#0c1d3a";};
+const rootColor="#0d2748";
+const esc=s=>s.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+function rich(t){return t.split(/(\$[^$]+\$)/).map(s=>{if(/^\$[^$]+\$$/.test(s)&&window.katex){try{return katex.renderToString(s.slice(1,-1),{throwOnError:false})}catch(e){}}return esc(s)}).join("");}
+function layout(){ // left/right balanced tree around the root
+  const r=M.n.find(n=>!n.p);r.x=0;r.y=0;const top=kids(r.id),H=46;
+  const size=n=>Math.max(1,kids(n.id).reduce((a,k)=>a+size(k),0));
+  const place=(n,x,y,dir,depth)=>{n.x=x;n.y=y;let tot=kids(n.id).reduce((a,k)=>a+size(k),0),cy=y-tot*H/2;kids(n.id).forEach(k=>{const s=size(k);place(k,x+dir*(depth?210:260),cy+s*H/2,dir,depth+1);cy+=s*H;});};
+  const R=[],L=[];let a=0,b=0;top.forEach(k=>{const s=size(k);if(a<=b){R.push(k);a+=s}else{L.push(k);b+=s}});
+  [[R,1,a],[L,-1,b]].forEach(([arr,dir,tot])=>{let cy=-tot*H*1.15/2;arr.forEach(k=>{const s=size(k);place(k,dir*260,cy+s*H*1.15/2,dir,0);cy+=s*H*1.15;});});
+}
+function render(){
+  world.querySelectorAll(".nd").forEach(e=>e.remove());
+  let d="";
+  M.n.forEach(n=>{const c=n.p?colorOf(n):rootColor;
+    const e=document.createElement("div");e.className="nd"+(n.p?"":" root")+(n.id===sel?" sel":"");e.style.setProperty("--c",c);e.style.left=n.x+"px";e.style.top=n.y+"px";e.dataset.id=n.id;e.tabIndex=0;e.innerHTML=rich(n.t||" ");world.appendChild(e);
+    if(n.p){const p=node(n.p),mx=(p.x+n.x)/2;d+=`<path d="M${p.x} ${p.y} C${mx} ${p.y} ${mx} ${n.y} ${n.x} ${n.y}" stroke="${c}" stroke-width="${p.p?2.5:4}" fill="none" stroke-linecap="round"/>`;}});
+  edges.innerHTML=d;save();
+}
+const applyView=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;stage.style.backgroundPosition=`${view.x}px ${view.y}px`;stage.style.backgroundSize=`${22*view.k}px ${22*view.k}px`;};
+function fit(){const xs=M.n.map(n=>n.x),ys=M.n.map(n=>n.y),w=Math.max(...xs)-Math.min(...xs)+360,h=Math.max(...ys)-Math.min(...ys)+120;view.k=Math.max(.3,Math.min(1.2,stage.clientWidth/w,stage.clientHeight/h));view.x=stage.clientWidth/2-(Math.max(...xs)+Math.min(...xs))/2*view.k;view.y=stage.clientHeight/2-(Math.max(...ys)+Math.min(...ys))/2*view.k;applyView();}
+function add(asChild){const s=node(sel);if(!s)return;const par=asChild||!s.p?s:node(s.p);snap();const n={id:++nid,p:par.id,t:""};if(!par.p)n.c=COL[kids(par.id).length%COL.length];M.n.push(n);layout();sel=n.id;render();edit(n.id);}
+function del(){const s=node(sel);if(!s||!s.p)return toast("The centre idea can't be deleted");snap();const gone=new Set([s.id]);let ch=true;while(ch){ch=false;M.n.forEach(n=>{if(!gone.has(n.id)&&gone.has(n.p)){gone.add(n.id);ch=true}})}M.n=M.n.filter(n=>!gone.has(n.id));sel=s.p;layout();render();}
+function edit(id){const n=node(id),e=world.querySelector(`.nd[data-id="${id}"]`);if(!e)return;const before=n.t;e.innerHTML="";const i=document.createElement("input");i.value=n.t;i.style.setProperty("--w",Math.max(8,n.t.length+2));i.setAttribute("aria-label","Idea text");e.appendChild(i);i.focus();i.select();
+  i.oninput=()=>i.style.setProperty("--w",Math.max(8,i.value.length+2));
+  let done=false;const fin=keep=>{if(done)return;done=true;const v=i.value.trim();if(!keep||(!v&&before)){n.t=before||"New idea";}else{if(v!==before&&before!=="")snap();n.t=v||"New idea";}render();};
+  i.onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Enter"){fin(true);}else if(ev.key==="Escape"){fin(false);}else if(ev.key==="Tab"){ev.preventDefault();fin(true);add(true);}};i.onblur=()=>fin(true);}
+function toast(t){const x=$("toast");x.textContent=t;x.style.opacity=1;clearTimeout(x.h);x.h=setTimeout(()=>x.style.opacity=0,1600);}
+// pointer: select / drag node / pan
+let P=null;
+stage.addEventListener("pointerdown",e=>{if(e.target.closest("#zoom")||e.target.tagName==="INPUT")return;const nd=e.target.closest(".nd");stage.setPointerCapture(e.pointerId);
+  if(nd){const id=+nd.dataset.id;if(sel!==id){sel=id;render();}const n=node(id);P={nd:n,sx:e.clientX,sy:e.clientY,ox:n.x,oy:n.y,m:0,sub:M.n.filter(x=>isDesc(x,id)).map(x=>[x,x.x,x.y])};}
+  else{P={pan:1,sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y};stage.classList.add("pan");}});
+const isDesc=(n,id)=>{while(n.p){if(n.p===id)return true;n=node(n.p)}return false};
+stage.addEventListener("pointermove",e=>{if(!P)return;const dx=e.clientX-P.sx,dy=e.clientY-P.sy;
+  if(P.pan){view.x=P.vx+dx;view.y=P.vy+dy;applyView();return;}
+  P.m=Math.abs(dx)+Math.abs(dy);if(P.m<4)return;if(!P.moved){P.moved=1;snap();}const kx=dx/view.k,ky=dy/view.k;P.nd.x=P.ox+kx;P.nd.y=P.oy+ky;P.sub.forEach(([n,x,y])=>{n.x=x+kx;n.y=y+ky});render();});
+stage.addEventListener("pointerup",()=>{P=null;stage.classList.remove("pan");});
+stage.addEventListener("dblclick",e=>{const nd=e.target.closest(".nd");if(nd)edit(+nd.dataset.id);});
+const zoomAt=(f,cx=stage.clientWidth/2,cy=stage.clientHeight/2)=>{const k=Math.max(.25,Math.min(2.5,view.k*f));view.x=cx-(cx-view.x)*k/view.k;view.y=cy-(cy-view.y)*k/view.k;view.k=k;applyView();};
+stage.addEventListener("wheel",e=>{e.preventDefault();const r=stage.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+$("zIn").onclick=()=>zoomAt(1.2);$("zOut").onclick=()=>zoomAt(1/1.2);
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;
+  if(e.key==="Tab"){e.preventDefault();add(true)}else if(e.key==="Enter"){e.preventDefault();add(false)}
+  else if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();del()}else if(e.key==="F2"){edit(sel)}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();undo()}
+  else if(e.key.startsWith("Arrow")){const s=node(sel);if(!s)return;e.preventDefault();let best=null,bd=1e9;const [ux,uy]={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];M.n.forEach(n=>{const dx=n.x-s.x,dy=n.y-s.y,along=dx*ux+dy*uy;if(n===s||along<=0)return;const dd=along+Math.abs(dx*uy-dy*ux)*2;if(dd<bd){bd=dd;best=n}});if(best){sel=best.id;render();}}});
+function undo(){const h=hist.pop();if(!h)return;M=JSON.parse(h);if(!node(sel))sel=M.n[0].id;render();$("bUndo").disabled=!hist.length;}
+$("bChild").onclick=()=>add(true);$("bSib").onclick=()=>add(false);$("bEdit").onclick=()=>edit(sel);$("bDel").onclick=del;$("bUndo").onclick=undo;
+$("bLay").onclick=()=>{snap();layout();render();fit();};$("bFit").onclick=fit;
+$("bNew").onclick=()=>{snap();M={n:[{id:1,p:0,t:"Main idea",x:0,y:0}]};sel=1;render();fit();edit(1);toast("New map · Undo brings the old one back");};
+$("bCopy").onclick=async()=>{const out=[],walk=(n,d)=>{out.push("  ".repeat(d)+(d?"- ":"")+n.t);kids(n.id).forEach(k=>walk(k,d+1))};walk(M.n.find(n=>!n.p),0);try{await navigator.clipboard.writeText(out.join("\n"));toast("Outline copied")}catch(e){toast("Copy was blocked here")}};
+$("sw").innerHTML=COL.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join("");
+$("sw").onclick=e=>{const c=e.target.dataset.c;if(!c)return;let s=node(sel);if(!s||!s.p)return toast("Pick a branch first");snap();s.c=c;render();};
+$("bUndo").disabled=true;
+const start=d=>{try{M=d&&d.n?d:JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}if(!M||!M.n||!M.n.length){M=JSON.parse(JSON.stringify(SAMPLE));layout();}nid=Math.max(100,...M.n.map(n=>n.id));render();requestAnimationFrame(fit);};
+window.claude?.hot?.snapshot(()=>M);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+addEventListener("resize",applyView);
+}
+</script>
+</body></html>

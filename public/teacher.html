@@ -22,6 +22,7 @@
 <script src="/teacher-reviews.js"></script>
 <script src="/teacher-classai.js"></script>
 <script src="/teacher-bugs.js"></script>
+<script src="/class-share.js"></script>
 <script src="/teacher-sessions.js"></script>
 <script src="/teacher-manage.js"></script>
 <script src="/teacher-trials.js"></script>
@@ -157,7 +158,7 @@ async function viewHealth() {
   if (!cf.connected) html += `<div class="card" style="padding:1rem;margin-bottom:1rem"><h3 style="margin-top:0">Cloudflare usage (requests, database reads/writes)</h3><p class="muted">Not connected yet. It needs two settings on the site: <code>CF_ACCOUNT_ID</code> and <code>CF_API_TOKEN</code> (a token with "Account Analytics: Read"). Ask Claude to connect it.</p></div>`;
   else if (cf.error) html += `<div class="card" style="padding:1rem;margin-bottom:1rem"><h3 style="margin-top:0">Cloudflare usage</h3><p>Could not load: ${esc(cf.error)}</p></div>`;
   else {
-    const W = cf.workers || [], D = cf.d1 || [], today = (a) => a[a.length - 1] || {};
+    const W = cf.workers || [], D = cf.d1 || [], todayIso = new Date().toISOString().slice(0, 10), today = (a) => a.find((x) => x.date === todayIso) || {}; // only today's row (a missing day is 0, not an old day)
     const tw = today(W), td = today(D), sum = (a, k) => a.reduce((s, x) => s + (x[k] || 0), 0);
     html += `<h3>Cloudflare usage · last 7 days</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:.5rem 0 1rem">
       ${tile("Requests today", n(tw.requests), bar(tw.requests || 0, L.requestsPerDay))}

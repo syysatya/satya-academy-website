@@ -136,3 +136,22 @@ test("insert space on a PDF page adds a blank page inside the PDF tab", () => {
   const r = send(meta, map, T, { t: "space", pg: 1, y: 500, dy: 100 });
   assert.equal(meta.pages, 4); assert.equal(r.out[0].msg.ins, true); assert.equal(meta.tabs[1].n, 3); assert.equal(map.get("img0001").pg, 1);
 });
+
+test("tabs: YouTube, Google Docs and website tabs keep only safe values", async () => {
+  const { cleanTabs } = await import("../cloudflare/board-logic.ts");
+  const ok = cleanTabs([
+    { id: "a1", k: "yt", title: "Video", vid: "dQw4w9WgXcQ", play: true, at: 12.34 },
+    { id: "a2", k: "doc", title: "Doc", url: "https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUv/edit?rm=minimal&embedded=true" },
+    { id: "a3", k: "web", title: "Page", url: "https://www.desmos.com/calculator" },
+  ], 5);
+  assert.equal(ok.length, 3); assert.equal(ok[0].play, true); assert.equal(ok[0].at, 12.3);
+  const bad = cleanTabs([
+    { id: "b1", k: "yt", title: "x", vid: "short" },
+    { id: "b2", k: "yt", title: "x", vid: "dQw4w9WgXc\"" },
+    { id: "b3", k: "doc", title: "x", url: "https://evil.com/document/d/1AbCdEfGhIjKlMnOpQrStUv" },
+    { id: "b4", k: "web", title: "x", url: "javascript:alert(1)" },
+    { id: "b5", k: "web", title: "x", url: "http://example.com" },
+    { id: "b6", k: "web", title: "x", url: "https://user@example.com/" },
+  ], 5);
+  assert.equal(bad.length, 0);
+});

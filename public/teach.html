@@ -66,6 +66,7 @@
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
+<script src="/class-share.js"></script>
 <script src="/chat.js"></script>
 <script src="/viewas.js" defer></script>
 <script src="/availability.js"></script>
@@ -84,23 +85,11 @@ function nextLine(c) {
 }
 // The student's time zone: from the class name first ("… 6 PM CST"), since that is what the student goes by,
 // otherwise the one the student's portal reported.
-const TZ_ABBR = { EST: "America/New_York", EDT: "America/New_York", ET: "America/New_York", CST: "America/Chicago", CDT: "America/Chicago", CT: "America/Chicago",
-  MST: "America/Denver", MDT: "America/Denver", MT: "America/Denver", PST: "America/Los_Angeles", PDT: "America/Los_Angeles", PT: "America/Los_Angeles",
-  AKST: "America/Anchorage", HST: "Pacific/Honolulu", GMT: "Europe/London", BST: "Europe/London", UK: "Europe/London", AEST: "Australia/Sydney",
-  AEDT: "Australia/Sydney", SGT: "Asia/Singapore", GST: "Asia/Dubai", IST: "Asia/Kolkata" };
-// Copy an upcoming class's details for the student's WhatsApp group, with the time in the student's time zone.
+const TZ_ABBR = ClassShare.ABBR;
+// The upcoming class as a message for the student's WhatsApp group, in the student's time zone (class-share.js).
 function shareClass(id) {
   const c = S.classes.find((x) => x.id === id); if (!c) return;
-  const m = /\b(EST|EDT|ET|CST|CDT|CT|MST|MDT|MT|PST|PDT|PT|AKST|HST|GMT|BST|UK|AEST|AEDT|SGT|GST|IST)\b/.exec(String(c.title || "") + " " + String(c.calendar || ""));
-  let tz = m ? TZ_ABBR[m[1]] : c.studentTz || Intl.DateTimeFormat().resolvedOptions().timeZone, f;
-  try { new Date().toLocaleString(undefined, { timeZone: tz }); } catch (e) { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; }
-  const d = new Date(c.startAt), fmt = (o) => d.toLocaleString("en-US", Object.assign({ timeZone: tz }, o));
-  const zone = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" }).formatToParts(d).find((x) => x.type === "timeZoneName")?.value || "";
-  const mins = Math.round((Date.parse(c.endAt) - d.getTime()) / 60000);
-  const name = String(c.calendar || c.title || "Class").replace(/[_-]?\s*satya academy\s*$/i, "").replace(/_/g, " ").trim();
-  const text = [`Upcoming class: ${name}`, `${fmt({ weekday: "long", month: "long", day: "numeric" })} at ${fmt({ hour: "numeric", minute: "2-digit" })} ${zone} (${mins} min)`,
-    c.planNext ? `Topic: ${c.planNext}` : "", "Please log in and open the class a few minutes before it starts:", `${location.origin}/class/${c.id}`].filter(Boolean).join("\n");
-  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast("Copied. Paste it in WhatsApp or email."), () => prompt("Copy this:", text));
+  ClassShare.open({ name: c.calendar || c.title, names: `${c.title || ""} ${c.calendar || ""}`, startAt: c.startAt, endAt: c.endAt, studentTz: c.studentTz, key: (c.studentIds || []).join("-") || c.calendar, url: `${location.origin}/class/${c.id}` });
 }
 function studentTime(c) {
   const m = /\b(EST|EDT|ET|CST|CDT|CT|MST|MDT|MT|PST|PDT|PT|AKST|HST|GMT|BST|UK|AEST|AEDT|SGT|GST|IST)\b/.exec(String(c.title || "") + " " + String(c.calendar || ""));
@@ -874,7 +863,7 @@ async function viewStudent(id) {
       <td style="white-space:nowrap">${c.hasBoard ? `<a href="/class-board?c=${c.id}" target="_blank" rel="noopener">Board</a>` : ""}${c.hasBoard && l && l.hasNotes ? " · " : ""}${l && l.hasNotes ? `<a href="/api/classlog/${c.id}/notes" target="_blank" rel="noopener">Notes</a>` : ""}</td></tr>`; };
   const table = (head, rows, empty) => rows.length ? `<div class="card tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>` : `<div class="card"><p class="muted" style="margin:0">${empty}</p></div>`;
   $("#main").innerHTML = `<p><a href="#/students">← My students</a></p>
-    <h1 style="margin:.2rem 0">${esc(st.name)}</h1><p class="muted" style="margin:0 0 .8rem">${esc(st.username)} · ${d.calendars.map(esc).join(", ")}${st.timeZone ? " · " + esc(st.timeZone.replace(/_/g, " ")) : ""}</p>
+    <h1 style="margin:.2rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem">${esc(st.name)}<a class="btn secondary small" href="/notebook?student=${id}" title="Every class board of this student, filed by Learning Plan unit">📓 Notebook</a></h1><p class="muted" style="margin:0 0 .8rem">${esc(st.username)} · ${d.calendars.map(esc).join(", ")}${st.timeZone ? " · " + esc(st.timeZone.replace(/_/g, " ")) : ""}</p>
     ${goalBox}${goalForm}
     <div class="card"><h2 style="margin-top:0">Assign</h2><div class="row" style="gap:.5rem;flex-wrap:wrap">
       <button class="btn small" type="button" id="hw-open">＋ Homework</button>
@@ -1034,16 +1023,8 @@ function demoCards() {
 // The message to send the parent: the class time in the student's time zone (from the trial form), and a short plain link.
 function copyDemoLink(id) {
   const d = (S.demos || []).find((x) => x.id === id); if (!d) return;
-  const url = `${location.origin}/demo/${id}-${d.boardKey.slice(0, 12)}`, at = new Date(d.demoAt);
-  let when;
-  try {
-    const tz = d.studentTz || Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const day = at.toLocaleDateString("en-US", { timeZone: tz, weekday: "short", month: "short", day: "numeric" });
-    const time = at.toLocaleTimeString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit", timeZoneName: "long" });
-    when = `${day} at ${time}`;
-  } catch (e) { when = `${dt(d.demoAt)} at ${tm(d.demoAt)}`; }
-  const text = `Hello! Here is the link for ${d.studentName}'s free demo class (${d.subject}) on ${when}.\nNo login is needed. Please open it a few minutes before the class:\n${url}`;
-  navigator.clipboard.writeText(text).then(() => toast(d.studentTz ? "Copied. Paste it in WhatsApp or email." : "Copied. The student's time zone wasn't on the trial form, so the time is in your time zone.", !d.studentTz), () => prompt("Copy this message:", text));
+  ClassShare.open({ name: `Free demo class - ${d.studentName} (${d.subject})`, names: "", startAt: d.demoAt, endAt: new Date(Date.parse(d.demoAt) + (d.demoMinutes || 60) * 60000).toISOString(),
+    studentTz: d.studentTz, key: "demo" + id, url: `${location.origin}/demo/${id}-${d.boardKey.slice(0, 12)}`, noLogin: true });
 }
 function demoStrip() {
   const n = (S.demos || []).filter(demoNeedsFeedback).length, up = (S.demos || []).filter((d) => d.demoAt && Date.parse(d.demoAt) > Date.now()).length;

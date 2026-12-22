@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Satya Calc 84 | Satya Academy</title><meta name="robots" content="noindex"><meta name="color-scheme" content="light">
+<link rel="stylesheet" href="/tools/lib/ti84/ti84.css">
+<style>html,body{margin:0;background:transparent;color-scheme:light;height:100%;overflow:hidden}body{display:flex;justify-content:center;align-items:flex-start;padding:4px 0 0;box-sizing:border-box}.bare .sc84-brand>span{visibility:hidden}
+#viewonly{position:fixed;inset:0;z-index:5;cursor:not-allowed}#livetag{position:fixed;left:50%;bottom:3px;white-space:nowrap;transform:translateX(-50%);z-index:6;background:#c62828;color:#fff;font:600 11px system-ui;padding:2px 9px;border-radius:999px;pointer-events:none}</style>
+</head><body>
+<div id="calc"></div>
+<script src="/tools/lib/ti84/engine.js"></script><script src="/tools/lib/ti84/ti84.js"></script>
+<script>
+// In the class board's movable window. ?live=t : the teacher's calculator shown to the class (every key goes to the board);
+// ?live=v : a student's view of it (read-only, keys arrive from the teacher). Otherwise: the person's own calculator.
+var Q = new URLSearchParams(location.search); if (Q.get("bare")) document.documentElement.className = "bare"; var LIVE = Q.get("live"), el = document.getElementById("calc"), replaying = false;
+var c = SatyaTI84.mount(el, LIVE ? { fresh: true, onPress: function (a) { if (LIVE === "t" && !replaying) parent.postMessage({ t: "ti84act", a: a }, location.origin); } } : { key: "satya-calc84" });
+if (LIVE === "v") document.body.insertAdjacentHTML("beforeend", '<div id="viewonly" title="The teacher is using this calculator"></div><div id="livetag">● Teacher\'s calculator (live)</div>');
+if (LIVE === "t") document.body.insertAdjacentHTML("beforeend", '<div id="livetag">● Showing to class</div>');
+addEventListener("message", function (e) {
+  if (e.origin !== location.origin || !e.data) return;
+  if (e.data.t === "ti84replay" || e.data.t === "ti84act") { replaying = true; (e.data.acts || [e.data.a]).forEach(function (a) { try { c.press(a); } catch (x) {} }); replaying = false; }
+});
+// Fit: measure the calculator at size 1, then scale it so the whole thing (screen to the last key row) fits the window, no scrolling.
+var nat = null;
+function fit() {
+  if (!nat) { el.style.setProperty("--s", "1"); nat = { w: el.offsetWidth || 360, h: el.offsetHeight || 840 }; }
+  var s = Math.max(0.4, Math.min(1.5, (innerWidth - 16) / nat.w, (innerHeight - 22) / nat.h));
+  el.style.setProperty("--s", s.toFixed(3));
+}
+addEventListener("resize", fit); fit(); setTimeout(function () { nat = null; fit(); }, 300); el.focus({ preventScroll: true });
+if (LIVE) parent.postMessage({ t: "ti84ready" }, location.origin);
+</script>
+</body></html>
