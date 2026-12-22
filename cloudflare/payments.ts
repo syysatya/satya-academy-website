@@ -21,6 +21,7 @@ import { isDemoTitle } from "./trials"; // demos are free for parents
 import { currentUser, fail, int as toInt, json, readJson, text } from "./platform";
 import { classStatus, getSetting } from "./classes";
 import { currentParent } from "./billing";
+import { COUNTED } from "./calendar-off";
 import { parentEmail, teacherAlert, SITE } from "./notify";
 import { balance, callbackSignatureOk, cleanLines, isTrialPackage, withFee, minorUnits, quoteTotal, receiptNumber, round2, webhookSignatureOk, type Credit, type Used } from "./payments-logic";
 
@@ -70,7 +71,7 @@ async function usedClasses(db: D1Database, userId: number, sinceIso: string): Pr
   if (!sinceIso) return [];
   const nowIso = new Date().toISOString();
   const { results } = await db.prepare(`SELECT s.title, s.start_at, s.end_at, s.gcal_status, a.mark FROM calendar_students st
-    JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
+    JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND ${COUNTED}
     JOIN class_sessions s ON s.calendar_id = st.calendar_id AND s.gcal_status <> 'removed' AND s.hidden = 0
     LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = st.user_id
     WHERE st.user_id = ?1 AND s.start_at >= ?2 ORDER BY s.start_at`).bind(userId, sinceIso).all<Row>();
