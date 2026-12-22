@@ -56,6 +56,7 @@ const toastMsg = (m, bad) => { const t = Q("#msg"); if (t) { t.textContent = m; 
     <div class="row"><button class="btn small" type="button" id="copy" style="width:auto">📋 Copy prompt</button></div></section>
   <section class="step" id="s4" hidden><h2><b>4</b>Paste ChatGPT's answer and check it</h2>
     <div class="two"><div><textarea id="md" rows="28" placeholder="Paste ChatGPT's answer here"></textarea>
+      <label id="keybox"><input type="checkbox" id="anskey" checked> Homework: add the answer key on the last page</label>
       <div class="row"><button class="btn small" type="button" id="prevbtn" style="width:auto">👁 Update preview</button><span class="note">Fix any wording here, then update the preview.</span></div></div>
       <div class="prev" id="prev"><p class="note">The preview shows here.</p></div></div></section>
   <section class="step" id="s5" hidden><h2><b>5</b>Save</h2>
@@ -64,7 +65,7 @@ const toastMsg = (m, bad) => { const t = Q("#msg"); if (t) { t.textContent = m; 
       <button class="btn secondary small" type="button" id="dl" style="width:auto">⬇ Download .md</button>
       <button class="btn secondary small" type="button" id="pdfdl" style="width:auto">📄 Download PDF</button>
       <button class="btn small" type="button" id="both" style="width:auto">💾 + 📄 Save and get PDF</button></div>
-    <p class="note">Send students the PDF: it never shows the answers. The .md file has the answers inside, so keep it for yourself. Saved sheets appear in My folders (top level). In class: My folders → Insert.</p></section>
+    <p class="note">A homework PDF ends with the answer key while the box in step 4 is ticked; untick it for a copy without answers. The .md file always has the answers inside, so keep it for yourself. Saved sheets appear in My folders (top level). In class: My folders → Insert.</p></section>
   <section class="step" id="s6" hidden><h2><b>6</b>Homework sheets</h2>
     <div class="row"><button class="btn small" type="button" id="hwexact" style="width:auto">📄 Homework from my exact problems</button><span class="note">Uses the worksheet PDF opened in step 1 and its boxed graphs, with your own questions word for word. For a different homework PDF, open it in step 1 first.</span></div>
     <p class="note" style="margin-top:.8rem"><b>Or let ChatGPT write new questions.</b> Save the class sheet first. Each button copies a ChatGPT prompt built from the sheet above. Paste ChatGPT's answer into step 4 (replacing the text), check the preview, then save or download it — the file name is set for you.</p>
@@ -191,7 +192,7 @@ course: ${Q("#course").value.trim()}
 unit: ${Q("#unit").value.trim() || "<unit>"}
 - ${all ? "Include EVERY question the student has to answer, in the same order. Do not skip, merge, shorten or stop early." : `Include ONLY these questions, all of them, in the same order: ${which}.`} Leave out teaching notes and examples that are already solved.
 - Copy each question exactly: same words, same numbers, same units, same answer choices, same tables. Do NOT invent, simplify, correct or reword anything. If something cannot be read, write [unclear] there.
-- Put each question in its own :::yourturn N block, where N is its number on the worksheet, and close it with ::: on its own line. No :::wedo, :::objectives or :::challenge blocks.
+- Put each question in its own :::yourturn N block, where N is its number on the worksheet, and close it with ::: on its own line. Do not repeat the number inside the block. No :::wedo, :::objectives or :::challenge blocks.
 - If several questions share one instruction (such as "Simplify."), write that instruction at the start of each of those blocks.
 - Put each part on its own line as **a.** **b.** **c.** with a blank line between parts, and write [space 70] on the line after each part that needs a written answer (use [space 120] for longer working). A question without parts gets one [space 120] at the end.
 - If a question has more than 6 parts, continue it in another block called :::yourturn N continued.
@@ -199,7 +200,7 @@ unit: ${Q("#unit").value.trim() || "<unit>"}
 - Maths in LaTeX: $...$ inline, use \\dfrac for fractions, \\le and \\ge for inequalities. Tables as Markdown tables.
 - ${graphLines}
 - Do not write +++; the pages break by themselves.
-- ${sol ? "Using the attached solutions, add" : "Add"} an :::answer block straight after each question block with the short answer, closed by ::: (these are never printed on the sheet).
+- ${sol ? "Using the attached solutions, add" : "Add"} an :::answer block straight after each question block with the short answer, closed by ::: (they are collected into an answer key on the last page, so do not write the answers anywhere else).
 - No headings outside blocks, no extra commentary.
 - Before replying, check that the number of question blocks matches the worksheet.
 Worksheet: ${SM.pdfName}`;
@@ -215,8 +216,8 @@ async function preview() {
   try {
     if (!window.renderSheet) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "/sheet.js"; s.onload = res; s.onerror = () => rej(new Error("Could not load the sheet maker.")); document.head.appendChild(s); });
     const missing = [...text.matchAll(/\[graph\s+(\d{1,2})/gi)].map((m) => +m[1]).filter((n) => !SM.graphs[n - 1]);
-    const { meta, pages, tall = [] } = await window.renderSheet(withGraphs(text), (i, n) => toastMsg(`Drawing page ${i} of ${n}…`), { jpeg: true });
-    SM.last = { text: withGraphs(text), pages }; // the PDF reuses these pages if the text has not changed
+    const key = Q("#anskey").checked, { meta, pages, tall = [], answers = 0 } = await window.renderSheet(withGraphs(text), (i, n) => toastMsg(`Drawing page ${i} of ${n}…`), { jpeg: true, answers: key });
+    SM.last = { text: withGraphs(text), pages, key }; // the PDF reuses these pages if the text has not changed
     Q("#prev").innerHTML = pages.map((p, i) => `<img alt="Page ${i + 1}" src="${URL.createObjectURL(p.blob)}">`).join("");
     if (meta.title && meta.title !== "Sheet") Q("#fname").value = meta.title.replace(/[^\w.\- ]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
     const used = new Set([...text.matchAll(/\[graph\s+(\d{1,2})/gi)].map((m) => +m[1])), unused = SM.graphs.map((x, i) => i + 1).filter((n) => !used.has(n));
@@ -225,6 +226,7 @@ async function preview() {
     const some = Q("#mode").value === "hw" && !/^(all)?$/i.test(Q("#hwq").value.trim()); // only some questions wanted: unused graphs are expected
     if (unused.length && !some) checks.push(`Graph ${unused.join(", ")} is boxed but not used in the text`);
     if (tall.length) checks.push(`${tall.join(", ")} is too long for one page and gets cut off: split it into two blocks`);
+    if (meta.homework && key && answers < qs) checks.push(answers ? `only ${answers} of ${qs} questions have an answer for the answer key` : "there are no answers in the text, so there is no answer key");
     if (/\[unclear\]/i.test(text)) checks.push("ChatGPT marked something [unclear]");
     const sum = `${pages.length} page${pages.length > 1 ? "s" : ""}, ${qs} question${qs === 1 ? "" : "s"}`;
     toastMsg(checks.length ? `${sum}. Check: ${checks.join("; ")}.` : `${sum} ready. Save when it looks right.`, !!checks.length);
@@ -352,7 +354,7 @@ async function downloadPdf(saved) {
   try {
     if (!window.renderSheet) await new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "/sheet.js"; sc.onload = res; sc.onerror = () => rej(new Error("Could not load the sheet maker.")); document.head.appendChild(sc); });
     const t = (await f.text()).trim();
-    const pages = SM.last && SM.last.text.trim() === t ? SM.last.pages : (await window.renderSheet(t, (i, n) => toastMsg(`Making PDF page ${i} of ${n}…`), { jpeg: true })).pages;
+    const pages = SM.last && SM.last.text.trim() === t && SM.last.key === Q("#anskey").checked ? SM.last.pages : (await window.renderSheet(t, (i, n) => toastMsg(`Making PDF page ${i} of ${n}…`), { jpeg: true, answers: Q("#anskey").checked })).pages;
     const jpgs = await Promise.all(pages.map(async (p) => ({ w: p.width, h: p.height, data: new Uint8Array(await p.blob.arrayBuffer()) }))); // already JPEG
     const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
     const put = (x) => { const u = typeof x === "string" ? enc.encode(x) : x; parts.push(u); len += u.length; };
