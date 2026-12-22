@@ -21,5 +21,6 @@ test("admin gets teacher, per-student and admin links for upcoming classes", asy
   const demo = d.sessions[1]; assert.equal(demo.demo, true); assert.match(demo.links.students[0].url, /^https:\/\/x\/demo\/4-[0-9a-f]{12}$/);
   assert.equal(d.sessions[0].links.admin, "https://x/class-board?c=10&as=admin");
   assert.equal(d.sessions[0].links.students[0].url, `https://x/class-board?c=10&u=2&k=${await classLinkKey(env, 10, 2)}`);
+  assert.equal(d.sessions[0].calendar, "Asha Math"); assert.equal(typeof d.sessions[0].links.students[0].tz, "string");
   assert.equal((await handleSessionLinks(new Request("https://x/api/admin/sessions"), env)).status, 403);
 });
