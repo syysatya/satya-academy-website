@@ -120,7 +120,7 @@ function quizIntro() {
   const box = $("#quiz"), n = Q.questions.length, r = Q.result;
   if (!n) { box.innerHTML = ""; return; }
   box.innerHTML = `<div class="card quizintro"><p class="eyebrow">TOPIC QUIZ</p><h2 style="margin:.1rem 0 .4rem">Check your understanding</h2>
-    <p>${n} questions. You get instant feedback and a worked explanation after each one.</p>
+    <p>${n} questions. You get instant feedback and a worked explanation after each one. <b>Score 80% or more to finish this topic.</b></p>
     <div class="levelsteps">${["attempted", "familiar", "proficient", "mastered"].map((k) => `<div class="${r && ORDER.indexOf(r.mastery) >= ORDER.indexOf(k) ? "on" : ""}">${badge(k)}<b>${LEVELS[k]}</b><span>${{ attempted: "Try the quiz", familiar: "Score 70% or more", proficient: "Score 100%", mastered: "Score 100% twice" }[k]}</span></div>`).join("")}</div>
     ${r ? `<p class="muted">You have tried this quiz ${r.attempts} time${r.attempts === 1 ? "" : "s"}. Last score ${r.lastScore}%, best ${r.bestScore}%.</p>` : ""}
     <div class="actions"><button class="btn" id="startquiz" type="button">${r ? "Try again" : "Start quiz"}</button></div></div>`;
@@ -162,7 +162,7 @@ async function finish() {
   $("#quiz").innerHTML = `<div class="card quizdone"><p class="eyebrow">QUIZ COMPLETE</p>
     <div class="bigscore">${r.right} / ${r.total}<span>${r.score}%</span></div>
     <p class="levelline">${badge(r.mastery)} <b>${LEVELS[r.mastery]}</b>${up ? ' <span class="chip ok">Level up! 🎉</span>' : ""}</p>
-    <p class="muted">${r.mastery === "mastered" ? "Excellent, you have mastered this topic." : r.mastery === "proficient" ? "Perfect score! Get 100% once more to reach Mastered." : r.score >= 70 ? "Good work. Score 100% to become Proficient." : "Read the examples above again, then have another go. 70% makes you Familiar."}${r.saved ? "" : " (Teacher preview: not saved.)"}</p>
+    <p class="muted">${r.mastery === "mastered" ? "Excellent, you have mastered this topic." : r.mastery === "proficient" ? "Perfect score! Get 100% once more to reach Mastered." : r.score >= 80 ? "Good work, this topic is done. Score 100% to become Proficient." : r.bestScore >= 80 ? "This topic is already done. Score 100% to become Proficient." : r.score >= 70 ? "Almost there. Score 80% or more to finish this topic." : "Read the examples above again, then have another go. 80% finishes this topic."}${r.saved ? "" : " (Teacher preview: not saved.)"}</p>
     <div class="actions"><button class="btn secondary" id="again" type="button">Try again</button>${Q.next ? `<a class="btn" href="#/l/${Q.next}">Next topic →</a>` : `<a class="btn" href="#/c/${Q.lesson.courseId}">Back to course</a>`}</div></div>`;
   $("#again").addEventListener("click", () => { Q.order = shuffle(Q.questions.map((_, i) => i)); Q.idx = 0; Q.answers = {}; Q.checked = {}; renderQ(); });
 }
