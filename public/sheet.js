@@ -34,7 +34,14 @@
 .sh-body img.pic{display:block;max-width:100%;max-height:420px;margin:6px auto}.sh-body img.pic.right{float:right;width:38%;margin:0 0 8px 18px}
 .sh-body .box::after{content:"";display:block;clear:both}
 .sh-body .picside{display:flex;gap:18px;align-items:flex-start;margin-bottom:8px}.sh-body .picside .picleft{flex:1;min-width:0}.sh-body .picside img.pic{flex:0 0 36%;width:36%;max-height:300px;object-fit:contain;margin:0}.sh-body p.picrow{margin:0}
-.sh-body details{display:none}`;
+.sh-body details{display:none}
+.sh-title{display:flex;align-items:center;gap:20px;margin:0 0 18px;padding:0 0 18px;border-bottom:2px solid #0b2a55}
+.sh-title .lg{width:88px;height:88px;box-sizing:border-box;padding:15px 13px;border-radius:16px;background:#0b2a55;flex:none}.sh-title .lg img{display:block;width:62px;height:57px}
+.sh-title .tt{flex:1;min-width:0}.sh-body .sh-title h1{margin:0;font-size:27px;line-height:1.25}.sh-title .sub{font-size:15px;color:#4a5a73;margin:2px 0 14px}
+.sh-title .who{display:flex;gap:18px;font-weight:600;font-size:15px}.sh-title .who span{display:flex;gap:8px;flex:1;align-items:flex-end}.sh-title .who span:first-child{flex:2.4}.sh-title .who i{flex:1;border-bottom:1.5px solid #14213d;height:22px}
+.sh-body h2.sh-key{margin:4px 0 14px;font-size:25px}
+.sh-body .ansrow{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;border-bottom:1px solid #e3e8f0}
+.sh-body .ans{display:flex;gap:12px;padding:9px 0;min-width:0}.sh-body .ans>b{color:#0b2a55;flex:none;min-width:38px}.sh-body .ans>div{flex:1;min-width:0}.sh-body .ans p{margin:0 0 4px}`;
   const ESC = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let style;
 
@@ -47,12 +54,46 @@
     await load("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js", () => window.html2canvas);
   }
 
+  // Homework sheets are the ones titled "... · Homework" (or "· Homework 2"). They get a title block with the logo and
+  // Name / Grade / Date lines, "Question 5" labels instead of "Your turn: 5", and (opts.answers) an answer key at the end.
+  const HW = /\s*[·•|:–—-]\s*(homework(?:\s+(?:sheet\s+)?\d+)?)\s*$/i, isHomework = (t) => HW.test(t);
+  function titleBlock(meta) {
+    const m = meta.title.match(HW), d = document.createElement("div"); d.className = "sh-title";
+    d.innerHTML = `<div class="lg"><img src="/logo.webp" alt=""></div><div class="tt"><h1>${ESC(m ? meta.title.replace(HW, "") : meta.title)}</h1><div class="sub">${ESC(["Satya Academy", m ? m[1] : "Homework"].join(" · "))}</div>
+      <div class="who"><span>Name <i></i></span><span>Grade <i></i></span><span>Date <i></i></span></div></div>`;
+    return d;
+  }
+  // The label already shows the question number, so "436." at the start of a line inside block 436 is dropped.
+  function dropNumbers(md) {
+    let n = "";
+    return md.split("\n").map((l) => { const o = l.match(/^\s*:::\s*(?:yourturn|wedo|challenge)\s+(\d+)/i); if (o) { n = o[1]; return l; }
+      if (/^\s*:::/.test(l)) { n = ""; return l; }
+      const s = l.match(/^\s*(\*\*)?(\d+)[.)](\*\*)?\s+(?=\S)/); return n && s && s[2] === n && !!s[1] === !!s[3] ? l.slice(s[0].length) : l; }).join("\n");
+  }
+  // :::answer blocks, each with the label of the question before it.
+  function answersOf(md) {
+    const out = []; let label = "", cur = null;
+    for (const l of md.split("\n")) { const m = l.match(/^\s*:::\s*(\w+)\s*(.*)$/);
+      if (cur) { if (l.trim() === ":::") { if (cur.text.join("").trim()) out.push({ label: cur.label, md: cur.text.join("\n") }); cur = null; } else cur.text.push(l); }
+      else if (m && /^answer$/i.test(m[1])) cur = { label, text: [] };
+      else if (m && /^(yourturn|wedo|challenge)$/i.test(m[1])) label = m[2].trim(); }
+    if (cur && cur.text.join("").trim()) out.push({ label: cur.label, md: cur.text.join("\n") });
+    return out;
+  }
+  function answerRows(answers) {
+    const cells = answers.map((a) => { const c = document.createElement("div"), b = document.createElement("b"), d = document.createElement("div"); c.className = "ans"; b.textContent = a.label ? a.label + (/\d$/.test(a.label) ? "." : "") : "•";
+      const n = a.label.match(/^\d+$/); blocksOf(n ? a.md.replace(new RegExp("^\\s*(\\*\\*)?" + n[0] + "[.)]\\1\\s+"), "").replace(/^\s*\*\*\s+/, "") : a.md).forEach((x) => d.appendChild(x)); c.append(b, d); return c; });
+    const h = document.createElement("h2"); h.className = "sh-key"; h.textContent = "Answer key"; const rows = [h];
+    for (let i = 0; i < cells.length; i += 2) { const r = document.createElement("div"); r.className = "ansrow"; r.append(...cells.slice(i, i + 2)); rows.push(r); }
+    return rows;
+  }
+
   // Header lines (title:, course:, unit:) then pages split on +++ lines.
   function parse(text) {
     const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n"), meta = {};
     while (lines.length && /^\s*(title|course|unit)\s*:/i.test(lines[0])) {
       const l = lines.shift(), re = /(title|course|unit)\s*:\s*(.*?)(?=\s+(?:title|course|unit)\s*:|$)/gi; let m; // one per line, or all on one line
-      while ((m = re.exec(l))) meta[m[1].toLowerCase()] = m[2].trim().slice(0, 80);
+      while ((m = re.exec(l))) { const k = m[1].toLowerCase(), v = m[2].trim(); if (k === "title") meta.homework = isHomework(v); meta[k] = v.slice(0, 80); }
     }
     const pages = [[]];
     for (const l of lines) { if (l.trim() === "+++") pages.push([]); else pages[pages.length - 1].push(l); }
@@ -121,7 +162,7 @@
     return el;
   }
 
-  window.renderSheet = async function (text, onStep, opts = {}) { // opts.jpeg: JPEG pictures (for PDFs)
+  window.renderSheet = async function (text, onStep, opts = {}) { // opts.jpeg: JPEG pictures (for PDFs); opts.answers: homework sheets end with an answer key
     await libs();
     if (!style) { style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style); }
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
@@ -133,9 +174,14 @@
     try {
       // Lay out each +++ page; blocks that do not fit move on to a new page.
       const groups = [], tall = [], room = H - HEAD - FOOT - 22 - 60; // 60: safety so a box never runs into the footer
-      for (const md of pages) {
+      const key = meta.homework && opts.answers ? answersOf(pages.join("\n")) : [];
+      for (const md of key.length ? [...pages, null] : pages) { // null: the answer key, on its own page
         const probe = pageEl(meta, 1, 1); probe.style.height = "auto"; stage.appendChild(probe);
-        const body = probe.querySelector(".sh-body"), blocks = blocksOf(md);
+        const body = probe.querySelector(".sh-body"), blocks = md === null ? answerRows(key) : blocksOf(meta.homework ? dropNumbers(md) : md);
+        if (meta.homework && md !== null) {
+          blocks.forEach((b) => { const t = b.querySelector(".boxtitle"), f = t && b.classList.contains("yourturn") && t.firstChild; if (f && f.nodeType === 3) f.nodeValue = f.nodeValue.replace(/^\s*your turn\s*:?\s*/i, "Question "); });
+          if (md === pages[0]) { blocks.unshift(titleBlock(meta)); await blocks[0].querySelector("img").decode().catch(() => {}); }
+        }
         blocks.forEach((b) => body.appendChild(b));
         if (document.fonts && document.fonts.ready) await document.fonts.ready;
         let cur = [], used = 0;
@@ -161,7 +207,7 @@
         const blob = await new Promise((res) => opts.jpeg ? cv.toBlob(res, "image/jpeg", 0.9) : cv.toBlob((b) => (b && b.type === "image/webp" ? res(b) : cv.toBlob(res, "image/jpeg", 0.9)), "image/webp", 0.9)); // 2x pages: sharp graphs and maths
         out.push({ blob, width: cv.width, height: cv.height });
       }
-      return { meta, pages: out, tall };
+      return { meta, pages: out, tall, answers: key.length };
     } finally { stage.remove(); }
   };
   window.sheetMeta = (text) => parse(text).meta;
