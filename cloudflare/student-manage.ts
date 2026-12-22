@@ -11,6 +11,7 @@
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
 import { studentBalance } from "./payments";
+import { restoreCalendars } from "./calendar-off";
 import { round2, quoteTotal } from "./payments-logic";
 
 const SITE = "https://satyaacademy.org";
@@ -183,8 +184,9 @@ export async function handleStudentManage(request: Request, env: Env): Promise<R
     if (b.linked === true) {
       const c = await db.prepare("SELECT course_id FROM calendar_sources WHERE calendar_id = ?").bind(cal).first<Row>();
       await db.batch([db.prepare("INSERT OR IGNORE INTO calendar_students (calendar_id, user_id) VALUES (?, ?)").bind(cal, id),
-        db.prepare("UPDATE calendar_sources SET ignored = 0 WHERE calendar_id = ?").bind(cal),
         ...(c?.course_id ? [db.prepare("INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?, ?)").bind(id, c.course_id)] : [])]);
+      await restoreCalendars(db); // it may have been set aside for a switched-off student
+      if (st.active) await db.prepare("UPDATE calendar_sources SET ignored = 0 WHERE calendar_id = ?").bind(cal).run();
     } else await db.prepare("DELETE FROM calendar_students WHERE calendar_id = ? AND user_id = ?").bind(cal, id).run();
     return json({ ok: true });
   }

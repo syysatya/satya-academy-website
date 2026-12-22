@@ -23,6 +23,7 @@
 <script src="/app.js"></script>
 <script src="/markdown.js"></script>
 <script src="/flag.js"></script>
+<script src="/pdf-notes.js"></script>
 <script>
 const LETTERS = "ABCDE";
 const LEVELS = { "": "Not started", attempted: "Attempted", familiar: "Familiar", proficient: "Proficient", mastered: "Mastered" };
@@ -42,6 +43,7 @@ function setRole(role) {
 
 // ---------- Course overview (Khan-style unit list with mastery) ----------
 async function viewCourse(id) {
+  PdfNotes.mount(null);
   const d = await api("/api/learn/courses/" + id); setRole(d.role);
   document.title = d.course.title + " | Satya Academy";
   $("#crumbs").innerHTML = `<a href="#/c/${d.course.id}" aria-current="page">${esc(d.course.title)}</a>`;
@@ -94,7 +96,7 @@ async function viewLesson(id) {
   const l = d.lesson; Q.lesson = l; Q.questions = d.questions; Q.result = d.result; Q.next = d.nextId; Q.prev = d.prevId;
   document.title = l.title + " | Satya Academy";
   $("#crumbs").innerHTML = `<a href="#/c/${l.courseId}">${esc(l.courseTitle)}</a>`;
-  const lv = d.result ? d.result.mastery : "";
+  const lv = d.result ? d.result.mastery : "", pdf = !!l.fileKey && PdfNotes.isPdf(l.fileName);
   $("#main").innerHTML = `${d.role === "admin" ? '<div class="verdict warn">Teacher preview · quiz answers you give here are not saved.</div>' : ""}
   <p class="muted crumbline"><a href="#/c/${l.courseId}">${esc(l.courseTitle)}</a>${l.unitTitle ? " › " + esc(l.unitTitle) : ""}</p>
   <section class="card lessonhead"><div style="flex:1;min-width:0"><h1 style="margin:0 0 .3rem">${esc(l.title)}</h1>
@@ -102,12 +104,14 @@ async function viewLesson(id) {
     ${d.questions.length ? '<button class="btn" id="jumpquiz" type="button">Jump to quiz</button>' : ""}</section>
   ${l.objectives ? `<div class="card objectives"><p class="eyebrow">YOU WILL LEARN TO</p><ul>${l.objectives.split("\n").filter((s) => s.trim()).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
   ${sheetsCard(d)}
-  ${l.content ? `<article class="card lessonbody rich" id="body">${lessonHtml(l.content)}</article>` : '<div class="card"><p class="muted">The lesson notes for this topic are on the way.</p></div>'}
+  ${l.content ? `<article class="card lessonbody rich" id="body">${lessonHtml(l.content)}</article>` : l.fileKey ? "" : '<div class="card"><p class="muted">The lesson notes for this topic are on the way.</p></div>'}
+  ${pdf ? PdfNotes.html(fileUrl(l.fileKey), l.fileName, l.title) : ""}
   ${youtubeId(l.videoUrl) ? `<div class="card"><div class="videowrap"><iframe src="https://www.youtube-nocookie.com/embed/${youtubeId(l.videoUrl)}?rel=0" title="Lesson video" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>` : ""}
-  ${(l.videoUrl && !youtubeId(l.videoUrl)) || l.fileKey ? `<div class="card linkrow">${l.videoUrl && !youtubeId(l.videoUrl) ? `<a class="btn secondary" href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">▶ Watch the video</a>` : ""}${l.fileKey ? `<a class="btn secondary" href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "notes")}</a>` : ""}</div>` : ""}
+  ${(l.videoUrl && !youtubeId(l.videoUrl)) || (l.fileKey && !pdf) ? `<div class="card linkrow">${l.videoUrl && !youtubeId(l.videoUrl) ? `<a class="btn secondary" href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">▶ Watch the video</a>` : ""}${l.fileKey && !pdf ? `<a class="btn secondary" href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "notes")}</a>` : ""}</div>` : ""}
   <section id="quiz"></section>
   <div class="actions qnav">${d.prevId ? `<a class="btn secondary" href="#/l/${d.prevId}">← Previous topic</a>` : "<span></span>"}${d.nextId ? `<a class="btn secondary" href="#/l/${d.nextId}">Next topic →</a>` : `<a class="btn secondary" href="#/c/${l.courseId}">Back to course</a>`}</div>`;
   draw($("#main"));
+  PdfNotes.mount($("#main .pdfnotes"));
   quizIntro();
   const rs = $("#redosheets"); if (rs) rs.addEventListener("click", async () => { try { await api(`/api/learn/lessons/${l.id}/sheets/redo`, { json: {} }); location.reload(); } catch (e) { toast(e.message, true); } });
   const jq = $("#jumpquiz"); if (jq) jq.addEventListener("click", () => $("#quiz").scrollIntoView({ behavior: "smooth" }));

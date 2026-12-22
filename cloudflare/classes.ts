@@ -9,6 +9,7 @@ import { currentUser, fail, int, json, readJson, text } from "./platform";
 import { deletedFate, liveBySeries, seriesId, slotContinues } from "./class-rules";
 import { validTimeZone } from "./reschedule-slots";
 import { viewAsCookie } from "./viewas";
+import { calendarsOff, forgetCalendar, releaseCalendars } from "./calendar-off";
 
 type Row = Record<string, unknown>;
 const KEY_SETTING = "calendar_sync_key_hash";
@@ -125,6 +126,7 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
         .bind(id, name, tz, DEFAULT_IGNORE.test(name) ? 1 : 0, DEFAULT_NO_AVAILABILITY.test(name) ? 0 : 1));
     }
     await runBatches(db, stmts);
+    await releaseCalendars(db); // students switched off: their calendars are not read and do not block time
     const { results } = await db.prepare(`SELECT DISTINCT cs.calendar_id AS id FROM calendar_sources cs
       JOIN calendar_students st ON st.calendar_id = cs.calendar_id WHERE cs.ignored = 0`).all<{ id: string }>();
     const now = Date.now();
@@ -280,13 +282,14 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
   let m: RegExpMatchArray | null;
 
   if (method === "GET" && p === "/api/admin/classes/overview") {
-    const [cals, links, students, hasKey, lastSync] = await Promise.all([
+    await releaseCalendars(db); // also covers students switched off before this existed
+    const [cals, links, students, hasKey, lastSync, off] = await Promise.all([
       db.prepare("SELECT calendar_id AS id, name, time_zone AS timeZone, ignored, availability, last_synced_at AS lastSyncedAt FROM calendar_sources ORDER BY ignored, name COLLATE NOCASE").all<Row>(),
       db.prepare("SELECT calendar_id AS id, user_id AS userId FROM calendar_students").all<{ id: string; userId: number }>(),
       db.prepare("SELECT id, display_name AS displayName, active FROM users WHERE role = 'student' ORDER BY display_name COLLATE NOCASE").all<Row>(),
-      getSetting(db, KEY_SETTING), getSetting(db, LAST_SYNC_SETTING),
+      getSetting(db, KEY_SETTING), getSetting(db, LAST_SYNC_SETTING), calendarsOff(db),
     ]);
-    const calendars = cals.results.map((c) => ({ ...c, studentIds: links.results.filter((l) => l.id === c.id).map((l) => l.userId) }));
+    const calendars = cals.results.map((c) => ({ ...c, studentsOff: off.has(String(c.id)), studentIds: links.results.filter((l) => l.id === c.id).map((l) => l.userId) }));
     return json({ connected: !!hasKey, lastSyncAt: lastSync, calendars, students: students.results });
   }
   // New sync key: shown once, kept only as a hash. Any older script stops working.
@@ -310,10 +313,12 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     const stmts = [
       db.prepare("UPDATE calendar_sources SET ignored = ?1, availability = CASE WHEN ?3 IS NULL THEN availability ELSE ?3 END WHERE calendar_id = ?2")
         .bind(b.ignored === true ? 1 : 0, id, typeof b.availability === "boolean" ? (b.availability ? 1 : 0) : null),
-      db.prepare("DELETE FROM calendar_students WHERE calendar_id = ?").bind(id),
+      // Switched-off students are not in the form's list, so their link is kept (it returns with them when they are switched on).
+      db.prepare("DELETE FROM calendar_students WHERE calendar_id = ? AND user_id IN (SELECT id FROM users WHERE active = 1)").bind(id),
       ...ids.map((uid) => db.prepare("INSERT OR IGNORE INTO calendar_students (calendar_id, user_id) SELECT ?, id FROM users WHERE id = ? AND role = 'student'").bind(id, uid)),
     ];
     await db.batch(stmts);
+    if (await db.prepare("SELECT 1 AS ok FROM calendar_students x JOIN users u ON u.id = x.user_id AND u.active = 1 WHERE x.calendar_id = ? LIMIT 1").bind(id).first()) await forgetCalendar(db, id).run(); // in use again, with the ticks just saved
     return json({ ok: true });
   }
   // Classes for every linked student between two dates (default: last 14 days and next 7 days).

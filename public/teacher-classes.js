@@ -387,16 +387,18 @@ async function viewClasses() {
     : `<button class="btn small" type="button" data-busy="${esc(c.id)}" data-on="0" title="Events here block students' new class times. Click to stop counting them.">✓ Busy</button>`;
   const calRow = (c) => {
     const names = c.studentIds.map((id) => byId.get(id)).filter(Boolean).map((s) => `<span class="chip">${esc(s.displayName)}</span>`).join(" ");
-    const sug = !c.studentIds.length && !c.ignored ? suggestStudents(c, ov.students) : [];
+    const sug = !c.studentIds.length && !c.ignored ? suggestStudents(c, ov.students.filter((s) => s.active)) : [];
+    const offNames = c.studentIds.map((id) => byId.get(id)).filter((s) => s && !s.active).map((s) => esc(s.displayName)).join(", ");
     if (CL.editing === c.id) {
       return `<tr><td colspan="4"><form id="cl-edit"><p style="margin-top:0"><b>${esc(c.name)}</b></p>
         <p class="hint">Tick every student who attends classes on this calendar (more than one for a group class).</p>
-        <div class="checkgrid">${ov.students.map((s) => `<label class="check"><input type="checkbox" value="${s.id}" ${c.studentIds.includes(s.id) ? "checked" : ""}> ${esc(s.displayName)}${s.active ? "" : " (switched off)"}</label>`).join("") || '<span class="muted">Add students first (Students tab).</span>'}</div>
+        <div class="checkgrid">${ov.students.filter((s) => s.active).map((s) => `<label class="check"><input type="checkbox" value="${s.id}" ${c.studentIds.includes(s.id) ? "checked" : ""}> ${esc(s.displayName)}</label>`).join("") || '<span class="muted">Add students first (Students tab).</span>'}</div>
+        ${offNames ? `<p class="hint">Switched off: ${offNames}. Their link is kept, and comes back when you switch them on.</p>` : ""}
         <label class="check" style="margin-top:.6rem"><input type="checkbox" id="cl-ign" ${c.ignored ? "checked" : ""}> Ignore this calendar (not my Satya Academy classes, e.g. Codeyoung or personal)</label>
         <label class="check"><input type="checkbox" id="cl-avail" ${c.availability !== 0 ? "checked" : ""}> I'm busy during this calendar's events (students can't move a class onto them — keep this on for Codeyoung, Preply, personal)</label>
         <div class="actions"><button class="btn small" type="submit">Save</button><button class="btn small secondary" type="button" id="cl-cancel">Cancel</button></div></form></td></tr>`;
     }
-    return `<tr><td>${esc(c.name)}<div class="hint">${c.lastSyncedAt ? "Classes synced " + agoText(c.lastSyncedAt.replace(" ", "T") + "Z") : c.studentIds.length ? "Waiting for the next sync" : ""}</div></td>
+    return `<tr><td>${esc(c.name)}<div class="hint">${c.lastSyncedAt ? "Classes synced " + agoText(c.lastSyncedAt.replace(" ", "T") + "Z") : c.studentIds.length ? "Waiting for the next sync" : ""}</div>${c.studentsOff && c.ignored ? `<div class="hint">Ignored because the student is switched off. Its times are free.</div>` : ""}</td>
       <td>${names || (sug.length ? `<span class="muted">Suggested:</span> ${sug.map((s) => `<button class="btn small secondary" type="button" data-quick="${esc(c.id)}" data-sid="${s.id}">Link ${esc(s.displayName)}</button>`).join(" ")}` : '<span class="muted">Not linked</span>')}</td>
       <td>${busyBtn(c)}</td>
       <td><button class="btn small secondary" type="button" data-edit="${esc(c.id)}">Change</button></td></tr>`;

@@ -11,6 +11,7 @@ import { studentProfile } from "./student-profile";
 import { prepFor } from "./class-prep";
 import { viewAsCookie, viewAsFor, onTeachPage } from "./viewas";
 import { convertedDemos, isDemoTitle } from "./trials";
+import { COUNTED } from "./calendar-off";
 type Row = Record<string, unknown>;
 const SESSION_DAYS = 7;
 const COOKIE = "sa_teacher";
@@ -327,7 +328,7 @@ async function teacherEarnings(env: Env, t: Teacher, monthIn: string) {
       (SELECT COUNT(*) FROM calendar_students st WHERE st.calendar_id = s.calendar_id) AS students,
       (SELECT COUNT(*) FROM class_attendance a WHERE a.session_id = s.id AND a.mark = 'no_show') AS absent,
       (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS names
-    FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND cs.ignored = 0
+    FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND ${COUNTED}
     WHERE ${TEACHES} AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.start_at >= ?2 AND s.start_at < ?3 AND s.end_at <= ?4
     ORDER BY s.start_at`).bind(t.id, from, to, nowIso).all<Row>()).results;
   // Demo classes in a calendar are not paid here; a demo is paid once, below, when the student converts.
