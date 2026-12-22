@@ -24,6 +24,7 @@
 <script src="/markdown.js"></script>
 <script src="/flag.js"></script>
 <script src="/pdf-notes.js"></script>
+<script src="/course-logo.js"></script>
 <script>
 const LETTERS = "ABCDE";
 const LEVELS = { "": "Not started", attempted: "Attempted", familiar: "Familiar", proficient: "Proficient", mastered: "Mastered" };
@@ -54,8 +55,8 @@ async function viewCourse(id) {
   const points = d.lessons.reduce((s, l) => s + ORDER.indexOf(l.mastery || ""), 0), maxPts = d.lessons.length * 4;
   const next = d.lessons.find((l) => !l.locked && !l.completed && !["proficient", "mastered"].includes(l.mastery));
   $("#main").innerHTML = `${d.role === "admin" ? `<div class="verdict warn">Teacher preview${d.course.published ? "" : " · this course is a draft, students can't see it"}. Quiz answers you give here are not saved.</div>` : ""}
-  <section class="card coursehero"><div><p class="eyebrow">${esc(d.course.grade || "COURSE")}</p><h1 style="margin:.1rem 0 .4rem">${esc(d.course.title)}</h1>
-    <p class="muted" style="margin:0">${d.lessons.length} topics · ${units.size} units · ${maxPts ? Math.round(100 * points / maxPts) : 0}% course mastery</p></div>
+  <section class="card coursehero"><div class="herologo">${courseLogo(d.course.title)}</div><div class="herotext"><p class="eyebrow">${esc(d.course.grade || "COURSE")}</p><h1 style="margin:.1rem 0 .4rem">${esc(d.course.title)}</h1>
+    <p class="muted" style="margin:0">${d.lessons.length} topics · ${units.size} units · ${maxPts ? Math.round(100 * points / maxPts) : 0}% course mastery</p>${d.course.description ? `<p class="pre herodesc">${esc(d.course.description)}</p>` : ""}</div>
     ${next ? `<a class="btn" href="#/l/${next.id}">${next.mastery ? "Keep going" : "Start learning"}</a>` : ""}</section>
   <div class="card"><div class="mbar" aria-label="Mastery across all topics">${ORDER.slice().reverse().map((k) => counts[k] ? `<span class="seg ${k || "none"}" style="width:${100 * counts[k] / total}%"></span>` : "").join("")}</div>
     <div class="mlegend">${ORDER.slice().reverse().map((k) => `<span>${badge(k, true)} ${LEVELS[k]} <b>${counts[k]}</b></span>`).join("")}</div></div>

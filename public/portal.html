@@ -50,13 +50,10 @@
 <script src="/chat.js"></script>
 <script src="/viewas.js" defer></script>
 <script src="/availability.js"></script>
+<script src="/course-logo.js"></script>
 <script>
-const COLORS = ["#4f6fb3", "#0b6aa8", "#1f7a4d", "#d9622b", "#7a3b8f", "#2b9a8b"];
-const GLYPHS = ["∑", "π", "∫", "√", "Δ", "∞"];
 const S = { user: null, courses: [], classes: [], classFilter: "upcoming", loaded: false, rs: null, edit: null };
 const pct = (d, t) => (t ? Math.round((100 * d) / t) : 0);
-const colorOf = (id) => COLORS[Math.abs(id) % COLORS.length];
-const glyphOf = (id) => GLYPHS[Math.abs(id) % GLYPHS.length];
 const initial = () => (S.user.displayName || S.user.username || "?").trim().charAt(0).toUpperCase();
 
 // Loads everything the portal shows, with all requests running at the same time. Only one load runs at once.
@@ -405,7 +402,7 @@ function ring(p) {
 }
 function courseCard(c) {
   const p = pct(c.lessonsDone, c.lessonsTotal);
-  return `<button class="card ccard" data-open="${c.id}"><div class="head" style="background:${colorOf(c.id)}" aria-hidden="true">${glyphOf(c.id)}</div>
+  return `<button class="card ccard" data-open="${c.id}"><div class="head logo" aria-hidden="true">${courseLogo(c.title)}</div>
   <div class="body"><h3>${esc(c.title)}</h3><span class="chip">${esc(c.grade || "Course")}</span>
   <div class="meta"><span>${c.lessonsDone} / ${c.lessonsTotal} lessons</span><span>${p}%</span></div>
   <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div></div></button>`;
@@ -549,7 +546,7 @@ async function viewCourse(id, lessonId) {
   const c = S.courses.find((x) => x.id === id); if (c) { c.lessons = d.lessons; c.assignments = d.assignments; c.lessonsDone = d.lessons.filter((l) => l.completed).length; }
   const done = d.lessons.filter((l) => l.completed).length, p = pct(done, d.lessons.length);
   $("#main").innerHTML = `<button class="back" id="back" type="button">← All courses</button>
-  <div class="card" style="margin-top:.6rem;display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap"><div class="thumb" style="background:${colorOf(id)}" aria-hidden="true">${glyphOf(id)}</div>
+  <div class="card" style="margin-top:.6rem;display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap"><div class="thumb logo" aria-hidden="true">${courseLogo(d.course.title)}</div>
   <div style="flex:1 1 240px;min-width:0"><h1 style="margin:0 0 .3rem">${esc(d.course.title)}</h1>${d.course.description ? `<p class="pre muted" style="margin:0 0 .6rem">${esc(d.course.description)}</p>` : ""}
   <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div><p class="muted" style="margin:.4rem 0 0">${done} of ${d.lessons.length} lessons done (${p}%)</p></div><a class="btn" href="/learn#/c/${id}">Lessons &amp; quizzes</a></div>
   <h2>Lessons</h2><div class="card">${d.lessons.length ? d.lessons.map((l, i) => `<div class="lessonrow" id="lesson-${l.id}"><div class="num ${l.completed ? "done" : ""}">${l.completed ? "✓" : i + 1}</div><div class="main"><h3><a href="/learn#/l/${l.id}">${esc(l.title)}</a></h3>

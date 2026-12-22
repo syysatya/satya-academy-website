@@ -18,7 +18,7 @@ function kebab(items) {
 async function viewCourses() {
   const { courses } = await api("/api/admin/courses");
   const active = courses.filter((c) => !c.archivedAt), archived = courses.filter((c) => c.archivedAt);
-  const card = (c) => `<button class="card coursecard" data-open="${c.id}"><div class="row2"><h3>${esc(c.title)}</h3>${statusChip(c)}</div>
+  const card = (c) => `<button class="card coursecard" data-open="${c.id}"><div class="row2"><span style="display:flex;gap:.7rem;align-items:center;min-width:0"><span style="width:44px;height:44px;flex:none">${courseLogo(c.title)}</span><h3 style="margin:0">${esc(c.title)}</h3></span>${statusChip(c)}</div>
     <p class="muted" style="margin:.2rem 0">${esc(c.grade || "")}</p><p style="margin:.4rem 0 0">${c.lessonCount} topics · ${c.studentCount} student${c.studentCount === 1 ? "" : "s"}</p>
     ${!c.archivedAt && !c.published && c.studentCount ? '<p class="warntext">Enrolled students can\'t see this draft.</p>' : ""}</button>`;
   $("#view").innerHTML = `<div class="pagehead"><div><h1>Courses</h1><p class="muted">${active.length} active course${active.length === 1 ? "" : "s"}${archived.length ? ` · ${archived.length} archived` : ""}</p></div>
