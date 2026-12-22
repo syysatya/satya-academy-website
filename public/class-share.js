@@ -36,14 +36,16 @@
       `Please ${c.noLogin ? "" : "log in and "}open the class a few minutes before it starts:`, c.url].join("\n");
   }
   // A small window with the message: check or change the student's time zone, then copy or send. c also has { names, studentTz, key, phone }.
+  // c.who = "teacher" makes the same window for the class teacher (studentTz is then the teacher's zone).
   function open(c) {
+    const who = c.who || "student";
     const store = "sa-share-tz:" + c.key; let saved = ""; try { saved = localStorage.getItem(store) || ""; } catch (e) { /* storage off */ }
     let tz = valid(saved) ? saved : zoneOf(c.names, c.studentTz);
     let all = []; try { all = Intl.supportedValuesOf("timeZone").map(fix); } catch (e) { /* older browser: common zones only */ }
     const list = [...new Set([tz, ...COMMON].filter(Boolean))], more = all.filter((z) => !list.includes(z)), opt = (z, l) => `<option value="${z}">${l}</option>`;
-    const dlg = document.createElement("dialog"); dlg.className = "card"; dlg.style.cssText = "max-width:520px;width:calc(100vw - 2rem);margin:auto"; dlg.setAttribute("aria-label", "Share class with the student");
-    dlg.innerHTML = `<h2 style="margin-top:0">Share class with the student</h2>
-      <label>Student's time zone <select data-z>${tz ? "" : opt("", "Choose the student's time zone")}${list.map((z) => opt(z, zoneLabel(z))).join("")}${more.length ? `<optgroup label="More">${more.map((z) => opt(z, z.replace(/_/g, " "))).join("")}</optgroup>` : ""}</select></label>
+    const dlg = document.createElement("dialog"); dlg.className = "card"; dlg.style.cssText = "max-width:520px;width:calc(100vw - 2rem);margin:auto"; dlg.setAttribute("aria-label", "Share class with the " + who);
+    dlg.innerHTML = `<h2 style="margin-top:0">Share class with the ${who}</h2>
+      <label>${who === "teacher" ? "Teacher" : "Student"}'s time zone <select data-z>${tz ? "" : opt("", `Choose the ${who}'s time zone`)}${list.map((z) => opt(z, zoneLabel(z))).join("")}${more.length ? `<optgroup label="More">${more.map((z) => opt(z, z.replace(/_/g, " "))).join("")}</optgroup>` : ""}</select></label>
       <p class="muted" data-w style="margin:.4rem 0;font-size:.88rem"></p>
       <textarea rows="7" style="width:100%" readonly aria-label="Message"></textarea>
       <div class="actions"><button class="btn" type="button" data-c>Copy message</button><a class="btn secondary" data-wa target="_blank" rel="noopener">WhatsApp</a><button class="btn secondary" type="button" data-x>Close</button></div>`;
@@ -51,7 +53,7 @@
     const draw = () => {
       ta.value = tz ? text(c, tz) : ""; q("[data-c]").disabled = !tz; q("[data-wa]").hidden = !tz;
       if (tz) q("[data-wa]").href = `https://wa.me/${String(c.phone || "").replace(/[^\d]/g, "")}?text=${encodeURIComponent(ta.value)}`;
-      q("[data-w]").textContent = tz ? "Check the time zone. If you change it, this browser remembers it for this student." : "This student's time zone is not known yet. Choose it to make the message.";
+      q("[data-w]").textContent = tz ? `Check the time zone. If you change it, this browser remembers it for this ${who}.` : `This ${who}'s time zone is not known yet. Choose it to make the message.`;
     };
     z.onchange = () => { tz = z.value; if (tz) try { localStorage.setItem(store, tz); } catch (e) { /* storage off */ } draw(); };
     q("[data-c]").onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(() => { root.toast("Copied. Paste it in WhatsApp or email."); dlg.close(); }, () => { ta.focus(); ta.select(); });
