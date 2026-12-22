@@ -6,6 +6,7 @@ import { viewAsFor } from "./viewas";
 import type { Env } from "./worker";
 import { teacherLogin, startTeacherSession, teacherCookie } from "./teachers";
 import { teacherAlert } from "./notify";
+import { releaseCalendars, restoreCalendars } from "./calendar-off";
 
 type Role = "admin" | "student";
 export interface User { id: number; username: string; display_name: string; role: Role; must_change_password: number }
@@ -312,6 +313,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const r = await db.prepare("UPDATE users SET active = ? WHERE id = ? AND role = 'student'").bind(b.active === true ? 1 : 0, id).run();
     if (!r.meta.changes) return fail("Student not found.", 404);
     if (b.active !== true) await db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id).run();
+    await (b.active === true ? restoreCalendars(db) : releaseCalendars(db)); // their class calendar: free its times, or take it back
     return json({ ok: true });
   }
   if (method === "GET" && (m = p.match(/^\/api\/admin\/students\/(\d+)\/progress$/))) {

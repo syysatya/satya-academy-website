@@ -9,6 +9,7 @@
 import type { Env } from "./worker";
 import { isDemoTitle } from "./trials"; // demos are free for parents
 import { viewAsFor } from "./viewas";
+import { COUNTED } from "./calendar-off";
 import { currentUser, fail, hashPassword, int, json, readJson, sha256Hex, text, validPassword, validUsername } from "./platform";
 import { classStatus, getSetting, setSetting } from "./classes";
 
@@ -60,7 +61,7 @@ async function buildLines(db: D1Database, userId: number, cfg: Row, month: strin
   const [from, to] = monthRange(month), nowIso = new Date().toISOString();
   const { results } = await db.prepare(`SELECT s.title, s.start_at, s.end_at, s.gcal_status, a.mark, cs.name AS subject, cs.calendar_id, COALESCE(r.rate, 0) AS rate,
       (SELECT b.kind FROM class_bookings b WHERE b.event_id = s.event_id AND b.calendar_id = s.calendar_id LIMIT 1) AS kind
-    FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
+    FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND ${COUNTED}
     JOIN class_sessions s ON s.calendar_id = st.calendar_id AND s.gcal_status <> 'removed' AND s.hidden = 0
     LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = st.user_id
     LEFT JOIN billing_rates r ON r.calendar_id = st.calendar_id
