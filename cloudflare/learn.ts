@@ -6,7 +6,8 @@ import { lessonSheetStatus, redoLessonSheets, sheetsOn } from "./learn-sheets";
 
 type Row = Record<string, unknown>;
 const MAX_QUESTIONS = 50;
-const PASS = 70; // percent: counts the topic as done and reaches "Familiar"
+const PASS = 70; // percent: reaches "Familiar"
+export const DONE = 80; // percent: marks the topic as done (students cannot mark a topic with a quiz themselves)
 
 export function masteryFor(best: number, perfectCount: number): string {
   if (perfectCount >= 2) return "mastered";
@@ -146,7 +147,7 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
       await db.prepare(`INSERT INTO lesson_quiz_results (user_id,lesson_id,attempts,best_score,last_score,perfect_count,mastery) VALUES (?1,?2,1,?3,?4,?5,?6)
         ON CONFLICT(user_id,lesson_id) DO UPDATE SET attempts=attempts+1,best_score=?3,last_score=?4,perfect_count=?5,mastery=?6,updated_at=datetime('now')`)
         .bind(user.id, lesson.id, best, score, perfect, mastery).run();
-      if (score >= PASS) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id,lesson_id) VALUES (?,?)").bind(user.id, lesson.id).run();
+      if (100 * right >= DONE * results.length) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id,lesson_id) VALUES (?,?)").bind(user.id, lesson.id).run();
     }
     return json({ right, total: results.length, score, bestScore: best, mastery, previousMastery: before?.mastery || "", attempts: (before?.attempts ?? 0) + 1, saved: !admin });
   }
