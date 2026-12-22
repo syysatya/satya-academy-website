@@ -22,6 +22,9 @@
   .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}@media(max-width:900px){.two{grid-template-columns:1fr}}
   .prev{display:flex;flex-direction:column;gap:.6rem;max-height:80vh;overflow:auto;background:var(--surface2);padding:.6rem;border-radius:10px}.prev img{width:100%;border:1px solid var(--line)}
   .note{color:var(--muted);font-size:.9rem;margin:.3rem 0}
+  .lib summary{cursor:pointer;padding:.35rem .2rem;font-weight:600}.lib details details{margin-left:1.2rem}.lib .cnt{color:var(--muted);font-weight:400;font-size:.85rem}
+  .lib .file{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.3rem 0 .3rem 1.2rem;padding:.4rem .6rem;border:1px solid var(--line);border-radius:10px}.lib .file .nm{flex:1;min-width:12rem;overflow-wrap:anywhere}
+  .lib .tag{font-size:.75rem;padding:.1rem .5rem;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
 </style><script src="/features.js" data-needs="sheets"></script></head><body>
 <main class="sm" id="app"><p>Loading…</p></main>
 <script src="/app.js"></script>
@@ -40,6 +43,7 @@ const toastMsg = (m, bad) => { const t = Q("#msg"); if (t) { t.textContent = m; 
   <div class="row" style="justify-content:space-between"><h1>📝 Sheet maker</h1><a class="btn secondary small" href="/teacher" style="width:auto">← Dashboard</a></div>
   <p class="note">Turn a worksheet PDF into an interactive sheet for the class board. Graphs are cut from the PDF; ChatGPT writes the questions.</p>
   <p id="msg" class="note" aria-live="polite"></p>
+  <section class="step lib"><h2>📁 My saved worksheets and homework</h2><div id="lib"><p class="note">Loading…</p></div></section>
   <section class="step"><h2><b>1</b>Open the worksheet PDF</h2>
     <div class="row"><input type="file" id="pdf" accept="application/pdf"><span class="note">Typed worksheets work best. Up to 20 pages.</span></div></section>
   <section class="step" id="s2" hidden><h2><b>2</b>Drag a box round each graph or diagram</h2>
@@ -65,7 +69,7 @@ const toastMsg = (m, bad) => { const t = Q("#msg"); if (t) { t.textContent = m; 
       <button class="btn secondary small" type="button" id="dl" style="width:auto">⬇ Download .md</button>
       <button class="btn secondary small" type="button" id="pdfdl" style="width:auto">📄 Download PDF</button>
       <button class="btn small" type="button" id="both" style="width:auto">💾 + 📄 Save and get PDF</button></div>
-    <p class="note">A homework PDF ends with the answer key while the box in step 4 is ticked; untick it for a copy without answers. The .md file always has the answers inside, so keep it for yourself. Saved sheets appear in My folders (top level). In class: My folders → Insert.</p></section>
+    <p class="note">A homework PDF ends with the answer key while the box in step 4 is ticked; untick it for a copy without answers. The .md file always has the answers inside, so keep it for yourself. Sheets are filed by the course, unit and title lines at the top of the text in step 4. In class: My folders → Saved sheets → subject → unit → lesson → Insert.</p></section>
   <section class="step" id="s6" hidden><h2><b>6</b>Homework sheets</h2>
     <div class="row"><button class="btn small" type="button" id="hwexact" style="width:auto">📄 Homework from my exact problems</button><span class="note">Uses the worksheet PDF opened in step 1 and its boxed graphs, with your own questions word for word. For a different homework PDF, open it in step 1 first.</span></div>
     <p class="note" style="margin-top:.8rem"><b>Or let ChatGPT write new questions.</b> Save the class sheet first. Each button copies a ChatGPT prompt built from the sheet above. Paste ChatGPT's answer into step 4 (replacing the text), check the preview, then save or download it — the file name is set for you.</p>
@@ -85,7 +89,7 @@ const toastMsg = (m, bad) => { const t = Q("#msg"); if (t) { t.textContent = m; 
       <button class="btn small" type="button" id="isave" style="width:auto">💾 Save to lesson</button>
       <button class="btn secondary small" type="button" id="idl" style="width:auto">⬇ Download .md</button></div>
     <p class="note" id="imsg" aria-live="polite"></p></section>`;
-  Q("#pdf").onchange = openPdf;
+  Q("#pdf").onchange = openPdf; Q("#lib").onclick = libClick; drawLib();
   Q("#copy").onclick = () => { navigator.clipboard.writeText(Q("#prompt").value).then(() => toastMsg("Prompt copied. Paste it into ChatGPT with the PDF attached."), () => { Q("#prompt").select(); toastMsg("Press Ctrl+C to copy."); }); };
   Q("#mode").onchange = writePrompt;
   Q("#hwexact").onclick = () => { Q("#mode").value = "hw"; writePrompt(); Q("#s3").scrollIntoView({ behavior: "smooth" }); Q("#copy").click(); };
@@ -344,12 +348,45 @@ function downloadInteractive() {
 }
 async function save() {
   const f = sheetFile(); if (!f) return;
-  const fd = new FormData(); fd.append("file", f); fd.append("parent", "0");
-  try { await api("/api/teach/library/upload", { form: fd }); toastMsg(`Saved "${f.name}" to My folders.`); return true; } catch (e) { toastMsg(e.message, true); }
+  const send = (replace) => { const fd = new FormData(); fd.append("file", f); fd.append("sort", "1"); if (replace) fd.append("replace", "1"); return api("/api/teach/library/upload", { form: fd }); };
+  try {
+    try { await send(false); } catch (e) {
+      if (e.code !== "exists") throw e;
+      if (!confirm(`"${f.name}" is already saved in this lesson. Replace it?`)) { toastMsg("Not saved. Change the file name in step 5 to keep both.", true); return; }
+      await send(true);
+    }
+    toastMsg(`Saved "${f.name}" to My folders.`); drawLib(); return true;
+  } catch (e) { toastMsg(e.message, true); }
+}
+// Saved worksheets and homework: subject > unit > lesson (cloudflare/sheet-folders.ts decides the folder).
+async function drawLib() {
+  const box = Q("#lib"); let d; try { d = await api("/api/teach/library/sheets"); } catch (e) { box.innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
+  const open = new Set([...box.querySelectorAll("details[open]")].map((x) => x.dataset.k)), isHw = (n) => /homework( (sheet )?\d+)?\.md$/i.test(n);
+  const group = (rows, key) => { const m = new Map(); rows.forEach((r) => m.set(r[key], [...(m.get(r[key]) || []), r])); return [...m].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })); };
+  const level = (rows, keys, at) => !keys.length ? rows.map((r) => `<div class="file"><span class="nm">${esc(r.name.replace(/\.md$/i, ""))}</span><span class="tag">${isHw(r.name) ? "📝 Homework" : "📄 Worksheet"}</span>
+      <button class="btn small" type="button" data-lopen="${r.id}" data-n="${esc(r.name)}" style="width:auto">Open</button><button class="btn secondary small" type="button" data-lpdf="${r.id}" data-n="${esc(r.name)}" style="width:auto">PDF</button>
+      <button class="btn secondary small" type="button" data-ldel="${r.id}" data-n="${esc(r.name)}" aria-label="Delete ${esc(r.name)}" style="width:auto">🗑</button></div>`).join("")
+    : group(rows, keys[0]).map(([name, rs]) => { const k = at + "/" + name; return `<details data-k="${esc(k)}"${open.has(k) ? " open" : ""}><summary>📁 ${esc(name)} <span class="cnt">(${rs.length})</span></summary>${level(rs, keys.slice(1), k)}</details>`; }).join("");
+  box.innerHTML = (d.unsorted ? `<div class="row"><button class="btn small" type="button" id="libsort" style="width:auto">🗂 Sort my older sheets (${d.unsorted})</button><span class="note">Moves the sheets at the top of My folders into their subject, unit and lesson.</span></div>` : "")
+    + (d.sheets.length ? level(d.sheets, ["subject", "unit", "lesson"], "") : '<p class="note">Nothing here yet. Sheets you save in step 5 appear here by subject, unit and lesson.</p>');
+}
+async function libClick(e) {
+  const b = e.target.closest("button"); if (!b) return; const { lopen, lpdf, ldel, n } = b.dataset; b.disabled = true;
+  try {
+    if (b.id === "libsort") { let total = 0, r; do { r = await api("/api/teach/library/sort-sheets", { json: {} }); total += r.moved; } while (r.moved === 40); toastMsg(`Sorted ${total} sheet${total === 1 ? "" : "s"} into folders.`); await drawLib(); }
+    else if (ldel) { if (confirm(`Delete "${n}"? This cannot be undone.`)) { await api(`/api/teach/library/${ldel}/delete`, { json: {} }); toastMsg("Deleted."); await drawLib(); } }
+    else if (lopen || lpdf) {
+      if (lopen && Q("#md").value.trim() && !confirm("Open this sheet in step 4? It replaces the text there now.")) return;
+      const r = await fetch(`/api/teach/library/${lopen || lpdf}/file`, { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not open the file.");
+      const text = await r.text();
+      if (lpdf) await downloadPdf(false, new File([text], n, { type: "text/markdown" }));
+      else { Q("#md").value = text.trim(); Q("#s4").hidden = Q("#s5").hidden = false; await preview(); Q("#fname").value = n.replace(/\.md$/i, ""); Q("#s4").scrollIntoView({ behavior: "smooth" }); }
+    }
+  } catch (x) { toastMsg(x.message, true); } finally { b.disabled = false; }
 }
 // PDF of the sheet pages (A4, one picture per page) made in the browser, no library needed.
-async function downloadPdf(saved) {
-  const f = sheetFile(); if (!f) return;
+async function downloadPdf(saved, file) { // file: a saved sheet instead of the text in step 4
+  const f = file || sheetFile(); if (!f) return;
   const b = Q("#pdfdl"); b.disabled = true;
   try {
     if (!window.renderSheet) await new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "/sheet.js"; sc.onload = res; sc.onerror = () => rej(new Error("Could not load the sheet maker.")); document.head.appendChild(sc); });

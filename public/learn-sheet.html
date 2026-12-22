@@ -103,6 +103,7 @@ async function open(token) {
   hits.forEach((t) => { const frag = document.createDocumentFragment();
     t.nodeValue.split(/(§§B\d+§§)/).forEach((part) => { const m = part.match(/^§§B(\d+)§§$/); if (!m) return part && frag.appendChild(document.createTextNode(part)); frag.appendChild(widget(token, d, kinds["b" + m[1]])); });
     t.parentNode.replaceChild(frag, t); });
+  if (d.kind === "homework") box.insertAdjacentHTML("beforeend", '<p style="margin:1.2rem 0 0;font-size:.85rem;opacity:.75">AI-generated, expert-reviewed. If you still find any errors, please let us know.</p>');
   const bar = document.createElement("div"); bar.className = "top";
   bar.innerHTML = `<span><b>${esc(d.title)}</b>${d.lesson ? ` · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a>` : ""}${d.owner ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a> · <a style="color:#bfe3ff" href="/my-sheets">My sheets</a>` : ""}</span><span class="sc" id="sc"></span>`;
   app.innerHTML = ""; app.append(bar, box);
