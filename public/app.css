@@ -451,6 +451,9 @@ td .chip{white-space:nowrap}
   .topbar-right{flex-shrink:0}.topbar .brand{flex-shrink:0}
   .adm-bar.navfit{overflow:visible;flex-wrap:nowrap}
 }
+/* Student menu: the pinned Subject Explorer link shortens so the other items keep their place */
+@media(min-width:761px){.pillnav [data-pin] .px{display:none}.pillnav:has(>[data-pin])>a,.pillnav:has(>[data-pin])>.navdrop>summary{padding-left:.62rem;padding-right:.62rem}}
+@media(min-width:761px) and (max-width:900px){.topbar:has([data-pin]) .userchip .nm{display:none}}
 .navmore .popmenu{left:auto;right:0}
 .navmore.has-current>summary{background:var(--chip);color:var(--chip-ink);font-weight:600}
 .navmore .popmenu a,.navmore .popmenu button{display:flex;align-items:center;gap:.4rem;width:100%;text-align:left;padding:.55rem .8rem;border-radius:10px;color:var(--ink);text-decoration:none;background:none;border:0;font:inherit;font-weight:500;cursor:pointer}
