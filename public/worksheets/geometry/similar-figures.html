@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Similar figures worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 6 · Lesson 3</b>
+<h1>Similar figures</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Same shape, different size.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,tri,poly,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,frac:F,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const map=(V,...f)=>f.reduce((v,g)=>v.map(g),V),mid=(a,b,t=.5)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const pl=(s,l)=>svg(440,340,plane(s),l);
+const P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+// triangle ABC (A on top) with D on AB and E on AC, DE parallel to BC. L = labels [AD, DB, AE, EC, DE, BC]
+const cut=(t,L=[],n='ABCDE',par=1)=>{const A=[180,28],B=[50,205],K=[330,205],D=mid(A,B,t),E=mid(A,K,t),lb=(a,b,s,x)=>{const m=mid(a,b);return s?tx(m[0]+x*(12+String(s).length*4),m[1]-4,s):''},nm=(p,s,x,y)=>`<text x="${p[0]+x}" y="${p[1]+y}" text-anchor="middle">${s}</text>`;
+ return poly([A,B,K],{par:[0,par,0]})+poly([A,D,E],{par:[0,par,0]})+lb(A,D,L[0],-1)+lb(D,B,L[1],-1)+lb(A,E,L[2],1)+lb(E,K,L[3],1)+(L[4]?tx(mid(D,E)[0]-26,D[1]+20,L[4]):'')+(L[5]?tx(190,226,L[5]):'')+nm(A,n[0],0,-9)+nm(B,n[1],-14,6)+nm(K,n[2],14,6)+nm(D,n[3],-15,3)+nm(E,n[4],15,3)};
+const cutF=(...a)=>svg(380,235,cut(...a),'Triangle with a segment parallel to its base');
+const two=(k,o={},p={})=>{const V=[[20,0],[150,0],[55,85]],a=V.map(([x,y])=>[x+15,205-y]),b=V.map(([x,y])=>[215+x*k,205-y*k]);return tri(a,{names:'ABC',arcs:[1,2,3],...o})+tri(b,{names:'DEF',arcs:[1,2,3],...p})};
+const rec=(x,w,h,l,t)=>`<rect x="${x}" y="${200-h*11}" width="${w*11}" height="${h*11}" fill="var(--face)" stroke="var(--blue)" stroke-width="2.5"/>`+tx(x+w*5.5,220,l)+tx(x+w*11+16,206-h*5.5,t);
+const Q1=[[0,0],[120,0],[95,95],[15,75]],qa=Q1.map(([x,y])=>[30+x*1.2,180-y*1.2]),qb=Q1.map(([x,y])=>[235+x*.8,180-y*.8]);
+const PARTS=[
+{id:'match',t:'Matching parts',s:'Matching',lead:'Figures are <b>similar</b> (~) if they have the <b>same shape</b>. Matching angles are <b>congruent</b>, and matching sides are <b>proportional</b>. The order of the letters shows the matches: in △ABC ~ △DEF, A matches D, B matches E, and C matches F.',demo:'<h3>Try it: drag to resize △DEF. Which numbers stay equal?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'a1',wide:1,type:'rows',p:'ABCD ~ PQRS. Which part matches?',rows:[['∠C',['∠P','∠R','∠S'],1],['{s:BC}',['{s:QR}','{s:PQ}','{s:RS}'],0],['{s:AD}',['{s:QR}','{s:RS}','{s:PS}'],2]].map(([t,opts,ans])=>({fig:`<p>${t}</p>`,opts,ans})),hint:'Use the position of each letter: A is first and P is first.',sol:'C is third, so it matches R. {s:BC} matches {s:QR}, and {s:AD} matches {s:PS}.'},
+ {id:'a2',type:'num',p:'△ABC ~ △DEF. AB = 15 and DE = 10. Find the scale factor from △ABC to △DEF. You can type a fraction.',f:[['<i>k</i> =',2/3]],hint:'The figure you go <b>to</b> is on top.',sol:'DE ÷ AB = 10 ÷ 15 = <b>2/3</b>. From △DEF to △ABC it is 3/2.'},
+ {id:'a3',wide:1,type:'rows',p:'Are the two figures always similar?',rows:txt([['Two squares',0],['Two rectangles',1],['Two equilateral triangles',0],['Two rhombuses',1]],['Always','Not always']),hint:'Check both conditions: equal angles <b>and</b> proportional sides.',sol:'All squares have the same shape, and so do all equilateral triangles. Rectangles can be long or short. Rhombuses can have different angles.'}]},
+{id:'test',t:'Are they similar?',s:'Test',lead:'Compare <b>longest with longest</b>, <b>shortest with shortest</b>, and so on. If every ratio is the same and the matching angles are congruent, the figures are similar.',q:[
+ {id:'b1',wide:1,type:'rows',p:'Are the two rectangles similar?',rows:txt([['6 by 10 and 9 by 15',0],['4 by 7 and 8 by 11',1],['12 by 5 and 24 by 10',0]],['Similar','Not similar']),hint:'All angles are 90°, so check only the sides.',sol:'6/9 = 10/15 = 2/3: similar. 4/8 is not 7/11: not similar. 12/24 = 5/10 = 1/2: similar.'},
+ {id:'b2',type:'one',p:'The sides of one triangle are 8, 12, and 14. The sides of another are 12, 18, and 20. Are they similar?',opts:['Yes, with ratio 2 : 3','No, one ratio is different'],ans:1,hint:'Compare 8/12, 12/18, and 14/20.',sol:'8/12 = 12/18 = 2/3, but 14/20 = 7/10. The triangles are <b>not similar</b>.'},
+ {id:'b3',wide:1,type:'drag',goal:9,slide:{min:2,max:13,start:5,h:270,label:'Height of the second rectangle',draw:(v,X)=>rec(40,8,6,'8','6')+rec(215,12,v,'12',v)+track(v,X,3,12,250)},p:'Drag to change the height of the second rectangle. Make the rectangles similar.',hint:'8 : 6 = 12 : ?',sol:F(8,6)+' = '+F(12,'h')+' → 8<i>h</i> = 72 → <b><i>h</i> = 9</b>'}]},
+{id:'find',t:'Find missing lengths',s:'Missing lengths',lead:'If figures are similar, write a proportion with matching sides. Keep the same figure on top in both ratios. <b>Perimeters</b> have the same ratio as the sides.',q:[
+ {id:'c1',type:'num',p:'ABCD ~ PQRS. Find <i>x</i> and <i>y</i>.',fig:svg(370,215,poly(qa,{names:'ABCD',sides:['12','15','','y']})+poly(qb,{names:'PQRS',sides:['8','x','','6']}),'Similar quadrilaterals'),f:[['<i>x</i> =',10],['<i>y</i> =',9]],hint:F(12,8)+' = '+F(15,'x')+' = '+F('y',6),sol:'12x = 120 → <b>x = 10</b>. 8y = 72 → <b>y = 9</b>.'},
+ {id:'c2',type:'num',p:'△ADE ~ △ABC. AD = 14, DB = 21, and DE = 10. Find BC.',fig:cutF(.4,['14','21','','','10','?'],'ABCDE',0),f:[['BC =',25]],hint:'AB is the whole side: 14 + 21 = 35.',sol:F(14,35)+' = '+F(10,'BC')+' → 14 · BC = 350 → <b>BC = 25</b>'},
+ {id:'c3',type:'num',p:'△ABC ~ △DEF, AB = 9, and DE = 15. The perimeter of △ABC is 36. Find the perimeter of △DEF.',f:[['Perimeter =',60]],hint:'The perimeters are in the ratio 9 : 15.',sol:F(9,15)+' = '+F(36,'p')+' → 9<i>p</i> = 540 → <b><i>p</i> = 60</b>'},
+ {id:'c4',type:'num',p:'△ABC ~ △DEF. AB = x + 4, DE = 12, BC = 10, and EF = 8. Find <i>x</i>.',f:[['<i>x</i> =',11]],hint:F('x + 4',12)+' = '+F(10,8),sol:'8(x + 4) = 120 → x + 4 = 15 → <b>x = 11</b>'}],
+ more(){const p=rnd(2,5),q=p+rnd(1,3),m=rnd(2,5),n=rnd(6,9),x=q*n;return{x,html:`<p>△ABC ~ △DEF. AB = ${p*m}, DE = ${q*m}, BC = ${p*n}, and EF = <i>x</i>. Find <i>x</i>.</p>`,ok:`${p*m} : ${q*m} = ${p*n} : ${x}.`,hint:`${F(p*m,q*m)} = ${F(p*n,'x')}`}}}];
+const live=n=>{const k=n/10,f=v=>+(v*k).toFixed(1);return two(k,{sides:['12','10','9']},{sides:[f(12),f(10),f(9)].map(String)})};
+Sheet.run({key:'satya-geo-ch27-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=svg(440,235,live(13),'Two similar triangles');let v=8;
+ slide($('#demo'),{min:3,max:15,h:275,label:'Size of triangle DEF',get:()=>v,set:x=>v=x,draw:(n,X)=>{const k=n/10,f=v=>+(v*k).toFixed(1);$('#deq').textContent=`${f(12)}/12 = ${f(10)}/10 = ${f(9)}/9 = ${k}`;return live(n)+track(n,X,4,14,255)}})}});
+}
+</script></body></html>

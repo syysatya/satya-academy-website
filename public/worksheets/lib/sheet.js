@@ -140,8 +140,10 @@ function shape(V,o={}){const P=V.map(C),c=['var(--blue)','var(--pt)','var(--ok)'
  return`<path d="M${P.join('L')}${P.length>2?'Z':''}" fill="${P.length>2&&!o.img?'var(--face)':'none'}" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" ${o.img?'stroke-dasharray="7 5"':''}/>`+P.map((p,i)=>{const r=Math.hypot(p[0]-g[0],p[1]-g[1]),u=r?[(p[0]-g[0])/r,(p[1]-g[1])/r]:[.6,-.8],n=o.names?.[i];return`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${c}"/>`+(n?`<text x="${p[0]+u[0]*(o.img?21:17)}" y="${p[1]+u[1]*(o.img?21:17)+6}" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px">${n}${"′".repeat(o.img||0)}</text>`:'')}).join('')}
 // mirror line x = k, y = k or y = x
 const mirror=(a,k=0,t='')=>{const[p,q]=a=='x'?[[k,6],[k,-6]]:a=='y'?[[-8,k],[8,k]]:[[-6,-6],[6,6]],l=a=='x'?[C(p)[0]+(k>6?-24:24),40]:a=='y'?[52,C(p)[1]-7]:[C(q)[0]+26,38];return ln(...C(p),...C(q)).replace('var(--blue)','var(--ink)').replace('fill="none"','fill="none" stroke-dasharray="10 5"')+`<text x="${l[0]}" y="${l[1]}" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px">${t||(a=='d'?'y = x':a+' = '+neg(k))}</text>`};
-// rigid motions of a point: across x = k, across y = k, across y = x, slide, turn (degrees, anticlockwise) about a point
-const move={x:k=>p=>[2*k-p[0],p[1]],y:k=>p=>[p[0],2*k-p[1]],d:p=>[p[1],p[0]],by:(a,b)=>p=>[p[0]+a,p[1]+b],turn:(d,o=[0,0])=>p=>{const c=Math.cos(d*Math.PI/180),n=Math.sin(d*Math.PI/180),x=p[0]-o[0],y=p[1]-o[1],f=v=>Math.round(v*1e6)/1e6+0;return[f(o[0]+x*c-y*n),f(o[1]+x*n+y*c)]}};
+// fraction in text
+const frac=(a,b)=>`<span role="img" aria-label="${a} over ${b}" style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px"><span style="border-bottom:1.5px solid;padding:0 4px">${a}</span><span>${b}</span></span>`;
+// moves of a point: dilation about a point, across x = k, across y = k, across y = x, slide, turn (degrees, anticlockwise) about a point
+const move={scale:(k,o=[0,0])=>p=>p.map((v,i)=>Math.round((o[i]+(v-o[i])*k)*1e6)/1e6+0),x:k=>p=>[2*k-p[0],p[1]],y:k=>p=>[p[0],2*k-p[1]],d:p=>[p[1],p[0]],by:(a,b)=>p=>[p[0]+a,p[1]+b],turn:(d,o=[0,0])=>p=>{const c=Math.cos(d*Math.PI/180),n=Math.sin(d*Math.PI/180),x=p[0]-o[0],y=p[1]-o[1],f=v=>Math.round(v*1e6)/1e6+0;return[f(o[0]+x*c-y*n),f(o[1]+x*n+y*c)]}};
 function planeBox(el,o){ // points on the plane that can be dragged or moved with the arrow keys; o.draw(points) draws the rest
  el.innerHTML='<svg viewBox="0 0 440 340" role="group" aria-label="Coordinate plane" style="touch-action:pan-y"></svg>';const s=el.firstChild;let on=-1;hold(s);
  const d=()=>{const v=o.get();s.innerHTML=plane(o.draw(v)+v.map((p,i)=>{const[x,y]=C(p);return`<circle cx="${x}" cy="${y}" r="9" fill="var(--pt)"/>`+(o.lock?'':`<circle data-k="${i}" tabindex="0" role="button" aria-label="Point ${o.names?.[i]||i+1} at ${p}. Use the arrow keys" cx="${x}" cy="${y}" r="21" fill="transparent" style="cursor:grab;touch-action:none"/>`)}).join(''))};
@@ -250,5 +252,5 @@ if(EMBED){const say=()=>parent.postMessage({saSheetHeight:Math.ceil(document.bod
  $('#reset').addEventListener('click',()=>{if(!arm)show(ids[0])});show(ids[0])}
 addEventListener('storage',e=>{if(e.key=='sa-theme'){const t=e.newValue;t=='light'||t=='dark'?document.documentElement.setAttribute('data-theme',t):document.documentElement.removeAttribute('data-theme')}});
 }
-window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,steps,trans,track,tri,triAngles,triType,triBox,poly,polyAngles,quadType,parFix,rnd,C,neg,plane,shape,mirror,move,planeBox,run};
+window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,steps,trans,track,tri,triAngles,triType,triBox,poly,polyAngles,quadType,parFix,rnd,C,neg,plane,shape,mirror,move,frac,planeBox,run};
 })();
