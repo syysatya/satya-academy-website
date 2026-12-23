@@ -123,7 +123,7 @@ document.addEventListener("click", (e) => {
   if (b.dataset.sec) { NB.sec = b.dataset.sec; NB.pg = 0; } else NB.pg = Number(b.dataset.pg);
   draw(); pickPage();
 });
-$("#openb").onclick = () => { const p = curPage(); if (p) window.open(`/class-board?c=${p.id}${p.s ? "&s=" + p.s : ""}`, "_blank", "noopener"); };
+$("#openb").onclick = () => { const p = curPage(); if (p) window.open(`/class-board?c=${p.id}`, "_blank", "noopener"); };
 $("#tabs").onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) { NB.v = b.dataset.v; pickPage(); } };
 $("#delb").onclick = async () => { const p = curPage(); if (!p || !p.file || !confirm("Remove \"" + p.title + "\" from this notebook?")) return;
   try { await api("/api/notebook/file/" + p.file + "/delete", { json: {} }); load(); } catch (e) { alert(e.message); } };

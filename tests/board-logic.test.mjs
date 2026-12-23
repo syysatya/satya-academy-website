@@ -155,3 +155,31 @@ test("tabs: YouTube, Google Docs and website tabs keep only safe values", async 
   ], 5);
   assert.equal(bad.length, 0);
 });
+
+test("group class: drawing off for everyone, then the pen for one student", async () => {
+  const { boardMessage, newMeta, canChat, canDraw, permsOf } = await import("../cloudflare/board-logic.ts");
+  const meta = newMeta(), map = new Map(), A = { ...S, id: 7 }, C = { ...S, id: 8 };
+  send(meta, map, T, { t: "perm", what: "draw", on: false });
+  assert.equal(canDraw(meta, A), false); assert.equal(canDraw(meta, C), false); assert.equal(canDraw(meta, T), true);
+  send(meta, map, T, { t: "perm", what: "draw", on: true, id: 7 });
+  assert.equal(canDraw(meta, A), true, "the pen holder draws"); assert.equal(canDraw(meta, C), false);
+  assert.deepEqual(permsOf(meta).allow.draw, [7]);
+  assert.equal(send(meta, map, A, { t: "add", st: st("penhold1") }).put.length, 1);
+  send(meta, map, T, { t: "perm", what: "draw", on: false, id: 7 });
+  assert.equal(canDraw(meta, A), false, "pen taken back");
+  send(meta, map, T, { t: "perm", what: "draw", on: true, id: 7 }); send(meta, map, T, { t: "perm", what: "draw", on: true });
+  assert.equal(canDraw(meta, C), true); send(meta, map, T, { t: "perm", what: "draw", on: false });
+  assert.equal(canDraw(meta, A), false, "turning drawing off again starts with nobody holding the pen");
+  send(meta, map, T, { t: "perm", what: "draw", on: true, id: 7 }); send(meta, map, T, { t: "lock", on: true });
+  assert.equal(canDraw(meta, A), false);
+  send(meta, map, T, { t: "perm", what: "chat", on: false }); send(meta, map, T, { t: "perm", what: "chat", on: true, id: 8 });
+  assert.equal(canChat(meta, C), true); assert.equal(canChat(meta, A), false);
+});
+
+test("group class notebook page: the class board, then the student's own board", async () => {
+  const { joinSnaps } = await import("../cloudflare/board-logic.ts");
+  const a = { paper: "grid", pages: 2, strokes: [st("a1", { pg: 1 })] }, b = { paper: "lines", pages: 1, strokes: [st("b1")] }, none = { paper: "grid", pages: 1, strokes: [] };
+  const j = joinSnaps(a, b);
+  assert.equal(j.pages, 3); assert.deepEqual(j.strokes.map((s) => [s.id, s.pg]), [["a1", 1], ["b1", 2]]); assert.equal(b.strokes[0].pg, 0, "the original is untouched");
+  assert.equal(joinSnaps(a, none), a); assert.equal(joinSnaps(none, b), b, "older group classes: only the student's own board has writing");
+});
