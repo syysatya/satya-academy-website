@@ -18,3 +18,8 @@ def Q(d, calc, stem, correct, wrong, expl):
 def F(kind, calc, d, stem, rubric, solution):
     assert len(rubric) == 6
     TOPICS[-1]["frqs"].append({"kind": kind, "calculator": calc, "difficulty": D[d], "stem": _t(stem).replace("\n(i", "\n\n(i").replace("\n\n\n", "\n\n"), "rubric": [{"points": 1, "criterion": r} for r in rubric], "solution": _t(solution)})
+BAD = []
+def ck(*pairs, tol=6e-4):
+    # Checks the numbers quoted in the question just above: ck((computed, quoted), ...)
+    for a, b in pairs:
+        if abs(complex(a) - complex(b)) > tol: BAD.append((TOPICS[-1]["lesson"], len(TOPICS[-1]["questions"]), a, b))
