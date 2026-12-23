@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Angles worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 1 · Lesson 2</b>
+<h1>Angles</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Drag the ray to change the size of ∠ABC.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,tx,at,arc,sq,fan,lab,turn,rnd,ln,pt}=Sheet;
+const two=(V,A,B,c,d,wl,mid='')=>svg(320,170,fan(160,140,V,[[c+d,A],[c,mid],[0,B]],125)+arc(160,140,0,c,34)+arc(160,140,c,c+d,44)+wl,`Angle ${A}${V}${B} split by ray ${V}${mid}`);
+const cls=[['Acute','Right','Obtuse','Straight'],a=>a<90?'acute':a==90?'right':a<180?'obtuse':'straight'];
+const AN=[[70,120,40,'P'],[250,120,110,'Q'],[70,270,110,'R'],[250,270,40,'T']];
+const arcs=(k,lock)=>svg(330,300,AN.map(([x,y,m,n],i)=>fan(x,y,n,[[m,''],[0,'']],72)+arc(x,y,0,m,26,k[i],'var(--ink)')+lab(x,y,m/2,58,m+'°')+`<circle data-k="${i}" ${lock?'':'tabindex="0" role="button"'} aria-label="Angle ${n}, ${m} degrees, ${k[i]} arcs" cx="${x+10}" cy="${y-22}" r="42" fill="transparent"/>`).join(''));
+const IN=[['P',165,92],['Q',140,184],['R',222,98],['S',60,70],['T',250,165]];
+const inside=(v,lock)=>svg(330,215,fan(75,170,'B',[[60,'A'],[15,'C']],165)+IN.map(([n,x,y])=>(v.includes(n)?`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="var(--pt)" stroke-width="4"/>`:'')+`<circle cx="${x}" cy="${y}" r="6" fill="var(--ink)"/>`+`<text x="${x+15}" y="${y-8}" text-anchor="middle">${n}</text><circle data-k="${n}" ${lock?'':'tabindex="0" role="button"'} aria-pressed="${v.includes(n)}" aria-label="Point ${n}" cx="${x}" cy="${y}" r="21" fill="transparent"/>`).join(''));
+const yn=['Adjacent','Not adjacent'];
+const PARTS=[
+{id:'naming',t:'Naming angles',s:'Naming',lead:'An angle is two rays that share an endpoint, the <b>vertex</b>. Name it by its vertex, by three points with the <b>vertex in the middle</b>, or by a number written inside it.',q:[
+ {id:'a1',type:'multi',p:'Select every correct name for this angle.',fig:svg(300,165,fan(60,130,'S',[[40,'P'],[0,'N']],200)+arc(60,130,0,40,42)+lab(60,130,20,62,'1'),'Angle 1 with vertex S and sides through P and N'),opts:['∠S','∠1','∠PSN','∠SPN','∠NPS'],ans:[0,1,2],hint:'In a three-letter name, the vertex must be the middle letter.',sol:'The vertex is <i>S</i>, so ∠S, ∠1, and ∠PSN are correct (and so is ∠NSP). ∠SPN and ∠NPS would have their vertex at <i>P</i>.'},
+ {id:'a2',type:'one',p:'Three angles share the vertex <i>K</i>. Which name is unclear?',fig:svg(300,165,fan(60,130,'K',[[62,'D'],[30,'E'],[0,'F']],130),'Rays KD, KE, and KF from K'),opts:['∠DKE','∠EKF','∠K','∠DKF'],ans:2,hint:'Which name could mean more than one of the three angles?',sol:'∠K could mean ∠DKE, ∠EKF, or ∠DKF. When angles share a vertex, use three letters or a number.'},
+ {id:'a3',wide:1,type:'pick',p:'Tap every point in the interior of ∠ABC.',tip:'Tap a point to select it, and tap again to clear it.',draw:inside,ans:['P','R'],hint:'The interior is the region between the two rays. It keeps going past <i>A</i> and <i>C</i>.',sol:'<i>P</i> and <i>R</i> lie between {r:BA} and {r:BC}. <i>Q</i> and <i>T</i> are below {r:BC}, and <i>S</i> is to the left of {r:BA}.'}]},
+{id:'measuring',t:'Measuring and classifying',s:'Measuring',lead:'The measure of ∠A is written m∠A, in degrees. <b>Acute</b>: between 0° and 90°. <b>Right</b>: exactly 90°. <b>Obtuse</b>: between 90° and 180°. <b>Straight</b>: exactly 180°.',demo:'<h3>Try it: turn {r:BA}. When does the type change?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'b1',type:'turn',goal:65,p:'Turn {r:BA} to make m∠ABC = 65°.',hint:'Each small mark is 5°. Go to 60°, then one mark more.',sol:'65° is one small mark past 60°. The angle is acute.'},
+ {id:'b2',type:'turn',goal:135,start:30,p:'Make an obtuse angle that is exactly 45° more than a right angle.',hint:'A right angle is 90°. Add 45°.',sol:'90° + 45° = <b>135°</b>, which is between 90° and 180°, so it is obtuse.'},
+ {id:'b3',wide:1,type:'rows',p:'Classify each angle.',rows:[
+  {fig:svg(240,120,fan(60,95,'A',[[38,''],[0,'']],140)+arc(60,95,0,38,30)+lab(60,95,19,55,'38°'),'38 degree angle'),opts:cls[0],ans:0},
+  {fig:svg(240,120,fan(60,95,'D',[[90,''],[0,'']],85)+sq(60,95,0),'Angle with a square corner'),opts:cls[0],ans:1},
+  {fig:svg(240,120,fan(120,95,'E',[[125,''],[0,'']],90)+arc(120,95,0,125,24)+lab(120,95,62,48,'125°'),'125 degree angle'),opts:cls[0],ans:2},
+  {fig:svg(240,120,fan(120,70,'H',[[180,''],[0,'']],100)+arc(120,70,0,180,24)+tx(120,36,'180°'),'180 degree angle'),opts:cls[0],ans:3}],hint:'Compare each angle with 90° and 180°. A small square means exactly 90°.',sol:'38° is acute. The square mark shows a right angle. 125° is obtuse. 180° is straight.'}]},
+{id:'adjacent',t:'Adjacent angles',s:'Adjacent',lead:'<b>Adjacent</b> angles share a vertex and a side, and they do not overlap. All three conditions must be true.',q:[
+ {id:'c1',wide:1,type:'rows',p:'Are ∠1 and ∠2 adjacent?',rows:[
+  {fig:svg(240,140,fan(60,115,'V',[[75,''],[38,''],[0,'']],110)+lab(60,115,19,60,'1')+lab(60,115,56,60,'2'),'Two angles sharing a vertex and a side'),opts:yn,ans:0},
+  {fig:svg(240,140,fan(25,115,'V',[[60,''],[0,'']],75)+lab(25,115,30,45,'1')+fan(135,115,'W',[[60,''],[0,'']],75)+lab(135,115,30,45,'2'),'Two angles with different vertices'),opts:yn,ans:1},
+  {fig:svg(240,140,fan(60,115,'V',[[75,''],[38,''],[0,'']],110)+arc(60,115,0,38,40)+lab(60,115,17,56,'1')+arc(60,115,0,75,76,1,'var(--ink)')+lab(60,115,56,90,'2'),'Angle 1 lies inside angle 2'),opts:yn,ans:1}],hint:'Check three things: same vertex, a shared side, and no overlap.',sol:'First: adjacent. Second: the vertices are different. Third: ∠2 is the whole angle, so it overlaps ∠1.'},
+ {id:'c2',type:'one',wide:1,col:1,p:'{r:BD} is inside ∠ABC. Why are ∠ABD and ∠ABC <u>not</u> adjacent?',opts:['They have different vertices','They have no side in common','They overlap','One of them is obtuse'],ans:2,hint:'They share vertex <i>B</i> and side {r:BA}. Which condition is left?',sol:'∠ABD is part of ∠ABC, so the two angles share interior points. Adjacent angles cannot overlap.'}]},
+{id:'adding',t:'Angle addition',s:'Addition',lead:'The <b>Angle Addition Postulate</b>: if <i>D</i> is in the interior of ∠ABC, then m∠ABD + m∠DBC = m∠ABC. The two smaller angles add up to the whole.',q:[
+ {id:'d1',type:'num',p:'Find m∠PQR.',fig:two('Q','P','R',34,47,lab(160,140,17,62,'34°')+lab(160,140,57,72,'47°'),'S'),f:[['m∠PQR =',81]],hint:'Add the two smaller angles.',sol:'m∠PQR = 47° + 34° = <b>81°</b>'},
+ {id:'d2',type:'num',p:'m∠JKL = 128°. Find m∠JKM.',fig:two('K','J','L',53,75,lab(160,140,26,62,'53°')+lab(160,140,90,68,'?'),'M'),f:[['m∠JKM =',75]],hint:'You know the whole angle and one part.',sol:'m∠JKM + 53° = 128°, so m∠JKM = 128° − 53° = <b>75°</b>'},
+ {id:'d3',type:'num',p:'m∠UTW = 112°. Find <i>x</i>, then m∠UTV.',fig:two('T','U','W',41,71,tx(262,112,'(4x − 3)°')+tx(170,62,'(6x + 5)°'),'V'),f:[['<i>x</i> =',11],['m∠UTV =',71]],hint:'Write (6x + 5) + (4x − 3) = 112 and combine like terms.',sol:'10x + 2 = 112 → 10x = 110 → <b>x = 11</b>. Then m∠UTV = 6(11) + 5 = <b>71°</b>. Check: 71 + 41 = 112.'},
+ {id:'d4',type:'num',p:'∠FGH is a straight angle. Find <i>x</i>, then m∠FGE.',fig:svg(320,170,fan(160,130,'G',[[180,'F'],[102,'E'],[0,'H']],125)+tx(68,92,'(3x + 12)°')+tx(236,92,'(5x − 8)°'),'Straight angle FGH split by ray GE'),f:[['<i>x</i> =',22],['m∠FGE =',78]],hint:'A straight angle measures 180°, so the two parts add up to 180.',sol:'(3x + 12) + (5x − 8) = 180 → 8x + 4 = 180 → <b>x = 22</b>. Then m∠FGE = 3(22) + 12 = <b>78°</b>. Check: 78 + 102 = 180.'}],
+ more(){const x=rnd(3,9),a=rnd(3,6),b=rnd(1,9),c=rnd(2,5),d=rnd(1,9),p=a*x+b,q=c*x+d,w=p+q;return{x,html:`<p>m∠ABC = ${w}°, m∠ABD = (${a}x + ${b})°, and m∠DBC = (${c}x + ${d})°. {r:BD} is inside ∠ABC. Find <i>x</i>.</p><div class="fig">${two('B','A','C',q,p,'','D')}</div>`,ok:`${a+c}x + ${b+d} = ${w}, so x = ${x}.`,hint:`Combine the parts: ${a+c}x + ${b+d} = ${w}.`}}},
+{id:'same',t:'Congruent angles',s:'Congruent',lead:'Angles with equal measures are <b>congruent</b>. Matching <b>arc marks</b> show this on a figure. The length of the rays does not matter.',q:[
+ {id:'e1',wide:1,type:'marks',n:4,p:'Tap the angles to add arc marks that show which are congruent.',tip:'Each tap adds an arc. After three, the angle clears.',draw:arcs,good:k=>k[0]&&k[0]==k[3]&&k[1]&&k[1]==k[2]&&k[0]!=k[1],hint:'The two 40° angles need the same number of arcs. The 110° angles need a different number.',sol:'∠P ≅ ∠T (both 40°) and ∠Q ≅ ∠R (both 110°). Each pair has its own number of arcs.'},
+ {id:'e2',wide:1,type:'num',p:'∠J ≅ ∠K, m∠J = (5x − 10)°, and m∠K = (3x + 24)°. Find <i>x</i>, then m∠J.',f:[['<i>x</i> =',17],['m∠J =',75]],hint:'Congruent angles have equal measures: 5x − 10 = 3x + 24.',sol:'5x − 10 = 3x + 24 → 2x = 34 → <b>x = 17</b>. m∠J = 5(17) − 10 = <b>75°</b>. Check: 3(17) + 24 = 75.'},
+ {id:'e3',wide:1,type:'rows',p:'Choose = or ≅ to complete each statement.',rows:[['∠A ▢ ∠B',1],['m∠A ▢ m∠B',0],['m∠A ▢ 40°',0]].map(([t,a])=>({fig:`<p style="font-size:20px">${t}</p>`,opts:['=','≅'],ans:a})),hint:'∠A is a figure. m∠A is a number.',sol:'Figures are congruent: ∠A ≅ ∠B. Measures are equal: m∠A = m∠B and m∠A = 40°.'},
+ {id:'e4',type:'one',wide:1,p:'m∠PQR = 118°. ∠STU is made of two adjacent angles that measure 71° and 47°. Are ∠PQR and ∠STU congruent?',opts:['Yes','No','Can’t tell'],ans:0,hint:'Use the Angle Addition Postulate to find m∠STU first.',sol:'m∠STU = 71° + 47° = 118°. The measures are equal, so ∠PQR ≅ ∠STU.'}]}];
+const live=(el,start,eq)=>{let v=start;turn(el,{get:()=>v,set:x=>v=x,onmove:x=>eq&&($(eq).textContent=`m∠ABC = ${x}°: ${cls[1](x)}`)})};
+Sheet.run({key:'satya-geo-ch2-v1',parts:PARTS,ready(){live($('#heroFig'),50);live($('#demo'),40,'#deq')}});
+}
+</script></body></html>
