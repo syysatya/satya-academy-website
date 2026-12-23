@@ -9,7 +9,10 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 <script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="/app.css"></head>
+<link rel="stylesheet" href="/app.css">
+<style>.lcalc{position:fixed;z-index:50;right:16px;bottom:16px;width:min(460px,calc(100vw - 32px));height:min(540px,calc(100vh - 32px));resize:both;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.35)}
+.lcalc[hidden]{display:none}.lcalc iframe{flex:1;width:100%;border:0}.lcalc .bar{display:flex;align-items:center;justify-content:space-between;padding:.35rem .5rem .35rem .8rem;border-bottom:1px solid var(--line)}
+.frq textarea{width:100%;min-height:5.5rem}.frq label{display:block;font-weight:600;margin:.7rem 0 .25rem}.frqpt{border-top:1px solid var(--line);padding:.55rem 0}.frqpt p{margin:.15rem 0}</style></head>
 <body>
 <header class="topbar">
   <a class="brand" href="/portal" id="home"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
@@ -94,7 +97,7 @@ function sheetsCard(d) {
 }
 async function viewLesson(id) {
   const d = await api("/api/learn/lessons/" + id); setRole(d.role);
-  const l = d.lesson; Q.lesson = l; Q.questions = d.questions; Q.result = d.result; Q.next = d.nextId; Q.prev = d.prevId;
+  const l = d.lesson; Q.lesson = l; Q.questions = d.questions; Q.result = d.result; Q.next = d.nextId; Q.frqs = d.frqs || []; Q.prev = d.prevId;
   document.title = l.title + " | Satya Academy";
   $("#crumbs").innerHTML = `<a href="#/c/${l.courseId}">${esc(l.courseTitle)}</a>`;
   const lv = d.result ? d.result.mastery : "", pdf = !!l.fileKey && PdfNotes.isPdf(l.fileName);
@@ -110,10 +113,12 @@ async function viewLesson(id) {
   ${youtubeId(l.videoUrl) ? `<div class="card"><div class="videowrap"><iframe src="https://www.youtube-nocookie.com/embed/${youtubeId(l.videoUrl)}?rel=0" title="Lesson video" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>` : ""}
   ${(l.videoUrl && !youtubeId(l.videoUrl)) || (l.fileKey && !pdf) ? `<div class="card linkrow">${l.videoUrl && !youtubeId(l.videoUrl) ? `<a class="btn secondary" href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">▶ Watch the video</a>` : ""}${l.fileKey && !pdf ? `<a class="btn secondary" href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "notes")}</a>` : ""}</div>` : ""}
   <section id="quiz"></section>
+  <section id="frqs"></section>
   <div class="actions qnav">${d.prevId ? `<a class="btn secondary" href="#/l/${d.prevId}">← Previous topic</a>` : "<span></span>"}${d.nextId ? `<a class="btn secondary" href="#/l/${d.nextId}">Next topic →</a>` : `<a class="btn secondary" href="#/c/${l.courseId}">Back to course</a>`}</div>`;
   draw($("#main"));
   PdfNotes.mount($("#main .pdfnotes"));
   quizIntro();
+  Q.frqs.forEach((q) => { const el = document.createElement("div"); el.className = "card frq"; $("#frqs").append(el); frqForm(el, q); });
   const rs = $("#redosheets"); if (rs) rs.addEventListener("click", async () => { try { await api(`/api/learn/lessons/${l.id}/sheets/redo`, { json: {} }); location.reload(); } catch (e) { toast(e.message, true); } });
   const jq = $("#jumpquiz"); if (jq) jq.addEventListener("click", () => $("#quiz").scrollIntoView({ behavior: "smooth" }));
 }
@@ -130,7 +135,7 @@ function quizIntro() {
 function renderQ() {
   const q = Q.questions[Q.order[Q.idx]], done = Q.checked[q.id];
   $("#quiz").innerHTML = `<div class="card qcard"><div class="qhead"><span class="chip">Question ${Q.idx + 1} of ${Q.order.length}</span>
-    <div class="dots" style="margin:0">${Q.order.map((qi, i) => { const c = Q.checked[Q.questions[qi].id]; return `<span class="dot sm ${c ? (c.correct ? "right" : "wrong") : ""} ${i === Q.idx ? "cur" : ""}"></span>`; }).join("")}</div>${SAFlag.button("lesson", q.id)}</div>
+    <div class="dots" style="margin:0">${Q.order.map((qi, i) => { const c = Q.checked[Q.questions[qi].id]; return `<span class="dot sm ${c ? (c.correct ? "right" : "wrong") : ""} ${i === Q.idx ? "cur" : ""}"></span>`; }).join("")}</div>${/^\*\*\w+ · Calculator\*\*/.test(q.stem) ? '<button class="btn secondary small" type="button" data-calc>Calculator</button>' : ""}${SAFlag.button("lesson", q.id)}</div>
     ${rich(q.stem)}
     <div class="choices ${done ? "locked" : ""}" role="radiogroup" aria-label="Answer options">${q.choices.map((c, i) => `<button type="button" class="choice ${done ? (i === done.correctIndex ? "right" : i === Q.answers[q.id] ? "wrong" : "") : ""}" role="radio" aria-checked="${Q.answers[q.id] === i}" data-c="${i}"><span class="letter">${LETTERS[i]}</span><span class="rich">${inlineHtml(c)}</span></button>`).join("")}</div>
     <div id="fb">${done ? feedback(done) : ""}</div>
@@ -154,6 +159,55 @@ function renderQ() {
 function feedback(c) {
   return `<div class="verdict ${c.correct ? "ok" : "bad"}" role="status">${c.correct ? "✓ Correct!" : `✗ Not quite. The answer is ${LETTERS[c.correctIndex]}.`}</div>
   ${c.explanation ? `<div class="explain"><h3>Explanation</h3>${rich(c.explanation)}</div>` : ""}`;
+}
+// ---------- Free response (AP style), marked by AI against the marking points ----------
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("[data-calc]")) return;
+  let box = $("#lcalc");
+  if (!box) {
+    box = document.createElement("aside"); box.id = "lcalc"; box.className = "lcalc"; box.hidden = true; box.setAttribute("aria-label", "Calculator");
+    box.innerHTML = '<div class="bar"><strong>Graphing calculator</strong><button class="btn secondary small" type="button" data-calc>Close</button></div><iframe src="/tools/functions/graphing-calculator.html?embed=1" title="Graphing calculator"></iframe>';
+    document.body.append(box);
+  }
+  box.hidden = !box.hidden;
+});
+const PARTS = ["A", "B", "C"];
+function frqHead(q) {
+  return `<p class="eyebrow">FREE RESPONSE${q.kind ? " · " + esc(q.kind.toUpperCase()) : ""}</p>
+    <div class="qhead"><span class="chip">${q.maxPoints} points</span><span class="chip">about ${q.minutes} min</span><span class="chip">${q.calculator ? "Calculator" : "No calculator"}</span>${q.calculator ? '<button class="btn secondary small" type="button" data-calc>Open calculator</button>' : ""}</div>${rich(q.stem)}`;
+}
+function frqForm(el, q, again) {
+  if (q.last && !again) return frqResult(el, q, q.last);
+  const old = q.last ? String(q.last.answer).split(/Part [ABC]:\n/).slice(1).map((s) => s.trim().replace(/^\(no answer\)$/, "")) : [];
+  el.innerHTML = `${frqHead(q)}<form>${PARTS.map((p, i) => `<label for="f${q.id}${p}">Your answer to Part ${p}</label><textarea id="f${q.id}${p}" maxlength="1900">${esc(old[i] || "")}</textarea>`).join("")}
+    <p class="hint">Show your working and reasons. Type maths simply, for example x^2, sqrt(x), (x+1)/(x-2), x -> inf.</p>
+    <div class="actions"><button class="btn" type="submit">Mark my answer</button></div><p class="hint">Marked by AI against ${q.maxPoints} marking points. It can make mistakes, so ask your teacher if a mark looks wrong. It does not change your quiz score.</p></form>`;
+  draw(el);
+  el.querySelector("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const b = el.querySelector("[type=submit]"), vals = PARTS.map((p) => $(`#f${q.id}${p}`).value.trim());
+    if (!vals.some(Boolean)) return toast("Write your answer first.", true);
+    b.disabled = true; b.textContent = "Marking… this can take a minute";
+    try {
+      const r = await api(`/api/learn/frq/${q.id}/mark`, { json: { answer: PARTS.map((p, i) => `Part ${p}:\n${vals[i] || "(no answer)"}`).join("\n\n") } });
+      q.last = r; frqResult(el, q, r); el.scrollIntoView({ block: "start", behavior: "smooth" });
+    } catch (err) {
+      if (err.status === 401) toast("Log in to have your answer marked.", true); else toast(err.message, true);
+      b.disabled = false; b.textContent = "Mark my answer";
+    }
+  });
+}
+function frqResult(el, q, r) {
+  const ai = r.ai, items = ai ? ai.items : r.rubric.map((x) => ({ criterion: x.criterion, points: x.points }));
+  el.innerHTML = `${frqHead(q)}
+    <div class="verdict ${ai ? (r.points === q.maxPoints ? "ok" : r.points >= q.maxPoints / 2 ? "warn" : "bad") : "warn"}" role="status">${ai ? `Score: ${r.points} / ${q.maxPoints}` : esc(r.message || "This answer was saved but not marked by AI.")}</div>
+    ${ai && ai.summary ? rich(ai.summary) : ""}
+    <h3>Marking points</h3>${items.map((it) => `<div class="frqpt"><p>${ai ? `<span class="chip ${it.earned === it.points ? "ok" : "bad"}">${it.earned}/${it.points}</span> ` : ""}<b>${inlineHtml(it.criterion)}</b></p>${it.reason ? `<p class="muted">${inlineHtml(it.reason)}</p>` : ""}</div>`).join("")}
+    <details><summary>Your answer</summary><p class="pre">${esc(r.answer)}</p></details>
+    <details><summary>Model solution</summary>${rich(r.solution)}</details>
+    <div class="actions"><button class="btn secondary" type="button" data-again>Improve my answer</button></div>`;
+  draw(el);
+  el.querySelector("[data-again]").addEventListener("click", () => frqForm(el, q, true));
 }
 async function finish() {
   let r;

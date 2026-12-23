@@ -7,7 +7,7 @@
 (function () {
   const BOXES = { key: "Key idea", example: "Example", tip: "Tip", warning: "Watch out", note: "Note", definition: "Definition", theorem: "Theorem",
     objectives: "By the end of this lesson, I will be able to", wedo: "We do", yourturn: "Your turn", challenge: "Challenge" }; // last four: interactive sheets (sheet.js)
-  const okUrl = (u) => /^(https:\/\/|\/api\/images\/[0-9a-f-]{36}$)/.test(u);
+  const okUrl = (u) => /^(https:\/\/|\/api\/images\/[0-9a-f-]{36}$|\/course-img\/[a-z0-9\/-]+\.svg$)/.test(u);
 
   function tex(t, display) {
     if (window.katex) {
@@ -60,7 +60,7 @@
   // source link (…?utm_source=chatgpt.com) and, after a group, the carousel's picture count on its own line.
   const isImageUrl = (u) => /^https:\/\/images\.openai\.com\//.test(u) || /^https:\/\/[^\s]+\.(png|jpe?g|gif|webp)(\?[^\s]*)?$/i.test(u);
   function imageLine(l) {
-    let m = l.match(/^!\[([^\]]*)\]\((https:\/\/[^)\s]+|\/api\/images\/[0-9a-f-]{36})\)$/);
+    let m = l.match(/^!\[([^\]]*)\]\((https:\/\/[^)\s]+|\/api\/images\/[0-9a-f-]{36}|\/course-img\/[a-z0-9\/-]+\.svg)\)$/);
     if (m) return { alt: m[1], url: m[2] };
     m = l.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
     return m && isImageUrl(m[2]) ? { alt: m[1], url: m[2] } : null;
