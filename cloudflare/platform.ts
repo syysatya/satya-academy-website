@@ -498,9 +498,9 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
     if (!course) return fail("Course not found.", 404);
     const [lessons, assignments] = await Promise.all([
       db.prepare(
-        `SELECT l.id, l.title, l.content, l.video_url AS videoUrl, l.file_key AS fileKey, l.file_name AS fileName,
+        `SELECT l.id, l.title, l.unit_title AS unitTitle, l.content <> '' AS hasContent, l.video_url AS videoUrl, l.file_key AS fileKey, l.file_name AS fileName,
                 CASE WHEN lp.user_id IS NULL THEN 0 ELSE 1 END AS completed,
-                (SELECT COUNT(*) FROM lesson_questions q WHERE q.lesson_id = l.id) AS questionCount, qr.best_score AS quizBest
+                (SELECT COUNT(*) FROM lesson_questions q WHERE q.lesson_id = l.id) AS questionCount, qr.best_score AS quizBest, COALESCE(qr.mastery, '') AS mastery
            FROM lessons l LEFT JOIN lesson_progress lp ON lp.lesson_id = l.id AND lp.user_id = ?1 LEFT JOIN lesson_quiz_results qr ON qr.lesson_id = l.id AND qr.user_id = ?1
           WHERE l.course_id = ?2 AND l.published = 1 ORDER BY l.position, l.id`).bind(user.id, id).all(),
       db.prepare(

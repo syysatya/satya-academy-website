@@ -93,6 +93,7 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
     const course = await courseFor(db, user, Number(m[1]));
     if (!course) return fail("Course not found.", 404);
     const { results } = await db.prepare(`SELECT l.id,l.position,l.title,l.unit_title AS unitTitle,l.estimated_minutes AS estimatedMinutes,l.published,
+        l.content<>'' AS hasContent,l.file_key AS fileKey,l.video_url AS videoUrl,
         (SELECT COUNT(*) FROM lesson_questions q WHERE q.lesson_id=l.id) AS questionCount,
         CASE WHEN lp.user_id IS NULL THEN 0 ELSE 1 END AS completed,
         COALESCE(r.mastery,'') AS mastery, COALESCE(r.best_score,0) AS bestScore
