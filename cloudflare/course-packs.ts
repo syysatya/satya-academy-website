@@ -21,7 +21,9 @@ import apCalc8 from "../content/ap-calculus/packs/unit-8.json" with { type: "jso
 import apCalc9 from "../content/ap-calculus/packs/unit-9.json" with { type: "json" };
 import apCalc10 from "../content/ap-calculus/packs/unit-10.json" with { type: "json" };
 
-interface PackQ { difficulty: string; calculator: number; stem: string; choices: string[]; correctIndex: number; explanation: string }
+import geometry1 from "../content/high-school-geometry/packs/unit-1.json" with { type: "json" };
+
+interface PackQ { difficulty: string; calculator?: number; stem: string; choices: string[]; correctIndex: number; explanation: string }
 interface PackF { kind: string; calculator: number; difficulty: string; stem: string; rubric: { points: number; criterion: string }[]; solution: string }
 interface Topic { lesson: string; focus: string; objectives?: string; bc?: boolean; position?: number; existing?: { stem: string; difficulty: string; calculator: number }[]; questions: PackQ[]; frqs: PackF[] }
 export interface Pack { course: string; name: string; create?: boolean; topics: Topic[] }
@@ -30,18 +32,19 @@ function calculus(course: string, bc: boolean): Pack[] {
   let position = 0; // Unit 0 comes first, so topic 1.1 is number 1, as in the AB course already on the site
   return CALC.map((u) => ({ course, name: u.name, create: true, topics: u.topics.filter((t) => bc || !t.bc).map((t) => ({ ...t, position: position++ })) })).filter((u) => u.topics.length);
 }
-const PACKS: Pack[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack, ...calculus("AP Calculus AB", false), ...calculus("AP Calculus BC", true)];
+const PACKS: Pack[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack, ...calculus("AP Calculus AB", false), ...calculus("AP Calculus BC", true), geometry1 as Pack];
 const FRQ_MINUTES = 17;
 
 // "**Medium · Calculator** · " in front of a lesson question, like the Low/Medium/High labels of the Class 10 course.
+// Courses without a calculator section leave "calculator" out and get just "**Medium** · ".
 const LABEL: Record<string, string> = { easy: "Low", medium: "Medium", hard: "High" };
-export const quizStem = (q: { difficulty: string; calculator: number; stem: string }) =>
-  !q.difficulty ? q.stem : `**${LABEL[q.difficulty] || "Medium"} · ${q.calculator ? "Calculator" : "No calculator"}** · ${q.stem}`;
+export const quizStem = (q: { difficulty: string; calculator?: number; stem: string }) =>
+  !q.difficulty ? q.stem : q.calculator === undefined ? `**${LABEL[q.difficulty] || "Medium"}** · ${q.stem}` : `**${LABEL[q.difficulty] || "Medium"} · ${q.calculator ? "Calculator" : "No calculator"}** · ${q.stem}`;
 
 const flat = (pack: Pack) => ({
   topics: pack.topics.map((t) => ({ lesson: t.lesson, focus: t.focus, heading: t.focus.split("\n")[0], pos: t.position ?? 0, obj: t.objectives || "" })),
   old: pack.topics.flatMap((t) => (t.existing || []).map((q) => ({ lesson: t.lesson, stem: q.stem, tagged: quizStem(q), d: q.difficulty, c: q.calculator }))),
-  qs: pack.topics.flatMap((t) => t.questions.map((q, i) => ({ lesson: t.lesson, pos: 100 + i, stem: q.stem, tagged: quizStem(q), choices: JSON.stringify(q.choices), ok: q.correctIndex, ex: q.explanation, d: q.difficulty || "medium", c: q.calculator }))),
+  qs: pack.topics.flatMap((t) => t.questions.map((q, i) => ({ lesson: t.lesson, pos: 100 + i, stem: q.stem, tagged: quizStem(q), choices: JSON.stringify(q.choices), ok: q.correctIndex, ex: q.explanation, d: q.difficulty || "medium", c: q.calculator ?? 0 }))),
   frqs: pack.topics.flatMap((t) => t.frqs.map((q, i) => ({ lesson: t.lesson, pos: 200 + i, stem: q.stem, d: q.difficulty, c: q.calculator, rubric: JSON.stringify(q.rubric), pts: q.rubric.reduce((s, r) => s + r.points, 0), ex: q.solution, tags: q.kind }))),
 });
 const J = (k: string) => `json_extract(j.value,'$.${k}')`;

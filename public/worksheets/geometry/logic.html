@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Logic and reasoning worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 1 · Lesson 5</b>
+<h1>Logic and reasoning</h1>
+<p>Tap your answers and put steps in order. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Join the points and count the regions. The pattern 1, 2, 4, 8, 16 breaks at six points.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,tx,at,ln,pt,slide}=Sheet;
+const TH=[20,78,151,199,262,318]; // uneven spacing, so no three chords meet at one point
+const reg=n=>n*(n-1)*(n-2)*(n-3)/24+n*(n-1)/2+1;
+const circ=(n,cy=130)=>{const P=TH.slice(0,n).map(a=>at(220,cy,a,112));let s=`<circle cx="220" cy="${cy}" r="112" fill="var(--face)" stroke="var(--blue)" stroke-width="2.5"/>`;P.forEach((p,i)=>P.slice(i+1).forEach(q=>s+=`<path d="M${p}L${q}" stroke="var(--blue)" stroke-width="2"/>`));return s+P.map(p=>pt(...p)).join('')};
+const R=(rows,opts)=>rows.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const PARTS=[
+{id:'patterns',t:'Patterns and conjectures',s:'Patterns',lead:'<b>Inductive reasoning</b> looks at examples, spots a pattern, and makes a guess called a <b>conjecture</b>. One <b>counterexample</b> is enough to prove a conjecture false.',demo:'<h3>Try it: drag to add points. Does the number of regions always double?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'a1',type:'num',p:'Each pattern continues in the same way. Find the next number.',f:[['3, 7, 11, 15,',19],['2, 6, 18, 54,',162]],hint:'In the first, look at the difference. In the second, look at what you multiply by.',sol:'Add 4 each time: 15 + 4 = <b>19</b>. Multiply by 3 each time: 54 × 3 = <b>162</b>.'},
+ {id:'a2',type:'one',p:'Conjecture: “All prime numbers are odd.” Which number is a counterexample?',opts:['9','2','15','1'],ans:1,hint:'You need a number that is prime but not odd.',sol:'2 is prime and even, so the conjecture is false. 9 and 15 are not prime, and neither is 1.'},
+ {id:'a3',type:'one',wide:1,col:1,p:'Conjecture: “If two angles are supplementary, then they are a linear pair.” Which is a counterexample?',opts:['Two adjacent angles of 110° and 70° that form a line','Two adjacent angles of 40° and 50°','Two angles of 110° and 70° in different figures','Two vertical angles of 60°'],ans:2,hint:'The angles must add up to 180° but not be a linear pair.',sol:'110° + 70° = 180°, so they are supplementary. They are not adjacent, so they are not a linear pair. The conjecture is false.'},
+ {id:'a4',type:'rows',wide:1,stack:1,p:'Inductive or deductive reasoning?',rows:R([['Mia measured the angles of five triangles. Each time the sum was 180°, so she says it is true for every triangle.',0],['Every square has four right angles. ABCD is a square, so ABCD has four right angles.',1],['The bus was late on the last three Mondays, so it will be late next Monday.',0]],['Inductive','Deductive']),hint:'Inductive reasoning goes from examples to a guess. Deductive reasoning goes from known facts to a certain conclusion.',sol:'Mia and the bus both use past examples: inductive. The square uses a known fact: deductive.'}]},
+{id:'conditionals',t:'If-then statements',s:'If-then',lead:'A <b>conditional statement</b> has the form “If <i>p</i>, then <i>q</i>.” The part <i>p</i> is the <b>hypothesis</b> and <i>q</i> is the <b>conclusion</b>. Leave out the words “if” and “then” when you name them.',q:[
+ {id:'b1',type:'rows',wide:1,p:'“If a figure is a square, then it has four sides.” Name each part.',rows:R([['a figure is a square',0],['it has four sides',1]],['Hypothesis','Conclusion']),hint:'The hypothesis follows “if”.',sol:'Hypothesis: a figure is a square. Conclusion: it has four sides.'},
+ {id:'b2',type:'one',wide:1,col:1,p:'Which conditional means the same as “All whales are mammals”?',opts:['If an animal is a whale, then it is a mammal','If an animal is a mammal, then it is a whale','If an animal is not a whale, then it is not a mammal','An animal is a whale if and only if it is a mammal'],ans:0,hint:'Which group sits inside the other?',sol:'Being a whale is the condition, and being a mammal follows from it.'},
+ {id:'b3',type:'rows',wide:1,stack:1,p:'True or false?',rows:R([['If x = 4, then x² = 16.',0],['If x² = 16, then x = 4.',1],['If an angle measures 100°, then it is obtuse.',0],['If an angle is obtuse, then it measures 100°.',1]],['True','False']),hint:'A conditional is true only if it works in every case. Try to find a counterexample.',sol:'The second is false because x could be −4. The fourth is false because an obtuse angle could measure 120°.'}]},
+{id:'converse',t:'Converses and biconditionals',s:'Converse',lead:'The <b>converse</b> switches the hypothesis and the conclusion: “If <i>q</i>, then <i>p</i>.” If a statement and its converse are both true, you can join them with “<b>if and only if</b>” (iff). That is a <b>biconditional</b>.',q:[
+ {id:'c1',type:'one',wide:1,col:1,p:'What is the converse of “If two segments are congruent, then they have equal lengths”?',opts:['If two segments are not congruent, then they have different lengths','Two congruent segments have equal lengths','If two segments are congruent, then they have different lengths','If two segments have equal lengths, then they are congruent'],ans:3,hint:'Switch the two parts. Do not add “not”.',sol:'If two segments have equal lengths, then they are congruent. This converse is also true.'},
+ {id:'c2',type:'rows',wide:1,stack:1,p:'Can the statement be rewritten as a true biconditional?',rows:R([['If m∠A = 90°, then ∠A is a right angle.',0],['If a number is divisible by 10, then it is even.',1],['If two angles are supplementary, then their measures add up to 180°.',0]],['Yes','No']),hint:'Write each converse and ask if it is always true.',sol:'The first and third converses are true, because they are definitions. The second is not: 12 is even but not divisible by 10.'}]},
+{id:'laws',t:'Laws of deductive reasoning',s:'Laws',lead:'<b>Law of Detachment</b>: if “<i>p</i> → <i>q</i>” is true and <i>p</i> is true, then <i>q</i> is true. <b>Law of Syllogism</b>: if “<i>p</i> → <i>q</i>” and “<i>q</i> → <i>r</i>” are true, then “<i>p</i> → <i>r</i>” is true.',q:[
+ {id:'d1',type:'rows',wide:1,stack:1,p:'Which law is used?',rows:R([['If a triangle has three congruent sides, then it is equilateral. △ABC has three congruent sides. So △ABC is equilateral.',0],['If I miss the bus, then I walk. If I walk, then I arrive late. So if I miss the bus, then I arrive late.',1]],['Detachment','Syllogism']),hint:'Syllogism chains two if-then statements. Detachment uses one if-then statement and one fact.',sol:'The triangle uses one conditional and a fact: Detachment. The bus uses a chain of two conditionals: Syllogism.'},
+ {id:'d2',type:'one',wide:1,p:'If two angles are vertical, then they are congruent. ∠1 and ∠2 are vertical angles. What can you conclude?',opts:['∠1 and ∠2 are supplementary','m∠1 = 90°','∠1 ≅ ∠2','Nothing'],ans:2,hint:'The hypothesis is true for ∠1 and ∠2.',sol:'By the Law of Detachment, ∠1 ≅ ∠2.'},
+ {id:'d3',type:'one',wide:1,col:1,p:'If a number is a multiple of 6, then it is even. The number <i>n</i> is even. What can you conclude about <i>n</i> from these statements?',opts:['n is a multiple of 6','n is not a multiple of 6','n is a multiple of 3','No conclusion about multiples of 6'],ans:3,hint:'You know the conclusion is true, not the hypothesis. Try n = 12 and n = 14.',sol:'Knowing <i>q</i> does not give you <i>p</i>. Both 12 and 14 are even, but only 12 is a multiple of 6.'},
+ {id:'d4',type:'order',wide:1,p:'Tap the statements in order, so that each conclusion starts the next statement. Begin with the linear pair.',items:['If the measures add up to 180°, then m∠2 = 180° − m∠1','If ∠1 and ∠2 are a linear pair, then they are supplementary','If ∠1 and ∠2 are supplementary, then their measures add up to 180°'],ans:[1,2,0],hint:'Match the end of one statement with the start of the next.',sol:'Linear pair → supplementary → add up to 180° → m∠2 = 180° − m∠1. By the Law of Syllogism, if ∠1 and ∠2 are a linear pair, then m∠2 = 180° − m∠1.'}]}];
+Sheet.run({key:'satya-geo-ch5-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=svg(440,260,circ(6));
+ let n=2;slide($('#demo'),{min:0,max:7,h:310,label:'Number of points on the circle',get:()=>n,set:v=>n=v,draw:(v,X)=>{$('#deq').textContent=`${v} point${v>1?'s':''}: ${reg(v)} region${reg(v)>1?'s':''}${v==6?' (not 32)':''}`;return circ(v)+`<path d="M${X(1)} 280H${X(6)}" stroke="var(--rule)" stroke-width="6" stroke-linecap="round"/><circle cx="${X(v)}" cy="280" r="13" fill="var(--pt)"/>`}})}});
+}
+</script></body></html>

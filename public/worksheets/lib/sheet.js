@@ -12,7 +12,7 @@ const T=s=>s.replace(/\{([srl]):(\w+)\}/g,(_,c,n)=>`<span class="m" role="img" a
 const svg=(w,h,s,l='')=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${s}</svg>`;
 const hd=(x,y,a)=>{const p=d=>`${x-11*Math.cos(a+d)} ${y-11*Math.sin(a+d)}`;return`<path d="M${p(.42)}L${x} ${y}L${p(-.42)}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`};
 const ln=(a,b,c,d,e='',o='')=>{const t=Math.atan2(d-b,c-a);return`<path d="M${a} ${b}L${c} ${d}" stroke="var(--blue)" stroke-width="2.5" fill="none" ${o}/>`+(e.includes('>')?hd(c,d,t):'')+(e.includes('<')?hd(a,b,t+Math.PI):'')};
-const pt=(x,y,n,dx=0,dy=-12)=>`<circle cx="${x}" cy="${y}" r="5" fill="var(--pt)"/><text x="${x+dx}" y="${y+dy}" text-anchor="middle">${n}</text>`;
+const pt=(x,y,n='',dx=0,dy=-12)=>`<circle cx="${x}" cy="${y}" r="5" fill="var(--pt)"/><text x="${x+dx}" y="${y+dy}" text-anchor="middle">${n}</text>`;
 const tx=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" style="font-style:normal">${s}</text>`;
 const tk=(a,b,c,d,n)=>{const L=Math.hypot(c-a,d-b),u=(c-a)/L,v=(d-b)/L;let s='';for(let i=0;i<n;i++){const o=(i-(n-1)/2)*7,x=(a+c)/2+u*o,y=(b+d)/2+v*o;s+=`<path d="M${x-v*9} ${y+u*9}L${x+v*9} ${y-u*9}" stroke="var(--ink)" stroke-width="2.5"/>`}return s};
 const seg=(P,Q,R,a,b,w,f=.5)=>{const m=30+300*f;return svg(360,w?110:78,ln(30,40,330,40)+pt(30,40,P,0,-14)+pt(m,40,Q,0,-14)+pt(330,40,R,0,-14)+tx((30+m)/2,63,a)+tx((m+330)/2,63,b)+(w?ln(30,76,330,76,'<>','stroke-opacity=".6"')+tx(180,99,w):''),`Segment ${P}${R} with ${Q} between; ${P}${Q} is ${a}, ${Q}${R} is ${b}${w?`, ${P}${R} is ${w}`:''}`)};
@@ -79,6 +79,9 @@ function turn(el,o){ // get,set in degrees (steps of 5), onmove
  s.onpointerdown=e=>{on=1;s.setPointerCapture(e.pointerId);mv(e)};s.onpointermove=e=>on&&mv(e);s.onpointerup=s.onpointercancel=()=>on=0;
  s.onkeydown=e=>{const k={ArrowLeft:5,ArrowUp:5,ArrowRight:-5,ArrowDown:-5}[e.key];if(k){e.preventDefault();put(o.get()+k)}};d();return d;
 }
+// Step-by-step figure: frames = [[svg, caption], ...]
+function steps(el,frames){let i=0;const d=()=>{el.innerHTML=`<div class="fig">${frames[i][0]}</div><p class="stepcap"><b>Step ${i+1} of ${frames.length}.</b> ${T(frames[i][1])}</p><div class="nums"><button class="pri" data-d="-1" ${i?'':'disabled'}>Back</button><button class="pri" data-d="1" ${i<frames.length-1?'':'disabled'}>Next step</button></div>`;
+ $$('button',el).forEach(b=>b.onclick=()=>{const k=b.dataset.d;i+=+k;d();($(`[data-d="${k}"]:not(:disabled)`,el)||$('button:not(:disabled)',el)).focus()})};d()}
 const sameSet=(a,b)=>a.length==b.length&&a.every(x=>b.includes(x));
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 // ---- state
@@ -94,11 +97,12 @@ function judge(q){ // null incomplete, else array of booleans
  if(q.type=='multi')return v?.length?[sameSet(v,q.ans)]:null;
  if(q.type=='num')return q.f.some((_,i)=>isNaN(num(v?.[i])))?null:q.f.map((f,i)=>Math.abs(num(v[i])-f[1])<1e-6);
  if(q.type=='tap')return v?.length==q.n?[!!q.ok(v)]:null;
- if(q.type=='drag'||q.type=='turn')return v==null?null:[v==q.goal];
+ if(q.type=='drag'||q.type=='turn')return v==null?null:[typeof q.goal=='function'?!!q.goal(v):v==q.goal];
+ if(q.type=='order')return v?.length==q.items.length?[v.every((x,i)=>x==q.ans[i])]:null;
  if(q.type=='marks')return v?.some(Boolean)?[!!q.good(v)]:null;
  if(q.type=='pick')return v?.length?[sameSet(v,q.ans)]:null;
 }
-const NEED={num:'Type a number in every box first.',rows:'Answer every part first.',marks:'Tap the figure to add marks first.',drag:'Drag the point first.',turn:'Drag the ray first.',pick:'Tap at least one point first.'};
+const NEED={order:'Tap every step first.',num:'Type a number in every box first.',rows:'Answer every part first.',marks:'Tap the figure to add marks first.',drag:'Drag the point first.',turn:'Drag the ray first.',pick:'Tap at least one point first.'};
 const box=q=>$('#q-'+q.id);
 function body(q){
  const s=st(q),el=$('.body',box(q)),lock=!!s.d,dis=lock?'disabled':'';
@@ -108,8 +112,11 @@ function body(q){
   el.innerHTML=(q.fig?`<div class="fig">${q.fig}</div>`:'')+`<div class="op ${q.col?'col':''}">${q.opts.map((o,i)=>ob(o,i,q.type=='one'?s.v===i:(s.v||[]).includes(i))).join('')}</div>`;
   $$('.op button',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,v=st(q).v;set(q.type=='one'?i:(v||[]).includes(i)?v.filter(x=>x!=i):[...(v||[]),i]);body(q);$(`[data-i="${i}"]`,el).focus()});
  }else if(q.type=='rows'){
-  el.innerHTML=`<div class="rows">${q.rows.map((r,j)=>`<div>${T(r.fig)}<div class="op" role="group" aria-label="Part ${j+1}">${r.opts.map((o,i)=>ob(o,i,s.v?.[j]===i,`data-j="${j}"`)).join('')}</div>${s.r?`<span class="${s.r[j]?'yes':'no'}">${s.r[j]?'Correct':'Not yet'}</span>`:''}</div>`).join('')}</div>`;
+  el.innerHTML=(q.fig?`<div class="fig">${q.fig}</div>`:'')+`<div class="rows${q.stack?' stack':''}">${q.rows.map((r,j)=>`<div>${T(r.fig)}<div class="op" role="group" aria-label="Part ${j+1}">${r.opts.map((o,i)=>ob(o,i,s.v?.[j]===i,`data-j="${j}"`)).join('')}</div>${s.r?`<span class="${s.r[j]?'yes':'no'}">${s.r[j]?'Correct':'Not yet'}</span>`:''}</div>`).join('')}</div>`;
   $$('.op button',el).forEach(b=>b.onclick=()=>{const v=[...(st(q).v||q.rows.map(()=>null))],{i,j}=b.dataset;v[j]=+i;set(v);body(q);$(`[data-j="${j}"][data-i="${i}"]`,el).focus()});
+ }else if(q.type=='order'){ // tap the items in order; tap again to take one out
+  const v=s.v||[];el.innerHTML=(q.fig?`<div class="fig">${q.fig}</div>`:'')+`<div class="op col">${q.items.map((o,i)=>`<button data-i="${i}" aria-pressed="${v.includes(i)}" ${dis}><b class="no">${v.includes(i)?v.indexOf(i)+1:'·'}</b> ${T(o)}</button>`).join('')}</div>`;
+  $$('.op button',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,v=st(q).v||[];set(v.includes(i)?v.filter(x=>x!=i):[...v,i]);body(q);$(`[data-i="${i}"]`,el).focus()});
  }else if(q.type=='num'){
   el.innerHTML=(q.fig?`<div class="fig">${q.fig}</div>`:'')+`<div class="nums">${q.f.map((f,i)=>`<label><span>${T(f[0])}</span><input id="${q.id}-${i}" inputmode="text" autocomplete="off" maxlength="12" ${dis}></label>`).join('')}</div>`;
   $$('input',el).forEach((n,i)=>{n.value=s.v?.[i]??'';if(s.r)n.style.borderColor=s.r[i]?'var(--ok)':'var(--bad)';n.oninput=()=>{const v=[...(st(q).v||[])];v[i]=n.value;set(v);n.style.borderColor=''};n.onkeydown=e=>e.key=='Enter'&&check(q)});
@@ -167,5 +174,5 @@ if(EMBED){const say=()=>parent.postMessage({saSheetHeight:Math.ceil(document.bod
  $('#reset').addEventListener('click',()=>{if(!arm)show(ids[0])});show(ids[0])}
 addEventListener('storage',e=>{if(e.key=='sa-theme'){const t=e.newValue;t=='light'||t=='dark'?document.documentElement.setAttribute('data-theme',t):document.documentElement.removeAttribute('data-theme')}});
 }
-window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,rnd,run};
+window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,steps,rnd,run};
 })();
