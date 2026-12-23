@@ -155,7 +155,7 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
     if (!q || !lesson) return fail("Question not found.", 404);
     if (SHEETS && !admin && (await lockedLessons(db, user.id, lesson.courseId as number)).has(Number(lesson.id))) return fail("This lesson is still locked.", 403, "locked");
     const answer = text((await readJson(request)).answer, 6000);
-    if (answer.replace(/Part [A-C]:/g, "").trim().length < 2) return fail("Write your answer first.");
+    if (answer.replace(/Part [A-D]:/g, "").trim().length < 2) return fail("Write your answer first.");
     const limit = Number(env.AI_DAILY_LIMIT) > 0 ? Number(env.AI_DAILY_LIMIT) : FRQ_DAILY;
     const used = admin ? 0 : (await db.prepare("SELECT COUNT(*) AS n FROM bank_answers WHERE user_id=? AND ai_graded=1 AND created_at>datetime('now','-1 day')").bind(user.id).first<number>("n")) ?? 0;
     let ai = null, message = "";
