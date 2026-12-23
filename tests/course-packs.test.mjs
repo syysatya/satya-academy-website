@@ -10,8 +10,8 @@ const { handleCoursePacks } = await import("../cloudflare/course-packs.ts");
 const { handleLearn } = await import("../cloudflare/learn.ts");
 const { readMarks } = await import("../cloudflare/practice.ts");
 const read = (f) => JSON.parse(readFileSync(new URL("../content/ap-precalculus/" + f, import.meta.url), "utf8"));
-const FILES = ["unit-1-polynomial-and-rational-functions", "unit-2-exponential-and-logarithmic-functions", "unit-3-trigonometric-and-polar-functions"];
-const base = FILES.flatMap((f) => read(f + ".json")), packs = [1, 2, 3].map((n) => read(`packs/unit-${n}.json`)), pack = { topics: packs.flatMap((p) => p.topics) };
+const FILES = ["unit-1-polynomial-and-rational-functions", "unit-2-exponential-and-logarithmic-functions", "unit-3-trigonometric-and-polar-functions", "unit-4-parameters-vectors-and-matrices"];
+const base = FILES.flatMap((f) => read(f + ".json")), packs = [1, 2, 3, 4].map((n) => read(`packs/unit-${n}.json`)), pack = { topics: packs.flatMap((p) => p.topics) };
 
 const ADM = "a".repeat(64), STU = "b".repeat(64), OUT = "c".repeat(64), hash = (t) => createHash("sha256").update(t).digest("hex");
 function setup(AI) {
@@ -48,14 +48,14 @@ test("loading adds everything once, keeps the teacher's text and stays the same 
   DB.raw.exec("UPDATE lessons SET content='My own text' WHERE id=100");
   assert.equal((await call(handleCoursePacks, "/api/course-packs/8", {}, STU)).status, 404);
   let r = await call(handleCoursePacks, "/api/course-packs/8", null, ADM);
-  assert.deepEqual(r.body.packs.map((p) => [p.found, p.newQuestions, p.newFrqs]), [[14, 140, 14], [15, 150, 15], [15, 150, 15]]);
+  assert.deepEqual(r.body.packs.map((p) => [p.found, p.newQuestions, p.newFrqs]), [[14, 140, 14], [15, 150, 15], [15, 150, 15], [14, 140, 14]]);
   for (let i = 0; i < 2; i++) {
     r = await call(handleCoursePacks, "/api/course-packs/8", {}, ADM);
     assert.equal(r.status, 200); assert.ok(r.body.packs.every((p) => p.newQuestions === 0 && p.newFrqs === 0));
-    assert.equal(one("SELECT COUNT(*) FROM lesson_questions"), 660);
-    assert.equal(one("SELECT COUNT(*) FROM lesson_questions WHERE stem LIKE '**%alculator** · %'"), 660);
-    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='mcq'"), 440);
-    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='frq'"), 44);
+    assert.equal(one("SELECT COUNT(*) FROM lesson_questions"), 870);
+    assert.equal(one("SELECT COUNT(*) FROM lesson_questions WHERE stem LIKE '**%alculator** · %'"), 870);
+    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='mcq'"), 580);
+    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='frq'"), 58);
   }
   const text = one("SELECT content FROM lessons WHERE id=100");
   assert.ok(text.startsWith("My own text\n\n## AP exam focus")); assert.equal(text.split("## AP exam focus").length, 2);

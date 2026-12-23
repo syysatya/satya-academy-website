@@ -49,3 +49,16 @@ def build23(d):
         f, a = axes(*box, 4.4, 4.4 if n == "rose" else 3.4); a.set_aspect("equal"); a.plot(fn(t) * np.cos(t), fn(t) * np.sin(t), color=NAVY, lw=2.2); save(f, d / f"u3-{n}.svg")
     f, a = plt.subplots(figsize=(5.4, 3.4)); a.plot(t, 1 + 2 * np.cos(t), color=NAVY, lw=2.2); a.axhline(0, color="#333", lw=1); a.set_xlim(0, 2 * np.pi + .1); a.set_ylim(-2, 4)
     a.set_xticks([k * np.pi / 3 for k in range(7)]); a.set_xticklabels(["0", r"$\frac{\pi}{3}$", r"$\frac{2\pi}{3}$", r"$\pi$", r"$\frac{4\pi}{3}$", r"$\frac{5\pi}{3}$", r"$2\pi$"], fontsize=13); a.grid(color="#d5dbe6", lw=.7); a.set_xlabel(r"$\theta$"); a.set_ylabel("$r$"); save(f, d / "u3-rcurve.svg")
+
+def build4(d):
+    def arrow(a, p, q, c=NAVY, w=2.2): a.annotate("", xy=q, xytext=p, arrowprops=dict(arrowstyle="-|>,head_width=.28,head_length=.6", color=c, lw=w, shrinkA=0, shrinkB=0))
+    f, a = axes(-5, 6, -4, 4); t = np.linspace(-3, 3, 200); a.plot(t**2 - 4, t, color=NAVY, lw=2.2); a.plot([5, 5], [-3, 3], "o", color=NAVY, ms=5)
+    for u in (-2.5, -1, 1, 2.4): arrow(a, (u**2 - 4, u), ((u + .12)**2 - 4, u + .12))
+    a.text(4.2, -3.7, "$t=-3$", fontsize=11); a.text(4.4, 3.3, "$t=3$", fontsize=11); save(f, d / "u4-param.svg")
+    t = np.linspace(0, 2 * np.pi, 400)
+    f, a = axes(-3, 5, -4, 2); a.set_aspect("equal"); a.plot(1 + 3 * np.cos(t), -1 + 2 * np.sin(t), color=NAVY, lw=2.2); a.plot([1], [-1], "o", color=RED, ms=5); save(f, d / "u4-ellipse.svg")
+    f, a = axes(-6, 6, -7, 7, 4.6, 4.8)
+    for s in (1, -1): y = np.linspace(-7, 7, 300); a.plot(s * 2 * np.sqrt(1 + y**2 / 9), y, color=NAVY, lw=2.2); a.plot([-14 / 3, 14 / 3], [-7 * s, 7 * s], color=RED, ls="--", lw=1.3)
+    a.plot([-2, 2], [0, 0], "o", color=NAVY, ms=5); save(f, d / "u4-hyperbola.svg")
+    f, a = axes(0, 6, 0, 5, 4.2, 3.6); arrow(a, (0, 0), (4, 1)); arrow(a, (0, 0), (1, 3), RED); a.text(3, 1.1, r"$\vec{u}$", color=NAVY, fontsize=14); a.text(.3, 2.2, r"$\vec{v}$", color=RED, fontsize=14); save(f, d / "u4-vectors.svg")
+    f, a = axes(0, 4, 0, 2, 4.6, 2.8); a.set_aspect("equal"); a.fill([0, 2, 3, 1], [0, 0, 1, 1], color=NAVY, alpha=.25); a.plot([0, 2, 3, 1, 0], [0, 0, 1, 1, 0], color=NAVY, lw=2); a.plot([0, 1, 1, 0, 0], [0, 0, 1, 1, 0], color=RED, ls="--", lw=1.8); save(f, d / "u4-transform.svg")

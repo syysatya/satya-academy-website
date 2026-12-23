@@ -180,7 +180,7 @@ function frqForm(el, q, again) {
   if (q.last && !again) return frqResult(el, q, q.last);
   const old = q.last ? String(q.last.answer).split(/Part [ABC]:\n/).slice(1).map((s) => s.trim().replace(/^\(no answer\)$/, "")) : [];
   el.innerHTML = `${frqHead(q)}<form>${PARTS.map((p, i) => `<label for="f${q.id}${p}">Your answer to Part ${p}</label><textarea id="f${q.id}${p}" maxlength="1900">${esc(old[i] || "")}</textarea>`).join("")}
-    <p class="hint">Show your working and reasons. Type maths simply, for example x^2, sqrt(x), (x+1)/(x-2), x -> inf.</p>
+    <p class="hint">Show your working and reasons. Type maths simply, for example x^2, sqrt(x), (x+1)/(x-2), x -> inf. Type a matrix by rows: [[1, 2], [3, 4]].</p>
     <div class="actions"><button class="btn" type="submit">Mark my answer</button></div><p class="hint">Marked by AI against ${q.maxPoints} marking points. It can make mistakes, so ask your teacher if a mark looks wrong. It does not change your quiz score.</p></form>`;
   draw(el);
   el.querySelector("form").addEventListener("submit", async (e) => {

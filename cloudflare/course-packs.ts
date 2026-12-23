@@ -7,12 +7,13 @@ import { currentUser, fail, json } from "./platform";
 import apPrecalc1 from "../content/ap-precalculus/packs/unit-1.json" with { type: "json" };
 import apPrecalc2 from "../content/ap-precalculus/packs/unit-2.json" with { type: "json" };
 import apPrecalc3 from "../content/ap-precalculus/packs/unit-3.json" with { type: "json" };
+import apPrecalc4 from "../content/ap-precalculus/packs/unit-4.json" with { type: "json" };
 
 interface PackQ { difficulty: string; calculator: number; stem: string; choices: string[]; correctIndex: number; explanation: string }
 interface PackF { kind: string; calculator: number; difficulty: string; stem: string; rubric: { points: number; criterion: string }[]; solution: string }
 interface Topic { lesson: string; focus: string; existing: { stem: string; difficulty: string; calculator: number }[]; questions: PackQ[]; frqs: PackF[] }
 export interface Pack { course: string; name: string; topics: Topic[] }
-const PACKS: Pack[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack];
+const PACKS: Pack[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack];
 const FRQ_MINUTES = 17;
 
 // "**Medium · Calculator** · " in front of a lesson question, like the Low/Medium/High labels of the Class 10 course.
