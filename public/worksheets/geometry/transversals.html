@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Parallel lines and transversals worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 2 · Lesson 1</b>
+<h1>Parallel lines and transversals</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Transversal t crosses lines ℓ and m and forms eight angles.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,tx,at,ln,scene,trans}=Sheet;
+const pick=(ans,p,hint,sol,x={})=>({type:'pick',ans,p,tip:'Tap a number to select it, and tap again to clear it.',draw:(v,lock)=>trans({t:68,a1:4,a2:-6,on:v,tap:1,lock}).fig,hint,sol,...x});
+const KD=['Corresponding','Alternate interior','Alternate exterior','Same-side interior'];
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const grid=()=>{const s=[130,60],q=[290,60],l=[105,170],r=[318,170];return svg(420,235,ln(20,60,400,60,'<>')+ln(20,170,400,170,'<>')+ln(...[s[0]+11,12],...[l[0]-11,218],'<>')+ln(...[q[0]-12,12],...[r[0]+12,218],'<>')+tx(388,50,'a')+tx(388,160,'b')+tx(158,26,'s')+tx(260,26,'t')+tx(148,50,'1')+tx(128,160,'2')+tx(306,50,'3')+tx(298,160,'4'),'Lines a and b crossed by lines s and t, with four numbered angles')};
+const PARTS=[
+{id:'space',t:'Parallel, skew, and intersecting',s:'Parallel',lead:'<b>Parallel lines</b> lie in the same plane and never meet. <b>Skew lines</b> never meet either, but they are not in the same plane. <b>Parallel planes</b> never meet.',q:[
+ {id:'a1',type:'tap',box:1,edge:1,n:3,p:'Tap all three edges that are parallel to {s:JK}.',ok:v=>v.length==3&&['LM','PQ','RS'].every(x=>v.includes(x)),hint:'Look for edges that point the same way as {s:JK}. Turn the box to check the back and the bottom.',sol:'{s:ML}, {s:PQ}, and {s:SR} all point the same way as {s:JK}.'},
+ {id:'a2',type:'one',col:1,p:'Use the same box. Which plane is parallel to plane <i>JKL</i>?',opts:['Plane JMS','Plane KLR','Plane PQR','Plane LMS'],ans:2,hint:'Plane <i>JKL</i> is the top of the box.',sol:'The bottom, plane <i>PQR</i>, never meets the top. Each of the other planes shares an edge with it.'},
+ {id:'a3',type:'rows',wide:1,p:'Use the box. How are the two edges related?',rows:txt([['{s:JK} and {s:SR}',0],['{s:JK} and {s:LR}',2],['{s:JK} and {s:KQ}',1],['{s:KL} and {s:PQ}',2]],['Parallel','Intersecting','Skew']),hint:'Do they share a point? If not, do they point the same way?',sol:'{s:JK} and {s:SR} point the same way: parallel. {s:JK} and {s:KQ} meet at <i>K</i>. The other two pairs never meet and point different ways: skew.'}]},
+{id:'regions',t:'Transversals',s:'Transversals',lead:'A <b>transversal</b> is a line that crosses two or more lines at different points. Angles <b>between</b> the two lines are <b>interior</b> angles. Angles <b>outside</b> them are <b>exterior</b> angles.',q:[
+ {id:'b1',...pick(['3','4','5','6'],'Tap all four interior angles.','Interior angles are between line ℓ and line <i>m</i>.','∠3, ∠4, ∠5, and ∠6 are between the two lines.')},
+ {id:'b2',...pick(['1','3','5','7'],'Tap every angle on the left side of transversal <i>t</i>.','Follow line <i>t</i> from top to bottom and look to its left.','∠1, ∠3, ∠5, and ∠7 are to the left of <i>t</i>.')}]},
+{id:'pairs',t:'Naming angle pairs',s:'Angle pairs',lead:'<b>Corresponding</b>: same position at each crossing. <b>Alternate interior</b>: between the lines, on opposite sides of <i>t</i>. <b>Alternate exterior</b>: outside the lines, on opposite sides. <b>Same-side interior</b>: between the lines, on the same side.',q:[
+ {id:'c1',...pick(['6'],'Tap the angle that corresponds to ∠2.','∠2 is above its line and to the right of <i>t</i>. Find the same position at the other crossing.','∠6 is also above its line and to the right of <i>t</i>.')},
+ {id:'c2',...pick(['6'],'Tap the alternate interior angle that pairs with ∠3.','Stay between the lines, but cross to the other side of <i>t</i>.','∠3 is interior on the left, so its partner is interior on the right at the other line: ∠6.')},
+ {id:'c3',...pick(['8'],'Tap the alternate exterior angle that pairs with ∠1.','Stay outside the lines, but cross to the other side of <i>t</i>.','∠1 is exterior on the left, so its partner is exterior on the right at the other line: ∠8.')},
+ {id:'c4',...pick(['6'],'Tap the same-side interior angle that pairs with ∠4.','Stay between the lines and on the same side of <i>t</i>.','∠4 and ∠6 are both interior and both to the right of <i>t</i>.')},
+ {id:'c5',type:'rows',wide:1,stack:1,fig:trans({t:68,a1:4,a2:-6}).fig,p:'Name each pair.',rows:txt([['∠1 and ∠5',0],['∠4 and ∠5',1],['∠3 and ∠5',3],['∠2 and ∠7',2]],KD),hint:'First ask if the angles are interior or exterior. Then ask if they are on the same side of <i>t</i>.',sol:'∠1 and ∠5 have the same position: corresponding. ∠4 and ∠5: alternate interior. ∠3 and ∠5: same-side interior. ∠2 and ∠7: alternate exterior.'}]},
+{id:'more',t:'More than one transversal',s:'More lines',lead:'When several lines cross, first find the line that <b>both</b> angles touch. That line is the transversal for the pair.',q:[
+ {id:'d1',type:'rows',wide:1,fig:grid(),p:'Which line is the transversal for each pair?',rows:txt([['∠1 and ∠2',2],['∠1 and ∠3',0],['∠2 and ∠4',1]],['a','b','s','t']),hint:'Which one line do both angles have as a side?',sol:'∠1 and ∠2 both touch line <i>s</i>. ∠1 and ∠3 both touch line <i>a</i>. ∠2 and ∠4 both touch line <i>b</i>.'},
+ {id:'d2',type:'rows',wide:1,stack:1,p:'Use the same figure. Name each pair.',rows:txt([['∠1 and ∠2, with transversal s',0],['∠1 and ∠3, with transversal a',0],['∠2 and ∠4, with transversal b',3]],KD),hint:'For ∠2 and ∠4, imagine that line <i>b</i> is the transversal and that <i>s</i> and <i>t</i> are the two lines.',sol:'The first two pairs are in the same position at each crossing: corresponding. ∠2 and ∠4 are between <i>s</i> and <i>t</i>, both above line <i>b</i>: same-side interior.'}]}];
+Sheet.run({key:'satya-geo-ch7-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=trans({t:68,a1:4,a2:-6}).fig}});
+}
+</script></body></html>

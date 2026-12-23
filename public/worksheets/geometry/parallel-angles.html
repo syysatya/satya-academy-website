@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Angle pairs and parallel lines worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 2 · Lesson 2</b>
+<h1>Angle pairs and parallel lines</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">The small arrows show that ℓ and m are parallel.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,tx,at,ln,lab,arc,pt,slide,trans,track,rnd}=Sheet;
+const F=o=>trans({par:1,...o}).fig,none={1:'',2:'',3:'',4:'',5:'',6:'',7:'',8:''},only=(t,L)=>F({t,L:{...none,...L}});
+const txt=(r,opts)=>r.map(([t,a],i)=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const RS=['Corresponding Angles Postulate','Alternate Interior Angles Theorem','Alternate Exterior Angles Theorem','Same-Side Interior Angles Theorem'];
+const apex=()=>{const p=[200,60],l=at(200,60,230,130/Math.sin(50*Math.PI/180)),r=at(200,60,300,130/Math.sin(60*Math.PI/180));return svg(400,240,ln(30,60,370,60,'<>')+ln(30,190,370,190,'<>')+ln(...p,...at(...p,230,205),'>')+ln(...p,...at(...p,300,185),'>')+[60,190].map(y=>`<path d="M340 ${y-7}l9 7-9 7" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`).join('')+pt(...p)+lab(...p,205,46,'50°')+lab(...p,265,44,'x')+lab(...p,330,46,'60°')+lab(...l,25,34,'y')+lab(...r,150,34,'z'),'Two parallel lines and a triangle between them')};
+const PARTS=[
+{id:'relations',t:'What parallel lines tell you',s:'Relations',lead:'If a transversal crosses <b>parallel</b> lines, then corresponding, alternate interior, and alternate exterior angles are <b>congruent</b>. Same-side interior angles are <b>supplementary</b>.',demo:'<h3>Try it: drag to tilt the transversal. Which angles stay equal?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'a1',type:'rows',wide:1,p:'Lines ℓ and <i>m</i> are parallel. How is each pair related?',rows:txt([['Corresponding angles',0],['Alternate interior angles',0],['Same-side interior angles',1],['Alternate exterior angles',0]],['Congruent','Supplementary']),hint:'Only one of these pairs adds up to 180°.',sol:'Same-side interior angles are supplementary. The other three pairs are congruent.'},
+ {id:'a2',type:'num',p:'ℓ ∥ <i>m</i> and m∠2 = 68°. Find each measure.',fig:F({t:68}),f:[['m∠6 =',68],['m∠5 =',112],['m∠7 =',68]],hint:'∠2 and ∠6 are corresponding. Then use a linear pair and vertical angles.',sol:'m∠6 = <b>68°</b> (corresponding). ∠5 and ∠6 are a linear pair, so m∠5 = <b>112°</b>. ∠7 and ∠6 are vertical, so m∠7 = <b>68°</b>.'},
+ {id:'a3',type:'pick',ans:['4','5','8'],p:'ℓ ∥ <i>m</i> and m∠1 = 115°. Tap every other angle that measures 115°.',tip:'Tap a number to select it, and tap again to clear it.',draw:(v,lock)=>F({t:65,on:v,tap:1,lock}),hint:'Start with the vertical angle to ∠1. Then look at the same positions at line <i>m</i>.',sol:'∠4 is vertical to ∠1, ∠5 corresponds to ∠1, and ∠8 is its alternate exterior angle.'},
+ {id:'a4',type:'rows',wide:1,stack:1,fig:F({t:65}),p:'ℓ ∥ <i>m</i>. Which postulate or theorem gives each fact?',rows:txt([['∠3 ≅ ∠6',1],['∠1 ≅ ∠5',0],['∠1 ≅ ∠8',2],['m∠4 + m∠6 = 180°',3]],RS),hint:'Name the angle pair first. The reason has the same name.',sol:'∠3 and ∠6 are alternate interior, ∠1 and ∠5 are corresponding, ∠1 and ∠8 are alternate exterior, and ∠4 and ∠6 are same-side interior.'}]},
+{id:'solve',t:'Solving for x',s:'Solve for x',lead:'Name the angle pair, decide if the angles are <b>equal</b> or <b>add up to 180</b>, and then write the equation.',q:[
+ {id:'b1',type:'num',p:'ℓ ∥ <i>m</i>. Find <i>x</i>, then the measure of each marked angle.',fig:only(68,{3:'(7x − 9)°',6:'(4x + 24)°'}),f:[['<i>x</i> =',11],['Each angle =',68]],hint:'These are alternate interior angles, so they are congruent.',sol:'7x − 9 = 4x + 24 → 3x = 33 → <b>x = 11</b>. Each angle measures 7(11) − 9 = <b>68°</b>. Check: 4(11) + 24 = 68.'},
+ {id:'b2',type:'num',p:'ℓ ∥ <i>m</i>. Find <i>x</i>, then the larger marked angle.',fig:only(68,{4:'(5x + 12)°',6:'(3x + 8)°'}),f:[['<i>x</i> =',20],['Larger =',112]],hint:'These are same-side interior angles. What do they add up to?',sol:'(5x + 12) + (3x + 8) = 180 → 8x + 20 = 180 → <b>x = 20</b>. The angles are <b>112°</b> and 68°.'},
+ {id:'b3',type:'num',p:'ℓ ∥ <i>m</i>. Find <i>x</i>, then the measure of each marked angle.',fig:only(94,{2:'(9x + 4)°',6:'(6x + 34)°'}),f:[['<i>x</i> =',10],['Each angle =',94]],hint:'These angles are in the same position at each crossing.',sol:'Corresponding angles are congruent: 9x + 4 = 6x + 34 → 3x = 30 → <b>x = 10</b>. Each angle measures <b>94°</b>.'},
+ {id:'b4',type:'num',p:'ℓ ∥ <i>m</i>. Find <i>x</i> and <i>y</i>.',fig:only(71,{2:'(3x + 5)°',4:'(4y + 1)°',6:'71°'}),f:[['<i>x</i> =',22],['<i>y</i> =',27]],hint:'Compare each expression with the 71° angle. One pair is equal, and the other adds up to 180.',sol:'Corresponding: 3x + 5 = 71 → <b>x = 22</b>. Same-side interior: (4y + 1) + 71 = 180 → 4y = 108 → <b>y = 27</b>.'},
+ {id:'b5',type:'num',wide:1,p:'The two horizontal lines are parallel. Find <i>x</i>, <i>y</i>, and <i>z</i>.',fig:apex(),f:[['<i>x</i> =',70],['<i>y</i> =',50],['<i>z</i> =',60]],hint:'The three angles at the top form a straight angle. For <i>y</i> and <i>z</i>, look for alternate interior angles.',sol:'50 + x + 60 = 180, so <b>x = 70</b>. By the Alternate Interior Angles Theorem, <b>y = 50</b> and <b>z = 60</b>. The triangle’s angles add up to 180°.'}],
+ more(){const x=rnd(5,14),c=rnd(2,5),a=c+rnd(1,4),b=rnd(2,20),d=(a-c)*x+b;return{x,html:`<p>Two parallel lines are cut by a transversal. Two alternate interior angles measure (${c}x + ${d})° and (${a}x + ${b})°. Find <i>x</i>.</p>`,ok:`${c}x + ${d} = ${a}x + ${b}, so x = ${x}.`,hint:`Set them equal: ${c}x + ${d} = ${a}x + ${b}.`}}},
+{id:'prove',t:'Proving the theorems',s:'Prove',lead:'The Corresponding Angles <b>Postulate</b> is accepted without proof. The other three are <b>theorems</b>: you can prove them from the postulate.',q:[
+ {id:'c1',type:'rows',wide:1,stack:1,fig:F({t:65}),p:'Given: ℓ ∥ <i>m</i>. Prove: ∠3 ≅ ∠6. Choose each reason.',rows:[['1. ℓ ∥ m',1],['2. ∠2 ≅ ∠6',2],['3. ∠3 ≅ ∠2',0],['4. ∠3 ≅ ∠6',3]].map(([t,a])=>({fig:`<p>${t}</p>`,opts:['Vertical angles are congruent','Given','Corresponding Angles Postulate','Transitive Property'],ans:a})),hint:'Line 2 compares the two crossings. Line 3 stays at one crossing.',sol:'Given, then the Corresponding Angles Postulate, then vertical angles, then link through ∠2 with the Transitive Property.'},
+ {id:'c2',type:'one',wide:1,col:1,p:'A transversal crosses two lines, and m∠3 = 70°. You are <u>not</u> told that the lines are parallel. What do you know about its alternate interior angle, ∠6?',opts:['It measures 70°','It measures 110°','Its measure can’t be found from this','It is a right angle'],ans:2,hint:'What does the theorem need before you can use it?',sol:'The Alternate Interior Angles Theorem works only for parallel lines. Without that fact, ∠6 could have any measure.'}]}];
+Sheet.run({key:'satya-geo-ch8-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=F({t:65});
+ let v=65;slide($('#demo'),{min:44,max:136,h:285,label:'Angle of the transversal',get:()=>v,set:x=>v=x,draw:(d,X)=>{const o=trans({t:d,par:1}),L={};for(let n=1;n<9;n++)L[n]=o.deg(n)+'°';$('#deq').textContent=d==90?'Every angle is 90°':`Four angles of ${d}° and four of ${180-d}°`;return`<g transform="translate(20 0)">${trans({t:d,par:1,L}).s}</g>`+track(d,X,45,135,262)}})}});
+}
+</script></body></html>
