@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Areas of other polygons worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 9 · Lesson 2</b>
+<h1>Areas of other polygons</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">A regular polygon is made of congruent triangles.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,lab,tri,triType,poly,quadType,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,frac:F,line,rtri,fit,circ,ringBox,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const pl=(s,l)=>svg(440,340,plane(s),l),P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),fr=(a,b)=>{if(!b)return'undefined';const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b==1?neg(a):(a<0?'−':'')+Math.abs(a)+'/'+b},sl=(p,q)=>fr(q[1]-p[1],q[0]-p[0]);
+const d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2,root=n=>Number.isInteger(Math.sqrt(n))?Math.sqrt(n)+'':'√'+n;
+const TF=(P,o,l,w=350,h=215)=>svg(w,h,tri(P,o),l);
+const PI=Math.PI,CF=(o,l,w=400,h=275)=>svg(w,h,circ(o),l),ring=o=>circ({x:220,y:145,r:110,...o}),between=(a,b)=>{const d=((b-a)%360+360)%360;return Math.min(d,360-d)};
+const dash=(a,b,c='var(--blue)')=>ln(...a,...b,'','stroke-dasharray="6 5"').replace('var(--blue)',c),nm=(p,t,x=0,y=0)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--pt)"/><text x="${p[0]+x}" y="${p[1]+y}" text-anchor="middle">${t}</text>`;
+const S=d=>Math.sin(d*PI/180),R1=.06,rect=(x,y,w,h,f='var(--face)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="var(--blue)" stroke-width="2.5"/>`;
+// parallelogram with base b, height h, slant s (drawing units k), dashed height from the top left corner
+const par=(b,h,s,L={},k=12,x=50,y=185)=>poly([[x,y],[x+b*k,y],[x+(b+s)*k,y-h*k],[x+s*k,y-h*k]],{sides:[L.b||'','','',L.s||'']})+(s?dash([x+s*k,y-h*k],[x+s*k,y],'var(--pt)')+sq(x+s*k,y,s>0&&s<b?90:0):'')+(L.h?tx(x+s*k+14,y-h*k/2+6,L.h):'');
+const reg=(n,x,y,r)=>Array.from({length:n},(_,i)=>at(x,y,270-180/n+i*360/n,r)),apo=(n,x,y,r,t)=>{const a=r*Math.cos(PI/n);return dash([x,y],[x,y+a],'var(--pt)')+sq(x,y+a,0)+`<circle cx="${x}" cy="${y}" r="4" fill="var(--pt)"/>`+(t?tx(x-8-String(t).length*4,y+a/2+6,t):'')};
+const trap=(a,b,h,o,L,k=11,x=50,y=185)=>poly([[x,y],[x+b*k,y],[x+(o+a)*k,y-h*k],[x+o*k,y-h*k]],{sides:[L[1],'',L[0],L[3]||'']})+dash([x+o*k,y-h*k],[x+o*k,y],'var(--pt)')+sq(x+o*k,y,0)+(L[2]?tx(x+o*k+13,y-h*k/2+6,L[2]):'');
+const kite=(l,r,u,d,L,k=9,x=40,y=110)=>{const E=[x+l*k,y],P=[[x,y],[E[0],y-u*k],[x+(l+r)*k,y],[E[0],y+d*k]];return poly(P,{diag:[[0,2],[1,3]],sides:L.s||[]})+sq(...E,0)+(L.t||[]).map(([a,b,t])=>tx(x+a*k,y+b*k,t)).join('')};
+const PARTS=[
+{id:'trap',t:'Area of a trapezoid',s:'Trapezoids',lead:'<b>A = ½<i>h</i>(<i>b</i>₁ + <i>b</i>₂)</b>. The bases <i>b</i>₁ and <i>b</i>₂ are the parallel sides. The height <i>h</i> is the perpendicular distance between them.',q:[
+ {id:'a1',type:'num',p:'Find the area.',fig:svg(340,215,trap(14,22,9,3,['14','22','9']),'Trapezoid with bases 14 and 22 and height 9'),f:[['A =',162]],hint:'½ × 9 × (14 + 22)',sol:'½ × 9 × 36 = <b>162</b>'},
+ {id:'a2',type:'num',p:'The trapezoid is isosceles. Find the height, then the area.',fig:svg(340,215,trap(10,22,8,6,['10','22','','10']),'Isosceles trapezoid with bases 10 and 22 and legs 10'),f:[['<i>h</i> =',8],['A =',128]],hint:'The bottom base is 12 longer: 6 on each side. Then 6² + <i>h</i>² = 10².',sol:'<i>h</i> = √64 = <b>8</b>, and ½ × 8 × 32 = <b>128</b>'},
+ {id:'a3',type:'num',p:'A trapezoid has an area of 96, a height of 8, and one base of 9. Find the other base.',f:[['Base =',15]],hint:'½ × 8 × (9 + <i>b</i>) = 96',sol:'4(9 + <i>b</i>) = 96 → 9 + <i>b</i> = 24 → <b><i>b</i> = 15</b>'}],
+ more(){const h=rnd(2,8)*2,a=rnd(3,12),b=a+rnd(2,10),x=h/2*(a+b);return{x,html:`<p>A trapezoid has bases of ${a} and ${b} and a height of ${h}. Its area is <i>x</i>. Find <i>x</i>.</p>`,ok:`½ × ${h} × ${a+b} = ${x}.`,hint:`½ × ${h} × (${a} + ${b})`}}},
+{id:'kite',t:'Rhombuses and kites',s:'Rhombuses and kites',lead:'The diagonals are perpendicular, so <b>A = ½<i>d</i>₁<i>d</i>₂</b>. Use the <b>whole</b> diagonals.',q:[
+ {id:'b1',type:'num',p:'Find the area of the rhombus.',fig:svg(320,220,kite(12,12,5,5,{t:[[6,-.7,'12'],[13.3,-2.2,'5']]},10),'Rhombus with half diagonals 12 and 5'),f:[['A =',120]],hint:'The whole diagonals are 24 and 10.',sol:'½ × 24 × 10 = <b>120</b>'},
+ {id:'b2',type:'num',p:'Find the area of the kite.',fig:svg(320,240,kite(6,15,8,8,{t:[[3,-.7,'6'],[12,-.7,'15'],[7.3,4.4,'8']]},11,40,115),'Kite with diagonal parts 6, 15, 8 and 8'),f:[['A =',168]],hint:'The diagonals are 6 + 15 and 8 + 8.',sol:'½ × 21 × 16 = <b>168</b>'},
+ {id:'b3',type:'num',p:'Each side of a rhombus is 13, and one diagonal is 10. Find the other diagonal, then the area.',f:[['Diagonal =',24],['A =',120]],hint:'Half of the diagonal is 5. Use 5² + <i>x</i>² = 13². Then double <i>x</i>.',sol:'<i>x</i> = 12, so the diagonal is <b>24</b>. ½ × 10 × 24 = <b>120</b>'}]},
+{id:'regular',t:'Regular polygons',s:'Regular polygons',lead:'The <b>apothem</b> <i>a</i> is the perpendicular distance from the center to a side. With perimeter P: <b>A = ½<i>a</i>P</b>. If you do not know the apothem, use a right triangle: half a side, the apothem, and half the central angle.',demo:'<h3>Try it: add more sides. The corners stay 10 from the center.</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'c1',type:'num',p:'A regular pentagon has sides of 10 and an apothem of 6.9. Find its area.',fig:svg(260,210,poly(reg(5,130,108,85))+apo(5,130,108,85,'6.9')+tx(130,199,'10'),'Regular pentagon with apothem 6.9 and side 10'),f:[['A =',172.5]],hint:'P = 5 × 10',sol:'½ × 6.9 × 50 = <b>172.5</b>'},
+ {id:'c2',type:'num',p:'A regular hexagon has sides of 8. Its area is a number times √3. Find that number.',fig:svg(260,205,poly(reg(6,130,100,85))+apo(6,130,100,85)+dash([130,100],reg(6,130,100,85)[0])+tx(130,194,'8')+tx(114,162,'30°'),'Regular hexagon with side 8'),f:[['Number =',96]],hint:'Half a side is 4. In a 30°-60°-90° triangle, the apothem is 4√3.',sol:'½ × 4√3 × 48 = <b>96√3</b>, about 166.3'},
+ {id:'c3',type:'num',p:'A regular octagon has sides of 6. Find its apothem and its area. Round both to the nearest tenth.',f:[['<i>a</i> =',3/Math.tan(PI/8),R1],['A =',72/Math.tan(PI/8),1.05]],hint:'The central angle is 45°, so half is 22.5°. tan 22.5° = '+F(3,'a'),sol:'<i>a</i> = 3 ÷ tan 22.5° ≈ <b>7.2</b>. ½<i>a</i>(48) ≈ <b>173.8</b>, or 172.8 if you use the rounded apothem.'},
+ {id:'c4',type:'one',p:'What is the central angle of a regular polygon with 9 sides?',opts:['20°','36°','40°','140°'],ans:2,hint:'360° ÷ 9',sol:'360° ÷ 9 = <b>40°</b>'}]}];
+Sheet.run({key:'satya-geo-ch46-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=svg(300,225,poly(reg(6,150,112,98))+apo(6,150,112,98,'a')+[0,1,2,3,4,5].map(i=>dash([150,112],reg(6,150,112,98)[i])).join(''),'Regular hexagon cut into six triangles, with its apothem');let v=6;
+ slide($('#demo'),{min:2,max:13,h:275,label:'Number of sides',get:()=>v,set:x=>v=x,draw:(n,X)=>{const a=10*Math.cos(PI/n),s=20*Math.sin(PI/n);$('#deq').textContent=`${n} sides: ½ × ${a.toFixed(1)} × ${(n*s).toFixed(1)} ≈ ${(a*n*s/2).toFixed(0)}. A circle with radius 10: 314`;return`<circle cx="220" cy="115" r="100" fill="none" stroke="var(--rule)" stroke-width="2"/>`+poly(reg(n,220,115,100))+apo(n,220,115,100)+track(n,X,3,12,250)}})}});
+}
+</script></body></html>
