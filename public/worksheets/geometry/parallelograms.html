@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Parallelograms worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 4 · Lesson 1</b>
+<h1>Parallelograms</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Drag a corner. The shape stays a parallelogram.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,poly,polyAngles,quadType,parFix,triBox,pt,rnd}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const P=[[45,150],[215,150],[265,40],[95,40]],f=(o,Q=P,x='')=>svg(310,190,poly(Q,{names:'ABCD',...o})+x,'Quadrilateral ABCD'),S=[[30,115],[150,115],[190,35],[70,35]],s=(o,Q=S)=>svg(220,140,poly(Q,o),'Quadrilateral with marks'),E=pt(155,95,'E',0,26);
+const half=[[[30,115],[110,75]],[[110,75],[190,35]],[[150,115],[110,75]],[[110,75],[70,35]]].map(([a,b],i)=>Sheet.tk(...a,...b,i<2?1:2)).join('');
+const PARTS=[
+{id:'properties',t:'Properties of parallelograms',s:'Properties',lead:'A <b>parallelogram</b> is a quadrilateral with both pairs of opposite sides parallel. Its opposite sides and opposite angles are <b>congruent</b>, its consecutive angles are <b>supplementary</b>, and its diagonals <b>bisect each other</b>.',demo:'<h3>Try it: drag a corner. Which angles stay equal?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'a1',wide:1,stack:1,type:'rows',p:'Is it true for every parallelogram?',rows:txt([['Opposite sides are congruent.',0],['Consecutive angles are congruent.',1],['The diagonals bisect each other.',0],['The diagonals are congruent.',1]],['True','False']),hint:'Picture a parallelogram that leans a lot. Are its diagonals the same length?',sol:'Opposite sides are congruent and the diagonals bisect each other. Consecutive angles are supplementary, not always congruent. The diagonals are congruent only in rectangles and squares.'},
+ {id:'a2',type:'num',p:'In parallelogram ABCD, m∠A = 66°. Find the other angles.',fig:f({angles:['66°']}),f:[['m∠B =',114],['m∠C =',66],['m∠D =',114]],hint:'∠B is next to ∠A, and ∠C is opposite ∠A.',sol:'m∠B = 180° − 66° = <b>114°</b>. Opposite angles are congruent, so m∠C = <b>66°</b> and m∠D = <b>114°</b>.'},
+ {id:'a3',type:'num',p:'In parallelogram ABCD, AB = 12 and BC = 7.5. Find CD and the perimeter.',fig:f({sides:['12','7.5']}),f:[['CD =',12],['Perimeter =',39]],hint:'Opposite sides are congruent.',sol:'CD = AB = <b>12</b> and AD = BC = 7.5. The perimeter is 2(12) + 2(7.5) = <b>39</b>.'}]},
+{id:'solve',t:'Solving for x',s:'Solve for x',lead:'Decide which parts are <b>equal</b> (opposite sides, opposite angles, halves of a diagonal) and which <b>add up to 180</b> (consecutive angles).',q:[
+ {id:'b1',type:'num',p:'ABCD is a parallelogram. BE = 4x − 1 and ED = 2x + 9. Find <i>x</i>, then BD.',fig:f({diag:[[0,2],[1,3]]},P,E),f:[['<i>x</i> =',5],['BD =',38]],hint:'The diagonals bisect each other, so BE = ED.',sol:'4x − 1 = 2x + 9 → 2x = 10 → <b>x = 5</b>. BE = ED = 19, so BD = <b>38</b>.'},
+ {id:'b2',type:'num',p:'ABCD is a parallelogram. m∠A = (5x − 2)° and m∠C = (8x − 41)°. Find <i>x</i>, then m∠A.',f:[['<i>x</i> =',13],['m∠A =',63]],hint:'∠A and ∠C are opposite angles.',sol:'5x − 2 = 8x − 41 → 39 = 3x → <b>x = 13</b>. m∠A = 5(13) − 2 = <b>63°</b>. Check: 8(13) − 41 = 63.'},
+ {id:'b3',type:'num',p:'ABCD is a parallelogram. m∠A = (3x + 10)° and m∠B = (2x + 20)°. Find <i>x</i>, then m∠A.',f:[['<i>x</i> =',30],['m∠A =',100]],hint:'∠A and ∠B are consecutive angles.',sol:'(3x + 10) + (2x + 20) = 180 → 5x + 30 = 180 → <b>x = 30</b>. m∠A = <b>100°</b> and m∠B = 80°.'},
+ {id:'b4',type:'num',p:'Find the values of <i>x</i> and <i>y</i> that make ABCD a parallelogram.',fig:f({sides:['3x − 2','2y + 5','19','17']}),f:[['<i>x</i> =',7],['<i>y</i> =',6]],hint:'Set each side equal to the side opposite it.',sol:'3x − 2 = 19 → <b>x = 7</b>. 2y + 5 = 17 → <b>y = 6</b>.'}],
+ more(){const x=rnd(3,12),c=rnd(2,4),a=c+rnd(1,4),b=rnd(1,12),d=(a-c)*x+b;return{x,html:`<p>In a parallelogram, two opposite sides measure ${a}x + ${b} and ${c}x + ${d}. Find <i>x</i>.</p>`,ok:`${a}x + ${b} = ${c}x + ${d}, so x = ${x}.`,hint:`Opposite sides are equal: ${a}x + ${b} = ${c}x + ${d}.`}}},
+{id:'prove',t:'Is it a parallelogram?',s:'Prove it',lead:'Any <b>one</b> of these is enough: both pairs of opposite sides congruent, both pairs of opposite angles congruent, diagonals that bisect each other, or <b>one</b> pair of sides that is both parallel <b>and</b> congruent.',q:[
+ {id:'c1',wide:1,type:'rows',p:'Do the marks prove that the figure is a parallelogram?',rows:[[s({ticks:[1,2,1,2]}),0],[s({par:[1,0,1,0],ticks:[0,1,0,1]},[[30,115],[190,115],[150,35],[70,35]]),1],[svg(220,140,poly(S,{diag:[[0,2],[1,3]]})+half,'Diagonals that bisect each other'),0],[s({par:[1,0,1,0],ticks:[1,0,1,0]}),0]].map(([fig,ans])=>({fig,opts:['Yes','No'],ans})),hint:'If only one pair of sides is parallel, that same pair must also be congruent.',sol:'First: both pairs of opposite sides are congruent, yes. Second: one pair is parallel and the <b>other</b> pair is congruent, so it can be a trapezoid: no. Third: the diagonals bisect each other, yes. Fourth: one pair is both parallel and congruent, yes.'},
+ {id:'c2',wide:1,type:'tri',move:[3],start:[[2,1],[8,1],[11,6],[4,4]],key:[3,5,6],ok:v=>['parallelogram','rhombus','rectangle','square'].includes(quadType(v)),draw:p=>poly(p,{names:'ABCD'}),p:'Drag <i>D</i> to make ABCD a parallelogram.',hint:'{s:DC} must be parallel to {s:AB} and the same length, 6 units.',sol:'{s:AB} is 6 units long, so <i>D</i> must be 6 units to the left of <i>C</i>. One pair of sides is then both parallel and congruent.'},
+ {id:'c3',wide:1,stack:1,type:'rows',fig:f({diag:[[0,2]]}),p:'Given: ABCD is a parallelogram. Prove: △ABC ≅ △CDA. Choose each reason.',rows:txt([['1. ABCD is a parallelogram',3],['2. {s:AB} ∥ {s:DC} and {s:BC} ∥ {s:AD}',0],['3. ∠BAC ≅ ∠DCA and ∠BCA ≅ ∠DAC',4],['4. {s:AC} ≅ {s:CA}',1],['5. △ABC ≅ △CDA',2]],['Definition of parallelogram','Reflexive Property','ASA','Given','Alternate Interior Angles Theorem']),hint:'{s:AC} is a transversal of both pairs of parallel sides.',sol:'Given, definition, alternate interior angles, the shared side, then ASA. By CPCTC, the opposite sides are congruent too.'}]}];
+const live=(el,eq)=>{let v=[[3,1],[10,1],[13,6],[6,6]];triBox(el,{get:()=>v,set:x=>v=x,fix:parFix,draw:p=>{const a=polyAngles(p);if(eq)$(eq).textContent=`Opposite angles: ${a[0]}° and ${a[0]}°, ${180-a[0]}° and ${180-a[0]}°`;return poly(p,{names:'ABCD',angles:[a[0],180-a[0],a[0],180-a[0]].map(x=>x+'°')})}})};
+Sheet.run({key:'satya-geo-ch16-v1',parts:PARTS,ready(){live($('#heroFig'));live($('#demo'),'#deq')}});
+}
+</script></body></html>

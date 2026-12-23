@@ -104,12 +104,29 @@ const triAngles=P=>{const a=[0,1,2].map(i=>dirs(P,i)[1]),r=a.map(Math.round);con
 // names of a triangle on the grid (whole-number points, so tests are exact)
 function triType(v){const q=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2,s=[q(v[0],v[1]),q(v[1],v[2]),q(v[2],v[0])].sort((a,b)=>a-b),flat=(v[1][0]-v[0][0])*(v[2][1]-v[0][1])==(v[2][0]-v[0][0])*(v[1][1]-v[0][1]);
  return{sq:s,flat,angle:s[0]+s[1]==s[2]?'right':s[0]+s[1]>s[2]?'acute':'obtuse',side:s[0]==s[2]?'equilateral':s[0]==s[1]||s[1]==s[2]?'isosceles':'scalene'}}
+// ---- polygons. o as for tri(), plus par = arrow marks per side and diag = pairs of corners to join
+function poly(P,o={}){const n=P.length,g=[0,1].map(k=>P.reduce((s,p)=>s+p[k],0)/n),N=o.names||[];
+ let s=`<path d="M${P.join('L')}Z" fill="var(--face)" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>`;(o.diag||[]).forEach(([a,b])=>s+=ln(...P[a],...P[b]));
+ P.forEach((a,i)=>{const b=P[(i+1)%n],c=P[(i+n-1)%n],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L];let q=[u[1],-u[0]];if((m[0]-g[0])*q[0]+(m[1]-g[1])*q[1]<0)q=q.map(v=>-v);
+  if(o.ticks?.[i])s+=tk(...a,...b,o.ticks[i]);
+  if(o.par?.[i]){const f=u[0]<-.01||(Math.abs(u[0])<=.01&&u[1]>0)?-1:1,w=u.map(v=>v*f);for(let k=0;k<o.par[i];k++){const x=m[0]+w[0]*(4+k*8+(o.ticks?.[i]?16:0)),y=m[1]+w[1]*(4+k*8+(o.ticks?.[i]?16:0));s+=`<path d="M${x-w[0]*9-w[1]*6} ${y-w[1]*9+w[0]*6}L${x} ${y}L${x-w[0]*9+w[1]*6} ${y-w[1]*9-w[0]*6}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`}}
+  if(o.sides?.[i]){const f=15+Math.abs(q[0])*String(o.sides[i]).length*3.6;s+=tx(m[0]+q[0]*f,m[1]+q[1]*f+6,o.sides[i])}
+  const deg=p=>(Math.atan2(a[1]-p[1],p[0]-a[0])*180/Math.PI+360)%360;let d=deg(b),w=(deg(c)-d+360)%360;if(w>180){d=deg(c);w=360-w}
+  if(o.sq?.includes(i))s+=sq(...a,d);else if(o.arcs?.[i])s+=arc(...a,d,d+w,18,o.arcs[i],'var(--ink)');
+  if(o.angles?.[i]){const t=String(o.angles[i]);s+=lab(...a,d+w/2,Math.min(74,22+t.length*3.2+(w<62?(62-w)*.75:0)),t)}
+  if(N[i]){const r=Math.hypot(a[0]-g[0],a[1]-g[1])||1;s+=`<text x="${a[0]+(a[0]-g[0])/r*17}" y="${a[1]+(a[1]-g[1])/r*17+6}" text-anchor="middle">${N[i]}</text>`}});return s}
+const polyAngles=P=>P.map((a,i)=>{const n=P.length,d=p=>Math.atan2(a[1]-p[1],p[0]-a[0])*180/Math.PI,w=(d(P[(i+n-1)%n])-d(P[(i+1)%n])+720)%360;return Math.round(w>180?360-w:w)});
+// best name of a quadrilateral on the grid (corners in order), or '' when it is crossed, flat or dented
+function quadType(v){const e=v.map((p,i)=>[v[(i+1)%4][0]-p[0],v[(i+1)%4][1]-p[1]]),x=(a,b)=>a[0]*b[1]-a[1]*b[0],t=e.map((a,i)=>Math.sign(x(a,e[(i+1)%4])));if(t[0]==0||t.some(z=>z!=t[0]))return'';
+ const l=e.map(a=>a[0]**2+a[1]**2),p1=x(e[0],e[2])==0,p2=x(e[1],e[3])==0,r=e[0][0]*e[1][0]+e[0][1]*e[1][1]==0;
+ if(p1&&p2)return l[0]==l[1]?(r?'square':'rhombus'):r?'rectangle':'parallelogram';if(p1||p2)return(p1?l[1]==l[3]:l[0]==l[2])?'isosceles trapezoid':'trapezoid';return(l[0]==l[1]&&l[2]==l[3])||(l[1]==l[2]&&l[3]==l[0])?'kite':'quadrilateral'}
+const parFix=(v,i)=>{const w=v.map(p=>[...p]);if(i==2){const d=[w[2][0]-w[1][0],w[2][1]-w[1][1]];w[3]=[w[0][0]+d[0],w[0][1]+d[1]]}else w[2]=[w[1][0]+w[3][0]-w[0][0],w[1][1]+w[3][1]-w[0][1]];return w}; // keeps ABCD a parallelogram
 const G=p=>[28+p[0]*24,226-p[1]*24];
 function triBox(el,o){ // a triangle on a 16 by 8 grid; corners in o.move can be dragged or moved with the arrow keys. o.draw(px points, grid points) draws it
  el.innerHTML='<svg viewBox="0 0 440 250" role="group" aria-label="Triangle on a grid" style="touch-action:pan-y"></svg>';const s=el.firstChild;let on=-1;
  const d=()=>{const v=o.get(),P=v.map(G);let h='';for(let x=0;x<17;x++)for(let y=0;y<9;y++)h+=`<circle cx="${28+x*24}" cy="${226-y*24}" r="1.4" fill="var(--rule)"/>`;h+=o.draw(P,v);
-  (o.move||[0,1,2]).forEach(i=>h+=`<circle cx="${P[i][0]}" cy="${P[i][1]}" r="9" fill="var(--pt)"/><circle data-k="${i}" tabindex="0" role="button" aria-label="Corner ${'ABC'[i]} at ${v[i]}. Use the arrow keys" cx="${P[i][0]}" cy="${P[i][1]}" r="22" fill="transparent" style="cursor:grab;touch-action:none"/>`);s.innerHTML=h};
- const put=(i,x,y)=>{const v=o.get().map(p=>[...p]);v[i]=[Math.max(0,Math.min(16,x)),Math.max(0,Math.min(8,y))];const t=triType(v);if(t.flat)return;o.set(v);d()};
+  (o.move||v.map((_,i)=>i)).forEach(i=>h+=`<circle cx="${P[i][0]}" cy="${P[i][1]}" r="9" fill="var(--pt)"/><circle data-k="${i}" tabindex="0" role="button" aria-label="Corner ${'ABCD'[i]} at ${v[i]}. Use the arrow keys" cx="${P[i][0]}" cy="${P[i][1]}" r="22" fill="transparent" style="cursor:grab;touch-action:none"/>`);s.innerHTML=h};
+ const put=(i,x,y)=>{const v=o.get().map(p=>[...p]);v[i]=[Math.max(0,Math.min(16,x)),Math.max(0,Math.min(8,y))];if(v.length==3?triType(v).flat:!quadType(o.fix?o.fix(v,i):v))return;const w=o.fix?o.fix(v,i):v;if(w.some(p=>p[0]<0||p[0]>16||p[1]<0||p[1]>8))return;o.set(w);d()};
  s.onpointerdown=e=>{const k=e.target.dataset?.k;if(k===undefined)return;on=+k;s.setPointerCapture(e.pointerId)};
  s.onpointermove=e=>{if(on<0)return;const r=s.getBoundingClientRect();put(on,Math.round(((e.clientX-r.left)/r.width*440-28)/24),Math.round((226-(e.clientY-r.top)/r.height*250)/24))};s.onpointerup=s.onpointercancel=()=>on=-1;
  s.onkeydown=e=>{const k=e.target.dataset?.k,m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(k===undefined||!m)return;e.preventDefault();const p=o.get()[k];put(+k,p[0]+m[0],p[1]+m[1]);$(`[data-k="${k}"]`,s)?.focus()};d();return d}
@@ -160,7 +177,7 @@ function body(q){
   el.innerHTML='<div class="fig"></div>';
   slide($('.fig',el),{...q.slide,get:()=>st(q).v??q.slide.start,set});
  }else if(q.type=='tri'){
-  el.innerHTML='<div class="fig"></div><p class="tip">Drag a pink corner, or select it and use the arrow keys.</p>';triBox($('.fig',el),{get:()=>st(q).v??q.start,set,move:q.move,draw:q.draw||(P=>tri(P,{names:'ABC'}))});
+  el.innerHTML='<div class="fig"></div><p class="tip">Drag a pink corner, or select it and use the arrow keys.</p>';triBox($('.fig',el),{get:()=>st(q).v??q.start,set,move:q.move,fix:q.fix,draw:q.draw||(P=>tri(P,{names:'ABC'}))});
  }else if(q.type=='turn'){
   el.innerHTML='<div class="fig"></div><p class="tip">Drag the ray, or use the arrow keys.</p>';turn($('.fig',el),{get:()=>st(q).v??q.start??20,set});
  }else if(q.type=='marks'||q.type=='pick'){ // tap parts of a figure: marks cycle 0-3, pick selects points
@@ -209,5 +226,5 @@ if(EMBED){const say=()=>parent.postMessage({saSheetHeight:Math.ceil(document.bod
  $('#reset').addEventListener('click',()=>{if(!arm)show(ids[0])});show(ids[0])}
 addEventListener('storage',e=>{if(e.key=='sa-theme'){const t=e.newValue;t=='light'||t=='dark'?document.documentElement.setAttribute('data-theme',t):document.documentElement.removeAttribute('data-theme')}});
 }
-window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,steps,trans,track,tri,triAngles,triType,triBox,rnd,run};
+window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,steps,trans,track,tri,triAngles,triType,triBox,poly,polyAngles,quadType,parFix,rnd,run};
 })();
