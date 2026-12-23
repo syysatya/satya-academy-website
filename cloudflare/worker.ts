@@ -101,7 +101,7 @@ export default {
     ctx.waitUntil(homeworkReminders(env.DB).catch((e) => console.error("Homework reminders failed", e)));
     ctx.waitUntil(lowBalanceAlerts(env).catch((e) => console.error("Low balance alerts failed", e)));
   },
-  async fetch(request: Request,env: Env): Promise<Response> {
+  async fetch(request: Request,env: Env,ctx: ExecutionContext): Promise<Response> {
     const url=new URL(request.url),origin=request.headers.get("Origin")||"";
     const allowed=env.ALLOWED_ORIGIN||"https://satyaacademy.org";
     const originAllowed=!origin||origin===allowed||allowedOrigins.includes(origin);
@@ -129,7 +129,7 @@ export default {
     const quiz=await handleQuiz(request,env);
     if(quiz)return quiz;
     // Live class board for the teacher and the students of a class.
-    const board=await handleClassBoard(request,env);
+    const board=await handleClassBoard(request,env,ctx);
     if(board)return board;
     // Teacher accounts (admin: manage teachers; teachers: their own classes).
     // Class logs (glimpses) and class notes. Before handleTeachers (both use /api/teach/).
