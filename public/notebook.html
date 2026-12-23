@@ -42,7 +42,7 @@ body.embed .nb-top a.back{display:none}
 </head>
 <body>
 <div class="nb-top">
-  <a class="back" href="javascript:history.back()">← Back</a>
+  <a class="back" href="/portal" id="nbback">← Back</a>
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8bb8ff" stroke-width="1.8" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18M11 8h4M11 12h4"/></svg>
   <strong style="font-size:16px">Notebook</strong><span id="who" style="font-size:13px;color:#9db4d6"></span>
 </div>
@@ -67,6 +67,10 @@ if (P.get("embed") === "1") document.body.classList.add("embed");
 const NB = { v: "board", d: null, sec: "", pg: 0, student: Number(P.get("student")) || 0 };
 const COLORS = ["#2f8cff", "#e8318a", "#a35cff", "#21b573", "#f39c32", "#18b7c9"];
 const fmtD = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+// Back: to the page you came from; opened from a link or a new tab, to your own dashboard.
+document.getElementById("nbback").addEventListener("click", (e) => {
+  if (document.referrer.startsWith(location.origin + "/") && !document.referrer.includes("/login") && history.length > 1) { e.preventDefault(); history.back(); }
+});
 async function load() {
   const q = NB.student ? "?student=" + NB.student : P.get("session") ? "?session=" + P.get("session") : "";
   try { NB.d = await api("/api/notebook" + q); }
@@ -78,6 +82,7 @@ async function load() {
 }
 function draw() {
   const d = NB.d, staff = d.staff;
+  if (staff) $("#nbback").href = "/teach";
   $("#who").textContent = d.student ? "· " + d.student.name : "";
   let h = "";
   if (staff && d.students) {
