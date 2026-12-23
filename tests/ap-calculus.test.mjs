@@ -3,13 +3,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { register } from "node:module";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { makeD1 } from "./helpers/d1.mjs";
 register("./helpers/ts-resolve.mjs", import.meta.url);
 const { handleCoursePacks } = await import("../cloudflare/course-packs.ts");
 const { handleLearn } = await import("../cloudflare/learn.ts");
 const units = Array.from({ length: 11 }, (_, u) => JSON.parse(readFileSync(new URL(`../content/ap-calculus/packs/unit-${u}.json`, import.meta.url), "utf8")));
 const all = units.flatMap((u) => u.topics), ADM = "a".repeat(64);
+const count = (k, topics) => topics.reduce((n, t) => n + t[k].length, 0), AB = all.filter((t) => !t.bc); // totals grow as units get more questions (scripts/ap-calculus/README.md)
 function setup() {
   const DB = makeD1(), run = (sql, ...a) => DB.raw.prepare(sql).run(...a);
   run("INSERT INTO users (id,username,display_name,role,password_hash,password_salt) VALUES (1,'satya','satya','admin','x','y')");
@@ -40,8 +41,8 @@ test("AB: fills the empty topics already on the site, keeps Unit 1 and the teach
   for (let i = 0; i < 2; i++) {
     await load(call, 2);
     assert.equal(one("SELECT COUNT(*) FROM lessons WHERE course_id=2"), 82);
-    assert.equal(one("SELECT COUNT(*) FROM lesson_questions"), 5 + 241 + 65 * 5);
-    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='frq'"), 23);
+    assert.equal(one("SELECT COUNT(*) FROM lesson_questions"), count("questions", AB));
+    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='frq'"), count("frqs", AB));
   }
   assert.equal(one("SELECT content FROM lessons WHERE id=100"), old[0].focus);
   const mine = one("SELECT content FROM lessons WHERE id=120"); assert.ok(mine.startsWith("My own notes\n\n") && mine.includes(old[20].focus));
@@ -52,12 +53,12 @@ test("AB: fills the empty topics already on the site, keeps Unit 1 and the teach
 
 test("BC: an empty course gets all 11 units in order, with quizzes and a 4-part free response", async () => {
   const { call, one } = setup();
-  let r = await call(handleCoursePacks, "/api/course-packs/3"); assert.deepEqual([r.packs.length, r.packs.reduce((s, p) => s + p.newQuestions, 0), r.packs.reduce((s, p) => s + p.newFrqs, 0)], [11, 721, 25]);
+  let r = await call(handleCoursePacks, "/api/course-packs/3"); assert.deepEqual([r.packs.length, r.packs.reduce((s, p) => s + p.newQuestions, 0), r.packs.reduce((s, p) => s + p.newFrqs, 0)], [11, count("questions", all), count("frqs", all)]);
   await load(call, 3);
   const d = await call(handleLearn, "/api/learn/courses/3");
   assert.deepEqual(d.lessons.map((l) => l.title), all.map((t) => t.lesson)); assert.deepEqual(d.units.map((u) => u.title), units.map((u) => u.name));
   const last = await call(handleLearn, "/api/learn/lessons/" + d.lessons.at(-1).id);
-  assert.equal(last.questions.length, 5); assert.equal(last.frqs[0].maxPoints, 9); assert.match(last.frqs[0].stem, /\*\*Part D\*\*/);
+  assert.equal(last.questions.length, all.at(-1).questions.length); assert.equal(last.frqs[0].maxPoints, 9); assert.match(last.frqs[0].stem, /\*\*Part D\*\*/);
   assert.equal(one("SELECT COUNT(*) FROM lessons WHERE course_id=2"), 0);
 });
 
@@ -73,12 +74,14 @@ test("topics whose question-bank skill already exists without a lesson: the skil
     assert.equal(one("SELECT lesson_id FROM bank_skills WHERE id=500"), 100);
     assert.equal(one("SELECT COUNT(*) FROM bank_skills WHERE course_id=2 AND (lesson_id IS NULL OR unit_id IS NULL)"), 0);
     assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='mcq'"), one("SELECT COUNT(*) FROM lesson_questions"));
-    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='frq'"), 23);
+    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='frq'"), count("frqs", AB));
   }
 });
 
-test("Unit 1 has at least 15 questions and a free response in every topic, with calculator questions, and its graphs exist", () => {
-  for (const t of units[1].topics) {
+test("finished units have at least 15 questions and a free response in every topic, with calculator questions, and the graphs exist", () => {
+  const done = units.filter((u, i) => existsSync(new URL(`../scripts/ap-calculus/u${i}-more.md`, import.meta.url)));
+  assert.ok(done.length >= 1);
+  for (const t of done.flatMap((u) => u.topics)) {
     assert.ok(t.questions.length >= 15 && t.frqs.length === 1, t.lesson); assert.ok(t.questions.filter((q) => q.calculator).length >= 2, t.lesson);
     for (const s of [...t.questions, ...t.frqs].map((q) => q.stem)) for (const m of s.matchAll(/\]\((\/course-img\/[^)]+)\)/g)) assert.ok(readFileSync(new URL("../public" + m[1], import.meta.url)).length > 1000, m[1]);
   }
