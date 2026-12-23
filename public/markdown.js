@@ -7,7 +7,7 @@
 (function () {
   const BOXES = { key: "Key idea", example: "Example", tip: "Tip", warning: "Watch out", note: "Note", definition: "Definition", theorem: "Theorem",
     objectives: "By the end of this lesson, I will be able to", wedo: "We do", yourturn: "Your turn", challenge: "Challenge" }; // last four: interactive sheets (sheet.js)
-  const okUrl = (u) => /^(https:\/\/|\/api\/images\/[0-9a-f-]{36}$|\/course-img\/[a-z0-9\/-]+\.svg$)/.test(u);
+  const okUrl = (u) => /^(https:\/\/|\/api\/images\/[0-9a-f-]{36}$|\/course-img\/[a-z0-9\/-]+\.svg$|\/worksheets\/[a-z0-9\/-]+$)/.test(u);
 
   function tex(t, display) {
     if (window.katex) {
@@ -51,7 +51,7 @@
   function inline(s, keep) {
     let h = esc(s);
     h = h.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, url) => okUrl(url) ? `<img src="${url}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer">` : m);
-    h = h.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, url) => okUrl(url) ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${t}</a>` : m);
+    h = h.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, url) => okUrl(url) ? `<a href="${url}"${url.startsWith("/worksheets/") ? ' class="btn"' : ""} target="_blank" rel="noopener noreferrer">${t}</a>` : m);
     h = h.replace(/\*\*(?=\S)(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^\w])__(?=\S)(.+?)__(?!\w)/g, "$1<strong>$2</strong>");
     h = h.replace(/(^|[^*\w])\*(?=[^\s*])(.+?)\*(?!\*)/g, "$1<em>$2</em>").replace(/(^|[^\w])_(?=[^\s_])(.+?)_(?!\w)/g, "$1<em>$2</em>");
     return restore(h, keep);
