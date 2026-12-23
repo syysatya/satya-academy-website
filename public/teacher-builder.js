@@ -112,7 +112,7 @@ function drawOutline(courseId) {
   const looseLs = O.loose.map((id) => O.byId.get(id)).filter(Boolean);
   box.innerHTML = `<div class="outlinebar"><button class="btn small" id="addunit" type="button">+ Add unit</button><button class="btn secondary small" id="expandall" type="button">Expand all</button><button class="btn secondary small" id="collapseall" type="button">Collapse all</button>
 <button class="btn secondary small" id="unitimport" type="button">⇪ Bulk quiz import</button><button class="btn secondary small" id="notesup" type="button">⬆ Add notes (PDFs)</button>
-    <span class="hint" style="margin:0 0 0 auto">Drag ⠿ to reorder. Click a topic to open it.</span></div><div id="unitimportbox" hidden></div><div id="notesbox" hidden></div>
+    <span class="hint" style="margin:0 0 0 auto">Drag ⠿ to reorder. Click a topic to open it.</span></div><div id="packbox"></div><div id="unitimportbox" hidden></div><div id="notesbox" hidden></div>
     <form class="card" id="newunit" hidden><label for="nu-title" style="margin-top:0">Unit name</label><input id="nu-title" placeholder="e.g. Unit 2: Fractions and Decimals" required>
       <label for="nu-desc">Description (optional)</label><textarea id="nu-desc" rows="2" placeholder="What students will learn in this unit"></textarea>
       <div class="actions"><button class="btn" type="submit">Add unit</button><button class="btn secondary" type="button" id="nu-cancel">Cancel</button></div></form>
@@ -126,7 +126,17 @@ function findLesson(id) {
   for (const u of O.units) { const i = u.lessonIds.indexOf(id); if (i >= 0) return { list: u.lessonIds, i }; }
   const i = O.loose.indexOf(id); return { list: O.loose, i };
 }
+// Ready-made content waiting in the site's code for this course (cloudflare/course-packs.ts). Shown only when there is something new.
+async function packBanner(courseId) {
+  const box = $("#packbox"); if (!box) return;
+  let d; try { d = await api("/api/course-packs/" + courseId); } catch (e) { return; }
+  const todo = d.packs.filter((p) => p.newQuestions || p.newFrqs);
+  if (!todo.length || !box.isConnected) return;
+  box.innerHTML = `<div class="banner warn"><div><strong>New content is ready to load.</strong> ${todo.map((p) => `${esc(p.name)}: ${p.newQuestions} quiz questions and ${p.newFrqs} free-response questions for ${p.found} topics`).join(". ")}. Your own lesson text, notes and questions are kept.</div><button class="btn" type="button" id="loadpack">Load content</button></div>`;
+  $("#loadpack").addEventListener("click", (e) => guarded(e.target, async () => { await api("/api/course-packs/" + courseId, { json: {} }); toast("Content loaded"); O = null; render(); }));
+}
 function wireOutline(courseId) {
+  packBanner(courseId);
   const box = $("#ctab"), save = (msg) => guarded(null, () => saveOutline(msg));
   $("#addunit").addEventListener("click", () => { $("#newunit").hidden = false; $("#nu-title").focus(); });
   $("#nu-cancel").addEventListener("click", () => { $("#newunit").hidden = true; });
