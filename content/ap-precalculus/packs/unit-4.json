@@ -1,0 +1,2778 @@
+{
+ "course": "AP Precalculus",
+ "name": "Unit 4: Parameters, Vectors, and Matrices",
+ "topics": [
+  {
+   "lesson": "4.1 Parametric Functions",
+   "focus": "## Going further: one input, two outputs\nA parametric function $f(t) = (x(t), y(t))$ gives a **position** for each value of the parameter $t$. The domain of $t$ decides where the curve starts and stops.\n\n:::example Remove the parameter\nFind a rectangular equation for $x = t - 2$, $y = t^2 + 1$.\n:::solution\n$t = x + 2$, so $y = (x + 2)^2 + 1$.\n:::\n:::\n\n:::warning\nTwo different parametrizations can draw the same curve at different speeds or in opposite directions.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "For $f(t) = (2t - 1,\\ t^2)$, what is $f(4)$?",
+     "choices": [
+      "$(8, 16)$",
+      "$(7, 16)$",
+      "$(16, 7)$",
+      "$(7, 8)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$x(4) = 7$ and $y(4) = 16$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The curve $x(t) = t^2 - 4$, $y(t) = t$ is shown for $-3 \\le t \\le 3$. The arrows show increasing $t$.\n\n![Path of a particle](/course-img/ap-precalc/u4-param.svg)\n\nAt which value of $t$ is the point $(0, -2)$ reached?",
+     "choices": [
+      "$t = -2$",
+      "$t = 2$",
+      "$t = 0$",
+      "$t = -4$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$y = t = -2$, and $x(-2) = 4 - 4 = 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which rectangular equation describes $x = \\sqrt{t}$, $y = t + 3$ for $t \\ge 0$?",
+     "choices": [
+      "$y = x^2 + 3$ for all real $x$",
+      "$y = \\sqrt{x} + 3$ for $x \\ge 0$",
+      "$y = x^2 + 9$ for $x \\ge 0$",
+      "$y = x^2 + 3$ for $x \\ge 0$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$t = x^2$, and $x = \\sqrt{t}$ is never negative."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Values of a parametric function are shown.\n\n| $t$ | $0$ | $1$ | $2$ | $3$ |\n|---|---|---|---|---|\n| $x(t)$ | $1$ | $3$ | $5$ | $7$ |\n| $y(t)$ | $4$ | $2$ | $0$ | $-2$ |\n\nWhich rectangular equation fits these points?",
+     "choices": [
+      "$y = 2x + 1$",
+      "$y = 4 - 2x$",
+      "$y = 5 - x$",
+      "$y = 4 - x$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$x$ rises by $2$ while $y$ falls by $2$, so the slope is $-1$. Through $(1, 4)$: $y = 5 - x$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The curves $C_1$: $x = t,\\ y = t^2$ and $C_2$: $x = -t,\\ y = t^2$ are drawn for $0 \\le t \\le 2$. Which is true?",
+     "choices": [
+      "They are the same set of points traced in opposite directions.",
+      "They are reflections of each other over the $y$-axis.",
+      "They are the same set of points traced in the same direction.",
+      "They are reflections of each other over the $x$-axis."
+     ],
+     "correctIndex": 1,
+     "explanation": "For $0 \\le t \\le 2$, $C_1$ has $x \\ge 0$ and $C_2$ has $x \\le 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "What are the $x$-intercepts of the curve $x(t) = t + 3$, $y(t) = t^2 - 4$?",
+     "choices": [
+      "$(1, 0)$ and $(5, 0)$",
+      "$(0, 5)$ only",
+      "$(-2, 0)$ and $(2, 0)$",
+      "$(3, 0)$ only"
+     ],
+     "correctIndex": 0,
+     "explanation": "$y = 0$ at $t = \\pm 2$, which gives $x = 1$ and $x = 5$. The values $\\pm 2$ are times, not coordinates."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The curve $x = t$, $y = 2t + 1$ is replaced by $x = 3t$, $y = 6t + 1$, for all real $t$. How do the graphs compare?",
+     "choices": [
+      "The lines are parallel but different.",
+      "The new line is shifted up.",
+      "The new line is steeper.",
+      "They are the same line."
+     ],
+     "correctIndex": 3,
+     "explanation": "Both satisfy $y = 2x + 1$. The second moves three times as fast."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A curve has $x(t) = 2\\cos t$ and $y(t) = t + \\sin t$. What is the point at $t = 1.5$?",
+     "choices": [
+      "About $(1.999, 1.526)$",
+      "About $(0.071, 0.997)$",
+      "About $(0.141, 2.497)$",
+      "About $(2.497, 0.141)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Use radian mode for both coordinates."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The curve $x(t) = t^3 - 3t$, $y(t) = t^2$ crosses itself. At which point?",
+     "choices": [
+      "$(2, 1)$",
+      "$(0, 3)$",
+      "$(0, 0)$",
+      "$(3, 0)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The graph crosses itself on the $y$-axis. $x = 0$ at $t = \\pm\\sqrt{3}$, and both give $y = 3$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which parametrization traces $y = x^2$ from $(2, 4)$ to $(0, 0)$ as $t$ goes from $0$ to $2$?",
+     "choices": [
+      "$x = 2 - t,\\ y = (2 - t)^2$",
+      "$x = t - 2,\\ y = (t - 2)^2$",
+      "$x = t,\\ y = t^2$",
+      "$x = 2 - t,\\ y = 4 - t^2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "At $t = 0$ it is at $(2, 4)$, at $t = 2$ it is at $(0, 0)$, and $y = x^2$ always holds."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Function Concepts",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "The curve $x(t) = t^2 - 4$, $y(t) = t$ is shown for $-3 \\le t \\le 3$.\n\n![Path of a particle](/course-img/ap-precalc/u4-param.svg)\n\n**Part A**\n\n(i) Find the starting point and the ending point of the curve.\n\n(ii) Find the point on the curve where $t = 1$.\n\n**Part B**\n\n(i) Find the values of $t$ at which the curve crosses the $y$-axis.\n\n(ii) Find the point farthest to the left on the curve and the value of $t$ there.\n\n**Part C**\n\n(i) Write a rectangular equation for the curve.\n\n(ii) Explain why the curve is not the graph of a function $y = g(x)$, even though $x$ and $y$ are both functions of $t$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): starts at (5, -3) and ends at (5, 3)"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): (-3, 1)"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): t = -2 and t = 2"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): (-4, 0) at t = 0"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): x = y^2 - 4"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): one x-value can have two y-values, for example x = 0 gives y = 2 and y = -2 (fails the vertical line test)"
+      }
+     ],
+     "solution": "**A** (i) $(5, -3)$ and $(5, 3)$. (ii) $(-3, 1)$.\n\n**B** (i) $t^2 = 4$, so $t = \\pm 2$. (ii) $x$ is least when $t = 0$: the point $(-4, 0)$.\n\n**C** (i) $t = y$, so $x = y^2 - 4$. (ii) Some $x$-values have two $y$-values. For example, $(0, 2)$ and $(0, -2)$ are both on the curve."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "A parametric function is given by $x(t) = t + 1$ and $y(t) = t^2$. What point corresponds to $t = 2$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which rectangular equation describes the curve $x = 2t$, $y = t - 3$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which describes the curve $x = \\cos t$, $y = \\sin t$ for $0 \\le t \\le 2\\pi$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "For $x(t) = t^2$ and $y(t) = t^3$, what point corresponds to $t = -1$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "A particle has $x(t) = 3 - t$. As $t$ increases, how does the particle move horizontally?",
+     "difficulty": "easy",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "4.2 Parametric Functions Modeling Planar Motion",
+   "focus": "## Going further: read $x$ and $y$ separately\n- Farthest **left or right**: the extrema of $x(t)$.\n- Highest and lowest points: the extrema of $y(t)$.\n- $x$-intercepts of the path: the times when $y(t) = 0$. $y$-intercepts: when $x(t) = 0$.\n\n:::example Extreme position\n$x(t) = 6t - t^2$ and $y(t) = 2t$ for $0 \\le t \\le 5$. How far right does the particle get?\n:::solution\n$x(t)$ has its maximum at $t = 3$: $x(3) = 9$. The point is $(9, 6)$.\n:::\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "A particle has $x(t) = t - 5$ and $y(t) = 2t$. At what time does it cross the $y$-axis?",
+     "choices": [
+      "$t = 10$",
+      "$t = 0$",
+      "$t = 5$",
+      "$t = -5$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The $y$-axis is where $x = 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A particle moves with $x(t) = 8t - t^2$ and $y(t) = t + 2$ for $0 \\le t \\le 10$. What is the point farthest to the right on its path?",
+     "choices": [
+      "$(8, 10)$",
+      "$(16, 6)$",
+      "$(4, 6)$",
+      "$(16, 4)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$x(t)$ has its maximum $16$ at $t = 4$, where $y = 6$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $x(t) = 10t$ and $y(t) = -5t^2 + 20t$ (meters, seconds), a ball is hit from the ground. How far away does it land?",
+     "choices": [
+      "$40$ m",
+      "$4$ m",
+      "$80$ m",
+      "$20$ m"
+     ],
+     "correctIndex": 0,
+     "explanation": "$y = 0$ at $t = 4$ s, and $x(4) = 40$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A particle has $x(t) = t^2 - 6t$ and $y(t) = 4 - t$ for $0 < t < 3$. How is it moving?",
+     "choices": [
+      "Left and up",
+      "Right and up",
+      "Right and down",
+      "Left and down"
+     ],
+     "correctIndex": 3,
+     "explanation": "$x(t)$ decreases until $t = 3$, and $y(t)$ always decreases."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Particle $A$ is at $(t, 2t)$ and particle $B$ is at $(6 - t, t + 3)$. Which is true?",
+     "choices": [
+      "They collide at $t = 2$.",
+      "Their paths cross, but they never collide.",
+      "They collide at $t = 3$.",
+      "Their paths never cross."
+     ],
+     "correctIndex": 2,
+     "explanation": "$t = 6 - t$ gives $t = 3$, and then both have $y = 6$. The same time works for both coordinates."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Particle $A$ is at $(t, t^2)$ and particle $B$ is at $(4 - t, 4)$ for $t \\ge 0$. Which is true?",
+     "choices": [
+      "They collide at $(4, 4)$.",
+      "They collide at $(2, 4)$.",
+      "They never meet, because $B$ moves in a straight line.",
+      "Their paths cross at $(2, 4)$, but at different times."
+     ],
+     "correctIndex": 1,
+     "explanation": "$t = 4 - t$ gives $t = 2$, and then $t^2 = 4$ matches."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A particle's position is $(3\\cos t, 3\\sin t + 5)$. What are its lowest and highest $y$-values?",
+     "choices": [
+      "$2$ and $8$",
+      "$5$ and $8$",
+      "$-3$ and $3$",
+      "$0$ and $5$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$5 - 3 = 2$ and $5 + 3 = 8$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A ball moves with $x(t) = 24t$ and $y(t) = 1.8 + 15t - 4.9t^2$ (meters, seconds). How far away, horizontally, does it land?",
+     "choices": [
+      "About $36.735$ m",
+      "About $3.177$ m",
+      "About $73.469$ m",
+      "About $76.245$ m"
+     ],
+     "correctIndex": 3,
+     "explanation": "$y(t) = 0$ at $t \\approx 3.177$ s, and $24t \\approx 76.245$. The value $3.177$ is the time."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A particle moves with $x(t) = t + 2\\sin t$ and $y(t) = 3\\cos t$ for $0 \\le t \\le 2\\pi$. On which interval is it moving to the left?",
+     "choices": [
+      "$0 < t < 2.094$",
+      "$1.571 < t < 4.712$",
+      "$2.094 < t < 4.189$",
+      "$3.142 < t < 6.283$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Graph $x(t)$ alone. It has a maximum at $t \\approx 2.094$ and a minimum at $t \\approx 4.189$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A particle moves with $x(t) = t^2 - 9$ and $y(t) = t - 1$ for $0 \\le t \\le 5$. In which order does it cross the axes?",
+     "choices": [
+      "First the $x$-axis at $(1, 0)$, then the $y$-axis at $(0, 3)$",
+      "First the $x$-axis at $(-8, 0)$, then the $y$-axis at $(0, 2)$",
+      "Only the $y$-axis at $(0, 2)$",
+      "First the $y$-axis at $(0, 2)$, then the $x$-axis at $(-8, 0)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$y = 0$ at $t = 1$, where $x = -8$. $x = 0$ at $t = 3$, where $y = 2$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Modeling a Non-Periodic Context",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "A soccer ball is kicked from the ground. After $t$ seconds its horizontal distance is $x(t) = 18t$ meters and its height is $y(t) = 14t - 4.9t^2$ meters.\n\n**Part A**\n\n(i) Find the time at which the ball lands.\n\n(ii) Find the horizontal distance traveled when it lands.\n\n**Part B**\n\n(i) Find the time at which the ball is highest.\n\n(ii) Find the position $(x, y)$ of the ball at that time.\n\n**Part C** A wall $5$ meters high stands $30$ meters from the kick.\n\n(i) Find the time at which the ball reaches the wall.\n\n(ii) Does the ball pass over the wall? Justify with the height.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): about 2.857 seconds"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): about 51.429 meters"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): about 1.429 seconds"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): about (25.714, 10)"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): about 1.667 seconds"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): yes, because its height there is about 9.722 meters, which is more than 5"
+      }
+     ],
+     "solution": "**A** (i) $14t - 4.9t^2 = 0$ gives $t = \\dfrac{14}{4.9} \\approx 2.857$ s. (ii) $18(2.857) \\approx 51.429$ m.\n\n**B** (i) $t \\approx 1.429$ s. (ii) $(25.714, 10)$.\n\n**C** (i) $18t = 30$ gives $t \\approx 1.667$ s. (ii) Yes. $y(1.667) \\approx 9.722$ m, which is greater than $5$ m."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "A particle moves with $x(t) = t^2 - 4t$ and $y(t) = t + 1$ for $0 \\le t \\le 5$. On which interval is the particle moving to the left?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "A particle moves with $x(t) = 3t$ and $y(t) = -t^2 + 6t$. What is the highest point the particle reaches?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "A particle moves with $x(t) = 2\\cos t$ and $y(t) = 2\\sin t$. Where is the particle at $t = \\dfrac{\\pi}{2}$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "A particle moves along the $x$-direction according to $x(t) = t^3 - 3t$ for $t \\ge 0$. At what time does it change horizontal direction?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "On an interval, $x(t)$ is decreasing and $y(t)$ is increasing. Which describes the motion of the particle?",
+     "difficulty": "easy",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "4.3 Parametric Functions and Rates of Change",
+   "focus": "## Going further: three different rates\nOn $t_1 \\le t \\le t_2$ you can find:\n- the rate of $x$ with respect to $t$: how fast the point moves horizontally\n- the rate of $y$ with respect to $t$: how fast it moves vertically\n- the **slope** between the points: $\\dfrac{\\Delta y}{\\Delta x} = \\dfrac{\\Delta y / \\Delta t}{\\Delta x / \\Delta t}$\n\n:::example Slope from two rates\nOn an interval, $x$ changes at $4$ per second and $y$ at $-6$ per second on average. What is the slope?\n:::solution\n$\\dfrac{-6}{4} = -\\dfrac{3}{2}$.\n:::\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "For $x(t) = 5t - 2$, what is the average rate of change of $x$ with respect to $t$ on $1 \\le t \\le 4$?",
+     "choices": [
+      "$-2$",
+      "$15$",
+      "$\\dfrac{1}{5}$",
+      "$5$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$x(t)$ is linear with slope $5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $x(t) = 2t + 1$ and $y(t) = t^2$, what is the slope of the line through the points at $t = 1$ and $t = 5$?",
+     "choices": [
+      "$2$",
+      "$6$",
+      "$3$",
+      "$\\dfrac{1}{3}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{25 - 1}{11 - 3} = \\dfrac{24}{8} = 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A particle moves so that $x$ increases by $3$ units each second and the slope of its path is always $-2$. How does $y$ change each second?",
+     "choices": [
+      "It increases by $6$ units.",
+      "It decreases by $6$ units.",
+      "It decreases by $\\dfrac{2}{3}$ unit.",
+      "It decreases by $2$ units."
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{\\Delta y}{\\Delta t} = \\dfrac{\\Delta y}{\\Delta x} \\cdot \\dfrac{\\Delta x}{\\Delta t} = -2 \\cdot 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Positions of a particle are shown.\n\n| $t$ | $0$ | $2$ | $5$ |\n|---|---|---|---|\n| $x(t)$ | $1$ | $5$ | $11$ |\n| $y(t)$ | $8$ | $6$ | $-6$ |\n\nWhat is the average rate of change of $y$ with respect to $x$ from $t = 2$ to $t = 5$?",
+     "choices": [
+      "$-2$",
+      "$-\\dfrac{1}{2}$",
+      "$-4$",
+      "$2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{-6 - 6}{11 - 5} = -2$. The value $-4$ is the rate with respect to $t$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $x(t) = t^2 - 4t$ and $y(t) = t^3$, why is the slope between the points at $t = 1$ and $t = 3$ undefined?",
+     "choices": [
+      "The two points are the same.",
+      "$y(1) = y(3)$, so the points are on a horizontal line.",
+      "$y(t)$ is not defined at $t = 3$.",
+      "$x(1) = x(3)$, so the points are on a vertical line."
+     ],
+     "correctIndex": 3,
+     "explanation": "$x(1) = x(3) = -3$, but $y(1) = 1$ and $y(3) = 27$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $x(t) = t^2$ and $y(t) = kt + 1$, the slope between the points at $t = 1$ and $t = 4$ is $2$. What is $k$?",
+     "choices": [
+      "$2$",
+      "$\\dfrac{2}{5}$",
+      "$10$",
+      "$6$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{3k}{15} = 2$, so $k = 10$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "On $0 \\le t \\le 6$, $x(t) = 2t$ and $y(t) = 12 - 3t$. Two students each find a rate for the same motion: one says $-3$, the other $-1.5$. Which explains this?",
+     "choices": [
+      "$-1.5$ is the rate of $x$ with respect to $t$.",
+      "$-3$ is the rate of $y$ with respect to $t$, and $-1.5$ is the rate of $y$ with respect to $x$.",
+      "$-3$ is the rate of $y$ with respect to $x$, and $-1.5$ is the rate of $y$ with respect to $t$.",
+      "One of the answers must be wrong."
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{-3}{2} = -1.5$ is the slope of the path."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "For $x(t) = 3\\cos t$ and $y(t) = 2\\sin t$, what is the slope of the line through the points at $t = 0.5$ and $t = 1.2$?",
+     "choices": [
+      "$-0.586$",
+      "$1.293$",
+      "$0.586$",
+      "$-1.707$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{2\\sin 1.2 - 2\\sin 0.5}{3\\cos 1.2 - 3\\cos 0.5}$, in radian mode."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For $x(t) = t^2 + 1$ and $y(t) = 2^t$, which is the best estimate of the slope of the curve at $t = 2$?",
+     "choices": [
+      "$2.773$",
+      "$4.000$",
+      "$1.443$",
+      "$0.693$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Use a small interval, such as $[1.999, 2.001]$: $\\Delta y \\approx 0.005545$ and $\\Delta x = 0.008$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A particle moves along a path with $x(t)$ decreasing at a constant rate and the slope of the path always positive. How does $y(t)$ change?",
+     "choices": [
+      "It cannot be determined.",
+      "It is constant.",
+      "It decreases.",
+      "It increases."
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\Delta y = (\\text{slope}) \\cdot \\Delta x$, which is positive times negative."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Function Concepts",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "A particle has position $x(t) = t^2 + 1$, $y(t) = 10 - 2t$ for $0 \\le t \\le 5$, where $t$ is in seconds and distances are in meters.\n\n**Part A**\n\n(i) Find the average rate of change of $x$ with respect to $t$ on $1 \\le t \\le 3$.\n\n(ii) Find the average rate of change of $y$ with respect to $t$ on $1 \\le t \\le 3$.\n\n**Part B**\n\n(i) Find the slope of the line through the positions at $t = 1$ and $t = 3$.\n\n(ii) Show how this slope can be found from your two answers to part A.\n\n**Part C**\n\n(i) Describe the direction of motion for $0 < t < 5$.\n\n(ii) Is the slope between the positions at $t = 3$ and $t = 5$ steeper or less steep than the slope in part B? Justify your answer.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): 4 meters per second"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): -2 meters per second"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): -1/2"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): (-2)/(4) = -1/2"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): to the right and down"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): less steep, because the slope is -4/16 = -1/4"
+      }
+     ],
+     "solution": "**A** (i) $\\dfrac{10 - 2}{2} = 4$ m/s. (ii) $\\dfrac{4 - 8}{2} = -2$ m/s.\n\n**B** (i) From $(2, 8)$ to $(10, 4)$: $-\\dfrac{1}{2}$. (ii) $\\dfrac{-2}{4} = -\\dfrac{1}{2}$.\n\n**C** (i) Right and down: $x(t)$ is increasing and $y(t)$ is decreasing. (ii) Less steep. From $(10, 4)$ to $(26, 0)$ the slope is $-\\dfrac{4}{16} = -\\dfrac{1}{4}$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "For $x(t) = t^2$ and $y(t) = 3t + 1$, what is the average rate of change of $y$ with respect to $x$ on $1 \\le t \\le 3$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "For $y(t) = t^3$, what is the average rate of change of $y$ with respect to $t$ on $0 \\le t \\le 2$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the slope of the path traced by $x(t) = 2t + 1$, $y(t) = 4t - 3$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Over an interval, $x(t)$ has average rate of change $-2$ and $y(t)$ has average rate of change $6$. What is the average rate of change of $y$ with respect to $x$ over that interval?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "A particle is at $(1, 4)$ when $t = 0$ and at $(5, -2)$ when $t = 2$. What is the average rate of change of $y$ with respect to $x$ over this time?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "4.4 Parametrically Defined Circles and Lines",
+   "focus": "## Going further: control the start, direction and speed\n**Circle**, center $(h, k)$, radius $r$: $x = h + r\\cos t$, $y = k + r\\sin t$ goes counterclockwise from the rightmost point.\n\n**Segment** from $(x_1, y_1)$ to $(x_2, y_2)$: $x = x_1 + (x_2 - x_1)t$, $y = y_1 + (y_2 - y_1)t$, for $0 \\le t \\le 1$.\n\n:::example Timing a lap\nA point goes round a circle of radius $5$ once every $8$ seconds, counterclockwise from $(5, 0)$. Write its position.\n:::solution\n$x = 5\\cos\\left(\\dfrac{\\pi}{4}t\\right)$, $y = 5\\sin\\left(\\dfrac{\\pi}{4}t\\right)$.\n:::\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What is the radius of the circle $x = 7\\cos t$, $y = 7\\sin t$?",
+     "choices": [
+      "$7$",
+      "$49$",
+      "$\\sqrt{7}$",
+      "$14$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$x^2 + y^2 = 49$, so the radius is $7$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which gives the segment from $(4, -1)$ to $(-2, 7)$ for $0 \\le t \\le 1$?",
+     "choices": [
+      "$x = -2 + 6t,\\ y = 7 - 8t$",
+      "$x = 4 - 2t,\\ y = -1 + 7t$",
+      "$x = 4 + 6t,\\ y = -1 - 8t$",
+      "$x = 4 - 6t,\\ y = -1 + 8t$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The changes are $-6$ and $8$. The option $-2 + 6t,\\ 7 - 8t$ draws the segment in the opposite direction."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the center and radius of the circle $x = -3 + 2\\cos t$, $y = 5 + 2\\sin t$?",
+     "choices": [
+      "Center $(-3, 5)$, radius $4$",
+      "Center $(5, -3)$, radius $2$",
+      "Center $(-3, 5)$, radius $2$",
+      "Center $(3, -5)$, radius $2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$(x + 3)^2 + (y - 5)^2 = 4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "An object moves on $x = 6\\cos\\left(\\dfrac{\\pi}{5}t\\right)$, $y = 6\\sin\\left(\\dfrac{\\pi}{5}t\\right)$. How long does one full lap take?",
+     "choices": [
+      "$2\\pi$ units of time",
+      "$10$ units of time",
+      "$5$ units of time",
+      "$\\dfrac{\\pi}{5}$ units of time"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{\\pi}{5}t = 2\\pi$ gives $t = 10$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which parametrization starts at $(0, -4)$ and moves **counterclockwise** around the circle $x^2 + y^2 = 16$?",
+     "choices": [
+      "$x = 4\\sin t,\\ y = -4\\cos t$",
+      "$x = 4\\cos t,\\ y = 4\\sin t$",
+      "$x = -4\\sin t,\\ y = -4\\cos t$",
+      "$x = 4\\sin t,\\ y = 4\\cos t$"
+     ],
+     "correctIndex": 0,
+     "explanation": "At $t = 0$ it is at $(0, -4)$. A little later $x > 0$, so it moves right from the bottom, which is counterclockwise."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The line $x = 2 + 3t$, $y = 5 - t$ meets the $x$-axis at which point?",
+     "choices": [
+      "$(2, 0)$",
+      "$(11, 0)$",
+      "$(5, 0)$",
+      "$(17, 0)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$y = 0$ at $t = 5$, and $x = 2 + 15 = 17$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A robot moves in a straight line from $(1, 1)$ at $t = 0$ to $(9, 5)$ at $t = 4$ at constant speed. Which gives its position?",
+     "choices": [
+      "$x = 9 - 2t,\\ y = 5 - t$",
+      "$x = 1 + 8t,\\ y = 1 + 4t$",
+      "$x = 1 + 2t,\\ y = 1 + t$",
+      "$x = 1 + t,\\ y = 1 + 2t$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$x$ changes by $8$ in $4$ units of time, and $y$ changes by $4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A point moves on $x = 3 + 5\\cos t$, $y = 1 + 5\\sin t$ for $0 \\le t < 2\\pi$. At which times is it on the $x$-axis?",
+     "choices": [
+      "$0.201$ and $2.940$",
+      "$3.343$ and $6.082$",
+      "$3.343$ only",
+      "$1.772$ and $4.511$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\sin t = -0.2$ has solutions in Quadrants III and IV."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A segment is $x = 1 + 6t$, $y = 2 + 5t$ for $0 \\le t \\le 1$. At about which $t$ does it cross the circle $x^2 + y^2 = 25$?",
+     "choices": [
+      "$0.368$",
+      "$0.500$",
+      "$0.640$",
+      "$0.785$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Solve $(1 + 6t)^2 + (2 + 5t)^2 = 25$ for $t$ in $[0, 1]$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The circle $x = \\cos t$, $y = \\sin t$ is changed to $x = \\cos(-3t)$, $y = \\sin(-3t)$. What changes?",
+     "choices": [
+      "It is traced counterclockwise and three times as fast.",
+      "It is traced clockwise and one third as fast.",
+      "It is traced clockwise with radius $3$.",
+      "It is traced clockwise and three times as fast."
+     ],
+     "correctIndex": 3,
+     "explanation": "The negative sign reverses the direction and the factor $3$ makes the angle change three times as fast."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Modeling a Periodic Context",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "A model train goes around a circular track with center $(2, 3)$ and radius $4$ feet. It starts at $(6, 3)$ at $t = 0$ and moves **counterclockwise**, completing one lap every $12$ seconds.\n\n**Part A**\n\n(i) Write parametric equations for the position of the train at time $t$.\n\n(ii) Find the position of the train at $t = 3$.\n\n**Part B**\n\n(i) Find the first time at which the train is at $(-2, 3)$.\n\n(ii) Find the exact position of the train at $t = 2$.\n\n**Part C**\n\n(i) Write a rectangular equation for the track.\n\n(ii) A second train uses the same track and speed, starts at $(6, 3)$ and moves **clockwise**. Write its parametric equations.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): x = 2 + 4 cos(pi t/6), y = 3 + 4 sin(pi t/6)"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): (2, 7)"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): t = 6"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): (4, 3 + 2 sqrt 3)"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): (x - 2)^2 + (y - 3)^2 = 16"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): x = 2 + 4 cos(pi t/6), y = 3 - 4 sin(pi t/6) or equivalent"
+      }
+     ],
+     "solution": "**A** (i) $x = 2 + 4\\cos\\left(\\dfrac{\\pi t}{6}\\right)$, $y = 3 + 4\\sin\\left(\\dfrac{\\pi t}{6}\\right)$. (ii) $\\left(2 + 4\\cos\\dfrac{\\pi}{2},\\ 3 + 4\\sin\\dfrac{\\pi}{2}\\right) = (2, 7)$.\n\n**B** (i) Half a lap: $t = 6$. (ii) $\\left(2 + 4 \\cdot \\dfrac{1}{2},\\ 3 + 4 \\cdot \\dfrac{\\sqrt{3}}{2}\\right) = \\left(4,\\ 3 + 2\\sqrt{3}\\right)$.\n\n**C** (i) $(x - 2)^2 + (y - 3)^2 = 16$. (ii) $x = 2 + 4\\cos\\left(\\dfrac{\\pi t}{6}\\right)$, $y = 3 - 4\\sin\\left(\\dfrac{\\pi t}{6}\\right)$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "Which parametric equations describe the circle with centre $(2, -1)$ and radius $3$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "The segment from $(1, 2)$ to $(7, 5)$ is given by $x = 1 + 6t$, $y = 2 + 3t$ for $0 \\le t \\le 1$. What point corresponds to $t = \\dfrac{1}{3}$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "A particle moves on $x = 4\\cos t$, $y = 4\\sin t$ starting at $t = 0$. For what value of $t$ does it first reach $(-4, 0)$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which describes the motion given by $x = 5\\sin t$, $y = 5\\cos t$ for $0 \\le t \\le 2\\pi$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the slope of the line given by $x = 3 - 2t$, $y = 1 + 4t$?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "4.5 Implicitly Defined Functions",
+   "focus": "## Going further: how $x$ and $y$ change together\nAn equation in $x$ and $y$ can define a curve that is not a single function. You can still ask how the two variables change together near a point:\n- both increase or both decrease: the ratio of changes is **positive**\n- one increases while the other decreases: the ratio is **negative**\n\n:::example On a circle\nOn $x^2 + y^2 = 25$ near $(3, 4)$, how does $y$ change as $x$ increases?\n:::solution\n$y = \\sqrt{25 - x^2}$ near this point. As $x$ increases, $y$ decreases, so the ratio is negative.\n:::\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which point is **not** on the graph of $x^2 + y^2 = 100$?",
+     "choices": [
+      "$(6, 8)$",
+      "$(5, 5)$",
+      "$(-10, 0)$",
+      "$(8, -6)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$25 + 25 = 50 \\ne 100$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What are the $y$-intercepts of $x^2 + xy + y^2 = 9$?",
+     "choices": [
+      "$(0, 3)$ and $(0, -3)$",
+      "$(3, 0)$ and $(-3, 0)$",
+      "$(0, 9)$ only",
+      "$(0, 3)$ only"
+     ],
+     "correctIndex": 0,
+     "explanation": "Set $x = 0$: $y^2 = 9$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which function gives the **lower** half of $(x - 1)^2 + y^2 = 16$?",
+     "choices": [
+      "$y = \\sqrt{16 - (x - 1)^2}$",
+      "$y = -4 - (x - 1)$",
+      "$y = -\\sqrt{16 + (x - 1)^2}$",
+      "$y = -\\sqrt{16 - (x - 1)^2}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Solve for $y$ and take the negative square root."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For which values of $x$ does the relation $y^2 = x - 2$ give exactly two values of $y$?",
+     "choices": [
+      "$x < 2$",
+      "$x \\ge 2$",
+      "$x > 2$",
+      "All real $x$"
+     ],
+     "correctIndex": 2,
+     "explanation": "At $x = 2$ there is only $y = 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "On the graph of $xy = 6$ near the point $(2, 3)$, $x$ increases slightly. What happens to $y$?",
+     "choices": [
+      "It increases, so the ratio of the changes is positive.",
+      "It decreases, so the ratio of the changes is negative.",
+      "It decreases, so the ratio of the changes is positive.",
+      "It does not change."
+     ],
+     "correctIndex": 1,
+     "explanation": "The product stays $6$, so if $x$ becomes larger, $y$ becomes smaller."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "On $x^2 + y^2 = 25$, at which point are $x$ and $y$ changing in the **same** direction as a point moves along the circle?",
+     "choices": [
+      "$(-3, 4)$",
+      "$(-3, -4)$",
+      "$(4, 3)$",
+      "$(3, 4)$"
+     ],
+     "correctIndex": 0,
+     "explanation": "In Quadrants II and IV the circle rises from left to right, so the ratio of changes is positive."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which equation defines $y$ as a function of $x$?",
+     "choices": [
+      "$x^2 + y^2 = 1$",
+      "$|y| = x$",
+      "$y^2 = x + 1$",
+      "$y^3 = x + 1$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each $x$ gives exactly one cube root. The others give two values of $y$ for some $x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The point $(1.5, y)$ with $y > 0$ is on $x^2 + 3y^2 = 20$. What is $y$?",
+     "choices": [
+      "$4.213$",
+      "$2.483$",
+      "$2.432$",
+      "$5.917$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$y = \\sqrt{\\dfrac{20 - 2.25}{3}} \\approx 2.432$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "On the curve $x^2 + 3y^2 = 20$ with $y > 0$, what is the average rate of change of $y$ with respect to $x$ from $x = 1$ to $x = 4$?",
+     "choices": [
+      "$-1.362$",
+      "$-0.454$",
+      "$-0.786$",
+      "$0.454$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Use $y = \\sqrt{\\dfrac{20 - x^2}{3}}$ at both ends: about $1.155$ and $2.517$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The graph of $4x^2 + y^2 = 36$ has a horizontal width and a vertical height of what sizes?",
+     "choices": [
+      "Width $6$, height $12$",
+      "Width $9$, height $36$",
+      "Width $12$, height $6$",
+      "Width $3$, height $6$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$y = 0$ gives $x = \\pm 3$, and $x = 0$ gives $y = \\pm 6$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Symbolic Manipulations",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "The relation $x^2 + 4y^2 = 25$ defines a curve.\n\n**Part A**\n\n(i) Find the $x$-intercepts and the $y$-intercepts.\n\n(ii) Find all points on the curve where $x = 3$.\n\n**Part B**\n\n(i) Solve for $y$ to find two functions whose graphs together make the curve.\n\n(ii) State the domain of these functions.\n\n**Part C**\n\n(i) Near the point $(3, 2)$, does $y$ increase or decrease as $x$ increases? Give a reason.\n\n(ii) Explain why the whole curve is not the graph of a function $y = f(x)$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): (5, 0), (-5, 0), (0, 5/2) and (0, -5/2)"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): (3, 2) and (3, -2)"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): y = (1/2) sqrt(25 - x^2) and y = -(1/2) sqrt(25 - x^2)"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): -5 <= x <= 5"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): decreases, because x^2 increases so 4y^2 must decrease (with y > 0)"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): some x-values, such as x = 3, have two y-values"
+      }
+     ],
+     "solution": "**A** (i) $(\\pm 5, 0)$ and $\\left(0, \\pm\\dfrac{5}{2}\\right)$. (ii) $4y^2 = 16$: $(3, 2)$ and $(3, -2)$.\n\n**B** (i) $y = \\pm\\dfrac{1}{2}\\sqrt{25 - x^2}$. (ii) $-5 \\le x \\le 5$.\n\n**C** (i) It decreases. The sum stays $25$, so when $x^2$ grows, $4y^2$ must shrink, and $y$ is positive. (ii) $x = 3$ gives both $y = 2$ and $y = -2$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "Which point lies on the graph of $x^2 + 4y^2 = 20$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which explicit function is equivalent to the relation $xy = 12$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "For the relation $x^2 + y^2 = 25$, how many values of $y$ correspond to $x = 3$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which pair of functions together make up the graph of $y^2 - x = 4$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "For the relation $x^2 - y^2 = 9$, what are the values of $y$ when $x = 5$?",
+     "difficulty": "easy",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "4.6 Conic Sections",
+   "focus": "## Going further: spot the conic\n| Equation | Curve |\n|---|---|\n| only one variable squared | **parabola** |\n| $x^2$ and $y^2$ added | **ellipse** (circle if the coefficients are equal) |\n| $x^2$ and $y^2$ subtracted | **hyperbola** |\n\nFor $\\dfrac{(x-h)^2}{a^2} - \\dfrac{(y-k)^2}{b^2} = 1$ the asymptotes are $y - k = \\pm\\dfrac{b}{a}(x - h)$.\n\n:::example Complete the square\nWhat is $x^2 + 4y^2 - 6x + 5 = 0$?\n:::solution\n$(x - 3)^2 + 4y^2 = 4$, so $\\dfrac{(x-3)^2}{4} + y^2 = 1$: an ellipse with center $(3, 0)$.\n:::\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which equation is a circle?",
+     "choices": [
+      "$3x^2 + y^2 = 27$",
+      "$3x^2 - 3y^2 = 27$",
+      "$3x^2 + 3y^2 = 27$",
+      "$3x^2 + 3y = 27$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The squared terms are added with equal coefficients: $x^2 + y^2 = 9$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "An ellipse is shown.\n\n![An ellipse](/course-img/ap-precalc/u4-ellipse.svg)\n\nWhat is its equation?",
+     "choices": [
+      "$\\dfrac{(x - 1)^2}{4} + \\dfrac{(y + 1)^2}{9} = 1$",
+      "$\\dfrac{(x - 1)^2}{9} + \\dfrac{(y + 1)^2}{4} = 1$",
+      "$\\dfrac{(x - 1)^2}{3} + \\dfrac{(y + 1)^2}{2} = 1$",
+      "$\\dfrac{(x + 1)^2}{9} + \\dfrac{(y - 1)^2}{4} = 1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The center is $(1, -1)$, the horizontal radius is $3$ and the vertical radius is $2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A hyperbola and its asymptotes are shown.\n\n![A hyperbola](/course-img/ap-precalc/u4-hyperbola.svg)\n\nWhich is its equation?",
+     "choices": [
+      "$\\dfrac{x^2}{4} - \\dfrac{y^2}{9} = 1$",
+      "$\\dfrac{x^2}{4} + \\dfrac{y^2}{9} = 1$",
+      "$\\dfrac{x^2}{9} - \\dfrac{y^2}{4} = 1$",
+      "$\\dfrac{y^2}{9} - \\dfrac{x^2}{4} = 1$"
+     ],
+     "correctIndex": 0,
+     "explanation": "It opens left and right with vertices $(\\pm 2, 0)$, and the asymptotes $y = \\pm\\dfrac{3}{2}x$ give $b = 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What are the asymptotes of $\\dfrac{y^2}{25} - \\dfrac{x^2}{4} = 1$?",
+     "choices": [
+      "$y = \\pm\\dfrac{2}{5}x$",
+      "$y = \\pm\\dfrac{25}{4}x$",
+      "$y = \\pm 5x$",
+      "$y = \\pm\\dfrac{5}{2}x$"
+     ],
+     "correctIndex": 3,
+     "explanation": "For inputs of large size, $\\dfrac{y^2}{25} \\approx \\dfrac{x^2}{4}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which describes the graph of $x^2 - 4x + y^2 + 6y = 3$?",
+     "choices": [
+      "A circle with center $(2, -3)$ and radius $\\sqrt{3}$",
+      "A circle with center $(-2, 3)$ and radius $4$",
+      "A circle with center $(2, -3)$ and radius $4$",
+      "A circle with center $(2, -3)$ and radius $16$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$(x - 2)^2 + (y + 3)^2 = 3 + 4 + 9 = 16$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which describes the graph of $x = -2(y - 1)^2 + 5$?",
+     "choices": [
+      "A parabola that opens right with vertex $(5, 1)$",
+      "A parabola that opens left with vertex $(5, 1)$",
+      "A parabola that opens down with vertex $(1, 5)$",
+      "A parabola that opens left with vertex $(1, 5)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$y$ is squared, so it opens sideways. The negative coefficient makes it open left."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What are the vertices of $\\dfrac{(x - 2)^2}{9} - \\dfrac{(y + 1)^2}{16} = 1$?",
+     "choices": [
+      "$(-1, -1)$ and $(5, -1)$",
+      "$(2, -5)$ and $(2, 3)$",
+      "$(-7, -1)$ and $(11, -1)$",
+      "$(-3, 0)$ and $(3, 0)$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The center is $(2, -1)$, and the vertices are $3$ units to the left and right."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The ellipse $\\dfrac{x^2}{30} + \\dfrac{y^2}{11} = 1$ has a point with $x = 4$ and $y > 0$. What is $y$?",
+     "choices": [
+      "$2.422$",
+      "$5.133$",
+      "$3.317$",
+      "$2.266$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$y = \\sqrt{11\\left(1 - \\dfrac{16}{30}\\right)} \\approx 2.266$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "How many points do the graphs of $\\dfrac{x^2}{16} + \\dfrac{y^2}{4} = 1$ and $y = x^2 - 3$ have in common?",
+     "choices": [
+      "$3$",
+      "$1$",
+      "$4$",
+      "$2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Graph both. The parabola starts below the ellipse at $(0, -3)$, enters through the bottom at two points and leaves through the top part at two more."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For which values of $k$ is $x^2 + ky^2 = 4$ a hyperbola?",
+     "choices": [
+      "$k = 0$",
+      "$k < 0$",
+      "$k > 1$",
+      "$k > 0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The squared terms must have opposite signs. $k = 0$ gives two vertical lines."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Symbolic Manipulations",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "**Part A** Consider $9x^2 + 4y^2 - 18x + 16y = 11$.\n\n(i) Write the equation in the standard form of a conic section by completing the square.\n\n(ii) Name the conic section and give its center and its horizontal and vertical radii.\n\n**Part B** Consider $\\dfrac{y^2}{9} - \\dfrac{(x - 2)^2}{16} = 1$.\n\n(i) Find the center and the vertices.\n\n(ii) Find the equations of the asymptotes.\n\n**Part C**\n\n(i) A parabola has vertex $(-1, 4)$, opens to the right and passes through $(5, 6)$. Find its equation.\n\n(ii) Explain how you can tell whether $Ax^2 + By^2 = 1$ (with $A, B \\ne 0$) is an ellipse or a hyperbola from the signs of $A$ and $B$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): (x - 1)^2/4 + (y + 2)^2/9 = 1"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): ellipse, center (1, -2), horizontal radius 2 and vertical radius 3"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): center (2, 0) and vertices (2, 3) and (2, -3)"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): y = (3/4)(x - 2) and y = -(3/4)(x - 2)"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): x = (3/2)(y - 4)^2 - 1"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): both positive gives an ellipse (or circle); opposite signs give a hyperbola"
+      }
+     ],
+     "solution": "**A** (i) $9(x - 1)^2 + 4(y + 2)^2 = 11 + 9 + 16 = 36$, so $\\dfrac{(x - 1)^2}{4} + \\dfrac{(y + 2)^2}{9} = 1$. (ii) An ellipse with center $(1, -2)$, horizontal radius $2$ and vertical radius $3$.\n\n**B** (i) Center $(2, 0)$; vertices $(2, 3)$ and $(2, -3)$. (ii) $y = \\pm\\dfrac{3}{4}(x - 2)$.\n\n**C** (i) $x = a(y - 4)^2 - 1$ and $5 = 4a - 1$, so $a = \\dfrac{3}{2}$. (ii) Both positive: ellipse (a circle if they are equal). Opposite signs: hyperbola."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "Which describes the graph of $\\dfrac{(x - 1)^2}{9} + \\dfrac{(y + 2)^2}{4} = 1$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What are the vertices of the hyperbola $\\dfrac{x^2}{16} - \\dfrac{y^2}{9} = 1$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the vertex of the parabola $y = (x - 3)^2 + 1$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which conic section is the graph of $4x^2 + 9y^2 = 36$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which describes the graph of $x = y^2$?",
+     "difficulty": "easy",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "4.7 Parametrization of Implicitly Defined Functions",
+   "focus": "## Going further: which identity fits?\n- $\\cos^2 t + \\sin^2 t = 1$ fits **sums**: circles and ellipses.\n- $\\sec^2 t - \\tan^2 t = 1$ fits **differences**: hyperbolas.\n- For $y = f(x)$, use $x = t,\\ y = f(t)$. For $x = g(y)$, use $x = g(t),\\ y = t$.\n\n:::example A shifted ellipse\nParametrize $\\dfrac{(x + 1)^2}{16} + \\dfrac{(y - 2)^2}{49} = 1$.\n:::solution\n$x = -1 + 4\\cos t$, $y = 2 + 7\\sin t$ for $0 \\le t \\le 2\\pi$.\n:::\n:::\n\n:::tip\nAlways check a parametrization by substituting it into the original equation.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which is a parametrization of $x = y^3 - y$?",
+     "choices": [
+      "$x = t^3 - t,\\ y = -t$",
+      "$x = t^3,\\ y = t$",
+      "$x = t,\\ y = t^3 - t$",
+      "$x = t^3 - t,\\ y = t$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$x$ is given in terms of $y$, so let $y = t$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which parametrizes $\\dfrac{(x - 3)^2}{4} + \\dfrac{(y + 1)^2}{36} = 1$?",
+     "choices": [
+      "$x = 3 + 6\\cos t,\\ y = -1 + 2\\sin t$",
+      "$x = 3 + 4\\cos t,\\ y = -1 + 36\\sin t$",
+      "$x = 3 + 2\\cos t,\\ y = -1 + 6\\sin t$",
+      "$x = -3 + 2\\cos t,\\ y = 1 + 6\\sin t$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Center $(3, -1)$, horizontal radius $2$, vertical radius $6$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which parametrizes the hyperbola $\\dfrac{x^2}{9} - \\dfrac{y^2}{16} = 1$?",
+     "choices": [
+      "$x = 3\\tan t,\\ y = 4\\sec t$",
+      "$x = 3\\sec t,\\ y = 4\\tan t$",
+      "$x = 3\\cos t,\\ y = 4\\sin t$",
+      "$x = 9\\sec t,\\ y = 16\\tan t$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\sec^2 t - \\tan^2 t = 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which conic is given by $x = 2\\tan t$, $y = 5\\sec t$?",
+     "choices": [
+      "A hyperbola that opens up and down",
+      "A hyperbola that opens left and right",
+      "An ellipse that is taller than it is wide",
+      "A parabola that opens up"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{y^2}{25} - \\dfrac{x^2}{4} = \\sec^2 t - \\tan^2 t = 1$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which parametrization covers the **whole** parabola $y = x^2$?",
+     "choices": [
+      "$x = t^2,\\ y = t^4$ for all real $t$",
+      "$x = 2^t,\\ y = 4^t$ for all real $t$",
+      "$x = \\sin t,\\ y = \\sin^2 t$ for all real $t$",
+      "$x = t^3,\\ y = t^6$ for all real $t$"
+     ],
+     "correctIndex": 3,
+     "explanation": "All satisfy $y = x^2$, but only $t^3$ takes every real value. The others cover part of the curve."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The ellipse $x = 4\\cos t$, $y = 3\\sin t$ is traced for $\\dfrac{\\pi}{2} \\le t \\le \\dfrac{3\\pi}{2}$. Which part is drawn?",
+     "choices": [
+      "The right half",
+      "The lower half",
+      "The left half",
+      "The upper half"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\cos t \\le 0$ on this interval, so $x \\le 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The curve $x = 5\\cos t$, $y = 5\\sin t$ is stretched to $x = 5\\cos t$, $y = 10\\sin t$. Which equation describes the new curve?",
+     "choices": [
+      "$\\dfrac{x^2}{100} + \\dfrac{y^2}{25} = 1$",
+      "$\\dfrac{x^2}{25} + \\dfrac{y^2}{100} = 1$",
+      "$x^2 + y^2 = 100$",
+      "$\\dfrac{x^2}{5} + \\dfrac{y^2}{10} = 1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The vertical radius becomes $10$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "An ellipse is $x = 6\\cos t$, $y = 2.5\\sin t$ for $0 \\le t < 2\\pi$. At which $t$ is the point $(4, y)$ with $y < 0$?",
+     "choices": [
+      "$5.442$",
+      "$3.983$",
+      "$0.841$",
+      "$2.301$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\cos t = \\dfrac{2}{3}$ at $t \\approx 0.841$ and $5.442$. $\\sin t < 0$ at the second."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For the hyperbola $x = 2\\sec t$, $y = 3\\tan t$, what is the point at $t = 1$?",
+     "choices": [
+      "About $(4.672, 3.702)$",
+      "About $(1.081, 2.524)$",
+      "About $(2.000, 0.052)$",
+      "About $(3.702, 4.672)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\sec 1 = \\dfrac{1}{\\cos 1}$, in radian mode. Check: $\\dfrac{x^2}{4} - \\dfrac{y^2}{9} = 1$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which parametrization of $x^2 + y^2 = 1$ leaves out exactly one point of the circle?",
+     "choices": [
+      "$x = \\cos t,\\ y = \\sin t$ for $0 \\le t \\le \\pi$",
+      "$x = \\cos t,\\ y = \\sin t$ for $0 \\le t \\le 2\\pi$",
+      "$x = \\cos t,\\ y = \\sin t$ for $0 < t < 2\\pi$",
+      "$x = \\cos t,\\ y = \\sin t$ for $0 < t < \\pi$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Only $(1, 0)$ is missing, because $t = 0$ and $t = 2\\pi$ are not included."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Symbolic Manipulations",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "**Part A** Consider the ellipse $\\dfrac{(x - 2)^2}{25} + \\dfrac{y^2}{4} = 1$.\n\n(i) Write a parametrization using cosine and sine.\n\n(ii) Give a domain for $t$ that traces only the upper half.\n\n**Part B** Consider the hyperbola $\\dfrac{x^2}{49} - \\dfrac{y^2}{9} = 1$.\n\n(i) Write a parametrization using secant and tangent.\n\n(ii) Show by substitution that your parametrization satisfies the equation.\n\n**Part C**\n\n(i) Parametrize the parabola $x = 2(y + 1)^2 - 3$.\n\n(ii) A student parametrizes $y = \\sqrt{x}$ as $x = t^2,\\ y = t$ for all real $t$. Explain and correct the error.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): x = 2 + 5 cos t, y = 2 sin t"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): 0 <= t <= pi"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): x = 7 sec t, y = 3 tan t"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): (49 sec^2 t)/49 - (9 tan^2 t)/9 = sec^2 t - tan^2 t = 1"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): x = 2(t + 1)^2 - 3, y = t (or equivalent)"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): negative t gives y < 0, which is not on y = sqrt(x); restrict to t >= 0"
+      }
+     ],
+     "solution": "**A** (i) $x = 2 + 5\\cos t$, $y = 2\\sin t$. (ii) $0 \\le t \\le \\pi$, where $\\sin t \\ge 0$.\n\n**B** (i) $x = 7\\sec t$, $y = 3\\tan t$. (ii) $\\dfrac{49\\sec^2 t}{49} - \\dfrac{9\\tan^2 t}{9} = \\sec^2 t - \\tan^2 t = 1$.\n\n**C** (i) $x = 2(t + 1)^2 - 3$, $y = t$. (ii) For $t < 0$ the point has $y < 0$, but $\\sqrt{x}$ is never negative. The domain must be $t \\ge 0$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "Which parametric equations trace the ellipse $\\dfrac{x^2}{25} + \\dfrac{y^2}{9} = 1$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which is a parametrization of $y = x^2 - 1$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which equation describes the curve $x = 2 + \\cos t$, $y = -1 + 3\\sin t$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which equation describes the curve $x = \\sec t$, $y = \\tan t$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which part of the circle $x^2 + y^2 = 9$ is traced by $x = 3\\cos t$, $y = 3\\sin t$ for $0 \\le t \\le \\pi$?",
+     "difficulty": "easy",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "4.8 Vectors",
+   "focus": "## Going further: what the dot product tells you\n$$\\vec{u} \\cdot \\vec{v} = u_1v_1 + u_2v_2 = \\lVert\\vec{u}\\rVert\\,\\lVert\\vec{v}\\rVert\\cos\\theta$$\n\n| Dot product | Angle between the vectors |\n|---|---|\n| positive | acute |\n| $0$ | right angle |\n| negative | obtuse |\n\n:::example Magnitude and direction\nA vector has magnitude $10$ and direction $120°$. Find its components.\n:::solution\n$\\langle 10\\cos 120°,\\ 10\\sin 120° \\rangle = \\langle -5,\\ 5\\sqrt{3} \\rangle$.\n:::\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What is the magnitude of $\\langle -5, 12 \\rangle$?",
+     "choices": [
+      "$13$",
+      "$17$",
+      "$7$",
+      "$169$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\sqrt{25 + 144} = 13$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Vectors $\\vec{u}$ and $\\vec{v}$ are shown.\n\n![Vectors u and v](/course-img/ap-precalc/u4-vectors.svg)\n\nWhat is $\\vec{u} + \\vec{v}$?",
+     "choices": [
+      "$\\langle 4, 3 \\rangle$",
+      "$\\langle 3, -2 \\rangle$",
+      "$\\langle 5, 2 \\rangle$",
+      "$\\langle 5, 4 \\rangle$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\vec{u} = \\langle 4, 1 \\rangle$ and $\\vec{v} = \\langle 1, 3 \\rangle$. Add the components."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A vector has magnitude $8$ and makes an angle of $150°$ with the positive $x$-axis. What are its components?",
+     "choices": [
+      "$\\langle 4\\sqrt{3}, 4 \\rangle$",
+      "$\\langle -8\\sqrt{3}, 8 \\rangle$",
+      "$\\langle -4\\sqrt{3}, 4 \\rangle$",
+      "$\\langle -4, 4\\sqrt{3} \\rangle$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$8\\cos 150° = -4\\sqrt{3}$ and $8\\sin 150° = 4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For what value of $k$ are $\\langle k, 6 \\rangle$ and $\\langle 3, -2 \\rangle$ perpendicular?",
+     "choices": [
+      "$-4$",
+      "$4$",
+      "$-9$",
+      "$9$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$3k - 12 = 0$. ($k = -9$ makes them parallel.)"
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\vec{u}$ and $\\vec{v}$ have magnitudes $4$ and $5$, and $\\vec{u} \\cdot \\vec{v} = -10$. What is the angle between them?",
+     "choices": [
+      "$120°$",
+      "$150°$",
+      "$60°$",
+      "$90°$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\cos\\theta = \\dfrac{-10}{20} = -\\dfrac{1}{2}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which vector has magnitude $10$ and the direction **opposite** to $\\langle 3, -4 \\rangle$?",
+     "choices": [
+      "$\\langle 6, -8 \\rangle$",
+      "$\\langle -30, 40 \\rangle$",
+      "$\\langle -3, 4 \\rangle$",
+      "$\\langle -6, 8 \\rangle$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\lVert\\langle 3, -4 \\rangle\\rVert = 5$, so multiply by $-2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $\\vec{v} = \\langle 2, -7 \\rangle$ starts at the point $(1, 3)$, where does it end?",
+     "choices": [
+      "$(-1, 10)$",
+      "$(2, -7)$",
+      "$(3, -4)$",
+      "$(1, -10)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Add the components to the starting point."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "What is the angle between $\\langle 3, 1 \\rangle$ and $\\langle 2, 5 \\rangle$, in radians?",
+     "choices": [
+      "$49.764$",
+      "$0.869$",
+      "$1.512$",
+      "$0.646$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\cos\\theta = \\dfrac{11}{\\sqrt{10}\\sqrt{29}}$. $49.764$ is the same angle in degrees."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A boat heads due east at $12$ mph. A current flows due north at $5$ mph, and the wind pushes the boat $2$ mph due west. What is the boat's actual speed?",
+     "choices": [
+      "$11.180$ mph",
+      "$15.000$ mph",
+      "$14.866$ mph",
+      "$13.000$ mph"
+     ],
+     "correctIndex": 0,
+     "explanation": "The sum is $\\langle 10, 5 \\rangle$, with magnitude $\\sqrt{125} \\approx 11.180$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\vec{a} = \\langle 1, 2 \\rangle$ and $\\vec{b} = \\langle 3, -1 \\rangle$. For which $c$ and $d$ is $c\\vec{a} + d\\vec{b} = \\langle 9, 4 \\rangle$?",
+     "choices": [
+      "$c = 6,\\ d = 1$",
+      "$c = 3,\\ d = -2$",
+      "$c = 2,\\ d = 3$",
+      "$c = 3,\\ d = 2$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$c + 3d = 9$ and $2c - d = 4$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Function Concepts",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "Let $\\vec{u} = \\langle 4, 1 \\rangle$ and $\\vec{v} = \\langle 1, 3 \\rangle$, as shown.\n\n![Vectors u and v](/course-img/ap-precalc/u4-vectors.svg)\n\n**Part A**\n\n(i) Find $2\\vec{u} - 3\\vec{v}$.\n\n(ii) Find the exact magnitude of $\\vec{u} + \\vec{v}$.\n\n**Part B**\n\n(i) Find $\\vec{u} \\cdot \\vec{v}$.\n\n(ii) Is the angle between $\\vec{u}$ and $\\vec{v}$ acute, right or obtuse? Give a reason.\n\n**Part C**\n\n(i) Find a unit vector in the direction of $\\vec{v}$.\n\n(ii) Find a nonzero vector perpendicular to $\\vec{u}$ and show that it is perpendicular.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): <5, -7>"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): sqrt(41)"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): 7"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): acute, because the dot product is positive"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): <1/sqrt 10, 3/sqrt 10>"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): for example <-1, 4> (or any multiple), because the dot product with u is 0"
+      }
+     ],
+     "solution": "**A** (i) $\\langle 8 - 3,\\ 2 - 9 \\rangle = \\langle 5, -7 \\rangle$. (ii) $\\lVert\\langle 5, 4 \\rangle\\rVert = \\sqrt{41}$.\n\n**B** (i) $4 + 3 = 7$. (ii) Acute, because the dot product is positive.\n\n**C** (i) $\\left\\langle \\dfrac{1}{\\sqrt{10}},\\ \\dfrac{3}{\\sqrt{10}} \\right\\rangle$. (ii) $\\langle -1, 4 \\rangle$, because $4(-1) + 1(4) = 0$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "What is the magnitude of $\\vec{v} = \\langle 3, -4 \\rangle$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Let $\\vec{u} = \\langle 2, 1 \\rangle$ and $\\vec{v} = \\langle -1, 4 \\rangle$. What is $2\\vec{u} - \\vec{v}$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the unit vector in the direction of $\\langle 6, 8 \\rangle$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the dot product $\\langle 1, 2 \\rangle \\cdot \\langle 4, -2 \\rangle$, and what does it show?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the vector from $P(1, 5)$ to $Q(4, 1)$?",
+     "difficulty": "easy",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "4.9 Vector-Valued Functions",
+   "focus": "## Going further: position, velocity and speed\nIf $\\vec{p}(t) = \\langle x(t), y(t) \\rangle$ is the position:\n- $\\lVert\\vec{p}(t)\\rVert$ is the **distance from the origin**\n- the velocity vector gives the direction of motion (right or left, up or down)\n- $\\lVert\\vec{v}(t)\\rVert$ is the **speed**\n\n:::example Reading a velocity\n$\\vec{v}(2) = \\langle -3, 4 \\rangle$. Describe the motion at $t = 2$.\n:::solution\nMoving left and up, with speed $\\sqrt{9 + 16} = 5$.\n:::\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "For $\\vec{p}(t) = \\langle 3t, 4t \\rangle$, what is the distance from the origin at $t = 2$?",
+     "choices": [
+      "$100$",
+      "$10$",
+      "$5$",
+      "$14$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\lVert\\langle 6, 8 \\rangle\\rVert = 10$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A particle has velocity $\\vec{v}(t) = \\langle t - 4,\\ 6 - 2t \\rangle$. How is it moving at $t = 3.5$?",
+     "choices": [
+      "Left and down",
+      "Left and up",
+      "Right and down",
+      "Right and up"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\vec{v}(3.5) = \\langle -0.5, -1 \\rangle$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A particle has velocity $\\vec{v}(t) = \\langle 2t,\\ 5 \\rangle$. What is its speed at $t = 6$?",
+     "choices": [
+      "$17$",
+      "$12$",
+      "$\\sqrt{17}$",
+      "$13$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\lVert\\langle 12, 5 \\rangle\\rVert = 13$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A drone starts at $(2, 1)$ and has constant velocity $\\langle 3, -1 \\rangle$. Which gives its position at time $t$?",
+     "choices": [
+      "$\\langle 6t,\\ -t \\rangle$",
+      "$\\langle 5t,\\ 0 \\rangle$",
+      "$\\langle 2 + 3t,\\ 1 - t \\rangle$",
+      "$\\langle 3 + 2t,\\ -1 + t \\rangle$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Position $=$ start $+\\ t \\cdot$ velocity."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $\\vec{p}(t) = \\langle 2t - 6,\\ t + 2 \\rangle$, at what time is the particle closest to the origin?",
+     "choices": [
+      "$t = 3$",
+      "$t = 2$",
+      "$t = 0$",
+      "$t = -2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The squared distance is $(2t - 6)^2 + (t + 2)^2 = 5t^2 - 20t + 40$, which has its vertex at $t = 2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "At what time is a particle with velocity $\\vec{v}(t) = \\langle t^2 - 9,\\ t - 3 \\rangle$, $t \\ge 0$, at rest?",
+     "choices": [
+      "$t = 3$",
+      "$t = 9$",
+      "It is never at rest.",
+      "$t = 0$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Both components must be $0$ at the same time, which happens at $t = 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Two particles have positions $\\vec{p}(t) = \\langle t, 3t \\rangle$ and $\\vec{q}(t) = \\langle 8 - t, 12 \\rangle$. What is the distance between them at $t = 4$?",
+     "choices": [
+      "$16$",
+      "$4$",
+      "$12$",
+      "$0$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Both are at $(4, 12)$, so they collide."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A particle has velocity $\\vec{v}(t) = \\langle 4\\cos t,\\ e^{0.2t} \\rangle$. What is its speed at $t = 2$?",
+     "choices": [
+      "$-0.173$",
+      "$4.267$",
+      "$2.235$",
+      "$3.156$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\sqrt{(4\\cos 2)^2 + (e^{0.4})^2} \\approx 2.235$, in radian mode."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A particle has position $\\vec{p}(t) = \\langle t^2 - 5t,\\ 3t - 4 \\rangle$ for $0 \\le t \\le 6$. What is its least distance from the origin?",
+     "choices": [
+      "$4.000$",
+      "$3.347$",
+      "$11.206$",
+      "$0.430$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Graph $y = \\sqrt{(x^2 - 5x)^2 + (3x - 4)^2}$ and use the minimum tool. The answer is the output, not the time."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The position of a particle is $\\vec{p}(t) = \\langle 5\\cos(2t),\\ 5\\sin(2t) \\rangle$. Which is true?",
+     "choices": [
+      "Its distance from the origin is constant.",
+      "It moves in a straight line.",
+      "Its velocity is constant.",
+      "Its distance from the origin increases."
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\lVert\\vec{p}(t)\\rVert = 5$ always. Its direction keeps changing, so the velocity is not constant."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Function Concepts",
+     "calculator": 1,
+     "difficulty": "medium",
+     "stem": "A drone flies over a field. Its position in meters after $t$ seconds is $\\vec{p}(t) = \\langle 2t + 1,\\ 12 - 0.5t^2 \\rangle$ for $0 \\le t \\le 4$, and its velocity is $\\vec{v}(t) = \\langle 2,\\ -t \\rangle$.\n\n**Part A**\n\n(i) Find the position of the drone at $t = 2$.\n\n(ii) Find its distance from the origin at $t = 2$.\n\n**Part B**\n\n(i) Describe the direction of motion at $t = 3$.\n\n(ii) Find the speed at $t = 3$.\n\n**Part C**\n\n(i) Find the average rate of change of $\\vec{p}$ on $0 \\le t \\le 4$, as a vector.\n\n(ii) Is the speed of the drone increasing or decreasing for $0 < t < 4$? Give a reason.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): <5, 10> or (5, 10)"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): sqrt(125), about 11.180 meters"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): to the right and down"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): sqrt(13), about 3.606 meters per second"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): <2, -2>"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): increasing, because the speed is sqrt(4 + t^2), which grows as t increases"
+      }
+     ],
+     "solution": "**A** (i) $\\langle 5, 10 \\rangle$. (ii) $\\sqrt{125} \\approx 11.180$ m.\n\n**B** (i) $\\vec{v}(3) = \\langle 2, -3 \\rangle$: right and down. (ii) $\\sqrt{13} \\approx 3.606$ m/s.\n\n**C** (i) $\\dfrac{\\langle 9, 4 \\rangle - \\langle 1, 12 \\rangle}{4} = \\langle 2, -2 \\rangle$. (ii) Increasing. The speed is $\\sqrt{4 + t^2}$, which grows as $t$ increases."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "For $\\vec{p}(t) = \\langle t^2, 2t + 1 \\rangle$, what is $\\vec{p}(3)$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the average rate of change of $\\vec{p}(t) = \\langle t^2, 3t \\rangle$ on $0 \\le t \\le 2$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "For $\\vec{p}(t) = \\langle \\cos t, \\sin t \\rangle$, which is true for all $t$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which equation describes the path traced by $\\vec{p}(t) = \\langle 2t, 4 - t^2 \\rangle$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "For $\\vec{p}(t) = \\langle t, t^2 \\rangle$, what is the displacement from $t = 1$ to $t = 3$?",
+     "difficulty": "easy",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "4.10 Matrices",
+   "focus": "## Going further: row times column\nTo find the entry in row $i$, column $j$ of $AB$, take the **dot product** of row $i$ of $A$ with column $j$ of $B$.\n\n$AB$ exists only when the number of **columns of $A$** equals the number of **rows of $B$**.\n\n:::example One entry\nFind the entry in row 2, column 1 of $\\begin{bmatrix} 1 & 5 \\\\ 2 & 3 \\end{bmatrix}\\begin{bmatrix} 4 & 0 \\\\ 1 & 6 \\end{bmatrix}$.\n:::solution\n$2 \\cdot 4 + 3 \\cdot 1 = 11$.\n:::\n:::\n\n:::warning\nIn general $AB \\ne BA$. The order matters.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What are the dimensions of $\\begin{bmatrix} 1 & 0 & 4 \\\\ 2 & 5 & 7 \\end{bmatrix}$?",
+     "choices": [
+      "$3 \\times 2$",
+      "$2 \\times 2$",
+      "$2 \\times 3$",
+      "$6 \\times 1$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Rows first, then columns."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is $\\begin{bmatrix} 2 & -1 \\\\ 0 & 3 \\end{bmatrix}\\begin{bmatrix} 4 \\\\ 5 \\end{bmatrix}$?",
+     "choices": [
+      "$\\begin{bmatrix} 3 \\\\ 12 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 3 \\\\ 15 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 13 \\\\ 15 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 8 \\\\ 15 \\end{bmatrix}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$2 \\cdot 4 + (-1) \\cdot 5 = 3$ and $0 \\cdot 4 + 3 \\cdot 5 = 15$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Let $A = \\begin{bmatrix} 1 & 2 \\\\ 0 & 1 \\end{bmatrix}$ and $B = \\begin{bmatrix} 3 & 0 \\\\ 1 & 2 \\end{bmatrix}$. What is $BA$?",
+     "choices": [
+      "$\\begin{bmatrix} 3 & 6 \\\\ 1 & 4 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 3 & 0 \\\\ 0 & 2 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 5 & 4 \\\\ 1 & 2 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 4 & 2 \\\\ 1 & 3 \\end{bmatrix}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Rows of $B$ times columns of $A$. $\\begin{bmatrix} 5 & 4 \\\\ 1 & 2 \\end{bmatrix}$ is $AB$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For which $x$ and $y$ is $\\begin{bmatrix} x & 2 \\\\ 1 & 3 \\end{bmatrix}\\begin{bmatrix} 1 \\\\ y \\end{bmatrix} = \\begin{bmatrix} 9 \\\\ 10 \\end{bmatrix}$?",
+     "choices": [
+      "$x = 7,\\ y = 1$",
+      "$x = 3,\\ y = 9$",
+      "$x = 9,\\ y = 0$",
+      "$x = 3,\\ y = 3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$1 + 3y = 10$ gives $y = 3$. Then $x + 2(3) = 9$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$A$ is $2 \\times 3$, $B$ is $3 \\times 2$ and $C$ is $2 \\times 2$. Which product is defined?",
+     "choices": [
+      "$BCB$",
+      "$ACB$",
+      "$CAB$",
+      "$BAC$ and $ACB$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$C(2\\times2)$, $A(2\\times3)$, $B(3\\times2)$ gives a $2 \\times 2$ matrix. In $ACB$, $A$ has $3$ columns but $C$ has $2$ rows."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Let $A = \\begin{bmatrix} 0 & 1 \\\\ 0 & 0 \\end{bmatrix}$. What is $A^2$, and what does it show?",
+     "choices": [
+      "$\\begin{bmatrix} 1 & 0 \\\\ 0 & 1 \\end{bmatrix}$; $A$ is its own inverse",
+      "$\\begin{bmatrix} 0 & 0 \\\\ 0 & 0 \\end{bmatrix}$; a product can be the zero matrix even when neither factor is",
+      "$\\begin{bmatrix} 0 & 1 \\\\ 0 & 0 \\end{bmatrix}$; $A$ is the identity matrix",
+      "$\\begin{bmatrix} 0 & 1 \\\\ 0 & 0 \\end{bmatrix}$; squaring never changes a matrix"
+     ],
+     "correctIndex": 1,
+     "explanation": "Every entry is $0$. This never happens with nonzero real numbers."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The identity matrix is $I = \\begin{bmatrix} 1 & 0 \\\\ 0 & 1 \\end{bmatrix}$. For any $2 \\times 2$ matrix $A$, which is true?",
+     "choices": [
+      "$AI = IA = A$",
+      "$AI = A^{-1}$",
+      "$A + I = A$",
+      "$AI = I$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Multiplying by $I$ changes nothing, like multiplying a number by $1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Use a calculator. If $A = \\begin{bmatrix} 1.2 & 0.5 \\\\ 0.3 & 0.9 \\end{bmatrix}$, what is the entry in row $1$, column $2$ of $A^3$?",
+     "choices": [
+      "$1.0440$",
+      "$0.1250$",
+      "$1.0500$",
+      "$1.7400$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Enter $A$ and find $A^3$. $0.1250$ comes from cubing only that entry, which is not how matrix powers work."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A shop sells pens, books and bags. Prices in dollars are the row $\\begin{bmatrix} 1.5 & 6 & 22 \\end{bmatrix}$. Sales on two days are the columns of $\\begin{bmatrix} 40 & 55 \\\\ 12 & 9 \\\\ 3 & 5 \\end{bmatrix}$. What does the product give?",
+     "choices": [
+      "The number of items sold each day",
+      "Revenue of $246.50$ dollars on day 1 and $198$ dollars on day 2",
+      "Revenue of $198$ dollars on day 1 and $246.50$ dollars on day 2",
+      "Total revenue of $444.50$ dollars only"
+     ],
+     "correctIndex": 2,
+     "explanation": "$1.5(40) + 6(12) + 22(3) = 198$ and $1.5(55) + 6(9) + 22(5) = 246.5$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$A$ and $B$ are $2 \\times 2$ matrices. Which is always equal to $(A + B)(A - B)$?",
+     "choices": [
+      "$A^2 - B^2$",
+      "$A^2 - AB + BA - B^2$",
+      "$A^2 + B^2$",
+      "$A^2 - 2AB - B^2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$AB$ and $BA$ may be different, so the middle terms do not cancel."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Symbolic Manipulations",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "Let $A = \\begin{bmatrix} 2 & 1 \\\\ -1 & 3 \\end{bmatrix}$, $B = \\begin{bmatrix} 0 & 4 \\\\ 1 & -2 \\end{bmatrix}$ and $\\vec{v} = \\begin{bmatrix} 3 \\\\ -1 \\end{bmatrix}$.\n\n**Part A**\n\n(i) Find $A\\vec{v}$.\n\n(ii) Find $AB$.\n\n**Part B**\n\n(i) Find $BA$.\n\n(ii) What do your answers show about matrix multiplication?\n\n**Part C** Let $C$ be a $3 \\times 2$ matrix.\n\n(i) State which of $AC$ and $CA$ is defined, and give its dimensions.\n\n(ii) Explain why the other product is not defined.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): the column [5, -6]"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): [[1, 6], [3, -10]]"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): [[-4, 12], [4, -5]]"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): matrix multiplication is not commutative (AB is not equal to BA)"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): CA is defined and is 3 x 2"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): A has 2 columns but C has 3 rows, so AC is not defined"
+      }
+     ],
+     "solution": "**A** (i) $\\begin{bmatrix} 5 \\\\ -6 \\end{bmatrix}$. (ii) $\\begin{bmatrix} 1 & 6 \\\\ 3 & -10 \\end{bmatrix}$.\n\n**B** (i) $\\begin{bmatrix} -4 & 12 \\\\ 4 & -5 \\end{bmatrix}$. (ii) $AB \\ne BA$, so matrix multiplication is not commutative.\n\n**C** (i) $CA$ is defined: $(3 \\times 2)(2 \\times 2)$ gives $3 \\times 2$. (ii) For $AC$, $A$ has $2$ columns but $C$ has $3$ rows. These numbers must be equal."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "Matrix $A$ is $2 \\times 3$ and matrix $B$ is $3 \\times 4$. What are the dimensions of $AB$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "What is $\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}\\begin{bmatrix} 2 & 0 \\\\ 1 & 1 \\end{bmatrix}$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Matrix $A$ is $2 \\times 3$ and matrix $B$ is $3 \\times 1$. Which statement is true?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is $3\\begin{bmatrix} 1 & -2 \\\\ 0 & 4 \\end{bmatrix}$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which statement about $2 \\times 2$ matrices $A$ and $B$ is true in general?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "4.11 The Inverse and Determinant of a Matrix",
+   "focus": "## Going further: three facts from one number\nFor $A = \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}$, $\\det A = ad - bc$.\n\n- $\\det A \\ne 0$: $A$ has an inverse, $A^{-1} = \\dfrac{1}{ad - bc}\\begin{bmatrix} d & -b \\\\ -c & a \\end{bmatrix}$\n- $|\\det A|$ is the **area** of the parallelogram formed by the columns (or rows)\n- $\\det A = 0$: the column vectors are **parallel**, and there is no inverse\n\n:::example Solving with an inverse\nIf $A\\vec{x} = \\vec{b}$ and $A^{-1}$ exists, then $\\vec{x} = A^{-1}\\vec{b}$. Multiply on the **left**.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What is $\\det\\begin{bmatrix} 4 & -2 \\\\ 3 & 1 \\end{bmatrix}$?",
+     "choices": [
+      "$2$",
+      "$-2$",
+      "$-10$",
+      "$10$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$4(1) - (-2)(3) = 10$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the inverse of $\\begin{bmatrix} 4 & 2 \\\\ 1 & 1 \\end{bmatrix}$?",
+     "choices": [
+      "$\\dfrac{1}{6}\\begin{bmatrix} 1 & -2 \\\\ -1 & 4 \\end{bmatrix}$",
+      "$2\\begin{bmatrix} 1 & -2 \\\\ -1 & 4 \\end{bmatrix}$",
+      "$\\dfrac{1}{2}\\begin{bmatrix} 1 & -2 \\\\ -1 & 4 \\end{bmatrix}$",
+      "$\\dfrac{1}{2}\\begin{bmatrix} 4 & -2 \\\\ -1 & 1 \\end{bmatrix}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The determinant is $4 - 2 = 2$. Swap $4$ and $1$, and change the signs of $2$ and $1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the area of the parallelogram formed by $\\langle 2, 5 \\rangle$ and $\\langle 4, 1 \\rangle$?",
+     "choices": [
+      "$9$",
+      "$18$",
+      "$-18$",
+      "$22$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$|2(1) - 5(4)| = |-18| = 18$. An area is never negative."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For which values of $k$ is $\\begin{bmatrix} k & 4 \\\\ 4 & k \\end{bmatrix}$ **not** invertible?",
+     "choices": [
+      "$k = 4$ and $k = -4$",
+      "$k = 4$ only",
+      "$k = 0$",
+      "$k = 16$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$k^2 - 16 = 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$A^{-1} = \\begin{bmatrix} 2 & 1 \\\\ 3 & 2 \\end{bmatrix}$ and $A\\vec{x} = \\begin{bmatrix} 4 \\\\ -1 \\end{bmatrix}$. What is $\\vec{x}$?",
+     "choices": [
+      "$\\begin{bmatrix} 8 \\\\ -3 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 9 \\\\ -14 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 5 \\\\ 2 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 7 \\\\ 10 \\end{bmatrix}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\vec{x} = A^{-1}\\vec{b}$: $2(4) + 1(-1) = 7$ and $3(4) + 2(-1) = 10$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "If $\\det A = 5$, what is $\\det(3A)$ for a $2 \\times 2$ matrix $A$?",
+     "choices": [
+      "$15$",
+      "$8$",
+      "$45$",
+      "$125$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each of the two columns is multiplied by $3$, so the determinant is multiplied by $3^2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The vectors $\\langle 6, k \\rangle$ and $\\langle 2, 5 \\rangle$ are parallel. What is $\\det\\begin{bmatrix} 6 & 2 \\\\ k & 5 \\end{bmatrix}$?",
+     "choices": [
+      "$15$",
+      "$0$",
+      "$30$",
+      "$1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Parallel vectors form no area. (Here $k = 15$.)"
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Use a calculator. The system $3.2x + 1.5y = 10$, $0.8x - 2.1y = 4$ is solved with an inverse matrix. What is $x$?",
+     "choices": [
+      "$3.409$",
+      "$-0.606$",
+      "$3.125$",
+      "$-3.409$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\vec{x} = A^{-1}\\vec{b}$ with $A = \\begin{bmatrix} 3.2 & 1.5 \\\\ 0.8 & -2.1 \\end{bmatrix}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A triangle has vertices $(0, 0)$, $(5.2, 1.7)$ and $(2.4, 6.3)$. What is its area?",
+     "choices": [
+      "$16.380$",
+      "$18.420$",
+      "$28.680$",
+      "$14.340$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{1}{2}|5.2(6.3) - 1.7(2.4)| = 14.34$. The parallelogram has twice this area."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$A$ and $B$ are invertible $2 \\times 2$ matrices. Which equals $(AB)^{-1}$?",
+     "choices": [
+      "$\\dfrac{1}{A^{-1}B^{-1}}$",
+      "$A^{-1}B^{-1}$",
+      "$B^{-1}A^{-1}$",
+      "$BA$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = I$. The order reverses."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Symbolic Manipulations",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "Let $A = \\begin{bmatrix} 3 & 1 \\\\ 4 & 2 \\end{bmatrix}$.\n\n**Part A**\n\n(i) Find $\\det A$.\n\n(ii) Find $A^{-1}$.\n\n**Part B**\n\n(i) Verify your answer by finding $AA^{-1}$.\n\n(ii) Use $A^{-1}$ to solve $3x + y = 7$, $4x + 2y = 6$.\n\n**Part C** Let $B = \\begin{bmatrix} 6 & k \\\\ 2 & 3 \\end{bmatrix}$.\n\n(i) Find the value of $k$ for which $B$ has no inverse.\n\n(ii) Describe the vectors $\\langle 6, k \\rangle$ and $\\langle 2, 3 \\rangle$ for this value of $k$, and explain the connection with area.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): 2"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): [[1, -1/2], [-2, 3/2]]"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): shows the product is the identity matrix"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): x = 4 and y = -5"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): k = 9"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): they are parallel, so the parallelogram has area 0 and the determinant is 0"
+      }
+     ],
+     "solution": "**A** (i) $6 - 4 = 2$. (ii) $\\dfrac{1}{2}\\begin{bmatrix} 2 & -1 \\\\ -4 & 3 \\end{bmatrix} = \\begin{bmatrix} 1 & -\\frac{1}{2} \\\\ -2 & \\frac{3}{2} \\end{bmatrix}$.\n\n**B** (i) $\\begin{bmatrix} 3 & 1 \\\\ 4 & 2 \\end{bmatrix}\\begin{bmatrix} 1 & -\\frac{1}{2} \\\\ -2 & \\frac{3}{2} \\end{bmatrix} = \\begin{bmatrix} 1 & 0 \\\\ 0 & 1 \\end{bmatrix}$. (ii) $A^{-1}\\begin{bmatrix} 7 \\\\ 6 \\end{bmatrix} = \\begin{bmatrix} 4 \\\\ -5 \\end{bmatrix}$, so $x = 4$ and $y = -5$.\n\n**C** (i) $18 - 2k = 0$, so $k = 9$. (ii) $\\langle 6, 9 \\rangle = 3\\langle 2, 3 \\rangle$, so they are parallel. The parallelogram is flat, with area $0$, which is why the determinant is $0$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "What is $\\det\\begin{bmatrix} 3 & 5 \\\\ 1 & 2 \\end{bmatrix}$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the inverse of $\\begin{bmatrix} 2 & 1 \\\\ 5 & 3 \\end{bmatrix}$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which matrix has no inverse?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "For what value of $k$ does $\\begin{bmatrix} k & 2 \\\\ 3 & 6 \\end{bmatrix}$ have no inverse?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the area of the parallelogram formed by the vectors $\\langle 3, 0 \\rangle$ and $\\langle 1, 2 \\rangle$?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "4.12 Linear Transformations and Matrices",
+   "focus": "## Going further: watch the unit vectors\nThe **columns** of a transformation matrix are the images of $\\langle 1, 0 \\rangle$ and $\\langle 0, 1 \\rangle$. If you know where these two go, you know the whole transformation.\n\nA linear transformation always sends $\\langle 0, 0 \\rangle$ to $\\langle 0, 0 \\rangle$.\n\n:::key Rotation by $\\theta$ counterclockwise\n$$\\begin{bmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{bmatrix}$$\n:::\n\n:::example Build a matrix\nA transformation sends $\\langle 1, 0 \\rangle$ to $\\langle 0, 5 \\rangle$ and $\\langle 0, 1 \\rangle$ to $\\langle 2, 1 \\rangle$. Its matrix is $\\begin{bmatrix} 0 & 2 \\\\ 5 & 1 \\end{bmatrix}$.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The transformation with matrix $\\begin{bmatrix} 1 & 3 \\\\ 0 & 2 \\end{bmatrix}$ is applied to $\\langle 2, 1 \\rangle$. What is the image?",
+     "choices": [
+      "$\\langle 5, 2 \\rangle$",
+      "$\\langle 7, 2 \\rangle$",
+      "$\\langle 2, 8 \\rangle$",
+      "$\\langle 5, 4 \\rangle$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$1(2) + 3(1) = 5$ and $0(2) + 2(1) = 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The unit square (dashed) is mapped to the shaded parallelogram.\n\n![A unit square and its image](/course-img/ap-precalc/u4-transform.svg)\n\nWhich matrix gives this transformation?",
+     "choices": [
+      "$\\begin{bmatrix} 2 & 0 \\\\ 1 & 1 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 1 & 2 \\\\ 1 & 0 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 2 & 1 \\\\ 1 & 0 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 2 & 1 \\\\ 0 & 1 \\end{bmatrix}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\langle 1, 0 \\rangle \\to \\langle 2, 0 \\rangle$ and $\\langle 0, 1 \\rangle \\to \\langle 1, 1 \\rangle$. These are the columns."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which matrix rotates vectors counterclockwise by $\\dfrac{\\pi}{6}$?",
+     "choices": [
+      "$\\begin{bmatrix} \\frac{1}{2} & -\\frac{\\sqrt{3}}{2} \\\\ \\frac{\\sqrt{3}}{2} & \\frac{1}{2} \\end{bmatrix}$",
+      "$\\begin{bmatrix} \\frac{\\sqrt{3}}{2} & \\frac{1}{2} \\\\ -\\frac{1}{2} & \\frac{\\sqrt{3}}{2} \\end{bmatrix}$",
+      "$\\begin{bmatrix} \\frac{\\sqrt{3}}{2} & -\\frac{1}{2} \\\\ \\frac{1}{2} & \\frac{\\sqrt{3}}{2} \\end{bmatrix}$",
+      "$\\begin{bmatrix} \\frac{\\sqrt{3}}{2} & \\frac{1}{2} \\\\ \\frac{1}{2} & \\frac{\\sqrt{3}}{2} \\end{bmatrix}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Use $\\cos\\dfrac{\\pi}{6} = \\dfrac{\\sqrt{3}}{2}$ and $\\sin\\dfrac{\\pi}{6} = \\dfrac{1}{2}$. The first wrong option rotates clockwise."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A region of area $6$ is transformed by the matrix $\\begin{bmatrix} 1 & 4 \\\\ 2 & 3 \\end{bmatrix}$. What is the area of its image?",
+     "choices": [
+      "$66$",
+      "$30$",
+      "$-30$",
+      "$5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$|\\det| = |3 - 8| = 5$, and $5 \\cdot 6 = 30$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "What does the transformation $\\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix}$ do to the plane?",
+     "choices": [
+      "Reflects it over the line $y = x$",
+      "Leaves it unchanged",
+      "Rotates it by $\\dfrac{\\pi}{2}$",
+      "Reflects it over the $x$-axis"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\langle x, y \\rangle \\to \\langle y, x \\rangle$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which is **not** a linear transformation?",
+     "choices": [
+      "$L(x, y) = (x - y,\\ 2x)$",
+      "$L(x, y) = (3x,\\ y)$",
+      "$L(x, y) = (y,\\ -x)$",
+      "$L(x, y) = (x + 1,\\ y)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "A linear transformation sends $(0, 0)$ to $(0, 0)$, but this one gives $(1, 0)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A linear transformation $L$ satisfies $L(\\langle 1, 0 \\rangle) = \\langle 2, -1 \\rangle$ and $L(\\langle 0, 1 \\rangle) = \\langle 0, 4 \\rangle$. What is $L(\\langle 3, 2 \\rangle)$?",
+     "choices": [
+      "$\\langle 6, 8 \\rangle$",
+      "$\\langle 6, 11 \\rangle$",
+      "$\\langle 6, 5 \\rangle$",
+      "$\\langle 2, 3 \\rangle$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$3\\langle 2, -1 \\rangle + 2\\langle 0, 4 \\rangle = \\langle 6, 5 \\rangle$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The vector $\\langle 5, 2 \\rangle$ is rotated counterclockwise by $0.8$ radians. What is the image?",
+     "choices": [
+      "About $(4.980, 2.049)$",
+      "About $(2.049, 4.980)$",
+      "About $(4.971, 2.070)$",
+      "About $(4.918, -2.193)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$(5\\cos 0.8 - 2\\sin 0.8,\\ 5\\sin 0.8 + 2\\cos 0.8)$. The option $(4.918, -2.193)$ is a clockwise rotation."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The matrix $\\begin{bmatrix} 0.6 & -0.8 \\\\ 0.8 & 0.6 \\end{bmatrix}$ is a rotation. By about what angle, in radians?",
+     "choices": [
+      "$0.927$ counterclockwise",
+      "$0.927$ clockwise",
+      "$53.130$ counterclockwise",
+      "$0.644$ counterclockwise"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\cos\\theta = 0.6$ and $\\sin\\theta = 0.8$, so $\\theta \\approx 0.927$ radians."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A linear transformation has matrix $\\begin{bmatrix} 2 & 4 \\\\ 1 & 2 \\end{bmatrix}$. What happens to the whole plane?",
+     "choices": [
+      "Its areas are doubled.",
+      "It is rotated.",
+      "It is reflected over a line.",
+      "It is flattened onto a single line."
+     ],
+     "correctIndex": 3,
+     "explanation": "The determinant is $0$ and the columns are parallel, so every image is a multiple of $\\langle 2, 1 \\rangle$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Function Concepts",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "A linear transformation $L$ has matrix $A = \\begin{bmatrix} 2 & -1 \\\\ 1 & 3 \\end{bmatrix}$.\n\n**Part A**\n\n(i) Find $L(\\langle 1, 0 \\rangle)$ and $L(\\langle 0, 1 \\rangle)$.\n\n(ii) Find $L(\\langle 4, -2 \\rangle)$.\n\n**Part B**\n\n(i) Find $\\det A$.\n\n(ii) A triangle has area $5$. Find the area of its image under $L$, and explain your reasoning.\n\n**Part C**\n\n(i) Write the matrix for a counterclockwise rotation by $\\dfrac{\\pi}{4}$.\n\n(ii) Explain why $T(x, y) = (2x - y + 3,\\ x + 3y)$ is not a linear transformation.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): <2, 1> and <-1, 3>"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): <10, -2>"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): 7"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): 35, because areas are multiplied by the absolute value of the determinant"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): [[sqrt2/2, -sqrt2/2], [sqrt2/2, sqrt2/2]]"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): it sends (0, 0) to (3, 0) instead of (0, 0) (or it has a constant term)"
+      }
+     ],
+     "solution": "**A** (i) $\\langle 2, 1 \\rangle$ and $\\langle -1, 3 \\rangle$, the columns of $A$. (ii) $\\langle 8 + 2,\\ 4 - 6 \\rangle = \\langle 10, -2 \\rangle$.\n\n**B** (i) $6 + 1 = 7$. (ii) $7 \\cdot 5 = 35$. Areas are multiplied by $|\\det A|$.\n\n**C** (i) $\\begin{bmatrix} \\frac{\\sqrt{2}}{2} & -\\frac{\\sqrt{2}}{2} \\\\ \\frac{\\sqrt{2}}{2} & \\frac{\\sqrt{2}}{2} \\end{bmatrix}$. (ii) $T(0, 0) = (3, 0)$, but a linear transformation must send $(0, 0)$ to $(0, 0)$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "The matrix $\\begin{bmatrix} 0 & -1 \\\\ 1 & 0 \\end{bmatrix}$ rotates vectors counterclockwise by $\\dfrac{\\pi}{2}$. What is the image of $\\langle 3, 1 \\rangle$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which matrix reflects vectors over the $x$-axis?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "The transformation with matrix $\\begin{bmatrix} 2 & 0 \\\\ 0 & 2 \\end{bmatrix}$ is applied to a figure of area $5$. What is the area of the image?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which matrix represents $L(x, y) = (x + 2y,\\; 3x - y)$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which matrix rotates vectors by $\\pi$ radians?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "4.13 Matrices as Functions",
+   "focus": "## Going further: composition and inverses\nIf $L_1$ has matrix $A$ and $L_2$ has matrix $B$, then \"first $L_1$, then $L_2$\" has matrix $BA$. The transformation that is done **first** is written on the **right**, as in $g(f(x))$.\n\nThe inverse function of $L_1$ has matrix $A^{-1}$.\n\n:::example Going back\nA transformation with matrix $\\begin{bmatrix} 1 & 1 \\\\ 0 & 1 \\end{bmatrix}$ sends $\\vec{v}$ to $\\langle 5, 2 \\rangle$. Find $\\vec{v}$.\n:::solution\n$A^{-1} = \\begin{bmatrix} 1 & -1 \\\\ 0 & 1 \\end{bmatrix}$, so $\\vec{v} = \\langle 3, 2 \\rangle$.\n:::\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$L$ is a linear transformation with an inverse, and $L(\\langle 3, 1 \\rangle) = \\langle 7, 4 \\rangle$. What is $L^{-1}(\\langle 7, 4 \\rangle)$?",
+     "choices": [
+      "$\\langle 7, 4 \\rangle$",
+      "$\\langle 3, 1 \\rangle$",
+      "$\\left\\langle \\dfrac{1}{3}, 1 \\right\\rangle$",
+      "$\\langle -7, -4 \\rangle$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The inverse undoes $L$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$L(\\vec{v}) = A\\vec{v}$ with $A = \\begin{bmatrix} 3 & 2 \\\\ 1 & 1 \\end{bmatrix}$. Which matrix represents $L^{-1}$?",
+     "choices": [
+      "$\\begin{bmatrix} 1 & -2 \\\\ -1 & 3 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 3 & -2 \\\\ -1 & 1 \\end{bmatrix}$",
+      "$\\begin{bmatrix} -3 & -2 \\\\ -1 & -1 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 1 & 2 \\\\ 1 & 3 \\end{bmatrix}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\det A = 1$, so swap $3$ and $1$ and change the signs of the other two entries."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "First every vector is reflected over the $x$-axis, then it is doubled in length. Which matrix represents this?",
+     "choices": [
+      "$\\begin{bmatrix} -2 & 0 \\\\ 0 & 2 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 1 & 0 \\\\ 0 & -2 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 2 & 0 \\\\ 0 & 2 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 2 & 0 \\\\ 0 & -2 \\end{bmatrix}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$2I \\cdot \\begin{bmatrix} 1 & 0 \\\\ 0 & -1 \\end{bmatrix}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "First a rotation by $\\dfrac{\\pi}{2}$ counterclockwise, $R = \\begin{bmatrix} 0 & -1 \\\\ 1 & 0 \\end{bmatrix}$, is applied, then the reflection $F = \\begin{bmatrix} 1 & 0 \\\\ 0 & -1 \\end{bmatrix}$. What is the image of $\\langle 1, 0 \\rangle$?",
+     "choices": [
+      "$\\langle 0, 1 \\rangle$",
+      "$\\langle 1, 0 \\rangle$",
+      "$\\langle 0, -1 \\rangle$",
+      "$\\langle -1, 0 \\rangle$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The rotation gives $\\langle 0, 1 \\rangle$ and the reflection over the $x$-axis gives $\\langle 0, -1 \\rangle$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "With $R = \\begin{bmatrix} 0 & -1 \\\\ 1 & 0 \\end{bmatrix}$ and $F = \\begin{bmatrix} 1 & 0 \\\\ 0 & -1 \\end{bmatrix}$, which statement is true?",
+     "choices": [
+      "$FR$ is the identity matrix.",
+      "$FR \\ne RF$, so the order of the transformations matters.",
+      "$FR = RF$, so the order does not matter.",
+      "$FR$ is not defined."
+     ],
+     "correctIndex": 1,
+     "explanation": "$FR = \\begin{bmatrix} 0 & -1 \\\\ -1 & 0 \\end{bmatrix}$ but $RF = \\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The matrix of a rotation by $\\alpha$ is multiplied by the matrix of a rotation by $\\beta$. Which matrix entry identity does the upper left entry of the product show?",
+     "choices": [
+      "$\\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta$",
+      "$\\sin(\\alpha + \\beta) = \\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta$",
+      "$\\cos^2\\alpha + \\sin^2\\alpha = 1$",
+      "$\\cos(\\alpha\\beta) = \\cos\\alpha\\cos\\beta$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Two rotations combine into a rotation by $\\alpha + \\beta$, whose upper left entry is $\\cos(\\alpha + \\beta)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\det A = 3$ and $\\det B = -2$. A region of area $4$ is transformed by $A$ and then by $B$. What is the final area?",
+     "choices": [
+      "$-24$",
+      "$4$",
+      "$10$",
+      "$24$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Areas are multiplied by $3$, then by $|-2| = 2$: $4 \\cdot 6 = 24$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Use a calculator. $A = \\begin{bmatrix} 2 & 1 \\\\ 1 & 1 \\end{bmatrix}$. What is $A^5\\begin{bmatrix} 1 \\\\ 0 \\end{bmatrix}$?",
+     "choices": [
+      "$\\begin{bmatrix} 34 \\\\ 21 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 55 \\\\ 34 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 89 \\\\ 55 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 32 \\\\ 1 \\end{bmatrix}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Find $A^5 = \\begin{bmatrix} 89 & 55 \\\\ 55 & 34 \\end{bmatrix}$. The first column is the image of $\\langle 1, 0 \\rangle$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The transformation with matrix $\\begin{bmatrix} 1.5 & 0.4 \\\\ -0.2 & 0.8 \\end{bmatrix}$ sends $\\vec{v}$ to $\\langle 6, 3 \\rangle$. What is $\\vec{v}$?",
+     "choices": [
+      "About $\\langle 4.453, 2.812 \\rangle$",
+      "About $\\langle 2.812, 4.453 \\rangle$",
+      "About $\\langle 10.200, 1.200 \\rangle$",
+      "About $\\langle 4.000, 3.750 \\rangle$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Multiply $\\langle 6, 3 \\rangle$ by the inverse matrix. $\\langle 10.2, 1.2 \\rangle$ uses the original matrix instead."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$A$ is the matrix of a rotation by $\\dfrac{2\\pi}{5}$. What is the least positive integer $n$ for which $A^n = I$?",
+     "choices": [
+      "$5$",
+      "$4$",
+      "$2$",
+      "$10$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$n \\cdot \\dfrac{2\\pi}{5}$ must be a multiple of $2\\pi$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Symbolic Manipulations",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Transformation $L_1$ has matrix $A = \\begin{bmatrix} 1 & 2 \\\\ 0 & 1 \\end{bmatrix}$ and $L_2$ has matrix $B = \\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix}$.\n\n**Part A**\n\n(i) Find the matrix that represents $L_1$ followed by $L_2$.\n\n(ii) Find the image of $\\langle 3, 1 \\rangle$ under $L_1$ followed by $L_2$.\n\n**Part B**\n\n(i) Find the matrix that represents $L_2$ followed by $L_1$.\n\n(ii) Does the order matter? Justify using your matrices.\n\n**Part C**\n\n(i) Find the matrix of the inverse of $L_1$.\n\n(ii) Find the vector that $L_1$ sends to $\\langle 7, 2 \\rangle$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): BA = [[0, 1], [1, 2]]"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): <1, 5>"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): AB = [[2, 1], [1, 0]]"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): yes, because BA is not equal to AB"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): [[1, -2], [0, 1]]"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): <3, 2>"
+      }
+     ],
+     "solution": "**A** (i) $BA = \\begin{bmatrix} 0 & 1 \\\\ 1 & 2 \\end{bmatrix}$. (ii) $\\langle 1,\\ 3 + 2 \\rangle = \\langle 1, 5 \\rangle$.\n\n**B** (i) $AB = \\begin{bmatrix} 2 & 1 \\\\ 1 & 0 \\end{bmatrix}$. (ii) Yes. $AB \\ne BA$, so the two orders give different transformations.\n\n**C** (i) $\\begin{bmatrix} 1 & -2 \\\\ 0 & 1 \\end{bmatrix}$. (ii) $\\langle 7 - 4,\\ 2 \\rangle = \\langle 3, 2 \\rangle$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "A transformation with matrix $A$ is applied to a vector, and then a transformation with matrix $B$ is applied to the result. Which single matrix represents the combined transformation?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Let $A = \\begin{bmatrix} 1 & 1 \\\\ 0 & 1 \\end{bmatrix}$ and $B = \\begin{bmatrix} 2 & 0 \\\\ 0 & 1 \\end{bmatrix}$. What matrix represents applying $A$ first and then $B$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which transformation undoes a counterclockwise rotation by $\\dfrac{\\pi}{3}$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "What single matrix represents rotating counterclockwise by $\\dfrac{\\pi}{2}$ twice?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "A linear transformation maps $\\langle 1, 0 \\rangle$ to $\\langle 2, 1 \\rangle$ and $\\langle 0, 1 \\rangle$ to $\\langle -1, 3 \\rangle$. Which matrix represents it?",
+     "difficulty": "easy",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "4.14 Matrices Modeling Contexts",
+   "focus": "## Going further: predicting with a transition matrix\nIf $\\vec{s}_0$ is the present state and $T$ is the transition matrix (columns add to $1$):\n- after $n$ steps: $\\vec{s}_n = T^n\\vec{s}_0$\n- one step back: $\\vec{s}_{-1} = T^{-1}\\vec{s}_0$\n- **steady state**: $T\\vec{s} = \\vec{s}$, so nothing changes any more\n\n:::example Build the matrix\nEach year $5\\%$ of city people move to the suburbs, and $2\\%$ of suburb people move to the city. With the order (city, suburb):\n$$T = \\begin{bmatrix} 0.95 & 0.02 \\\\ 0.05 & 0.98 \\end{bmatrix}$$\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "In the transition matrix $\\begin{bmatrix} 0.9 & 0.2 \\\\ 0.1 & 0.8 \\end{bmatrix}$, with states in the order (sunny, rainy) and columns for today, what is the probability that a rainy day is followed by a sunny day?",
+     "choices": [
+      "$0.9$",
+      "$0.1$",
+      "$0.2$",
+      "$0.8$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Column 2 is for a rainy day today, and row 1 is for a sunny day tomorrow."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Use $T = \\begin{bmatrix} 0.9 & 0.2 \\\\ 0.1 & 0.8 \\end{bmatrix}$. The present state is $\\begin{bmatrix} 100 \\\\ 200 \\end{bmatrix}$. What is the state after one step?",
+     "choices": [
+      "$\\begin{bmatrix} 90 \\\\ 160 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 130 \\\\ 170 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 110 \\\\ 190 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 170 \\\\ 130 \\end{bmatrix}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$0.9(100) + 0.2(200) = 130$ and $0.1(100) + 0.8(200) = 170$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Each month $15\\%$ of gym A's members move to gym B, and $25\\%$ of gym B's members move to gym A. With the order (A, B), which is the transition matrix?",
+     "choices": [
+      "$\\begin{bmatrix} 0.85 & 0.25 \\\\ 0.15 & 0.75 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 0.85 & 0.75 \\\\ 0.15 & 0.25 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 0.85 & 0.15 \\\\ 0.25 & 0.75 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 0.15 & 0.25 \\\\ 0.85 & 0.75 \\end{bmatrix}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Column A: $85\\%$ stay and $15\\%$ leave. Column B: $25\\%$ go to A and $75\\%$ stay."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Use $T = \\begin{bmatrix} 0.9 & 0.2 \\\\ 0.1 & 0.8 \\end{bmatrix}$. A total of $300$ people is in steady state. How many are in state 1?",
+     "choices": [
+      "$100$",
+      "$150$",
+      "$270$",
+      "$200$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$0.9x + 0.2(300 - x) = x$ gives $60 = 0.3x$, so $x = 200$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which could be a transition matrix, with columns describing where each state goes?",
+     "choices": [
+      "$\\begin{bmatrix} 0.7 & 0.4 \\\\ 0.2 & 0.6 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 0.7 & 0.3 \\\\ 0.4 & 0.6 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 0.7 & 0.4 \\\\ 0.3 & 0.6 \\end{bmatrix}$",
+      "$\\begin{bmatrix} 1.2 & 0.5 \\\\ -0.2 & 0.5 \\end{bmatrix}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each column must add to $1$ and have no negative entries. In the first wrong option the **rows** add to $1$, not the columns."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Use $T = \\begin{bmatrix} 0.9 & 0.2 \\\\ 0.1 & 0.8 \\end{bmatrix}$. After one step the state is $\\begin{bmatrix} 130 \\\\ 170 \\end{bmatrix}$. How can the state one step **earlier** be found?",
+     "choices": [
+      "Divide each entry by the diagonal entries of $T$",
+      "Multiply by $T^{-1}$ on the left",
+      "Multiply by $T^2$ on the left",
+      "Multiply by $T$ on the left"
+     ],
+     "correctIndex": 1,
+     "explanation": "If $T\\vec{s} = \\vec{b}$, then $\\vec{s} = T^{-1}\\vec{b}$, which gives $\\begin{bmatrix} 100 \\\\ 200 \\end{bmatrix}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "In a steady state $\\vec{s}$ of a transition matrix $T$, which must be true?",
+     "choices": [
+      "$T\\vec{s} = \\vec{s}$",
+      "No one changes state any more.",
+      "$T$ is the identity matrix.",
+      "The two entries of $\\vec{s}$ are equal."
+     ],
+     "correctIndex": 0,
+     "explanation": "People may still move, but the numbers leaving and entering each state balance."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Use $T = \\begin{bmatrix} 0.9 & 0.2 \\\\ 0.1 & 0.8 \\end{bmatrix}$ and the initial state $\\begin{bmatrix} 100 \\\\ 200 \\end{bmatrix}$. About how many are in state 1 after $5$ steps?",
+     "choices": [
+      "$175.990$",
+      "$200.000$",
+      "$116.807$",
+      "$183.193$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Find $T^5\\vec{s}_0$ with a calculator. The number is approaching the steady state $200$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Each year a city and its suburbs follow $T = \\begin{bmatrix} 0.95 & 0.02 \\\\ 0.05 & 0.98 \\end{bmatrix}$, in the order (city, suburbs). The populations are now $600$ and $400$ thousand. After how many whole years is the city population first below $450$ thousand?",
+     "choices": [
+      "$8$",
+      "$5$",
+      "$9$",
+      "$15$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Compute $T^n\\vec{s}_0$ for increasing $n$ and watch the first entry."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A quantity vector changes by $\\vec{s}_{n+1} = T\\vec{s}_n$, where the columns of $T$ each add to $1$. What must stay the same at every step?",
+     "choices": [
+      "Each entry of $\\vec{s}_n$",
+      "The total of the entries of $\\vec{s}_n$",
+      "The difference of the entries of $\\vec{s}_n$",
+      "The ratio of the entries of $\\vec{s}_n$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Everyone in a state goes somewhere, so the total does not change."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Function Concepts",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "A school has two lunch lines, Hot and Cold. Each day $30\\%$ of the students in the Hot line change to the Cold line the next day, and $20\\%$ of the students in the Cold line change to the Hot line. Today $400$ students are in the Hot line and $100$ are in the Cold line.\n\n**Part A**\n\n(i) Write the transition matrix $T$ with states in the order (Hot, Cold), where columns describe today's line.\n\n(ii) Find the number of students in each line tomorrow.\n\n**Part B**\n\n(i) Find the number of students in the Hot line $5$ days from now, to the nearest whole number.\n\n(ii) Write a matrix expression for the state $n$ days from now.\n\n**Part C**\n\n(i) Find the steady state for the $500$ students.\n\n(ii) Explain what the steady state means in this context.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): [[0.7, 0.2], [0.3, 0.8]]"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): 300 in Hot and 200 in Cold"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): about 206"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): T^n times the column [400, 100]"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): 200 in Hot and 300 in Cold"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): the number in each line stays the same from day to day, because equal numbers switch in each direction"
+      }
+     ],
+     "solution": "**A** (i) $T = \\begin{bmatrix} 0.7 & 0.2 \\\\ 0.3 & 0.8 \\end{bmatrix}$. (ii) $T\\begin{bmatrix} 400 \\\\ 100 \\end{bmatrix} = \\begin{bmatrix} 300 \\\\ 200 \\end{bmatrix}$: $300$ Hot and $200$ Cold.\n\n**B** (i) The first entry of $T^5\\begin{bmatrix} 400 \\\\ 100 \\end{bmatrix}$ is about $206.25$, so about $206$ students. (ii) $\\vec{s}_n = T^n\\begin{bmatrix} 400 \\\\ 100 \\end{bmatrix}$.\n\n**C** (i) $0.7h + 0.2(500 - h) = h$ gives $h = 200$: $200$ Hot and $300$ Cold. (ii) The numbers no longer change from day to day. Each day $60$ students leave each line and $60$ join it."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "Each week $80\\%$ of Store A's customers stay with A and $20\\%$ switch to B, while $30\\%$ of Store B's customers switch to A and $70\\%$ stay. This week A has $100$ customers and B has $200$. Using $M = \\begin{bmatrix} 0.8 & 0.3 \\\\ 0.2 & 0.7 \\end{bmatrix}$, how many customers will A have next week?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "In the transition matrix $M = \\begin{bmatrix} 0.8 & 0.3 \\\\ 0.2 & 0.7 \\end{bmatrix}$, where each column describes where one state's members go, why does each column add to $1$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "For the matrix $M = \\begin{bmatrix} 0.8 & 0.3 \\\\ 0.2 & 0.7 \\end{bmatrix}$ and a total of $300$ customers, what is the steady-state number of customers at Store A?",
+     "difficulty": "hard",
+     "calculator": 0
+    },
+    {
+     "stem": "$\\vec{x}$ is the current state and $M$ is the transition matrix. Which expression gives the state two steps from now?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "$\\vec{x}$ is the current state and $M$ is an invertible transition matrix. Which expression gives the state one step ago?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  }
+ ]
+}
