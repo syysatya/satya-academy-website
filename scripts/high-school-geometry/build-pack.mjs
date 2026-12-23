@@ -3,14 +3,15 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 const dir = "content/high-school-geometry/", D = { Low: "easy", Medium: "medium", High: "hard" };
 const UNITS = [["Basics of Geometry", 1, 6], ["Parallel Lines", 7, 9], ["Triangles and Congruence", 10, 15], ["Quadrilaterals and Polygons", 16, 19], ["Geometric Transformations", 20, 24],
-  ["Similarity", 25, 29], ["Right Triangles and Trigonometry", 30, 36]]; // name, first and last lesson number
+  ["Similarity", 25, 29], ["Right Triangles and Trigonometry", 30, 36], ["Circles", 37, 44]]; // name, first and last lesson number
 // Topic names from the course outline, by lesson number: loading renames them to the lesson title, so a topic is never listed twice.
 const WAS = ["Points, Lines, and Planes", "Angles", "Angle Pairs", "Geometric Constructions", "Logic and Reasoning", "Geometric Proofs", "Parallel Lines and Transversals", "Proving Special Angle Pairs", "Proving Lines Parallel",
   "Types of Triangles", "Interior and Exterior Angles", "Side-Side-Side Congruence", "Angle-Side-Angle Congruence", "Triangle Bisectors", "Triangle Inequalities",
   "Parallelograms", "Rhombuses, Rectangles, and Squares", "Trapezoids and Kites", "Angle Measures in Polygons",
   "Reflections", "Translations", "Rotations", "Compositions of Transformations", "Congruence Through Transformations",
   "Ratio and Proportion", "Dilations", "Similar Figures", "Similar Triangles", "Proportions in Triangles",
-  "Slope and Linear Equations", "The Pythagorean Theorem", "Midpoint and Distance Formulas", "Coordinate Triangle Proofs", "Coordinate Quadrilateral Proofs", "Trigonometric Ratios", "Laws of Sines"];
+  "Slope and Linear Equations", "The Pythagorean Theorem", "Midpoint and Distance Formulas", "Coordinate Triangle Proofs", "Coordinate Quadrilateral Proofs", "Trigonometric Ratios", "Laws of Sines",
+  "Circle Fundamentals", "Central Angles and Arcs", "Radians", "Arcs and Chords", "Inscribed Angles", "Tangents", "Secants", "Equations of Circles"];
 export function build() {
   const files = readdirSync(dir).filter((f) => f.endsWith(".md")).sort((a, b) => parseInt(a) - parseInt(b));
   return UNITS.map(([name, from, to]) => ({ course: "High School Geometry", name, create: true, topics: files.filter((f) => parseInt(f) >= from && parseInt(f) <= to).map((f) => {

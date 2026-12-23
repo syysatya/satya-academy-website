@@ -156,7 +156,22 @@ function planeBox(el,o){ // points on the plane that can be dragged or moved wit
  s.onpointerdown=e=>{const k=e.target.dataset?.k;if(k===undefined)return;on=+k;s.setPointerCapture(e.pointerId)};
  s.onpointermove=e=>{if(on<0)return;const r=s.getBoundingClientRect();put(on,Math.round(((e.clientX-r.left)/r.width*440-220)/25),Math.round((170-(e.clientY-r.top)/r.height*340)/25))};s.onpointerup=s.onpointercancel=()=>on=-1;
  s.onkeydown=e=>{const k=e.target.dataset?.k,m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(k===undefined||!m)return;e.preventDefault();const p=o.get()[k];put(+k,p[0]+m[0],p[1]+m[1]);$(`[data-k="${k}"]`,s)?.focus()};d();return d}
+// ---- circles. circ({x, y, r, P: {A: degrees}, O: name of the center, seg: [[from, to, label, color, side]], arc: [[from, to, label, color]]}); a point is a name, 'O' or [x, y]
+function circ(o){const X=o.x??200,Y=o.y??135,R=o.r||100,A=o.P||{},pos=k=>k=='O'?[X,Y]:Array.isArray(k)?k:at(X,Y,A[k],R),d=k=>typeof k=='number'?k:A[k];
+ let s=`<circle cx="${X}" cy="${Y}" r="${R}" fill="${o.fill||'var(--face)'}" stroke="var(--blue)" stroke-width="2.5"/>`;
+ (o.arc||[]).forEach(([a,b,t,c='var(--pt)'])=>{const p=d(a);let w=(d(b)-p+720)%360||360;if(c)s+=w==360?'':`<path d="M${at(X,Y,p,R)}A${R} ${R} 0 ${w>180?1:0} 0 ${at(X,Y,p+w,R)}" fill="none" stroke="${c}" stroke-width="6"/>`;if(t){const m=(p+w/2)*Math.PI/180,q=R+15+Math.abs(Math.cos(m))*String(t).length*4;s+=tx(X+q*Math.cos(m),Y-(R+17)*Math.sin(m)+6,t)}});
+ (o.seg||[]).forEach(([a,b,t,c,z=1])=>{const p=pos(a),q=pos(b),L=Math.hypot(q[0]-p[0],q[1]-p[1])||1;s+=ln(...p,...q).replace('var(--blue)',c||'var(--blue)');if(t){const n=[(p[1]-q[1])/L*z,(q[0]-p[0])/L*z],f=13+Math.abs(n[0])*String(t).length*3.6;s+=tx((p[0]+q[0])/2+n[0]*f,(p[1]+q[1])/2+n[1]*f+6,t)}});
+ if(o.O!==null)s+=`<circle cx="${X}" cy="${Y}" r="4" fill="var(--pt)"/>`+(o.O?`<text x="${X+(o.Od?.[0]??-11)}" y="${Y+(o.Od?.[1]??16)}" text-anchor="middle">${o.O}</text>`:'');
+ for(const k in A){const p=pos(k),q=at(X,Y,A[k],R+17);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--pt)"/>`+(o.hide?.includes(k)?'':`<text x="${q[0]}" y="${q[1]+6}" text-anchor="middle">${k}</text>`)}return s}
+// points that slide around the circle with center (220,145) and radius 110, in steps of 5 degrees; o.draw(degrees) draws the rest
+function ringBox(el,o){el.innerHTML='<svg viewBox="0 0 440 290" role="group" aria-label="Circle" style="touch-action:pan-y"></svg>';const s=el.firstChild;let on=-1;hold(s);
+ const d=()=>{const v=o.get();s.innerHTML=o.draw(v)+v.map((a,i)=>{const[x,y]=at(220,145,a,110);return`<circle cx="${x}" cy="${y}" r="10" fill="var(--pt)"/>`+(o.lock?'':`<circle data-k="${i}" tabindex="0" role="button" aria-label="Point ${o.names[i]} at ${a} degrees. Use the arrow keys" cx="${x}" cy="${y}" r="22" fill="transparent" style="cursor:grab;touch-action:none"/>`)}).join('')};
+ const put=(i,a)=>{const v=[...o.get()];v[i]=(Math.round(a/5)*5+360)%360;if(o.allow&&!o.allow(v))return;o.set(v);d()};
+ s.onpointerdown=e=>{const k=e.target.dataset?.k;if(k===undefined)return;on=+k;s.setPointerCapture(e.pointerId)};
+ s.onpointermove=e=>{if(on<0)return;const r=s.getBoundingClientRect();put(on,Math.atan2(145-(e.clientY-r.top)/r.height*290,(e.clientX-r.left)/r.width*440-220)*180/Math.PI)};s.onpointerup=s.onpointercancel=()=>on=-1;
+ s.onkeydown=e=>{const k=e.target.dataset?.k,m={ArrowLeft:5,ArrowUp:5,ArrowRight:-5,ArrowDown:-5}[e.key];if(k===undefined||!m)return;e.preventDefault();put(+k,o.get()[k]+m);$(`[data-k="${k}"]`,s)?.focus()};d();return d}
 const track=(v,X,a,b,y)=>`<path d="M${X(a)} ${y}H${X(b)}" stroke="var(--rule)" stroke-width="6" stroke-linecap="round"/><circle cx="${X(v)}" cy="${y}" r="13" fill="var(--pt)"/>`;
+
 // phones: a finger on a draggable point moves the point, it does not scroll the page (touch-action is ignored inside an svg)
 const hold=s=>s.addEventListener('touchstart',e=>{if(e.target.dataset?.k!==undefined)e.preventDefault()},{passive:false});
 const sameSet=(a,b)=>a.length==b.length&&a.every(x=>b.includes(x));
@@ -175,13 +190,14 @@ function judge(q){ // null incomplete, else array of booleans
  if(q.type=='num')return q.f.some((_,i)=>isNaN(num(v?.[i])))?null:q.f.map((f,i)=>Math.abs(num(v[i])-f[1])<(f[2]||1e-6));
  if(q.type=='tap')return v?.length==q.n?[!!q.ok(v)]:null;
  if(q.type=='drag'||q.type=='turn')return v==null?null:[typeof q.goal=='function'?!!q.goal(v):v==q.goal];
+ if(q.type=='ring')return v?[!!q.ok(v)]:null;
  if(q.type=='plot')return v?[q.ok?!!q.ok(v):v.every((p,i)=>p[0]==q.goal[i][0]&&p[1]==q.goal[i][1])]:null;
  if(q.type=='tri')return v?[!!q.ok(v)]:null;
  if(q.type=='order')return v?.length==q.items.length?[v.every((x,i)=>x==q.ans[i])]:null;
  if(q.type=='marks')return v?.some(Boolean)?[!!q.good(v)]:null;
  if(q.type=='pick')return v?.length?[sameSet(v,q.ans)]:null;
 }
-const NEED={plot:'Drag the pink points first.',tri:'Drag a corner first.',order:'Tap every step first.',num:'Type a number in every box first.',rows:'Answer every part first.',marks:'Tap the figure to add marks first.',drag:'Drag the point first.',turn:'Drag the ray first.',pick:'Tap your answer on the figure first.'};
+const NEED={ring:'Drag a point around the circle first.',plot:'Drag the pink points first.',tri:'Drag a corner first.',order:'Tap every step first.',num:'Type a number in every box first.',rows:'Answer every part first.',marks:'Tap the figure to add marks first.',drag:'Drag the point first.',turn:'Drag the ray first.',pick:'Tap your answer on the figure first.'};
 const box=q=>$('#q-'+q.id);
 function body(q){
  const s=st(q),el=$('.body',box(q)),lock=!!s.d,dis=lock?'disabled':'';
@@ -209,6 +225,8 @@ function body(q){
   el.innerHTML='<div class="fig"></div><p class="tip">Drag a pink corner, or select it and use the arrow keys.</p>';triBox($('.fig',el),{get:()=>st(q).v??q.start,set,move:q.move,fix:q.fix,draw:q.draw||(P=>tri(P,{names:'ABC'}))});
  }else if(q.type=='plot'){ // drag every point of the image to its place
   el.innerHTML=`<div class="fig"></div><p class="tip">Drag each pink point, or select it and use the arrow keys.</p>`;planeBox($('.fig',el),{get:()=>st(q).v??q.start,set,lock,names:[...q.names],draw:v=>(q.draw||'')+shape(v,{names:q.names,img:q.img??1})});
+ }else if(q.type=='ring'){
+  el.innerHTML='<div class="fig"></div><p class="tip">Drag a pink point around the circle, or select it and use the arrow keys.</p>';ringBox($('.fig',el),{get:()=>st(q).v??q.start,set,lock,names:q.names,draw:q.draw});
  }else if(q.type=='turn'){
   el.innerHTML='<div class="fig"></div><p class="tip">Drag the ray, or use the arrow keys.</p>';turn($('.fig',el),{get:()=>st(q).v??q.start??20,set});
  }else if(q.type=='marks'||q.type=='pick'){ // tap parts of a figure: marks cycle 0-3, pick selects points
@@ -257,5 +275,5 @@ if(EMBED){const say=()=>parent.postMessage({saSheetHeight:Math.ceil(document.bod
  $('#reset').addEventListener('click',()=>{if(!arm)show(ids[0])});show(ids[0])}
 addEventListener('storage',e=>{if(e.key=='sa-theme'){const t=e.newValue;t=='light'||t=='dark'?document.documentElement.setAttribute('data-theme',t):document.documentElement.removeAttribute('data-theme')}});
 }
-window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,steps,trans,track,tri,triAngles,triType,triBox,poly,polyAngles,quadType,parFix,rnd,C,neg,plane,shape,mirror,move,frac,line,rtri,fit,planeBox,run};
+window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,steps,trans,track,tri,triAngles,triType,triBox,poly,polyAngles,quadType,parFix,rnd,C,neg,plane,shape,mirror,move,frac,line,rtri,fit,circ,ringBox,planeBox,run};
 })();

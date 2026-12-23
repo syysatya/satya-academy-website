@@ -21,6 +21,7 @@ import apCalc8 from "../content/ap-calculus/packs/unit-8.json" with { type: "jso
 import apCalc9 from "../content/ap-calculus/packs/unit-9.json" with { type: "json" };
 import apCalc10 from "../content/ap-calculus/packs/unit-10.json" with { type: "json" };
 
+import geometry8 from "../content/high-school-geometry/packs/unit-8.json" with { type: "json" };
 import geometry7 from "../content/high-school-geometry/packs/unit-7.json" with { type: "json" };
 import geometry6 from "../content/high-school-geometry/packs/unit-6.json" with { type: "json" };
 import geometry5 from "../content/high-school-geometry/packs/unit-5.json" with { type: "json" };
@@ -38,7 +39,7 @@ function calculus(course: string, bc: boolean): Pack[] {
   let position = 0; // Unit 0 comes first, so topic 1.1 is number 1, as in the AB course already on the site
   return CALC.map((u) => ({ course, name: u.name, create: true, topics: u.topics.filter((t) => bc || !t.bc).map((t) => ({ ...t, position: position++ })) })).filter((u) => u.topics.length);
 }
-const PACKS: Pack[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack, ...calculus("AP Calculus AB", false), ...calculus("AP Calculus BC", true), geometry1 as Pack, geometry2 as Pack, geometry3 as Pack, geometry4 as Pack, geometry5 as Pack, geometry6 as Pack, geometry7 as Pack];
+const PACKS: Pack[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack, ...calculus("AP Calculus AB", false), ...calculus("AP Calculus BC", true), geometry1 as Pack, geometry2 as Pack, geometry3 as Pack, geometry4 as Pack, geometry5 as Pack, geometry6 as Pack, geometry7 as Pack, geometry8 as Pack];
 const FRQ_MINUTES = 17;
 
 // "**Medium · Calculator** · " in front of a lesson question, like the Low/Medium/High labels of the Class 10 course.
