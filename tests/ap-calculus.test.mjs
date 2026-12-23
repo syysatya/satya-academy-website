@@ -60,3 +60,19 @@ test("BC: an empty course gets all 11 units in order, with quizzes and a 4-part 
   assert.equal(last.questions.length, 5); assert.equal(last.frqs[0].maxPoints, 9); assert.match(last.frqs[0].stem, /\*\*Part D\*\*/);
   assert.equal(one("SELECT COUNT(*) FROM lessons WHERE course_id=2"), 0);
 });
+
+test("topics whose question-bank skill already exists without a lesson: the skill is linked, everything loads and the banner clears", async () => {
+  const { run, call, one } = setup();
+  units[3].topics.filter((t) => !t.bc).forEach((t, i) => {
+    run("INSERT INTO lessons (id,course_id,position,title,unit_title,content,published) VALUES (?,2,?,?,?,'',1)", 100 + i, i + 1, t.lesson, units[3].name);
+    run("INSERT INTO bank_skills (id,course_id,title,position) VALUES (?,2,?,?)", 500 + i, t.lesson, i);
+  });
+  for (let i = 0; i < 2; i++) {
+    await load(call, 2);
+    assert.ok((await call(handleCoursePacks, "/api/course-packs/2")).packs.every((p) => !p.newQuestions && !p.newFrqs));
+    assert.equal(one("SELECT lesson_id FROM bank_skills WHERE id=500"), 100);
+    assert.equal(one("SELECT COUNT(*) FROM bank_skills WHERE course_id=2 AND (lesson_id IS NULL OR unit_id IS NULL)"), 0);
+    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='mcq'"), one("SELECT COUNT(*) FROM lesson_questions"));
+    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='frq'"), 8);
+  }
+});

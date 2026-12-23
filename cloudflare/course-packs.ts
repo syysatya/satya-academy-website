@@ -72,7 +72,12 @@ export async function loadPack(db: D1Database, courseId: number, pack: Pack) {
     // Lesson text: add the exam-focus section once, below whatever is there.
     db.prepare(`UPDATE lessons SET content=CASE WHEN TRIM(content, char(10)||' ')='' THEN '' ELSE RTRIM(content, char(10)||' ')||char(10)||char(10) END||(SELECT ${J("focus")} FROM json_each(?2) j WHERE ${J("lesson")}=lessons.title)
       WHERE course_id=?1 AND EXISTS (SELECT 1 FROM json_each(?2) j WHERE ${J("lesson")}=lessons.title AND INSTR(lessons.content, ${J("heading")})=0)`).bind(courseId, JSON.stringify(f.topics)),
-    // Every topic needs its question-bank skill.
+    // Every topic needs its question-bank skill. A skill made earlier with the same title (course outline, CSV import) is linked to the topic first:
+    // titles are unique per course, so the INSERT below would skip it and the topic's questions would never load.
+    db.prepare(`UPDATE bank_skills SET lesson_id=(SELECT MIN(l.id) FROM lessons l WHERE l.course_id=?1 AND l.title=bank_skills.title),
+        unit_id=COALESCE(unit_id,(SELECT cu.id FROM lessons l JOIN course_units cu ON cu.course_id=l.course_id AND cu.title=l.unit_title WHERE l.course_id=?1 AND l.title=bank_skills.title ORDER BY l.id LIMIT 1))
+      WHERE course_id=?1 AND lesson_id IS NULL AND title IN (SELECT ${J("lesson")} FROM json_each(?2) j)
+        AND NOT EXISTS (SELECT 1 FROM bank_skills s JOIN lessons l ON l.id=s.lesson_id WHERE l.course_id=?1 AND l.title=bank_skills.title)`).bind(courseId, topics),
     db.prepare(`INSERT OR IGNORE INTO bank_skills (course_id,unit_id,title,ap_topic,lesson_id,position)
       SELECT l.course_id,(SELECT cu.id FROM course_units cu WHERE cu.course_id=l.course_id AND cu.title=l.unit_title),l.title,substr(l.title,1,instr(l.title,' ')-1),l.id,l.position
       FROM json_each(?2) j ${LESSON} WHERE NOT EXISTS (SELECT 1 FROM bank_skills s WHERE s.lesson_id=l.id)`).bind(courseId, JSON.stringify(f.topics)),
