@@ -2,6 +2,7 @@
 # Run: python3 scripts/ap-calculus/build.py [--partial]
 #   # Title | objectives          a topic; its notes follow
 #   ? L|M|H N|C stem ;; right ;; wrong ;; wrong ;; wrong ;; explanation %% a ~ b ; c ~ d     (N = no calculator, C = calculator)
+#   u1-more.md holds extra questions for the same topics; [[limits f]] puts in the picture u1-limits.svg (graphs.py)
 #   ! N|C kind, stem lines, "- marking point" lines, ">" and the solution        a free-response question
 import json, pathlib, random, re, sys
 import numpy as np, sympy as sp
@@ -30,9 +31,10 @@ def check(expr, where):
             if abs(f[0] - f[1]) > 6e-4 * max(1, abs(f[1])): BAD.append((where, part.strip(), f)); break
 LV = {"L": "easy", "M": "medium", "H": "hard"}
 def cut(s): return s.split(" %% ") if " %% " in s else (s, None)
-def parse(u):
+PIC = lambda s: re.sub(r"\[\[(\S+) ([^\]]+)\]\]", lambda m: f"¶¶![Graph of {m[2]}](/course-img/ap-calc/u1-{m[1]}.svg)¶¶", s)
+def parse(u, more=False):
     topics, cur, frq = [], None, None
-    for ln in (here / f"u{u}.md").read_text().split("\n"):
+    for ln in PIC((here / f"u{u}{'-more' if more else ''}.md").read_text()).split("\n"):
         if ln.startswith("# "):
             ti, ob = ln[2:].split(" | "); frq = None; no = ti.split(" ")[0]
             cur = {"lesson": ti, "objectives": ob, "bc": u > 8 or no in BC_ONLY, "notes": [], "questions": [], "frqs": []}; topics.append(cur)
@@ -55,7 +57,7 @@ def parse(u):
         c["focus"] = "\n".join(c.pop("notes")).strip()
         for q in c["frqs"]:
             q["stem"], q["solution"] = "\n".join(q["stem"]).strip(), "\n".join(q["solution"]).strip()
-            assert len(q["rubric"]) == 9, (c["lesson"], len(q["rubric"]))
+            assert len(q["rubric"]) == (4 if more else 9), (c["lesson"], len(q["rubric"]))
             q["stem"] = re.sub(r" \(ii\)", "\n\n(ii)", q["stem"])
     return topics
 if __name__ == "__main__":
@@ -69,6 +71,15 @@ if __name__ == "__main__":
             topics = [{"lesson": l["title"], "objectives": l.get("objectives", ""), "bc": False, "focus": l["content"], "questions": [{"difficulty": "", "calculator": 0, **{f: q[f] for f in ("stem", "choices", "correctIndex", "explanation")}} for q in l["questions"]],
                        "frqs": extra[l["title"]]["frqs"] if l["title"] in extra else []} for l in old]
         else: assert all(len(c["questions"]) == 5 and len(c["focus"]) > 250 for c in topics), [(c["lesson"], len(c["questions"])) for c in topics if len(c["questions"]) != 5]
+        if (here / f"u{u}-more.md").exists():  # more questions, so a topic has at least 15: multiple choice with and without calculator, and a short free response
+            for m in parse(u, True):
+                c = next(q for q in topics if q["lesson"] == m["lesson"])
+                # Questions already on the site get a level and "No calculator" label too ("existing" makes the loader label them instead of adding them again).
+                for i, q in enumerate(c["questions"]): q["difficulty"] = q["difficulty"] or ("easy" if i < 2 else "medium")
+                c["existing"] = [{k: q[k] for k in ("stem", "difficulty", "calculator")} for q in c["questions"]]
+                c["questions"] += m["questions"]; c["frqs"] = m["frqs"] + c["frqs"]
+                assert len(c["questions"]) >= 15, (c["lesson"], len(c["questions"]))
+                assert len({q["stem"] for q in c["questions"]}) == len(c["questions"]), c["lesson"]
         (out / f"unit-{u}.json").write_text(json.dumps({"name": f"Unit {u}: {name}", "topics": topics}, ensure_ascii=False, indent=1) + "\n")
         c = [len(topics), sum(len(q["questions"]) for q in topics), sum(len(q["frqs"]) for q in topics)]; tot = [a + b for a, b in zip(tot, c)]; print(f"Unit {u}", c)
     print("Total topics, questions, free response:", tot, "| answers re-computed:", CHECKED)
