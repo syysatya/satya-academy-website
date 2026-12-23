@@ -40,19 +40,21 @@ function youtubeId(u) { const m = String(u || "").match(/^https:\/\/(?:www\.|m\.
 function whenMathReady(fn) { if (window.renderMathInElement) fn(); else window.addEventListener("load", fn, { once: true }); }
 function draw(el) { whenMathReady(() => mathify(el)); }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function setRole(role) {
+const exitTo = (courseId) => "/teacher#courses/" + courseId; // teacher preview: back to the course in the dashboard
+const previewBar = (courseId, text) => `<div class="verdict warn" style="display:flex;gap:.6rem 1rem;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${text}</span><a class="btn small" href="${exitTo(courseId)}">✕ Exit preview</a></div>`;
+function setRole(role, courseId) {
   Q.role = role;
   const t = role === "admin";
-  $("#home").href = t ? "/teacher" : "/portal"; $("#backbtn").href = t ? "/teacher" : "/portal"; $("#backbtn").textContent = t ? "Teacher dashboard" : "My portal";
+  $("#home").href = t ? "/teacher" : "/portal"; $("#backbtn").href = t ? exitTo(courseId) : "/portal"; $("#backbtn").textContent = t ? "✕ Exit preview" : "My portal";
 }
 
 // ---------- Course overview: the same page as in the student portal (course-page.js) ----------
 async function viewCourse(id) {
   PdfNotes.mount(null);
-  const d = await api("/api/learn/courses/" + id); setRole(d.role);
+  const d = await api("/api/learn/courses/" + id); setRole(d.role, d.course.id);
   document.title = d.course.title + " | Satya Academy";
   $("#crumbs").innerHTML = `<a href="#/c/${d.course.id}" aria-current="page">${esc(d.course.title)}</a>`;
-  CoursePage.show($("#main"), d, { note: d.role === "admin" ? `<div class="verdict warn">Teacher preview${d.course.published ? "" : " · this course is a draft, students can't see it"}. Quiz answers you give here are not saved.</div>` : "" });
+  CoursePage.show($("#main"), d, { note: d.role === "admin" ? previewBar(d.course.id, `Teacher preview${d.course.published ? "" : " · this course is a draft, students can't see it"}. Quiz answers you give here are not saved.`) : "" });
 }
 
 // ---------- Lesson page ----------
@@ -71,12 +73,12 @@ function sheetsCard(d) {
   return `<section class="card"><p class="eyebrow">SHEETS</p>${status}${rows}</section>`;
 }
 async function viewLesson(id) {
-  const d = await api("/api/learn/lessons/" + id); setRole(d.role);
+  const d = await api("/api/learn/lessons/" + id); setRole(d.role, d.lesson.courseId);
   const l = d.lesson; Q.lesson = l; Q.questions = d.questions; Q.result = d.result; Q.next = d.nextId; Q.frqs = d.frqs || []; Q.prev = d.prevId;
   document.title = l.title + " | Satya Academy";
   $("#crumbs").innerHTML = `<a href="#/c/${l.courseId}">${esc(l.courseTitle)}</a>`;
   const lv = d.result ? d.result.mastery : "", pdf = !!l.fileKey && PdfNotes.isPdf(l.fileName);
-  $("#main").innerHTML = `${d.role === "admin" ? '<div class="verdict warn">Teacher preview · quiz answers you give here are not saved.</div>' : ""}
+  $("#main").innerHTML = `${d.role === "admin" ? previewBar(l.courseId, "Teacher preview · quiz answers you give here are not saved.") : ""}
   <p class="muted crumbline"><a href="#/c/${l.courseId}">${esc(l.courseTitle)}</a>${l.unitTitle ? " › " + esc(l.unitTitle) : ""}</p>
   <section class="card lessonhead"><div style="flex:1;min-width:0"><h1 style="margin:0 0 .3rem">${esc(l.title)}</h1>
     <p class="muted" style="margin:0">${l.estimatedMinutes ? l.estimatedMinutes + " minutes · " : ""}${badge(lv, true)} ${LEVELS[lv]}${d.result ? ` · best quiz score ${d.result.bestScore}%` : ""}</p></div>
