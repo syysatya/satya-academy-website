@@ -110,7 +110,7 @@ export async function loadPack(db: D1Database, courseId: number, pack: Pack) {
       FROM json_each(?2) j ${LESSON} JOIN bank_skills s ON s.lesson_id=l.id JOIN lesson_questions q ON q.lesson_id=l.id AND q.stem=${J("tagged")}`).bind(courseId, JSON.stringify(f.qs)),
     // Free-response questions live in the question bank only.
     db.prepare(`INSERT INTO bank_questions (skill_id,position,type,difficulty,calculator,stem,explanation,rubric,max_points,estimated_minutes,tags,source,status)
-      SELECT s.id,${J("pos")},'frq',${J("d")},${J("c")},${J("stem")},${J("ex")},${J("rubric")},${J("pts")},CASE ${J("pts")} WHEN 9 THEN 15 ELSE ${FRQ_MINUTES} END,${J("tags")},'claude-draft','live'
+      SELECT s.id,${J("pos")},'frq',${J("d")},${J("c")},${J("stem")},${J("ex")},${J("rubric")},${J("pts")},CASE ${J("pts")} WHEN 9 THEN 15 WHEN 4 THEN 7 ELSE ${FRQ_MINUTES} END,${J("tags")},'claude-draft','live'
       FROM json_each(?2) j ${LESSON} JOIN bank_skills s ON s.lesson_id=l.id
       WHERE NOT EXISTS (SELECT 1 FROM bank_questions b WHERE b.skill_id=s.id AND b.type='frq' AND b.stem=${J("stem")})`).bind(courseId, JSON.stringify(f.frqs)),
   ]);

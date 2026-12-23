@@ -26,9 +26,9 @@ test("the notes: every topic has a lesson and a quiz with four different choices
     assert.ok(t.focus.length > 250 && t.questions.length >= 5, t.lesson);
     assert.equal((t.focus.match(/^:::[a-z]/gm) || []).length, (t.focus.match(/^:::$/gm) || []).length, "boxes close: " + t.lesson);
     for (const q of t.questions) { assert.equal(new Set(q.choices).size, 4, q.stem); assert.ok(q.explanation); }
-    for (const q of t.frqs) assert.equal(q.rubric.reduce((s, r) => s + r.points, 0), 9);
+    for (const q of t.frqs) assert.ok([4, 9].includes(q.rubric.reduce((s, r) => s + r.points, 0)), t.lesson); // short topic question, or exam length
   }
-  assert.ok(units.slice(1).every((u) => u.topics.some((t) => t.frqs.length === 1)));
+  assert.ok(units.slice(1).every((u) => u.topics.some((t) => t.frqs.length >= 1)));
 });
 
 test("AB: fills the empty topics already on the site, keeps Unit 1 and the teacher's text, adds no BC topics", async () => {
@@ -36,12 +36,12 @@ test("AB: fills the empty topics already on the site, keeps Unit 1 and the teach
   const old = units.slice(1, 9).flatMap((u) => u.topics.filter((t) => !t.bc).map((t) => ({ ...t, unit: u.name })));
   assert.equal(old.length, 81);
   old.forEach((t, i) => run("INSERT INTO lessons (id,course_id,position,title,unit_title,content,published) VALUES (?,2,?,?,?,?,1)", 100 + i, i + 1, t.lesson, t.unit, i < 16 ? t.focus : i === 20 ? "My own notes" : ""));
-  all.slice(1, 17).forEach((t, i) => t.questions.forEach((q, k) => run("INSERT INTO lesson_questions (lesson_id,position,stem,choices,correct_index,explanation) VALUES (?,?,?,?,?,?)", 100 + i, k, q.stem, JSON.stringify(q.choices), q.correctIndex, q.explanation)));
+  all.slice(1, 17).forEach((t, i) => t.existing.forEach((e, k, _, q = t.questions[k]) => assert.equal(e.stem, q.stem)) || t.questions.slice(0, t.existing.length).forEach((q, k) => run("INSERT INTO lesson_questions (lesson_id,position,stem,choices,correct_index,explanation) VALUES (?,?,?,?,?,?)", 100 + i, k, q.stem, JSON.stringify(q.choices), q.correctIndex, q.explanation)));
   for (let i = 0; i < 2; i++) {
     await load(call, 2);
     assert.equal(one("SELECT COUNT(*) FROM lessons WHERE course_id=2"), 82);
-    assert.equal(one("SELECT COUNT(*) FROM lesson_questions"), 5 + 91 + 65 * 5);
-    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='frq'"), 8);
+    assert.equal(one("SELECT COUNT(*) FROM lesson_questions"), 5 + 241 + 65 * 5);
+    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='frq'"), 23);
   }
   assert.equal(one("SELECT content FROM lessons WHERE id=100"), old[0].focus);
   const mine = one("SELECT content FROM lessons WHERE id=120"); assert.ok(mine.startsWith("My own notes\n\n") && mine.includes(old[20].focus));
@@ -52,7 +52,7 @@ test("AB: fills the empty topics already on the site, keeps Unit 1 and the teach
 
 test("BC: an empty course gets all 11 units in order, with quizzes and a 4-part free response", async () => {
   const { call, one } = setup();
-  let r = await call(handleCoursePacks, "/api/course-packs/3"); assert.deepEqual([r.packs.length, r.packs.reduce((s, p) => s + p.newQuestions, 0), r.packs.reduce((s, p) => s + p.newFrqs, 0)], [11, 571, 10]);
+  let r = await call(handleCoursePacks, "/api/course-packs/3"); assert.deepEqual([r.packs.length, r.packs.reduce((s, p) => s + p.newQuestions, 0), r.packs.reduce((s, p) => s + p.newFrqs, 0)], [11, 721, 25]);
   await load(call, 3);
   const d = await call(handleLearn, "/api/learn/courses/3");
   assert.deepEqual(d.lessons.map((l) => l.title), all.map((t) => t.lesson)); assert.deepEqual(d.units.map((u) => u.title), units.map((u) => u.name));
@@ -73,6 +73,13 @@ test("topics whose question-bank skill already exists without a lesson: the skil
     assert.equal(one("SELECT lesson_id FROM bank_skills WHERE id=500"), 100);
     assert.equal(one("SELECT COUNT(*) FROM bank_skills WHERE course_id=2 AND (lesson_id IS NULL OR unit_id IS NULL)"), 0);
     assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='mcq'"), one("SELECT COUNT(*) FROM lesson_questions"));
-    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='frq'"), 8);
+    assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE type='frq'"), 23);
+  }
+});
+
+test("Unit 1 has at least 15 questions and a free response in every topic, with calculator questions, and its graphs exist", () => {
+  for (const t of units[1].topics) {
+    assert.ok(t.questions.length >= 15 && t.frqs.length === 1, t.lesson); assert.ok(t.questions.filter((q) => q.calculator).length >= 2, t.lesson);
+    for (const s of [...t.questions, ...t.frqs].map((q) => q.stem)) for (const m of s.matchAll(/\]\((\/course-img\/[^)]+)\)/g)) assert.ok(readFileSync(new URL("../public" + m[1], import.meta.url)).length > 1000, m[1]);
   }
 });

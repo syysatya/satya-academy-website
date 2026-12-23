@@ -468,18 +468,20 @@
     function act(a) { apply(a, false); emit(a, false); undo.push(a); if (undo.length > 200) undo.shift(); redo = []; changed(); }
     function doUndo() { if (readOnly) return; var a = undo.pop(); if (!a) return; apply(a, true); emit(a, true); redo.push(a); changed(); }
     function doRedo() { if (readOnly) return; var a = redo.pop(); if (!a) return; apply(a, false); emit(a, false); undo.push(a); changed(); }
+    // The server takes at most 500 ids in one message, so a big erase goes out in parts.
+    function sendDel(list) { for (var i = 0; i < list.length; i += 500) send({ t: "del", ids: list.slice(i, i + 500).map(function (st) { return st.id; }) }); }
     // Live mode: tell the others. Undoing a new stroke deletes it; undoing an erase puts the strokes back.
     function emit(a, back) {
       if (!LIVE) return;
       if (a.t === "move") {
         var gone = back ? a.to : a.from, come = back ? a.from : a.to;
-        if (gone.length) send({ t: "del", ids: gone.map(function (st) { return st.id; }) });
+        sendDel(gone);
         come.forEach(function (st) { send({ t: "add", st: ser(st, a.p) }); });
         return;
       }
       var adding = (a.t === "add") !== back, list = a.t === "add" ? [a.st] : a.strokes || [];
       if (adding) list.forEach(function (st) { send({ t: "add", st: ser(st, a.p) }); });
-      else if (list.length) send({ t: "del", ids: list.map(function (st) { return st.id; }) });
+      else sendDel(list);
     }
     function ser(st, p) {
       var f = []; st.pts.forEach(function (q) { f.push(q[0], q[1], Math.round(q[2] * 100) / 100); });
@@ -725,6 +727,14 @@
       act({ t: "add", p: l.p, st: l.st });
     }
     function cancelStroke() { if (live && live.st && opts.onLive) opts.onLive(null); live = null; if (erasing) { erasing.strokes.forEach(function (st) { st._hidden = false; }); erasing = null; baseDirty = true; } request(); }
+    // Everything the eraser could remove on the page in view, in one go (one undo step). Pictures and PDF pages stay.
+    function clearInk() {
+      if (readOnly) return 0;
+      commitText(); if (live || erasing) cancelStroke();
+      var p = currentPage(), list = pages[p].strokes.filter(function (st) { return st.k !== "img" && (!opts.canErase || opts.canErase(st)); });
+      if (list.length) act({ t: "erase", p: p, strokes: list });
+      return list.length;
+    }
     function eraseAt(x, y, p) {
       var rad = SIZES.eraser[sizeIx], hit = false;
       pages[p].strokes.forEach(function (st) {
@@ -1150,7 +1160,7 @@
       addImage: addImage, expectPages: expectPages, page: { w: W, h: H }, scrollToPage: scrollToPage, currentPage: function () { return currentPage(); },
       getData: getData, setData: setData, toImages: toImages,
       isEmpty: function () { return pages.every(function (p) { return !p.strokes.length; }); },
-      setTool: setTool, undo: doUndo, redo: doRedo, focus: function () { root.focus({ preventScroll: true }); },
+      setTool: setTool, clearInk: clearInk, undo: doUndo, redo: doRedo, focus: function () { root.focus({ preventScroll: true }); },
       destroy: function () { ro.disconnect(); root.innerHTML = ""; root.classList.remove("sb"); }
     };
   }
