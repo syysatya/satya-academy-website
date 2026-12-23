@@ -15,12 +15,17 @@ function kebab(items) {
 }
 
 // ================= Courses list =================
+// Same look as the student course cards (course-page.js), with the admin's numbers. Also used by Lessons & topics in teacher.html.
+function adminCourseCard(c, attr) {
+  return `<button class="card ccard cp-card" ${attr}="${c.id}" type="button"><span class="cp-banner">${courseArt(c.title)}</span>
+    <span class="body"><strong class="cp-name">${esc(c.title)}</strong><span class="muted">${esc(c.grade || "No grade set")}</span>
+    <span class="cp-nums"><span><small>Topics</small><b>${c.lessonCount}</b></span><span><small>Students</small><b>${c.studentCount}</b></span></span>
+    <span class="cp-state">${statusChip(c)}</span>${!c.archivedAt && !c.published && c.studentCount ? '<span class="warntext">Enrolled students can\'t see this draft.</span>' : ""}</span></button>`;
+}
 async function viewCourses() {
   const { courses } = await api("/api/admin/courses");
   const active = courses.filter((c) => !c.archivedAt), archived = courses.filter((c) => c.archivedAt);
-  const card = (c) => `<button class="card coursecard" data-open="${c.id}"><div class="row2"><h3>${esc(c.title)}</h3>${statusChip(c)}</div>
-    <p class="muted" style="margin:.2rem 0">${esc(c.grade || "")}</p><p style="margin:.4rem 0 0">${c.lessonCount} topics · ${c.studentCount} student${c.studentCount === 1 ? "" : "s"}</p>
-    ${!c.archivedAt && !c.published && c.studentCount ? '<p class="warntext">Enrolled students can\'t see this draft.</p>' : ""}</button>`;
+  const card = (c) => adminCourseCard(c, "data-open");
   $("#view").innerHTML = `<div class="pagehead"><div><h1>Courses</h1><p class="muted">${active.length} active course${active.length === 1 ? "" : "s"}${archived.length ? ` · ${archived.length} archived` : ""}</p></div>
     <button class="btn" id="newcourse" type="button">+ New course</button></div>
     <div class="card" id="newbox" hidden><h2 style="margin-top:0">New course</h2><form id="addcourse"><div class="row"><div><label for="c-title">Course title</label><input id="c-title" placeholder="e.g. Geometry" required></div>
@@ -28,8 +33,8 @@ async function viewCourses() {
     <label for="c-desc">Short description</label><textarea id="c-desc" rows="2"></textarea>
     <p class="hint">New courses start as drafts. Publish when you are ready for enrolled students to see them.</p>
     <div class="actions"><button class="btn" type="submit">Create course</button><button class="btn secondary" type="button" id="cancelnew">Cancel</button></div></form></div>
-    ${active.length ? `<div class="grid">${active.map(card).join("")}</div>` : '<div class="card empty"><h3>No courses yet</h3><p>Create your first course with the button above.</p></div>'}
-    ${archived.length ? `<details class="archivelist" ${archivedOpen ? "open" : ""}><summary>Archived courses (${archived.length})</summary><p class="hint">Archived courses are hidden from students. Open one to restore it or delete it for good.</p><div class="grid">${archived.map(card).join("")}</div></details>` : ""}`;
+    ${active.length ? `<div class="cgrid">${active.map(card).join("")}</div>` : '<div class="card empty"><h3>No courses yet</h3><p>Create your first course with the button above.</p></div>'}
+    ${archived.length ? `<details class="archivelist" ${archivedOpen ? "open" : ""}><summary>Archived courses (${archived.length})</summary><p class="hint">Archived courses are hidden from students. Open one to restore it or delete it for good.</p><div class="cgrid">${archived.map(card).join("")}</div></details>` : ""}`;
   $("#newcourse").addEventListener("click", () => { $("#newbox").hidden = false; $("#c-title").focus(); });
   $("#cancelnew").addEventListener("click", () => { $("#newbox").hidden = true; });
   const al = $(".archivelist"); if (al) al.addEventListener("toggle", () => { archivedOpen = al.open; });
@@ -112,7 +117,7 @@ function drawOutline(courseId) {
   const looseLs = O.loose.map((id) => O.byId.get(id)).filter(Boolean);
   box.innerHTML = `<div class="outlinebar"><button class="btn small" id="addunit" type="button">+ Add unit</button><button class="btn secondary small" id="expandall" type="button">Expand all</button><button class="btn secondary small" id="collapseall" type="button">Collapse all</button>
 <button class="btn secondary small" id="unitimport" type="button">⇪ Bulk quiz import</button><button class="btn secondary small" id="notesup" type="button">⬆ Add notes (PDFs)</button>
-    <span class="hint" style="margin:0 0 0 auto">Drag ⠿ to reorder. Click a topic to open it.</span></div><div id="unitimportbox" hidden></div><div id="notesbox" hidden></div>
+    <span class="hint" style="margin:0 0 0 auto">Drag ⠿ to reorder. Click a topic to open it.</span></div><div id="packbox"></div><div id="unitimportbox" hidden></div><div id="notesbox" hidden></div>
     <form class="card" id="newunit" hidden><label for="nu-title" style="margin-top:0">Unit name</label><input id="nu-title" placeholder="e.g. Unit 2: Fractions and Decimals" required>
       <label for="nu-desc">Description (optional)</label><textarea id="nu-desc" rows="2" placeholder="What students will learn in this unit"></textarea>
       <div class="actions"><button class="btn" type="submit">Add unit</button><button class="btn secondary" type="button" id="nu-cancel">Cancel</button></div></form>
@@ -126,7 +131,18 @@ function findLesson(id) {
   for (const u of O.units) { const i = u.lessonIds.indexOf(id); if (i >= 0) return { list: u.lessonIds, i }; }
   const i = O.loose.indexOf(id); return { list: O.loose, i };
 }
+// Ready-made content waiting in the site's code for this course (cloudflare/course-packs.ts). Shown only when there is something new.
+async function packBanner(courseId) {
+  const box = $("#packbox"); if (!box) return;
+  let d; try { d = await api("/api/course-packs/" + courseId); } catch (e) { return; }
+  const todo = d.packs.filter((p) => p.newQuestions || p.newFrqs);
+  if (!todo.length || !box.isConnected) return;
+  box.innerHTML = `<div class="banner warn"><div><strong>New content is ready to load.</strong> ${todo.map((p) => `${esc(p.name)}: ${p.newQuestions} quiz questions and ${p.newFrqs} free-response questions for ${p.found} topics`).join(". ")}. Your own lesson text, notes and questions are kept.</div><button class="btn" type="button" id="loadpack">Load content</button></div>`;
+  // Every unit is loaded, not just the ones listed: repeating is safe and fills question-bank copies an earlier load missed.
+  $("#loadpack").addEventListener("click", (e) => guarded(e.target, async () => { for (const [i, p] of d.packs.entries()) { e.target.textContent = `Loading ${i + 1} of ${d.packs.length}…`; await api("/api/course-packs/" + courseId, { json: { pack: p.name } }); } toast("Content loaded"); O = null; render(); }));
+}
 function wireOutline(courseId) {
+  packBanner(courseId);
   const box = $("#ctab"), save = (msg) => guarded(null, () => saveOutline(msg));
   $("#addunit").addEventListener("click", () => { $("#newunit").hidden = false; $("#nu-title").focus(); });
   $("#nu-cancel").addEventListener("click", () => { $("#newunit").hidden = true; });

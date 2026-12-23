@@ -1,0 +1,1013 @@
+{
+ "name": "Unit 8: Applications of Integration",
+ "topics": [
+  {
+   "lesson": "8.1 Finding the Average Value of a Function on an Interval",
+   "objectives": "Find average value and separate it from average rate of change.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The average value of $f(x) = \\sin x$ on $[0, \\pi]$ is",
+     "choices": [
+      "$\\dfrac{1}{\\pi}$",
+      "$\\dfrac{2}{\\pi}$",
+      "$2$",
+      "$0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{1}{\\pi}[-\\cos x]_0^\\pi$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The average value of $f(x) = \\sqrt{x}$ on $[0, 16]$ is",
+     "choices": [
+      "$\\dfrac{8}{3}$",
+      "$\\dfrac{128}{3}$",
+      "$2$",
+      "$\\dfrac{1}{4}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\frac{1}{16}\\cdot\\frac{2}{3}(64)$. $\\frac{1}{4}$ is the average rate of change."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The temperature is $T(h) = 60 - 5\\cos\\left(\\dfrac{\\pi h}{8}\\right)$ °F for $0 \\le h \\le 12$. What is the average temperature from $h = 2$ to $h = 9$?",
+     "choices": [
+      "$61.061$ °F",
+      "$433.876$ °F",
+      "$62.310$ °F",
+      "$61.982$ °F"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{1}{7}\\displaystyle\\int_2^9 T(h)\\,dh$. $61.061$ is the average over the whole $12$ hours."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The average value of $f$ on $[2, 8]$ is $5$. Then $\\displaystyle\\int_2^8 f(x)\\,dx =$",
+     "choices": [
+      "$5$",
+      "$\\dfrac{5}{6}$",
+      "$30$",
+      "$40$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$5 \\cdot 6$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The average value of $y = 2 + 6x - 3x^2$ on $[0, b]$ is $3$. The smaller value of $b$ is",
+     "choices": [
+      "$1$",
+      "$\\dfrac{3 - \\sqrt{5}}{2}$",
+      "$\\dfrac{3 + \\sqrt{5}}{2}$",
+      "$\\dfrac{1}{3}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$2 + 3b - b^2 = 3$, so $b^2 - 3b + 1 = 0$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Average value of $f$ on $[a, b]$\n$$f_{\\text{avg}} = \\dfrac{1}{b - a}\\int_a^b f(x)\\,dx$$\n:::\n**Mean Value Theorem for Integrals:** if $f$ is continuous on $[a, b]$, some $c$ in $[a, b]$ has $f(c) = f_{\\text{avg}}$. A rectangle of that height has the same area as the region.\n\n| Phrase | Formula |\n|---|---|\n| average **value** of $f$ | $\\frac{1}{b - a}\\int_a^b f(x)\\,dx$ |\n| average **rate of change** of $f$ | $\\frac{f(b) - f(a)}{b - a}$ |\n| average velocity, given $x(t)$ | $\\frac{x(b) - x(a)}{b - a}$ |\n| average velocity, given $v(t)$ | $\\frac{1}{b - a}\\int_a^b v(t)\\,dt$ |\n\n:::example Average value and $c$\n$f(x) = 3x^2 - 2x$ on $[1, 4]$.\n:::solution\n$f_{\\text{avg}} = \\dfrac{1}{3}\\Big[x^3 - x^2\\Big]_1^4 = \\dfrac{48 - 0}{3} = 16$.\n\n$3c^2 - 2c = 16 \\Rightarrow (3c - 8)(c + 2) = 0$. Only $c = \\dfrac{8}{3}$ is in the interval.\n:::\n:::\n:::warning\nUse the interval **in the question**, not the whole domain. If $T(h)$ is defined on $[0, 12]$ and you are asked about $h = 2$ to $h = 9$, integrate from $2$ to $9$ and divide by $7$.\n:::"
+  },
+  {
+   "lesson": "8.2 Connecting Position, Velocity, and Acceleration of Functions Using Integrals",
+   "objectives": "Use integrals for displacement, distance and position.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$v(t)$ is a particle's velocity. Which gives total distance on $[1, 5]$?",
+     "choices": [
+      "$\\left|\\displaystyle\\int_1^5 v(t)\\,dt\\right|$",
+      "$\\displaystyle\\int_1^5 v(t)\\,dt$",
+      "$\\displaystyle\\int_1^5 |v(t)|\\,dt$",
+      "$|v(5) - v(1)|$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Take the absolute value **before** integrating."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$v(t) = 6 - 3t$ for $0 \\le t \\le 4$. The total distance traveled is",
+     "choices": [
+      "$24$",
+      "$12$",
+      "$0$",
+      "$6$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Two triangles, each with area $6$. The displacement is $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$v(t) = t^{1.1} + 2\\sin(3t)$ and the position is $2$ at $t = 1.5$. What is the position at $t = 4$?",
+     "choices": [
+      "$8.933$",
+      "$10.321$",
+      "$8.150$",
+      "$6.933$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$2 + \\displaystyle\\int_{1.5}^4 v(t)\\,dt$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$a(t) = 6t$ and $v(0) = -12$. When is the particle at rest, $t > 0$?",
+     "choices": [
+      "$t = \\sqrt{2}$",
+      "$t = 0$",
+      "$t = 4$",
+      "$t = 2$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$v = 3t^2 - 12$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$v(t) = 3t^2 - 12t + 9$, $x(0) = 1$. What is the farthest **left** the particle gets for $0 \\le t \\le 4$?",
+     "choices": [
+      "$-3$",
+      "$5$",
+      "$1$",
+      "$0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$x = t^3 - 6t^2 + 9t + 1$. $x(0) = 1$, $x(1) = 5$, $x(3) = 1$, $x(4) = 5$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Velocity integrals\n- **Displacement** $= \\displaystyle\\int_a^b v(t)\\,dt$\n- **Total distance** $= \\displaystyle\\int_a^b |v(t)|\\,dt$\n- **Position** $x(b) = x(a) + \\displaystyle\\int_a^b v(t)\\,dt$\n- **Velocity** $v(b) = v(a) + \\displaystyle\\int_a^b a(t)\\,dt$\n:::\n:::example By hand: split where $v$ changes sign\n$v(t) = t^2 + 3t - 10$ on $[0, 3]$. Find displacement and distance.\n:::solution\nDisplacement: $\\left[\\dfrac{t^3}{3} + \\dfrac{3t^2}{2} - 10t\\right]_0^3 = -\\dfrac{15}{2}$.\n\n$v = (t + 5)(t - 2)$ is negative on $(0, 2)$ and positive on $(2, 3)$. $\\displaystyle\\int_0^2 v\\,dt = -\\dfrac{34}{3}$ and $\\displaystyle\\int_2^3 v\\,dt = \\dfrac{23}{6}$.\n\nDistance: $\\dfrac{34}{3} + \\dfrac{23}{6} = \\dfrac{91}{6}$.\n:::\n:::\n:::example Position from acceleration\n$a(t) = 12t - 4$, $v(2) = 18$, $x(0) = 8$.\n:::solution\n$v = 6t^2 - 4t + C$; $18 = 16 + C$, so $C = 2$. $x = 2t^3 - 2t^2 + 2t + 8$.\n:::\n:::\n:::warning\n$\\int |v|\\,dt$ is distance. $|v|$ alone is **speed**. $\\left|\\int v\\,dt\\right|$ is not the distance.\n:::"
+  },
+  {
+   "lesson": "8.3 Using Accumulation Functions and Definite Integrals in Applied Contexts",
+   "objectives": "Solve rate-in, rate-out problems.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$r(t)$ is the rate of snowfall in inches per hour. $\\displaystyle\\int_2^6 r(t)\\,dt = 5$ means",
+     "choices": [
+      "$5$ inches fell in the first $6$ hours",
+      "there are $5$ inches of snow at $t = 6$ hours",
+      "snow falls at $5$ inches per hour",
+      "$5$ inches of snow fell from $t = 2$ to $t = 6$ hours"
+     ],
+     "correctIndex": 3,
+     "explanation": "It is the accumulated change on the interval."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A tank has $60$ liters. Water leaves at $r(t) = 6 - t$ liters per minute for $0 \\le t \\le 6$. How much is left at $t = 4$?",
+     "choices": [
+      "$58$ liters",
+      "$42$ liters",
+      "$44$ liters",
+      "$16$ liters"
+     ],
+     "correctIndex": 2,
+     "explanation": "$60 - \\displaystyle\\int_0^4 (6 - t)\\,dt = 60 - 16$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "People enter a hall at $E(t) = 300e^{-0.2t}$ per hour. The hall is empty at $t = 0$ and nobody leaves. How many are there at $t = 3$, to the nearest person?",
+     "choices": [
+      "$823$",
+      "$677$",
+      "$165$",
+      "$494$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\displaystyle\\int_0^3 300e^{-0.2t}\\,dt = 1500(1 - e^{-0.6})$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Rain fills a barrel at rate $f(t)$ and it leaks at rate $g(t)$. The amount is at a relative maximum when",
+     "choices": [
+      "$f - g$ changes from positive to negative",
+      "$f = 0$",
+      "$f - g$ changes from negative to positive",
+      "$f$ has a relative maximum"
+     ],
+     "correctIndex": 0,
+     "explanation": "The derivative of the amount is $f - g$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Grass clippings decay so that $A(t) = 6.7(0.93)^t$ pounds remain after $t$ days. What is the average amount on $0 \\le t \\le 30$?",
+     "choices": [
+      "$3.730$ pounds",
+      "$-0.198$ pounds",
+      "$0.760$ pounds",
+      "$2.728$ pounds"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{1}{30}\\displaystyle\\int_0^{30} A(t)\\,dt$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key When you integrate a rate, you get the net change\n$$A(t) = A(0) + \\int_0^t \\left[\\text{rate in} - \\text{rate out}\\right]dx$$\n:::\n:::example In and out (calculator)\nWater enters at $E(t) = 20 + 15\\sin\\left(\\dfrac{\\pi t}{6}\\right)$ and leaves at $L(t) = 4 + 2^{0.1t^2}$ gallons per hour, $0 \\le t \\le 7$. At $t = 0$ there are $30$ gallons. When is the amount greatest on $[0, 7]$?\n:::solution\n$A'(t) = E(t) - L(t) = 0$ at $t \\approx 6.204$. $A'$ changes from positive to negative there and it is the only critical point, so the amount is greatest at $t \\approx 6.204$ hours.\n:::\n:::\n:::example Interpret an integral\n$R(t)$ is the rate, in gallons per minute, at which fuel is used. Explain $\\displaystyle\\int_0^{30} R(t)\\,dt = 4800$.\n:::solution\nFrom $t = 0$ to $t = 30$ minutes, a total of $4800$ gallons of fuel is used.\n:::\n:::\n:::tip Interpretation needs three things\nThe **quantity**, the **units** and the **time interval**. For a derivative you give an instant. For an integral you give an interval.\n:::\n:::warning\nDo not forget the starting amount. \"How much is in the tank\" is not the same as \"how much entered\".\n:::"
+  },
+  {
+   "lesson": "8.4 Finding the Area Between Curves Expressed as Functions of x",
+   "objectives": "Integrate top minus bottom.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The area between $y = x$ and $y = x^2$ is",
+     "choices": [
+      "$\\dfrac{1}{6}$",
+      "$\\dfrac{5}{6}$",
+      "$\\dfrac{1}{3}$",
+      "$\\dfrac{1}{2}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\displaystyle\\int_0^1 (x - x^2)\\,dx$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The area between $y = 6 - x^2$ and $y = -x$ is",
+     "choices": [
+      "$\\dfrac{95}{6}$",
+      "$25$",
+      "$\\dfrac{27}{2}$",
+      "$\\dfrac{125}{6}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "They meet at $x = -2$ and $x = 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The area between $y = \\ln x$ and $y = \\dfrac{x}{2} - 2$ is found with intersections $x \\approx 0.1586$ and $x \\approx 5.3567$. The area is",
+     "choices": [
+      "$6.932$",
+      "$4.392$",
+      "$8.784$",
+      "$5.198$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Store both intersections, then integrate $\\ln x - \\frac{x}{2} + 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which integral gives the area between $y = e^x$, $y = 1$ and $x = 2$?",
+     "choices": [
+      "$\\displaystyle\\int_0^2 e^x\\,dx$",
+      "$\\displaystyle\\int_0^2 (e^x - 1)\\,dx$",
+      "$\\displaystyle\\int_0^2 (1 - e^x)\\,dx$",
+      "$\\displaystyle\\int_1^2 (e^x - 1)\\,dx$"
+     ],
+     "correctIndex": 1,
+     "explanation": "They meet at $x = 0$, and $e^x$ is on top."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The line $y = k$ divides the region between $y = x^2$ and $y = 4$ into two parts of equal area. Then $k =$",
+     "choices": [
+      "$4^{2/3}$",
+      "$\\dfrac{8}{3}$",
+      "$4^{1/3}$",
+      "$2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Area below $y = k$ is $\\frac{4}{3}k^{3/2}$, and the whole is $\\frac{32}{3}$. So $k^{3/2} = 4$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Vertical slices\n$$A = \\int_a^b [\\text{top} - \\text{bottom}]\\,dx$$\n:::\n**Steps:** sketch, find intersections (the limits), decide which is on top, integrate.\n\n![Area between curves](/course-img/ap-calc/area.svg)\n\n:::example Between a parabola and a line\nFind the area between $y = 2 - x^2$ and $y = x$.\n:::solution\n$2 - x^2 = x \\Rightarrow (x + 2)(x - 1) = 0$. On $[-2, 1]$ the parabola is on top.\n$$\\int_{-2}^1 (2 - x^2 - x)\\,dx = \\left[2x - \\dfrac{x^3}{3} - \\dfrac{x^2}{2}\\right]_{-2}^1 = \\dfrac{9}{2}$$\n:::\n:::\n:::example Divide the area in half\n$x = k$ divides the area above into equal parts when $\\displaystyle\\int_{-2}^k (2 - x^2 - x)\\,dx = \\dfrac{9}{4}$. Write the equation; solve with a calculator if allowed.\n:::\n:::tip Calculator questions\nStore the intersection points as letters. Never round them before you integrate. Write $B = 1.19245\\ldots$ and use $B$.\n:::"
+  },
+  {
+   "lesson": "8.5 Finding the Area Between Curves Expressed as Functions of y",
+   "objectives": "Integrate right minus left.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The area between $x = 4 - y^2$ and the $y$-axis is",
+     "choices": [
+      "$8$",
+      "$\\dfrac{32}{3}$",
+      "$\\dfrac{16}{3}$",
+      "$16$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\displaystyle\\int_{-2}^2 (4 - y^2)\\,dy$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The area between $x = y^2$ and $x = y + 2$ is",
+     "choices": [
+      "$\\dfrac{9}{2}$",
+      "$\\dfrac{7}{6}$",
+      "$\\dfrac{10}{3}$",
+      "$9$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\displaystyle\\int_{-1}^2 (y + 2 - y^2)\\,dy$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which integral gives the area between $x = 3 - y^2$ and $x = y + 1$?",
+     "choices": [
+      "$\\displaystyle\\int_{-1}^2 (2 - y - y^2)\\,dy$",
+      "$\\displaystyle\\int_{-2}^1 (y^2 + y - 2)\\,dy$",
+      "$\\displaystyle\\int_{-1}^3 (2 - y - y^2)\\,dy$",
+      "$\\displaystyle\\int_{-2}^1 (2 - y - y^2)\\,dy$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$y^2 + y - 2 = 0$ at $y = -2, 1$. The parabola is on the right."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The region bounded by $y = \\ln x$, $y = 0$, $y = 1$ and $x = 0$ has area",
+     "choices": [
+      "$1$",
+      "$e$",
+      "$e - 1$",
+      "$e - 2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\displaystyle\\int_0^1 e^y\\,dy$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The region between $y = x$, $y = 2x$ and $y = 4$ has area",
+     "choices": [
+      "$6$",
+      "$4$",
+      "$2$",
+      "$8$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\displaystyle\\int_0^4 \\left(y - \\frac{y}{2}\\right)dy$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Horizontal slices\n$$A = \\int_c^d [\\text{right} - \\text{left}]\\,dy$$\nWrite each curve as $x = \\ldots$. The limits are **$y$-values**.\n:::\n**When to use $dy$:** the curves are given as $x = g(y)$, or vertical slices would need two integrals.\n\n:::example One integral instead of two\nRegion in the first quadrant under $y = \\sqrt{x}$ and above $y = x - 6$.\n:::solution\n$x = y^2$ (left) and $x = y + 6$ (right). They meet when $y^2 = y + 6$, so $y = 3$.\n$$\\int_0^3 (y + 6 - y^2)\\,dy = \\dfrac{9}{2} + 18 - 9 = \\dfrac{27}{2}$$\nWith $dx$ you would need two integrals.\n:::\n:::\n:::warning\nDo not mix variables. If the integral ends in $dy$, everything in it must be in $y$, limits included.\n:::"
+  },
+  {
+   "lesson": "8.6 Finding the Area Between Curves That Intersect at More Than Two Points",
+   "objectives": "Split the region where the curves cross.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The total area between $y = x^3$ and $y = x$ is",
+     "choices": [
+      "$1$",
+      "$0$",
+      "$\\dfrac{1}{2}$",
+      "$\\dfrac{1}{4}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$2\\displaystyle\\int_0^1 (x - x^3)\\,dx$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The total area between $y = \\sin x$ and the $x$-axis on $[0, 2\\pi]$ is",
+     "choices": [
+      "$0$",
+      "$4$",
+      "$2$",
+      "$2\\pi$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each arch has area $2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f$ and $g$ meet at $x = 1, 4, 6$, with $\\displaystyle\\int_1^4 (f - g)\\,dx = 7$ and $\\displaystyle\\int_4^6 (f - g)\\,dx = -3$. The total area is",
+     "choices": [
+      "$10$",
+      "$21$",
+      "$4$",
+      "$-10$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$7 + 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The total area between $y = \\cos x$ and $y = \\dfrac{x}{4}$ on $[0, 3]$ is",
+     "choices": [
+      "$0.984$",
+      "$2.949$",
+      "$-0.984$",
+      "$2.491$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\displaystyle\\int_0^3 \\left|\\cos x - \\frac{x}{4}\\right|dx$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which gives the total area between $f(x) = x^3 - 4x$ and $g(x) = 0$?",
+     "choices": [
+      "$2\\displaystyle\\int_0^2 (x^3 - 4x)\\,dx$",
+      "$\\displaystyle\\int_{-2}^2 (x^3 - 4x)\\,dx$",
+      "$2\\displaystyle\\int_0^2 (4x - x^3)\\,dx$",
+      "$\\displaystyle\\int_{-2}^2 (4x - x^3)\\,dx$"
+     ],
+     "correctIndex": 2,
+     "explanation": "By symmetry both parts are equal. On $(0, 2)$, $f < 0$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Total area\n$$A = \\int_a^b |f(x) - g(x)|\\,dx$$\nBy hand, split at every intersection and use top minus bottom in each part.\n:::\n:::example Three intersections\n$f(x) = 3x^3 - x^2 - 10x$ and $g(x) = -x^2 + 2x$.\n:::solution\n$f - g = 3x^3 - 12x = 3x(x - 2)(x + 2)$: they meet at $-2, 0, 2$.\n\nOn $(-2, 0)$, $f$ is on top. On $(0, 2)$, $g$ is on top.\n$$\\int_{-2}^0 (3x^3 - 12x)\\,dx + \\int_0^2 (12x - 3x^3)\\,dx = 12 + 12 = 24$$\n:::\n:::\n:::warning\nOne integral of $f - g$ over the whole interval lets areas cancel. Here it would give $0$.\n:::\n:::tip\nOn a calculator, integrate $|f(x) - g(x)|$ once. On paper, still write the split or the absolute value as your setup.\n:::"
+  },
+  {
+   "lesson": "8.7 Volumes with Cross Sections: Squares and Rectangles",
+   "objectives": "Build a volume from slices of known area.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The base is bounded by $y = \\sqrt{x}$, $y = 0$ and $x = 4$. Slices perpendicular to the $x$-axis are squares. The volume is",
+     "choices": [
+      "$16$",
+      "$8\\pi$",
+      "$\\dfrac{16}{3}$",
+      "$8$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\displaystyle\\int_0^4 x\\,dx$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The base is bounded by $y = 4 - x^2$ and $y = 0$. Slices perpendicular to the $x$-axis are rectangles of height $3$. The volume is",
+     "choices": [
+      "$\\dfrac{512}{15}$",
+      "$16$",
+      "$32$",
+      "$\\dfrac{32}{3}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$3 \\cdot \\frac{32}{3}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The base is the circle $x^2 + y^2 = 9$. Slices perpendicular to the $x$-axis are squares. The volume is",
+     "choices": [
+      "$36$",
+      "$144$",
+      "$72$",
+      "$36\\pi$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$s = 2\\sqrt{9 - x^2}$: $\\displaystyle\\int_{-3}^3 4(9 - x^2)\\,dx$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The base is bounded by $y = \\ln x$, $y = 0$ and $x = e$. Which gives the volume with square slices perpendicular to the **$y$-axis**?",
+     "choices": [
+      "$\\displaystyle\\int_0^1 (e - e^y)^2\\,dy$",
+      "$\\displaystyle\\int_0^1 e^{2y}\\,dy$",
+      "$\\displaystyle\\int_1^e (\\ln x)^2\\,dx$",
+      "$\\displaystyle\\int_0^1 (e^2 - e^{2y})\\,dy$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Right is $x = e$ and left is $x = e^y$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The base is between $y = e^{-x}$ and $y = x^2$ in the first quadrant. Slices perpendicular to the $x$-axis are rectangles whose height is twice the width. The volume is",
+     "choices": [
+      "$0.274$",
+      "$0.366$",
+      "$1.095$",
+      "$0.547$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$V = \\displaystyle\\int_0^B 2(e^{-x} - x^2)^2\\,dx$ with $B \\approx 0.7035$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Volume with known cross sections\n$$V = \\int_a^b A(x)\\,dx$$\n$A(x)$ is the area of one slice. For slices perpendicular to the $x$-axis use $dx$. For slices perpendicular to the $y$-axis use $dy$.\n:::\nLet $s$ be the length of the slice across the base: top $-$ bottom, or right $-$ left.\n\n| Cross section | Area |\n|---|---|\n| Square | $s^2$ |\n| Rectangle, height $h$ | $s \\cdot h$ |\n\n:::example Squares\nBase: between $y = \\sqrt{x}$ and $y = x^2$. Squares perpendicular to the $x$-axis.\n:::solution\n$s = \\sqrt{x} - x^2$.\n$$V = \\int_0^1 (\\sqrt{x} - x^2)^2\\,dx = \\int_0^1 (x - 2x^{5/2} + x^4)\\,dx = \\dfrac{1}{2} - \\dfrac{4}{7} + \\dfrac{1}{5} = \\dfrac{9}{70}$$\n:::\n:::\n:::example Rectangles, slices along $y$\nBase: $y = x^3$, $y = 0$, $x = 2$. Rectangles of height $6$ perpendicular to the $y$-axis.\n:::solution\n$s = 2 - \\sqrt[3]{y}$, $0 \\le y \\le 8$: $\\;V = \\displaystyle\\int_0^8 6(2 - \\sqrt[3]{y})\\,dy = 24$.\n:::\n:::\n:::warning\nSquare the **whole difference**: $(\\sqrt{x} - x^2)^2$, not $x - x^4$. There is no $\\pi$ here.\n:::"
+  },
+  {
+   "lesson": "8.8 Volumes with Cross Sections: Triangles and Semicircles",
+   "objectives": "Use the area formulas for triangles and semicircles.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The base is bounded by $y = \\sqrt{x}$, $y = 0$ and $x = 4$. Slices perpendicular to the $x$-axis are semicircles. The volume is",
+     "choices": [
+      "$\\pi$",
+      "$4\\pi$",
+      "$8\\pi$",
+      "$2\\pi$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\frac{\\pi}{8}\\displaystyle\\int_0^4 x\\,dx = \\frac{\\pi}{8}(8)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The base is bounded by $x + 2y = 6$ and the axes. Slices perpendicular to the **$y$-axis** are equilateral triangles. The volume is",
+     "choices": [
+      "$36$",
+      "$\\dfrac{9\\sqrt{3}}{2}$",
+      "$18\\sqrt{3}$",
+      "$9\\sqrt{3}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$s = 6 - 2y$, $\\frac{\\sqrt{3}}{4}\\displaystyle\\int_0^3 (6 - 2y)^2\\,dy = \\frac{\\sqrt{3}}{4}(36)$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Slices are isosceles right triangles with a **leg** of length $s$ on the base. The area of each is",
+     "choices": [
+      "$\\dfrac{s^2}{4}$",
+      "$s^2$",
+      "$\\dfrac{s^2}{2}$",
+      "$\\dfrac{\\sqrt{3}s^2}{4}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Both legs are $s$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A solid with square cross sections has volume $24$. With the same base and direction, semicircular cross sections give volume",
+     "choices": [
+      "$24\\pi$",
+      "$3\\pi$",
+      "$6\\pi$",
+      "$12\\pi$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Multiply $\\int s^2 = 24$ by $\\frac{\\pi}{8}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The base is the circle $x^2 + y^2 = 4$. Slices perpendicular to the $x$-axis are isosceles right triangles with the **hypotenuse** on the base. The volume is",
+     "choices": [
+      "$\\dfrac{32}{3}$",
+      "$\\dfrac{16}{3}$",
+      "$\\dfrac{64}{3}$",
+      "$\\dfrac{128}{3}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\frac{1}{4}\\displaystyle\\int_{-2}^2 4(4 - x^2)\\,dx$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Areas in terms of the base length $s$\n| Cross section | Area |\n|---|---|\n| Equilateral triangle | $\\dfrac{\\sqrt{3}}{4}s^2$ |\n| Isosceles right triangle, **leg** on base | $\\dfrac{1}{2}s^2$ |\n| Isosceles right triangle, **hypotenuse** on base | $\\dfrac{1}{4}s^2$ |\n| Semicircle, **diameter** on base | $\\dfrac{\\pi}{8}s^2$ |\n:::\nWhy $\\dfrac{\\pi}{8}$: the radius is $\\dfrac{s}{2}$, so $\\dfrac{1}{2}\\pi\\left(\\dfrac{s}{2}\\right)^2 = \\dfrac{\\pi s^2}{8}$.\n\n:::example Semicircles on a circle\nBase: $x^2 + y^2 = 49$. Semicircles perpendicular to the $x$-axis.\n:::solution\n$s = 2\\sqrt{49 - x^2}$, so $A = \\dfrac{\\pi}{8}\\cdot 4(49 - x^2) = \\dfrac{\\pi}{2}(49 - x^2)$.\n$$V = \\dfrac{\\pi}{2}\\int_{-7}^7 (49 - x^2)\\,dx = \\dfrac{686\\pi}{3}$$\n:::\n:::\n:::tip\nAll of these are (constant) × $s^2$. Pull the constant out: find $\\displaystyle\\int s^2\\,dx$ once, then multiply.\n:::\n:::warning\nRead \"leg\" or \"hypotenuse\" carefully. The answers differ by a factor of $2$.\n:::"
+  },
+  {
+   "lesson": "8.9 Volume with Disc Method: Revolving Around the x- or y-Axis",
+   "objectives": "Revolve a region that touches the axis.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The region under $y = x^2$ from $x = 0$ to $x = 2$ is revolved about the $x$-axis. The volume is",
+     "choices": [
+      "$8\\pi$",
+      "$\\dfrac{32\\pi}{5}$",
+      "$\\dfrac{8\\pi}{3}$",
+      "$\\dfrac{32}{5}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\pi\\displaystyle\\int_0^2 x^4\\,dx$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The region bounded by $y = e^x$, $y = 0$, $x = 0$ and $x = 3$ is revolved about the $x$-axis. The volume is",
+     "choices": [
+      "$\\dfrac{\\pi}{2}(e^6 - 1)$",
+      "$\\dfrac{\\pi}{2}(e^3 - 1)$",
+      "$\\pi(e^6 - 1)$",
+      "$\\pi(e^3 - 1)$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\pi\\displaystyle\\int_0^3 e^{2x}\\,dx$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The region bounded by $y = x^3$, $y = 8$ and $x = 0$ is revolved about the $y$-axis. Which gives the volume?",
+     "choices": [
+      "$\\pi\\displaystyle\\int_0^2 y^{2/3}\\,dy$",
+      "$\\pi\\displaystyle\\int_0^2 x^6\\,dx$",
+      "$\\pi\\displaystyle\\int_0^8 y^{1/3}\\,dy$",
+      "$\\pi\\displaystyle\\int_0^8 y^{2/3}\\,dy$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$R = \\sqrt[3]{y}$, so $R^2 = y^{2/3}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The region under $y = \\sec x$ from $x = 0$ to $x = \\dfrac{\\pi}{4}$ is revolved about the $x$-axis. The volume is",
+     "choices": [
+      "$\\pi\\ln(1 + \\sqrt{2})$",
+      "$\\dfrac{\\pi^2}{4}$",
+      "$\\pi$",
+      "$1$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\pi[\\tan x]_0^{\\pi/4}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The region bounded by $y = \\sqrt{x}$, $y = 0$ and $x = k$ is revolved about the $x$-axis and has volume $18\\pi$. Then $k =$",
+     "choices": [
+      "$18$",
+      "$6$",
+      "$36$",
+      "$9$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\frac{\\pi k^2}{2} = 18\\pi$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Disc method\nEach slice is a circle with area $\\pi R^2$:\n$$V = \\pi\\int_a^b [R(x)]^2\\,dx \\quad (x\\text{-axis}) \\qquad V = \\pi\\int_c^d [R(y)]^2\\,dy \\quad (y\\text{-axis})$$\n$R$ is the distance from the **axis of revolution** to the **curve**.\n:::\nUse discs when the region lies **against** the axis, with no gap.\n\n:::example Around the $x$-axis\n$y = \\sqrt{x}$, $y = 0$, $x = 4$.\n:::solution\n$V = \\pi\\displaystyle\\int_0^4 (\\sqrt{x})^2\\,dx = \\pi\\int_0^4 x\\,dx = 8\\pi$.\n:::\n:::\n:::example Around the $y$-axis\n$y = 4 - 2x$ and the axes.\n:::solution\n$x = \\dfrac{4 - y}{2}$: $\\;V = \\pi\\displaystyle\\int_0^4 \\dfrac{(4 - y)^2}{4}\\,dy = \\dfrac{16\\pi}{3}$. Check: a cone with $r = 2$, $h = 4$ has volume $\\dfrac{1}{3}\\pi(4)(4)$.\n:::\n:::\n:::tip\nAround a **horizontal** axis use $dx$. Around a **vertical** axis use $dy$. (Shells are not needed for the AP exam.)\n:::"
+  },
+  {
+   "lesson": "8.10 Volume with Disc Method: Revolving Around Other Axes",
+   "objectives": "Measure the radius from any line.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The region between $y = x^2$ and $y = 9$ is revolved about $y = 9$. The radius is",
+     "choices": [
+      "$x^2$",
+      "$x^2 + 9$",
+      "$9 - x^2$",
+      "$9$"
+     ],
+     "correctIndex": 2,
+     "explanation": "From the line down to the curve."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The region bounded by $y = x$, $y = 3$ and $x = 0$ is revolved about $y = 3$. The volume is",
+     "choices": [
+      "$18\\pi$",
+      "$9\\pi$",
+      "$\\dfrac{9\\pi}{2}$",
+      "$27\\pi$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\pi\\displaystyle\\int_0^3 (3 - x)^2\\,dx$. It is a cone."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The region bounded by $x = y^2$ and $x = 1$ is revolved about $x = 1$. The volume is",
+     "choices": [
+      "$\\dfrac{16\\pi}{15}$",
+      "$\\dfrac{4\\pi}{5}$",
+      "$\\dfrac{4\\pi}{3}$",
+      "$\\dfrac{8\\pi}{15}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\pi\\displaystyle\\int_{-1}^1 (1 - y^2)^2\\,dy$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The region between $y = x^2$ and $y = 4$ is revolved about $y = -3$. Can the disc method be used?",
+     "choices": [
+      "Yes, with $R = x^2 + 3$",
+      "No, because the axis is horizontal",
+      "Yes, with $R = 4 - x^2$",
+      "No, because there is a gap between the region and the axis"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each slice has a hole, so washers are needed."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The region bounded by $y = \\ln x$, $y = 2$ and $x = 1$ is revolved about $y = 2$. The volume is",
+     "choices": [
+      "$\\pi\\displaystyle\\int_0^{2}(2 - \\ln x)^2\\,dx \\approx 39.720$",
+      "$\\pi\\displaystyle\\int_1^{e^2}(4 - (\\ln x)^2)\\,dx \\approx 40.144$",
+      "$\\pi\\displaystyle\\int_1^{e^2}(2 - \\ln x)^2\\,dx \\approx 15.011$",
+      "$\\pi\\displaystyle\\int_1^{e^2}(2 - \\ln x)\\,dx \\approx 13.788$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$R = 2 - \\ln x$, from $x = 1$ to where $\\ln x = 2$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key The radius is a distance\n- Around $y = k$: $R = |f(x) - k|$, use $dx$\n- Around $x = h$: $R = |g(y) - h|$, use $dy$\n\nUse **larger minus smaller** so that $R \\ge 0$.\n:::\n:::example Around $y = 1$\nRegion between $y = 2 - x^2$ and $y = 1$, revolved about $y = 1$.\n:::solution\nThey meet at $x = \\pm 1$. $R = (2 - x^2) - 1 = 1 - x^2$.\n$$V = \\pi\\int_{-1}^1 (1 - x^2)^2\\,dx = \\dfrac{16\\pi}{15}$$\n:::\n:::\n:::example Around $x = 4$\nRegion bounded by $y = \\sqrt{x}$, $y = 0$ and $x = 4$, revolved about $x = 4$.\n:::solution\n$R = 4 - y^2$, $0 \\le y \\le 2$: $\\;V = \\pi\\displaystyle\\int_0^2 (4 - y^2)^2\\,dy = \\dfrac{256\\pi}{15}$.\n:::\n:::\n:::warning\nDiscs work only when the axis is an **edge** of the region. If there is a gap, use washers (8.11 and 8.12).\n:::"
+  },
+  {
+   "lesson": "8.11 Volume with Washer Method: Revolving Around the x- or y-Axis",
+   "objectives": "Subtract the hole.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The region between $y = x$ and $y = x^2$ is revolved about the $x$-axis. The volume is",
+     "choices": [
+      "$\\dfrac{8\\pi}{15}$",
+      "$\\dfrac{\\pi}{30}$",
+      "$\\dfrac{\\pi}{6}$",
+      "$\\dfrac{2\\pi}{15}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\pi\\displaystyle\\int_0^1 (x^2 - x^4)\\,dx$. $\\frac{\\pi}{30}$ comes from $(x - x^2)^2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The region bounded by $y = x^2$, $y = 0$ and $x = 2$ is revolved about the **$y$-axis**. The volume is",
+     "choices": [
+      "$16\\pi$",
+      "$\\dfrac{32\\pi}{5}$",
+      "$8\\pi$",
+      "$4\\pi$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\pi\\displaystyle\\int_0^4 (4 - y)\\,dy$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The region between $y = 4$ and $y = x^2$ is revolved about the $x$-axis. Which gives the volume?",
+     "choices": [
+      "$\\pi\\displaystyle\\int_{-2}^2 (4 - x^2)^2\\,dx$",
+      "$\\pi\\displaystyle\\int_{-2}^2 (16 - x^4)\\,dx$",
+      "$\\pi\\displaystyle\\int_{-2}^2 (4 - x^4)\\,dx$",
+      "$\\pi\\displaystyle\\int_{0}^4 (16 - x^4)\\,dx$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$R = 4$, $r = x^2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The region between $y = \\sqrt{x}$ and $y = \\dfrac{x}{3}$ is revolved about the $x$-axis. The volume is",
+     "choices": [
+      "$42.412$",
+      "$84.823$",
+      "$13.500$",
+      "$14.137$"
+     ],
+     "correctIndex": 0,
+     "explanation": "They meet at $x = 9$. $\\pi\\displaystyle\\int_0^9 \\left(x - \\frac{x^2}{9}\\right)dx = \\frac{27\\pi}{2}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The region bounded by $y = \\cos x$ and $y = \\sin x$ from $x = 0$ to $x = \\dfrac{\\pi}{4}$ is revolved about the $x$-axis. The volume is",
+     "choices": [
+      "$\\pi(\\sqrt{2} - 1)$",
+      "$\\dfrac{\\pi^2}{4}$",
+      "$\\pi$",
+      "$\\dfrac{\\pi}{2}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\pi\\displaystyle\\int_0^{\\pi/4} (\\cos^2 x - \\sin^2 x)\\,dx = \\pi\\left[\\frac{\\sin 2x}{2}\\right]$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Washer method\n$$V = \\pi\\int_a^b \\left(R_{\\text{out}}^2 - r_{\\text{in}}^2\\right)dx$$\n$R_{\\text{out}}$: axis to the **far** curve. $r_{\\text{in}}$: axis to the **near** curve.\n:::\n:::example Around the $x$-axis\nRegion between $y = \\sqrt{x}$ and $y = x^2$.\n:::solution\nOn $[0, 1]$, $R_{\\text{out}} = \\sqrt{x}$, $r_{\\text{in}} = x^2$.\n$$V = \\pi\\int_0^1 (x - x^4)\\,dx = \\pi\\left(\\dfrac{1}{2} - \\dfrac{1}{5}\\right) = \\dfrac{3\\pi}{10}$$\n:::\n:::\n:::example Around the $y$-axis\nRegion between $y = x^2$ and $y = 2x$.\n:::solution\n$x = \\sqrt{y}$ (far) and $x = \\dfrac{y}{2}$ (near), $0 \\le y \\le 4$.\n$$V = \\pi\\int_0^4 \\left(y - \\dfrac{y^2}{4}\\right)dy = \\dfrac{8\\pi}{3}$$\n:::\n:::\n:::warning\n$R^2 - r^2$ is **not** $(R - r)^2$. This is the most common mistake on volume questions.\n:::"
+  },
+  {
+   "lesson": "8.12 Volume with Washer Method: Revolving Around Other Axes",
+   "objectives": "Washers around any horizontal or vertical line.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The region between $y = x^2$ and $y = x$ is revolved about $y = -1$. The integrand (without $\\pi$) is",
+     "choices": [
+      "$(x + 1)^2 - (x^2 + 1)^2$",
+      "$(x - x^2 + 1)^2$",
+      "$(x - 1)^2 - (x^2 - 1)^2$",
+      "$(x^2 + 1)^2 - (x + 1)^2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Add $1$ to each. $y = x$ is farther away."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The region between $y = x^2$ and $y = x$ is revolved about $y = 2$. The integrand (without $\\pi$) is",
+     "choices": [
+      "$(x^2 - 2)^2 + (x - 2)^2$",
+      "$(2 - x + x^2)^2$",
+      "$(2 - x)^2 - (2 - x^2)^2$",
+      "$(2 - x^2)^2 - (2 - x)^2$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The axis is above, so the lower curve $x^2$ is farther."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The region bounded by $y = \\sqrt{x}$, $y = 0$ and $x = 4$ is revolved about $x = 6$. Which gives the volume?",
+     "choices": [
+      "$\\pi\\displaystyle\\int_0^2 (4 - y^2)^2\\,dy$",
+      "$\\pi\\displaystyle\\int_0^4 \\left[(6 - y^2)^2 - 4\\right]dy$",
+      "$\\pi\\displaystyle\\int_0^2 \\left[(6 - y^2)^2 - 4\\right]dy$",
+      "$\\pi\\displaystyle\\int_0^2 \\left[36 - (6 - y^2)^2\\right]dy$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Far: $x = y^2$, distance $6 - y^2$. Near: $x = 4$, distance $2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The region between $y = 4 - x^2$ and $y = 0$ is revolved about $y = -1$. The volume is",
+     "choices": [
+      "$107.233$",
+      "$174.254$",
+      "$55.467$",
+      "$157.080$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\pi\\displaystyle\\int_{-2}^2 [(5 - x^2)^2 - 1]\\,dx$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The region bounded by $y = x^3$, $y = 0$ and $x = 1$ is revolved about $x = 2$. The volume is",
+     "choices": [
+      "$\\pi\\displaystyle\\int_0^1 \\left[(2 - \\sqrt[3]{y})^2 - 1\\right]dy$",
+      "$\\pi\\displaystyle\\int_0^1 \\left[4 - (2 - \\sqrt[3]{y})^2\\right]dy$",
+      "$\\pi\\displaystyle\\int_0^1 (1 - \\sqrt[3]{y})^2\\,dy$",
+      "$\\pi\\displaystyle\\int_0^1 (2 - \\sqrt[3]{y})^2\\,dy$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Far: $2 - \\sqrt[3]{y}$. Near: $2 - 1 = 1$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Area and volume",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "![Region R](/course-img/ap-calc/region.svg)\n\nLet $R$ be the region in the first quadrant enclosed by the graphs of $f(x) = 4e^{-x}$ and $g(x) = x^2$ and the $y$-axis, as shown.\n\n**Part A** Find the area of $R$. Show the setup for your calculations.\n\n**Part B** Region $R$ is the base of a solid. For this solid, each cross section perpendicular to the $x$-axis is a semicircle with its diameter in $R$. Find the volume of the solid. Show the setup for your calculations.\n\n**Part C** Write, but do not evaluate, an integral expression for the volume of the solid generated when $R$ is revolved about the line $y = 5$.\n\n**Part D** The line $x = k$ divides $R$ into two regions of equal area. Write, but do not solve, an equation involving one or more integrals whose solution gives $k$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Finds the intersection point x = B, about 1.134, and uses it as the upper limit"
+      },
+      {
+       "points": 1,
+       "criterion": "A: Integrand 4e^(-x) - x^2 in a definite integral from 0"
+      },
+      {
+       "points": 1,
+       "criterion": "A: Area about 2.227"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Integrand is a constant times (4e^(-x) - x^2)^2"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Correct constant pi/8 and limits"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Volume about 2.294"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Form pi times the integral of (outer radius squared - inner radius squared) with limits 0 to B"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Radii 5 - x^2 (outer) and 5 - 4e^(-x) (inner)"
+      },
+      {
+       "points": 1,
+       "criterion": "D: An equation such as the integral from 0 to k of (4e^(-x) - x^2) dx = half of the area of R"
+      }
+     ],
+     "solution": "$f(x) = g(x)$ at $x = B \\approx 1.13429$. Store $B$.\n\n**A** $\\displaystyle\\int_0^B (4e^{-x} - x^2)\\,dx \\approx 2.227$.\n\n**B** The diameter is $4e^{-x} - x^2$, so each area is $\\dfrac{\\pi}{8}(4e^{-x} - x^2)^2$. $\\;V = \\dfrac{\\pi}{8}\\displaystyle\\int_0^B (4e^{-x} - x^2)^2\\,dx \\approx 2.294$.\n\n**C** $V = \\pi\\displaystyle\\int_0^B \\left[(5 - x^2)^2 - (5 - 4e^{-x})^2\\right]dx$.\n\n**D** $\\displaystyle\\int_0^k (4e^{-x} - x^2)\\,dx = \\dfrac{1}{2}\\int_0^B (4e^{-x} - x^2)\\,dx$."
+    }
+   ],
+   "focus": ":::key Both radii are distances from the axis\nAround $y = k$ **below** the region: $R = \\text{top} - k$, $r = \\text{bottom} - k$.\n\nAround $y = k$ **above** the region: $R = k - \\text{bottom}$, $r = k - \\text{top}$.\n\nAround $x = h$: same idea with right and left, using $dy$.\n:::\n:::example Axis above\nRegion between $y = \\sqrt{x}$, $y = 0$, $x = 4$, revolved about $y = 4$.\n:::solution\n$R = 4 - 0 = 4$, $r = 4 - \\sqrt{x}$.\n$$V = \\pi\\int_0^4 \\left[16 - (4 - \\sqrt{x})^2\\right]dx = \\dfrac{104\\pi}{3}$$\n:::\n:::\n:::example Axis below\nRegion between $y = 4 - x^2$ and $y = 0$, revolved about $y = -1$.\n:::solution\n$R = (4 - x^2) + 1 = 5 - x^2$, $r = 0 + 1 = 1$: $\\;V = \\pi\\displaystyle\\int_{-2}^2 \\left[(5 - x^2)^2 - 1\\right]dx$.\n:::\n:::\n:::tip\nSay it aloud: \"from the axis to the far curve, from the axis to the near curve\". When the axis is **above**, the **bottom** curve is the far one.\n:::"
+  },
+  {
+   "lesson": "8.13 The Arc Length of a Smooth, Planar Curve and Distance Traveled",
+   "objectives": "BC only: find the length of a curve.",
+   "bc": true,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The length of $y = \\sin x$ from $x = 0$ to $x = \\pi$ is",
+     "choices": [
+      "$\\displaystyle\\int_0^\\pi (1 + \\cos^2 x)\\,dx$",
+      "$\\displaystyle\\int_0^\\pi \\sqrt{1 + \\cos^2 x}\\,dx$",
+      "$\\displaystyle\\int_0^\\pi \\sqrt{1 + \\cos x}\\,dx$",
+      "$\\displaystyle\\int_0^\\pi \\sqrt{1 + \\sin^2 x}\\,dx$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Square the derivative."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The length of $y = \\dfrac{2}{3}x^{3/2}$ from $x = 3$ to $x = 8$ is",
+     "choices": [
+      "$\\dfrac{38}{3}$",
+      "$\\dfrac{19}{3}$",
+      "$\\dfrac{52}{3}$",
+      "$19$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\frac{2}{3}(27 - 8)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The length of $y = x^2$ from $x = 0$ to $x = 2$ is",
+     "choices": [
+      "$5.333$",
+      "$9.294$",
+      "$4.472$",
+      "$4.647$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\displaystyle\\int_0^2 \\sqrt{1 + 4x^2}\\,dx$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The length of a curve from $x = 1$ to $x = 5$ is $\\displaystyle\\int_1^5 \\sqrt{1 + 9x^4}\\,dx$. If the curve passes through $(1, 4)$, it could be",
+     "choices": [
+      "$y = 3x^2 + 1$",
+      "$y = x^3 + 4$",
+      "$y = x^3 + 3$",
+      "$y = 9x^4 - 5$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = 3x^2$ and $f(1) = 4$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The length of $y = \\dfrac{x^3}{6} + \\dfrac{1}{2x}$ from $x = 1$ to $x = 2$ is",
+     "choices": [
+      "$\\dfrac{17}{6}$",
+      "$\\dfrac{17}{12}$",
+      "$\\dfrac{11}{12}$",
+      "$\\dfrac{7}{6}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$1 + (y')^2 = \\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)^2$, so $L = \\left[\\frac{x^3}{6} - \\frac{1}{2x}\\right]_1^2$."
+    }
+   ],
+   "frqs": [],
+   "focus": "**BC only**\n:::key Arc length of $y = f(x)$ from $x = a$ to $x = b$\n$$L = \\int_a^b \\sqrt{1 + [f'(x)]^2}\\,dx$$\n:::\n**Where it comes from:** a tiny piece of curve is $\\sqrt{(\\Delta x)^2 + (\\Delta y)^2} = \\sqrt{1 + \\left(\\dfrac{\\Delta y}{\\Delta x}\\right)^2}\\,\\Delta x$.\n\n:::example By hand\n$y = \\dfrac{2}{3}x^{3/2}$ from $x = 0$ to $x = 8$.\n:::solution\n$y' = \\sqrt{x}$, so $L = \\displaystyle\\int_0^8 \\sqrt{1 + x}\\,dx = \\dfrac{2}{3}\\left[(1 + x)^{3/2}\\right]_0^8 = \\dfrac{2}{3}(27 - 1) = \\dfrac{52}{3}$.\n:::\n:::\n:::example With the FTC\n$G(x) = \\displaystyle\\int_0^x \\sqrt{\\sin t}\\,dt$ on $\\left[0, \\dfrac{\\pi}{2}\\right]$.\n:::solution\n$G'(x) = \\sqrt{\\sin x}$, so $L = \\displaystyle\\int_0^{\\pi/2}\\sqrt{1 + \\sin x}\\,dx$.\n:::\n:::\n:::warning\nDifferentiate **first**, then square. $L \\ne \\displaystyle\\int \\sqrt{1 + [f(x)]^2}\\,dx$. For a **perimeter**, add the straight sides too.\n:::"
+  }
+ ]
+}

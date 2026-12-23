@@ -52,7 +52,8 @@ Reply with JSON only, no other text, with these keys:
 "homework": homework the teacher gave, or "" if none was mentioned.
 "engagement": "high", "medium" or "low", then " - " and one short reason.
 "teacherFeedback": for the teacher only, gentle and encouraging, never harsh: 1-2 things that went well and 1-2 friendly suggestions (e.g. let the student talk more, check understanding, recap at the end).
-"possibleViolations": a list of {"rule": ..., "evidence": short quote with its [mm:ss]} ONLY for clear cases of these Satya Academy teacher rules: rude, harsh or discouraging words to the student; sharing personal phone numbers or social media, or asking to teach, meet or be paid outside Satya Academy; long off-topic personal chat; ending the class early; recording or sharing student information themselves; unsafe or inappropriate content. Otherwise [].`;
+"possibleViolations": a list of {"rule": ..., "evidence": short quote with its [mm:ss]} ONLY for clear cases of these Satya Academy teacher rules: rude, harsh or discouraging words to the student; sharing personal phone numbers or social media, or asking to teach, meet or be paid outside Satya Academy; long off-topic personal chat; ending the class early; recording or sharing student information themselves; unsafe or inappropriate content. Otherwise [].
+If more than one student name appears, it is a group class and every family reads the same notes: write "summary", "strengths", "weaknesses", "recommendations", "homework" and "engagement" about the group as a whole and never name or single out a student there. Put anything about one named student only in "teacherFeedback".`;
 
 export async function analyseClasses(env: Env): Promise<number> {
   if (!env.AI) return 0;

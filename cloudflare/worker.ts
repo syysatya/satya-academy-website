@@ -23,6 +23,7 @@ import { handlePractice } from "./practice";
 import { handleCurriculum } from "./curriculum";
 import { handleLearn } from "./learn";
 import { handleBuilder } from "./builder";
+import { handleCoursePacks } from "./course-packs";
 import { handleClasses } from "./classes";
 import { handleReschedule } from "./reschedule";
 import { handleBank } from "./bank";
@@ -180,6 +181,8 @@ export default {
     const learn=await handleLearn(request,env);
     if(learn)return learn;
     // Teacher course builder (units, lesson editor, images, archive) and lesson images.
+    const packs=await handleCoursePacks(request,env);
+    if(packs) return packs;
     const builder=await handleBuilder(request,env);
     if(builder)return builder;
     // Students asking to move a class, teacher approval, and the Google script moving it. Before handleClasses.

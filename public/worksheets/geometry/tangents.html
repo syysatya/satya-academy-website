@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Tangents worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 8 · Lesson 6</b>
+<h1>Tangents</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">A tangent is perpendicular to the radius.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,lab,tri,triType,poly,quadType,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,frac:F,line,rtri,fit,circ,ringBox,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const pl=(s,l)=>svg(440,340,plane(s),l),P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),fr=(a,b)=>{if(!b)return'undefined';const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b==1?neg(a):(a<0?'−':'')+Math.abs(a)+'/'+b},sl=(p,q)=>fr(q[1]-p[1],q[0]-p[0]);
+const d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2,root=n=>Number.isInteger(Math.sqrt(n))?Math.sqrt(n)+'':'√'+n;
+const TF=(P,o,l,w=350,h=215)=>svg(w,h,tri(P,o),l);
+const PI=Math.PI,CF=(o,l,w=400,h=275)=>svg(w,h,circ(o),l),ring=o=>circ({x:220,y:145,r:110,...o}),between=(a,b)=>{const d=((b-a)%360+360)%360;return Math.min(d,360-d)};
+const dash=(a,b,c='var(--blue)')=>ln(...a,...b,'','stroke-dasharray="6 5"').replace('var(--blue)',c),nm=(p,t,x=0,y=0)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--pt)"/><text x="${p[0]+x}" y="${p[1]+y}" text-anchor="middle">${t}</text>`;
+// circle with center O and an outside point E to the right: tangent points T (top) and B (bottom)
+const ext=(r,d,o={})=>{const X=o.x||120,Y=o.y||130,k=o.k||1,R=r*k,D=d*k,g=Math.acos(r/d)*180/PI;return{X,Y,R,E:[X+D,Y],T:at(X,Y,g,R),B:at(X,Y,-g,R),g}};
+const tanFig=(r,d,o={},x=()=>'',w=400,h=260)=>{const e=ext(r,d,o);return svg(w,h,circ({x:e.X,y:e.Y,r:e.R,O:'O',Od:[-12,6]})+x(e),o.l||'Circle with tangent')};
+const PARTS=[
+{id:'perp',t:'Tangent and radius',s:'Tangent and radius',lead:'A <b>tangent</b> touches a circle at exactly <b>one</b> point, the <b>point of tangency</b>. A tangent is <b>perpendicular</b> to the radius at that point. So you can use the Pythagorean Theorem.',q:[
+ {id:'a1',type:'num',p:'{s:ET} is tangent to circle O. Find OE.',fig:tanFig(9,15,{k:9},e=>ln(e.X,e.Y,...e.T)+ln(...e.T,...e.E)+ln(e.X,e.Y,...e.E)+sq(...e.T,e.g+180)+nm(e.T,'T',4,-12)+nm(e.E,'E',14,6)+tx((e.X+e.T[0])/2-14,(e.Y+e.T[1])/2,'9')+tx((e.E[0]+e.T[0])/2+12,(e.E[1]+e.T[1])/2-6,'12')),f:[['OE =',15]],hint:'∠T is a right angle, so {s:OE} is the hypotenuse.',sol:'9² + 12² = 225, so OE = <b>15</b>'},
+ {id:'a2',type:'num',p:'{s:ET} is tangent to circle O, OT = 8, and ET = 15. {s:OE} cuts the circle at P. Find PE.',fig:tanFig(8,17,{k:9,x:100},e=>ln(e.X,e.Y,...e.T)+ln(...e.T,...e.E)+ln(e.X,e.Y,...e.E)+sq(...e.T,e.g+180)+nm(e.T,'T',4,-12)+nm(e.E,'E',14,6)+nm([e.X+e.R,e.Y],'P',12,20)+tx((e.X+e.T[0])/2-12,(e.Y+e.T[1])/2,'8')+tx((e.E[0]+e.T[0])/2+12,(e.E[1]+e.T[1])/2-6,'15')),f:[['PE =',9]],hint:'First find OE. Then subtract the radius OP.',sol:'OE = √(64 + 225) = 17, and 17 − 8 = <b>9</b>'},
+ {id:'a3',type:'one',p:'In △OAB, O is the center, OA = 7 is a radius, AB = 10, and OB = 12. Is {s:AB} tangent to the circle?',opts:['Yes','No'],ans:1,hint:'Is 7² + 10² equal to 12²?',sol:'49 + 100 = 149, but 144 is needed. ∠A is not a right angle, so {s:AB} is <b>not</b> tangent.'},
+ {id:'a4',wide:1,type:'rows',p:'How many common tangents do the two circles have?',rows:[0,1,2,3].map(i=>{const S=[[30,20,90],[35,22,57],[35,26,42],[40,18,8]][i];return{fig:`<svg viewBox="0 0 170 90" role="img">${circ({x:48,y:45,r:S[0],O:null})}${circ({x:48+S[2],y:45,r:S[1],O:null})}</svg>`,opts:['0','2','3','4'],ans:[3,2,1,0][i]}}),hint:'A common tangent touches both circles. Look for lines on the outside and lines that cross between the circles.',sol:'Apart: <b>4</b> (two outside, two crossing between). Touching at one point: <b>3</b>. Overlapping: <b>2</b>. One inside the other: <b>0</b>.'}]},
+{id:'two',t:'Two tangents from one point',s:'Two tangents',lead:'Two <b>tangent segments</b> from the same outside point are <b>congruent</b>. The quadrilateral with the center has two right angles, so the angle between the tangents and the central angle are <b>supplementary</b>.',demo:'<h3>Try it: move E. The radius is 5.</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'b1',type:'num',p:'{s:EA} and {s:EB} are tangent to a circle. EA = 3x − 7 and EB = x + 9. Find <i>x</i>, then EA.',f:[['<i>x</i> =',8],['EA =',17]],hint:'Tangent segments from E are congruent.',sol:'3x − 7 = x + 9 → <b>x = 8</b>. EA = 3(8) − 7 = <b>17</b>.'},
+ {id:'b2',type:'num',p:'{s:EA} and {s:EB} are tangent to circle O, and m∠E = 48°. Find m∠AOB.',fig:tanFig(Math.sin(24*PI/180),1,{k:225},e=>ln(e.X,e.Y,...e.T)+ln(e.X,e.Y,...e.B)+ln(...e.T,...e.E)+ln(...e.B,...e.E)+sq(...e.T,e.g+180)+sq(...e.B,90-e.g)+nm(e.T,'A',4,-12)+nm(e.B,'B',4,24)+nm(e.E,'E',14,6)+tx(e.E[0]-52,e.Y+6,'48°')),f:[['m∠AOB =',132]],hint:'The four angles of OAEB add up to 360°. Two of them are 90°.',sol:'360° − 90° − 90° − 48° = <b>132°</b>'},
+ {id:'b3',type:'num',p:'All three sides of the triangle are tangent to the circle. Find the perimeter.',fig:(()=>{const a=[40,205],b=[320,205],t=280/11,c=[0,0],A=11*t,B=9*t,Cc=10*t;const x=(A*A+Cc*Cc-B*B)/(2*A),y=Math.sqrt(Cc*Cc-x*x);c[0]=40+x;c[1]=205-y;const s=(A+B+Cc)/2,ar=A*y/2,r=ar/s,ix=40+(s-B),L=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k],P1=L(a,b,6/11),P2=L(b,c,5/9),P3=L(a,c,6/10);return svg(370,235,tri([a,b,c])+circ({x:ix,y:205-r,r,O:null})+[P1,P2,P3].map(p=>nm(p,'')).join('')+tx((a[0]+P1[0])/2,228,'6')+tx((b[0]+P1[0])/2,228,'5')+tx((c[0]+P2[0])/2+13,(c[1]+P2[1])/2,'4'),'Triangle with an inscribed circle')})(),f:[['Perimeter =',30]],hint:'From each corner, the two tangent segments are congruent: 6 and 6, 5 and 5, 4 and 4.',sol:'2(6 + 5 + 4) = <b>30</b>'}],
+ more(){const x=rnd(3,15),a=rnd(3,6),c=rnd(1,2),b=rnd(1,9),d=(a-c)*x-b;return{x,html:`<p>Two tangent segments from one point measure ${a}<i>x</i> − ${b} and ${c==1?'':c}<i>x</i> + ${d}. Find <i>x</i>.</p>`,ok:`Both segments are ${a*x-b} long.`,hint:'The two tangent segments are congruent.'}}},
+{id:'prove',t:'Prove it',s:'Proof',lead:'Draw the radii to the points of tangency. They make right triangles.',q:[
+ {id:'c1',wide:1,stack:1,type:'rows',fig:tanFig(5,11,{k:19},e=>ln(e.X,e.Y,...e.T)+ln(e.X,e.Y,...e.B)+ln(...e.T,...e.E)+ln(...e.B,...e.E)+ln(e.X,e.Y,...e.E)+nm(e.T,'A',4,-12)+nm(e.B,'B',4,24)+nm(e.E,'E',14,6)),p:'Given: {s:EA} and {s:EB} are tangent to circle O. Prove: {s:EA} ≅ {s:EB}.',rows:txt([['1. ∠OAE and ∠OBE are right angles.',2],['2. {s:OA} ≅ {s:OB}',0],['3. {s:OE} ≅ {s:OE}',3],['4. △OAE ≅ △OBE',1],['5. {s:EA} ≅ {s:EB}',4]],['Radii of one circle','HL','Tangent ⊥ radius','Reflexive Property','CPCTC']),hint:'You have a right angle, the hypotenuse {s:OE}, and a leg.',sol:'Right angles, congruent radii (legs), the shared hypotenuse, HL, and then matching parts.'}]}];
+const live=d=>{const e=ext(5,d,{x:115,y:130,k:18});return[circ({x:115,y:130,r:90,O:'O',Od:[-12,6]})+ln(115,130,...e.T)+ln(115,130,...e.B)+ln(...e.T,...e.E)+ln(...e.B,...e.E)+sq(...e.T,e.g+180)+sq(...e.B,90-e.g)+nm(e.T,'A',4,-12)+nm(e.B,'B',4,24)+nm(e.E,'E',14,6),e.g]};
+Sheet.run({key:'satya-geo-ch42-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=svg(440,260,live(13)[0],'Two tangent segments from E');let v=13;
+ slide($('#demo'),{min:6,max:17,h:290,label:'Distance OE',get:()=>v,set:x=>v=x,draw:(d,X)=>{const[s,g]=live(d);$('#deq').textContent=`OE = ${d}: EA = EB = √(${d*d} − 25) ≈ ${Math.sqrt(d*d-25).toFixed(1)}. ∠E ≈ ${(180-2*g).toFixed(0)}°, ∠AOB ≈ ${(2*g).toFixed(0)}°`;return s+track(d,X,7,16,268)}})}});
+}
+</script></body></html>

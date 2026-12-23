@@ -140,7 +140,8 @@
       var b = btn(t[0], t[1], function () { setTool(t[0]); }); b.setAttribute("aria-pressed", "false"); toolBtns[t[0]] = b; bar.appendChild(b);
     });
     bar.appendChild(h("span", "sb-sep"));
-    var colorBtns = COLORS.map(function (c) {
+    var INKS = COLORS.slice(); if (!INKS.some(function (c) { return c[0] === color; })) INKS.push([color, "My colour"]); // group class: the student's own colour
+    var colorBtns = INKS.map(function (c) {
       var b = h("button", "sb-color"); b.type = "button"; b.title = c[1]; b.setAttribute("aria-label", c[1] + " ink"); b.style.setProperty("--ink", c[0]);
       b.addEventListener("click", function () { color = c[0]; if (tool === "eraser" || tool === "hand") setTool("pen"); paint(); root.focus({ preventScroll: true }); });
       bar.appendChild(b); return b;
@@ -186,7 +187,7 @@
 
     function paint() {
       Object.keys(toolBtns).forEach(function (k) { toolBtns[k].setAttribute("aria-pressed", String(k === tool)); });
-      colorBtns.forEach(function (b, i) { b.setAttribute("aria-pressed", String(COLORS[i][0] === color)); });
+      colorBtns.forEach(function (b, i) { b.setAttribute("aria-pressed", String(INKS[i][0] === color)); });
       sizeBtns.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === sizeIx)); });
       undoBtn.disabled = readOnly || !undo.length; redoBtn.disabled = readOnly || !redo.length;
       paperSel.value = paper;

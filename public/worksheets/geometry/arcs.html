@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Central angles and arcs worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 8 · Lesson 2</b>
+<h1>Central angles and arcs</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">An arc has the same measure as its central angle.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,lab,tri,triType,poly,quadType,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,frac:F,line,rtri,fit,circ,ringBox,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const pl=(s,l)=>svg(440,340,plane(s),l),P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),fr=(a,b)=>{if(!b)return'undefined';const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b==1?neg(a):(a<0?'−':'')+Math.abs(a)+'/'+b},sl=(p,q)=>fr(q[1]-p[1],q[0]-p[0]);
+const d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2,root=n=>Number.isInteger(Math.sqrt(n))?Math.sqrt(n)+'':'√'+n;
+const TF=(P,o,l,w=350,h=215)=>svg(w,h,tri(P,o),l);
+const lab8=(L,X=200,Y=135,r=52)=>L.map(([d,t])=>lab(X,Y,d,r,t)).join('');
+const PI=Math.PI,CF=(o,l,w=400,h=275)=>svg(w,h,circ(o),l),ring=o=>circ({x:220,y:145,r:110,...o}),between=(a,b)=>{const d=((b-a)%360+360)%360;return Math.min(d,360-d)};
+const dash=(a,b,c='var(--blue)')=>ln(...a,...b,'','stroke-dasharray="6 5"').replace('var(--blue)',c),nm=(p,t,x=0,y=0)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--pt)"/><text x="${p[0]+x}" y="${p[1]+y}" text-anchor="middle">${t}</text>`;
+const PARTS=[
+{id:'measure',t:'Central angles and arc measures',s:'Arc measures',lead:'A <b>central angle</b> has its vertex at the center. An arc has the <b>same measure</b> as its central angle. A <b>minor arc</b> is less than 180°. A <b>major arc</b> is more than 180° and has a three-letter name. The whole circle is 360°.',demo:'<h3>Try it: drag B around the circle. The radius is 10.</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'a1',type:'ring',names:'B',start:[40],key:[120],ok:v=>between(0,v[0])==120,draw:v=>ring({P:{A:0,B:v[0]},O:'O',seg:[['O','A'],['O','B']]}),p:'Drag B to make the minor arc AB measure 120°.',hint:'A is at 0°. The central angle ∠AOB must be 120°.',sol:'The central angle must be <b>120°</b>, a third of the circle. B can be above or below.'},
+ {id:'a2',type:'num',p:'The minor arc XY measures 104°. Find the measure of the major arc XZY.',fig:CF({P:{X:142,Y:38,Z:270},O:'O',Od:[0,20],seg:[['O','X'],['O','Y']],arc:[['Y','X','104°']]},'Circle with minor arc XY 104 degrees'),f:[['m(XZY) =',256]],hint:'The two arcs make the whole circle.',sol:'360° − 104° = <b>256°</b>'},
+ {id:'a3',type:'num',p:'Find <i>x</i>.',fig:CF({P:{A:100,B:0,C:250},O:'',seg:[['O','A'],['O','B'],['O','C']]},'Three central angles').replace('</svg>',lab8([[50,'(2x)°'],[175,'(3x)°'],[305,'(x + 60)°']])+'</svg>'),f:[['<i>x</i> =',50]],hint:'The three central angles add up to 360°.',sol:'2x + 3x + x + 60 = 360 → 6x = 300 → <b>x = 50</b>'},
+ {id:'a4',wide:1,type:'rows',p:'What kind of arc is it?',rows:txt([['It measures 75°.',0],['It measures 210°.',1],['Its endpoints are the ends of a diameter.',2]],['Minor arc','Major arc','Semicircle']),hint:'Compare with 180°.',sol:'75° &lt; 180°: minor. 210° &gt; 180°: major. A diameter cuts the circle in half: a semicircle of 180°.'}]},
+{id:'add',t:'Add arcs',s:'Add arcs',lead:'<b>Arc Addition Postulate:</b> add the measures of two arcs that are next to each other. Arcs are <b>congruent</b> if they have the same measure <b>and</b> are in the same circle or in congruent circles.',q:[
+ {id:'b1',type:'num',p:'{s:KN} is a diameter, and m∠KOL = 52°. Find the measure of arc LN.',fig:CF({P:{K:180,N:0,L:128},O:'O',seg:[['K','N'],['O','L']]},'Diameter KN and radius OL').replace('</svg>',tx(162,118,'52°')+'</svg>'),f:[['m(LN) =',128]],hint:'Arc KLN is a semicircle.',sol:'180° − 52° = <b>128°</b>'},
+ {id:'b2',type:'num',p:'Arc AB measures 84°, and arc BC next to it measures 63°. Find the measures of arc ABC and of the arc that is left.',f:[['m(ABC) =',147],['Left =',213]],hint:'Add first. Then subtract from 360°.',sol:'84° + 63° = <b>147°</b>, and 360° − 147° = <b>213°</b>'},
+ {id:'b3',wide:1,stack:1,type:'rows',p:'Are the two arcs congruent?',rows:txt([['Both measure 60° in the same circle.',0],['Both measure 60°, but the radii are 5 and 8.',1],['Both measure 95° in two circles with radius 4.',0]],['Congruent','Not congruent']),hint:'The measure and the size of the circle must both match.',sol:'In a bigger circle, a 60° arc is longer. The arcs in rows 1 and 3 match in measure and in radius.'}]},
+{id:'length',t:'Arc length',s:'Arc length',lead:'<b>Arc length</b> is a part of the circumference: length = '+F('<i>x</i>',360)+' · 2π<i>r</i>, where <i>x</i>° is the central angle.',q:[
+ {id:'c1',type:'num',p:'The radius is 9, and the central angle is 80°. The arc length is a number times π. Find that number.',f:[['Number =',4]],hint:F(80,360)+' × 18',sol:F(2,9)+' × 18π = <b>4π</b>'},
+ {id:'c2',type:'num',p:'A swing has 12 ft ropes and moves through an angle of 75°. How far does the seat travel, to the nearest tenth of a foot?',f:[['Distance =',5*PI,.06]],hint:F(75,360)+' × 2π(12)',sol:'5π ≈ <b>15.7 ft</b>'},
+ {id:'c3',type:'num',p:'An arc of length 6π is on a circle with radius 10. Find its central angle in degrees.',f:[['Angle =',108]],hint:'The arc is '+F('6π','20π')+' of the circle.',sol:'6/20 × 360° = <b>108°</b>'},
+ {id:'c4',type:'num',p:'A 100° arc has length 5π. Find the radius.',f:[['<i>r</i> =',9]],hint:F(100,360)+' · 2π<i>r</i> = 5π',sol:'(5/9)<i>r</i> = 5 → <b><i>r</i> = 9</b>'}],
+ more(){const[a,n,m]=[[30,1,12],[45,1,8],[60,1,6],[90,1,4],[120,1,3],[40,1,9],[135,3,8],[150,5,12]][rnd(0,7)],k=rnd(1,4),r=m*k/(m%2?1:2),x=n*k*(m%2?2:1);return{x,html:`<p>The radius is ${r}, and the central angle is ${a}°. The arc length is <i>x</i>π. Find <i>x</i>.</p>`,ok:`${a}/360 × 2π(${r}) = ${x}π.`,hint:`${F(a,360)} × 2 × ${r}`}}}];
+const live=b=>{const a=between(0,b);return ring({P:{A:0,B:b},O:'O',seg:[['O','A'],['O','B']],arc:a?[b<=180?[0,b,a==180?'':a+'°']:[b,0,a+'°']]:[]})};
+Sheet.run({key:'satya-geo-ch38-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=svg(440,290,live(110),'Central angle AOB and its arc of 110 degrees');let v=[70];
+ ringBox($('#demo'),{names:'B',get:()=>v,set:x=>v=x,allow:v=>v[0]!=0,draw:([b])=>{const a=between(0,b);$('#deq').textContent=a==180?'A semicircle: 180°, length ≈ 31.4':`Minor arc ${a}°, major arc ${360-a}°. Minor arc length ≈ ${(a/360*20*PI).toFixed(1)}`;return live(b)}})}});
+}
+</script></body></html>

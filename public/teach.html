@@ -106,7 +106,7 @@ const STATUS = { upcoming: '<span class="chip">Upcoming</span>', live: '<span cl
 
 async function start() {
   try { S.t = (await api("/api/teach/me")).teacher; }
-  catch (e) { location.href = "/login?next=/teach"; return; }
+  catch (e) { location.href = "/login?next=" + encodeURIComponent("/teach" + location.search + location.hash); return; }
   $("#nm").textContent = S.t.name; $("#adminlink").hidden = !S.t.isAdmin;
   // Opened from the admin dashboard (?as=admin): keep the admin frame, so the view never switches by itself.
   if (S.t.isAdmin && new URLSearchParams(location.search).get("as") === "admin") {
@@ -140,9 +140,15 @@ async function loadLoop() {
 function route() {
   const h = location.hash || "#/";
   const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/homework") ? "homework" : h.startsWith("#/worksheet") ? "worksheet" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : h.startsWith("#/profile") ? "profile" : "home";
-  document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
+  document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === nav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if (h !== shownAt) { if (shownAt) window.scrollTo(0, 0); shownAt = h; }
+  // A slow page that finishes after you moved on must not cover the page you are on now.
+  Promise.resolve(showPage(h, nav)).catch((e) => toast(e.message, true)).then(() => { if ((location.hash || "#/") !== h) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; route(); } });
+}
+let shownAt = "";
+function showPage(h, nav) {
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "homework") viewHomework(); else if (nav === "worksheet") viewWorksheet(Number((h.match(/^#\/worksheet\/(\d+)/) || [])[1]) || 0); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else if (nav === "profile") viewTeachingProfile(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; openChat($("#main"), { all: h === "#/chat/all" }); } else viewHome();
+  if (m) return viewGlimpse(Number(m[1])); else if (ms) return viewStudent(Number(ms[1])); else if (nav === "classes") return viewClasses(); else if (nav === "students") return viewStudents(); else if (nav === "tomark") return viewToMark(); else if (nav === "plans") return openPlansHash(h); else if (nav === "earnings") return viewEarnings(); else if (nav === "glimpse") return viewGlimpseList(); else if (nav === "demos") return viewDemos(); else if (nav === "loop") return viewLoop(); else if (nav === "assign") return viewAssign(); else if (nav === "homework") return viewHomework(); else if (nav === "worksheet") return viewWorksheet(Number((h.match(/^#\/worksheet\/(\d+)/) || [])[1]) || 0); else if (nav === "availability") return viewAvailability(); else if (nav === "notes") return viewPrepNotes(); else if (nav === "profile") return viewTeachingProfile(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; return openChat($("#main"), { all: h === "#/chat/all" }); } else return viewHome();
 }
 
 // ---------- My students ----------

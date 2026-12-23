@@ -498,10 +498,11 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
     if (!course) return fail("Course not found.", 404);
     const [lessons, assignments] = await Promise.all([
       db.prepare(
-        `SELECT l.id, l.title, l.content, l.video_url AS videoUrl, l.file_key AS fileKey, l.file_name AS fileName,
-                CASE WHEN lp.user_id IS NULL THEN 0 ELSE 1 END AS completed
-           FROM lessons l LEFT JOIN lesson_progress lp ON lp.lesson_id = l.id AND lp.user_id = ?
-          WHERE l.course_id = ? AND l.published = 1 ORDER BY l.position, l.id`).bind(user.id, id).all(),
+        `SELECT l.id, l.title, l.unit_title AS unitTitle, l.content <> '' AS hasContent, l.video_url AS videoUrl, l.file_key AS fileKey, l.file_name AS fileName,
+                CASE WHEN lp.user_id IS NULL THEN 0 ELSE 1 END AS completed,
+                (SELECT COUNT(*) FROM lesson_questions q WHERE q.lesson_id = l.id) AS questionCount, qr.best_score AS quizBest, COALESCE(qr.mastery, '') AS mastery
+           FROM lessons l LEFT JOIN lesson_progress lp ON lp.lesson_id = l.id AND lp.user_id = ?1 LEFT JOIN lesson_quiz_results qr ON qr.lesson_id = l.id AND qr.user_id = ?1
+          WHERE l.course_id = ?2 AND l.published = 1 ORDER BY l.position, l.id`).bind(user.id, id).all(),
       db.prepare(
         `SELECT a.id, a.title, a.instructions, a.file_key AS fileKey, a.file_name AS fileName, a.due_date AS dueDate, a.max_score AS maxScore, a.user_id IS NOT NULL AS mine,
                 s.text_answer AS answerText, s.file_name AS answerFileName, s.file_key AS answerFileKey, s.submitted_at AS submittedAt,
@@ -517,6 +518,8 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
     const ok = await db.prepare(
       `SELECT 1 AS ok FROM lessons l JOIN enrollments e ON e.course_id = l.course_id AND e.user_id = ? JOIN courses c ON c.id = l.course_id AND c.published = 1 WHERE l.id = ? AND l.published = 1`).bind(user.id, lessonId).first();
     if (!ok) return fail("Lesson not found.", 404);
+    // A topic with a quiz is done only by passing it (learn.ts); the button is for topics that have no quiz yet.
+    if (await db.prepare("SELECT 1 AS ok FROM lesson_questions WHERE lesson_id = ? LIMIT 1").bind(lessonId).first()) return fail("Score 80% or more in the quiz to finish this topic.", 409, "quiz_needed");
     if (b.completed === false) await db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").bind(user.id, lessonId).run();
     else await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").bind(user.id, lessonId).run();
     return json({ ok: true });

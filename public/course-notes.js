@@ -10,6 +10,12 @@ function parseNoteName(file) {
 function unitForChapter(units, n) { // index of the unit called "Chapter 6: …" / "Unit 6 …" / "6. …", or -1
   return n ? units.findIndex((u) => { const m = String(u.title).match(/^\s*(?:(?:chapter|unit)\s*)?(\d{1,2})\b(?!\.\d)/i); return !!m && +m[1] === n; }) : -1;
 }
+// The topic a file belongs to: the same name, or the same name once signs that a file name can't hold (? : ' ^) are left out,
+// as long as the topic number is the same too: "4.2 Straight-Line Motion Connecting…" goes to "4.2 Straight-Line Motion: Connecting…".
+function topicFor(topics, title) {
+  const same = (t) => String(t).trim().toLowerCase(), plain = (t) => same(t).replace(/[^a-z0-9]+/g, ""), num = (t) => (String(t).match(/^\s*(\d+\.\d+)\s/) || [])[1];
+  return topics.find((l) => same(l.title) === same(title)) || topics.find((l) => num(title) && num(l.title) === num(title) && plain(l.title) === plain(title)) || null;
+}
 const NOTES_MAX = 25 * 1024 * 1024;
 
 function openNotesUpload(box, courseId) {
@@ -21,7 +27,7 @@ function openNotesUpload(box, courseId) {
     <div class="actions"><button class="btn small" type="button" id="cn-go" disabled>Upload</button><button class="btn secondary small" type="button" id="cn-close">Close</button></div></div>`;
   let rows = [], busy = false;
   const q = (s) => box.querySelector(s), msg = (t) => { q("#cn-msg").textContent = t; };
-  const existing = (r) => { const u = O.units[r.unit]; return u ? u.lessonIds.map((id) => O.byId.get(id)).find((l) => l && l.title.trim().toLowerCase() === r.title.trim().toLowerCase()) : null; };
+  const existing = (r) => { const u = O.units[r.unit]; return u ? topicFor(u.lessonIds.map((id) => O.byId.get(id)).filter(Boolean), r.title) : null; };
   const ready = () => rows.filter((r) => r.unit >= 0 && r.title.trim() && !r.bad && !r.done);
   const draw = () => {
     q("#cn-list").innerHTML = rows.length ? `<div class="tablewrap"><table><thead><tr><th>File</th><th>Unit</th><th>Topic name</th><th></th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${esc(r.file.name)}<div class="hint">${(r.file.size / 1048576).toFixed(1)} MB</div></td>
@@ -63,4 +69,4 @@ function openNotesUpload(box, courseId) {
     if (!fails.length) { toast(`${ok} notes added`); drawOutline(courseId); }
   };
 }
-if (typeof module !== "undefined") module.exports = { parseNoteName, unitForChapter };
+if (typeof module !== "undefined") module.exports = { parseNoteName, unitForChapter, topicFor };

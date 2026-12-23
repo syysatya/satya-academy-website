@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Proving lines parallel worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 2 · Lesson 3</b>
+<h1>Proving lines parallel</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Equal corresponding angles prove that ℓ ∥ m.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,tx,at,ln,lab,slide,trans,track}=Sheet;
+const none={1:'',2:'',3:'',4:'',5:'',6:'',7:'',8:''},only=(o,L)=>trans({...o,L:{...none,...L}}).fig;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const CV=['Converse of Corresponding Angles Postulate','Converse of Alternate Interior Angles Theorem','Converse of Alternate Exterior Angles Theorem','Converse of Same-Side Interior Angles Theorem'];
+const three=()=>{const T=[[262,50,72,'a'],[230,110,75,'b'],[196,170,72,'c']];return svg(420,225,ln(168,220,290,-2+4,'<>')+T.map(([x,y,m,n])=>{const g=61.2-m;return ln(...at(x,y,g+180,150),...at(x,y,g,130),'<>')+lab(x,y,g+m/2,36,m+'°')+tx(...at(x,y,g,112).map((v,i)=>i?v-8:v),n)}).join(''),'Lines a, b, and c cut by one transversal, with corresponding angles 72, 75, and 72 degrees')};
+const demo=(a2,X,h)=>{const o=trans({t:75,a1:5,a2}),L={...none,2:o.deg(2)+'°',6:o.deg(6)+'°'};return`<g transform="translate(20 12)">${trans({t:75,a1:5,a2,L}).s}</g>`+track(a2,X,-11,15,h)};
+const PARTS=[
+{id:'converses',t:'The converses',s:'Converses',lead:'Now work backward. If one of these is true, then the lines <b>are parallel</b>: corresponding, alternate interior, or alternate exterior angles are <b>congruent</b>, or same-side interior angles are <b>supplementary</b>.',q:[
+ {id:'a1',type:'drag',wide:1,goal:5,slide:{min:-12,max:16,start:-6,h:290,label:'Tilt of line m',draw:(v,X)=>demo(v,X,268)},p:'Drag to tilt line <i>m</i> until it is parallel to line ℓ.',hint:'The two marked angles are corresponding angles. Make them equal.',sol:'The lines are parallel when both corresponding angles measure <b>70°</b>.'},
+ {id:'a2',type:'rows',wide:1,stack:1,fig:trans({t:68,a1:3,a2:3}).fig,p:'Do these measures prove that ℓ ∥ <i>m</i>?',rows:txt([['m∠2 = 75° and m∠6 = 75°',0],['m∠4 = 100° and m∠6 = 80°',0],['m∠3 = 62° and m∠6 = 64°',1],['m∠1 = 118° and m∠8 = 118°',0]],['Yes, parallel','No, not parallel']),hint:'Name each pair. Should the angles be equal, or add up to 180°?',sol:'∠2 and ∠6 are equal corresponding angles. ∠4 and ∠6 are same-side interior and add up to 180°. ∠3 and ∠6 are alternate interior but not equal. ∠1 and ∠8 are equal alternate exterior angles.'},
+ {id:'a3',type:'rows',wide:1,stack:1,p:'Use the same figure. Which reason proves that ℓ ∥ <i>m</i>?',rows:txt([['∠4 ≅ ∠5',1],['∠3 ≅ ∠7',0],['m∠3 + m∠5 = 180°',3],['∠2 ≅ ∠7',2]],CV),hint:'Name the angle pair. The converse has the same name.',sol:'∠4 and ∠5 are alternate interior, ∠3 and ∠7 are corresponding, ∠3 and ∠5 are same-side interior, and ∠2 and ∠7 are alternate exterior.'},
+ {id:'a4',type:'one',wide:1,col:1,p:'In the same figure, you know only that ∠1 ≅ ∠4. Are the lines parallel?',opts:['Yes, by the Converse of the Alternate Interior Angles Theorem','Yes, because the angles are congruent','You can’t tell, because ∠1 and ∠4 are vertical angles at one crossing','No, the lines must meet'],ans:2,hint:'Which crossings do ∠1 and ∠4 come from?',sol:'Vertical angles are always congruent, so this says nothing about line <i>m</i>. You need one angle from each crossing.'},
+ {id:'a5',type:'rows',wide:1,stack:1,p:'Is the theorem used, or its converse?',rows:txt([['The lines are parallel, so the alternate interior angles are congruent.',0],['The alternate interior angles are congruent, so the lines are parallel.',1]],['Theorem','Converse']),hint:'What is known first, and what is the conclusion?',sol:'The theorem starts with parallel lines. The converse ends with parallel lines.'}]},
+{id:'solve',t:'Making lines parallel',s:'Solve for x',lead:'To find the value of <i>x</i> that makes two lines parallel, write the equation that the angle pair <b>must</b> satisfy.',q:[
+ {id:'b1',type:'num',p:'Find the value of <i>x</i> that makes ℓ ∥ <i>m</i>.',fig:only({t:82},{2:'(6x − 8)°',6:'(4x + 22)°'}),f:[['<i>x</i> =',15]],hint:'The marked angles are corresponding, so they must be equal.',sol:'6x − 8 = 4x + 22 → 2x = 30 → <b>x = 15</b>. Both angles measure 82°.'},
+ {id:'b2',type:'num',p:'Find the value of <i>x</i> that makes ℓ ∥ <i>m</i>.',fig:only({t:71},{4:'(7x − 10)°',6:'(3x + 20)°'}),f:[['<i>x</i> =',17]],hint:'The marked angles are same-side interior, so they must add up to 180.',sol:'(7x − 10) + (3x + 20) = 180 → 10x + 10 = 180 → <b>x = 17</b>. Check: 109 + 71 = 180.'},
+ {id:'b3',type:'num',p:'Find the value of <i>x</i> that makes ℓ ∥ <i>m</i>.',fig:only({t:66},{2:'(8x − 30)°',7:'(5x + 6)°'}),f:[['<i>x</i> =',12]],hint:'The marked angles are alternate exterior.',sol:'8x − 30 = 5x + 6 → 3x = 36 → <b>x = 12</b>. Both angles measure 66°.'},
+ {id:'b4',type:'one',p:'Which lines are parallel?',fig:three(),opts:['a and b','b and c','a and c','All three'],ans:2,hint:'The marked angles are corresponding. Which two are equal?',sol:'Lines <i>a</i> and <i>c</i> have equal corresponding angles of 72°, so <i>a</i> ∥ <i>c</i>. Line <i>b</i> makes a 75° angle.'}]},
+{id:'proofs',t:'Proofs with parallel lines',s:'Proofs',lead:'To prove that two lines are parallel, find <b>one</b> pair of angles that fits a converse. Vertical angles and linear pairs often help you get there.',q:[
+ {id:'c1',type:'rows',wide:1,stack:1,fig:trans({t:68,a1:3,a2:3}).fig,p:'Given: ∠2 ≅ ∠7. Prove: ℓ ∥ <i>m</i>, using corresponding angles. Choose each reason.',rows:[['1. ∠2 ≅ ∠7',2],['2. ∠3 ≅ ∠2',3],['3. ∠3 ≅ ∠7',0],['4. ℓ ∥ m',1]].map(([t,a])=>({fig:`<p>${t}</p>`,opts:['Transitive Property','Converse of Corresponding Angles Postulate','Given','Vertical angles are congruent'],ans:a})),hint:'∠3 and ∠7 are corresponding angles. How do you link them through ∠2?',sol:'Given, vertical angles, link through ∠2 with the Transitive Property, then the Converse of the Corresponding Angles Postulate.'},
+ {id:'c2',type:'order',wide:1,p:'Three lines are cut by one transversal. ∠1, ∠2, and ∠3 are in the same position on lines ℓ, <i>m</i>, and <i>n</i>. Given: ℓ ∥ <i>m</i> and <i>m</i> ∥ <i>n</i>. Prove: ℓ ∥ <i>n</i>. Tap the lines in order.',items:['∠1 ≅ ∠3 (Transitive Property)','ℓ ∥ m and m ∥ n (Given)','ℓ ∥ n (Converse of Corresponding Angles Postulate)','∠1 ≅ ∠2 and ∠2 ≅ ∠3 (Corresponding Angles Postulate)'],ans:[1,3,0,2],hint:'Use the postulate first and its converse last.',sol:'Given → congruent corresponding angles → ∠1 ≅ ∠3 → the lines are parallel. Two lines parallel to the same line are parallel to each other.'},
+ {id:'c3',type:'one',wide:1,p:'In one plane, lines <i>a</i> and <i>b</i> are both perpendicular to line <i>t</i>. Must <i>a</i> and <i>b</i> be parallel?',opts:['Yes','No','Only if they are the same length'],ans:0,hint:'What does each corresponding angle measure?',sol:'Each line makes a 90° angle with <i>t</i>. The corresponding angles are congruent, so <i>a</i> ∥ <i>b</i>.'}]}];
+Sheet.run({key:'satya-geo-ch9-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=only({t:70,a1:0,a2:0},{2:'70°',6:'70°'})}});
+}
+</script></body></html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Geometric proofs worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 1 · Lesson 6</b>
+<h1>Geometric proofs</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Every statement in a proof needs a reason.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,tx,ln,pt,seg}=Sheet;
+const R=(rows,opts)=>rows.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const pr=(rows,opts)=>rows.map(([t,a],i)=>({fig:`<p>${i+1}. ${t}</p>`,opts,ans:a}));
+const bx=(x,y,w,t,r)=>`<rect x="${x}" y="${y}" width="${w}" height="40" rx="8" fill="var(--face)" stroke="var(--blue)" stroke-width="2"/>`+tx(x+w/2,y+26,t)+`<text x="${x+w/2}" y="${y+58}" text-anchor="middle" style="font-style:normal;font-size:14px">${r}</text>`;
+const flow=q=>svg(440,300,bx(10,12,190,'BD bisects AC at B','Given')+bx(260,12,170,'BD = BC','Given')+bx(10,122,190,'AB = BC',q)+ln(105,76,105,118,'>')+ln(345,76,270,222,'>')+ln(105,186,185,222,'>')+bx(130,228,180,'AB = BD','Substitution'),'Flowchart proof that AB equals BD');
+const four=svg(360,80,ln(30,40,330,40)+pt(30,40,'A')+pt(130,40,'B')+pt(230,40,'C')+pt(330,40,'D'),'Points A, B, C, D in order on a segment');
+const PARTS=[
+{id:'properties',t:'Properties you can use as reasons',s:'Properties',lead:'Proofs use the same properties as algebra. <b>Reflexive</b>: a = a. <b>Symmetric</b>: if a = b, then b = a. <b>Transitive</b>: if a = b and b = c, then a = c. <b>Substitution</b>: equal things can replace each other.',q:[
+ {id:'a1',type:'rows',wide:1,stack:1,p:'Name the property.',rows:R([['If {s:AB} ≅ {s:CD}, then {s:CD} ≅ {s:AB}.',1],['∠A ≅ ∠A',0],['If ∠1 ≅ ∠2 and ∠2 ≅ ∠3, then ∠1 ≅ ∠3.',2]],['Reflexive','Symmetric','Transitive']),hint:'Reflexive uses one thing, symmetric switches two, and transitive links three.',sol:'Switching sides is symmetric. A figure is congruent to itself: reflexive. Linking through ∠2 is transitive.'},
+ {id:'a2',type:'rows',wide:1,stack:1,p:'Which property of equality is used?',rows:R([['If x − 4 = 9, then x = 13.',0],['If x + 6 = 10, then x = 4.',1],['If x/4 = 3, then x = 12.',2],['If 5x = 35, then x = 7.',3]],['Addition','Subtraction','Multiplication','Division']),hint:'What was done to both sides?',sol:'Add 4, subtract 6, multiply by 4, and divide by 5.'},
+ {id:'a3',type:'one',wide:1,p:'AB = 7 and AB + BC = 12, so 7 + BC = 12. Which reason fits?',opts:['Substitution Property','Symmetric Property','Distributive Property','Reflexive Property'],ans:0,hint:'What replaced AB?',sol:'7 replaced AB because they are equal. That is the Substitution Property.'}]},
+{id:'columns',t:'Two-column proofs',s:'Two-column',lead:'A <b>two-column proof</b> lists statements on the left and a reason for each one on the right. It starts with what is <b>given</b> and ends with what you want to <b>prove</b>.',q:[
+ {id:'b1',type:'rows',wide:1,stack:1,p:'Given: 4x + 7 = 31. Prove: x = 6. Choose each reason.',rows:pr([['4x + 7 = 31',0],['4x = 24',2],['x = 6',1]],['Given','Division Property','Subtraction Property']),hint:'What changed from one line to the next?',sol:'Line 1 is given. Subtract 7 from both sides for line 2. Divide both sides by 4 for line 3.'},
+ {id:'b2',type:'rows',wide:1,stack:1,p:'Given: <i>B</i> is between <i>A</i> and <i>C</i>, AB = 9, and AC = 25. Prove: BC = 16.',fig:seg('A','B','C','9','?','25',.36),rows:pr([['B is between A and C, AB = 9, AC = 25',1],['AB + BC = AC',0],['9 + BC = 25',3],['BC = 16',2]],['Segment Addition Postulate','Given','Subtraction Property','Substitution Property']),hint:'In line 3, numbers replace AB and AC.',sol:'Given, then the Segment Addition Postulate, then substitute 9 and 25, then subtract 9 from both sides.'},
+ {id:'b3',type:'rows',wide:1,stack:1,p:'Given: {r:BD} bisects ∠ABC, and m∠ABD = 40°. Prove: m∠DBC = 40°.',rows:pr([['BD bisects ∠ABC, and m∠ABD = 40°',0],['∠ABD ≅ ∠DBC',2],['m∠ABD = m∠DBC',3],['m∠DBC = 40°',1]],['Given','Substitution Property','Definition of angle bisector','Definition of congruent angles']),hint:'Line 2 says what a bisector does. Line 3 changes ≅ to =.',sol:'Given, definition of angle bisector, definition of congruent angles, then substitute 40° for m∠ABD.'},
+ {id:'b4',type:'rows',wide:1,stack:1,p:'<i>A</i>, <i>B</i>, <i>C</i>, and <i>D</i> lie on a segment in that order. Given: AB = CD. Prove: AC = BD.',fig:four,rows:pr([['AB = CD',3],['AB + BC = CD + BC',0],['AB + BC = AC and CD + BC = BD',2],['AC = BD',1]],['Addition Property','Substitution Property','Segment Addition Postulate','Given']),hint:'In line 2, the same length was added to both sides.',sol:'Given, add BC to both sides, use the Segment Addition Postulate twice, then substitute AC and BD.'}]},
+{id:'ordering',t:'Putting a proof in order',s:'Order',lead:'Each statement must follow from the ones before it. If you get stuck, <b>work backward</b> from what you want to prove.',q:[
+ {id:'c1',type:'order',wide:1,p:'Given: <i>M</i> is the midpoint of {s:AB}, and AM = 12. Prove: MB = 12. Tap the lines in order.',items:['MB = 12 (Substitution Property)','{s:AM} ≅ {s:MB} (Definition of midpoint)','M is the midpoint of {s:AB}, and AM = 12 (Given)','AM = MB (Definition of congruent segments)'],ans:[2,1,3,0],hint:'Start with the given. The midpoint tells you about congruence, and congruence tells you about length.',sol:'Given → congruent segments → equal lengths → substitute 12.'},
+ {id:'c2',type:'order',wide:1,p:'Given: 3(x − 2) = 15. Prove: x = 7. Tap the lines in order.',items:['3x = 21 (Addition Property)','x = 7 (Division Property)','3(x − 2) = 15 (Given)','3x − 6 = 15 (Distributive Property)'],ans:[2,3,0,1],hint:'Clear the parentheses first.',sol:'Given → distribute the 3 → add 6 to both sides → divide both sides by 3.'}]},
+{id:'forms',t:'Flowchart and paragraph proofs',s:'Other forms',lead:'A <b>flowchart proof</b> puts each statement in a box, with its reason below and arrows showing the order. A <b>paragraph proof</b> gives the same steps in sentences.',q:[
+ {id:'d1',type:'one',wide:1,p:'Which reason belongs in place of the question mark?',fig:flow('?'),opts:['Definition of segment bisector','Reflexive Property','Angle Addition Postulate','Given'],ans:0,hint:'What does a bisector do to {s:AC}?',sol:'A segment bisector passes through the midpoint, so it makes two equal parts: AB = BC.'},
+ {id:'d2',type:'rows',wide:1,stack:1,p:'Two lines cross. ∠1 and ∠2 are vertical angles, and ∠3 is next to both. Fill the blanks to prove that ∠1 ≅ ∠2.',rows:R([['∠1 and ∠3 are a linear pair, and so are ∠2 and ∠3. So m∠1 + m∠3 = ▢ and m∠2 + m∠3 = ▢.',1],['By the ▢ Property, m∠1 + m∠3 = m∠2 + m∠3.',3],['Subtract ▢ from both sides to get m∠1 = m∠2, so ∠1 ≅ ∠2.',2]],['90°','180°','m∠3','Substitution']),hint:'A linear pair is supplementary. Two sums that equal the same number are equal.',sol:'Each linear pair adds up to <b>180°</b>. By <b>substitution</b>, the two sums are equal. Subtract <b>m∠3</b> to get m∠1 = m∠2.'},
+ {id:'d3',type:'one',wide:1,col:1,p:'Sam writes: “{s:AM} ≅ {s:MB}. Reason: they look equal in the figure.” What is wrong?',opts:['Nothing is wrong','The statement should use = instead of ≅','A figure’s appearance is not a valid reason','Segments cannot be congruent'],ans:2,hint:'Which kinds of reasons can a proof use?',sol:'Reasons must be given facts, definitions, properties, postulates, or theorems. Figures may not be drawn to scale.'}]}];
+Sheet.run({key:'satya-geo-ch6-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=flow('Definition of segment bisector')}});
+}
+</script></body></html>

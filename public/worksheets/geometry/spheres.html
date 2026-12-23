@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Surface area and volume of spheres worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 10 · Lesson 5</b>
+<h1>Surface area and volume of spheres</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Every point is the same distance from the center.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,lab,tri,triType,poly,quadType,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,frac:F,line,rtri,fit,circ,ringBox,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const pl=(s,l)=>svg(440,340,plane(s),l),P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),fr=(a,b)=>{if(!b)return'undefined';const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b==1?neg(a):(a<0?'−':'')+Math.abs(a)+'/'+b},sl=(p,q)=>fr(q[1]-p[1],q[0]-p[0]);
+const d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2,root=n=>Number.isInteger(Math.sqrt(n))?Math.sqrt(n)+'':'√'+n;
+const TF=(P,o,l,w=350,h=215)=>svg(w,h,tri(P,o),l);
+const PI=Math.PI,CF=(o,l,w=400,h=275)=>svg(w,h,circ(o),l),ring=o=>circ({x:220,y:145,r:110,...o}),between=(a,b)=>{const d=((b-a)%360+360)%360;return Math.min(d,360-d)};
+const dash=(a,b,c='var(--blue)')=>ln(...a,...b,'','stroke-dasharray="6 5"').replace('var(--blue)',c),nm=(p,t,x=0,y=0)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--pt)"/><text x="${p[0]+x}" y="${p[1]+y}" text-anchor="middle">${t}</text>`;
+const S=d=>Math.sin(d*PI/180),R1=.06,rect=(x,y,w,h,f='var(--face)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="var(--blue)" stroke-width="2.5"/>`;
+// parallelogram with base b, height h, slant s (drawing units k), dashed height from the top left corner
+const par=(b,h,s,L={},k=12,x=50,y=185)=>poly([[x,y],[x+b*k,y],[x+(b+s)*k,y-h*k],[x+s*k,y-h*k]],{sides:[L.b||'','','',L.s||'']})+(s?dash([x+s*k,y-h*k],[x+s*k,y],'var(--pt)')+sq(x+s*k,y,s>0&&s<b?90:0):'')+(L.h?tx(x+s*k+14,y-h*k/2+6,L.h):'');
+// ---- solids
+const ST='stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"',ds='stroke-dasharray="6 5"',FC='var(--face)',PF='color-mix(in srgb,var(--pt) 25%,transparent)';
+const pth=(d,f='none',x='')=>`<path d="${d}" fill="${f}" ${ST} ${x}/>`,pg=(P,f=FC,x='')=>pth('M'+P.join('L')+'Z',f,x),pl2=(P,x='')=>pth('M'+P.join('L'),'none',x);
+const rim=(x,y,r,k=.28)=>pth(`M${x-r} ${y}A${r} ${r*k} 0 0 0 ${x+r} ${y}`)+pth(`M${x-r} ${y}A${r} ${r*k} 0 0 1 ${x+r} ${y}`,'none',ds),oval=(x,y,r,f=FC,k=.28)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*k}" fill="${f}" ${ST}/>`;
+const cyl=(x,y,r,h,f=FC)=>`<path d="M${x-r} ${y}V${y+h}A${r} ${r*.28} 0 0 0 ${x+r} ${y+h}V${y}" fill="${f}"/>`+pl2([[x-r,y],[x-r,y+h]])+pl2([[x+r,y],[x+r,y+h]])+rim(x,y+h,r)+oval(x,y,r,f);
+const cone=(x,y,r,h,f=FC)=>`<path d="M${x} ${y}L${x-r} ${y+h}A${r} ${r*.28} 0 0 0 ${x+r} ${y+h}Z" fill="${f}"/>`+pl2([[x-r,y+h],[x,y],[x+r,y+h]])+rim(x,y+h,r);
+const ball=(x,y,r,f=FC)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ST}/>`+rim(x,y,r);
+const dome=(x,y,r,f=FC,up=1)=>pth(`M${x-r} ${y}A${r} ${r} 0 0 ${up} ${x+r} ${y}`,f)+(up?rim(x,y,r):oval(x,y,r,f));
+// box: front lower left corner, length, depth, height in pixels
+const box=(x,y,l,w,h,f=FC)=>{const a=w*.6,b=w*.42;return pg([[x,y],[x+l,y],[x+l+a,y-b],[x+l+a,y-b-h],[x+a,y-b-h],[x,y-h]],f)+pl2([[x,y-h],[x+l,y-h],[x+l+a,y-b-h]])+pl2([[x+l,y-h],[x+l,y]])+pl2([[x,y],[x+a,y-b],[x+l+a,y-b]],ds)+pl2([[x+a,y-b],[x+a,y-b-h]],ds)};
+const boxL=(x,y,l,w,h,L)=>tx(x+l/2,y+21,L[0])+tx(x+l+w*.3+17,y-w*.21+13,L[1])+tx(x-10-String(L[2]).length*4,y-h/2+6,L[2]);
+// prism with a triangle in front: corners of the triangle and the depth vector
+const wedge=(T,v,f=FC)=>{const U=T.map(p=>[p[0]+v[0],p[1]+v[1]]);return pg([T[0],T[1],U[1],U[2],T[2]],f)+pg(T,'none')+pl2([T[2],U[2]])+pl2([T[0],U[0],U[1]],ds)+pl2([U[0],U[2]],ds)};
+const pyr=(x,y,s,h,f=FC)=>{const a=s*.42,b=s*.3,A=[x,y],B=[x+s,y],K=[x+s+a,y-b],D=[x+a,y-b],m=[x+(s+a)/2,y-b/2],V=[m[0],m[1]-h];return{V,m,A,B,K,D,f:[(A[0]+B[0])/2,y],s:pg([A,B,K,V],f)+pl2([B,V])+pl2([A,D,K],ds)+pl2([D,V],ds)}};
+const pd=(a,b)=>dash(a,b,'var(--pt)');
+const hx=(x,y,s)=>tx(x,y,s).replace('<text ','<text paint-order="stroke" stroke="var(--card,#fff)" stroke-width="5" stroke-linejoin="round" ');
+const bf=(r,L,h=230)=>svg(280,h,ball(140,115,r)+ln(140,115,140+r,115)+hx(140+r/2,109,L),'Sphere');
+const PARTS=[
+{id:'area',t:'Surface area of a sphere',s:'Surface area',lead:'A <b>sphere</b> is all the points in space at the same distance from its <b>center</b>. <b>SA = 4π<i>r</i>²</b>, the area of four circles with the same radius. A <b>great circle</b> cuts the sphere into two <b>hemispheres</b>.',q:[
+ {id:'a1',type:'num',p:'Find the surface area. It is a number times π. Find that number.',fig:bf(92,'6'),f:[['Number =',144]],hint:'4 × 6²',sol:'4π(36) = <b>144π</b>, about 452.4'},
+ {id:'a2',type:'num',p:'The great circle of a sphere has a circumference of 18π. Find the radius. The surface area is a number times π. Find that number.',f:[['<i>r</i> =',9],['Number =',324]],hint:'2π<i>r</i> = 18π. The great circle has the same radius as the sphere.',sol:'<i>r</i> = <b>9</b>, and 4π(81) = <b>324π</b>.'},
+ {id:'a3',type:'num',p:'A solid hemisphere has a radius of 5. Find its whole surface area. It is a number times π. Find that number.',fig:svg(300,170,dome(150,135,100)+ln(150,135,250,135)+hx(200,129,'5'),'Hemisphere with radius 5'),f:[['Number =',75]],hint:'Half of the sphere, 2π<i>r</i>², plus the flat circle, π<i>r</i>²',sol:'50π + 25π = <b>75π</b>'},
+ {id:'a4',type:'num',p:'A sphere has a surface area of 196π. Find its radius.',f:[['<i>r</i> =',7]],hint:'4<i>r</i>² = 196',sol:'<i>r</i>² = 49 → <b><i>r</i> = 7</b>'}]},
+{id:'volume',t:'Volume of a sphere',s:'Volume',lead:'<b>V = '+F(4,3)+'π<i>r</i>³</b>. The radius is <b>cubed</b>: <i>r</i>³ = <i>r</i> × <i>r</i> × <i>r</i>. For a hemisphere, take half.',demo:'<h3>Try it: change the radius. Which grows faster, the area or the volume?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'b1',type:'num',p:'Find the volume. It is a number times π. Find that number.',fig:bf(70,'3'),f:[['Number =',36]],hint:'3³ = 27, and 27 × 4 ÷ 3',sol:'108π ÷ 3 = <b>36π</b>, about 113.1'},
+ {id:'b2',type:'num',p:'A sphere has a diameter of 12. Its volume is a number times π. Find that number.',f:[['Number =',288]],hint:'<i>r</i> = 6 and 6³ = 216',sol:'216 × 4 ÷ 3 = 288, so V = <b>288π</b>.'},
+ {id:'b3',type:'num',p:'A bowl is a hemisphere with a radius of 9 cm. Its volume is a number times π. Find that number.',f:[['Number =',486]],hint:'Half of the sphere: 729 × 4 ÷ 3 ÷ 2',sol:'The sphere is 972π, so the bowl is <b>486π</b> cm³, about 1.5 liters.'},
+ {id:'b4',type:'num',p:'A football has a diameter of 22 cm. Find its volume to the nearest cm³.',f:[['V =',4/3*PI*1331,4]],hint:'<i>r</i> = 11 and 11³ = 1331',sol:'(4/3)π(1331) ≈ <b>5575 cm³</b>'}],
+ more(){const r=rnd(1,5)*3,k=rnd(0,1),x=k?4*r*r:4*r*r*r/3;return{x,html:`<p>A sphere has a radius of ${r}. Its ${k?'surface area':'volume'} is <i>x</i>π. Find <i>x</i>.</p>`,ok:k?`4 × ${r*r} = ${x}.`:`${r*r*r} × 4 ÷ 3 = ${x}.`,hint:k?`4 × ${r}²`:`${r}³ × 4 ÷ 3`}}},
+{id:'both',t:'Connect the formulas',s:'Connect',lead:'If you know the surface area, find the radius first. Then find the volume. If the radius is multiplied by <i>k</i>, the area is multiplied by <i>k</i>² and the volume by <i>k</i>³.',q:[
+ {id:'c1',wide:1,type:'rows',p:'The radius of a sphere is doubled. How many times as large is each measure?',rows:txt([['The circumference of the great circle',0],['The surface area',1],['The volume',2]],['2 times','4 times','8 times']),hint:'2, 2², and 2³',sol:'A length is multiplied by 2, an area by 2² = 4, and a volume by 2³ = 8.'},
+ {id:'c2',type:'num',p:'A sphere has a surface area of 900π. Find its radius. The volume is a number times π. Find that number.',f:[['<i>r</i> =',15],['Number =',4500]],hint:'4<i>r</i>² = 900',sol:'<i>r</i>² = 225, so <i>r</i> = <b>15</b>. 3375 × 4 ÷ 3 = 4500, so V = <b>4500π</b>.'},
+ {id:'c3',type:'one',p:'A ball just fits inside a cylinder. It touches the top, the bottom, and the side. What fraction of the cylinder does the ball fill?',fig:svg(260,220,cyl(130,45,68,136)+ball(130,113,68,PF),'Sphere inside a cylinder'),opts:[F(1,2),F(2,3),F(3,4),F(4,5)],ans:1,hint:'The height of the cylinder is 2<i>r</i>. Compare (4/3)π<i>r</i>³ with π<i>r</i>²(2<i>r</i>).',sol:'(4/3) ÷ 2 = <b>2/3</b>. Archimedes found this more than 2000 years ago.'}]}];
+Sheet.run({key:'satya-geo-ch53-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=bf(100,'r');let v=3;
+ slide($('#demo'),{min:0,max:7,h:270,label:'Radius',get:()=>v,set:x=>v=x,draw:(r,X)=>{const V=4*r*r*r;$('#deq').textContent=`r = ${r}: SA = ${4*r*r}π, V = ${V%3?V+'/3 ':V/3}π`;return ball(220,120,r*18)+ln(220,120,220+r*18,120)+track(r,X,1,6,250)}})}});
+}
+</script></body></html>

@@ -17,6 +17,7 @@
 <script src="/teacher-bank.js"></script>
 <script src="/teacher-builder.js"></script>
 <script src="/course-notes.js"></script>
+<script src="/course-logo.js"></script>
 <script src="/teacher-classes.js"></script>
 <script src="/teacher-billing.js"></script>
 <script src="/teacher-payments.js"></script>
@@ -32,9 +33,39 @@
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
 <script>
-let tab = location.hash === "#plans" ? "plans" : "home", openCourse = null, curriculumCourse = null, quizLesson = null, editLesson = null, quizReturn = "curriculum", lessonDraft = null, hwDraft = null;
+let tab = "home", openCourse = null, curriculumCourse = null, quizLesson = null, editLesson = null, quizReturn = "curriculum", lessonDraft = null, hwDraft = null;
 
-function setTab(name) { markSeen(name); if (typeof leaveOk === "function" && !leaveOk()) return; tab = name; openCourse = null; curriculumCourse = null; quizLesson = null; editLesson = null; edKeys = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } if (typeof B !== "undefined") B.reset(); render(); }
+function resetViews() { openCourse = null; curriculumCourse = null; quizLesson = null; quizDraft = null; editLesson = null; edKeys = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } if (typeof B !== "undefined") B.reset(); }
+function setTab(name) {
+  markSeen(name); if (typeof leaveOk === "function" && !leaveOk()) return;
+  // These two open their own page, so Back returns to the admin page you were on.
+  if (OWN_PAGE[name]) { location.href = OWN_PAGE[name]; return; }
+  tab = name; resetViews(); render();
+}
+// Every admin page has its own address (#students, #courses/12, #courses/12/edit/5, #curriculum/12/quiz/5),
+// so Back, Forward, refresh and bookmarks work.
+const OWN_PAGE = { messages: "/teach?as=admin#/chat/all", sheetmaker: "/sheet-maker" };
+function viewHash() {
+  if (tab === "home") return "";
+  const course = tab === "courses" ? openCourse : tab === "curriculum" ? curriculumCourse : null;
+  return "#" + tab + (course ? "/" + course : "") + (quizLesson ? "/quiz/" + quizLesson : tab === "courses" && editLesson ? "/edit/" + editLesson : "");
+}
+function readHash() {
+  const m = location.hash.match(/^#([a-z]+)(?:\/(\d+))?(?:\/(quiz|edit)\/(\d+))?$/), name = m ? m[1] : "home";
+  resetViews();
+  tab = !OWN_PAGE[name] && (name === "curriculum" || name === "practice" || ADMIN_TABS.some((t) => t.id === name)) ? name : "home";
+  if (!m) return;
+  const course = Number(m[2]) || null, lesson = Number(m[4]) || null;
+  if (tab === "courses") openCourse = course; else if (tab === "curriculum") curriculumCourse = course; else return;
+  if (m[3] === "quiz") { quizLesson = lesson; quizReturn = tab === "courses" ? "course" : "curriculum"; }
+  else if (tab === "courses") editLesson = lesson;
+}
+window.addEventListener("popstate", () => {
+  if (location.hash === shownHash) return;
+  if (typeof leaveOk === "function" && !leaveOk()) { history.pushState(null, "", location.pathname + location.search + shownHash); return; }
+  readHash(); render();
+});
+let shownHash = null;
 const ADMIN_TABS = [
   { id: "reports", icon: "📊", label: "Reports & analytics", group: "Overview", note: "Monthly summary, attendance, teacher payouts" },
   { id: "people", icon: "🗂️", label: "People hub", group: "People", note: "Everyone in one place: students, parents, teachers, leads" },
@@ -84,6 +115,17 @@ function paintBadges() {
   });
 }
 async function render() {
+  const at = viewHash();
+  if (at !== shownHash) {
+    if (shownHash !== null) window.scrollTo(0, 0);
+    if (location.hash !== at) history[shownHash === null ? "replaceState" : "pushState"](null, "", location.pathname + location.search + at);
+    shownHash = at;
+  }
+  try { await renderView(); }
+  // A slow page that finishes after you moved on must not cover the page you are on now.
+  finally { if (viewHash() !== at) render(); }
+}
+async function renderView() {
   const main = $("#main");
   // Badge counts: painted from the last known values at once, refreshed in the background at most once a minute.
   // Never wait for the counts: draw the page now and paint the badges when they arrive.
@@ -103,8 +145,6 @@ async function render() {
   else if (tab === "people") { if (PEOPLE_TAB === "parents") PEOPLE_TAB = "students"; await viewPeople(); }
   else if (tab === "packages") await viewPackagesTab();
   else if (tab === "parents") { PEOPLE_TAB = "parents"; PEOPLE_F = ""; await viewPeople(); }
-  else if (tab === "messages") { location.href = "/teach?as=admin#/chat/all"; return; }
-  else if (tab === "sheetmaker") { location.href = "/sheet-maker"; return; }
   else if (tab === "students") await viewStudents();
   else if (tab === "courses") await (editLesson ? viewLessonEditor(editLesson) : openCourse ? viewCourse(openCourse) : viewCourses());
   else if (tab === "plans") await viewCoursePlans();
@@ -357,11 +397,7 @@ async function viewCurriculum() {
   const { courses } = await api("/api/curriculum/admin/courses");
   $("#view").innerHTML = `<h1>Lessons & topics</h1>
     <p class="muted">Organise existing course lessons into units, add learning objectives and estimated time, then review each enrolled student's progress and feedback.</p>
-    ${courses.length ? `<div class="grid">${courses.map(c => `<button class="card coursecard" data-curriculum-open="${c.id}">
-      <h3>${esc(c.title)}</h3><p class="muted">${esc(c.grade || "Course")}</p>
-      <p>${c.lessonCount} learning topics · ${c.studentCount} students</p>
-      ${c.published ? '<span class="chip ok">Published</span>' : '<span class="chip warn">Draft</span>'}
-    </button>`).join("")}</div>` : '<div class="card"><p>No courses yet. Create a course in the Courses tab first.</p></div>'}`;
+    ${courses.length ? `<div class="cgrid">${courses.map((c) => adminCourseCard(c, "data-curriculum-open")).join("")}</div>` : '<div class="card"><p>No courses yet. Create a course in the Courses tab first.</p></div>'}`;
   document.querySelectorAll("[data-curriculum-open]").forEach(b => b.addEventListener("click", () => {
     curriculumCourse = Number(b.dataset.curriculumOpen); render();
   }));
@@ -519,6 +555,6 @@ async function viewMarking() {
   $("#who").textContent = user.displayName;
   $("#out").addEventListener("click", logout);
   $("#chpw").addEventListener("click", () => showPasswordForm($("#main"), false, render));
-  render();
+  readHash(); render();
 })();
 </script></body></html>

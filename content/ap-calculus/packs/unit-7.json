@@ -1,0 +1,717 @@
+{
+ "name": "Unit 7: Differential Equations",
+ "topics": [
+  {
+   "lesson": "7.1 Modeling Situations with Differential Equations",
+   "objectives": "Turn a sentence into a differential equation.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The rate of change of a population $P$ is proportional to $P$. Which equation says this?",
+     "choices": [
+      "$\\dfrac{dP}{dt} = kP$",
+      "$\\dfrac{dP}{dt} = \\dfrac{k}{P}$",
+      "$\\dfrac{dP}{dt} = kt$",
+      "$P = kt$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Rate $=$ constant times amount."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The rate at which a drink's temperature $H$ changes is proportional to the difference between $H$ and the room temperature, $21$.",
+     "choices": [
+      "$\\dfrac{dH}{dt} = kH - 21$",
+      "$H = k(H - 21)$",
+      "$\\dfrac{dH}{dt} = \\dfrac{k}{H - 21}$",
+      "$\\dfrac{dH}{dt} = k(H - 21)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Proportional means multiply the **whole** difference by $k$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The rate of change of the energy $E$ with respect to time is proportional to the square of $v$ and inversely proportional to $m$.",
+     "choices": [
+      "$\\dfrac{dE}{dt} = kv^2m$",
+      "$\\dfrac{dE}{dv} = \\dfrac{kv^2}{m}$",
+      "$\\dfrac{dE}{dt} = \\dfrac{kv^2}{m}$",
+      "$\\dfrac{dE}{dt} = \\dfrac{km}{v^2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Direct goes on top, inverse on the bottom."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A car's acceleration is proportional to the square root of time $t$, and it is $6$ m/s² at $t = 9$. If $x$ is position, then",
+     "choices": [
+      "$\\dfrac{d^2x}{dt^2} = 6\\sqrt{t}$",
+      "$\\dfrac{d^2x}{dt^2} = 2\\sqrt{t}$",
+      "$\\dfrac{d^2x}{dt^2} = \\dfrac{2}{3}t$",
+      "$\\dfrac{dx}{dt} = 2\\sqrt{t}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$6 = k\\sqrt{9}$, $k = 2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Water leaves a tank at a rate proportional to the square root of its depth $h$. The tank is a cylinder with base area $10$. Which equation gives $h$?",
+     "choices": [
+      "$\\dfrac{dh}{dt} = -c\\sqrt{h}$, with $c > 0$",
+      "$\\dfrac{dh}{dt} = c\\sqrt{h}$, with $c > 0$",
+      "$\\dfrac{dh}{dt} = -10\\sqrt{t}$",
+      "$\\dfrac{dh}{dt} = -ch^2$, with $c > 0$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$V = 10h$, so $10\\frac{dh}{dt} = -k\\sqrt{h}$. The depth falls."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Proportional\n- $a$ is **proportional** to $b$: $a = kb$ (both go up together)\n- $a$ is **inversely proportional** to $b$: $a = \\dfrac{k}{b}$ (one goes up, the other goes down)\n:::\n**Translate piece by piece**\n\n| Words | Symbols |\n|---|---|\n| the rate of change of $y$ with respect to $t$ | $\\dfrac{dy}{dt}$ |\n| is proportional to $y$ | $= ky$ |\n| the product of $s$ and $T$ | $sT$ |\n| the difference between $20$ and $y$ | $20 - y$ |\n| the acceleration of position $p$ | $\\dfrac{d^2p}{dt^2}$ |\n\n:::example Find the constant too\nThe rate of change of $F$ with respect to $D$ is inversely proportional to $\\ln D$. When $D = 0.2$, the rate is $3$.\n:::solution\n$\\dfrac{dF}{dD} = \\dfrac{k}{\\ln D}$. $3 = \\dfrac{k}{\\ln 0.2}$, so $k = 3\\ln 0.2$ and $\\dfrac{dF}{dD} = \\dfrac{3\\ln 0.2}{\\ln D}$.\n:::\n:::\n:::warning\nRead what the rate is **with respect to**. \"With respect to $s$\" means $\\dfrac{d}{ds}$, not $\\dfrac{d}{dt}$.\n:::"
+  },
+  {
+   "lesson": "7.2 Verifying Solutions for Differential Equations",
+   "objectives": "Check a solution by substituting.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which is a solution of $\\dfrac{dy}{dx} = 2y$?",
+     "choices": [
+      "$y = 2e^{x}$",
+      "$y = 5e^{2x}$",
+      "$y = x^2$",
+      "$y = e^{x} + 2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$y' = 10e^{2x} = 2(5e^{2x})$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For which $k$ is $y = e^{kx}$ a solution of $y'' - 5y' + 6y = 0$?",
+     "choices": [
+      "$k = 2$ and $k = 3$",
+      "$k = 1$ and $k = 6$",
+      "$k = 2$ only",
+      "$k = -2$ and $k = -3$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$k^2 - 5k + 6 = 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$y = x^3$ is a solution of",
+     "choices": [
+      "$y' = 3y$",
+      "$x^2y' = y$",
+      "$y'' = 3y$",
+      "$xy' = 3y$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$x(3x^2) = 3x^3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$y = \\sin x + C$. For which equation is this a solution for every $C$?",
+     "choices": [
+      "$y'' = \\cos x$",
+      "$y'' + y = 0$",
+      "$y' = \\cos x$",
+      "$y' = y$"
+     ],
+     "correctIndex": 2,
+     "explanation": "For $y'' + y = 0$ you would need $C = 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The line $y = mx + b$ is a solution of $\\dfrac{dy}{dx} = 2x - y$. What are $m$ and $b$?",
+     "choices": [
+      "$m = 2$, $b = 0$",
+      "$m = 2$, $b = -2$",
+      "$m = -2$, $b = 2$",
+      "$m = 2$, $b = 2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$m = (2 - m)x - b$ for all $x$, so $m = 2$ and $b = -2$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key To verify\n1. Find the derivatives that appear in the equation.\n2. Substitute $y$ and its derivatives.\n3. Show that the two sides are equal for **all** $x$.\n:::\n- **General solution**: contains $C$. It is a family of curves.\n- **Particular solution**: one curve, found with an initial condition.\n\n:::example Yes\nIs $y = e^{-4x}$ a solution of $y'' + 3y' = 4y$?\n:::solution\n$y' = -4e^{-4x}$, $y'' = 16e^{-4x}$. Left: $16e^{-4x} - 12e^{-4x} = 4e^{-4x}$. Right: $4e^{-4x}$. Equal, so **yes**.\n:::\n:::\n:::example Find a constant\nFor which $k$ is $y = ke^{-2x} - \\sin x$ a solution of $y'' + y = 10e^{-2x}$?\n:::solution\n$y'' = 4ke^{-2x} + \\sin x$. Sum: $5ke^{-2x} = 10e^{-2x}$, so $k = 2$.\n:::\n:::\n:::warning\nEqual at one value of $x$ is not enough.\n:::"
+  },
+  {
+   "lesson": "7.3 Sketching Slope Fields",
+   "objectives": "Draw short segments with the right slope.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What slope is drawn at $(2, -1)$ for $\\dfrac{dy}{dx} = x - y$?",
+     "choices": [
+      "$-1$",
+      "$-3$",
+      "$3$",
+      "$1$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$2 - (-1)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "In a slope field, all segments in the same **row** are parallel. Which could be the equation?",
+     "choices": [
+      "$\\dfrac{dy}{dx} = x^2 - 1$",
+      "$\\dfrac{dy}{dx} = y^2 - 1$",
+      "$\\dfrac{dy}{dx} = xy$",
+      "$\\dfrac{dy}{dx} = x + y$"
+     ],
+     "correctIndex": 1,
+     "explanation": "In a row, $y$ is constant."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The slope field shown is for which differential equation?\n![Slope field](/course-img/ap-calc/slope-b.svg)",
+     "choices": [
+      "$\\dfrac{dy}{dx} = x$",
+      "$\\dfrac{dy}{dx} = -x$",
+      "$\\dfrac{dy}{dx} = y$",
+      "$\\dfrac{dy}{dx} = x^2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Columns match, slopes are $0$ at $x = 0$, negative on the left and positive on the right."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $\\dfrac{dy}{dx} = y(x - 2)$, segments are horizontal along",
+     "choices": [
+      "$x = 2$ only",
+      "$y = x - 2$",
+      "$y = 0$ only",
+      "$y = 0$ and $x = 2$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Either factor can be $0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $\\dfrac{dy}{dx} = \\dfrac{x}{y}$, which describes the segments in Quadrant II?",
+     "choices": [
+      "Vertical",
+      "Positive slope",
+      "Negative slope",
+      "Zero slope"
+     ],
+     "correctIndex": 2,
+     "explanation": "There $x < 0$ and $y > 0$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key A slope field\nAt each point $(x, y)$, draw a short segment whose slope is the value of $\\dfrac{dy}{dx}$ there.\n:::\n**How steep?** slope $0$: flat. $\\pm 1$: $45°$. $\\pm 2$: steep. Undefined: vertical (or leave it out).\n\n:::example $\\dfrac{dy}{dx} = -\\dfrac{x}{y}$\n| Point | $(1, 1)$ | $(1, 2)$ | $(1, -1)$ | $(0, 1)$ | $(1, 0)$ |\n|---|---|---|---|---|---|\n| Slope | $-1$ | $-\\frac{1}{2}$ | $1$ | $0$ | undefined |\n\nThe segments form circles. Solving gives $x^2 + y^2 = C$.\n:::\n:::key Fast matching\n- Depends on $x$ only: every **column** looks the same\n- Depends on $y$ only: every **row** looks the same\n- Flat segments: set $\\dfrac{dy}{dx} = 0$ and see where that happens\n:::\n![Slope field](/course-img/ap-calc/slope-a.svg)\n\n:::example Match it\nIn the field above, segments are flat along the line $y = -x$. So $\\dfrac{dy}{dx} = 0$ when $x + y = 0$: the equation is $\\dfrac{dy}{dx} = x + y$.\n:::"
+  },
+  {
+   "lesson": "7.4 Reasoning Using Slope Fields",
+   "objectives": "Follow a slope field to sketch solutions and read behavior.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The slope field for $\\dfrac{dy}{dx} = y(2 - y)$ is shown.\n![Slope field](/course-img/ap-calc/slope-c.svg)\nIf $y(0) = 3$, then $\\displaystyle\\lim_{x \\to \\infty} y(x) =$",
+     "choices": [
+      "$3$",
+      "$0$",
+      "$\\infty$",
+      "$2$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Slopes are negative above $2$, so the curve falls toward $2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $\\dfrac{dy}{dx} = x^2(y - 1)$, all points where the slope is positive satisfy",
+     "choices": [
+      "$y > 1$",
+      "$x > 0$ and $y > 1$",
+      "$x \\ne 0$ and $y > 1$",
+      "$x > 0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$x^2 > 0$ unless $x = 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A solution of $\\dfrac{dy}{dx} = x + y$ passes through $(-1, 1)$. At that point the solution has",
+     "choices": [
+      "a relative maximum",
+      "a relative minimum",
+      "a vertical tangent",
+      "a point of inflection"
+     ],
+     "correctIndex": 1,
+     "explanation": "Slope $0$. $y'' = 1 + y' = 1 > 0$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which is a constant solution of $\\dfrac{dy}{dx} = 3y - 12$?",
+     "choices": [
+      "$y = 4$",
+      "$y = 3$",
+      "$y = 12$",
+      "$y = 0$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Set $3y - 12 = 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = 2 - y$ and $y(0) = 5$. For $x > 0$, the solution is",
+     "choices": [
+      "decreasing and concave down",
+      "increasing and concave down",
+      "increasing and concave up",
+      "decreasing and concave up"
+     ],
+     "correctIndex": 3,
+     "explanation": "$y > 2$ gives $y' < 0$. $y'' = -y' > 0$."
+    }
+   ],
+   "frqs": [],
+   "focus": "**To sketch a solution:** start at the given point. Move left and right, keeping parallel to nearby segments. Never cross flat rows that are solutions themselves.\n\n:::key Read long-term behavior\nA constant solution $y = L$ is where $\\dfrac{dy}{dx} = 0$ for every $x$. Nearby solutions may approach it: $\\displaystyle\\lim_{x \\to \\infty} y = L$.\n:::\n![Slope field](/course-img/ap-calc/slope-c.svg)\n\n:::example Limits from a field\nThe field is for $\\dfrac{dy}{dx} = y(2 - y)$. If $y(0) = 0.5$, find $\\displaystyle\\lim_{x \\to \\infty} y$.\n:::solution\nSlopes are $0$ at $y = 0$ and $y = 2$, and positive between them. The solution rises toward $2$. The limit is $2$.\n:::\n:::\n:::example Explain a mismatch\nWhy can a field with some **negative** slopes for $y > 0$ not be $\\dfrac{dy}{dx} = 0.4y$?\n:::solution\nWhen $y > 0$, $0.4y > 0$. All slopes above the $x$-axis must be positive.\n:::\n:::\n:::tip\nOn the exam, draw the curve **through the given point** and to the edges of the field.\n:::"
+  },
+  {
+   "lesson": "7.5 Approximating Solutions Using Euler's Method",
+   "objectives": "BC only: step along tangent lines.",
+   "bc": true,
+   "questions": [
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = x + y$, $y(0) = 1$. Euler's method with two steps of $0.5$ gives $y(1) \\approx$",
+     "choices": [
+      "$2.5$",
+      "$3$",
+      "$2.25$",
+      "$2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$1 + 0.5(1) = 1.5$; $1.5 + 0.5(0.5 + 1.5) = 2.5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Values of $f'$ are shown.\n| $x$ | $1$ | $1.5$ | $2$ |\n|---|---|---|---|\n| $f'(x)$ | $0.4$ | $0.8$ | $1.2$ |\n\n$f(1) = 3$. Euler's method with two equal steps gives $f(2) \\approx$",
+     "choices": [
+      "$4.2$",
+      "$4.0$",
+      "$3.4$",
+      "$3.6$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$3 + 0.5(0.4) + 0.5(0.8)$. The slope at $2$ is not used."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = 2x$, $y(3) = 5$. One Euler step of $\\Delta x = -0.5$ gives $y(2.5) \\approx$",
+     "choices": [
+      "$2.5$",
+      "$-1$",
+      "$2$",
+      "$8$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$5 + 6(-0.5)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$\\dfrac{dy}{dx} = y$, $y(0) = 1$. Euler's method with $5$ steps of $0.1$ gives $y(0.5) \\approx$",
+     "choices": [
+      "$1.500$",
+      "$1.611$",
+      "$1.649$",
+      "$1.464$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each step multiplies by $1.1$: $1.1^5 \\approx 1.611$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = 6x^2 - x^2y$, $y(-1) = 2$. Two equal Euler steps give $y(0) \\approx$",
+     "choices": [
+      "$\\dfrac{17}{4}$",
+      "$\\dfrac{9}{2}$",
+      "$4$",
+      "$6$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$2 + \\frac{1}{2}(4) = 4$; $4 + \\frac{1}{2}\\cdot\\frac{1}{4}(6 - 4) = \\frac{17}{4}$."
+    }
+   ],
+   "frqs": [],
+   "focus": "**BC only**\n:::key Euler's method with step $\\Delta x$\n$$y_{\\text{new}} = y_{\\text{old}} + \\left.\\dfrac{dy}{dx}\\right|_{(x_{\\text{old}},\\,y_{\\text{old}})}\\cdot\\Delta x$$\n:::\n:::example Use a table\n$\\dfrac{dy}{dx} = 1 + y$, $y(0) = 0$. Approximate $y(1.5)$ with three equal steps.\n:::solution\n$\\Delta x = 0.5$.\n\n| $x$ | $y$ | slope $1 + y$ | $y + 0.5(\\text{slope})$ |\n|---|---|---|---|\n| $0$ | $0$ | $1$ | $0.5$ |\n| $0.5$ | $0.5$ | $1.5$ | $1.25$ |\n| $1$ | $1.25$ | $2.25$ | $2.375$ |\n\n$y(1.5) \\approx 2.375$.\n:::\n:::\n**Over or under?** Same idea as a tangent line. If solutions are concave up near the points used, Euler gives an **underestimate**; concave down, an **overestimate**.\n\n:::warning\n- Steps can go **left**: then $\\Delta x$ is negative.\n- Use the slope at the **old** point, not the new one.\n- Show the work for each step. The answer alone does not earn full credit.\n:::"
+  },
+  {
+   "lesson": "7.6 Finding General Solutions Using Separation of Variables",
+   "objectives": "Solve by separating x and y.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which equation is separable?",
+     "choices": [
+      "$\\dfrac{dy}{dx} = x + y$",
+      "$\\dfrac{dy}{dx} = xy + 3x$",
+      "$\\dfrac{dy}{dx} = x^2 - y$",
+      "$\\dfrac{dy}{dx} = \\sin(x + y)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$x(y + 3)$ is a product."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The general solution of $\\dfrac{dy}{dx} = y\\cos x$ is",
+     "choices": [
+      "$y = Ae^{\\sin x}$",
+      "$y = \\sin x + C$",
+      "$y = Ae^{-\\sin x}$",
+      "$y = e^{\\sin x} + C$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\ln|y| = \\sin x + C$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The general solution of $\\dfrac{dy}{dx} = y^2\\sin x$ is",
+     "choices": [
+      "$y = \\dfrac{-1}{\\cos x + C}$",
+      "$y = Ce^{-\\cos x}$",
+      "$y = \\cos x + C$",
+      "$y = \\dfrac{1}{\\cos x + C}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$-\\dfrac{1}{y} = -\\cos x + C_1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The general solution of $\\dfrac{dy}{dx} = e^{x - y}$ is",
+     "choices": [
+      "$y = x + C$",
+      "$y = e^x + C$",
+      "$y = \\ln(e^x + C)$",
+      "$y = \\ln(e^x) + C$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$e^y\\,dy = e^x\\,dx$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The solutions of $\\dfrac{dy}{dx} = -\\dfrac{4x}{y}$ are",
+     "choices": [
+      "circles",
+      "ellipses",
+      "hyperbolas",
+      "parabolas"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\frac{y^2}{2} = -2x^2 + C$, so $4x^2 + y^2 = K$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Method\n1. **Separate:** all $y$ with $dy$, all $x$ with $dx$.\n2. **Integrate** both sides.\n3. Add $+C$ once, on the $x$ side, **immediately**.\n4. Solve for $y$ if you can.\n:::\n:::example Logs appear\n$\\dfrac{dy}{dx} = 2xy + 4x$\n:::solution\nFactor: $\\dfrac{dy}{dx} = 2x(y + 2)$, so $\\displaystyle\\int\\dfrac{dy}{y + 2} = \\int 2x\\,dx$.\n$$\\ln|y + 2| = x^2 + C \\;\\Rightarrow\\; |y + 2| = e^{C}e^{x^2} \\;\\Rightarrow\\; y = Ae^{x^2} - 2$$\n:::\n:::\n:::example Powers appear\n$\\dfrac{dy}{dx} = \\dfrac{x^2}{y}$: $\\;\\displaystyle\\int y\\,dy = \\int x^2\\,dx$, so $\\dfrac{y^2}{2} = \\dfrac{x^3}{3} + C$ and $y = \\pm\\sqrt{\\dfrac{2x^3}{3} + C_1}$.\n:::\n:::warning\n- You can only separate by **multiplying and dividing**. $\\dfrac{dy}{dx} = x + y$ cannot be separated.\n- $e^{x^2 + C} = e^{x^2}\\cdot e^C$, not $e^{x^2} + e^C$.\n- If you do not separate, you earn **zero** points for the whole part.\n:::"
+  },
+  {
+   "lesson": "7.7 Finding Particular Solutions Using Initial Conditions and Separation of Variables",
+   "objectives": "Use a point to find C.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = 3x^2y$, $y(0) = 5$. Then $y =$",
+     "choices": [
+      "$5e^{3x^2}$",
+      "$e^{5x^3}$",
+      "$5e^{x^3}$",
+      "$e^{x^3} + 4$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\ln|y| = x^3 + \\ln 5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = \\dfrac{x}{y}$, $y(3) = -5$. Then $y =$",
+     "choices": [
+      "$\\sqrt{x^2 + 16}$",
+      "$-\\sqrt{x^2 + 16}$",
+      "$-\\sqrt{x^2 + 4}$",
+      "$-\\sqrt{x^2 - 16}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$y^2 = x^2 + 16$ and $y$ is negative at $x = 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = 4x^3y^2$, $y(1) = -\\dfrac{1}{2}$. Then $y(0) =$",
+     "choices": [
+      "$-1$",
+      "$1$",
+      "$0$",
+      "$-\\dfrac{1}{2}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$-\\frac{1}{y} = x^4 + C$, $2 = 1 + C$. So $y = \\dfrac{-1}{x^4 + 1}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = 6 - 2y$, $y(0) = 4$. Then $y =$",
+     "choices": [
+      "$3 + 4e^{-2x}$",
+      "$3 + e^{2x}$",
+      "$3 - e^{-2x}$",
+      "$3 + e^{-2x}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$-\\frac{1}{2}\\ln|6 - 2y| = x + C$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = e^{y}(4x - 1)$, $y(0) = 0$. Then $y =$",
+     "choices": [
+      "$-\\ln(2x^2 - x)$",
+      "$\\ln(2x^2 - x + 1)$",
+      "$-\\ln(1 + x - 2x^2)$",
+      "$\\ln(1 + x - 2x^2)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$-e^{-y} = 2x^2 - x + C$ and $C = -1$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key The free-response checklist (usually 5 or 6 points)\n1. Separate the variables\n2. Antiderivative of the $y$ side\n3. Antiderivative of the $x$ side\n4. $+C$ **and** use the initial condition\n5. Solve for $y$\n:::\n:::example Exponential type\n$\\dfrac{dy}{dx} = x^4(y - 2)$, $y(0) = 0$.\n:::solution\n$\\displaystyle\\int\\dfrac{dy}{y - 2} = \\int x^4\\,dx \\Rightarrow \\ln|y - 2| = \\dfrac{x^5}{5} + C$.\n\n$y(0) = 0$: $\\ln 2 = C$. So $|y - 2| = 2e^{x^5/5}$.\n\nAt $x = 0$, $y - 2 = -2 < 0$, so $y - 2 = -2e^{x^5/5}$ and $y = 2 - 2e^{x^5/5}$.\n:::\n:::\n:::example Square-root type: choose the sign\n$\\dfrac{dy}{dx} = -\\dfrac{2x}{y}$, $y(0) = -4$.\n:::solution\n$\\dfrac{y^2}{2} = -x^2 + C$, $C = 8$, $y^2 = 16 - 2x^2$. Since $y(0) < 0$: $y = -\\sqrt{16 - 2x^2}$.\n:::\n:::\n:::warning\nFind $C$ **before** you solve for $y$. It is easier, and the point for $C$ is safe even if later algebra goes wrong. Then use the initial point to choose $+$ or $-$.\n:::"
+  },
+  {
+   "lesson": "7.8 Exponential Models with Differential Equations",
+   "objectives": "Solve growth and decay problems.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dt} = -3y$ and $y(0) = 7$. Then $y =$",
+     "choices": [
+      "$-3e^{7t}$",
+      "$7e^{3t}$",
+      "$7 - 3t$",
+      "$7e^{-3t}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$y_0 = 7$, $k = -3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A population doubles every $12$ years and satisfies $\\dfrac{dP}{dt} = kP$. What is $k$?",
+     "choices": [
+      "$\\dfrac{\\ln 12}{2}$",
+      "$\\dfrac{2}{12}$",
+      "$\\dfrac{\\ln 2}{12}$",
+      "$12\\ln 2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$2 = e^{12k}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A sample has $500$ cells at $t = 0$ and $800$ at $t = 5$, and grows exponentially. How many at $t = 8$, to the nearest cell?",
+     "choices": [
+      "$980$",
+      "$1061$",
+      "$1024$",
+      "$1280$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$500(1.6)^{8/5}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A substance has a half-life of $5730$ years. What fraction remains after $2000$ years?",
+     "choices": [
+      "$0.785$",
+      "$0.349$",
+      "$0.651$",
+      "$0.826$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\left(\\frac{1}{2}\\right)^{2000/5730}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\dfrac{dH}{dt} = -\\dfrac{1}{4}(H - 20)$ and $H(0) = 100$. When is $H = 40$?",
+     "choices": [
+      "$t = \\dfrac{\\ln 4}{4}$",
+      "$t = 4\\ln\\dfrac{5}{2}$",
+      "$t = 4\\ln 2$",
+      "$t = 4\\ln 4$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$H - 20 = 80e^{-t/4}$, so $e^{-t/4} = \\frac{1}{4}$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Separable differential equation",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Consider the differential equation $\\dfrac{dy}{dx} = \\dfrac{y - 1}{x^2}$, where $x \\ne 0$. Let $y = f(x)$ be the particular solution with $f(1) = 3$ for $x > 0$.\n\n**Part A** Find the slopes at the points $(1, 0)$, $(1, 1)$ and $(-1, 2)$ of the slope field.\n\n**Part B** Write an equation of the line tangent to the graph of $f$ at $x = 1$ and use it to approximate $f(1.2)$.\n\n**Part C** Find $y = f(x)$, the particular solution with $f(1) = 3$.\n\n**Part D** Find $\\displaystyle\\lim_{x \\to \\infty} f(x)$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Slopes -1, 0 and 1 at the three points in order"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Tangent line y = 3 + 2(x - 1)"
+      },
+      {
+       "points": 1,
+       "criterion": "B: f(1.2) is approximately 3.4"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Separates the variables: dy/(y - 1) = dx/x^2"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Antiderivative ln|y - 1|"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Antiderivative -1/x"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Includes the constant of integration and uses f(1) = 3 (C = ln 2 + 1)"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Solves for y: y = 1 + 2e^(1 - 1/x)"
+      },
+      {
+       "points": 1,
+       "criterion": "D: 1 + 2e"
+      }
+     ],
+     "solution": "**A** $(1, 0)$: $-1$. $(1, 1)$: $0$. $(-1, 2)$: $1$.\n\n**B** Slope at $(1, 3)$ is $2$. $y = 3 + 2(x - 1)$, so $f(1.2) \\approx 3.4$.\n\n**C** $\\displaystyle\\int\\dfrac{dy}{y - 1} = \\int\\dfrac{dx}{x^2}$, so $\\ln|y - 1| = -\\dfrac{1}{x} + C$. At $(1, 3)$: $\\ln 2 = -1 + C$, $C = 1 + \\ln 2$. Since $y - 1 > 0$ at the initial point, $y = 1 + 2e^{1 - 1/x}$.\n\n**D** As $x \\to \\infty$, $e^{1 - 1/x} \\to e$. The limit is $1 + 2e$."
+    }
+   ],
+   "focus": ":::key The model to know\n$$\\dfrac{dy}{dt} = ky \\;\\Rightarrow\\; y = y_0e^{kt}$$\n$k > 0$: growth. $k < 0$: decay. $y_0$ is the amount at $t = 0$.\n:::\n:::key Doubling time and half-life\n$$k = \\dfrac{\\ln 2}{\\text{doubling time}} \\qquad k = -\\dfrac{\\ln 2}{\\text{half-life}} \\qquad y = y_0\\left(\\dfrac{1}{2}\\right)^{t/T}$$\n:::\n:::example Two data points\nBacteria grow at a rate proportional to their number. There are $1500$ at $t = 0$ and $2500$ at $t = 24$ hours. How many at $t = 72$?\n:::solution\n$2500 = 1500e^{24k}$, so $e^{24k} = \\dfrac{5}{3}$. Then $N(72) = 1500\\left(e^{24k}\\right)^3 = 1500\\left(\\dfrac{5}{3}\\right)^3 \\approx 6944$.\n\nUsing $e^{24k}$ directly avoids rounding $k$.\n:::\n:::\n:::example Half-life\nRadium has a half-life of $1690$ years. How much of $8$ g remains after $100$ years?\n:::solution\n$8\\left(\\dfrac{1}{2}\\right)^{100/1690} \\approx 7.679$ g.\n:::\n:::\n:::warning\n$y = y_0e^{kt}$ solves only $\\dfrac{dy}{dt} = ky$. For $\\dfrac{dy}{dt} = k(y - 20)$ you must separate, or work with $y - 20$.\n:::"
+  },
+  {
+   "lesson": "7.9 Logistic Models with Differential Equations",
+   "objectives": "BC only: growth with a carrying capacity.",
+   "bc": true,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac{dP}{dt} = 0.3P\\left(1 - \\dfrac{P}{900}\\right)$ with $P(0) = 50$. $\\displaystyle\\lim_{t \\to \\infty}P(t) =$",
+     "choices": [
+      "$900$",
+      "$0.3$",
+      "$\\infty$",
+      "$450$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The carrying capacity."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dt} = 2y(7 - y)$ with $y(0) = 1$. The population grows fastest when $y =$",
+     "choices": [
+      "$1$",
+      "$7$",
+      "$14$",
+      "$\\dfrac{7}{2}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Half of $L = 7$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{dP}{dt} = 6P - 0.02P^2$. The carrying capacity is",
+     "choices": [
+      "$150$",
+      "$6$",
+      "$300$",
+      "$120$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$6 - 0.02P = 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$L = 2500$. When $P = 1200$, $\\dfrac{dP}{dt} = 104$. If $\\dfrac{dP}{dt} = kP\\left(1 - \\dfrac{P}{2500}\\right)$, then $k =$",
+     "choices": [
+      "$\\dfrac{26}{25}$",
+      "$\\dfrac{1}{6}$",
+      "$\\dfrac{13}{150}$",
+      "$\\dfrac{1}{12}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$1200 \\cdot \\frac{1300}{2500} = 624$, and $\\frac{104}{624} = \\frac{1}{6}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A logistic population has $L = 1000$ and $P(0) = 1200$. For $t > 0$ the graph of $P$ is",
+     "choices": [
+      "decreasing and concave up",
+      "increasing and concave down",
+      "decreasing, then increasing",
+      "decreasing and concave down"
+     ],
+     "correctIndex": 0,
+     "explanation": "$P > L$ gives $P' < 0$. $P'' = P'\\cdot k\\left(1 - \\frac{2P}{L}\\right)$ is negative times negative."
+    }
+   ],
+   "frqs": [],
+   "focus": "**BC only**\n:::key Two forms of the logistic equation\n$$\\dfrac{dP}{dt} = kP\\left(1 - \\dfrac{P}{L}\\right) \\qquad\\text{or}\\qquad \\dfrac{dP}{dt} = cP(L - P)$$\n- **Carrying capacity:** $L$, and $\\displaystyle\\lim_{t \\to \\infty} P(t) = L$ (for $P(0) > 0$)\n- **Growing fastest** when $P = \\dfrac{L}{2}$. This is the point of inflection.\n:::\n![Logistic curve](/course-img/ap-calc/logistic.svg)\n\n:::example Read it without solving\n$\\dfrac{dP}{dt} = \\dfrac{P}{5}\\left(1 - \\dfrac{P}{1600}\\right)$, $P(0) = 400$. Find $\\displaystyle\\lim_{t \\to \\infty}P$ and the greatest growth rate.\n:::solution\n$L = 1600$, so the limit is $1600$. Fastest at $P = 800$: $\\dfrac{800}{5}\\left(1 - \\dfrac{1}{2}\\right) = 80$ per unit time.\n:::\n:::\n:::example Change the form\n$\\dfrac{dy}{dt} = \\dfrac{4}{5}y - \\dfrac{1}{150}y^2$. Factor out $\\dfrac{4}{5}y$: $\\;\\dfrac{4}{5}y\\left(1 - \\dfrac{y}{120}\\right)$. So $L = 120$.\n:::\n:::key Solution, if you need it\n$$P(t) = \\dfrac{L}{1 + be^{-kt}}, \\qquad b = \\dfrac{L - P_0}{P_0}$$\n:::\n:::warning\nTo find $L$ fast, set $\\dfrac{dP}{dt} = 0$. The non-zero answer is $L$. If $P(0) > L$, the population **decreases** to $L$.\n:::"
+  }
+ ]
+}
