@@ -34,3 +34,18 @@ test("every AP Calculus topic is found from its cleaned file name", () => {
     for (const t of T) assert.equal(topicFor(T, parseNoteName(t.title.replace(/[^A-Za-z0-9 .,-]/g, "").trim() + ".pdf").title), t, t.title);
   }
 });
+
+test("every file name in the ChatGPT prompt goes back to its own unit and topic", () => {
+  const { unitForFile, noteFileNames, notesPrompt, topicFor } = module.exports;
+  const plain = [["Basics of Geometry", ["1.1 Points, Lines, and Planes", "1.2 Angles", "Review"]], ["Parallel Lines", ["2.1 Parallel Lines and Transversals", "What is a proof?", "Review"]], ["Circles", ["Arcs / Chords: Part 1", "Circles"]]];
+  const numbered = plain.map(([t, l], i) => [`Unit ${i + 3}: ${t}`, l]);
+  for (const src of [plain, numbered]) {
+    const G = src.map(([title, l]) => ({ title, topics: l.map((x) => ({ title: x })) })), N = noteFileNames(G), prompt = notesPrompt("Geometry", G);
+    assert.equal(new Set(N.flat()).size, 8, "no two files with the same name");
+    G.forEach((g, i) => g.topics.forEach((t, k) => { const f = N[i][k], p = parseNoteName(f);
+      assert.doesNotMatch(f, /[\\/:*?"<>|]/); assert.ok(prompt.includes(f));
+      assert.equal(unitForFile(G, p), i, f); assert.equal(topicFor(g.topics, p.title), t, f); }));
+    assert.equal(unitForFile(G, parseNoteName(src === plain ? "C02-07 Extra Practice.pdf" : "C04-07 Extra Practice.pdf")), 1, "a new topic goes to its unit");
+    assert.equal(unitForFile(G, parseNoteName("Something else.pdf")), -1);
+  }
+});
