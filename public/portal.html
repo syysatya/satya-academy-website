@@ -34,8 +34,9 @@
   <nav class="pillnav" aria-label="Main" id="nav">
     <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/homework" data-nav="homework">Homework</a>
     <details class="navdrop"><summary data-group="learn">Learn</summary><div class="popmenu"><a href="#/plan" data-nav="plan">My Learning Plan</a><a href="/notebook" title="Your class boards, page by page">My Notebook</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/resources" data-nav="resources" title="Learning materials your teachers shared">Resources</a><a href="/our-teachers" target="_blank" rel="noopener">Our teachers</a></div></details>
-    <details class="navdrop"><summary>Practice</summary><div class="popmenu"><a href="#/quiz" data-nav="quiz">Quiz builder</a><a href="#/tools" data-nav="tools">Math Tools</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise with friends: start one and share the code">Practice board</a></div></details>
+    <a href="#/explorer" data-nav="explorer" data-pin title="Fly through the Subject Explorer: every subject is a planet">🪐 <span class="px">Subject </span>Explorer</a>
     <a href="#/chat" data-nav="chat" title="Message your teacher">💬 Chat <span class="badge" id="chatn" hidden></span></a>
+    <details class="navdrop"><summary>Practice</summary><div class="popmenu"><a href="#/quiz" data-nav="quiz">Quiz builder</a><a href="#/tools" data-nav="tools">Math Tools</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise with friends: start one and share the code">Practice board</a></div></details>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -640,11 +641,11 @@ async function showPage() {
   // A menu holding the current page is highlighted too; menus close after a choice.
   document.querySelectorAll(".navdrop").forEach((d) => { d.open = false; d.querySelector("summary").toggleAttribute("data-on", !!d.querySelector("[aria-current]")); });
   window.scrollTo(0, 0);
-  // Quiz builder and Math Tools open inside the portal, under its menu.
-  if (name === "quiz" || name === "tools") {
-    const sub = (parts[1] || "").replace(/[^a-z0-9-]/g, ""), src = name === "quiz" ? "/quiz" : "/tools/" + (sub ? sub + "/" : "");
+  // Quiz builder, Math Tools and the Subject Explorer open inside the portal, under its menu.
+  if (name === "quiz" || name === "tools" || name === "explorer") {
+    const sub = (parts[1] || "").replace(/[^a-z0-9-]/g, ""), src = name === "quiz" ? "/quiz" : name === "explorer" ? "/tools/explorer" : "/tools/" + (sub ? sub + "/" : "");
     const f = document.getElementById("inframe");
-    if (!f || f.dataset.app !== name + sub) $("#main").innerHTML = `<iframe id="inframe" data-app="${name + sub}" src="${src}" title="${name === "quiz" ? "Quiz builder" : "Math Tools"}" style="width:100%;height:calc(100vh - 150px);min-height:520px;border:0;border-radius:16px;background:var(--surface)"></iframe>`;
+    if (!f || f.dataset.app !== name + sub) $("#main").innerHTML = `<iframe id="inframe" data-app="${name + sub}" src="${src}" title="${name === "quiz" ? "Quiz builder" : name === "explorer" ? "Subject Explorer" : "Math Tools"}" style="width:100%;height:calc(100vh - 150px);min-height:520px;border:0;border-radius:16px;background:var(--surface)"></iframe>`;
     return;
   }
   try {

@@ -138,7 +138,7 @@ function fitNav(nav) {
   const items = [...nav.children].filter((el) => el !== more);
   const isCurrent = (el) => el.getAttribute("aria-current") === "page" || el.getAttribute("aria-selected") === "true" || !!el.querySelector?.('[aria-current="page"]');
   for (let i = items.length - 1; i >= 0 && nav.scrollWidth > nav.clientWidth + 1; i--) {
-    if (isCurrent(items[i])) continue;
+    if (isCurrent(items[i]) || items[i].hasAttribute("data-pin")) continue; // data-pin: never goes under More
     menu.insertBefore(items[i], menu.firstChild);
   }
   more.classList.toggle("has-current", !!menu.querySelector('[aria-current="page"],[aria-selected="true"]'));
@@ -175,6 +175,7 @@ const NAV_HELP = {
   "Student LPs": "Saved plans for a course (units in order, weeks each). Use one to set a student's goal.",
   "Earnings": "Your completed classes this month and what they pay.",
   "Assign": "Give homework, a quiz, a unit test or a mid-term to a student.",
+  "Subject Explorer": "Fly through every subject as a planet: tap one to see its units and open their math tools.",
   "Quiz builder": "Pick topics, difficulty and number of questions to make a quiz; save it to finish later.",
   "Homework": "Your homework: open it, do it on the page or upload your work, and see marks and feedback.",
   "My Learning Plan": "Your learning plan: lessons done, what's next and your strong and weak areas.",
