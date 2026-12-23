@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Circle fundamentals worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 8 · Lesson 1</b>
+<h1>Circle fundamentals</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">A radius, a diameter, and a chord.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,tri,triType,poly,quadType,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,frac:F,line,rtri,fit,circ,ringBox,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const pl=(s,l)=>svg(440,340,plane(s),l),P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),fr=(a,b)=>{if(!b)return'undefined';const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b==1?neg(a):(a<0?'−':'')+Math.abs(a)+'/'+b},sl=(p,q)=>fr(q[1]-p[1],q[0]-p[0]);
+const d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2,root=n=>Number.isInteger(Math.sqrt(n))?Math.sqrt(n)+'':'√'+n;
+const TF=(P,o,l,w=350,h=215)=>svg(w,h,tri(P,o),l);
+const PI=Math.PI,CF=(o,l,w=400,h=275)=>svg(w,h,circ(o),l),ring=o=>circ({x:220,y:145,r:110,...o}),between=(a,b)=>{const d=((b-a)%360+360)%360;return Math.min(d,360-d)};
+const dash=(a,b,c='var(--blue)')=>ln(...a,...b,'','stroke-dasharray="6 5"').replace('var(--blue)',c),nm=(p,t,x=0,y=0)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--pt)"/><text x="${p[0]+x}" y="${p[1]+y}" text-anchor="middle">${t}</text>`;
+const PARTS=[
+{id:'names',t:'Parts of a circle',s:'Parts',lead:'A <b>circle</b> is all the points at the same distance from its <b>center</b>. A <b>radius</b> joins the center to the circle. A <b>chord</b> joins two points of the circle. A <b>diameter</b> is a chord through the center: <i>d</i> = 2<i>r</i>.',q:[
+ {id:'a1',wide:1,type:'rows',fig:CF({P:{A:60,B:150,C:200,D:290,E:20},O:'P',Od:[4,20],seg:[['O','A'],['C','E'],['B','D']]},'Circle P with radius PA, diameter CE and chord BD').replace('Circle P with','Circle P with'),p:'{s:CE} passes through the center P. Name each segment.',rows:txt([['{s:PA}',0],['{s:BD}',1],['{s:CE}',2],['{s:PE}',0]],['Radius','Chord only','Diameter']),hint:'Does it start at the center? Does it pass through the center?',sol:'{s:PA} and {s:PE} start at the center: radii. {s:CE} passes through the center: a diameter. {s:BD} does not: only a chord.'},
+ {id:'a2',type:'num',p:'The radius of a circle is 9. Find the diameter. The circumference is a number times π. Find that number.',f:[['<i>d</i> =',18],['Number =',18]],hint:'<i>d</i> = 2<i>r</i> and C = π<i>d</i>',sol:'<i>d</i> = <b>18</b> and C = <b>18π</b>'},
+ {id:'a3',type:'num',p:'The circumference of a circle is 26π. Find the diameter and the radius.',f:[['<i>d</i> =',26],['<i>r</i> =',13]],hint:'26π = π<i>d</i>',sol:'Divide by π: <i>d</i> = <b>26</b>, so <i>r</i> = <b>13</b>.'},
+ {id:'a4',wide:1,type:'rows',p:'True or false?',rows:txt([['Every diameter is a chord.',0],['Every chord is a diameter.',1],['All radii of one circle are congruent.',0]],['True','False']),hint:'A diameter is a special chord.',sol:'A diameter joins two points of the circle, so it is a chord. Most chords miss the center, so they are not diameters.'}]},
+{id:'circumference',t:'Circumference',s:'Circumference',lead:'The <b>circumference</b> is the distance around a circle. Circumference ÷ diameter is the same number for every circle: <b>π ≈ 3.14</b>. So <b>C = π<i>d</i> = 2π<i>r</i></b>.',demo:'<h3>Try it: change the diameter. The pink line is the circle, rolled out flat.</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'b1',type:'num',p:'The diameter of a circle is 12. Find the circumference to the nearest tenth.',f:[['C =',12*PI,.06]],hint:'C = 12π',sol:'12π ≈ <b>37.7</b>'},
+ {id:'b2',type:'num',p:'A right triangle with legs 6 and 8 is inside a circle, and its hypotenuse is a diameter. The circumference is a number times π. Find that number.',fig:CF({P:{A:180,B:0,C:73.7},seg:[['A','B'],['A','C','8','',-1],['B','C','6']],O:''},'Right triangle in a circle with the diameter as hypotenuse').replace('<svg','<svg'),f:[['Number =',10]],hint:'First find the hypotenuse: 6² + 8²',sol:'√(36 + 64) = 10, so <i>d</i> = 10 and C = <b>10π</b>.'},
+ {id:'b3',type:'num',p:'A wheel has a diameter of 70 cm. How far does it roll in 5 full turns? The distance is a number times π. Find that number.',f:[['Number =',350]],hint:'One turn is one circumference.',sol:'5 × 70π = <b>350π</b> cm, about 11 m.'},
+ {id:'b4',type:'num',p:'A window is a half circle with a diameter of 10 ft. Find the distance around it to the nearest tenth. Include the straight side.',fig:svg(340,165,'<path d="M60 135A110 110 0 0 1 280 135Z" fill="var(--face)" stroke="var(--blue)" stroke-width="2.5"/>'+tx(170,157,'10'),'Half circle with diameter 10'),f:[['Distance =',5*PI+10,.06]],hint:'Half the circumference, plus the diameter',sol:'5π + 10 ≈ 15.7 + 10 = <b>25.7 ft</b>'}],
+ more(){const r=rnd(2,20),k=rnd(0,1),x=k?r:2*r;return{x,html:`<p>The circumference of a circle is ${2*r}π. Its ${k?'radius':'diameter'} is <i>x</i>. Find <i>x</i>.</p>`,ok:`${2*r}π = 2π(${r}).`,hint:k?'C = 2πr':'C = πd'}}},
+{id:'compare',t:'Compare circles',s:'Compare',lead:'<b>Concentric</b> circles have the same center. To compare circumferences, find each radius first.',q:[
+ {id:'c1',type:'num',p:'Two runners each run one lap on concentric circles with radii 30 m and 36 m. The difference is a number times π. Find that number.',fig:svg(320,230,circ({x:160,y:115,r:95,O:null})+circ({x:160,y:115,r:78,O:'',fill:'var(--bg)',seg:[]}),'Two concentric circles'),f:[['Number =',12]],hint:'2π(36) − 2π(30)',sol:'72π − 60π = <b>12π</b>, about 37.7 m'},
+ {id:'c2',type:'num',p:'The radius of a circle grows by 3 cm. The circumference grows by a number times π. Find that number.',f:[['Number =',6]],hint:'Compare 2π(<i>r</i> + 3) with 2π<i>r</i>.',sol:'2π(<i>r</i> + 3) = 2π<i>r</i> + <b>6π</b>. It does not matter how big the circle was.'},
+ {id:'c3',type:'num',p:'The outer circle of a ring has a circumference of 50π. The ring is 7 wide. The inner circumference is a number times π. Find that number.',f:[['Number =',36]],hint:'Outer radius: 25. Subtract 7.',sol:'25 − 7 = 18, and 2π(18) = <b>36π</b>.'}]}];
+Sheet.run({key:'satya-geo-ch37-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=svg(400,275,circ({P:{A:60,B:150,C:200,D:290,E:20},O:'P',Od:[4,20],seg:[['O','A'],['C','E'],['B','D']]}),'Circle P with a radius, a diameter and a chord');let v=7;
+ slide($('#demo'),{min:0,max:11,h:265,label:'Diameter',get:()=>v,set:x=>v=x,draw:(d,X)=>{const k=11.4,R=d*k/2;$('#deq').textContent=`d = ${d}, C ≈ ${(d*PI).toFixed(1)}. C ÷ d ≈ 3.14`;return`<circle cx="220" cy="${160-R}" r="${R}" fill="var(--face)" stroke="var(--pt)" stroke-width="3"/>`+ln(220-R,160-R,220+R,160-R)+tx(220,152-R,d)+ln(20,195,20+d*PI*k,195).replace('var(--blue)','var(--pt)').replace('2.5','4')+track(d,X,1,10,240)}})}});
+}
+</script></body></html>
