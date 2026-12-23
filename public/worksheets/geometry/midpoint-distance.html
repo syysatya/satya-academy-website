@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Midpoint and distance worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 7 · Lesson 3</b>
+<h1>Midpoint and distance</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">M is halfway between A and B.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,tri,triType,poly,quadType,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,frac:F,line,rtri,fit,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const pl=(s,l)=>svg(440,340,plane(s),l),P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),fr=(a,b)=>{if(!b)return'undefined';const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b==1?neg(a):(a<0?'−':'')+Math.abs(a)+'/'+b},sl=(p,q)=>fr(q[1]-p[1],q[0]-p[0]);
+const d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2,root=n=>Number.isInteger(Math.sqrt(n))?Math.sqrt(n)+'':'√'+n;
+const TF=(P,o,l,w=350,h=215)=>svg(w,h,tri(P,o),l);
+const numline=(a,b,A,B)=>{const X=v=>200+v*21;let s=ln(12,55,388,55,'<>');for(let i=-8;i<9;i++)s+=`<path d="M${X(i)} 49v12" stroke="var(--ink)" stroke-width="1.5"/>`+(i%2?'':tx(X(i),84,neg(i)));return svg(400,95,s+pt(X(a),55,A,0,-13)+pt(X(b),55,B,0,-13),`${A} at ${a} and ${B} at ${b} on a number line`)};
+const PARTS=[
+{id:'midpoint',t:'Midpoints',s:'Midpoint',lead:'The <b>midpoint</b> is halfway between the endpoints. On the coordinate plane, average the x-coordinates and average the y-coordinates: M = ( '+F('x₁ + x₂',2)+', '+F('y₁ + y₂',2)+' ).',demo:'<h3>Try it: drag A and B. See the midpoint and the distance.</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'a1',type:'num',p:'Find the midpoint of {s:AB} and the distance AB.',fig:numline(-7,5,'A','B'),f:[['Midpoint =',-1],['AB =',12]],hint:'Midpoint: (−7 + 5) ÷ 2. Distance: |−7 − 5|.',sol:'−2 ÷ 2 = <b>−1</b>. |−12| = <b>12</b>.'},
+ {id:'a2',type:'num',p:'Find the midpoint of the segment from (−3, 8) to (7, 2).',f:[['x =',2],['y =',5]],hint:'(−3 + 7) ÷ 2 and (8 + 2) ÷ 2',sol:'<b>(2, 5)</b>'},
+ {id:'a3',type:'plot',names:['M'],img:0,start:[[-6,-4]],goal:[[1,1]],draw:shape([[-4,3],[6,-1]],{names:'GH'}),p:'Drag M to the midpoint of {s:GH}.',hint:'G(−4, 3) and H(6, −1): average each coordinate.',sol:'((−4 + 6) ÷ 2, (3 − 1) ÷ 2) = <b>(1, 1)</b>'},
+ {id:'a4',type:'num',p:'M(1, −2) is the midpoint of {s:AB}. A is (−4, 3). Find B.',f:[['x =',6],['y =',-7]],hint:'From A to M is 5 right and 5 down. Do the same move again from M.',sol:'(1 + 5, −2 − 5) = <b>(6, −7)</b>'}],
+ more(){const a=rnd(-9,9),x=rnd(-9,9),m=(a+x)/2;return{x,html:`<p>The midpoint of the segment from (${neg(a)}, 4) to (<i>x</i>, 10) is (${neg(m)}, 7). Find <i>x</i>.</p>`,ok:`(${neg(a)} + ${neg(x)}) ÷ 2 = ${neg(m)}.`,hint:`${neg(a)} + x = 2 × ${neg(m)}`}}},
+{id:'distance',t:'Distance',s:'Distance',lead:'The <b>distance formula</b> is the Pythagorean Theorem on the coordinate plane: <b>d = √( (x₂ − x₁)² + (y₂ − y₁)² )</b>.',q:[
+ {id:'b1',type:'num',p:'Find the distance between (−1, 2) and (5, 10).',f:[['d =',10]],hint:'The differences are 6 and 8.',sol:'√(36 + 64) = √100 = <b>10</b>'},
+ {id:'b2',type:'num',p:'Find the distance between (1, 4) and (3, −1). Which number is under the root?',f:[['d = √',29]],hint:'The differences are 2 and −5.',sol:'4 + 25 = 29, so d = <b>√29</b>, about 5.39.'},
+ {id:'b3',type:'num',p:'Find the perimeter of △ABC.',fig:pl(shape([[-2,-3],[4,-3],[4,5]],{names:'ABC'}),'Triangle with corners negative 2, negative 3; 4, negative 3; 4, 5'),f:[['Perimeter =',24]],hint:'Count the two straight sides. Use the distance formula for {s:AC}.',sol:'AB = 6, BC = 8, AC = √(36 + 64) = 10. 6 + 8 + 10 = <b>24</b>'},
+ {id:'b4',type:'one',p:'Which point is closest to the origin?',opts:['(5, 5)','(0, 7)','(−6, 3)','(4, −6)'],ans:2,hint:'Compare x² + y² for each point.',sol:'50, 49, <b>45</b>, 52. The smallest is 45, for <b>(−6, 3)</b>.'}]},
+{id:'both',t:'Use both formulas',s:'Both',lead:'The <b>center</b> of a circle is the midpoint of any diameter. Points on the <b>perpendicular bisector</b> of a segment are equally far from its endpoints.',q:[
+ {id:'c1',type:'num',p:'A diameter of a circle has endpoints (−6, 1) and (2, 7). Find the center and the radius.',f:[['x =',-2],['y =',4],['Radius =',5]],hint:'The center is the midpoint. The radius is half the diameter.',sol:'Center <b>(−2, 4)</b>. Diameter = √(64 + 36) = 10, so the radius is <b>5</b>.'},
+ {id:'c2',type:'num',p:'The distance from (1, 1) to (x, 5) is 5, and x &gt; 1. Find <i>x</i>.',f:[['<i>x</i> =',4]],hint:'(x − 1)² + 4² = 5²',sol:'(x − 1)² = 9, so x − 1 = 3 and <b>x = 4</b>.'},
+ {id:'c3',wide:1,type:'rows',p:'A is (−3, 0) and B is (5, 0). Is each point equally far from A and B?',rows:txt([['(1, 4)',0],['(0, 3)',1],['(1, −6)',0]],['Yes','No']),hint:'The perpendicular bisector of {s:AB} is the vertical line through the midpoint.',sol:'The midpoint is (1, 0), so every point with x = <b>1</b> is equally far from A and B.'}]}];
+const live=([a,b])=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],k=[b[0],a[1]],D=(p,q)=>ln(...C(p),...C(q),'','stroke-dasharray="4 5" stroke-opacity=".7"');return D(a,k)+D(k,b)+shape([a,b],{names:'AB'})+shape([m],{names:'M'}).replaceAll('var(--blue)','var(--ok)')};
+Sheet.run({key:'satya-geo-ch32-v1',parts:PARTS,ready(){let v=[[-5,-2],[3,4]];$('#heroFig').innerHTML=svg(440,340,plane(live(v)),'Segment AB with its midpoint M');
+ planeBox($('#demo'),{names:'AB',get:()=>v,set:x=>{if(d2(...x))v=x},draw:w=>{const[a,b]=w,f=n=>neg(+n.toFixed(1)),q=d2(a,b);$('#deq').textContent=`M(${f((a[0]+b[0])/2)}, ${f((a[1]+b[1])/2)})   ·   AB = ${root(q)}`;return live(w)}})}});
+}
+</script></body></html>

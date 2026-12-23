@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Pythagorean Theorem worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 7 · Lesson 2</b>
+<h1>The Pythagorean Theorem</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">The two small squares together have the area of the large one.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,tri,triType,poly,quadType,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,frac:F,line,rtri,fit,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const pl=(s,l)=>svg(440,340,plane(s),l),P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),fr=(a,b)=>{if(!b)return'undefined';const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b==1?neg(a):(a<0?'−':'')+Math.abs(a)+'/'+b},sl=(p,q)=>fr(q[1]-p[1],q[0]-p[0]);
+const d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2,root=n=>Number.isInteger(Math.sqrt(n))?Math.sqrt(n)+'':'√'+n;
+const TF=(P,o,l,w=350,h=215)=>svg(w,h,tri(P,o),l);
+const PARTS=[
+{id:'theorem',t:'The Pythagorean Theorem',s:'The theorem',lead:'In a <b>right</b> triangle with legs <i>a</i> and <i>b</i> and hypotenuse <i>c</i>: <b><i>a</i>² + <i>b</i>² = <i>c</i>²</b>. The <b>hypotenuse</b> is the longest side. It is opposite the right angle.',q:[
+ {id:'a1',type:'num',p:'Find <i>x</i>.',fig:TF(rtri(12,9),{sq:0,sides:['12','x','9']},'Right triangle with legs 12 and 9'),f:[['<i>x</i> =',15]],hint:'9² + 12² = <i>x</i>²',sol:'81 + 144 = 225, and √225 = <b>15</b>'},
+ {id:'a2',type:'num',p:'Find <i>x</i>.',fig:TF(rtri(24,10),{sq:0,sides:['x','26','10']},'Right triangle with leg 10 and hypotenuse 26'),f:[['<i>x</i> =',24]],hint:'26 is the hypotenuse: 10² + <i>x</i>² = 26²',sol:'<i>x</i>² = 676 − 100 = 576, so <i>x</i> = <b>24</b>'},
+ {id:'a3',type:'num',p:'The legs of a right triangle are 4 and 7. The hypotenuse is a square root. Which number is under the root?',f:[['<i>c</i> = √',65]],hint:'4² + 7²',sol:'16 + 49 = 65, so <i>c</i> = <b>√65</b>, about 8.06.'},
+ {id:'a4',type:'num',p:'Find the height <i>h</i> of the isosceles triangle.',fig:svg(300,220,tri([[60,185],[240,185],[150,30]],{ticks:[0,1,1],sides:['10','13','13']})+ln(150,30,150,185,'','stroke-dasharray="6 5"')+sq(150,185,0)+tx(138,125,'h'),'Isosceles triangle with sides 13, 13, 10 and its height'),f:[['<i>h</i> =',12]],hint:'The height cuts the base in half: 5 and 5.',sol:'<i>h</i>² + 5² = 13² → <i>h</i>² = 144 → <b><i>h</i> = 12</b>'}],
+ more(){const t=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29]][rnd(0,4)],k=rnd(1,4),[a,b,c]=t.map(v=>v*k),h=rnd(0,1),x=h?c:b;return{x,html:h?`<p>The legs of a right triangle are ${a} and ${b}. The hypotenuse is <i>x</i>. Find <i>x</i>.</p>`:`<p>One leg of a right triangle is ${a}, and the hypotenuse is ${c}. The other leg is <i>x</i>. Find <i>x</i>.</p>`,ok:`${a}² + ${b}² = ${c}².`,hint:h?`${a}² + ${b}² = x²`:`x² = ${c}² − ${a}²`}}},
+{id:'use',t:'Use the theorem',s:'Word problems',lead:'Look for a <b>right angle</b> in the story: a wall and the ground, the corner of a rectangle, or a turn from north to east.',q:[
+ {id:'b1',type:'num',p:'A 25 ft ladder leans on a wall. Its foot is 7 ft from the wall. How high does it reach?',f:[['Height =',24]],hint:'The ladder is the hypotenuse.',sol:'<i>h</i>² = 25² − 7² = 625 − 49 = 576 → <b>24 ft</b>'},
+ {id:'b2',type:'num',p:'A rectangular screen is 48 in. wide and 55 in. high. How long is its diagonal?',f:[['Diagonal =',73]],hint:'48² + 55²',sol:'2304 + 3025 = 5329, and √5329 = <b>73 in.</b>'},
+ {id:'b3',type:'num',p:'Meena walks 300 m east and then 400 m north. How much shorter is the straight path?',f:[['Shorter by',200]],hint:'Find the straight path first. Then compare it with 700 m.',sol:'The straight path is √(300² + 400²) = 500 m. 700 − 500 = <b>200 m</b>'}]},
+{id:'converse',t:'Right, acute, or obtuse?',s:'Converse',lead:'Let <i>c</i> be the <b>longest</b> side. If <i>c</i>² = <i>a</i>² + <i>b</i>², the triangle is <b>right</b>. If <i>c</i>² is smaller, it is <b>acute</b>. If <i>c</i>² is larger, it is <b>obtuse</b>.',demo:'<h3>Try it: open the angle between the sides 6 and 8.</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'c1',wide:1,type:'rows',p:'The sides of a triangle are given. What type is it?',rows:txt([['7, 24, 25',1],['5, 8, 9',0],['6, 7, 10',2]],['Acute','Right','Obtuse']),hint:'Square the longest side. Compare it with the sum of the other two squares.',sol:'625 = 49 + 576: right. 81 &lt; 25 + 64 = 89: acute. 100 &gt; 36 + 49 = 85: obtuse.'},
+ {id:'c2',wide:1,type:'rows',p:'Is each set a Pythagorean triple?',rows:txt([['9, 40, 41',0],['8, 12, 15',1],['10, 24, 26',0]],['Yes','No']),hint:'Check a² + b² = c².',sol:'81 + 1600 = 1681 = 41². 64 + 144 = 208, but 15² = 225. 10, 24, 26 is 2 × (5, 12, 13).'},
+ {id:'c3',type:'one',p:'Two sides of a triangle are 8 and 15. Which length for the longest side makes it obtuse?',opts:['16','17','18','24'],ans:2,hint:'8² + 15² = 289 = 17². Remember that 8 + 15 must be more than the third side.',sol:'<b>18</b>² = 324 &gt; 289, so it is obtuse. 17 makes a right triangle, 16 an acute one, and 24 is too long to make a triangle.'}]}];
+const live=g=>{const o=[190,190],k=17,a=[o[0]+8*k,o[1]],b=at(...o,g,6*k);const q=Math.round(100-96*Math.cos(g*Math.PI/180));return[tri([o,a,b],{sides:['8','c','6'],...(g==90?{sq:0}:{arcs:[1]})}),q]};
+Sheet.run({key:'satya-geo-ch31-v1',parts:PARTS,ready(){const k=21,O=[165,130],b=(p,s,t)=>poly(p)+tx(p.reduce((q,v)=>q+v[0]/4,0),p.reduce((q,v)=>q+v[1]/4,0)+6,s);
+ $('#heroFig').innerHTML=svg(400,250,`<g transform="translate(20 24)">`+b([[165,130],[165+4*k,130],[165+4*k,130+4*k],[165,130+4*k]],'16')+b([[165,130],[165,130-3*k],[165-3*k,130-3*k],[165-3*k,130]],'9')+b([[165,130-3*k],[165+4*k,130],[165+7*k,130-4*k],[165+3*k,130-7*k]],'25')+'</g>','Squares on the sides of a 3, 4, 5 right triangle: 9 plus 16 equals 25');let v=15;
+ slide($('#demo'),{min:13,max:31,h:265,label:'Angle in steps of 5 degrees',get:()=>v,set:x=>v=x,draw:(n,X)=>{const g=n*5,[s,q]=live(g);$('#deq').textContent=`6² + 8² = 100, c² ${g==90?'=':'≈'} ${q}: `+(g<90?'acute':g==90?'right':'obtuse');return s+track(n,X,14,30,240)}})}});
+}
+</script></body></html>
