@@ -1,0 +1,717 @@
+{
+ "name": "Unit 9: Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+ "topics": [
+  {
+   "lesson": "9.1 Defining and Differentiating Parametric Equations",
+   "objectives": "BC only: slopes and tangent lines of parametric curves.",
+   "bc": true,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$x = t^2 + 1$, $y = t^3$. At $t = 2$, $\\dfrac{dy}{dx} =$",
+     "choices": [
+      "$4$",
+      "$\\dfrac{1}{3}$",
+      "$3$",
+      "$12$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{3t^2}{2t} = \\dfrac{12}{4}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$x = t^2 - t$, $y = t^3 - 3t$. The curve has a vertical tangent at $t =$",
+     "choices": [
+      "$0$",
+      "$\\dfrac{1}{2}$",
+      "$1$ and $-1$",
+      "$1$ only"
+     ],
+     "correctIndex": 1,
+     "explanation": "$2t - 1 = 0$, where $y' = 3t^2 - 3 \\ne 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$x = \\sin(2t)$, $y = 3t + 1$. The tangent line at $t = 0$ is",
+     "choices": [
+      "$y = \\dfrac{3}{2}x + 1$",
+      "$y = \\dfrac{2}{3}x + 1$",
+      "$y = 3x + 1$",
+      "$y = \\dfrac{3}{2}x$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Point $(0, 1)$, slope $\\dfrac{3}{2\\cos 0}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$x = e^t$, $y = e^{-2t}$ is the same curve as",
+     "choices": [
+      "$y = -2\\ln x$",
+      "$y = \\dfrac{1}{x^2}$, all $x \\ne 0$",
+      "$y = x^2$, $x > 0$",
+      "$y = \\dfrac{1}{x^2}$, $x > 0$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$e^{-2t} = (e^t)^{-2}$, and $e^t > 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A particle moves on the curve $xy + x = 12$. When $x = 3$, $\\dfrac{dx}{dt} = 2$. Then $\\dfrac{dy}{dt} =$",
+     "choices": [
+      "$-\\dfrac{4}{3}$",
+      "$\\dfrac{8}{3}$",
+      "$-\\dfrac{8}{3}$",
+      "$-2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$y = 3$. $x\\,y' + y\\,x' + x' = 0$: $3y' + 6 + 2 = 0$."
+    }
+   ],
+   "frqs": [],
+   "focus": "**BC only**\n\nA parametric curve gives $x$ and $y$ separately: $x = f(t)$, $y = g(t)$. The parameter $t$ often means time.\n\n:::key Slope\n$$\\dfrac{dy}{dx} = \\dfrac{dy/dt}{dx/dt}, \\qquad \\dfrac{dx}{dt} \\ne 0$$\n- **Horizontal** tangent: $\\dfrac{dy}{dt} = 0$ and $\\dfrac{dx}{dt} \\ne 0$\n- **Vertical** tangent: $\\dfrac{dx}{dt} = 0$ and $\\dfrac{dy}{dt} \\ne 0$\n:::\n:::example Tangent line\n$x = e^{2t}$, $y = \\cos t$. Find the tangent at $t = \\dfrac{\\pi}{2}$.\n:::solution\nPoint: $(e^{\\pi}, 0)$. Slope: $\\dfrac{-\\sin t}{2e^{2t}} = -\\dfrac{1}{2e^{\\pi}}$. Line: $y = -\\dfrac{1}{2e^{\\pi}}(x - e^{\\pi})$.\n:::\n:::\n:::example Remove the parameter\n$x = 2\\cos t$, $y = 2\\sin t$: $\\;\\cos^2 t + \\sin^2 t = 1$ gives $x^2 + y^2 = 4$. And $x = 2t$, $y = t^2 - 1$ gives $y = \\dfrac{x^2}{4} - 1$.\n:::\n:::warning\nThe point uses $x(t)$ and $y(t)$. The slope uses the derivatives. Do not put $t$ in place of $x$ in the line.\n:::"
+  },
+  {
+   "lesson": "9.2 Second Derivatives of Parametric Equations",
+   "objectives": "BC only: concavity of parametric curves.",
+   "bc": true,
+   "questions": [
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$x = t^2$, $y = t^4$. $\\dfrac{d^2y}{dx^2} =$",
+     "choices": [
+      "$4t$",
+      "$6t^2$",
+      "$12t^2$",
+      "$2$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{dy}{dx} = 2t^2$, then $\\dfrac{4t}{2t}$. It is $y = x^2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$x = 3t$, $y = t^3 - t$. $\\dfrac{d^2y}{dx^2}$ at $t = 3$ is",
+     "choices": [
+      "$\\dfrac{26}{3}$",
+      "$18$",
+      "$2$",
+      "$6$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{dy}{dx} = t^2 - \\frac{1}{3}$, then $\\dfrac{2t}{3}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$x = \\sin t$, $y = \\cos t$. $\\dfrac{d^2y}{dx^2} =$",
+     "choices": [
+      "$-\\tan t$",
+      "$-\\sec^3 t$",
+      "$-\\sec^2 t$",
+      "$\\sec^3 t$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{dy}{dx} = -\\tan t$, then $\\dfrac{-\\sec^2 t}{\\cos t}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = 5t^2$ and $\\dfrac{dx}{dt} = 2$. Then $\\dfrac{d^2y}{dx^2} =$",
+     "choices": [
+      "$5t$",
+      "$\\dfrac{5t^2}{2}$",
+      "$20t$",
+      "$10t$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{10t}{2}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$x = t^2 + 3$, $y = 2t^3 - 6t$ for $t > 0$. The curve is concave up for",
+     "choices": [
+      "no values of $t$",
+      "$0 < t < 1$ only",
+      "$t > 1$ only",
+      "all $t > 0$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{dy}{dx} = 3t - \\dfrac{3}{t}$. $\\dfrac{3 + 3/t^2}{2t} > 0$ for all $t > 0$."
+    }
+   ],
+   "frqs": [],
+   "focus": "**BC only**\n:::key Second derivative\n$$\\dfrac{d^2y}{dx^2} = \\dfrac{\\dfrac{d}{dt}\\left[\\dfrac{dy}{dx}\\right]}{\\dfrac{dx}{dt}}$$\n:::\n**Three steps:** find $\\dfrac{dy}{dx}$; differentiate it with respect to $t$; divide by $\\dfrac{dx}{dt}$ **again**.\n\n:::example\n$x = t^2 + 1$, $y = t^3 + t$. Find $\\dfrac{d^2y}{dx^2}$ at $t = 1$.\n:::solution\n$\\dfrac{dy}{dx} = \\dfrac{3t^2 + 1}{2t} = \\dfrac{3t}{2} + \\dfrac{1}{2t}$.\n\n$\\dfrac{d}{dt}$ of that: $\\dfrac{3}{2} - \\dfrac{1}{2t^2}$, which is $1$ at $t = 1$. Divide by $\\dfrac{dx}{dt} = 2$: $\\;\\dfrac{1}{2} > 0$, so concave up.\n:::\n:::\n:::warning\n$\\dfrac{d^2y}{dx^2} \\ne \\dfrac{y''(t)}{x''(t)}$. And do not forget the **second** division by $\\dfrac{dx}{dt}$.\n:::"
+  },
+  {
+   "lesson": "9.3 Finding Arc Lengths of Curves Given by Parametric Equations",
+   "objectives": "BC only: length of a parametric curve.",
+   "bc": true,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The length of $x = t^2$, $y = \\ln t$ from $t = 1$ to $t = 4$ is",
+     "choices": [
+      "$\\displaystyle\\int_1^4 \\sqrt{4t^2 + \\dfrac{1}{t^2}}\\,dt$",
+      "$\\displaystyle\\int_1^4 \\sqrt{t^4 + (\\ln t)^2}\\,dt$",
+      "$\\displaystyle\\int_1^4 \\sqrt{2t + \\dfrac{1}{t}}\\,dt$",
+      "$\\displaystyle\\int_1^{16} \\sqrt{4t^2 + \\dfrac{1}{t^2}}\\,dt$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Square $2t$ and $\\frac{1}{t}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The length of $x = 5\\cos t$, $y = 5\\sin t$, $0 \\le t \\le \\dfrac{\\pi}{2}$ is",
+     "choices": [
+      "$10\\pi$",
+      "$\\dfrac{25\\pi}{4}$",
+      "$5$",
+      "$\\dfrac{5\\pi}{2}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "A quarter of a circle of radius $5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The length of $x = 1 + 3t$, $y = 2 - 4t$ from $t = 0$ to $t = 6$ is",
+     "choices": [
+      "$42$",
+      "$6$",
+      "$30$",
+      "$5$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\sqrt{9 + 16} = 5$ for $6$ units."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The length of $x = t^2$, $y = \\sin t$ from $t = 0$ to $t = 3$ is",
+     "choices": [
+      "$12.000$",
+      "$9.473$",
+      "$9.001$",
+      "$9.141$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\displaystyle\\int_0^3 \\sqrt{4t^2 + \\cos^2 t}\\,dt$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The length of $x = e^t\\cos t$, $y = e^t\\sin t$, $0 \\le t \\le 1$ is",
+     "choices": [
+      "$\\sqrt{2}(e - 1)$",
+      "$2(e - 1)$",
+      "$e - 1$",
+      "$\\sqrt{2}e$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$(x')^2 + (y')^2 = 2e^{2t}$."
+    }
+   ],
+   "frqs": [],
+   "focus": "**BC only**\n:::key Arc length\n$$L = \\int_a^b \\sqrt{\\left(\\dfrac{dx}{dt}\\right)^2 + \\left(\\dfrac{dy}{dt}\\right)^2}\\,dt$$\nThe limits are **$t$-values**.\n:::\n:::example By hand\n$x = \\cos t$, $y = \\sin t$, $0 \\le t \\le 2\\pi$: $\\;L = \\displaystyle\\int_0^{2\\pi}\\sqrt{\\sin^2 t + \\cos^2 t}\\,dt = 2\\pi$.\n:::\n:::example Factor before you integrate\n$x = 3t^2$, $y = 2t^3$, $0 \\le t \\le 2$.\n:::solution\n$\\sqrt{36t^2 + 36t^4} = 6t\\sqrt{1 + t^2}$ for $t \\ge 0$.\n$$L = \\int_0^2 6t\\sqrt{1 + t^2}\\,dt = 2\\left[(1 + t^2)^{3/2}\\right]_0^2 = 2(5\\sqrt{5} - 1)$$\n:::\n:::\n:::warning\nSquare each derivative **after** you find it, with the chain rule factor: for $x = \\cos(3t)$, $(x')^2 = 9\\sin^2(3t)$.\n:::"
+  },
+  {
+   "lesson": "9.4 Defining and Differentiating Vector-Valued Functions",
+   "objectives": "BC only: differentiate component by component.",
+   "bc": true,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\mathbf{r}(t) = \\langle e^{2t}, t^3\\rangle$. $\\mathbf{r}'(0) =$",
+     "choices": [
+      "$\\langle 2, 3\\rangle$",
+      "$\\langle 2, 0\\rangle$",
+      "$\\langle 1, 0\\rangle$",
+      "$2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\langle 2e^{2t}, 3t^2\\rangle$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\mathbf{r}(t) = \\langle \\ln t, t^2\\rangle$. The slope of the path at $t = 3$ is",
+     "choices": [
+      "$18$",
+      "$\\dfrac{1}{18}$",
+      "$6$",
+      "$2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{2t}{1/t} = 2t^2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\mathbf{r}(t) = \\langle \\sin(2t), \\cos t\\rangle$. $\\mathbf{r}''\\!\\left(\\dfrac{\\pi}{2}\\right) =$",
+     "choices": [
+      "$\\langle 4, 0\\rangle$",
+      "$\\langle -4, 0\\rangle$",
+      "$\\langle 0, -1\\rangle$",
+      "$\\langle 0, 0\\rangle$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\langle -4\\sin 2t, -\\cos t\\rangle$ at $\\frac{\\pi}{2}$: $\\sin\\pi = 0$, $\\cos\\frac{\\pi}{2} = 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The magnitude of $\\langle -5, 12\\rangle$ is",
+     "choices": [
+      "$\\sqrt{119}$",
+      "$17$",
+      "$13$",
+      "$7$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\sqrt{25 + 144}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The line $y = 4x + 1$ is parallel to the path of $\\mathbf{r}(t) = \\langle t^2 + t,\\; 3t^2 + 6t\\rangle$ at $t =$",
+     "choices": [
+      "$2$",
+      "$1$",
+      "$-1$",
+      "$\\dfrac{1}{2}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{6t + 6}{2t + 1} = 4$ gives $6t + 6 = 8t + 4$."
+    }
+   ],
+   "frqs": [],
+   "focus": "**BC only**\n:::key Vector-valued function\n$$\\mathbf{r}(t) = \\langle x(t),\\, y(t)\\rangle \\qquad \\mathbf{r}'(t) = \\langle x'(t),\\, y'(t)\\rangle$$\nMagnitude: $\\|\\langle a, b\\rangle\\| = \\sqrt{a^2 + b^2}$. Slope of the path: $\\dfrac{y'(t)}{x'(t)}$.\n:::\n:::example\n$\\mathbf{r}(t) = \\langle t^2, \\cos(3t)\\rangle$. Find $\\mathbf{r}'(t)$ and $\\mathbf{r}''(t)$.\n:::solution\n$\\mathbf{r}'(t) = \\langle 2t, -3\\sin(3t)\\rangle$ and $\\mathbf{r}''(t) = \\langle 2, -9\\cos(3t)\\rangle$.\n:::\n:::\n:::example At rest\n$\\mathbf{r}(t) = \\langle t^3 - 6t^2,\\; t^2 - 8t\\rangle$. The particle is at rest when **both** components of $\\mathbf{r}'$ are $0$: $3t(t - 4) = 0$ and $2(t - 4) = 0$. Only $t = 4$ works in both.\n:::\n:::warning\nThe answer is a **vector**. Write $\\langle\\;,\\;\\rangle$, not a sum.\n:::"
+  },
+  {
+   "lesson": "9.5 Integrating Vector-Valued Functions",
+   "objectives": "BC only: recover position from velocity.",
+   "bc": true,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_0^1 \\langle 6t^2, 4\\rangle\\,dt =$",
+     "choices": [
+      "$\\langle 6, 4\\rangle$",
+      "$\\langle 12, 0\\rangle$",
+      "$\\langle 2, 4\\rangle$",
+      "$6$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$[2t^3]_0^1$ and $[4t]_0^1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\mathbf{v}(t) = \\langle 2t, \\cos t\\rangle$ and $\\mathbf{r}(0) = \\langle 1, 3\\rangle$. $\\mathbf{r}(t) =$",
+     "choices": [
+      "$\\langle t^2 + 3, \\sin t + 1\\rangle$",
+      "$\\langle t^2 + 1, \\sin t + 3\\rangle$",
+      "$\\langle t^2 + 1, -\\sin t + 3\\rangle$",
+      "$\\langle t^2, \\sin t\\rangle$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Match each constant to its own component."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$\\dfrac{dy}{dt} = \\cos(t^2)$ and $y(0) = 4$. $y(2) \\approx$",
+     "choices": [
+      "$4.461$",
+      "$4.909$",
+      "$0.461$",
+      "$3.346$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$4 + \\displaystyle\\int_0^2 \\cos(t^2)\\,dt$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\mathbf{r}'(t) = \\langle 3t^2, 2\\rangle$ and $\\mathbf{r}(1) = \\langle 5, 0\\rangle$. $\\mathbf{r}(3) =$",
+     "choices": [
+      "$\\langle 26, 4\\rangle$",
+      "$\\langle 27, 6\\rangle$",
+      "$\\langle 32, 6\\rangle$",
+      "$\\langle 31, 4\\rangle$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$5 + 26$ and $0 + 4$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\mathbf{r}''(t) = \\langle 2, 6t\\rangle$, $\\mathbf{r}'(0) = \\langle 1, 0\\rangle$, $\\mathbf{r}(0) = \\langle 0, 4\\rangle$. $\\mathbf{r}(2) =$",
+     "choices": [
+      "$\\langle 5, 12\\rangle$",
+      "$\\langle 4, 8\\rangle$",
+      "$\\langle 6, 12\\rangle$",
+      "$\\langle 6, 8\\rangle$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\mathbf{r}(t) = \\langle t^2 + t, t^3 + 4\\rangle$."
+    }
+   ],
+   "frqs": [],
+   "focus": "**BC only**\n:::key Integrate each component\n$$\\int \\mathbf{r}(t)\\,dt = \\left\\langle \\int x(t)\\,dt,\\; \\int y(t)\\,dt\\right\\rangle$$\nEach component has its **own** constant: $C_1$ and $C_2$.\n:::\n:::example With an initial condition\n$\\mathbf{r}'(t) = \\langle 4e^{2t}, 2e^t\\rangle$ and $\\mathbf{r}(0) = \\langle 2, 0\\rangle$.\n:::solution\n$\\mathbf{r}(t) = \\langle 2e^{2t} + C_1,\\; 2e^t + C_2\\rangle$. $2 + C_1 = 2$ and $2 + C_2 = 0$. So $\\mathbf{r}(t) = \\langle 2e^{2t},\\; 2e^t - 2\\rangle$.\n:::\n:::\n:::example One coordinate (calculator)\n$x'(t) = \\dfrac{\\sqrt{t + 3}}{e^t}$ and $x(1) = 2$. Then $x(5) = 2 + \\displaystyle\\int_1^5 \\dfrac{\\sqrt{t + 3}}{e^t}\\,dt \\approx 2.799$.\n:::\n:::warning\nStart value plus change, **one coordinate at a time**. Do not integrate the speed when you want a position.\n:::"
+  },
+  {
+   "lesson": "9.6 Solving Motion Problems Using Parametric and Vector-Valued Functions",
+   "objectives": "BC only: motion in the plane.",
+   "bc": true,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\mathbf{v}(2) = \\langle -3, 4\\rangle$. At $t = 2$ the particle's speed is",
+     "choices": [
+      "$7$",
+      "$\\langle 3, 4\\rangle$",
+      "$1$",
+      "$5$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\sqrt{9 + 16}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$x'(t) = t - 4$, $y'(t) = 3 - t$. For which $t > 0$ is the particle moving left **and** up?",
+     "choices": [
+      "$0 < t < 4$",
+      "$t > 4$",
+      "$0 < t < 3$",
+      "$3 < t < 4$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$t < 4$ and $t < 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$x'(t) = \\sqrt{t}$, $y'(t) = \\cos t$. The total distance traveled on $[0, 4]$ is",
+     "choices": [
+      "$4.577$",
+      "$6.198$",
+      "$5.387$",
+      "$5.333$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\displaystyle\\int_0^4 \\sqrt{t + \\cos^2 t}\\,dt$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\mathbf{r}(t) = \\langle 3\\cos t, 3\\sin t\\rangle$. The speed is",
+     "choices": [
+      "constant, equal to $3$",
+      "constant, equal to $9$",
+      "$0$",
+      "changing, with greatest value $3$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\sqrt{9\\sin^2 t + 9\\cos^2 t}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$x(t) = t^2 - 6t$ and $\\dfrac{dy}{dt} = t - 3$. At $t = 3$ the particle is",
+     "choices": [
+      "on a vertical tangent",
+      "moving left",
+      "moving up",
+      "at rest"
+     ],
+     "correctIndex": 3,
+     "explanation": "$x'(3) = 0$ and $y'(3) = 0$."
+    }
+   ],
+   "frqs": [],
+   "focus": "**BC only**\n:::key Motion in the plane\n| Quantity | Formula |\n|---|---|\n| Position | $\\langle x(t), y(t)\\rangle$ |\n| Velocity | $\\langle x'(t), y'(t)\\rangle$ |\n| Acceleration | $\\langle x''(t), y''(t)\\rangle$ |\n| **Speed** | $\\sqrt{[x'(t)]^2 + [y'(t)]^2}$ |\n| **Total distance** | $\\int_a^b \\sqrt{[x'(t)]^2 + [y'(t)]^2}\\,dt$ |\n:::\n**Direction:** $x' > 0$ right, $x' < 0$ left, $y' > 0$ up, $y' < 0$ down.\n\n:::example A full calculator question\n$\\mathbf{v}(t) = \\langle 2t + 1, 5\\rangle$ and the particle is at $(1, 2)$ at $t = 0$. Find its position at $t = 3$ and the distance traveled on $[0, 3]$.\n:::solution\n$x(3) = 1 + \\displaystyle\\int_0^3 (2t + 1)\\,dt = 13$ and $y(3) = 2 + 15 = 17$. Position $(13, 17)$.\n\nDistance: $\\displaystyle\\int_0^3 \\sqrt{(2t + 1)^2 + 25}\\,dt \\approx 19.65$.\n:::\n:::\n:::warning\n**Distance traveled** (along the path) is not the same as **distance between two points** (straight line). And speed is a number, velocity is a vector.\n:::"
+  },
+  {
+   "lesson": "9.7 Defining Polar Coordinates and Differentiating in Polar Form",
+   "objectives": "BC only: slopes of polar curves.",
+   "bc": true,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The rectangular form of $r = 6\\cos\\theta$ is",
+     "choices": [
+      "$(x - 3)^2 + y^2 = 9$",
+      "$x^2 + (y - 3)^2 = 9$",
+      "$x^2 + y^2 = 36$",
+      "$x = 6$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$r^2 = 6r\\cos\\theta$ gives $x^2 + y^2 = 6x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The slope of $r = \\theta$ at $\\theta = \\dfrac{\\pi}{2}$ is",
+     "choices": [
+      "$\\dfrac{2}{\\pi}$",
+      "$1$",
+      "$-\\dfrac{\\pi}{2}$",
+      "$-\\dfrac{2}{\\pi}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{1(1) + \\frac{\\pi}{2}(0)}{1(0) - \\frac{\\pi}{2}(1)}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $r = 2 + \\cos\\theta$, at $\\theta = \\dfrac{\\pi}{2}$ the curve is",
+     "choices": [
+      "at its closest point to the origin",
+      "getting farther, because $\\frac{dr}{d\\theta} > 0$",
+      "getting closer to the origin, because $r > 0$ and $\\frac{dr}{d\\theta} < 0$",
+      "getting farther from the origin, because $r > 0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\frac{dr}{d\\theta} = -\\sin\\theta = -1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "For $r = 3 + 2\\sin(2\\theta)$, what is $\\dfrac{dx}{d\\theta}$ at $\\theta = 1$?",
+     "choices": [
+      "$1.203$",
+      "$-4.954$",
+      "$-1.665$",
+      "$2.604$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$x = (3 + 2\\sin 2\\theta)\\cos\\theta$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $r = 4\\cos\\theta$, the slope at $\\theta = \\dfrac{\\pi}{6}$ is",
+     "choices": [
+      "$-\\dfrac{\\sqrt{3}}{3}$",
+      "$-\\sqrt{3}$",
+      "$-2$",
+      "$\\dfrac{\\sqrt{3}}{3}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$x = 4\\cos^2\\theta$, $y = 2\\sin 2\\theta$. $\\dfrac{4\\cos 2\\theta}{-4\\sin 2\\theta} = -\\cot\\frac{\\pi}{3}$."
+    }
+   ],
+   "frqs": [],
+   "focus": "**BC only**\n:::key Polar and rectangular\n$$x = r\\cos\\theta \\qquad y = r\\sin\\theta \\qquad r^2 = x^2 + y^2 \\qquad \\tan\\theta = \\dfrac{y}{x}$$\n:::\n:::key Slope of $r = f(\\theta)$\nWrite $x = f(\\theta)\\cos\\theta$ and $y = f(\\theta)\\sin\\theta$, then\n$$\\dfrac{dy}{dx} = \\dfrac{dy/d\\theta}{dx/d\\theta} = \\dfrac{r'\\sin\\theta + r\\cos\\theta}{r'\\cos\\theta - r\\sin\\theta}$$\n:::\n| Derivative | What it tells you |\n|---|---|\n| $\\frac{dr}{d\\theta}$ | how the distance from the origin changes |\n| $\\frac{dx}{d\\theta}$ | moving right or left |\n| $\\frac{dy}{d\\theta}$ | moving up or down |\n| $\\frac{dy}{dx}$ | slope of the tangent line |\n\n![Limaçon](/course-img/ap-calc/limacon.svg)\n\n:::example Tangent line\n$r = 1 + 2\\sin\\theta$ at $\\theta = 0$.\n:::solution\n$r = 1$, $r' = 2\\cos 0 = 2$. Point $(1, 0)$. $\\dfrac{dy}{dx} = \\dfrac{2(0) + 1(1)}{2(1) - 1(0)} = \\dfrac{1}{2}$. Line: $y = \\dfrac{1}{2}(x - 1)$.\n:::\n:::\n:::example Closer or farther?\nAt some $\\theta$, $r = 3$ and $\\dfrac{dr}{d\\theta} = -2$. Since $r > 0$ and $r$ is decreasing, the curve is getting **closer** to the origin.\n:::\n:::warning\n$\\dfrac{dr}{d\\theta}$ is **not** the slope of the tangent line. When $r < 0$, reverse the closer/farther rule.\n:::"
+  },
+  {
+   "lesson": "9.8 Find the Area of a Polar Region or the Area Bounded by a Single Polar Curve",
+   "objectives": "BC only: polar area.",
+   "bc": true,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The area enclosed by $r = 5\\sin\\theta$ is",
+     "choices": [
+      "$25\\pi$",
+      "$\\dfrac{25\\pi}{4}$",
+      "$5\\pi$",
+      "$\\dfrac{25\\pi}{2}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "A circle with radius $\\frac{5}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The area inside $r = 2 + 2\\cos\\theta$ is",
+     "choices": [
+      "$6\\pi$",
+      "$12\\pi$",
+      "$4\\pi$",
+      "$3\\pi$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\frac{1}{2}\\displaystyle\\int_0^{2\\pi} (4 + 8\\cos\\theta + 4\\cos^2\\theta)\\,d\\theta$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which gives the area of one petal of $r = 4\\sin(2\\theta)$?",
+     "choices": [
+      "$\\dfrac{1}{2}\\displaystyle\\int_0^{\\pi/4} 16\\sin^2(2\\theta)\\,d\\theta$",
+      "$\\displaystyle\\int_0^{\\pi/2} 4\\sin(2\\theta)\\,d\\theta$",
+      "$\\dfrac{1}{2}\\displaystyle\\int_0^{\\pi} 16\\sin^2(2\\theta)\\,d\\theta$",
+      "$\\dfrac{1}{2}\\displaystyle\\int_0^{\\pi/2} 16\\sin^2(2\\theta)\\,d\\theta$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$r = 0$ at $\\theta = 0$ and $\\frac{\\pi}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The area of the region bounded by $r = \\theta + \\sin\\theta$ and the rays $\\theta = 0$ and $\\theta = 2$ is",
+     "choices": [
+      "$2.725$",
+      "$7.339$",
+      "$3.670$",
+      "$3.416$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\frac{1}{2}\\displaystyle\\int_0^2 (\\theta + \\sin\\theta)^2\\,d\\theta$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The area **between** the two loops of $r = 1 + 2\\cos\\theta$ is about",
+     "choices": [
+      "$9.425$",
+      "$8.338$",
+      "$8.881$",
+      "$0.544$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Outer loop $\\approx 8.881$, inner $\\approx 0.544$. Subtract."
+    }
+   ],
+   "frqs": [],
+   "focus": "**BC only**\n:::key Polar area\n$$A = \\dfrac{1}{2}\\int_\\alpha^\\beta r^2\\,d\\theta$$\nIt comes from thin sectors, each with area $\\dfrac{1}{2}r^2\\,\\Delta\\theta$.\n:::\n**Finding the limits:** solve $r = 0$ to find where a loop or petal starts and ends. Sketch it.\n\n:::example One petal\nOne petal of $r = 3\\cos(3\\theta)$.\n:::solution\n$r = 0$ at $\\theta = \\pm\\dfrac{\\pi}{6}$.\n$$A = \\dfrac{1}{2}\\int_{-\\pi/6}^{\\pi/6} 9\\cos^2(3\\theta)\\,d\\theta = \\dfrac{3\\pi}{4}$$\nusing $\\cos^2 u = \\dfrac{1 + \\cos 2u}{2}$.\n:::\n:::\n:::example Inner loop\n$r = 1 + 2\\cos\\theta$: $r = 0$ at $\\theta = \\dfrac{2\\pi}{3}$ and $\\dfrac{4\\pi}{3}$. The inner loop is traced between them:\n$$A = \\dfrac{1}{2}\\int_{2\\pi/3}^{4\\pi/3} (1 + 2\\cos\\theta)^2\\,d\\theta = \\pi - \\dfrac{3\\sqrt{3}}{2} \\approx 0.544$$\n:::\n:::warning\n- $r = 5\\sin\\theta$ is a full circle for $0 \\le \\theta \\le \\pi$. Using $2\\pi$ doubles the area.\n- Do not forget the $\\dfrac{1}{2}$, and square **all** of $r$.\n:::\n:::tip Identities\n$\\sin^2\\theta = \\dfrac{1 - \\cos 2\\theta}{2}$, $\\quad\\cos^2\\theta = \\dfrac{1 + \\cos 2\\theta}{2}$.\n:::"
+  },
+  {
+   "lesson": "9.9 Finding the Area of the Region Bounded by Two Polar Curves",
+   "objectives": "BC only: area between polar curves.",
+   "bc": true,
+   "questions": [
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The curves $r = 2$ and $r = 4\\cos\\theta$ meet at $\\theta =$",
+     "choices": [
+      "$0$",
+      "$\\pm\\dfrac{\\pi}{6}$",
+      "$\\pm\\dfrac{\\pi}{3}$",
+      "$\\pm\\dfrac{\\pi}{4}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\cos\\theta = \\frac{1}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which gives the area inside $r = 4\\cos\\theta$ and outside $r = 2$?",
+     "choices": [
+      "$\\dfrac{1}{2}\\displaystyle\\int_{-\\pi/3}^{\\pi/3} (4\\cos\\theta - 2)^2\\,d\\theta$",
+      "$\\dfrac{1}{2}\\displaystyle\\int_{-\\pi/3}^{\\pi/3} (16\\cos^2\\theta - 4)\\,d\\theta$",
+      "$\\dfrac{1}{2}\\displaystyle\\int_{-\\pi/2}^{\\pi/2} (16\\cos^2\\theta - 4)\\,d\\theta$",
+      "$\\dfrac{1}{2}\\displaystyle\\int_{-\\pi/3}^{\\pi/3} (4 - 16\\cos^2\\theta)\\,d\\theta$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Outer squared minus inner squared."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The area inside $r = 3$ and outside $r = 3 - 3\\cos\\theta$, for $-\\dfrac{\\pi}{2} \\le \\theta \\le \\dfrac{\\pi}{2}$, is",
+     "choices": [
+      "$18 - \\dfrac{9\\pi}{4}$",
+      "$9$",
+      "$\\dfrac{9\\pi}{4}$",
+      "$18 + \\dfrac{9\\pi}{4}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\frac{1}{2}\\displaystyle\\int (18\\cos\\theta - 9\\cos^2\\theta)\\,d\\theta$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The area common to $r = \\sin\\theta$ and $r = \\cos\\theta$ is",
+     "choices": [
+      "$\\dfrac{\\pi}{8}$",
+      "$\\dfrac{1}{4}$",
+      "$\\dfrac{\\pi}{4} - \\dfrac{1}{2}$",
+      "$\\dfrac{\\pi}{8} - \\dfrac{1}{4}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$2 \\cdot \\frac{1}{2}\\displaystyle\\int_0^{\\pi/4}\\sin^2\\theta\\,d\\theta$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The area inside $r = 2 + \\sin(2\\theta)$ and outside $r = 2$ in the first quadrant is",
+     "choices": [
+      "$4.785$",
+      "$0.393$",
+      "$2.393$",
+      "$5.534$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\frac{1}{2}\\displaystyle\\int_0^{\\pi/2}\\left[(2 + \\sin 2\\theta)^2 - 4\\right]d\\theta$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Motion in the plane",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "For $0 \\le t \\le 4$, a particle moves in the $xy$-plane so that its position at time $t$ is $(x(t), y(t))$, where $\\dfrac{dx}{dt} = \\sqrt{1 + t^3}$ and $\\dfrac{dy}{dt} = 3\\cos(0.8t)$. At time $t = 1$ the particle is at the point $(2, 5)$.\n\n**Part A** Find the slope of the line tangent to the path of the particle at time $t = 1$.\n\n**Part B** Find the speed of the particle at time $t = 1$ and the acceleration vector of the particle at time $t = 1$. Show the setup for your calculations.\n\n**Part C** Find the $y$-coordinate of the position of the particle at time $t = 3$. Show the setup for your calculations.\n\n**Part D** Find the total distance traveled by the particle over $0 \\le t \\le 4$. At what time $t$, $0 < t < 4$, is the particle farthest up? Justify your answer.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Slope 1.478 from dy/dt divided by dx/dt at t = 1"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Speed setup with the square root of the sum of squares"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Speed 2.524"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Acceleration vector (1.061, -1.722)"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Setup 5 + integral from 1 to 3 of 3cos(0.8t) dt"
+      },
+      {
+       "points": 1,
+       "criterion": "C: y(3) = 4.843"
+      },
+      {
+       "points": 1,
+       "criterion": "D: Total distance 16.905, with the integral of speed from 0 to 4 as setup"
+      },
+      {
+       "points": 1,
+       "criterion": "D: dy/dt = 0 at t = 1.963 (first critical point in the interval)"
+      },
+      {
+       "points": 1,
+       "criterion": "D: Justifies t = 1.963 with a sign change of dy/dt from positive to negative (the only one in the interval), or by comparing y-values at 0, 1.963 and 4"
+      }
+     ],
+     "solution": "**A** $\\dfrac{dy}{dx} = \\dfrac{3\\cos 0.8}{\\sqrt{2}} \\approx 1.478$.\n\n**B** Speed: $\\sqrt{(\\sqrt{2})^2 + (3\\cos 0.8)^2} \\approx 2.524$. Acceleration: $\\langle x''(1), y''(1)\\rangle \\approx \\langle 1.061, -1.722\\rangle$.\n\n**C** $y(3) = 5 + \\displaystyle\\int_1^3 3\\cos(0.8t)\\,dt \\approx 4.843$.\n\n**D** Distance: $\\displaystyle\\int_0^4 \\sqrt{(1 + t^3) + 9\\cos^2(0.8t)}\\,dt \\approx 16.905$. $\\dfrac{dy}{dt} = 0$ at $0.8t = \\dfrac{\\pi}{2}$, $t \\approx 1.963$. This is the only zero in $(0, 4)$, and $\\dfrac{dy}{dt}$ changes from positive to negative there. So the particle is farthest up at $t \\approx 1.963$."
+    }
+   ],
+   "focus": "**BC only**\n:::key Between two curves (outer minus inner)\n$$A = \\dfrac{1}{2}\\int_\\alpha^\\beta \\left(r_{\\text{outer}}^2 - r_{\\text{inner}}^2\\right)d\\theta$$\n:::\n**Two kinds of question**\n- **Inside one and outside the other:** outer minus inner, between intersections.\n- **Common to both:** at each angle, use the curve that is **closer** to the origin. Usually this needs a sum of integrals.\n\n![Two polar curves](/course-img/ap-calc/polar2.svg)\n\n:::example Inside one, outside the other\nInside $r = 3\\sin\\theta$ and outside $r = 1 + \\sin\\theta$.\n:::solution\n$3\\sin\\theta = 1 + \\sin\\theta \\Rightarrow \\sin\\theta = \\dfrac{1}{2}$: $\\theta = \\dfrac{\\pi}{6}, \\dfrac{5\\pi}{6}$.\n$$A = \\dfrac{1}{2}\\int_{\\pi/6}^{5\\pi/6}\\left[9\\sin^2\\theta - (1 + \\sin\\theta)^2\\right]d\\theta = \\pi$$\n:::\n:::\n:::example Common to both\nInside both of the same curves.\n:::solution\nFrom $0$ to $\\dfrac{\\pi}{6}$, $3\\sin\\theta$ is closer. From $\\dfrac{\\pi}{6}$ to $\\dfrac{\\pi}{2}$, $1 + \\sin\\theta$ is closer. Double by symmetry:\n$$A = 2\\left[\\dfrac{1}{2}\\int_0^{\\pi/6} 9\\sin^2\\theta\\,d\\theta + \\dfrac{1}{2}\\int_{\\pi/6}^{\\pi/2}(1 + \\sin\\theta)^2\\,d\\theta\\right] = \\dfrac{5\\pi}{4}$$\n:::\n:::\n:::warning\n$r_1^2 - r_2^2 \\ne (r_1 - r_2)^2$. Also check the origin: curves can meet there at **different** angles.\n:::"
+  }
+ ]
+}

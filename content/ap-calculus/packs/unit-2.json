@@ -1,0 +1,791 @@
+{
+ "name": "Unit 2: Differentiation: Definition and Fundamental Properties",
+ "topics": [
+  {
+   "lesson": "2.1 Defining Average and Instantaneous Rates of Change at a Point",
+   "objectives": "Find average rates of change and express an instantaneous rate as a limit.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What is the average rate of change of $f(x) = x^3$ on $[1, 3]$?",
+     "choices": [
+      "$26$",
+      "$12$",
+      "$27$",
+      "$13$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{27 - 1}{2} = 13$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which limit gives the instantaneous rate of change of $f(x) = \\sqrt{x}$ at $x = 9$?",
+     "choices": [
+      "$\\displaystyle\\lim_{h \\to 9} \\dfrac{\\sqrt{9 + h} - 3}{h}$",
+      "$\\dfrac{\\sqrt{9} - 0}{9 - 0}$",
+      "$\\displaystyle\\lim_{h \\to 0} \\dfrac{\\sqrt{9 + h} - 3}{h}$",
+      "$\\displaystyle\\lim_{h \\to 0} \\dfrac{\\sqrt{9 + h}}{h}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Use $\\dfrac{f(a + h) - f(a)}{h}$ with $a = 9$ and $f(9) = 3$, as $h \\to 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A tank holds $W(t) = 50 + 12\\sin(0.4t)$ gallons at time $t$ hours. What is the average rate of change of $W$ on $[0, 5]$, in gallons per hour?",
+     "choices": [
+      "$4.800$",
+      "$2.182$",
+      "$-1.997$",
+      "$10.912$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{W(5) - W(0)}{5} = \\dfrac{12\\sin 2}{5} \\approx 2.182$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{x \\to 2} \\dfrac{f(x) - f(2)}{x - 2} = 7$ and $f(2) = 3$. Which statement must be true?",
+     "choices": [
+      "The line tangent to the graph of $f$ at $x = 2$ is $y = 7x - 11$.",
+      "$f(7) = 2$",
+      "The line tangent to the graph of $f$ at $x = 2$ is $y = 3x + 1$.",
+      "The average rate of change of $f$ on $[0, 2]$ is $7$."
+     ],
+     "correctIndex": 0,
+     "explanation": "The limit is $f'(2) = 7$. Through $(2, 3)$: $y = 3 + 7(x - 2) = 7x - 11$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The average rate of change of $f(x) = x^2 - kx$ on $[2, 6]$ equals $3$. What is $k$?",
+     "choices": [
+      "$3$",
+      "$11$",
+      "$-5$",
+      "$5$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{(36 - 6k) - (4 - 2k)}{4} = 8 - k = 3$, so $k = 5$."
+    }
+   ],
+   "frqs": [],
+   "focus": "## Average rate: slope of the secant line\n:::key Average rate of change on $[a, b]$\n$$\\dfrac{f(b) - f(a)}{b - a}$$\n:::\nIts unit is (unit of output) per (unit of input).\n\n## Instantaneous rate: slope of the tangent line\nShrink the interval to a point. These two limits mean the same thing:\n$$f'(a) = \\lim_{x \\to a} \\dfrac{f(x) - f(a)}{x - a} = \\lim_{h \\to 0} \\dfrac{f(a + h) - f(a)}{h}$$\n\n:::example Average, then instantaneous\nFor $f(x) = x^2 + 3x$, find the average rate of change on $[1, 4]$ and the instantaneous rate at $x = 1$.\n:::solution\nAverage: $\\dfrac{f(4) - f(1)}{4 - 1} = \\dfrac{28 - 4}{3} = 8$.\n\nInstantaneous: $\\displaystyle\\lim_{x \\to 1} \\dfrac{x^2 + 3x - 4}{x - 1} = \\lim_{x \\to 1} \\dfrac{(x-1)(x+4)}{x - 1} = 5$.\n:::\n:::\n\n:::tip\n\"On the interval\" means average. \"At the instant\", \"at time $t = 3$\" or \"at $x = 3$\" means instantaneous.\n:::"
+  },
+  {
+   "lesson": "2.2 Defining the Derivative of a Function and Using Derivative Notation",
+   "objectives": "Use the limit definition and read derivative notation.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which expression is $f'(x)$ for $f(x) = x^2 + 1$?",
+     "choices": [
+      "$\\displaystyle\\lim_{h \\to 0} \\dfrac{(x + h)^2 - x^2}{h}$",
+      "$\\displaystyle\\lim_{h \\to 0} \\dfrac{(x + h)^2 + 1}{h}$",
+      "$\\dfrac{(x + h)^2 - x^2}{h}$",
+      "$\\displaystyle\\lim_{x \\to 0} \\dfrac{(x + h)^2 - x^2}{h}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f(x+h) - f(x) = (x+h)^2 + 1 - x^2 - 1$. The $1$s cancel and $h \\to 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{h \\to 0} \\dfrac{\\sin\\left(\\frac{\\pi}{3} + h\\right) - \\frac{\\sqrt{3}}{2}}{h} =$",
+     "choices": [
+      "$-\\dfrac{1}{2}$",
+      "$\\dfrac{\\sqrt{3}}{2}$",
+      "$0$",
+      "$\\dfrac{1}{2}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "This is the derivative of $\\sin x$ at $\\frac{\\pi}{3}$: $\\cos\\frac{\\pi}{3} = \\frac{1}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{x \\to 4} \\dfrac{x^3 - 64}{x - 4} =$",
+     "choices": [
+      "$64$",
+      "$0$",
+      "$48$",
+      "$12$"
+     ],
+     "correctIndex": 2,
+     "explanation": "This is $f'(4)$ for $f(x) = x^3$: $3(16) = 48$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(1) = 4$ and $f'(1) = -2$. Which is an equation of the line **normal** to the graph of $f$ at $x = 1$?",
+     "choices": [
+      "$y - 4 = 2(x - 1)$",
+      "$y - 4 = \\dfrac{1}{2}(x - 1)$",
+      "$y - 4 = -2(x - 1)$",
+      "$y - 1 = \\dfrac{1}{2}(x - 4)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The normal slope is the negative reciprocal of $-2$, which is $\\frac{1}{2}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{h \\to 0} \\dfrac{f(3 + 2h) - f(3)}{h} = 10$. What is $f'(3)$?",
+     "choices": [
+      "$5$",
+      "$20$",
+      "$10$",
+      "$\\dfrac{1}{5}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Let $k = 2h$. The limit is $2\\displaystyle\\lim_{k \\to 0} \\dfrac{f(3 + k) - f(3)}{k} = 2f'(3)$, so $f'(3) = 5$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Definition of the derivative\n$$f'(x) = \\lim_{h \\to 0} \\dfrac{f(x + h) - f(x)}{h}$$\n:::\n**Notation.** $f'(x)$, $y'$, $\\dfrac{dy}{dx}$ and $\\dfrac{d}{dx}[f(x)]$ all mean the derivative. $\\left.\\dfrac{dy}{dx}\\right|_{x=2}$ means its value at $x = 2$.\n\n:::example From the definition\nFind $f'(x)$ for $f(x) = 2x^2 - 5x$.\n:::solution\n$$f'(x) = \\lim_{h \\to 0} \\dfrac{2(x+h)^2 - 5(x+h) - 2x^2 + 5x}{h} = \\lim_{h \\to 0} \\dfrac{4xh + 2h^2 - 5h}{h} = 4x - 5$$\n:::\n:::\n\n## Reading a limit backwards\nThe exam often shows a limit that **is** a derivative. Find $f$ and $a$, then use the rules.\n\n:::example Recognize it\nFind $\\displaystyle\\lim_{h \\to 0} \\dfrac{(2 + h)^5 - 32}{h}$.\n:::solution\nThis is $f'(2)$ for $f(x) = x^5$. So it equals $5(2)^4 = 80$.\n:::\n:::\n\n:::key Tangent and normal lines\nTangent at $x = a$: $y - f(a) = f'(a)(x - a)$. The normal line has slope $-\\dfrac{1}{f'(a)}$.\n:::"
+  },
+  {
+   "lesson": "2.3 Estimating Derivatives of a Function at a Point",
+   "objectives": "Estimate a derivative from a table, a graph or a calculator.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Values of $f$ are shown.\n| $x$ | $1$ | $2$ | $4$ | $7$ |\n|---|---|---|---|---|\n| $f(x)$ | $5$ | $9$ | $17$ | $20$ |\n\nWhich is the best estimate of $f'(3)$?",
+     "choices": [
+      "$8$",
+      "$4$",
+      "$2.5$",
+      "$13$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{17 - 9}{4 - 2} = 4$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "For $f(x) = e^{\\sin x}$, what is $f'(1)$?",
+     "choices": [
+      "$1.253$",
+      "$0.540$",
+      "$2.320$",
+      "$1.957$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The calculator's derivative at $x = 1$ gives $1.253$. $2.320$ is $f(1)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$R(t)$ is the rate, in liters per hour, at which water leaves a tank. $R(2) = 14$ and $R(6) = 8$. What is the best estimate of $R'(4)$, with units?",
+     "choices": [
+      "$1.5$ liters per hour per hour",
+      "$-1.5$ liters per hour",
+      "$-6$ liters per hour",
+      "$-1.5$ liters per hour per hour"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{8 - 14}{6 - 2} = -1.5$. The derivative of a rate in L/hr has units L/hr per hour."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The line tangent to the graph of $f$ at $x = 2$ passes through $(2, 5)$ and $(6, 3)$. What is $f'(2)$?",
+     "choices": [
+      "$5$",
+      "$\\dfrac{1}{2}$",
+      "$-\\dfrac{1}{2}$",
+      "$-2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(2)$ is the slope of the tangent: $\\dfrac{3 - 5}{6 - 2} = -\\dfrac{1}{2}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f$ is differentiable and its graph is concave up. $f(2) = 3$, $f(2.1) = 3.5$, $f(1.9) = 2.7$. Which must be true?",
+     "choices": [
+      "$f'(2) > 5$",
+      "$3 < f'(2) < 5$",
+      "$f'(2) = 4$",
+      "$f'(2) < 3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Concave up means slopes increase. The secant slopes are $\\dfrac{0.3}{0.1} = 3$ on the left and $\\dfrac{0.5}{0.1} = 5$ on the right, and $f'(2)$ is between them."
+    }
+   ],
+   "frqs": [],
+   "focus": "## From a table\nUse the two table values **closest to, and on each side of,** the point:\n$$f'(c) \\approx \\dfrac{f(b) - f(a)}{b - a}$$\n\n:::example A table with units\n| $t$ (minutes) | $0$ | $3$ | $7$ | $12$ |\n|---|---|---|---|---|\n| $H(t)$ (°C) | $80$ | $68$ | $56$ | $46$ |\n\nEstimate $H'(5)$ and give units.\n:::solution\n$5$ is between $3$ and $7$: $H'(5) \\approx \\dfrac{56 - 68}{7 - 3} = -3$ °C per minute.\n:::\n:::\n\n## From a graph\nDraw the tangent line at the point and find its slope from two clear points **on the line**.\n\n## With a calculator\nUse the numerical derivative at the point. Write $f'(2) \\approx 1.234$, not the calculator command.\n\n:::tip\nShow the difference quotient with the numbers in it. That is where the point is earned. You do not need to simplify it.\n:::"
+  },
+  {
+   "lesson": "2.4 Connecting Differentiability and Continuity",
+   "objectives": "Decide where a function is not differentiable and explain why.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "At which value is $f(x) = |x - 4|$ continuous but not differentiable?",
+     "choices": [
+      "$x = -4$",
+      "$x = 0$",
+      "$x = 4$",
+      "Nowhere"
+     ],
+     "correctIndex": 2,
+     "explanation": "The graph has a corner at $x = 4$: slopes are $-1$ and $1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which function is **not** differentiable at $x = 0$?",
+     "choices": [
+      "$f(x) = \\cos x$",
+      "$f(x) = x^{1/3}$",
+      "$f(x) = x^{4/3}$",
+      "$f(x) = x|x|$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$x^{1/3}$ has a vertical tangent at $0$. For $x|x|$, both one-sided derivatives at $0$ are $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = \\begin{cases} x^2 + 2, & x \\le 1 \\\\ 2x + 3, & x > 1 \\end{cases}$. Which is true at $x = 1$?",
+     "choices": [
+      "$f$ is neither continuous nor differentiable.",
+      "$f$ is differentiable because both slopes are $2$.",
+      "$f$ is differentiable but not continuous.",
+      "$f$ is continuous but not differentiable."
+     ],
+     "correctIndex": 0,
+     "explanation": "The left value is $3$ and the right limit is $5$. $f$ is not continuous, so it cannot be differentiable."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f$ is differentiable at $x = 3$. Which might be **false**?",
+     "choices": [
+      "$\\displaystyle\\lim_{x \\to 3} f(x) = f(3)$",
+      "$\\displaystyle\\lim_{x \\to 3} \\dfrac{f(x) - f(3)}{x - 3}$ exists.",
+      "$f$ is continuous at $x = 3$.",
+      "$f'$ is continuous at $x = 3$."
+     ],
+     "correctIndex": 3,
+     "explanation": "Differentiable gives continuity of $f$, not of $f'$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(x) = \\begin{cases} kx^2 + m, & x \\le 1 \\\\ 6\\sqrt{x}, & x > 1 \\end{cases}$ is differentiable at $x = 1$. What is $m$?",
+     "choices": [
+      "$3$",
+      "$\\dfrac{3}{2}$",
+      "$\\dfrac{9}{2}$",
+      "$6$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Slopes: $2k = \\dfrac{6}{2\\sqrt{1}} = 3$, so $k = \\frac{3}{2}$. Values: $k + m = 6$, so $m = \\frac{9}{2}$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key The one-way link\nIf $f$ is **differentiable** at $x = a$, then $f$ is **continuous** at $x = a$. The reverse is not always true.\n:::\n## Where a derivative does not exist\n1. A discontinuity (hole, jump or asymptote)\n2. A corner, as in $|x|$ at $0$\n3. A cusp, as in $x^{2/3}$ at $0$\n4. A vertical tangent, as in $\\sqrt[3]{x}$ at $0$\n\n## Piecewise functions: two checks\n1. **Continuous?** Left limit = right limit = value.\n2. **Slopes match?** Left derivative = right derivative.\n\n:::example Find both constants\nFind $a$ and $b$ so that $f(x) = \\begin{cases} ax^2 + 1, & x < 2 \\\\ bx - 3, & x \\ge 2 \\end{cases}$ is differentiable at $x = 2$.\n:::solution\nContinuous: $4a + 1 = 2b - 3$. Slopes: $2a(2) = b$, so $b = 4a$.\n\nThen $4a + 1 = 8a - 3$, so $a = 1$ and $b = 4$.\n:::\n:::\n\n:::warning\nMatching slopes alone is not enough. If the pieces do not meet, $f$ is not continuous and so not differentiable. Check continuity **first**.\n:::"
+  },
+  {
+   "lesson": "2.5 Applying the Power Rule",
+   "objectives": "Differentiate powers, including negative and fractional exponents.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[x^{-4}\\right] =$",
+     "choices": [
+      "$-\\dfrac{1}{4}x^{-5}$",
+      "$-4x^{-3}$",
+      "$4x^{-5}$",
+      "$-4x^{-5}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Bring down $-4$ and subtract $1$: $-4 - 1 = -5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $f(x) = \\sqrt[4]{x^3}$, then $f'(16) =$",
+     "choices": [
+      "$\\dfrac{3}{4}$",
+      "$6$",
+      "$\\dfrac{3}{8}$",
+      "$\\dfrac{3}{2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = \\frac{3}{4}x^{-1/4}$ and $16^{-1/4} = \\frac{1}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Find $\\dfrac{dy}{dx}$ for $y = \\dfrac{1}{x\\sqrt{x}}$.",
+     "choices": [
+      "$\\dfrac{2}{3x^{1/2}}$",
+      "$-\\dfrac{3}{2x^{5/2}}$",
+      "$-\\dfrac{1}{2x^{3/2}}$",
+      "$-\\dfrac{3}{2x^{1/2}}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$y = x^{-3/2}$, so $y' = -\\frac{3}{2}x^{-5/2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "At which $x$ is the line tangent to $y = x^3$ parallel to $y = 12x - 1$?",
+     "choices": [
+      "$x = 2$ and $x = -2$",
+      "$x = 2$ only",
+      "$x = 4$",
+      "$x = \\sqrt[3]{12}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$3x^2 = 12$ gives $x = \\pm 2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The line tangent to $y = \\dfrac{1}{x}$ at $x = a$, $a > 0$, crosses the $x$-axis at $x = 10$. What is $a$?",
+     "choices": [
+      "$10$",
+      "$\\sqrt{10}$",
+      "$20$",
+      "$5$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$y = \\dfrac{1}{a} - \\dfrac{1}{a^2}(x - a)$ is $0$ when $x = 2a$. So $2a = 10$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Power rule\n$$\\dfrac{d}{dx}\\left[x^n\\right] = nx^{n-1} \\quad \\text{for any real number } n$$\n:::\n**Rewrite first.** Turn roots and fractions into powers.\n\n| Given | Rewrite | Derivative |\n|---|---|---|\n| $\\sqrt{x}$ | $x^{1/2}$ | $\\dfrac{1}{2\\sqrt{x}}$ |\n| $\\dfrac{1}{x}$ | $x^{-1}$ | $-\\dfrac{1}{x^2}$ |\n| $\\dfrac{1}{x^3}$ | $x^{-3}$ | $-\\dfrac{3}{x^4}$ |\n| $\\sqrt[3]{x^2}$ | $x^{2/3}$ | $\\dfrac{2}{3\\sqrt[3]{x}}$ |\n\n:::example Simplify, then differentiate\nFind $\\dfrac{d}{dx}\\left[\\dfrac{x^2}{\\sqrt{x}}\\right]$.\n:::solution\n$\\dfrac{x^2}{x^{1/2}} = x^{3/2}$, so the derivative is $\\dfrac{3}{2}x^{1/2} = \\dfrac{3\\sqrt{x}}{2}$.\n:::\n:::\n\n:::tip\nLearn $\\dfrac{d}{dx}\\sqrt{x} = \\dfrac{1}{2\\sqrt{x}}$ and $\\dfrac{d}{dx}\\dfrac{1}{x} = -\\dfrac{1}{x^2}$ by heart. They save time in the no-calculator part.\n:::"
+  },
+  {
+   "lesson": "2.6 Derivative Rules: Constant, Sum, Difference, and Constant Multiple",
+   "objectives": "Differentiate sums and constant multiples term by term.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "If $f(x) = 3x^4 - 2x + e^2$, then $f'(x) =$",
+     "choices": [
+      "$12x^3 - 2$",
+      "$12x^3 - 2 + e^2$",
+      "$12x^3 - 2x$",
+      "$12x^3 - 2 + 2e$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$e^2$ is a constant."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f'(2) = 5$ and $g'(2) = -3$. If $h(x) = 2f(x) - 4g(x) + 7$, then $h'(2) =$",
+     "choices": [
+      "$-2$",
+      "$8$",
+      "$29$",
+      "$22$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$2(5) - 4(-3) = 22$. The $7$ disappears."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Find $f'(1)$ for $f(x) = \\dfrac{x^3 + 4x}{x^2}$.",
+     "choices": [
+      "$5$",
+      "$1$",
+      "$-3$",
+      "$\\dfrac{7}{2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f(x) = x + 4x^{-1}$, so $f'(x) = 1 - \\dfrac{4}{x^2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "At which $x$-values does $f(x) = x^3 - 6x^2 + 9x$ have horizontal tangents?",
+     "choices": [
+      "$-1$ and $-3$",
+      "$1$ and $3$",
+      "$2$ only",
+      "$0$ and $3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$3x^2 - 12x + 9 = 3(x - 1)(x - 3) = 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The line $y = 5x + k$ is tangent to the graph of $f(x) = x^2 - 3x + 7$. What is $k$?",
+     "choices": [
+      "$-9$",
+      "$-13$",
+      "$7$",
+      "$11$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$2x - 3 = 5$ gives $x = 4$ and $f(4) = 11$. Then $11 = 20 + k$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Rules\n$$\\dfrac{d}{dx}[c] = 0 \\qquad \\dfrac{d}{dx}[c\\,f(x)] = c\\,f'(x) \\qquad \\dfrac{d}{dx}[f(x) \\pm g(x)] = f'(x) \\pm g'(x)$$\n:::\n:::example Term by term\nFind $y'$ for $y = 4x^3 - \\dfrac{6}{x} + 5\\sqrt{x} - \\pi^2$.\n:::solution\n$$y' = 12x^2 + \\dfrac{6}{x^2} + \\dfrac{5}{2\\sqrt{x}}$$\n$\\pi^2$ is a constant, so its derivative is $0$.\n:::\n:::\n\n:::example Tangent line\nFind the tangent to $f(x) = 2x^3 - 4x + 1$ at $x = 1$.\n:::solution\n$f(1) = -1$. $f'(x) = 6x^2 - 4$, so $f'(1) = 2$. Tangent: $y + 1 = 2(x - 1)$.\n:::\n:::\n\n**Horizontal tangents** occur where $f'(x) = 0$.\n\n:::warning\n$\\pi^2$, $e^3$ and $\\ln 5$ are constants. $\\dfrac{d}{dx}[e^3]$ is $0$, not $3e^2$.\n:::"
+  },
+  {
+   "lesson": "2.7 Derivatives of cos x, sin x, e^x, and ln x",
+   "objectives": "Differentiate the four basic functions.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "If $f(x) = 4\\cos x - \\ln x$, then $f'(x) =$",
+     "choices": [
+      "$-4\\sin x - x$",
+      "$-4\\sin x - \\dfrac{1}{x}$",
+      "$4\\sin x - \\dfrac{1}{x}$",
+      "$-4\\sin x + \\dfrac{1}{x}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Cosine gives $-\\sin$, and $\\ln x$ gives $\\frac{1}{x}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the slope of the line tangent to $y = e^x + \\sin x$ at $x = 0$?",
+     "choices": [
+      "$2$",
+      "$0$",
+      "$1$",
+      "$e$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$y' = e^x + \\cos x$, and $1 + 1 = 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[3^x\\right] =$",
+     "choices": [
+      "$x \\cdot 3^{x-1}$",
+      "$3^x$",
+      "$\\dfrac{3^x}{\\ln 3}$",
+      "$3^x \\ln 3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "For base $a$, multiply by $\\ln a$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{h \\to 0} \\dfrac{\\ln(4 + h) - \\ln 4}{h} =$",
+     "choices": [
+      "$\\ln 4$",
+      "$4$",
+      "$\\dfrac{1}{4}$",
+      "$0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "This is the derivative of $\\ln x$ at $x = 4$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "On $[0, 2\\pi]$, at which $x$ does $f(x) = x + 2\\cos x$ have a horizontal tangent?",
+     "choices": [
+      "$\\dfrac{\\pi}{3}$ and $\\dfrac{5\\pi}{3}$",
+      "$\\dfrac{\\pi}{6}$ and $\\dfrac{5\\pi}{6}$",
+      "$\\dfrac{\\pi}{6}$ only",
+      "$\\dfrac{7\\pi}{6}$ and $\\dfrac{11\\pi}{6}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$1 - 2\\sin x = 0$ gives $\\sin x = \\frac{1}{2}$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Learn these\n$$\\dfrac{d}{dx}\\sin x = \\cos x \\qquad \\dfrac{d}{dx}\\cos x = -\\sin x \\qquad \\dfrac{d}{dx}e^x = e^x \\qquad \\dfrac{d}{dx}\\ln x = \\dfrac{1}{x}$$\nFor other bases: $\\dfrac{d}{dx}a^x = a^x \\ln a$ and $\\dfrac{d}{dx}\\log_a x = \\dfrac{1}{x \\ln a}$.\n:::\n**Memory aid:** derivatives of the \"co\" functions start with a minus sign.\n\n:::example Tangent line\nFind the tangent to $y = 3e^x + 2\\cos x$ at $x = 0$.\n:::solution\n$y(0) = 5$. $y' = 3e^x - 2\\sin x$, so $y'(0) = 3$. Tangent: $y = 3x + 5$.\n:::\n:::\n\n:::example Log laws first\nFind $\\dfrac{d}{dx}\\ln(5x^3)$.\n:::solution\n$\\ln(5x^3) = \\ln 5 + 3\\ln x$, so the derivative is $\\dfrac{3}{x}$.\n:::\n:::\n\n:::warning\n$e^x$ is not a power of $x$: $\\dfrac{d}{dx}e^x$ is **not** $xe^{x-1}$. These trig rules need **radians**.\n:::"
+  },
+  {
+   "lesson": "2.8 The Product Rule",
+   "objectives": "Differentiate a product of two functions.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[x e^x\\right] =$",
+     "choices": [
+      "$x^2 e^{x-1}$",
+      "$e^x$",
+      "$e^x(x + 1)$",
+      "$xe^x$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$1 \\cdot e^x + x \\cdot e^x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $f(x) = x^3 \\ln x$, then $f'(e) =$",
+     "choices": [
+      "$3e^2$",
+      "$4e^2$",
+      "$3e$",
+      "$e^2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(x) = 3x^2\\ln x + x^2$. At $e$: $3e^2 + e^2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(2) = 3$, $f'(2) = -4$, and $h(x) = x^2 f(x)$. What is $h'(2)$?",
+     "choices": [
+      "$-4$",
+      "$12$",
+      "$28$",
+      "$-16$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$2x f(x) + x^2 f'(x) = 4(3) + 4(-4) = -4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = \\sin x \\cos x$. What is $f'\\!\\left(\\dfrac{\\pi}{3}\\right)$?",
+     "choices": [
+      "$-\\dfrac{\\sqrt{3}}{4}$",
+      "$\\dfrac{1}{2}$",
+      "$1$",
+      "$-\\dfrac{1}{2}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(x) = \\cos^2 x - \\sin^2 x = \\frac{1}{4} - \\frac{3}{4}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(1) = 2$, $f'(1) = 3$, $g(1) = k$, $g'(1) = 5$. The graph of $y = f(x)g(x)$ has a horizontal tangent at $x = 1$. What is $k$?",
+     "choices": [
+      "$-\\dfrac{15}{2}$",
+      "$\\dfrac{10}{3}$",
+      "$-\\dfrac{10}{3}$",
+      "$0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$3k + 2(5) = 0$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Product rule\n$$\\dfrac{d}{dx}[uv] = u'v + uv'$$\nSay it: derivative of the first times the second, plus the first times derivative of the second.\n:::\n:::example With a formula\nFind $\\dfrac{d}{dx}\\left[x^2 \\sin x\\right]$.\n:::solution\n$u = x^2$, $v = \\sin x$: $\\;2x\\sin x + x^2\\cos x$.\n:::\n:::\n\n:::example With a table\n| $x$ | $f$ | $f'$ | $g$ | $g'$ |\n|---|---|---|---|---|\n| $3$ | $2$ | $-1$ | $5$ | $4$ |\n\nIf $h(x) = f(x)g(x)$, find $h'(3)$.\n:::solution\n$h'(3) = f'(3)g(3) + f(3)g'(3) = (-1)(5) + (2)(4) = 3$.\n:::\n:::\n\n:::warning\n$(uv)' \\ne u'v'$. Test it with $x \\cdot x$: the derivative is $2x$, not $1$.\n:::"
+  },
+  {
+   "lesson": "2.9 The Quotient Rule",
+   "objectives": "Differentiate a quotient of two functions.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[\\dfrac{x}{x + 1}\\right] =$",
+     "choices": [
+      "$\\dfrac{2x + 1}{(x + 1)^2}$",
+      "$\\dfrac{-1}{(x + 1)^2}$",
+      "$1$",
+      "$\\dfrac{1}{(x + 1)^2}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{(x + 1) - x}{(x + 1)^2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $f(x) = \\dfrac{\\ln x}{x}$, then $f'(e) =$",
+     "choices": [
+      "$\\dfrac{1}{e}$",
+      "$\\dfrac{1}{e^2}$",
+      "$0$",
+      "$-\\dfrac{1}{e^2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = \\dfrac{1 - \\ln x}{x^2}$ and $\\ln e = 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(4) = 6$, $f'(4) = 2$, $g(4) = 3$, $g'(4) = -1$. If $h = \\dfrac{f}{g}$, then $h'(4) =$",
+     "choices": [
+      "$0$",
+      "$\\dfrac{4}{3}$",
+      "$4$",
+      "$-2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{3(2) - 6(-1)}{9} = \\dfrac{12}{9}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the slope of the line tangent to $y = \\dfrac{e^x}{x^2}$ at $x = 1$?",
+     "choices": [
+      "$-e$",
+      "$\\dfrac{e}{2}$",
+      "$3e$",
+      "$e$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{x^2e^x - 2xe^x}{x^4}$ at $1$ is $e - 2e$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "At which $x$ does $f(x) = \\dfrac{x^2 + 3}{x - 1}$ have horizontal tangents?",
+     "choices": [
+      "$1$",
+      "$-3$ and $1$",
+      "$3$ only",
+      "$3$ and $-1$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The top of $f'$ is $2x(x - 1) - (x^2 + 3) = x^2 - 2x - 3 = (x - 3)(x + 1)$."
+    }
+   ],
+   "frqs": [],
+   "focus": ":::key Quotient rule\n$$\\dfrac{d}{dx}\\left[\\dfrac{u}{v}\\right] = \\dfrac{v\\,u' - u\\,v'}{v^2}$$\nSay it: low d-high minus high d-low, over low squared.\n:::\n:::example With a formula\nFind $\\dfrac{d}{dx}\\left[\\dfrac{3x + 1}{x^2 + 2}\\right]$.\n:::solution\n$$\\dfrac{(x^2 + 2)(3) - (3x + 1)(2x)}{(x^2 + 2)^2} = \\dfrac{-3x^2 - 2x + 6}{(x^2 + 2)^2}$$\n:::\n:::\n\n:::tip Avoid it when you can\nDivide first if the bottom is a single term: $\\dfrac{x^2 + 5}{x} = x + 5x^{-1}$. On free response, you may leave the derivative unsimplified.\n:::\n\n:::warning\nThe order on top matters. Swapping the terms changes the sign.\n:::"
+  },
+  {
+   "lesson": "2.10 Finding the Derivatives of Tangent, Cotangent, Secant, and/or Cosecant Functions",
+   "objectives": "Differentiate the other four trigonometric functions.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}[\\csc x] =$",
+     "choices": [
+      "$-\\csc x\\cot x$",
+      "$\\sec x\\tan x$",
+      "$-\\csc^2 x$",
+      "$\\csc x\\cot x$"
+     ],
+     "correctIndex": 0,
+     "explanation": "A \"co\" function, so the sign is negative."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $f(x) = \\sec x$, then $f'\\!\\left(\\dfrac{\\pi}{3}\\right) =$",
+     "choices": [
+      "$\\dfrac{2\\sqrt{3}}{3}$",
+      "$2$",
+      "$4$",
+      "$2\\sqrt{3}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\sec\\frac{\\pi}{3}\\tan\\frac{\\pi}{3} = 2\\sqrt{3}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the slope of the line **normal** to $y = \\tan x$ at $x = \\dfrac{\\pi}{4}$?",
+     "choices": [
+      "$-1$",
+      "$2$",
+      "$-\\dfrac{1}{2}$",
+      "$\\dfrac{1}{2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The tangent slope is $\\sec^2\\frac{\\pi}{4} = 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[\\dfrac{\\tan x}{\\sec x}\\right] =$",
+     "choices": [
+      "$\\dfrac{\\sec x}{\\tan x}$",
+      "$\\cos x$",
+      "$\\sec x$",
+      "$\\sin x$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{\\tan x}{\\sec x} = \\sin x$, so the derivative is $\\cos x$. Simplify first."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{h \\to 0} \\dfrac{\\cot\\left(\\frac{\\pi}{6} + h\\right) - \\sqrt{3}}{h} =$",
+     "choices": [
+      "$-4$",
+      "$4$",
+      "$-\\dfrac{4}{3}$",
+      "$-2\\sqrt{3}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "This is the derivative of $\\cot x$ at $\\frac{\\pi}{6}$: $-\\csc^2\\frac{\\pi}{6} = -4$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Derivatives from tables, graphs and rules",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "The functions $f$ and $g$ are differentiable. Selected values are shown.\n\n| $x$ | $f(x)$ | $f'(x)$ | $g(x)$ | $g'(x)$ |\n|---|---|---|---|---|\n| $1$ | $4$ | $-2$ | $3$ | $5$ |\n| $2$ | $1$ | $3$ | $-2$ | $6$ |\n| $5$ | $7$ | $1$ | $10$ | $2$ |\n\n**Part A** Let $h(x) = f(x)g(x)$. Find $h'(1)$. Show the work that leads to your answer.\n\n**Part B** Let $k(x) = \\dfrac{g(x)}{x^2}$. Write an equation of the line tangent to the graph of $k$ at $x = 2$.\n\n**Part C** Use the table to approximate $g'(4)$ with the average rate of change of $g$ on $[2, 5]$. Show the computation.\n\n**Part D** Let $p(x) = \\begin{cases} g(x), & x \\le 1 \\\\ 5x - 2, & x > 1 \\end{cases}$. Is $p$ differentiable at $x = 1$? Justify your answer.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Uses the product rule f'(1)g(1) + f(1)g'(1)"
+      },
+      {
+       "points": 1,
+       "criterion": "A: 14"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Uses the quotient rule (or product rule) correctly for k'"
+      },
+      {
+       "points": 1,
+       "criterion": "B: k'(2) = 2"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Tangent line y + 1/2 = 2(x - 2) or equivalent"
+      },
+      {
+       "points": 1,
+       "criterion": "C: (10 - (-2))/(5 - 2) = 4 with the computation shown"
+      },
+      {
+       "points": 1,
+       "criterion": "D: Shows p is continuous at 1 because both one-sided limits and p(1) equal 3"
+      },
+      {
+       "points": 1,
+       "criterion": "D: Shows the left derivative g'(1) = 5 and the right derivative 5 are equal"
+      },
+      {
+       "points": 1,
+       "criterion": "D: Concludes p is differentiable at x = 1, using both facts"
+      }
+     ],
+     "solution": "**A** $h'(1) = f'(1)g(1) + f(1)g'(1) = (-2)(3) + (4)(5) = 14$.\n\n**B** $k'(x) = \\dfrac{x^2g'(x) - 2xg(x)}{x^4}$, so $k'(2) = \\dfrac{4(6) - 4(-2)}{16} = 2$. $k(2) = -\\dfrac{1}{2}$. Tangent: $y + \\dfrac{1}{2} = 2(x - 2)$.\n\n**C** $g'(4) \\approx \\dfrac{10 - (-2)}{5 - 2} = 4$.\n\n**D** $\\lim_{x \\to 1^-} p(x) = g(1) = 3$ and $\\lim_{x \\to 1^+} p(x) = 3$, so $p$ is continuous at $1$. The left derivative is $g'(1) = 5$ and the right derivative is $5$. Both match, so $p$ is differentiable at $1$."
+    }
+   ],
+   "focus": ":::key Learn these in pairs\n$$\\dfrac{d}{dx}\\tan x = \\sec^2 x \\qquad \\dfrac{d}{dx}\\cot x = -\\csc^2 x$$\n$$\\dfrac{d}{dx}\\sec x = \\sec x\\tan x \\qquad \\dfrac{d}{dx}\\csc x = -\\csc x\\cot x$$\n:::\nAgain, every \"co\" function has the minus sign.\n\n:::example Where they come from\n$$\\dfrac{d}{dx}\\tan x = \\dfrac{d}{dx}\\dfrac{\\sin x}{\\cos x} = \\dfrac{\\cos^2 x + \\sin^2 x}{\\cos^2 x} = \\sec^2 x$$\n:::\n\n:::example With the product rule\nFind $f'\\!\\left(\\dfrac{\\pi}{4}\\right)$ for $f(x) = x\\tan x$.\n:::solution\n$f'(x) = \\tan x + x\\sec^2 x$. At $\\frac{\\pi}{4}$: $1 + \\dfrac{\\pi}{4}(2) = 1 + \\dfrac{\\pi}{2}$.\n:::\n:::\n\n:::tip\nTo evaluate, change to sine and cosine: $\\sec\\dfrac{\\pi}{3} = \\dfrac{1}{\\cos(\\pi/3)} = 2$.\n:::"
+  }
+ ]
+}
