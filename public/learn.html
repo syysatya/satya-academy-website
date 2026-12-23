@@ -198,6 +198,11 @@ async function finish() {
 }
 
 async function route() {
+  const at = location.hash;
+  await showPage();
+  if (location.hash !== at) route(); // a slow page finished after you moved on: show the page you are on now
+}
+async function showPage() {
   const parts = (location.hash || "").replace(/^#\/?/, "").split("/");
   window.scrollTo(0, 0);
   try {

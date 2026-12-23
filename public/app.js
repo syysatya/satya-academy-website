@@ -80,7 +80,7 @@ async function requireUser(role) {
     const { user } = await api("/api/auth/me");
     if (user.role !== role) { location.href = user.role === "admin" ? "/teacher" : "/portal"; return null; }
     return user;
-  } catch (e) { location.href = "/login"; return null; }
+  } catch (e) { location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search + location.hash); return null; } // come back to this page after logging in
 }
 // Change-password form, shown in a container. onDone runs after success.
 function showPasswordForm(container, forced, onDone) {

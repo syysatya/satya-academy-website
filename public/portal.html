@@ -624,6 +624,12 @@ async function viewResources(folder) {
 }
 async function route() {
   if (!S.user) return;
+  const at = location.hash;
+  await showPage();
+  // A slow page that finishes after you moved on must not cover the page you are on now.
+  if (location.hash !== at) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; route(); }
+}
+async function showPage() {
   if (!S.chatChecked) { S.chatChecked = true; chatUnread().then((n) => { const b = $("#chatn"); if (b && n && !location.hash.startsWith("#/chat")) { b.textContent = n; b.hidden = false; } }); }
   const parts = (location.hash || "#/dashboard").replace(/^#\/?/, "").split("/");
   const name = parts[0] || "dashboard";
@@ -644,19 +650,19 @@ async function route() {
   try {
     if (name === "course" && parts[1]) {
       if (!S.loaded) await loadAll();
-      return viewCourse(Number(parts[1]), parts[2] === "lesson" ? Number(parts[3]) : 0);
+      return await viewCourse(Number(parts[1]), parts[2] === "lesson" ? Number(parts[3]) : 0);
     }
     if (name === "homework" && parts[1]) {
       if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); }
-      return viewHomeworkItem(Number(parts[1]));
+      return await viewHomeworkItem(Number(parts[1]));
     }
-    if (name === "curriculum" && parts[1]) return viewStudentCurriculumCourse(Number(parts[1]));
+    if (name === "curriculum" && parts[1]) return await viewStudentCurriculumCourse(Number(parts[1]));
     if (name === "curriculum") { location.replace("#/plan"); return; } // Curriculum is now part of My Learning Plan
-    if (name === "chat") { $("#chatn").hidden = true; return openChat($("#main")); }
-    if (name === "resources") return viewResources(Number(parts[1]) || 0);
-    if (name === "plan") { if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); } return viewMyPlan(); }
+    if (name === "chat") { $("#chatn").hidden = true; return await openChat($("#main")); }
+    if (name === "resources") return await viewResources(Number(parts[1]) || 0);
+    if (name === "plan") { if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); } return await viewMyPlan(); }
     const show = () => ({ classes: viewClasses, courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
-    if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); return show(); }
+    if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); return await show(); }
     // Show straight away from what we have, then refresh quietly. Redraw only if something changed and the
     // student isn't typing or picking a time, and is still on the same page.
     show();
