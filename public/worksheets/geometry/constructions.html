@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Constructions worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 1 · Lesson 4</b>
+<h1>Constructions</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">An angle bisector drawn with only a compass and a straightedge.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,tx,at,arc,sq,ln,pt,steps}=Sheet;
+const D=(x,y,n,dx=0,dy=22)=>pt(x,y,n,dx,dy),A=(x,y,a,b,r)=>arc(x,y,a,b,r),dg=(x,y,p)=>Math.atan2(y-p[1],p[0]-x)*180/Math.PI;
+const tick=(x,y,p,s=9)=>{const r=Math.hypot(p[0]-x,p[1]-y),d=dg(x,y,p);return A(x,y,d-s,d+s,r)};
+// frames build up: each entry adds to the drawing before it
+const film=(base,adds)=>{let s=base;return[[svg(360,240,s),adds[0]],...adds.slice(1).map(([g,c])=>[svg(360,240,s+=g),c])]};
+const PB=film(ln(80,120,280,120)+D(80,120,'A',-14,6)+D(280,120,'B',14,6),['Start with {s:AB}.',[A(80,120,-52,52,130),'Open the compass to more than half of AB. Put the needle on <i>A</i> and draw an arc across the segment.'],[A(280,120,128,232,130),'Keep the same width. Put the needle on <i>B</i> and draw another arc that crosses the first one twice.'],[pt(180,37)+pt(180,203)+ln(180,12,180,228,'<>')+sq(180,120,0),'Draw a line through the two crossing points. It is the perpendicular bisector of {s:AB}.']]);
+const Q1=[180-70,150],Q2=[180+70,150];
+const PP=film(ln(20,150,340,150,'<>')+D(180,60,'P',-18,4)+tx(330,140,'n'),['Start with line <i>n</i> and a point <i>P</i> that is not on it.',[A(180,60,dg(180,60,Q1)-8,dg(180,60,Q2)+8,Math.hypot(70,90))+pt(...Q1)+pt(...Q2),'Put the needle on <i>P</i>. Draw an arc that crosses line <i>n</i> at two points.'],[tick(...Q1,[180,218],14)+tick(...Q2,[180,218],14),'From each crossing point, draw an arc below the line. Use the same width for both.'],[pt(180,218)+ln(180,20,180,236,'<>')+sq(180,150,0),'Draw a line through <i>P</i> and the point where the arcs cross. It is perpendicular to line <i>n</i>.']]);
+const g=[30,190],h=[210,190],R=80,a=50,E=at(...g,a,R),F=at(...h,a,R),half=2*R*Math.sin(a*Math.PI/360);
+const CA=film(ln(...g,...at(...g,a,150),'>')+ln(...g,g[0]+140,g[1],'>')+D(...g,'G'),['Start with ∠G, the angle to copy.',[ln(...h,h[0]+140,h[1],'>')+D(...h,'H'),'Draw a ray with endpoint <i>H</i>. It will be one side of the new angle.'],[A(...g,-6,a+8,R)+A(...h,-6,a+22,R),'Draw an arc with the needle on <i>G</i>. Keep the width and draw the same arc with the needle on <i>H</i>.'],[pt(...E)+pt(g[0]+R,g[1])+pt(h[0]+R,h[1])+tick(h[0]+R,h[1],F,14)+pt(...F),'Set the compass to the distance between the two crossing points on ∠G. Use that width to mark the second arc.'],[ln(...h,...at(...h,a,150),'>'),'Draw a ray from <i>H</i> through the mark. ∠H ≅ ∠G.']]);
+const m=[70,200],Z=60,p1=[m[0]+100,m[1]],p2=at(...m,Z,100),W=80,dd=100*Math.cos(Z*Math.PI/360)+Math.sqrt(W*W-(100*Math.sin(Z*Math.PI/360))**2),I=at(...m,Z/2,dd);
+const AB=film(ln(...m,...at(...m,Z,200),'>')+ln(...m,m[0]+250,m[1],'>')+D(...m,'M'),['Start with ∠M.',[A(...m,-6,Z+6,100)+pt(...p1)+pt(...p2),'Put the needle on <i>M</i>. Draw an arc that crosses both sides.'],[tick(...p1,I,16),'Move the needle to one crossing point. Draw a small arc inside the angle.'],[tick(...p2,I,16)+pt(...I),'Keep the same width. Draw an arc from the other crossing point so the two small arcs cross.'],[ln(...m,...at(...m,Z/2,250),'>'),'Draw a ray from <i>M</i> through the point where the arcs cross. It bisects ∠M.']]);
+const o=[110,200],T0=55,P=at(...o,T0,130),r=55,s1=[o[0]+r,o[1]],s2=at(...o,T0,r),t1=[P[0]+r,P[1]],t2=at(...P,T0,r);
+const PA=film(ln(20,200,340,200,'<>')+D(...P,'P',-16,2)+tx(330,190,'ℓ'),['Start with line <i>ℓ</i> and a point <i>P</i> that is not on it.',[ln(...at(...o,T0,-35),...at(...o,T0,215),'<>'),'Draw a line through <i>P</i> that crosses line <i>ℓ</i>.'],[A(...o,-6,T0+8,r)+A(...P,-14,T0+8,r),'Draw an arc where the lines cross. Keep the width and draw the same arc with the needle on <i>P</i>.'],[pt(...s1)+pt(...s2)+pt(...t2)+tick(...t2,t1,16)+pt(...t1),'Measure the lower arc between the two lines with the compass. Mark the same width on the upper arc.'],[ln(20,P[1],340,P[1],'<>'),'Draw a line through <i>P</i> and the mark. It is parallel to line <i>ℓ</i>.']]);
+const demo=(id,t)=>`<h3>Watch the construction: ${t}</h3><div id="${id}"></div>`;
+const wide=(v,X)=>{const c=v>5?Math.acos(5/v)*180/Math.PI+12:50;return ln(120,150,320,150)+pt(120,150,'A',-16,6)+pt(320,150,'B',16,6)+arc(120,150,-c,c,v*20)+arc(320,150,180-c,180+c,v*20)+tx(220,142,'10 cm')+`<path d="M${X(1)} 322H${X(10)}" stroke="var(--rule)" stroke-width="6" stroke-linecap="round"/><circle cx="${X(v)}" cy="322" r="13" fill="var(--pt)"/>`+tx(X(v),302,v+' cm')};
+const PARTS=[
+{id:'segment',t:'Perpendicular bisector of a segment',s:'Segment',lead:'A <b>construction</b> uses only a <b>compass</b> (to draw arcs and copy lengths) and a <b>straightedge</b> (to draw straight lines). You do not measure with numbers.',demo:demo('s1','a perpendicular bisector'),q:[
+ {id:'a1',wide:1,type:'drag',goal:v=>v>5,slide:{min:1,max:10,start:3,h:340,label:'Compass width in centimetres',draw:wide},p:'{s:AB} is 10 cm long. Drag the handle to a compass width that works for this construction.',hint:'The arcs from <i>A</i> and <i>B</i> must cross at two points.',sol:'Any width greater than half of AB works, so it must be more than <b>5 cm</b>. At exactly 5 cm the arcs only touch at the midpoint.'},
+ {id:'a2',type:'order',p:'Tap the steps in order to construct a perpendicular bisector of {s:AB}.',items:['Draw a line through the two crossing points','Keep the width and draw an arc from B','Open the compass to more than half of AB','Draw an arc from A across the segment'],ans:[2,3,1,0],hint:'Set the compass first. The straightedge comes last.',sol:'Set the width, draw an arc from <i>A</i>, draw an arc from <i>B</i>, then draw the line.'},
+ {id:'a3',type:'one',col:1,p:'Why must the compass width stay the same for both arcs?',opts:['So the arcs look neat','So each crossing point is the same distance from A and B','So the line is exactly 10 cm long','So the arcs meet at A'],ans:1,hint:'Think about how far each crossing point is from the two endpoints.',sol:'Each crossing point is the same distance from <i>A</i> and <i>B</i>. That is what puts the line through the midpoint at a right angle.'}]},
+{id:'point',t:'Perpendicular through a point',s:'Point',lead:'To draw a perpendicular through <i>P</i>, first use <i>P</i> to find two points on the line that are the <b>same distance</b> from <i>P</i>. Then work as you do for a perpendicular bisector.',demo:demo('s2','a perpendicular from a point to a line'),q:[
+ {id:'b1',type:'order',p:'Tap the steps in order.',items:['Draw equal arcs from the two crossing points','Draw a line through P and the point where those arcs cross','Draw an arc from P that crosses the line twice'],ans:[2,0,1],hint:'Everything starts at <i>P</i>.',sol:'Draw an arc from <i>P</i>, draw equal arcs from the two crossing points, then draw the line.'},
+ {id:'b2',type:'one',col:1,p:'The first arc from <i>P</i> crosses line <i>n</i> at <i>C</i> and <i>D</i>. What do you know?',opts:['PC = CD','PC = PD','P is the midpoint of CD','PC is perpendicular to n'],ans:1,hint:'Both points are on the same arc with its needle on <i>P</i>.',sol:'All points on one arc are the same distance from the needle, so PC = PD.'}]},
+{id:'copy',t:'Copying an angle',s:'Copy',lead:'To copy an angle, copy <b>one arc</b> and then copy the <b>width</b> of the angle along that arc. No protractor is needed.',demo:demo('s3','a congruent angle'),q:[
+ {id:'c1',type:'order',p:'Tap the steps in order to copy ∠G.',items:['Draw a ray from H through the mark','Draw the same arc from G and from H','Draw a ray with endpoint H','Copy the distance between the crossing points onto the new arc'],ans:[2,1,3,0],hint:'You need a ray before you can draw an arc on it.',sol:'Draw the first ray, draw matching arcs, copy the distance, then draw the second ray.'},
+ {id:'c2',type:'one',col:1,p:'Which distance do you copy onto the second arc?',opts:['From G to the end of a ray','From G to H','Between the points where the first arc crosses the sides of ∠G','Half of the first arc’s width'],ans:2,hint:'This distance shows how wide the angle opens.',sol:'The distance between the two crossing points shows how far the angle opens.'}]},
+{id:'bisect',t:'Bisecting an angle',s:'Bisect',lead:'An angle bisector comes from <b>two equal arcs</b>: one from each side of the angle.',demo:demo('s4','an angle bisector'),q:[
+ {id:'d1',type:'order',p:'Tap the steps in order to bisect ∠M.',items:['Draw a ray from M through the point where the small arcs cross','Draw an arc from M that crosses both sides','Draw equal small arcs from the two crossing points'],ans:[1,2,0],hint:'Start at the vertex.',sol:'Draw an arc from <i>M</i>, draw two equal small arcs, then draw the ray.'},
+ {id:'d2',type:'num',p:'You bisect an angle of 76°. What does each new angle measure? Then you bisect one of them. What does each smaller angle measure?',f:[['First =',38],['Second =',19]],hint:'Each bisector halves the angle.',sol:'76° ÷ 2 = <b>38°</b>, and 38° ÷ 2 = <b>19°</b>'},
+ {id:'d3',type:'one',wide:1,p:'You bisect a straight angle. What do you get?',opts:['Two 45° angles','Two right angles','Two obtuse angles','Two parallel lines'],ans:1,hint:'A straight angle measures 180°.',sol:'180° ÷ 2 = 90°, so you get two right angles. This is another way to construct a perpendicular.'}]},
+{id:'parallel',t:'Parallel lines',s:'Parallel',lead:'To draw a line through <i>P</i> parallel to <i>ℓ</i>, draw a line that crosses <i>ℓ</i> at an angle. Then <b>copy that angle</b> at <i>P</i>.',demo:demo('s5','a parallel line through a point'),q:[
+ {id:'e1',type:'order',p:'Tap the steps in order.',items:['Draw matching arcs at the crossing and at P','Draw a line through P and the mark','Draw a line through P that crosses ℓ','Copy the arc’s width onto the arc at P'],ans:[2,0,3,1],hint:'You need a crossing line before you have an angle to copy.',sol:'Draw the crossing line, draw matching arcs, copy the width, then draw the parallel line.'},
+ {id:'e2',type:'one',p:'Which earlier construction is used inside this one?',opts:['Bisecting an angle','Copying an angle','Bisecting a segment','None of them'],ans:1,hint:'Look at the matching arcs and the copied width.',sol:'You copy the angle at the crossing up to <i>P</i>. Equal angles make the lines parallel.'}]}];
+Sheet.run({key:'satya-geo-ch4-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=AB[4][0];[PB,PP,CA,AB,PA].forEach((f,i)=>steps($('#s'+(i+1)),f))}});
+}
+</script></body></html>
