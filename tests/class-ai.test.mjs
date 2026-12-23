@@ -59,3 +59,58 @@ test("the teacher's view leaves out possible violations", async () => {
   assert.equal(a.analysis.possibleViolations, undefined);
   assert.equal(await teacherAnalysis(env, 8), null);
 });
+
+// The AI summary right after class (finishClass) and transcription during class (transcribePiece).
+const { finishClass, transcribePiece } = await import("../cloudflare/class-ai.ts");
+const PAST = new Date(Date.now() - 60000).toISOString(), SOON = new Date(Date.now() + 1800000).toISOString();
+
+test("finishClass makes the analysis at once, only one time", async () => {
+  const calls = [], { env, add } = setup(fakeAi(calls));
+  assert.equal(await finishClass(env, 5, PAST), "none", "nothing recorded");
+  await add("teacher", "Satya", Date.now() - 90000, "hello");
+  await add("student", "Asha", Date.now() - 80000, "two");
+  assert.equal(await finishClass(env, 5, PAST), "ready");
+  assert.equal(await finishClass(env, 5, PAST), "ready");
+  assert.equal(calls.length, 3, "two pieces and one analysis");
+  assert.equal(JSON.parse(await env.DB.prepare("SELECT stats FROM class_analysis").first("stats")).busy, undefined);
+});
+
+test("two requests at the same time ask the AI once", async () => {
+  const calls = [], { env, add } = setup(fakeAi(calls));
+  await add("teacher", "Satya", Date.now() - 90000, "hello");
+  await transcribePiece(env, await env.DB.prepare("SELECT r2_key FROM class_audio").first("r2_key"));
+  const r = await Promise.all([finishClass(env, 5, PAST), finishClass(env, 5, PAST)]);
+  assert.ok(r.includes("ready"));
+  assert.equal(calls.filter((m) => m.includes("llama")).length, 1);
+});
+
+test("a class still going on is left alone; one that finished early is not", async () => {
+  const { env, add } = setup(fakeAi([]));
+  await add("teacher", "Satya", Date.now() - 20000, "hello");
+  assert.equal(await finishClass(env, 5, SOON), "live");
+  await env.DB.prepare("UPDATE class_audio SET started_at = ?").bind(new Date(Date.now() - 300000).toISOString()).run();
+  assert.equal(await finishClass(env, 5, SOON), "ready");
+});
+
+test("speech after a pending analysis makes it again; an approved one is never changed", async () => {
+  const calls = [], { env, add } = setup(fakeAi(calls)), llm = () => calls.filter((m) => m.includes("llama")).length;
+  await add("teacher", "Satya", Date.now() - 90000, "hello"); await finishClass(env, 5, PAST);
+  await add("teacher", "Satya", Date.now() - 30000, "more"); assert.equal(await finishClass(env, 5, PAST), "ready");
+  assert.equal(llm(), 2);
+  assert.match(await env.DB.prepare("SELECT transcript FROM class_analysis").first("transcript"), /more/);
+  await env.DB.prepare("UPDATE class_analysis SET status = 'approved'").run();
+  await add("teacher", "Satya", Date.now() - 20000, "again"); assert.equal(await finishClass(env, 5, PAST), "ready");
+  assert.equal(llm(), 2);
+});
+
+test("if the AI fails nothing is left behind, and a claim that was cut off is taken over", async () => {
+  let bad = true; const ok = fakeAi([]), { env, add } = setup(async (m, i) => { if (bad && m.includes("llama")) throw new Error("busy"); return ok(m, i); });
+  await add("teacher", "Satya", Date.now() - 90000, "hello");
+  assert.equal(await finishClass(env, 5, PAST), "later");
+  assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM class_analysis").first("n"), 0);
+  bad = false;
+  const claim = (t) => env.DB.prepare("INSERT OR REPLACE INTO class_analysis (session_id, transcript, stats) VALUES (5, '', ?)").bind(JSON.stringify({ busy: t })).run();
+  await claim(Date.now()); assert.equal(await finishClass(env, 5, PAST), "working");
+  await claim(Date.now() - 200000); await classAiQueue(env);
+  assert.equal(JSON.parse(await env.DB.prepare("SELECT analysis FROM class_analysis").first("analysis")).summary, "Asha learned limits.");
+});

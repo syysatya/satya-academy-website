@@ -1088,10 +1088,14 @@ function ownBoards() {
 }
 // After the class ends: a thank-you note for the student and the teacher, with a rating and suggestions (once per class).
 // Also shown when someone leaves the class early; after(): where to go once they send or skip.
+// The teacher left: ask for the AI glimpse now. The server ignores it unless the class is at (or near) its end.
+function finishClass() { if (B.me && B.me.teacher && !EMB && B.info && B.info.rec && B.info.rec.ready && !CT.finished) { CT.finished = true; try { navigator.sendBeacon(`/api/classboard/${SID}/finish${SQ}`); } catch (e) {} } }
+window.addEventListener("pagehide", () => { if (CT.end && Date.now() > CT.end - 60000) finishClass(); }); // closed the tab instead of pressing Leave
 function thankYou(after) {
   if (!B.me) { if (after) after(); return; }
   const key = "cbfb_" + SID + "_" + B.me.id;
   if (document.getElementById("tydlg")) return;
+  if (after) finishClass();
   let seen = false; try { seen = !!localStorage.getItem(key); } catch (e) { /* storage off: ask anyway */ }
   if (seen || (CT.thanked && !after)) { if (after) after(); return; }
   CT.thanked = true;

@@ -2,6 +2,7 @@
 //   GET /api/classboard/<sessionId>      class details and what this person may do   (teacher, or a student of that class)
 //   GET /api/classboard/<sessionId>/ws   the live connection                          (WebSocket)
 //   POST /api/classboard/<sessionId>/av  class audio/video (live-av.ts)
+//   POST /api/classboard/<sessionId>/finish   the teacher left the class: make the AI glimpse now
 //   POST /api/classboard/<sessionId>/rec      one piece (a stretch of speaking) of this person's own mic audio (?start=<ms>&dur=<ms>) -> R2 + class_audio
 //   POST /api/classboard/<sessionId>/consent  a student agrees to audio recording (once, for all classes)
 //   POST /api/classboard/<sessionId>/feedback after class: the thank-you note's rating and suggestions (class_feedback)
@@ -14,6 +15,7 @@ import { DEMO_BOARD, demoFor, demoGuest } from "./trials";
 import { liveAv } from "./live-av";
 import { roomHostId } from "./rooms";
 import { recordJoin } from "./attendance";
+import { finishClass, transcribePiece } from "./class-ai";
 import { classLinkKey } from "./session-links";
 import { annMessage, joinSnaps, type Snap, canChat, canDraw, permsOf, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
@@ -73,7 +75,7 @@ async function sessionFor(env: Env, user: User, id: number) {
   return linked ? s : null;
 }
 
-export async function handleClassBoard(request: Request, env: Env): Promise<Response | null> {
+export async function handleClassBoard(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response | null> {
   const url = new URL(request.url);
   // Short student link to a class: /class/<id> opens its class board (the board asks to log in if needed).
   const short = url.pathname.match(/^\/class\/(\d+)$/);
@@ -82,7 +84,7 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
   if (room) return await boardRoom(request, env, room[1], url);
   const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
   if (img) return await boardImage(request, env, img[1]);
-  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/snap|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/feedback)?$/);
+  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/snap|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/feedback|\/finish)?$/);
   if (!m) return null;
   if (request.method !== (m[2] === "/image" || m[2] === "/av" || m[2] === "/rec" || m[2] === "/consent" || m[2] === "/feedback" ? "POST" : "GET")) return fail("Not found.", 404);
   try {
@@ -170,6 +172,16 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
       await env.FILES.put(key, body, { httpMetadata: { contentType: type }, customMetadata: { session: String(s.id), user: String(user.id) } });
       await env.DB.prepare(`INSERT OR IGNORE INTO class_audio (session_id, user_id, speaker, speaker_name, r2_key, mime, started_at, duration_ms, bytes)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(s.id, user.id, teacher ? "teacher" : "student", user.display_name, key, type, new Date(start).toISOString(), dur, body.byteLength).run();
+      ctx?.waitUntil(transcribePiece(env, key).catch((e) => console.error("Live transcription failed", e))); // so the summary is quick after class
+      return json({ ok: true });
+    }
+    if (m[2] === "/finish") { // the teacher left: near or after the end time this makes the AI glimpse straight away
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
+      if (!teacher || request.method !== "POST") return fail("Teachers only.", 403);
+      const sid = Number(s.id), end = String(s.end_at);
+      ctx?.waitUntil((async () => { await new Promise((r) => setTimeout(r, 2000)); await finishClass(env, sid, end, 10 * 60000); })() // 2 s: the last words are still uploading
+        .catch((e) => console.error("Class AI after class failed", e)));
       return json({ ok: true });
     }
     if (m[2] === "/image") {

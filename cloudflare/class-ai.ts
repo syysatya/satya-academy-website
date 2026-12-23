@@ -1,8 +1,10 @@
-// AI class analysis (step 2). Runs with the 5-minute timer, a few pieces at a time, so the free Workers AI daily
-// allowance is shared out: when it runs out, the rest simply waits for the next day.
-//   1. Transcribe new class_audio pieces (Whisper).
-//   2. When a class is over (5 minutes after its end time, with nothing new for 5 minutes; or quiet for 45 minutes), join its pieces in time order into one transcript with
-//      speaker names, count talk time, and ask the language model for the analysis -> class_analysis (status 'pending').
+// AI class analysis (step 2). Made to be ready as soon as the class ends:
+//   1. Each class_audio piece is transcribed (Whisper) as it arrives during class (transcribePiece, from the class board).
+//   2. When the teacher leaves at the end, or opens the glimpse, finishClass() joins the pieces in time order into one
+//      transcript with speaker names, counts talk time, and asks the language model for the analysis -> class_analysis
+//      (status 'pending'). Speech after that (a class that ran over) makes it again, until the teacher has approved it.
+//   3. The 5-minute timer (classAiQueue) is the safety net for anything missed, e.g. when the free Workers AI daily
+//      allowance ran out: the rest simply waits for the next day.
 // Parents see the summary only after the teacher approves it; possible violations are for the admin to review first.
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
@@ -21,23 +23,33 @@ function base64(buf: ArrayBuffer) {
 const outOfAllowance = (e: unknown) => /4006|daily free|allocation/i.test(String((e as Error)?.message || e));
 const mmss = (ms: number) => `${String(Math.floor(ms / 60000)).padStart(2, "0")}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 
+// One piece -> text. "stop" = today's free allowance is used up (the piece stays 'new' for a later run).
+async function transcribeOne(env: Env, p: Row): Promise<"done" | "error" | "stop"> {
+  const obj = await env.FILES.get(String(p.r2_key));
+  if (!obj) { await env.DB.prepare("UPDATE class_audio SET status = 'error' WHERE id = ?").bind(p.id).run(); return "error"; }
+  try {
+    const r = await env.AI!.run(STT_MODEL as any, { audio: base64(await obj.arrayBuffer()), language: "en", vad_filter: true } as any) as { text?: string };
+    await env.DB.prepare("UPDATE class_audio SET status = 'done', transcript = ? WHERE id = ?").bind(String(r.text || "").trim().slice(0, 8000), p.id).run();
+    return "done";
+  } catch (e) {
+    console.error("Transcription failed", p.id, e);
+    if (outOfAllowance(e)) return "stop";
+    await env.DB.prepare("UPDATE class_audio SET tries = tries + 1, status = CASE WHEN tries + 1 >= 3 THEN 'error' ELSE 'new' END WHERE id = ? AND status = 'new'").bind(p.id).run();
+    return "error";
+  }
+}
+// During class: a piece that was just uploaded.
+export async function transcribePiece(env: Env, key: string) {
+  if (!env.AI) return;
+  const p = await env.DB.prepare("SELECT id, r2_key FROM class_audio WHERE r2_key = ? AND status = 'new'").bind(key).first<Row>();
+  if (p) await transcribeOne(env, p);
+}
+// The timer: pieces the live step missed (anything newer than 2 minutes is still being done live).
 export async function transcribePieces(env: Env): Promise<number> {
   if (!env.AI) return 0;
-  const { results } = await env.DB.prepare("SELECT id, r2_key FROM class_audio WHERE status = 'new' ORDER BY id LIMIT ?").bind(PIECES_PER_RUN).all<Row>();
+  const { results } = await env.DB.prepare("SELECT id, r2_key FROM class_audio WHERE status = 'new' AND created_at < datetime('now', '-2 minutes') ORDER BY id LIMIT ?").bind(PIECES_PER_RUN).all<Row>();
   let done = 0;
-  for (const p of results) {
-    const obj = await env.FILES.get(String(p.r2_key));
-    if (!obj) { await env.DB.prepare("UPDATE class_audio SET status = 'error' WHERE id = ?").bind(p.id).run(); continue; }
-    try {
-      const r = await env.AI.run(STT_MODEL as any, { audio: base64(await obj.arrayBuffer()), language: "en", vad_filter: true } as any) as { text?: string };
-      await env.DB.prepare("UPDATE class_audio SET status = 'done', transcript = ? WHERE id = ?").bind(String(r.text || "").trim().slice(0, 8000), p.id).run();
-      done++;
-    } catch (e) {
-      console.error("Transcription failed", p.id, e);
-      if (outOfAllowance(e)) break;
-      await env.DB.prepare("UPDATE class_audio SET tries = tries + 1, status = CASE WHEN tries + 1 >= 3 THEN 'error' ELSE 'new' END WHERE id = ?").bind(p.id).run();
-    }
-  }
+  for (const p of results) { const r = await transcribeOne(env, p); if (r === "stop") break; if (r === "done") done++; }
   return done;
 }
 
@@ -55,23 +67,69 @@ Reply with JSON only, no other text, with these keys:
 "possibleViolations": a list of {"rule": ..., "evidence": short quote with its [mm:ss]} ONLY for clear cases of these Satya Academy teacher rules: rude, harsh or discouraging words to the student; sharing personal phone numbers or social media, or asking to teach, meet or be paid outside Satya Academy; long off-topic personal chat; ending the class early; recording or sharing student information themselves; unsafe or inappropriate content. Otherwise [].
 If more than one student name appears, it is a group class and every family reads the same notes: write "summary", "strengths", "weaknesses", "recommendations", "homework" and "engagement" about the group as a whole and never name or single out a student there. Put anything about one named student only in "teacherFeedback".`;
 
+// One analysis at a time per class: stats.busy holds when someone started. A claim older than this was cut off.
+const CLAIM_MS = 90000;
+// Not analysed yet, cut off half way, or more was said after a pending analysis (stats.lastId = the last piece it used).
+const NEEDS = `(x.session_id IS NULL OR (x.status = 'pending' AND COALESCE(json_extract(x.stats, '$.busy'), 0) < ?1
+  AND COALESCE(json_extract(x.stats, '$.lastId'), CASE WHEN json_extract(x.stats, '$.busy') IS NULL THEN 9e15 ELSE 0 END) < MAX(a.id)))`;
+
 export async function analyseClasses(env: Env): Promise<number> {
   if (!env.AI) return 0;
-  // A class is ready when it has pieces, none still waiting, and either it ended 5+ minutes ago with nothing new for
-  // 5 minutes (so the AI glimpse is ready soon after class), or nothing new for 45 minutes (a class that ran long).
-  // If today's free AI allowance runs out, the rest simply waits for a later run, so nothing is lost.
+  // A class is ready when it has pieces, none still waiting, and either it is past its end time with nothing new for
+  // 2 minutes, or nothing new for 45 minutes. If today's free AI allowance runs out, the rest waits for a later run.
   const ready = await env.DB.prepare(`SELECT a.session_id FROM class_audio a LEFT JOIN class_analysis x ON x.session_id = a.session_id
     LEFT JOIN class_sessions s ON s.id = a.session_id
-    WHERE x.session_id IS NULL AND a.id > (SELECT COALESCE(MAX(id), 0) - 800 FROM class_audio) -- recent pieces only: reads stay small as the table grows
+    WHERE a.id > (SELECT COALESCE(MAX(id), 0) - 800 FROM class_audio) -- recent pieces only: reads stay small as the table grows
     GROUP BY a.session_id
-    HAVING SUM(a.status = 'new') = 0 AND SUM(a.status = 'done') > 0
+    HAVING SUM(a.status = 'new') = 0 AND SUM(a.status = 'done') > 0 AND ${NEEDS}
       AND (MAX(a.created_at) < datetime('now', '-45 minutes')
-        OR (MAX(a.created_at) < datetime('now', '-5 minutes') AND MAX(s.end_at) < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-5 minutes')))
-    ORDER BY MAX(a.created_at) LIMIT 1`).first<{ session_id: number }>();
-  if (!ready) return 0;
-  const sid = ready.session_id;
-  const { results } = await env.DB.prepare(`SELECT speaker, speaker_name, started_at, duration_ms, transcript FROM class_audio
+        OR (MAX(a.created_at) < datetime('now', '-2 minutes') AND MAX(s.end_at) < strftime('%Y-%m-%dT%H:%M:%fZ', 'now')))
+    ORDER BY MAX(a.created_at) LIMIT 1`).bind(Date.now() - CLAIM_MS).first<{ session_id: number }>();
+  return ready && await analyseClass(env, ready.session_id) === "ready" ? 1 : 0;
+}
+
+// The class is over (the teacher left, or opened the glimpse): finish the transcript and make the analysis now.
+//   ready = there is an analysis · working = another request is making it · none = nothing was recorded
+//   live = the class is still going on · later = the AI is busy or over today's free allowance (the timer tries again)
+export type AiState = "ready" | "working" | "none" | "live" | "later";
+export async function finishClass(env: Env, sid: number, endAt: string, graceMs = 0): Promise<AiState> {
+  if (!env.AI) return "none";
+  const a = await env.DB.prepare(`SELECT COUNT(*) AS n, MAX(started_at) AS last FROM class_audio WHERE session_id = ?`).bind(sid).first<{ n: number; last: string }>().catch(() => null);
+  if (!a?.n) return "none";
+  // Before the end time it only counts as over when nobody has spoken for 3 minutes (a class that finished early).
+  if (Date.now() < Date.parse(endAt) - graceMs && Date.now() - Date.parse(a.last) < 180000) return "live";
+  for (let pass = 0; pass < 3; pass++) {
+    const { results } = await env.DB.prepare("SELECT id, r2_key FROM class_audio WHERE session_id = ? AND status = 'new' ORDER BY id LIMIT 60").bind(sid).all<Row>();
+    if (!results.length) break;
+    for (let i = 0; i < results.length; i += 5) {
+      const r = await Promise.all(results.slice(i, i + 5).map((p) => transcribeOne(env, p)));
+      if (r.includes("stop")) return "later";
+    }
+  }
+  const c = await env.DB.prepare(`SELECT SUM(a.status = 'new') AS waiting, SUM(a.status = 'done') AS done, x.analysis, json_extract(x.stats, '$.busy') AS busy, ${NEEDS} AS needs
+    FROM class_audio a LEFT JOIN class_analysis x ON x.session_id = a.session_id WHERE a.session_id = ?2`).bind(Date.now() - CLAIM_MS, sid).first<Row>();
+  if (!c || (!c.waiting && !c.done)) return "none";
+  if (c.waiting) return "later";
+  if (!c.needs) return c.busy ? "working" : c.analysis === "{}" ? "none" : "ready";
+  return analyseClass(env, sid);
+}
+
+async function analyseClass(env: Env, sid: number): Promise<AiState> {
+  // Claim it, so the teacher leaving, the glimpse and the timer don't all ask the AI for the same class.
+  const now = Date.now();
+  await env.DB.prepare("INSERT OR IGNORE INTO class_analysis (session_id, transcript) VALUES (?, '')").bind(sid).run();
+  const claim = await env.DB.prepare("UPDATE class_analysis SET stats = json_set(stats, '$.busy', ?1) WHERE session_id = ?2 AND status = 'pending' AND COALESCE(json_extract(stats, '$.busy'), 0) < ?3")
+    .bind(now, sid, now - CLAIM_MS).run();
+  if (!claim.meta.changes) return "working";
+  const release = async () => {
+    await env.DB.prepare("DELETE FROM class_analysis WHERE session_id = ? AND analysis = '{}'").bind(sid).run();
+    await env.DB.prepare("UPDATE class_analysis SET stats = json_remove(stats, '$.busy') WHERE session_id = ?").bind(sid).run();
+  };
+  const save = (tr: string, stats: Row, analysis: Row) => env.DB.prepare("UPDATE class_analysis SET transcript = ?, stats = ?, analysis = ? WHERE session_id = ? AND status = 'pending'")
+    .bind(tr, JSON.stringify(stats), JSON.stringify(analysis), sid).run();
+  const { results } = await env.DB.prepare(`SELECT id, speaker, speaker_name, started_at, duration_ms, transcript FROM class_audio
     WHERE session_id = ? AND status = 'done' ORDER BY started_at`).bind(sid).all<Row>();
+  if (!results.length) { await release(); return "none"; }
   const t0 = Date.parse(String(results[0].started_at)), talk: Record<string, number> = {};
   const lines: string[] = [];
   for (const r of results) {
@@ -81,25 +139,25 @@ export async function analyseClasses(env: Env): Promise<number> {
     if (text) lines.push(`[${mmss(Date.parse(String(r.started_at)) - t0)}] ${key}: ${text}`);
   }
   const last = results[results.length - 1];
-  const stats = { talkMs: talk, firstSpeech: results[0].started_at, lastSpeech: new Date(Date.parse(String(last.started_at)) + Number(last.duration_ms || 0)).toISOString() };
+  const stats = { lastId: Math.max(...results.map((x) => Number(x.id))), talkMs: talk, firstSpeech: results[0].started_at, lastSpeech: new Date(Date.parse(String(last.started_at)) + Number(last.duration_ms || 0)).toISOString() };
   let tr = lines.join("\n");
   if (!tr) { // only silence or noise: keep a record so it isn't tried again
-    await env.DB.prepare("INSERT INTO class_analysis (session_id, transcript, stats, analysis) VALUES (?, '', ?, '{}')").bind(sid, JSON.stringify(stats)).run();
-    return 1;
+    await save("", stats, {});
+    return "none";
   }
   const forAi = tr.length > 45000 ? tr.slice(0, 22000) + "\n…\n" + tr.slice(-22000) : tr;
   try {
-    const r = await env.AI.run(LLM_MODEL as any, { messages: [{ role: "system", content: SYSTEM }, { role: "user", content: "Transcript:\n" + forAi }], max_tokens: 1200 } as any) as { response?: unknown };
+    const r = await env.AI!.run(LLM_MODEL as any, { messages: [{ role: "system", content: SYSTEM }, { role: "user", content: "Transcript:\n" + forAi }], max_tokens: 1200 } as any) as { response?: unknown };
     const raw = typeof r.response === "string" ? r.response : JSON.stringify(r.response || {});
     const m = raw.match(/\{[\s\S]*\}/);
     let o: Row; try { o = m ? JSON.parse(m[0]) : {}; } catch { o = {}; }
     if (!o.summary) throw new Error("no summary in AI reply");
-    await env.DB.prepare("INSERT INTO class_analysis (session_id, transcript, stats, analysis) VALUES (?, ?, ?, ?)")
-      .bind(sid, tr, JSON.stringify(stats), JSON.stringify(o)).run();
-    return 1;
+    await save(tr, stats, o);
+    return "ready";
   } catch (e) {
     console.error("Class analysis failed", sid, e);
-    return 0; // tried again on a later run
+    await release();
+    return "later"; // tried again on a later run
   }
 }
 
@@ -142,7 +200,7 @@ export async function handleClassAi(request: Request, env: Env): Promise<Respons
   try {
     if (request.method === "GET" && p === "/api/admin/classai") {
       const [list, waiting] = await Promise.all([
-        env.DB.prepare(SEL + " ORDER BY x.created_at DESC LIMIT 60").all<Row>(),
+        env.DB.prepare(SEL + " WHERE x.analysis <> '{}' OR json_extract(x.stats, '$.busy') IS NULL ORDER BY x.created_at DESC LIMIT 60").all<Row>(),
         env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(duration_ms), 0) AS ms FROM class_audio WHERE status = 'new'").first<Row>(),
       ]);
       return json({ classes: list.results.map(shape), waiting });

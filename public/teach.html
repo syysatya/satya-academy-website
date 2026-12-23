@@ -1114,6 +1114,7 @@ async function markAbsent(id, on, b) {
     if (on) { if (location.hash === "#/glimpse") viewGlimpseList(); else location.hash = "#/glimpse"; } else viewGlimpse(id); }
   catch (err) { toast(err.message, true); if (b) b.disabled = false; }
 }
+const PASTE_TRANSCRIPT = false; // archived 2026-12-23: the class recording makes the AI summary by itself. true brings the paste box back.
 async function viewGlimpse(id) {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
   let d; try { d = await api(`/api/teach/glimpse/${id}`); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p><a class="btn" href="#/glimpse">Back</a></div>`; return; }
@@ -1137,11 +1138,11 @@ async function viewGlimpse(id) {
         <p class="hint" id="nchosen"></p>` : '<p class="muted">No learning plan for this student yet, so there are no topics to tick. Set the plan on the student\'s page (Students → the student → Learning plan), or type the topics below.</p>'}
     </div>
     <label>Other topics <span class="muted">(anything not in the list)</span><input id="topics" maxlength="500" value="${esc(g.topics || "")}"></label>
-    ${S.t.isAdmin ? `<details class="card" style="padding:.6rem .9rem;margin:.4rem 0 1rem;background:var(--surface2)"><summary style="cursor:pointer;font-weight:700">📝 Paste the class transcript — AI drafts the glimpse</summary>
+    ${PASTE_TRANSCRIPT && S.t.isAdmin ? `<details class="card" style="padding:.6rem .9rem;margin:.4rem 0 1rem;background:var(--surface2)"><summary style="cursor:pointer;font-weight:700">📝 Paste the class transcript — AI drafts the glimpse</summary>
       <p class="muted" style="margin:.4rem 0">From Google Meet, Tactiq or any note-taker. The AI fills the summary, private note, topics and homework below; check and edit them before saving. The transcript itself is not saved.</p>
       <textarea id="tr" rows="6" placeholder="Paste the transcript here…"></textarea>
       <div class="actions"><button class="btn secondary small" type="button" id="tr-go">Draft with AI</button></div></details>` : ""}
-    ${aiCard(d.ai)}
+    <div id="ai-box" aria-live="polite">${aiCard(d.ai)}</div>
     <label>Summary <span class="muted">(students and parents see this)</span><textarea id="summary" rows="4" maxlength="3000" required placeholder="What we did, how the student did, what to work on next.">${esc(g.summary || "")}</textarea></label>
     <label>Homework given<textarea id="hw" rows="2" maxlength="2000" placeholder="e.g. Worksheet 3, questions 1–10">${esc(g.homework || "")}</textarea></label>
     <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:end"><label style="flex:1 1 260px">Worksheet <span class="muted">(PDF or image: given as homework to this class's students)</span><input id="hwfile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
@@ -1171,8 +1172,23 @@ async function viewGlimpse(id) {
     $("#summary").value = lines.filter(Boolean).join("\n").slice(0, 3000);
     if (a.topics && !$("#topics").value.trim()) $("#topics").value = String(a.topics).slice(0, 500);
     if (a.homework && !$("#hw").value.trim()) $("#hw").value = String(a.homework).slice(0, 2000); };
-  if ($("#ai-use")) $("#ai-use").addEventListener("click", () => { useAi(); toast("Filled from the AI analysis. Check it, tick the topics, then save."); });
-  if (d.ai && d.ai.analysis && d.ai.analysis.summary && !g.summary) useAi();
+  const hasAi = () => !!(d.ai && d.ai.analysis && d.ai.analysis.summary);
+  $("#ai-box").addEventListener("click", (e) => { if (e.target.closest("#ai-use")) { useAi(); toast("Filled from the AI analysis. Check it, tick the topics, then save."); } if (e.target.closest("#ai-try")) getAi(0); });
+  if (hasAi() && !g.summary) useAi();
+  // Ask for the AI summary now: the server makes it from the class recording (it is transcribed during class).
+  const getAi = async (n) => {
+    const box = $("#ai-box"), say = (h, again) => { box.innerHTML = `<div class="card" style="padding:.6rem .9rem;margin:.4rem 0 1rem;background:var(--surface2)">${h}${again ? ' <button class="btn secondary small" type="button" id="ai-try">Try again</button>' : ""}</div>`; };
+    if (!hasAi()) say("⏳ <b>Preparing the AI summary…</b> <span class=\"muted\">This usually takes under a minute. You can keep typing.</span>");
+    let r; try { r = await api(`/api/teach/glimpse/${id}/ai`, { json: {} }); } catch (e) { r = { state: "later" }; }
+    if (!box.isConnected) return; // the teacher went to another page
+    if (r.state === "working" && n < 20) { setTimeout(() => box.isConnected && getAi(n + 1), 4000); return; }
+    if (r.ai && r.ai.analysis && r.ai.analysis.summary) { d.ai = r.ai; box.innerHTML = aiCard(d.ai); if (!$("#summary").value.trim()) { useAi(); toast("AI summary ready. Check it, tick the topics, then save."); } return; }
+    if (hasAi()) return;
+    if (r.state === "none") say('<span class="muted">🎙️ No class recording for this class, so there is no AI summary. Please write it below.</span>');
+    else if (r.state === "live") say('<span class="muted">🎙️ The class is still going on. The AI summary comes when it ends.</span>', true);
+    else say('<span class="muted">🎙️ The AI is busy or over today\'s free limit. It will try again by itself, or you can write the summary now.</span>', true);
+  };
+  if (!s.absent && !(d.ai && d.ai.status === "approved") && !(g.summary && !hasAi()) && new Date(s.startAt) < new Date()) getAi(0);
   if ($("#tr-go")) $("#tr-go").addEventListener("click", async () => {
     const b = $("#tr-go"); b.disabled = true; b.textContent = "Drafting… (up to a minute)";
     try {

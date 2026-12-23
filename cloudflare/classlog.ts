@@ -1,6 +1,7 @@
 // Class logs ("glimpses"): after each class its teacher records what kind of class it was, the topics covered,
 // a short summary, homework and class notes (PDF or image). Students and parents see all but the private note.
 //   Teacher: GET  /api/teach/glimpse/<sessionId>   the class, its log and the student's course topics
+//            POST /api/teach/glimpse/<sessionId>/ai   the AI summary of the class recording, made now if needed
 //            POST /api/teach/glimpse/<sessionId>   save (multipart form; optional file "notes")
 //   Anyone who may see the class: GET /api/classlog/<sessionId>/notes   the notes file
 // Table: 0020_class_logs.sql.
@@ -10,7 +11,7 @@ import { currentUser, fail, json, safeFileName, storeUpload, text } from "./plat
 import { currentTeacher, TEACHES, type Teacher } from "./teachers";
 import { notifyStudents } from "./notifications";
 import { createQuiz } from "./quiz";
-import { teacherAnalysis } from "./class-ai";
+import { finishClass, teacherAnalysis } from "./class-ai";
 
 type Row = Record<string, unknown>;
 export const LOG_KINDS = ["topic", "random", "homework", "doubts", "test", "ptm"] as const;
@@ -25,7 +26,7 @@ async function teacherSession(env: Env, t: Teacher, id: number) {
 
 export async function handleClassLog(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const mt = p.match(/^\/api\/teach\/glimpse\/(\d+)(\/draft|\/absent)?$/), mn = p.match(/^\/api\/classlog\/(\d+)\/notes$/);
+  const mt = p.match(/^\/api\/teach\/glimpse\/(\d+)(\/draft|\/absent|\/ai)?$/), mn = p.match(/^\/api\/classlog\/(\d+)\/notes$/);
   if (p === "/api/teach/assign") return await assignRoutes(request, env, method);
   if (!mt && !mn) return null;
   if (method !== "GET") {
@@ -40,6 +41,10 @@ export async function handleClassLog(request: Request, env: Env): Promise<Respon
     const s = await teacherSession(env, t, id);
     if (!s) return fail("That class was not found among your classes.", 404);
     if (mt![2] === "/absent") return method === "POST" ? await markAbsent(request, env, s) : fail("Not found.", 404);
+    if (mt![2] === "/ai") { // the AI summary of the class recording, made now if it isn't there yet
+      if (method !== "POST") return fail("Not found.", 404);
+      return json({ state: await finishClass(env, id, String(s.endAt)), ai: await teacherAnalysis(env, id) });
+    }
     if (mt![2]) { if (!t.isAdmin) return fail("Transcript drafting is for the admin only.", 403); return method === "POST" ? await draftFromTranscript(request, env, s) : fail("Not found.", 404); }
     if (method === "GET") return await getLog(env, s);
     if (method === "POST") return await saveLog(request, env, t, s);
@@ -157,7 +162,7 @@ async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
     if (given < studs.length) sheetNote = "Glimpse saved, but the worksheet could not go to a student who is not in any course yet.";
   }
   // The class recording's AI analysis counts as approved once the teacher has checked it and saved the glimpse.
-  await env.DB.prepare("UPDATE class_analysis SET status = 'approved', approved_at = datetime('now') WHERE session_id = ? AND status = 'pending'").bind(s.id).run().catch(() => {});
+  await env.DB.prepare("UPDATE class_analysis SET status = 'approved', approved_at = datetime('now') WHERE session_id = ? AND status = 'pending' AND analysis <> '{}'").bind(s.id).run().catch(() => {});
   if (!old) { // the first time: tell the class's students (and so their parents)
     const ids = (await env.DB.prepare("SELECT user_id FROM calendar_students WHERE calendar_id = ?").bind(s.calendarId).all<{ user_id: number }>()).results.map((r) => r.user_id);
     await notifyStudents(env.DB, ids, homework ? "homework" : "summary", `Class summary is ready (${String(s.startAt).slice(0, 10)})`, homework ? "Homework: " + homework : summary.slice(0, 200), "/portal#/classes");
@@ -282,6 +287,7 @@ async function assignRoutes(request: Request, env: Env, method: string) {
   return json({ ok: true, made, fewest: fewest === Infinity ? 0 : fewest }, 201);
 }
 
+// ARCHIVED 2026-12-23 (the paste box is hidden in teach.html: PASTE_TRANSCRIPT): the class recording now makes the summary by itself.
 // Glimpse helper: the teacher pastes the class transcript (Google Meet, Tactiq…) and Workers AI drafts the glimpse.
 // Nothing is saved here; the teacher checks and edits the drafts, then saves the glimpse as usual.
 const DRAFT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
