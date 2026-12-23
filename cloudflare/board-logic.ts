@@ -11,7 +11,9 @@ export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 2000, pages: 6
 
 // Host controls: chatOff / filesOff block every student; block.* blocks single students (by user id).
 // Blocking drawing keeps what students already drew; it only stops new ink.
-export interface Perms { chatOff?: boolean; filesOff?: boolean; block?: { draw: number[]; chat: number[]; files: number[] } }
+// allow.* are the exceptions while something is off for everyone (group class: drawing off, but one student has the pen).
+export interface Perms { chatOff?: boolean; filesOff?: boolean; block?: PermLists; allow?: PermLists }
+export interface PermLists { draw: number[]; chat: number[]; files: number[] }
 export interface BoardMeta extends Perms { curOff?: boolean; paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number; timer?: Timer | null; calc?: { acts: string[] } | null }
 export interface Timer { end: number; dur: number; label: string; paused?: number }
 export interface Tab { id: string; k: "board" | "pdf" | "sheet" | "slides" | "screen" | "graph" | "yt" | "doc" | "web"; title: string; pg: number; n: number; url?: string; key?: string; vid?: string; play?: boolean; at?: number }
@@ -19,16 +21,23 @@ export interface View { cx: number; ty: number; z: number }
 export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string; r?: number }
 export interface BoardTag { id: number; name: string; teacher: boolean; writable: boolean }
 export type Out = { to: "all" | "others" | "me" | "teachers"; msg: Record<string, unknown> };
+// Notebook page of a group class: the shared class board first, then the student's own board, as one set of pages.
+export interface Snap { paper: string; pages: number; strokes: Stroke[] }
+export function joinSnaps(shared: Snap, own: Snap): Snap {
+  if (!own.strokes.length) return shared;
+  if (!shared.strokes.length) return own;
+  return { paper: shared.paper, pages: shared.pages + own.pages, strokes: [...shared.strokes, ...own.strokes.map((s) => ({ ...s, pg: s.pg + shared.pages }))] };
+}
 export const PAGE_H = 1414; // board page height (satya-board.js default)
 export interface Result { out: Out[]; put?: Stroke[]; del?: string[]; meta?: boolean }
 
 export const newMeta = (): BoardMeta => ({ paper: "grid", pages: 1, locked: false, follow: true, view: null, seq: 0 }); // Follow me starts on: students see the teacher's page
 const ID = /^[A-Za-z0-9_-]{6,40}$/;
 const num = (v: unknown, lo: number, hi: number) => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
-export const canDraw = (meta: BoardMeta, tag: BoardTag) => tag.writable && (tag.teacher || (!meta.locked && !meta.block?.draw.includes(tag.id)));
-export const canChat = (meta: Perms, tag: BoardTag) => tag.teacher || (!meta.chatOff && !meta.block?.chat.includes(tag.id));
-export const canFiles = (meta: Perms, tag: BoardTag) => tag.teacher || (!meta.filesOff && !meta.block?.files.includes(tag.id));
-export const permsOf = (meta: Perms) => ({ chatOff: !!meta.chatOff, filesOff: !!meta.filesOff, block: meta.block || { draw: [], chat: [], files: [] } });
+export const canDraw = (meta: BoardMeta, tag: BoardTag) => tag.writable && (tag.teacher || !!meta.allow?.draw.includes(tag.id) || (!meta.locked && !meta.block?.draw.includes(tag.id)));
+export const canChat = (meta: Perms, tag: BoardTag) => tag.teacher || !!meta.allow?.chat.includes(tag.id) || (!meta.chatOff && !meta.block?.chat.includes(tag.id));
+export const canFiles = (meta: Perms, tag: BoardTag) => tag.teacher || !!meta.allow?.files.includes(tag.id) || (!meta.filesOff && !meta.block?.files.includes(tag.id));
+export const permsOf = (meta: Perms) => ({ chatOff: !!meta.chatOff, filesOff: !!meta.filesOff, block: meta.block || { draw: [], chat: [], files: [] }, allow: meta.allow || { draw: [], chat: [], files: [] } });
 
 // Checks a stroke sent by a browser and returns the stored shape, or null.
 export function cleanStroke(raw: unknown, meta: BoardMeta, by: number): Stroke | null {
@@ -175,9 +184,12 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
       const what = String(m.what), on = !!m.on, id = Number(m.id) || 0;
       if (!["draw", "chat", "files"].includes(what)) return { out: [] };
       const b = meta.block ||= { draw: [], chat: [], files: [] };
-      const list = b[what as "draw" | "chat" | "files"];
-      if (id) { const i = list.indexOf(id); if (on && i >= 0) list.splice(i, 1); if (!on && i < 0 && list.length < 200) list.push(id); }
-      else { if (what === "draw") meta.locked = !on; else if (what === "chat") meta.chatOff = !on; else meta.filesOff = !on; list.length = 0; }
+      const a = meta.allow ||= { draw: [], chat: [], files: [] };
+      const w = what as "draw" | "chat" | "files", list = b[w], ok = a[w];
+      const allOff = w === "draw" ? meta.locked : w === "chat" ? !!meta.chatOff : !!meta.filesOff;
+      const drop = (l: number[]) => { const i = l.indexOf(id); if (i >= 0) l.splice(i, 1); }, put = (l: number[]) => { if (!l.includes(id) && l.length < 200) l.push(id); };
+      if (id) { drop(list); drop(ok); if (on && allOff) put(ok); if (!on && !allOff) put(list); }
+      else { ok.length = 0; if (what === "draw") meta.locked = !on; else if (what === "chat") meta.chatOff = !on; else meta.filesOff = !on; list.length = 0; }
       return { out: [{ to: "all", msg: { t: "perm", locked: meta.locked, ...permsOf(meta) } }], meta: true };
     }
     case "calc": // teacher shows their Satya Calc 84 to the class (on) or stops (off); a fresh shared calculator each time
@@ -199,7 +211,8 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
     }
     case "lock":
       meta.locked = !!m.on;
-      return { out: [{ to: "all", msg: { t: "lock", on: meta.locked } }], meta: true };
+      if (meta.allow) meta.allow.draw = []; // pausing or resuming drawing starts afresh: nobody keeps a special pen
+      return { out: [{ to: "all", msg: { t: "lock", on: meta.locked } }, { to: "all", msg: { t: "perm", locked: meta.locked, ...permsOf(meta) } }], meta: true };
     case "cursors": // teacher: show live pointers (on by default)
       meta.curOff = !m.on;
       return { out: [{ to: "all", msg: { t: "cursors", on: !meta.curOff } }], meta: true };
