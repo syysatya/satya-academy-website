@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Congruence through transformations worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 5 · Lesson 5</b>
+<h1>Congruence through transformations</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">A turn and a slide carry one triangle onto the other.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,poly,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const map=(V,...f)=>f.reduce((v,g)=>v.map(g),V);
+const pl=(s,l)=>svg(440,340,plane(s),l);
+const P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+const J=[[-6,1],[-3,1],[-2,4],[-5,5]],K=map(J,move.x(0),move.by(1,-5)),A=[[1,1],[5,1],[1,4]],A1=map(A,move.turn(90)),A2=map(A1,move.by(-1,-6));
+const N=[[1,1],[4,1],[5,4]],N2=map(N,move.turn(180),move.by(-2,6));
+const B=[[2,2],[6,2],[2,5]];
+const two=(V,n,W,m)=>shape(V,{names:n})+shape(W,{names:m}).replaceAll('var(--blue)','var(--pt)');
+const PARTS=[
+{id:'def',t:'Congruence and rigid motions',s:'Congruent?',lead:'Two figures are <b>congruent</b> if a sequence of <b>rigid motions</b> maps one exactly onto the other. If any step must change the size or shape, the figures are not congruent.',demo:'<h3>Step through it: map △ABC onto △RST</h3><div id="demo"></div>',q:[
+ {id:'a1',wide:1,stack:1,type:'rows',p:'Are the preimage and the final image congruent?',rows:txt([['Reflect across y = 4, then translate along (3, −1).',0],['Translate along (5, 5), then double every length.',1],['Rotate 90°, then rotate 45° about another point.',0],['Apply the rule (x, y) → (3x, y).',1]],['Congruent','Not congruent']),hint:'Is every step a reflection, a translation, or a rotation?',sol:'Rows 1 and 3 use only rigid motions. Doubling the lengths changes the size, and (3x, y) stretches the figure sideways.'},
+ {id:'a2',type:'one',fig:pl(two([[-7,1],[-3,1],[-7,4]],'ABC',[[2,-4],[6,-4],[2,-2]],'DEF'),'Right triangles with legs 4 and 3, and 4 and 2'),p:'Is △ABC congruent to △DEF?',opts:['Yes, by a translation','Yes, by a rotation','No, one leg is shorter'],ans:2,hint:'Count the lengths of the legs of each triangle.',sol:'The legs of △ABC are 4 and 3. The legs of △DEF are 4 and 2. Rigid motions keep lengths, so the triangles are <b>not congruent</b>.'},
+ {id:'a3',type:'one',col:1,p:'Which rule does <b>not</b> give a congruent image?',opts:['(x, y) → (−y, x)','(x, y) → (x + 4, y − 9)','(x, y) → (2x, 2y)','(x, y) → (y, x)'],ans:2,hint:'Find the rule that changes lengths.',sol:'(2x, 2y) doubles every length. The others are a 90° rotation, a translation, and a reflection across y = x.'}]},
+{id:'statements',t:'Congruence statements',s:'Statements',lead:'The order of the letters shows which points match. △ABC ≅ △RST means A → R, B → S, and C → T. You may start at another letter if <b>both</b> names change in the same way.',q:[
+ {id:'b1',wide:1,type:'rows',p:'A rigid motion maps A → R, B → S, and C → T. Is each statement correct?',rows:txt([['△ABC ≅ △RST',0],['△BCA ≅ △STR',0],['△ABC ≅ △TSR',1],['△CAB ≅ △TRS',0]],['Correct','Incorrect']),hint:'Match the letters one by one: first with first, second with second.',sol:'In △ABC ≅ △TSR, A would match T. But A maps to R, so it is incorrect. The others keep every pair.'},
+ {id:'b2',type:'num',p:'△PQR is reflected to give △XYZ, so △PQR ≅ △XYZ. PQ = 4x − 5, XY = 2x + 9, and m∠R = 52°. Find each value.',f:[['<i>x</i> =',7],['XY =',23],['m∠Z =',52]],hint:'{s:PQ} matches {s:XY}, and ∠R matches ∠Z.',sol:'4x − 5 = 2x + 9 → <b>x = 7</b>. XY = 2(7) + 9 = <b>23</b>. m∠Z = m∠R = <b>52°</b>.'},
+ {id:'b3',type:'one',fig:pl(two(J,'JKLM',K,'STUV'),'Two congruent quadrilaterals'),p:'Which statement is correct?',opts:['JKLM ≅ STUV','JKLM ≅ TSVU','JKLM ≅ VUTS','JKLM ≅ UVST'],ans:0,hint:'Reflect JKLM across the y-axis. Then see where each corner lands after a slide.',sol:'Reflecting across the y-axis and sliding along (1, −5) maps J → S, K → T, L → U, and M → V: <b>JKLM ≅ STUV</b>.'}],
+ more(){const x=rnd(3,12),a=rnd(3,5),c=rnd(1,2),b=rnd(1,9),d=(a-c)*x+b;return{x,html:`<p>△ABC maps onto △DEF by a rotation. AB = ${a}<i>x</i> + ${b} and DE = ${c==1?'':c}<i>x</i> + ${d}. Find <i>x</i>.</p>`,ok:`Both sides are ${a*x+b} units long.`,hint:'The sides match, so set the two lengths equal.'}}},
+{id:'sequence',t:'Find the sequence',s:'Sequence',lead:'First compare the <b>orientation</b>. If the order of the letters is reversed, you need a reflection. Next, turn or flip the figure so it faces the same way. Then <b>slide</b> it into place. More than one sequence can be correct.',q:[
+ {id:'c1',type:'num',p:'△ABC is rotated 180° about the origin. Which vector (a, b) then slides the image onto △RST?',fig:pl(two(N,'ABC',N2,'RST'),'Triangle ABC at the right and triangle RST at the upper left'),f:[['a =',-2],['b =',6]],hint:'A(1, 1) turns to (−1, −1). R is at (−3, 5).',sol:'From (−1, −1) to (−3, 5): <b>(−2, 6)</b>'},
+ {id:'c2',type:'plot',img:2,names:'ABC',start:[[-7,5],[-5,5],[-3,5]],goal:map(B,move.y(0),move.by(-7,1)),draw:shape(B,{names:'ABC'}),p:'Reflect △ABC across the x-axis, then translate along (−7, 1). Place A″, B″, and C″.',hint:'A(2, 2) → A′(2, −2) → A″(−5, −1)',sol:'A″(−5, −1), B″(−1, −1), C″(−5, −4)'},
+ {id:'c3',wide:1,stack:1,type:'rows',p:'△ABC ≅ △DEF. Which kind of motion could map △ABC onto △DEF?',rows:txt([['Same orientation, and matching sides are parallel and point the same way',0],['Same orientation, but the triangle faces another way',1],['Opposite orientation',2]],['A translation','A rotation','A reflection or glide reflection']),hint:'Only motions with one reflection reverse the order of the letters.',sol:'Not flipped and not turned: a translation. Turned but not flipped: a rotation. Flipped: a reflection or a glide reflection.'},
+ {id:'c4',wide:1,type:'order',p:'Put the proof in order. Given: a rotation and then a translation map △ABC onto △DEF. Show: {s:AB} ≅ {s:DE}.',items:['Matching sides of congruent triangles are congruent, so {s:AB} ≅ {s:DE}.','A rotation and a translation are rigid motions.','So △ABC ≅ △DEF.','A rotation and then a translation map △ABC onto △DEF. (Given)'],ans:[3,1,2,0],hint:'Start with the given, and end with what you must show.',sol:'Given, then name the rigid motions, then use the definition of congruence, then use CPCTC.'}]}];
+Sheet.run({key:'satya-geo-ch24-v1',parts:PARTS,ready(){const f=(s,l)=>pl(two(A,'ABC',A2,'RST')+s,l),g=shape(A1,{names:'ABC',img:1}).replaceAll('var(--pt)','var(--ok)');
+ $('#heroFig').innerHTML=f(g,'Triangle ABC turned and then moved onto triangle RST');
+ steps($('#demo'),[[f('','Two triangles'),'The letters A → B → C and R → S → T go around the same way, so no reflection is needed.'],[f(g,'After the rotation'),'Rotate △ABC 90° counterclockwise about the origin. The dashed image faces the same way as △RST.'],[f(g+A1.map((p,i)=>ln(...C(p),...C(A2[i]),'>').replaceAll('var(--blue)','var(--ink)')).join(''),'The translation'),'Translate along (−1, −6). Now A → R, B → S, and C → T.'],[f('','Congruent triangles'),'Two rigid motions map one triangle onto the other, so △ABC ≅ △RST.']])}});
+}
+</script></body></html>

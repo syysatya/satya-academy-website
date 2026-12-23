@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Proportions in triangles worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 6 · Lesson 5</b>
+<h1>Proportions in triangles</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">A parallel line cuts both sides in the same ratio.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,tri,poly,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,frac:F,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const map=(V,...f)=>f.reduce((v,g)=>v.map(g),V),mid=(a,b,t=.5)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const pl=(s,l)=>svg(440,340,plane(s),l);
+const P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+// triangle ABC (A on top) with D on AB and E on AC, DE parallel to BC. L = labels [AD, DB, AE, EC, DE, BC]
+const cut=(t,L=[],n='ABCDE',par=1)=>{const A=[180,28],B=[50,205],K=[330,205],D=mid(A,B,t),E=mid(A,K,t),lb=(a,b,s,x)=>{const m=mid(a,b);return s?tx(m[0]+x*(12+String(s).length*4),m[1]-4,s):''},nm=(p,s,x,y)=>`<text x="${p[0]+x}" y="${p[1]+y}" text-anchor="middle">${s}</text>`;
+ return poly([A,B,K],{par:[0,par,0]})+poly([A,D,E],{par:[0,par,0]})+lb(A,D,L[0],-1)+lb(D,B,L[1],-1)+lb(A,E,L[2],1)+lb(E,K,L[3],1)+(L[4]?tx(mid(D,E)[0]-26,D[1]+20,L[4]):'')+(L[5]?tx(190,226,L[5]):'')+nm(A,n[0],0,-9)+nm(B,n[1],-14,6)+nm(K,n[2],14,6)+nm(D,n[3],-15,3)+nm(E,n[4],15,3)};
+const cutF=(...a)=>svg(380,235,cut(...a),'Triangle with a segment parallel to its base');
+const three=(a,b,c,d)=>{const Y=[35,100,185],l=(x,y)=>x+(y-35)*.2,r=y=>250+(y-35)*.55;return svg(420,220,Y.map((y,i)=>ln(30,y,390,y,'<>')+`<path d="M${200} ${y-6}l8 6-8 6" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`).join('')+[l,x=>r(x)].map((f,i)=>{const g=i?r:y=>150-(y-35)*.35;return ln(g(15),15,g(207),207).replace('var(--blue)','var(--pt)')}).join('')+tx(110-0,73,a)+tx(85,148,b)+tx(300,73,c)+tx(343,148,d),'Three parallel lines cut by two transversals')};
+const bis=(ab,ac,bd,dc,n=1)=>{const B=[35,185],K=[345,185],A=[150,40],u=Math.hypot(A[0]-B[0],A[1]-B[1]),v=Math.hypot(A[0]-K[0],A[1]-K[1]),D=mid(B,K,u/(u+v)),g=p=>Math.atan2(A[1]-p[1],p[0]-A[0])*180/Math.PI,b=g(B),d=g(D),k=g(K),t=(p,s,x,y)=>`<text x="${p[0]+x}" y="${p[1]+y}" text-anchor="middle">${s}</text>`;
+ return poly([A,B,K])+ln(...A,...D)+arc(...A,b,d,24)+arc(...A,d,k,30)+t(A,'A',0,-10)+t(B,'B',-13,8)+t(K,'C',13,8)+t(D,'D',0,24)+tx(68,106,ab)+tx(270,100,ac)+tx((B[0]+D[0])/2,206,bd)+tx((D[0]+K[0])/2,206,dc)};
+const bisF=(...a)=>svg(380,220,bis(...a),'Triangle ABC with angle bisector AD');
+const PARTS=[
+{id:'split',t:'Triangle Proportionality Theorem',s:'Parallel to a side',lead:'A line <b>parallel</b> to one side of a triangle divides the other two sides <b>proportionally</b>: '+F('AD','DB')+' = '+F('AE','EC')+'. The converse is also true: if the ratios are equal, the lines are parallel.',demo:'<h3>Try it: slide {s:DE}. Compare the two ratios.</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'a1',type:'num',p:'{s:DE} ∥ {s:BC}. Find EC.',fig:cutF(.5714,['8','6','12','?']),f:[['EC =',9]],hint:F(8,6)+' = '+F(12,'EC'),sol:'8 · EC = 72 → <b>EC = 9</b>'},
+ {id:'a2',type:'num',p:'{s:DE} ∥ {s:BC}. Find <i>x</i>.',fig:cutF(.375,['x','10','9','15']),f:[['<i>x</i> =',6]],hint:F('x',10)+' = '+F(9,15),sol:'15x = 90 → <b>x = 6</b>'},
+ {id:'a3',wide:1,type:'rows',p:'D is on {s:AB} and E is on {s:AC}. Is {s:DE} ∥ {s:BC}?',rows:txt([['AD = 6, DB = 4, AE = 9, EC = 6',0],['AD = 5, DB = 3, AE = 7, EC = 4',1],['AD = 10, DB = 4, AE = 15, EC = 6',0]],['Parallel','Not parallel']),hint:'Compare AD/DB with AE/EC. Cross multiply.',sol:'Row 1: 6 × 6 = 4 × 9. Row 2: 5 × 4 = 20 but 3 × 7 = 21. Row 3: 10 × 6 = 4 × 15.'},
+ {id:'a4',type:'num',p:'{s:DE} ∥ {s:BC}. Find DE.',fig:cutF(.6667,['4','2','','','?','15']),f:[['DE =',10]],hint:'{s:DE} and {s:BC} are sides of similar triangles. Use the whole side AB = 6.',sol:F('AD','AB')+' = '+F('DE','BC')+': '+F(4,6)+' = '+F('DE',15)+' → <b>DE = 10</b>. Do not use 4/2 here, because {s:DE} is not a piece of a side.'}]},
+{id:'lines',t:'Three parallel lines',s:'Parallel lines',lead:'Three or more parallel lines cut <b>any two transversals</b> into proportional parts.',q:[
+ {id:'b1',type:'num',p:'The three horizontal lines are parallel. Find <i>x</i>.',fig:three('8','12','10','x'),f:[['<i>x</i> =',15]],hint:F(8,12)+' = '+F(10,'x'),sol:'8x = 120 → <b>x = 15</b>'},
+ {id:'b2',type:'num',p:'The three horizontal lines are parallel. Find <i>x</i>.',fig:three('6','9','x + 2','12'),f:[['<i>x</i> =',6]],hint:F(6,9)+' = '+F('x + 2',12),sol:'9(x + 2) = 72 → x + 2 = 8 → <b>x = 6</b>'},
+ {id:'b3',type:'one',col:1,p:'Parallel fence posts are the same distance apart. A sloping rail crosses them. What is true of the pieces of rail between the posts?',opts:['They get longer up the slope','They are all congruent','They are equal to the distance between posts'],ans:1,hint:'The ratio of the gaps is 1 : 1.',sol:'Equal gaps give a ratio of 1 : 1, so the pieces of rail are <b>congruent</b>. They are longer than the gaps, because the rail slopes.'}],
+ more(){const p=rnd(2,6),q=rnd(2,7),m=rnd(2,4),n=rnd(5,8),x=q*n;return{x,html:`<p>Three parallel lines cut one transversal into ${p*m} and ${q*m}, and another into ${p*n} and <i>x</i>. Find <i>x</i>.</p>`,ok:`${p*m} : ${q*m} = ${p*n} : ${x}.`,hint:`${F(p*m,q*m)} = ${F(p*n,'x')}`}}},
+{id:'bisector',t:'Angle Bisector Theorem',s:'Angle bisector',lead:'An <b>angle bisector</b> of a triangle divides the opposite side in the same ratio as the other two sides: if {s:AD} bisects ∠A, then '+F('BD','DC')+' = '+F('AB','AC')+'.',q:[
+ {id:'c1',type:'num',p:'{s:AD} bisects ∠A. Find DC.',fig:bisF('12','18','8','?'),f:[['DC =',12]],hint:F(8,'DC')+' = '+F(12,18),sol:'12 · DC = 144 → <b>DC = 12</b>'},
+ {id:'c2',type:'num',p:'{s:AD} bisects ∠A. AB = 10, AC = 14, and BC = 12. Find BD and DC.',fig:bisF('10','14','',''),f:[['BD =',5],['DC =',7]],hint:'BD : DC = 10 : 14 = 5 : 7, and BD + DC = 12.',sol:'5x + 7x = 12 → x = 1. <b>BD = 5</b> and <b>DC = 7</b>'},
+ {id:'c3',type:'num',p:'{s:AD} bisects ∠A. Find <i>x</i>.',fig:bisF('9','15','x + 1','x + 5'),f:[['<i>x</i> =',5]],hint:'15(x + 1) = 9(x + 5)',sol:'15x + 15 = 9x + 45 → 6x = 30 → <b>x = 5</b>. The parts are 6 and 10.'},
+ {id:'c4',wide:1,type:'rows',p:'D is on {s:BC}. Does {s:AD} bisect ∠A?',rows:txt([['AB = 6, AC = 9, BD = 4, DC = 6',0],['AB = 8, AC = 12, BD = 5, DC = 8',1],['AB = 7, AC = 7, BD = 3, DC = 3',0]],['Yes','No']),hint:'The converse is true too. Check AB/AC = BD/DC.',sol:'Row 1: 6 × 6 = 9 × 4. Row 2: 8 × 8 = 64 but 12 × 5 = 60. Row 3: both ratios are 1.'}]}];
+const live=n=>{const a=2*n,b=20-a,c=+(2.4*n).toFixed(1),d=+(24-c).toFixed(1);return[cut(n/10,[a+'',b+'',c+'',d+'']),a,b,c,d]};
+Sheet.run({key:'satya-geo-ch29-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=svg(380,235,live(6)[0],'Segment DE parallel to BC');let v=5;
+ slide($('#demo'),{min:1,max:9,h:275,label:'Position of DE',get:()=>v,set:x=>v=x,draw:(n,X)=>{const[s,a,b,c,d]=live(n);$('#deq').textContent=`AD ÷ DB = ${a} ÷ ${b} = ${+(a/b).toFixed(2)} · AE ÷ EC = ${c} ÷ ${d} = ${+(c/d).toFixed(2)}`;return`<g transform="translate(30 0)">${s}</g>`+track(n,X,2,8,255)}})}});
+}
+</script></body></html>

@@ -7,7 +7,7 @@ const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelecto
 const EMBED=document.documentElement.classList.contains('embed');
 // ---- notation: {s:AB} segment, {r:AB} ray, {l:AB} line
 const NM={s:'segment',r:'ray',l:'line'},CP={s:'M0 5H30',r:'M0 5H29M24 1L30 5L24 9',l:'M1 5H29M6 1L0 5L6 9M24 1L30 5L24 9'};
-const T=s=>s.replace(/\{([srl]):(\w+)\}/g,(_,c,n)=>`<span class="m" role="img" aria-label="${NM[c]} ${n}"><svg viewBox="0 0 30 10" preserveAspectRatio="none" aria-hidden="true"><path d="${CP[c]}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>${n}</span>`);
+const T=s=>s.replace(/\{([srl]):([\w′]+)\}/g,(_,c,n)=>`<span class="m" role="img" aria-label="${NM[c]} ${n}"><svg viewBox="0 0 30 10" preserveAspectRatio="none" aria-hidden="true"><path d="${CP[c]}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>${n}</span>`);
 // ---- 2D figure helpers
 const svg=(w,h,s,l='')=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${s}</svg>`;
 const hd=(x,y,a)=>{const p=d=>`${x-11*Math.cos(a+d)} ${y-11*Math.sin(a+d)}`;return`<path d="M${p(.42)}L${x} ${y}L${p(-.42)}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`};
@@ -56,7 +56,7 @@ function scene(el,o){
 // ---- draggable point on a segment
 function slide(el,o){ // min,max,get,set,draw(value,x)
  const X=v=>30+(v-o.min)/(o.max-o.min)*380;let on=0;
- el.innerHTML=`<svg viewBox="0 0 440 ${o.h||110}" tabindex="0" role="slider" aria-label="${o.label}" aria-valuemin="${o.min}" aria-valuemax="${o.max}" style="cursor:grab"></svg>`;const s=el.firstChild;
+ el.innerHTML=`<svg viewBox="0 0 440 ${o.h||110}" tabindex="0" role="slider" aria-label="${o.label}" aria-valuemin="${o.min}" aria-valuemax="${o.max}" style="cursor:grab;touch-action:pan-y"></svg>`;const s=el.firstChild;
  const d=()=>{const v=o.get();s.setAttribute('aria-valuenow',v);s.innerHTML=o.draw(v,X)};
  const mv=e=>{const r=s.getBoundingClientRect(),v=o.min+((e.clientX-r.left)/r.width*440-30)/380*(o.max-o.min);o.set(Math.max(o.min+1,Math.min(o.max-1,Math.round(v))));d()};
  s.onpointerdown=e=>{on=1;s.setPointerCapture(e.pointerId);mv(e)};s.onpointermove=e=>on&&mv(e);s.onpointerup=s.onpointercancel=()=>on=0;
@@ -104,16 +104,56 @@ const triAngles=P=>{const a=[0,1,2].map(i=>dirs(P,i)[1]),r=a.map(Math.round);con
 // names of a triangle on the grid (whole-number points, so tests are exact)
 function triType(v){const q=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2,s=[q(v[0],v[1]),q(v[1],v[2]),q(v[2],v[0])].sort((a,b)=>a-b),flat=(v[1][0]-v[0][0])*(v[2][1]-v[0][1])==(v[2][0]-v[0][0])*(v[1][1]-v[0][1]);
  return{sq:s,flat,angle:s[0]+s[1]==s[2]?'right':s[0]+s[1]>s[2]?'acute':'obtuse',side:s[0]==s[2]?'equilateral':s[0]==s[1]||s[1]==s[2]?'isosceles':'scalene'}}
+// ---- polygons. o as for tri(), plus par = arrow marks per side and diag = pairs of corners to join
+function poly(P,o={}){const n=P.length,g=[0,1].map(k=>P.reduce((s,p)=>s+p[k],0)/n),N=o.names||[];
+ let s=`<path d="M${P.join('L')}Z" fill="var(--face)" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>`;(o.diag||[]).forEach(([a,b])=>s+=ln(...P[a],...P[b]));
+ P.forEach((a,i)=>{const b=P[(i+1)%n],c=P[(i+n-1)%n],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L];let q=[u[1],-u[0]];if((m[0]-g[0])*q[0]+(m[1]-g[1])*q[1]<0)q=q.map(v=>-v);
+  if(o.ticks?.[i])s+=tk(...a,...b,o.ticks[i]);
+  if(o.par?.[i]){const f=u[0]<-.01||(Math.abs(u[0])<=.01&&u[1]>0)?-1:1,w=u.map(v=>v*f);for(let k=0;k<o.par[i];k++){const x=m[0]+w[0]*(4+k*8+(o.ticks?.[i]?16:0)),y=m[1]+w[1]*(4+k*8+(o.ticks?.[i]?16:0));s+=`<path d="M${x-w[0]*9-w[1]*6} ${y-w[1]*9+w[0]*6}L${x} ${y}L${x-w[0]*9+w[1]*6} ${y-w[1]*9-w[0]*6}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`}}
+  if(o.sides?.[i]){const f=15+Math.abs(q[0])*String(o.sides[i]).length*3.6;s+=tx(m[0]+q[0]*f,m[1]+q[1]*f+6,o.sides[i])}
+  const deg=p=>(Math.atan2(a[1]-p[1],p[0]-a[0])*180/Math.PI+360)%360;let d=deg(b),w=(deg(c)-d+360)%360;if(w>180){d=deg(c);w=360-w}
+  if(o.sq?.includes(i))s+=sq(...a,d);else if(o.arcs?.[i])s+=arc(...a,d,d+w,18,o.arcs[i],'var(--ink)');
+  if(o.angles?.[i]){const t=String(o.angles[i]);s+=lab(...a,d+w/2,Math.min(74,22+t.length*3.2+(w<62?(62-w)*.75:0)),t)}
+  if(N[i]){const r=Math.hypot(a[0]-g[0],a[1]-g[1])||1;s+=`<text x="${a[0]+(a[0]-g[0])/r*17}" y="${a[1]+(a[1]-g[1])/r*17+6}" text-anchor="middle">${N[i]}</text>`}});return s}
+const polyAngles=P=>P.map((a,i)=>{const n=P.length,d=p=>Math.atan2(a[1]-p[1],p[0]-a[0])*180/Math.PI,w=(d(P[(i+n-1)%n])-d(P[(i+1)%n])+720)%360;return Math.round(w>180?360-w:w)});
+// best name of a quadrilateral on the grid (corners in order), or '' when it is crossed, flat or dented
+function quadType(v){const e=v.map((p,i)=>[v[(i+1)%4][0]-p[0],v[(i+1)%4][1]-p[1]]),x=(a,b)=>a[0]*b[1]-a[1]*b[0],t=e.map((a,i)=>Math.sign(x(a,e[(i+1)%4])));if(t[0]==0||t.some(z=>z!=t[0]))return'';
+ const l=e.map(a=>a[0]**2+a[1]**2),p1=x(e[0],e[2])==0,p2=x(e[1],e[3])==0,r=e[0][0]*e[1][0]+e[0][1]*e[1][1]==0;
+ if(p1&&p2)return l[0]==l[1]?(r?'square':'rhombus'):r?'rectangle':'parallelogram';if(p1||p2)return(p1?l[1]==l[3]:l[0]==l[2])?'isosceles trapezoid':'trapezoid';return(l[0]==l[1]&&l[2]==l[3])||(l[1]==l[2]&&l[3]==l[0])?'kite':'quadrilateral'}
+const parFix=(v,i)=>{const w=v.map(p=>[...p]);if(i==2){const d=[w[2][0]-w[1][0],w[2][1]-w[1][1]];w[3]=[w[0][0]+d[0],w[0][1]+d[1]]}else w[2]=[w[1][0]+w[3][0]-w[0][0],w[1][1]+w[3][1]-w[0][1]];return w}; // keeps ABCD a parallelogram
 const G=p=>[28+p[0]*24,226-p[1]*24];
 function triBox(el,o){ // a triangle on a 16 by 8 grid; corners in o.move can be dragged or moved with the arrow keys. o.draw(px points, grid points) draws it
- el.innerHTML='<svg viewBox="0 0 440 250" role="group" aria-label="Triangle on a grid" style="touch-action:pan-y"></svg>';const s=el.firstChild;let on=-1;
+ el.innerHTML='<svg viewBox="0 0 440 250" role="group" aria-label="Triangle on a grid" style="touch-action:pan-y"></svg>';const s=el.firstChild;let on=-1;hold(s);
  const d=()=>{const v=o.get(),P=v.map(G);let h='';for(let x=0;x<17;x++)for(let y=0;y<9;y++)h+=`<circle cx="${28+x*24}" cy="${226-y*24}" r="1.4" fill="var(--rule)"/>`;h+=o.draw(P,v);
-  (o.move||[0,1,2]).forEach(i=>h+=`<circle cx="${P[i][0]}" cy="${P[i][1]}" r="9" fill="var(--pt)"/><circle data-k="${i}" tabindex="0" role="button" aria-label="Corner ${'ABC'[i]} at ${v[i]}. Use the arrow keys" cx="${P[i][0]}" cy="${P[i][1]}" r="22" fill="transparent" style="cursor:grab;touch-action:none"/>`);s.innerHTML=h};
- const put=(i,x,y)=>{const v=o.get().map(p=>[...p]);v[i]=[Math.max(0,Math.min(16,x)),Math.max(0,Math.min(8,y))];const t=triType(v);if(t.flat)return;o.set(v);d()};
+  (o.move||v.map((_,i)=>i)).forEach(i=>h+=`<circle cx="${P[i][0]}" cy="${P[i][1]}" r="9" fill="var(--pt)"/><circle data-k="${i}" tabindex="0" role="button" aria-label="Corner ${'ABCD'[i]} at ${v[i]}. Use the arrow keys" cx="${P[i][0]}" cy="${P[i][1]}" r="22" fill="transparent" style="cursor:grab;touch-action:none"/>`);s.innerHTML=h};
+ const put=(i,x,y)=>{const v=o.get().map(p=>[...p]);v[i]=[Math.max(0,Math.min(16,x)),Math.max(0,Math.min(8,y))];if(v.length==3?triType(v).flat:!quadType(o.fix?o.fix(v,i):v))return;const w=o.fix?o.fix(v,i):v;if(w.some(p=>p[0]<0||p[0]>16||p[1]<0||p[1]>8))return;o.set(w);d()};
  s.onpointerdown=e=>{const k=e.target.dataset?.k;if(k===undefined)return;on=+k;s.setPointerCapture(e.pointerId)};
  s.onpointermove=e=>{if(on<0)return;const r=s.getBoundingClientRect();put(on,Math.round(((e.clientX-r.left)/r.width*440-28)/24),Math.round((226-(e.clientY-r.top)/r.height*250)/24))};s.onpointerup=s.onpointercancel=()=>on=-1;
  s.onkeydown=e=>{const k=e.target.dataset?.k,m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(k===undefined||!m)return;e.preventDefault();const p=o.get()[k];put(+k,p[0]+m[0],p[1]+m[1]);$(`[data-k="${k}"]`,s)?.focus()};d();return d}
+// ---- coordinate plane, x from -8 to 8 and y from -6 to 6. Points are [x,y] on the plane
+const C=p=>[220+p[0]*25,170-p[1]*25],neg=n=>(n<0?'−':'')+Math.abs(n);
+const plane=(s='')=>{let h='';for(let i=-8;i<9;i++)h+=`<path d="M${220+i*25} 20V320" stroke="var(--rule)" stroke-width="${i?.8:0}"/>`;for(let j=-6;j<7;j++)h+=`<path d="M20 ${170-j*25}H420" stroke="var(--rule)" stroke-width="${j?.8:0}"/>`;
+ h+='<path d="M12 170H428M220 12V328" stroke="var(--ink)" stroke-width="1.6"/>';const t=(x,y,v)=>`<text x="${x}" y="${y}" text-anchor="middle" style="font-style:normal;font-size:12px;opacity:.75">${v}</text>`;
+ for(let i=-8;i<9;i+=2)if(i)h+=t(220+i*25,184,neg(i));for(let j=-6;j<7;j+=2)if(j)h+=t(208,174-j*25,neg(j));return h+`<text x="432" y="164" text-anchor="middle">x</text><text x="232" y="16" text-anchor="middle">y</text>`+s};
+// figure on the plane: names per corner; img 1 or 2 = dashed first or second image
+function shape(V,o={}){const P=V.map(C),c=['var(--blue)','var(--pt)','var(--ok)'][o.img||0],g=[0,1].map(k=>P.reduce((s,p)=>s+p[k],0)/P.length);
+ return`<path d="M${P.join('L')}${P.length>2?'Z':''}" fill="${P.length>2&&!o.img?'var(--face)':'none'}" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" ${o.img?'stroke-dasharray="7 5"':''}/>`+P.map((p,i)=>{const r=Math.hypot(p[0]-g[0],p[1]-g[1]),u=r?[(p[0]-g[0])/r,(p[1]-g[1])/r]:[.6,-.8],n=o.names?.[i];return`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${c}"/>`+(n?`<text x="${p[0]+u[0]*(o.img?21:17)}" y="${p[1]+u[1]*(o.img?21:17)+6}" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px">${n}${"′".repeat(o.img||0)}</text>`:'')}).join('')}
+// mirror line x = k, y = k or y = x
+const mirror=(a,k=0,t='')=>{const[p,q]=a=='x'?[[k,6],[k,-6]]:a=='y'?[[-8,k],[8,k]]:[[-6,-6],[6,6]],l=a=='x'?[C(p)[0]+(k>6?-24:24),40]:a=='y'?[52,C(p)[1]-7]:[C(q)[0]+26,38];return ln(...C(p),...C(q)).replace('var(--blue)','var(--ink)').replace('fill="none"','fill="none" stroke-dasharray="10 5"')+`<text x="${l[0]}" y="${l[1]}" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px">${t||(a=='d'?'y = x':a+' = '+neg(k))}</text>`};
+// fraction in text
+const frac=(a,b)=>`<span role="img" aria-label="${a} over ${b}" style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px"><span style="border-bottom:1.5px solid;padding:0 4px">${a}</span><span>${b}</span></span>`;
+// moves of a point: dilation about a point, across x = k, across y = k, across y = x, slide, turn (degrees, anticlockwise) about a point
+const move={scale:(k,o=[0,0])=>p=>p.map((v,i)=>Math.round((o[i]+(v-o[i])*k)*1e6)/1e6+0),x:k=>p=>[2*k-p[0],p[1]],y:k=>p=>[p[0],2*k-p[1]],d:p=>[p[1],p[0]],by:(a,b)=>p=>[p[0]+a,p[1]+b],turn:(d,o=[0,0])=>p=>{const c=Math.cos(d*Math.PI/180),n=Math.sin(d*Math.PI/180),x=p[0]-o[0],y=p[1]-o[1],f=v=>Math.round(v*1e6)/1e6+0;return[f(o[0]+x*c-y*n),f(o[1]+x*n+y*c)]}};
+function planeBox(el,o){ // points on the plane that can be dragged or moved with the arrow keys; o.draw(points) draws the rest
+ el.innerHTML='<svg viewBox="0 0 440 340" role="group" aria-label="Coordinate plane" style="touch-action:pan-y"></svg>';const s=el.firstChild;let on=-1;hold(s);
+ const d=()=>{const v=o.get();s.innerHTML=plane(o.draw(v)+v.map((p,i)=>{const[x,y]=C(p);return`<circle cx="${x}" cy="${y}" r="9" fill="var(--pt)"/>`+(o.lock?'':`<circle data-k="${i}" tabindex="0" role="button" aria-label="Point ${o.names?.[i]||i+1} at ${p}. Use the arrow keys" cx="${x}" cy="${y}" r="21" fill="transparent" style="cursor:grab;touch-action:none"/>`)}).join(''))};
+ const put=(i,x,y)=>{const v=o.get().map(p=>[...p]);v[i]=[Math.max(-8,Math.min(8,x)),Math.max(-6,Math.min(6,y))];if(o.ok&&!o.ok(v[i]))return;o.set(v);d()};
+ s.onpointerdown=e=>{const k=e.target.dataset?.k;if(k===undefined)return;on=+k;s.setPointerCapture(e.pointerId)};
+ s.onpointermove=e=>{if(on<0)return;const r=s.getBoundingClientRect();put(on,Math.round(((e.clientX-r.left)/r.width*440-220)/25),Math.round((170-(e.clientY-r.top)/r.height*340)/25))};s.onpointerup=s.onpointercancel=()=>on=-1;
+ s.onkeydown=e=>{const k=e.target.dataset?.k,m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(k===undefined||!m)return;e.preventDefault();const p=o.get()[k];put(+k,p[0]+m[0],p[1]+m[1]);$(`[data-k="${k}"]`,s)?.focus()};d();return d}
 const track=(v,X,a,b,y)=>`<path d="M${X(a)} ${y}H${X(b)}" stroke="var(--rule)" stroke-width="6" stroke-linecap="round"/><circle cx="${X(v)}" cy="${y}" r="13" fill="var(--pt)"/>`;
+// phones: a finger on a draggable point moves the point, it does not scroll the page (touch-action is ignored inside an svg)
+const hold=s=>s.addEventListener('touchstart',e=>{if(e.target.dataset?.k!==undefined)e.preventDefault()},{passive:false});
 const sameSet=(a,b)=>a.length==b.length&&a.every(x=>b.includes(x));
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 // ---- state
@@ -130,12 +170,13 @@ function judge(q){ // null incomplete, else array of booleans
  if(q.type=='num')return q.f.some((_,i)=>isNaN(num(v?.[i])))?null:q.f.map((f,i)=>Math.abs(num(v[i])-f[1])<1e-6);
  if(q.type=='tap')return v?.length==q.n?[!!q.ok(v)]:null;
  if(q.type=='drag'||q.type=='turn')return v==null?null:[typeof q.goal=='function'?!!q.goal(v):v==q.goal];
+ if(q.type=='plot')return v?[v.every((p,i)=>p[0]==q.goal[i][0]&&p[1]==q.goal[i][1])]:null;
  if(q.type=='tri')return v?[!!q.ok(v)]:null;
  if(q.type=='order')return v?.length==q.items.length?[v.every((x,i)=>x==q.ans[i])]:null;
  if(q.type=='marks')return v?.some(Boolean)?[!!q.good(v)]:null;
  if(q.type=='pick')return v?.length?[sameSet(v,q.ans)]:null;
 }
-const NEED={tri:'Drag a corner first.',order:'Tap every step first.',num:'Type a number in every box first.',rows:'Answer every part first.',marks:'Tap the figure to add marks first.',drag:'Drag the point first.',turn:'Drag the ray first.',pick:'Tap your answer on the figure first.'};
+const NEED={plot:'Drag the pink points first.',tri:'Drag a corner first.',order:'Tap every step first.',num:'Type a number in every box first.',rows:'Answer every part first.',marks:'Tap the figure to add marks first.',drag:'Drag the point first.',turn:'Drag the ray first.',pick:'Tap your answer on the figure first.'};
 const box=q=>$('#q-'+q.id);
 function body(q){
  const s=st(q),el=$('.body',box(q)),lock=!!s.d,dis=lock?'disabled':'';
@@ -160,7 +201,9 @@ function body(q){
   el.innerHTML='<div class="fig"></div>';
   slide($('.fig',el),{...q.slide,get:()=>st(q).v??q.slide.start,set});
  }else if(q.type=='tri'){
-  el.innerHTML='<div class="fig"></div><p class="tip">Drag a pink corner, or select it and use the arrow keys.</p>';triBox($('.fig',el),{get:()=>st(q).v??q.start,set,move:q.move,draw:q.draw||(P=>tri(P,{names:'ABC'}))});
+  el.innerHTML='<div class="fig"></div><p class="tip">Drag a pink corner, or select it and use the arrow keys.</p>';triBox($('.fig',el),{get:()=>st(q).v??q.start,set,move:q.move,fix:q.fix,draw:q.draw||(P=>tri(P,{names:'ABC'}))});
+ }else if(q.type=='plot'){ // drag every point of the image to its place
+  el.innerHTML=`<div class="fig"></div><p class="tip">Drag each pink point, or select it and use the arrow keys.</p>`;planeBox($('.fig',el),{get:()=>st(q).v??q.start,set,lock,names:[...q.names],draw:v=>(q.draw||'')+shape(v,{names:q.names,img:q.img??1})});
  }else if(q.type=='turn'){
   el.innerHTML='<div class="fig"></div><p class="tip">Drag the ray, or use the arrow keys.</p>';turn($('.fig',el),{get:()=>st(q).v??q.start??20,set});
  }else if(q.type=='marks'||q.type=='pick'){ // tap parts of a figure: marks cycle 0-3, pick selects points
@@ -209,5 +252,5 @@ if(EMBED){const say=()=>parent.postMessage({saSheetHeight:Math.ceil(document.bod
  $('#reset').addEventListener('click',()=>{if(!arm)show(ids[0])});show(ids[0])}
 addEventListener('storage',e=>{if(e.key=='sa-theme'){const t=e.newValue;t=='light'||t=='dark'?document.documentElement.setAttribute('data-theme',t):document.documentElement.removeAttribute('data-theme')}});
 }
-window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,steps,trans,track,tri,triAngles,triType,triBox,rnd,run};
+window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,steps,trans,track,tri,triAngles,triType,triBox,poly,polyAngles,quadType,parFix,rnd,C,neg,plane,shape,mirror,move,frac,planeBox,run};
 })();

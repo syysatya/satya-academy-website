@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Similar triangles worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 6 · Lesson 4</b>
+<h1>Similar triangles</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">The sun makes the same angle with the post and the tree.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,tri,poly,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,frac:F,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const map=(V,...f)=>f.reduce((v,g)=>v.map(g),V),mid=(a,b,t=.5)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const pl=(s,l)=>svg(440,340,plane(s),l);
+const P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+// triangle ABC (A on top) with D on AB and E on AC, DE parallel to BC. L = labels [AD, DB, AE, EC, DE, BC]
+const cut=(t,L=[],n='ABCDE',par=1)=>{const A=[180,28],B=[50,205],K=[330,205],D=mid(A,B,t),E=mid(A,K,t),lb=(a,b,s,x)=>{const m=mid(a,b);return s?tx(m[0]+x*(12+String(s).length*4),m[1]-4,s):''},nm=(p,s,x,y)=>`<text x="${p[0]+x}" y="${p[1]+y}" text-anchor="middle">${s}</text>`;
+ return poly([A,B,K],{par:[0,par,0]})+poly([A,D,E],{par:[0,par,0]})+lb(A,D,L[0],-1)+lb(D,B,L[1],-1)+lb(A,E,L[2],1)+lb(E,K,L[3],1)+(L[4]?tx(mid(D,E)[0]-26,D[1]+20,L[4]):'')+(L[5]?tx(190,226,L[5]):'')+nm(A,n[0],0,-9)+nm(B,n[1],-14,6)+nm(K,n[2],14,6)+nm(D,n[3],-15,3)+nm(E,n[4],15,3)};
+const cutF=(...a)=>svg(380,235,cut(...a),'Triangle with a segment parallel to its base');
+const bow=(L=[])=>{const A=[70,45],B=[190,45],E=[150,105],k=-1.55,D=[E[0]+(A[0]-E[0])*k,E[1]+(A[1]-E[1])*k],K=[E[0]+(B[0]-E[0])*k,E[1]+(B[1]-E[1])*k],n=(p,s,x,y)=>`<text x="${p[0]+x}" y="${p[1]+y}" text-anchor="middle">${s}</text>`;return poly([A,B,E],{par:[1,0,0]})+poly([K,D,E],{par:[1,0,0]})+n(A,'A',-14,4)+n(B,'B',14,4)+n(D,'D',14,8)+n(K,'C',-14,8)+n(E,'E',18,6)+(L[0]?tx(130,33,L[0]):'')+(L[1]?tx((K[0]+D[0])/2,K[1]+24,L[1]):'')+(L[2]?tx(97,86,L[2]):'')+(L[3]?tx((D[0]+E[0])/2+14,(D[1]+E[1])/2-4,L[3]):'')};
+const sun=s=>{const y=205,x=30,u=17,p=(X,h,w)=>{const a=[X,y],b=[X,y-h*u],c=[X+w*u,y];return poly([a,c,b],{sq:[0]})+tx(X+w*u/2,y+20,w)+tx(X-13,y-h*u/2+5,h)};return p(x+5,2,s)+p(180,6,3*s)};
+const PARTS=[
+{id:'aa',t:'Angle-Angle similarity (AA)',s:'AA',lead:'If <b>two angles</b> of one triangle are congruent to two angles of another, the triangles are similar. The third angles must match too, because the angles add up to 180°.',demo:'<h3>Try it: drag to move the sun. A 2 m post and a 6 m tree make similar triangles.</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'a1',wide:1,type:'rows',p:'Two angles of each triangle are given. Are the triangles similar?',rows:txt([['48°, 65° and 65°, 67°',0],['30°, 80° and 80°, 60°',1],['90°, 35° and 90°, 55°',0]],['Similar','Not similar']),hint:'Find the third angle of each triangle first.',sol:'Row 1: both are 48°, 65°, 67°. Row 2: 30°, 80°, 70° and 80°, 60°, 40° do not match. Row 3: both are 90°, 35°, 55°.'},
+ {id:'a2',type:'num',p:'A 1.5 m tall girl has a 2 m shadow. At the same time, a tree has a 14 m shadow. How tall is the tree in m?',f:[['Height =',10.5]],hint:F(1.5,2)+' = '+F('h',14),sol:'The sun makes the same angle with both, so the triangles are similar by AA. 2<i>h</i> = 21 → <b><i>h</i> = 10.5 m</b>'},
+ {id:'a3',type:'one',fig:svg(360,250,bow(),'Segments AD and BC cross at E, AB parallel to CD'),p:'{s:AB} ∥ {s:CD}. Which statement is correct?',opts:['△ABE ~ △CDE','△ABE ~ △DCE','△ABE ~ △ECD'],ans:1,hint:'Alternate interior angles: ∠A ≅ ∠D and ∠B ≅ ∠C.',sol:'A matches D, B matches C, and E matches E: <b>△ABE ~ △DCE</b> by AA.'},
+ {id:'a4',type:'num',fig:svg(360,250,bow(['6','15','4','?']),'AB is 6, CD is 15, AE is 4'),p:'{s:AB} ∥ {s:CD}. Find DE.',f:[['DE =',10]],hint:F('AB','DC')+' = '+F('AE','DE'),sol:F(6,15)+' = '+F(4,'DE')+' → 6 · DE = 60 → <b>DE = 10</b>'}]},
+{id:'sides',t:'SAS and SSS similarity',s:'SAS and SSS',lead:'<b>SAS similarity:</b> two pairs of sides are proportional and the angles <b>between</b> them are congruent. <b>SSS similarity:</b> all three pairs of sides are proportional.',q:[
+ {id:'b1',wide:1,stack:1,type:'rows',p:'Which reason shows that △ABC ~ △DEF?',rows:txt([['∠A ≅ ∠D and ∠B ≅ ∠E',0],[F('AB','DE')+' = '+F('BC','EF')+' = '+F('AC','DF'),2],[F('AB','DE')+' = '+F('AC','DF')+' and ∠A ≅ ∠D',1],[F('AB','DE')+' = '+F('AC','DF')+' and ∠B ≅ ∠E',3]],['AA','SAS','SSS','Not enough']),hint:'For SAS, the angle must be between the two sides.',sol:'In the last row, ∠B is not between {s:AB} and {s:AC}, so the triangles might not be similar.'},
+ {id:'b2',type:'num',p:'For which value of <i>x</i> is △ADE ~ △ABC by SAS?',fig:cutF(.6667,['6','3','8','x'],'ABCDE',0),f:[['<i>x</i> =',4]],hint:'Both triangles share ∠A. You need '+F(6,9)+' = '+F(8,'8 + x'),sol:'6(8 + x) = 72 → 8 + x = 12 → <b>x = 4</b>'},
+ {id:'b3',wide:1,type:'rows',p:'The three sides of two triangles are given. Are the triangles similar?',rows:txt([['10, 14, 18 and 15, 21, 27',0],['6, 8, 11 and 9, 12, 16',1],['5, 12, 13 and 26, 24, 10',0]],['Similar','Not similar']),hint:'Put each list in order from shortest to longest.',sol:'Row 1: all ratios are 2/3. Row 2: 6/9 = 8/12, but 11/16 is different. Row 3: 5/10 = 12/24 = 13/26 = 1/2.'},
+ {id:'b4',type:'one',p:'In △UVW, UV = 8, UW = 10, and VW = 12. In △XYZ, XZ = 12, YZ = 15, and XY = 18. Which statement is correct?',opts:['△UVW ~ △XYZ','△UVW ~ △ZYX','△UVW ~ △ZXY','△UVW ~ △YXZ'],ans:2,hint:'Match shortest with shortest: {s:UV} with {s:XZ}. Then {s:UW} with {s:YZ}.',sol:'U is on the sides 8 and 10. Z is on the matching sides 12 and 15, so U matches Z. Then V matches X and W matches Y: <b>△UVW ~ △ZXY</b>.'}]},
+{id:'prove',t:'Prove and use similarity',s:'Prove',lead:'Look for angles you get for free: a <b>shared</b> angle, <b>vertical</b> angles, <b>right</b> angles, or angles made by <b>parallel lines</b>.',q:[
+ {id:'c1',wide:1,stack:1,type:'rows',fig:cutF(.55),p:'Given: {s:DE} ∥ {s:BC}. Prove: △ADE ~ △ABC.',rows:txt([['1. {s:DE} ∥ {s:BC}',1],['2. ∠ADE ≅ ∠B',3],['3. ∠A ≅ ∠A',0],['4. △ADE ~ △ABC',2]],['Reflexive Property','Given','AA Similarity','Corresponding angles']),hint:'Parallel lines give congruent corresponding angles.',sol:'Given, corresponding angles, the shared angle (Reflexive Property), then AA.'},
+ {id:'c2',type:'num',p:'Ravi puts a mirror flat on the ground, 15 m from a building. He stands 2 m from the mirror and sees the top of the building in it. His eyes are 1.6 m high. How tall is the building in m?',f:[['Height =',12]],hint:'Light leaves the mirror at the same angle. '+F(1.6,2)+' = '+F('h',15),sol:'Right angles and equal mirror angles give AA. 2<i>h</i> = 24 → <b><i>h</i> = 12 m</b>'},
+ {id:'c3',type:'one',col:1,p:'Two right triangles each have a 40° angle. What do you know?',opts:['They are congruent','They are similar by AA','They are similar by SSS','They might not be similar'],ans:1,hint:'How many pairs of congruent angles are there?',sol:'90° and 40° match in both, so they are similar by <b>AA</b>. Nothing is known about their sizes.'}],
+ more(){const a=rnd(2,6),k=rnd(3,8),b=rnd(2,7),x=b*k;return{x,html:`<p>A stick ${b} units tall has a shadow of ${a} units. At the same time, a pole has a shadow of ${a*k} units. The pole is <i>x</i> units tall. Find <i>x</i>.</p>`,ok:`Every length is ${k} times as long.`,hint:`${F(b,a)} = ${F('x',a*k)}`}}}];
+Sheet.run({key:'satya-geo-ch28-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=svg(440,240,sun(3),'A post and a tree with their shadows');let v=3;
+ slide($('#demo'),{min:0,max:5,h:285,label:'Shadow of the post',get:()=>v,set:x=>v=x,draw:(s,X)=>{$('#deq').textContent=`Post 2 ÷ ${s} = ${+(2/s).toFixed(2)}   ·   Tree 6 ÷ ${3*s} = ${+(2/s).toFixed(2)}`;return sun(s)+track(s,X,1,4,262)}})}});
+}
+</script></body></html>
