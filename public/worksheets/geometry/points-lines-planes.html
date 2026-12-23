@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Points, lines, and planes worksheet | Satya Academy</title>
 <meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
-<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
 <style>
@@ -31,8 +31,8 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;margin:10px 0
 <p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
 <b>Satya Academy · Unit 1 · Lesson 1</b>
 <h1>Points, lines, and planes</h1>
-<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Reach 80% to complete the sheet.</p>
-<label>Student name<input id="name" autocomplete="off" maxlength="60"></label></div>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
 <div><div id="heroFig"></div><p class="cap">Drag to turn the figure. Line <i>k</i> meets plane <i>W</i> at exactly one point, <i>C</i>.</p></div>
 </div></header>
 <style>
@@ -60,15 +60,18 @@ section:nth-of-type(even){background:var(--alt)}
 .end{background:#10235c;color:#fff}.end .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}.end p{color:#d5dfff}.big{font-size:clamp(52px,9vw,96px);line-height:1;font-weight:800;margin:12px 0}
 .pb{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:10px;align-items:center;padding:7px 0}.pb div{height:12px;border-radius:6px;background:#2b4185;overflow:hidden}.pb b{display:block;height:100%;background:#8fe8b8}
 .end textarea{width:100%;background:#0b1945;color:#fff;border-color:#8ea8f0}.end .act{margin-top:16px}.end .act button{border-color:#fff;color:#fff}.end .act .go{background:#fff;color:#10235c}
+.again{margin-top:20px;padding:8px 18px;border-radius:10px;border:2px solid var(--blue);background:none;color:var(--blue);font-weight:700}
+.again.next{background:var(--blue);color:var(--on);margin-left:10px}[hidden]{display:none!important}.embed .scroll a[aria-current=true]{background:var(--blue);color:var(--on)}.embed .hero{display:none}.embed nav{position:static}.embed .band{padding-inline:clamp(12px,3vw,28px)}.embed body{overflow:hidden}
 @media(max-width:760px){.grid,.end .in{grid-template-columns:minmax(0,1fr)}.q{padding:16px}}
 </style>
 <main id="main"></main>
-<footer class="band end" id="finish"><div class="in"><div><h2>Your result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
-<div class="act"><button class="go" id="copy">Copy result for teacher</button><button id="reset">Start over</button></div><p id="cmsg" role="status" style="margin-top:10px"></p><textarea id="ctext" rows="6" hidden readonly aria-label="Result text"></textarea></div>
-<div><div id="parts"></div><label style="display:block;margin-top:18px;font-weight:700" for="why">Explain in your own words (your teacher marks this): why do three collinear points fail to name one plane?</label><textarea id="why" rows="4" maxlength="900" style="margin-top:8px"></textarea></div></div></footer>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
 <script>
 {
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const EMBED=document.documentElement.classList.contains('embed');
 // ---- notation: {s:AB} segment, {r:AB} ray, {l:AB} line
 const NM={s:'segment',r:'ray',l:'line'},CP={s:'M0 5H30',r:'M0 5H29M24 1L30 5L24 9',l:'M1 5H29M6 1L0 5L6 9M24 1L30 5L24 9'};
 const T=s=>s.replace(/\{([srl]):(\w+)\}/g,(_,c,n)=>`<span class="m" role="img" aria-label="${NM[c]} ${n}"><svg viewBox="0 0 30 10" preserveAspectRatio="none" aria-hidden="true"><path d="${CP[c]}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>${n}</span>`);
@@ -165,17 +168,10 @@ const PARTS=[
   {fig:svg(240,120,ln(25,60,215,60)+tk(25,60,120,60,1)+tk(120,60,215,60,1)+ln(85,10,155,110,'<>')+pt(25,60,'F')+pt(215,60,'G')+pt(120,60,'H',17,-12),'Line through H, ticks show FH and HG congruent'),opts:['Yes','No','Can’t tell'],ans:0},
   {fig:svg(240,120,ln(25,60,215,60)+ln(80,10,125,110,'<>')+pt(25,60,'F')+pt(215,60,'G')+pt(102.5,60,'H',17,-12)+tx(62,84,'5')+tx(165,84,'7'),'Line through H, FH is 5 and HG is 7'),opts:['Yes','No','Can’t tell'],ans:1},
   {fig:svg(240,120,ln(25,75,215,75)+ln(120,75,185,12,'>')+pt(25,75,'F')+pt(215,75,'G')+pt(120,75,'H',-8,-14)+tx(72,100,'4')+tx(168,100,'4'),'Ray from H, FH and HG are both 4'),opts:['Yes','No','Can’t tell'],ans:0},
-  {fig:svg(240,120,ln(25,60,215,60)+ln(150,15,90,105)+pt(25,60,'F')+pt(215,60,'G')+pt(120,60,'H',-14,-12)+pt(150,15,'J',16,6)+pt(90,105,'L',-16,6),'Segment JL through H with no lengths or ticks'),opts:['Yes','No','Can’t tell'],ans:2}],hint:'You need proof that FH = HG: equal lengths or matching ticks. Looking like the middle is not enough.',sol:'Yes: the ticks match. No: 5 ≠ 7. Yes: 4 = 4, and a ray can bisect. Can’t tell: nothing in the last figure shows that FH = HG.'}]},
-{id:'exit',t:'Exit check',s:'Exit check',exit:1,lead:'One try for each question, with no hints. The solution opens after you check.',q:[
- {id:'g1',type:'one',p:'Which symbol names the ray that starts at <i>B</i> and passes through <i>D</i>?',opts:['{r:DB}','{r:BD}','{l:BD}','{s:BD}'],ans:1,sol:'The endpoint comes first: {r:BD}.'},
- {id:'g2',type:'one',p:'Two different planes intersect. What is their intersection?',opts:['A point','A segment','A line','A plane'],ans:2,sol:'Planes extend forever, so they meet along a full line.'},
- {id:'g3',type:'num',p:'<i>N</i> is between <i>L</i> and <i>P</i>. LN = 2x + 7, NP = 5x, and LP = 42. Find <i>x</i>.',f:[['<i>x</i> =',5]],sol:'2x + 7 + 5x = 42 → 7x = 35 → <b>x = 5</b>. Check: 17 + 25 = 42.'},
- {id:'g4',type:'num',p:'<i>M</i> is the midpoint of {s:XY} and XY = 31. Find XM.',f:[['XM =',15.5]],sol:'XM = 31 ÷ 2 = <b>15.5</b>'},
- {id:'g5',type:'rows',p:'Postulate or theorem?',rows:[{fig:'<p>Accepted as true without proof</p>',opts:['Postulate','Theorem'],ans:0},{fig:'<p>Shown to be true using definitions and earlier results</p>',opts:['Postulate','Theorem'],ans:1}],sol:'A postulate is accepted; a theorem is proved.'},
- {id:'g6',type:'one',col:1,p:'Ravi says, “DE = EF, so <i>E</i> must be the midpoint of {s:DF}.” What did he forget?',opts:['DE and EF must be whole numbers','E must also lie on the segment DF','D and F must be on a horizontal line','Nothing, he is correct'],ans:1,sol:'<i>E</i> could sit off the segment, like the top corner of an isosceles triangle. A midpoint must also lie on {s:DF}.'}]}];
+  {fig:svg(240,120,ln(25,60,215,60)+ln(150,15,90,105)+pt(25,60,'F')+pt(215,60,'G')+pt(120,60,'H',-14,-12)+pt(150,15,'J',16,6)+pt(90,105,'L',-16,6),'Segment JL through H with no lengths or ticks'),opts:['Yes','No','Can’t tell'],ans:2}],hint:'You need proof that FH = HG: equal lengths or matching ticks. Looking like the middle is not enough.',sol:'Yes: the ticks match. No: 5 ≠ 7. Yes: 4 = 4, and a ray can bisect. Can’t tell: nothing in the last figure shows that FH = HG.'}]}];
 const QS=PARTS.flatMap(p=>p.q.map(q=>(q.exit=p.exit,q.part=p,q)));QS.forEach((q,i)=>q.n0=i+1);
 // ---- state
-const KEY='satya-geo-ch1-v1';let S={a:{},name:'',why:''};
+const KEY='satya-geo-ch1-v1';let S={a:{}};
 const st=q=>S.a[q.id]??={v:null,t:0,d:''};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const pts=q=>{const s=st(q);return s.d=='ok'?(s.t<=2?1:.5):0};
@@ -231,24 +227,30 @@ function check(q){const r=judge(q),s=st(q);if(s.d)return;if(!r)return foot(q,NEE
 function total(){
  const sum=a=>a.reduce((x,q)=>x+pts(q),0),n=sum(QS),p=Math.round(n/QS.length*100),left=QS.filter(q=>!st(q).d).length;
  $('#bar').style.width=p+'%';$('#score').textContent=`${n} of ${QS.length}`;$('#pct').textContent=p+'%';
- $('#msg').textContent=p>=80?`You reached the 80% goal${left?` with ${left} still to answer`:''}. Well done.`:left?`${left} of ${QS.length} questions left to answer.`:'All answered, below 80%. Read the solutions, then start over for a second attempt.';
+ $('#msg').textContent=p>=80?'You are ready for the topic quiz.':left?`${left} of ${QS.length} questions left to try.`:'Read the solutions and the notes, then practise the parts below 100% again.';
  $('#parts').innerHTML=PARTS.map(P=>`<div class="pb"><span>${P.t}</span><div><b style="width:${sum(P.q)/P.q.length*100}%"></b></div><span>${sum(P.q)}/${P.q.length}</span></div>`).join('');
 }
 // ---- page
 $('#links').innerHTML=PARTS.map(p=>`<a href="#${p.id}">${p.s}</a>`).join('')+'<a href="#finish">Result</a>';
-$('#main').innerHTML=PARTS.map(p=>`<section class="band" id="${p.id}"><div class="in"><h2>${p.t}</h2><p class="lead">${T(p.lead)}</p><div class="grid">${p.demo?`<div class="q wide"><h3>Try it: drag <i>B</i> along the segment. What never changes?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p></div>`:''}${p.q.map(q=>`<article class="q ${q.wide?'wide':''}" id="q-${q.id}"><h3><span>${q.n0}</span>${T(q.p)}</h3><div class="body"></div><p class="fb" role="status"></p><div class="act"><button class="go">Check</button>${p.exit?'':'<button class="see" hidden>Show solution</button>'}</div><div class="sol" hidden></div></article>`).join('')}${p.more?`<div class="q wide"><h3>Extra practice, not scored</h3><div id="xp"></div><div class="nums"><label><i>x</i> =<input id="xin" autocomplete="off" maxlength="12"></label><button class="pri" id="xgo">Check</button><button id="xnew" style="background:none;border:0;color:var(--blue);font-weight:700;text-decoration:underline">New numbers</button></div><p class="fb" id="xfb" role="status"></p></div>`:''}</div></div></section>`).join('');
+$('#main').innerHTML=PARTS.map(p=>`<section class="band" id="${p.id}"><div class="in"><h2>${p.t}</h2><p class="lead">${T(p.lead)}</p><div class="grid">${p.demo?`<div class="q wide"><h3>Try it: drag <i>B</i> along the segment. What never changes?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p></div>`:''}${p.q.map(q=>`<article class="q ${q.wide?'wide':''}" id="q-${q.id}"><h3><span>${q.n0}</span>${T(q.p)}</h3><div class="body"></div><p class="fb" role="status"></p><div class="act"><button class="go">Check</button>${p.exit?'':'<button class="see" hidden>Show solution</button>'}</div><div class="sol" hidden></div></article>`).join('')}${p.more?`<div class="q wide"><h3>Extra practice, not scored</h3><div id="xp"></div><div class="nums"><label><i>x</i> =<input id="xin" autocomplete="off" maxlength="12"></label><button class="pri" id="xgo">Check</button><button id="xnew" style="background:none;border:0;color:var(--blue);font-weight:700;text-decoration:underline">New numbers</button></div><p class="fb" id="xfb" role="status"></p></div>`:''}</div><button class="again" data-p="${p.id}">Practise this part again</button></div></section>`).join('');
+$$('.again').forEach(b=>b.onclick=()=>{const P=PARTS.find(p=>p.id==b.dataset.p);P.q.forEach(q=>{delete S.a[q.id];body(q);foot(q)});save();total();$('#'+P.id).scrollIntoView({block:'start'})});
 QS.forEach(q=>{$('.go',box(q)).onclick=()=>check(q);const b=$('.see',box(q));if(b)b.onclick=()=>{st(q).d='shown';save();body(q);foot(q);total()}});
 scene($('#heroFig'),{});
 let B=9;slide($('#demo'),{min:0,max:24,h:90,label:'Position of B',get:()=>B,set:v=>B=v,draw:(v,X)=>{$('#deq').textContent=`AB + BC = ${v} + ${24-v} = 24`;return ln(X(0),45,X(24),45)+pt(X(0),45,'A',0,-14)+pt(X(24),45,'C',0,-14)+`<circle cx="${X(v)}" cy="45" r="13" fill="var(--pt)"/><text x="${X(v)}" y="24" text-anchor="middle">B</text>`+tx(X(v/2),76,v)+tx(X(12+v/2),76,24-v)}});
 let X;const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function fresh(){const x=R(2,9),a=R(2,5),b=R(1,9),c=R(2,5),d=R(1,9),p=a*x+b,q=c*x+d;X={x,a,b,c,d,w:p+q};$('#xp').innerHTML=`<p><i>B</i> is between <i>A</i> and <i>C</i>. Find <i>x</i>.</p><div class="fig">${seg('A','B','C',`${a}x + ${b}`,`${c}x + ${d}`,p+q,Math.max(.3,Math.min(.7,p/(p+q))))}</div>`;$('#xin').value='';$('#xfb').textContent=''}
 $('#xnew').onclick=fresh;$('#xgo').onclick=()=>{const v=num($('#xin').value),f=$('#xfb');if(isNaN(v)){f.className='fb';f.textContent='Type a number first.';return}const ok=v==X.x;f.className='fb '+(ok?'good':'bad');f.textContent=ok?`Correct. ${X.a+X.c}x + ${X.b+X.d} = ${X.w}, so x = ${X.x}.`:`Not yet. Combine the parts: ${X.a+X.c}x + ${X.b+X.d} = ${X.w}.`};$('#xin').onkeydown=e=>e.key=='Enter'&&$('#xgo').click();fresh();
-for(const k of['name','why'])$('#'+k).oninput=e=>{S[k]=e.target.value;save()};
-$('#copy').onclick=async()=>{const t=['Points, lines, and planes worksheet','Student: '+(S.name||'(no name)'),`Score: ${$('#pct').textContent} (${$('#score').textContent})`,...PARTS.map(P=>`${P.t}: ${P.q.reduce((a,q)=>a+pts(q),0)}/${P.q.length}`),'Missed or shown: '+(QS.filter(q=>['miss','shown'].includes(st(q).d)).map(q=>q.n0).join(', ')||'none'),'Not answered: '+(QS.filter(q=>!st(q).d).map(q=>q.n0).join(', ')||'none'),'Explanation: '+(S.why||'(blank)')].join('\n');
- try{await navigator.clipboard.writeText(t);$('#cmsg').textContent='Copied. Paste it into a message to your teacher.'}catch{const a=$('#ctext');a.hidden=false;a.value=t;a.select();$('#cmsg').textContent='Select this text and copy it.'}};
-let arm=0;$('#reset').onclick=e=>{if(!arm){arm=1;e.target.textContent='Tap again to clear all answers';setTimeout(()=>{arm=0;e.target.textContent='Start over'},4000);return}arm=0;e.target.textContent='Start over';S.a={};S.why='';save();all();scrollTo(0,0)};
-function all(){$('#name').value=S.name;$('#why').value=S.why;QS.forEach(q=>{body(q);foot(q)});total()}
+let arm=0;$('#reset').onclick=e=>{if(!arm){arm=1;e.target.textContent='Tap again to clear all answers';setTimeout(()=>{arm=0;e.target.textContent='Practise everything again'},4000);return}arm=0;e.target.textContent='Practise everything again';S.a={};save();all();$('nav').scrollIntoView()};
+function all(){QS.forEach(q=>{body(q);foot(q)});total()}
 function start(d){if(d?.a)S=d;else try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.a)S=o}catch{}all()}
 start();
+// Shown inside the lesson page (?embed=1): tell the page our height, follow its light/dark switch.
+if(EMBED){const say=()=>parent.postMessage({saSheetHeight:Math.ceil(document.body.getBoundingClientRect().height)},location.origin);const hr=new ResizeObserver(say);hr.observe(document.body);say();
+ // One part at a time, so the lesson page stays short.
+ const ids=[...PARTS.map(p=>p.id),'finish'],show=id=>{ids.forEach(i=>$('#'+i).hidden=i!=id);$$('#links a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')=='#'+id))};
+ $$('#links a').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.getAttribute('href').slice(1))});
+ PARTS.forEach((p,i)=>{const n=document.createElement('button');n.className='again next';n.textContent=i<PARTS.length-1?'Next part: '+PARTS[i+1].t:'See practice result';n.onclick=()=>{show(ids[i+1]);$('nav').scrollIntoView();$('#links').children[i+1].scrollIntoView({block:'nearest',inline:'center'})};$('#'+p.id+' .in').append(n)});
+ $('#reset').addEventListener('click',()=>{if(!arm)show(ids[0])});show(ids[0])}
+addEventListener('storage',e=>{if(e.key=='sa-theme'){const t=e.newValue;t=='light'||t=='dark'?document.documentElement.setAttribute('data-theme',t):document.documentElement.removeAttribute('data-theme')}});
 }
 </script></body></html>
