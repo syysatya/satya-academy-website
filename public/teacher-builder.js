@@ -15,12 +15,17 @@ function kebab(items) {
 }
 
 // ================= Courses list =================
+// Same look as the student course cards (course-page.js), with the admin's numbers. Also used by Lessons & topics in teacher.html.
+function adminCourseCard(c, attr) {
+  return `<button class="card ccard cp-card" ${attr}="${c.id}" type="button"><span class="cp-banner">${courseArt(c.title)}</span>
+    <span class="body"><strong class="cp-name">${esc(c.title)}</strong><span class="muted">${esc(c.grade || "No grade set")}</span>
+    <span class="cp-nums"><span><small>Topics</small><b>${c.lessonCount}</b></span><span><small>Students</small><b>${c.studentCount}</b></span></span>
+    <span class="cp-state">${statusChip(c)}</span>${!c.archivedAt && !c.published && c.studentCount ? '<span class="warntext">Enrolled students can\'t see this draft.</span>' : ""}</span></button>`;
+}
 async function viewCourses() {
   const { courses } = await api("/api/admin/courses");
   const active = courses.filter((c) => !c.archivedAt), archived = courses.filter((c) => c.archivedAt);
-  const card = (c) => `<button class="card coursecard" data-open="${c.id}"><div class="row2"><span style="display:flex;gap:.7rem;align-items:center;min-width:0"><span style="width:44px;height:44px;flex:none">${courseLogo(c.title)}</span><h3 style="margin:0">${esc(c.title)}</h3></span>${statusChip(c)}</div>
-    <p class="muted" style="margin:.2rem 0">${esc(c.grade || "")}</p><p style="margin:.4rem 0 0">${c.lessonCount} topics · ${c.studentCount} student${c.studentCount === 1 ? "" : "s"}</p>
-    ${!c.archivedAt && !c.published && c.studentCount ? '<p class="warntext">Enrolled students can\'t see this draft.</p>' : ""}</button>`;
+  const card = (c) => adminCourseCard(c, "data-open");
   $("#view").innerHTML = `<div class="pagehead"><div><h1>Courses</h1><p class="muted">${active.length} active course${active.length === 1 ? "" : "s"}${archived.length ? ` · ${archived.length} archived` : ""}</p></div>
     <button class="btn" id="newcourse" type="button">+ New course</button></div>
     <div class="card" id="newbox" hidden><h2 style="margin-top:0">New course</h2><form id="addcourse"><div class="row"><div><label for="c-title">Course title</label><input id="c-title" placeholder="e.g. Geometry" required></div>
@@ -28,8 +33,8 @@ async function viewCourses() {
     <label for="c-desc">Short description</label><textarea id="c-desc" rows="2"></textarea>
     <p class="hint">New courses start as drafts. Publish when you are ready for enrolled students to see them.</p>
     <div class="actions"><button class="btn" type="submit">Create course</button><button class="btn secondary" type="button" id="cancelnew">Cancel</button></div></form></div>
-    ${active.length ? `<div class="grid">${active.map(card).join("")}</div>` : '<div class="card empty"><h3>No courses yet</h3><p>Create your first course with the button above.</p></div>'}
-    ${archived.length ? `<details class="archivelist" ${archivedOpen ? "open" : ""}><summary>Archived courses (${archived.length})</summary><p class="hint">Archived courses are hidden from students. Open one to restore it or delete it for good.</p><div class="grid">${archived.map(card).join("")}</div></details>` : ""}`;
+    ${active.length ? `<div class="cgrid">${active.map(card).join("")}</div>` : '<div class="card empty"><h3>No courses yet</h3><p>Create your first course with the button above.</p></div>'}
+    ${archived.length ? `<details class="archivelist" ${archivedOpen ? "open" : ""}><summary>Archived courses (${archived.length})</summary><p class="hint">Archived courses are hidden from students. Open one to restore it or delete it for good.</p><div class="cgrid">${archived.map(card).join("")}</div></details>` : ""}`;
   $("#newcourse").addEventListener("click", () => { $("#newbox").hidden = false; $("#c-title").focus(); });
   $("#cancelnew").addEventListener("click", () => { $("#newbox").hidden = true; });
   const al = $(".archivelist"); if (al) al.addEventListener("toggle", () => { archivedOpen = al.open; });

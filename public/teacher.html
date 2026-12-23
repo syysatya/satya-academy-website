@@ -358,11 +358,7 @@ async function viewCurriculum() {
   const { courses } = await api("/api/curriculum/admin/courses");
   $("#view").innerHTML = `<h1>Lessons & topics</h1>
     <p class="muted">Organise existing course lessons into units, add learning objectives and estimated time, then review each enrolled student's progress and feedback.</p>
-    ${courses.length ? `<div class="grid">${courses.map(c => `<button class="card coursecard" data-curriculum-open="${c.id}">
-      <h3>${esc(c.title)}</h3><p class="muted">${esc(c.grade || "Course")}</p>
-      <p>${c.lessonCount} learning topics · ${c.studentCount} students</p>
-      ${c.published ? '<span class="chip ok">Published</span>' : '<span class="chip warn">Draft</span>'}
-    </button>`).join("")}</div>` : '<div class="card"><p>No courses yet. Create a course in the Courses tab first.</p></div>'}`;
+    ${courses.length ? `<div class="cgrid">${courses.map((c) => adminCourseCard(c, "data-curriculum-open")).join("")}</div>` : '<div class="card"><p>No courses yet. Create a course in the Courses tab first.</p></div>'}`;
   document.querySelectorAll("[data-curriculum-open]").forEach(b => b.addEventListener("click", () => {
     curriculumCourse = Number(b.dataset.curriculumOpen); render();
   }));
