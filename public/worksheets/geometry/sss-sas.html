@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>SSS and SAS congruence worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 3 · Lesson 3</b>
+<h1>SSS and SAS congruence</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Matching marks show congruent parts.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,tri,triType,ln,pt,tx,tk}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const T=[[0,0],[112,0],[36,-82]];
+const pair=(o,N1='',N2='')=>svg(330,140,tri(T.map(p=>[p[0]+25,p[1]+110]),{...o,names:N1})+tri(T.map(p=>[305-p[0],p[1]+110]),{...o,names:N2}),'Two triangles with matching marks');
+const med=svg(300,190,tri([[50,155],[250,155],[150,30]],{names:'ACB',ticks:[0,1,1]})+ln(150,30,150,155)+pt(150,155,'D',0,24)+tk(50,155,150,155,2)+tk(150,155,250,155,2),'Triangle ABC with D on side AC');
+const bow=svg(320,210,tri([[50,40],[50,170],[160,105]],{})+tri([[270,170],[270,40],[160,105]],{})+pt(50,40,'A',-14,2)+pt(50,170,'B',-14,12)+pt(160,105,'C',0,28)+pt(270,40,'D',14,2)+pt(270,170,'E',14,12)+tk(50,40,160,105,1)+tk(160,105,270,170,1)+tk(50,170,160,105,2)+tk(160,105,270,40,2),'Segments AE and BD cross at C');
+const PARTS=[
+{id:'corresponding',t:'Corresponding parts',s:'Matching parts',lead:'Congruent figures have the same shape and size. In △ABC ≅ △DEF, the <b>order of the letters</b> tells you what matches: <i>A</i> with <i>D</i>, <i>B</i> with <i>E</i>, and <i>C</i> with <i>F</i>.',q:[
+ {id:'a1',type:'rows',wide:1,p:'△ABC ≅ △DEF. Complete each statement.',rows:[['∠B ≅ ▢',['∠D','∠E','∠F'],1],['{s:BC} ≅ ▢',['{s:DE}','{s:DF}','{s:EF}'],2],['{s:AC} ≅ ▢',['{s:DF}','{s:EF}','{s:DE}'],0]].map(([t,opts,ans])=>({fig:`<p><b>${t}</b></p>`,opts,ans})),hint:'Use the positions of the letters. <i>B</i> and <i>C</i> are second and third, so match the second and third letters.',sol:'∠B ≅ ∠E, {s:BC} ≅ {s:EF}, and {s:AC} ≅ {s:DF}.'},
+ {id:'a2',type:'one',wide:1,p:'Which congruence statement is correct?',fig:pair({arcs:[1,2,3],ticks:[1,2,3]},'PQR','XYZ'),opts:['△PQR ≅ △XZY','△PQR ≅ △YXZ','△PQR ≅ △XYZ','△PQR ≅ △ZYX'],ans:2,hint:'Match the number of arcs at each corner.',sol:'<i>P</i> and <i>X</i> have one arc, <i>Q</i> and <i>Y</i> have two, and <i>R</i> and <i>Z</i> have three. So △PQR ≅ △XYZ.'},
+ {id:'a3',type:'num',wide:1,p:'△PQR ≅ △XYZ, with PQ = 3x + 2 and XY = 5x − 12. Find <i>x</i>, then PQ.',f:[['<i>x</i> =',7],['PQ =',23]],hint:'{s:PQ} and {s:XY} are corresponding sides.',sol:'3x + 2 = 5x − 12 → 14 = 2x → <b>x = 7</b>. PQ = 3(7) + 2 = <b>23</b>. Check: 5(7) − 12 = 23.'}]},
+{id:'postulates',t:'SSS and SAS',s:'SSS and SAS',lead:'<b>SSS</b>: all three pairs of sides are congruent. <b>SAS</b>: two pairs of sides and the <b>included angle</b>, the angle <b>between</b> them, are congruent. Either one proves that the triangles are congruent.',q:[
+ {id:'b1',type:'rows',wide:1,p:'Which postulate proves the triangles congruent, if any?',rows:[[pair({ticks:[1,2,3]}),0],[pair({ticks:[1,0,2],arcs:[1,0,0]}),1],[pair({ticks:[1,2,0],arcs:[1,0,0]}),2]].map(([fig,ans])=>({fig,opts:['SSS','SAS','Neither'],ans})),hint:'For SAS, check that the marked angle is between the two marked sides.',sol:'First: three pairs of sides, SSS. Second: the angle is between the marked sides, SAS. Third: the angle is not between them, so neither works.'},
+ {id:'b2',type:'one',p:'Which angle is included between {s:AB} and {s:BC}?',opts:['∠A','∠B','∠C'],ans:1,hint:'Which corner do both sides touch?',sol:'Both sides meet at <i>B</i>, so ∠B is the included angle.'},
+ {id:'b3',type:'one',p:'You know that {s:AB} ≅ {s:DE} and {s:AC} ≅ {s:DF}. What else proves △ABC ≅ △DEF by SAS?',opts:['∠B ≅ ∠E','∠A ≅ ∠D','∠C ≅ ∠F','{s:BC} ≅ {s:EF}'],ans:1,hint:'Where do {s:AB} and {s:AC} meet?',sol:'∠A and ∠D are the included angles. The last choice would prove congruence too, but by SSS.'},
+ {id:'b4',type:'tri',wide:1,move:[2],start:[[9,1],[13,1],[12,6]],key:[2,9,4],ok:v=>triType(v).sq.join()=='9,16,25',draw:P=>tri([[1,1],[5,1],[1,4]].map(p=>[28+p[0]*24,226-p[1]*24]),{names:'ABC',sides:['4','5','3']})+tri(P,{names:'DEF',sides:['4','','']}),p:'△ABC is fixed. Drag <i>F</i> so that △DEF is congruent to △ABC.',hint:'You need sides of 3, 4, and 5. {s:DE} is already 4 units long.',sol:'Put <i>F</i> 3 units straight above <i>D</i> (or <i>E</i>). Then two sides and the included right angle match, so the triangles are congruent by SAS.'}]},
+{id:'proofs',t:'Congruence proofs',s:'Proofs',lead:'Look for parts that are congruent for free: a <b>shared side</b> (Reflexive Property) and <b>vertical angles</b>. Then see which postulate your marks fit.',q:[
+ {id:'c1',type:'rows',wide:1,stack:1,fig:med,p:'Given: {s:AB} ≅ {s:CB}, and <i>D</i> is the midpoint of {s:AC}. Prove: △ABD ≅ △CBD.',rows:txt([['1. {s:AB} ≅ {s:CB}, and D is the midpoint of {s:AC}',1],['2. {s:AD} ≅ {s:CD}',3],['3. {s:BD} ≅ {s:BD}',0],['4. △ABD ≅ △CBD',2]],['Reflexive Property','Given','SSS Congruence Postulate','Definition of midpoint']),hint:'Which side belongs to both triangles?',sol:'Given, definition of midpoint, the shared side by the Reflexive Property, then SSS.'},
+ {id:'c2',type:'rows',wide:1,stack:1,fig:bow,p:'Given: <i>C</i> is the midpoint of {s:AE} and of {s:BD}. Prove: △ABC ≅ △EDC.',rows:txt([['1. C is the midpoint of {s:AE} and {s:BD}',2],['2. {s:AC} ≅ {s:EC} and {s:BC} ≅ {s:DC}',1],['3. ∠ACB ≅ ∠ECD',0],['4. △ABC ≅ △EDC',3]],['Vertical angles are congruent','Definition of midpoint','Given','SAS Congruence Postulate']),hint:'The two triangles meet at <i>C</i>. What kind of angles are formed there?',sol:'Given, definition of midpoint, vertical angles, then SAS, because the angle at <i>C</i> is between the two pairs of sides.'}]}];
+Sheet.run({key:'satya-geo-ch12-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=pair({ticks:[1,2,3],arcs:[1,2,3]},'PQR','XYZ')}});
+}
+</script></body></html>

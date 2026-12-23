@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ASA, AAS, and HL congruence worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 3 · Lesson 4</b>
+<h1>ASA, AAS, and HL congruence</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Two angles and the side between them fix the triangle.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,tri,ln,pt,tx,at,tk,arc,lab,slide,track}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const T=[[0,0],[112,0],[36,-82]],RT=[[0,0],[112,0],[0,-78]];
+const pair=(o,S=T,N1='',N2='')=>svg(330,140,tri(S.map(p=>[p[0]+25,p[1]+110]),{...o,names:N1})+tri(S.map(p=>[305-p[0],p[1]+110]),{...o,names:N2}),'Two triangles with matching marks');
+const A=[50,40],B=[50,170],C=[270,40],D=[270,170],E=[160,105],arcs=(p,a,b)=>arc(...p,a,b,24,1,'var(--ink)');
+const bow=svg(320,210,tri([A,B,E],{})+tri([D,C,E],{})+arcs(A,270,329.4)+arcs(D,90,149.4)+tk(...B,...E,1)+tk(...E,...C,1)+pt(...A,'A',-14,2)+pt(...B,'B',-14,12)+pt(...C,'C',14,2)+pt(...D,'D',14,12)+pt(...E,'E',0,28),'Segments AD and BC cross at E');
+const P=[60,40],Q=[210,40],R=[260,160],S=[110,160];
+const par=svg(320,200,ln(...P,...Q)+ln(...Q,...R)+ln(...R,...S)+ln(...S,...P)+ln(...P,...R)+[[135,40],[185,160]].map(([x,y])=>`<path d="M${x-5} ${y-7}l9 7-9 7" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`).join('')+[[85,100],[235,100]].map(([x,y])=>`<path d="M${x-9} ${y-2}l9 9 3-12M${x-6} ${y+6}l9 9 3-12" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`).join('')+pt(...P,'P',-12,-6)+pt(...Q,'Q',12,-6)+pt(...R,'R',12,16)+pt(...S,'S',-12,16),'Quadrilateral PQRS with two pairs of parallel sides and diagonal PR');
+const EN=['SSS','SAS','ASA','AAS','HL'];
+const PARTS=[
+{id:'asa',t:'ASA and AAS',s:'ASA and AAS',lead:'<b>ASA</b>: two pairs of angles and the <b>included side</b>, the side <b>between</b> them, are congruent. <b>AAS</b>: two pairs of angles and a pair of corresponding sides that are <b>not</b> between them are congruent.',q:[
+ {id:'a1',type:'one',p:'In △ABC, which side is included between ∠A and ∠B?',opts:['{s:AB}','{s:BC}','{s:AC}'],ans:0,hint:'The side touches both corners.',sol:'{s:AB} joins <i>A</i> and <i>B</i>, so it is the included side.'},
+ {id:'a2',type:'num',p:'△ABC ≅ △DEF by ASA, with AB = 4x + 6 and DE = 6x − 10. Find <i>x</i>.',f:[['<i>x</i> =',8]],hint:'{s:AB} and {s:DE} are corresponding sides.',sol:'4x + 6 = 6x − 10 → 16 = 2x → <b>x = 8</b>. Both sides are 38 units long.'},
+ {id:'a3',type:'rows',wide:1,p:'Which reason proves the triangles congruent?',rows:[[pair({ticks:[1,0,0],arcs:[1,2,0]}),0],[pair({ticks:[0,1,0],arcs:[1,2,0]}),1],[pair({ticks:[0,0,1],arcs:[1,0,2]}),0],[pair({ticks:[0,0,1],arcs:[1,2,0]}),1]].map(([fig,ans])=>({fig,opts:['ASA','AAS'],ans})),hint:'Is the marked side between the two marked angles?',sol:'In the first and third, the marked side joins the two marked angles: ASA. In the second and fourth, it does not: AAS.'}]},
+{id:'hl',t:'HL, and what does not work',s:'HL and SSA',lead:'<b>HL</b> works only for <b>right triangles</b>: the hypotenuses and one pair of legs are congruent. <b>SSA</b> and <b>AAA</b> do <b>not</b> prove triangles congruent.',demo:'<h3>Try it: ∠A = 35° and AB = 8 stay fixed. Drag to change BC. How many triangles can you make?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'b1',type:'one',p:'In the figure above, BC = 6. How many different triangles are possible?',opts:['None','One','Two','More than two'],ans:2,hint:'Set the slider to 6 and count the places where <i>C</i> can be.',sol:'{s:BC} can reach the bottom ray at two points, so two different triangles fit. That is why SSA does not prove congruence.'},
+ {id:'b2',type:'one',p:'Why does AAA not prove congruence?',opts:['The triangles could be different sizes','The angles might not add up to 180°','It works only for right triangles','Angles can’t be measured exactly'],ans:0,hint:'Think of a small and a large equilateral triangle.',sol:'Triangles with the same three angles have the same shape, but one can be larger than the other.'},
+ {id:'b3',type:'rows',wide:1,p:'Is there enough information to prove the triangles congruent?',rows:[[pair({sq:0,ticks:[1,2,0]},RT),0],[pair({ticks:[2,1,0],arcs:[1,0,0]}),1],[pair({arcs:[1,2,3]}),1],[pair({sq:0,ticks:[1,0,2]},RT),0]].map(([fig,ans])=>({fig,opts:['Yes','No'],ans})),hint:'Name the pattern in each figure: HL, SSA, AAA, or SAS.',sol:'First: hypotenuse and leg of right triangles, HL. Second: SSA, not enough. Third: AAA, not enough. Fourth: two legs with the right angle between them, SAS.'}]},
+{id:'proofs',t:'Choosing a reason and writing proofs',s:'Proofs',lead:'Once two triangles are proved congruent, all of their other matching parts are congruent too: <b>corresponding parts of congruent triangles are congruent</b> (CPCTC).',q:[
+ {id:'c1',type:'rows',wide:1,stack:1,fig:bow,p:'Given: ∠A ≅ ∠D and {s:BE} ≅ {s:CE}. Prove: {s:AB} ≅ {s:DC}.',rows:txt([['1. ∠A ≅ ∠D and {s:BE} ≅ {s:CE}',3],['2. ∠AEB ≅ ∠DEC',0],['3. △ABE ≅ △DCE',2],['4. {s:AB} ≅ {s:DC}',1]],['Vertical angles are congruent','CPCTC','AAS Congruence Theorem','Given']),hint:'The marked side is not between the two angles.',sol:'Given, vertical angles, then AAS: two angles and a side that is not between them. Then the matching sides {s:AB} and {s:DC} are congruent by CPCTC.'},
+ {id:'c2',type:'rows',wide:1,stack:1,fig:par,p:'Given: {s:PQ} ∥ {s:SR} and {s:PS} ∥ {s:QR}. Prove: △PQR ≅ △RSP.',rows:txt([['1. {s:PQ} ∥ {s:SR} and {s:PS} ∥ {s:QR}',2],['2. ∠QPR ≅ ∠SRP and ∠QRP ≅ ∠SPR',1],['3. {s:PR} ≅ {s:RP}',3],['4. △PQR ≅ △RSP',0]],['ASA Congruence Postulate','Alternate Interior Angles Theorem','Given','Reflexive Property']),hint:'{s:PR} is a transversal for both pairs of parallel sides.',sol:'Given, alternate interior angles, the shared side, then ASA, because {s:PR} is between the two pairs of angles.'},
+ {id:'c3',type:'rows',wide:1,stack:1,p:'Name the reason that fits each set of facts for △ABC and △DEF.',rows:txt([['∠A ≅ ∠D, {s:AC} ≅ {s:DF}, ∠C ≅ ∠F',2],['{s:AB} ≅ {s:DE}, {s:BC} ≅ {s:EF}, {s:AC} ≅ {s:DF}',0],['∠A ≅ ∠D, ∠B ≅ ∠E, {s:BC} ≅ {s:EF}',3],['∠C and ∠F are right angles, {s:AB} ≅ {s:DE}, {s:AC} ≅ {s:DF}',4]],EN),hint:'Sketch the triangle and mark each fact. Is the side or angle between the others?',sol:'{s:AC} is between ∠A and ∠C: ASA. Three sides: SSS. {s:BC} is not between ∠A and ∠B: AAS. {s:AB} is the hypotenuse and {s:AC} is a leg: HL.'}]}];
+const ssa=(r,X)=>{const u=24,a=[60,205],b=at(...a,35,8*u),h=8*Math.sin(35*Math.PI/180),k=r>h?Math.sqrt(r*r-h*h)*u:0,c=r>h?[b[0]+k,b[0]-k].filter(x=>x>a[0]+1):[];$('#deq').textContent=`BC = ${r}: ${c.length?c.length+(c.length>1?' triangles':' triangle'):'no triangle'}`;
+ return ln(...a,425,205,'>')+c.map((x,i)=>tri([a,b,[x,205]],{fill:i?'color-mix(in srgb,var(--pt) 22%,transparent)':0})+pt(x,205,'C',0,24)).join('')+ln(...a,...b)+(c.length?'':ln(...b,b[0],b[1]+r*u,'','stroke-dasharray="6 5"'))+arc(...a,0,35,30)+lab(...a,17.5,52,'35°')+tx(...at(...a,42,110),'8')+pt(...a,'A',-14,8)+pt(...b,'B',0,-12)+track(r,X,3,10,262)};
+Sheet.run({key:'satya-geo-ch13-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=pair({ticks:[1,0,0],arcs:[1,2,0]},T,'ABC','DEF');let r=6;slide($('#demo'),{min:2,max:11,h:285,label:'Length of BC',get:()=>r,set:v=>r=v,draw:ssa})}});
+}
+</script></body></html>
