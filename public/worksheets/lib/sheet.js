@@ -144,6 +144,11 @@ const mirror=(a,k=0,t='')=>{const[p,q]=a=='x'?[[k,6],[k,-6]]:a=='y'?[[-8,k],[8,k
 const frac=(a,b)=>`<span role="img" aria-label="${a} over ${b}" style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px"><span style="border-bottom:1.5px solid;padding:0 4px">${a}</span><span>${b}</span></span>`;
 // moves of a point: dilation about a point, across x = k, across y = k, across y = x, slide, turn (degrees, anticlockwise) about a point
 const move={scale:(k,o=[0,0])=>p=>p.map((v,i)=>Math.round((o[i]+(v-o[i])*k)*1e6)/1e6+0),x:k=>p=>[2*k-p[0],p[1]],y:k=>p=>[p[0],2*k-p[1]],d:p=>[p[1],p[0]],by:(a,b)=>p=>[p[0]+a,p[1]+b],turn:(d,o=[0,0])=>p=>{const c=Math.cos(d*Math.PI/180),n=Math.sin(d*Math.PI/180),x=p[0]-o[0],y=p[1]-o[1],f=v=>Math.round(v*1e6)/1e6+0;return[f(o[0]+x*c-y*n),f(o[1]+x*n+y*c)]}};
+// straight line through two points of the plane, cut at the edge of the grid
+const line=(p,q,c='var(--blue)')=>{const d=[q[0]-p[0],q[1]-p[1]],t=[[0,8.3],[1,6.3]].flatMap(([k,m])=>d[k]?[[(-m-p[k])/d[k],(m-p[k])/d[k]].sort((a,b)=>a-b)]:[]),a=Math.max(...t.map(x=>x[0])),b=Math.min(...t.map(x=>x[1])),f=k=>C([p[0]+d[0]*k,p[1]+d[1]*k]);return ln(...f(a),...f(b),'<>').replaceAll('var(--blue)',c)};
+// corners of a triangle in a w by h box: rtri(legs along the bottom and up, right angle first), fit(angles at A and B, side AB on the bottom)
+const rtri=(b,a,w=230,h=140,x=60,y=180)=>{const k=Math.min(w/b,h/a);return[[x,y],[x+b*k,y],[x,y-a*k]]};
+const fit=(A,B,w=260,h=145,x=50,y=185)=>{const r=Math.PI/180,m=Math.sin(B*r)/Math.sin((A+B)*r),c=[m*Math.cos(A*r),m*Math.sin(A*r)],l=Math.min(0,c[0]),W=Math.max(1,c[0])-l,k=Math.min(w/W,h/c[1]);return[[x-l*k,y],[x-l*k+k,y],[x-l*k+c[0]*k,y-c[1]*k]]};
 function planeBox(el,o){ // points on the plane that can be dragged or moved with the arrow keys; o.draw(points) draws the rest
  el.innerHTML='<svg viewBox="0 0 440 340" role="group" aria-label="Coordinate plane" style="touch-action:pan-y"></svg>';const s=el.firstChild;let on=-1;hold(s);
  const d=()=>{const v=o.get();s.innerHTML=plane(o.draw(v)+v.map((p,i)=>{const[x,y]=C(p);return`<circle cx="${x}" cy="${y}" r="9" fill="var(--pt)"/>`+(o.lock?'':`<circle data-k="${i}" tabindex="0" role="button" aria-label="Point ${o.names?.[i]||i+1} at ${p}. Use the arrow keys" cx="${x}" cy="${y}" r="21" fill="transparent" style="cursor:grab;touch-action:none"/>`)}).join(''))};
@@ -167,10 +172,10 @@ function judge(q){ // null incomplete, else array of booleans
  if(q.type=='rows')return q.rows.some((_,i)=>v?.[i]==null)?null:q.rows.map((r,i)=>v[i]==r.ans);
  if(q.type=='one')return v==null?null:[v==q.ans];
  if(q.type=='multi')return v?.length?[sameSet(v,q.ans)]:null;
- if(q.type=='num')return q.f.some((_,i)=>isNaN(num(v?.[i])))?null:q.f.map((f,i)=>Math.abs(num(v[i])-f[1])<1e-6);
+ if(q.type=='num')return q.f.some((_,i)=>isNaN(num(v?.[i])))?null:q.f.map((f,i)=>Math.abs(num(v[i])-f[1])<(f[2]||1e-6));
  if(q.type=='tap')return v?.length==q.n?[!!q.ok(v)]:null;
  if(q.type=='drag'||q.type=='turn')return v==null?null:[typeof q.goal=='function'?!!q.goal(v):v==q.goal];
- if(q.type=='plot')return v?[v.every((p,i)=>p[0]==q.goal[i][0]&&p[1]==q.goal[i][1])]:null;
+ if(q.type=='plot')return v?[q.ok?!!q.ok(v):v.every((p,i)=>p[0]==q.goal[i][0]&&p[1]==q.goal[i][1])]:null;
  if(q.type=='tri')return v?[!!q.ok(v)]:null;
  if(q.type=='order')return v?.length==q.items.length?[v.every((x,i)=>x==q.ans[i])]:null;
  if(q.type=='marks')return v?.some(Boolean)?[!!q.good(v)]:null;
@@ -252,5 +257,5 @@ if(EMBED){const say=()=>parent.postMessage({saSheetHeight:Math.ceil(document.bod
  $('#reset').addEventListener('click',()=>{if(!arm)show(ids[0])});show(ids[0])}
 addEventListener('storage',e=>{if(e.key=='sa-theme'){const t=e.newValue;t=='light'||t=='dark'?document.documentElement.setAttribute('data-theme',t):document.documentElement.removeAttribute('data-theme')}});
 }
-window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,steps,trans,track,tri,triAngles,triType,triBox,poly,polyAngles,quadType,parFix,rnd,C,neg,plane,shape,mirror,move,frac,planeBox,run};
+window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,steps,trans,track,tri,triAngles,triType,triBox,poly,polyAngles,quadType,parFix,rnd,C,neg,plane,shape,mirror,move,frac,line,rtri,fit,planeBox,run};
 })();

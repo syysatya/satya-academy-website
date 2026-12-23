@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Coordinate quadrilateral proofs worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 7 · Lesson 5</b>
+<h1>Coordinate quadrilateral proofs</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Equal slopes prove that opposite sides are parallel.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,tri,triType,poly,quadType,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,frac:F,line,rtri,fit,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const pl=(s,l)=>svg(440,340,plane(s),l),P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),fr=(a,b)=>{if(!b)return'undefined';const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b==1?neg(a):(a<0?'−':'')+Math.abs(a)+'/'+b},sl=(p,q)=>fr(q[1]-p[1],q[0]-p[0]);
+const d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2,root=n=>Number.isInteger(Math.sqrt(n))?Math.sqrt(n)+'':'√'+n;
+const TF=(P,o,l,w=350,h=215)=>svg(w,h,tri(P,o),l);
+const A=[[-5,-2],[1,0],[3,4],[-3,2]],K=[[-3,0],[1,2],[3,-2],[-1,-4]],D=[[0,4],[3,0],[0,-4],[-3,0]],E=[[-4,-2],[5,1],[3,4],[-3,2]],sh=(V,n,l,x='')=>pl(shape(V,{names:n})+x,l);
+const PARTS=[
+{id:'para',t:'Prove a parallelogram',s:'Parallelogram',lead:'Show <b>one</b> of these: both pairs of opposite sides are <b>parallel</b> (slopes), both pairs are <b>congruent</b> (distances), one pair is <b>both</b>, or the diagonals have the <b>same midpoint</b>.',demo:'<h3>Try it: drag the corners. Read the four slopes.</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'a1',type:'num',p:'Find the slope of each side.',fig:sh(A,'ABCD','Quadrilateral A negative 5, negative 2; B 1, 0; C 3, 4; D negative 3, 2'),f:[['AB:',1/3,.007],['DC:',1/3,.007],['BC:',2],['AD:',2]],hint:'A(−5, −2), B(1, 0), C(3, 4), D(−3, 2). You can type fractions.',sol:'{s:AB} and {s:DC}: <b>1/3</b>. {s:BC} and {s:AD}: <b>2</b>. Both pairs of opposite sides are parallel, so ABCD is a <b>parallelogram</b>.'},
+ {id:'a2',type:'num',p:'Prove it another way. Find the midpoint of {s:AC} and the midpoint of {s:BD}. They are the same point. Use A(−5, −2), B(1, 0), C(3, 4), D(−3, 2).',f:[['x =',-1],['y =',1]],hint:'(−5 + 3) ÷ 2 and (−2 + 4) ÷ 2',sol:'Both midpoints are <b>(−1, 1)</b>, so the diagonals bisect each other and ABCD is a parallelogram.'},
+ {id:'a3',type:'plot',names:['D'],img:0,start:[[-6,-5]],goal:[[-1,-3]],draw:shape([[-4,1],[2,3],[5,-1]],{names:'ABC'}).replace(/L[^L]*?Z/,m=>m.replace('Z','')).replace('var(--face)','none'),p:'Drag D so that ABCD is a parallelogram.',hint:'From B to C is 3 right and 4 down. Do the same move from A.',sol:'A(−4, 1) → (−4 + 3, 1 − 4) = <b>(−1, −3)</b>'}],
+ more(){const a=rnd(-5,2),b=rnd(-5,5),p=rnd(2,6),q=rnd(-3,3),r=rnd(1,4),s=rnd(2,5),x=a+r;return{x,html:`<p>ABCD is a parallelogram with A${P([a,b])}, B${P([a+p,b+q])}, and C${P([a+p+r,b+q+s])}. D is (<i>x</i>, ${neg(b+s)}). Find <i>x</i>.</p>`,ok:'The move from A to D is the same as the move from B to C.',hint:`From B to C, x changes by ${r}.`}}},
+{id:'special',t:'Rectangles, rhombuses, and squares',s:'Special',lead:'First show that the figure is a parallelogram. Then: a <b>right angle</b> or congruent diagonals make it a <b>rectangle</b>; congruent <b>consecutive sides</b> or perpendicular diagonals make it a <b>rhombus</b>; <b>both</b> make it a <b>square</b>.',q:[
+ {id:'b1',type:'one',p:'KLMN is a parallelogram. {s:KL} has slope 1/2 and length √20. {s:LM} has slope −2 and length √20. What is the best name?',fig:sh(K,'KLMN','Quadrilateral KLMN'),opts:['Parallelogram','Rectangle','Rhombus','Square'],ans:3,hint:'Look at the slopes, and then at the lengths.',sol:'The slopes are negative reciprocals, so there is a right angle. Consecutive sides are congruent. It is a <b>square</b>.'},
+ {id:'b2',type:'num',p:'Find the length of each side and of each diagonal.',fig:sh(D,'PQRS','Rhombus with corners 0,4; 3,0; 0,negative 4; negative 3,0'),f:[['Side =',5],['PR =',8],['QS =',6]],hint:'From P to Q: 3 right and 4 down.',sol:'All sides are <b>5</b>, so PQRS is a rhombus. The diagonals are <b>8</b> and <b>6</b>. They are not congruent, so it is not a square.'},
+ {id:'b3',wide:1,stack:1,type:'rows',p:'You know that a figure is a parallelogram. What does each extra fact prove?',rows:txt([['The diagonals have the same length.',0],['The slopes of the diagonals are 3 and −1/3.',1],['Two consecutive sides have slopes 2/5 and −5/2.',0],['Two consecutive sides both have length √13.',1]],['Rectangle','Rhombus']),hint:'Negative reciprocal slopes mean perpendicular.',sol:'Congruent diagonals or a right angle: <b>rectangle</b>. Perpendicular diagonals or congruent consecutive sides: <b>rhombus</b>.'}]},
+{id:'trap',t:'Trapezoids and kites',s:'Trapezoid and kite',lead:'<b>Trapezoid:</b> one pair of opposite sides has the same slope, and the other pair does not. <b>Kite:</b> two pairs of consecutive sides have the same length, but opposite sides do not.',q:[
+ {id:'c1',type:'num',p:'Find the slope of each side.',fig:sh(E,'EFGH','Quadrilateral E negative 4, negative 2; F 5, 1; G 3, 4; H negative 3, 2'),f:[['EF:',1/3,.007],['HG:',1/3,.007],['EH:',4],['FG:',-1.5]],hint:'E(−4, −2), F(5, 1), G(3, 4), H(−3, 2)',sol:'{s:EF} ∥ {s:HG} (both <b>1/3</b>). {s:EH} has slope <b>4</b> and {s:FG} has slope <b>−3/2</b>, so they are not parallel. EFGH is a <b>trapezoid</b>.'},
+ {id:'c2',wide:1,stack:1,type:'rows',p:'The slopes or lengths are given in order: AB, BC, CD, DA. What is the best name?',rows:txt([['Slopes: 1/2, −3, 1/2, 4',1],['Slopes: 2, −1, 2, −1',0],['Lengths: 5, 5, 8, 8',2],['Slopes: 0, undefined, 0, undefined',3]],['Parallelogram','Trapezoid','Kite','Rectangle']),hint:'AB and CD are opposite sides. BC and DA are opposite sides.',sol:'One parallel pair: trapezoid. Two parallel pairs, 2 × (−1) is not −1: parallelogram only. Congruent consecutive pairs: kite. Horizontal and vertical sides: rectangle.'},
+ {id:'c3',type:'one',col:1,p:'Asha shows that {s:AB} and {s:CD} have the same slope. She says ABCD is a trapezoid. What is missing?',opts:['Nothing is missing','She must show that {s:BC} and {s:DA} are not parallel','She must show that AB = CD','She must find the area'],ans:1,hint:'What if the other pair is parallel too?',sol:'If {s:BC} and {s:DA} were also parallel, ABCD would be a <b>parallelogram</b>. A trapezoid has <b>exactly one</b> parallel pair.'}]}];
+Sheet.run({key:'satya-geo-ch34-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=svg(440,340,plane(shape(A,{names:'ABCD'})),'Parallelogram ABCD');let v=A.map(p=>[...p]);
+ planeBox($('#demo'),{names:'ABCD',get:()=>v,set:x=>{if(quadType(x))v=x},draw:w=>{const[a,b,c,d]=w;$('#deq').textContent=`AB ${sl(a,b)}, DC ${sl(d,c)} · BC ${sl(b,c)}, AD ${sl(a,d)}: ${quadType(w)}`;return shape(w,{names:'ABCD'})}})}});
+}
+</script></body></html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Trigonometric ratios worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 7 · Lesson 6</b>
+<h1>Trigonometric ratios</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Each ratio compares two sides of a right triangle.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,tri,triType,poly,quadType,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,frac:F,line,rtri,fit,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const pl=(s,l)=>svg(440,340,plane(s),l),P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),fr=(a,b)=>{if(!b)return'undefined';const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b==1?neg(a):(a<0?'−':'')+Math.abs(a)+'/'+b},sl=(p,q)=>fr(q[1]-p[1],q[0]-p[0]);
+const d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2,root=n=>Number.isInteger(Math.sqrt(n))?Math.sqrt(n)+'':'√'+n;
+const TF=(P,o,l,w=350,h=215)=>svg(w,h,tri(P,o),l);
+const S=d=>Math.sin(d*Math.PI/180),Co=d=>Math.cos(d*Math.PI/180),Tn=d=>Math.tan(d*Math.PI/180),R1=.06;
+// right triangle: A at the lower left, right angle C at the lower right, B on top. L = [AC, CB, AB]
+const RT=(b,a,L,o={},w=250,h=140)=>{const k=Math.min(w/b,h/a),x=55,y=185;return tri([[x,y],[x+b*k,y],[x+b*k,y-a*k]],{sq:1,sides:L,names:'ACB',...o})};
+const RF=(b,a,L,o,l)=>svg(370,215,RT(b,a,L,o),l);
+const PARTS=[
+{id:'ratios',t:'Sine, cosine, and tangent',s:'Ratios',lead:'For an acute angle of a <b>right</b> triangle: sin = '+F('opposite','hypotenuse')+', cos = '+F('adjacent','hypotenuse')+', tan = '+F('opposite','adjacent')+'. Remember <b>SOH-CAH-TOA</b>. The adjacent side is the <b>leg</b> next to the angle.',demo:'<h3>Try it: change angle A. The hypotenuse stays 10.</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'a1',wide:1,type:'rows',fig:RF(12,9,['','',''],{arcs:[1,0,0]},'Right triangle ABC with the right angle at C'),p:'Name each side as seen from <b>∠A</b>.',rows:txt([['{s:BC}',0],['{s:AC}',1],['{s:AB}',2]],['Opposite','Adjacent','Hypotenuse']),hint:'The hypotenuse is across from the right angle. The opposite side does not touch ∠A.',sol:'{s:BC} is across from ∠A. {s:AC} is the leg next to ∠A. {s:AB} is the hypotenuse. From ∠B, {s:BC} and {s:AC} would change places.'},
+ {id:'a2',type:'num',p:'Find the three ratios for ∠A. You can type fractions.',fig:RF(15,8,['15','8','17'],{arcs:[1,0,0]},'Right triangle with legs 15 and 8 and hypotenuse 17'),f:[['sin A =',8/17,.006],['cos A =',15/17,.006],['tan A =',8/15,.006]],hint:'From ∠A: opposite 8, adjacent 15, hypotenuse 17.',sol:'sin A = <b>8/17</b>, cos A = <b>15/17</b>, tan A = <b>8/15</b>'},
+ {id:'a3',type:'one',p:'Which value is equal to sin 28°?',opts:['cos 28°','cos 62°','sin 62°','tan 28°'],ans:1,hint:'28° and 62° are the two acute angles of one right triangle.',sol:'The side opposite 28° is adjacent to 62°, so sin 28° = <b>cos 62°</b>. The two angles add up to 90°.'}]},
+{id:'find',t:'Find sides and angles',s:'Sides and angles',lead:'Choose the ratio with the side you <b>know</b> and the side you <b>want</b>. To find an angle, use the inverse keys <b>sin⁻¹</b>, <b>cos⁻¹</b>, or <b>tan⁻¹</b>. Set your calculator to <b>degrees</b>, and round to the nearest tenth.',q:[
+ {id:'b1',type:'num',p:'Find <i>x</i> to the nearest tenth.',fig:RF(Co(35),S(35),['','x','12'],{names:'',angles:['35°']},'Right triangle with angle 35 degrees and hypotenuse 12'),f:[['<i>x</i> =',12*S(35),R1]],hint:'Opposite and hypotenuse: sin 35° = '+F('x',12),sol:'x = 12 sin 35° ≈ <b>6.9</b>'},
+ {id:'b2',type:'num',p:'Find <i>x</i> to the nearest tenth.',fig:RF(Co(40),S(40),['9','','x'],{names:'',angles:['40°']},'Right triangle with angle 40 degrees and adjacent leg 9'),f:[['<i>x</i> =',9/Co(40),R1]],hint:'cos 40° = '+F(9,'x')+'. Then x = 9 ÷ cos 40°.',sol:'x = 9 ÷ cos 40° ≈ <b>11.7</b>. The hypotenuse must be longer than 9.'},
+ {id:'b3',type:'num',p:'Find angle <i>x</i> to the nearest tenth of a degree.',fig:RF(8,5,['8','5',''],{names:'',angles:['x°']},'Right triangle with legs 8 and 5'),f:[['<i>x</i> =',Math.atan(5/8)*180/Math.PI,R1]],hint:'tan x = '+F(5,8)+', so x = tan⁻¹(5 ÷ 8).',sol:'tan⁻¹(0.625) ≈ <b>32.0°</b>'},
+ {id:'b4',type:'num',p:'From a point 20 m from a tree, the angle up to the top is 48°. How tall is the tree in m, to the nearest tenth?',f:[['Height =',20*Tn(48),R1]],hint:'Opposite and adjacent: tan 48° = '+F('h',20),sol:'<i>h</i> = 20 tan 48° ≈ <b>22.2 m</b>'}],
+ more(){const d=rnd(2,14)*5,h=rnd(5,30),k=rnd(0,1),x=+(h*(k?S(d):Co(d))).toFixed(1);return{x,html:`<p>A right triangle has a hypotenuse of ${h} and an angle of ${d}°. The leg ${k?'opposite':'adjacent to'} this angle is <i>x</i>. Find <i>x</i> to the nearest tenth.</p>`,ok:`${h} × ${k?'sin':'cos'} ${d}° ≈ ${x}.`,hint:`x = ${h} × ${k?'sin':'cos'} ${d}°. Round to one decimal place.`}}},
+{id:'special',t:'Special right triangles',s:'Special triangles',lead:'<b>45°-45°-90°:</b> hypotenuse = leg × √2. <b>30°-60°-90°:</b> hypotenuse = 2 × short leg, and long leg = short leg × √3. The short leg is opposite 30°.',q:[
+ {id:'c1',type:'num',p:'Find the hypotenuse. Which number goes in front of √2?',fig:RF(7,7,['7','','?'],{names:'',angles:['45°','','45°']},'45-45-90 triangle with leg 7'),f:[['Number =',7]],hint:'hypotenuse = leg × √2',sol:'<b>7√2</b>, about 9.9'},
+ {id:'c2',type:'num',p:'Find <i>x</i>. The long leg <i>y</i> is a number times √3. Find that number.',fig:RF(Math.sqrt(3),1,['y','6','x'],{names:'',angles:['30°','','60°']},'30-60-90 triangle with short leg 6'),f:[['<i>x</i> =',12],['Number =',6]],hint:'6 is opposite 30°, so it is the short leg.',sol:'x = 2(6) = <b>12</b>, and y = <b>6√3</b>, about 10.4.'},
+ {id:'c3',type:'num',p:'The hypotenuse of a 30°-60°-90° triangle is 22. Find the short leg. The long leg is a number times √3. Find that number.',f:[['Short leg =',11],['Number =',11]],hint:'The short leg is half the hypotenuse.',sol:'22 ÷ 2 = <b>11</b>. The long leg is <b>11√3</b>.'},
+ {id:'c4',type:'num',p:'An equilateral triangle has sides of 10. Its height is a number times √3. Find that number.',f:[['Number =',5]],hint:'The height makes two 30°-60°-90° triangles with a short leg of 5.',sol:'The height is the long leg: <b>5√3</b>, about 8.7.'}]}];
+const live=n=>{const d=n*5,k=20;return tri([[70,215],[70+10*k*Co(d),215],[70+10*k*Co(d),215-10*k*S(d)]],{sq:1,sides:[(10*Co(d)).toFixed(1),(10*S(d)).toFixed(1),'10'],names:'ACB',arcs:[1,0,0]})};
+Sheet.run({key:'satya-geo-ch35-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=svg(370,215,RT(4,3,['adjacent','opposite','hypotenuse'],{names:['A','',''],arcs:[1,0,0]}),'Right triangle with the sides named from angle A');let v=7;
+ slide($('#demo'),{min:1,max:16,h:290,label:'Angle A in steps of 5 degrees',get:()=>v,set:x=>v=x,draw:(n,X)=>{const d=n*5;$('#deq').textContent=`A = ${d}°: sin ${S(d).toFixed(2)} · cos ${Co(d).toFixed(2)} · tan ${Tn(d).toFixed(2)}`;return live(n)+track(n,X,2,15,265)}})}});
+}
+</script></body></html>
