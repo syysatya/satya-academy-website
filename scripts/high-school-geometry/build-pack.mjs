@@ -2,9 +2,10 @@
 // from the lesson files N-name.md and N-name.quiz.json. Run: node scripts/high-school-geometry/build-pack.mjs
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 const dir = "content/high-school-geometry/", D = { Low: "easy", Medium: "medium", High: "hard" };
-const UNITS = [["Basics of Geometry", 1, 6], ["Parallel Lines", 7, 9]]; // name, first and last lesson number
+const UNITS = [["Basics of Geometry", 1, 6], ["Parallel Lines", 7, 9], ["Triangles and Congruence", 10, 15]]; // name, first and last lesson number
 // Topic names from the course outline, by lesson number: loading renames them to the lesson title, so a topic is never listed twice.
-const WAS = ["Points, Lines, and Planes", "Angles", "Angle Pairs", "Geometric Constructions", "Logic and Reasoning", "Geometric Proofs", "Parallel Lines and Transversals", "Proving Special Angle Pairs", "Proving Lines Parallel"];
+const WAS = ["Points, Lines, and Planes", "Angles", "Angle Pairs", "Geometric Constructions", "Logic and Reasoning", "Geometric Proofs", "Parallel Lines and Transversals", "Proving Special Angle Pairs", "Proving Lines Parallel",
+  "Types of Triangles", "Interior and Exterior Angles", "Side-Side-Side Congruence", "Angle-Side-Angle Congruence", "Triangle Bisectors", "Triangle Inequalities"];
 export function build() {
   const files = readdirSync(dir).filter((f) => f.endsWith(".md")).sort((a, b) => parseInt(a) - parseInt(b));
   return UNITS.map(([name, from, to]) => ({ course: "High School Geometry", name, create: true, topics: files.filter((f) => parseInt(f) >= from && parseInt(f) <= to).map((f) => {
