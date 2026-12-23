@@ -21,18 +21,19 @@ import apCalc8 from "../content/ap-calculus/packs/unit-8.json" with { type: "jso
 import apCalc9 from "../content/ap-calculus/packs/unit-9.json" with { type: "json" };
 import apCalc10 from "../content/ap-calculus/packs/unit-10.json" with { type: "json" };
 
+import geometry2 from "../content/high-school-geometry/packs/unit-2.json" with { type: "json" };
 import geometry1 from "../content/high-school-geometry/packs/unit-1.json" with { type: "json" };
 
 interface PackQ { difficulty: string; calculator?: number; stem: string; choices: string[]; correctIndex: number; explanation: string }
 interface PackF { kind: string; calculator: number; difficulty: string; stem: string; rubric: { points: number; criterion: string }[]; solution: string }
-interface Topic { lesson: string; focus: string; objectives?: string; bc?: boolean; position?: number; existing?: { stem: string; difficulty: string; calculator: number }[]; questions: PackQ[]; frqs: PackF[] }
+interface Topic { lesson: string; focus: string; objectives?: string; bc?: boolean; was?: string; position?: number; existing?: { stem: string; difficulty: string; calculator: number }[]; questions: PackQ[]; frqs: PackF[] }
 export interface Pack { course: string; name: string; create?: boolean; topics: Topic[] }
 const CALC = [apCalc0, apCalc1, apCalc2, apCalc3, apCalc4, apCalc5, apCalc6, apCalc7, apCalc8, apCalc9, apCalc10] as { name: string; topics: Topic[] }[];
 function calculus(course: string, bc: boolean): Pack[] {
   let position = 0; // Unit 0 comes first, so topic 1.1 is number 1, as in the AB course already on the site
   return CALC.map((u) => ({ course, name: u.name, create: true, topics: u.topics.filter((t) => bc || !t.bc).map((t) => ({ ...t, position: position++ })) })).filter((u) => u.topics.length);
 }
-const PACKS: Pack[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack, ...calculus("AP Calculus AB", false), ...calculus("AP Calculus BC", true), geometry1 as Pack];
+const PACKS: Pack[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack, ...calculus("AP Calculus AB", false), ...calculus("AP Calculus BC", true), geometry1 as Pack, geometry2 as Pack];
 const FRQ_MINUTES = 17;
 
 // "**Medium · Calculator** · " in front of a lesson question, like the Low/Medium/High labels of the Class 10 course.
@@ -42,7 +43,7 @@ export const quizStem = (q: { difficulty: string; calculator?: number; stem: str
   !q.difficulty ? q.stem : q.calculator === undefined ? `**${LABEL[q.difficulty] || "Medium"}** · ${q.stem}` : `**${LABEL[q.difficulty] || "Medium"} · ${q.calculator ? "Calculator" : "No calculator"}** · ${q.stem}`;
 
 const flat = (pack: Pack) => ({
-  topics: pack.topics.map((t) => ({ lesson: t.lesson, focus: t.focus, heading: t.focus.split("\n")[0], pos: t.position ?? 0, obj: t.objectives || "" })),
+  topics: pack.topics.map((t) => ({ lesson: t.lesson, focus: t.focus, heading: t.focus.split("\n")[0], pos: t.position ?? 0, obj: t.objectives || "", was: t.was || "" })),
   old: pack.topics.flatMap((t) => (t.existing || []).map((q) => ({ lesson: t.lesson, stem: q.stem, tagged: quizStem(q), d: q.difficulty, c: q.calculator }))),
   qs: pack.topics.flatMap((t) => t.questions.map((q, i) => ({ lesson: t.lesson, pos: 100 + i, stem: q.stem, tagged: quizStem(q), choices: JSON.stringify(q.choices), ok: q.correctIndex, ex: q.explanation, d: q.difficulty || "medium", c: q.calculator ?? 0 }))),
   frqs: pack.topics.flatMap((t) => t.frqs.map((q, i) => ({ lesson: t.lesson, pos: 200 + i, stem: q.stem, d: q.difficulty, c: q.calculator, rubric: JSON.stringify(q.rubric), pts: q.rubric.reduce((s, r) => s + r.points, 0), ex: q.solution, tags: q.kind }))),
@@ -75,6 +76,9 @@ export async function loadPack(db: D1Database, courseId: number, pack: Pack) {
     // Lesson text: add the exam-focus section once, below whatever is there.
     db.prepare(`UPDATE lessons SET content=CASE WHEN TRIM(content, char(10)||' ')='' THEN '' ELSE RTRIM(content, char(10)||' ')||char(10)||char(10) END||(SELECT ${J("focus")} FROM json_each(?2) j WHERE ${J("lesson")}=lessons.title)
       WHERE course_id=?1 AND EXISTS (SELECT 1 FROM json_each(?2) j WHERE ${J("lesson")}=lessons.title AND INSTR(lessons.content, ${J("heading")})=0)`).bind(courseId, JSON.stringify(f.topics)),
+    // A topic from the course outline under an older name becomes this lesson's topic (its id stays, so class logs and plans keep it).
+    db.prepare(`UPDATE OR IGNORE bank_skills SET title=(SELECT ${J("lesson")} FROM json_each(?2) j WHERE ${J("was")}=bank_skills.title)
+      WHERE course_id=?1 AND lesson_id IS NULL AND title IN (SELECT ${J("was")} FROM json_each(?2) j WHERE ${J("was")}<>'')`).bind(courseId, topics),
     // Every topic needs its question-bank skill. A skill made earlier with the same title (course outline, CSV import) is linked to the topic first:
     // titles are unique per course, so the INSERT below would skip it and the topic's questions would never load.
     db.prepare(`UPDATE bank_skills SET lesson_id=(SELECT MIN(l.id) FROM lessons l WHERE l.course_id=?1 AND l.title=bank_skills.title),

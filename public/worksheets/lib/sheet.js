@@ -82,6 +82,15 @@ function turn(el,o){ // get,set in degrees (steps of 5), onmove
 // Step-by-step figure: frames = [[svg, caption], ...]
 function steps(el,frames){let i=0;const d=()=>{el.innerHTML=`<div class="fig">${frames[i][0]}</div><p class="stepcap"><b>Step ${i+1} of ${frames.length}.</b> ${T(frames[i][1])}</p><div class="nums"><button class="pri" data-d="-1" ${i?'':'disabled'}>Back</button><button class="pri" data-d="1" ${i<frames.length-1?'':'disabled'}>Next step</button></div>`;
  $$('button',el).forEach(b=>b.onclick=()=>{const k=b.dataset.d;i+=+k;d();($(`[data-d="${k}"]:not(:disabled)`,el)||$('button:not(:disabled)',el)).focus()})};d()}
+// Two lines (tilts a1, a2) cut by a transversal at angle t. Angles 1-4 at the top crossing, 5-8 at the bottom: upper left, upper right, lower left, lower right.
+function trans(o){o={t:65,a1:0,a2:0,L:{},on:[],...o};const w=400,P=[[200+(o.dx??0)+90/Math.tan(o.t*Math.PI/180)/2,72],0],A=[o.a1,o.a2];P[1]=[P[0][0]-90/Math.tan(o.t*Math.PI/180),162];
+ const sec=(i,k)=>{const a=A[i],t=o.t;return[[t,a+180],[a,t],[a+180,t+180],[t+180,a+360]][k]},deg=n=>{const[x,y]=sec(n>4?1:0,(n-1)%4);return Math.round(y-x)};
+ let s='';P.forEach((p,i)=>{s+=ln(...at(...p,A[i]+180,170),...at(...p,A[i],170),'<>');const e=at(...p,A[i],150);s+=`<text x="${e[0]}" y="${e[1]-9}" text-anchor="middle">${i?'m':'ℓ'}</text>`;if(o.par){const q=at(...p,A[i],100);s+=`<path d="M${q[0]-5} ${q[1]-7}l9 7-9 7" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`}});
+ s+=ln(...at(...P[1],o.t+180,62/Math.sin(o.t*Math.PI/180)),...at(...P[0],o.t,56/Math.sin(o.t*Math.PI/180)),'<>');const e=at(...P[0],o.t,50/Math.sin(o.t*Math.PI/180));s+=`<text x="${e[0]+16}" y="${e[1]+6}">t</text>`;
+ for(let n=1;n<9;n++){const i=n>4?1:0,[x,y]=sec(i,(n-1)%4),h=(x+y)/2,wd=y-x,v=o.L[n]===undefined?(o.num===false?'':n):o.L[n],r=(String(v).length>3?46:26)+(wd<75?(75-wd)*.35:0),p=at(...P[i],h,r);
+  if(o.on.includes(String(n)))s+=`<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="none" stroke="var(--pt)" stroke-width="3.5"/>`;if(String(v).length>2){const up=(n-1)%4<2,rt=n%2==0,y=P[i][1]+(up?-13:25),X=P[i][0]+(P[i][1]-y+5)/Math.tan(o.t*Math.PI/180);s+=`<text x="${X+(rt?14:-14)}" y="${y}" text-anchor="${rt?'start':'end'}" style="font-style:normal">${v}</text>`}else if(v!=='')s+=tx(p[0],p[1]+6,v);if(o.tap)s+=`<circle data-k="${n}" ${o.lock?'':'tabindex="0" role="button"'} aria-pressed="${o.on.includes(String(n))}" aria-label="Angle ${n}" cx="${p[0]}" cy="${p[1]}" r="19" fill="transparent"/>`}
+ return{s,deg,fig:svg(w,235,s,'Lines l and m cut by transversal t, with angles 1 to 4 at line l and 5 to 8 at line m')}}
+const track=(v,X,a,b,y)=>`<path d="M${X(a)} ${y}H${X(b)}" stroke="var(--rule)" stroke-width="6" stroke-linecap="round"/><circle cx="${X(v)}" cy="${y}" r="13" fill="var(--pt)"/>`;
 const sameSet=(a,b)=>a.length==b.length&&a.every(x=>b.includes(x));
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 // ---- state
@@ -102,7 +111,7 @@ function judge(q){ // null incomplete, else array of booleans
  if(q.type=='marks')return v?.some(Boolean)?[!!q.good(v)]:null;
  if(q.type=='pick')return v?.length?[sameSet(v,q.ans)]:null;
 }
-const NEED={order:'Tap every step first.',num:'Type a number in every box first.',rows:'Answer every part first.',marks:'Tap the figure to add marks first.',drag:'Drag the point first.',turn:'Drag the ray first.',pick:'Tap at least one point first.'};
+const NEED={order:'Tap every step first.',num:'Type a number in every box first.',rows:'Answer every part first.',marks:'Tap the figure to add marks first.',drag:'Drag the point first.',turn:'Drag the ray first.',pick:'Tap your answer on the figure first.'};
 const box=q=>$('#q-'+q.id);
 function body(q){
  const s=st(q),el=$('.body',box(q)),lock=!!s.d,dis=lock?'disabled':'';
@@ -174,5 +183,5 @@ if(EMBED){const say=()=>parent.postMessage({saSheetHeight:Math.ceil(document.bod
  $('#reset').addEventListener('click',()=>{if(!arm)show(ids[0])});show(ids[0])}
 addEventListener('storage',e=>{if(e.key=='sa-theme'){const t=e.newValue;t=='light'||t=='dark'?document.documentElement.setAttribute('data-theme',t):document.documentElement.removeAttribute('data-theme')}});
 }
-window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,steps,rnd,run};
+window.Sheet={$,T,svg,ln,pt,tx,tk,hd,seg,scene,slide,at,arc,sq,fan,lab,turn,steps,trans,track,rnd,run};
 })();
