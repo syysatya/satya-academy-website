@@ -51,6 +51,7 @@
 <script src="/viewas.js" defer></script>
 <script src="/availability.js"></script>
 <script src="/course-logo.js"></script>
+<script src="/course-page.js"></script>
 <script>
 const S = { user: null, courses: [], classes: [], classFilter: "upcoming", loaded: false, rs: null, edit: null };
 const pct = (d, t) => (t ? Math.round((100 * d) / t) : 0);
@@ -400,13 +401,6 @@ function ring(p) {
   const r = 34, c = 2 * Math.PI * r;
   return `<svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${p} percent of lessons done"><circle class="t" cx="42" cy="42" r="${r}"/><circle class="v" cx="42" cy="42" r="${r}" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}"/><text x="42" y="43">${p}%</text></svg>`;
 }
-function courseCard(c) {
-  const p = pct(c.lessonsDone, c.lessonsTotal);
-  return `<button class="card ccard" data-open="${c.id}"><div class="head logo" aria-hidden="true">${courseLogo(c.title)}</div>
-  <div class="body"><h3>${esc(c.title)}</h3><span class="chip">${esc(c.grade || "Course")}</span>
-  <div class="meta"><span>${c.lessonsDone} / ${c.lessonsTotal} lessons</span><span>${p}%</span></div>
-  <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div></div></button>`;
-}
 function hwItem(a, showCourse) {
   const b = bucket(a);
   const status = b === "marked" ? `<span class="chip ok">Marked ${a.score} / ${a.maxScore}</span>` : b === "submitted" ? '<span class="chip warn">Handed in</span>' : "";
@@ -544,28 +538,15 @@ async function viewCourse(id, lessonId) {
   let d;
   try { d = await api("/api/student/courses/" + id); } catch (e) { toast(e.message, true); location.hash = "#/courses"; return; }
   const c = S.courses.find((x) => x.id === id); if (c) { c.lessons = d.lessons; c.assignments = d.assignments; c.lessonsDone = d.lessons.filter((l) => l.completed).length; }
-  const done = d.lessons.filter((l) => l.completed).length, p = pct(done, d.lessons.length);
-  $("#main").innerHTML = `<button class="back" id="back" type="button">← All courses</button>
-  <div class="card" style="margin-top:.6rem;display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap"><div class="thumb logo" aria-hidden="true">${courseLogo(d.course.title)}</div>
-  <div style="flex:1 1 240px;min-width:0"><h1 style="margin:0 0 .3rem">${esc(d.course.title)}</h1>${d.course.description ? `<p class="pre muted" style="margin:0 0 .6rem">${esc(d.course.description)}</p>` : ""}
-  <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div><p class="muted" style="margin:.4rem 0 0">${done} of ${d.lessons.length} lessons done (${p}%)</p></div><a class="btn" href="/learn#/c/${id}">Lessons &amp; quizzes</a></div>
-  <h2>Lessons</h2><div class="card">${d.lessons.length ? d.lessons.map((l, i) => `<div class="lessonrow" id="lesson-${l.id}"><div class="num ${l.completed ? "done" : ""}">${l.completed ? "✓" : i + 1}</div><div class="main"><h3><a href="/learn#/l/${l.id}">${esc(l.title)}</a></h3>
-  <div class="linkrow"><a href="/learn#/l/${l.id}">Open lesson &amp; quiz</a>${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch the video</a>` : ""}${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "the file")}</a>` : ""}</div>
-  ${l.questionCount ? quizDone(l) : `<button class="btn ${l.completed ? "secondary" : ""} small" data-done="${l.id}" data-state="${l.completed ? 1 : 0}" type="button">${l.completed ? "Done ✓ (undo)" : "Mark as done"}</button>`}</div></div>`).join("") : '<p class="muted">Lessons will appear here soon.</p>'}</div>
-  <h2>Homework</h2>${d.assignments.some((a) => a.mine) ? d.assignments.filter((a) => a.mine).map(hwCard).join("") : '<div class="card"><p class="muted">No homework for you in this course.</p></div>'}
-  ${d.assignments.some((a) => !a.mine) ? `<h2>Course practice <span class="muted" style="font-size:.9rem;font-weight:500">· optional</span></h2>${d.assignments.filter((a) => !a.mine).map(hwCard).join("")}` : ""}`;
-  $("#back").addEventListener("click", () => { location.hash = "#/courses"; });
-  document.querySelectorAll("[data-done]").forEach((btn) => btn.addEventListener("click", async () => {
-    btn.disabled = true;
-    try { await api("/api/student/lessons/" + btn.dataset.done + "/complete", { json: { completed: btn.dataset.state !== "1" } }); viewCourse(id, Number(btn.dataset.done)); }
-    catch (e) { toast(e.message, true); btn.disabled = false; }
-  }));
+  const mine = d.assignments.filter((a) => a.mine), extra = d.assignments.filter((a) => !a.mine);
+  CoursePage.show($("#main"), d, { back: ["#/courses", "All courses"], focus: lessonId,
+    after: (mine.length ? `<h2>Homework</h2>${mine.map(hwCard).join("")}` : "") + (extra.length ? `<h2>Course practice <span class="muted" style="font-size:.9rem;font-weight:500">· optional</span></h2>${extra.map(hwCard).join("")}` : ""),
+    onDone: async (lesson, completed) => {
+      try { await api("/api/student/lessons/" + lesson + "/complete", { json: { completed } }); } catch (e) { toast(e.message, true); throw e; }
+      viewCourse(id, lesson);
+    } });
   bindHwSubmit(() => viewCourse(id));
-  const target = lessonId && $("#lesson-" + lessonId);
-  if (target) { target.scrollIntoView({ block: "center" }); target.classList.add("flash"); }
 }
-
-
 function viewCurriculumDashboard() {
   const total = S.courses.reduce((n,c)=>n+c.lessonsTotal,0);
   const done = S.courses.reduce((n,c)=>n+c.lessonsDone,0);

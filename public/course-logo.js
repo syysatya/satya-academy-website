@@ -1,5 +1,6 @@
 // Course logos: one drawing for each kind of course, in the site's navy and blue, with a short badge (10, AB, SAT…) read from the title.
 //   courseLogo("AP Calculus AB")  -> an <svg>; it fills the box it is put in
+//   courseArt("AP Calculus AB")   -> a wide banner for course cards; courseArt(title, true) -> line art only, in the text colour
 (function () {
   const PICS = [
     [/calculus/i, '<path d="M16 72H80M22 78V18"/><path class="f" d="M34 72V50Q46 24 66 34V72Z"/><path class="a" d="M24 66Q38 14 78 38"/>', /pre-?calculus/i],
@@ -19,10 +20,23 @@
   }
   if (!document.getElementById("cl-css")) document.head.insertAdjacentHTML("beforeend", `<style id="cl-css">.clogo{display:block;width:100%;height:100%}
     .clogo g{fill:none;stroke:#fff;stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round}.clogo .a{stroke:#8fc4ff;stroke-width:4}.clogo .k{stroke:#8fc4ff}
-    .clogo .f{fill:rgba(143,196,255,.28);stroke:none}.clogo .d{fill:#fff;stroke:none}.clogo .b{fill:#8fc4ff;stroke:#8fc4ff}.clogo text{font:800 17px "Bricolage Grotesque",Figtree,system-ui,sans-serif;fill:#0b2a55}</style>`);
+    .clogo .f{fill:rgba(143,196,255,.28);stroke:none}.clogo .d{fill:#fff;stroke:none}.clogo .b{fill:#8fc4ff;stroke:#8fc4ff}.clogo text{font:800 17px "Bricolage Grotesque",Figtree,system-ui,sans-serif;fill:#0b2a55}
+    .clogo .w .a,.clogo .w .k{stroke:#ffe08a}.clogo .w .b{fill:#ffe08a;stroke:#ffe08a}.clogo .w .f{fill:rgba(255,255,255,.22)}.clogo.plain g,.clogo.plain .a,.clogo.plain .k,.clogo.plain .b{stroke:currentColor;stroke-width:1.200}.clogo.plain .b,.clogo.plain .d{fill:none}.clogo.plain .f{fill:currentColor;fill-opacity:.12}</style>`);
   let n = 0;
+  // Banner colours by subject: [test, dark, light]
+  const TONES = [[/pre-?calculus|trig/i, "#0b4f5c", "#1592a0"], [/calculus/i, "#0b2a55", "#2f6fd6"], [/geometry/i, "#14532d", "#2f9e63"], [/statistic|stats\b|probab/i, "#3b1d72", "#7c56cf"], [/reading|writing|english/i, "#5a1740", "#a83a75"],
+    [/\b(sat|act|psat)\b/i, "#8a3410", "#e0662a"], [/algebra/i, "#1e3a8a", "#4f7fe8"], [/class\s*(9|10)|10th|cbse|ssc/i, "#6b4a05", "#c08a16"], [/^/, "#1f3352", "#4c6b96"]];
+  const pick = (t) => PICS.find(([re, , not]) => re.test(t) && !(not && not.test(t)))[1];
+  window.courseArt = function (title, plain) {
+    const t = String(title || ""), pic = pick(t);
+    if (plain) return `<svg class="clogo cart plain" viewBox="0 0 96 96" preserveAspectRatio="xMaxYMid meet"><g>${pic}</g></svg>`;
+    const [, dark, light] = TONES.find(([re]) => re.test(t)), b = badge(t), id = "cla" + ++n, w = 22 + b.length * 11;
+    return `<svg class="clogo cart" aria-hidden="true"><svg width="100%" height="100%" viewBox="0 0 320 128" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient><pattern id="${id}g" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1"/></pattern></defs>
+      <rect width="320" height="128" fill="url(#${id})"/><rect width="320" height="128" fill="url(#${id}g)"/><circle cx="160" cy="64" r="54" fill="#fff" fill-opacity=".1"/><g class="w" transform="translate(110 14) scale(1.04)">${pic}</g></svg>
+      ${b ? `<rect x="16" y="16" width="${w}" height="28" rx="14" fill="#fff"/><text x="${16 + w / 2}" y="36" text-anchor="middle">${b}</text>` : ""}</svg>`;
+  };
   window.courseLogo = function (title) {
-    const t = String(title || ""), pic = PICS.find(([re, , not]) => re.test(t) && !(not && not.test(t)))[1], b = badge(t), id = "clg" + ++n, w = 14 + b.length * 10;
+    const t = String(title || ""), pic = pick(t), b = badge(t), id = "clg" + ++n, w = 14 + b.length * 10;
     return `<svg class="clogo" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6fd6"/><stop offset="1" stop-color="#0b2a55"/></linearGradient></defs>
       <rect width="96" height="96" rx="22" fill="url(#${id})"/><g>${pic}</g>${b ? `<rect x="${90 - w}" y="66" width="${w}" height="24" rx="12" fill="#fff"/><text x="${90 - w / 2}" y="84" text-anchor="middle">${b}</text>` : ""}</svg>`;
   };

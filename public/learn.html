@@ -28,6 +28,7 @@
 <script src="/flag.js"></script>
 <script src="/pdf-notes.js"></script>
 <script src="/course-logo.js"></script>
+<script src="/course-page.js"></script>
 <script>
 const LETTERS = "ABCDE";
 const LEVELS = { "": "Not started", attempted: "Attempted", familiar: "Familiar", proficient: "Proficient", mastered: "Mastered" };
@@ -45,39 +46,13 @@ function setRole(role) {
   $("#home").href = t ? "/teacher" : "/portal"; $("#backbtn").href = t ? "/teacher" : "/portal"; $("#backbtn").textContent = t ? "Teacher dashboard" : "My portal";
 }
 
-// ---------- Course overview (Khan-style unit list with mastery) ----------
+// ---------- Course overview: the same page as in the student portal (course-page.js) ----------
 async function viewCourse(id) {
   PdfNotes.mount(null);
   const d = await api("/api/learn/courses/" + id); setRole(d.role);
   document.title = d.course.title + " | Satya Academy";
   $("#crumbs").innerHTML = `<a href="#/c/${d.course.id}" aria-current="page">${esc(d.course.title)}</a>`;
-  const units = new Map();
-  d.lessons.forEach((l) => { const k = l.unitTitle || "Topics"; if (!units.has(k)) units.set(k, []); units.get(k).push(l); });
-  const counts = {}; ORDER.forEach((k) => counts[k] = 0); d.lessons.forEach((l) => counts[l.mastery || ""]++);
-  const total = d.lessons.length || 1;
-  const points = d.lessons.reduce((s, l) => s + ORDER.indexOf(l.mastery || ""), 0), maxPts = d.lessons.length * 4;
-  const next = d.lessons.find((l) => !l.locked && !l.completed && !["proficient", "mastered"].includes(l.mastery));
-  $("#main").innerHTML = `${d.role === "admin" ? `<div class="verdict warn">Teacher preview${d.course.published ? "" : " · this course is a draft, students can't see it"}. Quiz answers you give here are not saved.</div>` : ""}
-  <section class="card coursehero"><div class="herologo">${courseLogo(d.course.title)}</div><div class="herotext"><p class="eyebrow">${esc(d.course.grade || "COURSE")}</p><h1 style="margin:.1rem 0 .4rem">${esc(d.course.title)}</h1>
-    <p class="muted" style="margin:0">${d.lessons.length} topics · ${units.size} units · ${maxPts ? Math.round(100 * points / maxPts) : 0}% course mastery</p>${d.course.description ? `<p class="pre herodesc">${esc(d.course.description)}</p>` : ""}</div>
-    ${next ? `<a class="btn" href="#/l/${next.id}">${next.mastery ? "Keep going" : "Start learning"}</a>` : ""}</section>
-  <div class="card"><div class="mbar" aria-label="Mastery across all topics">${ORDER.slice().reverse().map((k) => counts[k] ? `<span class="seg ${k || "none"}" style="width:${100 * counts[k] / total}%"></span>` : "").join("")}</div>
-    <div class="mlegend">${ORDER.slice().reverse().map((k) => `<span>${badge(k, true)} ${LEVELS[k]} <b>${counts[k]}</b></span>`).join("")}</div></div>
-  ${[...units.entries()].map(([u, ls], ui) => {
-    const up = ls.reduce((s, l) => s + ORDER.indexOf(l.mastery || ""), 0);
-    const desc = ((d.units || []).find((x) => x.title === u) || {}).description;
-    return `<section class="card unitcard"><div class="unithead"><div><p class="eyebrow">${/^Unit \d+/i.test(u) ? "UNIT " + u.match(/^Unit (\d+)/i)[1] : "UNIT " + (ui + 1)}</p><h2>${esc(u.replace(/^Unit \d+:\s*/i, ""))}</h2></div><span class="muted">${Math.round(100 * up / (ls.length * 4))}% mastered</span></div>${desc ? `<p class="muted" style="margin:.2rem 0 .6rem">${esc(desc)}</p>` : ""}
-    <div class="unitstrip">${ls.map((l) => `<a href="#/l/${l.id}" title="${esc(l.title)} · ${LEVELS[l.mastery || ""]}">${badge(l.mastery, true)}</a>`).join("")}</div>
-    ${ls.map((l) => `<a class="topicrow linkrow2" href="#/l/${l.id}">${badge(l.mastery)}<div class="main"><h3>${esc(l.title)}</h3>
-      <p class="muted" style="margin:0">${l.estimatedMinutes ? l.estimatedMinutes + " min · " : ""}${l.questionCount ? l.questionCount + "-question quiz" : "Quiz coming soon"}${l.mastery ? ` · best ${l.bestScore}%` : ""}${d.role === "admin" && !l.published ? " · hidden from students" : ""}</p></div>
-      <span class="chip ${l.mastery === "mastered" || l.mastery === "proficient" ? "ok" : l.mastery ? "warn" : ""}">${LEVELS[l.mastery || ""]}</span></a>`).join("")}</section>`; }).join("")}`;
-  // Locked lessons (the one before is not finished yet): no link, a lock, and a short reason.
-  d.lessons.filter((l) => l.locked).forEach((l) => {
-    document.querySelectorAll(`a[href="#/l/${l.id}"]`).forEach((a) => {
-      a.removeAttribute("href"); a.classList.add("locked"); a.style.opacity = ".6"; a.style.cursor = "not-allowed"; a.title = "Opens when you finish the lesson before it";
-      const chip = a.querySelector(".chip"); if (chip) { chip.textContent = "🔒 Locked"; chip.className = "chip"; }
-    });
-  });
+  CoursePage.show($("#main"), d, { note: d.role === "admin" ? `<div class="verdict warn">Teacher preview${d.course.published ? "" : " · this course is a draft, students can't see it"}. Quiz answers you give here are not saved.</div>` : "" });
 }
 
 // ---------- Lesson page ----------
