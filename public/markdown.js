@@ -82,6 +82,11 @@
     if (fig) fig.classList.add("broken");
     else { const sp = document.createElement("span"); sp.className = "imgbroken"; sp.textContent = "Picture unavailable" + (img.alt ? ": " + img.alt : ""); img.replaceWith(sp); }
   }, true);
+  // An embedded worksheet reports its height, so the lesson page has one scrollbar.
+  window.addEventListener("message", (e) => {
+    const h = e.origin === location.origin && e.data && Number(e.data.saSheetHeight);
+    if (h > 0) document.querySelectorAll("iframe.sheetframe").forEach((f) => { if (f.contentWindow === e.source) f.style.height = Math.min(h, 40000) + "px"; });
+  });
   const isDisplayAlone = (line, keep) => { const m = line.match(/^\u0000(\d+)\u0000$/); return m && keep[Number(m[1])] && (keep[Number(m[1])].k === "pre" || keep[Number(m[1])].d); };
 
   window.lessonHtml = function (src) {
@@ -104,6 +109,9 @@
       }
       if (line === ":::") { flush(); if (stack.length) out.push(stack.pop()); continue; }
       if (!line) { flushPara(); if (list && !/^\s+\S/.test(lines[i + 1] || "") && !/^\s*([-*+]|\d+[.)])\s/.test(lines[i + 1] || "")) flushList(); continue; }
+      if ((m = line.match(/^\[([^\]]+)\]\((\/worksheets\/[a-z0-9\/-]+)\)$/))) { // one of our interactive worksheets, alone on its line: shown inside the lesson
+        flush(); out.push(`<iframe class="sheetframe" src="${m[2]}?embed=1" title="${esc(m[1])}"></iframe>`); continue;
+      }
       if (imageLine(line)) {
         flush(); const figs = []; let j = i;
         while (j < lines.length) {
