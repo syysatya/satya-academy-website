@@ -5,28 +5,7 @@
 <script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1430);--alt:light-dark(#e8efff,#111d42);--card:light-dark(#fff,#18264f);--ink:light-dark(#0e1a3d,#eef2ff);--mut:light-dark(#4a5677,#b3bfe0);--rule:light-dark(#c3cde6,#33447a);--blue:light-dark(#1d4fd8,#8fb0ff);--on:light-dark(#fff,#0b1430);--pt:light-dark(#d4145a,#ff7fab);--ok:light-dark(#0b7a43,#5fd99a);--bad:light-dark(#b3261e,#ff9d94);--face:light-dark(#1d4fd826,#8fb0ff2e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html{scroll-padding-top:120px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
-h1,h2,h3,p{margin:0}h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:800}
-button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
-:focus-visible{outline:3px solid var(--pt);outline-offset:2px}
-.m,i{font-family:"STIX Two Text",Georgia,serif;font-style:italic;font-size:1.1em}.m{position:relative;display:inline-block;white-space:nowrap;line-height:1.1;padding-top:.28em}.m svg{position:absolute;left:-.06em;top:-.02em;width:calc(100% + .12em);height:.34em;overflow:visible}
-svg text{font:italic 500 17px "STIX Two Text",Georgia,serif;fill:var(--ink)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
-.hero{background:#10235c;color:#fff;--ink:#fff;--pt:#ff7fab;--blue:#a9c2ff;--face:#7ea2ff40}
-.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:center}
-h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;margin:10px 0 14px}
-.hero p{color:#d5dfff;max-width:52ch}.hero label{display:block;margin-top:20px;font-weight:700}
-.hero input{display:block;width:100%;max-width:360px;margin-top:6px;padding:10px 14px;border-radius:10px;border:2px solid #8ea8f0;background:#0b1945;color:#fff}
-.hero svg{width:100%;display:block}.cap{font-size:14px;text-align:center;margin:auto}
-@media(max-width:680px){.hero .in{grid-template-columns:minmax(0,1fr);gap:12px}}
-</style>
+<link rel="stylesheet" href="/worksheets/lib/sheet.css"></head><body>
 <header class="band hero"><div class="in"><div>
 <p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
 <b>Satya Academy · Unit 1 · Lesson 1</b>
@@ -35,104 +14,21 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;margin:10px 0
 </div>
 <div><div id="heroFig"></div><p class="cap">Drag to turn the figure. Line <i>k</i> meets plane <i>W</i> at exactly one point, <i>C</i>.</p></div>
 </div></header>
-<style>
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:8px max(4vw,16px)}
-nav .in{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.scroll{display:flex;gap:4px;overflow-x:auto;flex:1 1 300px}.scroll a{flex:none;padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}.scroll a:hover{background:var(--alt)}
-.meter{flex:0 1 230px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;white-space:nowrap}.meter div{flex:1;min-width:60px;height:10px;border-radius:5px;background:var(--alt);overflow:hidden}.meter b{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
-@media(max-width:600px){.scroll{flex-basis:100%}.meter{flex:1 1 100%}}
-</style>
 <nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
-<style>
-section:nth-of-type(even){background:var(--alt)}
-.lead{max-width:70ch;margin:10px 0 24px;color:var(--mut)}.lead b,.lead .m,.lead i{color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.q{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}.q.wide{grid-column:1/-1}
-.q h3{font-size:17px;line-height:1.5;font-weight:700}.q h3 span:first-child{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:var(--blue);color:var(--on);margin-right:8px;font-size:15px}
-.q.ok{border:2px solid var(--ok)}.q.ok h3 span:first-child{background:var(--ok)}
-.fig svg,.sc svg{width:100%;max-width:440px;display:block;margin:auto;touch-action:pan-y}
-.op{display:flex;flex-wrap:wrap;gap:8px}.op button{padding:8px 14px;border:2px solid var(--rule);border-radius:10px;background:var(--card);font-weight:600;text-align:left}.op button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on)}.op.col{flex-direction:column}
-.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}.rows>div{display:flex;flex-direction:column;gap:8px;justify-content:space-between}.rows svg{width:100%;max-width:260px}.rows .no{color:var(--bad);font-weight:700;font-size:14px}.rows .yes{color:var(--ok);font-weight:700;font-size:14px}
-.nums{display:flex;flex-wrap:wrap;gap:14px}.nums label{display:flex;align-items:center;gap:8px;font-weight:600}.nums input,textarea{border:2px solid var(--rule);border-radius:10px;background:var(--bg);padding:9px 12px}.nums input{width:104px}
-.act{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}.act button,.pri{padding:8px 18px;border-radius:10px;border:2px solid var(--blue);font-weight:700;background:none;color:var(--blue)}.act .go,.pri{background:var(--blue);color:var(--on)}
-.fb:empty{display:none}.fb{font-weight:600}.fb.bad{color:var(--bad)}.fb.good{color:var(--ok)}.sol{border-top:1px solid var(--rule);padding-top:12px}.sol b{display:block}
-[data-k]{cursor:pointer;outline-offset:0}.tip{font-size:14px;color:var(--mut);text-align:center}
-.eq{font-size:clamp(20px,3vw,28px);font-weight:800;text-align:center}
-.end{background:#10235c;color:#fff}.end .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}.end p{color:#d5dfff}.big{font-size:clamp(52px,9vw,96px);line-height:1;font-weight:800;margin:12px 0}
-.pb{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:10px;align-items:center;padding:7px 0}.pb div{height:12px;border-radius:6px;background:#2b4185;overflow:hidden}.pb b{display:block;height:100%;background:#8fe8b8}
-.end textarea{width:100%;background:#0b1945;color:#fff;border-color:#8ea8f0}.end .act{margin-top:16px}.end .act button{border-color:#fff;color:#fff}.end .act .go{background:#fff;color:#10235c}
-.again{margin-top:20px;padding:8px 18px;border-radius:10px;border:2px solid var(--blue);background:none;color:var(--blue);font-weight:700}
-.again.next{background:var(--blue);color:var(--on);margin-left:10px}[hidden]{display:none!important}.embed .scroll a[aria-current=true]{background:var(--blue);color:var(--on)}.embed .hero{display:none}.embed nav{position:static}.embed .band{padding-inline:clamp(12px,3vw,28px)}.embed body{overflow:hidden}
-@media(max-width:760px){.grid,.end .in{grid-template-columns:minmax(0,1fr)}.q{padding:16px}}
-</style>
 <main id="main"></main>
 <footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
 <div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
 <div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
 <script>
 {
-const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
-const EMBED=document.documentElement.classList.contains('embed');
-// ---- notation: {s:AB} segment, {r:AB} ray, {l:AB} line
-const NM={s:'segment',r:'ray',l:'line'},CP={s:'M0 5H30',r:'M0 5H29M24 1L30 5L24 9',l:'M1 5H29M6 1L0 5L6 9M24 1L30 5L24 9'};
-const T=s=>s.replace(/\{([srl]):(\w+)\}/g,(_,c,n)=>`<span class="m" role="img" aria-label="${NM[c]} ${n}"><svg viewBox="0 0 30 10" preserveAspectRatio="none" aria-hidden="true"><path d="${CP[c]}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>${n}</span>`);
-// ---- 2D figure helpers
-const svg=(w,h,s,l='')=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${s}</svg>`;
-const hd=(x,y,a)=>{const p=d=>`${x-11*Math.cos(a+d)} ${y-11*Math.sin(a+d)}`;return`<path d="M${p(.42)}L${x} ${y}L${p(-.42)}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`};
-const ln=(a,b,c,d,e='',o='')=>{const t=Math.atan2(d-b,c-a);return`<path d="M${a} ${b}L${c} ${d}" stroke="var(--blue)" stroke-width="2.5" fill="none" ${o}/>`+(e.includes('>')?hd(c,d,t):'')+(e.includes('<')?hd(a,b,t+Math.PI):'')};
-const pt=(x,y,n,dx=0,dy=-12)=>`<circle cx="${x}" cy="${y}" r="5" fill="var(--pt)"/><text x="${x+dx}" y="${y+dy}" text-anchor="middle">${n}</text>`;
-const tx=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" style="font-style:normal">${s}</text>`;
-const tk=(a,b,c,d,n)=>{const L=Math.hypot(c-a,d-b),u=(c-a)/L,v=(d-b)/L;let s='';for(let i=0;i<n;i++){const o=(i-(n-1)/2)*7,x=(a+c)/2+u*o,y=(b+d)/2+v*o;s+=`<path d="M${x-v*9} ${y+u*9}L${x+v*9} ${y-u*9}" stroke="var(--ink)" stroke-width="2.5"/>`}return s};
-const seg=(P,Q,R,a,b,w,f=.5)=>{const m=30+300*f;return svg(360,w?110:78,ln(30,40,330,40)+pt(30,40,P,0,-14)+pt(m,40,Q,0,-14)+pt(330,40,R,0,-14)+tx((30+m)/2,63,a)+tx((m+330)/2,63,b)+(w?ln(30,76,330,76,'<>','stroke-opacity=".6"')+tx(180,99,w):''),`Segment ${P}${R} with ${Q} between; ${P}${Q} is ${a}, ${Q}${R} is ${b}${w?`, ${P}${R} is ${w}`:''}`)};
-// ---- turnable 3D scenes
-const PL={A:[.55,1.9,.25],C:[0,0,0],E:[-.55,-1.9,-.25],B:[-1.8,0,.9],D:[1.6,0,1.2],F:[1.4,0,-1.2]};
-const BX={J:[-1.7,1,-1.2],K:[1.7,1,-1.2],L:[1.7,1,1.2],M:[-1.7,1,1.2],P:[-1.7,-1,-1.2],Q:[1.7,-1,-1.2],R:[1.7,-1,1.2],S:[-1.7,-1,1.2]};
-const FC=['JKLM','PQRS','JKQP','KLRQ','LMSR','MJPS'],ED=['JK','KL','LM','JM','PQ','QR','RS','PS','JP','KQ','LR','MS'];
-function scene(el,o){
- let yaw=o.box?-.55:.45,pit=.42,down=null;
- el.innerHTML='<svg viewBox="0 0 440 320"></svg>';const s=el.firstChild;
- s.setAttribute('role','group');s.setAttribute('aria-label',o.box?'Rectangular box, vertices J K L M on top and P Q R S below':'Line k through A, C, E crossing plane W at C; B, D, F lie on the plane');
- const pr=([x,y,z])=>{const c=Math.cos(yaw),n=Math.sin(yaw),X=x*c+z*n,Z=-x*n+z*c;return[220+X*(o.box?74:62),(o.box?160:160)-y*Math.cos(pit)*(o.box?74:62)+Z*Math.sin(pit)*(o.box?74:62),y*Math.sin(pit)+Z*Math.cos(pit)]};
- const L=(a,b,h,e='')=>`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="var(--blue)" stroke-width="2.5" ${h?'stroke-dasharray="5 6"':''} ${e}/>`;
- const poly=(p,f='var(--face)')=>`<path d="M${p.map(a=>a[0]+' '+a[1]).join('L')}Z" fill="${f}" stroke="none"/>`;
- function draw(){
-  const sel=o.sel?.()||[],P=o.box?BX:PL,q={};for(const k in P)q[k]=pr(P[k]);let h='';
-  const bt=k=>`data-k="${k}" tabindex="0" role="button" aria-pressed="${sel.includes(k)}" aria-label="${k.length>1?'Edge':'Point'} ${k}"`;
-  if(o.box){
-   const front={};FC.forEach(f=>front[f]=[...f].reduce((a,c)=>a+q[c][2],0)>0);
-   FC.forEach(f=>{const lit=o.lit?.()?.includes(f);h+=poly([...f].map(c=>q[c]),lit?'color-mix(in srgb,var(--pt) 32%,transparent)':front[f]?'var(--face)':'none')});
-   ED.forEach(e=>{const hid=FC.filter(f=>f.includes(e[0])&&f.includes(e[1])).every(f=>!front[f]),a=q[e[0]],b=q[e[1]],on=sel.includes(e);h+=L(a,b,hid);if(on)h+=`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="var(--pt)" stroke-width="7" stroke-linecap="round"/>`;if(o.tap=='edge')h+=`<path ${bt(e)} d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="transparent" stroke-width="24"/>`});
-  }else{
-   const c=[[-3,0,-1.9],[3,0,-1.9],[3,0,1.9],[-3,0,1.9]].map(pr),ins=(x,y)=>{let r=0;for(let i=0,j=3;i<4;j=i++)if((c[i][1]>y)!=(c[j][1]>y)&&x<(c[j][0]-c[i][0])*(y-c[i][1])/(c[j][1]-c[i][1])+c[i][0])r^=1;return r};
-   h+=poly(c)+[0,1,2,3].map(i=>L(c[i],c[(i+1)%4])).join('');
-   const at=t=>pr(PL.A.map(v=>v*t));let t=0;while(t>-1.28&&ins(...at(t)))t-=.02;
-   h+=L(at(0),at(1.28))+L(at(0),at(t),1)+L(at(t),at(-1.28));
-   const u=at(1.28),w=at(1),x=at(-1.28),y=at(-1);h+=hd(u[0],u[1],Math.atan2(u[1]-w[1],u[0]-w[0]))+hd(x[0],x[1],Math.atan2(x[1]-y[1],x[0]-y[0]));
-   const g=pr([-2.6,0,-1.55]);h+=`<text x="${g[0]}" y="${g[1]+5}" text-anchor="middle">W</text><text x="${u[0]+16}" y="${u[1]+8}">k</text>`;
-  }
-  for(const k in q){const[a,b]=q[k],on=sel.includes(k);let dx=k=='A'?-17:15,dy=k=='A'?3:-9;if(o.box){const r=Math.hypot(a-220,b-160)||1;dx=(a-220)/r*19;dy=(b-160)/r*19+5}
-   h+=(on?`<circle cx="${a}" cy="${b}" r="13" fill="none" stroke="var(--pt)" stroke-width="4"/>`:'')+`<circle cx="${a}" cy="${b}" r="${o.box&&o.tap!='pt'?3.5:6}" fill="var(--pt)"/><text x="${a+dx}" y="${b+dy}" text-anchor="middle">${k}</text>`;if(o.tap=='pt')h+=`<circle ${bt(k)} cx="${a}" cy="${b}" r="20" fill="transparent"/>`}
-  s.innerHTML=h;
- }
- const hit=k=>{if(!k)return;o.pick(k);draw();$(`[data-k="${k}"]`,s)?.focus({preventScroll:true})};
- s.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,yaw,pit,k:e.target.dataset?.k,mv:0};s.setPointerCapture(e.pointerId)};
- s.onpointermove=e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>6)down.mv=1;if(down.mv){yaw=down.yaw+dx*.009;if(e.pointerType=='mouse')pit=Math.max(.2,Math.min(1,down.pit+dy*.006));draw()}};
- s.onpointerup=()=>{const d=down;down=null;if(d&&!d.mv&&o.tap)hit(d.k)};s.onpointercancel=()=>down=null;
- s.onkeydown=e=>{const k=e.target.dataset?.k;if(k&&(e.key=='Enter'||e.key==' ')){e.preventDefault();hit(k)}else if(e.key=='ArrowLeft'||e.key=='ArrowRight'){e.preventDefault();yaw+=e.key=='ArrowLeft'?-.15:.15;draw();if(k)$(`[data-k="${k}"]`,s)?.focus()}};
- draw();return draw;
-}
-// ---- draggable point on a segment
-function slide(el,o){ // min,max,get,set,draw(value,x)
- const X=v=>30+(v-o.min)/(o.max-o.min)*380;let on=0;
- el.innerHTML=`<svg viewBox="0 0 440 ${o.h||110}" tabindex="0" role="slider" aria-label="${o.label}" aria-valuemin="${o.min}" aria-valuemax="${o.max}" style="cursor:grab"></svg>`;const s=el.firstChild;
- const d=()=>{const v=o.get();s.setAttribute('aria-valuenow',v);s.innerHTML=o.draw(v,X)};
- const mv=e=>{const r=s.getBoundingClientRect(),v=o.min+((e.clientX-r.left)/r.width*440-30)/380*(o.max-o.min);o.set(Math.max(o.min+1,Math.min(o.max-1,Math.round(v))));d()};
- s.onpointerdown=e=>{on=1;s.setPointerCapture(e.pointerId);mv(e)};s.onpointermove=e=>on&&mv(e);s.onpointerup=s.onpointercancel=()=>on=0;
- s.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();o.set(Math.max(o.min+1,Math.min(o.max-1,o.get()+k)));d()}};d();return d;
-}
+const {$,svg,ln,pt,tx,tk,seg,scene,slide,rnd}=Sheet;
 // ---- content
 const two=(a,b,sty)=>({seg:ln(50,45,190,45),r1:ln(50,45,225,45,'>'),r2:ln(190,45,15,45,'>'),line:ln(15,45,225,45,'<>')}[sty]+pt(50,45,a)+pt(190,45,b));
 const nameRow=(a,b,s,ans)=>({fig:svg(240,70,two(a,b,s),'Points '+a+' and '+b),opts:[`{s:${a+b}}`,`{r:${a+b}}`,`{r:${b+a}}`,`{l:${a+b}}`],ans});
 const sameSet=(a,b)=>a.length==b.length&&a.every(x=>b.includes(x));
+const kite=(k,lock)=>{const P=[[55,80],[150,25],[245,80],[150,215]],N='TUVW',sd=[[0,1,'6 cm',-26,-8],[1,2,'6 cm',28,-8],[2,3,'9 cm',36,10],[3,0,'9 cm',-34,10]];
+ return svg(300,245,sd.map(([a,b,l,x,y],i)=>{const c=[...P[a],...P[b]];return ln(...c)+tk(...c,k[i])+tx((c[0]+c[2])/2+x,(c[1]+c[3])/2+y,l)+`<path data-k="${i}" ${lock?'':'tabindex="0" role="button"'} aria-label="Side ${N[a]+N[b]}, ${l}, ${k[i]} ticks" d="M${c[0]} ${c[1]}L${c[2]} ${c[3]}" stroke="transparent" stroke-width="34"/>`}).join('')+pt(...P[0],'T',-15,5)+pt(...P[1],'U',0,-10)+pt(...P[2],'V',15,5)+pt(...P[3],'W',0,24))};
 const PARTS=[
 {id:'name-it',t:'Names and symbols',s:'Names',lead:'The mark above two letters tells you what the figure does at each end. {s:AB} stops at both points, {r:AB} starts at <i>A</i> and keeps going through <i>B</i>, and {l:AB} runs on both ways. For a ray, the <b>endpoint comes first</b>.',q:[
  {id:'a1',wide:1,type:'rows',p:'Choose the correct name for each figure.',rows:[nameRow('P','R','seg',0),nameRow('K','T','r1',1),nameRow('E','N','r2',2),nameRow('D','W','line',3)],hint:'Look for arrowheads. No arrowhead means that end stops. For a ray, start with the point where it stops.',sol:'{s:PR} stops at both ends. {r:KT} starts at <i>K</i>. {r:NE} starts at <i>N</i> and goes left through <i>E</i>. {l:DW} has arrows at both ends.'},
@@ -152,105 +48,26 @@ const PARTS=[
  {id:'c3',type:'tap',box:1,n:1,p:'Tap the point where {l:JK} meets plane <i>KLR</i>.',lit:['KLRQ'],ok:v=>v[0]=='K',hint:'The plane is now shaded. Follow the line from <i>J</i> until it reaches it.',sol:'{l:JK} reaches plane <i>KLR</i> at point <i>K</i>.'},
  {id:'c4',type:'num',p:'Use the box from question 10 to answer.',f:[['Planes that contain a face',6],['Faces that meet at vertex <i>L</i>',3]],hint:'Count top and bottom, front and back, left and right. Then look at one corner.',sol:'The box has 6 faces, so 6 planes. The top, the right side, and the face <i>LMSR</i> meet at <i>L</i>, so 3.'},
  {id:'c5',type:'one',wide:1,p:'Which plane never meets plane <i>JKQ</i>, however far both extend?',opts:['Plane JKL','Plane KLR','Plane MLR','Plane PQR'],ans:2,hint:'Look for the face opposite <i>JKQP</i>.',sol:'Plane <i>MLR</i> contains the opposite face, so the two planes are parallel. Each of the other planes shares an edge with <i>JKQP</i>.'}]},
-{id:'addition',t:'Segment addition',s:'Addition',lead:'The <b>Segment Addition Postulate</b>: if <i>B</i> is between <i>A</i> and <i>C</i>, then AB + BC = AC. A postulate is accepted without proof; a theorem has to be proved. With no bar, AB is a <b>length</b>. With a bar, {s:AB} is the segment itself.',demo:1,q:[
+{id:'addition',t:'Segment addition',s:'Addition',lead:'The <b>Segment Addition Postulate</b>: if <i>B</i> is between <i>A</i> and <i>C</i>, then AB + BC = AC. A postulate is accepted without proof; a theorem has to be proved. With no bar, AB is a <b>length</b>. With a bar, {s:AB} is the segment itself.',demo:'<h3>Try it: drag <i>B</i> along the segment. What never changes?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
  {id:'d1',type:'num',p:'<i>H</i> is between <i>G</i> and <i>K</i>. Find GK.',fig:seg('G','H','K','18','27','?',.4),f:[['GK =',45]],hint:'The two parts add up to the whole.',sol:'GK = GH + HK = 18 + 27 = <b>45</b>'},
  {id:'d2',type:'num',p:'<i>N</i> is between <i>M</i> and <i>P</i>. Find NP.',fig:seg('M','N','P','19','?','52',.37),f:[['NP =',33]],hint:'You know the whole and one part. Which operation finds the other part?',sol:'19 + NP = 52, so NP = 52 − 19 = <b>33</b>'},
  {id:'d3',type:'num',p:'<i>V</i> is between <i>U</i> and <i>W</i>. Find <i>x</i>, then UV.',fig:seg('U','V','W','3x + 2','16','39',.59),f:[['<i>x</i> =',7],['UV =',23]],hint:'Write (3x + 2) + 16 = 39 and combine the numbers first.',sol:'(3x + 2) + 16 = 39 → 3x + 18 = 39 → 3x = 21 → <b>x = 7</b>. Then UV = 3(7) + 2 = <b>23</b>. Check: 23 + 16 = 39.'},
- {id:'d4',type:'num',p:'<i>S</i> is between <i>R</i> and <i>T</i>. Find <i>x</i>, RS, and ST.',fig:seg('R','S','T','2x + 5','4x − 3','50',.42),f:[['<i>x</i> =',8],['RS =',21],['ST =',29]],hint:'Add the like terms: 2x + 4x, and 5 − 3. Set the sum equal to 50.',sol:'(2x + 5) + (4x − 3) = 50 → 6x + 2 = 50 → <b>x = 8</b>. RS = 2(8) + 5 = <b>21</b> and ST = 4(8) − 3 = <b>29</b>. Check: 21 + 29 = 50.'}],more:1},
+ {id:'d4',type:'num',p:'<i>S</i> is between <i>R</i> and <i>T</i>. Find <i>x</i>, RS, and ST.',fig:seg('R','S','T','2x + 5','4x − 3','50',.42),f:[['<i>x</i> =',8],['RS =',21],['ST =',29]],hint:'Add the like terms: 2x + 4x, and 5 − 3. Set the sum equal to 50.',sol:'(2x + 5) + (4x − 3) = 50 → 6x + 2 = 50 → <b>x = 8</b>. RS = 2(8) + 5 = <b>21</b> and ST = 4(8) − 3 = <b>29</b>. Check: 21 + 29 = 50.'}],more(){const x=rnd(2,9),a=rnd(2,5),b=rnd(1,9),c=rnd(2,5),d=rnd(1,9),p=a*x+b,w=p+c*x+d;return{x,html:`<p><i>B</i> is between <i>A</i> and <i>C</i>. Find <i>x</i>.</p><div class="fig">${seg('A','B','C',`${a}x + ${b}`,`${c}x + ${d}`,w,Math.max(.3,Math.min(.7,p/w)))}</div>`,ok:`${a+c}x + ${b+d} = ${w}, so x = ${x}.`,hint:`Combine the parts: ${a+c}x + ${b+d} = ${w}.`}}},
 {id:'congruent',t:'Congruent segments',s:'Congruent',lead:'Segments with equal lengths are <b>congruent</b>. Segments are congruent (≅); lengths are equal (=). Matching <b>tick marks</b> on a figure show which segments are congruent.',q:[
- {id:'e1',type:'ticks',p:'Tap the sides to add tick marks that show which are congruent.',hint:'The two 6 cm sides need the same number of ticks. The 9 cm sides need a different number.',sol:'{s:TU} ≅ {s:UV} (both 6 cm) and {s:VW} ≅ {s:WT} (both 9 cm). Each pair has its own number of ticks.'},
+ {id:'e1',type:'marks',n:4,tip:'Each tap adds a tick. After three, the side clears.',draw:kite,good:k=>k[0]&&k[0]==k[1]&&k[2]&&k[2]==k[3]&&k[0]!=k[2],p:'Tap the sides to add tick marks that show which are congruent.',hint:'The two 6 cm sides need the same number of ticks. The 9 cm sides need a different number.',sol:'{s:TU} ≅ {s:UV} (both 6 cm) and {s:VW} ≅ {s:WT} (both 9 cm). Each pair has its own number of ticks.'},
  {id:'e2',type:'multi',p:'Select every congruence statement that the marks support.',fig:svg(320,170,[[70,30,280,30,1],[280,30,240,135,2],[30,135,240,135,1],[70,30,30,135,2]].map(a=>ln(...a.slice(0,4))+tk(...a)).join('')+pt(70,30,'E',-8,-12)+pt(280,30,'F',8,-12)+pt(240,135,'G',8,24)+pt(30,135,'H',-8,24),'Parallelogram EFGH. EF and HG have one tick, FG and EH have two'),opts:['{s:EF} ≅ {s:HG}','{s:FG} ≅ {s:EH}','{s:EF} ≅ {s:FG}','{s:HG} ≅ {s:GF}'],ans:[0,1],hint:'Match sides with the same number of ticks.',sol:'One tick each: {s:EF} ≅ {s:HG}. Two ticks each: {s:FG} ≅ {s:EH}.'},
  {id:'e3',wide:1,type:'rows',p:'Choose = or ≅ to complete each statement.',rows:[{fig:'<p style="font-size:20px">{s:AB} ▢ {s:CD}</p>',opts:['=','≅'],ans:1},{fig:'<p style="font-size:20px">AB ▢ CD</p>',opts:['=','≅'],ans:0},{fig:'<p style="font-size:20px">AB ▢ 5 cm</p>',opts:['=','≅'],ans:0}],hint:'A bar means a segment, which is a figure. No bar means a length, which is a number.',sol:'Figures are congruent: {s:AB} ≅ {s:CD}. Numbers are equal: AB = CD and AB = 5 cm.'}]},
 {id:'midpoints',t:'Midpoints and bisectors',s:'Midpoints',lead:'A <b>midpoint</b> splits a segment into two congruent parts. Any line, ray, segment, or plane that passes through the midpoint is a <b>segment bisector</b>.',q:[
- {id:'f1',type:'drag',p:'Drag <i>M</i> to the midpoint of {s:AB}.',hint:'Find the full length from −3 to 9, then go half that far from <i>A</i>.',sol:'The length is 9 − (−3) = 12, and half is 6. Starting at −3, move 6 units to reach <b>3</b>.'},
+ {id:'f1',type:'drag',goal:3,slide:{min:-3,max:9,start:0,h:120,label:'Position of M',draw:(v,X)=>{let h=ln(X(-3),62,X(9),62);for(let i=-3;i<=9;i++)h+=`<path d="M${X(i)} 56v12" stroke="var(--ink)" stroke-width="1.5"/>`+tx(X(i),92,(i<0?'−':'')+Math.abs(i));return h+pt(X(-3),62,'A')+pt(X(9),62,'B')+`<circle cx="${X(v)}" cy="62" r="13" fill="var(--pt)"/><text x="${X(v)}" y="38" text-anchor="middle">M</text>`}},p:'Drag <i>M</i> to the midpoint of {s:AB}.',hint:'Find the full length from −3 to 9, then go half that far from <i>A</i>.',sol:'The length is 9 − (−3) = 12, and half is 6. Starting at −3, move 6 units to reach <b>3</b>.'},
  {id:'f2',type:'num',p:'<i>M</i> is the midpoint of {s:PQ}. Find <i>x</i>, then PQ.',fig:seg('P','M','Q','4x − 1','2x + 9'),f:[['<i>x</i> =',5],['PQ =',38]],hint:'The two halves are equal, so set 4x − 1 equal to 2x + 9. PQ is both halves together.',sol:'4x − 1 = 2x + 9 → 2x = 10 → <b>x = 5</b>. PM = 4(5) − 1 = 19, so PQ = 2(19) = <b>38</b>.'},
  {id:'f3',wide:1,type:'rows',p:'In each figure, {s:FG} is met by another figure at <i>H</i>. Does that figure bisect {s:FG}?',rows:[
   {fig:svg(240,120,ln(25,60,215,60)+tk(25,60,120,60,1)+tk(120,60,215,60,1)+ln(85,10,155,110,'<>')+pt(25,60,'F')+pt(215,60,'G')+pt(120,60,'H',17,-12),'Line through H, ticks show FH and HG congruent'),opts:['Yes','No','Can’t tell'],ans:0},
   {fig:svg(240,120,ln(25,60,215,60)+ln(80,10,125,110,'<>')+pt(25,60,'F')+pt(215,60,'G')+pt(102.5,60,'H',17,-12)+tx(62,84,'5')+tx(165,84,'7'),'Line through H, FH is 5 and HG is 7'),opts:['Yes','No','Can’t tell'],ans:1},
   {fig:svg(240,120,ln(25,75,215,75)+ln(120,75,185,12,'>')+pt(25,75,'F')+pt(215,75,'G')+pt(120,75,'H',-8,-14)+tx(72,100,'4')+tx(168,100,'4'),'Ray from H, FH and HG are both 4'),opts:['Yes','No','Can’t tell'],ans:0},
   {fig:svg(240,120,ln(25,60,215,60)+ln(150,15,90,105)+pt(25,60,'F')+pt(215,60,'G')+pt(120,60,'H',-14,-12)+pt(150,15,'J',16,6)+pt(90,105,'L',-16,6),'Segment JL through H with no lengths or ticks'),opts:['Yes','No','Can’t tell'],ans:2}],hint:'You need proof that FH = HG: equal lengths or matching ticks. Looking like the middle is not enough.',sol:'Yes: the ticks match. No: 5 ≠ 7. Yes: 4 = 4, and a ray can bisect. Can’t tell: nothing in the last figure shows that FH = HG.'}]}];
-const QS=PARTS.flatMap(p=>p.q.map(q=>(q.exit=p.exit,q.part=p,q)));QS.forEach((q,i)=>q.n0=i+1);
-// ---- state
-const KEY='satya-geo-ch1-v1';let S={a:{}};
-const st=q=>S.a[q.id]??={v:null,t:0,d:''};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const pts=q=>{const s=st(q);return s.d=='ok'?(s.t<=2?1:.5):0};
-const num=s=>{s=String(s??'').replace(/^.*=/,'').replace(/−/g,'-').replace(/\s/g,'');const m=s.match(/^(-?\d*\.?\d+)(?:\/(\d+))?$/);return m?m[1]/(m[2]||1):NaN};
-function judge(q){ // null incomplete, else array of booleans
- const v=st(q).v;
- if(q.type=='rows')return q.rows.some((_,i)=>v?.[i]==null)?null:q.rows.map((r,i)=>v[i]==r.ans);
- if(q.type=='one')return v==null?null:[v==q.ans];
- if(q.type=='multi')return v?.length?[sameSet(v,q.ans)]:null;
- if(q.type=='num')return q.f.some((_,i)=>isNaN(num(v?.[i])))?null:q.f.map((f,i)=>Math.abs(num(v[i])-f[1])<1e-6);
- if(q.type=='tap')return v?.length==q.n?[!!q.ok(v)]:null;
- if(q.type=='drag')return v==null?null:[v==3];
- if(q.type=='ticks'){const k=v||[0,0,0,0];return k.every(x=>!x)?null:[k[0]&&k[0]==k[1]&&k[2]&&k[2]==k[3]&&k[0]!=k[2]].map(Boolean)}
-}
-const NEED={num:'Type a number in every box first.',rows:'Answer every part first.',ticks:'Tap a side to add ticks first.',drag:'Drag the point first.'};
-const box=q=>$('#q-'+q.id);
-function body(q){
- const s=st(q),el=$('.body',box(q)),lock=!!s.d,dis=lock?'disabled':'';
- const ob=(o,i,on,d='')=>`<button data-i="${i}" ${d} aria-pressed="${on}" ${dis}>${T(o)}</button>`;
- const set=v=>{if(st(q).d)return;st(q).v=v;st(q).r=null;save()};
- if(q.type=='one'||q.type=='multi'){
-  el.innerHTML=(q.fig?`<div class="fig">${q.fig}</div>`:'')+`<div class="op ${q.col?'col':''}">${q.opts.map((o,i)=>ob(o,i,q.type=='one'?s.v===i:(s.v||[]).includes(i))).join('')}</div>`;
-  $$('.op button',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,v=st(q).v;set(q.type=='one'?i:(v||[]).includes(i)?v.filter(x=>x!=i):[...(v||[]),i]);body(q);$(`[data-i="${i}"]`,el).focus()});
- }else if(q.type=='rows'){
-  el.innerHTML=`<div class="rows">${q.rows.map((r,j)=>`<div>${T(r.fig)}<div class="op" role="group" aria-label="Part ${j+1}">${r.opts.map((o,i)=>ob(o,i,s.v?.[j]===i,`data-j="${j}"`)).join('')}</div>${s.r?`<span class="${s.r[j]?'yes':'no'}">${s.r[j]?'Correct':'Not yet'}</span>`:''}</div>`).join('')}</div>`;
-  $$('.op button',el).forEach(b=>b.onclick=()=>{const v=[...(st(q).v||q.rows.map(()=>null))],{i,j}=b.dataset;v[j]=+i;set(v);body(q);$(`[data-j="${j}"][data-i="${i}"]`,el).focus()});
- }else if(q.type=='num'){
-  el.innerHTML=(q.fig?`<div class="fig">${q.fig}</div>`:'')+`<div class="nums">${q.f.map((f,i)=>`<label><span>${T(f[0])}</span><input id="${q.id}-${i}" inputmode="text" autocomplete="off" maxlength="12" ${dis}></label>`).join('')}</div>`;
-  $$('input',el).forEach((n,i)=>{n.value=s.v?.[i]??'';if(s.r)n.style.borderColor=s.r[i]?'var(--ok)':'var(--bad)';n.oninput=()=>{const v=[...(st(q).v||[])];v[i]=n.value;set(v);n.style.borderColor=''};n.onkeydown=e=>e.key=='Enter'&&check(q)});
- }else if(q.type=='tap'){
-  el.innerHTML=`<div class="sc"></div><p class="tip">${lock?'':'Tap to select. '}Drag to turn the figure.</p>`;
-  scene($('.sc',el),{box:q.box,tap:q.edge?'edge':'pt',sel:()=>st(q).v||[],lit:()=>st(q).t||st(q).d?q.lit:null,pick:k=>{const v=st(q).v||[];set(v.includes(k)?v.filter(x=>x!=k):[...v,k].slice(-q.n))}});
- }else if(q.type=='drag'){
-  el.innerHTML='<div class="fig"></div>';
-  slide($('.fig',el),{min:-3,max:9,h:120,label:'Position of M',get:()=>st(q).v??0,set,draw:(v,X)=>{let h=ln(X(-3),62,X(9),62);for(let i=-3;i<=9;i++)h+=`<path d="M${X(i)} 56v12" stroke="var(--ink)" stroke-width="1.5"/>`+tx(X(i),92,(i<0?'−':'')+Math.abs(i));return h+pt(X(-3),62,'A')+pt(X(9),62,'B')+`<circle cx="${X(v)}" cy="62" r="13" fill="var(--pt)"/><text x="${X(v)}" y="38" text-anchor="middle">M</text>`}});
- }else if(q.type=='ticks'){
-  const P=[[55,80],[150,25],[245,80],[150,215]],N='TUVW',k=s.v||[0,0,0,0],sd=[[0,1,'6 cm',-26,-8],[1,2,'6 cm',28,-8],[2,3,'9 cm',36,10],[3,0,'9 cm',-34,10]];
-  el.innerHTML=`<div class="fig">${svg(300,245,sd.map(([a,b,l,x,y],i)=>{const c=[...P[a],...P[b]];return ln(...c)+tk(...c,k[i])+tx((c[0]+c[2])/2+x,(c[1]+c[3])/2+y,l)+`<path data-k="${i}" ${lock?'':'tabindex="0" role="button"'} aria-label="Side ${N[a]+N[b]}, ${l}, ${k[i]} ticks" d="M${c[0]} ${c[1]}L${c[2]} ${c[3]}" stroke="transparent" stroke-width="34"/>`}).join('')+pt(...P[0],'T',-15,5)+pt(...P[1],'U',0,-10)+pt(...P[2],'V',15,5)+pt(...P[3],'W',0,24))}</div><p class="tip">Each tap adds a tick. After three, the side clears.</p>`;
-  $('svg',el).setAttribute('role','group');
-  $$('[data-k]',el).forEach(e=>{const f=()=>{if(st(q).d)return;const v=[...(st(q).v||[0,0,0,0])],i=+e.dataset.k;v[i]=(v[i]+1)%4;set(v);body(q);$(`[data-k="${i}"]`,el).focus()};e.onclick=f;e.onkeydown=x=>{if(x.key=='Enter'||x.key==' '){x.preventDefault();f()}}});
- }
-}
-function foot(q,note){
- const s=st(q),c=box(q),fb=$('.fb',c),miss=s.t>0&&!s.d;
- c.classList.toggle('ok',s.d=='ok');
- fb.className='fb '+(s.d=='ok'?'good':miss||s.d?'bad':'');
- fb.innerHTML=note||(s.d=='ok'?(pts(q)==1?'Correct. 1 point.':'Correct. Half a point after several tries.'):s.d=='miss'?'Not correct. Read the solution below.':s.d=='shown'?'Solution shown. No point for this one.':miss?'Not yet. '+T(q.hint):'');
- $('.act',c).hidden=!!s.d;$('.act',c).style.display=s.d?'none':'';$('.see',c)&&($('.see',c).hidden=s.t<2);
- $('.sol',c).hidden=!s.d;$('.sol',c).innerHTML=s.d?T(q.sol):'';
-}
-function check(q){const r=judge(q),s=st(q);if(s.d)return;if(!r)return foot(q,NEED[q.type]||(q.type=='tap'?`Select ${q.n} ${q.edge?'edge':q.n>1?'points':'point'} first.`:'Choose an answer first.'));
- s.t++;s.r=r;s.d=r.every(Boolean)?'ok':q.exit?'miss':'';save();body(q);foot(q);total()}
-function total(){
- const sum=a=>a.reduce((x,q)=>x+pts(q),0),n=sum(QS),p=Math.round(n/QS.length*100),left=QS.filter(q=>!st(q).d).length;
- $('#bar').style.width=p+'%';$('#score').textContent=`${n} of ${QS.length}`;$('#pct').textContent=p+'%';
- $('#msg').textContent=p>=80?'You are ready for the topic quiz.':left?`${left} of ${QS.length} questions left to try.`:'Read the solutions and the notes, then practise the parts below 100% again.';
- $('#parts').innerHTML=PARTS.map(P=>`<div class="pb"><span>${P.t}</span><div><b style="width:${sum(P.q)/P.q.length*100}%"></b></div><span>${sum(P.q)}/${P.q.length}</span></div>`).join('');
-}
-// ---- page
-$('#links').innerHTML=PARTS.map(p=>`<a href="#${p.id}">${p.s}</a>`).join('')+'<a href="#finish">Result</a>';
-$('#main').innerHTML=PARTS.map(p=>`<section class="band" id="${p.id}"><div class="in"><h2>${p.t}</h2><p class="lead">${T(p.lead)}</p><div class="grid">${p.demo?`<div class="q wide"><h3>Try it: drag <i>B</i> along the segment. What never changes?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p></div>`:''}${p.q.map(q=>`<article class="q ${q.wide?'wide':''}" id="q-${q.id}"><h3><span>${q.n0}</span>${T(q.p)}</h3><div class="body"></div><p class="fb" role="status"></p><div class="act"><button class="go">Check</button>${p.exit?'':'<button class="see" hidden>Show solution</button>'}</div><div class="sol" hidden></div></article>`).join('')}${p.more?`<div class="q wide"><h3>Extra practice, not scored</h3><div id="xp"></div><div class="nums"><label><i>x</i> =<input id="xin" autocomplete="off" maxlength="12"></label><button class="pri" id="xgo">Check</button><button id="xnew" style="background:none;border:0;color:var(--blue);font-weight:700;text-decoration:underline">New numbers</button></div><p class="fb" id="xfb" role="status"></p></div>`:''}</div><button class="again" data-p="${p.id}">Practise this part again</button></div></section>`).join('');
-$$('.again').forEach(b=>b.onclick=()=>{const P=PARTS.find(p=>p.id==b.dataset.p);P.q.forEach(q=>{delete S.a[q.id];body(q);foot(q)});save();total();$('#'+P.id).scrollIntoView({block:'start'})});
-QS.forEach(q=>{$('.go',box(q)).onclick=()=>check(q);const b=$('.see',box(q));if(b)b.onclick=()=>{st(q).d='shown';save();body(q);foot(q);total()}});
-scene($('#heroFig'),{});
-let B=9;slide($('#demo'),{min:0,max:24,h:90,label:'Position of B',get:()=>B,set:v=>B=v,draw:(v,X)=>{$('#deq').textContent=`AB + BC = ${v} + ${24-v} = 24`;return ln(X(0),45,X(24),45)+pt(X(0),45,'A',0,-14)+pt(X(24),45,'C',0,-14)+`<circle cx="${X(v)}" cy="45" r="13" fill="var(--pt)"/><text x="${X(v)}" y="24" text-anchor="middle">B</text>`+tx(X(v/2),76,v)+tx(X(12+v/2),76,24-v)}});
-let X;const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-function fresh(){const x=R(2,9),a=R(2,5),b=R(1,9),c=R(2,5),d=R(1,9),p=a*x+b,q=c*x+d;X={x,a,b,c,d,w:p+q};$('#xp').innerHTML=`<p><i>B</i> is between <i>A</i> and <i>C</i>. Find <i>x</i>.</p><div class="fig">${seg('A','B','C',`${a}x + ${b}`,`${c}x + ${d}`,p+q,Math.max(.3,Math.min(.7,p/(p+q))))}</div>`;$('#xin').value='';$('#xfb').textContent=''}
-$('#xnew').onclick=fresh;$('#xgo').onclick=()=>{const v=num($('#xin').value),f=$('#xfb');if(isNaN(v)){f.className='fb';f.textContent='Type a number first.';return}const ok=v==X.x;f.className='fb '+(ok?'good':'bad');f.textContent=ok?`Correct. ${X.a+X.c}x + ${X.b+X.d} = ${X.w}, so x = ${X.x}.`:`Not yet. Combine the parts: ${X.a+X.c}x + ${X.b+X.d} = ${X.w}.`};$('#xin').onkeydown=e=>e.key=='Enter'&&$('#xgo').click();fresh();
-let arm=0;$('#reset').onclick=e=>{if(!arm){arm=1;e.target.textContent='Tap again to clear all answers';setTimeout(()=>{arm=0;e.target.textContent='Practise everything again'},4000);return}arm=0;e.target.textContent='Practise everything again';S.a={};save();all();$('nav').scrollIntoView()};
-function all(){QS.forEach(q=>{body(q);foot(q)});total()}
-function start(d){if(d?.a)S=d;else try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.a)S=o}catch{}all()}
-start();
-// Shown inside the lesson page (?embed=1): tell the page our height, follow its light/dark switch.
-if(EMBED){const say=()=>parent.postMessage({saSheetHeight:Math.ceil(document.body.getBoundingClientRect().height)},location.origin);const hr=new ResizeObserver(say);hr.observe(document.body);say();
- // One part at a time, so the lesson page stays short.
- const ids=[...PARTS.map(p=>p.id),'finish'],show=id=>{ids.forEach(i=>$('#'+i).hidden=i!=id);$$('#links a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')=='#'+id))};
- $$('#links a').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.getAttribute('href').slice(1))});
- PARTS.forEach((p,i)=>{const n=document.createElement('button');n.className='again next';n.textContent=i<PARTS.length-1?'Next part: '+PARTS[i+1].t:'See practice result';n.onclick=()=>{show(ids[i+1]);$('nav').scrollIntoView();$('#links').children[i+1].scrollIntoView({block:'nearest',inline:'center'})};$('#'+p.id+' .in').append(n)});
- $('#reset').addEventListener('click',()=>{if(!arm)show(ids[0])});show(ids[0])}
-addEventListener('storage',e=>{if(e.key=='sa-theme'){const t=e.newValue;t=='light'||t=='dark'?document.documentElement.setAttribute('data-theme',t):document.documentElement.removeAttribute('data-theme')}});
+Sheet.run({key:'satya-geo-ch1-v1',parts:PARTS,ready(){
+ scene($('#heroFig'),{});
+ let B=9;slide($('#demo'),{min:0,max:24,h:90,label:'Position of B',get:()=>B,set:v=>B=v,draw:(v,X)=>{$('#deq').textContent=`AB + BC = ${v} + ${24-v} = 24`;return ln(X(0),45,X(24),45)+pt(X(0),45,'A',0,-14)+pt(X(24),45,'C',0,-14)+`<circle cx="${X(v)}" cy="45" r="13" fill="var(--pt)"/><text x="${X(v)}" y="24" text-anchor="middle">B</text>`+tx(X(v/2),76,v)+tx(X(12+v/2),76,24-v)}});
+}});
 }
 </script></body></html>
