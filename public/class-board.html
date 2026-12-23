@@ -1628,7 +1628,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   const B1 = (k, tip, extra = "") => `<button type="button" data-k="${k}" class="${extra}">${ICON[k] || ""}<span class="tbx-tip">${tip}</span></button>`;
   tbx.innerHTML = B1("select", "Select · move · use the page underneath (V)") + B1("pen", "Pen (P)") + B1("hl", "Highlighter (H)")
     + `<button type="button" data-k="color" class="more"><span class="sw" id="tbxsw" style="background:#1f4fd1"></span><span class="tbx-tip">Colour &amp; size</span></button>`
-    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E)") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)") + B1("math", "Handwriting → maths: select your writing first (M)")
+    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E) · hold to delete all ink", "more") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)") + B1("math", "Handwriting → maths: select your writing first (M)")
     + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)");
   // Move the toolbox anywhere on the board (drag the grip) or shrink it to the current tool, so it never covers the
   // graph's equation list or a PDF. Position is remembered on this device.
@@ -1657,7 +1657,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   q(".cb-left").appendChild(tbx);
   try { const sv = JSON.parse(localStorage.getItem(TBX_KEY) || "null"); if (sv) { if (sv.mini) { tbx.classList.add("mini"); minBtn.textContent = "▾"; } requestAnimationFrame(() => placeTbx(sv.x, sv.y)); } } catch (e) {}
   window.addEventListener("resize", () => { if (tbx.style.top) placeTbx(parseFloat(tbx.style.left), parseFloat(tbx.style.top)); });
-  const popC = el("div", "tbx-pop"), popS = el("div", "tbx-pop"), popG = el("div", "tbx-pop"); [popC, popS, popG].forEach((p) => { p.hidden = true; p.style.width = "190px"; tbx.appendChild(p); });
+  const popC = el("div", "tbx-pop"), popS = el("div", "tbx-pop"), popG = el("div", "tbx-pop"), popE = el("div", "tbx-pop"); [popC, popS, popG, popE].forEach((p) => { p.hidden = true; p.style.width = "190px"; tbx.appendChild(p); });
   const COLS = [["#1b1d24", "Black"], ["#1f4fd1", "Blue"], ["#d62828", "Red"], ["#1a8a3a", "Green"]];
   // Group class: the student's own colour joins the four inks and is the one they start with.
   B.ownInk = (hex) => { if (!COLS.some((c) => c[0] === hex)) { COLS.push([hex, "My colour"]); popC.insertAdjacentHTML("afterbegin", `<button type="button" data-ci="${COLS.length - 1}" title="My colour"><span class="sw" style="background:${hex}"></span></button>`); } q("#tbxsw").style.background = hex; };
@@ -1665,13 +1665,14 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     + [0, 1, 2].map((i) => `<button type="button" data-si="${i}" title="${["Thin", "Medium", "Thick"][i]}"><span style="width:${4 + i * 4}px;height:${4 + i * 4}px;border-radius:50%;background:#0c1d3a;display:block"></span></button>`).join("");
   popS.innerHTML = [["line", "／ Line"], ["arrow", "↗ Arrow"], ["rect", "▭ Box"], ["ellipse", "◯ Circle"]].map(([k, t]) => `<button type="button" data-shape="${k}">${t}</button>`).join("");
   popG.innerHTML = [["Ruler", "📏 Ruler"], ["Protractor", "📐 Protractor"], ["Compass", "🧭 Compass"]].map(([k, t]) => `<button type="button" data-geo="${k}">${t}</button>`).join("");
+  popE.style.width = "auto"; popE.innerHTML = '<button type="button" data-inkall style="color:#b42318;white-space:nowrap">🗑️ Delete all ink</button>';
   const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", gap: "Insert space", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
   const native = (label) => { const bar = q("#board .sb-bar"); return bar && [...bar.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || b.title || "").startsWith(label)); };
   const onStage = () => !q("#stagewrap").hidden;
   const BOARD_ONLY = ["text", "shapes", "geo", "laser", "gap", "redo", "page", "math"];
   let cur = "pen";
   const press = (k) => { cur = k; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k || (k in { line: 1, arrow: 1, rect: 1, ellipse: 1 } && b.dataset.k === "shapes")))); };
-  const closePops = () => [popC, popS, popG].forEach((p) => (p.hidden = true));
+  const closePops = () => [popC, popS, popG, popE].forEach((p) => (p.hidden = true));
   const openTPop = (p, b) => { const was = !p.hidden; closePops(); if (was) return; p.style.left = Math.max(0, b.offsetLeft - 60) + "px"; p.hidden = false; };
   const annOn = (on) => { if (!!ANN.on !== on) q("#annpen").click(); };
   window.TBX = { pick(k) {
@@ -1701,6 +1702,26 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
       else { const n = q("#board .sb-bar").querySelectorAll(".sb-color")[+b.dataset.ci]; if (n) n.click(); if (cur === "eraser" || cur === "select") press("pen"); } return; }
     if (b.dataset.si != null) { closePops(); const n = q("#board .sb-bar") && q("#board .sb-bar").querySelectorAll(".sb-size")[+b.dataset.si]; if (n) n.click(); }
   });
+  // Hold the eraser (or right-click it) for "Delete all ink": the page in view, everyone's for the teacher, your own for a student.
+  const eb = tbx.querySelector('[data-k="eraser"]'); let holdT = 0, held = false;
+  eb.style.cssText = "touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";
+  const openInk = () => { clearTimeout(holdT); held = true; if (popE.hidden) openTPop(popE, eb); };
+  eb.addEventListener("pointerdown", (e) => { held = false; clearTimeout(holdT); if (e.button === 0) holdT = setTimeout(openInk, 500); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((t) => eb.addEventListener(t, () => clearTimeout(holdT)));
+  eb.addEventListener("contextmenu", (e) => { e.preventDefault(); openInk(); });
+  eb.addEventListener("click", (e) => { if (held) { held = false; e.stopPropagation(); } }); // letting go after a hold is not a tap
+  const deleteAllInk = () => {
+    closePops(); if (!B.ready || !B.board) return;
+    if (!annCanDraw()) return toast("The teacher has turned drawing off for you.", true);
+    const all = B.me.teacher;
+    if (onStage()) { // the drawing layer has no undo, so ask first
+      if (!ANN.list.some((st) => all || st.by === B.me.id)) return toast("There is no ink to delete here.");
+      if (confirm(all ? "Delete everyone's ink on this page? This can't be undone." : "Delete all your ink on this page? This can't be undone.")) sendMsg({ t: "annclear", layer: ANN.layer, all });
+      return;
+    }
+    toast(B.board.clearInk() ? "Ink deleted. Undo (Ctrl+Z) brings it back." : "There is no ink to delete on this page.");
+  };
+  popE.firstChild.onclick = (e) => { e.stopPropagation(); deleteAllInk(); };
   document.addEventListener("click", (e) => { if (!e.target.closest(".tbx")) closePops(); });
   // Grey out board-only tools on other tabs; keep the pressed tool in step with keyboard shortcuts on the board.
   let lastStage = null;
