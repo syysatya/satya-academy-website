@@ -20,6 +20,7 @@ h1,h2,h3{font-family:"Bricolage Grotesque",Georgia,sans-serif;line-height:1.1;ma
 .head h1{font-size:clamp(2rem,4.5vw,3rem);font-weight:800}
 .head p{color:var(--soft);max-width:66ch;margin:8px 0 18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+@media(max-width:600px){.card{padding:14px 8px}}
 .zoom{display:flex;justify-content:center;gap:10px;margin-bottom:14px}.zoom button{width:46px;height:38px;border:0;border-radius:10px;background:#0f47a1;color:#fff;font-size:20px;cursor:pointer}
 .tips{color:var(--soft);font-size:.9rem;text-align:center;margin:12px 0 0}
 </style>
@@ -81,7 +82,7 @@ try { size = Number(localStorage.getItem("satya-calc84-size")) || 1; } catch (e)
 function setSize(s) { size = Math.max(0.7, Math.min(1.6, s)); el.style.setProperty("--s", size); try { localStorage.setItem("satya-calc84-size", size); } catch (e) {} }
 document.getElementById("zin").onclick = function () { setSize(size + 0.1); };
 document.getElementById("zout").onclick = function () { setSize(size - 0.1); };
-setSize(Math.min(size, (innerWidth - 40) / 360));
+setSize(Math.min(size, (el.parentElement.clientWidth - (innerWidth < 600 ? 16 : 36)) / 360)); // never wider than the screen
 </script>
 <script src="/tools.js" defer></script>
 <script src="/tools/lib/scratchpad.js" defer></script>

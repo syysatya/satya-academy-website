@@ -31,6 +31,7 @@
     ["Bug reports & after-class feedback", "bugs", "", "bug issue problem feedback"],
     ["Site speed & usage", "health", "", "cloudflare database storage usage limits performance speed"],
     ["Monthly report & payouts", "reports", "", "analytics attendance monthly teacher payouts report"],
+    ["Revenue analytics", "revenue", "", "income money earnings received unpaid dues monthly finance"],
     ["Announcements", "news", "", "news whats new message broadcast"],
     ["All student–teacher chats", "messages", "", "chat messages whatsapp safety"],
     ["Parent reviews", "reviews", "", "review rating feedback google homepage testimonial"],

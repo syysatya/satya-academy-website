@@ -41,7 +41,11 @@ function greetName(n, g) {
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
   const GOALS = { sat: "SAT score improvement", ap: "Prepare for AP", school: "Improve school marks", concepts: "Understand concepts", homework: "School homework help" };
   const due = I.invoices.filter((i) => i.status === "sent");
-  const invoices = `<div class="sectionhead"><h2>Invoices</h2></div><div class="card hwlist">${I.invoices.length ? I.invoices.map((i) => `<div class="item"><div class="info"><strong>${esc(month(i.month))}</strong><div class="muted">${esc(i.studentName)} · ${esc(i.number)}</div></div>
+  // Two or more unpaid invoices in one currency (any month, any child): one payment can cover them all.
+  const payAll = !PM.canPayOnline ? "" : ["INR", "USD"].map((cur) => { const list = due.filter((i) => i.currency === cur && i.total > 0); return list.length < 2 ? "" :
+    `<div class="item"><div class="info"><strong>All ${list.length} unpaid invoices</strong><div class="muted">One payment for ${esc([...new Set(list.map((i) => month(i.month)))].reverse().join(", "))}</div></div>
+      <b>${esc(fmt(list.reduce((s, i) => s + Number(i.total), 0), cur))}</b><button class="btn small" type="button" data-payall="${cur}">Pay all online</button></div>`; }).join("");
+  const invoices = `<div class="sectionhead"><h2>Invoices</h2></div><div class="card hwlist">${payAll}${I.invoices.length ? I.invoices.map((i) => `<div class="item"><div class="info"><strong>${esc(month(i.month))}</strong><div class="muted">${esc(i.studentName)} · ${esc(i.number)}</div></div>
       <b>${esc(fmt(i.total, i.currency))}</b>${i.status === "paid" ? '<span class="chip ok">Paid</span>' : '<span class="chip warn">Due</span>'}
       <a class="btn small secondary" href="/invoice?id=${i.id}">View</a>${i.status === "sent" && PM.canPayOnline ? `<button class="btn small" type="button" data-payinv="${i.id}">Pay online</button>` : ""}</div>`).join("") : '<p class="muted" style="margin:0">No invoices yet.</p>'}</div>`
     + (PM.balances.length || PM.quotes.length || PM.receipts.length ? `<div class="sectionhead"><h2>Classes and payments${newDot("parent-packages")}</h2></div>
@@ -64,6 +68,8 @@ function greetName(n, g) {
       try { const r = await api("/api/parent/packages/buy", { json: { userId: Number(b.dataset.buy), packageId: Number(b.dataset.pkg) } }); location.href = r.link; } catch (e) { b.disabled = false; toast(e.message, true); } });
     document.querySelectorAll("[data-payinv]").forEach((b) => b.onclick = async () => { b.disabled = true;
       try { const r = await api(`/api/parent/invoices/${b.dataset.payinv}/pay`, { json: {} }); location.href = r.url; } catch (e) { b.disabled = false; toast(e.message, true); } });
+    document.querySelectorAll("[data-payall]").forEach((b) => b.onclick = async () => { b.disabled = true;
+      try { const r = await api("/api/parent/invoices/pay-all", { json: { currency: b.dataset.payall } }); location.href = r.url; } catch (e) { b.disabled = false; toast(e.message, true); } });
     if (!cur) return;
     let C, O, P, R;
     try { [C, O, P, R] = await Promise.all([api(`/api/parent/child/${cur}/classes`), api(`/api/parent/child/${cur}/overview`), api(`/api/parent/child/${cur}/plan`), api(`/api/parent/child/${cur}/reschedule`).catch(() => ({ open: false, sessions: {} }))]); }

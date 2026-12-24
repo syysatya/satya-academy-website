@@ -197,7 +197,12 @@ body.v2.lay-gallery .av-tiles.many{max-height:none;flex:1;grid-template-columns:
 body.v2 .cb-main{padding:0 8px 6px;gap:6px}body.v2 .cb-left{flex:1 1 0;min-height:0}body.v2 .cb-side{flex:0 0 auto;max-height:38vh;overflow:hidden}
 body.v2 .cb-side .cb-pane{min-height:0;flex:0 1 22vh}body.v2 .cb-side .chat-list{min-height:0}body.v2 #avjoin{padding:6px}body.v2 #avstart{padding:.45rem 1rem}
 .cb-rail{width:auto;flex-direction:row;border-left:0;border-top:1px solid #1d3a63;padding:4px 0 0;overflow-x:auto}.cb-rail button,.cb-rail a{flex:0 0 40px;height:38px}
-.cb-view{inset:0;border-radius:0}.cb-view header{flex-wrap:wrap}}
+.cb-view{inset:0;border-radius:0}.cb-view header{flex-wrap:wrap}
+/* Phones: drawing tools sit along the bottom, two short rows; mic/camera on the left, pages beside the zoom buttons. */
+.tbx{left:8px;transform:none;width:calc(100% - 16px);max-width:none;padding:3px;gap:1px;bottom:8px}.tbx>button{width:36px;height:36px}.tbx hr,.tbx-tip{display:none}.tbx-grip{height:36px}
+.tbx.mini{width:auto}.tbx-pop{left:0!important;right:auto!important;bottom:calc(100% + 6px);max-width:100%}.tbx.high .tbx-pop{top:calc(100% + 6px)}
+.cb-pill{left:8px;transform:none}body.v2 .cb-pnav,.cb-pg{top:52px!important}}
+@media (max-width:560px){body.v2 .cb-head .cb-brand{font-size:0;gap:0}} /* logo only, so the tabs fit */
 .ppl li{flex-wrap:wrap}.ppl .away-h{background:none;font-weight:700;opacity:.75;font-size:.8rem}.ppl .away{opacity:.6}
 .own-tabs{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto}.own-tabs button{border:0;border-radius:999px;padding:6px 14px;background:#123057;color:#cfe0f7;font:600 13px system-ui;white-space:nowrap;cursor:pointer}.own-tabs button[aria-pressed=true]{background:#2f6fd6;color:#fff}
 body.ownboard .cb-side,body.ownboard .cb-pill,body.ownboard #r-chat,body.ownboard #r-ppl,body.ownboard #r-lay{display:none!important}

@@ -17,6 +17,7 @@
 <script src="/teacher-bank.js"></script>
 <script src="/teacher-builder.js"></script>
 <script src="/course-notes.js"></script>
+<script src="/course-copy.js"></script>
 <script src="/course-logo.js"></script>
 <script src="/teacher-classes.js"></script>
 <script src="/teacher-billing.js"></script>
@@ -29,7 +30,7 @@
 <script src="/teacher-manage.js"></script>
 <script src="/teacher-trials.js"></script>
 <script src="/teacher-viewas.js"></script>
-<script src="/teacher-teachers.js"></script><script src="/admin-search.js"></script><script src="/teacher-reports.js"></script>
+<script src="/teacher-teachers.js"></script><script src="/admin-search.js"></script><script src="/teacher-reports.js"></script><script src="/teacher-revenue.js"></script>
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
 <script>
@@ -81,6 +82,7 @@ const ADMIN_TABS = [
   { id: "marking", icon: "✍️", label: "Homework", group: "Academics", note: "Submissions waiting for marks" },
   { id: "bank", icon: "🗃️", label: "Question bank", group: "Academics", note: "Questions, tags, flags" },
   { id: "sheetmaker", icon: "📝", label: "Sheet maker", group: "Academics", note: "Worksheet PDF → interactive class sheet with graphs" },
+  { id: "revenue", icon: "💹", label: "Revenue", group: "Finance", note: "Money received by month, student and method; unpaid invoices" },
   { id: "packages", icon: "📦", label: "Packages", group: "Finance", note: "Price list by level — edit, add, share with parents" },
   { id: "payments", icon: "💰", label: "Payments", group: "Finance", note: "Quotes, Razorpay, receipts, class balances" },
   { id: "billing", icon: "💳", label: "Billing", group: "Finance", note: "Rates, monthly invoices, parent logins" },
@@ -162,6 +164,7 @@ async function renderView() {
   else if (tab === "viewas") await viewViewAs();
   else if (tab === "teachers") await viewTeachers();
   else if (tab === "reports") await viewReports();
+  else if (tab === "revenue") await viewRevenue();
   else if (tab === "news") await viewAnnouncements();
   else if (tab === "health") await viewHealth();
   else if (tab === "live") await viewLive();

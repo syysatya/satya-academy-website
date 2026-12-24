@@ -506,3 +506,74 @@ html{scrollbar-gutter:stable} /* the page does not shift sideways when a tab is 
 
 /* Maths keeps its own upper and lower case inside capital headings */
 .katex{text-transform:none}
+
+/* ==================== Phones (760px and narrower) ====================
+   One place for the phone layout of every page that uses app.css.
+   - Top bar: one row; the menu and the wordy buttons open from the ☰ button (phoneMenu in app.js).
+   - Wide tables: each row becomes a small card (phoneTables in app.js adds .phonecards and the labels). */
+.menubtn{display:none}
+@media(max-width:760px){
+  html{scrollbar-gutter:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  .wrap{padding:1rem .9rem calc(3rem + env(safe-area-inset-bottom))}
+  .greet{margin-top:.6rem}
+  .card{padding:1rem;border-radius:18px}.statstrip,.ccard,.cp-card,.cp-stats{padding:0}
+  /* 16px or more: iPhones zoom the whole page in when you tap a smaller box */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:max(16px,1em)!important}
+  .btn{padding:.6rem 1.05rem}.btn.small{padding:.45rem .85rem}
+  .back{padding:.55rem .2rem}
+  img,video{max-width:100%}.card a:not(.btn){overflow-wrap:anywhere}
+
+  /* top bar */
+  .topbar{top:6px;margin:6px 8px 0;padding:.35rem .4rem .35rem .55rem;gap:.35rem;border-radius:18px}
+  .topbar .brand{font-size:1.05rem;gap:.45rem}.topbar .brand img{height:34px;width:38px}
+  .topbar-right{gap:.3rem}
+  .topbar .userchip{padding:.15rem;border:0}
+  .topbar.hasmenu .menubtn{display:grid;order:3;border-radius:12px;font-size:1.25rem;position:relative}
+  .topbar.hasmenu .topbar-right{display:contents}
+  .topbar.hasmenu .sa-bell,.topbar.hasmenu .iconbtn:not(.menubtn),.topbar.hasmenu .userchip{order:2}
+  .topbar.hasmenu:not(.open) .pillnav,.topbar.hasmenu:not(.open) .btn:not(.sa-npanel .btn),.topbar.hasmenu:not(.open) #theme,.topbar.hasmenu:not(.open) .who,.topbar.hasmenu:not(.open) #nm{display:none}
+  .topbar.hasmenu:not(.open):has(.pillnav .badge:not([hidden]):not(:empty)) .menubtn::after{content:"";position:absolute;right:4px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--bad);border:2px solid var(--surface)}
+  .topbar.hasmenu.open{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain}
+  .topbar.open .pillnav{order:5;display:grid;grid-template-columns:1fr 1fr;gap:.25rem;width:100%;overflow:visible;border-top:1px solid var(--line);padding-top:.45rem}
+  .topbar.open .pillnav>a,.topbar.open .navdrop>summary,.topbar.open .navdrop .popmenu a{display:block;padding:.72rem .7rem;border-radius:12px;white-space:normal;line-height:1.25}
+  .topbar.open .navdrop{grid-column:1/-1}
+  .topbar.open .navdrop .popmenu{position:static;display:grid;grid-template-columns:1fr 1fr;min-width:0;border:0;box-shadow:none;background:var(--surface2);padding:.25rem}
+  .topbar.hasmenu.open #theme{order:6;border-radius:12px}
+  .topbar.open .btn{order:6;flex:1 1 auto;text-align:center;margin:0!important}
+  .topbar.open .who,.topbar.open #nm:not(.nm){order:4;flex-basis:100%;padding:0 .4rem}
+  .popmenu{max-width:calc(100vw - 24px)}
+
+  /* admin menu row: swipe sideways, the current page is brought into view */
+  .adm-bar{margin-left:-.2rem;margin-right:-.2rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}.adm-bar::-webkit-scrollbar{display:none}
+  .adm-grid{gap:.6rem}.adm-card{padding:.75rem .85rem}.adm-card .ic{width:40px;height:40px;font-size:1.25rem}
+
+  /* rows and tabs */
+  .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border-radius:16px}.tabs::-webkit-scrollbar{display:none}
+  .tabs button{white-space:nowrap;flex:none}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-.9rem;padding-right:.9rem}.chips::-webkit-scrollbar{display:none}
+  .chips button{white-space:nowrap;flex:none;padding:.5rem .95rem}
+  .statstrip{grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+  .statstrip>div{padding:.8rem 1rem;border-left:0;background:var(--surface)}.statstrip>div:last-child:nth-child(odd){grid-column:1/-1}
+  .statstrip b{font-size:1.55rem}
+  .sectionhead{flex-wrap:wrap;gap:.2rem 1rem}
+  .hwlist .item{gap:.5rem .8rem}.uc-row{flex-wrap:wrap}
+  .hero-plan .ringwrap{flex-wrap:wrap}.hero-plan .ringwrap>div{flex:1 1 55%!important}.hero-plan .btn{flex:1 1 100%;text-align:center}
+  .lessonhead>*{flex-basis:auto}.lessonhead>:first-child{flex:1 1 100%!important}.lessonhead .btn{flex:1 1 100%;text-align:center}
+  .profilehead{gap:.9rem;flex-wrap:nowrap}.avatar.big{width:64px;height:64px;font-size:1.7rem}
+  dialog{max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}
+  .sa-bell{position:static!important}.sa-bell>.iconbtn{position:relative}
+  .sa-npanel{position:absolute!important;left:0!important;right:0!important;top:calc(100% + 6px)!important;width:auto!important;max-width:none!important;max-height:70vh;overflow:auto}
+  .sa-beta{font-size:.84rem!important;line-height:1.4;padding:.45rem .8rem!important;gap:.2rem .6rem!important}
+
+  /* tables as cards */
+  table.phonecards,table.phonecards>tbody,table.phonecards>tbody>tr,table.phonecards>tbody>tr>td{display:block;width:auto!important}
+  table.phonecards>thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table.phonecards>tbody>tr{padding:.75rem 0;border-bottom:1px solid var(--line)}
+  table.phonecards>tbody>tr:last-child{border-bottom:0}
+  table.phonecards>tbody>tr>td{position:relative;border:0!important;padding:.22rem 0!important;text-align:left!important;min-height:1.6rem;overflow-wrap:anywhere}
+  table.phonecards>tbody>tr>td[data-l]{display:flow-root;padding-left:38%!important}
+  table.phonecards>tbody>tr>td[data-l]::before{content:attr(data-l);float:left;margin-left:-61.3%;width:56.5%;color:var(--muted);font-size:.86rem;font-weight:600;line-height:1.5}
+  table.phonecards>tbody>tr>td:first-child{font-size:1.05rem;font-weight:600}
+  table.phonecards>tbody>tr>td:empty{display:none}
+  table.phonecards .actions{margin-top:.3rem}
+}

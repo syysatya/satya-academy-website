@@ -27,6 +27,9 @@ export async function handleBugs(request: Request, env: Env): Promise<Response |
       if (!title) return fail("Give the problem a short title.");
       const severity = SEV.includes(String(b.severity)) ? String(b.severity) : "medium";
       const role = teacher ? "teacher" : String(user!.role);
+      // Errors the pages report by themselves (public/app.js): one open report per message, so a bug that hits
+      // many people adds one line, not thousands.
+      if (b.auto === true && await db.prepare("SELECT 1 FROM bug_reports WHERE title = ? AND status IN ('open','in_progress') LIMIT 1").bind(title).first()) return json({ ok: true, duplicate: true });
       const r = await db.prepare("INSERT INTO bug_reports (title, details, page, severity, reporter, reporter_role) VALUES (?, ?, ?, ?, ?, ?)")
         .bind(title, details, page, severity, (teacher || user)!.display_name, role).run();
       return json({ ok: true, id: r.meta.last_row_id });

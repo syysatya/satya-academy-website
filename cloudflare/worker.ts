@@ -1,4 +1,5 @@
 import { handleReports } from "./reports";
+import { handleRevenue } from "./revenue";
 import { classAiQueue, handleClassAi } from "./class-ai";
 import { handleInkMath } from "./ink-math";
 import { handleFrameCheck, handleGdocPdf } from "./frame-check";
@@ -24,6 +25,7 @@ import { handleCurriculum } from "./curriculum";
 import { handleLearn } from "./learn";
 import { handleBuilder } from "./builder";
 import { handleCoursePacks } from "./course-packs";
+import { handleCourseCopy } from "./course-copy";
 import { handleClasses } from "./classes";
 import { handleReschedule } from "./reschedule";
 import { handleBank } from "./bank";
@@ -183,6 +185,8 @@ export default {
     // Teacher course builder (units, lesson editor, images, archive) and lesson images.
     const packs=await handleCoursePacks(request,env);
     if(packs) return packs;
+    const copied=await handleCourseCopy(request,env);
+    if(copied) return copied;
     const builder=await handleBuilder(request,env);
     if(builder)return builder;
     // Students asking to move a class, teacher approval, and the Google script moving it. Before handleClasses.
@@ -205,6 +209,8 @@ export default {
     if(classAi)return classAi;
     const reports=await handleReports(request,env);
     if(reports)return reports;
+    const revenue=await handleRevenue(request,env);
+    if(revenue)return revenue;
     const offers=await handleOffers(request,env);
     if(offers)return offers;
     // Payments: packages, quotes, Razorpay, receipts, class balances. Before the parent routes (shares /api/parent/).
