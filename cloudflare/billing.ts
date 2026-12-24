@@ -7,6 +7,9 @@
 //  - The teacher adds adjustments, marks it Sent (parents can now see it) and later Paid.
 //  - Earlier months still Sent (unpaid) are shown as "previous due". They are looked up live and never saved in the
 //    invoice total, so nothing is counted twice and the due disappears as soon as the old invoice is marked Paid.
+//  - Archived (switched-off) students: no drafts are made, and drafts left from before are hidden and cannot be sent.
+//    Switching the student on brings them back. Invoices already sent stay, because that money is still owed.
+//  - Receivable (Revenue page): this month's amount per student up to now, worked out live, plus unpaid sent invoices.
 //  - Parents have their own accounts (tables `parents`, `parent_students`, `parent_sessions`; cookie sa_parent).
 import type { Env } from "./worker";
 import { isDemoTitle } from "./trials"; // demos are free for parents
@@ -27,7 +30,7 @@ function monthRange(month: string): [string, string] { // India-time calendar mo
 
 export async function handleBilling(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const isAdmin = p.startsWith("/api/admin/billing") || p.startsWith("/api/admin/invoices") || /^\/api\/admin\/parents\/\d+\/gender$/.test(p);
+  const isAdmin = p.startsWith("/api/admin/billing") || p.startsWith("/api/admin/invoices") || p === "/api/admin/receivables" || /^\/api\/admin\/parents\/\d+\/gender$/.test(p);
   const isParent = p.startsWith("/api/parent/");
   if (!isAdmin && !isParent) return null;
   try {
@@ -73,14 +76,22 @@ function withDues(inv: ReturnType<typeof shapeInvoice>, dues: Row[]) {
 
 // Draft invoice lines for one student and month.
 async function buildLines(db: D1Database, userId: number, cfg: Row, month: string) {
-  const [from, to] = monthRange(month), nowIso = new Date().toISOString();
-  const { results } = await db.prepare(`SELECT s.title, s.start_at, s.end_at, s.gcal_status, a.mark, cs.name AS subject, cs.calendar_id, COALESCE(r.rate, 0) AS rate,
+  return linesOf(await classRows(db, month, userId), cfg);
+}
+// The month's classes of one student, or of every student (userId 0), so many students need only one query.
+async function classRows(db: D1Database, month: string, userId = 0): Promise<Row[]> {
+  const [from, to] = monthRange(month);
+  const { results } = await db.prepare(`SELECT st.user_id, s.title, s.start_at, s.end_at, s.gcal_status, a.mark, cs.name AS subject, cs.calendar_id, COALESCE(r.rate, 0) AS rate,
       (SELECT b.kind FROM class_bookings b WHERE b.event_id = s.event_id AND b.calendar_id = s.calendar_id LIMIT 1) AS kind
     FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND ${COUNTED}
     JOIN class_sessions s ON s.calendar_id = st.calendar_id AND s.gcal_status <> 'removed' AND s.hidden = 0
     LEFT JOIN class_attendance a ON a.session_id = s.id AND a.user_id = st.user_id
     LEFT JOIN billing_rates r ON r.calendar_id = st.calendar_id
-    WHERE st.user_id = ?1 AND s.start_at >= ?2 AND s.start_at < ?3 ORDER BY s.start_at`).bind(userId, from, to).all<Row>();
+    WHERE ${userId ? "st.user_id = ?1" : "?1 = 0"} AND s.start_at >= ?2 AND s.start_at < ?3 ORDER BY s.start_at`).bind(userId, from, to).all<Row>();
+  return results;
+}
+function linesOf(results: Row[], cfg: Row) {
+  const nowIso = new Date().toISOString();
   const billable = results.filter((r) => !isDemoTitle(r.title)).map((r) => ({ r, status: classStatus({ gcalStatus: String(r.gcal_status), title: String(r.title), startAt: String(r.start_at), endAt: String(r.end_at), mark: (r.mark as string | null) ?? null }, nowIso) }))
     .filter((x) => x.status === "completed" || x.status === "expired");
   const subject = (r: Row) => String(r.subject || "").replace(/[_-]?\s*satya academy\s*$/i, "").replace(/_/g, " ").trim() || "Class";
@@ -120,6 +131,32 @@ async function oddGroupClasses(db: D1Database, month: string): Promise<Map<numbe
   return out;
 }
 const totalOf = (lines: Row[], adj: Row[]) => money(lines.reduce((s, l) => s + Number(l.amount || 0), 0) + adj.reduce((s, a) => s + Number(a.amount || 0), 0));
+
+// What parents owe right now: this month up to now, and earlier months sent but not paid. Read only.
+async function receivables(db: D1Database) {
+  const month = new Date(Date.now() + IST_MS).toISOString().slice(0, 7), real = `u.username NOT LIKE 'test\\_%' ESCAPE '\\'`;
+  const [cfgs, rows, invs] = await Promise.all([
+    db.prepare(`SELECT b.*, u.display_name AS name FROM billing_students b JOIN users u ON u.id = b.user_id AND u.active = 1 WHERE b.prepaid = 0 AND ${real}`).all<Row>(),
+    classRows(db, month),
+    db.prepare(`SELECT i.id, i.user_id, i.month, i.currency, i.status, i.total, i.adjustments, i.lines, u.display_name AS name, u.active FROM invoices i JOIN users u ON u.id = i.user_id
+      WHERE ${real} AND (i.month = ?1 OR (i.month < ?1 AND i.status <> 'paid')) ORDER BY i.month`).bind(month).all<Row>(),
+  ]);
+  const out: Row[] = [], drafts: Row[] = [], now = new Map(invs.results.filter((i) => i.month === month).map((i) => [i.user_id, i]));
+  for (const i of invs.results) {
+    const amount = money(i.total), base = { id: i.id, name: i.name, month: i.month, currency: i.currency, amount };
+    if (!amount) continue;
+    if (i.status !== "draft") out.push({ ...base, status: i.status, classes: i.month === month ? JSON.parse(String(i.lines || "[]")).filter((l: Row) => l.date).length : null });
+    else if (i.month !== month && Number(i.active) === 1) drafts.push(base);
+  }
+  for (const cfg of cfgs.results) {
+    const inv = now.get(cfg.user_id);
+    if (inv && inv.status !== "draft") continue;
+    const { lines, classesTaken } = linesOf(rows.filter((r) => r.user_id === cfg.user_id), cfg);
+    const amount = classesTaken ? totalOf(lines, inv ? JSON.parse(String(inv.adjustments || "[]")) : []) : 0;
+    if (amount) out.push({ id: null, name: cfg.name, month, currency: cfg.currency, amount, status: "unsent", classes: classesTaken });
+  }
+  return { month, rows: out.sort((a, b) => String(a.name).localeCompare(String(b.name)) || String(a.month).localeCompare(String(b.month))), drafts };
+}
 
 // ---------- Teacher ----------
 async function adminRoutes(request: Request, env: Env, url: URL, p: string, method: string): Promise<Response> {
@@ -200,13 +237,16 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     return json({ ok: true });
   }
 
+  if (method === "GET" && p === "/api/admin/receivables") return json(await receivables(db));
   if (method === "GET" && p === "/api/admin/invoices") {
     const month = text(url.searchParams.get("month"), 7);
     if (!validMonth(month)) return fail("Choose a month.");
-    const { results } = await db.prepare(INV_SQL + " WHERE i.month = ? ORDER BY u.display_name COLLATE NOCASE").bind(month).all<Row>();
+    const { results: all } = await db.prepare(INV_SQL.replace("i.*,", "i.*, u.active AS student_active,") + " WHERE i.month = ? ORDER BY u.display_name COLLATE NOCASE").bind(month).all<Row>();
+    const off = (r: Row) => r.status === "draft" && !Number(r.student_active), results = all.filter((r) => !off(r));
     const [dues, odd] = await Promise.all([duesBefore(db, month), oddGroupClasses(db, month)]), listed = new Set(results.map((r) => `${r.user_id} ${r.currency}`));
     // otherDues: earlier unpaid invoices of students who have no invoice this month (or one in another currency).
     return json({ invoices: results.map((r) => ({ ...withDues(shapeInvoice(r), dues), oddClasses: r.status === "draft" ? odd.get(Number(r.user_id)) || [] : [] })),
+      archivedDrafts: all.filter(off).map((r) => r.student_name),
       otherDues: dues.filter((d) => !listed.has(`${d.user_id} ${d.currency}`)).map((d) => shapeInvoice(d)) });
   }
   // Make (or remake) drafts for every student with billing set up. Sent and paid invoices are never touched.
@@ -242,6 +282,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     }
     const adj = Array.isArray(b.adjustments) ? (b.adjustments as Row[]).slice(0, 10).map((a) => ({ label: text(a.label, 100), amount: money(a.amount) })).filter((a) => a.label && a.amount) : JSON.parse(String(r.adjustments));
     const status = ["draft", "sent", "paid"].includes(String(b.status)) ? String(b.status) : String(r.status);
+    if (status !== "draft" && r.status === "draft" && !(await db.prepare("SELECT 1 AS ok FROM users WHERE id = ? AND active = 1").bind(r.user_id).first())) return fail("This student is archived. Switch the student on first.", 409);
     if (status === "sent" && r.status === "draft" && r.billing_type === "fixed" && totalOf(JSON.parse(String(r.lines)), adj) <= 0) return fail("The monthly fee is ₹0. Set the student's fee first, then update the drafts.", 409);
     const note = typeof b.note === "string" ? text(b.note, 500) : String(r.note);
     await db.prepare(`UPDATE invoices SET adjustments = ?1, total = ?2, note = ?3, status = ?4,

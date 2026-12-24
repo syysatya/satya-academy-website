@@ -63,7 +63,7 @@ async function monthReport(env: Env, monthIn: string) {
   const teachers = (await db.prepare("SELECT id, display_name AS name, pay_per_class AS pay, pay_currency AS currency FROM teachers WHERE COALESCE(username, '') NOT LIKE 'test\\_%' ESCAPE '\\'").all<Row>()).results;
   const payouts = teachers.map((t) => { const n = classes.filter((c) => Number(c.teacher) === Number(t.id) && kind(c) === "completed").length;
     return { name: t.name, classes: n, pay: Number(t.pay), currency: t.currency, amount: Math.round(n * Number(t.pay) * 100) / 100 }; }).filter((t) => t.classes > 0);
-  const inv = (await db.prepare("SELECT status, currency, COUNT(*) AS n, SUM(total) AS total FROM invoices WHERE month = ? GROUP BY status, currency").bind(month).all<Row>()).results;
+  const inv = (await db.prepare("SELECT status, currency, COUNT(*) AS n, SUM(total) AS total FROM invoices WHERE month = ? AND NOT (status = 'draft' AND user_id IN (SELECT id FROM users WHERE active = 0)) GROUP BY status, currency").bind(month).all<Row>()).results;
   const newStudents = (await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'student' AND username NOT LIKE 'test\\_%' ESCAPE '\\' AND created_at >= ? AND created_at < ?").bind(from.replace("T", " ").slice(0, 19), to.replace("T", " ").slice(0, 19)).first<{ n: number }>())?.n || 0;
   return json({ month, summary: { completed: count("completed"), noShows: count("no_show"), cancelled: count("cancelled"), upcoming: count("upcoming"),
     activeStudents: attendance.filter((s) => Number(s.attended) > 0).length, newStudents, invoices: inv }, attendance, payouts });

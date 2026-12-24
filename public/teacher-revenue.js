@@ -1,5 +1,5 @@
 // Admin → Revenue: money received by month, source, student and method, and unpaid invoices (cloudflare/revenue.ts).
-const RV = { span: 12, cur: "" };
+const RV = { span: 12, cur: "", due: false };
 const RV_SRC = [["invoices", "Monthly invoices"], ["packages", "Packages and quotes"], ["other", "Other payments"]];
 const RV_METHOD = { razorpay: "Razorpay", upi: "UPI", bank: "Bank transfer", paypal: "PayPal", cash: "Cash", other: "Other", hand: "Marked paid by hand" };
 const RV_CSS = `<style>
@@ -22,6 +22,7 @@ const RV_CSS = `<style>
 </style>`;
 
 async function viewRevenue() {
+  if (RV.due) return viewReceivable();
   const view = $("#view");
   let d; try { d = await api("/api/admin/revenue?months=" + RV.span); } catch (e) { view.innerHTML = `<h1>Revenue</h1><div class="card"><p>${esc(e.message)}</p></div>`; return; }
   if (typeof markSeen === "function") markSeen("revenue");
@@ -29,9 +30,10 @@ async function viewRevenue() {
   const label = (k, o = { month: "long", year: "numeric" }) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("en-GB", o); };
   const seg = (items, on, attr) => items.map(([v, t]) => `<button class="btn small ${v === on ? "" : "secondary"}" type="button" aria-pressed="${v === on}" ${attr}="${v}">${t}</button>`).join("");
   const head = `<h1>Revenue</h1><div class="actions" style="margin:0 0 1rem">${d.currencies.length > 1 ? seg(d.currencies.map((x) => [x.currency, x.currency === "INR" ? "₹ INR" : "$ USD"]), c.currency, "data-cur") : ""}
-    ${seg([[6, "6 months"], [12, "12 months"], [24, "24 months"]], RV.span, "data-span")}</div>`;
+    ${seg([[6, "6 months"], [12, "12 months"], [24, "24 months"]], RV.span, "data-span")}<button class="btn small secondary" type="button" aria-pressed="false" data-due>Receivable</button></div>`;
   const bind = () => {
     view.querySelectorAll("[data-cur]").forEach((b) => b.onclick = () => { RV.cur = b.dataset.cur; viewRevenue(); });
+    view.querySelector("[data-due]").onclick = () => { RV.due = true; viewRevenue(); };
     view.querySelectorAll("[data-span]").forEach((b) => b.onclick = () => { RV.span = Number(b.dataset.span); viewRevenue(); });
   };
   if (!c) { view.innerHTML = head + '<div class="card"><p class="muted" style="margin:0">No payments or unpaid invoices yet. Money shows here once a payment is recorded or an invoice is marked paid.</p></div>'; bind(); return; }
@@ -63,6 +65,33 @@ async function viewRevenue() {
     a.download = `revenue-${c.currency}-${d.thisMonth}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
   rvChart($("#rv-plot"), c, src, { money, short, label });
+}
+
+// Receivable tab: what parents owe up to today (GET /api/admin/receivables in cloudflare/billing.ts).
+async function viewReceivable() {
+  const view = $("#view");
+  let d; try { d = await api("/api/admin/receivables"); } catch (e) { view.innerHTML = `<h1>Revenue</h1><div class="card"><p>${esc(e.message)}</p></div>`; return; }
+  const curs = ["INR", "USD"].filter((k) => [...d.rows, ...d.drafts].some((r) => r.currency === k)), cur = curs.includes(RV.cur) ? RV.cur : curs[0] || "INR";
+  const money = (n) => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0);
+  const name = (k, o = { month: "long", year: "numeric" }) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("en-GB", o); };
+  const rows = d.rows.filter((r) => r.currency === cur), sum = (a) => a.reduce((s, r) => s + r.amount, 0), mon = name(d.month, { month: "long" });
+  const now = rows.filter((r) => r.month === d.month && r.status !== "paid"), old = rows.filter((r) => r.month < d.month), paid = rows.filter((r) => r.status === "paid"), drafts = d.drafts.filter((r) => r.currency === cur);
+  const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
+  const chip = { unsent: '<span class="chip">Not sent yet</span>', sent: '<span class="chip warn">Sent · due</span>' };
+  const table = (list, col, val) => `<table><thead><tr><th>Student</th><th>${col}</th><th>Status</th><th class="n">Amount</th></tr></thead><tbody>${list.map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(val(r))}</td><td>${chip[r.status]}</td><td class="n"><b>${esc(money(r.amount))}</b></td></tr>`).join("")}</tbody></table>`;
+  const byMonth = [...new Set(drafts.map((r) => r.month))].map((k) => `${name(k)}: ${money(sum(drafts.filter((r) => r.month === k)))}`);
+  view.innerHTML = RV_CSS + `<div class="rv"><h1>Revenue</h1><div class="actions" style="margin:0 0 1rem">${curs.length > 1 ? curs.map((k) => `<button class="btn small ${k === cur ? "" : "secondary"}" type="button" aria-pressed="${k === cur}" data-cur="${k}">${k === "INR" ? "₹ INR" : "$ USD"}</button>`).join("") : ""}
+      ${[6, 12, 24].map((n) => `<button class="btn small secondary" type="button" aria-pressed="false" data-span="${n}">${n} months</button>`).join("")}<button class="btn small" type="button" aria-pressed="true">Receivable</button></div>
+    <div class="rv-tiles"><div><b>${esc(money(sum(now) + sum(old)))}</b><span>Total to collect, as of ${esc(today)}</span></div>
+      <div><b>${esc(money(sum(now)))}</b><span>For ${esc(mon)} so far</span></div>
+      <div><b>${esc(money(sum(old)))}</b><span>Unpaid from earlier months</span></div>
+      <div><b>${esc(money(sum(paid)))}</b><span>Invoices already paid for ${esc(mon)}</span></div></div>
+    <div class="card tablewrap"><h2 style="margin-top:0">${esc(mon)} so far</h2>${now.length ? table(now, "Classes", (r) => r.classes) : '<p class="muted" style="margin:0">Nothing to collect for this month yet.</p>'}</div>
+    <div class="card tablewrap"><h2 style="margin-top:0">Earlier months, sent but not paid</h2>${old.length ? table(old, "Month", (r) => name(r.month)) : '<p class="muted" style="margin:0">Nothing unpaid.</p>'}</div>
+    ${byMonth.length ? `<div class="card"><h2 style="margin-top:0">Earlier drafts, never sent</h2><p style="margin:0">${esc(byMonth.join(" · "))}</p><p class="hint" style="margin-bottom:0">Not counted above. Send them, mark them paid or delete them in Billing.</p></div>` : ""}
+    <p class="hint">Hourly students: classes completed or missed up to now × rate. Fixed students: the full monthly fee once they have had a class this month. A sent invoice counts at its own amount. Prepaid packages are left out, and so are archived students, except invoices already sent to them.</p></div>`;
+  view.querySelectorAll("[data-cur]").forEach((b) => b.onclick = () => { RV.cur = b.dataset.cur; viewRevenue(); });
+  view.querySelectorAll("[data-span]").forEach((b) => b.onclick = () => { RV.due = false; RV.span = Number(b.dataset.span); viewRevenue(); });
 }
 
 // Stacked columns; hover, tap or Tab to a month for its split.
