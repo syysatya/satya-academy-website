@@ -2,8 +2,9 @@
 async function viewTeachers() {
   const d = await api("/api/admin/teachers"), view = $("#view");
   const opts = (sel) => d.teachers.filter((t) => t.active).map((t) => `<option value="${t.isAdmin ? "" : t.id}" ${(t.isAdmin ? sel == null : sel === t.id) ? "selected" : ""}>${esc(t.name)}${t.isAdmin ? " (you)" : ""}</option>`).join("");
+  const usual = (c) => d.teachers.find((t) => (c.teacherId == null ? t.isAdmin : t.id === c.teacherId)) || { pay: 0, currency: "INR" };
   view.innerHTML = `<div class="card" id="pwbox" hidden style="border:2px solid var(--ok)"></div><div class="card"><h2 style="margin-top:0">Teachers</h2>
-    <p class="muted">Each teacher logs in on the normal login page and sees only the classes of the calendars you give them. Pay is per completed class.
+    <p class="muted">Each teacher logs in on the normal login page and sees only the classes of the calendars you give them. Pay is per completed class; a student's class can have its own pay in the table below.
     Your own teaching page: <a href="/teach">Teaching view →</a></p>
     <div class="tablewrap"><table><thead><tr><th>Teacher</th><th>Username</th><th>Pay per class</th><th>Status</th><th></th></tr></thead><tbody>
     ${d.teachers.map((t) => `<tr><td><strong>${esc(t.name)}</strong>${t.isAdmin ? ' <span class="chip">You</span>' : ""}</td><td>${t.username ? esc(t.username) : "—"}</td>
@@ -22,14 +23,15 @@ async function viewTeachers() {
       <div class="actions"><button class="btn" type="submit">Add teacher</button></div></form>
     <p class="hint">Share the username and first password with the teacher. They choose their own password when they first log in.</p></div>
     <div class="card"><h2 style="margin-top:0">Who teaches each student</h2>
-    <p class="muted">Calendars you create stay in your Google account; here you choose the teacher for each one.</p>
-    <div class="tablewrap"><table><thead><tr><th>Calendar</th><th>Student</th><th>Teacher</th><th>Course</th><th>Glimpse needed</th></tr></thead><tbody>
+    <p class="muted">Calendars you create stay in your Google account; here you choose the teacher for each one. <b>Pay per class</b> is what the teacher gets for each completed class with that student: leave it empty for the teacher's usual pay. A change also updates classes already taught, in every month.</p>
+    <div class="tablewrap"><table><thead><tr><th>Calendar</th><th>Student</th><th>Teacher</th><th>Pay per class${newDot("class-pay")}</th><th>Course</th><th>Glimpse needed</th></tr></thead><tbody>
     ${d.calendars.map((c) => `<tr><td>${esc(c.name)}</td><td>${esc(c.students || "")}</td><td><select data-cal="${esc(c.id)}" aria-label="Teacher for ${esc(c.name)}">${opts(c.teacherId)}</select></td>
+      <td><span style="display:flex;gap:.4rem;align-items:center"><input type="number" min="0" step="1" data-calpay="${esc(c.id)}" value="${c.payRate ?? ""}" placeholder="${usual(c).pay}" style="width:100px" aria-label="Pay per class for ${esc(c.name)}, empty for the usual ${usual(c).pay}"><span class="hint">${esc(usual(c).currency)}</span></span></td>
       <td><select data-calcourse="${esc(c.id)}" aria-label="Course for ${esc(c.name)}" title="The teacher sees only this course's plan, homework and quizzes for the student"><option value="">— Choose —</option>${(d.courses || []).map((k) => `<option value="${k.id}" ${k.id === c.courseId ? "selected" : ""}>${esc(k.title)}</option>`).join("")}</select></td>
       <td><input type="checkbox" data-needlog="${esc(c.id)}" ${c.needsLog ? "checked" : ""} style="width:auto" aria-label="Glimpse needed for ${esc(c.name)}"></td></tr>`).join("")}
     </tbody></table></div></div>`;
   view.querySelectorAll("[data-savepay]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
-    const id = b.dataset.savepay; await api(`/api/admin/teachers/${id}`, { json: { pay: Number($(`[data-pay="${id}"]`).value), currency: $(`[data-cur="${id}"]`).value } }); toast("Pay saved.");
+    const id = b.dataset.savepay; await api(`/api/admin/teachers/${id}`, { json: { pay: Number($(`[data-pay="${id}"]`).value), currency: $(`[data-cur="${id}"]`).value } }); toast("Pay saved."); await viewTeachers();
   })));
   view.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     const name = prompt("Teacher's name:", b.dataset.name); if (name === null) return;
@@ -49,7 +51,11 @@ async function viewTeachers() {
   view.querySelectorAll("[data-calcourse]").forEach((s) => s.addEventListener("change", () => guarded(s, async () => {
     await api("/api/admin/teachers/calendar", { json: { calendarId: s.dataset.calcourse, courseId: s.value === "" ? null : Number(s.value) } }); toast("Course set."); })));
   view.querySelectorAll("[data-cal]").forEach((s) => s.addEventListener("change", () => guarded(s, async () => {
-    await api("/api/admin/teachers/calendar", { json: { calendarId: s.dataset.cal, teacherId: s.value === "" ? null : Number(s.value) } }); toast("Teacher assigned.");
+    await api("/api/admin/teachers/calendar", { json: { calendarId: s.dataset.cal, teacherId: s.value === "" ? null : Number(s.value) } }); toast("Teacher assigned."); await viewTeachers();
+  })));
+  view.querySelectorAll("[data-calpay]").forEach((x) => x.addEventListener("change", () => guarded(x, async () => {
+    if (x.validity.badInput) { toast("Enter the pay as a number, or leave it empty.", true); return; }
+    await api("/api/admin/teachers/calendar", { json: { calendarId: x.dataset.calpay, payRate: x.value === "" ? null : Number(x.value) } }); markSeen("class-pay"); toast(x.value === "" ? "Back to the teacher's usual pay." : "Pay saved for this class.");
   })));
   view.querySelectorAll("[data-needlog]").forEach((x) => x.addEventListener("change", () => guarded(x, async () => {
     await api("/api/admin/teachers/calendar", { json: { calendarId: x.dataset.needlog, needsLog: x.checked } }); toast(x.checked ? "Glimpses will be asked for this calendar." : "No glimpses for this calendar.");
