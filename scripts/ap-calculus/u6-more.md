@@ -260,6 +260,8 @@ For $x > 0$, $f'(x) = 3x^2 - \dfrac{4}{x^2}$ and $f(1) = 6$.
 ? M C For what value of $k > 0$ is $\displaystyle\int_0^k \dfrac{x}{x^2 + 1}\,dx = 1$? ;; $2.528$ ;; $1.311$ ;; $2.718$ ;; $6.389$ ;; $\frac{1}{2}\ln(k^2 + 1) = 1$, so $k^2 + 1 = e^2$ and $k = \sqrt{e^2 - 1} \approx 2.528$. Without the factor $\frac{1}{2}$ you get $1.311$. %% I(x/(x**2+1),0,2.5277) ~ 1
 ? H C Rain falls at the rate $R(t) = te^{-t^2/8}$ inches per hour, starting at $t = 0$. At what time $T$ have $3$ inches of rain fallen? ;; $T \approx 3.330$ hours ;; $T \approx 2.355$ hours ;; $T \approx 1.517$ hours ;; $T \approx 11.090$ hours ;; $u = -\frac{t^2}{8}$ gives $\displaystyle\int_0^T R(t)\,dt = 4\left(1 - e^{-T^2/8}\right)$. Set this equal to $3$: $e^{-T^2/8} = \frac{1}{4}$, so $T = \sqrt{8\ln 4} \approx 3.330$. %% I(x*exp(-x**2/8),0,3.3302) ~ 3
 ! N Substitution three ways
+Show the work that leads to your answer in every part.
+
 **Part A** Find $\displaystyle\int \dfrac{x}{\sqrt{x^2 + 9}}\,dx$. Show the substitution.
 
 **Part B** Evaluate $\displaystyle\int_0^4 \dfrac{x}{\sqrt{x^2 + 9}}\,dx$.
@@ -319,6 +321,8 @@ Let $f(x) = \dfrac{x^2 - 4x + 9}{x^2 - 4x + 8}$.
 ? H C For what value of $k > 1$ is $\displaystyle\int_1^k \ln x\,dx = 2$? ;; $3.591$ ;; $4.319$ ;; $2.346$ ;; $7.389$ ;; $\left[x\ln x - x\right]_1^k = k\ln k - k + 1$. Solve $k\ln k - k + 1 = 2$ on the calculator: $k \approx 3.591$. If you forget the lower limit you get $4.319$. %% I(log(x),1,3.59112) ~ 2
 ? H N $\displaystyle\int x^3e^{x^2}\,dx =$ ;; $\dfrac{1}{2}e^{x^2}(x^2 - 1) + C$ ;; $\dfrac{1}{2}e^{x^2}(x^2 + 1) + C$ ;; $\dfrac{1}{2}x^2e^{x^2} + C$ ;; $\dfrac{x^4}{4}e^{x^2} + C$ ;; Let $w = x^2$: $\dfrac{1}{2}\displaystyle\int we^w\,dw$. By parts this is $\frac{1}{2}(we^w - e^w)$. %% d(exp(x**2)*(x**2-1)/2) ~ x**3*exp(x**2)
 ! N Parts with a logarithm and with an unknown function
+Show the work that leads to your answer in every part.
+
 **Part A** Use integration by parts to find $\displaystyle\int x\ln x\,dx$. Show $u$, $dv$, $du$ and $v$.
 
 **Part B** Evaluate $\displaystyle\int_1^2 x\ln x\,dx$.
@@ -378,6 +382,8 @@ Let $f(x) = \dfrac{x + 7}{x^2 + 2x - 3}$.
 ? H C For what value of $k > 0$ is $\displaystyle\int_k^\infty \dfrac{dx}{1 + x^2} = 0.25$? ;; $3.916$ ;; $0.255$ ;; $4.000$ ;; $1.321$ ;; The integral is $\frac{\pi}{2} - \arctan k$. So $\arctan k = \frac{\pi}{2} - 0.25 \approx 1.321$ and $k = \tan(1.321) \approx 3.916$. %% I(1/(1+x**2),3.9163,oo) ~ .25
 ? H N $\displaystyle\int_{-1}^{8} x^{-1/3}\,dx$ ;; converges to $\dfrac{9}{2}$ ;; converges to $6$ ;; converges to $\dfrac{15}{2}$ ;; diverges, because $x^{-1/3}$ is not defined at $x = 0$ ;; Split at $0$. An antiderivative is $\frac{3}{2}x^{2/3}$. $\displaystyle\int_{-1}^0 = 0 - \frac{3}{2} = -\frac{3}{2}$ and $\displaystyle\int_0^8 = \frac{3}{2}(4) = 6$. Both parts converge, so the total is $\frac{9}{2}$. %% integrate(x**R(-1,3),(x,0,8))-integrate(x**R(-1,3),(x,0,1)) ~ 9/2
 ! N Does the integral converge?
+Show the work that leads to your answer in every part.
+
 **Part A** Evaluate $\displaystyle\int_3^\infty \dfrac{18}{x^3}\,dx$. Use correct limit notation.
 
 **Part B** Show that $\displaystyle\int_3^\infty \dfrac{dx}{x - 2}$ diverges.
