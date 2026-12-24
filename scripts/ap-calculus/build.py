@@ -2,7 +2,7 @@
 # Run: python3 scripts/ap-calculus/build.py [--partial]
 #   # Title | objectives          a topic; its notes follow
 #   ? L|M|H N|C stem ;; right ;; wrong ;; wrong ;; wrong ;; explanation %% a ~ b ; c ~ d     (N = no calculator, C = calculator)
-#   u1-more.md holds extra questions for the same topics; [[limits f]] puts in the picture u1-limits.svg (graphs.py)
+#   u1-more.md holds extra questions for the same topics; in u3-more.md [[chain f]] puts in the picture u3-chain.svg (graphs.py). See README.md
 #   ! N|C kind, stem lines, "- marking point" lines, ">" and the solution        a free-response question
 import json, pathlib, random, re, sys
 import numpy as np, sympy as sp
@@ -31,10 +31,10 @@ def check(expr, where):
             if abs(f[0] - f[1]) > 6e-4 * max(1, abs(f[1])): BAD.append((where, part.strip(), f)); break
 LV = {"L": "easy", "M": "medium", "H": "hard"}
 def cut(s): return s.split(" %% ") if " %% " in s else (s, None)
-PIC = lambda s: re.sub(r"\[\[(\S+) ([^\]]+)\]\]", lambda m: f"¶¶![Graph of {m[2]}](/course-img/ap-calc/u1-{m[1]}.svg)¶¶", s)
+PIC = lambda s, u: re.sub(r"\[\[(\S+) ([^\]]+)\]\]", lambda m: f"¶¶![Graph of {m[2]}](/course-img/ap-calc/u{u}-{m[1]}.svg)¶¶", s)
 def parse(u, more=False):
     topics, cur, frq = [], None, None
-    for ln in PIC((here / f"u{u}{'-more' if more else ''}.md").read_text()).split("\n"):
+    for ln in PIC((here / f"u{u}{'-more' if more else ''}.md").read_text(), u).split("\n"):
         if ln.startswith("# "):
             ti, ob = ln[2:].split(" | "); frq = None; no = ti.split(" ")[0]
             cur = {"lesson": ti, "objectives": ob, "bc": u > 8 or no in BC_ONLY, "notes": [], "questions": [], "frqs": []}; topics.append(cur)
@@ -75,8 +75,9 @@ if __name__ == "__main__":
             for m in parse(u, True):
                 c = next(q for q in topics if q["lesson"] == m["lesson"])
                 # Questions already on the site get a level and "No calculator" label too ("existing" makes the loader label them instead of adding them again).
-                for i, q in enumerate(c["questions"]): q["difficulty"] = q["difficulty"] or ("easy" if i < 2 else "medium")
-                c["existing"] = [{k: q[k] for k in ("stem", "difficulty", "calculator")} for q in c["questions"]]
+                old_ones = [q for q in c["questions"] if not q["difficulty"]]
+                for i, q in enumerate(old_ones): q["difficulty"] = "easy" if i < 2 else "medium"
+                if old_ones: c["existing"] = [{k: q[k] for k in ("stem", "difficulty", "calculator")} for q in old_ones]
                 c["questions"] += m["questions"]; c["frqs"] = m["frqs"] + c["frqs"]
                 assert len(c["questions"]) >= 15, (c["lesson"], len(c["questions"]))
                 assert len({q["stem"] for q in c["questions"]}) == len(c["questions"]), c["lesson"]
