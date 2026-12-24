@@ -1,7 +1,7 @@
 // Course builder for the teacher: units with descriptions, topic order (drag and drop), the lesson editor,
 // lesson images, and archive-before-delete. Also serves lesson images to any logged-in user.
 import type { Env } from "./worker";
-import { currentUser, fail, int, json, readJson, safeFileName, text, validFileKey, validVideoUrl } from "./platform";
+import { currentUser, dropFiles, fail, int, json, readJson, safeFileName, text, validFileKey, validVideoUrl } from "./platform";
 
 type Row = Record<string, unknown>;
 const MAX_CONTENT = 60000;
@@ -16,7 +16,7 @@ async function ensureUnits(db: D1Database, courseId: number) {
     FROM lessons WHERE course_id=?1 AND unit_title<>'' GROUP BY unit_title`).bind(courseId).run();
 }
 // Lesson positions follow unit order, then topics without a unit.
-async function renumber(db: D1Database, courseId: number) {
+export async function renumber(db: D1Database, courseId: number) {
   const [units, lessons] = await Promise.all([
     db.prepare("SELECT title FROM course_units WHERE course_id=? ORDER BY position,id").bind(courseId).all<{ title: string }>(),
     db.prepare("SELECT id,unit_title AS u FROM lessons WHERE course_id=? ORDER BY position,id").bind(courseId).all<{ id: number; u: string }>(),
@@ -157,7 +157,7 @@ export async function handleBuilder(request: Request, env: Env): Promise<Respons
         ${moved ? ",position=(SELECT COALESCE(MAX(position),0)+1 FROM lessons WHERE course_id=?)" : ""} WHERE id=?`)
       .bind(...[title, unitTitle, text(b.objectives, 2000), minutes, content, videoUrl, fileKey, fileKey ? text(b.fileName, 120) : "", b.published === false ? 0 : 1, ...(moved ? [courseId] : []), id]).run();
     if (moved) await renumber(db, courseId);
-    if (lesson.fileKey && lesson.fileKey !== fileKey) await env.FILES.delete(lesson.fileKey as string);
+    if (lesson.fileKey && lesson.fileKey !== fileKey) await dropFiles(env, [lesson.fileKey as string]);
     return json({ ok: true });
   }
 
