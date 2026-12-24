@@ -13,6 +13,7 @@
 //            POST /api/payments/razorpay-webhook   (payment_link.paid)
 //   Parent:  GET  /api/parent/payments        quotes, receipts and class balances of their children
 //            POST /api/parent/invoices/<id>/pay   -> Razorpay link for a sent monthly invoice
+//            POST /api/parent/invoices/pay-all    {currency} -> one Razorpay link for every unpaid invoice of their children
 //   Student: GET  /api/student/balance
 // Razorpay keys are Cloudflare secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET.
 // No GST registration yet: documents are receipts, not tax invoices.
@@ -108,7 +109,7 @@ async function creditQuote(db: D1Database, q: Row, paymentId: number | null) {
 }
 
 // Records one payment (idempotent for Razorpay payments) and marks the quote or invoice paid.
-async function recordPayment(env: PayEnv, p: { quoteId?: number | null; invoiceId?: number | null; userId?: number | null; amount: number; currency: string; method: string; reference: string; gatewayPaymentId?: string; note?: string }) {
+async function recordPayment(env: PayEnv, p: { quoteId?: number | null; invoiceId?: number | null; userId?: number | null; amount: number; currency: string; method: string; reference: string; gatewayPaymentId?: string; note?: string; quiet?: boolean }) {
   const db = env.DB;
   if (p.gatewayPaymentId) {
     const seen = await db.prepare(P_SQL + " WHERE p.gateway_payment_id = ?").bind(p.gatewayPaymentId).first<Row>();
@@ -144,11 +145,17 @@ async function recordPayment(env: PayEnv, p: { quoteId?: number | null; invoiceI
   }
   if (p.invoiceId) await db.prepare("UPDATE invoices SET status = 'paid', paid_at = datetime('now') WHERE id = ?").bind(p.invoiceId).run();
   const pay = (await db.prepare(P_SQL + " WHERE p.id = ?").bind(paymentId).first<Row>())!;
-  const s = shapePayment(pay), amt = `${s.currency === "USD" ? "US$" : "₹"}${round2(s.amount)}`;
+  if (!p.quiet) await notifyPaid(env, [pay]);
+  return pay;
+}
+// Tells the admin and the parent. Several receipts (one payment for several invoices) go in one message.
+async function notifyPaid(env: PayEnv, rows: Row[]) {
+  const all = rows.map(shapePayment), s = { ...all[0], amount: all.reduce((t, x) => t + Number(x.amount), 0), receiptNo: all.map((x) => x.receiptNo).join(", "),
+    description: all.map((x) => x.description).join("; "), receiptLink: all.map((x) => x.receiptLink).join("\n") };
+  const amt = `${s.currency === "USD" ? "US$" : "₹"}${round2(s.amount)}`;
   await teacherAlert(env, `Payment received: ${amt} (${s.receiptNo})`, [`${s.payerName || s.studentName || "Someone"} paid ${amt} by ${s.method}.`, String(s.description), `Receipt: ${s.receiptLink}`]).catch(() => {});
   if (s.payerEmail) await parentEmail(env, String(s.payerEmail), `Payment received – receipt ${s.receiptNo}`,
     `Dear ${s.payerName || "parent"},\n\nThank you. We have received ${amt} for ${s.description}.\n\nYour receipt: ${s.receiptLink}\n\nWarm regards,\nSatyanarayana Yedla\nSatya Academy`).catch(() => {});
-  return pay;
 }
 
 // ---------- Razorpay ----------
@@ -168,7 +175,7 @@ export async function handlePayments(request: Request, env: PayEnv): Promise<Res
   const url = new URL(request.url), p = url.pathname, method = request.method, db = env.DB;
   const isAdmin = p === "/api/admin/payments" || p.startsWith("/api/admin/payments/");
   const isPublic = p.startsWith("/api/pay/") || p.startsWith("/api/receipt/") || p === "/api/payments/razorpay-webhook";
-  const isParent = p === "/api/parent/payments" || p === "/api/parent/packages/buy" || /^\/api\/parent\/invoices\/\d+\/pay$/.test(p);
+  const isParent = p === "/api/parent/payments" || p === "/api/parent/packages/buy" || p === "/api/parent/invoices/pay-all" || /^\/api\/parent\/invoices\/\d+\/pay$/.test(p);
   const isStudent = p === "/api/student/balance";
   if (!isAdmin && !isPublic && !isParent && !isStudent) return null;
   // The webhook comes from Razorpay's servers; every other POST must come from this site.
@@ -202,11 +209,29 @@ async function webhook(request: Request, env: PayEnv): Promise<Response> {
   await settleLink(env, String(pl.reference_id || ""), String(pay.id), Number(pl.amount_paid ?? pay.amount) / 100, String(pl.currency || pay.currency), String(pay.method || ""));
   return json({ ok: true });
 }
-// reference "Q-<id>" = quote, "I-<id>" = monthly invoice.
+// reference "Q-<id>" = quote; "I-<id>.<id>…-<stamp>" = one or more monthly invoices (older links: "I-<id>").
+// The stamp keeps references unique, so a parent who left the payment page can start again.
 async function settleLink(env: PayEnv, reference: string, paymentId: string, amount: number, currency: string, via: string) {
-  const m = reference.match(/^([QI])-(\d+)$/);
+  const m = reference.match(/^([QI])-(\d+(?:\.\d+)*)(?:-[a-z0-9]+)?$/);
   if (!m || !paymentId) return null;
-  return recordPayment(env, { quoteId: m[1] === "Q" ? Number(m[2]) : null, invoiceId: m[1] === "I" ? Number(m[2]) : null, amount, currency, method: "razorpay", reference: via ? `Razorpay ${via} ${paymentId}` : `Razorpay ${paymentId}`, gatewayPaymentId: paymentId });
+  const ids = m[2].split(".").map(Number), method = "razorpay", ref = via ? `Razorpay ${via} ${paymentId}` : `Razorpay ${paymentId}`;
+  if (m[1] === "I" && ids.length > 1) {
+    // One payment for several invoices: each invoice gets its own payment row and receipt. The rows add up to exactly
+    // what was paid (oldest invoice first, any difference on the last). Saved once, even if Razorpay calls twice.
+    const db = env.DB, ph = ids.map(() => "?").join(",");
+    const invs = (await db.prepare(`SELECT id, total FROM invoices WHERE id IN (${ph}) ORDER BY month, id`).bind(...ids).all<{ id: number; total: number }>()).results;
+    if (!invs.length) throw new Error("invoices not found");
+    let left = round2(amount); const fresh: Row[] = [];
+    for (const [i, inv] of invs.entries()) {
+      const part = i === invs.length - 1 ? left : Math.min(left, round2(inv.total)); left = round2(left - part);
+      const gid = `${paymentId}:${inv.id}`;
+      if (part <= 0 || (await db.prepare("SELECT 1 AS ok FROM payments WHERE gateway_payment_id = ?").bind(gid).first())) continue;
+      fresh.push(await recordPayment(env, { invoiceId: inv.id, amount: part, currency, method, reference: ref, gatewayPaymentId: gid, note: `Part of one payment of ${currency} ${round2(amount)}.`, quiet: true }));
+    }
+    if (fresh.length) await notifyPaid(env, fresh);
+    return fresh[0] ?? null;
+  }
+  return recordPayment(env, { quoteId: m[1] === "Q" ? ids[0] : null, invoiceId: m[1] === "I" ? ids[0] : null, amount, currency, method, reference: ref, gatewayPaymentId: paymentId });
 }
 
 async function publicRoutes(request: Request, env: PayEnv, url: URL, p: string, method: string): Promise<Response> {
@@ -291,6 +316,21 @@ async function parentRoutes(request: Request, env: PayEnv, p: string, method: st
     await teacherAlert(env, `Package started by a parent: ${kid.display_name}`, [`${pk.name} (${o.currency}). Classes are added when the payment is received.`, `Quote SA-Q-${String(r.meta.last_row_id).padStart(4, "0")}`]).catch(() => {});
     return json({ ok: true, link: `${SITE}/pay?t=${tok}` });
   }
+  // Links close after an hour, so an old one can't be paid again later by mistake.
+  const stamp = Date.now().toString(36), callback = `${new URL(request.url).origin}/parent`, expiresMs = Date.now() + 3600000;
+  if (p === "/api/parent/invoices/pay-all") {
+    if (method !== "POST") return fail("Method not allowed.", 405);
+    if (!gatewayReady(env)) return fail("Online payment is not set up yet. Please use one of the other ways to pay shown on the invoice.", 409);
+    const currency = (await readJson(request)).currency === "USD" ? "USD" : "INR";
+    const due = (await db.prepare(`SELECT i.id, i.month, i.total, u.display_name AS student_name FROM invoices i JOIN users u ON u.id = i.user_id
+      WHERE i.status = 'sent' AND i.total > 0 AND i.currency = ? AND i.user_id IN (SELECT user_id FROM parent_students WHERE parent_id = ?) ORDER BY i.month, i.id`).bind(currency, parent.id).all<Row>()).results;
+    if (!due.length) return fail("There is nothing to pay.", 409);
+    const reference = `I-${due.map((d) => d.id).join(".")}-${stamp}`;
+    if (reference.length > 40) return fail("There are too many unpaid invoices for one payment. Please pay them one by one.", 409); // Razorpay's limit
+    const link = await razorpayLink(env, { amount: round2(due.reduce((s, d) => s + Number(d.total), 0)), currency, description: "Satya Academy invoices: " + due.map((d) => `${d.month} for ${d.student_name}`).join(", "),
+      reference, name: parent.display_name, email: "", phone: "", callback, expiresMs });
+    return json({ url: link.url });
+  }
   const m = p.match(/^\/api\/parent\/invoices\/(\d+)\/pay$/)!;
   if (method !== "POST") return fail("Method not allowed.", 405);
   const inv = await db.prepare("SELECT i.*, u.display_name AS student_name FROM invoices i JOIN users u ON u.id = i.user_id WHERE i.id = ? AND i.status = 'sent'").bind(Number(m[1])).first<Row>();
@@ -298,7 +338,7 @@ async function parentRoutes(request: Request, env: PayEnv, p: string, method: st
   if (!gatewayReady(env)) return fail("Online payment is not set up yet. Please use one of the other ways to pay shown on the invoice.", 409);
   const fee = 0; // no transaction charge on invoices (only deducted from refunds)
   const link = await razorpayLink(env, { amount: round2(Number(inv.total) + fee), currency: String(inv.currency), description: `Satya Academy invoice ${inv.month} for ${inv.student_name}${fee ? ` (incl. ${fee} transaction charge)` : ""}`,
-    reference: `I-${inv.id}`, name: parent.display_name, email: "", phone: "", callback: `${SITE}/parent` });
+    reference: `I-${inv.id}-${stamp}`, name: parent.display_name, email: "", phone: "", callback, expiresMs });
   return json({ url: link.url });
 }
 
