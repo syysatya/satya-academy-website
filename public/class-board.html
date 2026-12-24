@@ -636,11 +636,12 @@ start();
 // ---------- Class video (Cloudflare Realtime): push my camera/mic, pull everyone else's ----------
 const NS_BASE = "/tools/lib/vendor/noise-suppressor/";
 const AV = { on: false, pc: null, sid: "", token: "", local: null, raw: null, ctx: null, strong: true /* strong noise filter on at the start of every class, for everyone */, key: "", peers: new Map(), byMid: new Map(), q: Promise.resolve(), mic: true, cam: true };
-const avApi = (op, body) => api(`/api/classboard/${SID}/av${SQ}`, { json: { op, ...body } });
+const avApi = (op, body) => Promise.race([api(`/api/classboard/${SID}/av${SQ}`, { json: { op, ...body } }),
+  new Promise((_, no) => setTimeout(() => no(new Error("The video service did not answer. Try again.")), 12000))]); // a stuck request must not block the ones waiting behind it
 const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
 function avAnnounce() {
   if (!AV.on) return;
-  sendMsg({ t: "av", key: AV.key, sid: AV.sid, at: AV.at || 0, mic: AV.mic, cam: AV.cam, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.key + "-screen", kind: "video" }] : []).concat(AV.screen && AV.screen.sound ? [{ name: AV.key + "-saudio", kind: "audio" }] : []) });
+  sendMsg({ t: "av", key: AV.key, sid: AV.sid, at: AV.at || 0, mic: AV.mic, cam: AV.cam, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.screen.name + "-screen", kind: "video" }] : []).concat(AV.screen && AV.screen.sound ? [{ name: AV.screen.name + "-saudio", kind: "audio" }] : []) });
 }
 function avTile(key, name, me) {
   let el = document.getElementById("av-" + key);
@@ -676,11 +677,16 @@ async function avStart() {
       video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 20, max: 24 } } });
   } catch (e) {
     try { AV.local = await navigator.mediaDevices.getUserMedia({ audio: AUDIO_IN }); AV.cam = false; toast("No camera found — joining with microphone only."); }
-    catch (e2) { $("#avstart").disabled = false; return toast("Camera and microphone are blocked. Allow them in the browser's address bar, then try again.", true); }
+    catch (e2) {
+      if (B.me && B.me.teacher) { $("#avstart").disabled = false; return toast("Camera and microphone are blocked. Allow them in the browser's address bar, then try again.", true); }
+      // A student can still hear the class and see the shared screen.
+      AV.local = new MediaStream(); AV.watch = true; AV.mic = AV.cam = false;
+      toast("Camera and microphone are blocked, so you can watch and listen only. To talk, allow them in the address bar and reload the page.", true);
+    }
   }
   // Send a cleaned copy of the mic: browser echo/noise filtering first, then the AI noise filter (RNNoise).
   AV.raw = AV.local.getAudioTracks()[0];
-  AV.local = new MediaStream([await avMicTrack(), ...AV.local.getVideoTracks()]);
+  if (AV.raw) AV.local = new MediaStream([await avMicTrack(), ...AV.local.getVideoTracks()]);
   try {
     const s = await avApi("new", {});
     AV.sid = s.sessionId; AV.token = s.token; AV.key = "k" + Math.random().toString(36).slice(2, 12); AV.at = Date.now();
@@ -688,7 +694,7 @@ async function avStart() {
     pc.ontrack = (e) => { const info = AV.byMid.get(e.transceiver.mid) || {}, p = AV.peers.get(info.key); if (!p) return;
       if (/-audio$/.test(info.name || "")) p.rx = e.receiver; // who is speaking
       if (/-saudio$/.test(info.name || "")) { const a = p.sa ||= document.body.appendChild(Object.assign(document.createElement("audio"), { autoplay: true })); a.srcObject = new MediaStream([e.track]); a.play().catch(() => {}); return; }
-      if (/-screen$/.test(info.name || "")) { p.screen = new MediaStream([e.track]); if (curTab().k === "screen" && curTab().key === p.key) showScreen(p.key); return; }
+      if (/-screen$/.test(info.name || "")) { p.screen = new MediaStream([e.track]); p.screenAt = Date.now(); if (curTab().k === "screen" && curTab().key === p.key) showScreen(p.key); return; }
       p.stream.getTracks().forEach((t) => { if (t.kind === e.track.kind && t !== e.track) p.stream.removeTrack(t); });
       p.stream.addTrack(e.track); const v = p.el.querySelector("video"); if (v.srcObject !== p.stream) v.srcObject = p.stream; v.play().catch(() => {}); };
     // Connection drops (weak Wi-Fi, switching networks): rejoin video on its own.
@@ -700,10 +706,12 @@ async function avStart() {
       sendEncodings: [t.kind === "audio" ? { maxBitrate: 64000, priority: "high", networkPriority: "high" } : { maxBitrate: 600000, priority: "low" }] }));
     AV.audioSender = trs.find((tr) => tr.sender.track.kind === "audio")?.sender || null;
     AV.videoSender = trs.find((tr) => tr.sender.track.kind === "video")?.sender || null;
-    await pc.setLocalDescription(await pc.createOffer());
-    const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: pc.localDescription.sdp,
-      tracks: trs.map((tr) => ({ location: "local", mid: tr.mid, trackName: AV.key + "-" + tr.sender.track.kind })) });
-    await pc.setRemoteDescription(r.sessionDescription);
+    if (trs.length) { // nothing to send when only watching
+      await pc.setLocalDescription(await pc.createOffer());
+      const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: pc.localDescription.sdp,
+        tracks: trs.map((tr) => ({ location: "local", mid: tr.mid, trackName: AV.key + "-" + tr.sender.track.kind })) });
+      await pc.setRemoteDescription(r.sessionDescription);
+    }
     const me = avTile("me", B.me ? B.me.name : "You", true); me.querySelector("video").srcObject = AV.local;
     AV.on = true; avToggles(); avState(me, AV.mic, AV.cam, "You"); avLayout();
     $("#avjoin").hidden = true; $("#avbar").hidden = false;
@@ -738,20 +746,27 @@ async function avSyncNow() {
   }
   if (shut.length) for (let i = 0; i < shut.length; i += 16) await avRenego(await avApi("close", { sessionId: AV.sid, token: AV.token, mids: shut.slice(i, i + 16) }));
   // Voices first, so nobody waits for pictures to hear the class.
-  add.sort((a, b) => /-audio$/.test(b.n) - /-audio$/.test(a.n));
+  const rank = (n) => /-audio$/.test(n) ? 0 : /-screen$/.test(n) ? 1 : 2; // then the shared screen, then cameras
+  add.sort((a, b) => rank(a.n) - rank(b.n));
+  // Something new to fetch: start the retry count again (someone who left badly must not use up everyone else's retries).
+  const want = add.map((x) => x.n).join(); if (want !== AV.want) { AV.want = want; AV.miss = 0; }
   let missed = false;
-  for (let i = 0; i < add.length; i += 16) {
-    const part = add.slice(i, i + 16).filter((x) => AV.peers.get(x.p.key) === x.p); if (!part.length) continue;
+  // After a failed request, fetch one at a time, so one broken video can't hold back the others.
+  const size = AV.oneByOne ? 1 : 16; AV.oneByOne = false;
+  for (let i = 0; i < add.length; i += size) {
+    const part = add.slice(i, i + size).filter((x) => AV.peers.get(x.p.key) === x.p); if (!part.length) continue;
     try {
       const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, tracks: part.map((x) => ({ location: "remote", sessionId: x.sid, trackName: x.n })) });
       for (const t of r.tracks || []) { const x = part.find((y) => y.n === t.trackName);
         if (!x || !t.mid || t.errorCode) { missed = true; continue; }
         x.p.names.set(x.n, t.mid); x.p.mids = [...x.p.names.values()]; AV.byMid.set(t.mid, { key: x.p.key, name: x.n }); }
       await avRenego(r);
-    } catch (e) { console.warn("video", e); missed = true; }
+    } catch (e) { console.warn("video", e); missed = true; AV.oneByOne = true;
+      // Not really connected: forget them, so the next try fetches them again.
+      part.forEach((x) => { const mid = x.p.names && x.p.names.get(x.n); if (mid) { AV.byMid.delete(mid); x.p.names.delete(x.n); if (/-screen$/.test(x.n)) x.p.screen = null; } }); }
   }
   // Someone who has only just joined may not be ready yet: try again shortly (a few times).
-  if (!missed) AV.miss = 0; else if ((AV.miss = (AV.miss || 0) + 1) <= 6) setTimeout(avSync, 1000 * AV.miss);
+  if (!missed) AV.miss = 0; else if ((AV.miss = (AV.miss || 0) + 1) <= 8) setTimeout(avSync, Math.min(4000, 300 * 1.6 ** AV.miss));
 }
 // Send a smaller picture of myself as the class grows, so everyone's internet copes. The teacher stays sharper.
 async function avTune() {
@@ -833,7 +848,8 @@ function avLeave() {
   if (AV.raw) AV.raw.stop(); AV.raw = null; if (AV.ctx) AV.ctx.close().catch(() => {}); AV.ctx = null;
   const me = document.getElementById("av-me"); if (me) me.remove();
   for (const p of AV.peers.values()) { p.vid = undefined; p.rx = null; p.spoke = 0; p.el.classList.remove("talk", "novid"); p.mids = []; p.names = null; p.screen = null; p.stream = new MediaStream(); p.el.querySelector("video").srcObject = null; }
-  AV.videoSender = null; AV.rate = ""; AV.miss = 0; avLayout(); AV.byMid.clear(); $("#avjoin").hidden = false; $("#avbar").hidden = true; $("#avstart").disabled = false;
+  if (AV.watch) { AV.watch = false; AV.mic = AV.cam = true; } // was watching only: the next join tries mic and camera again
+  AV.videoSender = null; AV.rate = ""; AV.miss = 0; AV.want = ""; avLayout(); AV.byMid.clear(); $("#avjoin").hidden = false; $("#avbar").hidden = true; $("#avstart").disabled = false;
 }
 // Mic settings: one voice channel at 48 kHz with the browser's own echo, noise and level control (voiceIsolation where supported).
 const AUDIO_IN = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000, voiceIsolation: true };
@@ -949,7 +965,7 @@ async function recSend() {
 }
 $("#avleave").onclick = () => { AV.retries = 0; avLeave(); };
 $("#extbtn").onclick = () => sendMsg({ t: "extend" });
-$("#avmic").onclick = () => { AV.mic = !AV.mic; avToggles(); avAnnounce(); };
+$("#avmic").onclick = () => { if (AV.on && !AV.local.getAudioTracks().length) return toast("Your microphone is blocked. Allow it in the address bar, then reload the page.", true); AV.mic = !AV.mic; avToggles(); avAnnounce(); };
 $("#avcam").onclick = () => { if (!AV.local || !AV.local.getVideoTracks().length) return toast("No camera in use."); AV.cam = !AV.cam; avToggles(); avAnnounce(); };
 $("#sidebtn").onclick = () => { const h = !$("#side").hidden; $("#side").hidden = h; $("#sidebtn").setAttribute("aria-pressed", String(!h)); window.dispatchEvent(new Event("resize")); if (!h && CH.tab === "chat") CH.unread = 0; badges(); };
 window.addEventListener("pagehide", () => { if (AV.pc) AV.pc.close(); });
@@ -1348,6 +1364,8 @@ function shareBar(on, text) {
 async function shareStart(source, label) {
   if (!AV.on) return toast("Join video first, then share your screen.", true);
   if (AV.sharing) return; AV.sharing = true;
+  // A new name for every share: with the same name, stopping and sharing again quickly left students on the old, dead video.
+  const name = AV.key + "-" + Date.now().toString(36);
   const btn = $("#avscreen"); btn.setAttribute("aria-busy", "true"); btn.style.opacity = ".6";
   const done = () => { AV.sharing = false; btn.removeAttribute("aria-busy"); btn.style.opacity = ""; };
   let track, sound;
@@ -1358,45 +1376,61 @@ async function shareStart(source, label) {
   toast("Starting screen share…"); shareBar(true, "Connecting your screen share…");
   // In the video queue, so it never clashes with someone else's video being connected at the same moment (that clash left a black screen).
   await avQueue(async () => {
+    let tr = null, ta = null;
     try {
       if (!AV.on) throw new Error("video off");
-      const tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ maxBitrate: 1500000, maxFramerate: 15, priority: "medium" }] });
+      tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ scaleResolutionDownBy: 2, maxBitrate: 1500000, maxFramerate: 15, priority: "medium" }] });
       try { const ps = tr.sender.getParameters(); ps.degradationPreference = "maintain-resolution"; await tr.sender.setParameters(ps); } catch (e) {}
-      const ta = sound ? AV.pc.addTransceiver(sound, { direction: "sendonly", sendEncodings: [{ maxBitrate: 96000 }] }) : null;
+      ta = sound ? AV.pc.addTransceiver(sound, { direction: "sendonly", sendEncodings: [{ maxBitrate: 96000 }] }) : null;
       await AV.pc.setLocalDescription(await AV.pc.createOffer());
       const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp,
-        tracks: [{ location: "local", mid: tr.mid, trackName: AV.key + "-screen" }].concat(ta ? [{ location: "local", mid: ta.mid, trackName: AV.key + "-saudio" }] : []) });
+        tracks: [{ location: "local", mid: tr.mid, trackName: name + "-screen" }].concat(ta ? [{ location: "local", mid: ta.mid, trackName: name + "-saudio" }] : []) });
       await AV.pc.setRemoteDescription(r.sessionDescription);
-      AV.screen = { track, tr, sound, ta }; track.onended = shareStop;
+      AV.screen = { track, tr, sound, ta, name }; track.onended = shareStop; shareSharpen(tr.sender);
       toast(sound ? "Sharing screen with sound." : "You are sharing your screen."); shareBar(true, sound ? "🔴 Your screen (with sound) is being shared" : "🔴 Your screen is being shared");
       $("#avscreen").setAttribute("aria-pressed", "true"); avAnnounce();
       if (B.me.teacher) screenTab(AV.key, label || "My screen", true);
-    } catch (e) { track.stop(); if (sound) sound.stop(); shareBar(false); toast("Could not share the screen. Please try again.", true); }
+    } catch (e) {
+      // Undo the half-made connection, so the next try (and everyone's video) starts clean.
+      try { if (AV.pc && AV.pc.signalingState === "have-local-offer") await AV.pc.setLocalDescription({ type: "rollback" }); } catch (e2) {}
+      [tr, ta].forEach((t) => { try { if (t) t.stop(); } catch (e2) {} });
+      track.stop(); if (sound) sound.stop(); shareBar(false); toast("Could not share the screen. Please try again.", true); }
   });
   done();
+}
+// The first picture goes out at half size (about a quarter of the data) so students see it at once; full sharpness follows.
+function shareSharpen(sender) {
+  setTimeout(async () => { if (!AV.screen || AV.screen.tr.sender !== sender) return;
+    try { const q = sender.getParameters(); if (!q.encodings || !q.encodings[0]) return; q.encodings[0].scaleResolutionDownBy = 1; await sender.setParameters(q); } catch (e) { /* stays at half size */ } }, 2500);
 }
 // A shared screen that stays black: drop that one video and fetch it again (the sender then sends a fresh full picture).
 function screenRepull(key) {
   const p = AV.peers.get(key); if (!p || !AV.on || !p.names) return;
-  const n = key + "-screen", mid = p.names.get(n); if (!mid) { avSync(); return; }
+  const n = [...p.names.keys()].find((x) => /-screen$/.test(x)), mid = n && p.names.get(n); if (!mid) { avSync(); return; }
   avQueue(async () => { try { AV.byMid.delete(mid); p.names.delete(n); p.screen = null; await avRenego(await avApi("close", { sessionId: AV.sid, token: AV.token, mids: [mid] })); } catch (e) {} await avSyncNow(); });
 }
-// "Loading…" over a screen tab until the first picture arrives; one automatic retry after 6 s.
+// "Loading…" over a screen tab until the first picture arrives; it keeps retrying on its own.
 function scrWatch(key) {
-  let ld = $("#scrload"); if (!ld) { ld = document.createElement("div"); ld.id = "scrload"; ld.className = "cb-scrload"; $("#stagewrap").appendChild(ld); }
+  let ld = $("#scrload"); if (!ld) { ld = document.createElement("div"); ld.id = "scrload"; ld.className = "cb-scrload"; $("#stagewrap").appendChild(ld);
+    ld.onclick = (e) => { if (e.target.closest("[data-scrjoin]") && !AV.on) $("#avstart").click(); }; }
   clearInterval(scrWatch.t);
-  if (scrWatch.key !== key) { scrWatch.key = key; scrWatch.at = Date.now(); scrWatch.retried = false; }
+  if (scrWatch.key !== key) { scrWatch.key = key; scrWatch.at = Date.now(); scrWatch.next = Date.now() + 1500; scrWatch.pulls = 0; }
   const v = $("#screenvid");
   const tick = () => {
     const c = curTab();
     if (c.k !== "screen" || c.key !== key) { ld.hidden = true; clearInterval(scrWatch.t); scrWatch.key = null; return; }
     if (v.srcObject && v.videoWidth > 0 && v.readyState >= 2) { ld.hidden = true; clearInterval(scrWatch.t); return; }
     const wait = Date.now() - scrWatch.at;
-    const html = !AV.on && key !== AV.key ? "<div>Press <b>Join</b> (video/audio) to see the shared screen.</div>"
+    const html = !AV.on && key !== AV.key ? '<div>The teacher is sharing a screen.<br><button class="btn" type="button" data-scrjoin style="margin-top:12px">▶ See the shared screen</button></div>'
       : `<div><i></i>${wait > 12000 ? "Still connecting to the shared screen…<br><small>If it stays like this, ask them to stop sharing and share again.</small>" : "Loading the shared screen…"}</div>`;
     if (ld.dataset.h !== html) { ld.dataset.h = html; ld.innerHTML = html; }
     ld.hidden = false;
-    if (wait > 6000 && !scrWatch.retried && key !== AV.key && AV.on) { scrWatch.retried = true; screenRepull(key); }
+    // Not connected to the screen yet: ask again every 1.5 s. Connected but no picture after 5 s: fetch it afresh (up to 4 times).
+    const p = AV.peers.get(key), now = Date.now();
+    if (AV.on && p && now > scrWatch.next) {
+      if (!p.screen) { scrWatch.next = now + 1500; avSync(); }
+      else if (now - (p.screenAt || 0) > 5000 && scrWatch.pulls < 4) { scrWatch.pulls++; scrWatch.next = now + 5000; screenRepull(key); }
+    }
   };
   tick(); scrWatch.t = setInterval(tick, 400);
 }
@@ -1413,6 +1447,7 @@ function screenTab(key, title, on) {
   if (!B.me || !B.me.teacher) return;
   const has = tabList().find((t) => t.k === "screen" && t.key === key);
   if (on && !has && !pendingScr.has(key)) { pendingScr.add(key); setTimeout(() => pendingScr.delete(key), 4000); tabsAdd({ k: "screen", title: title.slice(0, 40), pg: 0, n: 0, key }); }
+  if (!on) pendingScr.delete(key); // sharing again straight away must open the tab again
   if (!on && has) { const L = tabList().filter((t) => t !== has); sendTabs(L.length ? L : [{ id: "b1", k: "board", title: "Board-1", pg: 0, n: 0 }], TB.tab === has.id ? (L[0] || { id: "b1" }).id : TB.tab, TB.tp); }
 }
 $("#avscreen").onclick = () => AV.screen ? shareStop() : shareStart();
