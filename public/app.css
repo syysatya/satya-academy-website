@@ -461,6 +461,18 @@ td .chip{white-space:nowrap}
 .navmore .popmenu [aria-current=page],.navmore .popmenu [aria-selected=true]{background:var(--chip);color:var(--chip-ink)}
 .adm-bar .navmore>summary{padding:.45rem .8rem;border-radius:10px;font-weight:600;font-size:.92rem;color:var(--muted)}
 
+/* Number tiles (teacher earnings, admin reports) */
+.sp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:.8rem 0}
+.sp-tiles div{border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem;background:var(--surface)}.sp-tiles b{display:block;font-size:1.4rem}.sp-tiles span{font-size:.8rem;color:var(--muted)}
+/* Card title on the left, its buttons on the right */
+.cardhead{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.6rem}
+.cardhead h2{flex:1 1 auto;margin:0}.cardhead select{width:auto}
+/* One line of mixed-width fields (quote lines, calendar tools) */
+.fieldline{display:flex;flex-wrap:wrap;gap:.2rem 1rem;align-items:flex-end}
+.fieldline>div{flex:1 1 190px}.fieldline>.fit{flex:0 0 auto}
+.fieldline .check{display:flex;align-items:center;margin:0 0 .75rem;white-space:nowrap}
+@media print{.noprint-bar,.adm-bar,[data-csv]{display:none!important}}
+
 /* "New" dot beside a recently added feature (see newDot in app.js) */
 .new-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .2); margin-left: .4rem; vertical-align: middle; }
 html{scrollbar-gutter:stable} /* the page does not shift sideways when a tab is shorter or longer than the window */

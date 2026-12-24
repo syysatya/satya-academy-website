@@ -131,7 +131,10 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
       JOIN calendar_students st ON st.calendar_id = cs.calendar_id WHERE cs.ignored = 0`).all<{ id: string }>();
     const now = Date.now();
     // Calendars whose busy times block students' new class times (script version 2 and later reads these).
-    const { results: avail } = await db.prepare("SELECT calendar_id AS id FROM calendar_sources WHERE availability = 1").all<{ id: string }>();
+    // The admin's own calendars that are linked to a student always count. Other teachers' classes already block their own times.
+    const { results: avail } = await db.prepare(`SELECT cs.calendar_id AS id FROM calendar_sources cs WHERE cs.availability = 1 OR (cs.ignored = 0
+      AND (cs.teacher_id IS NULL OR cs.teacher_id IN (SELECT id FROM teachers WHERE user_id IS NOT NULL))
+      AND EXISTS (SELECT 1 FROM calendar_students st WHERE st.calendar_id = cs.calendar_id))`).all<{ id: string }>();
     // Only calendars this Google account can still open (a deleted or unshared calendar made the whole sync stop with "Not Found").
     const seen = new Set((list as Row[]).map((c) => text(c.id, 300)));
     const ok = (id: string) => !seen.size || seen.has(id);
