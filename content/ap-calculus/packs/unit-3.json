@@ -1,0 +1,1405 @@
+{
+ "name": "Unit 3: Differentiation: Composite, Implicit, and Inverse Functions",
+ "topics": [
+  {
+   "lesson": "3.1 The Chain Rule",
+   "objectives": "Differentiate composite functions.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[e^{5x}\\right] =$",
+     "choices": [
+      "$5e^{5x}$",
+      "$5e^{x}$",
+      "$e^{5x}$",
+      "$5xe^{5x-1}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Outside gives $e^{5x}$, inside gives $5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $f(x) = \\sqrt{x^2 + 9}$, then $f'(4) =$",
+     "choices": [
+      "$\\dfrac{8}{5}$",
+      "$\\dfrac{1}{10}$",
+      "$\\dfrac{2}{5}$",
+      "$\\dfrac{4}{5}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(x) = \\dfrac{x}{\\sqrt{x^2 + 9}}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[\\ln(\\cos x)\\right] =$",
+     "choices": [
+      "$\\tan x$",
+      "$-\\cot x$",
+      "$-\\tan x$",
+      "$\\dfrac{1}{\\cos x}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{-\\sin x}{\\cos x}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$g(2) = 3$, $g'(2) = -4$, $f'(2) = 7$, $f'(3) = 5$. If $h(x) = f(g(x))$, then $h'(2) =$",
+     "choices": [
+      "$15$",
+      "$-20$",
+      "$-28$",
+      "$5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(g(2))\\,g'(2) = f'(3)(-4) = 5(-4)$. The common mistake is using $f'(2)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "If $f(x) = \\cos^2(3x)$, then $f'\\!\\left(\\dfrac{\\pi}{12}\\right) =$",
+     "choices": [
+      "$-3$",
+      "$-1$",
+      "$-6$",
+      "$3$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'(x) = 2\\cos(3x)(-\\sin(3x))(3) = -3\\sin(6x)$, and $\\sin\\frac{\\pi}{2} = 1$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[(3x + 1)^5\\right] =$",
+     "choices": [
+      "$15(3x + 1)^4$",
+      "$5(3)^4$",
+      "$5(3x + 1)^4$",
+      "$15x(3x + 1)^4$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Outside: $5(3x + 1)^4$. Inside: the derivative of $3x + 1$ is $3$. Multiply: $15(3x + 1)^4$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "If $f(x) = \\sin(4x)$, then $f'(0) =$",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$-4$",
+      "$4$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(x) = 4\\cos(4x)$, and $\\cos 0 = 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graphs of $f$ and $g$ are made of line segments.\n\n![Graph of f and g](/course-img/ap-calc/u3-chain.svg)\n\nIf $h(x) = f(g(x))$, what is $h'(6)$?",
+     "choices": [
+      "$\\dfrac{1}{2}$",
+      "$-1$",
+      "$-\\dfrac{1}{2}$",
+      "$2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$g(6) = 3$ and $g'(6) = -1$. At $x = 3$ the slope of $f$ is $\\dfrac{4 - 2}{6 - 2} = \\dfrac{1}{2}$. So $h'(6) = f'(3)\\,g'(6) = -\\dfrac{1}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[\\tan^2 x\\right] =$",
+     "choices": [
+      "$2\\sec^2 x$",
+      "$2\\tan x\\sec^2 x$",
+      "$2\\tan x$",
+      "$\\sec^4 x$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\tan^2 x$ means $(\\tan x)^2$. The outside is a square, and the inside is $\\tan x$, with derivative $\\sec^2 x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes $\\dfrac{d}{dx}\\left[e^{x^2}\\right] = x^2e^{x^2 - 1} \\cdot 2x$. What is wrong?",
+     "choices": [
+      "The student used the power rule on an exponential function; the answer is $2xe^{x^2}$",
+      "The student should multiply by $x^2$, not by $2x$; the answer is $x^2e^{x^2}$",
+      "Nothing is wrong",
+      "The student should not multiply by $2x$; the answer is $e^{x^2}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The power rule is for a variable raised to a fixed number. Here the variable is in the exponent, so the outside derivative is $e^{x^2}$ again."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Selected values of differentiable functions $f$ and $g$ are given.\n\n| $x$ | $1$ | $2$ | $3$ |\n|---|---|---|---|\n| $f(x)$ | $3$ | $1$ | $2$ |\n| $f'(x)$ | $-2$ | $5$ | $4$ |\n| $g(x)$ | $2$ | $3$ | $1$ |\n| $g'(x)$ | $6$ | $-1$ | $7$ |\n\nIf $h(x) = g(f(x))$, what is $h'(1)$?",
+     "choices": [
+      "$30$",
+      "$7$",
+      "$-12$",
+      "$-14$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$h'(1) = g'(f(1)) \\cdot f'(1) = g'(3) \\cdot (-2) = 7(-2) = -14$. $30$ is the derivative of $f(g(x))$, which is a different function."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The temperature in a greenhouse is $T(t) = 68 + 10\\sin\\left(\\dfrac{\\pi t}{12}\\right)$ degrees Fahrenheit, where $t$ is in hours. How fast is the temperature changing at $t = 5$, in degrees per hour?",
+     "choices": [
+      "$2.588$",
+      "$77.659$",
+      "$0.678$",
+      "$0.259$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$T'(t) = 10 \\cdot \\dfrac{\\pi}{12}\\cos\\left(\\dfrac{\\pi t}{12}\\right)$, so $T'(5) \\approx 0.678$. $2.588$ comes from forgetting the inside derivative $\\dfrac{\\pi}{12}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Let $f(x) = \\sin(x^2)$. For which $x$ in $0 < x < 1$ does the graph of $f$ have a tangent line with slope $1$?",
+     "choices": [
+      "$0.707$",
+      "$0.519$",
+      "$0.841$",
+      "$0.500$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Solve $f'(x) = 2x\\cos(x^2) = 1$ with a calculator: $x \\approx 0.519$. The answer is not $0.500$, because $\\cos(x^2)$ is not exactly $1$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f$ is differentiable, $h(x) = f(x^2)$ and $h'(3) = 12$. Which value must be known, and what is it?",
+     "choices": [
+      "$f'(9) = 2$",
+      "$f'(9) = 12$",
+      "$f'(3) = 2$",
+      "$f'(3) = 4$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$h'(x) = f'(x^2) \\cdot 2x$. At $x = 3$: $12 = f'(9) \\cdot 6$, so $f'(9) = 2$. The outside derivative is taken at $x^2 = 9$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "If $f(x) = \\sin^3(2x)$, then $f'\\!\\left(\\dfrac{\\pi}{12}\\right) =$",
+     "choices": [
+      "$\\dfrac{3\\sqrt{3}}{8}$",
+      "$\\dfrac{3}{4}$",
+      "$\\dfrac{3}{2}$",
+      "$\\dfrac{3\\sqrt{3}}{4}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "There are three layers: $f'(x) = 3\\sin^2(2x) \\cdot \\cos(2x) \\cdot 2$. At $\\frac{\\pi}{12}$: $6 \\cdot \\frac{1}{4} \\cdot \\frac{\\sqrt{3}}{2} = \\frac{3\\sqrt{3}}{4}$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "The chain rule with a table",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Functions $f$ and $g$ are differentiable. Some of their values are shown.\n\n| $x$ | $f(x)$ | $f'(x)$ | $g(x)$ | $g'(x)$ |\n|---|---|---|---|---|\n| $1$ | $4$ | $-3$ | $2$ | $5$ |\n| $2$ | $9$ | $-2$ | $1$ | $3$ |\n\n**Part A** Let $h(x) = f(g(x))$. Find $h'(1)$. Show your work.\n\n**Part B** Let $k(x) = \\sqrt{f(x)}$. Find $k'(2)$.\n\n**Part C** Write an equation of the line tangent to the graph of $h$ at $x = 1$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Shows the chain rule, f'(g(1)) times g'(1)"
+      },
+      {
+       "points": 1,
+       "criterion": "A: -10"
+      },
+      {
+       "points": 1,
+       "criterion": "B: -1/3"
+      },
+      {
+       "points": 1,
+       "criterion": "C: A correct tangent line, for example y = 9 - 10(x - 1)"
+      }
+     ],
+     "solution": "**A** $h'(1) = f'(g(1)) \\cdot g'(1) = f'(2) \\cdot 5 = (-2)(5) = -10$.\n\n**B** $k'(x) = \\dfrac{f'(x)}{2\\sqrt{f(x)}}$, so $k'(2) = \\dfrac{-2}{2\\sqrt{9}} = -\\dfrac{1}{3}$.\n\n**C** $h(1) = f(g(1)) = f(2) = 9$, so $y = 9 - 10(x - 1)$."
+    }
+   ],
+   "focus": ":::key Chain rule\n$$\\dfrac{d}{dx}\\,f(g(x)) = f'(g(x)) \\cdot g'(x)$$\nDerivative of the **outside** (keep the inside), times derivative of the **inside**.\n:::\n| Function | Derivative |\n|---|---|\n| $u^n$ | $nu^{n-1}\\,u'$ |\n| $e^u$ | $e^u\\,u'$ |\n| $\\ln u$ | $\\dfrac{u'}{u}$ |\n| $\\sin u$ | $\\cos u \\cdot u'$ |\n\n:::example Two layers\nFind $\\dfrac{d}{dx}(3x^2 - 1)^5$.\n:::solution\n$5(3x^2 - 1)^4 \\cdot 6x = 30x(3x^2 - 1)^4$.\n:::\n:::\n\n:::example Three layers\nFind $\\dfrac{d}{dx}\\sin^3(4x)$.\n:::solution\nWrite $[\\sin(4x)]^3$. Power, then sine, then $4x$:\n$$3\\sin^2(4x) \\cdot \\cos(4x) \\cdot 4 = 12\\sin^2(4x)\\cos(4x)$$\n:::\n:::\n\n:::warning\nDo not change the inside while you differentiate the outside. $\\dfrac{d}{dx}\\sin(x^2)$ is $2x\\cos(x^2)$, not $\\cos(2x)$.\n:::"
+  },
+  {
+   "lesson": "3.2 Implicit Differentiation",
+   "objectives": "Find dy/dx when y is not isolated.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "If $x^2 + y^2 = 25$, what is $\\dfrac{dy}{dx}$ at $(3, 4)$?",
+     "choices": [
+      "$\\dfrac{3}{4}$",
+      "$-\\dfrac{3}{4}$",
+      "$-\\dfrac{4}{3}$",
+      "$\\dfrac{4}{3}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$2x + 2y\\,y' = 0$, so $y' = -\\dfrac{x}{y}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $x^3 + y^3 = 6xy$, then $\\dfrac{dy}{dx} =$",
+     "choices": [
+      "$\\dfrac{2y - x^2}{y^2 - 2x}$",
+      "$\\dfrac{2y - x^2}{y^2 + 2x}$",
+      "$\\dfrac{-x^2}{y^2}$",
+      "$\\dfrac{x^2 - 2y}{y^2 - 2x}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$3x^2 + 3y^2y' = 6y + 6xy'$. Collect: $y'(3y^2 - 6x) = 6y - 3x^2$, then divide by $3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the slope of the curve $\\sin y = x$ at $\\left(\\dfrac{1}{2}, \\dfrac{\\pi}{6}\\right)$?",
+     "choices": [
+      "$2$",
+      "$\\dfrac{1}{2}$",
+      "$\\dfrac{\\sqrt{3}}{2}$",
+      "$\\dfrac{2\\sqrt{3}}{3}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\cos y \\cdot y' = 1$, so $y' = \\sec\\frac{\\pi}{6} = \\dfrac{2}{\\sqrt{3}}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $y + \\ln y = x^2$, what is $\\dfrac{dy}{dx}$ at the point $(1, 1)$?",
+     "choices": [
+      "$\\dfrac{2}{3}$",
+      "$2$",
+      "$1$",
+      "$\\dfrac{1}{2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$y'\\left(1 + \\dfrac{1}{y}\\right) = 2x$. At $(1, 1)$: $2y' = 2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $x^2 - xy + y^2 = 12$, at which points is the tangent line horizontal?",
+     "choices": [
+      "$(4, 2)$ and $(-4, -2)$",
+      "$(2, 4)$ and $(-2, -4)$",
+      "$(2, -4)$ and $(-2, 4)$",
+      "$(2, 4)$ only"
+     ],
+     "correctIndex": 1,
+     "explanation": "$y' = \\dfrac{y - 2x}{2y - x}$, so $y = 2x$. Then $x^2 - 2x^2 + 4x^2 = 12$ gives $x = \\pm 2$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "If $y$ is a function of $x$, then $\\dfrac{d}{dx}\\left[y^4\\right] =$",
+     "choices": [
+      "$4y^3$",
+      "$4y^3\\dfrac{dy}{dx}$",
+      "$4x^3$",
+      "$4\\left(\\dfrac{dy}{dx}\\right)^3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$y$ is an inside function, so the chain rule gives an extra factor $\\dfrac{dy}{dx}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "If $y^3 = x$, then $\\dfrac{dy}{dx} =$",
+     "choices": [
+      "$\\dfrac{1}{3y^2}$",
+      "$\\dfrac{1}{3x^2}$",
+      "$\\dfrac{x}{3y^2}$",
+      "$3y^2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Take the derivative of both sides: $3y^2\\dfrac{dy}{dx} = 1$. Then divide."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $x^2 + 4y^2 = 20$ is shown.\n\n![Graph of x^2 + 4y^2 = 20](/course-img/ap-calc/u3-ellipse.svg)\n\nWhat is the slope of the line tangent to the curve at $P(2, 2)$?",
+     "choices": [
+      "$\\dfrac{1}{4}$",
+      "$-4$",
+      "$-1$",
+      "$-\\dfrac{1}{4}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$2x + 8y\\dfrac{dy}{dx} = 0$, so $\\dfrac{dy}{dx} = -\\dfrac{x}{4y} = -\\dfrac{2}{8}$. On the graph the curve falls slowly at $P$, which agrees."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $y$ is a function of $x$, then $\\dfrac{d}{dx}\\left[xy^2\\right] =$",
+     "choices": [
+      "$y^2 + 2xy$",
+      "$2y\\dfrac{dy}{dx}$",
+      "$y^2 + 2xy\\dfrac{dy}{dx}$",
+      "$2xy\\dfrac{dy}{dx}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$xy^2$ is a product, so use the product rule. The derivative of $y^2$ is $2y\\dfrac{dy}{dx}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "To find $\\dfrac{dy}{dx}$ for $x^2 + xy = 6$, a student writes $2x + \\dfrac{dy}{dx} = 0$. What is the correct result?",
+     "choices": [
+      "$\\dfrac{dy}{dx} = -2x$, so the student is correct",
+      "$\\dfrac{dy}{dx} = -\\dfrac{2x + y}{x}$, because $xy$ needs the product rule",
+      "$\\dfrac{dy}{dx} = -\\dfrac{2x}{y}$, because $xy$ gives $y\\dfrac{dy}{dx}$",
+      "$\\dfrac{dy}{dx} = 6 - 2x$, because the right side stays $6$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{d}{dx}[xy] = y + x\\dfrac{dy}{dx}$. So $2x + y + x\\dfrac{dy}{dx} = 0$. Now solve for $\\dfrac{dy}{dx}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $e^y = x + y$, then $\\dfrac{dy}{dx} =$",
+     "choices": [
+      "$\\dfrac{1}{e^y - 1}$",
+      "$\\dfrac{2}{e^y}$",
+      "$\\dfrac{1}{e^y}$",
+      "$\\dfrac{1}{e^y + 1}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$e^y\\dfrac{dy}{dx} = 1 + \\dfrac{dy}{dx}$. Collect the $\\dfrac{dy}{dx}$ terms: $\\dfrac{dy}{dx}(e^y - 1) = 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The point $(2, k)$ is on the curve $y^3 + y = x^2$. What is the slope of the tangent line at this point?",
+     "choices": [
+      "$1.379$",
+      "$4.000$",
+      "$0.701$",
+      "$0.597$"
+     ],
+     "correctIndex": 3,
+     "explanation": "First solve $k^3 + k = 4$ with a calculator: $k \\approx 1.379$. Then $\\dfrac{dy}{dx} = \\dfrac{2x}{3y^2 + 1} \\approx \\dfrac{4}{6.703} \\approx 0.597$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "On the curve $xy + \\ln y = 2$, what is $\\dfrac{dy}{dx}$ at the point where $x = 1$?",
+     "choices": [
+      "$1.557$",
+      "$-2.425$",
+      "$-0.948$",
+      "$-0.642$"
+     ],
+     "correctIndex": 2,
+     "explanation": "At $x = 1$, solve $y + \\ln y = 2$: $y \\approx 1.557$. Then $y + x\\dfrac{dy}{dx} + \\dfrac{1}{y}\\dfrac{dy}{dx} = 0$, so $\\dfrac{dy}{dx} = \\dfrac{-y}{x + \\frac{1}{y}} \\approx -0.948$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The graph of $y^2 = x^3 - 3x + 3$ is shown.\n\n![Graph of y^2 = x^3 - 3x + 3](/course-img/ap-calc/u3-cubic.svg)\n\nAt how many points is the line tangent to the curve horizontal?",
+     "choices": [
+      "$1$",
+      "$4$",
+      "$2$",
+      "$0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{dy}{dx} = \\dfrac{3x^2 - 3}{2y}$ is $0$ when $x = \\pm 1$. For $x = 1$, $y = \\pm 1$. For $x = -1$, $y = \\pm\\sqrt{5}$. That makes $4$ points."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "At which points does the curve $x^2 + xy + y^2 = 3$ have a **vertical** tangent line?",
+     "choices": [
+      "$(2, -1)$ and $(-2, 1)$",
+      "$(2, -1)$ only",
+      "$(1, 1)$ and $(-1, -1)$",
+      "$(1, -2)$ and $(-1, 2)$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{dy}{dx} = -\\dfrac{2x + y}{x + 2y}$. The bottom is $0$ when $x = -2y$. Then $4y^2 - 2y^2 + y^2 = 3$, so $y = \\pm 1$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Tangent lines to an implicit curve",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Consider the curve $x^2y + y^2 = 12$.\n\n**Part A** Show that $\\dfrac{dy}{dx} = \\dfrac{-2xy}{x^2 + 2y}$.\n\n**Part B** Write an equation of the line tangent to the curve at the point $(2, 2)$.\n\n**Part C** Find the coordinates of the point with $y > 0$ where the line tangent to the curve is horizontal.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Differentiates both sides correctly, using the product rule for x^2 y and the chain rule for y^2"
+      },
+      {
+       "points": 1,
+       "criterion": "A: Collects the dy/dx terms and reaches the given answer"
+      },
+      {
+       "points": 1,
+       "criterion": "B: A correct tangent line, for example y = 2 - (x - 2)"
+      },
+      {
+       "points": 1,
+       "criterion": "C: The point (0, 2 sqrt(3)), with x = 0 from the top of dy/dx"
+      }
+     ],
+     "solution": "**A** $2xy + x^2\\dfrac{dy}{dx} + 2y\\dfrac{dy}{dx} = 0$. So $\\dfrac{dy}{dx}(x^2 + 2y) = -2xy$, and $\\dfrac{dy}{dx} = \\dfrac{-2xy}{x^2 + 2y}$.\n\n**B** At $(2, 2)$ the slope is $\\dfrac{-8}{8} = -1$, so $y = 2 - (x - 2) = 4 - x$.\n\n**C** The top is $0$ when $x = 0$ or $y = 0$, and here $y > 0$, so $x = 0$. Then $y^2 = 12$ and $y = 2\\sqrt{3}$. The bottom is $4\\sqrt{3} \\ne 0$. The point is $(0, 2\\sqrt{3})$."
+    }
+   ],
+   "focus": "**Idea:** $y$ is a function of $x$. Each time you differentiate a $y$, multiply by $\\dfrac{dy}{dx}$.\n\n:::key Steps\n1. Differentiate both sides with respect to $x$.\n2. Move every $\\dfrac{dy}{dx}$ term to one side.\n3. Factor out $\\dfrac{dy}{dx}$ and divide.\n:::\n\n:::example Product hiding inside\nFind $\\dfrac{dy}{dx}$ for $x^2 + xy + y^2 = 7$.\n:::solution\n$$2x + \\left(y + x\\dfrac{dy}{dx}\\right) + 2y\\dfrac{dy}{dx} = 0 \\;\\Rightarrow\\; \\dfrac{dy}{dx} = -\\dfrac{2x + y}{x + 2y}$$\nAt $(1, 2)$ the slope is $-\\dfrac{4}{5}$.\n:::\n:::\n\n:::key Horizontal and vertical tangents\nWhen $\\dfrac{dy}{dx} = \\dfrac{\\text{top}}{\\text{bottom}}$: **horizontal** where top $= 0$ and bottom $\\ne 0$; **vertical** where bottom $= 0$ and top $\\ne 0$. The point must also be **on the curve**.\n:::\n\n:::warning\n$\\dfrac{d}{dx}(xy)$ needs the product rule. Forgetting it is the most common error on these questions.\n:::"
+  },
+  {
+   "lesson": "3.3 Differentiating Inverse Functions",
+   "objectives": "Find the derivative of an inverse function at a point.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f(3) = 8$ and $f'(3) = 5$. If $g = f^{-1}$, then $g'(8) =$",
+     "choices": [
+      "$-\\dfrac{1}{5}$",
+      "$\\dfrac{1}{8}$",
+      "$\\dfrac{1}{5}$",
+      "$5$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$g(8) = 3$, so $g'(8) = \\dfrac{1}{f'(3)}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Values of a differentiable, increasing function $f$ are shown.\n| $x$ | $1$ | $2$ | $3$ |\n|---|---|---|---|\n| $f(x)$ | $2$ | $3$ | $7$ |\n| $f'(x)$ | $4$ | $6$ | $9$ |\n\nWhat is $(f^{-1})'(3)$?",
+     "choices": [
+      "$\\dfrac{1}{9}$",
+      "$\\dfrac{1}{6}$",
+      "$6$",
+      "$\\dfrac{1}{4}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f(2) = 3$, so use $f'(2) = 6$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = x^5 + x$ and $g = f^{-1}$. What is $g'(2)$?",
+     "choices": [
+      "$\\dfrac{1}{6}$",
+      "$\\dfrac{1}{2}$",
+      "$6$",
+      "$\\dfrac{1}{81}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f(1) = 2$ and $f'(1) = 6$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = 2x + \\sin x$ and $g = f^{-1}$. What is $g'(2\\pi)$?",
+     "choices": [
+      "$\\dfrac{1}{2}$",
+      "$\\dfrac{1}{3}$",
+      "$3$",
+      "$1$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f(\\pi) = 2\\pi$, and $f'(\\pi) = 2 + \\cos\\pi = 1$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$g$ is the inverse of $f$, $f(2) = 5$ and $f'(2) = 4$. Which is the line tangent to the graph of $g$ at $x = 5$?",
+     "choices": [
+      "$y = 2 + 4(x - 5)$",
+      "$y = 5 + 4(x - 2)$",
+      "$y = 2 + \\dfrac{1}{4}(x - 5)$",
+      "$y = 5 + \\dfrac{1}{4}(x - 2)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$g(5) = 2$ and $g'(5) = \\frac{1}{4}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph of $f$ passes through $(4, -1)$, and its slope there is $\\dfrac{2}{3}$. $f$ has an inverse. What do we know about the graph of $f^{-1}$?",
+     "choices": [
+      "At $(-1, 4)$ its slope is $\\dfrac{2}{3}$",
+      "At $(-1, 4)$ its slope is $-\\dfrac{3}{2}$",
+      "At $(-1, 4)$ its slope is $\\dfrac{3}{2}$",
+      "At $(4, -1)$ its slope is $\\dfrac{3}{2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "For an inverse, swap the coordinates and take the reciprocal of the slope. Do not change the sign."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph of $f$ and its tangent line at $x = 4$ are shown.\n\n![Graph of f](/course-img/ap-calc/u3-inverse.svg)\n\nWhat is $(f^{-1})'(2)$?",
+     "choices": [
+      "$\\dfrac{1}{4}$",
+      "$4$",
+      "$-4$",
+      "$2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The tangent line passes through $(0, 1)$ and $(4, 2)$, so $f'(4) = \\dfrac{1}{4}$. Since $f(4) = 2$, $(f^{-1})'(2) = \\dfrac{1}{f'(4)} = 4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = x^3 + 2x - 1$ and $g = f^{-1}$. What is $g'(2)$?",
+     "choices": [
+      "$\\dfrac{1}{5}$",
+      "$\\dfrac{1}{2}$",
+      "$5$",
+      "$\\dfrac{1}{14}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f(1) = 2$, so $g(2) = 1$. $f'(x) = 3x^2 + 2$ and $f'(1) = 5$. $\\dfrac{1}{14}$ comes from using $f'(2)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = e^{2x} + x$ and $g = f^{-1}$. What is $g'(1)$?",
+     "choices": [
+      "$\\dfrac{1}{2}$",
+      "$\\dfrac{1}{2e^2 + 1}$",
+      "$3$",
+      "$\\dfrac{1}{3}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f(0) = 1$, so $g(1) = 0$. $f'(x) = 2e^{2x} + 1$ and $f'(0) = 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f$ is differentiable and strictly decreasing. Some of its values are shown.\n\n| $x$ | $0$ | $2$ | $5$ |\n|---|---|---|---|\n| $f(x)$ | $9$ | $5$ | $2$ |\n| $f'(x)$ | $-3$ | $-\\frac{1}{2}$ | $-4$ |\n\nWhat is $(f^{-1})'(5)$?",
+     "choices": [
+      "$-\\dfrac{1}{2}$",
+      "$-\\dfrac{1}{4}$",
+      "$-2$",
+      "$2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f(2) = 5$, so $(f^{-1})'(5) = \\dfrac{1}{f'(2)} = \\dfrac{1}{-1/2} = -2$. $-\\dfrac{1}{4}$ comes from using $f'(5)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f$ is increasing, $f(3) = 7$ and $f(1) = 3$. A student writes $(f^{-1})'(3) = \\dfrac{1}{f'(3)}$. What should the student write?",
+     "choices": [
+      "$-\\dfrac{f'(3)}{(f(3))^2}$",
+      "$\\dfrac{1}{f'(1)}$",
+      "$\\dfrac{1}{f'(7)}$",
+      "$\\dfrac{1}{f(1)}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The formula is $\\dfrac{1}{f'(f^{-1}(3))}$. We need the $x$ with $f(x) = 3$, and that is $x = 1$. The last choice is the derivative of $\\dfrac{1}{f(x)}$, which is not the inverse function."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$f(x) = x^3 + x$ and $g = f^{-1}$. What is $g'(5)$?",
+     "choices": [
+      "$0.127$",
+      "$7.895$",
+      "$0.013$",
+      "$1.516$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Solve $x^3 + x = 5$ with a calculator: $x \\approx 1.516$. Then $g'(5) = \\dfrac{1}{3(1.516)^2 + 1} \\approx 0.127$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$f(x) = x + \\ln x$ and $g = f^{-1}$. The line tangent to the graph of $g$ at $x = 3$ crosses the $y$-axis at which value of $y$?",
+     "choices": [
+      "$2.208$",
+      "$0.688$",
+      "$-0.042$",
+      "$0.143$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Solve $x + \\ln x = 3$: $g(3) \\approx 2.2079$. Then $g'(3) = \\dfrac{1}{1 + \\frac{1}{2.2079}} \\approx 0.6883$. At $x = 0$: $y \\approx 2.2079 - 3(0.6883) \\approx 0.143$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(4) = 6$, $f'(4) = \\dfrac{1}{2}$ and $g = f^{-1}$. If $h(x) = \\left(g(x)\\right)^2$, then $h'(6) =$",
+     "choices": [
+      "$8$",
+      "$4$",
+      "$16$",
+      "$24$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$h'(6) = 2g(6) \\cdot g'(6)$. Here $g(6) = 4$ and $g'(6) = \\dfrac{1}{1/2} = 2$, so $h'(6) = 2(4)(2) = 16$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(x) = x^3 + kx + 1$, where $k > 0$, and $g = f^{-1}$. If $g'(1) = \\dfrac{1}{4}$, what is $k$?",
+     "choices": [
+      "$\\dfrac{1}{4}$",
+      "$4$",
+      "$3$",
+      "$1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f(0) = 1$, so $g(1) = 0$. Then $g'(1) = \\dfrac{1}{f'(0)} = \\dfrac{1}{k}$, so $k = 4$. $k = 1$ comes from using $f'(1) = 3 + k$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "The derivative of an inverse function",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = x^3 + 3x - 2$, and let $g$ be the inverse function of $f$.\n\n**Part A** Use $f'(x)$ to explain why $f$ has an inverse function.\n\n**Part B** Find $g(2)$ and $g'(2)$.\n\n**Part C** Write an equation of the line tangent to the graph of $g$ at $x = 2$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: f'(x) = 3x^2 + 3 is always positive, so f is always increasing (one-to-one)"
+      },
+      {
+       "points": 1,
+       "criterion": "B: g(2) = 1"
+      },
+      {
+       "points": 1,
+       "criterion": "B: g'(2) = 1/6"
+      },
+      {
+       "points": 1,
+       "criterion": "C: A correct tangent line, for example y = 1 + (x - 2)/6"
+      }
+     ],
+     "solution": "**A** $f'(x) = 3x^2 + 3 > 0$ for every $x$. So $f$ is always increasing, no two $x$-values give the same $y$-value, and $f$ has an inverse.\n\n**B** $f(1) = 1 + 3 - 2 = 2$, so $g(2) = 1$. Then $g'(2) = \\dfrac{1}{f'(1)} = \\dfrac{1}{6}$.\n\n**C** The point is $(2, 1)$ and the slope is $\\dfrac{1}{6}$: $y = 1 + \\dfrac{1}{6}(x - 2)$."
+    }
+   ],
+   "focus": ":::key Inverse derivative\nIf $g = f^{-1}$, then\n$$g'(a) = \\dfrac{1}{f'(g(a))}$$\n:::\n**In words:** if $f(b) = a$, then the slope of $f^{-1}$ at $a$ is the reciprocal of the slope of $f$ at $b$.\n\n:::example Find the matching point first\n$f(x) = x^3 + 2x + 1$ and $g = f^{-1}$. Find $g'(4)$.\n:::solution\n1. Solve $f(b) = 4$: $b^3 + 2b + 1 = 4$ gives $b = 1$.\n2. $f'(x) = 3x^2 + 2$, so $f'(1) = 5$.\n3. $g'(4) = \\dfrac{1}{5}$.\n:::\n:::\n\n:::warning\nDo not use $\\dfrac{1}{f'(4)}$. The $4$ is an **output** of $f$. Find the input that produces it.\n:::"
+  },
+  {
+   "lesson": "3.4 Differentiating Inverse Trigonometric Functions",
+   "objectives": "Differentiate arcsin, arctan and arcsec.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[\\arctan x\\right]$ at $x = 2$ is",
+     "choices": [
+      "$\\dfrac{1}{3}$",
+      "$\\dfrac{1}{\\sqrt{5}}$",
+      "$\\dfrac{2}{5}$",
+      "$\\dfrac{1}{5}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{1}{1 + 4}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[\\arcsin(x^2)\\right] =$",
+     "choices": [
+      "$\\dfrac{2x}{1 + x^4}$",
+      "$\\dfrac{2x}{\\sqrt{1 - x^2}}$",
+      "$\\dfrac{2x}{\\sqrt{1 - x^4}}$",
+      "$\\dfrac{1}{\\sqrt{1 - x^4}}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$u = x^2$, $u^2 = x^4$, $u' = 2x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $f(x) = \\arctan(e^x)$, then $f'(0) =$",
+     "choices": [
+      "$\\dfrac{1}{1 + e}$",
+      "$\\dfrac{1}{2}$",
+      "$\\dfrac{\\pi}{4}$",
+      "$1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{e^x}{1 + e^{2x}}$ at $0$ is $\\dfrac{1}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $f(x) = x\\arccos x$, then $f'(0) =$",
+     "choices": [
+      "$\\dfrac{\\pi}{2}$",
+      "$1$",
+      "$-1$",
+      "$0$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'(x) = \\arccos x - \\dfrac{x}{\\sqrt{1 - x^2}}$, and $\\arccos 0 = \\frac{\\pi}{2}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The line tangent to $y = \\arctan(2x)$ at $x = \\dfrac{1}{2}$ has $y$-intercept",
+     "choices": [
+      "$\\dfrac{\\pi}{4} - 1$",
+      "$\\dfrac{\\pi}{4} + \\dfrac{1}{2}$",
+      "$\\dfrac{\\pi}{4}$",
+      "$\\dfrac{\\pi}{4} - \\dfrac{1}{2}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Slope $\\dfrac{2}{1 + 1} = 1$ through $\\left(\\frac{1}{2}, \\frac{\\pi}{4}\\right)$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "If $f(x) = \\arcsin x$, then $f'\\!\\left(\\dfrac{1}{2}\\right) =$",
+     "choices": [
+      "$\\dfrac{4}{3}$",
+      "$\\dfrac{\\sqrt{3}}{2}$",
+      "$\\dfrac{4}{5}$",
+      "$\\dfrac{2\\sqrt{3}}{3}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{1}{\\sqrt{1 - \\frac{1}{4}}} = \\dfrac{2}{\\sqrt{3}} = \\dfrac{2\\sqrt{3}}{3}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[\\arctan(3x)\\right] =$",
+     "choices": [
+      "$\\dfrac{3}{\\sqrt{1 - 9x^2}}$",
+      "$\\dfrac{1}{1 + 9x^2}$",
+      "$\\dfrac{3}{1 + 9x^2}$",
+      "$\\dfrac{3}{1 + 3x^2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$u = 3x$, so $u^2 = 9x^2$ and $u' = 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $y = \\arctan x$ is shown. The tangent lines at $P$ and $Q$ both have slope $\\dfrac{1}{2}$.\n\n![Graph of y = arctan x](/course-img/ap-calc/u3-atan.svg)\n\nWhat are the $x$-coordinates of $P$ and $Q$?",
+     "choices": [
+      "$\\dfrac{\\pi}{4}$ and $-\\dfrac{\\pi}{4}$",
+      "$1$ and $-1$",
+      "$\\dfrac{1}{2}$ and $-\\dfrac{1}{2}$",
+      "$2$ and $-2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{1}{1 + x^2} = \\dfrac{1}{2}$ gives $x^2 = 1$, so $x = \\pm 1$. $\\pm\\dfrac{\\pi}{4}$ are the $y$-coordinates."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $-1 < x < 1$, $\\dfrac{d}{dx}\\left[\\arcsin x + \\arccos x\\right] =$",
+     "choices": [
+      "$0$",
+      "$\\dfrac{\\pi}{2}$",
+      "$1$",
+      "$\\dfrac{2}{\\sqrt{1 - x^2}}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The two derivatives are $\\dfrac{1}{\\sqrt{1 - x^2}}$ and $-\\dfrac{1}{\\sqrt{1 - x^2}}$. In fact the sum is always $\\dfrac{\\pi}{2}$, a constant."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes $\\dfrac{d}{dx}\\left[\\tan^{-1}x\\right] = -\\csc^2 x$. What was the mistake?",
+     "choices": [
+      "The sign is wrong; the answer is $\\csc^2 x$",
+      "There is no mistake",
+      "The student forgot to use the chain rule on $x$",
+      "The student read $\\tan^{-1}x$ as $\\dfrac{1}{\\tan x}$, but it means $\\arctan x$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\tan^{-1}x$ is the inverse function $\\arctan x$, with derivative $\\dfrac{1}{1 + x^2}$. $\\dfrac{1}{\\tan x} = \\cot x$ has derivative $-\\csc^2 x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $f(x) = \\ln(\\arctan x)$, then $f'(1) =$",
+     "choices": [
+      "$\\dfrac{4}{\\pi}$",
+      "$\\dfrac{\\pi}{8}$",
+      "$\\dfrac{2}{\\pi}$",
+      "$\\dfrac{1}{2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = \\dfrac{1}{\\arctan x} \\cdot \\dfrac{1}{1 + x^2}$. At $x = 1$: $\\dfrac{4}{\\pi} \\cdot \\dfrac{1}{2} = \\dfrac{2}{\\pi}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "If $f(x) = x^2\\arctan x$, what is $f'(1.5)$?",
+     "choices": [
+      "$2.948$",
+      "$3.641$",
+      "$0.923$",
+      "$2.211$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(x) = 2x\\arctan x + \\dfrac{x^2}{1 + x^2}$, so $f'(1.5) \\approx 2.948 + 0.692 = 3.641$. $2.211$ is $f(1.5)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "At which $x$ do the graphs of $y = \\arctan x$ and $y = \\dfrac{1}{2}x^2$ have parallel tangent lines?",
+     "choices": [
+      "$0.682$",
+      "$1.372$",
+      "$0.500$",
+      "$1.000$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Set the slopes equal: $\\dfrac{1}{1 + x^2} = x$. A calculator gives $x \\approx 0.682$. $1.372$ is where the two graphs cross."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which is an equation of the line tangent to the graph of $y = \\arcsin\\left(\\dfrac{x}{2}\\right)$ at $x = 1$?",
+     "choices": [
+      "$y = \\dfrac{1}{2} + \\dfrac{1}{\\sqrt{3}}(x - 1)$",
+      "$y = \\dfrac{\\pi}{6} + \\dfrac{2}{\\sqrt{3}}(x - 1)$",
+      "$y = \\dfrac{\\pi}{3} + \\dfrac{1}{\\sqrt{3}}(x - 1)$",
+      "$y = \\dfrac{\\pi}{6} + \\dfrac{1}{\\sqrt{3}}(x - 1)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The point is $\\left(1, \\arcsin\\frac{1}{2}\\right) = \\left(1, \\frac{\\pi}{6}\\right)$. The slope is $\\dfrac{1}{\\sqrt{1 - \\frac{1}{4}}} \\cdot \\dfrac{1}{2} = \\dfrac{1}{\\sqrt{3}}$. Remember the factor $\\frac{1}{2}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $x < 1$, $\\dfrac{d}{dx}\\left[\\arctan\\left(\\dfrac{1 + x}{1 - x}\\right)\\right] =$",
+     "choices": [
+      "$\\dfrac{2}{(1 - x)^2}$",
+      "$\\dfrac{(1 - x)^2}{2(1 + x^2)}$",
+      "$\\dfrac{1}{1 + x^2}$",
+      "$\\dfrac{2}{1 + x^2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The inside derivative is $\\dfrac{2}{(1 - x)^2}$. Then $\\dfrac{1}{1 + \\left(\\frac{1 + x}{1 - x}\\right)^2} \\cdot \\dfrac{2}{(1 - x)^2} = \\dfrac{2}{(1 - x)^2 + (1 + x)^2} = \\dfrac{2}{2 + 2x^2}$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "A function with arctangent",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = x - 2\\arctan x$.\n\n**Part A** Find $f'(x)$.\n\n**Part B** Find all $x$-values where the graph of $f$ has a horizontal tangent line.\n\n**Part C** Write an equation of the line tangent to the graph of $f$ at $x = 0$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: f'(x) = 1 - 2/(1 + x^2)"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Sets the derivative equal to 0"
+      },
+      {
+       "points": 1,
+       "criterion": "B: x = -1 and x = 1"
+      },
+      {
+       "points": 1,
+       "criterion": "C: y = -x"
+      }
+     ],
+     "solution": "**A** $f'(x) = 1 - \\dfrac{2}{1 + x^2}$.\n\n**B** $1 = \\dfrac{2}{1 + x^2}$ gives $1 + x^2 = 2$, so $x = -1$ and $x = 1$.\n\n**C** $f(0) = 0$ and $f'(0) = 1 - 2 = -1$, so $y = -x$."
+    }
+   ],
+   "focus": ":::key Learn these three\n$$\\dfrac{d}{dx}\\arcsin u = \\dfrac{u'}{\\sqrt{1 - u^2}} \\qquad \\dfrac{d}{dx}\\arctan u = \\dfrac{u'}{1 + u^2} \\qquad \\dfrac{d}{dx}\\operatorname{arcsec} u = \\dfrac{u'}{|u|\\sqrt{u^2 - 1}}$$\n:::\nThe \"co\" versions (arccos, arccot, arccsc) are the same with a **minus** sign.\n\n:::example With the chain rule\nFind $\\dfrac{d}{dx}\\arctan(3x)$.\n:::solution\n$u = 3x$, $u' = 3$: $\\;\\dfrac{3}{1 + 9x^2}$.\n:::\n:::\n\n:::example At a point\nFind $f'(1)$ for $f(x) = \\arcsin\\left(\\dfrac{x}{2}\\right)$.\n:::solution\n$f'(x) = \\dfrac{1/2}{\\sqrt{1 - x^2/4}} = \\dfrac{1}{\\sqrt{4 - x^2}}$, so $f'(1) = \\dfrac{1}{\\sqrt{3}}$.\n:::\n:::\n\n:::warning\n$\\sin^{-1}x$ means arcsine, not $\\dfrac{1}{\\sin x}$. Square the **whole** inside: $(3x)^2 = 9x^2$.\n:::"
+  },
+  {
+   "lesson": "3.5 Selecting Procedures for Calculating Derivatives",
+   "objectives": "Choose the right rule, and the right order of rules.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which rule is used **first** for $\\dfrac{d}{dx}\\left[(x^2 + 1)\\sin(5x)\\right]$?",
+     "choices": [
+      "Product rule",
+      "Implicit differentiation",
+      "Quotient rule",
+      "Chain rule"
+     ],
+     "correctIndex": 0,
+     "explanation": "The last operation is multiplication. The chain rule comes next, for $\\sin(5x)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $f(x) = x^2\\ln(3x)$, then $f'(x) =$",
+     "choices": [
+      "$\\dfrac{2x}{3x}$",
+      "$2x\\ln(3x) + 3x$",
+      "$2x\\ln(3x) + \\dfrac{x}{3}$",
+      "$2x\\ln(3x) + x$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{d}{dx}\\ln(3x) = \\dfrac{1}{x}$, so the second term is $x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $f(x) = \\dfrac{\\sin(2x)}{x}$, then $f'(\\pi) =$",
+     "choices": [
+      "$2$",
+      "$-\\dfrac{2}{\\pi}$",
+      "$\\dfrac{2}{\\pi}$",
+      "$\\dfrac{1}{\\pi}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{2x\\cos 2x - \\sin 2x}{x^2}$ at $\\pi$ is $\\dfrac{2\\pi}{\\pi^2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[\\ln\\sqrt{\\dfrac{x + 1}{x - 1}}\\right] =$",
+     "choices": [
+      "$\\dfrac{-2}{x^2 - 1}$",
+      "$\\dfrac{-1}{x^2 - 1}$",
+      "$\\dfrac{1}{x^2 - 1}$",
+      "$\\sqrt{\\dfrac{x - 1}{x + 1}}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\frac{1}{2}\\left[\\dfrac{1}{x + 1} - \\dfrac{1}{x - 1}\\right] = \\dfrac{-1}{x^2 - 1}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(2) = 1$ and $f'(2) = 3$. If $h(x) = \\left[x\\,f(x)\\right]^3$, then $h'(2) =$",
+     "choices": [
+      "$84$",
+      "$108$",
+      "$12$",
+      "$36$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$3[xf(x)]^2 \\cdot [f(x) + xf'(x)] = 3(4)(1 + 6) = 84$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which rules, in order, are needed to differentiate $f(x) = \\sqrt{xe^x}$ as it is written?",
+     "choices": [
+      "Chain rule first, then product rule",
+      "Product rule only",
+      "Quotient rule only",
+      "Product rule first, then chain rule"
+     ],
+     "correctIndex": 0,
+     "explanation": "The last operation is the square root, so the square root is the outside function. Its inside, $xe^x$, is a product."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which function can be differentiated **without** the chain rule, just as it is written?",
+     "choices": [
+      "$\\sin(2x)$",
+      "$\\ln(x^2 + 1)$",
+      "$e^{x^2}$",
+      "$x^2e^x$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$x^2e^x$ is a product of two basic functions. The others all have a function inside another function."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graphs of $f$ and $g$ are made of line segments.\n\n![Graph of f and g](/course-img/ap-calc/u3-chain.svg)\n\nIf $h(x) = \\left[f(x)\\right]^2 g(x)$, what is $h'(7)$?",
+     "choices": [
+      "$8$",
+      "$-16$",
+      "$-20$",
+      "$-12$"
+     ],
+     "correctIndex": 2,
+     "explanation": "At $x = 7$: $f = 2$, $f' = -2$, $g = 2$ and $g' = -1$. $h' = 2f f' g + f^2 g' = 2(2)(-2)(2) + 4(-1) = -20$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\left[xe^{-2x}\\right] =$",
+     "choices": [
+      "$-2e^{-2x}$",
+      "$e^{-2x}(1 - 2x)$",
+      "$e^{-2x}(1 + x)$",
+      "$e^{-2x}(1 + 2x)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Product rule: $1 \\cdot e^{-2x} + x \\cdot (-2e^{-2x})$. The $-2$ comes from the chain rule."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $x > 0$, $\\dfrac{d}{dx}\\left[\\ln\\left(x^2e^{3x}\\right)\\right] =$",
+     "choices": [
+      "$\\dfrac{2}{x} + 3$",
+      "$\\dfrac{6}{x}$",
+      "$\\dfrac{2}{x} + 3x$",
+      "$\\dfrac{1}{x^2e^{3x}}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Use log rules first: $\\ln(x^2) + \\ln(e^{3x}) = 2\\ln x + 3x$. This is much faster than the chain and product rules."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $y = xe^y$, then $\\dfrac{dy}{dx} =$",
+     "choices": [
+      "$e^y + xe^y$",
+      "$e^y$",
+      "$\\dfrac{e^y}{1 + xe^y}$",
+      "$\\dfrac{e^y}{1 - xe^y}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$y$ is on both sides, so use implicit differentiation: $y' = e^y + xe^y y'$. Then $y'(1 - xe^y) = e^y$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "If $f(x) = e^{-x}\\cos(2x)$, what is $f'(1)$?",
+     "choices": [
+      "$0.669$",
+      "$-0.822$",
+      "$-0.516$",
+      "$-0.153$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = -e^{-x}\\cos(2x) - 2e^{-x}\\sin(2x)$, so $f'(1) \\approx 0.153 - 0.669 = -0.516$. $-0.153$ is $f(1)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For $0 < x < 3$, what is the largest $x$ at which the graph of $f(x) = \\sin x \\ln x$ has a horizontal tangent line?",
+     "choices": [
+      "$1.000$",
+      "$2.128$",
+      "$1.571$",
+      "$0.352$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(x) = \\cos x\\ln x + \\dfrac{\\sin x}{x}$. A calculator shows zeros of $f'$ at $x \\approx 0.352$ and $x \\approx 2.128$. $f(1) = 0$, but $f'(1)$ is not $0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(4) = 3$ and $f'(4) = 5$. If $h(x) = \\dfrac{f(x^2)}{x}$, then $h'(2) =$",
+     "choices": [
+      "$\\dfrac{37}{4}$",
+      "$20$",
+      "$\\dfrac{43}{4}$",
+      "$\\dfrac{7}{4}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$h'(x) = \\dfrac{x \\cdot f'(x^2) \\cdot 2x - f(x^2)}{x^2}$. At $x = 2$: $\\dfrac{2(5)(4) - 3}{4} = \\dfrac{37}{4}$. $\\dfrac{7}{4}$ comes from forgetting the $2x$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(0) = 2$, $f'(0) = 6$, and $y = f(x)e^{kx}$, where $k$ is a constant. The graph of $y$ has a horizontal tangent line at $x = 0$. What is $k$?",
+     "choices": [
+      "$-6$",
+      "$-\\dfrac{1}{3}$",
+      "$3$",
+      "$-3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$y' = f'(x)e^{kx} + kf(x)e^{kx}$. At $x = 0$: $6 + 2k = 0$, so $k = -3$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Choosing and combining rules",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = xe^{-x^2/2}$.\n\n**Part A** Find $f'(x)$. Name the rules you use.\n\n**Part B** Find all $x$-values where the graph of $f$ has a horizontal tangent line.\n\n**Part C** For $x > 0$, let $g(x) = \\ln(f(x))$. Find $g'(2)$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Uses the product rule and the chain rule"
+      },
+      {
+       "points": 1,
+       "criterion": "A: f'(x) = e^(-x^2/2) (1 - x^2), or an equal expression"
+      },
+      {
+       "points": 1,
+       "criterion": "B: x = -1 and x = 1"
+      },
+      {
+       "points": 1,
+       "criterion": "C: -3/2"
+      }
+     ],
+     "solution": "**A** By the product rule, with the chain rule for the exponential, $f'(x) = e^{-x^2/2} + x \\cdot e^{-x^2/2}(-x) = e^{-x^2/2}(1 - x^2)$.\n\n**B** $e^{-x^2/2}$ is never $0$, so $1 - x^2 = 0$ and $x = -1$ or $x = 1$.\n\n**C** $g(x) = \\ln x - \\dfrac{x^2}{2}$, so $g'(x) = \\dfrac{1}{x} - x$ and $g'(2) = \\dfrac{1}{2} - 2 = -\\dfrac{3}{2}$."
+    }
+   ],
+   "focus": "**Ask: what is the last operation?** That tells you the first rule.\n\n| Last operation | First rule |\n|---|---|\n| Add or subtract | Term by term |\n| Multiply | Product rule |\n| Divide | Quotient rule (or simplify first) |\n| Function of something | Chain rule |\n| $y$ mixed with $x$ | Implicit |\n\n:::example Product outside, chain inside\nFind $\\dfrac{d}{dx}\\left[x^2 e^{-3x}\\right]$.\n:::solution\n$2xe^{-3x} + x^2(-3e^{-3x}) = xe^{-3x}(2 - 3x)$.\n:::\n:::\n\n:::example Logs make it easy\nFind $\\dfrac{d}{dx}\\ln\\left(\\dfrac{x^2\\sqrt{x + 1}}{5}\\right)$.\n:::solution\nExpand: $2\\ln x + \\dfrac{1}{2}\\ln(x + 1) - \\ln 5$. Derivative: $\\dfrac{2}{x} + \\dfrac{1}{2(x + 1)}$.\n:::\n:::\n\n:::tip\nSimplify **before** you differentiate. Ten seconds of algebra can remove a whole rule.\n:::"
+  },
+  {
+   "lesson": "3.6 Calculating Higher-Order Derivatives",
+   "objectives": "Find second and higher derivatives, including implicit ones.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "If $f(x) = x^4 - 3x^2$, then $f''(1) =$",
+     "choices": [
+      "$-2$",
+      "$6$",
+      "$12$",
+      "$18$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f''(x) = 12x^2 - 6$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{d^{27}}{dx^{27}}\\left[\\cos x\\right] =$",
+     "choices": [
+      "$\\sin x$",
+      "$-\\sin x$",
+      "$-\\cos x$",
+      "$\\cos x$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$27 = 4(6) + 3$. The third derivative of $\\cos x$ is $\\sin x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $y = \\ln(x^2 + 1)$, then $\\dfrac{d^2y}{dx^2}$ at $x = 1$ is",
+     "choices": [
+      "$-\\dfrac{1}{2}$",
+      "$\\dfrac{1}{2}$",
+      "$1$",
+      "$0$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$y' = \\dfrac{2x}{x^2 + 1}$ and $y'' = \\dfrac{2 - 2x^2}{(x^2 + 1)^2}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "If $\\dfrac{dy}{dx} = x - 2y$, then $\\dfrac{d^2y}{dx^2} =$",
+     "choices": [
+      "$1 + 2x - 4y$",
+      "$1 - 2y$",
+      "$1 - 2x + 4y$",
+      "$-1$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$y'' = 1 - 2y' = 1 - 2(x - 2y)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $y^2 = x + 5$ with $y > 0$, what is $\\dfrac{d^2y}{dx^2}$ at $x = 4$?",
+     "choices": [
+      "$-\\dfrac{1}{36}$",
+      "$-\\dfrac{1}{108}$",
+      "$\\dfrac{1}{6}$",
+      "$\\dfrac{1}{108}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$y' = \\dfrac{1}{2y}$, $y'' = -\\dfrac{y'}{2y^2} = -\\dfrac{1}{4y^3}$, and $y = 3$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "If $y = e^{3x}$, then $\\dfrac{d^2y}{dx^2} =$",
+     "choices": [
+      "$3e^{3x}$",
+      "$9e^{3x}$",
+      "$6e^{3x}$",
+      "$e^{3x}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each derivative multiplies by $3$: first $3e^{3x}$, then $9e^{3x}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph of $f'$, the derivative of $f$, is shown.\n\n![Graph of f'](/course-img/ap-calc/u3-fprime.svg)\n\nWhat is $f''(6)$?",
+     "choices": [
+      "$-2$",
+      "$0$",
+      "$f''(6)$ does not exist",
+      "$2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f''$ is the slope of the graph of $f'$. Near $x = 6$ the slope is $\\dfrac{-4 - 2}{8 - 5} = -2$. $0$ is the height, $f'(6)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graphs of $f$, $f'$ and $f''$ are shown, labeled $A$, $B$ and $C$ in some order.\n\n![Graph of f, its first derivative and its second derivative](/course-img/ap-calc/u3-three.svg)\n\nWhich is correct?",
+     "choices": [
+      "$C$ is $f$, $B$ is $f'$, $A$ is $f''$",
+      "$B$ is $f$, $A$ is $f'$, $C$ is $f''$",
+      "$A$ is $f$, $B$ is $f'$, $C$ is $f''$",
+      "$C$ is $f$, $A$ is $f'$, $B$ is $f''$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$C$ has horizontal tangents at $x = \\pm 1$, and $A$ is $0$ there, so $A$ is the derivative of $C$. $A$ has a horizontal tangent at $x = 0$, and $B$ is $0$ there."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A particle moves on a line with position $s(t) = t^3 - 6t^2$ for $t > 0$. What is its acceleration at the moment when its velocity is $0$?",
+     "choices": [
+      "$-12$",
+      "$0$",
+      "$12$",
+      "$-32$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$v(t) = 3t^2 - 12t = 0$ gives $t = 4$. $a(t) = 6t - 12$, so $a(4) = 12$. Zero velocity does not mean zero acceleration."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $f(x) = x\\ln x$, then $f''(x) =$",
+     "choices": [
+      "$-\\dfrac{1}{x^2}$",
+      "$\\dfrac{1}{x}$",
+      "$\\ln x + 1$",
+      "$1 + \\dfrac{1}{x}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(x) = \\ln x + 1$, and its derivative is $\\dfrac{1}{x}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $y = \\tan x$, then $\\dfrac{d^2y}{dx^2} =$",
+     "choices": [
+      "$2\\sec^2 x\\tan x$",
+      "$\\sec^2 x\\tan^2 x$",
+      "$2\\sec x\\tan x$",
+      "$2\\sec x$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$y' = (\\sec x)^2$. By the chain rule, $y'' = 2\\sec x \\cdot (\\sec x\\tan x)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "If $f(x) = \\sin(x^2)$, what is $f''(1)$?",
+     "choices": [
+      "$-0.841$",
+      "$1.081$",
+      "$-3.366$",
+      "$-2.285$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(x) = 2x\\cos(x^2)$ and $f''(x) = 2\\cos(x^2) - 4x^2\\sin(x^2)$. So $f''(1) \\approx 1.081 - 3.366 = -2.285$. $1.081$ is $f'(1)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Let $f(x) = e^x - x^3$. What is the largest $x$ for which $f''(x) = 0$?",
+     "choices": [
+      "$0.910$",
+      "$3.733$",
+      "$2.833$",
+      "$0.204$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f''(x) = e^x - 6x$. A calculator gives zeros at $x \\approx 0.204$ and $x \\approx 2.833$. $3.733$ is where $f'(x) = 0$, not $f''(x)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = xy$, and the graph of $y$ passes through $(1, 2)$. What is $\\dfrac{d^2y}{dx^2}$ at this point?",
+     "choices": [
+      "$1$",
+      "$4$",
+      "$2$",
+      "$3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "By the product rule, $\\dfrac{d^2y}{dx^2} = y + x\\dfrac{dy}{dx}$. At $(1, 2)$, $\\dfrac{dy}{dx} = 2$, so $\\dfrac{d^2y}{dx^2} = 2 + 1(2) = 4$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Let $f(x) = xe^x$. What is the $10$th derivative, $f^{(10)}(x)$?",
+     "choices": [
+      "$(x + 10)e^x$",
+      "$x^{10}e^x$",
+      "$(10x + 1)e^x$",
+      "$10xe^x$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'(x) = (x + 1)e^x$ and $f''(x) = (x + 2)e^x$. Each derivative adds one more $e^x$, so the pattern gives $(x + 10)e^x$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Implicit differentiation",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Consider the curve given by $x^2 + 3y^2 = 4 + 3xy$.\n\n**Part A** Show that $\\dfrac{dy}{dx} = \\dfrac{3y - 2x}{6y - 3x}$.\n\n**Part B** Verify that $(2, 0)$ is on the curve and write an equation of the line tangent to the curve there.\n\n**Part C** Find the coordinates of all points on the curve where the tangent line is horizontal, or explain why there are none. Show the analysis.\n\n**Part D** Find the value of $\\dfrac{d^2y}{dx^2}$ at the point $(2, 0)$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Differentiates implicitly with 2x + 6y y' on the left"
+      },
+      {
+       "points": 1,
+       "criterion": "A: Uses the product rule on the right, 3y + 3x y', and solves for dy/dx correctly"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Verifies 4 + 0 = 4 + 0 at (2, 0)"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Slope 2/3 and tangent line y = (2/3)(x - 2)"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Sets 3y - 2x = 0, so y = 2x/3"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Substitutes into the curve to get x^2/3 = 4, x = 2 sqrt 3 or -2 sqrt 3"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Points (2 sqrt 3, 4 sqrt 3 / 3) and (-2 sqrt 3, -4 sqrt 3 / 3)"
+      },
+      {
+       "points": 1,
+       "criterion": "D: Differentiates the quotient correctly with respect to x, including y'"
+      },
+      {
+       "points": 1,
+       "criterion": "D: 1/9"
+      }
+     ],
+     "solution": "**A** $2x + 6yy' = 3y + 3xy'$. So $y'(6y - 3x) = 3y - 2x$ and $\\dfrac{dy}{dx} = \\dfrac{3y - 2x}{6y - 3x}$.\n\n**B** $2^2 + 0 = 4$ and $4 + 0 = 4$, so $(2, 0)$ is on the curve. Slope: $\\dfrac{-4}{-6} = \\dfrac{2}{3}$. Tangent: $y = \\dfrac{2}{3}(x - 2)$.\n\n**C** Set $3y - 2x = 0$, so $y = \\dfrac{2x}{3}$. Then $x^2 + \\dfrac{4x^2}{3} = 4 + 2x^2$, so $x^2 = 12$. The points are $\\left(2\\sqrt{3}, \\dfrac{4\\sqrt{3}}{3}\\right)$ and $\\left(-2\\sqrt{3}, -\\dfrac{4\\sqrt{3}}{3}\\right)$. There $6y - 3x = x \\ne 0$, so the tangents are horizontal.\n\n**D** $y'' = \\dfrac{(6y - 3x)(3y' - 2) - (3y - 2x)(6y' - 3)}{(6y - 3x)^2}$. At $(2, 0)$ with $y' = \\dfrac{2}{3}$: $\\dfrac{(-6)(0) - (-4)(1)}{36} = \\dfrac{1}{9}$."
+    }
+   ],
+   "focus": "**Notation:** $f''(x)$, $y''$, $\\dfrac{d^2y}{dx^2}$; then $f'''(x)$, $f^{(4)}(x)$, $\\dfrac{d^ny}{dx^n}$.\n\n:::example Ordinary\n$f(x) = xe^{2x}$. Find $f''(0)$.\n:::solution\n$f'(x) = e^{2x}(1 + 2x)$. $f''(x) = 2e^{2x}(1 + 2x) + 2e^{2x} = e^{2x}(4 + 4x)$. So $f''(0) = 4$.\n:::\n:::\n\n:::example Implicit second derivative\n$x^2 + y^2 = 9$. Find $\\dfrac{d^2y}{dx^2}$ in terms of $x$ and $y$.\n:::solution\n$y' = -\\dfrac{x}{y}$. Then\n$$y'' = -\\dfrac{y - xy'}{y^2} = -\\dfrac{y + \\frac{x^2}{y}}{y^2} = -\\dfrac{y^2 + x^2}{y^3} = -\\dfrac{9}{y^3}$$\n**Substitute $y'$** and then use the original equation.\n:::\n:::\n\n:::tip Patterns\nDerivatives of $\\sin x$ repeat every $4$. For $\\dfrac{d^{50}}{dx^{50}}\\sin x$, divide: $50 = 4(12) + 2$, so use the 2nd derivative, $-\\sin x$.\n:::"
+  }
+ ]
+}

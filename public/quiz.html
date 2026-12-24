@@ -64,9 +64,10 @@ async function start() {
   window.addEventListener("hashchange", route);
   route();
 }
-function setNav(name) { document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === name)); }
+function setNav(name) { document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); }
 function stopTaking() { clearInterval(S.tickTimer); S.tickTimer = null; if (S.saveTimer) { clearTimeout(S.saveTimer); S.saveTimer = null; saveNow(); } }
 async function route() {
+  const at = location.hash;
   stopTaking();
   const h = location.hash.replace(/^#/, "") || "/";
   try {
@@ -77,6 +78,7 @@ async function route() {
     else { setNav("home"); await viewHome(); }
   } catch (e) { $("#main").innerHTML = `<div class="card empty"><h3>Something went wrong</h3><p>${esc(e.message)}</p><a class="btn" href="#/">Back to my quizzes</a></div>`; }
   window.scrollTo(0, 0);
+  if (location.hash !== at) route(); // a slow page finished after you moved on: show the page you are on now
 }
 
 // ---------- My quizzes ----------

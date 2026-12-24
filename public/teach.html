@@ -45,7 +45,7 @@
 .gl-skills input{width:auto;flex:none;margin:.25rem 0 0}
 .gl-unit{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin:.7rem 0 .2rem}
 .gl-kinds{display:flex;flex-wrap:wrap;gap:.4rem}
-.gl-kinds label{margin:0;cursor:pointer}.gl-kinds input{position:absolute;opacity:0}
+.gl-kinds label{margin:0;cursor:pointer;position:relative}.gl-kinds input{position:absolute;opacity:0;width:1px;height:1px;padding:0}
 .gl-kinds span{display:inline-block;padding:.4rem .8rem;border:1px solid var(--line);border-radius:999px}
 .ws-pv .katex-display{margin:.3rem 0;text-align:left}.ws-pv .katex-display>.katex{text-align:left}
 .gl-kinds input:checked+span{background:var(--btn);color:#fff;border-color:transparent}
@@ -66,6 +66,7 @@
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
+<script src="/class-share.js"></script>
 <script src="/chat.js"></script>
 <script src="/viewas.js" defer></script>
 <script src="/availability.js"></script>
@@ -84,23 +85,11 @@ function nextLine(c) {
 }
 // The student's time zone: from the class name first ("… 6 PM CST"), since that is what the student goes by,
 // otherwise the one the student's portal reported.
-const TZ_ABBR = { EST: "America/New_York", EDT: "America/New_York", ET: "America/New_York", CST: "America/Chicago", CDT: "America/Chicago", CT: "America/Chicago",
-  MST: "America/Denver", MDT: "America/Denver", MT: "America/Denver", PST: "America/Los_Angeles", PDT: "America/Los_Angeles", PT: "America/Los_Angeles",
-  AKST: "America/Anchorage", HST: "Pacific/Honolulu", GMT: "Europe/London", BST: "Europe/London", UK: "Europe/London", AEST: "Australia/Sydney",
-  AEDT: "Australia/Sydney", SGT: "Asia/Singapore", GST: "Asia/Dubai", IST: "Asia/Kolkata" };
-// Copy an upcoming class's details for the student's WhatsApp group, with the time in the student's time zone.
+const TZ_ABBR = ClassShare.ABBR;
+// The upcoming class as a message for the student's WhatsApp group, in the student's time zone (class-share.js).
 function shareClass(id) {
   const c = S.classes.find((x) => x.id === id); if (!c) return;
-  const m = /\b(EST|EDT|ET|CST|CDT|CT|MST|MDT|MT|PST|PDT|PT|AKST|HST|GMT|BST|UK|AEST|AEDT|SGT|GST|IST)\b/.exec(String(c.title || "") + " " + String(c.calendar || ""));
-  let tz = m ? TZ_ABBR[m[1]] : c.studentTz || Intl.DateTimeFormat().resolvedOptions().timeZone, f;
-  try { new Date().toLocaleString(undefined, { timeZone: tz }); } catch (e) { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; }
-  const d = new Date(c.startAt), fmt = (o) => d.toLocaleString("en-US", Object.assign({ timeZone: tz }, o));
-  const zone = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" }).formatToParts(d).find((x) => x.type === "timeZoneName")?.value || "";
-  const mins = Math.round((Date.parse(c.endAt) - d.getTime()) / 60000);
-  const name = String(c.calendar || c.title || "Class").replace(/[_-]?\s*satya academy\s*$/i, "").replace(/_/g, " ").trim();
-  const text = [`Upcoming class: ${name}`, `${fmt({ weekday: "long", month: "long", day: "numeric" })} at ${fmt({ hour: "numeric", minute: "2-digit" })} ${zone} (${mins} min)`,
-    c.planNext ? `Topic: ${c.planNext}` : "", "Please log in and open the class a few minutes before it starts:", `${location.origin}/class/${c.id}`].filter(Boolean).join("\n");
-  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast("Copied. Paste it in WhatsApp or email."), () => prompt("Copy this:", text));
+  ClassShare.open({ name: c.calendar || c.title, names: `${c.title || ""} ${c.calendar || ""}`, startAt: c.startAt, endAt: c.endAt, studentTz: c.studentTz, key: (c.studentIds || []).join("-") || c.calendar, url: `${location.origin}/class/${c.id}` });
 }
 function studentTime(c) {
   const m = /\b(EST|EDT|ET|CST|CDT|CT|MST|MDT|MT|PST|PDT|PT|AKST|HST|GMT|BST|UK|AEST|AEDT|SGT|GST|IST)\b/.exec(String(c.title || "") + " " + String(c.calendar || ""));
@@ -117,7 +106,7 @@ const STATUS = { upcoming: '<span class="chip">Upcoming</span>', live: '<span cl
 
 async function start() {
   try { S.t = (await api("/api/teach/me")).teacher; }
-  catch (e) { location.href = "/login?next=/teach"; return; }
+  catch (e) { location.href = "/login?next=" + encodeURIComponent("/teach" + location.search + location.hash); return; }
   $("#nm").textContent = S.t.name; $("#adminlink").hidden = !S.t.isAdmin;
   // Opened from the admin dashboard (?as=admin): keep the admin frame, so the view never switches by itself.
   if (S.t.isAdmin && new URLSearchParams(location.search).get("as") === "admin") {
@@ -151,9 +140,15 @@ async function loadLoop() {
 function route() {
   const h = location.hash || "#/";
   const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/homework") ? "homework" : h.startsWith("#/worksheet") ? "worksheet" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : h.startsWith("#/profile") ? "profile" : "home";
-  document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === nav));
+  document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === nav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if (h !== shownAt) { if (shownAt) window.scrollTo(0, 0); shownAt = h; }
+  // A slow page that finishes after you moved on must not cover the page you are on now.
+  Promise.resolve(showPage(h, nav)).catch((e) => toast(e.message, true)).then(() => { if ((location.hash || "#/") !== h) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; route(); } });
+}
+let shownAt = "";
+function showPage(h, nav) {
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) viewGlimpse(Number(m[1])); else if (ms) viewStudent(Number(ms[1])); else if (nav === "classes") viewClasses(); else if (nav === "students") viewStudents(); else if (nav === "tomark") viewToMark(); else if (nav === "plans") openPlansHash(h); else if (nav === "earnings") viewEarnings(); else if (nav === "glimpse") viewGlimpseList(); else if (nav === "demos") viewDemos(); else if (nav === "loop") viewLoop(); else if (nav === "assign") viewAssign(); else if (nav === "homework") viewHomework(); else if (nav === "worksheet") viewWorksheet(Number((h.match(/^#\/worksheet\/(\d+)/) || [])[1]) || 0); else if (nav === "availability") viewAvailability(); else if (nav === "notes") viewPrepNotes(); else if (nav === "profile") viewTeachingProfile(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; openChat($("#main"), { all: h === "#/chat/all" }); } else viewHome();
+  if (m) return viewGlimpse(Number(m[1])); else if (ms) return viewStudent(Number(ms[1])); else if (nav === "classes") return viewClasses(); else if (nav === "students") return viewStudents(); else if (nav === "tomark") return viewToMark(); else if (nav === "plans") return openPlansHash(h); else if (nav === "earnings") return viewEarnings(); else if (nav === "glimpse") return viewGlimpseList(); else if (nav === "demos") return viewDemos(); else if (nav === "loop") return viewLoop(); else if (nav === "assign") return viewAssign(); else if (nav === "homework") return viewHomework(); else if (nav === "worksheet") return viewWorksheet(Number((h.match(/^#\/worksheet\/(\d+)/) || [])[1]) || 0); else if (nav === "availability") return viewAvailability(); else if (nav === "notes") return viewPrepNotes(); else if (nav === "profile") return viewTeachingProfile(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; return openChat($("#main"), { all: h === "#/chat/all" }); } else return viewHome();
 }
 
 // ---------- My students ----------
@@ -1034,16 +1029,8 @@ function demoCards() {
 // The message to send the parent: the class time in the student's time zone (from the trial form), and a short plain link.
 function copyDemoLink(id) {
   const d = (S.demos || []).find((x) => x.id === id); if (!d) return;
-  const url = `${location.origin}/demo/${id}-${d.boardKey.slice(0, 12)}`, at = new Date(d.demoAt);
-  let when;
-  try {
-    const tz = d.studentTz || Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const day = at.toLocaleDateString("en-US", { timeZone: tz, weekday: "short", month: "short", day: "numeric" });
-    const time = at.toLocaleTimeString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit", timeZoneName: "long" });
-    when = `${day} at ${time}`;
-  } catch (e) { when = `${dt(d.demoAt)} at ${tm(d.demoAt)}`; }
-  const text = `Hello! Here is the link for ${d.studentName}'s free demo class (${d.subject}) on ${when}.\nNo login is needed. Please open it a few minutes before the class:\n${url}`;
-  navigator.clipboard.writeText(text).then(() => toast(d.studentTz ? "Copied. Paste it in WhatsApp or email." : "Copied. The student's time zone wasn't on the trial form, so the time is in your time zone.", !d.studentTz), () => prompt("Copy this message:", text));
+  ClassShare.open({ name: `Free demo class - ${d.studentName} (${d.subject})`, names: "", startAt: d.demoAt, endAt: new Date(Date.parse(d.demoAt) + (d.demoMinutes || 60) * 60000).toISOString(),
+    studentTz: d.studentTz, key: "demo" + id, url: `${location.origin}/demo/${id}-${d.boardKey.slice(0, 12)}`, noLogin: true });
 }
 function demoStrip() {
   const n = (S.demos || []).filter(demoNeedsFeedback).length, up = (S.demos || []).filter((d) => d.demoAt && Date.parse(d.demoAt) > Date.now()).length;
@@ -1127,6 +1114,7 @@ async function markAbsent(id, on, b) {
     if (on) { if (location.hash === "#/glimpse") viewGlimpseList(); else location.hash = "#/glimpse"; } else viewGlimpse(id); }
   catch (err) { toast(err.message, true); if (b) b.disabled = false; }
 }
+const PASTE_TRANSCRIPT = false; // archived 2026-12-23: the class recording makes the AI summary by itself. true brings the paste box back.
 async function viewGlimpse(id) {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
   let d; try { d = await api(`/api/teach/glimpse/${id}`); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p><a class="btn" href="#/glimpse">Back</a></div>`; return; }
@@ -1150,11 +1138,11 @@ async function viewGlimpse(id) {
         <p class="hint" id="nchosen"></p>` : '<p class="muted">No learning plan for this student yet, so there are no topics to tick. Set the plan on the student\'s page (Students → the student → Learning plan), or type the topics below.</p>'}
     </div>
     <label>Other topics <span class="muted">(anything not in the list)</span><input id="topics" maxlength="500" value="${esc(g.topics || "")}"></label>
-    ${S.t.isAdmin ? `<details class="card" style="padding:.6rem .9rem;margin:.4rem 0 1rem;background:var(--surface2)"><summary style="cursor:pointer;font-weight:700">📝 Paste the class transcript — AI drafts the glimpse</summary>
+    ${PASTE_TRANSCRIPT && S.t.isAdmin ? `<details class="card" style="padding:.6rem .9rem;margin:.4rem 0 1rem;background:var(--surface2)"><summary style="cursor:pointer;font-weight:700">📝 Paste the class transcript — AI drafts the glimpse</summary>
       <p class="muted" style="margin:.4rem 0">From Google Meet, Tactiq or any note-taker. The AI fills the summary, private note, topics and homework below; check and edit them before saving. The transcript itself is not saved.</p>
       <textarea id="tr" rows="6" placeholder="Paste the transcript here…"></textarea>
       <div class="actions"><button class="btn secondary small" type="button" id="tr-go">Draft with AI</button></div></details>` : ""}
-    ${aiCard(d.ai)}
+    <div id="ai-box" aria-live="polite">${aiCard(d.ai)}</div>
     <label>Summary <span class="muted">(students and parents see this)</span><textarea id="summary" rows="4" maxlength="3000" required placeholder="What we did, how the student did, what to work on next.">${esc(g.summary || "")}</textarea></label>
     <label>Homework given<textarea id="hw" rows="2" maxlength="2000" placeholder="e.g. Worksheet 3, questions 1–10">${esc(g.homework || "")}</textarea></label>
     <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:end"><label style="flex:1 1 260px">Worksheet <span class="muted">(PDF or image: given as homework to this class's students)</span><input id="hwfile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
@@ -1165,7 +1153,7 @@ async function viewGlimpse(id) {
       <div style="display:flex;gap:1rem;flex-wrap:wrap"><label>Questions<input id="q-n" type="number" min="1" max="20" value="10" style="width:90px"></label>
       <label>Difficulty<select id="q-diff"><option value="any">Any</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label></div>`}
     </fieldset>
-    <label>Class notes <span class="muted">(PDF or image, up to 25 MB)</span><input id="notes" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
+    <label>Class notes <span class="muted">(PDF or image, up to 25 MB. For homework, use Worksheet above)</span><input id="notes" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
     ${g.hasNotes ? `<p style="margin:.2rem 0 .8rem"><a href="/api/classlog/${id}/notes" target="_blank" rel="noopener">${esc(g.notesName || "Current notes")} ↗</a> <label style="display:inline-flex;gap:.3rem;font-weight:400"><input type="checkbox" id="rmnotes" style="width:auto"> Remove</label></p>` : ""}
     <label>Private note <span class="muted">(only you and the admin see this)</span><textarea id="pnote" rows="2" maxlength="2000">${esc(g.privateNote || "")}</textarea></label>
     <div class="actions"><button class="btn" type="submit" id="save">Save glimpse</button><a class="btn secondary" href="#/glimpse">Cancel</a></div>
@@ -1184,8 +1172,23 @@ async function viewGlimpse(id) {
     $("#summary").value = lines.filter(Boolean).join("\n").slice(0, 3000);
     if (a.topics && !$("#topics").value.trim()) $("#topics").value = String(a.topics).slice(0, 500);
     if (a.homework && !$("#hw").value.trim()) $("#hw").value = String(a.homework).slice(0, 2000); };
-  if ($("#ai-use")) $("#ai-use").addEventListener("click", () => { useAi(); toast("Filled from the AI analysis. Check it, tick the topics, then save."); });
-  if (d.ai && d.ai.analysis && d.ai.analysis.summary && !g.summary) useAi();
+  const hasAi = () => !!(d.ai && d.ai.analysis && d.ai.analysis.summary);
+  $("#ai-box").addEventListener("click", (e) => { if (e.target.closest("#ai-use")) { useAi(); toast("Filled from the AI analysis. Check it, tick the topics, then save."); } if (e.target.closest("#ai-try")) getAi(0); });
+  if (hasAi() && !g.summary) useAi();
+  // Ask for the AI summary now: the server makes it from the class recording (it is transcribed during class).
+  const getAi = async (n) => {
+    const box = $("#ai-box"), say = (h, again) => { box.innerHTML = `<div class="card" style="padding:.6rem .9rem;margin:.4rem 0 1rem;background:var(--surface2)">${h}${again ? ' <button class="btn secondary small" type="button" id="ai-try">Try again</button>' : ""}</div>`; };
+    if (!hasAi()) say("⏳ <b>Preparing the AI summary…</b> <span class=\"muted\">This usually takes under a minute. You can keep typing.</span>");
+    let r; try { r = await api(`/api/teach/glimpse/${id}/ai`, { json: {} }); } catch (e) { r = { state: "later" }; }
+    if (!box.isConnected) return; // the teacher went to another page
+    if (r.state === "working" && n < 20) { setTimeout(() => box.isConnected && getAi(n + 1), 4000); return; }
+    if (r.ai && r.ai.analysis && r.ai.analysis.summary) { d.ai = r.ai; box.innerHTML = aiCard(d.ai); if (!$("#summary").value.trim()) { useAi(); toast("AI summary ready. Check it, tick the topics, then save."); } return; }
+    if (hasAi()) return;
+    if (r.state === "none") say('<span class="muted">🎙️ No class recording for this class, so there is no AI summary. Please write it below.</span>');
+    else if (r.state === "live") say('<span class="muted">🎙️ The class is still going on. The AI summary comes when it ends.</span>', true);
+    else say('<span class="muted">🎙️ The AI is busy or over today\'s free limit. It will try again by itself, or you can write the summary now.</span>', true);
+  };
+  if (!s.absent && !(d.ai && d.ai.status === "approved") && !(g.summary && !hasAi()) && new Date(s.startAt) < new Date()) getAi(0);
   if ($("#tr-go")) $("#tr-go").addEventListener("click", async () => {
     const b = $("#tr-go"); b.disabled = true; b.textContent = "Drafting… (up to a minute)";
     try {

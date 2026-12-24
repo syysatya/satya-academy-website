@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Translations worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 5 · Lesson 2</b>
+<h1>Translations</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Every corner slides along the same vector.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,poly,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const map=(V,...f)=>f.reduce((v,g)=>v.map(g),V);
+const pl=(s,l)=>svg(440,340,plane(s),l);
+const P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+const vec=(a,b)=>ln(...C(a),...C(b),'>').replaceAll('var(--blue)','var(--ink)');
+const G=[[-6,1],[-3,1],[-4,5]],Q=[[1,-1],[5,-1],[6,2],[2,3]],F=[[-7,-5],[-3,-5],[-5,-1]];
+const PARTS=[
+{id:'slides',t:'Slides and vectors',s:'Vectors',lead:'A <b>translation</b> slides every point the <b>same distance</b> in the <b>same direction</b>. The <b>translation vector</b> (a, b) tells the slide: <i>a</i> units along the x-axis and <i>b</i> units along the y-axis. Negative means left or down.',demo:'<h3>Try it: drag P′. Every corner moves with the same vector.</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'a1',wide:1,type:'rows',p:'△ABC is translated. What happens to each of these?',rows:txt([['The side lengths',0],['The angle measures',0],['The coordinates of the corners',1],['The orientation (clockwise or counterclockwise)',0]],['Stays the same','Changes']),hint:'A slide does not turn, flip, or resize the figure.',sol:'Only the <b>position</b> changes. Lengths, angles, and orientation stay the same.'},
+ {id:'a2',type:'num',p:'Which vector (a, b) translates D to D′?',fig:pl(shape([[-5,3]],{names:'D'})+shape([[2,-1]],{names:'D',img:1})+vec([-5,3],[2,-1]),'D at negative 5, 3 and D prime at 2, negative 1'),f:[['a =',7],['b =',-4]],hint:'Count right first, then down.',sol:'a = 2 − (−5) = <b>7</b> and b = −1 − 3 = <b>−4</b>. The vector is (7, −4).'},
+ {id:'a3',wide:1,type:'rows',p:'Could one translation do both moves?',rows:txt([['A(1, 2) → A′(4, 0) and B(3, 5) → B′(6, 3)',0],['A(1, 2) → A′(4, 0) and B(3, 5) → B′(0, 3)',1],['A(−2, 0) → A′(−2, 6) and B(4, 1) → B′(4, 7)',0]],['Yes','No']),hint:'Find the vector for each point. The two vectors must match.',sol:'Row 1: both use (3, −2). Row 2: (3, −2) and (−3, −2) are different. Row 3: both use (0, 6).'}]},
+{id:'rules',t:'Translation rules',s:'Rules',lead:'The vector (a, b) gives the rule <b>(x, y) → (x + a, y + b)</b>. To go from the image back to the preimage, use the opposite vector (−a, −b).',q:[
+ {id:'b1',wide:1,type:'rows',p:'Match each vector with its rule.',rows:txt([['Vector (−2, 6)',1],['Vector (2, −6)',2],['Vector (6, −2)',0]],['(x + 6, y − 2)','(x − 2, y + 6)','(x + 2, y − 6)']),hint:'The first number goes with x, and the second goes with y.',sol:'(−2, 6) gives (x − 2, y + 6). (2, −6) gives (x + 2, y − 6). (6, −2) gives (x + 6, y − 2).'},
+ {id:'b2',type:'num',p:'Use the rule (x, y) → (x − 6, y + 2) on the point (4, −7).',f:[['x =',-2],['y =',-5]],hint:'4 − 6 and −7 + 2',sol:'(4 − 6, −7 + 2) = <b>(−2, −5)</b>'},
+ {id:'b3',type:'num',p:'The vector (−3, 5) moves P to P′(1, 8). Where was P?',f:[['x =',4],['y =',3]],hint:'Go backwards: use the opposite vector (3, −5).',sol:'(1 + 3, 8 − 5) = <b>(4, 3)</b>. Check: 4 − 3 = 1 and 3 + 5 = 8.'},
+ {id:'b4',type:'num',p:'The vector (−4, 7) moves (x, 2y) to (5, 1). Find <i>x</i> and <i>y</i>.',f:[['<i>x</i> =',9],['<i>y</i> =',-3]],hint:'x − 4 = 5 and 2y + 7 = 1',sol:'x = 5 + 4 = <b>9</b>. 2y = 1 − 7 = −6, so <b>y = −3</b>.'}],
+ more(){const a=rnd(-9,9),b=rnd(-6,6),c=rnd(-9,9),x=c-a;return{x,html:`<p>A translation moves ${P([a,b])} to ${P([c,b+3])}. Its vector is (<i>x</i>, 3). Find <i>x</i>.</p>`,ok:`${neg(c)} − (${neg(a)}) = ${neg(x)}.`,hint:'Subtract: x-coordinate of the image minus x-coordinate of the preimage.'}}},
+{id:'graph',t:'Graph a translation',s:'Graph',lead:'Move each corner with the same vector, then join the image points in the same order.',q:[
+ {id:'c1',type:'plot',names:'EFG',start:[[2,5],[4,5],[6,5]],goal:map(G,move.by(7,-4)),draw:shape(G,{names:'EFG'}),p:'Translate △EFG along the vector (7, −4).',hint:'E(−6, 1): go 7 right and 4 down.',sol:'E′(1, −3), F′(4, −3), G′(3, 1)'},
+ {id:'c2',type:'plot',names:'ABCD',start:[[-7,-5],[-5,-5],[-3,-5],[-1,-5]],goal:map(Q,move.by(-8,2)),draw:shape(Q,{names:'ABCD'}),p:'Use the rule (x, y) → (x − 8, y + 2) on ABCD.',hint:'Move each corner 8 left and 2 up.',sol:'A′(−7, 1), B′(−3, 1), C′(−2, 4), D′(−6, 5)'},
+ {id:'c3',wide:1,type:'one',col:1,fig:pl(shape(F,{names:'JKL'})+shape(map(F,move.by(8,5)),{names:'JKL',img:1}),'Triangle JKL and its translated image'),p:'Which rule describes this translation?',opts:['(x, y) → (x + 5, y + 8)','(x, y) → (x + 4, y + 5)','(x, y) → (x − 8, y − 5)','(x, y) → (x + 8, y + 5)'],ans:3,hint:'Follow one corner, such as J to J′. Do not measure from K to J′.',sol:'J(−7, −5) → J′(1, 0): 8 right and 5 up. The rule is <b>(x + 8, y + 5)</b>.'}]}];
+const B=[[-5,-3],[-2,-3],[-4,0]];
+const live=q=>{const a=q[0]+5,b=q[1]+3;return shape(B,{names:'PQR'})+(a||b?shape(map(B,move.by(a,b)),{names:'PQR',img:1})+B.map(p=>vec(p,[p[0]+a,p[1]+b])).join(''):'')};
+Sheet.run({key:'satya-geo-ch21-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=svg(440,340,plane(live([1,1])),'Triangle PQR slides 6 right and 4 up');let v=[[1,1]];
+ planeBox($('#demo'),{names:["P′"],get:()=>v,set:x=>v=x,ok:p=>p[0]<6&&p[1]<4,draw:([q])=>{const a=q[0]+5,b=q[1]+3,g=n=>(n<0?' − ':' + ')+Math.abs(n);$('#deq').textContent=`Vector (${neg(a)}, ${neg(b)}) · Rule (x, y) → (x${g(a)}, y${g(b)})`;return live(q)}})}});
+}
+</script></body></html>

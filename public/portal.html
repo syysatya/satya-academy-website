@@ -34,8 +34,9 @@
   <nav class="pillnav" aria-label="Main" id="nav">
     <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/homework" data-nav="homework">Homework</a>
     <details class="navdrop"><summary data-group="learn">Learn</summary><div class="popmenu"><a href="#/plan" data-nav="plan">My Learning Plan</a><a href="/notebook" title="Your class boards, page by page">My Notebook</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/resources" data-nav="resources" title="Learning materials your teachers shared">Resources</a><a href="/our-teachers" target="_blank" rel="noopener">Our teachers</a></div></details>
-    <details class="navdrop"><summary>Practice</summary><div class="popmenu"><a href="#/quiz" data-nav="quiz">Quiz builder</a><a href="#/tools" data-nav="tools">Math Tools</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise with friends: start one and share the code">Practice board</a></div></details>
+    <a href="#/explorer" data-nav="explorer" data-pin title="Fly through the Subject Explorer: every subject is a planet">🪐 <span class="px">Subject </span>Explorer</a>
     <a href="#/chat" data-nav="chat" title="Message your teacher">💬 Chat <span class="badge" id="chatn" hidden></span></a>
+    <details class="navdrop"><summary>Practice</summary><div class="popmenu"><a href="#/quiz" data-nav="quiz">Quiz builder</a><a href="#/tools" data-nav="tools">Math Tools</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise with friends: start one and share the code">Practice board</a></div></details>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
@@ -50,13 +51,11 @@
 <script src="/chat.js"></script>
 <script src="/viewas.js" defer></script>
 <script src="/availability.js"></script>
+<script src="/course-logo.js"></script>
+<script src="/course-page.js"></script>
 <script>
-const COLORS = ["#4f6fb3", "#0b6aa8", "#1f7a4d", "#d9622b", "#7a3b8f", "#2b9a8b"];
-const GLYPHS = ["∑", "π", "∫", "√", "Δ", "∞"];
 const S = { user: null, courses: [], classes: [], classFilter: "upcoming", loaded: false, rs: null, edit: null };
 const pct = (d, t) => (t ? Math.round((100 * d) / t) : 0);
-const colorOf = (id) => COLORS[Math.abs(id) % COLORS.length];
-const glyphOf = (id) => GLYPHS[Math.abs(id) % GLYPHS.length];
 const initial = () => (S.user.displayName || S.user.username || "?").trim().charAt(0).toUpperCase();
 
 // Loads everything the portal shows, with all requests running at the same time. Only one load runs at once.
@@ -403,13 +402,6 @@ function ring(p) {
   const r = 34, c = 2 * Math.PI * r;
   return `<svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${p} percent of lessons done"><circle class="t" cx="42" cy="42" r="${r}"/><circle class="v" cx="42" cy="42" r="${r}" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}"/><text x="42" y="43">${p}%</text></svg>`;
 }
-function courseCard(c) {
-  const p = pct(c.lessonsDone, c.lessonsTotal);
-  return `<button class="card ccard" data-open="${c.id}"><div class="head" style="background:${colorOf(c.id)}" aria-hidden="true">${glyphOf(c.id)}</div>
-  <div class="body"><h3>${esc(c.title)}</h3><span class="chip">${esc(c.grade || "Course")}</span>
-  <div class="meta"><span>${c.lessonsDone} / ${c.lessonsTotal} lessons</span><span>${p}%</span></div>
-  <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div></div></button>`;
-}
 function hwItem(a, showCourse) {
   const b = bucket(a);
   const status = b === "marked" ? `<span class="chip ok">Marked ${a.score} / ${a.maxScore}</span>` : b === "submitted" ? '<span class="chip warn">Handed in</span>' : "";
@@ -539,32 +531,23 @@ function viewHomeworkItem(hwId) {
     viewHomeworkItem(hwId);
   });
 }
+// A topic with a quiz is done when the student scores 80% or more; topics without a quiz keep a button.
+function quizDone(l) {
+  return `<p class="muted" style="margin:.35rem 0 0">${l.completed ? '<span class="chip ok">✓ Done</span>' : "Score 80% or more in the quiz to finish this topic."}${l.quizBest ? ` Best score ${l.quizBest}%.` : ""}</p>`;
+}
 async function viewCourse(id, lessonId) {
   let d;
   try { d = await api("/api/student/courses/" + id); } catch (e) { toast(e.message, true); location.hash = "#/courses"; return; }
   const c = S.courses.find((x) => x.id === id); if (c) { c.lessons = d.lessons; c.assignments = d.assignments; c.lessonsDone = d.lessons.filter((l) => l.completed).length; }
-  const done = d.lessons.filter((l) => l.completed).length, p = pct(done, d.lessons.length);
-  $("#main").innerHTML = `<button class="back" id="back" type="button">← All courses</button>
-  <div class="card" style="margin-top:.6rem;display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap"><div class="thumb" style="background:${colorOf(id)}" aria-hidden="true">${glyphOf(id)}</div>
-  <div style="flex:1 1 240px;min-width:0"><h1 style="margin:0 0 .3rem">${esc(d.course.title)}</h1>${d.course.description ? `<p class="pre muted" style="margin:0 0 .6rem">${esc(d.course.description)}</p>` : ""}
-  <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><span style="width:${p}%"></span></div><p class="muted" style="margin:.4rem 0 0">${done} of ${d.lessons.length} lessons done (${p}%)</p></div><a class="btn" href="/learn#/c/${id}">Lessons &amp; quizzes</a></div>
-  <h2>Lessons</h2><div class="card">${d.lessons.length ? d.lessons.map((l, i) => `<div class="lessonrow" id="lesson-${l.id}"><div class="num ${l.completed ? "done" : ""}">${l.completed ? "✓" : i + 1}</div><div class="main"><h3><a href="/learn#/l/${l.id}">${esc(l.title)}</a></h3>
-  <div class="linkrow"><a href="/learn#/l/${l.id}">Open lesson &amp; quiz</a>${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch the video</a>` : ""}${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "the file")}</a>` : ""}</div>
-  <button class="btn ${l.completed ? "secondary" : ""} small" data-done="${l.id}" data-state="${l.completed ? 1 : 0}" type="button">${l.completed ? "Done ✓ (undo)" : "Mark as done"}</button></div></div>`).join("") : '<p class="muted">Lessons will appear here soon.</p>'}</div>
-  <h2>Homework</h2>${d.assignments.some((a) => a.mine) ? d.assignments.filter((a) => a.mine).map(hwCard).join("") : '<div class="card"><p class="muted">No homework for you in this course.</p></div>'}
-  ${d.assignments.some((a) => !a.mine) ? `<h2>Course practice <span class="muted" style="font-size:.9rem;font-weight:500">· optional</span></h2>${d.assignments.filter((a) => !a.mine).map(hwCard).join("")}` : ""}`;
-  $("#back").addEventListener("click", () => { location.hash = "#/courses"; });
-  document.querySelectorAll("[data-done]").forEach((btn) => btn.addEventListener("click", async () => {
-    btn.disabled = true;
-    try { await api("/api/student/lessons/" + btn.dataset.done + "/complete", { json: { completed: btn.dataset.state !== "1" } }); viewCourse(id, Number(btn.dataset.done)); }
-    catch (e) { toast(e.message, true); btn.disabled = false; }
-  }));
+  const mine = d.assignments.filter((a) => a.mine), extra = d.assignments.filter((a) => !a.mine);
+  CoursePage.show($("#main"), d, { back: ["#/courses", "All courses"], focus: lessonId,
+    after: (mine.length ? `<h2>Homework</h2>${mine.map(hwCard).join("")}` : "") + (extra.length ? `<h2>Course practice <span class="muted" style="font-size:.9rem;font-weight:500">· optional</span></h2>${extra.map(hwCard).join("")}` : ""),
+    onDone: async (lesson, completed) => {
+      try { await api("/api/student/lessons/" + lesson + "/complete", { json: { completed } }); } catch (e) { toast(e.message, true); throw e; }
+      viewCourse(id, lesson);
+    } });
   bindHwSubmit(() => viewCourse(id));
-  const target = lessonId && $("#lesson-" + lessonId);
-  if (target) { target.scrollIntoView({ block: "center" }); target.classList.add("flash"); }
 }
-
-
 function viewCurriculumDashboard() {
   const total = S.courses.reduce((n,c)=>n+c.lessonsTotal,0);
   const done = S.courses.reduce((n,c)=>n+c.lessonsDone,0);
@@ -595,7 +578,7 @@ async function viewStudentCurriculumCourse(id) {
           ${l.estimatedMinutes ? `<p class="muted">${l.estimatedMinutes} minutes</p>` : ""}
           ${l.objectives ? `<p><strong>Learning objectives</strong></p><p class="pre">${esc(l.objectives)}</p>` : ""}
           <div class="linkrow"><a class="btn small" href="/learn#/l/${l.id}">Open lesson &amp; quiz</a>${l.videoUrl ? `<a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Watch lesson</a>` : ""}${l.fileKey ? `<a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open notes</a>` : ""}</div>
-          <button class="btn ${l.completed ? "secondary" : ""} small" type="button" data-curriculum-done="${l.id}" data-state="${l.completed ? 1 : 0}">${l.completed ? "Completed ✓ · Undo" : "Mark topic complete"}</button>
+          ${l.questionCount ? quizDone(l) : `<button class="btn ${l.completed ? "secondary" : ""} small" type="button" data-curriculum-done="${l.id}" data-state="${l.completed ? 1 : 0}">${l.completed ? "Completed ✓ · Undo" : "Mark topic complete"}</button>`}
           <form class="card" style="margin-top:.8rem" data-reflection="${l.id}">
             <h4>How confident do you feel?</h4>
             <label for="mastery-${l.id}">Your understanding</label>
@@ -642,6 +625,12 @@ async function viewResources(folder) {
 }
 async function route() {
   if (!S.user) return;
+  const at = location.hash;
+  await showPage();
+  // A slow page that finishes after you moved on must not cover the page you are on now.
+  if (location.hash !== at) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; route(); }
+}
+async function showPage() {
   if (!S.chatChecked) { S.chatChecked = true; chatUnread().then((n) => { const b = $("#chatn"); if (b && n && !location.hash.startsWith("#/chat")) { b.textContent = n; b.hidden = false; } }); }
   const parts = (location.hash || "#/dashboard").replace(/^#\/?/, "").split("/");
   const name = parts[0] || "dashboard";
@@ -652,29 +641,29 @@ async function route() {
   // A menu holding the current page is highlighted too; menus close after a choice.
   document.querySelectorAll(".navdrop").forEach((d) => { d.open = false; d.querySelector("summary").toggleAttribute("data-on", !!d.querySelector("[aria-current]")); });
   window.scrollTo(0, 0);
-  // Quiz builder and Math Tools open inside the portal, under its menu.
-  if (name === "quiz" || name === "tools") {
-    const sub = (parts[1] || "").replace(/[^a-z0-9-]/g, ""), src = name === "quiz" ? "/quiz" : "/tools/" + (sub ? sub + "/" : "");
+  // Quiz builder, Math Tools and the Subject Explorer open inside the portal, under its menu.
+  if (name === "quiz" || name === "tools" || name === "explorer") {
+    const sub = (parts[1] || "").replace(/[^a-z0-9-]/g, ""), src = name === "quiz" ? "/quiz" : name === "explorer" ? "/tools/explorer" : "/tools/" + (sub ? sub + "/" : "");
     const f = document.getElementById("inframe");
-    if (!f || f.dataset.app !== name + sub) $("#main").innerHTML = `<iframe id="inframe" data-app="${name + sub}" src="${src}" title="${name === "quiz" ? "Quiz builder" : "Math Tools"}" style="width:100%;height:calc(100vh - 150px);min-height:520px;border:0;border-radius:16px;background:var(--surface)"></iframe>`;
+    if (!f || f.dataset.app !== name + sub) $("#main").innerHTML = `<iframe id="inframe" data-app="${name + sub}" src="${src}" title="${name === "quiz" ? "Quiz builder" : name === "explorer" ? "Subject Explorer" : "Math Tools"}" style="width:100%;height:calc(100vh - 150px);min-height:520px;border:0;border-radius:16px;background:var(--surface)"></iframe>`;
     return;
   }
   try {
     if (name === "course" && parts[1]) {
       if (!S.loaded) await loadAll();
-      return viewCourse(Number(parts[1]), parts[2] === "lesson" ? Number(parts[3]) : 0);
+      return await viewCourse(Number(parts[1]), parts[2] === "lesson" ? Number(parts[3]) : 0);
     }
     if (name === "homework" && parts[1]) {
       if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); }
-      return viewHomeworkItem(Number(parts[1]));
+      return await viewHomeworkItem(Number(parts[1]));
     }
-    if (name === "curriculum" && parts[1]) return viewStudentCurriculumCourse(Number(parts[1]));
+    if (name === "curriculum" && parts[1]) return await viewStudentCurriculumCourse(Number(parts[1]));
     if (name === "curriculum") { location.replace("#/plan"); return; } // Curriculum is now part of My Learning Plan
-    if (name === "chat") { $("#chatn").hidden = true; return openChat($("#main")); }
-    if (name === "resources") return viewResources(Number(parts[1]) || 0);
-    if (name === "plan") { if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); } return viewMyPlan(); }
+    if (name === "chat") { $("#chatn").hidden = true; return await openChat($("#main")); }
+    if (name === "resources") return await viewResources(Number(parts[1]) || 0);
+    if (name === "plan") { if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); } return await viewMyPlan(); }
     const show = () => ({ classes: viewClasses, courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
-    if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); return show(); }
+    if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); return await show(); }
     // Show straight away from what we have, then refresh quietly. Redraw only if something changed and the
     // student isn't typing or picking a time, and is still on the same page.
     show();

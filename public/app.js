@@ -80,7 +80,7 @@ async function requireUser(role) {
     const { user } = await api("/api/auth/me");
     if (user.role !== role) { location.href = user.role === "admin" ? "/teacher" : "/portal"; return null; }
     return user;
-  } catch (e) { location.href = "/login"; return null; }
+  } catch (e) { location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search + location.hash); return null; } // come back to this page after logging in
 }
 // Change-password form, shown in a container. onDone runs after success.
 function showPasswordForm(container, forced, onDone) {
@@ -132,13 +132,17 @@ function fitNav(nav) {
   const menu = more.querySelector(".popmenu");
   [...menu.children].forEach((el) => nav.insertBefore(el, more));
   more.hidden = true; nav.classList.add("navfit");
-  if (window.innerWidth <= 760) return; // phones keep the scrolling row
+  if (window.innerWidth <= 760) { // phones keep the scrolling row (top menus open from ☰): bring the current page into view
+    const cur = nav.querySelector('[aria-selected="true"]');
+    if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+    return;
+  }
   if (nav.scrollWidth <= nav.clientWidth + 1) return;
   more.hidden = false;
   const items = [...nav.children].filter((el) => el !== more);
   const isCurrent = (el) => el.getAttribute("aria-current") === "page" || el.getAttribute("aria-selected") === "true" || !!el.querySelector?.('[aria-current="page"]');
   for (let i = items.length - 1; i >= 0 && nav.scrollWidth > nav.clientWidth + 1; i--) {
-    if (isCurrent(items[i])) continue;
+    if (isCurrent(items[i]) || items[i].hasAttribute("data-pin")) continue; // data-pin: never goes under More
     menu.insertBefore(items[i], menu.firstChild);
   }
   more.classList.toggle("has-current", !!menu.querySelector('[aria-current="page"],[aria-selected="true"]'));
@@ -151,6 +155,48 @@ function watchNav(nav) {
   fitNav(nav);
 }
 document.addEventListener("DOMContentLoaded", () => document.querySelectorAll(".pillnav").forEach(watchNav));
+// ---- Phones: the top bar keeps the logo, bell and account; its menu and buttons open from a ☰ button (styles: "Phones" in app.css) ----
+function phoneMenu(bar) {
+  const nav = bar.querySelector(".pillnav");
+  if (window.self !== window.top) return; // shown inside the portal, which has its own menu
+  if (bar.querySelector(".menubtn") || bar.querySelectorAll(".pillnav a, .btn").length < 2 || (nav && nav.id === "crumbs")) return; // one button fits as it is
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "iconbtn menubtn"; b.textContent = "☰";
+  const set = (open) => { bar.classList.toggle("open", open); b.setAttribute("aria-expanded", String(open)); b.setAttribute("aria-label", open ? "Close menu" : "Open menu"); b.textContent = open ? "✕" : "☰"; };
+  set(false); bar.appendChild(b); bar.classList.add("hasmenu");
+  b.addEventListener("click", () => set(!bar.classList.contains("open")));
+  bar.addEventListener("click", (e) => { if (e.target.closest("a, .btn, .userchip, .sa-bell")) set(false); });
+  document.addEventListener("click", (e) => { if (bar.classList.contains("open") && !bar.contains(e.target)) set(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && bar.classList.contains("open")) { set(false); b.focus(); } });
+}
+document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("header.topbar").forEach(phoneMenu));
+// ---- Phones: a table too wide for the screen shows each row as a card, with the column names as labels ----
+// Lesson tables (.md), the weekly hours grid and the question-bank grid stay as tables and scroll sideways.
+const PHONE = window.matchMedia("(max-width: 760px)");
+function phoneTables() {
+  if (!PHONE.matches) return;
+  document.querySelectorAll("table").forEach((t) => {
+    if (!t.tHead || t.closest(".md, .rich, .av-hours, .katex") || t.matches(".bankcov, .keep")) return;
+    const heads = [...t.tHead.rows[t.tHead.rows.length - 1].cells];
+    if (heads.some((h) => h.colSpan > 1)) return;
+    if (!t.classList.contains("phonecards")) {
+      const box = t.parentElement, pad = getComputedStyle(box), room = box.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
+      if (!box.clientWidth || (heads.length < 4 && t.offsetWidth <= room + 1)) return; // hidden, or it fits
+      t.classList.add("phonecards");
+    }
+    [...t.tBodies].forEach((body) => [...body.rows].forEach((r) => {
+      if (r.dataset.pc) return; r.dataset.pc = "1";
+      [...r.cells].forEach((c, i) => { const l = i && c.colSpan === 1 && heads[i] ? heads[i].textContent.trim() : ""; if (l) c.dataset.l = l; });
+    }));
+  });
+}
+document.addEventListener("DOMContentLoaded", () => {
+  let queued = false;
+  const again = () => { if (queued || !PHONE.matches) return; queued = true; requestAnimationFrame(() => { queued = false; phoneTables(); }); };
+  again(); PHONE.addEventListener("change", again);
+  new MutationObserver(again).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("toggle", again, true); // tables inside <details>
+});
 // Hover help: a short "what it is · how to use it" note on menu items, for every dashboard (admin, teacher, student, parent).
 // Add or edit a note here; it is matched by the menu item's visible label.
 const NAV_HELP = {
@@ -175,6 +221,7 @@ const NAV_HELP = {
   "Student LPs": "Saved plans for a course (units in order, weeks each). Use one to set a student's goal.",
   "Earnings": "Your completed classes this month and what they pay.",
   "Assign": "Give homework, a quiz, a unit test or a mid-term to a student.",
+  "Subject Explorer": "Fly through every subject as a planet: tap one to see its units and open their math tools.",
   "Quiz builder": "Pick topics, difficulty and number of questions to make a quiz; save it to finish later.",
   "Homework": "Your homework: open it, do it on the page or upload your work, and see marks and feedback.",
   "My Learning Plan": "Your learning plan: lessons done, what's next and your strong and weak areas.",
@@ -197,7 +244,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.q
 // ---------- "New" dots ----------
 // A small dot beside a new feature. It goes away when the user opens the feature (markSeen), or 30 days after the
 // date below. To mark a new feature: add "<key>": "YYYY-MM-DD" here, then put newDot("<key>") next to its name.
-const NEW_FEATURES = { sheetmaker: "2026-12-19", "package-offer": "2026-12-18", "packages-tab": "2026-12-18", "packages-page": "2026-12-18", people: "2026-12-18", "student-manage": "2026-12-18", sessions: "2026-12-16", bugs: "2026-12-16", payments: "2026-12-15", "parent-packages": "2026-12-15", "admin-availability": "2026-12-15", "tidy-db": "2026-12-15" };
+const NEW_FEATURES = { revenue: "2026-12-24", sheetmaker: "2026-12-19", "package-offer": "2026-12-18", "packages-tab": "2026-12-18", "packages-page": "2026-12-18", people: "2026-12-18", "student-manage": "2026-12-18", sessions: "2026-12-16", bugs: "2026-12-16", payments: "2026-12-15", "parent-packages": "2026-12-15", "admin-availability": "2026-12-15", "tidy-db": "2026-12-15" };
 function seenNew(key) { try { return localStorage.getItem("seen_" + key) === "1"; } catch { return false; } }
 function markSeen(key) { try { localStorage.setItem("seen_" + key, "1"); } catch { /* storage off: dot stays until it expires */ } document.querySelectorAll(`.new-dot[data-new="${key}"]`).forEach((d) => d.remove()); }
 function newDot(key) {

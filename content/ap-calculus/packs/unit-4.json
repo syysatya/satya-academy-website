@@ -1,0 +1,1635 @@
+{
+ "name": "Unit 4: Contextual Applications of Differentiation",
+ "topics": [
+  {
+   "lesson": "4.1 Interpreting the Meaning of the Derivative in Context",
+   "objectives": "Explain a derivative in words, with units.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$C(x)$ is the cost, in dollars, of making $x$ chairs. What are the units of $C'(x)$?",
+     "choices": [
+      "Dollars",
+      "Dollars per chair",
+      "Dollars per chair per chair",
+      "Chairs per dollar"
+     ],
+     "correctIndex": 1,
+     "explanation": "Output unit over input unit."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$W(t)$ is the water in a tank, in liters, at time $t$ hours, and $W'(3) = -5$. Which is the best interpretation?",
+     "choices": [
+      "At $t = 3$ hours, the amount of water is decreasing at $5$ liters per hour.",
+      "During the first $3$ hours, the tank loses $5$ liters.",
+      "At $t = 3$ hours, the water is decreasing at $-5$ liters per hour.",
+      "At $t = 3$ hours, there are $5$ liters less than at the start."
+     ],
+     "correctIndex": 0,
+     "explanation": "It is an instant rate, and \"decreasing\" already gives the sign."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$P(t)$ is a population, $t$ in years. $P'(10) = 200$ and $P''(10) = -30$. At $t = 10$ the population is",
+     "choices": [
+      "increasing, and its growth rate is rising",
+      "decreasing at $30$ per year",
+      "decreasing, and its rate is slowing",
+      "increasing, and its growth rate is slowing"
+     ],
+     "correctIndex": 3,
+     "explanation": "$P' > 0$ means increasing. $P'' < 0$ means the rate $P'$ is falling."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$v(t)$ is a car's velocity in meters per second, $t$ in seconds. What are the units of $v'(t)$?",
+     "choices": [
+      "Meters",
+      "Seconds per meter",
+      "Meters per second per second",
+      "Meters per second"
+     ],
+     "correctIndex": 2,
+     "explanation": "Velocity units divided by time units. That is acceleration."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$G(p)$ is the number of phones sold, in thousands, at a price of $p$ dollars. $G'(400) = -0.25$. If the price rises from 400 to 404 dollars, sales change by about",
+     "choices": [
+      "$250$ fewer phones",
+      "$1000$ fewer phones",
+      "$1000$ more phones",
+      "$1$ fewer phone"
+     ],
+     "correctIndex": 1,
+     "explanation": "$-0.25 \\times 4 = -1$ thousand phones."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$H(d)$ is the temperature of the ocean, in degrees Celsius, at a depth of $d$ meters. What are the units of $H'(d)$?",
+     "choices": [
+      "Degrees Celsius",
+      "Degrees Celsius per meter",
+      "Degrees Celsius per second",
+      "Meters per degree Celsius"
+     ],
+     "correctIndex": 1,
+     "explanation": "The units of a derivative are the output units divided by the input units. The input here is depth, not time."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph shows the height $h$ of a plant, in centimeters, after $t$ days. The horizontal axis is $t$. The tangent line at $t = 4$ is also shown.\n\n![Graph of h](/course-img/ap-calc/u4-plant.svg)\n\nWhat does the slope of the tangent line tell us?",
+     "choices": [
+      "On day $4$ the plant is growing at $0.5$ cm per day",
+      "On day $4$ the plant is $0.5$ cm tall",
+      "On day $4$ the plant is growing at $2$ cm per day",
+      "During the first $4$ days the plant grew $0.5$ cm"
+     ],
+     "correctIndex": 0,
+     "explanation": "The tangent line passes through $(0, 3)$ and $(4, 5)$, so its slope is $\\dfrac{5 - 3}{4} = 0.5$. This is the rate at the moment $t = 4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$F(v)$ is the fuel economy of a car, in miles per gallon, when it is driven at $v$ miles per hour. What does $F'(60) = -0.3$ mean?",
+     "choices": [
+      "After $60$ minutes, fuel economy is falling by $0.3$ miles per gallon each minute",
+      "At $60$ mph, the car is slowing down by $0.3$ miles per hour",
+      "At $60$ mph, the car uses $0.3$ gallons for each mile",
+      "At $60$ mph, fuel economy falls by about $0.3$ miles per gallon for each extra mile per hour of speed"
+     ],
+     "correctIndex": 3,
+     "explanation": "The input is speed, so the rate is \"for each extra mile per hour\". Nothing here is about time."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$T(n)$ is the time, in minutes, that a driver needs to deliver $n$ parcels. Which is the best meaning of $T'(50) = 2$?",
+     "choices": [
+      "The driver delivers $2$ parcels per minute",
+      "Each of the first $50$ parcels takes exactly $2$ minutes",
+      "After $50$ parcels, one more parcel takes about $2$ more minutes",
+      "The first $50$ parcels take $2$ minutes"
+     ],
+     "correctIndex": 2,
+     "explanation": "$T'(50)$ is in minutes per parcel, at $n = 50$. It tells us about the next parcel, not about the average of the first $50$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$D(t)$ is the depth of a lake, in meters, after $t$ hours. Which says: \"After $3$ hours the lake is $12$ meters deep, and the depth is falling at $0.5$ meters per hour\"?",
+     "choices": [
+      "$D'(3) = 12$ and $D(3) = -0.5$",
+      "$D(3) = 12$ and $D'(3) = -0.5$",
+      "$D(12) = 3$ and $D'(12) = -0.5$",
+      "$D(3) = 12$ and $D'(3) = 0.5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The depth is a value of $D$. The rate is a value of $D'$, and it is negative because the depth is falling."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$R(t)$ is the rate at which snow is falling, in centimeters per hour, $t$ hours after midnight. What does $R'(4) = 1.5$ mean?",
+     "choices": [
+      "At 4 a.m. the rate of snowfall is increasing at $1.5$ centimeters per hour per hour",
+      "Between midnight and 4 a.m., $1.5$ centimeters of snow falls",
+      "At 4 a.m. there are $1.5$ centimeters of snow on the ground",
+      "At 4 a.m. snow is falling at $1.5$ centimeters per hour"
+     ],
+     "correctIndex": 0,
+     "explanation": "$R$ is already a rate. So $R'$ tells us how fast that rate is changing, and \"per hour\" appears twice in the units."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The value of a car, in dollars, $t$ years after it is bought is $V(t) = 24000(0.85)^t$. Which statement is true at $t = 3$?",
+     "choices": [
+      "The value is increasing at about $2395$ dollars per year",
+      "The value is decreasing at about $14739$ dollars per year",
+      "The car has lost about $2395$ dollars since it was bought",
+      "The value is decreasing at about $2395$ dollars per year"
+     ],
+     "correctIndex": 3,
+     "explanation": "The calculator gives $V'(3) \\approx -2395$. The negative sign means decreasing. $14739$ dollars is the value $V(3)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The amount of medicine in a patient's blood is $M(t) = 50te^{-0.4t}$ milligrams, $t$ hours after it is taken. When is the first time that the amount is **decreasing** at $5$ milligrams per hour?",
+     "choices": [
+      "$t = 7.479$",
+      "$t = 11.960$",
+      "$t = 3.523$",
+      "$t = 2.500$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Decreasing at $5$ means $M'(t) = -5$. A calculator gives $t \\approx 3.523$ and $t \\approx 7.479$, and the first is $3.523$. $t = 2.5$ is where $M'(t) = 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$S(t)$ is the total number of people who have entered a museum $t$ hours after it opens, and $S'(5) = 40$. Which statement does **not** have to be true?",
+     "choices": [
+      "The units of $S'(5)$ are people per hour",
+      "Exactly $40$ people enter between $t = 5$ and $t = 6$",
+      "At $t = 5$, people are entering at a rate of $40$ per hour",
+      "The graph of $S$ has a tangent line with slope $40$ at $t = 5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$S'(5)$ is the rate at one moment. The rate can change during the next hour, so the number who enter may be more or less than $40$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A child's weight is $W(h)$ kilograms when the height is $h$ centimeters. The height at age $t$ years is $h(t)$. At age $10$, $h(10) = 140$, $h'(10) = 6$ and $W'(140) = 0.8$. How fast is the child's weight changing at age $10$?",
+     "choices": [
+      "$4.8$ kilograms per year",
+      "$0.8$ kilograms per year",
+      "$7.5$ kilograms per year",
+      "$6.8$ kilograms per year"
+     ],
+     "correctIndex": 0,
+     "explanation": "By the chain rule, $\\dfrac{dW}{dt} = \\dfrac{dW}{dh} \\cdot \\dfrac{dh}{dt} = 0.8 \\cdot 6 = 4.8$. The units multiply too: (kg per cm)(cm per year) = kg per year."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Interpreting a derivative and a second derivative",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "The temperature of a cup of tea is $T(t) = 20 + 75e^{-0.05t}$ degrees Celsius, $t$ minutes after it is made.\n\n**Part A** Find $T'(10)$. Include units.\n\n**Part B** Explain the meaning of $T'(10)$ in this context.\n\n**Part C** Find $T''(10)$. Use it to say whether the tea is cooling faster and faster or more and more slowly at $t = 10$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: About -2.274 (or -2.275) degrees Celsius per minute, with units"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Ten minutes after it is made, the tea is cooling at about 2.274 degrees Celsius per minute"
+      },
+      {
+       "points": 1,
+       "criterion": "C: T''(10) is about 0.114"
+      },
+      {
+       "points": 1,
+       "criterion": "C: More and more slowly, because T' is negative and T'' is positive"
+      }
+     ],
+     "solution": "**A** $T'(t) = -3.75e^{-0.05t}$, so $T'(10) \\approx -2.274$ degrees Celsius per minute.\n\n**B** Ten minutes after the tea is made, its temperature is decreasing at about $2.274$ degrees Celsius per minute.\n\n**C** $T''(t) = 0.1875e^{-0.05t}$, so $T''(10) \\approx 0.114$. $T'$ is negative and increasing toward $0$, so the tea is cooling more and more slowly."
+    }
+   ],
+   "focus": ":::key A full interpretation has four parts\n1. **When:** at the input value, with units\n2. **What:** the quantity, by name\n3. **Direction:** increasing or decreasing\n4. **How fast:** the number, with units of output per input\n:::\n:::example Temperature\n$H(t)$ is the temperature of an oven in °F, $t$ minutes after it is turned off. Interpret $H(15) = 420$ and $H'(15) = -11$.\n:::solution\n$H(15) = 420$: at $t = 15$ minutes, the oven is $420$ °F.\n\n$H'(15) = -11$: at $t = 15$ minutes, the oven's temperature is **decreasing** at a rate of $11$ °F **per minute**.\n:::\n:::\n:::warning\nSay \"decreasing at $11$\", not \"decreasing at $-11$\". And never write \"during the first $15$ minutes\" for a derivative. It is an instant.\n:::\n**Units of $f''$:** (output unit) per (input unit) per (input unit)."
+  },
+  {
+   "lesson": "4.2 Straight-Line Motion: Connecting Position, Velocity, and Acceleration",
+   "objectives": "Analyze motion on a line.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$x(t) = t^2 - 8t + 3$. When is the particle at rest?",
+     "choices": [
+      "$t = 0$",
+      "$t = 8$",
+      "$t = 4$",
+      "$t = 2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$v(t) = 2t - 8 = 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "At time $t = 2$, $v(2) = -3$ and $a(2) = -5$. At $t = 2$ the particle is",
+     "choices": [
+      "moving right and slowing down",
+      "moving left and speeding up",
+      "moving left and slowing down",
+      "moving right and speeding up"
+     ],
+     "correctIndex": 1,
+     "explanation": "$v < 0$ is left. The same signs mean speed increases."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A particle has velocity $v(t) = e^{\\sin t} - 1.5$ for $0 \\le t \\le 6$. What is its acceleration at $t = 2$?",
+     "choices": [
+      "$-1.033$",
+      "$0.983$",
+      "$2.483$",
+      "$-0.416$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$a(2) = v'(2) \\approx -1.033$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$v(t) = t(t - 2)^2(t - 5)$ for $t > 0$. At which time does the particle change direction?",
+     "choices": [
+      "$t = 2$ only",
+      "Never",
+      "$t = 2$ and $t = 5$",
+      "$t = 5$ only"
+     ],
+     "correctIndex": 3,
+     "explanation": "$(t - 2)^2$ does not change sign, so $v$ changes sign only at $5$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$x(t) = 2t^3 - 15t^2 + 24t$ for $t \\ge 0$. On which intervals is the particle slowing down?",
+     "choices": [
+      "$(1, 4)$",
+      "$\\left(1, \\frac{5}{2}\\right)$ and $(4, \\infty)$",
+      "$(0, 1)$ and $\\left(\\frac{5}{2}, 4\\right)$",
+      "$\\left(0, \\frac{5}{2}\\right)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$v = 6(t - 1)(t - 4)$, $a = 12t - 30$. Opposite signs on $(0, 1)$ and $(2.5, 4)$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph shows the velocity $v$ of a particle, in meters per second. The horizontal axis is time $t$, in seconds.\n\n![Graph of v](/course-img/ap-calc/u4-velocity.svg)\n\nWhat is the acceleration of the particle at $t = 2$?",
+     "choices": [
+      "$4$ m/s²",
+      "$0$ m/s²",
+      "$2$ m/s²",
+      "$-2$ m/s²"
+     ],
+     "correctIndex": 2,
+     "explanation": "Acceleration is the slope of the velocity graph. From $(0, -2)$ to $(3, 4)$ the slope is $\\dfrac{4 - (-2)}{3} = 2$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "A particle has velocity $v(t) = t^2 - 6t$. What is its **speed** at $t = 1$?",
+     "choices": [
+      "$-4$",
+      "$5$",
+      "$-5$",
+      "$7$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$v(1) = 1 - 6 = -5$. Speed is the absolute value of velocity, so it is $5$. Speed is never negative."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph shows the velocity $v$ of a particle for $0 \\le t \\le 8$. The horizontal axis is time $t$.\n\n![Graph of v](/course-img/ap-calc/u4-velocity.svg)\n\nAt which times does the particle change direction?",
+     "choices": [
+      "$t = 1$ and $t = 7$",
+      "$t = 3$ and $t = 5$",
+      "$t = 1$ only",
+      "$t = 1$, $t = 3$, $t = 5$ and $t = 7$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The particle changes direction when $v$ changes sign, and that is where the graph crosses the horizontal axis. At $t = 3$ and $t = 5$ only the acceleration changes."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph shows the velocity $v$ of a particle for $0 \\le t \\le 8$. The horizontal axis is time $t$.\n\n![Graph of v](/course-img/ap-calc/u4-velocity.svg)\n\nOn which intervals is the particle speeding up?",
+     "choices": [
+      "$1 < t < 7$",
+      "$0 < t < 1$ and $5 < t < 7$",
+      "$0 < t < 3$",
+      "$1 < t < 3$ and $7 < t < 8$"
+     ],
+     "correctIndex": 3,
+     "explanation": "It speeds up when $v$ and its slope have the same sign. On $(1, 3)$ both are positive. On $(7, 8)$ both are negative. In other words, the graph moves away from the axis."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph shows the **position** $s$ of a particle on a horizontal line, where right is positive. The horizontal axis is time $t$.\n\n![Graph of s](/course-img/ap-calc/u4-position.svg)\n\nWhen is the particle moving left?",
+     "choices": [
+      "$4 < t < 5.5$",
+      "$0 < t < 2$",
+      "$2 < t < 4$",
+      "Never, because the graph is above the axis"
+     ],
+     "correctIndex": 2,
+     "explanation": "Moving left means the position is decreasing. The graph goes down only between $t = 2$ and $t = 4$. The height is the position, not the velocity."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A particle has velocity $v(t) = 3\\cos\\left(\\dfrac{t^2}{4}\\right)$ for $0 \\le t \\le 4$. What is its acceleration at the moment when it is at rest?",
+     "choices": [
+      "$-3.000$",
+      "$-3.760$",
+      "$2.507$",
+      "$0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "First solve $v(t) = 0$: $t \\approx 2.507$. Then the calculator gives $a(2.507) = v'(2.507) \\approx -3.760$. Being at rest does not mean that the acceleration is $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "At $t = 3$ a particle has velocity $-6$ and acceleration $2$. A student says: \"The acceleration is positive, so the particle is speeding up.\" Which is correct?",
+     "choices": [
+      "The particle is slowing down, because velocity and acceleration have opposite signs",
+      "The particle is speeding up, because the velocity is negative",
+      "The particle is moving right, because the acceleration is positive",
+      "The student is correct"
+     ],
+     "correctIndex": 0,
+     "explanation": "The velocity is changing from $-6$ toward $0$, so the speed is getting smaller. We always compare the two signs."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A particle has position $x(t) = t^3 - 6t^2 + 9t$ for $t \\ge 0$. What is the total **distance** it travels from $t = 0$ to $t = 3$?",
+     "choices": [
+      "$4$",
+      "$12$",
+      "$0$",
+      "$8$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$v(t) = 3(t - 1)(t - 3)$, so it turns at $t = 1$. $x(0) = 0$, $x(1) = 4$ and $x(3) = 0$. Distance $= 4 + 4 = 8$. The displacement is $0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Two particles move on the $x$-axis with positions $x_1(t) = -\\cos t$ and $x_2(t) = \\ln(t + 1)$. What is the first time $t > 0$ when they have the same velocity?",
+     "choices": [
+      "$1.000$",
+      "$1.571$",
+      "$0.651$",
+      "$2.881$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Set the derivatives equal: $\\sin t = \\dfrac{1}{t + 1}$. A calculator gives $t \\approx 0.651$ first, and then $t \\approx 2.881$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A particle has position $x(t) = t^3 - 6t^2 + 9t + 2$. What is its speed when its acceleration is $0$?",
+     "choices": [
+      "$0$",
+      "$3$",
+      "$4$",
+      "$-3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$a(t) = 6t - 12 = 0$ gives $t = 2$. $v(2) = 12 - 24 + 9 = -3$, so the speed is $3$. $4$ is the position at $t = 2$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Analyzing motion from a position function",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "A particle moves along the $x$-axis. Its position is $x(t) = t^3 - 9t^2 + 24t$ for $0 \\le t \\le 6$.\n\n**Part A** Find all times when the particle is at rest.\n\n**Part B** On which interval is the particle moving left? Give a reason.\n\n**Part C** At $t = 2.5$, is the particle speeding up or slowing down? Give a reason.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: t = 2 and t = 4, from v(t) = 3t^2 - 18t + 24 = 0"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 2 < t < 4, because v(t) < 0 there"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Finds that v(2.5) and a(2.5) are both negative"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Speeding up, because velocity and acceleration have the same sign"
+      }
+     ],
+     "solution": "**A** $v(t) = 3t^2 - 18t + 24 = 3(t - 2)(t - 4) = 0$, so $t = 2$ and $t = 4$.\n\n**B** $v(t) < 0$ for $2 < t < 4$, so the particle moves left on that interval.\n\n**C** $v(2.5) = 3(0.5)(-1.5) = -2.25$ and $a(2.5) = 6(2.5) - 18 = -3$. Both are negative, so the particle is speeding up."
+    }
+   ],
+   "focus": ":::key The chain of motion\n$$x(t) \\;\\xrightarrow{\\text{derivative}}\\; v(t) = x'(t) \\;\\xrightarrow{\\text{derivative}}\\; a(t) = v'(t) = x''(t) \\qquad \\text{speed} = |v(t)|$$\n:::\n| Question | What to check |\n|---|---|\n| At rest | $v = 0$ |\n| Moving right / left | $v > 0$ / $v < 0$ |\n| Changes direction | $v$ **changes sign** |\n| Speeding up | $v$ and $a$ have the **same** sign |\n| Slowing down | $v$ and $a$ have **opposite** signs |\n\n:::example Sign chart\n$x(t) = t^3 - 6t^2 + 9t$, $t \\ge 0$. When is the particle speeding up?\n:::solution\n$v = 3(t - 1)(t - 3)$ and $a = 6(t - 2)$.\n\n| | $(0,1)$ | $(1,2)$ | $(2,3)$ | $(3,\\infty)$ |\n|---|---|---|---|---|\n| $v$ | $+$ | $-$ | $-$ | $+$ |\n| $a$ | $-$ | $-$ | $+$ | $+$ |\n\nSpeeding up on $(1, 2)$ and $(3, \\infty)$, because $v$ and $a$ have the same sign.\n:::\n:::\n:::warning\nNegative acceleration does **not** always mean slowing down. If $v$ is also negative, the particle is speeding up.\n:::"
+  },
+  {
+   "lesson": "4.3 Rates of Change in Applied Contexts Other Than Motion",
+   "objectives": "Use derivatives as rates in any context.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The volume of a melting ice block is $V(t) = 500 - 20t + 0.2t^2$ cm³, $t$ in minutes. How fast is it changing at $t = 10$?",
+     "choices": [
+      "Increasing at $16$ cm³ per minute",
+      "Decreasing at $320$ cm³ per minute",
+      "Decreasing at $20$ cm³ per minute",
+      "Decreasing at $16$ cm³ per minute"
+     ],
+     "correctIndex": 3,
+     "explanation": "$V'(10) = -20 + 4 = -16$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "People enter a park at rate $E(t) = 60 + 25\\sin(0.5t)$ and leave at rate $L(t) = 40 + 6t$ people per hour. At $t = 5$, the number of people in the park is",
+     "choices": [
+      "increasing, because $E(5) \\approx 74.962$",
+      "decreasing, because $L'(5) > 0$",
+      "increasing, because $E(5) - L(5) \\approx 4.962$",
+      "decreasing, because $E(5) - L(5) \\approx -4.962$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$E(5) \\approx 74.962$ and $L(5) = 70$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The radius of a circle is $r$ cm. What is the instantaneous rate of change of its area with respect to $r$ when $r = 3$?",
+     "choices": [
+      "$3\\pi$ cm² per cm",
+      "$6\\pi$ cm² per cm",
+      "$9\\pi$ cm² per cm",
+      "$6\\pi$ cm² per second"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{dA}{dr} = 2\\pi r$. The rate is per cm, not per second."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$Q(t) = 80e^{-0.1t}$ grams remain after $t$ days. At what rate is the amount changing at $t = 10$?",
+     "choices": [
+      "$-\\dfrac{8}{e}$ grams per day",
+      "$-\\dfrac{80}{e}$ grams per day",
+      "$-8$ grams per day",
+      "$\\dfrac{80}{e}$ grams per day"
+     ],
+     "correctIndex": 0,
+     "explanation": "$Q'(t) = -8e^{-0.1t}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Sand is added at $5$ kg per minute and removed at $R(t) = t^2 - 4t + 8$ kg per minute, $0 \\le t \\le 6$. When is the amount of sand increasing?",
+     "choices": [
+      "$0 < t < 2$",
+      "$0 < t < 1$ and $3 < t < 6$",
+      "$2 < t < 6$",
+      "$1 < t < 3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$5 > t^2 - 4t + 8$ means $(t - 1)(t - 3) < 0$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The number of people in a line is $N(t) = 200 + 50t - 2t^2$, $t$ minutes after a ticket office opens. How fast is the line growing at $t = 10$?",
+     "choices": [
+      "$30$ people per minute",
+      "$500$ people per minute",
+      "$50$ people per minute",
+      "$10$ people per minute"
+     ],
+     "correctIndex": 3,
+     "explanation": "$N'(t) = 50 - 4t$, so $N'(10) = 10$. $500$ is the number of people in the line, $N(10)$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Water enters a tank at rate $E$ and leaves at rate $L$, both in gallons per hour. The horizontal axis is time $t$, in hours.\n\n![Graph of E and L](/course-img/ap-calc/u4-rates.svg)\n\nAt $t = 4$, how fast is the amount of water in the tank changing?",
+     "choices": [
+      "Increasing at $10$ gallons per hour",
+      "It is not changing, because $E$ is at its highest point",
+      "Increasing at $2$ gallons per hour",
+      "Increasing at $6$ gallons per hour"
+     ],
+     "correctIndex": 2,
+     "explanation": "The rate of change of the amount is $E - L = 6 - 4 = 2$. $E$ is a rate, so a high point of $E$ does not mean that the water stops rising."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Water enters a tank at rate $E$ and leaves at rate $L$, both in gallons per hour. The horizontal axis is time $t$, in hours, for $0 \\le t \\le 8$.\n\n![Graph of E and L](/course-img/ap-calc/u4-rates.svg)\n\nWhen is the amount of water in the tank **decreasing**?",
+     "choices": [
+      "$2 < t < 6$",
+      "$0 < t < 2$ and $6 < t < 8$",
+      "$4 < t < 8$",
+      "$6 < t < 8$ only"
+     ],
+     "correctIndex": 1,
+     "explanation": "The amount decreases when more water leaves than enters, so $E < L$. That is where the blue graph is below the red line."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The money earned from selling $x$ tickets is $R(x) = 40x - 0.05x^2$ dollars. What is $R'(100)$, and what does it mean?",
+     "choices": [
+      "$30$; when $100$ tickets are sold, one more ticket brings in about $30$ dollars",
+      "$35$; when $100$ tickets are sold, one more ticket brings in about $35$ dollars",
+      "$3500$; when $100$ tickets are sold, one more ticket brings in about $3500$ dollars",
+      "$30$; the first $100$ tickets bring in $30$ dollars in total"
+     ],
+     "correctIndex": 0,
+     "explanation": "$R'(x) = 40 - 0.1x$, so $R'(100) = 30$ dollars per ticket. $3500$ is $R(100)$, and $35$ is the average per ticket."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The pressure $P$ (in kilopascals) and volume $V$ (in liters) of a gas satisfy $PV = 600$. What is the instantaneous rate of change of $P$ with respect to $V$ when $V = 20$?",
+     "choices": [
+      "$1.5$ kilopascals per liter",
+      "$30$ kilopascals per liter",
+      "$-30$ kilopascals per liter",
+      "$-1.5$ kilopascals per liter"
+     ],
+     "correctIndex": 3,
+     "explanation": "$P = \\dfrac{600}{V}$, so $\\dfrac{dP}{dV} = -\\dfrac{600}{V^2} = -\\dfrac{600}{400} = -1.5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Cars enter a parking lot at rate $E(t)$ and leave at rate $L(t)$, in cars per hour. At $t = 3$: $E(3) = 80$, $L(3) = 50$ and $E'(3) = -10$. A student says: \"$E'(3)$ is negative, so the number of cars in the lot is decreasing.\" Which is correct?",
+     "choices": [
+      "The number of cars is decreasing, because $E'(3) < L(3)$",
+      "The student is correct",
+      "The number of cars is increasing, because $E(3) > L(3)$",
+      "The number of cars is increasing at $20$ cars per hour"
+     ],
+     "correctIndex": 2,
+     "explanation": "The number of cars changes at the rate $E(3) - L(3) = 30$ cars per hour. $E'(3) = -10$ only tells us that cars are entering less quickly than before."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The concentration of a drug in the blood is $C(t) = \\dfrac{12t}{t^2 + 4}$ milligrams per liter after $t$ hours. At $t = 3.5$, the concentration is",
+     "choices": [
+      "decreasing at about $2.585$ milligrams per liter per hour",
+      "decreasing at about $0.375$ milligrams per liter per hour",
+      "increasing at about $0.375$ milligrams per liter per hour",
+      "increasing at about $1.714$ milligrams per liter per hour"
+     ],
+     "correctIndex": 1,
+     "explanation": "The calculator gives $C'(3.5) \\approx -0.375$. $2.585$ is the concentration $C(3.5)$, and $1.714$ comes from dividing the two derivatives."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For $0 \\le t \\le 7$, visitors enter a zoo at rate $E(t) = 20 + 10\\sin\\left(\\dfrac{t^2}{10}\\right)$ and leave at rate $L(t) = 10 + 4t$, both in people per minute. At what time does the number of visitors in the zoo change from increasing to decreasing?",
+     "choices": [
+      "$t = 4.617$",
+      "$t = 5.605$",
+      "$t = 2.500$",
+      "$t = 3.963$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The number changes from increasing to decreasing when $E(t) - L(t)$ changes from positive to negative. A calculator gives $E = L$ at $t \\approx 4.617$. $t = 3.963$ is where $E$ is greatest."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Water in a cone-shaped cup with depth $h$ centimeters has volume $V = \\dfrac{\\pi h^3}{12}$ cubic centimeters. At which depth is the rate of change of $V$ with respect to $h$ equal to $9\\pi$ cubic centimeters per centimeter?",
+     "choices": [
+      "$36$ cm",
+      "$\\sqrt[3]{108}$ cm",
+      "$3$ cm",
+      "$6$ cm"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{dV}{dh} = \\dfrac{3\\pi h^2}{12} = \\dfrac{\\pi h^2}{4} = 9\\pi$, so $h^2 = 36$ and $h = 6$. The last choice solves $V = 9\\pi$ instead."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$Q(t) = t^3 + 2t$ liters of oil have flowed through a pipe after $t$ minutes. At which time in $0 < t < 3$ is the instantaneous flow rate equal to the average flow rate on $0 \\le t \\le 3$?",
+     "choices": [
+      "$\\sqrt{\\dfrac{11}{3}}$ minutes",
+      "$3$ minutes",
+      "$\\sqrt{3}$ minutes",
+      "$\\dfrac{3}{2}$ minutes"
+     ],
+     "correctIndex": 2,
+     "explanation": "The average rate is $\\dfrac{33 - 0}{3} = 11$. Set $3t^2 + 2 = 11$, so $t^2 = 3$ and $t = \\sqrt{3}$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Water flowing in and out of a tank",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "For $0 \\le t \\le 8$, water flows into a tank at rate $F(t) = 12 + 5\\cos\\left(\\dfrac{t}{2}\\right)$ and drains out at rate $D(t) = 2 + 1.5t$. Both rates are in liters per minute, and $t$ is in minutes.\n\n**Part A** At $t = 3$, is the amount of water in the tank increasing or decreasing? Give a reason.\n\n**Part B** At what time does the amount of water change from increasing to decreasing?\n\n**Part C** Find $F'(3)$ and explain its meaning in this context.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Increasing, because F(3) - D(3) is about 5.854, which is positive"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Solves F(t) = D(t)"
+      },
+      {
+       "points": 1,
+       "criterion": "B: t is about 4.532 (or 4.531) minutes"
+      },
+      {
+       "points": 1,
+       "criterion": "C: F'(3) is about -2.494; at t = 3 the rate at which water flows in is decreasing at about 2.494 liters per minute per minute"
+      }
+     ],
+     "solution": "**A** $F(3) \\approx 12.354$ and $D(3) = 6.5$. Since $F(3) - D(3) \\approx 5.854 > 0$, the amount of water is increasing.\n\n**B** $F(t) = D(t)$ at $t \\approx 4.532$ minutes. Before this time $F > D$, and after it $F < D$.\n\n**C** $F'(3) \\approx -2.494$. At $t = 3$ minutes, the rate at which water flows into the tank is decreasing at about $2.494$ liters per minute per minute."
+    }
+   ],
+   "focus": "Any derivative is a rate. The same tools work for volume, cost, temperature or population.\n\n:::key Two rates at once\nIf something enters at rate $E(t)$ and leaves at rate $L(t)$, then the amount $A(t)$ satisfies\n$$A'(t) = E(t) - L(t)$$\nThe amount is **increasing** when $E(t) > L(t)$.\n:::\n:::example In and out\nWater enters a tank at $E(t) = 12 - t$ and leaves at $L(t) = 3 + 0.5t$ liters per minute. Is the amount increasing at $t = 4$?\n:::solution\n$A'(4) = E(4) - L(4) = 8 - 5 = 3 > 0$. Yes, it increases at $3$ liters per minute.\n:::\n:::\n:::example Is the rate itself changing?\nIn the same tank, is the rate of change of the amount increasing or decreasing at $t = 4$?\n:::solution\n$A''(t) = E'(t) - L'(t) = -1 - 0.5 = -1.5 < 0$. The rate of change is decreasing.\n:::\n:::\n:::warning\n\"The **amount** is increasing\" is about $A'$. \"The **rate** is increasing\" is about $A''$. Read which one the question asks.\n:::"
+  },
+  {
+   "lesson": "4.4 Introduction to Related Rates",
+   "objectives": "Write equations that connect rates over time.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The side of a cube grows at $0.5$ cm per second. How fast is the volume growing when the side is $4$ cm?",
+     "choices": [
+      "$24$ cm³ per second",
+      "$6$ cm³ per second",
+      "$48$ cm³ per second",
+      "$8$ cm³ per second"
+     ],
+     "correctIndex": 0,
+     "explanation": "$3(16)(0.5) = 24$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$x^2 + y^2 = 100$, $\\dfrac{dx}{dt} = 3$. What is $\\dfrac{dy}{dt}$ when $x = 6$ and $y = 8$?",
+     "choices": [
+      "$-4$",
+      "$-\\dfrac{3}{4}$",
+      "$\\dfrac{9}{4}$",
+      "$-\\dfrac{9}{4}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$2(6)(3) + 2(8)\\dfrac{dy}{dt} = 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The length of a rectangle decreases at $2$ cm/s and the width increases at $2$ cm/s. When the length is $9$ and the width is $5$, the area is",
+     "choices": [
+      "decreasing at $8$ cm²/s",
+      "increasing at $28$ cm²/s",
+      "increasing at $8$ cm²/s",
+      "not changing"
+     ],
+     "correctIndex": 2,
+     "explanation": "$l\\,w' + w\\,l' = 9(2) + 5(-2) = 8$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The area of a circle grows at $10\\pi$ cm² per second. How fast is the radius growing when the radius is $5$ cm?",
+     "choices": [
+      "$2$ cm per second",
+      "$1$ cm per second",
+      "$\\dfrac{1}{5}$ cm per second",
+      "$5$ cm per second"
+     ],
+     "correctIndex": 1,
+     "explanation": "$10\\pi = 2\\pi(5)\\dfrac{dr}{dt}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The radius of a sphere increases at a constant rate. When the radius is $3$ cm, the volume increases at $72\\pi$ cm³/s. How fast is the surface area ($S = 4\\pi r^2$) increasing then?",
+     "choices": [
+      "$48\\pi$ cm²/s",
+      "$36\\pi$ cm²/s",
+      "$24\\pi$ cm²/s",
+      "$72\\pi$ cm²/s"
+     ],
+     "correctIndex": 0,
+     "explanation": "$72\\pi = 36\\pi\\,r'$, so $r' = 2$. $S' = 8\\pi r\\,r' = 48\\pi$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "If $y = 5x - 2$ and $\\dfrac{dx}{dt} = 3$, then $\\dfrac{dy}{dt} =$",
+     "choices": [
+      "$15$",
+      "$13$",
+      "$5$",
+      "$3$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{dy}{dt} = 5\\dfrac{dx}{dt} = 5(3) = 15$. $13$ comes from putting $3$ in place of $x$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The surface area of a cube with side $s$ is $S = 6s^2$. The side grows at $0.5$ cm per second. How fast is the surface area growing when $s = 2$ cm?",
+     "choices": [
+      "$6$ cm² per second",
+      "$3$ cm² per second",
+      "$24$ cm² per second",
+      "$12$ cm² per second"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{dS}{dt} = 12s\\dfrac{ds}{dt} = 12(2)(0.5) = 12$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A point moves along the curve shown. At the moment when it is at $P(4, 4)$, $\\dfrac{dx}{dt} = 2$.\n\n![Graph of y = x^2/4](/course-img/ap-calc/u4-curve.svg)\n\nWhat is $\\dfrac{dy}{dt}$ at that moment?",
+     "choices": [
+      "$2$",
+      "$1$",
+      "$4$",
+      "$8$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{dy}{dt} = \\dfrac{x}{2} \\cdot \\dfrac{dx}{dt} = \\dfrac{4}{2} \\cdot 2 = 4$. $2$ is only the slope of the curve at $P$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The volume of a cylinder is $V = \\pi r^2h$, and both $r$ and $h$ change with time. Which is $\\dfrac{dV}{dt}$?",
+     "choices": [
+      "$\\pi\\left(2rh + r^2\\right)$",
+      "$\\pi\\left(2rh\\dfrac{dr}{dt} + r^2\\dfrac{dh}{dt}\\right)$",
+      "$2\\pi r\\dfrac{dr}{dt}\\dfrac{dh}{dt}$",
+      "$2\\pi rh\\dfrac{dr}{dt}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$r^2h$ is a product of two changing quantities, so use the product rule. $r^2$ also needs the chain rule."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$x^2 + y^2 = 25$, where $x$ and $y$ change with time. To find $\\dfrac{dy}{dt}$ when $x = 3$, a student first writes $9 + y^2 = 25$ and then differentiates with respect to $t$. What is wrong?",
+     "choices": [
+      "The student put in $x = 3$ too early, so the equation treats $x$ as a constant",
+      "The student should put in $y = 4$ before differentiating",
+      "The student should differentiate with respect to $x$",
+      "Nothing is wrong"
+     ],
+     "correctIndex": 0,
+     "explanation": "Values that change must stay as letters until after the derivative. The student's equation gives $2y\\dfrac{dy}{dt} = 0$ and loses $\\dfrac{dx}{dt}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The base of a triangle grows at $3$ cm/s, and its height shrinks at $1$ cm/s. How fast is the area changing when the base is $10$ cm and the height is $8$ cm?",
+     "choices": [
+      "Increasing at $17$ cm²/s",
+      "Increasing at $14$ cm²/s",
+      "Decreasing at $1.5$ cm²/s",
+      "Increasing at $7$ cm²/s"
+     ],
+     "correctIndex": 3,
+     "explanation": "$A = \\frac{1}{2}bh$, so $\\dfrac{dA}{dt} = \\frac{1}{2}\\left[3(8) + 10(-1)\\right] = 7$. $14$ comes from forgetting the $\\frac{1}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A point moves along the curve $y = e^{0.5x} + x$, and $\\dfrac{dx}{dt} = 0.8$ at every moment. What is $\\dfrac{dy}{dt}$ when $x = 1.2$?",
+     "choices": [
+      "$3.022$",
+      "$1.911$",
+      "$1.529$",
+      "$0.729$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{dy}{dt} = \\left(0.5e^{0.5x} + 1\\right)\\dfrac{dx}{dt} \\approx (1.911)(0.8) = 1.529$. $3.022$ is the value of $y$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Two sides of a triangle are always $8$ cm and $10$ cm long. The angle $\\theta$ between them grows at $0.1$ radian per second. How fast is the area $A = 40\\sin\\theta$ growing when $\\theta = 1.1$?",
+     "choices": [
+      "$35.648$ cm² per second",
+      "$1.814$ cm² per second",
+      "$18.144$ cm² per second",
+      "$3.565$ cm² per second"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{dA}{dt} = 40\\cos\\theta \\cdot \\dfrac{d\\theta}{dt} = 40\\cos(1.1)(0.1) \\approx 1.814$. $35.648$ is the area itself."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$xy^2 = 18$ at all times. When $x = 2$ and $y = 3$, $\\dfrac{dy}{dt} = -1$. What is $\\dfrac{dx}{dt}$ at that moment?",
+     "choices": [
+      "$\\dfrac{4}{3}$",
+      "$\\dfrac{3}{4}$",
+      "$-\\dfrac{4}{3}$",
+      "$\\dfrac{2}{3}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{dx}{dt}y^2 + 2xy\\dfrac{dy}{dt} = 0$ gives $9\\dfrac{dx}{dt} - 12 = 0$, so $\\dfrac{dx}{dt} = \\dfrac{4}{3}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A circle is growing. At which radius is its area increasing at the same number of units per second as its circumference?",
+     "choices": [
+      "$\\pi$",
+      "$2$",
+      "$\\dfrac{1}{2}$",
+      "$1$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{dA}{dt} = 2\\pi r\\dfrac{dr}{dt}$ and $\\dfrac{dC}{dt} = 2\\pi\\dfrac{dr}{dt}$. They are equal when $r = 1$. $r = 2$ is where the area and the circumference themselves are equal."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "A rectangle with changing sides",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "The length $x$ of a rectangle is increasing at $2$ cm per second, and its width $y$ is decreasing at $1$ cm per second. At time $t = 0$, $x = 8$ cm and $y = 6$ cm.\n\n**Part A** How fast is the area of the rectangle changing at $t = 0$? Include units.\n\n**Part B** Let $z$ be the length of the diagonal. How fast is $z$ changing at $t = 0$?\n\n**Part C** At what time does the area stop increasing?",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: 4 square centimeters per second, with units"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Differentiates x^2 + y^2 = z^2 with respect to t"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 1 centimeter per second"
+      },
+      {
+       "points": 1,
+       "criterion": "C: t = 1 second, from dA/dt = 0"
+      }
+     ],
+     "solution": "**A** $\\dfrac{dA}{dt} = y\\dfrac{dx}{dt} + x\\dfrac{dy}{dt} = 6(2) + 8(-1) = 4$ cm² per second.\n\n**B** $z = \\sqrt{64 + 36} = 10$. From $x^2 + y^2 = z^2$: $x\\dfrac{dx}{dt} + y\\dfrac{dy}{dt} = z\\dfrac{dz}{dt}$, so $16 - 6 = 10\\dfrac{dz}{dt}$ and $\\dfrac{dz}{dt} = 1$ cm per second.\n\n**C** $x = 8 + 2t$ and $y = 6 - t$. Then $\\dfrac{dA}{dt} = 2(6 - t) - (8 + 2t) = 4 - 4t$. This is $0$ at $t = 1$ second, and it is negative after that."
+    }
+   ],
+   "focus": "When quantities are linked by a formula, their **rates** are linked too. Differentiate the formula with respect to **time**.\n\n:::key Every variable is a function of $t$\n$$\\dfrac{d}{dt}[r^2] = 2r\\dfrac{dr}{dt} \\qquad \\dfrac{d}{dt}[xy] = x\\dfrac{dy}{dt} + y\\dfrac{dx}{dt}$$\n:::\n| Shape | Formula | After $\\frac{d}{dt}$ |\n|---|---|---|\n| Circle | $A = \\pi r^2$ | $\\frac{dA}{dt} = 2\\pi r\\frac{dr}{dt}$ |\n| Sphere | $V = \\frac{4}{3}\\pi r^3$ | $\\frac{dV}{dt} = 4\\pi r^2\\frac{dr}{dt}$ |\n| Cube | $V = s^3$ | $\\frac{dV}{dt} = 3s^2\\frac{ds}{dt}$ |\n| Right triangle | $x^2 + y^2 = z^2$ | $x\\frac{dx}{dt} + y\\frac{dy}{dt} = z\\frac{dz}{dt}$ |\n\n:::example Growing rectangle\nA rectangle's length grows at $3$ cm/s and its width at $2$ cm/s. How fast is the area growing when the length is $10$ and the width is $6$?\n:::solution\n$A = lw$, so $\\dfrac{dA}{dt} = l\\dfrac{dw}{dt} + w\\dfrac{dl}{dt} = 10(2) + 6(3) = 38$ cm²/s.\n:::\n:::\n:::tip\nA quantity that is **decreasing** has a **negative** rate. Put the minus sign in when you list what you know.\n:::"
+  },
+  {
+   "lesson": "4.5 Solving Related Rates Problems",
+   "objectives": "Solve ladder, cone, distance and angle problems.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A $13$-ft ladder leans on a wall. Its foot slides away at $2$ ft/s. How fast is the top sliding down when the foot is $5$ ft from the wall?",
+     "choices": [
+      "$\\dfrac{24}{5}$ ft/s",
+      "$\\dfrac{5}{6}$ ft/s",
+      "$\\dfrac{5}{13}$ ft/s",
+      "$2$ ft/s"
+     ],
+     "correctIndex": 1,
+     "explanation": "The top is at $12$. $5(2) + 12y' = 0$, so $y' = -\\frac{5}{6}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Car A drives north from a crossing at $40$ mph. Car B drives east from the same crossing at $30$ mph. How fast is the distance between them growing when A is $4$ miles and B is $3$ miles from the crossing?",
+     "choices": [
+      "$50$ mph",
+      "$35$ mph",
+      "$70$ mph",
+      "$10$ mph"
+     ],
+     "correctIndex": 0,
+     "explanation": "$z = 5$ and $5z' = 4(40) + 3(30) = 250$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A cone (point down) has height $12$ cm and top radius $4$ cm. Water leaks out at $2\\pi$ cm³/s. How fast is the depth changing when it is $6$ cm?",
+     "choices": [
+      "$-\\dfrac{3}{2}$ cm/s",
+      "$\\dfrac{1}{2}$ cm/s",
+      "$-\\dfrac{1}{18}$ cm/s",
+      "$-\\dfrac{1}{2}$ cm/s"
+     ],
+     "correctIndex": 3,
+     "explanation": "$r = \\frac{h}{3}$, $V = \\frac{\\pi}{27}h^3$, $V' = \\frac{\\pi}{9}h^2h'$. So $-2\\pi = 4\\pi h'$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A kite is $90$ ft high and moves horizontally at $5$ ft/s. How fast is the string being let out when $150$ ft of string is out? Assume the string is straight.",
+     "choices": [
+      "$3$ ft/s",
+      "$6.25$ ft/s",
+      "$4$ ft/s",
+      "$5$ ft/s"
+     ],
+     "correctIndex": 2,
+     "explanation": "Horizontal distance is $120$. $120(5) = 150z'$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A $6$-ft person walks away from a $15$-ft lamp post at $3$ ft/s. How fast is the person's shadow growing?",
+     "choices": [
+      "$5$ ft/s",
+      "$2$ ft/s",
+      "$\\dfrac{6}{5}$ ft/s",
+      "$3$ ft/s"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{15}{x + s} = \\dfrac{6}{s}$ gives $9s = 6x$, so $s' = \\frac{2}{3}(3)$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "A tank is a cylinder with radius $3$ m. Water flows in at $18\\pi$ m³ per minute. How fast is the water level rising?",
+     "choices": [
+      "$6$ m per minute",
+      "$2$ m per minute",
+      "$18$ m per minute",
+      "$\\dfrac{1}{2}$ m per minute"
+     ],
+     "correctIndex": 1,
+     "explanation": "The radius does not change, so $V = 9\\pi h$ and $18\\pi = 9\\pi\\dfrac{dh}{dt}$. So $\\dfrac{dh}{dt} = 2$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "A circular oil spill grows so that its radius increases at $2$ feet per second. How fast is its area growing when the radius is $6$ feet?",
+     "choices": [
+      "$24\\pi$ ft² per second",
+      "$72\\pi$ ft² per second",
+      "$12\\pi$ ft² per second",
+      "$36\\pi$ ft² per second"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{dA}{dt} = 2\\pi r\\dfrac{dr}{dt} = 2\\pi(6)(2) = 24\\pi$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A camera is $3$ km from a launch pad. A rocket rises straight up at $0.5$ km per second.\n\n![Graph of the camera and the rocket](/course-img/ap-calc/u4-rocket.svg)\n\nHow fast is the angle $\\theta$ increasing when $h = 3$ km, in radians per second?",
+     "choices": [
+      "$\\dfrac{1}{24}$",
+      "$\\dfrac{1}{3}$",
+      "$\\dfrac{1}{6}$",
+      "$\\dfrac{1}{12}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\tan\\theta = \\dfrac{h}{3}$, so $\\sec^2\\theta\\dfrac{d\\theta}{dt} = \\dfrac{0.5}{3} = \\dfrac{1}{6}$. At $h = 3$, $\\theta = \\frac{\\pi}{4}$ and $\\sec^2\\theta = 2$. So $\\dfrac{d\\theta}{dt} = \\dfrac{1}{12}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A camera is $3$ km from a launch pad. A rocket rises straight up at $0.5$ km per second.\n\n![Graph of the camera and the rocket](/course-img/ap-calc/u4-rocket.svg)\n\nHow fast is the distance between the camera and the rocket increasing when $h = 4$ km?",
+     "choices": [
+      "$0.3$ km per second",
+      "$2$ km per second",
+      "$0.4$ km per second",
+      "$0.5$ km per second"
+     ],
+     "correctIndex": 2,
+     "explanation": "$z^2 = 9 + h^2$, so $z\\dfrac{dz}{dt} = h\\dfrac{dh}{dt}$. At $h = 4$, $z = 5$, and $\\dfrac{dz}{dt} = \\dfrac{4(0.5)}{5} = 0.4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Air leaks out of a spherical balloon at $32\\pi$ cm³ per second. How fast is the radius changing when the radius is $2$ cm? ($V = \\frac{4}{3}\\pi r^3$)",
+     "choices": [
+      "$2$ cm per second",
+      "$-2$ cm per second",
+      "$-3$ cm per second",
+      "$-\\dfrac{1}{2}$ cm per second"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{dV}{dt} = 4\\pi r^2\\dfrac{dr}{dt}$ gives $-32\\pi = 16\\pi\\dfrac{dr}{dt}$. The volume decreases, so the rate is negative."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A $10$-ft ladder leans on a wall. Its foot slides away from the wall at $1$ ft per second. How fast is the angle between the ladder and the ground changing when the foot is $6$ ft from the wall, in radians per second?",
+     "choices": [
+      "$-\\dfrac{1}{8}$",
+      "$-\\dfrac{1}{6}$",
+      "$-\\dfrac{1}{10}$",
+      "$\\dfrac{1}{8}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\cos\\theta = \\dfrac{x}{10}$, so $-\\sin\\theta\\dfrac{d\\theta}{dt} = \\dfrac{1}{10}$. When $x = 6$ the height is $8$ and $\\sin\\theta = 0.8$. So $\\dfrac{d\\theta}{dt} = -\\dfrac{1}{8}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A plane flies in a straight line at $400$ mph, always $6$ miles above the ground. It passes over a tower on the ground. How fast is the distance between the plane and the tower increasing when the plane is $5$ miles past the tower, measured along the ground?",
+     "choices": [
+      "$333.333$ mph",
+      "$400.000$ mph",
+      "$307.289$ mph",
+      "$256.074$ mph"
+     ],
+     "correctIndex": 3,
+     "explanation": "$z = \\sqrt{25 + 36} \\approx 7.810$, and $z\\dfrac{dz}{dt} = x\\dfrac{dx}{dt}$. So $\\dfrac{dz}{dt} = \\dfrac{5(400)}{7.810} \\approx 256.074$. $307.289$ comes from using the height $6$ in place of $5$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Two sides of a triangle are always $5$ m and $7$ m long. The angle $\\theta$ between them grows at $0.03$ radian per minute. How fast is the third side $c$ growing when $\\theta = 1$? (Use $c^2 = 74 - 70\\cos\\theta$.)",
+     "choices": [
+      "$6.015$ m per minute",
+      "$0.294$ m per minute",
+      "$0.147$ m per minute",
+      "$1.767$ m per minute"
+     ],
+     "correctIndex": 2,
+     "explanation": "$2c\\dfrac{dc}{dt} = 70\\sin\\theta\\dfrac{d\\theta}{dt}$, and $c \\approx 6.015$ at $\\theta = 1$. So $\\dfrac{dc}{dt} \\approx \\dfrac{70\\sin(1)(0.03)}{2(6.015)} \\approx 0.147$. $0.294$ comes from forgetting the $2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A water trough is $10$ ft long. Its ends are triangles (point down) that are $3$ ft wide at the top and $3$ ft high. Water flows in at $12$ ft³ per minute. How fast is the water level rising when the water is $2$ ft deep?",
+     "choices": [
+      "$\\dfrac{2}{5}$ ft per minute",
+      "$\\dfrac{3}{5}$ ft per minute",
+      "$\\dfrac{6}{5}$ ft per minute",
+      "$\\dfrac{3}{10}$ ft per minute"
+     ],
+     "correctIndex": 1,
+     "explanation": "By similar triangles the water is as wide as it is deep, so $V = \\frac{1}{2}(h)(h)(10) = 5h^2$. Then $12 = 10h\\dfrac{dh}{dt} = 20\\dfrac{dh}{dt}$. $\\frac{2}{5}$ comes from keeping the width at $3$ ft."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A baseball diamond is a square with sides of $90$ ft. A player runs from first base to second base at $24$ ft per second. How fast is the player's distance from home plate increasing when the player is halfway to second base?",
+     "choices": [
+      "$\\dfrac{24}{\\sqrt{5}}$ ft per second",
+      "$\\dfrac{48}{\\sqrt{5}}$ ft per second",
+      "$12$ ft per second",
+      "$24$ ft per second"
+     ],
+     "correctIndex": 0,
+     "explanation": "The path is perpendicular to the side from home to first, so $z^2 = 90^2 + x^2$. At $x = 45$, $z = 45\\sqrt{5}$, and $\\dfrac{dz}{dt} = \\dfrac{45(24)}{45\\sqrt{5}} = \\dfrac{24}{\\sqrt{5}}$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "A growing pile of sand",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Sand falls onto a pile at $8\\pi$ cubic feet per minute. The pile is a cone whose height is always equal to the radius of its base. (The volume of a cone is $V = \\frac{1}{3}\\pi r^2h$.)\n\n**Part A** Write the volume of the pile as a function of $h$ only.\n\n**Part B** How fast is the height increasing when the height is $4$ feet? Include units.\n\n**Part C** How fast is the area of the base increasing at that moment? Include units.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: V = (1/3) pi h^3"
+      },
+      {
+       "points": 1,
+       "criterion": "B: dV/dt = pi h^2 dh/dt"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 1/2 foot per minute, with units"
+      },
+      {
+       "points": 1,
+       "criterion": "C: 4 pi square feet per minute, with units"
+      }
+     ],
+     "solution": "**A** $r = h$, so $V = \\dfrac{1}{3}\\pi h^3$.\n\n**B** $\\dfrac{dV}{dt} = \\pi h^2\\dfrac{dh}{dt}$. At $h = 4$: $8\\pi = 16\\pi\\dfrac{dh}{dt}$, so $\\dfrac{dh}{dt} = \\dfrac{1}{2}$ foot per minute.\n\n**C** The base has area $B = \\pi r^2$, and $\\dfrac{dr}{dt} = \\dfrac{dh}{dt} = \\dfrac{1}{2}$. So $\\dfrac{dB}{dt} = 2\\pi r\\dfrac{dr}{dt} = 2\\pi(4)\\left(\\dfrac{1}{2}\\right) = 4\\pi$ square feet per minute."
+    }
+   ],
+   "focus": ":::key Class method: four steps\n1. **Formula.** Draw a diagram and write the equation that links the variables.\n2. **Known and unknown.** List the given rates and values, with signs and units.\n3. **Differentiate** with respect to $t$.\n4. **Substitute** the known values and solve for the unknown.\n:::\n:::warning\nSubstitute only **after** you differentiate. Values that change must stay as letters until step 4.\n:::\n:::example Water in a cone\nA cone (point down) has height $10$ ft and top radius $5$ ft. Water flows in at $9$ ft³/min. How fast is the depth rising when it is $6$ ft?\n:::solution\n1. $V = \\dfrac{1}{3}\\pi r^2h$. Similar triangles: $\\dfrac{r}{h} = \\dfrac{5}{10}$, so $r = \\dfrac{h}{2}$ and $V = \\dfrac{\\pi}{12}h^3$.\n2. $\\dfrac{dV}{dt} = 9$, $h = 6$, find $\\dfrac{dh}{dt}$.\n3. $\\dfrac{dV}{dt} = \\dfrac{\\pi}{4}h^2\\dfrac{dh}{dt}$.\n4. $9 = 9\\pi\\dfrac{dh}{dt}$, so $\\dfrac{dh}{dt} = \\dfrac{1}{\\pi}$ ft/min.\n:::\n:::\n:::example An angle\nA camera $2000$ ft from a launch pad follows a rocket. At one instant the rocket is $2000$ ft high and rising at $400$ ft/s. How fast is the camera's angle changing?\n:::solution\n$\\tan\\theta = \\dfrac{h}{2000}$, so $\\sec^2\\theta\\,\\dfrac{d\\theta}{dt} = \\dfrac{1}{2000}\\dfrac{dh}{dt}$. At that instant $\\theta = \\dfrac{\\pi}{4}$ and $\\sec^2\\theta = 2$. So $\\dfrac{d\\theta}{dt} = \\dfrac{0.2}{2} = 0.1$ radian per second.\n:::\n:::"
+  },
+  {
+   "lesson": "4.6 Approximating Values of a Function Using Local Linearity and Linearization",
+   "objectives": "Use a tangent line to estimate, and judge the error.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f(3) = 7$ and $f'(3) = -2$. The tangent line at $x = 3$ gives $f(3.1) \\approx$",
+     "choices": [
+      "$6.9$",
+      "$5$",
+      "$6.8$",
+      "$7.2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$7 - 2(0.1)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Use the line tangent to $y = \\sqrt[3]{x}$ at $x = 8$ to estimate $\\sqrt[3]{8.6}$.",
+     "choices": [
+      "$2.005$",
+      "$2.05$",
+      "$2.2$",
+      "$2.1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(8) = \\frac{1}{12}$, and $2 + \\frac{0.6}{12} = 2.05$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(1) = 4$, $f'(1) = 3$ and $f''(x) > 0$ for all $x$. The tangent-line estimate of $f(1.2)$ is",
+     "choices": [
+      "$4.6$, an underestimate",
+      "$7.6$, an overestimate",
+      "$4.6$, an overestimate",
+      "$3.4$, an underestimate"
+     ],
+     "correctIndex": 0,
+     "explanation": "$4 + 3(0.2) = 4.6$. Concave up puts the tangent below the curve."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The line tangent to $f(x) = x\\cos x$ at $x = 1$ is used to estimate $f(1.1)$. What is the error, $|\\text{estimate} - f(1.1)|$?",
+     "choices": [
+      "$0.041$",
+      "$0.499$",
+      "$0.110$",
+      "$0.011$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f(1) \\approx 0.5403$, $f'(1) \\approx -0.3012$. Estimate $0.5102$; actual $0.4990$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = x + y$ and $y(0) = 2$. The tangent line at $x = 0$ estimates $y(0.1)$ as",
+     "choices": [
+      "$2.1$, an underestimate, because $\\frac{dy}{dx} > 0$",
+      "$2.2$, an underestimate, because $\\frac{dy}{dx} > 0$",
+      "$2.2$, an underestimate, because $\\frac{d^2y}{dx^2} = 3$ at $(0, 2)$",
+      "$2.2$, an overestimate, because $\\frac{d^2y}{dx^2} = 3$ at $(0, 2)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Slope $2$: $2 + 0.2$. $y'' = 1 + y' = 3 > 0$, so concave up near $0$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f(5) = 2$ and $f'(5) = 0.4$. Which is the linearization of $f$ at $x = 5$?",
+     "choices": [
+      "$L(x) = 2 + 0.4x$",
+      "$L(x) = 0.4 + 2(x - 5)$",
+      "$L(x) = 2 + 0.4(x - 5)$",
+      "$L(x) = 5 + 0.4(x - 2)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The linearization is the tangent line: $L(x) = f(a) + f'(a)(x - a)$ with $a = 5$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Use the line tangent to $y = \\sqrt{x}$ at $x = 16$ to estimate $\\sqrt{16.8}$.",
+     "choices": [
+      "$4.05$",
+      "$4.1$",
+      "$4.2$",
+      "$4.4$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$y' = \\dfrac{1}{2\\sqrt{16}} = \\dfrac{1}{8}$, and $4 + \\dfrac{0.8}{8} = 4.1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f$ and its tangent line at $x = 2$ are shown.\n\n![Graph of f](/course-img/ap-calc/u4-linear.svg)\n\nThe tangent line is used to estimate $f(3)$. What is the estimate, and how does it compare with $f(3)$?",
+     "choices": [
+      "$4$, an overestimate",
+      "$3$, an underestimate",
+      "$4$, an underestimate",
+      "$3.75$, an underestimate"
+     ],
+     "correctIndex": 0,
+     "explanation": "The tangent line has height $4$ at $x = 3$. The graph of $f$ is below the line there, because $f$ is concave down. So the estimate is too big."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The line tangent to $y = e^x$ at $x = 0$ is used to estimate $e^{0.05}$. Which is true?",
+     "choices": [
+      "The estimate is $0.05$, and it is less than $e^{0.05}$",
+      "The estimate is $1.05$, and it is greater than $e^{0.05}$",
+      "The estimate is $1.05$, and it is exactly $e^{0.05}$",
+      "The estimate is $1.05$, and it is less than $e^{0.05}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$L(x) = 1 + x$, so $L(0.05) = 1.05$. $y'' = e^x > 0$, so the graph is concave up and lies above its tangent line."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(4) = 10$, $f'(4) = -3$ and $f''(x) < 0$ for all $x$. The line tangent to the graph of $f$ at $x = 4$ is used to estimate $f(3.9)$. The estimate is",
+     "choices": [
+      "$9.7$, an overestimate",
+      "$9.7$, an underestimate",
+      "$10.3$, an overestimate",
+      "$10.3$, an underestimate"
+     ],
+     "correctIndex": 2,
+     "explanation": "$10 - 3(3.9 - 4) = 10 + 0.3 = 10.3$. Concave down puts the tangent line above the graph on **both** sides of $x = 4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The line tangent to the graph of $f$ at $x = 1$ is $y = 3x - 2$. What is the tangent-line estimate of $f(0.9)$?",
+     "choices": [
+      "$-0.3$",
+      "$0.7$",
+      "$1$",
+      "$1.3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Put $x = 0.9$ in the tangent line: $3(0.9) - 2 = 0.7$. We do not need to know $f$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The line tangent to $f(x) = \\ln x$ at $x = 2$ is used to estimate $f(2.5)$. What is the estimate minus the true value?",
+     "choices": [
+      "$0.027$",
+      "$0.223$",
+      "$-0.027$",
+      "$0.943$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The estimate is $\\ln 2 + \\frac{1}{2}(0.5) \\approx 0.943$, and $\\ln 2.5 \\approx 0.916$. The difference is about $0.027$. It is positive because $\\ln x$ is concave down."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$L(x)$ is the linearization of $f(x) = \\sqrt{x}$ at $x = 4$. What is the largest $x$ for which $L(x) - f(x) \\le 0.01$?",
+     "choices": [
+      "$4.040$",
+      "$4.010$",
+      "$4.400$",
+      "$4.840$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Solve $2 + \\frac{1}{4}(x - 4) - \\sqrt{x} = 0.01$ with a calculator. For $x > 4$ the solution is $x = 4.84$, and the error keeps growing after that."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The point $(1, 2)$ is on the curve $x^2 + xy + y^2 = 7$. Use the tangent line at this point to estimate the $y$-value on the curve near $(1, 2)$ when $x = 1.1$.",
+     "choices": [
+      "$2.08$",
+      "$1.2$",
+      "$1.92$",
+      "$1.875$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{dy}{dx} = -\\dfrac{2x + y}{x + 2y} = -\\dfrac{4}{5}$ at $(1, 2)$. So $y \\approx 2 - 0.8(0.1) = 1.92$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The line tangent to the graph of $f$ at $x = 2$ gives the estimates $f(2.1) \\approx 5.3$ and $f(1.8) \\approx 4.7$. What is $f(2)$?",
+     "choices": [
+      "$5.2$",
+      "$5.1$",
+      "$4.9$",
+      "$5.0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Both estimates are on the tangent line, so its slope is $\\dfrac{5.3 - 4.7}{0.3} = 2$. Then $f(2) = 5.3 - 2(0.1) = 5.1$. $5.0$ is just the average of the two estimates."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Using a tangent line to estimate",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = \\sqrt{x + 5}$.\n\n**Part A** Write an equation of the line tangent to the graph of $f$ at $x = 4$.\n\n**Part B** Use your tangent line to estimate $\\sqrt{9.3}$.\n\n**Part C** Is your estimate greater than or less than $\\sqrt{9.3}$? Use $f''$ to give a reason.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: f'(4) = 1/6"
+      },
+      {
+       "points": 1,
+       "criterion": "A: A correct tangent line, for example y = 3 + (x - 4)/6"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 3.05"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Greater, because f''(x) < 0, so the graph is concave down and lies below the tangent line"
+      }
+     ],
+     "solution": "**A** $f(4) = 3$ and $f'(x) = \\dfrac{1}{2\\sqrt{x + 5}}$, so $f'(4) = \\dfrac{1}{6}$. The line is $y = 3 + \\dfrac{1}{6}(x - 4)$.\n\n**B** $\\sqrt{9.3} = f(4.3) \\approx 3 + \\dfrac{0.3}{6} = 3.05$.\n\n**C** $f''(x) = -\\dfrac{1}{4(x + 5)^{3/2}} < 0$ near $x = 4$, so the graph of $f$ is concave down and lies below its tangent line. The estimate is greater than $\\sqrt{9.3}$."
+    }
+   ],
+   "focus": ":::key Linearization at $x = a$\n$$L(x) = f(a) + f'(a)(x - a) \\qquad f(x) \\approx L(x) \\text{ for } x \\text{ near } a$$\n:::\n## Over or under?\n| Graph near $a$ | Tangent line is | Estimate is |\n|---|---|---|\n| Concave up, $f'' > 0$ | below the curve | **under** |\n| Concave down, $f'' < 0$ | above the curve | **over** |\n\n:::example Estimate a root\nEstimate $\\sqrt{26}$ and say if it is over or under.\n:::solution\n$f(x) = \\sqrt{x}$ at $a = 25$: $f(25) = 5$, $f'(25) = \\dfrac{1}{10}$. So $\\sqrt{26} \\approx 5 + \\dfrac{1}{10}(1) = 5.1$.\n\n$f''(x) = -\\dfrac{1}{4}x^{-3/2} < 0$, so the graph is concave down and $5.1$ is an **overestimate**.\n:::\n:::\n:::warning\nIncreasing or decreasing does not decide over or under. **Concavity** does.\n:::"
+  },
+  {
+   "lesson": "4.7 Using L'Hospital's Rule for Determining Limits of Indeterminate Forms",
+   "objectives": "Evaluate 0/0 and ∞/∞ limits.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{x \\to 1}\\dfrac{\\ln x}{x^2 - 1} =$",
+     "choices": [
+      "$1$",
+      "Does not exist",
+      "$0$",
+      "$\\dfrac{1}{2}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{1/x}{2x} \\to \\dfrac{1}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{x \\to 0}\\dfrac{1 - \\cos(3x)}{x^2} =$",
+     "choices": [
+      "$9$",
+      "$\\dfrac{3}{2}$",
+      "$\\dfrac{9}{2}$",
+      "$0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Twice: $\\dfrac{3\\sin 3x}{2x}$, then $\\dfrac{9\\cos 3x}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{x \\to \\infty}\\dfrac{x^2}{e^{x}} =$",
+     "choices": [
+      "$1$",
+      "$0$",
+      "$2$",
+      "$\\infty$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Two steps give $\\dfrac{2}{e^x} \\to 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f$ is differentiable with $f(2) = 0$ and $f'(2) = 6$. $\\displaystyle\\lim_{x \\to 2}\\dfrac{f(x)}{x^2 - 4} =$",
+     "choices": [
+      "$\\dfrac{3}{2}$",
+      "$6$",
+      "$0$",
+      "$\\dfrac{2}{3}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Both parts approach $0$. $\\dfrac{f'(2)}{2(2)} = \\dfrac{6}{4}$. This also needs $f'$ to be continuous, or the definition of $f'(2)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{x \\to 0}\\dfrac{x + \\cos x}{x} =$",
+     "choices": [
+      "$1$",
+      "$0$",
+      "$2$",
+      "Does not exist"
+     ],
+     "correctIndex": 3,
+     "explanation": "The top approaches $1$ and the bottom $0$. This is **not** indeterminate, so the rule does not apply. The one-sided limits are $\\infty$ and $-\\infty$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{x \\to 0}\\dfrac{\\sin(5x)}{2x} =$",
+     "choices": [
+      "$0$",
+      "$\\dfrac{2}{5}$",
+      "$\\dfrac{1}{2}$",
+      "$\\dfrac{5}{2}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The form is $\\dfrac{0}{0}$. Take the derivative of the top and of the bottom: $\\dfrac{5\\cos(5x)}{2} \\to \\dfrac{5}{2}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "For which limit can L'Hospital's Rule be used directly?",
+     "choices": [
+      "$\\displaystyle\\lim_{x \\to 0}\\dfrac{x}{e^x}$",
+      "$\\displaystyle\\lim_{x \\to 0}\\dfrac{\\cos x}{x + 1}$",
+      "$\\displaystyle\\lim_{x \\to 0}\\dfrac{e^x - 1}{x}$",
+      "$\\displaystyle\\lim_{x \\to 0}\\dfrac{e^x}{x}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The rule needs the form $\\dfrac{0}{0}$ or $\\dfrac{\\infty}{\\infty}$. Only the first limit has it: $e^0 - 1 = 0$ and the bottom is $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graphs of $f$ and $g$ are lines that meet at $(2, 0)$.\n\n![Graph of f and g](/course-img/ap-calc/u4-lhop.svg)\n\nWhat is $\\displaystyle\\lim_{x \\to 2}\\dfrac{f(x)}{g(x)}$?",
+     "choices": [
+      "The limit does not exist",
+      "$-3$",
+      "$-\\dfrac{1}{3}$",
+      "$3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Both functions approach $0$. The slopes are $f'(2) = \\dfrac{3}{2}$ and $g'(2) = -\\dfrac{1}{2}$, so the limit is $\\dfrac{3/2}{-1/2} = -3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{x \\to 0}\\dfrac{e^{2x} - 1 - 2x}{x^2} =$",
+     "choices": [
+      "$2$",
+      "$4$",
+      "$0$",
+      "$1$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The form is $\\dfrac{0}{0}$ twice. First: $\\dfrac{2e^{2x} - 2}{2x}$. Second: $\\dfrac{4e^{2x}}{2} \\to 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{x \\to \\infty}\\dfrac{\\ln x}{\\sqrt{x}} =$",
+     "choices": [
+      "$2$",
+      "$\\infty$",
+      "$1$",
+      "$0$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The form is $\\dfrac{\\infty}{\\infty}$. $\\dfrac{1/x}{1/(2\\sqrt{x})} = \\dfrac{2}{\\sqrt{x}} \\to 0$. Powers of $x$ grow faster than $\\ln x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes: $\\displaystyle\\lim_{x \\to 0}\\dfrac{x^2 + 3x}{\\sin x} = \\lim_{x \\to 0}\\dfrac{2x + 3}{\\cos x} = \\lim_{x \\to 0}\\dfrac{2}{-\\sin x}$, so the limit does not exist. What is the mistake?",
+     "choices": [
+      "The first limit is not $\\dfrac{0}{0}$, so the rule cannot be used at all",
+      "The student should use the quotient rule on $\\dfrac{x^2 + 3x}{\\sin x}$",
+      "The second limit is not $\\dfrac{0}{0}$, so the rule cannot be used again; the answer is $3$",
+      "There is no mistake"
+     ],
+     "correctIndex": 2,
+     "explanation": "After one step, $\\dfrac{2x + 3}{\\cos x} \\to \\dfrac{3}{1} = 3$. Check the form before every step, and stop when it is not indeterminate."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "What is $\\displaystyle\\lim_{x \\to 0}\\dfrac{3^x - 1}{\\sin(2x)}$, to three decimal places?",
+     "choices": [
+      "$1.099$",
+      "$0.549$",
+      "$1.500$",
+      "$0.500$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{3^x\\ln 3}{2\\cos(2x)} \\to \\dfrac{\\ln 3}{2} \\approx 0.549$. $1.099$ is $\\ln 3$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "What is $\\displaystyle\\lim_{x \\to 2}\\dfrac{x^x - 4}{x - 2}$, to three decimal places?",
+     "choices": [
+      "$6.773$",
+      "$4.000$",
+      "$2.773$",
+      "$1.693$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The form is $\\dfrac{0}{0}$, and the bottom has derivative $1$. So the limit is the derivative of $x^x$ at $x = 2$, which the calculator gives as $6.773$. The power rule does not work for $x^x$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{x \\to 0}\\dfrac{\\cos(kx) - 1}{x^2} = -8$, where $k > 0$. What is $k$?",
+     "choices": [
+      "$8$",
+      "$2$",
+      "$16$",
+      "$4$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Use the rule twice: $\\dfrac{-k\\sin(kx)}{2x}$, then $\\dfrac{-k^2\\cos(kx)}{2} \\to -\\dfrac{k^2}{2}$. So $k^2 = 16$ and $k = 4$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f$ and $g$ have continuous derivatives, with $f(1) = 2$, $f'(1) = 4$, $g(1) = 3$ and $g'(1) = -1$. What is $\\displaystyle\\lim_{x \\to 1}\\dfrac{f(x) - 2}{\\left(g(x)\\right)^2 - 9}$?",
+     "choices": [
+      "$\\dfrac{2}{3}$",
+      "$-4$",
+      "$-\\dfrac{2}{3}$",
+      "$-2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The form is $\\dfrac{0}{0}$. The bottom needs the chain rule: $\\dfrac{f'(1)}{2g(1)g'(1)} = \\dfrac{4}{2(3)(-1)} = -\\dfrac{2}{3}$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Related rates and linearization",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "A spherical balloon is being filled with air. At time $t$ seconds its radius is $r(t)$ centimeters, where $r$ is twice differentiable. The volume increases at a constant rate of $36\\pi$ cubic centimeters per second. When $t = 5$ the radius is $3$ centimeters. (The volume of a sphere is $V = \\frac{4}{3}\\pi r^3$ and its surface area is $S = 4\\pi r^2$.)\n\n**Part A** Find $r'(5)$. Indicate units of measure.\n\n**Part B** Find the rate of change of the surface area at $t = 5$. Indicate units of measure.\n\n**Part C** Show that $r''(5) < 0$ and use the line tangent to the graph of $r$ at $t = 5$ to approximate $r(5.5)$. Is your approximation an overestimate or an underestimate? Give a reason.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Differentiates volume, dV/dt = 4 pi r^2 dr/dt"
+      },
+      {
+       "points": 1,
+       "criterion": "A: Substitutes 36 pi and r = 3"
+      },
+      {
+       "points": 1,
+       "criterion": "A: r'(5) = 1 centimeter per second, with units"
+      },
+      {
+       "points": 1,
+       "criterion": "B: dS/dt = 8 pi r dr/dt"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 24 pi square centimeters per second, with units"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Differentiates again, for example r' = 9/r^2 so r'' = -18 r'/r^3"
+      },
+      {
+       "points": 1,
+       "criterion": "C: r''(5) = -2/3, which is negative"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Approximation 3 + 1(0.5) = 3.5"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Overestimate, because r'' < 0 so the graph of r is concave down near t = 5"
+      }
+     ],
+     "solution": "**A** $\\dfrac{dV}{dt} = 4\\pi r^2\\dfrac{dr}{dt}$. $36\\pi = 4\\pi(9)r'(5)$, so $r'(5) = 1$ cm per second.\n\n**B** $\\dfrac{dS}{dt} = 8\\pi r\\dfrac{dr}{dt} = 8\\pi(3)(1) = 24\\pi$ cm² per second.\n\n**C** $r' = \\dfrac{9}{r^2}$, so $r'' = -\\dfrac{18}{r^3}r'$ and $r''(5) = -\\dfrac{18}{27} = -\\dfrac{2}{3} < 0$. Then $r(5.5) \\approx 3 + 1(0.5) = 3.5$. It is an overestimate, because $r'' < 0$ means the graph is concave down and the tangent line lies above it."
+    }
+   ],
+   "focus": ":::key L'Hospital's Rule\nIf $\\displaystyle\\lim_{x \\to a}\\dfrac{f(x)}{g(x)}$ has the form $\\dfrac{0}{0}$ or $\\dfrac{\\pm\\infty}{\\pm\\infty}$, then\n$$\\lim_{x \\to a}\\dfrac{f(x)}{g(x)} = \\lim_{x \\to a}\\dfrac{f'(x)}{g'(x)}$$\nif the second limit exists or is $\\pm\\infty$. It also works as $x \\to \\pm\\infty$.\n:::\n:::example What to write on a free response\nFind $\\displaystyle\\lim_{x \\to 0}\\dfrac{e^{2x} - 1}{\\sin x}$.\n:::solution\n$\\displaystyle\\lim_{x \\to 0}(e^{2x} - 1) = 0$ and $\\displaystyle\\lim_{x \\to 0}\\sin x = 0$, so L'Hospital's Rule applies.\n$$\\lim_{x \\to 0}\\dfrac{e^{2x} - 1}{\\sin x} = \\lim_{x \\to 0}\\dfrac{2e^{2x}}{\\cos x} = 2$$\nShow the **two separate limits**. Do not write \"$= \\dfrac{0}{0}$\".\n:::\n:::\n:::example The form ∞ − ∞ (not tested on AP, good to know)\nFind $\\displaystyle\\lim_{x \\to \\pi/2^-}(\\sec x - \\tan x)$.\n:::solution\nFirst combine into **one fraction**: $\\dfrac{1 - \\sin x}{\\cos x}$, which is $\\dfrac{0}{0}$. Then $\\dfrac{-\\cos x}{-\\sin x} \\to 0$.\n:::\n:::\n:::warning\n- Differentiate top and bottom **separately**. This is not the quotient rule.\n- Never apply the rule to $\\sec x$ and $\\tan x$ one at a time. The rule is for a single fraction of the right form.\n- Check the form **every** time you repeat it.\n:::"
+  }
+ ]
+}

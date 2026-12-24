@@ -4,9 +4,13 @@
 //   POST /api/teach/library/upload        form: file (PDF, PNG, JPG, WEBP, .md sheet; 25 MB), parent
 //   POST /api/teach/library/<id>/rename   { name }        POST /api/teach/library/<id>/delete  (a folder must be empty)
 //   GET  /api/teach/library/<id>/file     the file (owner or admin)
+//        with sort=1 (Sheet maker): filed under Saved sheets / subject / unit / lesson; same name there = 409 "exists" unless replace=1
+//   GET  /api/teach/library/sheets        { sheets: [{ id, name, size, createdAt, subject, unit, lesson }], unsorted: n }
+//   POST /api/teach/library/sort-sheets   files the .md sheets still lying at the top level -> { moved }
 //   GET  /api/notes                       saved class boards: teacher → the classes they teach (admin: all); student → their own
 import type { Env } from "./worker";
-import { currentUser, fail, json, readJson, storeUpload, text } from "./platform";
+import { currentUser, fail, json, readJson, safeFileName, storeUpload, text } from "./platform";
+import { SHEETS_ROOT, sameFolder, sheetPlace } from "./sheet-folders";
 import { currentTeacher, TEACHES } from "./teachers";
 
 type Row = Record<string, unknown>;
@@ -20,6 +24,38 @@ export async function handleLibrary(request: Request, env: Env): Promise<Respons
   if (!t) return fail("Please log in.", 401);
   if (method !== "GET") { const o = request.headers.get("Origin"); if (o && o !== url.origin) return fail("Origin not allowed.", 403); }
   const owner = async (id: number) => db.prepare("SELECT * FROM library_items WHERE id = ?").bind(id).first<Row>().then((r) => (r && (t.isAdmin || r.teacher_id === t.id) ? r : null));
+
+  // The folder a sheet belongs in, made on the way if it is not there yet.
+  const folderFor = async (head: string, name: string) => {
+    const w = sheetPlace(head, name); let parent: number | null = null;
+    for (const [level, want] of [["root", SHEETS_ROOT], ["subject", w.subject], ["unit", w.unit], ["lesson", w.lesson]] as const) {
+      const have: Row[] = (await db.prepare("SELECT id, name FROM library_items WHERE teacher_id = ? AND parent_id IS ? AND kind = 'folder' ORDER BY id").bind(t.id, parent).all<Row>()).results;
+      const hit = have.find((x) => String(x.name).toLowerCase() === want.toLowerCase()) || have.find((x) => sameFolder(level, String(x.name), want));
+      parent = hit ? Number(hit.id) : Number((await db.prepare("INSERT INTO library_items (teacher_id, parent_id, kind, name) VALUES (?, ?, 'folder', ?)").bind(t.id, parent, want).run()).meta.last_row_id);
+    }
+    return parent as number;
+  };
+  const LOOSE = "FROM library_items WHERE teacher_id = ? AND parent_id IS NULL AND kind = 'file' AND name LIKE '%.md'";
+  if (p === "/api/teach/library/sheets" && method === "GET") {
+    const [sheets, loose] = await Promise.all([
+      db.prepare(`SELECT f.id, f.name, f.size, f.created_at AS createdAt, s.name AS subject, u.name AS unit, l.name AS lesson
+        FROM library_items r JOIN library_items s ON s.parent_id = r.id AND s.kind = 'folder' JOIN library_items u ON u.parent_id = s.id AND u.kind = 'folder'
+        JOIN library_items l ON l.parent_id = u.id AND l.kind = 'folder' JOIN library_items f ON f.parent_id = l.id AND f.kind = 'file'
+        WHERE r.teacher_id = ?1 AND s.teacher_id = ?1 AND u.teacher_id = ?1 AND l.teacher_id = ?1 AND f.teacher_id = ?1
+          AND r.parent_id IS NULL AND r.kind = 'folder' AND r.name = ?2 COLLATE NOCASE ORDER BY f.name COLLATE NOCASE`).bind(t.id, SHEETS_ROOT).all<Row>(),
+      db.prepare(`SELECT COUNT(*) AS n ${LOOSE}`).bind(t.id).first<{ n: number }>(),
+    ]);
+    return json({ sheets: sheets.results, unsorted: loose?.n || 0 });
+  }
+  if (p === "/api/teach/library/sort-sheets" && method === "POST") {
+    const rows = (await db.prepare(`SELECT id, name, file_key ${LOOSE} ORDER BY id LIMIT 40`).bind(t.id).all<Row>()).results; let moved = 0;
+    for (const r of rows) {
+      const o = await env.FILES.get(String(r.file_key), { range: { offset: 0, length: 1000 } }); // the first lines are enough
+      const to = await folderFor(o ? await o.text() : "", String(r.name));
+      await db.prepare("UPDATE library_items SET parent_id = ? WHERE id = ?").bind(to, r.id).run(); moved++;
+    }
+    return json({ ok: true, moved });
+  }
 
   if (p === "/api/teach/library" && method === "GET") {
     const who = t.isAdmin && Number(url.searchParams.get("teacher")) ? Number(url.searchParams.get("teacher")) : t.id;
@@ -39,12 +75,22 @@ export async function handleLibrary(request: Request, env: Env): Promise<Respons
     return json({ ok: true, id: r.meta.last_row_id }, 201);
   }
   if (p === "/api/teach/library/upload" && method === "POST") {
-    const form = await request.formData(), file = form.get("file"), parent = Number(form.get("parent")) || null;
+    const form = await request.formData(), file = form.get("file"); let parent = Number(form.get("parent")) || null;
     if (!(file instanceof File)) return fail("Choose a file to upload.");
     if (parent && !(await owner(parent))) return fail("Folder not found.", 404);
     const used = (await db.prepare("SELECT COALESCE(SUM(size), 0) AS s FROM library_items WHERE teacher_id = ?").bind(t.id).first<{ s: number }>())?.s || 0;
     if (used + file.size > 2e9) return fail("Your folders are full (2 GB). Delete some files first.");
+    let old: Row | null = null;
+    if (form.get("sort") === "1" && /\.md$/i.test(file.name)) {
+      parent = await folderFor(await file.slice(0, 1000).text(), file.name);
+      old = await db.prepare("SELECT id, file_key FROM library_items WHERE parent_id = ? AND kind = 'file' AND name = ? COLLATE NOCASE").bind(parent, safeFileName(file.name)).first<Row>();
+      if (old && form.get("replace") !== "1") return fail("A sheet with this name is already saved in that lesson.", 409, "exists");
+    }
     const st = await storeUpload(env, file, { md: "text/markdown; charset=utf-8" }); if (typeof st === "string") return fail(st); // .md = interactive sheet
+    if (old) {
+      await db.prepare("UPDATE library_items SET file_key = ?, size = ?, created_at = datetime('now') WHERE id = ?").bind(st.key, file.size, old.id).run();
+      await env.FILES.delete(String(old.file_key)).catch(() => {}); return json({ ok: true, id: old.id });
+    }
     const r = await db.prepare("INSERT INTO library_items (teacher_id, parent_id, kind, name, file_key, size) VALUES (?, ?, 'file', ?, ?, ?)").bind(t.id, parent, st.name, st.key, file.size).run();
     return json({ ok: true, id: r.meta.last_row_id }, 201);
   }
@@ -61,6 +107,10 @@ export async function handleLibrary(request: Request, env: Env): Promise<Respons
   if (m[2] === "share") { // share a folder (and all inside it) with this teacher's students, or stop sharing
     if (row.kind !== "folder") return fail("Share a folder.");
     const on = (await readJson(request)).shared === true;
+    if (on) for (let at: Row | null = row, i = 0; at && i < 25; i++) { // sheet files hold the answers, so these folders are never shared
+      if (!at.parent_id) { if (String(at.name).toLowerCase() === SHEETS_ROOT.toLowerCase()) return fail("Saved sheets have the answers inside, so they can't be shared. Share the PDF instead."); break; }
+      at = await db.prepare("SELECT name, parent_id FROM library_items WHERE id = ?").bind(at.parent_id).first<Row>();
+    }
     await db.prepare("UPDATE library_items SET shared = ? WHERE id = ?").bind(on ? 1 : 0, row.id).run(); return json({ ok: true, shared: on });
   }
   if (m[2] === "rename") {

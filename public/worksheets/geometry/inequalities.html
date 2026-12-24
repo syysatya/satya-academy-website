@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Triangle inequalities worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 3 · Lesson 6</b>
+<h1>Triangle inequalities</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Two short sides must reach past the third.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,tri,at,tx,ln,slide,track}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const sss=(a,b,c)=>{ // a=BC, b=CA, c=AB: true shape, A left, B right
+ const u=Math.min(190/c,120/ (Math.sqrt(1-((b*b+c*c-a*a)/(2*b*c))**2)*b)),x=(b*b+c*c-a*a)/(2*c)*u,y=Math.sqrt((b*u)**2-x*x),L=Math.max(0,-x);return[[55+L,155],[55+L+c*u,155],[55+L+x,155-y]]};
+const stick=(c,X,y)=>{const a=5,b=8,u=17,bar=(x,y,l,s,t)=>`<path d="M${x} ${y}h${l*u}" stroke="${s}" stroke-width="9" stroke-linecap="butt"/>`+tx(x+l*u/2,y-10,t);
+ if(c>3&&c<13){const P=[[110,205],[110+b*u*1.25,205],[0,0]],v=u*1.25,x=(a*a+b*b-c*c)/(2*b),h=Math.sqrt(a*a-x*x);P[2]=[110+x*v,205-h*v];return tri(P,{sides:['8',c+'','5']})+track(c,X,1,15,y)}
+ const long=Math.max(b,c),o=c>b?[[5,'5'],[8,'8']]:[[5,'5'],[c,c+'']];return bar(90,90,long,'var(--blue)',long+'')+bar(90,150,o[0][0],'var(--pt)',o[0][1])+bar(90+o[0][0]*u+3,150,o[1][0],'var(--ink)',o[1][1])+track(c,X,1,15,y)};
+const PARTS=[
+{id:'compare',t:'Comparing sides and angles',s:'Compare',lead:'In any triangle, the <b>longest side</b> is opposite the <b>largest angle</b>, and the <b>shortest side</b> is opposite the <b>smallest angle</b>.',q:[
+ {id:'a1',type:'order',fig:svg(330,190,tri(sss(14,11,9),{names:'ABC',sides:['9','14','11']}),'Triangle ABC'),p:'Tap the angles in order, from smallest to largest.',items:['∠A','∠B','∠C'],ans:[2,1,0],hint:'Find the side opposite each angle. The shortest side is 9.',sol:'∠C is opposite the 9 side, ∠B is opposite 11, and ∠A is opposite 14. So ∠C, ∠B, ∠A.'},
+ {id:'a2',type:'order',fig:svg(330,190,tri(sss(Math.sin(48*Math.PI/180),Math.sin(71*Math.PI/180),Math.sin(61*Math.PI/180)),{names:'ABC',angles:['48°','71°','61°']}),'Triangle ABC'),p:'Tap the sides in order, from shortest to longest.',items:['{s:AB}','{s:AC}','{s:BC}'],ans:[2,0,1],hint:'The shortest side is opposite the 48° angle.',sol:'{s:BC} is opposite 48°, {s:AB} is opposite 61°, and {s:AC} is opposite 71°.'},
+ {id:'a3',type:'one',p:'Which side of a right triangle is always the longest?',opts:['The shorter leg','The longer leg','The hypotenuse','It depends on the triangle'],ans:2,hint:'Which angle is the largest?',sol:'The right angle is the largest angle, so the side opposite it, the hypotenuse, is the longest.'},
+ {id:'a4',type:'one',p:'In △PQR, m∠P = 52° and m∠Q = 71°. Which side is the longest?',opts:['{s:QR}','{s:PR}','{s:PQ}'],ans:1,hint:'Find m∠R first. Then find the side opposite the largest angle.',sol:'m∠R = 180° − 52° − 71° = 57°. The largest angle is ∠Q, and the side opposite <i>Q</i> is {s:PR}.'}]},
+{id:'inequality',t:'The Triangle Inequality Theorem',s:'Three sides',lead:'<b>Triangle Inequality Theorem</b>: any two sides of a triangle add up to <b>more than</b> the third side. To check three lengths, add the two shortest and compare with the longest.',demo:'<h3>Try it: two sides are 5 and 8. Drag to change the third side. When does the triangle close?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'b1',type:'rows',wide:1,p:'Can these lengths form a triangle?',rows:txt([['6, 9, 14',0],['5, 8, 13',1],['7, 7, 13',0],['4, 10, 15',1]],['Yes','No']),hint:'Add the two shortest lengths. The sum must be greater than the longest.',sol:'6 + 9 = 15 > 14, yes. 5 + 8 = 13, not greater, so no. 7 + 7 = 14 > 13, yes. 4 + 10 = 14 < 15, no.'},
+ {id:'b2',type:'num',p:'Two sides of a triangle are 7 and 12. The third side, <i>x</i>, is between which two numbers?',f:[['Greater than',5],['Less than',19]],hint:'Subtract the two lengths, then add them.',sol:'12 − 7 = 5 and 12 + 7 = 19, so <b>5 < x < 19</b>.'},
+ {id:'b3',type:'num',p:'Two sides of a triangle are 5 and 9. How many whole-number lengths are possible for the third side?',f:[['Lengths =',9]],hint:'The third side is more than 4 and less than 14. List the whole numbers.',sol:'5, 6, 7, 8, 9, 10, 11, 12, and 13: <b>9</b> lengths.'},
+ {id:'b4',wide:1,type:'drag',goal:12,slide:{min:0,max:16,start:4,h:285,label:'Third side',draw:(v,X)=>stick(v,X,258)+tx(X(v),238,v)},p:'Two sides are 5 and 8. Drag to the <b>longest</b> whole-number third side that still makes a triangle.',hint:'The third side must be less than 5 + 8.',sol:'It must be less than 13, so the longest whole number is <b>12</b>. At exactly 13 the sides lie flat on one line.'},
+ {id:'b5',type:'one',wide:1,p:'An isosceles triangle has sides of 4 and 9. How long is the third side?',opts:['4','9','Either 4 or 9','13'],ans:1,hint:'The third side must match one of the other two. Test both.',sol:'4, 4, 9 fails because 4 + 4 < 9. 4, 9, 9 works because 4 + 9 > 9. So the third side is <b>9</b>.'}],
+ more(){const a=rnd2(4,9),b=a+rnd2(3,9),x=a+b-1;return{x,html:`<p>Two sides of a triangle are ${a} and ${b}. What is the longest whole-number length <i>x</i> for the third side?</p>`,ok:`The third side must be less than ${a+b}.`,hint:`The third side must be less than ${a} + ${b}.`}}}];
+function rnd2(a,b){return Sheet.rnd(a,b)}
+Sheet.run({key:'satya-geo-ch15-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=svg(440,240,tri([[90,190],[330,190],[190,70]],{names:'ABC',sides:['8','6','5']}),'Triangle with sides 5, 6, and 8');
+ let c=10;slide($('#demo'),{min:0,max:16,h:285,label:'Third side',get:()=>c,set:v=>c=v,draw:(v,X)=>{$('#deq').textContent=v<=3?`${v} + 5 = ${v+5}, not more than 8: no triangle`:v>=13?`5 + 8 = 13, not more than ${v}: no triangle`:`Third side ${v}: triangle`;return stick(v,X,258)}})}});
+}
+</script></body></html>

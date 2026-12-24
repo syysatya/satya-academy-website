@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Angle pairs worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 1 · Lesson 3</b>
+<h1>Angle pairs</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Two crossing lines make two pairs of vertical angles.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,tx,at,arc,sq,fan,lab,turn,rnd,ln,pt,tk}=Sheet;
+const X=(k,lock)=>svg(320,210,ln(...at(160,105,230,125),...at(160,105,50,125),'<>')+ln(20,105,300,105,'<>')+pt(160,105,'',0,0)+[[0,50,52],[50,180,38],[180,230,52],[230,360,38]].map(([a,b,r],i)=>lab(160,105,(a+b)/2,r+(k?22:0),i+1)+(k?arc(160,105,a,b,24,k[i],'var(--ink)')+`<circle data-k="${i}" ${lock?'':'tabindex="0" role="button"'} aria-label="Angle ${i+1}, ${k[i]} arcs" cx="${at(160,105,(a+b)/2,56)[0]}" cy="${at(160,105,(a+b)/2,56)[1]}" r="30" fill="transparent"/>`:'')).join(''),'Two crossing lines form angles 1, 2, 3, and 4 in order');
+const vl=['Vertical angles','Linear pair'],sm=['Complementary','Supplementary','Neither'],yn=['Yes','No'];
+const bis=(a,b)=>svg(320,185,fan(110,155,'B',[[84,'A'],[42,'D'],[0,'C']],140)+arc(110,155,0,42,34)+arc(110,155,42,84,40)+tx(236,116,b)+tx(168,40,a),'Ray BD bisects angle ABC');
+const pb=(s,rot,extra)=>svg(240,130,ln(25,65,215,65)+ln(...at(s,65,rot,55),...at(s,65,rot+180,55),'<>')+extra+pt(25,65,'F')+pt(215,65,'G')+tx(s+(rot==90?14:40),18,'ℓ'),'Line l crossing segment FG');
+const PARTS=[
+{id:'crossing',t:'Vertical angles and linear pairs',s:'Crossing lines',lead:'When two lines cross, the angles opposite each other are <b>vertical angles</b>, and they are always congruent. Two angles side by side that form a straight line are a <b>linear pair</b>, and they add up to 180°.',q:[
+ {id:'a1',type:'rows',wide:1,p:'Use the figure. What kind of pair is each one?',fig:X(),rows:[['∠1 and ∠3',0],['∠1 and ∠2',1],['∠2 and ∠4',0],['∠3 and ∠4',1]].map(([t,a])=>({fig:`<p><b>${t}</b></p>`,opts:vl,ans:a})),hint:'Vertical angles are opposite each other. A linear pair shares a side.',sol:'∠1 and ∠3 are opposite, and so are ∠2 and ∠4: vertical angles. ∠1 and ∠2 share a side and form a line, and so do ∠3 and ∠4: linear pairs.'},
+ {id:'a2',type:'marks',n:4,p:'Tap the angles to add arc marks that show which are congruent.',tip:'Each tap adds an arc. After three, the angle clears.',draw:X,good:k=>k[0]&&k[1]&&k[0]==k[2]&&k[1]==k[3]&&k[0]!=k[1],hint:'Give each pair of vertical angles its own number of arcs.',sol:'∠1 ≅ ∠3 and ∠2 ≅ ∠4, because vertical angles are congruent.'},
+ {id:'a3',type:'num',p:'In the same figure, m∠1 = 50°. Find the other three measures.',f:[['m∠2 =',130],['m∠3 =',50],['m∠4 =',130]],hint:'∠1 and ∠2 are a linear pair. ∠1 and ∠3 are vertical angles.',sol:'m∠2 = 180° − 50° = <b>130°</b>. Vertical angles are congruent, so m∠3 = <b>50°</b> and m∠4 = <b>130°</b>.'},
+ {id:'a4',type:'num',wide:1,p:'Two vertical angles measure (5x + 3)° and (8x − 27)°. Find <i>x</i>, then the measure of each angle.',f:[['<i>x</i> =',10],['Each angle =',53]],hint:'Vertical angles are congruent: 5x + 3 = 8x − 27.',sol:'5x + 3 = 8x − 27 → 30 = 3x → <b>x = 10</b>. Each angle measures 5(10) + 3 = <b>53°</b>. Check: 8(10) − 27 = 53.'}],
+ more(){const x=rnd(8,15),a=rnd(2,5),b=rnd(1,9),c=rnd(2,5),d=180-(a+c)*x-b;return{x,html:`<p>A linear pair measures (${a}x + ${b})° and (${c}x + ${d})°. Find <i>x</i>.</p>`,ok:`${a+c}x + ${b+d} = 180, so x = ${x}.`,hint:`A linear pair adds up to 180: ${a+c}x + ${b+d} = 180.`}}},
+{id:'sums',t:'Complementary and supplementary angles',s:'Sums',lead:'<b>Complementary</b> angles add up to 90°. <b>Supplementary</b> angles add up to 180°. The two angles do not have to touch.',demo:'<h3>Try it: turn the ray. When does the complement disappear?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'b1',type:'rows',wide:1,p:'What kind of pair is each one?',rows:[['35° and 55°',0],['110° and 70°',1],['48° and 52°',2],['90° and 90°',1]].map(([t,a])=>({fig:`<p><b>${t}</b></p>`,opts:sm,ans:a})),hint:'Add each pair. Look for 90° or 180°.',sol:'35 + 55 = 90, complementary. 110 + 70 = 180 and 90 + 90 = 180, supplementary. 48 + 52 = 100, neither.'},
+ {id:'b2',type:'num',p:'m∠A = 28°. Find its complement and its supplement.',f:[['Complement =',62],['Supplement =',152]],hint:'Subtract from 90 for the complement and from 180 for the supplement.',sol:'90° − 28° = <b>62°</b> and 180° − 28° = <b>152°</b>'},
+ {id:'b3',type:'turn',goal:140,start:30,p:'Turn {r:BA} to make an angle whose supplement is 40°.',hint:'The angle and 40° must add up to 180°.',sol:'180° − 40° = <b>140°</b>'},
+ {id:'b4',type:'num',p:'∠1 and ∠2 are a linear pair. m∠1 = (4x + 10)° and m∠2 = (2x + 20)°. Find <i>x</i>, then m∠1.',f:[['<i>x</i> =',25],['m∠1 =',110]],hint:'The measures of a linear pair add up to 180.',sol:'(4x + 10) + (2x + 20) = 180 → 6x + 30 = 180 → <b>x = 25</b>. m∠1 = 4(25) + 10 = <b>110°</b>. Check: 110 + 70 = 180.'},
+ {id:'b5',type:'num',p:'Two complementary angles differ by 20°. Find both measures.',f:[['Smaller =',35],['Larger =',55]],hint:'Call the smaller angle x. The larger is x + 20, and together they make 90.',sol:'x + (x + 20) = 90 → 2x = 70 → x = 35. The angles measure <b>35°</b> and <b>55°</b>.'}]},
+{id:'bisectors',t:'Angle bisectors',s:'Bisectors',lead:'An <b>angle bisector</b> is a ray that divides an angle into two congruent angles.',q:[
+ {id:'c1',type:'num',p:'{r:BD} bisects ∠ABC, and m∠ABC = 74°. Find m∠ABD.',f:[['m∠ABD =',37]],hint:'The bisector cuts the angle into two equal parts.',sol:'74° ÷ 2 = <b>37°</b>'},
+ {id:'c2',type:'num',p:'{r:BD} bisects ∠ABC. Find <i>x</i>, then m∠ABC.',fig:bis('(8x − 6)°','(5x + 15)°'),f:[['<i>x</i> =',7],['m∠ABC =',100]],hint:'The two halves are equal: 8x − 6 = 5x + 15. Then find the whole angle.',sol:'8x − 6 = 5x + 15 → 3x = 21 → <b>x = 7</b>. Each half is 8(7) − 6 = 50°, so m∠ABC = <b>100°</b>.'},
+ {id:'c3',type:'one',wide:1,p:'{r:BD} bisects ∠ABC. Which statement must be true?',opts:['∠ABD ≅ ∠DBC','∠ABD ≅ ∠ABC','m∠ABD = 90°','∠ABD and ∠DBC are supplementary'],ans:0,hint:'“Bisect” means to cut into two congruent parts.',sol:'The bisector makes two congruent angles: ∠ABD ≅ ∠DBC.'}]},
+{id:'perpendicular',t:'Perpendicular bisectors',s:'Perpendicular',lead:'A <b>perpendicular bisector</b> of a segment does two jobs: it passes through the <b>midpoint</b>, and it forms <b>right angles</b> with the segment.',q:[
+ {id:'d1',type:'rows',wide:1,p:'Is line ℓ a perpendicular bisector of {s:FG}?',rows:[
+  {fig:pb(120,90,tk(25,65,120,65,1)+tk(120,65,215,65,1)+sq(120,65,0)),opts:yn,ans:0},
+  {fig:pb(95,90,tx(58,92,'5')+tx(155,92,'8')+sq(95,65,0)),opts:yn,ans:1},
+  {fig:pb(120,65,tk(25,65,120,65,1)+tk(120,65,215,65,1)+tx(160,48,'65°')),opts:yn,ans:1}],hint:'Check both jobs: equal parts and a right angle.',sol:'First: yes, equal parts and a right angle. Second: no, 5 ≠ 8. Third: no, the angle is 65°, not 90°.'},
+ {id:'d2',type:'num',p:'Line ℓ is the perpendicular bisector of {s:PR} at <i>Q</i>. PQ = 4y − 3, QR = 2y + 9, and one angle at <i>Q</i> is (3x + 15)°. Find <i>y</i> and <i>x</i>.',f:[['<i>y</i> =',6],['<i>x</i> =',25]],hint:'Use equal lengths to find y and a 90° angle to find x.',sol:'4y − 3 = 2y + 9 → 2y = 12 → <b>y = 6</b>. 3x + 15 = 90 → 3x = 75 → <b>x = 25</b>.'},
+ {id:'d3',type:'one',col:1,p:'You know that line ℓ passes through the midpoint of {s:FG}. What else must be true for ℓ to be its perpendicular bisector?',opts:['ℓ is longer than FG','ℓ is vertical','ℓ forms a right angle with FG','ℓ passes through F'],ans:2,hint:'Which of the two jobs is still missing?',sol:'It must also meet {s:FG} at a right angle. The direction it points does not matter.'}]}];
+const live=(el,start,eq)=>{let v=start;turn(el,{get:()=>v,set:x=>v=x,onmove:x=>eq&&($(eq).textContent=`${x}°. Complement: ${x<90?90-x+'°':'none'}. Supplement: ${x<180?180-x+'°':'none'}`)})};
+Sheet.run({key:'satya-geo-ch3-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=X();live($('#demo'),35,'#deq')}});
+}
+</script></body></html>

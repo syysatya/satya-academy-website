@@ -1,0 +1,2785 @@
+{
+ "name": "Unit 5: Analytical Applications of Differentiation",
+ "topics": [
+  {
+   "lesson": "5.1 Using the Mean Value Theorem",
+   "objectives": "Apply the MVT and tell it apart from the IVT.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $f(x) = x^2 + 2x$ on $[1, 5]$, the value of $c$ in the MVT is",
+     "choices": [
+      "$\\dfrac{7}{2}$",
+      "$2$",
+      "$3$",
+      "$8$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{35 - 3}{4} = 8 = 2c + 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The MVT does **not** apply to $f(x) = |x - 1|$ on $[0, 3]$ because",
+     "choices": [
+      "$f$ is not continuous at $x = 1$",
+      "$f$ is not differentiable at $x = 1$",
+      "$f(1) = 0$",
+      "$f(0) \\ne f(3)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "It is continuous, but there is a corner at $1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f$ is differentiable, $f(2) = 5$ and $f'(x) \\le 3$ for all $x$. What is the largest possible value of $f(6)$?",
+     "choices": [
+      "$17$",
+      "$23$",
+      "$12$",
+      "$8$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f(6) - f(2) = f'(c) \\cdot 4 \\le 12$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$f(x) = x\\sin x$ on $[1, 4]$. How many values of $c$ in $(1, 4)$ satisfy the MVT?",
+     "choices": [
+      "$2$",
+      "$3$",
+      "$0$",
+      "$1$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The average rate is about $-1.290$. $f'(x) = \\sin x + x\\cos x$ equals it once, near $x \\approx 2.408$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f$ is twice differentiable with $f(0) = 1$, $f(2) = 5$, $f(4) = 9$. Which must be true?",
+     "choices": [
+      "$f(3) = 7$",
+      "$f''(x) = 0$ for all $x$ in $(0, 4)$",
+      "$f''(c) = 0$ for some $c$ in $(0, 4)$",
+      "$f'(2) = 2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The MVT gives $f' = 2$ at one point in $(0, 2)$ and one in $(2, 4)$. The MVT for $f'$ between them gives $f'' = 0$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f$ is continuous on $[2, 8]$ and differentiable on $(2, 8)$, with $f(2) = 3$ and $f(8) = 15$. What does the Mean Value Theorem guarantee?",
+     "choices": [
+      "$f(c) = 2$ for some $c$ in $(2, 8)$",
+      "$f'(5) = 2$",
+      "$f'(c) = 2$ for some $c$ in $(2, 8)$",
+      "$f'(c) = 0$ for some $c$ in $(2, 8)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The average rate is $\\dfrac{15 - 3}{8 - 2} = 2$. The theorem says that $f'$ equals this somewhere inside, but it does not say where."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph of a differentiable function $f$ on $[0, 6]$ is shown with the secant line through its endpoints.\n\n![Graph of f with a secant line](/course-img/ap-calc/u5-mvt.svg)\n\nHow many values of $c$ in $(0, 6)$ satisfy the conclusion of the Mean Value Theorem?",
+     "choices": [
+      "$1$",
+      "$2$",
+      "$0$",
+      "$3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Look for tangent lines parallel to the secant line (slope $\\frac{1}{2}$). There is one near $x = 1.5$ and one near $x = 4.5$. Points where the line crosses the graph do not count."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which function satisfies the conditions of the Mean Value Theorem on $[-1, 1]$?",
+     "choices": [
+      "$f(x) = x^3$",
+      "$f(x) = x^{2/3}$",
+      "$f(x) = |x|$",
+      "$f(x) = \\dfrac{1}{x}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$x^3$ is continuous and differentiable everywhere. $|x|$ has a corner at $0$, $\\frac{1}{x}$ is not continuous at $0$, and $x^{2/3}$ has a cusp at $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A car enters a toll road at 1:00 and leaves it, $150$ miles later, at 3:00. Its position is a differentiable function of time. Which statement must be true?",
+     "choices": [
+      "The car was moving at $75$ mph the whole time",
+      "The car never moved faster than $75$ mph",
+      "The car was moving at $75$ mph at 2:00",
+      "At some moment the car was moving at exactly $75$ mph"
+     ],
+     "correctIndex": 3,
+     "explanation": "The average velocity is $\\dfrac{150}{2} = 75$ mph. By the Mean Value Theorem, the velocity at some moment equals the average."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f$ is differentiable for all $x$. Some of its values are shown.\n\n| $x$ | $0$ | $3$ | $7$ | $10$ |\n|---|---|---|---|---|\n| $f(x)$ | $4$ | $10$ | $10$ | $1$ |\n\nWhich statement must be true?",
+     "choices": [
+      "$f'(5) = 0$",
+      "$f(x) = 10$ for all $x$ in $(3, 7)$",
+      "$f'(c) = 0$ for some $c$ in $(3, 7)$",
+      "$f'(x) > 0$ for all $x$ in $(0, 3)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{f(7) - f(3)}{7 - 3} = 0$, so $f'(c) = 0$ for some $c$ between $3$ and $7$. A table does not tell us what happens at every point."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f$ is differentiable, $f(1) = 2$ and $f(5) = 10$. Which conclusion comes from the **Intermediate Value Theorem**, not from the Mean Value Theorem?",
+     "choices": [
+      "$f'(c) = 7$ for some $c$ in $(1, 5)$",
+      "$f(c) = 7$ for some $c$ in $(1, 5)$",
+      "$f(3) = 6$",
+      "$f'(c) = 2$ for some $c$ in $(1, 5)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The IVT is about **values** of $f$: $7$ is between $2$ and $10$. The MVT is about the **slope**: $f'(c) = \\frac{10 - 2}{4} = 2$. The other two statements are not guaranteed."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Which value of $c$ satisfies the conclusion of the Mean Value Theorem for $f(x) = e^{0.5x}$ on $[0, 4]$?",
+     "choices": [
+      "$2.323$",
+      "$1.597$",
+      "$3.195$",
+      "$2.000$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The average rate is $\\dfrac{e^2 - 1}{4} \\approx 1.597$. Solve $0.5e^{0.5c} = 1.597$ to get $c \\approx 2.323$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "What is the **largest** value of $c$ that satisfies the conclusion of the Mean Value Theorem for $f(x) = \\sin x$ on $[0, 5]$?",
+     "choices": [
+      "$1.764$",
+      "$2.500$",
+      "$4.712$",
+      "$4.519$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The average rate is $\\dfrac{\\sin 5}{5} \\approx -0.192$. Solve $\\cos c = -0.192$ on $(0, 5)$: $c \\approx 1.764$ and $c \\approx 4.519$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f$ is differentiable, $f(1) = 4$, and $2 \\le f'(x) \\le 5$ for all $x$. Which of the following could **not** be the value of $f(4)$?",
+     "choices": [
+      "$14$",
+      "$10$",
+      "$20$",
+      "$19$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f(4) - f(1) = 3f'(c)$ is between $3(2) = 6$ and $3(5) = 15$. So $10 \\le f(4) \\le 19$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Let $f(x) = \\dfrac{1}{(x - 2)^2}$. A student says: \"$f(1) = f(3) = 1$, so by the Mean Value Theorem $f'(c) = 0$ for some $c$ in $(1, 3)$.\" What is wrong?",
+     "choices": [
+      "$f(1)$ and $f(3)$ are not equal",
+      "$f$ is not continuous on $[1, 3]$, so the theorem does not apply",
+      "Nothing is wrong",
+      "The theorem gives $f(c) = 0$, not $f'(c) = 0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f$ has a vertical asymptote at $x = 2$, which is inside the interval. In fact $f'(x) = -\\dfrac{2}{(x - 2)^3}$ is never $0$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Using the Mean Value Theorem",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = x^3 - 3x$ on the interval $[0, 3]$.\n\n**Part A** Find the average rate of change of $f$ on $[0, 3]$.\n\n**Part B** Find all values of $c$ in $(0, 3)$ that satisfy the conclusion of the Mean Value Theorem.\n\n**Part C** Let $h(x) = |x^2 - 1|$ on $[0, 3]$. Explain why the Mean Value Theorem does not apply to $h$ on this interval.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: 6"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Sets 3c^2 - 3 = 6"
+      },
+      {
+       "points": 1,
+       "criterion": "B: c = sqrt(3) only, because -sqrt(3) is not in the interval"
+      },
+      {
+       "points": 1,
+       "criterion": "C: h is not differentiable at x = 1, which is inside (0, 3)"
+      }
+     ],
+     "solution": "**A** $\\dfrac{f(3) - f(0)}{3 - 0} = \\dfrac{18 - 0}{3} = 6$.\n\n**B** $f'(c) = 3c^2 - 3 = 6$, so $c^2 = 3$. Only $c = \\sqrt{3}$ is in $(0, 3)$.\n\n**C** The theorem needs $h$ to be differentiable on $(0, 3)$. At $x = 1$ the graph of $h$ has a corner (slopes $-2$ and $2$), so $h$ is not differentiable there."
+    }
+   ],
+   "focus": ":::key Mean Value Theorem\nIf $f$ is **continuous on $[a, b]$** and **differentiable on $(a, b)$**, then there is at least one $c$ in $(a, b)$ with\n$$f'(c) = \\dfrac{f(b) - f(a)}{b - a}$$\nAt some point, the instantaneous rate equals the average rate.\n:::\n| | MVT | IVT |\n|---|---|---|\n| About | a value of $f'$ | a value of $f$ |\n| Needs | continuous and differentiable | continuous |\n| Says | tangent slope = secant slope | $f$ takes every value between $f(a)$ and $f(b)$ |\n\n:::example Find $c$\n$f(x) = x^3 - x$ on $[0, 2]$.\n:::solution\nAverage rate: $\\dfrac{6 - 0}{2} = 3$. Set $3c^2 - 1 = 3$: $c = \\pm\\dfrac{2}{\\sqrt{3}}$. Only $c = \\dfrac{2}{\\sqrt{3}}$ is in $(0, 2)$.\n:::\n:::\n:::example Must there be a time?\n$h$ is differentiable, $h(10) = 8$, $h(30) = 38$. Must there be a time when $h'(t) = 1.5$?\n:::solution\n$h$ is differentiable, so it is continuous on $[10, 30]$. $\\dfrac{38 - 8}{20} = 1.5$. By the MVT, **yes**, for some $t$ in $(10, 30)$.\n:::\n:::\n:::tip\nWrite the conditions in words: \"$h$ is differentiable, so $h$ is continuous\". That sentence is worth a point.\n:::\n**Rolle's Theorem** is the case $f(a) = f(b)$: then $f'(c) = 0$ for some $c$."
+  },
+  {
+   "lesson": "5.2 Extreme Value Theorem, Global Versus Local Extrema, and Critical Points",
+   "objectives": "Find critical points and use the EVT.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which guarantees that $f$ has an absolute maximum on $[1, 6]$?",
+     "choices": [
+      "$f$ is defined on $[1, 6]$",
+      "$f'(3) = 0$",
+      "$f$ is continuous on $(1, 6)$",
+      "$f$ is continuous on $[1, 6]$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The EVT needs continuity on a closed interval."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What are the critical points of $f(x) = x^3 - 12x + 5$?",
+     "choices": [
+      "$x = \\pm 4$",
+      "$x = 0$",
+      "$x = \\pm 2$",
+      "$x = 2$ only"
+     ],
+     "correctIndex": 2,
+     "explanation": "$3x^2 - 12 = 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "How many critical points does $f(x) = (x - 1)^{1/3}$ have?",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$3$",
+      "$2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(x) = \\frac{1}{3}(x - 1)^{-2/3}$ is never $0$ but does not exist at $x = 1$, which is in the domain."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$f'(x) = e^{-x}\\cos(x^2) + 0.1$. How many critical points does $f$ have on $(0, 3)$?",
+     "choices": [
+      "$2$",
+      "$4$",
+      "$3$",
+      "$1$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Graph $f'$ and count zeros on $(0, 3)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(x) = x - 3\\sqrt[3]{x}$. The critical points of $f$ are",
+     "choices": [
+      "$-1$ and $1$",
+      "$1$ only",
+      "$0$ only",
+      "$-1$, $0$ and $1$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(x) = 1 - x^{-2/3}$ is $0$ at $\\pm 1$ and does not exist at $0$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph of $f$ on $[0, 8]$ is shown.\n\n![Graph of f](/course-img/ap-calc/u5-closed.svg)\n\nWhat is the absolute maximum **value** of $f$ on $[0, 8]$?",
+     "choices": [
+      "$2$",
+      "$8$",
+      "$4$",
+      "$6$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The highest point is $(2, 6)$. The maximum value is the $y$-coordinate, $6$. It happens at $x = 2$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f'(x) = \\dfrac{x - 5}{x^2 + 1}$ for all $x$. What are the critical points of $f$?",
+     "choices": [
+      "$f$ has no critical points",
+      "$x = 0$ and $x = 5$",
+      "$x = 5$ only",
+      "$x = 5$, $x = 1$ and $x = -1$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = 0$ when the top is $0$, at $x = 5$. The bottom $x^2 + 1$ is never $0$, so $f'$ always exists."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f$ on $[0, 8]$ is made of line segments.\n\n![Graph of f](/course-img/ap-calc/u5-closed.svg)\n\nWhat are the critical points of $f$ in the open interval $(0, 8)$?",
+     "choices": [
+      "$x = 2$ and $x = 5$ only",
+      "$x = 2$, $x = 5$ and $x = 7$",
+      "$x = 5$ only",
+      "$f$ has none, because $f'(x)$ is never $0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "A critical point is where $f'$ is $0$ **or does not exist**. The graph has corners at $x = 2$, $5$ and $7$, so $f'$ does not exist there."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What are the critical points of $f(x) = xe^{-2x}$?",
+     "choices": [
+      "$x = \\dfrac{1}{2}$ only",
+      "$x = -\\dfrac{1}{2}$ only",
+      "$x = 0$ and $x = \\dfrac{1}{2}$",
+      "$x = 2$ only"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'(x) = e^{-2x}(1 - 2x)$, and $e^{-2x}$ is never $0$. $x = 0$ is a zero of $f$, not of $f'$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What are the critical points of $f(x) = x^{2/3}(5 - x)$?",
+     "choices": [
+      "$x = 2$ only",
+      "$x = 0$, $x = 2$ and $x = 5$",
+      "$x = 0$ and $x = 5$",
+      "$x = 0$ and $x = 2$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(x) = \\frac{10}{3}x^{-1/3} - \\frac{5}{3}x^{2/3} = \\dfrac{5(2 - x)}{3x^{1/3}}$. It is $0$ at $x = 2$ and does not exist at $x = 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student says: \"If $f'(3) = 0$, then $f$ must have a relative maximum or minimum at $x = 3$.\" Which function shows that the student is wrong?",
+     "choices": [
+      "$f(x) = (x - 3)^2$",
+      "$f(x) = -(x - 3)^4$",
+      "$f(x) = (x - 3)^3$",
+      "$f(x) = |x - 3|$"
+     ],
+     "correctIndex": 2,
+     "explanation": "For $(x - 3)^3$, $f'(3) = 0$, but the function increases on both sides of $3$. $|x - 3|$ does not have $f'(3) = 0$, and the other two do have extrema at $3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "What is the critical point of $f(x) = x^2 - 3\\sin x$ in the interval $(0, 3)$?",
+     "choices": [
+      "$x = 1.722$",
+      "$x = 0.915$",
+      "$x = 0$",
+      "$x = 1.571$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Solve $f'(x) = 2x - 3\\cos x = 0$ with a calculator: $x \\approx 0.915$. $x = 1.722$ solves $f(x) = 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$f'(x) = \\ln(x + 1) - 2.5\\sin x$. How many critical points does $f$ have in the interval $(0, 10)$?",
+     "choices": [
+      "$3$",
+      "$1$",
+      "$4$",
+      "$2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'$ exists on the whole interval, so count its zeros. Graph $f'$ in the window $0 < x < 10$: it crosses the axis $3$ times. Do not count $x = 0$, which is not in the open interval."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(x) = x^3 + ax^2 + bx$ has critical points at $x = 1$ and $x = 5$. What are $a$ and $b$?",
+     "choices": [
+      "$a = 9$ and $b = 15$",
+      "$a = -18$ and $b = 15$",
+      "$a = -6$ and $b = 5$",
+      "$a = -9$ and $b = 15$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(x) = 3x^2 + 2ax + b$ must equal $3(x - 1)(x - 5) = 3x^2 - 18x + 15$. So $2a = -18$ and $b = 15$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "What are the critical points of $f(x) = |x^2 - 4|$?",
+     "choices": [
+      "$f$ has no critical points",
+      "$x = 0$ only",
+      "$x = -2$, $x = 0$ and $x = 2$",
+      "$x = -2$ and $x = 2$ only"
+     ],
+     "correctIndex": 2,
+     "explanation": "At $x = \\pm 2$ the graph has corners, so $f'$ does not exist. Between them $f(x) = 4 - x^2$, and its derivative $-2x$ is $0$ at $x = 0$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Critical points and the Extreme Value Theorem",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = x^3 - 6x^2 + 9x + 1$ and $g(x) = x^{2/3} - x$.\n\n**Part A** Find the critical points of $f$.\n\n**Part B** Explain why $f$ must have an absolute maximum and an absolute minimum on $[0, 5]$.\n\n**Part C** Find all critical points of $g$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: x = 1 and x = 3"
+      },
+      {
+       "points": 1,
+       "criterion": "B: f is continuous on the closed interval [0, 5], so the Extreme Value Theorem applies"
+      },
+      {
+       "points": 1,
+       "criterion": "C: x = 8/27, from g'(x) = 0"
+      },
+      {
+       "points": 1,
+       "criterion": "C: x = 0, because g'(0) does not exist"
+      }
+     ],
+     "solution": "**A** $f'(x) = 3x^2 - 12x + 9 = 3(x - 1)(x - 3) = 0$, so $x = 1$ and $x = 3$.\n\n**B** $f$ is a polynomial, so it is continuous on the closed interval $[0, 5]$. The Extreme Value Theorem guarantees both an absolute maximum and an absolute minimum.\n\n**C** $g'(x) = \\dfrac{2}{3x^{1/3}} - 1$. It is $0$ when $x^{1/3} = \\dfrac{2}{3}$, so $x = \\dfrac{8}{27}$. It does not exist at $x = 0$, and $0$ is in the domain of $g$. The critical points are $x = 0$ and $x = \\dfrac{8}{27}$."
+    }
+   ],
+   "focus": ":::key Extreme Value Theorem\nIf $f$ is **continuous** on a **closed** interval $[a, b]$, then $f$ has both an absolute maximum and an absolute minimum there.\n:::\n:::key Critical point\nA point in the domain of $f$ where $f'(x) = 0$ **or** $f'(x)$ does not exist.\n:::\n- **Absolute (global)**: the largest or smallest value on the whole interval\n- **Relative (local)**: larger or smaller than nearby values\n\nRelative extrema happen only at critical points. But not every critical point is an extremum: $f(x) = x^3$ at $0$.\n\n:::example Both kinds of critical point\nFind the critical points of $f(x) = x^{2/3}(x - 5)$.\n:::solution\n$f(x) = x^{5/3} - 5x^{2/3}$, so $f'(x) = \\dfrac{5}{3}x^{2/3} - \\dfrac{10}{3}x^{-1/3} = \\dfrac{5(x - 2)}{3\\sqrt[3]{x}}$.\n\n$f' = 0$ at $x = 2$. $f'$ does not exist at $x = 0$, and $0$ is in the domain. Critical points: $0$ and $2$.\n:::\n:::\n:::warning\nDo not forget where $f'$ is **undefined**. And a value outside the domain of $f$ is never a critical point.\n:::"
+  },
+  {
+   "lesson": "5.3 Determining Intervals on Which a Function Is Increasing or Decreasing",
+   "objectives": "Use the sign of f'.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f'(x) = (x - 3)(x + 1)$. On which interval is $f$ decreasing?",
+     "choices": [
+      "$(-1, 3)$",
+      "$(-\\infty, -1)$",
+      "$(-3, 1)$",
+      "$(3, \\infty)$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f' < 0$ between its zeros."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = xe^{-x}$ is increasing on",
+     "choices": [
+      "$(0, \\infty)$",
+      "$(1, \\infty)$",
+      "$(-\\infty, 0)$",
+      "$(-\\infty, 1)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(x) = e^{-x}(1 - x) > 0$ when $x < 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = x^2 - 8\\ln x$, $x > 0$. Where is $f$ decreasing?",
+     "choices": [
+      "$(2, \\infty)$",
+      "$(-2, 2)$",
+      "$(0, 2)$",
+      "$(0, 4)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = \\dfrac{2(x^2 - 4)}{x}$ is negative for $0 < x < 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f'(x) = x^2(x - 4)$. On which interval is $f$ increasing?",
+     "choices": [
+      "$(0, \\infty)$",
+      "$(4, \\infty)$",
+      "$(-\\infty, 0)$ and $(4, \\infty)$",
+      "$(0, 4)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$x^2 \\ge 0$, so the sign of $f'$ is the sign of $x - 4$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f$ is differentiable and decreasing for all $x$, and $h(x) = f(x^2 - 6x)$. Where is $h$ increasing?",
+     "choices": [
+      "$x < 3$",
+      "$0 < x < 6$",
+      "$x > 0$",
+      "$x > 3$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$h'(x) = f'(x^2 - 6x)(2x - 6)$. With $f' < 0$, $h' > 0$ when $2x - 6 < 0$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f'(x) = 2x - 8$. On which interval is $f$ increasing?",
+     "choices": [
+      "$(4, \\infty)$",
+      "$(0, \\infty)$",
+      "$(-8, \\infty)$",
+      "$(-\\infty, 4)$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f$ is increasing where $f'(x) > 0$: $2x - 8 > 0$ when $x > 4$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "On which interval is $f(x) = x^3 - 3x$ decreasing?",
+     "choices": [
+      "$(1, \\infty)$",
+      "$(-\\infty, -1)$",
+      "$(-\\sqrt{3}, \\sqrt{3})$",
+      "$(-1, 1)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(x) = 3(x - 1)(x + 1)$ is negative between $-1$ and $1$. $\\pm\\sqrt{3}$ are zeros of $f$, not of $f'$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f'$, the derivative of $f$, is shown for $0 \\le x \\le 8$.\n\n![Graph of f'](/course-img/ap-calc/u5-fp.svg)\n\nOn which interval is $f$ decreasing?",
+     "choices": [
+      "$(0, 2)$",
+      "$(4, 5)$ only",
+      "$(1, 6)$",
+      "$(2, 5)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f$ decreases where $f'$ is **below** the axis. That is from $1$ to $6$. At $x = 4$, $f'$ only touches $0$, so $f$ keeps decreasing. $(0, 2)$ is part of where $f'$ itself is decreasing."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "On which intervals is $f(x) = x^4 - 8x^2$ increasing?",
+     "choices": [
+      "$(-\\infty, -2)$ and $(0, 2)$",
+      "$(-2, 0)$ and $(2, \\infty)$",
+      "$(-2, 2)$",
+      "$(2, \\infty)$ only"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(x) = 4x(x - 2)(x + 2)$. Its signs are $-$, $+$, $-$, $+$ on the four intervals from left to right."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "On which interval is $f(x) = \\dfrac{x}{x^2 + 9}$ increasing?",
+     "choices": [
+      "$(-3, 3)$",
+      "$f$ is increasing for all $x$",
+      "$(0, \\infty)$",
+      "$(-\\infty, -3)$ and $(3, \\infty)$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'(x) = \\dfrac{(x^2 + 9) - x(2x)}{(x^2 + 9)^2} = \\dfrac{9 - x^2}{(x^2 + 9)^2}$. The bottom is always positive, so look at $9 - x^2 > 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Let $f(x) = x^2 + 2x - 9$. A student writes: \"$f(1) = -6$ is negative, so $f$ is decreasing at $x = 1$.\" Which is correct?",
+     "choices": [
+      "The student is correct",
+      "$f$ is decreasing at $x = 1$, because $f'(1) = -4$",
+      "$f$ is neither increasing nor decreasing at $x = 1$",
+      "$f$ is increasing at $x = 1$, because $f'(1) = 4$ is positive"
+     ],
+     "correctIndex": 3,
+     "explanation": "The sign of $f$ says whether the graph is above or below the axis. The sign of $f'$ says whether it goes up or down. $f'(1) = 2(1) + 2 = 4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$f'(x) = e^x - 4x$. On which interval is $f$ decreasing?",
+     "choices": [
+      "$(-\\infty, 0.357)$",
+      "$(-\\infty, 1.386)$",
+      "$(0.357, 2.153)$",
+      "$(2.153, \\infty)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "A calculator gives $f'(x) = 0$ at $x \\approx 0.357$ and $x \\approx 2.153$. $f'$ is negative between them. $1.386$ is where $f'$ is smallest."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$f'(x) = 2\\cos x - \\ln x$ for $0 < x < 6$. On which intervals is $f$ increasing?",
+     "choices": [
+      "$(1.401, 5.783)$",
+      "$(0, 1.401)$ and $(5.783, 6)$",
+      "$(0, 1.401)$ only",
+      "$(0, 1.571)$ and $(4.712, 6)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(x) = 0$ at $x \\approx 1.401$ and $x \\approx 5.783$. $f'$ is positive before the first zero and after the second. The last choice uses only the sign of $\\cos x$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f$ is differentiable, increasing and positive for all $x$. Let $g(x) = \\dfrac{1}{f(x)}$. If $f'(x) > 0$ for all $x$, which is true?",
+     "choices": [
+      "$g$ is decreasing for all $x$",
+      "$g$ is increasing for all $x$",
+      "$g$ is decreasing only where $f(x) > 1$",
+      "It cannot be determined"
+     ],
+     "correctIndex": 0,
+     "explanation": "$g'(x) = -\\dfrac{f'(x)}{(f(x))^2}$. The top is positive and the bottom is positive, so with the minus sign $g'(x) < 0$ everywhere."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For which values of $k$ is $f(x) = x^3 + kx^2 + 3x$ increasing for all $x$?",
+     "choices": [
+      "$k \\ge 0$",
+      "$-6 \\le k \\le 6$",
+      "$k \\le -3$ or $k \\ge 3$",
+      "$-3 \\le k \\le 3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(x) = 3x^2 + 2kx + 3$ must never be negative, so its discriminant is at most $0$: $4k^2 - 36 \\le 0$. At $k = \\pm 3$, $f'$ is $0$ at only one point, so $f$ is still increasing."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Increasing and decreasing behavior",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = x^2e^{-x}$.\n\n**Part A** Find $f'(x)$ and the values of $x$ where $f'(x) = 0$.\n\n**Part B** On which interval is $f$ increasing? Give a reason.\n\n**Part C** Without calculating the values, explain which is greater, $f(3)$ or $f(4)$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: f'(x) = x(2 - x) e^(-x), or an equal expression, and the zeros x = 0 and x = 2"
+      },
+      {
+       "points": 1,
+       "criterion": "B: The interval (0, 2)"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Because f'(x) > 0 there"
+      },
+      {
+       "points": 1,
+       "criterion": "C: f(3), because f'(x) < 0 for x > 2, so f is decreasing from 3 to 4"
+      }
+     ],
+     "solution": "**A** $f'(x) = 2xe^{-x} - x^2e^{-x} = x(2 - x)e^{-x}$. It is $0$ at $x = 0$ and $x = 2$.\n\n**B** $e^{-x}$ is always positive, and $x(2 - x) > 0$ for $0 < x < 2$. So $f'(x) > 0$ and $f$ is increasing on $(0, 2)$.\n\n**C** For $x > 2$, $f'(x) < 0$, so $f$ is decreasing. Therefore $f(3) > f(4)$."
+    }
+   ],
+   "focus": ":::key\n$f'(x) > 0$ on an interval ⇒ $f$ is **increasing** there. $f'(x) < 0$ ⇒ $f$ is **decreasing**.\n:::\n**Method**\n1. Find where $f' = 0$ or does not exist. Mark these, and breaks in the domain, on a number line.\n2. Test one value of $f'$ in each interval.\n3. State the intervals and the reason.\n\n:::example Sign chart\nWhere is $f(x) = x^4 - 8x^2$ increasing?\n:::solution\n$f'(x) = 4x(x - 2)(x + 2)$. Zeros: $-2, 0, 2$.\n\n| Interval | $(-\\infty,-2)$ | $(-2,0)$ | $(0,2)$ | $(2,\\infty)$ |\n|---|---|---|---|---|\n| Sign of $f'$ | $-$ | $+$ | $-$ | $+$ |\n\n$f$ is increasing on $(-2, 0)$ and $(2, \\infty)$ **because $f'(x) > 0$ there**.\n:::\n:::\n:::warning\nA sign chart alone earns no justification points. Write the sentence with $f'$.\n:::"
+  },
+  {
+   "lesson": "5.4 Using the First Derivative Test to Determine Relative (Local) Extrema",
+   "objectives": "Classify critical points with the sign change of f'.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f'(x) = x(x - 6)$. At which $x$ does $f$ have a relative maximum?",
+     "choices": [
+      "$x = 6$",
+      "$x = 0$",
+      "None",
+      "$x = 3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'$ changes from $+$ to $-$ at $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f'(x) = (x + 2)(x - 1)^2(x - 4)$. Where does $f$ have a relative minimum?",
+     "choices": [
+      "$x = 4$ only",
+      "$x = 1$ only",
+      "$x = 1$ and $x = 4$",
+      "$x = -2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Signs: $+$ before $-2$, $-$ up to $4$ (no change at $1$), then $+$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f'$ is shown.\n![Graph of f'](/course-img/ap-calc/fprime.svg)\nOn which interval is $f$ decreasing?",
+     "choices": [
+      "$(0, 1)$",
+      "$(3, 6)$",
+      "$(0, 3)$",
+      "$(1, 5)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f$ decreases where $f' < 0$, which is where the graph is below the axis."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = x^2e^{x}$ has a relative maximum at",
+     "choices": [
+      "$x = -1$",
+      "$x = 0$",
+      "$x = -2$",
+      "$x = 2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = xe^x(x + 2)$ changes $+$ to $-$ at $-2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(x) = x^3 + kx^2 + 9x$ has a critical point at $x = 3$. At $x = 3$, $f$ has",
+     "choices": [
+      "an absolute maximum",
+      "a relative minimum",
+      "neither",
+      "a relative maximum"
+     ],
+     "correctIndex": 1,
+     "explanation": "$27 + 6k + 9 = 0$ gives $k = -6$. $f'(x) = 3(x - 1)(x - 3)$ changes $-$ to $+$ at $3$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph of $f'$, the derivative of $f$, is shown for $0 \\le x \\le 8$.\n\n![Graph of f'](/course-img/ap-calc/u5-fp.svg)\n\nAt which $x$ in $(0, 8)$ does $f$ have a relative maximum?",
+     "choices": [
+      "$x = 4$",
+      "$x = 1$",
+      "$x = 2$",
+      "$x = 6$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'$ changes from positive to negative at $x = 1$. The highest point of the graph of $f'$ is not what we need."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f$ is differentiable for all $x$. The sign of $f'$ is shown.\n\n| Interval | $x < -1$ | $-1 < x < 2$ | $2 < x < 5$ | $x > 5$ |\n|---|---|---|---|---|\n| Sign of $f'$ | $+$ | $-$ | $-$ | $+$ |\n\nWhere does $f$ have a relative minimum?",
+     "choices": [
+      "$x = 5$ only",
+      "$x = 2$ only",
+      "$x = 2$ and $x = 5$",
+      "$x = -1$ only"
+     ],
+     "correctIndex": 0,
+     "explanation": "A relative minimum needs $f'$ to change from $-$ to $+$. That happens only at $x = 5$. At $x = 2$ the sign does not change."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f'$, the derivative of $f$, is shown for $0 \\le x \\le 8$.\n\n![Graph of f'](/course-img/ap-calc/u5-fp.svg)\n\nWhat does $f$ have at $x = 4$?",
+     "choices": [
+      "A corner",
+      "A relative minimum",
+      "A relative maximum",
+      "A horizontal tangent line, but no relative extremum"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(4) = 0$, so the tangent line is horizontal. But $f'$ is negative on both sides of $4$, so $f$ is falling before and after."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = x^4 - 4x^3$. Which statement is true?",
+     "choices": [
+      "$f$ has a relative minimum at $x = 4$ only",
+      "$f$ has a relative maximum at $x = 0$ and a relative minimum at $x = 3$",
+      "$f$ has a relative minimum at $x = 3$ and no other relative extremum",
+      "$f$ has a relative minimum at $x = 0$ and at $x = 3$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = 4x^2(x - 3)$. The factor $x^2$ does not change sign at $0$, so only $x = 3$ gives an extremum ($-$ to $+$)."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $0 < x < 2\\pi$, where does $f(x) = x - 2\\sin x$ have a relative minimum?",
+     "choices": [
+      "$x = \\dfrac{\\pi}{2}$",
+      "$x = \\dfrac{\\pi}{3}$",
+      "$x = \\dfrac{\\pi}{6}$",
+      "$x = \\dfrac{5\\pi}{3}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(x) = 1 - 2\\cos x = 0$ at $\\frac{\\pi}{3}$ and $\\frac{5\\pi}{3}$. $f'$ changes from $-$ to $+$ at $\\frac{\\pi}{3}$, and from $+$ to $-$ at $\\frac{5\\pi}{3}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f$ is differentiable and $f'(c) = 0$. Which is a correct reason to say that $f$ has a relative maximum at $x = c$?",
+     "choices": [
+      "$f'$ changes from positive to negative at $x = c$",
+      "$f$ changes from positive to negative at $x = c$",
+      "$f'(c) = 0$",
+      "$f'$ changes from negative to positive at $x = c$"
+     ],
+     "correctIndex": 0,
+     "explanation": "On the exam, name the function and the sign change: \"$f'$ changes from positive to negative\". $f'(c) = 0$ alone is not enough."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$f'(x) = x^2 - 5\\sin x$ for $0 < x < 4$. At which $x$ does $f$ have a relative minimum?",
+     "choices": [
+      "$x = 3.142$",
+      "$x = 1.111$",
+      "$f$ has no relative minimum",
+      "$x = 2.086$"
+     ],
+     "correctIndex": 3,
+     "explanation": "A calculator gives $f'(x) = 0$ at $x \\approx 2.086$. $f'$ is negative before it and positive after it. $x = 1.111$ is where $f'$ itself is smallest."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$f'(x) = \\sin\\left(\\dfrac{x^2}{2}\\right)$ for $0 < x < 4$. At which $x$ does $f$ have a relative **minimum**?",
+     "choices": [
+      "$x = 2.507$",
+      "$x = 1.772$",
+      "$x = 3.545$",
+      "$x = 3.070$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = 0$ at $x \\approx 2.507$ and $x \\approx 3.545$. $f'$ changes from $+$ to $-$ at $2.507$ (a maximum) and from $-$ to $+$ at $3.545$ (a minimum)."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(x) = 3x^{2/3} - 2x$. Which statement is true?",
+     "choices": [
+      "$f$ has a relative maximum at $x = 0$ and a relative minimum at $x = 1$",
+      "$f$ has a relative minimum at $x = 0$ and a relative maximum at $x = 1$",
+      "$f$ has a relative maximum at $x = 1$ and no other relative extremum",
+      "$f$ has a relative minimum at $x = 1$ and no other relative extremum"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(x) = 2x^{-1/3} - 2$. It does not exist at $0$ and is $0$ at $1$. The signs are $-$ for $x < 0$, $+$ for $0 < x < 1$ and $-$ for $x > 1$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(x) = ax^2 + bx$ has a relative maximum value of $8$ at $x = 2$. What are $a$ and $b$?",
+     "choices": [
+      "$a = -2$ and $b = 8$",
+      "$a = 2$ and $b = 0$",
+      "$a = -2$ and $b = 4$",
+      "$a = 2$ and $b = -8$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f(2) = 4a + 2b = 8$ and $f'(2) = 4a + b = 0$. Subtract: $b = 8$, so $a = -2$. Since $a < 0$, it is a maximum."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Relative extrema from the graph of f'",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "The graph of $f'$, the derivative of a continuous function $f$, is shown for $0 \\le x \\le 8$.\n\n![Graph of f'](/course-img/ap-calc/u5-fp.svg)\n\n**Part A** Find the value of $x$ in $(0, 8)$ where $f$ has a relative maximum. Give a reason.\n\n**Part B** Find the value of $x$ in $(0, 8)$ where $f$ has a relative minimum. Give a reason.\n\n**Part C** A student says that $f$ also has a relative extremum at $x = 4$, because $f'(4) = 0$. Is the student correct? Explain.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: x = 1"
+      },
+      {
+       "points": 1,
+       "criterion": "A: Because f' changes from positive to negative there"
+      },
+      {
+       "points": 1,
+       "criterion": "B: x = 6, because f' changes from negative to positive there"
+      },
+      {
+       "points": 1,
+       "criterion": "C: No, because f' is negative on both sides of x = 4 (it does not change sign)"
+      }
+     ],
+     "solution": "**A** $x = 1$, because $f'$ changes from positive to negative there.\n\n**B** $x = 6$, because $f'$ changes from negative to positive there.\n\n**C** No. $f'(4) = 0$, but $f'$ is negative just before and just after $x = 4$. There is no sign change, so $f$ has no relative extremum there."
+    }
+   ],
+   "focus": ":::key First Derivative Test\nAt a critical point $c$ where $f$ is continuous:\n- $f'$ changes $+$ to $-$ : **relative maximum**\n- $f'$ changes $-$ to $+$ : **relative minimum**\n- no sign change: neither\n:::\n![Graph of f'](/course-img/ap-calc/fprime.svg)\n\n:::example Read the graph of $f'$\nThe graph above is $f'$, not $f$. Where does $f$ have a relative maximum?\n:::solution\n$f'$ is zero at $x = 1$ and $x = 5$. At $x = 1$, $f'$ changes from positive to negative, so $f$ has a relative **maximum** at $x = 1$. At $x = 5$ it changes from negative to positive: relative **minimum**.\n:::\n:::\n:::warning\nOn a graph of $f'$, look for **where it crosses the $x$-axis**, not for its high and low points.\n:::\n:::tip Model sentence\n\"$f$ has a relative minimum at $x = 5$ because $f'$ changes from negative to positive there.\"\n:::"
+  },
+  {
+   "lesson": "5.5 Using the Candidates Test to Determine Absolute (Global) Extrema",
+   "objectives": "Find absolute extrema on a closed interval.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The absolute minimum value of $f(x) = x^2 - 6x + 2$ on $[0, 5]$ is",
+     "choices": [
+      "$2$",
+      "$3$",
+      "$-7$",
+      "$-3$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f(3) = -7$, $f(0) = 2$, $f(5) = -3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The absolute maximum value of $f(x) = 2x^3 - 9x^2 + 12x$ on $[0, 3]$ is",
+     "choices": [
+      "$12$",
+      "$9$",
+      "$4$",
+      "$5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f(0) = 0$, $f(1) = 5$, $f(2) = 4$, $f(3) = 9$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The absolute minimum of $f(x) = x^2 - 4\\sin(2x)$ on $[-1, 3]$ occurs at $x \\approx$",
+     "choices": [
+      "$0.698$",
+      "$-1.000$",
+      "$3.000$",
+      "$2.226$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Solve $2x - 8\\cos(2x) = 0$ and compare with the endpoints. $f(0.698) \\approx -3.452$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f$ is continuous on $[0, 8]$ and $f'(x) < 0$ on $(0, 5)$, $f'(x) > 0$ on $(5, 8)$. Which must be true?",
+     "choices": [
+      "$f(0)$ is the absolute maximum.",
+      "$f(5)$ is a relative maximum.",
+      "$f(8)$ is the absolute maximum.",
+      "$f(5)$ is the absolute minimum."
+     ],
+     "correctIndex": 3,
+     "explanation": "$f$ falls and then rises. The maximum is at an endpoint, but we cannot tell which one."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The absolute maximum of $f(x) = \\dfrac{\\ln x}{x}$ on $[1, e^2]$ is",
+     "choices": [
+      "$1$",
+      "$\\dfrac{2}{e^2}$",
+      "$\\dfrac{1}{e}$",
+      "$0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = 0$ at $e$. Compare $f(1) = 0$, $f(e) = \\frac{1}{e} \\approx 0.368$, $f(e^2) = \\frac{2}{e^2} \\approx 0.271$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph of $f$ on $[0, 8]$ is shown.\n\n![Graph of f](/course-img/ap-calc/u5-closed.svg)\n\nAt which $x$ does $f$ have its absolute **minimum** on $[0, 8]$?",
+     "choices": [
+      "$x = 1$",
+      "$x = 0$",
+      "$x = 5$",
+      "$x = 8$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The lowest point is $(5, 1)$. The minimum happens at $x = 5$, and the minimum value is $1$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f$ is continuous on $[0, 6]$, and its only critical points are $x = 2$ and $x = 5$.\n\n| $x$ | $0$ | $2$ | $5$ | $6$ |\n|---|---|---|---|---|\n| $f(x)$ | $3$ | $-1$ | $7$ | $4$ |\n\nWhat is the absolute maximum value of $f$ on $[0, 6]$?",
+     "choices": [
+      "$6$",
+      "$7$",
+      "$4$",
+      "$5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The candidates are the endpoints and the critical points. The greatest value in the table is $7$, at $x = 5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the absolute maximum value of $f(x) = x^3 - 3x + 1$ on $[0, 3]$?",
+     "choices": [
+      "$19$",
+      "$1$",
+      "$-1$",
+      "$3$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Candidates: $f(0) = 1$, $f(1) = -1$ and $f(3) = 19$. The critical point $x = -1$ is not in the interval, so $3$ is not used."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the absolute maximum value of $f(x) = x\\sqrt{8 - x^2}$ on $[0, 2\\sqrt{2}]$?",
+     "choices": [
+      "$0$",
+      "$2\\sqrt{2}$",
+      "$2$",
+      "$4$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(x) = \\dfrac{8 - 2x^2}{\\sqrt{8 - x^2}} = 0$ at $x = 2$. $f(2) = 2\\sqrt{4} = 4$, and both endpoints give $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the absolute minimum value of $f(x) = \\sin x + \\cos x$ on $[0, \\pi]$?",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$-1$",
+      "$-\\sqrt{2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = \\cos x - \\sin x = 0$ at $\\frac{\\pi}{4}$. Candidates: $f(0) = 1$, $f\\left(\\frac{\\pi}{4}\\right) = \\sqrt{2}$ and $f(\\pi) = -1$. $-\\sqrt{2}$ happens at $\\frac{5\\pi}{4}$, outside the interval."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "To find the absolute maximum of $f(x) = x^3 - 12x$ on $[-3, 5]$, a student finds $f(-2) = 16$ and $f(2) = -16$ and answers $16$. What is wrong?",
+     "choices": [
+      "Nothing is wrong",
+      "The student did not check the endpoints; the answer is $f(5) = 65$",
+      "The critical points are wrong; the answer is $f(0) = 0$",
+      "The student did not check the endpoints; the answer is $f(-3) = 9$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Candidates are critical points **and** endpoints: $f(-3) = 9$, $f(-2) = 16$, $f(2) = -16$ and $f(5) = 65$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "What is the absolute maximum value of $f(x) = x\\cos x$ on $[0, 5]$?",
+     "choices": [
+      "$1.418$",
+      "$0.561$",
+      "$0.860$",
+      "$5.000$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'(x) = 0$ at $x \\approx 0.860$ and $x \\approx 3.426$. The values are $f(0) = 0$, $f(0.860) \\approx 0.561$, $f(3.426) \\approx -3.288$ and $f(5) \\approx 1.418$. The greatest is at the endpoint."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For $0 \\le x \\le 2$, what is the greatest vertical distance between the graphs of $y = \\sin x$ and $y = \\dfrac{x}{3}$?",
+     "choices": [
+      "$1.231$",
+      "$0.243$",
+      "$0.943$",
+      "$0.532$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Let $D(x) = \\sin x - \\frac{x}{3}$, which is not negative here. $D'(x) = 0$ at $x \\approx 1.231$. Compare $D(0) = 0$, $D(1.231) \\approx 0.532$ and $D(2) \\approx 0.243$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f$ is differentiable for all $x > 0$. Its only critical point is $x = 4$, and $f$ has a relative minimum there. Which must be true?",
+     "choices": [
+      "$f(4) = 0$",
+      "$f$ has an absolute maximum for $x > 0$",
+      "$f(4)$ is the absolute minimum value of $f$ for $x > 0$",
+      "Nothing more can be said, because the interval is not closed"
+     ],
+     "correctIndex": 2,
+     "explanation": "With no other critical point, $f$ is decreasing on $(0, 4)$ and increasing on $(4, \\infty)$. So no other value is smaller. This argument is useful when there are no endpoints."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The absolute minimum value of $f(x) = x^3 - 3x^2 + k$ on $[-1, 3]$ is $2$. What is $k$?",
+     "choices": [
+      "$-2$",
+      "$6$",
+      "$4$",
+      "$2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(x) = 3x(x - 2)$. Candidates: $f(-1) = k - 4$, $f(0) = k$, $f(2) = k - 4$ and $f(3) = k$. The minimum is $k - 4 = 2$, so $k = 6$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "The Candidates Test",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = x^3 - 6x^2 + 9x + 2$ on the interval $[0, 5]$.\n\n**Part A** Find the critical points of $f$ in $(0, 5)$.\n\n**Part B** Find the absolute maximum value and the absolute minimum value of $f$ on $[0, 5]$. Show the values that you compare.\n\n**Part C** What is the absolute maximum value of $f$ if the interval is $[0, 3]$ instead?",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: x = 1 and x = 3"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Absolute maximum 22 (at x = 5), after comparing f at critical points and endpoints"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Absolute minimum 2 (at x = 0 and x = 3)"
+      },
+      {
+       "points": 1,
+       "criterion": "C: 6 (at x = 1)"
+      }
+     ],
+     "solution": "**A** $f'(x) = 3x^2 - 12x + 9 = 3(x - 1)(x - 3) = 0$ at $x = 1$ and $x = 3$.\n\n**B** $f(0) = 2$, $f(1) = 6$, $f(3) = 2$ and $f(5) = 22$. The absolute maximum value is $22$, and the absolute minimum value is $2$.\n\n**C** On $[0, 3]$ the candidates are $f(0) = 2$, $f(1) = 6$ and $f(3) = 2$. The absolute maximum value is $6$."
+    }
+   ],
+   "focus": ":::key Candidates Test\nFor $f$ continuous on $[a, b]$:\n1. Find the critical points **inside** $(a, b)$.\n2. Evaluate $f$ at the critical points **and both endpoints**. Make a table.\n3. The largest value is the absolute maximum. The smallest is the absolute minimum.\n:::\n:::example Table of candidates\nFind the absolute extrema of $f(x) = x^3 - 3x^2 + 1$ on $[-1, 4]$.\n:::solution\n$f'(x) = 3x(x - 2) = 0$ at $x = 0, 2$.\n\n| $x$ | $-1$ | $0$ | $2$ | $4$ |\n|---|---|---|---|---|\n| $f(x)$ | $-3$ | $1$ | $-3$ | $17$ |\n\nAbsolute maximum $17$ at $x = 4$. Absolute minimum $-3$ at $x = -1$ and $x = 2$.\n:::\n:::\n:::tip Only one critical point?\nIf $f$ is continuous on an interval of any kind and has **only one** critical point, and it is a relative minimum, then it is also the absolute minimum. Say this in words when there are no endpoints.\n:::\n:::warning\nRead the question: \"the maximum **value**\" is $f(c)$. \"**Where** is the maximum\" is $x = c$.\n:::"
+  },
+  {
+   "lesson": "5.6 Determining Concavity of Functions over Their Domains",
+   "objectives": "Use f'' to find concavity and points of inflection.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f''(x) = x - 5$. The graph of $f$ is concave down on",
+     "choices": [
+      "$(5, \\infty)$",
+      "$(-5, \\infty)$",
+      "$(0, 5)$ only",
+      "$(-\\infty, 5)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'' < 0$ when $x < 5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f(x) = x^3 - 6x^2 + x$ has a point of inflection at $x =$",
+     "choices": [
+      "$4$",
+      "$0$",
+      "$2$",
+      "$-2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f''(x) = 6x - 12$ changes sign at $2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f''(x) = x^2(x + 3)(x - 1)$. How many points of inflection does the graph of $f$ have?",
+     "choices": [
+      "$4$",
+      "$2$",
+      "$1$",
+      "$3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f''$ changes sign at $-3$ and $1$, not at $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f'$ is shown.\n![Graph of f'](/course-img/ap-calc/fprime.svg)\nAt which $x$ does the graph of $f$ have a point of inflection?",
+     "choices": [
+      "$x = 3$",
+      "$x = 1$",
+      "$x = 1$ and $x = 5$",
+      "$x = 5$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'$ changes from decreasing to increasing at its lowest point, $x = 3$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "On which interval is $f(x) = e^{-x^2/2}$ concave down?",
+     "choices": [
+      "$(0, \\infty)$",
+      "$(-\\infty, -1)$ and $(1, \\infty)$",
+      "$(-\\infty, 0)$",
+      "$(-1, 1)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f''(x) = (x^2 - 1)e^{-x^2/2} < 0$ when $|x| < 1$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "On which interval is the graph of $f(x) = x^3 + 6x^2$ concave up?",
+     "choices": [
+      "$(-\\infty, -2)$",
+      "$(0, \\infty)$",
+      "$(-4, 0)$",
+      "$(-2, \\infty)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f''(x) = 6x + 12 > 0$ when $x > -2$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f''(x) > 0$ for all $x$ in $(2, 6)$. Which must be true on $(2, 6)$?",
+     "choices": [
+      "$f'(x) > 0$",
+      "$f$ is increasing",
+      "$f'$ is increasing",
+      "$f(x) > 0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f''$ is the derivative of $f'$, so a positive $f''$ means that $f'$ is increasing. It does not tell us the sign of $f$ or of $f'$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f''$, the second derivative of $f$, is shown.\n\n![Graph of f''](/course-img/ap-calc/u5-fpp.svg)\n\nAt which $x$-values does the graph of $f$ have a point of inflection?",
+     "choices": [
+      "$x = -1$ and $x = 1$",
+      "$x = -2$ only",
+      "$x = 1$ only",
+      "$x = -2$ and $x = 1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "A point of inflection needs $f''$ to change sign. It does at $x = -2$. At $x = 1$ the graph only touches the axis and stays positive."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f'$, the derivative of $f$, is shown for $0 \\le x \\le 8$.\n\n![Graph of f'](/course-img/ap-calc/u5-fp.svg)\n\nOn which intervals is the graph of $f$ concave up?",
+     "choices": [
+      "$(2, 4)$ and $(5, 8)$",
+      "$(0, 1)$ and $(6, 8)$",
+      "$(6, 8)$ only",
+      "$(0, 2)$ and $(4, 5)$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f$ is concave up where $f'$ is **increasing**, so look for where this graph goes up. $(0, 1)$ and $(6, 8)$ are where $f$ is increasing."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What are the $x$-coordinates of the points of inflection of the graph of $f(x) = x^4 - 6x^2$?",
+     "choices": [
+      "$0$ only",
+      "$-\\sqrt{3}$, $0$ and $\\sqrt{3}$",
+      "$-\\sqrt{6}$ and $\\sqrt{6}$",
+      "$-1$ and $1$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f''(x) = 12x^2 - 12 = 12(x - 1)(x + 1)$ changes sign at $-1$ and at $1$. The second choice gives the critical points."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student says: \"For $f(x) = x^6$, $f''(0) = 0$, so the graph has a point of inflection at $x = 0$.\" Which is correct?",
+     "choices": [
+      "There is a point of inflection, but only because $f'(0) = 0$",
+      "The student is correct",
+      "There is no point of inflection, because $f''(x) = 30x^4$ does not change sign at $0$",
+      "There is no point of inflection, because $f''(0)$ does not exist"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'' = 0$ only gives a candidate. $30x^4$ is positive on both sides of $0$, so the graph is concave up on both sides."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$f''(x) = x - 3\\cos x$ for $0 < x < 3$. On which interval is the graph of $f$ concave down?",
+     "choices": [
+      "$(0, 3)$",
+      "$(0, 1.170)$",
+      "$(1.170, 3)$",
+      "$(0, 1.571)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f''(x) = 0$ at $x \\approx 1.170$. For example, $f''(0.5) \\approx -2.13$ is negative, so the graph is concave down before $1.170$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$f'(x) = \\sin(x^2)$. How many points of inflection does the graph of $f$ have for $0 < x < 3$?",
+     "choices": [
+      "$3$",
+      "$2$",
+      "$1$",
+      "$4$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f''(x) = 2x\\cos(x^2)$. Count its sign changes on $(0, 3)$: $x \\approx 1.253$, $2.171$ and $2.802$. The zeros of $f'$ itself give $2$, which is a different question."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The graph of $f(x) = ax^3 + bx^2$ has a point of inflection at $(1, 4)$. What are $a$ and $b$?",
+     "choices": [
+      "$a = -8$ and $b = 12$",
+      "$a = 2$ and $b = 2$",
+      "$a = 6$ and $b = -2$",
+      "$a = -2$ and $b = 6$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f(1) = a + b = 4$, and $f''(1) = 6a + 2b = 0$ gives $b = -3a$. So $-2a = 4$, $a = -2$ and $b = 6$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "What are the $x$-coordinates of the points of inflection of the graph of $f(x) = x^2e^x$?",
+     "choices": [
+      "$-2$ and $0$",
+      "$2 - \\sqrt{2}$ and $2 + \\sqrt{2}$",
+      "$-2 - \\sqrt{2}$ and $-2 + \\sqrt{2}$",
+      "$0$ only"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = (x^2 + 2x)e^x$ and $f''(x) = (x^2 + 4x + 2)e^x$. The quadratic formula gives $x = -2 \\pm \\sqrt{2}$, and the sign changes at both."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Concavity and points of inflection",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = x^4 - 4x^3$.\n\n**Part A** Find $f''(x)$.\n\n**Part B** On which interval is the graph of $f$ concave down? Give a reason.\n\n**Part C** Find the coordinates of all points of inflection.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: f''(x) = 12x^2 - 24x"
+      },
+      {
+       "points": 1,
+       "criterion": "B: (0, 2), because f''(x) < 0 there"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Uses the sign changes of f'' at x = 0 and x = 2"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Points (0, 0) and (2, -16)"
+      }
+     ],
+     "solution": "**A** $f'(x) = 4x^3 - 12x^2$ and $f''(x) = 12x^2 - 24x = 12x(x - 2)$.\n\n**B** $f''(x) < 0$ for $0 < x < 2$, so the graph is concave down on $(0, 2)$.\n\n**C** $f''$ changes sign at $x = 0$ and at $x = 2$. $f(0) = 0$ and $f(2) = 16 - 32 = -16$. The points are $(0, 0)$ and $(2, -16)$."
+    }
+   ],
+   "focus": ":::key Concavity\n- $f'' > 0$ (or $f'$ **increasing**) ⇒ **concave up**\n- $f'' < 0$ (or $f'$ **decreasing**) ⇒ **concave down**\n\n**Point of inflection:** a point on the graph where the concavity **changes**.\n:::\n:::example Find inflection points\n$f(x) = x^4 - 4x^3$.\n:::solution\n$f''(x) = 12x^2 - 24x = 12x(x - 2)$. Signs: $+$ on $(-\\infty, 0)$, $-$ on $(0, 2)$, $+$ on $(2, \\infty)$.\n\n$f''$ changes sign at $0$ and at $2$, so the points of inflection are $(0, 0)$ and $(2, -16)$.\n:::\n:::\n:::warning\n$f''(c) = 0$ is not enough. For $f(x) = x^4$, $f''(0) = 0$ but there is **no** inflection point, because $f''$ does not change sign.\n:::\n:::tip From a graph of $f'$\nPoints of inflection of $f$ are where $f'$ has a relative maximum or minimum, that is, where $f'$ changes from increasing to decreasing or the reverse.\n:::"
+  },
+  {
+   "lesson": "5.7 Using the Second Derivative Test to Determine Extrema",
+   "objectives": "Classify critical points with f''.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f'(4) = 0$ and $f''(4) = -3$. At $x = 4$, $f$ has",
+     "choices": [
+      "a relative maximum",
+      "a relative minimum",
+      "a point of inflection",
+      "no conclusion"
+     ],
+     "correctIndex": 0,
+     "explanation": "Horizontal tangent and concave down."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = x^4$. The Second Derivative Test at $x = 0$ gives",
+     "choices": [
+      "a relative maximum",
+      "a relative minimum",
+      "a point of inflection",
+      "no conclusion"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f''(0) = 0$. The First Derivative Test shows it is a minimum."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = 2x + \\dfrac{18}{x}$ for $x > 0$ has",
+     "choices": [
+      "a relative minimum at $x = 9$",
+      "no extrema",
+      "a relative minimum at $x = 3$",
+      "a relative maximum at $x = 3$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(3) = 0$ and $f''(x) = \\frac{36}{x^3} > 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(2) = 5$, $f'(2) = 0$ and $f''(2) = 4$. If $g(x) = [f(x)]^2$, then at $x = 2$ $g$ has",
+     "choices": [
+      "neither",
+      "a relative minimum",
+      "a relative maximum",
+      "a point of inflection"
+     ],
+     "correctIndex": 1,
+     "explanation": "$g' = 2ff' = 0$. $g'' = 2(f')^2 + 2ff'' = 0 + 40 > 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = xy - 6$, and $y = f(x)$ passes through $(2, 3)$. At $(2, 3)$ the graph of $f$ has",
+     "choices": [
+      "a relative minimum",
+      "a relative maximum",
+      "neither a maximum nor a minimum",
+      "a vertical tangent"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\frac{dy}{dx} = 0$. $\\frac{d^2y}{dx^2} = y + x\\frac{dy}{dx} = 3 > 0$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f(x) = x^3 - 12x$ has a critical point at $x = -2$. What does the Second Derivative Test show?",
+     "choices": [
+      "$f''(-2) = -12$, so $f$ has a relative maximum",
+      "$f''(-2) = -12$, so $f$ has a relative minimum",
+      "$f''(-2) = 0$, so the test gives no conclusion",
+      "$f''(-2) = 12$, so $f$ has a relative minimum"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f''(x) = 6x$, so $f''(-2) = -12 < 0$. Concave down with a horizontal tangent means a maximum."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f'(3) = 2$ and $f''(3) = -1$. What does $f$ have at $x = 3$?",
+     "choices": [
+      "A relative minimum, because $f'(3) > 0$",
+      "A relative maximum, because $f''(3) < 0$",
+      "A point of inflection",
+      "No relative extremum, because $f'(3) \\ne 0$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The Second Derivative Test can be used only where $f'(x) = 0$. Here $f$ is increasing at $x = 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = xe^{-x}$ has one critical point, at $x = 1$. What is $f''(1)$, and what does $f$ have there?",
+     "choices": [
+      "$-\\dfrac{1}{e}$; a relative minimum",
+      "$0$; no conclusion",
+      "$-\\dfrac{1}{e}$; a relative maximum",
+      "$\\dfrac{1}{e}$; a relative minimum"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = (1 - x)e^{-x}$ and $f''(x) = (x - 2)e^{-x}$. So $f''(1) = -e^{-1} < 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = x^4 - 2x^2$. Which statement is true?",
+     "choices": [
+      "Relative minimum at $x = 1$ only",
+      "Relative maximum at $x = 0$; relative minima at $x = -1$ and $x = 1$",
+      "Relative minimum at $x = 0$; relative maxima at $x = -1$ and $x = 1$",
+      "Relative maximum at $x = -1$; relative minimum at $x = 1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f''(x) = 12x^2 - 4$. At the critical points: $f''(0) = -4 < 0$ and $f''(\\pm 1) = 8 > 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x) = e^x - 3x$. Which statement is true?",
+     "choices": [
+      "$f$ has a relative minimum at $x = \\ln 3$",
+      "$f$ has a relative maximum at $x = \\ln 3$",
+      "$f$ has a relative minimum at $x = 3$",
+      "$f$ has no relative extremum"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'(x) = e^x - 3 = 0$ at $x = \\ln 3$. $f''(x) = e^x$, so $f''(\\ln 3) = 3 > 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Some values of the continuous functions $f'$ and $f''$ are shown.\n\n| $x$ | $1$ | $3$ | $6$ |\n|---|---|---|---|\n| $f'(x)$ | $0$ | $0$ | $4$ |\n| $f''(x)$ | $5$ | $0$ | $-2$ |\n\nAt which of these $x$-values does the Second Derivative Test show a relative extremum?",
+     "choices": [
+      "$x = 1$ and $x = 6$",
+      "$x = 6$ only",
+      "$x = 1$ and $x = 3$",
+      "$x = 1$ only"
+     ],
+     "correctIndex": 3,
+     "explanation": "At $1$: $f' = 0$ and $f'' > 0$, a minimum. At $3$: $f'' = 0$, so there is no conclusion. At $6$: $f' \\ne 0$, so it is not an extremum."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "For $0 < x < 3$, $f(x) = x^2 + 4\\cos x$ has one critical point $c$. What is $f''(c)$, and what does $f$ have at $x = c$?",
+     "choices": [
+      "$2.316$; a relative minimum",
+      "$-3.276$; a relative maximum",
+      "$3.276$; a relative minimum",
+      "$1.895$; a relative minimum"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = 2x - 4\\sin x = 0$ at $c \\approx 1.895$. $f''(x) = 2 - 4\\cos x$, so $f''(c) \\approx 3.276 > 0$. $1.895$ is $c$ itself."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For $0 < x < 6$, $f(x) = \\sin x + \\ln x$ has two critical points. Which statement is true?",
+     "choices": [
+      "Relative maximum at both points",
+      "Relative maximum at $x \\approx 2.074$ and relative minimum at $x \\approx 4.488$",
+      "Relative maximum at $x \\approx 1.571$ and relative minimum at $x \\approx 4.712$",
+      "Relative minimum at $x \\approx 2.074$ and relative maximum at $x \\approx 4.488$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Solve $\\cos x + \\dfrac{1}{x} = 0$. Then $f''(x) = -\\sin x - \\dfrac{1}{x^2}$ gives $f''(2.074) \\approx -1.109$ and $f''(4.488) \\approx 0.925$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f'(3) = 0$, $f''(3) = -2$ and $g(x) = e^{f(x)}$. What does $g$ have at $x = 3$?",
+     "choices": [
+      "A relative maximum",
+      "A relative minimum",
+      "It depends on the value of $f(3)$",
+      "No critical point"
+     ],
+     "correctIndex": 0,
+     "explanation": "$g' = e^ff'$, so $g'(3) = 0$. $g'' = e^f(f')^2 + e^ff''$, so $g''(3) = -2e^{f(3)}$. This is negative for every value of $f(3)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f$ is twice differentiable for all $x$. Its only critical point is $x = 5$, and $f''(5) = -4$. Which must be true?",
+     "choices": [
+      "$f(5)$ is a relative maximum, but maybe not the absolute maximum",
+      "$f(5) > 0$",
+      "$f$ is concave down for all $x$",
+      "$f(5)$ is the absolute maximum value of $f$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The test gives a relative maximum at $5$. With no other critical point, $f$ increases before $5$ and decreases after it. So the relative maximum is also the absolute maximum."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "The Second Derivative Test",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = 2x^3 + 3x^2 - 36x$.\n\n**Part A** Find the critical points of $f$.\n\n**Part B** Use the Second Derivative Test to classify each critical point.\n\n**Part C** Let $h(x) = x^4$. Explain why the Second Derivative Test gives no conclusion at $x = 0$, and show another way that $h$ has a relative minimum there.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: x = -3 and x = 2"
+      },
+      {
+       "points": 1,
+       "criterion": "B: f''(-3) = -30 < 0, so a relative maximum at x = -3"
+      },
+      {
+       "points": 1,
+       "criterion": "B: f''(2) = 30 > 0, so a relative minimum at x = 2"
+      },
+      {
+       "points": 1,
+       "criterion": "C: h''(0) = 0 gives no conclusion, but h'(x) = 4x^3 changes from negative to positive at 0"
+      }
+     ],
+     "solution": "**A** $f'(x) = 6x^2 + 6x - 36 = 6(x + 3)(x - 2) = 0$, so $x = -3$ and $x = 2$.\n\n**B** $f''(x) = 12x + 6$. $f''(-3) = -30 < 0$, so $f$ has a relative maximum at $x = -3$. $f''(2) = 30 > 0$, so $f$ has a relative minimum at $x = 2$.\n\n**C** $h''(x) = 12x^2$ and $h''(0) = 0$, so the test gives no conclusion. $h'(x) = 4x^3$ is negative for $x < 0$ and positive for $x > 0$, so $h$ has a relative minimum at $x = 0$."
+    }
+   ],
+   "focus": ":::key Second Derivative Test\nIf $f'(c) = 0$:\n- $f''(c) > 0$ ⇒ relative **minimum** (concave up, like a cup)\n- $f''(c) < 0$ ⇒ relative **maximum** (concave down, like a cap)\n- $f''(c) = 0$ ⇒ no conclusion. Use the First Derivative Test.\n:::\n:::example Use both steps\nClassify the critical points of $f(x) = x^3 - 3x$.\n:::solution\n$f'(x) = 3x^2 - 3 = 0$ at $x = \\pm 1$. $f''(x) = 6x$.\n\n$f''(1) = 6 > 0$: relative minimum at $x = 1$. $f''(-1) = -6 < 0$: relative maximum at $x = -1$.\n:::\n:::\n:::example With a differential equation\n$\\dfrac{dy}{dx} = 2x - y$. The curve passes through $(1, 2)$. Classify that point.\n:::solution\n$\\dfrac{dy}{dx} = 2 - 2 = 0$. $\\dfrac{d^2y}{dx^2} = 2 - \\dfrac{dy}{dx} = 2 > 0$. Relative minimum.\n:::\n:::\n:::warning\nBoth facts are needed: $f'(c) = 0$ **and** the sign of $f''(c)$.\n:::"
+  },
+  {
+   "lesson": "5.8 Sketching Graphs of Functions and Their Derivatives",
+   "objectives": "Move between the graphs of f, f' and f''.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f$ is a line with slope $-3$. The graph of $f'$ is",
+     "choices": [
+      "the vertical line $x = -3$",
+      "the horizontal line $y = -3$",
+      "the $x$-axis",
+      "the line $y = -3x$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The slope is always $-3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f$ has a relative maximum at $x = 2$ and is differentiable. The graph of $f'$ near $x = 2$",
+     "choices": [
+      "crosses the $x$-axis from above to below",
+      "has a relative maximum",
+      "crosses the $x$-axis from below to above",
+      "touches the $x$-axis without crossing"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'$ goes from positive to negative."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f' > 0$ and $f'' < 0$ on $(0, 4)$. Which table could be values of $f$?",
+     "choices": [
+      "$f(1) = 8,\\; f(2) = 6,\\; f(3) = 2$",
+      "$f(1) = 8,\\; f(2) = 4,\\; f(3) = 2$",
+      "$f(1) = 2,\\; f(2) = 4,\\; f(3) = 8$",
+      "$f(1) = 2,\\; f(2) = 6,\\; f(3) = 8$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Increasing, by smaller amounts each time: $+4$, then $+2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f'$ is a parabola opening down with zeros at $x = 0$ and $x = 6$. The graph of $f$ has",
+     "choices": [
+      "a relative maximum at $x = 0$ and a point of inflection at $x = 3$",
+      "a relative minimum at $x = 6$ and a point of inflection at $x = 3$",
+      "a relative maximum at $x = 6$ and a point of inflection at $x = 3$",
+      "a relative maximum at $x = 3$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'$ is positive on $(0, 6)$, then negative. $f'$ peaks at $3$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f$ is even and differentiable, with $f'(x) > 0$ for $x > 0$. Which is true of $f'$?",
+     "choices": [
+      "$f'$ is even, and $f'(x) < 0$ for $x < 0$",
+      "$f'$ is odd, and $f'(x) < 0$ for $x < 0$",
+      "$f'$ is even, and $f'(x) > 0$ for $x < 0$",
+      "$f'$ is odd, and $f'(x) > 0$ for $x < 0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Differentiate $f(-x) = f(x)$: $-f'(-x) = f'(x)$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f'(x) > 0$ and $f''(x) > 0$ on an interval. Which describes the graph of $f$ there?",
+     "choices": [
+      "It falls and gets less steep",
+      "It rises and gets steeper",
+      "It falls and gets steeper",
+      "It rises and gets less steep"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f' > 0$ means rising. $f'' > 0$ means that the slope is increasing, so a rising graph gets steeper."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph of $f$ is a parabola that opens up, with its vertex at $x = 3$. Which describes the graph of $f'$?",
+     "choices": [
+      "A line with positive slope that crosses the $x$-axis at $x = 3$",
+      "A parabola with its vertex at $x = 3$",
+      "A line with negative slope that crosses the $x$-axis at $x = 3$",
+      "A horizontal line"
+     ],
+     "correctIndex": 0,
+     "explanation": "For example, $f(x) = (x - 3)^2$ gives $f'(x) = 2(x - 3)$. The slope of $f$ is negative before $3$, zero at $3$ and positive after $3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The first picture shows the graph of $f$.\n\n![Graph of f](/course-img/ap-calc/u5-sketch.svg)\n\nWhich of these is the graph of $f'$?\n\n![Graph of four possible derivatives, A to D](/course-img/ap-calc/u5-four.svg)\n\n",
+     "choices": [
+      "Graph B",
+      "Graph D",
+      "Graph A",
+      "Graph C"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f$ has horizontal tangents at $x = -1$ and $x = 1$, so $f'$ is $0$ there. $f$ falls between them, so $f'$ is negative there. Only Graph C fits. Graph A has the opposite signs."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f'$, the derivative of a continuous function $f$, is shown.\n\n![Graph of f'](/course-img/ap-calc/u5-fp.svg)\n\nWhich order is correct?",
+     "choices": [
+      "$f(4) < f(6) < f(1)$",
+      "$f(1) < f(4) < f(6)$",
+      "$f(6) < f(4) < f(1)$",
+      "$f(1) = f(4) = f(6)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'$ is negative between $x = 1$ and $x = 6$ (except at $x = 4$), so $f$ is falling all the way. $f'(1) = f'(4) = f'(6) = 0$ says that the slopes are equal, not the values."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f'$, the derivative of $f$, is made of line segments.\n\n![Graph of f'](/course-img/ap-calc/u5-fp.svg)\n\nWhat is $f''(3)$?",
+     "choices": [
+      "$2$",
+      "$1$",
+      "$-1$",
+      "$0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f''(3)$ is the slope of the graph of $f'$ at $x = 3$. From $(2, -2)$ to $(4, 0)$ the slope is $\\dfrac{0 - (-2)}{4 - 2} = 1$. $-1$ is the height, $f'(3)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f''$, the second derivative of $f$, is shown for $-2.7 \\le x \\le 2.9$.\n\n![Graph of f''](/course-img/ap-calc/u5-fpp.svg)\n\nAt which $x$ does $f'$ have a relative minimum?",
+     "choices": [
+      "$x = -2$",
+      "$x = 1$",
+      "$x = -1$",
+      "$f'$ has no relative minimum"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f''$ is the derivative of $f'$. $f'$ has a relative minimum where $f''$ changes from negative to positive, and that is only at $x = -2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$f'(x) = \\ln(x^2 + 1) - 1$. At which $x$ does the graph of $f$ have a relative maximum?",
+     "choices": [
+      "$x = 0$",
+      "$f$ has no relative maximum",
+      "$x = 1.311$",
+      "$x = -1.311$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(x) = 0$ at $x \\approx \\pm 1.311$. $f'$ is positive before $-1.311$ and negative after it, so the maximum is at $-1.311$. At $x = 1.311$ there is a minimum."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The graph of $f(x) = \\dfrac{10}{1 + 9e^{-x}}$ is increasing for all $x$. At which $x$ is the graph steepest?",
+     "choices": [
+      "$x = 0$",
+      "$x = 4.394$",
+      "$x = 2.197$",
+      "$x = 5.000$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The graph is steepest where $f'$ has its maximum. Graph $f'$ on a calculator and find its highest point, $x \\approx 2.197$. There $f''$ changes from positive to negative."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The graph of $f'$ touches the $x$-axis at $x = 2$ without crossing it. It crosses the $x$-axis from below to above at $x = 5$, and it has no other zeros. Which describes $f$?",
+     "choices": [
+      "No extremum at $x = 2$, and a relative maximum at $x = 5$",
+      "A horizontal tangent but no extremum at $x = 2$, and a relative minimum at $x = 5$",
+      "A relative maximum at $x = 2$ and a relative minimum at $x = 5$",
+      "A relative minimum at $x = 2$ and at $x = 5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "At $x = 2$, $f'$ is $0$ but does not change sign. At $x = 5$, $f'$ changes from negative to positive. For example, $f'(x) = (x - 2)^2(x - 5)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f$ is a cubic polynomial with a relative maximum at $x = 1$ and a relative minimum at $x = 5$. At which $x$ does its graph have a point of inflection?",
+     "choices": [
+      "$x = 3$",
+      "$x = 4$",
+      "$x = 2$",
+      "It cannot be determined"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'(x) = k(x - 1)(x - 5)$ is a parabola. Its lowest point is halfway between its zeros, at $x = 3$, and there $f''$ changes sign."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Describing f from the graph of f'",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "The graph of $f'$, the derivative of a continuous function $f$, is shown for $0 \\le x \\le 8$. It is made of line segments.\n\n![Graph of f'](/course-img/ap-calc/u5-fp.svg)\n\n**Part A** On which intervals is $f$ increasing? Give a reason.\n\n**Part B** On which intervals is the graph of $f$ concave down? Give a reason.\n\n**Part C** Find the $x$-coordinates of all points of inflection of the graph of $f$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: 0 < x < 1 and 6 < x < 8, because f'(x) > 0 there"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 0 < x < 2 and 4 < x < 5"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Because f' is decreasing there"
+      },
+      {
+       "points": 1,
+       "criterion": "C: x = 2, x = 4 and x = 5"
+      }
+     ],
+     "solution": "**A** $f$ is increasing on $(0, 1)$ and $(6, 8)$, because $f'(x) > 0$ there.\n\n**B** The graph of $f$ is concave down on $(0, 2)$ and $(4, 5)$, because $f'$ is decreasing there.\n\n**C** $f'$ changes between decreasing and increasing at $x = 2$, $x = 4$ and $x = 5$, so these are the points of inflection."
+    }
+   ],
+   "focus": ":::key The dictionary\n| $f$ | $f'$ | $f''$ |\n|---|---|---|\n| increasing | positive | |\n| decreasing | negative | |\n| relative max or min | crosses zero | |\n| concave up | increasing | positive |\n| concave down | decreasing | negative |\n| point of inflection | relative max or min | crosses zero |\n:::\n**To sketch $f'$ from $f$:** mark the zeros of $f'$ where $f$ has horizontal tangents. Then make $f'$ positive where $f$ rises and negative where $f$ falls. Steeper $f$ means $f'$ farther from zero.\n\n**To sketch $f$:** find domain, intercepts, asymptotes; then $f'$ chart; then $f''$ chart; then join.\n\n:::example Degree check\n$f$ is a cubic with a relative maximum at $x = -2$ and a relative minimum at $x = 2$. Describe $f'$.\n:::solution\n$f'$ is a parabola with zeros at $\\pm 2$. It is positive outside and negative between, so it opens up. Its vertex at $x = 0$ is where $f$ has its point of inflection.\n:::\n:::\n:::warning\nA corner on $f$ is a **jump** (break) on $f'$. A line segment on $f$ is a **constant** on $f'$.\n:::"
+  },
+  {
+   "lesson": "5.9 Connecting a Function, Its First Derivative, and Its Second Derivative",
+   "objectives": "Combine information from f, f' and f''.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "At one point, $f > 0$, $f' < 0$ and $f'' > 0$. The graph of $f$ there is",
+     "choices": [
+      "above the axis, rising, concave down",
+      "below the axis, falling, concave up",
+      "above the axis, falling, concave up",
+      "above the axis, falling, concave down"
+     ],
+     "correctIndex": 2,
+     "explanation": "Read each sign in turn."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Three curves are $f$, $f'$ and $f''$. Curve A has a relative maximum at $x = 1$, where curve B is zero. Curve B has a relative minimum at $x = 2$, where curve C is zero. Which is $f$?",
+     "choices": [
+      "B",
+      "A",
+      "It cannot be determined",
+      "C"
+     ],
+     "correctIndex": 1,
+     "explanation": "B is zero where A levels, so $B = A'$. C is zero where B levels, so $C = B'$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$f'(x) = \\sin(x^2) - 0.3x$ for $0 < x < 2.5$. How many relative extrema does $f$ have on this interval?",
+     "choices": [
+      "$2$",
+      "$0$",
+      "$3$",
+      "$1$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Count sign changes of $f'$ on the open interval."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$g(x) = f(x) - 2x$, where $f'$ is decreasing, $f'(1) = 5$ and $f'(6) = 2$. At $x = 6$, $g$ has",
+     "choices": [
+      "no critical point",
+      "a relative minimum",
+      "a point of inflection",
+      "a relative maximum"
+     ],
+     "correctIndex": 3,
+     "explanation": "$g'(x) = f'(x) - 2$ is $0$ at $6$, positive before and negative after."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f$ is twice differentiable, $f(1) = 3$, $f'(1) = 0$, and $f''(x) > 0$ for all $x$. Which is **not** possible?",
+     "choices": [
+      "$f(0) = 4$",
+      "$f(4) = 10$",
+      "$f(4) = 3$",
+      "$f'(4) = 1$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f$ has its only minimum at $1$, so $f(4) > 3$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph of $f$ is shown with four points marked.\n\n![Graph of f](/course-img/ap-calc/u5-points.svg)\n\nAt which point is $f'(x) < 0$ and $f''(x) > 0$?",
+     "choices": [
+      "$A$",
+      "$B$",
+      "$C$",
+      "$D$"
+     ],
+     "correctIndex": 2,
+     "explanation": "We need a falling graph that is concave up. The graph falls at $B$ and $C$. It is concave down at $B$ and concave up at $C$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph of $f$ is shown with four points marked.\n\n![Graph of f](/course-img/ap-calc/u5-points.svg)\n\nAt which point is $f'(x) > 0$ and $f''(x) < 0$?",
+     "choices": [
+      "$B$",
+      "$A$",
+      "$D$",
+      "$C$"
+     ],
+     "correctIndex": 1,
+     "explanation": "We need a rising graph that is concave down. The graph rises at $A$ and $D$. It is concave down at $A$ and concave up at $D$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f'$ is continuous and strictly decreasing. Some of its values are shown.\n\n| $x$ | $1$ | $2$ | $3$ | $4$ |\n|---|---|---|---|---|\n| $f'(x)$ | $5$ | $3$ | $0$ | $-2$ |\n\nWhich is true about the graph of $f$ on $(1, 4)$?",
+     "choices": [
+      "It is concave down, with a relative maximum at $x = 3$",
+      "It is decreasing on the whole interval",
+      "It is concave up, with a relative maximum at $x = 3$",
+      "It is concave down, with a relative minimum at $x = 3$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'$ is decreasing, so $f$ is concave down. $f'$ changes from positive to negative at $x = 3$, so $f$ has a relative maximum there."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f''(x) > 0$ for all $x$, and $f'(2) = 0$. Which must be true?",
+     "choices": [
+      "$f$ has a point of inflection at $x = 2$",
+      "$f$ is increasing for all $x$",
+      "$f(2) = 0$",
+      "$f$ is decreasing for $x < 2$ and increasing for $x > 2$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'$ is increasing and equals $0$ at $2$. So $f'$ is negative before $2$ and positive after it. $f$ has its minimum at $2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(3) = 5$, $f'(3) = 2$ and $f''(x) < 0$ for all $x$. Which could be the value of $f(4)$?",
+     "choices": [
+      "$8$",
+      "$7$",
+      "$6$",
+      "$9$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The tangent line at $x = 3$ has height $5 + 2(1) = 7$ at $x = 4$. The graph is concave down, so it is below the tangent line. So $f(4) < 7$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student says: \"$f''(x) < 0$ on $(0, 5)$, so $f$ is decreasing on $(0, 5)$.\" Which function shows that the student is wrong?",
+     "choices": [
+      "$f(x) = x^2 - 10x$",
+      "$f(x) = 10x - x^2$",
+      "$f(x) = x^3$",
+      "$f(x) = -x^2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "For $10x - x^2$, $f''(x) = -2 < 0$, but $f'(x) = 10 - 2x > 0$ on $(0, 5)$. So $f$ is increasing there. $f''$ tells us about $f'$, not about $f$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "At $x = 2$, which describes the graph of $f(x) = x^2\\cos x$?",
+     "choices": [
+      "Falling and concave down",
+      "Rising and concave up",
+      "Rising and concave down",
+      "Falling and concave up"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'(2) = 4\\cos 2 - 4\\sin 2 \\approx -5.302$ and $f''(2) \\approx -6.442$. Both are negative. Use radian mode."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$f'(x) = \\cos x - 0.2x$ for $0 < x < 5$. On which interval is the graph of $f$ both falling and concave up?",
+     "choices": [
+      "$(0, 1.306)$",
+      "$(1.306, 3.343)$",
+      "$(1.306, 5)$",
+      "$(3.343, 5)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Falling: $f'(x) < 0$ for $1.306 < x < 5$. Concave up: $f''(x) = -\\sin x - 0.2 > 0$ for $3.343 < x < 5$. Both are true on $(3.343, 5)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For all $x$, $f(x) > 0$, $f'(x) < 0$ and $f''(x) > 0$. Let $g(x) = \\left(f(x)\\right)^2$. Which describes the graph of $g$?",
+     "choices": [
+      "Decreasing and concave down",
+      "Increasing and concave up",
+      "Decreasing and concave up",
+      "It cannot be determined"
+     ],
+     "correctIndex": 2,
+     "explanation": "$g' = 2ff'$ is (positive)(negative), so it is negative. $g'' = 2(f')^2 + 2ff''$ is a sum of positive terms, so it is positive. For example, $f(x) = e^{-x}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f'(x) = 4 - f(x)$ for all $x$, and $f(0) = 1$. At $x = 0$ the graph of $f$ is",
+     "choices": [
+      "decreasing and concave down",
+      "increasing and concave down",
+      "increasing and concave up",
+      "decreasing and concave up"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(0) = 4 - 1 = 3 > 0$. Differentiate the equation: $f''(x) = -f'(x)$, so $f''(0) = -3 < 0$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Using f' and f'' together",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "A function $f$ has derivative $f'(x) = (x - 2)e^x$ for all $x$, and $f(1) = 3$.\n\n**Part A** At which $x$ does $f$ have a relative minimum? Give a reason.\n\n**Part B** Find $f''(x)$. On which interval is the graph of $f$ concave up?\n\n**Part C** Describe the graph of $f$ on $1 < x < 2$: is it rising or falling, and is it concave up or concave down?",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: x = 2, because f' changes from negative to positive there"
+      },
+      {
+       "points": 1,
+       "criterion": "B: f''(x) = (x - 1)e^x, or an equal expression"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Concave up for x > 1"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Falling and concave up"
+      }
+     ],
+     "solution": "**A** $e^x > 0$, so $f'$ has the sign of $x - 2$. $f'$ changes from negative to positive at $x = 2$, so $f$ has a relative minimum there.\n\n**B** $f''(x) = e^x + (x - 2)e^x = (x - 1)e^x$. This is positive for $x > 1$, so the graph is concave up on $(1, \\infty)$.\n\n**C** On $(1, 2)$, $f'(x) < 0$ and $f''(x) > 0$. The graph is falling and concave up."
+    }
+   ],
+   "focus": "## Match a graph to its derivative\nPick one $x$ where a graph has a **horizontal tangent**. Its derivative must be **zero** there. Rule out graphs until one order works.\n\n:::key Motion uses the same dictionary\n| Function language | Motion language |\n|---|---|\n| $f(x)$ | position |\n| $f' > 0$ | moving right |\n| $f'$ changes sign | changes direction |\n| $f'$ and $f''$ same sign | speeding up |\n| absolute maximum of $f$ | farthest right |\n:::\n:::example From a table of signs\n$f'(x) > 0$ and $f''(x) < 0$ for $x < 3$; $f'(3) = 0$; $f'(x) < 0$ and $f''(x) < 0$ for $x > 3$. Describe $f$.\n:::solution\n$f$ rises, levels at $x = 3$, then falls. It is concave down throughout. So $f$ has an absolute maximum at $x = 3$ and no point of inflection.\n:::\n:::\n:::tip\nWhen a question gives the graph of $f'$, label the picture \"**this is $f'$**\" before you start.\n:::"
+  },
+  {
+   "lesson": "5.10 Introduction to Optimization Problems",
+   "objectives": "Set up a function of one variable to optimize.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Two positive numbers add to $30$. If one is $x$, their product is",
+     "choices": [
+      "$x^2 + 30$",
+      "$30x$",
+      "$x(x - 30)$",
+      "$x(30 - x)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The other number is $30 - x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "An open box is made from a $20$ by $12$ cm sheet by cutting squares of side $x$ from the corners. Its volume is",
+     "choices": [
+      "$x^2(20 - 2x)$",
+      "$x(20 - x)(12 - x)$",
+      "$x(20 - 2x)(12 - 2x)$",
+      "$(20 - 2x)(12 - 2x)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each side loses $2x$. The height is $x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the domain for $x$ in the box problem with a $20$ by $12$ cm sheet?",
+     "choices": [
+      "$0 < x < 12$",
+      "$0 < x < 6$",
+      "$0 < x < 10$",
+      "$x > 0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$12 - 2x > 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A closed cylinder must hold $54\\pi$ cm³. Its surface area in terms of $r$ is",
+     "choices": [
+      "$2\\pi r^2 + \\dfrac{108\\pi}{r}$",
+      "$2\\pi r^2 + \\dfrac{54\\pi}{r}$",
+      "$\\pi r^2 + \\dfrac{108\\pi}{r}$",
+      "$2\\pi r^2 + 108\\pi r$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$h = \\dfrac{54}{r^2}$, so $2\\pi rh = \\dfrac{108\\pi}{r}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A rectangle has its base on the $x$-axis and its upper corners on $y = 12 - x^2$. If the right side is at $x$, its area is",
+     "choices": [
+      "$4x(12 - x^2)$",
+      "$2(12 - x^2)$",
+      "$x(12 - x^2)$",
+      "$2x(12 - x^2)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The base runs from $-x$ to $x$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "A farmer uses $240$ m of fence for two equal pens next to a river, as shown. No fence is needed along the river. The whole side parallel to the river is $y$.\n\n![Graph of the two pens](/course-img/ap-calc/u5-fence.svg)\n\nWhich equation connects $x$ and $y$?",
+     "choices": [
+      "$xy = 240$",
+      "$2x + y = 240$",
+      "$3x + 2y = 240$",
+      "$3x + y = 240$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Count the fence in the picture: three pieces of length $x$ and one side of length $y$. There is no fence along the river."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "A can must hold $500$ cm³, and we want to use as little metal as possible. Which is true?",
+     "choices": [
+      "The radius is the quantity to minimize",
+      "The volume is the quantity to minimize, and the surface area gives the constraint",
+      "The surface area is the quantity to minimize, and the volume gives the constraint",
+      "Both the volume and the surface area must be minimized"
+     ],
+     "correctIndex": 2,
+     "explanation": "\"As little metal as possible\" means the least surface area. The volume is fixed at $500$, so it is the constraint."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A farmer uses $240$ m of fence for two equal pens next to a river, as shown. No fence is needed along the river. The whole side parallel to the river is $y$.\n\n![Graph of the two pens](/course-img/ap-calc/u5-fence.svg)\n\nWhich function gives the total area in terms of $x$?",
+     "choices": [
+      "$A(x) = 3x(240 - x)$",
+      "$A(x) = x(240 - 3x)$",
+      "$A(x) = x(240 - 2x)$",
+      "$A(x) = \\dfrac{x(240 - 3x)}{2}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$y = 240 - 3x$, and the total area is $xy$. Dividing by $2$ would give the area of one pen."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A point is on the parabola $y = x^2$. Which function gives the **square** of its distance from $(0, 3)$?",
+     "choices": [
+      "$S(x) = x^2 + (x^2 - 3)^2$",
+      "$S(x) = x^2 + x^4$",
+      "$S(x) = (x - 3)^2 + x^4$",
+      "$S(x) = x + (x^2 - 3)$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Use the distance formula with $(x, x^2)$ and $(0, 3)$: $(x - 0)^2 + (x^2 - 3)^2$. The distance is smallest where its square is smallest."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "At a price of $50$ dollars, a shop sells $400$ games a month. For each $1$ dollar increase in price, it sells $5$ fewer games. Which function gives the monthly income after an increase of $x$ dollars?",
+     "choices": [
+      "$R(x) = (50 + 5x)(400 - x)$",
+      "$R(x) = x(400 - 5x)$",
+      "$R(x) = (50 + x)(400 - x)$",
+      "$R(x) = (50 + x)(400 - 5x)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Income = (price)(number sold). The new price is $50 + x$, and the number sold is $400 - 5x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A wire $100$ cm long is cut in two. A piece of length $x$ is bent into a square, and the rest is bent into a circle. Which function gives the total area?",
+     "choices": [
+      "$A(x) = \\dfrac{x^2}{16} + \\dfrac{(100 - x)^2}{\\pi}$",
+      "$A(x) = \\dfrac{x^2}{4} + \\dfrac{(100 - x)^2}{2\\pi}$",
+      "$A(x) = \\dfrac{x^2}{16} + \\dfrac{(100 - x)^2}{4\\pi}$",
+      "$A(x) = x^2 + \\pi(100 - x)^2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The square has side $\\dfrac{x}{4}$. The circle has circumference $100 - x$, so $r = \\dfrac{100 - x}{2\\pi}$ and its area is $\\pi r^2 = \\dfrac{(100 - x)^2}{4\\pi}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A closed cylinder must hold $355$ cm³. What is its total surface area when the radius is $3$ cm?",
+     "choices": [
+      "$264.941$ cm²",
+      "$293.215$ cm²",
+      "$174.882$ cm²",
+      "$236.667$ cm²"
+     ],
+     "correctIndex": 1,
+     "explanation": "$h = \\dfrac{355}{9\\pi}$, so $S = 2\\pi r^2 + 2\\pi rh = 18\\pi + \\dfrac{710}{3} \\approx 293.215$. $264.941$ comes from counting only one circle."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A closed cylinder must hold $355$ cm³, and its total surface area must be exactly $300$ cm². What is the **smallest** possible radius?",
+     "choices": [
+      "$2.853$ cm",
+      "$5.026$ cm",
+      "$6.910$ cm",
+      "$3.837$ cm"
+     ],
+     "correctIndex": 0,
+     "explanation": "Solve $2\\pi r^2 + \\dfrac{710}{r} = 300$ with a calculator: $r \\approx 2.853$ or $r \\approx 5.026$. $3.837$ cm gives the least surface area, which is a different question."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Mia is in a boat $3$ km from the nearest point $P$ on a straight shore. She wants to reach a town $8$ km along the shore from $P$. She rows at $4$ km/h to a point $x$ km from $P$ (toward the town) and then walks at $6$ km/h. Which function gives her total time in hours?",
+     "choices": [
+      "$T(x) = \\dfrac{3 + x}{4} + \\dfrac{8 - x}{6}$",
+      "$T(x) = 4\\sqrt{9 + x^2} + 6(8 - x)$",
+      "$T(x) = \\dfrac{\\sqrt{9 + x^2}}{6} + \\dfrac{8 - x}{4}$",
+      "$T(x) = \\dfrac{\\sqrt{9 + x^2}}{4} + \\dfrac{8 - x}{6}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Time = distance $\\div$ speed. She rows along the hypotenuse of a right triangle with legs $3$ and $x$. She walks the remaining $8 - x$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A poster must have $150$ in² of printed area. The margins are $3$ in at the top, $3$ in at the bottom and $2$ in on each side. If the printed part is $w$ inches wide, which function gives the area of the whole poster?",
+     "choices": [
+      "$A(w) = (w + 2)\\left(\\dfrac{150}{w} + 3\\right)$",
+      "$A(w) = (w + 6)\\left(\\dfrac{150}{w} + 4\\right)$",
+      "$A(w) = (w + 4)\\left(\\dfrac{150}{w} + 6\\right)$",
+      "$A(w) = (w - 4)\\left(\\dfrac{150}{w} - 6\\right)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The printed height is $\\dfrac{150}{w}$. Each margin is added twice: $2 + 2 = 4$ to the width and $3 + 3 = 6$ to the height."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Setting up an optimization problem",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "An open box has a square base of side $x$ inches and height $h$ inches. It has no top. It is made from exactly $108$ square inches of cardboard.\n\n**Part A** Write $h$ in terms of $x$.\n\n**Part B** Write the volume $V$ as a function of $x$ only.\n\n**Part C** Give the domain of $V$ in this context, and find the value of $x$ where $V'(x) = 0$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: h = (108 - x^2)/(4x)"
+      },
+      {
+       "points": 1,
+       "criterion": "B: V(x) = 27x - x^3/4, or an equal expression"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Domain 0 < x < sqrt(108)"
+      },
+      {
+       "points": 1,
+       "criterion": "C: x = 6"
+      }
+     ],
+     "solution": "**A** The base and four sides use $x^2 + 4xh = 108$, so $h = \\dfrac{108 - x^2}{4x}$.\n\n**B** $V = x^2h = \\dfrac{x(108 - x^2)}{4} = 27x - \\dfrac{x^3}{4}$.\n\n**C** We need $x > 0$ and $h > 0$, so $0 < x < \\sqrt{108}$. $V'(x) = 27 - \\dfrac{3x^2}{4} = 0$ gives $x^2 = 36$ and $x = 6$."
+    }
+   ],
+   "focus": ":::key Set up in four steps\n1. Draw and label. Name the quantity to maximize or minimize (the **objective**).\n2. Write the **constraint**, the equation that links the variables.\n3. Use the constraint to write the objective in **one variable**.\n4. State the **domain** that makes sense.\n:::\n:::example Fence along a river\n$120$ m of fence makes three sides of a rectangle. The river is the fourth side. Write the area as a function of the width $x$.\n:::solution\nConstraint: $2x + y = 120$, so $y = 120 - 2x$. Objective: $A(x) = x(120 - 2x) = 120x - 2x^2$ for $0 < x < 60$.\n:::\n:::\n:::example Closest point\nWrite the function to minimize for the point on $y = \\sqrt{x}$ closest to $(4, 0)$.\n:::solution\nDistance squared: $D(x) = (x - 4)^2 + x$. Minimizing the **square** of the distance gives the same $x$ and is easier.\n:::\n:::\n:::warning\nDo not differentiate while there are still two variables. Use the constraint first.\n:::"
+  },
+  {
+   "lesson": "5.11 Solving Optimization Problems",
+   "objectives": "Find and justify the maximum or minimum.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The largest product of two positive numbers whose sum is $30$ is",
+     "choices": [
+      "$225$",
+      "$200$",
+      "$900$",
+      "$15$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$x(30 - x)$ is greatest at $x = 15$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A rectangle has its base on the $x$-axis and upper corners on $y = 12 - x^2$. Its largest area is",
+     "choices": [
+      "$24$",
+      "$16$",
+      "$64$",
+      "$32$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$A = 24x - 2x^3$, $A' = 24 - 6x^2 = 0$ at $x = 2$, $A(2) = 32$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "An open box is cut from a $20$ by $12$ cm sheet. Which corner-square side gives the greatest volume?",
+     "choices": [
+      "$8.240$ cm",
+      "$3.000$ cm",
+      "$2.427$ cm",
+      "$4.854$ cm"
+     ],
+     "correctIndex": 2,
+     "explanation": "Solve $V'(x) = 12x^2 - 128x + 240 = 0$ with $0 < x < 6$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which point on $y = \\sqrt{x}$ is closest to $(4, 0)$?",
+     "choices": [
+      "$(2, \\sqrt{2})$",
+      "$\\left(\\dfrac{7}{2}, \\sqrt{\\dfrac{7}{2}}\\right)$",
+      "$\\left(\\dfrac{9}{2}, \\sqrt{\\dfrac{9}{2}}\\right)$",
+      "$(4, 2)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$D = (x - 4)^2 + x$, $D' = 2x - 7 = 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A square-based open box must hold $32$ m³. The least surface area is",
+     "choices": [
+      "$48$ m²",
+      "$64$ m²",
+      "$32$ m²",
+      "$80$ m²"
+     ],
+     "correctIndex": 0,
+     "explanation": "$S = x^2 + \\dfrac{128}{x}$, $S' = 0$ at $x = 4$, $S = 16 + 32$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "A farmer uses $240$ m of fence for two equal pens next to a river, as shown. No fence is needed along the river. The total area is $A(x) = x(240 - 3x)$.\n\n![Graph of the two pens](/course-img/ap-calc/u5-fence.svg)\n\nWhat is the greatest possible total area?",
+     "choices": [
+      "$4800$ m²",
+      "$3600$ m²",
+      "$7200$ m²",
+      "$40$ m²"
+     ],
+     "correctIndex": 0,
+     "explanation": "$A'(x) = 240 - 6x = 0$ at $x = 40$. Then $y = 120$ and $A = 40(120) = 4800$. $40$ is the value of $x$, not the area."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Two positive numbers have a product of $36$. What is the smallest possible value of their sum?",
+     "choices": [
+      "$13$",
+      "$6$",
+      "$37$",
+      "$12$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$S(x) = x + \\dfrac{36}{x}$, and $S'(x) = 1 - \\dfrac{36}{x^2} = 0$ at $x = 6$. Then $S = 6 + 6 = 12$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The monthly income of a shop is $R(x) = (50 + x)(400 - 5x)$ dollars, where $x$ is the increase above a price of $50$ dollars. Which **price** gives the greatest income?",
+     "choices": [
+      "$15$ dollars",
+      "$80$ dollars",
+      "$65$ dollars",
+      "$50$ dollars"
+     ],
+     "correctIndex": 2,
+     "explanation": "$R(x) = 20000 + 150x - 5x^2$, so $R'(x) = 150 - 10x = 0$ at $x = 15$. The price is $50 + 15 = 65$. Always check what the question asks for."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A rectangle has two sides on the axes and one corner $(x, y)$ on the curve $y = 6e^{-x}$, as shown.\n\n![Graph of y = 6e^(-x) with a rectangle](/course-img/ap-calc/u5-rect.svg)\n\nWhat is the greatest possible area of the rectangle?",
+     "choices": [
+      "$6$",
+      "$\\dfrac{6}{e}$",
+      "$\\dfrac{12}{e^2}$",
+      "$1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$A(x) = 6xe^{-x}$ and $A'(x) = 6e^{-x}(1 - x) = 0$ at $x = 1$. So $A(1) = 6e^{-1}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The area of a poster is $A(w) = (w + 4)\\left(\\dfrac{150}{w} + 6\\right)$ square inches, where $w > 0$ is the width of the printed part in inches. Which $w$ gives the smallest poster?",
+     "choices": [
+      "$10$",
+      "$25$",
+      "$5\\sqrt{6}$",
+      "$14$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$A(w) = 174 + 6w + \\dfrac{600}{w}$, so $A'(w) = 6 - \\dfrac{600}{w^2} = 0$ at $w = 10$. $A''(w) > 0$, so it is a minimum."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A cost function $C$ is differentiable for $x > 0$. Its only critical point is $x = 20$, and $C''(x) > 0$ for all $x > 0$. Which is the best reason that $C$ has its absolute minimum at $x = 20$?",
+     "choices": [
+      "$C(20) > 0$",
+      "$C'(20) = 0$",
+      "$C(20)$ is less than $C(19)$ and $C(21)$",
+      "$C'(20) = 0$ and $C$ is concave up for all $x > 0$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$C'(20) = 0$ alone could also be a maximum or neither. Concave up everywhere means that $C$ decreases before $20$ and increases after it. Checking two nearby values is not a proof."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A closed cylinder must hold $355$ cm³. Its surface area is $S(r) = 2\\pi r^2 + \\dfrac{710}{r}$. Which radius uses the least material?",
+     "choices": [
+      "$3.000$ cm",
+      "$4.835$ cm",
+      "$3.837$ cm",
+      "$7.674$ cm"
+     ],
+     "correctIndex": 2,
+     "explanation": "$S'(r) = 4\\pi r - \\dfrac{710}{r^2} = 0$ gives $r = \\sqrt[3]{\\dfrac{355}{2\\pi}} \\approx 3.837$. The height is then twice the radius, $7.674$ cm."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Mia is in a boat $3$ km from the nearest point $P$ on a straight shore. She rows at $4$ km/h to a point $x$ km from $P$, then walks at $6$ km/h to a town $8$ km from $P$. Her time is $T(x) = \\dfrac{\\sqrt{9 + x^2}}{4} + \\dfrac{8 - x}{6}$ hours. Which $x$ gives the shortest time?",
+     "choices": [
+      "$8.000$",
+      "$2.683$",
+      "$0$",
+      "$4.025$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$T'(x) = \\dfrac{x}{4\\sqrt{9 + x^2}} - \\dfrac{1}{6} = 0$ at $x \\approx 2.683$. $T(2.683) \\approx 1.892$ is less than $T(0) \\approx 2.083$ and $T(8) \\approx 2.136$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A cylinder is placed inside a cone with radius $6$ and height $12$. They stand on the same base plane and have the same axis. If the cylinder has radius $r$, its height is $12 - 2r$. What is the greatest possible volume of the cylinder?",
+     "choices": [
+      "$64\\pi$",
+      "$4\\pi$",
+      "$54\\pi$",
+      "$144\\pi$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$V(r) = \\pi r^2(12 - 2r) = \\pi(12r^2 - 2r^3)$. $V'(r) = \\pi(24r - 6r^2) = 0$ at $r = 4$. Then $V = \\pi(16)(4) = 64\\pi$. $54\\pi$ is the volume when $r = 3$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A line through the point $(2, 3)$ has negative slope and forms a triangle with the positive $x$- and $y$-axes. What is the smallest possible area of the triangle?",
+     "choices": [
+      "$\\dfrac{25}{2}$",
+      "$6$",
+      "$24$",
+      "$12$"
+     ],
+     "correctIndex": 3,
+     "explanation": "If the $x$-intercept is $a$, the $y$-intercept is $\\dfrac{3a}{a - 2}$, so $A = \\dfrac{3a^2}{2(a - 2)}$. $A' = 0$ at $a = 4$, and $A(4) = \\dfrac{48}{4} = 12$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Minimizing the cost of a fence",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "A rectangular garden must have an area of $800$ square meters. The front side costs $6$ dollars per meter to fence. The other three sides cost $2$ dollars per meter. Let $x$ be the length of the front side, in meters.\n\n**Part A** Write the total cost $C$ as a function of $x$ only.\n\n**Part B** Find the value of $x$ that gives the lowest cost.\n\n**Part C** Justify that your answer gives the absolute minimum, and find the lowest cost.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: C(x) = 8x + 3200/x, or an equal expression"
+      },
+      {
+       "points": 1,
+       "criterion": "B: x = 20, from C'(x) = 0"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Justifies, for example C''(x) = 6400/x^3 > 0 for all x > 0"
+      },
+      {
+       "points": 1,
+       "criterion": "C: 320 dollars"
+      }
+     ],
+     "solution": "**A** The other side is $y = \\dfrac{800}{x}$. The cost is $6x + 2x + 2(2y) = 8x + 4y = 8x + \\dfrac{3200}{x}$.\n\n**B** $C'(x) = 8 - \\dfrac{3200}{x^2} = 0$ gives $x^2 = 400$ and $x = 20$.\n\n**C** $C''(x) = \\dfrac{6400}{x^3} > 0$ for all $x > 0$, so $C$ is concave up and its only critical point is the absolute minimum. $C(20) = 160 + 160 = 320$ dollars."
+    }
+   ],
+   "focus": "**After the setup:** find critical points, then **justify** that you have the absolute maximum or minimum.\n\n:::key Three ways to justify\n1. Closed interval: **Candidates Test**\n2. Only one critical point and $f'$ changes sign there\n3. Only one critical point and $f''$ has one sign on the domain\n:::\n:::example Finish the river fence\n$A(x) = 120x - 2x^2$, $0 < x < 60$.\n:::solution\n$A'(x) = 120 - 4x = 0$ at $x = 30$. $A''(x) = -4 < 0$ for all $x$, so this is the absolute maximum. The rectangle is $30$ m by $60$ m, with area $1800$ m².\n:::\n:::\n:::example Least material\nA closed cylinder holds $54\\pi$ cm³. Which radius uses the least material?\n:::solution\n$S(r) = 2\\pi r^2 + \\dfrac{108\\pi}{r}$. $S'(r) = 4\\pi r - \\dfrac{108\\pi}{r^2} = 0$ gives $r^3 = 27$, $r = 3$. $S'$ changes from negative to positive at the only critical point, so $S$ is least at $r = 3$ cm.\n:::\n:::\n:::warning\nAnswer the question asked: the dimensions, the maximum value, or the input? Reread it before you box the answer.\n:::"
+  },
+  {
+   "lesson": "5.12 Exploring Behaviors of Implicit Relations",
+   "objectives": "Analyze curves given by an implicit equation.",
+   "bc": false,
+   "questions": [
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For a curve, $\\dfrac{dy}{dx} = \\dfrac{x - 2}{y + 1}$. The curve passes through $(2, 3)$. There the tangent is",
+     "choices": [
+      "of slope $1$",
+      "horizontal",
+      "vertical",
+      "undefined"
+     ],
+     "correctIndex": 1,
+     "explanation": "Numerator $0$, denominator $4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $x^2 + 4y^2 = 16$, the vertical tangents are at",
+     "choices": [
+      "$(4, 0)$ and $(-4, 0)$",
+      "There are none",
+      "$(4, 2)$ and $(-4, -2)$",
+      "$(0, 2)$ and $(0, -2)$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$y' = -\\dfrac{x}{4y}$. The denominator is $0$ at $y = 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = \\dfrac{2x}{y}$ for a curve through $(0, 5)$. At that point the curve has",
+     "choices": [
+      "a relative maximum",
+      "a vertical tangent",
+      "neither",
+      "a relative minimum"
+     ],
+     "correctIndex": 3,
+     "explanation": "$y' = 0$ and $y'' = \\dfrac{2y - 2xy'}{y^2} = \\dfrac{2}{5} > 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "On $x^2 + xy + y^2 = 27$, the greatest $y$-value is",
+     "choices": [
+      "$9$",
+      "$3$",
+      "$6$",
+      "$3\\sqrt{3}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$y' = 0$ when $2x + y = 0$, so $y = -2x$. Then $3x^2 = 27$, $x = -3$, $y = 6$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = \\dfrac{x}{y}$ and the curve passes through $(1, 2)$. Near $(1, 2)$ the curve is",
+     "choices": [
+      "decreasing and concave up",
+      "increasing and concave up",
+      "increasing and concave down",
+      "decreasing and concave down"
+     ],
+     "correctIndex": 1,
+     "explanation": "$y' = \\frac{1}{2}$, and $y'' = \\dfrac{y - xy'}{y^2} = \\dfrac{2 - 0.5}{4} > 0$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "For a curve, $\\dfrac{dy}{dx} = \\dfrac{y - 1}{2x + 4}$. The curve passes through $(-2, 5)$. What is the tangent line like at this point?",
+     "choices": [
+      "It has slope $1$",
+      "Vertical",
+      "Horizontal",
+      "It has slope $4$"
+     ],
+     "correctIndex": 1,
+     "explanation": "At $(-2, 5)$ the bottom is $2(-2) + 4 = 0$ and the top is $4$, which is not $0$. So the tangent line is vertical."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph of $y^2 = 4x^2 - x^4$ is shown.\n\n![Graph of y^2 = 4x^2 - x^4](/course-img/ap-calc/u5-eight.svg)\n\nAt which points is the line tangent to the curve vertical?",
+     "choices": [
+      "$(-2, 0)$ and $(2, 0)$",
+      "There are none",
+      "$(-2, 0)$, $(0, 0)$ and $(2, 0)$",
+      "$(0, 0)$ only"
+     ],
+     "correctIndex": 0,
+     "explanation": "At the left and right ends of the curve the tangent line is vertical. At $(0, 0)$ the curve crosses itself, with slopes $2$ and $-2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $y^2 = 4x^2 - x^4$ is shown.\n\n![Graph of y^2 = 4x^2 - x^4](/course-img/ap-calc/u5-eight.svg)\n\nWhat are the $x$-coordinates of the highest points of the curve?",
+     "choices": [
+      "$-1$ and $1$",
+      "$-2$ and $2$",
+      "$-\\dfrac{3}{2}$ and $\\dfrac{3}{2}$",
+      "$-\\sqrt{2}$ and $\\sqrt{2}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$2y\\dfrac{dy}{dx} = 8x - 4x^3$, so $\\dfrac{dy}{dx} = \\dfrac{4x - 2x^3}{y}$. With $y \\ne 0$ it is $0$ when $x^2 = 2$. Then $y = 2$, which agrees with the graph."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $x^2 + y^2 = 25$, $\\dfrac{d^2y}{dx^2} = -\\dfrac{25}{y^3}$. At the point $(3, -4)$ the curve is",
+     "choices": [
+      "neither, because a circle has no concavity",
+      "concave down, because $x > 0$",
+      "concave up, because $y < 0$",
+      "concave down, because $y < 0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "At $y = -4$, $-\\dfrac{25}{(-4)^3} = \\dfrac{25}{64} > 0$. The bottom half of a circle is concave up."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "At which points does the curve $x^2 + y^2 - 6y = 7$ have a horizontal tangent line?",
+     "choices": [
+      "$(0, 3)$ only",
+      "$(0, 7)$ and $(0, -1)$",
+      "$(4, 3)$ and $(-4, 3)$",
+      "$(0, 7)$ only"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{dy}{dx} = \\dfrac{-x}{y - 3}$ is $0$ when $x = 0$. Then $y^2 - 6y - 7 = (y - 7)(y + 1) = 0$. The points with $y = 3$ have vertical tangents."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For a curve, $\\dfrac{dy}{dx} = \\dfrac{2 - x}{y}$. At the point $(1, -1)$ on the curve, the curve is",
+     "choices": [
+      "decreasing and concave up",
+      "increasing and concave up",
+      "increasing and concave down",
+      "decreasing and concave down"
+     ],
+     "correctIndex": 0,
+     "explanation": "$y' = \\dfrac{1}{-1} = -1$. $y'' = \\dfrac{(-1)y - (2 - x)y'}{y^2} = \\dfrac{1 - (1)(-1)}{1} = 2 > 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The point $(1, k)$ is on the curve $y^3 + xy = 5$. What is $\\dfrac{dy}{dx}$ at this point?",
+     "choices": [
+      "$1.516$",
+      "$-0.127$",
+      "$0.192$",
+      "$-0.192$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Solve $k^3 + k = 5$: $k \\approx 1.516$. $\\dfrac{dy}{dx} = \\dfrac{-y}{3y^2 + x} \\approx \\dfrac{-1.516}{7.895} \\approx -0.192$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "On the curve $x^3 + y^3 = 6xy$ with $x > 0$ and $y > 0$, $\\dfrac{dy}{dx} = \\dfrac{2y - x^2}{y^2 - 2x}$. What is the greatest $y$-value on this part of the curve?",
+     "choices": [
+      "$4.000$",
+      "$2.520$",
+      "$3.175$",
+      "$3.000$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{dy}{dx} = 0$ when $y = \\dfrac{x^2}{2}$. Put this in the equation: $x^3 + \\dfrac{x^6}{8} = 3x^3$, so $x^3 = 16$ and $x \\approx 2.520$. Then $y \\approx 3.175$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A curve satisfies $y^3 + 3y = x^3 + 3x$. Which statement is true?",
+     "choices": [
+      "The curve is decreasing for $x < 0$",
+      "The curve is always increasing and has no horizontal or vertical tangent line",
+      "The curve has a horizontal tangent line at $x = 0$",
+      "The curve has a vertical tangent line at $y = 0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{dy}{dx} = \\dfrac{3x^2 + 3}{3y^2 + 3} = \\dfrac{x^2 + 1}{y^2 + 1}$. The top and the bottom are always positive, so the slope is always positive and always exists."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For a curve, $\\dfrac{dy}{dx} = \\dfrac{2 - x}{y}$. The curve passes through $(2, 3)$. What does it have at this point?",
+     "choices": [
+      "A relative maximum, because $\\dfrac{d^2y}{dx^2} = -\\dfrac{1}{3}$",
+      "A relative minimum, because $\\dfrac{d^2y}{dx^2} = \\dfrac{1}{3}$",
+      "A point of inflection, because $\\dfrac{dy}{dx} = 0$",
+      "A vertical tangent line"
+     ],
+     "correctIndex": 0,
+     "explanation": "At $(2, 3)$, $y' = 0$. $y'' = \\dfrac{-y - (2 - x)y'}{y^2} = \\dfrac{-3}{9} = -\\dfrac{1}{3} < 0$, so the point is a relative maximum."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Graph analysis from f'",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "![Graph of f'](/course-img/ap-calc/fprime.svg)\n\nThe function $f$ is differentiable on $[0, 6]$ and $f(1) = 4$. The graph of $f'$, the derivative of $f$, is shown above. It is the parabola $f'(x) = x^2 - 6x + 5$.\n\n**Part A** Find all values of $x$ in the open interval $(0, 6)$ where $f$ has a relative minimum. Justify your answer.\n\n**Part B** On what open intervals is the graph of $f$ concave down? Give a reason for your answer.\n\n**Part C** Write an equation of the line tangent to the graph of $f$ at $x = 2$, given that $f(2) = \\dfrac{7}{3}$. Is the tangent-line approximation of $f(2.1)$ greater than or less than the actual value? Give a reason.\n\n**Part D** Find the absolute maximum value of $f$ on $[0, 6]$, given that $f(0) = \\dfrac{5}{3}$, $f(5) = -\\dfrac{20}{3}$ and $f(6) = -\\dfrac{13}{3}$. Justify your answer.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: x = 5"
+      },
+      {
+       "points": 1,
+       "criterion": "A: Because f' changes from negative to positive at x = 5"
+      },
+      {
+       "points": 1,
+       "criterion": "B: (0, 3)"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Because f' is decreasing there (or f''(x) = 2x - 6 < 0)"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Slope f'(2) = -3 and tangent line y = 7/3 - 3(x - 2)"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Greater than the actual value"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Reason: the graph of f is concave down near x = 2, so the tangent line lies above it"
+      },
+      {
+       "points": 1,
+       "criterion": "D: Identifies candidates x = 0, 1, 5, 6 (critical points and endpoints) and compares values"
+      },
+      {
+       "points": 1,
+       "criterion": "D: Absolute maximum value 4 (at x = 1)"
+      }
+     ],
+     "solution": "**A** $x = 5$, because $f'$ changes from negative to positive there.\n\n**B** $(0, 3)$, because $f'$ is decreasing on that interval.\n\n**C** $f'(2) = 4 - 12 + 5 = -3$. Tangent: $y = \\dfrac{7}{3} - 3(x - 2)$. The approximation is greater than the actual value, because the graph of $f$ is concave down near $x = 2$ and the tangent line lies above it.\n\n**D** Critical points: $x = 1$ and $x = 5$. Candidates: $f(0) = \\dfrac{5}{3}$, $f(1) = 4$, $f(5) = -\\dfrac{20}{3}$, $f(6) = -\\dfrac{13}{3}$. The absolute maximum value is $4$."
+    }
+   ],
+   "focus": "The same tools work when $y$ is not isolated. $\\dfrac{dy}{dx}$ and $\\dfrac{d^2y}{dx^2}$ may contain both $x$ and $y$.\n\n:::key What to look for\n- Horizontal tangent: numerator of $\\dfrac{dy}{dx}$ is $0$, denominator is not\n- Vertical tangent: denominator is $0$, numerator is not\n- At a horizontal tangent, the sign of $\\dfrac{d^2y}{dx^2}$ classifies the point\n- Every point must satisfy the **original equation**\n:::\n:::example Classify a point\nThe curve $y^3 - 3x^2 + y = 2$ passes through $(0, 1)$. Classify that point.\n:::solution\n$3y^2y' - 6x + y' = 0$, so $y' = \\dfrac{6x}{3y^2 + 1}$. At $(0, 1)$, $y' = 0$.\n\n$y'' = \\dfrac{6(3y^2 + 1) - 6x(6yy')}{(3y^2 + 1)^2}$. At $(0, 1)$: $\\dfrac{24}{16} = \\dfrac{3}{2} > 0$. Relative minimum.\n:::\n:::\n:::tip\nAt a horizontal tangent $y' = 0$, so many terms of $y''$ vanish. Substitute before you simplify.\n:::"
+  }
+ ]
+}

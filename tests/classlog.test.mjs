@@ -87,3 +87,18 @@ test("teacher assigns a quiz with a due date to their own students only", async 
   assert.equal((await call(DB, handleClassLog, "GET", "/api/teach/assign")).body.assigned.length, 1);
   assert.equal((await call(DB, handleClassLog, "POST", "/api/teach/assign", { studentIds: [2], courseId: 2, skillIds: [5] }, STU)).status, 401);
 });
+
+test("a worksheet reaches a student with no live course, and shows on their portal", async () => {
+  const DB = setup();
+  DB.raw.exec(`INSERT INTO courses (id, title, published) VALUES (30, 'Hidden', 0); INSERT INTO enrollments (user_id, course_id) VALUES (3, 30);
+    INSERT INTO class_sessions (id, calendar_id, event_id, title, start_at, end_at) VALUES (12, 'calR', 'e3', 'Ravi class', '${iso(-3)}', '${iso(-2)}'), (13, 'calR', 'e4', 'Ravi class', '${iso(-2)}', '${iso(-1)}');`);
+  for (const id of [12, 13]) {
+    const worksheet = new File(["%PDF"], "ws.pdf", { type: "application/pdf" });
+    const r = await call(DB, handleClassLog, "POST", `/api/teach/glimpse/${id}`, form({ kind: "random", topics: "Vocab", summary: "Sight words", worksheet }));
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+  }
+  assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM courses WHERE title = 'General homework'").get().n, 1, "one shared course");
+  const seen = DB.raw.prepare(`SELECT a.file_name FROM assignments a JOIN enrollments e ON e.course_id = a.course_id AND e.user_id = 3
+    JOIN courses c ON c.id = a.course_id AND c.published = 1 AND c.visibility = 'private' WHERE a.user_id = 3`).all();
+  assert.equal(seen.length, 2);
+});

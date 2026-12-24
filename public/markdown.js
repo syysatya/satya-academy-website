@@ -7,7 +7,7 @@
 (function () {
   const BOXES = { key: "Key idea", example: "Example", tip: "Tip", warning: "Watch out", note: "Note", definition: "Definition", theorem: "Theorem",
     objectives: "By the end of this lesson, I will be able to", wedo: "We do", yourturn: "Your turn", challenge: "Challenge" }; // last four: interactive sheets (sheet.js)
-  const okUrl = (u) => /^(https:\/\/|\/api\/images\/[0-9a-f-]{36}$)/.test(u);
+  const okUrl = (u) => /^(https:\/\/|\/api\/images\/[0-9a-f-]{36}$|\/course-img\/[a-z0-9\/-]+\.svg$|\/worksheets\/[a-z0-9\/-]+$)/.test(u);
 
   function tex(t, display) {
     if (window.katex) {
@@ -51,7 +51,7 @@
   function inline(s, keep) {
     let h = esc(s);
     h = h.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, url) => okUrl(url) ? `<img src="${url}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer">` : m);
-    h = h.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, url) => okUrl(url) ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${t}</a>` : m);
+    h = h.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, url) => okUrl(url) ? `<a href="${url}"${url.startsWith("/worksheets/") ? ' class="btn"' : ""} target="_blank" rel="noopener noreferrer">${t}</a>` : m);
     h = h.replace(/\*\*(?=\S)(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^\w])__(?=\S)(.+?)__(?!\w)/g, "$1<strong>$2</strong>");
     h = h.replace(/(^|[^*\w])\*(?=[^\s*])(.+?)\*(?!\*)/g, "$1<em>$2</em>").replace(/(^|[^\w])_(?=[^\s_])(.+?)_(?!\w)/g, "$1<em>$2</em>");
     return restore(h, keep);
@@ -60,7 +60,7 @@
   // source link (…?utm_source=chatgpt.com) and, after a group, the carousel's picture count on its own line.
   const isImageUrl = (u) => /^https:\/\/images\.openai\.com\//.test(u) || /^https:\/\/[^\s]+\.(png|jpe?g|gif|webp)(\?[^\s]*)?$/i.test(u);
   function imageLine(l) {
-    let m = l.match(/^!\[([^\]]*)\]\((https:\/\/[^)\s]+|\/api\/images\/[0-9a-f-]{36})\)$/);
+    let m = l.match(/^!\[([^\]]*)\]\((https:\/\/[^)\s]+|\/api\/images\/[0-9a-f-]{36}|\/course-img\/[a-z0-9\/-]+\.svg)\)$/);
     if (m) return { alt: m[1], url: m[2] };
     m = l.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
     return m && isImageUrl(m[2]) ? { alt: m[1], url: m[2] } : null;
@@ -82,6 +82,11 @@
     if (fig) fig.classList.add("broken");
     else { const sp = document.createElement("span"); sp.className = "imgbroken"; sp.textContent = "Picture unavailable" + (img.alt ? ": " + img.alt : ""); img.replaceWith(sp); }
   }, true);
+  // An embedded worksheet reports its height, so the lesson page has one scrollbar.
+  window.addEventListener("message", (e) => {
+    const h = e.origin === location.origin && e.data && Number(e.data.saSheetHeight);
+    if (h > 0) document.querySelectorAll("iframe.sheetframe").forEach((f) => { if (f.contentWindow === e.source) f.style.height = Math.min(h, 40000) + "px"; });
+  });
   const isDisplayAlone = (line, keep) => { const m = line.match(/^\u0000(\d+)\u0000$/); return m && keep[Number(m[1])] && (keep[Number(m[1])].k === "pre" || keep[Number(m[1])].d); };
 
   window.lessonHtml = function (src) {
@@ -104,6 +109,9 @@
       }
       if (line === ":::") { flush(); if (stack.length) out.push(stack.pop()); continue; }
       if (!line) { flushPara(); if (list && !/^\s+\S/.test(lines[i + 1] || "") && !/^\s*([-*+]|\d+[.)])\s/.test(lines[i + 1] || "")) flushList(); continue; }
+      if ((m = line.match(/^\[([^\]]+)\]\((\/worksheets\/[a-z0-9\/-]+)\)$/))) { // one of our interactive worksheets, alone on its line: shown inside the lesson
+        flush(); out.push(`<iframe class="sheetframe" src="${m[2]}?embed=1" title="${esc(m[1])}"></iframe>`); continue;
+      }
       if (imageLine(line)) {
         flush(); const figs = []; let j = i;
         while (j < lines.length) {

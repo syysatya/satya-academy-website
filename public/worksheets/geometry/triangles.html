@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Types of triangles worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 3 · Lesson 1</b>
+<h1>Types of triangles</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Drag a corner to change the triangle.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,tri,triType,triBox,rnd}=Sheet;
+const F=(P,o)=>svg(240,150,tri(P,o),'Triangle'),R=(r,opts)=>r.map(([fig,ans])=>({fig,opts,ans}));
+const iso=[[50,120],[190,120],[120,28]],cap=s=>s[0].toUpperCase()+s.slice(1);
+const PARTS=[
+{id:'classify',t:'Classifying triangles',s:'Classify',lead:'By sides: <b>equilateral</b> (3 congruent), <b>isosceles</b> (at least 2 congruent), or <b>scalene</b> (none). By angles: <b>acute</b> (all less than 90°), <b>right</b> (one 90°), or <b>obtuse</b> (one more than 90°).',demo:'<h3>Try it: drag a corner. How many different types can you make?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'a1',wide:1,type:'rows',p:'Classify each triangle by its sides.',rows:R([[F([[55,125],[185,125],[120,12.4]],{ticks:[1,1,1]}),0],[F([[80,130],[160,130],[120,20]],{ticks:[0,1,1]}),1],[F([[30,125],[200,125],[70,40]],{sides:['17','15','9']}),2]],['Equilateral','Isosceles','Scalene']),hint:'Matching tick marks show congruent sides. Different lengths mean no sides are congruent.',sol:'Three matching marks: equilateral. Two: isosceles. Three different lengths: scalene.'},
+ {id:'a2',wide:1,type:'rows',p:'Classify each triangle by its angles.',rows:R([[F([[45,125],[195,125],[130.6,23]],{angles:['50°','58°','72°']}),0],[F([[60,125],[190,125],[60,40]],{sq:0}),1],[F([[95,115],[210,115],[43.7,41.7]],{angles:['125°','','']}),2]],['Acute','Right','Obtuse']),hint:'Look at the largest angle.',sol:'All angles less than 90°: acute. A square corner: right. One angle of 125°: obtuse.'},
+ {id:'a3',type:'tri',move:[2],start:[[4,1],[10,1],[8,6]],key:[2,7,4],ok:v=>{const t=triType(v);return t.angle=='right'&&t.side=='isosceles'},p:'Drag <i>C</i> to make a triangle that is both right and isosceles.',hint:'Put <i>C</i> straight above <i>A</i> at the same distance as AB, or above the middle of {s:AB}.',sol:'<i>C</i> can be 6 units straight above <i>A</i> or <i>B</i>, or 3 units above the midpoint of {s:AB}.'},
+ {id:'a4',type:'tri',move:[2],start:[[4,1],[10,1],[7,6]],key:[2,13,4],ok:v=>{const t=triType(v);return t.angle=='obtuse'&&t.side=='scalene'},p:'Drag <i>C</i> to make an obtuse scalene triangle.',hint:'Move <i>C</i> to the outside of <i>A</i> or <i>B</i>, so that one angle opens wider than a right angle.',sol:'For example, place <i>C</i> to the right of <i>B</i>. The angle at <i>B</i> is then more than 90°, and the sides have different lengths.'},
+ {id:'a5',wide:1,type:'one',p:'Which triangle is impossible?',opts:['Right scalene','Obtuse isosceles','Right equilateral','Acute isosceles'],ans:2,hint:'What does each angle of an equilateral triangle measure?',sol:'Every equilateral triangle has three 60° angles, so it can’t have a right angle.'}]},
+{id:'isosceles',t:'Isosceles and equilateral triangles',s:'Isosceles',lead:'The two congruent sides are the <b>legs</b>, and the third side is the <b>base</b>. The angles at the ends of the base are the <b>base angles</b>. <b>Isosceles Triangle Theorem</b>: the base angles are congruent. The converse is also true.',q:[
+ {id:'b1',wide:1,type:'rows',p:'In △ABC, {s:AB} ≅ {s:AC}. Name each part.',rows:[['{s:BC}',1],['{s:AB}',0],['∠B',2],['∠A',3]].map(([t,a])=>({fig:`<p><b>${t}</b></p>`,opts:['Leg','Base','Base angle','Vertex angle'],ans:a})),hint:'Sketch the triangle with {s:AB} and {s:AC} as equal sides.',sol:'{s:AB} and {s:AC} are the legs, so {s:BC} is the base. ∠B and ∠C are the base angles, and ∠A is the vertex angle.'},
+ {id:'b2',type:'num',p:'Find <i>x</i>, then the measure of each base angle.',fig:svg(330,250,tri([[30,215],[300,215],[165,28]],{names:'PRQ',ticks:[0,1,1],angles:['(3x + 1)°','(5x − 35)°','']}),'Isosceles triangle'),f:[['<i>x</i> =',18],['Each angle =',55]],hint:'The base angles of an isosceles triangle are congruent.',sol:'3x + 1 = 5x − 35 → 36 = 2x → <b>x = 18</b>. Each base angle measures 3(18) + 1 = <b>55°</b>.'},
+ {id:'b3',type:'num',p:'Two angles are congruent. Find <i>x</i>, then PQ.',fig:svg(300,190,tri([[60,155],[240,155],[150,28]],{names:'PRQ',arcs:[1,1,0],sides:['','2x + 9','4x − 5']}),'Triangle with two congruent angles'),f:[['<i>x</i> =',7],['PQ =',23]],hint:'Use the converse: the sides opposite congruent angles are congruent.',sol:'4x − 5 = 2x + 9 → 2x = 14 → <b>x = 7</b>. PQ = 4(7) − 5 = <b>23</b>. Check: 2(7) + 9 = 23.'},
+ {id:'b4',type:'num',p:'The vertex angle of an isosceles triangle measures 40°. Find each base angle.',f:[['Base angle =',70]],hint:'The two base angles are equal, and all three angles add up to 180°.',sol:'(180° − 40°) ÷ 2 = <b>70°</b>'},
+ {id:'b5',type:'num',p:'△DEF is equilateral, and m∠D = (2x + 10)°. Find <i>x</i>.',f:[['<i>x</i> =',25]],hint:'Each angle of an equilateral triangle has the same measure.',sol:'Each angle measures 60°. 2x + 10 = 60 → <b>x = 25</b>'}],
+ more(){const x=rnd(31,79),v=180-2*x;return{x,html:`<p>The vertex angle of an isosceles triangle measures ${v}°. Each base angle measures <i>x</i>°. Find <i>x</i>.</p>`,ok:`(180 − ${v}) ÷ 2 = ${x}.`,hint:`Subtract ${v} from 180, then divide by 2.`}}}];
+const live=(el,eq)=>{let v=[[3,1],[11,1],[7,6]];triBox(el,{get:()=>v,set:x=>v=x,draw:(P,g)=>{const t=triType(g);if(eq)$(eq).textContent=`${cap(t.angle)} ${t.side}`;return tri(P,{names:'ABC'})}})};
+Sheet.run({key:'satya-geo-ch10-v1',parts:PARTS,ready(){live($('#heroFig'));live($('#demo'),'#deq')}});
+}
+</script></body></html>

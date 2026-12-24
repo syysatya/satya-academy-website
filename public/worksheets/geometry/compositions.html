@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Compositions of transformations worksheet | Satya Academy</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any">
+<script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="/worksheets/lib/sheet.css">
+</head><body>
+<header class="band hero"><div class="in"><div>
+<p><a href="/learn#/c/16" style="color:#fff;font-weight:700">← High School Geometry</a></p>
+<b>Satya Academy · Unit 5 · Lesson 4</b>
+<h1>Compositions of transformations</h1>
+<p>Tap, turn, and drag the figures to answer. Wrong tries get a hint, and a worked solution opens after two misses. Practise as often as you like, then take the topic quiz in the lesson.</p>
+</div>
+<div><div id="heroFig"></div><p class="cap">Two reflections in parallel lines make one slide.</p></div>
+</div></header>
+<nav aria-label="Worksheet parts"><div class="in"><div class="scroll" id="links"></div><div class="meter"><div><b id="bar"></b></div><span id="score"></span></div></div></nav>
+<main id="main"></main>
+<footer class="band end" id="finish"><div class="in"><div><h2>Practice result</h2><p class="big" id="pct">0%</p><p id="msg"></p>
+<div class="act"><button class="go" id="reset">Practise everything again</button></div></div>
+<div><div id="parts"></div></div></div></footer>
+<script src="/worksheets/lib/sheet.js"></script>
+<script>
+{
+const {$,svg,ln,pt,tx,tk,at,arc,sq,poly,slide,track,steps,rnd,C,neg,plane,shape,mirror,move,planeBox}=Sheet;
+const txt=(r,opts)=>r.map(([t,a])=>({fig:`<p>${t}</p>`,opts,ans:a}));
+const map=(V,...f)=>f.reduce((v,g)=>v.map(g),V);
+const pl=(s,l)=>svg(440,340,plane(s),l);
+const P=p=>`(${neg(p[0])}, ${neg(p[1])})`;
+const S=[[-7,2],[-3,1],[-5,5]],L=(v,a=0,n=0)=>v;
+const reg=(n,x,y,r,s=0)=>Array.from({length:n},(_,i)=>at(x,y,90+s+i*360/n,r));
+const sym=(p,h)=>`<svg viewBox="0 0 160 120" role="img">${poly(p)}</svg>`;
+const SH=[[[20,95],[140,95],[140,25],[20,25]],[[35,105],[125,105],[125,15],[35,15]],[[80,8],[118,45],[80,112],[42,45]],[[15,95],[105,95],[145,25],[55,25]]];
+const PARTS=[
+{id:'two',t:'One motion after another',s:'Compositions',lead:'A <b>composition</b> does two or more transformations in order. The second one acts on the <b>image</b> of the first, so P becomes P′ and then P″. A <b>glide reflection</b> is a translation followed by a reflection across a line parallel to the slide.',q:[
+ {id:'a1',type:'num',p:'△GHI is translated along (−6, 2), then along (9, −7). Which single vector (a, b) does the same?',f:[['a =',3],['b =',-5]],hint:'Add the vectors.',sol:'(−6 + 9, 2 + (−7)) = <b>(3, −5)</b>. Two translations make one translation.'},
+ {id:'a2',type:'num',p:'P(3, 5) is rotated 90° counterclockwise about the origin, then reflected across the x-axis. Where is P″?',f:[['x =',-5],['y =',-3]],hint:'First find P′ with (x, y) → (−y, x).',sol:'P′ = (−5, 3). Across the x-axis, change the sign of y: P″<b>(−5, −3)</b>.'},
+ {id:'a3',type:'plot',img:2,names:'ABC',start:[[-6,-5],[-4,-5],[-2,-5]],goal:map(S,move.by(8,0),move.y(0)),draw:mirror('y',0,' ')+shape(S,{names:'ABC'}),p:'Glide reflection: translate △ABC along (8, 0), then reflect across the x-axis. Place A″, B″, and C″.',hint:'A(−7, 2) → A′(1, 2) → A″(1, −2)',sol:'A″(1, −2), B″(5, −1), C″(3, −5)'},
+ {id:'a4',wide:1,type:'rows',p:'What happens to the orientation (the clockwise or counterclockwise order of the letters)?',rows:txt([['Translation',0],['Reflection',1],['Rotation',0],['Glide reflection',1]],['Kept','Reversed']),hint:'Each single reflection reverses the order once.',sol:'A slide or a turn keeps the order. A reflection reverses it, and a glide reflection contains one reflection.'}]},
+{id:'mirrors',t:'Two reflections',s:'Two reflections',lead:'Reflect across two <b>parallel</b> lines: the result is a <b>translation</b> of <b>twice</b> the distance between the lines. Reflect across two <b>intersecting</b> lines: the result is a <b>rotation</b> about their crossing point, through <b>twice</b> the angle between the lines.',demo:'<h3>Try it: drag the second mirror line. How far does the figure move in total?</h3><div class="fig" id="demo"></div><p class="eq" id="deq"></p>',q:[
+ {id:'b1',type:'num',p:'A figure is reflected across x = 1, then across x = 5. Which vector (a, b) gives the same result?',f:[['a =',8],['b =',0]],hint:'The lines are 4 units apart, and the move goes from the first line toward the second.',sol:'2 × 4 = 8 units to the right: <b>(8, 0)</b>. Check with x = 0: 0 → 2 → 8.'},
+ {id:'b2',type:'num',p:'Lines <i>l</i> and <i>m</i> cross at T at a 40° angle. A figure is reflected across <i>l</i>, then <i>m</i>. How many degrees does it turn about T?',f:[['Angle =',80]],hint:'Double the angle between the lines.',sol:'2 × 40° = <b>80°</b>'},
+ {id:'b3',wide:1,type:'rows',p:'Which single motion is the same as the two reflections?',rows:txt([['Across y = 2, then y = −3',0],['Across the x-axis, then the y-axis',1],['Across y = x, then the x-axis',1],['Across x = −4, then x = 6',0]],['Translation','Rotation']),hint:'Do the two mirror lines cross?',sol:'Parallel lines give a translation. Lines that cross give a rotation. The axes meet at 90°, so reflecting across both is a 180° rotation.'},
+ {id:'b4',type:'one',p:'Reflecting across x = 1 and then x = 5 moves a figure 8 units right. What if you reflect across x = 5 first, then x = 1?',opts:['8 units right','8 units left','It does not move','4 units left'],ans:1,hint:'Try the point (0, 0): across x = 5, then across x = 1.',sol:'0 → 10 → −8. The figure moves <b>8 units left</b>. The order matters.'}],
+ more(){const a=rnd(-5,3),d=rnd(2,6),x=2*d;return{x,html:`<p>A figure is reflected across x = ${neg(a)}, then across x = ${neg(a+d)}. It moves <i>x</i> units to the right in total. Find <i>x</i>.</p>`,ok:`The lines are ${d} units apart, and 2 × ${d} = ${x}.`,hint:'Find the distance between the lines, then double it.'}}},
+{id:'symmetry',t:'Symmetry',s:'Symmetry',lead:'A figure has <b>line symmetry</b> if a reflection maps it onto itself. It has <b>rotational symmetry</b> if a turn of less than 360° maps it onto itself. A regular polygon with <i>n</i> sides has <i>n</i> lines of symmetry, and its smallest turn is 360° ÷ <i>n</i>.',q:[
+ {id:'c1',wide:1,type:'rows',p:'How many lines of symmetry does each figure have?',rows:SH.map((p,i)=>({fig:sym(p),opts:['0','1','2','4'],ans:[2,3,1,0][i]})),hint:'Fold the figure in your mind. Do the two halves match? Try the diagonals too.',sol:'Rectangle: <b>2</b>. Square: <b>4</b>. Kite: <b>1</b>. Parallelogram: <b>0</b>.'},
+ {id:'c2',type:'num',p:'For a regular pentagon, find the number of lines of symmetry and the smallest angle of rotation.',fig:svg(200,170,poly(reg(5,100,92,72)),'Regular pentagon'),f:[['Lines =',5],['Angle =',72]],hint:'360° ÷ 5',sol:'<b>5</b> lines, one through each vertex. 360° ÷ 5 = <b>72°</b>'},
+ {id:'c3',wide:1,type:'rows',p:'Which symmetry does each letter have?',rows:[['H',2],['A',0],['S',1],['F',3]].map(([t,a])=>({fig:`<p style="font:700 54px/1 Arial,sans-serif;margin:0">${t}</p>`,opts:['Line only','Rotational only','Both','Neither'],ans:a})),hint:'Turn the letter upside down. Does it look the same? Then try a fold.',sol:'<b>H</b> has both. <b>A</b> folds along a vertical line only. <b>S</b> looks the same after 180° but does not fold. <b>F</b> has neither.'}]}];
+const live=(k,V=[[-7,-2],[-5,-3],[-6,3]])=>mirror('x',-4,'l')+mirror('x',k,'m')+shape(V,{names:'ABC'})+shape(map(V,move.x(-4)),{names:'ABC',img:1})+shape(map(V,move.x(-4),move.x(k)),{names:'ABC',img:2});
+Sheet.run({key:'satya-geo-ch23-v1',parts:PARTS,ready(){$('#heroFig').innerHTML=svg(440,340,plane(live(1)),'Triangle ABC reflected across two parallel lines');let v=1;
+ slide($('#demo'),{min:-1,max:3,h:392,label:'Position of line m',get:()=>v,set:x=>v=x,draw:(k,X)=>{$('#deq').textContent=`Lines ${k+4} units apart. The figure moves 2 × ${k+4} = ${2*k+8} units right.`;return plane(live(k))+track(k,X,0,2,365)}})}});
+}
+</script></body></html>

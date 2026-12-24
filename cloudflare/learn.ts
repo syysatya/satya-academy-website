@@ -2,11 +2,13 @@
 // Builds on the existing courses, lessons, enrolments and lesson_progress records.
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
+import { aiGrade, canMark } from "./practice";
 import { lessonSheetStatus, redoLessonSheets, sheetsOn } from "./learn-sheets";
 
 type Row = Record<string, unknown>;
 const MAX_QUESTIONS = 50;
-const PASS = 70; // percent: counts the topic as done and reaches "Familiar"
+const PASS = 70; // percent: reaches "Familiar"
+export const DONE = 80; // percent: marks the topic as done (students cannot mark a topic with a quiz themselves)
 
 export function masteryFor(best: number, perfectCount: number): string {
   if (perfectCount >= 2) return "mastered";
@@ -50,6 +52,21 @@ async function lockedLessons(db: D1Database, userId: number, courseId: number): 
   });
   return locked;
 }
+const FRQ_DAILY = 10; // AI markings per student per day on lesson pages (AI_DAILY_LIMIT changes it)
+// The lesson's free-response questions, with the student's latest answer. The marking points and solution stay hidden until an answer is marked.
+async function lessonFrqs(db: D1Database, userId: number, lessonId: number) {
+  const { results } = await db.prepare(`SELECT q.id,q.stem,q.calculator,q.max_points AS maxPoints,q.estimated_minutes AS minutes,q.tags AS kind,q.rubric,q.explanation,
+      a.answer_text AS answer,a.points,a.ai_graded AS graded,a.ai_feedback AS feedback
+    FROM bank_questions q JOIN bank_skills s ON s.id=q.skill_id
+    LEFT JOIN bank_answers a ON a.id=(SELECT MAX(x.id) FROM bank_answers x WHERE x.question_id=q.id AND x.user_id=?1 AND x.context='lesson')
+    WHERE s.lesson_id=?2 AND q.type='frq' AND q.status='live' ORDER BY q.position,q.id`).bind(userId, lessonId).all<Row>();
+  return results.map((r) => {
+    const base = { id: r.id, stem: r.stem, calculator: r.calculator === 1, maxPoints: r.maxPoints, minutes: r.minutes, kind: r.kind };
+    if (r.answer === null || r.answer === undefined) return { ...base, last: null };
+    let ai: unknown = null; try { ai = r.graded ? JSON.parse(String(r.feedback)) : null; } catch { /* old or damaged feedback */ }
+    return { ...base, last: { answer: r.answer, points: r.points, ai, rubric: JSON.parse(String(r.rubric || "[]")), solution: r.explanation } };
+  });
+}
 function parseChoices(raw: unknown): string[] {
   try { const v = JSON.parse(String(raw || "[]")); return Array.isArray(v) ? v.map(String) : []; } catch { return []; }
 }
@@ -76,6 +93,7 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
     const course = await courseFor(db, user, Number(m[1]));
     if (!course) return fail("Course not found.", 404);
     const { results } = await db.prepare(`SELECT l.id,l.position,l.title,l.unit_title AS unitTitle,l.estimated_minutes AS estimatedMinutes,l.published,
+        l.content<>'' AS hasContent,l.file_key AS fileKey,l.video_url AS videoUrl,
         (SELECT COUNT(*) FROM lesson_questions q WHERE q.lesson_id=l.id) AS questionCount,
         CASE WHEN lp.user_id IS NULL THEN 0 ELSE 1 END AS completed,
         COALESCE(r.mastery,'') AS mastery, COALESCE(r.best_score,0) AS bestScore
@@ -100,12 +118,13 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
     ]);
     if (SHEETS && !admin && user.id && (await lockedLessons(db, user.id, lesson.courseId as number)).has(Number(lesson.id))) return fail("This lesson opens when you finish the one before it (class notes and practice sheets, 80% right the first time). Your teacher can also open it.", 403, "locked");
     const st = SHEETS && user.id ? await lessonSheetStatus(db, user.id, Number(lesson.id)).catch(() => null) : null;
+    const frqs = await lessonFrqs(db, user.id, Number(lesson.id));
     const ids = sibs.results.map((r) => r.id), at = ids.indexOf(lesson.id as number);
     return json({
       sheets: st?.sheets || [], sheetScore: st?.learn || null,
       lesson: { ...lesson, completed: done ? 1 : 0 },
       questions: qs.results.map((q) => ({ id: q.id, stem: q.stem, choices: parseChoices(q.choices) })),
-      result: result || null,
+      result: result || null, frqs,
       prevId: at > 0 ? ids[at - 1] : null, nextId: at >= 0 && at < ids.length - 1 ? ids[at + 1] : null,
       role: user.role,
     });
@@ -128,6 +147,30 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
     return json({ correct: choice === q.correctIndex, correctIndex: q.correctIndex, explanation: q.explanation });
   }
 
+  // ---- Free response: mark one written answer with AI, then show the marking points and solution ----
+  if (method === "POST" && (m = p.match(/^\/api\/learn\/frq\/(\d+)\/mark$/))) {
+    const q = await db.prepare(`SELECT q.id,q.stem,q.rubric,q.max_points,q.explanation,s.lesson_id AS lessonId FROM bank_questions q JOIN bank_skills s ON s.id=q.skill_id
+      WHERE q.id=? AND q.type='frq' AND q.status='live' AND s.lesson_id IS NOT NULL`).bind(Number(m[1])).first<Row>();
+    const lesson = q ? await lessonFor(db, user, Number(q.lessonId)) : null;
+    if (!q || !lesson) return fail("Question not found.", 404);
+    if (SHEETS && !admin && (await lockedLessons(db, user.id, lesson.courseId as number)).has(Number(lesson.id))) return fail("This lesson is still locked.", 403, "locked");
+    const answer = text((await readJson(request)).answer, 6000);
+    if (answer.replace(/Part [A-D]:/g, "").trim().length < 2) return fail("Write your answer first.");
+    const limit = Number(env.AI_DAILY_LIMIT) > 0 ? Number(env.AI_DAILY_LIMIT) : FRQ_DAILY;
+    const used = admin ? 0 : (await db.prepare("SELECT COUNT(*) AS n FROM bank_answers WHERE user_id=? AND ai_graded=1 AND created_at>datetime('now','-1 day')").bind(user.id).first<number>("n")) ?? 0;
+    let ai = null, message = "";
+    if (!canMark(env)) message = "AI marking is not switched on. Compare your work with the marking points below.";
+    else if (used >= limit) message = `You have used today's ${limit} AI markings. Compare your work with the marking points below, or try again tomorrow.`;
+    else {
+      ai = await aiGrade(env, { stem: String(q.stem), rubric: String(q.rubric), max_points: Number(q.max_points), explanation: String(q.explanation) }, answer);
+      if (!ai) message = "AI marking is busy right now. Your answer is saved. Compare it with the marking points below, or try again in a few minutes.";
+    }
+    const points = ai ? ai.points : 0;
+    if (!admin) await db.prepare("INSERT INTO bank_answers (user_id,question_id,context,answer_text,is_correct,points,max_points,ai_feedback,ai_graded) VALUES (?,?,'lesson',?,?,?,?,?,?)")
+      .bind(user.id, q.id, answer, ai && points === q.max_points ? 1 : 0, points, q.max_points, ai ? JSON.stringify(ai) : "", ai ? 1 : 0).run();
+    return json({ answer, points, ai, message, rubric: JSON.parse(String(q.rubric || "[]")), solution: q.explanation, saved: !admin });
+  }
+
   // ---- Finish the quiz: score it on the server and update mastery ----
   if (method === "POST" && (m = p.match(/^\/api\/learn\/lessons\/(\d+)\/quiz$/))) {
     const lesson = await lessonFor(db, user, Number(m[1]));
@@ -146,7 +189,7 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
       await db.prepare(`INSERT INTO lesson_quiz_results (user_id,lesson_id,attempts,best_score,last_score,perfect_count,mastery) VALUES (?1,?2,1,?3,?4,?5,?6)
         ON CONFLICT(user_id,lesson_id) DO UPDATE SET attempts=attempts+1,best_score=?3,last_score=?4,perfect_count=?5,mastery=?6,updated_at=datetime('now')`)
         .bind(user.id, lesson.id, best, score, perfect, mastery).run();
-      if (score >= PASS) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id,lesson_id) VALUES (?,?)").bind(user.id, lesson.id).run();
+      if (100 * right >= DONE * results.length) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id,lesson_id) VALUES (?,?)").bind(user.id, lesson.id).run();
     }
     return json({ right, total: results.length, score, bestScore: best, mastery, previousMastery: before?.mastery || "", attempts: (before?.attempts ?? 0) + 1, saved: !admin });
   }

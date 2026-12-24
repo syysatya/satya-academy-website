@@ -1,0 +1,2976 @@
+{
+ "course": "AP Precalculus",
+ "name": "Unit 2: Exponential and Logarithmic Functions",
+ "topics": [
+  {
+   "lesson": "2.1 Change in Arithmetic and Geometric Sequences",
+   "focus": "## AP exam focus: start from any term\nYou do not need the first term. From a known term $k$:\n$$a_n = a_k + d(n - k) \\qquad g_n = g_k \\cdot r^{\\,n-k}$$\n\n:::example Two terms of a geometric sequence\n$g_2 = 20$ and $g_5 = 160$. Find $g_n$.\n:::solution\n$r^3 = \\dfrac{160}{20} = 8$, so $r = 2$ and $g_n = 20 \\cdot 2^{\\,n-2}$.\n:::\n:::\n\n:::warning\nA sequence is a function whose domain is whole numbers, so its graph is a set of **separate points**, not a joined curve.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "An arithmetic sequence has $a_0 = 4$ and common difference $3$. What is $a_{10}$?",
+     "choices": [
+      "$31$",
+      "$37$",
+      "$43$",
+      "$34$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$a_n = 4 + 3n$, so $a_{10} = 34$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A geometric sequence has $g_2 = 12$ and $g_5 = 96$. Which gives $g_n$?",
+     "choices": [
+      "$12 + 28(n - 2)$",
+      "$12 \\cdot 8^{\\,n-2}$",
+      "$12 \\cdot 2^{\\,n-2}$",
+      "$12 \\cdot 2^{\\,n}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$r^3 = \\dfrac{96}{12} = 8$, so $r = 2$. Start from the known term $g_2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "An arithmetic sequence has $a_3 = 10$ and $a_8 = -5$. Which gives $a_n$?",
+     "choices": [
+      "$-5 + 3(n - 8)$",
+      "$10 - 3(n - 3)$",
+      "$10 - 3n$",
+      "$10 - 15(n - 3)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$d = \\dfrac{-5 - 10}{8 - 3} = -3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The table shows terms of a sequence.\n\n| $n$ | $0$ | $1$ | $2$ | $3$ |\n|---|---|---|---|---|\n| $g_n$ | $81$ | $54$ | $36$ | $24$ |\n\nWhat is $g_4$?",
+     "choices": [
+      "$16$",
+      "$6$",
+      "$12$",
+      "$18$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Each ratio is $\\dfrac{2}{3}$, so $g_4 = 24 \\cdot \\dfrac{2}{3} = 16$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "An arithmetic sequence and a geometric sequence both have first term $2$ and second term $6$. How much greater is the fifth term of the geometric sequence than the fifth term of the arithmetic sequence?",
+     "choices": [
+      "$36$",
+      "$468$",
+      "$162$",
+      "$144$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Arithmetic: $2 + 4(4) = 18$. Geometric: $2 \\cdot 3^4 = 162$. The difference is $144$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The numbers $4,\\ x,\\ 25$ are consecutive terms of a geometric sequence with positive terms. The numbers $4,\\ y,\\ 25$ are consecutive terms of an arithmetic sequence. What is $y - x$?",
+     "choices": [
+      "$0$",
+      "$-4.5$",
+      "$4.5$",
+      "$10$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$x^2 = 100$, so $x = 10$. $y = \\dfrac{4 + 25}{2} = 14.5$. The difference is $4.5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which describes the graph of the sequence $a_n = 2n + 1$ for $n = 0, 1, 2, \\dots$?",
+     "choices": [
+      "Separate points that lie on a line with slope $1$",
+      "Separate points that lie on a line with slope $2$",
+      "A solid line with slope $2$",
+      "A solid curve that is concave up"
+     ],
+     "correctIndex": 1,
+     "explanation": "Inputs are whole numbers only, so the graph is discrete points on the line $y = 2x + 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A geometric sequence is $g_n = 250(1.08)^n$. What is the least whole number $n$ for which $g_n > 1000$?",
+     "choices": [
+      "$19$",
+      "$18$",
+      "$4$",
+      "$38$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$1.08^n > 4$ gives $n > \\dfrac{\\ln 4}{\\ln 1.08} \\approx 18.013$, so $n = 19$. At $n = 18$ the term is still just under $1000$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Plan A pays $1500 + 120n$ dollars in month $n$. Plan B pays $1000(1.09)^n$ dollars in month $n$. In which month does Plan B first pay more than Plan A?",
+     "choices": [
+      "$n = 12$",
+      "$n = 25$",
+      "$n = 5$",
+      "$n = 13$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Compare tables. At $n = 12$: A pays $2940$ and B about $2812.66$. At $n = 13$: A pays $3060$ and B about $3065.80$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For a geometric sequence, $\\dfrac{g_7}{g_4} = \\dfrac{27}{8}$. What is $\\dfrac{g_6}{g_4}$?",
+     "choices": [
+      "$\\dfrac{27}{16}$",
+      "$\\dfrac{3}{2}$",
+      "$\\dfrac{9}{4}$",
+      "$\\dfrac{9}{8}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$r^3 = \\dfrac{27}{8}$, so $r = \\dfrac{3}{2}$ and $\\dfrac{g_6}{g_4} = r^2 = \\dfrac{9}{4}$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Function Concepts",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "An arithmetic sequence $a_n$ has $a_2 = 13$ and $a_6 = 29$. A geometric sequence $g_n$ has $g_1 = 6$ and $g_4 = 48$.\n\n**Part A**\n\n(i) Find the common difference and write an expression for $a_n$.\n\n(ii) Find the common ratio and write an expression for $g_n$.\n\n**Part B**\n\n(i) Find $a_0$ and $g_0$.\n\n(ii) Which sequence has the greater value at $n = 5$? Show the values.\n\n**Part C**\n\n(i) Describe how each sequence changes from one term to the next.\n\n(ii) Explain why $g_n > a_n$ for all large enough $n$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): d = 4 and a_n = 13 + 4(n - 2) or 5 + 4n"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): r = 2 and g_n = 6 * 2^(n - 1) or 3 * 2^n"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): a_0 = 5 and g_0 = 3"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): g_5 = 96 is greater than a_5 = 25"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): the arithmetic sequence adds 4 each time and the geometric sequence is multiplied by 2 each time"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): the geometric terms grow by larger and larger amounts (doubling) while the arithmetic terms always grow by 4"
+      }
+     ],
+     "solution": "**A** (i) $d = \\dfrac{29 - 13}{4} = 4$, so $a_n = 13 + 4(n - 2) = 5 + 4n$. (ii) $r^3 = 8$, so $r = 2$ and $g_n = 6 \\cdot 2^{\\,n-1} = 3 \\cdot 2^n$.\n\n**B** (i) $a_0 = 5$, $g_0 = 3$. (ii) $a_5 = 25$ and $g_5 = 96$, so the geometric sequence is greater.\n\n**C** (i) $a_n$ increases by $4$ each time; $g_n$ is multiplied by $2$ each time. (ii) Each increase in $g_n$ is twice the one before, while each increase in $a_n$ stays $4$. The geometric sequence must eventually pass the arithmetic one and stay ahead."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "An arithmetic sequence has $a_2 = 11$ and $a_7 = 31$. What is $a_{20}$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "A geometric sequence has $g_1 = 6$ and $g_4 = 162$. What is $g_6$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which sequence is geometric?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the next term of the sequence $80, 60, 45, \\dots$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which statement correctly contrasts arithmetic and geometric sequences?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.2 Change in Linear and Exponential Functions",
+   "focus": "## AP exam focus: add or multiply?\nOver **equal-length** input intervals:\n\n| Function | Outputs change by |\n|---|---|\n| linear $f(x) = b + mx$ | a constant **difference** |\n| exponential $f(x) = ab^x$ | a constant **ratio** |\n\n:::example From two points\nAn exponential function passes through $(2, 12)$ and $(5, 96)$. Find $f(x)$.\n:::solution\n$b^3 = 8$, so $b = 2$. Using the point $(2, 12)$: $f(x) = 12 \\cdot 2^{x-2} = 3 \\cdot 2^x$.\n:::\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which type of function fits the data?\n\n| $x$ | $0$ | $3$ | $6$ | $9$ |\n|---|---|---|---|---|\n| $f(x)$ | $5$ | $11$ | $17$ | $23$ |",
+     "choices": [
+      "Linear, because equal steps in $x$ add $6$ each time",
+      "Exponential, because equal steps in $x$ add $6$ each time",
+      "Exponential, because the outputs increase",
+      "Linear, because equal steps in $x$ multiply by the same number"
+     ],
+     "correctIndex": 0,
+     "explanation": "The differences are all $6$, so the function is linear."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The function $f(x) = ab^x$ passes through $(1, 6)$ and $(3, 54)$, with $b > 0$. What is $a$?",
+     "choices": [
+      "$18$",
+      "$6$",
+      "$3$",
+      "$2$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$b^2 = 9$, so $b = 3$. Then $3a = 6$ gives $a = 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A linear function $L$ and an exponential function $E$ both pass through $(0, 8)$ and $(2, 2)$. What is $L(4) - E(4)$?",
+     "choices": [
+      "$-4$",
+      "$0$",
+      "$-4.5$",
+      "$4.5$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$L(4) = 8 - 3(4) = -4$. $E(4) = 2 \\cdot \\dfrac{2}{8} = 0.5$. The difference is $-4.5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $f(x) = ab^x$, the output is multiplied by $16$ when $x$ increases by $4$. By what is it multiplied when $x$ increases by $1$? Assume $b > 0$.",
+     "choices": [
+      "$\\dfrac{1}{4}$",
+      "$2$",
+      "$12$",
+      "$4$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$b^4 = 16$, so $b = 2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Selected values of an exponential function are shown.\n\n| $x$ | $-1$ | $0$ | $1$ | $2$ |\n|---|---|---|---|---|\n| $f(x)$ | $k$ | $12$ | $m$ | $3$ |\n\nIf $f$ is decreasing, what is $k + m$?",
+     "choices": [
+      "$30$",
+      "$18$",
+      "$21$",
+      "$24$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$b^2 = \\dfrac{3}{12} = \\dfrac{1}{4}$, so $b = \\dfrac{1}{2}$. Then $k = 24$, $m = 6$ and $k + m = 30$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The function $f$ satisfies $f(x + 2) = 9f(x)$ for all real $x$, and $f(0) = 4$. Which could be $f(x)$?",
+     "choices": [
+      "$4 + 9x$",
+      "$4 \\cdot 4.5^x$",
+      "$4 \\cdot 9^x$",
+      "$4 \\cdot 3^x$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$b^2 = 9$ gives $b = 3$, and $f(0) = a = 4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A tank holds $200$ liters. Model A removes $20$ liters each hour. Model B removes $20\\%$ of the remaining water each hour. Which is true after $2$ hours?",
+     "choices": [
+      "Model A leaves $160$ L and Model B leaves $120$ L.",
+      "Both models leave $160$ L.",
+      "Model A leaves $160$ L and Model B leaves $128$ L.",
+      "Model A leaves $128$ L and Model B leaves $160$ L."
+     ],
+     "correctIndex": 2,
+     "explanation": "A: $200 - 40 = 160$. B: $200(0.8)^2 = 128$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The exponential function $f(x) = ab^x$ passes through $(2, 7.5)$ and $(7, 31)$. What is $f(10)$?",
+     "choices": [
+      "$41.110$",
+      "$72.634$",
+      "$128.133$",
+      "$45.100$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$b = \\left(\\dfrac{31}{7.5}\\right)^{1/5} \\approx 1.328$ and $f(10) = 31b^3 \\approx 72.634$. Keep all the digits of $b$ in the calculator."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Let $f(x) = 50 + 12x$ and $g(x) = 20(1.15)^x$. For $x > 0$, at about what value of $x$ do the graphs meet?",
+     "choices": [
+      "$x \\approx 18.755$",
+      "$x \\approx 2.500$",
+      "$x \\approx 275.063$",
+      "$x \\approx 6.556$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Use intersect on the graph with $x > 0$. The value $275.063$ is the output at that point, not the input."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which statement about $f(x) = 6 \\cdot 2^x$ and $h(x) = 6 + 2x$ is true for every real number $c$?",
+     "choices": [
+      "$\\dfrac{f(c + 3)}{f(c)} = 6$ and $h(c + 3) - h(c) = 8$",
+      "$f(c + 3) - f(c) = 8$ and $\\dfrac{h(c + 3)}{h(c)} = 6$",
+      "$\\dfrac{f(c + 3)}{f(c)} = 48$ and $h(c + 3) - h(c) = 12$",
+      "$\\dfrac{f(c + 3)}{f(c)} = 8$ and $h(c + 3) - h(c) = 6$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Exponential: ratio $2^3 = 8$. Linear: difference $2 \\times 3 = 6$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Function Concepts",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "Values of two functions are shown.\n\n| $x$ | $0$ | $2$ | $4$ | $6$ |\n|---|---|---|---|---|\n| $f(x)$ | $4$ | $12$ | $36$ | $108$ |\n| $h(x)$ | $4$ | $12$ | $20$ | $28$ |\n\n**Part A**\n\n(i) Decide whether $f$ is linear or exponential. Give a reason based on the table.\n\n(ii) Decide whether $h$ is linear or exponential. Give a reason based on the table.\n\n**Part B**\n\n(i) Write an expression for $f(x)$.\n\n(ii) Write an expression for $h(x)$.\n\n**Part C**\n\n(i) Find the value of $f(3)$.\n\n(ii) A student says \"both functions triple when $x$ goes from $0$ to $2$, so both are exponential.\" Explain the error.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): exponential, because equal steps in x multiply the output by 3 each time"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): linear, because equal steps in x add 8 each time"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): f(x) = 4 * 3^(x/2) or 4 * (sqrt 3)^x"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): h(x) = 4 + 4x"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): 12 sqrt(3), about 20.785"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): the ratio must be the same over every equal-length interval; for h the next ratios are 20/12 and 28/20, not 3"
+      }
+     ],
+     "solution": "**A** (i) Exponential: each step of $2$ in $x$ multiplies the output by $3$. (ii) Linear: each step of $2$ in $x$ adds $8$.\n\n**B** (i) $b^2 = 3$, so $f(x) = 4(\\sqrt{3})^x = 4 \\cdot 3^{x/2}$. (ii) $h(x) = 4 + 4x$.\n\n**C** (i) $f(3) = 4 \\cdot 3^{3/2} = 12\\sqrt{3}$. (ii) One interval is not enough. For $h$ the next ratios are $\\dfrac{20}{12}$ and $\\dfrac{28}{20}$, which are not $3$. The differences are constant, so $h$ is linear."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "Which function fits the data in the table?\n\n| $x$ | 0 | 2 | 4 | 6 |\n|---|---|---|---|---|\n| $y$ | 3 | 12 | 48 | 192 |",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "An exponential function $g$ has $g(1) = 5$ and $g(3) = 45$. What is $g(5)$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which property is true for every exponential function $f(x) = ab^x$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "An exponential function $f(x) = ab^x$ has $f(0) = 4$ and $f(2) = 36$. What is $f(-1)$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Let $f(x) = 100 + 50x$ and $g(x) = 2^x$. Which statement is true?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.3 Exponential Functions",
+   "focus": "## AP exam focus: describing an exponential graph\nFor $f(x) = ab^x$ with $a \\ne 0$, $b > 0$, $b \\ne 1$: the graph never changes direction or concavity. It has **no extrema** (unless the domain is a closed interval) and **no points of inflection**.\n\n| | $b > 1$ | $0 < b < 1$ |\n|---|---|---|\n| $a > 0$ | increasing, concave up | decreasing, concave up |\n| $a < 0$ | decreasing, concave down | increasing, concave down |\n\n:::example End behavior with a shift\nFor $g(x) = 5 - 2(0.3)^x$, find both end limits.\n:::solution\n$0.3^x \\to 0$ as $x \\to \\infty$, so $\\lim\\limits_{x \\to \\infty} g(x) = 5$. As $x \\to -\\infty$, $0.3^x \\to \\infty$, so $\\lim\\limits_{x \\to -\\infty} g(x) = -\\infty$.\n:::\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What is the $y$-intercept of $f(x) = 7(0.5)^x$?",
+     "choices": [
+      "$(0, 3.5)$",
+      "$(0, 7)$",
+      "$(0, 0.5)$",
+      "$(0, 0)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f(0) = 7 \\cdot 1 = 7$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f(x) = ab^x$ is shown.\n\n![Graph of f](/course-img/ap-precalc/u2-exp.svg)\n\nWhat are $a$ and $b$?",
+     "choices": [
+      "$a = 3,\\ b = 2$",
+      "$a = 3,\\ b = 6$",
+      "$a = 2,\\ b = 3$",
+      "$a = 6,\\ b = 2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f(0) = 3 = a$ and $f(1) = 6$, so $b = \\dfrac{6}{3} = 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which describes $g(x) = -4(0.6)^x$?",
+     "choices": [
+      "Increasing and concave up",
+      "Decreasing and concave down",
+      "Decreasing and concave up",
+      "Increasing and concave down"
+     ],
+     "correctIndex": 3,
+     "explanation": "$4(0.6)^x$ is decreasing and concave up. The negative sign reflects it over the $x$-axis."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is $\\displaystyle\\lim_{x \\to \\infty}\\left(8 - 5(0.9)^x\\right)$?",
+     "choices": [
+      "$-\\infty$",
+      "$\\infty$",
+      "$8$",
+      "$3$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$(0.9)^x \\to 0$, so the expression approaches $8$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The function $g(x) = f(x) + k$ is an additive transformation of an exponential function $f$. Values of $g$ are $g(0) = 7$, $g(1) = 11$, $g(2) = 23$. What is $k$?",
+     "choices": [
+      "$7$",
+      "$5$",
+      "$2$",
+      "$3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The differences $4$ and $12$ have ratio $3$, so $b = 3$. Then $a(3 - 1) = 4$ gives $a = 2$, and $k = 7 - 2 = 5$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which statement is true for $f(x) = ab^x$ with $a < 0$ and $b > 1$?",
+     "choices": [
+      "$\\displaystyle\\lim_{x \\to -\\infty} f(x) = 0$ and $\\displaystyle\\lim_{x \\to \\infty} f(x) = -\\infty$",
+      "$\\displaystyle\\lim_{x \\to -\\infty} f(x) = 0$ and $\\displaystyle\\lim_{x \\to \\infty} f(x) = \\infty$",
+      "$\\displaystyle\\lim_{x \\to -\\infty} f(x) = \\infty$ and $\\displaystyle\\lim_{x \\to \\infty} f(x) = -\\infty$",
+      "$\\displaystyle\\lim_{x \\to -\\infty} f(x) = -\\infty$ and $\\displaystyle\\lim_{x \\to \\infty} f(x) = 0$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$b^x \\to 0$ on the left and grows without bound on the right. The negative $a$ makes the right side go to $-\\infty$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "How many points of inflection does the graph of $f(x) = 3(1.7)^x - 10$ have?",
+     "choices": [
+      "Infinitely many",
+      "$2$",
+      "$1$",
+      "$0$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The graph is concave up everywhere, so its concavity never changes."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Let $f(x) = 12(0.85)^x$. For what value of $x$ is $f(x) = 5$?",
+     "choices": [
+      "$2.564$",
+      "$8.250$",
+      "$5.387$",
+      "$0.417$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Graph $f$ with $y = 5$ and use intersect: $x \\approx 5.387$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Let $h(x) = 2^x - 5x$. What is the minimum value of $h$?",
+     "choices": [
+      "$2.851$",
+      "$-7.040$",
+      "$0.235$",
+      "$-7.000$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The graph has its lowest point at about $(2.851, -7.040)$. The minimum **value** is the output."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The function $f(x) = 4 \\cdot 3^x$ is restricted to $-1 \\le x \\le 2$. What is its range?",
+     "choices": [
+      "$\\left[\\dfrac{4}{3}, 36\\right]$",
+      "$[4, 36]$",
+      "$[-12, 24]$",
+      "$(0, \\infty)$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f$ is increasing, so the endpoints give the extremes: $f(-1) = \\dfrac{4}{3}$ and $f(2) = 36$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Function Concepts",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = 2 \\cdot 3^x$ and $g(x) = 10 - f(x)$.\n\n**Part A**\n\n(i) Is $f$ increasing or decreasing? Is its graph concave up or concave down?\n\n(ii) Find $\\displaystyle\\lim_{x \\to -\\infty} f(x)$ and $\\displaystyle\\lim_{x \\to \\infty} f(x)$.\n\n**Part B**\n\n(i) Write the equation of the horizontal asymptote of the graph of $g$.\n\n(ii) Describe $g$: is it increasing or decreasing, and concave up or concave down?\n\n**Part C** Selected values of another function are $h(0) = 9$, $h(1) = 12$, $h(2) = 18$ and $h(3) = 30$.\n\n(i) Show that $h$ is not of the form $ab^x$.\n\n(ii) $h(x)$ can be written as $f_1(x) + k$, where $f_1$ is exponential. Find $k$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): increasing and concave up"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): 0 and infinity"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): y = 10"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): decreasing and concave down"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): the ratios 12/9, 18/12 and 30/18 are not equal"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): k = 6 (h(x) = 3 * 2^x + 6)"
+      }
+     ],
+     "solution": "**A** (i) Increasing and concave up. (ii) $0$ and $\\infty$.\n\n**B** (i) $y = 10$. (ii) $g$ is a reflection of $f$ over the $x$-axis, moved up $10$. It is decreasing and concave down.\n\n**C** (i) $\\dfrac{12}{9} = \\dfrac{4}{3}$ but $\\dfrac{18}{12} = \\dfrac{3}{2}$, so the ratios are not constant. (ii) The differences $3, 6, 12$ double, so $b = 2$. $a(2 - 1) = 3$ gives $a = 3$, and $k = 9 - 3 = 6$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "Which statement describes $f(x) = 5(0.4)^x$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the range of $g(x) = -2 \\cdot 3^x + 6$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is $\\displaystyle\\lim_{x \\to -\\infty} 3 \\cdot 2^x$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which statement is true for $f(x) = 7(1.2)^x$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "The graph of $f(x) = ab^x$ passes through $(0, 5)$ and $(1, 2)$. Which is true?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.4 Exponential Function Manipulation",
+   "focus": "## AP exam focus: every rule is a transformation\n- $b^{x+k} = b^k \\cdot b^x$: a horizontal shift is the same as a **vertical dilation**.\n- $b^{cx} = (b^c)^x$: a horizontal dilation is the same as a **change of base**.\n- $b^{-x} = \\left(\\dfrac{1}{b}\\right)^x$: a reflection over the $y$-axis turns growth into decay.\n- $b^{1/k} = \\sqrt[k]{b}$\n\n:::example Writing in the form $ab^x$\nWrite $5 \\cdot 2^{3x-1}$ in the form $ab^x$.\n:::solution\n$5 \\cdot 2^{-1} \\cdot (2^3)^x = \\dfrac{5}{2} \\cdot 8^x$.\n:::\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which is equivalent to $5^{2x}$?",
+     "choices": [
+      "$25 \\cdot 5^x$",
+      "$10^x$",
+      "$25^x$",
+      "$2 \\cdot 5^x$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$5^{2x} = (5^2)^x = 25^x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Written in the form $ab^x$, what is $4 \\cdot 3^{2x+1}$?",
+     "choices": [
+      "$4 \\cdot 27^x$",
+      "$12 \\cdot 9^x$",
+      "$12 \\cdot 6^x$",
+      "$36 \\cdot 3^x$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$4 \\cdot 3 \\cdot (3^2)^x = 12 \\cdot 9^x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $g(x) = 2^{x+4}$ is a horizontal translation of the graph of $f(x) = 2^x$. It is also a vertical dilation of the graph of $f$ by what factor?",
+     "choices": [
+      "$16$",
+      "$4$",
+      "$8$",
+      "$\\dfrac{1}{16}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$2^{x+4} = 2^4 \\cdot 2^x = 16f(x)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which is equivalent to $\\left(\\dfrac{1}{8}\\right)^{x/3}$?",
+     "choices": [
+      "$8^{-x}$",
+      "$2^{-3x}$",
+      "$2^{x}$",
+      "$2^{-x}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{1}{8} = 2^{-3}$, so the expression is $2^{-3 \\cdot x/3} = 2^{-x}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "If $27^{x} = 9^{x+2}$, what is $x$?",
+     "choices": [
+      "$2$",
+      "$\\dfrac{4}{5}$",
+      "$4$",
+      "$-4$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$3^{3x} = 3^{2x+4}$, so $x = 4$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The function $f(x) = 6 \\cdot 4^{x/2} \\cdot 2^{x-1}$ can be written as $ab^x$. What are $a$ and $b$?",
+     "choices": [
+      "$a = 12,\\ b = 2$",
+      "$a = 3,\\ b = 4$",
+      "$a = 6,\\ b = 4$",
+      "$a = 3,\\ b = 8$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$4^{x/2} = 2^x$. So $f(x) = 6 \\cdot 2^x \\cdot 2^x \\cdot \\dfrac{1}{2} = 3 \\cdot 4^x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the exact value of $16^{-3/4}$?",
+     "choices": [
+      "$\\dfrac{1}{8}$",
+      "$-12$",
+      "$-8$",
+      "$\\dfrac{1}{64}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$16^{1/4} = 2$, so $16^{-3/4} = 2^{-3} = \\dfrac{1}{8}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The function $f(x) = 40 \\cdot 2^{x/5.3}$ is written as $40b^x$. What is $b$?",
+     "choices": [
+      "$0.377$",
+      "$10.600$",
+      "$1.189$",
+      "$1.140$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$b = 2^{1/5.3} \\approx 1.140$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The function $f(x) = 100e^{-0.12x}$ decreases by what percent each time $x$ increases by $1$?",
+     "choices": [
+      "About $12.000\\%$",
+      "About $88.692\\%$",
+      "About $11.308\\%$",
+      "About $1.128\\%$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$e^{-0.12} \\approx 0.88692$, so each step keeps $88.692\\%$ and loses $11.308\\%$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which functions have the same graph as $y = 9^{-x}$?\n\nI. $y = \\left(\\dfrac{1}{3}\\right)^{2x}$\n\nII. $y = \\dfrac{1}{9^x}$\n\nIII. $y = -9^x$",
+     "choices": [
+      "II and III only",
+      "I and II only",
+      "I only",
+      "I, II and III"
+     ],
+     "correctIndex": 1,
+     "explanation": "I: $(3^{-1})^{2x} = 9^{-x}$. II is the definition of a negative exponent. III is a reflection over the $x$-axis, which is different."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Symbolic Manipulations",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "**Part A** Let $f(x) = 3 \\cdot 2^{2x+3}$.\n\n(i) Write $f(x)$ in the form $ab^x$.\n\n(ii) The graph of $f$ is a vertical dilation of the graph of $y = 4^x$. State the factor.\n\n**Part B**\n\n(i) Solve $8^{x-1} = 4^{x+2}$.\n\n(ii) Rewrite $\\dfrac{(5^x)^3}{5^{x-2}}$ as a single power of $5$.\n\n**Part C** Let $g(x) = 6\\left(\\dfrac{1}{2}\\right)^x$.\n\n(i) Write $g(x)$ with a base greater than $1$.\n\n(ii) Explain what this new form shows about the graphs of $g$ and $y = 6 \\cdot 2^x$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): 24 * 4^x"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): 24"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): x = 7"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): 5^(2x + 2)"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): 6 * 2^(-x)"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): the graphs are reflections of each other over the y-axis"
+      }
+     ],
+     "solution": "**A** (i) $3 \\cdot 2^3 \\cdot (2^2)^x = 24 \\cdot 4^x$. (ii) $24$.\n\n**B** (i) $2^{3x-3} = 2^{2x+4}$, so $x = 7$. (ii) $5^{3x - (x - 2)} = 5^{2x+2}$.\n\n**C** (i) $g(x) = 6 \\cdot 2^{-x}$. (ii) $x$ has been replaced with $-x$, so the graph of $g$ is the reflection of $y = 6 \\cdot 2^x$ over the $y$-axis."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "Which expression is equivalent to $2^{x+3}$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which expression is equivalent to $9^{x/2}$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which is equivalent to $4e^{0.5x}$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which expression is equivalent to $\\left(\\dfrac{1}{3}\\right)^{-x}$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "The function $f(x) = 5 \\cdot 2^{x-4}$ can be written as $f(x) = a \\cdot 2^x$. What is $a$?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.5 Exponential Function Context and Data Modeling",
+   "focus": "## AP exam focus: changing the time unit\nIf a quantity is multiplied by $b$ every $k$ units of time, then\n$$f(t) = a \\cdot b^{\\,t/k}$$\n\n:::example Per day or per week\nA culture grows $4\\%$ per day. By what percent does it grow per week?\n:::solution\n$1.04^7 \\approx 1.316$, so it grows by about $31.6\\%$ per week, not $28\\%$.\n:::\n:::\n\n:::tip Calculator skill\nEnter the data in lists and use **exponential regression** for $y = ab^x$. Store the equation, so that later parts use the unrounded values.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "A car worth $24{,}000$ dollars loses $15\\%$ of its value each year. Which gives its value after $t$ years?",
+     "choices": [
+      "$24000(0.15)^t$",
+      "$24000(1.15)^t$",
+      "$24000 - 0.15t$",
+      "$24000(0.85)^t$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Losing $15\\%$ leaves $85\\%$, so the growth factor is $0.85$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A population doubles every $6$ hours. It starts at $50$. Which gives the population after $t$ hours?",
+     "choices": [
+      "$50 \\cdot 6^{t/2}$",
+      "$50 \\cdot 2^t$",
+      "$50 \\cdot 2^{t/6}$",
+      "$50 \\cdot 2^{6t}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "There are $\\dfrac{t}{6}$ doublings in $t$ hours."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The model $V(t) = 80(1.5)^{t/3}$ gives a quantity after $t$ days. Which is the best interpretation of $1.5$?",
+     "choices": [
+      "The quantity increases by $150\\%$ every $3$ days.",
+      "The quantity is multiplied by $1.5$ every $3$ days.",
+      "The quantity increases by $1.5$ every $3$ days.",
+      "The quantity is multiplied by $1.5$ every day."
+     ],
+     "correctIndex": 1,
+     "explanation": "When $t$ increases by $3$, the exponent increases by $1$. This is a $50\\%$ increase."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A substance has a half-life of $8$ days. What fraction of it remains after $12$ days?",
+     "choices": [
+      "$\\dfrac{\\sqrt{2}}{4}$",
+      "$\\dfrac{3}{8}$",
+      "$\\dfrac{\\sqrt{2}}{2}$",
+      "$\\dfrac{1}{4}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\left(\\dfrac{1}{2}\\right)^{12/8} = 2^{-3/2} = \\dfrac{1}{2\\sqrt{2}} = \\dfrac{\\sqrt{2}}{4}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$P(t) = 300(1.21)^t$ gives a population after $t$ years. Which form shows the growth factor for each **half-year**?",
+     "choices": [
+      "$300(1.1)^{t/2}$",
+      "$300(1.105)^{2t}$",
+      "$300(1.4641)^{t/2}$",
+      "$300(1.1)^{2t}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$1.21^t = (1.21^{1/2})^{2t} = 1.1^{2t}$. In $t$ years there are $2t$ half-years. $300(1.4641)^{t/2}$ is also equivalent, but it shows the factor for two years."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Coffee cools in a $20°$C room. Its temperature is $T(t) = 20 + 65(0.94)^t$ after $t$ minutes. What does $65$ represent?",
+     "choices": [
+      "The temperature the coffee approaches",
+      "The number of degrees lost each minute",
+      "How many degrees hotter than the room the coffee was at $t = 0$",
+      "The temperature of the coffee at $t = 0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$T(0) = 85$, which is $65$ degrees above the room temperature of $20$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Exponential regression is used on the data.\n\n| $x$ | $0$ | $1$ | $2$ | $3$ | $4$ | $5$ |\n|---|---|---|---|---|---|---|\n| $y$ | $12.0$ | $15.1$ | $18.6$ | $23.4$ | $29.0$ | $36.2$ |\n\nWhat does the model $y = ab^x$ predict at $x = 7$?",
+     "choices": [
+      "About $50.600$",
+      "About $56.243$",
+      "About $43.400$",
+      "About $45.127$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The regression is about $y = 12.038(1.246)^x$. At $x = 7$ it gives about $56.243$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$5000$ dollars is invested at $4.2\\%$ per year, compounded continuously, so $A(t) = 5000e^{0.042t}$. After how many years is the balance $8000$ dollars?",
+     "choices": [
+      "$11.191$",
+      "$14.286$",
+      "$26.647$",
+      "$1.600$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Use intersect with $y = 8000$, or $t = \\dfrac{\\ln 1.6}{0.042} \\approx 11.191$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A drug decreases by $18\\%$ each hour. What is its half-life, in hours?",
+     "choices": [
+      "$2.778$",
+      "$0.404$",
+      "$4.188$",
+      "$3.493$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$0.82^t = 0.5$ gives $t = \\dfrac{\\ln 0.5}{\\ln 0.82} \\approx 3.493$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Sales are $f(0) = 40$ and $f(4) = 90$ thousand units, where $t$ is in months, and grow exponentially. What are the sales at $t = 2$, in thousands?",
+     "choices": [
+      "$45$",
+      "$65$",
+      "$60$",
+      "$62.5$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$b^4 = \\dfrac{9}{4}$, so $b^2 = \\dfrac{3}{2}$ and $f(2) = 40 \\cdot \\dfrac{3}{2} = 60$. ($65$ would be right for a linear model.)"
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Modeling a Non-Periodic Context",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "A lake is stocked with fish. There are $320$ fish at time $t = 0$ years and $500$ fish at time $t = 2$ years. The number of fish is modeled by $N(t) = ab^t$.\n\n**Part A**\n\n(i) Write two equations that can be used to find $a$ and $b$.\n\n(ii) Find $a$ and $b$.\n\n**Part B**\n\n(i) Find the average rate of change of $N$ from $t = 0$ to $t = 2$, with units.\n\n(ii) Interpret your answer to (i) in context.\n\n**Part C**\n\n(i) Use the average rate of change from part B to estimate $N(5)$, starting from $N(2)$. Is the estimate greater than or less than $N(5)$ given by the model? Show both values.\n\n(ii) Explain, using the shape of the graph of $N$, why this happens for all $t > 2$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): 320 = a b^0 and 500 = a b^2"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): a = 320 and b = 1.25"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): 90 fish per year, with units"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): from year 0 to year 2 the number of fish increased by 90 per year on average"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): estimate 770 is less than N(5), about 976.563"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): N is concave up, so its rate of change keeps increasing and the graph lies above the secant line for t > 2"
+      }
+     ],
+     "solution": "**A** (i) $320 = ab^0$ and $500 = ab^2$. (ii) $a = 320$; $b^2 = 1.5625$, so $b = 1.25$.\n\n**B** (i) $\\dfrac{500 - 320}{2} = 90$ fish per year. (ii) From year $0$ to year $2$, the number of fish increased at an average rate of $90$ fish per year.\n\n**C** (i) $500 + 3(90) = 770$. The model gives $N(5) = 320(1.25)^5 \\approx 976.563$, so the estimate is less. (ii) The graph of $N$ is concave up. Outside the interval $[0, 2]$ it lies above the secant line, so the linear estimate is too small for all $t > 2$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "A town has $2{,}000$ residents and its population grows by $3\\%$ per year. Which function models the population $t$ years from now?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "A medicine has a half-life of $5$ hours. A patient takes $80$ mg. How much remains after $15$ hours?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "$1{,}000$ dollars is invested at an annual rate of $6\\%$, compounded monthly. Which expression gives the value after $t$ years?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "A quantity is modeled by $f(t) = 500(1.2)^t$, where $t$ is in years. Which expression gives the growth factor per **month**?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "An exponential model has $y = 40$ when $t = 0$ and $y = 135$ when $t = 3$. Which is the model?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.6 Competing Function Model Validation",
+   "focus": "## AP exam focus: arguing from a residual plot\n:::key What to write\n- \"The model **is** appropriate because the residual plot shows **no clear pattern**.\"\n- \"The model is **not** appropriate because the residual plot shows a **pattern** (for example, a curve).\"\n:::\n\n:::example Overestimate or underestimate\nAt $x = 6$ a model gives $41$ and the residual is $-3$. What is the actual value?\n:::solution\n$-3 = \\text{actual} - 41$, so the actual value is $38$. The model **overestimates**.\n:::\n:::\n\n:::tip Which error matters?\nSometimes one direction of error is worse. A model for the load on a bridge should not underestimate. Choose the model that errs on the safe side.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The actual value at a point is $27$ and the residual is $4$. What did the model predict?",
+     "choices": [
+      "$23$",
+      "$31$",
+      "$6.75$",
+      "$27$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$4 = 27 - \\text{predicted}$, so the prediction was $23$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The residual plot of an exponential regression is shown.\n\n![Residual plot](/course-img/ap-precalc/u2-residuals.svg)\n\nWhich conclusion is best supported?",
+     "choices": [
+      "The exponential model is not appropriate, because some residuals are negative.",
+      "The data are linear, because the points are scattered about a horizontal line.",
+      "The exponential model is not appropriate, because the residuals are not all $0$.",
+      "The exponential model is appropriate, because the residuals show no clear pattern."
+     ],
+     "correctIndex": 3,
+     "explanation": "Residuals scattered on both sides of $0$ with no pattern support the model."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The point $(12, -5)$ is on the residual plot of a model that predicts price, in dollars, from age, in years. What does it mean?",
+     "choices": [
+      "At age $12$, the model predicts $5$ dollars less than the actual price.",
+      "At age $12$, the actual price is $-5$ dollars.",
+      "At age $12$, the model predicts $5$ dollars more than the actual price.",
+      "The price falls by $5$ dollars when the age reaches $12$."
+     ],
+     "correctIndex": 2,
+     "explanation": "A negative residual means that the actual value is below the prediction, so the model overestimates."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Data values are shown.\n\n| $x$ | $0$ | $1$ | $2$ | $3$ | $4$ |\n|---|---|---|---|---|---|\n| $y$ | $2.0$ | $5.1$ | $10.0$ | $16.9$ | $26.1$ |\n\nWhich model is most appropriate?",
+     "choices": [
+      "Exponential, because the outputs grow faster and faster",
+      "Quadratic, because the second differences are roughly constant",
+      "Exponential, because the ratios are roughly constant",
+      "Linear, because the inputs are equally spaced"
+     ],
+     "correctIndex": 1,
+     "explanation": "1st differences: $3.1, 4.9, 6.9, 9.2$. 2nd: $1.8, 2.0, 2.3$, roughly constant. The ratios $2.55, 1.96, 1.69, 1.54$ are not."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A city uses a model to predict the greatest flood height, so that it can build a wall high enough. Which kind of error is it most important to avoid?",
+     "choices": [
+      "Underestimating the flood height (positive residuals)",
+      "Both are equally serious.",
+      "Underestimating the flood height (negative residuals)",
+      "Overestimating the flood height (positive residuals)"
+     ],
+     "correctIndex": 0,
+     "explanation": "An underestimate would make the wall too low. When the actual height is above the prediction, the residual is positive."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Linear, quadratic and exponential models are fitted to a data set. The residual plots of the linear and quadratic models are curved. The exponential residuals are scattered, but one of them is larger than any quadratic residual. Which model is best supported?",
+     "choices": [
+      "Linear, because it is the simplest",
+      "None, because each model has some error",
+      "Quadratic, because its largest residual is smaller",
+      "Exponential, because its residual plot has no pattern"
+     ],
+     "correctIndex": 3,
+     "explanation": "A pattern shows that the model has the wrong shape. One larger residual does not."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Exponential regression $y = ab^x$ is used on the data.\n\n| $x$ | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |\n|---|---|---|---|---|---|---|\n| $y$ | $3.2$ | $4.1$ | $5.6$ | $7.1$ | $9.6$ | $12.4$ |\n\nWhat is the residual at $x = 5$?",
+     "choices": [
+      "$-0.143$",
+      "$9.480$",
+      "$0.120$",
+      "$-0.120$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The model is about $y = 2.419(1.314)^x$, which gives about $9.480$ at $x = 5$. Residual $= 9.6 - 9.480$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A linear model and an exponential model are fitted to the data.\n\n| $x$ | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |\n|---|---|---|---|---|---|---|\n| $y$ | $3.2$ | $4.1$ | $5.6$ | $7.1$ | $9.6$ | $12.4$ |\n\nWhich model gives the closer prediction to the actual value at $x = 6$?",
+     "choices": [
+      "Linear, because its residual is positive.",
+      "Exponential: its residual is about $-0.059$, compared with about $0.829$ for linear.",
+      "Linear: its residual is about $-0.059$, compared with about $0.829$ for exponential.",
+      "They are equally close."
+     ],
+     "correctIndex": 1,
+     "explanation": "Compare the **sizes** of the residuals. The smaller size is the closer prediction."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For the same data, Model A has residuals $1, 1, 1, 1, 1$ and Model B has residuals $-2, 1, 2, 1, -2$. Which statement is true?",
+     "choices": [
+      "Adding $1$ to every prediction of Model A would fit the data exactly.",
+      "Model A overestimates every value.",
+      "Model B is the better model because its residuals add to $0$.",
+      "The residual plot of Model B shows no pattern."
+     ],
+     "correctIndex": 0,
+     "explanation": "Every actual value is $1$ above Model A's prediction, so raising the model by $1$ makes all residuals $0$. Model B's residuals form an arch."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Two students model the number of downloads of an app, starting from the same data. The exponential model fits the first $10$ days well. Why might it fail for day $300$?",
+     "choices": [
+      "Exponential functions decrease after a while.",
+      "Residuals are always positive for large inputs.",
+      "Exponential models can only be used for populations.",
+      "Growth cannot stay exponential, because the number of possible users is limited."
+     ],
+     "correctIndex": 3,
+     "explanation": "The context limits the output, so the domain of the model should be restricted."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Modeling a Non-Periodic Context",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "The number of followers of a page, in thousands, is recorded $t$ weeks after it starts.\n\n| $t$ | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |\n|---|---|---|---|---|---|---|\n| $F(t)$ | $3.2$ | $4.1$ | $5.6$ | $7.1$ | $9.6$ | $12.4$ |\n\n**Part A**\n\n(i) Find the exponential regression $F(t) = ab^t$. Give $a$ and $b$ to three decimal places.\n\n(ii) Find the linear regression $L(t) = mt + c$. Give $m$ and $c$ to three decimal places.\n\n**Part B**\n\n(i) Find the residual of the exponential model at $t = 3$.\n\n(ii) Does the exponential model overestimate or underestimate at $t = 3$? Give a reason.\n\n**Part C**\n\n(i) Use the ratios of consecutive outputs to explain why an exponential model is reasonable.\n\n(ii) The residual plot of the linear model is U-shaped. What does this tell you about the linear model?",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): F(t) = 2.419(1.314)^t"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): L(t) = 1.829t + 0.600 (sign as given)"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): about 0.111"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): underestimates, because the residual (actual minus predicted) is positive"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): the ratios are about 1.28, 1.37, 1.27, 1.35 and 1.29, which are roughly constant"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): the linear model is not appropriate, because the residuals show a clear pattern"
+      }
+     ],
+     "solution": "**A** (i) $F(t) \\approx 2.419(1.314)^t$. (ii) $L(t) \\approx 1.829t + (0.600)$.\n\n**B** (i) $5.6 - F(3) \\approx 0.111$. (ii) It underestimates, because the residual is positive.\n\n**C** (i) The ratios are about $1.28, 1.37, 1.27, 1.35, 1.29$. They are roughly constant, as they are for an exponential function. (ii) The pattern shows that a linear model is not appropriate."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "A model predicts $48.5$ for a data point whose actual value is $52$. What is the residual?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "A linear model is fitted to a data set. The residual plot shows a clear U-shaped pattern. What is the best conclusion?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Two models are fitted to the same four data points. Model A has residuals $2, -1, 3, -2$. Model B has residuals $0.5, -0.8, 0.4, -0.3$. Which conclusion is best supported?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "For a data point, the residual from a model is positive. Which statement is true?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which model is most appropriate for the data?\n\n| $x$ | 0 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|---|\n| $y$ | 50 | 60 | 72 | 86 | 104 |",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.7 Composition of Functions",
+   "focus": "## AP exam focus: order, domain and \"no change\"\nIn $f(g(x))$, work from the **inside** out. The output of $g$ becomes the input of $f$.\n\n:::key Domain of $f(g(x))$\n$x$ must be in the domain of $g$, **and** $g(x)$ must be in the domain of $f$.\n:::\n\n:::example A hidden restriction\n$f(x) = x^4$ and $g(x) = \\sqrt{5 - x}$. Find $f(g(x))$ and its domain.\n:::solution\n$f(g(x)) = (5 - x)^2$, but only for $x \\le 5$, because $g(x)$ must exist first.\n:::\n:::\n\n:::tip Identity function\nIf $i(x) = x$, then $f(i(x)) = i(f(x)) = f(x)$. It works like multiplying by $1$.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Let $f(x) = 3x$ and $g(x) = x + 4$. What is $g(f(5))$?",
+     "choices": [
+      "$135$",
+      "$19$",
+      "$24$",
+      "$27$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f(5) = 15$, then $g(15) = 19$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graphs of $f$ and $g$ are shown.\n\n![Graphs of f and g](/course-img/ap-precalc/u2-fg.svg)\n\nWhat is $f(g(2))$?",
+     "choices": [
+      "$3$",
+      "$5$",
+      "$4$",
+      "$1$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$g(2) = 4$ and $f(4) = 3$. ($g(f(2)) = 1$ is the other order.)"
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Let $f(x) = \\dfrac{1}{x}$ and $g(x) = x - 6$. What is the domain of $f(g(x))$?",
+     "choices": [
+      "All real numbers except $x = 0$ and $x = 6$",
+      "All real numbers",
+      "All real numbers except $x = 0$",
+      "All real numbers except $x = 6$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f(g(x)) = \\dfrac{1}{x - 6}$, so $g(x)$ must not be $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Let $f(x) = 2^x$ and $g(x) = 3x + 1$. Which is $f(g(x))$?",
+     "choices": [
+      "$2 \\cdot 6^x$",
+      "$3 \\cdot 2^x + 1$",
+      "$2 \\cdot 8^x$",
+      "$8^x + 2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$2^{3x+1} = 2 \\cdot (2^3)^x = 2 \\cdot 8^x$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Let $f(x) = x^2$ and $g(x) = \\sqrt{x - 3}$. What are $f(g(x))$ and its domain?",
+     "choices": [
+      "$x - 3$, for all real $x$",
+      "$x - 3$, for $x \\ge 3$",
+      "$x - 3$, for $x \\ge 0$",
+      "$\\sqrt{x^2 - 3}$, for $x \\ge \\sqrt{3}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The square root must exist first, so $x \\ge 3$, even though $x - 3$ is defined for every $x$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The functions $f(x) = ax + 5$ and $g(x) = 2x + b$ satisfy $f(g(x)) = 6x + 17$. What is $b$?",
+     "choices": [
+      "$4$",
+      "$3$",
+      "$12$",
+      "$6$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$a(2x + b) + 5 = 2ax + ab + 5$. So $a = 3$, and $3b + 5 = 17$ gives $b = 4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The function $h(x) = (2x - 7)^3 + 4$ is written as $f(g(x))$ with $g(x) = 2x - 7$. What is $f(x)$?",
+     "choices": [
+      "$8x^3 + 4$",
+      "$x^3$",
+      "$(x + 4)^3$",
+      "$x^3 + 4$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Replace the inside expression with $x$: $f(x) = x^3 + 4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The radius of an oil spill is $r(t) = 1.8t^{0.6}$ meters after $t$ minutes, and its area is $A(r) = \\pi r^2$. What is the area at $t = 10$, in square meters?",
+     "choices": [
+      "$7.166$",
+      "$1017.876$",
+      "$161.322$",
+      "$22.512$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$r(10) \\approx 7.166$, and $\\pi(7.166)^2 \\approx 161.322$. Use the unrounded radius."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Let $f(x) = \\ln x$ and $g(x) = x^2 - 4x + 5$. What is the minimum value of $f(g(x))$?",
+     "choices": [
+      "$0.693$",
+      "$0$",
+      "$1$",
+      "$2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$g(x) = (x - 2)^2 + 1$ has its least value $1$, and $\\ln$ is increasing, so the minimum is $\\ln 1 = 0$. The graph confirms it at $x = 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$N(T)$ is the number of bacteria at temperature $T$, and $T(h)$ is the temperature after $h$ hours. What does $N(T(3))$ represent?",
+     "choices": [
+      "The number of bacteria after $3$ hours",
+      "The temperature when there are $3$ bacteria",
+      "The number of bacteria at $3$ degrees",
+      "The number of hours needed to reach $3$ bacteria"
+     ],
+     "correctIndex": 0,
+     "explanation": "$T(3)$ is the temperature after $3$ hours. $N$ turns that temperature into a number of bacteria."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Function Concepts",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "Values of $f$ are in the table, and $g(x) = \\sqrt{x + 5}$.\n\n| $x$ | $0$ | $1$ | $2$ | $3$ | $4$ |\n|---|---|---|---|---|---|\n| $f(x)$ | $4$ | $-1$ | $11$ | $2$ | $-6$ |\n\n**Part A**\n\n(i) Find $g(f(0))$.\n\n(ii) Find $f(g(4))$.\n\n**Part B**\n\n(i) Explain why $g(f(4))$ is not a real number.\n\n(ii) Let $k(x) = x^2 - 5$. Find $g(k(x))$ in simplest form for all real $x$.\n\n**Part C** Let $h(x) = 3 \\cdot 2^{x+5}$.\n\n(i) Write $h(x)$ as a composition $p(q(x))$, where $q(x) = x + 5$.\n\n(ii) A student says \"$p(q(x))$ and $q(p(x))$ are always the same.\" Use your functions to show that this is false.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): 3"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): 2"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): f(4) = -6, and g(-6) is the square root of -1, so -6 is not in the domain of g"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): |x| (absolute value of x)"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): p(x) = 3 * 2^x"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): q(p(x)) = 3 * 2^x + 5, which is not equal to 3 * 2^(x + 5) (or a numerical counterexample)"
+      }
+     ],
+     "solution": "**A** (i) $f(0) = 4$, $g(4) = 3$. (ii) $g(4) = 3$, $f(3) = 2$.\n\n**B** (i) $f(4) = -6$ and $g(-6) = \\sqrt{-1}$. The number $-6$ is not in the domain of $g$. (ii) $\\sqrt{x^2 - 5 + 5} = \\sqrt{x^2} = |x|$.\n\n**C** (i) $p(x) = 3 \\cdot 2^x$. (ii) $q(p(x)) = 3 \\cdot 2^x + 5$. At $x = 0$, $p(q(0)) = 96$ but $q(p(0)) = 8$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "Let $f(x) = x^2 + 1$ and $g(x) = 2x - 3$. What is $f(g(2))$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Let $f(x) = x^2 + 1$ and $g(x) = 2x - 3$. Which expression equals $g(f(x))$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Use the table to find $g(f(4))$.\n\n| $x$ | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|\n| $f(x)$ | 4 | 1 | 2 | 3 |\n| $g(x)$ | 2 | 3 | 4 | 1 |",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "The function $h(x) = \\sqrt{3x + 5}$ can be written as $h(x) = f(g(x))$. Which pair of functions works?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Let $f(x) = x + 5$ and $g(x) = x - 5$. Which statement is true?",
+     "difficulty": "easy",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.8 Inverse Functions",
+   "focus": "## AP exam focus: swap everything\nIf $f(a) = b$, then $f^{-1}(b) = a$. So:\n- the **domain** of $f$ is the **range** of $f^{-1}$, and the other way round\n- the graphs are reflections of each other over the line $y = x$\n- $f(f^{-1}(x)) = f^{-1}(f(x)) = x$ on the right domains\n\n:::example Making a function invertible\n$f(x) = x^2 - 6x + 10$. Restrict the domain so that $f$ has an inverse.\n:::solution\n$f(x) = (x - 3)^2 + 1$ turns at $x = 3$. On $x \\ge 3$ it is increasing, so it has an inverse: $f^{-1}(x) = 3 + \\sqrt{x - 1}$.\n:::\n:::\n\n:::warning\n$f^{-1}(x)$ is **not** $\\dfrac{1}{f(x)}$.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Values of an invertible function $f$ are shown.\n\n| $x$ | $1$ | $2$ | $3$ | $4$ |\n|---|---|---|---|---|\n| $f(x)$ | $3$ | $5$ | $8$ | $2$ |\n\nWhat is $f^{-1}(3)$?",
+     "choices": [
+      "$2$",
+      "$\\dfrac{1}{8}$",
+      "$1$",
+      "$8$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f(1) = 3$, so $f^{-1}(3) = 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The function $f$ has domain $[0, 6]$ and range $[-2, 10]$, and has an inverse. What are the domain and range of $f^{-1}$?",
+     "choices": [
+      "Domain $[0, 6]$, range $[-2, 10]$",
+      "Domain $[-2, 10]$, range $[0, 6]$",
+      "Domain $\\left[\\dfrac{1}{10}, -\\dfrac{1}{2}\\right]$, range $\\left[0, \\dfrac{1}{6}\\right]$",
+      "Domain $[-10, 2]$, range $[-6, 0]$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Inputs and outputs change places."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Values of an invertible function $f$ are shown.\n\n| $x$ | $1$ | $2$ | $3$ | $4$ |\n|---|---|---|---|---|\n| $f(x)$ | $3$ | $5$ | $8$ | $2$ |\n\nWhat is $f^{-1}(f^{-1}(2) - 1)$?",
+     "choices": [
+      "$1$",
+      "$3$",
+      "$4$",
+      "$8$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f^{-1}(2) = 4$, then $4 - 1 = 3$ and $f^{-1}(3) = 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the inverse of $f(x) = 4 - \\sqrt[3]{x}$?",
+     "choices": [
+      "$f^{-1}(x) = (x - 4)^3$",
+      "$f^{-1}(x) = \\dfrac{1}{4 - \\sqrt[3]{x}}$",
+      "$f^{-1}(x) = 4 - x^3$",
+      "$f^{-1}(x) = (4 - x)^3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$x = 4 - \\sqrt[3]{y}$ gives $\\sqrt[3]{y} = 4 - x$, so $y = (4 - x)^3$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which is the greatest interval that contains $x = 0$ on which $f(x) = (x - 2)^2 + 3$ has an inverse?",
+     "choices": [
+      "$[2, \\infty)$",
+      "$(-\\infty, 0]$",
+      "$(-\\infty, 2]$",
+      "$(-\\infty, \\infty)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f$ is decreasing on $(-\\infty, 2]$, which contains $0$. Beyond $x = 2$ it repeats outputs."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The function $f$ is increasing and concave up on its whole domain, and has an inverse. Which describes $f^{-1}$?",
+     "choices": [
+      "Decreasing and concave up",
+      "Increasing and concave down",
+      "Decreasing and concave down",
+      "Increasing and concave up"
+     ],
+     "correctIndex": 1,
+     "explanation": "Reflecting over $y = x$ keeps the graph increasing but swaps the bend, as with $2^x$ and $\\log_2 x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$C(n)$ is the cost, in dollars, of printing $n$ posters. What does $C^{-1}(90) = 25$ mean?",
+     "choices": [
+      "$90$ dollars is the cost of printing $25$ posters.",
+      "$25$ dollars is the cost of printing $90$ posters.",
+      "The cost of $90$ posters is $\\dfrac{1}{25}$ dollars.",
+      "Each poster costs $\\dfrac{90}{25}$ dollars."
+     ],
+     "correctIndex": 0,
+     "explanation": "$C^{-1}(90) = 25$ means $C(25) = 90$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Let $f(x) = x^3 + 2x - 1$, which has an inverse. What is $f^{-1}(4)$?",
+     "choices": [
+      "$0.453$",
+      "$71.000$",
+      "$0.014$",
+      "$1.328$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Solve $x^3 + 2x - 1 = 4$ by intersect: $x \\approx 1.328$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Let $f(x) = 0.5x + 2^{x} - 3$, which is increasing. For $x > 0$, at what point does the graph of $f$ meet the graph of $f^{-1}$?",
+     "choices": [
+      "About $(0, -2)$",
+      "About $(1.248, 0)$",
+      "About $(2, 2)$",
+      "The graphs do not meet for $x > 0$."
+     ],
+     "correctIndex": 2,
+     "explanation": "An increasing function meets its inverse on the line $y = x$. Solve $0.5x + 2^x - 3 = x$ for $x > 0$ to get $x = 2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Functions $f$ and $g$ are inverses. $f(2) = 7$ and $f(7) = 11$. What is $g(7) + f(g(11))$?",
+     "choices": [
+      "$18$",
+      "$13$",
+      "$14$",
+      "$9$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$g(7) = 2$ and $f(g(11)) = 11$. The sum is $13$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Symbolic Manipulations",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "Let $f(x) = \\dfrac{x + 5}{2x - 1}$ and $g(x) = (x + 1)^2 - 4$ for $x \\ge -1$.\n\n**Part A**\n\n(i) Find $f^{-1}(x)$.\n\n(ii) State the domain of $f^{-1}$.\n\n**Part B**\n\n(i) Find $g^{-1}(x)$.\n\n(ii) State the domain and range of $g^{-1}$.\n\n**Part C**\n\n(i) Show that $g(g^{-1}(5)) = 5$ by evaluating each step.\n\n(ii) Explain why $g$ would not have an inverse if its domain were all real numbers.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): f^-1(x) = (x + 5)/(2x - 1) (f is its own inverse)"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): all real numbers except x = 1/2"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): g^-1(x) = -1 + sqrt(x + 4)"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): domain x >= -4 and range y >= -1"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): g^-1(5) = 2 and g(2) = 9 - 4 = 5"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): different inputs would share an output, for example g(0) = g(-2) = -3, so g would not be one-to-one"
+      }
+     ],
+     "solution": "**A** (i) $x(2y - 1) = y + 5$ gives $y(2x - 1) = x + 5$, so $f^{-1}(x) = \\dfrac{x + 5}{2x - 1}$. The function is its own inverse. (ii) $x \\ne \\dfrac{1}{2}$.\n\n**B** (i) $g^{-1}(x) = -1 + \\sqrt{x + 4}$. (ii) Domain $x \\ge -4$; range $y \\ge -1$.\n\n**C** (i) $g^{-1}(5) = -1 + 3 = 2$ and $g(2) = 3^2 - 4 = 5$. (ii) It would not be one-to-one. For example $g(0) = g(-2) = -3$, so $-3$ would need two outputs."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "What is the inverse of $f(x) = \\dfrac{3x - 2}{5}$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "A one-to-one function $f$ has $f(4) = 9$. What is $f^{-1}(9)$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which function has an inverse function over all real numbers?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Let $f(x) = (x - 1)^2$ with domain $x \\ge 1$. What is $f^{-1}(x)$?",
+     "difficulty": "hard",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the inverse of $f(x) = \\dfrac{2x}{x - 3}$?",
+     "difficulty": "hard",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.9 Logarithmic Expressions",
+   "focus": "## AP exam focus: a logarithm is an exponent\n$$\\log_b c = a \\quad\\text{means}\\quad b^a = c \\qquad (b > 0,\\ b \\ne 1,\\ c > 0)$$\n\n:::example Three quick values\nFind $\\log_4 8$, $\\ln\\dfrac{1}{e^2}$ and $\\log_5 1$.\n:::solution\n$4^{3/2} = 8$, so $\\log_4 8 = \\dfrac{3}{2}$. $\\ln e^{-2} = -2$. $5^0 = 1$, so $\\log_5 1 = 0$.\n:::\n:::\n\n:::tip Logarithmic scale\nOn a base $10$ logarithmic scale, each step of $1$ multiplies the quantity by $10$. Equal spaces mean equal **ratios**, not equal differences.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which equation is equivalent to $\\log_4 64 = 3$?",
+     "choices": [
+      "$3^4 = 64$",
+      "$4 \\cdot 3 = 64$",
+      "$64^3 = 4$",
+      "$4^3 = 64$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The logarithm is the exponent on the base."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the value of $\\log_9 27$?",
+     "choices": [
+      "$\\dfrac{2}{3}$",
+      "$18$",
+      "$\\dfrac{3}{2}$",
+      "$3$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$9^a = 27$ is $3^{2a} = 3^3$, so $a = \\dfrac{3}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the value of $\\ln\\sqrt{e}$?",
+     "choices": [
+      "$1$",
+      "$\\dfrac{1}{2}$",
+      "$2$",
+      "$\\sqrt{e}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\sqrt{e} = e^{1/2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which list is in order from least to greatest?",
+     "choices": [
+      "$\\log_2 \\dfrac{1}{4},\\ \\log_5 1,\\ \\log 50,\\ \\log_3 9$",
+      "$\\log_5 1,\\ \\log_2 \\dfrac{1}{4},\\ \\log 50,\\ \\log_3 9$",
+      "$\\log_3 9,\\ \\log 50,\\ \\log_5 1,\\ \\log_2 \\dfrac{1}{4}$",
+      "$\\log_2 \\dfrac{1}{4},\\ \\log_5 1,\\ \\log_3 9,\\ \\log 50$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The values are $-2$, $0$, between $1$ and $2$, and $2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "If $\\log_b 5 = 0.8$, what is $\\log_b 25$?",
+     "choices": [
+      "$0.64$",
+      "$4$",
+      "$5.8$",
+      "$1.6$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$b^{0.8} = 5$, so $b^{1.6} = 25$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "What is the value of $4^{\\log_2 5}$?",
+     "choices": [
+      "$5$",
+      "$20$",
+      "$25$",
+      "$10$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$4^{\\log_2 5} = (2^{\\log_2 5})^2 = 5^2 = 25$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "On a base $10$ logarithmic scale, the point for quantity $A$ is $2.5$ units to the right of the point for quantity $B$. Which is true?",
+     "choices": [
+      "$A = 25B$",
+      "$A = 10^{2.5}B$",
+      "$A = 2.5B$",
+      "$A = B + 2.5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each unit multiplies by $10$, so $2.5$ units multiply by $10^{2.5} \\approx 316$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "What is the value of $\\log_7 200$?",
+     "choices": [
+      "$2.723$",
+      "$2.301$",
+      "$1.456$",
+      "$28.571$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{\\ln 200}{\\ln 7} \\approx 2.723$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For how many integers $n$ is $2 < \\log_3 n < 3.5$?",
+     "choices": [
+      "$36$",
+      "$38$",
+      "$46$",
+      "$37$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$9 < n < 3^{3.5} \\approx 46.765$, so $n = 10, 11, \\dots, 46$. That is $37$ integers."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For which value of $x$ is $\\log_x 8 = -\\dfrac{3}{2}$?",
+     "choices": [
+      "$\\dfrac{1}{16}$",
+      "$-4$",
+      "$\\dfrac{1}{4}$",
+      "$4$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$x^{-3/2} = 8$ gives $x = 8^{-2/3} = \\dfrac{1}{4}$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Symbolic Manipulations",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "**Part A**\n\n(i) Find the exact value of $\\log_8 \\dfrac{1}{4}$.\n\n(ii) Find the exact value of $e^{2\\ln 3}$.\n\n**Part B**\n\n(i) Write $\\log_b(c + 1) = 4$ as an exponential equation.\n\n(ii) If $b = 2$, find $c$.\n\n**Part C**\n\n(i) Without a calculator, find two consecutive integers between which $\\log_2 50$ lies. Justify your answer.\n\n(ii) Explain why $\\log_3(-9)$ is not a real number.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): -2/3"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): 9"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): b^4 = c + 1"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): c = 15"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): 5 and 6, because 2^5 = 32 < 50 < 64 = 2^6"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): no real power of 3 is negative (3^a > 0 for all real a)"
+      }
+     ],
+     "solution": "**A** (i) $2^{3a} = 2^{-2}$, so $a = -\\dfrac{2}{3}$. (ii) $\\left(e^{\\ln 3}\\right)^2 = 9$.\n\n**B** (i) $b^4 = c + 1$. (ii) $16 = c + 1$, so $c = 15$.\n\n**C** (i) $2^5 = 32$ and $2^6 = 64$, and $32 < 50 < 64$, so it is between $5$ and $6$. (ii) It would need $3^a = -9$, but $3^a$ is positive for every real $a$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "What is the value of $\\log_2 32$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the value of $\\log_3 \\dfrac{1}{81}$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the value of $\\log 0.001$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Between which two consecutive integers does $\\log_5 40$ lie?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "If $\\log_b 64 = 3$, what is $b$?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.10 Inverses of Exponential Functions",
+   "focus": "## AP exam focus: how a logarithm grows\nFor $g(x) = \\log_b x$, inputs that are **multiplied** by a constant give outputs that **increase by a constant**. This is the exponential pattern with inputs and outputs swapped.\n\n| $f(x) = 2^x$ | | $f^{-1}(x) = \\log_2 x$ | |\n|---|---|---|---|\n| $x$ | $f(x)$ | $x$ | $f^{-1}(x)$ |\n| $0$ | $1$ | $1$ | $0$ |\n| $1$ | $2$ | $2$ | $1$ |\n| $2$ | $4$ | $4$ | $2$ |\n\n:::example Undo in reverse order\nFind the inverse of $f(x) = 4 \\cdot 3^x - 1$.\n:::solution\n$x = 4 \\cdot 3^y - 1$ gives $3^y = \\dfrac{x + 1}{4}$, so $f^{-1}(x) = \\log_3\\dfrac{x + 1}{4}$.\n:::\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What is the inverse of $f(x) = 10^x$?",
+     "choices": [
+      "$f^{-1}(x) = \\log x$",
+      "$f^{-1}(x) = \\dfrac{1}{10^x}$",
+      "$f^{-1}(x) = \\ln x$",
+      "$f^{-1}(x) = x^{10}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The inverse of $b^x$ is $\\log_b x$, and $\\log$ means base $10$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The point $(3, k)$ is on the graph of $f(x) = 4^x$. Which point must be on the graph of $g(x) = \\log_4 x$?",
+     "choices": [
+      "$(3, 12)$",
+      "$(12, 3)$",
+      "$(3, 64)$",
+      "$(64, 3)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$k = 64$. The inverse swaps the coordinates."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the inverse of $f(x) = \\log_5(x - 2)$?",
+     "choices": [
+      "$f^{-1}(x) = 5^{x-2}$",
+      "$f^{-1}(x) = 5^x - 2$",
+      "$f^{-1}(x) = 5^x + 2$",
+      "$f^{-1}(x) = 5^{x+2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$x = \\log_5(y - 2)$ gives $y - 2 = 5^x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Values of a logarithmic function $g(x) = \\log_b x$ are shown.\n\n| $x$ | $1$ | $3$ | $9$ | $27$ |\n|---|---|---|---|---|\n| $g(x)$ | $0$ | $0.5$ | $1$ | $1.5$ |\n\nWhat is $b$?",
+     "choices": [
+      "$\\dfrac{1}{2}$",
+      "$9$",
+      "$\\sqrt{3}$",
+      "$3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$g(9) = 1$, and $\\log_b b = 1$, so $b = 9$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The function $f(x) = \\log_b x$ satisfies $f(6a) - f(2a) = 1$ for all $a > 0$. What is $b$?",
+     "choices": [
+      "$3$",
+      "$12$",
+      "$4$",
+      "$\\dfrac{1}{3}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Multiplying the input by $3$ raises the output by $1$, so $\\log_b 3 = 1$ and $b = 3$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Let $f(x) = 2^{x} + 3$. What are the domain and vertical asymptote of $f^{-1}$?",
+     "choices": [
+      "Domain $x > -3$, asymptote $x = -3$",
+      "Domain all reals, asymptote $y = 3$",
+      "Domain $x > 0$, asymptote $x = 0$",
+      "Domain $x > 3$, asymptote $x = 3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f$ has range $y > 3$ and horizontal asymptote $y = 3$. For the inverse these become the domain and a vertical asymptote."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $g(x) = \\log_2 x$, the inputs $5, 10, 20, 40$ give outputs that",
+     "choices": [
+      "increase by $5$ each time",
+      "increase by $2$ each time",
+      "increase by $1$ each time",
+      "double each time"
+     ],
+     "correctIndex": 2,
+     "explanation": "Doubling the input adds $\\log_2 2 = 1$ to the output."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Let $f(x) = 3(1.4)^x$. What is $f^{-1}(20)$?",
+     "choices": [
+      "$8.903$",
+      "$5.638$",
+      "$2509.600$",
+      "$0.177$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Solve $3(1.4)^x = 20$: $x = \\dfrac{\\ln(20/3)}{\\ln 1.4} \\approx 5.638$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The graphs of $f(x) = 1.3^x$ and $f^{-1}(x) = \\log_{1.3} x$ meet at two points. What is the smaller $x$-coordinate?",
+     "choices": [
+      "$1.471$",
+      "$2.602$",
+      "$1.000$",
+      "$7.857$"
+     ],
+     "correctIndex": 0,
+     "explanation": "They meet on $y = x$. Solve $1.3^x = x$: $x \\approx 1.471$ and $x \\approx 7.857$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which is the inverse of $f(x) = 5 - 2e^{3x}$?",
+     "choices": [
+      "$f^{-1}(x) = \\dfrac{1}{3}\\ln(5 - x) - 2$",
+      "$f^{-1}(x) = 3\\ln\\left(\\dfrac{5 - x}{2}\\right)$",
+      "$f^{-1}(x) = \\dfrac{1}{3}\\ln\\left(\\dfrac{x - 5}{2}\\right)$",
+      "$f^{-1}(x) = \\dfrac{1}{3}\\ln\\left(\\dfrac{5 - x}{2}\\right)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$2e^{3y} = 5 - x$, so $3y = \\ln\\dfrac{5 - x}{2}$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Function Concepts",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "Let $f(x) = 3 \\cdot 2^{x} - 6$.\n\n**Part A**\n\n(i) Find $f^{-1}(x)$.\n\n(ii) State the domain and range of $f^{-1}$.\n\n**Part B**\n\n(i) Find the zero of $f$ and use it to state the $y$-intercept of the graph of $f^{-1}$.\n\n(ii) Find $f(3)$ and write the corresponding point on the graph of $f^{-1}$.\n\n**Part C** Let $g(x) = \\log_2 x$.\n\n(i) Describe what happens to $g(x)$ each time $x$ is multiplied by $4$.\n\n(ii) Describe the relationship between the graphs of $y = 2^x$ and $y = g(x)$, and state how their asymptotes are related.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): f^-1(x) = log base 2 of ((x + 6)/3)"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): domain x > -6 and range all real numbers"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): zero x = 1, so the y-intercept of f^-1 is (0, 1)"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): f(3) = 18, so (18, 3) is on the graph of f^-1"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): g(x) increases by 2 each time"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): reflections over y = x; the horizontal asymptote y = 0 becomes the vertical asymptote x = 0"
+      }
+     ],
+     "solution": "**A** (i) $2^y = \\dfrac{x + 6}{3}$, so $f^{-1}(x) = \\log_2\\dfrac{x + 6}{3}$. (ii) Domain $x > -6$; range all real numbers.\n\n**B** (i) $3 \\cdot 2^x = 6$ gives $x = 1$. The point $(1, 0)$ becomes $(0, 1)$. (ii) $f(3) = 18$, so $(18, 3)$.\n\n**C** (i) $\\log_2(4x) = \\log_2 x + 2$, so it increases by $2$. (ii) They are reflections over $y = x$. The horizontal asymptote $y = 0$ becomes the vertical asymptote $x = 0$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "What is the inverse of $f(x) = 3 \\cdot 2^x$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "A function $g$ has the values below. Which could be $g$?\n\n| $x$ | 1 | 10 | 100 | 1000 |\n|---|---|---|---|---|\n| $g(x)$ | 0 | 1 | 2 | 3 |",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Let $h(x) = \\log_2 x$. If $h(a) = 5$, what is $h(8a)$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the inverse of $f(x) = e^{x - 1}$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Let $f(x) = 5^x$. What is $f^{-1}(125)$?",
+     "difficulty": "easy",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.11 Logarithmic Functions",
+   "focus": "## AP exam focus: the mirror of 2.3\nFor $f(x) = a\\log_b x$ with $b > 1$ and $a > 0$: domain $x > 0$, range all real numbers, increasing, **concave down**, vertical asymptote $x = 0$, no extrema, no points of inflection.\n\n$$\\lim_{x \\to 0^+} f(x) = -\\infty \\qquad \\lim_{x \\to \\infty} f(x) = \\infty$$\n\n:::example Domain first\nFind the domain and vertical asymptote of $g(x) = \\log(10 - 2x)$.\n:::solution\n$10 - 2x > 0$ gives $x < 5$. The asymptote is $x = 5$, and the graph lies to its **left**.\n:::\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What is the $x$-intercept of $f(x) = \\log_7 x$?",
+     "choices": [
+      "$(0, 1)$",
+      "$(1, 0)$",
+      "$(7, 0)$",
+      "$(0, 0)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\log_b 1 = 0$ for every base."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of a logarithmic function $f$ is shown with its asymptote (dashed).\n\n![Graph of f](/course-img/ap-precalc/u2-log.svg)\n\nWhich could be $f(x)$?",
+     "choices": [
+      "$\\log_2(x + 2)$",
+      "$\\log_2(x - 2)$",
+      "$\\log_2 x + 2$",
+      "$2^{x} - 2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The asymptote is $x = -2$, and the graph passes through $(0, 1)$ and $(2, 2)$: $\\log_2 2 = 1$ and $\\log_2 4 = 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What are the domain and vertical asymptote of $f(x) = \\ln(12 - 3x)$?",
+     "choices": [
+      "Domain $x > 0$, asymptote $x = 0$",
+      "Domain $x > 4$, asymptote $x = 4$",
+      "Domain $x < 12$, asymptote $x = 12$",
+      "Domain $x < 4$, asymptote $x = 4$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$12 - 3x > 0$ gives $x < 4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is $\\displaystyle\\lim_{x \\to 2^+} -3\\log(x - 2)$?",
+     "choices": [
+      "$0$",
+      "$-\\infty$",
+      "$\\infty$",
+      "$-3$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\log(x - 2) \\to -\\infty$ as $x \\to 2^+$. Multiplying by $-3$ gives $\\infty$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "On which interval is the graph of $f(x) = -2\\ln x$ concave up?",
+     "choices": [
+      "$(-\\infty, 0)$",
+      "$(0, \\infty)$",
+      "$(1, \\infty)$ only",
+      "It is never concave up."
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\ln x$ is concave down on its whole domain, so $-2\\ln x$ is concave up there."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which is the domain of $f(x) = \\log(x^2 - 9)$?",
+     "choices": [
+      "$x < -3$ or $x > 3$",
+      "$x > 3$",
+      "$-3 < x < 3$",
+      "$x > 9$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Solve $x^2 - 9 > 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Values of $f(x) = a\\log_2 x$ are shown.\n\n| $x$ | $2$ | $4$ | $8$ | $16$ |\n|---|---|---|---|---|\n| $f(x)$ | $-3$ | $-6$ | $-9$ | $-12$ |\n\nWhat is $a$?",
+     "choices": [
+      "$-\\dfrac{1}{3}$",
+      "$-1$",
+      "$3$",
+      "$-3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f(2) = a \\cdot 1 = -3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Let $f(x) = 2\\ln x + 1$. What is the average rate of change of $f$ over $[3, 8]$?",
+     "choices": [
+      "$0.200$",
+      "$1.962$",
+      "$0.392$",
+      "$2.548$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{2\\ln 8 - 2\\ln 3}{5} \\approx 0.392$. The value $1.962$ is the change in output."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For how many real values of $x$ is $\\ln x = 0.3x$?",
+     "choices": [
+      "$3$",
+      "$2$",
+      "$0$",
+      "$1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The graphs cross at $x \\approx 1.631$ and $x \\approx 5.938$. The logarithm is above the line between them, then the line stays ahead."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The function $f(x) = \\log_3 x$ is restricted to $\\dfrac{1}{9} \\le x \\le 81$. What is its range?",
+     "choices": [
+      "$[-2, 4]$",
+      "$[2, 4]$",
+      "$[-3, 27]$",
+      "$[0, 4]$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f$ is increasing: $f\\left(\\dfrac{1}{9}\\right) = -2$ and $f(81) = 4$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Function Concepts",
+     "calculator": 0,
+     "difficulty": "medium",
+     "stem": "Let $f(x) = 3\\log_2(x - 1)$.\n\n**Part A**\n\n(i) State the domain of $f$ and the equation of its vertical asymptote.\n\n(ii) Find $\\displaystyle\\lim_{x \\to 1^+} f(x)$ and $\\displaystyle\\lim_{x \\to \\infty} f(x)$.\n\n**Part B**\n\n(i) Find the zero of $f$.\n\n(ii) Find the value of $x$ for which $f(x) = 9$.\n\n**Part C**\n\n(i) Is $f$ increasing or decreasing, and is its graph concave up or concave down?\n\n(ii) The rate of change of $f$ gets closer and closer to $0$ as $x$ increases. A student concludes that $f$ has a horizontal asymptote. Explain the error.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): domain x > 1 and asymptote x = 1"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): negative infinity and infinity"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): x = 2"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): x = 9"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): increasing and concave down"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): f still increases without bound (its limit is infinity), so it does not approach a finite value"
+      }
+     ],
+     "solution": "**A** (i) Domain $x > 1$; asymptote $x = 1$. (ii) $-\\infty$ and $\\infty$.\n\n**B** (i) $x - 1 = 1$, so $x = 2$. (ii) $\\log_2(x - 1) = 3$, so $x = 9$.\n\n**C** (i) Increasing and concave down. (ii) Growing slowly is not the same as levelling off. $\\lim\\limits_{x \\to \\infty} f(x) = \\infty$, so $f$ passes every horizontal line."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "What is the domain of $f(x) = \\log(x - 4) + 2$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which statement describes $f(x) = \\log_{0.5} x$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is $\\displaystyle\\lim_{x \\to 0^+} \\ln x$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the vertical asymptote of the graph of $g(x) = \\ln(2x + 6)$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which statement about $f(x) = \\log_2 x$ is true?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.12 Logarithmic Function Manipulation",
+   "focus": "## AP exam focus: properties are transformations\n- $\\log_b(kx) = \\log_b k + \\log_b x$: a horizontal dilation is the same as a **vertical translation**.\n- $\\log_b(x^n) = n\\log_b x$: a power inside is a **vertical dilation**.\n- $\\log_b x = \\dfrac{\\log_a x}{\\log_a b}$: all logarithmic functions are vertical dilations of each other.\n\n:::example Condense to one logarithm\nWrite $2\\log x - \\dfrac{1}{2}\\log y + \\log 3$ as one logarithm.\n:::solution\n$\\log\\dfrac{3x^2}{\\sqrt{y}}$, for $x, y > 0$.\n:::\n:::\n\n:::warning\n$\\log(a + b)$ is **not** $\\log a + \\log b$, and $\\dfrac{\\log a}{\\log b}$ is **not** $\\log\\dfrac{a}{b}$.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which is equivalent to $\\log 5 + \\log 7$?",
+     "choices": [
+      "$\\log 5 \\cdot \\log 7$",
+      "$\\log 12$",
+      "$\\log 35$",
+      "$12\\log 1$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The sum of logarithms is the logarithm of the product."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which is equivalent to $3\\ln x - \\dfrac{1}{2}\\ln y$ for $x, y > 0$?",
+     "choices": [
+      "$\\ln\\dfrac{3x}{2y}$",
+      "$\\ln\\dfrac{x^3}{\\sqrt{y}}$",
+      "$\\dfrac{\\ln x^3}{\\ln\\sqrt{y}}$",
+      "$\\ln\\left(x^3 - \\sqrt{y}\\right)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Move the coefficients to exponents, then subtract as a quotient."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $\\log_b 2 = p$ and $\\log_b 3 = q$, what is $\\log_b 24$?",
+     "choices": [
+      "$3p + q$",
+      "$3p + 3q$",
+      "$p^3q$",
+      "$p + 3q$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$24 = 2^3 \\cdot 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $g(x) = \\log_2(x^5)$, for $x > 0$, is a vertical dilation of the graph of $f(x) = \\log_2 x$. By what factor?",
+     "choices": [
+      "$\\log_2 5$",
+      "$\\dfrac{1}{5}$",
+      "$32$",
+      "$5$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\log_2 x^5 = 5\\log_2 x$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "What is the exact value of $\\log_4 9 \\cdot \\log_3 8$?",
+     "choices": [
+      "$\\log_{12} 72$",
+      "$\\dfrac{3}{2}$",
+      "$3$",
+      "$6$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{2\\ln 3}{2\\ln 2} \\cdot \\dfrac{3\\ln 2}{\\ln 3} = 3$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which is equivalent to $\\log_9 x$ for $x > 0$?",
+     "choices": [
+      "$2\\log_3 x$",
+      "$\\dfrac{1}{2}\\log_3 x$",
+      "$\\log_3 x^2$",
+      "$\\log_3 x - 3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\log_9 x = \\dfrac{\\log_3 x}{\\log_3 9} = \\dfrac{\\log_3 x}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the value of $\\log_6 72 - \\log_6 2$?",
+     "choices": [
+      "$2$",
+      "$36$",
+      "$6$",
+      "$\\log_6 70$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\log_6 36 = 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The graph of $y = \\ln(kx)$ is the graph of $y = \\ln x$ translated up $1.5$ units. What is $k$?",
+     "choices": [
+      "$0.405$",
+      "$31.623$",
+      "$1.500$",
+      "$4.482$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\ln k = 1.5$, so $k = e^{1.5} \\approx 4.482$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Which value of $x > 0$ satisfies $\\log_2 x + \\log_5 x = 4$?",
+     "choices": [
+      "$10.079$",
+      "$16.000$",
+      "$6.945$",
+      "$2.639$"
+     ],
+     "correctIndex": 2,
+     "explanation": "By change of base, $\\ln x\\left(\\dfrac{1}{\\ln 2} + \\dfrac{1}{\\ln 5}\\right) = 4$, so $x \\approx 6.945$. Check with intersect."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which statement is true for all $x > 1$?",
+     "choices": [
+      "$\\ln(x^2 - 1) = \\ln x^2 - \\ln 1$",
+      "$\\ln(x^2 - 1) = \\ln(x - 1) + \\ln(x + 1)$",
+      "$\\ln(x^2 - 1) = 2\\ln x - 1$",
+      "$\\ln(x^2 - 1) = \\left(\\ln(x - 1)\\right)\\left(\\ln(x + 1)\\right)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Factor $x^2 - 1 = (x - 1)(x + 1)$ and use the product property. There is no rule for the logarithm of a difference."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Symbolic Manipulations",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $g(x) = 2\\log_3 x + \\log_3(x + 2) - 1$ and $h(x) = \\ln(8x^3)$, both for $x > 0$.\n\n**Part A**\n\n(i) Write $g(x)$ as a single logarithm base $3$.\n\n(ii) Write $h(x)$ in the form $a + b\\ln x$, where $a$ and $b$ are exact.\n\n**Part B**\n\n(i) Find the exact value of $\\log_2 12 - \\log_2 3 + \\log_2 8$.\n\n(ii) Write $\\log_8 x$ in terms of $\\log_2 x$.\n\n**Part C** Let $k(x) = \\log_2(16x)$.\n\n(i) Describe the graph of $k$ as a **horizontal** transformation of the graph of $y = \\log_2 x$.\n\n(ii) Describe the graph of $k$ as a **vertical** transformation of the graph of $y = \\log_2 x$, and show why both descriptions are correct.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): log base 3 of (x^2 (x + 2) / 3)"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): 3 ln 2 + 3 ln x (or ln 8 + 3 ln x)"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): 5"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): (1/3) log base 2 of x"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): horizontal dilation by a factor of 1/16"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): vertical translation up 4, because log2(16x) = log2 16 + log2 x = 4 + log2 x"
+      }
+     ],
+     "solution": "**A** (i) $\\log_3 x^2 + \\log_3(x + 2) - \\log_3 3 = \\log_3\\dfrac{x^2(x + 2)}{3}$. (ii) $\\ln 8 + 3\\ln x$.\n\n**B** (i) $\\log_2\\dfrac{12 \\cdot 8}{3} = \\log_2 32 = 5$. (ii) $\\dfrac{\\log_2 x}{\\log_2 8} = \\dfrac{1}{3}\\log_2 x$.\n\n**C** (i) A horizontal dilation by a factor of $\\dfrac{1}{16}$. (ii) A vertical translation up $4$, because $\\log_2(16x) = \\log_2 16 + \\log_2 x = 4 + \\log_2 x$."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "Which expression is equivalent to $\\log_2(8x)$ for $x > 0$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "Which expression is equivalent to $\\ln \\dfrac{x^3}{y}$ for $x, y > 0$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the value of $\\log_4 32$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the value of $2\\log 5 + \\log 4$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "The graph of $g(x) = \\log_3(9x)$ is a transformation of the graph of $f(x) = \\log_3 x$. Which describes it?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.13 Exponential and Logarithmic Equations and Inequalities",
+   "focus": "## AP exam focus: check every logarithm\n:::key Method\n1. Isolate the exponential or combine the logarithms.\n2. Rewrite in the other form.\n3. **Check** that each logarithm in the original equation has a positive input. Reject solutions that fail.\n:::\n\n:::example An equation in disguise\nSolve $e^{2x} - 5e^x + 6 = 0$.\n:::solution\nLet $u = e^x$: $u^2 - 5u + 6 = 0$ gives $u = 2$ or $u = 3$. So $x = \\ln 2$ or $x = \\ln 3$.\n:::\n:::\n\n:::warning Inequalities with a small base\nIf $0 < b < 1$, then $\\log_b x$ and $b^x$ are decreasing, so the inequality **reverses**.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What is the solution of $\\log_3(x + 1) = 2$?",
+     "choices": [
+      "$x = 7$",
+      "$x = 5$",
+      "$x = 9$",
+      "$x = 8$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$x + 1 = 3^2 = 9$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What are all solutions of $\\log_6 x + \\log_6(x - 5) = 2$?",
+     "choices": [
+      "$x = \\dfrac{17}{2}$ only",
+      "$x = 9$ and $x = -4$",
+      "$x = 9$ only",
+      "$x = -4$ only"
+     ],
+     "correctIndex": 2,
+     "explanation": "$x(x - 5) = 36$ gives $x = 9$ or $x = -4$. The logarithms are not defined at $-4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the exact solution of $4 \\cdot 5^{x} = 28$?",
+     "choices": [
+      "$x = \\log_{20} 28$",
+      "$x = \\log_5 7$",
+      "$x = \\log_7 5$",
+      "$x = \\dfrac{7}{5}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$5^x = 7$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the inverse of $f(x) = 2 \\cdot 3^{x-1} + 4$?",
+     "choices": [
+      "$f^{-1}(x) = \\log_3\\left(\\dfrac{x - 4}{2}\\right) + 1$",
+      "$f^{-1}(x) = \\dfrac{\\log_3(x - 4)}{2} + 1$",
+      "$f^{-1}(x) = \\log_3\\left(\\dfrac{x - 4}{2}\\right) - 1$",
+      "$f^{-1}(x) = \\log_3\\left(\\dfrac{x}{2} - 4\\right) + 1$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Subtract $4$, divide by $2$, take $\\log_3$, then add $1$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "What are all real solutions of $e^{2x} - 3e^x - 4 = 0$?",
+     "choices": [
+      "$x = \\ln 4$ and $x = 0$",
+      "$x = 4$ and $x = -1$",
+      "There are no real solutions.",
+      "$x = \\ln 4$ only"
+     ],
+     "correctIndex": 3,
+     "explanation": "$(e^x - 4)(e^x + 1) = 0$. $e^x = -1$ has no real solution."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "What is the solution set of $\\log_2(x - 3) \\le 4$?",
+     "choices": [
+      "$x \\le 19$",
+      "$0 < x \\le 19$",
+      "$3 < x \\le 19$",
+      "$3 < x \\le 11$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$x - 3 \\le 16$ gives $x \\le 19$, and the logarithm needs $x > 3$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "What is the solution set of $\\left(\\dfrac{1}{2}\\right)^x > 8$?",
+     "choices": [
+      "$x > -3$",
+      "$x < -3$",
+      "$x < 3$",
+      "$x > 3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$2^{-x} > 2^3$ gives $-x > 3$, so $x < -3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "What is the solution of $3(1.25)^{x} = 2^{x} + 1$ with $x > 0$?",
+     "choices": [
+      "$1.800$",
+      "$4.772$",
+      "$2.340$",
+      "$1.000$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Graph both sides and use intersect: $x \\approx 1.800$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "What is the solution of $\\ln(x + 4) = 6 - x$?",
+     "choices": [
+      "$6.000$",
+      "$2.071$",
+      "$1.386$",
+      "$3.929$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The graphs meet once, at about $(3.929, 2.071)$. The solution is the $x$-coordinate."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For which values of $x$ is $5 - 2^{x} > \\ln(x + 3)$?",
+     "choices": [
+      "$x < 1.781$",
+      "$x > 1.781$",
+      "$-3 < x < 1.781$",
+      "$-3 < x < 2.322$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The graphs meet at $x \\approx 1.781$. The logarithm is defined only for $x > -3$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Symbolic Manipulations",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "**Part A**\n\n(i) Solve $\\log_2(x + 6) - \\log_2(x - 1) = 3$.\n\n(ii) Solve $9^{x} - 4 \\cdot 3^{x} + 3 = 0$.\n\n**Part B**\n\n(i) Solve $\\ln(2x - 1) < 0$.\n\n(ii) Give the exact solution of $6e^{0.5x} = 42$.\n\n**Part C** Let $f(x) = 4\\log_3(x + 2) - 8$.\n\n(i) Find $f^{-1}(x)$.\n\n(ii) Solving $\\log x + \\log(x + 3) = 1$ gives $x = 2$ and $x = -5$ in the algebra. Explain which must be rejected and why.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): x = 2"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): x = 0 and x = 1"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): 1/2 < x < 1"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): x = 2 ln 7"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): f^-1(x) = 3^((x + 8)/4) - 2"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): reject x = -5, because log(-5) (a negative input) is not defined"
+      }
+     ],
+     "solution": "**A** (i) $\\dfrac{x + 6}{x - 1} = 8$ gives $7x = 14$, so $x = 2$. Both logarithms are defined. (ii) Let $u = 3^x$: $(u - 1)(u - 3) = 0$, so $x = 0$ or $x = 1$.\n\n**B** (i) $0 < 2x - 1 < 1$, so $\\dfrac{1}{2} < x < 1$. (ii) $e^{0.5x} = 7$, so $x = 2\\ln 7$.\n\n**C** (i) $\\log_3(y + 2) = \\dfrac{x + 8}{4}$, so $f^{-1}(x) = 3^{(x+8)/4} - 2$. (ii) Reject $x = -5$. The inputs $x$ and $x + 3$ would be negative, and logarithms of negative numbers are not real."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "What is the solution of $3^{2x - 1} = 27$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the solution of $5e^{0.2t} = 40$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the solution set of $\\log_2(x + 3) + \\log_2(x - 3) = 4$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which describes all solutions of $2^x > 50$?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "What is the inverse of $f(x) = 2 + 3\\ln(x - 1)$?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.14 Logarithmic Function Context and Data Modeling",
+   "focus": "## AP exam focus: when is a model logarithmic?\nLook for inputs that change by a constant **ratio** while outputs change by a constant **amount**.\n\n:::example Building the model\n$f(x) = a + b\\ln x$, with $f(1) = 20$ and $f(e) = 26$. Find $f(x)$.\n:::solution\n$f(1) = a = 20$, and $f(e) = a + b = 26$, so $b = 6$: $f(x) = 20 + 6\\ln x$.\n:::\n:::\n\n:::tip Calculator skill\n**LnReg** gives $y = a + b\\ln x$. All inputs must be positive.\n:::\n\n:::warning\nLogarithmic models keep increasing, but more and more slowly. The rate of change is positive and decreasing.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The model $h(t) = 12 + 5\\log_2 t$ gives the height of a plant, in cm, after $t$ weeks, $t \\ge 1$. What is the height at $t = 8$?",
+     "choices": [
+      "$27$ cm",
+      "$52$ cm",
+      "$22$ cm",
+      "$17$ cm"
+     ],
+     "correctIndex": 0,
+     "explanation": "$12 + 5(3) = 27$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which model fits the data?\n\n| $x$ | $1$ | $3$ | $9$ | $27$ |\n|---|---|---|---|---|\n| $y$ | $4$ | $10$ | $16$ | $22$ |",
+     "choices": [
+      "$y = 6 + 4\\log_3 x$",
+      "$y = 4 + 3x$",
+      "$y = 4 \\cdot 6^x$",
+      "$y = 4 + 6\\log_3 x$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each time $x$ is multiplied by $3$, $y$ increases by $6$, and $y = 4$ when $x = 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For the model $S(n) = 40 + 15\\log n$, what happens to $S$ when $n$ is multiplied by $100$?",
+     "choices": [
+      "It increases by $1500$.",
+      "It is multiplied by $30$.",
+      "It increases by $30$.",
+      "It increases by $15$."
+     ],
+     "correctIndex": 2,
+     "explanation": "$15\\log 100 = 30$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A logarithmic model $f(x) = a + b\\log_2 x$ has $f(2) = 11$ and $f(16) = 5$. What is $f(1)$?",
+     "choices": [
+      "$9$",
+      "$13$",
+      "$11$",
+      "$17$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$a + b = 11$ and $a + 4b = 5$, so $b = -2$ and $a = 13 = f(1)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The number of new words a student remembers is modeled by $W(d) = 10 + 8\\ln d$ after $d$ days, $d \\ge 1$. Which describes the rate of change of $W$?",
+     "choices": [
+      "Positive and decreasing",
+      "Positive and increasing",
+      "Constant",
+      "Negative and decreasing"
+     ],
+     "correctIndex": 0,
+     "explanation": "The graph is increasing and concave down."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The time to reach a population $P$ is $t(P) = 5\\log_2\\left(\\dfrac{P}{100}\\right)$ hours. Which gives the population at time $t$?",
+     "choices": [
+      "$P = 2^{t/5} + 100$",
+      "$P = 100 \\cdot 5^{t/2}$",
+      "$P = 100 \\cdot 2^{5t}$",
+      "$P = 100 \\cdot 2^{t/5}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{t}{5} = \\log_2\\dfrac{P}{100}$, so $\\dfrac{P}{100} = 2^{t/5}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Logarithmic regression $y = a + b\\ln x$ is used on the data.\n\n| $x$ | $1$ | $2$ | $4$ | $7$ | $10$ | $15$ |\n|---|---|---|---|---|---|---|\n| $y$ | $5.1$ | $8.4$ | $12.2$ | $14.9$ | $16.7$ | $18.9$ |\n\nWhat does the model predict at $x = 20$?",
+     "choices": [
+      "About $11.654$",
+      "About $25.200$",
+      "About $20.299$",
+      "About $21.100$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The regression is about $y = 5.018 + 5.101\\ln x$. At $x = 20$ it gives about $20.299$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The model $T(x) = 3.2 + 4.5\\ln x$ gives a time in seconds for $x$ items. For how many items is the time $15$ seconds?",
+     "choices": [
+      "About $15.386$",
+      "About $13.766$",
+      "About $28.032$",
+      "About $2.622$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\ln x = \\dfrac{11.8}{4.5}$, so $x = e^{2.622} \\approx 13.766$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A model is $f(x) = 6 + 2.4\\ln x$ for $x \\ge 1$. What is the average rate of change of $f$ over $[1, 10]$ compared with over $[10, 100]$?",
+     "choices": [
+      "$10$ times as large",
+      "$100$ times as large",
+      "$2.4$ times as large",
+      "The same"
+     ],
+     "correctIndex": 0,
+     "explanation": "Both changes in output are $2.4\\ln 10 \\approx 5.526$, but the intervals have lengths $9$ and $90$: $0.614$ and $0.0614$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Why must the domain of the model $f(x) = 30 - 7\\ln x$, for the price of a used item after $x$ years, be restricted for large $x$?",
+     "choices": [
+      "The logarithm is not defined for large $x$.",
+      "The model approaches a horizontal asymptote at $30$.",
+      "The model eventually starts to increase.",
+      "The model eventually gives negative prices."
+     ],
+     "correctIndex": 3,
+     "explanation": "$-7\\ln x$ decreases without bound, so the output becomes negative after about $e^{30/7} \\approx 73$ years."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Modeling a Non-Periodic Context",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "A student learns vocabulary. After $1$ hour of study the student knows $24$ words, and after $4$ hours the student knows $45$ words. The number of words known is modeled by $W(t) = a + b\\ln t$ for $t \\ge 1$.\n\n**Part A**\n\n(i) Write two equations that can be used to find $a$ and $b$.\n\n(ii) Find $a$ and $b$ as decimal approximations.\n\n**Part B**\n\n(i) Find the average rate of change of $W$ from $t = 1$ to $t = 4$, with units.\n\n(ii) Interpret your answer to (i) in context.\n\n**Part C**\n\n(i) Use the average rate of change from part B to estimate $W(8)$, starting from $W(4)$. Compare it with $W(8)$ from the model.\n\n(ii) Explain, using the shape of the graph of $W$, why the estimate is greater than the model for all $t > 4$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): 24 = a + b ln 1 and 45 = a + b ln 4"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): a = 24 and b is about 15.148"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): 7 words per hour, with units"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): from 1 hour to 4 hours of study the student learned 7 words per hour on average"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): estimate 73, which is greater than W(8), about 55.5"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): W is concave down, so its rate of change decreases and the graph lies below the secant line for t > 4"
+      }
+     ],
+     "solution": "**A** (i) $24 = a + b\\ln 1$ and $45 = a + b\\ln 4$. (ii) $a = 24$ and $b = \\dfrac{21}{\\ln 4} \\approx 15.148$.\n\n**B** (i) $\\dfrac{45 - 24}{3} = 7$ words per hour. (ii) From $1$ to $4$ hours of study, the student learned an average of $7$ words per hour.\n\n**C** (i) The estimate is $45 + 4(7) = 73$. The model gives $W(8) = 24 + 15.148\\ln 8 \\approx 55.5$, so the estimate is greater. (ii) $W$ is concave down. Its rate of change keeps decreasing, so for $t > 4$ the graph lies below the secant line."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "The pH of a solution is $\\text{pH} = -\\log[\\text{H}^+]$. If the hydrogen ion concentration $[\\text{H}^+]$ is multiplied by $100$, how does the pH change?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "The sound level of a noise is $L = 10\\log\\dfrac{I}{I_0}$ decibels. If the intensity $I$ is multiplied by $10$, how does $L$ change?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "For which data set is a logarithmic model most appropriate?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "A model is $y = 12 + 5\\ln x$. What does the model predict when $x = e^2$?",
+     "difficulty": "easy",
+     "calculator": 0
+    },
+    {
+     "stem": "On the Richter scale, $M = \\log\\dfrac{A}{A_0}$. How does the amplitude of a magnitude $7$ earthquake compare with that of a magnitude $4$ earthquake?",
+     "difficulty": "medium",
+     "calculator": 0
+    }
+   ]
+  },
+  {
+   "lesson": "2.15 Semi-log Plots",
+   "focus": "## AP exam focus: reading a semi-log plot\nOn a semi-log plot the **vertical** axis is logarithmic. Exponential data then look **linear**.\n\n$$y = ab^x \\quad\\Longrightarrow\\quad \\log_n y = (\\log_n b)\\,x + \\log_n a$$\n\nSo the slope is $\\log_n b$ and the intercept is $\\log_n a$.\n\n:::example From line to model\nA semi-log plot shows the line $\\log y = 0.301x + 1$. Find the model.\n:::solution\n$b = 10^{0.301} \\approx 2$ and $a = 10^1 = 10$, so $y \\approx 10 \\cdot 2^x$.\n:::\n:::\n\n:::tip Why use one?\nData that range from tiny to huge can be read on one graph, and it is easy to **see** whether growth is exponential.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The vertical axis of a semi-log plot is marked $1, 10, 100, 1000$ at equal spaces. What is the value halfway (in distance) between $10$ and $100$?",
+     "choices": [
+      "$55$",
+      "$10\\sqrt{10} \\approx 31.6$",
+      "$50$",
+      "$45$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Halfway on the logarithmic scale is $\\log y = 1.5$, so $y = 10^{1.5}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Data are graphed on a semi-log plot, as shown.\n\n![Semi-log plot](/course-img/ap-precalc/u2-semilog.svg)\n\nWhich model fits the data?",
+     "choices": [
+      "$y = 10 \\cdot 10^{x/2}$",
+      "$y = 10 + 990x$",
+      "$y = 10 \\cdot 10^{2x}$",
+      "$y = 10 \\cdot 100^{x}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The points $(0, 10)$ and $(4, 1000)$ are on the line. $\\log y$ goes from $1$ to $3$ in $4$ units, so the slope is $\\dfrac{1}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The function $y = 5 \\cdot 100^x$ is graphed on a semi-log plot with $\\log y$ on the vertical axis. What are the slope and intercept of the line?",
+     "choices": [
+      "Slope $100$, intercept $5$",
+      "Slope $2$, intercept $5$",
+      "Slope $\\log 5$, intercept $2$",
+      "Slope $2$, intercept $\\log 5$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\log y = \\log 5 + x\\log 100 = 2x + \\log 5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "On a semi-log plot, data points lie close to a line with **negative** slope. Which describes the data?",
+     "choices": [
+      "Negative outputs",
+      "Exponential growth",
+      "Exponential decay",
+      "Linear decrease"
+     ],
+     "correctIndex": 2,
+     "explanation": "A negative slope means $\\log b < 0$, so $0 < b < 1$. The outputs are still positive."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Two data sets appear as parallel lines on the same semi-log plot. Which must be true about their models $y = a_1b_1^x$ and $y = a_2b_2^x$?",
+     "choices": [
+      "$a_1 - a_2 = b_1 - b_2$",
+      "$b_1 = b_2$ and $a_1 \\ne a_2$",
+      "$a_1 = b_1$ and $a_2 = b_2$",
+      "$a_1 = a_2$ and $b_1 \\ne b_2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Equal slopes mean $\\log b_1 = \\log b_2$. Different lines have different intercepts."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A semi-log plot uses $\\log_2 y$ on the vertical axis. The line passes through $(0, 3)$ and $(2, 7)$, where the second coordinate is $\\log_2 y$. What is $y$ in terms of $x$?",
+     "choices": [
+      "$y = 8 \\cdot 4^x$",
+      "$y = 3 \\cdot 2^x$",
+      "$y = 3 + 2x$",
+      "$y = 8 \\cdot 2^x$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\log_2 y = 2x + 3$, so $y = 2^3 \\cdot (2^2)^x = 8 \\cdot 4^x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Values are shown.\n\n| $x$ | $0$ | $1$ | $2$ | $3$ |\n|---|---|---|---|---|\n| $\\log y$ | $0.5$ | $0.8$ | $1.1$ | $1.4$ |\n\nWhich must be true about $y$ as a function of $x$?",
+     "choices": [
+      "It is quadratic, because the differences are $0.3$.",
+      "It is logarithmic, because logarithms are used.",
+      "It is linear, because $\\log y$ is linear in $x$.",
+      "It is exponential, because $\\log y$ is linear in $x$."
+     ],
+     "correctIndex": 3,
+     "explanation": "A constant difference of $0.3$ in $\\log y$ means $y$ is multiplied by $10^{0.3} \\approx 2$ each time."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A line on a semi-log plot has equation $\\log y = 0.176x + 0.845$. Which exponential model is it?",
+     "choices": [
+      "$y \\approx 2.328(1.192)^x$",
+      "$y \\approx 1.500(6.998)^x$",
+      "$y \\approx 6.998(1.500)^x$",
+      "$y \\approx 0.845(0.176)^x$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$a = 10^{0.845} \\approx 6.998$ and $b = 10^{0.176} \\approx 1.500$. The last option uses $e$ instead of $10$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The data are graphed on a semi-log plot with $\\log y$ on the vertical axis.\n\n| $x$ | $0$ | $1$ | $2$ | $3$ | $4$ |\n|---|---|---|---|---|---|\n| $y$ | $3.1$ | $7.9$ | $20.5$ | $51.0$ | $130.2$ |\n\nWhat is the slope of the linear regression for $\\log y$ against $x$?",
+     "choices": [
+      "About $2.545$",
+      "About $0.406$",
+      "About $0.493$",
+      "About $29.730$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Put $\\log y$ in a list and find the linear regression: $\\log y \\approx 0.406x + 0.493$. So $b \\approx 10^{0.406} \\approx 2.545$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "On a semi-log plot with $\\ln P$ on the vertical axis, a population is the line $\\ln P = 0.035t + 4.6$, with $t$ in years. What is the doubling time?",
+     "choices": [
+      "$19.804$ years",
+      "$8.601$ years",
+      "$28.571$ years",
+      "$57.143$ years"
+     ],
+     "correctIndex": 0,
+     "explanation": "$P = e^{4.6}e^{0.035t}$. Solve $e^{0.035t} = 2$: $t = \\dfrac{\\ln 2}{0.035} \\approx 19.804$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Function Concepts",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "The number of cases of an illness is recorded.\n\n| $d$ | $0$ | $2$ | $4$ | $6$ |\n|---|---|---|---|---|\n| $C(d)$ | $20$ | $45$ | $101$ | $228$ |\n\n**Part A**\n\n(i) Find $\\log C$ for each value of $d$, to three decimal places.\n\n(ii) Explain why a semi-log plot of these data is nearly linear.\n\n**Part B** The line of best fit on the semi-log plot is $\\log C = 0.176d + 1.301$.\n\n(i) Write $C$ as an exponential function of $d$.\n\n(ii) Interpret the base of your function in context, if $d$ is in days.\n\n**Part C**\n\n(i) Use the model to predict the number of cases on day $10$.\n\n(ii) Explain one advantage of a semi-log plot over an ordinary plot for these data.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A(i): 1.301, 1.653, 2.004 and 2.358"
+      },
+      {
+       "points": 1,
+       "criterion": "A(ii): log C increases by a nearly constant amount (about 0.352) for each equal step of 2 in d"
+      },
+      {
+       "points": 1,
+       "criterion": "B(i): C = 10^1.301 * (10^0.176)^d, about 20(1.5)^d"
+      },
+      {
+       "points": 1,
+       "criterion": "B(ii): the number of cases is multiplied by about 1.5 (grows about 50 percent) each day"
+      },
+      {
+       "points": 1,
+       "criterion": "C(i): about 1150 (accept 1140 to 1160)"
+      },
+      {
+       "points": 1,
+       "criterion": "C(ii): it shows small and large values clearly on one graph, or it makes exponential growth easy to recognize as a line"
+      }
+     ],
+     "solution": "**A** (i) $1.301,\\ 1.653,\\ 2.004,\\ 2.358$. (ii) For each step of $2$ in $d$, $\\log C$ increases by about $0.352$, which is nearly constant.\n\n**B** (i) $C(d) = 10^{1.301}\\left(10^{0.176}\\right)^d \\approx 20(1.5)^d$. (ii) The number of cases is multiplied by about $1.5$ each day, a growth of about $50\\%$ per day.\n\n**C** (i) $10^{0.176(10) + 1.301} = 10^{3.061} \\approx 1151$ cases. (ii) Values from $20$ to more than $1000$ can be read on one graph, and exponential growth is easy to recognize because it appears as a line."
+    }
+   ],
+   "existing": [
+    {
+     "stem": "Exponential data $y = ab^x$ are graphed on a semi-log plot with $\\log y$ on the vertical axis. What is the slope of the resulting line?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "A line on a semi-log plot has equation $\\log y = 0.3x + 2$. Which exponential model is equivalent?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "A semi-log plot shows the line $\\ln y = 0.5x + 1$. Which is an equivalent model?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "Which data set would appear linear on a semi-log plot?",
+     "difficulty": "medium",
+     "calculator": 0
+    },
+    {
+     "stem": "A base-$10$ semi-log plot of a quantity against time in years is a line with slope $0.0414$. Which is the best interpretation?",
+     "difficulty": "hard",
+     "calculator": 0
+    }
+   ]
+  }
+ ]
+}

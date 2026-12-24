@@ -73,6 +73,7 @@ const lines = (s) => esc(alignEq(autoMath(s))).replace(/\n/g, "<br>");
     <div class="who"><div><b>Name</b>${esc(m.studentName || "")}</div><div><b>Grade</b>${esc(m.grade || "")}</div><div><b>Date</b></div></div>
     ${d.items.map((x, i) => `<div class="q"><span class="n">${i + 1}.</span>${lines(x.q)}<div class="work" style="height:${space}px"></div></div>`).join("")}
     <div class="foot"><span>Satya Academy · satyaacademy.org</span><span>Show your working in the space given.</span></div>
+    <p class="sub" style="font-size:.8rem;margin:.4rem 0 0">AI-generated, expert-reviewed. If you still find any errors, please let us know.</p>
     ${d.key ? `<section class="key"><h2>Answer key</h2><ol>${d.items.map((x) => `<li>${lines(x.a || "—")}</li>`).join("")}</ol></section>` : ""}`;
   const go = () => { if (window.renderMathInElement) renderMathInElement(box, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }, { left: "$", right: "$", display: false }], throwOnError: false }); };
   window.renderMathInElement ? go() : window.addEventListener("load", go);

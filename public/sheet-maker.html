@@ -22,6 +22,9 @@
   .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}@media(max-width:900px){.two{grid-template-columns:1fr}}
   .prev{display:flex;flex-direction:column;gap:.6rem;max-height:80vh;overflow:auto;background:var(--surface2);padding:.6rem;border-radius:10px}.prev img{width:100%;border:1px solid var(--line)}
   .note{color:var(--muted);font-size:.9rem;margin:.3rem 0}
+  .lib summary{cursor:pointer;padding:.35rem .2rem;font-weight:600}.lib details details{margin-left:1.2rem}.lib .cnt{color:var(--muted);font-weight:400;font-size:.85rem}
+  .lib .file{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.3rem 0 .3rem 1.2rem;padding:.4rem .6rem;border:1px solid var(--line);border-radius:10px}.lib .file .nm{flex:1;min-width:12rem;overflow-wrap:anywhere}
+  .lib .tag{font-size:.75rem;padding:.1rem .5rem;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
 </style><script src="/features.js" data-needs="sheets"></script></head><body>
 <main class="sm" id="app"><p>Loading…</p></main>
 <script src="/app.js"></script>
@@ -40,29 +43,36 @@ const toastMsg = (m, bad) => { const t = Q("#msg"); if (t) { t.textContent = m; 
   <div class="row" style="justify-content:space-between"><h1>📝 Sheet maker</h1><a class="btn secondary small" href="/teacher" style="width:auto">← Dashboard</a></div>
   <p class="note">Turn a worksheet PDF into an interactive sheet for the class board. Graphs are cut from the PDF; ChatGPT writes the questions.</p>
   <p id="msg" class="note" aria-live="polite"></p>
+  <section class="step lib"><h2>📁 My saved worksheets and homework</h2><div id="lib"><p class="note">Loading…</p></div></section>
   <section class="step"><h2><b>1</b>Open the worksheet PDF</h2>
     <div class="row"><input type="file" id="pdf" accept="application/pdf"><span class="note">Typed worksheets work best. Up to 20 pages.</span></div></section>
-  <section class="step" id="s2" hidden><h2><b>2</b>Drag a box round each graph</h2>
+  <section class="step" id="s2" hidden><h2><b>2</b>Drag a box round each graph or diagram</h2>
     <p class="note">Graphs are numbered in the order you box them — go top to bottom, page by page. Click a graph below to remove it.</p>
     <div class="graphs" id="graphs"></div><div class="pages" id="pages" style="margin-top:.8rem"></div></section>
   <section class="step" id="s3" hidden><h2><b>3</b>Ask ChatGPT</h2>
     <p class="note">Open ChatGPT, attach the worksheet PDF (and its solutions PDF if you have one), paste this prompt and send.</p>
+    <div class="row" style="margin-bottom:.5rem"><label>Make <select id="mode"><option value="class">Class sheet (notes + practice)</option><option value="hw">Homework — my exact problems</option></select></label>
+      <label id="hwqbox" hidden>Which questions <input id="hwq" placeholder="all, or 1-10, 15" style="width:10rem"></label></div>
+    <p class="note" id="modenote" hidden>Every problem is kept word for word with its graphs, in the same Satya Academy layout, colours and work space. Nothing is re-invented.</p>
     <div class="row" style="margin-bottom:.5rem"><label><input type="checkbox" id="hasSol"> I'm also attaching a solutions PDF</label>
       <label>Course <input id="course" value="AP Calculus AB/BC" style="width:14rem"></label><label>Unit <input id="unit" placeholder="Unit 1 · Limits and Continuity" style="width:16rem"></label></div>
     <textarea id="prompt" rows="9" readonly></textarea>
     <div class="row"><button class="btn small" type="button" id="copy" style="width:auto">📋 Copy prompt</button></div></section>
   <section class="step" id="s4" hidden><h2><b>4</b>Paste ChatGPT's answer and check it</h2>
     <div class="two"><div><textarea id="md" rows="28" placeholder="Paste ChatGPT's answer here"></textarea>
+      <label id="keybox"><input type="checkbox" id="anskey" checked> Homework: add the answer key on the last page</label>
       <div class="row"><button class="btn small" type="button" id="prevbtn" style="width:auto">👁 Update preview</button><span class="note">Fix any wording here, then update the preview.</span></div></div>
       <div class="prev" id="prev"><p class="note">The preview shows here.</p></div></div></section>
   <section class="step" id="s5" hidden><h2><b>5</b>Save</h2>
     <div class="row"><label>File name <input id="fname" style="width:22rem"></label>
       <button class="btn small" type="button" id="save" style="width:auto">💾 Save to My folders</button>
       <button class="btn secondary small" type="button" id="dl" style="width:auto">⬇ Download .md</button>
-      <button class="btn secondary small" type="button" id="pdfdl" style="width:auto">📄 Download PDF</button></div>
-    <p class="note">Saved sheets appear in My folders (top level). In class: My folders → Insert.</p></section>
+      <button class="btn secondary small" type="button" id="pdfdl" style="width:auto">📄 Download PDF</button>
+      <button class="btn small" type="button" id="both" style="width:auto">💾 + 📄 Save and get PDF</button></div>
+    <p class="note">A homework PDF ends with the answer key while the box in step 4 is ticked; untick it for a copy without answers. The .md file always has the answers inside, so keep it for yourself. Sheets are filed by the course, unit and title lines at the top of the text in step 4. In class: My folders → Saved sheets → subject → unit → lesson → Insert.</p></section>
   <section class="step" id="s6" hidden><h2><b>6</b>Homework sheets</h2>
-    <p class="note">Save the class sheet first. Each button copies a ChatGPT prompt built from the sheet above. Paste ChatGPT's answer into step 4 (replacing the text), check the preview, then save or download it — the file name is set for you.</p>
+    <div class="row"><button class="btn small" type="button" id="hwexact" style="width:auto">📄 Homework from my exact problems</button><span class="note">Uses the worksheet PDF opened in step 1 and its boxed graphs, with your own questions word for word. For a different homework PDF, open it in step 1 first.</span></div>
+    <p class="note" style="margin-top:.8rem"><b>Or let ChatGPT write new questions.</b> Save the class sheet first. Each button copies a ChatGPT prompt built from the sheet above. Paste ChatGPT's answer into step 4 (replacing the text), check the preview, then save or download it — the file name is set for you.</p>
     <div class="row"><label>Questions <input id="hwn" type="number" min="4" max="20" value="8" style="width:4.5rem"></label>
       <button class="btn small" type="button" data-hw="1" style="width:auto">📝 Homework sheet 1</button>
       <button class="btn small" type="button" data-hw="2" style="width:auto">📝 Homework sheet 2</button></div>
@@ -79,16 +89,19 @@ const toastMsg = (m, bad) => { const t = Q("#msg"); if (t) { t.textContent = m; 
       <button class="btn small" type="button" id="isave" style="width:auto">💾 Save to lesson</button>
       <button class="btn secondary small" type="button" id="idl" style="width:auto">⬇ Download .md</button></div>
     <p class="note" id="imsg" aria-live="polite"></p></section>`;
-  Q("#pdf").onchange = openPdf;
+  Q("#pdf").onchange = openPdf; Q("#lib").onclick = libClick; drawLib();
   Q("#copy").onclick = () => { navigator.clipboard.writeText(Q("#prompt").value).then(() => toastMsg("Prompt copied. Paste it into ChatGPT with the PDF attached."), () => { Q("#prompt").select(); toastMsg("Press Ctrl+C to copy."); }); };
-  ["hasSol", "course", "unit"].forEach((id) => Q("#" + id).addEventListener("input", writePrompt));
+  Q("#mode").onchange = writePrompt;
+  Q("#hwexact").onclick = () => { Q("#mode").value = "hw"; writePrompt(); Q("#s3").scrollIntoView({ behavior: "smooth" }); Q("#copy").click(); };
+  Q("#both").onclick = async () => { if (await save()) await downloadPdf(true); };
+  ["hasSol", "course", "unit", "hwq"].forEach((id) => Q("#" + id).addEventListener("input", writePrompt));
   Q("#prevbtn").onclick = preview;
   Q("#icopy").onclick = () => navigator.clipboard.writeText(interactivePrompt()).then(() => toastMsg("Interactive prompt copied. Paste it into ChatGPT with the PDF attached."), () => toastMsg("Could not copy.", true));
   let IDX = { courses: [] }; try { IDX = await api("/api/teach/lesson-index"); } catch (e) { /* pickers stay empty */ }
   Q("#icourse").innerHTML += IDX.courses.map((c) => `<option value="${c.id}">${c.title.replace(/[<&]/g, "")}</option>`).join("");
   Q("#icourse").onchange = () => { const c = IDX.courses.find((x) => String(x.id) === Q("#icourse").value); Q("#ilesson").innerHTML = '<option value="">Lesson</option>' + (c ? c.lessons.map((l) => `<option value="${l.id}">${String(l.title).replace(/[<&]/g, "")}</option>`).join("") : ""); };
   Q("#isave").onclick = saveInteractive; Q("#icheck").onclick = () => showLint(true); Q("#idl").onclick = downloadInteractive;
-  Q("#save").onclick = save; Q("#dl").onclick = download; Q("#pdfdl").onclick = downloadPdf;
+  Q("#save").onclick = save; Q("#dl").onclick = download; Q("#pdfdl").onclick = () => downloadPdf();
   document.querySelectorAll("[data-hw]").forEach((b) => b.onclick = () => hwPrompt(+b.dataset.hw));
 })();
 
@@ -147,6 +160,8 @@ function drawGraphs() {
 }
 
 function writePrompt() {
+  const hw = Q("#mode").value === "hw"; Q("#hwqbox").hidden = Q("#modenote").hidden = !hw;
+  if (hw) { Q("#prompt").value = exactHomeworkPrompt(); return; }
   const sol = Q("#hasSol").checked, g = SM.graphs, title = SM.pdfName;
   const graphLines = g.length ? `The worksheet has ${g.length} graph${g.length > 1 ? "s" : ""}, numbered in reading order: ${g.map((x, i) => `Graph ${i + 1} is on page ${x.page}`).join("; ")}. Do not describe the graphs. Write [graph N right] on its own line directly BEFORE the text of the question that uses Graph N (never after its [space] line).` : "There are no graphs to place.";
   Q("#prompt").value = `Convert the attached worksheet into the Satya Academy sheet format. Reply with ONLY the sheet text in one code block.
@@ -168,9 +183,36 @@ unit: ${Q("#unit").value.trim() || "<unit>"}
 Worksheet: ${title}`;
 }
 
+// Homework made of the worksheet's own problems, word for word, in the class sheet's look.
+function exactHomeworkPrompt() {
+  const g = SM.graphs, sol = Q("#hasSol").checked, which = Q("#hwq").value.trim(), all = !which || /^all$/i.test(which);
+  const graphLines = g.length ? `The worksheet has ${g.length} boxed picture${g.length > 1 ? "s" : ""} (graphs or diagrams), numbered in reading order: ${g.map((x, i) => `Graph ${i + 1} is on page ${x.page}`).join("; ")}. Do not describe or redraw them. ${all ? "Place every one." : "Place each one that belongs to a question you include, keeping its number."} Write [graph N right] on its own line inside the block, directly BEFORE the text of the question that uses Graph N. If the student must draw or mark on the graph, write [graph N] (without "right") so it is large.` : "There are no pictures to place.";
+  return `Turn the attached worksheet into a HOMEWORK sheet in the Satya Academy sheet format, using MY EXACT PROBLEMS. Reply with ONLY the sheet text in one code block.
+
+Rules:
+- First three lines, each on its own line:
+title: <worksheet title> · Homework
+course: ${Q("#course").value.trim()}
+unit: ${Q("#unit").value.trim() || "<unit>"}
+- ${all ? "Include EVERY question the student has to answer, in the same order. Do not skip, merge, shorten or stop early." : `Include ONLY these questions, all of them, in the same order: ${which}.`} Leave out teaching notes and examples that are already solved.
+- Copy each question exactly: same words, same numbers, same units, same answer choices, same tables. Do NOT invent, simplify, correct or reword anything. If something cannot be read, write [unclear] there.
+- Put each question in its own :::yourturn N block, where N is its number on the worksheet, and close it with ::: on its own line. Do not repeat the number inside the block. No :::wedo, :::objectives or :::challenge blocks.
+- If several questions share one instruction (such as "Simplify."), write that instruction at the start of each of those blocks.
+- Put each part on its own line as **a.** **b.** **c.** with a blank line between parts, and write [space 70] on the line after each part that needs a written answer (use [space 120] for longer working). A question without parts gets one [space 120] at the end.
+- If a question has more than 6 parts, continue it in another block called :::yourturn N continued.
+- Put each multiple-choice option on its own line, with a blank line between options.
+- Maths in LaTeX: $...$ inline, use \\dfrac for fractions, \\le and \\ge for inequalities. Tables as Markdown tables.
+- ${graphLines}
+- Do not write +++; the pages break by themselves.
+- ${sol ? "Using the attached solutions, add" : "Add"} an :::answer block straight after each question block with the short answer, closed by ::: (they are collected into an answer key on the last page, so do not write the answers anywhere else).
+- No headings outside blocks, no extra commentary.
+- Before replying, check that the number of question blocks matches the worksheet.
+Worksheet: ${SM.pdfName}`;
+}
+
 // [graph 2] / [graph 2 right] -> the cropped picture inside the file.
 function withGraphs(text) {
-  return text.replace(/^```\w*\s*$/gm, "").replace(/\[graph\s+(\d{1,2})(\s+right)?\]/gi, (m, n, r) => { const g = SM.graphs[+n - 1]; return g ? `![graph${r ? " right" : ""}](${g.src})` : m; });
+  return text.replace(/^```\w*\s*$/gm, "").trim().replace(/\[graph\s+(\d{1,2})(\s+right)?\]/gi, (m, n, r) => { const g = SM.graphs[+n - 1]; return g ? `![graph${r ? " right" : ""}](${g.src})` : m; });
 }
 async function preview() {
   const text = Q("#md").value.trim(); if (!text) return toastMsg("Paste ChatGPT's answer first.", true);
@@ -178,11 +220,20 @@ async function preview() {
   try {
     if (!window.renderSheet) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "/sheet.js"; s.onload = res; s.onerror = () => rej(new Error("Could not load the sheet maker.")); document.head.appendChild(s); });
     const missing = [...text.matchAll(/\[graph\s+(\d{1,2})/gi)].map((m) => +m[1]).filter((n) => !SM.graphs[n - 1]);
-    const { meta, pages } = await window.renderSheet(withGraphs(text), (i, n) => toastMsg(`Drawing page ${i} of ${n}…`), { jpeg: true });
-    SM.last = { text: withGraphs(text), pages }; // the PDF reuses these pages if the text has not changed
+    const key = Q("#anskey").checked, { meta, pages, tall = [], answers = 0 } = await window.renderSheet(withGraphs(text), (i, n) => toastMsg(`Drawing page ${i} of ${n}…`), { jpeg: true, answers: key });
+    SM.last = { text: withGraphs(text), pages, key }; // the PDF reuses these pages if the text has not changed
     Q("#prev").innerHTML = pages.map((p, i) => `<img alt="Page ${i + 1}" src="${URL.createObjectURL(p.blob)}">`).join("");
-    if (meta.title && meta.title !== "Sheet") Q("#fname").value = meta.title.replace(/[^\w.\- ]+/g, " ").trim().slice(0, 80);
-    toastMsg(missing.length ? `Check: the text asks for Graph ${missing.join(", ")}, which you haven't boxed.` : `${pages.length} page${pages.length > 1 ? "s" : ""} ready. Save when it looks right.`, !!missing.length);
+    if (meta.title && meta.title !== "Sheet") Q("#fname").value = meta.title.replace(/[^\w.\- ]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+    const used = new Set([...text.matchAll(/\[graph\s+(\d{1,2})/gi)].map((m) => +m[1])), unused = SM.graphs.map((x, i) => i + 1).filter((n) => !used.has(n));
+    const qs = new Set([...text.matchAll(/^\s*:::\s*(?:wedo|yourturn|challenge)\s+(\S+)/gim)].map((m) => m[1])).size, checks = [];
+    if (missing.length) checks.push(`the text asks for Graph ${missing.join(", ")}, which you haven't boxed`);
+    const some = Q("#mode").value === "hw" && !/^(all)?$/i.test(Q("#hwq").value.trim()); // only some questions wanted: unused graphs are expected
+    if (unused.length && !some) checks.push(`Graph ${unused.join(", ")} is boxed but not used in the text`);
+    if (tall.length) checks.push(`${tall.join(", ")} is too long for one page and gets cut off: split it into two blocks`);
+    if (meta.homework && key && answers < qs) checks.push(answers ? `only ${answers} of ${qs} questions have an answer for the answer key` : "there are no answers in the text, so there is no answer key");
+    if (/\[unclear\]/i.test(text)) checks.push("ChatGPT marked something [unclear]");
+    const sum = `${pages.length} page${pages.length > 1 ? "s" : ""}, ${qs} question${qs === 1 ? "" : "s"}`;
+    toastMsg(checks.length ? `${sum}. Check: ${checks.join("; ")}.` : `${sum} ready. Save when it looks right.`, !!checks.length);
   } catch (err) { Q("#prev").innerHTML = ""; toastMsg(err.message || "Could not draw the sheet.", true); }
   finally { b.disabled = false; }
 }
@@ -204,7 +255,9 @@ function interactivePrompt() {
 Notes = the guided notes and worked examples. Practice = the "your turn" / practice questions. (If the worksheet has only one part, write only that sheet.)
 
 Rules for each sheet:
-- First line "# <title>", then "## " section headings. Keep my question wording. Maths in LaTeX: $...$ inline, \\\\dfrac for fractions.
+- First line "# <title>", then an italic line "*<course> · <unit>*".
+- Notes sheet: start with an :::objectives block (2-3 "I can" bullets), then one :::wedo N block per worked example / notes section (N = 1, 2, 3...). Practice sheet: one :::yourturn N block per question, numbered as on the worksheet. Close every block with ::: on its own line. Put a graph and its lead-in sentence inside the block of the question that uses it.
+- Keep my question wording. Maths in LaTeX: $...$ inline, \\dfrac for fractions.
 - Every blank or answer becomes an answer box written inside the sentence, using the answer key:
   [[ans: 3/4 | 0.75]] = a NUMBER or algebra expression only (extra accepted forms after |; plain text like x^2+2x+1, not LaTeX)
   [[text: parabola | a parabola]] = a vocabulary word (list the likely spellings after |)
@@ -214,7 +267,7 @@ Rules for each sheet:
 - NEVER put an interval, coordinate pair or list like (2, 5) in [[ans: ]]; use [[check: ]] or [[pick: ]] with it as a choice.
 - Inside [[ ]] use plain text only (no LaTeX, no $). A choice must not end with ] or contain |. Write 2 ≤ x ≤ 9 rather than [2, 9].
 - Do not put a blank inside a table row; put the blank in the sentence under the table.
-- Every question must end with its blank(s). No [space ...] lines, no :::wedo / :::yourturn / :::answer blocks.
+- Every question must end with its blank(s). No [space ...] lines and no :::answer blocks (the answers live inside the blanks).
 - Wrong choices must be plausible (other intervals or letters from the same graph).
 - ${graphLines}
 - If you are unsure of an answer, use [[show: ...]] instead of guessing.
@@ -230,7 +283,7 @@ function splitSheets(raw) {
 // The same rules the server applies, plus the traps that would mark a right answer wrong.
 function lintSheet(raw) {
   const errors = [], warnings = [], sheets = splitSheets(raw), stats = [];
-  if (/^:::(wedo|yourturn|objectives)/m.test(raw) || /^title:/m.test(raw)) errors.push("This is the class-board format. Use the interactive prompt (Copy interactive prompt) and paste that answer.");
+  if ((/^title:/m.test(raw) || /\[space\s+\d+\]/.test(raw)) && !/\[\[(ans|text|pick|check|show)/.test(raw)) errors.push("This is the class-board format. Use the interactive prompt (Copy interactive prompt) and paste that answer.");
   sheets.forEach((sh, si) => {
     const name = sh.header ? sh.header.split("|")[0].trim() : "Sheet", re = /\[\[(ans|text|pick|check|show)\s*:\s*([\s\S]*?)\]\]/g;
     let m, n = 0, scored = 0;
@@ -253,6 +306,8 @@ function lintSheet(raw) {
     }
     if (!scored) errors.push(`${name}: no answer boxes. Every sheet needs at least one.`);
     if (/\[space\s+\d+\]/.test(sh.body)) warnings.push(`${name}: still has [space …] writing lines (they are ignored).`);
+    const opens = (sh.body.match(/^:::(?:wedo|yourturn|objectives|key|example|tip|warning)\b/gm) || []).length, closes = (sh.body.match(/^:::\s*$/gm) || []).length;
+    if (opens !== closes) errors.push(`${name}: ${opens} blocks opened (:::wedo, :::yourturn…) but ${closes} closed with a lone :::.`);
     const open = (sh.body.match(/\[\[/g) || []).length; if (open !== n) errors.push(`${name}: a [[ ]] blank is not closed properly (${open} opened, ${n} read).`);
     stats.push(`${name}: ${n} blank${n === 1 ? "" : "s"}`);
   });
@@ -278,7 +333,7 @@ function interactiveText(raw) {
     const [t = "", k = "", c = "", l = ""] = (sh.header || "").split("|").map((x) => x.trim());
     return `=== ${t || title || SM.pdfName || "Sheet"} | ${k || kind} | ${lesson ? course : c} | ${lesson || l} ===\n${sh.body}`;
   }).join("\n");
-  return withGraphs(out);
+  return out.replace(/\[graph\s+(\d{1,2})(\s+right)?\]/gi, (m, n) => (SM.graphs[+n - 1] ? `![](${SM.graphs[+n - 1].src})` : m));
 }
 async function saveInteractive() {
   const m = Q("#imsg"), raw = showLint(); if (!raw) return;
@@ -297,17 +352,50 @@ function downloadInteractive() {
 }
 async function save() {
   const f = sheetFile(); if (!f) return;
-  const fd = new FormData(); fd.append("file", f); fd.append("parent", "0");
-  try { await api("/api/teach/library/upload", { form: fd }); toastMsg(`Saved "${f.name}" to My folders.`); } catch (e) { toastMsg(e.message, true); }
+  const send = (replace) => { const fd = new FormData(); fd.append("file", f); fd.append("sort", "1"); if (replace) fd.append("replace", "1"); return api("/api/teach/library/upload", { form: fd }); };
+  try {
+    try { await send(false); } catch (e) {
+      if (e.code !== "exists") throw e;
+      if (!confirm(`"${f.name}" is already saved in this lesson. Replace it?`)) { toastMsg("Not saved. Change the file name in step 5 to keep both.", true); return; }
+      await send(true);
+    }
+    toastMsg(`Saved "${f.name}" to My folders.`); drawLib(); return true;
+  } catch (e) { toastMsg(e.message, true); }
+}
+// Saved worksheets and homework: subject > unit > lesson (cloudflare/sheet-folders.ts decides the folder).
+async function drawLib() {
+  const box = Q("#lib"); let d; try { d = await api("/api/teach/library/sheets"); } catch (e) { box.innerHTML = `<p class="note">${esc(e.message)}</p>`; return; }
+  const open = new Set([...box.querySelectorAll("details[open]")].map((x) => x.dataset.k)), isHw = (n) => /homework( (sheet )?\d+)?\.md$/i.test(n);
+  const group = (rows, key) => { const m = new Map(); rows.forEach((r) => m.set(r[key], [...(m.get(r[key]) || []), r])); return [...m].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })); };
+  const level = (rows, keys, at) => !keys.length ? rows.map((r) => `<div class="file"><span class="nm">${esc(r.name.replace(/\.md$/i, ""))}</span><span class="tag">${isHw(r.name) ? "📝 Homework" : "📄 Worksheet"}</span>
+      <button class="btn small" type="button" data-lopen="${r.id}" data-n="${esc(r.name)}" style="width:auto">Open</button><button class="btn secondary small" type="button" data-lpdf="${r.id}" data-n="${esc(r.name)}" style="width:auto">PDF</button>
+      <button class="btn secondary small" type="button" data-ldel="${r.id}" data-n="${esc(r.name)}" aria-label="Delete ${esc(r.name)}" style="width:auto">🗑</button></div>`).join("")
+    : group(rows, keys[0]).map(([name, rs]) => { const k = at + "/" + name; return `<details data-k="${esc(k)}"${open.has(k) ? " open" : ""}><summary>📁 ${esc(name)} <span class="cnt">(${rs.length})</span></summary>${level(rs, keys.slice(1), k)}</details>`; }).join("");
+  box.innerHTML = (d.unsorted ? `<div class="row"><button class="btn small" type="button" id="libsort" style="width:auto">🗂 Sort my older sheets (${d.unsorted})</button><span class="note">Moves the sheets at the top of My folders into their subject, unit and lesson.</span></div>` : "")
+    + (d.sheets.length ? level(d.sheets, ["subject", "unit", "lesson"], "") : '<p class="note">Nothing here yet. Sheets you save in step 5 appear here by subject, unit and lesson.</p>');
+}
+async function libClick(e) {
+  const b = e.target.closest("button"); if (!b) return; const { lopen, lpdf, ldel, n } = b.dataset; b.disabled = true;
+  try {
+    if (b.id === "libsort") { let total = 0, r; do { r = await api("/api/teach/library/sort-sheets", { json: {} }); total += r.moved; } while (r.moved === 40); toastMsg(`Sorted ${total} sheet${total === 1 ? "" : "s"} into folders.`); await drawLib(); }
+    else if (ldel) { if (confirm(`Delete "${n}"? This cannot be undone.`)) { await api(`/api/teach/library/${ldel}/delete`, { json: {} }); toastMsg("Deleted."); await drawLib(); } }
+    else if (lopen || lpdf) {
+      if (lopen && Q("#md").value.trim() && !confirm("Open this sheet in step 4? It replaces the text there now.")) return;
+      const r = await fetch(`/api/teach/library/${lopen || lpdf}/file`, { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not open the file.");
+      const text = await r.text();
+      if (lpdf) await downloadPdf(false, new File([text], n, { type: "text/markdown" }));
+      else { Q("#md").value = text.trim(); Q("#s4").hidden = Q("#s5").hidden = false; await preview(); Q("#fname").value = n.replace(/\.md$/i, ""); Q("#s4").scrollIntoView({ behavior: "smooth" }); }
+    }
+  } catch (x) { toastMsg(x.message, true); } finally { b.disabled = false; }
 }
 // PDF of the sheet pages (A4, one picture per page) made in the browser, no library needed.
-async function downloadPdf() {
-  const f = sheetFile(); if (!f) return;
+async function downloadPdf(saved, file) { // file: a saved sheet instead of the text in step 4
+  const f = file || sheetFile(); if (!f) return;
   const b = Q("#pdfdl"); b.disabled = true;
   try {
     if (!window.renderSheet) await new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "/sheet.js"; sc.onload = res; sc.onerror = () => rej(new Error("Could not load the sheet maker.")); document.head.appendChild(sc); });
     const t = (await f.text()).trim();
-    const pages = SM.last && SM.last.text.trim() === t ? SM.last.pages : (await window.renderSheet(t, (i, n) => toastMsg(`Making PDF page ${i} of ${n}…`), { jpeg: true })).pages;
+    const pages = SM.last && SM.last.text.trim() === t && SM.last.key === Q("#anskey").checked ? SM.last.pages : (await window.renderSheet(t, (i, n) => toastMsg(`Making PDF page ${i} of ${n}…`), { jpeg: true, answers: Q("#anskey").checked })).pages;
     const jpgs = await Promise.all(pages.map(async (p) => ({ w: p.width, h: p.height, data: new Uint8Array(await p.blob.arrayBuffer()) }))); // already JPEG
     const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
     const put = (x) => { const u = typeof x === "string" ? enc.encode(x) : x; parts.push(u); len += u.length; };
@@ -326,7 +414,7 @@ async function downloadPdf() {
     put(`xref\n0 ${count}\n0000000000 65535 f \n` + offs.slice(1).map((o) => String(o).padStart(10, "0") + " 00000 n \n").join(""));
     put(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(parts, { type: "application/pdf" })); a.download = f.name.replace(/\.md$/i, ".pdf"); a.click();
-    toastMsg(`PDF ready: ${n} page${n > 1 ? "s" : ""}.`);
+    toastMsg(`${saved ? "Saved to My folders. " : ""}PDF ready: ${n} page${n > 1 ? "s" : ""}.`);
   } catch (err) { toastMsg(err.message || "Could not make the PDF.", true); }
   finally { b.disabled = false; }
 }

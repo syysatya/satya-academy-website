@@ -24,6 +24,7 @@
   .num{text-align:right;white-space:nowrap}.tag{font-size:.78rem;color:var(--muted)}
   .total{display:flex;justify-content:flex-end;align-items:baseline;gap:1.5rem;margin-top:1.4rem}
   .total span{color:var(--muted)}.total b{font-weight:600;font-size:1.7rem}
+  .dues{margin:1.4rem 0 0 auto;max-width:360px}.dues div{display:flex;justify-content:space-between;gap:1.5rem;padding:.3rem 0}.dues span{color:var(--muted)}
   .status{display:inline-block;margin-top:.4rem;font-size:.8rem;padding:.15rem .6rem;border-radius:99px;background:#eef2ff;color:var(--accent)}
   .status.paid{background:#ecfdf3;color:#067647}
   .pay{margin-top:2.6rem;padding-top:1.4rem;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem 2rem}
@@ -64,6 +65,11 @@ async function get(path) { const r = await fetch(path, { credentials: "same-orig
   const extra = ["Missed (no-show)", "Make-up", "Extra class"].map((t) => [t, cls.filter((l) => l.tag === t).length]).filter(([, n]) => n)
     .map(([t, n]) => `${n} ${t === "Missed (no-show)" ? "missed" : t === "Make-up" ? "make-up" + (n === 1 ? "" : "s") : "extra"}`);
   const count = cls.length ? `<b>${cls.length} class${cls.length === 1 ? "" : "es"}</b> · ${hrs} hour${hrs === 1 ? "" : "s"}${extra.length ? " (" + extra.join(", ") + ")" : ""}` : "";
+  // Earlier months not paid yet (never on a paid invoice, which works as the record of that month).
+  const prev = inv.status !== "paid" && inv.previousDue ? inv.previousDues : [];
+  const mon = (k) => { const [a, b] = k.split("-").map(Number); return new Date(a, b - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" }); };
+  const totals = prev.length ? `<div class="dues"><div><span>${esc(monthName)}</span><b>${esc(fmt(inv.total))}</b></div>${prev.map((d) => `<div><span>Previous due · ${esc(mon(d.month))}<br><span class="small">${esc(d.number)}</span></span><b>${esc(fmt(d.total))}</b></div>`).join("")}</div>
+    <div class="total"><span>Total to pay</span><b>${esc(fmt(inv.totalDue))}</b></div>` : `<div class="total"><span>Total</span><b>${esc(fmt(inv.total))}</b></div>`;
   const pay = [["UPI", s.upi], ["Bank transfer", s.bank], ["PayPal", s.paypal]].filter(([, v]) => v)
     .map(([k, v]) => `<div><div class="k">${k}</div><div>${esc(v)}</div></div>`).join("")
     + (s.razorpay ? `<div><div class="k">Pay online</div><a class="btnlink" href="${esc(s.razorpay)}" target="_blank" rel="noopener">Pay with Razorpay</a></div>` : "");
@@ -74,7 +80,7 @@ async function get(path) { const r = await fetch(path, { credentials: "same-orig
     <p class="to">For ${esc(inv.parentName ? inv.parentName + ", parent of " : "")}${esc(inv.studentName)}</p>
     <table><thead><tr>${hourly ? "<th>Date</th><th>Class</th><th class='num'>Time</th>" : "<th colspan='3'>Description</th>"}<th class="num">Amount</th></tr></thead><tbody>${rows}</tbody></table>
     ${count ? `<p class="note">${count}</p>` : ""}${inv.note ? `<p class="note">${esc(inv.note)}</p>` : ""}
-    <div class="total"><span>Total</span><b>${esc(fmt(inv.total))}</b></div>
+    ${totals}
     ${pay && inv.status !== "paid" ? `<div class="pay">${pay}</div>` : ""}
     <p class="thanks">Thank you for being part of ${esc(first)}'s learning journey.${s.footer ? "<br>" + esc(s.footer) : ""}</p>`;
   document.title = `${inv.number} · ${monthName} | Satya Academy`;

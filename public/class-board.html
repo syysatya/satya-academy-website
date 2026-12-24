@@ -185,6 +185,27 @@ body.v2 .av-tile .off{font-size:0}body.v2 .av-tile .off::before{content:attr(dat
 body.v2 .av-tile .nm{background:rgba(6,21,43,.8);border-radius:8px;padding:2px 8px;font-size:12px}
 body.v2 .av-tile .nm::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#30a46c;margin-right:6px}
 body.v2 .av-tile.talk{outline:0;box-shadow:0 0 0 3px #30a46c}
+.av-tile.novid .off{display:flex}.av-tile.novid video{visibility:hidden}
+.av-tile.hand::after{content:"✋";position:absolute;left:6px;top:6px;font-size:18px;background:#e6a700;border-radius:8px;padding:0 5px}
+body.v2 .av-tiles.many{max-height:54vh;overflow-y:auto;padding:3px;flex-shrink:0;align-content:start;grid-auto-rows:max-content}
+body.v2 .av-tiles.many .av-tile.lead{grid-column:1/-1;aspect-ratio:16/9}
+body.v2 .av-tiles.crowd{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+body.v2 .av-tiles.crowd .av-tile .off::before{width:36px;height:36px;font-size:13px}body.v2 .av-tiles.many .av-tile .nm{max-width:calc(100% - 46px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+body.v2.lay-gallery .av-tiles.many{max-height:none;flex:1;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}body.v2.lay-gallery .av-tiles.many .av-tile.lead{grid-column:auto;aspect-ratio:4/3}
+@media (max-width:820px){body.v2 .av-tiles.many{display:flex;overflow-x:auto;overflow-y:hidden;max-height:none}body.v2 .av-tiles.many .av-tile,body.v2 .av-tiles.many .av-tile.lead{flex:0 0 118px;aspect-ratio:4/3}
+/* Phones: the board gets most of the screen; the icons run along the bottom instead of down the side. */
+body.v2 .cb-main{padding:0 8px 6px;gap:6px}body.v2 .cb-left{flex:1 1 0;min-height:0}body.v2 .cb-side{flex:0 0 auto;max-height:38vh;overflow:hidden}
+body.v2 .cb-side .cb-pane{min-height:0;flex:0 1 22vh}body.v2 .cb-side .chat-list{min-height:0}body.v2 #avjoin{padding:6px}body.v2 #avstart{padding:.45rem 1rem}
+.cb-rail{width:auto;flex-direction:row;border-left:0;border-top:1px solid #1d3a63;padding:4px 0 0;overflow-x:auto}.cb-rail button,.cb-rail a{flex:0 0 40px;height:38px}
+.cb-view{inset:0;border-radius:0}.cb-view header{flex-wrap:wrap}
+/* Phones: drawing tools sit along the bottom, two short rows; mic/camera on the left, pages beside the zoom buttons. */
+.tbx{left:8px;transform:none;width:calc(100% - 16px);max-width:none;padding:3px;gap:1px;bottom:8px}.tbx>button{width:36px;height:36px}.tbx hr,.tbx-tip{display:none}.tbx-grip{height:36px}
+.tbx.mini{width:auto}.tbx-pop{left:0!important;right:auto!important;bottom:calc(100% + 6px);max-width:100%}.tbx.high .tbx-pop{top:calc(100% + 6px)}
+.cb-pill{left:8px;transform:none}body.v2 .cb-pnav,.cb-pg{top:52px!important}}
+@media (max-width:560px){body.v2 .cb-head .cb-brand{font-size:0;gap:0}} /* logo only, so the tabs fit */
+.ppl li{flex-wrap:wrap}.ppl .away-h{background:none;font-weight:700;opacity:.75;font-size:.8rem}.ppl .away{opacity:.6}
+.own-tabs{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto}.own-tabs button{border:0;border-radius:999px;padding:6px 14px;background:#123057;color:#cfe0f7;font:600 13px system-ui;white-space:nowrap;cursor:pointer}.own-tabs button[aria-pressed=true]{background:#2f6fd6;color:#fff}
+body.ownboard .cb-side,body.ownboard .cb-pill,body.ownboard #r-chat,body.ownboard #r-ppl,body.ownboard #r-lay{display:none!important}
 body.v2 .cb-pane{flex:1;min-height:0;background:#0d2748;border-radius:14px;display:flex;flex-direction:column}
 body.v2 .cb-pane::before{content:attr(data-h);display:block;padding:12px 14px;font-weight:700;border-bottom:1px solid #1d3a63}
 body.v2 .chat-list{flex:1;overflow:auto;padding:12px}
@@ -213,7 +234,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
   <span class="cb-dot" id="dot" title="Connection"></span><span class="muted" id="state">Connecting…</span>
   <span class="cb-timer" id="cbtimer" aria-live="polite"></span><button class="btn secondary small" id="extbtn" type="button" hidden title="Add 5 minutes to this class">＋5 min</button>
   <div class="cb-people" id="people" aria-label="On the board now"></div>
-  <span class="cb-grow"></span>
+  <a class="btn small" id="toclass" hidden>🎥 Go to the live class</a><span class="cb-grow"></span>
   <span id="tcontrols" hidden>
     <button class="btn secondary small cb-toggle" type="button" id="lock" aria-pressed="false" title="Stop students drawing">🔒 Lock students</button>
     <button class="btn secondary small cb-toggle" type="button" id="follow" aria-pressed="false" title="Students' screens follow yours">👁 Follow me</button>
@@ -305,6 +326,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <button type="button" data-perm="draw" title="Students can draw (press to turn off for everyone)">✏️</button>
     <button type="button" data-perm="chat" title="Students can chat (press to turn off for everyone)">💬</button>
     <button type="button" data-perm="files" title="Students can add pictures and files (press to turn off for everyone)">📎</button>
+    <button type="button" data-host2="hands" title="Lower all hands">✋</button>
     <button type="button" class="inv" id="invite" title="Copy the class board link to share">Invite people</button></div><ul class="ppl" id="ppl"></ul></div>
 </aside></div>
 <aside class="cb-calc" id="calc" hidden aria-label="Graphing calculator"><div class="bar" id="calcbar"><strong id="calctitle">Graph</strong><span class="muted" style="font-size:.8rem;flex:1">drag to move</span>
@@ -317,6 +339,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
 const SID = Number(new URLSearchParams(location.search).get("c"));
 const SQ = (() => { const q = new URLSearchParams(location.search), o = new URLSearchParams(); // whose board (shared calendars); k = demo guest link
   if (Number(q.get("s"))) o.set("s", q.get("s")); if (q.get("k")) o.set("k", q.get("k")); if (Number(q.get("u"))) o.set("u", q.get("u")); const t = o.toString(); return t ? "?" + t : ""; })();
+const EMB = new URLSearchParams(location.search).get("embed") === "1";
 const B = { info: null, board: null, ws: null, ready: false, buf: [], meta: null, locked: false, follow: false, cursors: true, curShown: false, tries: 0, pingT: 0, me: null };
 function throttle(fn, ms) { let last = 0, timer = 0, args = null; return (...a) => { args = a; const now = Date.now(); if (now - last >= ms) { last = now; fn(...args); } else if (!timer) timer = setTimeout(() => { timer = 0; last = Date.now(); fn(...args); }, ms - (now - last)); }; }
 function sendMsg(m) { if (B.ws && B.ws.readyState === 1 && B.ready) B.ws.send(JSON.stringify(m)); }
@@ -329,18 +352,15 @@ async function start() {
   recConsentUI();
   const s = B.info.session, st = new Date(s.startAt), en = new Date(s.endAt), t = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   $("#title").textContent = (s.title || "Class board") + (B.info.student ? " · " + B.info.student.name : "");
-  if (B.info.pick) { // several students on this calendar: each has their own board
-    $("#state").textContent = "";
-    $("#note").hidden = false;
-    $("#note").innerHTML = "Each student has their own board for this class. Open: " + B.info.pick.map((p) => `<a class="btn secondary small" href="/class-board?c=${SID}&s=${p.id}">${String(p.name).replace(/[&<>"]/g, "")}'s board</a>`).join(" ");
-    return;
-  }
   $("#when").textContent = `${st.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · ${t(st)} – ${t(en)}`;
   if (B.info.teacher) { $("#back").href = (document.referrer && new URL(document.referrer).pathname === "/teacher") ? "/teacher" : "/teach"; $("#tcontrols").hidden = false; }
 
-  const teacher = B.info.teacher;
+  const teacher = B.info.teacher, group = B.info.group;
+  const OWN = ["#1b1d24", "#7a1fa2", "#b4561a", "#00707a", "#b0126f", "#5b4a00", "#3b3f8f", "#2e6b1f"]; // group class: each student writes in their own colour
+  groupStart();
+  if (group && !teacher && B.ownInk) B.ownInk(OWN[group.no % OWN.length]);
   B.board = SatyaBoard.create($("#board"), {
-    live: true, me: B.info.me.id, teacher, color: teacher ? "#1f4fd1" : "#1b1d24", paper: "grid",
+    live: true, me: B.info.me.id, teacher, color: teacher ? "#1f4fd1" : group ? OWN[group.no % OWN.length] : "#1b1d24", paper: "grid",
     canErase: (st) => teacher || st.by === B.info.me.id,
     imageUrl: (key) => "/api/classboard/img/" + key.slice("boardimg/".length) + (SQ.includes("k=") ? SQ + "&c=" + SID : ""), // guests: pass the link key
     onOp: (op) => sendMsg(op),
@@ -377,11 +397,14 @@ async function start() {
   connect();
 }
 
+// May this student draw / chat / add files? Off for everyone can have exceptions (P.allow): the student holding the pen.
+function permOn(w, id) {
+  const P = B.perm || {}, has = (l) => !!(l && l[w] && l[w].includes(id));
+  return has(P.allow) || (!(w === "draw" ? B.locked : P[w + "Off"]) && !has(P.block));
+}
 function applyAccess() {
   const me = B.me; if (!me) return;
-  const P = B.perm || { block: { draw: [], chat: [], files: [] } };
-  const canDraw = me.writable && (me.teacher || (!B.locked && !P.block.draw.includes(me.id)));
-  const canChat = me.teacher || (!P.chatOff && !P.block.chat.includes(me.id)), canFiles = me.teacher || (!P.filesOff && !P.block.files.includes(me.id));
+  const canDraw = me.writable && (me.teacher || permOn("draw", me.id)), canChat = me.teacher || permOn("chat", me.id), canFiles = me.teacher || permOn("files", me.id);
   $("#chatin").disabled = !canChat; $("#chatin").placeholder = canChat ? "Type a message" : "Chat is turned off by the teacher";
   document.querySelectorAll("#pdfbtn,#imgbtn,#insertimg").forEach((b) => b.toggleAttribute("data-nofiles", !canFiles)); B.canFiles = canFiles; hostBar();
   B.board.setReadOnly(!canDraw);
@@ -389,7 +412,7 @@ function applyAccess() {
   loadPrep();
   $("#lock").setAttribute("aria-pressed", String(B.locked)); $("#follow").setAttribute("aria-pressed", String(B.follow));
   if (!me.writable) note("This board is read-only now. You can still look through it.");
-  else if (!me.teacher && B.locked) note("Your teacher has paused drawing. You can still scroll and look.");
+  else if (!me.teacher && !canDraw) note("Your teacher has paused drawing. You can still scroll and look.");
   else if (!me.teacher && B.follow) note("Following your teacher's screen.");
   else note("");
 }
@@ -507,7 +530,7 @@ function toggleCalc(on, which) {
   $("#calctitle").textContent = which === "ti84" ? "Satya Calc 84" : which === "sci" ? "Calculator" : "Graph";
   $("#calc").classList.toggle("ti84", which === "ti84");
   if (which === "ti84") { const w = $("#calc"), h = Math.min(820, innerHeight - 80); w.style.height = h + "px"; w.style.width = Math.min(innerWidth - 24, Math.round(h * 0.43)) + "px"; } else { $("#calc").style.width = ""; $("#calc").style.height = ""; }
-  $("#insertgraph").hidden = which === "sci" || which === "ti84" || !(B.me && B.me.writable && (B.me.teacher || !B.locked));
+  $("#insertgraph").hidden = which === "sci" || which === "ti84" || !(B.me && B.me.writable && (B.me.teacher || permOn("draw", B.me.id)));
   const f = $("#calc iframe");
   if (!f) $("#calc").insertAdjacentHTML("beforeend", `<iframe src="${src}" title="${which === "ti84" ? "Satya Calc 84" : which === "sci" ? "Scientific" : "Graphing"} calculator"></iframe>`);
   else if (!f.src.endsWith(src)) f.src = src;
@@ -618,11 +641,12 @@ start();
 // ---------- Class video (Cloudflare Realtime): push my camera/mic, pull everyone else's ----------
 const NS_BASE = "/tools/lib/vendor/noise-suppressor/";
 const AV = { on: false, pc: null, sid: "", token: "", local: null, raw: null, ctx: null, strong: true /* strong noise filter on at the start of every class, for everyone */, key: "", peers: new Map(), byMid: new Map(), q: Promise.resolve(), mic: true, cam: true };
-const avApi = (op, body) => api(`/api/classboard/${SID}/av${SQ}`, { json: { op, ...body } });
+const avApi = (op, body) => Promise.race([api(`/api/classboard/${SID}/av${SQ}`, { json: { op, ...body } }),
+  new Promise((_, no) => setTimeout(() => no(new Error("The video service did not answer. Try again.")), 12000))]); // a stuck request must not block the ones waiting behind it
 const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
 function avAnnounce() {
   if (!AV.on) return;
-  sendMsg({ t: "av", key: AV.key, sid: AV.sid, at: AV.at || 0, mic: AV.mic, cam: AV.cam, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.key + "-screen", kind: "video" }] : []).concat(AV.screen && AV.screen.sound ? [{ name: AV.key + "-saudio", kind: "audio" }] : []) });
+  sendMsg({ t: "av", key: AV.key, sid: AV.sid, at: AV.at || 0, mic: AV.mic, cam: AV.cam, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.screen.name + "-screen", kind: "video" }] : []).concat(AV.screen && AV.screen.sound ? [{ name: AV.screen.name + "-saudio", kind: "audio" }] : []) });
 }
 function avTile(key, name, me) {
   let el = document.getElementById("av-" + key);
@@ -658,18 +682,25 @@ async function avStart() {
       video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 20, max: 24 } } });
   } catch (e) {
     try { AV.local = await navigator.mediaDevices.getUserMedia({ audio: AUDIO_IN }); AV.cam = false; toast("No camera found — joining with microphone only."); }
-    catch (e2) { $("#avstart").disabled = false; return toast("Camera and microphone are blocked. Allow them in the browser's address bar, then try again.", true); }
+    catch (e2) {
+      if (B.me && B.me.teacher) { $("#avstart").disabled = false; return toast("Camera and microphone are blocked. Allow them in the browser's address bar, then try again.", true); }
+      // A student can still hear the class and see the shared screen.
+      AV.local = new MediaStream(); AV.watch = true; AV.mic = AV.cam = false;
+      toast("Camera and microphone are blocked, so you can watch and listen only. To talk, allow them in the address bar and reload the page.", true);
+    }
   }
   // Send a cleaned copy of the mic: browser echo/noise filtering first, then the AI noise filter (RNNoise).
   AV.raw = AV.local.getAudioTracks()[0];
-  AV.local = new MediaStream([await avMicTrack(), ...AV.local.getVideoTracks()]);
+  if (AV.raw) AV.local = new MediaStream([await avMicTrack(), ...AV.local.getVideoTracks()]);
   try {
     const s = await avApi("new", {});
     AV.sid = s.sessionId; AV.token = s.token; AV.key = "k" + Math.random().toString(36).slice(2, 12); AV.at = Date.now();
     const pc = AV.pc = new RTCPeerConnection({ iceServers: s.iceServers, bundlePolicy: "max-bundle" });
     pc.ontrack = (e) => { const info = AV.byMid.get(e.transceiver.mid) || {}, p = AV.peers.get(info.key); if (!p) return;
+      if (/-audio$/.test(info.name || "")) p.rx = e.receiver; // who is speaking
       if (/-saudio$/.test(info.name || "")) { const a = p.sa ||= document.body.appendChild(Object.assign(document.createElement("audio"), { autoplay: true })); a.srcObject = new MediaStream([e.track]); a.play().catch(() => {}); return; }
-      if (/-screen$/.test(info.name || "")) { p.screen = new MediaStream([e.track]); if (curTab().k === "screen" && curTab().key === p.key) showScreen(p.key); return; }
+      if (/-screen$/.test(info.name || "")) { p.screen = new MediaStream([e.track]); p.screenAt = Date.now(); if (curTab().k === "screen" && curTab().key === p.key) showScreen(p.key); return; }
+      p.stream.getTracks().forEach((t) => { if (t.kind === e.track.kind && t !== e.track) p.stream.removeTrack(t); });
       p.stream.addTrack(e.track); const v = p.el.querySelector("video"); if (v.srcObject !== p.stream) v.srcObject = p.stream; v.play().catch(() => {}); };
     // Connection drops (weak Wi-Fi, switching networks): rejoin video on its own.
     pc.onconnectionstatechange = () => { const st = pc.connectionState; clearTimeout(AV.dropT);
@@ -679,30 +710,96 @@ async function avStart() {
     const trs = AV.local.getTracks().map((t) => pc.addTransceiver(t, { direction: "sendonly",
       sendEncodings: [t.kind === "audio" ? { maxBitrate: 64000, priority: "high", networkPriority: "high" } : { maxBitrate: 600000, priority: "low" }] }));
     AV.audioSender = trs.find((tr) => tr.sender.track.kind === "audio")?.sender || null;
-    await pc.setLocalDescription(await pc.createOffer());
-    const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: pc.localDescription.sdp,
-      tracks: trs.map((tr) => ({ location: "local", mid: tr.mid, trackName: AV.key + "-" + tr.sender.track.kind })) });
-    await pc.setRemoteDescription(r.sessionDescription);
+    AV.videoSender = trs.find((tr) => tr.sender.track.kind === "video")?.sender || null;
+    if (trs.length) { // nothing to send when only watching
+      await pc.setLocalDescription(await pc.createOffer());
+      const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: pc.localDescription.sdp,
+        tracks: trs.map((tr) => ({ location: "local", mid: tr.mid, trackName: AV.key + "-" + tr.sender.track.kind })) });
+      await pc.setRemoteDescription(r.sessionDescription);
+    }
     const me = avTile("me", B.me ? B.me.name : "You", true); me.querySelector("video").srcObject = AV.local;
-    AV.on = true; avToggles(); avState(me, AV.mic, AV.cam, "You");
+    AV.on = true; avToggles(); avState(me, AV.mic, AV.cam, "You"); avLayout();
     $("#avjoin").hidden = true; $("#avbar").hidden = false;
     avAnnounce(); recStart();
-    for (const p of AV.peers.values()) if (!p.pulled) avQueue(() => avPull(p));
+    avTune(); avSync();
   } catch (e) { toast(e.message || "Could not start video.", true); avLeave(); }
 }
-async function avPull(p) {
-  if (!AV.on || !AV.peers.has(p.key)) return;
-  p.names ||= new Map(); // track name -> mid
-  const want = p.av.tracks.map((t) => t.name), add = want.filter((n) => !p.names.has(n)), gone = [...p.names.keys()].filter((n) => !want.includes(n));
-  p.pulled = true;
-  if (gone.length) { const mids = gone.map((n) => p.names.get(n)).filter(Boolean); gone.forEach((n) => { AV.byMid.delete(p.names.get(n)); p.names.delete(n); if (/-screen$/.test(n)) p.screen = null; if (/-saudio$/.test(n) && p.sa) { p.sa.remove(); p.sa = null; } });
-    if (mids.length) { const r = await avApi("close", { sessionId: AV.sid, token: AV.token, mids }); await avRenego(r); } }
-  if (!add.length) return;
-  add.forEach((n) => p.names.set(n, ""));
-  const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, tracks: add.map((n) => ({ location: "remote", sessionId: p.av.sid, trackName: n })) });
-  (r.tracks || []).forEach((t) => { if (t.mid) { p.names.set(t.trackName, t.mid); AV.byMid.set(t.mid, { key: p.key, name: t.trackName }); } });
-  p.mids = [...p.names.values()].filter(Boolean);
-  await avRenego(r);
+// Fetch what I should be hearing and seeing: everyone's voice, and up to AV_MAX cameras (group classes stay light on
+// slow internet). All changes go in one request, so a full class connects in one step instead of one person at a time.
+const AV_MAX = 9;
+function avPick() { // the teacher's camera always; then people already shown; then whoever spoke last
+  const L = [...AV.peers.values()].filter((p) => p.av && p.av.tracks.some((t) => /-video$/.test(t.name)));
+  L.sort((a, b) => (b.teacher - a.teacher) || (!!b.vid - !!a.vid) || ((b.spoke || 0) - (a.spoke || 0)));
+  L.forEach((p, i) => { p.vid = i < AV_MAX; p.el.classList.toggle("novid", !p.vid); });
+}
+function avSync() { if (AV.syncQ) return; AV.syncQ = true; avQueue(async () => { AV.syncQ = false; await avSyncNow(); }); }
+async function avSyncNow() {
+  if (!AV.on) return;
+  avPick();
+  const shut = [], add = [];
+  for (const p of AV.peers.values()) {
+    p.names ||= new Map(); // track name -> mid
+    const want = p.av.tracks.map((t) => t.name).filter((n) => p.vid || !/-video$/.test(n));
+    for (const [n, mid] of [...p.names]) if (!want.includes(n)) {
+      if (mid) { shut.push(mid); AV.byMid.delete(mid); } p.names.delete(n);
+      if (/-screen$/.test(n)) p.screen = null;
+      if (/-saudio$/.test(n) && p.sa) { p.sa.remove(); p.sa = null; }
+      if (/-video$/.test(n)) p.stream.getVideoTracks().forEach((t) => p.stream.removeTrack(t));
+    }
+    want.filter((n) => !p.names.has(n)).forEach((n) => add.push({ p, n, sid: p.av.sid }));
+    p.mids = [...p.names.values()];
+  }
+  if (shut.length) for (let i = 0; i < shut.length; i += 16) await avRenego(await avApi("close", { sessionId: AV.sid, token: AV.token, mids: shut.slice(i, i + 16) }));
+  // Voices first, so nobody waits for pictures to hear the class.
+  const rank = (n) => /-audio$/.test(n) ? 0 : /-screen$/.test(n) ? 1 : 2; // then the shared screen, then cameras
+  add.sort((a, b) => rank(a.n) - rank(b.n));
+  // Something new to fetch: start the retry count again (someone who left badly must not use up everyone else's retries).
+  const want = add.map((x) => x.n).join(); if (want !== AV.want) { AV.want = want; AV.miss = 0; }
+  let missed = false;
+  // After a failed request, fetch one at a time, so one broken video can't hold back the others.
+  const size = AV.oneByOne ? 1 : 16; AV.oneByOne = false;
+  for (let i = 0; i < add.length; i += size) {
+    const part = add.slice(i, i + size).filter((x) => AV.peers.get(x.p.key) === x.p); if (!part.length) continue;
+    try {
+      const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, tracks: part.map((x) => ({ location: "remote", sessionId: x.sid, trackName: x.n })) });
+      for (const t of r.tracks || []) { const x = part.find((y) => y.n === t.trackName);
+        if (!x || !t.mid || t.errorCode) { missed = true; continue; }
+        x.p.names.set(x.n, t.mid); x.p.mids = [...x.p.names.values()]; AV.byMid.set(t.mid, { key: x.p.key, name: x.n }); }
+      await avRenego(r);
+    } catch (e) { console.warn("video", e); missed = true; AV.oneByOne = true;
+      // Not really connected: forget them, so the next try fetches them again.
+      part.forEach((x) => { const mid = x.p.names && x.p.names.get(x.n); if (mid) { AV.byMid.delete(mid); x.p.names.delete(x.n); if (/-screen$/.test(x.n)) x.p.screen = null; } }); }
+  }
+  // Someone who has only just joined may not be ready yet: try again shortly (a few times).
+  if (!missed) AV.miss = 0; else if ((AV.miss = (AV.miss || 0) + 1) <= 8) setTimeout(avSync, Math.min(4000, 300 * 1.6 ** AV.miss));
+}
+// Send a smaller picture of myself as the class grows, so everyone's internet copes. The teacher stays sharper.
+async function avTune() {
+  const sd = AV.videoSender, n = AV.peers.size; if (!sd || !sd.getParameters) return;
+  const T = !!(B.me && B.me.teacher), [rate, by] = n <= 2 ? [600000, 1] : T ? [450000, 1] : n <= 6 ? [220000, 1.5] : [130000, 2];
+  if (AV.rate === rate + ":" + by) return;
+  try { const q = sd.getParameters(); if (!q.encodings || !q.encodings[0]) return; q.encodings[0].maxBitrate = rate; q.encodings[0].scaleResolutionDownBy = by; await sd.setParameters(q); AV.rate = rate + ":" + by; } catch (e) { /* keeps the old size */ }
+}
+// Green ring on whoever is speaking. A speaker whose camera isn't among those shown takes the place of the quietest one.
+setInterval(() => {
+  if (!AV.on) return; const now = Date.now(); let swap = false;
+  for (const p of AV.peers.values()) {
+    let lv = 0; try { const c = p.rx && p.rx.getSynchronizationSources()[0]; if (c) lv = c.audioLevel || 0; } catch (e) {}
+    const on = lv > 0.02 && p.av && p.av.mic; if (on) { p.run = (p.run || 0) + 1; p.spoke = now; } else p.run = 0;
+    p.el.classList.toggle("talk", now - (p.spoke || 0) < 700);
+    if (p.run >= 5 && p.vid === false && p.av.cam) {
+      const out = [...AV.peers.values()].filter((x) => x.vid && !x.teacher && now - (x.spoke || 0) > 8000).sort((a, b) => (a.spoke || 0) - (b.spoke || 0))[0];
+      if (out) { out.vid = false; p.vid = true; swap = true; }
+    }
+  }
+  if (swap) avSync();
+}, 300);
+// Tiles: the teacher first and larger in a group class, raised hands next, me last; many people use smaller tiles.
+function avLayout() {
+  const box = $("#tiles"), n = box.children.length; box.classList.toggle("many", n >= 4); box.classList.toggle("crowd", n >= 9);
+  const hands = new Set((CH.people || []).filter((p) => p.hand).map((p) => p.id));
+  for (const p of AV.peers.values()) { p.el.style.order = p.teacher ? 0 : hands.has(p.id) ? 1 : 2; p.el.classList.toggle("lead", !!p.teacher); p.el.classList.toggle("hand", hands.has(p.id)); }
+  const me = document.getElementById("av-me"); if (me) me.style.order = n >= 4 ? 3 : 0;
 }
 async function avRenego(r) {
   if (!r || !r.requiresImmediateRenegotiation || !r.sessionDescription) return;
@@ -717,14 +814,14 @@ function avPeer(m) {
     return;
   }
   const key = m.av.key; let p = AV.peers.get(key);
-  if (!p) { p = { key, stream: new MediaStream(), el: avTile(key, m.name), pulled: false, mids: [] }; AV.peers.set(key, p); }
-  p.av = m.av; p.name = m.name; p.id = m.id; avState(p.el, m.av.mic, m.av.cam, (m.teacher ? "👩‍🏫 " : "") + m.name);
-  if (AV.on) avQueue(() => avPull(p));
+  if (!p) { p = { key, stream: new MediaStream(), el: avTile(key, m.name), mids: [], vid: undefined }; AV.peers.set(key, p); }
+  p.teacher = !!m.teacher; p.av = m.av; p.name = m.name; p.id = m.id; avState(p.el, m.av.mic, m.av.cam, (m.teacher ? "👩‍🏫 " : "") + m.name);
+  if (AV.on) { avTune(); avSync(); } avLayout();
   screenTab(key, m.name + "'s screen", m.av.tracks.some((t) => /-screen$/.test(t.name)));
 }
 function avGone(key) {
   const p = AV.peers.get(key); if (!p) return;
-  AV.peers.delete(key); p.el.remove(); if (p.sa) p.sa.remove(); screenTab(key, "", false); p.mids.forEach((mid) => AV.byMid.delete(mid));
+  AV.peers.delete(key); p.el.remove(); if (p.sa) p.sa.remove(); screenTab(key, "", false); p.mids.forEach((mid) => AV.byMid.delete(mid)); avTune(); avLayout(); if (AV.on && AV.peers.size >= AV_MAX) avSync(); // a free camera place
   if (AV.on && p.mids.length) avQueue(async () => {
     const r = await avApi("close", { sessionId: AV.sid, token: AV.token, mids: p.mids });
     if (r.requiresImmediateRenegotiation && r.sessionDescription) { await AV.pc.setRemoteDescription(r.sessionDescription); await AV.pc.setLocalDescription(await AV.pc.createAnswer());
@@ -755,8 +852,9 @@ function avLeave() {
   if (AV.local) AV.local.getTracks().forEach((t) => t.stop()); AV.local = null;
   if (AV.raw) AV.raw.stop(); AV.raw = null; if (AV.ctx) AV.ctx.close().catch(() => {}); AV.ctx = null;
   const me = document.getElementById("av-me"); if (me) me.remove();
-  for (const p of AV.peers.values()) { p.pulled = false; p.mids = []; p.names = null; p.screen = null; p.stream = new MediaStream(); p.el.querySelector("video").srcObject = null; }
-  AV.byMid.clear(); $("#avjoin").hidden = false; $("#avbar").hidden = true; $("#avstart").disabled = false;
+  for (const p of AV.peers.values()) { p.vid = undefined; p.rx = null; p.spoke = 0; p.el.classList.remove("talk", "novid"); p.mids = []; p.names = null; p.screen = null; p.stream = new MediaStream(); p.el.querySelector("video").srcObject = null; }
+  if (AV.watch) { AV.watch = false; AV.mic = AV.cam = true; } // was watching only: the next join tries mic and camera again
+  AV.videoSender = null; AV.rate = ""; AV.miss = 0; AV.want = ""; avLayout(); AV.byMid.clear(); $("#avjoin").hidden = false; $("#avbar").hidden = true; $("#avstart").disabled = false;
 }
 // Mic settings: one voice channel at 48 kHz with the browser's own echo, noise and level control (voiceIsolation where supported).
 const AUDIO_IN = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000, voiceIsolation: true };
@@ -872,7 +970,7 @@ async function recSend() {
 }
 $("#avleave").onclick = () => { AV.retries = 0; avLeave(); };
 $("#extbtn").onclick = () => sendMsg({ t: "extend" });
-$("#avmic").onclick = () => { AV.mic = !AV.mic; avToggles(); avAnnounce(); };
+$("#avmic").onclick = () => { if (AV.on && !AV.local.getAudioTracks().length) return toast("Your microphone is blocked. Allow it in the address bar, then reload the page.", true); AV.mic = !AV.mic; avToggles(); avAnnounce(); };
 $("#avcam").onclick = () => { if (!AV.local || !AV.local.getVideoTracks().length) return toast("No camera in use."); AV.cam = !AV.cam; avToggles(); avAnnounce(); };
 $("#sidebtn").onclick = () => { const h = !$("#side").hidden; $("#side").hidden = h; $("#sidebtn").setAttribute("aria-pressed", String(!h)); window.dispatchEvent(new Event("resize")); if (!h && CH.tab === "chat") CH.unread = 0; badges(); };
 window.addEventListener("pagehide", () => { if (AV.pc) AV.pc.close(); });
@@ -889,7 +987,7 @@ function drawChat() {
 }
 // Host controls (teacher): one student at a time from the people list, or everyone from the bar above it.
 function personCtl(p) {
-  const P = B.perm || { block: { draw: [], chat: [], files: [] } }, off = (w) => (w === "draw" ? B.locked : P[w + "Off"]) || P.block[w].includes(p.id);
+  const off = (w) => !permOn(w, p.id);
   const t = { draw: ["✏️", "drawing"], chat: ["💬", "chat"], files: ["📎", "pictures and files"] };
   return `<span class="pc">${p.av && p.mic ? `<button type="button" data-pav="mic" data-id="${p.id}" title="Mute ${esc(p.name)}">🔇</button>` : ""}${p.av && p.cam ? `<button type="button" data-pav="cam" data-id="${p.id}" title="Turn off ${esc(p.name)}'s camera">📷</button>` : ""}`
     + Object.keys(t).map((w) => `<button type="button" class="${off(w) ? "off" : ""}" data-pperm="${w}" data-id="${p.id}" title="${off(w) ? "Allow" : "Stop"} ${t[w][1]} for ${esc(p.name)}">${t[w][0]}</button>`).join("") + "</span>";
@@ -902,6 +1000,7 @@ function hostBar() {
 $("#hostbar").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.host) { sendMsg({ t: "hostav", [b.dataset.host]: false }); toast(b.dataset.host === "mic" ? "Muted all students." : "Turned off all students' cameras."); return; }
+  if (b.dataset.host2 === "hands") { sendMsg({ t: "hand", all: true, on: false }); return; }
   if (b.dataset.perm) { sendMsg({ t: "perm", what: b.dataset.perm, on: b.getAttribute("aria-pressed") !== "true" }); return; }
   if (b.id === "invite") { const url = location.origin + "/class-board?c=" + SID; navigator.clipboard.writeText(url).then(() => toast("Class board link copied. Students log in to join."), () => prompt("Copy this link:", url)); }
 });
@@ -916,6 +1015,7 @@ function pop2(text, kind) {
 }
 const PRES = { seen: null, gone: new Map() };
 function presencePops(people) {
+  if (EMB) return; // a board shown inside the class: the class itself says who comes and goes
   const now = new Map(people.map((p) => [p.id, p])), meId = B.me && B.me.id;
   if (PRES.seen) {
     now.forEach((p, id) => { if (!PRES.seen.has(id) && id !== meId) {
@@ -930,16 +1030,19 @@ function drawPeople(people) {
   CH.people = people; CH.hands = people.filter((p) => p.hand).length;
   $("#handbadge").textContent = CH.hands ? "✋" + CH.hands : "";
   $("#tabppl").firstChild.textContent = `👥 People (${people.length})`;
-  const order = [...people].sort((a, b) => (b.hand - a.hand) || (b.teacher - a.teacher) || a.name.localeCompare(b.name));
-  $("#ppl").innerHTML = order.map((p) => `<li class="${p.hand ? "hand" : ""}"><span class="n">${p.teacher ? "👩‍🏫 " : ""}${esc(p.name)}${B.me && p.id === B.me.id ? " (you)" : ""}</span>
+  const gone = B.me && B.me.teacher && B.info.group && B.info.group.pupils ? B.info.group.pupils.filter((x) => !people.some((p) => p.id === x.id)) : []; // group class: who hasn't come yet
+  let line = 0;
+  const order = [...people].sort((a, b) => (b.hand - a.hand) || (a.hand && b.hand ? (a.handAt || 0) - (b.handAt || 0) : 0) || (b.teacher - a.teacher) || a.name.localeCompare(b.name));
+  $("#ppl").innerHTML = order.map((p) => `<li class="${p.hand ? "hand" : ""}"><span class="n">${p.teacher ? "👩‍🏫 " : ""}${esc(p.name)}${B.me && p.id === B.me.id ? " (you)" : ""}</span>${p.hand && CH.hands > 1 ? `<span class="muted" title="Order of raised hands">#${++line}</span>` : ""}
     ${p.av ? `<span title="${p.mic ? "Mic on" : "Muted"}">${p.mic ? "🎙️" : "🔇"}</span><span title="${p.cam ? "Camera on" : "Camera off"}">${p.cam ? "📷" : "🚫"}</span>` : '<span class="muted" style="font-size:.75rem">board only</span>'}
     ${p.hand ? (B.me && B.me.teacher && p.id !== B.me.id ? `<button class="btn secondary small" type="button" data-lower="${p.id}">Lower ✋</button>` : "✋") : ""}
-    ${B.me && B.me.teacher && !p.teacher ? personCtl(p) : ""}</li>`).join("");
+    ${B.me && B.me.teacher && !p.teacher ? personCtl(p) : ""}</li>`).join("")
+    + (gone.length ? `<li class="away-h">Not here yet (${gone.length})</li>` + gone.map((x) => `<li class="away"><span class="n">${esc(x.name)}</span></li>`).join("") : "");
   document.querySelectorAll("[data-pperm]").forEach((b) => b.onclick = () => sendMsg({ t: "perm", what: b.dataset.pperm, id: Number(b.dataset.id), on: b.classList.contains("off") }));
   document.querySelectorAll("[data-pav]").forEach((b) => b.onclick = () => sendMsg({ t: "hostav", id: Number(b.dataset.id), [b.dataset.pav]: false }));
   document.querySelectorAll("[data-lower]").forEach((b) => b.onclick = () => sendMsg({ t: "hand", id: Number(b.dataset.lower), on: false }));
   if (B.me) { setHand(people.some((p) => p.id === B.me.id && p.hand), true); $("#handbtn").hidden = !!B.me.teacher; }
-  badges();
+  avLayout(); badges();
 }
 function showTab(t) {
   CH.tab = t; $("#tabchat").setAttribute("aria-selected", String(t === "chat")); $("#tabppl").setAttribute("aria-selected", String(t === "ppl"));
@@ -959,7 +1062,7 @@ function badges() {
 const CT = { end: 0, warned: false };
 function setEnd(iso) { CT.end = Date.parse(iso || "") || 0; CT.warned = false; const b = document.getElementById("endwarn"); if (b) b.remove(); tickEnd(); }
 function tickEnd() {
-  const el = $("#cbtimer"), xb = $("#extbtn"); if (!el) return;
+  const el = $("#cbtimer"), xb = $("#extbtn"); if (!el || EMB) return; // inside another class window: that window has the timer and the thank-you note
   xb.hidden = !(CT.end && B.me && B.me.teacher);
   if (!CT.end) { el.textContent = ""; return; }
   const left = Math.round((CT.end - Date.now()) / 1000), mm = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`;
@@ -979,12 +1082,41 @@ function tickEnd() {
   }
 }
 setInterval(tickEnd, 1000);
+// Group class: everyone shares the class board; each student also has their own board for trying a problem alone.
+// Students see a "My board" button; the teacher sees "Student boards" with a tab for each student. Both open over the class,
+// so video and voice carry on.
+function groupStart() {
+  const g = B.info.group;
+  if (B.info.student) { // this page is one student's own board (?s=): no separate video or chat here
+    document.body.classList.add("ownboard");
+    if (!EMB) { const a = $("#toclass"); a.hidden = false; a.href = "/class-board" + classQuery(0); }
+    return;
+  }
+  const b = $("#r-own"); if (!g || !b) return;
+  b.hidden = false; b.title = B.info.teacher ? "Student boards: see each student's own board" : "My board: work on your own (your teacher can see it)";
+  b.onclick = ownBoards;
+}
+function classQuery(s) { const q = new URLSearchParams(SQ.slice(1)); q.delete("s"); const o = new URLSearchParams({ c: String(SID) }); if (s) o.set("s", String(s)); q.forEach((v, k) => o.set(k, v)); return "?" + o; }
+function ownBoards() {
+  const old = document.querySelector(".cb-view.own"); if (old) { old.remove(); return; }
+  const T = B.info.teacher, L = T ? B.info.group.pupils : [{ id: B.info.me.id, name: "My board" }];
+  if (!L.length) return toast("No students on this class yet.", true);
+  const v = document.createElement("div"); v.className = "cb-view own"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", T ? "Student boards" : "My board");
+  v.innerHTML = `<header><strong>${T ? "Student boards" : "✏️ My board"}</strong><span class="own-tabs">${T ? L.map((x) => `<button type="button" data-own="${x.id}">${esc(x.name)}</button>`).join("") : '<span class="muted">Only you and your teacher see this board.</span>'}</span><button class="btn small" type="button" data-x>← Back to class</button></header><iframe title="${T ? "Student's own board" : "My own board"}"></iframe>`;
+  const show = (id) => { v.querySelector("iframe").src = "/class-board" + classQuery(id) + "&embed=1"; v.querySelectorAll("[data-own]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.own) === id))); };
+  v.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.own) show(Number(b.dataset.own)); else v.remove(); };
+  document.body.appendChild(v); show(L[0].id);
+}
 // After the class ends: a thank-you note for the student and the teacher, with a rating and suggestions (once per class).
 // Also shown when someone leaves the class early; after(): where to go once they send or skip.
+// The teacher left: ask for the AI glimpse now. The server ignores it unless the class is at (or near) its end.
+function finishClass() { if (B.me && B.me.teacher && !EMB && B.info && B.info.rec && B.info.rec.ready && !CT.finished) { CT.finished = true; try { navigator.sendBeacon(`/api/classboard/${SID}/finish${SQ}`); } catch (e) {} } }
+window.addEventListener("pagehide", () => { if (CT.end && Date.now() > CT.end - 60000) finishClass(); }); // closed the tab instead of pressing Leave
 function thankYou(after) {
   if (!B.me) { if (after) after(); return; }
   const key = "cbfb_" + SID + "_" + B.me.id;
   if (document.getElementById("tydlg")) return;
+  if (after) finishClass();
   let seen = false; try { seen = !!localStorage.getItem(key); } catch (e) { /* storage off: ask anyway */ }
   if (seen || (CT.thanked && !after)) { if (after) after(); return; }
   CT.thanked = true;
@@ -1237,6 +1369,8 @@ function shareBar(on, text) {
 async function shareStart(source, label) {
   if (!AV.on) return toast("Join video first, then share your screen.", true);
   if (AV.sharing) return; AV.sharing = true;
+  // A new name for every share: with the same name, stopping and sharing again quickly left students on the old, dead video.
+  const name = AV.key + "-" + Date.now().toString(36);
   const btn = $("#avscreen"); btn.setAttribute("aria-busy", "true"); btn.style.opacity = ".6";
   const done = () => { AV.sharing = false; btn.removeAttribute("aria-busy"); btn.style.opacity = ""; };
   let track, sound;
@@ -1247,45 +1381,61 @@ async function shareStart(source, label) {
   toast("Starting screen share…"); shareBar(true, "Connecting your screen share…");
   // In the video queue, so it never clashes with someone else's video being connected at the same moment (that clash left a black screen).
   await avQueue(async () => {
+    let tr = null, ta = null;
     try {
       if (!AV.on) throw new Error("video off");
-      const tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ maxBitrate: 1500000, maxFramerate: 15, priority: "medium" }] });
+      tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ scaleResolutionDownBy: 2, maxBitrate: 1500000, maxFramerate: 15, priority: "medium" }] });
       try { const ps = tr.sender.getParameters(); ps.degradationPreference = "maintain-resolution"; await tr.sender.setParameters(ps); } catch (e) {}
-      const ta = sound ? AV.pc.addTransceiver(sound, { direction: "sendonly", sendEncodings: [{ maxBitrate: 96000 }] }) : null;
+      ta = sound ? AV.pc.addTransceiver(sound, { direction: "sendonly", sendEncodings: [{ maxBitrate: 96000 }] }) : null;
       await AV.pc.setLocalDescription(await AV.pc.createOffer());
       const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp,
-        tracks: [{ location: "local", mid: tr.mid, trackName: AV.key + "-screen" }].concat(ta ? [{ location: "local", mid: ta.mid, trackName: AV.key + "-saudio" }] : []) });
+        tracks: [{ location: "local", mid: tr.mid, trackName: name + "-screen" }].concat(ta ? [{ location: "local", mid: ta.mid, trackName: name + "-saudio" }] : []) });
       await AV.pc.setRemoteDescription(r.sessionDescription);
-      AV.screen = { track, tr, sound, ta }; track.onended = shareStop;
+      AV.screen = { track, tr, sound, ta, name }; track.onended = shareStop; shareSharpen(tr.sender);
       toast(sound ? "Sharing screen with sound." : "You are sharing your screen."); shareBar(true, sound ? "🔴 Your screen (with sound) is being shared" : "🔴 Your screen is being shared");
       $("#avscreen").setAttribute("aria-pressed", "true"); avAnnounce();
       if (B.me.teacher) screenTab(AV.key, label || "My screen", true);
-    } catch (e) { track.stop(); if (sound) sound.stop(); shareBar(false); toast("Could not share the screen. Please try again.", true); }
+    } catch (e) {
+      // Undo the half-made connection, so the next try (and everyone's video) starts clean.
+      try { if (AV.pc && AV.pc.signalingState === "have-local-offer") await AV.pc.setLocalDescription({ type: "rollback" }); } catch (e2) {}
+      [tr, ta].forEach((t) => { try { if (t) t.stop(); } catch (e2) {} });
+      track.stop(); if (sound) sound.stop(); shareBar(false); toast("Could not share the screen. Please try again.", true); }
   });
   done();
+}
+// The first picture goes out at half size (about a quarter of the data) so students see it at once; full sharpness follows.
+function shareSharpen(sender) {
+  setTimeout(async () => { if (!AV.screen || AV.screen.tr.sender !== sender) return;
+    try { const q = sender.getParameters(); if (!q.encodings || !q.encodings[0]) return; q.encodings[0].scaleResolutionDownBy = 1; await sender.setParameters(q); } catch (e) { /* stays at half size */ } }, 2500);
 }
 // A shared screen that stays black: drop that one video and fetch it again (the sender then sends a fresh full picture).
 function screenRepull(key) {
   const p = AV.peers.get(key); if (!p || !AV.on || !p.names) return;
-  const n = key + "-screen", mid = p.names.get(n); if (!mid) { avQueue(() => avPull(p)); return; }
-  avQueue(async () => { try { AV.byMid.delete(mid); p.names.delete(n); p.screen = null; await avRenego(await avApi("close", { sessionId: AV.sid, token: AV.token, mids: [mid] })); } catch (e) {} await avPull(p); });
+  const n = [...p.names.keys()].find((x) => /-screen$/.test(x)), mid = n && p.names.get(n); if (!mid) { avSync(); return; }
+  avQueue(async () => { try { AV.byMid.delete(mid); p.names.delete(n); p.screen = null; await avRenego(await avApi("close", { sessionId: AV.sid, token: AV.token, mids: [mid] })); } catch (e) {} await avSyncNow(); });
 }
-// "Loading…" over a screen tab until the first picture arrives; one automatic retry after 6 s.
+// "Loading…" over a screen tab until the first picture arrives; it keeps retrying on its own.
 function scrWatch(key) {
-  let ld = $("#scrload"); if (!ld) { ld = document.createElement("div"); ld.id = "scrload"; ld.className = "cb-scrload"; $("#stagewrap").appendChild(ld); }
+  let ld = $("#scrload"); if (!ld) { ld = document.createElement("div"); ld.id = "scrload"; ld.className = "cb-scrload"; $("#stagewrap").appendChild(ld);
+    ld.onclick = (e) => { if (e.target.closest("[data-scrjoin]") && !AV.on) $("#avstart").click(); }; }
   clearInterval(scrWatch.t);
-  if (scrWatch.key !== key) { scrWatch.key = key; scrWatch.at = Date.now(); scrWatch.retried = false; }
+  if (scrWatch.key !== key) { scrWatch.key = key; scrWatch.at = Date.now(); scrWatch.next = Date.now() + 1500; scrWatch.pulls = 0; }
   const v = $("#screenvid");
   const tick = () => {
     const c = curTab();
     if (c.k !== "screen" || c.key !== key) { ld.hidden = true; clearInterval(scrWatch.t); scrWatch.key = null; return; }
     if (v.srcObject && v.videoWidth > 0 && v.readyState >= 2) { ld.hidden = true; clearInterval(scrWatch.t); return; }
     const wait = Date.now() - scrWatch.at;
-    const html = !AV.on && key !== AV.key ? "<div>Press <b>Join</b> (video/audio) to see the shared screen.</div>"
+    const html = !AV.on && key !== AV.key ? '<div>The teacher is sharing a screen.<br><button class="btn" type="button" data-scrjoin style="margin-top:12px">▶ See the shared screen</button></div>'
       : `<div><i></i>${wait > 12000 ? "Still connecting to the shared screen…<br><small>If it stays like this, ask them to stop sharing and share again.</small>" : "Loading the shared screen…"}</div>`;
     if (ld.dataset.h !== html) { ld.dataset.h = html; ld.innerHTML = html; }
     ld.hidden = false;
-    if (wait > 6000 && !scrWatch.retried && key !== AV.key && AV.on) { scrWatch.retried = true; screenRepull(key); }
+    // Not connected to the screen yet: ask again every 1.5 s. Connected but no picture after 5 s: fetch it afresh (up to 4 times).
+    const p = AV.peers.get(key), now = Date.now();
+    if (AV.on && p && now > scrWatch.next) {
+      if (!p.screen) { scrWatch.next = now + 1500; avSync(); }
+      else if (now - (p.screenAt || 0) > 5000 && scrWatch.pulls < 4) { scrWatch.pulls++; scrWatch.next = now + 5000; screenRepull(key); }
+    }
   };
   tick(); scrWatch.t = setInterval(tick, 400);
 }
@@ -1302,6 +1452,7 @@ function screenTab(key, title, on) {
   if (!B.me || !B.me.teacher) return;
   const has = tabList().find((t) => t.k === "screen" && t.key === key);
   if (on && !has && !pendingScr.has(key)) { pendingScr.add(key); setTimeout(() => pendingScr.delete(key), 4000); tabsAdd({ k: "screen", title: title.slice(0, 40), pg: 0, n: 0, key }); }
+  if (!on) pendingScr.delete(key); // sharing again straight away must open the tab again
   if (!on && has) { const L = tabList().filter((t) => t !== has); sendTabs(L.length ? L : [{ id: "b1", k: "board", title: "Board-1", pg: 0, n: 0 }], TB.tab === has.id ? (L[0] || { id: "b1" }).id : TB.tab, TB.tp); }
 }
 $("#avscreen").onclick = () => AV.screen ? shareStop() : shareStart();
@@ -1461,6 +1612,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   const rail = el("nav", "cb-rail"); rail.setAttribute("aria-label", "Class panels");
   rail.innerHTML = `<button type="button" id="r-chat" title="Chat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="rb" id="r-chatb" hidden></span></button>
     <button type="button" id="r-ppl" title="People"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-4-6.3"/></svg><span class="rb" id="r-pplb" hidden></span></button>
+    <button type="button" id="r-own" title="My board" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M8 13l5-5 2 2-5 5H8z"/></svg></button>
     <button type="button" id="r-lay" title="Layout"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="11" height="18" rx="2"/><rect x="16" y="3" width="5" height="8" rx="1"/><rect x="16" y="13" width="5" height="8" rx="1"/></svg></button>
     <button type="button" id="r-teach" title="Teacher controls" hidden><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
     <button type="button" id="r-lib" title="My folders" hidden><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
@@ -1520,7 +1672,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   const B1 = (k, tip, extra = "") => `<button type="button" data-k="${k}" class="${extra}">${ICON[k] || ""}<span class="tbx-tip">${tip}</span></button>`;
   tbx.innerHTML = B1("select", "Select · move · use the page underneath (V)") + B1("pen", "Pen (P)") + B1("hl", "Highlighter (H)")
     + `<button type="button" data-k="color" class="more"><span class="sw" id="tbxsw" style="background:#1f4fd1"></span><span class="tbx-tip">Colour &amp; size</span></button>`
-    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E)") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)") + B1("math", "Handwriting → maths: select your writing first (M)")
+    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E) · hold to delete all ink", "more") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)") + B1("math", "Handwriting → maths: select your writing first (M)")
     + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)");
   // Move the toolbox anywhere on the board (drag the grip) or shrink it to the current tool, so it never covers the
   // graph's equation list or a PDF. Position is remembered on this device.
@@ -1549,19 +1701,22 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   q(".cb-left").appendChild(tbx);
   try { const sv = JSON.parse(localStorage.getItem(TBX_KEY) || "null"); if (sv) { if (sv.mini) { tbx.classList.add("mini"); minBtn.textContent = "▾"; } requestAnimationFrame(() => placeTbx(sv.x, sv.y)); } } catch (e) {}
   window.addEventListener("resize", () => { if (tbx.style.top) placeTbx(parseFloat(tbx.style.left), parseFloat(tbx.style.top)); });
-  const popC = el("div", "tbx-pop"), popS = el("div", "tbx-pop"), popG = el("div", "tbx-pop"); [popC, popS, popG].forEach((p) => { p.hidden = true; p.style.width = "190px"; tbx.appendChild(p); });
+  const popC = el("div", "tbx-pop"), popS = el("div", "tbx-pop"), popG = el("div", "tbx-pop"), popE = el("div", "tbx-pop"); [popC, popS, popG, popE].forEach((p) => { p.hidden = true; p.style.width = "190px"; tbx.appendChild(p); });
   const COLS = [["#1b1d24", "Black"], ["#1f4fd1", "Blue"], ["#d62828", "Red"], ["#1a8a3a", "Green"]];
+  // Group class: the student's own colour joins the four inks and is the one they start with.
+  B.ownInk = (hex) => { if (!COLS.some((c) => c[0] === hex)) { COLS.push([hex, "My colour"]); popC.insertAdjacentHTML("afterbegin", `<button type="button" data-ci="${COLS.length - 1}" title="My colour"><span class="sw" style="background:${hex}"></span></button>`); } q("#tbxsw").style.background = hex; };
   popC.innerHTML = COLS.map((c, i) => `<button type="button" data-ci="${i}" title="${c[1]}"><span class="sw" style="background:${c[0]}"></span></button>`).join("")
     + [0, 1, 2].map((i) => `<button type="button" data-si="${i}" title="${["Thin", "Medium", "Thick"][i]}"><span style="width:${4 + i * 4}px;height:${4 + i * 4}px;border-radius:50%;background:#0c1d3a;display:block"></span></button>`).join("");
   popS.innerHTML = [["line", "／ Line"], ["arrow", "↗ Arrow"], ["rect", "▭ Box"], ["ellipse", "◯ Circle"]].map(([k, t]) => `<button type="button" data-shape="${k}">${t}</button>`).join("");
   popG.innerHTML = [["Ruler", "📏 Ruler"], ["Protractor", "📐 Protractor"], ["Compass", "🧭 Compass"]].map(([k, t]) => `<button type="button" data-geo="${k}">${t}</button>`).join("");
+  popE.style.width = "auto"; popE.innerHTML = '<button type="button" data-inkall style="color:#b42318;white-space:nowrap">🗑️ Delete all ink</button>';
   const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", gap: "Insert space", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
   const native = (label) => { const bar = q("#board .sb-bar"); return bar && [...bar.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || b.title || "").startsWith(label)); };
   const onStage = () => !q("#stagewrap").hidden;
   const BOARD_ONLY = ["text", "shapes", "geo", "laser", "gap", "redo", "page", "math"];
   let cur = "pen";
   const press = (k) => { cur = k; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k || (k in { line: 1, arrow: 1, rect: 1, ellipse: 1 } && b.dataset.k === "shapes")))); };
-  const closePops = () => [popC, popS, popG].forEach((p) => (p.hidden = true));
+  const closePops = () => [popC, popS, popG, popE].forEach((p) => (p.hidden = true));
   const openTPop = (p, b) => { const was = !p.hidden; closePops(); if (was) return; p.style.left = Math.max(0, b.offsetLeft - 60) + "px"; p.hidden = false; };
   const annOn = (on) => { if (!!ANN.on !== on) q("#annpen").click(); };
   window.TBX = { pick(k) {
@@ -1591,6 +1746,26 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
       else { const n = q("#board .sb-bar").querySelectorAll(".sb-color")[+b.dataset.ci]; if (n) n.click(); if (cur === "eraser" || cur === "select") press("pen"); } return; }
     if (b.dataset.si != null) { closePops(); const n = q("#board .sb-bar") && q("#board .sb-bar").querySelectorAll(".sb-size")[+b.dataset.si]; if (n) n.click(); }
   });
+  // Hold the eraser (or right-click it) for "Delete all ink": the page in view, everyone's for the teacher, your own for a student.
+  const eb = tbx.querySelector('[data-k="eraser"]'); let holdT = 0, held = false;
+  eb.style.cssText = "touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";
+  const openInk = () => { clearTimeout(holdT); held = true; if (popE.hidden) openTPop(popE, eb); };
+  eb.addEventListener("pointerdown", (e) => { held = false; clearTimeout(holdT); if (e.button === 0) holdT = setTimeout(openInk, 500); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((t) => eb.addEventListener(t, () => clearTimeout(holdT)));
+  eb.addEventListener("contextmenu", (e) => { e.preventDefault(); openInk(); });
+  eb.addEventListener("click", (e) => { if (held) { held = false; e.stopPropagation(); } }); // letting go after a hold is not a tap
+  const deleteAllInk = () => {
+    closePops(); if (!B.ready || !B.board) return;
+    if (!annCanDraw()) return toast("The teacher has turned drawing off for you.", true);
+    const all = B.me.teacher;
+    if (onStage()) { // the drawing layer has no undo, so ask first
+      if (!ANN.list.some((st) => all || st.by === B.me.id)) return toast("There is no ink to delete here.");
+      if (confirm(all ? "Delete everyone's ink on this page? This can't be undone." : "Delete all your ink on this page? This can't be undone.")) sendMsg({ t: "annclear", layer: ANN.layer, all });
+      return;
+    }
+    toast(B.board.clearInk() ? "Ink deleted. Undo (Ctrl+Z) brings it back." : "There is no ink to delete on this page.");
+  };
+  popE.firstChild.onclick = (e) => { e.stopPropagation(); deleteAllInk(); };
   document.addEventListener("click", (e) => { if (!e.target.closest(".tbx")) closePops(); });
   // Grey out board-only tools on other tabs; keep the pressed tool in step with keyboard shortcuts on the board.
   let lastStage = null;

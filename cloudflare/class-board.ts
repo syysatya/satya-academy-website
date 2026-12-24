@@ -2,6 +2,7 @@
 //   GET /api/classboard/<sessionId>      class details and what this person may do   (teacher, or a student of that class)
 //   GET /api/classboard/<sessionId>/ws   the live connection                          (WebSocket)
 //   POST /api/classboard/<sessionId>/av  class audio/video (live-av.ts)
+//   POST /api/classboard/<sessionId>/finish   the teacher left the class: make the AI glimpse now
 //   POST /api/classboard/<sessionId>/rec      one piece (a stretch of speaking) of this person's own mic audio (?start=<ms>&dur=<ms>) -> R2 + class_audio
 //   POST /api/classboard/<sessionId>/consent  a student agrees to audio recording (once, for all classes)
 //   POST /api/classboard/<sessionId>/feedback after class: the thank-you note's rating and suggestions (class_feedback)
@@ -14,8 +15,9 @@ import { DEMO_BOARD, demoFor, demoGuest } from "./trials";
 import { liveAv } from "./live-av";
 import { roomHostId } from "./rooms";
 import { recordJoin } from "./attendance";
+import { finishClass, transcribePiece } from "./class-ai";
 import { classLinkKey } from "./session-links";
-import { annMessage, canChat, canDraw, permsOf, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
+import { annMessage, joinSnaps, type Snap, canChat, canDraw, permsOf, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
 interface SetPlayer { name: string; p: Record<number, number>; sub?: boolean }
@@ -73,7 +75,7 @@ async function sessionFor(env: Env, user: User, id: number) {
   return linked ? s : null;
 }
 
-export async function handleClassBoard(request: Request, env: Env): Promise<Response | null> {
+export async function handleClassBoard(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response | null> {
   const url = new URL(request.url);
   // Short student link to a class: /class/<id> opens its class board (the board asks to log in if needed).
   const short = url.pathname.match(/^\/class\/(\d+)$/);
@@ -82,7 +84,7 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
   if (room) return await boardRoom(request, env, room[1], url);
   const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
   if (img) return await boardImage(request, env, img[1]);
-  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/snap|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/feedback)?$/);
+  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/snap|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/feedback|\/finish)?$/);
   if (!m) return null;
   if (request.method !== (m[2] === "/image" || m[2] === "/av" || m[2] === "/rec" || m[2] === "/consent" || m[2] === "/feedback" ? "POST" : "GET")) return fail("Not found.", 404);
   try {
@@ -170,6 +172,16 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
       await env.FILES.put(key, body, { httpMetadata: { contentType: type }, customMetadata: { session: String(s.id), user: String(user.id) } });
       await env.DB.prepare(`INSERT OR IGNORE INTO class_audio (session_id, user_id, speaker, speaker_name, r2_key, mime, started_at, duration_ms, bytes)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(s.id, user.id, teacher ? "teacher" : "student", user.display_name, key, type, new Date(start).toISOString(), dur, body.byteLength).run();
+      ctx?.waitUntil(transcribePiece(env, key).catch((e) => console.error("Live transcription failed", e))); // so the summary is quick after class
+      return json({ ok: true });
+    }
+    if (m[2] === "/finish") { // the teacher left: near or after the end time this makes the AI glimpse straight away
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
+      if (!teacher || request.method !== "POST") return fail("Teachers only.", 403);
+      const sid = Number(s.id), end = String(s.end_at);
+      ctx?.waitUntil((async () => { await new Promise((r) => setTimeout(r, 2000)); await finishClass(env, sid, end, 10 * 60000); })() // 2 s: the last words are still uploading
+        .catch((e) => console.error("Class AI after class failed", e)));
       return json({ ok: true });
     }
     if (m[2] === "/image") {
@@ -186,32 +198,29 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
       await env.FILES.put(key, body, { httpMetadata: { contentType: type }, customMetadata: { session: String(s.id) } });
       return json({ key });
     }
-    // Each student has their own board for each class. When a calendar has one student (the usual 1:1 class) the board
-    // keeps its old name, so saved boards stay. On a calendar with several students, each student gets a separate board,
-    // and the teacher picks whose board to open (?s=<student id>).
-    const pupils = Number(s.id) >= DEMO_BOARD || !s.calendar_id ? [] : (await env.DB.prepare(`SELECT u.id, u.display_name AS name FROM calendar_students st JOIN users u ON u.id = st.user_id
+    // Everyone in a class (the teacher and one or many students) meets on one board, "class-<id>": the same video, chat,
+    // quiz and pages. In a group class (a calendar with several students) each student also has their own board,
+    // "class-<id>-u<student>", opened with ?s=<student id>: a student opens only their own, the teacher anyone's.
+    const pupils = Number(s.id) >= DEMO_BOARD || !s.calendar_id ? [] : (await env.DB.prepare(`SELECT u.id, u.display_name AS name, u.active FROM calendar_students st JOIN users u ON u.id = st.user_id
       WHERE st.calendar_id = ? ORDER BY u.display_name`).bind(s.calendar_id).all<Row>()).results;
-    let who = 0;
-    if (pupils.length > 1) {
-      if (!teacher) who = user.id;
-      else { const want = Number(url.searchParams.get("s")) || 0; who = pupils.some((x) => Number(x.id) === want) ? want : 0; }
-    }
-    const needPick = pupils.length > 1 && !who;
+    const isGroup = pupils.length > 1, want = Number(url.searchParams.get("s")) || 0;
+    if (isGroup && want && !(teacher ? pupils.some((x) => Number(x.id) === want) : want === user.id)) return fail("That board belongs to another student.", 403);
+    const who = isGroup ? want : 0;
     if (!m[2]) {
       return json({ session: { id: s.id, title: s.title, startAt: s.start_at, endAt: s.end_at, status: s.gcal_status, meetUrl: teacher ? s.meet_url || "" : "" },
         teacher, writable, me: { id: user.id, name: user.display_name },
         rec: recordable ? { agreed: await agreed(), ready: !!(await env.DB.prepare("SELECT 1 FROM sqlite_master WHERE name = 'class_audio'").first().catch(() => null)) } : null,
         student: who ? { id: who, name: String(pupils.find((x) => Number(x.id) === who)?.name || "") } : null,
-        pick: needPick ? pupils.map((x) => ({ id: x.id, name: x.name })) : null });
+        // Group class: "no" gives each student their own pen colour; only the teacher gets the list of students.
+        group: isGroup ? { size: pupils.length, no: Math.max(0, pupils.findIndex((x) => Number(x.id) === user!.id)),
+          pupils: teacher ? pupils.filter((x) => x.active).map((x) => ({ id: x.id, name: x.name })) : null } : null });
     }
-    if (needPick && (m[2] === "/ws" || m[2] === "/image")) return fail("Choose which student's board to open.", 400);
     // Notebook: a past board as one read-only snapshot (no live connection, video or chat), so pages open fast.
     if (m[2] === "/snap") {
-      if (needPick) return fail("Choose which student's board to open.", 400);
-      const st = env.BOARDS.get(env.BOARDS.idFromName("class-" + s.id + (who ? "-u" + who : "")));
-      const r = await st.fetch("https://board/snap", { headers: { "X-SA-Board": JSON.stringify({ id: user.id, name: user.display_name, teacher, writable: false }) } });
-      const body = await r.text();
-      return new Response(body, { status: r.status, headers: { "Content-Type": "application/json", "Cache-Control": "private, max-age=60" } });
+      const snap = async (name: string) => (await env.BOARDS.get(env.BOARDS.idFromName(name)).fetch("https://board/snap", { headers: { "X-SA-Board": JSON.stringify({ id: user!.id, name: user!.display_name, teacher, writable: false }) } })).json<Snap>();
+      const shared = snap("class-" + s.id); // a student of a group class: the class board, then their own board's pages
+      const body = JSON.stringify(who ? joinSnaps(await shared, await snap("class-" + s.id + "-u" + who)) : await shared);
+      return new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "private, max-age=60" } });
     }
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return fail("Expected a live connection.", 426);
     const origin = request.headers.get("Origin");
@@ -223,7 +232,7 @@ export async function handleClassBoard(request: Request, env: Env): Promise<Resp
     // and no student joined (cloudflare/attendance.ts). A student who joins late clears that automatic mark.
     if (!graph && Number(s.id) < DEMO_BOARD && writable) await recordJoin(env, Number(s.id), user.id, teacher).catch((e) => console.error("Join record failed", e));
     const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id + (who ? "-u" + who : "")));
-    const endQ = !graph && s.end_at ? "&end=" + encodeURIComponent(String(s.end_at)) : "";
+    const endQ = (who ? "&own=1" : "") + (!graph && s.end_at ? "&end=" + encodeURIComponent(String(s.end_at)) : "");
     return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id) + endQ + "&meet=" + encodeURIComponent(graph ? "" : String(s.meet_url || "")), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
   } catch (error) {
     console.error("Class board error", error);
@@ -262,11 +271,11 @@ export class ClassBoard extends DurableObject<Env> {
   private sockets(except?: WebSocket) { return this.ctx.getWebSockets().filter((ws) => ws !== except && ws.readyState === WebSocket.OPEN); }
   private send(ws: WebSocket, msg: Record<string, unknown>) { try { ws.send(JSON.stringify(msg)); } catch { /* gone */ } }
   private people(except?: WebSocket) {
-    const seen = new Map<number, { id: number; name: string; teacher: boolean; hand: boolean; av: boolean; mic: boolean; cam: boolean }>();
+    const seen = new Map<number, { id: number; name: string; teacher: boolean; hand: boolean; handAt: number; av: boolean; mic: boolean; cam: boolean }>();
     for (const ws of this.sockets(except)) {
-      const t = ws.deserializeAttachment() as (BoardTag & { av?: Row; hand?: boolean }) | null; if (!t) continue;
-      const p = seen.get(t.id) || { id: t.id, name: t.name, teacher: t.teacher, hand: false, av: false, mic: false, cam: false };
-      p.hand ||= !!t.hand; if (t.av) { p.av = true; p.mic ||= !!t.av.mic; p.cam ||= !!t.av.cam; }
+      const t = ws.deserializeAttachment() as (BoardTag & { av?: Row; hand?: boolean; handAt?: number }) | null; if (!t) continue;
+      const p = seen.get(t.id) || { id: t.id, name: t.name, teacher: t.teacher, hand: false, handAt: 0, av: false, mic: false, cam: false };
+      p.hand ||= !!t.hand; if (t.hand) p.handAt ||= t.handAt || 0; if (t.av) { p.av = true; p.mic ||= !!t.av.mic; p.cam ||= !!t.av.cam; }
       seen.set(t.id, p);
     }
     return [...seen.values()];
@@ -289,6 +298,7 @@ export class ClassBoard extends DurableObject<Env> {
       const list = [...this.strokes.values()].sort((a, b) => a.n - b.n);
       return new Response(JSON.stringify({ paper: meta.paper, pages: meta.pages, strokes: list }), { headers: { "Content-Type": "application/json" } });
     }
+    if (new URL(request.url).searchParams.get("own")) { meta.follow = false; meta.view = null; } // a student's own board never follows the teacher's screen
     const session = Number(new URL(request.url).searchParams.get("session")) || 0;
     if (session && session !== this.session) { this.session = session; await this.ctx.storage.put("session", session); }
     const meetUrl = new URL(request.url).searchParams.get("meet") || "";
@@ -416,9 +426,15 @@ export class ClassBoard extends DurableObject<Env> {
     }
     if (message.startsWith('{"t":"hand"')) { // raise / lower hand; the teacher can lower anyone's
       let m: Row; try { m = JSON.parse(message); } catch { return; }
-      const on = m.on === true, who = Number(m.id) || tag.id;
+      if (m.all === true) { // the teacher lowers every hand
+        if (!tag.teacher) return;
+        for (const s2 of this.sockets()) { const a = s2.deserializeAttachment() as (BoardTag & { hand?: boolean }) | null; if (a?.hand) s2.serializeAttachment({ ...a, hand: false, handAt: 0 }); }
+        this.deliver([{ to: "all", msg: { t: "people", people: this.people() } }]);
+        return;
+      }
+      const on = m.on === true, who = Number(m.id) || tag.id, handAt = on ? Date.now() : 0;
       if (who !== tag.id && (!tag.teacher || on)) return;
-      for (const s2 of this.sockets()) { const a = s2.deserializeAttachment() as (BoardTag & { hand?: boolean }) | null; if (a && a.id === who) s2.serializeAttachment({ ...a, hand: on }); }
+      for (const s2 of this.sockets()) { const a = s2.deserializeAttachment() as (BoardTag & { hand?: boolean }) | null; if (a && a.id === who) s2.serializeAttachment({ ...a, hand: on, handAt }); }
       this.deliver([{ to: "all", msg: { t: "hand", id: who, name: who === tag.id ? tag.name : "", on, by: tag.id } }, { to: "all", msg: { t: "people", people: this.people() } }]);
       return;
     }

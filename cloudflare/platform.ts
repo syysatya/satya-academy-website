@@ -6,6 +6,7 @@ import { viewAsFor } from "./viewas";
 import type { Env } from "./worker";
 import { teacherLogin, startTeacherSession, teacherCookie } from "./teachers";
 import { teacherAlert } from "./notify";
+import { releaseCalendars, restoreCalendars } from "./calendar-off";
 
 type Role = "admin" | "student";
 export interface User { id: number; username: string; display_name: string; role: Role; must_change_password: number }
@@ -106,6 +107,13 @@ export async function storeUpload(env: Env, file: File, extra: Record<string, st
   const key = `uploads/${crypto.randomUUID()}`;
   await env.FILES.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: type }, customMetadata: { name: safeFileName(file.name) } });
   return { key, name: safeFileName(file.name) };
+}
+// Deletes stored files, but keeps any that a topic or homework still uses (copied courses share their notes PDFs).
+export async function dropFiles(env: Env, keys: string[]): Promise<void> {
+  for (const key of keys) {
+    const used = await env.DB.prepare("SELECT 1 AS x FROM lessons WHERE file_key=?1 UNION ALL SELECT 1 FROM assignments WHERE file_key=?1 LIMIT 1").bind(key).first();
+    if (!used) await env.FILES.delete(key);
+  }
 }
 export const validFileKey = (k: string) => /^uploads\/[0-9a-f-]{36}$/.test(k);
 
@@ -312,6 +320,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const r = await db.prepare("UPDATE users SET active = ? WHERE id = ? AND role = 'student'").bind(b.active === true ? 1 : 0, id).run();
     if (!r.meta.changes) return fail("Student not found.", 404);
     if (b.active !== true) await db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id).run();
+    await (b.active === true ? restoreCalendars(db) : releaseCalendars(db)); // their class calendar: free its times, or take it back
     return json({ ok: true });
   }
   if (method === "GET" && (m = p.match(/^\/api\/admin\/students\/(\d+)\/progress$/))) {
@@ -375,7 +384,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
        UNION SELECT file_key FROM assignments WHERE course_id = ?1 AND file_key != ''
        UNION SELECT s.file_key FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE a.course_id = ?1 AND s.file_key != ''`).bind(id).all<{ file_key: string }>();
     await db.prepare("DELETE FROM courses WHERE id = ?").bind(id).run();
-    await Promise.all(results.map((r) => env.FILES.delete(r.file_key)));
+    await dropFiles(env, results.map((r) => r.file_key));
     return json({ ok: true });
   }
 
@@ -407,7 +416,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const id = Number(m[1]);
     const row = await db.prepare("SELECT file_key FROM lessons WHERE id = ?").bind(id).first<{ file_key: string }>();
     await db.prepare("DELETE FROM lessons WHERE id = ?").bind(id).run();
-    if (row?.file_key) await env.FILES.delete(row.file_key);
+    if (row?.file_key) await dropFiles(env, [row.file_key]);
     return json({ ok: true });
   }
 
@@ -428,7 +437,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const { results } = await db.prepare(
       `SELECT file_key FROM assignments WHERE id = ?1 AND file_key != '' UNION SELECT file_key FROM submissions WHERE assignment_id = ?1 AND file_key != ''`).bind(id).all<{ file_key: string }>();
     await db.prepare("DELETE FROM assignments WHERE id = ?").bind(id).run();
-    await Promise.all(results.map((r) => env.FILES.delete(r.file_key)));
+    await dropFiles(env, results.map((r) => r.file_key));
     return json({ ok: true });
   }
 
@@ -496,10 +505,11 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
     if (!course) return fail("Course not found.", 404);
     const [lessons, assignments] = await Promise.all([
       db.prepare(
-        `SELECT l.id, l.title, l.content, l.video_url AS videoUrl, l.file_key AS fileKey, l.file_name AS fileName,
-                CASE WHEN lp.user_id IS NULL THEN 0 ELSE 1 END AS completed
-           FROM lessons l LEFT JOIN lesson_progress lp ON lp.lesson_id = l.id AND lp.user_id = ?
-          WHERE l.course_id = ? AND l.published = 1 ORDER BY l.position, l.id`).bind(user.id, id).all(),
+        `SELECT l.id, l.title, l.unit_title AS unitTitle, l.content <> '' AS hasContent, l.video_url AS videoUrl, l.file_key AS fileKey, l.file_name AS fileName,
+                CASE WHEN lp.user_id IS NULL THEN 0 ELSE 1 END AS completed,
+                (SELECT COUNT(*) FROM lesson_questions q WHERE q.lesson_id = l.id) AS questionCount, qr.best_score AS quizBest, COALESCE(qr.mastery, '') AS mastery
+           FROM lessons l LEFT JOIN lesson_progress lp ON lp.lesson_id = l.id AND lp.user_id = ?1 LEFT JOIN lesson_quiz_results qr ON qr.lesson_id = l.id AND qr.user_id = ?1
+          WHERE l.course_id = ?2 AND l.published = 1 ORDER BY l.position, l.id`).bind(user.id, id).all(),
       db.prepare(
         `SELECT a.id, a.title, a.instructions, a.file_key AS fileKey, a.file_name AS fileName, a.due_date AS dueDate, a.max_score AS maxScore, a.user_id IS NOT NULL AS mine,
                 s.text_answer AS answerText, s.file_name AS answerFileName, s.file_key AS answerFileKey, s.submitted_at AS submittedAt,
@@ -515,6 +525,8 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
     const ok = await db.prepare(
       `SELECT 1 AS ok FROM lessons l JOIN enrollments e ON e.course_id = l.course_id AND e.user_id = ? JOIN courses c ON c.id = l.course_id AND c.published = 1 WHERE l.id = ? AND l.published = 1`).bind(user.id, lessonId).first();
     if (!ok) return fail("Lesson not found.", 404);
+    // A topic with a quiz is done only by passing it (learn.ts); the button is for topics that have no quiz yet.
+    if (await db.prepare("SELECT 1 AS ok FROM lesson_questions WHERE lesson_id = ? LIMIT 1").bind(lessonId).first()) return fail("Score 80% or more in the quiz to finish this topic.", 409, "quiz_needed");
     if (b.completed === false) await db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").bind(user.id, lessonId).run();
     else await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").bind(user.id, lessonId).run();
     return json({ ok: true });

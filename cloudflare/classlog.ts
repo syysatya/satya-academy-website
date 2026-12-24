@@ -1,6 +1,7 @@
 // Class logs ("glimpses"): after each class its teacher records what kind of class it was, the topics covered,
 // a short summary, homework and class notes (PDF or image). Students and parents see all but the private note.
 //   Teacher: GET  /api/teach/glimpse/<sessionId>   the class, its log and the student's course topics
+//            POST /api/teach/glimpse/<sessionId>/ai   the AI summary of the class recording, made now if needed
 //            POST /api/teach/glimpse/<sessionId>   save (multipart form; optional file "notes")
 //   Anyone who may see the class: GET /api/classlog/<sessionId>/notes   the notes file
 // Table: 0020_class_logs.sql.
@@ -10,7 +11,7 @@ import { currentUser, fail, json, safeFileName, storeUpload, text } from "./plat
 import { currentTeacher, TEACHES, type Teacher } from "./teachers";
 import { notifyStudents } from "./notifications";
 import { createQuiz } from "./quiz";
-import { teacherAnalysis } from "./class-ai";
+import { finishClass, teacherAnalysis } from "./class-ai";
 
 type Row = Record<string, unknown>;
 export const LOG_KINDS = ["topic", "random", "homework", "doubts", "test", "ptm"] as const;
@@ -25,7 +26,7 @@ async function teacherSession(env: Env, t: Teacher, id: number) {
 
 export async function handleClassLog(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const mt = p.match(/^\/api\/teach\/glimpse\/(\d+)(\/draft|\/absent)?$/), mn = p.match(/^\/api\/classlog\/(\d+)\/notes$/);
+  const mt = p.match(/^\/api\/teach\/glimpse\/(\d+)(\/draft|\/absent|\/ai)?$/), mn = p.match(/^\/api\/classlog\/(\d+)\/notes$/);
   if (p === "/api/teach/assign") return await assignRoutes(request, env, method);
   if (!mt && !mn) return null;
   if (method !== "GET") {
@@ -40,6 +41,10 @@ export async function handleClassLog(request: Request, env: Env): Promise<Respon
     const s = await teacherSession(env, t, id);
     if (!s) return fail("That class was not found among your classes.", 404);
     if (mt![2] === "/absent") return method === "POST" ? await markAbsent(request, env, s) : fail("Not found.", 404);
+    if (mt![2] === "/ai") { // the AI summary of the class recording, made now if it isn't there yet
+      if (method !== "POST") return fail("Not found.", 404);
+      return json({ state: await finishClass(env, id, String(s.endAt)), ai: await teacherAnalysis(env, id) });
+    }
     if (mt![2]) { if (!t.isAdmin) return fail("Transcript drafting is for the admin only.", 403); return method === "POST" ? await draftFromTranscript(request, env, s) : fail("Not found.", 404); }
     if (method === "GET") return await getLog(env, s);
     if (method === "POST") return await saveLog(request, env, t, s);
@@ -98,6 +103,19 @@ export function shapeLog(l: Row, teacher: boolean) {
   return out;
 }
 
+// The private "General homework" course, made the first time it is needed; the student is put in it.
+const HOMEWORK_COURSE = "General homework";
+async function homeworkCourse(db: Env["DB"], userId: number): Promise<number> {
+  const find = () => db.prepare("SELECT id FROM courses WHERE title = ? AND published = 1 AND visibility = 'private' ORDER BY id LIMIT 1").bind(HOMEWORK_COURSE).first<{ id: number }>();
+  let c = await find();
+  if (!c) {
+    await db.prepare("INSERT INTO courses (title, description, published, visibility) VALUES (?, 'Worksheets from your classes', 1, 'private')").bind(HOMEWORK_COURSE).run();
+    c = await find();
+  }
+  await db.prepare("INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?, ?)").bind(userId, c!.id).run();
+  return c!.id;
+}
+
 async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
   if (Date.parse(String(s.startAt)) > Date.now()) return fail("You can write the glimpse once the class has started.");
   const form = await request.formData().catch(() => null);
@@ -133,7 +151,8 @@ async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
       ON CONFLICT (session_id) DO UPDATE SET teacher_id = ?2, kind = ?3, skill_ids = ?4, topics = ?5, score = ?6, max_score = ?7, summary = ?8, homework = ?9,
         private_note = ?10, notes_key = ?11, notes_name = ?12, updated_at = datetime('now')`)
     .bind(s.id, t.id, kind, JSON.stringify(skillIds), topics, kind === "test" ? score : null, kind === "test" ? maxScore : null, summary, homework, privateNote, notesKey, notesName).run();
-  if (old?.notes_key && old.notes_key !== notesKey) await env.FILES.delete(old.notes_key).catch(() => undefined);
+  // A notes file that is also given as homework stays.
+  if (old?.notes_key && old.notes_key !== notesKey && !(await env.DB.prepare("SELECT 1 AS x FROM assignments WHERE file_key = ? LIMIT 1").bind(old.notes_key).first())) await env.FILES.delete(old.notes_key).catch(() => undefined);
   const quizNote = await assignQuiz(env, t, s, form, skillIds);
   // A worksheet attached here becomes homework for each of the class's students, in their course (the one of the ticked topics if they take it).
   let sheetNote = "";
@@ -143,21 +162,20 @@ async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
     if (typeof up === "string") return fail(up);
     const dueIn = text(form.get("worksheetDue"), 10), due = /^\d{4}-\d{2}-\d{2}$/.test(dueIn) ? dueIn : "";
     const topicCourse = skillIds.length ? (await env.DB.prepare("SELECT course_id FROM bank_skills WHERE id = ?").bind(skillIds[0]).first<{ course_id: number }>())?.course_id : undefined;
-    const studs = (await env.DB.prepare(`SELECT st.user_id AS id, (SELECT e.course_id FROM enrollments e WHERE e.user_id = st.user_id ORDER BY (e.course_id = ?2) DESC, e.id LIMIT 1) AS courseId
+    const studs = (await env.DB.prepare(`SELECT st.user_id AS id, (SELECT e.course_id FROM enrollments e JOIN courses c ON c.id = e.course_id AND c.published = 1 WHERE e.user_id = st.user_id ORDER BY (e.course_id = ?2) DESC, e.id LIMIT 1) AS courseId
       FROM calendar_students st WHERE st.calendar_id = ?1`).bind(s.calendarId, topicCourse ?? 0).all<{ id: number; courseId: number | null }>()).results;
     const title = (homework.split("\n")[0] || "").slice(0, 140) || `Homework (${String(s.startAt).slice(0, 10)})`;
-    let given = 0;
     for (const st of studs) {
-      if (!st.courseId) continue;
+      // Students see homework only inside a live course they are in, so one without any gets the shared private homework course.
+      if (!st.courseId) st.courseId = await homeworkCourse(env.DB, st.id);
       await env.DB.prepare("INSERT INTO assignments (course_id, user_id, title, instructions, file_key, file_name, due_date, max_score) VALUES (?, ?, ?, ?, ?, ?, ?, 10)")
         .bind(st.courseId, st.id, title, homework, up.key, up.name, due).run();
       await notifyStudents(env.DB, [st.id], "homework", "New homework: " + title, due ? "Due " + due : "", "/portal#/homework");
-      given++;
     }
-    if (given < studs.length) sheetNote = "Glimpse saved, but the worksheet could not go to a student who is not in any course yet.";
+    if (!studs.length) sheetNote = "Glimpse saved, but no student is linked to this class calendar, so the worksheet was not given. Please tell the admin.";
   }
   // The class recording's AI analysis counts as approved once the teacher has checked it and saved the glimpse.
-  await env.DB.prepare("UPDATE class_analysis SET status = 'approved', approved_at = datetime('now') WHERE session_id = ? AND status = 'pending'").bind(s.id).run().catch(() => {});
+  await env.DB.prepare("UPDATE class_analysis SET status = 'approved', approved_at = datetime('now') WHERE session_id = ? AND status = 'pending' AND analysis <> '{}'").bind(s.id).run().catch(() => {});
   if (!old) { // the first time: tell the class's students (and so their parents)
     const ids = (await env.DB.prepare("SELECT user_id FROM calendar_students WHERE calendar_id = ?").bind(s.calendarId).all<{ user_id: number }>()).results.map((r) => r.user_id);
     await notifyStudents(env.DB, ids, homework ? "homework" : "summary", `Class summary is ready (${String(s.startAt).slice(0, 10)})`, homework ? "Homework: " + homework : summary.slice(0, 200), "/portal#/classes");
@@ -282,6 +300,7 @@ async function assignRoutes(request: Request, env: Env, method: string) {
   return json({ ok: true, made, fewest: fewest === Infinity ? 0 : fewest }, 201);
 }
 
+// ARCHIVED 2026-12-23 (the paste box is hidden in teach.html: PASTE_TRANSCRIPT): the class recording now makes the summary by itself.
 // Glimpse helper: the teacher pastes the class transcript (Google Meet, Tactiq…) and Workers AI drafts the glimpse.
 // Nothing is saved here; the teacher checks and edits the drafts, then saves the glimpse as usual.
 const DRAFT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
