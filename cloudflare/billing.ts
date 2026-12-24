@@ -5,6 +5,8 @@
 //    (no-show) class × rate; cancelled classes are free. Make-ups and extra classes are charged like any class.
 //    Fixed: one flat line. Lines are saved inside the invoice, so later rate changes never alter it.
 //  - The teacher adds adjustments, marks it Sent (parents can now see it) and later Paid.
+//  - Earlier months still Sent (unpaid) are shown as "previous due". They are looked up live and never saved in the
+//    invoice total, so nothing is counted twice and the due disappears as soon as the old invoice is marked Paid.
 //  - Parents have their own accounts (tables `parents`, `parent_students`, `parent_sessions`; cookie sa_parent).
 import type { Env } from "./worker";
 import { isDemoTitle } from "./trials"; // demos are free for parents
@@ -55,6 +57,19 @@ function shapeInvoice(r: Row, settings: Row | null = null) {
     ...(settings ? { settings } : {}) };
 }
 const INV_SQL = `SELECT i.*, u.display_name AS student_name, b.parent_name FROM invoices i JOIN users u ON u.id = i.user_id LEFT JOIN billing_students b ON b.user_id = i.user_id`;
+
+// Unpaid (sent) invoices from before `month`, oldest first; for one student or for everyone.
+async function duesBefore(db: D1Database, month: string, userId = 0) {
+  const { results } = await db.prepare(INV_SQL + ` WHERE i.status = 'sent' AND i.total > 0 AND i.month < ?1 AND (?2 = 0 OR i.user_id = ?2) ORDER BY i.month`).bind(month, userId).all<Row>();
+  return results;
+}
+// Previous dues of one invoice. Only the same currency can be added up, so any other currency is left out.
+function withDues(inv: ReturnType<typeof shapeInvoice>, dues: Row[]) {
+  const previousDues = dues.filter((d) => d.user_id === inv.userId && d.currency === inv.currency && String(d.month) < String(inv.month))
+    .map((d) => { const s = shapeInvoice(d); return { id: s.id, number: s.number, month: s.month, total: money(s.total) }; });
+  const previousDue = money(previousDues.reduce((s, d) => s + d.total, 0));
+  return { ...inv, previousDues, previousDue, totalDue: money((inv.status === "paid" ? 0 : Number(inv.total)) + previousDue) };
+}
 
 // Draft invoice lines for one student and month.
 async function buildLines(db: D1Database, userId: number, cfg: Row, month: string) {
@@ -165,7 +180,10 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     const month = text(url.searchParams.get("month"), 7);
     if (!validMonth(month)) return fail("Choose a month.");
     const { results } = await db.prepare(INV_SQL + " WHERE i.month = ? ORDER BY u.display_name COLLATE NOCASE").bind(month).all<Row>();
-    return json({ invoices: results.map((r) => shapeInvoice(r)) });
+    const dues = await duesBefore(db, month), listed = new Set(results.map((r) => `${r.user_id} ${r.currency}`));
+    // otherDues: earlier unpaid invoices of students who have no invoice this month (or one in another currency).
+    return json({ invoices: results.map((r) => withDues(shapeInvoice(r), dues)),
+      otherDues: dues.filter((d) => !listed.has(`${d.user_id} ${d.currency}`)).map((d) => shapeInvoice(d)) });
   }
   // Make (or remake) drafts for every student with billing set up. Sent and paid invoices are never touched.
   if (method === "POST" && p === "/api/admin/invoices/generate") {
@@ -191,7 +209,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     const id = Number(m[1]);
     const r = await db.prepare(INV_SQL + " WHERE i.id = ?").bind(id).first<Row>();
     if (!r) return fail("Invoice not found.", 404);
-    if (method === "GET") return json({ invoice: shapeInvoice(r, await loadSettings(db)) });
+    if (method === "GET") return json({ invoice: withDues(shapeInvoice(r, await loadSettings(db)), await duesBefore(db, String(r.month), Number(r.user_id))) });
     const b = await readJson(request);
     if (b.delete === true) {
       if (r.status !== "draft") return fail("Only drafts can be deleted.", 409);
@@ -237,7 +255,7 @@ async function parentRoutes(request: Request, env: Env, p: string, method: strin
   if (method === "GET" && (m = p.match(/^\/api\/parent\/invoices\/(\d+)$/))) {
     const r = await db.prepare(INV_SQL + ` WHERE ${MINE} AND i.id = ?2`).bind(parent.id, Number(m[1])).first<Row>();
     if (!r) return fail("Invoice not found.", 404);
-    return json({ invoice: shapeInvoice(r, await loadSettings(db)) });
+    return json({ invoice: withDues(shapeInvoice(r, await loadSettings(db)), await duesBefore(db, String(r.month), Number(r.user_id))) });
   }
   return fail("Not found.", 404);
 }

@@ -17,7 +17,11 @@ async function viewBilling() {
     $("#view").innerHTML = `<h1>Billing</h1><div class="card"><p class="muted">Not set up yet: run <code>cloudflare/migrations/0014_billing.sql</code> in the D1 console.</p></div>`; return;
   }
   const s = set.settings;
-  const invRow = (i) => `<tr><td>${esc(i.studentName)}<div class="hint">${esc(i.number)}</div></td><td><b>${esc(blMoney(i.total, i.currency))}</b><div class="hint">${i.billingType === "fixed" ? "Monthly fee · " + i.lines.filter((l) => l.included).length + " classes" : i.lines.length + " class" + (i.lines.length === 1 ? "" : "es")}</div></td>
+  // Earlier unpaid months: each month is a button that opens that month (to mark it paid there).
+  const monthBtn = (d) => `<button type="button" class="linkbtn" data-gomonth="${esc(d.month)}" title="Open ${esc(blMonthName(d.month))}" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer">${esc(blMonthName(d.month))}</button>`;
+  const prevDue = (i) => !i.previousDue ? "" : `<div class="hint" style="color:var(--bad)">+ ${esc(blMoney(i.previousDue, i.currency))} previous due (${i.previousDues.map(monthBtn).join(", ")})</div><div class="hint"><b>To collect: ${esc(blMoney(i.totalDue, i.currency))}</b></div>`;
+  const otherRow = (d) => `<tr><td>${esc(d.studentName)}<div class="hint">${esc(d.number)}</div></td><td><b>${esc(blMoney(d.total, d.currency))}</b></td><td>${monthBtn(d)}</td><td><a class="btn small secondary" href="/invoice?id=${d.id}" target="_blank" rel="noopener">View</a></td></tr>`;
+  const invRow = (i) => `<tr><td>${esc(i.studentName)}<div class="hint">${esc(i.number)}</div></td><td><b>${esc(blMoney(i.total, i.currency))}</b><div class="hint">${i.billingType === "fixed" ? "Monthly fee · " + i.lines.filter((l) => l.included).length + " classes" : i.lines.length + " class" + (i.lines.length === 1 ? "" : "es")}</div>${prevDue(i)}</td>
     <td>${BL_CHIP[i.status]}</td><td><div class="actions" style="margin:0">
       <a class="btn small secondary" href="/invoice?id=${i.id}" target="_blank" rel="noopener">View</a>
       ${i.status === "draft" ? `<button class="btn small secondary" type="button" data-adj="${i.id}">+ Adjustment</button><button class="btn small" type="button" data-st="sent" data-iid="${i.id}">Mark sent</button><button class="btn small danger" type="button" data-del="${i.id}">Delete</button>` : ""}
@@ -48,8 +52,9 @@ async function viewBilling() {
   <div class="card tablewrap"><h2 style="margin-top:0">Invoices</h2>
     <div class="row"><div><label for="bl-month">Month</label><input type="month" id="bl-month" value="${BL.month}"></div></div>
     <div class="actions"><button class="btn" type="button" id="bl-gen">${inv.invoices.length ? "Update drafts" : "Generate invoices"} for ${esc(blMonthName(BL.month))}</button></div>
-    <p class="hint">Makes a draft for every student with billing set up (hourly: completed and missed classes × rate; fixed: the monthly fee). Running it again updates drafts only; sent and paid invoices never change. Parents see an invoice once you mark it <b>Sent</b>.</p>
-    ${inv.invoices.length ? `<table><thead><tr><th>Student</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${inv.invoices.map(invRow).join("")}</tbody></table>` : '<p class="muted">No invoices for this month yet.</p>'}</div>
+    <p class="hint">Makes a draft for every student with billing set up (hourly: completed and missed classes × rate; fixed: the monthly fee). Running it again updates drafts only; sent and paid invoices never change. Parents see an invoice once you mark it <b>Sent</b>. Earlier months that are sent but not paid show as <b>previous due</b> here and on the invoice; mark the old month paid to clear them.</p>
+    ${inv.invoices.length ? `<table><thead><tr><th>Student</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${inv.invoices.map(invRow).join("")}</tbody></table>` : '<p class="muted">No invoices for this month yet.</p>'}
+    ${(inv.otherDues || []).length ? `<h3>Previous dues, no matching invoice this month</h3><table><thead><tr><th>Student</th><th>Due</th><th>Month</th><th></th></tr></thead><tbody>${inv.otherDues.map(otherRow).join("")}</tbody></table>` : ""}</div>
   <div class="card tablewrap"><h2 style="margin-top:0">Students</h2>
     <table><thead><tr><th>Student</th><th>Billing</th><th>Parent login</th><th></th></tr></thead><tbody>${st.students.map(stuRow).join("")}</tbody></table></div>
   <div class="card"><h2 style="margin-top:0">Payment details on invoices</h2><form id="bl-set">
@@ -60,6 +65,7 @@ async function viewBilling() {
     <div class="actions"><button class="btn small" type="submit">Save payment details</button></div></form></div>`;
 
   $("#bl-month").addEventListener("change", (e) => { if (e.target.value) { BL.month = e.target.value; viewBilling(); } });
+  document.querySelectorAll("[data-gomonth]").forEach((b) => b.addEventListener("click", () => { BL.month = b.dataset.gomonth; viewBilling(); }));
   $("#bl-gen").addEventListener("click", () => guarded($("#bl-gen"), async () => {
     const r = await api("/api/admin/invoices/generate", { json: { month: BL.month } });
     toast(`${r.made} draft${r.made === 1 ? "" : "s"} ready${r.skipped ? `, ${r.skipped} already sent left as they are` : ""}`); await viewBilling();
