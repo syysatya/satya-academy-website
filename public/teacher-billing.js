@@ -57,8 +57,9 @@ async function viewBilling() {
   <div class="card tablewrap"><h2 style="margin-top:0">Invoices</h2>
     <div class="row"><div><label for="bl-month">Month</label><input type="month" id="bl-month" value="${BL.month}"></div></div>
     <div class="actions"><button class="btn" type="button" id="bl-gen">${inv.invoices.length ? "Update drafts" : "Generate invoices"} for ${esc(blMonthName(BL.month))}</button></div>
-    <p class="hint">Makes a draft for every student with billing set up (hourly: completed and missed classes × rate; fixed: the monthly fee). Running it again updates drafts only; sent and paid invoices never change. Parents see an invoice once you mark it <b>Sent</b>. Earlier months that are sent but not paid show as <b>previous due</b> here and on the invoice; mark the old month paid to clear them.</p>
+    <p class="hint">Makes a draft for every switched-on student with billing set up (hourly: completed and missed classes × rate; fixed: the monthly fee). Running it again updates drafts only; sent and paid invoices never change. Parents see an invoice once you mark it <b>Sent</b>. Earlier months that are sent but not paid show as <b>previous due</b> here and on the invoice; mark the old month paid to clear them.</p>
     ${inv.invoices.length ? `<table><thead><tr><th>Student</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${inv.invoices.map(invRow).join("")}</tbody></table>` : '<p class="muted">No invoices for this month yet.</p>'}
+    ${(inv.archivedDrafts || []).length ? `<p class="hint">Hidden, student archived: ${inv.archivedDrafts.map(esc).join(", ")}. Switch the student on to bill them.</p>` : ""}
     ${(inv.otherDues || []).length ? `<h3>Previous dues, no matching invoice this month</h3><table><thead><tr><th>Student</th><th>Due</th><th>Month</th><th></th></tr></thead><tbody>${inv.otherDues.map(otherRow).join("")}</tbody></table>` : ""}</div>
   <div class="card tablewrap"><h2 style="margin-top:0">Students</h2>
     <table><thead><tr><th>Student</th><th>Billing</th><th>Parent login</th><th></th></tr></thead><tbody>${st.students.map(stuRow).join("")}</tbody></table></div>
