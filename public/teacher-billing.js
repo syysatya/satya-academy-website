@@ -21,10 +21,15 @@ async function viewBilling() {
   const monthBtn = (d) => `<button type="button" class="linkbtn" data-gomonth="${esc(d.month)}" title="Open ${esc(blMonthName(d.month))}" style="background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer">${esc(blMonthName(d.month))}</button>`;
   const prevDue = (i) => !i.previousDue ? "" : `<div class="hint" style="color:var(--bad)">+ ${esc(blMoney(i.previousDue, i.currency))} previous due (${i.previousDues.map(monthBtn).join(", ")})</div><div class="hint"><b>To collect: ${esc(blMoney(i.totalDue, i.currency))}</b></div>`;
   const otherRow = (d) => `<tr><td>${esc(d.studentName)}<div class="hint">${esc(d.number)}</div></td><td><b>${esc(blMoney(d.total, d.currency))}</b></td><td>${monthBtn(d)}</td><td><a class="btn small secondary" href="/invoice?id=${d.id}" target="_blank" rel="noopener">View</a></td></tr>`;
-  const invRow = (i) => `<tr><td>${esc(i.studentName)}<div class="hint">${esc(i.number)}</div></td><td><b>${esc(blMoney(i.total, i.currency))}</b><div class="hint">${i.billingType === "fixed" ? "Monthly fee · " + i.lines.filter((l) => l.included).length + " classes" : i.lines.length + " class" + (i.lines.length === 1 ? "" : "es")}</div>${prevDue(i)}</td>
+  // A draft that must not be sent yet: no monthly fee set, or another student's classes in the group calendar.
+  const noFee = (i) => i.status === "draft" && i.billingType === "fixed" && !(i.total > 0);
+  const oddDay = (o) => new Date(o.startAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+  const checks = (i) => (noFee(i) ? '<div class="hint" style="color:var(--warn)">No monthly fee set yet.</div>' : "")
+    + ((i.oddClasses || []).length ? `<div class="hint" style="color:var(--warn)">${i.oddClasses.length} class${i.oddClasses.length === 1 ? "" : "es"} in the group calendar look${i.oddClasses.length === 1 ? "s" : ""} like someone else's: ${i.oddClasses.map((o) => esc(oddDay(o) + " " + o.title)).join(", ")}</div><button class="btn small secondary" type="button" data-odd="${i.id}" style="margin-top:.3rem">Remove these classes</button>` : "");
+  const invRow = (i) => `<tr><td>${esc(i.studentName)}<div class="hint">${esc(i.number)}</div></td><td><b>${esc(blMoney(i.total, i.currency))}</b><div class="hint">${i.billingType === "fixed" ? "Monthly fee · " + i.lines.filter((l) => l.included).length + " classes" : i.lines.length + " class" + (i.lines.length === 1 ? "" : "es")}</div>${prevDue(i)}${checks(i)}</td>
     <td>${BL_CHIP[i.status]}</td><td><div class="actions" style="margin:0">
       <a class="btn small secondary" href="/invoice?id=${i.id}" target="_blank" rel="noopener">View</a>
-      ${i.status === "draft" ? `<button class="btn small secondary" type="button" data-adj="${i.id}">+ Adjustment</button><button class="btn small" type="button" data-st="sent" data-iid="${i.id}">Mark sent</button><button class="btn small danger" type="button" data-del="${i.id}">Delete</button>` : ""}
+      ${i.status === "draft" ? `<button class="btn small secondary" type="button" data-adj="${i.id}">+ Adjustment</button>${noFee(i) ? `<button class="btn small" type="button" data-bedit="${i.userId}">Set fee</button>` : `<button class="btn small" type="button" data-st="sent" data-iid="${i.id}">Mark sent</button>`}<button class="btn small danger" type="button" data-del="${i.id}">Delete</button>` : ""}
       ${i.status === "sent" ? `<button class="btn small" type="button" data-st="paid" data-iid="${i.id}">Mark paid</button><button class="btn small secondary" type="button" data-st="draft" data-iid="${i.id}">Back to draft</button>` : ""}
       ${i.status === "paid" ? `<button class="btn small secondary" type="button" data-st="sent" data-iid="${i.id}">Not paid</button>` : ""}</div></td></tr>`;
 
@@ -73,6 +78,13 @@ async function viewBilling() {
   const save = (id, body, msg) => api("/api/admin/invoices/" + id, { json: body }).then(() => { if (msg) toast(msg); return viewBilling(); });
   document.querySelectorAll("[data-st]").forEach((b) => b.addEventListener("click", () => guarded(b, () => save(b.dataset.iid, { status: b.dataset.st }, { sent: "Marked sent — the parent can see it now", paid: "Marked paid", draft: "Back to draft" }[b.dataset.st]))));
   document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => { if (confirm("Delete this draft?")) await save(b.dataset.del, { delete: true }, "Draft deleted"); })));
+  document.querySelectorAll("[data-odd]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
+    const odd = inv.invoices.find((x) => String(x.id) === b.dataset.odd).oddClasses;
+    if (!confirm(`Remove these classes from the whole group?\n\n${odd.map((o) => oddDay(o) + "  " + o.title).join("\n")}\n\nThey are hidden from every student in this group, and all drafts for ${blMonthName(BL.month)} are updated. You can show them again in Classes.`)) return;
+    for (const o of odd) await api(`/api/admin/classes/${o.id}/hide`, { json: { hidden: true } });
+    await api("/api/admin/invoices/generate", { json: { month: BL.month } });
+    toast("Classes removed and drafts updated"); await viewBilling();
+  })));
   document.querySelectorAll("[data-adj]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     const i = inv.invoices.find((x) => String(x.id) === b.dataset.adj);
     const label = prompt("Adjustment label (e.g. Sibling discount, Books):", ""); if (!label) return;
@@ -82,6 +94,7 @@ async function viewBilling() {
   document.querySelectorAll("[data-bedit]").forEach((b) => b.addEventListener("click", () => { BL.editing = Number(b.dataset.bedit); viewBilling(); }));
   const ed = $("#bl-edit");
   if (ed) {
+    ed.scrollIntoView({ block: "center" });
     const x = st.students.find((y) => y.id === BL.editing);
     const pk = () => { const v = $("#bl-type").value; $("#bl-pkhint").hidden = v !== "package"; $("#bl-fee").disabled = v !== "fixed"; };
     $("#bl-type").addEventListener("change", pk); pk();
