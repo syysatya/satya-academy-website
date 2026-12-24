@@ -95,6 +95,30 @@ async function buildLines(db: D1Database, userId: number, cfg: Row, month: strin
   }
   return { lines: billable.map((x) => classLine(x, false)), classesTaken: billable.length };
 }
+// Group calendars (2+ students) sometimes hold someone else's class, and then every child is billed for it. Finds the
+// month's classes whose title is not the group's usual one, so the admin can take them out (they are hidden, which can be
+// undone in Classes). Nothing is removed by itself. Titles can name other children: for the admin only, never saved in an invoice.
+const plain = (t: unknown) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+async function oddGroupClasses(db: D1Database, month: string): Promise<Map<number, Row[]>> {
+  const [from, to] = monthRange(month), out = new Map<number, Row[]>();
+  const { results } = await db.prepare(`SELECT s.id, s.calendar_id, s.title, s.start_at, s.end_at, s.gcal_status,
+      EXISTS (SELECT 1 FROM class_bookings b WHERE b.event_id = s.event_id AND b.calendar_id = s.calendar_id) AS booked,
+      (SELECT GROUP_CONCAT(st.user_id) FROM calendar_students st WHERE st.calendar_id = s.calendar_id) AS pupils
+    FROM calendar_sources cs JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND s.gcal_status <> 'removed' AND s.hidden = 0
+    WHERE ${COUNTED} AND (SELECT COUNT(*) FROM calendar_students st WHERE st.calendar_id = cs.calendar_id) > 1
+      AND s.start_at >= ?1 AND s.start_at < ?2 ORDER BY s.start_at`).bind(from, to).all<Row>();
+  const nowIso = new Date().toISOString();
+  for (const cal of new Set(results.map((r) => r.calendar_id))) {
+    const rows = results.filter((r) => r.calendar_id === cal), count = new Map<string, number>();
+    for (const r of rows) count.set(plain(r.title), (count.get(plain(r.title)) || 0) + 1);
+    const [usual, n] = [...count].sort((a, b) => b[1] - a[1])[0];
+    if (!usual || n < 3 || n * 2 <= rows.length) continue; // no clear usual title: don't guess
+    const odd = rows.filter((r) => !plain(r.title).includes(usual) && !r.booked && !isDemoTitle(r.title)
+      && !["cancelled", "upcoming", "live"].includes(classStatus({ gcalStatus: String(r.gcal_status), title: String(r.title), startAt: String(r.start_at), endAt: String(r.end_at), mark: null }, nowIso)));
+    for (const u of String(rows[0].pupils).split(",").map(Number)) if (odd.length) out.set(u, [...(out.get(u) || []), ...odd.map((r) => ({ id: r.id, title: r.title, startAt: r.start_at }))]);
+  }
+  return out;
+}
 const totalOf = (lines: Row[], adj: Row[]) => money(lines.reduce((s, l) => s + Number(l.amount || 0), 0) + adj.reduce((s, a) => s + Number(a.amount || 0), 0));
 
 // ---------- Teacher ----------
@@ -180,9 +204,9 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     const month = text(url.searchParams.get("month"), 7);
     if (!validMonth(month)) return fail("Choose a month.");
     const { results } = await db.prepare(INV_SQL + " WHERE i.month = ? ORDER BY u.display_name COLLATE NOCASE").bind(month).all<Row>();
-    const dues = await duesBefore(db, month), listed = new Set(results.map((r) => `${r.user_id} ${r.currency}`));
+    const [dues, odd] = await Promise.all([duesBefore(db, month), oddGroupClasses(db, month)]), listed = new Set(results.map((r) => `${r.user_id} ${r.currency}`));
     // otherDues: earlier unpaid invoices of students who have no invoice this month (or one in another currency).
-    return json({ invoices: results.map((r) => withDues(shapeInvoice(r), dues)),
+    return json({ invoices: results.map((r) => ({ ...withDues(shapeInvoice(r), dues), oddClasses: r.status === "draft" ? odd.get(Number(r.user_id)) || [] : [] })),
       otherDues: dues.filter((d) => !listed.has(`${d.user_id} ${d.currency}`)).map((d) => shapeInvoice(d)) });
   }
   // Make (or remake) drafts for every student with billing set up. Sent and paid invoices are never touched.
@@ -218,6 +242,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     }
     const adj = Array.isArray(b.adjustments) ? (b.adjustments as Row[]).slice(0, 10).map((a) => ({ label: text(a.label, 100), amount: money(a.amount) })).filter((a) => a.label && a.amount) : JSON.parse(String(r.adjustments));
     const status = ["draft", "sent", "paid"].includes(String(b.status)) ? String(b.status) : String(r.status);
+    if (status === "sent" && r.status === "draft" && r.billing_type === "fixed" && totalOf(JSON.parse(String(r.lines)), adj) <= 0) return fail("The monthly fee is ₹0. Set the student's fee first, then update the drafts.", 409);
     const note = typeof b.note === "string" ? text(b.note, 500) : String(r.note);
     await db.prepare(`UPDATE invoices SET adjustments = ?1, total = ?2, note = ?3, status = ?4,
       sent_at = CASE WHEN ?4 IN ('sent','paid') THEN COALESCE(sent_at, datetime('now')) ELSE NULL END,
