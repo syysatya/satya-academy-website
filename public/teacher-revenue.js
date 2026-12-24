@@ -42,11 +42,11 @@ async function viewRevenue() {
   const share = (rows, name) => { const top = Math.max(...rows.map((r) => r.amount), 1); return rows.length ? `<table><tbody>${rows.map((r) => `<tr><td style="width:45%">${esc(name(r))}</td><td style="width:35%;vertical-align:middle"><div class="rv-bar" style="width:${Math.max(0, r.amount / top * 100)}%"></div></td><td class="n"><b>${esc(money(r.amount))}</b></td></tr>`).join("")}</tbody></table>` : '<p class="muted">No money received in this period.</p>'; };
   const months = [...c.months].reverse();
   view.innerHTML = RV_CSS + `<div class="rv">${head}
-    <div class="rv-tiles"><div><b>${esc(money(c.thisMonth))}</b><span>Received in ${esc(label(d.thisMonth, { month: "long" }))} so far</span></div>
-      <div><b>${esc(money(c.lastMonth))}</b><span>Received in ${esc(label(prev, { month: "long" }))}</span></div>
-      <div><b>${esc(money(c.total))}</b><span>Received in the last ${d.span} months</span></div>
+    <div class="rv-tiles"><div><b>${esc(money(c.thisMonth))}</b><span>Received for ${esc(label(d.thisMonth, { month: "long" }))} so far</span></div>
+      <div><b>${esc(money(c.lastMonth))}</b><span>Received for ${esc(label(prev, { month: "long" }))}</span></div>
+      <div><b>${esc(money(c.total))}</b><span>Received for the last ${d.span} months</span></div>
       <div><b>${esc(money(c.unpaidTotal))}</b><span>Still unpaid · ${c.unpaid.length} invoice${c.unpaid.length === 1 ? "" : "s"}</span></div></div>
-    <div class="card"><h2 style="margin-top:0">Received each month</h2>
+    <div class="card"><h2 style="margin-top:0">Received for each month</h2>
       ${src.length > 1 ? `<div class="rv-key">${src.map(([, t, col]) => `<span><i style="background:${col}"></i>${t}</span>`).join("")}</div>` : src.length ? `<p class="hint" style="margin-top:0">All from ${src[0][1].toLowerCase()}.</p>` : ""}
       <div class="rv-plot" id="rv-plot"></div>
       <details style="margin-top:.8rem"><summary>Show as a table</summary><div class="tablewrap"><table><thead><tr><th>Month</th>${RV_SRC.map(([, t]) => `<th class="n">${t}</th>`).join("")}<th class="n">Total</th></tr></thead>
@@ -55,7 +55,7 @@ async function viewRevenue() {
     <div class="rv-two"><div class="card"><h2 style="margin-top:0">By student</h2>${share(c.students, (r) => r.name)}</div>
       <div class="card"><h2 style="margin-top:0">By payment method</h2>${share(c.methods, (r) => RV_METHOD[r.method] || r.method)}</div></div>
     <div class="card tablewrap"><h2 style="margin-top:0">Unpaid invoices</h2>${c.unpaid.length ? `<table><thead><tr><th>Student</th><th>Month</th><th class="n">Amount</th><th></th></tr></thead><tbody>${c.unpaid.map((u) => `<tr><td>${esc(u.name)}</td><td>${esc(label(u.month))}</td><td class="n"><b>${esc(money(u.total))}</b></td><td><a class="btn small secondary" href="/invoice?id=${u.id}" target="_blank" rel="noopener">View</a></td></tr>`).join("")}</tbody></table>` : '<p class="muted" style="margin:0">Nothing unpaid.</p>'}</div>
-    <p class="hint">Money received, less refunds, in India-time months. Packages count in full in the month they are paid. An invoice you mark paid by hand counts on the day you mark it. Teacher pay is not taken off (see Reports).</p></div>`;
+    <p class="hint">Money received, less refunds. An invoice counts in the month it is for, even if it is paid or marked paid later. Packages count in full in the month they are paid (India time). Teacher pay is not taken off (see Reports).</p></div>`;
   bind();
   $("#rv-csv").onclick = () => {
     const q = (v) => `"${String(v).replace(/"/g, '""')}"`, rows = [["Month", ...RV_SRC.map(([, t]) => t), "Total", "Currency"], ...months.map((x) => [x.month, ...RV_SRC.map(([k]) => x[k]), x.total, c.currency])];
@@ -82,7 +82,7 @@ function rvChart(box, c, src, { money, short, label }) {
     if ((n - 1 - i) % every === 0) g += `<text x="${mid}" y="${H - 8}" text-anchor="middle">${esc(label(x.month, { month: "short" }))}${x.month.endsWith("-01") || band > 90 ? " " + x.month.slice(2, 4) : ""}</text>`;
     g += `<rect class="hit" tabindex="0" data-i="${i}" x="${L + band * i}" y="${T}" width="${band}" height="${H - T - B}" role="img" aria-label="${esc(label(x.month))}: ${esc(money(x.total))}"/>`;
   });
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Money received each month">${g}</svg><div class="rv-tip" hidden></div>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Money received for each month">${g}</svg><div class="rv-tip" hidden></div>`;
   const tip = box.querySelector(".rv-tip"), hide = () => { tip.hidden = true; };
   box.querySelectorAll(".hit").forEach((h) => {
     const show = () => { const i = Number(h.dataset.i), x = c.months[i], k = box.clientWidth / W, mid = (L + band * (i + 0.5)) * k;
