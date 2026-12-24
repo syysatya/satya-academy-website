@@ -364,6 +364,7 @@ async function start() {
     canErase: (st) => teacher || st.by === B.info.me.id,
     imageUrl: (key) => "/api/classboard/img/" + key.slice("boardimg/".length) + (SQ.includes("k=") ? SQ + "&c=" + SID : ""), // guests: pass the link key
     onOp: (op) => sendMsg(op),
+    onBlocked: () => penBlocked(),
     pageAt: () => { const c = curTab(), end = c.pg + tabLen(c); return c.k === "board" && end < (B.pagesN || 1) ? end : null; }, // new page stays in this board
     onLive: throttle((d) => sendMsg(d && d.ed ? { t: "live", st: d.st, ed: d.ed } : { t: "live", st: d ? d.st : null }), 80),
     onLaser: throttle((p) => sendMsg({ t: "laser", pg: p.pg, x: p.x, y: p.y }), 50),
@@ -414,7 +415,10 @@ function applyAccess() {
   if (!me.writable) note("This board is read-only now. You can still look through it.");
   else if (!me.teacher && !canDraw) note("Your teacher has paused drawing. You can still scroll and look.");
   else if (!me.teacher && B.follow) note("Following your teacher's screen.");
-  else note("");
+  else if (me.teacher && me.writable && !B.info.group && (B.locked || ((B.perm || {}).block || { draw: [] }).draw.length) && !((B.perm || {}).allow || { draw: [] }).draw.length) {
+    note("Drawing is off, so your student can't write. ");
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn small"; b.id = "letdraw"; b.textContent = "Let the student write"; b.onclick = () => sendMsg({ t: "perm", what: "draw", on: true }); $("#note").appendChild(b);
+  } else note("");
 }
 
 // ---------- worksheets the student shared before class: one click puts them on the board ----------
@@ -1482,7 +1486,14 @@ function annStroke(cx, st) {
   if (p.length === 2) cx.lineTo(p[0] * c.width + 0.1, p[1] * c.height); cx.stroke(); cx.globalAlpha = 1;
 }
 function annDraw() { const cx = $("#ann").getContext("2d"); cx.clearRect(0, 0, cx.canvas.width, cx.canvas.height); ANN.list.forEach((st) => annStroke(cx, st)); if (ANN.cur) annStroke(cx, ANN.cur); }
-function annCanDraw() { return B.ready && B.me && (B.me.teacher || (B.me.writable && !B.locked)); }
+function annCanDraw() { return B.ready && B.me && B.me.writable !== false && (B.me.teacher || permOn("draw", B.me.id)); } // same rule as the board: the student holding the pen may draw
+let penMsgAt = 0;
+function penBlocked() { // pressed on the board but can't write: say why (at most every 4 seconds)
+  if (Date.now() - penMsgAt < 4000) return; penMsgAt = Date.now();
+  if (!B.ready) toast("Connecting to the class… your pen works again in a moment.", true);
+  else if (B.me && !B.me.writable) toast("This board is read-only now.", true);
+  else if (B.me && !B.me.teacher) toast("Your teacher has turned drawing off. Ask them to turn it on.", true);
+}
 (function () {
   const c = $("#ann"), pt = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
   // Eraser: strokes under the pointer go (your own; the teacher can erase anyone's).
@@ -1492,11 +1503,13 @@ function annCanDraw() { return B.ready && B.me && (B.me.teacher || (B.me.writabl
   c.addEventListener("pointerdown", (e) => { if (ANN.on && ANN.erase && annCanDraw()) { c.setPointerCapture(e.pointerId); ANN.rubbing = true; rub(e); } }, true);
   c.addEventListener("pointermove", (e) => { if (ANN.rubbing) rub(e); }, true);
   c.addEventListener("pointerup", () => { ANN.rubbing = false; }, true);
-  c.addEventListener("pointerdown", (e) => { if (!ANN.on || ANN.erase || !annCanDraw()) return; c.setPointerCapture(e.pointerId);
+  let penAt = 0, curId = null; // palm rejection, as on the board: the pen wins over touches
+  c.addEventListener("pointerdown", (e) => { if (e.pointerType === "pen") penAt = Date.now(); if (ANN.on && !annCanDraw()) return penBlocked(); if (!ANN.on || ANN.erase) return;
+    if (e.pointerType === "touch" && (ANN.cur || Date.now() - penAt < 500)) return; c.setPointerCapture(e.pointerId); curId = e.pointerId;
     ANN.cur = { id: "a" + Math.random().toString(36).slice(2, 12), c: ANN.color, w: 3, p: pt(e) }; annDraw(); });
-  c.addEventListener("pointermove", (e) => { if (!ANN.cur) return; const q = pt(e), p = ANN.cur.p;
+  c.addEventListener("pointermove", (e) => { if (e.pointerType === "pen") penAt = Date.now(); if (!ANN.cur || e.pointerId !== curId) return; const q = pt(e), p = ANN.cur.p;
     if (Math.hypot(q[0] - p[p.length - 2], q[1] - p[p.length - 1]) > 0.002 && p.length < 3990) { p.push(q[0], q[1]); annDraw(); } });
-  const up = () => { if (!ANN.cur) return; const st = ANN.cur; ANN.cur = null;
+  const up = (e) => { if (!ANN.cur || e.pointerId !== curId) return; const st = ANN.cur; ANN.cur = null;
     st.p = st.p.map((x) => Math.round(x * 10000) / 10000); ANN.list.push({ ...st, by: B.me.id }); annDraw(); sendMsg({ t: "ann", layer: ANN.layer, st }); };
   c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
 })();
