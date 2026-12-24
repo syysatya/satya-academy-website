@@ -70,9 +70,165 @@
      ],
      "correctIndex": 3,
      "explanation": "Trapezoid rule on a line is exact: $\\frac{1}{2}(300 - 100)(8) = 800$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph shows $r(t)$, the rate at which water enters a tank, in liters per minute, at time $t$ minutes.\n\n![Graph of r](/course-img/ap-calc/u6-rate.svg)\n\nWhat is the change in the amount of water from $t = 0$ to $t = 3$?",
+     "choices": [
+      "$12$ liters per minute",
+      "$4$ liters",
+      "$16$ liters",
+      "$12$ liters"
+     ],
+     "correctIndex": 3,
+     "explanation": "The region is a rectangle with width $3$ and height $4$. Its area is $12$. The unit is $\\frac{\\text{L}}{\\text{min}} \\cdot \\text{min} = \\text{L}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph shows $r(t)$, the rate of change of the amount of water in a tank, in liters per minute.\n\n![Graph of r](/course-img/ap-calc/u6-rate.svg)\n\nWhat is the net change in the amount of water on $0 \\le t \\le 8$?",
+     "choices": [
+      "$16$ liters",
+      "$15$ liters",
+      "$11$ liters",
+      "$21$ liters"
+     ],
+     "correctIndex": 2,
+     "explanation": "Above the axis: $12 + 4 = 16$. Below the axis: $1 + 4 = 5$. Net change $= 16 - 5 = 11$. Adding all the areas gives $21$, which is not the net change."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The graph shows $r(t)$, the rate of change of the amount of water in a tank, in liters per minute.\n\n![Graph of r](/course-img/ap-calc/u6-rate.svg)\n\nAt what time after $t = 3$ is the amount of water the same as it was at $t = 3$?",
+     "choices": [
+      "$t = 5$",
+      "$t = 7.5$",
+      "$t = 6.5$",
+      "$t = 7$"
+     ],
+     "correctIndex": 1,
+     "explanation": "From $t = 3$ to $5$ the tank gains $4$ L. From $5$ to $6$ it loses $1$ L, and then it loses $2$ L each minute. It must lose $3$ L more, which takes $1.5$ minutes: $t = 6 + 1.5 = 7.5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The rate of change of the temperature of a room, in degrees Celsius per hour, is negative for $2 \\le t \\le 5$. The area between its graph and the $t$-axis on this interval is $6$. Which statement must be true?",
+     "choices": [
+      "The room is $6$ degrees colder at $t = 5$ than at $t = 2$",
+      "The temperature is below $0$ degrees for $2 \\le t \\le 5$",
+      "The temperature falls by $6$ degrees every hour",
+      "The temperature at $t = 5$ is $-6$ degrees"
+     ],
+     "correctIndex": 0,
+     "explanation": "Area below the axis is a negative change, so the temperature goes down by $6$ degrees. We do not know the starting temperature."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "A pump adds water to a pool at $15$ gallons per minute for $10$ minutes. Then water leaves at $5$ gallons per minute for $8$ minutes. What is the net change in the amount of water?",
+     "choices": [
+      "$190$ gallons",
+      "$180$ gallons",
+      "$150$ gallons",
+      "$110$ gallons"
+     ],
+     "correctIndex": 3,
+     "explanation": "$15(10) - 5(8) = 150 - 40 = 110$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Sand is poured onto a pile at the rate $r(t) = \\sqrt{9 - (t - 3)^2}$ tons per hour for $0 \\le t \\le 6$. The graph of $r$ is a semicircle. How much sand is poured in these $6$ hours?",
+     "choices": [
+      "$18$ tons",
+      "$3\\pi$ tons",
+      "$\\dfrac{9\\pi}{2}$ tons",
+      "$9\\pi$ tons"
+     ],
+     "correctIndex": 2,
+     "explanation": "The radius is $3$. The area of the semicircle is $\\frac{1}{2}\\pi(3)^2 = \\frac{9\\pi}{2}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Two toy cars start at the same place at $t = 0$ and move in the same direction. Car A has velocity $6$ ft/s. Car B has velocity $t$ ft/s after $t$ seconds. At what time $t > 0$ does car B catch car A?",
+     "choices": [
+      "$t = 36$",
+      "$t = 12$",
+      "$t = 3$",
+      "$t = 6$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Compare areas, not heights. Car A has gone $6t$ and car B has gone $\\frac{1}{2}t \\cdot t$. $6t = \\frac{1}{2}t^2$ gives $t = 12$. At $t = 6$ only the velocities are equal."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Oil leaks from a tank at the rate $R(t) = 20e^{-0.1t}$ liters per hour. How much oil leaks out during the first $5$ hours?",
+     "choices": [
+      "$78.694$ liters",
+      "$12.131$ liters",
+      "$100.000$ liters",
+      "$60.653$ liters"
+     ],
+     "correctIndex": 0,
+     "explanation": "Find the area under the graph of $R$ from $0$ to $5$ with the calculator: $\\displaystyle\\int_0^5 20e^{-0.1t}\\,dt \\approx 78.694$. The value $R(5) \\approx 12.131$ is a rate, not an amount."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A lake holds $10$ million gallons of water at $t = 0$. The amount changes at the rate $r(t) = 4\\cos\\left(\\dfrac{t}{2}\\right) + 1$ million gallons per day. How much water is in the lake at $t = 6$?",
+     "choices": [
+      "$7.040$ million gallons",
+      "$7.129$ million gallons",
+      "$11.129$ million gallons",
+      "$17.129$ million gallons"
+     ],
+     "correctIndex": 3,
+     "explanation": "Amount $=$ start $+$ change $= 10 + \\displaystyle\\int_0^6 r(t)\\,dt \\approx 10 + 7.129 = 17.129$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The rate of growth of a plant's mass, in grams per week, is positive. The area under its graph on $[0, 4]$ is $12$. A student writes \"The mass of the plant at $t = 4$ is $12$ grams.\" What is wrong with this work?",
+     "choices": [
+      "The area must be divided by $4$",
+      "Nothing is wrong",
+      "The area is only the change in mass, so the mass at $t = 0$ must be added",
+      "The area gives the rate of growth at $t = 4$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Final amount $=$ starting amount $+$ accumulated change. The plant had some mass at $t = 0$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Water in a tank from a rate graph",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "![Graph of r](/course-img/ap-calc/u6-rate.svg)\n\nThe graph shows $r(t)$, the rate of change of the amount of water in a tank, in liters per minute, for $0 \\le t \\le 8$ minutes. The tank holds $30$ liters at $t = 0$.\n\n**Part A** Find the change in the amount of water on $0 \\le t \\le 5$. Include units.\n\n**Part B** How much water is in the tank at $t = 8$?\n\n**Part C** At what time is the amount of water greatest? Give a reason.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: 16 liters, with units"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Subtracts the area below the axis (5 liters)"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 41 liters"
+      },
+      {
+       "points": 1,
+       "criterion": "C: t = 5, because r is positive before t = 5 and negative after it"
+      }
+     ],
+     "solution": "**A** Rectangle $+$ triangle: $3(4) + \\dfrac{1}{2}(2)(4) = 16$ liters.\n\n**B** On $[5, 8]$ the area below the axis is $\\dfrac{1}{2}(1)(2) + 2(2) = 5$. The amount is $30 + 16 - 5 = 41$ liters.\n\n**C** At $t = 5$. The amount increases while $r > 0$ (before $t = 5$) and decreases while $r < 0$ (after $t = 5$)."
+    }
+   ],
    "focus": ":::key Area under a rate = amount of change\nThe area between a **rate** graph and the horizontal axis gives the **accumulated change** of the quantity.\n- Above the axis: the quantity goes **up** (positive)\n- Below the axis: the quantity goes **down** (negative)\n:::\n**Units of the area:** (unit of the vertical axis) × (unit of the horizontal axis). For gallons per minute over minutes: $\\dfrac{\\text{gal}}{\\text{min}} \\cdot \\text{min} = \\text{gal}$.\n\n![Graph of a rate](/course-img/ap-calc/rate.svg)\n\n:::example Use geometry\nThe graph shows $r(t)$, the rate water enters a tank, in gallons per minute. Find the change in the amount of water on $[0, 8]$.\n:::solution\nTriangle on $[0, 2]$: $\\frac{1}{2}(2)(4) = 4$. Rectangle on $[2, 4]$: $8$. Triangle on $[4, 6]$: $4$. Triangle below on $[6, 8]$: $-\\frac{1}{2}(2)(4) = -4$.\n\nNet change: $4 + 8 + 4 - 4 = 12$ gallons.\n:::\n:::\n:::tip Shapes to know\nTriangle $\\frac{1}{2}bh$, trapezoid $\\frac{1}{2}(b_1 + b_2)h$, circle $\\pi r^2$, semicircle $\\frac{1}{2}\\pi r^2$.\n:::\n:::warning\nArea gives the **change**, not the final amount. Final amount = starting amount + change.\n:::"
   },
   {
@@ -144,9 +300,165 @@
      ],
      "correctIndex": 0,
      "explanation": "$T = \\frac{L + R}{2}$ gives $R_4 = 18$. $R_4 - L_4 = \\Delta x[f(8) - f(0)]$, so $6 = 2[f(8) - f(0)]$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph shows a function $f$ and rectangles used to estimate $\\displaystyle\\int_0^8 f(x)\\,dx$ with four equal subintervals. The fourth rectangle has height $0$.\n\n![Graph of f](/course-img/ap-calc/u6-right.svg)\n\nWhich describes the estimate?",
+     "choices": [
+      "A right Riemann sum, less than the integral",
+      "A right Riemann sum, greater than the integral",
+      "A left Riemann sum, less than the integral",
+      "A left Riemann sum, greater than the integral"
+     ],
+     "correctIndex": 0,
+     "explanation": "The top right corner of each rectangle is on the curve. $f$ is decreasing, so the rectangles are below the curve."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f$ is shown.\n\n![Graph of f](/course-img/ap-calc/u6-curve.svg)\n\nWhat is the trapezoidal sum with four equal subintervals for $\\displaystyle\\int_0^8 f(x)\\,dx$?",
+     "choices": [
+      "$40$",
+      "$72$",
+      "$18$",
+      "$36$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Read $2, 5, 6, 5, 2$ at $x = 0, 2, 4, 6, 8$. Then $\\frac{2}{2}[2 + 2(5) + 2(6) + 2(5) + 2] = 36$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Selected values of $v$ are shown.\n\n| $t$ | $0$ | $2$ | $5$ | $9$ | $10$ |\n|---|---|---|---|---|---|\n| $v(t)$ | $3$ | $5$ | $4$ | $6$ | $8$ |\n\nWhat is the left Riemann sum for $\\displaystyle\\int_0^{10} v(t)\\,dt$ with the four subintervals in the table?",
+     "choices": [
+      "$45$",
+      "$48.5$",
+      "$43$",
+      "$54$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The widths are $2, 3, 4, 1$. Use the left value each time: $2(3) + 3(5) + 4(4) + 1(6) = 43$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the right Riemann sum for $\\displaystyle\\int_1^3 \\dfrac{1}{x}\\,dx$ with four equal subintervals?",
+     "choices": [
+      "$\\ln 3$",
+      "$\\dfrac{19}{20}$",
+      "$\\dfrac{77}{60}$",
+      "$\\dfrac{19}{10}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\Delta x = \\frac{1}{2}$ and the right endpoints are $\\frac{3}{2}, 2, \\frac{5}{2}, 3$. $\\frac{1}{2}\\left(\\frac{2}{3} + \\frac{1}{2} + \\frac{2}{5} + \\frac{1}{3}\\right) = \\frac{19}{20}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A function $f$ is positive, increasing and concave down on $[a, b]$. Let $L$, $R$ and $T$ be the left, right and trapezoidal sums with the same equal subintervals, and let $I = \\displaystyle\\int_a^b f(x)\\,dx$. Which order is correct?",
+     "choices": [
+      "$L < T < I < R$",
+      "$L < I < T < R$",
+      "$R < T < I < L$",
+      "$R < I < T < L$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Increasing: $L$ is too small and $R$ is too big. Concave down: the trapezoids are under the curve, so $T < I$. $T$ is the average of $L$ and $R$, so $T > L$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Some values of $f$ are shown.\n\n| $x$ | $0$ | $2$ | $6$ | $8$ |\n|---|---|---|---|---|\n| $f(x)$ | $3$ | $k$ | $5$ | $7$ |\n\nThe trapezoidal sum for $\\displaystyle\\int_0^8 f(x)\\,dx$ with the three subintervals in the table is $40$. What is $k$?",
+     "choices": [
+      "$4$",
+      "$3$",
+      "$6$",
+      "$5$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$2 \\cdot \\frac{3 + k}{2} + 4 \\cdot \\frac{k + 5}{2} + 2 \\cdot \\frac{5 + 7}{2} = 25 + 3k$. Set $25 + 3k = 40$, so $k = 5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The speed of a runner is recorded every $5$ seconds.\n\n| $t$ (s) | $0$ | $5$ | $10$ | $15$ | $20$ | $25$ | $30$ |\n|---|---|---|---|---|---|---|---|\n| $v(t)$ (ft/s) | $0$ | $12$ | $20$ | $24$ | $26$ | $22$ | $14$ |\n\nUse a midpoint sum with three equal subintervals to estimate the distance run in $30$ seconds.",
+     "choices": [
+      "$460$ feet",
+      "$600$ feet",
+      "$580$ feet",
+      "$290$ feet"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each subinterval has width $10$. The midpoints are $t = 5, 15, 25$. $10(12 + 24 + 22) = 580$. Using width $5$ gives $290$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Let $f(x) = \\sqrt{1 + x^3}$. What is the trapezoidal sum with four equal subintervals for $\\displaystyle\\int_0^2 f(x)\\,dx$?",
+     "choices": [
+      "$3.783$",
+      "$3.283$",
+      "$3.241$",
+      "$2.783$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\frac{0.5}{2}[f(0) + 2f(0.5) + 2f(1) + 2f(1.5) + f(2)] \\approx 3.283$. The value $3.241$ is the integral itself, not the trapezoidal sum."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Let $f(x) = e^{x/2}$. A right Riemann sum with four equal subintervals is used to estimate $\\displaystyle\\int_0^4 f(x)\\,dx$. By how much is the estimate greater than the integral?",
+     "choices": [
+      "$3.460$",
+      "$6.389$",
+      "$2.929$",
+      "$0.265$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$R_4 = e^{0.5} + e^1 + e^{1.5} + e^2 \\approx 16.238$ and the integral is about $12.778$. The difference is $3.460$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A function $f$ is decreasing on $[2, 10]$ with $f(2) = 9$ and $f(10) = 1$. $L_n$ and $R_n$ are the left and right Riemann sums with $n$ equal subintervals. What is the smallest $n$ for which $L_n - R_n \\le 0.5$?",
+     "choices": [
+      "$64$",
+      "$16$",
+      "$256$",
+      "$128$"
+     ],
+     "correctIndex": 3,
+     "explanation": "All the middle terms cancel: $L_n - R_n = \\Delta x[f(2) - f(10)] = \\frac{8}{n} \\cdot 8 = \\frac{64}{n}$. $\\frac{64}{n} \\le 0.5$ gives $n \\ge 128$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Water from a pipe: a table with unequal widths",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Water flows from a pipe at the rate $R(t)$ gallons per hour. $R$ is differentiable and decreasing. Selected values are shown.\n\n| $t$ (hours) | $0$ | $4$ | $6$ | $10$ | $12$ |\n|---|---|---|---|---|---|\n| $R(t)$ (gallons per hour) | $20$ | $15$ | $12$ | $8$ | $6$ |\n\n**Part A** Use a left Riemann sum with the four subintervals in the table to estimate $\\displaystyle\\int_0^{12} R(t)\\,dt$. Include units.\n\n**Part B** Is the estimate in Part A greater than or less than the actual amount? Give a reason.\n\n**Part C** Use a trapezoidal sum with the same four subintervals to estimate $\\displaystyle\\int_0^{12} R(t)\\,dt$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Correct left sum setup with widths 4, 2, 4, 2"
+      },
+      {
+       "points": 1,
+       "criterion": "A: 174 gallons, with units"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Greater, because R is decreasing"
+      },
+      {
+       "points": 1,
+       "criterion": "C: 151"
+      }
+     ],
+     "solution": "**A** $4(20) + 2(15) + 4(12) + 2(8) = 174$ gallons.\n\n**B** Greater than the actual amount. $R$ is decreasing, so the left value is the largest value on each subinterval.\n\n**C** $4 \\cdot \\dfrac{20 + 15}{2} + 2 \\cdot \\dfrac{15 + 12}{2} + 4 \\cdot \\dfrac{12 + 8}{2} + 2 \\cdot \\dfrac{8 + 6}{2} = 70 + 27 + 40 + 14 = 151$ gallons."
+    }
+   ],
    "focus": ":::key Four sums, $\\Delta x = \\dfrac{b - a}{n}$\n- **Left:** $L_n = \\Delta x[f(x_0) + f(x_1) + \\cdots + f(x_{n-1})]$\n- **Right:** $R_n = \\Delta x[f(x_1) + f(x_2) + \\cdots + f(x_n)]$\n- **Midpoint:** use the middle of each subinterval\n- **Trapezoidal:** $T_n = \\dfrac{\\Delta x}{2}[f(x_0) + 2f(x_1) + \\cdots + 2f(x_{n-1}) + f(x_n)]$, the average of $L_n$ and $R_n$\n:::\n## Over or under?\n| $f$ is | Left | Right |\n|---|---|---|\n| increasing | under | over |\n| decreasing | over | under |\n\n| $f$ is | Trapezoidal | Midpoint |\n|---|---|---|\n| concave up | over | under |\n| concave down | under | over |\n\n:::example Table with unequal widths\n| $t$ (min) | $0$ | $3$ | $8$ | $12$ |\n|---|---|---|---|---|\n| $R(t)$ (gal/min) | $7$ | $13$ | $18$ | $24$ |\n\nApproximate $\\displaystyle\\int_0^{12} R(t)\\,dt$ with a right sum and with a trapezoidal sum, three subintervals each.\n:::solution\nWidths: $3, 5, 4$.\n\nRight: $3(13) + 5(18) + 4(24) = 225$ gallons.\n\nTrapezoidal: $3 \\cdot \\dfrac{7 + 13}{2} + 5 \\cdot \\dfrac{13 + 18}{2} + 4 \\cdot \\dfrac{18 + 24}{2} = 30 + 77.5 + 84 = 191.5$ gallons.\n:::\n:::\n:::warning\nWhen the table has unequal gaps, you cannot factor out one $\\Delta x$. Use each width by itself.\n:::"
   },
   {
@@ -218,9 +530,165 @@
      ],
      "correctIndex": 1,
      "explanation": "$\\displaystyle\\int_0^1 \\sin(\\pi x)\\,dx = \\frac{2}{\\pi}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which integral equals $\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\left(3 + \\dfrac{2i}{n}\\right)^3\\dfrac{2}{n}$?",
+     "choices": [
+      "$\\displaystyle\\int_2^3 x^3\\,dx$",
+      "$\\displaystyle\\int_3^5 x^3\\,dx$",
+      "$\\displaystyle\\int_3^5 (3 + x)^3\\,dx$",
+      "$\\displaystyle\\int_0^2 x^3\\,dx$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\Delta x = \\frac{2}{n}$, so $b - a = 2$. $x_i = 3 + \\frac{2i}{n}$, so $a = 3$ and $b = 5$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which sum is the right Riemann sum for $\\displaystyle\\int_1^9 \\sqrt{x}\\,dx$ with $4$ equal subintervals?",
+     "choices": [
+      "$\\displaystyle\\sum_{i=1}^{4} 2\\sqrt{1 + 2i}$",
+      "$\\displaystyle\\sum_{i=1}^{4} 2\\sqrt{2i}$",
+      "$\\displaystyle\\sum_{i=1}^{4} \\sqrt{1 + 2i}$",
+      "$\\displaystyle\\sum_{i=0}^{3} 2\\sqrt{1 + 2i}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\Delta x = \\frac{9 - 1}{4} = 2$ and the right endpoints are $1 + 2i$ for $i = 1, 2, 3, 4$, which are $3, 5, 7, 9$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which limit equals $\\displaystyle\\int_0^3 (x^2 + 1)\\,dx$?",
+     "choices": [
+      "$\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\left[\\left(\\dfrac{3i}{n}\\right)^2 + 1\\right]\\dfrac{1}{n}$",
+      "$\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\left[\\left(\\dfrac{i}{n}\\right)^2 + 1\\right]\\dfrac{3}{n}$",
+      "$\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\left[\\dfrac{3i^2}{n} + 1\\right]\\dfrac{3}{n}$",
+      "$\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\left[\\left(\\dfrac{3i}{n}\\right)^2 + 1\\right]\\dfrac{3}{n}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\Delta x = \\frac{3}{n}$ and $x_i = 0 + \\frac{3i}{n}$. Square all of $\\frac{3i}{n}$ and multiply by $\\frac{3}{n}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\dfrac{1}{1 + \\frac{i}{n}}\\cdot\\dfrac{1}{n} =$",
+     "choices": [
+      "$\\dfrac{1}{2}$",
+      "$0$",
+      "$\\ln 2$",
+      "$1$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\Delta x = \\frac{1}{n}$ and $x_i = 1 + \\frac{i}{n}$, so this is $\\displaystyle\\int_1^2 \\frac{1}{x}\\,dx = \\ln 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which integral is also equal to $\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\left(2 + \\dfrac{3i}{n}\\right)^2\\dfrac{3}{n}$?",
+     "choices": [
+      "$\\displaystyle\\int_2^5 (2 + x)^2\\,dx$",
+      "$\\displaystyle\\int_0^3 (2 + x)^2\\,dx$",
+      "$\\displaystyle\\int_2^3 x^2\\,dx$",
+      "$\\displaystyle\\int_0^3 x^2\\,dx$"
+     ],
+     "correctIndex": 1,
+     "explanation": "You may let $x_i = \\frac{3i}{n}$. Then $a = 0$, $b = 3$ and the function is $(2 + x)^2$. This has the same value as $\\displaystyle\\int_2^5 x^2\\,dx = 39$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "What is the value of $\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n} e^{-(2i/n)^2}\\cdot\\dfrac{2}{n}$?",
+     "choices": [
+      "$0.882$",
+      "$0.747$",
+      "$1.494$",
+      "$0.441$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\Delta x = \\frac{2}{n}$ and $x_i = \\frac{2i}{n}$, so the limit is $\\displaystyle\\int_0^2 e^{-x^2}\\,dx \\approx 0.882$ on the calculator."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "What is the value of $\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\sqrt{1 + \\left(1 + \\dfrac{4i}{n}\\right)^3}\\cdot\\dfrac{4}{n}$?",
+     "choices": [
+      "$13.983$",
+      "$23.596$",
+      "$12.871$",
+      "$22.485$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$x_i = 1 + \\frac{4i}{n}$, so $a = 1$ and $b = 5$. The limit is $\\displaystyle\\int_1^5 \\sqrt{1 + x^3}\\,dx \\approx 22.485$. Using limits $0$ to $4$ gives $13.983$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Let $f$ be continuous. Which integral equals $\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n} f\\left(-1 + \\dfrac{4(i - 1)}{n}\\right)\\dfrac{4}{n}$?",
+     "choices": [
+      "$\\displaystyle\\int_{-1}^{4} f(x)\\,dx$",
+      "$\\displaystyle\\int_{0}^{4} f(x)\\,dx$",
+      "$\\displaystyle\\int_{-1}^{3} f(x)\\,dx$",
+      "$\\displaystyle\\int_{-5}^{-1} f(x)\\,dx$"
+     ],
+     "correctIndex": 2,
+     "explanation": "These are left endpoints. The first is $-1$ and the width is $\\frac{4}{n}$, so the interval is $[-1, 3]$. Left and right sums have the same limit when $f$ is continuous."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes $\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\left(1 + \\dfrac{5i}{n}\\right)^2\\dfrac{5}{n} = \\int_1^5 x^2\\,dx$. What is wrong with this work?",
+     "choices": [
+      "The lower limit should be $5$",
+      "The upper limit should be $6$, because $b - a = 5$ and $a = 1$",
+      "The function should be $(1 + x)^2$ on $[1, 5]$",
+      "The integral must be multiplied by $5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\Delta x = \\frac{5}{n}$ means the interval has length $5$. It starts at $1$, so it ends at $1 + 5 = 6$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\dfrac{n}{n^2 + i^2} =$",
+     "choices": [
+      "$\\dfrac{\\pi}{4}$",
+      "$0$",
+      "$\\dfrac{\\pi}{2}$",
+      "$\\ln 2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Divide top and bottom by $n^2$: $\\dfrac{1}{1 + (i/n)^2}\\cdot\\dfrac{1}{n}$. This is $\\displaystyle\\int_0^1 \\frac{dx}{1 + x^2} = \\arctan 1 = \\frac{\\pi}{4}$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "From an integral to a limit and back",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = x^2 + 2$ on the interval $[1, 4]$, divided into $n$ equal subintervals.\n\n**Part A** Write $\\Delta x$ and the right endpoint $x_i$ in terms of $n$ and $i$.\n\n**Part B** Write $\\displaystyle\\int_1^4 f(x)\\,dx$ as the limit of a right Riemann sum.\n\n**Part C** Find $\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\left[\\left(1 + \\dfrac{3i}{n}\\right)^2 + 2\\right]\\dfrac{3}{n}$. Show your work.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Both 3/n and 1 + 3i/n"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Correct limit of a sum, with limit notation, the function values and the factor 3/n"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Uses an antiderivative x³/3 + 2x from 1 to 4"
+      },
+      {
+       "points": 1,
+       "criterion": "C: 27"
+      }
+     ],
+     "solution": "**A** $\\Delta x = \\dfrac{4 - 1}{n} = \\dfrac{3}{n}$ and $x_i = 1 + \\dfrac{3i}{n}$.\n\n**B** $\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\left[\\left(1 + \\dfrac{3i}{n}\\right)^2 + 2\\right]\\dfrac{3}{n}$\n\n**C** This limit is $\\displaystyle\\int_1^4 (x^2 + 2)\\,dx = \\left[\\dfrac{x^3}{3} + 2x\\right]_1^4 = \\left(\\dfrac{64}{3} + 8\\right) - \\left(\\dfrac{1}{3} + 2\\right) = 27$."
+    }
+   ],
    "focus": ":::key Definition of the definite integral\n$$\\int_a^b f(x)\\,dx = \\lim_{n \\to \\infty}\\sum_{i=1}^{n} f(x_i)\\,\\Delta x \\qquad \\Delta x = \\dfrac{b - a}{n},\\quad x_i = a + i\\,\\Delta x$$\n:::\n**From a sum to an integral**\n1. The factor $\\dfrac{\\text{number}}{n}$ outside is $\\Delta x$. Its number is $b - a$.\n2. Find $a$ from $a + i\\,\\Delta x$.\n3. Replace $a + i\\,\\Delta x$ with $x$.\n\n:::example Sum to integral\nWrite $\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\left(2 + \\dfrac{3i}{n}\\right)^4\\dfrac{3}{n}$ as an integral.\n:::solution\n$\\Delta x = \\dfrac{3}{n}$, $a = 2$, $b = 2 + 3 = 5$: $\\;\\displaystyle\\int_2^5 x^4\\,dx$.\n:::\n:::\n:::example Integral to sum\nWrite $\\displaystyle\\int_1^9 (2\\sqrt{x} + 1)\\,dx$ as a limit.\n:::solution\n$\\Delta x = \\dfrac{8}{n}$, $x_i = 1 + \\dfrac{8i}{n}$: $\\;\\displaystyle\\lim_{n \\to \\infty}\\sum_{i=1}^{n}\\left(2\\sqrt{1 + \\dfrac{8i}{n}} + 1\\right)\\dfrac{8}{n}$.\n:::\n:::\n:::tip\nDifferent correct integrals are possible, because you may choose $a$. $\\displaystyle\\int_2^5 x^4\\,dx = \\int_0^3 (2 + x)^4\\,dx$.\n:::"
   },
   {
@@ -292,9 +760,165 @@
      ],
      "correctIndex": 2,
      "explanation": "Differentiate: $f(x) = \\sin(\\pi x) + \\pi x\\cos(\\pi x)$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph of $f$ is shown.\n\n![Graph of f](/course-img/ap-calc/u6-ftc.svg)\n\nLet $g(x) = \\displaystyle\\int_0^x f(t)\\,dt$. What is $g'(3)$?",
+     "choices": [
+      "$1$",
+      "$7.5$",
+      "$4$",
+      "$0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$g'(x) = f(x)$, so $g'(3) = f(3) = 4$. The area $7.5$ is $g(3)$, not $g'(3)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f$ is shown.\n\n![Graph of f](/course-img/ap-calc/u6-ftc.svg)\n\nLet $g(x) = \\displaystyle\\int_0^x f(t)\\,dt$. What is $g''(5)$?",
+     "choices": [
+      "$0$",
+      "$-2$",
+      "$11.5$",
+      "$2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$g''(x) = f'(x)$. Near $x = 5$ the graph of $f$ is a line from $(3, 4)$ to $(6, -2)$, with slope $\\frac{-2 - 4}{6 - 3} = -2$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac{d}{dx}\\displaystyle\\int_1^x \\ln(t^2 + 1)\\,dt =$",
+     "choices": [
+      "$\\ln(x^2 + 1)$",
+      "$2x\\ln(x^2 + 1)$",
+      "$\\ln(x^2 + 1) - \\ln 2$",
+      "$\\dfrac{2x}{x^2 + 1}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The derivative undoes the integral. Put $x$ in place of $t$. The constant limit $1$ gives $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $-\\dfrac{\\pi}{2} < x < \\dfrac{\\pi}{2}$, $\\dfrac{d}{dx}\\displaystyle\\int_0^{\\tan x}\\dfrac{1}{1 + t^2}\\,dt =$",
+     "choices": [
+      "$\\dfrac{1}{1 + \\tan^2 x}$",
+      "$\\sec^2 x$",
+      "$x$",
+      "$1$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Put $\\tan x$ in and multiply by its derivative: $\\dfrac{1}{1 + \\tan^2 x}\\cdot\\sec^2 x = \\dfrac{\\sec^2 x}{\\sec^2 x} = 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Selected values of the continuous function $f$ are shown.\n\n| $x$ | $2$ | $3$ | $8$ |\n|---|---|---|---|\n| $f(x)$ | $3$ | $7$ | $5$ |\n\nIf $h(x) = \\displaystyle\\int_1^{x^3} f(t)\\,dt$, what is $h'(2)$?",
+     "choices": [
+      "$15$",
+      "$5$",
+      "$60$",
+      "$36$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$h'(x) = f(x^3)\\cdot 3x^2$, so $h'(2) = f(8)\\cdot 12 = 5 \\cdot 12 = 60$. Using $f(2)$ gives $36$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Let $g(x) = 4 + \\displaystyle\\int_2^x \\sqrt{t^2 + 5}\\,dt$. Which is an equation of the line tangent to the graph of $g$ at $x = 2$?",
+     "choices": [
+      "$y = 3(x - 2)$",
+      "$y = 4 + 3(x - 2)$",
+      "$y = 3 + 4(x - 2)$",
+      "$y = 4 + \\dfrac{2}{3}(x - 2)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$g(2) = 4 + 0 = 4$ and $g'(2) = \\sqrt{2^2 + 5} = 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Let $g(x) = \\displaystyle\\int_0^x \\cos(t^2)\\,dt$. What is $g'(1.5)$?",
+     "choices": [
+      "$-0.628$",
+      "$0.899$",
+      "$0.071$",
+      "$-2.334$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$g'(1.5) = \\cos(1.5^2) = \\cos(2.25) \\approx -0.628$. The value $0.899$ is $g(1.5)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Let $g(x) = \\displaystyle\\int_0^x \\left(\\ln(t + 1) + t^2\\right)dt$ for $x \\ge 0$. At what value of $x$ is the rate of change of $g$ equal to $2$?",
+     "choices": [
+      "$1.526$",
+      "$5.099$",
+      "$4.333$",
+      "$1.118$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The rate of change of $g$ is $g'(x) = \\ln(x + 1) + x^2$. Solve $\\ln(x + 1) + x^2 = 2$ on the calculator: $x \\approx 1.118$. Solving $g(x) = 2$ gives $1.526$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $x > 0$, $\\dfrac{d}{dx}\\displaystyle\\int_x^{x^2}\\dfrac{1}{t}\\,dt =$",
+     "choices": [
+      "$\\dfrac{1}{x^2}$",
+      "$\\dfrac{1}{x^2} - \\dfrac{1}{x}$",
+      "$\\dfrac{1}{x}$",
+      "$\\dfrac{2}{x}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{1}{x^2}\\cdot 2x - \\dfrac{1}{x}\\cdot 1 = \\dfrac{2}{x} - \\dfrac{1}{x} = \\dfrac{1}{x}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The equation $\\displaystyle\\int_a^x f(t)\\,dt = x^3 - 8$ is true for all real $x$, and $f$ is continuous. What are $f(x)$ and $a$?",
+     "choices": [
+      "$f(x) = 3x^2$ and $a = 0$",
+      "$f(x) = 3x^2$ and $a = 2$",
+      "$f(x) = \\dfrac{x^4}{4} - 8x$ and $a = 2$",
+      "$f(x) = x^3$ and $a = 8$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Differentiate both sides: $f(x) = 3x^2$. Put $x = a$: the left side is $0$, so $a^3 - 8 = 0$ and $a = 2$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "A function defined by an integral",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "For $x > 0$, let $F(x) = \\displaystyle\\int_4^{x^2}\\left(\\sqrt{t} + 1\\right)dt$.\n\n**Part A** Find $F(2)$ and $F'(x)$.\n\n**Part B** Write an equation of the line tangent to the graph of $F$ at $x = 2$.\n\n**Part C** Is the graph of $F$ concave up or concave down for $x > 0$? Give a reason.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: F(2) = 0"
+      },
+      {
+       "points": 1,
+       "criterion": "A: F'(x) = (x + 1)(2x)"
+      },
+      {
+       "points": 1,
+       "criterion": "B: y = 12(x - 2)"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Concave up, because F''(x) = 4x + 2 is positive for x > 0"
+      }
+     ],
+     "solution": "**A** $F(2) = \\displaystyle\\int_4^4 \\left(\\sqrt{t} + 1\\right)dt = 0$. By the chain rule, $F'(x) = \\left(\\sqrt{x^2} + 1\\right)(2x) = 2x(x + 1)$, because $\\sqrt{x^2} = x$ for $x > 0$.\n\n**B** $F'(2) = 4(3) = 12$. The line is $y = 12(x - 2)$.\n\n**C** $F''(x) = 4x + 2 > 0$ for $x > 0$, so the graph is concave up."
+    }
+   ],
    "focus": ":::key Fundamental Theorem of Calculus, Part 1\nIf $g(x) = \\displaystyle\\int_a^x f(t)\\,dt$ and $f$ is continuous, then $g'(x) = f(x)$.\n:::\n:::key With the chain rule\n$$\\dfrac{d}{dx}\\int_a^{g(x)} f(t)\\,dt = f(g(x))\\,g'(x)$$\n$$\\dfrac{d}{dx}\\int_{h(x)}^{g(x)} f(t)\\,dt = f(g(x))\\,g'(x) - f(h(x))\\,h'(x)$$\n:::\n:::example Variable upper limit\n$y = \\displaystyle\\int_1^{x^4} \\sec t\\,dt$. Find $y'$.\n:::solution\nPut the top limit in for $t$, then multiply by its derivative: $y' = \\sec(x^4)\\cdot 4x^3$.\n:::\n:::\n:::example Variable lower limit\n$y = \\displaystyle\\int_{\\sin x}^{1}\\sqrt{1 + t^2}\\,dt$. Find $y'$.\n:::solution\nFlip the limits first: $y = -\\displaystyle\\int_1^{\\sin x}\\sqrt{1 + t^2}\\,dt$. So $y' = -\\sqrt{1 + \\sin^2 x}\\,\\cos x$.\n:::\n:::\n:::warning\nThe constant limit does not matter for the derivative. Do not subtract $f(a)$. Its derivative term is $0$.\n:::"
   },
   {
@@ -366,9 +990,165 @@
      ],
      "correctIndex": 3,
      "explanation": "$h'(x) = 2f(2x)$, so $h'(1) = 2f(2) = 4$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph of $f$ is shown.\n\n![Graph of f](/course-img/ap-calc/u6-ftc.svg)\n\nLet $g(x) = \\displaystyle\\int_0^x f(t)\\,dt$. At which value of $x$ in $(0, 8)$ does $g$ have a relative maximum?",
+     "choices": [
+      "$x = 3$",
+      "$x = 7$",
+      "$x = 6$",
+      "$x = 5$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$g' = f$ changes from positive to negative at $x = 5$. At $x = 3$ it is $f$, not $g$, that has a maximum."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f$ is shown.\n\n![Graph of f](/course-img/ap-calc/u6-ftc.svg)\n\nLet $g(x) = \\displaystyle\\int_0^x f(t)\\,dt$. What is the absolute maximum value of $g$ on $[0, 8]$?",
+     "choices": [
+      "$7.5$",
+      "$10.5$",
+      "$11.5$",
+      "$4$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$g$ rises until $x = 5$. $g(5) = \\frac{1 + 4}{2}(3) + \\frac{1}{2}(2)(4) = 7.5 + 4 = 11.5$. After that $g$ loses $2$ and gains only $1$, so $g(8) = 10.5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f$ is shown.\n\n![Graph of f](/course-img/ap-calc/u6-ftc.svg)\n\nLet $g(x) = \\displaystyle\\int_0^x f(t)\\,dt$. On which open interval is $g$ both decreasing and concave down?",
+     "choices": [
+      "$(6, 7)$",
+      "$(5, 6)$",
+      "$(3, 5)$",
+      "$(3, 6)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$g$ decreases where $f < 0$: $(5, 7)$. $g$ is concave down where $f$ is decreasing: $(3, 6)$. Both are true on $(5, 6)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "On $[0, 4]$ the function $f$ is decreasing, with $f(x) > 0$ for $0 \\le x < 2$ and $f(x) < 0$ for $2 < x \\le 4$. Let $g(x) = \\displaystyle\\int_0^x f(t)\\,dt$.\n\n![Graph of choices, A to D](/course-img/ap-calc/u6-four.svg)\n\nWhich could be the graph of $g$?",
+     "choices": [
+      "Graph C",
+      "Graph D",
+      "Graph A",
+      "Graph B"
+     ],
+     "correctIndex": 0,
+     "explanation": "$g(0) = 0$. $g$ increases on $(0, 2)$, decreases on $(2, 4)$, and is concave down because $f$ is decreasing. Graph D has the right shape but $g(0) \\ne 0$. Graph A could be $f$ itself."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The graph of $f$ is made of line segments and a semicircle.\n\n![Graph of f](/course-img/ap-calc/u6-semi.svg)\n\nLet $g(x) = \\displaystyle\\int_{-4}^x f(t)\\,dt$. What is the absolute minimum value of $g$ on $[-4, 6]$?",
+     "choices": [
+      "$8 - 2\\pi$",
+      "$0$",
+      "$-2\\pi$",
+      "$6 - 2\\pi$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Check the endpoints and where $f$ changes sign. $g(-4) = 0$, $g(0) = 6$, $g(4) = 6 - 2\\pi \\approx -0.28$, $g(6) = 8 - 2\\pi \\approx 1.72$. The smallest is $6 - 2\\pi$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Let $g(x) = \\displaystyle\\int_0^x \\left(2\\cos t - 0.5t\\right)dt$. At what value of $x$ on $0 < x < 3$ does $g$ have a relative maximum?",
+     "choices": [
+      "$x \\approx 1.507$",
+      "$x \\approx 1.571$",
+      "$x \\approx 1.252$",
+      "$x \\approx 2.000$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Solve $g'(x) = 2\\cos x - 0.5x = 0$ on the calculator: $x \\approx 1.252$. $g'$ changes from positive to negative there. The value $1.507$ is $g(1.252)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Let $g(x) = \\displaystyle\\int_0^x \\sin(t^2)\\,dt$. How many points of inflection does the graph of $g$ have on $0 < x < 3$?",
+     "choices": [
+      "$4$",
+      "$3$",
+      "$2$",
+      "$1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$g'(x) = \\sin(x^2)$ and $g''(x) = 2x\\cos(x^2)$. $g''$ changes sign where $x^2 = \\frac{\\pi}{2}, \\frac{3\\pi}{2}, \\frac{5\\pi}{2}$, all less than $9$. So there are $3$. The number $2$ counts the relative extrema."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The function $f$ is continuous, positive and decreasing for all $x$. Let $g(x) = \\displaystyle\\int_1^x f(t)\\,dt$. Which describes the graph of $g$?",
+     "choices": [
+      "Increasing and concave down",
+      "Decreasing and concave down",
+      "Increasing and concave up",
+      "Decreasing and concave up"
+     ],
+     "correctIndex": 0,
+     "explanation": "$g' = f > 0$, so $g$ is increasing. $g' = f$ is decreasing, so $g$ is concave down."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f$ is shown.\n\n![Graph of f](/course-img/ap-calc/u6-ftc.svg)\n\nLet $g(x) = \\displaystyle\\int_0^x f(t)\\,dt$. Which is a correct reason that $g$ has a point of inflection at $x = 6$?",
+     "choices": [
+      "$f(6) < 0$",
+      "$f$ changes from positive to negative at $x = 6$",
+      "$g$ has a relative minimum at $x = 6$",
+      "$f$ changes from decreasing to increasing at $x = 6$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$g$ changes concavity where $g' = f$ changes from decreasing to increasing (or the opposite)."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The graph of $f$ is shown.\n\n![Graph of f](/course-img/ap-calc/u6-ftc.svg)\n\nLet $h(x) = \\displaystyle\\int_0^x f(t)\\,dt - 2x$. At which value of $x$ in $(0, 8)$ does $h$ have a relative maximum?",
+     "choices": [
+      "$x = 3$",
+      "$x = 1$",
+      "$x = 4$",
+      "$x = 5$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$h'(x) = f(x) - 2$. In $(0, 8)$, $f(x) = 2$ at $x = 1$ and $x = 4$. At $x = 4$, $f - 2$ changes from positive to negative, so this is the maximum. At $x = 1$ there is a relative minimum."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "An accumulation function with a semicircle",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "![Graph of f](/course-img/ap-calc/u6-semi.svg)\n\nThe graph of $f$ on $[-4, 6]$ is made of three line segments and a semicircle, as shown. Let $g(x) = \\displaystyle\\int_0^x f(t)\\,dt$.\n\n**Part A** Find $g(4)$ and $g(-4)$.\n\n**Part B** Find all values of $x$ in $(-4, 6)$ where $g$ has a relative maximum or a relative minimum. Give a reason.\n\n**Part C** On what open intervals is the graph of $g$ concave up? Give a reason.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: g(4) = -2π"
+      },
+      {
+       "points": 1,
+       "criterion": "A: g(-4) = -6"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Relative maximum at x = 0 and relative minimum at x = 4, with a reason from the sign changes of f"
+      },
+      {
+       "points": 1,
+       "criterion": "C: (-4, -2) and (2, 6), because g' = f is increasing there"
+      }
+     ],
+     "solution": "**A** $g(4)$ is minus the area of a semicircle with radius $2$: $g(4) = -\\dfrac{1}{2}\\pi(2)^2 = -2\\pi$.\n\n$g(-4) = \\displaystyle\\int_0^{-4} f(t)\\,dt = -\\int_{-4}^0 f(t)\\,dt = -\\dfrac{1}{2}(4)(3) = -6$.\n\n**B** $g' = f$. At $x = 0$, $f$ changes from positive to negative, so $g$ has a relative maximum. At $x = 4$, $f$ changes from negative to positive, so $g$ has a relative minimum.\n\n**C** $(-4, -2)$ and $(2, 6)$, because $g' = f$ is increasing on these intervals."
+    }
+   ],
    "focus": ":::key If $g(x) = \\displaystyle\\int_a^x f(t)\\,dt$, then $g' = f$ and $g'' = f'$\n| $g$ is | because $f$ |\n|---|---|\n| increasing | is **positive** |\n| decreasing | is **negative** |\n| at a relative maximum | changes $+$ to $-$ |\n| at a relative minimum | changes $-$ to $+$ |\n| concave up | is **increasing** |\n| concave down | is **decreasing** |\n| at a point of inflection | changes increasing ↔ decreasing |\n:::\n**Values** of $g$ are areas. $g(a) = 0$ always.\n\n![Graph of f](/course-img/ap-calc/accum.svg)\n\n:::example Read the graph\n$g(x) = \\displaystyle\\int_0^x f(t)\\,dt$ with the graph of $f$ above. Find $g(6)$ and where $g$ has a relative maximum.\n:::solution\n$g(4) = \\frac{1}{2}(4)(2) = 4$ and the triangle on $[4, 6]$ has area $1$ below the axis. So $g(6) = 4 - 1 = 3$.\n\n$g$ has a relative maximum at $x = 4$ because $g' = f$ changes from positive to negative there.\n:::\n:::\n:::tip\nWrite \"$g'(x) = f(x)$\" as your first line. It earns a point on most of these questions and keeps you on track.\n:::"
   },
   {
@@ -440,9 +1220,165 @@
      ],
      "correctIndex": 0,
      "explanation": "$\\int_0^4 f = 10$, so $\\int_2^4 f = 7$, and by symmetry the same on $[-4, -2]$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_2^9 f(x)\\,dx = 6$ and $\\displaystyle\\int_9^{12} f(x)\\,dx = -4$. What is $\\displaystyle\\int_2^{12} f(x)\\,dx$?",
+     "choices": [
+      "$2$",
+      "$-2$",
+      "$10$",
+      "$-24$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The intervals join at $9$, so add: $6 + (-4) = 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f$ is made of line segments and a semicircle.\n\n![Graph of f](/course-img/ap-calc/u6-semi.svg)\n\nWhat is $\\displaystyle\\int_{-4}^{6} f(x)\\,dx$?",
+     "choices": [
+      "$6 - 2\\pi$",
+      "$8 - 4\\pi$",
+      "$8 + 2\\pi$",
+      "$8 - 2\\pi$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Triangle: $\\frac{1}{2}(4)(3) = 6$. Semicircle below the axis: $-\\frac{1}{2}\\pi(2)^2 = -2\\pi$. Triangle: $\\frac{1}{2}(2)(2) = 2$. The total is $8 - 2\\pi$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_0^5 |2x - 4|\\,dx =$",
+     "choices": [
+      "$9$",
+      "$5$",
+      "$13$",
+      "$4$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The corner is at $x = 2$. Two triangles: $\\frac{1}{2}(2)(4) + \\frac{1}{2}(3)(6) = 4 + 9 = 13$. Without the absolute value you get $5$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "If $\\displaystyle\\int_7^1 f(x)\\,dx = 5$, then $\\displaystyle\\int_1^7 3f(x)\\,dx =$",
+     "choices": [
+      "$15$",
+      "$-15$",
+      "$8$",
+      "$-5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Reversing the limits changes the sign, and the constant $3$ comes out: $3(-5) = -15$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Let $f(x) = \\begin{cases} 4 - x, & x < 2 \\\\ 1, & x \\ge 2 \\end{cases}$. What is $\\displaystyle\\int_0^5 f(x)\\,dx$?",
+     "choices": [
+      "$9$",
+      "$7.5$",
+      "The integral does not exist, because $f$ is not continuous at $x = 2$",
+      "$5$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Split at $x = 2$: $\\displaystyle\\int_0^2 (4 - x)\\,dx + \\int_2^5 1\\,dx = 6 + 3 = 9$. A jump at one point does not stop us from finding the area."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "On $[-3, 3]$, $f$ is odd and $g$ is even. $\\displaystyle\\int_0^3 f(x)\\,dx = 4$ and $\\displaystyle\\int_0^3 g(x)\\,dx = 5$. What is $\\displaystyle\\int_{-3}^{3}\\left[f(x) + 2g(x)\\right]dx$?",
+     "choices": [
+      "$14$",
+      "$18$",
+      "$28$",
+      "$20$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f$ is odd, so its integral on $[-3, 3]$ is $0$. $g$ is even, so its integral is $2(5) = 10$. The total is $0 + 2(10) = 20$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A continuous function $f$ satisfies $2 \\le f(x) \\le 5$ for $1 \\le x \\le 7$. Which must be true about $K = \\displaystyle\\int_1^7 f(x)\\,dx$?",
+     "choices": [
+      "$14 \\le K \\le 35$",
+      "$2 \\le K \\le 5$",
+      "$12 \\le K \\le 30$",
+      "$6 \\le K \\le 11$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The interval has length $6$. The area is at least $2 \\cdot 6 = 12$ and at most $5 \\cdot 6 = 30$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The graph of $f$ is made of line segments and a semicircle.\n\n![Graph of f](/course-img/ap-calc/u6-semi.svg)\n\nWhat is $\\displaystyle\\int_{-4}^{6}\\left[2f(x) + 1\\right]dx$?",
+     "choices": [
+      "$17 - 4\\pi$",
+      "$26 - 4\\pi$",
+      "$26 + 4\\pi$",
+      "$16 - 4\\pi$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\displaystyle\\int_{-4}^{6} f(x)\\,dx = 6 - 2\\pi + 2 = 8 - 2\\pi$. Then $2(8 - 2\\pi) + 1 \\cdot 10 = 26 - 4\\pi$. The integral of $1$ is the length of the interval, $10$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$\\displaystyle\\int_0^3 \\left|\\cos(x^2)\\right|dx \\approx$",
+     "choices": [
+      "$2.054$",
+      "$3.000$",
+      "$0.703$",
+      "$0.911$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Type the absolute value into the calculator integral: $2.054$. Without the absolute value, negative parts cancel positive parts and you get $0.703$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A continuous function $f$ has $f(x) = \\sqrt{x^3 + 1}$ for $0 \\le x \\le 2$, and $\\displaystyle\\int_0^6 f(x)\\,dx = 12.4$. What is $\\displaystyle\\int_2^6 f(x)\\,dx$?",
+     "choices": [
+      "$15.641$",
+      "$9.400$",
+      "$3.241$",
+      "$9.159$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\displaystyle\\int_2^6 f = \\int_0^6 f - \\int_0^2 f \\approx 12.4 - 3.241 = 9.159$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Using integral properties",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "The function $f$ is continuous for all real numbers, with $\\displaystyle\\int_{-2}^{3} f(x)\\,dx = 7$ and $\\displaystyle\\int_3^8 f(x)\\,dx = -4$.\n\n**Part A** Find $\\displaystyle\\int_{-2}^{8} f(x)\\,dx$ and $\\displaystyle\\int_8^3 2f(x)\\,dx$.\n\n**Part B** Find $\\displaystyle\\int_{-2}^{3}\\left[2f(x) - x\\right]dx$.\n\n**Part C** Suppose $f$ is also an even function. Find $\\displaystyle\\int_{-3}^{2} f(x)\\,dx$. Give a reason.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: 3"
+      },
+      {
+       "points": 1,
+       "criterion": "A: 8"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 14 - 5/2 = 23/2"
+      },
+      {
+       "points": 1,
+       "criterion": "C: 7, because the graph of an even function is symmetric about the y-axis"
+      }
+     ],
+     "solution": "**A** $\\displaystyle\\int_{-2}^{8} f(x)\\,dx = 7 + (-4) = 3$. $\\;\\displaystyle\\int_8^3 2f(x)\\,dx = -2(-4) = 8$.\n\n**B** $2(7) - \\left[\\dfrac{x^2}{2}\\right]_{-2}^{3} = 14 - \\left(\\dfrac{9}{2} - \\dfrac{4}{2}\\right) = 14 - \\dfrac{5}{2} = \\dfrac{23}{2}$.\n\n**C** $7$. The graph of an even function is symmetric about the $y$-axis, so the area on $[-3, 2]$ is a mirror image of the area on $[-2, 3]$."
+    }
+   ],
    "focus": ":::key Properties\n$$\\int_a^a f\\,dx = 0 \\qquad \\int_b^a f\\,dx = -\\int_a^b f\\,dx \\qquad \\int_a^b cf\\,dx = c\\int_a^b f\\,dx$$\n$$\\int_a^b (f \\pm g)\\,dx = \\int_a^b f\\,dx \\pm \\int_a^b g\\,dx \\qquad \\int_a^b f\\,dx + \\int_b^c f\\,dx = \\int_a^c f\\,dx$$\n:::\n:::key Symmetry on $[-a, a]$\n- $f$ **even**: $\\displaystyle\\int_{-a}^a f\\,dx = 2\\int_0^a f\\,dx$\n- $f$ **odd**: $\\displaystyle\\int_{-a}^a f\\,dx = 0$\n:::\n:::example A number line helps\n$\\displaystyle\\int_{-3}^{6} f\\,dx = 11$ and $\\displaystyle\\int_{-3}^{4} f\\,dx = 4$. Find $\\displaystyle\\int_4^6 (f(x) - 5)\\,dx$.\n:::solution\n$\\displaystyle\\int_4^6 f\\,dx = 11 - 4 = 7$. Then $7 - 5(6 - 4) = -3$.\n:::\n:::\n:::example Absolute value: split at the corner\n$\\displaystyle\\int_1^4 |x - 3|\\,dx = \\int_1^3 (3 - x)\\,dx + \\int_3^4 (x - 3)\\,dx = 2 + \\dfrac{1}{2} = \\dfrac{5}{2}$.\n:::\n:::warning\n$\\displaystyle\\int f \\cdot g\\,dx$ is **not** $\\displaystyle\\int f\\,dx \\cdot \\int g\\,dx$.\n:::"
   },
   {
@@ -514,9 +1450,165 @@
      ],
      "correctIndex": 1,
      "explanation": "$k^2 - 3k - 10 = (k - 5)(k + 2) = 0$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_1^3 (3x^2 - 2)\\,dx =$",
+     "choices": [
+      "$30$",
+      "$22$",
+      "$24$",
+      "$26$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\left[x^3 - 2x\\right]_1^3 = (27 - 6) - (1 - 2) = 21 + 1 = 22$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f'$ is shown. The numbers are the areas of the shaded regions.\n\n![Graph of f'](/course-img/ap-calc/u6-areas.svg)\n\nIf $f(8) = 10$, what is $f(2)$?",
+     "choices": [
+      "$14$",
+      "$18$",
+      "$2$",
+      "$6$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f(8) - f(2) = \\displaystyle\\int_2^8 f'(x)\\,dx = -6 + 2 = -4$. So $f(2) = 10 + 4 = 14$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The graph of $f'$ is shown. The numbers are the areas of the shaded regions.\n\n![Graph of f'](/course-img/ap-calc/u6-areas.svg)\n\nIf $f(0) = 5$, what is the absolute minimum value of $f$ on $[0, 8]$?",
+     "choices": [
+      "$5$",
+      "$1$",
+      "$-6$",
+      "$3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f(2) = 5 + 4 = 9$, $f(6) = 9 - 6 = 3$, $f(8) = 3 + 2 = 5$. Compare these with $f(0) = 5$. The smallest is $f(6) = 3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_1^4 \\dfrac{x + 2}{\\sqrt{x}}\\,dx =$",
+     "choices": [
+      "$18$",
+      "$\\dfrac{14}{3}$",
+      "$\\dfrac{26}{3}$",
+      "$\\dfrac{40}{3}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\displaystyle\\int_1^4 \\left(x^{1/2} + 2x^{-1/2}\\right)dx = \\left[\\frac{2}{3}x^{3/2} + 4x^{1/2}\\right]_1^4 = \\frac{40}{3} - \\frac{14}{3} = \\frac{26}{3}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_0^{\\pi/3} \\sec^2 x\\,dx =$",
+     "choices": [
+      "$\\dfrac{\\sqrt{3}}{3}$",
+      "$\\sqrt{3}$",
+      "$2$",
+      "$3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\left[\\tan x\\right]_0^{\\pi/3} = \\tan\\frac{\\pi}{3} - \\tan 0 = \\sqrt{3}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes $\\displaystyle\\int_{-1}^{2}\\dfrac{1}{x^2}\\,dx = \\left[-\\dfrac{1}{x}\\right]_{-1}^{2} = -\\dfrac{1}{2} - 1 = -\\dfrac{3}{2}$. What is wrong with this work?",
+     "choices": [
+      "$\\dfrac{1}{x^2}$ is not continuous on $[-1, 2]$, so the Fundamental Theorem cannot be used here",
+      "The antiderivative should be $\\ln(x^2)$",
+      "The limits were put in the wrong order",
+      "The answer should be $+\\dfrac{3}{2}$, because area is positive"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\frac{1}{x^2}$ is not defined at $x = 0$, which is inside the interval. A negative answer for a positive function is a warning sign."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$f'(x) = \\ln(x^2 + 1)$ and $f(5) = 2$. What is $f(1)$?",
+     "choices": [
+      "$4.565$",
+      "$8.773$",
+      "$10.773$",
+      "$-6.773$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f(5) - f(1) = \\displaystyle\\int_1^5 \\ln(x^2 + 1)\\,dx \\approx 8.773$, so $f(1) \\approx 2 - 8.773 = -6.773$. Adding gives $10.773$, which would go the wrong way."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A tank holds $30$ gallons at $t = 0$. The amount of water changes at the rate $W'(t) = 4\\cos\\left(\\dfrac{t}{3}\\right) - 1$ gallons per minute for $0 \\le t \\le 8$. What is the greatest amount of water in the tank during this time?",
+     "choices": [
+      "$7.665$ gallons",
+      "$27.488$ gallons",
+      "$37.665$ gallons",
+      "$33.954$ gallons"
+     ],
+     "correctIndex": 2,
+     "explanation": "$W'(t) = 0$ at $t \\approx 3.954$, where $W'$ changes from positive to negative. The greatest amount is $30 + \\displaystyle\\int_0^{3.954} W'(t)\\,dt \\approx 37.665$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Values of the differentiable function $f$ are shown. $f'$ is continuous.\n\n| $x$ | $1$ | $3$ | $6$ |\n|---|---|---|---|\n| $f(x)$ | $2$ | $-1$ | $8$ |\n\nWhat is $\\displaystyle\\int_1^6 \\left[f'(x) + 4x\\right]dx$?",
+     "choices": [
+      "$70$",
+      "$76$",
+      "$26$",
+      "$82$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\left[f(x) + 2x^2\\right]_1^6 = (8 + 72) - (2 + 2) = 76$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Let $A(k) = \\displaystyle\\int_k^{2k}\\dfrac{1}{x}\\,dx$ for $k > 0$. Which statement is true?",
+     "choices": [
+      "$A(k) = \\ln 2$ for every $k > 0$",
+      "$A(k) = \\ln k$ for every $k > 0$",
+      "$A(k)$ decreases as $k$ increases",
+      "$A(k)$ increases as $k$ increases"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\ln(2k) - \\ln k = \\ln\\dfrac{2k}{k} = \\ln 2$. The $k$ cancels, so the area is always the same."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Grain in a bin",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "Grain is poured into a bin at the rate $G(t) = 9 + 4\\sin\\left(\\dfrac{t^2}{10}\\right)$ tons per hour for $0 \\le t \\le 5$. During the same time, grain is taken out at a constant rate of $7$ tons per hour. The bin holds $15$ tons at $t = 0$.\n\n**Part A** How many tons of grain are poured into the bin from $t = 0$ to $t = 5$?\n\n**Part B** How many tons of grain are in the bin at $t = 5$?\n\n**Part C** Is the amount of grain in the bin increasing or decreasing at $t = 5$? Give a reason.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Correct integral of G from 0 to 5"
+      },
+      {
+       "points": 1,
+       "criterion": "A: 55.555 tons (or 55.554)"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 35.555 tons (or 35.554), using 15 + 55.555 - 35"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Increasing, because G(5) = 11.394 is greater than 7"
+      }
+     ],
+     "solution": "**A** $\\displaystyle\\int_0^5 G(t)\\,dt \\approx 55.555$ tons.\n\n**B** $15 + 55.555 - 7(5) \\approx 35.555$ tons.\n\n**C** $G(5) = 9 + 4\\sin(2.5) \\approx 11.394$. Since $11.394 > 7$, grain enters faster than it leaves, so the amount is increasing."
+    }
+   ],
    "focus": ":::key Fundamental Theorem of Calculus, Part 2\nIf $F' = f$ and $f$ is continuous on $[a, b]$, then\n$$\\int_a^b f(x)\\,dx = \\Big[F(x)\\Big]_a^b = F(b) - F(a)$$\n:::\n:::key Net change form\n$$\\int_a^b f'(x)\\,dx = f(b) - f(a) \\quad\\Rightarrow\\quad f(b) = f(a) + \\int_a^b f'(x)\\,dx$$\n**End value = start value + accumulated change.**\n:::\n:::example Evaluate\n$\\displaystyle\\int_1^4 \\left(\\dfrac{x^2 - x}{\\sqrt{x}}\\right)dx$\n:::solution\n$= \\displaystyle\\int_1^4 (x^{3/2} - x^{1/2})\\,dx = \\left[\\dfrac{2}{5}x^{5/2} - \\dfrac{2}{3}x^{3/2}\\right]_1^4 = \\left(\\dfrac{64}{5} - \\dfrac{16}{3}\\right) - \\left(\\dfrac{2}{5} - \\dfrac{2}{3}\\right) = \\dfrac{116}{15}$\n:::\n:::\n:::example Start plus change (calculator)\n$f'(x) = \\sin(x^2)$ and $f(1) = 5$. Find $f(3)$.\n:::solution\n$f(3) = 5 + \\displaystyle\\int_1^3 \\sin(x^2)\\,dx \\approx 5 + 0.463 = 5.463$.\n:::\n:::\n:::warning\nPut brackets around $F(a)$ when it has more than one term. Most lost marks here are sign errors.\n:::"
   },
   {
@@ -588,9 +1680,165 @@
      ],
      "correctIndex": 2,
      "explanation": "$f'(x) = 6x^2 - 4x + 3$, $f(x) = 2x^3 - 2x^2 + 3x - 1$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\left(4x^3 + 6\\sqrt{x}\\right)dx =$",
+     "choices": [
+      "$12x^2 + \\dfrac{3}{\\sqrt{x}} + C$",
+      "$x^4 + 9x^{3/2} + C$",
+      "$x^4 + 4x^{3/2} + C$",
+      "$x^4 + 6x^{3/2} + C$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\displaystyle\\int 6x^{1/2}\\,dx = 6 \\cdot \\frac{x^{3/2}}{3/2} = 6 \\cdot \\frac{2}{3}x^{3/2} = 4x^{3/2}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\left(\\dfrac{3}{1 + x^2} + 2\\cos x\\right)dx =$",
+     "choices": [
+      "$3\\arctan x - 2\\sin x + C$",
+      "$3\\arctan x + 2\\sin x + C$",
+      "$3\\arcsin x + 2\\sin x + C$",
+      "$3\\ln(1 + x^2) + 2\\sin x + C$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\frac{1}{1 + x^2}$ is the derivative of $\\arctan x$, and $\\cos x$ is the derivative of $\\sin x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The three curves are graphs of antiderivatives of the same function $f$. They are parabolas.\n\n![Graph of three antiderivatives of f](/course-img/ap-calc/u6-family.svg)\n\nWhich statement must be true?",
+     "choices": [
+      "At $x = 2$ the three curves have the same slope, $f(2)$",
+      "At $x = 2$ curve $A$ has the greatest slope",
+      "Curve $A$ is the derivative of curve $B$",
+      "The three curves meet at one point if we draw more of the graph"
+     ],
+     "correctIndex": 0,
+     "explanation": "Antiderivatives of the same function differ only by a constant. The curves are shifted up or down, so their slopes are equal at each $x$, and they never meet."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int (x^2 + 1)^2\\,dx =$",
+     "choices": [
+      "$\\dfrac{(x^2 + 1)^3}{6x} + C$",
+      "$\\dfrac{(x^2 + 1)^3}{3} + C$",
+      "$\\dfrac{x^5}{5} + x + C$",
+      "$\\dfrac{x^5}{5} + \\dfrac{2x^3}{3} + x + C$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Multiply out first: $(x^2 + 1)^2 = x^4 + 2x^2 + 1$. Then integrate each term."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\tan^2 x\\,dx =$",
+     "choices": [
+      "$2\\tan x\\sec^2 x + C$",
+      "$\\dfrac{\\tan^3 x}{3} + C$",
+      "$\\tan x - x + C$",
+      "$\\tan x + x + C$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Use $\\tan^2 x = \\sec^2 x - 1$, then integrate each term."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A particle moves on a line with acceleration $a(t) = 6t - 2$. Its velocity at $t = 1$ is $4$. What is its velocity at $t = 3$?",
+     "choices": [
+      "$16$",
+      "$24$",
+      "$21$",
+      "$25$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$v(t) = 3t^2 - 2t + C$. $v(1) = 1 + C = 4$, so $C = 3$. Then $v(3) = 27 - 6 + 3 = 24$. Taking $C = 4$ gives $25$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$f'(x) = e^x - 3x^2$ and $f(0) = 2$. What is $f(2)$?",
+     "choices": [
+      "$0.389$",
+      "$-4.611$",
+      "$-0.611$",
+      "$1.389$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f(x) = e^x - x^3 + C$. $f(0) = 1 + C = 2$, so $C = 1$. Then $f(2) = e^2 - 8 + 1 \\approx 0.389$. Remember that $e^0 = 1$, so $C$ is not $2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$f'(x) = 2^x$ and $f(0) = 1$. For what value of $x$ is $f(x) = 6$?",
+     "choices": [
+      "$2.056$",
+      "$2.585$",
+      "$2.322$",
+      "$2.159$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f(x) = \\dfrac{2^x}{\\ln 2} + 1 - \\dfrac{1}{\\ln 2}$. Solve $f(x) = 6$: $2^x = 5\\ln 2 + 1$, so $x \\approx 2.159$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Which function is **not** an antiderivative of $2\\sin x\\cos x$?",
+     "choices": [
+      "$-\\dfrac{1}{2}\\cos(2x)$",
+      "$\\sin^2 x$",
+      "$\\cos^2 x$",
+      "$-\\cos^2 x$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The derivative of $\\cos^2 x$ is $-2\\sin x\\cos x$, which has the wrong sign. The other three all have derivative $2\\sin x\\cos x$. They differ by constants."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The function $f$ is continuous for all $x$. $f'(x) = 3x^2$ for $x < 1$, $f'(x) = 2x + 1$ for $x > 1$, and $f(0) = 4$. What is $f(3)$?",
+     "choices": [
+      "$16$",
+      "$15$",
+      "$31$",
+      "$14$"
+     ],
+     "correctIndex": 1,
+     "explanation": "For $x \\le 1$, $f(x) = x^3 + 4$, so $f(1) = 5$. For $x \\ge 1$, $f(x) = x^2 + x + C$ with $2 + C = 5$, so $C = 3$. Then $f(3) = 12 + 3 = 15$. Using $C = 4$ for both parts gives $16$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Finding a function from its derivative",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "For $x > 0$, $f'(x) = 3x^2 - \\dfrac{4}{x^2}$ and $f(1) = 6$.\n\n**Part A** Find $\\displaystyle\\int \\left(3x^2 - \\dfrac{4}{x^2}\\right)dx$.\n\n**Part B** Find $f(x)$.\n\n**Part C** Another function $g$ has $g'(x) = f'(x)$ for all $x > 0$ and $g(1) = 10$. Write $g(x)$ in terms of $f(x)$. Explain.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: x³ term correct"
+      },
+      {
+       "points": 1,
+       "criterion": "A: + 4/x and the constant C"
+      },
+      {
+       "points": 1,
+       "criterion": "B: f(x) = x³ + 4/x + 1"
+      },
+      {
+       "points": 1,
+       "criterion": "C: g(x) = f(x) + 4, because functions with the same derivative on an interval differ by a constant"
+      }
+     ],
+     "solution": "**A** $\\displaystyle\\int \\left(3x^2 - 4x^{-2}\\right)dx = x^3 + 4x^{-1} + C = x^3 + \\dfrac{4}{x} + C$.\n\n**B** $f(1) = 1 + 4 + C = 6$, so $C = 1$ and $f(x) = x^3 + \\dfrac{4}{x} + 1$.\n\n**C** Functions with the same derivative on an interval differ by a constant. $g(1) - f(1) = 10 - 6 = 4$, so $g(x) = f(x) + 4$."
+    }
+   ],
    "focus": ":::key Basic integrals\n$$\\int x^n\\,dx = \\dfrac{x^{n+1}}{n + 1} + C \\;(n \\ne -1) \\qquad \\int \\dfrac{1}{x}\\,dx = \\ln|x| + C$$\n$$\\int e^x\\,dx = e^x + C \\qquad \\int a^x\\,dx = \\dfrac{a^x}{\\ln a} + C$$\n$$\\int \\cos x\\,dx = \\sin x + C \\qquad \\int \\sin x\\,dx = -\\cos x + C$$\n$$\\int \\sec^2 x\\,dx = \\tan x + C \\qquad \\int \\csc^2 x\\,dx = -\\cot x + C$$\n$$\\int \\sec x\\tan x\\,dx = \\sec x + C \\qquad \\int \\csc x\\cot x\\,dx = -\\csc x + C$$\n$$\\int \\dfrac{dx}{\\sqrt{1 - x^2}} = \\arcsin x + C \\qquad \\int \\dfrac{dx}{1 + x^2} = \\arctan x + C$$\n:::\n**Rewrite first:** split fractions, multiply out, use exponents.\n\n:::example Split the fraction\n$\\displaystyle\\int \\dfrac{3x^2 + x - 2}{x}\\,dx = \\int \\left(3x + 1 - \\dfrac{2}{x}\\right)dx = \\dfrac{3x^2}{2} + x - 2\\ln|x| + C$\n:::\n:::example Particular solution\n$f'(x) = e^x - 2x^2$ and $f(0) = 4$. Find $f(x)$.\n:::solution\n$f(x) = e^x - \\dfrac{2x^3}{3} + C$. $f(0) = 1 + C = 4$, so $C = 3$.\n:::\n:::\n:::tip\nCheck any antiderivative by differentiating it. This takes ten seconds and catches every error.\n:::\n:::warning\nThere is no product or quotient rule for integrals. $\\displaystyle\\int x\\cos x\\,dx \\ne \\dfrac{x^2}{2}\\sin x$.\n:::"
   },
   {
@@ -662,9 +1910,165 @@
      ],
      "correctIndex": 3,
      "explanation": "$u = x^2 + 3$ runs from $4$ to $19$, with a factor $\\frac{1}{2}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\cos(5x)\\,dx =$",
+     "choices": [
+      "$\\sin(5x) + C$",
+      "$5\\sin(5x) + C$",
+      "$-\\dfrac{\\sin(5x)}{5} + C$",
+      "$\\dfrac{\\sin(5x)}{5} + C$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$u = 5x$ and $dx = \\frac{du}{5}$. Check: the derivative of $\\frac{\\sin 5x}{5}$ is $\\cos 5x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\dfrac{x^2}{x^3 + 4}\\,dx =$",
+     "choices": [
+      "$\\dfrac{x^3}{3}\\ln\\left|x^3 + 4\\right| + C$",
+      "$\\ln\\left|x^3 + 4\\right| + C$",
+      "$\\dfrac{1}{3}\\ln\\left|x^3 + 4\\right| + C$",
+      "$3\\ln\\left|x^3 + 4\\right| + C$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$u = x^3 + 4$ and $du = 3x^2\\,dx$, so $x^2\\,dx = \\frac{1}{3}du$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which substitution is best for $\\displaystyle\\int x^3\\sqrt{x^4 + 9}\\,dx$?",
+     "choices": [
+      "$u = x$",
+      "$u = x^4 + 9$",
+      "$u = x^3\\sqrt{x^4 + 9}$",
+      "$u = x^3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$u$ is the inside function. Its derivative is $4x^3$, and $x^3$ is already in the integral."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_0^2 xe^{x^2}\\,dx =$",
+     "choices": [
+      "$\\dfrac{e^4 - 1}{2}$",
+      "$\\dfrac{e^4}{2}$",
+      "$e^4 - 1$",
+      "$\\dfrac{e^2 - 1}{2}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$u = x^2$, and the limits become $0$ and $4$: $\\dfrac{1}{2}\\displaystyle\\int_0^4 e^u\\,du = \\frac{1}{2}(e^4 - 1)$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f$ is shown.\n\n![Graph of f](/course-img/ap-calc/u6-ftc.svg)\n\nWhat is $\\displaystyle\\int_0^4 f(2x)\\,dx$?",
+     "choices": [
+      "$21$",
+      "$\\dfrac{23}{4}$",
+      "$\\dfrac{21}{2}$",
+      "$\\dfrac{21}{4}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$u = 2x$ gives $\\dfrac{1}{2}\\displaystyle\\int_0^8 f(u)\\,du$. From the graph this integral is $7.5 + 4 - 2 + 1 = 10.5$, and half of it is $\\frac{21}{4}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_0^3 x\\sqrt{x + 1}\\,dx =$",
+     "choices": [
+      "$\\dfrac{62}{5}$",
+      "$\\dfrac{256}{15}$",
+      "$\\dfrac{116}{15}$",
+      "$\\dfrac{14}{3}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Let $u = x + 1$, so $x = u - 1$: $\\displaystyle\\int_1^4 (u - 1)\\sqrt{u}\\,du = \\left[\\frac{2}{5}u^{5/2} - \\frac{2}{3}u^{3/2}\\right]_1^4 = \\frac{62}{5} - \\frac{14}{3} = \\frac{116}{15}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "To find $\\displaystyle\\int_0^1 2x(x^2 + 1)^3\\,dx$, a student lets $u = x^2 + 1$ and writes $\\displaystyle\\int_0^1 u^3\\,du = \\dfrac{1}{4}$. What is wrong with this work?",
+     "choices": [
+      "A factor $\\dfrac{1}{2}$ is missing, which gives $\\dfrac{1}{8}$",
+      "The limits must change to $1$ and $2$, which gives $\\dfrac{15}{4}$",
+      "A factor $2$ is missing, which gives $\\dfrac{1}{2}$",
+      "Nothing is wrong"
+     ],
+     "correctIndex": 1,
+     "explanation": "When $x = 0$, $u = 1$. When $x = 1$, $u = 2$. $\\displaystyle\\int_1^2 u^3\\,du = \\frac{16 - 1}{4} = \\frac{15}{4}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_e^{e^2}\\dfrac{dx}{x(\\ln x)^2} =$",
+     "choices": [
+      "$\\dfrac{1}{2}$",
+      "$1$",
+      "$\\ln 2$",
+      "$-\\dfrac{1}{2}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$u = \\ln x$, and the limits become $1$ and $2$: $\\displaystyle\\int_1^2 u^{-2}\\,du = \\left[-\\frac{1}{u}\\right]_1^2 = -\\frac{1}{2} + 1 = \\frac{1}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "For what value of $k > 0$ is $\\displaystyle\\int_0^k \\dfrac{x}{x^2 + 1}\\,dx = 1$?",
+     "choices": [
+      "$6.389$",
+      "$2.718$",
+      "$1.311$",
+      "$2.528$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\frac{1}{2}\\ln(k^2 + 1) = 1$, so $k^2 + 1 = e^2$ and $k = \\sqrt{e^2 - 1} \\approx 2.528$. Without the factor $\\frac{1}{2}$ you get $1.311$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Rain falls at the rate $R(t) = te^{-t^2/8}$ inches per hour, starting at $t = 0$. At what time $T$ have $3$ inches of rain fallen?",
+     "choices": [
+      "$T \\approx 11.090$ hours",
+      "$T \\approx 2.355$ hours",
+      "$T \\approx 3.330$ hours",
+      "$T \\approx 1.517$ hours"
+     ],
+     "correctIndex": 2,
+     "explanation": "$u = -\\frac{t^2}{8}$ gives $\\displaystyle\\int_0^T R(t)\\,dt = 4\\left(1 - e^{-T^2/8}\\right)$. Set this equal to $3$: $e^{-T^2/8} = \\frac{1}{4}$, so $T = \\sqrt{8\\ln 4} \\approx 3.330$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Substitution three ways",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "**Part A** Find $\\displaystyle\\int \\dfrac{x}{\\sqrt{x^2 + 9}}\\,dx$. Show the substitution.\n\n**Part B** Evaluate $\\displaystyle\\int_0^4 \\dfrac{x}{\\sqrt{x^2 + 9}}\\,dx$.\n\n**Part C** The function $f$ is continuous and $\\displaystyle\\int_0^{12} f(x)\\,dx = 18$. Find $\\displaystyle\\int_0^4 f(3x)\\,dx$. Show your work.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Uses u = x² + 9 and x dx = du/2"
+      },
+      {
+       "points": 1,
+       "criterion": "A: √(x² + 9) + C"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 2"
+      },
+      {
+       "points": 1,
+       "criterion": "C: 6, with u = 3x and new limits 0 and 12"
+      }
+     ],
+     "solution": "**A** Let $u = x^2 + 9$, so $du = 2x\\,dx$ and $x\\,dx = \\dfrac{1}{2}du$.\n$$\\dfrac{1}{2}\\int u^{-1/2}\\,du = u^{1/2} + C = \\sqrt{x^2 + 9} + C$$\n\n**B** $\\left[\\sqrt{x^2 + 9}\\right]_0^4 = 5 - 3 = 2$.\n\n**C** Let $u = 3x$, so $dx = \\dfrac{1}{3}du$. When $x = 0$, $u = 0$. When $x = 4$, $u = 12$. $\\;\\dfrac{1}{3}\\displaystyle\\int_0^{12} f(u)\\,du = \\dfrac{1}{3}(18) = 6$."
+    }
+   ],
    "focus": ":::key u-substitution\n$$\\int f(g(x))\\,g'(x)\\,dx = \\int f(u)\\,du, \\qquad u = g(x)$$\n:::\n**Class steps**\n1. Let $u =$ the inside function.\n2. Differentiate: $du = g'(x)\\,dx$. Solve for $dx$ or for the piece you need.\n3. Rewrite **everything** in $u$.\n4. Integrate.\n5. Substitute back.\n\n:::example Adjust a constant\n$\\displaystyle\\int \\dfrac{x}{\\sqrt{1 - 4x^2}}\\,dx$\n:::solution\n$u = 1 - 4x^2$, $du = -8x\\,dx$, so $x\\,dx = -\\dfrac{du}{8}$.\n$$-\\dfrac{1}{8}\\int u^{-1/2}\\,du = -\\dfrac{1}{4}\\sqrt{u} + C = -\\dfrac{1}{4}\\sqrt{1 - 4x^2} + C$$\n:::\n:::\n:::example Definite: change the limits\n$\\displaystyle\\int_0^1 x\\sqrt{1 - x^2}\\,dx$\n:::solution\n$u = 1 - x^2$, $x\\,dx = -\\frac{1}{2}du$. When $x = 0$, $u = 1$. When $x = 1$, $u = 0$.\n$$-\\dfrac{1}{2}\\int_1^0 \\sqrt{u}\\,du = \\dfrac{1}{2}\\int_0^1 u^{1/2}\\,du = \\dfrac{1}{3}$$\n:::\n:::\n:::example Solve for $x$ too\n$\\displaystyle\\int x^2\\sqrt{x + 2}\\,dx$: let $u = x + 2$, so $x = u - 2$. Then $\\displaystyle\\int (u - 2)^2\\sqrt{u}\\,du$, which you can multiply out.\n:::\n:::key Useful results\n$$\\int \\tan x\\,dx = -\\ln|\\cos x| + C \\qquad \\int \\dfrac{g'(x)}{g(x)}\\,dx = \\ln|g(x)| + C$$\n$$\\int \\dfrac{du}{a^2 + u^2} = \\dfrac{1}{a}\\arctan\\dfrac{u}{a} + C \\qquad \\int \\dfrac{du}{\\sqrt{a^2 - u^2}} = \\arcsin\\dfrac{u}{a} + C$$\n:::\n:::warning\nIf you change to $u$, change the limits too. Never put $x$-limits on a $u$-integral.\n:::"
   },
   {
@@ -736,9 +2140,165 @@
      ],
      "correctIndex": 0,
      "explanation": "Split: $\\frac{1}{2}\\ln(x^2 + 4) + \\arctan\\frac{x}{2}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\dfrac{x + 5}{x + 2}\\,dx =$",
+     "choices": [
+      "$x + 3\\ln|x + 2| + C$",
+      "$x + 5\\ln|x + 2| + C$",
+      "$x + 7\\ln|x + 2| + C$",
+      "$\\dfrac{5x}{2} + C$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{x + 5}{x + 2} = \\dfrac{(x + 2) + 3}{x + 2} = 1 + \\dfrac{3}{x + 2}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which shows $x^2 - 8x + 20$ after completing the square?",
+     "choices": [
+      "$(x - 4)^2 + 20$",
+      "$(x + 4)^2 + 4$",
+      "$(x - 8)^2 + 4$",
+      "$(x - 4)^2 + 4$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Half of $-8$ is $-4$, and $(x - 4)^2 = x^2 - 8x + 16$. Then $20 - 16 = 4$ is left."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\dfrac{dx}{x^2 + 6x + 13} =$",
+     "choices": [
+      "$\\dfrac{1}{4}\\arctan\\dfrac{x + 3}{4} + C$",
+      "$\\arctan\\dfrac{x + 3}{2} + C$",
+      "$\\dfrac{1}{2}\\arctan\\dfrac{x + 3}{2} + C$",
+      "$\\ln\\left|x^2 + 6x + 13\\right| + C$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$x^2 + 6x + 13 = (x + 3)^2 + 4$, so $a = 2$, not $4$. The rule gives $\\frac{1}{a}\\arctan\\frac{u}{a}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_0^1 \\dfrac{x^2 + 2}{x + 1}\\,dx =$",
+     "choices": [
+      "$\\ln 2 - \\dfrac{1}{2}$",
+      "$3\\ln 2 - \\dfrac{1}{2}$",
+      "$2\\ln 2 + \\dfrac{1}{2}$",
+      "$3\\ln 2 + \\dfrac{1}{2}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Long division gives $x - 1 + \\dfrac{3}{x + 1}$. $\\left[\\frac{x^2}{2} - x + 3\\ln|x + 1|\\right]_0^1 = -\\frac{1}{2} + 3\\ln 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\dfrac{dx}{\\sqrt{5 + 4x - x^2}} =$",
+     "choices": [
+      "$\\arcsin\\dfrac{x - 2}{3} + C$",
+      "$\\dfrac{1}{3}\\arctan\\dfrac{x - 2}{3} + C$",
+      "$\\arcsin\\dfrac{x - 2}{9} + C$",
+      "$\\arcsin\\dfrac{x + 2}{3} + C$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$5 + 4x - x^2 = 9 - (x^2 - 4x + 4) = 9 - (x - 2)^2$, so $a = 3$ and $u = x - 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes $\\displaystyle\\int \\dfrac{x^3}{x^2 + 1}\\,dx = \\int \\left(\\dfrac{x^3}{x^2} + \\dfrac{x^3}{1}\\right)dx$. What is wrong with this work?",
+     "choices": [
+      "The two fractions should be multiplied, not added",
+      "$\\dfrac{x^3}{x^2}$ should be simplified first",
+      "Nothing is wrong",
+      "A sum in the **denominator** cannot be split this way. Use long division instead"
+     ],
+     "correctIndex": 3,
+     "explanation": "Only a sum in the numerator can be split. Division gives $\\dfrac{x^3}{x^2 + 1} = x - \\dfrac{x}{x^2 + 1}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\dfrac{2x + 9}{x^2 + 6x + 10}\\,dx =$",
+     "choices": [
+      "$\\ln(x^2 + 6x + 10) + C$",
+      "$\\ln(x^2 + 6x + 10) + 9\\arctan(x + 3) + C$",
+      "$\\ln(x^2 + 6x + 10) + 3\\arctan(x + 3) + C$",
+      "$9\\arctan(x + 3) + C$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Write $2x + 9 = (2x + 6) + 3$. The first part is the derivative of the bottom. The second part is $\\dfrac{3}{(x + 3)^2 + 1}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_3^6 \\dfrac{dx}{x^2 - 6x + 18} =$",
+     "choices": [
+      "$\\dfrac{\\pi}{6}$",
+      "$\\dfrac{\\pi}{12}$",
+      "$\\dfrac{\\pi}{4}$",
+      "$\\dfrac{\\pi}{36}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$x^2 - 6x + 18 = (x - 3)^2 + 9$. $\\left[\\frac{1}{3}\\arctan\\frac{x - 3}{3}\\right]_3^6 = \\frac{1}{3}(\\arctan 1 - \\arctan 0) = \\frac{\\pi}{12}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$\\displaystyle\\int_0^3 \\dfrac{x^3 + 1}{x + 2}\\,dx \\approx$",
+     "choices": [
+      "$5.586$",
+      "$18.414$",
+      "$12.000$",
+      "$0.734$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Long division gives $x^2 - 2x + 4 - \\dfrac{7}{x + 2}$. The integral is $12 - 7\\ln 5 + 7\\ln 2 \\approx 5.586$. You can check it with the calculator's integral key."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For what value of $k > 0$ is $\\displaystyle\\int_0^k \\dfrac{6}{x^2 + 2x + 5}\\,dx = 1$?",
+     "choices": [
+      "$2.047$",
+      "$0.459$",
+      "$0.693$",
+      "$1.047$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$x^2 + 2x + 5 = (x + 1)^2 + 4$, so the integral is $3\\arctan\\frac{k + 1}{2} - 3\\arctan\\frac{1}{2}$. Set it equal to $1$ and solve on the calculator: $k \\approx 1.047$. The lower limit does not give $0$ here."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Rewrite, then integrate",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = \\dfrac{x^2 - 4x + 9}{x^2 - 4x + 8}$.\n\n**Part A** Show that $f(x) = 1 + \\dfrac{1}{(x - 2)^2 + 4}$.\n\n**Part B** Find $\\displaystyle\\int f(x)\\,dx$.\n\n**Part C** Evaluate $\\displaystyle\\int_2^4 f(x)\\,dx$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Divides to get 1 + 1/(x² - 4x + 8)"
+      },
+      {
+       "points": 1,
+       "criterion": "A: Completes the square: x² - 4x + 8 = (x - 2)² + 4"
+      },
+      {
+       "points": 1,
+       "criterion": "B: x + (1/2) arctan((x - 2)/2) + C"
+      },
+      {
+       "points": 1,
+       "criterion": "C: 2 + π/8"
+      }
+     ],
+     "solution": "**A** The top is $(x^2 - 4x + 8) + 1$, so $f(x) = 1 + \\dfrac{1}{x^2 - 4x + 8}$. Also $x^2 - 4x + 8 = (x^2 - 4x + 4) + 4 = (x - 2)^2 + 4$.\n\n**B** With $u = x - 2$ and $a = 2$: $\\displaystyle\\int f(x)\\,dx = x + \\dfrac{1}{2}\\arctan\\dfrac{x - 2}{2} + C$.\n\n**C** $\\left(4 + \\dfrac{1}{2}\\arctan 1\\right) - \\left(2 + \\dfrac{1}{2}\\arctan 0\\right) = 2 + \\dfrac{\\pi}{8}$."
+    }
+   ],
    "focus": ":::key When to use which\n- Degree of top **≥** degree of bottom: **long division**\n- Quadratic bottom that does not factor: **complete the square**, then arctan or arcsin\n:::\n:::example Long division\n$\\displaystyle\\int \\dfrac{4x^2}{x - 2}\\,dx$\n:::solution\n$\\dfrac{4x^2}{x - 2} = 4x + 8 + \\dfrac{16}{x - 2}$, so the integral is $2x^2 + 8x + 16\\ln|x - 2| + C$.\n:::\n:::\n:::example Completing the square: arctan\n$\\displaystyle\\int \\dfrac{16}{x^2 - 6x + 25}\\,dx$\n:::solution\n$x^2 - 6x + 25 = (x - 3)^2 + 16$. With $u = x - 3$, $a = 4$: $\\;16 \\cdot \\dfrac{1}{4}\\arctan\\dfrac{x - 3}{4} + C = 4\\arctan\\dfrac{x - 3}{4} + C$.\n:::\n:::\n:::example Completing the square: arcsin\n$\\displaystyle\\int \\dfrac{dx}{\\sqrt{6x - x^2}}$\n:::solution\n$6x - x^2 = 9 - (x - 3)^2$, so the integral is $\\arcsin\\dfrac{x - 3}{3} + C$.\n:::\n:::\n:::tip\narctan has a **plus** and no root: $a^2 + u^2$. arcsin has a **root** and a minus: $\\sqrt{a^2 - u^2}$.\n:::"
   },
   {
@@ -810,9 +2370,165 @@
      ],
      "correctIndex": 1,
      "explanation": "$[xf'(x)]_0^3 - [f(x)]_0^3 = 21 - 3$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which choice works best for $\\displaystyle\\int x\\sin(4x)\\,dx$?",
+     "choices": [
+      "$u = \\sin(4x)$ and $dv = x\\,dx$",
+      "$u = x$ and $dv = \\sin(4x)\\,dx$",
+      "$u = 4x$ and $dv = \\sin x\\,dx$",
+      "$u = x\\sin(4x)$ and $dv = dx$"
+     ],
+     "correctIndex": 1,
+     "explanation": "With $u = x$ we get $du = dx$, so the new integral has no $x$ in front. With $dv = x\\,dx$ the power of $x$ goes up and the integral gets harder."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int x\\sec^2 x\\,dx =$",
+     "choices": [
+      "$x\\tan x + \\ln|\\cos x| + C$",
+      "$\\dfrac{x^2}{2}\\tan x + C$",
+      "$x\\tan x - \\sec^2 x + C$",
+      "$x\\tan x - \\ln|\\cos x| + C$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$u = x$, $v = \\tan x$: $x\\tan x - \\displaystyle\\int \\tan x\\,dx$, and $\\displaystyle\\int \\tan x\\,dx = -\\ln|\\cos x|$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\arctan x\\,dx =$",
+     "choices": [
+      "$x\\arctan x + \\dfrac{1}{2}\\ln(1 + x^2) + C$",
+      "$\\dfrac{1}{1 + x^2} + C$",
+      "$x\\arctan x - \\ln(1 + x^2) + C$",
+      "$x\\arctan x - \\dfrac{1}{2}\\ln(1 + x^2) + C$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$u = \\arctan x$, $dv = dx$: $x\\arctan x - \\displaystyle\\int \\frac{x}{1 + x^2}\\,dx$. The last integral is $\\frac{1}{2}\\ln(1 + x^2)$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int e^x\\cos x\\,dx =$",
+     "choices": [
+      "$\\dfrac{e^x(\\sin x - \\cos x)}{2} + C$",
+      "$e^x(\\sin x + \\cos x) + C$",
+      "$\\dfrac{e^x(\\sin x + \\cos x)}{2} + C$",
+      "$e^x\\sin x + C$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Two rounds of parts give $I = e^x\\sin x + e^x\\cos x - I$. So $2I = e^x(\\sin x + \\cos x)$. Do not forget to divide by $2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_0^{\\pi} x\\sin x\\,dx =$",
+     "choices": [
+      "$2$",
+      "$\\pi$",
+      "$\\pi - 2$",
+      "$-\\pi$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\left[-x\\cos x + \\sin x\\right]_0^{\\pi} = -\\pi(-1) + 0 - 0 = \\pi$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int (x + 1)e^x\\,dx =$",
+     "choices": [
+      "$xe^x + C$",
+      "$(x + 1)e^x + C$",
+      "$(x + 2)e^x + C$",
+      "$\\left(\\dfrac{x^2}{2} + x\\right)e^x + C$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$u = x + 1$, $dv = e^x\\,dx$: $(x + 1)e^x - \\displaystyle\\int e^x\\,dx = (x + 1)e^x - e^x = xe^x$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes $\\displaystyle\\int x^2e^x\\,dx = x^2e^x - \\int xe^x\\,dx$. What is wrong with this work?",
+     "choices": [
+      "$v$ should be $xe^x$",
+      "The minus sign should be a plus sign",
+      "Integration by parts cannot be used when $x$ is squared",
+      "$du$ is $2x\\,dx$, so the last integral should be $\\displaystyle\\int 2xe^x\\,dx$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$u = x^2$ gives $du = 2x\\,dx$. The factor $2$ was lost. After this, use parts one more time."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The region $R$ is under the graph of $y = xe^{-x/2}$ from $x = 0$ to $x = 4$, as shown.\n\n![Graph of y](/course-img/ap-calc/u6-xexp.svg)\n\nWhat is the area of $R$?",
+     "choices": [
+      "$5.624$",
+      "$4.000$",
+      "$2.376$",
+      "$1.083$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\displaystyle\\int_0^4 xe^{-x/2}\\,dx = \\left[-2xe^{-x/2} - 4e^{-x/2}\\right]_0^4 = 4 - 12e^{-2} \\approx 2.376$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For what value of $k > 1$ is $\\displaystyle\\int_1^k \\ln x\\,dx = 2$?",
+     "choices": [
+      "$2.346$",
+      "$3.591$",
+      "$4.319$",
+      "$7.389$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\left[x\\ln x - x\\right]_1^k = k\\ln k - k + 1$. Solve $k\\ln k - k + 1 = 2$ on the calculator: $k \\approx 3.591$. If you forget the lower limit you get $4.319$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int x^3e^{x^2}\\,dx =$",
+     "choices": [
+      "$\\dfrac{1}{2}e^{x^2}(x^2 - 1) + C$",
+      "$\\dfrac{1}{2}x^2e^{x^2} + C$",
+      "$\\dfrac{1}{2}e^{x^2}(x^2 + 1) + C$",
+      "$\\dfrac{x^4}{4}e^{x^2} + C$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Let $w = x^2$: $\\dfrac{1}{2}\\displaystyle\\int we^w\\,dw$. By parts this is $\\frac{1}{2}(we^w - e^w)$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Parts with a logarithm and with an unknown function",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "**Part A** Use integration by parts to find $\\displaystyle\\int x\\ln x\\,dx$. Show $u$, $dv$, $du$ and $v$.\n\n**Part B** Evaluate $\\displaystyle\\int_1^2 x\\ln x\\,dx$.\n\n**Part C** The function $g$ has a continuous derivative, with $g(1) = 5$, $g(2) = 6$ and $\\displaystyle\\int_1^2 g(x)\\,dx = 3$. Find $\\displaystyle\\int_1^2 x\\,g'(x)\\,dx$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Correct u, dv, du and v, with the by-parts form"
+      },
+      {
+       "points": 1,
+       "criterion": "A: (x²/2) ln x - x²/4 + C"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 2 ln 2 - 3/4"
+      },
+      {
+       "points": 1,
+       "criterion": "C: [x g(x)] from 1 to 2, minus 3, equals 4"
+      }
+     ],
+     "solution": "**A** $u = \\ln x$, $dv = x\\,dx$, $du = \\dfrac{1}{x}\\,dx$, $v = \\dfrac{x^2}{2}$.\n$$\\int x\\ln x\\,dx = \\dfrac{x^2}{2}\\ln x - \\int \\dfrac{x}{2}\\,dx = \\dfrac{x^2}{2}\\ln x - \\dfrac{x^2}{4} + C$$\n\n**B** $(2\\ln 2 - 1) - \\left(0 - \\dfrac{1}{4}\\right) = 2\\ln 2 - \\dfrac{3}{4}$.\n\n**C** $\\left[x\\,g(x)\\right]_1^2 - \\displaystyle\\int_1^2 g(x)\\,dx = (2 \\cdot 6 - 1 \\cdot 5) - 3 = 4$."
+    }
+   ],
    "focus": "**BC only**\n:::key Integration by parts (from the product rule)\n$$\\int u\\,dv = uv - \\int v\\,du$$\n:::\n**Choosing $u$: ILATE.** Take as $u$ the type that comes **first**:\n\n**I**nverse trig → **L**ogarithm → **A**lgebraic → **T**rigonometric → **E**xponential\n\n:::example One step\n$\\displaystyle\\int x\\cos(2x)\\,dx$\n:::solution\n$u = x$, $dv = \\cos(2x)\\,dx$; $du = dx$, $v = \\dfrac{\\sin 2x}{2}$.\n$$= \\dfrac{x\\sin 2x}{2} - \\int \\dfrac{\\sin 2x}{2}\\,dx = \\dfrac{x\\sin 2x}{2} + \\dfrac{\\cos 2x}{4} + C$$\n:::\n:::\n:::example Tabular method for (polynomial)(trig or exponential)\n$\\displaystyle\\int x^2\\sin x\\,dx$\n\n| Sign | Differentiate | Integrate |\n|---|---|---|\n| $+$ | $x^2$ | $\\sin x$ |\n| $-$ | $2x$ | $-\\cos x$ |\n| $+$ | $2$ | $-\\sin x$ |\n| | $0$ | $\\cos x$ |\n\nMultiply along the diagonals: $-x^2\\cos x + 2x\\sin x + 2\\cos x + C$.\n:::\n:::example $\\ln x$ alone\n$\\displaystyle\\int \\ln x\\,dx$ with $u = \\ln x$, $dv = dx$: $\\;x\\ln x - \\displaystyle\\int 1\\,dx = x\\ln x - x + C$.\n:::\n:::example The integral comes back\n$I = \\displaystyle\\int e^{-x}\\sin 2x\\,dx$. Two rounds of parts give\n$$I = -e^{-x}\\sin 2x - 2e^{-x}\\cos 2x - 4I \\;\\Rightarrow\\; I = -\\dfrac{e^{-x}(\\sin 2x + 2\\cos 2x)}{5} + C$$\n:::\n:::warning\n$\\displaystyle\\int e^{-x}\\,dx = -e^{-x}$. Dropping this minus sign is the most common error in by-parts work. Write $u, du, v, dv$ in full.\n:::"
   },
   {
@@ -884,9 +2600,165 @@
      ],
      "correctIndex": 2,
      "explanation": "$x = 0$: $-7 = -4A$. $x = 4$: $25 = 20B$. $x = -1$: $-5 = 5C$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which form is correct for the partial fractions of $\\dfrac{5}{x(x - 3)}$?",
+     "choices": [
+      "$\\dfrac{A}{x^2} + \\dfrac{B}{3x}$",
+      "$\\dfrac{A}{x} + \\dfrac{B}{-3}$",
+      "$\\dfrac{A}{x} + \\dfrac{B}{x - 3}$",
+      "$\\dfrac{A}{x}\\cdot\\dfrac{B}{x - 3}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each linear factor of the bottom gets its own fraction with a constant on top, and the fractions are added."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\dfrac{5x - 1}{(x - 2)(x + 1)}\\,dx =$",
+     "choices": [
+      "$5\\ln\\left|(x - 2)(x + 1)\\right| + C$",
+      "$3\\ln|x - 2| + 2\\ln|x + 1| + C$",
+      "$3\\ln|x - 2| - 2\\ln|x + 1| + C$",
+      "$2\\ln|x - 2| + 3\\ln|x + 1| + C$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Put $x = 2$: $A = \\frac{9}{3} = 3$. Put $x = -1$: $B = \\frac{-6}{-3} = 2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_0^1 \\dfrac{dx}{(x + 1)(x + 2)} =$",
+     "choices": [
+      "$\\ln\\dfrac{4}{3}$",
+      "$\\ln 3$",
+      "$\\ln\\dfrac{2}{3}$",
+      "$\\ln\\dfrac{3}{4}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{1}{x + 1} - \\dfrac{1}{x + 2}$ gives $\\left[\\ln\\frac{x + 1}{x + 2}\\right]_0^1 = \\ln\\frac{2}{3} - \\ln\\frac{1}{2} = \\ln\\frac{4}{3}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\dfrac{x^2}{x^2 - 1}\\,dx =$",
+     "choices": [
+      "$\\dfrac{1}{2}\\ln\\left|\\dfrac{x - 1}{x + 1}\\right| + C$",
+      "$x + \\ln\\left|\\dfrac{x - 1}{x + 1}\\right| + C$",
+      "$x - \\arctan x + C$",
+      "$x + \\dfrac{1}{2}\\ln\\left|\\dfrac{x - 1}{x + 1}\\right| + C$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The degrees are equal, so divide first: $1 + \\dfrac{1}{x^2 - 1}$. Then $\\dfrac{1}{(x - 1)(x + 1)} = \\dfrac{1/2}{x - 1} - \\dfrac{1/2}{x + 1}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac{6}{(x - 1)(x + 5)} = \\dfrac{A}{x - 1} + \\dfrac{B}{x + 5}$. What is $A$?",
+     "choices": [
+      "$6$",
+      "$-1$",
+      "$1$",
+      "$\\dfrac{3}{2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Cover $(x - 1)$ and put $x = 1$ in the rest: $A = \\dfrac{6}{1 + 5} = 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes $\\displaystyle\\int \\dfrac{1}{x^2 - 9}\\,dx = \\ln\\left|x^2 - 9\\right| + C$. What is wrong with this work?",
+     "choices": [
+      "The answer only needs a factor $\\dfrac{1}{2}$",
+      "The derivative of $\\ln|x^2 - 9|$ is $\\dfrac{2x}{x^2 - 9}$, so partial fractions are needed",
+      "Long division must be done first",
+      "The answer should be $\\dfrac{1}{3}\\arctan\\dfrac{x}{3} + C$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The rule $\\displaystyle\\int \\frac{g'(x)}{g(x)}\\,dx = \\ln|g(x)|$ needs $2x$ on top. Here factor: $(x - 3)(x + 3)$. The answer is $\\dfrac{1}{6}\\ln\\left|\\dfrac{x - 3}{x + 3}\\right| + C$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For what value of $k$ with $0 < k < 1$ is $\\displaystyle\\int_0^k \\dfrac{2}{1 - x^2}\\,dx = \\ln 3$?",
+     "choices": [
+      "$\\dfrac{1}{2}$",
+      "$\\dfrac{1}{3}$",
+      "$\\dfrac{3}{4}$",
+      "$\\dfrac{2}{3}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{2}{1 - x^2} = \\dfrac{1}{1 + x} + \\dfrac{1}{1 - x}$, so the integral is $\\ln\\dfrac{1 + k}{1 - k}$. $\\dfrac{1 + k}{1 - k} = 3$ gives $k = \\dfrac{1}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $0 < P < 10$, $\\displaystyle\\int \\dfrac{10}{P(10 - P)}\\,dP =$",
+     "choices": [
+      "$\\ln\\left(P(10 - P)\\right) + C$",
+      "$\\ln\\dfrac{10 - P}{P} + C$",
+      "$10\\ln\\dfrac{P}{10 - P} + C$",
+      "$\\ln\\dfrac{P}{10 - P} + C$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{10}{P(10 - P)} = \\dfrac{1}{P} + \\dfrac{1}{10 - P}$. The second term integrates to $-\\ln(10 - P)$, with a minus sign."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$\\displaystyle\\int_4^6 \\dfrac{2x + 5}{(x - 3)(x + 1)}\\,dx \\approx$",
+     "choices": [
+      "$2.959$",
+      "$3.021$",
+      "$2.769$",
+      "$3.274$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$A = \\frac{11}{4}$ and $B = -\\frac{3}{4}$. $\\frac{11}{4}\\ln 3 - \\frac{3}{4}\\ln\\frac{7}{5} \\approx 2.769$. The calculator's integral key gives the same number. A sign error in $B$ gives $3.274$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For what value of $k > 2$ is $\\displaystyle\\int_2^k \\dfrac{3}{x(x + 3)}\\,dx = 0.5$?",
+     "choices": [
+      "$4.624$",
+      "$5.810$",
+      "$3.500$",
+      "$2.688$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{3}{x(x + 3)} = \\dfrac{1}{x} - \\dfrac{1}{x + 3}$, so the integral is $\\ln\\dfrac{k}{k + 3} - \\ln\\dfrac{2}{5}$. Set it equal to $0.5$: $\\dfrac{k}{k + 3} = 0.4e^{0.5} \\approx 0.6595$, so $k \\approx 5.810$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Partial fractions from start to finish",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = \\dfrac{x + 7}{x^2 + 2x - 3}$.\n\n**Part A** Write $f(x)$ as a sum of partial fractions.\n\n**Part B** Find $\\displaystyle\\int f(x)\\,dx$.\n\n**Part C** Show that $\\displaystyle\\int_2^5 f(x)\\,dx = \\ln 10$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Factors the bottom as (x - 1)(x + 3) and finds the numerator 2 over (x - 1)"
+      },
+      {
+       "points": 1,
+       "criterion": "A: Finds the numerator -1 over (x + 3)"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 2 ln|x - 1| - ln|x + 3| + C"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Substitutes both limits and combines the logarithms to get ln 10"
+      }
+     ],
+     "solution": "**A** $\\dfrac{x + 7}{(x - 1)(x + 3)} = \\dfrac{A}{x - 1} + \\dfrac{B}{x + 3}$. $\\;x = 1$: $A = \\dfrac{8}{4} = 2$. $\\;x = -3$: $B = \\dfrac{4}{-4} = -1$. So $f(x) = \\dfrac{2}{x - 1} - \\dfrac{1}{x + 3}$.\n\n**B** $2\\ln|x - 1| - \\ln|x + 3| + C$\n\n**C** $(2\\ln 4 - \\ln 8) - (2\\ln 1 - \\ln 5) = \\ln 16 - \\ln 8 + \\ln 5 = \\ln 2 + \\ln 5 = \\ln 10$."
+    }
+   ],
    "focus": "**BC only**\n:::key For non-repeating linear factors\n$$\\dfrac{px + q}{(x - a)(x - b)} = \\dfrac{A}{x - a} + \\dfrac{B}{x - b}$$\n:::\n**Steps**\n1. Check that the top has **smaller** degree. If not, divide first.\n2. Factor the bottom.\n3. Multiply both sides by the bottom.\n4. Substitute the zeros of the factors to find $A$ and $B$.\n5. Integrate. Each term gives a logarithm.\n\n:::example Two factors\n$\\displaystyle\\int \\dfrac{x + 2}{x^2 + 5x}\\,dx$\n:::solution\n$\\dfrac{x + 2}{x(x + 5)} = \\dfrac{A}{x} + \\dfrac{B}{x + 5}$, so $x + 2 = A(x + 5) + Bx$.\n\n$x = 0$: $A = \\dfrac{2}{5}$. $\\;x = -5$: $B = \\dfrac{3}{5}$.\n\nAnswer: $\\dfrac{2}{5}\\ln|x| + \\dfrac{3}{5}\\ln|x + 5| + C$.\n:::\n:::\n:::example The logistic pattern\n$\\displaystyle\\int \\dfrac{dP}{P(50 - P)} = \\dfrac{1}{50}\\ln\\left|\\dfrac{P}{50 - P}\\right| + C$. Note the minus sign from $50 - P$.\n:::\n:::tip Cover-up\nTo get $A$ for $(x - a)$, cover that factor and put $x = a$ in what is left.\n:::\n:::warning\n$\\displaystyle\\int \\dfrac{1}{4 - x}\\,dx = -\\ln|4 - x| + C$. The coefficient of $x$ is $-1$.\n:::"
   },
   {
@@ -958,9 +2830,165 @@
      ],
      "correctIndex": 3,
      "explanation": "There is an infinite discontinuity at $x = 1$. Ignoring it gives $-\\frac{3}{2}$, which is impossible for a positive integrand."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which integral is improper?",
+     "choices": [
+      "$\\displaystyle\\int_2^3 \\dfrac{dx}{x - 1}$",
+      "$\\displaystyle\\int_0^1 \\sqrt{x}\\,dx$",
+      "$\\displaystyle\\int_0^2 \\dfrac{dx}{x + 1}$",
+      "$\\displaystyle\\int_0^2 \\dfrac{dx}{x - 1}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\frac{1}{x - 1}$ is not defined at $x = 1$, which is inside $[0, 2]$. The others are continuous on their intervals."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which integral converges?",
+     "choices": [
+      "$\\displaystyle\\int_1^\\infty \\dfrac{dx}{x}$",
+      "$\\displaystyle\\int_1^\\infty \\dfrac{dx}{x^{2/3}}$",
+      "$\\displaystyle\\int_1^\\infty \\dfrac{dx}{x^{3/2}}$",
+      "$\\displaystyle\\int_1^\\infty \\dfrac{dx}{\\sqrt{x}}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "On $[1, \\infty)$ we need $p > 1$. Only $p = \\frac{3}{2}$ is greater than $1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The region $R$ is under the graph of $y = \\dfrac{4}{(x + 1)^2}$ for all $x \\ge 0$. Part of it is shown.\n\n![Graph of y](/course-img/ap-calc/u6-tail.svg)\n\nWhat is the area of $R$?",
+     "choices": [
+      "$2$",
+      "$4$",
+      "$\\dfrac{4}{3}$",
+      "The area is infinite"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\displaystyle\\lim_{b \\to \\infty}\\left[-\\frac{4}{x + 1}\\right]_0^b = 0 + 4 = 4$. A region can go on forever and still have a finite area."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_0^\\infty xe^{-x^2}\\,dx =$",
+     "choices": [
+      "$\\dfrac{1}{2}$",
+      "$1$",
+      "$0$",
+      "It diverges"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\displaystyle\\lim_{b \\to \\infty}\\left[-\\frac{1}{2}e^{-x^2}\\right]_0^b = 0 + \\frac{1}{2} = \\frac{1}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which is the correct way to write $\\displaystyle\\int_0^4 \\dfrac{dx}{\\sqrt{4 - x}}$ as a limit?",
+     "choices": [
+      "$\\displaystyle\\lim_{b \\to \\infty}\\int_0^b \\dfrac{dx}{\\sqrt{4 - x}}$",
+      "$\\displaystyle\\lim_{b \\to 0^+}\\int_b^4 \\dfrac{dx}{\\sqrt{4 - x}}$",
+      "$\\displaystyle\\lim_{b \\to 4^+}\\int_0^b \\dfrac{dx}{\\sqrt{4 - x}}$",
+      "$\\displaystyle\\lim_{b \\to 4^-}\\int_0^b \\dfrac{dx}{\\sqrt{4 - x}}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The problem point is $x = 4$, where the bottom is $0$. We come to it from inside the interval, so from the left."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_1^\\infty \\dfrac{dx}{x(x + 1)} =$",
+     "choices": [
+      "$1$",
+      "$0$",
+      "$\\ln 2$",
+      "It diverges"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\displaystyle\\lim_{b \\to \\infty}\\left[\\ln\\frac{x}{x + 1}\\right]_1^b = \\ln 1 - \\ln\\frac{1}{2} = \\ln 2$. Combine the two logarithms before you take the limit."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For which values of $p$ does $\\displaystyle\\int_0^1 \\dfrac{dx}{x^p}$ converge?",
+     "choices": [
+      "$p > 1$ only",
+      "$p < 1$ only",
+      "All values of $p$",
+      "$p \\le 1$ only"
+     ],
+     "correctIndex": 1,
+     "explanation": "Near $x = 0$ the rule is the opposite of the rule on $[1, \\infty)$. For $p \\ne 1$, $\\left[\\dfrac{x^{1 - p}}{1 - p}\\right]_t^1$ has a finite limit as $t \\to 0^+$ only when $1 - p > 0$. For $p = 1$ we get $-\\ln t \\to \\infty$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Medicine leaves the body at the rate $r(t) = 8e^{-0.4t}$ mg per hour for $t \\ge 0$. The total amount that will ever leave is $\\displaystyle\\int_0^\\infty r(t)\\,dt$. After how many hours has $90\\%$ of this total left the body?",
+     "choices": [
+      "$5.756$ hours",
+      "$7.489$ hours",
+      "$2.303$ hours",
+      "$0.263$ hours"
+     ],
+     "correctIndex": 0,
+     "explanation": "The total is $\\frac{8}{0.4} = 20$ mg. By time $T$, $20\\left(1 - e^{-0.4T}\\right)$ mg has left. $1 - e^{-0.4T} = 0.9$ gives $T = \\dfrac{\\ln 10}{0.4} \\approx 5.756$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For what value of $k > 0$ is $\\displaystyle\\int_k^\\infty \\dfrac{dx}{1 + x^2} = 0.25$?",
+     "choices": [
+      "$0.255$",
+      "$4.000$",
+      "$1.321$",
+      "$3.916$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The integral is $\\frac{\\pi}{2} - \\arctan k$. So $\\arctan k = \\frac{\\pi}{2} - 0.25 \\approx 1.321$ and $k = \\tan(1.321) \\approx 3.916$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_{-1}^{8} x^{-1/3}\\,dx$",
+     "choices": [
+      "converges to $\\dfrac{15}{2}$",
+      "converges to $6$",
+      "converges to $\\dfrac{9}{2}$",
+      "diverges, because $x^{-1/3}$ is not defined at $x = 0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Split at $0$. An antiderivative is $\\frac{3}{2}x^{2/3}$. $\\displaystyle\\int_{-1}^0 = 0 - \\frac{3}{2} = -\\frac{3}{2}$ and $\\displaystyle\\int_0^8 = \\frac{3}{2}(4) = 6$. Both parts converge, so the total is $\\frac{9}{2}$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Does the integral converge?",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "**Part A** Evaluate $\\displaystyle\\int_3^\\infty \\dfrac{18}{x^3}\\,dx$. Use correct limit notation.\n\n**Part B** Show that $\\displaystyle\\int_3^\\infty \\dfrac{dx}{x - 2}$ diverges.\n\n**Part C** A student says, \"Both functions go to $0$ as $x \\to \\infty$, so both integrals converge.\" Explain why the student is wrong.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Writes the limit as b → ∞ with the antiderivative -9/x²"
+      },
+      {
+       "points": 1,
+       "criterion": "A: 1"
+      },
+      {
+       "points": 1,
+       "criterion": "B: The limit of ln(b - 2) is infinite, so the integral diverges"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Explains that a function going to 0 is not enough, and uses Part B as an example"
+      }
+     ],
+     "solution": "**A** $\\displaystyle\\lim_{b \\to \\infty}\\int_3^b 18x^{-3}\\,dx = \\lim_{b \\to \\infty}\\left[-\\dfrac{9}{x^2}\\right]_3^b = \\lim_{b \\to \\infty}\\left(-\\dfrac{9}{b^2} + 1\\right) = 1$.\n\n**B** $\\displaystyle\\lim_{b \\to \\infty}\\left[\\ln|x - 2|\\right]_3^b = \\lim_{b \\to \\infty}\\left(\\ln(b - 2) - \\ln 1\\right) = \\infty$. The limit is not a number, so the integral diverges.\n\n**C** Going to $0$ is not enough. In Part B the function goes to $0$, but the integral diverges. The function must go to $0$ **fast enough**, as $\\dfrac{18}{x^3}$ does."
+    }
+   ],
    "focus": "**BC only**\n:::key Replace the problem point with a limit\n$$\\int_a^\\infty f(x)\\,dx = \\lim_{b \\to \\infty}\\int_a^b f(x)\\,dx$$\nIf $f$ has an infinite discontinuity at $a$: $\\displaystyle\\int_a^b f(x)\\,dx = \\lim_{t \\to a^+}\\int_t^b f(x)\\,dx$.\n\nLimit is a number: **converges**. Otherwise: **diverges**.\n:::\n:::key p-integrals\n$$\\int_1^\\infty \\dfrac{dx}{x^p} \\text{ converges if } p > 1 \\text{ (to } \\tfrac{1}{p - 1}\\text{)} \\text{ and diverges if } p \\le 1$$\n:::\n:::example Infinite interval\n$\\displaystyle\\int_1^\\infty xe^{-x}\\,dx$\n:::solution\nBy parts, $\\displaystyle\\int xe^{-x}\\,dx = -xe^{-x} - e^{-x} + C$.\n$$\\lim_{b \\to \\infty}\\left[-xe^{-x} - e^{-x}\\right]_1^b = \\lim_{b \\to \\infty}\\left(-\\dfrac{b + 1}{e^b}\\right) + \\dfrac{2}{e} = \\dfrac{2}{e}$$\nThe integrand is positive, so the answer must be positive. Always make this check.\n:::\n:::\n:::example Discontinuity inside the interval\n$\\displaystyle\\int_{-1}^1 \\dfrac{dx}{x}$ must be split at $0$. $\\displaystyle\\lim_{t \\to 0^+}\\int_t^1 \\dfrac{dx}{x} = \\lim_{t \\to 0^+}(-\\ln t) = \\infty$. It **diverges**, even though the graph is symmetric.\n:::\n:::warning\n- Write the limit notation. Using $\\infty$ as a number loses points.\n- Both-ways integrals $\\displaystyle\\int_{-\\infty}^\\infty$ must be split, and **both** parts must converge.\n:::"
   },
   {
@@ -1032,6 +3060,136 @@
      ],
      "correctIndex": 0,
      "explanation": "$\\cos x(1 - \\sin^2 x)$ with $u = \\sin x$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What is the best first step for $\\displaystyle\\int \\dfrac{(x + 3)^2}{x}\\,dx$?",
+     "choices": [
+      "Multiply out the top and divide each term by $x$",
+      "Let $u = x + 3$",
+      "Complete the square",
+      "Write it as $\\displaystyle\\int (x + 3)^2\\,dx \\cdot \\int \\dfrac{1}{x}\\,dx$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{x^2 + 6x + 9}{x} = x + 6 + \\dfrac{9}{x}$, and each term is a basic integral."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\dfrac{\\sec^2 x}{\\tan x}\\,dx =$",
+     "choices": [
+      "$\\ln|\\sec x| + C$",
+      "$\\dfrac{\\tan^2 x}{2} + C$",
+      "$\\dfrac{\\tan x}{\\ln|\\sec x|} + C$",
+      "$\\ln|\\tan x| + C$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$u = \\tan x$ and $du = \\sec^2 x\\,dx$, so this is $\\displaystyle\\int \\frac{du}{u}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which integral gives an **arctangent**?",
+     "choices": [
+      "$\\displaystyle\\int \\dfrac{dx}{\\sqrt{4 - x^2}}$",
+      "$\\displaystyle\\int \\dfrac{x + 2}{x^2 + 4x + 8}\\,dx$",
+      "$\\displaystyle\\int \\dfrac{dx}{x^2 + 4x + 8}$",
+      "$\\displaystyle\\int \\dfrac{x}{x^2 + 8}\\,dx$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$x^2 + 4x + 8 = (x + 2)^2 + 4$ with a constant on top gives arctan. With $x$ or $x + 2$ on top, the top is the derivative of the bottom times a constant, so those two give a logarithm. The one with the root gives arcsin."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\dfrac{e^{2x} + 1}{e^x}\\,dx =$",
+     "choices": [
+      "$\\dfrac{e^{2x} + 2x}{2e^x} + C$",
+      "$e^x - e^{-x} + C$",
+      "$e^x + e^{-x} + C$",
+      "$\\ln(e^{2x} + 1) + C$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Split the fraction: $e^x + e^{-x}$. The integral of $e^{-x}$ is $-e^{-x}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\dfrac{x}{x + 3}\\,dx =$",
+     "choices": [
+      "$x - 3\\ln|x + 3| + C$",
+      "$x + 3\\ln|x + 3| + C$",
+      "$\\ln|x + 3| + C$",
+      "$\\dfrac{x^2}{2}\\ln|x + 3| + C$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{x}{x + 3} = \\dfrac{(x + 3) - 3}{x + 3} = 1 - \\dfrac{3}{x + 3}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int (\\sin x + \\cos x)^2\\,dx =$",
+     "choices": [
+      "$x + \\cos^2 x + C$",
+      "$\\dfrac{(\\sin x + \\cos x)^3}{3} + C$",
+      "$x + 2\\sin^2 x + C$",
+      "$x + \\sin^2 x + C$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Multiply out: $\\sin^2 x + \\cos^2 x + 2\\sin x\\cos x = 1 + 2\\sin x\\cos x$. With $u = \\sin x$ the second part gives $\\sin^2 x$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int \\dfrac{dx}{1 + e^x} =$",
+     "choices": [
+      "$x + \\ln(1 + e^x) + C$",
+      "$\\ln(1 + e^x) + C$",
+      "$x - \\ln(1 + e^x) + C$",
+      "$\\arctan\\left(e^{x/2}\\right) + C$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Write $\\dfrac{1}{1 + e^x} = \\dfrac{(1 + e^x) - e^x}{1 + e^x} = 1 - \\dfrac{e^x}{1 + e^x}$. The top of the last fraction is the derivative of the bottom."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_1^4 \\dfrac{dx}{\\sqrt{x}\\left(1 + \\sqrt{x}\\right)^2} =$",
+     "choices": [
+      "$\\dfrac{1}{6}$",
+      "$\\dfrac{1}{3}$",
+      "$2\\ln\\dfrac{3}{2}$",
+      "$\\dfrac{2}{3}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$u = 1 + \\sqrt{x}$ and $\\dfrac{dx}{\\sqrt{x}} = 2\\,du$. The limits become $2$ and $3$: $2\\displaystyle\\int_2^3 u^{-2}\\,du = 2\\left(\\frac{1}{2} - \\frac{1}{3}\\right) = \\frac{1}{3}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$\\sin(x^2)$ has no antiderivative that can be written with the usual functions. What is $\\displaystyle\\int_0^{1.5} \\sin(x^2)\\,dx$?",
+     "choices": [
+      "$0.778$",
+      "$0.543$",
+      "$1.628$",
+      "$0.814$"
+     ],
+     "correctIndex": 0,
+     "explanation": "No technique works here, so use the calculator's integral key: about $0.778$ in radian mode. The function has no $x$ in front, so $u = x^2$ does not help."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "For what value of $k > 0$ is $\\displaystyle\\int_0^k \\dfrac{x + 1}{x^2 + 1}\\,dx = 2$?",
+     "choices": [
+      "$7.321$",
+      "$1.372$",
+      "$1.107$",
+      "$2.152$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Split the fraction: $\\frac{1}{2}\\ln(k^2 + 1) + \\arctan k = 2$. Solve on the calculator: $k \\approx 2.152$."
     }
    ],
    "frqs": [
