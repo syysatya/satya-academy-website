@@ -188,7 +188,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
       db.prepare(`SELECT id, username, display_name AS name, user_id IS NOT NULL AS isAdmin, pay_per_class AS pay, pay_currency AS currency, active,
         (SELECT COUNT(*) FROM teacher_sessions s WHERE s.teacher_id = teachers.id AND s.expires_at > datetime('now')) AS loggedIn
         FROM teachers ORDER BY user_id IS NULL, display_name COLLATE NOCASE`).all<Row>(),
-      db.prepare(`SELECT cs.calendar_id AS id, cs.name, cs.teacher_id AS teacherId, cs.needs_log AS needsLog, cs.course_id AS courseId,
+      db.prepare(`SELECT cs.calendar_id AS id, cs.name, cs.teacher_id AS teacherId, cs.needs_log AS needsLog, cs.course_id AS courseId, cs.pay_rate AS payRate,
         (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = cs.calendar_id) AS students
         FROM calendar_sources cs WHERE cs.ignored = 0 AND EXISTS (SELECT 1 FROM calendar_students st WHERE st.calendar_id = cs.calendar_id) ORDER BY cs.name COLLATE NOCASE`).all<Row>(),
       db.prepare("SELECT id, title FROM courses ORDER BY title COLLATE NOCASE").all<Row>(),
@@ -220,6 +220,12 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
       if (cid !== null) await db.prepare("INSERT OR IGNORE INTO enrollments (user_id, course_id) SELECT user_id, ? FROM calendar_students WHERE calendar_id = ?").bind(cid, cal).run();
       return json({ ok: true });
     }
+    if (b.payRate !== undefined) { // this class's own pay; empty = the teacher's usual pay per class
+      const blank = b.payRate === null || b.payRate === "", rate = Number(b.payRate);
+      if (!blank && !(rate >= 0 && rate <= 1000000)) return fail("Enter the pay as a number, or leave it empty.");
+      await db.prepare("UPDATE calendar_sources SET pay_rate = ? WHERE calendar_id = ?").bind(blank ? null : Math.round(rate * 100) / 100, cal).run();
+      return json({ ok: true });
+    }
     if (b.needsLog !== undefined) {
       await db.prepare("UPDATE calendar_sources SET needs_log = ? WHERE calendar_id = ?").bind(b.needsLog ? 1 : 0, cal).run();
       return json({ ok: true });
@@ -227,7 +233,8 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     if (tid !== null && !(await db.prepare("SELECT 1 AS ok FROM teachers WHERE id = ?").bind(tid).first())) return fail("Teacher not found.", 404);
     // The admin's own row is stored as NULL, the default.
     const own = tid !== null && (await db.prepare("SELECT 1 AS ok FROM teachers WHERE id = ? AND user_id IS NOT NULL").bind(tid).first());
-    await db.prepare("UPDATE calendar_sources SET teacher_id = ? WHERE calendar_id = ?").bind(own ? null : tid, cal).run();
+    // A class's own pay was agreed with the old teacher, so a new teacher starts at their usual pay.
+    await db.prepare("UPDATE calendar_sources SET pay_rate = CASE WHEN teacher_id IS ?1 THEN pay_rate END, teacher_id = ?1 WHERE calendar_id = ?2").bind(own ? null : tid, cal).run();
     return json({ ok: true });
   }
   const m = p.match(/^\/api\/admin\/teachers\/(\d+)$/);
@@ -316,7 +323,7 @@ export async function usernameTaken(db: D1Database, u: string, kind: "user" | "t
   return (r?.n || 0) > 0;
 }
 
-// My earnings: completed classes in an India-time month × the teacher's pay per class.
+// My earnings: completed classes in an India-time month × the class's own pay, or else the teacher's usual pay per class.
 // A class counts unless every student in it was marked absent (no-show) or it was cancelled.
 async function teacherEarnings(env: Env, t: Teacher, monthIn: string) {
   const IST = 330 * 60000, now = new Date(Date.now() + IST);
@@ -324,7 +331,7 @@ async function teacherEarnings(env: Env, t: Teacher, monthIn: string) {
   const [y, m] = month.split("-").map(Number);
   const from = new Date(Date.UTC(y, m - 1, 1) - IST).toISOString(), to = new Date(Date.UTC(y, m, 1) - IST).toISOString(), nowIso = new Date().toISOString();
   const rate = await env.DB.prepare("SELECT pay_per_class AS pay, pay_currency AS currency FROM teachers WHERE id = ?").bind(t.id).first<{ pay: number; currency: string }>();
-  const rows = (await env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, cs.name AS calendar,
+  const rows = (await env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, cs.name AS calendar, cs.pay_rate AS payRate,
       (SELECT COUNT(*) FROM calendar_students st WHERE st.calendar_id = s.calendar_id) AS students,
       (SELECT COUNT(*) FROM class_attendance a WHERE a.session_id = s.id AND a.mark = 'no_show') AS absent,
       (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS names
@@ -332,11 +339,11 @@ async function teacherEarnings(env: Env, t: Teacher, monthIn: string) {
     WHERE ${TEACHES} AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.start_at >= ?2 AND s.start_at < ?3 AND s.end_at <= ?4
     ORDER BY s.start_at`).bind(t.id, from, to, nowIso).all<Row>()).results;
   // Demo classes in a calendar are not paid here; a demo is paid once, below, when the student converts.
-  const classes: Row[] = rows.filter((r) => !isDemoTitle(r.title)).map((r) => ({ id: r.id, title: r.title, startAt: r.startAt, calendar: r.calendar, students: r.names || "",
+  const classes: Row[] = rows.filter((r) => !isDemoTitle(r.title)).map((r) => ({ id: r.id, title: r.title, startAt: r.startAt, calendar: r.calendar, students: r.names || "", pay: Number(r.payRate ?? rate?.pay ?? 0),
     paid: !(Number(r.students) > 0 && Number(r.absent) >= Number(r.students)) }));
-  for (const d of await convertedDemos(env.DB, t.id, from, to)) classes.push({ id: "demo-" + d.id, title: `Demo – ${d.subject} (converted)`, startAt: d.startAt, calendar: "", students: d.student, paid: true, demo: true });
+  for (const d of await convertedDemos(env.DB, t.id, from, to)) classes.push({ id: "demo-" + d.id, title: `Demo – ${d.subject} (converted)`, startAt: d.startAt, calendar: "", students: d.student, pay: Number(rate?.pay || 0), paid: true, demo: true });
   classes.sort((a, b) => String(a.startAt).localeCompare(String(b.startAt)));
   const done = classes.filter((c) => c.paid).length;
   return json({ month, pay: rate?.pay || 0, currency: rate?.currency || "INR", completed: done, noShows: classes.length - done,
-    total: Math.round(done * (rate?.pay || 0) * 100) / 100, classes });
+    total: Math.round(classes.reduce((s, c) => s + (c.paid ? Number(c.pay) : 0), 0) * 100) / 100, classes });
 }

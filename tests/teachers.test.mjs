@@ -64,3 +64,28 @@ test("wrong teacher password is refused", async () => {
   assert.equal((await call(DB, handlePlatform, "POST", "/api/auth/login", { username: "priya", password: "wrongpass" })).status, 401);
   assert.equal((await call(DB, handlePlatform, "POST", "/api/auth/login", { username: "nobody", password: "wrongpass" })).status, 401);
 });
+
+test("a class can have its own pay; empty uses the teacher's usual pay; a new teacher starts at theirs", async () => {
+  const { handleReports } = await import("../cloudflare/reports.ts");
+  const DB = setup(), IST = 330 * 60000, now = new Date(Date.now() + IST), start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1) - IST;
+  DB.raw.exec("UPDATE teachers SET pay_per_class = 650");
+  const add = (id, cal) => DB.raw.prepare("INSERT INTO class_sessions (id, calendar_id, event_id, title, start_at, end_at) VALUES (?,?,?,'Math',?,?)").run(id, cal, "p" + id, new Date(start).toISOString(), new Date(start + 1000).toISOString());
+  add(20, "calA"); add(21, "calA"); add(22, "calR");
+  const set = (body) => call(DB, handleTeachers, "POST", "/api/admin/teachers/calendar", body, admin), rate = (id) => DB.raw.prepare("SELECT pay_rate AS r FROM calendar_sources WHERE calendar_id = ?").get(id).r;
+  const earn = async () => (await call(DB, handleTeachers, "GET", "/api/teach/earnings", undefined, admin)).body;
+  const payout = async () => (await call(DB, handleReports, "GET", "/api/admin/reports", undefined, admin)).body.payouts[0];
+  assert.equal((await earn()).total, 1950, "usual pay everywhere");
+  assert.deepEqual([(await payout()).pay, (await payout()).amount], [650, 1950]);
+  assert.equal((await set({ calendarId: "calA", payRate: 1000 })).status, 200);
+  const e = await earn();
+  assert.deepEqual([e.total, e.pay, e.classes.map((c) => c.pay).sort((a, b) => a - b)], [2650, 650, [650, 1000, 1000]]);
+  assert.deepEqual([(await payout()).pay, (await payout()).amount, (await payout()).classes], [null, 2650, 3]);
+  assert.equal((await set({ calendarId: "calA", payRate: -5 })).status, 400);
+  assert.equal((await set({ calendarId: "calA", payRate: "abc" })).status, 400);
+  await set({ calendarId: "calA", payRate: 0 }); assert.equal((await earn()).total, 650, "0 means unpaid, not the usual pay");
+  await set({ calendarId: "calA", payRate: null }); assert.equal((await earn()).total, 1950);
+  const t = (await call(DB, handleTeachers, "POST", "/api/admin/teachers", { name: "P", username: "ptt", password: "secret123", pay: 300 }, admin)).body.id;
+  await set({ calendarId: "calA", payRate: 900 });
+  await set({ calendarId: "calA", teacherId: null }); assert.equal(rate("calA"), 900, "same teacher: kept");
+  await set({ calendarId: "calA", teacherId: t }); assert.equal(rate("calA"), null, "new teacher: usual pay");
+});
