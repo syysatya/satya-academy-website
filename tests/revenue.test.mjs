@@ -58,7 +58,7 @@ test("single invoice links still settle, in the new and the old reference form",
   }
 });
 
-test("revenue: India months, refunds off, nothing twice, currencies apart, test accounts out", async () => {
+test("revenue: invoices in the month they bill for, packages in the India month paid, refunds off, nothing twice, currencies apart, test accounts out", async () => {
   const DB = setup();
   DB.raw.exec(`INSERT INTO quotes (id, token, user_id, currency, total, status) VALUES (1,'q1',903,'INR',14400,'paid');
     UPDATE invoices SET status = 'paid', paid_at = '2026-12-02 10:00:00' WHERE id = 1;
@@ -72,11 +72,19 @@ test("revenue: India months, refunds off, nothing twice, currencies apart, test 
   const d = await revenue(DB), inr = d.currencies[0], usd = d.currencies[1];
   const by = Object.fromEntries(inr.months.map((m) => [m.month, m]));
   assert.deepEqual(Object.keys(by), ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"]);
-  assert.deepEqual([by["2026-12"].packages, by["2026-12"].invoices, inr.thisMonth], [14000, 2000, 16000], "30 Nov 20:00 UTC is 1 Dec in India");
-  assert.deepEqual([by["2026-10"].invoices, by["2026-11"].invoices, inr.lastMonth], [1000, 700, 700], "marked paid by hand: the day it was marked");
+  assert.deepEqual([by["2026-12"].packages, by["2026-12"].invoices, inr.thisMonth], [14000, 0, 14000], "30 Nov 20:00 UTC is 1 Dec in India");
+  assert.deepEqual(["2026-08", "2026-09", "2026-10", "2026-11"].map((k) => by[k].invoices), [700, 1000, 2000, 0], "invoice month, not the day paid or marked paid");
   assert.equal(inr.total, 17700);
   assert.deepEqual(inr.students.map((s) => [s.name, s.amount]), [["Ravi", 14000], ["Asha", 2000], ["Zed", 1700]]);
   assert.equal(inr.methods.reduce((s, m) => s + m.amount, 0), inr.total);
   assert.deepEqual([inr.unpaidTotal, inr.unpaid.length], [16999.5, 3]);
   assert.deepEqual([usd.currency, usd.total, usd.unpaidTotal], ["USD", 75, 0]);
+});
+
+test("revenue: an old invoice paid now stays out of the window; one billed ahead counts this month", async () => {
+  const DB = setup();
+  DB.raw.exec(`INSERT INTO invoices (id, user_id, month, currency, billing_type, total, status, paid_at) VALUES
+    (20,904,'2026-02','INR','fixed',5000,'paid','2026-12-20 10:00:00'),(21,904,'2027-01','INR','fixed',300,'paid','2026-12-20 10:00:00')`);
+  const inr = (await revenue(DB)).currencies[0];
+  assert.deepEqual([inr.total, inr.thisMonth], [2000, 300]);
 });
