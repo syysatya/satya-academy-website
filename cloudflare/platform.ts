@@ -108,6 +108,13 @@ export async function storeUpload(env: Env, file: File, extra: Record<string, st
   await env.FILES.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: type }, customMetadata: { name: safeFileName(file.name) } });
   return { key, name: safeFileName(file.name) };
 }
+// Deletes stored files, but keeps any that a topic or homework still uses (copied courses share their notes PDFs).
+export async function dropFiles(env: Env, keys: string[]): Promise<void> {
+  for (const key of keys) {
+    const used = await env.DB.prepare("SELECT 1 AS x FROM lessons WHERE file_key=?1 UNION ALL SELECT 1 FROM assignments WHERE file_key=?1 LIMIT 1").bind(key).first();
+    if (!used) await env.FILES.delete(key);
+  }
+}
 export const validFileKey = (k: string) => /^uploads\/[0-9a-f-]{36}$/.test(k);
 
 // ---------- main entry ----------
@@ -377,7 +384,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
        UNION SELECT file_key FROM assignments WHERE course_id = ?1 AND file_key != ''
        UNION SELECT s.file_key FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE a.course_id = ?1 AND s.file_key != ''`).bind(id).all<{ file_key: string }>();
     await db.prepare("DELETE FROM courses WHERE id = ?").bind(id).run();
-    await Promise.all(results.map((r) => env.FILES.delete(r.file_key)));
+    await dropFiles(env, results.map((r) => r.file_key));
     return json({ ok: true });
   }
 
@@ -409,7 +416,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const id = Number(m[1]);
     const row = await db.prepare("SELECT file_key FROM lessons WHERE id = ?").bind(id).first<{ file_key: string }>();
     await db.prepare("DELETE FROM lessons WHERE id = ?").bind(id).run();
-    if (row?.file_key) await env.FILES.delete(row.file_key);
+    if (row?.file_key) await dropFiles(env, [row.file_key]);
     return json({ ok: true });
   }
 
@@ -430,7 +437,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const { results } = await db.prepare(
       `SELECT file_key FROM assignments WHERE id = ?1 AND file_key != '' UNION SELECT file_key FROM submissions WHERE assignment_id = ?1 AND file_key != ''`).bind(id).all<{ file_key: string }>();
     await db.prepare("DELETE FROM assignments WHERE id = ?").bind(id).run();
-    await Promise.all(results.map((r) => env.FILES.delete(r.file_key)));
+    await dropFiles(env, results.map((r) => r.file_key));
     return json({ ok: true });
   }
 

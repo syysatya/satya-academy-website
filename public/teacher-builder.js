@@ -116,8 +116,8 @@ function drawOutline(courseId) {
   };
   const looseLs = O.loose.map((id) => O.byId.get(id)).filter(Boolean);
   box.innerHTML = `<div class="outlinebar"><button class="btn small" id="addunit" type="button">+ Add unit</button><button class="btn secondary small" id="expandall" type="button">Expand all</button><button class="btn secondary small" id="collapseall" type="button">Collapse all</button>
-<button class="btn secondary small" id="unitimport" type="button">⇪ Bulk quiz import</button><button class="btn secondary small" id="notesup" type="button">⬆ Add notes (PDFs)</button>
-    <span class="hint" style="margin:0 0 0 auto">Drag ⠿ to reorder. Click a topic to open it.</span></div><div id="packbox"></div><div id="unitimportbox" hidden></div><div id="notesbox" hidden></div>
+<button class="btn secondary small" id="unitimport" type="button">⇪ Bulk quiz import</button><button class="btn secondary small" id="notesup" type="button">⬆ Add notes (PDFs)</button><button class="btn secondary small" id="coursecopy" type="button">⧉ Copy from another course</button>
+    <span class="hint" style="margin:0 0 0 auto">Drag ⠿ to reorder. Click a topic to open it.</span></div><div id="packbox"></div><div id="unitimportbox" hidden></div><div id="notesbox" hidden></div><div id="copybox" hidden></div>
     <form class="card" id="newunit" hidden><label for="nu-title" style="margin-top:0">Unit name</label><input id="nu-title" placeholder="e.g. Unit 2: Fractions and Decimals" required>
       <label for="nu-desc">Description (optional)</label><textarea id="nu-desc" rows="2" placeholder="What students will learn in this unit"></textarea>
       <div class="actions"><button class="btn" type="submit">Add unit</button><button class="btn secondary" type="button" id="nu-cancel">Cancel</button></div></form>
@@ -150,6 +150,7 @@ function wireOutline(courseId) {
     O.units.push({ id: null, title, description: $("#nu-desc").value.trim(), lessonIds: [] }); save("Unit added"); });
   $("#unitimport").addEventListener("click", () => { const b = $("#unitimportbox"); if (!b.hidden) { b.hidden = true; return; } openUnitImport(b, O.course, O.units, O.byId, O.loose); });
   $("#notesup").addEventListener("click", () => { const b = $("#notesbox"); if (b.hidden) openNotesUpload(b, courseId); });
+  $("#coursecopy").addEventListener("click", () => { const b = $("#copybox"); if (b.hidden) openCourseCopy(b, courseId); });
   $("#expandall").addEventListener("click", () => { unitOpen = new Set(O.units.map((u) => u.id)); drawOutline(courseId); });
   $("#collapseall").addEventListener("click", () => { unitOpen = new Set(); drawOutline(courseId); });
   box.querySelectorAll("details.kebab").forEach((d) => d.addEventListener("toggle", () => { if (d.open) closeMenus(d); }));
