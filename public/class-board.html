@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Class board | Satya Academy</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Your class | Satya Academy"><meta property="og:description" content="Live class board with video, notes and practice. Log in with your Satya Academy account."><meta property="og:url" content="https://satyaacademy.org/class-board"><meta property="og:image" content="https://satyaacademy.org/og-logo.png"><meta property="og:image:width" content="600"><meta property="og:image:height" content="600"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://satyaacademy.org/og-logo.png">
 <meta name="robots" content="noindex">
@@ -92,7 +92,7 @@ dialog.qdlg{width:min(620px,94vw);border:1px solid var(--line);border-radius:14p
 .ppl li{display:flex;align-items:center;gap:.4rem;font-size:.88rem;padding:.3rem .4rem;border-radius:8px;background:var(--surface2)}
 .ppl li .n{flex:1}.ppl li.hand{outline:2px solid #e6a700}
 #handbtn[aria-pressed="true"]{background:#e6a700;color:#111;border-color:transparent}
-@media (max-width:820px){.cb-main{flex-direction:column}.cb-side{width:auto;border-left:0;border-top:1px solid var(--line);max-height:34vh}.av-tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+@media (max-width:820px),(max-width:1100px) and (orientation:portrait){.cb-main{flex-direction:column}.cb-side{width:auto;border-left:0;border-top:1px solid var(--line);max-height:34vh}.av-tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 .cb-note{padding:.35rem .8rem;font-size:.85rem;background:var(--warn-bg);color:var(--warn);text-align:center}
 .cb-note[hidden]{display:none}
 .cb-calc{position:fixed;z-index:50;right:16px;bottom:16px;width:min(720px,calc(100vw - 32px));height:min(480px,calc(100vh - 120px));min-width:280px;min-height:260px;resize:both;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.35)}
@@ -121,7 +121,7 @@ body.v2 .cb-left{position:relative;border-radius:14px;overflow:hidden}
 body.v2 .cb-tabbar{background:#06152b;border:0}
 body.v2 #board .sb{border:0;border-radius:14px}
 body.v2 #board .sb-bar,body.v2 #anntools{display:none!important}
-.tbx{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px);box-sizing:border-box;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(12,29,58,.3);color:#0c1d3a}
+.tbx{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 16px);box-sizing:border-box;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(12,29,58,.3);color:#0c1d3a}
 .tbx>button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer;position:relative;font-size:1.05rem}
 .tbx>button:hover{background:#eef3fb}.tbx>button[aria-pressed=true]{background:#dce8fd;color:#0f47a1}
 .tbx>button:disabled{opacity:.3;cursor:not-allowed}
@@ -129,14 +129,14 @@ body.v2 #board .sb-bar,body.v2 #anntools{display:none!important}
 .tbx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tbx .sw{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(12,29,58,.35)}
 .tbx .more::after{content:"";position:absolute;right:4px;bottom:4px;border:3px solid transparent;border-right-color:#94a3b8;border-bottom-color:#94a3b8}
-.tbx-pop{position:absolute;bottom:54px;background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:6px;display:flex;gap:4px;flex-wrap:wrap;color:#0c1d3a;z-index:8}
+.tbx-pop{position:absolute;bottom:calc(100% + 6px);background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:6px;display:flex;gap:4px;flex-wrap:wrap;color:#0c1d3a;z-index:8}
 .tbx-pop[hidden]{display:none}.tbx-pop button{min-width:38px;height:38px;border-radius:9px;border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0 8px;color:inherit;font:inherit;font-size:.9rem}
 .tbx-pop button:hover{background:#eef3fb}.tbx-pop button[aria-pressed=true]{background:#dce8fd}
 .tbx-grip{height:40px;width:16px;border:0;background:none;cursor:grab;display:grid;place-items:center;color:#94a3b8;touch-action:none;padding:0}
 .tbx-grip:active{cursor:grabbing}.tbx-grip span{width:4px;height:22px;border-radius:2px;background:currentColor;box-shadow:-5px 0 0 currentColor;display:block;margin-left:5px}
 .tbx-min{width:22px!important;font-size:.8rem!important;color:#64748b!important}
 .tbx.mini>button:not([data-k=minmax]):not([aria-pressed=true]),.tbx.mini>hr{display:none}
-.tbx.high .tbx-pop{bottom:auto;top:54px}.tbx.high .tbx-tip{bottom:auto;top:48px}
+.tbx.high .tbx-pop{bottom:auto;top:calc(100% + 6px)}.tbx.high .tbx-tip{bottom:auto;top:48px}
 .tbx-tip{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.12s;z-index:9}
 .tbx>button:hover .tbx-tip{opacity:1}.tbx:has(.tbx-pop:not([hidden])) .tbx-tip{opacity:0!important}
 body.v2 .cb-side{background:#0d2748;border:0;border-radius:14px;color:#eaf1fb}
@@ -192,7 +192,7 @@ body.v2 .av-tiles.many .av-tile.lead{grid-column:1/-1;aspect-ratio:16/9}
 body.v2 .av-tiles.crowd{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
 body.v2 .av-tiles.crowd .av-tile .off::before{width:36px;height:36px;font-size:13px}body.v2 .av-tiles.many .av-tile .nm{max-width:calc(100% - 46px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
 body.v2.lay-gallery .av-tiles.many{max-height:none;flex:1;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}body.v2.lay-gallery .av-tiles.many .av-tile.lead{grid-column:auto;aspect-ratio:4/3}
-@media (max-width:820px){body.v2 .av-tiles.many{display:flex;overflow-x:auto;overflow-y:hidden;max-height:none}body.v2 .av-tiles.many .av-tile,body.v2 .av-tiles.many .av-tile.lead{flex:0 0 118px;aspect-ratio:4/3}
+@media (max-width:820px),(max-width:1100px) and (orientation:portrait){body.v2 .av-tiles.many{display:flex;overflow-x:auto;overflow-y:hidden;max-height:none}body.v2 .av-tiles.many .av-tile,body.v2 .av-tiles.many .av-tile.lead{flex:0 0 118px;aspect-ratio:4/3}
 /* Phones: the board gets most of the screen; the icons run along the bottom instead of down the side. */
 body.v2 .cb-main{padding:0 8px 6px;gap:6px}body.v2 .cb-left{flex:1 1 0;min-height:0}body.v2 .cb-side{flex:0 0 auto;max-height:38vh;overflow:hidden}
 body.v2 .cb-side .cb-pane{min-height:0;flex:0 1 22vh}body.v2 .cb-side .chat-list{min-height:0}body.v2 #avjoin{padding:6px}body.v2 #avstart{padding:.45rem 1rem}
@@ -226,6 +226,79 @@ body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius
 .cb-menu button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:7px 9px;font:inherit;cursor:pointer;color:inherit}.cb-menu button:hover{background:#eef3fb}
 body.v2 .cb-pnav .btn{background:none!important;border:0!important;color:#fff!important;width:26px;height:26px;min-width:0;padding:0;border-radius:50%!important}
 body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
+
+/* ===== Phones and tablets. body.cmp = compact (phone, or tablet held upright); body.short = phone held sideways.
+   The board always gets the most room; chat and menus open over it and close again. Set by the "Compact layout" script. ===== */
+body.cmp{height:100dvh;box-sizing:border-box;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.cb-px{display:none}
+body.cmp .cb-head{flex-wrap:nowrap;min-height:44px;padding:2px 8px;gap:.4rem}body.cmp .cb-head .cb-brand{font-size:0;gap:0;padding:0}
+body.cmp #state{display:none}body.cmp #extbtn{white-space:nowrap;flex:none;padding:.3rem .6rem}body.cmp .cb-dot,body.cmp #toclass{flex:none}
+body.cmp #tabbar .ct{min-height:38px}body.cmp #tabbar{scrollbar-width:none}
+body.cmp .cb-note{padding:.2rem .6rem;font-size:.8rem}
+body.cmp .cb-main{padding:0 8px 4px;gap:6px}body.cmp .sb-stage{min-height:0}
+/* video: a slim strip under the board */
+body.cmp .cb-side{border:0;max-height:none;overflow:visible;gap:6px}
+body.cmp:not(.short):not(.lay-gallery) .av-tiles:has(*){display:flex;overflow-x:auto;overflow-y:hidden;gap:6px;padding:3px;max-height:none;scrollbar-width:none}
+body.cmp:not(.short):not(.lay-gallery) .av-tiles .av-tile,body.cmp:not(.short):not(.lay-gallery) .av-tiles.many .av-tile.lead{flex:0 0 auto;width:clamp(116px,21vw,190px);aspect-ratio:4/3}
+body.cmp.lay-gallery .cb-side{flex:1 1 0;max-height:none;overflow:auto}body.cmp.lay-gallery .av-tiles{grid-template-columns:repeat(auto-fit,minmax(min(200px,46%),1fr))}
+body.cmp #avjoin{padding:6px}
+/* chat and people: a sheet over the board, opened from the icons */
+body.cmp .cb-side .cb-pane{display:none}
+body.cmp.sheet .cb-side .cb-pane:not([hidden]){display:flex;position:fixed;z-index:45;left:8px;right:8px;bottom:calc(max(var(--railh,50px),var(--kb,0px)) + 6px);height:min(440px,calc(var(--vvh,100dvh) - 110px));border:1px solid #1d3a63;box-shadow:0 14px 40px rgba(0,0,0,.55);overflow:hidden}
+body.cmp.kbd.sheet .cb-side .cb-pane:not([hidden]){height:min(440px,calc(var(--vvh,100dvh) - 12px))}
+body.cmp .cb-pane .chat-form{margin:0;padding:8px;gap:6px}body.cmp .chat-form input{font-size:16px;min-height:44px;box-sizing:border-box}body.cmp .chat-form .btn{min-width:48px;min-height:44px}
+body.cmp #paneppl .ppl{overflow:auto;padding:0 12px 12px}body.cmp #paneppl .hostbar{padding:8px 12px}body.cmp .ppl .pc button{min-width:36px;min-height:36px;font-size:1rem}
+body.cmp .cb-px{display:grid;place-items:center;position:absolute;right:4px;top:2px;width:44px;height:40px;border:0;background:none;color:#eaf1fb;font-size:18px;cursor:pointer}
+/* icons */
+body.cmp .cb-rail{scrollbar-width:none;gap:4px}body.cmp .cb-rail button,body.cmp .cb-rail a{flex:0 0 44px;width:44px;height:44px}
+body.cmp:not(.short) .cb-rail .leave{position:sticky;right:0;background:#06152b;border-radius:12px 0 0 12px}
+body.cmp #vidwwrap{display:none!important}body.cmp #avgainwrap{white-space:nowrap;padding:0 .7rem}body.cmp #avgain{flex:1;min-width:60px;width:auto!important}
+/* menus: a sheet above the icons, never off the screen */
+body.cmp .cb-pop{left:8px!important;right:8px!important;top:auto!important;bottom:calc(var(--railh,50px) + 6px);width:auto!important;min-width:0;max-width:480px;margin:0 auto;max-height:calc(100dvh - 120px)!important;overflow:auto;z-index:55}
+body.cmp .cb-pop .btn{min-height:44px}
+/* drawing tools: one row that slides sideways, most used first */
+body.cmp .tbx{left:8px!important;right:8px;top:auto!important;bottom:8px!important;transform:none!important;width:auto;max-width:none;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:3px;gap:2px;
+  background:linear-gradient(to right,#fff 60%,transparent) left/40px 100% no-repeat local,linear-gradient(to left,#fff 60%,transparent) right/40px 100% no-repeat local,linear-gradient(to right,rgba(12,29,58,.3),transparent) left/14px 100% no-repeat scroll,linear-gradient(to left,rgba(12,29,58,.3),transparent) right/14px 100% no-repeat scroll,#fff}
+body.cmp .tbx::-webkit-scrollbar,body.cmp .cb-rail::-webkit-scrollbar,body.cmp #tabbar::-webkit-scrollbar,body.cmp .av-tiles::-webkit-scrollbar{display:none}
+body.cmp .tbx>button{flex:0 0 42px;width:42px;height:42px;order:3}body.cmp .tbx-grip,body.cmp .tbx hr,body.cmp .tbx-tip{display:none!important}
+body.cmp .tbx>[data-k=minmax]{order:0;flex-basis:26px;width:26px!important}body.cmp .tbx>[data-k=pen],body.cmp .tbx>[data-k=color],body.cmp .tbx>[data-k=eraser],body.cmp .tbx>[data-k=hl]{order:1}body.cmp .tbx>[data-k=undo],body.cmp .tbx>[data-k=redo]{order:2}
+body.cmp .tbx.mini{right:auto}body.cmp .tbx.mini>[data-k=minmax]{flex-basis:42px;width:42px!important}
+body.cmp .tbx-pop,body.cmp .tbx.high .tbx-pop{position:fixed;left:16px!important;right:auto!important;top:auto!important;bottom:var(--tbxb,120px)!important;max-width:calc(100vw - 32px);z-index:44}
+body.cmp .tbx-pop button{min-width:44px;height:44px}
+/* on the board: two fingers zoom, so only "fit" and "find student" stay */
+body.cmp .cb-pill{left:8px;transform:none;top:8px}body.cmp .cb-pill .btn{min-width:40px;height:38px}
+body.cmp .cb-zoom{right:8px;top:8px}body.cmp .cb-zoom button{width:42px;height:42px}
+@media (pointer:coarse){body.cmp .cb-zoom [data-z^="Zoom"],body.cmp #r-keys{display:none}}
+body.cmp.v2 .cb-pnav,body.cmp .cb-pg{top:60px!important;right:auto!important;left:8px!important}body.cmp .cb-pg button,body.cmp.v2 .cb-pnav .btn{width:36px;height:36px}
+body.cmp .cb-exit{display:none} /* the full-screen icon switches it off again */
+body.cmp .qcard{top:8px;max-height:calc(100% - 16px);box-sizing:border-box}body.cmp .qset{inset:0;padding:.6rem;z-index:35}
+body.cmp .qopt{min-height:46px}body.cmp dialog.qdlg{max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
+body.cmp dialog.qdlg input:not([type=checkbox]),body.cmp dialog.qdlg textarea,body.cmp dialog.qdlg select{font-size:16px}
+body.cmp .cb-view{inset:0;border-radius:0}
+body.cmp #addmenu{left:calc(8px + env(safe-area-inset-left));top:48px;max-height:calc(100dvh - 60px)}body.cmp .cb-menu button{min-height:44px}
+body.cmp .cb-calc:not(.ti84){inset:8px!important;width:auto!important;height:auto!important;min-width:0;min-height:0;resize:none}
+/* phone held sideways: board on the left, a slim video column, icons down the side */
+body.short .cb-main{flex-direction:row;padding:0 0 4px 6px;gap:6px}
+body.short .cb-head{min-height:38px;padding:0 6px}body.short #tabbar .ct{min-height:34px;padding:4px 10px}
+body.short .cb-left{flex:1 1 0;min-width:0}
+body.short .cb-side{flex:0 0 132px;width:132px;max-height:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+body.short:not(.lay-gallery) .cb-side:not(:has(.av-tile)):has(#avjoin[hidden]){display:none}body.short.sheet:not(.lay-gallery) .cb-side:not(:has(.av-tile)):has(#avjoin[hidden]){display:flex;flex-basis:0;width:0}
+body.short:not(.lay-gallery) .av-tiles:has(*),body.short:not(.lay-gallery) .av-tiles.many{display:flex;flex-direction:column;gap:6px;padding:3px;overflow:visible;max-height:none}
+body.short:not(.lay-gallery) .av-tiles .av-tile,body.short:not(.lay-gallery) .av-tiles.many .av-tile.lead{flex:0 0 auto;width:auto;aspect-ratio:4/3}
+body.short.lay-gallery .cb-side{flex:1 1 0;width:auto}
+body.short #avstart{font-size:.85rem;padding:.5rem .3rem}body.short #recagree{font-size:.72rem!important}
+body.short .cb-rail{width:48px;flex:0 0 48px;flex-direction:column;border-top:0;border-left:1px solid #1d3a63;padding:0;overflow-x:hidden;overflow-y:auto}
+body.short .cb-rail button,body.short .cb-rail a{flex:0 0 42px;height:42px}body.short .cb-rail .leave{order:-1}
+body.short.sheet .cb-side .cb-pane:not([hidden]){left:auto;right:calc(54px + env(safe-area-inset-right));width:min(330px,60vw);top:6px;bottom:max(6px,var(--kb,0px));height:auto}
+body.short.kbd.sheet .cb-side .cb-pane:not([hidden]){height:auto}body.short.kbd .cb-pane::before{padding:6px 14px}
+body.short .cb-pop{left:auto!important;right:calc(54px + env(safe-area-inset-right))!important;top:6px!important;bottom:auto;width:290px!important;max-height:calc(100dvh - 12px)!important}
+body.short.v2 .cb-pnav,body.short .cb-pg{top:8px!important;left:auto!important;right:58px!important}
+body.short .tbx{bottom:6px!important}body.short .tbx>button{height:40px}
+body.short .cb-calc.ti84{inset:6px auto 6px 6px!important;width:300px!important;height:auto!important;overflow:auto}body.short .cb-calc.ti84 .bar{position:sticky;background:#1b1d24;flex:none}body.short .cb-calc.ti84 iframe{flex:0 0 690px}
+/* laptops with a touch screen and tablets held sideways: keep the video panel from squeezing the board */
+@media (max-width:1180px){body.v2:not(.cmp):not(.lay-gallery) .cb-side{width:min(var(--vidw,300px),27vw)}}
+.cb-pop{max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box}
+@media (pointer:coarse){body.v2:not(.cmp) .cb-rail button,body.v2:not(.cmp) .cb-rail a{width:46px;height:46px}body.v2 .chat-form input{font-size:16px}}
 </style><script src="/features.js"></script></head>
 <body>
 <header class="cb-head">
@@ -1050,7 +1123,7 @@ function showTab(t) {
   if (t === "chat") { CH.unread = 0; const el = $("#chatlist"); el.scrollTop = el.scrollHeight; }
   badges();
 }
-function chatVisible() { return CH.tab === "chat" && !$("#side").hidden && !document.hidden; }
+function chatVisible() { const c = document.body.classList; return CH.tab === "chat" && !$("#side").hidden && !document.hidden && (!c.contains("cmp") || c.contains("sheet")); }
 function badges() {
   $("#chatbadge").textContent = CH.unread ? String(CH.unread) : "";
   const n = CH.unread + (B.me && B.me.teacher ? CH.hands : 0);
@@ -1623,7 +1696,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   q(".cb-main").appendChild(rail);
   const pops = [];
   const pop = (id, html) => { const p = el("div", "cb-pop", html); p.id = id; p.hidden = true; document.body.appendChild(p); pops.push(p); return p; };
-  const openPop = (p, btn) => { pops.forEach((x) => x !== p && (x.hidden = true)); const r = btn.getBoundingClientRect(); p.style.top = Math.min(r.top, innerHeight - 320) + "px"; p.style.right = innerWidth - r.left + 8 + "px"; p.hidden = !p.hidden; };
+  const openPop = (p, btn) => { document.body.classList.remove("sheet"); syncIcons(); pops.forEach((x) => x !== p && (x.hidden = true)); const r = btn.getBoundingClientRect(); p.style.right = innerWidth - r.left + 8 + "px"; p.hidden = !p.hidden; p.style.top = Math.max(8, Math.min(r.top, innerHeight - p.offsetHeight - 8)) + "px"; }; // measured once open, so it always fits
   document.addEventListener("click", (e) => { if (!e.target.closest(".cb-pop,.cb-rail")) pops.forEach((p) => (p.hidden = true)); });
   // Layout: board + videos / board only / videos only.
   const lay = pop("p-lay", '<h4>Layout</h4><button class="btn" type="button" data-lay="">🖥️ Board + videos</button><button class="btn" type="button" data-lay="lay-board">✏️ Board only</button><button class="btn" type="button" data-lay="lay-gallery">👥 Videos only</button>');
@@ -1645,11 +1718,28 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     const syncMeet = () => { rm.hidden = mbox.hidden; const open = typeof B !== "undefined" && !!B.meetOpen; q("#r-meetk").textContent = open ? "🔓" : "🔒"; rm.title = open ? "Google Meet backup (students can see it)" : "Google Meet backup (locked for students)"; if (mbox.hidden) mp.hidden = true; };
     new MutationObserver(syncMeet).observe(mbox, { attributes: true, subtree: true, childList: true, characterData: true }); syncMeet();
     rm.onclick = () => openPop(mp, rm); }
-  // Chat / people: open the side panel on that tab; press again to hide the panel.
-  const side = q("#side"), showSide = (tab) => { const was = !side.hidden && q(tab).getAttribute("aria-selected") === "true"; if (was) { q("#sidebtn").click(); } else { if (side.hidden) q("#sidebtn").click(); q(tab).click(); }
+  // Chat / people: open the side panel on that tab; press again to hide the panel. On a phone they open as a sheet, and the videos stay.
+  const side = q("#side"), showSide = (tab) => { if (cs.contains("cmp")) { const same = cs.contains("sheet") && q(tab).getAttribute("aria-selected") === "true"; pops.forEach((p) => (p.hidden = true)); sheet(!same); if (!same) q(tab).click(); syncIcons(); return; }
+    const was = !side.hidden && q(tab).getAttribute("aria-selected") === "true"; if (was) { q("#sidebtn").click(); } else { if (side.hidden) q("#sidebtn").click(); q(tab).click(); }
     q("#r-chat").setAttribute("aria-pressed", String(!side.hidden && q("#tabchat").getAttribute("aria-selected") === "true")); q("#r-ppl").setAttribute("aria-pressed", String(!side.hidden && q("#tabppl").getAttribute("aria-selected") === "true")); };
   q("#r-chat").onclick = () => showSide("#tabchat"); q("#r-ppl").onclick = () => showSide("#tabppl");
-  q("#r-full").onclick = () => q("#fullbtn").click();
+  q("#r-full").onclick = () => q(document.body.classList.contains("cb-full") ? "#fullexit" : "#fullbtn").click();
+  // ===== Compact layout (phones, and tablets held upright): the CSS under "Phones and tablets" does the look. =====
+  const cs = document.body.classList, rs = document.documentElement.style, small = matchMedia("(max-width:820px),(max-width:1100px) and (orientation:portrait),(max-height:500px)"), flat = matchMedia("(max-height:500px) and (min-width:500px) and (orientation:landscape)");
+  const syncIcons = () => { const open = (t) => (cs.contains("cmp") ? cs.contains("sheet") : !side.hidden) && q(t).getAttribute("aria-selected") === "true"; q("#r-chat").setAttribute("aria-pressed", String(open("#tabchat"))); q("#r-ppl").setAttribute("aria-pressed", String(open("#tabppl"))); };
+  const sheet = (on) => { cs.toggle("sheet", on); if (!on && document.activeElement && side.contains(document.activeElement)) document.activeElement.blur(); syncIcons(); };
+  const fitScreen = () => { // sizes the sheets need: the icon bar, the toolbar and the on-screen keyboard
+    const vv = window.visualViewport, z = vv ? vv.scale : 1, kb = vv && z < 1.05 ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0;
+    rs.setProperty("--kb", (kb > 80 ? kb : 0) + "px"); rs.setProperty("--vvh", (vv && z < 1.05 ? vv.height : innerHeight) + "px"); cs.toggle("kbd", kb > 80);
+    rs.setProperty("--railh", Math.max(0, innerHeight - rail.getBoundingClientRect().top) + "px"); };
+  const compact = () => { const was = cs.contains("cmp"); cs.toggle("cmp", small.matches); cs.toggle("short", small.matches && flat.matches);
+    if (small.matches && !was) { if (side.hidden) { side.hidden = false; q("#sidebtn").setAttribute("aria-pressed", "true"); } sheet(false); } else if (!small.matches) sheet(false);
+    pops.forEach((p) => (p.hidden = true)); fitScreen(); dispatchEvent(new Event("resize")); };
+  small.addEventListener("change", compact); flat.addEventListener("change", compact); window.addEventListener("resize", fitScreen);
+  if (window.visualViewport) ["resize", "scroll"].forEach((t) => visualViewport.addEventListener(t, fitScreen));
+  ["#panechat", "#paneppl"].forEach((x) => { const b = el("button", "cb-px", "✕"); b.type = "button"; b.setAttribute("aria-label", "Close"); b.onclick = () => sheet(false); q(x).appendChild(b); });
+  document.addEventListener("pointerdown", (e) => { if (cs.contains("sheet") && !e.target.closest(".cb-pane,.cb-rail,.cb-side")) sheet(false); }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && cs.contains("sheet")) sheet(false); });
   q("#r-leave").onclick = (e) => { e.preventDefault(); if (confirm("Leave the class?")) { if (window.avLeave) try { avLeave(); } catch (x) {} thankYou(() => { location.href = q("#back").href; }); } };
   // Badges mirror the chat and hand counts; teacher-only items appear once we know who you are.
   setInterval(() => {
@@ -1717,7 +1807,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   let cur = "pen";
   const press = (k) => { cur = k; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k || (k in { line: 1, arrow: 1, rect: 1, ellipse: 1 } && b.dataset.k === "shapes")))); };
   const closePops = () => [popC, popS, popG, popE].forEach((p) => (p.hidden = true));
-  const openTPop = (p, b) => { const was = !p.hidden; closePops(); if (was) return; p.style.left = Math.max(0, b.offsetLeft - 60) + "px"; p.hidden = false; };
+  const openTPop = (p, b) => { const was = !p.hidden; closePops(); if (was) return; p.style.left = Math.max(0, b.offsetLeft - 60) + "px"; document.documentElement.style.setProperty("--tbxb", innerHeight - tbx.getBoundingClientRect().top + 6 + "px"); p.hidden = false; };
   const annOn = (on) => { if (!!ANN.on !== on) q("#annpen").click(); };
   window.TBX = { pick(k) {
     closePops();
@@ -1946,6 +2036,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
       return b && b.type === "image/webp" && b.size < file.size ? new File([b], file.name.replace(/\.\w+$/, "") + ".webp", { type: "image/webp" }) : file;
     } catch (e) { return file; }
   }
+  compact();
   // Old look, if ever needed: ?classic=1
 })();
 
