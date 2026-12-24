@@ -10,9 +10,12 @@ const BL_CHIP = { draft: '<span class="chip">Draft</span>', sent: '<span class="
 
 async function viewBilling() {
   BL.month = BL.month || blDefaultMonth();
-  let inv, st, set;
+  // This month: what parents owe up to today, worked out live (same numbers as Revenue → Receivable). If it fails, Billing still opens.
+  const thisMonth = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 7);
+  let inv, st, set, rec;
   try {
-    [inv, st, set] = await Promise.all([api("/api/admin/invoices?month=" + BL.month), api("/api/admin/billing/students"), api("/api/admin/billing/settings")]);
+    [inv, st, set, rec] = await Promise.all([api("/api/admin/invoices?month=" + BL.month), api("/api/admin/billing/students"), api("/api/admin/billing/settings"),
+      BL.month === thisMonth ? api("/api/admin/receivables").catch(() => null) : null]);
   } catch (e) {
     $("#view").innerHTML = `<h1>Billing</h1><div class="card"><p class="muted">Not set up yet: run <code>cloudflare/migrations/0014_billing.sql</code> in the D1 console.</p></div>`; return;
   }
@@ -26,6 +29,13 @@ async function viewBilling() {
   const oddDay = (o) => new Date(o.startAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
   const checks = (i) => (noFee(i) ? '<div class="hint" style="color:var(--warn)">No monthly fee set yet.</div>' : "")
     + ((i.oddClasses || []).length ? `<div class="hint" style="color:var(--warn)">${i.oddClasses.length} class${i.oddClasses.length === 1 ? "" : "es"} in the group calendar look${i.oddClasses.length === 1 ? "s" : ""} like someone else's: ${i.oddClasses.map((o) => esc(oddDay(o) + " " + o.title)).join(", ")}</div><button class="btn small secondary" type="button" data-odd="${i.id}" style="margin-top:.3rem">Remove these classes</button>` : "");
+  const recBox = !rec ? "" : ["INR", "USD"].map((cur) => {
+    const rows = rec.rows.filter((x) => x.currency === cur && x.status !== "paid"), sum = (f) => rows.filter(f).reduce((t, x) => t + x.amount, 0);
+    if (!rows.length) return "";
+    const now = sum((x) => x.month === rec.month), old = sum((x) => x.month < rec.month), sent = sum((x) => x.month === rec.month && x.status === "sent"), mon = esc(blMonthName(rec.month));
+    const tile = (n, t) => `<div style="border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;background:var(--surface)"><b style="display:block;font-size:1.4rem">${esc(blMoney(n, cur))}</b><span class="hint">${t}</span></div>`;
+    return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;margin:.8rem 0">${tile(now, `Receivable for ${mon} so far<br>${esc(blMoney(sent, cur))} sent · ${esc(blMoney(now - sent, cur))} not sent yet`)}${tile(old, "Unpaid from earlier months")}${tile(now + old, "Total to collect today")}</div>`;
+  }).join("");
   const invRow = (i) => `<tr><td>${esc(i.studentName)}<div class="hint">${esc(i.number)}</div></td><td><b>${esc(blMoney(i.total, i.currency))}</b><div class="hint">${i.billingType === "fixed" ? "Monthly fee · " + i.lines.filter((l) => l.included).length + " classes" : i.lines.length + " class" + (i.lines.length === 1 ? "" : "es")}</div>${prevDue(i)}${checks(i)}</td>
     <td>${BL_CHIP[i.status]}</td><td><div class="actions" style="margin:0">
       <a class="btn small secondary" href="/invoice?id=${i.id}" target="_blank" rel="noopener">View</a>
@@ -58,6 +68,7 @@ async function viewBilling() {
     <div class="row"><div><label for="bl-month">Month</label><input type="month" id="bl-month" value="${BL.month}"></div></div>
     <div class="actions"><button class="btn" type="button" id="bl-gen">${inv.invoices.length ? "Update drafts" : "Generate invoices"} for ${esc(blMonthName(BL.month))}</button></div>
     <p class="hint">Makes a draft for every switched-on student with billing set up (hourly: completed and missed classes × rate; fixed: the monthly fee). Running it again updates drafts only; sent and paid invoices never change. Parents see an invoice once you mark it <b>Sent</b>. Earlier months that are sent but not paid show as <b>previous due</b> here and on the invoice; mark the old month paid to clear them.</p>
+    ${recBox}${recBox ? '<p class="hint">Counts classes up to now, so it can be ahead of older drafts below: press <b>Update drafts</b> to bring them up to date. Student by student: Revenue → Receivable.</p>' : ""}
     ${inv.invoices.length ? `<table><thead><tr><th>Student</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${inv.invoices.map(invRow).join("")}</tbody></table>` : '<p class="muted">No invoices for this month yet.</p>'}
     ${(inv.archivedDrafts || []).length ? `<p class="hint">Hidden, student archived: ${inv.archivedDrafts.map(esc).join(", ")}. Switch the student on to bill them.</p>` : ""}
     ${(inv.otherDues || []).length ? `<h3>Previous dues, no matching invoice this month</h3><table><thead><tr><th>Student</th><th>Due</th><th>Month</th><th></th></tr></thead><tbody>${inv.otherDues.map(otherRow).join("")}</tbody></table>` : ""}</div>
