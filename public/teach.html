@@ -1153,7 +1153,7 @@ async function viewGlimpse(id) {
       <div style="display:flex;gap:1rem;flex-wrap:wrap"><label>Questions<input id="q-n" type="number" min="1" max="20" value="10" style="width:90px"></label>
       <label>Difficulty<select id="q-diff"><option value="any">Any</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label></div>`}
     </fieldset>
-    <label>Class notes <span class="muted">(PDF or image, up to 25 MB)</span><input id="notes" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
+    <label>Class notes <span class="muted">(PDF or image, up to 25 MB. For homework, use Worksheet above)</span><input id="notes" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
     ${g.hasNotes ? `<p style="margin:.2rem 0 .8rem"><a href="/api/classlog/${id}/notes" target="_blank" rel="noopener">${esc(g.notesName || "Current notes")} ↗</a> <label style="display:inline-flex;gap:.3rem;font-weight:400"><input type="checkbox" id="rmnotes" style="width:auto"> Remove</label></p>` : ""}
     <label>Private note <span class="muted">(only you and the admin see this)</span><textarea id="pnote" rows="2" maxlength="2000">${esc(g.privateNote || "")}</textarea></label>
     <div class="actions"><button class="btn" type="submit" id="save">Save glimpse</button><a class="btn secondary" href="#/glimpse">Cancel</a></div>
