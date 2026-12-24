@@ -614,6 +614,7 @@ function connect() {
         break;
       case "cur": case "space": if (B.ready) B.board.remote(m); break;
       case "cursors": B.cursors = !!m.on; if (!B.cursors) B.board.clearCursors(); curBtn(); break;
+      case "net": if (window.CN) CN.onNet(m); break; // someone else's ping, jitter and loss (class-net.js)
       case "follow": B.follow = m.on; applyAccess(); if (m.on && m.view && !B.me.teacher) B.board.setView(m.view); break;
       case "view": if (B.follow && !B.me.teacher) B.board.setView(m.v); break;
       case "people": presencePops(m.people); $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${p.hand ? "✋ " : ""}${esc(p.name)}</span>`).join(""); drawPeople(m.people); break;
@@ -646,7 +647,7 @@ const avApi = (op, body) => Promise.race([api(`/api/classboard/${SID}/av${SQ}`, 
 const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
 function avAnnounce() {
   if (!AV.on) return;
-  sendMsg({ t: "av", key: AV.key, sid: AV.sid, at: AV.at || 0, mic: AV.mic, cam: AV.cam, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.screen.name + "-screen", kind: "video" }] : []).concat(AV.screen && AV.screen.sound ? [{ name: AV.screen.name + "-saudio", kind: "audio" }] : []) });
+  sendMsg({ t: "av", key: AV.key, sid: AV.sid, at: AV.at || 0, mic: AV.mic, cam: AV.cam && !AV.camHeld, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.screen.name + "-screen", kind: "video" }] : []).concat(AV.screen && AV.screen.sound ? [{ name: AV.screen.name + "-saudio", kind: "audio" }] : []) });
 }
 function avTile(key, name, me) {
   let el = document.getElementById("av-" + key);
@@ -718,7 +719,7 @@ async function avStart() {
       await pc.setRemoteDescription(r.sessionDescription);
     }
     const me = avTile("me", B.me ? B.me.name : "You", true); me.querySelector("video").srcObject = AV.local;
-    AV.on = true; avToggles(); avState(me, AV.mic, AV.cam, "You"); avLayout();
+    AV.on = true; avToggles(); avState(me, AV.mic, AV.cam && !AV.camHeld, "You"); avLayout();
     $("#avjoin").hidden = true; $("#avbar").hidden = false;
     avAnnounce(); recStart();
     avTune(); avSync();
@@ -730,7 +731,7 @@ const AV_MAX = 9;
 function avPick() { // the teacher's camera always; then people already shown; then whoever spoke last
   const L = [...AV.peers.values()].filter((p) => p.av && p.av.tracks.some((t) => /-video$/.test(t.name)));
   L.sort((a, b) => (b.teacher - a.teacher) || (!!b.vid - !!a.vid) || ((b.spoke || 0) - (a.spoke || 0)));
-  L.forEach((p, i) => { p.vid = i < AV_MAX; p.el.classList.toggle("novid", !p.vid); });
+  L.forEach((p, i) => { p.vid = !AV.noVid && i < AV_MAX; p.el.classList.toggle("novid", !p.vid); });
 }
 function avSync() { if (AV.syncQ) return; AV.syncQ = true; avQueue(async () => { AV.syncQ = false; await avSyncNow(); }); }
 async function avSyncNow() {
@@ -776,9 +777,10 @@ async function avSyncNow() {
 // Send a smaller picture of myself as the class grows, so everyone's internet copes. The teacher stays sharper.
 async function avTune() {
   const sd = AV.videoSender, n = AV.peers.size; if (!sd || !sd.getParameters) return;
-  const T = !!(B.me && B.me.teacher), [rate, by] = n <= 2 ? [600000, 1] : T ? [450000, 1] : n <= 6 ? [220000, 1.5] : [130000, 2];
+  const T = !!(B.me && B.me.teacher), [r0, b0] = n <= 2 ? [600000, 1] : T ? [450000, 1] : n <= 6 ? [220000, 1.5] : [130000, 2];
+  const [rate, by, live] = window.CN ? CN.cam(r0, b0) : [r0, b0, true]; // weak internet: a smaller picture, or none, so the voice stays clear (class-net.js)
   if (AV.rate === rate + ":" + by) return;
-  try { const q = sd.getParameters(); if (!q.encodings || !q.encodings[0]) return; q.encodings[0].maxBitrate = rate; q.encodings[0].scaleResolutionDownBy = by; await sd.setParameters(q); AV.rate = rate + ":" + by; } catch (e) { /* keeps the old size */ }
+  try { const q = sd.getParameters(); if (!q.encodings || !q.encodings[0]) return; q.encodings[0].maxBitrate = rate; q.encodings[0].scaleResolutionDownBy = by; q.encodings[0].active = live; await sd.setParameters(q); AV.rate = rate + ":" + by; } catch (e) { /* keeps the old size */ }
 }
 // Green ring on whoever is speaking. A speaker whose camera isn't among those shown takes the place of the quietest one.
 setInterval(() => {
@@ -831,7 +833,7 @@ function avGone(key) {
 function avToggles() {
   $("#avmic").setAttribute("aria-pressed", String(AV.mic)); $("#avcam").setAttribute("aria-pressed", String(AV.cam));
   if (AV.local) { AV.local.getAudioTracks().forEach((t) => t.enabled = AV.mic); AV.local.getVideoTracks().forEach((t) => t.enabled = AV.cam); }
-  const me = document.getElementById("av-me"); if (me) avState(me, AV.mic, AV.cam, "You");
+  const me = document.getElementById("av-me"); if (me) avState(me, AV.mic, AV.cam && !AV.camHeld, "You");
 }
 // Rejoin video after a drop, keeping mic and camera as they were. Tries again a few times, waiting longer each time.
 function avRejoin() {
@@ -854,7 +856,7 @@ function avLeave() {
   const me = document.getElementById("av-me"); if (me) me.remove();
   for (const p of AV.peers.values()) { p.vid = undefined; p.rx = null; p.spoke = 0; p.el.classList.remove("talk", "novid"); p.mids = []; p.names = null; p.screen = null; p.stream = new MediaStream(); p.el.querySelector("video").srcObject = null; }
   if (AV.watch) { AV.watch = false; AV.mic = AV.cam = true; } // was watching only: the next join tries mic and camera again
-  AV.videoSender = null; AV.rate = ""; AV.miss = 0; AV.want = ""; avLayout(); AV.byMid.clear(); $("#avjoin").hidden = false; $("#avbar").hidden = true; $("#avstart").disabled = false;
+  AV.videoSender = null; AV.camHeld = false; AV.rate = ""; AV.miss = 0; AV.want = ""; avLayout(); AV.byMid.clear(); $("#avjoin").hidden = false; $("#avbar").hidden = true; $("#avstart").disabled = false;
 }
 // Mic settings: one voice channel at 48 kHz with the browser's own echo, noise and level control (voiceIsolation where supported).
 const AUDIO_IN = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000, voiceIsolation: true };
@@ -896,14 +898,18 @@ async function avMicTrack() {
     return dest.stream.getAudioTracks()[0];
   } catch (e) { console.warn("noise filter", e); if (ctx) ctx.close().catch(() => {}); toast("Strong noise filter is not available in this browser; using the normal filter."); return plainMic(); }
 }
+// Put a freshly made mic track (new filter, or another microphone) into the running call and the recording.
+async function micSwap() {
+  const old = AV.local.getAudioTracks()[0], t = await avMicTrack();
+  t.enabled = AV.mic; if (AV.audioSender) await AV.audioSender.replaceTrack(t);
+  if (old) { AV.local.removeTrack(old); old.stop(); } AV.local.addTrack(t); recStart();
+}
 function nsButton() { $("#avns").setAttribute("aria-pressed", String(AV.strong)); }
 nsButton();
 $("#avns").onclick = async () => {
   AV.strong = !AV.strong; nsButton();
   if (!AV.on || !AV.raw) return;
-  const old = AV.local.getAudioTracks()[0], t = await avMicTrack();
-  t.enabled = AV.mic; if (AV.audioSender) await AV.audioSender.replaceTrack(t);
-  AV.local.removeTrack(old); AV.local.addTrack(t); old.stop(); recStart();
+  await micSwap();
   toast(AV.strong ? "Strong noise filter on." : "Strong noise filter off.");
 };
 $("#avstart").onclick = avStart;
@@ -2037,4 +2043,5 @@ addEventListener("message", (e) => {
     .observe(document.body, { childList: true });
 })();
 </script>
+<script src="/class-net.js"></script>
 </body></html>

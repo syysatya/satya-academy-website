@@ -248,6 +248,17 @@ export function avMessage(raw: string): { av: Record<string, unknown> | null } |
   return { av: { key: m.key, sid: m.sid, tracks, mic: m.mic !== false, cam: m.cam !== false, hand: m.hand === true, at: typeof m.at === "number" && Number.isFinite(m.at) ? m.at : 0 } };
 }
 
+// Connection numbers from one person (public/class-net.js): only known fields, as sensible numbers.
+export function netMessage(raw: string): Record<string, number> | null {
+  if (raw.length > 500) return null;
+  let m: Record<string, unknown>;
+  try { m = JSON.parse(raw); } catch { return null; }
+  if (m.t !== "net") return null;
+  const out: Record<string, number> = {};
+  for (const k of ["rtt", "jitter", "upLoss", "downLoss", "delay", "lag", "lvl"]) if (typeof m[k] === "number" && Number.isFinite(m[k])) out[k] = Math.min(60000, Math.max(0, m[k] as number));
+  return out;
+}
+
 // Class chat: { t: "chat", text } -> a message everyone sees (and people who join later, up to CHAT_KEEP).
 export const CHAT_KEEP = 200;
 export interface ChatMsg { id: string; by: number; name: string; teacher: boolean; text: string; at: number }

@@ -17,7 +17,7 @@ import { roomHostId } from "./rooms";
 import { recordJoin } from "./attendance";
 import { finishClass, transcribePiece } from "./class-ai";
 import { classLinkKey } from "./session-links";
-import { annMessage, joinSnaps, type Snap, canChat, canDraw, permsOf, type Ann, avMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
+import { annMessage, joinSnaps, type Snap, canChat, canDraw, permsOf, type Ann, avMessage, netMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
 interface SetPlayer { name: string; p: Record<number, number>; sub?: boolean }
@@ -249,6 +249,7 @@ export class ClassBoard extends DurableObject<Env> {
   private endAt() { const t = Date.parse(this.endBase); return isNaN(t) ? "" : new Date(t + this.ext * 60000).toISOString(); }
   private chat: ChatMsg[] | null = null;
   private quiz: LiveQuiz | null = null;
+  private netAt = new WeakMap<WebSocket, number>(); // last connection numbers per connection (flood guard)
   private sent = new Map<WebSocket, number[]>(); // recent chat times per connection (flood guard)
   private async chatLog() { return this.chat ??= (await this.ctx.storage.get<ChatMsg[]>("chat")) ?? []; }
 
@@ -409,6 +410,12 @@ export class ClassBoard extends DurableObject<Env> {
       let m: Row; try { m = JSON.parse(message); } catch { return; }
       const id = Number(m.id) || 0, msg = { t: "hostav", mic: m.mic === false ? false : undefined, cam: m.cam === false ? false : undefined };
       for (const s of this.sockets(ws)) { const a = s.deserializeAttachment() as BoardTag | null; if (a && !a.teacher && (!id || a.id === id)) this.send(s, msg); }
+      return;
+    }
+    if (message.startsWith('{"t":"net"')) { // ping, jitter, loss (about every 10 s): students' go to the teacher only, the teacher's to everyone. Not stored.
+      const net = netMessage(message), now = Date.now(); if (!net || now - (this.netAt.get(ws) || 0) < 4000) return;
+      this.netAt.set(ws, now);
+      for (const s of this.sockets(ws)) { const a = s.deserializeAttachment() as BoardTag | null; if (s !== ws && a && (a.teacher || tag.teacher)) this.send(s, { ...net, t: "net", id: tag.id, name: tag.name, teacher: tag.teacher }); }
       return;
     }
     if (message.startsWith('{"t":"chat"')) {
