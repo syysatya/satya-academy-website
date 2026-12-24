@@ -88,3 +88,32 @@ test("the admin's hours fall back to the old teaching-hours setting", async () =
   assert.equal(week.body.hours.tz, "UTC");
   assert.equal(week.body.teacher.isAdmin, true);
 });
+
+test("the admin's linked calendar is busy even when it was set to 'Not counted'", async () => {
+  const { DB, h } = setup();
+  const { slotContext } = await import("../cloudflare/availability.ts");
+  const at = (d, n = 0) => iso(h + d * DAY + n * HOUR);
+  DB.raw.exec(`INSERT INTO calendar_sources (calendar_id, name, ignored, availability) VALUES ('cy', 'Code Young', 0, 0), ('own', 'Demos', 0, 0);
+    INSERT INTO calendar_students (calendar_id, user_id) VALUES ('cy', 2);
+    INSERT INTO class_sessions (id, calendar_id, event_id, title, start_at, end_at, gcal_status) VALUES
+      (20, 'cy', 'c1', 'Code Young', '${at(2)}', '${at(2, 1)}', 'confirmed'), (21, 'cy', 'c2', 'Code Young', '${at(4)}', '${at(4, 1)}', 'cancelled'),
+      (22, 'own', 'c3', 'Demo', '${at(6)}', '${at(6, 1)}', 'confirmed');
+    INSERT INTO app_settings (key, value) VALUES ('teacher_busy', '[]'), ('teacher_busy_synced_at', '${new Date().toISOString()}');`);
+  const starts = (await slotContext(DB, 1, Date.now())).busy.map((b) => b[0]);
+  assert.ok(starts.includes(h + 2 * DAY), "the linked class is busy");
+  assert.ok(!starts.includes(h + 4 * DAY), "a cancelled class is free again");
+  assert.ok(!starts.includes(h + 6 * DAY), "an unlinked calendar keeps its own setting");
+  assert.ok(!starts.includes(h + 3 * DAY), "another teacher's class does not block the admin");
+});
+
+test("the Google script is asked for busy times of the admin's linked calendars", async () => {
+  const { DB } = setup();
+  const { handleClasses } = await import("../cloudflare/classes.ts");
+  DB.raw.exec(`INSERT INTO calendar_sources (calendar_id, name, ignored, availability) VALUES ('cy', 'Code Young', 0, 0), ('demo', 'Demos', 0, 0), ('pers', 'Personal', 1, 1), ('ign', 'Old', 1, 0);
+    UPDATE calendar_sources SET availability = 0 WHERE calendar_id = 'calA';
+    INSERT INTO calendar_students (calendar_id, user_id) VALUES ('cy', 2), ('ign', 2);`);
+  const key = (await call(DB, handleClasses, "POST", "/api/admin/classes/sync-key", {}, admin)).body.key;
+  const res = await handleClasses(new Request("https://satyaacademy.org/api/calendar-sync/calendars", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key, "X-Sync-Key": key }, body: JSON.stringify({ calendars: [] }) }), { DB });
+  assert.equal(res.status, 200);
+  assert.deepEqual((await res.json()).availability.sort(), ["cy", "pers"]);
+});

@@ -1,4 +1,4 @@
-// Teacher dashboard → Classes tab: connect Google Calendar, link calendars to students, mark no-shows.
+// Admin → Classes tab: connect Google Calendar, answer class requests, mark no-shows. Calendars are linked in Teachers.
 // The class times come from Google Calendar through a small Google Apps Script (CLASS_SYNC_SCRIPT below).
 
 const CLASS_SYNC_SCRIPT = `// Satya Academy – Google Calendar sync and Drive backup (version 5).
@@ -224,7 +224,7 @@ const CLASS_SYNC_MANIFEST = `{
 const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const dayShift = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
 const dayIso = (s, plus = 0) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d + plus).toISOString(); }; // local midnight
-const CL = { student: "", from: dayShift(-14), to: dayShift(7), editing: null, script: null, hoursOpen: false };
+const CL = { student: "", from: dayShift(-14), to: dayShift(7), script: null, hoursOpen: false };
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const minText = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const rangesText = (ranges) => (ranges || []).map(([a, b]) => minText(a) + "-" + minText(b)).join(", ");
@@ -360,9 +360,7 @@ async function viewClasses() {
     api(`/api/admin/classes/stats?from=${encodeURIComponent(dayIso(CL.from))}&to=${encodeURIComponent(dayIso(CL.to, 1))}${CL.student ? "&student=" + CL.student : ""}`).catch(() => null),
     api("/api/admin/bookings").catch(() => null),
   ]);
-  const byId = new Map(ov.students.map((s) => [s.id, s]));
-  const active = ov.calendars.filter((c) => !c.ignored), ignored = ov.calendars.filter((c) => c.ignored);
-  const linkedCount = active.filter((c) => c.studentIds.length).length;
+  const active = ov.calendars.filter((c) => !c.ignored), linkedCount = active.filter((c) => c.studentIds.length).length;
 
   const steps = `<ol class="steps">
     <li>Click <b>Create sync key &amp; script</b> below and copy the script.</li>
@@ -371,7 +369,7 @@ async function viewClasses() {
     <li>Click <b>⚙ Project Settings</b> (left side) → tick <b>Show "appsscript.json" manifest file</b>. Go back to <b>Editor</b>, open <code>appsscript.json</code>, replace everything with the second box below, and Save.</li>
     <li>On the left, click <b>+</b> next to <b>Services</b> → choose <b>Google Calendar API</b> → <b>Add</b>. (This switches the Calendar API on for the script.)</li>
     <li>Back in <code>Code.gs</code>, choose <b>setup</b> in the function list at the top and press <b>Run</b>. Google asks for permission: <b>Review permissions</b> → your account → <b>Advanced</b> → <b>Go to … (unsafe)</b> → <b>Allow</b>. (Google shows this for any script you write yourself. It reads your calendars, and only moves a class after you approve a student's change request here.)</li>
-    <li>Come back here and reload. Your calendars appear under <b>Link calendars to students</b>. After linking, classes arrive within 15 minutes.</li></ol>`;
+    <li>Come back here and reload. Your calendars appear in <b>Teachers → Class calendars</b>. After linking, classes arrive within 15 minutes.</li></ol>`;
 
   const scriptBox = CL.script ? `<div class="card" style="background:var(--surface2)"><p><b>Script (Code.gs)</b> — contains your private sync key, don't share it.</p>
       <textarea id="cl-script" rows="8" readonly style="font-family:monospace;font-size:.8rem">${esc(CL.script)}</textarea>
@@ -380,29 +378,6 @@ async function viewClasses() {
       <div class="actions"><button class="btn small secondary" type="button" data-copy="cl-manifest">Copy manifest</button></div>
       <p class="hint">Pasted both and ran <b>setup</b>? Close this box. The key is no longer shown after you close it or reload the page.</p>
       <div class="actions"><button class="btn small" type="button" id="cl-script-done">Done — close</button></div></div>` : "";
-
-  // One click: do this calendar's events count as busy when students pick a new class time?
-  const busyBtn = (c) => c.availability === 0
-    ? `<button class="btn small secondary" type="button" data-busy="${esc(c.id)}" data-on="1" title="Events here do NOT block students' new class times. Click to count them as busy.">✗ Not counted</button>`
-    : `<button class="btn small" type="button" data-busy="${esc(c.id)}" data-on="0" title="Events here block students' new class times. Click to stop counting them.">✓ Busy</button>`;
-  const calRow = (c) => {
-    const names = c.studentIds.map((id) => byId.get(id)).filter(Boolean).map((s) => `<span class="chip">${esc(s.displayName)}</span>`).join(" ");
-    const sug = !c.studentIds.length && !c.ignored ? suggestStudents(c, ov.students.filter((s) => s.active)) : [];
-    const offNames = c.studentIds.map((id) => byId.get(id)).filter((s) => s && !s.active).map((s) => esc(s.displayName)).join(", ");
-    if (CL.editing === c.id) {
-      return `<tr><td colspan="4"><form id="cl-edit"><p style="margin-top:0"><b>${esc(c.name)}</b></p>
-        <p class="hint">Tick every student who attends classes on this calendar (more than one for a group class).</p>
-        <div class="checkgrid">${ov.students.filter((s) => s.active).map((s) => `<label class="check"><input type="checkbox" value="${s.id}" ${c.studentIds.includes(s.id) ? "checked" : ""}> ${esc(s.displayName)}</label>`).join("") || '<span class="muted">Add students first (Students tab).</span>'}</div>
-        ${offNames ? `<p class="hint">Switched off: ${offNames}. Their link is kept, and comes back when you switch them on.</p>` : ""}
-        <label class="check" style="margin-top:.6rem"><input type="checkbox" id="cl-ign" ${c.ignored ? "checked" : ""}> Ignore this calendar (not my Satya Academy classes, e.g. Codeyoung or personal)</label>
-        <label class="check"><input type="checkbox" id="cl-avail" ${c.availability !== 0 ? "checked" : ""}> I'm busy during this calendar's events (students can't move a class onto them — keep this on for Codeyoung, Preply, personal)</label>
-        <div class="actions"><button class="btn small" type="submit">Save</button><button class="btn small secondary" type="button" id="cl-cancel">Cancel</button></div></form></td></tr>`;
-    }
-    return `<tr><td>${esc(c.name)}<div class="hint">${c.lastSyncedAt ? "Classes synced " + agoText(c.lastSyncedAt.replace(" ", "T") + "Z") : c.studentIds.length ? "Waiting for the next sync" : ""}</div>${c.studentsOff && c.ignored ? `<div class="hint">Ignored because the student is switched off. Its times are free.</div>` : ""}</td>
-      <td>${names || (sug.length ? `<span class="muted">Suggested:</span> ${sug.map((s) => `<button class="btn small secondary" type="button" data-quick="${esc(c.id)}" data-sid="${s.id}">Link ${esc(s.displayName)}</button>`).join(" ")}` : '<span class="muted">Not linked</span>')}</td>
-      <td>${busyBtn(c)}</td>
-      <td><button class="btn small secondary" type="button" data-edit="${esc(c.id)}">Change</button></td></tr>`;
-  };
 
   const counts = { upcoming: 0, live: 0, completed: 0, cancelled: 0, expired: 0 };
   list.classes.forEach((c) => { if (!c.hidden) counts[c.status]++; });
@@ -418,14 +393,10 @@ async function viewClasses() {
   ${bookingsCard(bk)}
   <div class="card"><h2 style="margin-top:0">Google Calendar</h2>
     <p>${ov.connected ? (ov.lastSyncAt ? `✅ Connected. Last sync ${esc(agoText(ov.lastSyncAt))}.` : "🔑 Sync key created. Waiting for the first sync from Google — finish the steps below.") : "Not connected yet. Follow these steps once (about 5 minutes)."}</p>
+    ${active.length ? `<p class="muted">${linkedCount} of ${active.length} calendars are linked to students. Link students, teacher, pay and course in <a href="#teachers">Teachers → Class calendars</a>.</p>` : ""}
     <details ${ov.connected && ov.lastSyncAt ? "" : "open"}><summary>Setup steps</summary>${steps}</details>
     <div class="actions"><button class="btn ${ov.connected ? "secondary" : ""}" type="button" id="cl-key">${ov.connected ? "Create a new sync key & script" : "Create sync key & script"}</button></div>
     ${scriptBox}</div>
-
-  <div class="card tablewrap"><h2 style="margin-top:0">Link calendars to students</h2>
-    <p class="hint">Only linked calendars are shown to students. <b>Blocks class changes</b>: ✓ Busy means students can't move a class onto that calendar's events (keep it on for Code Young, Preply, personal and every class calendar). ${linkedCount} of ${active.length} calendars linked.</p>
-    ${active.length ? `<table><thead><tr><th>Google calendar</th><th>Students</th><th title="Can students move a class onto this calendar's events?">Blocks class changes</th><th></th></tr></thead><tbody>${active.map(calRow).join("")}</tbody></table>` : '<p class="muted">No calendars yet. They appear after the script runs for the first time.</p>'}
-    ${ignored.length ? `<details style="margin-top:.8rem"><summary>Ignored calendars (${ignored.length})</summary><table><tbody>${ignored.map(calRow).join("")}</tbody></table></details>` : ""}</div>
 
   ${monthlyCard(stats)}
   <div class="card tablewrap"><h2 style="margin-top:0">Classes and attendance</h2>
@@ -438,7 +409,7 @@ async function viewClasses() {
     ${list.classes.length ? `<table><thead><tr><th>When (your time)</th><th>Student</th><th>Class</th><th>Status</th><th>Mark</th></tr></thead><tbody>
     ${list.classes.map((c) => `<tr><td style="white-space:nowrap">${esc(classWhen(c))}${c.rescheduledFrom ? `<div class="hint">Moved from ${esc(classWhen({ startAt: c.rescheduledFrom, endAt: c.rescheduledFrom }).split(" – ")[0])}</div>` : ""}</td>
       <td>${esc(c.studentName)}</td><td>${esc(c.title)} <a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener" title="Open the live class board">Board</a></td><td>${c.hidden ? '<span class="chip">Hidden</span>' : classChip(c.status)}</td><td>${markBtns(c)}</td></tr>`).join("")}</tbody></table>`
-      : '<p class="muted">No classes in these dates. Link calendars above, then wait for the next sync.</p>'}</div>`;
+      : '<p class="muted">No classes in these dates. Link calendars in Teachers → Class calendars, then wait for the next sync.</p>'}</div>`;
 
   $("#cl-key").addEventListener("click", () => guarded($("#cl-key"), async () => {
     if (ov.connected && !confirm("Create a new key? The script you already set up in Google will stop working until you paste the new script into it.")) return;
@@ -449,30 +420,11 @@ async function viewClasses() {
   }));
   const scriptDone = $("#cl-script-done");
   if (scriptDone) scriptDone.addEventListener("click", () => { CL.script = null; viewClasses(); });
-  document.querySelectorAll("[data-busy]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
-    await api("/api/admin/classes/calendar-busy", { json: { calendarId: b.dataset.busy, busy: b.dataset.on === "1" } });
-    toast(b.dataset.on === "1" ? "Counted as busy — students' free times update within 15 minutes" : "No longer counted as busy");
-    await viewClasses();
-  })));
   document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
     const ta = $("#" + b.dataset.copy);
     try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand("copy"); }
     toast("Copied");
   }));
-  document.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => { CL.editing = b.dataset.edit; viewClasses(); }));
-  document.querySelectorAll("[data-quick]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
-    await api("/api/admin/classes/calendar", { json: { calendarId: b.dataset.quick, studentIds: [Number(b.dataset.sid)], ignored: false } });
-    toast("Linked"); await viewClasses();
-  })));
-  const edit = $("#cl-edit");
-  if (edit) {
-    $("#cl-cancel").addEventListener("click", () => { CL.editing = null; viewClasses(); });
-    edit.addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
-      const ids = [...edit.querySelectorAll(".checkgrid input:checked")].map((i) => Number(i.value));
-      await api("/api/admin/classes/calendar", { json: { calendarId: CL.editing, studentIds: ids, ignored: $("#cl-ign").checked, availability: $("#cl-avail").checked } });
-      CL.editing = null; toast("Saved"); await viewClasses();
-    }); });
-  }
   document.querySelectorAll("[data-rs]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     let note = "";
     if (b.dataset.rs === "decline") {

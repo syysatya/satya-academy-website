@@ -74,7 +74,8 @@ async function changesFor(db: D1Database, teacherId: number, fromIso: string, to
   return results;
 }
 async function classesFor(db: D1Database, teacherId: number, fromIso: string, toIso: string) {
-  const { results } = await db.prepare(`SELECT s.id, s.title, s.start_at, s.end_at FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id
+  const { results } = await db.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.gcal_status,
+      EXISTS (SELECT 1 FROM calendar_students st WHERE st.calendar_id = cs.calendar_id) AS linked FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id
     WHERE ${TEACHES} AND cs.ignored = 0 AND s.gcal_status <> 'removed' AND s.hidden = 0 AND s.end_at > ?2 AND s.start_at < ?3 AND s.start_at > ?4 ORDER BY s.start_at`)
     .bind(teacherId, fromIso, toIso, new Date(Date.parse(fromIso) - 86400000).toISOString()).all<Row>();
   return results;
@@ -101,7 +102,8 @@ export async function slotContext(db: D1Database, teacherId: number | null, nowM
   if (admin) {
     const b = await loadBusy(db);
     if (!busyFresh(b.syncedAt, nowMs)) return { open: false, notice: "Changing class times is paused for a moment. Please try again later.", hours, extra, busy };
-    busy = busy.concat(b.blocks);
+    // The admin's linked classes are busy too, whatever the calendar's own setting and without waiting for the script.
+    busy = busy.concat(b.blocks, toBlocks((await classesFor(db, teacherId, fromIso, toIso)).filter((c) => c.gcal_status === "confirmed" && c.linked === 1)));
   } else {
     busy = busy.concat(toBlocks(await classesFor(db, teacherId, fromIso, toIso)));
   }

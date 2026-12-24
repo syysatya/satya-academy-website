@@ -1,6 +1,19 @@
 // Admin → Teachers tab: teacher accounts, pay per class, and which calendars (students) each teacher teaches.
+// The calendar table here is the only place where calendars are linked to students (Classes only shows the sync).
+const TC = { editing: null };
 async function viewTeachers() {
-  const d = await api("/api/admin/teachers"), view = $("#view");
+  const [d, ov] = await Promise.all([api("/api/admin/teachers"), api("/api/admin/classes/overview").catch(() => null)]), view = $("#view");
+  const shown = new Set(d.calendars.map((c) => c.id)), others = ov ? ov.calendars.filter((c) => !shown.has(c.id)) : [];
+  const unlinked = others.filter((c) => !c.ignored), ignored = others.filter((c) => c.ignored), cal = (id) => ov && ov.calendars.find((c) => c.id === id);
+  const synced = (id) => { const c = cal(id); return c && c.lastSyncedAt ? " · synced " + esc(agoText(c.lastSyncedAt.replace(" ", "T") + "Z")) : ov ? " · waiting for the next sync" : ""; };
+  const editRow = (c, cols) => calendarForm(c, ov, d.calendars.find((x) => x.id === c.id), d.teachers, cols);
+  const otherTable = (list) => `<div class="tablewrap"><table><thead><tr><th>Calendar</th><th>Student</th><th>Blocks your free times</th><th></th></tr></thead><tbody>${list.map((c) => {
+    if (TC.editing === c.id) return editRow(c, 4);
+    const sug = c.ignored ? [] : suggestStudents(c, ov.students.filter((s) => s.active));
+    return `<tr><td>${esc(c.name)}${c.studentsOff && c.ignored ? '<div class="hint">Ignored because the student is switched off. Its times are free.</div>' : ""}</td>
+      <td>${sug.map((s) => `<button class="btn small secondary" type="button" data-quick="${esc(c.id)}" data-sid="${s.id}">Link ${esc(s.displayName)}</button>`).join(" ") || '<span class="muted">Not linked</span>'}</td>
+      <td><button class="btn small ${c.availability === 0 ? "secondary" : ""}" type="button" data-busy="${esc(c.id)}" data-on="${c.availability === 0 ? 1 : 0}" title="Click to change">${c.availability === 0 ? "Not counted" : "✓ Busy"}</button></td>
+      <td><button class="btn small secondary" type="button" data-caledit="${esc(c.id)}">Change</button></td></tr>`; }).join("")}</tbody></table></div>`;
   const opts = (sel) => d.teachers.filter((t) => t.active).map((t) => `<option value="${t.isAdmin ? "" : t.id}" ${(t.isAdmin ? sel == null : sel === t.id) ? "selected" : ""}>${esc(t.name)}${t.isAdmin ? " (you)" : ""}</option>`).join("");
   const usual = (c) => d.teachers.find((t) => (c.teacherId == null ? t.isAdmin : t.id === c.teacherId)) || { pay: 0, currency: "INR" };
   view.innerHTML = `<div class="card" id="pwbox" hidden style="border:2px solid var(--ok)"></div><div class="card"><h2 style="margin-top:0">Teachers</h2>
@@ -22,14 +35,19 @@ async function viewTeachers() {
       <label>Pay per class<span style="display:flex;gap:.4rem"><input id="t-pay" type="number" min="0" step="1" value="0"><select id="t-cur"><option>INR</option><option>USD</option></select></span></label>
       <div class="actions"><button class="btn" type="submit">Add teacher</button></div></form>
     <p class="hint">Share the username and first password with the teacher. They choose their own password when they first log in.</p></div>
-    <div class="card"><h2 style="margin-top:0">Who teaches each student</h2>
-    <p class="muted">Calendars you create stay in your Google account; here you choose the teacher for each one. <b>Pay per class</b> is what the teacher gets for each completed class with that student: leave it empty for the teacher's usual pay. A change also updates classes already taught, in every month.</p>
-    <div class="tablewrap"><table><thead><tr><th>Calendar</th><th>Student</th><th>Teacher</th><th>Pay per class${newDot("class-pay")}</th><th>Course</th><th>Glimpse needed</th></tr></thead><tbody>
-    ${d.calendars.map((c) => `<tr><td>${esc(c.name)}</td><td>${esc(c.students || "")}</td><td><select data-cal="${esc(c.id)}" aria-label="Teacher for ${esc(c.name)}">${opts(c.teacherId)}</select></td>
+    <div class="card"><h2 style="margin-top:0">Class calendars: who teaches each student</h2>
+    <p class="muted">One row per Google calendar. A linked calendar is always <b>busy</b> for its teacher, so students can't be offered those times. <b>Pay per class</b> is for each completed class: leave it empty for the teacher's usual pay. A change also updates classes already taught, in every month.</p>
+    ${d.calendars.length ? `<div class="tablewrap"><table><thead><tr><th>Calendar</th><th>Students</th><th>Teacher</th><th>Pay per class${newDot("class-pay")}</th><th>Course</th><th>Glimpse needed</th></tr></thead><tbody>
+    ${d.calendars.map((c) => TC.editing === c.id ? editRow(cal(c.id), 6) : `<tr><td>${esc(c.name)}<div class="hint">Busy for ${esc(usual(c).name || "the teacher")}${synced(c.id)}</div></td>
+      <td>${esc(c.students || "")}${ov ? `<div><button class="btn small secondary" type="button" data-caledit="${esc(c.id)}" aria-label="Change students for ${esc(c.name)}">Change</button></div>` : ""}</td><td><select data-cal="${esc(c.id)}" aria-label="Teacher for ${esc(c.name)}">${opts(c.teacherId)}</select></td>
       <td><span style="display:flex;gap:.4rem;align-items:center"><input type="number" min="0" step="1" data-calpay="${esc(c.id)}" value="${c.payRate ?? ""}" placeholder="${usual(c).pay}" style="width:100px" aria-label="Pay per class for ${esc(c.name)}, empty for the usual ${usual(c).pay}"><span class="hint">${esc(usual(c).currency)}</span></span></td>
       <td><select data-calcourse="${esc(c.id)}" aria-label="Course for ${esc(c.name)}" title="The teacher sees only this course's plan, homework and quizzes for the student"><option value="">— Choose —</option>${(d.courses || []).map((k) => `<option value="${k.id}" ${k.id === c.courseId ? "selected" : ""}>${esc(k.title)}</option>`).join("")}</select></td>
       <td><input type="checkbox" data-needlog="${esc(c.id)}" ${c.needsLog ? "checked" : ""} style="width:auto" aria-label="Glimpse needed for ${esc(c.name)}"></td></tr>`).join("")}
-    </tbody></table></div></div>`;
+    </tbody></table></div>` : '<p class="muted">No calendar is linked to a student yet.</p>'}
+    ${unlinked.length ? `<h3 style="margin-top:1.4rem">Not linked to a student (${unlinked.length})</h3><p class="hint">Link one when it is a student's class. <b>Busy</b> means its events block your own free times (keep it on for personal and Preply).</p>${otherTable(unlinked)}` : ""}
+    ${ignored.length ? `<details style="margin-top:.8rem" ${ignored.some((c) => c.id === TC.editing) ? "open" : ""}><summary>Ignored calendars (${ignored.length})</summary>${otherTable(ignored)}</details>` : ""}
+    ${ov ? "" : '<p class="hint">The other calendars could not be loaded. Reload to try again.</p>'}</div>`;
+  bindCalendars(view, ov, d);
   view.querySelectorAll("[data-savepay]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     const id = b.dataset.savepay; await api(`/api/admin/teachers/${id}`, { json: { pay: Number($(`[data-pay="${id}"]`).value), currency: $(`[data-cur="${id}"]`).value } }); toast("Pay saved."); await viewTeachers();
   })));
@@ -67,6 +85,37 @@ async function viewTeachers() {
   }); });
   drawOffers(view);
   drawTeachingProfiles(view);
+}
+
+// Edit one calendar: its students, and whether it is ignored. row = its line in the linked table (none when not linked).
+function calendarForm(c, ov, row, teachers, cols) {
+  const byId = new Map(ov.students.map((s) => [s.id, s])), off = c.studentIds.map((id) => byId.get(id)).filter((s) => s && !s.active).map((s) => esc(s.displayName)).join(", ");
+  const other = row && row.teacherId != null ? teachers.find((t) => t.id === row.teacherId && !t.isAdmin) : null;
+  return `<tr><td colspan="${cols}"><form id="cal-form"><p style="margin-top:0"><b>${esc(c.name)}</b></p>
+    <p class="hint">Tick every student who attends classes on this calendar (more than one for a group class).</p>
+    <div class="checkgrid">${ov.students.filter((s) => s.active).map((s) => `<label class="check"><input type="checkbox" value="${s.id}" ${c.studentIds.includes(s.id) ? "checked" : ""}> ${esc(s.displayName)}</label>`).join("") || '<span class="muted">Add students first (Students tab).</span>'}</div>
+    ${off ? `<p class="hint">Switched off: ${off}. Their link is kept, and comes back when you switch them on.</p>` : ""}
+    <label class="check" style="margin-top:.6rem"><input type="checkbox" id="cal-ign" ${c.ignored ? "checked" : ""}> Ignore this calendar (not a Satya Academy class)</label>
+    ${row && !other ? "" : `<label class="check"><input type="checkbox" id="cal-avail" ${c.availability !== 0 ? "checked" : ""}> ${other ? `Also block my own free times during these classes (${esc(other.name)} is always busy then)` : "Block my free times during this calendar's events"}</label>`}
+    <div class="actions"><button class="btn small" type="submit">Save</button><button class="btn small secondary" type="button" id="cal-cancel">Cancel</button></div></form></td></tr>`;
+}
+function bindCalendars(view, ov, d) {
+  const on = (sel, fn) => view.querySelectorAll(sel).forEach((b) => b.addEventListener("click", () => fn(b)));
+  on("[data-caledit]", (b) => { TC.editing = b.dataset.caledit; viewTeachers(); });
+  on("[data-quick]", (b) => guarded(b, async () => {
+    await api("/api/admin/classes/calendar", { json: { calendarId: b.dataset.quick, studentIds: [Number(b.dataset.sid)], ignored: false } });
+    toast("Linked. Classes arrive within 15 minutes."); await viewTeachers(); }));
+  on("[data-busy]", (b) => guarded(b, async () => {
+    await api("/api/admin/classes/calendar-busy", { json: { calendarId: b.dataset.busy, busy: b.dataset.on === "1" } });
+    toast((b.dataset.on === "1" ? "Counted as busy" : "No longer counted as busy") + ". Free times update within 15 minutes."); await viewTeachers(); }));
+  const f = view.querySelector("#cal-form"); if (!f) return;
+  f.scrollIntoView({ block: "center" });
+  f.querySelector("#cal-cancel").onclick = () => { TC.editing = null; viewTeachers(); };
+  f.addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
+    const av = f.querySelector("#cal-avail");
+    await api("/api/admin/classes/calendar", { json: { calendarId: TC.editing, studentIds: [...f.querySelectorAll(".checkgrid input:checked")].map((i) => Number(i.value)), ignored: f.querySelector("#cal-ign").checked, ...(av ? { availability: av.checked } : {}) } });
+    TC.editing = null; toast("Saved."); await viewTeachers();
+  }); });
 }
 
 // Shows a teacher's login details until the admin closes the box, with a Copy button.
@@ -112,7 +161,7 @@ async function drawOffers(view) {
   let d; try { d = await api("/api/admin/offers"); } catch (e) { box.innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
   const money = (o) => (o.currency === "USD" ? "US$" : "₹") + Number(o.rate).toLocaleString("en-IN");
   const chip = { draft: "", sent: "warn", accepted: "ok", withdrawn: "bad" }, label = { draft: "Draft", sent: "Waiting for teacher", accepted: "Accepted", withdrawn: "Withdrawn" };
-  const list = () => `<div class="sectionhead" style="margin:0"><h2 style="margin:0">Offer letters</h2><div class="row" style="gap:.4rem"><button class="btn secondary small" type="button" id="of-tpl">Edit standard terms</button><button class="btn small" type="button" id="of-new"${d.teachers.length ? "" : " disabled"}>＋ New offer letter</button></div></div>
+  const list = () => `<div class="cardhead"><h2>Offer letters</h2><div class="actions" style="margin:0"><button class="btn secondary small" type="button" id="of-tpl">Edit standard terms</button><button class="btn small" type="button" id="of-new"${d.teachers.length ? "" : " disabled"}>＋ New offer letter</button></div></div>
     <p class="muted">Rate per completed class, subjects, start date and terms. The teacher accepts on the site by typing their name; accepting also sets their pay per class.${d.teachers.length ? "" : " Add a teacher above first."}</p>
     ${d.offers.length ? `<div class="tablewrap"><table><thead><tr><th>Teacher</th><th>Subjects</th><th>Rate</th><th>Status</th><th></th></tr></thead><tbody>${d.offers.map((o) => `<tr><td>${esc(o.teacher)}</td><td>${esc(o.subjects)}</td><td>${esc(money(o))}</td>
       <td><span class="chip ${chip[o.status]}">${label[o.status]}</span>${o.acceptedAt ? `<div class="muted" style="font-size:.8rem">${esc(o.acceptedAt.slice(0, 10))}</div>` : ""}</td>
