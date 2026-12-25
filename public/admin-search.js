@@ -30,6 +30,7 @@
     ["Student LPs / lesson plans", "plans", "", "learning plan lesson plan course plan goal roadmap approve delete request"],
     ["Class AI summaries & violations", "classai", "", "recording transcript ai summary talk time violation"],
     ["Bug reports & after-class feedback", "bugs", "", "bug issue problem feedback"],
+    ["Roadmap, releases & development log", "product", "", "product management feature idea plan roadmap release kanban board task pull request development tracking"],
     ["Site speed & usage", "health", "", "cloudflare database storage usage limits performance speed"],
     ["Monthly report & payouts", "reports", "", "analytics attendance monthly teacher payouts report"],
     ["Teacher ratings, comments & photos", "tfeedback", "", "teacher feedback rating stars review praise photo avatar profile picture idea thanks"],
