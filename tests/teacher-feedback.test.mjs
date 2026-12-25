@@ -93,3 +93,9 @@ test("the public list: only filled-in, active, visible teachers; the admin can f
   await ad("5/website", { show: false }); assert.equal((await pub()).length, 0); await ad("5/website", { show: true }); assert.equal((await pub()).length, 1);
   DB.raw.exec("UPDATE teachers SET active = 0 WHERE id = 5"); assert.equal((await pub()).length, 0); assert.equal((await ad("99/website", { show: true })).status, 404);
 });
+
+test("classes of other companies (Glimpse needed off) are not counted as Satya Academy classes", async () => {
+  const { DB, call } = setup(); assert.equal((await call("teacher", "/api/teach/growth")).body.classes, 12);
+  DB.raw.exec("INSERT INTO calendar_sources (calendar_id,name,teacher_id,needs_log) VALUES ('cy','Code Young',5,0); INSERT INTO calendar_students VALUES ('cy',2); INSERT INTO class_sessions (calendar_id,event_id,title,start_at,end_at) VALUES ('cy','z','CY','2026-01-05T10:00:00.000Z','2026-01-05T11:00:00.000Z'),('c','y2k','Math','2000-01-01T00:00:00.000Z','2000-01-02T00:00:00.000Z')");
+  const g = (await call("teacher", "/api/teach/growth")).body; assert.deepEqual([g.classes, g.students], [12, 1]);
+});
