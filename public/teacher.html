@@ -30,7 +30,7 @@
 <script src="/teacher-manage.js"></script>
 <script src="/teacher-trials.js"></script>
 <script src="/teacher-viewas.js"></script>
-<script src="/teacher-teachers.js"></script><script src="/admin-search.js"></script><script src="/teacher-reports.js"></script><script src="/teacher-revenue.js"></script><script src="/teacher-payroll.js"></script>
+<script src="/teacher-teachers.js"></script><script src="/admin-search.js"></script><script src="/teacher-reports.js"></script><script src="/teacher-revenue.js"></script><script src="/teacher-payroll.js"></script><script src="/teacher-profile.js"></script><script src="/teacher-feedback.js"></script>
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
 <script>
@@ -93,6 +93,7 @@ const ADMIN_TABS = [
   { id: "messages", icon: "💬", label: "Messages", group: "Communication", note: "All student–teacher chats (view only)" },
   { id: "reviews", icon: "⭐", label: "Reviews", group: "Communication", note: "Parent feedback and homepage reviews" },
   { id: "plans", icon: "🧭", label: "Student learning progress", group: "Quality control", note: "Student LPs, timelines, teachers' delete requests" },
+  { id: "tfeedback", icon: "💛", label: "Teacher feedback", group: "Quality control", note: "Ratings and comments about teachers: private to you, share the kind ones" },
   { id: "classai", icon: "🎙️", label: "Class AI", group: "Quality control", note: "Recorded classes: AI summaries, talk time, possible violations" },
   { id: "live", icon: "🔴", label: "Live classes", group: "Quality control", note: "Classes happening now: started, teacher and students joined (without joining)" },
   { id: "bugs", icon: "🐞", label: "Bug tracker", group: "Quality control", note: "Reported problems, status, after-class feedback" },
@@ -106,11 +107,11 @@ function viewAdminHome(badge) {
     `<h2 class="adm-h">Shortcuts</h2><div class="adm-grid">${link("/teach", "🎓", "Teaching view", "Your classes, glimpses, loop, assignments")}${link("/quiz", "📝", "Quiz builder", "What students see")}${link("/tools/", "📈", "Math Tools", "Graphing calculator and visual tools")}${link("/", "🌐", "Website", "satyaacademy.org")}</div>`;
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.go)));
 }
-const BADGES = { at: 0, marking: 0, trials: 0, plans: 0 };
+const BADGES = { at: 0, marking: 0, trials: 0, plans: 0, tfeedback: 0 };
 async function refreshBadges() {
-  const [s, t, cp] = await Promise.all([api("/api/admin/submissions"), api("/api/admin/trials?count=1").catch(() => ({})), apiCached("/api/teach/plans").catch(() => ({ plans: [] }))]);
+  const [s, t, cp, tf] = await Promise.all([api("/api/admin/submissions"), api("/api/admin/trials?count=1").catch(() => ({})), apiCached("/api/teach/plans").catch(() => ({ plans: [] })), api("/api/admin/teacher-feedback?count=1").catch(() => ({}))]);
   preload(["/api/admin/availability"]);
-  Object.assign(BADGES, { at: Date.now(), marking: s.submissions.length, trials: t.newCount || 0, plans: cp.plans.filter((x) => x.deleteRequestedAt).length });
+  Object.assign(BADGES, { at: Date.now(), marking: s.submissions.length, trials: t.newCount || 0, tfeedback: tf.newCount || 0, plans: cp.plans.filter((x) => x.deleteRequestedAt).length });
 }
 function paintBadges() {
   document.querySelectorAll(".adm-bar [data-tab]").forEach((b) => {
@@ -137,7 +138,7 @@ async function renderView() {
   if (!BADGES.at || Date.now() - BADGES.at > 60000) refreshBadges().then(paintBadges).catch((e) => { if (e.status === 401) location.href = "/login"; });
   const pending = BADGES.marking, newTrials = BADGES.trials;
   // Admin console: a home grid of sections, and a slim icon bar to move between them.
-  const T = ADMIN_TABS, badge = { marking: pending, trials: newTrials, plans: BADGES.plans };
+  const T = ADMIN_TABS, badge = { marking: pending, trials: newTrials, plans: BADGES.plans, tfeedback: BADGES.tfeedback };
   main.innerHTML = `<nav class="adm-bar" role="tablist" aria-label="Admin sections">
     <button type="button" onclick="openAdminSearch()" title="Search tabs and features (Ctrl+K or /)" aria-label="Search admin"><span aria-hidden="true">🔍</span>Search</button>
     <button role="tab" aria-selected="${tab === "home"}" data-tab="home"><span aria-hidden="true">🏠</span>Home</button>
@@ -168,6 +169,7 @@ async function renderView() {
   else if (tab === "reports") await viewReports();
   else if (tab === "revenue") await viewRevenue();
   else if (tab === "payroll") await viewPayroll();
+  else if (tab === "tfeedback") await viewTeacherFeedback();
   else if (tab === "news") await viewAnnouncements();
   else if (tab === "health") await viewHealth();
   else if (tab === "live") await viewLive();

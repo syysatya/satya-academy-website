@@ -69,6 +69,7 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .qs-top button{flex:1;border:0;background:none;color:inherit;font:inherit;font-weight:600;padding:.55rem;cursor:pointer}.qs-top button.on{background:var(--surface2)}
 .qs-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem}
 .qs-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}
+.ty-praise{display:flex;flex-wrap:wrap;gap:.4rem}.ty-praise button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:.35rem .8rem;cursor:pointer}.ty-praise button[aria-pressed=true]{background:var(--chip);color:var(--chip-ink);border-color:currentColor;font-weight:600}
 .ty-stars{display:flex;gap:.3rem}.ty-stars button{font-size:2rem;line-height:1;background:none;border:0;color:#f5b301;cursor:pointer;padding:0 .1rem}
 dialog.qdlg{width:min(620px,94vw);border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit}
 .cb-tabs{display:flex;gap:.3rem;align-items:center;border-bottom:1px solid var(--line);padding-bottom:.35rem}
@@ -1132,6 +1133,7 @@ function ownBoards() {
 // The teacher left: ask for the AI glimpse now. The server ignores it unless the class is at (or near) its end.
 function finishClass() { if (B.me && B.me.teacher && !EMB && B.info && B.info.rec && B.info.rec.ready && !CT.finished) { CT.finished = true; try { navigator.sendBeacon(`/api/classboard/${SID}/finish${SQ}`); } catch (e) {} } }
 window.addEventListener("pagehide", () => { if (CT.end && Date.now() > CT.end - 60000) finishClass(); }); // closed the tab instead of pressing Leave
+const TY_PRAISE = [["clear", "💡 Explains clearly"], ["patient", "🌱 Very patient"], ["prepared", "📚 Well prepared"], ["doubts", "🙋 Clears my doubts"], ["fun", "🎉 Makes it fun"], ["encouraging", "💪 Encouraging"]]; // keys: cloudflare/teacher-feedback.ts
 function thankYou(after) {
   if (!B.me) { if (after) after(); return; }
   const key = "cbfb_" + SID + "_" + B.me.id;
@@ -1146,17 +1148,20 @@ function thankYou(after) {
     <p class="muted" style="margin-top:0">${T ? "Your effort makes a real difference to your student. Please remember to write the class glimpse." : "Great work today. Keep practising, and see you in the next class!"}</p>
     <p style="margin:.6rem 0 .3rem;font-weight:700">How was ${T ? "the class and the class board" : "today's class"}?</p>
     <div class="ty-stars" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-r="${n}" aria-label="${n} star${n > 1 ? "s" : ""}">☆</button>`).join("")}</div>
-    <label style="display:block;margin-top:.6rem">Any feedback or suggestions? <span class="muted">(optional)</span><textarea id="tytext" rows="3" maxlength="2000" style="width:100%" placeholder="${T ? "Anything that didn't work well, or ideas to make classes better" : "What did you like? What could be better?"}"></textarea></label>
+    ${T ? "" : `<p style="margin:.8rem 0 .3rem;font-weight:700">What did you like about your teacher? <span class="muted" style="font-weight:400">(tap any)</span></p><div class="ty-praise">${TY_PRAISE.map(([k, l]) => `<button type="button" data-pr="${k}" aria-pressed="false">${l}</button>`).join("")}</div>`}
+    <label style="display:block;margin-top:.6rem">Any feedback or suggestions? <span class="muted">(optional)</span><textarea id="tytext" rows="3" maxlength="2000" style="width:100%" placeholder="${T ? "Anything that didn't work well, or ideas to make classes better" : "What did you like? What could be better?"}"></textarea></label>${T ? "" : '<p class="muted" style="margin:.3rem 0 0;font-size:.85rem">Your note and stars go to the Satya Academy admin first, not straight to your teacher.</p>'}
     <div class="actions"><button class="btn" type="button" id="tysend">Send</button><button class="btn secondary" type="button" id="tyskip">Skip</button></div></form>`;
   document.body.appendChild(d);
   let rating = 0; const done = () => { try { localStorage.setItem(key, "1"); } catch (e) {} d.close(); d.remove(); if (after) after(); };
   d.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => { rating = Number(b.dataset.r); d.querySelectorAll("[data-r]").forEach((x) => { x.textContent = Number(x.dataset.r) <= rating ? "★" : "☆"; x.classList.toggle("on", Number(x.dataset.r) <= rating); }); });
+  d.querySelectorAll("[data-pr]").forEach((b) => b.onclick = () => b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")));
   d.querySelector("#tyskip").onclick = done; d.oncancel = (e) => { e.preventDefault(); done(); }; // Esc = Skip
   d.querySelector("#tysend").onclick = async (e) => {
     const text = d.querySelector("#tytext").value.trim();
-    if (!rating && !text) { toast("Tap a star or write a note, or press Skip.", true); return; }
+    const praise = [...d.querySelectorAll('[data-pr][aria-pressed="true"]')].map((b) => b.dataset.pr);
+    if (!rating && !text && !praise.length) { toast("Tap a star or write a note, or press Skip.", true); return; }
     e.target.disabled = true;
-    try { await api(`/api/classboard/${SID}/feedback${SQ}`, { json: { rating, text } }); toast("Thank you for your feedback! 💙"); done(); }
+    try { await api(`/api/classboard/${SID}/feedback${SQ}`, { json: { rating, text, praise } }); toast("Thank you for your feedback! 💙"); done(); }
     catch (err) { toast(err.message, true); e.target.disabled = false; }
   };
   d.showModal();
