@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS teacher_payrolls (
   month TEXT NOT NULL,                         -- YYYY-MM, India time
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','approved','paid')),
   currency TEXT NOT NULL DEFAULT 'INR',
-  decisions TEXT NOT NULL DEFAULT '{}',        -- JSON {"<class id>": true|false}: pay the no-show fee or not
+  decisions TEXT NOT NULL DEFAULT '{}',        -- JSON {"<class id>": true|false}: pay the class (or no-show fee) or not
   adjustments TEXT NOT NULL DEFAULT '[]',      -- JSON [{label, amount}]: bonus (+) or deduction (-)
   note TEXT NOT NULL DEFAULT '',               -- shown on the payslip
   tds_rate REAL NOT NULL DEFAULT 0,            -- percent, 0 = no TDS line

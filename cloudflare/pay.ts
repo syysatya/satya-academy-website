@@ -10,9 +10,9 @@ import { COUNTED } from "./calendar-off";
 type Row = Record<string, unknown>;
 export const IST = 330 * 60000;
 export const NO_SHOW_FEE = 100, WAIT_MIN = 15, ON_TIME_MIN = 1; // rupees; minutes to wait; minutes after the start that still count as on time
-export interface PayTeacher { id: number; name: string; pay: number; currency: string; isAdmin: boolean; test: boolean; active: number }
+export interface PayTeacher { id: number; name: string; pay: number; currency: string; isAdmin: boolean; test: boolean; since: string }
 export interface PayLine { key: string; kind: "class" | "no_show" | "cancelled" | "demo"; title: string; startAt: string; calendar: string; students: string; rate: number; amount: number;
-  check?: string; reason?: string; decided?: boolean; noLog?: boolean; other?: string; from?: string }
+  check?: string; reason?: string; decided?: boolean; noLog?: boolean; early?: boolean; other?: string; from?: string }
 export const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 export const sum = (a: number[]) => r2(a.reduce((x, y) => x + y, 0));
 
@@ -22,8 +22,9 @@ export function monthRange(monthIn: string, now = Date.now()) {
   return { month, from: new Date(Date.UTC(y, m - 1, 1) - IST).toISOString(), to: new Date(Date.UTC(y, m, 1) - IST).toISOString() };
 }
 export async function payTeachers(db: D1Database): Promise<PayTeacher[]> {
-  return (await db.prepare("SELECT id, display_name AS name, pay_per_class AS pay, pay_currency AS currency, user_id AS uid, username, active FROM teachers ORDER BY display_name COLLATE NOCASE").all<Row>()).results
-    .map((t) => ({ id: Number(t.id), name: String(t.name), pay: Number(t.pay || 0), currency: String(t.currency || "INR"), isAdmin: t.uid != null, test: String(t.username || "").startsWith("test_"), active: Number(t.active) }));
+  return (await db.prepare("SELECT id, display_name AS name, pay_per_class AS pay, pay_currency AS currency, user_id AS uid, username, created_at AS since FROM teachers ORDER BY display_name COLLATE NOCASE").all<Row>()).results
+    .map((t) => ({ id: Number(t.id), name: String(t.name), pay: Number(t.pay || 0), currency: String(t.currency || "INR"), isAdmin: t.uid != null, test: String(t.username || "").startsWith("test_"), // The start of the India-time day the account was added: earlier classes in their calendars may have been someone else's.
+      since: new Date(Math.floor((Date.parse(String(t.since).replace(" ", "T") + "Z") + IST) / 86400000) * 86400000 - IST).toISOString() }));
 }
 
 // Did the teacher earn the no-show fee? "" = yes; otherwise why it needs the admin's eye.
@@ -80,6 +81,9 @@ export async function payLines(db: D1Database, teachers: PayTeacher[], monthIn: 
     } else {
       if (!Number(r.hasLog) && Number(r.needsLog) && students > 0 && String(r.endAt) >= glimpseStart) line.noLog = true;
       if (r.other && !r.firstAt) line.other = String(r.other);
+      if (!t.isAdmin && line.startAt < t.since) line.early = true;
+      const said = decisions.get(t.id)?.[key]; // the admin can leave out a class someone else taught
+      if (typeof said === "boolean") { line.decided = said; if (!said) line.amount = 0; }
     }
     out.get(t.id)!.push(line);
   }
@@ -90,10 +94,10 @@ export async function payLines(db: D1Database, teachers: PayTeacher[], monthIn: 
   for (const l of out.values()) l.sort((a, b) => a.startAt.localeCompare(b.startAt));
   return out;
 }
-// The admin's Pay / Don't pay choices on no-shows in a month, by teacher.
+// The admin's Pay / Don't pay choices in a month, by teacher.
 export async function payDecisions(db: D1Database, month: string) {
   const out = new Map<number, Record<string, boolean>>();
   for (const r of (await db.prepare("SELECT teacher_id AS t, decisions AS d FROM teacher_payrolls WHERE month = ?").bind(month).all<{ t: number; d: string }>()).results) try { out.set(r.t, JSON.parse(r.d)); } catch { /* none */ }
   return out;
 }
-export const paidClasses = (lines: PayLine[]) => lines.filter((l) => l.kind === "class" || l.kind === "demo");
+export const paidClasses = (lines: PayLine[]) => lines.filter((l) => (l.kind === "class" || l.kind === "demo") && l.decided !== false);

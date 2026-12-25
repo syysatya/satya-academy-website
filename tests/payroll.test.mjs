@@ -20,6 +20,7 @@ function setup() {
   DB.raw.exec(`INSERT INTO users (id, username, display_name, role, password_hash, password_salt) VALUES (1,'satya','Satya','admin','x','y'),(2,'asha','Asha','student','x','y'),(3,'test_kid','Test kid','student','x','y');
     INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('${sha(A)}', 1, datetime('now','+1 day'));
     INSERT INTO teachers (id, display_name, user_id, username, pay_per_class) VALUES (1,'Satya',1,NULL,1000),(5,'Priya',NULL,'priya',650),(6,'Hina',NULL,'hina',500);
+    UPDATE teachers SET created_at = '2020-01-01 00:00:00';
     INSERT INTO teacher_sessions (token_hash, teacher_id, expires_at) VALUES ('${sha(P)}',5,datetime('now','+1 day')),('${sha(Q)}',6,datetime('now','+1 day'));
     INSERT INTO calendar_sources (calendar_id, name, teacher_id) VALUES ('cA','Asha SAT',5),('cT','Try',5),('cS','Mine',NULL),('cP','Private',NULL);
     INSERT INTO calendar_students VALUES ('cA',2),('cT',3),('cS',2);`);
@@ -94,4 +95,14 @@ test("corrections after a month is locked are paid once, in the next month", asy
   DB.raw.exec("UPDATE teacher_payrolls SET status = 'draft', lines = '[]' WHERE month = '" + OLD + "'");
   assert.equal((await slip(OLD)).total, 750, "class 1 and the ₹100 already due; the rest is on the later payslip");
   DB.raw.exec("UPDATE calendar_sources SET teacher_id = 6 WHERE calendar_id = 'cA'"); assert.equal(await slip(M, 6), undefined, "a class paid to one teacher is not paid again to another");
+});
+
+test("classes from before the teacher's account was added wait for the admin's choice", async () => {
+  const { DB, add, call, slip, approve } = setup();
+  DB.raw.exec(`UPDATE teachers SET created_at = '${M}-10 19:44:01' WHERE id = 5`); // 11th, India time
+  add(1, "cA", M, 9); add(2, "cA", M, 10); add(3, "cA", M, 11);
+  assert.deepEqual([(await slip()).toCheck, (await slip()).total], [2, 650]); assert.equal((await approve()).status, 400);
+  await call("/api/admin/payroll/save", { teacherId: 5, month: M, decisions: { 1: false, 2: true } });
+  const p = await slip(); assert.deepEqual([p.toCheck, p.total, p.classes], [0, 1300, 2]);
+  assert.equal((await call("/api/teach/earnings?month=" + M, undefined, priya)).body.total, 1300);
 });

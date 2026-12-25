@@ -322,14 +322,14 @@ export async function usernameTaken(db: D1Database, u: string, kind: "user" | "t
   return (r?.n || 0) > 0;
 }
 
-// My earnings for one India-time month (cloudflare/pay.ts). The admin's Pay / Don't pay choices on no-shows count here too.
+// My earnings for one India-time month (cloudflare/pay.ts). The admin's Pay / Don't pay choices count here too.
 async function teacherEarnings(env: Env, t: Teacher, monthIn: string) {
   const { month } = monthRange(monthIn), me = (await payTeachers(env.DB)).filter((x) => x.id === t.id);
   const row = await env.DB.prepare("SELECT id, status, total, decisions, paid_on AS paidOn FROM teacher_payrolls WHERE teacher_id = ? AND month = ?").bind(t.id, month).first<Row>();
   let said: Record<string, boolean> = {}; try { said = JSON.parse(String(row?.decisions || "{}")); } catch { /* none */ }
   const lines = (await payLines(env.DB, me, month, new Map([[t.id, said]]))).get(t.id) || [];
   const classes = lines.map((l) => ({ id: l.kind === "demo" ? l.key : Number(l.key), title: l.title, startAt: l.startAt, calendar: l.calendar, students: l.students, kind: l.kind, pay: l.kind === "class" || l.kind === "demo" ? l.rate : l.amount,
-    paid: l.kind === "class" || l.kind === "demo", waiting: !!l.check, demo: l.kind === "demo" || undefined }));
+    paid: (l.kind === "class" || l.kind === "demo") && l.decided !== false, waiting: !!l.check, demo: l.kind === "demo" || undefined }));
   return json({ month, pay: me[0]?.pay || 0, currency: me[0]?.currency || "INR", completed: paidClasses(lines).length, noShows: lines.filter((l) => l.kind === "no_show").length,
     noShowPay: sum(lines.filter((l) => l.kind === "no_show").map((l) => l.amount)), total: sum(lines.map((l) => l.amount)), classes,
     payslip: row && row.status !== "draft" ? { id: row.id, status: row.status, total: row.total, paidOn: row.paidOn } : null });

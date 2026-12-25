@@ -88,12 +88,13 @@ async function monthPayroll(db: D1Database, monthIn: string, onlyId = 0) {
     const lines = [...(late.get(t.id) || []), ...(live.get(t.id) || []).flatMap((l) => { // part (or all) of it may be on another payslip already
       const was = locked.get(l.key); if (!was?.amount) return [l];
       const left = was.by === t.id ? r2(l.amount - was.amount) : 0; return left > 0 ? [{ ...l, amount: left }] : []; })];
+    for (const l of lines) if (l.early && l.decided === undefined) { l.check = "Before this teacher's account was added"; l.amount = 0; }
     const adjustments = row?.adjustments || [], tdsRate = Number(row?.tdsRate || 0);
     return { id: row?.id ?? null, teacherId: t.id, name: t.name, month, status: "draft", currency: t.currency, usualPay: t.pay, lines, adjustments, note: row?.note || "", tdsRate, ...totals(lines, adjustments, tdsRate), ...counts(lines) };
   }).filter((x) => x.lines.length || x.adjustments.length || x.id);
   return { month, ended, payslips: list };
 }
-const counts = (lines: PayLine[]) => ({ classes: paidClasses(lines).length, noShows: lines.filter((l) => l.kind === "no_show").length, toCheck: lines.filter((l) => l.check).length, noLogs: lines.filter((l) => l.noLog).length });
+const counts = (lines: PayLine[]) => ({ classes: paidClasses(lines).length, noShows: lines.filter((l) => l.kind === "no_show").length, toCheck: lines.filter((l) => l.check).length, noLogs: lines.filter((l) => l.noLog && !l.check && l.decided !== false).length });
 
 async function change(request: Request, db: D1Database, action: string) {
   const b = await readJson(request);
@@ -123,7 +124,7 @@ async function change(request: Request, db: D1Database, action: string) {
     if (!d.ended) return fail("You can approve a month after it ends.");
     if (!s) return fail("Nothing to pay in this month.");
     if (s.status !== "draft") return fail("This payslip is already approved.", 409);
-    if (s.toCheck) return fail(`Choose Pay or Don't pay for ${s.toCheck} no-show${s.toCheck > 1 ? "s" : ""} first.`);
+    if (s.toCheck) return fail(`Choose Pay or Don't pay for ${s.toCheck} class${s.toCheck > 1 ? "es" : ""} first.`);
     if (Number(s.total) < 0) return fail("The total is below zero. Check the deductions.");
     if (Number(b.total) !== s.total) return fail("The amount has changed since you opened this page. Check it again.", 409, "changed");
     const r = await db.prepare(`INSERT INTO teacher_payrolls (teacher_id, month, status, currency, lines, gross, tds, total, approved_at) VALUES (?1, ?2, 'approved', ?3, ?4, ?5, ?6, ?7, datetime('now'))
