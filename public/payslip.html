@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payslip | Satya Academy</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Payslip | Satya Academy"><meta property="og:description" content="Online mathematics tutoring with Satya Academy: school maths, AP Calculus, SAT Math, Precalculus and more."><meta property="og:url" content="https://satyaacademy.org/payslip"><meta property="og:image" content="https://satyaacademy.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://satyaacademy.org/og-image.png"><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* The invoice's look, for a teacher's payslip: white paper, one accent colour, lots of space. */
+  :root{--ink:#14213d;--muted:#6b7280;--line:#e5e7eb;--accent:#1d4ed8}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f7f9;color:var(--ink);font:400 15px/1.6 Figtree,system-ui,sans-serif}
+  .bar{max-width:760px;margin:1.2rem auto 0;padding:0 1rem;display:flex;justify-content:space-between;gap:1rem}
+  .bar a,.bar button{font:inherit;color:var(--accent);background:none;border:0;cursor:pointer;padding:0;text-decoration:none}
+  .paper{max-width:760px;margin:1rem auto 3rem;background:#fff;border-radius:14px;padding:3rem 3.2rem;box-shadow:0 1px 3px rgba(20,33,61,.06)}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;flex-wrap:wrap}
+  .brand{display:flex;gap:.7rem;align-items:center}.brand img{width:42px;height:42px;border-radius:10px;padding:6px;object-fit:contain;background:#1e3a8a;-webkit-print-color-adjust:exact;print-color-adjust:exact} /* the logo is white: show it on navy */
+  .brand b{font-weight:600;font-size:1.05rem;display:block}.small{font-size:.82rem;color:var(--muted)}
+  .right{text-align:right}.right .k{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  h1{font-weight:500;font-size:1.6rem;margin:2.6rem 0 .3rem}
+  .to{color:var(--muted);margin:0 0 2rem}
+  table{width:100%;border-collapse:collapse}
+  th{font-weight:500;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 0 .6rem;border-bottom:1px solid var(--line)}
+  td{padding:.75rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .num{text-align:right;white-space:nowrap}.tag{font-size:.78rem;color:var(--muted)}
+  .total{display:flex;justify-content:flex-end;align-items:baseline;gap:1.5rem;margin-top:1.4rem}
+  .total span{color:var(--muted)}.total b{font-weight:600;font-size:1.7rem}
+  .dues{margin:1.4rem 0 0 auto;max-width:360px}.dues div{display:flex;justify-content:space-between;gap:1.5rem;padding:.3rem 0}.dues span{color:var(--muted)}
+  .status{display:inline-block;margin-top:.4rem;font-size:.8rem;padding:.15rem .6rem;border-radius:99px;background:#eef2ff;color:var(--accent)}
+  .status.paid{background:#ecfdf3;color:#067647}
+  .pay{margin-top:2.6rem;padding-top:1.4rem;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem 2rem}
+  .pay .k{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .pay div div{white-space:pre-line}
+  .btnlink{display:inline-block;margin-top:.2rem;padding:.35rem .9rem;border-radius:99px;background:var(--accent);color:#fff;text-decoration:none;font-size:.88rem}
+  .thanks{margin-top:2.6rem;color:var(--muted);font-size:.92rem}
+  .note{color:var(--muted);font-size:.9rem;margin:.9rem 0 0}
+  @media (max-width:600px){.paper{padding:1.6rem 1.2rem;border-radius:0}.right{text-align:left}}
+  @media print{body{background:#fff}.bar{display:none}.paper{box-shadow:none;margin:0;padding:0;max-width:none}}
+</style></head>
+<body>
+<div class="bar"><a href="#" id="back">← Back</a><button type="button" onclick="print()">Print / Save as PDF</button></div>
+<main class="paper" id="slip"><p class="small">Loading…</p></main>
+<script>
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const id = Number(new URLSearchParams(location.search).get("id"));
+async function get(path) { const r = await fetch(path, { credentials: "same-origin" }); if (!r.ok) throw r.status; return r.json(); }
+(async () => {
+  let d, admin = false;
+  try { d = await get("/api/teach/payslips/" + id); }
+  catch (e) { try { d = await get("/api/admin/payslips/" + id); admin = true; } catch (e2) {
+    if (e === 401) { location.href = "/login"; return; }
+    document.getElementById("slip").innerHTML = "<p>This payslip was not found.</p>"; return; } }
+  document.getElementById("back").href = admin ? "/teacher#payroll" : "/teach#/earnings";
+  const p = d.payslip, fmt = (n) => new Intl.NumberFormat(p.currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency: p.currency, maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
+  const mon = (k) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" }); };
+  const day = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+  const TAG = { no_show: "Student no-show", demo: "Demo, student joined", cancelled: "Cancelled" };
+  const lines = p.lines.filter((l) => l.amount || l.kind === "no_show");
+  const rows = lines.map((l) => { const tag = [TAG[l.kind], l.from && "Added from " + mon(l.from)].filter(Boolean).join(" · ");
+    return `<tr><td>${esc(day(l.startAt))}</td><td>${esc(l.students || l.title)}${tag ? `<div class="tag">${esc(tag)}</div>` : ""}</td><td class="num">${esc(fmt(l.amount))}</td></tr>`; })
+    .concat(p.adjustments.map((a) => `<tr><td colspan="2">${esc(a.label)}</td><td class="num">${esc(fmt(a.amount))}</td></tr>`)).join("");
+  const n = lines.filter((l) => l.kind === "class" || l.kind === "demo").length, ns = lines.filter((l) => l.kind === "no_show").length;
+  document.getElementById("slip").innerHTML = `
+    <div class="top"><div class="brand"><img src="/logo.webp" alt=""><div><b>${esc(d.academy)}</b><div class="small" style="white-space:pre-line">${esc(d.address)}</div></div></div>
+      <div class="right"><div class="k">Payslip</div><div>SA-PAY-${esc(p.month.replace("-", ""))}-${esc(p.teacherId)}</div><span class="status ${p.status === "paid" ? "paid" : ""}">${p.status === "paid" ? "Paid" : "Approved"}</span></div></div>
+    <h1>${esc(mon(p.month))}</h1><p class="to">For ${esc(p.name)}</p>
+    <table><thead><tr><th>Date</th><th>Class</th><th class="num">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="note"><b>${n} class${n === 1 ? "" : "es"}</b>${ns ? ` · ${ns} student no-show${ns === 1 ? "" : "s"}` : ""}</p>${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
+    ${p.tdsRate ? `<div class="dues"><div><span>Total before tax</span><b>${esc(fmt(p.gross))}</b></div><div><span>TDS (${esc(p.tdsRate)}%)</span><b>−${esc(fmt(p.tds))}</b></div></div>` : ""}
+    <div class="total"><span>${p.status === "paid" ? "Paid" : "To be paid"}</span><b>${esc(fmt(p.total))}</b></div>
+    ${p.status === "paid" ? `<div class="pay"><div><div class="k">Paid on</div><div>${esc(new Date(p.paidOn + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }))}</div></div><div><div class="k">Method</div><div>${esc(p.method)}</div></div>${p.ref ? `<div><div class="k">Reference</div><div>${esc(p.ref)}</div></div>` : ""}</div>` : ""}
+    <p class="thanks">Thank you for teaching with ${esc(d.academy)}.</p>`;
+  document.title = `Payslip ${mon(p.month)} · ${p.name} | Satya Academy`;
+})();
+</script>
+</body></html>

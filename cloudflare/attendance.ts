@@ -17,6 +17,11 @@ export async function recordJoin(env: Env, sessionId: number, personId: number, 
     await db.prepare("DELETE FROM class_attendance WHERE session_id = ? AND user_id = ? AND mark = 'no_show' AND auto = 1").bind(sessionId, personId).run();
 }
 
+// The teacher closed the class board: keep the latest time, for the no-show fee (cloudflare/pay.ts).
+export async function recordLeave(db: D1Database, sessionId: number, personId: number, now = Date.now()) {
+  await db.prepare("UPDATE class_joins SET last_at = ? WHERE session_id = ? AND person_id = ? AND is_teacher = 1").bind(new Date(now).toISOString(), sessionId, personId).run();
+}
+
 // The students to mark: classes of the last day where a teacher joined, waited 14 minutes from the start (or from when
 // they joined, if late), before the class ended, and the student never joined and has no mark yet.
 export async function autoNoShows(env: Env, now = Date.now()): Promise<number> {
