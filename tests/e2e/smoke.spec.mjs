@@ -16,7 +16,7 @@ async function login(page, user, pass) {
 }
 
 test.describe("visitors", () => {
-  for (const [path, text] of [["/", "Expert math tutoring"], ["/tools/", "Math Tools"], ["/about", "About us"], ["/login", "Log in to Satya Academy"], ["/tools/arithmetic/satya-calculator", "Satya Calc 84"]]) {
+  for (const [path, text] of [["/", "Expert math tutoring"], ["/tools/", "Explore Math"], ["/about", "About us"], ["/login", "Log in to Satya Academy"], ["/tools/arithmetic/satya-calculator", "SA-84"]]) {
     test("opens " + path, async ({ page }) => {
       const errors = watchErrors(page);
       await page.goto(path);
@@ -24,7 +24,7 @@ test.describe("visitors", () => {
       expect(errors).toEqual([]);
     });
   }
-  test("Satya Calc 84 draws a polar graph", async ({ page }) => {
+  test("SA-84 draws a polar graph", async ({ page }) => {
     await page.goto("/tools/lib/ti84/embed.html");
     const key = (name) => page.getByRole("button", { name, exact: true }).click();
     await key("mode"); for (let i = 0; i < 4; i++) await key("Down"); await key("Right"); await key("Right"); await key("enter");

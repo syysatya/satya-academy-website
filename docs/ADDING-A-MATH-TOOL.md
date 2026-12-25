@@ -1,6 +1,6 @@
 # Adding a new math tool
 
-Every tool is one web page. The Math Tools menu, the `/tools/` hub, the subject pages and the
+Every tool is one web page. The Explore menu, the `/tools/` hub, the subject pages and the
 "Related tools" box under each tool are all built automatically from one list:
 `public/data/math-tools.json`. You never edit the homepage or the hub to add a tool.
 
@@ -23,8 +23,8 @@ Subjects already set up: `arithmetic`, `algebra`, `functions`, `geometry`, `trig
 
 ## Separate dropdowns
 
-`"menus"` at the top of `math-tools.json` makes extra dropdowns beside Math Tools, such as
-"Graphing". List a tool's `id` there to show it in that dropdown instead of the Math Tools
+`"menus"` at the top of `math-tools.json` makes extra dropdowns beside Explore, such as
+"Graphing". List a tool's `id` there to show it in that dropdown instead of the Explore
 one. The tool keeps its subject, its address and its place on the `/tools/` page.
 
 ## Steps
@@ -98,3 +98,8 @@ and stays out of the menu. Many planned tools are already in the list. When one 
 - The order in the menu and on the hub is the order in the list.
 - A subject appears in the dropdown menu only once it has at least one ready tool.
 - If the JSON has a typo, the menu and hub show nothing. Paste the file into a JSON checker before committing.
+
+## The graphing tools
+
+Graphing, 3D and SA-84 fill the screen instead of using the usual page layout. Their top bar, light/dark
+button and Help window come from `tools/lib/graph-shell.css` and `tools/lib/graph-shell.js`.
