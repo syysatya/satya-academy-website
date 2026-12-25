@@ -52,6 +52,24 @@ function randomPassword() {
   return out;
 }
 function formatDate(value) { return value ? String(value).slice(0, 10) : ""; }
+// Soft click sound on buttons, tabs and links that look like buttons. Each person can turn it off (saved on the device).
+const CLICK = { on: true, ac: null };
+try { CLICK.on = localStorage.getItem("sa-click") !== "off"; } catch (e) { /* storage off: sounds stay on */ }
+function clickSound() {
+  if (!CLICK.on) return;
+  try {
+    const c = CLICK.ac || (CLICK.ac = new (window.AudioContext || window.webkitAudioContext)()), go = () => {
+      const o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+      o.type = "triangle"; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(700, t + 0.03);
+      g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.05); };
+    if (c.state === "suspended") c.resume().then(go).catch(() => {}); else go();
+  } catch (e) { /* no sound on this device */ }
+}
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("button,.btn,summary,[role=tab],.pillnav a,.popmenu a"); if (b && !b.disabled) clickSound(); }, true);
+function clickSoundButton(b) {
+  const draw = () => { b.textContent = `${CLICK.on ? "🔊" : "🔇"} Click sounds: ${CLICK.on ? "on" : "off"}`; b.setAttribute("aria-pressed", String(CLICK.on)); };
+  draw(); b.addEventListener("click", (e) => { e.stopPropagation(); CLICK.on = !CLICK.on; try { localStorage.setItem("sa-click", CLICK.on ? "on" : "off"); } catch (x) {} draw(); clickSound(); });
+}
 // "Report a problem": anyone logged in sends a bug to Admin -> Bug tracker (cloudflare/bugs.ts).
 function reportBug() {
   let d = document.getElementById("bugdlg");

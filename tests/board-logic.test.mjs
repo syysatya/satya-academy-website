@@ -183,3 +183,23 @@ test("group class notebook page: the class board, then the student's own board",
   assert.equal(j.pages, 3); assert.deepEqual(j.strokes.map((s) => [s.id, s.pg]), [["a1", 1], ["b1", 2]]); assert.equal(b.strokes[0].pg, 0, "the original is untouched");
   assert.equal(joinSnaps(a, none), a); assert.equal(joinSnaps(none, b), b, "older group classes: only the student's own board has writing");
 });
+
+test("students add boards, the graph and websites; the teacher can turn it off", () => {
+  const meta = newMeta(), map = new Map(), add = (who, tab) => send(meta, map, who, { t: "tabadd", tab });
+  assert.equal(add(S, { id: "t1", k: "board", title: "x" }).out[0].msg.pages, 2);
+  assert.deepEqual(meta.tabs.map((t) => [t.k, t.pg, t.title]), [["board", 0, "Board-1"], ["board", 1, "Board-2"]]); assert.equal(meta.tab, "t1");
+  add(S, { id: "t2", k: "graph", title: "Graph" }); add(S, { id: "t3", k: "graph", title: "Graph" });
+  assert.equal(meta.tabs.filter((t) => t.k === "graph").length, 1, "one graph per class");
+  add(S, { id: "t4", k: "web", title: "Site", url: "https://example.com/a" }); assert.equal(meta.tabs.at(-1).by, 2);
+  const n = meta.tabs.length;
+  add(S, { id: "t5", k: "web", title: "Bad", url: "javascript:alert(1)" }); add(S, { id: "t6", k: "yt", title: "v", vid: "abcdefghijk" }); add(S, { id: "t4", k: "board" });
+  assert.equal(meta.tabs.length, n, "bad links, other kinds and repeated ids are refused");
+  send(meta, map, S, { t: "tabgo", id: "b1" }); assert.equal(meta.tab, "b1");
+  send(meta, map, S, { t: "tabdel", id: "b1" }); assert.equal(meta.tabs.length, n, "not the teacher's tab");
+  send(meta, map, S, { t: "tabdel", id: "t4" }); assert.equal(meta.tabs.length, n - 1);
+  send(meta, map, T, { t: "perm", what: "tabs", on: false });
+  assert.equal(add(S, { id: "t7", k: "board" }).out[0].msg.t, "error"); send(meta, map, S, { t: "tabgo", id: "t1" }); assert.equal(meta.tab, "b1");
+  const group = { ...newMeta(), group: true };
+  assert.equal(boardMessage(group, map, S, JSON.stringify({ t: "tabgo", id: "b1" })).out[0].msg.t, "error", "group class: off until allowed");
+  send(group, map, T, { t: "perm", what: "tabs", on: true }); assert.equal(boardMessage(group, map, S, JSON.stringify({ t: "tabgo", id: "b1" })).out[0].msg.t, "tabs");
+});

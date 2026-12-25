@@ -49,6 +49,9 @@
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
 <script src="/flag.js"></script>
+<script src="/tools/lib/math-text.js"></script>
+<script src="/frq-math.js"></script>
+<script src="/formula-chart.js"></script>
 <script>
 const LETTERS = "ABCDE";
 const S = { user: null, quiz: null, qs: [], idx: 0, resp: {}, shownAt: 0, saveTimer: null, tickTimer: null, deadline: null, calc: false, submitting: false };
@@ -183,6 +186,7 @@ async function viewBuilder(courseId) {
 // ---------- Take / review ----------
 async function viewQuiz(id) {
   const d = await api(`/api/quiz/${id}`);
+  if (d.quiz.mode === "midterm" && d.quiz.status === "open") FormulaChart.close();
   S.quiz = d.quiz; S.qs = d.questions; S.idx = 0; S.resp = {};
   for (const q of S.qs) S.resp[q.id] = { c: q.response?.c ?? null, t: q.response?.t ?? "", sec: q.response?.sec ?? 0, done: q.response?.done ?? 0, self: q.response?.self ?? null };
   if (S.quiz.status === "open") { const first = S.qs.findIndex((q) => !answered(q)); S.idx = first < 0 ? 0 : first; }
@@ -253,6 +257,7 @@ function renderQuestion() {
     <span class="chip ${q.difficulty === "hard" ? "bad" : q.difficulty === "easy" ? "ok" : "warn"}">${esc(q.difficulty)}</span>
     <span class="chip">${q.calculator ? "Calculator" : "No calculator"}</span>
     ${q.calculator ? `<button class="btn secondary small" type="button" id="opencalc">${S.calc ? "Hide" : "Open"} calculator</button>` : ""}
+    ${S.quiz.mode === "midterm" && open() ? "" : '<button class="btn secondary small" type="button" data-formulas>Formula chart</button>'}
     <span class="muted" style="margin-left:auto">Question ${S.idx + 1} of ${S.qs.length}</span>${SAFlag.button("quiz", q.id)}</div>
     <p class="muted" style="margin:.2rem 0 .6rem;font-size:.9rem">${esc(q.skill)}</p>${rich(q.stem)}`;
   let body = "";
@@ -264,7 +269,7 @@ function renderQuestion() {
     else if (open() && S.quiz.mode === "practice") body += `<div class="actions"><button class="btn" type="button" id="check" ${r.c == null ? "disabled" : ""}>Check answer</button></div>`;
   } else {
     body = `<label for="ans">Your answer</label><textarea id="ans" rows="8" ${locked ? "readonly" : ""} placeholder="Show your working step by step.">${esc(r.t || "")}</textarea>
-      <p class="hint">Use <code>$...$</code> for formulas, e.g. <code>$\\frac{x^2-4}{x-2}$</code>.</p><div class="preview pre rich" id="preview">${esc(r.t || "")}</div>`;
+      <p class="hint">Type maths simply, for example x^2, sqrt(x), (x+1)/(x-2), int_0^2, x -> inf. The box above shows how it looks.</p>`;
     if (!show && open() && S.quiz.mode === "practice") body += `<div class="actions"><button class="btn" type="button" id="check">Check against the rubric</button></div>`;
     if (show) body += r.self != null ? `<div class="verdict ${r.self === q.maxPoints ? "ok" : r.self > 0 ? "warn" : "bad"}">You gave yourself ${r.self}/${q.maxPoints}.</div>`
       : `<div class="explain qb-rubric"><h3>Mark your answer</h3><p class="muted">Tick each point your answer earns.</p>
@@ -275,7 +280,7 @@ function renderQuestion() {
   const nav = `<div class="actions qnav"><button class="btn secondary" type="button" id="prev" ${S.idx === 0 ? "disabled" : ""}>← Previous</button>
     <button class="btn secondary" type="button" id="next" ${S.idx === S.qs.length - 1 ? "disabled" : ""}>Next →</button></div>`;
   $("#qbox").innerHTML = `<div class="card qcard">${head}${body}<div id="result"></div>${nav}</div>`;
-  mathify($("#qbox")); SAFlag.wire($("#qbox"));
+  mathify($("#qbox")); if ($("#ans")) FrqMath.attach($("#ans")); SAFlag.wire($("#qbox"));
   if ($("#opencalc")) $("#opencalc").addEventListener("click", () => { toggleCalc(!S.calc); renderQuestion(); });
   $("#prev").addEventListener("click", () => go(S.idx - 1));
   $("#next").addEventListener("click", () => go(S.idx + 1));
@@ -287,7 +292,7 @@ function renderQuestion() {
   }));
   if ($("#ans") && !locked) {
     let t;
-    $("#ans").addEventListener("input", () => { r.t = $("#ans").value; queueSave(); clearTimeout(t); t = setTimeout(() => { $("#preview").textContent = r.t; mathify($("#preview")); renderDots(); }, 350); });
+    $("#ans").addEventListener("input", () => { r.t = $("#ans").value; queueSave(); clearTimeout(t); t = setTimeout(renderDots, 350); });
   }
   if ($("#check")) $("#check").addEventListener("click", checkAnswer);
   if ($("#self")) $("#self").addEventListener("click", saveSelf);

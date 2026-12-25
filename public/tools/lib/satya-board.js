@@ -245,9 +245,9 @@
     function bbox(st) {
       var a = st.pts[0], b = st.pts[st.pts.length - 1];
       if (st.k === "text") {
-        var fs = textSize(st.s), lines = textLines(st), wmax = 0;
-        lines.forEach(function (l) { wmax = Math.max(wmax, MEAS.measureText(l).width); });
-        return [a[0], a[1], a[0] + wmax, a[1] + lines.length * fs * 1.25];
+        var rows = textRows(st), wmax = 0, hsum = 0;
+        rows.forEach(function (r) { wmax = Math.max(wmax, r.w); hsum += r.h; });
+        return [a[0], a[1], a[0] + wmax, a[1] + hsum];
       }
       if (st.k === "poly") { var xs = st.pts.map(function (q) { return q[0]; }), ys = st.pts.map(function (q) { return q[1]; }); return [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)]; }
       return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
@@ -298,9 +298,10 @@
       }
       if (st.k === "text") {
         var fs = textSize(st.s); c.fillStyle = st.c; c.font = "500 " + fs + "px Figtree, system-ui, sans-serif"; c.textBaseline = "top";
-        textLines(st).forEach(function (line, i) {
-          var x = st.pts[0][0], y = st.pts[0][1] + i * fs * 1.25, img = /\$[^$]+\$/.test(line) ? mathImage(line, st.c) : null;
-          if (img && img.ok) c.drawImage(img.el, x, y, img.w * fs, img.h * fs); else c.fillText(line, x, y); // LaTeX between $…$ (plain text until it is ready)
+        var x = st.pts[0][0], y = st.pts[0][1];
+        textRows(st).forEach(function (r) { // maths is drawn (plain text until it is ready); each row is as tall as it needs
+          if (r.img) c.drawImage(r.img.el, x, y + (r.h - r.img.h * fs) / 2, r.w, r.img.h * fs); else c.fillText(r.t, x, y);
+          y += r.h;
         });
         return;
       }
@@ -310,36 +311,52 @@
     // ---------- text wrapping: a second point on a text stroke is its right edge (wrap width) ----------
     var MEAS = document.createElement("canvas").getContext("2d");
     function textW(st) { return st.pts.length > 1 ? st.pts[1][0] - st.pts[0][0] : 0; }
+    var mathN = 0; // goes up when a formula is ready, so rows are measured again
+    function mathOf(line, color, all) { // an "=" line in a text that has LaTeX is maths too, so the steps look the same
+      var eq = /=/.test(line) && /[\\^]/.test(all); if ((!eq && !/[$\\^]/.test(line)) || !window.MathText) return null; var tex = window.MathText.boardLine(line, eq); return tex ? mathImage(tex, color) : null; }
+    function textRows(st) { // one row per line: { t, w, h, img }
+      var fs = textSize(st.s), key = textLines(st), n = mathN;
+      if (st._rk === key && st._rn === n) return st._rows;
+      MEAS.font = "500 " + fs + "px Figtree, system-ui, sans-serif";
+      st._rows = key.map(function (t) { var m = mathOf(t, st.c, st.t); return m && m.ok ? { t: t, w: m.w * fs, h: Math.max(fs * 1.25, m.h * fs + fs * 0.25), img: m } : { t: t, w: MEAS.measureText(t).width, h: fs * 1.25, img: null }; });
+      st._rk = key; st._rn = n; return st._rows;
+    }
     function textLines(st) {
-      var fs = textSize(st.s), w = textW(st), key = st.t + "|" + w + "|" + fs;
+      var fs = textSize(st.s), w = textW(st), key = st.t + "|" + w + "|" + fs + "|" + (/[$\\^]/.test(st.t) ? mathN : "");
+      var wide = function (t) { var m = mathOf(t, st.c, st.t); return m && m.ok ? m.w * fs : MEAS.measureText(t).width; };
       MEAS.font = "500 " + fs + "px Figtree, system-ui, sans-serif";
       if (st._wk === key) return st._wl;
       var out = [];
       String(st.t || "").split("\n").forEach(function (para) {
-        if (!(w > 20)) { out.push(para); return; }
+        if (!(w > 20) || (para.indexOf("$") < 0 && /[\\^]/.test(para) && window.MathText && window.MathText.boardLine(para))) { out.push(para); return; } // typed LaTeX stays in one piece
         var toks = [], cur = null; // keep $…$ maths in one piece
         para.split(" ").forEach(function (t) { var odd = (t.match(/\$/g) || []).length % 2;
           if (cur != null) { cur += " " + t; if (odd) { toks.push(cur); cur = null; } } else if (odd) cur = t; else toks.push(t); });
         if (cur != null) toks.push(cur);
         var line = "";
-        toks.forEach(function (t) { var tryL = line ? line + " " + t : t; if (line && MEAS.measureText(tryL).width > w) { out.push(line); line = t; } else line = tryL; });
+        toks.forEach(function (t) {
+          var tryL = line ? line + " " + t : t;
+          if (line && wide(tryL) > w) { out.push(line); line = t; } else line = tryL;
+          while (line === t && t.length > 1 && t.indexOf("$") < 0 && MEAS.measureText(t).width > w) { // one very long word breaks at the edge, as in the typing box
+            var n = t.length - 1; while (n > 1 && MEAS.measureText(t.slice(0, n)).width > w) n--; out.push(t.slice(0, n)); line = t = t.slice(n); }
+        });
         out.push(line);
       });
       st._wk = key; st._wl = out; return out;
     }
-    // ---------- LaTeX in text: $…$ parts are drawn with MathJax (SVG), loaded only when a board first needs it ----------
+    // ---------- LaTeX in text ($…$, or a line with \\commands or powers; math-text.js) is drawn with MathJax (SVG), loaded only when a board first needs it ----------
     var MATH = {}, mjLoading = false;
-    function mathImage(line, color) {
-      var key = color + "|" + line, m = MATH[key];
+    function mathImage(tex, color) {
+      var key = color + "|" + tex, m = MATH[key];
       if (m) return m;
       m = MATH[key] = { ok: false };
       var go = function () {
         try {
-          var tex = line.split(/\$/).map(function (part, i) { return i % 2 ? part : part ? "\\text{" + part.replace(/[\\{}]/g, "") + "}" : ""; }).join("");
           var svg = window.MathJax.tex2svg(tex, { display: false }).querySelector("svg");
+          if (svg.querySelector("[data-mjx-error],[data-mml-node=merror]")) { m.bad = true; return; } // not finished or not valid: stays as typed text
           svg.setAttribute("color", color); svg.style.color = color;
           var ex = 0.5, w = parseFloat(svg.getAttribute("width")) * ex, h = parseFloat(svg.getAttribute("height")) * ex; // ex units -> font sizes
-          var img = new Image(); img.onload = function () { m.el = img; m.w = w; m.h = h; m.ok = true; baseDirty = true; request(); };
+          var img = new Image(); img.onload = function () { m.el = img; m.w = w; m.h = h; m.ok = true; mathN++; baseDirty = true; request(); };
           img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg).replace(/currentColor/g, color));
         } catch (e) { m.bad = true; }
       };
@@ -448,8 +465,10 @@
     }
 
     // ---------- undo / redo ----------
+    // By id as well as by object: after a reconnect the board holds fresh copies, and the old one must not stay beside the new one.
+    function without(list, gone) { var ids = {}; gone.forEach(function (x) { if (x.id) ids[x.id] = 1; }); return list.filter(function (x) { return gone.indexOf(x) < 0 && !ids[x.id]; }); }
     function apply(a, back) {
-      if (a.t === "add") { if (back) pages[a.p].strokes.splice(pages[a.p].strokes.indexOf(a.st), 1); else pages[a.p].strokes.push(a.st); }
+      if (a.t === "add") { pages[a.p].strokes = without(pages[a.p].strokes, [a.st]); if (!back) pages[a.p].strokes.push(a.st); }
       else if (a.t === "erase" || a.t === "clear") {
         if (sel && !back) { sel.items = sel.items.filter(function (st) { return a.strokes.indexOf(st) < 0; }); if (!sel.items.length) sel = null; }
         if (back) a.strokes.forEach(function (st) { st._hidden = false; if (pages[a.p].strokes.indexOf(st) < 0) pages[a.p].strokes.push(st); });
@@ -458,7 +477,7 @@
       }
       else if (a.t === "move") { // move / resize / rotate / paste: the old strokes are swapped for new ones
         var out = back ? a.to : a.from, inn = back ? a.from : a.to;
-        pages[a.p].strokes = pages[a.p].strokes.filter(function (st) { return out.indexOf(st) < 0; }).concat(inn);
+        pages[a.p].strokes = without(pages[a.p].strokes, out.concat(inn)).concat(inn);
         pages[a.p].strokes.sort(function (x, y) { return x._n - y._n; });
         if (sel && sel.p === a.p) { sel.items = inn.slice(); if (!sel.items.length) sel = null; }
       }
@@ -729,10 +748,10 @@
     }
     function cancelStroke() { if (live && live.st && opts.onLive) opts.onLive(null); live = null; if (erasing) { erasing.strokes.forEach(function (st) { st._hidden = false; }); erasing = null; baseDirty = true; } request(); }
     // Everything the eraser could remove on the page in view, in one go (one undo step). Pictures and PDF pages stay.
-    function clearInk() {
+    function clearInk(by) { // by: only this person's
       if (readOnly) return 0;
       commitText(); if (live || erasing) cancelStroke();
-      var p = currentPage(), list = pages[p].strokes.filter(function (st) { return st.k !== "img" && (!opts.canErase || opts.canErase(st)); });
+      var p = currentPage(), list = pages[p].strokes.filter(function (st) { return st.k !== "img" && (by == null || st.by === by) && (!opts.canErase || opts.canErase(st)); });
       if (list.length) act({ t: "erase", p: p, strokes: list });
       return list.length;
     }
@@ -906,6 +925,8 @@
         if (st.k !== "img" || !st.t) return; var p = picture(st.t); if (p.ok) return;
         waits.push(new Promise(function (res) { p.img.addEventListener("load", res, { once: true }); p.img.addEventListener("error", res, { once: true }); setTimeout(res, 20000); }));
       }); });
+      pages.forEach(function (pg) { pg.strokes.forEach(function (st) { if (st.k === "text") textRows(st); }); }); // formulas too (at most 6 seconds)
+      waits.push(new Promise(function (res) { var n = 0; (function look() { var busy = Object.keys(MATH).some(function (k) { return MATH[k] && MATH[k].ok === false && !MATH[k].bad; }); if (!busy || ++n > 60) res(); else setTimeout(look, 100); })(); }));
       return Promise.all(waits).then(function () { return Promise.all(pages.map(function (pg) {
         var c = document.createElement("canvas"); c.width = Math.round(W * scale); c.height = Math.round(H * scale);
         var x = c.getContext("2d"); x.setTransform(scale, 0, 0, scale, 0, 0); drawPaper(x, paper);
@@ -1064,7 +1085,7 @@
       });
       ta.addEventListener("input", function () { fit(); liveSend(); });
       if (window.ResizeObserver) new ResizeObserver(function () { fit(); liveSend(); }).observe(ta);
-      ta.addEventListener("blur", function () { setTimeout(commitText, 0); });
+      ta.addEventListener("blur", function () { setTimeout(function () { if (textBox === tb) commitText(); }, 0); }); // never closes the next box
       setTimeout(function () { fit(); ta.focus(); if (old) ta.setSelectionRange(ta.value.length, ta.value.length); }, 0);
     }
     function textStroke(tb) {
@@ -1094,12 +1115,13 @@
     }
     function ensurePages(n) { var grew = false; while (pages.length < n) { pages.push({ strokes: [] }); grew = true; } return grew; }
     function expectPages() { wantPage = true; }
+    function endLive(by) { var l = remoteLive[by]; if (!l) return; if (l.ed && !(textBox && textBox.old === l.ed)) l.ed._hidden = false; delete remoteLive[by]; baseDirty = true; request(); }
     function remote(op) {
       if (op.t === "add") {
         ensurePages(op.st.pg + 1);
         var exists = pages[op.st.pg].strokes.some(function (x) { return x.id === op.st.id; });
         if (!exists) pages[op.st.pg].strokes.push(unser(op.st));
-        if (remoteLive[op.st.by] && remoteLive[op.st.by].id === op.st.id) delete remoteLive[op.st.by];
+        endLive(op.st.by); // it is finished, so the "being typed" copy goes
       } else if (op.t === "del") {
         var gone = {}; op.ids.forEach(function (id) { gone[id] = 1; });
         pages.forEach(function (pg) { pg.strokes = pg.strokes.filter(function (x) { return !gone[x.id]; }); });
@@ -1113,10 +1135,10 @@
         if (wantPage) { wantPage = false; scrollToPage(op.first != null ? op.first : pages.length - 1); }
       } else if (op.t === "paper") { paper = op.to; }
       else if (op.t === "live") {
-        var was = remoteLive[op.by]; if (was && was.ed) was.ed._hidden = false, baseDirty = true;
+        endLive(op.by);
         if (op.st) { var st = unser(op.st); st._live = true; var ed = null;
           if (op.ed && pages[op.st.pg]) { ed = pages[op.st.pg].strokes.filter(function (x) { return x.id === op.ed; })[0] || null; if (ed) { ed._hidden = true; baseDirty = true; } }
-          remoteLive[op.by] = { p: op.st.pg, st: st, id: op.st.id, ed: ed }; } else delete remoteLive[op.by];
+          remoteLive[op.by] = { p: op.st.pg, st: st, id: op.st.id, ed: ed }; }
         request(); return;
       } else if (op.t === "laser") { trail(op.by, op.pg, op.x, op.y); request(); return; }
       else if (op.t === "cur") { if (op.x == null) delete cursors[op.by]; else cursors[op.by] = { p: op.pg, x: op.x, y: op.y, name: op.name, teacher: op.teacher, t: Date.now() }; request(); return; }
@@ -1152,6 +1174,8 @@
     return {
       load: load, remote: remote, setReadOnly: setReadOnly, getView: getView, setView: setView,
       clearCursors: function () { cursors = {}; request(); },
+      // People still here (ids): anything half-typed by someone who left is taken away.
+      keepLive: function (ids) { Object.keys(remoteLive).forEach(function (k) { if (ids.indexOf(Number(k)) < 0) endLive(k); }); },
       // Handwriting -> maths: a white PNG of the selected ink, then swap that ink for typed maths in the same place.
       hasSelection: function () { return !!(sel && sel.items.length); },
       selectionImage: function () {

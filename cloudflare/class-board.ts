@@ -236,7 +236,7 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
     // and no student joined (cloudflare/attendance.ts). A student who joins late clears that automatic mark.
     if (!graph && Number(s.id) < DEMO_BOARD && writable) await recordJoin(env, Number(s.id), user.id, teacher).catch((e) => console.error("Join record failed", e));
     const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id + (who ? "-u" + who : "")));
-    const endQ = (who ? "&own=1" : "") + (!graph && s.end_at ? "&end=" + encodeURIComponent(String(s.end_at)) : "");
+    const endQ = (who ? "&own=1" : "") + (isGroup && !who ? "&group=1" : "") + (!graph && s.end_at ? "&end=" + encodeURIComponent(String(s.end_at)) : "");
     return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id) + endQ + "&meet=" + encodeURIComponent(graph ? "" : String(s.meet_url || "")), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
   } catch (error) {
     console.error("Class board error", error);
@@ -304,6 +304,7 @@ export class ClassBoard extends DurableObject<Env> {
       return new Response(JSON.stringify({ paper: meta.paper, pages: meta.pages, strokes: list }), { headers: { "Content-Type": "application/json" } });
     }
     if (new URL(request.url).searchParams.get("own")) { meta.follow = false; meta.view = null; } // a student's own board never follows the teacher's screen
+    meta.group = !!new URL(request.url).searchParams.get("group");
     const session = Number(new URL(request.url).searchParams.get("session")) || 0;
     if (session && session !== this.session) { this.session = session; await this.ctx.storage.put("session", session); }
     const meetUrl = new URL(request.url).searchParams.get("meet") || "";

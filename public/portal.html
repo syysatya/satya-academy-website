@@ -42,7 +42,7 @@
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
     <button class="userchip" id="chip" type="button" aria-haspopup="true" aria-expanded="false"><span class="avatar" id="av"></span><span class="nm" id="nm"></span></button>
     <div class="popmenu" id="menu" hidden>
-      <a href="#/profile">My profile</a><button type="button" id="m-pw">Change password</button><a href="/">Back to website</a><button type="button" onclick="reportBug()">🐞 Report a problem</button><button type="button" id="m-out">Log out</button>
+      <a href="#/profile">My profile</a><button type="button" id="m-pw">Change password</button><a href="/">Back to website</a><button type="button" onclick="reportBug()">🐞 Report a problem</button><button type="button" id="m-snd"></button><button type="button" id="m-out">Log out</button>
     </div>
   </div>
 </header>
@@ -456,14 +456,42 @@ async function fillMathTools() {
   } catch (e) { /* the See all tools link still works */ }
 }
 let courseTab = "All";
+const CF = { q: "", state: "", sort: "order" }; // search, progress and order; the order is remembered on this device
+try { CF.sort = localStorage.getItem("sa-course-sort") || "order"; } catch (e) {}
+const COURSE_SORTS = { order: "In my list's order", name: "Name: A to Z", progress: "Most finished first", least: "Least finished first", score: "Highest accuracy first", topics: "Most topics first" };
+if (!COURSE_SORTS[CF.sort]) CF.sort = "order";
+function courseFacts(c) { // share finished, whether it is started, and accuracy (the same numbers as on the card)
+  const taken = (c.lessons || []).filter((l) => l.questionCount && l.quizBest != null), asked = taken.reduce((s, l) => s + l.questionCount, 0);
+  return { done: c.lessonsTotal ? c.lessonsDone / c.lessonsTotal : 0, started: c.lessonsDone > 0 || taken.length > 0, score: asked ? taken.reduce((s, l) => s + Math.round((Number(l.quizBest) * l.questionCount) / 100), 0) / asked : -1 };
+}
+function filteredCourses() {
+  const w = CF.q.trim().toLowerCase(), L = S.courses.map((c) => ({ c, f: courseFacts(c) })).filter(({ c, f }) => (courseTab === "All" || courseGroup(c.title) === courseTab) && (!w || c.title.toLowerCase().includes(w))
+    && (!CF.state || CF.state === (f.done >= 1 ? "done" : f.started ? "doing" : "new")));
+  const by = { name: (a, b) => a.c.title.localeCompare(b.c.title, undefined, { numeric: true }), progress: (a, b) => b.f.done - a.f.done, least: (a, b) => a.f.done - b.f.done, score: (a, b) => b.f.score - a.f.score, topics: (a, b) => b.c.lessonsTotal - a.c.lessonsTotal }[CF.sort];
+  return (by ? L.sort(by) : L).map((x) => x.c);
+}
+function drawCourses() {
+  const list = filteredCourses(), any = CF.q || CF.state;
+  $("#cl-list").innerHTML = list.length ? `<div class="cgrid">${list.map(courseCard).join("")}</div>` : any ? '<div class="card empty"><h3>No course matches</h3><p>Try another word, or show all courses.</p><button class="btn secondary" type="button" id="cl-clear">Clear filters</button></div>' : '<div class="card empty"><h3>No courses here yet</h3><p>Your teacher will add you to a course.</p></div>';
+  $("#cl-n").textContent = `${list.length} of ${S.courses.length} courses`;
+  if ($("#cl-clear")) $("#cl-clear").addEventListener("click", () => { CF.q = CF.state = ""; courseTab = "All"; viewCourses(); });
+  bindOpen();
+}
 function viewCourses() {
   const groups = courseGroups(S.courses); if (!groups.includes(courseTab)) courseTab = "All";
-  const list = S.courses.filter((c) => courseTab === "All" || courseGroup(c.title) === courseTab);
   $("#main").innerHTML = `<div class="cl-head"><div><a class="cl-back" href="#/dashboard">← Dashboard</a><h1>All courses</h1></div>
   ${groups.length > 1 ? `<div class="cl-tabs" role="group" aria-label="Show courses">${["All"].concat(groups).map((g) => `<button type="button" data-g="${g}" aria-pressed="${g === courseTab}">${g}</button>`).join("")}</div>` : ""}</div>
-  ${list.length ? `<div class="cgrid">${list.map(courseCard).join("")}</div>` : '<div class="card empty"><h3>No courses here yet</h3><p>Your teacher will add you to a course.</p></div>'}`;
-  document.querySelectorAll("[data-g]").forEach((b) => b.addEventListener("click", () => { courseTab = b.dataset.g; viewCourses(); const on = document.querySelector('[data-g][aria-pressed="true"]'); if (on) on.focus(); }));
-  bindOpen();
+  ${S.courses.length > 1 ? `<div class="cl-tools"><input type="search" id="cl-q" placeholder="Search courses" aria-label="Search courses" value="${esc(CF.q)}">
+    <select id="cl-state" aria-label="Progress">${[["", "Any progress"], ["new", "Not started"], ["doing", "In progress"], ["done", "Finished"]].map(([k, l]) => `<option value="${k}" ${k === CF.state ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <select id="cl-sort" aria-label="Sort courses">${Object.entries(COURSE_SORTS).map(([k, l]) => `<option value="${k}" ${k === CF.sort ? "selected" : ""}>${l}</option>`).join("")}</select><span class="muted" id="cl-n" role="status"></span></div>` : '<span id="cl-n" hidden></span>'}
+  <div id="cl-list"></div>`;
+  document.querySelectorAll("[data-g]").forEach((b) => b.addEventListener("click", () => { courseTab = b.dataset.g; document.querySelectorAll("[data-g]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); drawCourses(); }));
+  if ($("#cl-q")) {
+    $("#cl-q").addEventListener("input", (e) => { CF.q = e.target.value; drawCourses(); });
+    $("#cl-state").addEventListener("change", (e) => { CF.state = e.target.value; drawCourses(); });
+    $("#cl-sort").addEventListener("change", (e) => { CF.sort = e.target.value; try { localStorage.setItem("sa-course-sort", CF.sort); } catch (x) {} drawCourses(); });
+  }
+  drawCourses();
 }
 function viewHomework() {
   const hw = allHomework();
@@ -685,7 +713,7 @@ function setupChrome() {
   menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
   $("#m-out").addEventListener("click", logout);
   $("#m-pw").addEventListener("click", () => { close(); location.hash = "#/profile"; setTimeout(() => { const b = $("#p-pw"); if (b) b.click(); }, 50); });
-  $("#theme").addEventListener("click", toggleTheme);
+  $("#theme").addEventListener("click", toggleTheme); clickSoundButton($("#m-snd"));
 }
 
 (async function start() {

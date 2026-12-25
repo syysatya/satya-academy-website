@@ -1,0 +1,49 @@
+// Formula chart: a floating window of formulas. Any button with data-formulas opens and closes it. Needs KaTeX.
+// To add a formula: put ["Name", "LaTeX"] in the right list (backslashes doubled).
+(function () {
+  const F = {
+    Algebra: [["Quadratic formula", "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}"], ["Slope", "m=\\frac{y_2-y_1}{x_2-x_1}"], ["Point–slope form", "y-y_1=m(x-x_1)"], ["Vertex form", "y=a(x-h)^2+k"], ["Distance", "d=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}"], ["Midpoint", "\\left(\\frac{x_1+x_2}{2},\\frac{y_1+y_2}{2}\\right)"], ["Difference of squares", "a^2-b^2=(a-b)(a+b)"], ["Sum and difference of cubes", "a^3\\pm b^3=(a\\pm b)(a^2\\mp ab+b^2)"],
+      ["Exponent rules", "a^m a^n=a^{m+n}\\quad (a^m)^n=a^{mn}\\quad a^{-n}=\\frac1{a^n}"], ["Log rules", "\\log(xy)=\\log x+\\log y\\quad \\log x^n=n\\log x"], ["Change of base", "\\log_b x=\\frac{\\ln x}{\\ln b}"], ["Compound interest", "A=P\\left(1+\\frac rn\\right)^{nt}\\quad A=Pe^{rt}"]],
+    Geometry: [["Circle", "A=\\pi r^2\\quad C=2\\pi r"], ["Circle equation", "(x-h)^2+(y-k)^2=r^2"], ["Arc length and sector (radians)", "s=r\\theta\\quad A=\\tfrac12r^2\\theta"], ["Triangle area", "A=\\tfrac12bh=\\tfrac12ab\\sin C"], ["Pythagorean theorem", "a^2+b^2=c^2"], ["Special right triangles", "x,\\ x\\sqrt3,\\ 2x\\qquad s,\\ s,\\ s\\sqrt2"], ["Trapezoid", "A=\\tfrac12(b_1+b_2)h"],
+      ["Prism and cylinder", "V=Bh\\quad V=\\pi r^2h"], ["Pyramid and cone", "V=\\tfrac13Bh\\quad V=\\tfrac13\\pi r^2h"], ["Sphere", "V=\\tfrac43\\pi r^3\\quad S=4\\pi r^2"], ["Polygon angles", "\\text{sum}=(n-2)\\,180^\\circ"]],
+    Trigonometry: [["Pythagorean identities", "\\sin^2x+\\cos^2x=1\\quad 1+\\tan^2x=\\sec^2x"], ["Third identity", "1+\\cot^2x=\\csc^2x"], ["Sine of a sum", "\\sin(a\\pm b)=\\sin a\\cos b\\pm\\cos a\\sin b"], ["Cosine of a sum", "\\cos(a\\pm b)=\\cos a\\cos b\\mp\\sin a\\sin b"], ["Double angle", "\\sin2x=2\\sin x\\cos x\\quad \\cos2x=\\cos^2x-\\sin^2x"], ["Power reducing", "\\sin^2x=\\frac{1-\\cos2x}2\\quad \\cos^2x=\\frac{1+\\cos2x}2"], ["Law of sines", "\\frac{a}{\\sin A}=\\frac{b}{\\sin B}=\\frac{c}{\\sin C}"], ["Law of cosines", "c^2=a^2+b^2-2ab\\cos C"], ["Sinusoid", "y=a\\sin(b(x-c))+d\\quad \\text{period}=\\frac{2\\pi}{|b|}"]],
+    Sequences: [["Arithmetic", "a_n=a_1+(n-1)d\\quad S_n=\\frac n2(a_1+a_n)"], ["Geometric", "a_n=a_1r^{n-1}\\quad S_n=a_1\\frac{1-r^n}{1-r}"], ["Infinite geometric", "S=\\frac{a_1}{1-r},\\ |r|<1"], ["Binomial theorem", "(a+b)^n=\\sum_{k=0}^n\\binom nk a^{n-k}b^k"], ["Polar and rectangular", "x=r\\cos\\theta\\quad y=r\\sin\\theta\\quad r^2=x^2+y^2"]],
+    Derivatives: [["Definition", "f'(x)=\\lim_{h\\to0}\\frac{f(x+h)-f(x)}h"], ["Power", "\\frac d{dx}x^n=nx^{n-1}"], ["Product", "(uv)'=u'v+uv'"], ["Quotient", "\\left(\\frac uv\\right)'=\\frac{u'v-uv'}{v^2}"], ["Chain", "\\frac d{dx}f(g(x))=f'(g(x))\\,g'(x)"], ["Sine, cosine, tangent", "(\\sin x)'=\\cos x\\quad(\\cos x)'=-\\sin x\\quad(\\tan x)'=\\sec^2x"], ["Secant, cosecant, cotangent", "(\\sec x)'=\\sec x\\tan x\\quad(\\csc x)'=-\\csc x\\cot x\\quad(\\cot x)'=-\\csc^2x"], ["Exponential and log", "(e^x)'=e^x\\quad(a^x)'=a^x\\ln a\\quad(\\ln x)'=\\frac1x"], ["Inverse trig", "(\\arcsin x)'=\\frac1{\\sqrt{1-x^2}}\\quad(\\arctan x)'=\\frac1{1+x^2}"], ["Mean Value Theorem", "f'(c)=\\frac{f(b)-f(a)}{b-a}"], ["Linear approximation", "L(x)=f(a)+f'(a)(x-a)"]],
+    Integrals: [["Power", "\\int x^n\\,dx=\\frac{x^{n+1}}{n+1}+C,\\ n\\ne-1"], ["Log and exponential", "\\int\\frac1x\\,dx=\\ln|x|+C\\quad\\int e^x\\,dx=e^x+C"], ["Trig", "\\int\\sin x\\,dx=-\\cos x+C\\quad\\int\\cos x\\,dx=\\sin x+C"], ["Secant squared", "\\int\\sec^2x\\,dx=\\tan x+C"], ["Inverse trig", "\\int\\frac{dx}{a^2+x^2}=\\frac1a\\arctan\\frac xa+C"], ["Fundamental Theorem", "\\int_a^bf(x)\\,dx=F(b)-F(a)\\quad\\frac d{dx}\\int_a^xf(t)\\,dt=f(x)"], ["Average value", "\\frac1{b-a}\\int_a^bf(x)\\,dx"], ["Integration by parts", "\\int u\\,dv=uv-\\int v\\,du"], ["Disk and washer", "V=\\pi\\int_a^b\\left(R^2-r^2\\right)dx"], ["Shell", "V=2\\pi\\int_a^bx\\,f(x)\\,dx"], ["Arc length", "L=\\int_a^b\\sqrt{1+(f'(x))^2}\\,dx"], ["Trapezoidal sum", "\\frac{\\Delta x}2\\left(y_0+2y_1+\\cdots+2y_{n-1}+y_n\\right)"]],
+    Series: [["Taylor series", "\\sum_{n=0}^\\infty\\frac{f^{(n)}(a)}{n!}(x-a)^n"], ["Exponential", "e^x=\\sum_{n=0}^\\infty\\frac{x^n}{n!}"], ["Sine", "\\sin x=\\sum_{n=0}^\\infty\\frac{(-1)^nx^{2n+1}}{(2n+1)!}"], ["Cosine", "\\cos x=\\sum_{n=0}^\\infty\\frac{(-1)^nx^{2n}}{(2n)!}"], ["Geometric", "\\frac1{1-x}=\\sum_{n=0}^\\infty x^n,\\ |x|<1"], ["Ratio test", "\\lim_{n\\to\\infty}\\left|\\frac{a_{n+1}}{a_n}\\right|<1\\ \\text{converges}"], ["Lagrange error", "|R_n(x)|\\le\\frac{M|x-a|^{n+1}}{(n+1)!}"], ["Parametric slope", "\\frac{dy}{dx}=\\frac{dy/dt}{dx/dt}"], ["Polar area", "A=\\tfrac12\\int_\\alpha^\\beta r^2\\,d\\theta"]],
+    Statistics: [["Mean", "\\bar x=\\frac{\\sum x_i}n"], ["Sample standard deviation", "s=\\sqrt{\\frac{\\sum(x_i-\\bar x)^2}{n-1}}"], ["z-score", "z=\\frac{x-\\mu}\\sigma"], ["Addition rule", "P(A\\cup B)=P(A)+P(B)-P(A\\cap B)"], ["Conditional probability", "P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}"], ["Binomial", "P(X=k)=\\binom nkp^k(1-p)^{n-k}"], ["Binomial mean and SD", "\\mu=np\\quad\\sigma=\\sqrt{np(1-p)}"], ["Standard error of a proportion", "\\sqrt{\\frac{p(1-p)}n}"], ["Standard error of a mean", "\\frac{s}{\\sqrt n}"], ["Confidence interval", "\\text{statistic}\\pm(\\text{critical value})(\\text{standard error})"], ["Chi-square", "\\chi^2=\\sum\\frac{(O-E)^2}E"], ["Regression line", "\\hat y=a+bx\\quad b=r\\frac{s_y}{s_x}"]],
+  };
+  let box, topic = "", q = "";
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  function rows() {
+    const w = q.trim().toLowerCase(), L = w ? Object.entries(F).flatMap(([g, l]) => l.filter(([n]) => (g + " " + n).toLowerCase().includes(w))) : F[topic];
+    box.querySelector(".fc-list").innerHTML = L.map(([n, t]) => `<div class="fc-f"><small>${esc(n)}</small><div>${window.katex ? katex.renderToString(t, { displayMode: true, throwOnError: false }) : esc(t)}</div></div>`).join("") || '<p class="fc-f">No formula with that name.</p>';
+    box.querySelectorAll("[data-ft]").forEach((b) => b.setAttribute("aria-pressed", String(!w && b.dataset.ft === topic)));
+  }
+  function make() {
+    const st = document.createElement("style");
+    st.textContent = `.fc-box{position:fixed;z-index:90;left:16px;bottom:16px;width:min(440px,calc(100vw - 32px));height:min(560px,calc(100vh - 32px));min-width:260px;min-height:220px;resize:both;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line,#dbe4f1);border-radius:14px;background:var(--surface,#fff);color:var(--ink,#0c1d3a);box-shadow:0 18px 48px rgba(0,0,0,.35)}.fc-box[hidden]{display:none}
+.fc-bar{display:flex;align-items:center;gap:.5rem;padding:.45rem .5rem .45rem .9rem;border-bottom:1px solid var(--line,#dbe4f1);cursor:move;touch-action:none;user-select:none}.fc-bar strong{flex:1}.fc-bar button,.fc-tabs button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line,#dbe4f1);background:var(--surface2,#eef3fb);border-radius:999px;padding:.25rem .75rem;min-height:34px}
+.fc-tabs{display:flex;gap:.3rem;overflow-x:auto;padding:.5rem .7rem;flex:none}.fc-tabs button{white-space:nowrap;font-size:.88rem}.fc-tabs button[aria-pressed=true]{background:var(--btn,#0f47a1);color:#fff}.fc-box input{margin:0 .7rem .4rem;width:auto;padding:.45rem .7rem;flex:none}
+.fc-list{overflow:auto;padding:0 .9rem .6rem;flex:1}.fc-f{border-top:1px solid var(--line,#dbe4f1);padding:.5rem 0}.fc-f:first-child{border-top:0}.fc-f small{color:var(--muted,#53657f)}.fc-f>div{overflow-x:auto;overflow-y:hidden}.fc-f .katex-display{margin:.3rem 0;text-align:left}.fc-f .katex-display>.katex{text-align:left}`;
+    document.head.append(st);
+    box = document.createElement("aside"); box.className = "fc-box"; box.hidden = true; box.setAttribute("aria-label", "Formula chart");
+    box.innerHTML = `<div class="fc-bar"><strong>Formula chart</strong><button type="button" data-formulas>Close</button></div><div class="fc-tabs">${Object.keys(F).map((g) => `<button type="button" data-ft="${g}">${g}</button>`).join("")}</div><input type="search" placeholder="Search formulas" aria-label="Search formulas"><div class="fc-list" tabindex="0"></div>`;
+    document.body.append(box);
+    box.querySelector(".fc-tabs").addEventListener("click", (e) => { const g = e.target.dataset.ft; if (!g) return; topic = g; q = ""; box.querySelector("input").value = ""; rows(); try { localStorage.setItem("sa-formulas", g); } catch (x) {} });
+    box.querySelector("input").addEventListener("input", (e) => { q = e.target.value; rows(); });
+    const bar = box.querySelector(".fc-bar");
+    bar.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return; const r = box.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; bar.setPointerCapture(e.pointerId);
+      const mv = (v) => Object.assign(box.style, { left: Math.min(Math.max(0, v.clientX - dx), innerWidth - 90) + "px", top: Math.min(Math.max(0, v.clientY - dy), innerHeight - 46) + "px", bottom: "auto" });
+      const up = () => { bar.removeEventListener("pointermove", mv); bar.removeEventListener("pointerup", up); bar.removeEventListener("pointercancel", up); };
+      bar.addEventListener("pointermove", mv); bar.addEventListener("pointerup", up); bar.addEventListener("pointercancel", up);
+    });
+  }
+  function toggle() {
+    if (!box) { make(); try { topic = localStorage.getItem("sa-formulas") || ""; } catch (e) {} if (!F[topic]) topic = "Algebra"; }
+    box.hidden = !box.hidden; if (!box.hidden) rows();
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-formulas]")) toggle(); });
+  window.FormulaChart = { toggle, topics: F, close() { if (box) box.hidden = true; } };
+})();
