@@ -15,6 +15,7 @@ import { classReminders, adminDailySummary, handlePush } from "./reminders";
 import { handleClassPrep } from "./class-prep";
 import { handleChat } from "./chat";
 import { handleBugs } from "./bugs";
+import { handleProduct } from "./product";
 import { handleWorksheets } from "./worksheets";
 import { handleLearnSheets, sheetsOn } from "./learn-sheets";
 import { handleSessionLinks } from "./session-links";
@@ -156,6 +157,8 @@ export default {
     if(lib)return lib;
     const bugs=await handleBugs(request,env);
     if(bugs)return bugs;
+    const product=await handleProduct(request,env);
+    if(product)return product;
     const sl=await handleSessionLinks(request,env);
     if(sl)return sl;
     const ws=await handleWorksheets(request,env);
