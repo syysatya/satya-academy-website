@@ -122,4 +122,28 @@ shade("u6-areas.svg", (0, 8, -3, 4), W6, 0, 8, (0, 8), [(.85, 1.1, "$4$"), (3.85
 pic("u6-family.svg", (-3, 3, -4, 6), [fn(lambda u, c=c: u ** 2 / 2 + c, -3, 3, k) for c, k in ((1, NAVY), (-1, RED), (-3, GREY))], closed=[(2, 3), (2, 1, RED), (2, -1, GREY)], labels=[(2.3, 2.9, "$A$"), (2.3, .9, "$B$", RED), (2.3, -1.1, "$C$", GREY)], size=(4.6, 4.8))
 shade("u6-xexp.svg", (0, 6, 0, 1), lambda u: u * np.exp(-u / 2), 0, 4, (0, 6), [(1.7, .3, "$R$"), (3.6, .72, "$y=xe^{-x/2}$")])
 shade("u6-tail.svg", (0, 8, 0, 5), lambda u: 4 / (u + 1) ** 2, 0, 8, (0, 8), [(.35, .6, "$R$"), (1.3, 1.5, "$y=\\frac{4}{(x+1)^2}$")])
+# Unit 7 quiz graphs.
+def field(a, g, box, step=.5):
+    X, Y = np.meshgrid(np.arange(box[0], box[1] + .1, step), np.arange(box[2], box[3] + .1, step)); m = g(X, Y) * np.ones_like(X); L = .34 * step / np.sqrt(1 + m ** 2)
+    for p, q, u, v in zip(X.flat, Y.flat, L.flat, (m * L).flat): a.plot([p - u, p + u], [q - v, q + v], color=NAVY, lw=1.3)
+    a.grid(False)
+def fpic(name, g, box, curves=(), closed=(), size=(4.6, 4.2)):
+    f, a = axes(*box, *size); field(a, g, box)
+    for X, Y, c in curves: a.plot(X, Y, color=c, lw=2.3)
+    for p, q in closed: a.plot([p], [q], "o", color=RED, ms=7, zorder=5)
+    save(f, d / name)
+fpic("u7-xy.svg", lambda x, y: x * y, (-3, 3, -3, 3))
+fpic("u7-stable.svg", lambda x, y: (y - 1) * (y - 3) / 2, (0, 5, 0, 4))
+fpic("u7-path.svg", lambda x, y: x - y, (-1, 4, -1, 4), [fn(lambda u: u - 1 + 2 * np.exp(-u), -.86, 4, RED)], [(0, 1)])
+f, ax = plt.subplots(2, 2, figsize=(6, 6))
+for a, nm, g in zip(ax.flat, "ABCD", (lambda x, y: x + y, lambda x, y: x - y, lambda x, y: y - x, lambda x, y: x * y)):
+    a.axhline(0, color="#999", lw=1); a.axvline(0, color="#999", lw=1); field(a, g, (-2, 2, -2, 2)); a.set_xlim(-2.3, 2.3); a.set_ylim(-2.3, 2.3); a.set_xticks(range(-2, 3)); a.set_yticks(range(-2, 3)); a.set_aspect("equal"); a.set_title("Graph " + nm, fontsize=12); a.tick_params(labelsize=8)
+f.tight_layout(); save(f, d / "u7-four.svg")
+pic("u7-euler.svg", (0, 3, 0, 4), [fn(lambda u: np.exp(u / 2), 0, 2.6), seg((0, 1), (1, 1.5), (2, 2.25), c=RED)], closed=[(0, 1, RED), (1, 1.5, RED), (2, 2.25, RED)], labels=[(.95, 2.75, "solution"), (2.1, 2.0, "Euler", RED)], size=(4.8, 4.2))
+pic("u7-family.svg", (-3, 3, -4, 4), [fn(lambda u, c=c: c * u ** 2, -min(3, (4 / abs(c)) ** .5), min(3, (4 / abs(c)) ** .5), k) for c, k in ((1, NAVY), (.5, NAVY), (2, NAVY), (-1, RED), (-.5, RED), (-2, RED))], size=(4.4, 4.8))
+f, a = plt.subplots(figsize=(5, 3.4)); u = np.linspace(0, 10, 300); a.plot(u, 80 * .5 ** (u / 3), color=NAVY, lw=2.4); a.plot([0, 3, 6], [80, 40, 20], "o", color=NAVY, ms=7, clip_on=False); a.set_xlim(0, 10); a.set_ylim(0, 90); a.set_xticks(range(0, 11)); a.set_yticks(range(0, 91, 10)); a.grid(color="#dfe3ee"); a.set_xlabel("$t$", fontsize=12); a.set_ylabel("$y$", fontsize=12, rotation=0)
+for px, py, w in ((.3, 80, "$(0, 80)$"), (3.2, 41, "$(3, 40)$"), (6.2, 21, "$(6, 20)$")): tag(a, px, py, w)
+save(f, d / "u7-decay.svg")
+f, a = plt.subplots(figsize=(5, 3.4)); u = np.linspace(0, 12, 300); a.plot(u, 600 / (1 + np.exp(2 - u / 2)), color=NAVY, lw=2.4); a.axhline(600, color=RED, ls="--", lw=1.3); a.plot([4], [300], "o", color=NAVY, ms=7); a.set_xlim(0, 12); a.set_ylim(0, 660); a.set_xticks(range(0, 13, 2)); a.set_yticks(range(0, 601, 100)); a.grid(color="#dfe3ee"); a.set_xlabel("$t$", fontsize=12); a.set_ylabel("$P$", fontsize=12, rotation=0); tag(a, 4.3, 270, "$(4, 300)$"); save(f, d / "u7-logistic.svg")
+f, a = plt.subplots(figsize=(5, 3.4)); u = np.linspace(0, 80, 300); a.plot(u, .6 * u * (1 - u / 80), color=NAVY, lw=2.4); a.plot([0, 40, 80], [0, 12, 0], "o", color=NAVY, ms=7, clip_on=False); a.set_xlim(0, 90); a.set_ylim(0, 14); a.set_xticks(range(0, 91, 10)); a.set_yticks(range(0, 15, 2)); a.grid(color="#dfe3ee"); a.set_xlabel("$P$", fontsize=12); a.set_ylabel("$\\frac{dP}{dt}$", fontsize=15, rotation=0, labelpad=12); tag(a, 42, 12.4, "$(40, 12)$"); save(f, d / "u7-rate.svg")
 print(len(list(d.glob("*.svg"))), "graphs")
