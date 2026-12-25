@@ -12,11 +12,11 @@ export const BOARD_LIMITS = { strokes: 20000, points: 9000, text: 2000, pages: 6
 // Host controls: chatOff / filesOff block every student; block.* blocks single students (by user id).
 // Blocking drawing keeps what students already drew; it only stops new ink.
 // allow.* are the exceptions while something is off for everyone (group class: drawing off, but one student has the pen).
-export interface Perms { chatOff?: boolean; filesOff?: boolean; block?: PermLists; allow?: PermLists }
+export interface Perms { chatOff?: boolean; filesOff?: boolean; tabsOn?: boolean; block?: PermLists; allow?: PermLists }
 export interface PermLists { draw: number[]; chat: number[]; files: number[] }
-export interface BoardMeta extends Perms { curOff?: boolean; paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number; timer?: Timer | null; calc?: { acts: string[] } | null }
+export interface BoardMeta extends Perms { group?: boolean; curOff?: boolean; paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number; timer?: Timer | null; calc?: { acts: string[] } | null }
 export interface Timer { end: number; dur: number; label: string; paused?: number }
-export interface Tab { id: string; k: "board" | "pdf" | "sheet" | "slides" | "screen" | "graph" | "yt" | "doc" | "web"; title: string; pg: number; n: number; url?: string; key?: string; vid?: string; play?: boolean; at?: number }
+export interface Tab { id: string; k: "board" | "pdf" | "sheet" | "slides" | "screen" | "graph" | "yt" | "doc" | "web"; title: string; pg: number; n: number; url?: string; key?: string; vid?: string; play?: boolean; at?: number; by?: number }
 export interface View { cx: number; ty: number; z: number }
 export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string; r?: number }
 export interface BoardTag { id: number; name: string; teacher: boolean; writable: boolean }
@@ -37,7 +37,10 @@ const num = (v: unknown, lo: number, hi: number) => typeof v === "number" && Num
 export const canDraw = (meta: BoardMeta, tag: BoardTag) => tag.writable && (tag.teacher || !!meta.allow?.draw.includes(tag.id) || (!meta.locked && !meta.block?.draw.includes(tag.id)));
 export const canChat = (meta: Perms, tag: BoardTag) => tag.teacher || !!meta.allow?.chat.includes(tag.id) || (!meta.chatOff && !meta.block?.chat.includes(tag.id));
 export const canFiles = (meta: Perms, tag: BoardTag) => tag.teacher || !!meta.allow?.files.includes(tag.id) || (!meta.filesOff && !meta.block?.files.includes(tag.id));
-export const permsOf = (meta: Perms) => ({ chatOff: !!meta.chatOff, filesOff: !!meta.filesOff, block: meta.block || { draw: [], chat: [], files: [] }, allow: meta.allow || { draw: [], chat: [], files: [] } });
+// Students may add boards, the graph and websites, and open any tab: on in a 1-to-1 class, off in a group until the teacher allows it.
+export const canTabs = (meta: Perms & { group?: boolean }, tag: BoardTag) => tag.writable && (tag.teacher || (meta.tabsOn ?? !meta.group));
+const STUDENT_TABS = ["board", "graph", "web"];
+export const permsOf = (meta: Perms & { group?: boolean }) => ({ tabs: meta.tabsOn ?? !meta.group, chatOff: !!meta.chatOff, filesOff: !!meta.filesOff, block: meta.block || { draw: [], chat: [], files: [] }, allow: meta.allow || { draw: [], chat: [], files: [] } });
 
 // Checks a stroke sent by a browser and returns the stored shape, or null.
 export function cleanStroke(raw: unknown, meta: BoardMeta, by: number): Stroke | null {
@@ -159,6 +162,36 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
       if (!write) return { out: [] };
       return { out: [{ to: "others", msg: { ...m, by: tag.id } }] }; // drawing in progress and the laser pointer: passed on, not kept
     }
+    case "tabgo": case "tabadd": case "tabdel": { // one tab at a time, so a student never sends (or loses) the whole list
+      if (!canTabs(meta, tag)) return no("Your teacher opens the tabs in this class.");
+      const tabs = meta.tabs?.length ? meta.tabs : [{ id: "b1", k: "board", title: "Board-1", pg: 0, n: 0 } as Tab], out: Out[] = [];
+      if (m.t === "tabgo") {
+        if (!tabs.some((x) => x.id === m.id)) return { out: [] };
+        meta.tab = String(m.id); meta.tp = num(m.tp, 0, 500) ? Math.round(m.tp as number) : 0;
+      } else if (m.t === "tabdel") {
+        const t = tabs.find((x) => x.id === m.id);
+        if (!t || tabs.length < 2 || (!tag.teacher && t.by !== tag.id)) return { out: [] }; // a student closes only a tab they added
+        meta.tabs = tabs.filter((x) => x !== t);
+        if (meta.tab === t.id || !meta.tab) { meta.tab = meta.tabs[0].id; meta.tp = 0; }
+        return { out: tabsOut(meta), meta: true };
+      } else {
+        const r = m.tab as Record<string, unknown> | null;
+        if (!r || typeof r !== "object" || (!tag.teacher && !STUDENT_TABS.includes(String(r.k)))) return { out: [] };
+        if (tabs.length >= 30) return no("There are too many tabs. Close one first.");
+        const same = r.k === "graph" ? tabs.find((x) => x.k === "graph") : undefined; // one graph per class
+        if (same) meta.tab = same.id;
+        else {
+          if (r.k === "board" && meta.pages >= BOARD_LIMITS.pages) return no("The board can hold " + BOARD_LIMITS.pages + " pages.");
+          const t = cleanTabs([{ ...r, by: tag.id, pg: 0, n: 0 }], meta.pages)[0];
+          if (!t || tabs.some((x) => x.id === t.id)) return no("That could not be added. Check the link.");
+          if (t.k === "board") { t.pg = meta.pages++; t.title = "Board-" + (tabs.filter((x) => x.k === "board").length + 1); out.push({ to: "all", msg: { t: "pages", pages: meta.pages } }); }
+          tabs.push(t); meta.tab = t.id;
+        }
+        meta.tp = 0;
+      }
+      meta.tabs = tabs;
+      return { out: [...out, ...tabsOut(meta)], meta: true };
+    }
   }
   if (!tag.teacher) return { out: [] };
   // ---------- teacher only ----------
@@ -182,6 +215,7 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
     }
     case "perm": { // teacher: { what: "draw"|"chat"|"files", on: boolean, id?: student id (omit = everyone) }
       const what = String(m.what), on = !!m.on, id = Number(m.id) || 0;
+      if (what === "tabs") { meta.tabsOn = on; return { out: [{ to: "all", msg: { t: "perm", locked: meta.locked, ...permsOf(meta) } }], meta: true }; }
       if (!["draw", "chat", "files"].includes(what)) return { out: [] };
       const b = meta.block ||= { draw: [], chat: [], files: [] };
       const a = meta.allow ||= { draw: [], chat: [], files: [] };
@@ -283,6 +317,7 @@ export function cleanTabs(raw: unknown[], pages: number): Tab[] {
     const k = r.k === "pdf" || r.k === "sheet" || r.k === "slides" || r.k === "screen" || r.k === "graph" || r.k === "yt" || r.k === "doc" || r.k === "web" ? r.k : "board";
     const t: Tab = { id: r.id, k, title: typeof r.title === "string" ? r.title.trim().slice(0, 60) || "Tab" : "Tab",
       pg: num(r.pg, 0, Math.max(0, pages - 1)) ? Math.round(r.pg as number) : 0, n: num(r.n, 0, 500) ? Math.round(r.n as number) : 0 };
+    if (Number.isInteger(r.by)) t.by = r.by as number; // the student who added it
     if (k === "screen") { if (typeof r.key !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(r.key)) continue; t.key = r.key; }
     if (k === "slides") { if (typeof r.url !== "string" || !SLIDES.test(r.url)) continue; t.url = r.url; }
     if (k === "doc") { if (typeof r.url !== "string" || !DOCS.test(r.url)) continue; t.url = r.url; }
