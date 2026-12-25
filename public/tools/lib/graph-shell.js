@@ -56,9 +56,13 @@
     }
     // Leave room for the on-screen maths keyboard so the line being typed stays in view.
     var kb = window.mathVirtualKeyboard;
-    if (kb && kb.addEventListener && !embed) kb.addEventListener("geometrychange", function () {
-      root.style.setProperty("--kb", (kb.visible ? Math.round(kb.boundingRect.height) : 0) + "px");
-      var a = document.activeElement; if (kb.visible && a && a.scrollIntoView) setTimeout(function () { a.scrollIntoView({ block: "nearest" }); }, 60);
-    });
+    if (kb && kb.addEventListener && !embed) {
+      var fitKb = function () {
+        root.style.setProperty("--kb", (kb.visible ? Math.round(kb.boundingRect.height) : 0) + "px");
+        var a = document.activeElement; if (kb.visible && a && a.scrollIntoView) setTimeout(function () { a.scrollIntoView({ block: "nearest" }); }, 60);
+      };
+      // "visible" can change just after the event, so look again a moment later.
+      ["geometrychange", "virtual-keyboard-toggle"].forEach(function (n) { kb.addEventListener(n, function () { fitKb(); setTimeout(fitKb, 150); }); });
+    }
   });
 })();
