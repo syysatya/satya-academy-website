@@ -8,6 +8,7 @@
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
 import { currentTeacher } from "./teachers";
+import { photoUrl } from "./teacher-feedback";
 
 type Row = Record<string, unknown>;
 const APPROVE = ["subjects", "grades", "curricula", "qualifications"] as const;
@@ -29,7 +30,7 @@ export async function handleTeacherProfile(request: Request, env: Env): Promise<
     if (method !== "GET") return fail("Not found.", 404);
     const rows = (await db.prepare(`SELECT t.id, t.display_name AS name, p.* FROM teachers t JOIN teacher_profiles p ON p.teacher_id = t.id
       WHERE t.active = 1 AND (p.subjects <> '[]' OR p.bio <> '') ORDER BY t.user_id IS NULL, t.display_name`).all<Row>()).results;
-    return new Response(JSON.stringify({ teachers: rows.map((r) => ({ id: r.id, name: r.name, ...shape(r) })) }),
+    return new Response(JSON.stringify({ teachers: rows.map((r) => ({ id: r.id, name: r.name, ...shape(r), photo: photoUrl(r.id, r.photo_key), gender: r.gender || "" })) }),
       { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
   }
 

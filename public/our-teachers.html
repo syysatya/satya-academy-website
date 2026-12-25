@@ -10,6 +10,7 @@
 <body><main class="doc"><a class="loginlogo" href="/"><img src="/logo.webp" alt="">Satya Academy</a>
 <h1>Our teachers</h1><p class="muted">One-on-one online classes with experienced teachers.</p>
 <div id="list"><p class="muted">Loading…</p></div>
+<script src="/teacher-profile.js"></script>
 <script>
 (function () {
   function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -17,7 +18,7 @@
   fetch("/api/teachers").then(function (r) { return r.json(); }).then(function (d) {
     var t = d.teachers || [];
     document.getElementById("list").innerHTML = t.length ? t.map(function (x) {
-      return '<div class="card"><h2 style="margin-top:0">' + esc(x.name) + '</h2>' + (x.bio ? '<p>' + esc(x.bio) + '</p>' : "") +
+      return '<div class="card"><h2 style="margin-top:0;display:flex;align-items:center;gap:.8rem">' + SATeacher.avatar(x, 64) + esc(x.name) + '</h2>' + (x.bio ? '<p>' + esc(x.bio) + '</p>' : "") +
         row("Subjects", x.subjects.join(", ")) + row("Grade levels", x.grades) + row("Curriculum", x.curricula.join(", ")) +
         row("Experience", x.experienceYears ? x.experienceYears + (x.experienceYears === 1 ? " year" : " years") : "") +
         row("Qualifications", x.qualifications) + row("Languages", x.languages.join(", ")) + '</div>';

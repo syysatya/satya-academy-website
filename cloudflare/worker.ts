@@ -1,5 +1,6 @@
 import { handleReports } from "./reports";
 import { handlePayroll } from "./payroll";
+import { handleTeacherFeedback } from "./teacher-feedback";
 import { handleRevenue } from "./revenue";
 import { classAiQueue, handleClassAi } from "./class-ai";
 import { handleInkMath } from "./ink-math";
@@ -147,6 +148,8 @@ export default {
     if(plansT)return plansT;
     const prep=await handleClassPrep(request,env);
     if(prep)return prep;
+    const tfb=await handleTeacherFeedback(request,env); // teacher feedback and photos (before the teacher and parent routes)
+    if(tfb)return tfb;
     const tprof=await handleTeacherProfile(request,env); // teaching profiles (before handleTeachers: /api/teach/ and /api/admin/)
     if(tprof)return tprof;
     const lib=await handleLibrary(request,env);
