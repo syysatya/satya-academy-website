@@ -8,7 +8,7 @@ const SATeacher = (() => {
     const st = `width:${size}px;height:${size}px;border-radius:${Math.round(size / 4.5)}px;flex:none;`, src = t.photo || (t.gender === "m" || t.gender === "f" ? `/avatars/teacher-${t.gender}.svg` : "");
     if (src) return `<img src="${e(src)}" alt="" width="${size}" height="${size}" style="${st}object-fit:cover">`;
     const w = String(t.name || "?").trim().split(/\s+/);
-    return `<span aria-hidden="true" style="${st}display:inline-grid;place-items:center;background:var(--chip);color:var(--chip-ink);font-weight:700;font-size:${Math.round(size / 2.6)}px">${e((w[0][0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase())}</span>`;
+    return `<span aria-hidden="true" style="${st}display:inline-grid;place-items:center;background:var(--chip,#e3ecfb);color:var(--chip-ink,#0f47a1);font-weight:700;font-size:${Math.round(size / 2.6)}px">${e((w[0][0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase())}</span>`;
   }
   function growth(g) {
     const from = g.reached || 0, pct = g.next ? Math.round((g.classes - from) / (g.next - from) * 100) : 100, left = g.next ? g.next - g.classes : 0, max = Math.max(1, ...g.praise.map((x) => x.n));
@@ -71,5 +71,13 @@ const SATeacher = (() => {
       };
     });
   }
-  return { avatar, growth, photoEditor, parentForms };
+  // One teacher on the public website: the homepage (short) and Our teachers (everything).
+  function publicCard(x, full) {
+    const sub = [x.experienceYears && `${x.experienceYears} year${x.experienceYears === 1 ? "" : "s"} of experience`, x.classes && `${Number(x.classes).toLocaleString()}+ classes taught`].filter(Boolean).join(" · "), subs = full ? x.subjects : x.subjects.slice(0, 4), more = x.subjects.length - subs.length;
+    const row = (k, v) => (v ? `<p style="margin:.35rem 0"><strong>${k}:</strong> ${e(v)}</p>` : "");
+    return `<article class="card tcard"><div style="display:flex;gap:1rem;align-items:center">${avatar(x, full ? 88 : 72)}<div><h${full ? 2 : 3} style="margin:0;font-size:1.2rem">${e(x.name)}</h${full ? 2 : 3}>${sub ? `<div style="color:var(--muted);font-size:.92rem">${sub}</div>` : ""}</div></div>
+      ${subs.length ? `<p style="margin:.9rem 0 .4rem;display:flex;flex-wrap:wrap;gap:.35rem">${subs.map((s) => `<span style="background:var(--chip,#e3ecfb);color:var(--chip-ink,#0f47a1);border-radius:99px;padding:.15rem .7rem;font-size:.85rem;font-weight:600">${e(s)}</span>`).join("")}${more ? `<span style="color:var(--muted);font-size:.85rem;padding:.15rem 0">+${more} more</span>` : ""}</p>` : ""}
+      ${full ? `${x.bio ? `<p style="white-space:pre-line">${e(x.bio)}</p>` : ""}${row("Grade levels", x.grades)}${row("Curriculum", x.curricula.join(", "))}${row("Qualifications", x.qualifications.split(/\n+/).join(", "))}${row("Languages", x.languages.join(", "))}` : row("Teaches in", x.languages.join(", "))}</article>`;
+  }
+  return { avatar, growth, photoEditor, parentForms, publicCard };
 })();

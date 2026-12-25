@@ -37,7 +37,7 @@ export async function teacherOfClass(db: D1Database, sessionId: number, demoBoar
 }
 
 // Classes taught and active students. Classes from before a hired teacher's account was added are not counted: someone else may have taught them.
-async function numbers(db: D1Database, teachers: PayTeacher[]) {
+export async function numbers(db: D1Database, teachers: PayTeacher[]) {
   const only = teachers.length === 1 ? teachers[0].id : 0, T = `COALESCE(cs.teacher_id, ${ADMIN_T})`, by = new Map(teachers.map((t) => [t.id, t]));
   const out = new Map(teachers.map((t) => [t.id, { classes: 0, students: 0, seen: 0, onTime: 0 }]));
   const [rows, kids] = await Promise.all([

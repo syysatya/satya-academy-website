@@ -7,7 +7,7 @@
     ["Standard offer terms", "teachers", "Offer letters", "terms template conditions"],
     ["Add a teacher", "teachers", "Add a teacher", "new teacher account login create"],
     ["Who teaches each student", "teachers", "Class calendars", "assign teacher student pay calendar"],
-    ["Teaching profiles (approve)", "teachers", "Teaching profiles", "subjects grades curriculum experience languages our teachers approve"],
+    ["Teaching profiles (approve)", "teachers", "Teaching profiles", "subjects grades curriculum experience languages our teachers approve website public show hide"],
     ["Teacher pay per class", "teachers", "", "pay rate salary payout"],
     ["Enrollment forms", "trials", "Enrollment forms", "enroll enrolment form parent terms link"],
     ["New quote", "payments", "New quote", "quote estimate parent price"],

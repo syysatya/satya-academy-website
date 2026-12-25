@@ -207,6 +207,7 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
       <nav aria-label="Main" id="main-nav">
         <a href="#subjects">Subjects</a>
         <a href="#about">About</a>
+        <a href="/our-teachers">Teachers</a>
         <a href="#pricing" data-mt-after>Pricing</a>
         <a href="/quiz">Practice</a>
         <a class="nav-cta" href="#contact">Book Free Trial</a>
@@ -333,6 +334,14 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
   </div>
 </section>
 
+<section id="teachers" hidden>
+  <div class="wrap">
+    <p class="eyebrow-s">OUR TEACHERS</p><h2>Meet the teachers</h2>
+    <div class="reviews-grid" id="tc-list"></div>
+    <div class="actions"><a class="btn" href="/our-teachers">See all our teachers</a></div>
+  </div>
+</section>
+
 <section id="pricing" class="alt">
   <div class="wrap">
     <p class="eyebrow-s">PRICING</p><h2>Simple, affordable fees</h2>
@@ -429,7 +438,7 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
   <div><b>Satya Academy</b><p>One-on-one mathematics tutoring, online.<br>Visakhapatnam, Andhra Pradesh, India</p></div>
   <div><b>Explore</b><a href="#subjects">Subjects</a><a href="#pricing">Pricing</a><a href="/tools/">Math Tools</a><a href="/quiz">Practice</a></div>
   <div><b>Contact</b><a href="mailto:satya@satyaacademy.org">satya@satyaacademy.org</a><a href="https://wa.me/919848383468?text=Hello%2C%20I%E2%80%99d%20like%20to%20book%20a%20free%20trial%20math%20lesson." target="_blank" rel="noopener">WhatsApp +91 98483 83468</a><a href="/login">Login</a></div>
-  <div><b>About</b><a href="/about">About us</a><a href="/contact">Contact us</a><a href="/#pricing">Pricing</a></div>
+  <div><b>About</b><a href="/about">About us</a><a href="/our-teachers">Our teachers</a><a href="/contact">Contact us</a><a href="/#pricing">Pricing</a></div>
   <div><b>Legal</b><a href="/terms">Terms and conditions</a><a href="/privacy">Privacy policy</a><a href="/refund-policy">Cancellation and refunds</a><a href="/delivery-policy">Service delivery</a></div>
   <p class="copy">© 2026 Satya Academy</p></div></footer>
 
@@ -643,6 +652,8 @@ footer .foot p{margin:0;opacity:.8;font-size:.9rem}footer .copy{grid-column:1/-1
 
 /* reviews & results (filled from /api/reviews/public; hidden until there is at least one) */
 .results{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 1.4rem}.results span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;font-weight:600}
+@media(min-width:861px) and (max-width:1100px){header .brand{font-size:1rem}#main-nav{gap:0}#main-nav>a,#main-nav button{font-size:.86rem;padding-left:.45rem;padding-right:.45rem}#main-nav .nav-cta{padding-left:.8rem;padding-right:.8rem}}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.3rem}#teachers .reviews-grid{margin:1rem 0 1.4rem}
 .reviews-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
 .rv{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.3rem;display:grid;gap:.6rem;align-content:start}
 .rv .st{color:#f59e0b;letter-spacing:.1em}.rv p{margin:0}.rv small{color:var(--muted);font-weight:600}
@@ -972,6 +983,15 @@ footer .foot p{margin:0;opacity:.8;font-size:.9rem}footer .copy{grid-column:1/-1
 /* Mobile menu, and the visitor's time zone for the trial form. */
 (function(){var b=document.getElementById("menu-btn"),n=document.getElementById("main-nav");if(b&&n){b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o);b.textContent=o?"✕":"☰";});n.addEventListener("click",function(e){if(e.target.tagName==="A"&&n.classList.contains("open")){n.classList.remove("open");b.setAttribute("aria-expanded","false");b.textContent="☰";}});}
 var tz=document.querySelector('#trial-booking input[name="timezone"]');try{if(tz&&!tz.value)tz.value=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(e){}})();
+</script>
+<script src="/teacher-profile.js"></script>
+<script>
+/* Our teachers: up to six; the section stays hidden until at least two profiles are ready (the founder has his own above). */
+fetch("/api/teachers").then(function(r){return r.ok?r.json():{teachers:[]}}).then(function(d){
+  var t=d.teachers||[];if(t.length<2)return;
+  document.getElementById("tc-list").innerHTML=t.slice(0,6).map(function(x){return SATeacher.publicCard(x,false)}).join("");
+  document.getElementById("teachers").hidden=false;
+}).catch(function(){});
 </script>
 <script>
 /* Reviews & results from parents who agreed to be shown. */

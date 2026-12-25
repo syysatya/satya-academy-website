@@ -5,25 +5,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="/app.css"><title>Our teachers | Satya Academy</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Our teachers | Satya Academy"><meta property="og:description" content="Meet the Satya Academy teachers: subjects, grade levels, curricula and experience."><meta property="og:url" content="https://satyaacademy.org/about"><meta property="og:image" content="https://satyaacademy.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://satyaacademy.org/og-image.png">
-<meta name="description" content="Meet the Satya Academy teachers: subjects, grade levels, curricula and experience."></head>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Our teachers | Satya Academy"><meta property="og:description" content="Meet the Satya Academy teachers: subjects, grade levels, curricula and experience."><meta property="og:url" content="https://satyaacademy.org/our-teachers"><meta property="og:image" content="https://satyaacademy.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://satyaacademy.org/og-image.png">
+<meta name="description" content="Meet the Satya Academy teachers: subjects, grade levels, curricula and experience."><style>.doc:has(.ot){max-width:960px}.ot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1rem;align-items:start;margin:1.2rem 0}.ot .card{margin:0}</style></head>
 <body><main class="doc"><a class="loginlogo" href="/"><img src="/logo.webp" alt="">Satya Academy</a>
-<h1>Our teachers</h1><p class="muted">One-on-one online classes with experienced teachers.</p>
-<div id="list"><p class="muted">Loading…</p></div>
+<h1>Our teachers</h1><p class="muted">Live online classes with teachers who know their subject and your child's curriculum.</p>
+<div id="list" class="ot"><p class="muted">Loading…</p></div>
+<div class="card" id="otcta" style="text-align:center"><h2 style="margin-top:0">Find the right teacher for your child</h2><p>Tell us the grade and subject. The first 30-minute class is free.</p><a class="btn" href="/#contact">Book a free trial</a></div>
 <script src="/teacher-profile.js"></script>
 <script>
 (function () {
-  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function row(k, v) { return v ? '<p style="margin:.25rem 0"><strong>' + k + ':</strong> ' + esc(v) + '</p>' : ""; }
-  fetch("/api/teachers").then(function (r) { return r.json(); }).then(function (d) {
+  var box = document.getElementById("list");
+  fetch("/api/teachers").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
     var t = d.teachers || [];
-    document.getElementById("list").innerHTML = t.length ? t.map(function (x) {
-      return '<div class="card"><h2 style="margin-top:0;display:flex;align-items:center;gap:.8rem">' + SATeacher.avatar(x, 64) + esc(x.name) + '</h2>' + (x.bio ? '<p>' + esc(x.bio) + '</p>' : "") +
-        row("Subjects", x.subjects.join(", ")) + row("Grade levels", x.grades) + row("Curriculum", x.curricula.join(", ")) +
-        row("Experience", x.experienceYears ? x.experienceYears + (x.experienceYears === 1 ? " year" : " years") : "") +
-        row("Qualifications", x.qualifications) + row("Languages", x.languages.join(", ")) + '</div>';
-    }).join("") : '<div class="card"><p>Teacher profiles are coming soon.</p></div>';
-  }).catch(function () { document.getElementById("list").innerHTML = '<div class="card"><p>Could not load the teachers. Please try again.</p></div>'; });
+    box.innerHTML = t.length ? t.map(function (x) { return SATeacher.publicCard(x, true); }).join("") : '<div class="card"><p>Teacher profiles are coming soon.</p></div>';
+  }).catch(function () { box.innerHTML = '<div class="card"><p>Could not load the teachers. Please try again.</p></div>'; });
 })();
 </script>
 </main></body></html>
