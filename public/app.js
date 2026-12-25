@@ -220,7 +220,6 @@ const NAV_HELP = {
   "Class requests": "Reschedule, cancel and make-up requests from students and parents. Approve or decline them.",
   "Student LPs": "Saved plans for a course (units in order, weeks each). Use one to set a student's goal.",
   "Earnings": "Your completed classes this month, what they pay, and your payslips.",
-  "My profile": "Your milestones, what students love, kind words, your photo and what you teach.",
   "Teacher feedback": "Ratings and comments about each teacher. Only you see them until you share one.",
   "Payroll": "Each teacher's pay for a month. Check it, approve it, then record the payment.",
   "Assign": "Give homework, a quiz, a unit test or a mid-term to a student.",

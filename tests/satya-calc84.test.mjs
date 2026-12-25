@@ -1,4 +1,4 @@
-// Satya Calc 84 engine (public/tools/lib/ti84/engine.js): answers as the TI-84 Plus CE shows them.
+// SA-84 engine (public/tools/lib/ti84/engine.js): answers as the TI-84 Plus CE shows them.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";

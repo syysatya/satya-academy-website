@@ -1,6 +1,6 @@
 /* Satya Academy: Math Tools menu, the /tools/ hub, the subject pages and the "Related tools" box under each tool.
    The list of tools lives in /data/math-tools.json. Edit that file to add a tool or a subject.
-   It adds the "Math Tools" dropdown to the homepage menu and fills the hub, subject pages and related-tools boxes. */
+   It adds the "Explore" and "Graphing" dropdowns to the homepage menu and fills the hub, subject pages and related-tools boxes. */
 // Inside the student portal (in a frame), hide the tools' own top bar and footer: the portal's menu is above.
 (function () {
   try {
@@ -31,6 +31,11 @@
     "fraction-calculator": '<circle cx="20" cy="20" r="12" ' + L + '/><path d="M20 20V8A12 12 0 1 1 8 20Z" fill="#e8531d"/>',
     "quadratic-solver": '<path d="M4 30H36M20 4V36" ' + A + '/><path d="M7 8Q20 46 33 8" ' + L + '/><circle cx="11.5" cy="22" r="2.2" fill="#e8531d"/><circle cx="28.5" cy="22" r="2.2" fill="#e8531d"/>',
     "graphing-calculator": '<path d="M4 20H36M20 4V36" ' + A + '/><path d="M4 20C9 6 13 6 17 20S27 34 32 20 36 12 36 12" ' + L + '/>',
+    "3d-graphing-calculator": '<path d="M20 21V5M20 21L5 32M20 21L35 32" ' + A + '/><path d="M6 17Q20 38 34 17" ' + L + '/><ellipse cx="20" cy="17" rx="14" ry="5" stroke="#e8531d" stroke-width="2.2" fill="none"/>',
+    "satya-calculator": '<rect x="10" y="4" width="20" height="32" rx="4" ' + L + '/><rect x="14" y="8" width="12" height="9" rx="1.5" fill="#e8531d"/><path d="M15 22H15.1M20 22H20.1M25 22H25.1M15 26.5H15.1M20 26.5H20.1M25 26.5H25.1M15 31H15.1M20 31H20.1M25 31H25.1" ' + L + '/>',
+    "whiteboard": '<rect x="6" y="8" width="28" height="19" rx="3" ' + L + '/><path d="M15 33L17 27M25 33L23 27" ' + L + '/><path d="M11 21Q15 11 19 18T28 14" stroke="#e8531d" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+    "mind-map": '<path d="M20 20L9 10M20 20L31 10M20 20L9 31M20 20L31 31" ' + L + '/><circle cx="20" cy="20" r="5" fill="#e8531d"/><circle cx="9" cy="10" r="3" fill="#fff"/><circle cx="31" cy="10" r="3" fill="#fff"/><circle cx="9" cy="31" r="3" fill="#fff"/><circle cx="31" cy="31" r="3" fill="#fff"/>',
+    "volumes": '<path d="M9 14Q20 20 31 8M9 26Q20 20 31 32" ' + L + '/><ellipse cx="9" cy="20" rx="2.5" ry="6" ' + L + '/><ellipse cx="31" cy="20" rx="4" ry="12" stroke="#e8531d" stroke-width="2.2" fill="none"/>',
     "conic-sections": '<ellipse cx="20" cy="20" rx="15" ry="9" ' + L + '/><circle cx="12" cy="20" r="2" fill="#e8531d"/><circle cx="28" cy="20" r="2" fill="#e8531d"/>',
     "unit-circle": '<path d="M4 20H36M20 4V36" ' + A + '/><circle cx="20" cy="20" r="12" ' + L + '/><path d="M20 20L29 12" stroke="#e8531d" stroke-width="2.4" stroke-linecap="round"/><circle cx="29" cy="12" r="2.3" fill="#e8531d"/>',
     "curve-analysis": '<path d="M5 30C11 4 17 6 20 20S29 36 35 8" ' + L + '/><circle cx="13.5" cy="11" r="2.2" fill="#e8531d"/><circle cx="27" cy="29" r="2.2" fill="#e8531d"/>',
@@ -50,6 +55,14 @@
     if (card.querySelector(".mt-thumb")) return;
     var t = thumb(card.getAttribute("href")); t.classList.add("card-thumb"); card.insertBefore(t, card.firstChild);
   });
+  /* Extra dropdowns beside Explore ("menus" in the list). Their tools are left out of the Explore dropdown. */
+  function extraMenus(data) {
+    var live = {};
+    liveSubjects(data).forEach(function (s) { s.tools.forEach(function (t) { live[t.id] = t; }); });
+    return (data.menus || []).map(function (m) {
+      return { id: m.id, name: m.name, tools: (m.tools || []).map(function (id) { return live[id]; }).filter(Boolean) };
+    }).filter(function (m) { return m.tools.length; });
+  }
   function liveSubjects(data) {
     return (data.subjects || []).map(function (s) {
       return { id: s.id, name: s.name, tools: (s.tools || []).filter(function (t) { return t && t.name && t.url && !t.soon; }) };
@@ -67,6 +80,7 @@
     ".mt-link{display:flex!important;align-items:center;gap:.6rem}.mt-thumb{flex:none;display:inline-flex;transition:transform .15s}.mt-thumb svg{display:block;border-radius:10px}.mt-link:hover .mt-thumb{transform:scale(1.08)}",
     ".mt-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem 1.5rem}",
     ".mt-panel h3{font:700 .95rem/1.2 'Bricolage Grotesque',Georgia,sans-serif;margin:0 0 .35rem;color:var(--muted,#4a5d7a);letter-spacing:0}",
+    ".mt-lead{margin:0 0 .8rem;color:var(--muted,#4a5d7a);font-size:.95rem}",
     ".mt-panel ul{list-style:none;margin:0;padding:0}",
     "header.nav .mt-panel a,.mt-panel a{display:block;margin:0;padding:.4rem .55rem;border-radius:8px;color:var(--text,#0c1d3a);font-weight:500;text-decoration:none}",
     "header.nav .mt-panel a:hover,header.nav .mt-panel a:focus-visible{background:var(--pencil,#e8531d);color:#fff}",
@@ -75,43 +89,51 @@
     "@media(max-width:640px){.mt-menu{display:block}header.nav .mt-btn{padding:.35rem .55rem;font-size:.92rem;margin-left:0}}"
   ].join("\n");
 
-  function buildMenu(subjects) {
+  function toolList(tools) {
+    return h("ul", {}, tools.map(function (t) {
+      return h("li", {}, [h("a", { href: t.url, "class": "mt-link" }, [thumb(t.url), h("span", { text: t.name })])]);
+    }));
+  }
+  function buildMenus(data) {
     var nav = document.querySelector("header.nav nav");
     if (!nav || document.querySelector(".mt-menu")) return;
     var header = nav.closest("header");
     var host = header.parentNode;
     document.head.appendChild(h("style", { text: CSS }));
 
-    var btn = h("button", { type: "button", "class": "mt-btn", "aria-expanded": "false", "aria-controls": "mt-panel" },
-      [document.createTextNode("Math Tools"), h("span", { "class": "mt-caret", "aria-hidden": "true", text: "▾" })]);
-    var wrap = h("div", { "class": "mt-menu" }, [btn]);
+    if (getComputedStyle(host).position === "static") host.style.position = "relative";
 
-    var cols = h("div", { "class": "mt-cols" }, subjects.map(function (s) {
-      return h("div", { role: "group", "aria-label": s.name }, [
-        h("h3", { text: s.name }),
-        h("ul", {}, s.tools.map(function (t) {
-          var link = h("a", { href: t.url, "class": "mt-link" }, [thumb(t.url), h("span", { text: t.name })]);
-          return h("li", {}, [link]);
-        }))
-      ]);
-    }));
-    var panel = h("div", { id: "mt-panel", "class": "mt-panel", "role": "region", "aria-label": "Math Tools", "hidden": "" },
-      [cols, h("a", { "class": "mt-all", "href": "/tools/", "text": "See all math tools ✎" })]);
+    var menus = extraMenus(data), moved = {};
+    menus.forEach(function (m) { m.tools.forEach(function (t) { moved[t.id] = true; }); });
+    var subjects = liveSubjects(data).map(function (s) {
+      return { name: s.name, tools: s.tools.filter(function (t) { return !moved[t.id]; }) };
+    }).filter(function (s) { return s.tools.length; });
 
     /* Insert after "Subjects" if present, otherwise at the start of the menu. */
     var anchor = nav.querySelector('[data-mt-after]') || nav.querySelector('a[href="#subjects"]');
-    if (anchor && anchor.nextSibling) nav.insertBefore(wrap, anchor.nextSibling);
-    else if (anchor) nav.appendChild(wrap); else nav.insertBefore(wrap, nav.firstChild);
+    var before = anchor ? anchor.nextSibling : nav.firstChild;
+    var cols = h("div", { "class": "mt-cols" }, subjects.map(function (s) {
+      return h("div", { role: "group", "aria-label": s.name }, [h("h3", { text: s.name }), toolList(s.tools)]);
+    }));
+    dropdown(nav, header, host, before, "mt-panel", "Explore", 760, [h("p", { "class": "mt-lead", text: "Small interactive tools, one idea at a time" }), cols, h("a", { "class": "mt-all", "href": "/tools/", "text": "See all tools →" })]);
+    menus.forEach(function (m) { dropdown(nav, header, host, before, "mt-panel-" + m.id, m.name, 320, [toolList(m.tools)]); });
+  }
+
+  function dropdown(nav, header, host, before, id, name, maxWidth, content) {
+    var btn = h("button", { type: "button", "class": "mt-btn", "aria-expanded": "false", "aria-controls": id },
+      [document.createTextNode(name), h("span", { "class": "mt-caret", "aria-hidden": "true", text: "▾" })]);
+    var wrap = h("div", { "class": "mt-menu" }, [btn]);
+    var panel = h("div", { id: id, "class": "mt-panel", "role": "region", "aria-label": name, "hidden": "" }, content);
+    nav.insertBefore(wrap, before);
     /* The panel sits next to the header (not inside it) so the header's clipping cannot cut it off. */
     host.insertBefore(panel, header.nextSibling);
-    if (getComputedStyle(host).position === "static") host.style.position = "relative";
 
     function place() {
       var hr = host.getBoundingClientRect(), br = btn.getBoundingClientRect(), hd = header.getBoundingClientRect();
       var narrow = window.innerWidth <= 640, gutter = 12;
       panel.style.top = Math.round(hd.bottom - hr.top + 6) + "px";
       if (narrow) { panel.style.left = gutter + "px"; panel.style.right = gutter + "px"; panel.style.width = "auto"; return; }
-      var w = Math.min(760, hr.width - gutter * 2);
+      var w = Math.min(maxWidth, hr.width - gutter * 2);
       var left = br.left - hr.left;
       if (left + w > hr.width - gutter) left = hr.width - gutter - w;
       panel.style.width = w + "px"; panel.style.right = "auto";
@@ -293,7 +315,7 @@
   fetch(DATA_URL, { credentials: "same-origin" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (data) {
-      buildMenu(liveSubjects(data));
+      buildMenus(data);
       [buildHub, buildSubject, buildRelated].forEach(function (fn) { try { fn(data); } catch (e) { if (window.console) console.error(e); } });
     })
     .catch(failed);
