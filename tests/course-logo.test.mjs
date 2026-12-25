@@ -16,6 +16,6 @@ test("each kind of course gets its own picture", () => {
 });
 
 test("the badge is read from the title, and titles never reach the drawing", () => {
-  assert.deepEqual(["AP Calculus AB", "AP Calculus BC", "SAT Math", "AP Statistics", "Class 10 Math (CBSE / AP State Board)", "Math 8 IM", "High School Geometry", ""].map(badge), ["AB", "BC", "SAT", "AP", "10", "8", "", ""]);
+  assert.deepEqual(["AP Calculus AB", "AP Calculus BC", "SAT Math", "AP Statistics", "Class 10 Math (CBSE / AP State Board)", "Math 8 IM", "Pre-Calculus 11", "High School Geometry", ""].map(badge), ["AB", "BC", "SAT", "AP", "10", "8", "11", "", ""]);
   assert.ok(!logo('<img src=x onerror=1> Class 9').includes("<img"));
 });
