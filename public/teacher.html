@@ -30,7 +30,7 @@
 <script src="/teacher-manage.js"></script>
 <script src="/teacher-trials.js"></script>
 <script src="/teacher-viewas.js"></script>
-<script src="/teacher-teachers.js"></script><script src="/admin-search.js"></script><script src="/teacher-reports.js"></script><script src="/teacher-revenue.js"></script>
+<script src="/teacher-teachers.js"></script><script src="/admin-search.js"></script><script src="/teacher-reports.js"></script><script src="/teacher-revenue.js"></script><script src="/teacher-payroll.js"></script>
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
 <script>
@@ -87,6 +87,7 @@ const ADMIN_TABS = [
   { id: "revenue", icon: "💹", label: "Revenue", group: "Finance", note: "Money received by month, student and method; unpaid invoices" },
   { id: "packages", icon: "📦", label: "Packages", group: "Finance", note: "Price list by level — edit, add, share with parents" },
   { id: "payments", icon: "💰", label: "Payments", group: "Finance", note: "Quotes, Razorpay, receipts, class balances" },
+  { id: "payroll", icon: "🧾", label: "Payroll", group: "Finance", note: "Teachers' monthly pay: check, approve, mark paid, payslips" },
   { id: "billing", icon: "💳", label: "Billing", group: "Finance", note: "How each student pays, monthly invoices, parent logins" },
   { id: "news", icon: "📣", label: "Announcements", group: "Communication", note: "What's new for students and parents" },
   { id: "messages", icon: "💬", label: "Messages", group: "Communication", note: "All student–teacher chats (view only)" },
@@ -95,7 +96,7 @@ const ADMIN_TABS = [
   { id: "classai", icon: "🎙️", label: "Class AI", group: "Quality control", note: "Recorded classes: AI summaries, talk time, possible violations" },
   { id: "live", icon: "🔴", label: "Live classes", group: "Quality control", note: "Classes happening now: started, teacher and students joined (without joining)" },
   { id: "bugs", icon: "🐞", label: "Bug tracker", group: "Quality control", note: "Reported problems, status, after-class feedback" },
-  { id: "health", icon: "🩺", label: "System health", group: "System", note: "Site speed, database and storage use vs free limits" },
+  { id: "health", icon: "🩺", label: "System health", group: "System", note: "Site speed, database and storage use vs the paid plan" },
 ];
 function viewAdminHome(badge) {
   const groups = [...new Set(ADMIN_TABS.map((t) => t.group))];
@@ -166,6 +167,7 @@ async function renderView() {
   else if (tab === "teachers") await viewTeachers();
   else if (tab === "reports") await viewReports();
   else if (tab === "revenue") await viewRevenue();
+  else if (tab === "payroll") await viewPayroll();
   else if (tab === "news") await viewAnnouncements();
   else if (tab === "health") await viewHealth();
   else if (tab === "live") await viewLive();
@@ -178,7 +180,7 @@ async function guarded(button, fn) {
 }
 
 // ---------- Availability: any teacher's week, in any time zone ----------
-// System health: database, files, server speed, Cloudflare usage (7 days) vs free-plan limits, and a speed check of key pages.
+// System health: database, files, server speed, Cloudflare usage vs the Workers Paid plan, and a speed check of key pages.
 async function viewHealth() {
   const v = $("#view"); v.innerHTML = '<p class="muted">Checking…</p>';
   const t0 = performance.now(); let d;
@@ -186,16 +188,16 @@ async function viewHealth() {
   const rt = Math.round(performance.now() - t0), L = d.limits;
   const mb = (b) => b >= 1e9 ? (b / 1e9).toFixed(2) + " GB" : (b / 1e6).toFixed(1) + " MB";
   const n = (x) => Number(x || 0).toLocaleString();
-  const bar = (used, max) => { const p = Math.min(100, (used / max) * 100), c = p > 80 ? "#e5484d" : p > 50 ? "#f5a524" : "#30a46c";
-    return `<div style="height:8px;border-radius:99px;background:rgba(127,140,170,.2);margin:.35rem 0"><div style="width:${Math.max(p, 1)}%;height:100%;border-radius:99px;background:${c}"></div></div><small class="muted">${p < 0.1 ? "<0.1" : p.toFixed(1)}% of free limit</small>`; };
+  const bar = (used, max, of) => { const p = (used / max) * 100, c = p > 80 ? "#e5484d" : p > 50 ? "#f5a524" : "#30a46c";
+    return `<div style="height:8px;border-radius:99px;background:rgba(127,140,170,.2);margin:.35rem 0"><div style="width:${Math.min(100, Math.max(p, 1))}%;height:100%;border-radius:99px;background:${c}"></div></div><small class="muted">${p < 0.1 ? "<0.1" : p.toFixed(1)}% of ${of}</small>`; };
   const ms = (x, good, ok) => `<strong style="color:${x <= good ? "#30a46c" : x <= ok ? "#f5a524" : "#e5484d"}">${Math.round(x)} ms</strong>`;
   const tile = (title, big, extra = "") => `<div class="card" style="padding:1rem"><small class="muted">${title}</small><div style="font-size:1.5rem;font-weight:700;margin:.2rem 0">${big}</div>${extra}</div>`;
   const db = d.db || {}, f = d.files || {}, cf = d.cloudflare || {};
   let html = `<div class="sectionhead"><h1 style="margin:0">System health <small class="muted" style="font-size:.9rem">· ${esc(d.site)}</small></h1><button class="btn" id="hrefresh" type="button">Refresh</button></div>
   <p class="muted">Checked ${new Date(d.checkedAt).toLocaleString()}. Green = fine, amber = watch, red = act.</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:1rem 0">
-    ${tile("Database size", db.error ? "—" : mb(db.sizeBytes), db.error ? `<small>${esc(db.error)}</small>` : bar(db.sizeBytes, L.d1StorageBytes))}
-    ${tile("File storage (PDFs, images)", f.error ? "—" : mb(f.bytes), f.error ? `<small>${esc(f.error)}</small>` : `<small class="muted">${n(f.count)} files${f.partial ? "+" : ""}</small>${bar(f.bytes, L.r2StorageBytes)}`)}
+    ${tile("Database size", db.error ? "—" : mb(db.sizeBytes), db.error ? `<small>${esc(db.error)}</small>` : bar(db.sizeBytes, L.d1StorageBytes, "5 GB included"))}
+    ${tile("File storage (PDFs, images)", f.error ? "—" : mb(f.bytes), f.error ? `<small>${esc(f.error)}</small>` : `<small class="muted">${n(f.count)} files${f.partial ? "+" : ""}</small>${bar(f.bytes, L.r2StorageBytes, "10 GB free")}`)}
     ${tile("Database response", db.error ? "—" : ms(db.pingMs, 30, 120), '<small class="muted">One tiny query, from the server</small>')}
     ${tile("This page's data", ms(rt, 600, 1500), `<small class="muted">Server work ${d.serverMs} ms; rest is network</small>`)}
   </div>`;
@@ -203,14 +205,18 @@ async function viewHealth() {
   if (!cf.connected) html += `<div class="card" style="padding:1rem;margin-bottom:1rem"><h3 style="margin-top:0">Cloudflare usage (requests, database reads/writes)</h3><p class="muted">Not connected yet. It needs two settings on the site: <code>CF_ACCOUNT_ID</code> and <code>CF_API_TOKEN</code> (a token with "Account Analytics: Read"). Ask Claude to connect it.</p></div>`;
   else if (cf.error) html += `<div class="card" style="padding:1rem;margin-bottom:1rem"><h3 style="margin-top:0">Cloudflare usage</h3><p>Could not load: ${esc(cf.error)}</p></div>`;
   else {
-    const W = cf.workers || [], D = cf.d1 || [], todayIso = new Date().toISOString().slice(0, 10), today = (a) => a.find((x) => x.date === todayIso) || {}; // only today's row (a missing day is 0, not an old day)
-    const tw = today(W), td = today(D), sum = (a, k) => a.reduce((s, x) => s + (x[k] || 0), 0);
-    html += `<h3>Cloudflare usage · last 7 days</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:.5rem 0 1rem">
-      ${tile("Requests today", n(tw.requests), bar(tw.requests || 0, L.requestsPerDay))}
+    const W = cf.workers || [], D = cf.d1 || [], todayIso = new Date().toISOString().slice(0, 10), tw = W.find((x) => x.date === todayIso) || {}; // only today's row (a missing day is 0, not an old day)
+    const A = cf.account, both = (k) => `<br><small class="muted">Today: live ${n(A.today.live[k])} · test ${n(A.today.test[k])}</small>`, sum = (a, k) => a.reduce((s, x) => s + (x[k] || 0), 0);
+    html += `<h3 style="margin-bottom:0">Plan usage · last 30 days</h3><p class="muted" style="margin:.2rem 0 0">Live and test site together, against what the Workers Paid plan includes each month. Going over is billed, not blocked.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:.5rem 0 1rem">
+      ${tile("Requests", n(A.requests), bar(A.requests, L.requestsPerMonth, "10 million"))}
+      ${tile("Server CPU time", `${n(Math.round(A.cpuMs / 1000))} s`, bar(A.cpuMs, L.cpuMsPerMonth, "30,000 s"))}
+      ${tile("Database rows read", n(A.rowsRead), bar(A.rowsRead, L.d1RowsReadPerMonth, "25 billion") + both("rowsRead"))}
+      ${tile("Database rows written", n(A.rowsWritten), bar(A.rowsWritten, L.d1RowsWrittenPerMonth, "50 million") + both("rowsWritten"))}
+    </div>
+    <h3>This site · last 7 days</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:.5rem 0 1rem">
+      ${tile("Requests today", n(tw.requests))}
       ${tile("Errors (7 days)", n(sum(W, "errors")), `<small class="muted">${sum(W, "requests") ? ((sum(W, "errors") / sum(W, "requests")) * 100).toFixed(2) : 0}% of ${n(sum(W, "requests"))} requests</small>`)}
-      ${tile("Server CPU per request", tw.cpuP50 != null ? `${tw.cpuP50.toFixed(1)} ms` : "—", `<small class="muted">Typical today; slowest 1%: ${tw.cpuP99 != null ? tw.cpuP99.toFixed(1) : "—"} ms (free limit ${L.cpuMsPerRequest} ms)</small>`)}
-      ${tile("Database rows read today", n(td.rowsRead), bar(td.rowsRead || 0, L.d1RowsReadPerDay))}
-      ${tile("Database rows written today", n(td.rowsWritten), bar(td.rowsWritten || 0, L.d1RowsWrittenPerDay))}
+      ${tile("Server CPU per request", tw.cpuP50 != null ? `${tw.cpuP50.toFixed(1)} ms` : "—", `<small class="muted">Typical today; slowest 1%: ${tw.cpuP99 != null ? tw.cpuP99.toFixed(1) : "—"} ms</small>`)}
     </div>
     <div class="card" style="padding:1rem;overflow:auto;margin-bottom:1rem"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr style="text-align:left"><th>Day</th><th>Requests</th><th>Errors</th><th>CPU typical / slowest 1%</th><th>DB rows read</th><th>DB rows written</th></tr></thead><tbody>
     ${[...new Set([...W.map((x) => x.date), ...D.map((x) => x.date)])].sort().reverse().map((dt) => { const w = W.find((x) => x.date === dt) || {}, q = D.find((x) => x.date === dt) || {};
