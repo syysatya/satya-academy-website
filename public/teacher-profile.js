@@ -1,0 +1,75 @@
+// Teacher photo or avatar, the teacher's own profile card, the photo editor and the parents' feedback form.
+// Used by /teach, /teacher, /parent and /our-teachers. Rules on who sees what: cloudflare/teacher-feedback.ts.
+const SATeacher = (() => {
+  const e = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const month = (k) => { const [y, m] = String(k).split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }); };
+  // The photo if there is one, else the avatar for the chosen gender, else the first letters of the name.
+  function avatar(t, size = 72) {
+    const st = `width:${size}px;height:${size}px;border-radius:${Math.round(size / 4.5)}px;flex:none;`, src = t.photo || (t.gender === "m" || t.gender === "f" ? `/avatars/teacher-${t.gender}.svg` : "");
+    if (src) return `<img src="${e(src)}" alt="" width="${size}" height="${size}" style="${st}object-fit:cover">`;
+    const w = String(t.name || "?").trim().split(/\s+/);
+    return `<span aria-hidden="true" style="${st}display:inline-grid;place-items:center;background:var(--chip);color:var(--chip-ink);font-weight:700;font-size:${Math.round(size / 2.6)}px">${e((w[0][0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase())}</span>`;
+  }
+  function growth(g) {
+    const from = g.reached || 0, pct = g.next ? Math.round((g.classes - from) / (g.next - from) * 100) : 100, left = g.next ? g.next - g.classes : 0, max = Math.max(1, ...g.praise.map((x) => x.n));
+    const tiles = [[g.classes.toLocaleString(), `Class${g.classes === 1 ? "" : "es"} taught`], [g.students, `Active student${g.students === 1 ? "" : "s"}`], g.onTime && [g.onTime + "%", "Joined on time"]].filter(Boolean);
+    return `<div class="card"><div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">${avatar(g, 84)}<div style="flex:1 1 200px"><h2 style="margin:0">${e(g.name)}</h2><div class="muted">${e((g.subjects || []).join(" · ") || "Satya Academy teacher")}</div>
+        <div style="margin-top:.25rem">${g.stars ? `<span style="color:#f5b301" aria-hidden="true">★</span> <strong>${g.stars}/5</strong> <span class="muted">from ${g.ratings} ratings</span>` : '<span class="chip">🌱 Building feedback</span>'}</div></div></div>
+      <div class="sp-tiles">${tiles.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+      <p style="margin:1rem 0 .3rem">${g.reached ? `🏅 <strong>${g.reached.toLocaleString()} class${g.reached === 1 ? "" : "es"} reached.</strong> ` : ""}${g.next ? (g.classes ? `${left} more to reach ${g.next.toLocaleString()}.` : "Your first class is your first milestone.") : "Thank you for everything you do."}</p>
+      <div class="bar"><span style="width:${pct}%"></span></div></div>
+    <div class="card"><h2 style="margin-top:0">What students and parents love</h2>${g.praise.length ? g.praise.map((x) => `<div style="margin:.6rem 0"><div style="display:flex;justify-content:space-between;gap:1rem"><span>${e(x.label)}</span><strong>${x.n}</strong></div><div class="bar" style="margin:.25rem 0 0"><span style="width:${Math.round(x.n / max * 100)}%"></span></div></div>`).join("")
+      : '<p class="muted" style="margin:0">Students can tap what they liked after each class. It will add up here.</p>'}</div>
+    ${g.comments.length ? `<div class="card"><h2 style="margin-top:0">Kind words</h2>${g.comments.map((c) => `<blockquote style="margin:.7rem 0;padding:.7rem 1rem;border-radius:12px;background:var(--surface2)"><div style="white-space:pre-wrap">${e(c.text)}</div><div class="muted" style="margin-top:.3rem">${c.from} · ${month(c.month)}</div></blockquote>`).join("")}</div>` : ""}
+    ${g.notes.length ? `<div class="card"><h2 style="margin-top:0">From Satya Academy</h2>${g.notes.map((n) => `<div style="margin:.7rem 0"><strong>${n.kind === "idea" ? "💡 Idea to try" : "🙏 Thank you"}</strong> <span class="muted">· ${month(n.month)}</span><div style="white-space:pre-wrap">${e(n.text)}</div></div>`).join("")}</div>` : ""}`;
+  }
+  // Any phone photo: cut to a centred square and made small before it is sent.
+  async function square(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("This photo can't be opened. Use a JPG or PNG.")); i.src = url; });
+      const s = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement("canvas"); c.width = c.height = Math.min(480, s);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 3, s, s, 0, 0, c.width, c.height); // a little above the middle, where faces are
+      return await new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("This photo can't be used. Try another one."))), "image/jpeg", 0.88));
+    } finally { URL.revokeObjectURL(url); }
+  }
+  function photoEditor(box, t) { // t: { name, photo, gender, base, done }
+    box.innerHTML = `<h2 style="margin-top:0">Profile picture</h2><div style="display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap">${avatar(t, 84)}<div style="flex:1 1 240px">
+      <div class="actions" style="margin:0"><button class="btn small" type="button" data-up>${t.photo ? "Change photo" : "Add a photo"}</button>${t.photo ? '<button class="btn small secondary" type="button" data-del>Remove photo</button>' : ""}<input type="file" accept="image/jpeg,image/png,image/webp" hidden></div>
+      <label style="margin-top:.7rem">Avatar when there is no photo<select data-g><option value="" ${t.gender ? "" : "selected"}>Initials</option><option value="f" ${t.gender === "f" ? "selected" : ""}>Female teacher</option><option value="m" ${t.gender === "m" ? "selected" : ""}>Male teacher</option></select></label>
+      <p class="hint" style="margin:.4rem 0 0">The picture also shows on the website's public Our teachers page.</p></div></div>`;
+    const inp = box.querySelector("input"), up = box.querySelector("[data-up]"), del = box.querySelector("[data-del]");
+    const run = async (b, fn, msg) => { b.disabled = true; try { await fn(); toast(msg); await t.done(); } catch (err) { toast(err.message, true); b.disabled = false; } };
+    up.onclick = () => inp.click();
+    inp.onchange = () => { if (inp.files[0]) run(up, async () => { const f = new FormData(); f.append("photo", await square(inp.files[0]), "photo.jpg"); await api(t.base + "/photo", { form: f }); }, "Photo saved."); };
+    if (del) del.onclick = () => { if (confirm("Remove this photo?")) run(del, () => api(t.base + "/photo/delete", { json: {} }), "Photo removed."); };
+    box.querySelector("[data-g]").onchange = (ev) => run(ev.target, () => api(t.base + "/avatar", { json: { gender: ev.target.value } }), "Avatar saved.");
+  }
+  // The parent's page: a short form for each teacher who has taught 10 more classes. "Later" hides it for a week.
+  function parentForms(box, kid, first, d) {
+    const key = (t) => `tfb_later_${kid}_${t.id}`, later = (t) => { try { return Number(localStorage.getItem(key(t))) > Date.now(); } catch (x) { return false; } };
+    const stars = (n, l) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><span>${l}</span><span role="radiogroup" aria-label="${l}" data-st="${n}">${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-v="${i}" aria-label="${i} star${i > 1 ? "s" : ""}" style="font-size:1.6rem;line-height:1;background:none;border:0;color:#f5b301;cursor:pointer;padding:.1rem">☆</button>`).join("")}</span></div>`;
+    d.due.filter((t) => !later(t)).forEach((t) => {
+      const el = document.createElement("div"); el.className = "card"; box.appendChild(el);
+      el.innerHTML = `<h2 style="margin-top:0">How are classes with ${e(t.name)} going?</h2><p class="muted" style="margin-top:0">${e(first)} has taken ${t.classes} classes${t.classes > 10 ? "" : " with this teacher"}. Your stars and comment go to the Satya Academy admin first, not straight to the teacher.</p>
+        ${stars("rating", "<strong>Overall</strong>")}<details style="margin:.5rem 0"><summary>Rate more (optional)</summary>${stars("clarity", "Explains clearly")}${stars("preparation", "Comes prepared")}${stars("punctuality", "Starts on time")}${stars("engagement", "Keeps my child interested")}</details>
+        <p style="margin:.6rem 0 .3rem"><strong>What do you like?</strong> <span class="muted">(tap any; the teacher sees these, without your name)</span></p><div class="chips" style="margin:.3rem 0 .6rem;flex-wrap:wrap">${Object.entries(d.praise).map(([k, l]) => `<button type="button" data-pr="${k}" aria-pressed="false">${e(l)}</button>`).join("")}</div>
+        <label>Anything you would like to tell us? (optional)<textarea rows="3" maxlength="2000" placeholder="What is going well? What could be better?"></textarea></label>
+        <label style="display:flex;gap:.5rem;align-items:start;margin-top:.5rem"><input type="checkbox" style="width:auto;margin-top:.3rem"> <span>Satya Academy may show my comment on its website with my first name.</span></label>
+        <div class="actions"><button class="btn" type="button" data-send>Send feedback</button><button class="btn secondary" type="button" data-later>Later</button></div>`;
+      const v = {};
+      el.querySelectorAll("[data-st]").forEach((g) => g.querySelectorAll("button").forEach((b) => b.onclick = () => { const n = v[g.dataset.st] = Number(b.dataset.v); g.querySelectorAll("button").forEach((x) => { x.textContent = Number(x.dataset.v) <= n ? "★" : "☆"; }); }));
+      el.querySelectorAll("[data-pr]").forEach((b) => b.onclick = () => b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")));
+      el.querySelector("[data-later]").onclick = () => { try { localStorage.setItem(key(t), String(Date.now() + 7 * 86400000)); } catch (x) { /* storage off: it shows again next time */ } el.remove(); };
+      el.querySelector("[data-send]").onclick = async (ev) => {
+        if (!v.rating) { toast("Tap the stars for an overall rating.", true); return; }
+        ev.target.disabled = true; const { rating, ...scores } = v;
+        try { await api(`/api/parent/child/${kid}/teacher-feedback`, { json: { teacherId: t.id, rating, scores, praise: [...el.querySelectorAll('[data-pr][aria-pressed="true"]')].map((b) => b.dataset.pr), text: el.querySelector("textarea").value, consent: el.querySelector("[type=checkbox]").checked } });
+          el.innerHTML = "<strong>Thank you! 💛</strong> Your feedback helps us and the teacher."; }
+        catch (err) { toast(err.message, true); ev.target.disabled = false; }
+      };
+    });
+  }
+  return { avatar, growth, photoEditor, parentForms };
+})();

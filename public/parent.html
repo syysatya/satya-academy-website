@@ -13,7 +13,7 @@ function greetName(n, g) {
 <header class="topbar"><a class="brand" href="/parent"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <a class="btn small secondary" href="/our-teachers" target="_blank" rel="noopener">Our teachers</a> <button class="btn small secondary" type="button" id="out">Log out</button></header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
-<script src="/app.js"></script>
+<script src="/app.js"></script><script src="/teacher-profile.js"></script>
 <script src="/viewas.js" defer></script>
 <script>
 // The parent's page: one tab per child with classes, class log, homework, progress, tests, PTM reports and invoices.
@@ -71,7 +71,7 @@ function greetName(n, g) {
     document.querySelectorAll("[data-payall]").forEach((b) => b.onclick = async () => { b.disabled = true;
       try { const r = await api("/api/parent/invoices/pay-all", { json: { currency: b.dataset.payall } }); location.href = r.url; } catch (e) { b.disabled = false; toast(e.message, true); } });
     if (!cur) return;
-    let C, O, P, R;
+    let C, O, P, R; const kidId = cur, fb = api(`/api/parent/child/${cur}/teacher-feedback`).catch(() => ({ due: [] }));
     try { [C, O, P, R] = await Promise.all([api(`/api/parent/child/${cur}/classes`), api(`/api/parent/child/${cur}/overview`), api(`/api/parent/child/${cur}/plan`), api(`/api/parent/child/${cur}/reschedule`).catch(() => ({ open: false, sessions: {} }))]); }
     catch (e) { $("#kid").innerHTML = `<div class="card"><p>${esc(e.message)}</p></div>`; return; }
     const first = O.child.name.split(" ")[0], cls = C.classes || [], now = Date.now();
@@ -90,7 +90,8 @@ function greetName(n, g) {
       if (q && q.status === "approved") return `<span class="chip ok">Moving to ${esc(when(q.newStartAt))}</span>`;
       if (q && q.status === "declined") return '<span class="chip bad">Change declined</span>' + (s.canEdit ? ` <button class="btn secondary small" type="button" data-rs="${c.id}">Request another time</button>` : "");
       return s && s.canEdit ? `<button class="btn secondary small" type="button" data-rs="${c.id}">Request a change</button>` : ""; };
-    $("#kid").innerHTML = `
+    fb.then((d) => { if (kidId === cur && $("#pfb")) SATeacher.parentForms($("#pfb"), kidId, first, d); });
+    $("#kid").innerHTML = `<div id="pfb"></div>
       ${O.goal && O.goal.goalType ? `<div class="card"><p class="eyebrow">GOAL</p><strong>🎯 ${esc(GOALS[O.goal.goalType] || "")}</strong>${O.goal.target ? " · " + esc(O.goal.target) : ""}${O.goal.targetDate ? " · by " + esc(day(O.goal.targetDate)) : ""}</div>` : ""}
       <div class="stat3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;margin-bottom:1rem">
         <div class="card"><p class="eyebrow">ATTENDANCE · 30 DAYS</p><strong style="font-size:1.4rem">${att + miss ? pct(att, att + miss) + "%" : "—"}</strong><div class="muted">${att} attended${miss ? ` · ${miss} missed` : ""}</div></div>
