@@ -1,7 +1,7 @@
 // Feedback about teachers, made to motivate and never to hurt:
 //   - praise taps and comments the admin has shared go to the teacher, without the writer's name;
 //   - every rating and comment goes to the admin first; the teacher is never told that a low one exists;
-//   - the teacher's star average appears only after 10 ratings, and then it includes every rating.
+//   - the student and the parent star averages are separate; each appears only after 10 ratings, and then it includes every rating.
 // Students answer on the class board's thank-you card (class_feedback); parents on their page after every 10 classes.
 //   GET  /api/teach/growth                              the teacher's own page
 //   POST /api/teach/profile/photo (form: photo), /photo/delete, /avatar {gender}
@@ -67,6 +67,8 @@ async function feedback(db: D1Database, teacherId = 0) {
     ORDER BY at DESC`).bind(teacherId).all<Row>();
   return results.map((r) => ({ ...r, praise: praiseList(parse(r.praise, [])), scores: parse<Record<string, number>>(r.scores, {}) })) as (Row & { praise: string[]; scores: Record<string, number>; rating: number | null; text: string; share: number })[];
 }
+const stars = (list: { kind?: unknown; rating: number | null }[], kind: string) => { const a = list.filter((f) => f.kind === kind && f.rating != null).map((f) => Number(f.rating)); return { stars: avg(a), ratings: a.length }; };
+const shown = (s: { stars: number | null; ratings: number }) => (s.ratings >= STARS_AFTER ? s : null); // too few: the teacher sees "Building", never how many
 const praiseCounts = (list: { praise: string[] }[]) => Object.entries(PRAISE).map(([k, label]) => ({ label, n: list.filter((f) => f.praise.includes(k)).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
 
 export async function handleTeacherFeedback(request: Request, env: Env): Promise<Response | null> {
@@ -128,11 +130,11 @@ async function newCount(db: D1Database) { // a comment to read, or a low rating
 async function growth(db: D1Database, id: number) {
   const me = (await payTeachers(db)).filter((t) => t.id === id);
   if (!me.length) return fail("Not found.", 404);
-  const [num, list, prof, notes] = await Promise.all([numbers(db, me), feedback(db, id), db.prepare("SELECT photo_key, gender, subjects FROM teacher_profiles WHERE teacher_id = ?").bind(id).first<Row>(),
+  const [num, list, prof, notes] = await Promise.all([numbers(db, me), feedback(db, id), db.prepare("SELECT photo_key, gender, subjects, country, video, experience_years FROM teacher_profiles WHERE teacher_id = ?").bind(id).first<Row>(),
     db.prepare("SELECT kind, text, created_at AS at FROM teacher_notes WHERE teacher_id = ? ORDER BY id DESC LIMIT 20").bind(id).all<Row>()]);
-  const n = num.get(id)!, rated = list.filter((f) => f.rating != null).map((f) => Number(f.rating)), pct = n.seen ? Math.round(n.onTime / n.seen * 100) : 0;
-  return json({ name: me[0].name, photo: photoUrl(id, prof?.photo_key), gender: prof?.gender || "", subjects: parse(prof?.subjects, []), classes: n.classes, students: n.students,
-    onTime: n.seen >= 10 && pct >= 80 ? pct : null, stars: rated.length >= STARS_AFTER ? avg(rated) : null, ratings: rated.length >= STARS_AFTER ? rated.length : null,
+  const n = num.get(id)!, pct = n.seen ? Math.round(n.onTime / n.seen * 100) : 0;
+  return json({ name: me[0].name, photo: photoUrl(id, prof?.photo_key), gender: prof?.gender || "", subjects: parse(prof?.subjects, []), country: prof?.country || "", video: prof?.video || "", experienceYears: Number(prof?.experience_years || 0), classes: n.classes, students: n.students,
+    onTime: n.seen >= 10 && pct >= 80 ? pct : null, student: shown(stars(list, "student")), parent: shown(stars(list, "parent")), starsAfter: STARS_AFTER,
     reached: [...MILESTONES].reverse().find((x) => n.classes >= x) || 0, next: MILESTONES.find((x) => n.classes < x) || null,
     praise: praiseCounts(list), comments: list.filter((f) => f.share === 1 && f.text).slice(0, 20).map((f) => ({ from: f.kind === "parent" ? "A parent" : "A student", text: f.text, month: String(f.at).slice(0, 7) })),
     notes: notes.results.map((x) => ({ kind: x.kind, text: x.text, month: String(x.at).slice(0, 7) })) });
@@ -143,8 +145,8 @@ async function overview(db: D1Database) {
   const [num, list, profs, notes] = await Promise.all([numbers(db, teachers), feedback(db), db.prepare("SELECT teacher_id AS t, photo_key AS k, gender FROM teacher_profiles").all<Row>(),
     db.prepare("SELECT id, teacher_id AS t, kind, text, created_at AS at FROM teacher_notes ORDER BY id DESC LIMIT 300").all<Row>()]);
   return json({ praise: PRAISE, starsAfter: STARS_AFTER, teachers: teachers.map((t) => {
-    const mine = list.filter((f) => Number(f.t) === t.id), pr = profs.results.find((x) => Number(x.t) === t.id), rated = mine.filter((f) => f.rating != null).map((f) => Number(f.rating));
-    return { id: t.id, name: t.name, isAdmin: t.isAdmin, photo: photoUrl(t.id, pr?.k), gender: pr?.gender || "", ...num.get(t.id), stars: avg(rated), ratings: rated.length,
+    const mine = list.filter((f) => Number(f.t) === t.id), pr = profs.results.find((x) => Number(x.t) === t.id);
+    return { id: t.id, name: t.name, isAdmin: t.isAdmin, photo: photoUrl(t.id, pr?.k), gender: pr?.gender || "", ...num.get(t.id), student: stars(mine, "student"), parent: stars(mine, "parent"),
       scores: Object.fromEntries(SCORES.map((k) => [k, avg(mine.map((f) => Number(f.scores[k])).filter((x) => x >= 1))])), praise: praiseCounts(mine),
       feedback: mine.slice(0, 100).map(({ t: _t, praise, ...f }) => ({ ...f, praise: praise.map((k) => PRAISE[k]) })), notes: notes.results.filter((x) => Number(x.t) === t.id) };
   }) });

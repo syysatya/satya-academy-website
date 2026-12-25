@@ -589,3 +589,7 @@ html{scrollbar-gutter:stable} /* the page does not shift sideways when a tab is 
   table.phonecards>tbody>tr>td:empty{display:none}
   table.phonecards .actions{margin-top:.3rem}
 }
+
+/* Name menu on the teacher page: click your name for My profile and My availability. */
+#me .popmenu{left:auto;right:0}#me>summary{color:var(--muted);max-width:16rem;overflow:hidden;text-overflow:ellipsis}#me:has([aria-current=page])>summary{background:var(--chip);color:var(--chip-ink)}
+@media(max-width:760px){.topbar.hasmenu:not(.open) #me{display:none}.topbar.open #me{order:4;flex-basis:100%}.topbar.open #me #nm{padding:0}}

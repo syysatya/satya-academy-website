@@ -8,7 +8,7 @@ register("./helpers/ts-resolve.mjs", import.meta.url);
 register("./helpers/cf-stub.mjs", import.meta.url);
 const { handleTeacherFeedback, praiseList } = await import("../cloudflare/teacher-feedback.ts");
 const { handleClassBoard } = await import("../cloudflare/class-board.ts");
-const { handleTeacherProfile } = await import("../cloudflare/teacher-profile.ts");
+const { handleTeacherProfile, youtubeId } = await import("../cloudflare/teacher-profile.ts");
 const sha = (s) => createHash("sha256").update(s).digest("hex"), K = { admin: "a", student: "b", teacher: "c", other: "d", parent: "e" };
 const cookie = (w) => `${{ admin: "sa_session", student: "sa_session", teacher: "sa_teacher", other: "sa_teacher", parent: "sa_parent" }[w]}=${K[w].repeat(64)}`;
 function setup() {
@@ -35,11 +35,11 @@ test("a student's low rating and comment reach only the admin; the teacher sees 
   assert.equal((await rate(1, { rating: 2, text: "Too fast for me", praise: ["patient", "hack"] })).status, 200);
   assert.equal((await rate(2, { rating: 5, text: "Loved the triangles" })).status, 200);
   let g = await call("teacher", "/api/teach/growth");
-  assert.deepEqual([g.body.classes, g.body.students, g.body.stars, g.body.ratings, g.body.comments.length], [12, 1, null, null, 0]);
+  assert.deepEqual([g.body.classes, g.body.students, g.body.student, g.body.parent, g.body.comments.length], [12, 1, null, null, 0]);
   assert.deepEqual(g.body.praise, [{ label: "Very patient", n: 1 }]); assert.deepEqual([g.body.reached, g.body.next], [10, 25]);
   assert.doesNotMatch(JSON.stringify(g.body), /Too fast|Loved|Asha/);
   assert.equal((await call("admin", "/api/admin/teacher-feedback?count=1")).body.newCount, 2);
-  const t = (await call("admin", "/api/admin/teacher-feedback")).body.teachers.find((x) => x.id === 5); assert.equal(t.stars, 3.5); assert.equal(t.feedback.length, 2);
+  const t = (await call("admin", "/api/admin/teacher-feedback")).body.teachers.find((x) => x.id === 5); assert.equal(t.student.stars, 3.5); assert.equal(t.feedback.length, 2);
   const f = t.feedback.find((x) => x.rating === 5);
   assert.equal((await call("teacher", "/api/admin/teacher-feedback/share", { kind: "student", id: f.id, person: f.person, share: 1 })).status, 403);
   await call("admin", "/api/admin/teacher-feedback/share", { kind: "student", id: f.id, person: f.person, share: 1 });
@@ -51,8 +51,8 @@ test("a student's low rating and comment reach only the admin; the teacher sees 
 
 test("the star average appears after 10 ratings and counts every rating", async () => {
   const { call, rate } = setup();
-  for (let i = 1; i <= 9; i++) await rate(i, { rating: 5 }); assert.equal((await call("teacher", "/api/teach/growth")).body.stars, null);
-  await rate(10, { rating: 1 }); const g = (await call("teacher", "/api/teach/growth")).body; assert.deepEqual([g.stars, g.ratings], [4.6, 10]);
+  for (let i = 1; i <= 9; i++) await rate(i, { rating: 5 }); assert.equal((await call("teacher", "/api/teach/growth")).body.student, null);
+  await rate(10, { rating: 1 }); const g = (await call("teacher", "/api/teach/growth")).body; assert.deepEqual([g.student, g.parent], [{ stars: 4.6, ratings: 10 }, null], "parents are counted apart");
 });
 
 test("parents are asked after 10 classes, once", async () => {
@@ -98,4 +98,16 @@ test("classes of other companies (Glimpse needed off) are not counted as Satya A
   const { DB, call } = setup(); assert.equal((await call("teacher", "/api/teach/growth")).body.classes, 12);
   DB.raw.exec("INSERT INTO calendar_sources (calendar_id,name,teacher_id,needs_log) VALUES ('cy','Code Young',5,0); INSERT INTO calendar_students VALUES ('cy',2); INSERT INTO class_sessions (calendar_id,event_id,title,start_at,end_at) VALUES ('cy','z','CY','2026-01-05T10:00:00.000Z','2026-01-05T11:00:00.000Z'),('c','y2k','Math','2000-01-01T00:00:00.000Z','2000-01-02T00:00:00.000Z')");
   const g = (await call("teacher", "/api/teach/growth")).body; assert.deepEqual([g.classes, g.students], [12, 1]);
+});
+
+test("name and video wait for the admin; country saves at once; only YouTube links", async () => {
+  const { DB, call } = setup(), P = "/api/teach/profile", save = (b) => call("teacher", P, b, handleTeacherProfile), name = () => DB.raw.prepare("SELECT display_name AS n FROM teachers WHERE id = 5").get().n;
+  const pub = async () => (await call(null, "/api/teachers", undefined, handleTeacherProfile)).body.teachers[0];
+  assert.equal((await save({ name: "Priya K", country: "in", bio: "Hi" })).body.pending, false); assert.equal((await pub()).country, "IN");
+  assert.equal((await save({ name: "Priya K", bio: "Hi", video: "https://example.com/x" })).status, 400);
+  assert.equal((await save({ name: "Priya Kumari", country: "IN", bio: "Hi", video: "https://www.youtube.com/watch?app=x&v=abcdefghi_1&t=3" })).body.pending, true);
+  assert.equal(name(), "Priya K"); assert.equal((await pub()).video, "");
+  await call("admin", "/api/admin/teacher-profiles/5", { approve: true }, handleTeacherProfile); assert.equal(name(), "Priya Kumari"); assert.equal((await pub()).video, "abcdefghi_1");
+  assert.equal((await save({ bio: "Hi" })).body.pending, false, "an old open page keeps the name, country and video"); assert.deepEqual([name(), (await pub()).country, (await pub()).video], ["Priya Kumari", "IN", "abcdefghi_1"]);
+  for (const v of ["https://youtu.be/abcdefghi_1?si=z", "youtube.com/shorts/abcdefghi_1", "https://m.youtube.com/live/abcdefghi_1"]) assert.equal(youtubeId(v), "abcdefghi_1"); for (const v of ["https://evil.com/youtu.be/abcdefghi_1", "javascript:abcdefghi_1"]) assert.equal(youtubeId(v), null);
 });
