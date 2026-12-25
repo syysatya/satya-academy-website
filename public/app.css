@@ -478,11 +478,16 @@ td .chip{white-space:nowrap}
 html{scrollbar-gutter:stable} /* the page does not shift sideways when a tab is shorter or longer than the window */
 
 /* ---------- course cards and course page (course-page.js) ---------- */
-.cp-card{padding:0}.cp-card .body{display:flex;flex-direction:column;gap:.15rem;padding:1rem 1.15rem 1.15rem}
+.cl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:.8rem 1.5rem;flex-wrap:wrap;margin:1.4rem 0 1.4rem}.cl-head h1{margin:.35rem 0 0;font-size:clamp(1.8rem,4vw,2.3rem)}
+.cl-back{color:var(--muted);font-weight:600;text-decoration:none}.cl-back:hover{color:var(--link)}
+.cl-tabs{display:flex;gap:.2rem;padding:.3rem;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.cl-tabs button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;min-height:38px;padding:.3rem 1rem;border-radius:10px;cursor:pointer}.cl-tabs button:hover{color:var(--ink)}.cl-tabs button[aria-pressed=true]{background:var(--chip);color:var(--chip-ink)}
+@media(max-width:600px){.cl-tabs{width:100%}.cl-tabs button{flex:1 1 auto;padding:.3rem .4rem}}
+.cp-card{padding:0;border-radius:24px}.cp-card .body{display:flex;flex-direction:column;flex:1;gap:.15rem;padding:1.1rem 1.25rem 1.3rem}.cp-card .cp-foot{margin-top:auto}
 .cp-banner{display:block;height:128px;overflow:hidden}.cart{display:block;width:100%;height:100%}
 .cp-name{font:700 1.15rem/1.25 "Bricolage Grotesque",Figtree,sans-serif}.cp-card .muted{font-size:.92rem}
 .cp-card small,.cp-unit small,.cp-stats small{color:var(--muted);font-size:.84rem}
-.cp-nums{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:.7rem 0 .6rem}.cp-nums b{display:block;font-size:1.15rem}
+.cp-nums{display:flex;gap:1.8rem;margin:.8rem 0 .9rem}.cp-nums b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
 .cp-state{margin-top:auto}
 .cp-foot{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.35rem}.cp-card .bar{display:block;height:7px}.cp-card .bar>span{background:var(--btn)}
 .cp-back{text-decoration:none;margin-top:1rem;display:inline-block}
