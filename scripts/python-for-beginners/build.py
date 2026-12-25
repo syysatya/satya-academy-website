@@ -1,6 +1,6 @@
 """Builds content/python-for-beginners/packs/unit-N.json from unitN.py. Run: python3 scripts/python-for-beginners/build.py 1
 Each question is (level, text, code, answer, [3 wrong answers], explanation, check).
-check "out": the code is run and its output must be the answer. check "err": running it must stop with the error named in the answer."""
+check "out": the code is run and its output must be the answer ("out:Asha|12" types Asha, then 12, at input()). check "err": running it must stop with the error named in the answer."""
 import importlib, json, pathlib, random, subprocess, sys
 
 HERE = pathlib.Path(__file__).parent
@@ -8,15 +8,16 @@ sys.path.insert(0, str(HERE))
 LEVEL = {"L": "easy", "M": "medium", "H": "hard"}
 
 
-def run(code):
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=10)
+def run(code, typed=""):
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=10, input=typed)
     return r.stdout.rstrip("\n"), r.stderr.strip().split("\n")[-1]
 
 
 def question(q, slot):
     level, text, code, answer, wrong, why, check = q
     if check:
-        out, err = run(code)
+        check, _, typed = check.partition(":")
+        out, err = run(code, typed.replace("|", "\n"))
         want = answer.strip("`")
         if check == "out":
             assert not err and out == want, (text, code, out, err, want)

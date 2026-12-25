@@ -1,0 +1,763 @@
+{
+ "course": "Python for Beginners",
+ "name": "Unit 2: Variables and Data",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "2.1 Variables",
+   "position": 5,
+   "objectives": "Store a value in a variable and use it\nChange the value of a variable\nFollow the value of a variable line by line\nChoose names that Python allows and people understand",
+   "focus": "# Class notes\n\nA game remembers your score. A shop remembers the price. Programs remember things with **variables**.\n\n:::definition Variable\nA **variable** is a name for a value that the program remembers.\n:::\n\n## 1. Make a variable\n\n```\nscore = 10\nprint(score)\n```\n\nOutput: `10`\n\nThink of a label stuck on a box. The label is `score`, and `10` is inside.\n\n:::key The = sign means \"store\"\n`score = 10` means \"store 10 under the name score\". The **name goes on the left** and the **value goes on the right**. `10 = score` is an error.\n:::\n\n## 2. No quotes around a variable name\n\n```\ncity = \"Delhi\"\nprint(city)\nprint(\"city\")\n```\n\nOutput:\n\n```\nDelhi\ncity\n```\n\nWithout quotes you get the **value**. With quotes you get the **word itself**.\n\n## 3. A variable can change\n\n```\nlives = 3\nprint(lives)\nlives = 2\nprint(lives)\n```\n\nOutput:\n\n```\n3\n2\n```\n\nThe new value replaces the old one. Python forgets the 3.\n\n## 4. Update a variable using itself\n\n```\nscore = 10\nscore = score + 5\nprint(score)\n```\n\nOutput: `15`\n\nPython works out the **right side first**: 10 + 5 is 15. Then it stores 15 in `score`.\n\n:::warning This is not a maths equation\nIn maths, $x = x + 5$ is impossible. In Python, it means \"take x, add 5, store the answer back in x\".\n:::\n\n## 5. Naming rules\n\n| Rule | Works | Error |\n|---|---|---|\n| Use only letters, digits and `_` | `total_marks` | `total marks` |\n| Do not start with a digit | `team2` | `2team` |\n| Do not use Python's own keywords | `my_class` | `class` |\n\nCapital letters matter: `Age` and `age` are two different variables.\n\n:::tip Good names explain themselves\n`price` is better than `p`. For two words, join them with an underscore: `ticket_price`.\n:::\n\n## 6. Trace a program\n\nTo **trace** means to follow the values line by line.\n\n```\na = 4\nb = a\na = 9\nprint(a, b)\n```\n\n| After line | a | b |\n|---|---|---|\n| 1 | 4 | |\n| 2 | 4 | 4 |\n| 3 | 9 | 4 |\n\nOutput: `9 4`. Changing `a` later does not change `b`.\n\n## Try it yourself\n\nMake variables for a pen's price (12) and the number of pens (5). Print the total cost.\n\n:::solution Show an answer\n```\nprice = 12\npens = 5\nprint(\"Total:\", price * pens)\n```\nIt shows `Total: 60`.\n:::\n\n:::challenge For Grades 6 and up\n`a` is 3 and `b` is 8. Swap their values using a third variable.\n\n:::solution Show an answer\n```\na = 3\nb = 8\nspare = a\na = b\nb = spare\nprint(a, b)\n```\nIt shows `8 3`. Python also has a shortcut: `a, b = b, a`\n:::\n:::\n\n## Remember\n\n- Name on the left, value on the right.\n- The right side is worked out first.\n- A new value replaces the old one.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is a variable?",
+     "choices": [
+      "A mistake in the code",
+      "A kind of printer",
+      "A note for people",
+      "A name for a stored value"
+     ],
+     "correctIndex": 3,
+     "explanation": "A variable is a name that lets the program remember a value."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does this show?\n\n```\nage = 11\nprint(age)\n```",
+     "choices": [
+      "`age`",
+      "`11`",
+      "`age = 11`",
+      "`\"age\"`"
+     ],
+     "correctIndex": 1,
+     "explanation": "print shows the value stored in age."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which line stores 7 in a variable called `goals`?",
+     "choices": [
+      "`7 = goals`",
+      "`goals 7`",
+      "`print(goals, 7)`",
+      "`goals = 7`"
+     ],
+     "correctIndex": 3,
+     "explanation": "The name goes on the left of = and the value on the right."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does this show?\n\n```\npet = \"cat\"\nprint(\"pet\")\n```",
+     "choices": [
+      "`pet`",
+      "`cat`",
+      "`\"cat\"`",
+      "`pet = cat`"
+     ],
+     "correctIndex": 0,
+     "explanation": "In quotes, pet is just a word, not the variable."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does this show?\n\n```\nlives = 3\nlives = 1\nprint(lives)\n```",
+     "choices": [
+      "`3`",
+      "`1`",
+      "`4`",
+      "`3 1`"
+     ],
+     "correctIndex": 1,
+     "explanation": "The new value replaces the old one."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does this show?\n\n```\nscore = 20\nscore = score + 5\nprint(score)\n```",
+     "choices": [
+      "`25`",
+      "`20`",
+      "`205`",
+      "`score + 5`"
+     ],
+     "correctIndex": 0,
+     "explanation": "The right side is 20 + 5 = 25, and that is stored in score."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which name is allowed for a variable?",
+     "choices": [
+      "`2team`",
+      "`team 2`",
+      "`team-2`",
+      "`team_2`"
+     ],
+     "correctIndex": 3,
+     "explanation": "Names use letters, digits and underscores, and cannot start with a digit."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which error does this program give?\n\n```\nPrice = 50\nprint(price)\n```",
+     "choices": [
+      "`SyntaxError`",
+      "`NameError`",
+      "`TypeError`",
+      "`ZeroDivisionError`"
+     ],
+     "correctIndex": 1,
+     "explanation": "Price and price are different names, so Python does not know price."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does this show?\n\n```\nlength = 6\nwidth = 3\nprint(length * width)\n```",
+     "choices": [
+      "`9`",
+      "`63`",
+      "`18`",
+      "`length * width`"
+     ],
+     "correctIndex": 2,
+     "explanation": "Python uses the stored values: 6 × 3 = 18."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which is the best name for a variable that stores the number of students?",
+     "choices": [
+      "`s`",
+      "`thing1`",
+      "`student_count`",
+      "`number_that_i_need`"
+     ],
+     "correctIndex": 2,
+     "explanation": "It says exactly what is stored and is easy to read."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does this show?\n\n```\na = 5\nb = a\na = 8\nprint(b)\n```",
+     "choices": [
+      "`5`",
+      "`8`",
+      "`13`",
+      "`a`"
+     ],
+     "correctIndex": 0,
+     "explanation": "b was given the value 5. Changing a later does not change b."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does this show?\n\n```\nx = 2\nx = x * 3\nx = x + x\nprint(x)\n```",
+     "choices": [
+      "`12`",
+      "`6`",
+      "`9`",
+      "`8`"
+     ],
+     "correctIndex": 0,
+     "explanation": "x goes 2, then 6, then 6 + 6 = 12."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does this show?\n\n```\np = 3\nq = 7\np = q\nq = p\nprint(p, q)\n```",
+     "choices": [
+      "`7 3`",
+      "`3 7`",
+      "`7 7`",
+      "`3 3`"
+     ],
+     "correctIndex": 2,
+     "explanation": "p becomes 7 and the 3 is lost. Then q gets p, which is already 7. A swap needs a third variable or p, q = q, p."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which line makes this program show 30?\n\n```\nn = 10\n# a line goes here\nprint(n)\n```",
+     "choices": [
+      "`n * 3`",
+      "`n = n + 3`",
+      "`n = n * 3`",
+      "`m = n * 3`"
+     ],
+     "correctIndex": 2,
+     "explanation": "The new value must be stored back in n. n * 3 on its own works out 30 but does not store it."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which error does this program give?\n\n```\nprint(total)\ntotal = 100\n```",
+     "choices": [
+      "`SyntaxError`",
+      "`TypeError`",
+      "`IndentationError`",
+      "`NameError`"
+     ],
+     "correctIndex": 3,
+     "explanation": "Lines run from top to bottom, so total does not exist yet when line 1 runs."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "2.2 Numbers and Strings",
+   "position": 6,
+   "objectives": "Name the types int, float and str\nCheck a type with type()\nPredict what + and * do with numbers and with strings\nPut variables inside text with an f-string",
+   "focus": "# Class notes\n\nPython treats `25` and `\"25\"` differently. One is a number and one is text. The kind of value is called its **type**.\n\n## 1. Three types to know\n\n| Type | What it is | Examples |\n|---|---|---|\n| **int** | A whole number | `7`, `0`, `-12` |\n| **float** | A number with a decimal point | `3.5`, `0.25`, `4.0` |\n| **str** | A string: text in quotes | `\"hello\"`, `\"25\"` |\n\n:::key Quotes decide\n`25` is a number. `\"25\"` is text that happens to look like a number.\n:::\n\n## 2. Ask Python for the type\n\n```\nprint(type(25))\nprint(type(2.5))\nprint(type(\"25\"))\n```\n\nOutput:\n\n```\n<class 'int'>\n<class 'float'>\n<class 'str'>\n```\n\n## 3. + does two jobs\n\n| Code | Output | What happened |\n|---|---|---|\n| `print(2 + 3)` | `5` | Numbers are **added** |\n| `print(\"2\" + \"3\")` | `23` | Strings are **joined** |\n| `print(\"2\" + 3)` | TypeError | You cannot join text and a number |\n\nJoining adds no space, so put one in if you want it:\n\n```\nfirst = \"Asha\"\nlast = \"Rao\"\nprint(first + \" \" + last)\n```\n\nOutput: `Asha Rao`\n\n## 4. * can repeat a string\n\n```\nprint(\"ha\" * 3)\nprint(\"-\" * 10)\n```\n\nOutput:\n\n```\nhahaha\n----------\n```\n\n## 5. How long is a string?\n\n`len()` counts the characters. **Spaces count too.**\n\n```\nprint(len(\"maths\"))\nprint(len(\"I am 9\"))\n```\n\nOutput:\n\n```\n5\n6\n```\n\n## 6. f-strings: variables inside text\n\nPut an `f` before the first quote, and put each variable in curly brackets.\n\n```\nname = \"Ravi\"\nmarks = 92\nprint(f\"{name} scored {marks} marks.\")\nprint(f\"Two more makes {marks + 2}.\")\n```\n\nOutput:\n\n```\nRavi scored 92 marks.\nTwo more makes 94.\n```\n\n:::warning Do not forget the f\nWithout it, Python shows the brackets: `{name} scored {marks} marks.`\n:::\n\n## 7. Whole number or decimal? (Grades 6 and up)\n\n- If a calculation with `+`, `-` or `*` has a float in it, the answer is a float: `2 + 1.0` gives `3.0`.\n- Dividing with `/` always gives a float: `6 / 2` gives `3.0`.\n\n:::note Why does 0.1 + 0.2 look odd?\n`print(0.1 + 0.2)` shows `0.30000000000000004`. Computers store most decimals as very close approximations. This is normal, and you will learn to round in Unit 3.\n:::\n\n## Try it yourself\n\nMake variables `item = \"Pen\"` and `price = 15`. Use an f-string to show: `Pen costs 15 rupees`\n\n:::solution Show an answer\n```\nitem = \"Pen\"\nprice = 15\nprint(f\"{item} costs {price} rupees\")\n```\n:::\n\n:::challenge For Grades 6 and up\nWithout running them, say what each line shows: `print(\"4\" * 3)` and `print(4 * 3)`.\n\n:::solution Show the answer\n`444`, because the string is repeated, and `12`, because the numbers are multiplied.\n:::\n:::\n\n## Remember\n\n- int is whole, float has a decimal point, str is text.\n- `+` adds numbers but joins strings.\n- An f-string puts values inside text.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which of these is a string?",
+     "choices": [
+      "`42`",
+      "`4.2`",
+      "`-42`",
+      "`\"42\"`"
+     ],
+     "correctIndex": 3,
+     "explanation": "Anything in quotes is a string, even if it looks like a number."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What type is `3.75`?",
+     "choices": [
+      "int",
+      "str",
+      "text",
+      "float"
+     ],
+     "correctIndex": 3,
+     "explanation": "A number with a decimal point is a float."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does this show?\n\n```\nprint(\"rain\" + \"bow\")\n```",
+     "choices": [
+      "`rainbow`",
+      "`rain bow`",
+      "`rain+bow`",
+      "`rain + bow`"
+     ],
+     "correctIndex": 0,
+     "explanation": "+ joins strings without adding a space."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does this show?\n\n```\nprint(\"go\" * 2)\n```",
+     "choices": [
+      "`go2`",
+      "`gogo`",
+      "`go go`",
+      "`go * 2`"
+     ],
+     "correctIndex": 1,
+     "explanation": "* repeats a string, with no spaces."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which value is an int?",
+     "choices": [
+      "`-8`",
+      "`8.0`",
+      "`\"8\"`",
+      "`0.8`"
+     ],
+     "correctIndex": 0,
+     "explanation": "An int is a whole number and can be negative. 8.0 has a decimal point, so it is a float."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does this show?\n\n```\nprint(\"5\" + \"5\")\n```",
+     "choices": [
+      "`10`",
+      "`5 5`",
+      "`55`",
+      "`25`"
+     ],
+     "correctIndex": 2,
+     "explanation": "These are strings, so they are joined, not added."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does this show?\n\n```\nprint(len(\"Hi all\"))\n```",
+     "choices": [
+      "`5`",
+      "`2`",
+      "`8`",
+      "`6`"
+     ],
+     "correctIndex": 3,
+     "explanation": "There are 5 letters and 1 space. The space counts."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does this show?\n\n```\nn = 4\nprint(f\"I have {n} pens\")\n```",
+     "choices": [
+      "`I have {n} pens`",
+      "`I have 4 pens`",
+      "`I have n pens`",
+      "`I have {4} pens`"
+     ],
+     "correctIndex": 1,
+     "explanation": "In an f-string, {n} is replaced by the value of n."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does this show?\n\n```\nn = 4\nprint(\"I have {n} pens\")\n```",
+     "choices": [
+      "`I have 4 pens`",
+      "`I have n pens`",
+      "`I have {n} pens`",
+      "`I have {4} pens`"
+     ],
+     "correctIndex": 2,
+     "explanation": "There is no f before the quote, so the text is shown as it is."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which error does this program give?\n\n```\nmarks = 90\nprint(\"Marks: \" + marks)\n```",
+     "choices": [
+      "`NameError`",
+      "`SyntaxError`",
+      "`TypeError`",
+      "`IndentationError`"
+     ],
+     "correctIndex": 2,
+     "explanation": "+ cannot join a string and an int. Use an f-string or a comma."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does this show?\n\n```\nprint(8 / 2)\n```",
+     "choices": [
+      "`4`",
+      "`4.00`",
+      "`4.0`",
+      "`8 / 2`"
+     ],
+     "correctIndex": 2,
+     "explanation": "Dividing with / always gives a float."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does this show?\n\n```\na = \"3\"\nb = 3\nprint(a * b)\n```",
+     "choices": [
+      "`9`",
+      "`333`",
+      "`33`",
+      "`3 3 3`"
+     ],
+     "correctIndex": 1,
+     "explanation": "a is a string and b is a number, so the string is repeated 3 times."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does this show?\n\n```\nx = 7\ny = 2\nprint(f\"{x} + {y} = {x + y}\")\n```",
+     "choices": [
+      "`7 + 2 = 7 + 2`",
+      "`9 = 9`",
+      "`x + y = 9`",
+      "`7 + 2 = 9`"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each pair of brackets is worked out. The + and = outside the brackets are plain text."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does this show?\n\n```\nword = \"ab\" + \"c\" * 2\nprint(word, len(word))\n```",
+     "choices": [
+      "`abcc 4`",
+      "`abcabc 6`",
+      "`abc2 4`",
+      "`abcc 3`"
+     ],
+     "correctIndex": 0,
+     "explanation": "* is done before +, so \"c\" * 2 is \"cc\". Then \"ab\" + \"cc\" is \"abcc\", with 4 characters."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which line shows `20`?",
+     "choices": [
+      "`print(len(\"ab\" * 10))`",
+      "`print(\"20\" * 1.0)`",
+      "`print(\"10\" + \"10\")`",
+      "`print(\"10\" * 2)`"
+     ],
+     "correctIndex": 0,
+     "explanation": "\"ab\" repeated 10 times has 20 characters. \"10\" + \"10\" and \"10\" * 2 both give 1010, and a string cannot be multiplied by a float."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "2.3 Getting Input with input()",
+   "position": 7,
+   "objectives": "Ask the user a question with input()\nStore the answer in a variable and use it\nWrite a clear prompt\nRemember that input() always gives a string",
+   "focus": "# Class notes\n\nSo far your programs only talk. With `input()` they can **listen** too.\n\n## 1. Ask and store\n\n```\nname = input(\"What is your name? \")\nprint(\"Hello,\", name)\n```\n\nIf you type **Meera**, you see:\n\n```\nWhat is your name? Meera\nHello, Meera\n```\n\nWhat happens:\n\n1. Python shows the question, called the **prompt**.\n2. The program **waits** until you type something and press **Enter**.\n3. What you typed is stored in `name`.\n\n:::warning The program is not stuck\nIf nothing seems to happen, it may be waiting for you. Click in the output window, type your answer and press Enter.\n:::\n\n## 2. Leave a space at the end of the prompt\n\n| Code | What you see when you type Meera |\n|---|---|\n| `input(\"Name?\")` | `Name?Meera` |\n| `input(\"Name? \")` | `Name? Meera` |\n\n## 3. Store the answer, or lose it\n\n```\ninput(\"Favourite colour? \")\n```\n\nThis asks, but the answer is not kept. Use a variable:\n\n```\ncolour = input(\"Favourite colour? \")\nprint(\"I like\", colour, \"too!\")\n```\n\n## 4. Ask more than one question\n\nQuestions are asked in order, from top to bottom.\n\n```\nanimal = input(\"An animal: \")\nplace = input(\"A place: \")\nprint(f\"The {animal} went to {place} for lunch.\")\n```\n\nIf you type **tiger** and then **school**, the last line is:\n\n```\nThe tiger went to school for lunch.\n```\n\n## 5. input() always gives a string\n\n```\nnumber = input(\"Type a number: \")\nprint(number + number)\n```\n\nIf you type **5**, you get `55`, not `10`.\n\n:::key Even numbers arrive as text\nWhatever the user types, `input()` gives you a **string**. In the next topic you will turn it into a number.\n:::\n\n:::tip Stay safe\nNever ask people for passwords or private details in your practice programs.\n:::\n\n## Try it yourself\n\nWrite a program that asks for a name and a favourite food, then shows a sentence such as `Asha loves mango.`\n\n:::solution Show an answer\n```\nname = input(\"Your name: \")\nfood = input(\"Favourite food: \")\nprint(f\"{name} loves {food}.\")\n```\n:::\n\n:::challenge For Grades 6 and up\nAsk for a word and show it 3 times with dashes between, such as `hop-hop-hop`.\n\n:::solution Show an answer\n```\nword = input(\"A word: \")\nprint(word, word, word, sep=\"-\")\n```\n:::\n:::\n\n## Remember\n\n- `input()` shows a prompt, waits, and gives back what was typed.\n- Store the answer in a variable.\n- The answer is always a string.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does `input()` do?",
+     "choices": [
+      "Shows a picture on the screen",
+      "Saves the program in a file",
+      "Lets the user type something",
+      "Stops the program for ever"
+     ],
+     "correctIndex": 2,
+     "explanation": "input() waits for the user to type and press Enter."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which line asks for a name and stores the answer?",
+     "choices": [
+      "`name = input(\"Name? \")`",
+      "`print(\"Name? \")`",
+      "`input = name(\"Name? \")`",
+      "`\"Name? \" = input(name)`"
+     ],
+     "correctIndex": 0,
+     "explanation": "The variable goes on the left, and input() with the prompt goes on the right."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is the text inside `input(\"Your age? \")` called?",
+     "choices": [
+      "The prompt",
+      "The output",
+      "The comment",
+      "The variable"
+     ],
+     "correctIndex": 0,
+     "explanation": "The prompt is the question shown to the user."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which key do you press after typing an answer to `input()`?",
+     "choices": [
+      "Space",
+      "Escape",
+      "Enter",
+      "Shift"
+     ],
+     "correctIndex": 2,
+     "explanation": "The program carries on when you press Enter."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "The user types `Sam`. What does this show?\n\n```\nname = input()\nprint(\"Hi\", name)\n```",
+     "choices": [
+      "`Hi name`",
+      "`Hi Sam`",
+      "`HiSam`",
+      "`Sam Hi`"
+     ],
+     "correctIndex": 1,
+     "explanation": "Sam is stored in name, and the comma adds a space."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The user types `6`. What does this show?\n\n```\nn = input()\nprint(n + n)\n```",
+     "choices": [
+      "`12`",
+      "`66`",
+      "`6 6`",
+      "`36`"
+     ],
+     "correctIndex": 1,
+     "explanation": "input() gives a string, so + joins the two sixes."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What type does `input()` always give?",
+     "choices": [
+      "int",
+      "float",
+      "It depends on what is typed",
+      "str"
+     ],
+     "correctIndex": 3,
+     "explanation": "Even if the user types digits, the result is a string."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The user types `red`, presses Enter, then types `blue`. What does this show?\n\n```\na = input()\nb = input()\nprint(b, a)\n```",
+     "choices": [
+      "`blue red`",
+      "`red blue`",
+      "`bluered`",
+      "`b a`"
+     ],
+     "correctIndex": 0,
+     "explanation": "a is red and b is blue. The print shows b first."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is the problem with this program?\n\n```\ninput(\"Your name? \")\nprint(\"Hello\")\n```",
+     "choices": [
+      "The prompt needs no quotes",
+      "The answer is not stored",
+      "`input` needs a capital I",
+      "`print` must come first"
+     ],
+     "correctIndex": 1,
+     "explanation": "The program asks, but the name is lost because it is not put in a variable."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Your program shows a question and then seems to stop. What is most likely happening?",
+     "choices": [
+      "It has found a syntax error",
+      "It has finished running",
+      "It has deleted your file",
+      "It is waiting for an answer"
+     ],
+     "correctIndex": 3,
+     "explanation": "input() waits until the user types something and presses Enter."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The user types `4`. What does this show?\n\n```\nn = input()\nprint(n * 3)\n```",
+     "choices": [
+      "`12`",
+      "`4 4 4`",
+      "`43`",
+      "`444`"
+     ],
+     "correctIndex": 3,
+     "explanation": "n is the string \"4\", so * repeats it 3 times."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The user types `7`. Which error does this program give?\n\n```\nn = input()\nprint(n + 1)\n```",
+     "choices": [
+      "`TypeError`",
+      "`NameError`",
+      "`SyntaxError`",
+      "`ZeroDivisionError`"
+     ],
+     "correctIndex": 0,
+     "explanation": "n is the string \"7\". A string and an int cannot be joined with +."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The user types `kite`. What does this show?\n\n```\nw = input()\nw = w + \"s\"\nprint(w, len(w))\n```",
+     "choices": [
+      "`kite 4`",
+      "`kites 4`",
+      "`kite s 6`",
+      "`kites 5`"
+     ],
+     "correctIndex": 3,
+     "explanation": "w becomes kites, which has 5 characters."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The user types `A`, then `B`, then `C`. What does this show?\n\n```\nx = input()\ny = input()\nx = input()\nprint(x + y)\n```",
+     "choices": [
+      "`AB`",
+      "`AC`",
+      "`CB`",
+      "`CA`"
+     ],
+     "correctIndex": 2,
+     "explanation": "x is A, y is B, then x becomes C. So x + y is CB."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The user types `Neha`. What appears on the screen?\n\n```\nname = input(\"Name:\")\nprint(f\"Hi {name}\")\n```",
+     "choices": [
+      "`Name: Neha` and then `Hi Neha`",
+      "`Name:` and then `Hi {name}`",
+      "`Name:Neha` and then `Hi Neha`",
+      "`Hi Neha` and then `Name:Neha`"
+     ],
+     "correctIndex": 2,
+     "explanation": "There is no space at the end of the prompt, so the typed name touches the colon."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "2.4 Converting Between Types",
+   "position": 8,
+   "objectives": "Turn a string into a number with int() and float()\nTurn a number into a string with str()\nDo maths with numbers the user types\nExplain why some conversions give a ValueError",
+   "focus": "# Class notes\n\n`input()` gives you text, but you often want to do maths. You need to **convert** the text into a number.\n\n## 1. Three converters\n\n| Function | What it makes | Example | Result |\n|---|---|---|---|\n| `int()` | A whole number | `int(\"12\")` | `12` |\n| `float()` | A decimal number | `float(\"2.5\")` | `2.5` |\n| `str()` | A string | `str(12)` | `\"12\"` |\n\n## 2. Numbers from the user\n\n```\nage = int(input(\"Your age: \"))\nprint(\"Next year you will be\", age + 1)\n```\n\nIf you type **11**:\n\n```\nYour age: 11\nNext year you will be 12\n```\n\n:::key Read it from the inside out\n1. `input(\"Your age: \")` gives the string `\"11\"`.\n2. `int(...)` turns it into the number `11`.\n3. `age =` stores the number.\n:::\n\nCount the brackets: `int(input(\"Your age: \"))` ends with **two**.\n\n## 3. int or float?\n\n- Use `int` for things you count: people, pens, goals.\n- Use `float` for things you measure: height, weight, some prices.\n\n```\nlength = float(input(\"Length in cm: \"))\nwidth = float(input(\"Width in cm: \"))\nprint(\"Area:\", length * width)\n```\n\nIf you type **2.5** and then **4**, the last line is `Area: 10.0`.\n\n## 4. When it does not work\n\n```\nint(\"ten\")\n```\n\n```\nValueError: invalid literal for int() with base 10: 'ten'\n```\n\n| Code | Result |\n|---|---|\n| `int(\"10\")` | `10` |\n| `int(\"ten\")` | ValueError: it is not written in digits |\n| `int(\"3.5\")` | ValueError: `int` cannot read a decimal point in text |\n| `float(\"3.5\")` | `3.5` |\n| `float(\"3\")` | `3.0` |\n\n:::definition ValueError\nThe type is right, but the **value** cannot be used. `int()` can read a string, but not the string `\"ten\"`.\n:::\n\n## 5. int() cuts, it does not round (Grades 6 and up)\n\n`int(3.9)` gives `3`. It throws away everything after the decimal point.\n\nTo get from the text `\"3.9\"` to `3`, use two steps: `int(float(\"3.9\"))`\n\n## 6. Numbers into text\n\n```\nroll = 7\ncode = \"SA-\" + str(roll)\nprint(code)\n```\n\nOutput: `SA-7`\n\n:::warning Converting does not change the original\n`int(x)` on its own changes nothing. Store the result: `x = int(x)`\n:::\n\n## Try it yourself\n\nAsk for two whole numbers and show their sum.\n\n:::solution Show an answer\n```\na = int(input(\"First number: \"))\nb = int(input(\"Second number: \"))\nprint(\"Sum:\", a + b)\n```\n:::\n\n:::challenge For Grades 6 and up\nAsk for a temperature in Celsius and show it in Fahrenheit. Multiply by 9, divide by 5, then add 32.\n\n:::solution Show an answer\n```\nc = float(input(\"Celsius: \"))\nf = c * 9 / 5 + 32\nprint(f\"{c} C is {f} F\")\n```\nFor 25 it shows `25.0 C is 77.0 F`.\n:::\n:::\n\n## Remember\n\n- `int()` and `float()` turn text into numbers. `str()` turns numbers into text.\n- For number input, write `int(input(\"...\"))`.\n- A ValueError means the text could not be read as that kind of number.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which function turns `\"15\"` into the whole number 15?",
+     "choices": [
+      "`int()`",
+      "`str()`",
+      "`print()`",
+      "`len()`"
+     ],
+     "correctIndex": 0,
+     "explanation": "int() makes a whole number."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does this show?\n\n```\nprint(int(\"4\") + 3)\n```",
+     "choices": [
+      "`43`",
+      "`4 + 3`",
+      "`7`",
+      "`34`"
+     ],
+     "correctIndex": 2,
+     "explanation": "int(\"4\") is the number 4, and 4 + 3 = 7."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which function turns the number 9 into text?",
+     "choices": [
+      "`str()`",
+      "`int()`",
+      "`float()`",
+      "`input()`"
+     ],
+     "correctIndex": 0,
+     "explanation": "str() makes a string."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which line asks for a whole number and stores it as a number?",
+     "choices": [
+      "`n = input(\"Number: \")`",
+      "`n = input(int(\"Number: \"))`",
+      "`int = n(\"Number: \")`",
+      "`n = int(input(\"Number: \"))`"
+     ],
+     "correctIndex": 3,
+     "explanation": "input() goes inside int(), so the typed text is converted."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which is the best choice for storing a height such as 1.52 metres?",
+     "choices": [
+      "`int()`",
+      "`str()`",
+      "`len()`",
+      "`float()`"
+     ],
+     "correctIndex": 3,
+     "explanation": "A height can have a decimal part, so it needs a float."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The user types `8`. What does this show?\n\n```\nn = int(input())\nprint(n * 2)\n```",
+     "choices": [
+      "`88`",
+      "`8 8`",
+      "`16`",
+      "`8 * 2`"
+     ],
+     "correctIndex": 2,
+     "explanation": "The text is converted to the number 8, and 8 × 2 = 16."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which error does this program give?\n\n```\nprint(int(\"five\"))\n```",
+     "choices": [
+      "`NameError`",
+      "`ValueError`",
+      "`SyntaxError`",
+      "`IndentationError`"
+     ],
+     "correctIndex": 1,
+     "explanation": "int() reads digits, not number words."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does this show?\n\n```\nprint(float(\"6\"))\n```",
+     "choices": [
+      "`6.0`",
+      "`6`",
+      "`\"6\"`",
+      "`0.6`"
+     ],
+     "correctIndex": 0,
+     "explanation": "float() always makes a decimal number."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does this show?\n\n```\nn = 5\nprint(\"Room \" + str(n))\n```",
+     "choices": [
+      "`Room n`",
+      "`Room5`",
+      "`Room 5`",
+      "`Room str(5)`"
+     ],
+     "correctIndex": 2,
+     "explanation": "str(n) is \"5\", so the two strings can be joined. The space comes from \"Room \"."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does this show?\n\n```\nprint(str(2) + str(3))\n```",
+     "choices": [
+      "`5`",
+      "`2 3`",
+      "`6`",
+      "`23`"
+     ],
+     "correctIndex": 3,
+     "explanation": "Both are strings, so + joins them."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does this show?\n\n```\nprint(int(7.9))\n```",
+     "choices": [
+      "`8`",
+      "`7.9`",
+      "`7.0`",
+      "`7`"
+     ],
+     "correctIndex": 3,
+     "explanation": "int() cuts off the decimal part. It does not round."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which error does this program give?\n\n```\nprint(int(\"4.5\"))\n```",
+     "choices": [
+      "`TypeError`",
+      "`SyntaxError`",
+      "`ValueError`",
+      "`NameError`"
+     ],
+     "correctIndex": 2,
+     "explanation": "int() cannot read text that has a decimal point. Use float(\"4.5\")."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The user types `3`. Which error does this program give?\n\n```\nn = input()\nint(n)\nprint(n + 1)\n```",
+     "choices": [
+      "`ValueError`",
+      "`TypeError`",
+      "`NameError`",
+      "`SyntaxError`"
+     ],
+     "correctIndex": 1,
+     "explanation": "int(n) makes a number but does not store it, so n is still the string \"3\". It needs n = int(n)."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The user types `2`, then `5`. What does this show?\n\n```\na = input()\nb = input()\nprint(int(a + b) + 1)\n```",
+     "choices": [
+      "`8`",
+      "`26`",
+      "`251`",
+      "`71`"
+     ],
+     "correctIndex": 1,
+     "explanation": "a + b joins the strings to make \"25\". Then int makes 25, and 25 + 1 = 26."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The user types `10`. Which line shows `10.0 is half of 20.0`, if `x = float(input())`?",
+     "choices": [
+      "`print(f\"{x} is half of {x * 2}\")`",
+      "`print(f\"{x} is half of {x} * 2\")`",
+      "`print(\"{x} is half of {x * 2}\")`",
+      "`print(x + \" is half of \" + x * 2)`"
+     ],
+     "correctIndex": 0,
+     "explanation": "The f-string works out x * 2 inside the brackets. The others show * 2 as text, show the brackets, or give a TypeError."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}
