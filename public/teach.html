@@ -53,11 +53,11 @@
 <header class="topbar">
   <a class="brand" href="#/"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Teacher">
-    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Student LPs</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="#/availability" data-nav="availability">Availability</a><a href="#/profile" data-nav="profile" title="Your milestones, kind words, photo and what you teach">My profile</a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise or plan with others: start one and share the code">Practice board</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/students" data-nav="students">Students</a><a href="#/plans" data-nav="plans">Student LPs</a><a href="#/earnings" data-nav="earnings">Earnings</a><a href="#/glimpse" data-nav="glimpse">Glimpse</a><a href="#/demos" data-nav="demos">Demos</a><a href="#/loop" data-nav="loop">Class requests</a><a href="#/chat" data-nav="chat">Chat <span class="badge" id="chatn" hidden></span></a><a href="/tools/geometry/whiteboard" title="A free whiteboard to practise or plan with others: start one and share the code">Practice board</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/assign" data-nav="assign">Assign</a><a href="/teacher" id="adminlink" hidden>Admin</a>
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
-    <span class="muted" id="nm"></span>
+    <details class="navdrop" id="me"><summary><span id="nm"></span></summary><div class="popmenu"><a href="#/profile" data-nav="profile" title="Your photo, details, ratings, milestones and kind words">👤 My profile</a><a href="#/availability" data-nav="availability" title="Weekly hours you can teach, plus time off">🗓️ My availability</a></div></details>
     <button class="btn secondary small" type="button" onclick="reportBug()" title="Tell the admin about a problem on the site">🐞 Report</button>
     <button class="btn secondary small" id="out" type="button">Log out</button>
   </div>
@@ -105,7 +105,7 @@ const STATUS = { upcoming: '<span class="chip">Upcoming</span>', live: '<span cl
 async function start() {
   try { S.t = (await api("/api/teach/me")).teacher; }
   catch (e) { location.href = "/login?next=" + encodeURIComponent("/teach" + location.search + location.hash); return; }
-  $("#nm").textContent = S.t.name; $("#adminlink").hidden = !S.t.isAdmin;
+  $("#nm").textContent = S.t.name; $("#me").addEventListener("click", (e) => { if (e.target.closest("a")) $("#me").open = false; }); $("#adminlink").hidden = !S.t.isAdmin;
   // Opened from the admin dashboard (?as=admin): keep the admin frame, so the view never switches by itself.
   if (S.t.isAdmin && new URLSearchParams(location.search).get("as") === "admin") {
     document.querySelector(".pillnav").innerHTML = '<span class="chip">Admin</span><a href="/teacher">← Admin dashboard</a>';
@@ -262,30 +262,33 @@ async function viewEarnings(month) {
   $("#em").onchange = (e) => viewEarnings(e.target.value);
 }
 // ---------- Teaching profile: what the teacher can teach (subjects, grades, curricula, qualifications need the admin's approval) ----------
-async function viewTeachingProfile() {
+async function viewTeachingProfile(openEdit) {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
   let d; try { d = await api("/api/teach/profile"); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
   const v = Object.assign({}, d.profile, d.pending || {}), j = (a) => esc((a || []).join(", "));
   const g = await api("/api/teach/growth").catch(() => null);
-  $("#main").innerHTML = `<h1 style="margin:.2rem 0 .8rem">My profile</h1>${g ? SATeacher.growth(g) : ""}<div class="card" id="tp-pic"></div>
-    <h2 style="margin:1.6rem 0 .2rem">Teaching details</h2>
-    <p class="muted">Shown on the website's Our teachers page and to your students and parents.${d.isAdmin ? "" : " Changes to subjects, grade levels, curriculum and qualifications go live after the admin approves them; the rest saves at once."}</p>
-    ${d.pending ? `<div class="card" style="background:var(--warn-bg)">⏳ Waiting for the admin's approval (sent ${esc(String(d.pendingAt).slice(0, 10))}): subjects, grades, curriculum and qualifications below are your requested changes.</div>` : ""}
+  $("#main").innerHTML = `<h1 style="margin:.2rem 0 .8rem">My profile</h1>
+    ${d.pending ? `<div class="card" style="background:var(--warn-bg)">⏳ Waiting for the admin's approval (sent ${esc(String(d.pendingAt).slice(0, 10))}). Press Edit profile to see or change them.</div>` : ""}
     ${d.reviewNote && !d.pending ? `<div class="card" style="background:var(--warn-bg)">Your last change was not approved: ${esc(d.reviewNote)}</div>` : ""}
+    ${g ? SATeacher.growth(g) : ""}<div id="tp-edit" ${g && (d.profile.subjects.length || d.profile.bio) && !openEdit ? "hidden" : ""}><h2 style="margin:1.6rem 0 .6rem">Edit profile</h2><div class="card" id="tp-pic"></div>
+    <p class="muted">Shown on the website's Our teachers page and to your students and parents.${d.isAdmin ? "" : " Your name, intro video, subjects, grade levels, curriculum and qualifications change after the admin approves them; the rest saves at once. Classes and ratings are counted by the site and can't be edited."}</p>
     <form id="tp" class="card" novalidate>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap"><label style="flex:2 1 220px">Name<input name="tname" required maxlength="80" value="${esc(v.name || d.profile.name)}"></label><label style="flex:1 1 200px">Country<select name="country">${SATeacher.countryOptions(v.country)}</select></label></div>
       <label>Subjects <span class="muted">(comma between them)</span><input name="subjects" maxlength="600" value="${j(v.subjects)}" placeholder="Algebra 1, Geometry, SAT Math"></label>
       <div style="display:flex;gap:1rem;flex-wrap:wrap"><label style="flex:1 1 160px">Grade levels<input name="grades" maxlength="60" value="${esc(v.grades)}" placeholder="6–12"></label>
         <label style="flex:2 1 240px">Curriculum<input name="curricula" maxlength="300" value="${j(v.curricula)}" placeholder="US, IB, AP"></label>
-        <label style="flex:1 1 140px">Teaching experience (years)<input name="experienceYears" type="number" min="0" max="60" value="${Number(v.experienceYears) || 0}"></label></div>
+        <label style="flex:1 1 140px">Total experience (years)<input name="experienceYears" type="number" min="0" max="60" value="${Number(v.experienceYears) || 0}"></label></div>
       <label>Qualifications<textarea name="qualifications" rows="3" maxlength="1500" placeholder="e.g. M.Sc. Mathematics, B.Ed.">${esc(v.qualifications)}</textarea></label>
       <label>Languages<input name="languages" maxlength="300" value="${j(v.languages)}" placeholder="English, Hindi, Telugu"></label>
       <label>Teaching description <span class="muted">(short professional bio)</span><textarea name="bio" rows="4" maxlength="1500">${esc(v.bio)}</textarea></label>
-      <div class="actions"><button class="btn" type="submit">Save profile</button></div></form>`;
-  if (g) SATeacher.photoEditor($("#tp-pic"), { ...g, base: "/api/teach/profile", done: viewTeachingProfile }); else $("#tp-pic").remove();
+      <label>Intro video <span class="muted">(optional YouTube link; upload it as Unlisted, about 1 minute)</span><input name="video" maxlength="300" value="${v.video ? "https://youtu.be/" + esc(v.video) : ""}" placeholder="https://youtu.be/…"></label>
+      <div class="actions"><button class="btn" type="submit">Save profile</button></div></form></div>`;
+  const eb = $("[data-editprofile]"); if (eb) eb.onclick = () => { const x = $("#tp-edit"); x.hidden = false; x.scrollIntoView({ behavior: "smooth" }); };
+  if (g) SATeacher.photoEditor($("#tp-pic"), { ...g, base: "/api/teach/profile", done: () => viewTeachingProfile(true) }); else $("#tp-pic").remove();
   const f = $("#tp");
   f.onsubmit = async (e) => { e.preventDefault();
-    const body = { subjects: f.subjects.value, grades: f.grades.value, curricula: f.curricula.value, qualifications: f.qualifications.value, experienceYears: Number(f.experienceYears.value) || 0, languages: f.languages.value, bio: f.bio.value };
-    try { const r = await api("/api/teach/profile", { json: body }); toast(r.pending ? "Saved. Subject, grade, curriculum and qualification changes are sent to the admin for approval." : "Profile saved."); viewTeachingProfile(); }
+    const body = { name: f.tname.value, country: f.country.value, video: f.video.value, subjects: f.subjects.value, grades: f.grades.value, curricula: f.curricula.value, qualifications: f.qualifications.value, experienceYears: Number(f.experienceYears.value) || 0, languages: f.languages.value, bio: f.bio.value };
+    try { const r = await api("/api/teach/profile", { json: body }); toast(r.pending ? "Saved. Changes that need approval are sent to the admin." : "Profile saved."); if (!r.pending) { S.t.name = f.tname.value.trim(); $("#nm").textContent = S.t.name; } viewTeachingProfile(); window.scrollTo(0, 0); }
     catch (err) { toast(err.message, true); } };
 }
 // ---------- Student LPs: named plans for a course, used to start a student's plan ----------
