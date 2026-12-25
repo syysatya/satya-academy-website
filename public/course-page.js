@@ -36,13 +36,20 @@
   }
   const word = (units) => (units.every((u) => u.kind === "Chapter") ? "chapter" : "unit");
 
+  // Tabs above the course list. Order here is the order on the page; a tab shows only when the student has such a course.
+  const GROUPS = [["AP", /^ap\b/i], ["SAT", /\b(sat|psat|act)\b/i], ["Coding", /python|coding|scratch|computer|web dev/i], ["School", /^/]];
+  window.courseGroup = (title) => GROUPS.find(([, re]) => re.test(String(title || "").trim()))[0];
+  window.courseGroups = (list) => ["AP", "SAT", "School", "Coding"].filter((g) => list.some((c) => window.courseGroup(c.title) === g));
+
   window.courseCard = function (c) {
-    const units = unitsOf(c.title, c.lessons || []), scores = units.flatMap((u) => u.scores), covered = units.filter((u) => u.state === "done").length, quizzes = (c.lessons || []).filter((l) => l.questionCount).length;
+    const units = unitsOf(c.title, c.lessons || []), covered = units.filter((u) => u.state === "done").length;
+    // Right answers, counted from the best try at each quiz taken.
+    const taken = (c.lessons || []).filter((l) => l.questionCount && best(l) !== null), asked = taken.reduce((s, l) => s + l.questionCount, 0), right = taken.reduce((s, l) => s + Math.round((best(l) * l.questionCount) / 100), 0);
     const p = c.lessonsTotal ? Math.round((100 * c.lessonsDone) / c.lessonsTotal) : 0;
     return `<button class="card ccard cp-card" data-open="${c.id}" type="button"><span class="cp-banner">${courseArt(c.title)}</span>
       <span class="body"><strong class="cp-name">${esc(c.title)}</strong><span class="muted">${units.length ? `${plural(units.length, word(units))} · ${plural(c.lessonsTotal, "topic")}` : "Lessons coming soon"}</span>
-      <span class="cp-nums"><span><small>Average score</small><b>${scores.length ? avg(scores) + "%" : "–"}</b></span><span><small>Quizzes taken</small><b>${quizzes ? `${scores.length}/${quizzes}` : "–"}</b></span></span>
-      <span class="cp-foot"><small>${units.length && word(units) === "chapter" ? "Chapters" : "Units"} finished</small><b>${covered}/${units.length}</b></span>
+      <span class="cp-nums" title="From your best try at each quiz"><span><small>Accuracy</small><b>${asked ? Math.round((100 * right) / asked) + "%" : "–"}</b></span><span><small>Correct</small><b>${asked ? `${right}/${asked}` : "–"}</b></span></span>
+      <span class="cp-foot"><small>${units.length && word(units) === "chapter" ? "Chapters" : "Units"} covered</small><b>${covered}/${units.length}</b></span>
       <span class="bar" role="img" aria-label="${p}% of topics finished"><span style="width:${p}%"></span></span></span></button>`;
   };
 
