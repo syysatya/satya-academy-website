@@ -364,6 +364,7 @@ async function start() {
     canErase: (st) => teacher || st.by === B.info.me.id,
     imageUrl: (key) => "/api/classboard/img/" + key.slice("boardimg/".length) + (SQ.includes("k=") ? SQ + "&c=" + SID : ""), // guests: pass the link key
     onOp: (op) => sendMsg(op),
+    onBlocked: () => penBlocked(),
     pageAt: () => { const c = curTab(), end = c.pg + tabLen(c); return c.k === "board" && end < (B.pagesN || 1) ? end : null; }, // new page stays in this board
     onLive: throttle((d) => sendMsg(d && d.ed ? { t: "live", st: d.st, ed: d.ed } : { t: "live", st: d ? d.st : null }), 80),
     onLaser: throttle((p) => sendMsg({ t: "laser", pg: p.pg, x: p.x, y: p.y }), 50),
@@ -414,7 +415,10 @@ function applyAccess() {
   if (!me.writable) note("This board is read-only now. You can still look through it.");
   else if (!me.teacher && !canDraw) note("Your teacher has paused drawing. You can still scroll and look.");
   else if (!me.teacher && B.follow) note("Following your teacher's screen.");
-  else note("");
+  else if (me.teacher && me.writable && !B.info.group && (B.locked || ((B.perm || {}).block || { draw: [] }).draw.length) && !((B.perm || {}).allow || { draw: [] }).draw.length) {
+    note("Drawing is off, so your student can't write. ");
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn small"; b.id = "letdraw"; b.textContent = "Let the student write"; b.onclick = () => sendMsg({ t: "perm", what: "draw", on: true }); $("#note").appendChild(b);
+  } else note("");
 }
 
 // ---------- worksheets the student shared before class: one click puts them on the board ----------
@@ -614,6 +618,7 @@ function connect() {
         break;
       case "cur": case "space": if (B.ready) B.board.remote(m); break;
       case "cursors": B.cursors = !!m.on; if (!B.cursors) B.board.clearCursors(); curBtn(); break;
+      case "net": if (window.CN) CN.onNet(m); break; // someone else's ping, jitter and loss (class-net.js)
       case "follow": B.follow = m.on; applyAccess(); if (m.on && m.view && !B.me.teacher) B.board.setView(m.view); break;
       case "view": if (B.follow && !B.me.teacher) B.board.setView(m.v); break;
       case "people": presencePops(m.people); $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${p.hand ? "✋ " : ""}${esc(p.name)}</span>`).join(""); drawPeople(m.people); break;
@@ -646,7 +651,7 @@ const avApi = (op, body) => Promise.race([api(`/api/classboard/${SID}/av${SQ}`, 
 const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
 function avAnnounce() {
   if (!AV.on) return;
-  sendMsg({ t: "av", key: AV.key, sid: AV.sid, at: AV.at || 0, mic: AV.mic, cam: AV.cam, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.screen.name + "-screen", kind: "video" }] : []).concat(AV.screen && AV.screen.sound ? [{ name: AV.screen.name + "-saudio", kind: "audio" }] : []) });
+  sendMsg({ t: "av", key: AV.key, sid: AV.sid, at: AV.at || 0, mic: AV.mic, cam: AV.cam && !AV.camHeld, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.screen.name + "-screen", kind: "video" }] : []).concat(AV.screen && AV.screen.sound ? [{ name: AV.screen.name + "-saudio", kind: "audio" }] : []) });
 }
 function avTile(key, name, me) {
   let el = document.getElementById("av-" + key);
@@ -718,7 +723,7 @@ async function avStart() {
       await pc.setRemoteDescription(r.sessionDescription);
     }
     const me = avTile("me", B.me ? B.me.name : "You", true); me.querySelector("video").srcObject = AV.local;
-    AV.on = true; avToggles(); avState(me, AV.mic, AV.cam, "You"); avLayout();
+    AV.on = true; avToggles(); avState(me, AV.mic, AV.cam && !AV.camHeld, "You"); avLayout();
     $("#avjoin").hidden = true; $("#avbar").hidden = false;
     avAnnounce(); recStart();
     avTune(); avSync();
@@ -730,7 +735,7 @@ const AV_MAX = 9;
 function avPick() { // the teacher's camera always; then people already shown; then whoever spoke last
   const L = [...AV.peers.values()].filter((p) => p.av && p.av.tracks.some((t) => /-video$/.test(t.name)));
   L.sort((a, b) => (b.teacher - a.teacher) || (!!b.vid - !!a.vid) || ((b.spoke || 0) - (a.spoke || 0)));
-  L.forEach((p, i) => { p.vid = i < AV_MAX; p.el.classList.toggle("novid", !p.vid); });
+  L.forEach((p, i) => { p.vid = !AV.noVid && i < AV_MAX; p.el.classList.toggle("novid", !p.vid); });
 }
 function avSync() { if (AV.syncQ) return; AV.syncQ = true; avQueue(async () => { AV.syncQ = false; await avSyncNow(); }); }
 async function avSyncNow() {
@@ -776,9 +781,10 @@ async function avSyncNow() {
 // Send a smaller picture of myself as the class grows, so everyone's internet copes. The teacher stays sharper.
 async function avTune() {
   const sd = AV.videoSender, n = AV.peers.size; if (!sd || !sd.getParameters) return;
-  const T = !!(B.me && B.me.teacher), [rate, by] = n <= 2 ? [600000, 1] : T ? [450000, 1] : n <= 6 ? [220000, 1.5] : [130000, 2];
+  const T = !!(B.me && B.me.teacher), [r0, b0] = n <= 2 ? [600000, 1] : T ? [450000, 1] : n <= 6 ? [220000, 1.5] : [130000, 2];
+  const [rate, by, live] = window.CN ? CN.cam(r0, b0) : [r0, b0, true]; // weak internet: a smaller picture, or none, so the voice stays clear (class-net.js)
   if (AV.rate === rate + ":" + by) return;
-  try { const q = sd.getParameters(); if (!q.encodings || !q.encodings[0]) return; q.encodings[0].maxBitrate = rate; q.encodings[0].scaleResolutionDownBy = by; await sd.setParameters(q); AV.rate = rate + ":" + by; } catch (e) { /* keeps the old size */ }
+  try { const q = sd.getParameters(); if (!q.encodings || !q.encodings[0]) return; q.encodings[0].maxBitrate = rate; q.encodings[0].scaleResolutionDownBy = by; q.encodings[0].active = live; await sd.setParameters(q); AV.rate = rate + ":" + by; } catch (e) { /* keeps the old size */ }
 }
 // Green ring on whoever is speaking. A speaker whose camera isn't among those shown takes the place of the quietest one.
 setInterval(() => {
@@ -831,7 +837,7 @@ function avGone(key) {
 function avToggles() {
   $("#avmic").setAttribute("aria-pressed", String(AV.mic)); $("#avcam").setAttribute("aria-pressed", String(AV.cam));
   if (AV.local) { AV.local.getAudioTracks().forEach((t) => t.enabled = AV.mic); AV.local.getVideoTracks().forEach((t) => t.enabled = AV.cam); }
-  const me = document.getElementById("av-me"); if (me) avState(me, AV.mic, AV.cam, "You");
+  const me = document.getElementById("av-me"); if (me) avState(me, AV.mic, AV.cam && !AV.camHeld, "You");
 }
 // Rejoin video after a drop, keeping mic and camera as they were. Tries again a few times, waiting longer each time.
 function avRejoin() {
@@ -854,7 +860,7 @@ function avLeave() {
   const me = document.getElementById("av-me"); if (me) me.remove();
   for (const p of AV.peers.values()) { p.vid = undefined; p.rx = null; p.spoke = 0; p.el.classList.remove("talk", "novid"); p.mids = []; p.names = null; p.screen = null; p.stream = new MediaStream(); p.el.querySelector("video").srcObject = null; }
   if (AV.watch) { AV.watch = false; AV.mic = AV.cam = true; } // was watching only: the next join tries mic and camera again
-  AV.videoSender = null; AV.rate = ""; AV.miss = 0; AV.want = ""; avLayout(); AV.byMid.clear(); $("#avjoin").hidden = false; $("#avbar").hidden = true; $("#avstart").disabled = false;
+  AV.videoSender = null; AV.camHeld = false; AV.rate = ""; AV.miss = 0; AV.want = ""; avLayout(); AV.byMid.clear(); $("#avjoin").hidden = false; $("#avbar").hidden = true; $("#avstart").disabled = false;
 }
 // Mic settings: one voice channel at 48 kHz with the browser's own echo, noise and level control (voiceIsolation where supported).
 const AUDIO_IN = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000, voiceIsolation: true };
@@ -896,14 +902,18 @@ async function avMicTrack() {
     return dest.stream.getAudioTracks()[0];
   } catch (e) { console.warn("noise filter", e); if (ctx) ctx.close().catch(() => {}); toast("Strong noise filter is not available in this browser; using the normal filter."); return plainMic(); }
 }
+// Put a freshly made mic track (new filter, or another microphone) into the running call and the recording.
+async function micSwap() {
+  const old = AV.local.getAudioTracks()[0], t = await avMicTrack();
+  t.enabled = AV.mic; if (AV.audioSender) await AV.audioSender.replaceTrack(t);
+  if (old) { AV.local.removeTrack(old); old.stop(); } AV.local.addTrack(t); recStart();
+}
 function nsButton() { $("#avns").setAttribute("aria-pressed", String(AV.strong)); }
 nsButton();
 $("#avns").onclick = async () => {
   AV.strong = !AV.strong; nsButton();
   if (!AV.on || !AV.raw) return;
-  const old = AV.local.getAudioTracks()[0], t = await avMicTrack();
-  t.enabled = AV.mic; if (AV.audioSender) await AV.audioSender.replaceTrack(t);
-  AV.local.removeTrack(old); AV.local.addTrack(t); old.stop(); recStart();
+  await micSwap();
   toast(AV.strong ? "Strong noise filter on." : "Strong noise filter off.");
 };
 $("#avstart").onclick = avStart;
@@ -1476,7 +1486,14 @@ function annStroke(cx, st) {
   if (p.length === 2) cx.lineTo(p[0] * c.width + 0.1, p[1] * c.height); cx.stroke(); cx.globalAlpha = 1;
 }
 function annDraw() { const cx = $("#ann").getContext("2d"); cx.clearRect(0, 0, cx.canvas.width, cx.canvas.height); ANN.list.forEach((st) => annStroke(cx, st)); if (ANN.cur) annStroke(cx, ANN.cur); }
-function annCanDraw() { return B.ready && B.me && (B.me.teacher || (B.me.writable && !B.locked)); }
+function annCanDraw() { return B.ready && B.me && B.me.writable !== false && (B.me.teacher || permOn("draw", B.me.id)); } // same rule as the board: the student holding the pen may draw
+let penMsgAt = 0;
+function penBlocked() { // pressed on the board but can't write: say why (at most every 4 seconds)
+  if (Date.now() - penMsgAt < 4000) return; penMsgAt = Date.now();
+  if (!B.ready) toast("Connecting to the class… your pen works again in a moment.", true);
+  else if (B.me && !B.me.writable) toast("This board is read-only now.", true);
+  else if (B.me && !B.me.teacher) toast("Your teacher has turned drawing off. Ask them to turn it on.", true);
+}
 (function () {
   const c = $("#ann"), pt = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
   // Eraser: strokes under the pointer go (your own; the teacher can erase anyone's).
@@ -1486,11 +1503,13 @@ function annCanDraw() { return B.ready && B.me && (B.me.teacher || (B.me.writabl
   c.addEventListener("pointerdown", (e) => { if (ANN.on && ANN.erase && annCanDraw()) { c.setPointerCapture(e.pointerId); ANN.rubbing = true; rub(e); } }, true);
   c.addEventListener("pointermove", (e) => { if (ANN.rubbing) rub(e); }, true);
   c.addEventListener("pointerup", () => { ANN.rubbing = false; }, true);
-  c.addEventListener("pointerdown", (e) => { if (!ANN.on || ANN.erase || !annCanDraw()) return; c.setPointerCapture(e.pointerId);
+  let penAt = 0, curId = null; // palm rejection, as on the board: the pen wins over touches
+  c.addEventListener("pointerdown", (e) => { if (e.pointerType === "pen") penAt = Date.now(); if (ANN.on && !annCanDraw()) return penBlocked(); if (!ANN.on || ANN.erase) return;
+    if (e.pointerType === "touch" && (ANN.cur || Date.now() - penAt < 500)) return; c.setPointerCapture(e.pointerId); curId = e.pointerId;
     ANN.cur = { id: "a" + Math.random().toString(36).slice(2, 12), c: ANN.color, w: 3, p: pt(e) }; annDraw(); });
-  c.addEventListener("pointermove", (e) => { if (!ANN.cur) return; const q = pt(e), p = ANN.cur.p;
+  c.addEventListener("pointermove", (e) => { if (e.pointerType === "pen") penAt = Date.now(); if (!ANN.cur || e.pointerId !== curId) return; const q = pt(e), p = ANN.cur.p;
     if (Math.hypot(q[0] - p[p.length - 2], q[1] - p[p.length - 1]) > 0.002 && p.length < 3990) { p.push(q[0], q[1]); annDraw(); } });
-  const up = () => { if (!ANN.cur) return; const st = ANN.cur; ANN.cur = null;
+  const up = (e) => { if (!ANN.cur || e.pointerId !== curId) return; const st = ANN.cur; ANN.cur = null;
     st.p = st.p.map((x) => Math.round(x * 10000) / 10000); ANN.list.push({ ...st, by: B.me.id }); annDraw(); sendMsg({ t: "ann", layer: ANN.layer, st }); };
   c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
 })();
@@ -2037,4 +2056,5 @@ addEventListener("message", (e) => {
     .observe(document.body, { childList: true });
 })();
 </script>
+<script src="/class-net.js"></script>
 </body></html>

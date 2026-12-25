@@ -56,12 +56,11 @@ async function openManage(id) {
         <div><label>Currency</label><select id="mg-cur"><option ${cur === "INR" ? "selected" : ""}>INR</option><option ${cur === "USD" ? "selected" : ""}>USD</option></select></div>
         <div style="flex:2"><label>Level (packages the parent sees)</label><select id="mg-tier"><option value="">All levels</option>${d.tiers.map((t) => `<option ${t === B.tier ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>
         <div><label>Extra discount %</label><input id="mg-off" type="number" min="0" max="50" step="0.5" value="${B.discount || 0}" style="max-width:7rem" title="On top of the bigger-pack discount — also applied when the parent pays"></div>
+        <div style="align-self:end"><label class="check"><input id="mg-trial" type="checkbox" ${B.trialOk ? "checked" : ""}> Allow trial pack again</label></div>
         <div style="align-self:end"><button class="btn small" id="mg-bill">Save</button></div></div>
       ${d.balance ? `<p style="margin:.6rem 0"><strong>${d.balance.remaining}</strong> classes left · ${d.balance.purchased} bought · ${d.balance.used} used${d.balance.unpaid ? ` · <span class="chip bad">${d.balance.unpaid} owed</span>` : ""}${d.balance.nextExpiry ? ` · next expiry ${esc(d.balance.nextExpiry.slice(0, 10))}` : ""}</p>` : ""}
-      <div class="tablewrap"><table><thead><tr><th>Package</th><th>Level</th><th>Price${B.discount ? ` (−${B.discount}%)` : ""}</th><th>Per class</th><th>Valid</th><th></th></tr></thead><tbody>
-        ${tierPk.map((p) => { const pr = disc(cur === "USD" ? p.usd : p.inr); return `<tr><td>${esc(p.name)}</td><td>${esc(p.subject)}</td><td>${money(pr, cur)}${B.discount ? ` <small class="muted"><s>${money(cur === "USD" ? p.usd : p.inr, cur)}</s></small>` : ""}</td><td>${money(Math.round(pr / p.classes * 100) / 100, cur)}</td><td>${p.days ? p.days + " days" : "—"}</td>
-          <td><button class="btn secondary small" data-pked="${p.id}">Edit</button></td></tr>`; }).join("")}</tbody></table></div>
       <div class="actions"><button class="btn" id="mg-offer" title="Parent chooses one package and pays online">📦 Send package offer</button><button class="btn secondary" id="mg-share" ${d.parents.length ? "" : "disabled title=\"Add a parent first\""}>Share packages with parent</button></div>
+      <p class="hint">Prices and offers for new families are in <a href="#trials" data-totrials>Trial requests</a>.</p>
       <form id="mg-cred" class="row"><div><label>Add or remove classes</label><input name="classes" type="number" step="0.5" placeholder="e.g. 24 or -1" required></div>
         <div style="flex:2"><label>Note</label><input name="label" placeholder="e.g. Paid by bank transfer, 24 classes"></div>
         <div style="align-self:end"><button class="btn secondary small" type="submit">Update balance</button></div></form>
@@ -89,10 +88,10 @@ async function openManage(id) {
     $$("[data-enr]").forEach((cb) => cb.onchange = () => act(cb, () => api(`/api/admin/courses/${cb.dataset.enr}/${cb.checked ? "enroll" : "unenroll"}`, { json: { userId: id } })));
     $q("#mg-bill").onclick = (e) => act(e.currentTarget, async () => {
       await api(`/api/admin/billing/students/${id}`, { json: { billingType: $q("#mg-mode").value, currency: $q("#mg-cur").value, monthlyFee: B.monthlyFee, parentName: B.parentName, parentEmail: B.parentEmail } });
-      await api(`/api/admin/payments/students/${id}/tier`, { json: { tier: $q("#mg-tier").value, trialOk: B.trialOk } });
+      await api(`/api/admin/payments/students/${id}/tier`, { json: { tier: $q("#mg-tier").value, trialOk: $q("#mg-trial").checked } });
       await api(`/api/admin/students/${id}/discount`, { json: { pct: Number($q("#mg-off").value || 0) } });
     });
-    $$("[data-pked]").forEach((b) => b.onclick = () => editPackage(d.packages.find((p) => p.id === Number(b.dataset.pked)), paint));
+    $q("[data-totrials]").onclick = (e) => { e.preventDefault(); dlg.close(); dlg.remove(); setTab("trials"); };
     $q("#mg-cred").onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target);
       act(e.submitter, () => api("/api/admin/payments/credits", { json: { userId: id, classes: Number(f.get("classes")), label: f.get("label") } })); };
     $q("#mg-offer").onclick = () => sendOffer({ userId: id, name: s.name, level: B.tier, currency: cur, discount: B.discount });
@@ -227,7 +226,7 @@ async function openSessions(id, name) {
   paint();
 }
 
-// Edit one package (name, prices, classes, validity, on/off). Same endpoint as Payments → Packages.
+// Edit one package (name, prices, classes, validity, on/off). Used by the Packages tab, the only place prices are edited.
 function editPackage(p, after) {
   if (!p) return;
   const dlg = document.createElement("dialog"); dlg.className = "card"; dlg.style.cssText = "max-width:520px;width:calc(100vw - 2rem)";
@@ -312,6 +311,24 @@ async function viewPackagesTab() {
   v.querySelectorAll("[data-sl]").forEach((b) => b.onclick = () => sharePackagesLead(b.dataset.sl));
   $("#pt-share").onclick = () => sharePackagesLead();
   $("#pt-add").onclick = () => editPackage({ id: 0, name: "", subject: levels[0] || "", classes: 24, inr: 0, usd: 0, days: 120, active: true }, viewPackagesTab);
+}
+
+// Trial requests → package prices: what to quote after a demo. Read only; prices are edited in the Packages tab.
+let TR_PK = { open: true, level: "" };
+async function drawTrialPackages(box) {
+  let pk; try { pk = (await fetch("/api/packages").then((r) => r.json())).packages || []; } catch (e) { box.innerHTML = '<p class="muted" style="margin:0">Prices could not be loaded. Reload to try again.</p>'; return; }
+  const levels = [...new Set(pk.map((p) => p.level))], m = (n, c) => (c === "USD" ? "$" : "₹") + Number(Math.round(n * 100) / 100).toLocaleString(c === "USD" ? "en-US" : "en-IN");
+  if (!levels.includes(TR_PK.level)) TR_PK.level = levels[0] || "";
+  const list = pk.filter((p) => p.level === TR_PK.level), slug = Object.entries({ "K–5": "k5", "6–8": "6-8", "9–12": "9-12", Test: "test" }).find(([k]) => TR_PK.level.includes(k));
+  box.innerHTML = `<details ${TR_PK.open ? "open" : ""}><summary><b>Package prices</b></summary>
+    <div class="actions" role="group" aria-label="Level">${levels.map((l) => `<button class="btn small ${l === TR_PK.level ? "" : "secondary"}" type="button" data-pklv="${esc(l)}" aria-pressed="${l === TR_PK.level}">${esc(l)}</button>`).join("")}</div>
+    ${list.length ? `<div class="tablewrap"><table><thead><tr><th>Package</th><th>₹ price</th><th>₹ per class</th><th>$ price</th><th>$ per class</th><th>Valid</th></tr></thead><tbody>${list.map((p) => `<tr><td>${esc(p.name)}</td><td>${m(p.inr, "INR")}</td><td>${m(p.inr / p.classes, "INR")}</td><td>${m(p.usd, "USD")}</td><td>${m(p.usd / p.classes, "USD")}</td><td>${p.days ? p.days + " days" : "—"}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted">No active packages yet.</p>'}
+    <div class="actions"><button class="btn small" type="button" data-pkshare>Share this list</button><button class="btn small secondary" type="button" data-pkgo>Edit prices</button></div>
+    <p class="hint">To send one family their own offer with a pay link, press <b>Send packages</b> on their request below.</p></details>`;
+  box.querySelector("details").ontoggle = (e) => { TR_PK.open = e.target.open; };
+  box.querySelectorAll("[data-pklv]").forEach((b) => b.onclick = () => { TR_PK.level = b.dataset.pklv; drawTrialPackages(box); });
+  box.querySelector("[data-pkshare]").onclick = () => sharePackagesLead(slug ? slug[1] : "");
+  box.querySelector("[data-pkgo]").onclick = () => setTab("packages");
 }
 
 // Send a parent their own package offer (after the demo): choose level, currency, extra discount, how long it's valid.

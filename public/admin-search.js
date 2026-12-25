@@ -6,10 +6,10 @@
     ["Offer letters", "teachers", "Offer letters", "offer letter agreement contract hire teacher terms"],
     ["Standard offer terms", "teachers", "Offer letters", "terms template conditions"],
     ["Add a teacher", "teachers", "Add a teacher", "new teacher account login create"],
-    ["Who teaches each student", "teachers", "Who teaches each student", "assign teacher student pay calendar"],
+    ["Who teaches each student", "teachers", "Class calendars", "assign teacher student pay calendar"],
     ["Teaching profiles (approve)", "teachers", "Teaching profiles", "subjects grades curriculum experience languages our teachers approve"],
     ["Teacher pay per class", "teachers", "", "pay rate salary payout"],
-    ["Enrollment forms", "payments", "Enrollment forms", "enroll enrolment form parent terms link"],
+    ["Enrollment forms", "trials", "Enrollment forms", "enroll enrolment form parent terms link"],
     ["New quote", "payments", "New quote", "quote estimate parent price"],
     ["Class balances (prepaid)", "payments", "Class balances", "credits balance remaining classes prepaid"],
     ["Payments and receipts", "payments", "Payments and receipts", "razorpay receipt paid payment link"],
@@ -20,6 +20,7 @@
     ["Student passwords and Manage panel", "students", "", "add student password login manage credits course calendar delete archive"],
     ["Duplicates", "people", "", "duplicate merge archive crm"],
     ["Demo classes / free trials", "trials", "", "demo trial lead free class intake pre-demo form"],
+    ["Link calendars to students", "teachers", "Class calendars", "link calendar student busy blocks ignored google"],
     ["Calendar sync", "classes", "", "google calendar sync attendance no-show absent cancelled"],
     ["Class invite links", "sessions", "", "invite link join classroom board moderator"],
     ["Teacher availability / time zones", "availability", "", "free time slots time zone finder"],
@@ -40,7 +41,7 @@
   const tabs = () => (typeof ADMIN_TABS !== "undefined" ? ADMIN_TABS : []).filter((t) => t.id !== "sheetmaker" || (window.SA_FEATURES && window.SA_FEATURES.sheets)); // sheets: see features.js
   const items = () => [
     ...tabs().map((t) => ({ label: t.label, icon: t.icon, sub: t.note, tab: t.id, head: "", kw: `${t.group} ${t.note}` })),
-    ...F.map(([label, tab, head, kw]) => { const t = tabs().find((x) => x.id === tab); return { label, icon: t ? t.icon : "•", sub: t ? "in " + t.label : "", tab, head, kw }; }),
+    ...F.map(([label, tab, head, kw]) => { const t = tabs().find((x) => x.id === (tab === "parents" ? "people" : tab)); return { label, icon: t ? t.icon : "•", sub: t ? "in " + t.label : "", tab, head, kw }; }),
   ];
   const score = (it, q) => {
     const L = it.label.toLowerCase(), all = (L + " " + it.kw + " " + it.sub).toLowerCase(), words = q.split(/\s+/).filter(Boolean);

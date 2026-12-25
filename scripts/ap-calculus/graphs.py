@@ -99,4 +99,27 @@ a.set_xlim(-.4, 6.4); a.set_ylim(-.7, 3); a.axis("off"); save(f, d / "u5-fence.s
 pic("u5-rect.svg", (0, 5, 0, 7), [fn(lambda u: 6 * np.exp(-u), 0, 5), seg((0, 6 * np.exp(-1.4)), (1.4, 6 * np.exp(-1.4)), (1.4, 0), c=RED)], closed=[(1.4, 6 * np.exp(-1.4))], labels=[(1.55, 1.75, "$(x, y)$"), (.75, 4.4, "$y=6e^{-x}$")])
 E8 = lambda u: np.sqrt(np.maximum(4 * u ** 2 - u ** 4, 0))
 pic("u5-eight.svg", (-3, 3, -3, 3), [fn(E8, -2, 2), fn(lambda u: -E8(u), -2, 2)], size=(4.8, 4.8))
+# Unit 6 quiz graphs.
+def shade(name, box, g, a, b, rest, labels, size=(5, 3.8), bars=()):
+    f, ax = axes(*box, *size)
+    if not bars: u = np.linspace(a, b, 400); ax.fill_between(u, g(u), color=FILL)
+    for p, w, h in bars: ax.bar(p, h, w, align="edge", color=FILL, edgecolor=RED, lw=1.5)
+    u = np.linspace(*rest, 600); ax.plot(u, g(u), color=NAVY, lw=2.3)
+    for p, q, s in labels: tag(ax, p, q, s)
+    save(f, d / name)
+pic("u6-rate.svg", (0, 8, -3, 5), [seg((0, 4), (3, 4), (6, -2), (8, -2))], closed=[(0, 4), (3, 4), (6, -2), (8, -2)], labels=[(3.9, 3.0, "$r$")])
+shade("u6-right.svg", (0, 8, 0, 9), lambda u: 8 - u ** 2 / 8, 0, 8, (0, 8), [(5.3, 5.2, "$f$")], bars=[(i, 2, 8 - (i + 2) ** 2 / 8) for i in (0, 2, 4)])
+P6 = lambda u: 2 + 2 * u - u ** 2 / 4
+pic("u6-curve.svg", (0, 8, 0, 7), [fn(P6, 0, 8)], closed=[(i, P6(i)) for i in (0, 2, 4, 6, 8)], labels=[(6.6, 4.7, "$f$")])
+pic("u6-ftc.svg", (0, 8, -3, 5), [seg((0, 1), (3, 4), (6, -2), (8, 2))], closed=[(0, 1), (3, 4), (6, -2), (8, 2)], labels=[(4.1, 2.6, "$f$")])
+pic("u6-semi.svg", (-4, 6, -3, 4), [seg((-4, 0), (-2, 3), (0, 0)), (2 - 2 * np.cos(T / 2), -2 * np.sin(T / 2), NAVY), seg((4, 0), (6, 2))], closed=[(-4, 0), (-2, 3), (0, 0), (4, 0), (6, 2)], labels=[(-1.2, 2.3, "$f$")], size=(5.6, 4.1))
+f, ax = plt.subplots(2, 2, figsize=(5.6, 5.6))
+for a, nm, g in zip(ax.flat, "ABCD", (lambda u: 2 - u, lambda u: u ** 2 / 2 - 2 * u, lambda u: 2 * u - u ** 2 / 2, lambda u: 2 * u - u ** 2 / 2 - 2)):
+    u = np.linspace(0, 4, 300); a.plot(u, g(u), color=NAVY, lw=2.2); a.axhline(0, color="#333", lw=1); a.axvline(0, color="#333", lw=1); a.set_xlim(-.4, 4.4); a.set_ylim(-3, 3); a.set_xticks(range(5)); a.set_yticks(range(-3, 4)); a.grid(color="#dfe3ee"); a.set_title("Graph " + nm, fontsize=12); a.tick_params(labelsize=8)
+f.tight_layout(); save(f, d / "u6-four.svg")
+W6 = lambda u: np.where(u < 2, np.pi * np.sin(np.pi * u / 2), np.where(u < 6, -.75 * np.pi * np.sin(np.pi * (u - 2) / 4), np.pi / 2 * np.sin(np.pi * (u - 6) / 2)))
+shade("u6-areas.svg", (0, 8, -3, 4), W6, 0, 8, (0, 8), [(.85, 1.1, "$4$"), (3.85, -1.2, "$6$"), (6.85, .5, "$2$"), (1.75, 2.7, "$f\\,'$")])
+pic("u6-family.svg", (-3, 3, -4, 6), [fn(lambda u, c=c: u ** 2 / 2 + c, -3, 3, k) for c, k in ((1, NAVY), (-1, RED), (-3, GREY))], closed=[(2, 3), (2, 1, RED), (2, -1, GREY)], labels=[(2.3, 2.9, "$A$"), (2.3, .9, "$B$", RED), (2.3, -1.1, "$C$", GREY)], size=(4.6, 4.8))
+shade("u6-xexp.svg", (0, 6, 0, 1), lambda u: u * np.exp(-u / 2), 0, 4, (0, 6), [(1.7, .3, "$R$"), (3.6, .72, "$y=xe^{-x/2}$")])
+shade("u6-tail.svg", (0, 8, 0, 5), lambda u: 4 / (u + 1) ** 2, 0, 8, (0, 8), [(.35, .6, "$R$"), (1.3, 1.5, "$y=\\frac{4}{(x+1)^2}$")])
 print(len(list(d.glob("*.svg"))), "graphs")

@@ -1,4 +1,5 @@
-// Teacher dashboard → Payments tab: packages, quotes with a pay link, payments + receipts, prepaid class balances.
+// Admin → Payments tab: quotes with a pay link, payments + receipts, prepaid class balances.
+// Prices live in Packages, enrollment forms in Trial requests, and how a student pays in Billing (or Manage).
 const PY = { d: null, lines: [], form: null };
 const pyMoney = (n, cur) => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur || "INR", maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
 const pyDay = (iso) => iso ? new Date(String(iso).replace(" ", "T") + (/[zZ]$|[+-]\d\d:\d\d$/.test(String(iso)) ? "" : "Z")).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
@@ -17,68 +18,14 @@ async function viewPayments() {
       <p class="hint" style="margin:.4rem 0 0">${d.gatewayReady ? "Parents can pay quotes and invoices online. Payments are recorded automatically." : "Until Razorpay is connected, quotes show your UPI / bank / PayPal details (Billing → payment details) and you record payments here by hand."}
       Unused classes can be refunded less transaction charges: refund in the Razorpay dashboard (or by bank), then record it here.</p></div>
     ${low.length ? `<div class="card" style="border-color:var(--warn)"><strong>Low class balance</strong><p style="margin:.3rem 0 0">${low.map((s) => `${esc(s.name)}: <b>${s.remaining}</b> left <button class="btn small secondary" type="button" data-renew="${s.id}">Renewal quote</button>`).join(" &nbsp; ")}</p></div>` : ""}
-    <div class="sectionhead"><h2>Enrollment forms</h2></div><div class="card" id="py-enroll"><p class="muted" style="margin:0">Loading…</p></div>
     <div class="sectionhead"><h2>${PY.form && PY.form.id ? "Edit quote" : "New quote"}</h2></div><div class="card" id="py-quote"></div>
     <div class="sectionhead"><h2>Quotes</h2></div><div class="card tablewrap">${quoteTable(d.quotes)}</div>
-    <div class="sectionhead"><h2>Class balances (prepaid students)</h2></div><p class="hint">USD transaction charge: <input id="fee-pct" type="number" min="0" max="10" step="0.5" value="${d.usdFeePct ?? 2}" style="width:5rem">% · not added to packages, quotes or invoices — only kept off refunds (refund = unused classes × price per class, less this charge).</p><div class="card tablewrap">${balanceTable(d.students)}</div>
-    <div class="sectionhead"><h2>Payments and receipts</h2></div><div class="card tablewrap">${paymentTable(d.payments)}</div>
-    <div class="sectionhead"><h2>Packages</h2></div><div class="card">${packageTable(d.packages)}</div>`;
+    <div class="sectionhead"><h2>Class balances (prepaid students)</h2></div><div class="card tablewrap">${balanceTable(d.students)}<p class="hint" style="margin-bottom:0">Change a student between prepaid packages and monthly invoices in <a href="#billing">Billing</a>.</p></div>
+    <div class="sectionhead"><h2>Payments and receipts</h2></div><p class="hint">Charge kept off USD refunds: <input id="fee-pct" type="number" min="0" max="10" step="0.5" value="${d.usdFeePct ?? 2}" style="width:5rem" aria-label="Charge kept off USD refunds, percent">%. Refund = unused classes × price per class, less this charge. It is never added to packages, quotes or invoices.</p><div class="card tablewrap">${paymentTable(d.payments)}</div>`;
   drawQuoteForm();
   bindPayments();
-  drawEnroll();
 }
 
-// Enrollment forms: the parent fills in student + parent details and accepts the enrollment terms.
-// Then you create the logins (Students) and send the payment link (New quote) by hand, and mark it Done.
-const EN_CHIP = { waiting: '<span class="chip warn">Waiting for parent</span>', filled: '<span class="chip ok">Filled in</span>', done: '<span class="chip">Done</span>' };
-async function drawEnroll() {
-  const box = $("#py-enroll"); if (!box) return;
-  let F; try { F = (await api("/api/admin/enrollments")).forms; }
-  catch (e) { box.innerHTML = `<p class="muted" style="margin:0">Not set up yet: run <code>cloudflare/migrations/0059_enrollment_forms.sql</code> once in the D1 console. (${esc(e.message)})</p>`; return; }
-  const info = (a) => { if (!a) return ""; const s = a.student, p = a.parent;
-    return [`Student: ${s.name}, ${s.grade}${s.school ? ", " + s.school : ""}${s.curriculum ? ", " + s.curriculum : ""}${s.country ? ", " + s.country : ""}`, s.email ? `Student email: ${s.email}` : "",
-      s.currentScore || s.targetScore || s.testDate ? `Score now ${s.currentScore || "-"}, target ${s.targetScore || "-"}${s.testDate ? ", test " + s.testDate : ""}` : "", s.goal ? `Goal: ${s.goal}` : "",
-      `Parent: ${p.name} (${p.relation}), ${p.email}, ${p.phone}`, `Times (${a.timeZone}): ${a.preferredTimes}`, a.notes ? `Notes: ${a.notes}` : "", a.heard ? `Heard via: ${a.heard}` : "",
-      `Accepted the enrollment terms (version ${a.termsVersion}) and recording consent`].filter(Boolean).join("\n"); };
-  box.innerHTML = `<p class="hint" style="margin-top:0">Send the parent a form link. They fill in the student's and their own details and accept the <a href="/enrollment-terms" target="_blank" rel="noopener">enrollment terms</a>. Then create the logins, send the payment link (New quote below) and mark it Done.</p>
-    <div class="row" style="align-items:end"><div><label for="en-course">Course</label><input id="en-course" value="SAT Math" maxlength="80"></div>
-      <div><label for="en-ln">Parent or student name (optional)</label><input id="en-ln" maxlength="120"></div>
-      <div class="actions"><button class="btn" type="button" id="en-make">Create form link</button></div></div>
-    ${F.length ? `<table style="margin-top:1rem"><thead><tr><th>Form</th><th>Status</th><th></th></tr></thead><tbody>${F.map((x) => {
-      const msg = `Hello! Please fill in the Satya Academy enrollment form for ${x.course}: ${x.link}`, a = x.answers;
-      return `<tr><td>${esc(a ? a.student.name : x.leadName || "—")} · ${esc(x.course)}<div class="hint">${esc(pyDay(x.filledAt || x.createdAt))}</div>
-        ${a ? `<details class="hint"><summary>Details</summary><div style="white-space:pre-line">${esc(info(a))}</div></details>` : ""}</td><td>${EN_CHIP[x.status] || esc(x.status)}</td>
-        <td><div class="actions" style="margin:0"><a class="btn small secondary" href="${esc(pyWa(msg))}" target="_blank" rel="noopener">WhatsApp</a><button class="btn small secondary" type="button" data-encopy="${esc(x.link)}">Copy link</button>
-        ${x.status === "filled" ? `<button class="btn small" type="button" data-endone="${x.id}">Mark done</button><button class="btn small secondary" type="button" data-enquote="${x.id}">Payment quote</button>` : ""}
-        <button class="btn small danger" type="button" data-endel="${x.id}">Delete</button></div></td></tr>`; }).join("")}</tbody></table>` : ""}`;
-  const post = async (path, body, ok) => { try { await api(path, { json: body }); if (ok) toast(ok); drawEnroll(); } catch (e) { toast(e.message, true); } };
-  $("#en-make").addEventListener("click", async () => {
-    try { const r = await api("/api/admin/enrollments", { json: { course: $("#en-course").value, leadName: $("#en-ln").value } });
-      try { await navigator.clipboard.writeText(r.link); toast("Form link copied: paste it on WhatsApp."); } catch (e) { toast("Form link created."); }
-      drawEnroll(); } catch (e) { toast(e.message, true); } });
-  box.querySelectorAll("[data-encopy]").forEach((b) => b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(b.dataset.encopy); toast("Link copied."); } catch (e) { prompt("Copy this link:", b.dataset.encopy); } }));
-  box.querySelectorAll("[data-endone]").forEach((b) => b.addEventListener("click", () => post(`/api/admin/enrollments/${b.dataset.endone}`, { status: "done" }, "Marked done.")));
-  box.querySelectorAll("[data-endel]").forEach((b) => b.addEventListener("click", () => { if (confirm("Delete this enrollment form?")) post(`/api/admin/enrollments/${b.dataset.endel}`, { delete: true }, "Deleted."); }));
-  // Payment quote: fills the New quote form with the parent's name, email and phone.
-  box.querySelectorAll("[data-enquote]").forEach((b) => b.addEventListener("click", () => {
-    const p = F.find((x) => String(x.id) === b.dataset.enquote).answers.parent;
-    PY.form = { currency: PY.form?.currency || "INR", userId: "", leadName: p.name, leadEmail: p.email, leadPhone: p.phone }; PY.lines = [];
-    drawQuoteForm(); $("#py-quote").scrollIntoView({ behavior: "smooth" }); toast("Parent details added to New quote. Add the package and send.");
-  }));
-}
-
-function packageTable(P) {
-  return `${P.length ? `<table><thead><tr><th>Package</th><th>Classes</th><th>INR</th><th>USD</th><th>Use within</th><th></th></tr></thead><tbody>${P.map((p) => `<tr${p.active ? "" : ' style="opacity:.55"'}>
-    <td>${esc(p.name)}${p.subject ? `<div class="hint">${esc(p.subject)}</div>` : ""}</td><td>${p.classes}</td><td>${pyMoney(p.priceInr, "INR")}<div class="hint">${pyMoney(p.priceInr / p.classes, "INR")}/class</div></td>
-    <td>${pyMoney(p.priceUsd, "USD")}<div class="hint">${pyMoney(p.priceUsd / p.classes, "USD")}/class</div></td><td>${p.validityDays ? p.validityDays + " days" : "No expiry"}</td>
-    <td><button class="btn small secondary" type="button" data-pkedit="${p.id}">Edit</button></td></tr>`).join("")}</tbody></table>` : '<p class="muted">No packages yet.</p>'}
-    <form id="pk-form" class="row" style="margin-top:1rem;align-items:end"><input type="hidden" id="pk-id">
-      <div><label for="pk-name">Name</label><input id="pk-name" required placeholder="e.g. 12 classes"></div><div><label for="pk-sub">Subject (optional)</label><input id="pk-sub" placeholder="e.g. AP Calculus"></div>
-      <div><label for="pk-cl">Classes</label><input id="pk-cl" type="number" min="1" max="500" step="1" required></div><div><label for="pk-inr">Price ₹</label><input id="pk-inr" type="number" min="0" step="1"></div>
-      <div><label for="pk-usd">Price US$</label><input id="pk-usd" type="number" min="0" step="0.01"></div><div><label for="pk-vd">Use within (days, 0 = no expiry)</label><input id="pk-vd" type="number" min="0" max="3650" value="0"></div>
-      <div><label><input type="checkbox" id="pk-act" checked> Active</label></div><div class="actions"><button class="btn" type="submit">Save package</button>
-      ${P.length ? "" : '<button class="btn secondary" type="button" id="pk-std">Add standard sizes (5 trial, 12, 24, 36, 48)</button>'}</div></form>`;
-}
 function quoteTable(Q) {
   if (!Q.length) return '<p class="muted" style="margin:0">No quotes yet.</p>';
   return `<table><thead><tr><th>Quote</th><th>For</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${Q.map((q) => {
@@ -101,16 +48,12 @@ function paymentTable(P) {
     <td><div class="actions" style="margin:0"><a class="btn small secondary" href="${esc(p.receiptLink)}" target="_blank" rel="noopener">Receipt</a><a class="btn small secondary" target="_blank" rel="noopener" href="${esc(pyWa(`Thank you for your payment. Your Satya Academy receipt ${p.receiptNo}: ${p.receiptLink}`))}">WhatsApp</a>
       ${Number(p.refunded) < Number(p.amount) ? `<button class="btn small secondary" type="button" data-refund="${p.id}">Refund</button>` : ""}</div><div id="rf-${p.id}"></div></td></tr>`).join("")}</tbody></table>`;
 }
-// Price tier = a package "subject"; parents see only that tier's packages. Trial pack is offered once unless "trial again" is ticked.
-function tierPick(s) { const tiers = [...new Set((PY.d?.packages || []).map((p) => p.subject).filter(Boolean))];
-  return `<select data-tier="${s.id}" aria-label="Price tier for ${esc(s.name)}"><option value="">All packages</option>${tiers.map((t) => `<option${t === s.priceTier ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>
-    <label class="hint" style="display:block"><input type="checkbox" data-trialok="${s.id}"${s.trialOk ? " checked" : ""}> Allow trial pack again</label>`; }
 function balanceTable(S) {
-  const pre = S.filter((s) => s.prepaid), rest = S.filter((s) => !s.prepaid);
-  return `${pre.length ? `<table><thead><tr><th>Student</th><th>Price tier</th><th>Bought</th><th>Used</th><th>Left</th><th></th></tr></thead><tbody>${pre.map((s) => `<tr><td>${esc(s.name)}${s.nextExpiry ? `<div class="hint">Next expiry ${esc(pyDay(s.nextExpiry))}</div>` : ""}</td>
-    <td>${tierPick(s)}</td><td>${s.purchased}</td><td>${s.used}</td><td><b style="color:${s.remaining <= 2 ? "var(--bad)" : "inherit"}">${s.remaining}</b>${s.unpaid ? `<div class="hint" style="color:var(--bad)">${s.unpaid} taken without credit</div>` : ""}${s.expired ? `<div class="hint">${s.expired} expired</div>` : ""}</td>
-    <td><div class="actions" style="margin:0"><button class="btn small" type="button" data-renew="${s.id}">Quote</button><button class="btn small secondary" type="button" data-addcl="${s.id}">Add / remove classes</button><button class="btn small secondary" type="button" data-mode="${s.id}" data-on="0">Switch to monthly invoice</button></div><div id="ac-${s.id}"></div></td></tr>`).join("")}</tbody></table>` : '<p class="muted">No prepaid students yet. A student becomes prepaid when a package quote for them is paid, or when you switch them below.</p>'}
-    ${rest.length ? `<details style="margin-top:.8rem"><summary>Students on monthly invoices (${rest.length})</summary><div class="list">${rest.map((s) => `<div class="item"><div class="info">${esc(s.name)}</div><button class="btn small secondary" type="button" data-mode="${s.id}" data-on="1">Switch to prepaid packages</button></div>`).join("")}</div></details>` : ""}`;
+  const pre = S.filter((s) => s.prepaid);
+  return pre.length ? `<table><thead><tr><th>Student</th><th>Level</th><th>Bought</th><th>Used</th><th>Left</th><th></th></tr></thead><tbody>${pre.map((s) => `<tr><td>${esc(s.name)}${s.nextExpiry ? `<div class="hint">Next expiry ${esc(pyDay(s.nextExpiry))}</div>` : ""}</td>
+    <td>${esc(s.priceTier || "All levels")}</td><td>${s.purchased}</td><td>${s.used}</td><td><b style="color:${s.remaining <= 2 ? "var(--bad)" : "inherit"}">${s.remaining}</b>${s.unpaid ? `<div class="hint" style="color:var(--bad)">${s.unpaid} taken without credit</div>` : ""}${s.expired ? `<div class="hint">${s.expired} expired</div>` : ""}</td>
+    <td><div class="actions" style="margin:0"><button class="btn small" type="button" data-renew="${s.id}">Quote</button><button class="btn small secondary" type="button" data-addcl="${s.id}">Add / remove classes</button><button class="btn small secondary" type="button" data-pymanage="${s.id}">Manage</button></div><div id="ac-${s.id}"></div></td></tr>`).join("")}</tbody></table>`
+    : '<p class="muted" style="margin:0">No prepaid students yet. A student becomes prepaid when a package quote for them is paid, or when you choose Prepaid package in Billing.</p>';
 }
 
 function drawQuoteForm() {
@@ -119,10 +62,10 @@ function drawQuoteForm() {
   $("#py-quote").innerHTML = `<div class="row"><div><label for="q-to">For</label><select id="q-to"><option value="">Someone new (not a student yet)</option>${d.students.map((s) => `<option value="${s.id}" ${String(f.userId) === String(s.id) ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>
       ${f.userId ? "" : `<div><label for="q-ln">Name</label><input id="q-ln" value="${esc(f.leadName)}" placeholder="Parent's name"></div><div><label for="q-le">Email</label><input id="q-le" type="email" value="${esc(f.leadEmail)}"></div><div><label for="q-lp">Phone / WhatsApp</label><input id="q-lp" value="${esc(f.leadPhone)}"></div>`}
       <div><label for="q-cur">Currency</label><select id="q-cur"><option ${cur === "INR" ? "selected" : ""}>INR</option><option ${cur === "USD" ? "selected" : ""}>USD</option></select></div></div>
-    <div class="row" style="align-items:end;margin-top:.6rem"><div><label for="q-pk">Add a package</label><select id="q-pk"><option value="">Choose…</option>${d.packages.filter((p) => p.active).map((p) => `<option value="${p.id}">${esc(p.name)} · ${pyMoney(cur === "USD" ? p.priceUsd : p.priceInr, cur)}</option>`).join("")}</select></div>
-      <div><label for="q-cl">…or a single line</label><input id="q-cl" placeholder="e.g. Topic explanation class"></div><div><label for="q-cq">Qty</label><input id="q-cq" type="number" min="1" value="1" style="width:5rem"></div>
-      <div><label for="q-cr">Price each</label><input id="q-cr" type="number" min="0" step="0.01" style="width:8rem"></div><div><label><input type="checkbox" id="q-cc" checked> Counts as a one-hour class</label></div>
-      <div class="actions"><button class="btn small secondary" type="button" id="q-add">Add line</button></div></div>
+    <div class="fieldline" style="margin-top:.6rem"><div><label for="q-pk">Add a package</label><select id="q-pk"><option value="">Choose…</option>${[...new Set(d.packages.filter((p) => p.active).map((p) => p.subject || "Other"))].map((l) => `<optgroup label="${esc(l)}">${d.packages.filter((p) => p.active && (p.subject || "Other") === l).map((p) => `<option value="${p.id}">${esc(p.name)} · ${pyMoney(cur === "USD" ? p.priceUsd : p.priceInr, cur)}</option>`).join("")}</optgroup>`).join("")}</select></div>
+      <div><label for="q-cl">…or a single line</label><input id="q-cl" placeholder="e.g. Topic explanation class"></div><div class="fit"><label for="q-cq">Qty</label><input id="q-cq" type="number" min="1" value="1" style="width:5rem"></div>
+      <div class="fit"><label for="q-cr">Price each</label><input id="q-cr" type="number" min="0" step="0.01" style="width:8rem"></div><label class="check fit"><input type="checkbox" id="q-cc" checked> Counts as a one-hour class</label>
+      <button class="btn small secondary fit" type="button" id="q-add" style="margin-bottom:.4rem">Add line</button></div>
     ${PY.lines.length ? `<table style="margin-top:.8rem"><tbody>${PY.lines.map((l, i) => `<tr><td>${esc(l.label)}${l.classes ? `<div class="hint">${l.classes * l.qty} class${l.classes * l.qty === 1 ? "" : "es"}${l.validityDays ? ` · use within ${l.validityDays} days` : ""}</div>` : ""}</td><td>${l.qty} × ${pyMoney(l.rate, cur)}</td><td><b>${pyMoney(l.qty * l.rate, cur)}</b></td><td><button class="btn small secondary" type="button" data-rmline="${i}">Remove</button></td></tr>`).join("")}</tbody></table>` : '<p class="hint">Add a package or a line.</p>'}
     <div class="row" style="align-items:end"><div><label for="q-disc">Discount</label><input id="q-disc" type="number" min="0" step="0.01" value="${esc(f.discount || "")}"></div><div><label for="q-days">Valid for (days)</label><input id="q-days" type="number" min="1" max="90" value="${esc(f.expiresDays || 7)}"></div>
       <div style="flex:2"><label for="q-note">Note for the parent (optional)</label><input id="q-note" value="${esc(f.note || "")}" placeholder="e.g. Classes on Tue and Thu, 7 PM EST"></div></div>
@@ -170,15 +113,6 @@ function bindPayments() {
   on("[data-addcl]", (b) => { const id = b.dataset.addcl, box = $("#ac-" + id);
     box.innerHTML = `<div class="row" style="margin-top:.5rem;align-items:end"><div><label>Classes (minus to remove)</label><input id="ac-n-${id}" type="number" step="0.5"></div><div><label>Reason</label><input id="ac-l-${id}" placeholder="e.g. Opening balance, free class"></div><div class="actions"><button class="btn small" type="button" id="ac-go-${id}">Save</button></div></div>`;
     $("#ac-go-" + id).onclick = () => post("/api/admin/payments/credits", { userId: Number(id), classes: Number($("#ac-n-" + id).value), label: $("#ac-l-" + id).value }, "Balance updated."); });
-  const saveTier = (id) => post(`/api/admin/payments/students/${id}/tier`, { tier: document.querySelector(`[data-tier="${id}"]`).value, trialOk: document.querySelector(`[data-trialok="${id}"]`).checked }, "Saved.");
-  document.querySelectorAll("[data-tier]").forEach((el) => el.onchange = () => saveTier(el.dataset.tier));
-  document.querySelectorAll("[data-trialok]").forEach((el) => el.onchange = () => saveTier(el.dataset.trialok));
   const fe = document.getElementById("fee-pct"); if (fe) fe.onchange = () => post("/api/admin/payments/fee", { usdFeePct: Number(fe.value) }, "Saved.");
-  on("[data-mode]", (b) => { const onp = b.dataset.on === "1"; if (confirm(onp ? "Switch to prepaid packages? Classes from today use their class balance." : "Switch back to monthly invoices? Their class balance stays saved.")) post(`/api/admin/payments/students/${b.dataset.mode}/mode`, { prepaid: onp }, "Saved."); });
-  on("[data-pkedit]", (b) => { const p = d.packages.find((x) => x.id === Number(b.dataset.pkedit));
-    $("#pk-id").value = p.id; $("#pk-name").value = p.name; $("#pk-sub").value = p.subject; $("#pk-cl").value = p.classes; $("#pk-inr").value = p.priceInr; $("#pk-usd").value = p.priceUsd; $("#pk-vd").value = p.validityDays; $("#pk-act").checked = p.active; $("#pk-name").focus(); });
-  $("#pk-form").onsubmit = (e) => { e.preventDefault(); post("/api/admin/payments/packages", { id: Number($("#pk-id").value) || null, name: $("#pk-name").value, subject: $("#pk-sub").value, classes: Number($("#pk-cl").value), priceInr: Number($("#pk-inr").value), priceUsd: Number($("#pk-usd").value), validityDays: Number($("#pk-vd").value), active: $("#pk-act").checked }, "Package saved."); };
-  if ($("#pk-std")) $("#pk-std").onclick = async () => {
-    try { for (const [n, c] of [["Trial pack: 5 classes", 5], ["12 classes", 12], ["24 classes", 24], ["36 classes", 36], ["48 classes", 48]]) await api("/api/admin/payments/packages", { json: { name: n, classes: c, priceInr: 0, priceUsd: 0, validityDays: 0 } }); toast("Added. Now set each package's prices with Edit."); viewPayments(); }
-    catch (e) { toast(e.message, true); } };
+  on("[data-pymanage]", (b) => openManage(Number(b.dataset.pymanage)));
 }

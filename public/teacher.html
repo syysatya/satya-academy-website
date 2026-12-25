@@ -37,7 +37,10 @@
 let tab = "home", openCourse = null, curriculumCourse = null, quizLesson = null, editLesson = null, quizReturn = "curriculum", lessonDraft = null, hwDraft = null;
 
 function resetViews() { openCourse = null; curriculumCourse = null; quizLesson = null; quizDraft = null; editLesson = null; edKeys = null; if (typeof P !== "undefined") { P.course = null; P.editor = null; } if (typeof B !== "undefined") B.reset(); }
+// Parents is a list inside People hub; its old address (#parents) and search entry still work.
+function tabAlias(name) { if (name !== "parents") return name; PEOPLE_TAB = "parents"; PEOPLE_F = ""; return "people"; }
 function setTab(name) {
+  name = tabAlias(name);
   markSeen(name); if (typeof leaveOk === "function" && !leaveOk()) return;
   // These two open their own page, so Back returns to the admin page you were on.
   if (OWN_PAGE[name]) { location.href = OWN_PAGE[name]; return; }
@@ -52,7 +55,7 @@ function viewHash() {
   return "#" + tab + (course ? "/" + course : "") + (quizLesson ? "/quiz/" + quizLesson : tab === "courses" && editLesson ? "/edit/" + editLesson : "");
 }
 function readHash() {
-  const m = location.hash.match(/^#([a-z]+)(?:\/(\d+))?(?:\/(quiz|edit)\/(\d+))?$/), name = m ? m[1] : "home";
+  const m = location.hash.match(/^#([a-z]+)(?:\/(\d+))?(?:\/(quiz|edit)\/(\d+))?$/), name = tabAlias(m ? m[1] : "home");
   resetViews();
   tab = !OWN_PAGE[name] && (name === "curriculum" || name === "practice" || ADMIN_TABS.some((t) => t.id === name)) ? name : "home";
   if (!m) return;
@@ -71,12 +74,11 @@ const ADMIN_TABS = [
   { id: "reports", icon: "📊", label: "Reports & analytics", group: "Overview", note: "Monthly summary, attendance, teacher payouts" },
   { id: "people", icon: "🗂️", label: "People hub", group: "People", note: "Everyone in one place: students, parents, teachers, leads" },
   { id: "students", icon: "👩‍🎓", label: "Students", group: "People", note: "Add students, passwords, Manage panel" },
-  { id: "parents", icon: "👪", label: "Parents", group: "People", note: "Parent logins and their children" },
-  { id: "teachers", icon: "🧑‍🏫", label: "Teachers", group: "People", note: "Teacher accounts, pay, who teaches whom" },
-  { id: "trials", icon: "📥", label: "Trial requests", group: "People", note: "Free-trial forms and demo classes" },
+  { id: "teachers", icon: "🧑‍🏫", label: "Teachers", group: "People", note: "Teacher accounts, pay, class calendars, who teaches whom" },
+  { id: "trials", icon: "📥", label: "Trial requests", group: "People", note: "Demo classes, package prices and offers, enrollment forms" },
   { id: "viewas", icon: "👁", label: "View dashboards", group: "People", note: "See a teacher's or student's dashboard, view only" },
   { id: "courses", icon: "📚", label: "Courses", group: "Academics", note: "Units, lessons, objectives, student progress" },
-  { id: "classes", icon: "📅", label: "Classes", group: "Academics", note: "Calendar sync, attendance, requests" },
+  { id: "classes", icon: "📅", label: "Classes", group: "Academics", note: "Attendance, class requests, calendar sync" },
   { id: "sessions", icon: "🔗", label: "Sessions", group: "Academics", note: "Invite links for every class: teacher, student, admin" },
   { id: "availability", icon: "🗓️", label: "Availability", group: "Academics", note: "Teachers' free times, in any time zone" },
   { id: "marking", icon: "✍️", label: "Homework", group: "Academics", note: "Submissions waiting for marks" },
@@ -85,7 +87,7 @@ const ADMIN_TABS = [
   { id: "revenue", icon: "💹", label: "Revenue", group: "Finance", note: "Money received by month, student and method; unpaid invoices" },
   { id: "packages", icon: "📦", label: "Packages", group: "Finance", note: "Price list by level — edit, add, share with parents" },
   { id: "payments", icon: "💰", label: "Payments", group: "Finance", note: "Quotes, Razorpay, receipts, class balances" },
-  { id: "billing", icon: "💳", label: "Billing", group: "Finance", note: "Rates, monthly invoices, parent logins" },
+  { id: "billing", icon: "💳", label: "Billing", group: "Finance", note: "How each student pays, monthly invoices, parent logins" },
   { id: "news", icon: "📣", label: "Announcements", group: "Communication", note: "What's new for students and parents" },
   { id: "messages", icon: "💬", label: "Messages", group: "Communication", note: "All student–teacher chats (view only)" },
   { id: "reviews", icon: "⭐", label: "Reviews", group: "Communication", note: "Parent feedback and homepage reviews" },
@@ -144,9 +146,8 @@ async function renderView() {
   edKeys = null;
   if (tab === "home") return viewAdminHome(badge);
   if (quizLesson) await viewQuizEditor(quizLesson);
-  else if (tab === "people") { if (PEOPLE_TAB === "parents") PEOPLE_TAB = "students"; await viewPeople(); }
+  else if (tab === "people") await viewPeople();
   else if (tab === "packages") await viewPackagesTab();
-  else if (tab === "parents") { PEOPLE_TAB = "parents"; PEOPLE_F = ""; await viewPeople(); }
   else if (tab === "students") await viewStudents();
   else if (tab === "courses") await (editLesson ? viewLessonEditor(editLesson) : openCourse ? viewCourse(openCourse) : viewCourses());
   else if (tab === "plans") await viewCoursePlans();

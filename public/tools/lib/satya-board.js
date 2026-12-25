@@ -1,7 +1,8 @@
 /* Satya Board: a maths whiteboard for rough work and homework.
    Pen (pressure from a pen tablet, or from writing speed with a mouse), highlighter, eraser, straight line,
    4 colours, 3 sizes, blank / lined / graph paper, pages, undo and redo, zoom and scroll.
-   Works with mouse, trackpad, pen tablet and touch screen. While a pen is in use, touches only scroll (palm rejection).
+   Works with mouse, trackpad, pen tablet and touch screen. While a pen is near the screen, touches are ignored (a resting
+   palm); just after, one finger scrolls; a few seconds later a finger writes again.
    Needs /tools/lib/vendor/perfect-freehand/perfect-freehand.min.js (MIT) loaded first, and satya-board.css.
 
      var board = SatyaBoard.create(element, {
@@ -110,7 +111,7 @@
     var LIVE = !!opts.live, readOnly = false, remoteLive = {}, lasers = {}, lastView = "", textBox = null, cursors = {}, gapDrag = null;
     var undo = [], redo = [];
     var view = { s: 1, tx: 0, ty: 0, zoom: 1 }, fitted = false;
-    var hover = null, penSeen = false, spaceDown = false, live = null, erasing = null, pan = null, touches = {};
+    var hover = null, penAt = 0, spaceDown = false, live = null, erasing = null, pan = null, touches = {};
     var dpr = 1, cw = 0, ch = 0, baseDirty = true, frame = 0;
 
     // ---------- layout ----------
@@ -664,7 +665,7 @@
       if (canSnap && geo.ruler && (snap = rulerSnap(b.x, b.y))) snapFn = rulerSnap;
       else if (canSnap && geo.protractor && (snap = armSnap(b.x, b.y))) snapFn = armSnap; // along the protractor's set angle
       if (snap) { st.k = "line"; st.s = strokeSize("line", sizeIx); st.pts = [[r1(snap.x), r1(snap.y - pageTop(p)), 0.5], [r1(snap.x), r1(snap.y - pageTop(p)), 0.5]]; }
-      live = { p: p, st: st, id: e.pointerId };
+      live = { p: p, st: st, id: e.pointerId, touch: e.pointerType === "touch" };
       if (snap) live.ruler = snapFn;
       request(); return true;
     }
@@ -761,11 +762,22 @@
       if (readOnly || !LIVE) return; var at = pos(e), b = toBoard(at.x, at.y), p = pageAt(b.y); if (p < 0) return;
       var ht = hitItem(p, b.x, b.y - pageTop(p)); if (ht && ht.k === "text") { e.preventDefault(); sel = null; openText(p, 0, 0, ht); }
     });
+    // A pen is on or just above the screen: any touch now is the palm.
+    var PEN_MS = 4000;
+    function penNear() { return Date.now() - penAt < 500 || !!(live && live.st && live.st.pr); }
+    // An event from a touch that was ignored (or dropped when the pen came) must not move or end the pen's stroke.
+    function stray(e) { return e.pointerType === "touch" && !touches[e.pointerId]; }
     cv.addEventListener("pointerdown", function (e) {
       root.focus({ preventScroll: true });
       var at = pos(e);
-      if (e.pointerType === "pen") penSeen = true;
+      if (e.pointerType === "pen") { // the pen always wins: drop whatever a resting palm had started
+        penAt = Date.now(); touches = {};
+        if (pan) { pan = null; stage.classList.remove("sb-panning"); }
+        if ((live && live.touch) || erasing) cancelStroke();
+        if (readOnly && opts.onBlocked) opts.onBlocked();
+      }
       if (e.pointerType === "touch") {
+        if (penNear()) { e.preventDefault(); return; }
         touches[e.pointerId] = at;
         var ids = Object.keys(touches);
         if (ids.length === 2) { // second finger: this is a scroll or pinch, not writing
@@ -774,11 +786,13 @@
           pan = { pinch: true, d: Math.hypot(t0.x - t1.x, t0.y - t1.y), mx: (t0.x + t1.x) / 2, my: (t0.y + t1.y) / 2 };
           return;
         }
-        if (penSeen || tool === "hand") { pan = { x: at.x, y: at.y }; cv.setPointerCapture(e.pointerId); return; }
+        if (Date.now() - penAt < PEN_MS || tool === "hand") { pan = { x: at.x, y: at.y }; cv.setPointerCapture(e.pointerId); return; }
       }
+      if (readOnly && e.button === 0 && e.pointerType === "mouse" && opts.onBlocked) opts.onBlocked();
       var wantsPan = tool === "hand" || spaceDown || e.button === 1 || e.button === 2;
       if (wantsPan) { e.preventDefault(); pan = { x: at.x, y: at.y }; cv.setPointerCapture(e.pointerId); stage.classList.add("sb-panning"); return; }
       if (e.button !== 0 && e.pointerType === "mouse") return;
+      if (e.pointerType !== "pen" && (live || erasing)) return; // someone is already writing with another pointer
       if (geoDown(e, at)) { cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
       if (selDown(at)) { cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
       if (startStroke(e, at)) {
@@ -787,6 +801,8 @@
       }
     });
     cv.addEventListener("pointermove", function (e) {
+      if (stray(e)) return;
+      if (e.pointerType === "pen") penAt = Date.now();
       var at = pos(e);
       if (opts.onCursor && e.pointerType !== "touch") { var cb = toBoard(at.x, at.y), cp = pageAt(cb.y); if (cp >= 0) opts.onCursor({ pg: cp, x: r1(cb.x), y: r1(cb.y - pageTop(cp)) }); }
       if (gapDrag) { gapDrag.dy = Math.max(0, (at.y - gapDrag.sy) / view.s); request(); return; }
@@ -810,6 +826,8 @@
     });
     cv.addEventListener("pointerleave", function () { if (hover) { hover = null; request(); } if (opts.onCursor) opts.onCursor(null); });
     function up(e) {
+      if (stray(e)) return;
+      if (e.pointerType === "pen") penAt = Date.now();
       if (gapDrag) { var g = gapDrag; gapDrag = null; if (e.pointerType === "touch") delete touches[e.pointerId]; request(); // a click without dragging makes a medium gap (on a PDF page: a blank page after it)
         if (opts.onOp && !readOnly) opts.onOp({ t: "space", pg: g.p, y: r1(g.y), dy: Math.round(g.dy >= 10 ? Math.min(g.dy, H) : 250) }); return; }
       if (e.pointerType === "touch") { delete touches[e.pointerId]; if (pan && pan.pinch) { if (!Object.keys(touches).length) pan = null; return; } }
@@ -820,7 +838,7 @@
       endStroke();
     }
     cv.addEventListener("pointerup", up);
-    cv.addEventListener("pointercancel", function (e) { delete touches[e.pointerId]; pan = null; clearTimeout(pickTimer); if (drag) { sel.items.forEach(function (st) { st._hidden = false; }); drag = null; baseDirty = true; } lasso = null; cancelStroke(); });
+    cv.addEventListener("pointercancel", function (e) { if (stray(e)) return; delete touches[e.pointerId]; pan = null; clearTimeout(pickTimer); if (drag) { sel.items.forEach(function (st) { st._hidden = false; }); drag = null; baseDirty = true; } lasso = null; cancelStroke(); });
     cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     cv.addEventListener("wheel", function (e) {
       e.preventDefault();

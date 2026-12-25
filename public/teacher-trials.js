@@ -45,8 +45,11 @@ async function viewTrials() {
   const filters = [["open", "Open"], ...Object.entries(TRIAL_LABEL), ["all", "All"]];
   $("#view").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Trial requests &amp; demos</h1><button class="btn" type="button" id="tnew">＋ New demo</button></div>
     <p class="hint">Requests from the free-trial form. Assign a teacher and time, the teacher sends feedback after the demo, then Convert the student. Demos are free for parents; the teacher is paid one full class only if the student converts.</p>
-    <div class="actions">${filters.map(([k, n]) => `<button class="btn small ${k === trialFilter ? "" : "secondary"}" type="button" data-tf="${k}">${n}</button>`).join("")}</div>
-    ${shown.length ? shown.map(card).join("") : '<div class="card"><p class="muted" style="margin:0">No requests here.</p></div>'}`;
+    <div class="card" id="tr-pk"><p class="muted" style="margin:0">Loading prices…</p></div>
+    <h2>Requests</h2><div class="actions">${filters.map(([k, n]) => `<button class="btn small ${k === trialFilter ? "" : "secondary"}" type="button" data-tf="${k}">${n}</button>`).join("")}</div>
+    ${shown.length ? shown.map(card).join("") : '<div class="card"><p class="muted" style="margin:0">No requests here.</p></div>'}
+    <h2 style="margin-top:1.6rem">Enrollment forms</h2><div class="card tablewrap" id="tr-enroll"><p class="muted" style="margin:0">Loading…</p></div>`;
+  drawTrialPackages($("#tr-pk")); drawEnroll();
   $("#tnew").addEventListener("click", () => guarded($("#tnew"), async () => { const r = await api("/api/admin/trials/new", { json: {} }); trialFilter = "open"; window.open(r.formUrl, "_blank", "noopener"); await viewTrials(); toast("New demo added. Fill in the details form, or copy its link for the parent."); }));
   document.querySelectorAll("[data-tcopy]").forEach((b) => b.addEventListener("click", async () => { const t = find(b.dataset.tcopy); try { await navigator.clipboard.writeText(t.formUrl); toast("Link copied. Send it to the parent."); } catch (e) { prompt("Copy this link:", t.formUrl); } }));
   document.querySelectorAll("[data-tf]").forEach((b) => b.addEventListener("click", () => { trialFilter = b.dataset.tf; viewTrials(); }));
@@ -74,4 +77,42 @@ async function viewTrials() {
   document.querySelectorAll("[data-tdel]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     if (!confirm("Delete this trial request? This can't be undone.")) return;
     await api("/api/admin/trials/" + b.dataset.tdel, { json: { delete: true } }); await render(); })));
+}
+
+// Enrollment forms: the parent fills in student + parent details and accepts the enrollment terms.
+// Then you create the logins (Students) and send the payment link (Payments → New quote) by hand, and mark it Done.
+const EN_CHIP = { waiting: '<span class="chip warn">Waiting for parent</span>', filled: '<span class="chip ok">Filled in</span>', done: '<span class="chip">Done</span>' };
+async function drawEnroll() {
+  const box = $("#tr-enroll"); if (!box) return;
+  let F; try { F = (await api("/api/admin/enrollments")).forms; }
+  catch (e) { box.innerHTML = `<p class="muted" style="margin:0">Not set up yet: run <code>cloudflare/migrations/0059_enrollment_forms.sql</code> once in the D1 console. (${esc(e.message)})</p>`; return; }
+  const info = (a) => { if (!a) return ""; const s = a.student, p = a.parent;
+    return [`Student: ${s.name}, ${s.grade}${s.school ? ", " + s.school : ""}${s.curriculum ? ", " + s.curriculum : ""}${s.country ? ", " + s.country : ""}`, s.email ? `Student email: ${s.email}` : "",
+      s.currentScore || s.targetScore || s.testDate ? `Score now ${s.currentScore || "-"}, target ${s.targetScore || "-"}${s.testDate ? ", test " + s.testDate : ""}` : "", s.goal ? `Goal: ${s.goal}` : "",
+      `Parent: ${p.name} (${p.relation}), ${p.email}, ${p.phone}`, `Times (${a.timeZone}): ${a.preferredTimes}`, a.notes ? `Notes: ${a.notes}` : "", a.heard ? `Heard via: ${a.heard}` : "",
+      `Accepted the enrollment terms (version ${a.termsVersion}) and recording consent`].filter(Boolean).join("\n"); };
+  box.innerHTML = `<p class="hint" style="margin-top:0">Send the parent a form link. They fill in the student's and their own details and accept the <a href="/enrollment-terms" target="_blank" rel="noopener">enrollment terms</a>. Then create the logins, send the payment link (Payment quote) and mark it Done.</p>
+    <div class="fieldline"><div><label for="en-course">Course</label><input id="en-course" value="SAT Math" maxlength="80"></div>
+      <div><label for="en-ln">Parent or student name (optional)</label><input id="en-ln" maxlength="120"></div>
+      <button class="btn fit" type="button" id="en-make">Create form link</button></div>
+    ${F.length ? `<table style="margin-top:1rem"><thead><tr><th>Form</th><th>Status</th><th></th></tr></thead><tbody>${F.map((x) => {
+      const msg = `Hello! Please fill in the Satya Academy enrollment form for ${x.course}: ${x.link}`, a = x.answers;
+      return `<tr><td>${esc(a ? a.student.name : x.leadName || "—")} · ${esc(x.course)}<div class="hint">${esc(pyDay(x.filledAt || x.createdAt))}</div>
+        ${a ? `<details class="hint"><summary>Details</summary><div style="white-space:pre-line">${esc(info(a))}</div></details>` : ""}</td><td>${EN_CHIP[x.status] || esc(x.status)}</td>
+        <td><div class="actions" style="margin:0"><a class="btn small secondary" href="${esc(pyWa(msg))}" target="_blank" rel="noopener">WhatsApp</a><button class="btn small secondary" type="button" data-encopy="${esc(x.link)}">Copy link</button>
+        ${x.status === "filled" ? `<button class="btn small" type="button" data-endone="${x.id}">Mark done</button><button class="btn small secondary" type="button" data-enquote="${x.id}">Payment quote</button>` : ""}
+        <button class="btn small danger" type="button" data-endel="${x.id}">Delete</button></div></td></tr>`; }).join("")}</tbody></table>` : ""}`;
+  const post = async (path, body, ok) => { try { await api(path, { json: body }); if (ok) toast(ok); drawEnroll(); } catch (e) { toast(e.message, true); } };
+  $("#en-make").addEventListener("click", async () => {
+    try { const r = await api("/api/admin/enrollments", { json: { course: $("#en-course").value, leadName: $("#en-ln").value } });
+      try { await navigator.clipboard.writeText(r.link); toast("Form link copied: paste it on WhatsApp."); } catch (e) { toast("Form link created."); }
+      drawEnroll(); } catch (e) { toast(e.message, true); } });
+  box.querySelectorAll("[data-encopy]").forEach((b) => b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(b.dataset.encopy); toast("Link copied."); } catch (e) { prompt("Copy this link:", b.dataset.encopy); } }));
+  box.querySelectorAll("[data-endone]").forEach((b) => b.addEventListener("click", () => post(`/api/admin/enrollments/${b.dataset.endone}`, { status: "done" }, "Marked done.")));
+  box.querySelectorAll("[data-endel]").forEach((b) => b.addEventListener("click", () => { if (confirm("Delete this enrollment form?")) post(`/api/admin/enrollments/${b.dataset.endel}`, { delete: true }, "Deleted."); }));
+  // Payment quote: opens Payments and fills the New quote form with the parent's name, email and phone.
+  box.querySelectorAll("[data-enquote]").forEach((b) => b.addEventListener("click", () => {
+    const p = F.find((x) => String(x.id) === b.dataset.enquote).answers.parent;
+    window.PAY_PREFILL = { leadName: p.name, leadEmail: p.email, leadPhone: p.phone }; setTab("payments"); toast("Parent details added to New quote. Add the package and send.");
+  }));
 }
