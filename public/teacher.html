@@ -30,7 +30,7 @@
 <script src="/teacher-manage.js"></script>
 <script src="/teacher-trials.js"></script>
 <script src="/teacher-viewas.js"></script>
-<script src="/teacher-teachers.js"></script><script src="/admin-search.js"></script><script src="/teacher-reports.js"></script><script src="/teacher-revenue.js"></script>
+<script src="/teacher-teachers.js"></script><script src="/admin-search.js"></script><script src="/teacher-reports.js"></script><script src="/teacher-revenue.js"></script><script src="/teacher-payroll.js"></script>
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
 <script>
@@ -87,6 +87,7 @@ const ADMIN_TABS = [
   { id: "revenue", icon: "💹", label: "Revenue", group: "Finance", note: "Money received by month, student and method; unpaid invoices" },
   { id: "packages", icon: "📦", label: "Packages", group: "Finance", note: "Price list by level — edit, add, share with parents" },
   { id: "payments", icon: "💰", label: "Payments", group: "Finance", note: "Quotes, Razorpay, receipts, class balances" },
+  { id: "payroll", icon: "🧾", label: "Payroll", group: "Finance", note: "Teachers' monthly pay: check, approve, mark paid, payslips" },
   { id: "billing", icon: "💳", label: "Billing", group: "Finance", note: "How each student pays, monthly invoices, parent logins" },
   { id: "news", icon: "📣", label: "Announcements", group: "Communication", note: "What's new for students and parents" },
   { id: "messages", icon: "💬", label: "Messages", group: "Communication", note: "All student–teacher chats (view only)" },
@@ -166,6 +167,7 @@ async function renderView() {
   else if (tab === "teachers") await viewTeachers();
   else if (tab === "reports") await viewReports();
   else if (tab === "revenue") await viewRevenue();
+  else if (tab === "payroll") await viewPayroll();
   else if (tab === "news") await viewAnnouncements();
   else if (tab === "health") await viewHealth();
   else if (tab === "live") await viewLive();

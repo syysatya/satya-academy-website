@@ -219,7 +219,8 @@ const NAV_HELP = {
   "Glimpse": "Class logs. After each class, tick what kind of class it was, the topics, a short summary and homework.",
   "Class requests": "Reschedule, cancel and make-up requests from students and parents. Approve or decline them.",
   "Student LPs": "Saved plans for a course (units in order, weeks each). Use one to set a student's goal.",
-  "Earnings": "Your completed classes this month and what they pay.",
+  "Earnings": "Your completed classes this month, what they pay, and your payslips.",
+  "Payroll": "Each teacher's pay for a month. Check it, approve it, then record the payment.",
   "Assign": "Give homework, a quiz, a unit test or a mid-term to a student.",
   "Subject Explorer": "Fly through every subject as a planet: tap one to see its units and open their math tools.",
   "Quiz builder": "Pick topics, difficulty and number of questions to make a quiz; save it to finish later.",
@@ -244,7 +245,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.q
 // ---------- "New" dots ----------
 // A small dot beside a new feature. It goes away when the user opens the feature (markSeen), or 30 days after the
 // date below. To mark a new feature: add "<key>": "YYYY-MM-DD" here, then put newDot("<key>") next to its name.
-const NEW_FEATURES = { "class-pay": "2026-12-25", revenue: "2026-12-24", sheetmaker: "2026-12-19", "package-offer": "2026-12-18", "packages-tab": "2026-12-18", "packages-page": "2026-12-18", people: "2026-12-18", "student-manage": "2026-12-18", sessions: "2026-12-16", bugs: "2026-12-16", payments: "2026-12-15", "parent-packages": "2026-12-15", "admin-availability": "2026-12-15", "tidy-db": "2026-12-15" };
+const NEW_FEATURES = { payroll: "2026-12-25", "class-pay": "2026-12-25", revenue: "2026-12-24", sheetmaker: "2026-12-19", "package-offer": "2026-12-18", "packages-tab": "2026-12-18", "packages-page": "2026-12-18", people: "2026-12-18", "student-manage": "2026-12-18", sessions: "2026-12-16", bugs: "2026-12-16", payments: "2026-12-15", "parent-packages": "2026-12-15", "admin-availability": "2026-12-15", "tidy-db": "2026-12-15" };
 function seenNew(key) { try { return localStorage.getItem("seen_" + key) === "1"; } catch { return false; } }
 function markSeen(key) { try { localStorage.setItem("seen_" + key, "1"); } catch { /* storage off: dot stays until it expires */ } document.querySelectorAll(`.new-dot[data-new="${key}"]`).forEach((d) => d.remove()); }
 function newDot(key) {

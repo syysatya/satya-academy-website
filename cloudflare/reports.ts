@@ -6,6 +6,8 @@
 import type { Env } from "./worker";
 import { currentUser, fail, json } from "./platform";
 import { syncKeyOk } from "./classes";
+import { paidClasses, payDecisions, payLines, payTeachers, sum } from "./pay";
+import { COUNTED } from "./calendar-off";
 
 type Row = Record<string, unknown>;
 const IST = 330 * 60000;
@@ -38,13 +40,13 @@ async function monthReport(env: Env, monthIn: string) {
   const [y, m] = month.split("-").map(Number);
   const from = new Date(Date.UTC(y, m - 1, 1) - IST).toISOString(), to = new Date(Date.UTC(y, m, 1) - IST).toISOString(), nowIso = new Date().toISOString();
   // One row per class: who teaches it, how many students, how many marked absent.
-  const classes = (await db.prepare(`SELECT s.id, s.gcal_status AS gcal, s.end_at <= ?3 AS ended, s.calendar_id AS cal, cs.pay_rate AS payRate,
-      COALESCE(cs.teacher_id, (SELECT id FROM teachers WHERE user_id IS NOT NULL ORDER BY id LIMIT 1)) AS teacher,
+  const classes = (await db.prepare(`SELECT s.id, s.gcal_status AS gcal, s.end_at <= ?3 AS ended, s.calendar_id AS cal,
       (SELECT COUNT(*) FROM calendar_students st WHERE st.calendar_id = s.calendar_id) AS students,
-      (SELECT COUNT(*) FROM class_attendance a WHERE a.session_id = s.id AND a.mark = 'no_show') AS absent
-    FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND cs.ignored = 0
+      (SELECT COUNT(*) FROM class_attendance a WHERE a.session_id = s.id AND a.mark = 'no_show') AS absent,
+      (SELECT COUNT(*) FROM class_attendance a WHERE a.session_id = s.id AND a.mark = 'cancelled') AS off
+    FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND (cs.ignored = 0 OR (s.end_at <= ?3 AND ${COUNTED}))
     WHERE ${REAL_CLASS} AND s.hidden = 0 AND s.gcal_status IN ('confirmed','cancelled') AND s.start_at >= ?1 AND s.start_at < ?2`).bind(from, to, nowIso).all<Row>()).results;
-  const kind = (c: Row) => c.gcal === "cancelled" ? "cancelled" : !c.ended ? "upcoming" : Number(c.students) > 0 && Number(c.absent) >= Number(c.students) ? "no_show" : "completed";
+  const kind = (c: Row) => c.gcal === "cancelled" ? "cancelled" : !c.ended ? "upcoming" : Number(c.students) > 0 && Number(c.absent) + Number(c.off) >= Number(c.students) ? (Number(c.absent) ? "no_show" : "cancelled") : "completed";
   const count = (k: string) => classes.filter((c) => kind(c) === k).length;
   // Attendance per student.
   const marks = (await db.prepare(`SELECT st.user_id AS uid, u.display_name AS name, s.id AS sid, s.gcal_status AS gcal, s.end_at <= ?3 AS ended,
@@ -59,10 +61,11 @@ async function monthReport(env: Env, monthIn: string) {
   }
   const attendance: Row[] = [...byStudent.values()].map((s): Row => ({ ...s, pct: Number(s.attended) + Number(s.missed) ? Math.round(Number(s.attended) / (Number(s.attended) + Number(s.missed)) * 100) : null }))
     .sort((a, b) => String(a.name).localeCompare(String(b.name)));
-  // Teacher payouts: completed classes × the class's own pay, or else the teacher's usual pay. pay is null when the rates differ.
-  const teachers = (await db.prepare("SELECT id, display_name AS name, pay_per_class AS pay, pay_currency AS currency FROM teachers WHERE COALESCE(username, '') NOT LIKE 'test\\_%' ESCAPE '\\'").all<Row>()).results;
-  const payouts = teachers.map((t) => { const rates = classes.filter((c) => Number(c.teacher) === Number(t.id) && kind(c) === "completed").map((c) => Number(c.payRate ?? t.pay));
-    return { name: t.name, classes: rates.length, pay: new Set(rates).size > 1 ? null : rates[0] ?? Number(t.pay), currency: t.currency, amount: Math.round(rates.reduce((a, r) => a + r, 0) * 100) / 100 }; }).filter((t) => t.classes > 0);
+  // Teacher payouts: the same calculation as My earnings and Payroll (cloudflare/pay.ts). pay is null when the rates differ.
+  const teachers = (await payTeachers(db)).filter((t) => !t.test), pays = await payLines(db, teachers, month, await payDecisions(db, month));
+  const payouts = teachers.map((t) => { const lines = pays.get(t.id) || [], paid = paidClasses(lines), rates = new Set(paid.map((l) => l.rate)), fees = lines.filter((l) => l.kind === "no_show");
+    return { name: t.name, classes: paid.length, pay: rates.size > 1 ? null : [...rates][0] ?? t.pay, currency: t.currency, noShows: fees.length, noShowPay: sum(fees.map((l) => l.amount)), amount: sum(lines.map((l) => l.amount)) }; })
+    .filter((t) => t.classes > 0 || t.noShows > 0);
   const inv = (await db.prepare("SELECT status, currency, COUNT(*) AS n, SUM(total) AS total FROM invoices WHERE month = ? AND NOT (status = 'draft' AND user_id IN (SELECT id FROM users WHERE active = 0)) GROUP BY status, currency").bind(month).all<Row>()).results;
   const newStudents = (await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'student' AND username NOT LIKE 'test\\_%' ESCAPE '\\' AND created_at >= ? AND created_at < ?").bind(from.replace("T", " ").slice(0, 19), to.replace("T", " ").slice(0, 19)).first<{ n: number }>())?.n || 0;
   return json({ month, summary: { completed: count("completed"), noShows: count("no_show"), cancelled: count("cancelled"), upcoming: count("upcoming"),

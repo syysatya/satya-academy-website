@@ -1,4 +1,5 @@
 import { handleReports } from "./reports";
+import { handlePayroll } from "./payroll";
 import { handleRevenue } from "./revenue";
 import { classAiQueue, handleClassAi } from "./class-ai";
 import { handleInkMath } from "./ink-math";
@@ -174,6 +175,9 @@ export default {
     if(enroll)return enroll;
     const trials=await handleTrials(request,env);
     if(trials)return trials;
+    // Teacher payroll and payslips. Before handleTeachers (both use /api/teach/).
+    const payroll=await handlePayroll(request,env);
+    if(payroll)return payroll;
     const teachers=await handleTeachers(request,env);
     if(teachers)return teachers;
     // Curriculum planning and progress share the existing student/course records.

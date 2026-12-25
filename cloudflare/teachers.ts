@@ -10,8 +10,7 @@ import { currentUser, derive, fail, fromB64, hashPassword, int, json, readJson, 
 import { studentProfile } from "./student-profile";
 import { prepFor } from "./class-prep";
 import { viewAsCookie, viewAsFor, onTeachPage } from "./viewas";
-import { convertedDemos, isDemoTitle } from "./trials";
-import { COUNTED } from "./calendar-off";
+import { monthRange, paidClasses, payLines, payTeachers, sum } from "./pay";
 type Row = Record<string, unknown>;
 const SESSION_DAYS = 7;
 const COOKIE = "sa_teacher";
@@ -323,27 +322,15 @@ export async function usernameTaken(db: D1Database, u: string, kind: "user" | "t
   return (r?.n || 0) > 0;
 }
 
-// My earnings: completed classes in an India-time month × the class's own pay, or else the teacher's usual pay per class.
-// A class counts unless every student in it was marked absent (no-show) or it was cancelled.
+// My earnings for one India-time month (cloudflare/pay.ts). The admin's Pay / Don't pay choices on no-shows count here too.
 async function teacherEarnings(env: Env, t: Teacher, monthIn: string) {
-  const IST = 330 * 60000, now = new Date(Date.now() + IST);
-  const month = /^\d{4}-\d{2}$/.test(monthIn) ? monthIn : now.toISOString().slice(0, 7);
-  const [y, m] = month.split("-").map(Number);
-  const from = new Date(Date.UTC(y, m - 1, 1) - IST).toISOString(), to = new Date(Date.UTC(y, m, 1) - IST).toISOString(), nowIso = new Date().toISOString();
-  const rate = await env.DB.prepare("SELECT pay_per_class AS pay, pay_currency AS currency FROM teachers WHERE id = ?").bind(t.id).first<{ pay: number; currency: string }>();
-  const rows = (await env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, cs.name AS calendar, cs.pay_rate AS payRate,
-      (SELECT COUNT(*) FROM calendar_students st WHERE st.calendar_id = s.calendar_id) AS students,
-      (SELECT COUNT(*) FROM class_attendance a WHERE a.session_id = s.id AND a.mark = 'no_show') AS absent,
-      (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS names
-    FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND ${COUNTED}
-    WHERE ${TEACHES} AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.start_at >= ?2 AND s.start_at < ?3 AND s.end_at <= ?4
-    ORDER BY s.start_at`).bind(t.id, from, to, nowIso).all<Row>()).results;
-  // Demo classes in a calendar are not paid here; a demo is paid once, below, when the student converts.
-  const classes: Row[] = rows.filter((r) => !isDemoTitle(r.title)).map((r) => ({ id: r.id, title: r.title, startAt: r.startAt, calendar: r.calendar, students: r.names || "", pay: Number(r.payRate ?? rate?.pay ?? 0),
-    paid: !(Number(r.students) > 0 && Number(r.absent) >= Number(r.students)) }));
-  for (const d of await convertedDemos(env.DB, t.id, from, to)) classes.push({ id: "demo-" + d.id, title: `Demo – ${d.subject} (converted)`, startAt: d.startAt, calendar: "", students: d.student, pay: Number(rate?.pay || 0), paid: true, demo: true });
-  classes.sort((a, b) => String(a.startAt).localeCompare(String(b.startAt)));
-  const done = classes.filter((c) => c.paid).length;
-  return json({ month, pay: rate?.pay || 0, currency: rate?.currency || "INR", completed: done, noShows: classes.length - done,
-    total: Math.round(classes.reduce((s, c) => s + (c.paid ? Number(c.pay) : 0), 0) * 100) / 100, classes });
+  const { month } = monthRange(monthIn), me = (await payTeachers(env.DB)).filter((x) => x.id === t.id);
+  const row = await env.DB.prepare("SELECT id, status, total, decisions, paid_on AS paidOn FROM teacher_payrolls WHERE teacher_id = ? AND month = ?").bind(t.id, month).first<Row>();
+  let said: Record<string, boolean> = {}; try { said = JSON.parse(String(row?.decisions || "{}")); } catch { /* none */ }
+  const lines = (await payLines(env.DB, me, month, new Map([[t.id, said]]))).get(t.id) || [];
+  const classes = lines.map((l) => ({ id: l.kind === "demo" ? l.key : Number(l.key), title: l.title, startAt: l.startAt, calendar: l.calendar, students: l.students, kind: l.kind, pay: l.kind === "class" || l.kind === "demo" ? l.rate : l.amount,
+    paid: l.kind === "class" || l.kind === "demo", waiting: !!l.check, demo: l.kind === "demo" || undefined }));
+  return json({ month, pay: me[0]?.pay || 0, currency: me[0]?.currency || "INR", completed: paidClasses(lines).length, noShows: lines.filter((l) => l.kind === "no_show").length,
+    noShowPay: sum(lines.filter((l) => l.kind === "no_show").map((l) => l.amount)), total: sum(lines.map((l) => l.amount)), classes,
+    payslip: row && row.status !== "draft" ? { id: row.id, status: row.status, total: row.total, paidOn: row.paidOn } : null });
 }

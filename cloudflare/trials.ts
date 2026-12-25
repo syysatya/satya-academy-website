@@ -158,10 +158,11 @@ async function teachRoutes(request: Request, env: Env, p: string, method: string
   return fail("Not found.", 404);
 }
 
-// Converted demos a teacher taught in a month (UTC range): each one is paid as one full class.
+// Demos whose student joined in a month (UTC range): each one is paid as one full class. teacherId 0 = every teacher.
+// The month is when the student joined, not the demo's date, so a late decision never falls in a month already paid.
 export async function convertedDemos(db: D1Database, teacherId: number, fromIso: string, toIso: string) {
-  const { results } = await db.prepare(`SELECT id, student_name AS student, subject, demo_at AS startAt FROM trial_requests
-    WHERE teacher_id = ? AND converted_at IS NOT NULL AND demo_at >= ? AND demo_at < ? ORDER BY demo_at`).bind(teacherId, fromIso, toIso).all<Row>();
+  const { results } = await db.prepare(`SELECT id, teacher_id AS teacher, student_name AS student, subject, demo_at AS startAt FROM trial_requests
+    WHERE teacher_id IS NOT NULL AND (?1 = 0 OR teacher_id = ?1) AND demo_at IS NOT NULL AND datetime(converted_at) >= datetime(?2) AND datetime(converted_at) < datetime(?3) ORDER BY demo_at`).bind(teacherId, fromIso, toIso).all<Row>();
   return results;
 }
 

@@ -12,7 +12,7 @@ async function viewReports(month) {
   const invLine = ["INR", "USD"].map((cur) => { const t = (st) => inv(st, cur).reduce((a, r) => a + Number(r.total), 0); return s.invoices.some((r) => r.currency === cur) ? `<div><b>${money(t("paid") , cur)}</b><span>Paid (${cur}) · due ${money(t("sent"), cur)}${t("draft") ? " · draft " + money(t("draft"), cur) : ""}</span></div>` : ""; }).join("");
   const tables = {
     attendance: { head: ["Student", "Attended", "Missed (no-show)", "Cancelled", "Still to come", "Attendance %"], rows: d.attendance.map((r) => [r.name, r.attended, r.missed, r.cancelled, r.upcoming, r.pct == null ? "" : r.pct + "%"]) },
-    payouts: { head: ["Teacher", "Completed classes", "Pay per class", "Amount"], rows: d.payouts.map((r) => [r.name, r.classes, r.pay == null ? "Varies" : money(r.pay, r.currency), money(r.amount, r.currency)]) },
+    payouts: { head: ["Teacher", "Completed classes", "Pay per class", "No-show fees", "Amount"], rows: d.payouts.map((r) => [r.name, r.classes, r.pay == null ? "Varies" : money(r.pay, r.currency), r.noShows ? `${money(r.noShowPay, r.currency)} (${r.noShows} no-show${r.noShows > 1 ? "s" : ""})` : "", money(r.amount, r.currency)]) },
   };
   const table = (k) => { const t = tables[k]; return t.rows.length ? `<div class="tablewrap"><table><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : '<p class="muted">Nothing in this month.</p>'; };
   view.innerHTML = `<div class="card noprint-bar"><div class="cardhead"><h2>Reports</h2>

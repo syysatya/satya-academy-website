@@ -14,7 +14,7 @@ import { currentTeacher } from "./teachers";
 import { DEMO_BOARD, demoFor, demoGuest } from "./trials";
 import { liveAv } from "./live-av";
 import { roomHostId } from "./rooms";
-import { recordJoin } from "./attendance";
+import { recordJoin, recordLeave } from "./attendance";
 import { finishClass, transcribePiece } from "./class-ai";
 import { classLinkKey } from "./session-links";
 import { annMessage, joinSnaps, type Snap, canChat, canDraw, permsOf, type Ann, avMessage, netMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
@@ -534,7 +534,11 @@ export class ClassBoard extends DurableObject<Env> {
 
   async webSocketClose(ws: WebSocket) {
     this.sent.delete(ws);
-    const a = ws.deserializeAttachment() as { av?: Row } | null;
+    const a = ws.deserializeAttachment() as (BoardTag & { av?: Row }) | null;
+    if (a?.teacher && a.writable) { // when the teacher left: the no-show fee needs a 15-minute wait (cloudflare/pay.ts)
+      const session = this.session || (await this.ctx.storage.get<number>("session")) || 0;
+      if (session) this.ctx.waitUntil(recordLeave(this.env.DB, session, a.id).catch((e) => console.error("Leave record failed", e)));
+    }
     if (a?.av) this.deliver([{ to: "all", msg: { t: "avgone", key: a.av.key } }], ws);
     this.deliver([{ to: "all", msg: { t: "people", people: this.people(ws) } }]);
   }
