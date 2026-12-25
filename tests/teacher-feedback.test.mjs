@@ -82,3 +82,14 @@ test("the admin's notes reach only that teacher", async () => {
   await call("admin", "/api/admin/teacher-feedback/note", { teacherId: 5, kind: "idea", text: "Try a 2-minute recap" });
   assert.equal((await call("teacher", "/api/teach/growth")).body.notes[0].text, "Try a 2-minute recap"); assert.equal((await call("other", "/api/teach/growth")).body.notes.length, 0);
 });
+
+test("the public list: only filled-in, active, visible teachers; the admin can fill in, hide and show one", async () => {
+  const { DB, call } = setup(), pub = async () => (await call(null, "/api/teachers", undefined, handleTeacherProfile)).body.teachers, ad = (p, b, who = "admin") => call(who, "/api/admin/teacher-profiles/" + p, b, handleTeacherProfile);
+  assert.equal((await pub()).length, 0);
+  assert.equal((await ad("5/edit", { subjects: "SAT English, Grammar", experienceYears: "4", bio: "Hi" }, "teacher")).status, 403);
+  assert.equal((await ad("5/edit", { subjects: "SAT English, Grammar", experienceYears: "4", bio: "Hi" })).status, 200);
+  const [x] = await pub(); assert.deepEqual([x.name, x.subjects, x.experienceYears, x.classes], ["Priya K", ["SAT English", "Grammar"], 4, 0], "12 classes: below the first public milestone");
+  assert.deepEqual(["rating", "stars", "praise", "hidden", "pending", "username"].filter((k) => k in x), []);
+  await ad("5/website", { show: false }); assert.equal((await pub()).length, 0); await ad("5/website", { show: true }); assert.equal((await pub()).length, 1);
+  DB.raw.exec("UPDATE teachers SET active = 0 WHERE id = 5"); assert.equal((await pub()).length, 0); assert.equal((await ad("99/website", { show: true })).status, 404);
+});
