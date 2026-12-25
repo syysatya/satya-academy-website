@@ -1,0 +1,97 @@
+= Factoring and Applications
+# Review of Factoring
+> Review the factoring skills from earlier grades: common factors, simple trinomials and differences of squares.
+>> Always look for a **greatest common factor** first. Then: two terms, try a difference of squares; three terms, find two numbers that multiply to $c$ and add to $b$. Check by expanding.
+L0 Factor $x^2 + 7x + 12$. ;; $(x + 3)(x + 4)$ ;; $(x + 2)(x + 6)$ ;; $(x + 1)(x + 12)$ ;; $(x - 3)(x - 4)$ ;; $3 \times 4 = 12$ and $3 + 4 = 7$. @@ eq((x+3)*(x+4),x**2+7*x+12)
+L0 Factor $x^2 - 2x - 15$. ;; $(x - 5)(x + 3)$ ;; $(x + 5)(x - 3)$ ;; $(x - 5)(x - 3)$ ;; $(x - 15)(x + 1)$ ;; $-5 \times 3 = -15$ and $-5 + 3 = -2$. @@ eq((x-5)*(x+3),x**2-2*x-15)
+L0 Factor $x^2 - 49$. ;; $(x - 7)(x + 7)$ ;; $(x - 7)^2$ ;; $(x + 7)^2$ ;; $(x - 49)(x + 1)$ ;; A difference of squares: $x^2 - 7^2$. @@ eq((x-7)*(x+7),x**2-49)
+L0 What is the greatest common factor of $12x^3$ and $18x^2$? ;; $6x^2$ ;; $6x^3$ ;; $36x^3$ ;; $3x^2$ ;; The largest number dividing both is $6$, and the lower power of $x$ is $x^2$.
+M0 Factor completely: $3x^2 - 27$. ;; $3(x - 3)(x + 3)$ ;; $3(x^2 - 9)$ ;; $(3x - 9)(x + 3)$ ;; $3(x - 3)^2$ ;; Take out $3$, then factor $x^2 - 9$. "Completely" means nothing left can be factored. @@ eq(3*(x-3)*(x+3),3*x**2-27)
+M0 Factor completely: $2x^2 - 10x - 28$. ;; $2(x - 7)(x + 2)$ ;; $2(x + 7)(x - 2)$ ;; $(2x - 14)(x + 2)$ ;; $2(x - 14)(x + 1)$ ;; $2(x^2 - 5x - 14) = 2(x - 7)(x + 2)$. @@ eq(2*(x-7)*(x+2),2*x**2-10*x-28)
+M0 The area of the rectangle is $x^2 + 9x + 20$.¶{{c3-rect|Rectangle with area x squared plus 9x plus 20 and width x plus 4}}¶Which expression is its length? ;; $x + 5$ ;; $x + 16$ ;; $x + 4$ ;; $5x$ ;; $x^2 + 9x + 20 = (x + 4)(x + 5)$. @@ eq((x+4)*(x+5),x**2+9*x+20)
+H0 For how many positive integers $k$ can $x^2 + kx + 12$ be factored over the integers? ;; $3$ ;; $6$ ;; $2$ ;; $4$ ;; The factor pairs of $12$ are $1, 12$; $2, 6$; and $3, 4$, giving $k = 13$, $8$ and $7$.
+# Common Factors and Grouping
+> Take out common factors, including binomial ones, and factor four-term expressions by grouping.
+>> A common factor can be a binomial: $3x(x + 2) + 5(x + 2) = (x + 2)(3x + 5)$. With four terms, group in pairs and look for a matching bracket.
+L0 Factor $8a^2b - 12ab^2$. ;; $4ab(2a - 3b)$ ;; $4ab(2a - 12b)$ ;; $4a^2b(2 - 3b)$ ;; $2ab(4a - 6b)$ ;; The GCF is $4ab$. $2ab(4a - 6b)$ is equal but not fully factored. @@ eq(4*a*b*(2*a-3*b),8*a**2*b-12*a*b**2)
+L0 Factor $5x(x - 4) + 3(x - 4)$. ;; $(x - 4)(5x + 3)$ ;; $(x - 4)^2(5x + 3)$ ;; $15x(x - 4)$ ;; $8x(x - 4)$ ;; $(x - 4)$ is common to both terms.
+L0 Factor $-6x^2 + 9x$ using a negative common factor. ;; $-3x(2x - 3)$ ;; $-3x(2x + 3)$ ;; $-3x(3 - 2x)$ ;; $3x(2x - 3)$ ;; Taking out $-3x$ changes both signs. @@ eq(-3*x*(2*x-3),-6*x**2+9*x)
+M0 Factor $x^3 + 2x^2 + 5x + 10$. ;; $(x + 2)(x^2 + 5)$ ;; $(x + 5)(x^2 + 2)$ ;; $(x + 2)(x + 5)$ ;; $x^2(x + 2) + 5$ ;; $x^2(x + 2) + 5(x + 2) = (x + 2)(x^2 + 5)$. @@ eq((x+2)*(x**2+5),x**3+2*x**2+5*x+10)
+M0 Factor $ab - 3a + 2b - 6$. ;; $(a + 2)(b - 3)$ ;; $(a - 3)(b + 2)$ ;; $(a - 2)(b + 3)$ ;; $(a + 2)(b + 3)$ ;; $a(b - 3) + 2(b - 3) = (b - 3)(a + 2)$. @@ eq((a+2)*(b-3),a*b-3*a+2*b-6)
+M0 Factor $6xy - 9x - 4y + 6$. ;; $(3x - 2)(2y - 3)$ ;; $(3x + 2)(2y - 3)$ ;; $(3x - 2)(2y + 3)$ ;; $(2x - 3)(3y - 2)$ ;; $3x(2y - 3) - 2(2y - 3)$. Taking $-2$ from the last pair makes the brackets match. @@ eq((3*x-2)*(2*y-3),6*x*y-9*x-4*y+6)
+M0 Factor $m(a - b) - n(b - a)$. ;; $(a - b)(m + n)$ ;; $(a - b)(m - n)$ ;; $(b - a)(m + n)$ ;; $mn(a - b)$ ;; $b - a = -(a - b)$, so the expression is $m(a - b) + n(a - b)$. @@ eq((a-b)*(m+n),m*(a-b)-n*(b-a))
+H0 Factor completely: $x^3 - 3x^2 - 4x + 12$. ;; $(x - 3)(x - 2)(x + 2)$ ;; $(x - 3)(x^2 - 4)$ ;; $(x + 3)(x - 2)(x + 2)$ ;; $(x - 3)(x - 2)^2$ ;; Grouping gives $(x - 3)(x^2 - 4)$, and $x^2 - 4$ is a difference of squares. @@ eq((x-3)*(x-2)*(x+2),x**3-3*x**2-4*x+12)
+# Factoring Trinomials of the Form ax² + bx + c
+> Factor trinomials with a leading coefficient other than 1, by decomposition or by inspection.
+>> **Decomposition**: find two numbers that multiply to $ac$ and add to $b$. Split the middle term with them, then factor by grouping.
+L0 To factor $6x^2 + 11x + 4$ by decomposition, which two numbers are used to split $11x$? ;; $8$ and $3$ ;; $6$ and $4$ ;; $10$ and $1$ ;; $12$ and $-1$ ;; They must multiply to $6 \times 4 = 24$ and add to $11$.
+L0 Factor $2x^2 + 7x + 3$. ;; $(2x + 1)(x + 3)$ ;; $(2x + 3)(x + 1)$ ;; $(2x + 1)(x + 7)$ ;; $(x + 1)(x + 6)$ ;; $2x^2 + 6x + x + 3 = 2x(x + 3) + 1(x + 3)$. @@ eq((2*x+1)*(x+3),2*x**2+7*x+3)
+M0 Factor $3x^2 - 10x + 8$. ;; $(3x - 4)(x - 2)$ ;; $(3x - 2)(x - 4)$ ;; $(3x + 4)(x + 2)$ ;; $(3x - 8)(x - 1)$ ;; Split $-10x$ into $-6x - 4x$. @@ eq((3*x-4)*(x-2),3*x**2-10*x+8)
+M0 Factor $5x^2 - 13x - 6$. ;; $(5x + 2)(x - 3)$ ;; $(5x - 2)(x + 3)$ ;; $(5x + 3)(x - 2)$ ;; $(5x - 6)(x + 1)$ ;; $-15 \times 2 = -30$ and $-15 + 2 = -13$. @@ eq((5*x+2)*(x-3),5*x**2-13*x-6)
+M0 Factor completely: $12x^2 + 10x - 12$. ;; $2(3x - 2)(2x + 3)$ ;; $2(3x + 2)(2x - 3)$ ;; $(6x - 4)(2x + 3)$ ;; $2(6x - 1)(x + 6)$ ;; Take out $2$ first: $2(6x^2 + 5x - 6)$. @@ eq(2*(3*x-2)*(2*x+3),12*x**2+10*x-12)
+M0 Factor $4x^2 - 20x + 25$. ;; $(2x - 5)^2$ ;; $(2x + 5)^2$ ;; $(2x - 5)(2x + 5)$ ;; $(4x - 5)(x - 5)$ ;; A perfect-square trinomial: $(2x)^2 - 2(2x)(5) + 5^2$. @@ eq((2*x-5)**2,4*x**2-20*x+25)
+M0 Factor $6x^2 - xy - 2y^2$. ;; $(3x - 2y)(2x + y)$ ;; $(3x + 2y)(2x - y)$ ;; $(6x - y)(x + 2y)$ ;; $(3x - y)(2x + 2y)$ ;; $6x^2 + 3xy - 4xy - 2y^2 = 3x(2x + y) - 2y(2x + y)$. @@ eq((3*x-2*y)*(2*x+y),6*x**2-x*y-2*y**2)
+H0 Factor $\frac{1}{2}x^2 + x - 12$ by first taking out $\frac{1}{2}$. ;; $\frac{1}{2}(x + 6)(x - 4)$ ;; $\frac{1}{2}(x - 6)(x + 4)$ ;; $\frac{1}{2}(x + 4)(x - 3)$ ;; $\frac{1}{2}(x + 12)(x - 2)$ ;; $\frac{1}{2}(x^2 + 2x - 24) = \frac{1}{2}(x + 6)(x - 4)$. @@ eq((x+6)*(x-4)/2,x**2/2+x-12)
+# Factoring Trinomials of the Form a(f(x))² + b(f(x)) + c
+> Factor trinomials where a whole expression takes the place of x, using substitution.
+>> Replace the repeated expression with one letter, factor, then **substitute back** and simplify. For example, in $(x + 1)^2 + 5(x + 1) + 6$ let $A = x + 1$.
+L0 Which substitution turns $2(x - 3)^2 + 5(x - 3) - 12$ into a trinomial of the form $aA^2 + bA + c$? ;; $A = x - 3$ ;; $A = (x - 3)^2$ ;; $A = x$ ;; $A = 2(x - 3)$ ;; $x - 3$ is the repeated expression, giving $2A^2 + 5A - 12$.
+M0 Factor $(x + 1)^2 + 5(x + 1) + 6$. ;; $(x + 3)(x + 4)$ ;; $(x + 2)(x + 3)$ ;; $(x + 1)(x + 6)$ ;; $(x + 4)(x + 5)$ ;; With $A = x + 1$: $(A + 2)(A + 3) = (x + 3)(x + 4)$. @@ eq((x+3)*(x+4),(x+1)**2+5*(x+1)+6)
+M0 Factor $x^4 - 7x^2 + 10$. ;; $(x^2 - 2)(x^2 - 5)$ ;; $(x - 2)(x - 5)$ ;; $(x^2 + 2)(x^2 + 5)$ ;; $(x^2 - 1)(x^2 - 10)$ ;; Let $A = x^2$: $A^2 - 7A + 10 = (A - 2)(A - 5)$. @@ eq((x**2-2)*(x**2-5),x**4-7*x**2+10)
+M0 Factor $2(x - 3)^2 + 5(x - 3) - 12$. ;; $(2x - 9)(x + 1)$ ;; $(2x - 3)(x + 4)$ ;; $(2x - 6)(x + 1)$ ;; $(2x + 9)(x - 1)$ ;; $(2A - 3)(A + 4)$ with $A = x - 3$: $(2x - 6 - 3)(x - 3 + 4) = (2x - 9)(x + 1)$. @@ eq((2*x-9)*(x+1),2*(x-3)**2+5*(x-3)-12)
+M0 Factor completely: $x^4 - 13x^2 + 36$. ;; $(x - 2)(x + 2)(x - 3)(x + 3)$ ;; $(x^2 - 4)(x^2 - 9)$ ;; $(x - 2)^2(x - 3)^2$ ;; $(x - 1)(x + 1)(x - 6)(x + 6)$ ;; $(x^2 - 4)(x^2 - 9)$ is two differences of squares, so keep going. @@ eq((x**2-4)*(x**2-9),x**4-13*x**2+36)
+M0 Factor $(2x + 1)^2 - 3(2x + 1) - 10$. ;; $2(x - 2)(2x + 3)$ ;; $2(x + 3)(2x - 1)$ ;; $(2x - 5)(2x + 2)$ ;; $2(x - 2)(2x + 1)$ ;; $(A - 5)(A + 2) = (2x - 4)(2x + 3) = 2(x - 2)(2x + 3)$. @@ eq(2*(x-2)*(2*x+3),(2*x+1)**2-3*(2*x+1)-10)
+H0 Factor $6(x + 2)^2 - (x + 2) - 1$. ;; $(3x + 7)(2x + 3)$ ;; $(3x + 5)(2x + 5)$ ;; $(3x + 1)(2x - 1)$ ;; $(3x + 7)(2x + 5)$ ;; $(3A + 1)(2A - 1)$ with $A = x + 2$: $(3x + 7)(2x + 3)$. @@ eq((3*x+7)*(2*x+3),6*(x+2)**2-(x+2)-1)
+H0 Factor $x - 5\sqrt{x} + 6$, where $x \geq 0$. ;; $(\sqrt{x} - 2)(\sqrt{x} - 3)$ ;; $(x - 2)(x - 3)$ ;; $(\sqrt{x} + 2)(\sqrt{x} + 3)$ ;; $(\sqrt{x} - 1)(\sqrt{x} - 6)$ ;; Let $A = \sqrt{x}$, so $x = A^2$: $A^2 - 5A + 6$. @@ eq((sqrt(a)-2)*(sqrt(a)-3),a-5*sqrt(a)+6)
+# Factoring a²x² − b²y² and a²(f(x))² − b²(f(x))²
+> Factor differences of squares, including ones where the squared terms are whole expressions.
+>> $P^2 - Q^2 = (P - Q)(P + Q)$, where $P$ and $Q$ can be numbers, variables or brackets. A **sum** of squares does not factor over the real numbers.
+L0 Factor $25x^2 - 16y^2$. ;; $(5x - 4y)(5x + 4y)$ ;; $(5x - 4y)^2$ ;; $(25x - 16y)(x + y)$ ;; $(5x - 8y)(5x + 2y)$ ;; $(5x)^2 - (4y)^2$. @@ eq((5*x-4*y)*(5*x+4*y),25*x**2-16*y**2)
+L0 Which expression **cannot** be factored over the integers? ;; $x^2 + 9$ ;; $x^2 - 9$ ;; $9x^2 - 1$ ;; $x^2 + 9x$ ;; A sum of two squares with no common factor does not factor. $x^2 + 9x = x(x + 9)$.
+M0 Factor $(x + 3)^2 - 16$. ;; $(x - 1)(x + 7)$ ;; $(x + 1)(x - 7)$ ;; $(x - 13)(x + 19)$ ;; $(x - 4)(x + 4)$ ;; $(x + 3 - 4)(x + 3 + 4) = (x - 1)(x + 7)$. @@ eq((x-1)*(x+7),(x+3)**2-16)
+M0 Factor completely: $18a^2 - 50b^2$. ;; $2(3a - 5b)(3a + 5b)$ ;; $2(9a^2 - 25b^2)$ ;; $(6a - 10b)(3a + 5b)$ ;; $2(3a - 5b)^2$ ;; Take out $2$, then factor $9a^2 - 25b^2$. @@ eq(2*(3*a-5*b)*(3*a+5*b),18*a**2-50*b**2)
+M0 Factor completely: $x^4 - 81$. ;; $(x - 3)(x + 3)(x^2 + 9)$ ;; $(x^2 - 9)(x^2 + 9)$ ;; $(x - 3)^2(x + 3)^2$ ;; $(x - 9)(x + 9)$ ;; $x^2 - 9$ factors again, but $x^2 + 9$ does not. @@ eq((x-3)*(x+3)*(x**2+9),x**4-81)
+M0 The shaded region is a square of side $2x$ with a square of side $5$ cut out.¶{{c3-cut|Large square of side 2x with a small square of side 5 removed}}¶Which expression is the shaded area, in factored form? ;; $(2x - 5)(2x + 5)$ ;; $(2x - 5)^2$ ;; $2(x - 5)(x + 5)$ ;; $(4x - 5)(x + 5)$ ;; The area is $(2x)^2 - 5^2 = 4x^2 - 25$. @@ eq((2*x-5)*(2*x+5),4*x**2-25)
+H0 Factor $4(x + 1)^2 - 9(x - 2)^2$. ;; $(8 - x)(5x - 4)$ ;; $(x - 8)(5x - 4)$ ;; $(8 - x)(5x + 8)$ ;; $(-x - 4)(5x - 4)$ ;; $P = 2x + 2$ and $Q = 3x - 6$. $P - Q = 8 - x$ and $P + Q = 5x - 4$. @@ eq((8-x)*(5*x-4),4*(x+1)**2-9*(x-2)**2)
+H0 Without a calculator, find the value of $63^2 - 37^2$. ;; $2600$ ;; $676$ ;; $1300$ ;; $2500$ ;; $(63 - 37)(63 + 37) = 26 \times 100 = 2600$. @@ 63**2-37**2==2600
+# Solving Quadratic Equations Using Factoring
+> Solve quadratic equations with the zero product property, and use them to solve word problems.
+>> Write the equation as $\ldots = 0$, factor, and set each factor equal to zero. If $pq = 0$, then $p = 0$ or $q = 0$. Never divide both sides by a variable, because you lose a solution.
+L0 Solve $(x - 4)(2x + 3) = 0$. ;; $x = 4$ or $x = -\frac{3}{2}$ ;; $x = -4$ or $x = \frac{3}{2}$ ;; $x = 4$ or $x = -3$ ;; $x = 4$ or $x = -\frac{2}{3}$ ;; $x - 4 = 0$ or $2x + 3 = 0$. @@ set(roots((x-4)*(2*x+3)))=={4,Rational(-3,2)}
+L0 Solve $x^2 = 6x$. ;; $x = 0$ or $x = 6$ ;; $x = 6$ only ;; $x = \pm 6$ ;; $x = 0$ or $x = -6$ ;; $x^2 - 6x = x(x - 6) = 0$. Dividing by $x$ would lose $x = 0$. @@ roots(x**2-6*x)==[0,6]
+M0 Solve $x^2 - 3x = 28$. ;; $x = 7$ or $x = -4$ ;; $x = -7$ or $x = 4$ ;; $x = 28$ or $x = 31$ ;; $x = 14$ or $x = -2$ ;; $x^2 - 3x - 28 = (x - 7)(x + 4) = 0$. @@ roots(x**2-3*x-28)==[-4,7]
+M0 Solve $6x^2 + x - 2 = 0$. ;; $x = \frac{1}{2}$ or $x = -\frac{2}{3}$ ;; $x = -\frac{1}{2}$ or $x = \frac{2}{3}$ ;; $x = 1$ or $x = -2$ ;; $x = \frac{1}{3}$ or $x = -1$ ;; $(2x - 1)(3x + 2) = 0$. @@ roots(6*x**2+x-2)==[Rational(-2,3),Rational(1,2)]
+M0 The graph of $y = x^2 - 2x - 3$ is shown.¶{{c3-par|Parabola crossing the x-axis at -1 and 3}}¶What are the solutions of $x^2 - 2x - 3 = 0$? ;; $x = -1$ or $x = 3$ ;; $x = 1$ or $x = -3$ ;; $x = -3$ only ;; $x = 1$ or $x = -4$ ;; The solutions are the $x$-intercepts: $(x + 1)(x - 3) = 0$. @@ roots(x**2-2*x-3)==[-1,3]
+M0 A rectangle is $4$ cm longer than it is wide. Its area is $96$ cm². What is its width? ;; $8$ cm ;; $12$ cm ;; $6$ cm ;; $24$ cm ;; $w(w + 4) = 96$ gives $(w + 12)(w - 8) = 0$. A width must be positive, so $w = 8$. @@ roots(x*(x+4)-96)==[-12,8]
+M0 A quadratic equation has roots $5$ and $-2$. Which could be the equation? ;; $x^2 - 3x - 10 = 0$ ;; $x^2 + 3x - 10 = 0$ ;; $x^2 - 7x + 10 = 0$ ;; $x^2 - 10x - 3 = 0$ ;; $(x - 5)(x + 2) = x^2 - 3x - 10$. @@ roots(x**2-3*x-10)==[-2,5]
+H0 The product of two consecutive odd positive integers is $143$. What is their sum? ;; $24$ ;; $26$ ;; $22$ ;; $72$ ;; $n(n + 2) = 143$ gives $(n + 13)(n - 11) = 0$, so the integers are $11$ and $13$. @@ 11*13==143
+# Solving Radical Equations Using Factoring
+> Solve equations with a variable under a root, and check for extraneous roots.
+>> Isolate the radical, square both sides, solve, and **check every answer in the original equation**. Squaring can create an **extraneous root** that does not work.
+L0 Solve $\sqrt{x + 5} = 4$. ;; $x = 11$ ;; $x = -1$ ;; $x = 21$ ;; $x = 3$ ;; $x + 5 = 16$, so $x = 11$. Check: $\sqrt{16} = 4$. @@ sqrt(11+5)==4
+L0 Which equation has **no** solution? ;; $\sqrt{x - 1} + 3 = 0$ ;; $\sqrt{x - 1} - 3 = 0$ ;; $\sqrt{x} = 0$ ;; $\sqrt{x + 9} = 3$ ;; It needs $\sqrt{x - 1} = -3$, but a principal square root is never negative.
+M0 Solve $\sqrt{x + 6} = x$. ;; $x = 3$ ;; $x = 3$ or $x = -2$ ;; $x = -2$ ;; $x = 6$ ;; $x^2 - x - 6 = 0$ gives $3$ and $-2$. But $\sqrt{-2 + 6} = 2 \neq -2$, so $-2$ is extraneous. @@ sqrt(9)==3 and roots(x**2-x-6)==[-2,3]
+M0 The graph shows $y = \sqrt{x + 6}$ and $y = x$.¶{{c3-rad|Graphs of y equals root of x plus 6 and y equals x meeting once}}¶What does it tell you about the equation $\sqrt{x + 6} = x$? ;; It has one solution, $x = 3$. ;; It has two solutions, $x = 3$ and $x = -2$. ;; It has one solution, $x = -6$. ;; It has no solution. ;; The graphs meet only at $(3, 3)$, so there is one real solution.
+M0 Solve $\sqrt{2x + 1} + 1 = x$. ;; $x = 4$ ;; $x = 0$ or $x = 4$ ;; $x = 0$ ;; $x = 2$ ;; $2x + 1 = (x - 1)^2$ gives $x^2 - 4x = 0$. $x = 0$ fails: $\sqrt{1} + 1 = 2 \neq 0$. @@ sqrt(9)+1==4
+M0 Solve $\sqrt{3x + 1} = \sqrt{x + 9}$. ;; $x = 4$ ;; $x = 5$ ;; $x = 2$ ;; $x = \frac{5}{2}$ ;; $3x + 1 = x + 9$, so $x = 4$. Check: both sides are $\sqrt{13}$. @@ 3*4+1==4+9
+M0 Squaring both sides of $\sqrt{x + 3} = x - 3$ correctly gives which equation? ;; $x + 3 = x^2 - 6x + 9$ ;; $x + 3 = x^2 - 9$ ;; $x + 3 = x^2 + 9$ ;; $x + 9 = x^2 - 6x + 9$ ;; $(x - 3)^2 = x^2 - 6x + 9$. The middle term is often forgotten. @@ eq((x-3)**2,x**2-6*x+9)
+H0 Solve $\sqrt{x + 7} - \sqrt{x} = 1$. ;; $x = 9$ ;; $x = 16$ ;; $x = 3$ ;; No solution ;; $x + 7 = 1 + 2\sqrt{x} + x$, so $\sqrt{x} = 3$ and $x = 9$. Check: $4 - 3 = 1$. @@ sqrt(16)-sqrt(9)==1
+# Practice Test
+> A mixed test on factoring and its applications: 15 multiple-choice questions and 2 written-response questions. Allow about 45 minutes. No calculator is needed.
+L0 Factor $x^2 - 11x + 24$. ;; $(x - 3)(x - 8)$ ;; $(x - 4)(x - 6)$ ;; $(x + 3)(x + 8)$ ;; $(x - 2)(x - 12)$ ;; $-3 \times -8 = 24$ and $-3 - 8 = -11$. @@ eq((x-3)*(x-8),x**2-11*x+24)
+L0 Factor $15m^3 - 10m^2$. ;; $5m^2(3m - 2)$ ;; $5m(3m - 2)$ ;; $5m^2(3m - 10)$ ;; $5m^3(3 - 2m)$ ;; The GCF is $5m^2$. @@ eq(5*m**2*(3*m-2),15*m**3-10*m**2)
+L0 Factor $64 - 9y^2$. ;; $(8 - 3y)(8 + 3y)$ ;; $(3y - 8)(3y + 8)$ ;; $(8 - 3y)^2$ ;; $(8 - 9y)(8 + y)$ ;; $8^2 - (3y)^2$. The second choice equals $9y^2 - 64$, which has the opposite sign. @@ eq((8-3*y)*(8+3*y),64-9*y**2)
+L0 Solve $(3x - 1)(x + 6) = 0$. ;; $x = \frac{1}{3}$ or $x = -6$ ;; $x = -\frac{1}{3}$ or $x = 6$ ;; $x = 3$ or $x = -6$ ;; $x = 1$ or $x = -6$ ;; Set each factor equal to zero.
+M0 Factor $3x^2 + 14x - 5$. ;; $(3x - 1)(x + 5)$ ;; $(3x + 1)(x - 5)$ ;; $(3x - 5)(x + 1)$ ;; $(3x + 5)(x - 1)$ ;; Split $14x$ into $15x - x$. @@ eq((3*x-1)*(x+5),3*x**2+14*x-5)
+M0 Factor completely: $4x^3 - 36x$. ;; $4x(x - 3)(x + 3)$ ;; $4x(x^2 - 9)$ ;; $4(x - 3)(x + 3)$ ;; $x(2x - 6)^2$ ;; Take out $4x$, then use the difference of squares. @@ eq(4*x*(x-3)*(x+3),4*x**3-36*x)
+M0 Factor $2xy + 8x - 3y - 12$. ;; $(2x - 3)(y + 4)$ ;; $(2x + 3)(y - 4)$ ;; $(2x - 3)(y - 4)$ ;; $(2x + 4)(y - 3)$ ;; $2x(y + 4) - 3(y + 4)$. @@ eq((2*x-3)*(y+4),2*x*y+8*x-3*y-12)
+M0 Factor $(x - 2)^2 + 2(x - 2) - 15$. ;; $(x + 3)(x - 5)$ ;; $(x + 5)(x - 3)$ ;; $(x - 7)(x + 1)$ ;; $(x - 2)(x - 15)$ ;; $(A + 5)(A - 3)$ with $A = x - 2$ gives $(x + 3)(x - 5)$. @@ eq((x+3)*(x-5),(x-2)**2+2*(x-2)-15)
+M0 Factor $9(x - 1)^2 - 25$. ;; $(3x - 8)(3x + 2)$ ;; $(3x + 8)(3x - 2)$ ;; $(3x - 6)(3x + 4)$ ;; $(9x - 14)(x + 4)$ ;; $(3x - 3 - 5)(3x - 3 + 5)$. @@ eq((3*x-8)*(3*x+2),9*(x-1)**2-25)
+M0 Solve $2x^2 = 9x + 5$. ;; $x = 5$ or $x = -\frac{1}{2}$ ;; $x = -5$ or $x = \frac{1}{2}$ ;; $x = \frac{5}{2}$ or $x = -1$ ;; $x = 5$ or $x = -1$ ;; $2x^2 - 9x - 5 = (2x + 1)(x - 5) = 0$. @@ roots(2*x**2-9*x-5)==[Rational(-1,2),5]
+M0 Solve $\sqrt{4x - 3} = 5$. ;; $x = 7$ ;; $x = 2$ ;; $x = \frac{11}{2}$ ;; $x = \frac{25}{4}$ ;; $4x - 3 = 25$, so $x = 7$. @@ sqrt(4*7-3)==5
+M0 One leg of a right triangle is $7$ cm longer than the other, and the hypotenuse is $13$ cm.¶{{c3-rtri|Right triangle with legs x and x plus 7 and hypotenuse 13}}¶How long is the shorter leg? ;; $5$ cm ;; $12$ cm ;; $6$ cm ;; $8$ cm ;; $x^2 + (x + 7)^2 = 169$ gives $x^2 + 7x - 60 = (x + 12)(x - 5) = 0$. @@ roots(x**2+(x+7)**2-169)==[-12,5]
+H0 Factor completely: $x^4 - 5x^2 + 4$. ;; $(x - 1)(x + 1)(x - 2)(x + 2)$ ;; $(x^2 - 1)(x^2 - 4)$ ;; $(x - 1)^2(x - 2)^2$ ;; $(x - 1)(x + 4)(x^2 + 1)$ ;; $(x^2 - 1)(x^2 - 4)$ is two differences of squares. @@ eq((x**2-1)*(x**2-4),x**4-5*x**2+4)
+H0 Solve $\sqrt{x + 10} = x - 2$. ;; $x = 6$ ;; $x = 6$ or $x = -1$ ;; $x = -1$ ;; No solution ;; $x^2 - 5x - 6 = 0$ gives $6$ and $-1$. $x = -1$ fails: $3 \neq -3$. @@ roots(x**2-5*x-6)==[-1,6] and sqrt(16)==4
+H0 A garden is $10$ m by $6$ m. A path of equal width $x$ is built all around it, and the total area of garden and path is $140$ m².¶{{c3-path|Garden 10 m by 6 m surrounded by a path of width x}}¶How wide is the path? ;; $2$ m ;; $4$ m ;; $1$ m ;; $5$ m ;; $(10 + 2x)(6 + 2x) = 140$ gives $x^2 + 8x - 20 = (x + 10)(x - 2) = 0$. @@ roots((10+2*x)*(6+2*x)-140)==[-10,2]
+F0 A ball is thrown up from a platform. Its height, in metres, after $t$ seconds is $h = -5t^2 + 15t + 20$.¶(a) Factor the expression for $h$ completely.¶(b) When does the ball hit the ground? Explain why one root is rejected. ;; (a) Takes out the common factor −5 ;; (a) Fully factors: h = −5(t − 4)(t + 1) ;; (b) Sets h = 0 and finds t = 4 and t = −1 ;; (b) States 4 seconds and rejects t = −1 because time cannot be negative ;; (a) $h = -5(t^2 - 3t - 4) = -5(t - 4)(t + 1)$.¶(b) $h = 0$ when $t = 4$ or $t = -1$. Time starts at $0$, so $-1$ is rejected and the ball lands after $4$ s. @@ roots(-5*x**2+15*x+20)==[-1,4]
+F0 Solve $\sqrt{3x + 4} = x - 2$ algebraically, and check your answers. State any extraneous roots. ;; Squares both sides correctly: 3x + 4 = x² − 4x + 4 ;; Solves x² − 7x = 0 to get x = 0 and x = 7 ;; Checks both values in the original equation ;; States the solution x = 7, with x = 0 extraneous ;; $3x + 4 = x^2 - 4x + 4$, so $x^2 - 7x = x(x - 7) = 0$.¶Check $x = 7$: $\sqrt{25} = 5$ and $7 - 2 = 5$. It works.¶Check $x = 0$: $\sqrt{4} = 2$ but $0 - 2 = -2$. It fails.¶The solution is $x = 7$, and $x = 0$ is extraneous. @@ sqrt(25)==5
