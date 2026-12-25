@@ -13,7 +13,7 @@
 //   GET  /api/student/plan              the student's plans with topics covered and how well each topic is known
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
-import { currentTeacher } from "./teachers";
+import { allCourses, currentTeacher, teacherCourses } from "./teachers";
 import { teacherAlert } from "./notify";
 
 type Row = Record<string, unknown>;
@@ -98,6 +98,13 @@ export async function handlePlanTemplates(request: Request, env: Env): Promise<R
           FROM course_plan_templates p LEFT JOIN teachers t ON t.id = p.created_by LEFT JOIN teachers r ON r.id = p.delete_requested_by ORDER BY p.name`).all<Row>(),
         db.prepare("SELECT template_id AS id, COUNT(*) AS n FROM student_plans WHERE template_id IS NOT NULL GROUP BY template_id").all<Row>(),
       ]);
+      // A teacher sees only the courses they teach, and any course they made a plan for. The admin sees all.
+      const mine = await teacherCourses(env, t), ok = mine && allCourses(mine);
+      if (ok) {
+        for (const x of plans.results) if (x.createdBy === t.id) ok.add(Number(x.courseId));
+        courses.results = courses.results.filter((c) => ok.has(Number(c.id)));
+        plans.results = plans.results.filter((x) => ok.has(Number(x.courseId)));
+      }
       const usedBy = new Map(usage.results.map((u) => [Number(u.id), Number(u.n)]));
       return json({
         me: t.id, isAdmin: t.isAdmin,

@@ -116,10 +116,13 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
     }
     if (!s) return fail("That class was not found.", 404);
     const writable = teacher || studentWritable(String(s.start_at), String(s.end_at), String(s.gcal_status));
+    // A teacher (not the admin) finds quizzes only from the course of this class; a demo class has no course, so all are offered.
+    const onlyCourse = (m[2] === "/qsets" || m[2] === "/qbank") && teacher && user.id < 0 && Number(s.id) < DEMO_BOARD
+      ? Number((await env.DB.prepare("SELECT course_id AS c FROM calendar_sources WHERE calendar_id = ?").bind(s.calendar_id).first<{ c: number | null }>())?.c || -1) : 0;
     if (m[2] === "/qsets") { // teacher: saved quizzes (made by a teacher or with the quiz builder) to run live
       if (!teacher) return fail("Teachers only.", 403);
       const r = await env.DB.prepare(`SELECT MAX(z.id) AS id, z.title, c.title AS course, z.question_ids AS qids, COUNT(*) AS uses FROM bank_quizzes z JOIN courses c ON c.id = z.course_id
-        GROUP BY z.title, z.question_ids ORDER BY MAX(z.id) DESC LIMIT 60`).all<Row>();
+        WHERE (?1 = 0 OR z.course_id = ?1) GROUP BY z.title, z.question_ids ORDER BY MAX(z.id) DESC LIMIT 60`).bind(onlyCourse).all<Row>();
       return json({ sets: r.results.map((x) => ({ id: x.id, title: x.title || "Quiz", course: x.course, count: (JSON.parse(String(x.qids || "[]")) as unknown[]).length })) });
     }
     if (m[2] === "/qbank") { // teacher: search multiple-choice questions to ask live
@@ -127,7 +130,7 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
       const q = "%" + (url.searchParams.get("q") || "").trim().slice(0, 80) + "%";
       const r = await env.DB.prepare(`SELECT q.id, q.stem, q.choices, q.correct_index AS correct, k.title AS skill, c.title AS course FROM bank_questions q
         JOIN bank_skills k ON k.id = q.skill_id JOIN courses c ON c.id = k.course_id
-        WHERE q.type = 'mcq' AND (q.stem LIKE ? OR k.title LIKE ? OR c.title LIKE ?) ORDER BY c.title, k.position, q.position LIMIT 25`).bind(q, q, q).all<Row>();
+        WHERE q.type = 'mcq' AND (?2 = 0 OR k.course_id = ?2) AND (q.stem LIKE ?1 OR k.title LIKE ?1 OR c.title LIKE ?1) ORDER BY c.title, k.position, q.position LIMIT 25`).bind(q, onlyCourse).all<Row>();
       return json({ questions: r.results.map((x) => ({ ...x, choices: JSON.parse(String(x.choices || "[]")) })) });
     }
     if (m[2] === "/av") {

@@ -58,6 +58,17 @@ export async function currentTeacher(request: Request, env: Env): Promise<Teache
 // SQL condition for "calendars this teacher teaches" on calendar_sources alias cs (binds the teacher id twice).
 export const TEACHES = "(cs.teacher_id = ?1 OR (cs.teacher_id IS NULL AND EXISTS (SELECT 1 FROM teachers a WHERE a.id = ?1 AND a.user_id IS NOT NULL)))";
 
+// The courses a teacher teaches each of their students (the course set on each class calendar): student id -> course ids.
+// null = the admin, who sees every course. A teacher must never see another teacher's course.
+export async function teacherCourses(env: Env, t: Teacher): Promise<Map<number, Set<number>> | null> {
+  if (t.isAdmin) return null;
+  const out = new Map<number, Set<number>>();
+  for (const r of (await env.DB.prepare(`SELECT DISTINCT st.user_id AS u, cs.course_id AS c FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id
+      WHERE cs.course_id IS NOT NULL AND ${TEACHES}`).bind(t.id).all<{ u: number; c: number }>()).results) out.set(r.u, (out.get(r.u) || new Set<number>()).add(r.c));
+  return out;
+}
+export const allCourses = (m: Map<number, Set<number>>) => new Set([...m.values()].flatMap((s) => [...s]));
+
 export async function handleTeachers(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
   const isAdmin = p.startsWith("/api/admin/teachers"), isTeach = p.startsWith("/api/teach/");
@@ -155,15 +166,15 @@ async function teacherClasses(env: Env, t: Teacher) {
   const students = studs.results.map((r) => ({ id: r.id, name: r.name, username: r.username, calendar: r.calendar,
     done: Number(r.done) || 0, missed: Number(r.missed) || 0, done30: Number(r.done30) || 0, missed30: Number(r.missed30) || 0 }));
   // Homework handed in by this teacher's students and not marked yet.
-  const toMark = (await env.DB.prepare(`SELECT DISTINCT a.id AS assignmentId, a.title, a.max_score AS maxScore, a.file_key <> '' AS hasSheet, u.id AS userId, u.display_name AS student,
+  const toMark = (await env.DB.prepare(`SELECT DISTINCT a.id AS assignmentId, a.title, a.max_score AS maxScore, a.file_key <> '' AS hasSheet, u.id AS userId, u.display_name AS student, a.course_id AS courseId, hc.title AS course,
       s.submitted_at AS submittedAt, s.text_answer AS answer, s.file_key <> '' AS hasAnswer
-    FROM submissions s JOIN assignments a ON a.id = s.assignment_id JOIN users u ON u.id = s.user_id
+    FROM submissions s JOIN assignments a ON a.id = s.assignment_id JOIN courses hc ON hc.id = a.course_id JOIN users u ON u.id = s.user_id
     JOIN calendar_students st ON st.user_id = s.user_id JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
-    WHERE s.graded_at IS NULL AND ${TEACHES} ORDER BY s.submitted_at LIMIT 100`).bind(t.id).all<Row>()).results;
+    WHERE s.graded_at IS NULL AND ${TEACHES}${t.isAdmin ? "" : " AND (a.course_id = cs.course_id OR hc.title = 'General homework')"} ORDER BY s.submitted_at LIMIT 100`).bind(t.id).all<Row>()).results;
   // What to teach next, from each class's student's lesson plan: the first unit or own topic not done yet.
   const planNext: Record<string, string> = {};
   const plans = (await env.DB.prepare(`SELECT st.calendar_id AS cal, p.units, p.extras FROM student_plans p JOIN calendar_students st ON st.user_id = p.user_id
-    JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE ${TEACHES} ORDER BY p.updated_at DESC`).bind(t.id).all<Row>().catch(() => ({ results: [] as Row[] }))).results;
+    JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE ${TEACHES} AND ${t.isAdmin ? "(cs.course_id IS NULL OR p.course_id = cs.course_id)" : "p.course_id = cs.course_id"} ORDER BY p.updated_at DESC`).bind(t.id).all<Row>().catch(() => ({ results: [] as Row[] }))).results;
   if (plans.length) {
     const titles = new Map((await env.DB.prepare("SELECT id, title FROM course_units").all<{ id: number; title: string }>()).results.map((u) => [u.id, u.title]));
     for (const p of plans) {

@@ -6,7 +6,7 @@
 // The questions come from ChatGPT: the teacher copies the prompt the site makes, then pastes ChatGPT's answer back and checks the key.
 import type { Env } from "./worker";
 import { fail, json, readJson, text } from "./platform";
-import { currentTeacher, TEACHES } from "./teachers";
+import { currentTeacher, teacherCourses, TEACHES } from "./teachers";
 
 type Row = Record<string, unknown>;
 const parse = (s: unknown, d: unknown) => { try { return s ? JSON.parse(String(s)) : d; } catch { return d; } };
@@ -37,8 +37,9 @@ export async function handleWorksheets(request: Request, env: Env): Promise<Resp
         db.prepare(`SELECT e.user_id AS uid, c.id, c.title FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id IN (${q}) ORDER BY c.title`).bind(...sid).all<Row>(),
         db.prepare(`SELECT user_id AS uid, MAX(grade) AS grade FROM student_goals WHERE user_id IN (${q}) GROUP BY user_id`).bind(...sid).all<Row>().catch(() => ({ results: [] as Row[] })),
       ]);
+      const mine = await teacherCourses(env, t); // a teacher sees only the course they teach each student
       return json({ students: studs.map((s) => ({ ...s, grade: (grades.results.find((g) => g.uid === s.id) || {}).grade || "",
-        courses: courses.results.filter((c) => c.uid === s.id).map((c) => ({ id: c.id, title: c.title })) })) });
+        courses: courses.results.filter((c) => c.uid === s.id && (!mine || mine.get(Number(s.id))?.has(Number(c.id)))).map((c) => ({ id: c.id, title: c.title })) })) });
     }
     if (p === "/api/teach/worksheets" && method === "GET") {
       const r = await db.prepare(`SELECT id, token, student_id AS studentId, meta, updated_at AS updatedAt, json_array_length(items) AS n FROM worksheets

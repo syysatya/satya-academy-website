@@ -15,7 +15,7 @@
 // A lesson is complete when every class-notes and practice blank is answered and at least 80% were right first time (homework is scored separately).
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
-import { currentTeacher, TEACHES } from "./teachers";
+import { allCourses, currentTeacher, teacherCourses, TEACHES } from "./teachers";
 import { displayAnswer, isCorrect, parseSheet, publicBlanks, SCORED, studentMd, validateSheet } from "./sheet-check";
 
 type Row = Record<string, unknown>;
@@ -142,8 +142,8 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
     if (!t) return fail("Please log in.", 401, "login_required");
     if (p === "/api/teach/lesson-index" && method === "GET") {
       const r = await db.prepare(`SELECT c.id AS courseId, c.title AS course, l.id, l.title, l.unit_title AS unit FROM lessons l JOIN courses c ON c.id = l.course_id ORDER BY c.title COLLATE NOCASE, l.position, l.id`).all<Row>();
-      const map = new Map<number, { id: number; title: string; lessons: Row[] }>();
-      for (const x of r.results) { const k = Number(x.courseId); if (!map.has(k)) map.set(k, { id: k, title: String(x.course), lessons: [] }); map.get(k)!.lessons.push({ id: x.id, title: x.title, unit: x.unit }); }
+      const map = new Map<number, { id: number; title: string; lessons: Row[] }>(), mine = await teacherCourses(env, t), ok = mine && allCourses(mine);
+      for (const x of r.results) { const k = Number(x.courseId); if (ok && !ok.has(k)) continue; if (!map.has(k)) map.set(k, { id: k, title: String(x.course), lessons: [] }); map.get(k)!.lessons.push({ id: x.id, title: x.title, unit: x.unit }); }
       return json({ courses: [...map.values()] });
     }
     if (p === "/api/teach/lsheets" && method === "GET") {

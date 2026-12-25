@@ -5,7 +5,7 @@
 //   → { student, students?, sections: [{ key, course, unit, no, pages: [{ id, s?, date, title, tag, homework, logged }] }] }
 import type { Env } from "./worker";
 import { currentUser, fail, json, storeUpload, text } from "./platform";
-import { currentTeacher, TEACHES } from "./teachers";
+import { currentTeacher, teacherCourses, TEACHES } from "./teachers";
 
 type Row = Record<string, unknown>;
 
@@ -56,11 +56,13 @@ export async function handleNotebook(request: Request, env: Env): Promise<Respon
 
   // Units to show: the student's Learning Plan units, plus any unit a class was filed under.
   const plans = (await db.prepare("SELECT course_id AS course, units FROM student_plans WHERE user_id = ?").bind(sid).all<Row>().catch(() => ({ results: [] as Row[] }))).results;
+  const own = t ? await teacherCourses(env, t) : null, may = (c: unknown) => !own || !!own.get(sid)?.has(Number(c)); // a teacher sees only their own course's units and notes
   const unitIds = new Set<number>();
-  for (const p of plans) { try { (JSON.parse(String(p.units || "[]")) as Row[]).forEach((u) => { if (u.include !== false && Number(u.unitId)) unitIds.add(Number(u.unitId)); }); } catch { /* bad plan */ } }
+  for (const p of plans) { if (!may(p.course)) continue; try { (JSON.parse(String(p.units || "[]")) as Row[]).forEach((u) => { if (u.include !== false && Number(u.unitId)) unitIds.add(Number(u.unitId)); }); } catch { /* bad plan */ } }
   for (const s of sk.values()) if (Number(s.unit)) unitIds.add(Number(s.unit));
-  const files = (await db.prepare("SELECT id, unit_id AS unit, title, created_at AS at FROM notebook_files WHERE user_id = ? ORDER BY created_at DESC LIMIT 500").bind(sid).all<Row>()
-    .catch(() => ({ results: [] as Row[] }))).results;
+  const files = (await db.prepare(`SELECT f.id, f.unit_id AS unit, f.title, f.created_at AS at, f.teacher_id AS teacher, u.course_id AS course FROM notebook_files f LEFT JOIN course_units u ON u.id = f.unit_id
+    WHERE f.user_id = ? ORDER BY f.created_at DESC LIMIT 500`).bind(sid).all<Row>()
+    .catch(() => ({ results: [] as Row[] }))).results.filter((f) => !own || Number(f.teacher) === t!.id || (f.course != null && may(f.course)));
   for (const f of files) if (Number(f.unit)) unitIds.add(Number(f.unit));
   const units = new Map<number, Row>(); const uList = [...unitIds].slice(0, 300);
   for (let i = 0; i < uList.length; i += 90) { const part = uList.slice(i, i + 90);
@@ -120,6 +122,10 @@ async function notebookFiles(request: Request, env: Env, url: URL): Promise<Resp
   if (!row) return fail("Not found.", 404);
   const sid = Number(row.user_id);
   let ok = !!t && (await teachesStudent(env, t, sid));
+  if (ok && !t!.isAdmin && Number(row.teacher_id) !== t!.id) { // another person's notes: only those of the course this teacher teaches the student
+    const c = row.unit_id ? (await db.prepare("SELECT course_id AS c FROM course_units WHERE id = ?").bind(row.unit_id).first<{ c: number }>())?.c : null;
+    ok = c != null && !!(await teacherCourses(env, t!))?.get(sid)?.has(c);
+  }
   if (!ok && !t && !m[2]) { const u = await currentUser(request, env); ok = !!u && u.id === sid; }
   if (!ok) return fail("Not found.", 404);
   if (m[2]) {

@@ -8,7 +8,7 @@
 import { currentParent } from "./billing";
 import type { Env } from "./worker";
 import { currentUser, fail, json, safeFileName, storeUpload, text } from "./platform";
-import { currentTeacher, TEACHES, type Teacher } from "./teachers";
+import { allCourses, currentTeacher, teacherCourses, TEACHES, type Teacher } from "./teachers";
 import { notifyStudents } from "./notifications";
 import { createQuiz } from "./quiz";
 import { finishClass, teacherAnalysis } from "./class-ai";
@@ -18,7 +18,7 @@ export const LOG_KINDS = ["topic", "random", "homework", "doubts", "test", "ptm"
 export const LOG_DUE_DAYS = 2;
 
 async function teacherSession(env: Env, t: Teacher, id: number) {
-  return env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, s.calendar_id AS calendarId, cs.name AS calendar,
+  return env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, s.calendar_id AS calendarId, cs.course_id AS courseId, cs.name AS calendar,
       (SELECT GROUP_CONCAT(u.display_name, ', ') FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = s.calendar_id) AS students
     FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id
     WHERE s.id = ?2 AND ${TEACHES} AND s.hidden = 0 AND s.gcal_status = 'confirmed'`).bind(t.id, id).first<Row>();
@@ -46,7 +46,7 @@ export async function handleClassLog(request: Request, env: Env): Promise<Respon
       return json({ state: await finishClass(env, id, String(s.endAt)), ai: await teacherAnalysis(env, id) });
     }
     if (mt![2]) { if (!t.isAdmin) return fail("Transcript drafting is for the admin only.", 403); return method === "POST" ? await draftFromTranscript(request, env, s) : fail("Not found.", 404); }
-    if (method === "GET") return await getLog(env, s);
+    if (method === "GET") return await getLog(env, t, s);
     if (method === "POST") return await saveLog(request, env, t, s);
     return fail("Not found.", 404);
   } catch (error) {
@@ -70,8 +70,11 @@ async function markAbsent(request: Request, env: Env, s: Row) {
   return json({ ok: true });
 }
 
-async function getLog(env: Env, s: Row) {
+async function getLog(env: Env, t: Teacher, s: Row) {
   const db = env.DB;
+  // A teacher ticks topics only from the course of this class. The admin's own classes may mix courses, but not one another teacher teaches the student.
+  const only = t.isAdmin ? `(p.course_id = ?2 OR NOT EXISTS (SELECT 1 FROM calendar_students o JOIN calendar_sources oc ON oc.calendar_id = o.calendar_id AND oc.ignored = 0
+      JOIN teachers ot ON ot.id = oc.teacher_id AND ot.user_id IS NULL WHERE o.user_id = st.user_id AND oc.course_id = p.course_id))` : "p.course_id = ?2";
   const [log, skills, quizzes] = await Promise.all([
     db.prepare("SELECT * FROM class_logs WHERE session_id = ?").bind(s.id).first<Row>(),
     // Only the topics of the units in the class's students' learning plans (units ticked "include"), in plan order.
@@ -80,7 +83,7 @@ async function getLog(env: Env, s: Row) {
       JOIN json_each(p.units) j ON COALESCE(json_extract(j.value, '$.include'), 1) != 0
       JOIN course_units u ON u.id = json_extract(j.value, '$.unitId') AND u.course_id = p.course_id
       JOIN courses c ON c.id = p.course_id JOIN bank_skills k ON k.unit_id = u.id
-      WHERE st.calendar_id = ? GROUP BY k.id ORDER BY c.title, MIN(j.key), k.position, k.id`).bind(s.calendarId).all<Row>(),
+      WHERE st.calendar_id = ?1 AND ${only} GROUP BY k.id ORDER BY c.title, MIN(j.key), k.position, k.id`).bind(s.calendarId, s.courseId ?? 0).all<Row>(),
     // Homework quizzes assigned from this glimpse, and how each student did.
     db.prepare(`SELECT q.id, u.display_name AS student, q.status, q.score, q.max_score AS maxScore, q.title FROM bank_quizzes q JOIN users u ON u.id = q.user_id
       WHERE json_extract(q.settings, '$.sessionId') = ? ORDER BY u.display_name`).bind(s.id).all<Row>(),
@@ -91,9 +94,9 @@ async function getLog(env: Env, s: Row) {
     if (!c) courses.push((c = { id: Number(r.courseId), title: String(r.course), skills: [] }));
     c.skills.push({ id: r.id, title: r.title, unit: r.unit, subtopic: r.subtopic });
   }
-  const { calendarId: _c, ...session } = s;
+  const { calendarId: _c, courseId: _k, ...session } = s;
   const absent = !!(await db.prepare("SELECT 1 AS x FROM class_attendance WHERE session_id = ? AND mark = 'no_show' LIMIT 1").bind(s.id).first());
-  return json({ session: { ...session, absent }, log: log ? shapeLog(log, true) : null, courses, kinds: LOG_KINDS, quizzes: quizzes.results, ai: await teacherAnalysis(env, Number(s.id)) });
+  return json({ session: { ...session, absent }, log: log ? shapeLog(log, true) : null, courses, noCourse: !t.isAdmin && s.courseId == null, kinds: LOG_KINDS, quizzes: quizzes.results, ai: await teacherAnalysis(env, Number(s.id)) });
 }
 
 export function shapeLog(l: Row, teacher: boolean) {
@@ -125,7 +128,7 @@ async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
   let skillIds: number[] = [];
   try { skillIds = (JSON.parse(String(form.get("skillIds") || "[]")) as unknown[]).map(Number).filter(Number.isInteger).slice(0, 60); } catch { /* none */ }
   if (skillIds.length) {
-    const ok = await env.DB.prepare(`SELECT k.id FROM bank_skills k WHERE k.id IN (${skillIds.map(() => "?").join(",")})`).bind(...skillIds).all<{ id: number }>();
+    const ok = await env.DB.prepare(`SELECT k.id FROM bank_skills k WHERE k.id IN (${skillIds.map(() => "?").join(",")})${t.isAdmin ? "" : " AND k.course_id = ?"}`).bind(...skillIds, ...(t.isAdmin ? [] : [s.courseId ?? 0])).all<{ id: number }>();
     skillIds = ok.results.map((r) => r.id);
   }
   const summary = text(form.get("summary"), 3000), topics = text(form.get("topics"), 500), homework = text(form.get("homework"), 2000);
@@ -154,7 +157,7 @@ async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
   // A notes file that is also given as homework stays.
   if (old?.notes_key && old.notes_key !== notesKey && !(await env.DB.prepare("SELECT 1 AS x FROM assignments WHERE file_key = ? LIMIT 1").bind(old.notes_key).first())) await env.FILES.delete(old.notes_key).catch(() => undefined);
   const quizNote = await assignQuiz(env, t, s, form, skillIds);
-  // A worksheet attached here becomes homework for each of the class's students, in their course (the one of the ticked topics if they take it).
+  // A worksheet attached here becomes homework for each of the class's students, in their course (the one of the ticked topics, else of this class, if they take it).
   let sheetNote = "";
   const sheet = form.get("worksheet");
   if (sheet && typeof sheet === "object" && (sheet as File).size > 0) {
@@ -163,7 +166,7 @@ async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
     const dueIn = text(form.get("worksheetDue"), 10), due = /^\d{4}-\d{2}-\d{2}$/.test(dueIn) ? dueIn : "";
     const topicCourse = skillIds.length ? (await env.DB.prepare("SELECT course_id FROM bank_skills WHERE id = ?").bind(skillIds[0]).first<{ course_id: number }>())?.course_id : undefined;
     const studs = (await env.DB.prepare(`SELECT st.user_id AS id, (SELECT e.course_id FROM enrollments e JOIN courses c ON c.id = e.course_id AND c.published = 1 WHERE e.user_id = st.user_id ORDER BY (e.course_id = ?2) DESC, e.id LIMIT 1) AS courseId
-      FROM calendar_students st WHERE st.calendar_id = ?1`).bind(s.calendarId, topicCourse ?? 0).all<{ id: number; courseId: number | null }>()).results;
+      FROM calendar_students st WHERE st.calendar_id = ?1`).bind(s.calendarId, topicCourse ?? s.courseId ?? 0).all<{ id: number; courseId: number | null }>()).results;
     const title = (homework.split("\n")[0] || "").slice(0, 140) || `Homework (${String(s.startAt).slice(0, 10)})`;
     for (const st of studs) {
       // Students see homework only inside a live course they are in, so one without any gets the shared private homework course.
@@ -249,6 +252,7 @@ async function assignRoutes(request: Request, env: Env, method: string) {
   const students = (await db.prepare(`SELECT DISTINCT u.id, u.display_name AS name FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id
     JOIN users u ON u.id = st.user_id AND u.active = 1 WHERE ${TEACHES} ORDER BY u.display_name`).bind(t.id).all<{ id: number; name: string }>()).results;
   const ids = students.map((s) => s.id);
+  const mine = await teacherCourses(env, t), teaches = (u: number, c: number) => !mine || !!mine.get(u)?.has(c);
   if (method === "GET") {
     if (!ids.length) return json({ students: [], courses: [], assigned: [] });
     const marks = ids.map(() => "?").join(",");
@@ -264,13 +268,14 @@ async function assignRoutes(request: Request, env: Env, method: string) {
       db.prepare(`SELECT q.id, u.display_name AS student, q.title, q.status, q.score, q.max_score AS maxScore, q.due_date AS dueDate, q.created_at AS createdAt
         FROM bank_quizzes q JOIN users u ON u.id = q.user_id WHERE json_extract(q.settings, '$.assignedById') = ? ORDER BY q.id DESC LIMIT 100`).bind(t.id).all<Row>(),
     ]);
-    const courses: { id: number; title: string; skills: Row[] }[] = [];
+    const courses: { id: number; title: string; skills: Row[] }[] = [], ok = mine && allCourses(mine);
     for (const r of skills.results) {
+      if (ok && !ok.has(Number(r.courseId))) continue; // another teacher's course
       let c = courses.find((x) => x.id === r.courseId);
       if (!c) courses.push((c = { id: Number(r.courseId), title: String(r.course), skills: [] }));
       c.skills.push({ id: r.id, title: r.title, unit: r.unit });
     }
-    return json({ students: students.map((s) => ({ ...s, courses: enrol.results.filter((e) => e.userId === s.id).map((e) => e.courseId) })), courses, assigned: assigned.results });
+    return json({ students: students.map((s) => ({ ...s, courses: enrol.results.filter((e) => e.userId === s.id && teaches(s.id, Number(e.courseId))).map((e) => e.courseId) })), courses, assigned: assigned.results });
   }
   if (method !== "POST") return fail("Not found.", 404);
   const b = await request.json<Row>().catch(() => ({} as Row));
@@ -278,6 +283,7 @@ async function assignRoutes(request: Request, env: Env, method: string) {
   if (!chosen.length) return fail("Choose at least one of your students.");
   const course = await db.prepare("SELECT id, title FROM courses WHERE id = ?").bind(Number(b.courseId)).first<{ id: number; title: string }>();
   if (!course) return fail("Choose a course.");
+  if (chosen.some((u) => !teaches(u, course.id))) return fail("Choose the course you teach these students.", 403);
   const skillIds = (Array.isArray(b.skillIds) ? b.skillIds : []).map(Number).filter(Number.isInteger).slice(0, 100);
   if (!skillIds.length) return fail("Tick at least one topic.");
   const due = typeof b.dueDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.dueDate) ? b.dueDate : "";
