@@ -192,7 +192,7 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
       else { ok.length = 0; if (what === "draw") meta.locked = !on; else if (what === "chat") meta.chatOff = !on; else meta.filesOff = !on; list.length = 0; }
       return { out: [{ to: "all", msg: { t: "perm", locked: meta.locked, ...permsOf(meta) } }], meta: true };
     }
-    case "calc": // teacher shows their Satya Calc 84 to the class (on) or stops (off); a fresh shared calculator each time
+    case "calc": // teacher shows their SA-84 to the class (on) or stops (off); a fresh shared calculator each time
       meta.calc = m.on ? { acts: [] } : null;
       return { out: [{ to: "all", msg: { t: "calc", on: !!meta.calc } }], meta: true };
     case "calcact": { // one key action on the shared calculator; kept so late joiners replay it

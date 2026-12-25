@@ -1,6 +1,6 @@
 /* Satya Academy: Math Tools menu, the /tools/ hub, the subject pages and the "Related tools" box under each tool.
    The list of tools lives in /data/math-tools.json. Edit that file to add a tool or a subject.
-   It adds the "Math Tools" and "Graphing" dropdowns to the homepage menu and fills the hub, subject pages and related-tools boxes. */
+   It adds the "Explore" and "Graphing" dropdowns to the homepage menu and fills the hub, subject pages and related-tools boxes. */
 // Inside the student portal (in a frame), hide the tools' own top bar and footer: the portal's menu is above.
 (function () {
   try {
@@ -33,6 +33,9 @@
     "graphing-calculator": '<path d="M4 20H36M20 4V36" ' + A + '/><path d="M4 20C9 6 13 6 17 20S27 34 32 20 36 12 36 12" ' + L + '/>',
     "3d-graphing-calculator": '<path d="M20 21V5M20 21L5 32M20 21L35 32" ' + A + '/><path d="M6 17Q20 38 34 17" ' + L + '/><ellipse cx="20" cy="17" rx="14" ry="5" stroke="#e8531d" stroke-width="2.2" fill="none"/>',
     "satya-calculator": '<rect x="10" y="4" width="20" height="32" rx="4" ' + L + '/><rect x="14" y="8" width="12" height="9" rx="1.5" fill="#e8531d"/><path d="M15 22H15.1M20 22H20.1M25 22H25.1M15 26.5H15.1M20 26.5H20.1M25 26.5H25.1M15 31H15.1M20 31H20.1M25 31H25.1" ' + L + '/>',
+    "whiteboard": '<rect x="6" y="8" width="28" height="19" rx="3" ' + L + '/><path d="M15 33L17 27M25 33L23 27" ' + L + '/><path d="M11 21Q15 11 19 18T28 14" stroke="#e8531d" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+    "mind-map": '<path d="M20 20L9 10M20 20L31 10M20 20L9 31M20 20L31 31" ' + L + '/><circle cx="20" cy="20" r="5" fill="#e8531d"/><circle cx="9" cy="10" r="3" fill="#fff"/><circle cx="31" cy="10" r="3" fill="#fff"/><circle cx="9" cy="31" r="3" fill="#fff"/><circle cx="31" cy="31" r="3" fill="#fff"/>',
+    "volumes": '<path d="M9 14Q20 20 31 8M9 26Q20 20 31 32" ' + L + '/><ellipse cx="9" cy="20" rx="2.5" ry="6" ' + L + '/><ellipse cx="31" cy="20" rx="4" ry="12" stroke="#e8531d" stroke-width="2.2" fill="none"/>',
     "conic-sections": '<ellipse cx="20" cy="20" rx="15" ry="9" ' + L + '/><circle cx="12" cy="20" r="2" fill="#e8531d"/><circle cx="28" cy="20" r="2" fill="#e8531d"/>',
     "unit-circle": '<path d="M4 20H36M20 4V36" ' + A + '/><circle cx="20" cy="20" r="12" ' + L + '/><path d="M20 20L29 12" stroke="#e8531d" stroke-width="2.4" stroke-linecap="round"/><circle cx="29" cy="12" r="2.3" fill="#e8531d"/>',
     "curve-analysis": '<path d="M5 30C11 4 17 6 20 20S29 36 35 8" ' + L + '/><circle cx="13.5" cy="11" r="2.2" fill="#e8531d"/><circle cx="27" cy="29" r="2.2" fill="#e8531d"/>',
@@ -52,7 +55,7 @@
     if (card.querySelector(".mt-thumb")) return;
     var t = thumb(card.getAttribute("href")); t.classList.add("card-thumb"); card.insertBefore(t, card.firstChild);
   });
-  /* Extra dropdowns beside Math Tools ("menus" in the list). Their tools are left out of the Math Tools dropdown. */
+  /* Extra dropdowns beside Explore ("menus" in the list). Their tools are left out of the Explore dropdown. */
   function extraMenus(data) {
     var live = {};
     liveSubjects(data).forEach(function (s) { s.tools.forEach(function (t) { live[t.id] = t; }); });
@@ -77,6 +80,7 @@
     ".mt-link{display:flex!important;align-items:center;gap:.6rem}.mt-thumb{flex:none;display:inline-flex;transition:transform .15s}.mt-thumb svg{display:block;border-radius:10px}.mt-link:hover .mt-thumb{transform:scale(1.08)}",
     ".mt-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem 1.5rem}",
     ".mt-panel h3{font:700 .95rem/1.2 'Bricolage Grotesque',Georgia,sans-serif;margin:0 0 .35rem;color:var(--muted,#4a5d7a);letter-spacing:0}",
+    ".mt-lead{margin:0 0 .8rem;color:var(--muted,#4a5d7a);font-size:.95rem}",
     ".mt-panel ul{list-style:none;margin:0;padding:0}",
     "header.nav .mt-panel a,.mt-panel a{display:block;margin:0;padding:.4rem .55rem;border-radius:8px;color:var(--text,#0c1d3a);font-weight:500;text-decoration:none}",
     "header.nav .mt-panel a:hover,header.nav .mt-panel a:focus-visible{background:var(--pencil,#e8531d);color:#fff}",
@@ -111,7 +115,7 @@
     var cols = h("div", { "class": "mt-cols" }, subjects.map(function (s) {
       return h("div", { role: "group", "aria-label": s.name }, [h("h3", { text: s.name }), toolList(s.tools)]);
     }));
-    dropdown(nav, header, host, before, "mt-panel", "Math Tools", 760, [cols, h("a", { "class": "mt-all", "href": "/tools/", "text": "See all math tools ✎" })]);
+    dropdown(nav, header, host, before, "mt-panel", "Explore", 760, [h("p", { "class": "mt-lead", text: "Small interactive tools, one idea at a time" }), cols, h("a", { "class": "mt-all", "href": "/tools/", "text": "See all tools →" })]);
     menus.forEach(function (m) { dropdown(nav, header, host, before, "mt-panel-" + m.id, m.name, 320, [toolList(m.tools)]); });
   }
 
