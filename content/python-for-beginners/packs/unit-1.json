@@ -1,0 +1,763 @@
+{
+ "course": "Python for Beginners",
+ "name": "Unit 1: Getting Started",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "1.1 What a Program Is",
+   "position": 1,
+   "objectives": "Explain what a program is in your own words\nSay why the order of instructions matters\nPick out the input, process and output of a program\nExplain what a bug is",
+   "focus": "# Class notes\n\nA computer is very fast, but it cannot guess what you want. It only follows instructions. Writing those instructions is called **programming** or **coding**.\n\n:::definition Program\nA **program** is a list of instructions that a computer follows, one step at a time.\n:::\n\n## 1. Programs are like recipes\n\nTo make lemonade you might write:\n\n1. Pour water into a glass.\n2. Add lemon juice and sugar.\n3. Stir.\n4. Drink.\n\nSwap steps 3 and 4 and you drink it before it is stirred! In a program, too, **the order matters**.\n\n:::key An algorithm comes first\nAn **algorithm** is a clear set of steps for solving a problem. You can write it in plain English. A program is an algorithm written in a language that a computer can run.\n:::\n\n## 2. Input, process, output\n\nMany programs do three jobs:\n\n| Part | Meaning | A calculator adding 2 and 3 |\n|---|---|---|\n| **Input** | What goes in | You type 2 and 3 |\n| **Process** | The work done | It adds them |\n| **Output** | What comes out | It shows 5 |\n\n:::example A cash machine\n- **Input:** your PIN and the amount you want\n- **Process:** it checks the PIN and your balance\n- **Output:** the money and a receipt\n:::\n\n## 3. What is Python?\n\n**Python** is a programming language. Its instructions look a little like English, so it is a friendly first language. Professionals also use it for websites, science, data and artificial intelligence.\n\nHere is a complete Python program:\n\n```\nprint(\"Hello!\")\n```\n\nIt shows `Hello!` on the screen. Another program, the **Python interpreter**, reads your code and carries it out.\n\n## 4. Computers do exactly what you say\n\n:::warning Exactly means exactly\nThe computer does what you **wrote**, not what you **meant**. A mistake in a program is called a **bug**. Finding and fixing bugs is called **debugging**. Every programmer does it, every day.\n:::\n\n## Try it yourself\n\nWrite the steps for brushing your teeth. Ask someone to follow them **exactly**. Did they pick up the brush? Did they open the toothpaste?\n\n:::solution One possible answer\n1. Pick up the toothbrush.\n2. Open the toothpaste.\n3. Put a little toothpaste on the brush.\n4. Brush all your teeth for two minutes.\n5. Rinse your mouth and the brush.\n6. Close the toothpaste.\n:::\n\n:::challenge For Grades 6 and up\nWrite an algorithm that finds the largest of three numbers. Test it with 4, 9, 2 and then with 5, 5, 1.\n\n:::solution Show an answer\n1. Call the first number the \"largest so far\".\n2. If the second number is bigger than the largest so far, make it the largest so far.\n3. If the third number is bigger than the largest so far, make it the largest so far.\n4. The answer is the largest so far. It gives 9, then 5.\n:::\n:::\n\n## Remember\n\n- A program is a list of instructions, followed in order.\n- Input goes in, a process happens, output comes out.\n- A bug is a mistake in a program.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is a computer program?",
+     "choices": [
+      "A list of instructions for a computer",
+      "A part inside the computer",
+      "A kind of computer screen",
+      "A person who writes code"
+     ],
+     "correctIndex": 0,
+     "explanation": "A program is a list of instructions that the computer follows step by step."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is Python in this course?",
+     "choices": [
+      "A computer game",
+      "A web browser",
+      "A type of keyboard",
+      "A programming language"
+     ],
+     "correctIndex": 3,
+     "explanation": "Python is a language for writing instructions that a computer can carry out."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What do we call a mistake in a program?",
+     "choices": [
+      "A byte",
+      "An input",
+      "A recipe",
+      "A bug"
+     ],
+     "correctIndex": 3,
+     "explanation": "A mistake in a program is called a bug. Fixing it is called debugging."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "You type 6 and 7 into a calculator and it shows 42. What is the output?",
+     "choices": [
+      "42",
+      "6 and 7",
+      "Multiplying",
+      "The keyboard"
+     ],
+     "correctIndex": 0,
+     "explanation": "Output is what comes out. The 6 and 7 are the input, and multiplying is the process."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "A recipe and a program are alike because both have",
+     "choices": [
+      "a list of prices",
+      "steps in an order",
+      "pictures of food",
+      "a computer inside"
+     ],
+     "correctIndex": 1,
+     "explanation": "Both are instructions to be followed in order."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is an algorithm?",
+     "choices": [
+      "A mistake that stops a program from running",
+      "A machine that runs programs very quickly",
+      "A clear set of steps for solving a problem",
+      "A language that only computers can read"
+     ],
+     "correctIndex": 2,
+     "explanation": "An algorithm is the plan. It can be in plain English, before any code is written."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A weather app asks for your city, looks up the forecast and shows \"Rain\". Which part is the input?",
+     "choices": [
+      "The forecast lookup",
+      "Your city",
+      "The word \"Rain\"",
+      "The phone screen"
+     ],
+     "correctIndex": 1,
+     "explanation": "Input is what you give the program: here, the city."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Put these steps for posting a letter in order: (1) post it, (2) write it, (3) seal the envelope, (4) put it in the envelope.",
+     "choices": [
+      "2, 4, 3, 1",
+      "2, 3, 4, 1",
+      "4, 2, 3, 1",
+      "1, 2, 4, 3"
+     ],
+     "correctIndex": 0,
+     "explanation": "Write the letter, put it in the envelope, seal the envelope, then post it."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does the Python interpreter do?",
+     "choices": [
+      "Changes your code into better English",
+      "Writes the program for you from an idea",
+      "Checks your spelling in a letter",
+      "Reads your Python code and carries it out"
+     ],
+     "correctIndex": 3,
+     "explanation": "The interpreter reads the code and runs its instructions."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Mia's program adds two numbers when she wanted to subtract them. Why did the computer add?",
+     "choices": [
+      "It guessed what Mia wanted",
+      "It was running too slowly",
+      "It prefers adding numbers",
+      "It did what the code said"
+     ],
+     "correctIndex": 3,
+     "explanation": "A computer follows the code as written. The bug is in the instructions, so Mia must fix the code."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A robot starts facing north. It follows: turn right, turn right, turn left. Which way does it face now?",
+     "choices": [
+      "North",
+      "East",
+      "South",
+      "West"
+     ],
+     "correctIndex": 1,
+     "explanation": "North, right to east, right to south, left back to east."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Follow this algorithm. What is the result?\n\n1. Start with 5.\n2. Double it.\n3. Subtract 3.\n4. Double it.",
+     "choices": [
+      "17",
+      "7",
+      "14",
+      "11"
+     ],
+     "correctIndex": 2,
+     "explanation": "5 doubled is 10, minus 3 is 7, and 7 doubled is 14."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Start with 4. Step A is \"add 2\" and step B is \"multiply by 3\". How much bigger is the result of A then B than the result of B then A?",
+     "choices": [
+      "4",
+      "0",
+      "2",
+      "6"
+     ],
+     "correctIndex": 0,
+     "explanation": "A then B gives (4 + 2) × 3 = 18. B then A gives 4 × 3 + 2 = 14. The difference is 4, so order matters."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "An algorithm says: \"Think of a number. Add 1. Go back to the step 'Add 1'.\" What is wrong with it?",
+     "choices": [
+      "It has no starting number",
+      "It does the steps too slowly",
+      "It never stops",
+      "It can only use even numbers"
+     ],
+     "correctIndex": 2,
+     "explanation": "Nothing tells it to stop, so it keeps adding 1 for ever."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "This algorithm should find the largest of three numbers:\n\n1. Remember the first number.\n2. If the second number is larger than the remembered one, remember the second instead.\n3. If the third number is larger than **the second**, remember the third instead.\n\nWhich numbers show the bug?",
+     "choices": [
+      "1, 2, 3",
+      "4, 8, 6",
+      "9, 2, 5",
+      "7, 3, 1"
+     ],
+     "correctIndex": 2,
+     "explanation": "With 9, 2, 5 it remembers 9, keeps 9, then swaps to 5 because 5 > 2. The answer should be 9. Step 3 must compare with the remembered number."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "1.2 Running Your First Program",
+   "position": 2,
+   "objectives": "Open a place to write and run Python\nWrite, save and run a program\nTell the difference between the shell and a program file\nPredict the order in which lines run",
+   "focus": "# Class notes\n\nToday you will write a real program and run it.\n\n## 1. A place to write Python\n\nYou need Python itself and somewhere to type code. Two easy ways:\n\n- **On a computer:** install Python free from python.org. It normally comes with **IDLE**, a simple window for writing and running Python.\n- **In a web browser:** use the online Python editor your teacher shares with you. There is nothing to install.\n\n:::tip Young learners\nAsk a parent or teacher before you install anything.\n:::\n\n## 2. Write, save, run\n\nThese steps are for IDLE:\n\n1. Choose **File**, then **New File**.\n2. Type the code below exactly.\n3. Save it as `hello.py`. Python files end in **.py**.\n4. Press **F5**, or choose **Run**, then **Run Module**.\n\n```\nprint(\"Hello, world!\")\n```\n\nThe output is:\n\n```\nHello, world!\n```\n\nYou are now a programmer!\n\n:::warning Save, then run\nAfter changing your code, save it and run it again. The old output does not change by itself.\n:::\n\n## 3. Lines run from top to bottom\n\n```\nprint(\"Ready\")\nprint(\"Steady\")\nprint(\"Go!\")\n```\n\nOutput:\n\n```\nReady\nSteady\nGo!\n```\n\nPython runs line 1, then line 2, then line 3. Each `print` starts on a new line.\n\n## 4. The shell and the program file\n\n| | Shell | Program file |\n|---|---|---|\n| What you see | A prompt, `>>>` | An empty page |\n| How it runs | One instruction at a time, when you press Enter | The whole program, when you choose Run |\n| Good for | Trying a quick idea | Programs you want to keep |\n\n:::example A difference to notice\nType `2 + 3` in the **shell** and it shows `5`. Put only `2 + 3` in a **file** and run it, and you see nothing. In a file you must ask for output:\n\n```\nprint(2 + 3)\n```\n:::\n\n:::tip Do not type the prompt\n`>>>` is Python saying \"I am ready\". It is not part of your code.\n:::\n\n## Try it yourself\n\nWrite a program that shows your name, your town and your favourite food on three lines.\n\n:::solution One possible answer\n```\nprint(\"Asha\")\nprint(\"Bhimavaram\")\nprint(\"Mango\")\n```\n:::\n\n:::challenge For Grades 6 and up\nWithout running it, write down what this file shows. Then check.\n\n```\nprint(\"A\")\n4 + 4\nprint(\"B\")\n```\n\n:::solution Show the answer\nIt shows `A`, then `B`. Python works out `4 + 4`, but a file shows only what you print.\n:::\n:::\n\n## Remember\n\n- Write, save, run. Then change, save, run again.\n- Python files end in `.py`.\n- Lines run from top to bottom.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What do Python file names end with?",
+     "choices": [
+      ".txt",
+      ".py",
+      ".jpg",
+      ".mp3"
+     ],
+     "correctIndex": 1,
+     "explanation": "Python program files end in .py, such as hello.py."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does this program show?\n\n```\nprint(\"Good morning\")\n```",
+     "choices": [
+      "`print`",
+      "`\"Good morning\"`",
+      "`print Good morning`",
+      "`Good morning`"
+     ],
+     "correctIndex": 3,
+     "explanation": "print shows the text inside the quotes, without the quotes."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "In which order does Python run the lines of a simple program?",
+     "choices": [
+      "Bottom to top",
+      "Shortest line first",
+      "Top to bottom",
+      "In any order"
+     ],
+     "correctIndex": 2,
+     "explanation": "Python starts at the first line and works down."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does \"run a program\" mean?",
+     "choices": [
+      "Make the computer follow it",
+      "Delete it from the computer",
+      "Print it on paper",
+      "Send it to a friend"
+     ],
+     "correctIndex": 0,
+     "explanation": "Running a program makes the computer carry out its instructions."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "You changed your code. What should you do to see the new result?",
+     "choices": [
+      "Wait for the output to change",
+      "Save it and run it again",
+      "Turn the computer off",
+      "Give the file a new name"
+     ],
+     "correctIndex": 1,
+     "explanation": "Old output stays as it was. Save and run again to see the change."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which word is shown second?\n\n```\nprint(\"Red\")\nprint(\"Blue\")\nprint(\"Green\")\n```",
+     "choices": [
+      "Red",
+      "Green",
+      "Blue",
+      "Nothing"
+     ],
+     "correctIndex": 2,
+     "explanation": "Lines run from top to bottom, so Blue is shown second."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `>>>` mean in the Python shell?",
+     "choices": [
+      "Your program has a mistake",
+      "The program has finished saving",
+      "Python is ready for you to type",
+      "You must type three arrows"
+     ],
+     "correctIndex": 2,
+     "explanation": "`>>>` is the prompt. You do not type it yourself."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You want to keep a program and use it again next week. Where should you write it?",
+     "choices": [
+      "In a file that you save",
+      "In the shell, one line at a time",
+      "In the output window",
+      "In the computer's calculator"
+     ],
+     "correctIndex": 0,
+     "explanation": "A saved .py file can be opened and run again. The shell is for quick tries."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How many lines of output does this program make?\n\n```\nprint(\"One\")\nprint(\"Two\")\nprint(\"Three\")\nprint(\"Four\")\n```",
+     "choices": [
+      "1",
+      "4",
+      "2",
+      "3"
+     ],
+     "correctIndex": 1,
+     "explanation": "There are four print instructions, and each makes one line."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which file name is the best choice for a Python program that greets people?",
+     "choices": [
+      "greeting.docx",
+      "greeting.png",
+      "py.greeting",
+      "greeting.py"
+     ],
+     "correctIndex": 3,
+     "explanation": "It ends in .py, and its name says what it does."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "This is saved in a file and run. What is shown?\n\n```\n10 + 5\nprint(\"Done\")\n```",
+     "choices": [
+      "`Done`",
+      "`15` and then `Done`",
+      "`10 + 5` and then `Done`",
+      "`15`"
+     ],
+     "correctIndex": 0,
+     "explanation": "In a file, Python works out 10 + 5 but shows only what is printed."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You type `7 + 1` in the shell and press Enter. Then you run a file that has only the line `7 + 1`. What do you see?",
+     "choices": [
+      "8 in the shell, 8 from the file",
+      "Nothing in the shell, 8 from the file",
+      "8 in the shell, nothing from the file",
+      "Nothing in the shell or from the file"
+     ],
+     "correctIndex": 2,
+     "explanation": "The shell shows the value of what you type. A file shows only what it prints."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The output should be Start, Middle, End. Which change fixes this program?\n\n```\nprint(\"Middle\")\nprint(\"Start\")\nprint(\"End\")\n```",
+     "choices": [
+      "Swap lines 2 and 3",
+      "Swap lines 1 and 3",
+      "Delete line 2",
+      "Swap lines 1 and 2"
+     ],
+     "correctIndex": 3,
+     "explanation": "Swapping lines 1 and 2 puts Start first and Middle second."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Ravi changes \"Hello\" to \"Welcome\" in his file and runs it, but he still sees Hello. What is the most likely reason?",
+     "choices": [
+      "He ran an older saved copy",
+      "Python remembers the first word",
+      "print works only once a day",
+      "Welcome is too long to show"
+     ],
+     "correctIndex": 0,
+     "explanation": "Python ran the saved version that still said Hello. Saving the right file and running it again fixes this."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A program has 5 lines, and every line is a `print` that shows one word. You move line 5 to the very top. Which word is now shown third?",
+     "choices": [
+      "The word that was on line 3",
+      "The word that was on line 4",
+      "The word that was on line 5",
+      "The word that was on line 2"
+     ],
+     "correctIndex": 3,
+     "explanation": "The new order is 5, 1, 2, 3, 4. The third is the old line 2."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "1.3 The print() Function",
+   "position": 3,
+   "objectives": "Print text and numbers\nTell the difference between text in quotes and a calculation\nPrint several items on one line\nControl output with sep, end and new lines",
+   "focus": "# Class notes\n\n`print()` shows things on the screen. You will use it in almost every program.\n\n## 1. Text goes in quotes\n\n```\nprint(\"I love maths\")\nprint('I love maths')\n```\n\nBoth lines show `I love maths`. You may use double or single quotes, but **start and end with the same kind**.\n\n:::definition String\nText inside quotes is called a **string**.\n:::\n\n## 2. Numbers and calculations need no quotes\n\n| Code | Output | Why |\n|---|---|---|\n| `print(7)` | `7` | A number |\n| `print(3 + 4)` | `7` | Python works it out |\n| `print(\"3 + 4\")` | `3 + 4` | In quotes, so it is shown as it is |\n\n:::key Quotes mean \"show exactly this\"\nWithout quotes, Python works it out. With quotes, Python shows the text as it is.\n:::\n\n## 3. Several items at once\n\nPut commas between the items. Python adds **one space** between them.\n\n```\nprint(\"I am\", 12, \"years old\")\nprint(\"5 + 6 =\", 5 + 6)\n```\n\nOutput:\n\n```\nI am 12 years old\n5 + 6 = 11\n```\n\n## 4. Blank lines\n\nAn empty `print()` shows a blank line.\n\n```\nprint(\"Top\")\nprint()\nprint(\"Bottom\")\n```\n\n## 5. Quotes inside text\n\nUse the other kind of quotes on the outside.\n\n```\nprint(\"It's raining\")\nprint('She said \"Hi\"')\n```\n\n:::warning Three common mistakes\n- `Print(\"Hi\")` fails. Python cares about capital letters, so write `print`.\n- `print(\"Hi)` fails, because the closing quote is missing.\n- `print(Hi)` fails, because Python thinks `Hi` is a name it should know.\n:::\n\n## 6. More control (Grades 6 and up)\n\n| Code | Output | What it does |\n|---|---|---|\n| `print(1, 2, 3, sep=\"-\")` | `1-2-3` | `sep` goes **between** items |\n| `print(\"Hi\", end=\"!\")` | `Hi!` | `end` goes **after** the last item, instead of a new line |\n| `print(\"A\\nB\")` | A, then B on the next line | `\\n` starts a new line |\n\n```\nprint(\"Loading\", end=\"...\")\nprint(\"done\")\n```\n\nOutput:\n\n```\nLoading...done\n```\n\n## Try it yourself\n\nUse one `print` and let Python do the multiplying to show: `12 x 5 = 60`\n\n:::solution Show an answer\n```\nprint(\"12 x 5 =\", 12 * 5)\n```\nIn Python, `*` means multiply.\n:::\n\n:::challenge For Grades 6 and up\nUse one `print` with `sep` to show today's date like this: `25/12/2026`\n\n:::solution Show an answer\n```\nprint(25, 12, 2026, sep=\"/\")\n```\n:::\n:::\n\n## Remember\n\n- Quotes for text, no quotes for calculations.\n- Commas add a space between items.\n- `print` starts with a small p.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which line shows the word Hello?",
+     "choices": [
+      "`print(\"Hello\")`",
+      "`Print(\"Hello\")`",
+      "`print(Hello)`",
+      "`show(\"Hello\")`"
+     ],
+     "correctIndex": 0,
+     "explanation": "print has a small p, and text needs quotes."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does this show?\n\n```\nprint(8 + 2)\n```",
+     "choices": [
+      "`8 + 2`",
+      "`82`",
+      "`8 2`",
+      "`10`"
+     ],
+     "correctIndex": 3,
+     "explanation": "There are no quotes, so Python works out 8 + 2."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does this show?\n\n```\nprint(\"8 + 2\")\n```",
+     "choices": [
+      "`10`",
+      "`82`",
+      "`\"8 + 2\"`",
+      "`8 + 2`"
+     ],
+     "correctIndex": 3,
+     "explanation": "In quotes it is text, so it is shown as it is."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is text inside quotes called?",
+     "choices": [
+      "A number",
+      "A string",
+      "A comment",
+      "A bug"
+     ],
+     "correctIndex": 1,
+     "explanation": "In Python, text inside quotes is a string."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does an empty `print()` show?",
+     "choices": [
+      "A blank line",
+      "The word print",
+      "The number 0",
+      "An error message"
+     ],
+     "correctIndex": 0,
+     "explanation": "print with nothing inside just moves to a new line, leaving a blank one."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does this show?\n\n```\nprint(\"Total:\", 4 * 5)\n```",
+     "choices": [
+      "`Total: 4 * 5`",
+      "`Total:20`",
+      "`Total: 20`",
+      "`Total:, 20`"
+     ],
+     "correctIndex": 2,
+     "explanation": "The comma adds one space, and Python works out 4 * 5."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which line shows this exactly? It's fun",
+     "choices": [
+      "`print('It's fun')`",
+      "`print(It's fun)`",
+      "`print(\"It's fun)`",
+      "`print(\"It's fun\")`"
+     ],
+     "correctIndex": 3,
+     "explanation": "The text has a single quote in it, so use double quotes outside, at both ends."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does this show?\n\n```\nprint(\"7\", 7, \"7 + 7\", 7 + 7)\n```",
+     "choices": [
+      "`7 7 14 14`",
+      "`7, 7, 7 + 7, 14`",
+      "`7 7 7 + 7 14`",
+      "`7 7 7 + 7 7 + 7`"
+     ],
+     "correctIndex": 2,
+     "explanation": "Items in quotes are shown as they are. Only the last item, without quotes, is worked out."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How many lines of output are there, counting blank ones?\n\n```\nprint(\"Name\")\nprint()\nprint()\nprint(\"Age\")\n```",
+     "choices": [
+      "2",
+      "3",
+      "4",
+      "1"
+     ],
+     "correctIndex": 2,
+     "explanation": "Name, two blank lines, then Age: 4 lines."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does this show?\n\n```\nprint(\"sun\" + \"flower\")\n```",
+     "choices": [
+      "`sunflower`",
+      "`sun flower`",
+      "`sun + flower`",
+      "`sun+flower`"
+     ],
+     "correctIndex": 0,
+     "explanation": "The + sign joins two strings with no space added. A comma would add a space."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does this show?\n\n```\nprint(9, 30, sep=\":\")\n```",
+     "choices": [
+      "`9:30`",
+      "`9 30:`",
+      "`9 : 30`",
+      "`930:`"
+     ],
+     "correctIndex": 0,
+     "explanation": "sep goes between the items, in place of the usual space."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does this show?\n\n```\nprint(\"A\", end=\"-\")\nprint(\"B\", end=\"-\")\nprint(\"C\")\n```",
+     "choices": [
+      "`A-B-C-`",
+      "`A-B-C`",
+      "`A B C`",
+      "`-A-B-C`"
+     ],
+     "correctIndex": 1,
+     "explanation": "The first two prints end with a dash instead of a new line. The last one ends normally."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "How many lines of output does this make?\n\n```\nprint(\"one\\ntwo\")\nprint(\"three\", end=\" \")\nprint(\"four\")\n```",
+     "choices": [
+      "2",
+      "4",
+      "5",
+      "3"
+     ],
+     "correctIndex": 3,
+     "explanation": "\"one\" and \"two\" are on separate lines because of \\n. \"three four\" share a line because of end."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does this show?\n\n```\nprint(\"2\" + \"3\", 2 + 3, sep=\"=\")\n```",
+     "choices": [
+      "`5=5`",
+      "`2+3=5`",
+      "`23=5`",
+      "`23 = 5`"
+     ],
+     "correctIndex": 2,
+     "explanation": "\"2\" + \"3\" joins text to make 23. 2 + 3 adds numbers to make 5. sep puts = between them with no spaces."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which line shows `3 x 4 = 12`, with Python working out the 12?",
+     "choices": [
+      "`print(\"3 x 4 = 3 * 4\")`",
+      "`print(\"3 x 4 =\", 3 * 4)`",
+      "`print(\"3 x 4 =\" 3 * 4)`",
+      "`print(3 x 4 =, 3 * 4)`"
+     ],
+     "correctIndex": 1,
+     "explanation": "The text is in quotes, a comma follows it, and the calculation has no quotes. The others either show 3 * 4 as text or have a syntax error."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "1.4 Comments and Reading Error Messages",
+   "position": 4,
+   "objectives": "Write useful comments with #\nFind the line and the type of an error in an error message\nFix common beginner errors\nTell the difference between an error message and a wrong answer",
+   "focus": "# Class notes\n\nEvery programmer sees error messages. They are not telling you off. They are **clues**.\n\n## 1. Comments are notes for people\n\nPython ignores everything after a `#` on that line.\n\n```\n# This program shows the area of a rectangle\nprint(6 * 4)  # length times width\n```\n\nOutput: `24`\n\n:::tip Good comments say why\n`# 20% off for the sale` is useful. `# prints a number` is not, because the code already says that.\n:::\n\nYou can also put `#` in front of a line to switch it off for a while. This is called **commenting out** the line.\n\n:::warning A # inside quotes is just text\n`print(\"We are #1\")` shows `We are #1`.\n:::\n\n## 2. How to read an error message\n\nThis program has a mistake on line 2:\n\n```\nprint(\"Start\")\nprnt(\"Hello\")\n```\n\nPython shows something like this:\n\n```\nStart\nTraceback (most recent call last):\n  File \"hello.py\", line 2, in <module>\n    prnt(\"Hello\")\nNameError: name 'prnt' is not defined\n```\n\n:::key Read it in this order\n1. **The last line** says what kind of error it is.\n2. **The line number** says where to look.\n3. **Look at that line**, and at the line just above it.\n:::\n\nHere Python does not know the name `prnt`. It should be `print`. Your version of Python may word its messages a little differently.\n\n## 3. Errors you will meet first\n\n| Error | What it usually means | Example |\n|---|---|---|\n| **SyntaxError** | The code breaks Python's writing rules: a missing quote or bracket | `print(\"Hi)` |\n| **NameError** | Python does not know that name: a spelling mistake, a wrong capital or missing quotes | `Print(\"Hi\")` |\n| **IndentationError** | There are spaces at the start of a line where they do not belong | a line starting with extra spaces |\n| **TypeError** | You mixed things that do not go together | `print(\"Age: \" + 12)` |\n| **ZeroDivisionError** | You divided by zero | `print(5 / 0)` |\n\n## 4. When does the program stop?\n\n- With a **SyntaxError** or **IndentationError**, nothing runs at all. Python checks the writing of the whole file first.\n- With the other errors in the table, the lines **before** the mistake run, and then the program stops.\n\n## 5. The sneaky kind: no message, wrong answer\n\n```\n# Area of a rectangle, 6 by 4\nprint(6 + 4)\n```\n\nThis runs and shows `10`, but the area is 24. This is a **logic error**. Python cannot see it, so **check your answers yourself**.\n\n## Try it yourself\n\nFind and fix the two mistakes:\n\n```\nPrint(\"My sums\")\nprint(\"5 + 5 =\", 5 + 5\n```\n\n:::solution Show the answer\n```\nprint(\"My sums\")\nprint(\"5 + 5 =\", 5 + 5)\n```\n`Print` needs a small p, and line 2 needs a closing bracket.\n:::\n\n:::challenge For Grades 6 and up\nHow many lines does this show before it stops, and which error does it give?\n\n```\nprint(\"A\")\nprint(\"B\")\nprint(10 / 0)\nprint(\"C\")\n```\n\n:::solution Show the answer\nTwo lines, `A` and `B`. Then it stops with a ZeroDivisionError, so `C` is never shown.\n:::\n:::\n\n## Remember\n\n- `#` starts a comment, and Python ignores it.\n- Read the last line of the error first, then find the line number.\n- No error message does not mean the answer is right.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which symbol starts a comment in Python?",
+     "choices": [
+      "`#`",
+      "`!`",
+      "`?`",
+      "`@`"
+     ],
+     "correctIndex": 0,
+     "explanation": "Python ignores everything after # on that line, unless the # is inside quotes."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does this show?\n\n```\n# print(\"Cat\")\nprint(\"Dog\")\n```",
+     "choices": [
+      "`Dog`",
+      "`Cat`",
+      "`Cat` and then `Dog`",
+      "`# Dog`"
+     ],
+     "correctIndex": 0,
+     "explanation": "Line 1 is a comment, so only Dog is printed."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Who are comments written for?",
+     "choices": [
+      "The Python interpreter",
+      "The computer screen",
+      "The keyboard",
+      "People reading the code"
+     ],
+     "correctIndex": 3,
+     "explanation": "Python ignores comments. They help you and other people understand the code."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "An error message ends with `NameError`. Which part of the message tells you where to look?",
+     "choices": [
+      "The word Traceback",
+      "The colour of the text",
+      "The line number",
+      "The length of the message"
+     ],
+     "correctIndex": 2,
+     "explanation": "The line number takes you to the place where Python had the problem."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What should you do first when you see an error message?",
+     "choices": [
+      "Delete the program",
+      "Restart the computer",
+      "Type the code faster",
+      "Read its last line"
+     ],
+     "correctIndex": 3,
+     "explanation": "The last line names the type of error and gives a clue."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which error does this program give?\n\n```\nPrint(\"Hi\")\n```",
+     "choices": [
+      "`SyntaxError`",
+      "`TypeError`",
+      "`IndentationError`",
+      "`NameError`"
+     ],
+     "correctIndex": 3,
+     "explanation": "Python knows print, but not Print with a capital P, so it is an unknown name."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which error does this program give?\n\n```\nprint(\"Hello)\n```",
+     "choices": [
+      "`NameError`",
+      "`TypeError`",
+      "`SyntaxError`",
+      "`ZeroDivisionError`"
+     ],
+     "correctIndex": 2,
+     "explanation": "The closing quote is missing, which breaks Python's writing rules."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which error does this program give?\n\n```\nprint(Hello)\n```",
+     "choices": [
+      "`SyntaxError`",
+      "`NameError`",
+      "`IndentationError`",
+      "`TypeError`"
+     ],
+     "correctIndex": 1,
+     "explanation": "Without quotes, Python looks for something named Hello and does not find it."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does this show?\n\n```\nprint(\"Room #5\")  # my room\n```",
+     "choices": [
+      "`Room`",
+      "`Room #5 # my room`",
+      "`Room #5`",
+      "`Room #5 my room`"
+     ],
+     "correctIndex": 2,
+     "explanation": "The first # is inside quotes, so it is text. The second # starts a comment."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A program should show the total of 5 and 3. It runs without any error message and shows 2. What kind of mistake is this?",
+     "choices": [
+      "A syntax error",
+      "A name error",
+      "A logic error",
+      "An indentation error"
+     ],
+     "correctIndex": 2,
+     "explanation": "The code is valid, but it does the wrong thing: it subtracts instead of adding."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What is shown before this program stops with an error?\n\n```\nprint(\"One\")\nprint(\"Two\")\nprnt(\"Three\")\nprint(\"Four\")\n```",
+     "choices": [
+      "Nothing at all",
+      "One and Two",
+      "One, Two and Four",
+      "One, Two and Three"
+     ],
+     "correctIndex": 1,
+     "explanation": "prnt is a NameError, found only when line 3 runs. Lines 1 and 2 have already run, and line 4 never does."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does this program show, apart from the error message?\n\n```\nprint(\"One\")\nprint(\"Two\")\nprint(\"Three\"\n```",
+     "choices": [
+      "One",
+      "One and Two",
+      "One, Two and Three",
+      "Nothing at all"
+     ],
+     "correctIndex": 3,
+     "explanation": "The missing bracket is a SyntaxError. Python checks the whole file first, so nothing runs."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which error does this program give?\n\n```\nprint(\"Score: \" + 10)\n```",
+     "choices": [
+      "`TypeError`",
+      "`NameError`",
+      "`SyntaxError`",
+      "`ZeroDivisionError`"
+     ],
+     "correctIndex": 0,
+     "explanation": "+ cannot join text and a number. Use a comma instead: print(\"Score:\", 10)."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which comment is the most useful for this line?\n\n```\nprint(250 * 12)\n```",
+     "choices": [
+      "`# yearly fee: 250 a month for 12 months`",
+      "`# prints 250 times 12 on the screen`",
+      "`# this is a line of Python code here`",
+      "`# the star means multiply in Python`"
+     ],
+     "correctIndex": 0,
+     "explanation": "It says what the numbers mean, which the code cannot tell you."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "How many mistakes stop this program from running correctly?\n\n```\n# My shop\nprint(\"Apples:\" 5)\nPrint(\"Pears:\", 3)\nprint(\"Total:\", 5 + 3)\n```",
+     "choices": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
+     "correctIndex": 1,
+     "explanation": "Line 2 needs a comma after the text, and line 3 needs a small p. Lines 1 and 4 are fine."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}

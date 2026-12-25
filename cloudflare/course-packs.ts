@@ -31,6 +31,7 @@ import geometry4 from "../content/high-school-geometry/packs/unit-4.json" with {
 import geometry3 from "../content/high-school-geometry/packs/unit-3.json" with { type: "json" };
 import geometry2 from "../content/high-school-geometry/packs/unit-2.json" with { type: "json" };
 import geometry1 from "../content/high-school-geometry/packs/unit-1.json" with { type: "json" };
+<<<<<<< HEAD
 import preCalc11_1 from "../content/pre-calculus-11/packs/unit-1.json" with { type: "json" };
 import preCalc11_2 from "../content/pre-calculus-11/packs/unit-2.json" with { type: "json" };
 import preCalc11_3 from "../content/pre-calculus-11/packs/unit-3.json" with { type: "json" };
@@ -40,6 +41,9 @@ import preCalc11_6 from "../content/pre-calculus-11/packs/unit-6.json" with { ty
 import preCalc11_7 from "../content/pre-calculus-11/packs/unit-7.json" with { type: "json" };
 import preCalc11_8 from "../content/pre-calculus-11/packs/unit-8.json" with { type: "json" };
 import preCalc11_9 from "../content/pre-calculus-11/packs/unit-9.json" with { type: "json" };
+=======
+import python1 from "../content/python-for-beginners/packs/unit-1.json" with { type: "json" };
+>>>>>>> 5bb3728 (Python for Beginners: Unit 1 notes and quizzes)
 
 interface PackQ { difficulty: string; calculator?: number; stem: string; choices: string[]; correctIndex: number; explanation: string }
 interface PackF { kind: string; calculator: number; difficulty: string; stem: string; rubric: { points: number; criterion: string }[]; solution: string }
@@ -50,8 +54,12 @@ function calculus(course: string, bc: boolean): Pack[] {
   let position = 0; // Unit 0 comes first, so topic 1.1 is number 1, as in the AB course already on the site
   return CALC.map((u) => ({ course, name: u.name, create: true, topics: u.topics.filter((t) => bc || !t.bc).map((t) => ({ ...t, position: position++ })) })).filter((u) => u.topics.length);
 }
+<<<<<<< HEAD
 const PACKS: Pack[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack, ...calculus("AP Calculus AB", false), ...calculus("AP Calculus BC", true), geometry1 as Pack, geometry2 as Pack, geometry3 as Pack, geometry4 as Pack, geometry5 as Pack, geometry6 as Pack, geometry7 as Pack, geometry8 as Pack, geometry9 as Pack, geometry10 as Pack,
   ...([preCalc11_1, preCalc11_2, preCalc11_3, preCalc11_4, preCalc11_5, preCalc11_6, preCalc11_7, preCalc11_8, preCalc11_9] as Pack[])];
+=======
+const PACKS: Pack[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack, ...calculus("AP Calculus AB", false), ...calculus("AP Calculus BC", true), geometry1 as Pack, geometry2 as Pack, geometry3 as Pack, geometry4 as Pack, geometry5 as Pack, geometry6 as Pack, geometry7 as Pack, geometry8 as Pack, geometry9 as Pack, geometry10 as Pack, python1 as Pack];
+>>>>>>> 5bb3728 (Python for Beginners: Unit 1 notes and quizzes)
 const FRQ_MINUTES = 17;
 
 // "**Medium · Calculator** · " in front of a lesson question, like the Low/Medium/High labels of the Class 10 course.
