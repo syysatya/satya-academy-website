@@ -1,0 +1,821 @@
+{
+ "course": "Pre-Calculus 11",
+ "name": "Chapter 9: Financial Mathematics",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "9.1 Simple Interest and Compound Interest",
+   "position": 59,
+   "focus": "## In this lesson\nCalculate and compare simple and compound interest on savings and debts.\n\n:::key\n**Simple**: $I = Prt$. **Compound**: $A = P(1 + i)^n$, where $i = \\frac{\\text{annual rate}}{\\text{periods per year}}$ and $n$ is the total number of periods. Compound interest earns interest on interest.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "How much simple interest does $3000 earn in 4 years at 5% per year?",
+     "choices": [
+      "$600.00",
+      "$646.52",
+      "$3600.00",
+      "$150.00"
+     ],
+     "correctIndex": 0,
+     "explanation": "$I = 3000 \\times 0.05 \\times 4 = 600$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "An investment of $5000 earns 4% per year, compounded annually. What is it worth after 3 years?",
+     "choices": [
+      "$624.32",
+      "$5200.00",
+      "$5600.00",
+      "$5624.32"
+     ],
+     "correctIndex": 3,
+     "explanation": "$A = 5000(1.04)^3 \\approx 5624.32$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Interest is 6% per year, compounded monthly, for 5 years. What are $i$ and $n$?",
+     "choices": [
+      "$i = 0.005$ and $n = 5$",
+      "$i = 0.06$ and $n = 60$",
+      "$i = 0.005$ and $n = 60$",
+      "$i = 0.06$ and $n = 5$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$i = \\frac{0.06}{12}$ and $n = 12 \\times 5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A deposit of $2000 earns 6% per year, compounded monthly, for 5 years. What is the final amount?",
+     "choices": [
+      "$2676.45",
+      "$2697.70",
+      "$2050.50",
+      "$2600.00"
+     ],
+     "correctIndex": 1,
+     "explanation": "$A = 2000(1.005)^{60} \\approx 2697.70$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph compares two investments of $1000 at the same annual rate.\n\n![Two growth graphs from 1000 dollars: a straight line A and an upward curve B](/course-img/pre-calculus-11/c9-grow.svg)\n\nWhich statement is true?",
+     "choices": [
+      "$A$ is simple interest and $B$ is compound interest.",
+      "$A$ is compound interest and $B$ is simple interest.",
+      "Both are compound interest.",
+      "Both are simple interest."
+     ],
+     "correctIndex": 0,
+     "explanation": "Simple interest adds the same amount each year (a line). Compound interest grows by a larger amount each year (a curve)."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "How much **more** does $3000 earn in 4 years at 5% compounded annually than at 5% simple interest?",
+     "choices": [
+      "$30.00",
+      "$600.00",
+      "$646.52",
+      "$46.52"
+     ],
+     "correctIndex": 3,
+     "explanation": "Compound: $3000(1.05)^4 - 3000 \\approx 646.52$. Simple: $600$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "At the same annual rate, which compounding gives the greatest amount?",
+     "choices": [
+      "Monthly",
+      "Semi-annually",
+      "Daily",
+      "Annually"
+     ],
+     "correctIndex": 2,
+     "explanation": "The more often interest is added, the sooner it earns its own interest."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "How much must be invested now at 5% per year, compounded annually, to have $10 000 in 6 years?",
+     "choices": [
+      "$13 400.96",
+      "$7462.15",
+      "$7000.00",
+      "$7692.31"
+     ],
+     "correctIndex": 1,
+     "explanation": "$P = \\frac{10000}{(1.05)^6} \\approx 7462.15$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "9.2 Investments Using Compound Interest",
+   "position": 60,
+   "focus": "## In this lesson\nFind the value of single and regular investments, using formulas or a finance (TVM) solver.\n\n:::key\nFor equal deposits $R$ at the **end** of each period: $FV = \\frac{R\\left[(1 + i)^n - 1\\right]}{i}$. On a TVM solver, money you pay in is negative and money you receive is positive.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "A deposit of $2500 earns 4.8% per year, compounded monthly. What is it worth after 2 years?",
+     "choices": [
+      "$2745.76",
+      "$2751.37",
+      "$2740.00",
+      "$2520.04"
+     ],
+     "correctIndex": 1,
+     "explanation": "$A = 2500(1.004)^{24} \\approx 2751.37$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "You deposit $200 at the end of every month for 10 years. How many payments do you make, and how much do you deposit in total?",
+     "choices": [
+      "$120$ payments, $24 000",
+      "$12$ payments, $2400",
+      "$120$ payments, $2400",
+      "$10$ payments, $2000"
+     ],
+     "correctIndex": 0,
+     "explanation": "$12 \\times 10 = 120$, and $120 \\times 200 = 24\\,000$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "You deposit $200 at the end of every month for 10 years, at 4.8% per year compounded monthly. What is the final value?",
+     "choices": [
+      "$24 000.00",
+      "$29 904.63",
+      "$38 748.91",
+      "$30 726.39"
+     ],
+     "correctIndex": 3,
+     "explanation": "$FV = \\frac{200\\left[(1.004)^{120} - 1\\right]}{0.004} \\approx 30\\,726.39$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "You deposit $1000 at the end of each year for 8 years, at 5% compounded annually. How much of the final value is **interest**?",
+     "choices": [
+      "$1477.46",
+      "$9549.11",
+      "$1549.11",
+      "$400.00"
+     ],
+     "correctIndex": 2,
+     "explanation": "$FV = \\frac{1000\\left[(1.05)^8 - 1\\right]}{0.05} \\approx 9549.11$. You deposited $8000$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A TVM solver shows N = 60, I% = 3, PV = 0, PMT = -150, P/Y = 12, C/Y = 12. What does it describe?",
+     "choices": [
+      "Monthly deposits of $150 for 60 years at 3%",
+      "Monthly deposits of $150 for 5 years at 3% per year",
+      "Yearly deposits of $150 for 60 years at 3%",
+      "A loan of $150 repaid over 60 years"
+     ],
+     "correctIndex": 1,
+     "explanation": "$60$ payments at $12$ per year is $5$ years. PV = 0 means nothing was there at the start."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "You want $20 000 in 5 years. The account pays 4.8% per year, compounded monthly. What deposit is needed at the end of each month?",
+     "choices": [
+      "$295.60",
+      "$333.33",
+      "$317.78",
+      "$375.60"
+     ],
+     "correctIndex": 0,
+     "explanation": "$R = \\frac{20000 \\times 0.004}{(1.004)^{60} - 1} \\approx 295.594$. Round **up** to 295.60 to be sure of reaching the goal."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The Rule of 72 says money doubles in about $\\frac{72}{r}$ years, where $r$ is the annual percent rate. About how long does money take to double at 6%?",
+     "choices": [
+      "$6$ years",
+      "$16.7$ years",
+      "$4.3$ years",
+      "$12$ years"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\frac{72}{6} = 12$. The exact time with annual compounding is about $11.9$ years."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Ravi deposits $100 a month from age 25 to 45 at 6% per year, compounded monthly. About how much does he have at age 45?",
+     "choices": [
+      "$25 440",
+      "$79 582",
+      "$46 204",
+      "$24 000"
+     ],
+     "correctIndex": 2,
+     "explanation": "$FV = \\frac{100\\left[(1.005)^{240} - 1\\right]}{0.005} \\approx 46\\,204$. He deposited only $24\\,000$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "9.3 Basic Loans Using Compound Interest",
+   "position": 61,
+   "focus": "## In this lesson\nFind loan payments, the total cost of borrowing, and how extra payments change a loan.\n\n:::key\nFor equal payments $R$ on a loan $PV$: $R = \\frac{PV \\times i}{1 - (1 + i)^{-n}}$. **Total interest** = (all payments) − (amount borrowed).\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "A loan has 48 monthly payments of $352.28. The amount borrowed was $15 000. How much interest is paid?",
+     "choices": [
+      "$16 909.44",
+      "$352.28",
+      "$1909.44",
+      "$3600.00"
+     ],
+     "correctIndex": 2,
+     "explanation": "$48 \\times 352.28 = 16\\,909.44$, minus $15\\,000$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which change **lowers** the total interest on a loan?",
+     "choices": [
+      "Making smaller payments",
+      "Paying it back over a shorter time",
+      "Paying it back over a longer time",
+      "A higher interest rate"
+     ],
+     "correctIndex": 1,
+     "explanation": "A shorter loan has less time to build up interest."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A $15 000 car loan at 6% per year, compounded monthly, is repaid monthly over 4 years. What is the payment?",
+     "choices": [
+      "$352.28",
+      "$312.50",
+      "$387.50",
+      "$330.00"
+     ],
+     "correctIndex": 0,
+     "explanation": "$R = \\frac{15000 \\times 0.005}{1 - (1.005)^{-48}} \\approx 352.28$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "For a $15 000 loan at 6% per year, compounded monthly, with payments of $352.28, how much of the **first** payment goes to the principal?",
+     "choices": [
+      "$75.00",
+      "$352.28",
+      "$312.50",
+      "$277.28"
+     ],
+     "correctIndex": 3,
+     "explanation": "The first month's interest is $15000 \\times 0.005 = 75$, and $352.28 - 75 = 277.28$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph shows the balance of a loan.\n\n![Loan balance falling from 15000 dollars to 0 over 48 months, slowly at first and faster later](/course-img/pre-calculus-11/c9-loan.svg)\n\nWhy does the balance fall faster near the end?",
+     "choices": [
+      "The interest rate goes down over time.",
+      "The payments get bigger every month.",
+      "More of each payment goes to the principal as the interest gets smaller.",
+      "The bank adds extra payments."
+     ],
+     "correctIndex": 2,
+     "explanation": "The payment is constant, but interest is charged on a smaller balance each month."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "You can afford $300 a month for 5 years, at 6% per year compounded monthly. How much can you borrow?",
+     "choices": [
+      "$13 463.74",
+      "$15 517.67",
+      "$18 000.00",
+      "$20 931.01"
+     ],
+     "correctIndex": 1,
+     "explanation": "$PV = \\frac{300\\left[1 - (1.005)^{-60}\\right]}{0.005} \\approx 15\\,517.67$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A $25 000 loan at 7% per year, compounded monthly, costs $495.03 a month over 5 years or $771.93 a month over 3 years. About how much interest does the 3-year loan save?",
+     "choices": [
+      "$1912",
+      "$276",
+      "$4702",
+      "$2789"
+     ],
+     "correctIndex": 0,
+     "explanation": "$60 \\times 495.03 = 29\\,701.80$ and $36 \\times 771.93 = 27\\,789.48$. The difference is $1912.32$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A credit card charges 1.5% per month. You owe $2000, make no new purchases and pay $60 a month. After the first payment, how much do you owe?",
+     "choices": [
+      "$1910.00",
+      "$1940.00",
+      "$2030.00",
+      "$1970.00"
+     ],
+     "correctIndex": 3,
+     "explanation": "Interest is $2000 \\times 0.015 = 30$, so the balance is $2000 + 30 - 60 = 1970$. Half of the payment went to interest."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "9.4 Mortgages",
+   "position": 62,
+   "focus": "## In this lesson\nWork with Canadian mortgages: amortization, term, semi-annual compounding and total cost.\n\n:::key\n**Amortization** is the time to pay off the whole mortgage; the **term** is how long the current contract lasts. Canadian fixed-rate mortgages are compounded **semi-annually**, so on a TVM solver use P/Y = 12 and C/Y = 2.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "A mortgage has a 5-year term and a 25-year amortization. What happens after 5 years?",
+     "choices": [
+      "The payments stop for 20 years.",
+      "The house must be sold.",
+      "The mortgage is fully paid.",
+      "The remaining balance is renewed at a new rate, or paid off."
+     ],
+     "correctIndex": 3,
+     "explanation": "The term is only the length of the contract. Most of the debt is still left."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "A house costs $500 000, and the buyer makes a 20% down payment. How big is the mortgage?",
+     "choices": [
+      "$100 000",
+      "$480 000",
+      "$400 000",
+      "$600 000"
+     ],
+     "correctIndex": 2,
+     "explanation": "$500\\,000 \\times 0.80 = 400\\,000$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For a Canadian fixed-rate mortgage with monthly payments, which TVM settings are correct?",
+     "choices": [
+      "P/Y = 2, C/Y = 12",
+      "P/Y = 12, C/Y = 2",
+      "P/Y = 12, C/Y = 12",
+      "P/Y = 2, C/Y = 2"
+     ],
+     "correctIndex": 1,
+     "explanation": "There are $12$ payments a year, and interest is compounded semi-annually, which is twice a year."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A mortgage of $400 000 at 5% per year, compounded semi-annually, is amortized over 25 years. What is the monthly payment?",
+     "choices": [
+      "$2326.42",
+      "$2338.36",
+      "$1666.67",
+      "$1333.33"
+     ],
+     "correctIndex": 0,
+     "explanation": "The monthly rate is $(1.025)^{\\frac{1}{6}} - 1 \\approx 0.0041239$. Then $R = \\frac{400000 \\times 0.0041239}{1 - (1.0041239)^{-300}} \\approx 2326.42$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Payments of $2326.42 are made monthly for 25 years on a $400 000 mortgage. How much interest is paid in total?",
+     "choices": [
+      "$697 926",
+      "$97 926",
+      "$500 000",
+      "$297 926"
+     ],
+     "correctIndex": 3,
+     "explanation": "$300 \\times 2326.42 = 697\\,926$, minus $400\\,000$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A $400 000 mortgage at 5% has payments of $2326.42 over 25 years or $2628.50 over 20 years. About how much interest does the 20-year plan save?",
+     "choices": [
+      "$90 624",
+      "$18 125",
+      "$67 086",
+      "$302"
+     ],
+     "correctIndex": 2,
+     "explanation": "$300 \\times 2326.42 - 240 \\times 2628.50 = 697\\,926 - 630\\,840$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The bar shows where the first payment on a mortgage goes.\n\n![Bar for one payment of 2326 dollars split into 1650 interest and 676 principal](/course-img/pre-calculus-11/c9-bar.svg)\n\nWhich statement is true?",
+     "choices": [
+      "The payment is split evenly.",
+      "Most of the first payment is interest.",
+      "The split stays the same for 25 years.",
+      "Most of the first payment is principal."
+     ],
+     "correctIndex": 1,
+     "explanation": "About $\\frac{1650}{2326} \\approx 71\\%$ is interest. The principal part grows over time."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A mortgage of $360 000 at 4% per year, compounded semi-annually, has payments of $1893.67. How much is still owed after the **first** payment?",
+     "choices": [
+      "$359 296.45",
+      "$360 000.00",
+      "$359 306.33",
+      "$358 106.33"
+     ],
+     "correctIndex": 0,
+     "explanation": "The monthly rate is $(1.02)^{\\frac{1}{6}} - 1 \\approx 0.0033059$, so the interest is about $1190.12$. The principal paid is $1893.67 - 1190.12 = 703.55$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "9.5 Buying, Renting, and Leasing",
+   "position": 63,
+   "focus": "## In this lesson\nCompare the full cost of buying, renting and leasing, and consider appreciation and depreciation.\n\n:::key\nAdd up **every** cost over the same time: down payment, monthly payments, fees and upkeep. Then subtract what you still own at the end. Homes often **appreciate**; cars **depreciate**.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which is usually true about leasing a car?",
+     "choices": [
+      "You make monthly payments but do not own the car at the end.",
+      "You own the car after the last payment.",
+      "You pay the full price at the start.",
+      "There are no limits on distance driven."
+     ],
+     "correctIndex": 0,
+     "explanation": "A lease pays for the use of the car. Many leases also limit the kilometres."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "A lease costs $2500 down and $389 a month for 36 months. What is the total cost?",
+     "choices": [
+      "$17 004",
+      "$14 004",
+      "$2889",
+      "$16 504"
+     ],
+     "correctIndex": 3,
+     "explanation": "$2500 + 36 \\times 389 = 16\\,504$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A car costs $40 000 and loses 20% of its value each year. What is it worth after 3 years?",
+     "choices": [
+      "$16 000",
+      "$24 000",
+      "$20 480",
+      "$25 600"
+     ],
+     "correctIndex": 2,
+     "explanation": "$40000(0.80)^3 = 20\\,480$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph shows the value of a car.\n\n![Car value falling from 40000 dollars, steeply at first and then more slowly](/course-img/pre-calculus-11/c9-dep.svg)\n\nIn which year does the car lose the most value?",
+     "choices": [
+      "It loses the same amount every year.",
+      "The first year",
+      "The last year",
+      "The third year"
+     ],
+     "correctIndex": 1,
+     "explanation": "The percent is constant, so the largest value loses the most dollars."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Rent is $1500 a month and rises 3% each year. What is the monthly rent in the 5th year?",
+     "choices": [
+      "$1688.26",
+      "$1725.00",
+      "$1738.91",
+      "$1680.00"
+     ],
+     "correctIndex": 0,
+     "explanation": "There are $4$ increases by the 5th year: $1500(1.03)^4 \\approx 1688.26$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Buying a car costs $22 021 in loan payments, and it can be sold for $9000 after 4 years. Leasing it for the same 4 years costs $450 a month plus $3000 down. Which costs less overall, and by how much?",
+     "choices": [
+      "Buying, by $2579",
+      "Leasing, by $11 579",
+      "Leasing, by $421",
+      "Buying, by $11 579"
+     ],
+     "correctIndex": 3,
+     "explanation": "Leasing: $48 \\times 450 + 3000 = 24\\,600$. Buying: $22\\,021 - 9000 = 13\\,021$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A condo is bought for $450 000 and appreciates 3% per year. What is it worth after 5 years, to the nearest dollar?",
+     "choices": [
+      "$537 323",
+      "$517 500",
+      "$521 673",
+      "$463 500"
+     ],
+     "correctIndex": 2,
+     "explanation": "$450000(1.03)^5 \\approx 521\\,673$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A new car loses 30% of its value in the first year and 15% in each later year. What percent of the original price is left after 3 years, to the nearest percent?",
+     "choices": [
+      "$61\\%$",
+      "$51\\%$",
+      "$40\\%$",
+      "$43\\%$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$0.70 \\times 0.85 \\times 0.85 \\approx 0.506$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "9.6 Practice Test",
+   "position": 64,
+   "focus": "## In this lesson\nA mixed test on financial mathematics: 15 multiple-choice questions and 2 written-response questions. Allow about 50 minutes, with a calculator or a TVM solver.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "How much simple interest does $12 000 earn in 3 years at 5.5% per year?",
+     "choices": [
+      "$13 980.00",
+      "$1980.00",
+      "$2090.90",
+      "$660.00"
+     ],
+     "correctIndex": 1,
+     "explanation": "$12000 \\times 0.055 \\times 3 = 1980$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "An investment of $6000 earns 3% per year, compounded annually. What is it worth after 8 years?",
+     "choices": [
+      "$7600.62",
+      "$7379.24",
+      "$7440.00",
+      "$6180.00"
+     ],
+     "correctIndex": 0,
+     "explanation": "$6000(1.03)^8 \\approx 7600.62$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Interest is 4.5% per year, compounded quarterly, for 6 years. What are $i$ and $n$?",
+     "choices": [
+      "$i = 0.045$ and $n = 24$",
+      "$i = 0.00375$ and $n = 72$",
+      "$i = 0.01125$ and $n = 6$",
+      "$i = 0.01125$ and $n = 24$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Quarterly is $4$ times a year: $\\frac{0.045}{4}$ and $4 \\times 6$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What is the amortization period of a mortgage?",
+     "choices": [
+      "The length of the current contract",
+      "The time until the house is sold",
+      "The total time to pay it off completely",
+      "The time between payments"
+     ],
+     "correctIndex": 2,
+     "explanation": "The length of the current contract is the term."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A deposit of $8000 earns 4.5% per year, compounded quarterly. What is it worth after 6 years?",
+     "choices": [
+      "$10 160.00",
+      "$10 463.93",
+      "$8558.23",
+      "$10 418.08"
+     ],
+     "correctIndex": 1,
+     "explanation": "$8000(1.01125)^{24} \\approx 10\\,463.93$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "You deposit $250 at the end of every month for 6 years, at 5.4% per year compounded monthly. What is the final value?",
+     "choices": [
+      "$21 202.37",
+      "$18 000.00",
+      "$18 972.00",
+      "$24 868.44"
+     ],
+     "correctIndex": 0,
+     "explanation": "$FV = \\frac{250\\left[(1.0045)^{72} - 1\\right]}{0.0045} \\approx 21\\,202.37$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "An $18 000 loan at 7.8% per year, compounded monthly, is repaid monthly over 5 years. What is the payment?",
+     "choices": [
+      "$323.40",
+      "$300.00",
+      "$417.00",
+      "$363.25"
+     ],
+     "correctIndex": 3,
+     "explanation": "$R = \\frac{18000 \\times 0.0065}{1 - (1.0065)^{-60}} \\approx 363.25$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "For an $18 000 loan with 60 payments of $363.25, how much interest is paid?",
+     "choices": [
+      "$21 795.00",
+      "$7020.00",
+      "$3795.00",
+      "$1404.00"
+     ],
+     "correctIndex": 2,
+     "explanation": "$60 \\times 363.25 - 18\\,000 = 3795$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A TVM solver shows N = 300, I% = 4.5, PV = 500000, FV = 0, P/Y = 12, C/Y = 2. What does it describe?",
+     "choices": [
+      "A 25-year loan compounded monthly",
+      "A 25-year mortgage at 4.5%, compounded semi-annually",
+      "A 300-year loan at 4.5%",
+      "An investment of $500 000 for 25 years"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\frac{300}{12} = 25$ years, and C/Y = 2 is the usual Canadian mortgage compounding."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A mortgage of $500 000 at 4.5% per year, compounded semi-annually, is amortized over 25 years. What is the monthly payment?",
+     "choices": [
+      "$2767.36",
+      "$2779.16",
+      "$1666.67",
+      "$1875.00"
+     ],
+     "correctIndex": 0,
+     "explanation": "The monthly rate is $(1.0225)^{\\frac{1}{6}} - 1 \\approx 0.0037153$, and $n = 300$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which graph shows compound interest on a single deposit?\n\n![Four small graphs labelled A, B, C and D: a line, a rising curve getting steeper, a rising curve levelling off, and a horizontal line](/course-img/pre-calculus-11/c9-four.svg)",
+     "choices": [
+      "$C$",
+      "$D$",
+      "$A$",
+      "$B$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The amount grows by the same percent each period, so it rises more and more steeply."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A phone costs $1200. You put it on a credit card at 19.8% per year, which is 1.65% per month. How much interest is charged in the first month?",
+     "choices": [
+      "$198.00",
+      "$237.60",
+      "$19.80",
+      "$1.65"
+     ],
+     "correctIndex": 2,
+     "explanation": "$1200 \\times 0.0165 = 19.80$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A machine is bought for $32 000. It loses 15% of its value in the first year and 12% in each later year. What is it worth after 3 years?",
+     "choices": [
+      "$23 936.00",
+      "$21 063.68",
+      "$19 652.00",
+      "$19 520.00"
+     ],
+     "correctIndex": 1,
+     "explanation": "$32000 \\times 0.85 \\times 0.88^2 = 21\\,063.68$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "How many full years does it take for an investment to grow by at least 50% at 4% per year, compounded annually?",
+     "choices": [
+      "$11$ years",
+      "$13$ years",
+      "$12$ years",
+      "$10$ years"
+     ],
+     "correctIndex": 0,
+     "explanation": "$(1.04)^{10} \\approx 1.480$ and $(1.04)^{11} \\approx 1.539$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A family rents at $1800 a month, and the rent rises 3% at the start of each new year. How much rent do they pay in total over 5 years, to the nearest dollar?",
+     "choices": [
+      "$108 000",
+      "$125 206",
+      "$111 240",
+      "$114 677"
+     ],
+     "correctIndex": 3,
+     "explanation": "$21600(1 + 1.03 + 1.03^2 + 1.03^3 + 1.03^4) \\approx 114\\,677$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Written response",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "Compare two ways to invest $10 000 for 5 years: Bank A pays 5% per year compounded annually, and Bank B pays 5% per year compounded monthly.\n\n(a) Find the final amount at each bank.\n\n(b) State which is better and by how much, and explain why.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "(a) Bank A: 10000(1.05)^5 = 12 762.82 dollars"
+      },
+      {
+       "points": 1,
+       "criterion": "(a) Bank B: 10000(1 + 0.05/12)^60 = 12 833.59 dollars"
+      },
+      {
+       "points": 1,
+       "criterion": "(b) Bank B is better by 70.77 dollars"
+      },
+      {
+       "points": 1,
+       "criterion": "(b) Explains that monthly interest is added more often, so it earns interest sooner"
+      }
+     ],
+     "solution": "(a) Bank A: $10000(1.05)^5 \\approx 12\\,762.82$. Bank B: $10000\\left(1 + \\frac{0.05}{12}\\right)^{60} \\approx 12\\,833.59$.\n\n(b) Bank B gives 70.77 dollars more, because its interest is added every month and starts to earn interest sooner."
+    },
+    {
+     "kind": "Written response",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "Priya needs a $20 000 car. The dealer offers a loan at 4.8% per year, compounded monthly, over 4 years, or a 4-year lease at $350 a month with $2500 down. The car will be worth $9000 after 4 years.\n\n(a) Find the monthly loan payment and the total paid on the loan.\n\n(b) Find the total cost of the lease.\n\n(c) Which option costs less overall? Explain.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "(a) Monthly payment 458.78 dollars"
+      },
+      {
+       "points": 1,
+       "criterion": "(a) Total paid 48 × 458.78 = 22 021.44 dollars"
+      },
+      {
+       "points": 1,
+       "criterion": "(b) Lease total 48 × 350 + 2500 = 19 300 dollars"
+      },
+      {
+       "points": 1,
+       "criterion": "(c) Buying costs less: about 13 021 dollars after the 9000 dollar value, compared with 19 300 dollars"
+      }
+     ],
+     "solution": "(a) $R = \\frac{20000 \\times 0.004}{1 - (1.004)^{-48}} \\approx 458.78$, and the total is $48 \\times 458.78 = 22\\,021.44$.\n\n(b) $48 \\times 350 + 2500 = 19\\,300$.\n\n(c) After 4 years she owns a car worth 9000 dollars, so buying really costs about 13 021 dollars. That is less than the lease. The lease has lower monthly payments, but she owns nothing at the end."
+    }
+   ]
+  }
+ ]
+}

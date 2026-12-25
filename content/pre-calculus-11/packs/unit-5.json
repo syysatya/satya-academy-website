@@ -1,0 +1,821 @@
+{
+ "course": "Pre-Calculus 11",
+ "name": "Chapter 5: Trigonometry - Sine and Cosine Laws",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "5.1 Review of Right Triangle Trigonometry",
+   "position": 28,
+   "focus": "## In this lesson\nUse sine, cosine and tangent to find missing sides and angles in right triangles.\n\n:::key\n**SOH CAH TOA**: $\\sin\\theta = \\frac{\\text{opp}}{\\text{hyp}}$, $\\cos\\theta = \\frac{\\text{adj}}{\\text{hyp}}$, $\\tan\\theta = \\frac{\\text{opp}}{\\text{adj}}$. Use an inverse ratio to find an angle. Keep the calculator in **degree** mode.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "In a right triangle, the side opposite $\\angle A$ is $7$ and the side adjacent to $\\angle A$ is $24$. What is $\\sin A$?",
+     "choices": [
+      "$\\frac{24}{25}$",
+      "$\\frac{7}{25}$",
+      "$\\frac{25}{7}$",
+      "$\\frac{7}{24}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The hypotenuse is $\\sqrt{49 + 576} = 25$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "Find $x$, to the nearest tenth.\n\n![Right triangle with hypotenuse 15 cm and angle 38 degrees, x opposite the angle](/course-img/pre-calculus-11/c5-r1.svg)",
+     "choices": [
+      "$9.2$ cm",
+      "$11.7$ cm",
+      "$24.4$ cm",
+      "$11.8$ cm"
+     ],
+     "correctIndex": 0,
+     "explanation": "$x$ is opposite $38^\\circ$: $x = 15\\sin 38^\\circ \\approx 9.2$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "Find $\\theta$, to the nearest degree.\n\n![Right triangle with opposite side 9 m and adjacent side 14 m](/course-img/pre-calculus-11/c5-r2.svg)",
+     "choices": [
+      "$50^\\circ$",
+      "$40^\\circ$",
+      "$57^\\circ$",
+      "$33^\\circ$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\theta = \\tan^{-1}\\left(\\frac{9}{14}\\right) \\approx 33^\\circ$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "From a point $50$ m from the base of a tree on level ground, the angle of elevation of the top is $32^\\circ$. How tall is the tree, to the nearest metre?",
+     "choices": [
+      "$26$ m",
+      "$42$ m",
+      "$31$ m",
+      "$80$ m"
+     ],
+     "correctIndex": 2,
+     "explanation": "$h = 50\\tan 32^\\circ \\approx 31$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A $4.5$ m ladder leans against a wall with its foot $1.2$ m from the wall. What angle does it make with the ground, to the nearest degree?",
+     "choices": [
+      "$15^\\circ$",
+      "$75^\\circ$",
+      "$73^\\circ$",
+      "$65^\\circ$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\cos\\theta = \\frac{1.2}{4.5}$, so $\\theta \\approx 75^\\circ$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "In a right triangle, one leg is $8$ cm and the angle opposite it is $25^\\circ$. How long is the hypotenuse, to the nearest tenth?",
+     "choices": [
+      "$18.9$ cm",
+      "$17.2$ cm",
+      "$3.4$ cm",
+      "$8.8$ cm"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\sin 25^\\circ = \\frac{8}{h}$, so $h = \\frac{8}{\\sin 25^\\circ} \\approx 18.9$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "From the top of a $60$ m cliff, the angle of depression to a boat is $18^\\circ$. How far is the boat from the base of the cliff, to the nearest metre?",
+     "choices": [
+      "$194$ m",
+      "$63$ m",
+      "$19$ m",
+      "$185$ m"
+     ],
+     "correctIndex": 3,
+     "explanation": "The angle of elevation from the boat is also $18^\\circ$, so $d = \\frac{60}{\\tan 18^\\circ} \\approx 185$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Two points $A$ and $B$ are $40$ m apart, in line with a tower on level ground. The angles of elevation of the top are $30^\\circ$ from $A$ and $50^\\circ$ from $B$, the closer point. How tall is the tower, to the nearest metre?",
+     "choices": [
+      "$38$ m",
+      "$78$ m",
+      "$45$ m",
+      "$23$ m"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\frac{h}{\\tan 30^\\circ} - \\frac{h}{\\tan 50^\\circ} = 40$ gives $h \\approx 45$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.2 The Sine Law",
+   "position": 29,
+   "focus": "## In this lesson\nUse the sine law to find sides and angles when you know an angle and its opposite side.\n\n:::key\n$\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C}$. It needs one complete **opposite pair**, plus one more side or angle. Side $a$ is opposite angle $A$.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "In which case can you start with the sine law?",
+     "choices": [
+      "Only the three angles are known.",
+      "Two sides and the angle between them are known.",
+      "Two angles and one side are known.",
+      "Only the three sides are known."
+     ],
+     "correctIndex": 2,
+     "explanation": "The third angle follows from the $180^\\circ$ sum, so there is a complete opposite pair."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "Find side $b$, to the nearest tenth.\n\n![Triangle ABC with A 40 degrees, B 65 degrees and a 12 cm](/course-img/pre-calculus-11/c5-s1.svg)",
+     "choices": [
+      "$18.0$ cm",
+      "$16.9$ cm",
+      "$19.5$ cm",
+      "$8.5$ cm"
+     ],
+     "correctIndex": 1,
+     "explanation": "$b = \\frac{12\\sin 65^\\circ}{\\sin 40^\\circ} \\approx 16.9$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "In $\\triangle ABC$, $\\angle A = 52^\\circ$, $\\angle B = 71^\\circ$ and $c = 20$ cm. Find $a$, to the nearest tenth.",
+     "choices": [
+      "$18.8$ cm",
+      "$16.7$ cm",
+      "$21.3$ cm",
+      "$22.5$ cm"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\angle C = 57^\\circ$, so $a = \\frac{20\\sin 52^\\circ}{\\sin 57^\\circ} \\approx 18.8$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "In $\\triangle ABC$, $\\angle A = 110^\\circ$, $a = 25$ and $b = 14$. Find $\\angle B$, to the nearest degree.",
+     "choices": [
+      "$58^\\circ$",
+      "$148^\\circ$",
+      "$38^\\circ$",
+      "$32^\\circ$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\sin B = \\frac{14\\sin 110^\\circ}{25} \\approx 0.526$, so $\\angle B \\approx 32^\\circ$. It must be acute because $\\angle A$ is obtuse."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "In $\\triangle PQR$, which equation is correct?",
+     "choices": [
+      "$\\frac{\\sin P}{r} = \\frac{\\sin R}{p}$",
+      "$\\frac{p}{\\sin R} = \\frac{r}{\\sin P}$",
+      "$\\frac{p}{\\sin P} = \\frac{r}{\\sin R}$",
+      "$p\\sin P = r\\sin R$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each side is matched with the sine of its own opposite angle."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Two rangers, $A$ and $B$, are $8$ km apart. They both see a fire at $F$.\n\n![Triangle with base AB 8 km, angle A 48 degrees, angle B 75 degrees and fire F at the top](/course-img/pre-calculus-11/c5-fire.svg)\n\nHow far is the fire from $A$, to the nearest tenth?",
+     "choices": [
+      "$10.4$ km",
+      "$9.2$ km",
+      "$7.1$ km",
+      "$6.2$ km"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\angle F = 57^\\circ$, so $AF = \\frac{8\\sin 75^\\circ}{\\sin 57^\\circ} \\approx 9.2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "In $\\triangle ABC$, $\\angle A = 30^\\circ$, $\\angle B = 45^\\circ$ and $a = 6$. What is the exact value of $b$?",
+     "choices": [
+      "$6\\sqrt{2}$",
+      "$6\\sqrt{3}$",
+      "$3\\sqrt{2}$",
+      "$12\\sqrt{2}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$b = \\frac{6\\sin 45^\\circ}{\\sin 30^\\circ} = 12 \\times \\frac{\\sqrt{2}}{2} = 6\\sqrt{2}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "In $\\triangle ABC$, $\\angle A = 64^\\circ$, $\\angle C = 49^\\circ$ and $b = 30$ m. What is the perimeter, to the nearest metre?",
+     "choices": [
+      "$97$ m",
+      "$79$ m",
+      "$90$ m",
+      "$84$ m"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\angle B = 67^\\circ$, $a = \\frac{30\\sin 64^\\circ}{\\sin 67^\\circ} \\approx 29.3$ and $c = \\frac{30\\sin 49^\\circ}{\\sin 67^\\circ} \\approx 24.6$. The perimeter is about $83.9$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.3 The Cosine Law",
+   "position": 30,
+   "focus": "## In this lesson\nUse the cosine law when you know two sides and the angle between them, or all three sides.\n\n:::key\n$a^2 = b^2 + c^2 - 2bc\\cos A$. To find an angle: $\\cos A = \\frac{b^2 + c^2 - a^2}{2bc}$. Side $a$ is always opposite angle $A$.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which information needs the cosine law as the **first** step?",
+     "choices": [
+      "A right triangle with two legs",
+      "Two angles and a side",
+      "Two sides and an angle opposite one of them",
+      "Three sides"
+     ],
+     "correctIndex": 3,
+     "explanation": "With three sides there is no known angle, so there is no opposite pair for the sine law."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "Find $x$, to the nearest tenth.\n\n![Triangle with sides 9 cm and 13 cm and included angle 58 degrees, x opposite](/course-img/pre-calculus-11/c5-c1.svg)",
+     "choices": [
+      "$15.8$ cm",
+      "$9.4$ cm",
+      "$11.2$ cm",
+      "$19.3$ cm"
+     ],
+     "correctIndex": 2,
+     "explanation": "$x^2 = 81 + 169 - 2(9)(13)\\cos 58^\\circ \\approx 126.0$, so $x \\approx 11.2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A triangle has sides $7$ cm, $10$ cm and $14$ cm. What is its largest angle, to the nearest degree?",
+     "choices": [
+      "$70^\\circ$",
+      "$110^\\circ$",
+      "$138^\\circ$",
+      "$42^\\circ$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The largest angle is opposite $14$: $\\cos\\theta = \\frac{49 + 100 - 196}{140} \\approx -0.336$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Two sides of a triangle are $5$ and $8$, and the angle between them is $60^\\circ$. What is the length of the third side?",
+     "choices": [
+      "$7$",
+      "$\\sqrt{129}$",
+      "$\\sqrt{89}$",
+      "$9$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$x^2 = 25 + 64 - 80 \\times \\frac{1}{2} = 49$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "In $\\triangle ABC$, $b = 11$, $c = 6$ and $\\angle A = 125^\\circ$. Find $a$, to the nearest tenth.",
+     "choices": [
+      "$17.0$",
+      "$12.5$",
+      "$9.0$",
+      "$15.3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$a^2 = 121 + 36 - 132\\cos 125^\\circ \\approx 232.7$. Cosine is negative here, so the last term adds."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "If $a^2 = b^2 + c^2 - 2bc\\cos A$ and $\\angle A = 90^\\circ$, what does the cosine law become?",
+     "choices": [
+      "$a^2 = (b - c)^2$",
+      "The sine law",
+      "The Pythagorean theorem",
+      "$a = b + c$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\cos 90^\\circ = 0$, which leaves $a^2 = b^2 + c^2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Two hikers leave the same point. One walks $4$ km and the other walks $6$ km, on paths that are $75^\\circ$ apart. How far apart are they, to the nearest tenth?",
+     "choices": [
+      "$8.0$ km",
+      "$6.3$ km",
+      "$7.2$ km",
+      "$4.5$ km"
+     ],
+     "correctIndex": 1,
+     "explanation": "$d^2 = 16 + 36 - 48\\cos 75^\\circ \\approx 39.6$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "In $\\triangle ABC$, $a = 7$, $b = 3$ and $c = 5$. What is the exact size of $\\angle A$?",
+     "choices": [
+      "$120^\\circ$",
+      "$60^\\circ$",
+      "$150^\\circ$",
+      "$135^\\circ$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\cos A = \\frac{9 + 25 - 49}{30} = -\\frac{1}{2}$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.4 Problem Solving and The Ambiguous Case of The Sine Law",
+   "position": 31,
+   "focus": "## In this lesson\nDecide whether two sides and a non-included angle give zero, one or two triangles.\n\n:::key\nGiven acute $\\angle A$ and sides $a$ and $b$, compare $a$ with the height $h = b\\sin A$.\n\n- $a < h$: no triangle\n\n- $a = h$: one right triangle\n\n- $h < a < b$: **two** triangles\n\n- $a \\geq b$: one triangle\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Given $\\angle A = 30^\\circ$ and $b = 10$, what is the height $h$ used to test for the ambiguous case?",
+     "choices": [
+      "$5$",
+      "$20$",
+      "$10$",
+      "$5\\sqrt{3}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$h = b\\sin A = 10 \\times \\frac{1}{2} = 5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The diagram shows side $a$ swinging from $C$ to meet the base in two places.\n\n![Side a swinging from C and meeting the base at two points B1 and B2](/course-img/pre-calculus-11/c5-amb.svg)\n\nWhen does this happen?",
+     "choices": [
+      "$a > b$",
+      "$a = b\\sin A$",
+      "$a < b\\sin A$",
+      "$b\\sin A < a < b$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Side $a$ must be longer than the height but shorter than side $b$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "How many triangles have $\\angle A = 40^\\circ$, $a = 9$ and $b = 12$?",
+     "choices": [
+      "$1$",
+      "$3$",
+      "$2$",
+      "$0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$h = 12\\sin 40^\\circ \\approx 7.7$, and $7.7 < 9 < 12$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "How many triangles have $\\angle A = 55^\\circ$, $a = 6$ and $b = 10$?",
+     "choices": [
+      "$3$",
+      "$0$",
+      "$2$",
+      "$1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$h = 10\\sin 55^\\circ \\approx 8.2$, and $6 < 8.2$, so side $a$ does not reach."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "How many triangles have $\\angle A = 35^\\circ$, $a = 15$ and $b = 11$?",
+     "choices": [
+      "$1$",
+      "$0$",
+      "It cannot be decided.",
+      "$2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Since $a > b$, side $a$ can meet the base on only one side."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "In $\\triangle ABC$, $\\angle A = 40^\\circ$, $a = 9$ and $b = 12$. What are the two possible measures of $\\angle B$, to the nearest degree?",
+     "choices": [
+      "$59^\\circ$ and $81^\\circ$",
+      "$29^\\circ$ and $151^\\circ$",
+      "$59^\\circ$ and $31^\\circ$",
+      "$59^\\circ$ and $121^\\circ$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\sin B = \\frac{12\\sin 40^\\circ}{9} \\approx 0.857$, so $\\angle B \\approx 59^\\circ$ or $180^\\circ - 59^\\circ = 121^\\circ$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\angle A = 100^\\circ$, $a = 8$ and $b = 9$. How many triangles are possible?",
+     "choices": [
+      "$1$",
+      "It cannot be decided.",
+      "$0$",
+      "$2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "With an obtuse angle, the side opposite it must be the longest. Here $a < b$, so there is no triangle."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "In $\\triangle ABC$, $\\angle A = 30^\\circ$, $a = 7$ and $b = 10$. In the triangle where $\\angle B$ is **obtuse**, find side $c$, to the nearest tenth.",
+     "choices": [
+      "$8.7$",
+      "$3.8$",
+      "$13.6$",
+      "$5.0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\angle B \\approx 180^\\circ - 45.6^\\circ = 134.4^\\circ$, so $\\angle C \\approx 15.6^\\circ$ and $c = \\frac{7\\sin 15.6^\\circ}{\\sin 30^\\circ} \\approx 3.8$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.5 Further Applications Involving The Sine Law and The Cosine Law",
+   "position": 32,
+   "focus": "## In this lesson\nSolve multi-step problems with bearings, navigation, surveying and three-dimensional shapes.\n\n:::key\nDraw and label a diagram first. **SAS** or **SSS**: start with the cosine law. **ASA**, **AAS** or **SSA**: start with the sine law. A bearing is measured clockwise from north.\n:::",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "You know two sides and the angle between them, and you want another angle. What is a good plan?",
+     "choices": [
+      "Sine law for the angle straight away",
+      "Cosine law for the third side, then sine or cosine law for the angle",
+      "Tangent ratio for the angle",
+      "Pythagorean theorem, then the sine law"
+     ],
+     "correctIndex": 1,
+     "explanation": "SAS has no complete opposite pair until the third side is found."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A ship sails $30$ km on a bearing of $040^\\circ$, then turns and sails $45$ km on a bearing of $110^\\circ$.\n\n![Two legs of a ship's journey, 30 km at bearing 040 and 45 km at bearing 110](/course-img/pre-calculus-11/c5-ship.svg)\n\nHow far is it from its starting point, to the nearest kilometre?",
+     "choices": [
+      "$62$ km",
+      "$54$ km",
+      "$75$ km",
+      "$44$ km"
+     ],
+     "correctIndex": 0,
+     "explanation": "The angle inside the triangle is $180^\\circ - (110^\\circ - 40^\\circ) = 110^\\circ$. Then $d^2 = 900 + 2025 - 2700\\cos 110^\\circ \\approx 3848$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A triangular field has sides of $120$ m, $150$ m and $200$ m. What is the angle between the two shorter sides, to the nearest degree?",
+     "choices": [
+      "$85^\\circ$",
+      "$37^\\circ$",
+      "$48^\\circ$",
+      "$95^\\circ$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\cos\\theta = \\frac{120^2 + 150^2 - 200^2}{2(120)(150)} \\approx -0.086$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The sides of a parallelogram are $10$ cm and $16$ cm, and one angle is $50^\\circ$. How long is the **shorter** diagonal, to the nearest tenth?",
+     "choices": [
+      "$13.0$ cm",
+      "$23.7$ cm",
+      "$12.3$ cm",
+      "$18.9$ cm"
+     ],
+     "correctIndex": 2,
+     "explanation": "The shorter diagonal is opposite the $50^\\circ$ angle: $d^2 = 100 + 256 - 320\\cos 50^\\circ \\approx 150.3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The area of a triangle with two sides $a$, $b$ and the angle $C$ between them is $\\frac{1}{2}ab\\sin C$. Find the area when $a = 14$ cm, $b = 9$ cm and $\\angle C = 40^\\circ$, to the nearest tenth.",
+     "choices": [
+      "$63.0$ cm²",
+      "$40.5$ cm²",
+      "$48.3$ cm²",
+      "$81.0$ cm²"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\frac{1}{2}(14)(9)\\sin 40^\\circ \\approx 40.5$. The other values leave out the sine, use cosine, or leave out the $\\frac{1}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "At an intersection, two straight roads meet at $72^\\circ$. A gas station is $500$ m along one road and a school is $700$ m along the other. How far apart are they in a straight line, to the nearest ten metres?",
+     "choices": [
+      "$720$ m",
+      "$980$ m",
+      "$490$ m",
+      "$860$ m"
+     ],
+     "correctIndex": 0,
+     "explanation": "$d^2 = 500^2 + 700^2 - 2(500)(700)\\cos 72^\\circ \\approx 523\\,700$, so $d \\approx 724$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "From $A$, the angle of elevation of a balloon is $35^\\circ$. From $B$, $200$ m from $A$ on the other side of the balloon, it is $62^\\circ$.\n\n![Balloon above the line AB, with elevations 35 degrees at A and 62 degrees at B](/course-img/pre-calculus-11/c5-balloon.svg)\n\nHow high is the balloon, to the nearest metre?",
+     "choices": [
+      "$94$ m",
+      "$178$ m",
+      "$116$ m",
+      "$102$ m"
+     ],
+     "correctIndex": 3,
+     "explanation": "The angle at the balloon is $83^\\circ$. The distance from $A$ is $\\frac{200\\sin 62^\\circ}{\\sin 83^\\circ} \\approx 177.9$, and $h = 177.9\\sin 35^\\circ \\approx 102$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A triangle has sides $8$ cm and $11$ cm with an angle of $100^\\circ$ between them. What is its smallest angle, to the nearest degree?",
+     "choices": [
+      "$28^\\circ$",
+      "$48^\\circ$",
+      "$32^\\circ$",
+      "$40^\\circ$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The third side is $\\sqrt{64 + 121 - 176\\cos 100^\\circ} \\approx 14.7$. The smallest angle is opposite $8$: $\\sin\\theta = \\frac{8\\sin 100^\\circ}{14.7} \\approx 0.537$, so $\\theta \\approx 32^\\circ$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.6 Practice Test",
+   "position": 33,
+   "focus": "## In this lesson\nA mixed test on the sine and cosine laws: 15 multiple-choice questions and 2 written-response questions. Allow about 50 minutes, with a calculator in degree mode.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "For $\\triangle ABC$, which is a correct form of the cosine law?",
+     "choices": [
+      "$b^2 = a^2 + c^2 - 2ac\\cos A$",
+      "$b = a + c - 2ac\\cos B$",
+      "$b^2 = a^2 + c^2 - 2ac\\cos B$",
+      "$b^2 = a^2 + c^2 + 2ac\\cos B$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The angle in the formula is opposite the side on the left."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "In a right triangle, the hypotenuse is $20$ cm and one acute angle is $27^\\circ$. How long is the leg adjacent to it, to the nearest tenth?",
+     "choices": [
+      "$10.2$ cm",
+      "$17.8$ cm",
+      "$22.4$ cm",
+      "$9.1$ cm"
+     ],
+     "correctIndex": 1,
+     "explanation": "$20\\cos 27^\\circ \\approx 17.8$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 1,
+     "stem": "In $\\triangle ABC$, $\\angle A = 48^\\circ$, $\\angle B = 60^\\circ$ and $a = 15$. Find $b$, to the nearest tenth.",
+     "choices": [
+      "$17.5$",
+      "$18.8$",
+      "$19.2$",
+      "$12.9$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$b = \\frac{15\\sin 60^\\circ}{\\sin 48^\\circ} \\approx 17.5$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "You are given all three sides of a triangle. Which law finds an angle first?",
+     "choices": [
+      "Either law",
+      "Neither law",
+      "The sine law",
+      "The cosine law"
+     ],
+     "correctIndex": 3,
+     "explanation": "The sine law needs a known angle."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Find $\\angle P$, to the nearest degree.\n\n![Triangle PQR with PQ 8, PR 12 and QR 10](/course-img/pre-calculus-11/c5-t1.svg)",
+     "choices": [
+      "$83^\\circ$",
+      "$34^\\circ$",
+      "$56^\\circ$",
+      "$41^\\circ$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\cos P = \\frac{8^2 + 12^2 - 10^2}{2(8)(12)} = 0.5625$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "In $\\triangle DEF$, $d = 18$, $e = 25$ and $\\angle F = 95^\\circ$. Find $f$, to the nearest tenth.",
+     "choices": [
+      "$30.8$",
+      "$32.1$",
+      "$43.0$",
+      "$29.5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f^2 = 324 + 625 - 900\\cos 95^\\circ \\approx 1027.4$, so $f \\approx 32.1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "How many triangles have $\\angle A = 25^\\circ$, $a = 7$ and $b = 13$?",
+     "choices": [
+      "$2$",
+      "$1$",
+      "$0$",
+      "$4$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$h = 13\\sin 25^\\circ \\approx 5.5$, and $5.5 < 7 < 13$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "How many triangles have $\\angle A = 70^\\circ$, $a = 8$ and $b = 9$?",
+     "choices": [
+      "$3$",
+      "$2$",
+      "$1$",
+      "$0$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$h = 9\\sin 70^\\circ \\approx 8.46$, and $8 < 8.46$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "In $\\triangle ABC$, $\\angle B = 38^\\circ$, $b = 10$ and $c = 14$. What are the possible measures of $\\angle C$, to the nearest degree?",
+     "choices": [
+      "$26^\\circ$ or $154^\\circ$",
+      "$26^\\circ$ only",
+      "$60^\\circ$ or $120^\\circ$",
+      "$60^\\circ$ only"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\sin C = \\frac{14\\sin 38^\\circ}{10} \\approx 0.862$, and $h \\approx 8.6 < 10 < 14$, so both angles work."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "In $\\triangle ABC$, $\\angle A = 45^\\circ$, $\\angle C = 60^\\circ$ and $a = 4$. What is the exact value of $c$?",
+     "choices": [
+      "$\\frac{4\\sqrt{6}}{3}$",
+      "$2\\sqrt{6}$",
+      "$4\\sqrt{6}$",
+      "$2\\sqrt{3}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$c = \\frac{4\\sin 60^\\circ}{\\sin 45^\\circ} = \\frac{2\\sqrt{3}}{\\frac{\\sqrt{2}}{2}} = \\frac{4\\sqrt{3}}{\\sqrt{2}} = 2\\sqrt{6}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A surveyor measures the distance across a lake, $AB$, from point $C$.\n\n![Triangle ABC across a lake with CA 340 m, CB 275 m and angle C 68 degrees](/course-img/pre-calculus-11/c5-lake.svg)\n\nHow wide is the lake, to the nearest metre?",
+     "choices": [
+      "$348$ m",
+      "$200$ m",
+      "$512$ m",
+      "$437$ m"
+     ],
+     "correctIndex": 0,
+     "explanation": "$AB^2 = 340^2 + 275^2 - 2(340)(275)\\cos 68^\\circ \\approx 121\\,170$, so $AB \\approx 348$ m."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "In $\\triangle ABC$, $\\angle A = 82^\\circ$, $\\angle B = 41^\\circ$ and $c = 33$. Which side is the longest, and how long is it, to the nearest whole number?",
+     "choices": [
+      "$b \\approx 26$",
+      "$a \\approx 28$",
+      "$c = 33$",
+      "$a \\approx 39$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\angle C = 57^\\circ$. The longest side is opposite the largest angle: $a = \\frac{33\\sin 82^\\circ}{\\sin 57^\\circ} \\approx 39$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Two planes leave an airport at the same time. One flies at $400$ km/h on a bearing of $070^\\circ$ and the other at $500$ km/h on a bearing of $150^\\circ$. How far apart are they after $2$ hours, to the nearest ten kilometres?",
+     "choices": [
+      "$580$ km",
+      "$1390$ km",
+      "$1170$ km",
+      "$1280$ km"
+     ],
+     "correctIndex": 2,
+     "explanation": "They fly $800$ km and $1000$ km, $80^\\circ$ apart: $d^2 = 800^2 + 1000^2 - 2(800)(1000)\\cos 80^\\circ \\approx 1\\,362\\,000$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The angle of elevation of a mountain top is $20^\\circ$ from $P$. From $Q$, $1000$ m closer on level ground, it is $28^\\circ$. How high is the mountain, to the nearest ten metres?",
+     "choices": [
+      "$340$ m",
+      "$1150$ m",
+      "$530$ m",
+      "$640$ m"
+     ],
+     "correctIndex": 1,
+     "explanation": "$PQ$ is opposite an angle of $8^\\circ$ at the top. The distance from $P$ to the top is $\\frac{1000\\sin 152^\\circ}{\\sin 8^\\circ} \\approx 3373$, and $h = 3373\\sin 20^\\circ \\approx 1150$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "In $\\triangle ABC$, $\\angle A = 35^\\circ$, $b = 12$ and $a = k$. For which values of $k$ are there two triangles, to one decimal place?",
+     "choices": [
+      "$6.9 < k < 12$",
+      "$0 < k < 6.9$",
+      "$k > 12$",
+      "$9.8 < k < 12$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Two triangles need $b\\sin A < a < b$, and $12\\sin 35^\\circ \\approx 6.9$."
+    }
+   ],
+   "frqs": [
+    {
+     "kind": "Written response",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "In $\\triangle ABC$, $\\angle A = 42^\\circ$, $a = 10$ cm and $b = 13$ cm.\n\n(a) Show that two triangles are possible.\n\n(b) Find both possible measures of $\\angle B$ and of $\\angle C$, to the nearest degree.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "(a) Finds h = 13 sin 42° ≈ 8.7 and compares 8.7 < 10 < 13"
+      },
+      {
+       "points": 1,
+       "criterion": "(b) Uses the sine law to get sin B ≈ 0.870"
+      },
+      {
+       "points": 1,
+       "criterion": "(b) Finds ∠B ≈ 60° and ∠B ≈ 120°"
+      },
+      {
+       "points": 1,
+       "criterion": "(b) Finds the matching ∠C ≈ 78° and ∠C ≈ 18° (accept 77° to 78°, and 17° to 18°)"
+      }
+     ],
+     "solution": "(a) $h = 13\\sin 42^\\circ \\approx 8.7$. Since $8.7 < 10 < 13$, there are two triangles.\n\n(b) $\\sin B = \\frac{13\\sin 42^\\circ}{10} \\approx 0.870$, so $\\angle B \\approx 60^\\circ$ or $120^\\circ$.\n\nThen $\\angle C \\approx 78^\\circ$ or $18^\\circ$."
+    },
+    {
+     "kind": "Written response",
+     "calculator": 1,
+     "difficulty": "hard",
+     "stem": "A boat travels $12$ km from port $P$ to a buoy $B$, turns through $65^\\circ$, and travels $17$ km to an island $I$.\n\n(a) What is $\\angle PBI$ inside the triangle?\n\n(b) How far is the island from the port, to the nearest tenth of a kilometre?",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "(a) States ∠PBI = 180° − 65° = 115°"
+      },
+      {
+       "points": 1,
+       "criterion": "(b) Chooses the cosine law (SAS)"
+      },
+      {
+       "points": 1,
+       "criterion": "(b) Substitutes correctly: PI² = 12² + 17² − 2(12)(17)cos 115°"
+      },
+      {
+       "points": 1,
+       "criterion": "(b) PI ≈ 24.6 km (with units)"
+      }
+     ],
+     "solution": "(a) The turn is measured from the straight-ahead direction, so $\\angle PBI = 180^\\circ - 65^\\circ = 115^\\circ$.\n\n(b) $PI^2 = 144 + 289 - 408\\cos 115^\\circ \\approx 605.4$, so $PI \\approx 24.6$ km."
+    }
+   ]
+  }
+ ]
+}

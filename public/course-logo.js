@@ -16,7 +16,7 @@
   function badge(t) {
     let m = t.match(/\bcalculus\s+(ab|bc|iii|ii|i)\b/i); if (m) return m[1].toUpperCase();
     if ((m = t.match(/\b(sat|act)\b/i))) return m[1].toUpperCase();
-    m = t.match(/\b(?:class|grade|math|algebra)\s*(\d{1,2})\b/i); return m ? m[1] : /^ap\b/i.test(t) ? "AP" : "";
+    m = t.match(/\b(?:class|grade|math|algebra|pre-?calculus)\s*(\d{1,2})\b/i); return m ? m[1] : /^ap\b/i.test(t) ? "AP" : "";
   }
   if (!document.getElementById("cl-css")) document.head.insertAdjacentHTML("beforeend", `<style id="cl-css">.clogo{display:block;width:100%;height:100%}
     .clogo g{fill:none;stroke:#fff;stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round}.clogo .a{stroke:#8fc4ff;stroke-width:4}.clogo .k{stroke:#8fc4ff}
