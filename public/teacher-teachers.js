@@ -207,7 +207,7 @@ async function drawOffers(view) {
   draw();
 }
 
-// Teaching profiles: approve or turn down teachers' changes to subjects, grades, curriculum and qualifications.
+// Teaching profiles: approve or turn down teachers' changes to name, video, subjects, grades, curriculum and qualifications.
 async function drawTeachingProfiles(view) {
   let d; try { d = await api("/api/admin/teacher-profiles"); } catch (e) { return; }
   const box = document.createElement("div"); box.className = "card"; view.appendChild(box);
@@ -215,12 +215,26 @@ async function drawTeachingProfiles(view) {
   const diff = (k, a, b) => JSON.stringify(a) === JSON.stringify(b) ? "" : `<li><strong>${k}:</strong> ${Array.isArray(a) ? j(a) : esc(a || "—")} → <mark>${Array.isArray(b) ? j(b) : esc(b || "—")}</mark></li>`;
   const pend = d.profiles.filter((p) => p.pending);
   box.innerHTML = `<h2 style="margin-top:0">Teaching profiles${pend.length ? ` <span class="chip warn">${pend.length} to approve</span>` : ""}</h2>
-    <p class="muted">Teachers fill these in under Teaching profile. Approved profiles show on the <a href="/our-teachers" target="_blank" rel="noopener">Our teachers</a> page.</p>
+    <p class="muted">A teacher shows on the homepage and the <a href="/our-teachers" target="_blank" rel="noopener">Our teachers</a> page once their profile has subjects or a description. They can fill it in under My profile, or you can here. Photos are under <a href="#tfeedback">Teacher feedback</a>.</p>
     ${pend.map((p) => `<div class="card" style="background:var(--warn-bg)"><strong>${esc(p.name)}</strong> <span class="muted">· asked ${esc(String(p.pendingAt).slice(0, 10))}</span>
-      <ul style="margin:.4rem 0">${diff("Subjects", p.subjects, p.pending.subjects)}${diff("Grade levels", p.grades, p.pending.grades)}${diff("Curriculum", p.curricula, p.pending.curricula)}${diff("Qualifications", p.qualifications, p.pending.qualifications)}</ul>
+      <ul style="margin:.4rem 0">${p.pending.name === undefined ? "" : diff("Name", p.name, p.pending.name)}${p.pending.video === undefined || p.pending.video === p.video ? "" : `<li><strong>Intro video:</strong> ${p.pending.video ? `<a href="https://youtu.be/${esc(p.pending.video)}" target="_blank" rel="noopener">Watch before approving ↗</a>` : "removed"}</li>`}${diff("Subjects", p.subjects, p.pending.subjects)}${diff("Grade levels", p.grades, p.pending.grades)}${diff("Curriculum", p.curricula, p.pending.curricula)}${diff("Qualifications", p.qualifications, p.pending.qualifications)}</ul>
       <div class="actions"><button class="btn small" type="button" data-tpok="${p.id}">Approve</button><button class="btn secondary small" type="button" data-tpno="${p.id}">Don't approve</button></div></div>`).join("")}
-    <div class="tablewrap"><table><thead><tr><th>Teacher</th><th>Subjects</th><th>Grades</th><th>Curriculum</th><th>Years</th><th>Languages</th></tr></thead><tbody>
-    ${d.profiles.map((p) => `<tr><td>${esc(p.name)}</td><td>${j(p.subjects)}</td><td>${esc(p.grades) || "—"}</td><td>${j(p.curricula)}</td><td>${p.experienceYears || "—"}</td><td>${j(p.languages)}</td></tr>`).join("")}</tbody></table></div>`;
+    <div class="tablewrap"><table><thead><tr><th>Teacher</th><th>Subjects</th><th>Grades</th><th>Curriculum</th><th>Years</th><th>On the website${newDot("site-teachers")}</th><th></th></tr></thead><tbody>
+    ${d.profiles.map((p) => `<tr><td><span style="display:flex;gap:.6rem;align-items:center">${SATeacher.avatar(p, 40)}${esc(p.name)}</span></td><td>${j(p.subjects)}</td><td>${esc(p.grades) || "—"}</td><td>${j(p.curricula)}</td><td>${p.experienceYears || "—"}</td><td>${!p.subjects.length && !p.bio ? '<span class="chip warn">Profile empty</span>' : `<span class="chip ${p.hidden ? "" : "ok"}">${p.hidden ? "Hidden" : "Showing"}</span> <button class="btn small secondary" type="button" data-tpweb="${p.id}" data-show="${p.hidden ? 1 : 0}">${p.hidden ? "Show" : "Hide"}</button>`}</td><td><button class="btn small secondary" type="button" data-tpedit="${p.id}">${!p.subjects.length && !p.bio ? "Fill in" : "Edit"}</button></td></tr>`).join("")}</tbody></table></div>`;
+  const again = () => { box.remove(); return drawTeachingProfiles(view); };
+  box.querySelectorAll("[data-tpweb]").forEach((b) => b.onclick = () => guarded(b, async () => { await api(`/api/admin/teacher-profiles/${b.dataset.tpweb}/website`, { json: { show: b.dataset.show === "1" } }); toast(b.dataset.show === "1" ? "Showing on the website." : "Hidden from the website."); await again(); }));
+  box.querySelectorAll("[data-tpedit]").forEach((b) => b.onclick = () => {
+    const p = d.profiles.find((x) => x.id === Number(b.dataset.tpedit)), row = b.closest("tr"), J = (a) => esc((a || []).join(", "));
+    if (row.nextElementSibling && row.nextElementSibling.dataset.form) { row.nextElementSibling.remove(); return; }
+    const tr = document.createElement("tr"); tr.dataset.form = "1"; row.after(tr);
+    tr.innerHTML = `<td colspan="7"><form><p class="hint">This is public. Use only details ${esc(p.name)} gave you and agreed to show.</p>
+      <label>Country<select name="country">${SATeacher.countryOptions(p.country)}</select></label><label>Subjects (comma between them)<input name="subjects" maxlength="600" value="${J(p.subjects)}" placeholder="Algebra 1, SAT Math"></label>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap"><label style="flex:1 1 140px">Grade levels<input name="grades" maxlength="60" value="${esc(p.grades)}" placeholder="6–12"></label><label style="flex:2 1 220px">Curriculum<input name="curricula" maxlength="300" value="${J(p.curricula)}" placeholder="US, IB, AP"></label>
+        <label style="flex:1 1 140px">Experience (years)<input name="experienceYears" type="number" min="0" max="60" value="${p.experienceYears || 0}"></label></div>
+      <label>Qualifications<textarea name="qualifications" rows="2" maxlength="1500">${esc(p.qualifications)}</textarea></label><label>Languages<input name="languages" maxlength="300" value="${J(p.languages)}"></label>
+      <label>Teaching description<textarea name="bio" rows="3" maxlength="1500">${esc(p.bio)}</textarea></label><label>Intro video (optional YouTube link)<input name="video" maxlength="300" value="${p.video ? "https://youtu.be/" + esc(p.video) : ""}"></label><div class="actions"><button class="btn small" type="submit">Save</button></div></form></td>`;
+    tr.querySelector("form").onsubmit = (e) => { e.preventDefault(); guarded(tr.querySelector("button"), async () => { await api(`/api/admin/teacher-profiles/${p.id}/edit`, { json: Object.fromEntries(new FormData(e.target)) }); toast("Profile saved."); await again(); }); };
+  });
   box.querySelectorAll("[data-tpok],[data-tpno]").forEach((b) => b.onclick = async () => {
     const ok = !!b.dataset.tpok, id = b.dataset.tpok || b.dataset.tpno, note = ok ? "" : prompt("A short note for the teacher (why not approved):", "");
     if (!ok && note === null) return;

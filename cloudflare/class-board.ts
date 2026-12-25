@@ -14,7 +14,8 @@ import { currentTeacher } from "./teachers";
 import { DEMO_BOARD, demoFor, demoGuest } from "./trials";
 import { liveAv } from "./live-av";
 import { roomHostId } from "./rooms";
-import { recordJoin } from "./attendance";
+import { recordJoin, recordLeave } from "./attendance";
+import { praiseList, teacherOfClass } from "./teacher-feedback";
 import { finishClass, transcribePiece } from "./class-ai";
 import { classLinkKey } from "./session-links";
 import { annMessage, joinSnaps, type Snap, canChat, canDraw, permsOf, type Ann, avMessage, netMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
@@ -142,10 +143,13 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
       if (Date.parse(String(s.start_at)) > Date.now()) return fail("Feedback opens after the class.");
       const b = await request.json<Row>().catch(() => ({} as Row));
       const rating = Number(b.rating), text = typeof b.text === "string" ? b.text.trim().slice(0, 2000) : "";
-      if (!(rating >= 1 && rating <= 5) && !text) return fail("Choose a rating or write a note.");
-      await env.DB.prepare(`INSERT INTO class_feedback (session_id, person_id, role, name, rating, text) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-        ON CONFLICT (session_id, person_id) DO UPDATE SET rating = ?5, text = ?6, created_at = datetime('now')`)
-        .bind(Number(s.id), user.id, teacher ? "teacher" : "student", user.display_name, rating >= 1 && rating <= 5 ? Math.round(rating) : null, text).run();
+      const praise = teacher ? [] : praiseList(b.praise);
+      if (!(rating >= 1 && rating <= 5) && !text && !praise.length) return fail("Choose a rating or write a note.");
+      // A student's feedback is about the teacher and goes to the admin first (share = 0; cloudflare/teacher-feedback.ts).
+      const about = teacher ? null : await teacherOfClass(env.DB, Number(s.id), DEMO_BOARD);
+      await env.DB.prepare(`INSERT INTO class_feedback (session_id, person_id, role, name, rating, text, teacher_id, praise) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+        ON CONFLICT (session_id, person_id) DO UPDATE SET rating = ?5, text = ?6, teacher_id = ?7, praise = ?8, share = 0, created_at = datetime('now')`)
+        .bind(Number(s.id), user.id, teacher ? "teacher" : "student", user.display_name, rating >= 1 && rating <= 5 ? Math.round(rating) : null, text, about, JSON.stringify(praise)).run();
       return json({ ok: true });
     }
     // Recording: own voice only, after consent (demo guests tick the box on the board; the parent agreed on the trial form).
@@ -534,7 +538,11 @@ export class ClassBoard extends DurableObject<Env> {
 
   async webSocketClose(ws: WebSocket) {
     this.sent.delete(ws);
-    const a = ws.deserializeAttachment() as { av?: Row } | null;
+    const a = ws.deserializeAttachment() as (BoardTag & { av?: Row }) | null;
+    if (a?.teacher && a.writable) { // when the teacher left: the no-show fee needs a 15-minute wait (cloudflare/pay.ts)
+      const session = this.session || (await this.ctx.storage.get<number>("session")) || 0;
+      if (session) this.ctx.waitUntil(recordLeave(this.env.DB, session, a.id).catch((e) => console.error("Leave record failed", e)));
+    }
     if (a?.av) this.deliver([{ to: "all", msg: { t: "avgone", key: a.av.key } }], ws);
     this.deliver([{ to: "all", msg: { t: "people", people: this.people(ws) } }]);
   }

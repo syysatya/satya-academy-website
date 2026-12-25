@@ -1,0 +1,78 @@
+/* Full-screen frame for the graphing tools (Graphing, 3D, SA-84): one slim bar, then the tool fills the rest of the screen.
+   Light/dark: graph-shell.js puts gt-light or gt-dark on <html>; with neither, the device setting applies. */
+:root{color-scheme:light;--bg:#f3f6fb;--ink:#0c1d3a;--soft:#4a5d7a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#06152b;--ink:#eaf1fb;--soft:#9db4d6}}
+html.gt-light{color-scheme:light;--bg:#f3f6fb;--ink:#0c1d3a;--soft:#4a5d7a;--sa-bg:#f3f6fb;--sa-surface:#fff;--sa-text:#0c1d3a;--sa-muted:#4a5d7a;--sa-line:#d3deee;--sa-link:#0f47a1;--sa-chip:#e9eff8}
+html.gt-dark{color-scheme:dark;--bg:#06152b;--ink:#eaf1fb;--soft:#9db4d6;--sa-bg:#06152b;--sa-surface:#0d2748;--sa-text:#eaf1fb;--sa-muted:#9db4d6;--sa-line:#1d3a63;--sa-link:#7fb0ff;--sa-chip:#123158}
+/* study room and scratchpad colours that otherwise follow the device only */
+html.gt-light .sr-code b{color:#0f47a1}html.gt-light .sr-danger{color:#c62828}html.gt-light .sr-status.sr-on,html.gt-light .sr-badge.sr-on{background:#e6f4ea;color:#1e6b35}html.gt-light .sr-diverged{background:#fff2ea;color:#7a2e0e}
+html.gt-dark .sr-code b{color:#7fb0ff}html.gt-dark .sr-danger{color:#ff8a80}html.gt-dark .sr-status.sr-on,html.gt-dark .sr-badge.sr-on{background:#123d24;color:#9be0b0}html.gt-dark .sr-diverged{background:#2a1d10;color:#ffc9a8}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif}
+.gs-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+html:not(.embed) body{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-bottom:var(--kb,0px)}
+.gs-bar{flex:none;display:flex;align-items:center;gap:8px 14px;min-height:52px;padding:6px 12px;background:#0f47a1;color:#fff;font:600 15px/1.2 Figtree,system-ui,sans-serif}
+.gs-bar :focus-visible{outline:3px solid #ffb38a;outline-offset:2px}
+.gs-back{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 8px;border-radius:10px;color:#fff;text-decoration:none;white-space:nowrap}
+.gs-back:hover{background:rgba(255,255,255,.14)}
+.gs-back img{width:26px;height:26px;object-fit:contain}
+.gs-tabs{display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(6,21,43,.32)}
+.gs-tabs a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:9px;color:#fff;text-decoration:none;white-space:nowrap}
+.gs-tabs a:hover{background:rgba(255,255,255,.14)}
+.gs-tabs a[aria-current]{background:#fff;color:#0f47a1}
+.gs-acts{margin-left:auto;display:flex;align-items:center;gap:6px}
+.gs-b{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:40px;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:#fff;font:inherit;cursor:pointer;white-space:nowrap}
+.gs-b:hover,.gs-b[aria-expanded=true]{background:rgba(255,255,255,.18)}
+.gs-b svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gs-acts select{min-height:38px;max-width:190px;padding:4px 10px;border:1px solid rgba(255,255,255,.45);border-radius:10px;background:#0f47a1;color:#fff;font:inherit;cursor:pointer}
+.gs-acts select option{background:var(--sa-surface);color:var(--sa-text)}
+#gs-theme .gs-moon{display:none}
+.gs-isdark #gs-theme .gs-sun{display:block}.gs-islight #gs-theme .gs-sun{display:none}.gs-islight #gs-theme .gs-moon{display:block}
+
+.gs-room{flex:none;background:var(--sa-surface);border-bottom:1px solid var(--sa-line);max-height:45vh;overflow:auto}
+.gs-room[hidden]{display:none}
+.gs-room .sr-bar{margin:0;border:0;border-radius:0}
+.gs-main{flex:1;min-height:0;position:relative}
+.gs-main #graph{height:100%}
+html:not(.embed) .gs-main .sg,html:not(.embed) .gs-main .s3{border:0;border-radius:0;min-height:0}
+.gs-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;margin:0;max-width:min(92vw,520px);padding:9px 18px;border-radius:999px;background:#0c1d3a;color:#fff;font:600 15px/1.35 Figtree,system-ui,sans-serif;box-shadow:0 8px 24px rgba(7,27,54,.3);text-align:center}
+.gs-toast:empty{display:none}
+/* the Scratchpad button moves off the list of equations */
+html:not(.embed) .sp-open{left:auto;right:12px;bottom:12px}
+
+.gs-help{width:min(1080px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--sa-line);border-radius:18px;background:var(--sa-surface);color:var(--sa-text);overflow:auto}
+.gs-help::backdrop{background:rgba(6,21,43,.55)}
+.gs-help-top{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px 10px 22px;background:var(--sa-surface);border-bottom:1px solid var(--sa-line);font:700 20px/1.2 "Bricolage Grotesque",Georgia,sans-serif}
+.gs-help-top button{min-height:40px;padding:0 16px;border:1px solid var(--sa-line);border-radius:10px;background:var(--sa-chip);color:var(--sa-text);font:600 15px/1 Figtree,system-ui,sans-serif;cursor:pointer}
+.gs-help .sa-learn{border:0;padding:18px 22px 24px}
+.sa-learn table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+.sa-learn td{padding:6px 8px;border-bottom:1px solid var(--sa-line);vertical-align:top}
+.sa-learn td:first-child{white-space:nowrap;font-weight:600}
+
+/* SA-84: the whole calculator fits the screen; bigger sizes scroll */
+.gs-calc{height:100%;overflow:auto;display:flex;padding:10px}
+.gs-calc #calc{margin:auto;flex:none}
+
+@media(max-width:1180px){.gs-b .gs-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:760px){
+  .gs-bar{flex-wrap:wrap;gap:4px 8px;padding:6px 8px}
+  .gs-back span{display:none}
+  .gs-tabs{margin-left:auto}.gs-tabs a{padding:0 12px}
+  .gs-acts{width:100%;margin:0;gap:2px}.gs-acts select{flex:1;max-width:none;margin-right:4px}
+  .gs-calcbar .gs-acts{justify-content:flex-end}
+  /* graph on top, equations below, both inside the screen */
+  html:not(.embed) .gs-main .sg.sg-with-panel{height:100%;grid-template-rows:minmax(0,56%) minmax(0,44%)}
+  html:not(.embed) .gs-main .sg.sg-with-panel.sg-collapsed{grid-template-rows:minmax(0,1fr) 0}
+  html:not(.embed) .gs-main .s3{height:100%;grid-template-rows:minmax(0,56%) minmax(0,44%)}
+  html:not(.embed) .gs-main .s3.s3-collapsed{grid-template-rows:minmax(0,1fr)}
+  html:not(.embed) .gs-main .sg-plot,html:not(.embed) .gs-main .s3-plot{min-height:0}
+  html:not(.embed) .gs-main .sg-panel,html:not(.embed) .gs-main .s3-panel{overflow:auto}
+}
+.sa-framed #gs-theme{display:none} /* inside the student portal, its own sun button is used */
+
+/* ?embed=1: only the tool, for the calculator windows in quizzes and the class board */
+.embed .gs-bar,.embed .gs-room,.embed .gs-toast,.embed .sp-open{display:none!important}
+.embed body{overflow:hidden}
+.embed #graph{height:100vh!important}

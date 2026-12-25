@@ -8,50 +8,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/tools/tools.css">
 <link rel="stylesheet" href="/tools/lib/satya-graph3d.css">
-<script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add("embed")
-// Graph look chosen in the class board (Settings → Graph): light or dark; otherwise the device setting.
-function gtApply(){var t="";try{t=localStorage.getItem("sa-graph-theme")||""}catch(e){}var h=document.documentElement;h.classList.toggle("gt-light",t==="light");h.classList.toggle("gt-dark",t==="dark");if(window.graph3d&&graph3d.redraw)graph3d.redraw()}gtApply();addEventListener("storage",function(e){if(e.key==="sa-graph-theme")gtApply()});</script>
-<style>
-:root{color-scheme:light;--bg:#f3f6fb;--ink:#0c1d3a;--soft:#4a5d7a}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#06152b;--ink:#eaf1fb;--soft:#9db4d6}}
-html.gt-light{color-scheme:light;--bg:#f3f6fb;--ink:#0c1d3a;--soft:#4a5d7a}html.gt-dark{color-scheme:dark;--bg:#06152b;--ink:#eaf1fb;--soft:#9db4d6}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1240px;margin:0 auto;padding:clamp(14px,2vw,24px) max(4vw,16px) 20px}
-.head h1{font-family:"Bricolage Grotesque",Georgia,sans-serif;font-size:clamp(2rem,4.5vw,3rem);font-weight:800;line-height:1.1;letter-spacing:-.01em;margin:0}
-.head p{color:var(--soft);max-width:72ch;margin:8px 0 16px}
-#graph{height:clamp(480px,76vh,860px)}
-@media(max-width:760px){#graph{height:auto}}
-.msg{min-height:1.4em;margin:8px 2px 0;color:var(--soft);font-size:14px}
-.gbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
-.gsp{flex:1}
-.gex{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--soft);font-size:15px}
-.gex select,.gbtn{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--sa-line);background:var(--sa-surface);color:var(--ink);font:600 15px/1.2 Figtree,system-ui,sans-serif;cursor:pointer}
-.gex select{max-width:70vw}
-.gbtn:hover,.gex select:hover{border-color:#e8531d}
-.sa-learn table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
-.sa-learn td{padding:6px 8px;border-bottom:1px solid var(--sa-line);vertical-align:top}
-.sa-learn td:first-child{white-space:nowrap;font-weight:600}
-</style>
+<link rel="stylesheet" href="/tools/lib/graph-shell.css">
+<script src="/tools/lib/graph-shell.js"></script>
 </head>
 <body>
-<div class="sa-bar"><div class="sa-in"><a href="/">&larr; Satya Academy</a><nav aria-label="Math Tools"><a href="/tools/">All math tools</a><a href="/login">Student Portal</a></nav></div></div>
-<p class="sa-crumb"><a href="/tools/">Math Tools</a><span aria-hidden="true">›</span><a href="/tools/functions/">Functions &amp; Precalculus</a><span aria-hidden="true">›</span>3D Graphing Calculator</p>
-<main class="wrap">
-  <header class="head">
-    <h1>3D Graphing Calculator</h1>
-    <p>Graph surfaces in space: z = f(x, y), any equation in x, y and z, and cylindrical and spherical coordinates. Drag to turn the graph, zoom in and out, and add sliders to watch a surface change.</p>
-  </header>
-  <div class="gbar">
-    <label class="gex">Examples<select id="examples" aria-label="Load an example"><option value="">Choose an example…</option></select></label>
-    <span class="gsp"></span>
-    <button type="button" class="gbtn" id="share">Share link</button>
-    <button type="button" class="gbtn" id="image">Save image</button>
-  </div>
+<header class="gs-bar">
+  <a class="gs-back" href="/" aria-label="Back to the Satya Academy website"><b aria-hidden="true">←</b><img src="/logo.webp" alt=""><span>Satya Academy</span></a>
+  <nav class="gs-tabs" aria-label="Graphing tools"><a href="/tools/functions/graphing-calculator">Graphing</a><a href="/tools/functions/3d-graphing-calculator" aria-current="page">3D</a><a href="/tools/arithmetic/satya-calculator">SA-84</a></nav>
+  <div class="gs-acts"><select id="examples" aria-label="Load an example"><option value="">Examples</option></select><button type="button" class="gs-b" id="share" title="Share link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.600l-1 1M14 10a4.500 4.500 0 0 0-6.400 0l-3 3A4.500 4.500 0 0 0 11 19.400l1-1"/></svg><span class="gs-t">Share link</span></button><button type="button" class="gs-b" id="image" title="Save image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></svg><span class="gs-t">Save image</span></button><button type="button" class="gs-b" id="gs-helpbtn" title="Help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4M12 17.5h.01"/></svg><span class="gs-t">Help</span></button><button type="button" class="gs-b" id="gs-theme" aria-label="Switch light or dark mode"><svg class="gs-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="gs-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button></div>
+</header>
+<main class="gs-main">
+  <h1 class="gs-vh">3D Graphing Calculator</h1>
   <div id="graph"></div>
-  <p class="msg" id="msg" aria-live="polite"></p>
 </main>
-
+<p class="gs-toast" id="msg" role="status"></p>
+<dialog class="gs-help" id="gs-help" aria-label="3D Graphing Calculator help">
+<div class="gs-help-top"><span>3D Graphing Calculator: help</span><button type="button" id="gs-helpclose">Close</button></div>
 <section class="sa-learn" aria-label="How to use and what you can type">
   <div>
     <h2>How to use this tool</h2>
@@ -86,9 +58,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,s
     <p>Setting one coordinate equal to a constant gives the simplest surfaces: r = 3 is a cylinder, ρ = 3 is a sphere, φ = π/4 is a cone and θ = π/4 is a half-plane. An equation solved for one coordinate is drawn directly from the other two; any other equation, such as x² + y² + z² = 16, is drawn by finding every point in the box where it is true.</p>
   </div>
 </section>
-<section class="sa-related" id="sa-related" data-tool="3d-graphing-calculator" hidden></section>
-<footer class="sa-foot">Want a tool for a topic you are studying? <a href="/#contact">Tell Satya</a>. · <a href="/tools/">See all math tools</a></footer>
-
+</dialog>
 <script src="/tools/lib/vendor/mathlive/mathlive.min.js"></script>
 <script>if (window.MathfieldElement) { MathfieldElement.fontsDirectory = "/tools/lib/vendor/mathlive/fonts"; MathfieldElement.soundsDirectory = null; }</script>
 <script src="/tools/lib/satya-graph.js"></script>

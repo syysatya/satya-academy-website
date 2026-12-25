@@ -77,11 +77,14 @@ export async function analyseClasses(env: Env): Promise<number> {
   if (!env.AI) return 0;
   // A class is ready when it has pieces, none still waiting, and either it is past its end time with nothing new for
   // 2 minutes, or nothing new for 45 minutes. If today's free AI allowance runs out, the rest waits for a later run.
-  const ready = await env.DB.prepare(`SELECT a.session_id FROM class_audio a LEFT JOIN class_analysis x ON x.session_id = a.session_id
+  // The newest 800 pieces are grouped first, on their own: joined directly, the database walked every piece ever recorded (every 5 minutes).
+  const ready = await env.DB.prepare(`WITH recent AS MATERIALIZED (
+      SELECT session_id, MAX(id) AS id, SUM(status = 'new') AS waiting, SUM(status = 'done') AS done, MAX(created_at) AS created_at
+      FROM class_audio NOT INDEXED WHERE id > (SELECT COALESCE(MAX(id), 0) - 800 FROM class_audio) GROUP BY session_id)
+    SELECT a.session_id FROM recent a LEFT JOIN class_analysis x ON x.session_id = a.session_id
     LEFT JOIN class_sessions s ON s.id = a.session_id
-    WHERE a.id > (SELECT COALESCE(MAX(id), 0) - 800 FROM class_audio) -- recent pieces only: reads stay small as the table grows
     GROUP BY a.session_id
-    HAVING SUM(a.status = 'new') = 0 AND SUM(a.status = 'done') > 0 AND ${NEEDS}
+    HAVING MAX(a.waiting) = 0 AND MAX(a.done) > 0 AND ${NEEDS}
       AND (MAX(a.created_at) < datetime('now', '-45 minutes')
         OR (MAX(a.created_at) < datetime('now', '-2 minutes') AND MAX(s.end_at) < strftime('%Y-%m-%dT%H:%M:%fZ', 'now')))
     ORDER BY MAX(a.created_at) LIMIT 1`).bind(Date.now() - CLAIM_MS).first<{ session_id: number }>();

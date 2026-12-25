@@ -103,10 +103,10 @@
       Y: S.Y.map(function (y) { return { t: y.t, on: y.on }; }), P: S.P.map(function (q) { return { on: q.on, x: q.x.t, y: q.y.t }; }), R: S.R.map(function (y) { return { t: y.t, on: y.on }; }), win: S.win, fmt: S.fmt, tbl: S.tbl, zsto: S.zsto, lists: S.lists, plots: S.plots, mats: S.mats })); } catch (e) {} };
 
     root.classList.add("sc84");
-    root.setAttribute("role", "application"); root.setAttribute("aria-label", "Satya Calculator, TI-84 style. You can also type on your keyboard.");
+    root.setAttribute("role", "application"); root.setAttribute("aria-label", "SA-84 calculator, TI-84 style. You can also type on your keyboard.");
     root.tabIndex = 0;
     var keyHtml = function (k, i, grp) { return '<div class="sc84-k ' + k[0] + '"><div class="lb"><span class="l2">' + esc(k[2]) + '</span><span class="la">' + esc(k[3]) + '</span></div><button type="button" data-g="' + grp + '" data-i="' + i + '">' + esc(k[1]) + "</button></div>"; };
-    root.innerHTML = '<div class="sc84-brand"><b>Satya <i>Calc</i> 84</b><span><img src="/logo.webp" alt="">SATYA ACADEMY</span></div>'
+    root.innerHTML = '<div class="sc84-brand"><b>SA<i>-84</i></b><span><img src="/logo.webp" alt="Satya Academy"></span></div>'
       + '<div class="sc84-scr"><div class="sc84-bar"></div><div class="sc84-body" aria-live="polite"></div></div>'
       + '<div class="sc84-keys">' + F.map(function (k, i) { return keyHtml(k, i, "F"); }).join("")
       + '<div class="sc84-blk">' + BLK.map(function (k, i) { return keyHtml(k, i, "B"); }).join("") + "</div>"
@@ -169,7 +169,7 @@
       if (a === "@alpha") { if (S.alock) { S.alock = false; S.shift = ""; } else S.shift = shifted === "alpha" ? "" : "alpha"; return draw(); }
       if (a === "@alock") { S.alock = true; S.shift = ""; return draw(); }
       if (a === "@none") return draw();
-      if (a === SOON) { S.msg = { title: (k ? (shifted === "2nd" ? k[2] : shifted === "alpha" ? k[3] : k[1]) : "").toUpperCase(), text: "Programs, apps and a few other menus are coming in the next updates of Satya Calc 84." }; if (S.screen !== "msg") S.back = S.screen === "menu" ? "home" : S.screen; S.screen = "msg"; return draw(); }
+      if (a === SOON) { S.msg = { title: (k ? (shifted === "2nd" ? k[2] : shifted === "alpha" ? k[3] : k[1]) : "").toUpperCase(), text: "Programs, apps and a few other menus are coming in the next updates of SA-84." }; if (S.screen !== "msg") S.back = S.screen === "menu" ? "home" : S.screen; S.screen = "msg"; return draw(); }
       if (S.screen === "msg") { S.screen = S.msg.back || S.back || "home"; if (a === "@clear" || a === "@enter") return draw(); }
       if (S.screen === "err") return errKey(a);
       var nav = NAV.indexOf(a) >= 0 || a.indexOf("@menu:") === 0;
@@ -330,7 +330,7 @@
       draw();
     }
     function memCmd(a) {
-      if (a === "@about") { S.msg = { title: "ABOUT", text: "Satya Calc 84 · version 4 (home screen maths, graphs, tables, CALC, lists, statistics, tests, distributions, matrices). A TI-84-style calculator made by Satya Academy for students. satyaacademy.org", back: "home" }; S.screen = "msg"; return draw(); }
+      if (a === "@about") { S.msg = { title: "ABOUT", text: "SA-84 · version 4 (home screen maths, graphs, tables, CALC, lists, statistics, tests, distributions, matrices). A TI-84-style calculator made by Satya Academy for students. satyaacademy.org", back: "home" }; S.screen = "msg"; return draw(); }
       if (a === "@clrhome") S.hist = [];
       if (a === "@clrvars") { S.vars = {}; S.hist.push({ in: ["Clear variables"], out: { text: "Done", html: "Done" }, label: 1 }); }
       if (a === "@reset") { S.vars = {}; S.ans = 0; S.hist = []; S.entries = []; S.mode = Object.assign({}, DEF_MODE); S.win = Object.assign({}, DEF_WIN); S.fmt = Object.assign({}, DEF_FMT); S.tbl = { start: 0, step: 1 };
