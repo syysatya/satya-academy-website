@@ -36,18 +36,19 @@ export async function teacherOfClass(db: D1Database, sessionId: number, demoBoar
   return r?.t ?? null;
 }
 
-// Classes taught and active students. Classes from before a hired teacher's account was added are not counted: someone else may have taught them.
+// Classes taught and active students at Satya Academy. Calendars with "Glimpse needed" off (e.g. Codeyoung) are other work and never count.
+// Classes from before a hired teacher's account was added are not counted: someone else may have taught them.
 export async function numbers(db: D1Database, teachers: PayTeacher[]) {
   const only = teachers.length === 1 ? teachers[0].id : 0, T = `COALESCE(cs.teacher_id, ${ADMIN_T})`, by = new Map(teachers.map((t) => [t.id, t]));
   const out = new Map(teachers.map((t) => [t.id, { classes: 0, students: 0, seen: 0, onTime: 0 }]));
   const [rows, kids] = await Promise.all([
     db.prepare(`SELECT ${T} AS t, s.title, s.start_at AS startAt, (SELECT j.first_at FROM class_joins j WHERE j.session_id = s.id AND j.is_teacher = 1 AND j.person_id = -${T}) AS firstAt
       FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND ${COUNTED}
-      WHERE (?1 = 0 OR ${T} = ?1) AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.end_at <= ?2
+      WHERE (?1 = 0 OR ${T} = ?1) AND cs.needs_log = 1 AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.end_at <= ?2 AND s.start_at >= '2020'
         AND EXISTS (SELECT 1 FROM calendar_students st JOIN users u ON u.id = st.user_id WHERE st.calendar_id = cs.calendar_id AND u.username NOT LIKE 'test\\_%' ESCAPE '\\'
           AND NOT EXISTS (SELECT 1 FROM class_attendance a WHERE a.session_id = s.id AND a.user_id = st.user_id AND a.mark IN ('no_show','cancelled')))`).bind(only, new Date().toISOString()).all<Row>(),
     db.prepare(`SELECT ${T} AS t, COUNT(DISTINCT u.id) AS n FROM calendar_sources cs JOIN calendar_students st ON st.calendar_id = cs.calendar_id JOIN users u ON u.id = st.user_id AND u.active = 1 AND u.username NOT LIKE 'test\\_%' ESCAPE '\\'
-      WHERE cs.ignored = 0 GROUP BY 1`).all<{ t: number; n: number }>()]);
+      WHERE cs.ignored = 0 AND cs.needs_log = 1 GROUP BY 1`).all<{ t: number; n: number }>()]);
   for (const r of rows.results) {
     const t = by.get(Number(r.t)), o = out.get(Number(r.t));
     if (!t || !o || isDemoTitle(r.title) || (!t.isAdmin && String(r.startAt) < t.since)) continue;
