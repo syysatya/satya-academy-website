@@ -21,6 +21,12 @@ docs/tool-template.html       start every new tool from this
 Subjects already set up: `arithmetic`, `algebra`, `functions`, `geometry`, `trigonometry`,
 `calculus`, `differential-equations`, `statistics`, `linear-algebra`, `discrete`.
 
+## Separate dropdowns
+
+`"menus"` at the top of `math-tools.json` makes extra dropdowns beside Math Tools, such as
+"Graphing". List a tool's `id` there to show it in that dropdown instead of the Math Tools
+one. The tool keeps its subject, its address and its place on the `/tools/` page.
+
 ## Steps
 
 1. **Make the page.** Copy `docs/tool-template.html` to `public/tools/<subject>/<tool-name>.html`,

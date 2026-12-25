@@ -136,3 +136,13 @@ footer .foot{padding:2.5rem var(--gutter) 1rem}
 
 /* Footer: five columns (About and Legal added for the policy pages) */
 @media(min-width:761px){footer .foot{grid-template-columns:1.3fr .9fr 1.4fr .9fr 1.2fr}}
+/* Small laptops and tablets: tighten the menu so the extra Graphing dropdown keeps it on one row. */
+@media(min-width:861px) and (max-width:1199px){
+  header.nav{gap:.4rem .5rem;flex-wrap:nowrap}
+  header.nav nav{width:auto;flex-wrap:nowrap}
+  header.nav nav>a:not(.student-login),header.nav .mt-menu .mt-btn{padding:.35rem .38rem;font-size:.88rem;white-space:nowrap}
+  header.nav nav>a.nav-cta{padding:.4rem .65rem}
+  header.nav .brand-name{font-size:1.05rem}
+}
+@media(min-width:861px) and (max-width:1060px){header.nav .brand-name{display:none}}
+@media(min-width:861px) and (max-width:910px){header.nav nav#main-nav>a:not(.nav-cta):not(.nav-login),header.nav nav#main-nav .mt-menu .mt-btn{padding:.35rem .25rem}}
