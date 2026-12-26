@@ -69,12 +69,13 @@ function loadAll() {
       return courses.map((c, i) => Object.assign({}, c, { lessons: details[i].lessons || [], assignments: details[i].assignments || [] }));
     })();
     const classes = api("/api/student/classes?tz=" + encodeURIComponent((Intl.DateTimeFormat().resolvedOptions().timeZone) || "")).then((r) => r.classes || [], () => []);
-    const [cs, cl] = await Promise.all([courses, classes, loadReschedule(), loadBookings()]);
-    S.courses = cs; S.classes = cl; S.loaded = true;
+    const topicHw = api("/api/student/topic-homework").then((r) => r.homework || [], () => []);
+    const [cs, cl, th] = await Promise.all([courses, classes, topicHw, loadReschedule(), loadBookings()]);
+    S.courses = cs; S.classes = cl; S.topicHw = th; S.loaded = true;
   })().finally(() => { loading = null; });
   return loading;
 }
-const snapshot = () => JSON.stringify([S.courses, S.classes, S.rs, S.bk]);
+const snapshot = () => JSON.stringify([S.courses, S.classes, S.rs, S.bk, S.topicHw]);
 // ---------- Classes (from the teacher's Google Calendar) ----------
 const CLASS_TABS = [["upcoming", "Upcoming"], ["completed", "Completed"], ["cancelled", "Cancelled"], ["expired", "Missed (no-show)"]];
 const MONTH_MS = 30 * 86400000; // Upcoming shows the next 30 days; the Schedule shows everything
@@ -382,6 +383,8 @@ function viewClasses() {
 function allHomework() {
   const out = [];
   S.courses.forEach((c) => c.assignments.filter((a) => a.mine).forEach((a) => out.push(Object.assign({}, a, { courseId: c.id, courseTitle: c.title }))));
+  // Topic quizzes given as homework (cloudflare/topic-homework.ts): marked by themselves when the quiz is finished.
+  (S.topicHw || []).forEach((h) => out.push(Object.assign({}, h, { mine: true, dueDate: h.due, courseTitle: h.course })));
   return out;
 }
 function bucket(a) { return a.gradedAt != null ? "marked" : a.submittedAt != null ? "submitted" : "todo"; }
@@ -405,6 +408,7 @@ function ring(p) {
 function hwItem(a, showCourse) {
   const b = bucket(a);
   const status = b === "marked" ? `<span class="chip ok">Marked ${a.score} / ${a.maxScore}</span>` : b === "submitted" ? '<span class="chip warn">Handed in</span>' : "";
+  if (a.kind === "topic") return `<div class="item"><div class="info"><strong>${esc(a.title)}</strong><div class="muted">${showCourse ? esc(a.courseTitle) + " · " : ""}${b === "todo" ? "Marked when you finish" : "Your best score is kept"}</div></div>${b === "todo" ? dueInfo(a) : `<span class="chip ${a.score >= 80 ? "ok" : a.score >= 50 ? "warn" : "bad"}">${a.score}%</span>`}<a class="btn secondary small" href="/learn#/l/${a.lessonId}/hw">${b === "todo" ? "Start quiz" : "Try again"}</a></div>`;
   return `<div class="item"><div class="info"><strong>${esc(a.title)}</strong><div class="muted">${showCourse ? esc(a.courseTitle) + " · " : ""}Out of ${a.maxScore}</div></div>${status}${b === "todo" ? dueInfo(a) : ""}<button class="btn secondary small" data-open="${a.courseId}" data-hw="${a.id}">Open</button></div>`;
 }
 function greeting() { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }

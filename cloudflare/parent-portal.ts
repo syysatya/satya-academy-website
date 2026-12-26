@@ -5,6 +5,7 @@
 //   GET  /api/parent/child/<uid>/overview | classes | plan
 //   GET  /api/parent/child/<uid>/reschedule              POST .../reschedule/<rid>/withdraw
 //   GET  /api/parent/child/<uid>/classes/<sid>/slots     POST .../classes/<sid>/reschedule, .../cancel
+import { topicHomeworkOf } from "./topic-homework";
 import type { Env } from "./worker";
 import { fail, json, type User } from "./platform";
 import { currentParent } from "./billing";
@@ -46,7 +47,7 @@ export async function handleParentPortal(request: Request, env: Env): Promise<Re
         db.prepare("SELECT token, period_from AS fromDate, period_to AS toDate, created_at AS createdAt FROM ptm_reports WHERE user_id = ? ORDER BY id DESC LIMIT 20").bind(uid).all<Row>().catch(() => ({ results: [] as Row[] })),
         db.prepare("SELECT goal_type AS goalType, target, target_date AS targetDate, course_name AS courseName, status FROM student_goals WHERE user_id = ? AND share_parents = 1").bind(uid).first<Row>().catch(() => null),
       ]);
-      return json({ child: { id: uid, name: kid.display_name }, homework: hw.results, quizzes: quizzes.results, reports: reports.results, goal });
+      return json({ child: { id: uid, name: kid.display_name }, homework: [...hw.results, ...(await topicHomeworkOf(db, uid))].sort((a, b) => String(b.due || b.assignedAt || "").localeCompare(String(a.due || a.assignedAt || ""))), quizzes: quizzes.results, reports: reports.results, goal });
     }
     // Class changes: the child's own request routes, asked by the parent.
     const r = rest.match(/^(reschedule(?:\/\d+\/withdraw)?|classes\/\d+\/(?:slots|reschedule|cancel))$/);

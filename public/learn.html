@@ -86,6 +86,7 @@ async function viewLesson(id) {
   <section class="card lessonhead"><div style="flex:1;min-width:0"><h1 style="margin:0 0 .3rem">${esc(l.title)}</h1>
     <p class="muted" style="margin:0">${l.estimatedMinutes ? l.estimatedMinutes + " minutes · " : ""}${badge(lv, true)} ${LEVELS[lv]}${d.result ? ` · best quiz score ${d.result.bestScore}%` : ""}</p></div>
     ${d.questions.length ? '<button class="btn" id="jumpquiz" type="button">Jump to quiz</button>' : ""}</section>
+  ${Q.hw && d.questions.length ? `<div class="verdict warn" style="display:flex;gap:.6rem 1rem;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>Homework:</b> finish the topic quiz below. It is handed in by itself, and you can try again for a better score.</span><a class="btn small" href="#quiz" id="hwgo">Go to the quiz</a></div>` : ""}
   ${l.objectives ? `<div class="card objectives"><p class="eyebrow">YOU WILL LEARN TO</p><ul>${l.objectives.split("\n").filter((s) => s.trim()).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
   ${sheetsCard(d)}
   ${l.content ? `<article class="card lessonbody rich" id="body">${lessonHtml(l.content)}</article>` : l.fileKey ? "" : '<div class="card"><p class="muted">The lesson notes for this topic are on the way.</p></div>'}
@@ -100,6 +101,7 @@ async function viewLesson(id) {
   quizIntro();
   Q.frqs.forEach((q) => { const el = document.createElement("div"); el.className = "card frq"; $("#frqs").append(el); frqForm(el, q); });
   const rs = $("#redosheets"); if (rs) rs.addEventListener("click", async () => { try { await api(`/api/learn/lessons/${l.id}/sheets/redo`, { json: {} }); location.reload(); } catch (e) { toast(e.message, true); } });
+  if ($("#hwgo")) $("#hwgo").addEventListener("click", (e) => { e.preventDefault(); $("#quiz").scrollIntoView({ behavior: "smooth" }); });
   const jq = $("#jumpquiz"); if (jq) jq.addEventListener("click", () => $("#quiz").scrollIntoView({ behavior: "smooth" }));
 }
 function quizIntro() {
@@ -198,7 +200,7 @@ async function finish() {
     <div class="bigscore">${r.right} / ${r.total}<span>${r.score}%</span></div>
     <p class="levelline">${badge(r.mastery)} <b>${LEVELS[r.mastery]}</b>${up ? ' <span class="chip ok">Level up! 🎉</span>' : ""}</p>
     <p class="muted">${r.mastery === "mastered" ? "Excellent, you have mastered this topic." : r.mastery === "proficient" ? "Perfect score! Get 100% once more to reach Mastered." : r.score >= 80 ? "Good work, this topic is done. Score 100% to become Proficient." : r.bestScore >= 80 ? "This topic is already done. Score 100% to become Proficient." : r.score >= 70 ? "Almost there. Score 80% or more to finish this topic." : "Read the examples above again, then have another go. 80% finishes this topic."}${r.saved ? "" : " (Teacher preview: not saved.)"}</p>
-    <div class="actions"><button class="btn secondary" id="again" type="button">Try again</button>${Q.next ? `<a class="btn" href="#/l/${Q.next}">Next topic →</a>` : `<a class="btn" href="#/c/${Q.lesson.courseId}">Back to course</a>`}</div></div>`;
+    <div class="actions"><button class="btn secondary" id="again" type="button">Try again</button>${Q.hw ? '<a class="btn" href="/portal#/homework">Back to homework</a>' : Q.next ? `<a class="btn" href="#/l/${Q.next}">Next topic →</a>` : `<a class="btn" href="#/c/${Q.lesson.courseId}">Back to course</a>`}</div></div>`;
   $("#again").addEventListener("click", () => { Q.order = shuffle(Q.questions.map((_, i) => i)); Q.idx = 0; Q.answers = {}; Q.checked = {}; renderQ(); });
 }
 
@@ -211,7 +213,7 @@ async function showPage() {
   const parts = (location.hash || "").replace(/^#\/?/, "").split("/");
   window.scrollTo(0, 0);
   try {
-    if (parts[0] === "l" && parts[1]) return await viewLesson(Number(parts[1]));
+    if (parts[0] === "l" && parts[1]) { Q.hw = parts[2] === "hw"; return await viewLesson(Number(parts[1])); } // …/hw: opened from the homework list
     if (parts[0] === "c" && parts[1]) return await viewCourse(Number(parts[1]));
     const pub = (await api("/api/learn/public")).courses;
     $("#main").innerHTML = `<h1>Free courses</h1>${pub.length ? pub.map((c) => `<a class="card topicrow linkrow2" style="padding:1rem 1.15rem" href="#/c/${c.id}"><div class="main"><h3>${esc(c.title)}</h3><p class="muted">${esc([c.grade, c.description].filter(Boolean).join(" · "))}</p></div></a>`).join("") : '<p class="muted">No public courses yet.</p>'}

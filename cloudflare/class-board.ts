@@ -132,11 +132,12 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
           WHERE l.course_id = ? AND l.published = 1 GROUP BY l.id ORDER BY l.position, l.id`).bind(cid).all<Row>();
         return json({ topics: r.results });
       }
+      const pupilsOf = s.calendar_id ? (await env.DB.prepare("SELECT u.id, u.display_name AS name FROM calendar_students st JOIN users u ON u.id = st.user_id AND u.active = 1 WHERE st.calendar_id = ? ORDER BY u.display_name").bind(s.calendar_id).all<Row>()).results : [];
       // The courses of this class's students come first.
       const r = await env.DB.prepare(`SELECT c.id, c.title, c.published, EXISTS (SELECT 1 FROM enrollments e JOIN calendar_students st ON st.user_id = e.user_id WHERE e.course_id = c.id AND st.calendar_id = ?1) AS mine
         FROM courses c WHERE COALESCE(c.archived_at, '') = '' AND EXISTS (SELECT 1 FROM lessons l JOIN lesson_questions q ON q.lesson_id = l.id WHERE l.course_id = c.id AND l.published = 1)
         ORDER BY mine DESC, c.published DESC, c.title`).bind(s.calendar_id || "").all<Row>();
-      return json({ courses: r.results });
+      return json({ courses: r.results, students: pupilsOf });
     }
     if (m[2] === "/qbank") { // teacher: search multiple-choice questions to ask live
       if (!teacher) return fail("Teachers only.", 403);

@@ -39,6 +39,7 @@ import { handleTeachers } from "./teachers";
 import { handleTeacherProfile } from "./teacher-profile";
 import { handleAvailability } from "./availability";
 import { handleClassLog } from "./classlog";
+import { handleTopicHomework } from "./topic-homework";
 import { handleNotifications } from "./notifications";
 import { handleBookings } from "./bookings";
 import { handleBilling } from "./billing";
@@ -167,6 +168,8 @@ export default {
     if(lsh)return lsh;
     const chat=await handleChat(request,env);
     if(chat)return chat;
+    const thw=await handleTopicHomework(request,env); // homework from a course topic (before the teacher and student routes)
+    if(thw)return thw;
     const classlog=await handleClassLog(request,env);
     if(classlog)return classlog;
     // Teacher availability (weekly hours, time off, extra hours). Before handleTeachers (both use /api/teach/).
