@@ -42,6 +42,9 @@ math-field:focus-within{border-color:#2d6cdf;outline:none}
 .tablewrap{overflow-x:auto}.bl{flex-wrap:wrap}.bl .ck{white-space:nowrap}
 .bl.there{outline:3px solid #f5a524;outline-offset:3px;border-radius:8px;position:relative}.bl.there::after{content:attr(data-who);position:absolute;right:0;top:-1.35rem;background:#f5a524;color:#14213d;font-size:.7rem;font-weight:700;line-height:1.3;border-radius:6px;padding:0 6px;white-space:nowrap;z-index:2}
 .bl .again{background:#e3e8f0;color:var(--navy)}
+.page{position:relative}#seen{position:absolute;left:0;width:5px;border-radius:3px;background:#f5a524;opacity:.75;transition:top .15s linear,height .15s linear;pointer-events:none}
+#ptr{position:absolute;z-index:4;pointer-events:none;transition:left .09s linear,top .09s linear,opacity .4s;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}#ptr svg{display:block}#ptr span{display:inline-block;margin:-2px 0 0 12px;background:#f5a524;color:#14213d;font-size:.72rem;font-weight:700;line-height:1.4;border-radius:6px;padding:0 7px;white-space:nowrap}
+.top .fo{font:600 .85rem Figtree,sans-serif;border:0;border-radius:999px;padding:.3rem .8rem;background:#35507a;color:#fff;cursor:pointer}.top .fo[aria-pressed=true]{background:#f5a524;color:#14213d}.top #where{font-size:.88rem}
 .top select{font:600 .9rem Figtree,sans-serif;border:0;border-radius:999px;padding:.3rem .7rem;max-width:230px}.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:#8a97ab;margin-right:.3rem}.dot.on{background:#35d07f}.top label{font-size:.9rem}
 </style><script src="/features.js" data-needs="sheets"></script></head><body>
 <div id="app"></div>
@@ -121,10 +124,11 @@ async function open(token) {
   if (d.kind === "homework") box.insertAdjacentHTML("beforeend", '<p style="margin:1.2rem 0 0;font-size:.85rem;opacity:.75">AI-generated, expert-reviewed. If you still find any errors, please let us know.</p>');
   const bar = document.createElement("div"); bar.className = "top";
   bar.innerHTML = `<span><b>${esc(d.title)}</b>${d.lesson ? ` · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a>` : ""}${d.owner ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a> · <a style="color:#bfe3ff" href="/my-sheets">My sheets</a>` : ""}</span>
-    ${d.owner ? '<label><span class="dot" id="dot"></span>Working with <select id="who"><option value="0">No one (preview)</option></select></label>' : '<span id="live" style="font-size:.9rem" hidden><span class="dot on"></span><span id="livetxt"></span></span>'}<span class="sc" id="sc"></span>`;
+    ${d.owner ? '<label><span class="dot" id="dot"></span>Working with <select id="who"><option value="0">No one (preview)</option></select></label><button type="button" class="fo" id="follow" aria-pressed="true" title="Your page scrolls with the student" hidden>👁 Follow: on</button><span id="where"></span>' : '<span id="live" style="font-size:.9rem" hidden><span class="dot on"></span><span id="livetxt"></span></span>'}<span class="sc" id="sc"></span>`;
   app.innerHTML = ""; app.append(bar, box);
-  show(d);
+  show(d); placeSetup(box);
   if (d.owner) {
+    $("#follow").onclick = () => { F.on = !F.on; F.hands = 0; drawFollow(); if (F.on) follow(); };
     $("#who").onchange = (e) => { L.picked = true; workWith(+e.target.value); };
     api("/api/lsheet/" + token + "/students").then((r) => { L.students = r.students; drawWho(); }).catch(() => {});
   }
@@ -136,7 +140,7 @@ async function reload() {
   const n = ++L.loadNo;
   try { const d = await api(sheetUrl(L.desk)); if (n === L.loadNo) show(d); } catch (e) { if (n === L.loadNo && $("#sc")) $("#sc").textContent = e.message; }
 }
-async function workWith(id) { if (id === L.desk) return; L.desk = id; L.drafts = {}; away(); drawWho(); say({ t: "watch", s: id }); await reload(); }
+async function workWith(id) { if (id === L.desk) return; L.desk = id; L.drafts = {}; away(); F.view = null; hidePtr(); drawWho(); drawFollow(); say({ t: "watch", s: id }); await reload(); }
 
 function connect() {
   let ws; try { ws = new WebSocket(location.origin.replace(/^http/, "ws") + "/api/lsheet/" + L.token + "/live"); } catch (e) { return; }
@@ -161,6 +165,8 @@ function hear(m) {
   if (m.t === "denied") { $("#sc").textContent = "That is not your student."; return; }
   if (m.t === "desk") { L.drafts = m.drafts || {}; Object.entries(L.drafts).forEach(([b, v]) => setDraft(b, v)); return; }
   if (m.t === "reload") { L.drafts = {}; return reload(); }
+  if (m.t === "view") { F.view = m; drawFollow(); follow(); return; }
+  if (m.t === "ptr") return showPtr(m);
   const x = L.w.get(m.b);
   if (m.t === "draft" && x) { if (m.v) L.drafts[m.b] = m.v; else delete L.drafts[m.b]; clearTimeout(L.timers[m.b]); return setDraft(m.b, m.v); }
   if (m.t === "at") { away(); if (x) { x.wrap.classList.add("there"); x.wrap.dataset.who = m.name || m.by; } return; }
@@ -169,13 +175,75 @@ function hear(m) {
   if (m.t === "clear" && x) { delete L.d.done[m.b]; delete L.d.tries[m.b]; delete L.drafts[m.b]; draw(m.b); showScore(m.score, L.d.owner, null, L.d.kind); }
 }
 const away = () => document.querySelectorAll(".bl.there").forEach((e) => { e.classList.remove("there"); e.removeAttribute("data-who"); });
-function teacherHere(names) { const el = $("#live"); if (!el) return; el.hidden = !names.length; $("#livetxt").textContent = names.length ? names.join(", ") + (names.length > 1 ? " are" : " is") + " working with you" : ""; if (!names.length) away(); }
+function teacherHere(names) { const el = $("#live"); if (!el) return; el.hidden = !names.length; $("#livetxt").textContent = names.length ? names.join(", ") + (names.length > 1 ? " are" : " is") + " working with you" : ""; F.watched = names.length > 0; if (F.watched) sayView(true); else { away(); hidePtr(); } }
 function drawWho() {
   const sel = $("#who"); if (!sel) return;
   const on = new Set(L.here.map((x) => x.id)), rest = (L.students || []).filter((x) => !on.has(x.id)), opt = (x, t) => `<option value="${x.id}">${esc(x.name)}${t || ""}</option>`;
   if (L.desk && !on.has(L.desk) && !rest.some((x) => x.id === L.desk) && L.d.desk) rest.unshift(L.d.desk);
   sel.innerHTML = '<option value="0">No one (preview)</option>' + (L.here.length ? `<optgroup label="On this sheet now">${L.here.map((x) => opt(x, " ●")).join("")}</optgroup>` : "") + (rest.length ? `<optgroup label="Not on the sheet now">${rest.map((x) => opt(x)).join("")}</optgroup>` : "");
+  if (L.desk && !on.has(L.desk)) { F.view = null; hidePtr(); drawFollow(); }
   sel.value = String(L.desk); $("#dot").classList.toggle("on", on.has(L.desk)); $("#dot").title = on.has(L.desk) ? "On the sheet now" : "";
+}
+
+// ---------- where the student is: the teacher's page follows, and pointers show on both screens ----------
+// Screens differ in width, so places are sent as "paragraph number + how far to the next one", not pixels.
+const F = { on: true, view: null, watched: false, hands: 0, els: [], pts: [], page: null, target: null, cur: 0, run: false, sent: 0, late: 0, ptrAt: 0, ptrLate: 0, fade: 0 };
+const PLACE = "p,h2,h3,li,table,figure", POINT = "img,.bl,td,th,p,h2,h3,li";
+function placeSetup(box) {
+  F.page = box; const md = box.querySelector(".md"), keep = (e) => !e.closest("details"); // the teacher's text also holds answer blocks: not counted
+  F.els = [...md.querySelectorAll(PLACE)].filter(keep); F.pts = [...md.querySelectorAll(POINT)].filter(keep);
+  box.insertAdjacentHTML("beforeend", '<div id="seen" hidden></div><div id="ptr" hidden><svg width="18" height="22" viewBox="0 0 18 22"><path d="M1 1l15 12-7 1-4 7z" fill="#f5a524" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><span></span></div>');
+  const hands = () => { F.hands = Date.now(); F.target = null; };
+  addEventListener("wheel", hands, { passive: true }); addEventListener("touchmove", hands, { passive: true });
+  addEventListener("keydown", hands); addEventListener("pointerdown", hands);
+  addEventListener("scroll", () => sayView(), { passive: true }); addEventListener("resize", () => sayView());
+  document.addEventListener("visibilitychange", () => sayView(true));
+  if (window.ResizeObserver) new ResizeObserver(() => { sayView(); if (F.view) { drawFollow(); follow(); } }).observe(box); // graphs load while scrolling and push the page down: send and follow the place again
+  box.addEventListener("pointermove", sayPtr); box.addEventListener("pointerdown", sayPtr);
+}
+const tops = () => { const y = scrollY, t = [0]; F.els.forEach((e) => t.push(Math.max(t[t.length - 1], e.getBoundingClientRect().top + y))); t.push(Math.max(document.documentElement.scrollHeight, t[t.length - 1] + 1)); return t; };
+const toPlace = (y, t) => { let i = 0; while (i < t.length - 2 && t[i + 1] <= y) i++; return i + Math.max(0, Math.min(.999, (y - t[i]) / Math.max(1, t[i + 1] - t[i]))); };
+const toY = (p, t) => { const i = Math.max(0, Math.min(t.length - 2, Math.floor(p))); return t[i] + (p - i) * (t[i + 1] - t[i]); };
+const barH = () => { const b = $(".top"); return b ? b.offsetHeight : 0; };
+function sayView(now) { // the student's page tells the teacher which part is on screen; nothing is sent while no teacher is there
+  if (L.d.owner || !F.watched) return;
+  const wait = 100 - (Date.now() - F.sent);
+  if (!now && wait > 0) { clearTimeout(F.late); F.late = setTimeout(() => sayView(true), wait); return; }
+  F.sent = Date.now(); const t = tops();
+  say({ t: "view", a: toPlace(scrollY + barH(), t), z: toPlace(scrollY + innerHeight, t), off: document.hidden });
+}
+function sayPtr(e) {
+  if (L.d.owner ? !L.desk || !L.here.some((x) => x.id === L.desk) : !F.watched) return;
+  const now = Date.now(), go = () => { F.ptrAt = Date.now(); const el = e.target.closest && e.target.closest(POINT), k = F.pts.indexOf(el); if (k < 0) return; const r = el.getBoundingClientRect(), px = el.classList.contains("bl");
+    say({ t: "ptr", k, x: px ? e.clientX - r.left : (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); };
+  clearTimeout(F.ptrLate); if (now - F.ptrAt >= 80) go(); else F.ptrLate = setTimeout(go, 80);
+}
+function showPtr(m) {
+  const p = $("#ptr"), el = F.pts[m.k]; if (!p || !el) return;
+  const r = el.getBoundingClientRect(), b = F.page.getBoundingClientRect(), w = el.classList.contains("bl") ? Math.min(m.x, r.width) : m.x * r.width;
+  p.hidden = false; p.style.opacity = 1; p.style.left = r.left - b.left + w + "px"; p.style.top = r.top - b.top + m.y * r.height + "px"; p.querySelector("span").textContent = m.name || "";
+  clearTimeout(F.fade); F.fade = setTimeout(() => { p.style.opacity = .35; }, 4000);
+}
+function hidePtr() { const p = $("#ptr"); if (p) p.hidden = true; }
+function drawFollow() {
+  const btn = $("#follow"), seen = $("#seen"); if (!btn || !seen) return;
+  const v = F.view; btn.hidden = !L.desk; btn.setAttribute("aria-pressed", F.on); btn.textContent = F.on ? "👁 Follow: on" : "👁 Follow: off";
+  seen.hidden = !v || v.off; if (!v) return void ($("#where").textContent = "");
+  if (v.off) return void ($("#where").textContent = "Student is on another tab");
+  const t = tops(), a = toY(v.a, t), z = toY(v.z, t), pageTop = F.page.getBoundingClientRect().top + scrollY;
+  seen.style.top = a - pageTop + "px"; seen.style.height = Math.max(20, z - a) + "px";
+  let name = ""; F.page.querySelectorAll(".boxtitle").forEach((e) => { if (e.getBoundingClientRect().top + scrollY <= a + (z - a) * .45) name = e.textContent; });
+  $("#where").textContent = name ? "Student is at " + name : "Student is at the top";
+}
+// Scroll so the middle of the student's screen is the middle of ours. The teacher's own scrolling or clicking wins for 4 seconds.
+function follow() {
+  const v = F.view; if (!L.d.owner || !F.on || !v || v.off || Date.now() - F.hands < 4000) return;
+  const t = tops(), mid = (toY(v.a, t) + toY(v.z, t)) / 2, max = document.documentElement.scrollHeight - innerHeight;
+  F.target = Math.max(0, Math.min(max, v.a < .01 ? 0 : mid - (innerHeight + barH()) / 2));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { scrollTo(0, F.target); F.target = null; return; }
+  if (F.run) return; F.run = true; F.cur = scrollY;
+  const step = () => { if (F.target == null) { F.run = false; return; } const gap = F.target - F.cur; F.cur = Math.abs(gap) < 1 ? F.target : F.cur + gap * .2; scrollTo(0, F.cur); if (F.cur === F.target) { F.run = false; F.target = null; return; } requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 
 function showScore(s, owner, lessonScore, kind) {

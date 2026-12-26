@@ -34,6 +34,10 @@ export function sheetMessage(tag: SheetTag, raw: string, draftsOf: (desk: number
   // A teacher's screen can be a moment behind when switching students: a message meant for the last desk is dropped.
   if (tag.teacher && Number(m.s) !== desk) return { out: [] };
   if (m.t === "at") return { out: [{ to: "desk", desk, msg: { t: "at", s: desk, b, by, name: tag.name } }] };
+  // Where the student is (part of the page on their screen, or away in another tab), and either person's pointer. Never stored.
+  const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? Math.round(Math.max(-5000, Math.min(5000, n)) * 1000) / 1000 : 0; };
+  if (m.t === "view" && !tag.teacher) return { out: [{ to: "desk", desk, msg: { t: "view", s: desk, a: num(m.a), z: num(m.z), off: !!m.off } }] };
+  if (m.t === "ptr") return { out: [{ to: "desk", desk, msg: { t: "ptr", s: desk, k: num(m.k), x: num(m.x), y: num(m.y), by, name: tag.name } }] };
   if (m.t === "draft" && b) {
     const v = String(m.v ?? "").slice(0, MAX_DRAFT), drafts = { ...draftsOf(desk) };
     if (v) drafts[b] = v; else delete drafts[b];
