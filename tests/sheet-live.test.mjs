@@ -54,3 +54,10 @@ test("the teacher answers on a student's copy: solved, never first try; clearing
   const s = await call(P + "/check", S, { blankId: "b1", value: "7" }); assert.equal(s.score.firstTry, 1); assert.equal(said.at(-1)[1].msg.by, "student");
   assert.equal((await call(P + "?s=1", T)).status, 403);
 });
+
+test("location: only a student's view is passed on, pointers go both ways, numbers are made safe and nothing is stored", () => {
+  const v = go(asha, { t: "view", a: 3.25, z: 9, off: false, s: 3 });
+  assert.deepEqual(v.out, [{ to: "desk", desk: 2, msg: { t: "view", s: 2, a: 3.25, z: 9, off: false } }]); assert.equal(v.save, undefined);
+  const t = { ...hina, watch: 2 }; assert.deepEqual(go(t, { t: "view", s: 2, a: 1, z: 2 }).out, []);
+  const p = go(t, { t: "ptr", s: 2, k: 4, x: "<b>", y: 1e99 }); assert.deepEqual([p.out[0].msg.x, p.out[0].msg.y, p.out[0].msg.by, p.save], [0, 0, "teacher", undefined].map((x, i) => (i === 1 ? 5000 : x)));
+});
