@@ -197,4 +197,31 @@ pshade("u9-outside.svg", (-3, 4, -3, 3), [(lambda t: 2 + 2 * np.cos(t), 0, TP, N
 pshade("u9-common.svg", (-2, 2, -1, 2), [(lambda t: 0 * t + 1, 0, TP, NAVY, "$r=1$", (1.0, -.75)), (lambda t: 2 * np.sin(t), 0, np.pi, RED, "$r=2\\sin\\theta$", (1.05, 1.6))], [(lambda t: np.minimum(1, 2 * np.sin(t)), zero, 0, np.pi)])
 A9 = 2.4745768
 pshade("u9-spiral.svg", (-3, 3, -1, 4), [(lambda t: 4 * np.sin(t), 0, np.pi, NAVY, "$r=4\\sin\\theta$", (1.5, 3.6)), (lambda t: t, 0, np.pi, RED, "$r=\\theta$", (-3.3, 1.75))], [(lambda t: 4 * np.sin(t), lambda t: t, 0, A9)], (5, 4.4))
+# Unit 10 quiz graphs: dots of a sequence, rectangles for the Integral Test, Taylor polynomials.
+def to_n(a): [q.set_text("$n$") for q in a.texts if q.get_text() == "$x$"]  # the horizontal axis is n, not x
+def dots(name, V, box, lab, at, dash=None, size=(5, 3.8)):
+    f, a = axes(*box, *size); N = range(1, len(V) + 1); a.plot(N, V, "o", color=NAVY, ms=7, zorder=5); tag(a, *at, lab)
+    if dash is not None: a.axhline(dash, color="#777", ls="--", lw=1.4)
+    to_n(a); save(f, d / name)
+dots("u10-partial.svg", [4 - 4 / 2 ** j for j in range(1, 8)], (0, 7, 0, 5), "$S_n$", (.35, 2.4), 4)
+dots("u10-terms.svg", [1 + 2 / j for j in range(1, 9)], (0, 8, 0, 4), "$a_n$", (1.3, 3.1), 1)
+f, a = axes(0, 6, -1, 5, 5, 4); V = [4, 1, 3, 2, 2.5, 2.25]; a.plot(range(1, 7), V, ":", color="#777", lw=1.4); a.plot(range(1, 7), V, "o", color=NAVY, ms=7, zorder=5); tag(a, 1.25, 4.1, "$S_n$"); to_n(a); save(f, d / "u10-altsum.svg")
+for nm, sh in (("right", 1), ("left", 0)):
+    f, a = axes(0, 6, 0, 5, 5, 4); u = np.linspace(.82, 6, 300)
+    for j in range(1, 5): a.fill([j, j, j + 1, j + 1], [0, 4 / (j + sh), 4 / (j + sh), 0], facecolor=FILL, edgecolor="#5b74b5", lw=1.4)
+    a.plot(u, 4 / u, color=NAVY, lw=2.3); tag(a, 1.35, 4.3, "$y=f(x)$"); save(f, d / f"u10-rect-{nm}.svg")
+f, a = plt.subplots(figsize=(3.8, 3.8)); a.set_aspect("equal"); a.axis("off"); c, w = 0, 4.0
+for j in range(7):
+    a.plot([c, c + w, c + w, c, c], [c, c, c + w, c + w, c], color=NAVY, lw=1.4); a.plot([c, c + w], [c + w / 2] * 2, color=NAVY, lw=1); a.plot([c + w / 2] * 2, [c, c + w], color=NAVY, lw=1)
+    a.fill([c, c + w / 2, c + w / 2, c], [c, c, c + w / 2, c + w / 2], color="#8fa9e3", ec=NAVY, lw=1); c += w / 2; w /= 2
+save(f, d / "u10-square.svg")
+u = np.linspace(-2, 4, 300)
+pic("u10-taylor.svg", (-2, 4, -1, 5), [(u, 2 * np.exp(-u / 2), NAVY), (u[u < 3], 2 - u[u < 3], RED)], closed=[(0, 2)], labels=[(-1.25, 4.3, "$f$"), (-1.85, 2.0, "tangent", RED)])
+pic("u10-third.svg", (0, 3, -5, 4), [seg((0, 2), (1, 3), (2, -4), (3, -4))], labels=[(1.2, 2.7, "$f\\,'''$")])
+f, a = plt.subplots(figsize=(5.4, 1.3)); a.axis("off"); a.set_xlim(-3.6, 7.6); a.set_ylim(-1, .8); a.annotate("", xy=(7.5, 0), xytext=(-3.5, 0), arrowprops=dict(arrowstyle="<->", color="#333", lw=1.2)); a.plot([-1, 5], [0, 0], color=NAVY, lw=5, solid_capstyle="butt")
+for j in range(-3, 8): a.plot([j, j], [-.1, .1], color="#333", lw=1); a.text(j, -.65, f"${j}$", ha="center", fontsize=12)
+a.plot([-1], [0], "o", color=NAVY, ms=10, zorder=5); a.plot([5], [0], "o", mfc="white", mec=NAVY, mew=2, ms=10, zorder=5); save(f, d / "u10-interval.svg")
+f, a = axes(-5, 5, -4, 4, 5.4, 4.4); u = np.linspace(-5, 5, 800); a.plot(u, np.sin(u), color=NAVY, lw=2.8); tag(a, 4.2, -1.55, "$f$")
+for g, c, lab, at in ((u, "#777", "$A$", (2.6, 3.2)), (u - u ** 3 / 6 + u ** 5 / 120, "#1f8a5b", "$B$", (4.4, 2.6)), (u - u ** 3 / 6, RED, "$C$", (3.75, -3.4))): g = np.where(abs(g) > 4, np.nan, g); a.plot(u, g, "--", color=c, lw=2); tag(a, *at, lab, c)
+save(f, d / "u10-sine.svg")
 print(len(list(d.glob("*.svg"))), "graphs")
