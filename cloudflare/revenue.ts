@@ -31,7 +31,7 @@ export async function handleRevenue(request: Request, env: Env, nowMs = Date.now
   }
 }
 
-async function revenue(db: D1Database, span: number, nowMs: number) {
+export async function revenue(db: D1Database, span: number, nowMs: number) {
   const now = new Date(nowMs + IST), y = now.getUTCFullYear(), m = now.getUTCMonth();
   const months = Array.from({ length: span }, (_, i) => new Date(Date.UTC(y, m - span + 1 + i, 1)).toISOString().slice(0, 7));
   const from = new Date(Date.UTC(y, m - span + 1, 1) - IST).toISOString();

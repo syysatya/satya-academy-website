@@ -30,7 +30,7 @@
 <script src="/teacher-manage.js"></script>
 <script src="/teacher-trials.js"></script>
 <script src="/teacher-viewas.js"></script>
-<script src="/teacher-teachers.js"></script><script src="/admin-search.js"></script><script src="/teacher-reports.js"></script><script src="/teacher-revenue.js"></script><script src="/teacher-payroll.js"></script><script src="/teacher-profile.js"></script><script src="/teacher-feedback.js"></script>
+<script src="/teacher-teachers.js"></script><script src="/admin-search.js"></script><script src="/teacher-reports.js"></script><script src="/teacher-revenue.js"></script><script src="/teacher-kpis.js"></script><script src="/teacher-payroll.js"></script><script src="/teacher-profile.js"></script><script src="/teacher-feedback.js"></script>
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
 <script>
@@ -71,6 +71,7 @@ window.addEventListener("popstate", () => {
 });
 let shownHash = null;
 const ADMIN_TABS = [
+  { id: "kpis", icon: "🎯", label: "KPIs", group: "Overview", note: "Visitors, leads, conversion, recurring revenue, retention, margin" },
   { id: "reports", icon: "📊", label: "Reports & analytics", group: "Overview", note: "Monthly summary, attendance, teacher payouts" },
   { id: "people", icon: "🗂️", label: "People hub", group: "People", note: "Everyone in one place: students, parents, teachers, leads" },
   { id: "students", icon: "👩‍🎓", label: "Students", group: "People", note: "Add students, passwords, Manage panel" },
@@ -105,9 +106,10 @@ function viewAdminHome(badge) {
   const groups = [...new Set(ADMIN_TABS.map((t) => t.group))];
   const card = (t) => `<button class="adm-card" type="button" data-go="${t.id}"><span class="ic" aria-hidden="true">${t.icon}</span><span><strong>${t.label}${newDot(t.id)}${badge[t.id] ? ` <span class="badge">${badge[t.id]}</span>` : ""}</strong><small>${t.note}</small></span><span class="ar" aria-hidden="true">→</span></button>`;
   const link = (href, icon, label, note) => `<a class="adm-card" href="${href}"><span class="ic" aria-hidden="true">${icon}</span><span><strong>${label}</strong><small>${note}</small></span><span class="ar" aria-hidden="true">↗</span></a>`;
-  $("#view").innerHTML = `<button type="button" class="adm-card" onclick="openAdminSearch()" style="width:100%;margin-bottom:.8rem"><span class="ic" aria-hidden="true">🔍</span><span><strong>Search admin</strong><small>Find any tab or feature: offer letters, invoices, duplicates… (Ctrl+K or /)</small></span></button>` + groups.map((g) => `<h2 class="adm-h">${g}</h2><div class="adm-grid">${ADMIN_TABS.filter((t) => t.group === g).map(card).join("")}</div>`).join("") +
+  $("#view").innerHTML = `<button type="button" class="adm-card" onclick="openAdminSearch()" style="width:100%;margin-bottom:.8rem"><span class="ic" aria-hidden="true">🔍</span><span><strong>Search admin</strong><small>Find any tab or feature: offer letters, invoices, duplicates… (Ctrl+K or /)</small></span></button><div id="kpi-home"></div>` + groups.map((g) => `<h2 class="adm-h">${g}</h2><div class="adm-grid">${ADMIN_TABS.filter((t) => t.group === g).map(card).join("")}</div>`).join("") +
     `<h2 class="adm-h">Shortcuts</h2><div class="adm-grid">${link("/teach", "🎓", "Teaching view", "Your classes, glimpses, loop, assignments")}${link("/quiz", "📝", "Quiz builder", "What students see")}${link("/tools/", "📈", "Math Tools", "Graphing calculator and visual tools")}${link("/", "🌐", "Website", "satyaacademy.org")}</div>`;
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.go)));
+  kpiHome();
 }
 const BADGES = { at: 0, marking: 0, trials: 0, plans: 0, tfeedback: 0 };
 async function refreshBadges() {
@@ -170,6 +172,7 @@ async function renderView() {
   else if (tab === "teachers") await viewTeachers();
   else if (tab === "reports") await viewReports();
   else if (tab === "revenue") await viewRevenue();
+  else if (tab === "kpis") await viewKpis();
   else if (tab === "payroll") await viewPayroll();
   else if (tab === "tfeedback") await viewTeacherFeedback();
   else if (tab === "news") await viewAnnouncements();
