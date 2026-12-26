@@ -18,7 +18,7 @@
 const NEXT=(()=>{const n=new URLSearchParams(location.search).get("next")||"";return /^\/(?!\/)[\w\-\/#?=&.%]*$/.test(n)?n:"";})();
 // A student or parent who is already signed in cannot open /teach or /teacher; sending them there bounced back to this page in an endless loop.
 // Pages a teacher may be sent back to after logging in (a class link, for example).
-const TEACHER_NEXT=/^\/(teach|class-board|class|notebook|my-sheets|learn-sheet)(?![\w-])/;
+const TEACHER_NEXT=/^\/(teach|class-board|class|notebook|my-sheets|learn-sheet|worksheet-library)(?![\w-])/;
 const needsTeacher=/^\/teach/.test(NEXT);
 const canUseNext=(user)=>!(needsTeacher&&user.role!=="admin"&&user.role!=="teacher");
 const home=(user)=>user.role==="parent"?"/parent":user.role==="teacher"?(TEACHER_NEXT.test(NEXT)&&!user.mustChangePassword?NEXT:"/teach"):NEXT&&!user.mustChangePassword&&canUseNext(user)?NEXT:user.role==="admin"?"/teacher":"/portal";

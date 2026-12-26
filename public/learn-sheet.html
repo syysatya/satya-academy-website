@@ -94,7 +94,7 @@ async function author() {
   $("#c").onchange = fillLessons; if (lessonRow) { $("#c").value = String(lessonRow.courseId); fillLessons(); $("#l").value = String(lessonRow.id); }
   $("#sample").onclick = () => { $("#s").value = SAMPLE; if (!$("#t").value) $("#t").value = "Even and odd functions"; };
   $("#save").onclick = async () => {
-    try { const r = await api("/api/teach/lsheets", { id: cur.id, title: $("#t").value, source: $("#s").value, kind: $("#k").value, lessonId: +$("#l").value || 0 }); location.href = "/learn-sheet?t=" + r.token; }
+    try { const r = await api("/api/teach/lsheets", { id: cur.id, title: $("#t").value, source: $("#s").value, kind: $("#k").value, lessonId: +$("#l").value || 0 }); if (r.waiting) alert("Saved. The admin will check it before it goes into the library."); location.href = "/learn-sheet?t=" + r.token + (r.waiting ? "&draft=1" : ""); }
     catch (e) { $("#m").style.color = "#c0392b"; $("#m").textContent = e.message; }
   };
 }
@@ -104,7 +104,7 @@ async function author() {
 // wrong try and ✓ as it happens (cloudflare/sheet-live.ts). Without a student chosen, the teacher just previews the sheet.
 const CID = Math.random().toString(36).slice(2, 12);
 const L = { token: "", d: null, desk: 0, ws: null, wait: 1000, w: new Map(), here: [], students: null, picked: false, drafts: {}, timers: {}, loadNo: 0 };
-const sheetUrl = (s) => "/api/lsheet/" + L.token + (s ? "?s=" + s : "");
+const sheetUrl = (s) => "/api/lsheet/" + L.token + (s ? "?s=" + s : q.get("draft") ? "?draft=1" : "");
 
 async function open(token) {
   L.token = token; L.desk = +q.get("s") || 0; L.picked = !!L.desk;
@@ -125,7 +125,7 @@ async function open(token) {
     t.parentNode.replaceChild(frag, t); });
   if (d.kind === "homework") box.insertAdjacentHTML("beforeend", '<p style="margin:1.2rem 0 0;font-size:.85rem;opacity:.75">AI-generated, expert-reviewed. If you still find any errors, please let us know.</p>');
   const bar = document.createElement("div"); bar.className = "top";
-  bar.innerHTML = `<span><b>${esc(d.title)}</b>${d.lesson ? ` · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a>` : ""}${d.owner ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a> · <a style="color:#bfe3ff" href="/my-sheets">My sheets</a>` : ""}</span>
+  bar.innerHTML = `<span><b>${esc(d.title)}</b>${d.lesson ? ` · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a>` : ""}${d.owner ? ` ${d.canEdit ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a>` : ""} · <a style="color:#bfe3ff" href="/worksheet-library${L.desk > 0 ? "?student=" + L.desk : ""}">Library</a>` : ""}</span>
     ${d.owner ? '<label><span class="dot" id="dot"></span>Working with <select id="who"><option value="0">No one (preview)</option></select></label><button type="button" class="fo" id="follow" aria-pressed="true" title="Your page scrolls with the student" hidden>👁 Follow: on</button><span id="where"></span>' : '<span id="live" style="font-size:.9rem" hidden><span class="dot on"></span><span id="livetxt"></span></span>'}<span class="sc" id="sc"></span>`;
   app.innerHTML = ""; app.append(bar, box);
   show(d); placeSetup(box); SheetInk.setup(box, d);
@@ -191,8 +191,8 @@ function teacherHere(names) { const el = $("#live"); if (!el) return; el.hidden 
 function drawWho() {
   const sel = $("#who"); if (!sel) return;
   const on = new Set(L.here.map((x) => x.id)), rest = (L.students || []).filter((x) => !on.has(x.id)), opt = (x, t) => `<option value="${x.id}">${esc(x.name)}${t || ""}</option>`;
-  if (L.desk && !on.has(L.desk) && !rest.some((x) => x.id === L.desk) && L.d.desk) rest.unshift(L.d.desk);
-  sel.innerHTML = '<option value="0">No one (preview)</option>' + (L.here.length ? `<optgroup label="On this sheet now">${L.here.map((x) => opt(x, " ●")).join("")}</optgroup>` : "") + (rest.length ? `<optgroup label="Not on the sheet now">${rest.map((x) => opt(x)).join("")}</optgroup>` : "");
+  if (L.desk > 0 && !on.has(L.desk) && !rest.some((x) => x.id === L.desk) && L.d.desk) rest.unshift(L.d.desk);
+  sel.innerHTML = '<option value="0">No one (preview)</option>' + (L.d.staffId ? `<option value="${-L.d.staffId}">My own copy (saved)</option>` : "") + (L.here.length ? `<optgroup label="On this sheet now">${L.here.map((x) => opt(x, " ●")).join("")}</optgroup>` : "") + (rest.length ? `<optgroup label="Not on the sheet now">${rest.map((x) => opt(x)).join("")}</optgroup>` : "");
   if (L.desk && !on.has(L.desk)) { F.view = null; hidePtr(); drawFollow(); }
   sel.value = String(L.desk); $("#dot").classList.toggle("on", on.has(L.desk)); $("#dot").title = on.has(L.desk) ? "On the sheet now" : "";
 }
@@ -262,7 +262,7 @@ function showScore(s, owner, lessonScore, kind) {
   const el = $("#sc"); if (!el || !s) return;
   if (owner && !L.desk) { el.innerHTML = "Teacher view · answers shown in grey, only you can see them"; return; }
   el.className = "sc" + (s.total && s.solved === s.total && s.percent >= 80 ? " good" : "");
-  if (owner) { el.innerHTML = `Student solved <b>${s.solved}</b> of <b>${s.total}</b> · first try <b>${s.percent}%</b>`; return; }
+  if (owner) { el.innerHTML = `${L.desk < 0 ? "You" : "Student"} solved <b>${s.solved}</b> of <b>${s.total}</b> · first try <b>${s.percent}%</b>`; return; }
   el.innerHTML = `Solved <b>${s.solved}</b> of <b>${s.total}</b> · this sheet, first try <b>${s.percent}%</b>` +
     (lessonScore && kind !== "homework" ? ` · lesson <b>${lessonScore.percent}%</b> (need 80%)${lessonScore.complete ? " ✓ complete" : ""}` : kind === "homework" ? " · homework is scored separately" : "");
 }

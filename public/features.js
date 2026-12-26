@@ -4,7 +4,7 @@
 (function () {
   var me = document.currentScript, needs = me && me.getAttribute("data-needs");
   var style = document.createElement("style");
-  style.textContent = '[data-add="sheet"],[data-go="sheetmaker"]{display:none!important}' + (needs === "sheets" ? "body{visibility:hidden}" : "");
+  style.textContent = '[data-add="sheet"],[data-add="ws"],[data-go="sheetmaker"],[data-sheets]{display:none!important}' + (needs === "sheets" ? "body{visibility:hidden}" : "");
   document.head.appendChild(style);
   fetch("/api/features", { credentials: "same-origin" })
     .then(function (r) { return r.ok ? r.json() : {}; })

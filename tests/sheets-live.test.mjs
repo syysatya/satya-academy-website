@@ -38,18 +38,12 @@ test("graph pictures pasted as data links are saved as files and shown by link",
   assert.match(got.md, /!\[graph\]\(\/api\/images\/[0-9a-f-]{36}\)/); assert.ok(!got.md.includes("base64"));
 });
 
-test("class notes open only in a live class; homework only when given and before the due date", async () => {
+test("class notes stay locked without a plan or the teacher; homework only when given and before the due date", async () => {
   const { DB, T, S, sheets } = await setup();
   const mk = async (title, kind) => (await (await sheets("/api/teach/lsheets", T, { title, kind, lessonId: 71, source: "Q [[ans: 1]]" })).json());
   const notes = await mk("N", "notes"), hw = await mk("H", "homework");
   const open = (tok) => sheets("/api/lsheet/" + tok, S);
-  assert.equal((await open(notes.token)).status, 403);                       // not live
-  assert.equal((await sheets("/api/teach/live", T, { lessonId: 71, userIds: [2], open: true })).status, 200);
-  assert.equal((await open(notes.token)).status, 200);                       // live
-  assert.equal((await sheets("/api/teach/live", T, { lessonId: 71, userIds: [2], open: false })).status, 200);
-  assert.equal((await open(notes.token)).status, 403);                       // class ended
-  DB.raw.exec("INSERT INTO sheet_live (user_id, lesson_id, teacher_id, expires_at) VALUES (2, 71, 1, datetime('now', '-1 minute'))");
-  assert.equal((await open(notes.token)).status, 403);                       // expired
+  assert.equal((await open(notes.token)).status, 403);                       // no learning plan and not unlocked
   assert.equal((await open(hw.token)).status, 403);                          // not given yet
   assert.equal((await sheets(`/api/teach/lsheets/${hw.id}/assign`, T, { userIds: [2], due: "2999-01-01" })).status, 200);
   assert.equal((await open(hw.token)).status, 200);                          // given, before due
@@ -62,13 +56,13 @@ test("class notes open only in a live class; homework only when given and before
 test("with LEARN_SHEETS off nothing about sheets is touched or locked (the live site)", async () => {
   const { DB, T, S } = await setup();
   const { handleLearn } = await import("../cloudflare/learn.ts");
-  DB.raw.exec("DROP TABLE sheet_live; DROP TABLE sheet_assignments; DROP TABLE lesson_unlocks; DROP TABLE lesson_sheet_progress; DROP TABLE lesson_sheets;"); // the live database has none of these tables yet
+  DB.raw.exec("DROP TABLE sheet_live; DROP TABLE sheet_ink; DROP TABLE sheet_access; DROP TABLE sheet_assignments; DROP TABLE lesson_unlocks; DROP TABLE lesson_sheet_progress; DROP TABLE lesson_sheets;"); // the live database has none of these tables yet
   const off = { DB }, call = (h, p, c, b) => h(new Request("https://x" + p, { method: b ? "POST" : "GET", headers: { Cookie: `sa_session=${c}`, "Content-Type": "application/json" }, body: b ? JSON.stringify(b) : undefined }), off);
   const r = await call(handleLearnSheets, "/api/teach/lsheets", T);
   assert.equal(r.status, 404); assert.equal((await r.json()).code, "sheets_off");
   assert.equal((await call(handleLearnSheets, "/api/lsheet/" + "a".repeat(24), S)).status, 404);
   const course = await call(handleLearn, "/api/learn/courses/7", S); assert.equal(course.status, 200);
-  assert.equal((await course.json()).lessons[0].locked, false);
+  assert.equal((await course.json()).lessons[0].locked, undefined);
   const lesson = await call(handleLearn, "/api/learn/lessons/71", S); assert.equal(lesson.status, 200);
   assert.deepEqual((await lesson.json()).sheets, []);
 });

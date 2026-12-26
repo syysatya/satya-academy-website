@@ -8,7 +8,7 @@ export type Drafts = Record<string, string>;
 const BLANK_ID = /^b\d{1,3}$/;
 export const MAX_DRAFT = 300;
 
-export const maySee = (t: SheetTag, student: number) => (t.teacher ? !!t.all || !!t.ids?.includes(student) : t.id === student);
+export const maySee = (t: SheetTag, student: number) => t.id === student || (t.teacher && ((student > 0 && !!t.all) || !!t.ids?.includes(student))); // a teacher's own copy is under their own (negative) id
 // Does this connection get news about that student's desk?
 export const onDesk = (t: SheetTag, desk: number) => (t.teacher ? t.watch === desk : t.id === desk);
 

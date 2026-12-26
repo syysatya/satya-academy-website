@@ -17,7 +17,7 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:.85em}.muted
 .fold{border:1px solid #d7deea;border-radius:10px;margin:.6rem 0;padding:0 .9rem}.fold[open]{padding-bottom:.4rem}.fold summary{cursor:pointer;font-weight:700;color:var(--navy);padding:.6rem 0}.fold summary .muted{font-weight:500}
 .mv{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.8rem;padding-top:.8rem;border-top:2px solid #e3e8f0}.mv input,#bulkfold{font:inherit;border:1px solid #c9d2e0;border-radius:8px;padding:.35rem .6rem;max-width:100%}
 </style><script src="/features.js" data-needs="sheets"></script></head><body>
-<div class="top"><h1>My sheets</h1><span><a href="/learn-sheet">＋ New sheet</a> · <a href="/teach">Teacher dashboard</a></span></div>
+<div class="top"><h1>My sheets</h1><span><a href="/worksheet-library">Worksheet library</a> · <a href="/learn-sheet">＋ New sheet</a> · <a href="/teach">Teacher dashboard</a></span></div>
 <main id="app"><div class="card">Loading…</div></main>
 <script>
 const $ = (s, r = document) => r.querySelector(s), esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -27,11 +27,10 @@ let IDX = { courses: [] }, LASTRES = "";
 const SHUT = new Set(); // folders closed on this visit stay closed when the list reloads
 
 async function load() {
-  let list, students = [];
+  let list;
   try { [list, IDX] = await Promise.all([api("/api/teach/lsheets"), api("/api/teach/lesson-index")]); }
   catch (e) { return ($("#app").innerHTML = `<div class="card">${e.status === 401 ? 'Please <a href="/login?next=/my-sheets">log in</a> as a teacher.' : esc(e.message)}</div>`); }
-  try { students = (await api("/api/teach/hw-students")).students; } catch (e) { /* unlock form stays empty */ }
-  const row = (x) => `<div class="row"><input type="checkbox" data-pick="${x.id}" aria-label="Select ${esc(x.title)}"><span class="k ${x.kind}">${KIND[x.kind] || x.kind}</span><span class="t">${esc(x.title)}</span>
+  const row = (x) => `<div class="row"><input type="checkbox" data-pick="${x.id}" aria-label="Select ${esc(x.title)}"><span class="k ${x.kind}">${KIND[x.kind] || x.kind}</span><span class="t">${esc(x.title)}${x.status === "review" || x.changed ? ' <span class="muted" style="font-weight:500">· waiting for approval</span>' : x.status === "changes" ? ` <span class="muted" style="font-weight:500">· sent back: ${esc(x.note)}</span>` : ""}</span>
     <a class="btn alt" href="/learn-sheet?t=${x.token}">Open</a><a class="btn alt" href="/learn-sheet?edit=${x.id}">Edit</a><button class="alt" data-copy="${x.token}">Copy student link</button><button class="del" data-del="${x.id}" data-title="${esc(x.title)}">Delete</button></div>`;
   const byLesson = (sheets) => { const groups = new Map();
   sheets.forEach((x) => { const k = x.courseTitle ? `${x.courseTitle} › ${x.unitTitle ? x.unitTitle + " › " : ""}${x.lessonTitle}` : "Not attached to a lesson yet"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
@@ -51,24 +50,7 @@ async function load() {
   <textarea id="bulk" placeholder="=== 1.1 Change in Tandem | notes | AP Precalculus | 1.1 ===&#10;# 1.1 Change in Tandem&#10;...sheet text with [[ans: ...]] blanks...&#10;=== 1.1 Practice | practice | AP Precalculus | 1.1 ===&#10;..."></textarea>
   <p><input type="file" id="bulkfile" accept=".md,.txt,text/plain,text/markdown"> <input id="bulkfold" list="foldlist" maxlength="80" placeholder="Folder (optional)" aria-label="Folder for the imported sheets"> <button id="bulkgo">Import</button></p><div id="bulkres">${LASTRES}</div></div>
 
-  <div class="card"><h2>Live class: open notes and practice</h2>
-  <p class="muted" style="margin-top:0">Class notes and practice sheets open for students only while you have the class live (they close after 4 hours). Tick the students in your class, choose the lesson, then open.</p>
-  <div id="lstu">${students.map((s) => `<label style="display:inline-flex;gap:4px;margin-right:.8rem"><input type="checkbox" value="${s.id}"> ${esc(s.name)}</label>`).join("") || '<span class="muted">No students found.</span>'}</div>
-  <p><select id="lc"><option value="">Course</option>${IDX.courses.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select><select id="ll"><option value="">Lesson</option></select>
-  <button id="lopen">Open sheets for class</button> <button class="alt" id="lclose">End class</button> <span id="lmsg" class="muted"></span></p></div>
-
-  <div class="card"><h2>Give homework</h2>
-  <p class="muted" style="margin-top:0">A homework sheet opens for a student when you give it, and closes after its due date.</p>
-  <select id="hs"><option value="">Homework sheet</option>${list.sheets.filter((x) => x.kind === "homework").map((x) => `<option value="${x.id}">${esc(x.title)}${x.lessonTitle ? " (" + esc(x.lessonTitle) + ")" : ""}</option>`).join("")}</select>
-  <label>Due <input type="date" id="hd"></label>
-  <div id="hstu" style="margin:.5rem 0">${students.map((s) => `<label style="display:inline-flex;gap:4px;margin-right:.8rem"><input type="checkbox" value="${s.id}"> ${esc(s.name)}</label>`).join("")}</div>
-  <button id="hgive">Give homework</button> <button class="alt" id="hrem">Take it back</button> <span id="hmsg" class="muted"></span></div>
-
-  <div class="card"><h2>Open a locked lesson for one student</h2>
-  <p class="muted" style="margin-top:0">Lessons unlock by themselves when the lesson before is complete. Use this to let a student go ahead (or lock it again).</p>
-  <select id="us"><option value="">Student</option>${students.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select>
-  <select id="uc"><option value="">Course</option>${IDX.courses.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select><select id="ul"><option value="">Lesson</option></select>
-  <button id="uopen">Open it</button> <button class="alt" id="ulock">Lock again</button> <span id="umsg" class="muted"></span></div>`;
+  <div class="card"><h2>Unlock worksheets and give homework</h2><p class="muted" style="margin:0">This is now in the <a href="/worksheet-library">worksheet library</a>: choose a student there to unlock, lock, give homework and open their copy.</p></div>`;
   document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => { const u = location.origin + "/learn-sheet?t=" + b.dataset.copy; try { await navigator.clipboard.writeText(u); b.textContent = "Copied ✓"; } catch (e) { prompt("Copy this link:", u); } });
   document.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => { if (!confirm(`Delete “${b.dataset.title}” and every student's answers on it?`)) return; const del = (q) => api("/api/teach/lsheets/" + b.dataset.del + q, null, "DELETE"); try { await del(""); load(); } catch (e) { if (e.code !== "has_ink") return alert(e.message); if (confirm(e.message + "\n\nDelete it anyway?")) try { await del("?force=1"); load(); } catch (x) { alert(x.message); } } });
   document.querySelectorAll("[data-fold]").forEach((d) => d.ontoggle = () => (d.open ? SHUT.delete(d.dataset.fold) : SHUT.add(d.dataset.fold)));
@@ -80,15 +62,6 @@ async function load() {
   $("#bulkgo").onclick = async () => { const out = $("#bulkres"); out.textContent = "Importing…";
     try { const r = await api("/api/teach/lsheets/bulk", { text: $("#bulk").value, folder: $("#bulkfold").value }); LASTRES = r.results.map((x) => `<div class="res ${x.status}">${x.status === "skipped" ? "✗" : "✓"} ${esc(x.title)} — ${x.status}${x.message ? ". " + esc(x.message) : ""}</div>`).join(""); await load(); }
     catch (e) { out.innerHTML = `<div class="res skipped">${esc(e.message)}</div>`; } };
-  $("#lc").onchange = () => { const c = IDX.courses.find((x) => String(x.id) === $("#lc").value); $("#ll").innerHTML = '<option value="">Lesson</option>' + (c ? c.lessons.map((l) => `<option value="${l.id}">${esc(l.title)}</option>`).join("") : ""); };
-  const picked = (box) => [...document.querySelectorAll(box + " input:checked")].map((x) => +x.value);
-  const live = (open) => async () => { const m = $("#lmsg"), u = picked("#lstu"); if (!u.length || !$("#ll").value) return (m.textContent = "Tick the students and choose a lesson."); try { const r = await api("/api/teach/live", { lessonId: +$("#ll").value, userIds: u, open }); m.textContent = open ? `Open for ${r.students} student(s) for ${r.hours} hours ✓` : "Class ended ✓"; } catch (e) { m.textContent = e.message; } };
-  $("#lopen").onclick = live(true); $("#lclose").onclick = live(false);
-  const give = (assigned) => async () => { const m = $("#hmsg"), u = picked("#hstu"); if (!$("#hs").value || !u.length) return (m.textContent = "Choose a homework sheet and tick the students."); try { const r = await api(`/api/teach/lsheets/${$("#hs").value}/assign`, { userIds: u, due: $("#hd").value, assigned }); m.textContent = assigned ? `Given to ${r.students} student(s) ✓` : "Taken back ✓"; } catch (e) { m.textContent = e.message; } };
-  $("#hgive").onclick = give(true); $("#hrem").onclick = give(false);
-  $("#uc").onchange = () => { const c = IDX.courses.find((x) => String(x.id) === $("#uc").value); $("#ul").innerHTML = '<option value="">Lesson</option>' + (c ? c.lessons.map((l) => `<option value="${l.id}">${esc(l.title)}</option>`).join("") : ""); };
-  const unlock = (on) => async () => { const m = $("#umsg"); if (!$("#us").value || !$("#ul").value) return (m.textContent = "Choose a student and a lesson."); try { await api(`/api/teach/lessons/${$("#ul").value}/unlock`, { userId: +$("#us").value, unlocked: on }); m.textContent = on ? "Opened ✓" : "Locked again ✓"; } catch (e) { m.textContent = e.message; } };
-  $("#uopen").onclick = unlock(true); $("#ulock").onclick = unlock(false);
 }
 load();
 </script></body></html>

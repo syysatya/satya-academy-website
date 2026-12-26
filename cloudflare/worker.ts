@@ -17,6 +17,7 @@ import { handleChat } from "./chat";
 import { handleBugs } from "./bugs";
 import { handleProduct } from "./product";
 import { handleWorksheets } from "./worksheets";
+import { handleWorksheetLibrary } from "./worksheet-library";
 import { handleLearnSheets, sheetsOn } from "./learn-sheets";
 import { handleSessionLinks } from "./session-links";
 import { autoNoShows } from "./attendance";
@@ -166,6 +167,8 @@ export default {
     if(sl)return sl;
     const ws=await handleWorksheets(request,env);
     if(ws)return ws;
+    const wsl=await handleWorksheetLibrary(request,env);
+    if(wsl)return wsl;
     const lsh=await handleLearnSheets(request,env);
     if(lsh)return lsh;
     const chat=await handleChat(request,env);

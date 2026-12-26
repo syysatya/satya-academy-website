@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Worksheet library | Satya Academy</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--muted:#5d6b82;--navy:#0b2a55;--line:#e3e8f0}
+*{box-sizing:border-box}body{margin:0;background:#eef1f6;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+.top{background:var(--navy);color:#fff;padding:.7rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem 1rem;flex-wrap:wrap}.top a{color:#bfe3ff}h1{margin:0;font-size:1.2rem}
+main{max-width:1060px;margin:1rem auto;padding:0 1rem 3rem}.card{background:#fff;border-radius:12px;padding:1rem 1.2rem;margin-bottom:1rem;box-shadow:0 2px 10px rgba(20,33,61,.07)}
+h2{font-size:1.1rem;margin:0;color:var(--navy)}.muted{color:var(--muted)}.small{font-size:.85rem}
+.filters{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end}.filters label{font-size:.8rem;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:.2rem}
+select,input[type=text],input[type=search],input[type=date]{font:inherit;border:1px solid #c9d2e0;border-radius:8px;padding:.4rem .55rem;max-width:100%;background:#fff;color:var(--ink)}
+.stu{background:#e7f4ff;border:1px solid #9fd3ff}
+button,.btn{font:600 .85rem Figtree,sans-serif;border:0;border-radius:999px;padding:.38rem .9rem;background:var(--navy);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}.alt{background:#e3e8f0;color:var(--navy)}button:disabled{opacity:.5}
+.shelf{font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:1.4rem 0 .5rem}
+.chead{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.chead .g{flex:1;min-width:160px}
+details.unit{border-top:1px solid var(--line);margin-top:.6rem}details.unit>summary{cursor:pointer;font-weight:700;padding:.6rem 0}
+.les{padding:.2rem 0 .6rem .9rem;border-left:3px solid #dbe4f1;margin:0 0 .5rem .2rem}.les>b{display:block;font-size:.95rem;margin-bottom:.1rem}
+.row{display:flex;gap:.4rem .6rem;align-items:center;flex-wrap:wrap;padding:.4rem 0;border-top:1px dashed var(--line)}.row .t{flex:1;min-width:190px}.row .t span{display:block}
+.k{font-size:.7rem;font-weight:700;border-radius:999px;padding:1px 9px;text-transform:uppercase;letter-spacing:.03em;background:#e3e8f0;color:var(--navy)}.k.notes{background:#bfe3ff}.k.practice{background:#bdeccf}.k.homework{background:#ffdcb8}
+.st{font-size:.82rem;font-weight:600}.st.open{color:#0f7a43}.st.locked,.st.not_given{color:#6b7a90}.st.closed{color:#a1271b}.st.wait{color:#8a5300}
+.give{display:inline-flex;gap:.4rem;align-items:center;background:#fff3e6;border-radius:999px;padding:.2rem .3rem .2rem .8rem;flex-wrap:wrap}.msg{padding:.5rem .8rem;border-radius:8px;background:#fde8e6;color:#a1271b;margin-bottom:.8rem}
+.edit{display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end;background:#f6f8fc;border-radius:10px;padding:.6rem .8rem;margin-top:.6rem}.edit label{font-size:.8rem;font-weight:600;color:var(--muted);display:flex;flex-direction:column}
+</style><script src="/features.js" data-needs="sheets"></script></head><body>
+<div class="top"><h1>📚 Worksheet library</h1><span id="links"><a href="/learn-sheet">＋ New worksheet</a> · <a href="/my-sheets">Import and my sheets</a> · <a href="/teach">Teacher dashboard</a></span></div>
+<main id="app"><div class="card">Loading…</div></main>
+<script>
+const $ = (s, r = document) => r.querySelector(s), esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const api = (path, body) => fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "Something went wrong."), { status: r.status }); return j; });
+const q = new URLSearchParams(location.search), KIND = { notes: "Class notes", practice: "Practice", homework: "Homework" };
+// In the class board (?class=<session>) the page only picks a worksheet for the students of that class.
+const PICK = +q.get("class") || 0, F = { cur: "", grade: "", course: "", kind: "", q: "", empty: false }, OPEN = new Set();
+let D = null, ST = null, SID = +q.get("student") || 0, PUPILS = [], EDIT = 0, GIVE = 0, ERR = "";
+// "Grades 10–12 · AP" -> 10, 11, 12;  "9" -> 9;  "Class 10 · CBSE" -> 10
+function gradesOf(g) { const m = String(g || "").split("·")[0].match(/\d{1,2}/g); if (!m) return []; const a = +m[0], b = +(m[1] || a); return b >= a && b <= 13 ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : [a]; }
+const shelf = (c) => c.curriculum || "Other courses";
+
+async function load() {
+  try { [D, PUPILS] = await Promise.all([api("/api/teach/wslib"), PICK ? api("/api/teach/wslib/class/" + PICK).then((r) => r.students) : []]); }
+  catch (e) { return ($("#app").innerHTML = `<div class="card">${e.status === 401 ? 'Please <a href="/login?next=/worksheet-library">log in</a> as a teacher.' : esc(e.message)}</div>`); }
+  if (PICK) { $("#links").hidden = true; $("h1").textContent = "📚 Choose a worksheet for this class"; SID = PUPILS.length === 1 ? PUPILS[0].id : 0; }
+  await student(SID);
+}
+async function student(id) { SID = id; ST = null; ERR = ""; if (id) try { ST = await api("/api/teach/wslib/student/" + id); } catch (e) { ERR = e.message; SID = 0; } if (ST && !PICK && !F.course && !F.cur && !F.grade && ST.plans.length) F.plan = true; if (!ST) F.plan = false;
+  const now = ST && (ST.items.find((x) => x.inPlan && x.kind !== "homework" && x.access === "open" && !x.done) || ST.items[0]); if (now) OPEN.add(now.courseId + "|" + (now.unit || "Lessons")); // the unit the student is in starts open
+  draw(); }
+
+function draw() {
+  const state = new Map((ST ? ST.items : []).map((x) => [x.id, x])), planIds = new Set((ST ? ST.plans : []).map((p) => p.id));
+  const waiting = PICK ? [] : D.sheets.filter((s) => s.status !== "live" || s.changed), live = D.sheets.filter((s) => s.status === "live"), count = new Map(); live.forEach((s) => count.set(s.courseId, (count.get(s.courseId) || 0) + 1));
+  const words = F.q.toLowerCase().split(/\s+/).filter(Boolean), hit = (s, c) => (!F.kind || s.kind === F.kind) && words.every((w) => `${s.title} ${s.lesson} ${s.unit} ${c ? c.title : ""}`.toLowerCase().includes(w));
+  const courses = D.courses.filter((c) => (!F.cur || shelf(c) === F.cur) && (!F.grade || gradesOf(c.grade).includes(+F.grade)) && (!F.course || c.id === +F.course) && (!F.plan || planIds.has(c.id)) && (F.empty || count.get(c.id)));
+  const curs = [...new Set(D.courses.map(shelf))].sort((a, b) => (a === "Other courses") - (b === "Other courses") || a.localeCompare(b)), grades = [...new Set(D.courses.flatMap((c) => gradesOf(c.grade)))].sort((a, b) => a - b);
+  const opt = (v, t, on) => `<option value="${esc(v)}"${String(on) === String(v) ? " selected" : ""}>${esc(t)}</option>`;
+  const groups = new Map(); courses.forEach((c) => { const k = shelf(c); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); });
+  const loose = !F.cur && !F.grade && !F.course && !F.plan ? live.filter((s) => !s.lessonId && hit(s)) : [];
+  $("#app").innerHTML = `${ERR ? `<div class="msg">${esc(ERR)}</div>` : ""}
+  ${PICK ? `<div class="card stu"><b>${PUPILS.length ? "Class: " + PUPILS.map((x) => esc(x.name)).join(", ") : "No students are linked to this class."}</b><br><span class="muted small">“Use in class” opens the worksheet on the board and unlocks it for ${PUPILS.length === 1 ? esc(PUPILS[0].name) : "these students"}.</span></div>`
+  : `<div class="card stu"><div class="filters"><label>Student<select id="stu">${opt("", "No student: just browse", SID || "")}${D.students.map((s) => opt(s.id, s.name, SID)).join("")}</select></label>
+    <div style="flex:1;min-width:220px">${ST ? `${ST.goal ? `🎯 <b>${esc(ST.goal.target)}</b>${ST.goal.date ? ` <span class="muted">by ${esc(ST.goal.date)}</span>` : ""}<br>` : ""}<span class="small">${ST.plans.length ? "Learning plan: " + ST.plans.map((p) => esc(p.title)).join(", ") : "No learning plan yet, so every worksheet is locked until you unlock it."}</span> <a class="small" href="/teach#/students/${SID}">${ST.plans.length ? "Goal and plan" : "Set the goal and plan"} →</a>` : '<span class="muted small">Choose a student to see what is locked, unlock worksheets, give homework and open their copy.</span>'}</div>
+    ${ST && ST.plans.length ? `<label style="flex-direction:row;align-items:center;gap:.4rem"><input type="checkbox" id="plan" ${F.plan ? "checked" : ""}> Only their plan</label>` : ""}</div></div>`}
+  ${waiting.length ? `<div class="card"><h2>${D.me.isAdmin ? "Waiting for your approval" : "Your worksheets waiting for the admin"} (${waiting.length})</h2>${waiting.map(waitRow).join("")}</div>` : ""}
+  <div class="card"><div class="filters"><label>Curriculum<select id="f-cur">${opt("", "All", F.cur)}${curs.map((c) => opt(c, c, F.cur)).join("")}</select></label><label>Grade<select id="f-grade">${opt("", "All", F.grade)}${grades.map((g) => opt(g, "Grade " + g, F.grade)).join("")}</select></label>
+    <label>Course<select id="f-course">${opt("", "All", F.course)}${D.courses.filter((c) => (!F.cur || shelf(c) === F.cur) && (!F.grade || gradesOf(c.grade).includes(+F.grade))).map((c) => opt(c.id, c.title + (count.get(c.id) ? ` (${count.get(c.id)})` : ""), F.course)).join("")}</select></label>
+    <label>Type<select id="f-kind">${opt("", "All", F.kind)}${Object.entries(KIND).map(([k, v]) => opt(k, v, F.kind)).join("")}</select></label><label style="flex:1;min-width:150px">Search<input type="search" id="f-q" value="${esc(F.q)}" placeholder="Lesson or worksheet"></label>
+    ${D.me.isAdmin && !PICK ? `<label style="flex-direction:row;align-items:center;gap:.4rem"><input type="checkbox" id="f-empty" ${F.empty ? "checked" : ""}> Show courses with no worksheets</label>` : ""}</div></div>
+  <div id="list">${[...groups].map(([g, cs]) => { const html = cs.map((c) => courseCard(c, live.filter((s) => s.courseId === c.id && hit(s, c)), state)).join(""); return html && `<div class="shelf">${esc(g)}</div>${html}`; }).join("")}
+  ${loose.length ? `<div class="shelf">Not in a course yet</div><div class="card">${loose.map((s) => sheetRow(s, state)).join("")}</div>` : ""}</div>`;
+  if (!$("#list").textContent.trim()) $("#list").innerHTML = `<div class="card muted">No worksheets here yet.${F.plan ? " Untick “Only their plan” to see the whole library." : ""}</div>`;
+  bind();
+}
+function courseCard(c, sheets, state) {
+  if (!sheets.length && (!F.empty || F.q || F.kind)) return "";
+  const units = new Map(); sheets.forEach((s) => { const u = s.unit || "Lessons"; if (!units.has(u)) units.set(u, new Map()); const l = units.get(u); if (!l.has(s.lessonId)) l.set(s.lessonId, []); l.get(s.lessonId).push(s); });
+  const one = units.size === 1 || F.q || PICK;
+  return `<div class="card"><div class="chead"><div class="g"><h2>${esc(c.title)}</h2><span class="muted small">${esc(c.grade || "No grade set")} · ${sheets.length} worksheet${sheets.length === 1 ? "" : "s"}</span></div>${D.me.isAdmin && !PICK ? `<button class="alt" data-shelf="${c.id}">Curriculum and grade</button>` : ""}</div>
+  ${EDIT === c.id ? `<div class="edit"><label>Curriculum<input type="text" id="e-cur" list="curs" value="${esc(c.curriculum)}" maxlength="60"></label><datalist id="curs">${[...new Set(D.courses.map((x) => x.curriculum).filter(Boolean))].map((x) => `<option value="${esc(x)}">`).join("")}</datalist><label>Grade <input type="text" id="e-grade" value="${esc(c.grade)}" placeholder="Grade 9, or Grades 10–12" maxlength="80"></label><button data-saveshelf="${c.id}">Save</button><button class="alt" data-shelf="0">Cancel</button></div>` : ""}
+  ${[...units].map(([u, ls]) => `<details class="unit" data-u="${c.id}|${esc(u)}" ${one || OPEN.has(c.id + "|" + u) ? "open" : ""}><summary>${esc(u)}</summary>${[...ls.values()].map((xs) => `<div class="les"><b>${esc(xs[0].lesson)}</b>${xs.map((s) => sheetRow(s, state)).join("")}</div>`).join("")}</details>`).join("")}</div>`;
+}
+function statusOf(s, x) {
+  if (!ST) return "";
+  if (!x) return s.kind === "homework" ? ["not_given", "Not given"] : ["locked", "🔒 Locked"];
+  const score = x.done ? `✓ Done · first try ${x.percent}%` : x.solved ? `${x.solved} of ${x.total} answered · first try ${x.percent}%` : x.saved ? "Rough work saved" : "";
+  const by = x.choice === 1 ? "🔓 Unlocked by teacher" : x.choice === 0 ? "🔒 Locked by teacher" : x.access === "open" ? (x.kind === "homework" ? "📝 Homework" + (x.due ? ", due " + x.due : ", no due date") : "🔓 Open") : x.access === "closed" ? "Past due " + x.due : x.access === "not_given" ? "Not given" : "🔒 Locked";
+  return [x.access, by + (score ? " · " + score : "")];
+}
+function sheetRow(s, state) {
+  const x = state.get(s.id), st = statusOf(s, x), link = `/learn-sheet?t=${s.token}`, hw = s.kind === "homework", given = x && (x.due || (x.access === "open" && x.choice === null && hw) || x.access === "closed");
+  const acts = PICK ? `<a class="btn alt" href="${link}" target="_blank" rel="noopener">Look</a><button data-use="${s.id}">Use in class</button>`
+    : !ST ? `<a class="btn" href="${link}">Open</a><button class="alt" data-copy="${s.token}">Copy student link</button>`
+    : `<a class="btn" href="${link}&s=${SID}">Open their copy</a>${hw ? (GIVE === s.id ? `<span class="give">Due <input type="date" id="due" value="${esc((x && x.due) || "")}"> <button data-dogive="${s.id}">Give</button> <button class="alt" data-give="0">Cancel</button></span>` : `<button class="alt" data-give="${s.id}">${given ? "Change due date" : "Give homework"}</button>${given ? `<button class="alt" data-take="${s.id}">Take back</button>` : ""}`)
+      : `<button class="alt" data-acc="${s.id}" data-v="${x && x.access === "open" ? 0 : 1}">${x && x.access === "open" ? "Lock" : "Unlock"}</button>${x && x.choice !== null ? `<button class="alt" data-acc="${s.id}" data-v="" title="Let the learning plan decide again">Back to plan</button>` : ""}`}`;
+  return `<div class="row"><span class="k ${s.kind}">${KIND[s.kind] || esc(s.kind)}</span><span class="t">${esc(s.title)}${st ? `<span class="st ${st[0]}">${esc(st[1])}</span>` : ""}</span>${acts}</div>`;
+}
+function waitRow(s) {
+  const change = s.status === "live", what = change ? "Change to a worksheet in use" : s.status === "changes" ? "Sent back" : "New worksheet";
+  return `<div class="row"><span class="k ${s.kind}">${KIND[s.kind] || esc(s.kind)}</span><span class="t">${esc(s.title)}<span class="st wait">${what} · ${esc(s.author || "")}${s.lesson ? " · " + esc(s.lesson) : ""}${s.note ? ` · Note: ${esc(s.note)}` : ""}</span></span>
+    <a class="btn alt" href="/learn-sheet?t=${s.token}${change ? "&draft=1" : ""}">Look</a>${D.me.isAdmin ? `<button data-ok="${s.id}">Approve</button><button class="alt" data-back="${s.id}">Send back</button>` : `<a class="btn alt" href="/learn-sheet?edit=${s.id}">Edit</a>`}</div>`;
+}
+async function act(fn) { ERR = ""; try { await fn(); } catch (e) { ERR = e.message; } const y = scrollY; try { D = await api("/api/teach/wslib"); if (SID) ST = await api("/api/teach/wslib/student/" + SID); } catch (e) { ERR = e.message; } draw(); scrollTo(0, y); }
+function bind() {
+  const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach((e) => { e["on" + ev] = () => fn(e); });
+  on("#stu", "change", (e) => { GIVE = 0; history.replaceState(null, "", "/worksheet-library" + (e.value ? "?student=" + e.value : "")); student(+e.value); });
+  on("#plan", "change", (e) => { F.plan = e.checked; draw(); });
+  on("#f-cur", "change", (e) => { F.cur = e.value; F.course = ""; if (e.value) F.plan = false; draw(); }); on("#f-grade", "change", (e) => { F.grade = e.value; F.course = ""; if (e.value) F.plan = false; draw(); }); on("#f-course", "change", (e) => { F.course = e.value; if (e.value) F.plan = false; draw(); }); on("#f-kind", "change", (e) => { F.kind = e.value; draw(); }); on("#f-empty", "change", (e) => { F.empty = e.checked; draw(); });
+  on("#f-q", "input", (e) => { F.q = e.value; const at = e.selectionStart; draw(); const n = $("#f-q"); n.focus(); try { n.setSelectionRange(at, at); } catch (x) { /* fine */ } });
+  document.querySelectorAll("details.unit").forEach((d) => { d.ontoggle = () => (d.open ? OPEN.add(d.dataset.u) : OPEN.delete(d.dataset.u)); });
+  on("[data-copy]", "click", async (b) => { const u = location.origin + "/learn-sheet?t=" + b.dataset.copy; try { await navigator.clipboard.writeText(u); b.textContent = "Copied ✓"; } catch (e) { prompt("Copy this link:", u); } });
+  on("[data-acc]", "click", (b) => act(() => api("/api/teach/wslib/access", { sheetIds: [+b.dataset.acc], userIds: [SID], open: b.dataset.v === "" ? null : b.dataset.v === "1" })));
+  on("[data-give]", "click", (b) => { GIVE = +b.dataset.give; draw(); });
+  on("[data-dogive]", "click", (b) => { const due = $("#due").value; GIVE = 0; act(() => api(`/api/teach/lsheets/${b.dataset.dogive}/assign`, { userIds: [SID], due })); });
+  on("[data-take]", "click", (b) => confirm("Take this homework back? The student's answers are kept.") && act(() => api(`/api/teach/lsheets/${b.dataset.take}/assign`, { userIds: [SID], assigned: false })));
+  on("[data-ok]", "click", (b) => act(() => api(`/api/teach/wslib/${b.dataset.ok}/review`, { approve: true })));
+  on("[data-back]", "click", (b) => { const note = prompt("What should the teacher change?"); if (note != null) act(() => api(`/api/teach/wslib/${b.dataset.back}/review`, { approve: false, note })); });
+  on("[data-shelf]", "click", (b) => { EDIT = +b.dataset.shelf; draw(); });
+  on("[data-saveshelf]", "click", (b) => { const v = { id: +b.dataset.saveshelf, curriculum: $("#e-cur").value, grade: $("#e-grade").value }; EDIT = 0; act(() => api("/api/teach/wslib/course", v)); });
+  on("[data-use]", "click", async (b) => { const s = D.sheets.find((x) => x.id === +b.dataset.use); b.disabled = true;
+    try { if (PUPILS.length) await api("/api/teach/wslib/access", { sheetIds: [s.id], userIds: PUPILS.map((x) => x.id), open: true }); parent.postMessage({ saWorksheet: { token: s.token, title: s.title } }, location.origin); } catch (e) { ERR = e.message; draw(); } });
+}
+load();
+</script></body></html>

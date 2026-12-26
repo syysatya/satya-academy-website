@@ -78,8 +78,8 @@ test("rough work: saved per student, the teacher's strokes are safe from student
   await call(P + "/ink", S, { del: ["teacher1", "student2", "pads"], pads: { r1: 300 } });
   let r = await call(P + "/ink", S); assert.deepEqual(r.strokes.map((x) => [x.i, x.o]), [["student1", "s"], ["teacher1", "t"]]); assert.deepEqual(r.pads, { r0: 260, r1: 300 });
   assert.equal((await call(P + "/ink", R)).strokes.length, 0); assert.equal((await call(P + "/ink?s=2", R)).status, 403); assert.equal((await call(P + "/ink", R, { student: 2, del: ["student1"] })).status, 403); assert.equal((await call(P + "/ink", T)).status, 403);
-  delete env.SHEETS_OPEN; // normal rules, no live class
-  r = await call(P, S); assert.equal(r.status, 200); assert.match(r.readOnly, /live class/); assert.equal((await call(P + "/ink", S)).strokes.length, 2);
+  delete env.SHEETS_OPEN; // normal rules: no plan, not unlocked
+  r = await call(P, S); assert.equal(r.status, 200); assert.match(r.readOnly, /locked/); assert.equal((await call(P + "/ink", S)).strokes.length, 2);
   assert.equal((await call(P + "/ink", S, { add: [st("student3")] })).status, 403); assert.equal((await call(P + "/check", S, { blankId: "b1", value: "7" })).status, 403); assert.equal((await call(P, R)).status, 403);
   assert.equal((await call("/api/teach/lsheets/" + id, T, null, "DELETE")).code, "has_ink"); assert.equal((await call(P + "/ink?s=2", T)).strokes.length, 2);
   assert.equal((await call("/api/teach/lsheets/" + id + "?force=1", T, null, "DELETE")).status, 200);

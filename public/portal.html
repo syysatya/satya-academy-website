@@ -27,12 +27,12 @@
 .uc-card:nth-of-type(3n+2){border-top-color:#8b5cf6}.uc-card:nth-of-type(3n+2) .uc-time{color:#8b5cf6}
 .uc-card:nth-of-type(3n){border-top-color:#14b8a6}.uc-card:nth-of-type(3n) .uc-time{color:#14b8a6}
 </style>
-</head>
+<script src="/features.js"></script></head>
 <body>
 <header class="topbar">
   <a class="brand" href="#/dashboard"><img src="/logo.webp" alt=""><span>Satya <span class="brand-ac">Academy</span></span></a>
   <nav class="pillnav" aria-label="Main" id="nav">
-    <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/homework" data-nav="homework">Homework</a>
+    <a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/classes" data-nav="classes">Classes</a><a href="#/homework" data-nav="homework">Homework</a><a href="#/worksheets" data-nav="worksheets" data-sheets>Worksheets</a>
     <details class="navdrop"><summary data-group="learn">Learn</summary><div class="popmenu"><a href="#/plan" data-nav="plan">My Learning Plan</a><a href="/notebook" title="Your class boards, page by page">My Notebook</a><a href="#/courses" data-nav="courses">Courses</a><a href="#/resources" data-nav="resources" title="Learning materials your teachers shared">Resources</a><a href="/our-teachers" target="_blank" rel="noopener">Our teachers</a></div></details>
     <a href="#/explorer" data-nav="explorer" data-pin title="Fly through the Subject Explorer: every subject is a planet">🪐 <span class="px">Subject </span>Explorer</a>
     <a href="#/chat" data-nav="chat" title="Message your teacher">💬 Chat <span class="badge" id="chatn" hidden></span></a>
@@ -437,34 +437,44 @@ function viewDashboard() {
   <div id="planhero">${S.plan ? planHero(S.plan) : '<div class="card"><p class="muted" style="margin:0">Loading your learning plan…</p></div>'}</div>
   <div class="card hw-card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>
   ${todo.length ? `<div class="hwlist" style="margin-top:.6rem">${todo.slice(0, 3).map((a) => hwItem(a, true)).join("")}</div>` : ""}</div>
-  <div id="testsheets">${testSheetsCard()}</div>
+  <div id="wscard">${wsCard()}</div>
   ${upcomingCards()}
   <div class="sectionhead"><h2>Extra practice</h2><a href="#/courses">All courses</a></div>
   ${extra}${S.courses.length ? `<div class="cgrid">${S.courses.slice(0, 6).map(courseCard).join("")}</div>` : ""}
   <div class="sectionhead"><h2>Math Tools</h2><a href="#/tools">See all tools</a></div>
   <div class="card" id="mathtools"><p class="muted" style="margin:0">Interactive graphs, calculators and visualizers to explore any topic.</p></div>`;
-  bindOpen(); loadTestSheets();
+  bindOpen(); loadWs().then(() => { const c = document.getElementById("wscard"); if (c) c.innerHTML = wsCard(); });
   if (!S.plan) api("/api/student/plan").then((d) => { S.plan = d; const el = document.getElementById("planhero"); if (el) el.innerHTML = planHero(d); }).catch(() => { const el = document.getElementById("planhero"); if (el) el.innerHTML = ""; });
   document.querySelectorAll("[data-prep]").forEach((b) => b.addEventListener("click", () => openPrep(Number(b.dataset.prep))));
   fillMathTools();
 }
-// Testing mode on the test site (SHEETS_OPEN): every interactive worksheet, with nothing locked. The live site answers open: false, so nothing is drawn there.
-const SHEET_KIND = { notes: "Class notes", practice: "Practice", homework: "Homework" };
-function testSheetsCard() {
-  const d = S.testSheets; if (!d || !d.open || !d.sheets.length) return "";
-  const groups = new Map(); d.sheets.forEach((x) => { const k = x.lesson ? x.course + " · " + x.lesson : "Not attached to a lesson"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
-  return `<div class="card"><p class="eyebrow">WORKSHEETS · TESTING, ALL OPEN</p>${[...groups].map(([k, xs]) => `<p style="margin:.7rem 0 .2rem"><strong>${esc(k)}</strong></p>${xs.map((x) => `<div style="display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.5rem 0;border-top:1px solid var(--line)">
-    <div style="flex:1;min-width:180px">${esc(x.title)}<br><span class="muted" style="font-size:.85rem">${SHEET_KIND[x.kind] || esc(x.kind)} · ${x.solved} of ${x.total} answered${x.solved ? ` · first try ${x.percent}%` : ""}</span></div>
-    ${x.solved ? `<button class="btn secondary small" type="button" data-sheetreset="${x.token}">Start again</button>` : ""}<a class="btn small" href="/learn-sheet?t=${x.token}">${!x.solved ? "Start" : x.solved === x.total ? "Review" : "Continue"}</a></div>`).join("")}`).join("")}</div>`;
+// ---------- Worksheets: the student's worksheets in learning-plan order, with locks; homework; and finished work to look back at ----------
+const WS_KIND = { notes: "Class notes", practice: "Practice", homework: "Homework" };
+async function loadWs() { try { S.ws = await api("/api/student/worksheets"); } catch (e) { S.ws = S.ws || null; } }
+const wsHw = () => ((S.ws && S.ws.items) || []).filter((x) => x.kind === "homework" && x.access === "open" && !x.done).sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
+const wsNext = () => ((S.ws && S.ws.items) || []).find((x) => x.kind !== "homework" && x.access === "open" && !x.done);
+function wsRow(x) {
+  const got = x.solved ? `${x.solved} of ${x.total} answered · first try ${x.percent}%` : x.total + (x.total === 1 ? " question" : " questions"), due = x.kind === "homework" && x.due ? ` · due ${esc(x.due)}` : "";
+  const lock = x.access === "locked" ? "Opens when you finish the lesson before it, or when your teacher unlocks it" : x.access === "not_given" ? "Your teacher will give you this" : "";
+  const btn = x.access === "open" ? `<a class="btn small${x.done ? " secondary" : ""}" href="/learn-sheet?t=${x.token}">${x.done ? "Look back" : x.solved || x.saved ? "Continue" : "Start"}</a>` : x.token ? `<a class="btn secondary small" href="/learn-sheet?t=${x.token}">Look back</a>` : '<span class="chip">🔒 Locked</span>';
+  return `<div style="display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.55rem 0;border-top:1px solid var(--line)${lock ? ";opacity:.75" : ""}"><div style="flex:1;min-width:190px">${esc(x.title)}<br><span class="muted" style="font-size:.85rem">${WS_KIND[x.kind] || esc(x.kind)} · ${lock || (x.done ? "✓ Finished · first try " + x.percent + "%" : got)}${x.access === "closed" ? " · closed, was due " + esc(x.due) : due}</span></div>${btn}</div>`;
 }
-async function loadTestSheets() {
-  try { S.testSheets = await api("/api/student/sheets"); } catch (e) { return; }
-  const el = document.getElementById("testsheets"); if (!el) return;
-  el.innerHTML = testSheetsCard();
-  el.querySelectorAll("[data-sheetreset]").forEach((b) => b.addEventListener("click", async () => {
-    if (!confirm("Clear your answers on this worksheet and start again?")) return;
-    try { await api("/api/student/sheets/reset", { json: { token: b.dataset.sheetreset } }); loadTestSheets(); } catch (e) { toast(e.message, true); }
-  }));
+function wsCard() {
+  if (!S.ws || S.ws.off || !S.ws.items.length) return ""; const hw = wsHw(), next = wsNext(); if (!hw.length && !next) return "";
+  return `<div class="card"><div class="sectionhead" style="margin:0"><p class="eyebrow" style="margin:0">WORKSHEETS</p><a href="#/worksheets">All worksheets</a></div>${hw.slice(0, 3).map(wsRow).join("")}${next ? wsRow(next) : ""}</div>`;
+}
+const wsHwCard = () => (wsHw().length ? `<div class="card hw-card"><p class="eyebrow">WORKSHEET HOMEWORK</p>${wsHw().map(wsRow).join("")}</div>` : "");
+async function viewWorksheets() {
+  if (!S.ws) $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadWs(); if (location.hash.split("/")[1] !== "worksheets") return;
+  const items = (S.ws && S.ws.items) || [], hw = wsHw(), back = items.filter((x) => x.token && (x.done || x.access === "closed")), planned = items.filter((x) => x.inPlan), other = items.filter((x) => !x.inPlan && !hw.includes(x) && !back.includes(x));
+  const byCourse = new Map(); planned.forEach((x) => { if (!byCourse.has(x.course)) byCourse.set(x.course, new Map()); const u = byCourse.get(x.course), k = x.unit || "Lessons"; if (!u.has(k)) u.set(k, new Map()); const l = u.get(k); if (!l.has(x.lesson)) l.set(x.lesson, []); l.get(x.lesson).push(x); });
+  const next = wsNext();
+  $("#main").innerHTML = `<div class="greet"><div><h1>Worksheets</h1><p>Finish a lesson's class notes and practice with at least 80% right first time to open the next lesson.</p></div></div>
+  ${items.length ? "" : '<div class="card empty"><h3>No worksheets yet</h3><p>They appear here when your teacher sets your learning plan or gives you one.</p></div>'}
+  ${hw.length ? `<div class="card hw-card"><p class="eyebrow">HOMEWORK TO DO</p>${hw.map(wsRow).join("")}</div>` : ""}
+  ${other.length ? `<div class="card"><p class="eyebrow">FROM YOUR TEACHER</p>${other.map(wsRow).join("")}</div>` : ""}
+  ${[...byCourse].map(([c, us]) => `<div class="sectionhead"><h2>${esc(c)}</h2></div>${[...us].map(([u, ls]) => { const all = [...ls.values()].flat(), main = all.filter((x) => x.kind !== "homework"), done = main.filter((x) => x.done).length; return `<details class="card" ${next && all.includes(next) || all.some((x) => hw.includes(x)) || us.size === 1 ? "open" : ""}><summary style="cursor:pointer"><strong>${esc(u)}</strong> <span class="muted">· ${done} of ${main.length} finished</span></summary>${[...ls].map(([l, xs]) => `<p style="margin:.9rem 0 .2rem"><strong>${esc(l)}</strong></p>${xs.map(wsRow).join("")}`).join("")}</details>`; }).join("")}`).join("")}
+  ${back.length ? `<div class="sectionhead"><h2>Look back</h2></div><div class="card"><p class="muted" style="margin:0 0 .3rem">Your finished and closed worksheets, with your answers and rough work.</p>${back.map(wsRow).join("")}</div>` : ""}`;
 }
 // Dashboard card: one link per Math Tools subject, from the same list as the /tools/ page.
 let mathToolsData = null;
@@ -519,8 +529,9 @@ function viewCourses() {
 function viewHomework() {
   const hw = allHomework();
   const sec = (title, key) => { const l = hw.filter((a) => bucket(a) === key); return `<h2>${title} (${l.length})</h2><div class="card hwlist">${l.length ? l.map((a) => hwItem(a, true)).join("") : '<p class="muted" style="margin:0">Nothing here.</p>'}</div>`; };
-  $("#main").innerHTML = `<div class="greet"><div><h1>Homework</h1><p>Hand in your work and see your marks.</p></div></div>${sec("To do", "todo")}${sec("Handed in, waiting to be marked", "submitted")}${sec("Marked", "marked")}`;
+  $("#main").innerHTML = `<div class="greet"><div><h1>Homework</h1><p>Hand in your work and see your marks.</p></div></div><div id="wshw">${wsHwCard()}</div>${sec("To do", "todo")}${sec("Handed in, waiting to be marked", "submitted")}${sec("Marked", "marked")}`;
   bindOpen();
+  loadWs().then(() => { const c = document.getElementById("wshw"); if (c) c.innerHTML = wsHwCard(); });
 }
 function viewProfile() {
   const hw = allHomework(), mk = hw.filter((a) => bucket(a) === "marked"), handed = hw.filter((a) => bucket(a) !== "todo").length;
@@ -713,7 +724,7 @@ async function showPage() {
     if (name === "chat") { $("#chatn").hidden = true; return await openChat($("#main")); }
     if (name === "resources") return await viewResources(Number(parts[1]) || 0);
     if (name === "plan") { if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); } return await viewMyPlan(); }
-    const show = () => ({ classes: viewClasses, courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile }[name] || viewDashboard)();
+    const show = () => ({ classes: viewClasses, courses: viewCourses, curriculum: viewCurriculumDashboard, homework: viewHomework, profile: viewProfile, worksheets: viewWorksheets }[name] || viewDashboard)();
     if (!S.loaded) { $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadAll(); return await show(); }
     // Show straight away from what we have, then refresh quietly. Redraw only if something changed and the
     // student isn't typing or picking a time, and is still on the same page.
