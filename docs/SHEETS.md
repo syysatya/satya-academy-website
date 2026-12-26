@@ -110,6 +110,10 @@ Each interactive sheet has a **type** (Class notes, Practice, Homework) and can 
 Importing the same title, type and lesson again updates that sheet. **Completion:** a lesson is complete when every class-notes and practice blank is answered and at least 80% were right the first time (homework is scored separately). That marks the lesson done (`lesson_progress`).
 **Locking:** once any lesson of a course has class-notes or practice sheets, each lesson opens only when the one before is complete. Lessons with no quiz and no sheets never hold a student up. A student who finished under 80% can press "Try again" on the lesson; a teacher can open a lesson for one student on `/my-sheets` (table `lesson_unlocks`). Admins and teacher previews are never locked.
 
+### Folders on My sheets (migration 0075)
+
+`/my-sheets` keeps sheets in folders (`lesson_sheets.folder`, a name; a folder exists while it holds a sheet). Tick sheets and use "Move ticked sheets to", or fill in "Folder" when importing. Importing again without a folder leaves an updated sheet where it is. Folders are only for teachers: they change nothing for students or lessons.
+
 ### Live class, homework, graphs and tick boxes (migration 0066)
 
 - **Live class:** notes and practice sheets on a lesson open for a student only while a teacher has the class live (`/my-sheets` → "Live class", table `sheet_live`, closes after 4 hours or on "End class"). Teachers and admin are never gated. Sheets not attached to a lesson stay open to anyone with the link.
