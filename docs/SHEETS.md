@@ -87,6 +87,7 @@ Blanks are written inside the sheet text:
 | Blank | Student sees | Right answer |
 |---|---|---|
 | `[[ans: 3/4 \| 0.75]]` | maths answer box (the graph tool's math keyboard) | any equal value: `3/4`, `0.75`, `6/8`; `x^2+2x+1` = `(x+1)^2`; lists such as `2, 3` in any order |
+| `[[ans: 1.159 ~ 0.002]]` | maths answer box | any number within 0.002 of 1.159: for rounded decimals and estimates |
 | `[[text: parabola \| a parabola]]` | text box | same words, ignoring case and spaces |
 | `[[pick: even \| odd* \| neither]]` | dropdown | the choice marked `*` |
 | `[[show: continuous]]` | "Click to reveal" button | not scored |
