@@ -6,6 +6,7 @@ This repository uses **Cloudflare Workers only** for the website, the enquiry AP
 | What | Where |
 |---|---|
 | Public website pages | `public/` (this is the ONLY place to edit pages) |
+| Subjects page (country + level → courses) | `public/data/subjects.json` (the list: edit this to add or rename courses; `status` `new` shows the New label, `open` hides it), `public/subjects.html`, `public/subjects.js`. Tested in `tests/subjects.test.mjs` |
 | Math tools (menu + pages) | `public/data/math-tools.json` (the list), `public/tools/<subject>/` (the pages), `public/tools.js` (builds the menu). See `docs/ADDING-A-MATH-TOOL.md` |
 | Graphing engine (Satya Graph) | `public/tools/lib/satya-graph.js` + `.css`. See `docs/SATYA-GRAPH.md`. Tests: `node --test tests/*.test.mjs` |
 | Student login / teacher dashboard / student portal | `public/login.html`, `public/teacher.html`, `public/portal.html` |
