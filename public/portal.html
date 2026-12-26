@@ -454,27 +454,30 @@ async function loadWs() { try { S.ws = await api("/api/student/worksheets"); } c
 const wsHw = () => ((S.ws && S.ws.items) || []).filter((x) => x.kind === "homework" && x.access === "open" && !x.done).sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
 const wsNext = () => ((S.ws && S.ws.items) || []).find((x) => x.kind !== "homework" && x.access === "open" && !x.done);
 function wsRow(x) {
-  const got = x.solved ? `${x.solved} of ${x.total} answered · first try ${x.percent}%` : x.total + (x.total === 1 ? " question" : " questions"), due = x.kind === "homework" && x.due ? ` · due ${esc(x.due)}` : "";
-  const lock = x.access === "locked" ? "Opens when you finish the lesson before it, or when your teacher unlocks it" : x.access === "not_given" ? "Your teacher will give you this" : "";
+  const got = x.solved ? `${x.solved} of ${x.total} answered` : x.total + (x.total === 1 ? " question" : " questions"), due = x.kind === "homework" && x.due ? (x.late ? ` · <strong>late</strong>, was due ${esc(x.due)}` : ` · due ${esc(x.due)}`) : "";
+  const lock = x.access === "locked" ? (x.after ? `Opens when you finish “${esc(x.after)}”` : "Your teacher will unlock this") : x.access === "not_given" ? "Your teacher will give you this" : "";
   const btn = x.access === "open" ? `<a class="btn small${x.done ? " secondary" : ""}" href="/learn-sheet?t=${x.token}">${x.done ? "Look back" : x.solved || x.saved ? "Continue" : "Start"}</a>` : x.token ? `<a class="btn secondary small" href="/learn-sheet?t=${x.token}">Look back</a>` : '<span class="chip">🔒 Locked</span>';
-  return `<div style="display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.55rem 0;border-top:1px solid var(--line)${lock ? ";opacity:.75" : ""}"><div style="flex:1;min-width:190px">${esc(x.title)}<br><span class="muted" style="font-size:.85rem">${WS_KIND[x.kind] || esc(x.kind)} · ${lock || (x.done ? "✓ Finished · first try " + x.percent + "%" : got)}${x.access === "closed" ? " · closed, was due " + esc(x.due) : due}</span></div>${btn}</div>`;
+  return `<div style="display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.55rem 0;border-top:1px solid var(--line)${lock ? ";opacity:.75" : ""}"><div style="flex:1;min-width:190px">${esc(x.title)}<br><span class="muted" style="font-size:.85rem">${WS_KIND[x.kind] || esc(x.kind)} · ${lock || (x.done ? "✓ Finished" : got)}${x.done ? "" : due}</span></div>${btn}</div>`;
 }
 function wsCard() {
-  if (!S.ws || S.ws.off || !S.ws.items.length) return ""; const hw = wsHw(), next = wsNext(); if (!hw.length && !next) return "";
-  return `<div class="card"><div class="sectionhead" style="margin:0"><p class="eyebrow" style="margin:0">WORKSHEETS</p><a href="#/worksheets">All worksheets</a></div>${hw.slice(0, 3).map(wsRow).join("")}${next ? wsRow(next) : ""}</div>`;
+  if (!S.ws || S.ws.off || !S.ws.items.length) return ""; const hw = wsHw(), next = wsNext(), chain = S.ws.items.filter((x) => x.kind !== "homework"), done = chain.filter((x) => x.done).length, soon = chain.filter((x) => x.access === "locked").slice(0, 2);
+  if (!hw.length && !chain.length) return "";
+  return `<div class="card"><div class="sectionhead" style="margin:0"><p class="eyebrow" style="margin:0">WORKSHEETS</p><a href="#/worksheets">All worksheets</a></div>
+    ${chain.length ? `<p style="margin:.4rem 0 .3rem"><strong>${done} of ${chain.length}</strong> finished</p><div style="height:8px;border-radius:99px;background:var(--track);overflow:hidden;margin-bottom:.6rem"><div style="height:100%;background:var(--ok);width:${Math.round(done / chain.length * 100)}%"></div></div>` : ""}
+    ${next ? wsRow(next) : ""}${hw.slice(0, 3).map(wsRow).join("")}${soon.map(wsRow).join("")}</div>`;
 }
 const wsHwCard = () => (wsHw().length ? `<div class="card hw-card"><p class="eyebrow">WORKSHEET HOMEWORK</p>${wsHw().map(wsRow).join("")}</div>` : "");
 async function viewWorksheets() {
   if (!S.ws) $("#main").innerHTML = '<p class="muted">Loading…</p>'; await loadWs(); if (location.hash.split("/")[1] !== "worksheets") return;
-  const items = (S.ws && S.ws.items) || [], hw = wsHw(), back = items.filter((x) => x.token && (x.done || x.access === "closed")), planned = items.filter((x) => x.inPlan), other = items.filter((x) => !x.inPlan && !hw.includes(x) && !back.includes(x));
+  const items = (S.ws && S.ws.items) || [], hw = wsHw(), back = items.filter((x) => x.token && x.done), planned = items.filter((x) => x.inPlan), other = items.filter((x) => !x.inPlan && !hw.includes(x) && !back.includes(x));
   const byCourse = new Map(); planned.forEach((x) => { if (!byCourse.has(x.course)) byCourse.set(x.course, new Map()); const u = byCourse.get(x.course), k = x.unit || "Lessons"; if (!u.has(k)) u.set(k, new Map()); const l = u.get(k); if (!l.has(x.lesson)) l.set(x.lesson, []); l.get(x.lesson).push(x); });
   const next = wsNext();
-  $("#main").innerHTML = `<div class="greet"><div><h1>Worksheets</h1><p>Finish a lesson's class notes and practice with at least 80% right first time to open the next lesson.</p></div></div>
+  $("#main").innerHTML = `<div class="greet"><div><h1>Worksheets</h1><p>Class notes and practice open one by one: finish one to open the next. Homework can be done in any order. Your teacher will guide you.</p></div></div>
   ${items.length ? "" : '<div class="card empty"><h3>No worksheets yet</h3><p>They appear here when your teacher sets your learning plan or gives you one.</p></div>'}
   ${hw.length ? `<div class="card hw-card"><p class="eyebrow">HOMEWORK TO DO</p>${hw.map(wsRow).join("")}</div>` : ""}
   ${other.length ? `<div class="card"><p class="eyebrow">FROM YOUR TEACHER</p>${other.map(wsRow).join("")}</div>` : ""}
   ${[...byCourse].map(([c, us]) => `<div class="sectionhead"><h2>${esc(c)}</h2></div>${[...us].map(([u, ls]) => { const all = [...ls.values()].flat(), main = all.filter((x) => x.kind !== "homework"), done = main.filter((x) => x.done).length; return `<details class="card" ${next && all.includes(next) || all.some((x) => hw.includes(x)) || us.size === 1 ? "open" : ""}><summary style="cursor:pointer"><strong>${esc(u)}</strong> <span class="muted">· ${done} of ${main.length} finished</span></summary>${[...ls].map(([l, xs]) => `<p style="margin:.9rem 0 .2rem"><strong>${esc(l)}</strong></p>${xs.map(wsRow).join("")}`).join("")}</details>`; }).join("")}`).join("")}
-  ${back.length ? `<div class="sectionhead"><h2>Look back</h2></div><div class="card"><p class="muted" style="margin:0 0 .3rem">Your finished and closed worksheets, with your answers and rough work.</p>${back.map(wsRow).join("")}</div>` : ""}`;
+  ${back.length ? `<div class="sectionhead"><h2>Look back</h2></div><div class="card"><p class="muted" style="margin:0 0 .3rem">Your finished worksheets, with your answers and rough work.</p>${back.map(wsRow).join("")}</div>` : ""}`;
 }
 // Dashboard card: one link per Math Tools subject, from the same list as the /tools/ page.
 let mathToolsData = null;

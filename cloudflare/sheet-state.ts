@@ -1,18 +1,17 @@
 // What one student can open. The one place that decides it: the worksheet page, the student's Worksheets page, lesson pages and the teacher's library all ask here.
-//   Class notes and practice: in the order of the student's learning plan, a lesson's worksheets open when the lesson before (that has worksheets) is finished:
-//     every blank answered, at least 80% right first time. Once open they stay open, in class and at home.
-//   Homework: from when the teacher gives it until the end of its due date (India time).
+//   Class notes and practice: one at a time, in the order of the student's learning plan. The next one opens when every question of the one before is
+//     answered. There are no scores: the teacher guides the student. A worksheet the student has worked on stays open, in class and at home.
+//   Homework: from when the teacher gives it. It never holds up other worksheets, and stays open after its due date (then it is only marked late).
 //   The teacher can open or lock any worksheet, or a whole lesson, for one student; that always wins.
 import { parseSheet, SCORED } from "./sheet-check";
 
 type Row = Record<string, unknown>;
-export const PASS_PERCENT = 80;
 export const todayIST = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
-export type Access = "open" | "locked" | "not_given" | "closed";
+export type Access = "open" | "locked" | "not_given";
 export interface SheetState { id: number; token: string; title: string; kind: string; lessonId: number; lesson: string; unit: string; courseId: number; course: string; inPlan: boolean;
-  access: Access; choice: 0 | 1 | null; due: string; total: number; solved: number; percent: number; done: boolean; saved: boolean }
-export const WHY: Record<Access, string> = { open: "", locked: "This worksheet is locked. Finish the lesson before it (at least 80% right first time), or ask your teacher to open it.",
-  not_given: "This homework has not been given to you yet.", closed: "This homework is past its due date. Ask your teacher to extend it." };
+  access: Access; choice: 0 | 1 | null; due: string; late: boolean; after: string; total: number; solved: number; done: boolean; saved: boolean }
+export const WHY: Record<Access, string> = { open: "", locked: "This worksheet is locked. Finish the worksheet before it, or ask your teacher to open it.",
+  not_given: "This homework has not been given to you yet." };
 export const scoredCount = (source: string) => parseSheet(source).blanks.filter((b) => SCORED.includes(b.type)).length;
 
 // Lessons of a course in the student's plan order: the plan's chosen units first to last, then each unit's lessons. Units left out of the plan are not there.
@@ -41,7 +40,7 @@ export async function sheetStates(db: D1Database, userId: number, only?: { cours
     db.prepare("SELECT p.course_id AS id, c.title, p.units FROM student_plans p JOIN courses c ON c.id = p.course_id WHERE p.user_id = ? ORDER BY c.title COLLATE NOCASE").bind(userId).all<Row>(),
     db.prepare("SELECT sheet_id, open FROM sheet_access WHERE user_id = ?").bind(userId).all<Row>(),
     db.prepare("SELECT sheet_id, due_date FROM sheet_assignments WHERE user_id = ?").bind(userId).all<Row>(),
-    db.prepare("SELECT sheet_id, SUM(solved) AS solved, SUM(first_try) AS first FROM lesson_sheet_progress WHERE user_id = ? GROUP BY sheet_id").bind(userId).all<Row>(),
+    db.prepare("SELECT sheet_id, SUM(solved) AS solved FROM lesson_sheet_progress WHERE user_id = ? GROUP BY sheet_id").bind(userId).all<Row>(),
     db.prepare("SELECT lesson_id FROM lesson_unlocks WHERE user_id = ?").bind(userId).all<Row>(),
     db.prepare("SELECT DISTINCT sheet_id FROM sheet_ink WHERE user_id = ?").bind(userId).all<Row>(),
   ]).then((x) => x.map((r) => r.results));
@@ -65,23 +64,23 @@ export async function sheetStates(db: D1Database, userId: number, only?: { cours
     let units: { unitId: number; include?: boolean }[] = []; try { units = JSON.parse(String(p.units || "[]")); } catch { /* an unreadable plan has no units */ }
     order.push({ course: cid, lessons: planLessons(Array.isArray(units) ? units : [], cu.results, ls.results, sk.results) });
   }
-  const score = (r: Row) => { const total = Math.max(0, Number(r.scored)), d = did.get(Number(r.id)); return { total, solved: Math.min(total, Number(d?.solved || 0)), first: Math.min(total, Number(d?.first || 0)) }; };
-  // Walk each plan: a lesson with class notes or practice opens when the one before it is finished.
-  const openLessons = new Set<number>(), inPlan = new Set<number>();
-  for (const o of order) { let before = true;
-    for (const id of o.lessons) { inPlan.add(id); if (before) openLessons.add(id);
-      const mine = rows.filter((r) => Number(r.lessonId) === id && r.kind !== "homework"); if (!mine.length) continue;
-      const s = mine.map(score), total = s.reduce((n, x) => n + x.total, 0), solved = s.reduce((n, x) => n + x.solved, 0), first = s.reduce((n, x) => n + x.first, 0);
-      before = total > 0 && solved === total && Math.round((first / total) * 100) >= PASS_PERCENT; } }
+  const score = (r: Row) => { const total = Math.max(0, Number(r.scored)), d = did.get(Number(r.id)); return { total, solved: Math.min(total, Number(d?.solved || 0)) }; };
+  // Walk each plan: class notes and practice open one by one. One with no questions has nothing to finish, so it holds nobody up.
+  const inTurn = new Set<number>(), inPlan = new Set<number>(), after = new Map<number, string>();
+  for (const o of order) { let before = true, last = "";
+    for (const id of o.lessons) { inPlan.add(id);
+      for (const r of rows) { if (Number(r.lessonId) !== id || r.kind === "homework") continue;
+        if (before) inTurn.add(Number(r.id)); else after.set(Number(r.id), last);
+        const s = score(r); before = s.solved === s.total; last = String(r.title); } } }
   const today = todayIST(), rank = new Map<number, number>(); order.forEach((o) => o.lessons.forEach((id) => rank.set(id, rank.size)));
   const items = rows.filter((r) => (!only?.courseId || Number(r.courseId) === only.courseId) && (!only?.sheetId || Number(r.id) === only.sheetId)).map((r): SheetState => {
-    const id = Number(r.id), lid = Number(r.lessonId) || 0, s = score(r), c = choice.has(id) ? (choice.get(id) as 0 | 1) : null, d = due.get(id);
+    const id = Number(r.id), lid = Number(r.lessonId) || 0, s = score(r), c = choice.has(id) ? (choice.get(id) as 0 | 1) : null, d = due.get(id), done = s.total > 0 && s.solved === s.total, saved = s.solved > 0 || ink.has(id);
     let access: Access;
     if (c === 0) access = "locked"; else if (c === 1) access = "open";
-    else if (r.kind === "homework") access = d === undefined ? "not_given" : d && today > d ? "closed" : "open";
-    else access = unlocked.has(lid) || openLessons.has(lid) ? "open" : "locked";
+    else if (r.kind === "homework") access = d === undefined ? "not_given" : "open";
+    else access = unlocked.has(lid) || inTurn.has(id) || saved ? "open" : "locked";
     return { id, token: String(r.token), title: String(r.title), kind: String(r.kind), lessonId: lid, lesson: String(r.lesson || ""), unit: String(r.unit || ""), courseId: Number(r.courseId) || 0, course: String(r.course || ""), inPlan: inPlan.has(lid),
-      access, choice: c, due: d || "", total: s.total, solved: s.solved, percent: s.total ? Math.round((s.first / s.total) * 100) : 0, done: s.total > 0 && s.solved === s.total, saved: s.solved > 0 || ink.has(id) };
+      access, choice: c, due: d || "", late: !!d && today > d && !done, after: access === "locked" && c === null ? after.get(id) || "" : "", total: s.total, solved: s.solved, done, saved };
   });
   // Lessons of a plan's course that the plan leaves out are not the student's, unless something there was given to them.
   const mine = items.filter((x) => x.inPlan || !planIds.has(x.courseId) || x.choice !== null || x.due || due.has(x.id) || x.saved || unlocked.has(x.lessonId));

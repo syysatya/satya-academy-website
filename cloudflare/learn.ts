@@ -4,7 +4,7 @@ import { finishTopicHomework, hasTopicHomework } from "./topic-homework";
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
 import { aiGrade, canMark } from "./practice";
-import { lessonSheetStatus, redoLessonSheets, sheetsOn, sheetsOpen } from "./learn-sheets";
+import { lessonSheetStatus, sheetsOn, sheetsOpen } from "./learn-sheets";
 
 type Row = Record<string, unknown>;
 const MAX_QUESTIONS = 50;
@@ -115,11 +115,13 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
       db.prepare(`SELECT id FROM lessons WHERE course_id=? ${admin ? "" : "AND published=1"} ORDER BY position,id`).bind(lesson.courseId).all<{ id: number }>(),
     ]);
     const st = SHEETS && user.id ? await lessonSheetStatus(db, user.id, Number(lesson.id), sheetsOpen(env), true).catch(() => null) : null;
+    const finished = user.role === "student" && !!st?.learn?.complete; // also ticks lessons finished before worksheets lost their 80% score rule
+    if (finished && !done) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").bind(user.id, lesson.id).run();
     const frqs = await lessonFrqs(db, user.id, Number(lesson.id));
     const ids = sibs.results.map((r) => r.id), at = ids.indexOf(lesson.id as number);
     return json({
       sheets: st?.sheets || [], sheetScore: st?.learn || null,
-      lesson: { ...lesson, completed: done ? 1 : 0 },
+      lesson: { ...lesson, completed: done || finished ? 1 : 0 },
       questions: qs.results.map((q) => ({ id: q.id, stem: q.stem, choices: parseChoices(q.choices) })),
       result: result || null, frqs,
       prevId: at > 0 ? ids[at - 1] : null, nextId: at >= 0 && at < ids.length - 1 ? ids[at + 1] : null,
@@ -127,14 +129,6 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
     });
   }
 
-  // ---- A student starts the lesson's notes and practice sheets over (finished, but under 80%) ----
-  if (method === "POST" && (m = p.match(/^\/api\/learn\/lessons\/(\d+)\/sheets\/redo$/))) {
-    if (!SHEETS) return fail("Not found.", 404);
-    if (!user.id || admin) return fail("Log in as a student to do this.", 403);
-    const lesson = await lessonFor(db, user, Number(m[1]));
-    if (!lesson) return fail("Lesson not found.", 404);
-    return (await redoLessonSheets(db, user.id, Number(lesson.id))) ? json({ ok: true }) : fail("Finish every blank first, or you already passed.");
-  }
 
   // ---- Check one answer (instant feedback) ----
   if (method === "POST" && (m = p.match(/^\/api\/learn\/questions\/(\d+)\/check$/))) {

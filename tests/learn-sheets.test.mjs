@@ -41,10 +41,11 @@ async function setup() {
   const env = { DB, LEARN_SHEETS: "on" }, go = (path, cookie, body) => handleLearnSheets(new Request("https://x" + path, { method: body ? "POST" : "GET", headers: { Cookie: cookie ? `sa_session=${cookie}` : "", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }), env);
   go.db = DB; return { go, T, S };
 }
-test("a student never receives answers, and the first-try score counts only the first answer", async () => {
+test("a student never receives answers; a link alone does not open a worksheet; there is no score", async () => {
   const { go, T, S } = await setup();
   const saved = await (await go("/api/teach/lsheets", T, { title: "Test", source: "A [[ans: 9]] B [[pick: a | b* ]] C [[show: hidden]]\n\n:::answer\nsecret\n:::" })).json();
-  assert.ok(saved.token);
+  assert.ok(saved.token); assert.equal((await go("/api/lsheet/" + saved.token, S)).status, 403);
+  go.db.raw.exec("INSERT INTO sheet_access (user_id, sheet_id, open, teacher_id) SELECT 2, id, 1, 1 FROM lesson_sheets"); // the teacher opens it for this student
   const raw = await (await go("/api/lsheet/" + saved.token, S)).text();
   assert.ok(!raw.includes("secret") && !/"key"/.test(raw) && !raw.includes('"9"') && !raw.includes("hidden"), "student payload leaked an answer: " + raw);
   const owner = await (await go("/api/lsheet/" + saved.token, T)).json();
@@ -54,12 +55,12 @@ test("a student never receives answers, and the first-try score counts only the 
   r = await (await go(`/api/lsheet/${saved.token}/check`, S, { blankId: "b1", value: "9" })).json();
   assert.equal(r.correct, true); assert.equal(r.answer, "9"); assert.equal(r.tries, 2);
   r = await (await go(`/api/lsheet/${saved.token}/check`, S, { blankId: "b2", value: "b" })).json();
-  assert.equal(r.correct, true); assert.equal(r.score.total, 2); assert.equal(r.score.solved, 2); assert.equal(r.score.firstTry, 1); assert.equal(r.score.percent, 50);
+  assert.equal(r.correct, true); assert.deepEqual(r.score, { total: 2, solved: 2 });
   const rev = await (await go(`/api/lsheet/${saved.token}/reveal`, S, { blankId: "b3" })).json();
   assert.equal(rev.text, "hidden");
   assert.equal((await go(`/api/lsheet/${saved.token}/reveal`, S, { blankId: "b1" })).status, 400);
   const again = await (await go("/api/lsheet/" + saved.token, S)).json();
-  assert.equal(again.done.b1, "9"); assert.equal(again.score.percent, 50);
+  assert.equal(again.done.b1, "9"); assert.equal(again.score.solved, 2);
   assert.equal((await go("/api/lsheet/" + saved.token, null)).status, 401);
   assert.equal((await go("/api/teach/lsheets", S, { title: "x", source: "[[ans: 1]]" })).status, 401);
   assert.equal((await go("/api/teach/lsheets", T, { title: "x", source: "no blanks" })).status, 400);
@@ -74,6 +75,7 @@ test("a student flags a question once; it reaches the bug tracker and clears whe
   const { go, T, S } = await setup();
   const { token } = await (await go("/api/teach/lsheets", T, { title: "Flags", source: ":::yourturn 1\n[[ans: 9]]\n:::\n\n:::yourturn 2\n[[ans: 4]]\n:::" })).json(), f = "/api/lsheet/" + token + "/flag";
   const DB = go.db;
+  go.db.raw.exec("INSERT INTO sheet_access (user_id, sheet_id, open, teacher_id) SELECT 2, id, 1, 1 FROM lesson_sheets"); // the teacher opens it for this student
   assert.deepEqual((await (await go(f, S, { n: 2, label: "Your turn: 2", reason: "Mistake in the question", typed: "5" })).json()).flags, [2]);
   assert.deepEqual((await (await go(f, S, { n: 2, reason: "again" })).json()).flags, [2]);
   assert.deepEqual((await (await go("/api/lsheet/" + token, S)).json()).flags, [2]);
