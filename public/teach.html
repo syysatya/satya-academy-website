@@ -878,6 +878,7 @@ async function viewStudent(id) {
     ${goalBox}${goalForm}
     <div class="card"><h2 style="margin-top:0">Assign</h2><div class="row" style="gap:.5rem;flex-wrap:wrap">
       <button class="btn small" type="button" id="hw-open">＋ Homework</button>
+      <a class="btn secondary small" href="#/assign?s=${id}&k=topic">＋ Course quiz</a>
       <a class="btn secondary small" href="#/assign?s=${id}&k=quiz">＋ Quiz</a>
       <a class="btn secondary small" href="#/assign?s=${id}&k=unit_test">＋ Unit test</a>
       <a class="btn secondary small" href="#/assign?s=${id}&k=midterm">＋ Mid-term test</a></div>
@@ -906,8 +907,8 @@ async function viewStudent(id) {
     <div class="sectionhead"><h2>PTM discussions</h2></div>${ptms.length ? ptms.map((c) => `<div class="card"><strong>${dt(c.startAt)}</strong><p class="pre" style="margin:.4rem 0 0">${esc(c.log.summary || "")}</p>${c.log.privateNote ? `<p class="muted pre" style="margin:.4rem 0 0">Private: ${esc(c.log.privateNote)}</p>` : ""}</div>`).join("") : '<div class="card"><p class="muted" style="margin:0">No PTMs yet. Mark a class as PTM in its glimpse.</p></div>'}
     <div class="sectionhead"><h2>Completed classes <span class="chip">${done.length}</span></h2></div>${table(["Date", "Class", "Topics", "Homework given", "Links"], d.classes.map(classRow), "No past classes yet.")}
     <div class="sectionhead"><h2>Homework${toMark ? ` <span class="chip warn">${toMark} to mark</span>` : ""}</h2></div>${table(["Homework", "Course", "Due", "Status"], d.homework.map((h) => `<tr><td>${esc(h.title)}${h.hasSheet ? ` · <a href="/api/teach/students/${id}/file/${h.id}?f=sheet" target="_blank" rel="noopener">Worksheet</a>` : ""}</td><td>${esc(h.course)}</td><td>${esc(h.due || "—")}</td>
-      <td>${h.submittedAt ? `${h.score != null ? `<span class="chip ok">${h.score}/${h.maxScore}</span>` : '<span class="chip warn">To mark</span>'} <button class="btn secondary small" type="button" data-mark="${h.id}">${h.score != null ? "Change mark" : "Open & mark"}</button>` : '<span class="chip">Not handed in</span>'}</td></tr>
-      ${h.submittedAt ? `<tr id="mk-${h.id}" hidden><td colspan="4"><form class="mk" data-a="${h.id}" novalidate>${h.answer ? `<p class="pre" style="margin:0 0 .5rem">${esc(h.answer)}</p>` : ""}
+      <td>${h.kind === "topic" ? (h.submittedAt ? `<span class="chip ${h.score >= 80 ? "ok" : h.score >= 50 ? "warn" : "bad"}">${h.score}%</span> <span class="muted">marked by itself</span>` : '<span class="chip">Not done</span>') : h.submittedAt ? `${h.score != null ? `<span class="chip ok">${h.score}/${h.maxScore}</span>` : '<span class="chip warn">To mark</span>'} <button class="btn secondary small" type="button" data-mark="${h.id}">${h.score != null ? "Change mark" : "Open & mark"}</button>` : '<span class="chip">Not handed in</span>'}</td></tr>
+      ${h.submittedAt && h.kind !== "topic" ? `<tr id="mk-${h.id}" hidden><td colspan="4"><form class="mk" data-a="${h.id}" novalidate>${h.answer ? `<p class="pre" style="margin:0 0 .5rem">${esc(h.answer)}</p>` : ""}
         ${h.hasAnswer ? `<p><a class="btn secondary small" href="/api/teach/students/${id}/file/${h.id}?f=answer" target="_blank" rel="noopener">Open the student's work ↗</a></p>` : ""}
         <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:end"><label>Mark (out of ${h.maxScore})<input name="score" type="number" min="0" max="${h.maxScore}" value="${h.score ?? ""}" style="width:110px" required></label>
         <label style="flex:1 1 260px">Feedback<input name="feedback" maxlength="3000" value="${esc(h.feedback || "")}"></label><button class="btn small" type="submit">Save mark</button></div></form></td></tr>` : ""}`), "No homework in this student's courses yet.")}
@@ -1270,13 +1271,51 @@ function viewLoop() {
   document.querySelectorAll("[data-no]").forEach((b) => b.addEventListener("click", act(b, "decline")));
 }
 // ---------- Assign: a quiz from the question bank for chosen students, with a due date ----------
+const assignTabs = (on, s) => `<div class="chips" role="group" aria-label="What to assign"><button type="button" aria-pressed="${on === "topic"}" onclick="location.hash='#/assign?k=topic${s ? "&s=" + s : ""}'">Course topic quiz</button><button type="button" aria-pressed="${on !== "topic"}" onclick="location.hash='#/assign?k=quiz${s ? "&s=" + s : ""}'">Question bank quiz or test</button></div>`;
+// Homework from a course: the topic's own quiz. It appears in the student's Homework and is marked by itself.
+async function viewAssignTopic(preS) {
+  const A = "/api/teach/topic-homework", d = await api(A), week = new Date(Date.now() + 7 * DAY).toISOString().slice(0, 10), today = new Date().toISOString().slice(0, 10), cache = {};
+  $("#main").innerHTML = `${preS ? `<p><a href="#/students/${preS}">← Back to the student</a></p>` : ""}<div class="sectionhead"><h1 style="margin:0">Assign homework from a course</h1></div>${assignTabs("topic", preS)}
+  <p class="muted">Pick topics; students get each topic's quiz in their Homework. It is marked by itself when they finish, and their best score is kept.</p>
+  ${!d.students.length ? '<div class="card empty"><p>No students are linked to your calendars yet.</p></div>' : !d.courses.length ? '<div class="card empty"><p>No published course has quizzes yet.</p></div>' : `<form id="th" class="card" novalidate>
+    <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700">Students</legend><div class="gl-kinds">${d.students.map((st) => `<label><input type="checkbox" name="st" value="${st.id}" ${st.id === preS ? "checked" : ""}><span>${esc(st.name)}</span></label>`).join("")}</div></fieldset>
+    <label style="margin-top:.8rem">Course<select id="th-course">${d.courses.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select></label>
+    <label for="th-find" style="font-weight:700">Topics <span class="muted" style="font-weight:400">(up to 10)</span></label><input id="th-find" type="search" placeholder="Search topics…" style="margin:.3rem 0"><div class="gl-skills" id="th-topics"></div>
+    <label>Due date<input id="th-due" type="date" value="${week}" min="${today}" style="width:auto;display:block"></label>
+    <div class="actions"><button class="btn" type="submit" id="th-go">Assign</button><span class="muted" id="th-n"></span></div></form>`}
+  <div class="card tc-list"><h2 style="margin-top:0">Assigned</h2>${d.given.length ? d.given.map((h) => `<div class="row"><div style="flex:1 1 260px"><strong>${esc(h.student)}</strong> · ${esc(h.title)}<div class="muted">${esc(h.course)} · ${h.due ? "Due " + esc(h.due) : "No due date"}</div></div>
+    ${h.doneAt ? `<span class="chip ${h.score >= 80 ? "ok" : h.score >= 50 ? "warn" : "bad"}">${h.score}%</span>` : `<span class="chip ${h.due && h.due < today ? "bad" : ""}">${h.due && h.due < today ? "Overdue" : "Not done"}</span> <button class="btn secondary small" type="button" data-thx="${h.id}">Take back</button>`}</div>`).join("") : '<p class="muted" style="margin:0">Nothing assigned yet.</p>'}</div>`;
+  document.querySelectorAll("[data-thx]").forEach((b) => b.addEventListener("click", async () => { if (!confirm("Take this homework back? The student will no longer see it.")) return; b.disabled = true;
+    try { await api(`${A}/${b.dataset.thx}/delete`, { json: {} }); viewAssignTopic(preS); } catch (e) { toast(e.message, true); b.disabled = false; } }));
+  if (!$("#th")) return;
+  const pick = (n) => [...document.querySelectorAll(`input[name="${n}"]:checked`)].map((x) => Number(x.value));
+  const count = () => { const s = pick("st").length, n = pick("tp").length; $("#th-n").textContent = s && n ? `${n} topic${n === 1 ? "" : "s"} for ${s} student${s === 1 ? "" : "s"}` : ""; };
+  const draw = async () => {
+    const c = $("#th-course").value; $("#th-topics").innerHTML = '<p class="muted">Loading…</p>';
+    const L = cache[c] ||= (await api(A + "?course=" + c)).topics; if ($("#th-course").value !== c) return;
+    let unit = null; $("#th-topics").innerHTML = L.map((k) => (k.unit !== unit ? `<div class="gl-unit">${esc((unit = k.unit) || "Topics")}</div>` : "") + `<label data-t="${esc((k.title + " " + k.unit).toLowerCase())}"><input type="checkbox" name="tp" value="${k.id}"><span>${esc(k.title)} <span class="muted">(${k.count} questions)</span></span></label>`).join("");
+    $("#th-find").value = ""; count();
+  };
+  const st = d.students.find((x) => x.id === preS) || d.students[0], own = d.courses.find((c) => st.courses.includes(c.id)); if (own) $("#th-course").value = String(own.id);
+  $("#th-course").addEventListener("change", () => draw().catch((e) => toast(e.message, true))); $("#th").addEventListener("change", count);
+  $("#th-find").addEventListener("input", (e) => { const q = e.target.value.toLowerCase().trim(); document.querySelectorAll("#th-topics label").forEach((l) => { l.hidden = !!q && !l.dataset.t.includes(q); }); });
+  $("#th").addEventListener("submit", async (e) => {
+    e.preventDefault(); const lessonIds = pick("tp"); if (lessonIds.length > 10) return toast("Choose up to 10 topics at a time.", true);
+    const b = $("#th-go"); b.disabled = true;
+    try { const r = await api(A, { json: { studentIds: pick("st"), lessonIds, dueDate: $("#th-due").value } });
+      toast(`Homework given to ${r.students} student${r.students === 1 ? "" : "s"}.`); if (preS) location.hash = "#/students/" + preS; else viewAssignTopic(0);
+    } catch (err) { toast(err.message, true); b.disabled = false; }
+  });
+  await draw();
+}
 async function viewAssign() {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  { const q0 = new URLSearchParams(location.hash.split("?")[1] || ""); if (q0.get("k") === "topic") return viewAssignTopic(Number(q0.get("s")) || 0); }
   const d = await api("/api/teach/assign");
   const week = new Date(Date.now() + 7 * DAY).toISOString().slice(0, 10);
   const qs = new URLSearchParams(location.hash.split("?")[1] || ""), preS = Number(qs.get("s")) || 0, preK = ["quiz", "unit_test", "midterm"].includes(qs.get("k")) ? qs.get("k") : "quiz";
   const KNAME = { quiz: "quiz", unit_test: "unit test", midterm: "mid-term test" };
-  $("#main").innerHTML = `${preS ? `<p><a href="#/students/${preS}">← Back to the student</a></p>` : ""}<div class="sectionhead"><h1 style="margin:0">Assign a ${KNAME[preK]}</h1></div>
+  $("#main").innerHTML = `${preS ? `<p><a href="#/students/${preS}">← Back to the student</a></p>` : ""}<div class="sectionhead"><h1 style="margin:0">Assign a ${KNAME[preK]}</h1></div>${assignTabs("bank", preS)}
   <p class="muted">Build a quiz from the question bank for one or more students. They get a 🔔 notification and find it in their Quiz builder with the due date.</p>
   ${d.students.length ? `<form id="as" class="card" novalidate>
     <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700">Students</legend><div class="gl-kinds">${d.students.map((st) => `<label><input type="checkbox" name="st" value="${st.id}" ${st.id === preS ? "checked" : ""}><span>${esc(st.name)}</span></label>`).join("")}</div></fieldset>

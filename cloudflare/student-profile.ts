@@ -5,6 +5,7 @@
 //   GET  /api/teach/students/<userId>/file/<assignmentId>?f=answer|sheet   the student's answer file or the worksheet
 //   POST /api/teach/students/<userId>/plan       { courseId, units: [{ unitId, include, month, done }], extras: [{ title, month, done }] }
 //   POST /api/teach/students/<userId>/homework   homework for this student only (form: courseId, title, instructions, dueDate, maxScore, file)
+import { topicHomeworkOf } from "./topic-homework";
 import type { Env } from "./worker";
 import { shapeLog } from "./classlog";
 import { fail, json, readJson, storeUpload, text } from "./platform";
@@ -220,7 +221,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
       return { id: r.id, title: r.title, startAt: r.startAt, calendar: r.calendar, status: r.gcal === "cancelled" ? "cancelled" : r.mark === "no_show" ? "no_show" : "completed",
         hasBoard: r.hasBoard === 1, log: l ? { ...l, skills: (l.skillIds as number[]).map((k) => names.get(k)).filter(Boolean) } : null };
     }),
-    homework: homework.results.filter(own), quizzes: quizzes.results.filter(own).map((q) => ({ ...q, assigned: q.assigned === 1 })),
+    homework: [...homework.results, ...(await topicHomeworkOf(env.DB, userId))].filter(own).sort((a, b) => String(b.due || b.assignedAt || "").localeCompare(String(a.due || a.assignedAt || ""))), quizzes: quizzes.results.filter(own).map((q) => ({ ...q, assigned: q.assigned === 1 })),
   });
 }
 

@@ -299,6 +299,9 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
       <div class="qs-card"><h4 style="margin:.1rem 0">Learner-paced</h4><p class="muted" style="font-size:.85rem">Students go at their own pace; you can end it any time.</p>
         <label style="display:flex;gap:.4rem"><input type="checkbox" id="qsfb2" checked> Instant feedback</label>
         <button class="btn small" type="button" data-qsmode="self">Start</button></div></div>
+    <div class="qs-card" id="qshw" hidden style="margin-top:.8rem"><h4 style="margin:.1rem 0">Give as homework</h4><p class="muted" style="font-size:.85rem">The whole topic quiz goes to the student's Homework and is marked by itself.</p>
+      <div id="qshws" style="display:flex;gap:.3rem 1rem;flex-wrap:wrap"></div>
+      <div style="display:flex;gap:.6rem;align-items:end;flex-wrap:wrap"><label>Due date<input type="date" id="qsdue"></label><button class="btn small" type="button" id="qshwgo">Assign homework</button></div></div>
     <div class="actions"><button class="btn secondary" type="button" id="qsx">Cancel</button></div></dialog>
   <div class="cb-pnav" id="pnav" hidden><button class="btn secondary small" type="button" id="pprev" aria-label="Previous">←</button><span id="plabel"></span><button class="btn secondary small" type="button" id="pnext" aria-label="Next">→</button></div>
 </div>
@@ -1618,11 +1621,11 @@ function drawQS() {
     QS.armed = false; sendMsg({ t: "qsend" }); };
 }
 window.addEventListener("load", () => { drawQS(); drawQ(); }); // maths draws once KaTeX has loaded
-const QC = { topics: {}, loaded: false }; // topics by course, so changing back is instant
+const QC = { topics: {}, students: [], loaded: false }; // topics by course, so changing back is instant
 async function quizDialog(from) {
   if (!B.me || !B.me.teacher) return;
   if ($("#qdlg").open) $("#qdlg").close(); if (!$("#qsdlg").open) $("#qsdlg").showModal();
-  $("#qsfrom").value = from; $("#qscourse").hidden = from !== "course"; $("#qssaved").hidden = from === "course";
+  $("#qsfrom").value = from; $("#qscourse").hidden = from !== "course"; $("#qssaved").hidden = from === "course"; $("#qshw").hidden = from !== "course" || !QC.students.length;
   try {
     if (from === "saved") { const r = await api(`/api/classboard/${SID}/qsets`);
       $("#qslist").innerHTML = r.sets.length ? r.sets.map((x) => `<option value="${x.id}">${esc(x.title)} — ${esc(x.course)} (${x.count} questions)</option>`).join("") : '<option value="">No saved quizzes yet — make one in the Quiz builder</option>'; return; }
@@ -1630,6 +1633,9 @@ async function quizDialog(from) {
     const r = await api(`/api/classboard/${SID}/qcourses`), opt = (c) => `<option value="${c.id}">${esc(c.title)}${c.published ? "" : " (draft)"}</option>`, mine = r.courses.filter((c) => c.mine), rest = r.courses.filter((c) => !c.mine);
     if (!r.courses.length) { $("#qsc").innerHTML = '<option value="">No course has a quiz yet</option>'; $("#qst").innerHTML = ""; return; }
     $("#qsc").innerHTML = mine.length && rest.length ? `<optgroup label="This class's courses">${mine.map(opt).join("")}</optgroup><optgroup label="Other courses">${rest.map(opt).join("")}</optgroup>` : r.courses.map(opt).join("");
+    QC.students = r.students || []; $("#qshw").hidden = !QC.students.length; // demo classes have no student account
+    $("#qshws").innerHTML = QC.students.map((x) => `<label style="display:flex;gap:.4rem;align-items:center;font-weight:500"><input type="checkbox" value="${x.id}" checked style="width:auto"> ${esc(x.name)}</label>`).join("");
+    const wk = new Date(Date.now() + 7 * 86400000); $("#qsdue").value = `${wk.getFullYear()}-${String(wk.getMonth() + 1).padStart(2, "0")}-${String(wk.getDate()).padStart(2, "0")}`;
     QC.loaded = true; let last = ""; try { last = localStorage.getItem("sa-qcourse") || ""; } catch (e) {}
     if (!mine.length && r.courses.some((c) => String(c.id) === last)) $("#qsc").value = last;
     await quizTopics();
@@ -1651,6 +1657,13 @@ function quizNote() { $("#qsnote").textContent = $("#qsn").value === "0" ? "Coun
 $("#qsfrom").onchange = (e) => quizDialog(e.target.value);
 $("#qsc").onchange = () => { try { localStorage.setItem("sa-qcourse", $("#qsc").value); } catch (e) {} quizTopics().catch((e) => toast(e.message, true)); };
 $("#qst").onchange = quizCount; $("#qsn").onchange = quizNote;
+$("#qshwgo").onclick = async (e) => {
+  const lesson = Number($("#qst").value), who = [...document.querySelectorAll("#qshws input:checked")].map((x) => Number(x.value));
+  if (!lesson) return toast("Choose a topic.", true); if (!who.length) return toast("Choose at least one student.", true);
+  e.target.disabled = true;
+  try { await api("/api/teach/topic-homework", { json: { studentIds: who, lessonIds: [lesson], dueDate: $("#qsdue").value } }); $("#qsdlg").close(); toast("Homework given: " + $("#qst").selectedOptions[0].textContent.replace(/ \(\d+\)$/, "")); }
+  catch (err) { toast(err.message, true); } finally { e.target.disabled = false; }
+};
 $("#qsopen").onclick = () => quizDialog("saved");
 $("#qsx").onclick = () => $("#qsdlg").close();
 document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
