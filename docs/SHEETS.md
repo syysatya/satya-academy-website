@@ -126,6 +126,10 @@ Importing the same title, type and lesson again updates that sheet. **Completion
 
 The interactive prompt asks ChatGPT for two sheets (`=== Title Notes | notes | Course | Lesson ===` and `... Practice | practice ...`) using blanks that check reliably: `[[pick: ]]` for one right choice, `[[check: ]]` for intervals, zeros and "select all", `[[ans: ]]` only for numbers and algebra. **Check sheet** reports mistakes before saving (intervals in `[[ans: ]]`, a choice with no `*`, blanks inside table rows, graphs not boxed, class-board format pasted). **Save to lesson** saves every sheet through the bulk import (graphs become files), and **Download .md** gives the same text as a file for `/my-sheets`.
 
+### Testing mode (SHEETS_OPEN, test site only)
+
+`"SHEETS_OPEN": "on"` in the staging vars opens every sheet to every logged-in student: no live class, no homework assignment or due date, no lesson locking. The student dashboard then shows a "Worksheets · testing, all open" card with every sheet and a "Start again" button. To go back to the normal rules, remove `SHEETS_OPEN` from the staging vars and deploy. Never set it on the live site.
+
 ### Paused on the live site (LEARN_SHEETS)
 
 Interactive lesson sheets are **off on the live site** and **on in staging**: `wrangler.jsonc` sets `LEARN_SHEETS = "on"` only in the staging env. When it is not "on": every sheet route answers "Interactive sheets are not switched on yet" (`sheets_off`), lessons are never locked, lesson pages show no sheet cards, and no sheet table is read, so migrations 0064 to 0066 are not needed on the live database until the feature is switched on.

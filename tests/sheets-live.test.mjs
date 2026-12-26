@@ -86,3 +86,20 @@ test("folders: sheets move in and out, an import can name a folder, and a studen
   assert.equal((await (await sheets("/api/teach/lsheets/folder", T, { ids: [ids[0]], folder: "" })).json()).moved, 1);
   assert.deepEqual((await list()).map((x) => x.folder).sort(), ["", "Unit 1 sheets"]);
 });
+
+test("testing mode (SHEETS_OPEN): every sheet opens and is listed; without it the rules stay and nothing is listed", async () => {
+  const { DB, T, S, sheets } = await setup();
+  const mk = async (title, kind) => (await (await sheets("/api/teach/lsheets", T, { title, kind, lessonId: 71, source: "Q [[ans: 7]] [[pick: a* | b]]" })).json()).token;
+  const notes = await mk("N", "notes"), hw = await mk("H", "homework");
+  const go = (env) => (path, cookie, body) => handleLearnSheets(new Request("https://x" + path, { method: body ? "POST" : "GET", headers: { Cookie: `sa_session=${cookie}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }), env);
+  const shut = go({ DB, LEARN_SHEETS: "on" }), open = go({ DB, LEARN_SHEETS: "on", SHEETS_OPEN: "on" }), off = go({ DB, SHEETS_OPEN: "on" });
+  for (const t of [notes, hw]) { assert.equal((await shut("/api/lsheet/" + t, S)).status, 403); assert.equal((await open("/api/lsheet/" + t, S)).status, 200); }
+  for (const g of [shut, off]) assert.deepEqual(await (await g("/api/student/sheets", S)).json(), { open: false, sheets: [] });
+  assert.equal((await shut("/api/student/sheets/reset", S, { token: hw })).status, 404);
+  assert.equal((await open("/api/student/sheets", "none")).status, 401);
+  await open(`/api/lsheet/${hw}/check`, S, { blankId: "b1", value: "7" });
+  const raw = await (await open("/api/student/sheets", S)).text(), list = JSON.parse(raw).sheets;
+  assert.deepEqual(list.map((x) => [x.title, x.solved, x.total]), [["N", 0, 2], ["H", 1, 2]]); assert.ok(!raw.includes("[["), "no sheet text or answers in the list");
+  await open("/api/student/sheets/reset", S, { token: hw });
+  assert.equal((await (await open("/api/student/sheets", S)).json()).sheets[1].solved, 0);
+});
