@@ -11,13 +11,13 @@ async function viewBugs() {
   const opt = (obj, cur) => Object.entries(obj).map(([k, l]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${l}</option>`).join("");
   const stars = (r) => (r ? "★".repeat(r) + "☆".repeat(5 - r) : "");
   v.innerHTML = `<div class="sectionhead"><h1 style="margin:0">Bug tracker</h1><button class="btn" type="button" id="bug-add">＋ Add a bug</button></div>
-    <p class="muted">Problems reported with the 🐞 Report button (teachers and students), and ones you add. Fix the critical and high ones first.</p>
+    <p class="muted">Problems reported with the 🐞 Report button (teachers and students), questions flagged 🚩 on worksheets, and ones you add. Fix the critical and high ones first.</p>
     <div class="row" style="gap:.4rem;flex-wrap:wrap;margin:.6rem 0">${[["active", `Open + in progress (${n("open") + n("in_progress")})`], ["fixed", `Fixed (${n("fixed")})`], ["wont_fix", `Won't fix (${n("wont_fix")})`], ["all", `All (${d.bugs.length})`]]
       .map(([k, l]) => `<button class="btn small ${BUG.filter === k ? "" : "secondary"}" type="button" data-bf="${k}">${l}</button>`).join("")}</div>
     ${list.length ? list.map((b) => `<div class="card" style="padding:.8rem 1rem">
       <div style="display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;align-items:start">
         <div style="flex:1 1 300px"><b>#${b.id} ${esc(b.title)}</b> <span class="chip ${SEV[b.severity]}">${esc(b.severity)}</span>
-          <div class="muted" style="font-size:.85rem">${esc(b.reporter || "")}${b.role ? " (" + esc(b.role) + ")" : ""} · ${esc(when(b.createdAt))}${b.page ? ` · <code>${esc(b.page)}</code>` : ""}</div>
+          <div class="muted" style="font-size:.85rem">${esc(b.reporter || "")}${b.role ? " (" + esc(b.role) + ")" : ""} · ${esc(when(b.createdAt))}${b.page ? (b.page.startsWith("/learn-sheet?") ? ` · <a href="${esc(b.page)}" target="_blank" rel="noopener">Open the question</a>` : ` · <code>${esc(b.page)}</code>`) : ""}</div>
           ${b.details ? `<div class="pre" style="margin-top:.4rem;white-space:pre-wrap">${esc(b.details)}</div>` : ""}</div>
         <div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center">
           <select data-bs="${b.id}" aria-label="Status">${opt(ST, b.status)}</select>
