@@ -126,6 +126,13 @@ Importing the same title, type and lesson again updates that sheet. **Completion
 
 The interactive prompt asks ChatGPT for two sheets (`=== Title Notes | notes | Course | Lesson ===` and `... Practice | practice ...`) using blanks that check reliably: `[[pick: ]]` for one right choice, `[[check: ]]` for intervals, zeros and "select all", `[[ans: ]]` only for numbers and algebra. **Check sheet** reports mistakes before saving (intervals in `[[ans: ]]`, a choice with no `*`, blanks inside table rows, graphs not boxed, class-board format pasted). **Save to lesson** saves every sheet through the bulk import (graphs become files), and **Download .md** gives the same text as a file for `/my-sheets`.
 
+### Live worksheets (teacher and student together)
+
+A student has one copy of a sheet. When the teacher opens the same sheet link, the page joins the first student who has it open (or choose a student under **Working with**, also when they are offline). Choices, ticks, typing, reveals, wrong tries, ✓ and the score then show on both screens at once, and an orange frame shows where the other person is.
+- A right answer given by the teacher is saved as solved but **not** as right first time; a wrong one is not counted against the student. **↺** (teacher only) clears one answer so the student can do it again.
+- Only the sheet's owner and the admin can join, and a teacher only for their own students. Students never receive the answers or other students' work.
+- How: one `ToolRoom` Durable Object per sheet, named `sheet:<id>` (`cloudflare/sheet-live.ts` for the rules, `rooms.ts` for the connection). Unsent answers are kept there, for a week after everyone leaves; checked answers are in `lesson_sheet_progress`. No migration.
+
 ### Testing mode (SHEETS_OPEN, test site only)
 
 `"SHEETS_OPEN": "on"` in the staging vars opens every sheet to every logged-in student: no live class, no homework assignment or due date, no lesson locking. The student dashboard then shows a "Worksheets · testing, all open" card with every sheet and a "Start again" button. To go back to the normal rules, remove `SHEETS_OPEN` from the staging vars and deploy. Never set it on the live site.
