@@ -198,7 +198,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
         for (const r of rows) { if (!r.solved) continue; const b = blanks.find((x) => x.id === r.blank_id); if (b) done[b.id] = displayAnswer(b); }
         const key: Record<string, string> = {}; if (owner) for (const b of blanks) key[b.id] = b.type === "pick" || b.type === "check" ? displayAnswer(b) : b.answers.join("  |  ");
         const lesson = await lessonOf(db, Number(sheet.lesson_id) || 0), st = lesson && user ? await lessonSheetStatus(db, user.id, Number(lesson.id)) : null;
-        return json({ title: sheet.title, kind: sheet.kind, lesson, lessonScore: st?.learn || null, md: owner ? md : studentMd(md), blanks: publicBlanks(blanks), done, tries: Object.fromEntries(rows.map((r) => [String(r.blank_id), r.tries])), score: scoreOf(rows), owner, desk, readOnly, me: owner ? 0 : user?.id || 0, ...(owner ? { key, id: sheet.id } : {}) });
+        return json({ title: sheet.title, kind: sheet.kind, lesson, lessonScore: st?.learn || null, md: owner ? md : studentMd(md), blanks: publicBlanks(blanks), done, tries: Object.fromEntries(rows.map((r) => [String(r.blank_id), r.tries])), score: scoreOf(rows), owner, desk, readOnly, version: env.VERSION?.id || "", me: owner ? 0 : user?.id || 0, ...(owner ? { key, id: sheet.id } : {}) });
       }
       if (method !== "POST") return fail("Method not allowed.", 405);
       const b = await readJson(request), blank = blanks.find((x) => x.id === text(b.blankId, 10));

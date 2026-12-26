@@ -84,3 +84,9 @@ test("rough work: saved per student, the teacher's strokes are safe from student
   assert.equal((await call("/api/teach/lsheets/" + id, T, null, "DELETE")).code, "has_ink"); assert.equal((await call(P + "/ink?s=2", T)).strokes.length, 2);
   assert.equal((await call("/api/teach/lsheets/" + id + "?force=1", T, null, "DELETE")).status, 200);
 });
+test("the sheet says which deployment is running, so open pages can refresh after an update", async () => {
+  const DB = makeD1(), T = "a".repeat(64); DB.raw.exec(`INSERT INTO users (id, username, display_name, role, password_hash, password_salt) VALUES (1, 'admin', 'Admin', 'admin', 'x', 'y'); INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('${createHash("sha256").update(T).digest("hex")}', 1, datetime('now', '+1 day'));`);
+  const call = async (path, env, body) => (await handleLearnSheets(new Request("https://x" + path, { method: body ? "POST" : "GET", headers: { Cookie: "sa_session=" + T, "Content-Type": "application/json" }, body: body && JSON.stringify(body) }), { DB, LEARN_SHEETS: "on", ...env })).json();
+  const { token } = await call("/api/teach/lsheets", {}, { title: "V", source: "[[ans: 7]]" });
+  assert.equal((await call("/api/lsheet/" + token, { VERSION: { id: "v2" } })).version, "v2"); assert.equal((await call("/api/lsheet/" + token, {})).version, "");
+});
