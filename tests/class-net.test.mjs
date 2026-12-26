@@ -45,3 +45,20 @@ test("net messages keep only known numbers", () => {
   assert.deepEqual(netMessage('{"t":"net","rtt":42.5,"jitter":"x","upLoss":-3,"name":"<b>"}'), { rtt: 42.5, upLoss: 0 });
   assert.equal(netMessage('{"t":"av"}'), null); assert.equal(netMessage("{"), null); assert.equal(netMessage('{"t":"net","x":"' + "a".repeat(600) + '"}'), null);
 });
+
+test("voice watchdog: no packets at all from a live mic is noticed, fetched again, then the call restarts", () => {
+  let n = 0; const acts = [];
+  for (let i = 1; i <= 24; i++) { const r = R.voice(n, { mic: true, got: 0, paused: false }); n = r.n; if (r.act) acts.push(i + ":" + r.act); }
+  assert.deepEqual(acts, ["3:fetch", "8:fetch", "14:restart", "20:fetch"]);
+  assert.deepEqual(R.voice(n, { mic: true, got: 90 }), { n: 0, act: "" }, "back: count starts again");
+  assert.deepEqual(R.voice(5, { mic: false, got: 0 }), { n: 0, act: "" }, "a muted person is not a fault");
+  assert.equal(R.voice(0, { mic: true, got: 90, paused: true }).act, "play");
+  assert.equal(R.grade({ ...ok, silent: "Asha" }).why, "voice");
+});
+
+test("screen share: sharp by default; weak internet lowers the picture count more than the detail of each picture", () => {
+  const [b0, f0] = R.screen(0), [b1, f1] = R.screen(1), [b2, f2] = R.screen(2);
+  assert.ok(b0 >= 3000000 && b0 > b1 && b1 > b2);
+  assert.ok(b1 / f1 >= 200000 && b2 / f2 >= 160000, "bits for each picture stay enough for text");
+  assert.ok(f0 > f1 && f1 > f2);
+});
