@@ -154,6 +154,8 @@ A student has one copy of a sheet. When the teacher opens the same sheet link, t
 
 `"SHEETS_OPEN": "on"` in the staging vars opens every sheet to every logged-in student: no live class, no homework assignment or due date, no lesson locking. The student dashboard then shows a "Worksheets · testing, all open" card with every sheet and a "Start again" button. To go back to the normal rules, remove `SHEETS_OPEN` from the staging vars and deploy. Never set it on the live site.
 
+Choose the type, course and lesson before copying the prompt: *Class notes and practice* gives two sheets, *Homework* one. **Check sheet** also warns about rounded decimals without `~`. The admin can download a whole course as one `.md` from the worksheet library.
+
 ### Paused on the live site (LEARN_SHEETS)
 
 Interactive lesson sheets are **off on the live site** and **on in staging**: `wrangler.jsonc` sets `LEARN_SHEETS = "on"` only in the staging env. When it is not "on": every sheet route answers "Interactive sheets are not switched on yet" (`sheets_off`), lessons are never locked, lesson pages show no sheet cards, and no sheet table is read, so migrations 0064 to 0066 are not needed on the live database until the feature is switched on.

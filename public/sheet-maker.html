@@ -79,13 +79,14 @@ const toastMsg = (m, bad) => { const t = Q("#msg"); if (t) { t.textContent = m; 
     <p class="note">Sheet 1: same skills and level as the lesson. Sheet 2: different numbers and contexts, a little harder, with one challenge question.</p></section>
   <section class="step" id="s7" hidden><h2><b>7</b>Interactive lesson sheet (answer boxes)</h2>
     <p class="note">For the student portal: graphs stay as pictures, and each question gets an answer box, dropdown or tick boxes that are checked automatically. Uses the graphs you boxed in step 2.</p>
-    <div class="row"><button class="btn small" type="button" id="icopy" style="width:auto">📋 Copy interactive prompt</button><span class="note">Paste it into ChatGPT with the PDF attached, then paste the answer below.</span></div>
-    <textarea id="imd" rows="14" placeholder="Paste ChatGPT's interactive sheet here" style="margin-top:.5rem"></textarea>
+    <p class="note"><b>First</b> choose the type, course and lesson just below, then copy the prompt. Class notes and practice come back together; for homework, choose Homework and open the homework PDF in step 1.</p>
     <div class="row"><label>Title <input id="ititle" style="width:16rem"></label>
-      <label>Type <select id="ikind"><option value="notes">Class notes</option><option value="practice">Practice</option><option value="homework">Homework</option></select></label>
+      <label>Type <select id="ikind"><option value="notes">Class notes and practice</option><option value="homework">Homework</option></select></label>
       <label>Course <select id="icourse"><option value="">Course</option></select></label>
-      <label>Lesson <select id="ilesson"><option value="">Lesson</option></select></label>
-      <button class="btn small" type="button" id="icheck" style="width:auto">✔ Check sheet</button>
+      <label>Lesson <select id="ilesson"><option value="">Lesson</option></select></label></div>
+    <div class="row"><button class="btn small" type="button" id="icopy" style="width:auto">📋 Copy interactive prompt</button><span class="note">Paste it into ChatGPT with the worksheet PDF and its solutions attached, then paste the answer below.</span></div>
+    <textarea id="imd" rows="14" placeholder="Paste ChatGPT's interactive sheet here" style="margin-top:.5rem"></textarea>
+    <div class="row"><button class="btn small" type="button" id="icheck" style="width:auto">✔ Check sheet</button>
       <button class="btn small" type="button" id="isave" style="width:auto">💾 Save to lesson</button>
       <button class="btn secondary small" type="button" id="idl" style="width:auto">⬇ Download .md</button></div>
     <p class="note" id="imsg" aria-live="polite"></p></section>`;
@@ -244,34 +245,41 @@ function sheetFile() {
 }
 // Interactive lesson sheet: the prompt, a checker that catches the mistakes the server would reject (or that would mark right answers wrong), and saving to a lesson.
 function interactivePrompt() {
-  const g = SM.graphs, opt = (id) => { const e = Q(id); return e && e.value ? e.options[e.selectedIndex].text : ""; };
-  const course = opt("#icourse") || Q("#course").value.trim() || "<course>", lesson = opt("#ilesson") || "<lesson, e.g. 1.1 Change in Tandem>", title = Q("#ititle").value.trim() || SM.pdfName || "<worksheet title>";
-  const graphLines = g.length ? `The worksheet has ${g.length} graph${g.length > 1 ? "s" : ""}, numbered in reading order: ${g.map((x, i) => `Graph ${i + 1} is on page ${x.page}`).join("; ")}. Do not describe the graphs. Write [graph N] on its own line directly BEFORE the question that uses Graph N (a graph used by several questions is written once, before the first).` : "There are no graphs to place.";
-  return `Convert the attached worksheet into an interactive Satya Academy sheet. Reply with ONLY the sheet text in one code block, as TWO sheets, each starting with its header line exactly like this:
+  const g = SM.graphs, opt = (id) => { const e = Q(id); return e && e.value ? e.options[e.selectedIndex].text : ""; }, hw = Q("#ikind").value === "homework";
+  const course = opt("#icourse") || Q("#course").value.trim() || "<course>", lesson = opt("#ilesson") || "<lesson, e.g. 1.1 Change in Tandem>", name = Q("#ititle").value.trim() || (opt("#ilesson") ? lesson : SM.pdfName || "<worksheet title>");
+  const graphLines = g.length ? `The worksheet has ${g.length} graph${g.length > 1 ? "s" : ""}, numbered in this order: ${g.map((x, i) => `Graph ${i + 1} is on page ${x.page}`).join("; ")}. Do not describe the graphs. Write [graph N] on its own line, inside the block of the question that uses Graph N, before the question text (a graph used by several questions is written once, before the first).` : "There are no graphs to place.";
+  const heads = hw ? `as ONE sheet, starting with its header line exactly like this:
 
-=== ${title} Notes | notes | ${course} | ${lesson} ===
-=== ${title} Practice | practice | ${course} | ${lesson} ===
+=== ${/homework/i.test(name) ? name : name + ": Homework 1"} | homework | ${course} | ${lesson} ===
 
-Notes = the guided notes and worked examples. Practice = the "your turn" / practice questions. (If the worksheet has only one part, write only that sheet.)
+Include every question of the worksheet.` : `as TWO sheets, each starting with its header line exactly like this:
 
-Rules for each sheet:
-- First line "# <title>", then an italic line "*<course> · <unit>*".
-- Notes sheet: start with an :::objectives block (2-3 "I can" bullets), then one :::wedo N block per worked example / notes section (N = 1, 2, 3...). Practice sheet: one :::yourturn N block per question, numbered as on the worksheet. Close every block with ::: on its own line. Put a graph and its lead-in sentence inside the block of the question that uses it.
-- Keep my question wording. Maths in LaTeX: $...$ inline, \\dfrac for fractions.
-- Every blank or answer becomes an answer box written inside the sentence, using the answer key:
-  [[ans: 3/4 | 0.75]] = a NUMBER or algebra expression only (extra accepted forms after |; plain text like x^2+2x+1, not LaTeX)
-  [[text: parabola | a parabola]] = a vocabulary word (list the likely spellings after |)
-  [[pick: increasing* | decreasing]] = dropdown when ONE choice is right (put * after the right choice). Use it for "what does the variable represent", "increasing or decreasing", true/false and multiple-choice questions.
-  [[check: (-inf, 2)* | (2, 5) | (5, inf)*]] = tick boxes when SEVERAL choices can be right (put * after every right choice). Use it for intervals, zeros and "select all that apply". Give 4 choices.
-  [[show: continuous]] = a word hidden until the student clicks it
-- NEVER put an interval, coordinate pair or list like (2, 5) in [[ans: ]]; use [[check: ]] or [[pick: ]] with it as a choice.
-- Inside [[ ]] use plain text only (no LaTeX, no $). A choice must not end with ] or contain |. Write 2 ≤ x ≤ 9 rather than [2, 9].
-- Do not put a blank inside a table row; put the blank in the sentence under the table.
-- Every question must end with its blank(s). No [space ...] lines and no :::answer blocks (the answers live inside the blanks).
-- Wrong choices must be plausible (other intervals or letters from the same graph).
+=== ${name}: Class Notes | notes | ${course} | ${lesson} ===
+=== ${name}: Practice | practice | ${course} | ${lesson} ===
+
+Class Notes = the guided notes and worked examples. Practice = the practice and test prep questions. (If the worksheet has only one part, write only that sheet.)`;
+  return `Convert the attached worksheet into an interactive Satya Academy sheet. If a solutions PDF is attached too, take the answers from it. Reply with ONLY the sheet text in one code block, ${heads}
+
+Rules:
+- First line "# <title>".${hw ? "" : " The Class Notes sheet then has an :::objectives block with 2-3 short bullets."}
+- Blocks: ${hw ? ":::yourturn N for each question" : "in Class Notes, :::wedo N for each worked example or notes section and :::yourturn N for each question the student tries; in Practice, :::yourturn N for each question and :::challenge N for test prep"}, numbered as on the worksheet. Close every block with ::: on its own line. Use ## headings between sections.
+- Keep my question wording. Maths in LaTeX: $...$ inline, \\dfrac for fractions. Tables as Markdown tables with |:---:| under the first row.
+- Every blank or answer becomes an answer box written inside the sentence:
+  [[ans: 3/4]] = an exact NUMBER or algebra expression (plain text like x^2+2x+1, not LaTeX; equal forms such as 0.75 and 6/8 are accepted by themselves)
+  [[ans: 1.159 ~ 0.002]] = a rounded decimal or an estimate: any number within 0.002 is right. Use it for EVERY answer that is not exact. Use a wider allowance for estimates, for example [[ans: 16 ~ 0.05]].
+  [[text: parabola | a parabola]] = one vocabulary word (likely spellings after |)
+  [[pick: increasing* | decreasing]] = dropdown when ONE choice is right (put * after it). Use it for units, "what does the variable represent", "increasing or decreasing", reasons and multiple choice.
+  [[check: x < 2* | 2 < x < 5 | x > 5*]] = tick boxes when SEVERAL choices can be right (put * after every right one). Use it for intervals, zeros and "select all that apply". Give at least 4 choices.
+  [[show: continuous]] = a word hidden until the student clicks it (not scored)
+- NEVER put an interval, a coordinate pair, units or a comma inside [[ans: ]]. Write 20000, not 20,000.
+- Inside [[ ]] use plain text only (no LaTeX, no $). A choice must not contain | or ]. Write 2 ≤ x ≤ 9 rather than [2, 9].
+- Vary the position of the right choice. Wrong choices must be plausible, and the question must not give the answer away.
+- Do not put a blank inside a table row; put it in the sentence under the table.
+- If the worksheet asks for a reason or a justification, turn it into a sentence with dropdowns.
+- After a hard question you may add a block :::answer ... ::: with a short solution; only the teacher sees it.
 - ${graphLines}
-- If you are unsure of an answer, use [[show: ...]] instead of guessing.
-- No extra commentary.
+- If the worksheet names its author or publisher, end the sheet with one italic line saying what it is adapted from.
+- Before you reply, work out every answer yourself and compare it with the answer key. After the code block, list any answer you are unsure of or that differs from the key.
 Worksheet: ${SM.pdfName}`;
 }
 function splitSheets(raw) {
@@ -304,9 +312,10 @@ function lintSheet(raw) {
       const line = sh.body.slice(sh.body.lastIndexOf("\n", m.index) + 1, sh.body.indexOf("\n", m.index) < 0 ? undefined : sh.body.indexOf("\n", m.index));
       if (/^\s*\|/.test(line)) errors.push(`${at}: a blank inside a table row will not work. Move it under the table.`);
     }
+    const loose = [...sh.body.matchAll(/\[\[ans\s*:\s*([^\]]*)\]\]/g)].filter((x) => /\d\.\d{2,}/.test(x[1]) && !x[1].includes("~")).length; if (loose) warnings.push(`${name}: ${loose} decimal answer${loose === 1 ? "" : "s"} must match exactly. For a rounded answer write, for example, [[ans: 1.159 ~ 0.002]].`);
     if (!scored) errors.push(`${name}: no answer boxes. Every sheet needs at least one.`);
     if (/\[space\s+\d+\]/.test(sh.body)) warnings.push(`${name}: still has [space …] writing lines (they are ignored).`);
-    const opens = (sh.body.match(/^:::(?:wedo|yourturn|objectives|key|example|tip|warning)\b/gm) || []).length, closes = (sh.body.match(/^:::\s*$/gm) || []).length;
+    const opens = (sh.body.match(/^:::[ \t]*\w+/gm) || []).length, closes = (sh.body.match(/^:::\s*$/gm) || []).length;
     if (opens !== closes) errors.push(`${name}: ${opens} blocks opened (:::wedo, :::yourturn…) but ${closes} closed with a lone :::.`);
     const open = (sh.body.match(/\[\[/g) || []).length; if (open !== n) errors.push(`${name}: a [[ ]] blank is not closed properly (${open} opened, ${n} read).`);
     stats.push(`${name}: ${n} blank${n === 1 ? "" : "s"}`);

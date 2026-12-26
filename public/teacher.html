@@ -48,7 +48,7 @@ function setTab(name) {
 }
 // Every admin page has its own address (#students, #courses/12, #courses/12/edit/5, #curriculum/12/quiz/5),
 // so Back, Forward, refresh and bookmarks work.
-const OWN_PAGE = { messages: "/teach?as=admin#/chat/all", sheetmaker: "/sheet-maker" };
+const OWN_PAGE = { messages: "/teach?as=admin#/chat/all", sheetmaker: "/sheet-maker", wslib: "/worksheet-library" };
 function viewHash() {
   if (tab === "home") return "";
   const course = tab === "courses" ? openCourse : tab === "curriculum" ? curriculumCourse : null;
@@ -83,6 +83,7 @@ const ADMIN_TABS = [
   { id: "availability", icon: "🗓️", label: "Availability", group: "Academics", note: "Teachers' free times, in any time zone" },
   { id: "marking", icon: "✍️", label: "Homework", group: "Academics", note: "Submissions waiting for marks" },
   { id: "bank", icon: "🗃️", label: "Question bank", group: "Academics", note: "Questions, tags, flags" },
+  { id: "wslib", icon: "📚", label: "Worksheet library", group: "Academics", note: "Every worksheet by curriculum, grade and course; approve, unlock, download" },
   { id: "sheetmaker", icon: "📝", label: "Sheet maker", group: "Academics", note: "Worksheet PDF → interactive class sheet with graphs" },
   { id: "revenue", icon: "💹", label: "Revenue", group: "Finance", note: "Money received by month, student and method; unpaid invoices" },
   { id: "packages", icon: "📦", label: "Packages", group: "Finance", note: "Price list by level — edit, add, share with parents" },
