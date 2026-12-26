@@ -52,6 +52,24 @@ function randomPassword() {
   return out;
 }
 function formatDate(value) { return value ? String(value).slice(0, 10) : ""; }
+// Soft click sound on buttons, tabs and links that look like buttons. Each person can turn it off (saved on the device).
+const CLICK = { on: true, ac: null };
+try { CLICK.on = localStorage.getItem("sa-click") !== "off"; } catch (e) { /* storage off: sounds stay on */ }
+function clickSound() {
+  if (!CLICK.on) return;
+  try {
+    const c = CLICK.ac || (CLICK.ac = new (window.AudioContext || window.webkitAudioContext)()), go = () => {
+      const o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+      o.type = "triangle"; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(700, t + 0.03);
+      g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.05); };
+    if (c.state === "suspended") c.resume().then(go).catch(() => {}); else go();
+  } catch (e) { /* no sound on this device */ }
+}
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("button,.btn,summary,[role=tab],.pillnav a,.popmenu a"); if (b && !b.disabled) clickSound(); }, true);
+function clickSoundButton(b) {
+  const draw = () => { b.textContent = `${CLICK.on ? "🔊" : "🔇"} Click sounds: ${CLICK.on ? "on" : "off"}`; b.setAttribute("aria-pressed", String(CLICK.on)); };
+  draw(); b.addEventListener("click", (e) => { e.stopPropagation(); CLICK.on = !CLICK.on; try { localStorage.setItem("sa-click", CLICK.on ? "on" : "off"); } catch (x) {} draw(); clickSound(); });
+}
 // "Report a problem": anyone logged in sends a bug to Admin -> Bug tracker (cloudflare/bugs.ts).
 function reportBug() {
   let d = document.getElementById("bugdlg");
@@ -246,7 +264,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.q
 // ---------- "New" dots ----------
 // A small dot beside a new feature. It goes away when the user opens the feature (markSeen), or 30 days after the
 // date below. To mark a new feature: add "<key>": "YYYY-MM-DD" here, then put newDot("<key>") next to its name.
-const NEW_FEATURES = { "site-teachers": "2026-12-25", tfeedback: "2026-12-25", payroll: "2026-12-25", "class-pay": "2026-12-25", revenue: "2026-12-24", sheetmaker: "2026-12-19", "package-offer": "2026-12-18", "packages-tab": "2026-12-18", "packages-page": "2026-12-18", people: "2026-12-18", "student-manage": "2026-12-18", sessions: "2026-12-16", bugs: "2026-12-16", payments: "2026-12-15", "parent-packages": "2026-12-15", "admin-availability": "2026-12-15", "tidy-db": "2026-12-15" };
+const NEW_FEATURES = { product: "2026-12-26", "site-teachers": "2026-12-25", tfeedback: "2026-12-25", payroll: "2026-12-25", "class-pay": "2026-12-25", revenue: "2026-12-24", sheetmaker: "2026-12-19", "package-offer": "2026-12-18", "packages-tab": "2026-12-18", "packages-page": "2026-12-18", people: "2026-12-18", "student-manage": "2026-12-18", sessions: "2026-12-16", bugs: "2026-12-16", payments: "2026-12-15", "parent-packages": "2026-12-15", "admin-availability": "2026-12-15", "tidy-db": "2026-12-15" };
 function seenNew(key) { try { return localStorage.getItem("seen_" + key) === "1"; } catch { return false; } }
 function markSeen(key) { try { localStorage.setItem("seen_" + key, "1"); } catch { /* storage off: dot stays until it expires */ } document.querySelectorAll(`.new-dot[data-new="${key}"]`).forEach((d) => d.remove()); }
 function newDot(key) {

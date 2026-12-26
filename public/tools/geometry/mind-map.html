@@ -26,7 +26,7 @@ h1{font-size:clamp(20px,3vw,28px);line-height:1.05;margin:0;font-weight:800}
 .sw{display:flex;gap:4px}.sw button{width:28px;min-height:28px;height:28px;padding:0;border-radius:50%;border:2px solid var(--bar);box-shadow:0 0 0 1px var(--line)}
 </style>
 <header>
- <div><p class="lede" style="margin-bottom:2px"><a href="/tools/" style="color:inherit">← All math tools</a></p><h1>Mind Map Maker</h1><p class="lede">Tab adds a sub-idea · Enter adds a sibling · double-click to edit · write maths between $ signs</p></div>
+ <div><p class="lede" style="margin-bottom:2px"><a href="/tools/" style="color:inherit">← All math tools</a></p><h1>Mind Map Maker</h1><p class="lede">Tab adds a sub-idea · Enter adds a sibling · double-click to edit · write maths between $ signs · drag a dot on a bubble to connect it</p></div>
  <div class="tb" role="toolbar" aria-label="Mind map tools">
   <button id="bChild">+ Sub-idea</button><button id="bSib">+ Sibling</button><button id="bEdit">Edit</button><button id="bDel">Delete</button>
   <span class="sw" id="sw" aria-label="Branch colour"></span>
@@ -42,6 +42,14 @@ h1{font-size:clamp(20px,3vw,28px);line-height:1.05;margin:0;font-weight:800}
 .nd.root{background:var(--c);color:#fff;font-size:20px;font-weight:800;padding:12px 20px;border-radius:18px}
 .nd.sel{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 35%,transparent)}
 .nd input{font:inherit;color:inherit;background:none;border:0;outline:0;width:max(8ch,calc(var(--w,8) * 1ch))}
+.pv{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;opacity:0;cursor:crosshair;touch-action:none;transition:opacity .12s}
+.pv::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--bar);border:2.5px solid var(--c);transition:transform .12s}
+.pv:hover::after,.nd.aim .pv.on::after{transform:scale(1.35);background:var(--c)}
+.pv[data-s=t]{left:50%;top:0}.pv[data-s=r]{left:100%;top:50%}.pv[data-s=b]{left:50%;top:100%}.pv[data-s=l]{left:0;top:50%}
+.nd:hover .pv,.nd.sel .pv,#world.linking .pv{opacity:1}.nd.root .pv::after{border-color:#8bb8ff}
+.nd.aim{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 55%,transparent)}
+#edges .hit{stroke:transparent;stroke-width:18;fill:none;pointer-events:stroke;cursor:pointer}
+#edges .lsel{filter:drop-shadow(0 0 4px var(--acc))}
 #ed{position:absolute;z-index:3}
 .note{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut);background:var(--bar);padding:4px 10px;border-radius:8px;border:1px solid var(--line)}
 #zoom{position:absolute;right:12px;bottom:10px;display:flex;gap:4px}
@@ -62,7 +70,7 @@ const SAMPLE={n:[{id:1,p:0,t:"Quadratic functions",x:0,y:0},
 {id:5,p:1,t:"Vertex form",c:COL[1]},{id:6,p:5,t:"$y=a(x-h)^2+k$"},{id:7,p:5,t:"Vertex $(h,k)$"},
 {id:8,p:1,t:"Roots",c:COL[2]},{id:9,p:8,t:"$x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$"},{id:10,p:8,t:"Discriminant $b^2-4ac$"},
 {id:11,p:1,t:"Graph",c:COL[3]},{id:12,p:11,t:"Axis of symmetry $x=-\\frac{b}{2a}$"},{id:13,p:11,t:"y-intercept $(0,c)$"}]};
-let M,sel=1,view={x:0,y:0,k:1},hist=[],nid=100;
+let M,sel=1,lsel=-1,view={x:0,y:0,k:1},hist=[],nid=100;
 const KEY="sa-mindmap-v1";
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}};
 const snap=()=>{hist.push(JSON.stringify(M));if(hist.length>60)hist.shift();$("bUndo").disabled=false;};
@@ -71,7 +79,13 @@ const colorOf=n=>{while(n&&!n.c&&n.p)n=node(n.p);return n&&n.c||"#0c1d3a";};
 const rootColor="#0d2748";
 const esc=s=>s.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 function rich(t){return t.split(/(\$[^$]+\$)/).map(s=>{if(/^\$[^$]+\$$/.test(s)&&window.katex){try{return katex.renderToString(s.slice(1,-1),{throwOnError:false})}catch(e){}}return esc(s)}).join("");}
-function layout(){ // left/right balanced tree around the root
+// Pivot points: t(op), r(ight), b(ottom), l(eft) of a bubble. n.ps / n.cs = the side a branch leaves its parent / enters the child
+// (chosen by itself when not set). M.l = extra connections between any two bubbles: {a, as, b, bs}.
+const DIR={t:[0,-1],r:[1,0],b:[0,1],l:[-1,0]},OPP={t:"b",b:"t",l:"r",r:"l"},SIZE={};
+const pt=(n,s)=>{const z=SIZE[n.id]||[80,40];return[n.x+DIR[s][0]*z[0]/2,n.y+DIR[s][1]*z[1]/2]};
+const sideTo=(n,x,y)=>{const z=SIZE[n.id]||[80,40],dx=(x-n.x)/z[0],dy=(y-n.y)/z[1];return Math.abs(dx)>=Math.abs(dy)?(dx<0?"l":"r"):(dy<0?"t":"b")};
+const curve=(p,s,q,e)=>{const h=Math.max(28,Math.hypot(q[0]-p[0],q[1]-p[1])*.42);return`M${p[0]} ${p[1]} C${p[0]+DIR[s][0]*h} ${p[1]+DIR[s][1]*h} ${q[0]+DIR[e][0]*h} ${q[1]+DIR[e][1]*h} ${q[0]} ${q[1]}`};
+function layout(){M.n.forEach(n=>{delete n.ps;delete n.cs}); // left/right balanced tree around the root
   const r=M.n.find(n=>!n.p);r.x=0;r.y=0;const top=kids(r.id),H=46;
   const size=n=>Math.max(1,kids(n.id).reduce((a,k)=>a+size(k),0));
   const place=(n,x,y,dir,depth)=>{n.x=x;n.y=y;let tot=kids(n.id).reduce((a,k)=>a+size(k),0),cy=y-tot*H/2;kids(n.id).forEach(k=>{const s=size(k);place(k,x+dir*(depth?210:260),cy+s*H/2,dir,depth+1);cy+=s*H;});};
@@ -82,14 +96,18 @@ function render(){
   world.querySelectorAll(".nd").forEach(e=>e.remove());
   let d="";
   M.n.forEach(n=>{const c=n.p?colorOf(n):rootColor;
-    const e=document.createElement("div");e.className="nd"+(n.p?"":" root")+(n.id===sel?" sel":"");e.style.setProperty("--c",c);e.style.left=n.x+"px";e.style.top=n.y+"px";e.dataset.id=n.id;e.tabIndex=0;e.innerHTML=rich(n.t||" ");world.appendChild(e);
-    if(n.p){const p=node(n.p),mx=(p.x+n.x)/2;d+=`<path d="M${p.x} ${p.y} C${mx} ${p.y} ${mx} ${n.y} ${n.x} ${n.y}" stroke="${c}" stroke-width="${p.p?2.5:4}" fill="none" stroke-linecap="round"/>`;}});
+    const e=document.createElement("div");e.className="nd"+(n.p?"":" root")+(n.id===sel?" sel":"");e.style.setProperty("--c",c);e.style.left=n.x+"px";e.style.top=n.y+"px";e.dataset.id=n.id;e.tabIndex=0;e.innerHTML=rich(n.t||" ");
+    for(const s of"trbl"){const v=document.createElement("span");v.className="pv";v.dataset.s=s;v.title="Drag to connect";e.appendChild(v);}
+    world.appendChild(e);SIZE[n.id]=[e.offsetWidth,e.offsetHeight];});
+  M.n.forEach(n=>{const c=n.p?colorOf(n):rootColor;
+    if(n.p){const p=node(n.p),a=n.ps||sideTo(p,n.x,n.y),b=n.cs||sideTo(n,p.x,p.y);d+=`<path d="${curve(pt(p,a),a,pt(n,b),b)}" stroke="${c}" stroke-width="${p.p?2.5:4}" fill="none" stroke-linecap="round"/>`;}});
+  M.l.forEach((l,i)=>{const a=node(l.a),b=node(l.b);if(!a||!b)return;const w=curve(pt(a,l.as),l.as,pt(b,l.bs),l.bs);d+=`<path class="${i===lsel?"lsel":""}" d="${w}" stroke="${a.p?colorOf(a):"#8bb8ff"}" stroke-width="${i===lsel?4.5:3}" stroke-dasharray="9 6" fill="none" stroke-linecap="round"/><path class="hit" data-l="${i}" d="${w}"/>`;});
   edges.innerHTML=d;save();
 }
 const applyView=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;stage.style.backgroundPosition=`${view.x}px ${view.y}px`;stage.style.backgroundSize=`${22*view.k}px ${22*view.k}px`;};
 function fit(){const xs=M.n.map(n=>n.x),ys=M.n.map(n=>n.y),w=Math.max(...xs)-Math.min(...xs)+360,h=Math.max(...ys)-Math.min(...ys)+120;view.k=Math.max(.3,Math.min(1.2,stage.clientWidth/w,stage.clientHeight/h));view.x=stage.clientWidth/2-(Math.max(...xs)+Math.min(...xs))/2*view.k;view.y=stage.clientHeight/2-(Math.max(...ys)+Math.min(...ys))/2*view.k;applyView();}
 function add(asChild){const s=node(sel);if(!s)return;const par=asChild||!s.p?s:node(s.p);snap();const n={id:++nid,p:par.id,t:""};if(!par.p)n.c=COL[kids(par.id).length%COL.length];M.n.push(n);layout();sel=n.id;render();edit(n.id);}
-function del(){const s=node(sel);if(!s||!s.p)return toast("The centre idea can't be deleted");snap();const gone=new Set([s.id]);let ch=true;while(ch){ch=false;M.n.forEach(n=>{if(!gone.has(n.id)&&gone.has(n.p)){gone.add(n.id);ch=true}})}M.n=M.n.filter(n=>!gone.has(n.id));sel=s.p;layout();render();}
+function del(){if(M.l[lsel]){snap();M.l.splice(lsel,1);lsel=-1;render();return toast("Connection removed");}const s=node(sel);if(!s||!s.p)return toast("The centre idea can't be deleted");snap();const gone=new Set([s.id]);let ch=true;while(ch){ch=false;M.n.forEach(n=>{if(!gone.has(n.id)&&gone.has(n.p)){gone.add(n.id);ch=true}})}M.n=M.n.filter(n=>!gone.has(n.id));M.l=M.l.filter(l=>!gone.has(l.a)&&!gone.has(l.b));sel=s.p;layout();render();}
 function edit(id){const n=node(id),e=world.querySelector(`.nd[data-id="${id}"]`);if(!e)return;const before=n.t;e.innerHTML="";const i=document.createElement("input");i.value=n.t;i.style.setProperty("--w",Math.max(8,n.t.length+2));i.setAttribute("aria-label","Idea text");e.appendChild(i);i.focus();i.select();
   i.oninput=()=>i.style.setProperty("--w",Math.max(8,i.value.length+2));
   let done=false;const fin=keep=>{if(done)return;done=true;const v=i.value.trim();if(!keep||(!v&&before)){n.t=before||"New idea";}else{if(v!==before&&before!=="")snap();n.t=v||"New idea";}render();};
@@ -97,15 +115,34 @@ function edit(id){const n=node(id),e=world.querySelector(`.nd[data-id="${id}"]`)
 function toast(t){const x=$("toast");x.textContent=t;x.style.opacity=1;clearTimeout(x.h);x.h=setTimeout(()=>x.style.opacity=0,1600);}
 // pointer: select / drag node / pan
 let P=null;
-stage.addEventListener("pointerdown",e=>{if(e.target.closest("#zoom")||e.target.tagName==="INPUT")return;const nd=e.target.closest(".nd");stage.setPointerCapture(e.pointerId);
+stage.addEventListener("pointerdown",e=>{if(e.target.closest("#zoom")||e.target.tagName==="INPUT")return;const nd=e.target.closest(".nd"),pv=e.target.closest(".pv"),lk=e.target.closest("[data-l]");stage.setPointerCapture(e.pointerId);
+  if(lk){lsel=+lk.dataset.l;sel=0;render();return;}
+  if(lsel>=0){lsel=-1;if(!nd)render();}
+  if(pv){const id=+nd.dataset.id;sel=id;render();world.classList.add("linking");P={link:node(id),s:pv.dataset.s,sx:e.clientX,sy:e.clientY,m:0};return;}
   if(nd){const id=+nd.dataset.id;if(sel!==id){sel=id;render();}const n=node(id);P={nd:n,sx:e.clientX,sy:e.clientY,ox:n.x,oy:n.y,m:0,sub:M.n.filter(x=>isDesc(x,id)).map(x=>[x,x.x,x.y])};}
   else{P={pan:1,sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y};stage.classList.add("pan");}});
+const toWorld=e=>{const r=stage.getBoundingClientRect();return[(e.clientX-r.left-view.x)/view.k,(e.clientY-r.top-view.y)/view.k]};
+// What a connection would land on: a bubble and its nearest dot.
+function aimAt(e){const el=document.elementFromPoint(e.clientX,e.clientY),nd=el&&el.closest(".nd");if(!nd||+nd.dataset.id===P.link.id)return null;const n=node(+nd.dataset.id),v=el.closest(".pv"),w=toWorld(e);return{n,nd,s:v?v.dataset.s:sideTo(n,w[0],w[1])};}
+function connect(a,as,b,bs){ // a branch keeps being a branch: only its dots change; anything else is an extra connection
+  const kid=b.p===a.id?b:a.p===b.id?a:null;
+  if(kid){snap();const mine=kid===b;kid.ps=mine?as:bs;kid.cs=mine?bs:as;return toast("Branch moved to these dots");}
+  if(M.l.some(l=>(l.a===a.id&&l.b===b.id&&l.as===as&&l.bs===bs)||(l.a===b.id&&l.b===a.id&&l.as===bs&&l.bs===as)))return toast("Already connected there");
+  snap();M.l.push({a:a.id,as,b:b.id,bs});toast("Connected · click the line to select it, Delete removes it");}
+function grow(from,s,x,y){snap();const n={id:++nid,p:from.id,t:"",x,y,ps:s,cs:OPP[s]};if(!from.p)n.c=COL[kids(from.id).length%COL.length];M.n.push(n);sel=n.id;render();edit(n.id);}
 const isDesc=(n,id)=>{while(n.p){if(n.p===id)return true;n=node(n.p)}return false};
 stage.addEventListener("pointermove",e=>{if(!P)return;const dx=e.clientX-P.sx,dy=e.clientY-P.sy;
+  if(P.link){P.m=Math.max(P.m,Math.abs(dx)+Math.abs(dy));if(P.m<6)return;const g=aimAt(e),q=g?pt(g.n,g.s):toWorld(e);
+    world.querySelectorAll(".aim").forEach(x=>x.classList.remove("aim"));world.querySelectorAll(".pv.on").forEach(x=>x.classList.remove("on"));if(g){g.nd.classList.add("aim");g.nd.querySelector(`.pv[data-s=${g.s}]`).classList.add("on");}
+    let w=edges.querySelector("#wire");if(!w){w=document.createElementNS("http://www.w3.org/2000/svg","path");w.id="wire";w.setAttribute("fill","none");w.setAttribute("stroke","#1f4fd1");w.setAttribute("stroke-width","3");w.setAttribute("stroke-linecap","round");edges.appendChild(w);}
+    w.setAttribute("d",curve(pt(P.link,P.s),P.s,q,g?g.s:OPP[P.s]));return;}
   if(P.pan){view.x=P.vx+dx;view.y=P.vy+dy;applyView();return;}
   P.m=Math.abs(dx)+Math.abs(dy);if(P.m<4)return;if(!P.moved){P.moved=1;snap();}const kx=dx/view.k,ky=dy/view.k;P.nd.x=P.ox+kx;P.nd.y=P.oy+ky;P.sub.forEach(([n,x,y])=>{n.x=x+kx;n.y=y+ky});render();});
-stage.addEventListener("pointerup",()=>{P=null;stage.classList.remove("pan");});
-stage.addEventListener("dblclick",e=>{const nd=e.target.closest(".nd");if(nd)edit(+nd.dataset.id);});
+stage.addEventListener("pointerup",e=>{const L=P&&P.link?P:null,g=L&&L.m>=6?aimAt(e):null;P=null;stage.classList.remove("pan");world.classList.remove("linking");if(!L)return;
+  if(g){connect(L.link,L.s,g.n,g.s);render();return;}
+  const d=DIR[L.s],z=SIZE[L.link.id],w=L.m<6?[L.link.x+d[0]*(z[0]/2+150),L.link.y+d[1]*(z[1]/2+80)]:toWorld(e);grow(L.link,L.s,w[0],w[1]);}); // a tap on a dot, or a drop on empty space: a new idea there
+stage.addEventListener("pointercancel",()=>{P=null;stage.classList.remove("pan");world.classList.remove("linking");render();});
+stage.addEventListener("dblclick",e=>{const nd=e.target.closest(".nd");if(nd&&!e.target.closest(".pv"))edit(+nd.dataset.id);});
 const zoomAt=(f,cx=stage.clientWidth/2,cy=stage.clientHeight/2)=>{const k=Math.max(.25,Math.min(2.5,view.k*f));view.x=cx-(cx-view.x)*k/view.k;view.y=cy-(cy-view.y)*k/view.k;view.k=k;applyView();};
 stage.addEventListener("wheel",e=>{e.preventDefault();const r=stage.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top);},{passive:false});
 $("zIn").onclick=()=>zoomAt(1.2);$("zOut").onclick=()=>zoomAt(1/1.2);
@@ -114,15 +151,15 @@ document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;
   else if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();del()}else if(e.key==="F2"){edit(sel)}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();undo()}
   else if(e.key.startsWith("Arrow")){const s=node(sel);if(!s)return;e.preventDefault();let best=null,bd=1e9;const [ux,uy]={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];M.n.forEach(n=>{const dx=n.x-s.x,dy=n.y-s.y,along=dx*ux+dy*uy;if(n===s||along<=0)return;const dd=along+Math.abs(dx*uy-dy*ux)*2;if(dd<bd){bd=dd;best=n}});if(best){sel=best.id;render();}}});
-function undo(){const h=hist.pop();if(!h)return;M=JSON.parse(h);if(!node(sel))sel=M.n[0].id;render();$("bUndo").disabled=!hist.length;}
+function undo(){const h=hist.pop();if(!h)return;M=JSON.parse(h);M.l=M.l||[];lsel=-1;if(!node(sel))sel=M.n[0].id;render();$("bUndo").disabled=!hist.length;}
 $("bChild").onclick=()=>add(true);$("bSib").onclick=()=>add(false);$("bEdit").onclick=()=>edit(sel);$("bDel").onclick=del;$("bUndo").onclick=undo;
 $("bLay").onclick=()=>{snap();layout();render();fit();};$("bFit").onclick=fit;
-$("bNew").onclick=()=>{snap();M={n:[{id:1,p:0,t:"Main idea",x:0,y:0}]};sel=1;render();fit();edit(1);toast("New map · Undo brings the old one back");};
-$("bCopy").onclick=async()=>{const out=[],walk=(n,d)=>{out.push("  ".repeat(d)+(d?"- ":"")+n.t);kids(n.id).forEach(k=>walk(k,d+1))};walk(M.n.find(n=>!n.p),0);try{await navigator.clipboard.writeText(out.join("\n"));toast("Outline copied")}catch(e){toast("Copy was blocked here")}};
+$("bNew").onclick=()=>{snap();M={n:[{id:1,p:0,t:"Main idea",x:0,y:0}],l:[]};lsel=-1;sel=1;render();fit();edit(1);toast("New map · Undo brings the old one back");};
+$("bCopy").onclick=async()=>{const out=[],walk=(n,d)=>{out.push("  ".repeat(d)+(d?"- ":"")+n.t);kids(n.id).forEach(k=>walk(k,d+1))};walk(M.n.find(n=>!n.p),0);if(M.l.length){out.push("","Connections:");M.l.forEach(l=>out.push("- "+node(l.a).t+" ↔ "+node(l.b).t));}try{await navigator.clipboard.writeText(out.join("\n"));toast("Outline copied")}catch(e){toast("Copy was blocked here")}};
 $("sw").innerHTML=COL.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join("");
 $("sw").onclick=e=>{const c=e.target.dataset.c;if(!c)return;let s=node(sel);if(!s||!s.p)return toast("Pick a branch first");snap();s.c=c;render();};
 $("bUndo").disabled=true;
-const start=d=>{try{M=d&&d.n?d:JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}if(!M||!M.n||!M.n.length){M=JSON.parse(JSON.stringify(SAMPLE));layout();}nid=Math.max(100,...M.n.map(n=>n.id));render();requestAnimationFrame(fit);};
+const start=d=>{try{M=d&&d.n?d:JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}if(!M||!M.n||!M.n.length){M=JSON.parse(JSON.stringify(SAMPLE));layout();}M.l=M.l||[];nid=Math.max(100,...M.n.map(n=>n.id));render();requestAnimationFrame(fit);};
 window.claude?.hot?.snapshot(()=>M);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 addEventListener("resize",applyView);

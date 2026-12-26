@@ -15,6 +15,7 @@ import { classReminders, adminDailySummary, handlePush } from "./reminders";
 import { handleClassPrep } from "./class-prep";
 import { handleChat } from "./chat";
 import { handleBugs } from "./bugs";
+import { handleProduct } from "./product";
 import { handleWorksheets } from "./worksheets";
 import { handleLearnSheets, sheetsOn } from "./learn-sheets";
 import { handleSessionLinks } from "./session-links";
@@ -38,6 +39,7 @@ import { handleTeachers } from "./teachers";
 import { handleTeacherProfile } from "./teacher-profile";
 import { handleAvailability } from "./availability";
 import { handleClassLog } from "./classlog";
+import { handleTopicHomework } from "./topic-homework";
 import { handleNotifications } from "./notifications";
 import { handleBookings } from "./bookings";
 import { handleBilling } from "./billing";
@@ -156,6 +158,8 @@ export default {
     if(lib)return lib;
     const bugs=await handleBugs(request,env);
     if(bugs)return bugs;
+    const product=await handleProduct(request,env);
+    if(product)return product;
     const sl=await handleSessionLinks(request,env);
     if(sl)return sl;
     const ws=await handleWorksheets(request,env);
@@ -164,6 +168,8 @@ export default {
     if(lsh)return lsh;
     const chat=await handleChat(request,env);
     if(chat)return chat;
+    const thw=await handleTopicHomework(request,env); // homework from a course topic (before the teacher and student routes)
+    if(thw)return thw;
     const classlog=await handleClassLog(request,env);
     if(classlog)return classlog;
     // Teacher availability (weekly hours, time off, extra hours). Before handleTeachers (both use /api/teach/).

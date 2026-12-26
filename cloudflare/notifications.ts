@@ -106,4 +106,8 @@ export async function homeworkReminders(db: D1Database) {
     JOIN users u ON u.id = e.user_id AND u.active = 1
     WHERE a.due_date = ? AND NOT EXISTS (SELECT 1 FROM submissions s WHERE s.assignment_id = a.id AND s.user_id = e.user_id)`).bind(tomorrow).all<{ userId: number; title: string }>()).results;
   for (const r of rows) await notifyStudents(db, [r.userId], "homework", "Homework due tomorrow: " + r.title, "Hand it in before the due date.", "/portal#/homework");
+  // Topic quizzes given as homework: one message for each student, however many are due.
+  const tq = (await db.prepare(`SELECT h.user_id AS userId, COUNT(*) AS n, MAX(l.title) AS title FROM topic_homework h JOIN users u ON u.id = h.user_id AND u.active = 1 JOIN lessons l ON l.id = h.lesson_id
+    WHERE h.due_date = ? AND h.done_at IS NULL GROUP BY h.user_id`).bind(tomorrow).all<{ userId: number; n: number; title: string }>().catch(() => ({ results: [] }))).results;
+  for (const r of tq) await notifyStudents(db, [r.userId], "homework", "Homework due tomorrow: " + (r.n === 1 ? r.title : r.n + " topic quizzes"), "Finish it before the due date.", "/portal#/homework");
 }

@@ -1,5 +1,6 @@
 // Khan Academy-style learning: lesson pages (explanation + worked examples) with a mastery quiz for every topic.
 // Builds on the existing courses, lessons, enrolments and lesson_progress records.
+import { finishTopicHomework, hasTopicHomework } from "./topic-homework";
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
 import { aiGrade, canMark } from "./practice";
@@ -23,8 +24,11 @@ async function lessonFor(db: D1Database, user: User, lessonId: number): Promise<
     l.unit_title AS unitTitle,l.objectives,l.estimated_minutes AS estimatedMinutes,l.published,c.title AS courseTitle`;
   if (user.role === "admin")
     return await db.prepare(`SELECT ${cols} FROM lessons l JOIN courses c ON c.id=l.course_id WHERE l.id=?`).bind(lessonId).first<Row>();
-  return await db.prepare(`SELECT ${cols} FROM lessons l JOIN courses c ON c.id=l.course_id AND c.published=1
+  const open = await db.prepare(`SELECT ${cols} FROM lessons l JOIN courses c ON c.id=l.course_id AND c.published=1
     WHERE l.id=?2 AND l.published=1 AND (c.visibility='public' OR EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id=c.id AND e.user_id=?1))`).bind(user.id, lessonId).first<Row>();
+  if (open || !user.id || !(await hasTopicHomework(db, user.id, lessonId))) return open;
+  // Given as homework: this one topic opens, even if the student is not in the course.
+  return await db.prepare(`SELECT ${cols} FROM lessons l JOIN courses c ON c.id=l.course_id AND c.published=1 WHERE l.id=? AND l.published=1`).bind(lessonId).first<Row>();
 }
 async function courseFor(db: D1Database, user: User, courseId: number): Promise<Row | null> {
   if (user.role === "admin")
@@ -71,6 +75,21 @@ function parseChoices(raw: unknown): string[] {
   try { const v = JSON.parse(String(raw || "[]")); return Array.isArray(v) ? v.map(String) : []; } catch { return []; }
 }
 
+// One finished try at a topic's quiz: score, best score and mastery; 80% finishes the topic. Also used by the live class board.
+export async function scoreLessonQuiz(db: D1Database, userId: number, lessonId: number, right: number, total: number, save: boolean) {
+  const score = Math.round((100 * right) / total);
+  const before = await db.prepare("SELECT best_score AS best,perfect_count AS perfect,mastery,attempts FROM lesson_quiz_results WHERE user_id=? AND lesson_id=?")
+    .bind(userId, lessonId).first<{ best: number; perfect: number; mastery: string; attempts: number }>();
+  const best = Math.max(before?.best ?? 0, score), perfect = (before?.perfect ?? 0) + (score === 100 ? 1 : 0), mastery = masteryFor(best, perfect);
+  if (save) {
+    await finishTopicHomework(db, userId, lessonId, score);
+    await db.prepare(`INSERT INTO lesson_quiz_results (user_id,lesson_id,attempts,best_score,last_score,perfect_count,mastery) VALUES (?1,?2,1,?3,?4,?5,?6)
+      ON CONFLICT(user_id,lesson_id) DO UPDATE SET attempts=attempts+1,best_score=?3,last_score=?4,perfect_count=?5,mastery=?6,updated_at=datetime('now')`)
+      .bind(userId, lessonId, best, score, perfect, mastery).run();
+    if (100 * right >= DONE * total) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id,lesson_id) VALUES (?,?)").bind(userId, lessonId).run();
+  }
+  return { score, bestScore: best, mastery, previousMastery: before?.mastery || "", attempts: (before?.attempts ?? 0) + 1 };
+}
 export async function handleLearn(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
   if (!p.startsWith("/api/learn/")) return null;
@@ -180,18 +199,7 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
     const { results } = await db.prepare("SELECT id,correct_index AS correctIndex FROM lesson_questions WHERE lesson_id=?").bind(lesson.id).all<{ id: number; correctIndex: number }>();
     if (!results.length) return fail("This topic has no quiz yet.");
     const right = results.filter((q) => int(answers[String(q.id)]) === q.correctIndex).length;
-    const score = Math.round((100 * right) / results.length);
-    const before = await db.prepare("SELECT best_score AS best,perfect_count AS perfect,mastery,attempts FROM lesson_quiz_results WHERE user_id=? AND lesson_id=?")
-      .bind(user.id, lesson.id).first<{ best: number; perfect: number; mastery: string; attempts: number }>();
-    const best = Math.max(before?.best ?? 0, score), perfect = (before?.perfect ?? 0) + (score === 100 ? 1 : 0);
-    const mastery = masteryFor(best, perfect);
-    if (!admin) {
-      await db.prepare(`INSERT INTO lesson_quiz_results (user_id,lesson_id,attempts,best_score,last_score,perfect_count,mastery) VALUES (?1,?2,1,?3,?4,?5,?6)
-        ON CONFLICT(user_id,lesson_id) DO UPDATE SET attempts=attempts+1,best_score=?3,last_score=?4,perfect_count=?5,mastery=?6,updated_at=datetime('now')`)
-        .bind(user.id, lesson.id, best, score, perfect, mastery).run();
-      if (100 * right >= DONE * results.length) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id,lesson_id) VALUES (?,?)").bind(user.id, lesson.id).run();
-    }
-    return json({ right, total: results.length, score, bestScore: best, mastery, previousMastery: before?.mastery || "", attempts: (before?.attempts ?? 0) + 1, saved: !admin });
+    return json({ right, total: results.length, ...(await scoreLessonQuiz(db, user.id, Number(lesson.id), right, results.length, !admin)), saved: !admin });
   }
 
   if (!admin) return fail("Not found.", 404);

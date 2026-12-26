@@ -67,6 +67,8 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .qset{position:absolute;z-index:34;inset:2.6rem 0 0 0;overflow:auto;background:var(--bg,#f6f7fb);padding:1rem}.qset[hidden]{display:none}
 .qset .qs-in{max-width:860px;margin:0 auto}.qs-top{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:.8rem;background:var(--surface)}
 .qs-top button{flex:1;border:0;background:none;color:inherit;font:inherit;font-weight:600;padding:.55rem;cursor:pointer}.qs-top button.on{background:var(--surface2)}
+.qdlg .btn.secondary,.qset .btn.secondary{color:#a9c9ff;border-color:#3b5b8c;background:transparent}
+.qs-ex{margin:.7rem 0 .3rem;padding:.6rem .8rem;border-radius:10px;background:var(--surface2)}.qset .stem img,.qs-ex img{max-width:100%;max-height:46vh}
 .qs-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem}
 .qs-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}
 .ty-praise{display:flex;flex-wrap:wrap;gap:.4rem}.ty-praise button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:.35rem .8rem;cursor:pointer}.ty-praise button[aria-pressed=true]{background:var(--chip);color:var(--chip-ink);border-color:currentColor;font-weight:600}
@@ -227,6 +229,7 @@ body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius
 .cb-menu button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:7px 9px;font:inherit;cursor:pointer;color:inherit}.cb-menu button:hover{background:#eef3fb}
 body.v2 .cb-pnav .btn{background:none!important;border:0!important;color:#fff!important;width:26px;height:26px;min-width:0;padding:0;border-radius:50%!important}
 body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
+.cb-menu.stu [data-add]:not([data-add="board"]):not([data-add="graph"]):not([data-add="web"]){display:none}
 </style><script src="/features.js"></script></head>
 <body>
 <header class="cb-head">
@@ -283,8 +286,11 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <p style="margin:.6rem 0"><button class="btn secondary small" type="button" id="qsopen">📚 Run a saved quiz (several questions)…</button></p>
     <div class="actions"><button class="btn" type="submit" value="go">Start</button><button class="btn secondary" type="button" id="qcancel">Cancel</button></div></form></dialog>
   <div class="qset" id="qset" hidden></div>
-  <dialog class="qdlg" id="qsdlg"><h3 style="margin-top:0">Run a saved quiz</h3>
-    <label>Quiz<select id="qslist"><option>Loading…</option></select></label>
+  <dialog class="qdlg" id="qsdlg"><h3 style="margin-top:0">Run a quiz</h3>
+    <label>Take it from<select id="qsfrom"><option value="course">A course topic</option><option value="saved">My saved quizzes</option></select></label>
+    <div id="qscourse"><label>Course<select id="qsc"></select></label><label>Topic<select id="qst"></select></label>
+      <label>Questions<select id="qsn"></select></label><p class="muted" id="qsnote" style="font-size:.85rem;margin:.3rem 0 0"></p></div>
+    <label id="qssaved" hidden>Quiz<select id="qslist"><option>Loading…</option></select></label>
     <div class="qs-modes" style="margin-top:.8rem">
       <div class="qs-card"><h4 style="margin:.1rem 0">Instructor-paced</h4><p class="muted" style="font-size:.85rem">You move everyone to the next question.</p>
         <label style="display:flex;gap:.4rem"><input type="checkbox" id="qslb"> Show leaderboard after each question</label>
@@ -293,6 +299,9 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
       <div class="qs-card"><h4 style="margin:.1rem 0">Learner-paced</h4><p class="muted" style="font-size:.85rem">Students go at their own pace; you can end it any time.</p>
         <label style="display:flex;gap:.4rem"><input type="checkbox" id="qsfb2" checked> Instant feedback</label>
         <button class="btn small" type="button" data-qsmode="self">Start</button></div></div>
+    <div class="qs-card" id="qshw" hidden style="margin-top:.8rem"><h4 style="margin:.1rem 0">Give as homework</h4><p class="muted" style="font-size:.85rem">The whole topic quiz goes to the student's Homework and is marked by itself.</p>
+      <div id="qshws" style="display:flex;gap:.3rem 1rem;flex-wrap:wrap"></div>
+      <div style="display:flex;gap:.6rem;align-items:end;flex-wrap:wrap"><label>Due date<input type="date" id="qsdue"></label><button class="btn small" type="button" id="qshwgo">Assign homework</button></div></div>
     <div class="actions"><button class="btn secondary" type="button" id="qsx">Cancel</button></div></dialog>
   <div class="cb-pnav" id="pnav" hidden><button class="btn secondary small" type="button" id="pprev" aria-label="Previous">←</button><span id="plabel"></span><button class="btn secondary small" type="button" id="pnext" aria-label="Next">→</button></div>
 </div>
@@ -327,6 +336,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <button type="button" data-perm="draw" title="Students can draw (press to turn off for everyone)">✏️</button>
     <button type="button" data-perm="chat" title="Students can chat (press to turn off for everyone)">💬</button>
     <button type="button" data-perm="files" title="Students can add pictures and files (press to turn off for everyone)">📎</button>
+    <button type="button" data-perm="tabs" title="Students can add boards, the graph and websites, and open any tab (press to turn off for everyone)">🗂</button>
     <button type="button" data-host2="hands" title="Lower all hands">✋</button>
     <button type="button" class="inv" id="invite" title="Copy the class board link to share">Invite people</button></div><ul class="ppl" id="ppl"></ul></div>
 </aside></div>
@@ -335,6 +345,9 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
 <script defer src="/tools/lib/vendor/mathlive/mathlive.min.js" onload="MathfieldElement.fontsDirectory='/tools/lib/vendor/mathlive/fonts';MathfieldElement.soundsDirectory=null"></script><!-- the graph's math keyboard opens in this (top) page -->
 <script src="/app.js"></script>
 <script src="/tools/lib/vendor/perfect-freehand/perfect-freehand.min.js"></script>
+<script src="/markdown.js"></script>
+<script src="/formula-chart.js"></script>
+<script src="/tools/lib/math-text.js"></script>
 <script src="/tools/lib/satya-board.js"></script>
 <script>
 const SID = Number(new URLSearchParams(location.search).get("c"));
@@ -612,7 +625,7 @@ function connect() {
       case "repage": B.board.remote(m); B.pagesN = m.pages; break;
       case "add": case "del": case "pages": case "paper": case "live": case "laser": B.board.remote(m); if (m.t === "pages") { B.pagesN = m.pages; drawTabs(false); } break;
       case "lock": B.locked = m.on; applyAccess(); break;
-      case "perm": B.locked = m.locked; B.perm = m; applyAccess(); hostBar(); if (CH.people) drawPeople(CH.people); break;
+      case "perm": B.locked = m.locked; B.perm = m; applyAccess(); hostBar(); if (B.ready) drawTabs(false); if (CH.people) drawPeople(CH.people); break;
       case "hostav":
         if (m.mic === false && AV.mic) { AV.mic = false; avToggles(); avAnnounce(); toast("The teacher muted your microphone. You can turn it back on."); }
         if (m.cam === false && AV.cam) { AV.cam = false; avToggles(); avAnnounce(); toast("The teacher turned off your camera. You can turn it back on."); }
@@ -622,7 +635,7 @@ function connect() {
       case "net": if (window.CN) CN.onNet(m); break; // someone else's ping, jitter and loss (class-net.js)
       case "follow": B.follow = m.on; applyAccess(); if (m.on && m.view && !B.me.teacher) B.board.setView(m.view); break;
       case "view": if (B.follow && !B.me.teacher) B.board.setView(m.v); break;
-      case "people": presencePops(m.people); $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${p.hand ? "✋ " : ""}${esc(p.name)}</span>`).join(""); drawPeople(m.people); break;
+      case "people": presencePops(m.people); if (B.board) B.board.keepLive(m.people.map((p) => p.id)); $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${p.hand ? "✋ " : ""}${esc(p.name)}</span>`).join(""); drawPeople(m.people); break;
       case "chatlog": CH.list = m.msgs; drawChat(); break;
       case "chat": CH.list.push(m.msg); if (CH.list.length > 200) CH.list.shift(); drawChat(); if (B.me && m.msg.by !== B.me.id) notify("chat", m.msg); break;
       case "hand": if (B.me && m.id === B.me.id) setHand(m.on, true); if (m.on && B.me && m.id !== B.me.id && B.me.teacher) notify("hand", m); break;
@@ -1015,8 +1028,8 @@ function personCtl(p) {
 }
 function hostBar() {
   const bar = $("#hostbar"); if (!bar || !B.me) return; bar.hidden = !B.me.teacher; if (!B.me.teacher) return;
-  const P = B.perm || {}, on = { draw: !B.locked, chat: !P.chatOff, files: !P.filesOff };
-  bar.querySelectorAll("[data-perm]").forEach((b) => { const w = b.dataset.perm; b.setAttribute("aria-pressed", String(on[w])); b.title = `Students ${on[w] ? "can" : "can't"} ${({ draw: "draw", chat: "chat", files: "add pictures and files" })[w]} (press to turn ${on[w] ? "off" : "on"} for everyone)`; });
+  const P = B.perm || {}, on = { draw: !B.locked, chat: !P.chatOff, files: !P.filesOff, tabs: !!P.tabs };
+  bar.querySelectorAll("[data-perm]").forEach((b) => { const w = b.dataset.perm; b.setAttribute("aria-pressed", String(on[w])); b.title = `Students ${on[w] ? "can" : "can't"} ${({ draw: "draw", chat: "chat", files: "add pictures and files", tabs: "add boards, the graph and websites, and open any tab" })[w]} (press to turn ${on[w] ? "off" : "on"} for everyone)`; });
 }
 $("#hostbar").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
@@ -1223,16 +1236,20 @@ function restoreView() { const c = curTab(), v = TB.views[c.id]; if (v && c.k !=
 const tabList = () => TB.tabs && TB.tabs.length ? TB.tabs : [{ id: "b1", k: "board", title: "Board-1", pg: 0, n: 0 }];
 const curTab = () => tabList().find((x) => x.id === TB.tab) || tabList()[0];
 function tabLen(t) { if (t.k !== "board") return t.n; const L = tabList(), next = L.filter((x) => x.pg > t.pg).sort((a, b) => a.pg - b.pg)[0]; return (next ? next.pg : (B.pagesN || 1)) - t.pg; }
+const canTabs = () => !!(B.me && B.me.writable && (B.me.teacher || (B.perm && B.perm.tabs))); // students: the teacher's 🗂 switch in People
+function goTab(id, tp) { if (B.me && B.me.teacher) return sendTabs(tabList(), id, tp); if (canTabs()) sendMsg({ t: "tabgo", id, tp: tp || 0 }); }
 function sendTabs(tabs, tab, tp) { if (!B.me || !B.me.teacher) return; sendMsg({ t: "tabs", tabs, tab, tp: tp || 0 }); }
-function tabsAdd(t) { const id = "t" + Date.now().toString(36); sendTabs([...tabList(), { id, ...t }], id, 0); }
+function tabsAdd(t) { const id = "t" + Date.now().toString(36);
+  if (!B.me || !B.me.teacher) { if (canTabs()) sendMsg({ t: "tabadd", tab: { id, ...t } }); return; } sendTabs([...tabList(), { id, ...t }], id, 0); }
 function drawTabs(go) {
-  const T = !!(B.me && B.me.teacher), cur = curTab();
-  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!T && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "sheet" ? "📝" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : t.k === "yt" ? "▶️" : t.k === "doc" ? "📃" : t.k === "web" ? "🌐" : t.k === "screen" ? "🖥️" : "🖊️"} ${esc(t.title)}${T && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
-    + (T ? '<button class="ct" type="button" id="addtab" title="Add content">＋</button>' : "");
+  const T = !!(B.me && B.me.teacher), S = canTabs(), cur = curTab(); $("#addmenu").classList.toggle("stu", !T); if (!S) $("#addmenu").hidden = true;
+  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!S && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "sheet" ? "📝" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : t.k === "yt" ? "▶️" : t.k === "doc" ? "📃" : t.k === "web" ? "🌐" : t.k === "screen" ? "🖥️" : "🖊️"} ${esc(t.title)}${(T || (S && t.by === B.me.id)) && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
+    + (S ? '<button class="ct" type="button" id="addtab" title="Add content">＋</button>' : "");
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = (e) => {
     const c = e.target.dataset.close;
+    if (c && !T) return sendMsg({ t: "tabdel", id: c });
     if (c) { const L = tabList().filter((x) => x.id !== c); return sendTabs(L, TB.tab === c ? L[0].id : TB.tab, TB.tab === c ? 0 : TB.tp); }
-    if (T && b.dataset.tab !== TB.tab) sendTabs(tabList(), b.dataset.tab, TB.pages[b.dataset.tab] || 0); // back to the page it was on
+    if (S && b.dataset.tab !== cur.id) goTab(b.dataset.tab, TB.pages[b.dataset.tab] || 0); // back to the page it was on
   });
   if ($("#addtab")) $("#addtab").onclick = () => { $("#addmenu").hidden = !$("#addmenu").hidden; };
   const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", yt = cur.k === "yt", web = cur.k === "doc" || cur.k === "web", stage = slides || scr || graph || yt || web, n = tabLen(cur);
@@ -1241,7 +1258,7 @@ function drawTabs(go) {
   if (graph && !$("#graphframe").getAttribute("src")) $("#graphframe").src = `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   if (slides) { const src = cur.url + "/embed?start=false&loop=false&rm=minimal&slide=" + (TB.tp + 1); if ($("#slides").src !== src) $("#slides").src = src; }
   if (scr) showScreen(cur.key);
-  if (web && $("#webframe").getAttribute("src") !== cur.url) { webLoading(cur.url); $("#webframe").src = cur.url; } else if (!web) webLoading("");
+  if (web && $("#webframe").getAttribute("src") !== cur.url) { webLoading(cur.url); if (cur.by) $("#webframe").setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups"); else $("#webframe").removeAttribute("sandbox"); $("#webframe").src = cur.url; } // a student's page can't move the class away else if (!web) webLoading("");
   if (yt) ytApply(cur); else if (YTS.p) { try { YTS.p.pauseVideo(); } catch (e) {} }
   annLayer(stage ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
   if ((graph || web) && ANN.on && window.TBX) TBX.pick("select"); // on the graph, start by using the graph itself
@@ -1249,14 +1266,14 @@ function drawTabs(go) {
   else if (go && B.board) B.board.scrollToPage(Math.max(0, cur.pg + Math.min(TB.tp, Math.max(0, n - 1))));
   $("#pnav").hidden = !(slides || cur.k === "pdf" || cur.k === "sheet");
   $("#plabel").textContent = slides ? `Slide ${TB.tp + 1}` : `${Math.min(TB.tp + 1, n)} of ${n}`;
-  $("#pprev").hidden = $("#pnext").hidden = !T;
+  $("#pprev").hidden = $("#pnext").hidden = !S;
 }
 function openGraphTab() { // one Graph tab per class: switch to it, or add it
   const g = tabList().find((x) => x.k === "graph");
-  if (g) return sendTabs(tabList(), g.id, 0);
+  if (g) return goTab(g.id, 0);
   tabsAdd({ k: "graph", title: "Graph", pg: 0, n: 0 });
 }
-function tabPage(d) { const c = curTab(), n = c.k === "slides" ? 500 : tabLen(c), tp = Math.max(0, Math.min(n - 1, TB.tp + d)); if (tp !== TB.tp) sendTabs(tabList(), c.id, tp); }
+function tabPage(d) { const c = curTab(), n = c.k === "slides" ? 500 : tabLen(c), tp = Math.max(0, Math.min(n - 1, TB.tp + d)); if (tp !== TB.tp) goTab(c.id, tp); }
 $("#pprev").onclick = () => tabPage(-1);
 $("#pnext").onclick = () => tabPage(1);
 $("#addmenu").onclick = (e) => {
@@ -1268,12 +1285,12 @@ $("#addmenu").onclick = (e) => {
   if (k === "doc") return addDoc();
   if (k === "web") return addWeb();
   if (k === "cam") return addCamera();
-  if (k === "board") { const first = B.pagesN || 1, nb = tabList().filter((x) => x.k === "board").length + 1; sendMsg({ t: "page" }); return tabsAdd({ k: "board", title: "Board-" + nb, pg: first, n: 0 }); }
+  if (k === "board") { const first = B.pagesN || 1, nb = tabList().filter((x) => x.k === "board").length + 1; if (!B.me.teacher) return tabsAdd({ k: "board", title: "Board" }); sendMsg({ t: "page" }); return tabsAdd({ k: "board", title: "Board-" + nb, pg: first, n: 0 }); }
   const u = prompt("Paste the Google Slides link (Share → Anyone with the link can view):") || "", mt = u.match(/https:\/\/docs\.google\.com\/presentation\/d\/[A-Za-z0-9_-]{10,100}/);
   if (!mt) return u && toast("That is not a Google Slides link.", true);
   tabsAdd({ k: "slides", title: (prompt("Tab name:", "Slides") || "Slides").slice(0, 40), pg: 0, n: 0, url: mt[0] });
 };
-document.addEventListener("keydown", (e) => { if (!B.me || !B.me.teacher || $("#pnav").hidden || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+document.addEventListener("keydown", (e) => { if (!canTabs() || $("#pnav").hidden || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === "PageDown") tabPage(1); else if (e.key === "PageUp") tabPage(-1); });
 
 
@@ -1409,14 +1426,14 @@ async function shareStart(source, label) {
     let tr = null, ta = null;
     try {
       if (!AV.on) throw new Error("video off");
-      tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ scaleResolutionDownBy: 2, maxBitrate: 1500000, maxFramerate: 15, priority: "medium" }] });
+      tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ scaleResolutionDownBy: 2, maxBitrate: 4000000, maxFramerate: 15, priority: "medium" }] });
       try { const ps = tr.sender.getParameters(); ps.degradationPreference = "maintain-resolution"; await tr.sender.setParameters(ps); } catch (e) {}
       ta = sound ? AV.pc.addTransceiver(sound, { direction: "sendonly", sendEncodings: [{ maxBitrate: 96000 }] }) : null;
       await AV.pc.setLocalDescription(await AV.pc.createOffer());
       const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp,
         tracks: [{ location: "local", mid: tr.mid, trackName: name + "-screen" }].concat(ta ? [{ location: "local", mid: ta.mid, trackName: name + "-saudio" }] : []) });
       await AV.pc.setRemoteDescription(r.sessionDescription);
-      AV.screen = { track, tr, sound, ta, name }; track.onended = shareStop; shareSharpen(tr.sender);
+      AV.screen = { track, tr, sound, ta, name, at: Date.now() }; track.onended = shareStop; shareSharpen(tr.sender);
       toast(sound ? "Sharing screen with sound." : "You are sharing your screen."); shareBar(true, sound ? "🔴 Your screen (with sound) is being shared" : "🔴 Your screen is being shared");
       $("#avscreen").setAttribute("aria-pressed", "true"); avAnnounce();
       if (B.me.teacher) screenTab(AV.key, label || "My screen", true);
@@ -1429,10 +1446,8 @@ async function shareStart(source, label) {
   done();
 }
 // The first picture goes out at half size (about a quarter of the data) so students see it at once; full sharpness follows.
-function shareSharpen(sender) {
-  setTimeout(async () => { if (!AV.screen || AV.screen.tr.sender !== sender) return;
-    try { const q = sender.getParameters(); if (!q.encodings || !q.encodings[0]) return; q.encodings[0].scaleResolutionDownBy = 1; await sender.setParameters(q); } catch (e) { /* stays at half size */ } }, 2500);
-}
+// (class-net.js sets the size and the data limit, and tries again every 2 seconds until they are right.)
+function shareSharpen(sender) { setTimeout(() => { if (AV.screen && AV.screen.tr.sender === sender && window.CN) CN.screen(); }, 2500); }
 // A shared screen that stays black: drop that one video and fetch it again (the sender then sends a fresh full picture).
 function screenRepull(key) {
   const p = AV.peers.get(key); if (!p || !AV.on || !p.names) return;
@@ -1578,8 +1593,9 @@ function drawQS() {
   else if (!q) body = '<div class="qs-card"><p class="muted">Waiting for the teacher…</p></div>';
   else {
     const mine = S.mine ? S.mine[i] : undefined, cor = T ? q.correct : q.correct, show = T ? (S.shown.includes(i) || S.ended) : cor !== undefined, cnt = T ? S.counts[i] : null, tot = cnt ? Math.max(1, cnt.reduce((a, b) => a + b, 0)) : 1;
-    body = `<div class="qs-card"><h3 style="margin-top:0">${esc(S.title)}</h3><div class="stem">${esc(q.stem)}</div>`
-      + q.choices.map((c, k) => `<button class="qopt ${mine === k ? "mine" : ""} ${show && cor === k ? "ok" : ""} ${show && mine === k && cor !== k ? "bad" : ""}" type="button" data-qsi="${k}" ${S.ended || S.sub || (!T && S.feedback && mine !== undefined) || (!T && S.mode === "inst" && S.shown.includes(i)) ? "disabled" : ""}>${cnt ? `<i class="bar" style="width:${Math.round(100 * cnt[k] / tot)}%"></i>` : ""}<span><b>${"ABCDEFGH"[k]}.</b> ${esc(c)}</span>${cnt ? `<span style="margin-left:auto">${cnt[k]}</span>` : ""}</button>`).join("")
+    body = `<div class="qs-card"><h3 style="margin-top:0">${esc(S.title)}</h3><div class="stem">${S.md ? lessonHtml(q.stem) : esc(q.stem)}</div>`
+      + q.choices.map((c, k) => `<button class="qopt ${mine === k ? "mine" : ""} ${show && cor === k ? "ok" : ""} ${show && mine === k && cor !== k ? "bad" : ""}" type="button" data-qsi="${k}" ${S.ended || S.sub || (!T && S.feedback && mine !== undefined) || (!T && S.mode === "inst" && S.shown.includes(i)) ? "disabled" : ""}>${cnt ? `<i class="bar" style="width:${Math.round(100 * cnt[k] / tot)}%"></i>` : ""}<span><b>${"ABCDEFGH"[k]}.</b> ${S.md ? inlineHtml(c) : esc(c)}</span>${cnt ? `<span style="margin-left:auto">${cnt[k]}</span>` : ""}</button>`).join("")
+      + (show && q.ex ? `<details class="qs-ex" ${T ? "" : "open"}><summary><b>Explanation</b></summary>${lessonHtml(q.ex)}</details>` : "")
       + `<div class="actions" style="justify-content:space-between">`
       + (T && S.mode === "inst" && !S.ended ? `<span><button class="btn secondary small" type="button" id="qsshow">View answer</button> <label style="font-size:.85rem"><input type="checkbox" id="qslbon" ${S.lb ? "checked" : ""}> Leaderboard</label></span><span><button class="btn secondary small" type="button" data-qsgo="${i - 1}" ${i ? "" : "disabled"}>← Prev</button> <button class="btn small" type="button" data-qsgo="${i + 1}" ${i < n - 1 ? "" : "disabled"}>Next →</button></span>` : "")
       + (!T && (S.mode === "self" || S.ended) || T && (S.mode === "self" || S.ended) ? `<span><button class="btn secondary small" type="button" data-qsloc="${i - 1}" ${i ? "" : "disabled"}>← Prev</button> <button class="btn small" type="button" data-qsloc="${i + 1}" ${i < n - 1 ? "" : "disabled"}>Next →</button></span>` : "")
@@ -1588,7 +1604,7 @@ function drawQS() {
         : i === n - 1 || S.mode === "self" ? `<div class="actions" style="justify-content:center"><button class="btn" type="button" id="qssubmit">Submit (${Object.keys(S.mine || {}).length} / ${n} answered)</button></div>` : "")
       + (T && S.board ? `<p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Submitted: ${S.board.filter((b) => b.sub).map((b) => esc(b.name)).join(", ") || "none yet"}</p>` : "") + `</div>`;
   }
-  el.innerHTML = `<div class="qs-in">${top}${body}${S.ended && !T ? '<p class="muted" style="text-align:center">Quiz ended — results are saved to your record.</p>' : ""}</div>`;
+  el.innerHTML = `<div class="qs-in">${top}${body}${S.ended && !T ? '<p class="muted" style="text-align:center">Quiz ended${S.rec === false ? "." : " — results are saved to your record."}</p>' : ""}</div>`;
   if (typeof mathify === "function") mathify(el);
   el.querySelectorAll("[data-qv]").forEach((b) => b.onclick = () => { QS.view = b.dataset.qv; drawQS(); });
   el.querySelectorAll("[data-qsi]").forEach((b) => b.onclick = () => { const k = Number(b.dataset.qsi); if (S.mine && S.mine[i] === k) return;
@@ -1605,14 +1621,56 @@ function drawQS() {
     QS.armed = false; sendMsg({ t: "qsend" }); };
 }
 window.addEventListener("load", () => { drawQS(); drawQ(); }); // maths draws once KaTeX has loaded
-$("#qsopen").onclick = async () => { $("#qdlg").close(); $("#qsdlg").showModal();
-  try { const r = await api(`/api/classboard/${SID}/qsets`);
-    $("#qslist").innerHTML = r.sets.length ? r.sets.map((x) => `<option value="${x.id}">${esc(x.title)} — ${esc(x.course)} (${x.count} questions)</option>`).join("") : '<option value="">No saved quizzes yet — make one in the Quiz builder</option>';
-  } catch (e) { toast(e.message, true); } };
+const QC = { topics: {}, students: [], loaded: false }; // topics by course, so changing back is instant
+async function quizDialog(from) {
+  if (!B.me || !B.me.teacher) return;
+  if ($("#qdlg").open) $("#qdlg").close(); if (!$("#qsdlg").open) $("#qsdlg").showModal();
+  $("#qsfrom").value = from; $("#qscourse").hidden = from !== "course"; $("#qssaved").hidden = from === "course"; $("#qshw").hidden = from !== "course" || !QC.students.length;
+  try {
+    if (from === "saved") { const r = await api(`/api/classboard/${SID}/qsets`);
+      $("#qslist").innerHTML = r.sets.length ? r.sets.map((x) => `<option value="${x.id}">${esc(x.title)} — ${esc(x.course)} (${x.count} questions)</option>`).join("") : '<option value="">No saved quizzes yet — make one in the Quiz builder</option>'; return; }
+    if (QC.loaded) return; $("#qsc").innerHTML = $("#qst").innerHTML = "<option value=''>Loading…</option>";
+    const r = await api(`/api/classboard/${SID}/qcourses`), opt = (c) => `<option value="${c.id}">${esc(c.title)}${c.published ? "" : " (draft)"}</option>`, mine = r.courses.filter((c) => c.mine), rest = r.courses.filter((c) => !c.mine);
+    if (!r.courses.length) { $("#qsc").innerHTML = '<option value="">No course has a quiz yet</option>'; $("#qst").innerHTML = ""; return; }
+    $("#qsc").innerHTML = mine.length && rest.length ? `<optgroup label="This class's courses">${mine.map(opt).join("")}</optgroup><optgroup label="Other courses">${rest.map(opt).join("")}</optgroup>` : r.courses.map(opt).join("");
+    QC.students = r.students || []; $("#qshw").hidden = !QC.students.length; // demo classes have no student account
+    $("#qshws").innerHTML = QC.students.map((x) => `<label style="display:flex;gap:.4rem;align-items:center;font-weight:500"><input type="checkbox" value="${x.id}" checked style="width:auto"> ${esc(x.name)}</label>`).join("");
+    const wk = new Date(Date.now() + 7 * 86400000); $("#qsdue").value = `${wk.getFullYear()}-${String(wk.getMonth() + 1).padStart(2, "0")}-${String(wk.getDate()).padStart(2, "0")}`;
+    QC.loaded = true; let last = ""; try { last = localStorage.getItem("sa-qcourse") || ""; } catch (e) {}
+    if (!mine.length && r.courses.some((c) => String(c.id) === last)) $("#qsc").value = last;
+    await quizTopics();
+  } catch (e) { toast(e.message, true); }
+}
+async function quizTopics() {
+  const id = $("#qsc").value; if (!id) return;
+  if (!QC.topics[id]) { $("#qst").innerHTML = "<option value=''>Loading…</option>"; QC.topics[id] = (await api(`/api/classboard/${SID}/qcourses?course=${id}`)).topics; }
+  if ($("#qsc").value !== id) return; // another course was chosen meanwhile
+  const units = new Map(); QC.topics[id].forEach((t) => { const u = t.unit || "Topics"; if (!units.has(u)) units.set(u, []); units.get(u).push(t); });
+  $("#qst").innerHTML = [...units].map(([u, l]) => `<optgroup label="${esc(u)}">${l.map((t) => `<option value="${t.id}">${esc(t.title)} (${t.count})</option>`).join("")}</optgroup>`).join("");
+  quizCount();
+}
+function quizCount() {
+  const t = (QC.topics[$("#qsc").value] || []).find((x) => String(x.id) === $("#qst").value), n = t ? t.count : 0;
+  $("#qsn").innerHTML = `<option value="0">All ${n}</option>` + [5, 10, 15].filter((k) => k < n).map((k) => `<option value="${k}">${k}, spread across the quiz</option>`).join(""); quizNote();
+}
+function quizNote() { $("#qsnote").textContent = $("#qsn").value === "0" ? "Counts as a try at this topic: each student's score is saved in the course." : "A short check. Scores are not saved in the course."; }
+$("#qsfrom").onchange = (e) => quizDialog(e.target.value);
+$("#qsc").onchange = () => { try { localStorage.setItem("sa-qcourse", $("#qsc").value); } catch (e) {} quizTopics().catch((e) => toast(e.message, true)); };
+$("#qst").onchange = quizCount; $("#qsn").onchange = quizNote;
+$("#qshwgo").onclick = async (e) => {
+  const lesson = Number($("#qst").value), who = [...document.querySelectorAll("#qshws input:checked")].map((x) => Number(x.value));
+  if (!lesson) return toast("Choose a topic.", true); if (!who.length) return toast("Choose at least one student.", true);
+  e.target.disabled = true;
+  try { await api("/api/teach/topic-homework", { json: { studentIds: who, lessonIds: [lesson], dueDate: $("#qsdue").value } }); $("#qsdlg").close(); toast("Homework given: " + $("#qst").selectedOptions[0].textContent.replace(/ \(\d+\)$/, "")); }
+  catch (err) { toast(err.message, true); } finally { e.target.disabled = false; }
+};
+$("#qsopen").onclick = () => quizDialog("saved");
 $("#qsx").onclick = () => $("#qsdlg").close();
-document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { const id = Number($("#qslist").value); if (!id) return toast("Choose a quiz.", true);
+document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
+  const course = $("#qsfrom").value === "course", id = Number($(course ? "#qst" : "#qslist").value); if (!id) return toast(course ? "Choose a topic." : "Choose a quiz.", true);
+  if (QS.st && !QS.st.ended && !confirm("A quiz is running. Stop it and start this one?")) return;
   const self = b.dataset.qsmode === "self"; QS.i = 0; QS.view = "q";
-  sendMsg({ t: "qsstart", id, mode: b.dataset.qsmode, lb: !self && $("#qslb").checked, feedback: self ? $("#qsfb2").checked : $("#qsfb1").checked }); $("#qsdlg").close(); });
+  sendMsg({ t: "qsstart", ...(course ? { lesson: id, n: Number($("#qsn").value) } : { id }), mode: b.dataset.qsmode, lb: !self && $("#qslb").checked, feedback: self ? $("#qsfb2").checked : $("#qsfb1").checked }); $("#qsdlg").close(); });
 
 // Full screen: hides the browser bars and this page's header, leaving the board and its drawing tools.
 (function () {
@@ -1640,8 +1698,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   new MutationObserver(syncPill).observe(q("#avbar"), { attributes: true, attributeFilter: ["hidden"] }); syncPill();
   // Add menu: everything you can open in the class, in one place.
   const add = q("#addmenu");
-  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="ti84">📟 SA-84 <span class="muted">— TI-84 style keys and menus</span></button><button type="button" data-v2="timer" hidden>⏱ Timer <span class="muted">— countdown for the whole class</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
-  add.addEventListener("click", (e) => { const k = e.target.closest("[data-v2]")?.dataset.v2; if (!k) return; add.hidden = true; if (k === "timer") return timerDialog(); if (k === "ti84") return toggleCalc(true, "ti84"); ({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" })[k] && q({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" }[k]).click(); });
+  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="ti84">📟 SA-84 <span class="muted">— TI-84 style keys and menus</span></button><button type="button" data-formulas>📐 Formula chart <span class="muted">— opens only on your screen</span></button><button type="button" data-v2="timer" hidden>⏱ Timer <span class="muted">— countdown for the whole class</span></button><button type="button" data-v2="cquiz" hidden>📚 Quiz from a course <span class="muted">— pick a topic, everyone answers live</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
+  add.addEventListener("click", (e) => { if (e.target.closest("[data-formulas]")) { add.hidden = true; return; } const k = e.target.closest("[data-v2]")?.dataset.v2; if (!k) return; add.hidden = true; if (k === "timer") return timerDialog(); if (k === "cquiz") return quizDialog("course"); if (k === "ti84") return toggleCalc(true, "ti84"); ({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" })[k] && q({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" }[k]).click(); });
   // Right rail.
   const rail = el("nav", "cb-rail"); rail.setAttribute("aria-label", "Class panels");
   rail.innerHTML = `<button type="button" id="r-chat" title="Chat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="rb" id="r-chatb" hidden></span></button>
@@ -1671,6 +1729,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   // Settings.
   const st = pop("p-set", "<h4>Settings</h4>"); ["avns", "curbtn", "soundbtn", "avleave"].forEach((id) => { const b = q("#" + id); if (b) { b.classList.add("btn"); st.appendChild(b); } });
   ["#avgainwrap", "#vidwwrap"].forEach((x) => { const gw = q(x); if (gw) { gw.style.margin = ".4rem 0"; st.appendChild(gw); } });
+  { const b = el("button", "btn"); b.type = "button"; clickSoundButton(b); st.appendChild(b); }
   q("#soundbtn").textContent = "🔔 Notification sounds"; q("#avleave").textContent = "🎥 Leave video (stay on the board)";
   q("#r-set").onclick = () => openPop(st, q("#r-set"));
   // Google Meet backup: a small rail icon (under Settings) instead of big header buttons; its menu holds the lock and the link.
@@ -1690,7 +1749,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     const cb = q("#chatbadge"), hb = q("#handbadge"), rc = q("#r-chatb"), rp = q("#r-pplb");
     rc.textContent = cb ? cb.textContent : ""; rc.hidden = !rc.textContent; rp.textContent = hb ? hb.textContent : ""; rp.hidden = !rp.textContent;
     const teacher = typeof B !== "undefined" && !!(B.me && B.me.teacher);
-    q("#r-teach").hidden = !teacher; add.querySelector('[data-v2="quiz"]').hidden = !teacher; add.querySelector('[data-v2="timer"]').hidden = !teacher;
+    q("#r-teach").hidden = !teacher; add.querySelector('[data-v2="quiz"]').hidden = add.querySelector('[data-v2="cquiz"]').hidden = !teacher; add.querySelector('[data-v2="timer"]').hidden = !teacher;
     add.querySelector('[data-v2="files"]').hidden = q("#prepbtn").hidden;
   }, 1000);
   // ===== One toolbar for every tab. On a board page it drives the board; on a PDF, slides, graph, website or screen
@@ -1701,12 +1760,12 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     shapes: I('<rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/><path d="M14 4h7M3 21l7-7"/>'), eraser: I('<path d="m7 21-4-4L14 6l7 7-8 8zM22 21H7"/>'),
     geo: I('<path d="M3 21 21 3M7 21l-4-4M11 17l-2-2M15 13l-2-2M19 9l-2-2"/>'), laser: I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
     undo: I('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>'), redo: I('<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h4"/>'),
-    page: I('<path d="M6 3h9l3 3v15H6z"/><path d="M12 10v6M9 13h6"/>'), math: I('<path d="M18 5H6l6 7-6 7h12"/>'), gap: I('<path d="M3 7h18M3 17h18M12 9v6M9.5 12.5 12 15l2.5-2.5"/>') };
+    page: I('<path d="M6 3h9l3 3v15H6z"/><path d="M12 10v6M9 13h6"/>'), math: I('<path d="M18 5H6l6 7-6 7h12"/>'), clear: I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'), gap: I('<path d="M3 7h18M3 17h18M12 9v6M9.5 12.5 12 15l2.5-2.5"/>') };
   const tbx = el("div", "tbx"); tbx.setAttribute("role", "toolbar"); tbx.setAttribute("aria-label", "Drawing tools");
   const B1 = (k, tip, extra = "") => `<button type="button" data-k="${k}" class="${extra}">${ICON[k] || ""}<span class="tbx-tip">${tip}</span></button>`;
   tbx.innerHTML = B1("select", "Select · move · use the page underneath (V)") + B1("pen", "Pen (P)") + B1("hl", "Highlighter (H)")
     + `<button type="button" data-k="color" class="more"><span class="sw" id="tbxsw" style="background:#1f4fd1"></span><span class="tbx-tip">Colour &amp; size</span></button>`
-    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E) · hold to delete all ink", "more") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)") + B1("math", "Handwriting → maths: select your writing first (M)")
+    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E) · hold to delete all ink", "more") + B1("clear", "Clear my writing on this page") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)") + B1("math", "Handwriting → maths: select your writing first (M)")
     + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)");
   // Move the toolbox anywhere on the board (drag the grip) or shrink it to the current tool, so it never covers the
   // graph's equation list or a PDF. Position is remembered on this device.
@@ -1760,7 +1819,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
       if (k === "pen") { ANN.erase = false; if (ANN.color === "#f5c400") ANN.color = ANN.penColor || "#d62828"; annOn(true); press("pen"); return; }
       if (k === "hl") { ANN.erase = false; ANN.penColor = ANN.color !== "#f5c400" ? ANN.color : ANN.penColor; ANN.color = "#f5c400"; annOn(true); press("hl"); return; }
       if (k === "eraser") { ANN.erase = true; annOn(true); press("eraser"); return; }
-      if (k === "undo") { q("#annundo").click(); return; }
+      if (k === "undo") { annUndoLast(); return; } // the last stroke; the bin clears all your writing
       return;
     }
     const n = native(LABEL[k]); if (n) n.click();
@@ -1772,6 +1831,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     if (b.dataset.k === "shapes") return openTPop(popS, b);
     if (b.dataset.k === "geo") return openTPop(popG, b);
     if (b.dataset.k === "math") { closePops(); return inkToMath(); }
+    if (b.dataset.k === "clear") return clearMine();
     if (b.dataset.k) return TBX.pick(b.dataset.k);
     if (b.dataset.shape) return TBX.pick(b.dataset.shape);
     if (b.dataset.geo) { closePops(); const n = native(b.dataset.geo); if (n) n.click(); return; }
@@ -1798,6 +1858,17 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
       return;
     }
     toast(B.board.clearInk() ? "Ink deleted. Undo (Ctrl+Z) brings it back." : "There is no ink to delete on this page.");
+  };
+  // The bin: your own writing on this page only, for the teacher too (the eraser's hold menu clears everyone's).
+  const clearMine = () => {
+    closePops(); if (!B.ready || !B.board) return;
+    if (!annCanDraw()) return toast("The teacher has turned drawing off for you.", true);
+    if (onStage()) {
+      if (!ANN.list.some((st) => st.by === B.me.id)) return toast("You have no writing here to clear.");
+      if (confirm("Clear all your writing on this page? This can't be undone.")) sendMsg({ t: "annclear", layer: ANN.layer });
+      return;
+    }
+    toast(B.board.clearInk(B.me.id) ? "Your writing is cleared. Undo (Ctrl+Z) brings it back." : "You have no writing on this page to clear.");
   };
   popE.firstChild.onclick = (e) => { e.stopPropagation(); deleteAllInk(); };
   document.addEventListener("click", (e) => { if (!e.target.closest(".tbx")) closePops(); });
@@ -1917,9 +1988,30 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     } catch (e) { toast(e.message || "Could not read the handwriting.", true); }
     mb.disabled = false;
   };
+  // Tool keys work on every tab, not only while the board itself has the focus. (The board handles its own when it has it.)
+  const KEYMAP = { v: "select", s: "select", p: "pen", h: "hl", e: "eraser", t: "text", l: "line", a: "arrow", r: "rect", o: "ellipse", x: "laser" };
+  const typing = (t) => !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|MATH-FIELD)$/.test(t.tagName));
+  function hotkey(e) {
+    const k = KEYMAP[e.key.toLowerCase()]; if (!k || e.defaultPrevented || !B.ready || document.querySelector("dialog[open],.cb-view")) return false;
+    if (onStage() ? !["select", "pen", "hl", "eraser"].includes(k) || !annCanDraw() || q("#anntools").style.display === "none" : q("#board").contains(e.target)) return false;
+    TBX.pick(k); if (onStage() && k !== "select") { try { document.activeElement.blur(); } catch (x) {} window.focus(); }
+    return true;
+  }
+  document.addEventListener("keydown", (e) => { // undo on the drawing layer of a graph, slide or PDF tab
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && onStage() && ANN.on && !typing(e.target)) { e.preventDefault(); annUndoLast(); }
+  });
+  // The graph is a page inside this one, so its key presses never reach us: pass on the ones that are not typing.
+  const annUndoLast = () => { const mine = ANN.list.filter((st) => st.by === B.me.id), last = mine[mine.length - 1]; if (last) sendMsg({ t: "anndel", layer: ANN.layer, ids: [last.id] }); };
+  const passKeys = (w) => { try {
+    if (!w || w.__saKeys || !w.document || w.location.href === "about:blank") return; w.__saKeys = 1;
+    w.document.addEventListener("keydown", (e) => { if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || typing((e.composedPath && e.composedPath()[0]) || null) || e.defaultPrevented) return;
+      if (e.key === "?" || e.key === "~") { e.preventDefault(); toggleKeys(); } else if (hotkey(e)) e.preventDefault(); });
+  } catch (x) { /* another website: not allowed, and not ours */ } };
+  setInterval(() => { const g = q("#graphframe"); if (g.hidden || !g.contentWindow) return; passKeys(g.contentWindow); try { passKeys(g.contentWindow.document.querySelector("#gframe").contentWindow); } catch (x) {} }, 1000);
   document.addEventListener("keydown", (e) => {
     const t = e.target; if (e.ctrlKey || e.metaKey || e.altKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
     if (e.key === "?" || e.key === "~" || e.key === "`") { e.preventDefault(); toggleKeys(); }
+    else if (hotkey(e)) e.preventDefault();
     else if ((e.key === "m" || e.key === "M") && curTab().k === "board") { e.preventDefault(); inkToMath(); }
   });
   setInterval(() => { const m = ((q("#board .sb-pageno") || {}).textContent || "").match(/(\d+)\D+(\d+)/); if (m) q("#pglab").textContent = `Page ${m[1]} / ${m[2]}`; }, 500);

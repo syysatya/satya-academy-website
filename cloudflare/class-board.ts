@@ -11,6 +11,7 @@ import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./worker";
 import { currentUser, fail, json, type User } from "./platform";
 import { currentTeacher } from "./teachers";
+import { scoreLessonQuiz } from "./learn";
 import { DEMO_BOARD, demoFor, demoGuest } from "./trials";
 import { liveAv } from "./live-av";
 import { roomHostId } from "./rooms";
@@ -22,7 +23,8 @@ import { annMessage, joinSnaps, type Snap, canChat, canDraw, permsOf, type Ann, 
 
 type Row = Record<string, unknown>;
 interface SetPlayer { name: string; p: Record<number, number>; sub?: boolean }
-interface LiveSet { title: string; qs: { id: number; stem: string; choices: string[]; correct: number }[]; mode: "inst" | "self"; feedback: boolean; lb: boolean; cur: number; shown: number[]; ended: boolean; ans: Record<number, SetPlayer>; tp?: Record<number, number>; tsub?: boolean }
+// lesson: a topic's quiz from a course (full = every question, so it counts as a try at that topic; saved = whose result is stored).
+interface LiveSet { title: string; lesson?: number; full?: boolean; saved?: number[]; qs: { id: number; stem: string; choices: string[]; correct: number; ex?: string }[]; mode: "inst" | "self"; feedback: boolean; lb: boolean; cur: number; shown: number[]; ended: boolean; ans: Record<number, SetPlayer>; tp?: Record<number, number>; tsub?: boolean }
 interface LiveQuiz { q: { stem: string; choices: string[]; correct: number | null; qid: number }; ans: { id: number; name: string; i: number }[]; open: boolean; saved?: boolean }
 const INIT_CHUNK = 400; // strokes per message when someone joins
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
@@ -85,7 +87,7 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
   if (room) return await boardRoom(request, env, room[1], url);
   const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
   if (img) return await boardImage(request, env, img[1]);
-  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/snap|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/feedback|\/finish)?$/);
+  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/snap|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/qcourses|\/feedback|\/finish)?$/);
   if (!m) return null;
   if (request.method !== (m[2] === "/image" || m[2] === "/av" || m[2] === "/rec" || m[2] === "/consent" || m[2] === "/feedback" ? "POST" : "GET")) return fail("Not found.", 404);
   try {
@@ -121,6 +123,21 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
       const r = await env.DB.prepare(`SELECT MAX(z.id) AS id, z.title, c.title AS course, z.question_ids AS qids, COUNT(*) AS uses FROM bank_quizzes z JOIN courses c ON c.id = z.course_id
         GROUP BY z.title, z.question_ids ORDER BY MAX(z.id) DESC LIMIT 60`).all<Row>();
       return json({ sets: r.results.map((x) => ({ id: x.id, title: x.title || "Quiz", course: x.course, count: (JSON.parse(String(x.qids || "[]")) as unknown[]).length })) });
+    }
+    if (m[2] === "/qcourses") { // teacher: courses with topic quizzes; ?course=<id>: that course's topics
+      if (!teacher) return fail("Teachers only.", 403);
+      const cid = Number(url.searchParams.get("course")) || 0;
+      if (cid) {
+        const r = await env.DB.prepare(`SELECT l.id, l.title, l.unit_title AS unit, COUNT(q.id) AS count FROM lessons l JOIN lesson_questions q ON q.lesson_id = l.id
+          WHERE l.course_id = ? AND l.published = 1 GROUP BY l.id ORDER BY l.position, l.id`).bind(cid).all<Row>();
+        return json({ topics: r.results });
+      }
+      const pupilsOf = s.calendar_id ? (await env.DB.prepare("SELECT u.id, u.display_name AS name FROM calendar_students st JOIN users u ON u.id = st.user_id AND u.active = 1 WHERE st.calendar_id = ? ORDER BY u.display_name").bind(s.calendar_id).all<Row>()).results : [];
+      // The courses of this class's students come first.
+      const r = await env.DB.prepare(`SELECT c.id, c.title, c.published, EXISTS (SELECT 1 FROM enrollments e JOIN calendar_students st ON st.user_id = e.user_id WHERE e.course_id = c.id AND st.calendar_id = ?1) AS mine
+        FROM courses c WHERE COALESCE(c.archived_at, '') = '' AND EXISTS (SELECT 1 FROM lessons l JOIN lesson_questions q ON q.lesson_id = l.id WHERE l.course_id = c.id AND l.published = 1)
+        ORDER BY mine DESC, c.published DESC, c.title`).bind(s.calendar_id || "").all<Row>();
+      return json({ courses: r.results, students: pupilsOf });
     }
     if (m[2] === "/qbank") { // teacher: search multiple-choice questions to ask live
       if (!teacher) return fail("Teachers only.", 403);
@@ -236,7 +253,7 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
     // and no student joined (cloudflare/attendance.ts). A student who joins late clears that automatic mark.
     if (!graph && Number(s.id) < DEMO_BOARD && writable) await recordJoin(env, Number(s.id), user.id, teacher).catch((e) => console.error("Join record failed", e));
     const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id + (who ? "-u" + who : "")));
-    const endQ = (who ? "&own=1" : "") + (!graph && s.end_at ? "&end=" + encodeURIComponent(String(s.end_at)) : "");
+    const endQ = (who ? "&own=1" : "") + (isGroup && !who ? "&group=1" : "") + (!graph && s.end_at ? "&end=" + encodeURIComponent(String(s.end_at)) : "");
     return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id) + endQ + "&meet=" + encodeURIComponent(graph ? "" : String(s.meet_url || "")), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
   } catch (error) {
     console.error("Class board error", error);
@@ -304,6 +321,7 @@ export class ClassBoard extends DurableObject<Env> {
       return new Response(JSON.stringify({ paper: meta.paper, pages: meta.pages, strokes: list }), { headers: { "Content-Type": "application/json" } });
     }
     if (new URL(request.url).searchParams.get("own")) { meta.follow = false; meta.view = null; } // a student's own board never follows the teacher's screen
+    meta.group = !!new URL(request.url).searchParams.get("group");
     const session = Number(new URL(request.url).searchParams.get("session")) || 0;
     if (session && session !== this.session) { this.session = session; await this.ctx.storage.put("session", session); }
     const meetUrl = new URL(request.url).searchParams.get("meet") || "";
@@ -480,11 +498,11 @@ export class ClassBoard extends DurableObject<Env> {
   private setView(tag: BoardTag) {
     const S = this.set!; const score = (u: SetPlayer) => S.qs.reduce((a, q, i) => a + (u.p[i] === q.correct ? 1 : 0), 0);
     const board = Object.values(S.ans).map((u) => ({ name: u.name, score: score(u), done: Object.keys(u.p).length, sub: !!u.sub })).sort((a, b) => b.score - a.score || b.done - a.done).slice(0, 50);
-    const base = { t: "qsstate", title: S.title, mode: S.mode, feedback: S.feedback, lb: S.lb, cur: S.cur, n: S.qs.length, ended: S.ended, shown: S.shown };
+    const base = { t: "qsstate", md: !!S.lesson, rec: !S.lesson || !!S.full, title: S.title, mode: S.mode, feedback: S.feedback, lb: S.lb, cur: S.cur, n: S.qs.length, ended: S.ended, shown: S.shown };
     if (tag.teacher) return { ...base, mine: S.tp || {}, sub: !!S.tsub, qs: S.qs, counts: S.qs.map((q, i) => q.choices.map((_, c) => Object.values(S.ans).filter((u) => u.p[i] === c).length)), board };
     const me = S.ans[tag.id] || { name: tag.name, p: {} }, see = (i: number) => S.ended || S.shown.includes(i) || (S.feedback && me.p[i] !== undefined);
     const vis = S.mode === "self" || S.ended ? S.qs.map((_, i) => i) : [S.cur];
-    return { ...base, qs: S.qs.map((q, i) => vis.includes(i) ? { stem: q.stem, choices: q.choices, correct: see(i) ? q.correct : undefined } : null), mine: me.p, sub: !!me.sub,
+    return { ...base, qs: S.qs.map((q, i) => vis.includes(i) ? { stem: q.stem, choices: q.choices, correct: see(i) ? q.correct : undefined, ex: see(i) ? q.ex : undefined } : null), mine: me.p, sub: !!me.sub,
       score: S.ended || S.feedback ? score(me) : undefined, board: S.ended || (S.lb && S.shown.includes(S.cur)) ? board : undefined };
   }
   private setPush() { for (const s2 of this.sockets()) { const a = s2.deserializeAttachment() as BoardTag | null; if (a) this.send(s2, this.set ? this.setView(a) : { t: "qsstate", none: true }); } }
@@ -493,6 +511,24 @@ export class ClassBoard extends DurableObject<Env> {
     if (this.set === undefined) this.set = (await this.ctx.storage.get<LiveSet>("qset")) ?? null;
     const S = this.set, save = () => this.ctx.storage.put("qset", this.set);
     if (m.t === "qsget") { this.send(ws, S ? this.setView(tag) : { t: "qsstate", none: true }); return; }
+    // A whole topic quiz counts as one try at that topic: saved once per student, when they submit or when the quiz ends.
+    const record = (id: number) => {
+      const u = S!.ans[id]; if (!S!.lesson || !S!.full || !u || id <= 0 || (S!.saved ??= []).includes(id)) return;
+      if (!u.sub && Object.keys(u.p).length < S!.qs.length) return; // left halfway: not a finished try
+      S!.saved.push(id); const right = S!.qs.filter((q, i) => u.p[i] === q.correct).length;
+      this.ctx.waitUntil(scoreLessonQuiz(this.env.DB, id, S!.lesson, right, S!.qs.length, true).catch((e) => console.error("Topic quiz result not saved", e)));
+    };
+    if (m.t === "qsstart" && tag.teacher && m.lesson) {
+      const id = Number(m.lesson) || 0, db = this.env.DB;
+      const [l, r] = await Promise.all([db.prepare("SELECT title FROM lessons WHERE id = ? AND published = 1").bind(id).first<Row>(),
+        db.prepare("SELECT id, stem, choices, correct_index AS c, explanation AS ex FROM lesson_questions WHERE lesson_id = ? ORDER BY position, id LIMIT 60").bind(id).all<Row>()]);
+      const all = r.results.map((x) => ({ id: Number(x.id), stem: String(x.stem), choices: JSON.parse(String(x.choices || "[]")) as string[], correct: Number(x.c), ex: String(x.ex || "") }));
+      if (!l || !all.length) return this.send(ws, { t: "error", message: "That topic has no quiz." });
+      // A shorter quiz takes questions evenly from start to end, so easy and hard ones stay mixed.
+      const n = Math.round(Number(m.n) || 0), qs = n > 0 && n < all.length ? Array.from({ length: n }, (_, i) => all[Math.floor((i * all.length) / n)]) : all;
+      this.set = { title: String(l.title), lesson: id, full: qs.length === all.length, saved: [], qs, mode: m.mode === "self" ? "self" : "inst", feedback: m.feedback !== false, lb: m.lb === true, cur: 0, shown: [], ended: false, ans: {} };
+      await save(); this.setPush(); return;
+    }
     if (m.t === "qsstart" && tag.teacher) {
       const z = await this.env.DB.prepare("SELECT title, question_ids FROM bank_quizzes WHERE id = ?").bind(Number(m.id) || 0).first<Row>();
       if (!z) return this.send(ws, { t: "error", message: "Quiz not found." });
@@ -505,7 +541,7 @@ export class ClassBoard extends DurableObject<Env> {
     }
     if (!S) return;
     if (m.t === "qssubmit" && !S.ended) {
-      if (tag.teacher) S.tsub = true; else { const u = S.ans[tag.id] ??= { name: tag.name, p: {} }; u.sub = true; }
+      if (tag.teacher) S.tsub = true; else { const u = S.ans[tag.id] ??= { name: tag.name, p: {} }; u.sub = true; record(tag.id); }
       await save(); this.setPush(); return;
     }
     if (m.t === "qsans" && tag.teacher && !S.ended && !S.tsub) { // the teacher answers along (not counted)
@@ -522,7 +558,7 @@ export class ClassBoard extends DurableObject<Env> {
       const first = u.p[q] === undefined; u.p[q] = i;
       this.setPush(); // answer shows for everyone first; saving happens after
       await save();
-      if (first && tag.id > 0) this.ctx.waitUntil(this.env.DB.prepare(`INSERT INTO bank_answers (user_id, question_id, context, chosen_index, is_correct, points, max_points) VALUES (?, ?, 'quiz', ?, ?, ?, 1)`)
+      if (first && tag.id > 0 && !S.lesson) this.ctx.waitUntil(this.env.DB.prepare(`INSERT INTO bank_answers (user_id, question_id, context, chosen_index, is_correct, points, max_points) VALUES (?, ?, 'quiz', ?, ?, ?, 1)`)
         .bind(tag.id, Q.id, i, i === Q.correct ? 1 : 0, i === Q.correct ? 1 : 0).run().catch((e) => console.error("Live quiz answer not saved", e)));
       return;
     }
@@ -530,7 +566,7 @@ export class ClassBoard extends DurableObject<Env> {
     if (m.t === "qsgo" && S.mode === "inst") S.cur = Math.max(0, Math.min(S.qs.length - 1, Number(m.q) || 0));
     else if (m.t === "qsshow" && !S.shown.includes(S.cur)) S.shown.push(S.cur);
     else if (m.t === "qslb") S.lb = !!m.on;
-    else if (m.t === "qsend") S.ended = true;
+    else if (m.t === "qsend") { S.ended = true; Object.keys(S.ans).forEach((id) => record(Number(id))); }
     else if (m.t === "qsclose") { this.set = null; await this.ctx.storage.delete("qset"); this.setPush(); return; }
     else return;
     await save(); this.setPush();

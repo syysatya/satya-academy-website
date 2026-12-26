@@ -26,6 +26,9 @@
 <script src="/app.js"></script>
 <script src="/markdown.js"></script>
 <script src="/flag.js"></script>
+<script src="/tools/lib/math-text.js"></script>
+<script src="/frq-math.js"></script>
+<script src="/formula-chart.js"></script>
 <script src="/pdf-notes.js"></script>
 <script src="/course-logo.js"></script>
 <script src="/course-page.js"></script>
@@ -83,6 +86,7 @@ async function viewLesson(id) {
   <section class="card lessonhead"><div style="flex:1;min-width:0"><h1 style="margin:0 0 .3rem">${esc(l.title)}</h1>
     <p class="muted" style="margin:0">${l.estimatedMinutes ? l.estimatedMinutes + " minutes · " : ""}${badge(lv, true)} ${LEVELS[lv]}${d.result ? ` · best quiz score ${d.result.bestScore}%` : ""}</p></div>
     ${d.questions.length ? '<button class="btn" id="jumpquiz" type="button">Jump to quiz</button>' : ""}</section>
+  ${Q.hw && d.questions.length ? `<div class="verdict warn" style="display:flex;gap:.6rem 1rem;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>Homework:</b> finish the topic quiz below. It is handed in by itself, and you can try again for a better score.</span><a class="btn small" href="#quiz" id="hwgo">Go to the quiz</a></div>` : ""}
   ${l.objectives ? `<div class="card objectives"><p class="eyebrow">YOU WILL LEARN TO</p><ul>${l.objectives.split("\n").filter((s) => s.trim()).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
   ${sheetsCard(d)}
   ${l.content ? `<article class="card lessonbody rich" id="body">${lessonHtml(l.content)}</article>` : l.fileKey ? "" : '<div class="card"><p class="muted">The lesson notes for this topic are on the way.</p></div>'}
@@ -97,6 +101,7 @@ async function viewLesson(id) {
   quizIntro();
   Q.frqs.forEach((q) => { const el = document.createElement("div"); el.className = "card frq"; $("#frqs").append(el); frqForm(el, q); });
   const rs = $("#redosheets"); if (rs) rs.addEventListener("click", async () => { try { await api(`/api/learn/lessons/${l.id}/sheets/redo`, { json: {} }); location.reload(); } catch (e) { toast(e.message, true); } });
+  if ($("#hwgo")) $("#hwgo").addEventListener("click", (e) => { e.preventDefault(); $("#quiz").scrollIntoView({ behavior: "smooth" }); });
   const jq = $("#jumpquiz"); if (jq) jq.addEventListener("click", () => $("#quiz").scrollIntoView({ behavior: "smooth" }));
 }
 function quizIntro() {
@@ -112,7 +117,7 @@ function quizIntro() {
 function renderQ() {
   const q = Q.questions[Q.order[Q.idx]], done = Q.checked[q.id];
   $("#quiz").innerHTML = `<div class="card qcard"><div class="qhead"><span class="chip">Question ${Q.idx + 1} of ${Q.order.length}</span>
-    <div class="dots" style="margin:0">${Q.order.map((qi, i) => { const c = Q.checked[Q.questions[qi].id]; return `<span class="dot sm ${c ? (c.correct ? "right" : "wrong") : ""} ${i === Q.idx ? "cur" : ""}"></span>`; }).join("")}</div>${/^\*\*\w+ · Calculator\*\*/.test(q.stem) ? '<button class="btn secondary small" type="button" data-calc>Calculator</button>' : ""}${SAFlag.button("lesson", q.id)}</div>
+    <div class="dots" style="margin:0">${Q.order.map((qi, i) => { const c = Q.checked[Q.questions[qi].id]; return `<span class="dot sm ${c ? (c.correct ? "right" : "wrong") : ""} ${i === Q.idx ? "cur" : ""}"></span>`; }).join("")}</div>${/^\*\*\w+ · Calculator\*\*/.test(q.stem) ? '<button class="btn secondary small" type="button" data-calc>Calculator</button>' : ""}<button class="btn secondary small" type="button" data-formulas>Formula chart</button>${SAFlag.button("lesson", q.id)}</div>
     ${rich(q.stem)}
     <div class="choices ${done ? "locked" : ""}" role="radiogroup" aria-label="Answer options">${q.choices.map((c, i) => `<button type="button" class="choice ${done ? (i === done.correctIndex ? "right" : i === Q.answers[q.id] ? "wrong" : "") : ""}" role="radio" aria-checked="${Q.answers[q.id] === i}" data-c="${i}"><span class="letter">${LETTERS[i]}</span><span class="rich">${inlineHtml(c)}</span></button>`).join("")}</div>
     <div id="fb">${done ? feedback(done) : ""}</div>
@@ -151,7 +156,7 @@ document.addEventListener("click", (e) => {
 const partsOf = (q) => ["A", "B", "C", "D"].filter((p) => p < "D" || q.stem.includes("**Part D**")); // calculus questions may have a Part D
 function frqHead(q) {
   return `<p class="eyebrow">FREE RESPONSE${q.kind ? " · " + esc(q.kind.toUpperCase()) : ""}</p>
-    <div class="qhead"><span class="chip">${q.maxPoints} points</span><span class="chip">about ${q.minutes} min</span><span class="chip">${q.calculator ? "Calculator" : "No calculator"}</span>${q.calculator ? '<button class="btn secondary small" type="button" data-calc>Open calculator</button>' : ""}</div>${rich(q.stem)}`;
+    <div class="qhead"><span class="chip">${q.maxPoints} points</span><span class="chip">about ${q.minutes} min</span><span class="chip">${q.calculator ? "Calculator" : "No calculator"}</span>${q.calculator ? '<button class="btn secondary small" type="button" data-calc>Open calculator</button>' : ""}<button class="btn secondary small" type="button" data-formulas>Formula chart</button></div>${rich(q.stem)}`;
 }
 function frqForm(el, q, again) {
   if (q.last && !again) return frqResult(el, q, q.last);
@@ -159,7 +164,7 @@ function frqForm(el, q, again) {
   el.innerHTML = `${frqHead(q)}<form>${partsOf(q).map((p, i) => `<label for="f${q.id}${p}">Your answer to Part ${p}</label><textarea id="f${q.id}${p}" maxlength="1450">${esc(old[i] || "")}</textarea>`).join("")}
     <p class="hint">Show your working and reasons. Type maths simply, for example x^2, sqrt(x), (x+1)/(x-2), x -> inf. Type a matrix by rows: [[1, 2], [3, 4]].</p>
     <div class="actions"><button class="btn" type="submit">Mark my answer</button></div><p class="hint">Marked by AI against ${q.maxPoints} marking points. It can make mistakes, so ask your teacher if a mark looks wrong. It does not change your quiz score.</p></form>`;
-  draw(el);
+  draw(el); el.querySelectorAll("textarea").forEach(FrqMath.attach);
   el.querySelector("form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const b = el.querySelector("[type=submit]"), vals = partsOf(q).map((p) => $(`#f${q.id}${p}`).value.trim());
@@ -180,7 +185,7 @@ function frqResult(el, q, r) {
     <div class="verdict ${ai ? (r.points === q.maxPoints ? "ok" : r.points >= q.maxPoints / 2 ? "warn" : "bad") : "warn"}" role="status">${ai ? `Score: ${r.points} / ${q.maxPoints}` : esc(r.message || "This answer was saved but not marked by AI.")}</div>
     ${ai && ai.summary ? rich(ai.summary) : ""}
     <h3>Marking points</h3>${items.map((it) => `<div class="frqpt"><p>${ai ? `<span class="chip ${it.earned === it.points ? "ok" : "bad"}">${it.earned}/${it.points}</span> ` : ""}<b>${inlineHtml(it.criterion)}</b></p>${it.reason ? `<p class="muted">${inlineHtml(it.reason)}</p>` : ""}</div>`).join("")}
-    <details><summary>Your answer</summary><p class="pre">${esc(r.answer)}</p></details>
+    <details><summary>Your answer</summary><div class="fm-show">${MathText.html(r.answer)}</div></details>
     <details><summary>Model solution</summary>${rich(r.solution)}</details>
     <div class="actions"><button class="btn secondary" type="button" data-again>Improve my answer</button></div>`;
   draw(el);
@@ -195,7 +200,7 @@ async function finish() {
     <div class="bigscore">${r.right} / ${r.total}<span>${r.score}%</span></div>
     <p class="levelline">${badge(r.mastery)} <b>${LEVELS[r.mastery]}</b>${up ? ' <span class="chip ok">Level up! 🎉</span>' : ""}</p>
     <p class="muted">${r.mastery === "mastered" ? "Excellent, you have mastered this topic." : r.mastery === "proficient" ? "Perfect score! Get 100% once more to reach Mastered." : r.score >= 80 ? "Good work, this topic is done. Score 100% to become Proficient." : r.bestScore >= 80 ? "This topic is already done. Score 100% to become Proficient." : r.score >= 70 ? "Almost there. Score 80% or more to finish this topic." : "Read the examples above again, then have another go. 80% finishes this topic."}${r.saved ? "" : " (Teacher preview: not saved.)"}</p>
-    <div class="actions"><button class="btn secondary" id="again" type="button">Try again</button>${Q.next ? `<a class="btn" href="#/l/${Q.next}">Next topic →</a>` : `<a class="btn" href="#/c/${Q.lesson.courseId}">Back to course</a>`}</div></div>`;
+    <div class="actions"><button class="btn secondary" id="again" type="button">Try again</button>${Q.hw ? '<a class="btn" href="/portal#/homework">Back to homework</a>' : Q.next ? `<a class="btn" href="#/l/${Q.next}">Next topic →</a>` : `<a class="btn" href="#/c/${Q.lesson.courseId}">Back to course</a>`}</div></div>`;
   $("#again").addEventListener("click", () => { Q.order = shuffle(Q.questions.map((_, i) => i)); Q.idx = 0; Q.answers = {}; Q.checked = {}; renderQ(); });
 }
 
@@ -208,7 +213,7 @@ async function showPage() {
   const parts = (location.hash || "").replace(/^#\/?/, "").split("/");
   window.scrollTo(0, 0);
   try {
-    if (parts[0] === "l" && parts[1]) return await viewLesson(Number(parts[1]));
+    if (parts[0] === "l" && parts[1]) { Q.hw = parts[2] === "hw"; return await viewLesson(Number(parts[1])); } // …/hw: opened from the homework list
     if (parts[0] === "c" && parts[1]) return await viewCourse(Number(parts[1]));
     const pub = (await api("/api/learn/public")).courses;
     $("#main").innerHTML = `<h1>Free courses</h1>${pub.length ? pub.map((c) => `<a class="card topicrow linkrow2" style="padding:1rem 1.15rem" href="#/c/${c.id}"><div class="main"><h3>${esc(c.title)}</h3><p class="muted">${esc([c.grade, c.description].filter(Boolean).join(" · "))}</p></div></a>`).join("") : '<p class="muted">No public courses yet.</p>'}

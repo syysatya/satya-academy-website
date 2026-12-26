@@ -24,7 +24,7 @@
 <script src="/teacher-payments.js"></script>
 <script src="/teacher-reviews.js"></script>
 <script src="/teacher-classai.js"></script>
-<script src="/teacher-bugs.js"></script>
+<script src="/teacher-bugs.js"></script><script src="/teacher-product.js"></script>
 <script src="/class-share.js"></script>
 <script src="/teacher-sessions.js"></script>
 <script src="/teacher-manage.js"></script>
@@ -97,6 +97,7 @@ const ADMIN_TABS = [
   { id: "classai", icon: "🎙️", label: "Class AI", group: "Quality control", note: "Recorded classes: AI summaries, talk time, possible violations" },
   { id: "live", icon: "🔴", label: "Live classes", group: "Quality control", note: "Classes happening now: started, teacher and students joined (without joining)" },
   { id: "bugs", icon: "🐞", label: "Bug tracker", group: "Quality control", note: "Reported problems, status, after-class feedback" },
+  { id: "product", icon: "🚀", label: "Product & development", group: "System", note: "Plan features, follow work from idea to live, releases" },
   { id: "health", icon: "🩺", label: "System health", group: "System", note: "Site speed, database and storage use vs the paid plan" },
 ];
 function viewAdminHome(badge) {
@@ -174,6 +175,7 @@ async function renderView() {
   else if (tab === "health") await viewHealth();
   else if (tab === "live") await viewLive();
   else if (tab === "bugs") await viewBugs();
+  else if (tab === "product") await viewProduct();
   else await viewMarking();
 }
 async function guarded(button, fn) {
