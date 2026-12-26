@@ -72,3 +72,17 @@ test("with LEARN_SHEETS off nothing about sheets is touched or locked (the live 
   const lesson = await call(handleLearn, "/api/learn/lessons/71", S); assert.equal(lesson.status, 200);
   assert.deepEqual((await lesson.json()).sheets, []);
 });
+
+test("folders: sheets move in and out, an import can name a folder, and a student cannot move sheets", async () => {
+  const { T, S, sheets } = await setup(), list = async () => (await (await sheets("/api/teach/lsheets", T)).json()).sheets;
+  const text = "=== A | notes | AP Precalculus | 1.1 ===\nQ [[ans: 1]]\n=== B | homework | AP Precalculus | 1.1 ===\nQ [[ans: 2]]";
+  await sheets("/api/teach/lsheets/bulk", T, { text, folder: "  Unit 1   sheets " });
+  assert.deepEqual((await list()).map((x) => x.folder), ["Unit 1 sheets", "Unit 1 sheets"]);
+  await sheets("/api/teach/lsheets/bulk", T, { text });
+  assert.ok((await list()).every((x) => x.folder === "Unit 1 sheets"), "importing again keeps the folder");
+  const ids = (await list()).map((x) => x.id);
+  assert.equal((await sheets("/api/teach/lsheets/folder", S, { ids, folder: "X" })).status, 401);
+  assert.equal((await sheets("/api/teach/lsheets/folder", T, { ids: [], folder: "X" })).status, 400);
+  assert.equal((await (await sheets("/api/teach/lsheets/folder", T, { ids: [ids[0]], folder: "" })).json()).moved, 1);
+  assert.deepEqual((await list()).map((x) => x.folder).sort(), ["", "Unit 1 sheets"]);
+});

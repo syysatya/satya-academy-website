@@ -6,7 +6,8 @@
 //   POST /api/lsheet/<token>/check     { blankId, value } -> { correct, tries, answer? }  (the answer comes back only when it is right)
 //   POST /api/lsheet/<token>/reveal    { blankId } -> { text }  for click-to-reveal words
 //   GET  /api/teach/lesson-index       courses and their lessons, for attaching sheets
-//   POST /api/teach/lsheets/bulk       { text } many sheets at once: "=== Title | notes | Course | Lesson ===" then the sheet text
+//   POST /api/teach/lsheets/bulk       { text, folder? } many sheets at once: "=== Title | notes | Course | Lesson ===" then the sheet text
+//   POST /api/teach/lsheets/folder     { ids, folder } keep these sheets in a folder on My sheets ("" takes them out)
 //   DELETE /api/teach/lsheets/<id>     delete a sheet and its progress
 //   POST /api/teach/lessons/<id>/unlock { userId, unlocked } open (or lock again) a lesson for one student
 //   POST /api/teach/live               { lessonId, userIds, open } open (or close) the lesson's notes and practice sheets for students in a live class
@@ -86,6 +87,7 @@ export async function redoLessonSheets(db: D1Database, userId: number, lessonId:
 async function lessonOf(db: D1Database, lessonId: number): Promise<Row | null> {
   return lessonId ? await db.prepare("SELECT l.id, l.title, l.unit_title AS unitTitle, l.course_id AS courseId, c.title AS courseTitle FROM lessons l JOIN courses c ON c.id = l.course_id WHERE l.id = ?").bind(lessonId).first<Row>() : null;
 }
+const folderName = (v: unknown) => text(v, 200).replace(/\s+/g, " ").trim().slice(0, 80);
 const kindOf = (v: unknown) => KIND_NAMES[String(v || "").trim().toLowerCase()] || "";
 
 export async function handleLearnSheets(request: Request, env: Env): Promise<Response | null> {
@@ -147,9 +149,16 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
       return json({ courses: [...map.values()] });
     }
     if (p === "/api/teach/lsheets" && method === "GET") {
-      const r = await db.prepare(`SELECT s.id, s.token, s.title, s.kind, s.lesson_id AS lessonId, s.updated_at AS updatedAt, l.title AS lessonTitle, l.unit_title AS unitTitle, c.title AS courseTitle, c.id AS courseId
+      const r = await db.prepare(`SELECT s.id, s.token, s.title, s.kind, s.folder, s.lesson_id AS lessonId, s.updated_at AS updatedAt, l.title AS lessonTitle, l.unit_title AS unitTitle, c.title AS courseTitle, c.id AS courseId
         FROM lesson_sheets s LEFT JOIN lessons l ON l.id = s.lesson_id LEFT JOIN courses c ON c.id = l.course_id WHERE s.teacher_id = ? OR ? = 1 ORDER BY c.title COLLATE NOCASE, l.position, l.id, s.kind, s.id LIMIT 500`).bind(t.id, t.isAdmin ? 1 : 0).all<Row>();
       return json({ sheets: r.results });
+    }
+    const toFolder = (id: unknown, folder: string) => db.prepare("UPDATE lesson_sheets SET folder = ? WHERE id = ? AND (teacher_id = ? OR ? = 1)").bind(folder, id, t.id, t.isAdmin ? 1 : 0);
+    if (p === "/api/teach/lsheets/folder" && method === "POST") {
+      const b = await readJson(request), sheetIds = Array.isArray(b.ids) ? [...new Set(b.ids.map(Number).filter((x) => x > 0))].slice(0, 500) : [];
+      if (!sheetIds.length) return fail("Tick at least one sheet.");
+      const r = await db.batch(sheetIds.map((x) => toFolder(x, folderName(b.folder))));
+      return json({ ok: true, moved: r.reduce((n, x) => n + Number(x.meta.changes || 0), 0) });
     }
     const one = p.match(/^\/api\/teach\/lsheets\/(\d+)$/);
     if (one && method === "GET") {
@@ -187,7 +196,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
       try { const r = await save(title, source, kind, lessonId, id); return json({ ok: true, ...r }, r.updated ? 200 : 201); } catch (e) { if ((e as Error).message === "not_found") return fail("Sheet not found.", 404); throw e; }
     }
     if (p === "/api/teach/lsheets/bulk" && method === "POST") {
-      const b = await readJson(request), raw = text(b.text, 2000000);
+      const b = await readJson(request), raw = text(b.text, 2000000), folder = folderName(b.folder);
       const parts = raw.replace(/\r\n?/g, "\n").split(/^===\s*(.+?)\s*===\s*$/m); // [before, header1, body1, header2, body2, ...]
       if (parts.length < 3) return fail("Start each sheet with a line like: === 1.1 Change in Tandem | notes | AP Precalculus | 1.1 ===");
       const lessons = (await db.prepare("SELECT l.id, l.title, c.title AS course FROM lessons l JOIN courses c ON c.id = l.course_id").all<Row>()).results;
@@ -209,6 +218,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
           else note = `Saved without a lesson: no lesson matches "${lessonRaw}"${courseRaw ? ` in "${courseRaw}"` : ""}.`;
         }
         const r = await save(title, source2, kind, lessonId);
+        if (folder) await toFolder(r.id, folder).run(); // no folder chosen: an updated sheet stays where it is
         results.push({ title, status: r.updated ? "updated" : "created", ...(note ? { message: note } : {}) });
       }
       return json({ ok: true, results });

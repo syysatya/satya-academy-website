@@ -12,8 +12,10 @@ h1{margin:0;font-size:1.2rem}h2{font-size:1.1rem;margin:.2rem 0 .6rem;color:var(
 .row{display:flex;gap:.6rem;align-items:center;padding:.45rem 0;border-top:1px solid #e3e8f0;flex-wrap:wrap}.row .t{flex:1;min-width:180px;font-weight:600}
 .k{font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 10px;background:#e3e8f0;color:var(--navy);text-transform:uppercase;letter-spacing:.04em}.k.notes{background:#bfe3ff}.k.practice{background:#bdeccf}.k.homework{background:#ffdcb8}
 button,.btn{font:600 .85rem Figtree,sans-serif;border:0;border-radius:999px;padding:.35rem .9rem;background:var(--navy);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}.btn.alt,button.alt{background:#e3e8f0;color:var(--navy)}button.del{background:#fde8e6;color:#a1271b}
-textarea,select{font:inherit;border:1px solid #c9d2e0;border-radius:8px;padding:.45rem}textarea{width:100%;height:200px;font:13px/1.5 ui-monospace,Menlo,monospace}
+textarea,select{max-width:100%;font:inherit;border:1px solid #c9d2e0;border-radius:8px;padding:.45rem}textarea{width:100%;height:200px;font:13px/1.5 ui-monospace,Menlo,monospace}
 code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:.85em}.muted{color:var(--muted)}.res{margin:.3rem 0;font-size:.9rem}.res.skipped{color:#a1271b}.res.created,.res.updated{color:#0f7a43}
+.fold{border:1px solid #d7deea;border-radius:10px;margin:.6rem 0;padding:0 .9rem}.fold[open]{padding-bottom:.4rem}.fold summary{cursor:pointer;font-weight:700;color:var(--navy);padding:.6rem 0}.fold summary .muted{font-weight:500}
+.mv{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.8rem;padding-top:.8rem;border-top:2px solid #e3e8f0}.mv input,#bulkfold{font:inherit;border:1px solid #c9d2e0;border-radius:8px;padding:.35rem .6rem;max-width:100%}
 </style><script src="/features.js" data-needs="sheets"></script></head><body>
 <div class="top"><h1>My sheets</h1><span><a href="/learn-sheet">＋ New sheet</a> · <a href="/teach">Teacher dashboard</a></span></div>
 <main id="app"><div class="card">Loading…</div></main>
@@ -22,24 +24,32 @@ const $ = (s, r = document) => r.querySelector(s), esc = (s) => String(s ?? "").
 const api = (path, body, method) => fetch(path, body || method ? { method: method || "POST", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined } : {}).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "Something went wrong."), { status: r.status }); return j; });
 const KIND = { notes: "Class notes", practice: "Practice", homework: "Homework" };
 let IDX = { courses: [] }, LASTRES = "";
+const SHUT = new Set(); // folders closed on this visit stay closed when the list reloads
 
 async function load() {
   let list, students = [];
   try { [list, IDX] = await Promise.all([api("/api/teach/lsheets"), api("/api/teach/lesson-index")]); }
   catch (e) { return ($("#app").innerHTML = `<div class="card">${e.status === 401 ? 'Please <a href="/login?next=/my-sheets">log in</a> as a teacher.' : esc(e.message)}</div>`); }
   try { students = (await api("/api/teach/hw-students")).students; } catch (e) { /* unlock form stays empty */ }
-  const groups = new Map();
-  list.sheets.forEach((x) => { const k = x.courseTitle ? `${x.courseTitle} › ${x.unitTitle ? x.unitTitle + " › " : ""}${x.lessonTitle}` : "Not attached to a lesson yet"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+  const row = (x) => `<div class="row"><input type="checkbox" data-pick="${x.id}" aria-label="Select ${esc(x.title)}"><span class="k ${x.kind}">${KIND[x.kind] || x.kind}</span><span class="t">${esc(x.title)}</span>
+    <a class="btn alt" href="/learn-sheet?t=${x.token}">Open</a><a class="btn alt" href="/learn-sheet?edit=${x.id}">Edit</a><button class="alt" data-copy="${x.token}">Copy student link</button><button class="del" data-del="${x.id}" data-title="${esc(x.title)}">Delete</button></div>`;
+  const byLesson = (sheets) => { const groups = new Map();
+  sheets.forEach((x) => { const k = x.courseTitle ? `${x.courseTitle} › ${x.unitTitle ? x.unitTitle + " › " : ""}${x.lessonTitle}` : "Not attached to a lesson yet"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+  return [...groups.entries()].map(([g, xs]) => `<h3>${esc(g)}</h3>${xs.map(row).join("")}`).join(""); };
+  const folders = [...new Set(list.sheets.map((x) => x.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+  const loose = list.sheets.filter((x) => !x.folder);
   $("#app").innerHTML = `
   <div class="card"><h2>Your sheets (${list.sheets.length})</h2>${list.sheets.length ? "" : '<p class="muted">No sheets yet. Click “＋ New sheet”, or import many at once below.</p>'}
-  ${[...groups.entries()].map(([g, xs]) => `<h3>${esc(g)}</h3>${xs.map((x) => `<div class="row"><span class="k ${x.kind}">${KIND[x.kind] || x.kind}</span><span class="t">${esc(x.title)}</span>
-    <a class="btn alt" href="/learn-sheet?t=${x.token}">Open</a><a class="btn alt" href="/learn-sheet?edit=${x.id}">Edit</a><button class="alt" data-copy="${x.token}">Copy student link</button><button class="del" data-del="${x.id}" data-title="${esc(x.title)}">Delete</button></div>`).join("")}`).join("")}</div>
+  ${folders.map((f) => { const xs = list.sheets.filter((x) => x.folder === f); return `<details class="fold" data-fold="${esc(f)}"${SHUT.has(f) ? "" : " open"}><summary>📁 ${esc(f)} <span class="muted">(${xs.length})</span></summary>${byLesson(xs)}</details>`; }).join("")}
+  ${byLesson(loose)}
+  ${list.sheets.length ? `<div class="mv"><b>Move ticked sheets to</b><input id="mvname" list="foldlist" maxlength="80" placeholder="Folder name (new or existing)"><button id="mvgo">Move</button><button class="alt" id="mvout">Take out of folder</button><span id="mvmsg" class="muted"></span></div>` : ""}
+  <datalist id="foldlist">${folders.map((f) => `<option value="${esc(f)}">`).join("")}</datalist></div>
 
   <div class="card"><h2>Import many sheets at once</h2>
   <p class="muted" style="margin-top:0">One text (or .md) file, with this line above each sheet: <code>=== Title | type | Course | Lesson ===</code><br>
   Type is <code>notes</code>, <code>practice</code> or <code>homework</code>. Course and lesson are matched by name (<code>1.1</code> is enough if only one lesson starts with it). Importing the same title again updates that sheet.</p>
   <textarea id="bulk" placeholder="=== 1.1 Change in Tandem | notes | AP Precalculus | 1.1 ===&#10;# 1.1 Change in Tandem&#10;...sheet text with [[ans: ...]] blanks...&#10;=== 1.1 Practice | practice | AP Precalculus | 1.1 ===&#10;..."></textarea>
-  <p><input type="file" id="bulkfile" accept=".md,.txt,text/plain,text/markdown"> <button id="bulkgo">Import</button></p><div id="bulkres">${LASTRES}</div></div>
+  <p><input type="file" id="bulkfile" accept=".md,.txt,text/plain,text/markdown"> <input id="bulkfold" list="foldlist" maxlength="80" placeholder="Folder (optional)" aria-label="Folder for the imported sheets"> <button id="bulkgo">Import</button></p><div id="bulkres">${LASTRES}</div></div>
 
   <div class="card"><h2>Live class: open notes and practice</h2>
   <p class="muted" style="margin-top:0">Class notes and practice sheets open for students only while you have the class live (they close after 4 hours). Tick the students in your class, choose the lesson, then open.</p>
@@ -61,9 +71,14 @@ async function load() {
   <button id="uopen">Open it</button> <button class="alt" id="ulock">Lock again</button> <span id="umsg" class="muted"></span></div>`;
   document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => { const u = location.origin + "/learn-sheet?t=" + b.dataset.copy; try { await navigator.clipboard.writeText(u); b.textContent = "Copied ✓"; } catch (e) { prompt("Copy this link:", u); } });
   document.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => { if (!confirm(`Delete “${b.dataset.title}” and every student's answers on it?`)) return; try { await api("/api/teach/lsheets/" + b.dataset.del, null, "DELETE"); load(); } catch (e) { alert(e.message); } });
+  document.querySelectorAll("[data-fold]").forEach((d) => d.ontoggle = () => (d.open ? SHUT.delete(d.dataset.fold) : SHUT.add(d.dataset.fold)));
+  const move = (out) => async () => { const m = $("#mvmsg"), ids = [...document.querySelectorAll("[data-pick]:checked")].map((x) => +x.dataset.pick), folder = out ? "" : $("#mvname").value.trim();
+    if (!ids.length) return (m.textContent = "Tick at least one sheet first."); if (!out && !folder) return (m.textContent = "Type a folder name.");
+    try { await api("/api/teach/lsheets/folder", { ids, folder }); load(); } catch (e) { m.textContent = e.message; } };
+  if ($("#mvgo")) { $("#mvgo").onclick = move(false); $("#mvout").onclick = move(true); }
   $("#bulkfile").onchange = async (e) => { const f = e.target.files[0]; if (f) $("#bulk").value = await f.text(); };
   $("#bulkgo").onclick = async () => { const out = $("#bulkres"); out.textContent = "Importing…";
-    try { const r = await api("/api/teach/lsheets/bulk", { text: $("#bulk").value }); LASTRES = r.results.map((x) => `<div class="res ${x.status}">${x.status === "skipped" ? "✗" : "✓"} ${esc(x.title)} — ${x.status}${x.message ? ". " + esc(x.message) : ""}</div>`).join(""); await load(); }
+    try { const r = await api("/api/teach/lsheets/bulk", { text: $("#bulk").value, folder: $("#bulkfold").value }); LASTRES = r.results.map((x) => `<div class="res ${x.status}">${x.status === "skipped" ? "✗" : "✓"} ${esc(x.title)} — ${x.status}${x.message ? ". " + esc(x.message) : ""}</div>`).join(""); await load(); }
     catch (e) { out.innerHTML = `<div class="res skipped">${esc(e.message)}</div>`; } };
   $("#lc").onchange = () => { const c = IDX.courses.find((x) => String(x.id) === $("#lc").value); $("#ll").innerHTML = '<option value="">Lesson</option>' + (c ? c.lessons.map((l) => `<option value="${l.id}">${esc(l.title)}</option>`).join("") : ""); };
   const picked = (box) => [...document.querySelectorAll(box + " input:checked")].map((x) => +x.value);
