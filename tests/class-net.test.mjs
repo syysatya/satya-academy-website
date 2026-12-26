@@ -55,3 +55,10 @@ test("voice watchdog: no packets at all from a live mic is noticed, fetched agai
   assert.equal(R.voice(0, { mic: true, got: 90, paused: true }).act, "play");
   assert.equal(R.grade({ ...ok, silent: "Asha" }).why, "voice");
 });
+
+test("screen share: sharp by default; weak internet lowers the picture count more than the detail of each picture", () => {
+  const [b0, f0] = R.screen(0), [b1, f1] = R.screen(1), [b2, f2] = R.screen(2);
+  assert.ok(b0 >= 3000000 && b0 > b1 && b1 > b2);
+  assert.ok(b1 / f1 >= 200000 && b2 / f2 >= 160000, "bits for each picture stay enough for text");
+  assert.ok(f0 > f1 && f1 > f2);
+});

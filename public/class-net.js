@@ -34,7 +34,7 @@ const NetRules = {
     return { n, act: n === 3 || n === 8 ? "fetch" : n === 14 ? "restart" : n > 14 && n % 10 === 0 ? "fetch" : "" }; // 6 s, 16 s, 28 s, then every 20 s
   },
   cam(lvl, rate, by) { return lvl >= 2 ? [60000, 4, false] : lvl === 1 ? [Math.min(rate, 150000), Math.max(by, 2), true] : [rate, by, true]; },
-  screen(lvl) { return lvl >= 2 ? [350000, 4] : lvl === 1 ? [700000, 8] : [1500000, 15]; },
+  screen(lvl) { return lvl >= 2 ? [500000, 3] : lvl === 1 ? [1200000, 5] : [4000000, 15]; }, // weak internet: fewer pictures a second, so each one keeps readable text
   // Automatic voice cushion: extra waiting time so late packets still arrive. null = the browser decides.
   cushion(cur, s, calm) {
     if (s.gaps >= 4 || s.jitter >= 50) return Math.max(cur || 0, Math.min(400, Math.max(120, Math.round(((s.jitter || 0) * 3 + 60) / 20) * 20)));
@@ -85,6 +85,8 @@ if (typeof document !== "undefined") (function () {
       if (r.type === "remote-inbound-rtp" && r.kind === "audio") { const loc = by[r.localId]; if (AV.audioSender && loc && AV.audioSender.track && by[loc.mediaSourceId] && by[loc.mediaSourceId].trackIdentifier !== AV.audioSender.track.id) return;
         if (r.fractionLost != null) s.upLoss = r.fractionLost * 100; if (r.jitter != null) s.upJitter = r.jitter * 1000; }
       if (r.type === "outbound-rtp" && r.kind === "video" && r.qualityLimitationReason && r.qualityLimitationReason !== "none") s.limit = r.qualityLimitationReason;
+      if (r.kind === "video" && r.frameWidth && (r.type === "outbound-rtp" ? AV.screen && AV.screen.tr && r.mid === AV.screen.tr.mid : r.type === "inbound-rtp" && /-screen$/.test((AV.byMid.get(r.mid) || {}).name || ""))) {
+        const d = diff(r, ["bytesSent", "bytesReceived"]); s.scr = `${r.frameWidth}×${r.frameHeight}`; s.scrRate = d.dt ? (d.bytesSent + d.bytesReceived) * 8 / d.dt / 1000 : null; if (r.type === "outbound-rtp") s.scrLimit = { bandwidth: "internet speed", cpu: "a busy computer" }[r.qualityLimitationReason] || ""; }
       if (r.type !== "inbound-rtp" || r.kind !== "audio") return;
       const info = AV.byMid.get(r.mid) || {}, d = diff(r, ["packetsLost", "packetsReceived", "concealedSamples", "silentConcealedSamples", "totalSamplesReceived", "jitterBufferDelay", "jitterBufferEmittedCount"]);
       if (!/-audio$/.test(info.name || "")) return;
@@ -159,12 +161,17 @@ if (typeof document !== "undefined") (function () {
     if (l > was) toast(l >= 2 ? "Weak internet: your camera is paused so your voice stays clear. It comes back on its own." : "Weak internet: camera and screen share are lighter so your voice stays clear.");
     else if (!l) toast("Internet is steady again: full picture quality is back.");
   }
-  let scrKey = null, scrSender = null;
+  // Everything about how my screen is sent is set here, one change at a time: two changes at once can cancel each other,
+  // which could leave the picture at the small starting size. Half size for the first 2.5 s (it appears at once), then full.
+  let scrBusy = false;
   async function applyScreen() {
-    const sd = AV.screen && AV.screen.tr && AV.screen.tr.sender; if (!sd) { scrSender = null; return; }
-    const [rate, fps] = R.screen(lvl()), key = rate + ":" + fps; if (scrSender === sd && scrKey === key) return;
-    try { const q = sd.getParameters(); if (!q.encodings || !q.encodings[0]) return; q.encodings[0].maxBitrate = rate; q.encodings[0].maxFramerate = fps; await sd.setParameters(q); scrSender = sd; scrKey = key; } catch (e) { /* tried again at the next check */ }
+    const sc = AV.screen, sd = sc && sc.tr && sc.tr.sender; if (!sd || scrBusy) return; scrBusy = true;
+    try {
+      const [rate, fps] = R.screen(lvl()), by = Date.now() - (sc.at || 0) < 2400 ? 2 : 1, q = sd.getParameters(), e = q.encodings && q.encodings[0];
+      if (e && (e.maxBitrate !== rate || e.maxFramerate !== fps || (e.scaleResolutionDownBy || 1) !== by)) { Object.assign(e, { maxBitrate: rate, maxFramerate: fps, scaleResolutionDownBy: by }); await sd.setParameters(q); }
+    } catch (e) { /* tried again at the next check, 2 s later */ } finally { scrBusy = false; }
   }
+  window.CN.screen = applyScreen;
   const target = () => N.delay === "auto" ? N.cush : Number(N.delay);
   const canDelay = typeof RTCRtpReceiver !== "undefined" && "jitterBufferTarget" in RTCRtpReceiver.prototype;
   function applyDelay() { if (!canDelay) return; const t = target(); for (const p of AV.peers.values()) if (p.rx) try { if (p.rx.jitterBufferTarget !== t) p.rx.jitterBufferTarget = t; } catch (e) {} }
@@ -219,7 +226,7 @@ if (typeof document !== "undefined") (function () {
     const away = [...N.peers.values()].filter((p) => Date.now() - p.at < 25000), weak = away.find((p) => R.grade({ on: true, ...p }).g === "bad");
     el("why").textContent = !s.on ? "Join video to measure your voice connection." : g.why ? R.WHY[g.why] : weak ? `Your side is fine. ${weak.name}'s connection is weak.` : "Your voice connection is healthy.";
     el("tip").textContent = g.why ? R.TIP[g.why] : weak ? `Ask ${weak.name} to turn the camera off, close other tabs and sit closer to the Wi-Fi.` : "";
-    const cells = [["Ping", ms(s.rtt)], ["Jitter", ms(s.jitter)], ["Voice delay", ms(s.delay)], ["Upload loss", pc1(s.upLoss)], ["Download loss", pc1(s.downLoss)], ["Voice gaps", pc1(s.gaps)], ["Sending", rate(s.up)], ["Receiving", rate(s.down)], ["Board ping", ms(N.board)], ["Mic processing", s.on ? ms(s.mic) : "–"], ["Computer lag", ms(s.lag)], ["Path", s.path || "–"]];
+    const cells = [["Ping", ms(s.rtt)], ["Jitter", ms(s.jitter)], ["Voice delay", ms(s.delay)], ["Upload loss", pc1(s.upLoss)], ["Download loss", pc1(s.downLoss)], ["Voice gaps", pc1(s.gaps)], ["Sending", rate(s.up)], ["Receiving", rate(s.down)], ["Board ping", ms(N.board)], ["Mic processing", s.on ? ms(s.mic) : "–"], ["Computer lag", ms(s.lag)], ["Path", s.path || "–"]].concat(s.scr ? [["Screen share", s.scr], ["Screen data", rate(s.scrRate)]] : []);
     el("grid").innerHTML = cells.map(([k, v]) => `<div><b>${esc(v)}</b><span>${k}</span></div>`).join("");
     const teacher = B.me && B.me.teacher, rows = (s.who || []).map((w) => { const p = N.peers.get(w.key), live = p && Date.now() - p.at < 25000, all = live && p.rtt != null && s.rtt != null && w.delay != null ? s.rtt / 2 + p.rtt / 2 + w.delay + 40 : null; // 40 ms: packing and playing sound
       return `<p><i class="d cn-${live ? R.grade({ on: true, ...p }).g : "off"}"></i> <b>${esc(w.name || "")}</b> ${live ? `· ping ${ms(p.rtt)} · jitter ${ms(p.jitter)} · loss up ${pc1(p.upLoss)}, down ${pc1(p.downLoss)}` : teacher ? '<span class="m">· no numbers yet (they may need to reload once)</span>' : ""}${all != null ? `<br><span class="m">Their voice reaches you in about ${ms(all)}</span>` : ""}</p>`; });
@@ -257,7 +264,7 @@ if (typeof document !== "undefined") (function () {
     copy() { const s = smooth(), h = N.hist, max = (k) => h.reduce((a, x) => Math.max(a, x[k] || 0), 0);
       const t = [`Satya Classroom connection report`, `Class ${SID} · ${new Date().toLocaleString()} · ${B.me && B.me.teacher ? "teacher" : "student"}`, `Quality: ${WORD[R.grade(s).g]}`,
         `Ping ${ms(s.rtt)} (worst ${ms(max("rtt"))}) · jitter ${ms(s.jitter)} (worst ${ms(max("jitter"))}) · voice delay ${ms(s.delay)}`, `Loss: up ${pc1(s.upLoss)} (worst ${pc1(max("upLoss"))}), down ${pc1(s.downLoss)} (worst ${pc1(max("downLoss"))}) · gaps ${pc1(s.gaps)}`,
-        `Sending ${rate(s.up)}, receiving ${rate(s.down)}, room to send ${rate(s.room)} · ${s.path || "-"} · limited by ${s.limit || "nothing"}`, `Board ping ${ms(N.board)} · computer lag ${ms(s.lag)} · mic processing ${ms(s.mic)}`,
+        `Sending ${rate(s.up)}, receiving ${rate(s.down)}, room to send ${rate(s.room)} · ${s.path || "-"} · limited by ${s.limit || "nothing"}`, s.scr ? `Screen share ${s.scr} at ${rate(s.scrRate)}${s.scrLimit ? " · held back by " + s.scrLimit : ""}` : "No screen share", `Board ping ${ms(N.board)} · computer lag ${ms(s.lag)} · mic processing ${ms(s.mic)}`,
         `Voice first ${N.mode} (level ${lvl()}) · voice delay setting ${N.delay} · noise filter ${AV.strong ? "strong" : "normal"} · screen share ${AV.screen ? "on" : "off"} · people ${AV.peers.size + 1}`,
         ...[...N.peers.values()].map((p) => `${p.teacher ? "Teacher" : "Student"}: ping ${ms(p.rtt)}, jitter ${ms(p.jitter)}, loss up ${pc1(p.upLoss)} down ${pc1(p.downLoss)}`), navigator.userAgent].join("\n");
       navigator.clipboard.writeText(t).then(() => toast("Report copied."), () => prompt("Copy this report:", t)); },

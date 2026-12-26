@@ -1417,14 +1417,14 @@ async function shareStart(source, label) {
     let tr = null, ta = null;
     try {
       if (!AV.on) throw new Error("video off");
-      tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ scaleResolutionDownBy: 2, maxBitrate: 1500000, maxFramerate: 15, priority: "medium" }] });
+      tr = AV.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: [{ scaleResolutionDownBy: 2, maxBitrate: 4000000, maxFramerate: 15, priority: "medium" }] });
       try { const ps = tr.sender.getParameters(); ps.degradationPreference = "maintain-resolution"; await tr.sender.setParameters(ps); } catch (e) {}
       ta = sound ? AV.pc.addTransceiver(sound, { direction: "sendonly", sendEncodings: [{ maxBitrate: 96000 }] }) : null;
       await AV.pc.setLocalDescription(await AV.pc.createOffer());
       const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: AV.pc.localDescription.sdp,
         tracks: [{ location: "local", mid: tr.mid, trackName: name + "-screen" }].concat(ta ? [{ location: "local", mid: ta.mid, trackName: name + "-saudio" }] : []) });
       await AV.pc.setRemoteDescription(r.sessionDescription);
-      AV.screen = { track, tr, sound, ta, name }; track.onended = shareStop; shareSharpen(tr.sender);
+      AV.screen = { track, tr, sound, ta, name, at: Date.now() }; track.onended = shareStop; shareSharpen(tr.sender);
       toast(sound ? "Sharing screen with sound." : "You are sharing your screen."); shareBar(true, sound ? "🔴 Your screen (with sound) is being shared" : "🔴 Your screen is being shared");
       $("#avscreen").setAttribute("aria-pressed", "true"); avAnnounce();
       if (B.me.teacher) screenTab(AV.key, label || "My screen", true);
@@ -1437,10 +1437,8 @@ async function shareStart(source, label) {
   done();
 }
 // The first picture goes out at half size (about a quarter of the data) so students see it at once; full sharpness follows.
-function shareSharpen(sender) {
-  setTimeout(async () => { if (!AV.screen || AV.screen.tr.sender !== sender) return;
-    try { const q = sender.getParameters(); if (!q.encodings || !q.encodings[0]) return; q.encodings[0].scaleResolutionDownBy = 1; await sender.setParameters(q); } catch (e) { /* stays at half size */ } }, 2500);
-}
+// (class-net.js sets the size and the data limit, and tries again every 2 seconds until they are right.)
+function shareSharpen(sender) { setTimeout(() => { if (AV.screen && AV.screen.tr.sender === sender && window.CN) CN.screen(); }, 2500); }
 // A shared screen that stays black: drop that one video and fetch it again (the sender then sends a fresh full picture).
 function screenRepull(key) {
   const p = AV.peers.get(key); if (!p || !AV.on || !p.names) return;
