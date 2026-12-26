@@ -39,6 +39,10 @@ math-field:focus-within{border-color:#2d6cdf;outline:none}
 .ed input{font:600 1rem Figtree,sans-serif;margin-bottom:.6rem}.ed textarea{height:46vh}.ed button{font:600 1rem Figtree,sans-serif;border:0;border-radius:999px;padding:.6rem 1.3rem;background:var(--navy);color:#fff;cursor:pointer;margin-top:.6rem}
 .ed code{background:#eef1f6;padding:1px 5px;border-radius:4px}
 @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tablewrap{overflow-x:auto}.bl{flex-wrap:wrap}.bl .ck{white-space:nowrap}
+.bl.there{outline:3px solid #f5a524;outline-offset:3px;border-radius:8px;position:relative}.bl.there::after{content:attr(data-who);position:absolute;right:0;top:-1.35rem;background:#f5a524;color:#14213d;font-size:.7rem;font-weight:700;line-height:1.3;border-radius:6px;padding:0 6px;white-space:nowrap;z-index:2}
+.bl .again{background:#e3e8f0;color:var(--navy)}
+.top select{font:600 .9rem Figtree,sans-serif;border:0;border-radius:999px;padding:.3rem .7rem;max-width:230px}.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:#8a97ab;margin-right:.3rem}.dot.on{background:#35d07f}.top label{font-size:.9rem}
 </style><script src="/features.js" data-needs="sheets"></script></head><body>
 <div id="app"></div>
 <script>
@@ -90,9 +94,17 @@ async function author() {
   };
 }
 
+// ---------- one worksheet, shared live ----------
+// A student always works on their own copy. The teacher opens the same copy ("desk"), and both screens show every choice, tick, typed answer,
+// wrong try and ✓ as it happens (cloudflare/sheet-live.ts). Without a student chosen, the teacher just previews the sheet.
+const CID = Math.random().toString(36).slice(2, 12);
+const L = { token: "", d: null, desk: 0, ws: null, wait: 1000, w: new Map(), here: [], students: null, picked: false, drafts: {}, timers: {}, loadNo: 0 };
+const sheetUrl = (s) => "/api/lsheet/" + L.token + (s ? "?s=" + s : "");
+
 async function open(token) {
+  L.token = token; L.desk = +q.get("s") || 0; L.picked = !!L.desk;
   let d;
-  try { d = await api("/api/lsheet/" + token); }
+  try { d = await api(sheetUrl(L.desk)); }
   catch (e) { return (app.innerHTML = `<div class="msg">${e.status === 401 ? 'Please <a href="/login">log in</a> to open this sheet.' : esc(e.message)}</div>`); }
   document.title = d.title + " | Satya Academy";
   await ready(() => window.lessonHtml && window.katex && window.MathfieldElement);
@@ -103,53 +115,130 @@ async function open(token) {
   const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), hits = [];
   while (walker.nextNode()) if (/§§B\d+§§/.test(walker.currentNode.nodeValue)) hits.push(walker.currentNode);
   hits.forEach((t) => { const frag = document.createDocumentFragment();
-    t.nodeValue.split(/(§§B\d+§§)/).forEach((part) => { const m = part.match(/^§§B(\d+)§§$/); if (!m) return part && frag.appendChild(document.createTextNode(part)); frag.appendChild(widget(token, d, kinds["b" + m[1]])); });
+    t.nodeValue.split(/(§§B\d+§§)/).forEach((part) => { const m = part.match(/^§§B(\d+)§§$/); if (!m) return part && frag.appendChild(document.createTextNode(part));
+      const wrap = document.createElement("span"), b = kinds["b" + m[1]]; frag.appendChild(wrap); if (b) { L.w.set(b.id, { b, wrap }); wrap.addEventListener("focusin", () => live() && say({ t: "at", b: b.id })); } });
     t.parentNode.replaceChild(frag, t); });
   if (d.kind === "homework") box.insertAdjacentHTML("beforeend", '<p style="margin:1.2rem 0 0;font-size:.85rem;opacity:.75">AI-generated, expert-reviewed. If you still find any errors, please let us know.</p>');
   const bar = document.createElement("div"); bar.className = "top";
-  bar.innerHTML = `<span><b>${esc(d.title)}</b>${d.lesson ? ` · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a>` : ""}${d.owner ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a> · <a style="color:#bfe3ff" href="/my-sheets">My sheets</a>` : ""}</span><span class="sc" id="sc"></span>`;
+  bar.innerHTML = `<span><b>${esc(d.title)}</b>${d.lesson ? ` · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a>` : ""}${d.owner ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a> · <a style="color:#bfe3ff" href="/my-sheets">My sheets</a>` : ""}</span>
+    ${d.owner ? '<label><span class="dot" id="dot"></span>Working with <select id="who"><option value="0">No one (preview)</option></select></label>' : '<span id="live" style="font-size:.9rem" hidden><span class="dot on"></span><span id="livetxt"></span></span>'}<span class="sc" id="sc"></span>`;
   app.innerHTML = ""; app.append(bar, box);
-  showScore(d.score, d.owner, d.lessonScore, d.kind);
+  show(d);
+  if (d.owner) {
+    $("#who").onchange = (e) => { L.picked = true; workWith(+e.target.value); };
+    api("/api/lsheet/" + token + "/students").then((r) => { L.students = r.students; drawWho(); }).catch(() => {});
+  }
+  if (d.owner || d.me) connect();
 }
+// Draws every blank from the server's answer (first load, another student, a reconnect, or the sheet started again).
+function show(d) { L.d = d; L.w.forEach((_, id) => draw(id)); showScore(d.score, d.owner, d.lessonScore, d.kind); Object.entries(L.drafts).forEach(([b, v]) => setDraft(b, v)); }
+async function reload() {
+  const n = ++L.loadNo;
+  try { const d = await api(sheetUrl(L.desk)); if (n === L.loadNo) show(d); } catch (e) { if (n === L.loadNo && $("#sc")) $("#sc").textContent = e.message; }
+}
+async function workWith(id) { if (id === L.desk) return; L.desk = id; L.drafts = {}; away(); drawWho(); say({ t: "watch", s: id }); await reload(); }
+
+function connect() {
+  let ws; try { ws = new WebSocket(location.origin.replace(/^http/, "ws") + "/api/lsheet/" + L.token + "/live"); } catch (e) { return; }
+  L.ws = ws; let opened = false, beat;
+  ws.onopen = () => { opened = true; L.wait = 1000; if (L.d.owner && L.desk) say({ t: "watch", s: L.desk }); if (L.again) reload(); L.again = true; beat = setInterval(() => { try { ws.send("ping"); } catch (e) { /* closing */ } }, 30000); };
+  ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } hear(m); };
+  ws.onclose = () => { clearInterval(beat); L.here = []; if (L.d.owner) drawWho(); else teacherHere([]); away();
+    setTimeout(connect, L.wait); L.wait = Math.min(L.wait * 2, opened ? 15000 : 60000); };
+}
+const say = (m) => { if (L.ws && L.ws.readyState === 1) L.ws.send(JSON.stringify(L.d.owner ? { s: L.desk, ...m } : m)); };
+const live = () => !L.d.owner || !!L.desk; // a teacher only previewing sends nothing
+function sayDraft(b, v, now) { if (!live()) return; if (v) L.drafts[b] = v; else delete L.drafts[b]; clearTimeout(L.timers[b]); const desk = L.desk, go = () => L.desk === desk && say({ t: "draft", b, v }); if (now) go(); else L.timers[b] = setTimeout(go, 180); }
+
+function hear(m) {
+  if (m.t === "people") {
+    if (!L.d.owner) return teacherHere(m.teachers || []);
+    L.here = m.students || []; drawWho();
+    if (!L.desk && !L.picked && L.here.length) workWith(L.here[0].id); // the first student to open the sheet is picked by itself
+    return;
+  }
+  if (L.d.owner && m.s !== L.desk) return; // news from the student we just left
+  if (m.t === "denied") { $("#sc").textContent = "That is not your student."; return; }
+  if (m.t === "desk") { L.drafts = m.drafts || {}; Object.entries(L.drafts).forEach(([b, v]) => setDraft(b, v)); return; }
+  if (m.t === "reload") { L.drafts = {}; return reload(); }
+  const x = L.w.get(m.b);
+  if (m.t === "draft" && x) { if (m.v) L.drafts[m.b] = m.v; else delete L.drafts[m.b]; clearTimeout(L.timers[m.b]); return setDraft(m.b, m.v); }
+  if (m.t === "at") { away(); if (x) { x.wrap.classList.add("there"); x.wrap.dataset.who = m.name || m.by; } return; }
+  if (m.cid && m.cid === CID) return; // our own answer, already drawn
+  if (m.t === "res" && x) return result(m.b, m);
+  if (m.t === "clear" && x) { delete L.d.done[m.b]; delete L.d.tries[m.b]; delete L.drafts[m.b]; draw(m.b); showScore(m.score, L.d.owner, null, L.d.kind); }
+}
+const away = () => document.querySelectorAll(".bl.there").forEach((e) => { e.classList.remove("there"); e.removeAttribute("data-who"); });
+function teacherHere(names) { const el = $("#live"); if (!el) return; el.hidden = !names.length; $("#livetxt").textContent = names.length ? names.join(", ") + (names.length > 1 ? " are" : " is") + " working with you" : ""; if (!names.length) away(); }
+function drawWho() {
+  const sel = $("#who"); if (!sel) return;
+  const on = new Set(L.here.map((x) => x.id)), rest = (L.students || []).filter((x) => !on.has(x.id)), opt = (x, t) => `<option value="${x.id}">${esc(x.name)}${t || ""}</option>`;
+  if (L.desk && !on.has(L.desk) && !rest.some((x) => x.id === L.desk) && L.d.desk) rest.unshift(L.d.desk);
+  sel.innerHTML = '<option value="0">No one (preview)</option>' + (L.here.length ? `<optgroup label="On this sheet now">${L.here.map((x) => opt(x, " ●")).join("")}</optgroup>` : "") + (rest.length ? `<optgroup label="Not on the sheet now">${rest.map((x) => opt(x)).join("")}</optgroup>` : "");
+  sel.value = String(L.desk); $("#dot").classList.toggle("on", on.has(L.desk)); $("#dot").title = on.has(L.desk) ? "On the sheet now" : "";
+}
+
 function showScore(s, owner, lessonScore, kind) {
-  const el = $("#sc"); if (!el) return;
-  if (owner) { el.innerHTML = "Teacher view · answers shown in grey, only you can see them"; return; }
+  const el = $("#sc"); if (!el || !s) return;
+  if (owner && !L.desk) { el.innerHTML = "Teacher view · answers shown in grey, only you can see them"; return; }
   el.className = "sc" + (s.total && s.solved === s.total && s.percent >= 80 ? " good" : "");
+  if (owner) { el.innerHTML = `Student solved <b>${s.solved}</b> of <b>${s.total}</b> · first try <b>${s.percent}%</b>`; return; }
   el.innerHTML = `Solved <b>${s.solved}</b> of <b>${s.total}</b> · this sheet, first try <b>${s.percent}%</b>` +
     (lessonScore && kind !== "homework" ? ` · lesson <b>${lessonScore.percent}%</b> (need 80%)${lessonScore.complete ? " ✓ complete" : ""}` : kind === "homework" ? " · homework is scored separately" : "");
 }
-function widget(token, d, b) {
-  const wrap = document.createElement("span"); wrap.className = "bl";
-  if (!b) return wrap;
-  const key = d.owner && d.key && d.key[b.id] ? ` <span class="key" title="Only you can see this">${esc(d.key[b.id])}</span>` : "";
-  const finish = (answer) => { wrap.className = "bl ok"; wrap.innerHTML = `<span class="done">✓ ${esc(answer)}</span>${key}`; };
-  if (d.done[b.id] != null && b.type !== "show") return finish(d.done[b.id]), wrap;
-  const tell = (txt) => { let h = wrap.querySelector(".hint"); if (!h) { h = document.createElement("span"); h.className = "hint"; wrap.append(h); } h.textContent = txt; };
+// The answer to a check, ours or the other person's.
+function result(id, r) {
+  const x = L.w.get(id), d = L.d;
+  if (r.correct) { d.done[id] = r.answer; delete L.drafts[id]; clearTimeout(L.timers[id]); draw(id); }
+  else { d.tries[id] = r.tries; x.wrap.classList.remove("wrong"); void x.wrap.offsetWidth; x.wrap.classList.add("wrong"); tell(x.wrap, r.tries > 1 ? `Not yet. Try again (${r.tries} tries).` : "Not yet. Try again."); }
+  if (r.score) showScore(r.score, d.owner, r.lessonScore, d.kind);
+}
+const tell = (wrap, txt) => { let h = wrap.querySelector(".hint"); if (!h) { h = document.createElement("span"); h.className = "hint"; wrap.append(h); } h.textContent = txt; };
+const setDraft = (id, v) => { const x = L.w.get(id); if (x && x.set && L.d.done[id] == null) x.set(v || ""); };
+
+function draw(id) {
+  const x = L.w.get(id), { b, wrap } = x, d = L.d, desk = L.desk;
+  wrap.className = "bl"; wrap.removeAttribute("data-who"); x.set = null;
+  const key = d.owner && d.key && d.key[id] ? ` <span class="key" title="Only you can see this">${esc(d.key[id])}</span>` : "";
+  if (d.done[id] != null && b.type !== "show") {
+    wrap.className = "bl ok"; wrap.innerHTML = `<span class="done">✓ ${esc(d.done[id])}</span>${key}${d.owner && desk ? '<button type="button" class="again" title="Clear this answer so the student can do it again">↺</button>' : ""}`;
+    const again = wrap.querySelector(".again");
+    if (again) again.onclick = async () => { try { const r = await api(`/api/lsheet/${L.token}/clear`, { student: desk, blankId: id, cid: CID }); if (L.desk !== desk) return; delete d.done[id]; delete d.tries[id]; draw(id); showScore(r.score, true, null, d.kind); } catch (e) { tell(wrap, e.message); } };
+    return;
+  }
   const check = async (value) => {
-    if (!String(value).trim()) return tell(b.type === "check" ? "Tick at least one box first." : "Type an answer first.");
-    try { const r = await api(`/api/lsheet/${token}/check`, { blankId: b.id, value });
-      if (r.correct) { finish(r.answer); if (r.score) showScore(r.score, d.owner, r.lessonScore, d.kind); } else { wrap.classList.remove("wrong"); void wrap.offsetWidth; wrap.classList.add("wrong"); tell(r.tries > 1 ? `Not yet. Try again (${r.tries} tries).` : "Not yet. Try again."); if (r.score) showScore(r.score, d.owner, r.lessonScore, d.kind); } }
-    catch (e) { tell(e.message); }
+    if (!String(value).trim()) return tell(wrap, b.type === "check" ? "Tick at least one box first." : "Type an answer first.");
+    try { const r = await api(`/api/lsheet/${L.token}/check`, { blankId: id, value, cid: CID, ...(d.owner && desk ? { student: desk } : {}) }); if (L.desk === desk) result(id, r); }
+    catch (e) { tell(wrap, e.message); }
   };
   if (b.type === "show") {
     wrap.innerHTML = `<button type="button" class="rv">Click to reveal</button>`;
-    wrap.firstChild.onclick = async () => { try { const r = await api(`/api/lsheet/${token}/reveal`, { blankId: b.id }); wrap.innerHTML = `<b style="color:#0f7a43">${esc(r.text)}</b>`; } catch (e) { tell(e.message); } };
+    const reveal = async () => { try { const r = await api(`/api/lsheet/${L.token}/reveal`, { blankId: id }); wrap.innerHTML = `<b style="color:#0f7a43">${esc(r.text)}</b>`; } catch (e) { tell(wrap, e.message); } };
+    wrap.firstChild.onclick = () => { sayDraft(id, "1", true); reveal(); };
+    x.set = (v) => v && wrap.querySelector(".rv") && reveal();
   } else if (b.type === "pick") {
     wrap.innerHTML = `<select><option value="">Choose…</option>${b.options.map((o) => `<option>${esc(o)}</option>`).join("")}</select>${key}`;
-    wrap.firstChild.onchange = (e) => e.target.value && check(e.target.value);
+    const sel = wrap.firstChild; sel.onchange = () => { sayDraft(id, sel.value, true); if (sel.value) check(sel.value); };
+    x.set = (v) => { sel.value = v; };
   } else if (b.type === "check") {
     wrap.innerHTML = b.options.map((o, i) => `<label class="ck"><input type="checkbox" value="${i}"> ${esc(o)}</label>`).join(" ") + `<button type="button">Check</button>${key}`;
-    wrap.querySelector("button").onclick = () => check([...wrap.querySelectorAll("input:checked")].map((x) => x.value).join(",") || "");
+    const boxes = [...wrap.querySelectorAll("input")], val = () => boxes.filter((c) => c.checked).map((c) => c.value).join(",");
+    boxes.forEach((c) => { c.onchange = () => sayDraft(id, val(), true); });
+    wrap.querySelector("button").onclick = () => check(val());
+    x.set = (v) => { const on = v ? v.split(",") : []; boxes.forEach((c) => { c.checked = on.includes(c.value); }); };
   } else if (b.type === "ans" && window.customElements && customElements.get("math-field")) {
     wrap.innerHTML = `<math-field></math-field><button type="button">Check</button>${key}`;
     const mf = wrap.firstChild, go = () => check(mf.getValue("ascii-math"));
     wrap.querySelector("button").onclick = go; mf.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+    mf.addEventListener("input", () => sayDraft(id, mf.getValue("latex")));
+    x.set = (v) => { if (mf.getValue("latex") !== v) mf.setValue(v, { silenceNotifications: true }); };
   } else {
     wrap.innerHTML = `<input type="text" autocomplete="off" aria-label="Your answer"><button type="button">Check</button>${key}`;
     const inp = wrap.firstChild, go = () => check(inp.value);
     wrap.querySelector("button").onclick = go; inp.addEventListener("keydown", (e) => e.key === "Enter" && go());
+    inp.addEventListener("input", () => sayDraft(id, inp.value)); x.set = (v) => { if (inp.value !== v) inp.value = v; };
   }
-  return wrap;
+  if (d.tries[id]) tell(wrap, d.tries[id] > 1 ? `Not yet. Try again (${d.tries[id]} tries).` : "Not yet. Try again.");
 }
 const token = q.get("t");
 if (token && /^[0-9a-f]{24}$/.test(token)) open(token); else author();

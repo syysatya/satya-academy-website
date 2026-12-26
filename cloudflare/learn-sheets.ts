@@ -5,6 +5,10 @@
 //   GET  /api/lsheet/<token>           the sheet for the signed-in person: text without answers, blanks, own progress; the owner/admin also get the key
 //   POST /api/lsheet/<token>/check     { blankId, value } -> { correct, tries, answer? }  (the answer comes back only when it is right)
 //   POST /api/lsheet/<token>/reveal    { blankId } -> { text }  for click-to-reveal words
+//   GET  /api/lsheet/<token>/live      live connection (WebSocket): teacher and student on the student's one copy (sheet-live.ts)
+//   GET  /api/lsheet/<token>?s=<id>    the owner/admin opens that student's copy; check with { student } answers on it (never counts as right first time)
+//   GET  /api/lsheet/<token>/students  the owner/admin's students, to choose whose copy to open
+//   POST /api/lsheet/<token>/clear     { student, blankId } the owner/admin clears one answer so the student can do it again
 //   GET  /api/student/sheets          testing mode (SHEETS_OPEN) only: every sheet with the student's own progress; otherwise { open: false, sheets: [] }
 //   POST /api/student/sheets/reset    testing mode only: { token } clears the student's own answers on one sheet
 //   GET  /api/teach/lesson-index       courses and their lessons, for attaching sheets
@@ -19,6 +23,7 @@
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
 import { currentTeacher, TEACHES } from "./teachers";
+import type { SheetTag } from "./sheet-live";
 import { displayAnswer, isCorrect, parseSheet, publicBlanks, SCORED, studentMd, validateSheet } from "./sheet-check";
 
 type Row = Record<string, unknown>;
@@ -33,6 +38,13 @@ export const sheetsOn = (env: { LEARN_SHEETS?: string }) => env.LEARN_SHEETS ===
 export const sheetsOpen = (env: { LEARN_SHEETS?: string; SHEETS_OPEN?: string }) => sheetsOn(env) && env.SHEETS_OPEN === "on";
 const IST_MS = 330 * 60000; // homework is due at the end of the day in India
 const LIVE_HOURS = 4;
+const TEACHES_STUDENT = `SELECT 1 AS ok FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE st.user_id = ?2 AND ${TEACHES} LIMIT 1`;
+const sheetRoom = (env: Env, sheetId: unknown) => env.ROOMS.get(env.ROOMS.idFromName("sheet:" + sheetId));
+// Tell everyone at this student's desk (the student and a teacher working with them). A missed message never breaks answering.
+async function sayAtDesk(env: Env, sheetId: unknown, desk: number, msg: Row) {
+  if (!env.ROOMS) return;
+  try { await sheetRoom(env, sheetId).fetch("https://room/sheet/say", { method: "POST", body: JSON.stringify({ desk, msg }) }); } catch (e) { console.error("Live worksheet message not sent", e); }
+}
 
 // Can this student work on this sheet now? null = yes. Sheets not on a lesson are open to anyone with the link.
 async function sheetGate(db: D1Database, sheet: Row, userId: number): Promise<{ code: string; message: string } | null> {
@@ -97,7 +109,7 @@ const kindOf = (v: unknown) => KIND_NAMES[String(v || "").trim().toLowerCase()] 
 
 export async function handleLearnSheets(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const pub = p.match(/^\/api\/lsheet\/([0-9a-f]{24})(?:\/(check|reveal))?$/);
+  const pub = p.match(/^\/api\/lsheet\/([0-9a-f]{24})(?:\/(check|reveal|live|students|clear))?$/);
   const mine = p.match(/^\/api\/student\/sheets(\/reset)?$/);
   if (!pub && !mine && !p.startsWith("/api/teach/lsheets") && p !== "/api/teach/lesson-index" && p !== "/api/teach/live" && !/^\/api\/teach\/lessons\/\d+\/unlock$/.test(p)) return null;
   if (mine && method === "GET" && !sheetsOpen(env)) return json({ open: false, sheets: [] });
@@ -112,7 +124,30 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
       const owner = !!teacher && (teacher.isAdmin || teacher.id === Number(sheet.teacher_id)) && user?.role !== "student"; // "view as student" sees what a student sees
       if (!user && !teacher) return fail("Please log in to open this sheet.", 401, "login_required");
       if (!owner && user?.role === "student" && !sheetsOpen(env)) { const g = await sheetGate(db, sheet, user.id); if (g) return fail(g.message, 403, g.code); }
+      // The teacher working on one student's copy: ?s=<id>, or { student } in a message.
+      const deskFor = async (v: unknown): Promise<{ id: number; name: string } | null> => {
+        const id = Number(v) || 0; if (!owner || !id) return null;
+        if (!teacher!.isAdmin && !(await db.prepare(TEACHES_STUDENT).bind(teacher!.id, id).first())) return null;
+        return await db.prepare("SELECT id, display_name AS name FROM users WHERE id = ? AND role = 'student'").bind(id).first<{ id: number; name: string }>();
+      };
+      if (pub[2] === "students" && method === "GET") {
+        if (!owner) return fail("Only the teacher can see this.", 403);
+        const r = teacher!.isAdmin ? await db.prepare("SELECT id, display_name AS name FROM users WHERE role = 'student' AND active = 1 ORDER BY display_name COLLATE NOCASE LIMIT 500").all<Row>()
+          : await db.prepare(`SELECT DISTINCT u.id, u.display_name AS name FROM calendar_students st JOIN users u ON u.id = st.user_id JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE ${TEACHES} ORDER BY u.display_name COLLATE NOCASE LIMIT 200`).bind(teacher!.id).all<Row>();
+        return json({ students: r.results });
+      }
+      if (pub[2] === "live" && method === "GET") {
+        if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return fail("Expected a live connection.", 426);
+        const from = request.headers.get("Origin"); if (from && from !== url.origin) return fail("Origin not allowed.", 403);
+        if (!owner && user?.role !== "student") return fail("Only the teacher and students can join.", 403);
+        // Who is joining is decided here, from the login; the room trusts only this header, which browsers cannot reach.
+        const tag: SheetTag = owner ? { sheet: true, id: -teacher!.id, name: String(teacher!.display_name).slice(0, 60), teacher: true, all: teacher!.isAdmin,
+            ids: teacher!.isAdmin ? [] : (await db.prepare(`SELECT DISTINCT st.user_id AS id FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE ${TEACHES} LIMIT 150`).bind(teacher!.id).all<Row>()).results.map((r) => Number(r.id)) }
+          : { sheet: true, id: user!.id, name: String(user!.display_name).slice(0, 60), teacher: false };
+        return sheetRoom(env, sheet.id).fetch("https://room/sheet/ws", { headers: { Upgrade: "websocket", "X-SA-Sheet": encodeURIComponent(JSON.stringify(tag)) } });
+      }
       const { md, blanks } = parseSheet(String(sheet.source));
+      const progressOf = async (id: number) => (await db.prepare("SELECT blank_id, tries, first_try, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(sheet.id, id).all<Row>()).results;
       const progress = async () => user ? (await db.prepare("SELECT blank_id, tries, first_try, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(sheet.id, user.id).all<Row>()).results : [];
       const scoreOf = (rows: Row[]) => {
         const scored = blanks.filter((b) => SCORED.includes(b.type)), by = new Map(rows.map((r) => [String(r.blank_id), r]));
@@ -120,17 +155,40 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
         return { total: scored.length, solved, firstTry: first, percent: scored.length ? Math.round((first / scored.length) * 100) : 0 };
       };
       if (method === "GET" && !pub[2]) {
-        const rows = await progress(), done: Record<string, unknown> = {};
+        const desk = url.searchParams.has("s") ? await deskFor(url.searchParams.get("s")) : null;
+        if (url.searchParams.has("s") && owner && !desk) return fail("That is not your student.", 403);
+        const rows = desk ? await progressOf(desk.id) : await progress(), done: Record<string, unknown> = {};
         for (const r of rows) { if (!r.solved) continue; const b = blanks.find((x) => x.id === r.blank_id); if (b) done[b.id] = displayAnswer(b); }
         const key: Record<string, string> = {}; if (owner) for (const b of blanks) key[b.id] = b.type === "pick" || b.type === "check" ? displayAnswer(b) : b.answers.join("  |  ");
         const lesson = await lessonOf(db, Number(sheet.lesson_id) || 0), st = lesson && user ? await lessonSheetStatus(db, user.id, Number(lesson.id)) : null;
-        return json({ title: sheet.title, kind: sheet.kind, lesson, lessonScore: st?.learn || null, md: owner ? md : studentMd(md), blanks: publicBlanks(blanks), done, tries: Object.fromEntries(rows.map((r) => [String(r.blank_id), r.tries])), score: scoreOf(rows), owner, ...(owner ? { key, id: sheet.id } : {}) });
+        return json({ title: sheet.title, kind: sheet.kind, lesson, lessonScore: st?.learn || null, md: owner ? md : studentMd(md), blanks: publicBlanks(blanks), done, tries: Object.fromEntries(rows.map((r) => [String(r.blank_id), r.tries])), score: scoreOf(rows), owner, desk, me: owner ? 0 : user?.id || 0, ...(owner ? { key, id: sheet.id } : {}) });
       }
       if (method !== "POST") return fail("Method not allowed.", 405);
       const b = await readJson(request), blank = blanks.find((x) => x.id === text(b.blankId, 10));
       if (!blank) return fail("That blank is not on this sheet.", 404);
       if (pub[2] === "reveal") { if (blank.type !== "show") return fail("Nothing to reveal here."); return json({ text: blank.answers[0] || "" }); }
       if (!SCORED.includes(blank.type)) return fail("That blank is not answered by typing.");
+      const cid = text(b.cid, 20); // which browser tab asked, so it does not hear its own answer back
+      if (pub[2] === "clear" || b.student) {
+        const desk = await deskFor(b.student); if (!desk) return fail("That is not your student.", 403);
+        if (pub[2] === "clear") {
+          await db.prepare("DELETE FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ? AND blank_id = ?").bind(sheet.id, desk.id, blank.id).run();
+          const score = scoreOf(await progressOf(desk.id));
+          await sayAtDesk(env, sheet.id, desk.id, { t: "clear", b: blank.id, score, cid });
+          return json({ ok: true, score });
+        }
+        // The teacher answers on the student's copy: a right answer is saved as solved but never as "right first time"; a wrong one is not counted against the student.
+        const right = isCorrect(blank, text(b.value, 300));
+        if (right) await db.prepare("INSERT INTO lesson_sheet_progress (sheet_id, user_id, blank_id, tries, first_try, solved) VALUES (?, ?, ?, 0, 0, 1) ON CONFLICT (sheet_id, user_id, blank_id) DO UPDATE SET solved = 1, updated_at = datetime('now')").bind(sheet.id, desk.id, blank.id).run();
+        const rows = await progressOf(desk.id), tries = Number(rows.find((r) => r.blank_id === blank.id)?.tries || 0), score = scoreOf(rows), extra = right ? { answer: displayAnswer(blank) } : {};
+        let lessonScore = null as unknown;
+        if (right && sheet.lesson_id && sheet.kind !== "homework") {
+          const st = await lessonSheetStatus(db, desk.id, Number(sheet.lesson_id)); lessonScore = st.learn;
+          if (st.learn?.complete) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").bind(desk.id, sheet.lesson_id).run();
+        }
+        await sayAtDesk(env, sheet.id, desk.id, { t: "res", b: blank.id, correct: right, tries, score, lessonScore, by: "teacher", cid, ...extra });
+        return json({ correct: right, tries, score, lessonScore, ...extra });
+      }
       const correct = isCorrect(blank, text(b.value, 300));
       if (owner && !user) return json({ correct, tries: 0, ...(correct ? { answer: displayAnswer(blank) } : {}) }); // a teacher trying their own sheet records nothing
       if (!user || user.role !== "student") return json({ correct, tries: 0, ...(correct ? { answer: displayAnswer(blank) } : {}) });
@@ -145,7 +203,9 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
         const st = await lessonSheetStatus(db, user.id, Number(sheet.lesson_id)); lessonScore = st.learn;
         if (st.learn?.complete) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").bind(user.id, sheet.lesson_id).run();
       } else if (sheet.lesson_id) lessonScore = (await lessonSheetStatus(db, user.id, Number(sheet.lesson_id))).learn;
-      return json({ correct, tries, score: scoreOf(await progress()), lessonScore, ...(correct ? { answer: displayAnswer(blank) } : {}) });
+      const res = { correct, tries, score: scoreOf(await progress()), lessonScore, ...(correct ? { answer: displayAnswer(blank) } : {}) };
+      await sayAtDesk(env, sheet.id, user.id, { t: "res", b: blank.id, by: "student", cid, ...res });
+      return json(res);
     }
     if (mine) {
       if (!sheetsOpen(env)) return fail("Not found.", 404);
@@ -156,6 +216,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
         const w = await db.prepare("SELECT id FROM lesson_sheets WHERE token = ?").bind(text((await readJson(request)).token, 24)).first<Row>();
         if (!w) return fail("Sheet not found.", 404);
         await db.prepare("DELETE FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(w.id, user.id).run();
+        await sayAtDesk(env, w.id, user.id, { t: "reload" });
         return json({ ok: true });
       }
       if (method !== "GET") return fail("Method not allowed.", 405);
