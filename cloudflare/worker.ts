@@ -2,6 +2,7 @@ import { handleReports } from "./reports";
 import { handlePayroll } from "./payroll";
 import { handleTeacherFeedback } from "./teacher-feedback";
 import { handleRevenue } from "./revenue";
+import { handleKpis } from "./kpis";
 import { classAiQueue, handleClassAi } from "./class-ai";
 import { handleInkMath } from "./ink-math";
 import { handleFrameCheck, handleGdocPdf } from "./frame-check";
@@ -229,6 +230,8 @@ export default {
     if(reports)return reports;
     const revenue=await handleRevenue(request,env);
     if(revenue)return revenue;
+    const kpis=await handleKpis(request,env);
+    if(kpis)return kpis;
     const offers=await handleOffers(request,env);
     if(offers)return offers;
     // Payments: packages, quotes, Razorpay, receipts, class balances. Before the parent routes (shares /api/parent/).
