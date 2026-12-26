@@ -40,6 +40,7 @@ async function load() {
   try { [D, PUPILS] = await Promise.all([api("/api/teach/wslib"), PICK ? api("/api/teach/wslib/class/" + PICK).then((r) => r.students) : []]); }
   catch (e) { return ($("#app").innerHTML = `<div class="card">${e.status === 401 ? 'Please <a href="/login?next=/worksheet-library">log in</a> as a teacher.' : esc(e.message)}</div>`); }
   if (PICK) { $("#links").hidden = true; $("h1").textContent = "📚 Choose a worksheet for this class"; SID = PUPILS.length === 1 ? PUPILS[0].id : 0; }
+  if (D.me.isAdmin && !PICK && !$("#adm")) $("#links").insertAdjacentHTML("beforeend", ' · <a id="adm" href="/teacher">Admin</a> · <a href="/sheet-maker">Sheet maker</a>');
   await student(SID);
 }
 async function student(id) { SID = id; ST = null; ERR = ""; if (id) try { ST = await api("/api/teach/wslib/student/" + id); } catch (e) { ERR = e.message; SID = 0; } if (ST && !PICK && !F.course && !F.cur && !F.grade && ST.plans.length) F.plan = true; if (!ST) F.plan = false;
@@ -74,7 +75,7 @@ function courseCard(c, sheets, state) {
   if (!sheets.length && (!F.empty || F.q || F.kind)) return "";
   const units = new Map(); sheets.forEach((s) => { const u = s.unit || "Lessons"; if (!units.has(u)) units.set(u, new Map()); const l = units.get(u); if (!l.has(s.lessonId)) l.set(s.lessonId, []); l.get(s.lessonId).push(s); });
   const one = units.size === 1 || F.q || PICK;
-  return `<div class="card"><div class="chead"><div class="g"><h2>${esc(c.title)}</h2><span class="muted small">${esc(c.grade || "No grade set")} · ${sheets.length} worksheet${sheets.length === 1 ? "" : "s"}</span></div>${D.me.isAdmin && !PICK ? `<button class="alt" data-shelf="${c.id}">Curriculum and grade</button>` : ""}</div>
+  return `<div class="card"><div class="chead"><div class="g"><h2>${esc(c.title)}</h2><span class="muted small">${esc(c.grade || "No grade set")} · ${sheets.length} worksheet${sheets.length === 1 ? "" : "s"}</span></div>${D.me.isAdmin && !PICK ? `${sheets.length ? `<button class="alt" data-dl="${c.id}" title="All worksheets of this course in one file, answers included">⬇ Download .md</button>` : ""}<button class="alt" data-shelf="${c.id}">Curriculum and grade</button>` : ""}</div>
   ${EDIT === c.id ? `<div class="edit"><label>Curriculum<input type="text" id="e-cur" list="curs" value="${esc(c.curriculum)}" maxlength="60"></label><datalist id="curs">${[...new Set(D.courses.map((x) => x.curriculum).filter(Boolean))].map((x) => `<option value="${esc(x)}">`).join("")}</datalist><label>Grade <input type="text" id="e-grade" value="${esc(c.grade)}" placeholder="Grade 9, or Grades 10–12" maxlength="80"></label><button data-saveshelf="${c.id}">Save</button><button class="alt" data-shelf="0">Cancel</button></div>` : ""}
   ${[...units].map(([u, ls]) => `<details class="unit" data-u="${c.id}|${esc(u)}" ${one || OPEN.has(c.id + "|" + u) ? "open" : ""}><summary>${esc(u)}</summary>${[...ls.values()].map((xs) => `<div class="les"><b>${esc(xs[0].lesson)}</b>${xs.map((s) => sheetRow(s, state)).join("")}</div>`).join("")}</details>`).join("")}</div>`;
 }
@@ -98,6 +99,13 @@ function waitRow(s) {
   return `<div class="row"><span class="k ${s.kind}">${KIND[s.kind] || esc(s.kind)}</span><span class="t">${esc(s.title)}<span class="st wait">${what} · ${esc(s.author || "")}${s.lesson ? " · " + esc(s.lesson) : ""}${s.note ? ` · Note: ${esc(s.note)}` : ""}</span></span>
     <a class="btn alt" href="/learn-sheet?t=${s.token}${change ? "&draft=1" : ""}">Look</a>${D.me.isAdmin ? `<button data-ok="${s.id}">Approve</button><button class="alt" data-back="${s.id}">Send back</button>` : `<a class="btn alt" href="/learn-sheet?edit=${s.id}">Edit</a>`}</div>`;
 }
+// A backup of one course: the same text that My sheets imports, answers included. Graphs stay as links to this site.
+async function download(cid, btn) {
+  const c = D.courses.find((x) => x.id === cid), list = D.sheets.filter((s) => s.courseId === cid && s.status === "live"), out = []; btn.disabled = true;
+  try { for (const s of list) { btn.textContent = `${out.length + 1} of ${list.length}…`; const w = await api("/api/teach/lsheets/" + s.id); out.push(`=== ${s.title} | ${s.kind} | ${c.title} | ${s.lesson} ===\n${w.source.trim()}\n`); }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out.join("\n")], { type: "text/markdown" })); a.download = c.title.replace(/[^\w.\- ]+/g, " ").trim() + " worksheets.md"; a.click(); }
+  catch (e) { ERR = e.message; } draw();
+}
 async function act(fn) { ERR = ""; try { await fn(); } catch (e) { ERR = e.message; } const y = scrollY; try { D = await api("/api/teach/wslib"); if (SID) ST = await api("/api/teach/wslib/student/" + SID); } catch (e) { ERR = e.message; } draw(); scrollTo(0, y); }
 function bind() {
   const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach((e) => { e["on" + ev] = () => fn(e); });
@@ -113,6 +121,7 @@ function bind() {
   on("[data-take]", "click", (b) => confirm("Take this homework back? The student's answers are kept.") && act(() => api(`/api/teach/lsheets/${b.dataset.take}/assign`, { userIds: [SID], assigned: false })));
   on("[data-ok]", "click", (b) => act(() => api(`/api/teach/wslib/${b.dataset.ok}/review`, { approve: true })));
   on("[data-back]", "click", (b) => { const note = prompt("What should the teacher change?"); if (note != null) act(() => api(`/api/teach/wslib/${b.dataset.back}/review`, { approve: false, note })); });
+  on("[data-dl]", "click", (b) => download(+b.dataset.dl, b));
   on("[data-shelf]", "click", (b) => { EDIT = +b.dataset.shelf; draw(); });
   on("[data-saveshelf]", "click", (b) => { const v = { id: +b.dataset.saveshelf, curriculum: $("#e-cur").value, grade: $("#e-grade").value }; EDIT = 0; act(() => api("/api/teach/wslib/course", v)); });
   on("[data-use]", "click", async (b) => { const s = D.sheets.find((x) => x.id === +b.dataset.use); b.disabled = true;
