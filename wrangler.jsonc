@@ -17,7 +17,7 @@
   "migrations":[{"tag":"v1-tool-rooms","new_sqlite_classes":["ToolRoom"]},{"tag":"v2-class-boards","new_sqlite_classes":["ClassBoard"]}],
   "send_email":[{"name":"EMAIL"}],
   "version_metadata":{"binding":"VERSION"}, // which deployment is running: open worksheets refresh themselves after an update (learn-sheets.ts)
-  "vars":{"ALLOWED_ORIGIN":"https://satyaacademy.org"},
+  "vars":{"ALLOWED_ORIGIN":"https://satyaacademy.org","LEARN_SHEETS":"on"}, // LEARN_SHEETS: interactive worksheets, live since 26 Dec 2026; remove it to hide them all at once
   // Test site (staging): own database and file storage, no emails. Deployed from the "staging" branch.
   // Its timed jobs run too (class reminders, daily summary) so they can be tried here first.
   "env":{"staging":{
@@ -31,6 +31,6 @@
       {"binding":"LIVE_DB","database_name":"satya-academy-db","database_id":"45eb5d8d-2087-4c3b-8a8e-9375b36231e9"}],
     "r2_buckets":[{"binding":"FILES","bucket_name":"satya-academy-staging-files"}],
     "durable_objects":{"bindings":[{"name":"ROOMS","class_name":"ToolRoom"},{"name":"BOARDS","class_name":"ClassBoard"}]},
-    "vars":{"ALLOWED_ORIGIN":"https://satya-academy-staging.syysatya.workers.dev","LEARN_SHEETS":"on"} // interactive lesson sheets: on here, off on the live site until they are ready. For testing without locks add "SHEETS_OPEN":"on" (never on the live site)
+    "vars":{"ALLOWED_ORIGIN":"https://satya-academy-staging.syysatya.workers.dev","LEARN_SHEETS":"on"} // For testing without locks add "SHEETS_OPEN":"on" (never on the live site)
   }}
 }

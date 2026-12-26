@@ -156,7 +156,11 @@ A student has one copy of a sheet. When the teacher opens the same sheet link, t
 
 Choose the type, course and lesson before copying the prompt: *Class notes and practice* gives two sheets, *Homework* one. **Check sheet** also warns about rounded decimals without `~`. The admin can download a whole course as one `.md` from the worksheet library.
 
-### Paused on the live site (LEARN_SHEETS)
+### Live since 26 Dec 2026 (LEARN_SHEETS)
+
+Migrations 0064, 0065, 0066, 0075, 0076 and 0077 are on the live database, and `LEARN_SHEETS` is "on" for both sites. To hide every worksheet page at once, remove it from the top-level `vars` and deploy; nothing is deleted. The section below describes the switch as it was while worksheets were paused.
+
+### Before that: paused on the live site
 
 Interactive lesson sheets are **off on the live site** and **on in staging**: `wrangler.jsonc` sets `LEARN_SHEETS = "on"` only in the staging env. When it is not "on": every sheet route answers "Interactive sheets are not switched on yet" (`sheets_off`), lessons are never locked, lesson pages show no sheet cards, and no sheet table is read, so migrations 0064 to 0066 are not needed on the live database until the feature is switched on.
 The pages follow the same switch through `GET /api/features` and `public/features.js`: the class board "+ Sheet" button and the admin "Sheet maker" card stay hidden, and `/sheet-maker`, `/my-sheets` and `/learn-sheet` show "Not available yet".
