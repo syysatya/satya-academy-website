@@ -126,6 +126,19 @@ Importing the same title, type and lesson again updates that sheet. **Completion
 
 The interactive prompt asks ChatGPT for two sheets (`=== Title Notes | notes | Course | Lesson ===` and `... Practice | practice ...`) using blanks that check reliably: `[[pick: ]]` for one right choice, `[[check: ]]` for intervals, zeros and "select all", `[[ans: ]]` only for numbers and algebra. **Check sheet** reports mistakes before saving (intervals in `[[ans: ]]`, a choice with no `*`, blanks inside table rows, graphs not boxed, class-board format pasted). **Save to lesson** saves every sheet through the bulk import (graphs become files), and **Download .md** gives the same text as a file for `/my-sheets`.
 
+### Worksheet library and locks (migration 0077) — the current rules
+
+This replaces the older rules above ("live class" opening and locked course lessons). Course lessons are always open to read; only worksheets lock.
+
+- **Library** `/worksheet-library` (teachers): every approved worksheet, by curriculum (`courses.curriculum`), grade (read from `courses.grade`), course, unit and lesson. Any teacher can use a live worksheet with their own students; only its author and the admin can change it. The admin sets a course's curriculum and grade there.
+- **Goal → worksheets:** the student's goal sets their learning plan (`student_plans`); the plan's units, in the plan's order, decide which worksheets they have. Nothing extra to set up per student.
+- **Locks** (`cloudflare/sheet-state.ts`, the only place that decides): the first lesson with worksheets is open; the next opens when the one before is finished at 80% right first time. Once open, class notes and practice can be used at any time. Lessons without worksheets hold nobody up. The teacher can unlock or lock any worksheet for one student (`sheet_access`; "Back to plan" removes the choice).
+- **Homework** is open from when it is given until the end of its due date (India time), then read-only.
+- **Approval:** a teacher's new worksheet has `status = 'review'` until the admin approves it (`changes` = sent back). A teacher's change to a live worksheet waits in `draft`; students keep the approved text. The admin's own worksheets go straight in.
+- **Student:** Worksheets page in the portal (locks, homework, "Look back"), a dashboard card, and the Homework page. The link to a locked worksheet is never sent to the student.
+- **Teacher's own copy:** "My own copy (saved)" under Working with; kept under minus the teacher id.
+- **Class board:** ＋ → 📚 Worksheet picks from the library, unlocks it for the class and opens it in a tab for everyone.
+
 ### Live worksheets (teacher and student together)
 
 A student has one copy of a sheet. When the teacher opens the same sheet link, the page joins the first student who has it open (or choose a student under **Working with**, also when they are offline). Choices, ticks, typing, reveals, wrong tries, ✓ and the score then show on both screens at once, and an orange frame shows where the other person is.

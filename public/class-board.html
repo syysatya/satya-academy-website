@@ -263,6 +263,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
   <div class="cb-menu" id="addmenu" hidden>
     <button type="button" data-add="board">🖊️ Board <span class="muted">— a new blank board</span></button>
     <button type="button" data-add="sheet">📝 Sheet <span class="muted">— an interactive lesson sheet (.md)</span></button>
+    <button type="button" data-add="ws">📚 Worksheet <span class="muted">— live worksheet from the library</span></button>
     <button type="button" data-add="pdf">📄 PDF / PPT <span class="muted">— PPT: save as PDF first</span></button>
     <button type="button" data-add="slides">🟨 Google Slides link</button>
     <button type="button" data-add="graph">📈 Graph <span class="muted">— the shared class graph</span></button>
@@ -1284,6 +1285,7 @@ $("#addmenu").onclick = (e) => {
   if (k === "yt") return addYouTube();
   if (k === "doc") return addDoc();
   if (k === "web") return addWeb();
+  if (k === "ws") return addWorksheet();
   if (k === "cam") return addCamera();
   if (k === "board") { const first = B.pagesN || 1, nb = tabList().filter((x) => x.k === "board").length + 1; if (!B.me.teacher) return tabsAdd({ k: "board", title: "Board" }); sendMsg({ t: "page" }); return tabsAdd({ k: "board", title: "Board-" + nb, pg: first, n: 0 }); }
   const u = prompt("Paste the Google Slides link (Share → Anyone with the link can view):") || "", mt = u.match(/https:\/\/docs\.google\.com\/presentation\/d\/[A-Za-z0-9_-]{10,100}/);
@@ -1343,6 +1345,13 @@ function webLoading(url) {
   if (blockedHost(url)) return showBlocked();
   if (!/^https:\/\/docs\.google\.com\//.test(url)) fetch("/api/frame-check?u=" + encodeURIComponent(url), { credentials: "same-origin" }).then((r) => r.json()).then((d) => {
     if (!d || !d.blocked || $("#webframe").getAttribute("src") !== url) return; showBlocked(); }).catch(() => {});
+}
+// A worksheet from the library: chosen in a window over the board, unlocked for this class, then shown to everyone in its own tab (each student on their own copy).
+function addWorksheet() {
+  const v = document.createElement("div"); v.className = "cb-view"; v.innerHTML = (`<header><strong style="flex:1">📚 Worksheets</strong><button class="btn small" type="button">✕ Close</button></header><iframe src="/worksheet-library?class=${SID}" title="Worksheet library"></iframe>`);
+  const got = (e) => { const w = e.origin === location.origin && e.source === v.querySelector("iframe").contentWindow && e.data && e.data.saWorksheet; if (!w || !/^[0-9a-f]{24}$/.test(w.token)) return; close(); tabsAdd({ k: "web", title: String(w.title).slice(0, 40), pg: 0, n: 0, url: location.origin + "/learn-sheet?t=" + w.token }); };
+  const close = () => { removeEventListener("message", got); v.remove(); };
+  v.querySelector("button").onclick = close; addEventListener("message", got); document.body.appendChild(v);
 }
 function addWeb() {
   let u = (prompt("Paste the web page link (https). Some sites do not allow being shown inside another page; then you will see a blank box:") || "").trim(); if (!u) return;
