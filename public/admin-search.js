@@ -35,6 +35,7 @@
     ["Monthly report & payouts", "reports", "", "analytics attendance monthly teacher payouts report"],
     ["Teacher ratings, comments & photos", "tfeedback", "", "teacher feedback rating stars review praise photo avatar profile picture idea thanks"],
     ["Teacher payroll & payslips", "payroll", "", "salary pay payout payslip no-show fee bonus deduction tds upi"],
+    ["KPIs", "kpis", "", "kpi visitors leads conversion demo cac acquisition cost marketing spend mrr recurring retention utilization progress margin profit"],
     ["Revenue analytics", "revenue", "", "income money earnings received unpaid dues monthly finance"],
     ["Announcements", "news", "", "news whats new message broadcast"],
     ["All student–teacher chats", "messages", "", "chat messages whatsapp safety"],

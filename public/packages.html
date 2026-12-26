@@ -40,7 +40,7 @@
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
-  var SLUG = { k5: "K–5", "6-8": "6–8", "9-12": "9–12", test: "Test Prep" };
+  var SLUG = { k5: "K–5", "6-8": "6–8", "9-12": "9–12", test: "Test Prep", college: "College: standard", "college-adv": "College: advanced" };
   var cur = (q.get("cur") || "").toUpperCase() === "INR" ? "INR" : (q.get("cur") || "").toUpperCase() === "USD" ? "USD" : (Intl.DateTimeFormat().resolvedOptions().timeZone || "").indexOf("Asia/Calcutta") === 0 || (Intl.DateTimeFormat().resolvedOptions().timeZone || "").indexOf("Asia/Kolkata") === 0 ? "INR" : "USD";
   var off = Math.min(50, Math.max(0, parseFloat(q.get("off")) || 0));
   var who = (q.get("for") || "").replace(/[^A-Za-z .'-]/g, "").slice(0, 40), level = null, all = [];
@@ -95,4 +95,5 @@
   }
 })();
 </script>
+<script src="/visit.js" defer></script>
 </body></html>

@@ -1,6 +1,6 @@
 // Interactive lesson sheets: blanks the student fills in, checked on the server so answers never reach the student's browser.
 //   POST /api/teach/lsheets            save { id?, title, source } -> { id, token }
-//   GET  /api/teach/lsheets            the teacher's sheets (admin: all)
+//   GET  /api/teach/lsheets            { sheets, canAdd } the teacher's sheets (admin: all)
 //   GET  /api/teach/lsheets/<id>       one sheet's source, to edit
 //   GET  /api/lsheet/<token>           the sheet for the signed-in person: text without answers, blanks, own progress; the owner/admin also get the key
 //   POST /api/lsheet/<token>/check     { blankId, value } -> { correct, tries, answer? }  (the answer comes back only when it is right)
@@ -11,6 +11,7 @@
 //   POST /api/lsheet/<token>/clear     { student, blankId } the owner/admin clears one answer so the student can do it again
 //   GET  /api/lsheet/<token>/ink[?s=<id>]  rough work on a student's copy: { strokes, pads }; the student's own, or the owner/admin with s
 //   POST /api/lsheet/<token>/ink       { student?, add: [stroke], del: [id], pads? } saves drawing and erasing; a student can't erase the teacher's strokes
+//   POST /api/lsheet/<token>/flag      { n, label, reason, note, on } the student flags question number n as wrong (or takes the flag back); goes to the admin's Bug tracker
 //   GET  /api/student/sheets          testing mode (SHEETS_OPEN) only: every sheet with the student's own progress; otherwise { open: false, sheets: [] }
 //   POST /api/student/sheets/reset    testing mode only: { token } clears the student's own answers on one sheet
 //   GET  /api/teach/lesson-index       courses and their lessons, for attaching sheets
@@ -19,13 +20,14 @@
 //   DELETE /api/teach/lsheets/<id>     delete a sheet and its progress
 //   POST /api/teach/lessons/<id>/unlock { userId, unlocked } open (or lock again) a lesson for one student
 //   POST /api/teach/lsheets/<id>/assign { userIds, due, assigned } give a homework sheet to students, with a due date (YYYY-MM-DD)
-// Who can open what, and when: sheet-state.ts. The library that every teacher uses: worksheet-library.ts.
-// A lesson is complete when every class-notes and practice blank is answered and at least 80% were right first time (homework is scored separately).
+// Which teacher may see or add what: sheet-rights.ts. What a student can open, and when: sheet-state.ts. The library: worksheet-library.ts.
+// A lesson is complete when every class-notes and practice blank is answered (homework is separate). Worksheets have no score.
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
 import { currentTeacher, TEACHES } from "./teachers";
 import { cleanPads, cleanStroke, INK, strokeId, type SheetTag } from "./sheet-live";
-import { PASS_PERCENT, scoredCount, sheetStates, todayIST, WHY } from "./sheet-state";
+import { mayUseCourse, mayUseSheet, sheetRights, usableSheets } from "./sheet-rights";
+import { scoredCount, sheetStates, WHY } from "./sheet-state";
 import { displayAnswer, isCorrect, parseSheet, publicBlanks, SCORED, studentMd, validateSheet } from "./sheet-check";
 
 type Row = Record<string, unknown>;
@@ -40,18 +42,24 @@ export const sheetsOpen = (env: { LEARN_SHEETS?: string; SHEETS_OPEN?: string })
 const TEACHER_COPY = "My own copy"; // a teacher's own saved copy of a worksheet is kept under minus their teacher id
 const TEACHES_STUDENT = `SELECT 1 AS ok FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE st.user_id = ?2 AND ${TEACHES} LIMIT 1`;
 const sheetRoom = (env: Env, sheetId: unknown) => env.ROOMS.get(env.ROOMS.idFromName("sheet:" + sheetId));
+// A flagged question is a row in bug_reports. Its page is the link that opens this student's copy at that question, which also makes it one report per student and question.
+const flagPage = (token: string, student: number, n: number | string) => `/learn-sheet?t=${token}&s=${student}&n=${n}`;
+async function flagsOf(db: D1Database, token: string, student: number): Promise<number[]> { // flags nobody has dealt with yet
+  const r = await db.prepare("SELECT page FROM bug_reports WHERE status IN ('open','in_progress') AND page LIKE ?").bind(flagPage(token, student, "%")).all<Row>().catch(() => ({ results: [] as Row[] }));
+  return [...new Set(r.results.map((x) => Number(String(x.page).split("&n=")[1])))].filter((n) => n > 0);
+}
 // Tell everyone at this student's desk (the student and a teacher working with them). A missed message never breaks answering.
 async function sayAtDesk(env: Env, sheetId: unknown, desk: number, msg: Row) {
   if (!env.ROOMS) return;
   try { await sheetRoom(env, sheetId).fetch("https://room/sheet/say", { method: "POST", body: JSON.stringify({ desk, msg }) }); } catch (e) { console.error("Live worksheet message not sent", e); }
 }
 
-// Can this student work on this sheet now? null = yes (sheet-state.ts decides). Live sheets not on a lesson are open to anyone with the link, unless a teacher locked them.
+// Can this student work on this sheet now? null = yes (sheet-state.ts decides). Having the link is never enough.
 async function sheetGate(db: D1Database, sheet: Row, userId: number): Promise<{ code: string; message: string } | null> {
   if (sheet.status !== "live") return { code: "not_ready", message: "This worksheet is not ready yet." };
   const x = (await sheetStates(db, userId, { sheetId: Number(sheet.id) })).items[0];
-  if (!x || x.access === "open" || (!sheet.lesson_id && x.choice === null)) return null;
-  return { code: x.access === "not_given" ? "not_assigned" : x.access, message: x.access === "closed" && x.due ? `This homework was due on ${x.due}. Ask your teacher to extend it.` : WHY[x.access] };
+  if (!x) return { code: "locked", message: WHY.locked };
+  return x.access === "open" ? null : { code: x.access === "not_given" ? "not_assigned" : x.access, message: x.after ? `This worksheet opens when you finish “${x.after}”, or when your teacher unlocks it.` : WHY[x.access] };
 }
 // Pictures pasted into a sheet as data: links are saved as files, so the text stays small and the lesson page can show them.
 async function savePictures(env: Env, source: string): Promise<string> {
@@ -71,31 +79,22 @@ async function savePictures(env: Env, source: string): Promise<string> {
 // A student's progress on the sheets of one lesson. Notes and practice together make the lesson score; homework is listed separately.
 export async function lessonSheetStatus(db: D1Database, userId: number, lessonId: number, open = false, withLocks = false) {
   const sheets = (await db.prepare("SELECT id, token, title, kind, source FROM lesson_sheets WHERE lesson_id = ? AND status = 'live' ORDER BY CASE kind WHEN 'notes' THEN 0 WHEN 'practice' THEN 1 ELSE 2 END, id").bind(lessonId).all<Row>()).results;
-  if (!sheets.length) return { sheets: [], learn: null as null | { total: number; solved: number; firstTry: number; percent: number; complete: boolean } };
+  if (!sheets.length) return { sheets: [], learn: null as null | { total: number; solved: number; complete: boolean } };
   const ids = sheets.map((x) => x.id);
-  const prog = (await db.prepare(`SELECT sheet_id, blank_id, first_try, solved FROM lesson_sheet_progress WHERE user_id = ? AND sheet_id IN (${ids.map(() => "?").join(",")})`).bind(userId, ...ids).all<Row>()).results;
+  const prog = (await db.prepare(`SELECT sheet_id, blank_id, solved FROM lesson_sheet_progress WHERE user_id = ? AND sheet_id IN (${ids.map(() => "?").join(",")})`).bind(userId, ...ids).all<Row>()).results;
   const by = new Map(prog.map((r) => [`${r.sheet_id}:${r.blank_id}`, r]));
   const can = new Map(withLocks && !open ? (await sheetStates(db, userId, { courseId: Number((await db.prepare("SELECT course_id FROM lessons WHERE id = ?").bind(lessonId).first("course_id")) || 0) })).items.map((x) => [x.id, x.access] as const) : []);
   const asg = new Map((await db.prepare(`SELECT sheet_id, due_date FROM sheet_assignments WHERE user_id = ? AND sheet_id IN (${ids.map(() => "?").join(",")})`).bind(userId, ...ids).all<Row>()).results.map((r) => [Number(r.sheet_id), String(r.due_date || "")]));
   const inked = new Set((await db.prepare("SELECT DISTINCT sheet_id FROM sheet_ink WHERE user_id = ?").bind(userId).all<Row>().catch(() => ({ results: [] as Row[] }))).results.map((r) => Number(r.sheet_id)));
-  let total = 0, solved = 0, first = 0;
-  const today = todayIST();
+  let total = 0, solved = 0;
   const out = sheets.filter((x) => open || x.kind !== "homework" || asg.has(Number(x.id))).map((x) => {
     const scored = parseSheet(String(x.source)).blanks.filter((b) => SCORED.includes(b.type));
-    const sv = scored.filter((b) => by.get(`${x.id}:${b.id}`)?.solved).length, ft = scored.filter((b) => by.get(`${x.id}:${b.id}`)?.first_try).length;
-    if (x.kind !== "homework") { total += scored.length; solved += sv; first += ft; }
-    const due = asg.get(Number(x.id)) || "", state = open ? "open" : x.kind === "homework" ? (due && today > due ? "closed" : "open") : !withLocks ? "open" : can.get(Number(x.id)) || "locked";
-    return { token: x.token, title: x.title, kind: x.kind, state, due, saved: sv > 0 || inked.has(Number(x.id)), total: scored.length, solved: sv, firstTry: ft, percent: scored.length ? Math.round((ft / scored.length) * 100) : 0 };
+    const sv = scored.filter((b) => by.get(`${x.id}:${b.id}`)?.solved).length;
+    if (x.kind !== "homework") { total += scored.length; solved += sv; }
+    const due = asg.get(Number(x.id)) || "", state = open || !withLocks ? "open" : can.get(Number(x.id)) || "locked";
+    return { token: x.token, title: x.title, kind: x.kind, state, due, saved: sv > 0 || inked.has(Number(x.id)), total: scored.length, solved: sv };
   });
-  const percent = total ? Math.round((first / total) * 100) : 0;
-  return { sheets: out, learn: total ? { total, solved, firstTry: first, percent, complete: solved === total && percent >= PASS_PERCENT } : null };
-}
-// "Try again": a student who finished the notes and practice below 80% starts them over.
-export async function redoLessonSheets(db: D1Database, userId: number, lessonId: number): Promise<boolean> {
-  const st = await lessonSheetStatus(db, userId, lessonId);
-  if (!st.learn || st.learn.complete || st.learn.solved !== st.learn.total) return false;
-  await db.prepare("DELETE FROM lesson_sheet_progress WHERE user_id = ? AND sheet_id IN (SELECT id FROM lesson_sheets WHERE lesson_id = ? AND kind IN ('notes','practice'))").bind(userId, lessonId).run();
-  return true;
+  return { sheets: out, learn: total ? { total, solved, complete: solved === total } : null };
 }
 async function lessonOf(db: D1Database, lessonId: number): Promise<Row | null> {
   return lessonId ? await db.prepare("SELECT l.id, l.title, l.unit_title AS unitTitle, l.course_id AS courseId, c.title AS courseTitle FROM lessons l JOIN courses c ON c.id = l.course_id WHERE l.id = ?").bind(lessonId).first<Row>() : null;
@@ -105,7 +104,7 @@ const kindOf = (v: unknown) => KIND_NAMES[String(v || "").trim().toLowerCase()] 
 
 export async function handleLearnSheets(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const pub = p.match(/^\/api\/lsheet\/([0-9a-f]{24})(?:\/(check|reveal|live|students|clear|ink))?$/);
+  const pub = p.match(/^\/api\/lsheet\/([0-9a-f]{24})(?:\/(check|reveal|live|students|clear|ink|flag))?$/);
   const mine = p.match(/^\/api\/student\/sheets(\/reset)?$/);
   if (!pub && !mine && !p.startsWith("/api/teach/lsheets") && p !== "/api/teach/lesson-index"  && !/^\/api\/teach\/lessons\/\d+\/unlock$/.test(p)) return null;
   if (mine && method === "GET" && !sheetsOpen(env)) return json({ open: false, sheets: [] });
@@ -114,14 +113,15 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
   try {
     const db = env.DB;
     if (pub) {
-      const sheet = await db.prepare("SELECT * FROM lesson_sheets WHERE token = ?").bind(pub[1]).first<Row>();
+      const sheet = await db.prepare("SELECT s.*, l.course_id AS course_id FROM lesson_sheets s LEFT JOIN lessons l ON l.id = s.lesson_id WHERE s.token = ?").bind(pub[1]).first<Row>();
       if (!sheet) return fail("Sheet not found.", 404);
       const [user, teacher] = await Promise.all([currentUser(request, env), currentTeacher(request, env)]);
       let readOnly = "";
-      const staff = !!teacher && user?.role !== "student", canEdit = staff && (teacher!.isAdmin || teacher!.id === Number(sheet.teacher_id)); // "view as student" sees what a student sees
-      const owner = staff && (canEdit || sheet.status === "live"); // every teacher can use a live worksheet: see its answers and work on it with their own students
+      const staff = !!teacher && user?.role !== "student", rights = staff ? await sheetRights(db, teacher!) : null; // "view as student" sees what a student sees
+      const canEdit = !!rights && (rights.admin || (rights.canAdd && rights.id === Number(sheet.teacher_id)));
+      const owner = !!rights && mayUseSheet(rights, { status: sheet.status, teacherId: sheet.teacher_id, courseId: sheet.course_id }); // sees the answers and works on it with their own students
       if (!user && !teacher) return fail("Please log in to open this sheet.", 401, "login_required");
-      if (staff && !owner) return fail("This worksheet is waiting for approval.", 403, "not_ready");
+      if (staff && !owner) return sheet.status === "live" ? fail("This worksheet belongs to a course you don't teach. Ask the admin to set your class's course.", 403, "not_your_course") : fail("This worksheet is waiting for approval.", 403, "not_ready");
       if (canEdit && sheet.draft && url.searchParams.get("draft") === "1") Object.assign(sheet, JSON.parse(String(sheet.draft))); // look at a change before it is approved
       if (!owner && user?.role === "student" && !sheetsOpen(env)) {
         const g = await sheetGate(db, sheet, user.id);
@@ -180,13 +180,29 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
           await sayAtDesk(env, sheet.id, copy, { t: "inked", add, del: gone, pads, cid: text(b.cid, 20) }); }
         return json({ ok: true });
       }
+      if (pub[2] === "flag") {
+        if (method !== "POST") return fail("Method not allowed.", 405);
+        if (owner || user?.role !== "student") return fail("Only students flag questions here.", 403);
+        const b = await readJson(request), n = Number(b.n), page = flagPage(String(sheet.token), user.id, n);
+        if (!Number.isInteger(n) || n < 1 || n > 200) return fail("That question is not on this sheet.");
+        if (b.on === false) await db.prepare("DELETE FROM bug_reports WHERE page = ? AND status = 'open'").bind(page).run(); // once the admin has started on it, it stays
+        else {
+          const reason = text(b.reason, 80) || "Something is wrong", note = text(b.note, 500), typed = text(b.typed, 500), label = text(b.label, 60) || "Question " + n;
+          await db.prepare(`INSERT INTO bug_reports (title, details, page, severity, reporter, reporter_role) SELECT ?1, ?2, ?3, 'medium', ?4, 'student'
+            WHERE NOT EXISTS (SELECT 1 FROM bug_reports WHERE page = ?3 AND status IN ('open','in_progress'))`)
+            .bind(text(`🚩 ${sheet.title} · ${label}`, 160), [reason, note, typed && "Answers typed: " + typed].filter(Boolean).join("\n"), page, user.display_name).run();
+        }
+        const flags = await flagsOf(db, String(sheet.token), user.id);
+        await sayAtDesk(env, sheet.id, user.id, { t: "flag", flags });
+        return json({ flags });
+      }
       const { md, blanks } = parseSheet(String(sheet.source));
       const progressOf = async (id: number) => (await db.prepare("SELECT blank_id, tries, first_try, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(sheet.id, id).all<Row>()).results;
       const progress = async () => user ? (await db.prepare("SELECT blank_id, tries, first_try, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(sheet.id, user.id).all<Row>()).results : [];
       const scoreOf = (rows: Row[]) => {
         const scored = blanks.filter((b) => SCORED.includes(b.type)), by = new Map(rows.map((r) => [String(r.blank_id), r]));
-        const solved = scored.filter((b) => by.get(b.id)?.solved).length, first = scored.filter((b) => by.get(b.id)?.first_try).length;
-        return { total: scored.length, solved, firstTry: first, percent: scored.length ? Math.round((first / scored.length) * 100) : 0 };
+        const solved = scored.filter((b) => by.get(b.id)?.solved).length;
+        return { total: scored.length, solved };
       };
       if (method === "GET" && !pub[2]) {
         const desk = url.searchParams.has("s") ? await deskFor(url.searchParams.get("s")) : null;
@@ -195,7 +211,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
         for (const r of rows) { if (!r.solved) continue; const b = blanks.find((x) => x.id === r.blank_id); if (b) done[b.id] = displayAnswer(b); }
         const key: Record<string, string> = {}; if (owner) for (const b of blanks) key[b.id] = b.type === "pick" || b.type === "check" ? displayAnswer(b) : b.answers.join("  |  ");
         const lesson = await lessonOf(db, Number(sheet.lesson_id) || 0), st = lesson && user ? await lessonSheetStatus(db, user.id, Number(lesson.id)) : null;
-        return json({ title: sheet.title, kind: sheet.kind, lesson, lessonScore: st?.learn || null, md: owner ? md : studentMd(md), blanks: publicBlanks(blanks), done, tries: Object.fromEntries(rows.map((r) => [String(r.blank_id), r.tries])), score: scoreOf(rows), owner, desk, readOnly, version: env.VERSION?.id || "", canEdit, staffId: owner ? teacher!.id : 0, me: owner ? 0 : user?.id || 0, ...(owner ? { key, id: sheet.id } : {}) });
+        return json({ title: sheet.title, kind: sheet.kind, lesson, lessonScore: st?.learn || null, md: owner ? md : studentMd(md), blanks: publicBlanks(blanks), done, tries: Object.fromEntries(rows.map((r) => [String(r.blank_id), r.tries])), score: scoreOf(rows), flags: await flagsOf(db, String(sheet.token), desk ? desk.id : user?.id || 0), owner, desk, readOnly, version: env.VERSION?.id || "", canEdit, staffId: owner ? teacher!.id : 0, me: owner ? 0 : user?.id || 0, ...(owner ? { key, id: sheet.id } : {}) });
       }
       if (method !== "POST") return fail("Method not allowed.", 405);
       const b = await readJson(request), blank = blanks.find((x) => x.id === text(b.blankId, 10));
@@ -211,7 +227,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
           await sayAtDesk(env, sheet.id, desk.id, { t: "clear", b: blank.id, score, cid });
           return json({ ok: true, score });
         }
-        // The teacher answers on the student's copy: a right answer is saved as solved but never as "right first time"; a wrong one is not counted against the student.
+        // The teacher answers on the student's copy: a right answer is saved as solved; a wrong one is not recorded.
         const right = isCorrect(blank, text(b.value, 300));
         if (right) await db.prepare("INSERT INTO lesson_sheet_progress (sheet_id, user_id, blank_id, tries, first_try, solved) VALUES (?, ?, ?, 0, 0, 1) ON CONFLICT (sheet_id, user_id, blank_id) DO UPDATE SET solved = 1, updated_at = datetime('now')").bind(sheet.id, desk.id, blank.id).run();
         const rows = await progressOf(desk.id), tries = Number(rows.find((r) => r.blank_id === blank.id)?.tries || 0), score = scoreOf(rows), extra = right ? { answer: displayAnswer(blank) } : {};
@@ -233,7 +249,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
         ON CONFLICT (sheet_id, user_id, blank_id) DO UPDATE SET tries = ?4, solved = ?6, updated_at = datetime('now')`)
         .bind(sheet.id, user.id, blank.id, tries, correct && tries === 1 ? 1 : 0, correct ? 1 : 0).run();
       let lessonScore = null as unknown;
-      if (correct && sheet.lesson_id && sheet.kind !== "homework") { // finishing the lesson's notes and practice at 80% completes the lesson and opens the next one
+      if (correct && sheet.lesson_id && sheet.kind !== "homework") { // answering all of the lesson's notes and practice completes the lesson
         const st = await lessonSheetStatus(db, user.id, Number(sheet.lesson_id)); lessonScore = st.learn;
         if (st.learn?.complete) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").bind(user.id, sheet.lesson_id).run();
       } else if (sheet.lesson_id) lessonScore = (await lessonSheetStatus(db, user.id, Number(sheet.lesson_id))).learn;
@@ -257,25 +273,28 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
       const [ls, prog] = await Promise.all([
         db.prepare(`SELECT s.id, s.token, s.title, s.kind, s.source, l.title AS lesson, c.title AS course FROM lesson_sheets s LEFT JOIN lessons l ON l.id = s.lesson_id LEFT JOIN courses c ON c.id = l.course_id
           ORDER BY l.id IS NULL, c.title COLLATE NOCASE, l.position, l.id, CASE s.kind WHEN 'notes' THEN 0 WHEN 'practice' THEN 1 ELSE 2 END, s.id LIMIT 200`).all<Row>(),
-        db.prepare("SELECT sheet_id, blank_id, first_try FROM lesson_sheet_progress WHERE user_id = ? AND solved = 1").bind(user.id).all<Row>(),
+        db.prepare("SELECT sheet_id, blank_id FROM lesson_sheet_progress WHERE user_id = ? AND solved = 1").bind(user.id).all<Row>(),
       ]);
       return json({ open: true, sheets: ls.results.map((x) => {
         const ids = new Set(parseSheet(String(x.source)).blanks.filter((b) => SCORED.includes(b.type)).map((b) => b.id)), got = prog.results.filter((r) => r.sheet_id === x.id && ids.has(String(r.blank_id)));
-        return { token: x.token, title: x.title, kind: x.kind, lesson: x.lesson || "", course: x.course || "", total: ids.size, solved: got.length, percent: ids.size ? Math.round((got.filter((r) => r.first_try).length / ids.size) * 100) : 0 };
+        return { token: x.token, title: x.title, kind: x.kind, lesson: x.lesson || "", course: x.course || "", total: ids.size, solved: got.length };
       }) });
     }
     const t = await currentTeacher(request, env);
     if (!t) return fail("Please log in.", 401, "login_required");
+    const rights = await sheetRights(db, t);
+    // Making, changing and deleting worksheets: the admin, and teachers the admin has allowed.
+    if (!rights.canAdd && method !== "GET" && p.startsWith("/api/teach/lsheets") && !/\/assign$/.test(p)) return fail("Only the admin can add or change worksheets.", 403, "cannot_add");
     if (p === "/api/teach/lesson-index" && method === "GET") {
       const r = await db.prepare(`SELECT c.id AS courseId, c.title AS course, l.id, l.title, l.unit_title AS unit FROM lessons l JOIN courses c ON c.id = l.course_id ORDER BY c.title COLLATE NOCASE, l.position, l.id`).all<Row>();
       const map = new Map<number, { id: number; title: string; lessons: Row[] }>();
-      for (const x of r.results) { const k = Number(x.courseId); if (!map.has(k)) map.set(k, { id: k, title: String(x.course), lessons: [] }); map.get(k)!.lessons.push({ id: x.id, title: x.title, unit: x.unit }); }
+      for (const x of r.results) { const k = Number(x.courseId); if (!mayUseCourse(rights, k)) continue; if (!map.has(k)) map.set(k, { id: k, title: String(x.course), lessons: [] }); map.get(k)!.lessons.push({ id: x.id, title: x.title, unit: x.unit }); }
       return json({ courses: [...map.values()] });
     }
     if (p === "/api/teach/lsheets" && method === "GET") {
       const r = await db.prepare(`SELECT s.id, s.token, s.title, s.kind, s.folder, s.status, s.draft <> '' AS changed, s.review_note AS note, s.lesson_id AS lessonId, s.updated_at AS updatedAt, l.title AS lessonTitle, l.unit_title AS unitTitle, c.title AS courseTitle, c.id AS courseId
         FROM lesson_sheets s LEFT JOIN lessons l ON l.id = s.lesson_id LEFT JOIN courses c ON c.id = l.course_id WHERE s.teacher_id = ? OR ? = 1 ORDER BY c.title COLLATE NOCASE, l.position, l.id, s.kind, s.id LIMIT 500`).bind(t.id, t.isAdmin ? 1 : 0).all<Row>();
-      return json({ sheets: r.results });
+      return json({ sheets: r.results, canAdd: rights.canAdd });
     }
     const toFolder = (id: unknown, folder: string) => db.prepare("UPDATE lesson_sheets SET folder = ? WHERE id = ? AND (teacher_id = ? OR ? = 1)").bind(folder, id, t.id, t.isAdmin ? 1 : 0);
     if (p === "/api/teach/lsheets/folder" && method === "POST") {
@@ -291,8 +310,9 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
       return w ? json(w) : fail("Sheet not found.", 404);
     }
     if (one && method === "DELETE") {
-      const w = await db.prepare("SELECT id FROM lesson_sheets WHERE id = ? AND (teacher_id = ? OR ? = 1)").bind(Number(one[1]), t.id, t.isAdmin ? 1 : 0).first<Row>();
+      const w = await db.prepare("SELECT id, status FROM lesson_sheets WHERE id = ? AND (teacher_id = ? OR ? = 1)").bind(Number(one[1]), t.id, t.isAdmin ? 1 : 0).first<Row>();
       if (!w) return fail("Sheet not found.", 404);
+      if (w.status === "live" && !t.isAdmin) return fail("Students may be using this worksheet. Ask the admin to delete it.", 403);
       const inked = Number(await db.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM sheet_ink WHERE sheet_id = ? AND id <> 'pads'").bind(w.id).first("n").catch(() => 0)) || 0;
       if (inked && url.searchParams.get("force") !== "1") return fail(`${inked} student${inked === 1 ? " has" : "s have"} rough work on this sheet. Deleting the sheet deletes that work for good.`, 409, "has_ink");
       if (inked) await db.prepare("DELETE FROM sheet_ink WHERE sheet_id = ?").bind(w.id).run();
@@ -319,12 +339,14 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
     };
     if (p === "/api/teach/lsheets" && method === "POST") {
       const b = await readJson(request), title = text(b.title, 120), id = Number(b.id) || 0, lessonId = Number(b.lessonId) || 0, kind = kindOf(b.kind || "notes");
+      const lesson = lessonId ? await lessonOf(db, lessonId) : null;
+      if (lessonId && !lesson) return fail("That lesson was not found.");
+      if (lesson && !mayUseCourse(rights, lesson.courseId)) return fail("That lesson belongs to a course you don't teach.", 403);
       let source = "";
       try { source = text(await savePictures(env, String(b.source || "")), 200000); } catch (e) { return fail((e as Error).message); }
       if (!title) return fail("Give the sheet a title.");
       if (!source) return fail("Paste the sheet text first.");
       if (!kind) return fail("Choose Class notes, Practice or Homework.");
-      if (lessonId && !(await lessonOf(db, lessonId))) return fail("That lesson was not found.");
       const bad = validateSheet(parseSheet(source).blanks); if (bad) return fail(bad);
       try { const r = await save(title, source, kind, lessonId, id); return json({ ok: true, ...r }, r.updated ? 200 : 201); } catch (e) { if ((e as Error).message === "not_found") return fail("Sheet not found.", 404); throw e; }
     }
@@ -332,7 +354,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
       const b = await readJson(request), raw = text(b.text, 2000000), folder = folderName(b.folder);
       const parts = raw.replace(/\r\n?/g, "\n").split(/^===\s*(.+?)\s*===\s*$/m); // [before, header1, body1, header2, body2, ...]
       if (parts.length < 3) return fail("Start each sheet with a line like: === 1.1 Change in Tandem | notes | AP Precalculus | 1.1 ===");
-      const lessons = (await db.prepare("SELECT l.id, l.title, c.title AS course FROM lessons l JOIN courses c ON c.id = l.course_id").all<Row>()).results;
+      const lessons = (await db.prepare("SELECT l.id, l.title, l.course_id AS courseId, c.title AS course FROM lessons l JOIN courses c ON c.id = l.course_id").all<Row>()).results.filter((l) => mayUseCourse(rights, l.courseId));
       const results: { title: string; status: string; message?: string }[] = [];
       for (let i = 1; i + 1 < parts.length && results.length < 100; i += 2) {
         const [title = "", kindRaw = "", courseRaw = "", lessonRaw = ""] = parts[i].split("|").map((x) => x.trim()), source = parts[i + 1].trim();
@@ -362,7 +384,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
     if (asg && method === "POST") {
       const b = await readJson(request), users = ids(b.userIds), due = text(b.due, 10);
       const w = await db.prepare("SELECT id, kind FROM lesson_sheets WHERE id = ? AND status = 'live'").bind(Number(asg[1])).first<Row>();
-      if (!w) return fail("Sheet not found.", 404);
+      if (!w || !(await usableSheets(db, rights, [Number(w.id)])).size) return fail("Sheet not found.", 404);
       if (w.kind !== "homework") return fail("Only homework sheets are assigned. Unlock class notes and practice instead.");
       if (!users.length) return fail("Choose at least one student.");
       if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) return fail("Use a due date like 2026-12-31.");
@@ -376,7 +398,9 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
     const unl = p.match(/^\/api\/teach\/lessons\/(\d+)\/unlock$/);
     if (unl && method === "POST") {
       const b = await readJson(request), userId = Number(b.userId) || 0, lessonId = Number(unl[1]);
-      if (!userId || !(await lessonOf(db, lessonId))) return fail("Choose a student and a lesson.");
+      const lesson = await lessonOf(db, lessonId);
+      if (!userId || !lesson) return fail("Choose a student and a lesson.");
+      if (!mayUseCourse(rights, lesson.courseId)) return fail("That lesson belongs to a course you don't teach.", 403);
       if (!t.isAdmin && !(await db.prepare(`SELECT 1 AS ok FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE st.user_id = ?2 AND ${TEACHES} LIMIT 1`).bind(t.id, userId).first())) return fail("That is not your student.", 403);
       if (b.unlocked === false) await db.prepare("DELETE FROM lesson_unlocks WHERE user_id = ? AND lesson_id = ?").bind(userId, lessonId).run();
       else await db.prepare("INSERT OR REPLACE INTO lesson_unlocks (user_id, lesson_id, teacher_id) VALUES (?, ?, ?)").bind(userId, lessonId, t.id).run();

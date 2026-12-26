@@ -2,6 +2,7 @@ import { handleReports } from "./reports";
 import { handlePayroll } from "./payroll";
 import { handleTeacherFeedback } from "./teacher-feedback";
 import { handleRevenue } from "./revenue";
+import { handleKpis } from "./kpis";
 import { classAiQueue, handleClassAi } from "./class-ai";
 import { handleInkMath } from "./ink-math";
 import { handleFrameCheck, handleGdocPdf } from "./frame-check";
@@ -229,6 +230,8 @@ export default {
     if(reports)return reports;
     const revenue=await handleRevenue(request,env);
     if(revenue)return revenue;
+    const kpis=await handleKpis(request,env);
+    if(kpis)return kpis;
     const offers=await handleOffers(request,env);
     if(offers)return offers;
     // Payments: packages, quotes, Razorpay, receipts, class balances. Before the parent routes (shares /api/parent/).
@@ -278,7 +281,7 @@ export default {
           curriculum?`Curriculum: ${curriculum}`:"",preferredTime?`Preferred time: ${preferredTime}`:"",
           message?`\nNotes:\n${message}`:"","","Reply to this email to write to the parent directly."],email);
         await parentEmail(env,email,"Your free trial request – Satya Academy",
-          `Dear ${parentName},\n\nThank you for requesting a free 30-minute mathematics trial for ${studentName} (${subject}).\n\nI will contact you within one working day to confirm a suitable time. If you have any questions, simply reply to this email or message me on WhatsApp at +91 98483 83468.\n\nWarm regards,\nSatya\nSatya Academy`);
+          `Dear ${parentName},\n\nThank you for requesting a free 30-minute trial class for ${studentName} (${subject}).\n\nI will contact you within one working day to confirm a suitable time. If you have any questions, simply reply to this email or message me on WhatsApp at +91 98483 83468.\n\nWarm regards,\nSatya\nSatya Academy`);
         return json({success:true,message:"Trial request received."},201,origin,allowed);
       }
       const name=clean(body.name,100),role=clean(body.role,30),course=clean(body.course,100);

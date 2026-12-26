@@ -19,11 +19,11 @@ details.unit{border-top:1px solid var(--line);margin-top:.6rem}details.unit>summ
 .les{padding:.2rem 0 .6rem .9rem;border-left:3px solid #dbe4f1;margin:0 0 .5rem .2rem}.les>b{display:block;font-size:.95rem;margin-bottom:.1rem}
 .row{display:flex;gap:.4rem .6rem;align-items:center;flex-wrap:wrap;padding:.4rem 0;border-top:1px dashed var(--line)}.row .t{flex:1;min-width:190px}.row .t span{display:block}
 .k{font-size:.7rem;font-weight:700;border-radius:999px;padding:1px 9px;text-transform:uppercase;letter-spacing:.03em;background:#e3e8f0;color:var(--navy)}.k.notes{background:#bfe3ff}.k.practice{background:#bdeccf}.k.homework{background:#ffdcb8}
-.st{font-size:.82rem;font-weight:600}.st.open{color:#0f7a43}.st.locked,.st.not_given{color:#6b7a90}.st.closed{color:#a1271b}.st.wait{color:#8a5300}
+.st{font-size:.82rem;font-weight:600}.st.open{color:#0f7a43}.st.locked,.st.not_given{color:#6b7a90}.st.wait{color:#8a5300}
 .give{display:inline-flex;gap:.4rem;align-items:center;background:#fff3e6;border-radius:999px;padding:.2rem .3rem .2rem .8rem;flex-wrap:wrap}.msg{padding:.5rem .8rem;border-radius:8px;background:#fde8e6;color:#a1271b;margin-bottom:.8rem}
 .edit{display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end;background:#f6f8fc;border-radius:10px;padding:.6rem .8rem;margin-top:.6rem}.edit label{font-size:.8rem;font-weight:600;color:var(--muted);display:flex;flex-direction:column}
 </style><script src="/features.js" data-needs="sheets"></script></head><body>
-<div class="top"><h1>📚 Worksheet library</h1><span id="links"><a href="/learn-sheet">＋ New worksheet</a> · <a href="/my-sheets">Import and my sheets</a> · <a href="/teach">Teacher dashboard</a></span></div>
+<div class="top"><h1>📚 Worksheet library</h1><span id="links"><span id="mk" hidden><a href="/learn-sheet">＋ New worksheet</a> · <a href="/my-sheets">Import and my sheets</a> · </span><a href="/teach">Teacher dashboard</a></span></div>
 <main id="app"><div class="card">Loading…</div></main>
 <script>
 const $ = (s, r = document) => r.querySelector(s), esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -39,6 +39,7 @@ const shelf = (c) => c.curriculum || "Other courses";
 async function load() {
   try { [D, PUPILS] = await Promise.all([api("/api/teach/wslib"), PICK ? api("/api/teach/wslib/class/" + PICK).then((r) => r.students) : []]); }
   catch (e) { return ($("#app").innerHTML = `<div class="card">${e.status === 401 ? 'Please <a href="/login?next=/worksheet-library">log in</a> as a teacher.' : esc(e.message)}</div>`); }
+  $("#mk").hidden = !D.me.canAdd;
   if (PICK) { $("#links").hidden = true; $("h1").textContent = "📚 Choose a worksheet for this class"; SID = PUPILS.length === 1 ? PUPILS[0].id : 0; }
   if (D.me.isAdmin && !PICK && !$("#adm")) $("#links").insertAdjacentHTML("beforeend", ' · <a id="adm" href="/teacher">Admin</a> · <a href="/sheet-maker">Sheet maker</a>');
   await student(SID);
@@ -62,6 +63,8 @@ function draw() {
     <div style="flex:1;min-width:220px">${ST ? `${ST.goal ? `🎯 <b>${esc(ST.goal.target)}</b>${ST.goal.date ? ` <span class="muted">by ${esc(ST.goal.date)}</span>` : ""}<br>` : ""}<span class="small">${ST.plans.length ? "Learning plan: " + ST.plans.map((p) => esc(p.title)).join(", ") : "No learning plan yet, so every worksheet is locked until you unlock it."}</span> <a class="small" href="/teach#/students/${SID}">${ST.plans.length ? "Goal and plan" : "Set the goal and plan"} →</a>` : '<span class="muted small">Choose a student to see what is locked, unlock worksheets, give homework and open their copy.</span>'}</div>
     ${ST && ST.plans.length ? `<label style="flex-direction:row;align-items:center;gap:.4rem"><input type="checkbox" id="plan" ${F.plan ? "checked" : ""}> Only their plan</label>` : ""}</div></div>`}
   ${waiting.length ? `<div class="card"><h2>${D.me.isAdmin ? "Waiting for your approval" : "Your worksheets waiting for the admin"} (${waiting.length})</h2>${waiting.map(waitRow).join("")}</div>` : ""}
+  ${!PICK && !D.me.isAdmin && !D.courses.length ? '<div class="card"><b>No course is set for your classes yet.</b><br><span class="muted">You see the worksheets of the courses you teach. Ask the admin to choose the course for your class calendar.</span></div>' : ""}
+  ${D.teachers && !PICK && !SID ? `<details class="card" id="who-add"${F.who ? " open" : ""}><summary><b>Teachers: courses, and who can add worksheets</b></summary><p class="muted small">A teacher sees only the worksheets of the courses set on their classes (<a href="/teacher#teachers">Admin → Teachers</a>). Worksheets they add still wait for your approval.</p>${D.teachers.map((t) => `<div class="row"><span class="t"><b>${esc(t.name)}</b><span class="${t.courses ? "muted small" : "st wait"}">${t.courses ? esc(t.courses.split(",").join(", ")) : "No course set, so no worksheets are shown"}</span></span><label class="small" style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" data-canadd="${t.id}" ${t.canAdd ? "checked" : ""}> Can add worksheets</label></div>`).join("")}</details>` : ""}
   <div class="card"><div class="filters"><label>Curriculum<select id="f-cur">${opt("", "All", F.cur)}${curs.map((c) => opt(c, c, F.cur)).join("")}</select></label><label>Grade<select id="f-grade">${opt("", "All", F.grade)}${grades.map((g) => opt(g, "Grade " + g, F.grade)).join("")}</select></label>
     <label>Course<select id="f-course">${opt("", "All", F.course)}${D.courses.filter((c) => (!F.cur || shelf(c) === F.cur) && (!F.grade || gradesOf(c.grade).includes(+F.grade))).map((c) => opt(c.id, c.title + (count.get(c.id) ? ` (${count.get(c.id)})` : ""), F.course)).join("")}</select></label>
     <label>Type<select id="f-kind">${opt("", "All", F.kind)}${Object.entries(KIND).map(([k, v]) => opt(k, v, F.kind)).join("")}</select></label><label style="flex:1;min-width:150px">Search<input type="search" id="f-q" value="${esc(F.q)}" placeholder="Lesson or worksheet"></label>
@@ -82,12 +85,12 @@ function courseCard(c, sheets, state) {
 function statusOf(s, x) {
   if (!ST) return "";
   if (!x) return s.kind === "homework" ? ["not_given", "Not given"] : ["locked", "🔒 Locked"];
-  const score = x.done ? `✓ Done · first try ${x.percent}%` : x.solved ? `${x.solved} of ${x.total} answered · first try ${x.percent}%` : x.saved ? "Rough work saved" : "";
-  const by = x.choice === 1 ? "🔓 Unlocked by teacher" : x.choice === 0 ? "🔒 Locked by teacher" : x.access === "open" ? (x.kind === "homework" ? "📝 Homework" + (x.due ? ", due " + x.due : ", no due date") : "🔓 Open") : x.access === "closed" ? "Past due " + x.due : x.access === "not_given" ? "Not given" : "🔒 Locked";
+  const score = x.done ? "✓ Finished" : x.solved ? `${x.solved} of ${x.total} answered` : x.saved ? "Rough work saved" : "";
+  const by = x.choice === 1 ? "🔓 Unlocked by teacher" : x.choice === 0 ? "🔒 Locked by teacher" : x.access === "open" ? (x.kind === "homework" ? "📝 Homework" + (x.due ? (x.late ? ", late, was due " : ", due ") + x.due : ", no due date") : "🔓 Open") : x.access === "not_given" ? "Not given" : "🔒 Locked";
   return [x.access, by + (score ? " · " + score : "")];
 }
 function sheetRow(s, state) {
-  const x = state.get(s.id), st = statusOf(s, x), link = `/learn-sheet?t=${s.token}`, hw = s.kind === "homework", given = x && (x.due || (x.access === "open" && x.choice === null && hw) || x.access === "closed");
+  const x = state.get(s.id), st = statusOf(s, x), link = `/learn-sheet?t=${s.token}`, hw = s.kind === "homework", given = x && (x.due || (x.access === "open" && x.choice === null && hw));
   const acts = PICK ? `<a class="btn alt" href="${link}" target="_blank" rel="noopener">Look</a><button data-use="${s.id}">Use in class</button>`
     : !ST ? `<a class="btn" href="${link}">Open</a><button class="alt" data-copy="${s.token}">Copy student link</button>`
     : `<a class="btn" href="${link}&s=${SID}">Open their copy</a>${hw ? (GIVE === s.id ? `<span class="give">Due <input type="date" id="due" value="${esc((x && x.due) || "")}"> <button data-dogive="${s.id}">Give</button> <button class="alt" data-give="0">Cancel</button></span>` : `<button class="alt" data-give="${s.id}">${given ? "Change due date" : "Give homework"}</button>${given ? `<button class="alt" data-take="${s.id}">Take back</button>` : ""}`)
@@ -113,12 +116,14 @@ function bind() {
   on("#plan", "change", (e) => { F.plan = e.checked; draw(); });
   on("#f-cur", "change", (e) => { F.cur = e.value; F.course = ""; if (e.value) F.plan = false; draw(); }); on("#f-grade", "change", (e) => { F.grade = e.value; F.course = ""; if (e.value) F.plan = false; draw(); }); on("#f-course", "change", (e) => { F.course = e.value; if (e.value) F.plan = false; draw(); }); on("#f-kind", "change", (e) => { F.kind = e.value; draw(); }); on("#f-empty", "change", (e) => { F.empty = e.checked; draw(); });
   on("#f-q", "input", (e) => { F.q = e.value; const at = e.selectionStart; draw(); const n = $("#f-q"); n.focus(); try { n.setSelectionRange(at, at); } catch (x) { /* fine */ } });
+  const wa = $("#who-add"); if (wa) wa.ontoggle = () => { F.who = wa.open; };
   document.querySelectorAll("details.unit").forEach((d) => { d.ontoggle = () => (d.open ? OPEN.add(d.dataset.u) : OPEN.delete(d.dataset.u)); });
   on("[data-copy]", "click", async (b) => { const u = location.origin + "/learn-sheet?t=" + b.dataset.copy; try { await navigator.clipboard.writeText(u); b.textContent = "Copied ✓"; } catch (e) { prompt("Copy this link:", u); } });
   on("[data-acc]", "click", (b) => act(() => api("/api/teach/wslib/access", { sheetIds: [+b.dataset.acc], userIds: [SID], open: b.dataset.v === "" ? null : b.dataset.v === "1" })));
   on("[data-give]", "click", (b) => { GIVE = +b.dataset.give; draw(); });
   on("[data-dogive]", "click", (b) => { const due = $("#due").value; GIVE = 0; act(() => api(`/api/teach/lsheets/${b.dataset.dogive}/assign`, { userIds: [SID], due })); });
   on("[data-take]", "click", (b) => confirm("Take this homework back? The student's answers are kept.") && act(() => api(`/api/teach/lsheets/${b.dataset.take}/assign`, { userIds: [SID], assigned: false })));
+  on("[data-canadd]", "change", (e) => { F.who = true; act(() => api("/api/teach/wslib/teacher", { id: +e.dataset.canadd, add: e.checked })); });
   on("[data-ok]", "click", (b) => act(() => api(`/api/teach/wslib/${b.dataset.ok}/review`, { approve: true })));
   on("[data-back]", "click", (b) => { const note = prompt("What should the teacher change?"); if (note != null) act(() => api(`/api/teach/wslib/${b.dataset.back}/review`, { approve: false, note })); });
   on("[data-dl]", "click", (b) => download(+b.dataset.dl, b));
