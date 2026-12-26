@@ -2,6 +2,7 @@
 //
 // Blanks are written inside the sheet's Markdown:
 //   [[ans: 3/4 | 0.75]]            answer box, checked by value (3/4, 0.75 and (6)/(8) all match); "|" separates extra accepted answers
+//   [[ans: 1.159 ~ 0.002]]         a decimal or an estimate: any number within 0.002 of 1.159 is right
 //   [[text: parabola | a parabola]] answer box, checked as words (ignores case and extra spaces)
 //   [[pick: even | odd* | neither]] dropdown; the * marks the right choice
 //   [[check: a* | b | c*]]         tick boxes; right only when exactly the * choices are ticked
@@ -142,6 +143,11 @@ function mathMatch(value: string, key: string): boolean {
   }
   return mathEqual(stripVar(value), stripVar(key));
 }
+const splitTol = (key: string): [string, number] | null => { const m = key.match(/^(.*\S)\s*~\s*(\d*\.?\d+)$/); return m ? [m[1], Number(m[2])] : null; };
+function closeEnough(value: string, key: string, tol: number): boolean {
+  const num = (s: string) => { const t = parseMath(stripVar(s)); if (!t || t.some((x) => x.t === "id" && !FUNCS[x.v] && x.v !== "pi" && x.v !== "e")) return NaN; return evaluate(t, {}); };
+  return Math.abs(num(value) - num(key)) <= tol + 1e-9; // NaN is never close
+}
 const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
 
 export function isCorrect(blank: Blank, value: string): boolean {
@@ -153,7 +159,7 @@ export function isCorrect(blank: Blank, value: string): boolean {
   }
   if (blank.type === "pick") return blank.options?.[blank.correctIndex ?? -1] === v;
   if (blank.type === "text") return blank.answers.some((a) => words(a) === words(v));
-  if (blank.type === "ans") return blank.answers.some((a) => mathMatch(v, a));
+  if (blank.type === "ans") return blank.answers.some((a) => { const t = splitTol(a); return t ? closeEnough(v, t[0], t[1]) : mathMatch(v, a); });
   return false;
 }
-export const displayAnswer = (b: Blank) => (b.type === "check" ? b.answers.join(", ") : b.type === "pick" ? b.options![b.correctIndex!] : b.answers[0] || "");
+export const displayAnswer = (b: Blank) => (b.type === "check" ? b.answers.join(", ") : b.type === "pick" ? b.options![b.correctIndex!] : (splitTol(b.answers[0] || "") || [b.answers[0] || ""])[0]);
