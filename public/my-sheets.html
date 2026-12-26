@@ -21,7 +21,7 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:.85em}.muted
 <main id="app"><div class="card">Loading…</div></main>
 <script>
 const $ = (s, r = document) => r.querySelector(s), esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const api = (path, body, method) => fetch(path, body || method ? { method: method || "POST", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined } : {}).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "Something went wrong."), { status: r.status }); return j; });
+const api = (path, body, method) => fetch(path, body || method ? { method: method || "POST", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined } : {}).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "Something went wrong."), { status: r.status, code: j.code }); return j; });
 const KIND = { notes: "Class notes", practice: "Practice", homework: "Homework" };
 let IDX = { courses: [] }, LASTRES = "";
 const SHUT = new Set(); // folders closed on this visit stay closed when the list reloads
@@ -70,7 +70,7 @@ async function load() {
   <select id="uc"><option value="">Course</option>${IDX.courses.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select><select id="ul"><option value="">Lesson</option></select>
   <button id="uopen">Open it</button> <button class="alt" id="ulock">Lock again</button> <span id="umsg" class="muted"></span></div>`;
   document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => { const u = location.origin + "/learn-sheet?t=" + b.dataset.copy; try { await navigator.clipboard.writeText(u); b.textContent = "Copied ✓"; } catch (e) { prompt("Copy this link:", u); } });
-  document.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => { if (!confirm(`Delete “${b.dataset.title}” and every student's answers on it?`)) return; try { await api("/api/teach/lsheets/" + b.dataset.del, null, "DELETE"); load(); } catch (e) { alert(e.message); } });
+  document.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => { if (!confirm(`Delete “${b.dataset.title}” and every student's answers on it?`)) return; const del = (q) => api("/api/teach/lsheets/" + b.dataset.del + q, null, "DELETE"); try { await del(""); load(); } catch (e) { if (e.code !== "has_ink") return alert(e.message); if (confirm(e.message + "\n\nDelete it anyway?")) try { await del("?force=1"); load(); } catch (x) { alert(x.message); } } });
   document.querySelectorAll("[data-fold]").forEach((d) => d.ontoggle = () => (d.open ? SHUT.delete(d.dataset.fold) : SHUT.add(d.dataset.fold)));
   const move = (out) => async () => { const m = $("#mvmsg"), ids = [...document.querySelectorAll("[data-pick]:checked")].map((x) => +x.dataset.pick), folder = out ? "" : $("#mvname").value.trim();
     if (!ids.length) return (m.textContent = "Tick at least one sheet first."); if (!out && !folder) return (m.textContent = "Type a folder name.");

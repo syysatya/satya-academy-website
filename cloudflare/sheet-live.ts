@@ -22,7 +22,7 @@ export function sheetPeople(me: SheetTag, present: SheetTag[]) {
 
 export function sheetMessage(tag: SheetTag, raw: string, draftsOf: (desk: number) => Drafts): { tag?: SheetTag; save?: { desk: number; drafts: Drafts }; out: SheetOut[]; people?: boolean } {
   let m: Record<string, unknown>;
-  try { m = JSON.parse(raw.slice(0, 2000)); } catch { return { out: [] }; }
+  try { m = JSON.parse(raw.slice(0, 12000)); } catch { return { out: [] }; }
   if (!m || typeof m !== "object") return { out: [] };
   if (m.t === "watch" && tag.teacher) {
     const desk = Number(m.s) || 0;
@@ -38,10 +38,31 @@ export function sheetMessage(tag: SheetTag, raw: string, draftsOf: (desk: number
   const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? Math.round(Math.max(-5000, Math.min(5000, n)) * 1000) / 1000 : 0; };
   if (m.t === "view" && !tag.teacher) return { out: [{ to: "desk", desk, msg: { t: "view", s: desk, a: num(m.a), z: num(m.z), off: !!m.off } }] };
   if (m.t === "ptr") return { out: [{ to: "desk", desk, msg: { t: "ptr", s: desk, k: num(m.k), x: num(m.x), y: num(m.y), by, name: tag.name } }] };
+  if (m.t === "ink") { const st = cleanStroke({ ...m, s: m.z }, tag.teacher); return { out: st ? [{ to: "desk", desk, msg: { t: "ink", s: desk, st } }] : [] }; } // a stroke while it is being drawn: the next points; the finished one is saved by learn-sheets.ts
   if (m.t === "draft" && b) {
     const v = String(m.v ?? "").slice(0, MAX_DRAFT), drafts = { ...draftsOf(desk) };
     if (v) drafts[b] = v; else delete drafts[b];
     return { save: { desk, drafts }, out: [{ to: "desk", desk, msg: { t: "draft", s: desk, b, v, by } }] };
   }
   return { out: [] };
+}
+
+// ---------- rough work ----------
+// A pen stroke is tied to a paragraph (k: its number) or a rough-work space ("r<box>"), so it stays with its question when the page changes height.
+// w = width of that paragraph, graph or space when drawn; c colour, s size, h highlighter, q points carry pressure, o "t" | "s" who drew it, p flat whole numbers (half pixels).
+export interface Stroke { i: string; k: string; w: number; c: number; s: number; h: 0 | 1; q: 0 | 1; o: "t" | "s"; p: number[] }
+export const INK = { points: 4500, batch: 200, perCopy: 6000 };
+const whole = (v: unknown, lo: number, hi: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo; };
+export const strokeId = (v: unknown) => (/^[a-z0-9]{6,24}$/.test(String(v)) ? String(v) : "");
+export function cleanStroke(raw: unknown, teacher: boolean): Stroke | null {
+  const r = (raw || {}) as Record<string, unknown>, i = strokeId(r.i), k = String(r.k ?? "");
+  if (!i || i === "pads" || !/^(\d{1,4}|r\d{1,3})$/.test(k) || !Array.isArray(r.p)) return null;
+  const q = r.q ? 1 : 0, step = q ? 3 : 2, n = Math.min(r.p.length, INK.points), p = r.p.slice(0, n - (n % step)).map((v) => whole(v, -20000, 60000));
+  if (p.length < step) return null;
+  return { i, k, w: whole(r.w, 20, 3000), c: whole(r.c, 0, 7), s: whole(r.s, 1, 40), h: r.h ? 1 : 0, q, o: teacher ? (r.o === "s" ? "s" : "t") : "s", p }; // a teacher may put back a student's stroke they erased
+}
+export function cleanPads(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries((raw || {}) as Record<string, unknown>).slice(0, 100)) if (/^r\d{1,3}$/.test(k)) out[k] = Number(v) > 0 ? whole(v, 120, 3000) : 0;
+  return out;
 }

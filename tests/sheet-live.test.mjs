@@ -61,3 +61,26 @@ test("location: only a student's view is passed on, pointers go both ways, numbe
   const t = { ...hina, watch: 2 }; assert.deepEqual(go(t, { t: "view", s: 2, a: 1, z: 2 }).out, []);
   const p = go(t, { t: "ptr", s: 2, k: 4, x: "<b>", y: 1e99 }); assert.deepEqual([p.out[0].msg.x, p.out[0].msg.y, p.out[0].msg.by, p.save], [0, 0, "teacher", undefined].map((x, i) => (i === 1 ? 5000 : x)));
 });
+test("rough work: saved per student, the teacher's strokes are safe from students, closed sheets can still be looked at, deleting a sheet asks first", async () => {
+  const { cleanStroke, cleanPads } = await import("../cloudflare/sheet-live.ts");
+  const st = (i, o = {}) => ({ i, k: "3", w: 860, c: 1, s: 35, h: 0, q: 0, p: [1, 2, 30, 40], ...o });
+  assert.equal(cleanStroke(st("aaaaaa1", { o: "t" }), false).o, "s"); assert.equal(cleanStroke(st("pads"), true), null); assert.equal(cleanStroke(st("aaaaaa1", { k: "x" }), true), null);
+  assert.deepEqual(cleanStroke(st("aaaaaa1", { q: 1, p: [1, 2, 3, "<", 5] }), true).p, [1, 2, 3]); assert.deepEqual(cleanPads({ r2: 260, r3: 0, x: 5, r4: 1e9 }), { r2: 260, r3: 0, r4: 3000 });
+  const live = go({ ...admin, watch: 2 }, { t: "ink", s: 2, z: 35, i: "aaaaaa1", k: "3", w: 860, c: 1, p: [1, 2] }); assert.deepEqual([live.out[0].msg.st.s, live.out[0].msg.st.o, live.save], [35, "t", undefined]);
+  const DB = makeD1(), T = "a".repeat(64), S = "b".repeat(64), R = "c".repeat(64), sha = (s) => createHash("sha256").update(s).digest("hex");
+  DB.raw.exec(`INSERT INTO users (id, username, display_name, role, password_hash, password_salt) VALUES (1, 'admin', 'Admin', 'admin', 'x', 'y'), (2, 'stu', 'Asha', 'student', 'x', 'y'), (3, 'stu2', 'Ravi', 'student', 'x', 'y');
+    INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('${sha(T)}', 1, datetime('now', '+1 day')), ('${sha(S)}', 2, datetime('now', '+1 day')), ('${sha(R)}', 3, datetime('now', '+1 day'));
+    INSERT INTO courses (id, title, published) VALUES (7, 'C', 1); INSERT INTO lessons (id, course_id, position, title) VALUES (71, 7, 1, 'L');`);
+  const env = { DB, LEARN_SHEETS: "on", SHEETS_OPEN: "on" }, call = async (path, c, body, method) => { const r = await handleLearnSheets(new Request("https://x" + path, { method: method || (body ? "POST" : "GET"), headers: { Cookie: "sa_session=" + c, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }), env); return { status: r.status, ...(await r.json()) }; };
+  const { token, id } = await call("/api/teach/lsheets", T, { title: "N", kind: "notes", lessonId: 71, source: "[[ans: 7]]" }), P = "/api/lsheet/" + token;
+  assert.equal((await call(P + "/ink", S, { add: [st("student1"), st("student2")], pads: { r0: 260 } })).status, 200);
+  await call(P + "/ink", T, { student: 2, add: [st("teacher1")] });
+  await call(P + "/ink", S, { del: ["teacher1", "student2", "pads"], pads: { r1: 300 } });
+  let r = await call(P + "/ink", S); assert.deepEqual(r.strokes.map((x) => [x.i, x.o]), [["student1", "s"], ["teacher1", "t"]]); assert.deepEqual(r.pads, { r0: 260, r1: 300 });
+  assert.equal((await call(P + "/ink", R)).strokes.length, 0); assert.equal((await call(P + "/ink?s=2", R)).status, 403); assert.equal((await call(P + "/ink", R, { student: 2, del: ["student1"] })).status, 403); assert.equal((await call(P + "/ink", T)).status, 403);
+  delete env.SHEETS_OPEN; // normal rules, no live class
+  r = await call(P, S); assert.equal(r.status, 200); assert.match(r.readOnly, /live class/); assert.equal((await call(P + "/ink", S)).strokes.length, 2);
+  assert.equal((await call(P + "/ink", S, { add: [st("student3")] })).status, 403); assert.equal((await call(P + "/check", S, { blankId: "b1", value: "7" })).status, 403); assert.equal((await call(P, R)).status, 403);
+  assert.equal((await call("/api/teach/lsheets/" + id, T, null, "DELETE")).code, "has_ink"); assert.equal((await call(P + "/ink?s=2", T)).strokes.length, 2);
+  assert.equal((await call("/api/teach/lsheets/" + id + "?force=1", T, null, "DELETE")).status, 200);
+});
