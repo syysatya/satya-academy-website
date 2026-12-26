@@ -437,15 +437,34 @@ function viewDashboard() {
   <div id="planhero">${S.plan ? planHero(S.plan) : '<div class="card"><p class="muted" style="margin:0">Loading your learning plan…</p></div>'}</div>
   <div class="card hw-card"><p class="eyebrow">HOMEWORK</p><div class="stat3"><div><b>${todo.length}</b><span>To do</span></div><div><b>${sub.length}</b><span>Handed in</span></div><div><b>${mk.length}</b><span>Marked</span></div></div>
   ${todo.length ? `<div class="hwlist" style="margin-top:.6rem">${todo.slice(0, 3).map((a) => hwItem(a, true)).join("")}</div>` : ""}</div>
+  <div id="testsheets">${testSheetsCard()}</div>
   ${upcomingCards()}
   <div class="sectionhead"><h2>Extra practice</h2><a href="#/courses">All courses</a></div>
   ${extra}${S.courses.length ? `<div class="cgrid">${S.courses.slice(0, 6).map(courseCard).join("")}</div>` : ""}
   <div class="sectionhead"><h2>Math Tools</h2><a href="#/tools">See all tools</a></div>
   <div class="card" id="mathtools"><p class="muted" style="margin:0">Interactive graphs, calculators and visualizers to explore any topic.</p></div>`;
-  bindOpen();
+  bindOpen(); loadTestSheets();
   if (!S.plan) api("/api/student/plan").then((d) => { S.plan = d; const el = document.getElementById("planhero"); if (el) el.innerHTML = planHero(d); }).catch(() => { const el = document.getElementById("planhero"); if (el) el.innerHTML = ""; });
   document.querySelectorAll("[data-prep]").forEach((b) => b.addEventListener("click", () => openPrep(Number(b.dataset.prep))));
   fillMathTools();
+}
+// Testing mode on the test site (SHEETS_OPEN): every interactive worksheet, with nothing locked. The live site answers open: false, so nothing is drawn there.
+const SHEET_KIND = { notes: "Class notes", practice: "Practice", homework: "Homework" };
+function testSheetsCard() {
+  const d = S.testSheets; if (!d || !d.open || !d.sheets.length) return "";
+  const groups = new Map(); d.sheets.forEach((x) => { const k = x.lesson ? x.course + " · " + x.lesson : "Not attached to a lesson"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+  return `<div class="card"><p class="eyebrow">WORKSHEETS · TESTING, ALL OPEN</p>${[...groups].map(([k, xs]) => `<p style="margin:.7rem 0 .2rem"><strong>${esc(k)}</strong></p>${xs.map((x) => `<div style="display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.5rem 0;border-top:1px solid var(--line)">
+    <div style="flex:1;min-width:180px">${esc(x.title)}<br><span class="muted" style="font-size:.85rem">${SHEET_KIND[x.kind] || esc(x.kind)} · ${x.solved} of ${x.total} answered${x.solved ? ` · first try ${x.percent}%` : ""}</span></div>
+    ${x.solved ? `<button class="btn secondary small" type="button" data-sheetreset="${x.token}">Start again</button>` : ""}<a class="btn small" href="/learn-sheet?t=${x.token}">${!x.solved ? "Start" : x.solved === x.total ? "Review" : "Continue"}</a></div>`).join("")}`).join("")}</div>`;
+}
+async function loadTestSheets() {
+  try { S.testSheets = await api("/api/student/sheets"); } catch (e) { return; }
+  const el = document.getElementById("testsheets"); if (!el) return;
+  el.innerHTML = testSheetsCard();
+  el.querySelectorAll("[data-sheetreset]").forEach((b) => b.addEventListener("click", async () => {
+    if (!confirm("Clear your answers on this worksheet and start again?")) return;
+    try { await api("/api/student/sheets/reset", { json: { token: b.dataset.sheetreset } }); loadTestSheets(); } catch (e) { toast(e.message, true); }
+  }));
 }
 // Dashboard card: one link per Math Tools subject, from the same list as the /tools/ page.
 let mathToolsData = null;

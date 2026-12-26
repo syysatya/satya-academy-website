@@ -5,6 +5,8 @@
 //   GET  /api/lsheet/<token>           the sheet for the signed-in person: text without answers, blanks, own progress; the owner/admin also get the key
 //   POST /api/lsheet/<token>/check     { blankId, value } -> { correct, tries, answer? }  (the answer comes back only when it is right)
 //   POST /api/lsheet/<token>/reveal    { blankId } -> { text }  for click-to-reveal words
+//   GET  /api/student/sheets          testing mode (SHEETS_OPEN) only: every sheet with the student's own progress; otherwise { open: false, sheets: [] }
+//   POST /api/student/sheets/reset    testing mode only: { token } clears the student's own answers on one sheet
 //   GET  /api/teach/lesson-index       courses and their lessons, for attaching sheets
 //   POST /api/teach/lsheets/bulk       { text, folder? } many sheets at once: "=== Title | notes | Course | Lesson ===" then the sheet text
 //   POST /api/teach/lsheets/folder     { ids, folder } keep these sheets in a folder on My sheets ("" takes them out)
@@ -26,6 +28,9 @@ export const PASS_PERCENT = 80;
 // Interactive lesson sheets are switched on per site with the variable LEARN_SHEETS = "on" (wrangler.jsonc, staging only for now).
 // Off: no sheet routes, no lesson locking, no sheet cards, and none of the sheet tables are touched, so the live database does not need migrations 0064 to 0066 yet.
 export const sheetsOn = (env: { LEARN_SHEETS?: string }) => env.LEARN_SHEETS === "on";
+// SHEETS_OPEN = "on" (staging only): testing mode. Every sheet opens for every student with no live class, no assignment, no due date and
+// no lesson locking, and the student dashboard lists them all. Never set it on the live site.
+export const sheetsOpen = (env: { LEARN_SHEETS?: string; SHEETS_OPEN?: string }) => sheetsOn(env) && env.SHEETS_OPEN === "on";
 const IST_MS = 330 * 60000; // homework is due at the end of the day in India
 const LIVE_HOURS = 4;
 
@@ -57,7 +62,7 @@ async function savePictures(env: Env, source: string): Promise<string> {
 }
 
 // A student's progress on the sheets of one lesson. Notes and practice together make the lesson score; homework is listed separately.
-export async function lessonSheetStatus(db: D1Database, userId: number, lessonId: number) {
+export async function lessonSheetStatus(db: D1Database, userId: number, lessonId: number, open = false) {
   const sheets = (await db.prepare("SELECT id, token, title, kind, source FROM lesson_sheets WHERE lesson_id = ? ORDER BY CASE kind WHEN 'notes' THEN 0 WHEN 'practice' THEN 1 ELSE 2 END, id").bind(lessonId).all<Row>()).results;
   if (!sheets.length) return { sheets: [], learn: null as null | { total: number; solved: number; firstTry: number; percent: number; complete: boolean } };
   const ids = sheets.map((x) => x.id);
@@ -67,11 +72,11 @@ export async function lessonSheetStatus(db: D1Database, userId: number, lessonId
   const asg = new Map((await db.prepare(`SELECT sheet_id, due_date FROM sheet_assignments WHERE user_id = ? AND sheet_id IN (${ids.map(() => "?").join(",")})`).bind(userId, ...ids).all<Row>()).results.map((r) => [Number(r.sheet_id), String(r.due_date || "")]));
   let total = 0, solved = 0, first = 0;
   const today = new Date(Date.now() + IST_MS).toISOString().slice(0, 10);
-  const out = sheets.filter((x) => x.kind !== "homework" || asg.has(Number(x.id))).map((x) => {
+  const out = sheets.filter((x) => open || x.kind !== "homework" || asg.has(Number(x.id))).map((x) => {
     const scored = parseSheet(String(x.source)).blanks.filter((b) => SCORED.includes(b.type));
     const sv = scored.filter((b) => by.get(`${x.id}:${b.id}`)?.solved).length, ft = scored.filter((b) => by.get(`${x.id}:${b.id}`)?.first_try).length;
     if (x.kind !== "homework") { total += scored.length; solved += sv; first += ft; }
-    const due = asg.get(Number(x.id)) || "", state = x.kind === "homework" ? (due && today > due ? "closed" : "open") : live ? "open" : "not_live";
+    const due = asg.get(Number(x.id)) || "", state = open ? "open" : x.kind === "homework" ? (due && today > due ? "closed" : "open") : live ? "open" : "not_live";
     return { token: x.token, title: x.title, kind: x.kind, state, due, total: scored.length, solved: sv, firstTry: ft, percent: scored.length ? Math.round((ft / scored.length) * 100) : 0 };
   });
   const percent = total ? Math.round((first / total) * 100) : 0;
@@ -93,7 +98,9 @@ const kindOf = (v: unknown) => KIND_NAMES[String(v || "").trim().toLowerCase()] 
 export async function handleLearnSheets(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
   const pub = p.match(/^\/api\/lsheet\/([0-9a-f]{24})(?:\/(check|reveal))?$/);
-  if (!pub && !p.startsWith("/api/teach/lsheets") && p !== "/api/teach/lesson-index" && p !== "/api/teach/live" && !/^\/api\/teach\/lessons\/\d+\/unlock$/.test(p)) return null;
+  const mine = p.match(/^\/api\/student\/sheets(\/reset)?$/);
+  if (!pub && !mine && !p.startsWith("/api/teach/lsheets") && p !== "/api/teach/lesson-index" && p !== "/api/teach/live" && !/^\/api\/teach\/lessons\/\d+\/unlock$/.test(p)) return null;
+  if (mine && method === "GET" && !sheetsOpen(env)) return json({ open: false, sheets: [] });
   if (!sheetsOn(env)) return fail("Interactive sheets are not switched on yet.", 404, "sheets_off");
   if (method !== "GET") { const o = request.headers.get("Origin"); if (o && o !== url.origin) return fail("Origin not allowed.", 403); }
   try {
@@ -104,7 +111,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
       const [user, teacher] = await Promise.all([currentUser(request, env), currentTeacher(request, env)]);
       const owner = !!teacher && (teacher.isAdmin || teacher.id === Number(sheet.teacher_id)) && user?.role !== "student"; // "view as student" sees what a student sees
       if (!user && !teacher) return fail("Please log in to open this sheet.", 401, "login_required");
-      if (!owner && user?.role === "student") { const g = await sheetGate(db, sheet, user.id); if (g) return fail(g.message, 403, g.code); }
+      if (!owner && user?.role === "student" && !sheetsOpen(env)) { const g = await sheetGate(db, sheet, user.id); if (g) return fail(g.message, 403, g.code); }
       const { md, blanks } = parseSheet(String(sheet.source));
       const progress = async () => user ? (await db.prepare("SELECT blank_id, tries, first_try, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(sheet.id, user.id).all<Row>()).results : [];
       const scoreOf = (rows: Row[]) => {
@@ -139,6 +146,28 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
         if (st.learn?.complete) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").bind(user.id, sheet.lesson_id).run();
       } else if (sheet.lesson_id) lessonScore = (await lessonSheetStatus(db, user.id, Number(sheet.lesson_id))).learn;
       return json({ correct, tries, score: scoreOf(await progress()), lessonScore, ...(correct ? { answer: displayAnswer(blank) } : {}) });
+    }
+    if (mine) {
+      if (!sheetsOpen(env)) return fail("Not found.", 404);
+      const user = await currentUser(request, env);
+      if (!user) return fail("Please log in.", 401, "login_required");
+      if (mine[1]) {
+        if (method !== "POST") return fail("Method not allowed.", 405);
+        const w = await db.prepare("SELECT id FROM lesson_sheets WHERE token = ?").bind(text((await readJson(request)).token, 24)).first<Row>();
+        if (!w) return fail("Sheet not found.", 404);
+        await db.prepare("DELETE FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(w.id, user.id).run();
+        return json({ ok: true });
+      }
+      if (method !== "GET") return fail("Method not allowed.", 405);
+      const [ls, prog] = await Promise.all([
+        db.prepare(`SELECT s.id, s.token, s.title, s.kind, s.source, l.title AS lesson, c.title AS course FROM lesson_sheets s LEFT JOIN lessons l ON l.id = s.lesson_id LEFT JOIN courses c ON c.id = l.course_id
+          ORDER BY l.id IS NULL, c.title COLLATE NOCASE, l.position, l.id, CASE s.kind WHEN 'notes' THEN 0 WHEN 'practice' THEN 1 ELSE 2 END, s.id LIMIT 200`).all<Row>(),
+        db.prepare("SELECT sheet_id, blank_id, first_try FROM lesson_sheet_progress WHERE user_id = ? AND solved = 1").bind(user.id).all<Row>(),
+      ]);
+      return json({ open: true, sheets: ls.results.map((x) => {
+        const ids = new Set(parseSheet(String(x.source)).blanks.filter((b) => SCORED.includes(b.type)).map((b) => b.id)), got = prog.results.filter((r) => r.sheet_id === x.id && ids.has(String(r.blank_id)));
+        return { token: x.token, title: x.title, kind: x.kind, lesson: x.lesson || "", course: x.course || "", total: ids.size, solved: got.length, percent: ids.size ? Math.round((got.filter((r) => r.first_try).length / ids.size) * 100) : 0 };
+      }) });
     }
     const t = await currentTeacher(request, env);
     if (!t) return fail("Please log in.", 401, "login_required");
