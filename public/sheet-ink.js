@@ -53,6 +53,7 @@ window.SheetInk = (function () {
     if (!S.q || S.q.student !== who) S.q = newQueue();
     let r; try { r = await api("/api/lsheet/" + L.token + "/ink" + (L.d.owner ? "?s=" + who : "")); } catch (e) { return status("Can't load drawing", true); }
     if (copy() !== who) return;
+    if (S.cur || S.rub) { clearTimeout(S.again); S.again = setTimeout(load, 500); return; } // never redraw under a moving pen (the connection came back mid-line)
     wipe(); S.pads = r.pads || {}; drawPads(); r.strokes.filter((s) => !S.q.del.has(s.i)).forEach((s) => put(s)); S.q.add.forEach((s) => put(s)); paint(); S.ok = true; status("Saved ✓");
   }
   function wipe() { S.strokes.clear(); S.live.clear(); S.groups.clear(); if (S.svg) S.svg.textContent = ""; S.pads = {}; drawPads(); S.cur = null; }
@@ -154,5 +155,6 @@ window.SheetInk = (function () {
   // ----- rough-work spaces -----
   function drawPads() { (S.boxes || []).forEach((b, i) => { const h = S.pads["r" + i] || 0, p = b.querySelector(".pad"); p.hidden = !h; b.querySelector("[data-more]").textContent = h ? "＋ More space" : "✏️ Rough space"; b.querySelector("[data-less]").hidden = !h; }); place(); }
   function setPad(k, h) { if (!S.ok) return; h = Math.min(h, 3000); S.pads[k] = h; drawPads(); S.q.pads = { ...S.q.pads, [k]: h }; soon(S.q); } // closing only folds it away: the drawing comes back when it is opened again
-  return { setup, load, leave, hear, place, _s: S };
+  const busy = () => !!S.cur || !!S.rub || !!(S.q && (S.q.busy || S.q.add.size || S.q.del.size || S.q.pads));
+  return { setup, load, leave, hear, place, busy, _s: S };
 })();

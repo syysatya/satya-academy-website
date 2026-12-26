@@ -138,7 +138,15 @@ async function open(token) {
   else if (d.owner || d.me) connect();
 }
 // Draws every blank from the server's answer (first load, another student, a reconnect, or the sheet started again).
-function show(d) { L.d = d; L.w.forEach((_, id) => draw(id)); showScore(d.score, d.owner, d.lessonScore, d.kind); Object.entries(L.drafts).forEach(([b, v]) => setDraft(b, v)); }
+function show(d) { newVersion(d.version); L.d = d; L.w.forEach((_, id) => draw(id)); showScore(d.score, d.owner, d.lessonScore, d.kind); Object.entries(L.drafts).forEach(([b, v]) => setDraft(b, v)); }
+// The site was updated while this page was open: load the new page, or this screen would miss what the other one can do (as with the pen on 26 Dec 2026).
+// Waits until nobody is in the middle of a line or an answer. Answers and drawing are already saved, so nothing is lost.
+function newVersion(v) {
+  if (!v) return; if (!L.version) { L.version = v; return; } if (v === L.version || L.leaving) return; L.leaving = true;
+  const go = () => { const a = document.activeElement; if (window.SheetInk.busy() || (a && /^(INPUT|MATH-FIELD)$/.test(a.tagName) && a.type !== "checkbox" && Date.now() - F.hands < 5000)) return setTimeout(go, 1000);
+    location.replace("/learn-sheet?t=" + L.token + (L.d.owner && L.desk ? "&s=" + L.desk : "")); };
+  setTimeout(go, 300);
+}
 async function reload() {
   const n = ++L.loadNo;
   try { const d = await api(sheetUrl(L.desk)); if (n === L.loadNo) show(d); } catch (e) { if (n === L.loadNo && $("#sc")) $("#sc").textContent = e.message; }
