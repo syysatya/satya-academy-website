@@ -253,7 +253,7 @@ function sharePackagesLead(level) {
   const dlg = document.createElement("dialog"); dlg.className = "card"; dlg.style.cssText = "max-width:560px;width:calc(100vw - 2rem)";
   dlg.innerHTML = `<h3 style="margin-top:0">Share packages with a parent</h3><div class="row" style="flex-wrap:wrap">
     <div><label>Child's name (optional)</label><input id="sl-n" placeholder="e.g. Aarav"></div>
-    <div><label>Level</label><select id="sl-l"><option value="">All levels</option><option value="k5">K–5</option><option value="6-8">Grades 6–8</option><option value="9-12">Grades 9–12</option><option value="test">Test Prep (AP, SAT, ACT)</option></select></div>
+    <div><label>Level</label><select id="sl-l"><option value="">All levels</option><option value="k5">K–5</option><option value="6-8">Grades 6–8</option><option value="9-12">Grades 9–12</option><option value="test">Test Prep (AP, SAT, ACT)</option><option value="college">College: standard subjects</option><option value="college-adv">College: advanced subjects</option></select></div>
     <div><label>Currency</label><select id="sl-c"><option>USD</option><option>INR</option></select></div>
     <div><label>Extra discount %</label><input id="sl-o" type="number" min="0" max="50" step="0.5" value="0" style="max-width:7rem"></div></div>
     <textarea id="sl-m" rows="12" style="width:100%;margin-top:.6rem"></textarea>
@@ -262,7 +262,7 @@ function sharePackagesLead(level) {
   document.body.appendChild(dlg); dlg.showModal();
   const g = (x) => dlg.querySelector(x);
   let pk = [];
-  const LV = { k5: "K–5", "6-8": "6–8", "9-12": "9–12", test: "Test Prep" };
+  const LV = { k5: "K–5", "6-8": "6–8", "9-12": "9–12", test: "Test Prep", college: "College: standard", "college-adv": "College: advanced" };
   const build = () => {
     const n = g("#sl-n").value.trim(), l = g("#sl-l").value, c = g("#sl-c").value, o = Math.min(50, Math.max(0, Number(g("#sl-o").value) || 0));
     const link = "https://satyaacademy.org/packages?" + new URLSearchParams(Object.entries({ for: n, level: l, cur: c, off: o || "" }).filter(([, v]) => v)).toString();
@@ -289,7 +289,7 @@ async function viewPackagesTab() {
   const d = await api("/api/admin/payments");
   const pk = (d.packages || []).map((p) => ({ id: p.id, name: p.name, subject: p.subject, classes: p.classes, inr: p.priceInr, usd: p.priceUsd, days: p.validityDays, active: p.active }));
   const levels = [...new Set(pk.filter((p) => p.active).map((p) => p.subject))];
-  const slug = (l) => l.includes("K–5") ? "k5" : l.includes("6–8") ? "6-8" : l.includes("9–12") ? "9-12" : l.includes("Test") ? "test" : "";
+  const slug = (l) => l.includes("K–5") ? "k5" : l.includes("6–8") ? "6-8" : l.includes("9–12") ? "9-12" : l.includes("Test") ? "test" : l.includes("College: standard") ? "college" : l.includes("College: advanced") ? "college-adv" : "";
   const inr = (x) => "₹" + Number(x).toLocaleString("en-IN"), usd = (x) => "$" + Number(x).toLocaleString("en-US");
   const per = (x, n) => Math.round(x / n * 100) / 100;
   const off = pk.filter((p) => !p.active);
