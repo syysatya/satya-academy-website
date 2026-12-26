@@ -67,6 +67,8 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .qset{position:absolute;z-index:34;inset:2.6rem 0 0 0;overflow:auto;background:var(--bg,#f6f7fb);padding:1rem}.qset[hidden]{display:none}
 .qset .qs-in{max-width:860px;margin:0 auto}.qs-top{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:.8rem;background:var(--surface)}
 .qs-top button{flex:1;border:0;background:none;color:inherit;font:inherit;font-weight:600;padding:.55rem;cursor:pointer}.qs-top button.on{background:var(--surface2)}
+.qdlg .btn.secondary,.qset .btn.secondary{color:#a9c9ff;border-color:#3b5b8c;background:transparent}
+.qs-ex{margin:.7rem 0 .3rem;padding:.6rem .8rem;border-radius:10px;background:var(--surface2)}.qset .stem img,.qs-ex img{max-width:100%;max-height:46vh}
 .qs-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem}
 .qs-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}
 .ty-praise{display:flex;flex-wrap:wrap;gap:.4rem}.ty-praise button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:.35rem .8rem;cursor:pointer}.ty-praise button[aria-pressed=true]{background:var(--chip);color:var(--chip-ink);border-color:currentColor;font-weight:600}
@@ -284,8 +286,11 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
     <p style="margin:.6rem 0"><button class="btn secondary small" type="button" id="qsopen">📚 Run a saved quiz (several questions)…</button></p>
     <div class="actions"><button class="btn" type="submit" value="go">Start</button><button class="btn secondary" type="button" id="qcancel">Cancel</button></div></form></dialog>
   <div class="qset" id="qset" hidden></div>
-  <dialog class="qdlg" id="qsdlg"><h3 style="margin-top:0">Run a saved quiz</h3>
-    <label>Quiz<select id="qslist"><option>Loading…</option></select></label>
+  <dialog class="qdlg" id="qsdlg"><h3 style="margin-top:0">Run a quiz</h3>
+    <label>Take it from<select id="qsfrom"><option value="course">A course topic</option><option value="saved">My saved quizzes</option></select></label>
+    <div id="qscourse"><label>Course<select id="qsc"></select></label><label>Topic<select id="qst"></select></label>
+      <label>Questions<select id="qsn"></select></label><p class="muted" id="qsnote" style="font-size:.85rem;margin:.3rem 0 0"></p></div>
+    <label id="qssaved" hidden>Quiz<select id="qslist"><option>Loading…</option></select></label>
     <div class="qs-modes" style="margin-top:.8rem">
       <div class="qs-card"><h4 style="margin:.1rem 0">Instructor-paced</h4><p class="muted" style="font-size:.85rem">You move everyone to the next question.</p>
         <label style="display:flex;gap:.4rem"><input type="checkbox" id="qslb"> Show leaderboard after each question</label>
@@ -337,6 +342,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
 <script defer src="/tools/lib/vendor/mathlive/mathlive.min.js" onload="MathfieldElement.fontsDirectory='/tools/lib/vendor/mathlive/fonts';MathfieldElement.soundsDirectory=null"></script><!-- the graph's math keyboard opens in this (top) page -->
 <script src="/app.js"></script>
 <script src="/tools/lib/vendor/perfect-freehand/perfect-freehand.min.js"></script>
+<script src="/markdown.js"></script>
 <script src="/formula-chart.js"></script>
 <script src="/tools/lib/math-text.js"></script>
 <script src="/tools/lib/satya-board.js"></script>
@@ -1584,8 +1590,9 @@ function drawQS() {
   else if (!q) body = '<div class="qs-card"><p class="muted">Waiting for the teacher…</p></div>';
   else {
     const mine = S.mine ? S.mine[i] : undefined, cor = T ? q.correct : q.correct, show = T ? (S.shown.includes(i) || S.ended) : cor !== undefined, cnt = T ? S.counts[i] : null, tot = cnt ? Math.max(1, cnt.reduce((a, b) => a + b, 0)) : 1;
-    body = `<div class="qs-card"><h3 style="margin-top:0">${esc(S.title)}</h3><div class="stem">${esc(q.stem)}</div>`
-      + q.choices.map((c, k) => `<button class="qopt ${mine === k ? "mine" : ""} ${show && cor === k ? "ok" : ""} ${show && mine === k && cor !== k ? "bad" : ""}" type="button" data-qsi="${k}" ${S.ended || S.sub || (!T && S.feedback && mine !== undefined) || (!T && S.mode === "inst" && S.shown.includes(i)) ? "disabled" : ""}>${cnt ? `<i class="bar" style="width:${Math.round(100 * cnt[k] / tot)}%"></i>` : ""}<span><b>${"ABCDEFGH"[k]}.</b> ${esc(c)}</span>${cnt ? `<span style="margin-left:auto">${cnt[k]}</span>` : ""}</button>`).join("")
+    body = `<div class="qs-card"><h3 style="margin-top:0">${esc(S.title)}</h3><div class="stem">${S.md ? lessonHtml(q.stem) : esc(q.stem)}</div>`
+      + q.choices.map((c, k) => `<button class="qopt ${mine === k ? "mine" : ""} ${show && cor === k ? "ok" : ""} ${show && mine === k && cor !== k ? "bad" : ""}" type="button" data-qsi="${k}" ${S.ended || S.sub || (!T && S.feedback && mine !== undefined) || (!T && S.mode === "inst" && S.shown.includes(i)) ? "disabled" : ""}>${cnt ? `<i class="bar" style="width:${Math.round(100 * cnt[k] / tot)}%"></i>` : ""}<span><b>${"ABCDEFGH"[k]}.</b> ${S.md ? inlineHtml(c) : esc(c)}</span>${cnt ? `<span style="margin-left:auto">${cnt[k]}</span>` : ""}</button>`).join("")
+      + (show && q.ex ? `<details class="qs-ex" ${T ? "" : "open"}><summary><b>Explanation</b></summary>${lessonHtml(q.ex)}</details>` : "")
       + `<div class="actions" style="justify-content:space-between">`
       + (T && S.mode === "inst" && !S.ended ? `<span><button class="btn secondary small" type="button" id="qsshow">View answer</button> <label style="font-size:.85rem"><input type="checkbox" id="qslbon" ${S.lb ? "checked" : ""}> Leaderboard</label></span><span><button class="btn secondary small" type="button" data-qsgo="${i - 1}" ${i ? "" : "disabled"}>← Prev</button> <button class="btn small" type="button" data-qsgo="${i + 1}" ${i < n - 1 ? "" : "disabled"}>Next →</button></span>` : "")
       + (!T && (S.mode === "self" || S.ended) || T && (S.mode === "self" || S.ended) ? `<span><button class="btn secondary small" type="button" data-qsloc="${i - 1}" ${i ? "" : "disabled"}>← Prev</button> <button class="btn small" type="button" data-qsloc="${i + 1}" ${i < n - 1 ? "" : "disabled"}>Next →</button></span>` : "")
@@ -1594,7 +1601,7 @@ function drawQS() {
         : i === n - 1 || S.mode === "self" ? `<div class="actions" style="justify-content:center"><button class="btn" type="button" id="qssubmit">Submit (${Object.keys(S.mine || {}).length} / ${n} answered)</button></div>` : "")
       + (T && S.board ? `<p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Submitted: ${S.board.filter((b) => b.sub).map((b) => esc(b.name)).join(", ") || "none yet"}</p>` : "") + `</div>`;
   }
-  el.innerHTML = `<div class="qs-in">${top}${body}${S.ended && !T ? '<p class="muted" style="text-align:center">Quiz ended — results are saved to your record.</p>' : ""}</div>`;
+  el.innerHTML = `<div class="qs-in">${top}${body}${S.ended && !T ? '<p class="muted" style="text-align:center">Quiz ended${S.rec === false ? "." : " — results are saved to your record."}</p>' : ""}</div>`;
   if (typeof mathify === "function") mathify(el);
   el.querySelectorAll("[data-qv]").forEach((b) => b.onclick = () => { QS.view = b.dataset.qv; drawQS(); });
   el.querySelectorAll("[data-qsi]").forEach((b) => b.onclick = () => { const k = Number(b.dataset.qsi); if (S.mine && S.mine[i] === k) return;
@@ -1611,14 +1618,46 @@ function drawQS() {
     QS.armed = false; sendMsg({ t: "qsend" }); };
 }
 window.addEventListener("load", () => { drawQS(); drawQ(); }); // maths draws once KaTeX has loaded
-$("#qsopen").onclick = async () => { $("#qdlg").close(); $("#qsdlg").showModal();
-  try { const r = await api(`/api/classboard/${SID}/qsets`);
-    $("#qslist").innerHTML = r.sets.length ? r.sets.map((x) => `<option value="${x.id}">${esc(x.title)} — ${esc(x.course)} (${x.count} questions)</option>`).join("") : '<option value="">No saved quizzes yet — make one in the Quiz builder</option>';
-  } catch (e) { toast(e.message, true); } };
+const QC = { topics: {}, loaded: false }; // topics by course, so changing back is instant
+async function quizDialog(from) {
+  if (!B.me || !B.me.teacher) return;
+  if ($("#qdlg").open) $("#qdlg").close(); if (!$("#qsdlg").open) $("#qsdlg").showModal();
+  $("#qsfrom").value = from; $("#qscourse").hidden = from !== "course"; $("#qssaved").hidden = from === "course";
+  try {
+    if (from === "saved") { const r = await api(`/api/classboard/${SID}/qsets`);
+      $("#qslist").innerHTML = r.sets.length ? r.sets.map((x) => `<option value="${x.id}">${esc(x.title)} — ${esc(x.course)} (${x.count} questions)</option>`).join("") : '<option value="">No saved quizzes yet — make one in the Quiz builder</option>'; return; }
+    if (QC.loaded) return; $("#qsc").innerHTML = $("#qst").innerHTML = "<option value=''>Loading…</option>";
+    const r = await api(`/api/classboard/${SID}/qcourses`), opt = (c) => `<option value="${c.id}">${esc(c.title)}${c.published ? "" : " (draft)"}</option>`, mine = r.courses.filter((c) => c.mine), rest = r.courses.filter((c) => !c.mine);
+    if (!r.courses.length) { $("#qsc").innerHTML = '<option value="">No course has a quiz yet</option>'; $("#qst").innerHTML = ""; return; }
+    $("#qsc").innerHTML = mine.length && rest.length ? `<optgroup label="This class's courses">${mine.map(opt).join("")}</optgroup><optgroup label="Other courses">${rest.map(opt).join("")}</optgroup>` : r.courses.map(opt).join("");
+    QC.loaded = true; let last = ""; try { last = localStorage.getItem("sa-qcourse") || ""; } catch (e) {}
+    if (!mine.length && r.courses.some((c) => String(c.id) === last)) $("#qsc").value = last;
+    await quizTopics();
+  } catch (e) { toast(e.message, true); }
+}
+async function quizTopics() {
+  const id = $("#qsc").value; if (!id) return;
+  if (!QC.topics[id]) { $("#qst").innerHTML = "<option value=''>Loading…</option>"; QC.topics[id] = (await api(`/api/classboard/${SID}/qcourses?course=${id}`)).topics; }
+  if ($("#qsc").value !== id) return; // another course was chosen meanwhile
+  const units = new Map(); QC.topics[id].forEach((t) => { const u = t.unit || "Topics"; if (!units.has(u)) units.set(u, []); units.get(u).push(t); });
+  $("#qst").innerHTML = [...units].map(([u, l]) => `<optgroup label="${esc(u)}">${l.map((t) => `<option value="${t.id}">${esc(t.title)} (${t.count})</option>`).join("")}</optgroup>`).join("");
+  quizCount();
+}
+function quizCount() {
+  const t = (QC.topics[$("#qsc").value] || []).find((x) => String(x.id) === $("#qst").value), n = t ? t.count : 0;
+  $("#qsn").innerHTML = `<option value="0">All ${n}</option>` + [5, 10, 15].filter((k) => k < n).map((k) => `<option value="${k}">${k}, spread across the quiz</option>`).join(""); quizNote();
+}
+function quizNote() { $("#qsnote").textContent = $("#qsn").value === "0" ? "Counts as a try at this topic: each student's score is saved in the course." : "A short check. Scores are not saved in the course."; }
+$("#qsfrom").onchange = (e) => quizDialog(e.target.value);
+$("#qsc").onchange = () => { try { localStorage.setItem("sa-qcourse", $("#qsc").value); } catch (e) {} quizTopics().catch((e) => toast(e.message, true)); };
+$("#qst").onchange = quizCount; $("#qsn").onchange = quizNote;
+$("#qsopen").onclick = () => quizDialog("saved");
 $("#qsx").onclick = () => $("#qsdlg").close();
-document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { const id = Number($("#qslist").value); if (!id) return toast("Choose a quiz.", true);
+document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
+  const course = $("#qsfrom").value === "course", id = Number($(course ? "#qst" : "#qslist").value); if (!id) return toast(course ? "Choose a topic." : "Choose a quiz.", true);
+  if (QS.st && !QS.st.ended && !confirm("A quiz is running. Stop it and start this one?")) return;
   const self = b.dataset.qsmode === "self"; QS.i = 0; QS.view = "q";
-  sendMsg({ t: "qsstart", id, mode: b.dataset.qsmode, lb: !self && $("#qslb").checked, feedback: self ? $("#qsfb2").checked : $("#qsfb1").checked }); $("#qsdlg").close(); });
+  sendMsg({ t: "qsstart", ...(course ? { lesson: id, n: Number($("#qsn").value) } : { id }), mode: b.dataset.qsmode, lb: !self && $("#qslb").checked, feedback: self ? $("#qsfb2").checked : $("#qsfb1").checked }); $("#qsdlg").close(); });
 
 // Full screen: hides the browser bars and this page's header, leaving the board and its drawing tools.
 (function () {
@@ -1646,8 +1685,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
   new MutationObserver(syncPill).observe(q("#avbar"), { attributes: true, attributeFilter: ["hidden"] }); syncPill();
   // Add menu: everything you can open in the class, in one place.
   const add = q("#addmenu");
-  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="ti84">📟 SA-84 <span class="muted">— TI-84 style keys and menus</span></button><button type="button" data-formulas>📐 Formula chart <span class="muted">— opens only on your screen</span></button><button type="button" data-v2="timer" hidden>⏱ Timer <span class="muted">— countdown for the whole class</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
-  add.addEventListener("click", (e) => { if (e.target.closest("[data-formulas]")) { add.hidden = true; return; } const k = e.target.closest("[data-v2]")?.dataset.v2; if (!k) return; add.hidden = true; if (k === "timer") return timerDialog(); if (k === "ti84") return toggleCalc(true, "ti84"); ({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" })[k] && q({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" }[k]).click(); });
+  add.insertAdjacentHTML("beforeend", '<button type="button" data-v2="ti84">📟 SA-84 <span class="muted">— TI-84 style keys and menus</span></button><button type="button" data-formulas>📐 Formula chart <span class="muted">— opens only on your screen</span></button><button type="button" data-v2="timer" hidden>⏱ Timer <span class="muted">— countdown for the whole class</span></button><button type="button" data-v2="cquiz" hidden>📚 Quiz from a course <span class="muted">— pick a topic, everyone answers live</span></button><button type="button" data-v2="quiz" hidden>❓ Quiz / poll <span class="muted">— ask the class live</span></button><button type="button" data-v2="files" hidden>📎 Student files <span class="muted">— worksheets shared for this class</span></button>');
+  add.addEventListener("click", (e) => { if (e.target.closest("[data-formulas]")) { add.hidden = true; return; } const k = e.target.closest("[data-v2]")?.dataset.v2; if (!k) return; add.hidden = true; if (k === "timer") return timerDialog(); if (k === "cquiz") return quizDialog("course"); if (k === "ti84") return toggleCalc(true, "ti84"); ({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" })[k] && q({ calc: "#calcbtn", quiz: "#qbtn", files: "#prepbtn" }[k]).click(); });
   // Right rail.
   const rail = el("nav", "cb-rail"); rail.setAttribute("aria-label", "Class panels");
   rail.innerHTML = `<button type="button" id="r-chat" title="Chat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="rb" id="r-chatb" hidden></span></button>
@@ -1697,7 +1736,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => { co
     const cb = q("#chatbadge"), hb = q("#handbadge"), rc = q("#r-chatb"), rp = q("#r-pplb");
     rc.textContent = cb ? cb.textContent : ""; rc.hidden = !rc.textContent; rp.textContent = hb ? hb.textContent : ""; rp.hidden = !rp.textContent;
     const teacher = typeof B !== "undefined" && !!(B.me && B.me.teacher);
-    q("#r-teach").hidden = !teacher; add.querySelector('[data-v2="quiz"]').hidden = !teacher; add.querySelector('[data-v2="timer"]').hidden = !teacher;
+    q("#r-teach").hidden = !teacher; add.querySelector('[data-v2="quiz"]').hidden = add.querySelector('[data-v2="cquiz"]').hidden = !teacher; add.querySelector('[data-v2="timer"]').hidden = !teacher;
     add.querySelector('[data-v2="files"]').hidden = q("#prepbtn").hidden;
   }, 1000);
   // ===== One toolbar for every tab. On a board page it drives the board; on a PDF, slides, graph, website or screen
