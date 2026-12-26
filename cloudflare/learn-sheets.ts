@@ -11,6 +11,7 @@
 //   POST /api/lsheet/<token>/clear     { student, blankId } the owner/admin clears one answer so the student can do it again
 //   GET  /api/lsheet/<token>/ink[?s=<id>]  rough work on a student's copy: { strokes, pads }; the student's own, or the owner/admin with s
 //   POST /api/lsheet/<token>/ink       { student?, add: [stroke], del: [id], pads? } saves drawing and erasing; a student can't erase the teacher's strokes
+//   POST /api/lsheet/<token>/flag      { n, label, reason, note, on } the student flags question number n as wrong (or takes the flag back); goes to the admin's Bug tracker
 //   GET  /api/student/sheets          testing mode (SHEETS_OPEN) only: every sheet with the student's own progress; otherwise { open: false, sheets: [] }
 //   POST /api/student/sheets/reset    testing mode only: { token } clears the student's own answers on one sheet
 //   GET  /api/teach/lesson-index       courses and their lessons, for attaching sheets
@@ -40,6 +41,12 @@ export const sheetsOpen = (env: { LEARN_SHEETS?: string; SHEETS_OPEN?: string })
 const TEACHER_COPY = "My own copy"; // a teacher's own saved copy of a worksheet is kept under minus their teacher id
 const TEACHES_STUDENT = `SELECT 1 AS ok FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE st.user_id = ?2 AND ${TEACHES} LIMIT 1`;
 const sheetRoom = (env: Env, sheetId: unknown) => env.ROOMS.get(env.ROOMS.idFromName("sheet:" + sheetId));
+// A flagged question is a row in bug_reports. Its page is the link that opens this student's copy at that question, which also makes it one report per student and question.
+const flagPage = (token: string, student: number, n: number | string) => `/learn-sheet?t=${token}&s=${student}&n=${n}`;
+async function flagsOf(db: D1Database, token: string, student: number): Promise<number[]> { // flags nobody has dealt with yet
+  const r = await db.prepare("SELECT page FROM bug_reports WHERE status IN ('open','in_progress') AND page LIKE ?").bind(flagPage(token, student, "%")).all<Row>().catch(() => ({ results: [] as Row[] }));
+  return [...new Set(r.results.map((x) => Number(String(x.page).split("&n=")[1])))].filter((n) => n > 0);
+}
 // Tell everyone at this student's desk (the student and a teacher working with them). A missed message never breaks answering.
 async function sayAtDesk(env: Env, sheetId: unknown, desk: number, msg: Row) {
   if (!env.ROOMS) return;
@@ -105,7 +112,7 @@ const kindOf = (v: unknown) => KIND_NAMES[String(v || "").trim().toLowerCase()] 
 
 export async function handleLearnSheets(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const pub = p.match(/^\/api\/lsheet\/([0-9a-f]{24})(?:\/(check|reveal|live|students|clear|ink))?$/);
+  const pub = p.match(/^\/api\/lsheet\/([0-9a-f]{24})(?:\/(check|reveal|live|students|clear|ink|flag))?$/);
   const mine = p.match(/^\/api\/student\/sheets(\/reset)?$/);
   if (!pub && !mine && !p.startsWith("/api/teach/lsheets") && p !== "/api/teach/lesson-index"  && !/^\/api\/teach\/lessons\/\d+\/unlock$/.test(p)) return null;
   if (mine && method === "GET" && !sheetsOpen(env)) return json({ open: false, sheets: [] });
@@ -180,6 +187,22 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
           await sayAtDesk(env, sheet.id, copy, { t: "inked", add, del: gone, pads, cid: text(b.cid, 20) }); }
         return json({ ok: true });
       }
+      if (pub[2] === "flag") {
+        if (method !== "POST") return fail("Method not allowed.", 405);
+        if (owner || user?.role !== "student") return fail("Only students flag questions here.", 403);
+        const b = await readJson(request), n = Number(b.n), page = flagPage(String(sheet.token), user.id, n);
+        if (!Number.isInteger(n) || n < 1 || n > 200) return fail("That question is not on this sheet.");
+        if (b.on === false) await db.prepare("DELETE FROM bug_reports WHERE page = ? AND status = 'open'").bind(page).run(); // once the admin has started on it, it stays
+        else {
+          const reason = text(b.reason, 80) || "Something is wrong", note = text(b.note, 500), typed = text(b.typed, 500), label = text(b.label, 60) || "Question " + n;
+          await db.prepare(`INSERT INTO bug_reports (title, details, page, severity, reporter, reporter_role) SELECT ?1, ?2, ?3, 'medium', ?4, 'student'
+            WHERE NOT EXISTS (SELECT 1 FROM bug_reports WHERE page = ?3 AND status IN ('open','in_progress'))`)
+            .bind(text(`🚩 ${sheet.title} · ${label}`, 160), [reason, note, typed && "Answers typed: " + typed].filter(Boolean).join("\n"), page, user.display_name).run();
+        }
+        const flags = await flagsOf(db, String(sheet.token), user.id);
+        await sayAtDesk(env, sheet.id, user.id, { t: "flag", flags });
+        return json({ flags });
+      }
       const { md, blanks } = parseSheet(String(sheet.source));
       const progressOf = async (id: number) => (await db.prepare("SELECT blank_id, tries, first_try, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(sheet.id, id).all<Row>()).results;
       const progress = async () => user ? (await db.prepare("SELECT blank_id, tries, first_try, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(sheet.id, user.id).all<Row>()).results : [];
@@ -195,7 +218,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
         for (const r of rows) { if (!r.solved) continue; const b = blanks.find((x) => x.id === r.blank_id); if (b) done[b.id] = displayAnswer(b); }
         const key: Record<string, string> = {}; if (owner) for (const b of blanks) key[b.id] = b.type === "pick" || b.type === "check" ? displayAnswer(b) : b.answers.join("  |  ");
         const lesson = await lessonOf(db, Number(sheet.lesson_id) || 0), st = lesson && user ? await lessonSheetStatus(db, user.id, Number(lesson.id)) : null;
-        return json({ title: sheet.title, kind: sheet.kind, lesson, lessonScore: st?.learn || null, md: owner ? md : studentMd(md), blanks: publicBlanks(blanks), done, tries: Object.fromEntries(rows.map((r) => [String(r.blank_id), r.tries])), score: scoreOf(rows), owner, desk, readOnly, version: env.VERSION?.id || "", canEdit, staffId: owner ? teacher!.id : 0, me: owner ? 0 : user?.id || 0, ...(owner ? { key, id: sheet.id } : {}) });
+        return json({ title: sheet.title, kind: sheet.kind, lesson, lessonScore: st?.learn || null, md: owner ? md : studentMd(md), blanks: publicBlanks(blanks), done, tries: Object.fromEntries(rows.map((r) => [String(r.blank_id), r.tries])), score: scoreOf(rows), flags: await flagsOf(db, String(sheet.token), desk ? desk.id : user?.id || 0), owner, desk, readOnly, version: env.VERSION?.id || "", canEdit, staffId: owner ? teacher!.id : 0, me: owner ? 0 : user?.id || 0, ...(owner ? { key, id: sheet.id } : {}) });
       }
       if (method !== "POST") return fail("Method not allowed.", 405);
       const b = await readJson(request), blank = blanks.find((x) => x.id === text(b.blankId, 10));
