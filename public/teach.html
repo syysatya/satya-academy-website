@@ -819,6 +819,34 @@ async function drawPlans(d, id, adding = []) {
     draw();
   });
 }
+// ---------- One student's worksheets: what is open, locked, given and finished (cloudflare/worksheet-library.ts) ----------
+const SHEET_KIND = { notes: "Class notes", practice: "Practice", homework: "Homework" }, SHEET_OPEN = new Set();
+async function drawSheets(id) {
+  const box = $("#st-ws"); if (!box) return;
+  let w; try { w = await api("/api/teach/wslib/student/" + id); } catch (e) { box.innerHTML = e.code === "sheets_off" ? "" : `<div class="sectionhead"><h2>Worksheets</h2></div><div class="card"><p class="muted" style="margin:0">${esc(e.message)}</p></div>`; return; }
+  if (!box.isConnected) return;
+  const chain = w.items.filter((x) => x.kind !== "homework"), done = chain.filter((x) => x.done).length, hw = w.items.filter((x) => x.kind === "homework" && x.access === "open"), hwDone = hw.filter((x) => x.done).length;
+  const state = (x) => x.done ? ["✓ Finished", "ok"] : x.access === "not_given" ? ["Not given", ""] : x.access === "locked" ? ["🔒 Locked", ""] : x.late ? ["Late", "warn"] : [x.kind === "homework" ? "Given" : "Open", "ok"];
+  const why = (x) => [x.solved && !x.done ? `${x.solved} of ${x.total} answered` : x.saved && !x.solved ? "Rough work saved" : "", x.choice === 1 ? "unlocked by the teacher" : x.choice === 0 ? "locked by the teacher" : x.after ? `opens after “${x.after}”` : "", x.kind === "homework" && x.due ? "due " + x.due : ""].filter(Boolean).join(" · ");
+  const row = (x) => { const [t, c] = state(x), given = x.kind === "homework" && x.access === "open" && x.choice === null;
+    return `<div class="row" style="flex-wrap:wrap"><span style="flex:1 1 240px">${esc(x.title)}<br><span class="muted" style="font-size:.85rem">${[SHEET_KIND[x.kind] || x.kind, why(x)].filter(Boolean).map(esc).join(" · ")}</span></span><span class="chip ${c}">${t}</span>
+      <a class="btn secondary small" href="/learn-sheet?t=${x.token}&s=${id}" target="_blank" rel="noopener">Open their copy</a>
+      ${x.kind === "homework" ? (x.done ? "" : `<button class="btn ${given ? "secondary " : ""}small" type="button" data-ws-give="${x.id}">${given ? "Change due date" : "Give homework"}</button>${given ? `<button class="btn secondary small" type="button" data-ws-take="${x.id}">Take back</button>` : ""}`)
+        : `${x.done ? "" : `<button class="btn secondary small" type="button" data-ws-acc="${x.id}" data-v="${x.access === "open" ? 0 : 1}">${x.access === "open" ? "Lock" : "Unlock"}</button>`}${x.choice !== null ? `<button class="btn secondary small" type="button" data-ws-acc="${x.id}" data-v="" title="Let the learning plan decide again">Back to plan</button>` : ""}`}</div>
+      ${x.kind === "homework" ? `<form class="row" data-ws-form="${x.id}" hidden><label style="margin:0">Due date (optional) <input type="date" name="due" value="${esc(x.due)}" style="width:auto"></label><button class="btn small" type="submit">Give</button></form>` : ""}`; };
+  const units = new Map(); w.items.forEach((x) => { const k = `${x.course || "Other worksheets"}${x.unit ? " · " + x.unit : ""}`; if (!units.has(k)) units.set(k, []); units.get(k).push(x); });
+  const now = w.items.find((x) => x.kind !== "homework" && x.access === "open" && !x.done) || w.items[0];
+  box.innerHTML = `<div class="sectionhead"><h2>Worksheets</h2><a href="/worksheet-library?student=${id}">Worksheet library</a></div>
+    ${w.items.length ? `<div class="card"><p style="margin:0 0 .4rem"><strong>${done} of ${chain.length}</strong> class notes and practice finished${hw.length ? ` · <strong>${hwDone} of ${hw.length}</strong> homework finished` : ""}</p>
+      <div style="height:8px;border-radius:99px;background:var(--track);overflow:hidden"><div style="height:100%;background:var(--ok);width:${chain.length ? Math.round(done / chain.length * 100) : 0}%"></div></div></div>
+      ${[...units].map(([k, xs]) => `<details class="card" data-ws-unit="${esc(k)}" ${xs.includes(now) || SHEET_OPEN.has(id + k) ? "open" : ""}><summary style="cursor:pointer"><strong>${esc(k)}</strong> <span class="muted">· ${xs.filter((x) => x.done).length} of ${xs.length} finished</span></summary><div class="tc-list" style="margin-top:.6rem">${xs.map(row).join("")}</div></details>`).join("")}`
+      : `<div class="card"><p class="muted" style="margin:0">${w.plans.length ? "There are no worksheets in this course yet." : "No worksheets yet. Set the goal above and that course's worksheets are added here by themselves."}</p></div>`}`;
+  const go = (b, fn, msg) => { b.disabled = true; box.querySelectorAll("[data-ws-unit]").forEach((d) => (d.open ? SHEET_OPEN.add(id + d.dataset.wsUnit) : SHEET_OPEN.delete(id + d.dataset.wsUnit))); return fn().then(() => { toast(msg); return drawSheets(id); }).catch((e) => { toast(e.message, true); b.disabled = false; }); };
+  box.querySelectorAll("[data-ws-acc]").forEach((b) => b.onclick = () => go(b, () => api("/api/teach/wslib/access", { json: { sheetIds: [+b.dataset.wsAcc], userIds: [id], open: b.dataset.v === "" ? null : b.dataset.v === "1" } }), b.dataset.v === "1" ? "Unlocked." : b.dataset.v === "0" ? "Locked." : "The learning plan decides again."));
+  box.querySelectorAll("[data-ws-give]").forEach((b) => b.onclick = () => { const f = box.querySelector(`[data-ws-form="${b.dataset.wsGive}"]`); f.hidden = !f.hidden; if (!f.hidden) f.due.focus(); });
+  box.querySelectorAll("[data-ws-form]").forEach((f) => f.onsubmit = (e) => { e.preventDefault(); go(e.submitter, () => api(`/api/teach/lsheets/${f.dataset.wsForm}/assign`, { json: { userIds: [id], due: f.due.value } }), "Homework given."); });
+  box.querySelectorAll("[data-ws-take]").forEach((b) => b.onclick = () => confirm("Take this homework back? The student's answers are kept.") && go(b, () => api(`/api/teach/lsheets/${b.dataset.wsTake}/assign`, { json: { userIds: [id], assigned: false } }), "Taken back."));
+}
 // ---------- One student ----------
 const GOAL_TYPES = { sat: "SAT score improvement", ap: "Prepare for AP", school: "Improve school marks", concepts: "Understand concepts", homework: "School homework help" };
 const GOAL_STATUS = { on_track: ["On track", "ok"], at_risk: ["At risk", "warn"], achieved: ["Achieved", "ok"] };
@@ -902,6 +930,7 @@ async function viewStudent(id) {
     <div class="card" id="rp-box">${d.reports.length ? `<div class="tc-list">${d.reports.map((r) => `<div class="row"><span style="flex:1">${esc(r.fromDate)} → ${esc(r.toDate)} <span class="muted">· made ${dt(r.createdAt.replace(" ", "T") + "Z")}</span></span>
       <a class="btn secondary small" href="/report?t=${r.token}" target="_blank" rel="noopener">Open ↗</a><button class="btn secondary small" type="button" data-copy="${r.token}">Copy link</button></div>`).join("")}</div>` : '<p class="muted" style="margin:0">No reports yet. Make one before each PTM and send the link to the parents.</p>'}</div>
     <div class="sectionhead"><h2>Learning plan</h2></div><div id="plans">${d.enrolled.length ? "" : '<div class="card"><p class="muted" style="margin:0">Add the student to a course first (admin dashboard → Courses).</p></div>'}</div>
+    <div data-sheets id="st-ws"></div>
     <div class="sectionhead"><h2>Areas to focus</h2></div>${focusBox(d)}
     <div class="sectionhead"><h2>Tests</h2></div>${table(["Date", "Test", "Score"], tests.map((x) => `<tr><td>${x.when ? dt(x.when) : ""}</td><td>${esc(x.name)}</td><td>${x.score}${x.max != null ? " / " + x.max + " · " + pct(x.score, x.max) : ""}</td></tr>`), "No test scores yet. Add them in a glimpse (kind: Test) or give a mid-term from the Quiz builder.")}
     <div class="sectionhead"><h2>PTM discussions</h2></div>${ptms.length ? ptms.map((c) => `<div class="card"><strong>${dt(c.startAt)}</strong><p class="pre" style="margin:.4rem 0 0">${esc(c.log.summary || "")}</p>${c.log.privateNote ? `<p class="muted pre" style="margin:.4rem 0 0">Private: ${esc(c.log.privateNote)}</p>` : ""}</div>`).join("") : '<div class="card"><p class="muted" style="margin:0">No PTMs yet. Mark a class as PTM in its glimpse.</p></div>'}
@@ -914,7 +943,7 @@ async function viewStudent(id) {
         <label style="flex:1 1 260px">Feedback<input name="feedback" maxlength="3000" value="${esc(h.feedback || "")}"></label><button class="btn small" type="submit">Save mark</button></div></form></td></tr>` : ""}`), "No homework in this student's courses yet.")}
     <div class="sectionhead"><h2>Quizzes</h2></div>${table(["Quiz", "Course", "Type", "Score"], d.quizzes.map((q) => `<tr><td>${esc(q.title || "Quiz")}${q.assigned ? ' <span class="chip">Assigned</span>' : ""}</td><td>${esc(q.course)}</td><td>${q.testKind === "unit_test" ? "Unit test" : q.mode === "midterm" ? "Mid-term" : q.assigned ? "Quiz" : "Practice"}</td><td>${q.status === "submitted" ? `${q.score}/${q.maxScore} · ${pct(q.score, q.maxScore)}` : '<span class="muted">Not finished</span>'}</td></tr>`), "No quizzes yet.")}
 `;
-  drawPlans(d, id);
+  drawPlans(d, id); drawSheets(id);
   bindReport(d, id);
   document.querySelectorAll("[data-mark]").forEach((b) => b.addEventListener("click", () => { const r = $("#mk-" + b.dataset.mark); r.hidden = !r.hidden; }));
   document.querySelectorAll("form.mk").forEach((f) => f.addEventListener("submit", async (e) => {

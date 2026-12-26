@@ -38,7 +38,7 @@ test("graph pictures pasted as data links are saved as files and shown by link",
   assert.match(got.md, /!\[graph\]\(\/api\/images\/[0-9a-f-]{36}\)/); assert.ok(!got.md.includes("base64"));
 });
 
-test("class notes stay locked without a plan or the teacher; homework only when given and before the due date", async () => {
+test("class notes stay locked without a plan or the teacher; homework only when given, and still open when late", async () => {
   const { DB, T, S, sheets } = await setup();
   const mk = async (title, kind) => (await (await sheets("/api/teach/lsheets", T, { title, kind, lessonId: 71, source: "Q [[ans: 1]]" })).json());
   const notes = await mk("N", "notes"), hw = await mk("H", "homework");
@@ -48,7 +48,7 @@ test("class notes stay locked without a plan or the teacher; homework only when 
   assert.equal((await sheets(`/api/teach/lsheets/${hw.id}/assign`, T, { userIds: [2], due: "2999-01-01" })).status, 200);
   assert.equal((await open(hw.token)).status, 200);                          // given, before due
   assert.equal((await sheets(`/api/teach/lsheets/${hw.id}/assign`, T, { userIds: [2], due: "2000-01-01" })).status, 200);
-  const late = await open(hw.token); assert.equal(late.status, 403); assert.equal((await late.json()).code, "closed");
+  assert.equal((await open(hw.token)).status, 200); // late homework stays open
   assert.equal((await sheets(`/api/teach/lsheets/${notes.id}/assign`, T, { userIds: [2] })).status, 400); // only homework is given
   assert.equal((await sheets("/api/lsheet/" + notes.token, T)).status, 200); // the teacher is never gated
 });

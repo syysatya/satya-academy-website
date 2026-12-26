@@ -1,4 +1,4 @@
-// Sheets attached to lessons: bulk import, the 80% first-try rule, locking, redo and the teacher's unlock. Run with: node --test tests/*.test.mjs
+// Sheets attached to lessons: bulk import, one worksheet at a time, and finishing a lesson. Run with: node --test tests/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { register } from "node:module";
@@ -37,7 +37,7 @@ test("bulk import creates, attaches, updates and reports problems", async () => 
   assert.equal(idx.courses[0].lessons.length, 3);
 });
 
-test("80% first-try completes the lesson and opens the next lesson's worksheets, not before", async () => {
+test("answering everything finishes the lesson and opens the next worksheet, however many tries it took", async () => {
   const { DB, T, S, sheets, learn } = await setup();
   const r = await (await sheets("/api/teach/lsheets/bulk", T, { text: `=== 1.1 Notes | notes | AP Precalculus | 1.1 ===\n${FIVE}\n=== 1.1 HW | homework | AP Precalculus | 1.1 ===\nB [[ans: 9]]\n=== 1.2 P | practice | AP Precalculus | 1.2 ===\nC [[ans: 1]]` })).json();
   assert.equal(r.results.length, 3);
@@ -48,28 +48,15 @@ test("80% first-try completes the lesson and opens the next lesson's worksheets,
   assert.equal((await learn("/api/learn/lessons/72", S)).status, 200); // course lessons stay open to read; only worksheets are locked
   assert.equal((await (await learn("/api/learn/lessons/72", S)).json()).sheets[0].state, "locked");
   const check = async (tok, id, v) => (await (await sheets(`/api/lsheet/${tok}/check`, S, { blankId: id, value: v })).json());
-  // 4 of 5 right first time (80%), one wrong first
-  for (const [i, v] of [["b1", "1"], ["b2", "2"], ["b3", "3"], ["b4", "4"], ["b5", "x"]]) await check(notes.token, i, v);
+  for (const [i, v] of [["b1", "x"], ["b1", "1"], ["b2", "x"], ["b2", "2"], ["b3", "3"], ["b4", "4"], ["b5", "x"]]) await check(notes.token, i, v);
+  assert.equal(await openIt(p2), 403);
   let last = await check(notes.token, "b5", "5");
-  assert.equal(last.lessonScore.percent, 80); assert.equal(last.lessonScore.complete, true);
+  assert.deepEqual(last.lessonScore, { total: 5, solved: 5, complete: true });
   assert.equal(await openIt(p2), 200);
   const les = await (await learn("/api/learn/lessons/71", S)).json();
-  assert.equal(les.sheets.length, 2); assert.equal(les.sheetScore.complete, true);
+  assert.equal(les.sheets.length, 2); assert.equal(les.sheetScore.complete, true); assert.equal(les.lesson.completed, 1);
   assert.ok(!JSON.stringify(les).includes('"answers"'));
   // homework does not count toward the lesson
   const h = await check(hw.token, "b1", "9"); assert.equal(h.lessonScore.total, 5);
 });
 
-test("a student under 80% can redo; below-80 does not unlock", async () => {
-  const { T, S, sheets, learn } = await setup();
-  await sheets("/api/teach/lsheets/bulk", T, { text: `=== N | notes | AP Precalculus | 1.1 ===\n${FIVE}` });
-  const tok = (await (await sheets("/api/teach/lsheets", T)).json()).sheets[0].token;
-  const check = async (id, v) => (await sheets(`/api/lsheet/${tok}/check`, S, { blankId: id, value: v })).json();
-  for (const id of ["b1", "b2", "b3"]) { await check(id, "wrong"); await check(id, String(id.slice(1))); }
-  await check("b4", "4"); const end = await check("b5", "5");
-  assert.equal(end.lessonScore.percent, 40); assert.equal(end.lessonScore.complete, false);
-  assert.equal((await learn("/api/learn/lessons/71/sheets/redo", S, {})).status, 200);
-  const again = await (await sheets(`/api/lsheet/${tok}`, S)).json();
-  assert.deepEqual(again.done, {}); assert.equal(again.score.solved, 0);
-  assert.equal((await learn("/api/learn/lessons/71/sheets/redo", S, {})).status, 400); // nothing left to redo
-});

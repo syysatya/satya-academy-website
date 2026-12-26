@@ -30,6 +30,7 @@ async function load() {
   let list;
   try { [list, IDX] = await Promise.all([api("/api/teach/lsheets"), api("/api/teach/lesson-index")]); }
   catch (e) { return ($("#app").innerHTML = `<div class="card">${e.status === 401 ? 'Please <a href="/login?next=/my-sheets">log in</a> as a teacher.' : esc(e.message)}</div>`); }
+  if (!list.canAdd && !list.sheets.length) return ($("#app").innerHTML = '<div class="card"><h2>Worksheets are made by the admin</h2><p class="muted">You can use every worksheet of the courses you teach in the <a href="/worksheet-library">worksheet library</a>. Ask the admin if you would like to add your own.</p></div>');
   const row = (x) => `<div class="row"><input type="checkbox" data-pick="${x.id}" aria-label="Select ${esc(x.title)}"><span class="k ${x.kind}">${KIND[x.kind] || x.kind}</span><span class="t">${esc(x.title)}${x.status === "review" || x.changed ? ' <span class="muted" style="font-weight:500">· waiting for approval</span>' : x.status === "changes" ? ` <span class="muted" style="font-weight:500">· sent back: ${esc(x.note)}</span>` : ""}</span>
     <a class="btn alt" href="/learn-sheet?t=${x.token}">Open</a><a class="btn alt" href="/learn-sheet?edit=${x.id}">Edit</a><button class="alt" data-copy="${x.token}">Copy student link</button><button class="del" data-del="${x.id}" data-title="${esc(x.title)}">Delete</button></div>`;
   const byLesson = (sheets) => { const groups = new Map();

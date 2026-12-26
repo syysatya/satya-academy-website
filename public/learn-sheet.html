@@ -86,7 +86,8 @@ Answers can also be kept here for yourself; students never see this block.
 
 async function author() {
   let cur = { id: 0, title: "", source: "" };
-  try { await api("/api/teach/lsheets"); } catch (e) { return (app.innerHTML = `<div class="msg">${e.status === 401 ? 'Please <a href="/login">log in</a> as a teacher to make a sheet.' : esc(e.message)}</div>`); }
+  let mine; try { mine = await api("/api/teach/lsheets"); } catch (e) { return (app.innerHTML = `<div class="msg">${e.status === 401 ? 'Please <a href="/login">log in</a> as a teacher to make a sheet.' : esc(e.message)}</div>`); }
+  if (!mine.canAdd) return (app.innerHTML = '<div class="msg">Only the admin can add or change worksheets. Ask the admin if you need to. <a href="/worksheet-library">Worksheet library</a></div>');
   if (+q.get("edit")) { try { cur = await api("/api/teach/lsheets/" + +q.get("edit")); } catch (e) { return (app.innerHTML = `<div class="msg">${esc(e.message)}</div>`); } }
   let idx = { courses: [] }; try { idx = await api("/api/teach/lesson-index"); } catch (e) { /* pickers stay empty */ }
   const lessonRow = idx.courses.map((c) => c.lessons.map((l) => ({ ...l, courseId: c.id }))).flat().find((l) => l.id === cur.lessonId);
@@ -147,7 +148,7 @@ async function open(token) {
   else if (d.owner || d.me) connect();
 }
 // Draws every blank from the server's answer (first load, another student, a reconnect, or the sheet started again).
-function show(d) { newVersion(d.version); L.d = d; L.w.forEach((_, id) => draw(id)); drawFlags(); showScore(d.score, d.owner, d.lessonScore, d.kind); Object.entries(L.drafts).forEach(([b, v]) => setDraft(b, v)); }
+function show(d) { newVersion(d.version); L.d = d; L.w.forEach((_, id) => draw(id)); drawFlags(); showScore(d.score, d.owner, d.kind); Object.entries(L.drafts).forEach(([b, v]) => setDraft(b, v)); }
 // The site was updated while this page was open: load the new page, or this screen would miss what the other one can do (as with the pen on 26 Dec 2026).
 // Waits until nobody is in the middle of a line or an answer. Answers and drawing are already saved, so nothing is lost.
 function newVersion(v) {
@@ -297,20 +298,20 @@ function askFlag(b, n) {
     catch (x) { e.target.disabled = false; a.querySelector(".err").textContent = x.message; } };
 }
 
-function showScore(s, owner, lessonScore, kind) {
+function showScore(s, owner, kind) {
   const el = $("#sc"); if (!el || !s) return;
   if (owner && !L.desk) { el.innerHTML = "Teacher view · answers shown in grey, only you can see them"; return; }
-  el.className = "sc" + (s.total && s.solved === s.total && s.percent >= 80 ? " good" : "");
-  if (owner) { el.innerHTML = `${L.desk < 0 ? "You" : "Student"} solved <b>${s.solved}</b> of <b>${s.total}</b> · first try <b>${s.percent}%</b>`; return; }
-  el.innerHTML = `Solved <b>${s.solved}</b> of <b>${s.total}</b> · this sheet, first try <b>${s.percent}%</b>` +
-    (lessonScore && kind !== "homework" ? ` · lesson <b>${lessonScore.percent}%</b> (need 80%)${lessonScore.complete ? " ✓ complete" : ""}` : kind === "homework" ? " · homework is scored separately" : "");
+  el.className = "sc" + (s.total && s.solved === s.total ? " good" : "");
+  const all = s.total > 0 && s.solved === s.total;
+  if (owner) { el.innerHTML = `${L.desk < 0 ? "You" : "Student"} answered <b>${s.solved}</b> of <b>${s.total}</b>${all ? " · ✓ finished" : ""}`; return; }
+  el.innerHTML = `Answered <b>${s.solved}</b> of <b>${s.total}</b>` + (all ? ` · ✓ Finished${kind === "homework" ? "" : ", the next worksheet is open"} · <a style="color:inherit;text-decoration:underline" href="/portal#/worksheets">My worksheets</a>` : "");
 }
 // The answer to a check, ours or the other person's.
 function result(id, r) {
   const x = L.w.get(id), d = L.d;
   if (r.correct) { d.done[id] = r.answer; delete L.drafts[id]; clearTimeout(L.timers[id]); draw(id); }
   else { d.tries[id] = r.tries; x.wrap.classList.remove("wrong"); void x.wrap.offsetWidth; x.wrap.classList.add("wrong"); tell(x.wrap, r.tries > 1 ? `Not yet. Try again (${r.tries} tries).` : "Not yet. Try again."); }
-  if (r.score) showScore(r.score, d.owner, r.lessonScore, d.kind);
+  if (r.score) showScore(r.score, d.owner, d.kind);
 }
 const tell = (wrap, txt) => { let h = wrap.querySelector(".hint"); if (!h) { h = document.createElement("span"); h.className = "hint"; wrap.append(h); } h.textContent = txt; };
 const setDraft = (id, v) => { const x = L.w.get(id); if (x && x.set && L.d.done[id] == null) x.set(v || ""); };
