@@ -87,6 +87,7 @@ Blanks are written inside the sheet text:
 | Blank | Student sees | Right answer |
 |---|---|---|
 | `[[ans: 3/4 \| 0.75]]` | maths answer box (the graph tool's math keyboard) | any equal value: `3/4`, `0.75`, `6/8`; `x^2+2x+1` = `(x+1)^2`; lists such as `2, 3` in any order |
+| `[[ans: 1.159 ~ 0.002]]` | maths answer box | any number within 0.002 of 1.159: for rounded decimals and estimates |
 | `[[text: parabola \| a parabola]]` | text box | same words, ignoring case and spaces |
 | `[[pick: even \| odd* \| neither]]` | dropdown | the choice marked `*` |
 | `[[show: continuous]]` | "Click to reveal" button | not scored |
@@ -110,6 +111,10 @@ Each interactive sheet has a **type** (Class notes, Practice, Homework) and can 
 Importing the same title, type and lesson again updates that sheet. **Completion:** a lesson is complete when every class-notes and practice blank is answered and at least 80% were right the first time (homework is scored separately). That marks the lesson done (`lesson_progress`).
 **Locking:** once any lesson of a course has class-notes or practice sheets, each lesson opens only when the one before is complete. Lessons with no quiz and no sheets never hold a student up. A student who finished under 80% can press "Try again" on the lesson; a teacher can open a lesson for one student on `/my-sheets` (table `lesson_unlocks`). Admins and teacher previews are never locked.
 
+### Folders on My sheets (migration 0075)
+
+`/my-sheets` keeps sheets in folders (`lesson_sheets.folder`, a name; a folder exists while it holds a sheet). Tick sheets and use "Move ticked sheets to", or fill in "Folder" when importing. Importing again without a folder leaves an updated sheet where it is. Folders are only for teachers: they change nothing for students or lessons.
+
 ### Live class, homework, graphs and tick boxes (migration 0066)
 
 - **Live class:** notes and practice sheets on a lesson open for a student only while a teacher has the class live (`/my-sheets` → "Live class", table `sheet_live`, closes after 4 hours or on "End class"). Teachers and admin are never gated. Sheets not attached to a lesson stay open to anyone with the link.
@@ -122,7 +127,40 @@ Importing the same title, type and lesson again updates that sheet. **Completion
 
 The interactive prompt asks ChatGPT for two sheets (`=== Title Notes | notes | Course | Lesson ===` and `... Practice | practice ...`) using blanks that check reliably: `[[pick: ]]` for one right choice, `[[check: ]]` for intervals, zeros and "select all", `[[ans: ]]` only for numbers and algebra. **Check sheet** reports mistakes before saving (intervals in `[[ans: ]]`, a choice with no `*`, blanks inside table rows, graphs not boxed, class-board format pasted). **Save to lesson** saves every sheet through the bulk import (graphs become files), and **Download .md** gives the same text as a file for `/my-sheets`.
 
-### Paused on the live site (LEARN_SHEETS)
+### Worksheet library and locks (migration 0077) — the current rules
+
+This replaces the older rules above ("live class" opening and locked course lessons). Course lessons are always open to read; only worksheets lock.
+
+- **Library** `/worksheet-library` (teachers): every approved worksheet, by curriculum (`courses.curriculum`), grade (read from `courses.grade`), course, unit and lesson. Any teacher can use a live worksheet with their own students; only its author and the admin can change it. The admin sets a course's curriculum and grade there.
+- **Goal → worksheets:** the student's goal sets their learning plan (`student_plans`); the plan's units, in the plan's order, decide which worksheets they have. Nothing extra to set up per student.
+- **Locks** (`cloudflare/sheet-state.ts`, the only place that decides): the first lesson with worksheets is open; the next opens when the one before is finished at 80% right first time. Once open, class notes and practice can be used at any time. Lessons without worksheets hold nobody up. The teacher can unlock or lock any worksheet for one student (`sheet_access`; "Back to plan" removes the choice).
+- **Homework** is open from when it is given until the end of its due date (India time), then read-only.
+- **Approval:** a teacher's new worksheet has `status = 'review'` until the admin approves it (`changes` = sent back). A teacher's change to a live worksheet waits in `draft`; students keep the approved text. The admin's own worksheets go straight in.
+- **Student:** Worksheets page in the portal (locks, homework, "Look back"), a dashboard card, and the Homework page. The link to a locked worksheet is never sent to the student.
+- **Teacher's own copy:** "My own copy (saved)" under Working with; kept under minus the teacher id.
+- **Class board:** ＋ → 📚 Worksheet picks from the library, unlocks it for the class and opens it in a tab for everyone.
+
+### Live worksheets (teacher and student together)
+
+A student has one copy of a sheet. When the teacher opens the same sheet link, the page joins the first student who has it open (or choose a student under **Working with**, also when they are offline). Choices, ticks, typing, reveals, wrong tries, ✓ and the score then show on both screens at once, and an orange frame shows where the other person is.
+- A right answer given by the teacher is saved as solved but **not** as right first time; a wrong one is not counted against the student. **↺** (teacher only) clears one answer so the student can do it again.
+- **Follow:** the teacher's page scrolls with the student (on by default; the 👁 button turns it off). The teacher's own scroll or click pauses it for 4 seconds. The top bar says which question the student is at, or that they are on another tab; an orange line at the page edge marks the part on the student's screen; pointers show both ways. Places are sent as paragraph positions, so different screen sizes work. Nothing about location is stored, and nothing is sent while no teacher is on the sheet.
+- **Rough work (migration 0076):** the toolbar at the bottom has pen, highlighter, eraser, colours, sizes, undo/redo, hide and clear; **✏️ Rough space** under a question opens a squared area. Both people see strokes as they are drawn. Each stroke is a row in `sheet_ink` for that student and sheet, and stays until erased or the sheet is deleted (which asks first). A student can't erase the teacher's strokes. "Start again" clears answers, not rough work. When a sheet is closed to a student (class over, homework past due) they can still open it to look at their own answers and rough work, read-only ("View my work" on the lesson page). Strokes are tied to paragraph numbers, so adding or removing paragraphs in a sheet that already has rough work can move the drawing. Code: `public/sheet-ink.js`.
+- **After an update** an open worksheet refreshes itself: the server sends its deployment id (`VERSION`) with the sheet, and a page that sees a different id than before reloads once nobody is mid-line or typing. A deploy drops the live connection, so this happens within seconds.
+- Only the sheet's owner and the admin can join, and a teacher only for their own students. Students never receive the answers or other students' work.
+- How: one `ToolRoom` Durable Object per sheet, named `sheet:<id>` (`cloudflare/sheet-live.ts` for the rules, `rooms.ts` for the connection). Unsent answers are kept there, for a week after everyone leaves; checked answers are in `lesson_sheet_progress`. No migration.
+
+### Testing mode (SHEETS_OPEN, test site only)
+
+`"SHEETS_OPEN": "on"` in the staging vars opens every sheet to every logged-in student: no live class, no homework assignment or due date, no lesson locking. The student dashboard then shows a "Worksheets · testing, all open" card with every sheet and a "Start again" button. To go back to the normal rules, remove `SHEETS_OPEN` from the staging vars and deploy. Never set it on the live site.
+
+Choose the type, course and lesson before copying the prompt: *Class notes and practice* gives two sheets, *Homework* one. **Check sheet** also warns about rounded decimals without `~`. The admin can download a whole course as one `.md` from the worksheet library.
+
+### Live since 26 Dec 2026 (LEARN_SHEETS)
+
+Migrations 0064, 0065, 0066, 0075, 0076 and 0077 are on the live database, and `LEARN_SHEETS` is "on" for both sites. To hide every worksheet page at once, remove it from the top-level `vars` and deploy; nothing is deleted. The section below describes the switch as it was while worksheets were paused.
+
+### Before that: paused on the live site
 
 Interactive lesson sheets are **off on the live site** and **on in staging**: `wrangler.jsonc` sets `LEARN_SHEETS = "on"` only in the staging env. When it is not "on": every sheet route answers "Interactive sheets are not switched on yet" (`sheets_off`), lessons are never locked, lesson pages show no sheet cards, and no sheet table is read, so migrations 0064 to 0066 are not needed on the live database until the feature is switched on.
 The pages follow the same switch through `GET /api/features` and `public/features.js`: the class board "+ Sheet" button and the admin "Sheet maker" card stay hidden, and `/sheet-maker`, `/my-sheets` and `/learn-sheet` show "Not available yet".

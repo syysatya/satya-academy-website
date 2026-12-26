@@ -7,6 +7,8 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="/markdown.js"></script>
 <script defer src="/tools/lib/vendor/mathlive/mathlive.min.js" onload="MathfieldElement.fontsDirectory='/tools/lib/vendor/mathlive/fonts';MathfieldElement.soundsDirectory=null"></script>
+<script defer src="/tools/lib/vendor/perfect-freehand/perfect-freehand.min.js"></script>
+<script defer src="/sheet-ink.js"></script>
 <style>
 :root{--ink:#14213d;--muted:#6b7a90;--navy:#0b2a55;--ok:#0f7a43;--bad:#c0392b}
 *{box-sizing:border-box}body{margin:0;background:#eef1f6;color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif}
@@ -39,6 +41,13 @@ math-field:focus-within{border-color:#2d6cdf;outline:none}
 .ed input{font:600 1rem Figtree,sans-serif;margin-bottom:.6rem}.ed textarea{height:46vh}.ed button{font:600 1rem Figtree,sans-serif;border:0;border-radius:999px;padding:.6rem 1.3rem;background:var(--navy);color:#fff;cursor:pointer;margin-top:.6rem}
 .ed code{background:#eef1f6;padding:1px 5px;border-radius:4px}
 @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tablewrap{overflow-x:auto}.mathblock{overflow-x:auto;overflow-y:hidden}.bl{flex-wrap:wrap}.bl .ck{white-space:nowrap}
+.bl.there{outline:3px solid #f5a524;outline-offset:3px;border-radius:8px;position:relative}.bl.there::after{content:attr(data-who);position:absolute;right:0;top:-1.35rem;background:#f5a524;color:#14213d;font-size:.7rem;font-weight:700;line-height:1.3;border-radius:6px;padding:0 6px;white-space:nowrap;z-index:2}
+.bl .again{background:#e3e8f0;color:var(--navy)}
+.page{position:relative}#seen{position:absolute;left:0;width:5px;border-radius:3px;background:#f5a524;opacity:.75;transition:top .15s linear,height .15s linear;pointer-events:none}
+#ptr{position:absolute;z-index:4;pointer-events:none;transition:left .09s linear,top .09s linear,opacity .4s;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}#ptr svg{display:block}#ptr span{display:inline-block;margin:-2px 0 0 12px;background:#f5a524;color:#14213d;font-size:.72rem;font-weight:700;line-height:1.4;border-radius:6px;padding:0 7px;white-space:nowrap}
+.top .fo{font:600 .85rem Figtree,sans-serif;border:0;border-radius:999px;padding:.3rem .8rem;background:#35507a;color:#fff;cursor:pointer}.top .fo[aria-pressed=true]{background:#f5a524;color:#14213d}.top #where{font-size:.88rem}
+.top select{font:600 .9rem Figtree,sans-serif;border:0;border-radius:999px;padding:.3rem .7rem;max-width:230px}.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:#8a97ab;margin-right:.3rem}.dot.on{background:#35d07f}.top label{font-size:.9rem}
 </style><script src="/features.js" data-needs="sheets"></script></head><body>
 <div id="app"></div>
 <script>
@@ -85,17 +94,25 @@ async function author() {
   $("#c").onchange = fillLessons; if (lessonRow) { $("#c").value = String(lessonRow.courseId); fillLessons(); $("#l").value = String(lessonRow.id); }
   $("#sample").onclick = () => { $("#s").value = SAMPLE; if (!$("#t").value) $("#t").value = "Even and odd functions"; };
   $("#save").onclick = async () => {
-    try { const r = await api("/api/teach/lsheets", { id: cur.id, title: $("#t").value, source: $("#s").value, kind: $("#k").value, lessonId: +$("#l").value || 0 }); location.href = "/learn-sheet?t=" + r.token; }
+    try { const r = await api("/api/teach/lsheets", { id: cur.id, title: $("#t").value, source: $("#s").value, kind: $("#k").value, lessonId: +$("#l").value || 0 }); if (r.waiting) alert("Saved. The admin will check it before it goes into the library."); location.href = "/learn-sheet?t=" + r.token + (r.waiting ? "&draft=1" : ""); }
     catch (e) { $("#m").style.color = "#c0392b"; $("#m").textContent = e.message; }
   };
 }
 
+// ---------- one worksheet, shared live ----------
+// A student always works on their own copy. The teacher opens the same copy ("desk"), and both screens show every choice, tick, typed answer,
+// wrong try and ✓ as it happens (cloudflare/sheet-live.ts). Without a student chosen, the teacher just previews the sheet.
+const CID = Math.random().toString(36).slice(2, 12);
+const L = { token: "", d: null, desk: 0, ws: null, wait: 1000, w: new Map(), here: [], students: null, picked: false, drafts: {}, timers: {}, loadNo: 0 };
+const sheetUrl = (s) => "/api/lsheet/" + L.token + (s ? "?s=" + s : q.get("draft") ? "?draft=1" : "");
+
 async function open(token) {
+  L.token = token; L.desk = +q.get("s") || 0; L.picked = !!L.desk;
   let d;
-  try { d = await api("/api/lsheet/" + token); }
+  try { d = await api(sheetUrl(L.desk)); }
   catch (e) { return (app.innerHTML = `<div class="msg">${e.status === 401 ? 'Please <a href="/login">log in</a> to open this sheet.' : esc(e.message)}</div>`); }
   document.title = d.title + " | Satya Academy";
-  await ready(() => window.lessonHtml && window.katex && window.MathfieldElement);
+  await ready(() => window.lessonHtml && window.katex && window.MathfieldElement && window.SheetInk);
   const box = document.createElement("div"); box.className = "page";
   box.innerHTML = window.lessonHtml(d.md);
   if (window.typesetMath) window.typesetMath(box);
@@ -103,53 +120,206 @@ async function open(token) {
   const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), hits = [];
   while (walker.nextNode()) if (/§§B\d+§§/.test(walker.currentNode.nodeValue)) hits.push(walker.currentNode);
   hits.forEach((t) => { const frag = document.createDocumentFragment();
-    t.nodeValue.split(/(§§B\d+§§)/).forEach((part) => { const m = part.match(/^§§B(\d+)§§$/); if (!m) return part && frag.appendChild(document.createTextNode(part)); frag.appendChild(widget(token, d, kinds["b" + m[1]])); });
+    t.nodeValue.split(/(§§B\d+§§)/).forEach((part) => { const m = part.match(/^§§B(\d+)§§$/); if (!m) return part && frag.appendChild(document.createTextNode(part));
+      const wrap = document.createElement("span"), b = kinds["b" + m[1]]; frag.appendChild(wrap); if (b) { L.w.set(b.id, { b, wrap }); wrap.addEventListener("focusin", () => live() && say({ t: "at", b: b.id })); } });
     t.parentNode.replaceChild(frag, t); });
   if (d.kind === "homework") box.insertAdjacentHTML("beforeend", '<p style="margin:1.2rem 0 0;font-size:.85rem;opacity:.75">AI-generated, expert-reviewed. If you still find any errors, please let us know.</p>');
   const bar = document.createElement("div"); bar.className = "top";
-  bar.innerHTML = `<span><b>${esc(d.title)}</b>${d.lesson ? ` · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a>` : ""}${d.owner ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a> · <a style="color:#bfe3ff" href="/my-sheets">My sheets</a>` : ""}</span><span class="sc" id="sc"></span>`;
+  bar.innerHTML = `<span><b>${esc(d.title)}</b>${d.lesson ? ` · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a>` : ""}${d.owner ? ` ${d.canEdit ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a>` : ""} · <a style="color:#bfe3ff" href="/worksheet-library${L.desk > 0 ? "?student=" + L.desk : ""}">Library</a>` : ""}</span>
+    ${d.owner ? '<label><span class="dot" id="dot"></span>Working with <select id="who"><option value="0">No one (preview)</option></select></label><button type="button" class="fo" id="follow" aria-pressed="true" title="Your page scrolls with the student" hidden>👁 Follow: on</button><span id="where"></span>' : '<span id="live" style="font-size:.9rem" hidden><span class="dot on"></span><span id="livetxt"></span></span>'}<span class="sc" id="sc"></span>`;
   app.innerHTML = ""; app.append(bar, box);
-  showScore(d.score, d.owner, d.lessonScore, d.kind);
+  show(d); placeSetup(box); SheetInk.setup(box, d);
+  if (d.owner) {
+    $("#follow").onclick = () => { F.on = !F.on; F.hands = 0; drawFollow(); if (F.on) follow(); };
+    $("#who").onchange = (e) => { L.picked = true; workWith(+e.target.value); };
+    api("/api/lsheet/" + token + "/students").then((r) => { L.students = r.students; drawWho(); }).catch(() => {});
+  }
+  if (d.readOnly) { box.insertAdjacentHTML("afterbegin", `<p style="background:#fff3e6;border-radius:10px;padding:.6rem .9rem;margin:0 0 1rem">You are looking at your saved work. ${esc(d.readOnly)}</p>`); box.querySelectorAll("select,input,math-field,.bl button").forEach((e) => { e.disabled = true; }); }
+  else if (d.owner || d.me) connect();
 }
+// Draws every blank from the server's answer (first load, another student, a reconnect, or the sheet started again).
+function show(d) { newVersion(d.version); L.d = d; L.w.forEach((_, id) => draw(id)); showScore(d.score, d.owner, d.lessonScore, d.kind); Object.entries(L.drafts).forEach(([b, v]) => setDraft(b, v)); }
+// The site was updated while this page was open: load the new page, or this screen would miss what the other one can do (as with the pen on 26 Dec 2026).
+// Waits until nobody is in the middle of a line or an answer. Answers and drawing are already saved, so nothing is lost.
+function newVersion(v) {
+  if (!v) return; if (!L.version) { L.version = v; return; } if (v === L.version || L.leaving) return; L.leaving = true;
+  const go = () => { const a = document.activeElement; if (window.SheetInk.busy() || (a && /^(INPUT|MATH-FIELD)$/.test(a.tagName) && a.type !== "checkbox" && Date.now() - F.hands < 5000)) return setTimeout(go, 1000);
+    location.replace("/learn-sheet?t=" + L.token + (L.d.owner && L.desk ? "&s=" + L.desk : "")); };
+  setTimeout(go, 300);
+}
+async function reload() {
+  const n = ++L.loadNo;
+  try { const d = await api(sheetUrl(L.desk)); if (n === L.loadNo) show(d); } catch (e) { if (n === L.loadNo && $("#sc")) $("#sc").textContent = e.message; }
+}
+async function workWith(id) { if (id === L.desk) return; SheetInk.leave(); L.desk = id; L.drafts = {}; away(); F.view = null; hidePtr(); drawWho(); drawFollow(); say({ t: "watch", s: id }); SheetInk.load(); await reload(); }
+
+function connect() {
+  let ws; try { ws = new WebSocket(location.origin.replace(/^http/, "ws") + "/api/lsheet/" + L.token + "/live"); } catch (e) { return; }
+  L.ws = ws; let opened = false, beat;
+  ws.onopen = () => { opened = true; L.wait = 1000; if (L.d.owner && L.desk) say({ t: "watch", s: L.desk }); if (L.again) { reload(); SheetInk.load(); } L.again = true; beat = setInterval(() => { try { ws.send("ping"); } catch (e) { /* closing */ } }, 30000); };
+  ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } hear(m); };
+  ws.onclose = () => { clearInterval(beat); L.here = []; if (L.d.owner) drawWho(); else teacherHere([]); away();
+    setTimeout(connect, L.wait); L.wait = Math.min(L.wait * 2, opened ? 15000 : 60000); };
+}
+const say = (m) => { if (L.ws && L.ws.readyState === 1) L.ws.send(JSON.stringify(L.d.owner ? { s: L.desk, ...m } : m)); };
+const live = () => !L.d.owner || !!L.desk; // a teacher only previewing sends nothing
+function sayDraft(b, v, now) { if (!live()) return; if (v) L.drafts[b] = v; else delete L.drafts[b]; clearTimeout(L.timers[b]); const desk = L.desk, go = () => L.desk === desk && say({ t: "draft", b, v }); if (now) go(); else L.timers[b] = setTimeout(go, 180); }
+
+function hear(m) {
+  if (m.t === "people") {
+    if (!L.d.owner) return teacherHere(m.teachers || []);
+    L.here = m.students || []; drawWho();
+    if (!L.desk && !L.picked && L.here.length) workWith(L.here[0].id); // the first student to open the sheet is picked by itself
+    return;
+  }
+  if (L.d.owner && m.s !== L.desk) return; // news from the student we just left
+  if (m.t === "denied") { $("#sc").textContent = "That is not your student."; return; }
+  if (m.t === "desk") { L.drafts = m.drafts || {}; Object.entries(L.drafts).forEach(([b, v]) => setDraft(b, v)); return; }
+  if (m.t === "reload") { L.drafts = {}; return reload(); }
+  if (m.t === "view") { F.view = m; drawFollow(); follow(); return; }
+  if (m.t === "ptr") return showPtr(m);
+  if (m.t === "ink" || m.t === "inked") return SheetInk.hear(m);
+  const x = L.w.get(m.b);
+  if (m.t === "draft" && x) { if (m.v) L.drafts[m.b] = m.v; else delete L.drafts[m.b]; clearTimeout(L.timers[m.b]); return setDraft(m.b, m.v); }
+  if (m.t === "at") { away(); if (x) { x.wrap.classList.add("there"); x.wrap.dataset.who = m.name || m.by; } return; }
+  if (m.cid && m.cid === CID) return; // our own answer, already drawn
+  if (m.t === "res" && x) return result(m.b, m);
+  if (m.t === "clear" && x) { delete L.d.done[m.b]; delete L.d.tries[m.b]; delete L.drafts[m.b]; draw(m.b); showScore(m.score, L.d.owner, null, L.d.kind); }
+}
+const away = () => document.querySelectorAll(".bl.there").forEach((e) => { e.classList.remove("there"); e.removeAttribute("data-who"); });
+function teacherHere(names) { const el = $("#live"); if (!el) return; el.hidden = !names.length; $("#livetxt").textContent = names.length ? names.join(", ") + (names.length > 1 ? " are" : " is") + " working with you" : ""; F.watched = names.length > 0; if (F.watched) sayView(true); else { away(); hidePtr(); } }
+function drawWho() {
+  const sel = $("#who"); if (!sel) return;
+  const on = new Set(L.here.map((x) => x.id)), rest = (L.students || []).filter((x) => !on.has(x.id)), opt = (x, t) => `<option value="${x.id}">${esc(x.name)}${t || ""}</option>`;
+  if (L.desk > 0 && !on.has(L.desk) && !rest.some((x) => x.id === L.desk) && L.d.desk) rest.unshift(L.d.desk);
+  sel.innerHTML = '<option value="0">No one (preview)</option>' + (L.d.staffId ? `<option value="${-L.d.staffId}">My own copy (saved)</option>` : "") + (L.here.length ? `<optgroup label="On this sheet now">${L.here.map((x) => opt(x, " ●")).join("")}</optgroup>` : "") + (rest.length ? `<optgroup label="Not on the sheet now">${rest.map((x) => opt(x)).join("")}</optgroup>` : "");
+  if (L.desk && !on.has(L.desk)) { F.view = null; hidePtr(); drawFollow(); }
+  sel.value = String(L.desk); $("#dot").classList.toggle("on", on.has(L.desk)); $("#dot").title = on.has(L.desk) ? "On the sheet now" : "";
+}
+
+// ---------- where the student is: the teacher's page follows, and pointers show on both screens ----------
+// Screens differ in width, so places are sent as "paragraph number + how far to the next one", not pixels.
+const F = { on: true, view: null, watched: false, hands: 0, els: [], pts: [], page: null, target: null, cur: 0, run: false, sent: 0, late: 0, ptrAt: 0, ptrLate: 0, fade: 0 };
+const PLACE = "p,h2,h3,li,table,figure", POINT = "img,.bl,td,th,p,h2,h3,li";
+function placeSetup(box) {
+  F.page = box; const md = box.querySelector(".md"), keep = (e) => !e.closest("details"); // the teacher's text also holds answer blocks: not counted
+  F.els = [...md.querySelectorAll(PLACE)].filter(keep); F.pts = [...md.querySelectorAll(POINT)].filter(keep);
+  box.insertAdjacentHTML("beforeend", '<div id="seen" hidden></div><div id="ptr" hidden><svg width="18" height="22" viewBox="0 0 18 22"><path d="M1 1l15 12-7 1-4 7z" fill="#f5a524" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><span></span></div>');
+  const hands = () => { F.hands = Date.now(); F.target = null; };
+  addEventListener("wheel", hands, { passive: true }); addEventListener("touchmove", hands, { passive: true });
+  addEventListener("keydown", hands); addEventListener("pointerdown", hands);
+  addEventListener("scroll", () => sayView(), { passive: true }); addEventListener("resize", () => sayView());
+  document.addEventListener("visibilitychange", () => sayView(true));
+  if (window.ResizeObserver) new ResizeObserver(() => { sayView(); if (F.view) { drawFollow(); follow(); } }).observe(box); // graphs load while scrolling and push the page down: send and follow the place again
+  box.addEventListener("pointermove", sayPtr); box.addEventListener("pointerdown", sayPtr);
+}
+const tops = () => { const y = scrollY, t = [0]; F.els.forEach((e) => t.push(Math.max(t[t.length - 1], e.getBoundingClientRect().top + y))); t.push(Math.max(document.documentElement.scrollHeight, t[t.length - 1] + 1)); return t; };
+const toPlace = (y, t) => { let i = 0; while (i < t.length - 2 && t[i + 1] <= y) i++; return i + Math.max(0, Math.min(.999, (y - t[i]) / Math.max(1, t[i + 1] - t[i]))); };
+const toY = (p, t) => { const i = Math.max(0, Math.min(t.length - 2, Math.floor(p))); return t[i] + (p - i) * (t[i + 1] - t[i]); };
+const barH = () => { const b = $(".top"); return b ? b.offsetHeight : 0; };
+function sayView(now) { // the student's page tells the teacher which part is on screen; nothing is sent while no teacher is there
+  if (L.d.owner || !F.watched) return;
+  const wait = 100 - (Date.now() - F.sent);
+  if (!now && wait > 0) { clearTimeout(F.late); F.late = setTimeout(() => sayView(true), wait); return; }
+  F.sent = Date.now(); const t = tops();
+  say({ t: "view", a: toPlace(scrollY + barH(), t), z: toPlace(scrollY + innerHeight, t), off: document.hidden });
+}
+function sayPtr(e) {
+  if (L.d.owner ? !L.desk || !L.here.some((x) => x.id === L.desk) : !F.watched) return;
+  const now = Date.now(), go = () => { F.ptrAt = Date.now(); const el = e.target.closest && e.target.closest(POINT), k = F.pts.indexOf(el); if (k < 0) return; const r = el.getBoundingClientRect(), px = el.classList.contains("bl");
+    say({ t: "ptr", k, x: px ? e.clientX - r.left : (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); };
+  clearTimeout(F.ptrLate); if (now - F.ptrAt >= 80) go(); else F.ptrLate = setTimeout(go, 80);
+}
+function showPtr(m) {
+  const p = $("#ptr"), el = F.pts[m.k]; if (!p || !el) return;
+  const r = el.getBoundingClientRect(), b = F.page.getBoundingClientRect(), w = el.classList.contains("bl") ? Math.min(m.x, r.width) : m.x * r.width;
+  p.hidden = false; p.style.opacity = 1; p.style.left = r.left - b.left + w + "px"; p.style.top = r.top - b.top + m.y * r.height + "px"; p.querySelector("span").textContent = m.name || "";
+  clearTimeout(F.fade); F.fade = setTimeout(() => { p.style.opacity = .35; }, 4000);
+}
+function hidePtr() { const p = $("#ptr"); if (p) p.hidden = true; }
+function drawFollow() {
+  const btn = $("#follow"), seen = $("#seen"); if (!btn || !seen) return;
+  const v = F.view; btn.hidden = !L.desk; btn.setAttribute("aria-pressed", F.on); btn.textContent = F.on ? "👁 Follow: on" : "👁 Follow: off";
+  seen.hidden = !v || v.off; if (!v) return void ($("#where").textContent = "");
+  if (v.off) return void ($("#where").textContent = "Student is on another tab");
+  const t = tops(), a = toY(v.a, t), z = toY(v.z, t), pageTop = F.page.getBoundingClientRect().top + scrollY;
+  seen.style.top = a - pageTop + "px"; seen.style.height = Math.max(20, z - a) + "px";
+  let name = ""; F.page.querySelectorAll(".boxtitle").forEach((e) => { if (e.getBoundingClientRect().top + scrollY <= a + (z - a) * .45) name = e.textContent; });
+  $("#where").textContent = name ? "Student is at " + name : "Student is at the top";
+}
+// Scroll so the middle of the student's screen is the middle of ours. The teacher's own scrolling or clicking wins for 4 seconds.
+function follow() {
+  const v = F.view; if (!L.d.owner || !F.on || !v || v.off || Date.now() - F.hands < 4000) return;
+  const t = tops(), mid = (toY(v.a, t) + toY(v.z, t)) / 2, max = document.documentElement.scrollHeight - innerHeight;
+  F.target = Math.max(0, Math.min(max, v.a < .01 ? 0 : mid - (innerHeight + barH()) / 2));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { scrollTo(0, F.target); F.target = null; return; }
+  if (F.run) return; F.run = true; F.cur = scrollY;
+  const step = () => { if (F.target == null) { F.run = false; return; } const gap = F.target - F.cur; F.cur = Math.abs(gap) < 1 ? F.target : F.cur + gap * .2; scrollTo(0, F.cur); if (F.cur === F.target) { F.run = false; F.target = null; return; } requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
 function showScore(s, owner, lessonScore, kind) {
-  const el = $("#sc"); if (!el) return;
-  if (owner) { el.innerHTML = "Teacher view · answers shown in grey, only you can see them"; return; }
+  const el = $("#sc"); if (!el || !s) return;
+  if (owner && !L.desk) { el.innerHTML = "Teacher view · answers shown in grey, only you can see them"; return; }
   el.className = "sc" + (s.total && s.solved === s.total && s.percent >= 80 ? " good" : "");
+  if (owner) { el.innerHTML = `${L.desk < 0 ? "You" : "Student"} solved <b>${s.solved}</b> of <b>${s.total}</b> · first try <b>${s.percent}%</b>`; return; }
   el.innerHTML = `Solved <b>${s.solved}</b> of <b>${s.total}</b> · this sheet, first try <b>${s.percent}%</b>` +
     (lessonScore && kind !== "homework" ? ` · lesson <b>${lessonScore.percent}%</b> (need 80%)${lessonScore.complete ? " ✓ complete" : ""}` : kind === "homework" ? " · homework is scored separately" : "");
 }
-function widget(token, d, b) {
-  const wrap = document.createElement("span"); wrap.className = "bl";
-  if (!b) return wrap;
-  const key = d.owner && d.key && d.key[b.id] ? ` <span class="key" title="Only you can see this">${esc(d.key[b.id])}</span>` : "";
-  const finish = (answer) => { wrap.className = "bl ok"; wrap.innerHTML = `<span class="done">✓ ${esc(answer)}</span>${key}`; };
-  if (d.done[b.id] != null && b.type !== "show") return finish(d.done[b.id]), wrap;
-  const tell = (txt) => { let h = wrap.querySelector(".hint"); if (!h) { h = document.createElement("span"); h.className = "hint"; wrap.append(h); } h.textContent = txt; };
+// The answer to a check, ours or the other person's.
+function result(id, r) {
+  const x = L.w.get(id), d = L.d;
+  if (r.correct) { d.done[id] = r.answer; delete L.drafts[id]; clearTimeout(L.timers[id]); draw(id); }
+  else { d.tries[id] = r.tries; x.wrap.classList.remove("wrong"); void x.wrap.offsetWidth; x.wrap.classList.add("wrong"); tell(x.wrap, r.tries > 1 ? `Not yet. Try again (${r.tries} tries).` : "Not yet. Try again."); }
+  if (r.score) showScore(r.score, d.owner, r.lessonScore, d.kind);
+}
+const tell = (wrap, txt) => { let h = wrap.querySelector(".hint"); if (!h) { h = document.createElement("span"); h.className = "hint"; wrap.append(h); } h.textContent = txt; };
+const setDraft = (id, v) => { const x = L.w.get(id); if (x && x.set && L.d.done[id] == null) x.set(v || ""); };
+
+function draw(id) {
+  const x = L.w.get(id), { b, wrap } = x, d = L.d, desk = L.desk;
+  wrap.className = "bl"; wrap.removeAttribute("data-who"); x.set = null;
+  const key = d.owner && d.key && d.key[id] ? ` <span class="key" title="Only you can see this">${esc(d.key[id])}</span>` : "";
+  if (d.done[id] != null && b.type !== "show") {
+    wrap.className = "bl ok"; wrap.innerHTML = `<span class="done">✓ ${esc(d.done[id])}</span>${key}${d.owner && desk ? '<button type="button" class="again" title="Clear this answer so the student can do it again">↺</button>' : ""}`;
+    const again = wrap.querySelector(".again");
+    if (again) again.onclick = async () => { try { const r = await api(`/api/lsheet/${L.token}/clear`, { student: desk, blankId: id, cid: CID }); if (L.desk !== desk) return; delete d.done[id]; delete d.tries[id]; draw(id); showScore(r.score, true, null, d.kind); } catch (e) { tell(wrap, e.message); } };
+    return;
+  }
   const check = async (value) => {
-    if (!String(value).trim()) return tell(b.type === "check" ? "Tick at least one box first." : "Type an answer first.");
-    try { const r = await api(`/api/lsheet/${token}/check`, { blankId: b.id, value });
-      if (r.correct) { finish(r.answer); if (r.score) showScore(r.score, d.owner, r.lessonScore, d.kind); } else { wrap.classList.remove("wrong"); void wrap.offsetWidth; wrap.classList.add("wrong"); tell(r.tries > 1 ? `Not yet. Try again (${r.tries} tries).` : "Not yet. Try again."); if (r.score) showScore(r.score, d.owner, r.lessonScore, d.kind); } }
-    catch (e) { tell(e.message); }
+    if (!String(value).trim()) return tell(wrap, b.type === "check" ? "Tick at least one box first." : "Type an answer first.");
+    try { const r = await api(`/api/lsheet/${L.token}/check`, { blankId: id, value, cid: CID, ...(d.owner && desk ? { student: desk } : {}) }); if (L.desk === desk) result(id, r); }
+    catch (e) { tell(wrap, e.message); }
   };
   if (b.type === "show") {
     wrap.innerHTML = `<button type="button" class="rv">Click to reveal</button>`;
-    wrap.firstChild.onclick = async () => { try { const r = await api(`/api/lsheet/${token}/reveal`, { blankId: b.id }); wrap.innerHTML = `<b style="color:#0f7a43">${esc(r.text)}</b>`; } catch (e) { tell(e.message); } };
+    const reveal = async () => { try { const r = await api(`/api/lsheet/${L.token}/reveal`, { blankId: id }); wrap.innerHTML = `<b style="color:#0f7a43">${esc(r.text)}</b>`; } catch (e) { tell(wrap, e.message); } };
+    wrap.firstChild.onclick = () => { sayDraft(id, "1", true); reveal(); };
+    x.set = (v) => v && wrap.querySelector(".rv") && reveal();
   } else if (b.type === "pick") {
     wrap.innerHTML = `<select><option value="">Choose…</option>${b.options.map((o) => `<option>${esc(o)}</option>`).join("")}</select>${key}`;
-    wrap.firstChild.onchange = (e) => e.target.value && check(e.target.value);
+    const sel = wrap.firstChild; sel.onchange = () => { sayDraft(id, sel.value, true); if (sel.value) check(sel.value); };
+    x.set = (v) => { sel.value = v; };
   } else if (b.type === "check") {
     wrap.innerHTML = b.options.map((o, i) => `<label class="ck"><input type="checkbox" value="${i}"> ${esc(o)}</label>`).join(" ") + `<button type="button">Check</button>${key}`;
-    wrap.querySelector("button").onclick = () => check([...wrap.querySelectorAll("input:checked")].map((x) => x.value).join(",") || "");
+    const boxes = [...wrap.querySelectorAll("input")], val = () => boxes.filter((c) => c.checked).map((c) => c.value).join(",");
+    boxes.forEach((c) => { c.onchange = () => sayDraft(id, val(), true); });
+    wrap.querySelector("button").onclick = () => check(val());
+    x.set = (v) => { const on = v ? v.split(",") : []; boxes.forEach((c) => { c.checked = on.includes(c.value); }); };
   } else if (b.type === "ans" && window.customElements && customElements.get("math-field")) {
     wrap.innerHTML = `<math-field></math-field><button type="button">Check</button>${key}`;
     const mf = wrap.firstChild, go = () => check(mf.getValue("ascii-math"));
     wrap.querySelector("button").onclick = go; mf.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+    mf.addEventListener("input", () => sayDraft(id, mf.getValue("latex")));
+    x.set = (v) => { if (mf.getValue("latex") !== v) mf.setValue(v, { silenceNotifications: true }); };
   } else {
     wrap.innerHTML = `<input type="text" autocomplete="off" aria-label="Your answer"><button type="button">Check</button>${key}`;
     const inp = wrap.firstChild, go = () => check(inp.value);
     wrap.querySelector("button").onclick = go; inp.addEventListener("keydown", (e) => e.key === "Enter" && go());
+    inp.addEventListener("input", () => sayDraft(id, inp.value)); x.set = (v) => { if (inp.value !== v) inp.value = v; };
   }
-  return wrap;
+  if (window.SheetInk) SheetInk.place();
+  if (d.tries[id]) tell(wrap, d.tries[id] > 1 ? `Not yet. Try again (${d.tries[id]} tries).` : "Not yet. Try again.");
 }
 const token = q.get("t");
 if (token && /^[0-9a-f]{24}$/.test(token)) open(token); else author();

@@ -17,6 +17,7 @@ import { handleChat } from "./chat";
 import { handleBugs } from "./bugs";
 import { handleProduct } from "./product";
 import { handleWorksheets } from "./worksheets";
+import { handleWorksheetLibrary } from "./worksheet-library";
 import { handleLearnSheets, sheetsOn } from "./learn-sheets";
 import { handleSessionLinks } from "./session-links";
 import { autoNoShows } from "./attendance";
@@ -80,6 +81,8 @@ export interface Env {
   CF_ACCOUNT_ID?: string;     // optional secret: Cloudflare account id (admin System health usage numbers)
   CF_API_TOKEN?: string;      // optional secret: token with "Account Analytics: Read" (health.ts)
   LEARN_SHEETS?: string;      // "on" switches on interactive lesson sheets (learn-sheets.ts); staging only for now
+  VERSION?: { id: string };   // the running deployment (version_metadata)
+  SHEETS_OPEN?: string;       // "on" opens every interactive sheet to every student, for testing (learn-sheets.ts); staging only
   PARENT_EMAILS?: string;     // "on" sends confirmation emails to parents (needs Workers Paid)
 }
 const allowedOrigins = ["https://satyaacademy.org", "https://www.satyaacademy.org"];
@@ -164,6 +167,8 @@ export default {
     if(sl)return sl;
     const ws=await handleWorksheets(request,env);
     if(ws)return ws;
+    const wsl=await handleWorksheetLibrary(request,env);
+    if(wsl)return wsl;
     const lsh=await handleLearnSheets(request,env);
     if(lsh)return lsh;
     const chat=await handleChat(request,env);

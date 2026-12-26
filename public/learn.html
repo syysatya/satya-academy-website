@@ -65,10 +65,10 @@ const KIND_LABEL = { notes: "Class notes", practice: "Practice", homework: "Home
 function sheetsCard(d) {
   if (!d.sheets || !d.sheets.length) return "";
   const sc = d.sheetScore, rows = d.sheets.map((x) => {
-    const note = x.state === "not_live" ? "Opens in your live class" : x.state === "closed" ? `Homework closed (was due ${esc(x.due)})` : `${x.solved} of ${x.total} answered · first-try ${x.percent}%${x.kind === "homework" && x.due ? ` · due ${esc(x.due)}` : ""}`;
+    const note = x.state === "locked" ? "Opens when you finish the lesson before it, or when your teacher unlocks it" : x.state === "closed" ? `Homework closed (was due ${esc(x.due)})` : `${x.solved} of ${x.total} answered · first-try ${x.percent}%${x.kind === "homework" && x.due ? ` · due ${esc(x.due)}` : ""}`;
     return `<div class="topicrow"><div class="main"><h3 style="margin:0">${esc(x.title)}</h3>
       <p class="muted" style="margin:0">${KIND_LABEL[x.kind] || x.kind} · ${note}</p></div>
-      ${x.state === "open" ? `<a class="btn ${x.solved === x.total && x.total ? "secondary" : ""}" href="/learn-sheet?t=${x.token}">${x.solved === 0 ? "Start" : x.solved === x.total ? "Review" : "Continue"}</a>` : `<span class="chip warn">${x.state === "closed" ? "Closed" : "Live class"}</span>`}</div>`; }).join("");
+      ${x.state === "open" ? `<a class="btn ${x.solved === x.total && x.total ? "secondary" : ""}" href="/learn-sheet?t=${x.token}">${x.solved === 0 ? "Start" : x.solved === x.total ? "Review" : "Continue"}</a>` : `<span class="chip warn">${x.state === "closed" ? "Closed" : "🔒 Locked"}</span>${x.saved ? ` <a class="btn secondary small" href="/learn-sheet?t=${x.token}">View my work</a>` : ""}`}</div>`; }).join("");
   let status = "";
   if (sc) status = sc.complete ? `<p><span class="chip ok">✓ Lesson complete</span> First-try score ${sc.percent}% (80% needed). The next lesson is open.</p>`
     : sc.solved === sc.total ? `<p><span class="chip warn">Finished, ${sc.percent}%</span> You need 80% right the first time. Try the class notes and practice again, or ask your teacher.</p><p><button class="btn" id="redosheets" type="button">Try again</button></p>`

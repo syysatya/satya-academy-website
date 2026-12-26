@@ -64,3 +64,9 @@ test("a student never receives answers, and the first-try score counts only the 
   assert.equal((await go("/api/teach/lsheets", S, { title: "x", source: "[[ans: 1]]" })).status, 401);
   assert.equal((await go("/api/teach/lsheets", T, { title: "x", source: "no blanks" })).status, 400);
 });
+test("~ accepts a number that is close enough, and only a number", () => {
+  const b = blank("[[ans: 1.159 | 1.159 ~ 0.002]]"), e = blank("[[ans: 16 ~ 0.05]]"), n = blank("[[ans: -23/6 ~ 0.002]]");
+  for (const ok of ["1.159", "1.1594", "1.16", "(sqrt(13)-sqrt(0.5))/2.5"]) assert.ok(isCorrect(b, ok), ok);
+  for (const no of ["1.2", "-1.159", "x", "1.159x", "", "1.159, 1.159"]) assert.ok(!isCorrect(b, no), no);
+  assert.ok(isCorrect(e, "16.004") && isCorrect(e, "x = 15.996") && !isCorrect(e, "15.9")); assert.ok(isCorrect(n, "-3.833") && isCorrect(n, "-46/12") && !isCorrect(n, "3.833"));
+});

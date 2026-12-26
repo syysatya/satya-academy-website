@@ -13,6 +13,7 @@ import {
   ROOM_TOOLS, LIMITS, newCode, normalizeCode, peopleList, joinRefusal, roomMessage, afterLeave, nextCheck,
   type Person, type RoomMeta, type Out,
 } from "./room-logic";
+import { maySee, onDesk, sheetMessage, sheetPeople, type Drafts, type SheetTag } from "./sheet-live";
 
 interface RoomRow { code: string; host_user_id: number; host_teacher_id: number | null; host_name: string; tool_path: string; tool_name: string; open: number; expires_ms: number }
 
@@ -139,8 +140,51 @@ export class ToolRoom extends DurableObject<Env> {
     this.deliver([{ to: "all", msg: { t: "people", people: peopleList(meta, this.present(except)), controller: meta.controllerId } }], undefined, except);
   }
 
+  // ----- live worksheets (sheet-live.ts): objects named "sheet:<id>" hold only these connections and each student's unsent answers -----
+  private desks = new Map<number, Drafts>();
+  private async drafts(desk: number): Promise<Drafts> {
+    if (!this.desks.has(desk)) this.desks.set(desk, (await this.ctx.storage.get<Drafts>("d:" + desk)) ?? {});
+    return this.desks.get(desk)!;
+  }
+  private async saveDrafts(desk: number, d: Drafts) {
+    this.desks.set(desk, d);
+    if (Object.keys(d).length) await this.ctx.storage.put("d:" + desk, d); else await this.ctx.storage.delete("d:" + desk);
+  }
+  private sheetTags(except?: WebSocket) { return this.sockets(except).map((ws) => [ws, ws.deserializeAttachment() as SheetTag | null] as const).filter((x): x is readonly [WebSocket, SheetTag] => !!x[1]?.sheet); }
+  private sheetPresence(except?: WebSocket) { const all = this.sheetTags(except), tags = all.map((x) => x[1]); for (const [ws, t] of all) this.send(ws, sheetPeople(t, tags)); }
+  private toDesk(desk: number, msg: Record<string, unknown>, except?: WebSocket) { for (const [ws, t] of this.sheetTags(except)) if (onDesk(t, desk)) this.send(ws, msg); }
+  private async sheetFetch(path: string, request: Request): Promise<Response> {
+    if (path === "/sheet/say") { // a result from learn-sheets.ts: right or wrong, one answer cleared, or the whole sheet started again
+      const { desk, msg } = await request.json<{ desk: number; msg: Record<string, unknown> }>();
+      if (msg.t === "reload") await this.saveDrafts(desk, {});
+      else if (msg.t === "clear" || msg.correct) { const d = { ...(await this.drafts(desk)) }; delete d[String(msg.b)]; await this.saveDrafts(desk, d); }
+      this.toDesk(desk, { ...msg, s: desk });
+      return new Response("ok");
+    }
+    const tag = JSON.parse(decodeURIComponent(request.headers.get("X-SA-Sheet") || "null")) as SheetTag | null;
+    if (!tag) return new Response("Missing person", { status: 400 });
+    const pair = new WebSocketPair(), [client, server] = [pair[0], pair[1]];
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment(tag);
+    if (!tag.teacher) this.send(server, { t: "desk", s: tag.id, drafts: await this.drafts(tag.id) });
+    this.sheetPresence();
+    await this.ctx.storage.deleteAlarm();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  private async sheetSocketMessage(ws: WebSocket, tag: SheetTag, message: string) {
+    const desk = tag.teacher ? tag.watch || 0 : tag.id; let want = 0;
+    if (tag.teacher) { try { want = Number(JSON.parse(message).s) || 0; } catch { return; } }
+    for (const d of new Set([desk, want])) if (d && maySee(tag, d)) await this.drafts(d);
+    const r = sheetMessage(tag, message, (d) => this.desks.get(d) ?? {});
+    if (r.tag) ws.serializeAttachment(r.tag);
+    if (r.save) await this.saveDrafts(r.save.desk, r.save.drafts);
+    for (const o of r.out) if (o.to === "me") this.send(ws, o.msg); else this.toDesk(o.desk!, o.msg, ws);
+    if (r.people) this.sheetPresence();
+  }
+
   async fetch(request: Request): Promise<Response> {
     const path = new URL(request.url).pathname;
+    if (path.startsWith("/sheet/")) return this.sheetFetch(path, request);
     if (path === "/init" && request.method === "POST") {
       const meta = await request.json<RoomMeta>();
       await this.store(meta, "now");
@@ -189,6 +233,8 @@ export class ToolRoom extends DurableObject<Env> {
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
     if (typeof message !== "string") return;
     if (message === "ping") { this.send(ws, { t: "pong" }); return; }
+    const sheetTag = ws.deserializeAttachment() as SheetTag | null;
+    if (sheetTag?.sheet) return this.sheetSocketMessage(ws, sheetTag, message);
     const meta = await this.load();
     const tag = ws.deserializeAttachment() as Tag | null;
     if (!meta || !tag) return;
@@ -207,7 +253,9 @@ export class ToolRoom extends DurableObject<Env> {
   async webSocketError(ws: WebSocket) { await this.left(ws); }
 
   private async left(ws: WebSocket) {
+    const wasSheet = (ws.deserializeAttachment() as SheetTag | null)?.sheet;
     try { ws.close(1000, "bye"); } catch { /* already closed */ }
+    if (wasSheet) { this.sheetPresence(ws); if (!this.sheetTags(ws).length) await this.ctx.storage.setAlarm(Date.now() + 7 * 86400000); return; } // unsent answers are kept for a week
     const meta = await this.load();
     if (!meta) return;
     const present = this.present(ws);
@@ -221,7 +269,7 @@ export class ToolRoom extends DurableObject<Env> {
 
   async alarm() {
     const meta = await this.load();
-    if (!meta) return;
+    if (!meta) { if (!this.ctx.getWebSockets().length) { this.desks.clear(); await this.ctx.storage.deleteAll(); } return; } // an old worksheet room
     const now = Date.now();
     if (now >= meta.expiresAt) return this.closeAndRecord("time ran out");
     if (!this.present().length) return this.closeAndRecord("everyone left");
