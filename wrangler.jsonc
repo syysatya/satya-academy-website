@@ -5,6 +5,8 @@
   "triggers":{"crons":["0 3 * * *","*/5 * * * *"]}, // daily jobs; class reminders every 5 minutes
   "ai":{"binding":"AI"},
   "compatibility_date":"2026-12-03",
+  // Before deploying: give scripts and styles a fingerprinted address so browsers can keep them (scripts/version-files.mjs).
+  "build":{"command":"node scripts/version-files.mjs"},
   // Run the code next to the live database (Singapore), so a page's many small queries don't each cross the world.
   // "smart" placement had moved it to Europe (Frankfurt/Paris): every query then crossed to Singapore and back (~3 s pages).
   "placement":{"region":"aws:ap-southeast-1"},
