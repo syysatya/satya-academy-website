@@ -1,7 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin | Satya Academy</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Admin | Satya Academy"><meta property="og:description" content="Online mathematics tutoring with Satya Academy: school maths, AP Calculus, SAT Math, Precalculus and more."><meta property="og:url" content="https://satyaacademy.org/teacher"><meta property="og:image" content="https://satyaacademy.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://satyaacademy.org/og-image.png"><meta name="robots" content="noindex"><link rel="stylesheet" href="/app.css">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Admin | Satya Academy"><meta property="og:description" content="Online mathematics tutoring with Satya Academy: school maths, AP Calculus, SAT Math, Precalculus and more."><meta property="og:url" content="https://satyaacademy.org/teacher"><meta property="og:image" content="https://satyaacademy.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://satyaacademy.org/og-image.png"><meta name="robots" content="noindex">
+<script>
+// Ask for the login check and the first numbers now, while the scripts below are still downloading: on a slow route
+// (India -> Paris -> Singapore) this saves two waits in a row. api() in app.js picks the answers up.
+(function () {
+  var paths = ["/api/auth/me", "/api/admin/submissions", "/api/admin/trials?count=1", "/api/teach/plans", "/api/admin/teacher-feedback?count=1"];
+  if (location.hash.length < 2 || location.hash === "#home") paths.push("/api/admin/kpis");
+  window.SA_EARLY = {};
+  paths.forEach(function (p) { var r = fetch(p, { credentials: "same-origin" }); r.catch(function () {}); window.SA_EARLY[p] = r; });
+})();
+</script>
+<link rel="stylesheet" href="/app.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script></head>
@@ -116,6 +127,7 @@ async function refreshBadges() {
   const [s, t, cp, tf] = await Promise.all([api("/api/admin/submissions"), api("/api/admin/trials?count=1").catch(() => ({})), apiCached("/api/teach/plans").catch(() => ({ plans: [] })), api("/api/admin/teacher-feedback?count=1").catch(() => ({}))]);
   preload(["/api/admin/availability"]);
   Object.assign(BADGES, { at: Date.now(), marking: s.submissions.length, trials: t.newCount || 0, tfeedback: tf.newCount || 0, plans: cp.plans.filter((x) => x.deleteRequestedAt).length });
+  savedSet("badges", { marking: BADGES.marking, trials: BADGES.trials, tfeedback: BADGES.tfeedback, plans: BADGES.plans });
 }
 function paintBadges() {
   document.querySelectorAll(".adm-bar [data-tab]").forEach((b) => {
@@ -573,6 +585,7 @@ async function viewMarking() {
   $("#who").textContent = user.displayName;
   $("#out").addEventListener("click", logout);
   $("#chpw").addEventListener("click", () => showPasswordForm($("#main"), false, render));
+  Object.assign(BADGES, savedGet("badges")); // last known counts; fresh ones follow
   readHash(); render();
 })();
 </script></body></html>

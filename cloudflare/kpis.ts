@@ -88,8 +88,11 @@ async function kpis(db: D1Database, month: string, months: string[], nowMs: numb
       JOIN users u ON u.id = q.uid AND u.role = 'student' AND ${REAL} WHERE datetime(q.at) >= datetime(?1) AND datetime(q.at) < datetime(?2)`).bind(from, to).all<Row>().then((r) => r.results),
   ]);
   const hours = new Map<number, Awaited<ReturnType<typeof teacherHours>>>();
-  for (const t of teachers) hours.set(t.id, await teacherHours(db, t.id));
-  const changes = (await db.prepare("SELECT teacher_id AS t, kind, start_at AS a, end_at AS b FROM teacher_availability_changes WHERE end_at > ? AND start_at < ?").bind(from, to).all<Row>()).results;
+  // Asked together, not one after another: each wait is a trip to the database.
+  const [, changes] = await Promise.all([
+    Promise.all(teachers.map(async (t) => { hours.set(t.id, await teacherHours(db, t.id)); })),
+    db.prepare("SELECT teacher_id AS t, kind, start_at AS a, end_at AS b FROM teacher_availability_changes WHERE end_at > ? AND start_at < ?").bind(from, to).all<Row>().then((r) => r.results),
+  ]);
   const utc = (s: unknown) => { const t = String(s || "").replace(" ", "T"); return Date.parse(/Z$|[+-]\d\d:\d\d$/.test(t) ? t : t + "Z"); };
 
   async function one(m: string, cost: Costs) {
@@ -133,7 +136,7 @@ async function kpis(db: D1Database, month: string, months: string[], nowMs: numb
       mrr: Math.round(paying.reduce((n, x) => n + x, 0)), paying: paying.length, active, openHours: openSlots / 2, taughtHours: taughtSlots / 2, noHours,
       progress: averages.length ? Math.round(averages.reduce((n, x) => n + x, 0) / averages.length * 10) / 10 : null, scored: averages.length, received: Math.round(received), pay: Math.round(pay) };
   }
-  const [now, old] = [await one(month, costs), await one(prev, prevCosts)];
+  const [now, old] = await Promise.all([one(month, costs), one(prev, prevCosts)]);
   // Who had classes in the month before the previous one, for the previous month's retention.
   const older = new Set((await db.prepare(`SELECT DISTINCT st.user_id AS uid FROM calendar_sources cs JOIN calendar_students st ON st.calendar_id = cs.calendar_id JOIN users u ON u.id = st.user_id AND ${REAL}
     JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.start_at >= ?1 AND s.start_at < ?2 AND s.title NOT LIKE 'demo%'
