@@ -127,7 +127,7 @@ async function refreshBadges() {
   const [s, t, cp, tf] = await Promise.all([api("/api/admin/submissions"), api("/api/admin/trials?count=1").catch(() => ({})), apiCached("/api/teach/plans").catch(() => ({ plans: [] })), api("/api/admin/teacher-feedback?count=1").catch(() => ({}))]);
   preload(["/api/admin/availability"]);
   Object.assign(BADGES, { at: Date.now(), marking: s.submissions.length, trials: t.newCount || 0, tfeedback: tf.newCount || 0, plans: cp.plans.filter((x) => x.deleteRequestedAt).length });
-  savedSet("badges", { marking: BADGES.marking, trials: BADGES.trials, tfeedback: BADGES.tfeedback, plans: BADGES.plans });
+  if (window.savedSet) savedSet("badges", { marking: BADGES.marking, trials: BADGES.trials, tfeedback: BADGES.tfeedback, plans: BADGES.plans });
 }
 function paintBadges() {
   document.querySelectorAll(".adm-bar [data-tab]").forEach((b) => {
@@ -585,7 +585,9 @@ async function viewMarking() {
   $("#who").textContent = user.displayName;
   $("#out").addEventListener("click", logout);
   $("#chpw").addEventListener("click", () => showPasswordForm($("#main"), false, render));
-  Object.assign(BADGES, savedGet("badges")); // last known counts; fresh ones follow
+  // Last known counts; fresh ones follow. "window." checks: just after an update a browser can still hold an older app.js,
+  // and a missing extra must never stop the page from opening.
+  if (window.savedGet) Object.assign(BADGES, savedGet("badges"));
   readHash(); render();
 })();
 </script></body></html>
