@@ -15,9 +15,9 @@ const kpBind = (el) => el.querySelectorAll("[data-kp]").forEach((b) => b.onclick
 async function kpiHome() {
   const box = $("#kpi-home"); if (!box) return;
   const draw = (d, note) => { box.innerHTML = KP_CSS + `<h2 class="adm-h">KPIs: ${esc(kpMonth(d.month))}${d.running ? " so far" : ""}${note ? ` <small class="muted">· ${note}</small>` : ""}</h2><div class="kp-grid">${d.kpis.map((k) => kpTile(d, k, false)).join("")}</div>`; kpBind(box); };
-  const saved = savedGet("kpis"); if (saved) draw(saved, "updating…");
+  const saved = window.savedGet ? savedGet("kpis") : null; if (saved) draw(saved, "updating…");
   try {
-    const d = await apiCached("/api/admin/kpis"); savedSet("kpis", d); if (box.isConnected) draw(d);
+    const d = await apiCached("/api/admin/kpis"); if (window.savedSet) savedSet("kpis", d); if (box.isConnected) draw(d);
   } catch { if (saved) draw(saved, "could not update, showing the last numbers"); else box.innerHTML = ""; }
 }
 
