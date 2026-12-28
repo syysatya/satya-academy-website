@@ -3,8 +3,11 @@ async function api(path, opts = {}) {
   const init = { method: opts.method || "GET", credentials: "same-origin", headers: {} };
   if (opts.json !== undefined) { init.method = "POST"; init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.json); }
   if (opts.form) { init.method = "POST"; init.body = opts.form; }
-  if (init.method !== "GET") _apiCache.clear();
-  const res = await fetch(path, init);
+  if (init.method !== "GET") { _apiCache.clear(); window.SA_EARLY = null; }
+  // A page may ask for its first data in its <head>, before the scripts arrive (see teacher.html). Each answer is used once.
+  const early = init.method === "GET" && window.SA_EARLY && window.SA_EARLY[path];
+  if (early) delete window.SA_EARLY[path];
+  const res = await (early ? early.catch(() => fetch(path, init)) : fetch(path, init));
   let data = {};
   try { data = await res.json(); } catch (e) { /* non-JSON response */ }
   if (!res.ok) { const err = new Error(data.error || "Something went wrong. Please try again."); err.status = res.status; err.code = data.code; err.data = data; throw err; }
@@ -21,6 +24,12 @@ function apiCached(path, ttl = 120000) {
   return p;
 }
 function preload(paths) { (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => paths.forEach((p) => apiCached(p).catch(() => {}))); }
+// The last data a page showed, so it can be drawn at once while fresh data loads. Kept in this browser tab only,
+// tied to the logged-in user, and wiped on logout or when the login has ended.
+let SAVED_FOR = 0;
+function savedGet(key) { try { const s = JSON.parse(sessionStorage.getItem("sa-saved:" + key)); return s && SAVED_FOR && s.user === SAVED_FOR ? s.data : null; } catch (e) { return null; } }
+function savedSet(key, data) { try { if (SAVED_FOR) sessionStorage.setItem("sa-saved:" + key, JSON.stringify({ user: SAVED_FOR, data })); } catch (e) { /* storage off or full */ } }
+function savedClear() { try { Object.keys(sessionStorage).filter((k) => k.startsWith("sa-saved:")).forEach((k) => sessionStorage.removeItem(k)); } catch (e) { /* storage off */ } }
 function esc(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -91,14 +100,15 @@ function reportBug() {
   }
   d.showModal();
 }
-async function logout() { try { await api("/api/auth/logout", { json: {} }); } catch (e) { /* ignore */ } location.href = "/login"; }
+async function logout() { savedClear(); SAVED_FOR = 0; try { await api("/api/auth/logout", { json: {} }); } catch (e) { /* ignore */ } location.href = "/login"; }
 // Loads the logged-in user or sends the visitor to the login page.
 async function requireUser(role) {
   try {
     const { user } = await api("/api/auth/me");
     if (user.role !== role) { location.href = user.role === "admin" ? "/teacher" : "/portal"; return null; }
+    SAVED_FOR = user.id;
     return user;
-  } catch (e) { location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search + location.hash); return null; } // come back to this page after logging in
+  } catch (e) { if (e.status === 401) savedClear(); location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search + location.hash); return null; } // come back to this page after logging in
 }
 // Change-password form, shown in a container. onDone runs after success.
 function showPasswordForm(container, forced, onDone) {
