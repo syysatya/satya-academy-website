@@ -334,6 +334,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     const fromQ = isoUtc(url.searchParams.get("from")), toQ = isoUtc(url.searchParams.get("to"));
     const range = fromQ && toQ && fromQ < toQ && Date.parse(toQ) - Date.parse(fromQ) <= 400 * DAY ? [fromQ, toQ] : null;
     const { results } = await db.prepare(`SELECT s.id, s.title, s.start_at, s.end_at, s.original_start_at, s.gcal_status, s.hidden, a.mark, a.auto AS auto_mark, cs.name AS calendar_name,
+          COALESCE((SELECT t.display_name FROM teachers t WHERE t.id = cs.teacher_id), (SELECT t.display_name FROM teachers t WHERE t.user_id IS NOT NULL ORDER BY t.id LIMIT 1), '') AS teacher_name,
           u.id AS user_id, u.display_name AS student_name
         FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND cs.ignored = 0
         JOIN calendar_students st ON st.calendar_id = s.calendar_id JOIN users u ON u.id = st.user_id
@@ -341,7 +342,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
        WHERE s.gcal_status <> 'removed' AND s.start_at >= ?1 AND s.start_at < ?2 AND (?3 IS NULL OR u.id = ?3)
        ORDER BY s.start_at, u.display_name COLLATE NOCASE`)
       .bind(range ? range[0] : new Date(now - back * DAY).toISOString(), range ? range[1] : new Date(now + ahead * DAY).toISOString(), studentId).all<Row>();
-    return json({ classes: results.map((r) => ({ ...shape(r, nowIso), hidden: r.hidden === 1, studentId: r.user_id, studentName: r.student_name })), now: nowIso });
+    return json({ classes: results.map((r) => ({ ...shape(r, nowIso), hidden: r.hidden === 1, studentId: r.user_id, studentName: r.student_name, teacherName: String(r.teacher_name || "") })), now: nowIso });
   }
   // Monthly summary: every class of the last ~6 months and next ~2 months, slim (the page groups them by month).
   if (method === "GET" && p === "/api/admin/classes/stats") {
