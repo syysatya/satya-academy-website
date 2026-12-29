@@ -21,7 +21,7 @@ const iso = (ms: number) => new Date(ms).toISOString();
 // ---------- who gets a reminder ----------
 type Session = { id: number; title: string; start_at: string; calendar_id: string; teacher_id: number | null; teacher_user: number | null; cal_name: string };
 
-async function sendTo(env: Env, s: Session, title: string, body: string) {
+export async function sendTo(env: Env, s: Session, title: string, body: string) {
   const db = env.DB, link = `/class-board?c=${s.id}`, whos: string[] = [];
   // Students in the class who haven't cancelled it on the site.
   const students = (await db.prepare(`SELECT st.user_id AS id FROM calendar_students st JOIN users u ON u.id = st.user_id AND u.active = 1

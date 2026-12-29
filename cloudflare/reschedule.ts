@@ -8,6 +8,7 @@
 //  3. The teacher approves or declines in the Classes tab.
 //  4. On its next run the script picks up approved requests (/api/calendar-sync/moves), checks the calendar is
 //     still free, moves that one class in Google Calendar and reports back (/api/calendar-sync/move-result).
+import { applySiteMove } from "./quick-sessions";
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
 import { teacherAlert, istTime, SITE } from "./notify";
@@ -283,6 +284,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     }
     if (r.kind === "cancel") {
       await db.prepare("UPDATE class_reschedule_requests SET status = 'approved', note = ?1, decided_at = datetime('now') WHERE id = ?2 AND status = 'pending'").bind(note || String(r.note || ""), id).run();
+      await applySiteMove(db, id);
       return json({ ok: true });
     }
     const sess = await db.prepare("SELECT calendar_id FROM class_sessions WHERE id = ?").bind(r.session_id).first<{ calendar_id: string }>();
@@ -294,6 +296,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
       return fail("That time is no longer free in your calendar. Decline this request and ask the student to pick another time.", 409);
     }
     await db.prepare("UPDATE class_reschedule_requests SET status = 'approved', note = ?1, decided_at = datetime('now') WHERE id = ?2 AND status = 'pending'").bind(note, id).run();
+    await applySiteMove(db, id); // a session made on the site changes at once; Google Calendar classes wait for the script
     return json({ ok: true });
   }
   return fail("Not found.", 404);

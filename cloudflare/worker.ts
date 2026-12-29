@@ -21,6 +21,7 @@ import { handleWorksheets } from "./worksheets";
 import { handleWorksheetLibrary } from "./worksheet-library";
 import { handleLearnSheets, sheetsOn } from "./learn-sheets";
 import { handleSessionLinks } from "./session-links";
+import { handleQuickSessions } from "./quick-sessions";
 import { autoNoShows } from "./attendance";
 import { classMirror } from "./class-mirror";
 import { handleLibrary } from "./library";
@@ -166,6 +167,8 @@ export default {
     if(product)return product;
     const sl=await handleSessionLinks(request,env);
     if(sl)return sl;
+    const qs=await handleQuickSessions(request,env);
+    if(qs)return qs;
     const ws=await handleWorksheets(request,env);
     if(ws)return ws;
     const wsl=await handleWorksheetLibrary(request,env);

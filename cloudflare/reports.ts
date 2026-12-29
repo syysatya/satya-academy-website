@@ -32,7 +32,7 @@ export async function handleReports(request: Request, env: Env): Promise<Respons
 
 // Test accounts (usernames starting test_) stay out of reports and payouts, and so do classes that have
 // a test teacher or only test students (e.g. a calendar used to try the classroom).
-const REAL_CLASS = `NOT EXISTS (SELECT 1 FROM teachers tt WHERE tt.id = cs.teacher_id AND tt.username LIKE 'test\\_%' ESCAPE '\\')
+const REAL_CLASS = `cs.calendar_id NOT LIKE 'site:t:%' AND NOT EXISTS (SELECT 1 FROM teachers tt WHERE tt.id = cs.teacher_id AND tt.username LIKE 'test\\_%' ESCAPE '\\')
       AND EXISTS (SELECT 1 FROM calendar_students rs JOIN users ru ON ru.id = rs.user_id WHERE rs.calendar_id = cs.calendar_id AND ru.username NOT LIKE 'test\\_%' ESCAPE '\\')`;
 async function monthReport(env: Env, monthIn: string) {
   const db = env.DB, now = new Date(Date.now() + IST);
