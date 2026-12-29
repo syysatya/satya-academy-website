@@ -61,7 +61,7 @@ test("location: only a student's view is passed on, pointers go both ways, numbe
   assert.deepEqual(v.out, [{ to: "desk", desk: 2, msg: { t: "view", s: 2, a: 3.25, z: 9, off: false } }]); assert.equal(v.save, undefined);
   const t = { ...hina, watch: 2 };
   assert.deepEqual(go(t, { t: "view", s: 2, a: 1, z: 2, f: 1 }).out, [{ to: "desk", desk: 2, msg: { t: "view", s: 2, a: 1, z: 2, off: false, by: "teacher" } }]); // for a student who follows the teacher
-  assert.deepEqual(go(t, { t: "view", s: 3, a: 1, z: 2 }).out, []); assert.equal(go(asha, { t: "view", a: 1, z: 2, f: 1, by: "teacher" }).out[0].msg.by, undefined); assert.equal(go(asha, { t: "view", a: 1, z: 2, f: 1 }).out[0].msg.f, true);
+  assert.deepEqual(go(t, { t: "view", s: 3, a: 1, z: 2 }).out, []); assert.equal(go(asha, { t: "view", a: 1, z: 2, f: 1, by: "teacher" }).out[0].msg.by, undefined); assert.equal(go(asha, { t: "view", a: 1, z: 2, f: 1 }).out[0].msg.f, true); assert.equal(go(asha, { t: "view", a: 1, z: 2, x: 1.5 }).out[0].msg.x, 1.5); // moved sideways to the writing room
   const p = go(t, { t: "ptr", s: 2, k: 4, x: "<b>", y: 1e99 }); assert.deepEqual([p.out[0].msg.x, p.out[0].msg.y, p.out[0].msg.by, p.save], [0, 0, "teacher", undefined].map((x, i) => (i === 1 ? 5000 : x)));
 });
 test("rough work: saved per student, the teacher's strokes are safe from students, locked sheets can still be looked at, deleting a sheet asks first", async () => {
