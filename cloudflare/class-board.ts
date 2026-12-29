@@ -170,7 +170,7 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
       return json({ ok: true });
     }
     // Recording: own voice only, after consent (demo guests tick the box on the board; the parent agreed on the trial form).
-    const recordable = true;
+    const recordable = !/^training:/i.test(String(s.title || "")); // teacher training and meetings are never recorded
     // (If the recording tables are not in the database yet, nobody is recorded and the board still opens.)
     const agreed = async () => teacher || !!(await env.DB.prepare("SELECT 1 AS ok FROM recording_consent WHERE user_id = ?").bind(user!.id).first().catch(() => null));
     if (m[2] === "/consent") {

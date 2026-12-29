@@ -6,6 +6,7 @@
 //  2. The teacher approves or declines in Teacher → Classes.
 //  3. The Google script picks up approved bookings (/api/calendar-sync/creates), creates a one-time event in the
 //     student's calendar (tagged with the booking id, so a retry never makes a duplicate) and reports back.
+import { applySiteBooking } from "./quick-sessions";
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
 import { teacherAlert, istTime, SITE } from "./notify";
@@ -89,7 +90,7 @@ async function syncRoutes(request: Request, env: Env, p: string): Promise<Respon
 async function studentCalendar(db: D1Database, userId: number): Promise<string> {
   const r = await db.prepare(`SELECT st.calendar_id AS id FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
     WHERE st.user_id = ?1 AND (SELECT COUNT(*) FROM calendar_students x WHERE x.calendar_id = st.calendar_id) = 1
-    ORDER BY (SELECT COUNT(*) FROM class_sessions s WHERE s.calendar_id = st.calendar_id AND s.gcal_status = 'confirmed') DESC LIMIT 1`).bind(userId).first<{ id: string }>();
+    AND cs.calendar_id NOT LIKE 'site:t:%' ORDER BY cs.calendar_id LIKE 'site:%', (SELECT COUNT(*) FROM class_sessions s WHERE s.calendar_id = st.calendar_id AND s.gcal_status = 'confirmed') DESC LIMIT 1`).bind(userId).first<{ id: string }>();
   return r?.id || "";
 }
 
@@ -194,6 +195,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     }
     await db.prepare(`UPDATE class_bookings SET status = ?1, note = ?2, decided_at = datetime('now') WHERE id = ?3 AND status = 'pending'`)
       .bind(m[2] === "approve" ? "approved" : "declined", note, id).run();
+    if (m[2] === "approve") await applySiteBooking(env, id);
     return json({ ok: true });
   }
   return fail("Not found.", 404);
