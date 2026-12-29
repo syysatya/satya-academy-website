@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
 <title>Lesson sheet | Satya Academy</title>
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -241,12 +241,14 @@ const tops = () => { const y = scrollY, t = [0]; F.els.forEach((e) => t.push(Mat
 const toPlace = (y, t) => { let i = 0; while (i < t.length - 2 && t[i + 1] <= y) i++; return i + Math.max(0, Math.min(.999, (y - t[i]) / Math.max(1, t[i + 1] - t[i]))); };
 const toY = (p, t) => { const i = Math.max(0, Math.min(t.length - 2, Math.floor(p))); return t[i] + (p - i) * (t[i + 1] - t[i]); };
 const barH = () => { const b = $(".top"); return b ? b.offsetHeight : 0; };
+// How far the middle of our screen is from the middle of the page, in page widths: 0 unless someone moved sideways to the writing room.
+function sideways() { const r = F.page.getBoundingClientRect(), vw = document.documentElement.clientWidth; return document.documentElement.scrollWidth > vw + 4 ? (vw / 2 - r.left) / r.width - .5 : 0; }
 function sayView(now) { // the student's page tells the teacher which part is on screen; nothing is sent while no teacher is there
   if (L.d.owner ? !L.desk || !F.view || !F.view.f : !F.watched) return; // the teacher's place is sent only while the student follows it
   const wait = 100 - (Date.now() - F.sent);
   if (!now && wait > 0) { clearTimeout(F.late); F.late = setTimeout(() => sayView(true), wait); return; }
   F.sent = Date.now(); const t = tops();
-  say({ t: "view", a: toPlace(scrollY + barH(), t), z: toPlace(scrollY + innerHeight, t), off: document.hidden, ...(!L.d.owner && F.on ? { f: 1 } : {}) });
+  say({ t: "view", a: toPlace(scrollY + barH(), t), z: toPlace(scrollY + innerHeight, t), x: sideways(), off: document.hidden, ...(!L.d.owner && F.on ? { f: 1 } : {}) });
 }
 function sayPtr(e) {
   if (L.d.owner ? !L.desk || !L.here.some((x) => x.id === L.desk) : !F.watched) return;
@@ -277,9 +279,11 @@ function follow() {
   const v = F.view; if (!F.on || !v || v.off || v.f || Date.now() - F.hands < 4000) return;
   const t = tops(), mid = (toY(v.a, t) + toY(v.z, t)) / 2, max = document.documentElement.scrollHeight - innerHeight;
   F.target = Math.max(0, Math.min(max, v.a < .01 ? 0 : mid - (innerHeight + barH()) / 2));
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { scrollTo(scrollX, F.target); F.target = null; return; }
+  const vw = document.documentElement.clientWidth, side = Math.max(0, Math.min(document.documentElement.scrollWidth - vw, scrollX + ((v.x || 0) - sideways()) * F.page.offsetWidth));
+  F.tx = document.documentElement.scrollWidth > vw + 4 ? side : scrollX;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { scrollTo(F.tx, F.target); F.target = null; return; }
   if (F.run) return; F.run = true; F.cur = scrollY;
-  const step = () => { if (F.target == null) { F.run = false; return; } const gap = F.target - F.cur; F.cur = Math.abs(gap) < 1 ? F.target : F.cur + gap * .2; scrollTo(scrollX, F.cur); if (F.cur === F.target) { F.run = false; F.target = null; return; } requestAnimationFrame(step); };
+  const step = () => { if (F.target == null) { F.run = false; return; } const gap = F.target - F.cur; F.cur = Math.abs(gap) < 1 ? F.target : F.cur + gap * .2; const dx = F.tx - scrollX, x = Math.abs(dx) < 6 ? F.tx : scrollX + dx * .2; scrollTo(x, F.cur); if (F.cur === F.target && x === F.tx) { F.run = false; F.target = null; return; } requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 

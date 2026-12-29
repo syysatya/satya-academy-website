@@ -5,14 +5,15 @@
 window.SheetInk = (function () {
   const COLORS = ["#14213d", "#1d4ed8", "#d62839", "#0f7a43", "#7c3aed", "#f5a524"], HL = ["#ffe14d", "#7dd3fc", "#fda4af", "#86efac", "#d8b4fe", "#fdba74"], SIZES = [2, 3.5, 6], NS = "http://www.w3.org/2000/svg";
   const CONTROL = "select,input,button,a,math-field,label,summary,textarea";
-  const S = { box: null, svg: null, bar: null, ok: false, tool: "", c: 0, s: 1, strokes: new Map(), groups: new Map(), pads: {}, undo: [], redo: [], q: null, cur: null, live: new Map(), penSeen: false, gl: 0, gr: 0, sideWait: 0, touches: new Map(), n: 0, hidden: false };
+  const S = { box: null, svg: null, bar: null, ok: false, tool: "", c: 0, s: 1, strokes: new Map(), groups: new Map(), pads: {}, undo: [], redo: [], q: null, cur: null, live: new Map(), penSeen: false, gl: 0, gr: 0, sideWait: 0, go: [], touches: new Map(), n: 0, hidden: false };
   const $1 = (s) => S.bar.querySelector(s), newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7), copy = () => (L.d.owner ? L.desk : L.d.me), me = () => (L.d.owner ? "t" : "s");
   const newQueue = () => ({ student: copy(), add: new Map(), del: new Set(), pads: null, timer: 0, busy: false, wait: 1500 });
 
   const css = `
-.page{padding-bottom:7rem!important}#ink{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}#ink.off{display:none}#ink .hl{mix-blend-mode:multiply;opacity:.55}
+.page{padding-bottom:max(7rem,var(--below,0px))!important}.top{left:0;width:var(--vw,100%)}#ink{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}#ink.off{display:none}#ink .hl{mix-blend-mode:multiply;opacity:.55}
 .page.drawing{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.page.drawing.erase{cursor:cell}.page.drawing img{-webkit-user-drag:none}
-.page.drawing::before,.page.drawing::after{content:"";position:absolute;top:0;bottom:0;background:rgba(255,255,255,.55);border:1px dashed #b9c6d8}.page.drawing::before{right:100%;width:var(--gl,0);border-right:0}.page.drawing::after{left:100%;width:var(--gr,0);border-left:0}
+.page.drawing::before,.page.drawing::after{content:"";position:absolute;top:0;bottom:0;background:rgba(255,255,255,.55)}.page.drawing::before{right:100%;width:var(--gl,0)}.page.drawing::after{left:100%;width:var(--gr,0)}
+.sidego{position:fixed;top:50%;z-index:19;width:34px;height:56px;margin-top:-28px;border:1px solid #d7deea;border-radius:12px;background:#fff;color:#0b2a55;font-size:1rem;cursor:pointer;box-shadow:0 3px 12px rgba(20,33,61,.2);opacity:.85}.sidego[hidden]{display:none}.sidego:hover{opacity:1}
 .pad{position:relative;margin:.8rem 0 0;border:1.5px solid #b9c6d8;border-radius:12px;background:#fff linear-gradient(#e3edf9 1px,transparent 1px) 0 -1px/24px 24px;background-image:linear-gradient(#e3edf9 1px,transparent 1px),linear-gradient(90deg,#e3edf9 1px,transparent 1px);background-size:24px 24px}
 .pad i{position:absolute;left:10px;top:4px;font:600 .72rem Figtree,sans-serif;color:#8a97ab;pointer-events:none}.padbar{display:flex;gap:.4rem;justify-content:flex-end;margin-top:.5rem}
 .padbar button{font:600 .78rem Figtree,sans-serif;border:1px dashed #6b7a90;border-radius:999px;padding:.2rem .7rem;background:rgba(255,255,255,.7);color:#0b2a55;cursor:pointer}
@@ -21,7 +22,7 @@ window.SheetInk = (function () {
 #pen button:hover{background:#eef1f6}#pen button[aria-pressed=true]{background:#0b2a55;color:#fff}#pen button:disabled{opacity:.35;cursor:default}#pen .sep{width:1px;height:24px;background:#d7deea;margin:0 .15rem}
 #pen .col{min-width:28px;width:28px;height:28px;padding:0;border-radius:50%}#pen .col[aria-pressed=true]{background:transparent;box-shadow:0 0 0 2.5px #0b2a55}#pen .col b{width:18px;height:18px;border-radius:50%;display:block}
 #pen .siz b{border-radius:50%;background:currentColor;display:block}#pen .st{font-size:.75rem;color:#6b7a90;min-width:62px;text-align:center}#pen .st.bad{color:#c0392b;font-weight:700}
-#pen:not(.open) .more{display:none}@media print{#pen,.padbar{display:none!important}}`;
+#pen:not(.open) .more{display:none}@media print{#pen,.padbar,.sidego{display:none!important}}`;
 
   function setup(box, d) {
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -37,6 +38,8 @@ window.SheetInk = (function () {
       ${COLORS.map((c, i) => `<button type="button" class="col more" data-c="${i}" aria-label="Colour ${i + 1}"><b></b></button>`).join("")}<span class="sep more"></span>${SIZES.map((s, i) => `<button type="button" class="siz more" data-s="${i}" aria-label="${["Thin", "Medium", "Thick"][i]}" title="${["Thin", "Medium", "Thick"][i]}"><b style="width:${6 + i * 5}px;height:${6 + i * 5}px"></b></button>`).join("")}
       <span class="sep more"></span><button type="button" class="more" data-a="undo" title="Undo" aria-label="Undo">↩</button><button type="button" class="more" data-a="redo" title="Redo" aria-label="Redo">↪</button><button type="button" class="more" data-a="hide" title="Hide or show the drawing">🙈</button><button type="button" class="more" data-a="clear" title="Clear all my drawing on this worksheet">🗑</button><span class="st more" aria-live="polite"></span>`;
     document.body.appendChild(bar);
+    S.go = ["Move left", "Move right"].map((t, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "sidego"; b.hidden = true; b.title = t; b.setAttribute("aria-label", t); b.textContent = i ? "▶" : "◀"; b.style[i ? "right" : "left"] = "6px"; b.onclick = () => scrollBy({ left: (i ? 1 : -1) * document.documentElement.clientWidth * .5, behavior: "smooth" }); document.body.appendChild(b); return b; });
+    addEventListener("scroll", arrows, { passive: true });
     bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.t != null) tool(b.dataset.t); else if (b.dataset.c) { S.c = +b.dataset.c; if (S.tool === "er") tool("pen"); paint(); } else if (b.dataset.s) { S.s = +b.dataset.s; paint(); } else act(b.dataset.a); });
     addEventListener("keydown", (e) => { if (S.tool && (e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key) && !e.target.closest("input,math-field,textarea")) { e.preventDefault(); act(/y/i.test(e.key) || e.shiftKey ? "redo" : "undo"); } if (S.tool && e.key === "Escape") tool(""); });
     box.addEventListener("pointerdown", down); addEventListener("pointermove", move, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", up);
@@ -105,25 +108,30 @@ window.SheetInk = (function () {
   function drop(id) { S.strokes.delete(id); S.live.delete(id); document.getElementById("k" + id)?.remove(); sides(); }
 
   // ----- the sides of the page -----
-  // The empty strips left and right of the page can be written on too (up to SIDE px). A smaller screen has smaller strips: when there is work on the sides
-  // that would not fit, the page gets narrower to make room, and a phone zooms out a little (or the page can be moved sideways).
-  const SIDE = 300, ends = new WeakMap();
+  // Writing room has no edge: left, right and below the page there is always ROOM px free past the work already there, and it grows after every line.
+  // The page scrolls sideways to reach it (arrows at the screen edges). With the pen off the room is only as big as the work, and when a little work on
+  // the sides doesn't fit the screen, the page gets narrower to show it without scrolling. FAR keeps places inside what sheet-live.ts accepts.
+  const ROOM = 400, FAR = 9000, ends = new WeakMap();
   const endsOf = (s) => { if (!ends.has(s)) { let a = Infinity, b = -Infinity; for (let i = 0; i < s.p.length; i += s.q ? 3 : 2) { a = Math.min(a, s.p[i]); b = Math.max(b, s.p[i]); } ends.set(s, [a / 2 / s.w, b / 2 / s.w]); } return ends.get(s); };
-  function gutters() { const r = S.box.getBoundingClientRect(), all = Math.max(document.documentElement.clientWidth, S.box.parentElement.offsetWidth); S.gl = Math.max(0, Math.min(SIDE, Math.floor(r.left + scrollX))); S.gr = Math.max(0, Math.min(SIDE, Math.floor(all - r.right - scrollX))); S.box.style.setProperty("--gl", S.gl + "px"); S.box.style.setProperty("--gr", S.gr + "px"); }
-  function sides() { if (!S.box || S.sideWait) return; S.sideWait = requestAnimationFrame(() => { S.sideWait = 0; fitSides(); }); }
+  function sides() { if (!S.box || S.sideWait) return; S.sideWait = requestAnimationFrame(() => { S.sideWait = 0; fitSides(0); }); }
   function fitSides(again) {
     if (S.cur || S.rub) return; // not under a moving pen: finishing the line asks again
-    const box = S.box, app = box.parentElement, vw = document.documentElement.clientWidth, P = box.offsetWidth, at = new Map(); let l = 0, r = 0;
-    S.strokes.forEach((s) => { if (!at.has(s.k)) at.set(s.k, origin(s.k)); const o = at.get(s.k); if (!o) return; const [a, b] = endsOf(s); l = Math.max(l, -(o.x + a * o.w)); r = Math.max(r, o.x + b * o.w - P); });
-    l = l > 6 ? (l + 6) / P : 0; r = r > 6 ? (r + 6) / P : 0;
-    const base = Math.min(860, vw), fits = (vw - base) / 2 >= Math.max(l, r) * base;
-    if (fits) { if (box.style.width) { box.style.width = box.style.marginLeft = app.style.minWidth = ""; if (!again) return fitSides(1); } return gutters(); }
-    const W = Math.round(Math.min(base, Math.max(Math.min(vw, 600), vw / (1 + l + r)))), left = Math.round(Math.max(l * W, Math.min((vw - W) / 2, vw - W - r * W))), wide = Math.ceil(left + W + r * W), first = !app.style.minWidth;
-    box.style.width = W + "px"; box.style.marginLeft = left + "px"; app.style.minWidth = wide > vw + 2 ? wide + "px" : "";
-    if (first && app.style.minWidth) scrollTo(left, scrollY); // start on the page itself, not on the side
-    if ((again || 0) < 4 && Math.abs(W - P) > 2) return fitSides((again || 0) + 1); // paragraphs don't shrink exactly like the page: settle
-    place(); gutters();
+    const box = S.box, app = box.parentElement, vw = document.documentElement.clientWidth, P = box.offsetWidth, pen = !!S.tool, at = new Map(), was = box.getBoundingClientRect().left; let l = 0, r = 0, low = 0;
+    S.strokes.forEach((s) => { if (!at.has(s.k)) at.set(s.k, origin(s.k)); const o = at.get(s.k); if (!o) return; const [a, b] = endsOf(s); l = Math.max(l, -(o.x + a * o.w)); r = Math.max(r, o.x + b * o.w - P); low = Math.max(low, o.y + lowest(s) * o.w); });
+    if (l < 6) l = 0; if (r < 6) r = 0;
+    const base = Math.min(860, vw), narrow = Math.floor((vw - 24) / (1 + (l + r) / P));
+    // the page keeps its width while the pen is on, so the text never moves under it
+    const W = pen ? (box.style.width ? Math.min(P, base) : base) : (vw - base) / 2 >= Math.max(l, r) / P * base ? base : narrow >= 600 ? Math.min(base, narrow) : base;
+    const need = (x) => Math.min(FAR, Math.ceil(x * W / P) + (pen ? ROOM : x ? 12 : 0)), L2 = need(l), R2 = need(r), mid = (vw - W) / 2;
+    const left = Math.round(Math.max(L2, Math.min(mid, vw - W - R2))), wide = left + W + R2, plain = W === base && wide <= vw && Math.abs(left - mid) < 1;
+    box.style.width = plain ? "" : W + "px"; box.style.marginLeft = plain ? "" : left + "px"; app.style.minWidth = wide > vw ? wide + "px" : "";
+    const end = box.offsetHeight - parseFloat(getComputedStyle(box).paddingBottom); box.style.setProperty("--below", (pen || low > end ? Math.min(20000, Math.ceil(Math.max(0, low - end) + ROOM)) : 0) + "px");
+    if (Math.abs(W - P) > 2 && again < 4) return fitSides(again + 1); // paragraphs don't shrink exactly like the page: settle
+    const now = box.getBoundingClientRect().left; if (Math.abs(now - was) > 1) scrollTo(scrollX + now - was, scrollY); // room added on the left must not push the page away
+    place(); const q = box.getBoundingClientRect(); S.gl = Math.max(0, Math.floor(q.left + scrollX)); S.gr = Math.max(0, Math.floor(Math.max(vw, app.offsetWidth) - q.right - scrollX));
+    box.style.setProperty("--gl", S.gl + "px"); box.style.setProperty("--gr", S.gr + "px"); app.style.setProperty("--vw", vw + "px"); arrows();
   }
+  function arrows() { const vw = document.documentElement.clientWidth, max = document.documentElement.scrollWidth - vw; S.go.forEach((b, i) => { b.hidden = i ? scrollX > max - 4 : scrollX < 4; }); }
 
   function anchorAt(x, y) { // the rough space under the pen, else the last paragraph that starts above it. On the sides: always a paragraph as wide as its box (a small label has the same width on every screen, so the work would not scale)
     const page = S.box.getBoundingClientRect(); if (x < page.left || x > page.right) { let k = -1; F.els.forEach((e, i) => { const q = e.getBoundingClientRect(); if (e.tagName !== "FIGURE" && q.width >= page.width / 2 && (k < 0 || q.top <= y)) k = i; }); return String(Math.max(0, k)); }
@@ -135,14 +143,14 @@ window.SheetInk = (function () {
   function down(e) {
     if (!S.tool || !S.ok || S.ro || e.button > 0 || e.target.closest(CONTROL)) return;
     if (e.pointerType === "pen") S.penSeen = true;
-    if (e.pointerType === "touch") { S.touches.set(e.pointerId, e.clientY); if (S.penSeen || S.touches.size > 1) { if (S.cur && S.cur.touch) { drop(S.cur.i); S.cur = null; } return; } } // two fingers, or a finger next to a pen: scroll
+    if (e.pointerType === "touch") { S.touches.set(e.pointerId, [e.clientX, e.clientY]); if (S.penSeen || S.touches.size > 1) { if (S.cur && S.cur.touch) { drop(S.cur.i); S.cur = null; } return; } } // two fingers, or a finger next to a pen: scroll
     e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     if (S.tool === "er") { S.rub = { id: e.pointerId, gone: [] }; return rub(e); }
     begin(e);
   }
   function begin(e, k) { k = k || anchorAt(e.clientX, e.clientY); S.cur = { i: newId(), k, w: Math.round(origin(k)?.w || 800), c: S.c, s: Math.round(SIZES[S.s] * 10), h: S.tool === "hl" ? 1 : 0, q: e.pointerType === "pen" && e.pressure > 0 && e.pressure !== .5 ? 1 : 0, o: me(), p: [], id: e.pointerId, touch: e.pointerType === "touch", sent: 0, at: 0 }; addPoint(e); put(S.cur, true); }
   function move(e) {
-    if (S.touches.has(e.pointerId) && (S.penSeen || S.touches.size > 1)) { const y = S.touches.get(e.pointerId); S.touches.set(e.pointerId, e.clientY); scrollBy(0, (y - e.clientY) / S.touches.size); return; }
+    if (S.touches.has(e.pointerId) && (S.penSeen || S.touches.size > 1)) { const [x, y] = S.touches.get(e.pointerId); S.touches.set(e.pointerId, [e.clientX, e.clientY]); scrollBy((x - e.clientX) / S.touches.size, (y - e.clientY) / S.touches.size); return; }
     if (S.rub && S.rub.id === e.pointerId) return rub(e);
     const c = S.cur; if (!c || c.id !== e.pointerId) return; e.preventDefault();
     const all = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (all.length ? all : [e]).forEach(addPoint); put(c, true); tellLive(c);
@@ -159,7 +167,7 @@ window.SheetInk = (function () {
   }
 
   // ----- toolbar -----
-  function tool(t) { S.tool = t; S.cur = null; S.rub = null; if (t && S.hidden) act("hide"); if (t) gutters(); S.box.classList.toggle("drawing", !!t); S.box.classList.toggle("erase", t === "er"); paint(); }
+  function tool(t) { S.tool = t; S.cur = null; S.rub = null; if (t && S.hidden) act("hide"); S.box.classList.toggle("drawing", !!t); sides(); S.box.classList.toggle("erase", t === "er"); paint(); }
   function paint() {
     const b = S.bar; b.classList.toggle("open", !!S.tool || S.hidden);
     b.querySelectorAll("[data-t]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.t === S.tool)); b.querySelectorAll("[data-c]").forEach((x) => { x.setAttribute("aria-pressed", +x.dataset.c === S.c); x.firstChild.style.background = (S.tool === "hl" ? HL : COLORS)[+x.dataset.c]; }); b.querySelectorAll("[data-s]").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.s === S.s));
