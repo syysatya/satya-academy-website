@@ -63,3 +63,11 @@ test("classes already taught still count for the teacher's earnings", async () =
   DB.raw.exec("DELETE FROM app_settings WHERE key LIKE 'calendar_off:%'"); assert.doesNotMatch(await paid(), /"id":10/, "ignored by hand: not counted, as before");
   await studentBalance(DB, 2);
 });
+
+test("the attendance list names each class's teacher (a calendar with none is the admin's)", async () => {
+  const { DB, call } = setup(), at = (n) => new Date(Date.now() + n * 3600e3).toISOString();
+  DB.raw.exec(`INSERT INTO teachers (id, display_name) VALUES (2, 'Hina'); UPDATE calendar_sources SET teacher_id = 2 WHERE calendar_id = 'G';
+    INSERT INTO class_sessions (id, calendar_id, event_id, title, start_at, end_at) VALUES (11, 'G', 'e2', 'SAT Math', '${at(-3)}', '${at(-2)}');`);
+  const { body } = await call(handleClasses, "/api/admin/classes");
+  assert.deepEqual([...new Set(body.classes.map((c) => c.title + ": " + c.teacherName))].sort(), ["Math: Satya", "SAT Math: Hina"]);
+});
