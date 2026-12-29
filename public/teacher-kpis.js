@@ -11,13 +11,14 @@ const kpTile = (d, k, full) => { const tag = full && !k.tab ? "div" : "button";
   return `<${tag} class="kp" ${tag === "button" ? `type="button" data-kp="${full ? k.tab : "kpis"}"` : ""}><span class="l">${esc(k.label)}</span><span class="m">${esc(k.means)}</span><b>${esc(kpValue(k, k.value))}</b><span class="m">${esc(kpMonth(d.prevMonth, { month: "short" }))}: ${esc(kpValue(k, k.prev))}</span>${full ? `<small>${esc(k.detail)}</small>` : ""}</${tag}>`; };
 const kpBind = (el) => el.querySelectorAll("[data-kp]").forEach((b) => b.onclick = () => setTab(b.dataset.kp));
 
-// The admin home opens at once; the tiles fill in after it.
+// The admin home opens at once: first the numbers from last time (if any), then the fresh ones over them.
 async function kpiHome() {
   const box = $("#kpi-home"); if (!box) return;
+  const draw = (d, note) => { box.innerHTML = KP_CSS + `<h2 class="adm-h">KPIs: ${esc(kpMonth(d.month))}${d.running ? " so far" : ""}${note ? ` <small class="muted">· ${note}</small>` : ""}</h2><div class="kp-grid">${d.kpis.map((k) => kpTile(d, k, false)).join("")}</div>`; kpBind(box); };
+  const saved = window.savedGet ? savedGet("kpis") : null; if (saved) draw(saved, "updating…");
   try {
-    const d = await apiCached("/api/admin/kpis"); if (!box.isConnected) return;
-    box.innerHTML = KP_CSS + `<h2 class="adm-h">KPIs: ${esc(kpMonth(d.month))}${d.running ? " so far" : ""}</h2><div class="kp-grid">${d.kpis.map((k) => kpTile(d, k, false)).join("")}</div>`; kpBind(box);
-  } catch { box.innerHTML = ""; }
+    const d = await apiCached("/api/admin/kpis"); if (window.savedSet) savedSet("kpis", d); if (box.isConnected) draw(d);
+  } catch { if (saved) draw(saved, "could not update, showing the last numbers"); else box.innerHTML = ""; }
 }
 
 async function viewKpis() {

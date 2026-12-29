@@ -22,6 +22,7 @@
     ["Demo classes / free trials", "trials", "", "demo trial lead free class intake pre-demo form"],
     ["Link calendars to students", "teachers", "Class calendars", "link calendar student busy blocks ignored google"],
     ["Calendar sync", "classes", "", "google calendar sync attendance no-show absent cancelled"],
+    ["Create a session (single or repeated)", "sessions", "", "quick session new class schedule add training teacher meeting repeat weekly"],
     ["Class invite links", "sessions", "", "invite link join classroom board moderator"],
     ["Teacher availability / time zones", "availability", "", "free time slots time zone finder"],
     ["Homework to mark", "marking", "", "homework submissions marks grade"],

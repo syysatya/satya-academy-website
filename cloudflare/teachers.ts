@@ -119,7 +119,7 @@ async function teacherClasses(env: Env, t: Teacher) {
       SELECT s.id, s.title, s.start_at, s.end_at, s.gcal_status, s.meet_url, s.calendar_id, cs.name AS calendar, cs.needs_log AS needsLogCal
       FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id AND cs.ignored = 0
       WHERE ${TEACHES} AND s.hidden = 0 AND s.gcal_status <> 'removed' AND s.start_at < ?3
-        AND EXISTS (SELECT 1 FROM calendar_students st3 WHERE st3.calendar_id = cs.calendar_id)),
+        AND (cs.calendar_id LIKE 'site:%' OR EXISTS (SELECT 1 FROM calendar_students st3 WHERE st3.calendar_id = cs.calendar_id))),
     numbered AS (SELECT id, ROW_NUMBER() OVER (PARTITION BY calendar_id ORDER BY start_at) AS classNo FROM mine WHERE gcal_status = 'confirmed')
     SELECT m.id, m.title, m.start_at AS startAt, m.end_at AS endAt, m.gcal_status AS gcal, m.meet_url AS meetUrl, m.calendar_id AS calendarId,
       m.calendar, m.needsLogCal, n.classNo,

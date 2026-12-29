@@ -21,7 +21,7 @@ export async function handleSessionLinks(request: Request, env: Env): Promise<Re
     const user = await currentUser(request, env);
     if (!user || user.role !== "admin") return fail("Admin only.", 403);
     const days = Math.min(31, Math.max(1, Number(url.searchParams.get("days")) || 7)), now = Date.now();
-    const { results } = await env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, s.calendar_id AS cal, cs.name AS calendar, s.meet_url AS meetUrl, t.display_name AS teacher, t.id AS teacherId, json_extract(ta.hours, '$.tz') AS teacherTz
+    const { results } = await env.DB.prepare(`SELECT s.id, s.title, s.start_at AS startAt, s.end_at AS endAt, s.calendar_id AS cal, s.event_id AS event, cs.name AS calendar, s.meet_url AS meetUrl, t.display_name AS teacher, t.id AS teacherId, json_extract(ta.hours, '$.tz') AS teacherTz
         FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id AND cs.ignored = 0 LEFT JOIN teachers t ON t.id = cs.teacher_id LEFT JOIN teacher_availability ta ON ta.teacher_id = t.id
         WHERE s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.end_at >= ? AND s.start_at <= ? ORDER BY s.start_at LIMIT 400`)
       .bind(new Date(now - 3 * 3600000).toISOString(), new Date(now + days * 86400000).toISOString()).all<Row>();
@@ -32,6 +32,7 @@ export async function handleSessionLinks(request: Request, env: Env): Promise<Re
     const sessions = await Promise.all(results.map(async (r) => {
       const id = Number(r.id), st = studs.filter((x) => x.cal === r.cal);
       return { id, title: r.title, calendar: r.calendar || "", startAt: r.startAt, endAt: r.endAt, teacher: r.teacher || "", teacherId: r.teacherId || 0, teacherTz: r.teacher ? r.teacherTz || TEACHER_ZONE : "", meetUrl: r.meetUrl || "",
+        site: String(r.cal).startsWith("site:"), series: /_\d{8}T\d{6}Z$/.test(String(r.event)), // made on the site (quick-sessions.ts): can be cancelled here
         links: { teacher: `${base}${id}&as=teacher`, admin: `${base}${id}&as=admin`,
           students: await Promise.all(st.map(async (x) => ({ id: x.id, name: x.name, tz: x.tz || "", url: `${base}${id}&u=${x.id}&k=${await classLinkKey(env, id, Number(x.id))}` }))) } };
     }));

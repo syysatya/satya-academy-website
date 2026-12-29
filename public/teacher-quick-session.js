@@ -1,0 +1,74 @@
+// Admin → Sessions → "Create session": a class or training on the site, once or every week (cloudflare/quick-sessions.ts).
+const QuickSession = (() => {
+  const ZONES = ["Asia/Kolkata", "America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Toronto", "America/Vancouver", "Europe/London", "Asia/Dubai", "Australia/Sydney"];
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const mine = () => { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; return z === "Asia/Calcutta" ? "Asia/Kolkata" : z; };
+  const dialog = (html, width) => {
+    const dlg = document.createElement("dialog"); dlg.className = "card"; dlg.style.cssText = `margin:auto;max-width:${width}px;width:calc(100vw - 2rem)`;
+    dlg.innerHTML = html; document.body.appendChild(dlg); dlg.addEventListener("close", () => dlg.remove()); dlg.showModal(); return dlg;
+  };
+  async function open() {
+    let o; try { o = await api("/api/admin/sessions/options"); } catch (e) { toast(e.message, true); return; }
+    markSeen("quick-session");
+    const soon = new Date(Math.ceil((Date.now() + 5 * 60000) / 1800000) * 1800000), local = new Date(soon - soon.getTimezoneOffset() * 60000).toISOString();
+    const own = o.teachers.find((t) => t.own), zones = [...new Set([mine(), ...ZONES, ...o.students.map((s) => s.tz).filter(Boolean)])];
+    const dlg = dialog(`<form id="qs-form"><h2 style="margin-top:0">Create session</h2>
+      <div class="row"><label>Type<select name="kind"><option value="class">Class (billed and paid as usual)</option><option value="training">Training / meeting (free)</option></select></label>
+        <label>Teacher<select name="teacherId">${own ? "" : '<option value="">Me (admin)</option>'}${o.teachers.map((t) => `<option value="${t.id}">${esc(t.name)}${t.own ? " (me)" : ""}</option>`).join("")}</select></label></div>
+      <fieldset style="border:0;padding:0;margin:0 0 .8rem;min-width:0"><legend style="font-weight:600;padding:0">Students <span class="muted" id="qs-n"></span></legend>
+        <input type="search" id="qs-find" placeholder="Search students" aria-label="Search students" style="margin:.3rem 0">
+        <div class="checkgrid" style="max-height:9.5rem;overflow:auto;padding:.3rem">${o.students.map((s) => `<label class="check"><input type="checkbox" name="stu" value="${s.id}">${esc(s.name)}</label>`).join("") || '<span class="muted">No active students.</span>'}</div></fieldset>
+      <label>Title (optional)<input name="title" maxlength="120" placeholder="Left empty: the student's or teacher's name"></label>
+      <div class="row"><label>Date<input type="date" name="date" required value="${local.slice(0, 10)}"></label><label>Time<input type="time" name="time" required value="${local.slice(11, 16)}"></label>
+        <label>Length<select name="minutes">${[30, 45, 60, 75, 90, 120].map((m) => `<option value="${m}" ${m === 60 ? "selected" : ""}>${m} minutes</option>`).join("")}</select></label></div>
+      <div class="row"><label>Time zone<select name="tz">${zones.map((z) => `<option value="${esc(z)}">${esc(z.replace(/_/g, " "))}${z === mine() ? " (yours)" : ""}</option>`).join("")}</select></label>
+        <label>Repeat<select name="repeat"><option value="">Single session</option><option value="1">Repeat every week</option></select></label></div>
+      <div id="qs-rep" hidden><div style="display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:0 0 .8rem" role="group" aria-label="Days of the week">${DAYS.map((d, i) => `<label class="check"><input type="checkbox" name="day" value="${i}">${d}</label>`).join("")}</div>
+        <div class="row"><label>Ends<select name="ends"><option value="count">After a number of sessions</option><option value="until">On a date</option></select></label>
+          <label data-e="count">Number of sessions<input type="number" name="count" min="1" max="100" value="12"></label><label data-e="until" hidden>Last date<input type="date" name="until"></label></div></div>
+      <label>Backup Google Meet link (optional)<input type="url" name="meetUrl" placeholder="https://meet.google.com/…"></label>
+      <p class="muted" id="qs-sum" aria-live="polite" style="margin:.2rem 0 0"></p>
+      <p id="qs-err" role="alert" hidden style="color:#d92d20;font-weight:600;margin:.5rem 0 0"></p>
+      <div class="actions"><button class="btn" type="submit">Create session</button><button class="btn secondary" type="button" data-x>Close</button></div></form>`, 720);
+    const f = dlg.querySelector("form"), el = f.elements, all = (n) => [...f.querySelectorAll(`[name="${n}"]:checked`)].map((x) => Number(x.value));
+    let touched = false; // the weekday follows the date until a day is chosen by hand
+    const sync = () => {
+      const rep = !!el.repeat.value, day = el.date.value ? new Date(el.date.value + "T00:00:00Z").getUTCDay() : -1;
+      f.querySelector("#qs-rep").hidden = !rep;
+      f.querySelectorAll("[data-e]").forEach((x) => { x.hidden = x.dataset.e !== el.ends.value; });
+      if (!touched) f.querySelectorAll('[name="day"]').forEach((x) => { x.checked = Number(x.value) === day; });
+      const n = all("stu").length; f.querySelector("#qs-n").textContent = n ? `(${n} chosen)` : el.kind.value === "training" ? "(optional)" : "(choose at least one)";
+      f.querySelector("#qs-sum").textContent = rep ? `Every ${all("day").map((d) => DAYS[d]).join(", ") || "…"} at ${el.time.value || "…"}, ${el.tz.value.replace(/_/g, " ")} time. The clock time stays the same when daylight saving changes.` : "";
+    };
+    f.addEventListener("change", (e) => { if (e.target.name === "day") touched = true; sync(); }); sync();
+    f.querySelector("#qs-find").oninput = (e) => { const q = e.target.value.trim().toLowerCase(); f.querySelectorAll('[name="stu"]').forEach((x) => { x.parentElement.style.display = x.parentElement.textContent.toLowerCase().includes(q) ? "" : "none"; }); };
+    f.querySelector("#qs-find").onkeydown = (e) => { if (e.key === "Enter") e.preventDefault(); };
+    dlg.querySelector("[data-x]").onclick = () => dlg.close();
+    f.onsubmit = (e) => { e.preventDefault(); guarded(f.querySelector('[type="submit"]'), async () => {
+      const body = { kind: el.kind.value, teacherId: Number(el.teacherId.value) || null, studentIds: all("stu"), title: el.title.value.trim(), date: el.date.value, time: el.time.value, minutes: Number(el.minutes.value), tz: el.tz.value, meetUrl: el.meetUrl.value.trim(),
+        repeat: el.repeat.value ? { days: all("day"), ...(el.ends.value === "until" ? { until: el.until.value } : { count: Number(el.count.value) }) } : null };
+      const err = f.querySelector("#qs-err"), send = async (j) => { err.hidden = true; try { return await api("/api/admin/sessions/new", { json: j }); } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: "nearest" }); } };
+      let r = await send(body); if (!r) return;
+      if (r.clashes) {
+        const at = (x) => new Date(x).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+        if (!confirm(`This clashes with (your time):\n\n${r.clashes.map((c) => `• ${c.title || "Class"}, ${at(c.startAt)}`).join("\n")}${r.more ? `\n…and ${r.more} more` : ""}\n\nCreate it anyway?`)) return;
+        r = await send({ ...body, force: true }); if (!r) return;
+      }
+      dlg.close();
+      const away = (Date.parse(r.firstAt) - Date.now()) / 86400000; SES.days = Math.max(SES.days, [1, 7, 14, 31].find((n) => away < n) || 31);
+      toast(`${r.count > 1 ? r.count + " sessions" : "Session"} created.${away >= 31 ? " The list shows it from 31 days before." : ""}`);
+      if (r.noRate) alert("Created. This teacher and student pair has no hourly rate yet. If the student pays by the hour, set the rate in Billing before the next invoice.");
+      viewSessions();
+    }); };
+  }
+  function cancel(s) {
+    const dlg = dialog(`<h2 style="margin-top:0">Cancel session</h2><p><b>${esc(s.title)}</b><br>${esc(new Date(s.startAt).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}</p>
+      <p class="muted">Please tell the teacher and student yourself: no message is sent.</p>
+      <div class="actions"><button class="btn danger" type="button" data-c="">${s.series ? "Only this session" : "Cancel this session"}</button>${s.series ? '<button class="btn danger" type="button" data-c="1">This and all later ones</button>' : ""}<button class="btn secondary" type="button" data-x>Keep it</button></div>`, 460);
+    dlg.querySelector("[data-x]").onclick = () => dlg.close();
+    dlg.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => guarded(b, async () => {
+      const r = await api(`/api/admin/sessions/${s.id}/cancel`, { json: { following: !!b.dataset.c } });
+      dlg.close(); toast(r.count > 1 ? `${r.count} sessions cancelled.` : "Session cancelled."); viewSessions(); }));
+  }
+  return { open, cancel };
+})();

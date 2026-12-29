@@ -5,13 +5,25 @@
 
 # Libraries, pictures and icons that never change in place: keep them in the browser for a week
 # (renamed or new files load fresh). Pages, app scripts and styles above stay "check every visit".
+# "! Cache-Control" first removes the "no-cache" set above; without it both are sent and no-cache wins.
 /tools/lib/vendor/*
+  ! Cache-Control
   Cache-Control: public, max-age=604800
 /images/*
+  ! Cache-Control
   Cache-Control: public, max-age=604800
 /favicon*
+  ! Cache-Control
   Cache-Control: public, max-age=604800
 /logo.webp
+  ! Cache-Control
   Cache-Control: public, max-age=604800
 /founder-portrait.jpg
+  ! Cache-Control
   Cache-Control: public, max-age=604800
+
+# Scripts and styles with a fingerprint in their address (made at deployment by scripts/version-files.mjs).
+# A change gives a new address, so the browser can keep these for a year without asking.
+/v/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

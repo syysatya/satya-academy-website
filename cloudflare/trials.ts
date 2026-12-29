@@ -19,7 +19,8 @@ const MINUTES = [30, 45, 60];
 const INTEREST = ["high", "medium", "low"];
 
 // A class whose Google Calendar title starts with "DEMO" is a demo: never billed to parents or counted in packages.
-export const isDemoTitle = (title: unknown) => /^\s*demo\b/i.test(String(title || ""));
+// "Training:" is a teacher training or meeting made in Admin → Sessions (quick-sessions.ts): never billed or paid either.
+export const isDemoTitle = (title: unknown) => /^\s*(demo\b|training:)/i.test(String(title || ""));
 
 const parseFb = (s: unknown) => { try { return s ? JSON.parse(String(s)) : null; } catch { return null; } };
 const shape = (r: Row) => ({ id: r.id, parentName: r.parent_name, email: r.email, phone: r.phone, studentName: r.student_name, grade: r.grade,
