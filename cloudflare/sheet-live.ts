@@ -36,7 +36,8 @@ export function sheetMessage(tag: SheetTag, raw: string, draftsOf: (desk: number
   if (m.t === "at") return { out: [{ to: "desk", desk, msg: { t: "at", s: desk, b, by, name: tag.name } }] };
   // Where the student is (part of the page on their screen, or away in another tab), and either person's pointer. Never stored.
   const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? Math.round(Math.max(-5000, Math.min(5000, n)) * 1000) / 1000 : 0; };
-  if (m.t === "view" && !tag.teacher) return { out: [{ to: "desk", desk, msg: { t: "view", s: desk, a: num(m.a), z: num(m.z), off: !!m.off } }] };
+  // A student may follow the teacher too (f: "I am following you"); the teacher's place is marked by: "teacher" so nobody mistakes it for the student's.
+  if (m.t === "view") return { out: [{ to: "desk", desk, msg: { t: "view", s: desk, a: num(m.a), z: num(m.z), off: !!m.off, ...(tag.teacher ? { by } : m.f ? { f: true } : {}) } }] };
   if (m.t === "ptr") return { out: [{ to: "desk", desk, msg: { t: "ptr", s: desk, k: num(m.k), x: num(m.x), y: num(m.y), by, name: tag.name } }] };
   if (m.t === "ink") { const st = cleanStroke({ ...m, s: m.z }, tag.teacher); return { out: st ? [{ to: "desk", desk, msg: { t: "ink", s: desk, st } }] : [] }; } // a stroke while it is being drawn: the next points; the finished one is saved by learn-sheets.ts
   if (m.t === "draft" && b) {

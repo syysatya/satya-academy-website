@@ -42,7 +42,9 @@ math-field:focus-within{border-color:#2d6cdf;outline:none}
 .ed code{background:#eef1f6;padding:1px 5px;border-radius:4px}
 @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .tablewrap{overflow-x:auto}.mathblock{overflow-x:auto;overflow-y:hidden}.bl{flex-wrap:wrap}.bl .ck{white-space:nowrap}
-.bl.there{outline:3px solid #f5a524;outline-offset:3px;border-radius:8px;position:relative}.bl.there::after{content:attr(data-who);position:absolute;right:0;top:-1.35rem;background:#f5a524;color:#14213d;font-size:.7rem;font-weight:700;line-height:1.3;border-radius:6px;padding:0 6px;white-space:nowrap;z-index:2}
+.bl.there{outline:3px solid #f5a524;outline-offset:3px;border-radius:8px;position:relative}.bl.there::after{content:attr(data-who);position:absolute;right:0;top:-1.35rem;background:#f5a524;color:#14213d;font-size:.7rem;font-weight:700;line-height:1.3;border-radius:6px;padding:0 6px;white-space:nowrap;z-index:2;pointer-events:none;transition:opacity .15s}
+/* a name tag fades while the mouse is on it, so what is under it can be read (peek) */
+.bl.there.peek::after{opacity:0}#ptr.peek{opacity:.06!important;transition:opacity .15s}
 .bl .again{background:#e3e8f0;color:var(--navy)}
 .page{position:relative}#seen{position:absolute;left:0;width:5px;border-radius:3px;background:#f5a524;opacity:.75;transition:top .15s linear,height .15s linear;pointer-events:none}
 #ptr{position:absolute;z-index:4;pointer-events:none;transition:left .09s linear,top .09s linear,opacity .4s;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}#ptr svg{display:block}#ptr span{display:inline-block;margin:-2px 0 0 12px;background:#f5a524;color:#14213d;font-size:.72rem;font-weight:700;line-height:1.4;border-radius:6px;padding:0 7px;white-space:nowrap}
@@ -136,11 +138,13 @@ async function open(token) {
   if (d.kind === "homework") box.insertAdjacentHTML("beforeend", '<p style="margin:1.2rem 0 0;font-size:.85rem;opacity:.75">AI-generated, expert-reviewed. If you still find any errors, please let us know.</p>');
   const bar = document.createElement("div"); bar.className = "top";
   bar.innerHTML = `<span><b>${esc(d.title)}</b>${d.lesson ? ` · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a>` : ""}${d.owner ? ` ${d.canEdit ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a>` : ""} · <a style="color:#bfe3ff" href="/worksheet-library${L.desk > 0 ? "?student=" + L.desk : ""}">Library</a>` : ""}</span>
-    ${d.owner ? '<label><span class="dot" id="dot"></span>Working with <select id="who"><option value="0">No one (preview)</option></select></label><button type="button" class="fo" id="follow" aria-pressed="true" title="Your page scrolls with the student" hidden>👁 Follow: on</button><span id="where"></span>' : '<span id="live" style="font-size:.9rem" hidden><span class="dot on"></span><span id="livetxt"></span></span>'}<span class="sc" id="sc"></span>`;
+    ${d.owner ? '<label><span class="dot" id="dot"></span>Working with <select id="who"><option value="0">No one (preview)</option></select></label><button type="button" class="fo" id="follow" aria-pressed="true" title="Your page scrolls with the student" hidden>👁 Follow: on</button><span id="where"></span>' : '<span id="live" style="font-size:.9rem" hidden><span class="dot on"></span><span id="livetxt"></span> <button type="button" class="fo" id="follow" aria-pressed="false" title="Your page scrolls with your teacher" style="margin-left:.5rem"></button></span>'}<span class="sc" id="sc"></span>`;
   app.innerHTML = ""; app.append(bar, box);
+  F.on = d.owner || remembered(); // the teacher starts by following the student; a student follows only after pressing the button
   show(d); placeSetup(box); SheetInk.setup(box, d); flagSetup(box); drawFlags();
+  $("#follow").onclick = () => { F.on = !F.on; F.hands = 0; F.target = null; if (!d.owner) { try { sessionStorage.setItem("followTeacher", F.on ? "1" : ""); } catch (e) { /* private window */ } sayView(true); } drawFollow(); if (F.on) follow(); }; // the click itself must not hold following back
+  drawFollow();
   if (d.owner) {
-    $("#follow").onclick = () => { F.on = !F.on; F.hands = 0; drawFollow(); if (F.on) follow(); };
     $("#who").onchange = (e) => { L.picked = true; workWith(+e.target.value); };
     api("/api/lsheet/" + token + "/students").then((r) => { L.students = r.students; drawWho(); }).catch(() => {});
   }
@@ -186,7 +190,7 @@ function hear(m) {
   if (m.t === "denied") { $("#sc").textContent = "That is not your student."; return; }
   if (m.t === "desk") { L.drafts = m.drafts || {}; Object.entries(L.drafts).forEach(([b, v]) => setDraft(b, v)); return; }
   if (m.t === "reload") { L.drafts = {}; return reload(); }
-  if (m.t === "view") { F.view = m; drawFollow(); follow(); return; }
+  if (m.t === "view") { if ((m.by === "teacher") === !!L.d.owner) return; const was = F.view && F.view.f; F.view = m; drawFollow(); follow(); if (m.f && !was) sayView(true); return; }
   if (m.t === "flag") { L.d.flags = m.flags || []; return drawFlags(); }
   if (m.t === "ptr") return showPtr(m);
   if (m.t === "ink" || m.t === "inked") return SheetInk.hear(m);
@@ -198,7 +202,7 @@ function hear(m) {
   if (m.t === "clear" && x) { delete L.d.done[m.b]; delete L.d.tries[m.b]; delete L.drafts[m.b]; draw(m.b); showScore(m.score, L.d.owner, null, L.d.kind); }
 }
 const away = () => document.querySelectorAll(".bl.there").forEach((e) => { e.classList.remove("there"); e.removeAttribute("data-who"); });
-function teacherHere(names) { const el = $("#live"); if (!el) return; el.hidden = !names.length; $("#livetxt").textContent = names.length ? names.join(", ") + (names.length > 1 ? " are" : " is") + " working with you" : ""; F.watched = names.length > 0; if (F.watched) sayView(true); else { away(); hidePtr(); } }
+function teacherHere(names) { const el = $("#live"); if (!el) return; el.hidden = !names.length; $("#livetxt").textContent = names.length ? names.join(", ") + (names.length > 1 ? " are" : " is") + " working with you" : ""; F.watched = names.length > 0; if (F.watched) sayView(true); else { F.view = null; away(); hidePtr(); } }
 function drawWho() {
   const sel = $("#who"); if (!sel) return;
   const on = new Set(L.here.map((x) => x.id)), rest = (L.students || []).filter((x) => !on.has(x.id)), opt = (x, t) => `<option value="${x.id}">${esc(x.name)}${t || ""}</option>`;
@@ -209,6 +213,8 @@ function drawWho() {
 }
 
 // ---------- where the student is: the teacher's page follows, and pointers show on both screens ----------
+// The student can press "Follow teacher" to turn it round. While they do, the teacher's page stops following, so the two pages never pull each other.
+const remembered = () => { try { return sessionStorage.getItem("followTeacher") === "1"; } catch (e) { return false; } };
 // Screens differ in width, so places are sent as "paragraph number + how far to the next one", not pixels.
 const F = { on: true, view: null, watched: false, hands: 0, els: [], pts: [], page: null, target: null, cur: 0, run: false, sent: 0, late: 0, ptrAt: 0, ptrLate: 0, fade: 0 };
 const PLACE = "p,h2,h3,li,table,figure", POINT = "img,.bl,td,th,p,h2,h3,li";
@@ -223,17 +229,24 @@ function placeSetup(box) {
   document.addEventListener("visibilitychange", () => sayView(true));
   if (window.ResizeObserver) new ResizeObserver(() => { sayView(); if (F.view) { drawFollow(); follow(); } }).observe(box); // graphs load while scrolling and push the page down: send and follow the place again
   box.addEventListener("pointermove", sayPtr); box.addEventListener("pointerdown", sayPtr);
+  const at = (e) => { F.mx = e.clientX; F.my = e.clientY; peek(); }; addEventListener("pointermove", at, { passive: true }); addEventListener("pointerdown", at, { passive: true });
+}
+// Is our mouse on a name tag? Then let the tag fade (the tags don't take the mouse themselves, so what is under them can also be clicked).
+function peek() {
+  const on = (l, t, r, b) => F.mx >= l - 4 && F.mx <= r + 4 && F.my >= t - 4 && F.my <= b + 4, p = $("#ptr");
+  if (p && !p.hidden) { const r = p.getBoundingClientRect(); p.classList.toggle("peek", on(r.left, r.top, r.right, r.bottom)); }
+  document.querySelectorAll(".bl.there").forEach((e) => { const r = e.getBoundingClientRect(), a = getComputedStyle(e, "::after"); e.classList.toggle("peek", on(r.right - parseFloat(a.width || 0), r.top - 24, r.right, r.top)); });
 }
 const tops = () => { const y = scrollY, t = [0]; F.els.forEach((e) => t.push(Math.max(t[t.length - 1], e.getBoundingClientRect().top + y))); t.push(Math.max(document.documentElement.scrollHeight, t[t.length - 1] + 1)); return t; };
 const toPlace = (y, t) => { let i = 0; while (i < t.length - 2 && t[i + 1] <= y) i++; return i + Math.max(0, Math.min(.999, (y - t[i]) / Math.max(1, t[i + 1] - t[i]))); };
 const toY = (p, t) => { const i = Math.max(0, Math.min(t.length - 2, Math.floor(p))); return t[i] + (p - i) * (t[i + 1] - t[i]); };
 const barH = () => { const b = $(".top"); return b ? b.offsetHeight : 0; };
 function sayView(now) { // the student's page tells the teacher which part is on screen; nothing is sent while no teacher is there
-  if (L.d.owner || !F.watched) return;
+  if (L.d.owner ? !L.desk || !F.view || !F.view.f : !F.watched) return; // the teacher's place is sent only while the student follows it
   const wait = 100 - (Date.now() - F.sent);
   if (!now && wait > 0) { clearTimeout(F.late); F.late = setTimeout(() => sayView(true), wait); return; }
   F.sent = Date.now(); const t = tops();
-  say({ t: "view", a: toPlace(scrollY + barH(), t), z: toPlace(scrollY + innerHeight, t), off: document.hidden });
+  say({ t: "view", a: toPlace(scrollY + barH(), t), z: toPlace(scrollY + innerHeight, t), off: document.hidden, ...(!L.d.owner && F.on ? { f: 1 } : {}) });
 }
 function sayPtr(e) {
   if (L.d.owner ? !L.desk || !L.here.some((x) => x.id === L.desk) : !F.watched) return;
@@ -244,28 +257,29 @@ function sayPtr(e) {
 function showPtr(m) {
   const p = $("#ptr"), el = F.pts[m.k]; if (!p || !el) return;
   const r = el.getBoundingClientRect(), b = F.page.getBoundingClientRect(), w = el.classList.contains("bl") ? Math.min(m.x, r.width) : m.x * r.width;
-  p.hidden = false; p.style.opacity = 1; p.style.left = r.left - b.left + w + "px"; p.style.top = r.top - b.top + m.y * r.height + "px"; p.querySelector("span").textContent = m.name || "";
+  p.hidden = false; p.style.opacity = 1; p.style.left = r.left - b.left + w + "px"; p.style.top = r.top - b.top + m.y * r.height + "px"; p.querySelector("span").textContent = m.name || ""; peek();
   clearTimeout(F.fade); F.fade = setTimeout(() => { p.style.opacity = .35; }, 4000);
 }
 function hidePtr() { const p = $("#ptr"); if (p) p.hidden = true; }
 function drawFollow() {
   const btn = $("#follow"), seen = $("#seen"); if (!btn || !seen) return;
+  if (!L.d.owner) { btn.setAttribute("aria-pressed", F.on); btn.textContent = !F.on ? "👁 Follow teacher" : F.view && F.view.off ? "👁 Teacher is on another tab" : "👁 Following teacher"; return; }
   const v = F.view; btn.hidden = !L.desk; btn.setAttribute("aria-pressed", F.on); btn.textContent = F.on ? "👁 Follow: on" : "👁 Follow: off";
   seen.hidden = !v || v.off; if (!v) return void ($("#where").textContent = "");
   if (v.off) return void ($("#where").textContent = "Student is on another tab");
   const t = tops(), a = toY(v.a, t), z = toY(v.z, t), pageTop = F.page.getBoundingClientRect().top + scrollY;
   seen.style.top = a - pageTop + "px"; seen.style.height = Math.max(20, z - a) + "px";
   let name = ""; F.page.querySelectorAll(".boxtitle").forEach((e) => { if (e.getBoundingClientRect().top + scrollY <= a + (z - a) * .45) name = e.textContent; });
-  $("#where").textContent = name ? "Student is at " + name : "Student is at the top";
+  $("#where").textContent = v.f ? "Student is following you" : name ? "Student is at " + name : "Student is at the top";
 }
-// Scroll so the middle of the student's screen is the middle of ours. The teacher's own scrolling or clicking wins for 4 seconds.
+// Scroll so the middle of the other person's screen is the middle of ours. Our own scrolling or clicking wins for 4 seconds.
 function follow() {
-  const v = F.view; if (!L.d.owner || !F.on || !v || v.off || Date.now() - F.hands < 4000) return;
+  const v = F.view; if (!F.on || !v || v.off || v.f || Date.now() - F.hands < 4000) return;
   const t = tops(), mid = (toY(v.a, t) + toY(v.z, t)) / 2, max = document.documentElement.scrollHeight - innerHeight;
   F.target = Math.max(0, Math.min(max, v.a < .01 ? 0 : mid - (innerHeight + barH()) / 2));
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { scrollTo(0, F.target); F.target = null; return; }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { scrollTo(scrollX, F.target); F.target = null; return; }
   if (F.run) return; F.run = true; F.cur = scrollY;
-  const step = () => { if (F.target == null) { F.run = false; return; } const gap = F.target - F.cur; F.cur = Math.abs(gap) < 1 ? F.target : F.cur + gap * .2; scrollTo(0, F.cur); if (F.cur === F.target) { F.run = false; F.target = null; return; } requestAnimationFrame(step); };
+  const step = () => { if (F.target == null) { F.run = false; return; } const gap = F.target - F.cur; F.cur = Math.abs(gap) < 1 ? F.target : F.cur + gap * .2; scrollTo(scrollX, F.cur); if (F.cur === F.target) { F.run = false; F.target = null; return; } requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 
