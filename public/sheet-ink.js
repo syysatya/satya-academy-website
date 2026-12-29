@@ -5,13 +5,14 @@
 window.SheetInk = (function () {
   const COLORS = ["#14213d", "#1d4ed8", "#d62839", "#0f7a43", "#7c3aed", "#f5a524"], HL = ["#ffe14d", "#7dd3fc", "#fda4af", "#86efac", "#d8b4fe", "#fdba74"], SIZES = [2, 3.5, 6], NS = "http://www.w3.org/2000/svg";
   const CONTROL = "select,input,button,a,math-field,label,summary,textarea";
-  const S = { box: null, svg: null, bar: null, ok: false, tool: "", c: 0, s: 1, strokes: new Map(), groups: new Map(), pads: {}, undo: [], redo: [], q: null, cur: null, live: new Map(), penSeen: false, touches: new Map(), n: 0, hidden: false };
+  const S = { box: null, svg: null, bar: null, ok: false, tool: "", c: 0, s: 1, strokes: new Map(), groups: new Map(), pads: {}, undo: [], redo: [], q: null, cur: null, live: new Map(), penSeen: false, gl: 0, gr: 0, sideWait: 0, touches: new Map(), n: 0, hidden: false };
   const $1 = (s) => S.bar.querySelector(s), newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7), copy = () => (L.d.owner ? L.desk : L.d.me), me = () => (L.d.owner ? "t" : "s");
   const newQueue = () => ({ student: copy(), add: new Map(), del: new Set(), pads: null, timer: 0, busy: false, wait: 1500 });
 
   const css = `
 .page{padding-bottom:7rem!important}#ink{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}#ink.off{display:none}#ink .hl{mix-blend-mode:multiply;opacity:.55}
 .page.drawing{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.page.drawing.erase{cursor:cell}.page.drawing img{-webkit-user-drag:none}
+.page.drawing::before,.page.drawing::after{content:"";position:absolute;top:0;bottom:0;background:rgba(255,255,255,.55);border:1px dashed #b9c6d8}.page.drawing::before{right:100%;width:var(--gl,0);border-right:0}.page.drawing::after{left:100%;width:var(--gr,0);border-left:0}
 .pad{position:relative;margin:.8rem 0 0;border:1.5px solid #b9c6d8;border-radius:12px;background:#fff linear-gradient(#e3edf9 1px,transparent 1px) 0 -1px/24px 24px;background-image:linear-gradient(#e3edf9 1px,transparent 1px),linear-gradient(90deg,#e3edf9 1px,transparent 1px);background-size:24px 24px}
 .pad i{position:absolute;left:10px;top:4px;font:600 .72rem Figtree,sans-serif;color:#8a97ab;pointer-events:none}.padbar{display:flex;gap:.4rem;justify-content:flex-end;margin-top:.5rem}
 .padbar button{font:600 .78rem Figtree,sans-serif;border:1px dashed #6b7a90;border-radius:999px;padding:.2rem .7rem;background:rgba(255,255,255,.7);color:#0b2a55;cursor:pointer}
@@ -42,7 +43,7 @@ window.SheetInk = (function () {
     box.addEventListener("touchstart", (e) => { if (S.tool && !e.target.closest(CONTROL)) e.preventDefault(); }, { passive: false }); // iPad: no page scrolling or magnifier under the pen
     addEventListener("pagehide", () => flush(true)); document.addEventListener("visibilitychange", () => document.hidden && flush(true));
     addEventListener("beforeunload", (e) => { if (S.q && (S.q.add.size || S.q.del.size || S.q.pads) && S.bad) e.preventDefault(); });
-    if (window.ResizeObserver) new ResizeObserver(place).observe(box);
+    if (window.ResizeObserver) new ResizeObserver(place).observe(box); addEventListener("resize", sides);
     load();
   }
   const status = (txt, bad) => { S.bad = !!bad; const el = $1(".st"); el.textContent = txt; el.classList.toggle("bad", !!bad); };
@@ -56,7 +57,7 @@ window.SheetInk = (function () {
     if (S.cur || S.rub) { clearTimeout(S.again); S.again = setTimeout(load, 500); return; } // never redraw under a moving pen (the connection came back mid-line)
     wipe(); S.pads = r.pads || {}; drawPads(); r.strokes.filter((s) => !S.q.del.has(s.i)).forEach((s) => put(s)); S.q.add.forEach((s) => put(s)); paint(); S.ok = true; status("Saved ✓");
   }
-  function wipe() { S.strokes.clear(); S.live.clear(); S.groups.clear(); if (S.svg) S.svg.textContent = ""; S.pads = {}; drawPads(); S.cur = null; }
+  function wipe() { S.strokes.clear(); S.live.clear(); S.groups.clear(); if (S.svg) S.svg.textContent = ""; S.pads = {}; drawPads(); S.cur = null; sides(); }
   function leave() { flush(true); S.undo = []; S.redo = []; S.q = null; S.ok = false; wipe(); }
   function queue(add, del) { const q = S.q; add.forEach((s) => { q.del.delete(s.i); q.add.set(s.i, s); }); del.forEach((s) => { q.add.delete(s.i); q.del.add(s.i); }); soon(q); }
   function soon(q, ms = 400) { if (q === S.q) status("Saving…"); clearTimeout(q.timer); q.timer = setTimeout(() => send(q), ms); }
@@ -99,15 +100,37 @@ window.SheetInk = (function () {
   function put(s, temp) {
     const isNew = !S.groups.has(s.k), g = group(s.k); let e = document.getElementById("k" + s.i);
     if (!e) { e = document.createElementNS(NS, "path"); e.id = "k" + s.i; if (s.h) { e.setAttribute("class", "hl"); g.insertBefore(e, g.firstChild); } else g.appendChild(e); }
-    e.setAttribute("fill", (s.h ? HL : COLORS)[s.c] || COLORS[0]); e.setAttribute("d", pathOf(s)); if (!temp) S.strokes.set(s.i, s); if (isNew || (!temp && s.k[0] === "r")) place();
+    e.setAttribute("fill", (s.h ? HL : COLORS)[s.c] || COLORS[0]); e.setAttribute("d", pathOf(s)); if (!temp) S.strokes.set(s.i, s); if (isNew || (!temp && s.k[0] === "r")) place(); if (!temp) sides();
   }
-  function drop(id) { S.strokes.delete(id); S.live.delete(id); document.getElementById("k" + id)?.remove(); }
+  function drop(id) { S.strokes.delete(id); S.live.delete(id); document.getElementById("k" + id)?.remove(); sides(); }
 
-  function anchorAt(x, y) { // the rough space under the pen, else the last paragraph that starts above it
+  // ----- the sides of the page -----
+  // The empty strips left and right of the page can be written on too (up to SIDE px). A smaller screen has smaller strips: when there is work on the sides
+  // that would not fit, the page gets narrower to make room, and a phone zooms out a little (or the page can be moved sideways).
+  const SIDE = 300, ends = new WeakMap();
+  const endsOf = (s) => { if (!ends.has(s)) { let a = Infinity, b = -Infinity; for (let i = 0; i < s.p.length; i += s.q ? 3 : 2) { a = Math.min(a, s.p[i]); b = Math.max(b, s.p[i]); } ends.set(s, [a / 2 / s.w, b / 2 / s.w]); } return ends.get(s); };
+  function gutters() { const r = S.box.getBoundingClientRect(), all = Math.max(document.documentElement.clientWidth, S.box.parentElement.offsetWidth); S.gl = Math.max(0, Math.min(SIDE, Math.floor(r.left + scrollX))); S.gr = Math.max(0, Math.min(SIDE, Math.floor(all - r.right - scrollX))); S.box.style.setProperty("--gl", S.gl + "px"); S.box.style.setProperty("--gr", S.gr + "px"); }
+  function sides() { if (!S.box || S.sideWait) return; S.sideWait = requestAnimationFrame(() => { S.sideWait = 0; fitSides(); }); }
+  function fitSides(again) {
+    if (S.cur || S.rub) return; // not under a moving pen: finishing the line asks again
+    const box = S.box, app = box.parentElement, vw = document.documentElement.clientWidth, P = box.offsetWidth, at = new Map(); let l = 0, r = 0;
+    S.strokes.forEach((s) => { if (!at.has(s.k)) at.set(s.k, origin(s.k)); const o = at.get(s.k); if (!o) return; const [a, b] = endsOf(s); l = Math.max(l, -(o.x + a * o.w)); r = Math.max(r, o.x + b * o.w - P); });
+    l = l > 6 ? (l + 6) / P : 0; r = r > 6 ? (r + 6) / P : 0;
+    const base = Math.min(860, vw), fits = (vw - base) / 2 >= Math.max(l, r) * base;
+    if (fits) { if (box.style.width) { box.style.width = box.style.marginLeft = app.style.minWidth = ""; if (!again) return fitSides(1); } return gutters(); }
+    const W = Math.round(Math.min(base, Math.max(Math.min(vw, 600), vw / (1 + l + r)))), left = Math.round(Math.max(l * W, Math.min((vw - W) / 2, vw - W - r * W))), wide = Math.ceil(left + W + r * W), first = !app.style.minWidth;
+    box.style.width = W + "px"; box.style.marginLeft = left + "px"; app.style.minWidth = wide > vw + 2 ? wide + "px" : "";
+    if (first && app.style.minWidth) scrollTo(left, scrollY); // start on the page itself, not on the side
+    if ((again || 0) < 4 && Math.abs(W - P) > 2) return fitSides((again || 0) + 1); // paragraphs don't shrink exactly like the page: settle
+    place(); gutters();
+  }
+
+  function anchorAt(x, y) { // the rough space under the pen, else the last paragraph that starts above it. On the sides: always a paragraph as wide as its box (a small label has the same width on every screen, so the work would not scale)
+    const page = S.box.getBoundingClientRect(); if (x < page.left || x > page.right) { let k = -1; F.els.forEach((e, i) => { const q = e.getBoundingClientRect(); if (e.tagName !== "FIGURE" && q.width >= page.width / 2 && (k < 0 || q.top <= y)) k = i; }); return String(Math.max(0, k)); }
     const r = S.boxes.findIndex((b) => { const p = b.querySelector(".pad"); if (p.hidden) return false; const q = p.getBoundingClientRect(); return y >= q.top && y <= q.bottom; });
     if (r >= 0) return "r" + r; let k = 0; F.els.forEach((e, i) => { if (e.getBoundingClientRect().top <= y) k = i; }); return String(k);
   }
-  function addPoint(e) { const c = S.cur, b = S.box.getBoundingClientRect(), o = origin(c.k) || { x: 0, y: 0 }, x = Math.round((e.clientX - b.left - o.x) * 2), y = Math.round((e.clientY - b.top - o.y) * 2), p = c.p, st = c.q ? 3 : 2, n = p.length;
+  function addPoint(e) { const c = S.cur, b = S.box.getBoundingClientRect(), o = origin(c.k) || { x: 0, y: 0 }, x = Math.round((Math.max(3 - S.gl, Math.min(b.width + S.gr - 3, e.clientX - b.left)) - o.x) * 2), y = Math.round((e.clientY - b.top - o.y) * 2), p = c.p, st = c.q ? 3 : 2, n = p.length;
     if (n && Math.abs(p[n - st] - x) + Math.abs(p[n - st + 1] - y) < 3) return; p.push(x, y); if (c.q) p.push(Math.round(Math.max(.05, e.pressure) * 100)); }
   function down(e) {
     if (!S.tool || !S.ok || S.ro || e.button > 0 || e.target.closest(CONTROL)) return;
@@ -125,7 +148,7 @@ window.SheetInk = (function () {
     const all = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (all.length ? all : [e]).forEach(addPoint); put(c, true); tellLive(c);
     if (c.p.length > 3900) { const k = c.k; finish(); begin(e, k); } // a very long line goes on as a new stroke
   }
-  function up(e) { S.touches.delete(e.pointerId); if (S.rub && S.rub.id === e.pointerId) { const g = S.rub.gone; S.rub = null; if (g.length) { S.undo.push({ add: [], del: g }); S.redo = []; paint(); } return; } if (S.cur && S.cur.id === e.pointerId) finish(); }
+  function up(e) { S.touches.delete(e.pointerId); if (S.rub && S.rub.id === e.pointerId) { const g = S.rub.gone; S.rub = null; if (g.length) { S.undo.push({ add: [], del: g }); S.redo = []; paint(); } sides(); return; } if (S.cur && S.cur.id === e.pointerId) finish(); }
   function tellLive(c) { const now = Date.now(), st = c.q ? 3 : 2; if (now - c.at < 60 || c.p.length - c.sent < st) return; c.at = now; const p = c.p.slice(c.sent, c.sent + 900); c.sent += p.length; say({ t: "ink", i: c.i, k: c.k, w: c.w, c: c.c, h: c.h, q: c.q, s: L.d.owner ? L.desk : undefined, z: c.s, p }); }
   function finish() { const { i, k, w, c, s, h, q, o, p } = S.cur; S.cur = null; const st = { i, k, w, c, s, h, q, o, p }; put(st); S.undo.push({ add: [st], del: [] }); if (S.undo.length > 200) S.undo.shift(); S.redo = []; queue([st], []); paint(); }
   function rub(e) {
@@ -136,7 +159,7 @@ window.SheetInk = (function () {
   }
 
   // ----- toolbar -----
-  function tool(t) { S.tool = t; S.cur = null; S.rub = null; if (t && S.hidden) act("hide"); S.box.classList.toggle("drawing", !!t); S.box.classList.toggle("erase", t === "er"); paint(); }
+  function tool(t) { S.tool = t; S.cur = null; S.rub = null; if (t && S.hidden) act("hide"); if (t) gutters(); S.box.classList.toggle("drawing", !!t); S.box.classList.toggle("erase", t === "er"); paint(); }
   function paint() {
     const b = S.bar; b.classList.toggle("open", !!S.tool || S.hidden);
     b.querySelectorAll("[data-t]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.t === S.tool)); b.querySelectorAll("[data-c]").forEach((x) => { x.setAttribute("aria-pressed", +x.dataset.c === S.c); x.firstChild.style.background = (S.tool === "hl" ? HL : COLORS)[+x.dataset.c]; }); b.querySelectorAll("[data-s]").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.s === S.s));
