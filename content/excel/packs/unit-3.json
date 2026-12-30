@@ -1,0 +1,1639 @@
+{
+ "course": "Microsoft Excel – Beginner to Advanced",
+ "name": "Unit 3: Data Cleaning and Analysis",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "3.1 Data Types and Data Quality",
+   "position": 29,
+   "focus": "## Wrong data, wrong decision\n\nA perfect formula on bad data gives a precise and wrong answer. In real jobs, a large part of the work happens **before** the first chart: looking at the data, finding what is wrong, and deciding what to do.\n\n**Before you start:** finish Unit 2. Download the [Unit 3 practice workbook](/course-files/excel/unit-3-practice.xlsx) and open the sheet **3.1 Quality**.\n\n![Six quality problems marked in an order list](/course-img/excel/3-1-quality.svg)\n\n## What kind of data is it?\n\n| Type | Side of the cell | Test |\n|---|---|---|\n| Number | Right | `=ISNUMBER(E2)` |\n| Date | Right (it is a number) | `=ISNUMBER(B2)` |\n| Text | Left | `=ISTEXT(C2)` |\n| TRUE or FALSE | Centre | `=ISLOGICAL(F2)` |\n| Error | Centre | `=ISERROR(F2)` |\n\nOne column should hold **one** type. A column of amounts with one text in it is the most common reason for a wrong total, because `SUM` skips the text and says nothing.\n\n## Six questions for every list\n\n1. **Complete?** Are values missing?\n2. **Valid?** Is the type right, and is the value possible? A quantity of −2 is not.\n3. **Consistent?** Is the same thing always written in the same way: `Hyderabad`, `hyderabad`?\n4. **Unique?** Is each order in the list only once?\n5. **Plausible?** 40 pieces, when all others are 1 to 6?\n6. **Current?** From when is the data, and who made it?\n\n## Checks that take one minute\n\n| Check | Formula | Result |\n|---|---|---|\n| Filled cells | `=COUNTA(E2:E11)` | 10 |\n| Numbers | `=COUNT(E2:E11)` | 9, so one amount is text |\n| Real dates | `=COUNT(B2:B11)` | 9, so one date is text |\n| Empty cells | `=COUNTBLANK(C2:C11)` | 1 |\n| Impossible values | `=COUNTIF(D2:D11,\"<=0\")` | 1 |\n| Latest date | `=MAX(B2:B11)` | 8 April **2062** |\n| Numbers used twice | `=SUMPRODUCT(--(COUNTIF(A2:A11,A2:A11)>1))` | 2 rows |\n\n`MIN` and `MAX` are the quickest test of all. A typing mistake is very often the smallest or largest value.\n\n## Step by step: a quality report\n\n1. Look at the list for 30 seconds **without** touching it. Write down what you notice.\n2. Type a formula for each question into `I2:I10`.\n3. Turn on the filter (**Ctrl + Shift + L**) and open the arrow at City. The list shows every spelling once.\n4. Write down each problem with its row and what you will do.\n\n:::answer The problems in this list\n| Row | Problem | What to do |\n|---|---|---|\n| 4 | Date `03.04.2026` is text | Turn it into a date |\n| 5 | `hyderabad` in small letters; amount is text | Correct both |\n| 6 | City missing | Ask, or write Unknown |\n| 7 | Quantity −2 | Ask: a return, or a typing mistake? |\n| 9 | Q07 is used twice, for different orders | Probably Q08: ask |\n| 10 | Year 2062 | Probably 2026: ask |\n| 11 | 40 pieces for 2,000 | All others cost 450 to 500 each: ask |\n:::\n\nNotice how often the answer is **ask**. You are allowed to repair a spelling. You are not allowed to invent a value.\n\n## Where this is used\n\nAn analyst reports that sales in one region fell by half. The manager is alarmed. Then it turns out that half of the amounts had been imported as text. Two minutes with `COUNT` and `COUNTA` would have shown it.\n\n## Guided practice\n\n1. What does `=SUM(E2:E11)` give, and what is the right total?\n2. Work out the price of one piece for each row. Which row is different?\n\n:::answer Check your work\n1: 12,350. The text `2,500 ` is missing, so the right total is 14,850. 2: `=E2/D2`. Row 11 gives 50, and the others give 450 or 500. Row 5 works, because Excel turns the text into a number when you divide. Row 7 is −500.\n:::\n\n## Independent practice\n\nOpen the [customer database](/course-files/excel/customer-database.xlsx). Do not change anything. Write a quality report with at least five problems and the number of rows for each. You will clean this list in lesson 3.14.\n\n## Common mistakes\n\n- **Starting to repair at once**, before you know all the problems.\n- **Working in the original.** Save a copy first.\n- **Looking only at the first rows.** Problems are often in row 3,000. Use checks for the whole column.\n- **Guessing.** Mark what you do not know, and ask.\n\n## Key takeaways\n\n- One column, one type. Compare `COUNT` with `COUNTA`.\n- `MIN`, `MAX` and the filter list find most mistakes in a minute.\n- Write down problems and decisions. Others must be able to follow them.\n\n## Homework\n\nTake a list from your own life with at least 30 rows, such as contacts, expenses or marks. Answer the six questions for it, with a formula where possible, and write a report of five lines.",
+   "objectives": "Recognise text, numbers, dates, TRUE/FALSE and errors in a list\nCheck a list for the six usual quality problems\nWrite a short quality report before you analyse",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "`COUNTA` gives 200 for a column of amounts and `COUNT` gives 197. What does this mean?",
+     "choices": [
+      "Three amounts are repeated",
+      "Three amounts are zero",
+      "Three filled cells are not numbers",
+      "Three cells are empty"
+     ],
+     "correctIndex": 2,
+     "explanation": "`COUNTA` counts all filled cells, and `COUNT` only numbers."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which test tells you quickly whether a date has a wrong year?",
+     "choices": [
+      "`COUNTBLANK`",
+      "The column width",
+      "`MIN` and `MAX` of the column",
+      "`SUM` of the column"
+     ],
+     "correctIndex": 2,
+     "explanation": "A wrong year is usually the earliest or the latest date."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "An amount is stored as text. What does `SUM` do?",
+     "choices": [
+      "It adds the amount as usual",
+      "It skips the amount without a warning",
+      "It shows an error",
+      "It counts it as 1"
+     ],
+     "correctIndex": 1,
+     "explanation": "That is why the total can be wrong although nothing looks wrong."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A quantity is missing in one order. What should you do first?",
+     "choices": [
+      "Ask, or mark it as missing",
+      "Type the average",
+      "Delete the order",
+      "Type 0"
+     ],
+     "correctIndex": 0,
+     "explanation": "You may repair spelling, but you must not invent facts."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The city column holds `Hyderabad`, `hyderabad ` and `Hyd`. Which quality question does this fail?",
+     "choices": [
+      "Unique",
+      "Complete",
+      "Current",
+      "Consistent"
+     ],
+     "correctIndex": 3,
+     "explanation": "The same thing is written in different ways."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? A date that Excel understands is stored as a number.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "That is why `ISNUMBER` gives TRUE for a real date."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Order Q07 is in the list twice, with different dates, cities and amounts. What is the most likely reason?",
+     "choices": [
+      "The customer paid twice",
+      "A wrong number was typed for another order",
+      "The order was saved twice by accident",
+      "The list is sorted wrongly"
+     ],
+     "correctIndex": 1,
+     "explanation": "A real double entry would be the same in all columns."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does `=SUMPRODUCT(--(COUNTIF(A2:A11,A2:A11)>1))` count?",
+     "choices": [
+      "Rows whose value in A appears more than once",
+      "Rows with an even number",
+      "Different values in A",
+      "Empty cells in A"
+     ],
+     "correctIndex": 0,
+     "explanation": "`COUNTIF` counts each value, and the rest counts how many of these results are above 1."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "3.2 Sorting and Filtering",
+   "position": 30,
+   "focus": "## Put it in order, then ask\n\nSorting answers \"Who is first?\". Filtering answers \"Which ones?\". Both are done in seconds and need no formula. They are also the easiest way to ruin a list, if you do them wrongly.\n\n**Before you start:** open the sheet **3.2 Sort Filter** in the [Unit 3 practice workbook](/course-files/excel/unit-3-practice.xlsx). It has 12 employees.\n\n![Sorting by department, then by salary](/course-img/excel/3-2-sort.svg)\n\n## Sorting\n\n- **One column:** click **one cell** in the column and choose Data → **A→Z** or **Z→A**. Excel finds the whole list and moves complete rows.\n- **Several columns:** Data → **Sort**. Add levels: first Department A to Z, then Salary, largest to smallest.\n- **Your own order:** months or sizes (S, M, L) are not alphabetical. In the Sort window choose Order → **Custom List**.\n\n:::warning Do not select only one column\nIf you select only the salaries and sort, Excel asks \"Expand the selection?\". If you say no, only the salaries move, and every person gets the salary of somebody else. Undo at once.\n:::\n\n## Filtering\n\n**Ctrl + Shift + L** switches the filter arrows on and off.\n\n| Type of column | Useful filters |\n|---|---|\n| Text | Contains, begins with, tick boxes |\n| Numbers | Greater than, between, Top 10, above average |\n| Dates | This month, last quarter, before, after, by year |\n\nFilters in two columns work **together**: IT in Department **and** more than 50,000 in Salary. A blue row number and a funnel in the heading tell you that a filter is on.\n\n## Adding only what you see\n\n`SUM` adds hidden rows too. `SUBTOTAL` does not add rows hidden by a filter:\n\n| Formula | No filter | Filter: IT |\n|---|---|---|\n| `=SUM(E2:E13)` | 529,000 | 529,000 |\n| `=SUBTOTAL(109,E2:E13)` | 529,000 | 218,000 |\n\nThe first number chooses the function: `109` sum, `101` average, `102` count of numbers, `104` largest, `105` smallest. The short numbers 9, 1, 2, 4 and 5 do the same, but they still include rows you have hidden **by hand**.\n\nPut the formula **above** the list. Below it, a filter may hide it.\n\n## Step by step: questions about the team\n\n1. Sort by Salary, largest first. Who earns most?\n2. Sort by Department, then by Salary, largest first.\n3. Insert two empty rows above the list. The headings are now in row 3. In `E1` type `=SUBTOTAL(109,E4:E15)`.\n4. Filter Department for IT and look at `E1`.\n5. Add a second filter: Salary greater than 50,000. How many people are left?\n6. Clear with Data → **Clear**. Everybody is back.\n\n:::answer Check your work\n1: Jyothi, 64,000. 2: Finance: Jyothi, Kiran. HR: Divya, Ganesh. IT: Harika, Bhavesh, Eswar, Lavanya. Sales: Fathima, Imran, Anitha, Charan. 4: 218,000. 5: three people, with 171,000 together.\n:::\n\n## Copy only the filtered rows\n\nSelect the filtered list, **Ctrl + C**, go to a new sheet, **Ctrl + V**. Excel copies only the visible rows. For rows hidden by hand, press **Alt + ;** first to select visible cells only.\n\n:::note Results that stay up to date\nA filter shows the result once. If the list changes often, use `=SORT(FILTER(…))` from lesson 2.12, or a pivot table (Unit 4).\n:::\n\n## Where this is used\n\nA shop manager looks at 3,000 invoices every Monday. She filters \"due before today\" and \"not paid\", and sorts by amount. The five largest open invoices are on top, and she calls these customers first.\n\n## Guided practice\n\n1. How many people work in Hyderabad, and what do they earn together?\n2. Who has been with the company longest?\n3. Show everybody who joined in 2022 or later.\n\n:::answer Check your work\n1: Five people, 198,000. 2: Jyothi, since 15 May 2017. 3: Date filter → After → 31-Dec-2021. Six people: Charan, Eswar, Ganesh, Imran, Kiran and Lavanya.\n:::\n\n## Independent practice\n\n1. Show the three highest salaries with a number filter.\n2. Sort the cities in the order Pune, Hyderabad, Chennai with a custom list.\n\n:::answer Check your work\n1: Number Filters → Top 10 → change 10 to 3: Jyothi, Harika and Bhavesh. 2: Sort by City → Order → Custom List → type the three names → Add → OK.\n:::\n\n## Common mistakes\n\n- **An empty row in the list.** Excel sorts only the part above it.\n- **Sorting numbers stored as text:** 1, 10, 2, 20. Turn them into numbers first.\n- **Forgetting a filter that is still on.** Data seems to be missing. Look for blue row numbers.\n- **No way back.** Before sorting, add a column with 1, 2, 3… so that you can restore the old order.\n\n## Key takeaways\n\n- Click one cell and sort; never sort a single selected column.\n- Several filters work together, and clearing them brings every row back.\n- `SUBTOTAL(109,…)` follows the filter; `SUM` does not.\n\n## Homework\n\nMake a list of 20 films, books or cricket players with four columns. Write five questions about it, two of which need two filters at once. Answer them and note the clicks you used.",
+   "objectives": "Sort by one or more columns without mixing up rows\nFilter by text, numbers and dates\nCalculate only the visible rows with SUBTOTAL",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What do you select before you sort a list by salary?",
+     "choices": [
+      "One cell in the salary column",
+      "The first row of data",
+      "The heading row",
+      "The whole salary column only"
+     ],
+     "correctIndex": 0,
+     "explanation": "Excel finds the list and moves whole rows together."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which keys switch the filter arrows on?",
+     "choices": [
+      "Alt + ;",
+      "Ctrl + T",
+      "Ctrl + Shift + L",
+      "Ctrl + F"
+     ],
+     "correctIndex": 2,
+     "explanation": "Ctrl + T would make an Excel Table, which also has filter arrows."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A filter shows only IT. Which formula adds only the visible salaries?",
+     "choices": [
+      "`=SUMIF(E2:E13,\"visible\")`",
+      "`=SUM(E2:E13)`",
+      "`=SUBTOTAL(109,E2:E13)`",
+      "`=COUNT(E2:E13)`"
+     ],
+     "correctIndex": 2,
+     "explanation": "`SUBTOTAL` leaves out rows hidden by a filter."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You filter Department for Sales and City for Pune. Which rows are shown?",
+     "choices": [
+      "Only Sales in Pune",
+      "Only the first match",
+      "All rows except Sales in Pune",
+      "All of Sales and all of Pune"
+     ],
+     "correctIndex": 0,
+     "explanation": "Filters in different columns must all be true."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A list sorts as 1, 10, 2, 20, 3. What is the reason?",
+     "choices": [
+      "The list has a filter",
+      "The numbers are stored as text",
+      "The column is too narrow",
+      "The sort order is Z to A"
+     ],
+     "correctIndex": 1,
+     "explanation": "Text is sorted letter by letter."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Clearing a filter brings back all rows.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Filtered rows are only hidden."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You want months in the order Jan, Feb, Mar. A to Z gives Apr, Aug, Dec. What do you use?",
+     "choices": [
+      "`SUBTOTAL`",
+      "A custom list in the Sort window",
+      "Z to A",
+      "A number filter"
+     ],
+     "correctIndex": 1,
+     "explanation": "Custom lists store orders that are not alphabetical. Months are already there."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why should a total with `SUBTOTAL` be above the list?",
+     "choices": [
+      "It is calculated faster",
+      "Sorting deletes rows below the list",
+      "`SUBTOTAL` works only in row 1",
+      "A filter could hide a row below the list"
+     ],
+     "correctIndex": 3,
+     "explanation": "At the top, the result is always visible."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "3.3 Remove Duplicates",
+   "position": 31,
+   "focus": "## The same customer, three times\n\nIf a customer is in the list twice, she gets two letters, and your report says you have more customers than you do. But not everything that repeats is a mistake: one customer may have two orders. So first decide **what makes a row unique**.\n\n**Before you start:** finish lesson 2.6 (`TRIM`, `LOWER`), and open the sheet **3.3 Duplicates** in the [Unit 3 practice workbook](/course-files/excel/unit-3-practice.xlsx).\n\n![Three kinds of repeated rows](/course-img/excel/3-3-duplicates.svg)\n\n## Three kinds of repeats\n\n| Kind | Example in the sheet | Keep both? |\n|---|---|---|\n| **Exact copy** | `ravi@example.com` in rows 2 and 4, everything the same | No |\n| **Same key, other details** | `priya@example.com`, orders in January and February | It depends on the question |\n| **Different people, same name** | Two Ravi Kumars with different emails | Yes |\n\nA name is a bad key. Use an email, a customer number or a phone number.\n\n## Look before you delete\n\n1. **Clean the key** in `E2`: `=LOWER(TRIM(A2))`, filled down.\n2. **Count** in `F2`: `=COUNTIF($E$2:E2,E2)`, filled down.\n\nThe growing range from lesson 2.2 counts \"the first time, the second time\". Every row with 2 or more is a repeat. Filter for them and look at each one.\n\nTo see them in colour: Home → Conditional Formatting → Highlight Cells Rules → **Duplicate Values**.\n\n## Remove Duplicates\n\nData → **Remove Duplicates** opens a list of the columns. The ticked columns **together** decide what counts as the same.\n\n| Ticked | Removed | Left | Why |\n|---|---|---|---|\n| All columns | 2 | 8 | Only complete copies |\n| Email only | 3 | 7 | One row for each email |\n| Email only, after cleaning | 4 | 6 | `arjun@example.com ` had a space at the end |\n\nExcel does not look at capitals here: `MEERA@EXAMPLE.COM` and `meera@example.com` are the same. A space at the end **is** a difference.\n\n:::warning Excel keeps the first row\nThe first row stays, and all later ones are deleted, without showing you which. If you want to keep the **latest** order, sort by date first, newest on top.\n:::\n\n## Step by step: one row for each customer\n\n1. Copy the sheet. Never work on the only version.\n2. Fill `E` and `F` with the two formulas from above.\n3. In `B13` type `=COUNTIF(F2:F11,1)`. You get **6**: this is how many customers must be left.\n4. Copy `E2:E11` and paste it over `A2:A11` as values.\n5. Sort by Last order, newest first.\n6. Data → Remove Duplicates → tick **Email** only → OK.\n7. Compare: 4 removed, 6 left, and Priya's row shows 22 February.\n\n## Without deleting anything\n\n`=UNIQUE(LOWER(TRIM(A2:A11)))` gives a list of the six emails and leaves the data alone (Excel 365 or 2021). For a count: `=ROWS(UNIQUE(LOWER(TRIM(A2:A11))))`.\n\n## Where this is used\n\nA college merges the registration lists of three events. 900 rows become 640 people. The office finds the repeats with the phone number, not with the name, because there are eleven students called Sai Kumar.\n\n## Guided practice\n\n1. Mark all repeated **names** in colour. Which mark is misleading?\n2. Which rows have `F` greater than 1?\n\n:::answer Check your work\n1: Ravi Kumar in row 11 is another person, with another email. 2: Rows 4, 6, 8 and 9: Ravi, Priya, Arjun and Meera.\n:::\n\n## Independent practice\n\nA list has the columns Student, Subject and Marks. A student may be in it once **for each subject**. Which columns do you tick? Write a `COUNTIFS` formula that finds the repeats.\n\n:::answer Check your work\nTick Student **and** Subject. If both are the same but the marks differ, look at the rows before you delete one. Formula: `=COUNTIFS($A$2:A2,A2,$B$2:B2,B2)`.\n:::\n\n## Common mistakes\n\n- **Ticking all columns** when one detail differs, so that repeats stay.\n- **Ticking too few**, so that real data is deleted.\n- **Not cleaning first.** Spaces hide repeats.\n- **No check.** Count before and after, and compare with your formula.\n\n## Key takeaways\n\n- Decide on the key first. A name is not a key.\n- Clean, count, look, then delete.\n- Excel keeps the first row, so sort before you remove.\n\n## Homework\n\nJoin two contact lists of your own, or write one with 25 entries and six hidden repeats of different kinds. Give it to a friend and see whether he finds all of them. Write down which key works best.",
+   "objectives": "Tell true duplicates from repeated values\nFind duplicates with COUNTIF before you delete anything\nUse Remove Duplicates and check the result",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which column is the best key for customers?",
+     "choices": [
+      "City",
+      "Date of the last order",
+      "Customer number",
+      "First name"
+     ],
+     "correctIndex": 2,
+     "explanation": "A key must be different for every customer."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does Excel keep when it removes duplicates?",
+     "choices": [
+      "The first row of each group",
+      "The last row of each group",
+      "The row with the most data",
+      "It asks for each group"
+     ],
+     "correctIndex": 0,
+     "explanation": "Sort first if you want to keep a certain row, such as the newest."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `=COUNTIF($E$2:E5,E5)` show in row 5?",
+     "choices": [
+      "The row of the first match",
+      "The number of different values",
+      "How often it appears in the whole column",
+      "How often the value in E5 has appeared up to this row"
+     ],
+     "correctIndex": 3,
+     "explanation": "The range grows, so the first appearance gives 1 and the second gives 2."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "`arjun@example.com` and `arjun@example.com ` (with a space) are in a list. What does Remove Duplicates do?",
+     "choices": [
+      "It keeps both, because they are different",
+      "It deletes the space",
+      "It removes both",
+      "It removes one of them"
+     ],
+     "correctIndex": 0,
+     "explanation": "Clean with `TRIM` first."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? Two rows with the same name are always a duplicate.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Two different people can have the same name. Compare a better key."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A student may appear once for each subject. Which columns decide whether a row is a repeat?",
+     "choices": [
+      "Student only",
+      "Student and Subject together",
+      "Subject only",
+      "Student, Subject and Marks"
+     ],
+     "correctIndex": 1,
+     "explanation": "With Marks included, two entries with different marks for the same subject would both stay."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You want to know how many customers there are, without changing the list. What do you use?",
+     "choices": [
+      "Remove Duplicates",
+      "Sort A to Z",
+      "`=ROWS(UNIQUE(A2:A11))`",
+      "`=COUNTA(A2:A11)`"
+     ],
+     "correctIndex": 2,
+     "explanation": "`UNIQUE` makes a separate list and leaves the data as it is."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Before removing, your formula counted 6 different customers. After it, 7 rows are left. What is most likely?",
+     "choices": [
+      "One customer has no order",
+      "One key still has a different spelling or a hidden space",
+      "Excel made a mistake",
+      "The heading was counted as a customer"
+     ],
+     "correctIndex": 1,
+     "explanation": "Compare the result with your own count every time."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "3.4 Text to Columns",
+   "position": 32,
+   "focus": "## Everything in one column\n\nYou open a file from another program and see `0045,Ravi Kumar,Hyderabad,03/04/2026,1200` in **one** cell. You cannot sort by city or add up amounts. Text to Columns cuts the line into parts.\n\n**Before you start:** open the sheet **3.4 Columns** in the [Unit 3 practice workbook](/course-files/excel/unit-3-practice.xlsx).\n\n![One line is split into five columns](/course-img/excel/3-4-columns.svg)\n\n## Two ways to cut\n\n- **Delimited:** a sign stands between the parts, such as a comma, semicolon, tab, space or `|`.\n- **Fixed width:** every part has the same length, as in old bank files. You draw the lines with the mouse.\n\n## The third step is the important one\n\nIn step 3 you choose a type for each column. Many people press Finish too early:\n\n| Column | Choose | Otherwise |\n|---|---|---|\n| Code `0045` | **Text** | It becomes 45 |\n| Date `03/04/2026` | **Date: DMY** | With US settings it becomes 4 March |\n| Amount | General | |\n| A column you do not need | **Do not import (skip)** | |\n\nDMY tells Excel how the date is written **now**: day, month, year.\n\n:::warning Text to Columns overwrites\nThe new columns are written to the right, over whatever is there. Insert empty columns first, or choose another cell in **Destination**.\n:::\n\n## Step by step\n\n1. Select `A2:A6`.\n2. Data → **Text to Columns** → **Delimited** → Next.\n3. Tick **Comma**, and untick everything else. The preview shows five columns. → Next.\n4. Click the first column in the preview → **Text**.\n5. Click the fourth column → **Date** → **DMY**.\n6. In Destination, type `$C$2` → **Finish**.\n7. Type the headings Code, Name, City, Date and Amount in row 1.\n\n:::answer Check your work\n`C2` shows 0045 with its zeros. `F2` is a real date: 3 April 2026. `=SUM(G2:G6)` gives 5,050.\n:::\n\n## A useful trick: repair text dates\n\nA column with text dates such as `15-03-2026` can be repaired without a formula. Select it → Text to Columns → Delimited → Next → remove all ticks → Next → **Date: DMY** → Finish. The same steps with **General** turn numbers stored as text into numbers.\n\n## With a formula\n\nText to Columns works once. If new lines arrive every week, use a formula that updates (Excel 365 or 2024): `=TEXTSPLIT(A2,\",\")`. All parts are then text, so use `VALUE` for the amount. For whole files, Power Query (Unit 5) is best, because it remembers all steps.\n\n## Where this is used\n\nA teacher downloads the results of an online test. Name, class and points are in one column, separated by semicolons. After Text to Columns she can sort by class and work out the average, one minute after the download.\n\n## Guided practice\n\n1. Split only the names in `D2:D6` into first name and last name.\n2. Which separator would you choose for `Rao;Kavya;Hyderabad`?\n\n:::answer Check your work\n1: Insert an empty column to the right of D first. Then use Delimited with **Space**. 2: Semicolon.\n:::\n\n## Independent practice\n\nType these three lines into cells and split them:\n\n```\nA101  Hyderabad 0450\nA102  Chennai   1200\nA103  Pune      0075\n```\n\nThe code has 4 characters, the city begins at character 7, and the amount at character 17.\n\n:::answer Check your work\nChoose **Fixed width** and set lines at 6 and 16. The amounts may be General: 450, 1200 and 75. If the 0 in front is needed, choose Text.\n:::\n\n## Common mistakes\n\n- **Pressing Finish in step 1.** Codes lose zeros, and dates may be swapped.\n- **A space as separator for names** with three parts: `Sri Lakshmi Rao` needs an extra column.\n- **A comma inside the data:** `\"Kumar, Ravi\",Pune`. Keep the text qualifier `\"` switched on.\n- **Overwriting the next column.**\n\n## Key takeaways\n\n- Delimited for a separator, fixed width for equal lengths.\n- Set Text for codes and DMY for dates in step 3.\n- It works once. For data that comes again, use a formula or Power Query.\n\n## Homework\n\nExport something as CSV, such as your bank entries, contacts or a school list. Open it in a text editor and copy ten lines into Excel. Split them with the right types and write down which columns needed Text or Date.",
+   "objectives": "Split one column into several with a separator or a fixed width\nChoose the right type for each new column\nRepair dates that were read in the wrong order",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "The line is `0045,Ravi,Pune`. Which option do you choose?",
+     "choices": [
+      "Delimited, with a space",
+      "Fixed width",
+      "Delimited, with a comma",
+      "Date: DMY"
+     ],
+     "correctIndex": 2,
+     "explanation": "A comma stands between the parts."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How do you keep the zeros of the code `0045`?",
+     "choices": [
+      "Make the column wider",
+      "Choose Text for this column in step 3",
+      "Add the zeros afterwards by hand",
+      "Choose General in step 3"
+     ],
+     "correctIndex": 1,
+     "explanation": "As General it becomes the number 45."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "`03/04/2026` means 3 April. What do you choose in step 3?",
+     "choices": [
+      "General",
+      "Date: MDY",
+      "Date: YMD",
+      "Date: DMY"
+     ],
+     "correctIndex": 3,
+     "explanation": "You tell Excel how the date is written in the file: day, month, year."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What happens to data in the columns to the right?",
+     "choices": [
+      "It is overwritten",
+      "It moves to a new sheet",
+      "It is protected",
+      "It moves to the right"
+     ],
+     "correctIndex": 0,
+     "explanation": "Insert empty columns first, or set another destination."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? Text to Columns updates by itself when the original text changes.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It works once. Use a formula or Power Query for data that changes."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A column holds `15-03-2026` as text. How can you turn it into real dates without a formula?",
+     "choices": [
+      "Text to Columns, no separator, Date: DMY",
+      "Sort by date",
+      "Remove Duplicates",
+      "Format Cells → Date"
+     ],
+     "correctIndex": 0,
+     "explanation": "A format changes only the look. The text must be read again as a date."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The line is `\"Kumar, Ravi\",Pune`. Which setting keeps the name together?",
+     "choices": [
+      "Skip column",
+      "Fixed width",
+      "The text qualifier `\"`",
+      "A space as separator"
+     ],
+     "correctIndex": 2,
+     "explanation": "A separator inside the quotes is then ignored."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "When do you use Fixed width?",
+     "choices": [
+      "When the lines have different lengths",
+      "When each part always starts at the same place",
+      "When the file has headings",
+      "When the parts are separated by tabs"
+     ],
+     "correctIndex": 1,
+     "explanation": "Old systems often write files with fixed positions."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "3.5 Flash Fill",
+   "position": 33,
+   "focus": "## Show it once\n\nYou need the first names from 500 full names. You could write a formula with `LEFT` and `FIND`. Or you type **one** example, press **Ctrl + E**, and Excel does the rest. Flash Fill recognises patterns.\n\n**Before you start:** open the sheet **3.5 Flash Fill** in the [Unit 3 practice workbook](/course-files/excel/unit-3-practice.xlsx).\n\n![One example, and Flash Fill completes the column](/course-img/excel/3-5-flash.svg)\n\n## How it works\n\n1. Type the result you want in the first row, in a column **directly beside** the data.\n2. Press **Enter**.\n3. Press **Ctrl + E**, or choose Data → **Flash Fill**.\n\nOften Excel offers a grey preview while you type the second example. Press **Enter** to accept it.\n\n| From | Your example | You get |\n|---|---|---|\n| `Kumar, Ravi` | `Ravi Kumar` | Priya Nair, Arjun Das… |\n| `Kumar, Ravi` | `R.K.` | P.N., A.D… |\n| `0000012345` | `00000-12345` | 00000-23456… |\n| `Kumar, Ravi` | `ravi.kumar@example.com` | priya.nair@example.com… |\n\nIt can take parts out, join columns, add signs, and change capitals, all at the same time.\n\n## Step by step\n\n1. In `C2` type `Ravi Kumar` and press **Enter**. Then press **Ctrl + E**.\n2. In `D2` type `R.K.`, **Enter**, **Ctrl + E**.\n3. In `E2` type `00000-12345`, **Enter**, **Ctrl + E**.\n4. In `F2` type `ravi.kumar@example.com`, **Enter**, **Ctrl + E**.\n5. **Check** every column: the first row, the last row, and any row that looks unusual.\n\n:::answer Check your work\nRow 6 must show Kavya Rao, K.R., 00000-56789 and kavya.rao@example.com. If a column is wrong, correct **one** cell and press Ctrl + E again: Excel learns from the second example.\n:::\n\n## When the pattern is not clear\n\nSuppose the list has `Ravi Kumar` and `Sri Lakshmi Rao`, and your example is `Kumar`. Should Excel take the **second** word or the **last** one? It has to guess. Give a second example in the row with three words. Two examples from different kinds of rows are better than five from the same kind.\n\n:::warning Flash Fill does not update\nThe results are typed values and not formulas. If a name changes, the result stays the old one. It also gives no error if it guesses wrongly.\n:::\n\n## Flash Fill or a formula?\n\n| Situation | Better |\n|---|---|\n| Once, a few hundred rows, you can check them | Flash Fill |\n| New rows arrive every week | Formula |\n| The rule must be visible to others | Formula |\n| The pattern is hard to describe in a formula | Flash Fill, with a check |\n\n## Where this is used\n\nAn event team has 300 names as `RAO, KAVYA` and needs name badges as `Kavya Rao`. With Flash Fill this takes ten seconds, and five minutes for looking through the list.\n\n## Guided practice\n\n1. Make a greeting in a new column: `Dear Ravi,`.\n2. Make a code from the initials and the last three digits of the phone: `RK345`.\n\n:::answer Check your work\n1: Type `Dear Ravi,` and press Ctrl + E. Row 6: `Dear Kavya,`. 2: Type `RK345`. Row 6: `KR789`.\n:::\n\n## Independent practice\n\nType eight dates as text, such as `2026-04-15`, and use Flash Fill to get the month as `04`. (Format the new column as Text first.) Then do the same with a formula, change one date, and compare.\n\n:::answer Check your work\nThe formula `=MID(A2,6,2)` changes with the date. The Flash Fill result stays as it was.\n:::\n\n## Common mistakes\n\n- **An empty column between** the data and the result. Flash Fill finds nothing.\n- **No check.** Look at the rows with longer or shorter names.\n- **Using it for calculations.** It recognises text patterns and does not calculate.\n- **Expecting an update** when the data changes.\n\n## Key takeaways\n\n- One example, Enter, Ctrl + E, then check.\n- Correct one wrong cell or give a second example to teach it.\n- The results are fixed values. Use a formula for data that changes.\n\n## Homework\n\nTake ten addresses in one column, as people would write them. Use Flash Fill for the city, the PIN code and a label. Note where one example was enough, and where you needed two.",
+   "objectives": "Split, join and reshape text by giving one example\nCheck the result and give a second example when needed\nChoose between Flash Fill and a formula",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which keys start Flash Fill?",
+     "choices": [
+      "F4",
+      "Ctrl + E",
+      "Ctrl + F",
+      "Ctrl + D"
+     ],
+     "correctIndex": 1,
+     "explanation": "Type an example, press Enter, then Ctrl + E."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? The results of Flash Fill change when the original data changes.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "They are fixed values, not formulas."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Flash Fill gets one row wrong. What do you do first?",
+     "choices": [
+      "Delete the whole column",
+      "Sort the list",
+      "Correct this cell and run it again",
+      "Close the workbook"
+     ],
+     "correctIndex": 2,
+     "explanation": "A second example teaches Excel the right pattern."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why does Flash Fill find nothing in column F, when the data is in A and B and C to E are empty?",
+     "choices": [
+      "There are too few rows",
+      "Column F is formatted as text",
+      "The result must be in a column next to the data",
+      "The names are too long"
+     ],
+     "correctIndex": 2,
+     "explanation": "Empty columns separate your example from the data."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "New orders arrive every day, and you need the city code from each. What is better?",
+     "choices": [
+      "A formula",
+      "Format Painter",
+      "Flash Fill",
+      "Typing by hand"
+     ],
+     "correctIndex": 0,
+     "explanation": "A formula works for new rows as soon as it is filled down, or by itself in a table."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The list has names with two and three words. How do you make sure that the last name is taken?",
+     "choices": [
+      "Sort by length",
+      "Use capital letters",
+      "Give five examples with two words",
+      "Give an example for a two-word and for a three-word name"
+     ],
+     "correctIndex": 3,
+     "explanation": "Different kinds of examples make the pattern clear."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which task is Flash Fill **not** made for?",
+     "choices": [
+      "Putting a dash in a phone number",
+      "Adding 18% tax to a price",
+      "Joining first and last name",
+      "Taking the domain from an email"
+     ],
+     "correctIndex": 1,
+     "explanation": "It recognises text patterns. Calculations need a formula."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What should you always do after Flash Fill?",
+     "choices": [
+      "Look at the last row and at unusual rows",
+      "Convert the column to dates",
+      "Delete the original column at once",
+      "Save as CSV"
+     ],
+     "correctIndex": 0,
+     "explanation": "It gives no error if it has guessed wrongly."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "3.6 Find and Replace",
+   "position": 34,
+   "focus": "## One command, a thousand changes\n\n`Bombay` should be `Mumbai` in 800 cells. **Ctrl + H** does it in one second. The same command can also damage 800 cells in one second. This lesson is about the difference.\n\n**Before you start:** open the sheet **3.6 Replace** in the [Unit 3 practice workbook](/course-files/excel/unit-3-practice.xlsx). It has 12 entries: three cities in nine spellings.\n\n![Replacing Hyd with and without the option for the whole cell](/course-img/excel/3-6-replace.svg)\n\n## The trap\n\nReplace `Hyd` by `Hyderabad` without any option, and `Hyderabad` turns into **`Hyderabaderabad`**. Excel finds the three letters inside the longer word too.\n\nClick **Options** and tick **Match entire cell contents**. Now only cells that hold exactly `Hyd` are changed.\n\n| Option | Use it for |\n|---|---|\n| Match entire cell contents | Whole values, such as cities or codes |\n| Match case | `IT` but not `it` |\n| Within: Workbook | All sheets at once |\n| Look in: Formulas or Values | Whether to search the formula or the result shown |\n\n:::tip Safe in four steps\nSelect only the cells you mean. Press **Find All** first and read the list. Then Replace All. Compare the number Excel reports with what you expected. If it is wrong: **Ctrl + Z**.\n:::\n\n## Wildcards\n\n| Sign | Stands for | Example | Finds |\n|---|---|---|---|\n| `*` | Any number of characters | `Hyd*` | Hyd, Hyd., Hyderabad |\n| `?` | Exactly one character | `Hyd?` | Hyd. |\n| `~` | The next sign is meant literally | `~*` | A real star |\n\n:::warning Never replace a single star\n`*` alone means \"everything\". To remove real stars from a list, search for `~*`. To remove question marks, search for `~?`.\n:::\n\n## Step by step: three clean cities\n\n1. Select `A2:A13` and press **Ctrl + H**. Click **Options** and tick **Match entire cell contents**.\n2. Find `Hyd`, replace with `Hyderabad` → Replace All. Excel reports 2 changes: `Hyd` and `HYD`.\n3. Find `Hyd.`, replace with `Hyderabad` → 1 change.\n4. Find `hyderabad`, replace with `Hyderabad`. This corrects the small letters. Excel also counts the cells that were right already.\n5. Find `Bombay`, replace with `Mumbai`; find `Madras`, replace with `Chennai`.\n6. In `E2:E4`, count with `=COUNTIF($A$2:$A$13,D2)`.\n\n:::answer Check your work\nHyderabad 6, Mumbai 3, Chennai 3. Together 12, so no city has been forgotten.\n:::\n\n## More than text\n\n- **Remove something:** leave \"Replace with\" empty. This is how you delete all spaces from phone numbers.\n- **Formats:** with the **Format** button you can find all yellow cells and make them white.\n- **Inside formulas:** replace `2025` by `2026` in all formulas that point to the sheet `Sales 2025`. Check one formula afterwards.\n- **Line breaks:** in the Find box, press **Ctrl + J**. You see nothing, but Excel searches for the break.\n\n## Where this is used\n\nA company changes the name of a product. The name is in 14 sheets, in texts and in formulas. With Within: **Workbook** and **Find All**, the assistant sees all 73 places in a list, clicks through them, and then replaces them in one step.\n\n## Guided practice\n\n1. Undo everything. Search with `H*` and the option for the whole cell. How many cells does Find All list?\n2. Type `5*3` in three cells and replace the star by `x`.\n\n:::answer Check your work\n1: Six cells: every spelling of Hyderabad. 2: Search for `~*`, without the option for the whole cell. Without `~`, each cell would become just `x`.\n:::\n\n## Independent practice\n\nType five phone numbers with spaces and brackets, such as `(0000) 012 345`. Clean them with three replacements, so that only digits are left and the zeros stay.\n\n:::answer Check your work\nFormat the cells as **Text** first. Then replace `(`, `)` and the space, each by nothing. Without the text format Excel would turn the last result into a number and drop the zeros in front.\n:::\n\n## Common mistakes\n\n- **Nothing selected:** Excel changes the whole sheet, including headings and formulas.\n- **Short search words** without the option for the whole cell.\n- **Forgotten options.** Excel remembers the last settings, so a search may find nothing. Look at Options.\n- **Replacing in place of a rule.** If the same mistakes come every week, use a correction table (lesson 3.10).\n\n## Key takeaways\n\n- Select, Find All, Replace All, compare the number.\n- Match entire cell contents protects longer words.\n- `*` and `?` are wildcards; `~` in front of them means the sign itself.\n\n## Homework\n\nCopy a text of about 20 sentences into cells, one sentence for each cell. Replace a word that is also part of other words, once without and once with careful options. Write down what went wrong, and how you prevented it.",
+   "objectives": "Replace values safely with the right options\nSearch with the wildcards * ? and ~\nFind and change formats, and search a whole workbook",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which keys open Replace?",
+     "choices": [
+      "Ctrl + E",
+      "Ctrl + F",
+      "Ctrl + R",
+      "Ctrl + H"
+     ],
+     "correctIndex": 3,
+     "explanation": "Ctrl + F opens Find in the same window."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You replace `Hyd` by `Hyderabad` without options. What happens to the cell `Hyderabad`?",
+     "choices": [
+      "It becomes `Hyderabaderabad`",
+      "It stays as it is",
+      "It becomes `Hyd`",
+      "It is deleted"
+     ],
+     "correctIndex": 0,
+     "explanation": "Excel finds Hyd inside the longer word."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which option prevents this?",
+     "choices": [
+      "Look in: Values",
+      "Match entire cell contents",
+      "Match case",
+      "Within: Workbook"
+     ],
+     "correctIndex": 1,
+     "explanation": "Only cells that hold exactly the search word are changed."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How do you search for a real star?",
+     "choices": [
+      "`~*`",
+      "`*`",
+      "`**`",
+      "`\"*\"`"
+     ],
+     "correctIndex": 0,
+     "explanation": "`~` tells Excel to take the next sign literally."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `B?g` find, with the option for the whole cell?",
+     "choices": [
+      "Only B?g",
+      "Everything that begins with B",
+      "Bag and Big",
+      "Bag and Being"
+     ],
+     "correctIndex": 2,
+     "explanation": "A question mark stands for exactly one character."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? If you leave \"Replace with\" empty, the found text is deleted.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "This is a quick way to remove spaces or signs."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Excel reports 850 replacements, but you expected about 40. What do you do?",
+     "choices": [
+      "Replace the other way round",
+      "Undo, and look at the options and the selection",
+      "Save quickly",
+      "Accept it, because Excel counts formulas too"
+     ],
+     "correctIndex": 1,
+     "explanation": "A number that surprises you is a warning. Undo first, then find the reason."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A search finds nothing, although you can see the word. What do you check first?",
+     "choices": [
+      "The print area",
+      "The file name",
+      "The options left from the last search",
+      "The column width"
+     ],
+     "correctIndex": 2,
+     "explanation": "Match case, whole cell and Look in keep their settings."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "3.7 Data Validation",
+   "position": 35,
+   "focus": "## Prevent instead of repair\n\nLessons 3.3 to 3.6 repaired mistakes. Data validation stops them **while somebody types**. A drop-down list with six cities means that nobody can write `Hyd.` ever again.\n\n**Before you start:** open the sheet **3.7 Validation** in the [Unit 3 practice workbook](/course-files/excel/unit-3-practice.xlsx). It has an empty order form in columns A to F, and two product lists in H and I.\n\n![A drop-down list and an error message](/course-img/excel/3-7-validation.svg)\n\n## Where to find it\n\nSelect the cells → Data → **Data Validation**. The window has three pages:\n\n| Page | What it does |\n|---|---|\n| **Settings** | The rule |\n| **Input Message** | A yellow note when the cell is selected |\n| **Error Alert** | What happens when the entry breaks the rule |\n\nThere are three kinds of alert: **Stop** refuses the entry. **Warning** and **Information** only advise. Use Stop when a wrong value would do damage.\n\n## The rules\n\n| Allow | Example |\n|---|---|\n| Whole number | 1 to 100 |\n| Decimal | 0 to 0.2, for a discount of 0% to 20% |\n| Date | From 1-Jan-2026 to 31-Dec-2026 |\n| List | `=$H$1:$I$1`, or typed: `Yes,No` |\n| Text length | Exactly 6 |\n| Custom | Any formula that gives TRUE |\n\n:::tip Good error messages\nNot \"Invalid entry\", but: \"Type a whole number from 1 to 100.\" Tell the person what **is** right.\n:::\n\n## Lists that depend on each other\n\nThe product list should change with the category.\n\n1. Select `H1:I4` → Formulas → **Create from Selection** → tick only **Top row**. Now there are two names: `Stationery` and `Electronics`.\n2. In `B2:B21` allow a **List** with the source `=$H$1:$I$1`.\n3. In `C2:C21` allow a **List** with the source `=INDIRECT($B2)`.\n\n`INDIRECT` turns the text in `B2` into the name of a range. If `B2` says Electronics, the list shows Calculator, Headset and Desk lamp. If `B2` is still empty, Excel says that the source has an error: press Yes.\n\n## A rule of your own\n\nThe code must have 6 characters and may be used only once. Select `F2:F21` → **Custom**:\n\n`=AND(LEN($F2)=6,COUNTIF($F$2:$F$21,$F2)=1)`\n\nWrite the formula for the **first** cell of the selection. Excel adapts it for the others, just as when you copy a formula.\n\n## Step by step: the order form\n\n1. `A2:A21`: Date, between 1-Jan-2026 and 31-Dec-2026.\n2. `B2:B21` and `C2:C21`: the two lists from above.\n3. `D2:D21`: Whole number, 1 to 100.\n4. `E2:E21`: Decimal, 0 to 0.2. Format the cells as a percentage.\n5. `F2:F21`: the custom rule.\n6. Write an error message for each column.\n7. **Test it**: 15-Apr-2025, Toys, 0, 25%, `AB1`, and the same code twice. Every one must be refused.\n\n:::answer Check your work\nCompare with the sheet **3.7 Validation** in the [Unit 3 solutions workbook](/course-files/excel/unit-3-solutions.xlsx). Click a cell and open Data Validation to see the rule.\n:::\n\n## What validation cannot do\n\n- It does **not** check values that were there before. Use Data Validation → **Circle Invalid Data** to find them.\n- It does **not** check values that are **pasted**. Pasting even deletes the rule.\n- An empty cell is allowed as long as \"Ignore blank\" is ticked.\n\n## Where this is used\n\nTwelve branches send their stock counts every month. Since the form has lists and limits, the head office no longer needs two days for corrections. The messages do the explaining, and nobody has to phone.\n\n## Guided practice\n\n1. Change something in column B from Stationery to Electronics after a product was chosen. What is wrong now?\n2. Make a list with Yes and No, without using any cells.\n\n:::answer Check your work\n1: The old product stays, for example Pen in Electronics. Validation checks only new entries. Circle Invalid Data shows it. 2: Allow List, and type `Yes,No` as the source.\n:::\n\n## Independent practice\n\nWrite custom rules for: (1) no weekends in a date column, (2) an amount only if the cell to its left is filled.\n\n:::answer Check your work\n1: `=WEEKDAY(A2,2)<6`. 2: `=$A2<>\"\"`, for a selection that starts in `B2`. Untick \"Ignore blank\".\n:::\n\n## Common mistakes\n\n- **No `$` in the list source.** The list moves down with every row and loses its first items.\n- **A list that does not grow.** Make the source a table, so that new items appear.\n- **Too strict.** If a real case is refused, people type something false just to go on.\n- **No test.** Always try wrong entries, not only right ones.\n\n## Key takeaways\n\n- Preventing costs minutes, and repairing costs hours.\n- Lists for words, limits for numbers and dates, formulas for everything else.\n- Say in the message what is allowed. Pasted data is not checked.\n\n## Homework\n\nBuild an entry form for something real: a club's member list, a class register or a repair log. Use at least five rules, one of them a custom formula, and one list that depends on another. Ask somebody to try to enter nonsense.",
+   "objectives": "Allow only sensible entries with rules for numbers, dates and lists\nWrite helpful messages for the person who types\nBuild a list that depends on another list",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does data validation do?",
+     "choices": [
+      "It limits what can be typed in a cell",
+      "It sorts the entries",
+      "It corrects wrong entries",
+      "It protects the file with a password"
+     ],
+     "correctIndex": 0,
+     "explanation": "It checks new entries while they are typed."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which type of rule gives a drop-down?",
+     "choices": [
+      "List",
+      "Whole number",
+      "Custom",
+      "Text length"
+     ],
+     "correctIndex": 0,
+     "explanation": "The source is a range or words separated by commas."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which alert really refuses a wrong entry?",
+     "choices": [
+      "Information",
+      "Input message",
+      "Warning",
+      "Stop"
+     ],
+     "correctIndex": 3,
+     "explanation": "Warning and Information let the person go on."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Somebody pastes 500 into a cell that allows 1 to 100. What happens?",
+     "choices": [
+      "The cell becomes empty",
+      "Excel changes it to 100",
+      "It is accepted, because pasted data is not checked",
+      "Excel refuses it"
+     ],
+     "correctIndex": 2,
+     "explanation": "Pasting also replaces the rule. Look for bad values with Circle Invalid Data."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The list source is `H1:H5` without `$`. What happens in the lower cells?",
+     "choices": [
+      "Nothing changes",
+      "Excel shows `#REF!`",
+      "The list moves down and loses items",
+      "The list becomes longer"
+     ],
+     "correctIndex": 2,
+     "explanation": "The reference is relative, so lock it with `$`."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which custom rule allows each code in `F2:F21` only once?",
+     "choices": [
+      "`=COUNTIF($F$2:$F$21,$F2)>1`",
+      "`=COUNTIF($F$2:$F$21,$F2)=1`",
+      "`=UNIQUE($F$2:$F$21)`",
+      "`=SUM($F$2:$F$21)=1`"
+     ],
+     "correctIndex": 1,
+     "explanation": "The formula must be TRUE for an entry that is allowed."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does `INDIRECT` do in a list that depends on another list?",
+     "choices": [
+      "It copies the first list",
+      "It turns the chosen word into the name of a range",
+      "It hides wrong products",
+      "It sorts the second list"
+     ],
+     "correctIndex": 1,
+     "explanation": "The names of the ranges must be the same as the words in the first list."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Validation automatically marks wrong values that were already in the cells.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Use Data Validation → Circle Invalid Data for old values."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "3.8 Conditional Formatting",
+   "position": 36,
+   "focus": "## Colours that think\n\nYou could colour all missed targets red by hand. Tomorrow the numbers change, and your colours are wrong. **Conditional formatting** follows a rule: when the value changes, the colour changes too.\n\n**Before you start:** repeat mixed references (lesson 1.10). Open the sheet **3.8 Formatting** in the [Unit 3 practice workbook](/course-files/excel/unit-3-practice.xlsx).\n\n![Rows coloured by a rule](/course-img/excel/3-8-formatting.svg)\n\n## Ready-made rules\n\nHome → **Conditional Formatting**:\n\n| Group | Use it for |\n|---|---|\n| Highlight Cells Rules | Greater than, less than, between, text that contains, duplicates, dates |\n| Top/Bottom Rules | The best three, the lowest 10%, above average |\n| Data Bars | Comparing sizes in a column |\n| Colour Scales | Finding patterns in a large table (heat map) |\n| Icon Sets | Arrows and lights for a status |\n\nOne of these for each column is enough. Bars, colours and icons together only confuse the reader.\n\n## A rule with a formula\n\nTo colour the **whole row** when only one cell decides, you need a formula:\n\n1. Select `A2:D9`, starting in `A2`.\n2. Conditional Formatting → **New Rule** → **Use a formula to determine which cells to format**.\n3. Type `=$D2>=100%`.\n4. **Format** → choose a light green fill → OK.\n\n:::key Why `$D2`?\nWrite the formula as if it were for the **first** cell, `A2`. Excel copies it to every other cell. The column must stay D, so it gets a `$`. The row must move, so it gets none.\n:::\n\nThe formula must give TRUE or FALSE. It is the same kind of test as in `IF`, without the `IF`.\n\n## The order of the rules\n\nSeveral rules can fit the same cell. Conditional Formatting → **Manage Rules** shows the list. The rule at the **top** wins. With **Stop If True**, the rules below it are not used for this cell.\n\nChoose \"Show formatting rules for: **This Worksheet**\" to see all of them.\n\n## Step by step: a target report\n\n1. Green rows for everybody who has reached the target: `=$D2>=100%`.\n2. Red rows for everybody below 75%: `=$D2<75%`.\n3. Data bars for Sales in `C2:C9`.\n4. Change the sales of Bhavesh from 87 to 100. His row turns green. Undo.\n5. In `H2` and `H3` count the people below the target and below 75%.\n\n:::answer Check your work\nGreen: Anitha, Charan and Eswar. Red: Divya (68%) and Harika (58%). Without colour: Bhavesh, Fathima and Ganesh. The counts are 5 and 2.\n:::\n\nCharan has exactly 100% and is green, because of `>=`.\n\n## Dates that remind you\n\nIf the due dates are in column E:\n\n- Overdue: `=AND($E2<TODAY(),$E2<>\"\")`\n- Due in the next seven days: `=AND($E2>=TODAY(),$E2<=TODAY()+7)`\n\nWithout `$E2<>\"\"`, all empty rows would be red, because an empty cell counts as 0, a very early date.\n\n## Colour is not enough\n\nAbout one man in twelve cannot tell red from green easily, and many reports are printed in black and white. Add a word such as \"Late\" in a column of its own, or an icon. Use blue and orange in place of green and red.\n\n## Where this is used\n\nA clinic has a list of medicines with their expiry dates. Orange means 60 days, red means 14 days. The nurse looks at the list for ten seconds in the morning and knows what to order.\n\n## Guided practice\n\n1. Highlight the two highest values in Sales with a ready-made rule.\n2. Colour the name of everybody whose sales are above the average.\n\n:::answer Check your work\n1: Top/Bottom Rules → Top 10 Items → 2: Eswar (134) and Charan (120). 2: Select `A2:A9`, formula `=$C2>AVERAGE($C$2:$C$9)`. The average is 94.6: Anitha, Charan, Eswar and Fathima.\n:::\n\n## Independent practice\n\nMake a list of 10 tasks with a due date and a status. Rules: done tasks are grey, overdue tasks that are not done are red, tasks for this week are yellow. Which rule must be at the top?\n\n:::answer Check your work\nDone, `=$C2=\"Done\"`, must be at the top with Stop If True. Otherwise a finished task with an old date would be red.\n:::\n\n## Common mistakes\n\n- **`D2` or `$D$2` in place of `$D2`:** the colours are shifted, or every row has the same colour.\n- **Selecting from the bottom up.** The formula must fit the active cell.\n- **Copying rows** makes many small copies of the same rule. Clean up in Manage Rules.\n- **Filtering by meaning that exists only as a colour.** Add a status column as well.\n\n## Key takeaways\n\n- The colour follows the value, by rule.\n- For whole rows: a formula with `$` before the column.\n- The rule at the top wins; Stop If True ends the search.\n- Never let colour be the only information.\n\n## Homework\n\nMake a calendar of your study plan for four weeks, with subject and hours. Use one rule for weekends, one for days without study and one for today. Explain each formula in one sentence.",
+   "objectives": "Highlight cells with ready-made rules, data bars and colour scales\nColour whole rows with a formula\nManage the order of several rules",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What happens to the colour when the value of the cell changes?",
+     "choices": [
+      "It disappears",
+      "It changes according to the rule",
+      "It stays the same",
+      "You must set it again"
+     ],
+     "correctIndex": 1,
+     "explanation": "The rule is checked again after every change."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You want to colour whole rows in `A2:D9` if column D is below 75%. Which formula is right?",
+     "choices": [
+      "`=$D2<75%`",
+      "`=D2<75%`",
+      "`=IF(D2<75%,\"red\")`",
+      "`=$D$2<75%`"
+     ],
+     "correctIndex": 0,
+     "explanation": "The column is locked, and the row moves."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "All rows have the same colour, although their values differ. What is the likely mistake?",
+     "choices": [
+      "The formula uses `$D$2`",
+      "The list has a filter",
+      "The colour is too light",
+      "The formula uses `$D2`"
+     ],
+     "correctIndex": 0,
+     "explanation": "With `$D$2`, every cell looks at the same value."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Two rules fit a cell, and both set the fill colour. Which one is used?",
+     "choices": [
+      "The one that was made first",
+      "A mixture of both colours",
+      "The one that is higher in the list",
+      "None"
+     ],
+     "correctIndex": 2,
+     "explanation": "Change the order in Manage Rules."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why are all empty rows red with the rule `=$E2<TODAY()`?",
+     "choices": [
+      "The rule has no `$`",
+      "`TODAY` is not calculated",
+      "An empty cell counts as 0, which is before today",
+      "Empty cells hold text"
+     ],
+     "correctIndex": 2,
+     "explanation": "Add the condition `$E2<>\"\"`."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which tool is best for comparing sizes in a column?",
+     "choices": [
+      "Borders",
+      "Data bars",
+      "Format Painter",
+      "Duplicate Values"
+     ],
+     "correctIndex": 1,
+     "explanation": "The length of the bar shows the value."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What is the job of Stop If True?",
+     "choices": [
+      "The workbook stops calculating",
+      "The rule is used only once",
+      "The cell can no longer be changed",
+      "Rules further down are not used for this cell"
+     ],
+     "correctIndex": 3,
+     "explanation": "It is useful for exceptions such as finished tasks."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A formula in conditional formatting must give TRUE or FALSE.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "The format is used where the result is TRUE."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "3.9 Handling Missing Values",
+   "position": 37,
+   "focus": "## Nothing is not zero\n\nA shop's sales list has an empty cell on Thursday. Was the shop closed? Did nobody buy anything? Or did somebody forget to write it down? The three answers lead to three different averages.\n\n**Before you start:** open the sheet **3.9 Missing** in the [Unit 3 practice workbook](/course-files/excel/unit-3-practice.xlsx). It has the sales of ten days, with gaps.\n\n![Three averages from the same ten days](/course-img/excel/3-9-missing.svg)\n\n## Three averages, one list\n\nThe list has seven numbers, one of them 0 (the shop was closed), two empty cells and one `n/a`.\n\n| Question | Formula | Result |\n|---|---|---|\n| Average of all numbers, with the 0 | `=AVERAGE(B2:B11)` | 1,214.29 |\n| Average of the days with sales | `=AVERAGEIF(B2:B11,\">0\")` | 1,416.67 |\n| Every gap counted as 0 | `=SUM(B2:B11)/ROWS(B2:B11)` | 850.00 |\n\nAll three are calculated correctly. Only one of them answers the question that was asked. \"What do we sell on a day when we are open?\" is 1,416.67.\n\n## Finding gaps\n\n- Empty cells: `=COUNTBLANK(B2:B11)`.\n- Everything that is not a number, with `n/a`: `=ROWS(B2:B11)-COUNT(B2:B11)` = 3.\n- Jump to them: Home → Find & Select → **Go To Special** → **Blanks**.\n- In a filter: tick only **(Blanks)**.\n\n## Four ways to treat them\n\n| Way | When it is right | Risk |\n|---|---|---|\n| **Leave it empty** and say how many are missing | Almost always the best start | The reader must read the note |\n| **Get the value** from the source | The value exists somewhere | Costs time |\n| **Fill it** with a sensible value | Repeated labels; short gaps in measurements | You invent data |\n| **Remove the row** | Few rows, missing by chance | The rest may no longer be typical |\n\n:::warning Do not hide what you did\nIf you fill in values, add a column \"estimated\" and write down the rule. Never fill in marks, medical values or money without asking.\n:::\n\n## Fill down labels\n\nReports often show a region only once:\n\n| Region | City | Sales |\n|---|---|---|\n| South | Chennai | 500 |\n| | Hyderabad | 700 |\n| East | Kolkata | 400 |\n\nHere the empty cell is not missing. It means \"the same as above\". To fill all of them:\n\n1. Select the column from the first to the last row.\n2. Home → Find & Select → **Go To Special** → **Blanks** → OK.\n3. Type `=`, press the **↑** key, then press **Ctrl + Enter**.\n4. Copy the column and paste it as **values**.\n\nWithout step 4, sorting would mix up everything, because each formula points to the cell above.\n\n## Step by step: a status column\n\n1. In `C2` type `=IF(ISNUMBER(B2),IF(B2=0,\"Closed\",\"OK\"),\"Missing\")` and fill down.\n2. Work out the five questions in `G2:G6`.\n3. Write one sentence for the report.\n\n:::answer Check your work\nThree days are Missing, one is Closed and six are OK. A good sentence: \"On the six days with sales we sold 1,417 on average. The shop was closed on one day, and data is missing for three of the ten days.\"\n:::\n\n## Where this is used\n\nA weather station loses its connection for two hours. For the daily temperature, the technicians fill the gap with values between the last and the next one, and mark them as estimated. For rain they do not, because rain can start and stop at any time.\n\n## Guided practice\n\n1. What is the median of the days with sales? Is it far from the average?\n2. What happens to `AVERAGE` if you type 0 in the three gaps?\n\n:::answer Check your work\n1: The six values are 1,200, 1,350, 1,400, 1,450, 1,500 and 1,600. The median is 1,425, close to 1,416.67. 2: It falls from 1,214.29 to 850.\n:::\n\n## Independent practice\n\nA survey asked 200 people for their income. 60 gave no answer. A colleague wants to remove these 60 rows and report the average. What question should you ask first?\n\n:::answer A possible answer\nWho are the 60? If mostly people with a high income did not answer, the average of the others is too low. Report that 30% gave no answer, and compare age or city of the two groups.\n:::\n\n## Common mistakes\n\n- **Typing 0 for \"unknown\".**\n- **`n/a`, `-`, `?` and empty** in the same column. Choose one way.\n- **Filling down in the wrong order.** Fill first, then sort.\n- **Not telling anybody** how many values were missing.\n\n## Key takeaways\n\n- A zero is a value. A gap is a question.\n- Count the gaps before you calculate.\n- Every treatment is a decision, so write it down.\n\n## Homework\n\nRecord something for ten days, such as steps or water, and leave two days empty on purpose. Work out three averages and write a short report in which the reader understands which one you chose, and why.",
+   "objectives": "Tell a real zero from a missing value\nFind gaps and fill them down when that is right\nChoose and explain a way to treat missing values",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Does `AVERAGE` include empty cells?",
+     "choices": [
+      "It shows an error",
+      "Yes, as 0",
+      "Yes, as 1",
+      "No, it skips them"
+     ],
+     "correctIndex": 3,
+     "explanation": "Empty cells and text are skipped, but zeros are counted."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is the difference between 0 and an empty cell in a sales list?",
+     "choices": [
+      "0 means that nothing was sold; empty means that we do not know",
+      "0 means that the value is missing",
+      "Empty means that the shop was closed",
+      "There is no difference"
+     ],
+     "correctIndex": 0,
+     "explanation": "A zero is a value, and a gap is a question."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Numbers are in 7 of 10 cells and their sum is 8,500. Which formula gives 850?",
+     "choices": [
+      "`=AVERAGE(B2:B11)`",
+      "`=SUM(B2:B11)/COUNT(B2:B11)`",
+      "`=SUM(B2:B11)/ROWS(B2:B11)`",
+      "`=MEDIAN(B2:B11)`"
+     ],
+     "correctIndex": 2,
+     "explanation": "`ROWS` counts all 10 rows, also those without a number."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How do you select all empty cells in a column at once?",
+     "choices": [
+      "Sort A to Z",
+      "Go To Special → Blanks",
+      "Ctrl + A",
+      "Remove Duplicates"
+     ],
+     "correctIndex": 1,
+     "explanation": "It is under Home → Find & Select."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "After Blanks are selected, you type `=`, press ↑ and Ctrl + Enter. What happens?",
+     "choices": [
+      "Only the first empty cell is filled",
+      "Every empty cell becomes 0",
+      "Every empty cell takes the value of the cell above",
+      "The empty rows are deleted"
+     ],
+     "correctIndex": 2,
+     "explanation": "Afterwards paste as values, so that sorting is safe."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "60 of 200 people did not give their income. Why can it be wrong to remove them?",
+     "choices": [
+      "Their income is 0",
+      "They may be different from the people who answered",
+      "140 rows are too few for `AVERAGE`",
+      "Excel cannot delete 60 rows"
+     ],
+     "correctIndex": 1,
+     "explanation": "If the gaps are not by chance, the rest is no longer typical."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You fill gaps with estimated values. What must you do?",
+     "choices": [
+      "Mark them and write down the rule",
+      "Colour the whole table",
+      "Round them to 10",
+      "Nothing, if the values look normal"
+     ],
+     "correctIndex": 0,
+     "explanation": "Others must be able to see what was measured and what was estimated."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "True or false? `=ROWS(B2:B11)-COUNT(B2:B11)` also counts cells with the text n/a as missing.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "`COUNT` counts only numbers, so text and empty cells are both missing."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "3.10 Data Cleaning Techniques",
+   "position": 38,
+   "focus": "## From a mess to a table\n\nYou now know the single tools. This lesson joins them into a **process** that you can use for every list, and that others can follow.\n\n**Before you start:** finish lessons 3.1 to 3.9. Open the sheet **3.10 Cleaning** in the [Unit 3 practice workbook](/course-files/excel/unit-3-practice.xlsx). It has eight rows with almost every problem from this unit.\n\n![Raw data on the left, clean data on the right](/course-img/excel/3-10-cleaning.svg)\n\n## Seven steps\n\n1. **Keep the original.** Work on a copy, or write the clean columns beside the raw ones.\n2. **Look** and write a quality report (lesson 3.1).\n3. **Text:** spaces, capitals, spellings.\n4. **Types:** real numbers and real dates.\n5. **Missing values:** mark them.\n6. **Repeats:** find them **after** cleaning, never before.\n7. **Check** and write down what you did.\n\nThe order matters. Two rows for `Priya Nair` and `priya  nair` are found as repeats only after step 3.\n\n## The mapping table\n\n`Hyd`, `Bombay`, `PUNE`: you could correct them with Find and Replace. If the list comes every month, a **mapping table** is better. In `G2:H7` each spelling stands beside the correct one:\n\n`=IF(TRIM(C2)=\"\",\"Unknown\",IFERROR(VLOOKUP(TRIM(C2),$G$2:$H$7,2,FALSE),\"CHECK\"))`\n\n- An empty cell gives Unknown.\n- A known spelling gives the correct city. `VLOOKUP` does not look at capitals.\n- A **new** spelling gives CHECK. You add it to the table, and next month it is known.\n\n## Repairing amounts and dates\n\n**Amounts** such as `1,200` or `₹ 800` as text: take out the signs one by one, then turn the text into a number:\n\n`=IF(E2=\"\",\"\",VALUE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(E2,\"₹\",\"\"),\" \",\"\"),\",\",\"\")))`\n\n**Dates** such as `05-03-2026` as text: keep real dates and build the others from their parts:\n\n`=IF(ISNUMBER(D2),D2,DATE(RIGHT(D2,4),MID(D2,4,2),LEFT(D2,2)))`\n\nThis is safe only if you **know** that the text is day-month-year. Ask, if you are not sure.\n\n## Step by step\n\nWrite the headings Name, City, Joined, Amount and Which time? in `J1:N1`.\n\n1. `J2`: `=PROPER(TRIM(B2))`\n2. `K2`: the mapping formula from above\n3. `L2`: the date formula, with a date format\n4. `M2`: the amount formula\n5. `N2`: `=COUNTIF($A$2:A2,A2)`\n6. Fill everything down to row 9.\n7. Filter `N` for 1, and look for CHECK and Unknown.\n\n:::answer Check your work\n| ID | Name | City | Joined | Amount |\n|---|---|---|---|---|\n| C01 | Ravi Kumar | Hyderabad | 2 Mar 2026 | 1,200 |\n| C02 | Priya Nair | Chennai | 4 Mar 2026 | 900 |\n| C03 | Arjun Das | Pune | 5 Mar 2026 | 1,500 |\n| C04 | Meera Shah | Mumbai | 9 Mar 2026 | 800 |\n| C05 | Kavya Rao | Unknown | 11 Mar 2026 | 650 |\n| C06 | Imran Khan | Hyderabad | 12 Mar 2026 | 1,100 |\n| C07 | Sahana Iyer | Chennai | 15 Mar 2026 | empty |\n\nThe second row for C02 has a 2 in `N` and is left out.\n:::\n\n## Prove it\n\n| Check | Raw | Clean |\n|---|---|---|\n| Rows | 8 | 7: one repeat removed |\n| Sum of the amounts | 5,050 | 6,150 |\n\nCan you explain the difference? + 1,200 and + 800 are now numbers, and − 900 is the repeat: 5,050 + 1,200 + 800 − 900 = 6,150. If you can explain every difference, your cleaning is right.\n\n## The cleaning log\n\n| Date | What | Rows | Decision |\n|---|---|---|---|\n| 30 Dec | City spellings corrected with the table | 4 | |\n| 30 Dec | Text amounts turned into numbers | 2 | |\n| 30 Dec | C02 was there twice | 1 | Second row left out |\n| 30 Dec | C05 without a city | 1 | Unknown; sales team asked |\n\nFour lines like these answer most questions your manager will ask.\n\n## Where this is used\n\nA charity gets donation lists from 20 volunteers. With one mapping table for the cities and the same seven steps, the list for the annual report is finished in an hour and not in a week. The log is part of the audit.\n\n## Guided practice\n\n1. Type `Hydrabad` in `C2`. What do you see, and what do you do?\n2. Why does the city formula use `TRIM` inside `VLOOKUP`?\n\n:::answer Check your work\n1: CHECK. Add `Hydrabad` with Hyderabad to the mapping table, and enlarge the range in the formula, or make the mapping table an Excel Table. 2: `hyderabad ` in row 8 has a space at the end. Without `TRIM` it would not be found.\n:::\n\n## Independent practice\n\nAdd three rows with new problems: a phone number in the city column, an amount `1.5k`, and a date from the year 2062. Which formulas find the problem, and which let it pass? Add one check that catches the date.\n\n:::answer Check your work\nThe city gives CHECK, and the amount gives `#VALUE!`. The date passes without a warning. A check: `=IF(L2>TODAY(),\"CHECK\",\"OK\")`.\n:::\n\n## Common mistakes\n\n- **Removing repeats first.** Different spellings are then not found.\n- **`IFERROR(…,\"\")`** in place of CHECK: the problem disappears.\n- **No values pasted.** Before you delete the raw columns, paste the clean ones as values.\n- **No log.** After two weeks you will not remember why 12 rows are missing.\n\n## Key takeaways\n\n- Copy, look, text, types, gaps, repeats, check.\n- A mapping table learns, and Find and Replace does not.\n- Explain every difference between raw and clean.\n\n## Homework\n\nAsk three people to type the same ten addresses without any rules. Join the lists and clean them with the seven steps. Hand in the clean table, the mapping table and a log.",
+   "objectives": "Clean a list in a fixed order with formulas\nCorrect spellings with a mapping table\nProve with checks that the cleaned data is right",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is the first step of cleaning?",
+     "choices": [
+      "Remove repeats",
+      "Delete empty rows",
+      "Keep a copy of the original",
+      "Make a chart"
+     ],
+     "correctIndex": 2,
+     "explanation": "You must always be able to go back."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why do you remove repeats only after you have cleaned the text?",
+     "choices": [
+      "It is faster",
+      "Different spellings hide repeats",
+      "Excel cannot remove repeats in text",
+      "Cleaning makes new repeats"
+     ],
+     "correctIndex": 1,
+     "explanation": "`Priya Nair` and `priya  nair` are the same only after cleaning."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is the advantage of a mapping table over Find and Replace?",
+     "choices": [
+      "It finds missing amounts",
+      "It needs no formula",
+      "It can be used again every month, and it shows new spellings",
+      "It changes the original"
+     ],
+     "correctIndex": 2,
+     "explanation": "A new spelling gives CHECK, and you add it once."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which formula turns the text `₹ 800` in `E2` into a number?",
+     "choices": [
+      "`=TRIM(E2)`",
+      "`=VALUE(SUBSTITUTE(SUBSTITUTE(E2,\"₹\",\"\"),\" \",\"\"))`",
+      "`=VALUE(\"₹\")`",
+      "`=ROUND(E2,0)`"
+     ],
+     "correctIndex": 1,
+     "explanation": "First take out the signs, then turn the rest into a number."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The raw sum is 5,050 and the clean sum is 6,150. What do you do?",
+     "choices": [
+      "Explain the difference row by row",
+      "Use the higher number",
+      "Use the average of both",
+      "Start again from the beginning"
+     ],
+     "correctIndex": 0,
+     "explanation": "If every difference has a reason, the cleaning is right."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "`=DATE(RIGHT(D2,4),MID(D2,4,2),LEFT(D2,2))` reads `05-03-2026` as:",
+     "choices": [
+      "26 March 2005",
+      "An error",
+      "3 May 2026",
+      "5 March 2026"
+     ],
+     "correctIndex": 3,
+     "explanation": "Year from the right, month from the middle, day from the left."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The mapping formula shows CHECK. What does this mean?",
+     "choices": [
+      "The spelling is not in the mapping table yet",
+      "The cell is empty",
+      "The city is correct",
+      "The row is a repeat"
+     ],
+     "correctIndex": 0,
+     "explanation": "Look at the entry and add it to the table."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? A cleaning log should also contain what you did **not** know.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Open questions and decisions are the most important part of the log."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "3.11 What-If Analysis",
+   "position": 39,
+   "focus": "## Try it before you do it\n\n\"What happens to our profit if we raise the price by 10?\" You could try it in real life and lose customers. Or you try it in Excel, where mistakes cost nothing.\n\n**Before you start:** finish lesson 2.2. Open the sheet **3.11 What-if** in the [Unit 3 practice workbook](/course-files/excel/unit-3-practice.xlsx).\n\n![Inputs, calculation and result of a small café](/course-img/excel/3-11-model.svg)\n\n## A model has three parts\n\nA **model** is a small copy of reality in numbers. The sheet describes a café:\n\n| Part | Cells | Content |\n|---|---|---|\n| **Inputs** (yellow) | `B1:B4` | Price 120, cups 500, cost of one cup 70, fixed cost 18,000 |\n| **Calculation** | `B6:B7` | Revenue `=B1*B2`, total cost `=B3*B2+B4` |\n| **Result** | `B8` | Profit `=B6-B7` = 7,000 |\n\nFixed cost is there even if nobody buys anything: rent, salaries. The cost of one cup is there for every cup: milk, coffee, cup.\n\nChange a yellow cell and the result changes. Never type a number into a formula of the model, or a question can no longer be asked.\n\n## One question, many answers: the data table\n\nWhat is the profit at a price of 110, 120, 130 and 140? A **data table** tries all of them for you.\n\n1. The prices are in `D2:D5`.\n2. In `E1`, one row **above** and one column to the **right**, type `=B8`.\n3. Select `D1:E5`.\n4. Data → What-If Analysis → **Data Table**.\n5. The prices stand in a **column**, so type `B1` in **Column input cell**. Leave the other box empty. → OK.\n\nExcel puts each price into `B1`, notes the profit and puts the old price back.\n\n:::answer Check your work\n| Price | Profit |\n|---|---|\n| 110 | 2,000 |\n| 120 | 7,000 |\n| 130 | 12,000 |\n| 140 | 17,000 |\n\nEvery 10 rupees more bring 5,000, if the number of cups stays at 500.\n:::\n\nBut will it stay at 500? If the price rises, fewer people will come. So you need two inputs.\n\n## Two inputs at once\n\n1. The prices are in `D9:D12`, and the numbers of cups in `E8:H8`.\n2. In the corner, `D8`, type `=B8` in place of the text.\n3. Select `D8:H12` → Data → What-If Analysis → **Data Table**.\n4. Row input cell: `B2` (cups). Column input cell: `B1` (price).\n\n![Profit for each price and number of cups](/course-img/excel/3-11-table.svg)\n\n:::answer Check your work\n| Price | 400 | 500 | 600 | 700 |\n|---|---|---|---|---|\n| 110 | −2,000 | 2,000 | 6,000 | 10,000 |\n| 120 | 2,000 | 7,000 | 12,000 | 17,000 |\n| 130 | 6,000 | 12,000 | 18,000 | 24,000 |\n| 140 | 10,000 | 17,000 | 24,000 | 31,000 |\n:::\n\nNow you can read a decision from the table. At 120 with 500 cups you earn 7,000. If the price goes up to 140 and 100 customers stay away, you still earn 10,000.\n\n## Rules for data tables\n\n- The input cells must be on the **same sheet** as the table.\n- You cannot change or delete a single result. Delete the whole block.\n- With very large tables, Excel becomes slow. Formulas → Calculation Options → **Automatic Except for Data Tables** helps. Then press **F9** to update.\n\n## Which input matters most?\n\nChange each input by 10%, one after the other, and note the profit:\n\n| Change | Profit | Difference |\n|---|---|---|\n| Price +10% (132) | 13,000 | +6,000 |\n| Cups +10% (550) | 9,500 | +2,500 |\n| Cost of one cup −10% (63) | 10,500 | +3,500 |\n| Fixed cost −10% (16,200) | 8,800 | +1,800 |\n\nThe price has the strongest effect. This is called **sensitivity analysis**, and managers love it, because it shows where to look first.\n\n## Where this is used\n\nA tutor plans group classes. The table shows the income for 4 to 10 students and three prices. She sees at once that six students at the middle price are enough for the room, and decides without fear.\n\n## Guided practice\n\n1. What is the profit if milk becomes more expensive and one cup costs 80?\n2. Add a second result to the first table: the revenue.\n\n:::answer Check your work\n1: 2,000. 2: Type `=B6` in `F1`, select `D1:F5` and make the table again. Revenue at 130 is 65,000.\n:::\n\n## Independent practice\n\nBuild a model for a school trip: bus 12,000, entry fee 150 for each student, 40 students. Result: the cost for each student. Make a data table for 25, 30, 35, 40 and 45 students.\n\n:::answer Check your work\nCost for each student = 12,000 ÷ students + 150. The results are 630, 550, 492.86, 450 and 416.67.\n:::\n\n## Common mistakes\n\n- **Row and column input cells swapped.** Look at one result you can check by hand.\n- **The result formula in the wrong cell** of a one-variable table.\n- **Numbers typed into the formulas** of the model.\n- **Believing the model.** It is only as good as its assumptions. Write them down.\n\n## Key takeaways\n\n- Inputs, calculation and result are kept apart.\n- A data table answers many what-if questions at once.\n- Change one input after the other to see which one matters most.\n\n## Homework\n\nMake a model of something you plan: a trip, a party or a small business. Use at least four inputs. Make one data table with two inputs, and write three sentences: the decision, the most important input, and the assumption you trust least.",
+   "objectives": "Build a model with inputs, calculations and results\nAnswer what-if questions with one-variable and two-variable data tables\nSay which input matters most",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What are the inputs of a model?",
+     "choices": [
+      "The formulas",
+      "The headings",
+      "The results",
+      "The values you can change"
+     ],
+     "correctIndex": 3,
+     "explanation": "Keep them in cells of their own, marked with a colour."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "A café sells 500 cups at 120. One cup costs 70 and the fixed cost is 18,000. What is the profit?",
+     "choices": [
+      "42,000",
+      "60,000",
+      "7,000",
+      "25,000"
+     ],
+     "correctIndex": 2,
+     "explanation": "500 × (120 − 70) − 18,000 = 7,000."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The prices stand in a column. Where do you enter the price cell in the Data Table window?",
+     "choices": [
+      "Column input cell",
+      "In the corner of the table",
+      "Row input cell",
+      "In both boxes"
+     ],
+     "correctIndex": 0,
+     "explanation": "The values are in a column, so they replace the column input cell."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Where does the result formula stand in a table with two variables?",
+     "choices": [
+      "In the top left corner",
+      "Below the table",
+      "In the top right corner",
+      "In every cell"
+     ],
+     "correctIndex": 0,
+     "explanation": "The corner is the meeting point of the row and the column of inputs."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What happens to your price cell when Excel calculates a data table?",
+     "choices": [
+      "It becomes the average price",
+      "It keeps its old value",
+      "It gets the last price of the table",
+      "It becomes empty"
+     ],
+     "correctIndex": 1,
+     "explanation": "Excel only tries the values and then goes back."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Price +10% raises the profit by 6,000, and fixed cost −10% by 1,800. What do you learn?",
+     "choices": [
+      "The model is wrong",
+      "Fixed cost is not important at all",
+      "The profit reacts more strongly to the price",
+      "The price should always be raised"
+     ],
+     "correctIndex": 2,
+     "explanation": "Sensitivity shows where a change has the largest effect. It does not say what customers will do."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The cost of a bus is 12,000 and the entry fee is 150. What does each of 30 students pay?",
+     "choices": [
+      "450",
+      "550",
+      "580",
+      "400"
+     ],
+     "correctIndex": 1,
+     "explanation": "12,000 ÷ 30 + 150 = 550."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? You can delete a single result inside a data table.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "A data table is one block. Delete all of its results together."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "3.12 Goal Seek",
+   "position": 40,
+   "focus": "## Asking backwards\n\nWhat-if asks: \"If I sell 600 cups, what do I earn?\" Often the question is the other way round: \"I need 15,000. **How many cups must I sell?**\" Goal Seek tries values until the result fits.\n\n**Before you start:** finish lesson 3.11. Open the sheet **3.12 Goal Seek** in the [Unit 3 practice workbook](/course-files/excel/unit-3-practice.xlsx).\n\n![Goal Seek changes the number of cups until the profit is 15,000](/course-img/excel/3-12-goal.svg)\n\n## Three fields\n\nData → What-If Analysis → **Goal Seek**:\n\n| Field | Meaning | Example |\n|---|---|---|\n| **Set cell** | The result. It must hold a **formula** | `B8` (profit) |\n| **To value** | What you want, typed as a number | `15000` |\n| **By changing cell** | The input Excel may change. It must hold a **typed value** | `B2` (cups) |\n\n## Step by step\n\n1. **Break-even:** set `B8` to `0` by changing `B2`. You get **360** cups. Below this number the café loses money. Press **Cancel** to keep the old value.\n2. **Goal:** set `B8` to `15000` by changing `B2`. You get **660** cups.\n3. **Another way to the same goal:** set `B8` to `15000` by changing `B1`, with 500 cups. You get a price of **136**.\n\nNow you have two plans: 160 more cups, or 16 more for each cup. Which one is easier in real life? This is a question for a human being, not for Excel.\n\n:::warning OK overwrites the input\nGoal Seek writes its answer into the input cell. Note the old value, press Cancel, or use Ctrl + Z.\n:::\n\n## Two more examples on the sheet\n\n- **Marks:** three tests are 72, 65 and 80. The average of four must be 75. Set `E5` to `75` by changing `E4`. You need **83**.\n- **Loan:** 500,000 at 9% for 60 months costs 10,379.18 a month. You can pay 15,000. Set `H4` to `15000` by changing `H1`. You can borrow about **722,600**.\n\n## The same with a formula\n\nSimple questions can be solved with a little algebra. The advantage: a formula updates.\n\n| Question | Formula | Result |\n|---|---|---|\n| Break-even | `=B4/(B1-B3)` | 360 |\n| Cups for a profit of 15,000 | `=(15000+B4)/(B1-B3)` | 660 |\n| Fourth test | `=75*4-SUM(E1:E3)` | 83 |\n\nPrice minus the cost of one cup, here 50, is what each cup gives towards the fixed cost. 18,000 ÷ 50 = 360.\n\n## Limits\n\n- Only **one** input can change. For several inputs and conditions there is the **Solver** add-in (File → Options → Add-ins).\n- The answer is close, but not always exact: 359.9998 instead of 360. Round it, and think about the direction: 360.2 cups means 361.\n- Sometimes there is **no** answer, or more than one. Then the starting value matters. Begin with a sensible number.\n- It works once. When an input changes, start it again.\n\n## Where this is used\n\nA family wants a house loan and can pay 25,000 a month. The bank employee uses Goal Seek and says at once how much they can borrow. Then he changes the rate by half a per cent, to show the risk.\n\n## Guided practice\n\n1. How much may one cup cost at most, so that the café earns 10,000 with 500 cups at 120?\n2. How many months does it take to pay back the loan of 500,000 with 12,000 a month?\n\n:::answer Check your work\n1: Set `B8` to 10000 by changing `B3`: 64. 2: Set `H4` to 12000 by changing `H3`: about 50.1 months, so 51 payments, the last one smaller.\n:::\n\n## Independent practice\n\nYou save 5,000 a month at 7% interest a year. After how many months do you have 500,000? Build the model with `=FV(rate/12,months,-5000)`.\n\n:::answer Check your work\nAbout 79 months. `=NPER(7%/12,-5000,0,500000)` gives 79.01.\n:::\n\n## Common mistakes\n\n- **The changing cell holds a formula.** Excel refuses it.\n- **No connection** between the two cells: the result does not move, and no solution is found.\n- **A percentage typed wrongly:** for 9% as a goal, type `0.09` or `9%`, not `9`.\n- **Taking the first answer** without asking whether it is possible. −40 cups is not a plan.\n\n## Key takeaways\n\n- Set cell: a formula. Changing cell: a typed input.\n- Goal Seek answers \"what do I need for…?\" for one input.\n- Check, round in the right direction, and ask whether the answer makes sense.\n\n## Homework\n\nFind three questions of the type \"What do I need for…?\" in your life: marks, savings, a sale. Solve each with Goal Seek, and one of them also with a formula.",
+   "objectives": "Find the input that leads to a wanted result\nCalculate a break-even point with Goal Seek and with a formula\nKnow the limits of Goal Seek",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What must the set cell contain?",
+     "choices": [
+      "A typed number",
+      "A formula",
+      "Nothing",
+      "Text"
+     ],
+     "correctIndex": 1,
+     "explanation": "Goal Seek changes an input until the formula gives the wanted result."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "How many inputs can Goal Seek change at once?",
+     "choices": [
+      "As many as you like",
+      "Two",
+      "One",
+      "Three"
+     ],
+     "correctIndex": 2,
+     "explanation": "For several inputs, use Solver."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The fixed cost is 18,000 and each cup gives 50 after its own cost. Where is break-even?",
+     "choices": [
+      "360 cups",
+      "36 cups",
+      "50 cups",
+      "900 cups"
+     ],
+     "correctIndex": 0,
+     "explanation": "18,000 ÷ 50 = 360."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What happens to the input cell if you press OK?",
+     "choices": [
+      "It gets the new value",
+      "It is locked",
+      "It becomes a formula",
+      "It stays the same"
+     ],
+     "correctIndex": 0,
+     "explanation": "Note the old value first, or press Cancel."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Goal Seek says 360.2 units for a profit of 0. How many units do you plan?",
+     "choices": [
+      "360.2",
+      "361",
+      "300",
+      "360"
+     ],
+     "correctIndex": 1,
+     "explanation": "At 360 there is still a small loss, so round up."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Three tests are 60, 70 and 80. What is needed in the fourth for an average of 75?",
+     "choices": [
+      "85",
+      "75",
+      "100",
+      "90"
+     ],
+     "correctIndex": 3,
+     "explanation": "4 × 75 = 300, and 300 − 210 = 90."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Goal Seek finds no solution, and the result does not move at all. What is the most likely reason?",
+     "choices": [
+      "The goal is too small",
+      "The goal is a round number",
+      "The result does not depend on the changing cell",
+      "The sheet has too many rows"
+     ],
+     "correctIndex": 2,
+     "explanation": "There must be a chain of formulas from the input to the result."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? The answer from Goal Seek updates when you change another input later.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It works once. A formula would update."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "3.13 Scenario Manager",
+   "position": 41,
+   "focus": "## Three possible futures\n\nA single plan is almost never right. Managers therefore ask for three: What if things go well? What if they go as expected? What if they go badly? With the **Scenario Manager** you save each set of inputs under a name and switch with two clicks.\n\n**Before you start:** finish lesson 3.11. Open the sheet **3.13 Scenarios** in the [Unit 3 practice workbook](/course-files/excel/unit-3-practice.xlsx).\n\n![Profit in the bad, normal and good scenario](/course-img/excel/3-13-scenarios.svg)\n\n## Scenario, data table or Goal Seek?\n\n| Question | Tool |\n|---|---|\n| What happens for **many values** of one or two inputs? | Data Table |\n| What **input** do I need for a result? | Goal Seek |\n| What happens if **several inputs** change together? | Scenario Manager |\n\nIn a bad month, the price, the number of customers and the cost of milk may all be worse at the same time. A data table can change only two of them.\n\n## First, give names to the cells\n\nThe report shows cell addresses, unless the cells have names. Select `A1:B8` → Formulas → **Create from Selection** → tick only **Left column**. Now the report shows `Profit` and not `$B$8`.\n\n## Step by step: three scenarios\n\n1. Data → What-If Analysis → **Scenario Manager** → **Add**.\n2. Name: `Normal`. Changing cells: `B1:B3`. → OK.\n3. Keep the values 120, 500 and 70 → **Add**.\n4. Name: `Good` → values 130, 600 and 68 → **Add**.\n5. Name: `Bad` → values 115, 380 and 75 → **OK**.\n6. Select a scenario and press **Show**. The inputs and the profit change.\n7. Show **Normal** at the end, so that nobody works with the wrong numbers.\n\n:::answer Check your work\n| | Bad | Normal | Good |\n|---|---|---|---|\n| Price | 115 | 120 | 130 |\n| Cups | 380 | 500 | 600 |\n| Cost of one cup | 75 | 70 | 68 |\n| **Profit** | **−2,800** | **7,000** | **19,200** |\n:::\n\n## The report\n\nIn the Scenario Manager press **Summary**, choose **Scenario summary** and type `B8` as the result cell. Excel makes a new sheet with all scenarios beside each other.\n\n:::note The report does not update\nIt is a photo of this moment. If you change the model, delete the report and make a new one.\n:::\n\n## A table that updates\n\nFor a report that is always right, write the scenarios beside each other and calculate each column with the same formula, as in the solutions file: `=(B12-B14)*B13-B15`. For a drop-down, combine data validation with `INDEX` and `MATCH`: the model takes the inputs of the scenario you choose. Many companies work like this, because everybody can see the numbers.\n\n## What makes a good scenario?\n\n- **Possible, not extreme.** Bad means \"one month in ten\", not \"the end of the world\".\n- **Inputs that fit together.** If the price goes up, the number of customers rarely goes up as well.\n- **A reason for every number:** \"380, as in the rainy July\".\n- **A consequence.** What will you do if the bad case comes?\n\n## Where this is used\n\nA small company plans the coming year with three scenarios. The bad one shows a loss from August. So it talks to the bank in February, while the numbers still look good.\n\n## Guided practice\n\n1. Add a scenario `New machine`: price 120, 500 cups, cost of one cup 62, fixed cost 21,000. You need `B4` as a changing cell too.\n2. Is the machine a good idea in the normal case?\n\n:::answer Check your work\n1: Edit the scenarios so that the changing cells are `B1:B4`. 2: 500 × (120 − 62) − 21,000 = 8,000. That is 1,000 more than the 7,000 without the machine.\n:::\n\n## Independent practice\n\nAt how many cups are both ways, with and without the machine, equally good? Use algebra or Goal Seek.\n\n:::answer Check your work\nThe machine saves 8 for each cup and costs 3,000 more each month: 3,000 ÷ 8 = 375 cups. With fewer cups, the old way is better. In the bad case with 380 cups, the machine hardly helps.\n:::\n\n## Common mistakes\n\n- **Changing cells with formulas.** The scenario overwrites them with numbers.\n- **Leaving the bad scenario on** and saving the file.\n- **Only the best case** in the presentation.\n- **Three scenarios without a reason** for the numbers.\n\n## Key takeaways\n\n- A scenario is a named set of inputs that fit together.\n- Name the cells first; the report is then easy to read.\n- The summary does not update. For a living report, use columns with formulas.\n\n## Homework\n\nTake the model of your lesson 3.11 homework and make three scenarios with a reason for every number. Make a summary report and write for each scenario what you would do.",
+   "objectives": "Save several sets of inputs under names\nSwitch between a good, a normal and a bad case\nMake a summary report and present it clearly",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does a scenario store?",
+     "choices": [
+      "A set of input values under a name",
+      "A chart",
+      "A list of errors",
+      "A copy of the workbook"
+     ],
+     "correctIndex": 0,
+     "explanation": "Show puts these values into the changing cells."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Price, customers and cost change at the same time. Which tool fits?",
+     "choices": [
+      "Goal Seek",
+      "Data Table",
+      "Scenario Manager",
+      "Text to Columns"
+     ],
+     "correctIndex": 2,
+     "explanation": "A data table can change at most two inputs."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The summary shows `$B$8` in place of Profit. What did you forget?",
+     "choices": [
+      "To name the cells",
+      "To format the cell",
+      "To save the file",
+      "To sort the scenarios"
+     ],
+     "correctIndex": 0,
+     "explanation": "With names, the report shows words."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? The scenario summary updates when you change the model.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It is a copy of one moment. Make it again after a change."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What is wrong with a scenario \"Good\" with a much higher price **and** many more customers, without any reason?",
+     "choices": [
+      "It has too few inputs",
+      "The profit is too high for Excel",
+      "The inputs do not fit together",
+      "A good scenario needs a loss"
+     ],
+     "correctIndex": 2,
+     "explanation": "A higher price usually brings fewer customers, unless there is a reason such as a new location."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What should you do after you have shown the bad scenario to somebody?",
+     "choices": [
+      "Change the formulas",
+      "Show the normal scenario again",
+      "Protect the sheet",
+      "Delete the bad scenario"
+     ],
+     "correctIndex": 1,
+     "explanation": "Otherwise others may go on working with the bad numbers."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A machine saves 8 for each cup and costs 3,000 more a month. From how many cups is it worth it?",
+     "choices": [
+      "More than 240",
+      "More than 375",
+      "More than 3,000",
+      "More than 300"
+     ],
+     "correctIndex": 1,
+     "explanation": "3,000 ÷ 8 = 375."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which question belongs to Goal Seek and not to the Scenario Manager?",
+     "choices": [
+      "How do three plans compare?",
+      "What if price and cost change together?",
+      "What happens in a bad month?",
+      "How many cups do I need for a profit of 15,000?"
+     ],
+     "correctIndex": 3,
+     "explanation": "Goal Seek looks for one input that leads to a wanted result."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "3.14 Unit 3 Exam and Practical Assignment",
+   "position": 42,
+   "focus": "## How this works\n\n1. **Practical assignment** (about 100 minutes): two parts in Excel. Your teacher marks them with the points below.\n2. **Unit exam** (about 30 minutes): 24 questions with automatic marking, at the end of this page. You need **80%** to finish the unit, and you can try again.\n\n**Before you start:** finish lessons 3.1 to 3.13.\n\n## Part 1: the customer database\n\n:::note The situation\nThree branches have typed their customers into one list. The sales manager wants to send an invitation to every customer, exactly once, and wants to know how many customers live in each city.\n:::\n\nDownload the [customer database](/course-files/excel/customer-database.xlsx).\n\n**Tasks**\n\n1. Save the file as `Unit3-Customers-YourName.xlsx`. Keep the sheet `Data` as it is, and work on a copy named `Clean`.\n2. Write a quality report on a sheet named `Log`: each problem, the number of rows and your decision.\n3. Clean the names.\n4. Correct the cities with a mapping table: Hyderabad, Chennai, Mumbai, Pune, Delhi and Kolkata.\n5. Remove repeated customers by Customer ID.\n6. Mark customers without an email.\n7. On a sheet named `Summary`, show the customers for each city and for each type.\n8. Put a drop-down list with the six cities on the City column, so that no new spelling can appear.\n\n**Check your numbers**\n\n| What | Result |\n|---|---|\n| Rows in the raw list | 212 |\n| Customers after cleaning | 200 |\n| Repeated rows | 12 |\n| Raw rows with wrong spaces or capitals in the name | 68 |\n| Customers without an email | 17 |\n| Customers in Hyderabad | 36 |\n| Customers in Mumbai | 28 |\n| Online customers | 56 |\n\n## Part 2: a lunch service\n\n:::note The situation\nA lunch service sells 600 meals a month at 250. Each meal costs 160 to make, and the fixed cost is 45,000 a month.\n:::\n\n9. Build a model with inputs, calculation and result on a sheet named `Model`.\n10. Make a data table for prices of 230 to 280 in steps of 10, and for 500, 600 and 700 meals.\n11. Find with Goal Seek the break-even point, and the price for a profit of 18,000 with 600 meals. Write both answers beside the model.\n12. Make the scenarios Normal, Bad (240, 520 meals, cost 165) and Good (260, 700 meals, cost 155), with a summary.\n13. Write three sentences for the owner: result, risk, recommendation.\n\n**Check your numbers:** profit 9,000; break-even 500 meals; price 265; Bad −6,000; Good 28,500.\n\n## How it is marked (60 points)\n\n| What | Points |\n|---|---|\n| Quality report and log with decisions | 10 |\n| Names, cities and repeats are right | 16 |\n| Mapping table and drop-down list work | 8 |\n| Summary by city and type | 6 |\n| Model without typed numbers in the formulas | 6 |\n| Data table, Goal Seek and scenarios are right | 10 |\n| Three clear sentences for the owner | 4 |\n\nTry it on your own first, then compare part 1 with the [customer solution](/course-files/excel/customer-database-solution.xlsx).\n\n## A quick check before the exam\n\nCan you do these without looking them up?\n\n- Say what `COUNT` and `COUNTA` tell you about a column.\n- Explain why repeats are removed after cleaning.\n- Write the rule that colours a whole row.\n- Choose between a data table, Goal Seek and scenarios.\n\nIf one of them is difficult, go back to lessons 3.1, 3.10, 3.8 or 3.13 first.",
+   "objectives": "Show what you have learned in lessons 3.1 to 3.13\nClean a real-looking customer list and answer a business question with a model",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "`COUNTA` gives 80 and `COUNT` gives 78 for a column of prices. What do you look for?",
+     "choices": [
+      "Two prices stored as text",
+      "Two negative prices",
+      "Two empty cells",
+      "Two repeated prices"
+     ],
+     "correctIndex": 0,
+     "explanation": "Two cells are filled, but not with numbers."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is the quickest test for impossible values in a column of ages?",
+     "choices": [
+      "`LEN`",
+      "`MIN` and `MAX`",
+      "`SUM`",
+      "`UPPER`"
+     ],
+     "correctIndex": 1,
+     "explanation": "Typing mistakes are usually the smallest or the largest value."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You sort only the salary column and refuse to expand the selection. What happens?",
+     "choices": [
+      "The salaries no longer belong to the right people",
+      "Excel deletes the names",
+      "The list is sorted correctly",
+      "The formulas are lost"
+     ],
+     "correctIndex": 0,
+     "explanation": "Always click one cell and let Excel move whole rows."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A filter is on. Which formula gives the average of the visible rows?",
+     "choices": [
+      "`=AVERAGEIF(E2:E13,\">0\")`",
+      "`=SUBTOTAL(101,E2:E13)`",
+      "`=AVERAGE(E2:E13)`",
+      "`=SUBTOTAL(109,E2:E13)`"
+     ],
+     "correctIndex": 1,
+     "explanation": "101 means average and 109 means sum."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You want to keep the newest order of each customer. What do you do before Remove Duplicates?",
+     "choices": [
+      "Sort by date, oldest first",
+      "Filter for the newest month",
+      "Sort by date, newest first",
+      "Nothing"
+     ],
+     "correctIndex": 2,
+     "explanation": "Excel keeps the first row of each group."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which two rows does Remove Duplicates treat as the same?",
+     "choices": [
+      "`Hyd` and `Hyderabad`",
+      "`Ravi` and `Ravi K`",
+      "`a@x.com` and `A@X.COM`",
+      "`a@x.com` and `a@x.com ` with a space"
+     ],
+     "correctIndex": 2,
+     "explanation": "Capitals make no difference, but a space does."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A CSV file has the code `0071`. How does it stay complete in Text to Columns?",
+     "choices": [
+      "Choose Fixed width",
+      "Set the column to Text in step 3",
+      "Set the column to General in step 3",
+      "Sort the column first"
+     ],
+     "correctIndex": 1,
+     "explanation": "General turns it into the number 71."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Text to Columns shows 4 March for a date that means 3 April. What was wrong in step 3?",
+     "choices": [
+      "The destination",
+      "The text qualifier",
+      "The order of day and month: DMY was needed",
+      "The separator"
+     ],
+     "correctIndex": 2,
+     "explanation": "MDY reads the first number as the month."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What do you type before you press Ctrl + E?",
+     "choices": [
+      "The number of rows",
+      "A formula",
+      "The heading only",
+      "One example of the result"
+     ],
+     "correctIndex": 3,
+     "explanation": "Flash Fill learns from the example."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which result updates by itself when the name in `A2` changes?",
+     "choices": [
+      "`=PROPER(TRIM(A2))`",
+      "A name made by Flash Fill",
+      "A name made by Text to Columns",
+      "A name made by Find and Replace"
+     ],
+     "correctIndex": 0,
+     "explanation": "Only a formula stays connected to the data."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You replace `Mum` by `Mumbai`, and some cells become `Mumbaibai`. Which option was missing?",
+     "choices": [
+      "Match entire cell contents",
+      "Match case",
+      "Look in: Formulas",
+      "Within: Sheet"
+     ],
+     "correctIndex": 0,
+     "explanation": "Mum is also part of the word Mumbai."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which search finds a real question mark?",
+     "choices": [
+      "`~?`",
+      "`?`",
+      "`*?`",
+      "`\"?\"`"
+     ],
+     "correctIndex": 0,
+     "explanation": "The sign `~` takes away the special meaning."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which rule gives a drop-down list in a cell?",
+     "choices": [
+      "Conditional Formatting",
+      "Goal Seek",
+      "Text to Columns",
+      "Data Validation, List"
+     ],
+     "correctIndex": 3,
+     "explanation": "The source can be a range or typed words."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which entry can break a validation rule without a warning?",
+     "choices": [
+      "A value chosen from the list",
+      "A value typed after F2",
+      "A typed value",
+      "A pasted value"
+     ],
+     "correctIndex": 3,
+     "explanation": "Validation does not check pasted data."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which formula colours the rows of `A2:F50` in which column F is \"Late\"?",
+     "choices": [
+      "`=F$2=\"Late\"`",
+      "`=$F$2=\"Late\"`",
+      "`=$F2=\"Late\"`",
+      "`=A2=\"Late\"`"
+     ],
+     "correctIndex": 2,
+     "explanation": "The column is locked, and the row is free."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Sales are 100, 200, empty and 0. What does `AVERAGE` give?",
+     "choices": [
+      "75",
+      "An error",
+      "150",
+      "100"
+     ],
+     "correctIndex": 3,
+     "explanation": "(100 + 200 + 0) ÷ 3 = 100. The empty cell is skipped, and the zero counts."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which statement about missing values is right?",
+     "choices": [
+      "Always use the average",
+      "Report how many are missing, and what you did with them",
+      "Always replace them with 0",
+      "Always delete the row"
+     ],
+     "correctIndex": 1,
+     "explanation": "The right treatment depends on the question, but it must be visible."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does a mapping table do?",
+     "choices": [
+      "It stores old versions",
+      "It gives the correct spelling for each known variant",
+      "It shows cities on a map",
+      "It counts repeats"
+     ],
+     "correctIndex": 1,
+     "explanation": "The clean value is found with a lookup."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Raw sum 10,000, clean sum 9,200. One repeat of 1,300 was removed. What else must have happened?",
+     "choices": [
+      "An amount of 2,100 was deleted",
+      "Another repeat of 800 was removed",
+      "Amounts of 500 in total were turned from text into numbers",
+      "Nothing else"
+     ],
+     "correctIndex": 2,
+     "explanation": "10,000 − 1,300 = 8,700, and 9,200 − 8,700 = 500."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A data table has prices in a column and quantities in a row. Which cell belongs in Row input cell?",
+     "choices": [
+      "The first cell of the table",
+      "The quantity cell of the model",
+      "The profit cell",
+      "The price cell of the model"
+     ],
+     "correctIndex": 1,
+     "explanation": "The values in the row are quantities, so they replace the quantity cell."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which question is made for Goal Seek?",
+     "choices": [
+      "How do three plans compare?",
+      "What is the profit at five different prices?",
+      "Which rows are repeated?",
+      "Which price gives a profit of 20,000?"
+     ],
+     "correctIndex": 3,
+     "explanation": "One wanted result, one input to change."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A meal sells for 250 and costs 160, with a fixed cost of 45,000. Where is break-even?",
+     "choices": [
+      "500 meals",
+      "180 meals",
+      "281 meals",
+      "450 meals"
+     ],
+     "correctIndex": 0,
+     "explanation": "45,000 ÷ (250 − 160) = 500."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? The scenario summary must be made again after the model has changed.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "It is a fixed copy and does not update."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? You should clean the only copy of a list, so that there is no confusion.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Always keep the original, so that you can go back and compare."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}

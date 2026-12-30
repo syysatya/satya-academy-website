@@ -110,20 +110,47 @@ Use IFERROR and IFNA without hiding real mistakes
 Prevent errors by checking the input first'),
   (28,'2.15 Unit 2 Exam and Practical Assignment','Unit 2: Excel Formulas and Functions',120,'Show what you have learned in lessons 2.1 to 2.14
 Build a payroll that takes every rate from one place'),
-  (29,'3.1 Data Types and Data Quality','Unit 3: Data Cleaning and Analysis',0,''),
-  (30,'3.2 Sorting and Filtering','Unit 3: Data Cleaning and Analysis',0,''),
-  (31,'3.3 Remove Duplicates','Unit 3: Data Cleaning and Analysis',0,''),
-  (32,'3.4 Text to Columns','Unit 3: Data Cleaning and Analysis',0,''),
-  (33,'3.5 Flash Fill','Unit 3: Data Cleaning and Analysis',0,''),
-  (34,'3.6 Find and Replace','Unit 3: Data Cleaning and Analysis',0,''),
-  (35,'3.7 Data Validation','Unit 3: Data Cleaning and Analysis',0,''),
-  (36,'3.8 Conditional Formatting','Unit 3: Data Cleaning and Analysis',0,''),
-  (37,'3.9 Handling Missing Values','Unit 3: Data Cleaning and Analysis',0,''),
-  (38,'3.10 Data Cleaning Techniques','Unit 3: Data Cleaning and Analysis',0,''),
-  (39,'3.11 What-If Analysis','Unit 3: Data Cleaning and Analysis',0,''),
-  (40,'3.12 Goal Seek','Unit 3: Data Cleaning and Analysis',0,''),
-  (41,'3.13 Scenario Manager','Unit 3: Data Cleaning and Analysis',0,''),
-  (42,'3.14 Unit 3 Exam and Practical Assignment','Unit 3: Data Cleaning and Analysis',0,''),
+  (29,'3.1 Data Types and Data Quality','Unit 3: Data Cleaning and Analysis',45,'Recognise text, numbers, dates, TRUE/FALSE and errors in a list
+Check a list for the six usual quality problems
+Write a short quality report before you analyse'),
+  (30,'3.2 Sorting and Filtering','Unit 3: Data Cleaning and Analysis',45,'Sort by one or more columns without mixing up rows
+Filter by text, numbers and dates
+Calculate only the visible rows with SUBTOTAL'),
+  (31,'3.3 Remove Duplicates','Unit 3: Data Cleaning and Analysis',40,'Tell true duplicates from repeated values
+Find duplicates with COUNTIF before you delete anything
+Use Remove Duplicates and check the result'),
+  (32,'3.4 Text to Columns','Unit 3: Data Cleaning and Analysis',40,'Split one column into several with a separator or a fixed width
+Choose the right type for each new column
+Repair dates that were read in the wrong order'),
+  (33,'3.5 Flash Fill','Unit 3: Data Cleaning and Analysis',35,'Split, join and reshape text by giving one example
+Check the result and give a second example when needed
+Choose between Flash Fill and a formula'),
+  (34,'3.6 Find and Replace','Unit 3: Data Cleaning and Analysis',40,'Replace values safely with the right options
+Search with the wildcards * ? and ~
+Find and change formats, and search a whole workbook'),
+  (35,'3.7 Data Validation','Unit 3: Data Cleaning and Analysis',50,'Allow only sensible entries with rules for numbers, dates and lists
+Write helpful messages for the person who types
+Build a list that depends on another list'),
+  (36,'3.8 Conditional Formatting','Unit 3: Data Cleaning and Analysis',45,'Highlight cells with ready-made rules, data bars and colour scales
+Colour whole rows with a formula
+Manage the order of several rules'),
+  (37,'3.9 Handling Missing Values','Unit 3: Data Cleaning and Analysis',40,'Tell a real zero from a missing value
+Find gaps and fill them down when that is right
+Choose and explain a way to treat missing values'),
+  (38,'3.10 Data Cleaning Techniques','Unit 3: Data Cleaning and Analysis',55,'Clean a list in a fixed order with formulas
+Correct spellings with a mapping table
+Prove with checks that the cleaned data is right'),
+  (39,'3.11 What-If Analysis','Unit 3: Data Cleaning and Analysis',45,'Build a model with inputs, calculations and results
+Answer what-if questions with one-variable and two-variable data tables
+Say which input matters most'),
+  (40,'3.12 Goal Seek','Unit 3: Data Cleaning and Analysis',35,'Find the input that leads to a wanted result
+Calculate a break-even point with Goal Seek and with a formula
+Know the limits of Goal Seek'),
+  (41,'3.13 Scenario Manager','Unit 3: Data Cleaning and Analysis',40,'Save several sets of inputs under names
+Switch between a good, a normal and a bad case
+Make a summary report and present it clearly'),
+  (42,'3.14 Unit 3 Exam and Practical Assignment','Unit 3: Data Cleaning and Analysis',130,'Show what you have learned in lessons 3.1 to 3.13
+Clean a real-looking customer list and answer a business question with a model'),
   (43,'4.1 Introduction to Pivot Tables','Unit 4: Pivot Tables and Dashboards',0,''),
   (44,'4.2 Creating Pivot Tables','Unit 4: Pivot Tables and Dashboards',0,''),
   (45,'4.3 Grouping and Summarizing Data','Unit 4: Pivot Tables and Dashboards',0,''),
