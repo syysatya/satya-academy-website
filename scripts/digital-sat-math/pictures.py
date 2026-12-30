@@ -42,7 +42,36 @@ class Graph:
         p, q = self.p(x, y); self.top.append(f'<circle cx="{p}" cy="{q}" r="4.5" fill="{color}"/>' + (self.text(x, y, t, dx, dy, 13, anchor, color) if t else "")); return self
     def label(self, x, y, t, color=BLUE, anchor="start"): self.top.append(self.text(x, y, t, 0, 0, 14, anchor, color, "italic")); return self
     def svg(self): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" width="{self.w}" height="{self.h}" role="img" font-family="Figtree,Arial,sans-serif"><title>{self.alt}</title><rect width="{self.w}" height="{self.h}" rx="14" fill="#fff"/>{"".join(self.o)}{"".join(self.top)}</svg>\n'
+class Chart(Graph):  # bars, dots and box plots: only the numbers that are needed on the axes
+    def __init__(self, x0, x1, y1, xticks, ylabel="", ystep=0, size=(420, 300), xname="", alt=""):
+        self.b = (x0, x1, 0, y1); self.w, self.h = size; self.m = 40; self.o = []; self.top = []; self.alt = alt
+        for v in range(0, y1 + 1, ystep) if ystep else []: self.o.append(self.seg(x0, v, x1, v, GRID, 1)); self.top.append(self.text(x0, v, str(v), -7, 4, 11, "end"))
+        self.o.append(self.seg(x0, 0, x1, 0, NAVY, 1.8)); self.top += [self.text(v, 0, t, 0, 16, 12) for v, t in xticks] + [self.text((x0 + x1) / 2, 0, xname, 0, 33, 12, "middle", NAVY, "italic"), self.text(x0, y1, ylabel, -28, -12, 12, "start", NAVY, "italic")]
+    def bar(self, a, b, n):
+        (p, q), (r, s) = self.p(a, n), self.p(b, 0); self.o.append(f'<rect x="{p}" y="{q}" width="{round(r - p, 1)}" height="{round(s - q, 1)}" fill="{BLUE}" fill-opacity=".75" stroke="{NAVY}"/>'); return self
+    def dots(self, values):
+        n = {}
+        for v in values: n[v] = n.get(v, 0) + 1; p, q = self.p(v, n[v] - .4); self.o.append(f'<circle cx="{p}" cy="{q}" r="7" fill="{BLUE}"/>')
+        return self
+    def box(self, lo, q1, md, q3, hi):
+        (p, q), (r, s) = self.p(q1, 1.6), self.p(q3, .8); self.o.append(f'<rect x="{p}" y="{q}" width="{round(r - p, 1)}" height="{round(s - q, 1)}" fill="{BLUE}" fill-opacity=".18" stroke="{NAVY}" stroke-width="2"/>')
+        self.o += [self.seg(lo, 1.2, q1, 1.2, NAVY, 2), self.seg(q3, 1.2, hi, 1.2, NAVY, 2), self.seg(md, .8, md, 1.6, ORANGE, 3), self.seg(lo, 1, lo, 1.4, NAVY, 2), self.seg(hi, 1, hi, 1.4, NAVY, 2)]
+        self.top += [self.text(v, 1.6, str(v), 0, -10, 13, "middle", NAVY) for v in (lo, q1, md, q3, hi)]; return self
+def curve(g, f, x0, x1, color):
+    pts = [g.p(x0 + (x1 - x0) * i / 60, f(x0 + (x1 - x0) * i / 60)) for i in range(61)]; g.o.append(f'<polyline points="{" ".join(f"{a},{b}" for a, b in pts)}" fill="none" stroke="{color}" stroke-width="2.8"/>')
 def pics():
+    t = lambda *v: [(x, str(x)) for x in v]
+    yield "2-4-dots", Chart(0, 15, 4, t(*range(0, 16)), size=(460, 200), alt="Dot plot").dots([1, 2, 2, 3, 3, 3, 4, 4, 14])
+    yield "2-5-box", Chart(5, 45, 2, t(*range(5, 46, 5)), size=(460, 190), alt="Box plot").box(10, 16, 20, 28, 40)
+    c = Chart(0, 50, 10, t(*range(0, 51, 10)), "students", 2, xname="minutes", alt="Histogram of travel times")
+    for i, n in enumerate((4, 9, 6, 3, 2)): c.bar(10 * i, 10 * i + 10, n)
+    yield "2-5-hist", c
+    c = Chart(0, 4, 20, [(i + .5, f"Grade {9 + i}") for i in range(4)], "books", 5, alt="Bar graph of books borrowed")
+    for i, n in enumerate((12, 18, 15, 9)): c.bar(i + .2, i + .8, n); c.top.append(c.text(i + .5, n, str(n), 0, -6, 13, "middle", NAVY))
+    yield "2-5-q-bars", c
+    g = Graph(0, 10, 0, 35, (1, 5), names=("hours", "points"), alt="Scatterplot with a line of best fit"); g.line(2, 10, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 13), (2, 13), (3, 17), (4, 17), (5, 22), (6, 21), (7, 25), (8, 25), (9, 29))]; g.label(9.6, 33, "y = 2x + 10", ORANGE, "end"); yield "2-6-scatter", g
+    g = Graph(0, 10, 0, 35, (1, 5), alt="Scatterplot with a falling line of best fit"); g.line(-3, 30, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 28), (2, 23), (3, 22), (4, 17), (5, 16), (6, 11), (7, 10), (8, 5))]; yield "2-6-q-scatter", g
+    g = Graph(0, 6, 0, 1200, (1, 200), names=("years", "dollars"), size=(440, 340), alt="Linear and exponential growth"); g.line(50, 100); curve(g, lambda x: 100 * 1.5 ** x, 0, 6, ORANGE); g.dot(0, 100, "both start at 100", 12, 15).label(4.6, 960, "100(1.5)ᵗ", ORANGE, "end").label(5.9, 270, "100 + 50t", BLUE, "end"); yield "2-7-growth", g
     g = Graph(0, 20, 0, 90, (2, 10), names=("minutes", "liters"), alt="Water in a tank"); g.line(-5, 80).dot(0, 80, "starts at 80", 12, -4).dot(16, 0, "empty at 16", 2, -28).dot(8, 40, "−5 every minute", 12, -4, BLUE); yield "1-3-tank", g
     g = Graph(-3, 6, -6, 6, alt="y = 2x - 4"); g.line(2, -4); g.o += [g.seg(3, 2, 4, 2, ORANGE, 2.5), g.seg(4, 2, 4, 4, ORANGE, 2.5)]; g.top += [g.text(3.5, 2, "1", 0, 15, 13, "middle", ORANGE), g.text(4, 3, "2", 9, 5, 13, "start", ORANGE)]; g.dot(2, 0, "(2, 0)", -8, -10, anchor="end").dot(0, -4, "(0, −4)", 12, 6); yield "1-4-line", g
     g = Graph(-3, 8, -3, 6, alt="A line through (0, 3) and (6, 0)"); g.line(-.5, 3).dot(0, 3).dot(6, 0); yield "1-4-q-line", g
