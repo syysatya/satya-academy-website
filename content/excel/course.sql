@@ -66,21 +66,50 @@ Use a calculated column and structured references
 Add a Total Row and new records'),
   (13,'1.13 Unit 1 Exam and Practical Assignment','Unit 1: Excel Fundamentals',90,'Show what you have learned in lessons 1.1 to 1.12
 Build a complete marksheet with formulas, formats and a table'),
-  (14,'2.1 Understanding Formula Syntax','Unit 2: Excel Formulas and Functions',0,''),
-  (15,'2.2 Relative, Absolute and Mixed References','Unit 2: Excel Formulas and Functions',0,''),
-  (16,'2.3 Mathematical Functions','Unit 2: Excel Formulas and Functions',0,''),
-  (17,'2.4 Statistical Functions','Unit 2: Excel Formulas and Functions',0,''),
-  (18,'2.5 Logical Functions','Unit 2: Excel Formulas and Functions',0,''),
-  (19,'2.6 Text Functions','Unit 2: Excel Formulas and Functions',0,''),
-  (20,'2.7 Date and Time Functions','Unit 2: Excel Formulas and Functions',0,''),
-  (21,'2.8 Lookup Functions','Unit 2: Excel Formulas and Functions',0,''),
-  (22,'2.9 VLOOKUP and HLOOKUP','Unit 2: Excel Formulas and Functions',0,''),
-  (23,'2.10 XLOOKUP','Unit 2: Excel Formulas and Functions',0,''),
-  (24,'2.11 INDEX and MATCH','Unit 2: Excel Formulas and Functions',0,''),
-  (25,'2.12 Dynamic Array Functions','Unit 2: Excel Formulas and Functions',0,''),
-  (26,'2.13 Nested Functions','Unit 2: Excel Formulas and Functions',0,''),
-  (27,'2.14 Error Handling','Unit 2: Excel Formulas and Functions',0,''),
-  (28,'2.15 Unit 2 Exam and Practical Assignment','Unit 2: Excel Formulas and Functions',0,''),
+  (14,'2.1 Understanding Formula Syntax','Unit 2: Excel Formulas and Functions',40,'Read a function''s help text and tell required from optional arguments
+Write text, numbers, comparisons and cell references correctly inside a formula
+Find and correct the usual syntax mistakes'),
+  (15,'2.2 Relative, Absolute and Mixed References','Unit 2: Excel Formulas and Functions',45,'Build a running total with a range that grows
+Combine relative and locked references in a report
+Name a cell or range and use the name in formulas'),
+  (16,'2.3 Mathematical Functions','Unit 2: Excel Formulas and Functions',45,'Add with one or more conditions using SUMIF and SUMIFS
+Multiply and add in one step with SUMPRODUCT
+Choose between ROUND, ROUNDUP, ROUNDDOWN and INT, and use MOD'),
+  (17,'2.4 Statistical Functions','Unit 2: Excel Formulas and Functions',45,'Count and average with conditions
+Choose between average and median
+Rank values and describe how far they are spread'),
+  (18,'2.5 Logical Functions','Unit 2: Excel Formulas and Functions',45,'Make decisions with IF
+Combine conditions with AND, OR and NOT
+Build grades with nested IF and with IFS'),
+  (19,'2.6 Text Functions','Unit 2: Excel Formulas and Functions',50,'Clean names with TRIM, PROPER, UPPER and LOWER
+Take parts out of a text with LEFT, RIGHT, MID and FIND
+Join text with &, TEXTJOIN and TEXT'),
+  (20,'2.7 Date and Time Functions','Unit 2: Excel Formulas and Functions',50,'Calculate days, months and years between dates
+Find due dates, month ends and working days
+Calculate with times'),
+  (21,'2.8 Lookup Functions','Unit 2: Excel Formulas and Functions',40,'Explain what a lookup does and prepare a good lookup table
+Choose between an exact and an approximate match
+Use MATCH and LOOKUP, and choose the right lookup function for a task'),
+  (22,'2.9 VLOOKUP and HLOOKUP','Unit 2: Excel Formulas and Functions',45,'Use VLOOKUP with an exact match
+Use VLOOKUP with an approximate match for ranges
+Know the limits of VLOOKUP and use HLOOKUP for horizontal tables'),
+  (23,'2.10 XLOOKUP','Unit 2: Excel Formulas and Functions',45,'Replace VLOOKUP and HLOOKUP with XLOOKUP
+Give your own message when nothing is found
+Return several columns, and search from the end'),
+  (24,'2.11 INDEX and MATCH','Unit 2: Excel Formulas and Functions',45,'Return a value from a position with INDEX
+Combine INDEX and MATCH for a lookup in any direction
+Build a two-way lookup with rows and columns'),
+  (25,'2.12 Dynamic Array Functions','Unit 2: Excel Formulas and Functions',50,'Explain spilling and refer to a spilled range with #
+Use UNIQUE, SORT, FILTER and SEQUENCE
+Build a small report that updates by itself'),
+  (26,'2.13 Nested Functions','Unit 2: Excel Formulas and Functions',45,'Read a nested formula from the inside out
+Build long formulas in small, tested steps
+Use LET and Evaluate Formula to keep formulas understandable'),
+  (27,'2.14 Error Handling','Unit 2: Excel Formulas and Functions',45,'Name the reasons for the common error values
+Use IFERROR and IFNA without hiding real mistakes
+Prevent errors by checking the input first'),
+  (28,'2.15 Unit 2 Exam and Practical Assignment','Unit 2: Excel Formulas and Functions',120,'Show what you have learned in lessons 2.1 to 2.14
+Build a payroll that takes every rate from one place'),
   (29,'3.1 Data Types and Data Quality','Unit 3: Data Cleaning and Analysis',0,''),
   (30,'3.2 Sorting and Filtering','Unit 3: Data Cleaning and Analysis',0,''),
   (31,'3.3 Remove Duplicates','Unit 3: Data Cleaning and Analysis',0,''),
