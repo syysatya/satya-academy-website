@@ -189,20 +189,47 @@ Combine pivot tables, charts, KPI cards and slicers in one report
 Explain a result and a recommendation to a manager'),
   (55,'4.13 Unit 4 Exam and Practical Assignment','Unit 4: Pivot Tables and Dashboards',120,'Show what you have learned in lessons 4.1 to 4.12
 Build a dashboard from new data without step-by-step help'),
-  (56,'5.1 Introduction to Power Query','Unit 5: Power Query and Automation',0,''),
-  (57,'5.2 Importing Data','Unit 5: Power Query and Automation',0,''),
-  (58,'5.3 Data Transformation','Unit 5: Power Query and Automation',0,''),
-  (59,'5.4 Removing Errors','Unit 5: Power Query and Automation',0,''),
-  (60,'5.5 Merging Queries','Unit 5: Power Query and Automation',0,''),
-  (61,'5.6 Appending Queries','Unit 5: Power Query and Automation',0,''),
-  (62,'5.7 Combining Multiple Files','Unit 5: Power Query and Automation',0,''),
-  (63,'5.8 Power Query M Language','Unit 5: Power Query and Automation',0,''),
-  (64,'5.9 Refreshing Data','Unit 5: Power Query and Automation',0,''),
-  (65,'5.10 Query Automation','Unit 5: Power Query and Automation',0,''),
-  (66,'5.11 Data Model Fundamentals','Unit 5: Power Query and Automation',0,''),
-  (67,'5.12 Introduction to Power Pivot','Unit 5: Power Query and Automation',0,''),
-  (68,'5.13 Introduction to DAX','Unit 5: Power Query and Automation',0,''),
-  (69,'5.14 Unit 5 Exam and Practical Assignment','Unit 5: Power Query and Automation',0,''),
+  (56,'5.1 Introduction to Power Query','Unit 5: Power Query and Automation',40,'Explain what Power Query does and why the steps are recorded
+Name the four parts of the Power Query Editor
+Make a first query from a table and load the result'),
+  (57,'5.2 Importing Data','Unit 5: Power Query and Automation',45,'Import a CSV file with the right data types
+Keep leading zeros and read dates in the right order
+Choose where the result is loaded'),
+  (58,'5.3 Data Transformation','Unit 5: Power Query and Automation',55,'Turn a report made for people into a list made for Excel
+Remove rows, use the first row as headings and fill down
+Unpivot columns into rows'),
+  (59,'5.4 Removing Errors','Unit 5: Power Query and Automation',40,'Find out why Power Query shows an error
+Replace, remove or keep errors on purpose
+Tell a cell error from a step error'),
+  (60,'5.5 Merging Queries','Unit 5: Power Query and Automation',50,'Join two tables by a common key
+Choose the right kind of join
+Find rows without a partner with an anti join'),
+  (61,'5.6 Appending Queries','Unit 5: Power Query and Automation',35,'Put tables with the same columns under each other
+Correct headings that differ before appending
+Add a column that says where each row comes from'),
+  (62,'5.7 Combining Multiple Files','Unit 5: Power Query and Automation',50,'Read all files of a folder into one table
+Understand the helper queries Excel makes
+Protect the query against files that do not belong there'),
+  (63,'5.8 Power Query M Language','Unit 5: Power Query and Automation',50,'Read a query in the Advanced Editor
+Write simple formulas with if, text and date functions
+Change a step by hand without breaking the query'),
+  (64,'5.9 Refreshing Data','Unit 5: Power Query and Automation',35,'Refresh one query, all queries and connected pivot tables
+Set queries to refresh by themselves
+Find and repair the reasons for a failed refresh'),
+  (65,'5.10 Query Automation','Unit 5: Power Query and Automation',45,'Control a query with values from a sheet
+Reuse work with references and functions
+Organise queries so that others can maintain them'),
+  (66,'5.11 Data Model Fundamentals','Unit 5: Power Query and Automation',45,'Explain fact tables, lookup tables and relationships
+Connect tables and build a pivot table from several of them
+Recognise the signs of a wrong relationship'),
+  (67,'5.12 Introduction to Power Pivot','Unit 5: Power Query and Automation',45,'Open the Power Pivot window and find its views
+Sort months correctly, hide columns and mark a date table
+Tell a calculated column from a measure'),
+  (68,'5.13 Introduction to DAX','Unit 5: Power Query and Automation',60,'Write measures with SUM, SUMX, COUNTROWS, DISTINCTCOUNT and DIVIDE
+Explain filter context, and change it with CALCULATE
+Calculate a share and a running total for the year'),
+  (69,'5.14 Unit 5 Exam and Practical Assignment','Unit 5: Power Query and Automation',150,'Show what you have learned in lessons 5.1 to 5.13
+Build a report that needs only one click next month'),
   (70,'6.1 Advanced Excel Techniques','Unit 6: Advanced Excel, VBA and AI',0,''),
   (71,'6.2 Advanced Formula Applications','Unit 6: Advanced Excel, VBA and AI',0,''),
   (72,'6.3 Macros','Unit 6: Advanced Excel, VBA and AI',0,''),
