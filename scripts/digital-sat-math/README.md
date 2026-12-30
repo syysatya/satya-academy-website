@@ -5,9 +5,9 @@ Build everything with `python3 scripts/digital-sat-math/build.py` (needs `pip in
 | File | What it holds |
 |---|---|
 | `build.py` | The curriculum (13 units, 127 skills, SAT domains), the 24-week plan, and the build |
-| `unit-1a.md` … `unit-3b.md` | Units 1 to 3: 31 lessons, each with 10 multiple-choice and 2 type-in questions |
+| `unit-1a.md` … `unit-4b.md` | Units 1 to 4 (Foundation): 37 lessons, each with 10 multiple-choice and 2 type-in questions |
 | `test-questions.md` | 56 questions kept for practice tests: exactly enough to fill one test, whichever Module 2 comes |
-| `pictures.py` | The graphs (SVG) |
+| `pictures.py` | The pictures (SVG): `Graph` for axes, `Chart` for data, `Figure` for geometry |
 
 Output: `content/digital-sat-math/` (packs and `course.sql`), `public/course-img/digital-sat-math/`, and the curriculum list in `public/digital-sat-math.html`.
 
