@@ -138,6 +138,12 @@ def pics():
     yield "6-5-hist", c
     g = Graph(0, 9, 0, 24, (1, 2), names=("years", "price in thousands of dollars"), alt="Scatterplot with a line of best fit"); g.line(-2, 22, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 21), (2, 17), (3, 16), (4, 15), (5, 11), (6, 11), (7, 7), (8, 6))]; yield "6-6-scatter", g
     g = par(lambda x: 64 * .5 ** x, (0, 6, 0, 70), "Exponential decay", step=(1, 10)); g.dot(0, 64).dot(1, 32).dot(2, 16); yield "6-7-decay", g
+    # Unit 7
+    g = par(lambda x: -(x - 1) * (x - 5), (-1, 7, -6, 5), P); g.dot(1, 0).dot(5, 0).dot(3, 4); yield "7-5-function", g
+    g = par(lambda x: -x * x + 4 * x + 1, (-2, 6, -3, 6), "A parabola and a line"); g.line(1, 1, ORANGE).dot(0, 1).dot(3, 4); yield "7-8-system", g
+    g = par(lambda x: (x + 2) * (x - 4) / 2, (-4, 6, -6, 5), P); g.dot(-2, 0).dot(4, 0).dot(0, -4); yield "7-11-parabola", g
+    g = par(lambda x: 2 ** x - 4, (-4, 4, -5, 6), "A shifted exponential graph"); g.line(0, -4, ORANGE, True).dot(0, -3).dot(2, 0); yield "7-12-shifted", g
+    g = par(lambda x: x * (x - 3) ** 2 / 2, (-2, 5, -4, 5), "A cubic graph"); g.dot(0, 0).dot(3, 0).dot(1, 2); yield "7-13-cubic", g
     # Practice tests
     g = Graph(-3, 6, -5, 6, alt="A line"); g.line(2, -2).dot(0, -2).dot(3, 4); yield "t2-line", g
     g = Graph(0, 9, 0, 20, (1, 2), alt="Scatterplot with a line of best fit"); g.line(1.5, 4, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 6.5), (2, 5.8), (3, 9.6), (5, 10.4), (6, 14.2), (7, 13.6), (8, 17))]; yield "t2-scatter", g
