@@ -139,7 +139,14 @@ async function packBanner(courseId) {
   if (!todo.length || !box.isConnected) return;
   box.innerHTML = `<div class="banner warn"><div><strong>New content is ready to load.</strong> ${todo.map((p) => `${esc(p.name)}: ${p.newQuestions} quiz questions and ${p.newFrqs} free-response questions for ${p.found} topics`).join(". ")}. Your own lesson text, notes and questions are kept.</div><button class="btn" type="button" id="loadpack">Load content</button></div>`;
   // Every unit is loaded, not just the ones listed: repeating is safe and fills question-bank copies an earlier load missed.
-  $("#loadpack").addEventListener("click", (e) => guarded(e.target, async () => { for (const [i, p] of d.packs.entries()) { e.target.textContent = `Loading ${i + 1} of ${d.packs.length}…`; await api("/api/course-packs/" + courseId, { json: { pack: p.name } }); } toast("Content loaded"); O = null; render(); }));
+  $("#loadpack").addEventListener("click", (e) => guarded(e.target, async () => { 
+    const all = [...todo, ...d.packs.filter((p) => !todo.includes(p))], b = e.target; // the new units first
+    for (const [i, p] of all.entries()) for (let turn = 1; ; turn++) {
+      b.textContent = `Loading ${i + 1} of ${all.length}…`;
+      try { await api("/api/course-packs/" + courseId, { json: { pack: p.name } }); break; }
+      catch (err) { if (turn > 4 || (err.status && err.status < 500)) { b.textContent = "Load content"; throw err; } b.textContent = `Database busy, continuing in a moment (${i + 1} of ${all.length})…`; await new Promise((ok) => setTimeout(ok, 11000)); }
+    }
+    toast("Content loaded"); O = null; render(); }));
 }
 function wireOutline(courseId) {
   packBanner(courseId);

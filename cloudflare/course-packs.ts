@@ -86,6 +86,11 @@ const flat = (pack: Pack) => ({
 const J = (k: string) => `json_extract(j.value,'$.${k}')`;
 const LESSON = `JOIN lessons l ON l.course_id=?1 AND l.title=${J("lesson")}`;
 
+// The pack's rows as a small table r (lid = the topic's id), so each JSON value is read once. Reading it again for every
+// question it was compared with once used up the database's 10-second allowance ("D1 DB is overloaded").
+const rows = (...k: string[]) => `WITH j AS MATERIALIZED (SELECT ${["lesson", ...k].map((x) => `${J(x)} AS ${x}`).join(",")} FROM json_each(?2) j),
+  r AS MATERIALIZED (SELECT l.id AS lid,j.* FROM lessons l JOIN j ON j.lesson=l.title WHERE l.course_id=?1)`;
+
 async function status(db: D1Database, courseId: number, pack: Pack) {
   const f = flat(pack);
   // A pack that creates its topics counts them all as waiting; the others only fill topics that are already in the course.
@@ -130,12 +135,13 @@ export async function loadPack(db: D1Database, courseId: number, pack: Pack) {
     db.prepare(`UPDATE lesson_questions SET stem=(SELECT ${J("tagged")} FROM json_each(?2) j WHERE ${J("stem")}=lesson_questions.stem)
       WHERE lesson_id IN (SELECT id FROM lessons WHERE course_id=?1) AND stem IN (SELECT ${J("stem")} FROM json_each(?2) j)`).bind(courseId, JSON.stringify(f.old)),
     // New quiz questions, and their copies in the question bank for the quiz builder.
-    db.prepare(`INSERT INTO lesson_questions (lesson_id,position,stem,choices,correct_index,explanation)
-      SELECT l.id,${J("pos")},${J("tagged")},${J("choices")},${J("ok")},${J("ex")} FROM json_each(?2) j ${LESSON}
-      WHERE NOT EXISTS (SELECT 1 FROM lesson_questions q WHERE q.lesson_id=l.id AND q.stem=${J("tagged")})`).bind(courseId, JSON.stringify(f.qs)),
-    db.prepare(`INSERT OR IGNORE INTO bank_questions (skill_id,position,type,difficulty,calculator,stem,choices,correct_index,explanation,max_points,estimated_minutes,source,status,legacy_lesson_question_id)
-      SELECT s.id,${J("pos")},'mcq',${J("d")},${J("c")},${J("stem")},q.choices,q.correct_index,q.explanation,1,CASE ${J("c")} WHEN 1 THEN 3 ELSE 2 END,'claude-draft','live',q.id
-      FROM json_each(?2) j ${LESSON} JOIN bank_skills s ON s.lesson_id=l.id JOIN lesson_questions q ON q.lesson_id=l.id AND q.stem=${J("tagged")}`).bind(courseId, JSON.stringify(f.qs)),
+    db.prepare(`${rows("pos", "tagged", "choices", "ok", "ex")} INSERT INTO lesson_questions (lesson_id,position,stem,choices,correct_index,explanation)
+      SELECT r.lid,r.pos,r.tagged,r.choices,r.ok,r.ex FROM r
+      WHERE NOT EXISTS (SELECT 1 FROM lesson_questions q WHERE q.lesson_id=r.lid AND q.stem=r.tagged)`).bind(courseId, JSON.stringify(f.qs)),
+    db.prepare(`${rows("pos", "tagged", "stem", "d", "c")} INSERT OR IGNORE INTO bank_questions (skill_id,position,type,difficulty,calculator,stem,choices,correct_index,explanation,max_points,estimated_minutes,source,status,legacy_lesson_question_id)
+      SELECT s.id,r.pos,'mcq',r.d,r.c,r.stem,q.choices,q.correct_index,q.explanation,1,CASE r.c WHEN 1 THEN 3 ELSE 2 END,'claude-draft','live',q.id
+      FROM r CROSS JOIN lesson_questions q ON q.lesson_id=r.lid AND q.stem=r.tagged JOIN bank_skills s ON s.lesson_id=r.lid
+      WHERE NOT EXISTS (SELECT 1 FROM bank_questions b WHERE b.legacy_lesson_question_id=q.id)`).bind(courseId, JSON.stringify(f.qs)),
     // Type-in questions and test questions live in the question bank only.
     db.prepare(`INSERT INTO bank_questions (skill_id,position,type,difficulty,calculator,stem,choices,correct_index,explanation,max_points,estimated_minutes,tags,source,status)
       SELECT s.id,${J("pos")},${J("type")},${J("d")},${J("c")},${J("stem")},${J("choices")},${J("ok")},${J("ex")},1,2,${J("tags")},'claude-draft','live'
@@ -165,7 +171,11 @@ export async function handleCoursePacks(request: Request, env: Env): Promise<Res
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
     const body = (await request.json().catch(() => ({}))) as { pack?: string }; // one unit at a time keeps each request small
     if (body && body.pack) packs = packs.filter((p) => p.name === body.pack);
-    for (const p of packs) await loadPack(env.DB, courseId, p);
+    try { for (const p of packs) await loadPack(env.DB, courseId, p); return json({ packs: await Promise.all(packs.map((p) => status(env.DB, courseId, p))) }); }
+    catch (e) { // busy: the page waits a little and asks again (loading is safe to repeat)
+      if (!/overloaded|reset|timeout|exceeded|Network connection lost/i.test(String(e))) throw e;
+      console.warn("Course pack: database busy", String(e)); return fail("The database is busy. Please try again in a minute.", 503, "busy");
+    }
   } else if (request.method !== "GET") return fail("Method not allowed.", 405);
   return json({ packs: await Promise.all(packs.map((p) => status(env.DB, courseId, p))) });
 }
