@@ -569,7 +569,7 @@ let showMarked = false;
 async function viewMarking() {
   const { submissions } = await api("/api/admin/submissions" + (showMarked ? "?status=all" : ""));
   $("#view").innerHTML = `<h1>Homework to mark</h1><p><label style="display:inline"><input type="checkbox" id="showall" ${showMarked ? "checked" : ""}>Also show homework I have already marked</label></p>
-  ${submissions.length ? submissions.map((s) => `<div class="card"><h3>${esc(s.studentName)}: ${esc(s.assignmentTitle)}</h3><p class="muted" style="margin:0">${esc(s.courseTitle)} · handed in ${esc(s.submittedAt)} UTC</p>
+  ${submissions.length ? submissions.map((s) => `<div class="card"><h3>${esc(s.studentName)}: ${esc(s.assignmentTitle)}</h3><p class="muted" style="margin:0">${s.teacherName ? `Teacher: <strong>${esc(s.teacherName)}</strong> · ` : ""}${esc(s.courseTitle)} · handed in ${esc(s.submittedAt)} UTC</p>
   ${s.textAnswer ? `<p class="pre">${esc(s.textAnswer)}</p>` : ""}${s.fileKey ? `<p><a href="${fileUrl(s.fileKey)}" target="_blank" rel="noopener">${esc(s.fileName || "Attached file")}</a></p>` : ""}
   <form data-grade="${s.id}"><div class="row"><div><label for="sc-${s.id}">Score (out of ${s.maxScore})</label><input id="sc-${s.id}" type="number" min="0" max="${s.maxScore}" value="${s.score == null ? "" : s.score}" required></div></div>
   <label for="fb-${s.id}">Feedback for the student</label><textarea id="fb-${s.id}">${esc(s.feedback)}</textarea>
