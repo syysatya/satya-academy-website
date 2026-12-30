@@ -125,6 +125,9 @@ def pics():
     g.dot(1, 0, "(1, 0)", 8, 16).dot(0, 1, "(0, 1)", -8, -8, anchor="end").say(.42, .22, "I: + +", size=14).say(-.42, .4, "II: − +", size=14).say(-.42, -.4, "III: − −", size=14).say(.42, -.4, "IV: + −", size=14).say(0, -1.36, "signs of (cos θ, sin θ)", size=13, style="italic"); yield "4-5-unit", g
     g = Graph(-3, 7, -4, 6, size=(388, 388), alt="Circle with center (2, 1)"); circle(g, 2, 1, 3); g.o.append(g.seg(2, 1, 5, 1, ORANGE, 2.6)); g.dot(2, 1, "(2, 1)", -8, 18, anchor="end").dot(5, 1); g.top.append(g.text(3.5, 1, "r = 3", 0, -8, 14, "middle", ORANGE)); yield "4-6-circle", g
     g = Graph(-5, 3, -2, 6, size=(388, 388), alt="A circle"); circle(g, -1, 2, 2); g.dot(-1, 2); yield "4-6-q-circle", g
+    # Practice tests
+    g = Graph(-3, 6, -5, 6, alt="A line"); g.line(2, -2).dot(0, -2).dot(3, 4); yield "t2-line", g
+    g = Graph(0, 9, 0, 20, (1, 2), alt="Scatterplot with a line of best fit"); g.line(1.5, 4, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 6.5), (2, 5.8), (3, 9.6), (5, 10.4), (6, 14.2), (7, 13.6), (8, 17))]; yield "t2-scatter", g
 def build(folder):
     os.makedirs(folder, exist_ok=True)
     for name, g in pics(): open(os.path.join(folder, name + ".svg"), "w", encoding="utf8").write(g.svg())

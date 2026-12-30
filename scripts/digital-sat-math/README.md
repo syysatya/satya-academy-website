@@ -6,7 +6,7 @@ Build everything with `python3 scripts/digital-sat-math/build.py` (needs `pip in
 |---|---|
 | `build.py` | The curriculum (13 units, 127 skills, SAT domains), the 24-week plan, and the build |
 | `unit-1a.md` … `unit-4b.md` | Units 1 to 4 (Foundation): 37 lessons, each with 10 multiple-choice and 2 type-in questions |
-| `test-questions.md` | 56 questions kept for practice tests: exactly enough to fill one test, whichever Module 2 comes |
+| `test-questions.md`, `test-questions-2.md` | Sets of 56 questions kept for practice tests. Each set is enough for one new test, whichever Module 2 comes |
 | `pictures.py` | The pictures (SVG): `Graph` for axes, `Chart` for data, `Figure` for geometry |
 
 Output: `content/digital-sat-math/` (packs and `course.sql`), `public/course-img/digital-sat-math/`, and the curriculum list in `public/digital-sat-math.html`.
@@ -23,7 +23,7 @@ Q medium num: The student types a number
 ```
 - Write prices as "12 dollars". A dollar sign starts maths.
 - A `?` line that gives True or False is a check of a statement. Type-in questions must have a `?` line.
-- `test-questions.md`: `@ 7.11` is the skill number. For a new practice test add 56 questions in the same mix: see `BLUEPRINT` in `cloudflare/sat-mock.ts` (Algebra 7 easy, 5 medium, 7 hard; Advanced Math 5, 7, 7; Problem Solving and Data Analysis 3, 3, 3; Geometry and Trigonometry 3, 2, 4).
+- `test-questions.md`: `@ 7.11` is the skill number. For a new practice test add a file with 56 questions in the same mix, and add it at the end of the list in `main()` of `build.py`: see `BLUEPRINT` in `cloudflare/sat-mock.ts` (Algebra 7 easy, 5 medium, 7 hard; Advanced Math 5, 7, 7; Problem Solving and Data Analysis 3, 3, 3; Geometry and Trigonometry 3, 2, 4).
 
 ## The next unit
 Write its `.md` file in the same form as Unit 1, add it to `FILES` in `build.py`, and import the pack in `cloudflare/course-packs.ts`. The build checks that every lesson has all its parts.
