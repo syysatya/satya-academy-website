@@ -158,16 +158,36 @@ Round whole-number answers correctly'),
   (45,'5.8 Graphs of linear systems and inequalities','Unit 5: Medium – Algebra',45,'Write a system of inequalities from a shaded region
 Find the greatest or least value in a region
 Find constants from a known solution point'),
-  (46,'6.1 Ratios, rates, and proportions','Unit 6: Medium – Problem Solving and Data Analysis',0,''),
-  (47,'6.2 Unit conversion','Unit 6: Medium – Problem Solving and Data Analysis',0,''),
-  (48,'6.3 Percentages','Unit 6: Medium – Problem Solving and Data Analysis',0,''),
-  (49,'6.4 Center, spread, and shape of distributions','Unit 6: Medium – Problem Solving and Data Analysis',0,''),
-  (50,'6.5 Data representations','Unit 6: Medium – Problem Solving and Data Analysis',0,''),
-  (51,'6.6 Scatterplots','Unit 6: Medium – Problem Solving and Data Analysis',0,''),
-  (52,'6.7 Linear and exponential growth','Unit 6: Medium – Problem Solving and Data Analysis',0,''),
-  (53,'6.8 Probability and relative frequency','Unit 6: Medium – Problem Solving and Data Analysis',0,''),
-  (54,'6.9 Data inferences','Unit 6: Medium – Problem Solving and Data Analysis',0,''),
-  (55,'6.10 Evaluating statistical claims','Unit 6: Medium – Problem Solving and Data Analysis',0,''),
+  (46,'6.1 Ratios, rates, and proportions','Unit 6: Medium – Problem Solving and Data Analysis',40,'Work with ratios of three parts and with changing ratios
+Combine rates, such as price per pound and pounds per person
+Tell direct from inverse relationships'),
+  (47,'6.2 Unit conversion','Unit 6: Medium – Problem Solving and Data Analysis',40,'Convert rates with two changing units
+Use density and other "per" quantities
+Convert areas and volumes in real problems'),
+  (48,'6.3 Percentages','Unit 6: Medium – Problem Solving and Data Analysis',45,'Combine several percent changes with one multiplier
+Compare two quantities with "percent greater" and "percent less"
+Find an original value or an unknown percent'),
+  (49,'6.4 Center, spread, and shape of distributions','Unit 6: Medium – Problem Solving and Data Analysis',45,'Use sums to solve problems about changing means
+Decide from the shape whether the mean or the median is greater
+Compare the standard deviations of two distributions'),
+  (50,'6.5 Data representations','Unit 6: Medium – Problem Solving and Data Analysis',45,'Compare two box plots
+Work with percents and medians in histograms and frequency tables
+Decide which statements a graph supports'),
+  (51,'6.6 Scatterplots','Unit 6: Medium – Problem Solving and Data Analysis',40,'Find and use the equation of a line of best fit from a graph
+Work with residuals and with predictions inside and outside the data
+Choose between a linear and an exponential model'),
+  (52,'6.7 Linear and exponential growth','Unit 6: Medium – Problem Solving and Data Analysis',45,'Write exponential models with time periods other than 1
+Change the time unit of a model
+Find when a model reaches a value, by table or by graph'),
+  (53,'6.8 Probability and relative frequency','Unit 6: Medium – Problem Solving and Data Analysis',40,'Fill in and use incomplete two-way tables
+Solve conditional probability problems given in percents
+Find unknown counts from a probability'),
+  (54,'6.9 Data inferences','Unit 6: Medium – Problem Solving and Data Analysis',40,'Combine an estimate with its margin of error in counts and percents
+Compare two estimates that have margins of error
+Judge which change makes an estimate better'),
+  (55,'6.10 Evaluating statistical claims','Unit 6: Medium – Problem Solving and Data Analysis',40,'Decide what a study can conclude from how it was done
+Find the weak point in a claim
+Improve a study so that it supports a claim'),
   (56,'7.1 Factoring quadratic and polynomial expressions','Unit 7: Medium – Advanced Math',0,''),
   (57,'7.2 Radicals and rational exponents','Unit 7: Medium – Advanced Math',0,''),
   (58,'7.3 Operations with polynomials','Unit 7: Medium – Advanced Math',0,''),
