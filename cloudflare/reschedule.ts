@@ -9,6 +9,7 @@
 //  4. On its next run the script picks up approved requests (/api/calendar-sync/moves), checks the calendar is
 //     still free, moves that one class in Google Calendar and reports back (/api/calendar-sync/move-result).
 import { applySiteMove, tellClassChanged } from "./quick-sessions";
+import { clearMarkOnMove } from "./attendance";
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
 import { teacherAlert, istTime, SITE } from "./notify";
@@ -122,6 +123,7 @@ async function syncRoutes(request: Request, env: Env, p: string): Promise<Respon
   } else if (b.ok === true) {
     await db.batch([
       db.prepare("UPDATE class_reschedule_requests SET status = 'done', applied_at = datetime('now') WHERE id = ?").bind(id),
+      clearMarkOnMove(db, r.session_id, r.new_start_at),
       // Show the new time straight away; the next calendar sync confirms it.
       db.prepare(`UPDATE class_sessions SET start_at = ?1, end_at = ?2, original_start_at = CASE WHEN original_start_at = '' THEN ?3 ELSE original_start_at END,
         updated_at = datetime('now') WHERE id = ?4`).bind(r.new_start_at, r.new_end_at, r.old_start_at, r.session_id),

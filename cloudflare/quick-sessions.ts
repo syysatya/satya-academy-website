@@ -14,6 +14,7 @@ import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text } from "./platform";
 import { type Block, validTimeZone } from "./reschedule-slots";
 import { loadBusy } from "./availability";
+import { clearMarkOnMove } from "./attendance";
 import { sendTo } from "./reminders";
 
 type Row = Record<string, unknown>;
@@ -249,6 +250,7 @@ export async function applySiteMove(db: D1Database, requestId: number) {
     JOIN class_sessions s ON s.id = r.session_id WHERE r.id = ? AND r.status = 'approved'`).bind(requestId).first<Row>();
   if (!r || !isSiteCalendar(r.calendar_id)) return;
   await db.batch([
+    ...(r.kind === "cancel" ? [] : [clearMarkOnMove(db, r.session_id, r.new_start_at)]),
     r.kind === "cancel" ? db.prepare("UPDATE class_sessions SET gcal_status = 'cancelled', updated_at = datetime('now') WHERE id = ?").bind(r.session_id)
       : db.prepare(`UPDATE class_sessions SET start_at = ?1, end_at = ?2, original_start_at = CASE WHEN original_start_at = '' THEN ?3 ELSE original_start_at END,
           updated_at = datetime('now') WHERE id = ?4`).bind(r.new_start_at, r.new_end_at, r.old_start_at, r.session_id),
