@@ -4,15 +4,16 @@ Build everything with `python3 scripts/excel/build.py` (needs `pip install xlsxw
 
 | File | What it holds |
 |---|---|
-| `unit-1a.md`, `unit-1b.md`, `unit-2a.md`, `unit-2b.md`, `unit-6-capstone.md` | Lesson text and quizzes |
+| `unit-1a.md`, `unit-1b.md`, `unit-2a.md`, `unit-2b.md`, `unit-3a.md`, `unit-3b.md`, `unit-6-capstone.md` | Lesson text and quizzes |
 | `files.py` | The Unit 1 practice workbook and the eight datasets, each with a solution. It stops if a workbook total differs from the same total worked out in Python |
+| `files3.py` | The Unit 3 practice workbook |
 | `files2.py` | The Unit 2 practice workbook. Results of `XLOOKUP`, `LET`, `FILTER` and similar are worked out in Python, because LibreOffice does not know them yet |
-| `pictures.py`, `pictures2.py` | The worksheet pictures (SVG) for Units 1 and 2 |
+| `pictures.py`, `pictures2.py`, `pictures3.py` | The worksheet pictures (SVG) for Units 1 to 3 |
 | `build.py` | The course outline (6 units, 82 lessons), and the packs in `content/excel/packs/` |
 
 ## Writing a lesson
 ```
-=== 3.1 Data Types and Data Quality      the exact title from the outline in build.py
+=== 4.1 Introduction to Pivot Tables      the exact title from the outline in build.py
 minutes: 45
 obj: one learning objective on each line
 ## First heading                          lesson text: Markdown and the boxes of public/markdown.js
@@ -27,7 +28,7 @@ Q medium tf: A true or false statement
 ```
 - Put every formula and every `$` inside `` `code` ``. A `$` outside code would be read as maths, so the build stops.
 - `{{sales.net}}` puts in a number that `files.py` worked out.
-- For a new unit: write `unit-3.md`, add it to `parts` in `build.py` and import its pack in `cloudflare/course-packs.ts`.
+- For a new unit: write `unit-4.md`, add it to `parts` in `build.py` and import its pack in `cloudflare/course-packs.ts`.
 
 ## Putting it on a site
 1. Once for each database: run `cloudflare/migrations/0081_lesson_study.sql`, then `content/excel/course.sql` (a draft course that students cannot see).

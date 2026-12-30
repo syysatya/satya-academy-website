@@ -4,6 +4,7 @@
 import datetime as dt, os, random, re, subprocess, tempfile, warnings
 import openpyxl, xlsxwriter
 from files2 import unit2
+from files3 import unit3
 D = dt.date
 NAVY, LIGHT = "#12305C", "#E8EFFA"
 OUT = os.path.join(os.path.dirname(__file__), "../../public/course-files/excel")
@@ -208,7 +209,7 @@ def block(b, s, r, heads, rows, fmts):  # one small summary table
 def title(b, s, t): b.put(s, 0, 0, t, bold=True, font_size=15, font_color=NAVY)
 
 def build():
-    v = {}; v["u1"] = save("unit-1-solutions", unit1(True)); save("unit-1-practice", unit1(False)); v["u2"] = save("unit-2-solutions", unit2(True, SALES12, NAVY)); save("unit-2-practice", unit2(False, SALES12, NAVY)); N, M, P = "#,##0", "#,##0.00", "0.0%"
+    v = {}; v["u1"] = save("unit-1-solutions", unit1(True)); save("unit-1-practice", unit1(False)); v["u2"] = save("unit-2-solutions", unit2(True, SALES12, NAVY)); save("unit-2-practice", unit2(False, SALES12, NAVY)); v["u3"] = save("unit-3-solutions", unit3(True, NAVY)); save("unit-3-practice", unit3(False, NAVY)); N, M, P = "#,##0", "#,##0.00", "0.0%"
     marks, pay, sales, stock, (clean, messy), fin, mkt, rev = d_marks(), d_pay(), d_sales(), d_stock(), d_cust(), d_fin(), d_mkt(), d_rev()
 
     def s_marks(b, s):
@@ -287,11 +288,14 @@ def build():
     eq(g("fin", "B5"), sum(x[6] * (1 if x[3] == "Income" else -1) for x in fin), "surplus"); eq(g("stock", "B3"), sum((x[4] + x[5] - x[6]) * x[8] for x in stock), "stock value"); [eq(g("mkt", f"E{4 + i}"), roas[c], c) for i, c in enumerate(CHN)]
     s, u = "1.8 Invoice", "u1"
     for sh, cell, want in [("2.2 References", "C13", 1800), ("2.3 Maths", "J3", 10400), ("2.3 Maths", "J4", 1800), ("2.3 Maths", "J5", 10840), ("2.4 Statistics", "I3", 413 / 6), ("2.4 Statistics", "I7", 75.5), ("2.4 Statistics", "I11", 6), ("2.7 Dates", "B16", 21), ("2.7 Dates", "B19", 8.5), ("2.8 Lookup", "L4", 5), ("2.9 VLOOKUP", "N3", 1350), ("2.9 VLOOKUP", "H13", 80), ("2.11 INDEX MATCH", "O4", 1800), ("2.11 INDEX MATCH", "O6", 310), ("2.13 Nested", "I2", 65.5), ("2.13 Nested", "I5", 1)]: eq(g("u2", cell, sh), want, f"{sh} {cell}")
+    for sh, cell, want in [("3.1 Quality", "I10", 12350), ("3.1 Quality", "I9", 2), ("3.2 Sort Filter", "I4", 218000), ("3.3 Duplicates", "B13", 6), ("3.6 Replace", "E2", 6), ("3.8 Formatting", "H2", 5), ("3.8 Formatting", "H3", 2), ("3.9 Missing", "G4", 8500 / 7), ("3.9 Missing", "G5", 8500 / 6), ("3.10 Cleaning", "B12", 6150), ("3.11 What-if", "H12", 31000), ("3.12 Goal Seek", "B12", 360), ("3.12 Goal Seek", "B14", 136), ("3.13 Scenarios", "B16", -2800), ("3.13 Scenarios", "D16", 19200)]: eq(g("u3", cell, sh), want, f"{sh} {cell}")
+    if any(isinstance(x, str) and x.startswith("#") for x in v["u3"].values()): raise SystemExit("formula error in unit 3")
+    wrong = sum(m[1] != " ".join(m[1].split()).title() for m in messy); eq(g("cust", "B6"), wrong, "names"); eq(g("cust", "B7"), sum(c[2] == "" for c in clean), "emails"); live = by([c[4] for c in clean], [1] * len(clean))
     odd = [c for c, x in v["u2"].items() if x == "#NAME?" and c[0] not in ("2.10 XLOOKUP", "2.12 Arrays", "2.13 Nested")]
     if odd: raise SystemExit(f"unknown names in unit 2: {odd}")
     for sh, cell, want in [("1.1 Explore", "D7", 8850), (s, "D6", 19450), (s, "D10", 20655.9), ("1.9 Functions", "E2", 685), ("1.9 Functions", "E3", 685 / 9), ("1.9 Functions", "E8", 1), ("1.9 Functions", "E9", 76.1), ("1.10 References", "C7", 115.2), ("1.10 References", "B8", 5090), ("1.10 References", "D14", 6000), ("1.11 Quarter", "B2", 365000), ("1.11 Quarter", "B7", 1386000), ("1.11 Quarter", "C2", 365000 / 3), ("1.11 Quarter", "D2", .125), ("1.12 Table", "H2", 22365), ("1.2 Navigate", "I3", 201)] + [("1.7 Maths", f"B{i + 2}", x) for i, x in enumerate([20, 30, 10, 10, 9, 16, 9, -9, 50.1, 55])]: eq(g(u, cell, sh), want, f"{sh} {cell}")
     bad = [(k, c, x) for k, d in v.items() if k != "u2" for c, x in d.items() if isinstance(x, str) and x.startswith("#")]
     if bad: raise SystemExit(f"formula errors: {bad[:5]}")
     f = lambda x: f"{x:,.0f}"
-    return {"marks.n": "60", "marks.avgpct": f"{sum(tot) / 300:.1f}", "marks.fail": str(sum(min(m[3:8]) < 35 for m in marks)), "marks.weak": min(sub, key=sub.get), "pay.n": "50", "pay.gross": f"{gross:,.2f}", "pay.net": f"{net:,.2f}", "pay.top": top(by([e[2] for e in pay], pnet)), "pay.long": str(sum(e[4] < D(2020, 1, 1) for e in pay)), "pay.e1010": f"{next(n for e, n in zip(pay, pnet) if e[0] == 'E1010'):,.2f}", "sales.n": "500", "sales.net": f(sum(ns)), "sales.region": top(by([x[2] for x in sales], ns)), "sales.month": D(2025, top(by([x[1].month for x in sales], ns)), 1).strftime("%B"), "rev.net": f(nrev), "rev.growth": f"{(y2 / y1 - 1) * 100:.1f}", "mkt.best": max(roas, key=roas.get)}, roas, by([x[2] for x in sales], ns), by([x[1].month for x in sales], ns)
+    return {"marks.n": "60", "marks.avgpct": f"{sum(tot) / 300:.1f}", "marks.fail": str(sum(min(m[3:8]) < 35 for m in marks)), "marks.weak": min(sub, key=sub.get), "pay.n": "50", "pay.gross": f"{gross:,.2f}", "pay.net": f"{net:,.2f}", "pay.top": top(by([e[2] for e in pay], pnet)), "pay.long": str(sum(e[4] < D(2020, 1, 1) for e in pay)), "pay.e1010": f"{next(n for e, n in zip(pay, pnet) if e[0] == 'E1010'):,.2f}", "sales.n": "500", "sales.net": f(sum(ns)), "sales.region": top(by([x[2] for x in sales], ns)), "sales.month": D(2025, top(by([x[1].month for x in sales], ns)), 1).strftime("%B"), "rev.net": f(nrev), "rev.growth": f"{(y2 / y1 - 1) * 100:.1f}", "mkt.best": max(roas, key=roas.get), "cust.raw": str(len(messy)), "cust.n": str(len(clean)), "cust.dup": str(len(messy) - len(clean)), "cust.names": str(wrong), "cust.noemail": str(sum(c[2] == "" for c in clean)), "cust.hyd": str(live["Hyderabad"]), "cust.mum": str(live["Mumbai"]), "cust.online": str(sum(c[6] == "Online" for c in clean))}, roas, by([x[2] for x in sales], ns), by([x[1].month for x in sales], ns)
 if __name__ == "__main__": print(build())
