@@ -77,19 +77,45 @@ Say how the sample size changes the margin of error'),
   (18,'2.10 Evaluating statistical claims','Unit 2: Foundations – Problem Solving and Data Analysis',45,'Tell an experiment from an observational study
 Decide whether a study can show cause and effect
 Decide to which group a result can be applied'),
-  (19,'3.1 Factoring quadratic and polynomial expressions','Unit 3: Foundations – Advanced Math',0,''),
-  (20,'3.2 Radicals and rational exponents','Unit 3: Foundations – Advanced Math',0,''),
-  (21,'3.3 Operations with polynomials','Unit 3: Foundations – Advanced Math',0,''),
-  (22,'3.4 Operations with rational expressions','Unit 3: Foundations – Advanced Math',0,''),
-  (23,'3.5 Nonlinear functions','Unit 3: Foundations – Advanced Math',0,''),
-  (24,'3.6 Isolating quantities','Unit 3: Foundations – Advanced Math',0,''),
-  (25,'3.7 Solving quadratic equations','Unit 3: Foundations – Advanced Math',0,''),
-  (26,'3.8 Linear and quadratic systems','Unit 3: Foundations – Advanced Math',0,''),
-  (27,'3.9 Radical, rational, and absolute value equations','Unit 3: Foundations – Advanced Math',0,''),
-  (28,'3.10 Quadratic and exponential word problems','Unit 3: Foundations – Advanced Math',0,''),
-  (29,'3.11 Quadratic graphs','Unit 3: Foundations – Advanced Math',0,''),
-  (30,'3.12 Exponential graphs','Unit 3: Foundations – Advanced Math',0,''),
-  (31,'3.13 Polynomial and other nonlinear graphs','Unit 3: Foundations – Advanced Math',0,''),
+  (19,'3.1 Factoring quadratic and polynomial expressions','Unit 3: Foundations – Advanced Math',55,'Take out a common factor
+Factor trinomials and differences of squares
+Factor completely, and check by expanding'),
+  (20,'3.2 Radicals and rational exponents','Unit 3: Foundations – Advanced Math',50,'Use the rules for powers
+Change between roots and fraction exponents
+Simplify square roots'),
+  (21,'3.3 Operations with polynomials','Unit 3: Foundations – Advanced Math',45,'Add and subtract polynomials
+Multiply polynomials and use the square patterns
+Match coefficients to find an unknown constant'),
+  (22,'3.4 Operations with rational expressions','Unit 3: Foundations – Advanced Math',50,'Simplify a fraction by cancelling common factors
+Multiply and divide rational expressions
+Add and subtract them with a common denominator'),
+  (23,'3.5 Nonlinear functions','Unit 3: Foundations – Advanced Math',50,'Read and use function notation
+Evaluate a function from a formula, a table or a graph
+Say what a value of a function means in a real situation'),
+  (24,'3.6 Isolating quantities','Unit 3: Foundations – Advanced Math',40,'Rearrange a formula for any of its letters
+Handle fractions, squares and roots in a formula
+Isolate a letter that appears twice by factoring'),
+  (25,'3.7 Solving quadratic equations','Unit 3: Foundations – Advanced Math',60,'Solve by factoring, by square roots and with the quadratic formula
+Use the discriminant to count the solutions
+Find the sum and product of the solutions without solving'),
+  (26,'3.8 Linear and quadratic systems','Unit 3: Foundations – Advanced Math',50,'Solve a system of a line and a parabola by substitution
+Connect the number of solutions with the graph and the discriminant
+Find an unknown constant when the line touches the parabola'),
+  (27,'3.9 Radical, rational, and absolute value equations','Unit 3: Foundations – Advanced Math',55,'Solve equations with a square root and check for false solutions
+Solve equations with the variable in a denominator
+Solve absolute value equations as two cases'),
+  (28,'3.10 Quadratic and exponential word problems','Unit 3: Foundations – Advanced Math',55,'Write a quadratic equation for areas, products and flying objects
+Use an exponential model for growth and decay
+Interpret the numbers in both kinds of models'),
+  (29,'3.11 Quadratic graphs','Unit 3: Foundations – Advanced Math',60,'Read vertex, zeros and intercept from the three forms of a quadratic
+Find the vertex of any parabola
+Match graphs with equations and describe shifts'),
+  (30,'3.12 Exponential graphs','Unit 3: Foundations – Advanced Math',45,'Recognize growth and decay from an equation or a graph
+Read the y-intercept and the horizontal asymptote
+Write an exponential equation from a graph'),
+  (31,'3.13 Polynomial and other nonlinear graphs','Unit 3: Foundations – Advanced Math',50,'Connect the factors of a polynomial with the zeros of its graph
+Tell from a graph whether a zero is single or double
+Use the remainder theorem and describe shifts of any graph'),
   (32,'4.1 Area and volume','Unit 4: Foundations – Geometry and Trigonometry',0,''),
   (33,'4.2 Congruence, similarity, and angle relationships','Unit 4: Foundations – Geometry and Trigonometry',0,''),
   (34,'4.3 Right triangle trigonometry','Unit 4: Foundations – Geometry and Trigonometry',0,''),
