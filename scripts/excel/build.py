@@ -34,7 +34,7 @@ def parse(text, facts):
 def pack(u, topics, r):
     res = []; where = {t: p for p, _, t in outline()}
     for t in topics:
-        qs = []; slots = [k % 4 for k in range(sum(not q[1] for q in t["quiz"]))]; r.shuffle(slots)  # right answers spread evenly over A to D
+        qs = []; start = 3 - topics.index(t) % 4 if u in (4, 5) else 0; slots = [(k + start) % 4 for k in range(sum(not q[1] for q in t["quiz"]))]; r.shuffle(slots)  # right answers spread evenly over A to D
         for level, tf, stem, good, bad, why in t["quiz"]:
             if tf: choices = ["True", "False"]; stem = "True or false? " + stem
             else: choices = bad[:]; r.shuffle(choices); choices.insert(slots.pop(), good)
