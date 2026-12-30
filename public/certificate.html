@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Certificate check | Satya Academy</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+<style>
+.cf{max-width:1000px;margin:0 auto;padding:1rem}.cf-paper{background:#fff;color:#0c1d3a;border:2px solid #0a2f6e;outline:1px solid #0a2f6e;outline-offset:-10px;padding:clamp(1.6rem,6vw,4rem);text-align:center;margin:1rem 0}
+.cf-paper img{width:64px;height:64px;padding:7px;border-radius:14px;background:#0f47a1}#check .row{display:flex;gap:.6rem}#check input{flex:1;min-width:0}#check .btn{flex:none}.cf-paper .org{font:700 1.2rem "Bricolage Grotesque",sans-serif;margin:.4rem 0 1.8rem}.cf-paper h2{font-size:clamp(1.8rem,5vw,2.9rem);margin:.3rem 0 1.4rem;color:#0a2f6e}.cf-paper p{margin:0 0 .5rem;color:#33455f}.cf-paper .who{font:800 clamp(1.7rem,5vw,2.7rem)/1.15 "Bricolage Grotesque",sans-serif;color:#0c1d3a;margin:.2rem 0 .9rem;overflow-wrap:anywhere}.cf-paper .what{font-size:1.25rem;font-weight:700;color:#0c1d3a}
+.cf-foot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:2.6rem;text-align:left}.cf-foot b{display:block;color:#0c1d3a}.cf-paper .small{font-size:.85rem;margin-top:1.6rem}
+@media print{@page{size:A4 landscape;margin:10mm}body{background:#fff}.noprint{display:none!important}.cf{padding:0;max-width:none}.cf-paper{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head>
+<body><main class="cf"><a class="loginlogo noprint" href="/"><img src="/logo.webp" alt="">Satya Academy</a>
+<form class="card noprint" id="check"><h1 style="font-size:1.5rem">Check a certificate</h1><label for="no">Certificate number</label><div class="row"><input id="no" placeholder="SA-XXXX-XXXX-XXXX" maxlength="24" autocomplete="off" required><button class="btn" type="submit">Check</button></div></form>
+<div id="out" aria-live="polite"></div></main>
+<script src="/app.js"></script>
+<script>
+(function () {
+  const out = $("#out"), no = $("#no");
+  async function check(code) {
+    out.innerHTML = '<p class="muted">Checking…</p>';
+    try {
+      const c = await api("/api/certificates/" + encodeURIComponent(code.trim()));
+      if (!c.valid) { out.innerHTML = `<div class="verdict bad">Certificate ${esc(c.code)} is not valid any more. It was withdrawn by Satya Academy.</div>`; return; }
+      const d = new Date(c.issuedAt.replace(" ", "T") + "Z").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+      document.title = `${c.name} – ${c.course} | Satya Academy`;
+      out.innerHTML = `<div class="verdict ok noprint">This certificate is genuine.</div><article class="cf-paper"><img src="/logo.webp" alt=""><p class="org">Satya Academy</p><h2>Certificate of Completion</h2><p>This certifies that</p><p class="who">${esc(c.name)}</p><p>has successfully completed the course</p><p class="what">${esc(c.course)}</p><p>with the result <strong>${esc(c.classification)}</strong></p>
+        <div class="cf-foot"><p><b>${d}</b>Date of issue</p><p><b>${esc(c.code)}</b>Check at satyaacademy.org/certificate</p></div><p class="small">This is a course certificate of Satya Academy. It is not a Microsoft certification.</p></article><div class="actions noprint"><button class="btn" type="button" id="print">Print or save as PDF</button></div>`;
+      $("#print").addEventListener("click", () => window.print());
+    } catch (e) { out.innerHTML = `<div class="verdict bad">${esc(e.status === 404 ? "No certificate has this number. Check the letters and digits." : e.message)}</div>`; }
+  }
+  $("#check").addEventListener("submit", (e) => { e.preventDefault(); history.replaceState(null, "", "/certificate?no=" + encodeURIComponent(no.value.trim())); check(no.value); });
+  const first = new URLSearchParams(location.search).get("no"); if (first) { no.value = first; check(first); }
+})();
+</script></body></html>
