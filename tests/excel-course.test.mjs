@@ -9,11 +9,11 @@ const { loadPack } = await import("../cloudflare/course-packs.ts");
 const at = (f) => new URL("../" + f, import.meta.url), packs = [1, 2, 3, 4, 5, 6].map((n) => JSON.parse(readFileSync(at(`content/excel/packs/unit-${n}.json`), "utf8"))), topics = packs.flatMap((p) => p.topics), sql = readFileSync(at("content/excel/course.sql"), "utf8");
 const w = { katex: null, addEventListener() {} }; new Function("window", "document", "esc", readFileSync(at("public/markdown.js"), "utf8"))(w, { addEventListener() {}, head: { insertAdjacentHTML() {}, append() {} }, getElementById: () => null, createElement: () => ({}) }, (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"));
 
-test("Units 1 to 5 are complete: every lesson has all its parts, a quiz with true/false, and valid answers", () => {
-  assert.deepEqual(packs.map((p) => p.topics.length), [13, 15, 14, 13, 14, 1]); const seen = new Set(), spot = [0, 0, 0, 0];
-  for (const t of topics.slice(0, 69)) {
+test("All six units are complete: every lesson has all its parts, a quiz with true/false, and valid answers", () => {
+  assert.deepEqual(packs.map((p) => p.topics.length), [13, 15, 14, 13, 14, 13]); const seen = new Set(), spot = [0, 0, 0, 0];
+  for (const t of topics) {
     assert.ok(t.objectives.split("\n").length >= 2, t.lesson); assert.match(t.focus, /\*\*Before you start:\*\*/, t.lesson);
-    if (!/ Exam and /.test(t.lesson)) for (const h of ["## Step by step", "## Where this is used", "## Guided practice", "## Independent practice", "## Common mistakes", "## Key takeaways", "## Homework", "/course-img/excel/"])
+    if (!/ Exam and | Capstone /.test(t.lesson)) for (const h of ["## Step by step", "## Where this is used", "## Guided practice", "## Independent practice", "## Common mistakes", "## Key takeaways", "## Homework", "/course-img/excel/"])
       if (!(h === "## Step by step" && /^(1\.10|3\.11) /.test(t.lesson))) assert.ok(t.focus.includes(h), `${t.lesson}: ${h}`);
     assert.ok(t.questions.length >= 8, t.lesson);
   }
@@ -36,7 +36,7 @@ test("the outline and the packs load once as a draft, and loading again changes 
   for (let i = 0; i < 2; i++) {
     DB.raw.exec(sql); const id = one("SELECT id FROM courses WHERE title='Microsoft Excel – Beginner to Advanced' AND published=0"); for (const p of packs) { assert.equal(p.course, "Microsoft Excel – Beginner to Advanced"); await loadPack(DB, id, p); }
     assert.equal(one("SELECT COUNT(*) FROM courses"), 1); assert.equal(one("SELECT COUNT(*) FROM course_units WHERE description<>''"), 6); assert.equal(one("SELECT COUNT(*) FROM lessons"), 82);
-    assert.equal(one("SELECT COUNT(*) FROM lessons WHERE content<>''"), 70); assert.equal(one("SELECT COUNT(*) FROM lesson_questions"), topics.flatMap((t) => t.questions).length); assert.equal(one("SELECT COUNT(*) FROM bank_skills WHERE lesson_id IS NOT NULL"), 82);
+    assert.equal(one("SELECT COUNT(*) FROM lessons WHERE content<>''"), 82); assert.equal(one("SELECT COUNT(*) FROM lesson_questions"), topics.flatMap((t) => t.questions).length); assert.equal(one("SELECT COUNT(*) FROM bank_skills WHERE lesson_id IS NOT NULL"), 82);
   }
   assert.equal(one("SELECT content FROM lessons WHERE title='1.1 Introduction to Microsoft Excel'"), topics[0].focus);
 });

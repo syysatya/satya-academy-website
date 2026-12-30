@@ -4,6 +4,1139 @@
  "create": true,
  "topics": [
   {
+   "lesson": "6.1 Advanced Excel Techniques",
+   "position": 70,
+   "focus": "## From a sheet that works to a sheet people trust\n\nYou know the functions. What separates an advanced user is something else: another person can open the file, change an input and believe the result. In this lesson you build a loan plan that checks itself.\n\n**Before you start:** finish Units 1 to 3. Download the [Unit 6 practice workbook](/course-files/excel/unit-6-practice.xlsx) and open the sheet **6.1 Loan**.\n\n![Inputs, calculation and checks in one model](/course-img/excel/6-1-model.svg)\n\n## Four rules for a good model\n\n1. **Inputs in their own cells,** with a colour. No number that may change is hidden in a formula.\n2. **One formula for each column.** The first row may be different, all others are the same.\n3. **Checks that say OK or Check.** They find a mistake before your manager does.\n4. **Names and notes** in place of memory.\n\n## Step by step: a loan plan\n\nThe loan is 500,000 at 12% a year for 24 months.\n\n1. **Payment** in `B5`: `=-PMT(B3/12,B4,B2)`. The rate is for one month, so it is divided by 12. The minus sign makes the result positive.\n2. In `A8:A31` write the months 1 to 24.\n3. `B8`: `=$B$5`\n4. `C8`, interest of the first month: `=$B$2*$B$3/12`\n5. `D8`, principal: `=B8-C8`\n6. `E8`, balance: `=$B$2-D8`\n7. In row 9 the interest starts from the last balance: `C9` is `=E8*$B$3/12` and `E9` is `=E8-D9`. Fill row 9 down to row 31.\n8. **Checks** in `G3:H4`: `=IF(ABS(E31)<0.01,\"OK\",\"Check\")` and `=IF(ABS(SUM(D8:D31)-B2)<0.01,\"OK\",\"Check\")`.\n\n:::answer Check your work\nMonthly payment **23,536.74**. In the first month 5,000.00 is interest and 18,536.74 is principal, and the balance is 481,463.26. The total interest is **64,881.67**. Both checks say OK.\n:::\n\nWhy `<0.01` and not `=0`? Computers calculate with tiny rounding differences. The last balance may be 0.0000001.\n\n## Names\n\nClick `B3`, type `YearRate` in the **Name Box** and press Enter. Now you can write `=E8*YearRate/12`, and everybody understands it. Formulas → **Name Manager** shows, changes and deletes all names. A name with `#REF!` there is a leftover: delete it.\n\n## Number formats of your own\n\nCtrl + 1 → Number → Custom. A format has up to four parts: positive; negative; zero; text.\n\n| Format | 1234567 looks like | Use |\n|---|---|---|\n| `#,##0` | 1,234,567 | Normal |\n| `#,##0,\"K\"` | 1,235K | Thousands |\n| `0.0,,\"M\"` | 1.2M | Millions |\n| `#,##0;[Red]-#,##0;\"-\"` | 1,234,567 | Negative in red, zero as a dash |\n| `0\" months\"` | 1234567 months | A unit with the number |\n\nThe value in the cell stays the same. Only the look changes, so you can still calculate.\n\n## Find the mistake\n\n| Tool (Formulas tab) | What it does |\n|---|---|\n| **Trace Precedents** | Arrows from the cells that a formula uses |\n| **Trace Dependents** | Arrows to the cells that use this one |\n| **Show Formulas** | All formulas in place of results |\n| **Evaluate Formula** | Works out a formula step by step |\n| **Error Checking** | Goes from error to error |\n| **Watch Window** | Shows important cells while you work somewhere else |\n\n## Where this is used\n\nA bank clerk plans a loan with a customer. The customer asks: \"And with 36 months?\" She changes one yellow cell. The payment falls to 16,607.15, but the total interest rises to 97,857.58. Both see at once what the longer time costs.\n\n## Guided practice\n\n1. Add the cell with the total interest and both checks to the Watch Window. Go to another sheet and come back.\n2. Click `E20` → Trace Precedents. Which cells do the arrows come from?\n\n:::answer Check your work\n2: From `E19` and `D20`. If an arrow comes from an unexpected cell, you have found a mistake.\n:::\n\n## Independent practice\n\nType a number over the formula in `D15`. What do the checks say? Then find the changed cell with Show Formulas, as if you did not know where it is.\n\n:::answer Check your work\nBoth checks say Check. In the view with formulas, `D15` is the only number in the column. Undo it with Ctrl + Z. Home → Find & Select → Go To Special → **Constants** finds such cells even faster.\n:::\n\n## Common mistakes\n\n- **The yearly rate in `PMT`** in place of the monthly rate.\n- **Numbers inside formulas:** `=E8*0.12/12`.\n- **No checks,** because \"it is right anyway\".\n- **36 months in a table with 24 rows.** The payment changes, but the table is too short, and the check says so.\n\n## Key takeaways\n\n- Inputs, calculation, checks: three areas, clearly separated.\n- Names and formats make a sheet readable without changing values.\n- Trace, evaluate, watch: look for mistakes with tools and not with your eyes.\n\n## Homework\n\nTake an older workbook of yours. Give the inputs a colour, add at least two names and two checks, and write what the checks found.",
+   "objectives": "Build a model with inputs, calculations and checks that others can trust\nUse names, custom number formats and the Watch Window\nFind a mistake with the formula auditing tools",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Where do numbers that may change belong in a model?",
+     "choices": [
+      "In input cells of their own",
+      "In a comment",
+      "In the sheet name",
+      "Inside each formula"
+     ],
+     "correctIndex": 0,
+     "explanation": "You then change them in one place."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does Trace Precedents show?",
+     "choices": [
+      "The history of the file",
+      "The printed pages",
+      "The cells with comments",
+      "The cells that a formula uses"
+     ],
+     "correctIndex": 3,
+     "explanation": "Blue arrows lead from these cells to the formula."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The yearly rate is in `B3`. Which rate belongs in `PMT` for monthly payments?",
+     "choices": [
+      "`B3^12`",
+      "`B3/12`",
+      "`B3`",
+      "`B3*12`"
+     ],
+     "correctIndex": 1,
+     "explanation": "Rate and number of payments must be for the same period."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A cell with 2,400,000 has the format `0.0,,\"M\"`. What does it show?",
+     "choices": [
+      "2400M",
+      "0.0M",
+      "2.4M",
+      "2,400K"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each comma at the end divides the shown number by 1,000."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why does a check use `ABS(E31)<0.01` and not `E31=0`?",
+     "choices": [
+      "Because of tiny rounding differences",
+      "Because 0 is not a number",
+      "Because it is faster",
+      "Because `E31` is text"
+     ],
+     "correctIndex": 0,
+     "explanation": "The balance can be 0.0000001, and that is good enough."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You change the loan from 24 to 36 months, but the table has only 24 rows. How do you notice it?",
+     "choices": [
+      "Excel shows an error in every row",
+      "The table grows by itself",
+      "The payment becomes negative",
+      "The check for the last balance does not say OK"
+     ],
+     "correctIndex": 3,
+     "explanation": "This is exactly what checks are for."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "One cell in a long column of formulas holds a typed number. What finds it fastest?",
+     "choices": [
+      "AutoSum",
+      "Go To Special → Constants",
+      "Changing the font",
+      "Sorting the column"
+     ],
+     "correctIndex": 1,
+     "explanation": "It selects all cells with typed values."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A custom number format changes the value in the cell.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It changes only how the value looks."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.2 Advanced Formula Applications",
+   "position": 71,
+   "focus": "## Formulas that read like a plan\n\nLong formulas are difficult because everything happens at once. Excel 365 has functions that let you name the steps, build functions of your own, and work on whole columns.\n\n**Before you start:** repeat lessons 2.12 and 2.13. Use the table `Sales` on the sheet **6.2 Sales** of the [Unit 6 practice workbook](/course-files/excel/unit-6-practice.xlsx).\n\n![The three steps of a LET formula](/course-img/excel/6-2-let.svg)\n\n:::note Which version do you need?\n`LET` works in Excel 2021 and later. `LAMBDA` and its helpers work in Excel 2024 and Excel 365. `GROUPBY` needs Excel 365. If a function is missing, Excel shows `#NAME?`. The last section shows ways for older versions.\n:::\n\n## LET: name the steps\n\nWhat is the average amount of the orders in the South?\n\n```\n=LET(\n  amount, Sales[Units]*Sales[Price],\n  south,  FILTER(amount, Sales[Region]=\"South\"),\n  AVERAGE(south)\n)\n```\n\nIt goes in pairs: a name, then its value. The last part is the result. The line breaks come from **Alt + Enter** and do not matter to Excel.\n\n:::answer Check your work\n**2,080.00**. If you want to check a step, put its name at the end for a moment: `south` in place of `AVERAGE(south)`.\n:::\n\n## LAMBDA: your own function\n\n`=LAMBDA(price,rate,ROUND(price*(1+rate),2))(550,18%)` gives 649. The first part says **what** to do, and the brackets at the end give the values for a test.\n\nNow give it a name:\n\n1. Copy the part without the test: `=LAMBDA(price,rate,ROUND(price*(1+rate),2))`\n2. Formulas → **Name Manager** → New. Name: `WITHGST`. Paste it into \"Refers to\".\n3. In any cell: `=WITHGST(550,18%)`\n\nYou now have a function that works in the whole workbook, without a macro. If the rule changes, you change it in one place.\n\n## Whole columns\n\n| Function | What it does |\n|---|---|\n| `SCAN` | Goes through a list and shows each intermediate result |\n| `REDUCE` | The same, but only the last result |\n| `MAP` | Changes each value |\n| `BYROW`, `BYCOL` | One result for each row or column |\n| `GROUPBY` | A summary like a pivot table |\n\n**Running total:** `=SCAN(0,Sales[Units]*Sales[Price],LAMBDA(total,x,total+x))`. Read it like this: \"Start with 0. For each value x, add it to the total.\"\n\n**Summary:** `=GROUPBY(Sales[Region],Sales[Units]*Sales[Price],SUM)`\n\n:::answer Check your work\nThe running total begins with 1,800, 3,000, 6,300 and ends with 22,365. The summary:\n\n| Region | Amount |\n|---|---|\n| East | 3,850 |\n| North | 2,775 |\n| South | 10,400 |\n| West | 5,340 |\n| Total | 22,365 |\n:::\n\nUnlike a pivot table, `GROUPBY` is always current. But it has no slicers and no drill-down.\n\n## Step by step: build a long formula\n\nQuestion: with which order does the running total pass 10,000?\n\n1. Start with the amounts: `=Sales[Units]*Sales[Price]`. Look at the result.\n2. Put `SCAN` around it: the running total appears.\n3. Compare: add `>=10000`. You see FALSE and TRUE.\n4. Find the first TRUE with `XMATCH`:\n\n```\n=LET(\n  amount, Sales[Units]*Sales[Price],\n  run,    SCAN(0, amount, LAMBDA(t,x,t+x)),\n  XMATCH(TRUE, run>=10000)\n)\n```\n\n:::answer Check your work\nOrder number 6.\n:::\n\n**One step at a time, and look after each step.** This is how professionals write long formulas.\n\n## And in older versions?\n\n| Task | Without the new functions |\n|---|---|\n| Steps with names | Helper columns |\n| Sum with conditions on calculated values | `=SUMPRODUCT((C2:C13=\"South\")*D2:D13*E2:E13)` |\n| Running total | `=SUM(F$2:F2)`, filled down |\n| Summary | Pivot table or `SUMIFS` |\n| Own function | A VBA function (lesson 6.5) |\n\nHelper columns are not a sign of weakness. If three colleagues must understand the file, they are often the better choice.\n\n## Where this is used\n\nAn insurance company calculates its fee with a rule of five conditions. It stood in 40 places, and in three of them it was wrong. Now there is one named function `FEE`. The auditors check one line.\n\n## Guided practice\n\n1. The largest order in the South, with `LET`.\n2. A function `INLAKH` that divides a number by 100,000 and rounds it to two decimals.\n\n:::answer Check your work\n1: `=LET(a,Sales[Units]*Sales[Price],MAX(FILTER(a,Sales[Region]=\"South\")))` = 3,300. 2: `=LAMBDA(x,ROUND(x/100000,2))`. For 1,250,000 it gives 12.5.\n:::\n\n## Independent practice\n\nWrite with `MAP` or a simple comparison: \"large\" for every order of 2,000 or more, otherwise \"small\". How many are large?\n\n:::answer A possible solution\n`=IF(Sales[Units]*Sales[Price]>=2000,\"large\",\"small\")` is enough. Five are large: 3,300, 2,700, 2,000, 2,200 and 2,640. The order of exactly 2,000 counts too, because of \"or more\".\n:::\n\n## Common mistakes\n\n- **Names that look like cells:** `a1` is not allowed as a name in `LET`, and neither are the single letters `r` and `c`.\n- **`LAMBDA` without a test:** the cell shows `#CALC!`.\n- **`#SPILL!`:** something is in the way of the result.\n- **Clever and unreadable.** A formula nobody understands will be deleted one day.\n\n## Key takeaways\n\n- `LET` names steps, `LAMBDA` names a rule.\n- `SCAN` for running values, `GROUPBY` for summaries.\n- Build step by step, and choose helper columns when others must read it.\n\n## Homework\n\nRewrite one of your longest formulas with `LET` or with helper columns. Then show the old and the new version to somebody and ask which one is easier to understand.",
+   "objectives": "Make long formulas readable with LET\nWrite your own function with LAMBDA\nSummarise and scan whole columns with one formula",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is the main purpose of `LET`?",
+     "choices": [
+      "To lock a cell",
+      "To allow other people to edit",
+      "To give names to the steps of a formula",
+      "To import data"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each name is worked out once and can be used many times."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which part of a `LET` formula is the result?",
+     "choices": [
+      "The last one",
+      "The longest one",
+      "The part in quotes",
+      "The first one"
+     ],
+     "correctIndex": 0,
+     "explanation": "All parts before it are pairs of a name and a value."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A cell with `=LAMBDA(x,x*2)` shows `#CALC!`. Why?",
+     "choices": [
+      "`LAMBDA` needs a macro",
+      "x is not allowed",
+      "The cell is too narrow",
+      "It has no value to work with"
+     ],
+     "correctIndex": 3,
+     "explanation": "Add a test: `=LAMBDA(x,x*2)(5)` gives 10."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Where do you store a `LAMBDA` so that you can use it by name?",
+     "choices": [
+      "In the page setup",
+      "In a module",
+      "In a chart",
+      "In the Name Manager"
+     ],
+     "correctIndex": 3,
+     "explanation": "The name then works like a function in the whole workbook."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `SCAN` give you for a list of sales?",
+     "choices": [
+      "The largest value",
+      "A sorted list",
+      "Every intermediate result, such as a running total",
+      "Only the last total"
+     ],
+     "correctIndex": 2,
+     "explanation": "`REDUCE` gives only the last result."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "`=LET(a,B2*C2,b,a*10%,a-b)` with `B2` = 5 and `C2` = 200. What is the result?",
+     "choices": [
+      "900",
+      "990",
+      "1,000",
+      "100"
+     ],
+     "correctIndex": 0,
+     "explanation": "a = 1,000, b = 100, and a − b = 900."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What is an advantage of a pivot table over `GROUPBY`?",
+     "choices": [
+      "It works only with numbers",
+      "Slicers and drill-down with a double-click",
+      "It is always current without a refresh",
+      "It is a formula"
+     ],
+     "correctIndex": 1,
+     "explanation": "`GROUPBY` updates by itself, but it has no such buttons."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A named `LAMBDA` works without macros, in a normal .xlsx file.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "It is stored as a name in the workbook."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.3 Macros",
+   "position": 72,
+   "focus": "## Let Excel repeat your clicks\n\nA **macro** is a list of commands that Excel carries out for you. The easiest way to make one: press Record, do the work once, press Stop.\n\n**Before you start:** open the [Unit 6 practice workbook](/course-files/excel/unit-6-practice.xlsx), sheet **6.3 Raw**. Macros work in Excel for Windows and Mac. Excel for the web cannot run them.\n\n![Record once, run as often as you like](/course-img/excel/6-3-record.svg)\n\n## Preparation\n\n1. File → Options → **Customize Ribbon** → tick **Developer**. A new tab appears.\n2. File → **Save As** → type **Excel Macro-Enabled Workbook (.xlsm)**. In a normal .xlsx file, macros are lost when you save.\n\n## Step by step: format a report\n\n1. Click on the sheet `6.3 Raw`. **Think first:** what are the steps, and in which order? The recorder keeps every wrong click too.\n2. Developer → **Record Macro**. Name: `FormatReport` (no spaces). Shortcut: hold Shift and press R, so it becomes Ctrl + Shift + R. Store it in: This Workbook.\n3. Do the work: select `A1:D1` → bold → light grey fill. Click the heading of column D → format `#,##0`. Select the columns A to D → double-click a border between them. Click `A1`.\n4. Developer → **Stop Recording**.\n5. Test it: undo everything with Ctrl + Z, or copy the raw data to a new sheet. Then press Ctrl + Shift + R.\n\n:::answer Check your work\nThe headings are bold with a grey fill, the amounts have commas, and the columns are wide enough. The work takes less than a second.\n:::\n\n## What was recorded?\n\nDeveloper → **Macros** → FormatReport → **Edit**. You see a text like this:\n\n```\nSub FormatReport()\n    ' Makes the export ready to read. Shortcut: Ctrl+Shift+R\n    Range(\"A1:D1\").Select\n    Selection.Font.Bold = True\n    Selection.Interior.Color = 15921906\n    Columns(\"D:D\").Select\n    Selection.NumberFormat = \"#,##0\"\n    Columns(\"A:D\").EntireColumn.AutoFit\n    Range(\"A1\").Select\nEnd Sub\n```\n\nThis is **VBA**, the language of the next lessons. Your version may have a few more lines, because the recorder writes down everything.\n\n:::warning There is no Undo after a macro\nWhat a macro does cannot be taken back with Ctrl + Z. **Save the file before you run a macro**, and test it on a copy.\n:::\n\n## Absolute or relative?\n\nNormally the recorder writes down fixed addresses: `Range(\"A1:D1\")`. The macro always works on the same cells.\n\nIf you switch on **Use Relative References** before recording, it writes down movements: \"from here one down, two to the right\". This is right for things such as \"put my address here, where I have clicked\".\n\n## Start it with a button\n\nDeveloper → **Insert** → Button (Form Control) → draw it → choose the macro. Or: right-click a shape → **Assign Macro**.\n\nIf you need the macro in **all** your workbooks, choose \"Personal Macro Workbook\" when you record it. It is a hidden file that opens with Excel.\n\n## Safety first\n\nA macro can do everything you can do: delete files, send emails, change data. That is why criminals like to use it.\n\n- Open macros **only** from people you know, and only if you expect the file. If in doubt, call them.\n- Excel shows a yellow bar: \"Macros have been disabled\". Click **Enable Content** only if you trust the file.\n- In files from the internet or from an email, Microsoft [blocks macros by default](https://learn.microsoft.com/en-us/microsoft-365-apps/security/internet-macros-blocked). A red bar appears without a button to enable them. If you are sure the file is safe: close it → right-click the file → Properties → **Unblock**.\n- **Never** choose \"Enable all macros\" in the Trust Center.\n\nThis is also why Satya Academy gives you macro code as text and accepts no .xlsm files. You always see what you are running.\n\n## Where this is used\n\nEach morning an assistant gets an export with 14 columns from the booking system. She deletes five columns, sets the widths, adds a filter and prints it. It took six minutes, 250 days a year: 25 hours. The macro was recorded in ten minutes.\n\n## Guided practice\n\n1. Record a macro `ClearFormats` that takes the formatting away again (Home → Clear → Clear Formats).\n2. Make two buttons on the sheet, one for each macro.\n\n## Independent practice\n\nRecord a macro with **relative** references that writes your name, and one cell below it today's date with Ctrl + ;. Run it in three different places. What do you notice about the date?\n\n:::answer Check your work\nThe name appears where you clicked. But the date is always the day of the recording, because the recorder wrote down the result and not the key. With VBA you write `Date` instead (lesson 6.4).\n:::\n\n## Common mistakes\n\n- **Saved as .xlsx:** the macro is gone.\n- **A shortcut that Excel needs itself,** such as Ctrl + C. Use Ctrl + Shift and a letter.\n- **More rows next month:** a fixed range ends too early. In lesson 6.4 you find the last row.\n- **Recording without a plan.**\n\n## Key takeaways\n\n- Plan, record, stop, test on a copy.\n- .xlsm keeps macros. There is no Undo.\n- Enable macros only if you know the sender and expect the file.\n\n## Homework\n\nRecord a macro for a task that you do often. Count the seconds with and without it, and work out how much time you save in a year. Hand in a PDF with the code and your calculation.",
+   "objectives": "Record, run and store a macro\nChoose between absolute and relative recording\nOpen files with macros safely",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "In which file type must you save a workbook with macros?",
+     "choices": [
+      ".xlsx",
+      ".pdf",
+      ".csv",
+      ".xlsm"
+     ],
+     "correctIndex": 3,
+     "explanation": "A normal .xlsx file cannot store macros."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which tab has Record Macro and Macros?",
+     "choices": [
+      "Developer",
+      "Data",
+      "Review",
+      "Page Layout"
+     ],
+     "correctIndex": 0,
+     "explanation": "Switch it on in the options under Customize Ribbon."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You ran a macro by mistake. How do you get your data back?",
+     "choices": [
+      "Run the macro again",
+      "Close without saving, and open the saved file",
+      "Stop Recording",
+      "Ctrl + Z"
+     ],
+     "correctIndex": 1,
+     "explanation": "Macros cannot be undone, so save before you run them."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "When do you use relative references?",
+     "choices": [
+      "When there are formulas",
+      "When the file is on the internet",
+      "When the macro should work from the cell you have clicked",
+      "When it should always use `A1`"
+     ],
+     "correctIndex": 2,
+     "explanation": "It records movements and not fixed addresses."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "An unknown sender emails you an invoice as .xlsm and asks you to enable the content. What do you do?",
+     "choices": [
+      "Switch on all macros",
+      "Enable it, because it is an invoice",
+      "Do not enable it, and check with the sender in another way",
+      "Send it to colleagues"
+     ],
+     "correctIndex": 2,
+     "explanation": "Macros in emails are a common way to attack computers."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why does a recorded macro write the same date every day?",
+     "choices": [
+      "Macros cannot use dates",
+      "The recorder stored the date as a fixed value",
+      "The computer clock is wrong",
+      "The cell is locked"
+     ],
+     "correctIndex": 1,
+     "explanation": "In VBA you can write `Date` to get the current day."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A recorded macro formats `A1:D9`. Next month there are 40 rows. What happens?",
+     "choices": [
+      "It deletes the extra rows",
+      "It stops with an error",
+      "It adapts by itself",
+      "The rows after row 9 are not formatted"
+     ],
+     "correctIndex": 3,
+     "explanation": "The recorder wrote a fixed address. With VBA you can look for the last row."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Macros run in Excel for the web.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "There you can use Office Scripts (lesson 6.9)."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.4 VBA Fundamentals",
+   "position": 73,
+   "focus": "## Write what you cannot record\n\nThe recorder repeats. **VBA** (Visual Basic for Applications) can think: find the last row, decide, repeat, ask. You need surprisingly few words for it.\n\n**Before you start:** finish lesson 6.3. Open your .xlsm copy of the [Unit 6 practice workbook](/course-files/excel/unit-6-practice.xlsx) and press **Alt + F11**.\n\n![The VBA editor with project, code window and Immediate window](/course-img/excel/6-4-editor.svg)\n\n## The editor\n\n| No. | Part | What it is for |\n|---|---|---|\n| 1 | **Project** window | All open workbooks with their sheets and modules |\n| 2 | **Code** window | Here you write |\n| 3 | **Immediate** window (Ctrl + G) | Try out one line |\n\nInsert → **Module** gives you a new page for code. Tools → Options → tick **Require Variable Declaration**. Then every new module begins with `Option Explicit`, and Excel warns you about typing mistakes in names.\n\n## The first macro\n\n```\nSub Hello()\n    Range(\"A1\").Value = \"Good morning\"\n    MsgBox \"Done\"\nEnd Sub\n```\n\nClick inside it and press **F5** to run it. With **F8** you go through it line by line.\n\n`Sub` begins a macro, and `End Sub` ends it. A line that begins with `'` is a comment.\n\n## Objects, properties and methods\n\nVBA talks to **objects**, from large to small: workbook → worksheet → range.\n\n| | Example | Meaning |\n|---|---|---|\n| Object | `Worksheets(\"6.4 Shop\").Range(\"A1\")` | The thing |\n| **Property** | `.Value`, `.Formula`, `.Font.Bold` | What it is like |\n| **Method** | `.ClearContents`, `.AutoFit` | What it does |\n\n`Cells(2, 3)` is row 2, column 3, which means `C2`. You need it in loops, because you can count with numbers.\n\n:::tip Always name the sheet\n`Range(\"A1\")` means the sheet that is open at the moment. If the user has clicked another one, your macro writes in the wrong place. `Worksheets(\"6.4 Shop\").Range(\"A1\")` is always right.\n:::\n\n## Variables\n\nA variable is a box with a name:\n\n```\nDim total As Double\ntotal = 12.5\n```\n\n| Type | For |\n|---|---|\n| `Long` | Whole numbers, such as row numbers |\n| `Double` | Numbers with decimals |\n| `String` | Text |\n| `Boolean` | True or False |\n| `Date` | Dates |\n| `Worksheet`, `Range` | Objects. Here you write `Set`: `Set ws = Worksheets(\"6.4 Shop\")` |\n\n## Step by step: the shop total\n\nOn the sheet **6.4 Shop** there are items with quantity and price. The number of rows changes every day.\n\n1. In the editor: Insert → Module.\n2. Type this macro. Do not copy it: you learn more by typing.\n\n```\nSub ShopTotal()\n    ' Works out the amount in each row and adds a total\n    Dim ws As Worksheet\n    Dim lastRow As Long\n    Dim total As Double\n\n    Set ws = ActiveWorkbook.Worksheets(\"6.4 Shop\")\n    lastRow = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row\n\n    ws.Range(\"D1\").Value = \"Amount\"\n    ws.Range(\"D2:D\" & lastRow).Formula = \"=B2*C2\"\n    total = Application.WorksheetFunction.Sum(ws.Range(\"D2:D\" & lastRow))\n\n    With ws.Range(\"F1\")\n        .Value = total\n        .NumberFormat = \"#,##0\"\n        .Font.Bold = True\n    End With\n    MsgBox \"Total: \" & Format(total, \"#,##0\")\nEnd Sub\n```\n\n3. Save. Press F8 again and again, and watch the sheet beside the editor. Point at a variable to see its value.\n\n:::answer Check your work\nColumn D holds the amounts, `F1` shows **12,846**, and a message shows the same total.\n:::\n\n4. Add two more rows with items and run it again. It still works. The recorder could not have done this.\n\n## The four lines to remember\n\n**Last row:** `lastRow = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row`. It goes to the very bottom of column A and jumps up to the last filled cell, like Ctrl + ↑.\n\n**Join text and number:** `\"D2:D\" & lastRow` becomes `D2:D7`.\n\n**Use a worksheet function:** `Application.WorksheetFunction.Sum(…)`\n\n**With:** `With ws.Range(\"F1\") … End With`. All lines that begin with a dot belong to this cell.\n\n## Ask the user\n\n`rate = InputBox(\"GST rate in percent?\")` shows a small window. The answer is text and may be empty. In the next lesson you learn how to check it.\n\n## Where this is used\n\nA shop owner has a daily list with a different number of rows each day. Before, somebody forgot to extend the total formula about once a month. The macro always finds the last row itself.\n\n## Guided practice\n\n1. Write a macro that writes the names of the days Monday to Friday in `H1:H5` on the sheet 6.4 Shop. Use `Cells`.\n2. Try it in the Immediate window: `? Worksheets(\"6.4 Shop\").Range(\"A2\").Value`. What appears?\n\n:::answer Check your work\n1: Five lines such as `Worksheets(\"6.4 Shop\").Cells(1, 8).Value = \"Monday\"`. In the next lesson a loop does it. 2: Notebook. The question mark means \"show me\".\n:::\n\n## Independent practice\n\nChange `ShopTotal` so that `F2` also shows the number of items and `F3` the average amount.\n\n:::answer A possible solution\n`ws.Range(\"F2\").Value = lastRow - 1` and `ws.Range(\"F3\").Value = total / (lastRow - 1)`. There are 6 items, and the average is 2,141.\n:::\n\n## Common mistakes\n\n- **`Set` forgotten** with an object: \"Object variable not set\".\n- **A sheet name with a typing mistake:** \"Subscript out of range\".\n- **Selecting everything first.** `Select` is not needed: write directly to the cell.\n- **No `Option Explicit`:** `totl` and `total` are two variables, and the result is 0.\n\n## Key takeaways\n\n- Object, dot, property or method.\n- Variables with `Dim`, objects with `Set`.\n- Name the sheet, find the last row, test with F8.\n\n## Homework\n\nWrite a macro for a list of your own: find the last row, add a total and format it. Add a comment to each line. Hand in the code as a PDF.",
+   "objectives": "Find your way around the VBA editor\nRead and write cells with Range and Cells\nUse variables, With and messages",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which keys open the VBA editor?",
+     "choices": [
+      "F2",
+      "Ctrl + F",
+      "Alt + Tab",
+      "Alt + F11"
+     ],
+     "correctIndex": 3,
+     "explanation": "On a Mac, use Developer → Visual Basic, or Option + F11."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which cell is `Cells(3, 2)`?",
+     "choices": [
+      "`B3`",
+      "`A5`",
+      "`B2`",
+      "`C2`"
+     ],
+     "correctIndex": 0,
+     "explanation": "First the row, then the column."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does F8 do in the editor?",
+     "choices": [
+      "It saves the file",
+      "It deletes the macro",
+      "It runs the macro line by line",
+      "It opens a new module"
+     ],
+     "correctIndex": 2,
+     "explanation": "This is the best way to find a mistake."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why do you write `Worksheets(\"Data\").Range(\"A1\")` and not only `Range(\"A1\")`?",
+     "choices": [
+      "To protect the sheet",
+      "`Range` does not work without it",
+      "So that the macro always uses the right sheet",
+      "It is shorter"
+     ],
+     "correctIndex": 2,
+     "explanation": "Without the sheet, the one that is open at the moment is used."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which line is correct for an object variable?",
+     "choices": [
+      "`Set ws = Worksheets(\"Data\")`",
+      "`Dim ws = \"Data\"`",
+      "`Let ws Worksheets(\"Data\")`",
+      "`ws = Worksheets(\"Data\")`"
+     ],
+     "correctIndex": 0,
+     "explanation": "Objects always need `Set`."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "`lastRow` is 7. What does `\"D2:D\" & lastRow` give?",
+     "choices": [
+      "`D27`",
+      "`D2:D7`",
+      "`D2:DlastRow`",
+      "9"
+     ],
+     "correctIndex": 1,
+     "explanation": "`&` joins the text and the number."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does `Option Explicit` do?",
+     "choices": [
+      "It makes the macro faster",
+      "It forces you to declare variables, so typing mistakes are found",
+      "It hides the code",
+      "It allows macros from the internet"
+     ],
+     "correctIndex": 1,
+     "explanation": "Without it, a misspelt name is simply a new, empty variable."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? `Range(\"A1\").Font.Bold = True` sets a property.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Bold is a property of the font."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.5 VBA Programming",
+   "position": 74,
+   "focus": "## Decide and repeat\n\nAlmost every program consists of three things: steps one after the other, **decisions** and **loops**. You know the first. With the other two, a macro can work through 10,000 rows.\n\n**Before you start:** finish lesson 6.4. Use the sheet **6.5 Marks** in the [Unit 6 practice workbook](/course-files/excel/unit-6-practice.xlsx).\n\n![A loop goes through the rows, and a decision is made for each one](/course-img/excel/6-5-loop.svg)\n\n## Decisions\n\n```\nIf marks >= 35 Then\n    result = \"Pass\"\nElse\n    result = \"Fail\"\nEnd If\n```\n\nWith many cases, **Select Case** is easier to read. The first line that fits wins, so begin with the highest limit.\n\n## Loops\n\n| Loop | Use it when | Example |\n|---|---|---|\n| `For r = 2 To lastRow … Next r` | You know how many times | Rows |\n| `For Each ws In Worksheets … Next ws` | You want all of something | Sheets, cells, files |\n| `Do While … Loop` | You do not know how many times | Until a cell is empty |\n\n`Exit For` leaves a loop early. If a macro never stops, press **Esc** or Ctrl + Break.\n\n## Step by step: grades for a class\n\n1. Look at the sheet: ten names with marks, and one of them is `AB` for absent.\n2. Insert → Module, and type:\n\n```\nFunction GradeOf(marks As Double) As String\n    Select Case marks\n        Case Is >= 75: GradeOf = \"A\"\n        Case Is >= 60: GradeOf = \"B\"\n        Case Is >= 35: GradeOf = \"C\"\n        Case Else: GradeOf = \"Fail\"\n    End Select\nEnd Function\n\nSub GradeAll()\n    Dim ws As Worksheet, r As Long, lastRow As Long, fails As Long\n    Set ws = ActiveWorkbook.Worksheets(\"6.5 Marks\")\n    lastRow = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row\n\n    For r = 2 To lastRow\n        If IsEmpty(ws.Cells(r, 2).Value) Or Not IsNumeric(ws.Cells(r, 2).Value) Then\n            ws.Cells(r, 3).Value = \"Absent\"\n        Else\n            ws.Cells(r, 3).Value = GradeOf(ws.Cells(r, 2).Value)\n            If ws.Cells(r, 3).Value = \"Fail\" Then fails = fails + 1\n        End If\n    Next r\n    MsgBox fails & \" students failed.\"\nEnd Sub\n```\n\n3. Go through the first three rows with F8. Then press F5.\n\n:::answer Check your work\n| Name | Marks | Result |\n|---|---|---|\n| Anitha | 78 | A |\n| Bhavesh | 61 | B |\n| Charan | 32 | Fail |\n| Divya | 91 | A |\n| Eswar | AB | Absent |\n| Fathima | 47 | C |\n| Ganesh | 35 | C |\n| Harika | 60 | B |\n| Imran | 28 | Fail |\n| Jyothi | 75 | A |\n\nThe message says: 2 students failed.\n:::\n\n**Why the test with `IsNumeric`?** Without it, the macro would stop at `AB` with the error \"Type mismatch\". Real data always has surprises. `IsEmpty` is needed too, because VBA treats an empty cell as the number 0.\n\n## Your own function\n\nA `Function` gives back a value. You can use it in the sheet like `SUM`:\n\n```\nFunction WithGST(price As Double, Optional rate As Double = 0.18) As Double\n    WithGST = Round(price * (1 + rate), 2)\nEnd Function\n```\n\nIn a cell: `=WithGST(550)` gives 649, and `=WithGST(100,0.05)` gives 105. `Optional` means: if nothing is given, 0.18 is used.\n\nA function in a cell may only **calculate**. It cannot format cells or write in other cells.\n\n:::note LAMBDA or VBA?\nA named `LAMBDA` does the same without a macro and works in a normal .xlsx file. Use VBA functions for older versions and for things that need loops and decisions.\n:::\n\n## When something goes wrong\n\n| Message | Usual reason |\n|---|---|\n| Compile error: Variable not defined | A typing mistake, or `Dim` is missing |\n| Error 9: Subscript out of range | There is no sheet with this name |\n| Error 13: Type mismatch | Text where a number is needed |\n| Error 91: Object variable not set | `Set` is missing |\n| Error 1004 | An impossible cell address, or a protected sheet |\n\nPress **Debug**: the yellow line is the problem. Point at the variables. With **F9** you set a red point where the macro stops, so you can look around.\n\n**Handle expected errors:**\n\n```\nOn Error GoTo Problem\nWorkbooks.Open \"C:\\Excel\\Data.xlsx\"\nExit Sub\nProblem:\nMsgBox \"The file could not be opened: \" & Err.Description\n```\n\n:::warning Do not hide errors\n`On Error Resume Next` at the beginning of a macro makes all errors silent. The macro \"works\" and gives wrong results. Use it only around a single line, and switch it off afterwards with `On Error GoTo 0`.\n:::\n\n## Where this is used\n\nA coaching centre has 40 classes on 40 sheets. `For Each ws In Worksheets` with the macro for grades does the whole centre in two seconds. Before the results are published, somebody checks three students from each class by hand. The macro is fast, but the responsibility stays with people.\n\n## Guided practice\n\nThis macro should add up all marks, but it has two problems. Which ones?\n\n```\nSub AddUpMarks()\n    Dim r As Long, total As Double\n    For r = 2 To 10\n        total = total + Cells(r, 2).Value\n    Next r\n    MsgBox total\nEnd Sub\n```\n\n:::answer Check your work\n1: The loop ends at row 10, but the last student is in row 11. Use `lastRow`. 2: In row 6 there is `AB`, so it stops with a type mismatch. Add `If IsNumeric(…) Then`. There is a third weakness: `Cells` without a sheet.\n:::\n\n## Independent practice\n\n1. Write the numbers 1 to 10 and their squares in columns H and I.\n2. Colour all failed students red in the grade macro.\n\n:::answer A possible solution\n1: `For i = 1 To 10`, then `Cells(i, 8).Value = i` and `Cells(i, 9).Value = i * i`, then `Next i`. 2: In the line for \"Fail\": `ws.Cells(r, 3).Interior.Color = vbRed`. Conditional formatting would also do it, and it reacts to later changes.\n:::\n\n## Common mistakes\n\n- **The order in `Select Case`:** with `>= 35` first, everybody gets a C.\n- **`End If` or `Next` forgotten.** Indent your lines, then you see it.\n- **Deleting rows from top to bottom.** Rows move up and one is skipped. Go backwards: `For r = lastRow To 2 Step -1`.\n- **Code without a test on strange data.**\n\n## Key takeaways\n\n- If and Select Case decide, For and Do repeat.\n- A Function gives back a value and can be used in cells.\n- Check the data before you calculate, and never hide errors.\n\n## Homework\n\nWrite a macro for a list of your own that puts each row into one of three groups. It must survive empty cells and text. Hand in the code, and a screenshot of the result with one strange row in it.",
+   "objectives": "Let a macro decide with If and Select Case\nRepeat work with For, For Each and Do\nWrite a function of your own and find mistakes in code",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which loop goes through all worksheets?",
+     "choices": [
+      "`If ws = Worksheets`",
+      "`Select Case Worksheets`",
+      "`Sub Worksheets`",
+      "`For Each ws In Worksheets`"
+     ],
+     "correctIndex": 3,
+     "explanation": "For Each takes one after the other from a group."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "How do you stop a macro that never ends?",
+     "choices": [
+      "Ctrl + S",
+      "Press Esc or Ctrl + Break",
+      "Scroll down",
+      "Press F5"
+     ],
+     "correctIndex": 1,
+     "explanation": "Then look at the condition of the loop."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "In a grade macro, the first case is `Is >= 35: \"C\"`, followed by `Is >= 60: \"B\"`. What does a student with 90 get?",
+     "choices": [
+      "B",
+      "An error",
+      "A",
+      "C"
+     ],
+     "correctIndex": 3,
+     "explanation": "The first case that fits wins, and 90 is also at least 35."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A macro stops with \"Type mismatch\". What is likely?",
+     "choices": [
+      "The sheet does not exist",
+      "A text stands where a number is expected",
+      "The loop has no end",
+      "The file is read-only"
+     ],
+     "correctIndex": 1,
+     "explanation": "Check with `IsNumeric` first."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is the difference between a Sub and a Function?",
+     "choices": [
+      "A Sub is always shorter",
+      "A Function can only be run with F5",
+      "A Function gives back a value",
+      "There is no difference"
+     ],
+     "correctIndex": 2,
+     "explanation": "That is why you can use a Function in a cell."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You delete empty rows in a loop from row 2 to the end. Some empty rows remain. Why?",
+     "choices": [
+      "After deleting, the next row moves up and is skipped",
+      "`Next` is missing",
+      "The loop is too fast",
+      "Empty rows cannot be deleted"
+     ],
+     "correctIndex": 0,
+     "explanation": "Go from the last row to the first with `Step -1`."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why is `On Error Resume Next` at the top of a macro dangerous?",
+     "choices": [
+      "Errors are skipped silently, and the result can be wrong",
+      "It stops at every line",
+      "It deletes the code",
+      "It makes the macro slow"
+     ],
+     "correctIndex": 0,
+     "explanation": "You no longer notice that something has failed."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A Function used in a cell can change the colour of other cells.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It may only return a value."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.6 Automating Excel Tasks",
+   "position": 75,
+   "focus": "## Whole tasks, not single steps\n\nNow you put the pieces together: a macro that takes over a complete task from beginning to end.\n\n**Before you start:** finish lesson 6.5. Use the sheet **6.6 Orders** in your .xlsm copy of the [Unit 6 practice workbook](/course-files/excel/unit-6-practice.xlsx).\n\n![One list becomes one sheet for each branch, and then PDFs](/course-img/excel/6-6-split.svg)\n\n## Plan first\n\nBefore you write code, write down in plain words:\n\n1. What do I have? *A list with 24 orders of four branches.*\n2. What do I want? *One sheet for each branch, with a total.*\n3. What are the steps? *For each branch: make the sheet if it is missing, clear it, copy the headings, copy the matching rows, add the total.*\n4. What can go wrong? *The macro is run twice. The sheet exists already.*\n\nEach step becomes a few lines of code.\n\n## Step by step: one sheet for each branch\n\n```\nSub SplitByBranch()\n    ' Makes one sheet for each branch, with a total\n    Dim src As Worksheet, ws As Worksheet\n    Dim branch As Variant\n    Dim r As Long, lastRow As Long, nextRow As Long\n\n    Set src = ActiveWorkbook.Worksheets(\"6.6 Orders\")\n    lastRow = src.Cells(src.Rows.Count, 1).End(xlUp).Row\n    Application.ScreenUpdating = False\n\n    For Each branch In Array(\"Chennai\", \"Guntur\", \"Pune\", \"Vizag\")\n        If Not SheetExists(CStr(branch)) Then\n            Set ws = ActiveWorkbook.Worksheets.Add(After:=src)\n            ws.Name = branch\n        End If\n        Set ws = ActiveWorkbook.Worksheets(branch)\n        ws.Cells.Clear\n        ws.Range(\"A1:D1\").Value = src.Range(\"A1:D1\").Value\n        ws.Range(\"A1:D1\").Font.Bold = True\n\n        nextRow = 2\n        For r = 2 To lastRow\n            If src.Cells(r, 3).Value = branch Then\n                ws.Cells(nextRow, 1).Resize(1, 4).Value = src.Cells(r, 1).Resize(1, 4).Value\n                nextRow = nextRow + 1\n            End If\n        Next r\n\n        ws.Cells(nextRow, 1).Value = \"Total\"\n        ws.Cells(nextRow, 4).Formula = \"=SUM(D2:D\" & nextRow - 1 & \")\"\n        ws.Columns(\"B\").NumberFormat = \"dd-mmm-yyyy\"\n        ws.Columns(\"D\").NumberFormat = \"#,##0\"\n        ws.Columns(\"A:D\").AutoFit\n    Next branch\n    Application.ScreenUpdating = True\nEnd Sub\n\nFunction SheetExists(sheetName As String) As Boolean\n    Dim ws As Worksheet\n    For Each ws In ActiveWorkbook.Worksheets\n        If ws.Name = sheetName Then SheetExists = True\n    Next ws\nEnd Function\n```\n\n1. Read the code, and find the steps of the plan in it.\n2. Type or copy it into a module and run it.\n3. Run it a **second** time. Nothing may be doubled.\n\n:::answer Check your work\n| Branch | Orders | Total |\n|---|---|---|\n| Chennai | 8 | 46,200 |\n| Guntur | 6 | 32,200 |\n| Pune | 4 | 19,600 |\n| Vizag | 6 | 28,000 |\n\nTogether 24 orders and **126,000**, the same as in the list. Always compare this.\n:::\n\n:::key A good macro can be run twice\nIt gives the same result the second time. That is why this one clears each sheet before it writes.\n:::\n\n`ScreenUpdating = False` stops Excel from drawing every step. With long lists this is many times faster. Switch it on again at the end.\n\n## Save as a PDF\n\n```\nSub SaveAsPdf()\n    Dim file As String\n    If ActiveWorkbook.Path = \"\" Then\n        MsgBox \"Save the workbook first.\"\n        Exit Sub\n    End If\n    file = ActiveSheet.Name & \"-\" & Format(Date, \"yyyy-mm-dd\") & \".pdf\"\n    file = ActiveWorkbook.Path & Application.PathSeparator & file\n    ActiveSheet.ExportAsFixedFormat Type:=xlTypePDF, Filename:=file\n    MsgBox \"Saved: \" & file\nEnd Sub\n```\n\nThe date in the form year-month-day sorts the files correctly in the folder. With `For Each ws In Worksheets` around it, you get one PDF for each sheet.\n\n## React to a change\n\nVBA can start by itself when something happens. Such an **event** belongs in the code window of the **sheet** (double-click the sheet in the project window) and not in a module:\n\n```\nPrivate Sub Worksheet_Change(ByVal Target As Range)\n    ' Belongs in the code window of the sheet, not in a module\n    If Target.Cells.Count > 1 Then Exit Sub\n    If Target.Column = 4 And Target.Row > 1 Then\n        Application.EnableEvents = False\n        Target.Offset(0, 1).Value = Now\n        Application.EnableEvents = True\n    End If\nEnd Sub\n```\n\nIf somebody changes an amount in column D, the time appears beside it. `EnableEvents = False` is important: otherwise the macro would start itself again, because it changes a cell too.\n\n| Event | Starts when |\n|---|---|\n| `Worksheet_Change` | A cell is changed |\n| `Workbook_Open` | The file is opened (code in ThisWorkbook) |\n| `Workbook_BeforeSave` | Before saving |\n\n## Do you need VBA at all?\n\n| Task | Better tool |\n|---|---|\n| Read and clean files again and again | Power Query (Unit 5) |\n| Summaries | Pivot table |\n| Colours that depend on values | Conditional formatting |\n| Something at a certain time, also at night | Power Automate (lesson 6.9) |\n| Sheets, PDFs, buttons, special steps in Excel | **VBA** |\n\nThe best code is the code you do not have to write and maintain.\n\n## Hand it over\n\n- A sheet **Read me**: what does it do, which button, who built it?\n- Ask before you delete something: `If MsgBox(\"Delete the old sheets?\", vbYesNo) = vbNo Then Exit Sub`\n- Names for macros that say what they do: `SplitByBranch`, not `Macro7`.\n- Keep an old version of the file before each change.\n\n## Where this is used\n\nA distributor sends a price list to 60 dealers each month, each with its own discount. One macro takes the list, puts in the discount, and saves 60 PDFs with the dealers' names. This took a day and a half before. Now it takes four minutes, plus 20 minutes for checking.\n\n## Guided practice\n\n1. Where in the code do you find \"if the sheet is missing\"?\n2. What happens if a fifth branch, Salem, appears in the list?\n\n:::answer Check your work\n1: `If Not SheetExists(CStr(branch)) Then`. 2: It is ignored, because the names stand in the `Array`. The total of all sheets is then smaller than the total of the list. This is why you compare both.\n:::\n\n## Independent practice\n\nWrite a macro `MonthEnd` that runs `SplitByBranch`, and then saves each of the four sheets as a PDF.\n\n:::answer A possible solution\nCall the first macro with its name: `SplitByBranch`. Then a loop: `For Each branch In Array(\"Chennai\", \"Guntur\", \"Pune\", \"Vizag\")`, in it `Worksheets(branch).Activate` and `SaveAsPdf`, then `Next branch`. Take the message out of `SaveAsPdf`, otherwise you must click four times.\n:::\n\n## Common mistakes\n\n- **An event in a module:** it never starts.\n- **Events switched off and never on again** after an error. In the Immediate window: `Application.EnableEvents = True`.\n- **Fixed names and paths** in the middle of the code. Put them at the top.\n- **No comparison** of the result with the source.\n\n## Key takeaways\n\n- Plan in words, then code step by step.\n- It must be possible to run a macro twice.\n- Use VBA where Excel has nothing simpler.\n\n## Homework\n\nChoose a real task with at least four steps. Hand in the plan in plain words, the code, and one sentence on how you checked the result.",
+   "objectives": "Split a list into sheets and save a sheet as a PDF\nLet a macro react to a change in the sheet\nMake macros fast, safe and easy to hand over",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What should you do before writing the code for a bigger task?",
+     "choices": [
+      "Write the steps in plain words",
+      "Switch off the screen",
+      "Choose a colour for the button",
+      "Delete old sheets"
+     ],
+     "correctIndex": 0,
+     "explanation": "Each step then becomes a few lines of code."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does `Application.ScreenUpdating = False` do?",
+     "choices": [
+      "It stops drawing every step, so the macro is faster",
+      "It switches off the monitor",
+      "It stops the macro",
+      "It hides the workbook for ever"
+     ],
+     "correctIndex": 0,
+     "explanation": "Set it to True again at the end."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A macro makes new sheets. The second run stops, because a sheet with this name exists. What was forgotten?",
+     "choices": [
+      "To protect the sheet",
+      "To sort the list",
+      "To check whether the sheet is there already",
+      "To save the file"
+     ],
+     "correctIndex": 2,
+     "explanation": "A good macro can be run twice."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Where does `Worksheet_Change` belong?",
+     "choices": [
+      "In a cell",
+      "In the code window of the sheet",
+      "In a normal module",
+      "In the Name Manager"
+     ],
+     "correctIndex": 1,
+     "explanation": "Only there does Excel find it."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which task is better done with Power Query than with VBA?",
+     "choices": [
+      "Adding a button",
+      "Showing a message",
+      "Saving four sheets as PDFs",
+      "Cleaning a new export every month"
+     ],
+     "correctIndex": 3,
+     "explanation": "Its steps are easier to see and to maintain."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why is `EnableEvents` set to False inside `Worksheet_Change`?",
+     "choices": [
+      "To hide the change from the user",
+      "Because events are not allowed",
+      "To make the file smaller",
+      "Otherwise writing a cell would start the event again"
+     ],
+     "correctIndex": 3,
+     "explanation": "The macro would call itself again and again."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "After splitting, the branch sheets add up to 118,000, but the list has 126,000. What do you do?",
+     "choices": [
+      "Run the macro faster",
+      "Change the total by hand",
+      "Look for rows with a branch that the macro does not know",
+      "Ignore the difference"
+     ],
+     "correctIndex": 2,
+     "explanation": "A new or misspelt branch name is the most likely reason."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? The file name `Report-2026-06-30.pdf` sorts correctly by date in a folder.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Year, month and day stand in the right order."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.7 Copilot in Excel",
+   "position": 76,
+   "focus": "## An assistant that is quick and sometimes wrong\n\n**Copilot** is Microsoft's AI assistant. You write in normal language what you want, and it suggests formulas, charts and summaries or changes the workbook. It saves time, if you can judge the result. That is why this lesson comes at the end of the course and not at the beginning.\n\n**Before you start:** finish Units 2 and 4. If you have no Copilot, read the lesson all the same: the way to ask and to check is the same for every AI assistant.\n\n![A request goes to Copilot, and you check the result](/course-img/excel/6-7-copilot.svg)\n\n:::note What do you need?\nCopilot is not part of every Excel. You need a suitable Microsoft 365 subscription, and at work the administrator must allow it. Microsoft keeps the current list on its page [Copilot in Excel: frequently asked questions](https://support.microsoft.com/en-us/excel/frequently-asked-questions-about-copilot-in-excel). Names, buttons and conditions change often. If your screen looks different from this lesson, believe your screen.\n\nEnglish works best. Hindi and Telugu were not in Microsoft's list of languages when this lesson was written (December 2026).\n:::\n\n## Three ways of working\n\n| Mode | What happens | Good for |\n|---|---|---|\n| **Chat** | The answer stays in the chat | Questions, explanations |\n| **Plan** | It shows a plan first, and you agree or change it | Bigger tasks |\n| **Edit** | It changes the workbook directly | Small, clear tasks |\n\n:::warning Work on a copy\nIn edit mode the changes are made without asking you again, and other people who have the file see them. Make a copy first. Then compare what has changed.\n:::\n\n## Prepare the data\n\nCopilot reads your sheet like a new colleague. Help it:\n\n- One table with one heading for each column, no merged cells, no empty rows.\n- Headings that say what is inside: `Net sales` and not `Col7`.\n- Calculation set to Automatic (Formulas → Calculation Options).\n\n## A good request has four parts\n\n| Part | Example |\n|---|---|\n| **Goal** | Show which region has the highest sales |\n| **Data** | in the table Sales, with Units × Price |\n| **Rules** | leave out orders below 1,000 |\n| **Format** | as a table with two columns, sorted from high to low |\n\n\"Analyse my data\" is not a request. You would not say it to a colleague either.\n\n## Step by step\n\nUse the table `Sales` on the sheet **6.2 Sales** in a copy of the [Unit 6 practice workbook](/course-files/excel/unit-6-practice.xlsx).\n\n1. **Ask for an explanation:** \"Explain the formula in this cell in simple words.\" Try it with one of your formulas from Unit 2.\n2. **Ask for a formula:** \"Write a formula for the total amount (Units × Price) of the region South in the table Sales. Do not use a helper column.\"\n3. **Check it.** You know the answer from lesson 6.2: South is 10,400.\n4. **Ask for a summary:** \"Show the total amount for each region, sorted from high to low.\"\n5. **Ask for a chart:** \"Make a bar chart from it, with the title: South brings in almost half.\"\n6. Ask: \"Which steps did you carry out?\" and compare with what you see.\n\n:::answer Check your work\nThe summary must be South 10,400, West 5,340, East 3,850 and North 2,775. Together 22,365. A formula for step 2 can be `=SUMPRODUCT((Sales[Region]=\"South\")*Sales[Units]*Sales[Price])`. Your answer may look different and still be right: compare the **result**.\n:::\n\n## Check in four steps\n\n1. **Total:** does the sum agree with yours?\n2. **Sample:** work out one row by hand.\n3. **Formula:** do you understand it? If not, ask, or do not use it.\n4. **Edge:** what happens with an empty cell, a new row, a text?\n\nIf you cannot check an answer, you cannot use it.\n\n:::note An older function you may read about\nIn 2025 there was a test function `=COPILOT(…)` for cells. Microsoft [removed it](https://support.microsoft.com/en-us/excel/copilot-function) in September 2026. In old files it shows `#NAME?`. Use the Copilot pane.\n:::\n\n## Where this is used\n\nA purchasing manager gets a file with a formula of 300 signs from a colleague who has left. She asks Copilot to explain it, step by step. Then she tests the explanation with two rows. In 15 minutes she finds the old GST rate that stood in the middle of it.\n\n## Guided practice\n\nImprove these requests:\n\n1. \"Make a nice table.\"\n2. \"Why are sales bad?\"\n\n:::answer A possible solution\n1: \"Format the range A1:F40 as a table with the name Orders, amounts without decimals, dates as day-month-year.\" 2: \"Compare the net sales of the last three months with the three months before, for each region. Show the change in percent, and sort by the largest fall.\" The question **why** cannot be answered by the sheet alone: ask people.\n:::\n\n## Independent practice\n\nAsk for the same result in two different ways, for example the average amount in the South. Are the answers the same? What do you do if they are not?\n\n:::answer Check your work\nThe right answer is 2,080.00. If the answers differ, work it out yourself with a formula. A second opinion from the same AI proves nothing.\n:::\n\n## Common mistakes\n\n- **Copying numbers from the chat into a report.** Ask for a formula, so that others can check it.\n- **Personal data** typed into a request. Read the rules of your company first (lesson 6.8).\n- **Too much at once.** Five small requests are better than one big one.\n- **Believing it because it sounds confident.**\n\n## Key takeaways\n\n- Goal, data, rules, format.\n- Edit mode changes the file: work on a copy.\n- Total, sample, formula, edge: check before you use it.\n\n## Homework\n\nWrite five requests for a table of your own, with all four parts. If you have an AI assistant, try them with **invented** data and note for each: right, partly right or wrong. If you have none, write the result you would expect and how you would check it.",
+   "objectives": "Say what Copilot in Excel can do and what you need for it\nWrite a clear request with goal, data, rules and format\nCheck the answer before you use it",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which request will probably give the best result?",
+     "choices": [
+      "Show the net sales for each region in the table Sales, sorted from high to low",
+      "Make it better",
+      "Analyse this",
+      "Do something with sales"
+     ],
+     "correctIndex": 0,
+     "explanation": "It names the goal, the data and the format."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What do you do with a formula that Copilot suggests?",
+     "choices": [
+      "Delete the data",
+      "Use it at once",
+      "Print it",
+      "Test it with a result you already know"
+     ],
+     "correctIndex": 3,
+     "explanation": "A suggestion is a start, not a proof."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is special about the edit mode?",
+     "choices": [
+      "It works without data",
+      "It only answers in the chat",
+      "It changes the workbook directly",
+      "It checks everything for you"
+     ],
+     "correctIndex": 2,
+     "explanation": "That is why you work on a copy."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why is it better to ask for a formula than for a number?",
+     "choices": [
+      "Numbers are not allowed",
+      "The file becomes smaller",
+      "Formulas are always right",
+      "Others can see and check how the result is made"
+     ],
+     "correctIndex": 3,
+     "explanation": "And the formula stays right when the data changes."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Copilot says that South has 11,400, but your formula gives 10,400. What do you do?",
+     "choices": [
+      "Take the higher number",
+      "Check both against the rows, and find the reason",
+      "Take the average",
+      "Believe the AI"
+     ],
+     "correctIndex": 1,
+     "explanation": "The rows are the truth, not the text."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which question can Copilot **not** answer from a sales table alone?",
+     "choices": [
+      "Which region has grown",
+      "Why a customer has stopped buying",
+      "How many orders there were",
+      "Which month had the most sales"
+     ],
+     "correctIndex": 1,
+     "explanation": "The table shows what happened, and not the reasons."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You ask the same AI twice and get the same number. What does this prove?",
+     "choices": [
+      "That you need no formula",
+      "That the data has no mistakes",
+      "Nothing, because it can repeat the same mistake",
+      "That the number is right"
+     ],
+     "correctIndex": 2,
+     "explanation": "Check it in a different way, for example with a formula of your own."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Copilot is included in every version of Excel.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "You need a suitable subscription, and at work the administrator must allow it."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.8 AI-Assisted Data Analysis",
+   "position": 77,
+   "focus": "## You stay the analyst\n\nAI can read text, suggest ideas and write formulas. It does not know your business, it does not feel responsible, and it sometimes invents things. In this lesson you learn a way of working that uses the strengths and catches the mistakes.\n\n**Before you start:** finish lesson 6.7. Open the sheet **6.8 Feedback** in the [Unit 6 practice workbook](/course-files/excel/unit-6-practice.xlsx).\n\n![Which steps belong to people and which can be supported by AI](/course-img/excel/6-8-steps.svg)\n\n## Who does what?\n\n| Step | AI can help | You decide |\n|---|---|---|\n| Question | Suggest questions | What matters to the business |\n| Cleaning | Suggest rules, find spellings | What is a mistake and what is true |\n| Calculation | Write formulas, queries, macros | Is the result right? |\n| Text | Sort comments into topics, summarise | The list of topics, and a sample |\n| Report | Suggest a first version | The message and the recommendation |\n\n**Never** let AI decide alone about people: who gets a job, a loan or a place at a school.\n\n## First: may this data go there?\n\nWhat you type into an AI service leaves your computer. Ask three questions:\n\n1. Are there names, phone numbers, emails, health or salary data in it?\n2. Is it secret for my company or school?\n3. Has my company allowed this service?\n\nIf in doubt: **do not send it.** Often this helps:\n\n- Replace names by numbers: Customer 1, Customer 2. Keep the list with the names yourself.\n- Send only the headings and three **invented** rows. For a formula, this is enough.\n- Ask for the way and not for the result: \"How do I…?\"\n\n## Step by step: sort feedback into topics\n\nThe sheet has 12 comments from students. You want to know what they are about.\n\n1. **Fix the topics first:** Teaching, Technical, Fees, Material, Timing.\n2. **Do it yourself** for all 12 comments, in column C. It takes three minutes, and now you have something to compare with.\n3. **The request,** for any AI assistant:\n\n```\nSort each comment into exactly one of these topics:\nTeaching, Technical, Fees, Material, Timing.\nGive a table with the number and the topic.\nIf you are not sure, write \"unclear\". Do not add topics.\n```\n\n4. Put the answers of the AI in column D.\n5. **Compare:** in `E2` write `=C2=D2` and fill it down. The rate is `=COUNTIF(E2:E13,TRUE)/12`.\n6. Look at each difference. Who is right? Sometimes both, and then the topic was not clear enough.\n\n:::answer Check your work\nOne possible solution:\n\n| Topic | Comments |\n|---|---|\n| Fees | 2 |\n| Material | 3 |\n| Teaching | 2 |\n| Technical | 3 |\n| Timing | 2 |\n\nComment 12 is the difficult one: \"Wonderful, the page crashed again.\" It is not praise. AI often understands irony now, but not always.\n:::\n\nNo AI at hand? Give the 12 comments to a classmate, and compare in the same way. You will be surprised how often two people do not agree.\n\n## How good is good enough?\n\nWith 12 comments you check all of them. With 5,000 you check a **sample**: 100 rows chosen at random, with `=RAND()` in a column, sorted by it. If 94 of 100 are right, about 94% of all are probably right, give or take a few percent.\n\nIs this enough? It depends on what happens with a mistake. For a list of ideas: yes. For complaints about safety: no, then a person reads all of them.\n\n## Typical mistakes of AI\n\n| Mistake | How you notice it |\n|---|---|\n| **Invented facts** or sources | Look for the source. If it does not exist, throw the sentence away |\n| **Wrong totals** in the text | Work them out with a formula |\n| **Rows left out** in long lists | Count: `=COUNTA()` before and after |\n| **Agreeing with you** | Ask: \"What speaks against it?\" |\n| **Cause and effect mixed up** | Two things rise together. That does not prove a reason |\n\n## Write down what you did\n\nA short note belongs in the report: *\"The topics of the comments were suggested by an AI assistant (December 2026). A sample of 100 was checked by hand, and 94 were right.\"* Being open about it creates trust. At school and in exams, ask what is allowed.\n\n## Where this is used\n\nA hotel gets 900 reviews in a quarter. AI sorts them into topics, and a person checks 100. \"Noise\" appears twice as often as before. The manager reads these 60 reviews **herself** and finds that all of them are about rooms beside the new lift. AI has shown the place, and a person has found the reason.\n\n## Guided practice\n\nMay this be sent to a free AI service on the internet?\n\n1. A list of patients with their illnesses\n2. \"How do I work out the last working day of a month in Excel?\"\n3. The price list of your competitor from its website\n4. Your company's sales with the names of customers\n\n:::answer Check your work\n1: Never. 2: Yes. 3: It is public, so it is usually no problem. 4: No, not without permission. Without names and with changed numbers, you can ask about the **method**.\n:::\n\n## Independent practice\n\nAsk an AI assistant for \"five facts about the sales of umbrellas in India, with sources\". Check every source. How many exist, and how many say what the AI claims?\n\n## Common mistakes\n\n- **Sending first and thinking later.**\n- **No comparison** made by hand.\n- **Checking only what looks wrong.** Mistakes that look right are the dangerous ones.\n- **A report without a word about AI.**\n\n## Key takeaways\n\n- AI suggests, you decide and answer for it.\n- No personal or secret data without permission.\n- Compare with a sample and write down the rate.\n\n## Homework\n\nCollect 20 short comments, for example from public reviews, without names. Set up four topics, sort them by hand and with an AI or a classmate, and work out the rate. Write three sentences about the differences.",
+   "objectives": "Decide which steps AI may help with, and which not\nProtect personal and secret data\nMeasure how good an AI result is",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Who is responsible for a report that was written with the help of AI?",
+     "choices": [
+      "The AI",
+      "The person who hands it in",
+      "Microsoft",
+      "Nobody"
+     ],
+     "correctIndex": 1,
+     "explanation": "A tool cannot take responsibility."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which data should you not type into a free AI service?",
+     "choices": [
+      "The names of the months",
+      "A question about `XLOOKUP`",
+      "An invented example",
+      "Names and salaries of employees"
+     ],
+     "correctIndex": 3,
+     "explanation": "Personal data needs permission and a service that is allowed."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You need help with a formula, but the data is secret. What do you do?",
+     "choices": [
+      "Send half of the file",
+      "Send a photo of the screen",
+      "Send the headings and a few invented rows",
+      "Send the whole file"
+     ],
+     "correctIndex": 2,
+     "explanation": "The method does not depend on the real values."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "An AI has sorted 5,000 comments. How do you find out how good it is?",
+     "choices": [
+      "Check a random sample by hand",
+      "Ask the AI whether it is right",
+      "Look at the first five rows",
+      "Count the letters"
+     ],
+     "correctIndex": 0,
+     "explanation": "A random sample gives a fair picture of the whole."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "In a sample of 200 comments, 184 are right. What is the rate?",
+     "choices": [
+      "98%",
+      "92%",
+      "16%",
+      "84%"
+     ],
+     "correctIndex": 1,
+     "explanation": "184 ÷ 200 = 0.92."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Sales and temperature rise at the same time. An AI writes: \"The heat causes the sales.\" What is wrong?",
+     "choices": [
+      "Rising together does not prove a cause",
+      "Nothing is wrong",
+      "Sales can never rise",
+      "Temperature is not a number"
+     ],
+     "correctIndex": 0,
+     "explanation": "There may be another reason, for example the holidays."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why do you sort some comments yourself **before** you see the AI result?",
+     "choices": [
+      "Because the sheet is then sorted",
+      "To save time",
+      "So that the result does not influence you",
+      "Because AI needs an example in every case"
+     ],
+     "correctIndex": 2,
+     "explanation": "Otherwise you easily agree with what is already there."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? If an AI names a source, the source certainly exists.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "AI can invent sources, so look each one up."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.9 Power Automate Integration",
+   "position": 78,
+   "focus": "## Excel at three in the morning\n\nA macro needs you: the file must be open, and somebody must press the button. **Power Automate** runs in Microsoft's cloud. It can start at a certain time, when an email arrives or when a form is filled in, even if your computer is switched off.\n\n**Before you start:** open the sheet **6.9 Requests** in the [Unit 6 practice workbook](/course-files/excel/unit-6-practice.xlsx).\n\n![A flow with a trigger, an action, a condition and two ways](/course-img/excel/6-9-flow.svg)\n\n:::note What do you need?\nA Microsoft 365 account from work or school is best. The file must be in **OneDrive for Business or SharePoint**, and the data must be in a **table**. Office Scripts need [a business or education licence](https://learn.microsoft.com/en-us/office/dev/scripts/testing/platform-limits), and in Power Automate a business licence. If you do not have such an account, plan the flow on paper. Planning is the more difficult half.\n:::\n\n## The words\n\n| Word | Meaning | Example |\n|---|---|---|\n| **Trigger** | What starts the flow | Every day at 8:00 |\n| **Action** | One step | Read the rows of a table |\n| **Condition** | If… then… else | Is there a row with Waiting? |\n| **Connector** | The bridge to a program | Excel Online (Business), Outlook, Teams, Forms |\n\nA flow has exactly one trigger, and then as many actions as you like.\n\n## Step by step: a reminder for open requests\n\nThe table `Requests` has five requests. Each morning the manager should get an email, but only if something is waiting.\n\n1. Save the workbook in OneDrive for Business. Close it.\n2. Go to make.powerautomate.com → **Create** → **Scheduled cloud flow**. Name: `Open requests`. Every 1 day, at 8:00.\n3. New step → Excel Online (Business) → **List rows present in a table**. Choose the file and the table `Requests`. In the advanced settings, Filter Query: `Status eq 'Waiting'`.\n4. New step → **Condition**. Left: the expression `length(outputs('List_rows_present_in_a_table')?['body/value'])`. Then \"is greater than\" and `0`.\n5. In the branch **True**: **Create HTML table** from the rows, then Outlook → **Send an email** to **yourself**. Put the table into the text.\n6. The branch **False** stays empty.\n7. Save → **Test** → Manually → Run.\n\n:::answer Check your work\nYou get one email with 2 rows: Q002 (18,500) and Q004 (12,600), together 31,100. Change both to Approved in the workbook, wait a minute and test again: no email arrives.\n:::\n\n:::warning Test with your own address\nA flow can send hundreds of emails before you notice a mistake. As long as you are testing, only your own address stands in it.\n:::\n\n## Office Scripts: calculations inside the workbook\n\nPower Automate can read and add rows, but it cannot format a sheet or refresh a pivot table by itself. For this it calls an **Office Script**. It does the same job as a macro, but in the language TypeScript, and it works in the browser too.\n\nYou can record one like a macro: tab **Automate** → **Record Actions**. Here is a small one, written by hand:\n\n```\nfunction main(workbook: ExcelScript.Workbook) {\n  // Counts the requests that are waiting, and gives the result to the flow\n  const table = workbook.getTable(\"Requests\");\n  const rows = table.getRangeBetweenHeaderAndTotal().getValues();\n  let count = 0;\n  let total = 0;\n  for (const row of rows) {\n    if (row[4] === \"Waiting\") {\n      count = count + 1;\n      total = total + Number(row[3]);\n    }\n  }\n  return { count: count, total: total };\n}\n```\n\nIn the flow you take the action **Run script** (Excel Online). The two values `count` and `total` are then available for the email: \"2 requests with a total of 31,100 are waiting.\"\n\n## Macro, Office Script or Power Query?\n\n| | VBA macro | Office Script | Power Query |\n|---|---|---|---|\n| Runs in the browser | No | Yes | Partly |\n| Without a person | No | Yes, with Power Automate | No, only while the file is open |\n| Reacts to a change in a cell | Yes | No | No |\n| Reaches everything on the computer | Yes | No | No |\n| Licence | In every desktop Excel | Business or education | In Excel |\n\n## Flows that many people need\n\n- A form is filled in → a new row in the table → a message in Teams.\n- An email with an attachment arrives → the file is saved in the folder that Power Query reads (lesson 5.7).\n- On the first day of the month → a script updates the pivot table → the file is sent as a link.\n- An amount above 10,000 → an approval is asked for → the answer is written in the table.\n\n## Where this is used\n\nIn a college, students asked for certificates by email, and some emails were forgotten. Now there is a form. Each request is a row, the office sees the list, and after three days without an answer the flow sends a reminder. Nobody works more than before, but nothing is lost.\n\n## Guided practice\n\nName the trigger, the actions and the condition: \"If somebody fills in the form and asks for more than 10,000, the manager gets a message. All requests are written in the table.\"\n\n:::answer Check your work\nTrigger: a new form response. Actions: get the details of the response, add a row to the table. Condition: amount above 10,000. True: a message to the manager. False: nothing. The row is added **before** the condition, because it is for all requests.\n:::\n\n## Independent practice\n\nDraw a flow for a reminder of unpaid course fees. Think of this: what happens if somebody pays on the same day? Who gets a copy? How often is a reminder sent?\n\n:::answer A possible solution\nEvery Monday at 9:00 → list the rows with the status Open and a date before today → for each row: send a friendly email → write the date of the reminder in the table. Condition: fewer than three reminders so far, otherwise a message to the office. The text says: \"If you have paid in the last two days, please ignore this email.\"\n:::\n\n## Common mistakes\n\n- **No table,** only cells: the action does not find the data.\n- **The key column is not unique** when rows are updated. The flow then changes the wrong row.\n- **A flow in the account of one person** who leaves the company. Use a shared owner.\n- **Nobody notices that it has stopped.** Look at the run history, and let it send you a message if it fails.\n\n## Key takeaways\n\n- Trigger, actions, condition.\n- File in the cloud, data in a table.\n- Office Script for work inside Excel, test with your own address first.\n\n## Homework\n\nDescribe a process from your life with trigger, actions and conditions as a drawing. Mark the place where a person must decide. If you have the account for it, build it.",
+   "objectives": "Explain trigger, action and condition\nPlan a flow that reads an Excel table and sends a message\nKnow when an Office Script is needed",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What starts a flow?",
+     "choices": [
+      "The table",
+      "The condition",
+      "The connector",
+      "The trigger"
+     ],
+     "correctIndex": 3,
+     "explanation": "For example a time, a new email or a form."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "How must the data in Excel be stored so that a flow can read the rows?",
+     "choices": [
+      "As a chart",
+      "As a picture",
+      "In merged cells",
+      "As a table"
+     ],
+     "correctIndex": 3,
+     "explanation": "The action asks for the name of a table."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A report must be made every night while all computers are off. What do you use?",
+     "choices": [
+      "Power Automate with an Office Script",
+      "A VBA macro",
+      "A recorded macro with a button",
+      "Conditional formatting"
+     ],
+     "correctIndex": 0,
+     "explanation": "VBA needs an open Excel on a computer."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A flow should send a message only if requests are waiting. What do you need?",
+     "choices": [
+      "A condition",
+      "A pivot table",
+      "A second trigger",
+      "A password"
+     ],
+     "correctIndex": 0,
+     "explanation": "It checks whether there are more than 0 rows."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why do you test a flow with your own address?",
+     "choices": [
+      "Other addresses do not work",
+      "A mistake could otherwise send many wrong emails",
+      "It is faster",
+      "The flow needs your password"
+     ],
+     "correctIndex": 1,
+     "explanation": "Change the address only when everything is right."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which task can a VBA event do, but not an Office Script?",
+     "choices": [
+      "Format a table",
+      "React at once when a cell is changed",
+      "Write a value in a cell",
+      "Work through rows"
+     ],
+     "correctIndex": 1,
+     "explanation": "Office Scripts are started by a person or by a flow."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The flow belongs to an employee who leaves. What is the risk?",
+     "choices": [
+      "It becomes faster",
+      "Nothing, flows have no owner",
+      "It stops working when the account is closed",
+      "The table is sorted"
+     ],
+     "correctIndex": 2,
+     "explanation": "Important flows need a shared owner."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Power Automate can run a flow while your computer is switched off.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Cloud flows run on Microsoft's servers."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.10 Business Analytics Applications",
+   "position": 79,
+   "focus": "## Three questions every business asks\n\nWhat matters most? From when do we earn money? What comes next? For each there is a method that you can build in Excel in ten minutes.\n\n**Before you start:** repeat lessons 2.4 and 3.12. Open the sheet **6.10 Analytics** in the [Unit 6 practice workbook](/course-files/excel/unit-6-practice.xlsx).\n\n![Sales by product with a cumulative line and the classes A, B and C](/course-img/excel/6-10-abc.svg)\n\n## Step by step 1: what matters most?\n\nThe **ABC analysis** sorts products by sales and adds up their shares. Often a few products bring in most of the money.\n\n1. Sort the products by sales, the largest first. (They are sorted already.)\n2. Share in `C2`: `=B2/SUM($B$2:$B$11)`\n3. Cumulative in `D2`: `=SUM($C$2:C2)`\n4. Class in `E2`: `=IF(D2<=80%,\"A\",IF(D2<=95%,\"B\",\"C\"))`\n5. Fill all three down.\n\n:::answer Check your work\n| Product | Sales | Share | Cumulative | Class |\n|---|---|---|---|---|\n| Laptop | 420,000 | 42.0% | 42.0% | A |\n| Projector | 260,000 | 26.0% | 68.0% | A |\n| Monitor | 95,000 | 9.5% | 77.5% | A |\n| Printer | 70,000 | 7.0% | 84.5% | B |\n| Router | 52,000 | 5.2% | 89.7% | B |\n| Keyboard | 34,000 | 3.4% | 93.1% | B |\n| Mouse | 26,000 | 2.6% | 95.7% | C |\n| Webcam | 19,000 | 1.9% | 97.6% | C |\n| Cable | 14,000 | 1.4% | 99.0% | C |\n| Pad | 10,000 | 1.0% | 100.0% | C |\n:::\n\nThree of ten products bring in 77.5% of the sales. **What do you do with it?** A products must never be out of stock and get the best place. For C products you ask: do we need them all? But be careful: a cheap cable is perhaps the reason why somebody buys the laptop here.\n\n## Step by step 2: when do we earn money?\n\n- **Fixed costs** are there even without a sale: rent, salaries. Here 120,000 a month.\n- **Variable costs** belong to each unit: material, packing. Here 100.\n- The **margin** for each unit is the price minus the variable costs: 250 − 100 = 150.\n\nBreak-even units = fixed costs ÷ margin: `=ROUNDUP(H2/(H3-H4),0)`\n\n:::answer Check your work\n**800** units. For a profit of 60,000 you need 1,200 units: `=ROUNDUP((H2+60000)/(H3-H4),0)`. With 1,000 units, the profit is 30,000.\n:::\n\n**What if the price falls by 10%?** The price is 225, the margin 125, and you need 960 units. A discount of 10% needs **20% more units** only to reach zero. Many shop owners do not know this.\n\n## Step by step 3: what comes next?\n\nThe columns J and K hold the sales of 12 months in thousands.\n\n1. **Moving average** in `L4`: `=AVERAGE(K2:K4)`, filled down. It smooths small ups and downs.\n2. **Forecast** for month 13: `=FORECAST.LINEAR(13,K2:K13,J2:J13)`\n3. **Rise for each month:** `=SLOPE(K2:K13,J2:J13)`\n\n:::answer Check your work\nThe last moving average is 1,020.0. The forecast is **1,059.1**, and the rise is 19.9 a month.\n:::\n\n:::warning A forecast is not a promise\nIt continues the line of the past. It knows nothing about a new competitor, a festival or a strike. Always say: \"If it goes on as before, about 1,060.\" The further away, the less certain.\n:::\n\nIf your data has seasons, use Data → **Forecast Sheet**. It needs two or more complete seasons and shows a range in which the value will probably lie.\n\n## More questions, more methods\n\n| Question | Method | You know it from |\n|---|---|---|\n| Is this month good? | Compare with target and last year | 4.10 |\n| Do two things go together? | Scatter chart, `CORREL` | 2.4, 4.7 |\n| Which customers are leaving? | Days since the last order | 2.7 |\n| What if…? | Scenarios, data table | 3.11 to 3.13 |\n\n## Where this is used\n\nA tiffin service had 24 dishes. The ABC analysis showed that 6 dishes brought in 80% of the sales. The owner looked at the other 18, dropped 10 of them, and kept 8 for regular customers. The kitchen threw away less, and the waiting time became shorter.\n\n## Guided practice\n\n1. The fixed costs rise to 150,000. What is the new break-even point?\n2. Which product changes its class if the limit for A is 85%?\n\n:::answer Check your work\n1: 1,000 units. 2: The Printer, with 84.5%, moves from B to A.\n:::\n\n## Independent practice\n\nWork out how good the forecast would have been: use only the months 1 to 9 and forecast the months 10 to 12. Compare with the real values.\n\n:::answer Check your work\n`=FORECAST.LINEAR(10,$K$2:$K$10,$J$2:$J$10)` gives 999; for months 11 and 12 you get 1,018 and 1,038. The real values are 1,010, 1,005 and 1,045. The largest difference is about 1%. This is how you find out how far you can trust a method.\n:::\n\n## Common mistakes\n\n- **ABC without sorting:** the cumulative share makes no sense.\n- **Fixed and variable costs mixed.** Ask: does it rise if we sell one more?\n- **A forecast from four values.**\n- **A method without a decision.** The question at the end is always: and what do we do now?\n\n## Key takeaways\n\n- ABC shows where to look first.\n- Break-even = fixed costs ÷ margin for each unit.\n- A forecast continues the past. Say how certain it is.\n\n## Homework\n\nChoose one of the three methods and use it for a small business that you know. Ask the owner for rough numbers or invent them. Write a recommendation in three sentences.",
+   "objectives": "Find the few products that matter with an ABC analysis\nWork out the break-even point\nMake a simple forecast and say how certain it is",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does an ABC analysis show?",
+     "choices": [
+      "Which products are new",
+      "The products in alphabetical order",
+      "The colour of each product",
+      "Which few products bring in most of the sales"
+     ],
+     "correctIndex": 3,
+     "explanation": "Class A holds the products that matter most."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Fixed costs are 50,000, and the margin for each unit is 100. How many units are needed to break even?",
+     "choices": [
+      "50",
+      "150",
+      "500",
+      "5,000"
+     ],
+     "correctIndex": 2,
+     "explanation": "50,000 ÷ 100 = 500."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which of these is a variable cost for a bakery?",
+     "choices": [
+      "Salary of the manager",
+      "Insurance",
+      "Flour",
+      "Rent of the shop"
+     ],
+     "correctIndex": 2,
+     "explanation": "It rises with each loaf of bread."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A shop sells at 500 with variable costs of 300. It gives a discount of 20%. What is the new margin?",
+     "choices": [
+      "400",
+      "160",
+      "200",
+      "100"
+     ],
+     "correctIndex": 3,
+     "explanation": "The new price is 400, and 400 − 300 = 100. The margin is only half of what it was."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does a moving average do?",
+     "choices": [
+      "It smooths small ups and downs",
+      "It removes the trend",
+      "It shows only the highest value",
+      "It sorts the months"
+     ],
+     "correctIndex": 0,
+     "explanation": "You see the general direction more clearly."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why can a linear forecast be wrong in the month of a festival?",
+     "choices": [
+      "Festivals have no sales",
+      "It continues the past in a straight line and knows nothing about special events",
+      "It needs a macro",
+      "It works only with whole numbers"
+     ],
+     "correctIndex": 1,
+     "explanation": "Add your own knowledge, or use a method with seasons."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "How can you test a forecast method?",
+     "choices": [
+      "Leave out the last months, forecast them, and compare with the real values",
+      "Look at whether the line is beautiful",
+      "Use more decimals",
+      "Ask for a second forecast with the same data"
+     ],
+     "correctIndex": 0,
+     "explanation": "Then you know how large its mistakes usually are."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Products in class C should always be removed.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Some of them are the reason why customers come at all."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.11 Excel Interview Preparation",
+   "position": 80,
+   "focus": "## Show, do not claim\n\n\"Very good Excel skills\" stands in every CV. In the interview they want to see it: with a question, with a test at the computer, or with \"Tell me about a file you have built\".\n\n**Before you start:** you need Units 1 to 5. Open the sheet **6.11 Test task** in the [Unit 6 practice workbook](/course-files/excel/unit-6-practice.xlsx).\n\n![An answer in four parts: situation, task, what you did, result](/course-img/excel/6-11-star.svg)\n\n## Ten questions that are asked often\n\n:::answer 1. What is the difference between relative and absolute references?\nA relative reference moves when you copy the formula, and an absolute one with `$` stays. Example: a GST rate in `$B$1`. (Lessons 1.10 and 2.2)\n:::\n\n:::answer 2. VLOOKUP or XLOOKUP?\n`VLOOKUP` looks only to the right and needs a column number, which breaks when a column is inserted. `XLOOKUP` looks in both directions, finds exact matches by default and has a text for \"not found\". In versions before 2021, I use `INDEX` and `MATCH`. (2.9 to 2.11)\n:::\n\n:::answer 3. How do you find duplicates?\nFirst with conditional formatting or `COUNTIF`, to **look** at them. Then I decide with somebody which one stays, and only then do I remove them, on a copy. (3.3)\n:::\n\n:::answer 4. When do you use a pivot table and when SUMIFS?\nA pivot table for exploring and for many questions. `SUMIFS` for a fixed layout such as a dashboard, that must update without a refresh. (2.3, 4.1)\n:::\n\n:::answer 5. How do you clean a list with 50,000 rows every month?\nWith Power Query: the steps are recorded, and next month I only refresh. (Unit 5)\n:::\n\n:::answer 6. What is wrong if SUM gives 0?\nUsually the numbers are stored as text. I check with `ISNUMBER` and convert them. (3.1)\n:::\n\n:::answer 7. COUNT, COUNTA, COUNTIFS?\n`COUNT` counts numbers, `COUNTA` all cells that are not empty, and `COUNTIFS` cells with conditions. (1.9, 2.4)\n:::\n\n:::answer 8. How do you make sure that your numbers are right?\nI compare the total with the source, work out one value in a second way, and look at strange values. I put checks into the file that say OK. (6.1)\n:::\n\n:::answer 9. A file is very slow. What do you do?\nI look for formulas over whole columns, thousands of lookups, `INDIRECT` and `TODAY` in many cells, and unused formatting. Large data goes to Power Query or the data model. (5.11)\n:::\n\n:::answer 10. Do you use macros or AI?\nYes, but only if Excel has nothing simpler. I test on a copy, and I check results from AI before I use them. (6.6, 6.8)\n:::\n\nIf you do not know something, say so, and say how you would find out. This is a better answer than a wrong one.\n\n## Tell a story in four parts\n\n\"Tell me about a file you have built.\" Answer in one minute:\n\n1. **Situation:** \"In our shop, stock was counted on paper.\"\n2. **Task:** \"I should show what has to be ordered each week.\"\n3. **What I did:** \"I built a table with a minimum for each item, with conditional formatting and a drop-down list.\"\n4. **Result:** \"The order takes 10 minutes and not two hours, and nothing was out of stock in December.\"\n\nThe result needs a **number**. Practise it aloud, twice.\n\n## Step by step: a test task in 15 minutes\n\nSet a timer. The sheet has eight orders.\n\n1. Total sales\n2. Sales of Asha\n3. Sales in the South from February to March\n4. The second highest amount\n5. The seller of the highest amount\n6. How many orders are above the average?\n\n**How to work:** read all tasks first. Turn the data into a table or fix the ranges. Write a short label beside each result. Leave two minutes for checking.\n\n:::answer Check your work\n| Task | Result | One way |\n|---|---|---|\n| 1 | 90,000 | `=SUM(D2:D9)` |\n| 2 | 38,000 | `=SUMIFS(D2:D9,B2:B9,\"Asha\")` |\n| 3 | 33,000 | `SUMIFS` with the region, `\">=\"&DATE(2026,2,1)` and `\"<\"&DATE(2026,4,1)` |\n| 4 | 15,000 | `=LARGE(D2:D9,2)` |\n| 5 | Bala | `=INDEX(B2:B9,MATCH(MAX(D2:D9),D2:D9,0))` |\n| 6 | 3 | `=COUNTIF(D2:D9,\">\"&AVERAGE(D2:D9))` |\n\nDid you need more than 15 minutes? Repeat it tomorrow with other numbers.\n:::\n\n## CV and portfolio\n\n| Weak | Strong |\n|---|---|\n| Excel: advanced | Excel: XLOOKUP, pivot tables, dashboards, Power Query, simple macros |\n| Responsible for reports | Built a monthly sales report. Time needed: from 1 day to 20 minutes |\n\n**Be honest.** Write only what you can show at once. An interviewer needs one question to find out.\n\nYour portfolio needs two or three projects, for example the capstones from lesson 6.12. For each: a picture, the question, the result in one sentence, and the file **with invented data**. Never show files from an employer.\n\n## Certificates\n\nThe certificate of this course shows your teacher's assessment. If an employer asks for an official one, look at the Microsoft Office Specialist (MOS) exams for Excel. They cost money, so first check whether the job really asks for it.\n\n## Where this is used\n\nTwo applicants have the same degree. The first says: \"I know pivot tables.\" The second opens a dashboard on the laptop: \"The manager wanted to know why the North is weak. Here you see that it is only one product.\" The second one gets the job, not because of the technique but because of the question.\n\n## Guided practice\n\nAnswer aloud, in at most 30 seconds each: question 2, question 4 and question 8. Record yourself with your phone and listen to it.\n\n## Independent practice\n\nWrite your story in four parts about a file from this course. Read it to somebody who does not know Excel. What did they understand?\n\n## Common mistakes\n\n- **Learning definitions by heart** without an example.\n- **Starting to type at once** in the test, without reading all the tasks.\n- **Silence.** Say what you are thinking: \"First I check whether the dates are real dates.\"\n- **Boasting.** \"I know everything in Excel\" invites the hardest question.\n\n## Key takeaways\n\n- Each skill needs an example with a number.\n- Read all, plan, solve, check.\n- Two good projects say more than ten certificates.\n\n## Homework\n\nPrepare for a real job advertisement: mark all Excel words in it, and write an example from this course beside each. Hand in the list and your story in four parts.",
+   "objectives": "Answer the usual questions with an example\nSolve a test task within a time limit\nShow your work in a portfolio",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What makes an answer in an interview convincing?",
+     "choices": [
+      "A fast answer without thinking",
+      "An example with a result",
+      "Many foreign words",
+      "A long definition"
+     ],
+     "correctIndex": 1,
+     "explanation": "Show what you have done and what came out of it."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What do you do first in a test task?",
+     "choices": [
+      "Read all the tasks",
+      "Choose colours",
+      "Make a chart",
+      "Type the first formula"
+     ],
+     "correctIndex": 0,
+     "explanation": "You see what belongs together and plan your time."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You do not know the answer to a question. What is best?",
+     "choices": [
+      "Invent something",
+      "Say nothing",
+      "Change the subject",
+      "Say so, and explain how you would find out"
+     ],
+     "correctIndex": 3,
+     "explanation": "A wrong answer that sounds certain does more harm."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which sentence in a CV is strongest?",
+     "choices": [
+      "Very good Excel skills",
+      "Interested in numbers",
+      "Built a monthly report that now takes 20 minutes and not a day",
+      "Responsible for reports"
+     ],
+     "correctIndex": 2,
+     "explanation": "It says what was done and what it brought."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "`SUM` gives 0, although the column is full of numbers. What do you say?",
+     "choices": [
+      "`SUM` works only in tables",
+      "Excel is damaged",
+      "The column is too long",
+      "They are probably stored as text, and I check it with `ISNUMBER`"
+     ],
+     "correctIndex": 3,
+     "explanation": "This is one of the most frequent test questions."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why is `VLOOKUP` with a fixed column number risky?",
+     "choices": [
+      "It changes the data",
+      "It needs a macro",
+      "If somebody inserts a column, it returns the wrong one",
+      "It works only with text"
+     ],
+     "correctIndex": 2,
+     "explanation": "`XLOOKUP` and `INDEX` with `MATCH` do not have this problem."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which file belongs in your portfolio?",
+     "choices": [
+      "The salary list of your last employer",
+      "A dashboard with invented data and a clear question",
+      "A file with a password",
+      "An empty template"
+     ],
+     "correctIndex": 1,
+     "explanation": "Data of an employer never belongs in a portfolio."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? It is a good idea to say aloud what you are thinking during a test at the computer.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "The interviewer sees how you work, even if you do not finish."
+    }
+   ],
+   "frqs": []
+  },
+  {
    "lesson": "6.12 Capstone Project",
    "position": 81,
    "focus": "## Four projects, one goal\n\nA capstone shows an employer what you can do. Choose **one** project for your certificate, or do all four to build a portfolio. Each one starts with a problem, not with a formula. You decide which tools from Units 1 to 6 solve it.\n\n**Before you start:** you need Units 1 to 4 for every project. Unit 5 (Power Query) and Unit 6 (macros, Copilot) let you go further.\n\n**How to work on any project**\n\n1. Read the business problem twice. Write down the questions that must be answered.\n2. Save a copy of the dataset and never change the original.\n3. Check the data first: types, empty cells, duplicates, strange values.\n4. Keep **data**, **calculations** and **dashboard** on separate sheets.\n5. Check every total in a second way.\n6. Finish with three sentences: what you found, why it matters, and what you recommend.\n\nAll names, companies and numbers in the datasets are invented.\n\n## Project 1: Student Performance Dashboard\n\n**Business problem.** The head teacher has marks for 60 students in three sections. She wants to know which students need help, which subject is weakest, and whether attendance and marks go together. She has ten minutes before a meeting with parents.\n\n**Dataset.** [Student marksheet](/course-files/excel/student-marksheet.xlsx): roll number, name, section, five subjects and attendance.\n\n**Requirements**\n\n- Total, percentage, grade and pass or fail for each student. A pass needs 35 or more in **every** subject.\n- Grade limits in a small lookup table that can be changed.\n- A dashboard on one screen with a slicer for the section.\n\n**Steps**\n\n1. Make the table `Marks`, and add Total and Percent.\n2. Add a grade table (90 A+, 75 A, 60 B, 45 C, 35 D, 0 E) and look up the grade with an approximate match.\n3. Work out the result with `IF` and `COUNTIF`: fail if any subject is below 35.\n4. Build pivot tables: average by subject and section, number of students in each grade, pass rate by section.\n5. Make a scatter chart of attendance against percentage.\n6. List the students below 45% with `FILTER` (Excel 365 or 2021; in older versions use a filtered table).\n7. Put four KPI cards, three charts and the slicer on the dashboard.\n\n**Expected output.** A dashboard sheet that prints on one page, and a list of students who need help. To check your work: the average percentage is **68.7%**, **4** students fail at least one subject, and the subject with the lowest average is **Maths**.\n\n| Evaluation | Points |\n|---|---|\n| Correct totals, grades and results | 30 |\n| Lookup table and rules that are easy to change | 15 |\n| Pivot tables and charts that fit the questions | 25 |\n| Clear dashboard with a working slicer | 20 |\n| Three sentences with a recommendation | 10 |\n\n## Project 2: Employee Payroll Management\n\n**Business problem.** A company with 50 employees works out its payroll by hand every month. It takes two days, and in some months an employee is paid the wrong amount. The owner wants a workbook where the office types only attendance and overtime.\n\n**Dataset.** [Employee payroll](/course-files/excel/employee-payroll.xlsx): the sheets `Data` (employees) and `Rates` (allowances and deductions). The rates are examples for practice and not legal advice.\n\n**Requirements**\n\n- All rates come from the `Rates` sheet. No rate is typed inside a formula.\n- Data validation for days worked (0 to 30) and overtime hours.\n- A payslip for one employee, chosen from a drop-down list.\n- A cost summary by department, and protected formulas.\n\n**Steps**\n\n1. Add columns for earned basic pay, HRA, DA, overtime, gross pay, PF, professional tax and net pay.\n2. Add data validation to the two input columns.\n3. Build the `Payslip` sheet: a drop-down list of employee IDs and `XLOOKUP` for each line (or `INDEX` and `MATCH` in versions before 2021).\n4. Make a department summary with `SUMIFS` or a pivot table.\n5. Unlock only the input cells and protect the sheets.\n6. Going further: record a macro that saves the payslip as a PDF.\n\n**Expected output.** A payroll sheet, a payslip that changes with the drop-down list, and a department summary. To check your work: total gross pay is **₹2,470,551.00** and total net pay is **₹2,269,495.00**, with nothing rounded in between.\n\n| Evaluation | Points |\n|---|---|\n| Correct pay for every employee | 35 |\n| All rates in one place, no typed rates | 15 |\n| Validation and protection | 15 |\n| Working payslip | 20 |\n| Department summary and layout | 15 |\n\n## Project 3: Sales Analysis Dashboard\n\n**Business problem.** An electronics company sells in four regions. Sales look good, but the sales director does not know which regions, products and people bring in the money, or whether discounts help. Next week she decides where to spend the budget.\n\n**Dataset.** [Sales transactions](/course-files/excel/sales-transactions.xlsx): 500 orders from one year with date, region, city, salesperson, category, product, units, price and discount.\n\n**Requirements**\n\n- Net sales for each order, after the discount.\n- Monthly trend, region, category, top products and salespeople.\n- Slicers for region and category and a timeline for the date, connected to all pivot tables.\n\n**Steps**\n\n1. Make the table `Sales` and add `Net Sales` = units × price × (1 − discount).\n2. Build five pivot tables on a sheet named `Analysis`.\n3. Make charts: a line for months, bars for regions and products.\n4. Compare orders with a discount of 10% or more with the others: average units and average net sales.\n5. Add KPI cards: net sales, orders, average order, best month.\n6. Connect the slicers and the timeline with Report Connections.\n7. Going further: load the data with Power Query, so that next month's file needs only Refresh.\n\n**Expected output.** One interactive dashboard and a half-page summary for the director. To check your work: total net sales are **₹14,096,788**, the best region is **South** and the best month is **October**.\n\n| Evaluation | Points |\n|---|---|\n| Correct net sales and totals | 25 |\n| Pivot tables that answer the questions | 25 |\n| Chart types that fit and are easy to read | 20 |\n| Slicers and timeline work everywhere | 15 |\n| Summary with evidence for each recommendation | 15 |\n\n## Project 4: Business Performance Dashboard\n\n**Business problem.** A group has four business units. Revenue is growing, but the managing director is worried about profit. The board wants one page: are we on target, who earns the profit, and what will happen if costs rise?\n\n**Datasets.** [Business revenue](/course-files/excel/business-revenue.xlsx): 24 months for four units with revenue, cost of sales, operating cost and target. [Marketing campaigns](/course-files/excel/marketing-campaigns.xlsx): 12 months for six channels, for the second part.\n\n**Requirements**\n\n- Gross profit, net profit, margin and difference from target.\n- Comparison of year 2 with year 1.\n- A what-if section with at least three scenarios.\n- Conditional formatting that marks missed targets.\n\n**Steps**\n\n1. Make the table `Revenue`, and add the profit columns and the year.\n2. Build pivot tables by unit, by quarter and by year, with growth in per cent.\n3. Put two input cells on a `What-if` sheet: change in operating cost and change in revenue. Show the new net profit.\n4. Use Scenario Manager for a good, a normal and a bad case. Use Goal Seek to find the rise in cost that brings the profit of year 2 to zero.\n5. From the marketing file, work out revenue for each rupee spent (ROAS) and the cost of each new customer for every channel.\n6. Bring it together on one page: KPI cards, target against actual, profit by unit, best and worst channel.\n\n**Expected output.** A one-page board report and a what-if sheet. To check your work: net profit for the 24 months is **₹47,662,000**, revenue grew by **15.9%** from year 1 to year 2, and the channel with the highest ROAS is **Email**.\n\n| Evaluation | Points |\n|---|---|\n| Correct profit, margin and growth | 25 |\n| What-if model with separate input cells | 25 |\n| Marketing measures and a clear comparison | 15 |\n| One-page dashboard for a board | 20 |\n| Recommendation with numbers | 15 |\n\n## Handing in your project\n\nSend your teacher two files: the workbook (`.xlsx`) and a one-page summary as a PDF. In class you present it in five minutes: the problem, one chart, one surprise and one recommendation. **60 points** or more is a pass, and **85** or more is excellent.\n\n:::tip Use it in your job search\nPut a picture of the dashboard and your three sentences in your portfolio. In an interview, talk about the decision your work supports, not about the functions you used.\n:::",
@@ -102,6 +1235,299 @@
      ],
      "correctIndex": 2,
      "explanation": "A finding with a number and a suggestion helps the director decide."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.13 Unit 6 Exam and Practical Assignment",
+   "position": 82,
+   "focus": "## How this works\n\n1. **Practical assignment** (about 120 minutes): you automate a monthly task. Your teacher marks it with the points below.\n2. **Unit exam** (about 30 minutes): 24 questions with automatic marking, at the end of this page. You need **80%** to finish the unit, and you can try again.\n\n**Before you start:** finish lessons 6.1 to 6.11. The capstone project in lesson 6.12 is separate and can be done before or after this exam.\n\n## Practical assignment: the expense summary\n\n:::note The situation\nA company has a list of 40 expense requests from July to September. Each month somebody adds up the **approved** ones for each department by hand. You automate this.\n:::\n\n**File:** the sheet **6.13 Expenses** in the [Unit 6 practice workbook](/course-files/excel/unit-6-practice.xlsx). Save it as .xlsm first.\n\n**Tasks**\n\n1. Write a plan in plain words: what do you have, what do you want, which steps, what can go wrong?\n2. Write a macro `ExpenseSummary`. It makes a sheet `Summary` with one row for each department, the sum of the approved amounts, and a total.\n3. The macro can be run twice with the same result. It also works if rows are added.\n4. Add a button and a message at the end.\n5. **Check with a second way:** formulas with `SUMIFS`, and a cell that says OK if both agree.\n6. Do an ABC analysis of the departments, or write why it makes no sense with four departments.\n7. Describe a flow for Power Automate that sends a reminder for requests with the status Waiting: trigger, actions, condition.\n8. If you used AI: write what for, and how you checked it.\n\n:::answer Check your numbers\n| Department | Approved |\n|---|---|\n| Admin | 30,300 |\n| Marketing | 52,000 |\n| Sales | 53,700 |\n| Training | 60,900 |\n| **Total** | **196,900** |\n\n30 of 40 requests are approved. All 40 together are 267,650: if you get this number, you have forgotten the condition.\n:::\n\n:::warning How to hand it in\nThe site does not accept files with macros, for the safety of everybody. Hand in a **PDF** with your plan, the code and pictures of the result, and the **.xlsx** without the macro.\n:::\n\n:::tip No VBA on your computer?\nDo the tasks 2 to 4 as an Office Script, or with Power Query and a pivot table. Your teacher then gives points for a solution that updates with one click.\n:::\n\n## How it is marked (60 points)\n\n| What | Points |\n|---|---|\n| Plan in plain words | 8 |\n| Macro gives the right result | 16 |\n| Can be run twice, and works with more rows | 8 |\n| Code is readable: names, comments, no useless selecting | 6 |\n| Check with formulas | 8 |\n| ABC analysis or a good reason against it | 4 |\n| Flow described with trigger, actions and condition | 6 |\n| Honest note about AI, or \"no AI used\" | 4 |\n\nThe [Unit 6 solutions workbook](/course-files/excel/unit-6-solutions.xlsx) holds the results and the code. Try it on your own first.\n\n## You have reached the end\n\nAfter this exam, only the capstone project is left (lesson 6.12). Look back at your first sheet from lesson 1.1. You have come a long way.",
+   "objectives": "Show what you have learned in lessons 6.1 to 6.11\nAutomate a complete task and check the result",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does `PMT` need for a loan at 9% a year with monthly payments?",
+     "choices": [
+      "The rate times 12",
+      "The rate as text",
+      "No rate",
+      "The rate divided by 12"
+     ],
+     "correctIndex": 3,
+     "explanation": "Rate and period must fit together."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A cell shows 1.2M, but in the formula bar you read 1234567. Why?",
+     "choices": [
+      "The formula is wrong",
+      "A custom number format changes only the look",
+      "The cell is text",
+      "The number was rounded"
+     ],
+     "correctIndex": 1,
+     "explanation": "You can still calculate with the full value."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is a check cell good for?",
+     "choices": [
+      "It shows at once when something in the model is wrong",
+      "It protects the file",
+      "It makes the sheet faster",
+      "It adds colour"
+     ],
+     "correctIndex": 0,
+     "explanation": "For example: is the last balance 0?"
+    },
+    {
+     "difficulty": "medium",
+     "stem": "`=LET(x,10,y,x*3,y+x)` gives what?",
+     "choices": [
+      "60",
+      "40",
+      "13",
+      "30"
+     ],
+     "correctIndex": 1,
+     "explanation": "x = 10, y = 30, and y + x = 40."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Where does a named `LAMBDA` live?",
+     "choices": [
+      "In the page header",
+      "In a VBA module",
+      "In the Name Manager of the workbook",
+      "On the internet"
+     ],
+     "correctIndex": 2,
+     "explanation": "It works without macros."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "A workbook with a macro is saved as .xlsx. What happens?",
+     "choices": [
+      "Nothing changes",
+      "The macro becomes a formula",
+      "The macro is protected",
+      "The macro is lost"
+     ],
+     "correctIndex": 3,
+     "explanation": "Only .xlsm keeps macros."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Microsoft blocks the macros in a file from the internet. You know the sender and expect the file. What is the safe way?",
+     "choices": [
+      "Switch off the virus protection",
+      "Send the file to all colleagues for a test",
+      "Allow this one file in its Properties",
+      "Enable all macros in the Trust Center"
+     ],
+     "correctIndex": 2,
+     "explanation": "Allow only this file, never everything."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does a line in VBA that begins with `'` do?",
+     "choices": [
+      "It stops the macro",
+      "It is an error",
+      "It writes text in a cell",
+      "Nothing, it is a comment"
+     ],
+     "correctIndex": 3,
+     "explanation": "Comments explain the code to people."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `Cells(5, 1).Value = 10` do?",
+     "choices": [
+      "It writes 5 in `A10`",
+      "It multiplies `A5` by 10",
+      "It writes 10 in `A5`",
+      "It writes 10 in `E1`"
+     ],
+     "correctIndex": 2,
+     "explanation": "Row 5, column 1."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which loop fits: \"for all rows from 2 to the last one\"?",
+     "choices": [
+      "`For r = 2 To lastRow`",
+      "`With lastRow`",
+      "`If r = lastRow`",
+      "`Select Case r`"
+     ],
+     "correctIndex": 0,
+     "explanation": "The number of repeats is known."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "`Dim ws As Worksheet`, then `ws = Worksheets(\"Data\")`. Why does it stop?",
+     "choices": [
+      "`Dim` is not allowed",
+      "The quotes are wrong",
+      "The sheet has no data",
+      "`Set` is missing"
+     ],
+     "correctIndex": 3,
+     "explanation": "`Set ws = Worksheets(\"Data\")`."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A loop deletes rows and skips some of them. What is the solution?",
+     "choices": [
+      "Sort the columns",
+      "Run the macro in the evening",
+      "Use more variables",
+      "Work from the last row to the first"
+     ],
+     "correctIndex": 3,
+     "explanation": "Then the rows that move up have already been checked."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How do you test whether a cell holds a number before you calculate with it?",
+     "choices": [
+      "`InputBox`",
+      "`AutoFit`",
+      "`IsNumeric`",
+      "`MsgBox`"
+     ],
+     "correctIndex": 2,
+     "explanation": "Also think of empty cells, with `IsEmpty`."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is true for a good macro?",
+     "choices": [
+      "Running it twice gives the same result",
+      "It uses `Select` in every line",
+      "It has no comments",
+      "It hides all errors"
+     ],
+     "correctIndex": 0,
+     "explanation": "For example, it clears the target sheet first."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which four parts belong in a good request to an AI assistant?",
+     "choices": [
+      "Goal, data, rules and format",
+      "Please, thank you, hello and goodbye",
+      "File, folder, page and line",
+      "Name, date, place and time"
+     ],
+     "correctIndex": 0,
+     "explanation": "The clearer the request, the better the result."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "An AI gives you a formula you do not understand. What do you do?",
+     "choices": [
+      "Copy it into all files",
+      "Have it explained and test it, or do not use it",
+      "Use it if the result looks good",
+      "Change some numbers in it"
+     ],
+     "correctIndex": 1,
+     "explanation": "You are responsible for the result."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which data may you use to ask a free AI service for help with a formula?",
+     "choices": [
+      "The real list of patients",
+      "Invented rows with the same headings",
+      "The salaries without the headings",
+      "The customer list of your company"
+     ],
+     "correctIndex": 1,
+     "explanation": "The method works with invented values too."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "47 of 50 checked comments were sorted correctly. What is the rate?",
+     "choices": [
+      "94%",
+      "47%",
+      "6%",
+      "97%"
+     ],
+     "correctIndex": 0,
+     "explanation": "47 ÷ 50 = 0.94."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is a trigger in Power Automate?",
+     "choices": [
+      "The event that starts the flow",
+      "A type of table",
+      "The last step",
+      "An error message"
+     ],
+     "correctIndex": 0,
+     "explanation": "For example \"every Monday at 9:00\"."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which tool works while your computer is switched off?",
+     "choices": [
+      "A slicer",
+      "A cloud flow",
+      "A VBA macro",
+      "Goal Seek"
+     ],
+     "correctIndex": 1,
+     "explanation": "It runs on Microsoft's servers."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Fixed costs are 90,000, the price is 400, and the variable costs are 250. What is the break-even point?",
+     "choices": [
+      "360 units",
+      "225 units",
+      "600 units",
+      "900 units"
+     ],
+     "correctIndex": 2,
+     "explanation": "90,000 ÷ (400 − 250) = 600."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "In an ABC analysis, what must you do before adding up the shares?",
+     "choices": [
+      "Round all numbers",
+      "Sort by sales, the largest first",
+      "Delete small products",
+      "Sort by name"
+     ],
+     "correctIndex": 1,
+     "explanation": "Otherwise the cumulative share says nothing."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A linear forecast knows that a festival is coming.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It only continues the line of the past."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? Files of a former employer belong in a portfolio.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Use invented data."
     }
    ],
    "frqs": []

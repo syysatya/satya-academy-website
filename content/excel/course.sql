@@ -230,21 +230,44 @@ Explain filter context, and change it with CALCULATE
 Calculate a share and a running total for the year'),
   (69,'5.14 Unit 5 Exam and Practical Assignment','Unit 5: Power Query and Automation',150,'Show what you have learned in lessons 5.1 to 5.13
 Build a report that needs only one click next month'),
-  (70,'6.1 Advanced Excel Techniques','Unit 6: Advanced Excel, VBA and AI',0,''),
-  (71,'6.2 Advanced Formula Applications','Unit 6: Advanced Excel, VBA and AI',0,''),
-  (72,'6.3 Macros','Unit 6: Advanced Excel, VBA and AI',0,''),
-  (73,'6.4 VBA Fundamentals','Unit 6: Advanced Excel, VBA and AI',0,''),
-  (74,'6.5 VBA Programming','Unit 6: Advanced Excel, VBA and AI',0,''),
-  (75,'6.6 Automating Excel Tasks','Unit 6: Advanced Excel, VBA and AI',0,''),
-  (76,'6.7 Copilot in Excel','Unit 6: Advanced Excel, VBA and AI',0,''),
-  (77,'6.8 AI-Assisted Data Analysis','Unit 6: Advanced Excel, VBA and AI',0,''),
-  (78,'6.9 Power Automate Integration','Unit 6: Advanced Excel, VBA and AI',0,''),
-  (79,'6.10 Business Analytics Applications','Unit 6: Advanced Excel, VBA and AI',0,''),
-  (80,'6.11 Excel Interview Preparation','Unit 6: Advanced Excel, VBA and AI',0,''),
+  (70,'6.1 Advanced Excel Techniques','Unit 6: Advanced Excel, VBA and AI',50,'Build a model with inputs, calculations and checks that others can trust
+Use names, custom number formats and the Watch Window
+Find a mistake with the formula auditing tools'),
+  (71,'6.2 Advanced Formula Applications','Unit 6: Advanced Excel, VBA and AI',55,'Make long formulas readable with LET
+Write your own function with LAMBDA
+Summarise and scan whole columns with one formula'),
+  (72,'6.3 Macros','Unit 6: Advanced Excel, VBA and AI',45,'Record, run and store a macro
+Choose between absolute and relative recording
+Open files with macros safely'),
+  (73,'6.4 VBA Fundamentals','Unit 6: Advanced Excel, VBA and AI',60,'Find your way around the VBA editor
+Read and write cells with Range and Cells
+Use variables, With and messages'),
+  (74,'6.5 VBA Programming','Unit 6: Advanced Excel, VBA and AI',65,'Let a macro decide with If and Select Case
+Repeat work with For, For Each and Do
+Write a function of your own and find mistakes in code'),
+  (75,'6.6 Automating Excel Tasks','Unit 6: Advanced Excel, VBA and AI',60,'Split a list into sheets and save a sheet as a PDF
+Let a macro react to a change in the sheet
+Make macros fast, safe and easy to hand over'),
+  (76,'6.7 Copilot in Excel','Unit 6: Advanced Excel, VBA and AI',45,'Say what Copilot in Excel can do and what you need for it
+Write a clear request with goal, data, rules and format
+Check the answer before you use it'),
+  (77,'6.8 AI-Assisted Data Analysis','Unit 6: Advanced Excel, VBA and AI',50,'Decide which steps AI may help with, and which not
+Protect personal and secret data
+Measure how good an AI result is'),
+  (78,'6.9 Power Automate Integration','Unit 6: Advanced Excel, VBA and AI',55,'Explain trigger, action and condition
+Plan a flow that reads an Excel table and sends a message
+Know when an Office Script is needed'),
+  (79,'6.10 Business Analytics Applications','Unit 6: Advanced Excel, VBA and AI',55,'Find the few products that matter with an ABC analysis
+Work out the break-even point
+Make a simple forecast and say how certain it is'),
+  (80,'6.11 Excel Interview Preparation','Unit 6: Advanced Excel, VBA and AI',60,'Answer the usual questions with an example
+Solve a test task within a time limit
+Show your work in a portfolio'),
   (81,'6.12 Capstone Project','Unit 6: Advanced Excel, VBA and AI',600,'Turn a business problem into a working Excel solution
 Clean, calculate, analyse and present real-looking data
 Explain your findings to somebody who does not use Excel'),
-  (82,'6.13 Unit 6 Exam and Practical Assignment','Unit 6: Advanced Excel, VBA and AI',0,''))
+  (82,'6.13 Unit 6 Exam and Practical Assignment','Unit 6: Advanced Excel, VBA and AI',150,'Show what you have learned in lessons 6.1 to 6.11
+Automate a complete task and check the result'))
 WHERE NOT EXISTS (SELECT 1 FROM lessons l WHERE l.course_id=(SELECT id FROM courses WHERE title='Microsoft Excel – Beginner to Advanced') AND l.title=column2);
 
 INSERT OR IGNORE INTO bank_skills (course_id,unit_id,title,ap_topic,lesson_id,position)
