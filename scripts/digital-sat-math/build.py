@@ -1,5 +1,5 @@
 # Builds the Digital SAT Math Mastery course. Run: python3 scripts/digital-sat-math/build.py   (needs sympy)
-#   unit-1a.md, unit-1b.md, test-questions.md  ->  content/digital-sat-math/packs/*.json, content/digital-sat-math/course.sql,
+#   unit-*.md, test-questions.md  ->  content/digital-sat-math/packs/*.json, content/digital-sat-math/course.sql,
 #   public/course-img/digital-sat-math/*.svg and the curriculum list inside public/digital-sat-math.html
 # Every "?" line works out the answer again with sympy; the build stops when it differs from the answer key.
 import json, os, random, re, sys
@@ -27,7 +27,7 @@ WEEKS = [(1, 4), (2, 5), (2, 6), (1, 3)] * 3 + [(2, 6)]
 LAST = ["Week 21: Algebra and Advanced Math integration", "Week 22: Data Analysis and Geometry integration", "Week 23: Adaptive examination practice", "Week 24: Final revision and examination readiness"]
 assert sum(w for w, _ in WEEKS) + 4 == 24 and sum(c for _, c in WEEKS) + 12 == 72
 
-x, y = sp.symbols("x y", real=True); ENV = {k: getattr(sp, k) for k in dir(sp) if not k.startswith("_")}; ENV.update(x=x, y=y, sum=sum, max=max, min=min, all=all, prod=sp.prod)
+x, y = sp.symbols("x y", real=True); ENV = {k: getattr(sp, k) for k in dir(sp) if not k.startswith("_")}; ENV.update(x=x, y=y, sum=sum, max=max, min=min, all=all, sorted=sorted, abs=abs, len=len, log=sp.log, prod=sp.prod)
 def number(s):
     s = s.strip().strip("$").replace(",", "").replace("°", ""); s = re.sub(r"^(-?)\\d?frac\{?(\d+)\}?\{?(\d+)\}?$", r"\1\2/\3", s)
     return sp.Rational(s) if re.fullmatch(r"-?\d*\.?\d+(/\d+)?", s) else None
@@ -35,6 +35,7 @@ def check(expr, answer, stem):
     got = eval(expr, dict(ENV)); key = number(answer)
     if isinstance(got, (bool, sp.logic.boolalg.BooleanAtom)): assert bool(got), ("check failed", expr, stem)
     else: assert key is not None and sp.simplify(sp.nsimplify(got) - key) == 0, ("answer key differs", got, answer, stem)
+FILES = {1: ("unit-1a.md", "unit-1b.md"), 2: ("unit-2a.md", "unit-2b.md")}  # finished units
 COUNT = {"checked": 0, "total": 0}
 def questions(text):
     out = []
@@ -121,9 +122,11 @@ def page():
     s, n = re.subn(r"(<!-- curriculum -->)[\s\S]*?(<!-- /curriculum -->)", lambda m: m[1] + "\n" + html + "\n" + m[2], s); assert n == 1; open(f, "w", encoding="utf8").write(s)
 def main():
     read = lambda *n: "".join(open(os.path.join(HERE, f), encoding="utf8").read() for f in n); d = os.path.join(ROOT, "content/digital-sat-math"); os.makedirs(d + "/packs", exist_ok=True)
-    pictures.build(os.path.join(ROOT, "public" + IMG)); ls = lessons(read("unit-1a.md", "unit-1b.md")); ts = tests(read("test-questions.md"))
+    pictures.build(os.path.join(ROOT, "public" + IMG)); byunit = {u: lessons(read(*f)) for u, f in FILES.items()}; ls = [l for x in byunit.values() for l in x]; ts = tests(read("test-questions.md"))
     def save(name, pack): open(f"{d}/packs/{name}.json", "w", encoding="utf8").write(json.dumps(pack, ensure_ascii=False, indent=1) + "\n")
-    save("unit-1", {"course": COURSE, "name": unit(1), "create": True, "calculator": 1, "topics": [l["topic"] for l in ls]})
+    for u, x in byunit.items():
+        assert [l["topic"]["lesson"] for l in x] == [t for _, v, t, _ in OUT if v == u], ("a unit needs all its lessons, in order", u)
+        save(f"unit-{u}", {"course": COURSE, "name": unit(u), "create": True, "calculator": 1, "topics": [l["topic"] for l in x]})
     save("test-questions", {"course": COURSE, "name": "Practice test questions", "calculator": 1, "topics": ts})
     open(d + "/course.sql", "w", encoding="utf8").write(sql({l["topic"]["lesson"]: l["minutes"] for l in ls}, {l["topic"]["lesson"]: l["topic"]["objectives"] for l in ls}))
     page(); print(len(OUT), "skills;", len(ls), "lessons;", COUNT["total"], "questions,", COUNT["checked"], "checked by sympy;", sum(len(t["bank"]) for t in ts), "for practice tests")

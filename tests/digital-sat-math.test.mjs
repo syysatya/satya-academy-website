@@ -11,13 +11,13 @@ const { handleQuiz } = await import("../cloudflare/quiz.ts");
 const { handleSat } = await import("../cloudflare/sat-api.ts");
 const { pickModule, satInsights, BLUEPRINT, DOMAINS, MODULE } = await import("../cloudflare/sat-mock.ts");
 const at = (f) => new URL("../" + f, import.meta.url), read = (f) => readFileSync(at(f), "utf8"), json = (f) => JSON.parse(read(f));
-const unit1 = json("content/digital-sat-math/packs/unit-1.json"), pool = json("content/digital-sat-math/packs/test-questions.json"), sql = read("content/digital-sat-math/course.sql");
+const done = [1, 2].map((n) => json(`content/digital-sat-math/packs/unit-${n}.json`)), ready = done.flatMap((u) => u.topics), N = ready.length, pool = json("content/digital-sat-math/packs/test-questions.json"), sql = read("content/digital-sat-math/course.sql");
 const NAME = "Digital SAT Math Mastery", STU = "b".repeat(64), STU2 = "d".repeat(64), sha = (s) => createHash("sha256").update(s).digest("hex");
 const mocks = pool.topics.flatMap((t) => t.bank);
 
 async function setup() {
   const DB = makeD1();
-  for (let i = 0; i < 2; i++) { DB.raw.exec(sql); const id = DB.raw.prepare("SELECT id FROM courses WHERE title=?").get(NAME).id; await loadPack(DB, id, unit1); await loadPack(DB, id, pool); }
+  for (let i = 0; i < 2; i++) { DB.raw.exec(sql); const id = DB.raw.prepare("SELECT id FROM courses WHERE title=?").get(NAME).id; for (const u of done) await loadPack(DB, id, u); await loadPack(DB, id, pool); }
   const one = (s) => Object.values(DB.raw.prepare(s).get())[0], id = one(`SELECT id FROM courses WHERE title='${NAME}'`);
   DB.raw.exec(`INSERT INTO users (id,username,display_name,role,password_hash,password_salt) VALUES (2,'asha','Asha','student','x','y'),(3,'ravi','Ravi','student','x','y');
     INSERT INTO sessions (token_hash,user_id,expires_at) VALUES ('${sha(STU)}',2,datetime('now','+9 day')),('${sha(STU2)}',3,datetime('now','+9 day'));
@@ -37,22 +37,22 @@ test("13 units, 127 skills in 4 domains, and a 24-week plan; loading twice adds 
   assert.deepEqual(DB.raw.prepare("SELECT COUNT(*) n FROM lessons GROUP BY unit_title ORDER BY MIN(position)").all().map((r) => r.n), [8, 10, 13, 6, 8, 10, 13, 6, 8, 10, 13, 6, 16]);
   assert.deepEqual(DB.raw.prepare("SELECT DISTINCT subtopic s FROM bank_skills ORDER BY s").all().map((r) => r.s), [...DOMAINS].sort());
   assert.equal(one(`SELECT published FROM courses WHERE id=${id}`), 0, "a draft until the admin publishes it");
-  assert.equal(one("SELECT COUNT(*) FROM lessons WHERE content<>''"), 8); assert.equal(one("SELECT COUNT(*) FROM lesson_questions"), 80);
-  assert.equal(one("SELECT COUNT(*) FROM bank_questions"), 152); assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE calculator=0"), 0);
+  assert.equal(one("SELECT COUNT(*) FROM lessons WHERE content<>''"), N); assert.equal(one("SELECT COUNT(*) FROM lesson_questions"), 10 * N);
+  assert.equal(one("SELECT COUNT(*) FROM bank_questions"), 12 * N + 56); assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE calculator=0"), 0);
   const plan = DB.raw.prepare("SELECT units,extras FROM course_plan_templates").all(); assert.equal(plan.length, 1);
   const u = JSON.parse(plan[0].units), x = JSON.parse(plan[0].extras); assert.equal(u.length, 13);
   assert.equal(u.reduce((s, k) => s + k.weeks, 0) + x.length, 24); assert.equal(u.reduce((s, k) => s + k.classes, 0) + 3 * x.length, 72);
 });
-test("Unit 1: every lesson part is there, pictures exist, questions are well formed", () => {
+test("Finished units: every lesson part is there, pictures exist, questions are well formed", () => {
   const seen = new Set(), spot = [0, 0, 0, 0];
-  for (const t of unit1.topics) { assert.ok(t.questions.length === 10 && t.bank.length === 2 && t.objectives.split("\n").length === 3, t.lesson); }
-  for (const q of [...unit1.topics.flatMap((t) => [...t.questions, ...t.bank]), ...mocks]) {
+  for (const t of ready) { assert.ok(t.questions.length === 10 && t.bank.length === 2 && t.objectives.split("\n").length === 3, t.lesson); }
+  for (const q of [...ready.flatMap((t) => [...t.questions, ...t.bank]), ...mocks]) {
     assert.ok(!seen.has(q.stem) && q.explanation.length > 15, q.stem); seen.add(q.stem);
     assert.ok(!/(^|[^\\])\$\d+(\.\d+)?\s+[a-z]/.test(q.stem.replace(/\$[^$\n]*\$/g, "")), "a price with a dollar sign would be read as maths: " + q.stem);
     if (q.type === "numeric") assert.ok(q.answers.length); else { assert.equal(new Set(q.choices).size, 4); spot[q.correctIndex]++; }
   }
   const n = spot.reduce((a, b) => a + b); assert.ok(spot.every((x) => x > n * .2 && x < n * .3), String(spot));
-  for (const m of JSON.stringify([unit1, pool]).matchAll(/\((\/course-img\/[^)]+)\)/g)) assert.ok(existsSync(at("public" + m[1])), m[1]);
+  for (const m of JSON.stringify([done, pool]).matchAll(/\((\/course-img\/[^)]+)\)/g)) assert.ok(existsSync(at("public" + m[1])), m[1]);
 });
 test("the pool fills any test completely: right domains, levels, no repeats, about a quarter typed", () => {
   const cands = pool.topics.flatMap((t) => t.bank.map((q) => ({ q, t }))).map(({ q, t }, id) => ({ id, domain: { 1: 0, 5: 0, 9: 0, 3: 1, 7: 1, 11: 1, 2: 2, 6: 2, 10: 2, 4: 3, 8: 3, 12: 3 }[parseInt(t.lesson)], difficulty: q.difficulty, seen: 0 })).map((c) => ({ ...c, domain: DOMAINS[c.domain] }));
@@ -113,7 +113,7 @@ test("time up: Module 1 closes by itself with the saved answers, Module 2 waits,
 });
 test("quiz builder: type-in questions work, test questions stay out, insights follow the lesson quizzes", async () => {
   const { DB, id, call } = await setup(); DB.raw.exec("UPDATE courses SET published=1");
-  const { skills } = await call("GET", `/api/quiz/courses/${id}/skills`); assert.equal(skills.length, 8); assert.equal((await call("GET", "/api/quiz/courses")).courses[0].questions, 96);
+  const { skills } = await call("GET", `/api/quiz/courses/${id}/skills`); assert.equal(skills.length, N); assert.equal((await call("GET", "/api/quiz/courses")).courses[0].questions, 12 * N);
   const b = await call("POST", "/api/quiz/build", { courseId: id, skillIds: skills.map((s) => s.id), mcq: 2, num: 3 }); assert.equal(b.count, 5);
   const v = await call("GET", "/api/quiz/" + b.id), n = v.questions.find((q) => q.type === "numeric"); assert.ok(!("answers" in n) && n.choices.length === 0);
   assert.equal((await call("POST", `/api/quiz/${b.id}/check`, { questionId: n.id, t: "two" })).status, 400);

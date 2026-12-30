@@ -5,7 +5,7 @@ Build everything with `python3 scripts/digital-sat-math/build.py` (needs `pip in
 | File | What it holds |
 |---|---|
 | `build.py` | The curriculum (13 units, 127 skills, SAT domains), the 24-week plan, and the build |
-| `unit-1a.md`, `unit-1b.md` | Unit 1: eight lessons, each with 10 multiple-choice and 2 type-in questions |
+| `unit-1a.md` … `unit-2b.md` | Units 1 and 2: 18 lessons, each with 10 multiple-choice and 2 type-in questions |
 | `test-questions.md` | 56 questions kept for practice tests: exactly enough to fill one test, whichever Module 2 comes |
 | `pictures.py` | The graphs (SVG) |
 
@@ -26,7 +26,7 @@ Q medium num: The student types a number
 - `test-questions.md`: `@ 7.11` is the skill number. For a new practice test add 56 questions in the same mix: see `BLUEPRINT` in `cloudflare/sat-mock.ts` (Algebra 7 easy, 5 medium, 7 hard; Advanced Math 5, 7, 7; Problem Solving and Data Analysis 3, 3, 3; Geometry and Trigonometry 3, 2, 4).
 
 ## The next unit
-Write its `.md` file in the same form as Unit 1, add a `save("unit-2", …)` line in `main()` of `build.py`, and import the pack in `cloudflare/course-packs.ts`. The build checks that every lesson has all its parts.
+Write its `.md` file in the same form as Unit 1, add it to `FILES` in `build.py`, and import the pack in `cloudflare/course-packs.ts`. The build checks that every lesson has all its parts.
 
 ## Putting it on a site
 1. Once for each database: run `content/digital-sat-math/course.sql` (a draft course that students cannot see). No migration is needed.

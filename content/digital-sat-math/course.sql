@@ -47,16 +47,36 @@ Round the answer in the direction that makes sense'),
   (8,'1.8 Graphs of linear systems and inequalities','Unit 1: Foundations – Algebra',55,'Graph a linear inequality with the right line style and shading
 Test whether a point is a solution of a system of inequalities
 Match a system of inequalities with its graph'),
-  (9,'2.1 Ratios, rates, and proportions','Unit 2: Foundations – Problem Solving and Data Analysis',0,''),
-  (10,'2.2 Unit conversion','Unit 2: Foundations – Problem Solving and Data Analysis',0,''),
-  (11,'2.3 Percentages','Unit 2: Foundations – Problem Solving and Data Analysis',0,''),
-  (12,'2.4 Center, spread, and shape of distributions','Unit 2: Foundations – Problem Solving and Data Analysis',0,''),
-  (13,'2.5 Data representations','Unit 2: Foundations – Problem Solving and Data Analysis',0,''),
-  (14,'2.6 Scatterplots','Unit 2: Foundations – Problem Solving and Data Analysis',0,''),
-  (15,'2.7 Linear and exponential growth','Unit 2: Foundations – Problem Solving and Data Analysis',0,''),
-  (16,'2.8 Probability and relative frequency','Unit 2: Foundations – Problem Solving and Data Analysis',0,''),
-  (17,'2.9 Data inferences','Unit 2: Foundations – Problem Solving and Data Analysis',0,''),
-  (18,'2.10 Evaluating statistical claims','Unit 2: Foundations – Problem Solving and Data Analysis',0,''),
+  (9,'2.1 Ratios, rates, and proportions','Unit 2: Foundations – Problem Solving and Data Analysis',50,'Write and simplify ratios, and tell part-to-part from part-to-whole
+Solve proportions by cross-multiplying or with a unit rate
+Split a total in a given ratio'),
+  (10,'2.2 Unit conversion','Unit 2: Foundations – Problem Solving and Data Analysis',45,'Convert units by multiplying with fractions equal to 1
+Convert rates such as miles per hour to feet per second
+Convert square and cubic units correctly'),
+  (11,'2.3 Percentages','Unit 2: Foundations – Problem Solving and Data Analysis',55,'Find a percent of a number, and find what percent one number is of another
+Increase or decrease a number with one multiplication
+Work backward from the result of a percent change'),
+  (12,'2.4 Center, spread, and shape of distributions','Unit 2: Foundations – Problem Solving and Data Analysis',55,'Find the mean, median, mode and range of a data set
+Predict how a change or an outlier affects each of them
+Compare the spread of two data sets without calculating the standard deviation'),
+  (13,'2.5 Data representations','Unit 2: Foundations – Problem Solving and Data Analysis',50,'Read bar graphs, histograms, dot plots and box plots
+Find totals, fractions and medians from a graph
+Say what a graph can and cannot tell you'),
+  (14,'2.6 Scatterplots','Unit 2: Foundations – Problem Solving and Data Analysis',50,'Describe the relationship in a scatterplot as positive, negative or none
+Use a line of best fit to predict, and say what its slope and intercept mean
+Compare an actual value with the value the line predicts'),
+  (15,'2.7 Linear and exponential growth','Unit 2: Foundations – Problem Solving and Data Analysis',50,'Decide whether a situation is linear or exponential
+Write an exponential function from a start value and a growth factor
+Compare linear and exponential growth over time'),
+  (16,'2.8 Probability and relative frequency','Unit 2: Foundations – Problem Solving and Data Analysis',50,'Find a probability as a fraction, decimal or percent
+Read probabilities from a two-way table
+Choose the right total when the question says "given that"'),
+  (17,'2.9 Data inferences','Unit 2: Foundations – Problem Solving and Data Analysis',45,'Use a random sample to estimate a value for the whole population
+Use a margin of error to give a range of plausible values
+Say how the sample size changes the margin of error'),
+  (18,'2.10 Evaluating statistical claims','Unit 2: Foundations – Problem Solving and Data Analysis',45,'Tell an experiment from an observational study
+Decide whether a study can show cause and effect
+Decide to which group a result can be applied'),
   (19,'3.1 Factoring quadratic and polynomial expressions','Unit 3: Foundations – Advanced Math',0,''),
   (20,'3.2 Radicals and rational exponents','Unit 3: Foundations – Advanced Math',0,''),
   (21,'3.3 Operations with polynomials','Unit 3: Foundations – Advanced Math',0,''),
