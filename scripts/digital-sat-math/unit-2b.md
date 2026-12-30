@@ -470,7 +470,7 @@ Q easy: The probability of rain tomorrow is 0.35. What is the probability that i
 - 0.75
 - 1.35
 ? 1-Rational(35,100)
-> $1-0.35=0.65$.
+> The two probabilities add to 1: $1-0.35=0.65$.
 Q easy: The table shows how 90 people travel to work.
 
 | | Car | Train | Total |
