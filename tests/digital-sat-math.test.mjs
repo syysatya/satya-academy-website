@@ -11,7 +11,7 @@ const { handleQuiz } = await import("../cloudflare/quiz.ts");
 const { handleSat } = await import("../cloudflare/sat-api.ts");
 const { pickModule, satInsights, BLUEPRINT, DOMAINS, MODULE } = await import("../cloudflare/sat-mock.ts");
 const at = (f) => new URL("../" + f, import.meta.url), read = (f) => readFileSync(at(f), "utf8"), json = (f) => JSON.parse(read(f));
-const done = [1, 2].map((n) => json(`content/digital-sat-math/packs/unit-${n}.json`)), ready = done.flatMap((u) => u.topics), N = ready.length, pool = json("content/digital-sat-math/packs/test-questions.json"), sql = read("content/digital-sat-math/course.sql");
+const done = [1, 2, 3].map((n) => json(`content/digital-sat-math/packs/unit-${n}.json`)), ready = done.flatMap((u) => u.topics), N = ready.length, pool = json("content/digital-sat-math/packs/test-questions.json"), sql = read("content/digital-sat-math/course.sql");
 const NAME = "Digital SAT Math Mastery", STU = "b".repeat(64), STU2 = "d".repeat(64), sha = (s) => createHash("sha256").update(s).digest("hex");
 const mocks = pool.topics.flatMap((t) => t.bank);
 

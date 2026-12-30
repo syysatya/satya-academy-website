@@ -27,7 +27,7 @@ WEEKS = [(1, 4), (2, 5), (2, 6), (1, 3)] * 3 + [(2, 6)]
 LAST = ["Week 21: Algebra and Advanced Math integration", "Week 22: Data Analysis and Geometry integration", "Week 23: Adaptive examination practice", "Week 24: Final revision and examination readiness"]
 assert sum(w for w, _ in WEEKS) + 4 == 24 and sum(c for _, c in WEEKS) + 12 == 72
 
-x, y = sp.symbols("x y", real=True); ENV = {k: getattr(sp, k) for k in dir(sp) if not k.startswith("_")}; ENV.update(x=x, y=y, sum=sum, max=max, min=min, all=all, sorted=sorted, abs=abs, len=len, log=sp.log, prod=sp.prod)
+x, y = sp.symbols("x y", real=True); ENV = {k: getattr(sp, k) for k in dir(sp) if not k.startswith("_")}; ENV.update(x=x, y=y, sum=sum, max=max, min=min, all=all, sorted=sorted, abs=abs, len=len, log=sp.log, range=range, eq=lambda a, b: sp.simplify(a - b) == 0, prod=sp.prod)
 def number(s):
     s = s.strip().strip("$").replace(",", "").replace("°", ""); s = re.sub(r"^(-?)\\d?frac\{?(\d+)\}?\{?(\d+)\}?$", r"\1\2/\3", s)
     return sp.Rational(s) if re.fullmatch(r"-?\d*\.?\d+(/\d+)?", s) else None
@@ -35,7 +35,7 @@ def check(expr, answer, stem):
     got = eval(expr, dict(ENV)); key = number(answer)
     if isinstance(got, (bool, sp.logic.boolalg.BooleanAtom)): assert bool(got), ("check failed", expr, stem)
     else: assert key is not None and sp.simplify(sp.nsimplify(got) - key) == 0, ("answer key differs", got, answer, stem)
-FILES = {1: ("unit-1a.md", "unit-1b.md"), 2: ("unit-2a.md", "unit-2b.md")}  # finished units
+FILES = {1: ("unit-1a.md", "unit-1b.md"), 2: ("unit-2a.md", "unit-2b.md"), 3: ("unit-3a.md", "unit-3b.md")}  # finished units
 COUNT = {"checked": 0, "total": 0}
 def questions(text):
     out = []

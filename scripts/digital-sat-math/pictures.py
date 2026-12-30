@@ -58,7 +58,7 @@ class Chart(Graph):  # bars, dots and box plots: only the numbers that are neede
         self.o += [self.seg(lo, 1.2, q1, 1.2, NAVY, 2), self.seg(q3, 1.2, hi, 1.2, NAVY, 2), self.seg(md, .8, md, 1.6, ORANGE, 3), self.seg(lo, 1, lo, 1.4, NAVY, 2), self.seg(hi, 1, hi, 1.4, NAVY, 2)]
         self.top += [self.text(v, 1.6, str(v), 0, -10, 13, "middle", NAVY) for v in (lo, q1, md, q3, hi)]; return self
 def curve(g, f, x0, x1, color):
-    pts = [g.p(x0 + (x1 - x0) * i / 60, f(x0 + (x1 - x0) * i / 60)) for i in range(61)]; g.o.append(f'<polyline points="{" ".join(f"{a},{b}" for a, b in pts)}" fill="none" stroke="{color}" stroke-width="2.8"/>')
+    pts = [g.p(x0 + (x1 - x0) * i / 300, f(x0 + (x1 - x0) * i / 300)) for i in range(301)]; pts = [q for q in pts if g.m - 1 <= q[1] <= g.h - g.m + 1]; g.o.append(f'<polyline points="{" ".join(f"{a},{b}" for a, b in pts)}" fill="none" stroke="{color}" stroke-width="2.8"/>')
 def pics():
     t = lambda *v: [(x, str(x)) for x in v]
     yield "2-4-dots", Chart(0, 15, 4, t(*range(0, 16)), size=(460, 200), alt="Dot plot").dots([1, 2, 2, 3, 3, 3, 4, 4, 14])
@@ -79,6 +79,18 @@ def pics():
     g = Graph(-4, 7, -5, 7, alt="Solutions of y is at least x - 1 and y is less than -x + 5"); g.shade((1, -1, 1), opacity=.1).shade((-1, 5, -1), color=ORANGE, opacity=.1).shade((1, -1, 1), (-1, 5, -1), opacity=.25).line(1, -1).line(-1, 5, ORANGE, True).label(6.8, 3, "y = x − 1", BLUE, "end").label(6.8, -2.7, "y = −x + 5", ORANGE, "end").dot(-1, 1, "(−1, 1) works", -14, -11, anchor="middle"); yield "1-8-region", g
     g = Graph(-2, 8, -5, 5, alt="Two lines that cross once"); g.line(1, -3).line(-.5, 3, ORANGE).dot(4, 1); yield "1-8-q-lines", g
     g = Graph(-4, 7, -4, 5, alt="The region below a dashed line"); g.shade((-.5, 2, -1)).line(-.5, 2, BLUE, True).dot(0, 2).dot(4, 0); yield "1-8-q-region", g
+    # Unit 3
+    def par(f, box, alt, **k): h = Graph(*box, alt=alt, **k); curve(h, f, box[0], box[1], BLUE); return h
+    P = "A parabola"
+    g = par(lambda x: x * x - 2 * x - 3, (-3, 5, -5, 5), P); [g.dot(*q) for q in ((-1, 0), (0, -3), (1, -4), (3, 0))]; yield "3-5-function", g
+    g = par(lambda x: x * x - 1, (-4, 4, -2, 6), "A parabola and a line"); g.line(1, 1, ORANGE).dot(-1, 0, "(−1, 0)", -8, -10, anchor="end").dot(2, 3, "(2, 3)", 12, 8).label(-2.25, 5.4, "y = x² − 1", BLUE).label(3.9, 2.2, "y = x + 1", ORANGE, "end"); yield "3-8-system", g
+    g = Graph(-4, 8, -1, 6, alt="Absolute value graph"); g.o += [g.seg(-4, 6, 2, 0, BLUE, 2.8), g.seg(2, 0, 8, 6, BLUE, 2.8)]; g.line(0, 3, ORANGE).dot(-1, 3, "x = −1", 10, -9).dot(5, 3, "x = 5", 12, 16).label(7.9, 3.5, "y = |x − 2|", BLUE, "end"); yield "3-9-abs", g
+    g = par(lambda x: x * x - 4 * x + 3, (-2, 6, -2, 6), P); g.dot(1, 0).dot(3, 0).dot(2, -1, "vertex (2, −1)", 0, 20, anchor="middle").dot(0, 3, "(0, 3)", 12, 4); yield "3-11-parabola", g
+    g = par(lambda x: 4 - (x + 1) ** 2, (-5, 3, -4, 6), P); [g.dot(*q) for q in ((-3, 0), (-1, 4), (1, 0))]; yield "3-11-q-parabola", g
+    g = par(lambda x: 2 ** x, (-3, 3, 0, 8), "Exponential growth and decay"); curve(g, lambda x: .5 ** x, -3, 3, ORANGE); g.dot(0, 1, "(0, 1)", 12, 14).label(2.1, 6, "y = 2ˣ", BLUE, "end").label(-2.1, 6, "y = (½)ˣ", ORANGE); yield "3-12-exponential", g
+    g = par(lambda x: 3 * 2 ** x, (-3, 2, 0, 12), "Exponential growth"); g.dot(0, 3).dot(1, 6); yield "3-12-q-exp", g
+    g = par(lambda x: (x + 2) * (x - 1) * (x - 3) / 2, (-4, 5, -4, 6), "A cubic graph"); [g.dot(*q) for q in ((-2, 0), (1, 0), (3, 0), (0, 3))]; yield "3-13-cubic", g
+    g = par(lambda x: (x + 1) ** 2 * (x - 2), (-4, 4, -6, 4), "A cubic graph"); g.dot(-1, 0).dot(2, 0); yield "3-13-q-touch", g
 def build(folder):
     os.makedirs(folder, exist_ok=True)
     for name, g in pics(): open(os.path.join(folder, name + ".svg"), "w", encoding="utf8").write(g.svg())
