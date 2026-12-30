@@ -14,47 +14,47 @@
      "stem": "Which formula writes the word High correctly?",
      "choices": [
       "`=IF(A2>100;'High';'Low')`",
+      "`=IF(A2>100,High,Low)`",
       "`=IF(A2>100,\"High\",\"Low\")`",
-      "`=IF(\"A2>100\",High,Low)`",
-      "`=IF(A2>100,High,Low)`"
+      "`=IF(\"A2>100\",High,Low)`"
      ],
-     "correctIndex": 1,
+     "correctIndex": 2,
      "explanation": "Text inside a formula needs double quotes."
     },
     {
      "difficulty": "medium",
      "stem": "The help text shows `VLOOKUP(lookup_value, table_array, col_index_num, [range_lookup])`. What do the square brackets mean?",
      "choices": [
-      "The argument must be text",
-      "The argument is optional",
+      "The argument must be a range",
       "You must type the brackets",
-      "The argument must be a range"
+      "The argument must be text",
+      "The argument is optional"
      ],
-     "correctIndex": 1,
+     "correctIndex": 3,
      "explanation": "You may leave out an argument shown in square brackets, but then Excel uses a default value."
     },
     {
      "difficulty": "medium",
      "stem": "What does `=AVERAGE(A2-A6)` do?",
      "choices": [
+      "It counts the cells",
       "It gives the difference of the two cells",
       "It gives the average of `A2` to `A6`",
-      "It shows `#NAME?`",
-      "It counts the cells"
+      "It shows `#NAME?`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 1,
      "explanation": "The minus sign subtracts. A range needs a colon: `A2:A6`."
     },
     {
      "difficulty": "easy",
      "stem": "Which sign means \"not equal to\"?",
      "choices": [
-      "`<>`",
-      "`><`",
       "`=/`",
-      "`!=`"
+      "`><`",
+      "`!=`",
+      "`<>`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 3,
      "explanation": "Excel uses `<>` for \"not equal to\"."
     },
     {
@@ -71,24 +71,24 @@
      "difficulty": "hard",
      "stem": "Why does `=IF(A2>1,000,\"High\",\"Low\")` not work as planned?",
      "choices": [
-      "The quotes are wrong",
-      "1,000 is too large",
       "`IF` needs two brackets",
-      "The comma in 1,000 starts a new argument"
+      "The comma in 1,000 starts a new argument",
+      "The quotes are wrong",
+      "1,000 is too large"
      ],
-     "correctIndex": 3,
+     "correctIndex": 1,
      "explanation": "Write numbers in formulas without thousands separators."
     },
     {
      "difficulty": "easy",
      "stem": "Which sign joins text and values?",
      "choices": [
+      "`&`",
       "`+`",
-      "`,`",
       "`:`",
-      "`&`"
+      "`,`"
      ],
-     "correctIndex": 3,
+     "correctIndex": 0,
      "explanation": "`=\"Total: \"&A2` joins the text and the value of `A2`."
     },
     {
@@ -107,12 +107,12 @@
      "difficulty": "medium",
      "stem": "`A2` holds 120. What does `=A2>=120` show?",
      "choices": [
-      "0",
-      "120",
       "TRUE",
-      "FALSE"
+      "0",
+      "FALSE",
+      "120"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "`>=` means greater than or equal to."
     }
    ],
@@ -140,24 +140,24 @@
      "difficulty": "medium",
      "stem": "What must the last cell of a running total equal?",
      "choices": [
-      "0",
       "The grand total",
       "100%",
+      "0",
       "The last month's sales"
      ],
-     "correctIndex": 1,
+     "correctIndex": 0,
      "explanation": "The last row adds up every value, so it is the same as the total."
     },
     {
      "difficulty": "medium",
      "stem": "Which name will Excel refuse?",
      "choices": [
+      "`Q1`",
       "`Growth`",
       "`TaxRate`",
-      "`Q1`",
       "`Sales_Q1`"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "`Q1` is a cell address, so it cannot be used as a name."
     },
     {
@@ -174,22 +174,22 @@
      "difficulty": "medium",
      "stem": "Sales are in `B2:B13` and the total in `B14`. Which formula for the share can be filled down?",
      "choices": [
-      "`=B2/$B$14`",
-      "`=$B$2/$B$14`",
       "`=B2/B14`",
-      "`=$B$2/B14`"
+      "`=B2/$B$14`",
+      "`=$B$2/B14`",
+      "`=$B$2/$B$14`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 1,
      "explanation": "The month moves and the total stays."
     },
     {
      "difficulty": "hard",
      "stem": "Which formula gives the average of all months up to the current row?",
      "choices": [
+      "`=AVERAGE(B2:B2)`",
       "`=AVERAGE(B2:$B$2:B2)`",
-      "`=AVERAGE($B$2:$B$13)`",
       "`=AVERAGE($B$2:B2)`",
-      "`=AVERAGE(B2:B2)`"
+      "`=AVERAGE($B$2:$B$13)`"
      ],
      "correctIndex": 2,
      "explanation": "It is the same idea as a running total, with `AVERAGE` in place of `SUM`."
@@ -198,21 +198,21 @@
      "difficulty": "medium",
      "stem": "Where do you see and delete all names of a workbook?",
      "choices": [
-      "In the Name Manager",
-      "In the Name Box only",
+      "In Page Layout",
       "In Format Cells",
-      "In Page Layout"
+      "In the Name Manager",
+      "In the Name Box only"
      ],
-     "correctIndex": 0,
+     "correctIndex": 2,
      "explanation": "Formulas → Name Manager, or Ctrl + F3."
     },
     {
      "difficulty": "hard",
      "stem": "Every row of a running total shows the January value. What is the reason?",
      "choices": [
-      "`SUM` was used instead of `COUNT`",
       "No end of the range is locked",
       "The column is too narrow",
+      "`SUM` was used instead of `COUNT`",
       "Both ends of the range are locked"
      ],
      "correctIndex": 3,
@@ -243,10 +243,10 @@
      "difficulty": "medium",
      "stem": "Which formula adds the amounts in F for the region South in C?",
      "choices": [
-      "`=SUMIF(F2:F13,\"South\",C2:C13)`",
+      "`=SUMIFS(C2:C13,\"South\",F2:F13)`",
       "`=SUM(F2:F13,\"South\")`",
       "`=SUMIFS(F2:F13,C2:C13,\"South\")`",
-      "`=SUMIFS(C2:C13,\"South\",F2:F13)`"
+      "`=SUMIF(F2:F13,\"South\",C2:C13)`"
      ],
      "correctIndex": 2,
      "explanation": "First what to add, then where to look and what to find."
@@ -255,12 +255,12 @@
      "difficulty": "medium",
      "stem": "The limit is in `H1`. How do you write \"greater than H1\"?",
      "choices": [
-      "`>H1`",
       "`\">H1\"`",
-      "`\">\"+H1`",
-      "`\">\"&H1`"
+      "`\">\"&H1`",
+      "`>H1`",
+      "`\">\"+H1`"
      ],
-     "correctIndex": 3,
+     "correctIndex": 1,
      "explanation": "`\">H1\"` would look for the text H1. Join the sign and the cell with `&`."
     },
     {
@@ -268,9 +268,9 @@
      "stem": "What does `=MOD(200,12)` give?",
      "choices": [
       "8",
-      "16.67",
       "16",
-      "17"
+      "17",
+      "16.67"
      ],
      "correctIndex": 0,
      "explanation": "12 × 16 = 192, and 200 − 192 = 8 is left."
@@ -279,12 +279,12 @@
      "difficulty": "medium",
      "stem": "95 books must be packed, 10 in each box. Which formula gives the number of boxes needed?",
      "choices": [
-      "`=ROUNDUP(95/10,0)`",
       "`=ROUNDDOWN(95/10,0)`",
       "`=MOD(95,10)`",
+      "`=ROUNDUP(95/10,0)`",
       "`=INT(95/10)`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 2,
      "explanation": "The last five books need a box too, so round up to 10."
     },
     {
@@ -293,22 +293,22 @@
      "choices": [
       "It adds all numbers in both columns",
       "It multiplies the two totals",
-      "It multiplies row by row and adds the results",
-      "It counts the rows"
+      "It counts the rows",
+      "It multiplies row by row and adds the results"
      ],
-     "correctIndex": 2,
+     "correctIndex": 3,
      "explanation": "It saves a helper column for units × price."
     },
     {
      "difficulty": "hard",
      "stem": "`=SUMIFS(F2:F13,C2:C12,\"South\")` shows `#VALUE!`. Why?",
      "choices": [
-      "South is misspelt",
       "The two ranges do not have the same size",
+      "Column F holds text",
       "`SUMIFS` needs two conditions",
-      "Column F holds text"
+      "South is misspelt"
      ],
-     "correctIndex": 1,
+     "correctIndex": 0,
      "explanation": "The sum range and every condition range must have the same number of rows and columns."
     },
     {
@@ -346,10 +346,10 @@
      "difficulty": "easy",
      "stem": "What is the median?",
      "choices": [
-      "The most frequent value",
+      "The highest minus the lowest value",
       "The sum divided by the count",
       "The middle value of the sorted data",
-      "The highest minus the lowest value"
+      "The most frequent value"
      ],
      "correctIndex": 2,
      "explanation": "Half of the values lie below the median and half above it."
@@ -358,12 +358,12 @@
      "difficulty": "medium",
      "stem": "Salaries are 20, 22, 24, 25 and 200 (in thousands). Which value describes a normal salary best?",
      "choices": [
-      "The average, 58.2",
       "The median, 24",
-      "The highest, 200",
-      "The sum, 291"
+      "The average, 58.2",
+      "The sum, 291",
+      "The highest, 200"
      ],
-     "correctIndex": 1,
+     "correctIndex": 0,
      "explanation": "One extreme value pulls the average up. The median is not affected."
     },
     {
@@ -372,10 +372,10 @@
      "choices": [
       "`=COUNTIFS(\"A\",B2:B13,\">=75\",C2:C13)`",
       "`=COUNT(B2:B13=\"A\",C2:C13>=75)`",
-      "`=COUNTIFS(B2:B13,\"A\",C2:C13,\">=75\")`",
-      "`=COUNTIF(B2:C13,\"A\",\">=75\")`"
+      "`=COUNTIF(B2:C13,\"A\",\">=75\")`",
+      "`=COUNTIFS(B2:B13,\"A\",C2:C13,\">=75\")`"
      ],
-     "correctIndex": 2,
+     "correctIndex": 3,
      "explanation": "`COUNTIFS` takes pairs: a range, then its condition."
     },
     {
@@ -383,9 +383,9 @@
      "stem": "What does `=LARGE(C2:C13,2)` give?",
      "choices": [
       "The second highest value",
-      "The two highest values",
       "The value in the second row",
-      "Every value above 2"
+      "Every value above 2",
+      "The two highest values"
      ],
      "correctIndex": 0,
      "explanation": "The second argument is the position from the top."
@@ -394,24 +394,24 @@
      "difficulty": "medium",
      "stem": "Two classes have an average of 70. One has a standard deviation of 4 and the other 18. What does this tell you?",
      "choices": [
-      "One average must be wrong",
-      "The marks in the second class differ much more",
+      "The second class is better",
       "The first class has fewer students",
-      "The second class is better"
+      "The marks in the second class differ much more",
+      "One average must be wrong"
      ],
-     "correctIndex": 1,
+     "correctIndex": 2,
      "explanation": "The standard deviation measures how far values lie from the average."
     },
     {
      "difficulty": "hard",
      "stem": "Three students share rank 2. What rank does the next one get with `RANK.EQ`?",
      "choices": [
-      "2",
       "4",
+      "5",
       "3",
-      "5"
+      "2"
      ],
-     "correctIndex": 3,
+     "correctIndex": 1,
      "explanation": "Ranks 2, 3 and 4 are used up by the three equal values."
     },
     {
@@ -428,12 +428,12 @@
      "difficulty": "medium",
      "stem": "`=AVERAGEIF(B2:B13,\"C\",C2:C13)` shows `#DIV/0!`. What is the likely reason?",
      "choices": [
-      "There is no section C in the list",
       "The marks are too high",
-      "The formula needs `$`",
-      "Column C is hidden"
+      "There is no section C in the list",
+      "Column C is hidden",
+      "The formula needs `$`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 1,
      "explanation": "No value was found, so Excel divides by zero."
     }
    ],
@@ -449,34 +449,34 @@
      "difficulty": "easy",
      "stem": "`B2` holds 35. What does `=IF(B2>=35,\"Pass\",\"Fail\")` show?",
      "choices": [
+      "Pass",
       "Fail",
       "TRUE",
-      "Pass",
       "35"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "35 is equal to 35, so the test is true."
     },
     {
      "difficulty": "medium",
      "stem": "A student needs 75% attendance and a paid fee. Which function do you need for the test?",
      "choices": [
-      "`AND`",
-      "`NOT`",
+      "`OR`",
       "`SUM`",
-      "`OR`"
+      "`AND`",
+      "`NOT`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 2,
      "explanation": "`AND` is true only if all conditions are true."
     },
     {
      "difficulty": "medium",
      "stem": "What does `=IF(B2>=35,\"C\",IF(B2>=60,\"B\",IF(B2>=75,\"A\",\"E\")))` show for 90?",
      "choices": [
-      "B",
-      "C",
       "E",
-      "A"
+      "C",
+      "A",
+      "B"
      ],
      "correctIndex": 1,
      "explanation": "Excel stops at the first true test. Start with the highest limit."
@@ -485,24 +485,24 @@
      "difficulty": "hard",
      "stem": "How do you test whether `B2` is from 60 up to, but not including, 75?",
      "choices": [
-      "`=60<=B2<75`",
       "`=AND(B2>=60,B2<75)`",
       "`=OR(B2>=60,B2<75)`",
+      "`=60<=B2<75`",
       "`=B2>=60<75`"
      ],
-     "correctIndex": 1,
+     "correctIndex": 0,
      "explanation": "Each comparison is a separate condition inside `AND`."
     },
     {
      "difficulty": "medium",
      "stem": "What is the job of `TRUE` at the end of an `IFS` formula?",
      "choices": [
-      "It catches all cases that did not match before",
+      "It ends every formula",
       "It rounds the result",
       "It makes the formula faster",
-      "It ends every formula"
+      "It catches all cases that did not match before"
      ],
-     "correctIndex": 0,
+     "correctIndex": 3,
      "explanation": "Without it, a value that matches no test gives `#N/A`."
     },
     {
@@ -531,12 +531,12 @@
      "difficulty": "hard",
      "stem": "`=IF(B2>=35,\"1\",\"0\")` is filled down and added up with `SUM`. The result is 0. Why?",
      "choices": [
-      "Nobody passed",
-      "`SUM` cannot add results of formulas",
       "The range is too small",
-      "The quotes make text of the numbers"
+      "The quotes make text of the numbers",
+      "`SUM` cannot add results of formulas",
+      "Nobody passed"
      ],
-     "correctIndex": 3,
+     "correctIndex": 1,
      "explanation": "Write `1` and `0` without quotes."
     }
    ],
@@ -552,60 +552,60 @@
      "difficulty": "easy",
      "stem": "Which function removes extra spaces?",
      "choices": [
-      "`TRIM`",
+      "`LEFT`",
       "`LEN`",
       "`CLEANUP`",
-      "`LEFT`"
+      "`TRIM`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 3,
      "explanation": "`TRIM` removes spaces at both ends and leaves one between words."
     },
     {
      "difficulty": "easy",
      "stem": "`C2` holds `HYD-2026-014`. What does `=MID(C2,5,4)` give?",
      "choices": [
+      "`-202`",
       "`2026`",
-      "`014`",
       "`HYD-`",
-      "`-202`"
+      "`014`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 1,
      "explanation": "It starts at the 5th character and takes 4."
     },
     {
      "difficulty": "medium",
      "stem": "Which formula takes the part before the @ in `B2`?",
      "choices": [
-      "`=RIGHT(B2,FIND(\"@\",B2))`",
       "`=LEFT(B2,FIND(\"@\",B2)-1)`",
-      "`=LEFT(B2,FIND(\"@\",B2))`",
-      "`=MID(B2,\"@\",1)`"
+      "`=MID(B2,\"@\",1)`",
+      "`=RIGHT(B2,FIND(\"@\",B2))`",
+      "`=LEFT(B2,FIND(\"@\",B2))`"
      ],
-     "correctIndex": 1,
+     "correctIndex": 0,
      "explanation": "`FIND` gives the position of the @. One less is the length of the name."
     },
     {
      "difficulty": "medium",
      "stem": "Two cells both show `South`, but Excel says they are different. What do you check first?",
      "choices": [
-      "The sheet name",
-      "`LEN` of both cells, to find a hidden space",
       "The column width",
-      "The font of both cells"
+      "The font of both cells",
+      "`LEN` of both cells, to find a hidden space",
+      "The sheet name"
      ],
-     "correctIndex": 1,
+     "correctIndex": 2,
      "explanation": "A space at the end cannot be seen, but it counts as a character."
     },
     {
      "difficulty": "medium",
      "stem": "What does `=\"Total: \"&TEXT(1500,\"#,##0\")` show?",
      "choices": [
-      "`Total: 1500`",
-      "An error",
+      "`Total: #,##0`",
       "`Total: 1,500`",
-      "`Total: #,##0`"
+      "An error",
+      "`Total: 1500`"
      ],
-     "correctIndex": 2,
+     "correctIndex": 1,
      "explanation": "`TEXT` turns the number into text with the format you give."
     },
     {
@@ -622,24 +622,24 @@
      "difficulty": "hard",
      "stem": "What does `=PROPER(\"HDFC bank\")` give?",
      "choices": [
-      "`hdfc bank`",
-      "`HDFC Bank`",
       "`Hdfc bank`",
-      "`Hdfc Bank`"
+      "`hdfc bank`",
+      "`Hdfc Bank`",
+      "`HDFC Bank`"
      ],
-     "correctIndex": 3,
+     "correctIndex": 2,
      "explanation": "`PROPER` makes every letter small except the first one of each word."
     },
     {
      "difficulty": "hard",
      "stem": "You want all names in `A2:A20` in one cell, separated by commas, without empty cells. Which formula fits?",
      "choices": [
+      "`=TEXTJOIN(\", \",TRUE,A2:A20)`",
       "`=TEXTJOIN(A2:A20,\", \")`",
       "`=A2:A20&\", \"`",
-      "`=TEXTJOIN(\", \",TRUE,A2:A20)`",
       "`=SUM(A2:A20)`"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "The separator comes first, then `TRUE` to skip empty cells, then the range."
     }
    ],
@@ -656,21 +656,21 @@
      "stem": "Which function gives today's date and updates every day?",
      "choices": [
       "`DAY`",
+      "`EDATE`",
       "`TODAY`",
-      "`DATE`",
-      "`EDATE`"
+      "`DATE`"
      ],
-     "correctIndex": 1,
+     "correctIndex": 2,
      "explanation": "`TODAY()` has no arguments, but it needs the brackets."
     },
     {
      "difficulty": "medium",
      "stem": "Which formula gives full years between `B4` and `B1`?",
      "choices": [
-      "`=YEAR(B1-B4)`",
       "`=B1-B4`",
+      "`=DATEDIF(B1,B4,\"Y\")`",
       "`=DATEDIF(B4,B1,\"Y\")`",
-      "`=DATEDIF(B1,B4,\"Y\")`"
+      "`=YEAR(B1-B4)`"
      ],
      "correctIndex": 2,
      "explanation": "The earlier date comes first. Otherwise you see `#NUM!`."
@@ -679,34 +679,34 @@
      "difficulty": "medium",
      "stem": "What does `=EDATE(DATE(2021,3,31),6)` give?",
      "choices": [
+      "31 September 2021",
       "30 September 2021",
       "An error",
-      "31 September 2021",
       "1 October 2021"
      ],
-     "correctIndex": 0,
+     "correctIndex": 1,
      "explanation": "September has only 30 days, so `EDATE` takes the last one."
     },
     {
      "difficulty": "medium",
      "stem": "Which formula gives the last day of the month of the date in `B4`?",
      "choices": [
-      "`=DAY(B4)`",
+      "`=EOMONTH(B4,0)`",
       "`=EOMONTH(B4,1)`",
       "`=EDATE(B4,0)`",
-      "`=EOMONTH(B4,0)`"
+      "`=DAY(B4)`"
      ],
-     "correctIndex": 3,
+     "correctIndex": 0,
      "explanation": "0 means the same month and 1 means the next one."
     },
     {
      "difficulty": "medium",
      "stem": "`NETWORKDAYS` from Monday to Friday of the same week, without holidays, gives:",
      "choices": [
-      "7",
+      "4",
       "5",
-      "2",
-      "4"
+      "7",
+      "2"
      ],
      "correctIndex": 1,
      "explanation": "Both the first and the last day are counted."
@@ -715,12 +715,12 @@
      "difficulty": "hard",
      "stem": "Work starts at 9:15 (`B12`) and ends at 17:45 (`B13`). Which formula gives 8.5?",
      "choices": [
-      "`=(B13-B12)*60`",
-      "`=B12-B13`",
       "`=(B13-B12)*24`",
-      "`=B13-B12`"
+      "`=(B13-B12)*60`",
+      "`=B13-B12`",
+      "`=B12-B13`"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "A time is a part of a day, so multiply by 24 to get hours."
     },
     {
@@ -737,12 +737,12 @@
      "difficulty": "hard",
      "stem": "A project runs from 1 April to 30 April, and both days are worked. How many calendar days is this?",
      "choices": [
-      "30",
-      "28",
       "29",
-      "31"
+      "28",
+      "31",
+      "30"
      ],
-     "correctIndex": 0,
+     "correctIndex": 3,
      "explanation": "End minus start is 29. Add 1, because the first day counts too."
     }
    ],
@@ -758,72 +758,72 @@
      "difficulty": "easy",
      "stem": "What is the key in a lookup table?",
      "choices": [
+      "The column with the result",
       "The heading row",
       "The password of the sheet",
-      "The column that is searched",
-      "The column with the result"
+      "The column that is searched"
      ],
-     "correctIndex": 2,
+     "correctIndex": 3,
      "explanation": "The key identifies each row, so it should have no double entries."
     },
     {
      "difficulty": "medium",
      "stem": "Which match do you need for a product code?",
      "choices": [
-      "Approximate",
-      "None, codes cannot be looked up",
       "Exact",
-      "Either one"
+      "Either one",
+      "None, codes cannot be looked up",
+      "Approximate"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "With an approximate match you could get the price of another product without any error."
     },
     {
      "difficulty": "medium",
      "stem": "The limits are 0, 35, 45, 60, 75, 90. Which row does an approximate match find for 74?",
      "choices": [
-      "45",
       "60",
       "None",
+      "45",
       "75"
      ],
-     "correctIndex": 1,
+     "correctIndex": 0,
      "explanation": "It takes the largest limit that is not above 74."
     },
     {
      "difficulty": "easy",
      "stem": "What does `=MATCH(\"P104\",A2:A9,0)` return?",
      "choices": [
-      "The position of P104 in the range",
       "The price of P104",
+      "The position of P104 in the range",
       "TRUE",
       "The number of times P104 appears"
      ],
-     "correctIndex": 0,
+     "correctIndex": 1,
      "explanation": "`MATCH` returns a position. `COUNTIF` counts."
     },
     {
      "difficulty": "medium",
      "stem": "What must be true for an approximate match to work?",
      "choices": [
+      "The search column holds text",
       "The list has fewer than 100 rows",
       "The search column is sorted from small to large",
-      "The search column holds text",
       "The result is a number"
      ],
-     "correctIndex": 1,
+     "correctIndex": 2,
      "explanation": "In an unsorted list Excel may return a wrong value without a warning."
     },
     {
      "difficulty": "hard",
      "stem": "Both lists show 101, but the exact match gives `#N/A`. What is the most likely reason?",
      "choices": [
-      "One is a number and the other is text",
+      "The column is hidden",
       "The match type should be 1",
-      "The list is too short",
-      "The column is hidden"
+      "One is a number and the other is text",
+      "The list is too short"
      ],
-     "correctIndex": 0,
+     "correctIndex": 2,
      "explanation": "101 as a number and 101 as text are different values for Excel."
     },
     {
@@ -831,11 +831,11 @@
      "stem": "The key P104 is in the list twice, with different prices. What does an exact lookup return?",
      "choices": [
       "The average of both",
+      "The first one it finds",
       "`#N/A`",
-      "The higher price",
-      "The first one it finds"
+      "The higher price"
      ],
-     "correctIndex": 3,
+     "correctIndex": 1,
      "explanation": "Remove double keys before you use a list for lookups."
     },
     {
@@ -861,36 +861,36 @@
      "difficulty": "easy",
      "stem": "What does the third argument of `VLOOKUP` mean?",
      "choices": [
-      "The number of rows to search",
-      "The column letter in the sheet",
       "The number of results",
-      "The number of the column in the table"
+      "The number of the column in the table",
+      "The column letter in the sheet",
+      "The number of rows to search"
      ],
-     "correctIndex": 3,
+     "correctIndex": 1,
      "explanation": "It is counted from the first column of the table."
     },
     {
      "difficulty": "easy",
      "stem": "Which value makes `VLOOKUP` look for an exact match?",
      "choices": [
-      "`FALSE`",
-      "`EXACT`",
       "`1`",
-      "`TRUE`"
+      "`EXACT`",
+      "`TRUE`",
+      "`FALSE`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 3,
      "explanation": "`FALSE` or 0 means exact."
     },
     {
      "difficulty": "medium",
      "stem": "What happens if you leave out the fourth argument?",
      "choices": [
-      "Excel uses an approximate match",
+      "Excel uses an exact match",
       "Excel returns all matches",
-      "Excel shows an error",
-      "Excel uses an exact match"
+      "Excel uses an approximate match",
+      "Excel shows an error"
      ],
-     "correctIndex": 0,
+     "correctIndex": 2,
      "explanation": "The default is `TRUE`, which can give wrong results for codes."
     },
     {
@@ -898,23 +898,23 @@
      "stem": "The table is `C1:F20` and you want the value from column E. Which column number do you type?",
      "choices": [
       "5",
-      "3",
+      "4",
       "2",
-      "4"
+      "3"
      ],
-     "correctIndex": 1,
+     "correctIndex": 3,
      "explanation": "C is 1, D is 2 and E is 3."
     },
     {
      "difficulty": "medium",
      "stem": "A `VLOOKUP` works in the first rows, but lower down it shows `#N/A` for codes that exist. Why?",
      "choices": [
-      "The fourth argument is `FALSE`",
       "The table is not locked with `$`",
-      "The codes are too long",
-      "The list is not sorted"
+      "The fourth argument is `FALSE`",
+      "The list is not sorted",
+      "The codes are too long"
      ],
-     "correctIndex": 1,
+     "correctIndex": 0,
      "explanation": "Without `$` the table moves down with the formula and loses its first rows."
     },
     {
@@ -922,31 +922,31 @@
      "stem": "Names are in column B and codes in column A. Can `VLOOKUP` find the code for a name?",
      "choices": [
       "Yes, with `TRUE`",
-      "Yes, with the column number 1",
+      "No, because the result is to the left of the key",
       "Yes, with the column number −1",
-      "No, because the result is to the left of the key"
+      "Yes, with the column number 1"
      ],
-     "correctIndex": 3,
+     "correctIndex": 1,
      "explanation": "`VLOOKUP` looks only to the right. Use `XLOOKUP` or `INDEX` with `MATCH`."
     },
     {
      "difficulty": "hard",
      "stem": "Somebody inserts a new column in the middle of the table. What happens to `=VLOOKUP(J2,$A$2:$E$9,4,FALSE)`?",
      "choices": [
+      "It may return a value from the wrong column",
       "Nothing, because the table is locked",
       "The 4 changes to 5 by itself",
-      "It may return a value from the wrong column",
       "It shows `#REF!`"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "The table grows, but the typed column number stays 4."
     },
     {
      "difficulty": "medium",
      "stem": "When do you use `HLOOKUP`?",
      "choices": [
-      "When the table has more than 1,000 rows",
       "When you need an approximate match",
+      "When the table has more than 1,000 rows",
       "When the keys are in the first row",
       "When the keys are hidden"
      ],
@@ -966,22 +966,22 @@
      "difficulty": "easy",
      "stem": "How many arguments does `XLOOKUP` need at least?",
      "choices": [
-      "4",
-      "2",
       "6",
-      "3"
+      "2",
+      "3",
+      "4"
      ],
-     "correctIndex": 3,
+     "correctIndex": 2,
      "explanation": "What to look for, where to look, and what to return."
     },
     {
      "difficulty": "easy",
      "stem": "What kind of match does `XLOOKUP` use if you say nothing?",
      "choices": [
-      "Approximate",
+      "With wildcards",
       "The next larger value",
       "Exact",
-      "With wildcards"
+      "Approximate"
      ],
      "correctIndex": 2,
      "explanation": "This is one of its advantages over `VLOOKUP`."
@@ -991,59 +991,59 @@
      "stem": "What does the fourth argument do?",
      "choices": [
       "It sets the column number",
-      "It sets what is shown when nothing is found",
+      "It limits the number of results",
       "It sorts the list",
-      "It limits the number of results"
+      "It sets what is shown when nothing is found"
      ],
-     "correctIndex": 1,
+     "correctIndex": 3,
      "explanation": "For example `\"Not found\"` in place of `#N/A`."
     },
     {
      "difficulty": "medium",
      "stem": "Which formula finds the code in column A for a name in column B?",
      "choices": [
+      "`=XLOOKUP(\"Bag\",A2:A9,B2:B9)`",
       "`=XLOOKUP(\"Bag\",B2:B9,A2:A9)`",
       "`=VLOOKUP(\"Bag\",A2:B9,1,FALSE)`",
-      "`=XLOOKUP(B2:B9,\"Bag\",A2:A9)`",
-      "`=XLOOKUP(\"Bag\",A2:A9,B2:B9)`"
+      "`=XLOOKUP(B2:B9,\"Bag\",A2:A9)`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 1,
      "explanation": "First where to look, then what to return. The direction does not matter."
     },
     {
      "difficulty": "medium",
      "stem": "Which match mode suits a table of grade limits?",
      "choices": [
-      "`0`",
-      "`1`",
       "`-1`",
-      "`2`"
+      "`1`",
+      "`2`",
+      "`0`"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "It takes the exact limit or the next smaller one."
     },
     {
      "difficulty": "hard",
      "stem": "A list of visits grows at the bottom. How do you find a customer's latest visit?",
      "choices": [
+      "With `MAX` on the names",
       "With search mode `-1`, which starts at the end",
       "With match mode `1`",
-      "With `MAX` on the names",
       "With search mode `1`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 1,
      "explanation": "Searching from the last row finds the newest entry first."
     },
     {
      "difficulty": "hard",
      "stem": "`=XLOOKUP(\"P104\",A2:A9,B2:E9)` shows `#SPILL!`. Why?",
      "choices": [
-      "The formula needs `$`",
       "One of the cells it needs for the results is not empty",
       "P104 is not in the list",
-      "The ranges have different lengths"
+      "The ranges have different lengths",
+      "The formula needs `$`"
      ],
-     "correctIndex": 1,
+     "correctIndex": 0,
      "explanation": "The result fills four cells. Clear the cells to the right."
     },
     {
@@ -1069,24 +1069,24 @@
      "difficulty": "easy",
      "stem": "What does `MATCH` return?",
      "choices": [
-      "A cell address",
       "TRUE or FALSE",
       "A position",
-      "A price"
+      "A price",
+      "A cell address"
      ],
-     "correctIndex": 2,
+     "correctIndex": 1,
      "explanation": "`INDEX` turns the position into a value."
     },
     {
      "difficulty": "easy",
      "stem": "`D2:D9` holds prices. What does `=INDEX(D2:D9,3)` return?",
      "choices": [
-      "The three highest prices",
+      "The price in `D3`",
       "The number of prices",
-      "The third price, from `D4`",
-      "The price in `D3`"
+      "The three highest prices",
+      "The third price, from `D4`"
      ],
-     "correctIndex": 2,
+     "correctIndex": 3,
      "explanation": "The position is counted inside the range: `D2` is 1, `D3` is 2, `D4` is 3."
     },
     {
@@ -1094,23 +1094,23 @@
      "stem": "Which formula returns the price (column D) for a code (column A)?",
      "choices": [
       "`=INDEX(A2:A9,MATCH(\"P107\",D2:D9,0))`",
-      "`=INDEX(D2:D9,\"P107\")`",
       "`=MATCH(D2:D9,INDEX(\"P107\",A2:A9))`",
-      "`=INDEX(D2:D9,MATCH(\"P107\",A2:A9,0))`"
+      "`=INDEX(D2:D9,MATCH(\"P107\",A2:A9,0))`",
+      "`=INDEX(D2:D9,\"P107\")`"
      ],
-     "correctIndex": 3,
+     "correctIndex": 2,
      "explanation": "`INDEX` gets the column you want back, `MATCH` the column you search."
     },
     {
      "difficulty": "medium",
      "stem": "What does the `0` at the end of `MATCH` mean?",
      "choices": [
-      "Approximate match",
       "Exact match",
+      "No result",
       "Start at row 0",
-      "No result"
+      "Approximate match"
      ],
-     "correctIndex": 1,
+     "correctIndex": 0,
      "explanation": "Without it Excel uses 1, the approximate match."
     },
     {
@@ -1118,8 +1118,8 @@
      "stem": "What comes first in `=INDEX(H2:K4,2,3)` after the block?",
      "choices": [
       "The row",
-      "The column",
       "The sheet",
+      "The column",
       "The match type"
      ],
      "correctIndex": 0,
@@ -1131,8 +1131,8 @@
      "choices": [
       "P107 is not in the list",
       "The two ranges start in different rows",
-      "`MATCH` needs a 1",
-      "`INDEX` needs a column number"
+      "`INDEX` needs a column number",
+      "`MATCH` needs a 1"
      ],
      "correctIndex": 1,
      "explanation": "Position 7 in `A2:A9` is row 8, but position 7 in `D1:D9` is row 7."
@@ -1141,12 +1141,12 @@
      "difficulty": "hard",
      "stem": "Which formula finds the name of the student with the highest mark? Names are in A, marks in B.",
      "choices": [
-      "`=INDEX(A2:A7,MATCH(MAX(B2:B7),B2:B7,0))`",
       "`=MAX(A2:A7,B2:B7)`",
       "`=INDEX(B2:B7,MATCH(MAX(A2:A7),A2:A7,0))`",
+      "`=INDEX(A2:A7,MATCH(MAX(B2:B7),B2:B7,0))`",
       "`=MATCH(MAX(B2:B7),A2:A7,0)`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 2,
      "explanation": "`MAX` finds the mark, `MATCH` its position, and `INDEX` the name."
     },
     {
@@ -1172,10 +1172,10 @@
      "difficulty": "easy",
      "stem": "What does \"spill\" mean in Excel?",
      "choices": [
-      "Data is lost",
+      "A sheet is copied",
       "One formula fills several cells",
       "A cell is too narrow",
-      "A sheet is copied"
+      "Data is lost"
      ],
      "correctIndex": 1,
      "explanation": "The results flow into the neighbouring cells."
@@ -1184,48 +1184,48 @@
      "difficulty": "easy",
      "stem": "Which function gives each value only once?",
      "choices": [
-      "`SORT`",
-      "`COUNT`",
       "`SEQUENCE`",
-      "`UNIQUE`"
+      "`COUNT`",
+      "`UNIQUE`",
+      "`SORT`"
      ],
-     "correctIndex": 3,
+     "correctIndex": 2,
      "explanation": "`=UNIQUE(B2:B13)` lists every product once."
     },
     {
      "difficulty": "medium",
      "stem": "A formula shows `#SPILL!`. What do you do first?",
      "choices": [
-      "Make the column wider",
-      "Add `$` signs",
       "Clear the cells the result needs",
+      "Add `$` signs",
+      "Make the column wider",
       "Sort the data"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "Something is in the way of the results."
     },
     {
      "difficulty": "medium",
      "stem": "What does `Q2#` mean?",
      "choices": [
-      "The whole spilled list that starts in `Q2`",
-      "An error in `Q2`",
+      "The number of cells in `Q2`",
       "A locked reference to `Q2`",
-      "The number of cells in `Q2`"
+      "An error in `Q2`",
+      "The whole spilled list that starts in `Q2`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 3,
      "explanation": "It grows and shrinks with the list."
     },
     {
      "difficulty": "medium",
      "stem": "What does `=SEQUENCE(4,1,5,5)` give?",
      "choices": [
-      "5, 10, 15, 20",
-      "4, 9, 14, 19",
+      "5, 5, 5, 5",
       "1, 2, 3, 4",
-      "5, 5, 5, 5"
+      "5, 10, 15, 20",
+      "4, 9, 14, 19"
      ],
-     "correctIndex": 0,
+     "correctIndex": 2,
      "explanation": "Four rows, one column, start at 5, step 5."
     },
     {
@@ -1244,12 +1244,12 @@
      "difficulty": "hard",
      "stem": "`FILTER` finds no row and has no third argument. What do you see?",
      "choices": [
+      "`#CALC!`",
       "An empty cell",
       "0",
-      "`#CALC!`",
       "`#N/A`"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "Give a third argument such as `\"None\"` to avoid this."
     },
     {
@@ -1275,12 +1275,12 @@
      "difficulty": "easy",
      "stem": "Which part of `=ROUND(AVERAGE(B2:B7),1)` is worked out first?",
      "choices": [
-      "Both at the same time",
       "`AVERAGE(B2:B7)`",
+      "The number 1",
       "`ROUND`",
-      "The number 1"
+      "Both at the same time"
      ],
-     "correctIndex": 1,
+     "correctIndex": 0,
      "explanation": "Excel works from the inside to the outside."
     },
     {
@@ -1288,45 +1288,45 @@
      "stem": "What does `=MAX(0,B2-75)` do?",
      "choices": [
       "It adds 75",
-      "It always gives 0",
       "It never gives less than 0",
+      "It always gives 0",
       "It never gives more than 75"
      ],
-     "correctIndex": 2,
+     "correctIndex": 1,
      "explanation": "For marks below 75 the difference is negative, and `MAX` takes 0."
     },
     {
      "difficulty": "medium",
      "stem": "What is the main benefit of `LET`?",
      "choices": [
-      "A step gets a name and is written only once",
-      "It hides the formula",
+      "It works in every version",
       "It lets other people edit the sheet",
-      "It works in every version"
+      "A step gets a name and is written only once",
+      "It hides the formula"
      ],
-     "correctIndex": 0,
+     "correctIndex": 2,
      "explanation": "The formula becomes shorter and easier to read."
     },
     {
      "difficulty": "medium",
      "stem": "You select a part of a formula and press F9. How do you leave without changing the formula?",
      "choices": [
-      "With Enter",
-      "With F9 again",
+      "With Esc",
       "With Tab",
-      "With Esc"
+      "With Enter",
+      "With F9 again"
      ],
-     "correctIndex": 3,
+     "correctIndex": 0,
      "explanation": "Enter would replace the selected part by its value."
     },
     {
      "difficulty": "hard",
      "stem": "What does `=MIN(400,50+MAX(0,A2-3)*18)` give for 10 km?",
      "choices": [
-      "230",
+      "400",
       "180",
       "176",
-      "400"
+      "230"
      ],
      "correctIndex": 2,
      "explanation": "50 + 7 × 18 = 176, which is below the limit of 400."
@@ -1335,24 +1335,24 @@
      "difficulty": "medium",
      "stem": "What is the safest way to build a long formula?",
      "choices": [
-      "Without any brackets",
-      "In small steps that you test one by one",
+      "In one go, and then test it",
       "By copying it from a website",
-      "In one go, and then test it"
+      "Without any brackets",
+      "In small steps that you test one by one"
      ],
-     "correctIndex": 1,
+     "correctIndex": 3,
      "explanation": "A mistake is easy to find when only one small part is new."
     },
     {
      "difficulty": "hard",
      "stem": "What does `=INDEX(A2:A7,MATCH(MIN(B2:B7),B2:B7,0))` return?",
      "choices": [
+      "The first name in the list",
       "The name with the lowest mark",
-      "The lowest mark",
       "The position of the lowest mark",
-      "The first name in the list"
+      "The lowest mark"
      ],
-     "correctIndex": 0,
+     "correctIndex": 1,
      "explanation": "`MIN` finds the mark, `MATCH` the position, `INDEX` the name."
     },
     {
@@ -1378,34 +1378,34 @@
      "difficulty": "easy",
      "stem": "A lookup does not find the code. Which error do you see?",
      "choices": [
-      "`#N/A`",
-      "`#DIV/0!`",
       "`#REF!`",
-      "`#NAME?`"
+      "`#N/A`",
+      "`#NAME?`",
+      "`#DIV/0!`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 1,
      "explanation": "`#N/A` means that the value is not available."
     },
     {
      "difficulty": "easy",
      "stem": "Which error comes from a misspelt function name?",
      "choices": [
-      "`#NUM!`",
       "`#NAME?`",
+      "`#NUM!`",
       "`#N/A`",
       "`#VALUE!`"
      ],
-     "correctIndex": 1,
+     "correctIndex": 0,
      "explanation": "Excel does not know the name."
     },
     {
      "difficulty": "medium",
      "stem": "Why is `IFNA` better than `IFERROR` for a lookup?",
      "choices": [
-      "It works only with numbers",
+      "It corrects the key",
       "It is faster to type",
       "It hides only \"not found\" and still shows other problems",
-      "It corrects the key"
+      "It works only with numbers"
      ],
      "correctIndex": 2,
      "explanation": "`IFERROR` would also hide `#REF!` or `#NAME?`."
@@ -1414,24 +1414,24 @@
      "difficulty": "medium",
      "stem": "`=SUM(B2:B100)` shows `#N/A`. What does this tell you?",
      "choices": [
+      "The sum is too large",
       "At least one cell in the range has this error",
       "`SUM` is misspelt",
-      "The sum is too large",
       "The range is empty"
      ],
-     "correctIndex": 0,
+     "correctIndex": 1,
      "explanation": "Errors travel into every formula that uses the cell."
     },
     {
      "difficulty": "hard",
      "stem": "What is the danger of `=IFERROR(B2*C2,0)` in a price list?",
      "choices": [
-      "0 cannot be added up",
-      "The formula becomes too long",
       "A real mistake looks like a valid 0",
-      "It works only once"
+      "The formula becomes too long",
+      "It works only once",
+      "0 cannot be added up"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "The total is wrong, and nobody notices."
     },
     {
@@ -1439,23 +1439,23 @@
      "stem": "What does `=IF(N(C2)=0,\"No target\",B2/C2)` show if `C2` holds the text \"not set\"?",
      "choices": [
       "`#VALUE!`",
-      "0",
       "not set",
-      "No target"
+      "No target",
+      "0"
      ],
-     "correctIndex": 3,
+     "correctIndex": 2,
      "explanation": "`N` gives 0 for text, so the test is true."
     },
     {
      "difficulty": "hard",
      "stem": "Which tool shows which formulas use a cell, before you delete it?",
      "choices": [
+      "Trace Precedents",
       "Format Painter",
-      "Trace Dependents",
       "Freeze Panes",
-      "Trace Precedents"
+      "Trace Dependents"
      ],
-     "correctIndex": 1,
+     "correctIndex": 3,
      "explanation": "Precedents feed a formula. Dependents use the cell."
     },
     {
@@ -1481,34 +1481,34 @@
      "difficulty": "easy",
      "stem": "Which formula is written correctly?",
      "choices": [
-      "`=IF(A2>=60,\"Yes\",\"No\")`",
       "`=IF(A2>=60,Yes,No)`",
-      "`=IF A2>=60,\"Yes\",\"No\"`",
-      "`=IF(A2=>60,\"Yes\",\"No\")`"
+      "`=IF(A2=>60,\"Yes\",\"No\")`",
+      "`=IF(A2>=60,\"Yes\",\"No\")`",
+      "`=IF A2>=60,\"Yes\",\"No\"`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 2,
      "explanation": "Text needs quotes, the sign is `>=`, and the function needs brackets."
     },
     {
      "difficulty": "medium",
      "stem": "`C2` holds `=SUM($B$2:B2)`. What does `C6` add up after filling down?",
      "choices": [
-      "`B2` and `B6` only",
-      "`B2` to `B13`",
       "`B2` to `B6`",
-      "`B6` only"
+      "`B2` and `B6` only",
+      "`B6` only",
+      "`B2` to `B13`"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "The start is locked and the end moves."
     },
     {
      "difficulty": "medium",
      "stem": "Which formula adds amounts (F) for the product Pen (B) in the region East (C)?",
      "choices": [
-      "`=SUMIFS(B2:B13,\"Pen\",C2:C13,\"East\",F2:F13)`",
+      "`=SUMIF(F2:F13,\"Pen\",\"East\")`",
       "`=SUMIFS(F2:F13,B2:B13,\"Pen\",C2:C13,\"East\")`",
-      "`=SUM(F2:F13,\"Pen\",\"East\")`",
-      "`=SUMIF(F2:F13,\"Pen\",\"East\")`"
+      "`=SUMIFS(B2:B13,\"Pen\",C2:C13,\"East\",F2:F13)`",
+      "`=SUM(F2:F13,\"Pen\",\"East\")`"
      ],
      "correctIndex": 1,
      "explanation": "First the range to add, then pairs of range and condition."
@@ -1517,24 +1517,24 @@
      "difficulty": "medium",
      "stem": "125 people travel in vans with 12 seats. Which formula gives the number of vans needed?",
      "choices": [
-      "`=ROUNDUP(125/12,0)`",
       "`=INT(125/12)`",
       "`=ROUND(125/12,0)`",
-      "`=MOD(125,12)`"
+      "`=MOD(125,12)`",
+      "`=ROUNDUP(125/12,0)`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 3,
      "explanation": "125 ÷ 12 = 10.42. Ten vans are not enough, so 11 are needed. `INT` and `ROUND` both give 10."
     },
     {
      "difficulty": "easy",
      "stem": "Which function counts the cells that meet a condition?",
      "choices": [
+      "`COUNTIF`",
       "`COUNTA`",
-      "`SUMIF`",
       "`COUNT`",
-      "`COUNTIF`"
+      "`SUMIF`"
      ],
-     "correctIndex": 3,
+     "correctIndex": 0,
      "explanation": "`COUNTIF` takes a range and a condition."
     },
     {
@@ -1543,8 +1543,8 @@
      "choices": [
       "The median",
       "The sum",
-      "The maximum",
-      "The average"
+      "The average",
+      "The maximum"
      ],
      "correctIndex": 0,
      "explanation": "One very high price pulls the average up to 62.6. The median is 35."
@@ -1553,24 +1553,24 @@
      "difficulty": "medium",
      "stem": "A discount is given if the amount is above 5,000 **or** the customer is a member. Which test is right?",
      "choices": [
-      "`=OR(A2>5000,B2=\"Yes\")`",
-      "`=AND(A2>5000,B2=\"Yes\")`",
+      "`=A2>5000,B2=\"Yes\"`",
       "`=NOT(A2>5000,B2=\"Yes\")`",
-      "`=A2>5000,B2=\"Yes\"`"
+      "`=OR(A2>5000,B2=\"Yes\")`",
+      "`=AND(A2>5000,B2=\"Yes\")`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 2,
      "explanation": "`OR` is true if at least one condition is true."
     },
     {
      "difficulty": "hard",
      "stem": "What does `=IF(B2>=90,\"A\",IF(B2>=75,\"B\",IF(B2>=60,\"C\",\"D\")))` show for 75?",
      "choices": [
-      "D",
-      "A",
       "B",
+      "A",
+      "D",
       "C"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "75 is not at least 90, but it is at least 75."
     },
     {
@@ -1589,21 +1589,21 @@
      "difficulty": "medium",
      "stem": "`A2` holds `INV-2026-0451`. Which formula gives 2026 as a number?",
      "choices": [
-      "`=VALUE(RIGHT(A2,4))`",
-      "`=MID(A2,5,4)`",
+      "`=LEFT(A2,4)`",
       "`=VALUE(MID(A2,5,4))`",
-      "`=LEFT(A2,4)`"
+      "`=MID(A2,5,4)`",
+      "`=VALUE(RIGHT(A2,4))`"
      ],
-     "correctIndex": 2,
+     "correctIndex": 1,
      "explanation": "`MID` gives a text. `VALUE` turns it into a number."
     },
     {
      "difficulty": "medium",
      "stem": "Which formula gives the date three months after `A2`?",
      "choices": [
-      "`=A2+3`",
-      "`=EOMONTH(A2,3)`",
       "`=MONTH(A2)+3`",
+      "`=EOMONTH(A2,3)`",
+      "`=A2+3`",
       "`=EDATE(A2,3)`"
      ],
      "correctIndex": 3,
@@ -1613,9 +1613,9 @@
      "difficulty": "medium",
      "stem": "How do you turn a time difference in `C2` into hours for a wage?",
      "choices": [
+      "`=C2*60`",
       "`=HOUR(24)`",
       "`=C2/24`",
-      "`=C2*60`",
       "`=C2*24`"
      ],
      "correctIndex": 3,
@@ -1625,24 +1625,24 @@
      "difficulty": "easy",
      "stem": "Which match do you need for tax bands in a sorted table?",
      "choices": [
-      "Exact",
-      "With wildcards",
       "None",
-      "Approximate"
+      "Approximate",
+      "Exact",
+      "With wildcards"
      ],
-     "correctIndex": 3,
+     "correctIndex": 1,
      "explanation": "The income is usually between two limits."
     },
     {
      "difficulty": "medium",
      "stem": "What does `=VLOOKUP(\"P104\",A2:E9,4,FALSE)` return?",
      "choices": [
-      "The 4th row of the table",
-      "The value in column 4 of the sheet for every row",
       "The first four letters of P104",
-      "The value in the 4th column of the table in the row of P104"
+      "The 4th row of the table",
+      "The value in the 4th column of the table in the row of P104",
+      "The value in column 4 of the sheet for every row"
      ],
-     "correctIndex": 3,
+     "correctIndex": 2,
      "explanation": "`FALSE` asks for an exact match."
     },
     {
@@ -1650,59 +1650,59 @@
      "stem": "Which formula finds a value to the left of the search column in **every** Excel version?",
      "choices": [
       "`=VLOOKUP(G2,A2:B9,1,FALSE)`",
+      "`=HLOOKUP(G2,A2:B9,1,FALSE)`",
       "`=INDEX(A2:A9,MATCH(G2,B2:B9,0))`",
-      "`=XLOOKUP(G2,B2:B9,A2:A9)`",
-      "`=HLOOKUP(G2,A2:B9,1,FALSE)`"
+      "`=XLOOKUP(G2,B2:B9,A2:A9)`"
      ],
-     "correctIndex": 1,
+     "correctIndex": 2,
      "explanation": "`XLOOKUP` also does it, but not in Excel 2019 and earlier."
     },
     {
      "difficulty": "medium",
      "stem": "What is the fourth argument in `=XLOOKUP(G2,A2:A9,B2:B9,\"New\")` for?",
      "choices": [
-      "It is shown when `G2` is not found",
       "It replaces empty cells in the list",
-      "It is the column name",
-      "It sorts the result"
+      "It sorts the result",
+      "It is shown when `G2` is not found",
+      "It is the column name"
      ],
-     "correctIndex": 0,
+     "correctIndex": 2,
      "explanation": "It takes the place of `#N/A`."
     },
     {
      "difficulty": "hard",
      "stem": "What does `=INDEX(H2:K4,2,3)` return?",
      "choices": [
-      "The sum of two rows and three columns",
+      "The cell in the 3rd row and 2nd column, `I4`",
       "The cell `C2`",
-      "The cell in the 2nd row and 3rd column of the block, `J3`",
-      "The cell in the 3rd row and 2nd column, `I4`"
+      "The sum of two rows and three columns",
+      "The cell in the 2nd row and 3rd column of the block, `J3`"
      ],
-     "correctIndex": 2,
+     "correctIndex": 3,
      "explanation": "Row first, then column: row 3 of the sheet, column J."
     },
     {
      "difficulty": "medium",
      "stem": "What does `=SORT(UNIQUE(A2:A50))` give?",
      "choices": [
-      "The number of different values",
-      "Only values that appear exactly once",
       "A sorted list with each value once",
-      "The list with all repeats, sorted"
+      "The list with all repeats, sorted",
+      "The number of different values",
+      "Only values that appear exactly once"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "`UNIQUE` keeps one of each value, and `SORT` puts them in order."
     },
     {
      "difficulty": "medium",
      "stem": "What happens if a cell in the spill area is not empty?",
      "choices": [
-      "The result skips the cell",
       "The formula shows `#SPILL!`",
-      "The cell is overwritten",
-      "Excel makes a new sheet"
+      "The result skips the cell",
+      "Excel makes a new sheet",
+      "The cell is overwritten"
      ],
-     "correctIndex": 1,
+     "correctIndex": 0,
      "explanation": "Clear the cell and the results appear."
     },
     {
@@ -1721,12 +1721,12 @@
      "difficulty": "medium",
      "stem": "In which order does Excel work out `=ROUND(SUM(A2:A5)/COUNT(A2:A5),1)`?",
      "choices": [
+      "The division, then `SUM` and `COUNT`",
       "`SUM` and `COUNT`, then the division, then `ROUND`",
       "From right to left",
-      "The division, then `SUM` and `COUNT`",
       "`ROUND`, then `SUM`, then `COUNT`"
      ],
-     "correctIndex": 0,
+     "correctIndex": 1,
      "explanation": "Inner functions come first, and the outer one last."
     },
     {
@@ -1734,11 +1734,11 @@
      "stem": "Which formula treats a missing key, but still shows a `#REF!` error?",
      "choices": [
       "`=VLOOKUP(G2,A2:E9,2,TRUE)`",
-      "`=IFNA(VLOOKUP(G2,A2:E9,2,FALSE),\"Missing\")`",
+      "`=IFERROR(VLOOKUP(G2,A2:E9,2,FALSE),\"Missing\")`",
       "`=IF(G2=\"\",\"Missing\",A2)`",
-      "`=IFERROR(VLOOKUP(G2,A2:E9,2,FALSE),\"Missing\")`"
+      "`=IFNA(VLOOKUP(G2,A2:E9,2,FALSE),\"Missing\")`"
      ],
-     "correctIndex": 1,
+     "correctIndex": 3,
      "explanation": "`IFNA` catches only `#N/A`."
     },
     {

@@ -67,7 +67,8 @@ WHERE l.course_id={ID} AND NOT EXISTS (SELECT 1 FROM bank_skills s WHERE s.lesso
 """
 def main():
     facts = files.build()[0]; pictures.build(); pictures2.build(); r = random.Random(2026); read = lambda *n: "".join(open(os.path.join(HERE, f), encoding="utf8").read() for f in n)
-    parts = {1: parse(read("unit-1a.md", "unit-1b.md"), facts), 6: parse(read("unit-6-capstone.md"), facts), 2: parse(read("unit-2a.md", "unit-2b.md"), facts)}  # new units go last: the answer order of the others stays as it is; known = {t for _, _, t in outline()}
+    # New units go last: the answer order of the units before them then stays as it is.
+    parts = {1: parse(read("unit-1a.md", "unit-1b.md"), facts), 6: parse(read("unit-6-capstone.md"), facts), 2: parse(read("unit-2a.md", "unit-2b.md"), facts)}; known = {t for _, _, t in outline()}
     os.makedirs(os.path.join(ROOT, "content/excel/packs"), exist_ok=True)
     for u, ts in parts.items():
         for t in ts:
