@@ -3,7 +3,7 @@
 #   -> public/course-files/excel/*.xlsx, public/course-img/excel/*.svg, content/excel/packs/unit-N.json, content/excel/course.sql
 import json, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "../.."); sys.path.insert(0, HERE)
-import files, pictures, pictures2, pictures3
+import files, pictures, pictures2, pictures3, pictures4
 COURSE = "Microsoft Excel – Beginner to Advanced"
 UNITS = [
  ("Excel Fundamentals", "Find your way around Excel, enter and format data, and write your first formulas and tables.", ["Introduction to Microsoft Excel", "Excel Interface and Navigation", "Workbook and Worksheet Management", "Rows, Columns, Cells and Ranges", "Data Entry and Editing", "Formatting Worksheets", "Basic Mathematical Operations", "Introduction to Excel Formulas", "Basic Functions", "Cell References", "Worksheet Management", "Introduction to Excel Tables"]),
@@ -34,7 +34,7 @@ def parse(text, facts):
 def pack(u, topics, r):
     res = []; where = {t: p for p, _, t in outline()}
     for t in topics:
-        qs = []; slots = [k % 4 for k in range(sum(not q[1] for q in t["quiz"]))]; r.shuffle(slots)  # right answers spread evenly over A to D
+        qs = []; start = 3 - topics.index(t) % 4 if u in (4, 5) else 0; slots = [(k + start) % 4 for k in range(sum(not q[1] for q in t["quiz"]))]; r.shuffle(slots)  # right answers spread evenly over A to D
         for level, tf, stem, good, bad, why in t["quiz"]:
             if tf: choices = ["True", "False"]; stem = "True or false? " + stem
             else: choices = bad[:]; r.shuffle(choices); choices.insert(slots.pop(), good)
@@ -66,9 +66,9 @@ FROM lessons l JOIN course_units u ON u.course_id=l.course_id AND u.title=l.unit
 WHERE l.course_id={ID} AND NOT EXISTS (SELECT 1 FROM bank_skills s WHERE s.lesson_id=l.id);
 """
 def main():
-    facts = files.build()[0]; pictures.build(); pictures2.build(); pictures3.build(); r = random.Random(2026); read = lambda *n: "".join(open(os.path.join(HERE, f), encoding="utf8").read() for f in n)
+    facts = files.build()[0]; pictures.build(); pictures2.build(); pictures3.build(); pictures4.build(); r = random.Random(2026); read = lambda *n: "".join(open(os.path.join(HERE, f), encoding="utf8").read() for f in n)
     # New units go last: the answer order of the units before them then stays as it is.
-    parts = {1: parse(read("unit-1a.md", "unit-1b.md"), facts), 6: parse(read("unit-6-capstone.md"), facts), 2: parse(read("unit-2a.md", "unit-2b.md"), facts), 3: parse(read("unit-3a.md", "unit-3b.md"), facts)}; known = {t for _, _, t in outline()}
+    parts = {1: parse(read("unit-1a.md", "unit-1b.md"), facts), 6: parse(read("unit-6-capstone.md"), facts), 2: parse(read("unit-2a.md", "unit-2b.md"), facts), 3: parse(read("unit-3a.md", "unit-3b.md"), facts), 4: parse(read("unit-4a.md", "unit-4b.md"), facts)}; known = {t for _, _, t in outline()}
     os.makedirs(os.path.join(ROOT, "content/excel/packs"), exist_ok=True)
     for u, ts in parts.items():
         for t in ts:
