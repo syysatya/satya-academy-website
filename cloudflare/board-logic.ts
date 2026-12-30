@@ -329,7 +329,7 @@ export function cleanTabs(raw: unknown[], pages: number): Tab[] {
 }
 
 // Annotation layer over Slides and screen shares: strokes in 0..1 of the shown picture, kept per layer (tab id, or tab:slide).
-export interface Ann { id: string; by: number; c: string; w: number; p: number[] }
+export interface Ann { id: string; by: number; c: string; w: number; p: number[]; t?: boolean } // t: drawn by the teacher (live quiz)
 export function annMessage(raw: string, tag: BoardTag): { layer: string; st?: Ann; clear?: "mine" | "all"; del?: string[] } | null {
   if (raw.length > 64000) return null;
   let m: Record<string, unknown>;
