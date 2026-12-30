@@ -2,7 +2,7 @@
 #   flow   3-6 boxes with arrows     cards  2-4 coloured cards     steps  2-6 numbered lines     star  centre first, then 2-6 around it
 #   (item = "Head: detail", the detail is optional; "*Head" is orange)                bars   "Label: number"
 from html import escape
-INK = "#0c1d3a"; COL = [("#0f47a1", "#e3ecfb"), ("#2f6fd6", "#eef4fd")]; HOT = ("#c2410c", "#ffefe3")  # two blues; orange only for an item that starts with * (at most one in a picture)
+INK = "#0c1d3a"; COL = [("#0f47a1", "#e3ecfb"), ("#2f6fd6", "#eef4fd")]; HOT = ("#d1521b", "#ffefe3")  # two blues; orange only for an item that starts with * (at most one in a picture)
 stars = set()
 def tone(i): return HOT if i in stars else COL[i % 2]
 def wrap(t, n):
