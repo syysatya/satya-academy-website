@@ -40,6 +40,8 @@ import preCalc11_6 from "../content/pre-calculus-11/packs/unit-6.json" with { ty
 import preCalc11_7 from "../content/pre-calculus-11/packs/unit-7.json" with { type: "json" };
 import preCalc11_8 from "../content/pre-calculus-11/packs/unit-8.json" with { type: "json" };
 import preCalc11_9 from "../content/pre-calculus-11/packs/unit-9.json" with { type: "json" };
+import excel1 from "../content/excel/packs/unit-1.json" with { type: "json" };
+import excel6 from "../content/excel/packs/unit-6.json" with { type: "json" };
 
 interface PackQ { difficulty: string; calculator?: number; stem: string; choices: string[]; correctIndex: number; explanation: string }
 interface PackF { kind: string; calculator: number; difficulty: string; stem: string; rubric: { points: number; criterion: string }[]; solution: string }
@@ -51,7 +53,7 @@ function calculus(course: string, bc: boolean): Pack[] {
   return CALC.map((u) => ({ course, name: u.name, create: true, topics: u.topics.filter((t) => bc || !t.bc).map((t) => ({ ...t, position: position++ })) })).filter((u) => u.topics.length);
 }
 const PACKS: Pack[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack, ...calculus("AP Calculus AB", false), ...calculus("AP Calculus BC", true), geometry1 as Pack, geometry2 as Pack, geometry3 as Pack, geometry4 as Pack, geometry5 as Pack, geometry6 as Pack, geometry7 as Pack, geometry8 as Pack, geometry9 as Pack, geometry10 as Pack,
-  ...([preCalc11_1, preCalc11_2, preCalc11_3, preCalc11_4, preCalc11_5, preCalc11_6, preCalc11_7, preCalc11_8, preCalc11_9] as Pack[])];
+  ...([preCalc11_1, preCalc11_2, preCalc11_3, preCalc11_4, preCalc11_5, preCalc11_6, preCalc11_7, preCalc11_8, preCalc11_9] as Pack[]), excel1 as Pack, excel6 as Pack];
 const FRQ_MINUTES = 17;
 
 // "**Medium · Calculator** · " in front of a lesson question, like the Low/Medium/High labels of the Class 10 course.

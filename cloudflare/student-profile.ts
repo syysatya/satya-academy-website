@@ -8,7 +8,7 @@
 import { topicHomeworkOf } from "./topic-homework";
 import type { Env } from "./worker";
 import { shapeLog } from "./classlog";
-import { fail, json, readJson, storeUpload, text } from "./platform";
+import { fail, json, readJson, EXCEL_TYPES, storeUpload, text } from "./platform";
 import { notifyStudents } from "./notifications";
 import { TEACHES, type Teacher } from "./teachers";
 
@@ -92,7 +92,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     let key = "", name = "";
     const file = form.get("file");
     if (file && typeof file !== "string" && file.size) {
-      const up = await storeUpload(env, file);
+      const up = await storeUpload(env, file, EXCEL_TYPES);
       if (typeof up === "string") return fail(up);
       key = up.key; name = up.name;
     }

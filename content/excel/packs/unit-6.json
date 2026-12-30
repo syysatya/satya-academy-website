@@ -1,0 +1,110 @@
+{
+ "course": "Microsoft Excel – Beginner to Advanced",
+ "name": "Unit 6: Advanced Excel, VBA and AI",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "6.12 Capstone Project",
+   "position": 81,
+   "focus": "## Four projects, one goal\n\nA capstone shows an employer what you can do. Choose **one** project for your certificate, or do all four to build a portfolio. Each one starts with a problem, not with a formula. You decide which tools from Units 1 to 6 solve it.\n\n**Before you start:** you need Units 1 to 4 for every project. Unit 5 (Power Query) and Unit 6 (macros, Copilot) let you go further.\n\n**How to work on any project**\n\n1. Read the business problem twice. Write down the questions that must be answered.\n2. Save a copy of the dataset and never change the original.\n3. Check the data first: types, empty cells, duplicates, strange values.\n4. Keep **data**, **calculations** and **dashboard** on separate sheets.\n5. Check every total in a second way.\n6. Finish with three sentences: what you found, why it matters, and what you recommend.\n\nAll names, companies and numbers in the datasets are invented.\n\n## Project 1: Student Performance Dashboard\n\n**Business problem.** The head teacher has marks for 60 students in three sections. She wants to know which students need help, which subject is weakest, and whether attendance and marks go together. She has ten minutes before a meeting with parents.\n\n**Dataset.** [Student marksheet](/course-files/excel/student-marksheet.xlsx): roll number, name, section, five subjects and attendance.\n\n**Requirements**\n\n- Total, percentage, grade and pass or fail for each student. A pass needs 35 or more in **every** subject.\n- Grade limits in a small lookup table that can be changed.\n- A dashboard on one screen with a slicer for the section.\n\n**Steps**\n\n1. Make the table `Marks`, and add Total and Percent.\n2. Add a grade table (90 A+, 75 A, 60 B, 45 C, 35 D, 0 E) and look up the grade with an approximate match.\n3. Work out the result with `IF` and `COUNTIF`: fail if any subject is below 35.\n4. Build pivot tables: average by subject and section, number of students in each grade, pass rate by section.\n5. Make a scatter chart of attendance against percentage.\n6. List the students below 45% with `FILTER` (Excel 365 or 2021; in older versions use a filtered table).\n7. Put four KPI cards, three charts and the slicer on the dashboard.\n\n**Expected output.** A dashboard sheet that prints on one page, and a list of students who need help. To check your work: the average percentage is **68.7%**, **4** students fail at least one subject, and the subject with the lowest average is **Maths**.\n\n| Evaluation | Points |\n|---|---|\n| Correct totals, grades and results | 30 |\n| Lookup table and rules that are easy to change | 15 |\n| Pivot tables and charts that fit the questions | 25 |\n| Clear dashboard with a working slicer | 20 |\n| Three sentences with a recommendation | 10 |\n\n## Project 2: Employee Payroll Management\n\n**Business problem.** A company with 50 employees works out its payroll by hand every month. It takes two days, and in some months an employee is paid the wrong amount. The owner wants a workbook where the office types only attendance and overtime.\n\n**Dataset.** [Employee payroll](/course-files/excel/employee-payroll.xlsx): the sheets `Data` (employees) and `Rates` (allowances and deductions). The rates are examples for practice and not legal advice.\n\n**Requirements**\n\n- All rates come from the `Rates` sheet. No rate is typed inside a formula.\n- Data validation for days worked (0 to 30) and overtime hours.\n- A payslip for one employee, chosen from a drop-down list.\n- A cost summary by department, and protected formulas.\n\n**Steps**\n\n1. Add columns for earned basic pay, HRA, DA, overtime, gross pay, PF, professional tax and net pay.\n2. Add data validation to the two input columns.\n3. Build the `Payslip` sheet: a drop-down list of employee IDs and `XLOOKUP` for each line (or `INDEX` and `MATCH` in versions before 2021).\n4. Make a department summary with `SUMIFS` or a pivot table.\n5. Unlock only the input cells and protect the sheets.\n6. Going further: record a macro that saves the payslip as a PDF.\n\n**Expected output.** A payroll sheet, a payslip that changes with the drop-down list, and a department summary. To check your work: total gross pay is **₹2,470,551.00** and total net pay is **₹2,269,495.00**, with nothing rounded in between.\n\n| Evaluation | Points |\n|---|---|\n| Correct pay for every employee | 35 |\n| All rates in one place, no typed rates | 15 |\n| Validation and protection | 15 |\n| Working payslip | 20 |\n| Department summary and layout | 15 |\n\n## Project 3: Sales Analysis Dashboard\n\n**Business problem.** An electronics company sells in four regions. Sales look good, but the sales director does not know which regions, products and people bring in the money, or whether discounts help. Next week she decides where to spend the budget.\n\n**Dataset.** [Sales transactions](/course-files/excel/sales-transactions.xlsx): 500 orders from one year with date, region, city, salesperson, category, product, units, price and discount.\n\n**Requirements**\n\n- Net sales for each order, after the discount.\n- Monthly trend, region, category, top products and salespeople.\n- Slicers for region and category and a timeline for the date, connected to all pivot tables.\n\n**Steps**\n\n1. Make the table `Sales` and add `Net Sales` = units × price × (1 − discount).\n2. Build five pivot tables on a sheet named `Analysis`.\n3. Make charts: a line for months, bars for regions and products.\n4. Compare orders with a discount of 10% or more with the others: average units and average net sales.\n5. Add KPI cards: net sales, orders, average order, best month.\n6. Connect the slicers and the timeline with Report Connections.\n7. Going further: load the data with Power Query, so that next month's file needs only Refresh.\n\n**Expected output.** One interactive dashboard and a half-page summary for the director. To check your work: total net sales are **₹14,096,788**, the best region is **South** and the best month is **October**.\n\n| Evaluation | Points |\n|---|---|\n| Correct net sales and totals | 25 |\n| Pivot tables that answer the questions | 25 |\n| Chart types that fit and are easy to read | 20 |\n| Slicers and timeline work everywhere | 15 |\n| Summary with evidence for each recommendation | 15 |\n\n## Project 4: Business Performance Dashboard\n\n**Business problem.** A group has four business units. Revenue is growing, but the managing director is worried about profit. The board wants one page: are we on target, who earns the profit, and what will happen if costs rise?\n\n**Datasets.** [Business revenue](/course-files/excel/business-revenue.xlsx): 24 months for four units with revenue, cost of sales, operating cost and target. [Marketing campaigns](/course-files/excel/marketing-campaigns.xlsx): 12 months for six channels, for the second part.\n\n**Requirements**\n\n- Gross profit, net profit, margin and difference from target.\n- Comparison of year 2 with year 1.\n- A what-if section with at least three scenarios.\n- Conditional formatting that marks missed targets.\n\n**Steps**\n\n1. Make the table `Revenue`, and add the profit columns and the year.\n2. Build pivot tables by unit, by quarter and by year, with growth in per cent.\n3. Put two input cells on a `What-if` sheet: change in operating cost and change in revenue. Show the new net profit.\n4. Use Scenario Manager for a good, a normal and a bad case. Use Goal Seek to find the rise in cost that brings the profit of year 2 to zero.\n5. From the marketing file, work out revenue for each rupee spent (ROAS) and the cost of each new customer for every channel.\n6. Bring it together on one page: KPI cards, target against actual, profit by unit, best and worst channel.\n\n**Expected output.** A one-page board report and a what-if sheet. To check your work: net profit for the 24 months is **₹47,662,000**, revenue grew by **15.9%** from year 1 to year 2, and the channel with the highest ROAS is **Email**.\n\n| Evaluation | Points |\n|---|---|\n| Correct profit, margin and growth | 25 |\n| What-if model with separate input cells | 25 |\n| Marketing measures and a clear comparison | 15 |\n| One-page dashboard for a board | 20 |\n| Recommendation with numbers | 15 |\n\n## Handing in your project\n\nSend your teacher two files: the workbook (`.xlsx`) and a one-page summary as a PDF. In class you present it in five minutes: the problem, one chart, one surprise and one recommendation. **60 points** or more is a pass, and **85** or more is excellent.\n\n:::tip Use it in your job search\nPut a picture of the dashboard and your three sentences in your portfolio. In an interview, talk about the decision your work supports, not about the functions you used.\n:::",
+   "objectives": "Turn a business problem into a working Excel solution\nClean, calculate, analyse and present real-looking data\nExplain your findings to somebody who does not use Excel",
+   "questions": [
+    {
+     "difficulty": "medium",
+     "stem": "What should you do first in a capstone project?",
+     "choices": [
+      "Write down the questions the business needs answered",
+      "Record a macro",
+      "Delete the columns you do not know",
+      "Choose the chart colours"
+     ],
+     "correctIndex": 0,
+     "explanation": "The questions decide which data, calculations and charts you need."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why do data, calculations and dashboard belong on separate sheets?",
+     "choices": [
+      "Pivot tables cannot use data from the same sheet",
+      "It makes the file smaller",
+      "Each part can be checked and changed without damaging the others",
+      "Excel can show only one chart on a sheet"
+     ],
+     "correctIndex": 2,
+     "explanation": "Separate layers make a workbook easier to check, explain and update."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A student has 92, 88, 31, 75 and 80. A pass needs at least 35 in every subject. What is the result?",
+     "choices": [
+      "It cannot be decided",
+      "Fail, because one subject is below 35",
+      "Pass, because four subjects are above 35",
+      "Pass, because the average is above 35"
+     ],
+     "correctIndex": 1,
+     "explanation": "The rule is about every subject, so one mark below 35 is a fail."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "An order has 4 units at 2,500 and a 10% discount. What are the net sales?",
+     "choices": [
+      "9,000",
+      "10,000",
+      "9,990",
+      "1,000"
+     ],
+     "correctIndex": 0,
+     "explanation": "4 × 2,500 × (1 − 10%) = 9,000."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A channel cost 50,000 and brought in revenue of 200,000. What is its ROAS?",
+     "choices": [
+      "3",
+      "4",
+      "150,000",
+      "0.25"
+     ],
+     "correctIndex": 1,
+     "explanation": "ROAS = revenue ÷ spend = 200,000 ÷ 50,000 = 4 rupees for each rupee spent."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? It is good practice to check an important total with a second, different calculation.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "If two different ways give the same total, a mistake is much less likely."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Goal Seek is used to find the cost rise that brings profit to zero. What must the profit cell contain?",
+     "choices": [
+      "Text",
+      "A typed number",
+      "A pivot table total",
+      "A formula that depends on the cost cell"
+     ],
+     "correctIndex": 3,
+     "explanation": "Goal Seek changes one input until a formula reaches the target, so the target cell needs a formula."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which sentence is the best ending for a report to a director?",
+     "choices": [
+      "I used XLOOKUP and three pivot tables",
+      "Sales are shown in column J",
+      "South brings 40% of sales, so I suggest that we move part of the budget there",
+      "The dashboard has six charts"
+     ],
+     "correctIndex": 2,
+     "explanation": "A finding with a number and a suggestion helps the director decide."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}

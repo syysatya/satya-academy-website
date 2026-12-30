@@ -31,7 +31,7 @@ type Row = Record<string, unknown>;
 // A student's own rows, deleted child-first before the login (most also cascade). Money records (payments, paid quotes/invoices) are kept;
 // worksheets are shared resources and are only unlinked. Each delete runs on its own, so a table missing on one database can't block the rest.
 const OWNED: [string, string][] = [["submissions", "user_id"], ["assignments", "user_id"], ["lesson_progress", "user_id"], ["lesson_reflections", "user_id"],
-  ["lesson_quiz_results", "user_id"], ["practice_attempts", "user_id"], ["practice_access", "user_id"], ["bank_answers", "user_id"], ["bank_question_flags", "user_id"],
+  ["lesson_quiz_results", "user_id"], ["lesson_quiz_attempts", "user_id"], ["lesson_bookmarks", "user_id"], ["practice_attempts", "user_id"], ["practice_access", "user_id"], ["bank_answers", "user_id"], ["bank_question_flags", "user_id"],
   ["bank_quizzes", "user_id"], ["enrollments", "user_id"], ["calendar_students", "user_id"], ["class_attendance", "user_id"], ["class_reschedule_requests", "user_id"],
   ["class_bookings", "user_id"], ["class_prep", "user_id"], ["class_audio", "user_id"], ["recording_consent", "user_id"], ["class_credits", "user_id"],
   ["student_goals", "user_id"], ["student_plans", "user_id"], ["ptm_reports", "user_id"], ["review_links", "user_id"], ["reviews", "user_id"],

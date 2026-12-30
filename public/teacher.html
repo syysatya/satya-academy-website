@@ -546,7 +546,7 @@ async function viewQuizEditor(lessonId) {
 
 // ---------- Courses (see /teacher-builder.js) ----------
 function uploadControl(id, draft) {
-  return `<label for="${id}">Attach a PDF or image (optional)</label><input id="${id}" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">
+  return `<label for="${id}">Attach a PDF, image or Excel file (optional)</label><input id="${id}" type="file" accept=".xlsx,.csv,.pdf,.png,.jpg,.jpeg,.webp">
   <p class="hint" id="${id}-state">${draft.fileKey ? "Attached: " + esc(draft.fileName) + " (choose another file to replace it)" : "Up to 25 MB."}</p>`;
 }
 function wireUpload(id, draft) {

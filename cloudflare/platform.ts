@@ -18,6 +18,8 @@ const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const ALLOWED_UPLOAD_TYPES: Record<string, string> = {
   pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp",
 };
+// Homework, handed-in work and lesson files may also be workbooks. Macro files (.xlsm, .xls) are left out on purpose: they can carry viruses.
+export const EXCEL_TYPES: Record<string, string> = { xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", csv: "text/csv; charset=utf-8" };
 const enc = new TextEncoder();
 
 // ---------- small helpers ----------
@@ -101,9 +103,11 @@ const publicUser = (u: User) => ({ id: u.id, username: u.username, displayName: 
 export async function storeUpload(env: Env, file: File, extra: Record<string, string> = {}): Promise<{ key: string; name: string } | string> {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   const type = ALLOWED_UPLOAD_TYPES[ext] || extra[ext];
+  if (!type && extra.xlsx) return /^xl(s|sm|sb)$/.test(ext) ? "Save the file as an Excel Workbook (.xlsx) first. Macro and old Excel files are not allowed." : "Only PDF, PNG, JPG, WEBP, XLSX and CSV files are allowed.";
   if (!type) return extra.md ? "Only PDF, PNG, JPG, WEBP and .md sheet files are allowed." : "Only PDF, PNG, JPG and WEBP files are allowed.";
   if (file.size > MAX_UPLOAD_BYTES) return "File is too large (limit 25 MB).";
   if (file.size === 0) return "File is empty.";
+  if (ext === "xlsx") { const b = new Uint8Array(await file.slice(0, 2).arrayBuffer()); if (b[0] !== 0x50 || b[1] !== 0x4b) return "This is not a real .xlsx file. Open it in Excel and save it as an Excel Workbook."; }
   const key = `uploads/${crypto.randomUUID()}`;
   await env.FILES.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: type }, customMetadata: { name: safeFileName(file.name) } });
   return { key, name: safeFileName(file.name) };
@@ -250,7 +254,7 @@ async function route(request: Request, env: Env, url: URL, p: string, method: st
     const name = safeFileName(obj.customMetadata?.name || "file");
     return new Response(obj.body, { headers: {
       "Content-Type": obj.httpMetadata?.contentType || "application/octet-stream",
-      "Content-Disposition": `inline; filename="${name}"`,
+      "Content-Disposition": `${/\.(xlsx|csv)$/i.test(name) ? "attachment" : "inline"}; filename="${name}"`,
       "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store",
       "Content-Security-Policy": "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'",
     } });
@@ -272,7 +276,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const form = await request.formData();
     const file = form.get("file");
     if (!(file instanceof File)) return fail("Choose a file to upload.");
-    const result = await storeUpload(env, file);
+    const result = await storeUpload(env, file, EXCEL_TYPES);
     return typeof result === "string" ? fail(result) : json(result, 201);
   }
 
@@ -543,7 +547,7 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
     const file = form.get("file");
     let fileKey = existing?.file_key || "", fileName = "";
     if (file instanceof File && file.size > 0) {
-      const stored = await storeUpload(env, file);
+      const stored = await storeUpload(env, file, EXCEL_TYPES);
       if (typeof stored === "string") return fail(stored);
       if (existing?.file_key) await env.FILES.delete(existing.file_key);
       fileKey = stored.key; fileName = stored.name;

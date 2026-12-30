@@ -1,0 +1,145 @@
+-- Microsoft Excel – Beginner to Advanced: the course, its 6 units and 82 lessons, added as a draft that students cannot see. Written by scripts/excel/build.py.
+-- Not a migration: run by hand on a database. Safe to repeat; it only adds what is missing.
+-- Lesson text and quizzes then load from the course page ("New content is ready to load").
+INSERT INTO courses (title,description,grade,published)
+SELECT 'Microsoft Excel – Beginner to Advanced','Learn Excel 365 from the first cell to dashboards, Power Query, VBA and Copilot. Every lesson has step-by-step practice in a real workbook, an exercise with answers, homework and a quiz. You finish with a portfolio project.','Data Analytics · College, job seekers and professionals',0
+WHERE NOT EXISTS (SELECT 1 FROM courses WHERE title='Microsoft Excel – Beginner to Advanced');
+
+INSERT OR IGNORE INTO course_units (course_id,position,title,description)
+SELECT (SELECT id FROM courses WHERE title='Microsoft Excel – Beginner to Advanced'),column1,column2,column3 FROM (VALUES
+  (1,'Unit 1: Excel Fundamentals','Find your way around Excel, enter and format data, and write your first formulas and tables.'),
+  (14,'Unit 2: Excel Formulas and Functions','Logic, text, dates, lookups and dynamic arrays, and how to handle errors.'),
+  (29,'Unit 3: Data Cleaning and Analysis','Turn messy lists into data you can trust, and answer what-if questions.'),
+  (43,'Unit 4: Pivot Tables and Dashboards','Summarise thousands of rows, choose the right chart and build interactive dashboards.'),
+  (56,'Unit 5: Power Query and Automation','Import, clean and combine files with Refresh, and take the first steps with the data model and DAX.'),
+  (70,'Unit 6: Advanced Excel, VBA and AI','Macros, VBA, Copilot and Power Automate, interview preparation and four capstone projects.'));
+
+INSERT INTO lessons (course_id,position,title,unit_title,estimated_minutes,objectives,published)
+SELECT (SELECT id FROM courses WHERE title='Microsoft Excel – Beginner to Advanced'),column1,column2,column3,column4,column5,1 FROM (VALUES
+  (1,'1.1 Introduction to Microsoft Excel','Unit 1: Excel Fundamentals',40,'Explain what Excel is and name four jobs it is used for
+Tell the difference between a workbook, a worksheet and a cell
+Open, change and save a workbook
+See how a total updates by itself when a number changes'),
+  (2,'1.2 Excel Interface and Navigation','Unit 1: Excel Fundamentals',45,'Name the main parts of the Excel window
+Find commands on the ribbon and with Search
+Move around a large sheet with the keyboard
+Use the Name Box, zoom and the status bar'),
+  (3,'1.3 Workbook and Worksheet Management','Unit 1: Excel Fundamentals',40,'Create, save and reopen workbooks
+Choose the right file type for the job
+Add, rename, move, copy and delete worksheets
+Give files and sheets names that others understand'),
+  (4,'1.4 Rows, Columns, Cells and Ranges','Unit 1: Excel Fundamentals',45,'Write and read the address of a range
+Select cells, ranges, rows and columns quickly
+Insert, delete, resize and hide rows and columns
+Explain the difference between deleting and clearing'),
+  (5,'1.5 Data Entry and Editing','Unit 1: Excel Fundamentals',45,'Enter text, numbers, dates and percentages correctly
+Tell from its alignment how Excel has understood an entry
+Edit, copy, move and undo safely
+Fill series with AutoFill'),
+  (6,'1.6 Formatting Worksheets','Unit 1: Excel Fundamentals',45,'Use number, currency, percentage and date formats
+Format headings, borders, colours and alignment with a purpose
+Explain why a format changes the look but not the value
+Copy formats with Format Painter and clear them'),
+  (7,'1.7 Basic Mathematical Operations','Unit 1: Excel Fundamentals',40,'Use + − * / ^ and % in Excel
+Predict a result with the order of operations
+Use brackets to change the order
+Work out increases, discounts and shares with percentages'),
+  (8,'1.8 Introduction to Excel Formulas','Unit 1: Excel Fundamentals',45,'Write formulas with cell addresses instead of typed numbers
+Copy a formula down a column
+Build a small invoice with subtotal, discount and GST
+Read the most common error messages'),
+  (9,'1.9 Basic Functions','Unit 1: Excel Fundamentals',50,'Explain what a function and an argument are
+Use SUM, AVERAGE, MIN, MAX, COUNT, COUNTA and ROUND
+Enter functions with AutoSum and with the keyboard
+Predict how functions treat text, zeros and empty cells'),
+  (10,'1.10 Cell References','Unit 1: Excel Fundamentals',50,'Explain what happens to a relative reference when it is copied
+Lock a reference with $ and with the F4 key
+Choose between relative, absolute and mixed references
+Build a two-way table with one formula'),
+  (11,'1.11 Worksheet Management','Unit 1: Excel Fundamentals',45,'Keep headings visible with Freeze Panes, and compare parts with Split
+Write formulas that use other worksheets
+Add the same cell across many sheets with a 3D reference
+Group, protect and print worksheets'),
+  (12,'1.12 Introduction to Excel Tables','Unit 1: Excel Fundamentals',50,'Turn a range into an Excel Table and name it
+Sort and filter with the table buttons
+Use a calculated column and structured references
+Add a Total Row and new records'),
+  (13,'1.13 Unit 1 Exam and Practical Assignment','Unit 1: Excel Fundamentals',90,'Show what you have learned in lessons 1.1 to 1.12
+Build a complete marksheet with formulas, formats and a table'),
+  (14,'2.1 Understanding Formula Syntax','Unit 2: Excel Formulas and Functions',0,''),
+  (15,'2.2 Relative, Absolute and Mixed References','Unit 2: Excel Formulas and Functions',0,''),
+  (16,'2.3 Mathematical Functions','Unit 2: Excel Formulas and Functions',0,''),
+  (17,'2.4 Statistical Functions','Unit 2: Excel Formulas and Functions',0,''),
+  (18,'2.5 Logical Functions','Unit 2: Excel Formulas and Functions',0,''),
+  (19,'2.6 Text Functions','Unit 2: Excel Formulas and Functions',0,''),
+  (20,'2.7 Date and Time Functions','Unit 2: Excel Formulas and Functions',0,''),
+  (21,'2.8 Lookup Functions','Unit 2: Excel Formulas and Functions',0,''),
+  (22,'2.9 VLOOKUP and HLOOKUP','Unit 2: Excel Formulas and Functions',0,''),
+  (23,'2.10 XLOOKUP','Unit 2: Excel Formulas and Functions',0,''),
+  (24,'2.11 INDEX and MATCH','Unit 2: Excel Formulas and Functions',0,''),
+  (25,'2.12 Dynamic Array Functions','Unit 2: Excel Formulas and Functions',0,''),
+  (26,'2.13 Nested Functions','Unit 2: Excel Formulas and Functions',0,''),
+  (27,'2.14 Error Handling','Unit 2: Excel Formulas and Functions',0,''),
+  (28,'2.15 Unit 2 Exam and Practical Assignment','Unit 2: Excel Formulas and Functions',0,''),
+  (29,'3.1 Data Types and Data Quality','Unit 3: Data Cleaning and Analysis',0,''),
+  (30,'3.2 Sorting and Filtering','Unit 3: Data Cleaning and Analysis',0,''),
+  (31,'3.3 Remove Duplicates','Unit 3: Data Cleaning and Analysis',0,''),
+  (32,'3.4 Text to Columns','Unit 3: Data Cleaning and Analysis',0,''),
+  (33,'3.5 Flash Fill','Unit 3: Data Cleaning and Analysis',0,''),
+  (34,'3.6 Find and Replace','Unit 3: Data Cleaning and Analysis',0,''),
+  (35,'3.7 Data Validation','Unit 3: Data Cleaning and Analysis',0,''),
+  (36,'3.8 Conditional Formatting','Unit 3: Data Cleaning and Analysis',0,''),
+  (37,'3.9 Handling Missing Values','Unit 3: Data Cleaning and Analysis',0,''),
+  (38,'3.10 Data Cleaning Techniques','Unit 3: Data Cleaning and Analysis',0,''),
+  (39,'3.11 What-If Analysis','Unit 3: Data Cleaning and Analysis',0,''),
+  (40,'3.12 Goal Seek','Unit 3: Data Cleaning and Analysis',0,''),
+  (41,'3.13 Scenario Manager','Unit 3: Data Cleaning and Analysis',0,''),
+  (42,'3.14 Unit 3 Exam and Practical Assignment','Unit 3: Data Cleaning and Analysis',0,''),
+  (43,'4.1 Introduction to Pivot Tables','Unit 4: Pivot Tables and Dashboards',0,''),
+  (44,'4.2 Creating Pivot Tables','Unit 4: Pivot Tables and Dashboards',0,''),
+  (45,'4.3 Grouping and Summarizing Data','Unit 4: Pivot Tables and Dashboards',0,''),
+  (46,'4.4 Pivot Table Calculations','Unit 4: Pivot Tables and Dashboards',0,''),
+  (47,'4.5 Pivot Charts','Unit 4: Pivot Tables and Dashboards',0,''),
+  (48,'4.6 Slicers and Timelines','Unit 4: Pivot Tables and Dashboards',0,''),
+  (49,'4.7 Chart Types','Unit 4: Pivot Tables and Dashboards',0,''),
+  (50,'4.8 Data Visualization Principles','Unit 4: Pivot Tables and Dashboards',0,''),
+  (51,'4.9 Interactive Dashboards','Unit 4: Pivot Tables and Dashboards',0,''),
+  (52,'4.10 KPI Cards','Unit 4: Pivot Tables and Dashboards',0,''),
+  (53,'4.11 Dashboard Design','Unit 4: Pivot Tables and Dashboards',0,''),
+  (54,'4.12 Business Reporting Project','Unit 4: Pivot Tables and Dashboards',0,''),
+  (55,'4.13 Unit 4 Exam and Practical Assignment','Unit 4: Pivot Tables and Dashboards',0,''),
+  (56,'5.1 Introduction to Power Query','Unit 5: Power Query and Automation',0,''),
+  (57,'5.2 Importing Data','Unit 5: Power Query and Automation',0,''),
+  (58,'5.3 Data Transformation','Unit 5: Power Query and Automation',0,''),
+  (59,'5.4 Removing Errors','Unit 5: Power Query and Automation',0,''),
+  (60,'5.5 Merging Queries','Unit 5: Power Query and Automation',0,''),
+  (61,'5.6 Appending Queries','Unit 5: Power Query and Automation',0,''),
+  (62,'5.7 Combining Multiple Files','Unit 5: Power Query and Automation',0,''),
+  (63,'5.8 Power Query M Language','Unit 5: Power Query and Automation',0,''),
+  (64,'5.9 Refreshing Data','Unit 5: Power Query and Automation',0,''),
+  (65,'5.10 Query Automation','Unit 5: Power Query and Automation',0,''),
+  (66,'5.11 Data Model Fundamentals','Unit 5: Power Query and Automation',0,''),
+  (67,'5.12 Introduction to Power Pivot','Unit 5: Power Query and Automation',0,''),
+  (68,'5.13 Introduction to DAX','Unit 5: Power Query and Automation',0,''),
+  (69,'5.14 Unit 5 Exam and Practical Assignment','Unit 5: Power Query and Automation',0,''),
+  (70,'6.1 Advanced Excel Techniques','Unit 6: Advanced Excel, VBA and AI',0,''),
+  (71,'6.2 Advanced Formula Applications','Unit 6: Advanced Excel, VBA and AI',0,''),
+  (72,'6.3 Macros','Unit 6: Advanced Excel, VBA and AI',0,''),
+  (73,'6.4 VBA Fundamentals','Unit 6: Advanced Excel, VBA and AI',0,''),
+  (74,'6.5 VBA Programming','Unit 6: Advanced Excel, VBA and AI',0,''),
+  (75,'6.6 Automating Excel Tasks','Unit 6: Advanced Excel, VBA and AI',0,''),
+  (76,'6.7 Copilot in Excel','Unit 6: Advanced Excel, VBA and AI',0,''),
+  (77,'6.8 AI-Assisted Data Analysis','Unit 6: Advanced Excel, VBA and AI',0,''),
+  (78,'6.9 Power Automate Integration','Unit 6: Advanced Excel, VBA and AI',0,''),
+  (79,'6.10 Business Analytics Applications','Unit 6: Advanced Excel, VBA and AI',0,''),
+  (80,'6.11 Excel Interview Preparation','Unit 6: Advanced Excel, VBA and AI',0,''),
+  (81,'6.12 Capstone Project','Unit 6: Advanced Excel, VBA and AI',600,'Turn a business problem into a working Excel solution
+Clean, calculate, analyse and present real-looking data
+Explain your findings to somebody who does not use Excel'),
+  (82,'6.13 Unit 6 Exam and Practical Assignment','Unit 6: Advanced Excel, VBA and AI',0,''))
+WHERE NOT EXISTS (SELECT 1 FROM lessons l WHERE l.course_id=(SELECT id FROM courses WHERE title='Microsoft Excel – Beginner to Advanced') AND l.title=column2);
+
+INSERT OR IGNORE INTO bank_skills (course_id,unit_id,title,ap_topic,lesson_id,position)
+SELECT l.course_id,u.id,l.title,substr(l.title,1,instr(l.title,' ')-1),l.id,l.position
+FROM lessons l JOIN course_units u ON u.course_id=l.course_id AND u.title=l.unit_title
+WHERE l.course_id=(SELECT id FROM courses WHERE title='Microsoft Excel – Beginner to Advanced') AND NOT EXISTS (SELECT 1 FROM bank_skills s WHERE s.lesson_id=l.id);
