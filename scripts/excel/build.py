@@ -32,15 +32,15 @@ def parse(text, facts):
         out.append(t)
     return out
 def pack(u, topics, r):
-    res = []
+    res = []; where = {t: p for p, _, t in outline()}
     for t in topics:
         qs = []; slots = [k % 4 for k in range(sum(not q[1] for q in t["quiz"]))]; r.shuffle(slots)  # right answers spread evenly over A to D
         for level, tf, stem, good, bad, why in t["quiz"]:
             if tf: choices = ["True", "False"]; stem = "True or false? " + stem
             else: choices = bad[:]; r.shuffle(choices); choices.insert(slots.pop(), good)
             qs.append({"difficulty": level, "stem": stem, "choices": choices, "correctIndex": choices.index(good), "explanation": why})
-        res.append({"lesson": t["lesson"], "focus": t["text"], "objectives": "\n".join(t["obj"]), "questions": qs, "frqs": []})
-    return {"course": COURSE, "name": unit(u), "topics": res}
+        res.append({"lesson": t["lesson"], "position": where[t["lesson"]], "focus": t["text"], "objectives": "\n".join(t["obj"]), "questions": qs, "frqs": []})
+    return {"course": COURSE, "name": unit(u), "create": True, "topics": res}
 def sql(minutes, objectives):
     q = lambda s: "'" + str(s).replace("'", "''") + "'"; ID = f"(SELECT id FROM courses WHERE title={q(COURSE)})"; ls = list(outline()); first = {}
     for p, u, _ in ls: first.setdefault(u, p)
