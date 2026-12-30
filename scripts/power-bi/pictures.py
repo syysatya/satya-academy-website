@@ -2,7 +2,7 @@
 #   flow   3-6 boxes with arrows     cards  2-4 coloured cards     steps  2-6 numbered lines     star  centre first, then 2-6 around it
 #   (item = "Head: detail", the detail is optional; "*Head" is orange)                bars   "Label: number"
 from html import escape
-INK = "#0c1d3a"; COL = [("#2d55e8", "#e6ecfd"), ("#1f3fbf", "#eef2fe")]; HOT = ("#ff8c0b", "#fff1df")  # Satya's choice: about 90% blue, 10% orange. Orange for the item that starts with * (at most one in a picture)
+INK = "#0c1d3a"; COL = [("#2d55e8", "#e6ecfd"), ("#1f3fbf", "#eef2fe")]; HOT = ("#ff8c0b", "#fff1df")  # Satya's choice: about 70% blue, 30% orange. Orange for the item that starts with * (one, or two when a picture has four or more items)
 stars = set()
 def tone(i): return HOT if i in stars else COL[i % 2]
 def on(i): return INK if i in stars else "#fff"  # dark text on orange, white on blue
@@ -17,10 +17,10 @@ def box(x, y, w, h, head, detail, c, size=17):
         + text(x + w / 2, y + size + 8, hl, size, on(c), 700, gap=1.25) + text(x + w / 2, y + band + 24, wrap(detail, int(w / 8)), 15))
 def height(items, w, size=17): return max(18 + len(wrap(h, int(w / (size * .6)))) * size * 1.25 + (22 + 19.5 * len(wrap(d, int(w / 8))) if d else 0) for h, d in items) + 10
 def draw(kind, alt, raw):
-    items = [tuple(s.strip() for s in (r.split(":", 1) + [""])[:2]) for r in raw]; stars.clear(); stars.update(i for i, it in enumerate(items) if it[0].startswith("*")); assert len(stars) < 2, alt; items = [(h.lstrip("* "), d) for h, d in items]; n = len(items); W = 860
+    items = [tuple(s.strip() for s in (r.split(":", 1) + [""])[:2]) for r in raw]; stars.clear(); stars.update(i for i, it in enumerate(items) if it[0].startswith("*")); assert len(stars) <= (2 if len(items) > 3 else 1), alt; items = [(h.lstrip("* "), d) for h, d in items]; n = len(items); W = 860
     if kind == "flow":
         assert 3 <= n <= 6; gap = 34; w = (W - 40 - gap * (n - 1)) / n; h = height(items, w); H = h + 40
-        b = "".join(box(20 + i * (w + gap), 20, w, h, *it, i) + (f'<path d="M{20 + i * (w + gap) + w + 5:g} {20 + h / 2:g}h{gap - 12}" stroke="#53657f" stroke-width="3" marker-end="url(#a)"/>' if i < n - 1 else "") for i, it in enumerate(items))
+        b = "".join(box(20 + i * (w + gap), 20, w, h, *it, i) + (f'<path d="M{20 + i * (w + gap) + w + 5:g} {20 + h / 2:g}h{gap - 12}" stroke="#ff8c0b" stroke-width="4" marker-end="url(#a)"/>' if i < n - 1 else "") for i, it in enumerate(items))
     elif kind == "cards":
         assert 2 <= n <= 4; w = (W - 40 - 20 * (n - 1)) / n; h = height(items, w, 19); H = h + 40; b = "".join(box(20 + i * (w + 20), 20, w, h, *it, i, 19) for i, it in enumerate(items))
     elif kind == "steps":
@@ -37,4 +37,4 @@ def draw(kind, alt, raw):
         v = [float(d.replace(",", "").replace("%", "").replace("₹", "")) for _, d in items]; H = 30 + 46 * n; top = max(v)
         b = "".join(text(20, 45 + 46 * i, [hd], 16, INK, 600, "start") + f'<rect x="250" y="{24 + 46 * i}" width="{max(4, 470 * v[i] / top):g}" height="30" rx="7" fill="{tone(i)[0]}"/>' + text(262 + max(4, 470 * v[i] / top), 45 + 46 * i, [d], 16, INK, 700, "start") for i, (hd, d) in enumerate(items))
     else: raise ValueError("unknown picture type " + kind)
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H:g}" role="img" aria-label="{escape(alt)}" font-family="Figtree,Segoe UI,Arial,sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#53657f"/></marker></defs><rect width="{W}" height="{H:g}" rx="16" fill="#fff"/>{b}</svg>\n'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H:g}" role="img" aria-label="{escape(alt)}" font-family="Figtree,Segoe UI,Arial,sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ff8c0b"/></marker></defs><rect width="{W}" height="{H:g}" rx="16" fill="#fff"/>{b}</svg>\n'
