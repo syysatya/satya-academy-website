@@ -10,6 +10,8 @@ This repository uses **Cloudflare Workers only** for the website, the enquiry AP
 | Worksheet rules | `cloudflare/sheet-rights.ts` (which teacher sees and adds which worksheets: the course set on their class calendars), `cloudflare/sheet-state.ts` (what a student can open: one worksheet at a time, homework any time once given), `cloudflare/worksheet-library.ts` (library API). Shown in `public/worksheet-library.html`, the student page in `public/teach.html` and `public/portal.html`. Tested in `tests/worksheet-library.test.mjs` |
 | Subjects page (country + level → courses) | `public/data/subjects.json` (the list: edit this to add or rename courses; `status` `new` shows the New label, `open` hides it), `public/subjects.html`, `public/subjects.js`. Tested in `tests/subjects.test.mjs` |
 | Math tools (menu + pages) | `public/data/math-tools.json` (the list), `public/tools/<subject>/` (the pages), `public/tools.js` (builds the menu). See `docs/ADDING-A-MATH-TOOL.md` |
+| Check before joining a class (camera, mic, speaker, internet) | `public/class-check.js`, opened from Join in `public/class-board.html` |
+| Sessions: list, calendar, move or cancel one class (admin) | `public/teacher-sessions.js`, `public/teacher-quick-session.js`, `cloudflare/session-links.ts`, `cloudflare/quick-sessions.ts` (`/change`). Tested in `tests/quick-sessions.test.mjs` |
 | Graphing engine (Satya Graph) | `public/tools/lib/satya-graph.js` + `.css`. See `docs/SATYA-GRAPH.md`. Tests: `node --test tests/*.test.mjs` |
 | Student login / teacher dashboard / student portal | `public/login.html`, `public/teacher.html`, `public/portal.html` |
 | Course builder & lesson editor (teacher) | `public/teacher-builder.js`, `cloudflare/builder.ts`, lesson text renderer `public/markdown.js` |

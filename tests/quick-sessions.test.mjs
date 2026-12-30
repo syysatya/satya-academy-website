@@ -75,3 +75,23 @@ test("test site: ids stay clear of the ones copied from the live site", async ()
   const { DB, make } = setup({ LIVE_DB: {} }); await make({ repeat: { days: [0, 1, 2, 3, 4, 5, 6], count: 2 } });
   assert.deepEqual(all(DB, "SELECT id FROM class_sessions ORDER BY id").map((x) => x.id), [500000001, 500000002]);
 });
+test("admin edits one class: site sessions change at once, Google ones wait for the script, everyone is told once it is done", async () => {
+  const { DB, call, make } = setup(), r = await make({}); DB.raw.exec("DELETE FROM notifications; DELETE FROM teacher_notifications");
+  const change = (id, b, c) => call(Q.handleQuickSessions, `/api/admin/sessions/${id}/change`, b, c), move = { kind: "move", date: day(3), time: "10:00", tz: "Asia/Kolkata", minutes: 45 }, row = (id) => ({ ...DB.raw.prepare("SELECT start_at AS s, end_at AS e, gcal_status AS g FROM class_sessions WHERE id = ?").get(id) });
+  assert.equal((await change(r.id, { ...move, note: "Sorry." })).waiting, false);
+  assert.deepEqual(row(r.id), { s: `${day(3)}T04:30:00.000Z`, e: `${day(3)}T05:15:00.000Z`, g: "confirmed" });
+  assert.match(all(DB, "SELECT body AS b FROM notifications")[0].b, /New time: .*India time\. It was .* Sorry\.$/); assert.equal(all(DB, "SELECT * FROM teacher_notifications").length, 1);
+  DB.raw.exec(`INSERT INTO class_sessions (id, calendar_id, event_id, title, start_at, end_at) VALUES (90, 'calA', 'g', 'G', '${day(5)}T10:00:00.000Z', '${day(5)}T11:00:00.000Z'), (91, 'calA', 'h', 'Now', '${new Date(Date.now() - 6e5).toISOString()}', '${new Date(Date.now() + 6e5).toISOString()}');
+    INSERT INTO class_reschedule_requests (id, session_id, user_id, old_start_at, old_end_at, new_start_at, new_end_at) VALUES (50, 90, 2, 'a', 'b', '${day(6)}T10:00:00.000Z', '${day(6)}T11:00:00.000Z')`);
+  assert.equal((await change(90, move)).clashes.length, 1, "same teacher and student at that time");
+  assert.equal((await change(90, { ...move, date: day(4) })).waiting, true);
+  assert.equal(row(90).s, `${day(5)}T10:00:00.000Z`, "still the old time until Google has moved it");
+  assert.equal(all(DB, "SELECT status AS s FROM class_reschedule_requests WHERE id = 50")[0].s, "declined");
+  const req = all(DB, "SELECT id FROM class_reschedule_requests WHERE session_id = 90 AND status = 'approved'")[0].id;
+  assert.equal((await call(handleSessionLinks, "/api/admin/sessions")).sessions.find((s) => s.id === 90).change.status, "approved");
+  assert.equal(all(DB, "SELECT * FROM notifications").length, 1); await Q.tellClassChanged({ DB }, req); assert.equal(all(DB, "SELECT * FROM notifications").length, 1, "nothing is sent before it is done");
+  assert.equal((await change(90, { kind: "cancel" })).ok, true);
+  assert.deepEqual(all(DB, "SELECT kind, status FROM class_reschedule_requests WHERE session_id = 90 ORDER BY id").map((x) => [x.kind, x.status]), [["move", "declined"], ["move", "withdrawn"], ["cancel", "approved"]]);
+  assert.equal((await change(91, move)).status, 409, "already started"); assert.equal((await change(90, move, "")).status, 403); assert.equal((await change(90, { ...move, date: day(-1) })).status, 400);
+  const cal = await call(handleSessionLinks, `/api/admin/sessions?from=${day(5)}T00:00:00Z&to=${day(6)}T00:00:00Z`); assert.deepEqual(cal.sessions.map((s) => s.id), [90]);
+});
