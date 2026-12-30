@@ -946,7 +946,7 @@
       var first = !W;
       W = r.width; H = r.height; DPR = d;
       cv.width = Math.round(W * d); cv.height = Math.round(H * d);
-      if (view.pendingRange) { var pr = view.pendingRange; view.pendingRange = null; setView(pr, true); }
+      if (view.pendingRange) { var pr = view.pendingRange; view.pendingRange = null; setView(pr, false); }
       else if (first && !homeView) setView({ xmin: -10, xmax: 10, ymin: -7, ymax: 7 });
       draw();
     }
@@ -1366,6 +1366,13 @@
     }
     document.addEventListener("fullscreenchange", setFsIcon);
     root.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("sg-full")) toggleFull(); });
+    // Home: the graph's own starting window (the standard one unless the page chose another) at the scale it started with.
+    // Never the window it was last saved or shared with, so it always brings a lost graph back.
+    var square0 = o.square;
+    function goHome() {
+      o.square = square0; if (setCb.square) setCb.square.checked = o.square;
+      setView(homeView || { xmin: -10, xmax: 10, ymin: -7, ymax: 7 }, false); afterZoom(); notify();
+    }
     function afterZoom() { if (selected) { var it = model.get(selected); if (it && it.evalFns) pois = findPOIs(it); } }
     if (o.zoomButtons) {
       var zb = el("div", "sg-zoom");
@@ -1373,7 +1380,7 @@
       fsBtn = iconBtn("full", "Full screen", toggleFull); zb.appendChild(fsBtn);
       zb.appendChild(iconBtn("plus", "Zoom in", function () { zoomAt(1.5, W / 2, H / 2); afterZoom(); }));
       zb.appendChild(iconBtn("minus", "Zoom out", function () { zoomAt(1 / 1.5, W / 2, H / 2); afterZoom(); }));
-      zb.appendChild(iconBtn("home", "Back to the starting view", function () { if (homeView) setView(homeView, false); afterZoom(); }));
+      zb.appendChild(iconBtn("home", "Back to the starting view", goHome));
       plot.appendChild(zb);
     }
     if (o.panel) {
@@ -1434,7 +1441,7 @@
         if (!(v.xmin < v.xmax)) { winIn.xmax.classList.add("sg-bad"); return; }
         if (!(v.ymin < v.ymax)) { winIn.ymax.classList.add("sg-bad"); return; }
         o.square = false; setCb.square.checked = false;
-        setView(v); notify();
+        setView(v, false); notify();
       }
       function applyStep(k) {
         var t = winIn[k].value.trim();
@@ -2017,7 +2024,7 @@
       });
       if (!model.items.length && o.panel) model.add("", { color: nextColor() });
       changed(true);
-      if (s.view) setView(s.view);
+      if (s.view) setView(s.view, !!s.home); // a saved or shared window is not the starting view
     }
 
     function emit(name, data) { (listeners[name] || []).forEach(function (f) { try { f(data); } catch (e) { if (window.console) console.error(e); } }); }
@@ -2037,7 +2044,7 @@
       setEditing: function (on) { setEditing(!!on); return api; },
       toggleFullscreen: function () { toggleFull(); return api; },
       undo: function () { undo(); return api; }, redo: function () { redo(); return api; },
-      setView: function (v) { setView(v); return api; },
+      setView: function (v, isHome) { setView(v, isHome); return api; },
       getView: getView,
       getState: getState, setState: function (s) { setState(s); return api; },
       toPx: function (x, y) { return [px(x), py(y)]; },
@@ -2056,7 +2063,7 @@
     var ro = new ResizeObserver(resize); ro.observe(plot);
     var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
     if (mq && mq.addEventListener) mq.addEventListener("change", request);
-    if (opts.view) setView(opts.view);
+    if (opts.view) setView(opts.view, opts.viewIsHome !== false); // viewIsHome: false = a saved or shared window, so Home goes to the standard one
     setState({ expressions: opts.expressions || (o.panel ? [""] : []), view: opts.view, settings: opts.settings });
     record(true);
     return api;

@@ -111,7 +111,7 @@
 
   var saveTimer = 0;
   var graph = window.graph = SatyaGraph.create(document.getElementById("graph"), {
-    expressions: start.expressions, view: start.view, settings: start.settings, ariaLabel: "Graph of your expressions", mathInput: true,
+    expressions: start.expressions, view: start.view, viewIsHome: from !== "saved" && from !== "link", settings: start.settings, ariaLabel: "Graph of your expressions", mathInput: true,
     onChange: function (state) {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(function () { try { localStorage.setItem("sa-graph.v1", JSON.stringify(compact(state))); } catch (e) {} }, 400);
@@ -123,7 +123,7 @@
   EXAMPLES.forEach(function (ex, i) { var op = document.createElement("option"); op.value = String(i); op.textContent = ex.name; sel.appendChild(op); });
   sel.addEventListener("change", function () {
     var ex = EXAMPLES[+sel.value]; sel.value = ""; if (!ex) return;
-    graph.setState({ expressions: ex.expressions, view: ex.view, settings: Object.assign({ grid: "cartesian", angle: "rad", xstep: null, ystep: null, square: true, labels: true, editor: graph.getSettings().editor }, ex.settings || {}) });
+    graph.setState({ expressions: ex.expressions, view: ex.view, home: true, settings: Object.assign({ grid: "cartesian", angle: "rad", xstep: null, ystep: null, square: true, labels: true, editor: graph.getSettings().editor }, ex.settings || {}) });
   });
   document.getElementById("share").addEventListener("click", function () {
     var url = location.origin + location.pathname + "#g=" + encode(compact(graph.getState()));
@@ -145,7 +145,7 @@
     var cur = syncGet(), same = JSON.stringify([cur.expressions, cur.settings]) === JSON.stringify([s.expressions, Object.assign({}, cur.settings, s.settings)]);
     syncQuiet = true;
     try {
-      if (same) { if (s.view) graph.setView(s.view); }
+      if (same) { if (s.view) graph.setView(s.view, false); }
       else graph.setState({ expressions: s.expressions, view: s.view, settings: Object.assign({}, s.settings, { editor: graph.getSettings().editor }) });
     } finally { syncQuiet = false; }
   }
