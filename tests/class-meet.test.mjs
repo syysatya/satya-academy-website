@@ -44,3 +44,18 @@ test("sync stores the link; students never get it (Meet is a teacher-unlocked ba
   const stored = DB.raw.prepare("SELECT meet_url FROM class_sessions WHERE event_id = 'a'").get();
   assert.equal(stored.meet_url, "https://meet.google.com/aaa-bbbb-ccc");
 });
+
+test("a class marked Cancelled and then moved in Google Calendar is on again; other marks stay", async () => {
+  const DB = makeD1(), env = { DB }, iso = (min) => new Date(Date.now() + min * 60000).toISOString();
+  DB.raw.exec(`INSERT INTO users (id, username, display_name, role, password_hash, password_salt) VALUES (2, 'asha', 'Asha', 'student', 'x', 'y'); INSERT INTO app_settings (key, value) VALUES ('calendar_sync_key_hash', '${sha(KEY)}');
+    INSERT INTO calendar_sources (calendar_id, name) VALUES ('cal1', 'Asha'); INSERT INTO calendar_students (calendar_id, user_id) VALUES ('cal1', 2);`);
+  const send = (events) => handleClasses(new Request("https://satyaacademy.org/api/calendar-sync/events", { method: "POST", headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ calendarId: "cal1", from: iso(-5 * 1440), to: iso(10 * 1440), events }) }), env);
+  const ev = (id, m) => ({ id, status: "confirmed", title: id, start: iso(m), end: iso(m + 60) }), a = ev("mv1", -2000), b = ev("mv2", -2100), c = ev("mv3", 2000);
+  assert.deepEqual(await (await send([a, b, c])).json(), { ok: true, saved: 3, changed: 4 });
+  const id = (e) => DB.raw.prepare("SELECT id FROM class_sessions WHERE event_id = ?").get(e).id, marks = () => DB.raw.prepare("SELECT s.event_id AS e FROM class_attendance a JOIN class_sessions s ON s.id = a.session_id WHERE s.event_id LIKE 'mv%' ORDER BY 1").all().map((r) => r.e);
+  const uid = DB.raw.prepare("SELECT id FROM users WHERE role = 'student' LIMIT 1").get().id;
+  for (const e of ["mv1", "mv2", "mv3"]) DB.raw.prepare("INSERT INTO class_attendance (session_id, user_id, mark) VALUES (?, ?, 'cancelled')").run(id(e), uid);
+  await send([a, b, { ...c, title: "renamed" }]); assert.deepEqual(marks(), ["mv1", "mv2", "mv3"], "a new name is not a move");
+  await send([ev("mv1", 3000), ev("mv2", -1900), c]); assert.deepEqual(marks(), ["mv2", "mv3"], "only the class moved to a coming time");
+});

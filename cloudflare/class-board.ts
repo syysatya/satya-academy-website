@@ -9,7 +9,7 @@
 // Each board is one Durable Object ("ClassBoard") named "class-<sessionId>". Message rules: board-logic.ts.
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./worker";
-import { currentUser, fail, json, type User } from "./platform";
+import { currentUser, fail, json, type User, sha256Hex } from "./platform";
 import { currentTeacher } from "./teachers";
 import { scoreLessonQuiz } from "./learn";
 import { DEMO_BOARD, demoFor, demoGuest, demoKey } from "./trials";
@@ -62,6 +62,8 @@ async function boardGuestOk(env: Env, url: URL) {
   if (c >= DEMO_BOARD) return !!(await demoGuest(env, c, k));
   return !!u && k === await classLinkKey(env, c, u);
 }
+// Opening a course lesson in a class lets that class's people read it there, also in a course they are not enrolled in.
+const lessonKey = async (env: Env, session: number, lesson: number) => (await sha256Hex(`class-lesson:${session}:${lesson}:${env.REALTIME_APP_SECRET || env.TURNSTILE_SECRET || ""}`)).slice(0, 20);
 async function boardImage(request: Request, env: Env, name: string) {
   if (!(await currentUser(request, env)) && !(await currentTeacher(request, env)) && !(await boardGuestOk(env, new URL(request.url)))) return fail("Please log in.", 401);
   const obj = await env.FILES.get("boardimg/" + name);
@@ -88,7 +90,7 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
   if (room) return await boardRoom(request, env, room[1], url);
   const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
   if (img) return await boardImage(request, env, img[1]);
-  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/snap|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/qcourses|\/invite|\/feedback|\/finish)?$/);
+  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/snap|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/qcourses|\/invite|\/lessons|\/lesson|\/lesson-file|\/feedback|\/finish)?$/);
   if (!m) return null;
   if (request.method !== (m[2] === "/image" || m[2] === "/av" || m[2] === "/rec" || m[2] === "/consent" || m[2] === "/feedback" ? "POST" : "GET")) return fail("Not found.", 404);
   try {
@@ -124,6 +126,27 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
       const r = await env.DB.prepare(`SELECT MAX(z.id) AS id, z.title, c.title AS course, z.question_ids AS qids, COUNT(*) AS uses FROM bank_quizzes z JOIN courses c ON c.id = z.course_id
         GROUP BY z.title, z.question_ids ORDER BY MAX(z.id) DESC LIMIT 60`).all<Row>();
       return json({ sets: r.results.map((x) => ({ id: x.id, title: x.title || "Quiz", course: x.course, count: (JSON.parse(String(x.qids || "[]")) as unknown[]).length })) });
+    }
+    if (m[2] === "/lessons") { // teacher: courses with lessons to open in the class; ?course=<id>: that course's lessons
+      if (!teacher) return fail("Teachers only.", 403);
+      const has = "l.published = 1 AND (l.content <> '' OR COALESCE(l.file_key, '') <> '')", cid = Number(url.searchParams.get("course")) || 0;
+      if (cid) return json({ lessons: (await env.DB.prepare(`SELECT l.id, l.title, l.unit_title AS unit FROM lessons l WHERE l.course_id = ? AND ${has} ORDER BY l.position, l.id`).bind(cid).all<Row>()).results });
+      return json({ courses: (await env.DB.prepare(`SELECT c.id, c.title, c.published, EXISTS (SELECT 1 FROM enrollments e JOIN calendar_students st ON st.user_id = e.user_id WHERE e.course_id = c.id AND st.calendar_id = ?1) AS mine
+        FROM courses c WHERE COALESCE(c.archived_at, '') = '' AND EXISTS (SELECT 1 FROM lessons l WHERE l.course_id = c.id AND ${has}) ORDER BY mine DESC, c.published DESC, c.title`).bind(s.calendar_id || "").all<Row>()).results });
+    }
+    if (m[2] === "/lesson" || m[2] === "/lesson-file") { // one lesson's text. Students read it only with the key in the tab their teacher opened.
+      const id = Number(url.searchParams.get("l")) || 0, key = await lessonKey(env, Number(s.id), id);
+      if (!teacher && (m[2] === "/lesson-file" || url.searchParams.get("key") !== key)) return fail("Your teacher has not opened this lesson.", 403);
+      const l = await env.DB.prepare(`SELECT l.id, l.title, l.unit_title AS unit, l.content, l.objectives, l.position, l.file_key AS fileKey, l.file_name AS fileName, l.video_url AS video, l.course_id AS courseId, c.title AS course,
+        (SELECT COUNT(*) FROM lesson_questions q WHERE q.lesson_id = l.id) AS questions FROM lessons l JOIN courses c ON c.id = l.course_id WHERE l.id = ? AND l.published = 1 AND COALESCE(c.archived_at, '') = ''`).bind(id).first<Row>();
+      if (!l) return fail("That lesson was not found.", 404);
+      if (m[2] === "/lesson-file") {
+        const f = l.fileKey ? await env.FILES.get(String(l.fileKey)) : null;
+        if (!f || f.httpMetadata?.contentType !== "application/pdf") return fail("This lesson has no PDF notes.", 404);
+        return new Response(f.body, { headers: { "Content-Type": "application/pdf", "Content-Disposition": "attachment", "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store" } });
+      }
+      const { fileKey, position, ...rest } = l, near = async (op: string, dir: string) => (await env.DB.prepare(`SELECT id FROM lessons WHERE course_id = ?1 AND published = 1 AND (content <> '' OR COALESCE(file_key, '') <> '') AND (position ${op} ?2 OR (position = ?2 AND id ${op} ?3)) ORDER BY position ${dir}, id ${dir} LIMIT 1`).bind(l.courseId, position, id).first<Row>())?.id || 0;
+      return json({ lesson: { ...rest, pdf: /\.pdf$/i.test(String(l.fileName || "")) && !!fileKey, ...(teacher ? { key, prev: await near("<", "DESC"), next: await near(">", "ASC") } : {}) } });
     }
     if (m[2] === "/invite") { // links to share from the class: the login link, plus no-login links (demo classes; for the admin, one per student)
       if (!teacher) return fail("Teachers only.", 403);

@@ -17,6 +17,14 @@ export async function recordJoin(env: Env, sessionId: number, personId: number, 
     await db.prepare("DELETE FROM class_attendance WHERE session_id = ? AND user_id = ? AND mark = 'no_show' AND auto = 1").bind(sessionId, personId).run();
 }
 
+// A class marked Cancelled or No-show that is then moved to a coming time is on again: the old mark belonged to the old time.
+// Without this it stays hidden from the teacher's Upcoming classes and gets no reminders. Run it before the new time is saved.
+// The class is given by its id, or by its calendar and event.
+export const clearMarkOnMove = (db: D1Database, sessionId: unknown, newStart: unknown, calendarId: unknown = null, eventId: unknown = null) =>
+  db.prepare(`DELETE FROM class_attendance WHERE mark IN ('cancelled', 'no_show') AND ?2 > ?5 AND session_id =
+    (SELECT s.id FROM class_sessions s WHERE ((?1 IS NOT NULL AND s.id = ?1) OR (?1 IS NULL AND s.calendar_id = ?3 AND s.event_id = ?4)) AND s.start_at <> ?2)`)
+    .bind(sessionId, newStart, calendarId, eventId, new Date().toISOString());
+
 // The teacher closed the class board: keep the latest time, for the no-show fee (cloudflare/pay.ts).
 export async function recordLeave(db: D1Database, sessionId: number, personId: number, now = Date.now()) {
   await db.prepare("UPDATE class_joins SET last_at = ? WHERE session_id = ? AND person_id = ? AND is_teacher = 1").bind(new Date(now).toISOString(), sessionId, personId).run();

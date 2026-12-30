@@ -68,8 +68,11 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .qset .qs-in{max-width:860px;margin:0 auto}
 /* Quiz drawing: everyone's quiz is laid out on the same 960-wide sheet (zoomed to fit), so ink sits on the same words on every screen. */
 .qs-frame{position:relative;margin:0 auto;overflow:hidden}#qann{position:absolute;top:0;z-index:2;touch-action:none;cursor:crosshair}#qann.off{pointer-events:none}#qann[hidden]{display:none}
-.cb-left:has(.qset:not([hidden])) .tbx{z-index:36}.cb-left:has(.qset:not([hidden])) .tbx>button:disabled,.cb-left:has(.qset:not([hidden])) .tbx>hr{display:none}
+.cb-left:has(.qset:not([hidden])) .tbx{z-index:36}.cb-left:has(.qset:not([hidden])) .tbx>button:disabled,.cb-left:has(.qset:not([hidden])) .tbx>hr{display:none}.cb-left:has(#lsn:not([hidden])) .tbx>button:disabled,.cb-left:has(#lsn:not([hidden])) .tbx>hr{display:none}
 .qs-time{float:right;margin:0 0 .3rem .8rem;padding:.2rem .7rem;border-radius:999px;background:var(--surface2);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.qs-time.low{background:#b42318;color:#fff}
+#lsn{color-scheme:dark;--bg:#06152b;--surface:#0d2748;--surface2:#123057;--ink:#eaf1fb;--muted:#9db4d6;--line:#1d3a63;--btn:#2f6fd6;--btn-hover:#4b86ea;--link:#8bb8ff;--ok:#6ad39a;--ok-bg:#12372a;--warn:#f1b663;--warn-bg:#3b2d12;--bad:#ff8f86;--bad-bg:#3d1a18;flex:1;min-height:0;position:relative;background:var(--bg);color:var(--ink);border-radius:14px;overflow:hidden}#lsn[hidden]{display:none}#lscroll{position:absolute;inset:0;overflow:auto;padding:56px 14px 90px}
+#lsframe{margin:0 auto}#lsbody{padding:1.3rem 1.8rem;overflow:hidden}#lsbody h1{font-size:1.7rem;margin:.1rem 0 .3rem}#lsbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;max-width:960px;margin:0 auto .7rem}
+#lann{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}#lann.off{pointer-events:none}
 .cb-hb{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}.cb-hb[hidden]{display:none}.cb-hb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:1100px){.cb-hb span{display:none}}body.embedv .cb-hb{display:none!important}
 .inv-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.6rem 0;border-top:1px solid var(--line)}.inv-row>div{flex:1;min-width:180px}.qs-top{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:.8rem;background:var(--surface)}
@@ -277,6 +280,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
   <div class="cb-menu" id="addmenu" hidden>
     <button type="button" data-add="board">🖊️ Board <span class="muted">— a new blank board</span></button>
     <button type="button" data-add="sheet">📝 Sheet <span class="muted">— an interactive lesson sheet (.md)</span></button>
+    <button type="button" data-add="lesson">📖 Course lesson <span class="muted">— read, write on it, start its quiz</span></button>
     <button type="button" data-add="ws">📚 Worksheet <span class="muted">— live worksheet from the library</span></button>
     <button type="button" data-add="pdf">📄 PDF / PPT <span class="muted">— PPT: save as PDF first</span></button>
     <button type="button" data-add="slides">🟨 Google Slides link</button>
@@ -291,6 +295,10 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
       <button type="button" data-ac="#d62828" aria-pressed="true" style="color:#d62828" title="Red">●</button><button type="button" data-ac="#1f4fd1" style="color:#1f4fd1" title="Blue">●</button>
       <button type="button" data-ac="#1a8a3a" style="color:#1a8a3a" title="Green">●</button><button type="button" data-ac="#f5c400" style="color:#f5c400" title="Yellow">●</button>
       <button type="button" id="annundo" title="Remove my drawing on this page">🧽</button><button type="button" id="annall" hidden title="Clear everyone's drawing on this page">🗑️</button></div></div>
+  <div id="lsn" hidden><div id="lscroll"><div id="lsbar"></div><div id="lsframe"><article class="card lessonbody rich" id="lsbody"></article></div></div><canvas id="lann"></canvas></div>
+  <dialog class="qdlg" id="lsdlg"><h3 style="margin-top:0">Open a course lesson</h3><p class="muted" style="font-size:.88rem;margin:.2rem 0 .6rem">It opens for everyone in the class. You can write on it and start its quiz.</p>
+    <label>Course<select id="lsc"></select></label><label>Lesson<select id="lsl"></select></label>
+    <div class="actions"><button class="btn" type="button" id="lsgo">Open lesson</button><button class="btn secondary" type="button" id="lsx">Cancel</button></div></dialog>
   <div class="qcard" id="qcard" hidden aria-live="polite"></div>
   <dialog class="qdlg" id="qdlg"><form method="dialog" id="qform">
     <h3 style="margin-top:0">Live question / poll</h3>
@@ -652,8 +660,9 @@ function connect() {
       case "cursors": B.cursors = !!m.on; if (!B.cursors) B.board.clearCursors(); curBtn(); break;
       case "net": if (window.CN) CN.onNet(m); break; // someone else's ping, jitter and loss (class-net.js)
       case "follow": B.follow = m.on; applyAccess(); if (m.on && m.view && !B.me.teacher) B.board.setView(m.view); break;
+      case "lview": lessonFollow(m); break;
       case "view": if (B.follow && !B.me.teacher) B.board.setView(m.v); break;
-      case "people": presencePops(m.people); if (B.board) B.board.keepLive(m.people.map((p) => p.id)); $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${p.hand ? "✋ " : ""}${esc(p.name)}</span>`).join(""); drawPeople(m.people); break;
+      case "people": if (B.me && B.me.teacher && lessonOpen()) lessonTell(); presencePops(m.people); if (B.board) B.board.keepLive(m.people.map((p) => p.id)); $("#people").innerHTML = m.people.map((p) => `<span>${p.teacher ? "👩‍🏫 " : ""}${p.hand ? "✋ " : ""}${esc(p.name)}</span>`).join(""); drawPeople(m.people); break;
       case "chatlog": CH.list = m.msgs; drawChat(); break;
       case "chat": CH.list.push(m.msg); if (CH.list.length > 200) CH.list.shift(); drawChat(); if (B.me && m.msg.by !== B.me.id) notify("chat", m.msg); break;
       case "hand": if (B.me && m.id === B.me.id) setHand(m.on, true); if (m.on && B.me && m.id !== B.me.id && B.me.teacher) notify("hand", m); break;
@@ -1290,7 +1299,7 @@ const TB = { tabs: null, tab: "", tp: 0, pages: {}, views: {} };
 // Remember where each tab was (page and scroll), so switching tabs, switching browser tabs or reconnecting comes back to the same place.
 try { const s = JSON.parse(sessionStorage.getItem("cbv_" + SID) || "{}"); TB.pages = s.p || {}; TB.views = s.v || {}; } catch (e) {}
 const saveViews = throttle(() => { try { sessionStorage.setItem("cbv_" + SID, JSON.stringify({ p: TB.pages, v: TB.views })); } catch (e) {} }, 1000);
-function restoreView() { const c = curTab(), v = TB.views[c.id]; if (v && c.k !== "slides" && c.k !== "screen" && c.k !== "graph" && B.board) { B.board.setView(v); return true; } return false; }
+function restoreView() { const c = curTab(), v = TB.views[c.id]; if (v && c.k !== "slides" && c.k !== "screen" && c.k !== "graph" && c.k !== "lesson" && B.board) { B.board.setView(v); return true; } return false; }
 const tabList = () => TB.tabs && TB.tabs.length ? TB.tabs : [{ id: "b1", k: "board", title: "Board-1", pg: 0, n: 0 }];
 const curTab = () => tabList().find((x) => x.id === TB.tab) || tabList()[0];
 function tabLen(t) { if (t.k !== "board") return t.n; const L = tabList(), next = L.filter((x) => x.pg > t.pg).sort((a, b) => a.pg - b.pg)[0]; return (next ? next.pg : (B.pagesN || 1)) - t.pg; }
@@ -1301,7 +1310,7 @@ function tabsAdd(t) { const id = "t" + Date.now().toString(36);
   if (!B.me || !B.me.teacher) { if (canTabs()) sendMsg({ t: "tabadd", tab: { id, ...t } }); return; } sendTabs([...tabList(), { id, ...t }], id, 0); }
 function drawTabs(go) {
   const T = !!(B.me && B.me.teacher), S = canTabs(), cur = curTab(); $("#addmenu").classList.toggle("stu", !T); if (!S) $("#addmenu").hidden = true;
-  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!S && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "sheet" ? "📝" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : t.k === "yt" ? "▶️" : t.k === "doc" ? "📃" : t.k === "web" ? "🌐" : t.k === "screen" ? "🖥️" : "🖊️"} ${esc(t.title)}${(T || (S && t.by === B.me.id)) && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
+  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!S && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "sheet" ? "📝" : t.k === "lesson" ? "📖" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : t.k === "yt" ? "▶️" : t.k === "doc" ? "📃" : t.k === "web" ? "🌐" : t.k === "screen" ? "🖥️" : "🖊️"} ${esc(t.title)}${(T || (S && t.by === B.me.id)) && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
     + (S ? '<button class="ct" type="button" id="addtab" title="Add content">＋</button>' : "");
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = (e) => {
     const c = e.target.dataset.close;
@@ -1310,18 +1319,19 @@ function drawTabs(go) {
     if (S && b.dataset.tab !== cur.id) goTab(b.dataset.tab, TB.pages[b.dataset.tab] || 0); // back to the page it was on
   });
   if ($("#addtab")) $("#addtab").onclick = () => { $("#addmenu").hidden = !$("#addmenu").hidden; };
-  const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", yt = cur.k === "yt", web = cur.k === "doc" || cur.k === "web", stage = slides || scr || graph || yt || web, n = tabLen(cur);
-  $("#stagewrap").hidden = !stage; $("#board").style.display = stage ? "none" : "";
+  const slides = cur.k === "slides", scr = cur.k === "screen", graph = cur.k === "graph", yt = cur.k === "yt", web = cur.k === "doc" || cur.k === "web", stage = slides || scr || graph || yt || web, lesson = cur.k === "lesson", n = tabLen(cur);
+  $("#stagewrap").hidden = !stage; $("#board").style.display = stage || lesson ? "none" : ""; $("#lsn").hidden = !lesson;
   $("#slides").hidden = !slides; $("#screenvid").hidden = !scr; $("#graphframe").hidden = !graph; $("#ann").hidden = yt; $("#anntools").style.display = yt ? "none" : ""; $("#ytbox").hidden = !yt; $("#webframe").hidden = !web; // one drawing layer for every tab (the graph too); YouTube, Docs and websites need clicks and typing, so no drawing layer there
   if (graph && !$("#graphframe").getAttribute("src")) $("#graphframe").src = `/class-graph?c=${SID}&embed=1${SQ.replace("?", "&")}`;
   if (slides) { const src = cur.url + "/embed?start=false&loop=false&rm=minimal&slide=" + (TB.tp + 1); if ($("#slides").src !== src) $("#slides").src = src; }
   if (scr) showScreen(cur.key);
   if (web && $("#webframe").getAttribute("src") !== cur.url) { webLoading(cur.url); if (cur.by) $("#webframe").setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups"); else $("#webframe").removeAttribute("sandbox"); $("#webframe").src = cur.url; } // a student's page can't move the class away else if (!web) webLoading("");
   if (yt) ytApply(cur); else if (YTS.p) { try { YTS.p.pauseVideo(); } catch (e) {} }
-  annLayer(stage ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
+  annLayer(lesson ? "ls:" + cur.lid : stage ? (slides ? cur.id + ":" + TB.tp : cur.id) : "");
+  if (lesson) lessonShow(cur);
   if ((graph || web) && ANN.on && window.TBX) TBX.pick("select"); // on the graph, start by using the graph itself
   if (stage) fitStage();
-  else if (go && B.board) B.board.scrollToPage(Math.max(0, cur.pg + Math.min(TB.tp, Math.max(0, n - 1))));
+  else if (go && !lesson && B.board) B.board.scrollToPage(Math.max(0, cur.pg + Math.min(TB.tp, Math.max(0, n - 1))));
   $("#pnav").hidden = !(slides || cur.k === "pdf" || cur.k === "sheet");
   $("#plabel").textContent = slides ? `Slide ${TB.tp + 1}` : `${Math.min(TB.tp + 1, n)} of ${n}`;
   $("#pprev").hidden = $("#pnext").hidden = !S;
@@ -1343,6 +1353,7 @@ $("#addmenu").onclick = (e) => {
   if (k === "doc") return addDoc();
   if (k === "web") return addWeb();
   if (k === "ws") return addWorksheet();
+  if (k === "lesson") return lessonDialog();
   if (k === "cam") return addCamera();
   if (k === "board") { const first = B.pagesN || 1, nb = tabList().filter((x) => x.k === "board").length + 1; if (!B.me.teacher) return tabsAdd({ k: "board", title: "Board" }); sendMsg({ t: "page" }); return tabsAdd({ k: "board", title: "Board-" + nb, pg: first, n: 0 }); }
   const u = prompt("Paste the Google Slides link (Share → Anyone with the link can view):") || "", mt = u.match(/https:\/\/docs\.google\.com\/presentation\/d\/[A-Za-z0-9_-]{10,100}/);
@@ -1574,14 +1585,21 @@ function fitStage() {
   const c = $("#ann"), dpr = window.devicePixelRatio || 1; c.width = Math.round(width * dpr); c.height = Math.round(width / ar * dpr); annDraw();
 }
 const quizOpen = () => !!QS.st; // the live quiz covers the board: the drawing tools then write on the quiz
-const annCv = () => $(quizOpen() ? "#qann" : "#ann");
+const lessonOpen = () => !$("#lsn").hidden;
+const annCv = () => $(quizOpen() ? "#qann" : lessonOpen() ? "#lann" : "#ann");
+// Where the 0..1 points of a stroke fall on a canvas. The lesson canvas covers only what is in view of a long sheet, so it moves with the scrolling.
+function annMap(c) {
+  if (c.id !== "lann") return { sx: c.width, sy: c.height, ox: 0, oy: 0 };
+  const f = $("#lsframe").getBoundingClientRect(), r = c.getBoundingClientRect(), d = c.width / Math.max(1, r.width);
+  return { sx: f.width * d, sy: f.width / LS_W * LS_H * d, ox: (f.left - r.left) * d, oy: (f.top - r.top) * d };
+}
 function annLayer(layer) { ANN.under = layer; if (quizOpen()) layer = QS.view === "q" && QS.st.rid ? `qz:${QS.st.rid}:${QS.i}` : ""; if (layer === ANN.layer) return; ANN.layer = layer; ANN.cur = null; ANN.list = []; annDraw(); if (layer) sendMsg({ t: "annget", layer }); }
 function annStroke(cx, st) {
-  const c = cx.canvas, p = st.p; if (p.length < 2) return;
-  cx.strokeStyle = c.id === "qann" && ANN.dark && ({ "#1f4fd1": "#6ea8ff", "#d62828": "#ff6b6b", "#1a8a3a": "#4ade80", "#1b1d24": "#ffffff" })[st.c] || st.c; cx.globalAlpha = st.c === "#f5c400" ? 0.45 : 1; cx.lineWidth = st.w * c.width / 1000 * (st.c === "#f5c400" ? 4 : 1);
-  cx.lineCap = cx.lineJoin = "round"; cx.beginPath(); cx.moveTo(p[0] * c.width, p[1] * c.height);
-  for (let i = 2; i < p.length; i += 2) cx.lineTo(p[i] * c.width, p[i + 1] * c.height);
-  if (p.length === 2) cx.lineTo(p[0] * c.width + 0.1, p[1] * c.height); cx.stroke(); cx.globalAlpha = 1;
+  const c = cx.canvas, p = st.p; if (p.length < 2) return; const { sx, sy, ox, oy } = annMap(c), X = (v) => v * sx + ox, Y = (v) => v * sy + oy;
+  cx.strokeStyle = (c.id === "qann" ? ANN.dark : c.id === "lann" && LS.dark) && ({ "#1f4fd1": "#6ea8ff", "#d62828": "#ff6b6b", "#1a8a3a": "#4ade80", "#1b1d24": "#ffffff" })[st.c] || st.c; cx.globalAlpha = st.c === "#f5c400" ? 0.45 : 1; cx.lineWidth = st.w * sx / 1000 * (st.c === "#f5c400" ? 4 : 1);
+  cx.lineCap = cx.lineJoin = "round"; cx.beginPath(); cx.moveTo(X(p[0]), Y(p[1]));
+  for (let i = 2; i < p.length; i += 2) cx.lineTo(X(p[i]), Y(p[i + 1]));
+  if (p.length === 2) cx.lineTo(X(p[0]) + 0.1, Y(p[1])); cx.stroke(); cx.globalAlpha = 1;
 }
 function annDraw() { const cx = annCv().getContext("2d"); cx.clearRect(0, 0, cx.canvas.width, cx.canvas.height); ANN.list.forEach((st) => annStroke(cx, st)); if (ANN.cur) annStroke(cx, ANN.cur); }
 function annCanDraw() { return B.ready && B.me && B.me.writable !== false && (B.me.teacher || permOn("draw", B.me.id)); } // same rule as the board: the student holding the pen may draw
@@ -1592,34 +1610,119 @@ function penBlocked() { // pressed on the board but can't write: say why (at mos
   else if (B.me && !B.me.writable) toast("This board is read-only now.", true);
   else if (B.me && !B.me.teacher) toast("Your teacher has turned drawing off. Ask them to turn it on.", true);
 }
-["#ann", "#qann"].forEach((sel) => {
-  const c = $(sel), pt = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+["#ann", "#qann", "#lann"].forEach((sel) => {
+  const c = $(sel), pt = (e) => { const r = c.getBoundingClientRect(); const k = c.width / r.width, m = annMap(c); return [((e.clientX - r.left) * k - m.ox) / m.sx, ((e.clientY - r.top) * k - m.oy) / m.sy]; };
   // Eraser: strokes under the pointer go (your own; the teacher can erase anyone's).
-  const rub = (e) => { const [x, y] = pt(e), r = c.getBoundingClientRect(), tol = 12 / Math.max(r.width, 1), hit = [];
-    ANN.list.forEach((st) => { if (!(B.me.teacher || st.by === B.me.id)) return; for (let i = 0; i < st.p.length; i += 2) if (Math.hypot(st.p[i] - x, (st.p[i + 1] - y) * r.height / r.width) < tol) { hit.push(st.id); break; } });
+  const rub = (e) => { const [x, y] = pt(e), m = annMap(c), tol = 12 * (c.width / Math.max(c.getBoundingClientRect().width, 1)) / m.sx, hit = [];
+    ANN.list.forEach((st) => { if (!(B.me.teacher || st.by === B.me.id)) return; for (let i = 0; i < st.p.length; i += 2) if (Math.hypot(st.p[i] - x, (st.p[i + 1] - y) * m.sy / m.sx) < tol) { hit.push(st.id); break; } });
     if (hit.length) { ANN.list = ANN.list.filter((st) => !hit.includes(st.id)); annDraw(); sendMsg({ t: "anndel", layer: ANN.layer, ids: hit }); } };
   c.addEventListener("pointerdown", (e) => { if (ANN.on && ANN.erase && annCanDraw()) { c.setPointerCapture(e.pointerId); ANN.rubbing = true; rub(e); } }, true);
   c.addEventListener("pointermove", (e) => { if (ANN.rubbing) rub(e); }, true);
   c.addEventListener("pointerup", () => { ANN.rubbing = false; }, true);
   let penAt = 0, curId = null; // palm rejection, as on the board: the pen wins over touches
   // Quiz: a plain tap on an answer or button still presses it while the pen is on.
-  const tapThrough = (e) => { if (sel !== "#qann") return false; c.style.pointerEvents = "none"; const t = document.elementFromPoint(e.clientX, e.clientY); c.style.pointerEvents = "";
-    const b = t && t.closest("#qsbody button,#qsbody input,#qsbody label,#qsbody summary,#qsbody a"); if (!b) return false; b.click(); return true; };
+  const tapThrough = (e) => { if (sel === "#ann") return false; c.style.pointerEvents = "none"; const t = document.elementFromPoint(e.clientX, e.clientY); c.style.pointerEvents = "";
+    const b = t && t.closest("#qsbody button,#qsbody input,#qsbody label,#qsbody summary,#qsbody a,#lscroll button,#lscroll summary,#lscroll a"); if (!b) return false; b.click(); return true; };
   c.addEventListener("pointerdown", (e) => { if (e.pointerType === "pen") penAt = Date.now(); if (ANN.on && !annCanDraw()) return penBlocked(); if (!ANN.on || ANN.erase) return;
     if (e.pointerType === "touch" && (ANN.cur || Date.now() - penAt < 500)) return; c.setPointerCapture(e.pointerId); curId = e.pointerId;
     ANN.cur = { id: "a" + Math.random().toString(36).slice(2, 12), c: ANN.color, w: 3, p: pt(e) }; annDraw(); });
   c.addEventListener("pointermove", (e) => { if (e.pointerType === "pen") penAt = Date.now(); if (!ANN.cur || e.pointerId !== curId) return; const q = pt(e), p = ANN.cur.p;
-    if (Math.hypot(q[0] - p[p.length - 2], (q[1] - p[p.length - 1]) * c.height / c.width) > 0.002 && p.length < 3990) { p.push(q[0], q[1]); annDraw(); } });
+    if (Math.hypot(q[0] - p[p.length - 2], (q[1] - p[p.length - 1]) * annMap(c).sy / annMap(c).sx) > 0.002 && p.length < 3990) { p.push(q[0], q[1]); annDraw(); } });
   const up = (e) => { if (!ANN.cur || e.pointerId !== curId) return; const st = ANN.cur; ANN.cur = null;
     if (st.p.length <= 4 && e.type === "pointerup" && tapThrough(e)) return annDraw();
-    st.p = st.p.map((x) => Math.round(x * 10000) / 10000); ANN.list.push({ ...st, by: B.me.id }); annDraw(); sendMsg({ t: "ann", layer: ANN.layer, st }); };
+    const dp = sel === "#lann" ? 1e6 : 1e4; st.p = st.p.map((x) => Math.round(Math.max(0, Math.min(1, x)) * dp) / dp); ANN.list.push({ ...st, by: B.me.id }); annDraw(); sendMsg({ t: "ann", layer: ANN.layer, st }); };
   c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
 });
-$("#annpen").onclick = () => { ANN.on = !ANN.on; $("#annpen").setAttribute("aria-pressed", String(ANN.on)); $("#ann").classList.toggle("off", !ANN.on); $("#qann").classList.toggle("off", !ANN.on); };
+$("#annpen").onclick = () => { ANN.on = !ANN.on; $("#annpen").setAttribute("aria-pressed", String(ANN.on)); $("#ann").classList.toggle("off", !ANN.on); $("#qann").classList.toggle("off", !ANN.on); $("#lann").classList.toggle("off", !ANN.on); };
 document.querySelectorAll("[data-ac]").forEach((b) => b.onclick = () => { ANN.color = b.dataset.ac; document.querySelectorAll("[data-ac]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (!ANN.on) $("#annpen").click(); });
 $("#annundo").onclick = () => ANN.layer && sendMsg({ t: "annclear", layer: ANN.layer });
 $("#annall").onclick = () => ANN.layer && confirm("Clear everyone's drawing on this page?") && sendMsg({ t: "annclear", layer: ANN.layer, all: true });
 $("#screenvid").addEventListener("resize", fitStage); window.addEventListener("resize", () => { if (!$("#stagewrap").hidden) fitStage(); });
+
+// ---------- Course lesson tab: the lesson's text on a sheet of fixed width (zoomed to fit), with the drawing layer on top ----------
+const LS_W = 960, LS_H = 24000, LS = { data: {}, id: 0, dark: false, y: {}, o: {}, told: 0 };
+function lessonFit() {
+  if (!lessonOpen()) return;
+  const sc = $("#lscroll"), f = $("#lsframe"), c = $("#lann"), P = sc.clientWidth - 28, phone = P < 680;
+  f.style.zoom = phone ? 1 : Math.min(1, P / LS_W); f.style.width = (phone ? P : LS_W) + "px";
+  const d = Math.min(2, window.devicePixelRatio || 1), w = sc.clientWidth, h = sc.clientHeight;
+  c.style.width = w + "px"; c.style.height = h + "px"; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  const g = (getComputedStyle($("#lsbody")).backgroundColor.match(/[\d.]+/g) || []).map(Number); LS.dark = g.length >= 3 && g[0] + g[1] + g[2] < 380;
+  annDraw();
+}
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => lessonFit()); ro.observe($("#lsn")); ro.observe($("#lsbody")); }
+const lessonGet = (id, key) => api(`/api/classboard/${SID}/lesson${SQ ? SQ + "&" : "?"}l=${id}${key ? "&key=" + key : ""}`).then((r) => r.lesson);
+async function lessonShow(t) {
+  if (LS.id === t.lid) return lessonFit();
+  LS.id = t.lid; $("#lsbar").innerHTML = ""; $("#lsbody").innerHTML = '<p class="muted">Opening the lesson…</p>'; lessonFit();
+  let l = LS.data[t.lid];
+  try { l = l || (LS.data[t.lid] = await lessonGet(t.lid, t.key)); } catch (e) { if (LS.id === t.lid) { LS.id = 0; $("#lsbody").innerHTML = `<p>${esc(e.message)}</p>`; } return; }
+  if (LS.id !== t.lid) return; // another lesson was opened meanwhile
+  const T = B.me && B.me.teacher, yt = ytId(l.video || ""), body = $("#lsbody");
+  body.innerHTML = `<p class="muted" style="margin:0">${esc(l.course)}${l.unit ? " › " + esc(l.unit) : ""}</p><h1>${esc(l.title)}</h1>`
+    + (l.objectives ? `<div class="objectives"><p class="eyebrow">YOU WILL LEARN TO</p><ul>${l.objectives.split("\n").filter((s) => s.trim()).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : "")
+    + (l.content ? lessonHtml(l.content) : `<p class="muted">This lesson's notes are a PDF.${T ? " Press Notes as pages to put them on the board, where everyone can write on them." : " Your teacher will open them for you."}</p>`);
+  body.querySelectorAll("img").forEach((i) => { i.loading = "eager"; }); // every picture loads, so the sheet is equally long for everyone
+  body.querySelectorAll("a[href]").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
+  if (typeof mathify === "function") mathify(body);
+  $("#lsbar").innerHTML = !T ? "" : `<button class="btn small" type="button" data-ls="quiz" ${l.questions ? "" : "disabled"}>📝 ${l.questions ? `Start quiz (${l.questions} questions)` : "No quiz yet"}</button>${l.pdf ? '<button class="btn secondary small" type="button" data-ls="pdf">📄 Notes as pages</button>' : ""}${yt ? '<button class="btn secondary small" type="button" data-ls="video">▶️ Play the video</button>' : ""}<span style="flex:1"></span><button class="btn secondary small" type="button" data-ls="prev" ${l.prev ? "" : "disabled"}>← Previous lesson</button><button class="btn secondary small" type="button" data-ls="next" ${l.next ? "" : "disabled"}>Next lesson →</button>`;
+  lessonOpenBoxes(LS.o[t.lid] || []); lessonFit(); $("#lscroll").scrollTop = (LS.y[t.lid] || 0) * lessonZoom(); if (T) lessonTell();
+}
+const lessonZoom = () => $("#lsframe").getBoundingClientRect().width / LS_W;
+const lessonBoxes = () => [...$("#lsbody").querySelectorAll("details")];
+function lessonOpenBoxes(o) { lessonBoxes().forEach((d, i) => { d.open = o.includes(i); }); }
+// The teacher's reading place goes to everyone while "Follow me" is on; opened solutions always do, so the writing stays on the right line.
+const lessonTell = throttle(() => { if (B.me && B.me.teacher && LS.id && LS.data[LS.id] && lessonOpen()) sendMsg({ t: "lview", l: LS.id, y: Math.max(0, Math.round($("#lscroll").scrollTop / lessonZoom())), o: lessonBoxes().flatMap((d, i) => (d.open ? [i] : [])) }); }, 120);
+function lessonFollow(m) {
+  if (!B.me || B.me.teacher) return; LS.o[m.l] = m.o; if (B.follow) LS.y[m.l] = m.y;
+  if (LS.id !== m.l || !LS.data[m.l] || !lessonOpen()) return;
+  lessonOpenBoxes(m.o); if (B.follow) $("#lscroll").scrollTop = m.y * lessonZoom(); annDraw();
+}
+$("#lscroll").addEventListener("scroll", () => { if (!LS.id || !LS.data[LS.id]) return; annDraw(); LS.y[LS.id] = $("#lscroll").scrollTop / lessonZoom(); lessonTell(); }, { passive: true });
+$("#lsbody").addEventListener("click", (e) => { if (!e.target.closest("summary")) return;
+  if (!B.me || !B.me.teacher) { e.preventDefault(); return toast("Your teacher opens the solutions in class."); }
+  setTimeout(() => { LS.o[LS.id] = lessonBoxes().flatMap((d, i) => (d.open ? [i] : [])); lessonTell(); annDraw(); }, 0); });
+// Pen on: the wheel and two fingers still scroll the lesson under the drawing layer.
+(() => { const c = $("#lann"), sc = $("#lscroll"), F = new Map();
+  c.addEventListener("wheel", (e) => { if (e.ctrlKey) return; e.preventDefault(); sc.scrollTop += e.deltaY * (e.deltaMode ? 30 : 1); }, { passive: false });
+  c.addEventListener("pointerdown", (e) => { if (e.pointerType !== "touch") return; F.set(e.pointerId, e.clientY); if (F.size > 1) { ANN.cur = null; annDraw(); } });
+  c.addEventListener("pointermove", (e) => { if (F.size < 2 || !F.has(e.pointerId)) return; sc.scrollTop += (F.get(e.pointerId) - e.clientY) / F.size; F.set(e.pointerId, e.clientY); });
+  ["pointerup", "pointercancel"].forEach((t) => c.addEventListener(t, (e) => F.delete(e.pointerId))); })();
+$("#lsbar").onclick = async (e) => {
+  const b = e.target.closest("[data-ls]"), l = LS.data[LS.id]; if (!b || !l) return; const k = b.dataset.ls;
+  try {
+    if (k === "quiz") { await quizDialog("course"); $("#qsc").value = String(l.courseId); await quizTopics(); $("#qst").value = String(l.id); quizCount(); return; }
+    if (k === "video") return tabsAdd({ k: "yt", title: l.title.slice(0, 40), pg: 0, n: 0, vid: ytId(l.video), play: false, at: 0 });
+    b.disabled = true;
+    if (k === "pdf") { const r = await fetch(`/api/classboard/${SID}/lesson-file${SQ ? SQ + "&" : "?"}l=${l.id}`, { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not open the PDF notes."); await addPdfFile(new File([await r.blob()], l.title.slice(0, 36) + ".pdf", { type: "application/pdf" })); }
+    if (k === "prev" || k === "next") { const n = LS.data[l[k]] = await lessonGet(l[k]), at = curTab().id; sendTabs(tabList().map((t) => (t.id === at ? { ...t, lid: n.id, key: n.key, title: n.title.slice(0, 40) } : t)), at, 0); }
+  } catch (x) { toast(x.message, true); }
+  b.disabled = false;
+};
+async function lessonDialog() {
+  const c = $("#lsc"), d = $("#lsdlg"); d.showModal(); if (LS.courses) return;
+  c.innerHTML = "<option value=''>Loading…</option>"; $("#lsl").innerHTML = "";
+  try { LS.courses = (await api(`/api/classboard/${SID}/lessons`)).courses;
+    const opt = (x) => `<option value="${x.id}">${esc(x.title)}${x.published ? "" : " (draft)"}</option>`, mine = LS.courses.filter((x) => x.mine), rest = LS.courses.filter((x) => !x.mine);
+    c.innerHTML = mine.length && rest.length ? `<optgroup label="This class's courses">${mine.map(opt).join("")}</optgroup><optgroup label="Other courses">${rest.map(opt).join("")}</optgroup>` : LS.courses.map(opt).join("") || "<option value=''>No lessons yet</option>";
+    let last = ""; try { last = localStorage.getItem("sa-lcourse") || ""; } catch (e) {} if (LS.courses.some((x) => String(x.id) === last && (x.mine || !mine.length))) c.value = last;
+    await lessonList();
+  } catch (e) { LS.courses = null; d.close(); toast(e.message, true); }
+}
+async function lessonList() {
+  const id = $("#lsc").value; if (!id) return; $("#lsl").innerHTML = "<option value=''>Loading…</option>";
+  const L = (await api(`/api/classboard/${SID}/lessons?course=${id}`)).lessons, U = new Map(); if ($("#lsc").value !== id) return;
+  L.forEach((x) => { const u = x.unit || "Lessons"; if (!U.has(u)) U.set(u, []); U.get(u).push(x); });
+  $("#lsl").innerHTML = [...U].map(([u, l]) => `<optgroup label="${esc(u)}">${l.map((x) => `<option value="${x.id}">${esc(x.title)}</option>`).join("")}</optgroup>`).join("");
+}
+$("#lsc").onchange = () => { try { localStorage.setItem("sa-lcourse", $("#lsc").value); } catch (e) {} lessonList().catch((e) => toast(e.message, true)); };
+$("#lsx").onclick = () => $("#lsdlg").close();
+$("#lsgo").onclick = async (e) => {
+  const id = Number($("#lsl").value); if (!id) return toast("Choose a lesson.", true);
+  const open = tabList().find((t) => t.k === "lesson" && t.lid === id); if (open) { $("#lsdlg").close(); return goTab(open.id, 0); }
+  e.target.disabled = true; try { const l = LS.data[id] = await lessonGet(id); $("#lsdlg").close(); tabsAdd({ k: "lesson", title: l.title.slice(0, 40), pg: 0, n: 0, lid: id, key: l.key }); } catch (x) { toast(x.message, true); }
+  e.target.disabled = false;
+};
 
 // ---------- Live quiz / poll ----------
 const QZ = { q: null, mine: null, stat: null, correct: undefined, qid: 0 };
@@ -1916,7 +2019,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   popE.style.width = "auto"; popE.innerHTML = '<button type="button" data-inkall style="color:#b42318;white-space:nowrap">🗑️ Delete all ink</button>';
   const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", gap: "Insert space", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
   const native = (label) => { const bar = q("#board .sb-bar"); return bar && [...bar.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || b.title || "").startsWith(label)); };
-  const onStage = () => quizOpen() || !q("#stagewrap").hidden; // a drawing layer is on top (slides, graph, a live quiz…)
+  const onStage = () => quizOpen() || lessonOpen() || !q("#stagewrap").hidden; // a drawing layer is on top (slides, graph, a live quiz…)
   const BOARD_ONLY = ["text", "shapes", "geo", "laser", "gap", "redo", "page", "math"];
   let cur = "pen";
   const press = (k) => { cur = k; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k || (k in { line: 1, arrow: 1, rect: 1, ellipse: 1 } && b.dataset.k === "shapes")))); };
@@ -2104,7 +2207,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   const typing = (t) => !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|MATH-FIELD)$/.test(t.tagName));
   function hotkey(e) {
     const k = KEYMAP[e.key.toLowerCase()]; if (!k || e.defaultPrevented || !B.ready || document.querySelector("dialog[open],.cb-view")) return false;
-    if (onStage() ? !["select", "pen", "hl", "eraser"].includes(k) || !annCanDraw() || (!quizOpen() && q("#anntools").style.display === "none") : q("#board").contains(e.target)) return false;
+    if (onStage() ? !["select", "pen", "hl", "eraser"].includes(k) || !annCanDraw() || (!quizOpen() && !lessonOpen() && q("#anntools").style.display === "none") : q("#board").contains(e.target)) return false;
     TBX.pick(k); if (onStage() && k !== "select") { try { document.activeElement.blur(); } catch (x) {} window.focus(); }
     return true;
   }

@@ -9,6 +9,7 @@ import { currentUser, fail, int, json, readJson, text } from "./platform";
 import { deletedFate, liveBySeries, seriesId, slotContinues } from "./class-rules";
 import { validTimeZone } from "./reschedule-slots";
 import { viewAsCookie } from "./viewas";
+import { clearMarkOnMove } from "./attendance";
 import { calendarsOff, forgetCalendar, releaseCalendars } from "./calendar-off";
 
 type Row = Record<string, unknown>;
@@ -212,6 +213,8 @@ async function syncRoutes(request: Request, env: Env, p: string, method: string)
       saved++;
       if (old && old.gcal_status === "confirmed" && String(old.title) === title && String(old.start_at) === start
         && String(old.end_at) === end && String(old.original_start_at ?? "") === original && String(old.meet_url ?? "") === meet) continue;
+      if (start > nowIso && (!old || String(old.start_at) !== start)) // no "old": it may have moved here from outside this date range
+        stmts.push(clearMarkOnMove(db, null, start, calendarId, eventId));
       stmts.push(db.prepare(`INSERT INTO class_sessions (calendar_id, event_id, title, start_at, end_at, original_start_at, gcal_status, meet_url)
         VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'confirmed', ?7)
         ON CONFLICT (calendar_id, event_id) DO UPDATE SET title = ?3, start_at = ?4, end_at = ?5, original_start_at = ?6, gcal_status = 'confirmed', meet_url = ?7, updated_at = datetime('now')`)
