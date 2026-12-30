@@ -1,9 +1,9 @@
 // Study tools around a lesson: course contents on the left; objectives, files, notes, bookmark and progress on the right.
 // On the course page: continue learning, search, bookmarks and quiz history. API: cloudflare/study.ts.
-// Only for data courses (Excel, SQL, Power BI…). Every other course keeps its page as it was;
+// Only for data courses (Excel, SQL, Power BI…) and Digital SAT Math Mastery. Every other course keeps its page as it was;
 // to switch the tools on everywhere, make usesStudyTools return true.
 (function () {
-  const usesStudyTools = (title) => window.courseGroup(title) === "Data";
+  const usesStudyTools = (title) => window.courseGroup(title) === "Data" || /^digital sat math/i.test(title);
   const when = (s) => { const d = new Date(String(s).replace(" ", "T") + "Z"); return isNaN(d) ? "" : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); };
   const wide = () => window.matchMedia("(min-width:1100px)").matches;
   const hasText = (l) => !!(l.hasContent || l.questionCount || l.fileKey || l.videoUrl);
@@ -85,7 +85,7 @@
     el.classList.remove("ls-on"); outline = null;
     if (!usesStudyTools(c.title)) return;
     const box = document.createElement("section"); box.className = "ls-tools"; box.setAttribute("aria-label", "Study tools");
-    box.innerHTML = `<div class="card"><h2 style="margin-top:0;font-size:1.1rem"><label for="ls-q">Search this course</label></h2><form class="ls-find" role="search"><input id="ls-q" type="search" maxlength="80" placeholder="Try: absolute reference"><button class="btn" type="submit">Search</button></form><div data-hits aria-live="polite"></div></div>`;
+    box.innerHTML = `<div class="card"><h2 style="margin-top:0;font-size:1.1rem"><label for="ls-q">Search this course</label></h2><form class="ls-find" role="search"><input id="ls-q" type="search" maxlength="80" placeholder="${/sat/i.test(c.title) ? "Try: slope" : "Try: absolute reference"}"><button class="btn" type="submit">Search</button></form><div data-hits aria-live="polite"></div></div>`;
     const at = el.querySelector(".cp-stats"); if (at) at.after(box); else el.append(box);
     const hits = box.querySelector("[data-hits]");
     box.querySelector("form").addEventListener("submit", async (e) => {

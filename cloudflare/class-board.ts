@@ -144,7 +144,7 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
       const q = "%" + (url.searchParams.get("q") || "").trim().slice(0, 80) + "%";
       const r = await env.DB.prepare(`SELECT q.id, q.stem, q.choices, q.correct_index AS correct, k.title AS skill, c.title AS course FROM bank_questions q
         JOIN bank_skills k ON k.id = q.skill_id JOIN courses c ON c.id = k.course_id
-        WHERE q.type = 'mcq' AND (q.stem LIKE ? OR k.title LIKE ? OR c.title LIKE ?) ORDER BY c.title, k.position, q.position LIMIT 25`).bind(q, q, q).all<Row>();
+        WHERE q.type = 'mcq' AND q.tags NOT LIKE '%mock%' AND (q.stem LIKE ? OR k.title LIKE ? OR c.title LIKE ?) ORDER BY c.title, k.position, q.position LIMIT 25`).bind(q, q, q).all<Row>();
       return json({ questions: r.results.map((x) => ({ ...x, choices: JSON.parse(String(x.choices || "[]")) })) });
     }
     if (m[2] === "/av") {

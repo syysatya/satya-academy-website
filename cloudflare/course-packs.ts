@@ -45,19 +45,22 @@ import excel2 from "../content/excel/packs/unit-2.json" with { type: "json" };
 import excel3 from "../content/excel/packs/unit-3.json" with { type: "json" };
 import excel4 from "../content/excel/packs/unit-4.json" with { type: "json" };
 import excel5 from "../content/excel/packs/unit-5.json" with { type: "json" };
+import sat1 from "../content/digital-sat-math/packs/unit-1.json" with { type: "json" };
+import satTests from "../content/digital-sat-math/packs/test-questions.json" with { type: "json" };
 import excel6 from "../content/excel/packs/unit-6.json" with { type: "json" };
 
 interface PackQ { difficulty: string; calculator?: number; stem: string; choices: string[]; correctIndex: number; explanation: string }
+interface PackB { type: "mcq" | "numeric"; difficulty: string; stem: string; choices?: string[]; correctIndex?: number; answers?: string[]; explanation: string; tags?: string } // question bank only: type-in questions and questions kept for practice tests
 interface PackF { kind: string; calculator: number; difficulty: string; stem: string; rubric: { points: number; criterion: string }[]; solution: string }
-interface Topic { lesson: string; focus: string; objectives?: string; bc?: boolean; was?: string; position?: number; existing?: { stem: string; difficulty: string; calculator: number }[]; questions: PackQ[]; frqs: PackF[] }
-export interface Pack { course: string; name: string; create?: boolean; topics: Topic[] }
+interface Topic { lesson: string; focus: string; objectives?: string; bc?: boolean; was?: string; position?: number; existing?: { stem: string; difficulty: string; calculator: number }[]; questions: PackQ[]; frqs: PackF[]; bank?: PackB[] }
+export interface Pack { course: string; name: string; create?: boolean; calculator?: number; topics: Topic[] } // calculator: 1 when a calculator is allowed on every question (Digital SAT)
 const CALC = [apCalc0, apCalc1, apCalc2, apCalc3, apCalc4, apCalc5, apCalc6, apCalc7, apCalc8, apCalc9, apCalc10] as { name: string; topics: Topic[] }[];
 function calculus(course: string, bc: boolean): Pack[] {
   let position = 0; // Unit 0 comes first, so topic 1.1 is number 1, as in the AB course already on the site
   return CALC.map((u) => ({ course, name: u.name, create: true, topics: u.topics.filter((t) => bc || !t.bc).map((t) => ({ ...t, position: position++ })) })).filter((u) => u.topics.length);
 }
 const PACKS: Pack[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack, ...calculus("AP Calculus AB", false), ...calculus("AP Calculus BC", true), geometry1 as Pack, geometry2 as Pack, geometry3 as Pack, geometry4 as Pack, geometry5 as Pack, geometry6 as Pack, geometry7 as Pack, geometry8 as Pack, geometry9 as Pack, geometry10 as Pack,
-  ...([preCalc11_1, preCalc11_2, preCalc11_3, preCalc11_4, preCalc11_5, preCalc11_6, preCalc11_7, preCalc11_8, preCalc11_9] as Pack[]), excel1 as Pack, excel2 as Pack, excel3 as Pack, excel4 as Pack, excel5 as Pack, excel6 as Pack];
+  ...([preCalc11_1, preCalc11_2, preCalc11_3, preCalc11_4, preCalc11_5, preCalc11_6, preCalc11_7, preCalc11_8, preCalc11_9] as Pack[]), excel1 as Pack, excel2 as Pack, excel3 as Pack, excel4 as Pack, excel5 as Pack, excel6 as Pack, sat1 as Pack, satTests as Pack];
 const FRQ_MINUTES = 17;
 
 // "**Medium · Calculator** · " in front of a lesson question, like the Low/Medium/High labels of the Class 10 course.
@@ -69,7 +72,8 @@ export const quizStem = (q: { difficulty: string; calculator?: number; stem: str
 const flat = (pack: Pack) => ({
   topics: pack.topics.map((t) => ({ lesson: t.lesson, focus: t.focus, heading: t.focus.split("\n")[0], pos: t.position ?? 0, obj: t.objectives || "", was: t.was || "" })),
   old: pack.topics.flatMap((t) => (t.existing || []).map((q) => ({ lesson: t.lesson, stem: q.stem, tagged: quizStem(q), d: q.difficulty, c: q.calculator }))),
-  qs: pack.topics.flatMap((t) => t.questions.map((q, i) => ({ lesson: t.lesson, pos: 100 + i, stem: q.stem, tagged: quizStem(q), choices: JSON.stringify(q.choices), ok: q.correctIndex, ex: q.explanation, d: q.difficulty || "medium", c: q.calculator ?? 0 }))),
+  qs: pack.topics.flatMap((t) => t.questions.map((q, i) => ({ lesson: t.lesson, pos: 100 + i, stem: q.stem, tagged: quizStem(q), choices: JSON.stringify(q.choices), ok: q.correctIndex, ex: q.explanation, d: q.difficulty || "medium", c: q.calculator ?? pack.calculator ?? 0 }))),
+  extra: pack.topics.flatMap((t) => (t.bank || []).map((q, i) => ({ lesson: t.lesson, pos: 300 + i, type: q.type, stem: q.stem, d: q.difficulty, c: pack.calculator ?? 0, choices: JSON.stringify(q.type === "numeric" ? q.answers : q.choices), ok: q.correctIndex ?? null, ex: q.explanation, tags: q.tags || "" }))),
   frqs: pack.topics.flatMap((t) => t.frqs.map((q, i) => ({ lesson: t.lesson, pos: 200 + i, stem: q.stem, d: q.difficulty, c: q.calculator, rubric: JSON.stringify(q.rubric), pts: q.rubric.reduce((s, r) => s + r.points, 0), ex: q.solution, tags: q.kind }))),
 });
 const J = (k: string) => `json_extract(j.value,'$.${k}')`;
@@ -81,9 +85,10 @@ async function status(db: D1Database, courseId: number, pack: Pack) {
   const has = pack.create ? "1" : `EXISTS (SELECT 1 FROM lessons l WHERE l.course_id=?1 AND l.title=${J("lesson")})`;
   const r = await db.prepare(`SELECT (SELECT COUNT(*) FROM json_each(?2) j ${LESSON}) AS ls,
       (SELECT COUNT(*) FROM json_each(?3) j WHERE ${has} AND NOT EXISTS (SELECT 1 FROM lesson_questions q JOIN lessons l ON l.id=q.lesson_id WHERE l.course_id=?1 AND l.title=${J("lesson")} AND q.stem=${J("tagged")})) AS qs,
-      (SELECT COUNT(*) FROM json_each(?4) j WHERE ${has} AND NOT EXISTS (SELECT 1 FROM bank_questions b JOIN bank_skills s ON s.id=b.skill_id JOIN lessons l ON l.id=s.lesson_id WHERE l.course_id=?1 AND l.title=${J("lesson")} AND b.type='frq' AND b.stem=${J("stem")})) AS fr`)
-    .bind(courseId, JSON.stringify(f.topics.map((t) => ({ lesson: t.lesson }))), JSON.stringify(f.qs.map((q) => ({ lesson: q.lesson, tagged: q.tagged }))), JSON.stringify(f.frqs.map((q) => ({ lesson: q.lesson, stem: q.stem })))).first<{ ls: number; qs: number; fr: number }>();
-  const ls = pack.create ? pack.topics.length : r?.ls, qs = r?.qs, fr = r?.fr;
+      (SELECT COUNT(*) FROM json_each(?4) j WHERE ${has} AND NOT EXISTS (SELECT 1 FROM bank_questions b JOIN bank_skills s ON s.id=b.skill_id JOIN lessons l ON l.id=s.lesson_id WHERE l.course_id=?1 AND l.title=${J("lesson")} AND b.type='frq' AND b.stem=${J("stem")})) AS fr,
+      (SELECT COUNT(*) FROM json_each(?5) j WHERE ${has} AND NOT EXISTS (SELECT 1 FROM bank_questions b JOIN bank_skills s ON s.id=b.skill_id JOIN lessons l ON l.id=s.lesson_id WHERE l.course_id=?1 AND l.title=${J("lesson")} AND b.type=${J("type")} AND b.stem=${J("stem")})) AS ex`)
+    .bind(courseId, JSON.stringify(f.topics.map((t) => ({ lesson: t.lesson }))), JSON.stringify(f.qs.map((q) => ({ lesson: q.lesson, tagged: q.tagged }))), JSON.stringify(f.frqs.map((q) => ({ lesson: q.lesson, stem: q.stem }))), JSON.stringify(f.extra.map((q) => ({ lesson: q.lesson, type: q.type, stem: q.stem })))).first<{ ls: number; qs: number; fr: number; ex: number }>();
+  const ls = pack.create ? pack.topics.length : r?.ls, qs = (r?.qs ?? 0) + (r?.ex ?? 0), fr = r?.fr;
   return { name: pack.name, topics: pack.topics.length, found: ls ?? 0, newQuestions: qs ?? 0, newFrqs: fr ?? 0 };
 }
 
@@ -124,6 +129,11 @@ export async function loadPack(db: D1Database, courseId: number, pack: Pack) {
     db.prepare(`INSERT OR IGNORE INTO bank_questions (skill_id,position,type,difficulty,calculator,stem,choices,correct_index,explanation,max_points,estimated_minutes,source,status,legacy_lesson_question_id)
       SELECT s.id,${J("pos")},'mcq',${J("d")},${J("c")},${J("stem")},q.choices,q.correct_index,q.explanation,1,CASE ${J("c")} WHEN 1 THEN 3 ELSE 2 END,'claude-draft','live',q.id
       FROM json_each(?2) j ${LESSON} JOIN bank_skills s ON s.lesson_id=l.id JOIN lesson_questions q ON q.lesson_id=l.id AND q.stem=${J("tagged")}`).bind(courseId, JSON.stringify(f.qs)),
+    // Type-in questions and test questions live in the question bank only.
+    db.prepare(`INSERT INTO bank_questions (skill_id,position,type,difficulty,calculator,stem,choices,correct_index,explanation,max_points,estimated_minutes,tags,source,status)
+      SELECT s.id,${J("pos")},${J("type")},${J("d")},${J("c")},${J("stem")},${J("choices")},${J("ok")},${J("ex")},1,2,${J("tags")},'claude-draft','live'
+      FROM json_each(?2) j ${LESSON} JOIN bank_skills s ON s.lesson_id=l.id
+      WHERE NOT EXISTS (SELECT 1 FROM bank_questions b WHERE b.skill_id=s.id AND b.type=${J("type")} AND b.stem=${J("stem")})`).bind(courseId, JSON.stringify(f.extra)),
     // Free-response questions live in the question bank only.
     db.prepare(`INSERT INTO bank_questions (skill_id,position,type,difficulty,calculator,stem,explanation,rubric,max_points,estimated_minutes,tags,source,status)
       SELECT s.id,${J("pos")},'frq',${J("d")},${J("c")},${J("stem")},${J("ex")},${J("rubric")},${J("pts")},CASE ${J("pts")} WHEN 9 THEN 15 WHEN 4 THEN 7 ELSE ${FRQ_MINUTES} END,${J("tags")},'claude-draft','live'

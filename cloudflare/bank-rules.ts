@@ -3,16 +3,18 @@
 // Spec: "Satya Academy Question Bank Specification" (Dec 2026).
 
 export type Row = Record<string, unknown>;
-export const TYPES = ["mcq", "frq"] as const;                       // "numeric" comes later
+import { parseAnswers } from "./numeric-answer";
+
+export const TYPES = ["mcq", "frq", "numeric"] as const;            // numeric: the student types a number; choices holds the accepted answers
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 export const SOURCES = ["original", "claude-draft", "adapted"] as const;
 export const STATUSES = ["draft", "reviewed", "live", "retired"] as const;
-export const TAGS = ["graph", "table", "word-problem", "proof", "real-world", "multi-step"] as const;
+export const TAGS = ["graph", "table", "word-problem", "proof", "real-world", "multi-step", "mock"] as const;
 export const MAX_IMPORT_ROWS = 500;
 
 export interface RubricItem { points: number; criterion: string }
 export interface BankQuestionInput {
-  type: "mcq" | "frq"; difficulty: string; calculator: 0 | 1;
+  type: "mcq" | "frq" | "numeric"; difficulty: string; calculator: 0 | 1;
   stem: string; choices: string[]; correctIndex: number | null; explanation: string;
   rubric: RubricItem[]; maxPoints: number; estimatedMinutes: number;
   graph: string; tags: string; source: string; status: string; author: string; teacherNotes: string;
@@ -65,8 +67,9 @@ function yesNo(v: unknown): 0 | 1 | null {
 export function normalizeBankQuestion(b: Row, defaults: { status?: string; source?: string } = {}): BankQuestionInput | string[] {
   const errors: string[] = [];
   const typeRaw = lower(b.type, 20);
-  const type = ["mcq", "multiple choice", "mc"].includes(typeRaw) ? "mcq" : ["frq", "free response", "fr", "written"].includes(typeRaw) ? "frq" : null;
-  if (!type) errors.push("Type must be mcq or frq.");
+  const type = ["mcq", "multiple choice", "mc"].includes(typeRaw) ? "mcq" : ["frq", "free response", "fr", "written"].includes(typeRaw) ? "frq"
+    : ["numeric", "number", "spr", "grid-in", "student-produced response"].includes(typeRaw) ? "numeric" : null;
+  if (!type) errors.push("Type must be mcq, numeric or frq.");
   const difficulty = lower(b.difficulty, 10);
   if (!(DIFFICULTIES as readonly string[]).includes(difficulty)) errors.push("Difficulty must be easy, medium or hard.");
   const calculator = yesNo(b.calculator);
@@ -97,6 +100,11 @@ export function normalizeBankQuestion(b: Row, defaults: { status?: string; sourc
     if (correctIndex === null || !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= Math.max(choices.length, 1)) errors.push("Correct must be one of the choice letters (A, B, C, D or E).");
     if (!explanation) errors.push("Multiple-choice questions need an explanation (the worked solution).");
     if (new Set(choices.map(normalizeText)).size !== choices.length) errors.push("Two choices are the same.");
+  } else if (type === "numeric") {
+    const list = parseAnswers(b.answers ?? b.correct);
+    if (!list) errors.push("A type-in question needs its answer as a number, such as 12, -3.5 or 7/2. Separate two accepted answers with |.");
+    else choices = list;
+    if (!explanation) errors.push("Type-in questions need an explanation (the worked solution).");
   } else if (type === "frq") {
     const r = parseRubric(b.rubric);
     if (typeof r === "string") errors.push(r); else rubric = r;
@@ -108,7 +116,7 @@ export function normalizeBankQuestion(b: Row, defaults: { status?: string; sourc
   }
   if (errors.length) return errors;
   return {
-    type: type as "mcq" | "frq", difficulty, calculator: calculator as 0 | 1, stem, choices, correctIndex, explanation,
+    type: type as "mcq" | "frq" | "numeric", difficulty, calculator: calculator as 0 | 1, stem, choices, correctIndex, explanation,
     rubric, maxPoints, estimatedMinutes: minutes, graph, tags: tags as string, source, status,
     author: str(b.author, 80), teacherNotes: str(b.teacherNotes ?? b.teacher_notes, 2000),
   };

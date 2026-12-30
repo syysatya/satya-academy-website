@@ -7,7 +7,7 @@ const B = {
   reset() { this.sub = "coverage"; this.editing = null; this.importRows = null; this.check = null; },
 };
 const BLETTERS = "ABCDE";
-const BTAGS = ["graph", "table", "word-problem", "proof", "real-world", "multi-step"];
+const BTAGS = ["graph", "table", "word-problem", "proof", "real-world", "multi-step", "mock"]; // mock: kept for SAT practice tests, never used in quizzes or homework
 const BSTATUS_CHIP = { live: "ok", reviewed: "", draft: "warn", retired: "bad" };
 const BFLAG_REASONS = { "wrong-answer": "Marked answer is wrong", mistake: "Mistake in question or choices", unclear: "Question is unclear",
   explanation: "Explanation doesn't help", display: "Maths or picture doesn't show", other: "Something else" };
@@ -108,7 +108,7 @@ async function bankBrowse() {
     <div><label>Difficulty</label>${sel("difficulty", [["", "Any"], ["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]])}</div>
     <div><label>Status</label>${sel("status", [["", "Not retired"], ["live", "Live"], ["reviewed", "Reviewed"], ["draft", "Draft"], ["retired", "Retired"], ["all", "All, with retired"]])}</div>
     <div><label>Calculator</label>${sel("calculator", [["", "Either"], ["yes", "Calculator"], ["no", "No calculator"]])}</div>
-    <div><label>Type</label>${sel("type", [["", "Either"], ["mcq", "Multiple choice"], ["frq", "Free response"]])}</div>
+    <div><label>Type</label>${sel("type", [["", "Either"], ["mcq", "Multiple choice"], ["numeric", "Type-in number"], ["frq", "Free response"]])}</div>
     <div><label>Search</label><input name="q" value="${esc(f.q)}" placeholder="Words in the question, or Q-000123" maxlength="30"></div></div>
     <label><input type="checkbox" name="untagged" value="1" ${f.untagged ? "checked" : ""}>Only questions whose tags still need checking</label>
     <label><input type="checkbox" name="flagged" value="1" ${f.flagged ? "checked" : ""}>Only questions students have flagged</label>
@@ -125,7 +125,7 @@ async function bankBrowse() {
   $("#blist").innerHTML = `<p><strong>${d.total}</strong> question${d.total === 1 ? "" : "s"}${d.total ? ` · showing ${d.offset + 1}–${end}` : ""}</p>
     <div class="card">${d.questions.map((q) => `<div class="qline"><div style="min-width:6.5rem"><code>${q.code}</code><br>${bStatusChip(q.status)}${q.openFlags ? `<br><span class="chip bad">⚑ ${q.openFlags}</span>` : ""}</div>
       <div class="main"><div class="clamp rich">${esc(q.stem)}</div>
-      <p class="hint">${esc(q.skill)}${q.subtopic ? " · " + esc(q.subtopic) : ""} · ${q.type === "mcq" ? "MCQ" : "FRQ · " + q.maxPoints + " pts"} · ${q.difficulty}${q.calculator ? " · calculator" : ""}${q.tags ? " · " + esc(q.tags) : ""}
+      <p class="hint">${esc(q.skill)}${q.subtopic ? " · " + esc(q.subtopic) : ""} · ${q.type === "mcq" ? "MCQ" : q.type === "numeric" ? "Type-in" : "FRQ · " + q.maxPoints + " pts"} · ${q.difficulty}${q.calculator ? " · calculator" : ""}${q.tags ? " · " + esc(q.tags) : ""}
         ${q.answered ? ` · answered ${q.answered}×, ${Math.round((100 * q.correctAnswers) / q.answered)}% right` : ""}${q.metadataReviewed ? "" : ' · <span class="chip warn">tags not checked</span>'}${q.version > 1 ? " · version " + q.version : ""}</p></div>
       <button class="btn secondary small" data-bedit="${q.id}">${q.status === "retired" ? "View" : "Edit"}</button></div>`).join("") || '<p class="muted">No questions match these filters.</p>'}</div>
     <div class="actions">${d.offset > 0 ? '<button class="btn secondary" id="bprev">← Previous</button>' : ""}${end < d.total ? '<button class="btn secondary" id="bnext">Next →</button>' : ""}</div>`;
@@ -142,7 +142,7 @@ async function bankEditor() {
     rubric: [], maxPoints: 1, estimatedMinutes: "", graph: "", tags: "", author: "", teacherNotes: "", skillId: Number(B.filters.skill) || "" }
     : (await api("/api/admin/bank/questions/" + B.editing)).question;
   const retired = q.status === "retired";
-  const choices = [...q.choices]; while (choices.length < 5) choices.push("");
+  const answers = q.type === "numeric" ? q.choices.join(" | ") : "", choices = q.type === "numeric" ? [] : [...q.choices]; while (choices.length < 5) choices.push("");
   const tags = (q.tags || "").split(/,\s*/).filter(Boolean);
   const opt = (v, l, cur) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${l}</option>`;
   $("#bsub").innerHTML = `<div class="card">${isNew ? "<h2 style=\"margin-top:0\">New question</h2>" : `<h2 style="margin-top:0"><code>${q.code}</code> ${bStatusChip(q.status)}</h2>
@@ -154,13 +154,14 @@ async function bankEditor() {
       : q.answered ? '<p class="hint">Students have answered this. Changing the question, choices, answer or rubric will save a <strong>new version</strong> and retire this one, so earlier scores stay correct. Fixing the explanation, tags or difficulty edits it in place.</p>' : ""}`}
   <form id="bform"><fieldset ${retired ? "disabled" : ""} style="border:0;padding:0;margin:0">
     <div class="row"><div><label for="bf-skill">Skill</label><select id="bf-skill" required><option value="">Choose a skill…</option>${bSkillOptions("", q.skillId)}</select></div>
-    <div><label for="bf-type">Type</label><select id="bf-type">${opt("mcq", "Multiple choice", q.type)}${opt("frq", "Free response", q.type)}</select></div>
+    <div><label for="bf-type">Type</label><select id="bf-type">${opt("mcq", "Multiple choice", q.type)}${opt("numeric", "Type-in number", q.type)}${opt("frq", "Free response", q.type)}</select></div>
     <div><label for="bf-diff">Difficulty</label><select id="bf-diff">${opt("easy", "Easy", q.difficulty)}${opt("medium", "Medium", q.difficulty)}${opt("hard", "Hard", q.difficulty)}</select></div>
     <div><label for="bf-calc">Calculator</label><select id="bf-calc">${opt(0, "No calculator", q.calculator)}${opt(1, "Calculator allowed", q.calculator)}</select></div></div>
     <label for="bf-stem">Question</label><textarea id="bf-stem" rows="4" required>${esc(q.stem)}</textarea>
     <p class="hint">Write maths between dollar signs, e.g. <code>$\\dfrac{x^2-9}{x-3}$</code>. The preview below updates as you type.</p>
     <div id="bf-mcq">${choices.map((c, i) => `<div class="row" style="grid-template-columns:auto 1fr;align-items:center"><label style="margin:0;display:inline-flex;gap:.35rem;align-items:center;white-space:nowrap"><input type="radio" name="bf-correct" value="${i}" ${q.correctIndex === i ? "checked" : ""}>${BLETTERS[i]}</label>
       <input id="bf-c${i}" value="${esc(c)}" placeholder="${i < 4 ? "Choice " + BLETTERS[i] : "Choice E (optional)"}"></div>`).join("")}<p class="hint">Tick the correct choice.</p></div>
+    <div id="bf-num"><label for="bf-answers">Answer</label><input id="bf-answers" value="${esc(answers)}" placeholder="7/2"><p class="hint">A whole number, decimal or fraction. Equal values such as 3.5 and 7/2 are accepted by themselves. If two different answers are right, write both: <code>2 | -5</code>.</p></div>
     <div id="bf-frq"><label for="bf-rubric">Rubric, one line per point</label><textarea id="bf-rubric" rows="4" placeholder="1 | factors the numerator&#10;1 | finds the limit is 6">${esc((q.rubric || []).map((r) => r.points + " | " + r.criterion).join("\n"))}</textarea>
       <p class="hint" id="bf-total"></p></div>
     <label for="bf-expl">Explanation (worked solution students see after answering)</label><textarea id="bf-expl" rows="3">${esc(q.explanation)}</textarea>
@@ -190,19 +191,19 @@ async function bankEditor() {
   const body = () => ({
     skillId: Number(val("bf-skill")), type: typeNow(), difficulty: val("bf-diff"), calculator: Number(val("bf-calc")), stem: val("bf-stem"),
     choices: [0, 1, 2, 3, 4].map((i) => val("bf-c" + i)), correctIndex: Number((document.querySelector('[name="bf-correct"]:checked') || {}).value ?? -1),
-    rubric: val("bf-rubric"), explanation: val("bf-expl"), status: val("bf-status"), source: val("bf-source"), estimatedMinutes: val("bf-min"),
+    answers: val("bf-answers"), rubric: val("bf-rubric"), explanation: val("bf-expl"), status: val("bf-status"), source: val("bf-source"), estimatedMinutes: val("bf-min"),
     author: val("bf-author"), graph: val("bf-graph"), teacherNotes: val("bf-notes"),
     tags: [...document.querySelectorAll('[name="bf-tag"]:checked')].map((c) => c.value).join(", "),
   });
   let timer = 0;
   const preview = () => {
     const b = body(), isMcq = b.type === "mcq";
-    $("#bf-mcq").hidden = !isMcq; $("#bf-frq").hidden = isMcq;
+    $("#bf-mcq").hidden = !isMcq; $("#bf-frq").hidden = b.type !== "frq"; $("#bf-num").hidden = b.type !== "numeric";
     const pts = b.rubric.split(/\r?\n|;/).map((l) => Number((l.match(/^\s*(\d+)\s*[|:.)-]/) || [])[1] || 0)).reduce((a, n) => a + n, 0);
     $("#bf-total").textContent = pts ? `Total: ${pts} point${pts === 1 ? "" : "s"}` : "";
     $("#bf-preview").innerHTML = `<div class="rich">${esc(b.stem) || '<span class="muted">The question appears here.</span>'}</div>
       ${isMcq ? `<ol type="A">${b.choices.filter((c, i) => c || i < 4).map((c, i) => `<li class="rich"${i === b.correctIndex ? ' style="font-weight:600"' : ""}>${esc(c)}${i === b.correctIndex ? " ✓" : ""}</li>`).join("")}</ol>`
-        : `<ul>${b.rubric.split(/\r?\n/).filter((l) => l.trim()).map((l) => `<li class="rich">${esc(l)}</li>`).join("")}</ul>`}
+        : b.type === "numeric" ? `<p><strong>Answer:</strong> ${esc(b.answers)}</p>` : `<ul>${b.rubric.split(/\r?\n/).filter((l) => l.trim()).map((l) => `<li class="rich">${esc(l)}</li>`).join("")}</ul>`}
       ${b.explanation ? `<p class="hint">Explanation</p><div class="rich">${esc(b.explanation)}</div>` : ""}`;
     mathify($("#bf-preview"));
   };
@@ -260,10 +261,10 @@ COLUMNS
 - unit, subtopic, skill: copy EXACTLY from the list below (same spelling, numbers, punctuation); choose the single best fit. If the subtopic in the list is empty, leave it empty. Only if nothing fits, write a short new skill name and say so in teacher_notes.
 - ap_topic: for AP courses only, the number at the start of the skill with an apostrophe before it (e.g. '1.6); otherwise empty.
 - learning_objective: empty.
-- type: mcq if the question has answer choices A–D (or E); otherwise frq.
+- type: mcq if the question has answer choices A–D (or E); numeric if the student types one number; otherwise frq.
 - difficulty: easy, medium or hard.  calculator: yes only if a calculator is needed, otherwise no.
 - stem: the question exactly as on the worksheet, all maths in LaTeX between $...$. Keep frq parts (a), (b)… in one stem, each on its own line.
-- choice_a…choice_d (choice_e if 5): choices without "A)", maths in $...$; empty for frq.  correct: mcq letter; empty for frq.
+- choice_a…choice_d (choice_e if 5): choices without "A)", maths in $...$; empty for frq.  correct: mcq letter; for numeric the number itself, e.g. 7/2; empty for frq.
 - explanation: a short, clear worked solution (required). If you are sure the worksheet's answer is wrong, give the right solution and write "CHECK: worksheet answer was ..." in teacher_notes.
 - rubric: frq only, one point per line "points | what earns it" (whole rubric in double quotes).  max_points: frq only, the rubric total.
 - estimated_minutes: whole number 1–60.  graph, image_file: empty.

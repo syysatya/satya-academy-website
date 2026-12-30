@@ -102,6 +102,7 @@
         ${units.length ? `<div class="cp-bar"><h2>${w === "chapter" ? "Chapters" : "Units"} <span class="chip">${units.length}</span></h2>${units.length > 1 ? `<div class="cp-sort" role="group" aria-label="Sort"><span>${sorts.map((k) => `<button type="button" data-sort="${k}">${SORTS[k][0]}</button>`).join("")}</span><button type="button" data-flip aria-label="Reverse the order" title="Reverse the order">⇅</button></div>` : ""}</div>
         <ol class="cp-units"></ol>` : '<div class="card empty"><h3>Lessons are coming soon</h3><p>Your teacher is preparing this course.</p></div>'}${o.after || ""}`;
       if (window.LessonStudy) LessonStudy.course(el, c);
+      if (window.SatInsights) SatInsights.course(el, c);
       const list = el.querySelector(".cp-units"); if (!list) return;
       const draw = () => {
         const by = SORTS[view.sort][1], us = units.slice().sort((a, b) => (by ? by(a) - by(b) : a.short.localeCompare(b.short)) || a.i - b.i);
