@@ -45,6 +45,7 @@ import { handleTeacherProfile } from "./teacher-profile";
 import { handleAvailability } from "./availability";
 import { handleClassLog } from "./classlog";
 import { handleTopicHomework } from "./topic-homework";
+import { handleHomework } from "./homework";
 import { handleNotifications } from "./notifications";
 import { handleBookings } from "./bookings";
 import { handleBilling } from "./billing";
@@ -182,6 +183,8 @@ export default {
     if(lsh)return lsh;
     const chat=await handleChat(request,env);
     if(chat)return chat;
+    const ghw=await handleHomework(request,env); // homework a teacher gave, with its status
+    if(ghw)return ghw;
     const thw=await handleTopicHomework(request,env); // homework from a course topic (before the teacher and student routes)
     if(thw)return thw;
     const classlog=await handleClassLog(request,env);

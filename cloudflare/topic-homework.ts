@@ -15,7 +15,7 @@ const PRE = "/api/teach/topic-homework";
 // Before the migration is run there is no table: then there is simply none.
 export async function topicHomeworkOf(db: D1Database, userId: number): Promise<Row[]> {
   return (await db.prepare(`SELECT 't' || h.id AS id, 'topic' AS kind, h.lesson_id AS lessonId, l.course_id AS courseId, 'Topic quiz: ' || l.title AS title, c.title AS course, h.due_date AS due, h.assigned_at AS assignedAt,
-      h.done_at AS submittedAt, h.done_at AS gradedAt, h.score, 100 AS maxScore
+      h.done_at AS submittedAt, h.done_at AS gradedAt, h.score, 100 AS maxScore, h.teacher_id AS teacherId
     FROM topic_homework h JOIN lessons l ON l.id = h.lesson_id JOIN courses c ON c.id = l.course_id WHERE h.user_id = ? ORDER BY h.id DESC LIMIT 100`).bind(userId).all<Row>().catch(() => ({ results: [] as Row[] }))).results;
 }
 export async function hasTopicHomework(db: D1Database, userId: number, lessonId: number) {

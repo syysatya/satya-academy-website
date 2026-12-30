@@ -5,7 +5,7 @@ import { healthReport, tidyDatabase } from "./health";
 import { viewAsFor } from "./viewas";
 import type { Env } from "./worker";
 import { teacherLogin, startTeacherSession, teacherCookie } from "./teachers";
-import { teacherAlert } from "./notify";
+import { homeworkHandedIn, ownerOf } from "./homework";
 import { releaseCalendars, restoreCalendars } from "./calendar-off";
 
 type Role = "admin" | "student";
@@ -469,7 +469,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
       `SELECT s.id, s.text_answer AS textAnswer, s.file_key AS fileKey, s.file_name AS fileName, s.submitted_at AS submittedAt,
               s.score, s.feedback, s.graded_at AS gradedAt,
               a.id AS assignmentId, a.title AS assignmentTitle, a.max_score AS maxScore, c.title AS courseTitle,
-              u.display_name AS studentName, u.username
+              u.display_name AS studentName, u.username, (SELECT o.display_name FROM teachers o WHERE o.id = ${ownerOf("s.user_id")}) AS teacherName
          FROM submissions s JOIN assignments a ON a.id = s.assignment_id JOIN courses c ON c.id = a.course_id JOIN users u ON u.id = s.user_id
         ${pending ? "WHERE s.graded_at IS NULL" : ""} ORDER BY s.submitted_at DESC LIMIT 200`).all();
     return json({ submissions: results });
@@ -557,9 +557,8 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
     await db.prepare(
       `INSERT INTO submissions (assignment_id, user_id, text_answer, file_key, file_name) VALUES (?1, ?2, ?3, ?4, ?5)
        ON CONFLICT (assignment_id, user_id) DO UPDATE SET text_answer = ?3, file_key = ?4, file_name = ?5, submitted_at = datetime('now')`).bind(assignmentId, user.id, answer, fileKey, fileName).run();
-    // The teacher sees it under "Homework to mark"; Satya also gets an email.
-    const hw = await db.prepare("SELECT title FROM assignments WHERE id = ?").bind(assignmentId).first<{ title: string }>();
-    await teacherAlert(env, `Homework handed in: ${user.display_name}`, [`${user.display_name} handed in "${hw?.title || "homework"}".`, "Mark it: https://satyaacademy.org/teach#/tomark"]);
+    // Only the teacher who gave it is told, and sees it under "Homework to mark".
+    await homeworkHandedIn(env, assignmentId, user.id, user.display_name);
     return json({ ok: true }, 201);
   }
   return fail("Not found.", 404);

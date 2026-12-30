@@ -6,6 +6,7 @@ This repository uses **Cloudflare Workers only** for the website, the enquiry AP
 | What | Where |
 |---|---|
 | Public website pages | `public/` (this is the ONLY place to edit pages) |
+| Homework: who gave it, and the list with due date and status | `cloudflare/homework.ts` (work handed in goes only to the teacher who gave it: `assignments.teacher_id`, migration 0082). Shown on the Homework and Homework to mark pages of `public/teach.html`. Tested in `tests/homework.test.mjs` |
 | Worksheet rules | `cloudflare/sheet-rights.ts` (which teacher sees and adds which worksheets: the course set on their class calendars), `cloudflare/sheet-state.ts` (what a student can open: one worksheet at a time, homework any time once given), `cloudflare/worksheet-library.ts` (library API). Shown in `public/worksheet-library.html`, the student page in `public/teach.html` and `public/portal.html`. Tested in `tests/worksheet-library.test.mjs` |
 | Subjects page (country + level → courses) | `public/data/subjects.json` (the list: edit this to add or rename courses; `status` `new` shows the New label, `open` hides it), `public/subjects.html`, `public/subjects.js`. Tested in `tests/subjects.test.mjs` |
 | Math tools (menu + pages) | `public/data/math-tools.json` (the list), `public/tools/<subject>/` (the pages), `public/tools.js` (builds the menu). See `docs/ADDING-A-MATH-TOOL.md` |
