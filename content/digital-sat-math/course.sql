@@ -188,19 +188,45 @@ Judge which change makes an estimate better'),
   (55,'6.10 Evaluating statistical claims','Unit 6: Medium – Problem Solving and Data Analysis',40,'Decide what a study can conclude from how it was done
 Find the weak point in a claim
 Improve a study so that it supports a claim'),
-  (56,'7.1 Factoring quadratic and polynomial expressions','Unit 7: Medium – Advanced Math',0,''),
-  (57,'7.2 Radicals and rational exponents','Unit 7: Medium – Advanced Math',0,''),
-  (58,'7.3 Operations with polynomials','Unit 7: Medium – Advanced Math',0,''),
-  (59,'7.4 Operations with rational expressions','Unit 7: Medium – Advanced Math',0,''),
-  (60,'7.5 Nonlinear functions','Unit 7: Medium – Advanced Math',0,''),
-  (61,'7.6 Isolating quantities','Unit 7: Medium – Advanced Math',0,''),
-  (62,'7.7 Solving quadratic equations','Unit 7: Medium – Advanced Math',0,''),
-  (63,'7.8 Linear and quadratic systems','Unit 7: Medium – Advanced Math',0,''),
-  (64,'7.9 Radical, rational, and absolute value equations','Unit 7: Medium – Advanced Math',0,''),
-  (65,'7.10 Quadratic and exponential word problems','Unit 7: Medium – Advanced Math',0,''),
-  (66,'7.11 Quadratic graphs','Unit 7: Medium – Advanced Math',0,''),
-  (67,'7.12 Exponential graphs','Unit 7: Medium – Advanced Math',0,''),
-  (68,'7.13 Polynomial and other nonlinear graphs','Unit 7: Medium – Advanced Math',0,''),
+  (56,'7.1 Factoring quadratic and polynomial expressions','Unit 7: Medium – Advanced Math',45,'Factor trinomials with a leading coefficient, by grouping if necessary
+Factor expressions that are quadratic in x² or in a bracket
+Use a known factor to find an unknown constant'),
+  (57,'7.2 Radicals and rational exponents','Unit 7: Medium – Advanced Math',45,'Simplify products and quotients of roots with rational exponents
+Solve equations with equal bases
+Rationalize a denominator'),
+  (58,'7.3 Operations with polynomials','Unit 7: Medium – Advanced Math',40,'Find one coefficient of a product without expanding everything
+Use identities to find unknown constants
+Write areas and sums as polynomials'),
+  (59,'7.4 Operations with rational expressions','Unit 7: Medium – Advanced Math',45,'Combine fractions with different polynomial denominators
+Simplify a fraction inside a fraction
+Write a rational expression as quotient plus remainder'),
+  (60,'7.5 Nonlinear functions','Unit 7: Medium – Advanced Math',45,'Work with composite functions and with expressions as inputs
+Find unknown constants from given function values
+Solve f(x) = c from a graph or a table'),
+  (61,'7.6 Isolating quantities','Unit 7: Medium – Advanced Math',40,'Rearrange formulas with squares, roots and fractions
+Isolate a variable that appears more than once
+Find a ratio such as a/b from an equation'),
+  (62,'7.7 Solving quadratic equations','Unit 7: Medium – Advanced Math',50,'Solve quadratics that must first be rearranged
+Use the discriminant with unknown constants
+Complete the square, and use sum and product of the solutions'),
+  (63,'7.8 Linear and quadratic systems','Unit 7: Medium – Advanced Math',40,'Solve systems of a line and a parabola and use the pairs correctly
+Use the discriminant to find a constant
+Interpret the solutions on a graph'),
+  (64,'7.9 Radical, rational, and absolute value equations','Unit 7: Medium – Advanced Math',45,'Solve radical equations with a variable on both sides and check them
+Solve rational equations that lead to a quadratic
+Solve absolute value equations with an expression on the right side'),
+  (65,'7.10 Quadratic and exponential word problems','Unit 7: Medium – Advanced Math',45,'Build quadratic models for areas, right triangles and income
+Use zeros, vertex and starting value to answer questions about a height
+Interpret and use exponential models with different periods'),
+  (66,'7.11 Quadratic graphs','Unit 7: Medium – Advanced Math',45,'Change between the three forms of a quadratic function
+Find an equation from the vertex or the zeros and one more point
+Use symmetry to find missing points'),
+  (67,'7.12 Exponential graphs','Unit 7: Medium – Advanced Math',40,'Read the equation of a shifted exponential graph
+Rewrite an exponential function to show a certain value
+Find zeros and unknown constants of exponential functions'),
+  (68,'7.13 Polynomial and other nonlinear graphs','Unit 7: Medium – Advanced Math',45,'Write the equation of a polynomial from its graph
+Use the remainder and factor theorems with tables and constants
+Follow a point through shifts of a graph'),
   (69,'8.1 Area and volume','Unit 8: Medium – Geometry and Trigonometry',0,''),
   (70,'8.2 Congruence, similarity, and angle relationships','Unit 8: Medium – Geometry and Trigonometry',0,''),
   (71,'8.3 Right triangle trigonometry','Unit 8: Medium – Geometry and Trigonometry',0,''),
