@@ -1,5 +1,5 @@
 # Pictures for the lessons: small graphs drawn as SVG. build(folder) writes them all.
-import os
+import math, os
 NAVY, BLUE, ORANGE, GRID = "#0f2f66", "#2456b8", "#c2410c", "#d5deec"
 class Graph:
     def __init__(self, x0, x1, y0, y1, step=(1, 1), size=(420, 340), names=("x", "y"), alt=""):
@@ -57,6 +57,21 @@ class Chart(Graph):  # bars, dots and box plots: only the numbers that are neede
         (p, q), (r, s) = self.p(q1, 1.6), self.p(q3, .8); self.o.append(f'<rect x="{p}" y="{q}" width="{round(r - p, 1)}" height="{round(s - q, 1)}" fill="{BLUE}" fill-opacity=".18" stroke="{NAVY}" stroke-width="2"/>')
         self.o += [self.seg(lo, 1.2, q1, 1.2, NAVY, 2), self.seg(q3, 1.2, hi, 1.2, NAVY, 2), self.seg(md, .8, md, 1.6, ORANGE, 3), self.seg(lo, 1, lo, 1.4, NAVY, 2), self.seg(hi, 1, hi, 1.4, NAVY, 2)]
         self.top += [self.text(v, 1.6, str(v), 0, -10, 13, "middle", NAVY) for v in (lo, q1, md, q3, hi)]; return self
+class Figure(Graph):  # geometry: same scale in both directions, no axes
+    def __init__(self, x0, x1, y0, y1, scale, alt=""):
+        self.b = (x0, x1, y0, y1); self.m = 24; self.k = scale; self.w, self.h = round((x1 - x0) * scale) + 48, round((y1 - y0) * scale) + 48; self.o = []; self.top = []; self.alt = alt
+    def path(self, *pts, fill=.12, color=NAVY): self.o.append(f'<polygon points="{" ".join(f"{a},{b}" for a, b in (self.p(*q) for q in pts))}" fill="{BLUE}" fill-opacity="{fill}" stroke="{color}" stroke-width="2.4" stroke-linejoin="round"/>'); return self
+    def ln(self, a, b, color=NAVY, width=2.4, dash=False): self.o.append(self.seg(*a, *b, color, width, dash)); return self
+    def right(self, v, a, b, s=12):  # the small square of a right angle at v, between the directions to a and b
+        n = lambda q: ((q[0] - v[0]) / math.dist(q, v) * s / self.k, (q[1] - v[1]) / math.dist(q, v) * s / self.k); d, e = n(a), n(b)
+        self.o.append(f'<polyline points="{" ".join(f"{p},{q}" for p, q in (self.p(v[0] + d[0], v[1] + d[1]), self.p(v[0] + d[0] + e[0], v[1] + d[1] + e[1]), self.p(v[0] + e[0], v[1] + e[1])))}" fill="none" stroke="{NAVY}" stroke-width="1.6"/>'); return self
+    def say(self, x, y, t, color=NAVY, size=15, anchor="middle", style="normal"): self.top.append(self.text(x, y, t, 0, 5, size, anchor, color, style)); return self
+def circle(g, x, y, r, color=BLUE, fill=.06):
+    (a, b), (c, _) = g.p(x, y), g.p(x + r, y); g.o.append(f'<circle cx="{a}" cy="{b}" r="{round(c - a, 1)}" fill="{BLUE}" fill-opacity="{fill}" stroke="{color}" stroke-width="2.4"/>')
+def arc(g, x, y, r, a0, a1, color=ORANGE, width=2.4):  # angles in degrees, counterclockwise
+    pts = [g.p(x + r * math.cos(math.radians(a0 + (a1 - a0) * i / 60)), y + r * math.sin(math.radians(a0 + (a1 - a0) * i / 60))) for i in range(61)]
+    g.o.append(f'<polyline points="{" ".join(f"{p},{q}" for p, q in pts)}" fill="none" stroke="{color}" stroke-width="{width}"/>')
+at = lambda r, d, x=0, y=0: (x + r * math.cos(math.radians(d)), y + r * math.sin(math.radians(d)))
 def curve(g, f, x0, x1, color):
     pts = [g.p(x0 + (x1 - x0) * i / 300, f(x0 + (x1 - x0) * i / 300)) for i in range(301)]; pts = [q for q in pts if g.m - 1 <= q[1] <= g.h - g.m + 1]; g.o.append(f'<polyline points="{" ".join(f"{a},{b}" for a, b in pts)}" fill="none" stroke="{color}" stroke-width="2.8"/>')
 def pics():
@@ -91,6 +106,25 @@ def pics():
     g = par(lambda x: 3 * 2 ** x, (-3, 2, 0, 12), "Exponential growth"); g.dot(0, 3).dot(1, 6); yield "3-12-q-exp", g
     g = par(lambda x: (x + 2) * (x - 1) * (x - 3) / 2, (-4, 5, -4, 6), "A cubic graph"); [g.dot(*q) for q in ((-2, 0), (1, 0), (3, 0), (0, 3))]; yield "3-13-cubic", g
     g = par(lambda x: (x + 1) ** 2 * (x - 2), (-4, 4, -6, 4), "A cubic graph"); g.dot(-1, 0).dot(2, 0); yield "3-13-q-touch", g
+    # Unit 4
+    g = Figure(-1.6, 14, -1.6, 7, 26, "Rectangle with a half circle"); half = [at(3, d, 10, 3) for d in range(-90, 91, 5)]; g.path((0, 0), *half, (0, 6)).ln((10, 0), (10, 6), dash=True).say(5, -.8, "10").say(-.8, 3, "6"); yield "4-1-composite", g
+    g = Figure(-5, 5, -3.2, 3.2, 38, "Parallel lines and a transversal"); u = at(1, 65)
+    g.ln((-5, 1.4), (5, 1.4), BLUE).ln((-5, -1.4), (5, -1.4), BLUE).ln((-3 / math.tan(math.radians(65)), -3), (3 / math.tan(math.radians(65)), 3))
+    for y in (1.4, -1.4): x = y / math.tan(math.radians(65)); arc(g, x, y, .5, 65, 180); arc(g, x, y, .65, 0, 65, BLUE); g.say(x - .85, y + .62, "115°", ORANGE).say(x + 1.1, y + .42, "65°", BLUE)
+    yield "4-2-parallel", g
+    A, Bp, C = (4.5, 9), (0, 0), (13.5, 0); D, E = [(A[0] + .4 * (q[0] - A[0]), A[1] + .4 * (q[1] - A[1])) for q in (Bp, C)]
+    g = Figure(-1.4, 15, -1, 10, 26, "Similar triangles"); g.path(A, Bp, C).ln(D, E, ORANGE).say(4.5, 9.7, "A").say(-.7, 0, "B").say(14.2, 0, "C").say(D[0] - .7, D[1], "D").say(E[0] + .7, E[1] + .1, "E").say(2.9, 7.6, "4").say(.6, 2.8, "6").say((D[0] + E[0]) / 2, D[1] - .7, "6", ORANGE); yield "4-2-similar", g
+    g = Figure(-1.6, 6, -.9, 3.4, 58, "Right triangle"); g.path((0, 0), (4, 0), (4, 3)).right((4, 0), (0, 0), (4, 3)).say(-.3, 0, "A").say(2, -.45, "4 · adjacent").say(4.15, 1.5, "3 · opposite", anchor="start").say(1.75, 1.85, "5 · hypotenuse", anchor="end"); arc(g, 0, 0, .7, 0, 36.87); yield "4-3-right", g
+    r3 = math.sqrt(3); g = Figure(-.5, 5.6, -.45, 2.3, 78, "Special right triangles"); g.path((0, 0), (1.4, 0), (1.4, 1.4)).right((1.4, 0), (0, 0), (1.4, 1.4)).say(.7, -.22, "s").say(1.6, .7, "s").say(.52, .95, "s√2"); arc(g, 0, 0, .3, 0, 45); g.say(.5, .18, "45°", ORANGE, 13).say(1.2, .92, "45°", ORANGE, 13)
+    g.path((2.8, 0), (2.8 + 1.1 * r3, 0), (2.8 + 1.1 * r3, 1.1)).right((2.8 + 1.1 * r3, 0), (2.8, 0), (2.8 + 1.1 * r3, 1.1)).say(2.8 + .55 * r3, -.22, "s√3").say(3 + 1.1 * r3, .55, "s").say(2.8 + .5 * r3, .72, "2s"); arc(g, 2.8, 0, .4, 0, 30); g.say(3.42, .16, "30°", ORANGE, 13).say(2.62 + 1.1 * r3, .78, "60°", ORANGE, 13); yield "4-3-special", g
+    a, b, c = at(3, 220), at(3, 320), at(3, 100); g = Figure(-3.6, 3.6, -3.6, 3.6, 46, "Central and inscribed angle"); circle(g, 0, 0, 3); g.ln(a, (0, 0), ORANGE).ln(b, (0, 0), ORANGE).ln(a, c, BLUE).ln(b, c, BLUE); arc(g, 0, 0, .5, 220, 320)
+    d0 = [math.degrees(math.atan2(q[1] - c[1], q[0] - c[0])) for q in (a, b)]; arc(g, *c, .7, *d0, BLUE); g.say(0, -.95, "100°", ORANGE).say(c[0] + .08, c[1] - 1.05, "50°", BLUE); g.dot(0, 0, "O", 0, -10, anchor="middle"); [g.dot(*q) for q in (a, b, c)]; yield "4-4-inscribed", g
+    g = Figure(-5.6, 13.2, -5.6, 6.4, 24, "Tangent to a circle"); circle(g, 0, 0, 5); g.path((0, 0), (0, 5), (12, 5), fill=.1).right((0, 5), (0, 0), (12, 5)).say(-.8, 2.5, "5").say(6, 5.7, "12"); g.dot(0, 0, "O", -8, 14, anchor="end").dot(0, 5, "T", -4, -10, anchor="end").dot(12, 5, "P", 8, -6); yield "4-4-tangent", g
+    g = Figure(-1.75, 1.95, -1.4, 1.5, 130, "Unit circle"); g.ln((-1.35, 0), (1.5, 0), NAVY, 1.6).ln((0, -1.3), (0, 1.35), NAVY, 1.6); circle(g, 0, 0, 1)
+    for d, t in ((30, "(√3/2, 1/2)"), (45, "(√2/2, √2/2)"), (60, "(1/2, √3/2)")): q = at(1, d); g.ln((0, 0), q, GRID, 1.6); g.dot(*q, f"{d}°  {t}", 9, 0, color=ORANGE)
+    g.dot(1, 0, "(1, 0)", 8, 16).dot(0, 1, "(0, 1)", -8, -8, anchor="end").say(.42, .22, "I: + +", size=14).say(-.42, .4, "II: − +", size=14).say(-.42, -.4, "III: − −", size=14).say(.42, -.4, "IV: + −", size=14).say(0, -1.36, "signs of (cos θ, sin θ)", size=13, style="italic"); yield "4-5-unit", g
+    g = Graph(-3, 7, -4, 6, size=(388, 388), alt="Circle with center (2, 1)"); circle(g, 2, 1, 3); g.o.append(g.seg(2, 1, 5, 1, ORANGE, 2.6)); g.dot(2, 1, "(2, 1)", -8, 18, anchor="end").dot(5, 1); g.top.append(g.text(3.5, 1, "r = 3", 0, -8, 14, "middle", ORANGE)); yield "4-6-circle", g
+    g = Graph(-5, 3, -2, 6, size=(388, 388), alt="A circle"); circle(g, -1, 2, 2); g.dot(-1, 2); yield "4-6-q-circle", g
 def build(folder):
     os.makedirs(folder, exist_ok=True)
     for name, g in pics(): open(os.path.join(folder, name + ".svg"), "w", encoding="utf8").write(g.svg())

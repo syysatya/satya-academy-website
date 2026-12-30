@@ -116,12 +116,24 @@ Write an exponential equation from a graph'),
   (31,'3.13 Polynomial and other nonlinear graphs','Unit 3: Foundations – Advanced Math',50,'Connect the factors of a polynomial with the zeros of its graph
 Tell from a graph whether a zero is single or double
 Use the remainder theorem and describe shifts of any graph'),
-  (32,'4.1 Area and volume','Unit 4: Foundations – Geometry and Trigonometry',0,''),
-  (33,'4.2 Congruence, similarity, and angle relationships','Unit 4: Foundations – Geometry and Trigonometry',0,''),
-  (34,'4.3 Right triangle trigonometry','Unit 4: Foundations – Geometry and Trigonometry',0,''),
-  (35,'4.4 Circle theorems','Unit 4: Foundations – Geometry and Trigonometry',0,''),
-  (36,'4.5 Unit circle trigonometry','Unit 4: Foundations – Geometry and Trigonometry',0,''),
-  (37,'4.6 Circle equations','Unit 4: Foundations – Geometry and Trigonometry',0,''),
+  (32,'4.1 Area and volume','Unit 4: Foundations – Geometry and Trigonometry',55,'Choose and use the right formula for area, surface and volume
+Break a composite figure into simple parts
+Say how area and volume change when lengths are scaled'),
+  (33,'4.2 Congruence, similarity, and angle relationships','Unit 4: Foundations – Geometry and Trigonometry',60,'Find angles with parallel lines, triangles and polygons
+Tell congruent from similar triangles
+Use the scale factor of similar triangles to find lengths'),
+  (34,'4.3 Right triangle trigonometry','Unit 4: Foundations – Geometry and Trigonometry',60,'Use the Pythagorean theorem and the two special right triangles
+Write sine, cosine and tangent as ratios of sides
+Use the link between the sine and cosine of the two acute angles'),
+  (35,'4.4 Circle theorems','Unit 4: Foundations – Geometry and Trigonometry',55,'Find arc lengths and sector areas as fractions of a circle
+Use central angles, inscribed angles and the angle in a half circle
+Use the right angle between a radius and a tangent'),
+  (36,'4.5 Unit circle trigonometry','Unit 4: Foundations – Geometry and Trigonometry',55,'Read sine and cosine as coordinates on the unit circle
+Find exact values for the common angles in every quadrant
+Use the signs of the quadrants and equal positions on the circle'),
+  (37,'4.6 Circle equations','Unit 4: Foundations – Geometry and Trigonometry',50,'Read the center and the radius from the equation of a circle
+Write the equation from a center and a radius, a point or a diameter
+Complete the square to find center and radius'),
   (38,'5.1 Solving linear equations and inequalities','Unit 5: Medium – Algebra',0,''),
   (39,'5.2 Linear equation word problems','Unit 5: Medium – Algebra',0,''),
   (40,'5.3 Linear relationship word problems','Unit 5: Medium – Algebra',0,''),
