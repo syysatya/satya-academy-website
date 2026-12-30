@@ -122,7 +122,7 @@ def page():
     s, n = re.subn(r"(<!-- curriculum -->)[\s\S]*?(<!-- /curriculum -->)", lambda m: m[1] + "\n" + html + "\n" + m[2], s); assert n == 1; open(f, "w", encoding="utf8").write(s)
 def main():
     read = lambda *n: "".join(open(os.path.join(HERE, f), encoding="utf8").read() for f in n); d = os.path.join(ROOT, "content/digital-sat-math"); os.makedirs(d + "/packs", exist_ok=True)
-    pictures.build(os.path.join(ROOT, "public" + IMG)); byunit = {u: lessons(read(*f)) for u, f in FILES.items()}; ls = [l for x in byunit.values() for l in x]; ts = tests(read("test-questions.md"))
+    pictures.build(os.path.join(ROOT, "public" + IMG)); byunit = {u: lessons(read(*f)) for u, f in FILES.items()}; ls = [l for x in byunit.values() for l in x]; ts = tests(read("test-questions.md", "test-questions-2.md"))  # new sets go last: the answer order of the others then stays
     def save(name, pack): open(f"{d}/packs/{name}.json", "w", encoding="utf8").write(json.dumps(pack, ensure_ascii=False, indent=1) + "\n")
     for u, x in byunit.items():
         assert [l["topic"]["lesson"] for l in x] == [t for _, v, t, _ in OUT if v == u], ("a unit needs all its lessons, in order", u)

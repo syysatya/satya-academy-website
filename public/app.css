@@ -389,6 +389,8 @@ details.kebab>summary:hover,details.kebab[open]>summary{background:var(--surface
 .md .gallery.g1 figure img{width:auto;max-width:100%;max-height:420px}
 .md figcaption{font-size:.85rem;color:var(--muted);text-align:center;line-height:1.35}
 .md figcaption .src a{color:var(--muted)}
+/* Digital SAT questions: the caption can state the answer, so only screen readers get it (as the picture's alt text). */
+:is(.qcard,.qs-card .stem) figure:not(.broken):has(img[src*="/digital-sat-math/"]) figcaption{display:none}
 .md figure.broken img{display:none}
 .md figure.broken::before{content:"Picture no longer available";display:grid;place-items:center;min-height:90px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:.9rem}
 .imgbroken{display:inline-block;padding:.3rem .6rem;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:.9rem}

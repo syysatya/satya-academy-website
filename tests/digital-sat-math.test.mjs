@@ -38,7 +38,7 @@ test("13 units, 127 skills in 4 domains, and a 24-week plan; loading twice adds 
   assert.deepEqual(DB.raw.prepare("SELECT DISTINCT subtopic s FROM bank_skills ORDER BY s").all().map((r) => r.s), [...DOMAINS].sort());
   assert.equal(one(`SELECT published FROM courses WHERE id=${id}`), 0, "a draft until the admin publishes it");
   assert.equal(one("SELECT COUNT(*) FROM lessons WHERE content<>''"), N); assert.equal(one("SELECT COUNT(*) FROM lesson_questions"), 10 * N);
-  assert.equal(one("SELECT COUNT(*) FROM bank_questions"), 12 * N + 56); assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE calculator=0"), 0);
+  assert.equal(one("SELECT COUNT(*) FROM bank_questions"), 12 * N + mocks.length); assert.equal(one("SELECT COUNT(*) FROM bank_questions WHERE calculator=0"), 0);
   const plan = DB.raw.prepare("SELECT units,extras FROM course_plan_templates").all(); assert.equal(plan.length, 1);
   const u = JSON.parse(plan[0].units), x = JSON.parse(plan[0].extras); assert.equal(u.length, 13);
   assert.equal(u.reduce((s, k) => s + k.weeks, 0) + x.length, 24); assert.equal(u.reduce((s, k) => s + k.classes, 0) + 3 * x.length, 72);
@@ -63,6 +63,8 @@ test("the pool fills any test completely: right domains, levels, no repeats, abo
     assert.deepEqual(count(m1, (c) => c.difficulty), { easy: 7, medium: 9, hard: 6 }); assert.deepEqual(count(m2, (c) => c.difficulty), route === "lower" ? { easy: 11, medium: 8, hard: 3 } : { easy: 1, medium: 6, hard: 15 });
     assert.deepEqual(count([...m1, ...m2], (c) => c.domain), { "Algebra": 15, "Advanced Math": 15, "Problem Solving and Data Analysis": 7, "Geometry and Trigonometry": 7 });
   }
+  // Each set of 56 gives one more test without a repeated question, whichever Module 2 comes.
+  for (let i = 0; i < 40; i++) { const seen = cands.map((c) => ({ ...c })); for (let t = 0; t < mocks.length / 56; t++) { const m1 = pickModule(seen, BLUEPRINT.m1), ids = [...m1, ...pickModule(seen, BLUEPRINT[(i >> t) % 2 ? "lower" : "higher"], m1)]; assert.ok(ids.every((id) => !seen[id].seen), "test " + (t + 1) + " repeats a question"); ids.forEach((id) => seen[id].seen++); } }
   const typed = mocks.filter((q) => q.type === "numeric").length / mocks.length; assert.ok(typed > .2 && typed < .35, String(typed));
 });
 test("access: guests, other students and drafts are refused", async () => {
@@ -96,7 +98,7 @@ for (const [name, right, route] of [["strong", 14, "higher"], ["weak", 13, "lowe
   assert.equal(v.questions.filter((q) => q.right).length, right + 10); assert.equal(one("SELECT COUNT(*) FROM bank_answers"), 44);
   const s = await satInsights(DB, 2); assert.equal(s.domains.reduce((n, d) => n + d.answered, 0), 44); assert.equal(s.domains.reduce((n, d) => n + d.right, 0), right + 10); assert.equal(s.domains[0].avgSeconds, 30);
   assert.equal(s.tests[0].score, right + 10); assert.equal(await satInsights(DB, 3), null);
-  const g = await call("GET", `/api/sat/courses/${id}`); assert.equal(g.test.fresh, 12);
+  const g = await call("GET", `/api/sat/courses/${id}`); assert.equal(g.test.fresh, mocks.length - 44);
   assert.equal((await call("POST", `/api/sat/courses/${id}/test`, {})).status, 201);
 });
 test("time up: Module 1 closes by itself with the saved answers, Module 2 waits, then the test is submitted", async () => {
