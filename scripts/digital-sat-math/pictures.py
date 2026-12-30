@@ -125,6 +125,10 @@ def pics():
     g.dot(1, 0, "(1, 0)", 8, 16).dot(0, 1, "(0, 1)", -8, -8, anchor="end").say(.42, .22, "I: + +", size=14).say(-.42, .4, "II: − +", size=14).say(-.42, -.4, "III: − −", size=14).say(.42, -.4, "IV: + −", size=14).say(0, -1.36, "signs of (cos θ, sin θ)", size=13, style="italic"); yield "4-5-unit", g
     g = Graph(-3, 7, -4, 6, size=(388, 388), alt="Circle with center (2, 1)"); circle(g, 2, 1, 3); g.o.append(g.seg(2, 1, 5, 1, ORANGE, 2.6)); g.dot(2, 1, "(2, 1)", -8, 18, anchor="end").dot(5, 1); g.top.append(g.text(3.5, 1, "r = 3", 0, -8, 14, "middle", ORANGE)); yield "4-6-circle", g
     g = Graph(-5, 3, -2, 6, size=(388, 388), alt="A circle"); circle(g, -1, 2, 2); g.dot(-1, 2); yield "4-6-q-circle", g
+    # Unit 5
+    g = Graph(0, 10, 0, 90, (1, 10), names=("hours", "dollars"), alt="Cost lines of two plans"); g.line(5, 20).line(9, 0, ORANGE).dot(5, 45).label(9.9, 56, "plan A", BLUE, "end").label(7.6, 82, "plan B", ORANGE, "end"); yield "5-3-plans", g
+    g = Graph(-3, 7, -5, 7, alt="Line k"); g.line(-1.5, 5).dot(0, 5).dot(4, -1).label(2.3, 2.3, "k", BLUE); yield "5-4-line", g
+    g = Graph(-2, 8, -2, 7, alt="A shaded triangle"); g.shade((0, 0, 1), (2, 0, -1), (-1, 6, -1), opacity=.25).line(2, 0).line(-1, 6, ORANGE); g.o.append(g.seg(-2, 0, 8, 0, NAVY, 2.8)); g.dot(0, 0).dot(2, 4).dot(6, 0); yield "5-8-region", g
     # Practice tests
     g = Graph(-3, 6, -5, 6, alt="A line"); g.line(2, -2).dot(0, -2).dot(3, 4); yield "t2-line", g
     g = Graph(0, 9, 0, 20, (1, 2), alt="Scatterplot with a line of best fit"); g.line(1.5, 4, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 6.5), (2, 5.8), (3, 9.6), (5, 10.4), (6, 14.2), (7, 13.6), (8, 17))]; yield "t2-scatter", g

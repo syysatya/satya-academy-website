@@ -134,14 +134,30 @@ Use the signs of the quadrants and equal positions on the circle'),
   (37,'4.6 Circle equations','Unit 4: Foundations – Geometry and Trigonometry',50,'Read the center and the radius from the equation of a circle
 Write the equation from a center and a radius, a point or a diameter
 Complete the square to find center and radius'),
-  (38,'5.1 Solving linear equations and inequalities','Unit 5: Medium – Algebra',0,''),
-  (39,'5.2 Linear equation word problems','Unit 5: Medium – Algebra',0,''),
-  (40,'5.3 Linear relationship word problems','Unit 5: Medium – Algebra',0,''),
-  (41,'5.4 Graphs of linear equations and functions','Unit 5: Medium – Algebra',0,''),
-  (42,'5.5 Solving systems of linear equations','Unit 5: Medium – Algebra',0,''),
-  (43,'5.6 Systems of linear equations word problems','Unit 5: Medium – Algebra',0,''),
-  (44,'5.7 Linear inequality word problems','Unit 5: Medium – Algebra',0,''),
-  (45,'5.8 Graphs of linear systems and inequalities','Unit 5: Medium – Algebra',0,''),
+  (38,'5.1 Solving linear equations and inequalities','Unit 5: Medium – Algebra',45,'Solve for an expression such as 4x − 6 without finding x first
+Find a constant that gives no solution or infinitely many
+Solve compound inequalities'),
+  (39,'5.2 Linear equation word problems','Unit 5: Medium – Algebra',45,'Set up equations with percents, mixtures and fractions of a total
+Solve distance and work problems with a table
+Decide which quantity to call x'),
+  (40,'5.3 Linear relationship word problems','Unit 5: Medium – Algebra',45,'Interpret slope, intercept and whole terms in context
+Build a linear model when the data are given in steps other than 1
+Change a model when the unit or the starting point changes'),
+  (41,'5.4 Graphs of linear equations and functions','Unit 5: Medium – Algebra',45,'Find a line from conditions such as parallel, perpendicular or through a point
+Move and reflect lines
+Find unknown constants from points, slopes and intercepts'),
+  (42,'5.5 Solving systems of linear equations','Unit 5: Medium – Algebra',45,'Solve systems with fractions, decimals and brackets
+Combine equations to get an expression directly
+Find constants for no solution or infinitely many solutions'),
+  (43,'5.6 Systems of linear equations word problems','Unit 5: Medium – Algebra',45,'Set up systems for mixtures, two-part prices and changing amounts
+Choose a system that fits a text, without solving it
+Check a solution against the story'),
+  (44,'5.7 Linear inequality word problems','Unit 5: Medium – Algebra',45,'Write inequalities with percents, averages and comparisons
+Combine two limits into one range
+Round whole-number answers correctly'),
+  (45,'5.8 Graphs of linear systems and inequalities','Unit 5: Medium – Algebra',45,'Write a system of inequalities from a shaded region
+Find the greatest or least value in a region
+Find constants from a known solution point'),
   (46,'6.1 Ratios, rates, and proportions','Unit 6: Medium – Problem Solving and Data Analysis',0,''),
   (47,'6.2 Unit conversion','Unit 6: Medium – Problem Solving and Data Analysis',0,''),
   (48,'6.3 Percentages','Unit 6: Medium – Problem Solving and Data Analysis',0,''),
