@@ -94,6 +94,7 @@ async function viewLesson(id) {
   ${pdf ? PdfNotes.html(fileUrl(l.fileKey), l.fileName, l.title) : ""}
   ${youtubeId(l.videoUrl) ? `<div class="card"><div class="videowrap"><iframe src="https://www.youtube-nocookie.com/embed/${youtubeId(l.videoUrl)}?rel=0" title="Lesson video" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>` : ""}
   ${(l.videoUrl && !youtubeId(l.videoUrl)) || (l.fileKey && !pdf) ? `<div class="card linkrow">${l.videoUrl && !youtubeId(l.videoUrl) ? `<a class="btn secondary" href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">▶ Watch the video</a>` : ""}${l.fileKey && !pdf ? `<a class="btn secondary" href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Open ${esc(l.fileName || "notes")}</a>` : ""}</div>` : ""}
+  ${!l.videoUrl && l.content && /power ?bi/i.test(l.courseTitle) ? '<div class="card"><p class="eyebrow">VIDEO LESSON</p><p class="muted" style="margin:0">The video for this lesson is not recorded yet. The notes above cover everything you need.</p></div>' : ""}
   <section id="quiz"></section>
   <section id="frqs"></section>
   <div class="actions qnav">${d.prevId ? `<a class="btn secondary" href="#/l/${d.prevId}">← Previous topic</a>` : "<span></span>"}${d.nextId ? `<a class="btn secondary" href="#/l/${d.nextId}">Next topic →</a>` : `<a class="btn secondary" href="#/c/${l.courseId}">Back to course</a>`}</div>`;
@@ -113,11 +114,11 @@ function quizIntro() {
     <div class="levelsteps">${["attempted", "familiar", "proficient", "mastered"].map((k) => `<div class="${r && ORDER.indexOf(r.mastery) >= ORDER.indexOf(k) ? "on" : ""}">${badge(k)}<b>${LEVELS[k]}</b><span>${{ attempted: "Try the quiz", familiar: "Score 70% or more", proficient: "Score 100%", mastered: "Score 100% twice" }[k]}</span></div>`).join("")}</div>
     ${r ? `<p class="muted">You have tried this quiz ${r.attempts} time${r.attempts === 1 ? "" : "s"}. Last score ${r.lastScore}%, best ${r.bestScore}%.</p>` : ""}
     <div class="actions"><button class="btn" id="startquiz" type="button">${r ? "Try again" : "Start quiz"}</button></div></div>`;
-  $("#startquiz").addEventListener("click", () => { Q.order = shuffle(Q.questions.map((_, i) => i)); Q.idx = 0; Q.answers = {}; Q.checked = {}; renderQ(); });
+  $("#startquiz").addEventListener("click", () => { Q.order = shuffle(Q.questions.map((_, i) => i)); Q.run = (Q.run || 0) + 1; Q.idx = 0; Q.answers = {}; Q.checked = {}; renderQ(); });
 }
 function renderQ() {
   const q = Q.questions[Q.order[Q.idx]], done = Q.checked[q.id];
-  $("#quiz").innerHTML = `<div class="card qcard"><div class="qhead"><span class="chip">Question ${Q.idx + 1} of ${Q.order.length}</span>
+  $("#quiz").innerHTML = `<div class="card qcard" data-ink="q${q.id}-${Q.run}"><div class="qhead"><span class="chip">Question ${Q.idx + 1} of ${Q.order.length}</span>
     <div class="dots" style="margin:0">${Q.order.map((qi, i) => { const c = Q.checked[Q.questions[qi].id]; return `<span class="dot sm ${c ? (c.correct ? "right" : "wrong") : ""} ${i === Q.idx ? "cur" : ""}"></span>`; }).join("")}</div>${/^\*\*\w+ · Calculator\*\*/.test(q.stem) ? '<button class="btn secondary small" type="button" data-calc>Calculator</button>' : ""}<button class="btn secondary small" type="button" data-formulas>Formula chart</button>${SAFlag.button("lesson", q.id)}</div>
     ${rich(q.stem)}
     <div class="choices ${done ? "locked" : ""}" role="radiogroup" aria-label="Answer options">${q.choices.map((c, i) => `<button type="button" class="choice ${done ? (i === done.correctIndex ? "right" : i === Q.answers[q.id] ? "wrong" : "") : ""}" role="radio" aria-checked="${Q.answers[q.id] === i}" data-c="${i}"><span class="letter">${LETTERS[i]}</span><span class="rich">${inlineHtml(c)}</span></button>`).join("")}</div>
@@ -203,7 +204,7 @@ async function finish() {
     <p class="levelline">${badge(r.mastery)} <b>${LEVELS[r.mastery]}</b>${up ? ' <span class="chip ok">Level up! 🎉</span>' : ""}</p>
     <p class="muted">${r.mastery === "mastered" ? "Excellent, you have mastered this topic." : r.mastery === "proficient" ? "Perfect score! Get 100% once more to reach Mastered." : r.score >= 80 ? "Good work, this topic is done. Score 100% to become Proficient." : r.bestScore >= 80 ? "This topic is already done. Score 100% to become Proficient." : r.score >= 70 ? "Almost there. Score 80% or more to finish this topic." : "Read the examples above again, then have another go. 80% finishes this topic."}${r.saved ? "" : " (Teacher preview: not saved.)"}</p>
     <div class="actions"><button class="btn secondary" id="again" type="button">Try again</button>${Q.hw ? '<a class="btn" href="/portal#/homework">Back to homework</a>' : Q.next ? `<a class="btn" href="#/l/${Q.next}">Next topic →</a>` : `<a class="btn" href="#/c/${Q.lesson.courseId}">Back to course</a>`}</div></div>`;
-  $("#again").addEventListener("click", () => { Q.order = shuffle(Q.questions.map((_, i) => i)); Q.idx = 0; Q.answers = {}; Q.checked = {}; renderQ(); });
+  $("#again").addEventListener("click", () => { Q.order = shuffle(Q.questions.map((_, i) => i)); Q.run = (Q.run || 0) + 1; Q.idx = 0; Q.answers = {}; Q.checked = {}; renderQ(); });
 }
 
 async function route() {

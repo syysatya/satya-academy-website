@@ -164,6 +164,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   }
   if (method !== "GET") return fail("Not found.", 404);
   const now = new Date().toISOString(), from = new Date(Date.now() - 365 * 86400000).toISOString();
+  const graded = new Set((await env.DB.prepare("SELECT course_id AS id FROM course_grading").all<Row>().catch(() => ({ results: [] as Row[] }))).results.map((r) => Number(r.id))); // courses with grades and labs (course-work.ts)
   let [student, cals, goalRow, classes, homework, quizzes, courses, enrolled] = await Promise.all([
     env.DB.prepare("SELECT id, display_name AS name, username, time_zone AS timeZone FROM users WHERE id = ?").bind(userId).first<Row>(),
     env.DB.prepare(`SELECT cs.name FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE st.user_id = ?2 AND ${TEACHES}`).bind(t.id, userId).all<Row>(),
@@ -212,7 +213,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   // Digital SAT Math: progress by domain, for teachers of that course (and the admin).
   const satRow = await satInsights(env.DB, userId).catch(() => null), sat = satRow && mayCourse(satRow.courseId) ? satRow : null;
   return json({
-    sat, student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results.filter((c) => mayCourse(Number(c.id))),
+    sat, student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results.filter((c) => mayCourse(Number(c.id))).map((c) => ({ ...c, courseWork: graded.has(Number(c.id)) })),
     goalOther, noCourse: !!myCourses && !myCourses.size,
     units: units.results.filter(own).map((u) => ({ ...u, skills: JSON.parse(String(u.skills || "[]")), topics: JSON.parse(String(u.topics || "[]")) })),
     plans: plans.results.filter(own).map((p) => ({ courseId: p.courseId, units: JSON.parse(String(p.units)), extras: JSON.parse(String(p.extras)), updatedAt: p.updatedAt })),

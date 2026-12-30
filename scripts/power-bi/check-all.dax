@@ -1,0 +1,266 @@
+// Runs every DAX Lab solution and compares it with the value on the site. Written by build.py.
+// Open the course model (lesson 1.4) in Power BI Desktop, open the DAX query view, paste all of this and press Run.
+// The column OK must be TRUE in every row. Not included (check with a slicer in a report): D-010
+DEFINE
+MEASURE Sales[Total Sales] =
+    SUMX ( Sales, Sales[Quantity] * Sales[UnitPrice] * ( 1 - Sales[Discount] ) )
+MEASURE Sales[Total Cost] =
+    SUMX ( Sales, Sales[Quantity] * Sales[UnitCost] )
+MEASURE Sales[Total Profit] =
+    [Total Sales] - [Total Cost]
+MEASURE Sales[Net Sales] =
+    SUMX (
+        Sales,
+        Sales[Quantity] * Sales[UnitPrice] * ( 1 - Sales[Discount] )
+    )
+MEASURE Sales[Active Customers] =
+    DISTINCTCOUNT ( Sales[CustomerID] )
+MEASURE Sales[Average Order Value] =
+    DIVIDE ( [Total Sales], DISTINCTCOUNT ( Sales[OrderID] ) )
+MEASURE Sales[Profit Margin] =
+    DIVIDE ( [Total Profit], [Total Sales] )
+MEASURE Sales[Discounted Sales] =
+    CALCULATE ( [Total Sales], Sales[Discount] > 0 )
+MEASURE Sales[Large Orders] =
+    COUNTROWS (
+        FILTER (
+            VALUES ( Sales[OrderID] ),
+            [Total Sales] > 50000
+        )
+    )
+MEASURE Sales[Commission] =
+    SUMX (
+        Stores,
+        VAR StoreSales = [Total Sales]
+        VAR CommissionRate =
+            SWITCH (
+                TRUE (),
+                StoreSales >= 5000000, 0.03,
+                StoreSales >= 2500000, 0.02,
+                0.01
+            )
+        RETURN
+            StoreSales * CommissionRate
+    )
+MEASURE Sales[Late Delivery %] =
+    VAR Shipped =
+        FILTER ( Sales, NOT ISBLANK ( Sales[ShipDate] ) )
+    VAR Late =
+        FILTER ( Shipped, INT ( Sales[ShipDate] - Sales[OrderDate] ) > 5 )
+    RETURN
+        DIVIDE ( COUNTROWS ( Late ), COUNTROWS ( Shipped ) )
+MEASURE Sales[Category Share] =
+    DIVIDE (
+        [Total Sales],
+        CALCULATE ( [Total Sales], REMOVEFILTERS ( Products ) )
+    )
+MEASURE Sales[Share of Selected] =
+    DIVIDE (
+        [Total Sales],
+        CALCULATE ( [Total Sales], ALLSELECTED ( Stores[Region] ) )
+    )
+MEASURE Sales[Electronics Sales] =
+    CALCULATE (
+        [Total Sales],
+        KEEPFILTERS ( Products[Category] = "Electronics" )
+    )
+MEASURE Sales[Sales by Ship Date] =
+    CALCULATE (
+        [Total Sales],
+        USERELATIONSHIP ( Sales[ShipDate], 'Date'[Date] )
+    )
+MEASURE Sales[Average Daily Sales] =
+    AVERAGEX ( VALUES ( 'Date'[Date] ), [Total Sales] )
+MEASURE Sales[Best Month Sales] =
+    MAXX ( VALUES ( 'Date'[YearMonth] ), [Total Sales] )
+MEASURE Sales[Average Discount %] =
+    DIVIDE (
+        SUMX ( Sales, Sales[Quantity] * Sales[UnitPrice] * Sales[Discount] ),
+        SUMX ( Sales, Sales[Quantity] * Sales[UnitPrice] )
+    )
+MEASURE Sales[Median Customer Spend] =
+    MEDIANX ( VALUES ( Sales[CustomerID] ), [Total Sales] )
+MEASURE Sales[Sales YTD] =
+    TOTALYTD ( [Total Sales], 'Date'[Date] )
+MEASURE Sales[Sales YoY %] =
+    VAR ThisYear = [Total Sales]
+    VAR Before =
+        CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+    RETURN
+        DIVIDE ( ThisYear - Before, Before )
+MEASURE Sales[Sales Rolling 3M] =
+    CALCULATE (
+        [Total Sales],
+        DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -3, MONTH )
+    )
+MEASURE Sales[Sales FYTD] =
+    TOTALYTD ( [Total Sales], 'Date'[Date], "3-31" )
+MEASURE Sales[Product Rank] =
+    IF (
+        ISINSCOPE ( Products[Product] ),
+        RANKX ( ALL ( Products[Product] ), [Total Sales] )
+    )
+MEASURE Sales[Top 5 Sales] =
+    CALCULATE (
+        [Total Sales],
+        TOPN ( 5, ALL ( Products[Product] ), [Total Sales] )
+    )
+MEASURE Sales[Cumulative Share] =
+    VAR ThisSales = [Total Sales]
+    VAR Better =
+        FILTER ( ALL ( Products[Product] ), [Total Sales] >= ThisSales )
+    RETURN
+        DIVIDE (
+            SUMX ( Better, [Total Sales] ),
+            CALCULATE ( [Total Sales], ALL ( Products[Product] ) )
+        )
+MEASURE Sales[Products in 80%] =
+    COUNTROWS (
+        FILTER (
+            ALL ( Products[Product] ),
+            NOT ISBLANK ( [Total Sales] ) && [Cumulative Share] <= 0.8
+        )
+    )
+MEASURE Sales[Inactive Customers] =
+    COUNTROWS (
+        EXCEPT (
+            VALUES ( Customers[CustomerID] ),
+            VALUES ( Sales[CustomerID] )
+        )
+    )
+MEASURE Sales[Cross-Buyers] =
+    VAR BoughtElectronics =
+        CALCULATETABLE ( VALUES ( Sales[CustomerID] ), Products[Category] = "Electronics" )
+    VAR BoughtFurniture =
+        CALCULATETABLE ( VALUES ( Sales[CustomerID] ), Products[Category] = "Furniture" )
+    RETURN
+        COUNTROWS ( INTERSECT ( BoughtElectronics, BoughtFurniture ) )
+MEASURE Sales[New Customers] =
+    VAR PeriodStart = MIN ( 'Date'[Date] )
+    RETURN
+        COUNTROWS (
+            FILTER (
+                VALUES ( Sales[CustomerID] ),
+                CALCULATE ( MIN ( Sales[OrderDate] ), REMOVEFILTERS ( 'Date' ) ) >= PeriodStart
+            )
+        )
+MEASURE Sales[Region Target] =
+    CALCULATE (
+        SUM ( Targets[Target] ),
+        TREATAS ( VALUES ( Stores[Region] ), Targets[Region] )
+    )
+MEASURE Sales[Selected Metric] =
+    SWITCH (
+        SELECTEDVALUE ( Metric[Metric], "Sales" ),
+        "Sales", [Total Sales],
+        "Profit", [Total Profit],
+        "Orders", DISTINCTCOUNT ( Sales[OrderID] )
+    )
+MEASURE Sales[Sales After Increase] =
+    VAR Rise = SELECTEDVALUE ( Increase[Percent], 0 ) / 100
+    RETURN
+        [Total Sales] * ( 1 + Rise )
+MEASURE Sales[Top N Sales] =
+    VAR HowMany = SELECTEDVALUE ( TopChoice[N], 5 )
+    RETURN
+        CALCULATE (
+            [Total Sales],
+            TOPN ( HowMany, ALL ( Products[Product] ), [Total Sales] )
+        )
+MEASURE Sales[Sales Last 30 Days] =
+    VAR LastDay =
+        CALCULATE ( MAX ( Sales[OrderDate] ), REMOVEFILTERS () )
+    RETURN
+        CALCULATE (
+            [Total Sales],
+            REMOVEFILTERS ( 'Date' ),
+            'Date'[Date] > LastDay - 30 && 'Date'[Date] <= LastDay
+        )
+MEASURE Sales[Bulk Sales] =
+    CALCULATE (
+        [Total Sales],
+        KEEPFILTERS ( Sales[Quantity] >= 5 )
+    )
+MEASURE Sales[Sales Change] =
+    VAR Before =
+        CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+    RETURN
+        IF ( NOT ISBLANK ( Before ), [Total Sales] - Before )
+MEASURE Sales[Units] =
+    SUM ( Sales[Quantity] )
+MEASURE Sales[List Value] =
+    SUMX (
+        VALUES ( Products[ListPrice] ),
+        Products[ListPrice] * CALCULATE ( SUM ( Sales[Quantity] ) )
+    )
+MEASURE Sales[Target Achievement %] =
+    DIVIDE ( [Total Sales], [Region Target] )
+MEASURE Sales[Repeat Customer Rate] =
+    VAR Buyers = VALUES ( Sales[CustomerID] )
+    VAR Repeat =
+        FILTER ( Buyers, CALCULATE ( DISTINCTCOUNT ( Sales[OrderID] ) ) >= 2 )
+    RETURN
+        DIVIDE ( COUNTROWS ( Repeat ), COUNTROWS ( Buyers ) )
+MEASURE Sales[Volume Effect] =
+    SUMX (
+        VALUES ( Products[ProductID] ),
+        VAR UnitsNow = CALCULATE ( SUM ( Sales[Quantity] ) )
+        VAR UnitsBefore =
+            CALCULATE ( SUM ( Sales[Quantity] ), SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+        VAR SalesBefore =
+            CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+        RETURN
+            ( UnitsNow - UnitsBefore ) * DIVIDE ( SalesBefore, UnitsBefore )
+    )
+MEASURE Sales[Retention Rate] =
+    VAR BuyersNow = VALUES ( Sales[CustomerID] )
+    VAR Before =
+        CALCULATETABLE ( VALUES ( Sales[CustomerID] ), SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+    RETURN
+        DIVIDE ( COUNTROWS ( INTERSECT ( Before, BuyersNow ) ), COUNTROWS ( Before ) )
+EVALUATE
+ADDCOLUMNS (
+  UNION (
+    ROW ( "Code", "D-001", "Result", 1 * ( CALCULATE([Net Sales], Stores[Region] = "South", 'Date'[Year] = 2025) ), "Expected", 21273329.5, "Tolerance", 1 ),
+    ROW ( "Code", "D-002", "Result", 1 * ( CALCULATE([Active Customers], Stores[Region] = "West", 'Date'[Year] = 2025) ), "Expected", 118, "Tolerance", 0 ),
+    ROW ( "Code", "D-003", "Result", 1 * ( CALCULATE([Average Order Value], Customers[Segment] = "Corporate") ), "Expected", 31838.1696, "Tolerance", 1 ),
+    ROW ( "Code", "D-004", "Result", 100 * ( CALCULATE([Profit Margin], Products[Category] = "Furniture") ), "Expected", 27.0478, "Tolerance", 0.06 ),
+    ROW ( "Code", "D-005", "Result", 1 * ( CALCULATE([Discounted Sales], Products[Category] = "Appliances", 'Date'[Year] = 2025) ), "Expected", 5242485.5, "Tolerance", 1 ),
+    ROW ( "Code", "D-006", "Result", 1 * ( CALCULATE([Large Orders], Stores[Region] = "West", 'Date'[Year] = 2025) ), "Expected", 76, "Tolerance", 0 ),
+    ROW ( "Code", "D-007", "Result", 1 * ( CALCULATE([Commission], 'Date'[Year] = 2025) ), "Expected", 1333893.675, "Tolerance", 1 ),
+    ROW ( "Code", "D-008", "Result", 100 * ( CALCULATE([Late Delivery %], Stores[Region] = "North") ), "Expected", 13.8932, "Tolerance", 0.06 ),
+    ROW ( "Code", "D-009", "Result", 100 * ( CALCULATE([Category Share], Products[Category] = "Electronics", 'Date'[Year] = 2025) ), "Expected", 50.2374, "Tolerance", 0.06 ),
+    ROW ( "Code", "D-011", "Result", 1 * ( CALCULATE([Electronics Sales], 'Date'[Year] = 2025, 'Date'[Quarter] = "Q4") ), "Expected", 7685775.0, "Tolerance", 1 ),
+    ROW ( "Code", "D-012", "Result", 1 * ( CALCULATE([Sales by Ship Date], 'Date'[YearMonth] = 202503) ), "Expected", 3937193.0, "Tolerance", 1 ),
+    ROW ( "Code", "D-013", "Result", 1 * ( CALCULATE([Average Daily Sales], Stores[Store] = "Vijayawada Central", 'Date'[YearMonth] = 202512) ), "Expected", 31238.6667, "Tolerance", 1 ),
+    ROW ( "Code", "D-014", "Result", 1 * ( CALCULATE([Best Month Sales], 'Date'[Year] = 2025) ), "Expected", 5450585.5, "Tolerance", 1 ),
+    ROW ( "Code", "D-015", "Result", 100 * ( CALCULATE([Average Discount %], Products[Category] = "Stationery", 'Date'[Year] = 2025) ), "Expected", 3.7985, "Tolerance", 0.06 ),
+    ROW ( "Code", "D-016", "Result", 1 * ( CALCULATE([Median Customer Spend], 'Date'[Year] = 2025) ), "Expected", 311009.0, "Tolerance", 1 ),
+    ROW ( "Code", "D-017", "Result", 1 * ( CALCULATE([Sales YTD], 'Date'[YearMonth] = 202508) ), "Expected", 29861945.0, "Tolerance", 1 ),
+    ROW ( "Code", "D-018", "Result", 100 * ( CALCULATE([Sales YoY %], 'Date'[Year] = 2025, 'Date'[Quarter] = "Q2") ), "Expected", 15.514, "Tolerance", 0.06 ),
+    ROW ( "Code", "D-019", "Result", 1 * ( CALCULATE([Sales Rolling 3M], 'Date'[YearMonth] = 202506) ), "Expected", 11214516.5, "Tolerance", 1 ),
+    ROW ( "Code", "D-020", "Result", 1 * ( CALCULATE([Sales FYTD], 'Date'[YearMonth] = 202512) ), "Expected", 37115422.5, "Tolerance", 1 ),
+    ROW ( "Code", "D-021", "Result", 1 * ( MAXX ( FILTER ( SUMMARIZECOLUMNS ( Products[Product], TREATAS ( { 2025 }, 'Date'[Year] ), "r", [Product Rank] ), Products[Product] = "Filing Cabinet" ), [r] ) ), "Expected", 8, "Tolerance", 0 ),
+    ROW ( "Code", "D-022", "Result", 1 * ( CALCULATE([Top 5 Sales], 'Date'[Year] = 2025) ), "Expected", 29585213.0, "Tolerance", 1 ),
+    ROW ( "Code", "D-023", "Result", 100 * ( CALCULATE([Cumulative Share], Products[Product] = "Monitor 24", 'Date'[Year] = 2025) ), "Expected", 60.9318, "Tolerance", 0.06 ),
+    ROW ( "Code", "D-024", "Result", 1 * ( CALCULATE([Products in 80%], Stores[Region] = "South", 'Date'[Year] = 2025) ), "Expected", 8, "Tolerance", 0 ),
+    ROW ( "Code", "D-025", "Result", 1 * ( CALCULATE([Inactive Customers], 'Date'[Year] = 2025) ), "Expected", 19, "Tolerance", 0 ),
+    ROW ( "Code", "D-026", "Result", 1 * ( CALCULATE([Cross-Buyers], 'Date'[Year] = 2025, 'Date'[Quarter] = "Q1") ), "Expected", 68, "Tolerance", 0 ),
+    ROW ( "Code", "D-027", "Result", 1 * ( CALCULATE([New Customers], 'Date'[Year] = 2025, 'Date'[Quarter] = "Q1") ), "Expected", 4, "Tolerance", 0 ),
+    ROW ( "Code", "D-028", "Result", 1 * ( CALCULATE([Region Target], Stores[Region] = "East", 'Date'[Year] = 2025, 'Date'[Quarter] = "Q3") ), "Expected", 687000, "Tolerance", 1 ),
+    ROW ( "Code", "D-029", "Result", 1 * ( CALCULATE([Selected Metric], Metric[Metric] = "Profit", Stores[Region] = "South", 'Date'[Year] = 2025) ), "Expected", 4212346.5, "Tolerance", 1 ),
+    ROW ( "Code", "D-030", "Result", 1 * ( CALCULATE([Sales After Increase], Increase[Percent] = 5, 'Date'[Year] = 2025) ), "Expected", 50982401.925, "Tolerance", 1 ),
+    ROW ( "Code", "D-031", "Result", 1 * ( CALCULATE([Top N Sales], TopChoice[N] = 3, Stores[Region] = "West", 'Date'[Year] = 2025) ), "Expected", 7005648.0, "Tolerance", 1 ),
+    ROW ( "Code", "D-032", "Result", 1 * ( [Sales Last 30 Days] ), "Expected", 4577903.0, "Tolerance", 1 ),
+    ROW ( "Code", "D-033", "Result", 1 * ( CALCULATE([Bulk Sales], Products[Category] = "Appliances", 'Date'[Year] = 2025) ), "Expected", 3169342.0, "Tolerance", 1 ),
+    ROW ( "Code", "D-034", "Result", 1 * ( CALCULATE([Sales Change], Products[Category] = "Furniture", 'Date'[Year] = 2025) ), "Expected", 1432494.0, "Tolerance", 1 ),
+    ROW ( "Code", "D-035", "Result", 1 * ( CALCULATE([Units], Products[Category] = "Stationery", 'Date'[Year] = 2024) ), "Expected", 1807, "Tolerance", 0 ),
+    ROW ( "Code", "D-036", "Result", 1 * ( CALCULATE([List Value], Stores[Region] = "North", 'Date'[Year] = 2025) ), "Expected", 9818940, "Tolerance", 1 ),
+    ROW ( "Code", "D-037", "Result", 100 * ( CALCULATE([Target Achievement %], Stores[Region] = "South", 'Date'[Year] = 2025) ), "Expected", 94.5944, "Tolerance", 0.06 ),
+    ROW ( "Code", "D-038", "Result", 100 * ( CALCULATE([Repeat Customer Rate], 'Date'[Year] = 2025, 'Date'[Quarter] = "Q4") ), "Expected", 84.1667, "Tolerance", 0.06 ),
+    ROW ( "Code", "D-039", "Result", 1 * ( CALCULATE([Volume Effect], Products[Category] = "Electronics", 'Date'[Year] = 2025) ), "Expected", 2573237.7709, "Tolerance", 1 ),
+    ROW ( "Code", "D-040", "Result", 100 * ( CALCULATE([Retention Rate], 'Date'[Year] = 2025) ), "Expected", 89.6825, "Tolerance", 0.06 )
+  ),
+  "OK", ABS ( [Result] - [Expected] ) <= [Tolerance] + 0.0001
+)
+ORDER BY [Code]

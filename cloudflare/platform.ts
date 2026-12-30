@@ -18,8 +18,8 @@ const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const ALLOWED_UPLOAD_TYPES: Record<string, string> = {
   pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp",
 };
-// Homework, handed-in work and lesson files may also be workbooks. Macro files (.xlsm, .xls) are left out on purpose: they can carry viruses.
-export const EXCEL_TYPES: Record<string, string> = { xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", csv: "text/csv; charset=utf-8" };
+// Homework, handed-in work and lesson files may also be workbooks and Power BI reports (always downloaded, never opened by the site). Macro files (.xlsm, .xls) are left out on purpose: they can carry viruses.
+export const EXCEL_TYPES: Record<string, string> = { xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", csv: "text/csv; charset=utf-8", pbix: "application/octet-stream" };
 const enc = new TextEncoder();
 
 // ---------- small helpers ----------
@@ -103,11 +103,11 @@ const publicUser = (u: User) => ({ id: u.id, username: u.username, displayName: 
 export async function storeUpload(env: Env, file: File, extra: Record<string, string> = {}): Promise<{ key: string; name: string } | string> {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   const type = ALLOWED_UPLOAD_TYPES[ext] || extra[ext];
-  if (!type && extra.xlsx) return /^xl(s|sm|sb)$/.test(ext) ? "Save the file as an Excel Workbook (.xlsx) first. Macro and old Excel files are not allowed." : "Only PDF, PNG, JPG, WEBP, XLSX and CSV files are allowed.";
+  if (!type && extra.xlsx) return /^xl(s|sm|sb)$/.test(ext) ? "Save the file as an Excel Workbook (.xlsx) first. Macro and old Excel files are not allowed." : "Only PDF, PNG, JPG, WEBP, XLSX, CSV and PBIX files are allowed.";
   if (!type) return extra.md ? "Only PDF, PNG, JPG, WEBP and .md sheet files are allowed." : "Only PDF, PNG, JPG and WEBP files are allowed.";
   if (file.size > MAX_UPLOAD_BYTES) return "File is too large (limit 25 MB).";
   if (file.size === 0) return "File is empty.";
-  if (ext === "xlsx") { const b = new Uint8Array(await file.slice(0, 2).arrayBuffer()); if (b[0] !== 0x50 || b[1] !== 0x4b) return "This is not a real .xlsx file. Open it in Excel and save it as an Excel Workbook."; }
+  if (ext === "xlsx" || ext === "pbix") { const b = new Uint8Array(await file.slice(0, 2).arrayBuffer()); if (b[0] !== 0x50 || b[1] !== 0x4b) return ext === "pbix" ? "This is not a real .pbix file. Save the report in Power BI Desktop first." : "This is not a real .xlsx file. Open it in Excel and save it as an Excel Workbook."; }
   const key = `uploads/${crypto.randomUUID()}`;
   await env.FILES.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: type }, customMetadata: { name: safeFileName(file.name) } });
   return { key, name: safeFileName(file.name) };
@@ -254,7 +254,7 @@ async function route(request: Request, env: Env, url: URL, p: string, method: st
     const name = safeFileName(obj.customMetadata?.name || "file");
     return new Response(obj.body, { headers: {
       "Content-Type": obj.httpMetadata?.contentType || "application/octet-stream",
-      "Content-Disposition": `${/\.(xlsx|csv)$/i.test(name) ? "attachment" : "inline"}; filename="${name}"`,
+      "Content-Disposition": `${/\.(xlsx|csv|pbix)$/i.test(name) ? "attachment" : "inline"}; filename="${name}"`,
       "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store",
       "Content-Security-Policy": "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'",
     } });
@@ -367,7 +367,8 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
       db.prepare("SELECT id, title, instructions, file_key AS fileKey, file_name AS fileName, due_date AS dueDate, max_score AS maxScore FROM assignments WHERE course_id = ? AND user_id IS NULL ORDER BY id").bind(id).all(),
       db.prepare("SELECT u.id, u.display_name AS displayName, u.username FROM enrollments e JOIN users u ON u.id = e.user_id WHERE e.course_id = ? ORDER BY u.display_name COLLATE NOCASE").bind(id).all(),
     ]);
-    return json({ course, lessons: lessons.results, assignments: assignments.results, students: students.results });
+    const courseWork = !!(await db.prepare("SELECT 1 AS x FROM course_grading WHERE course_id = ?").bind(id).first().catch(() => null)); // has weighted grades and labs (course-work.ts)
+    return json({ course, lessons: lessons.results, assignments: assignments.results, students: students.results, courseWork });
   }
   if (method === "POST" && (m = p.match(/^\/api\/admin\/courses\/(\d+)\/update$/))) {
     const b = await readJson(request);
@@ -521,7 +522,9 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
            FROM assignments a LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = ?1
           WHERE a.course_id = ?2 AND (a.user_id IS NULL OR a.user_id = ?1) ORDER BY a.id`).bind(user.id, id).all(),
     ]);
-    return json({ course, lessons: lessons.results, assignments: assignments.results });
+    // Graded course work (exams, projects) has its own page, /course-work, which also hides exams that are not open yet.
+    const graded = new Set((await db.prepare("SELECT x.assignment_id AS id FROM course_assessments x JOIN assignments a ON a.id = x.assignment_id WHERE a.course_id = ?").bind(id).all<{ id: number }>().catch(() => ({ results: [] as { id: number }[] }))).results.map((r) => r.id));
+    return json({ course, lessons: lessons.results, assignments: assignments.results.filter((a) => !graded.has(Number(a.id))) });
   }
   if (method === "POST" && (m = p.match(/^\/api\/student\/lessons\/(\d+)\/complete$/))) {
     const b = await readJson(request);
@@ -540,6 +543,7 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
     const ok = await db.prepare(
       `SELECT 1 AS ok FROM assignments a JOIN enrollments e ON e.course_id = a.course_id AND e.user_id = ?1 JOIN courses c ON c.id = a.course_id AND c.published = 1 WHERE a.id = ?2 AND (a.user_id IS NULL OR a.user_id = ?1)`).bind(user.id, assignmentId).first();
     if (!ok) return fail("Homework not found.", 404);
+    if (await db.prepare("SELECT 1 AS x FROM course_assessments WHERE assignment_id = ? AND is_open = 0").bind(assignmentId).first().catch(() => null)) return fail("This assessment is not open yet.", 409);
     const existing = await db.prepare("SELECT file_key, graded_at FROM submissions WHERE assignment_id = ? AND user_id = ?").bind(assignmentId, user.id).first<{ file_key: string; graded_at: string | null }>();
     if (existing?.graded_at) return fail("This homework has already been marked, so it can't be changed.", 409);
     const form = await request.formData();
