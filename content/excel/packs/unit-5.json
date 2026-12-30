@@ -1,0 +1,1639 @@
+{
+ "course": "Microsoft Excel – Beginner to Advanced",
+ "name": "Unit 5: Power Query and Automation",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "5.1 Introduction to Power Query",
+   "position": 56,
+   "focus": "## Do it once, not every month\n\nIn Unit 3 you cleaned a list with formulas, Find and Replace and Text to Columns. Next month a new file arrives, and you start again. **Power Query** records every step. Next month you press **Refresh**, and all steps run again by themselves.\n\n**Before you start:** finish Units 3 and 4. Download the [Unit 5 practice workbook](/course-files/excel/unit-5-practice.xlsx).\n\n![Get, transform, load, and again with Refresh](/course-img/excel/5-1-flow.svg)\n\n:::note Which versions have it?\n- **Windows:** Excel 2016 and later, and Excel 365. Look for **Get & Transform Data** on the Data tab.\n- **Mac:** Excel 365, with files such as Excel, CSV and JSON as sources. Reading a whole **folder** (lesson 5.7) needs Windows.\n- **Excel for the web:** you can import and refresh from some sources.\n\nMicrosoft describes the differences on its page [About Power Query in Excel](https://support.microsoft.com/en-us/excel/about-power-query-in-excel). This unit is written for Windows.\n:::\n\n## Three stages\n\n1. **Get:** connect to a source: a file, a folder, a table, a web page, a database.\n2. **Transform:** clean and rearrange. You click, and Power Query writes each click down.\n3. **Load:** put the result in a table or in the data model.\n\nThe source is **never changed**. Power Query only reads it. That is a big difference from cleaning by hand.\n\n## The editor\n\n![The Power Query Editor with its four parts](/course-img/excel/5-1-editor.svg)\n\n| No. | Part | What it is for |\n|---|---|---|\n| 1 | **Ribbon** | The commands: Home, Transform, Add Column, View |\n| 2 | **Queries** | The list of your queries, at the left |\n| 3 | **Preview** | The data after the step you have selected |\n| 4 | **Applied Steps** | Every step in order. Click one to see the data at that moment |\n\nApplied Steps is the heart. Click the cross beside a step to delete it, the gear to change it. There is no **Undo**, and you do not need it: delete the step.\n\n## Step by step: your first query\n\n1. Open the sheet **Products** and click in the table.\n2. Data → **From Table/Range**. The editor opens.\n3. Look at **Applied Steps**: Source and Changed Type are there already.\n4. Click the heading **Category**, then the arrow, and keep only **Electronics**.\n5. Right-click **Code** → **Remove**.\n6. Add Column → **Custom Column**. Name: `Price with GST`. Formula: `[Price]*1.18`.\n7. At the right, give the query the name `Electronics`.\n8. Home → **Close & Load**. A new sheet with the result appears.\n\n:::answer Check your work\n| Product | Category | Price | Price with GST |\n|---|---|---|---|\n| Calculator | Electronics | 550 | 649 |\n| Desk lamp | Electronics | 850 | 1,003 |\n| Headset | Electronics | 1,800 | 2,124 |\n\nThe table `Products` still has all eight rows and all its columns.\n:::\n\n9. Now the best part. Change the price of the Headset in `Products` to 2,000. Go to the result → right-click → **Refresh**. It shows 2,360. Set the price back to 1,800.\n\n## Power Query, formulas or a macro?\n\n| Task | Best tool |\n|---|---|\n| Clean and join data that comes again and again | Power Query |\n| Calculate while somebody is typing | Formulas |\n| Summarise | Pivot table |\n| Click and press buttons for the user | Macro (Unit 6) |\n\n## Where this is used\n\nAn assistant used to spend every first Monday of the month on the same report: open five files, delete rows, copy, paste. Since she built it in Power Query, it takes one click and ten minutes of checking. Nobody asks any more why two reports show different numbers.\n\n## Guided practice\n\n1. Click the step **Source** in your query. What do you see? Click the last step again.\n2. Delete the filter step. How many rows are left?\n\n:::answer Check your work\n1: The data as it was before all changes. 2: Eight products. To open the editor again: Data → Queries & Connections → double-click the query.\n:::\n\n## Independent practice\n\nMake a query from the table `Customers` that shows only schools, with the columns Customer and City, sorted by city.\n\n:::answer Check your work\nThree rows: Bright School in Hyderabad, Eastern College in Kolkata and Green Valley School in Pune.\n:::\n\n## Common mistakes\n\n- **Changing the result table by hand.** The next Refresh overwrites it.\n- **Looking for Undo.** Delete the step.\n- **Typing capitals wrongly.** Power Query distinguishes `price` and `Price`.\n- **Names such as Query1.** Give each query a clear name straight away.\n\n## Key takeaways\n\n- Get, transform, load. Then only Refresh.\n- Every click becomes a step you can see, change and delete.\n- The source stays as it is.\n\n## Homework\n\nLook for a task in your life or work that you repeat every week or month with the same steps. Write down the steps as a numbered list. This is your first Power Query plan.",
+   "objectives": "Explain what Power Query does and why the steps are recorded\nName the four parts of the Power Query Editor\nMake a first query from a table and load the result",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What happens to the source file when you transform data in Power Query?",
+     "choices": [
+      "It is deleted",
+      "Nothing, it is only read",
+      "It is cleaned as well",
+      "It is renamed"
+     ],
+     "correctIndex": 1,
+     "explanation": "The result is written to a new place."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Where do you see everything the query does, in order?",
+     "choices": [
+      "Applied Steps",
+      "The Name Box",
+      "Page Layout",
+      "The formula bar of the sheet"
+     ],
+     "correctIndex": 0,
+     "explanation": "Click a step to see the data at that moment."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "New data has arrived in the source. What do you do?",
+     "choices": [
+      "Build the query again",
+      "Copy the new rows into the result",
+      "Delete the result",
+      "Refresh"
+     ],
+     "correctIndex": 3,
+     "explanation": "All recorded steps run again."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You notice a wrong step. How do you undo it?",
+     "choices": [
+      "Close Excel",
+      "Undo in the source file",
+      "Delete the step in Applied Steps",
+      "Ctrl + Z"
+     ],
+     "correctIndex": 2,
+     "explanation": "The editor has no Undo, but every step can be removed or changed."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Somebody types a correction directly in the result table. What happens at the next Refresh?",
+     "choices": [
+      "Refresh is refused",
+      "It is kept",
+      "It goes to the source",
+      "The correction is lost"
+     ],
+     "correctIndex": 3,
+     "explanation": "Correct it in the source or in the query."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which task fits Power Query best?",
+     "choices": [
+      "Showing a total while an order is typed",
+      "Cleaning the same export every month",
+      "Locking cells with a password",
+      "Drawing a chart"
+     ],
+     "correctIndex": 1,
+     "explanation": "It is made for steps that are repeated with new data."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? In Power Query, `Price` and `price` are the same column name.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Power Query looks at capital letters."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which command makes a query from a table in the open workbook?",
+     "choices": [
+      "Data → From Table/Range",
+      "Insert → Table",
+      "Data → Text to Columns",
+      "Home → Format as Table"
+     ],
+     "correctIndex": 0,
+     "explanation": "The editor opens with the table as its source."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.2 Importing Data",
+   "position": 57,
+   "focus": "## The first minute decides\n\nMost problems with imported data come from one moment: the program **guesses** what is a number and what is a date. In this lesson you take over the decision.\n\n**Before you start:** download the [orders file](/course-files/excel/unit-5-orders.csv). It has 90 orders from January to March 2026. Do not open it in Excel. Save it in a folder such as `C:\\Excel`.\n\n![The same line read wrongly and correctly](/course-img/excel/5-2-types.svg)\n\n## Sources\n\nData → **Get Data** shows the list:\n\n| From File | From Other Sources |\n|---|---|\n| Text/CSV, Workbook, JSON, XML, PDF, Folder | Table/Range, Web, databases |\n\nPDF needs Excel 365 for Windows. For a web page, Power Query looks for tables in the page. This works well for simple tables, and not for pages that load their content later.\n\n## What Power Query guesses\n\nAfter import, look for the step **Changed Type**. It was made automatically, from the first 200 rows:\n\n| Column | File | Guess | Right |\n|---|---|---|---|\n| CustomerID | `0002` | Whole number: 2 | **Text**: 0002 |\n| Date | `02/01/2026` | Depends on the computer: 2 January or 1 February | **Date, day first** |\n| Units | `2` | Whole number | Whole number |\n\n:::warning Decide yourself\nDelete the automatic step **Changed Type**, and set every type yourself. This takes 30 seconds and prevents most later mistakes.\n:::\n\nThe small sign in each heading shows the type: `ABC` text, `123` whole number, `1.2` decimal, a calendar for a date, `ABC123` not decided.\n\n## Step by step\n\n1. In a new workbook: Data → **From Text/CSV** → choose the file.\n2. In the preview, check the separator (comma). Press **Transform Data**, not Load.\n3. Applied Steps: delete **Changed Type**. Every column is text now, and `0002` has its zeros again.\n4. Click the sign in the heading of **Units** → **Whole Number**.\n5. **Date:** click the sign → **Using Locale** → Data Type: Date, Locale: **English (India)** → OK. Now day and month are read in the right order on **every** computer.\n6. Leave OrderNo, CustomerID and Code as text: click the sign → **Text**.\n7. Name the query `Orders`. Home → **Close & Load**.\n\n:::answer Check your work\n90 rows. The first order is N1001 on 2 January 2026 by customer 0002, and no date is empty or shows Error. The Units add up to 1,465.\n:::\n\n## Close & Load To\n\nThe small arrow below Close & Load offers **Close & Load To…**:\n\n| Choice | Use it when |\n|---|---|\n| Table | You want to see the rows |\n| PivotTable Report | You need only a summary |\n| **Only Create Connection** | The query is an intermediate step for others |\n| Add this data to the Data Model | You have many rows or several tables (5.11) |\n\nA worksheet ends at 1,048,576 rows. With a connection or the data model you can work with more.\n\n:::tip See only what you need\nRemove columns and rows you do not need **early**, as one of the first steps. The query becomes faster, and the file smaller.\n:::\n\n## Where this is used\n\nAn online shop gets a file from its payment company every day, with amounts such as `1.200,50`, because the company is in Germany. With **Using Locale → German**, Power Query reads 1200.50. Before that, somebody replaced points and commas by hand and was sometimes wrong by a factor of a hundred.\n\n## Guided practice\n\n1. Import the sheet `Customers` from the practice workbook into the same new workbook (Get Data → From Workbook).\n2. What happens to CustomerID there? Why?\n\n:::answer Check your work\n1: The Navigator shows sheets and tables. Choose the **table** (the sign has a blue heading row), because it contains no title rows. 2: The zeros stay, because the cells are stored as text in the workbook. Check it all the same.\n:::\n\n## Independent practice\n\nImport the CSV a second time, and leave the automatic step Changed Type as it is. Compare the two results: CustomerID and Date. Then delete this query.\n\n## Common mistakes\n\n- **Pressing Load at once** and not looking.\n- **Opening the CSV in Excel first and saving it.** Excel has then already destroyed the zeros in the file.\n- **Two steps Changed Type,** one automatic and one by hand. The first has already done the damage.\n- **Files on the desktop of one person.** Others cannot refresh the query.\n\n## Key takeaways\n\n- Choose Transform Data, delete the automatic types, set your own.\n- Codes are text; dates with Using Locale.\n- Decide where the result is loaded: table, pivot table or only a connection.\n\n## Homework\n\nFind a CSV file, for example open data from a government website or an export from your bank. Import it with the right types. Write down which columns were guessed wrongly and what you did.",
+   "objectives": "Import a CSV file with the right data types\nKeep leading zeros and read dates in the right order\nChoose where the result is loaded",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What do you press in the preview when you want to check the data first?",
+     "choices": [
+      "Cancel",
+      "Load",
+      "Refresh",
+      "Transform Data"
+     ],
+     "correctIndex": 3,
+     "explanation": "The editor opens, and you can set the types yourself."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The code `0002` appears as 2. Which step caused it?",
+     "choices": [
+      "Source",
+      "Close & Load",
+      "The automatic Changed Type",
+      "Promoted Headers"
+     ],
+     "correctIndex": 2,
+     "explanation": "The column was turned into a number. Delete the step and choose Text."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A file has dates such as `02/01/2026` for 2 January. How do you make sure that every computer reads them correctly?",
+     "choices": [
+      "Sort the column",
+      "Change the type Using Locale, with the right country",
+      "Format the cells as a date",
+      "Change the settings of each computer"
+     ],
+     "correctIndex": 1,
+     "explanation": "The locale tells Power Query how the date is written in the file."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A query is needed only as a step for another query. How do you load it?",
+     "choices": [
+      "Only Create Connection",
+      "As a PDF",
+      "As a chart",
+      "As a table on a new sheet"
+     ],
+     "correctIndex": 0,
+     "explanation": "It then takes no space on a sheet."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "When should you remove columns you do not need?",
+     "choices": [
+      "After loading",
+      "Never",
+      "Only if the file is smaller than 1 MB",
+      "As early as possible"
+     ],
+     "correctIndex": 3,
+     "explanation": "The later steps then have less to do."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why should you not open a CSV in Excel and save it before the import?",
+     "choices": [
+      "Excel may already have changed codes and dates in the file",
+      "The file becomes too large",
+      "The separator is always lost",
+      "Power Query cannot read saved files"
+     ],
+     "correctIndex": 0,
+     "explanation": "Leading zeros and 16-digit numbers would be gone for ever."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? The sign `ABC` in a column heading means text.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "`123` means a whole number, and a calendar means a date."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A German file has the amount `1.200,50`. You import it with the locale English (India). What is the problem?",
+     "choices": [
+      "There are too many decimals",
+      "The amount is negative",
+      "Point and comma have the opposite meaning",
+      "Nothing, it is read correctly"
+     ],
+     "correctIndex": 2,
+     "explanation": "Use the locale German for this column."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.3 Data Transformation",
+   "position": 58,
+   "focus": "## Reports are for eyes, lists are for Excel\n\nYou have seen it in lesson 4.1: a pivot table needs one row for each record. But what you get is often a pretty report with a title, empty cells, totals, and months side by side. Power Query turns it into a list with seven clicks.\n\n**Before you start:** save the [Unit 5 practice workbook](/course-files/excel/unit-5-practice.xlsx) and close it. Work in a **new** workbook.\n\n![A report with months as columns becomes a list](/course-img/excel/5-3-unpivot.svg)\n\n## What is wrong with the report\n\n| Problem | Step in Power Query |\n|---|---|\n| Three rows with a title above the table | Remove Rows → **Remove Top Rows** |\n| The headings are ordinary data | **Use First Row as Headers** |\n| The region stands only in the first row | **Fill Down** |\n| Totals between the data | **Filter** |\n| Jan, Feb and Mar as columns | **Unpivot** |\n\n## Step by step\n\n1. Data → Get Data → From File → **From Workbook** → choose the practice workbook → the **sheet** `5.3 Report` → Transform Data.\n2. If there are automatic steps such as Promoted Headers or Changed Type, delete them, so that only Source and Navigation are left.\n3. Home → Remove Rows → **Remove Top Rows** → `3`.\n4. Home → **Use First Row as Headers**. Delete the new Changed Type step.\n5. Click **Region** → Transform → **Fill → Down**.\n6. Arrow at **City** → untick **(null)**. All total rows are gone, because they have no city.\n7. Right-click **Total** → Remove.\n8. Click **Region**, hold **Ctrl**, click **City** → right-click → **Unpivot Other Columns**.\n9. Double-click the headings: Attribute becomes `Month`, and Value becomes `Sales`. Set the type of Sales to Whole Number.\n10. Name the query `Report` → Close & Load.\n\n:::answer Check your work\n18 rows: six cities × three months. The sum of Sales is 1077, the same as the grand total of the report. The first rows:\n\n| Region | City | Month | Sales |\n|---|---|---|---|\n| South | Chennai | Jan | 50 |\n| South | Chennai | Feb | 62 |\n| South | Chennai | Mar | 58 |\n| South | Hyderabad | Jan | 71 |\n:::\n\n:::key Unpivot Other Columns\nThere is also \"Unpivot Columns\" for the three months. But **Other** is better: you say which columns stay. If April appears next month, it is included by itself.\n:::\n\n## The order matters\n\nIf you **sort** before you fill down, the cities get the wrong region. If you unpivot **before** you remove the Total column, \"Total\" becomes a month. After each step, look at the preview and ask: is this what I expected?\n\n## More tools you will need often\n\n| Tab | Command | Example |\n|---|---|---|\n| Transform | Format → Trim, Clean, Capitalize Each Word | Names |\n| Transform | Split Column → By Delimiter | `Rao, Kavya` |\n| Transform | Replace Values | `Hyd` → `Hyderabad` |\n| Transform | Pivot Column | The opposite of unpivot |\n| Transform | Group By | A summary, like a pivot table |\n| Add Column | Conditional Column | If…then without a formula |\n| Add Column | Column From Examples | Like Flash Fill, but it can be repeated |\n\nThe commands on **Transform** change the column. Those on **Add Column** keep the old one and add a new one.\n\n## Where this is used\n\nA ministry publishes the number of students for each district with a column for each year from 2010 to 2025. For a line chart you need a list with district, year and number. Unpivot does it in one click, and next year's column is included at the next refresh.\n\n## Guided practice\n\n1. Click through the steps of your query from top to bottom, and describe each change in one sentence.\n2. Make a pivot table from the result: Region in Rows, Month in Columns.\n\n:::answer Check your work\n2: South 121, 128, 138; East 68, 69, 75; West 154, 155, 169. It looks like the old report, but now you can filter and group it.\n:::\n\n## Independent practice\n\nRight-click your query → **Reference**. In the new query, use Transform → **Group By** to get the sum of Sales for each city. Which city is first?\n\n:::answer Check your work\nMumbai with 272, then Hyderabad 217, Pune 206, Chennai 170, Kolkata 123 and Bhubaneswar 89.\n:::\n\n## Common mistakes\n\n- **Unpivoting the months** and not \"other columns\": April is left out later.\n- **Filtering total rows by their name.** \"South total\" is found today, but not the total of a new region. An empty city is the safer sign.\n- **Loading the report and the list** to the same workbook without clear names.\n- **Fill Down finds nothing,** because the cells hold an empty text and not `null`. Replace the empty text by `null` first.\n\n## Key takeaways\n\n- Top rows away, headings, fill down, filter, unpivot.\n- One record for each row, one kind of information for each column.\n- The order of the steps matters. Compare the total at the end.\n\n## Homework\n\nFind a table on the internet with years or months as columns. Turn it into a list with Power Query and make a line chart from it. Hand in a screenshot of Applied Steps.",
+   "objectives": "Turn a report made for people into a list made for Excel\nRemove rows, use the first row as headings and fill down\nUnpivot columns into rows",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does Unpivot do?",
+     "choices": [
+      "It adds up columns",
+      "It sorts columns",
+      "It deletes columns",
+      "It turns columns into rows"
+     ],
+     "correctIndex": 3,
+     "explanation": "Three month columns become one column Month and one column Sales."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why is \"Unpivot Other Columns\" safer than unpivoting Jan, Feb and Mar?",
+     "choices": [
+      "It is faster",
+      "New months are included by themselves",
+      "It keeps the totals",
+      "It changes the source"
+     ],
+     "correctIndex": 1,
+     "explanation": "You name the columns that stay, and all others are unpivoted."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The region stands only in the first row of each block. Which command repeats it?",
+     "choices": [
+      "Split Column",
+      "Replace Values",
+      "Group By",
+      "Fill → Down"
+     ],
+     "correctIndex": 3,
+     "explanation": "It copies each value into the empty cells below."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You sort the rows by sales **before** you fill down the region. What is the result?",
+     "choices": [
+      "The query is faster",
+      "All regions are deleted",
+      "Many cities get the wrong region",
+      "Nothing changes"
+     ],
+     "correctIndex": 2,
+     "explanation": "Fill Down copies the value from the row above, so the original order must still be there."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Six cities and three months are unpivoted. How many rows are there?",
+     "choices": [
+      "18",
+      "24",
+      "6",
+      "9"
+     ],
+     "correctIndex": 0,
+     "explanation": "Each city gets one row for each month: 6 × 3."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is the difference between the tabs Transform and Add Column?",
+     "choices": [
+      "There is no difference",
+      "Add Column changes the source",
+      "Transform changes a column, and Add Column makes a new one",
+      "Transform is for text, and Add Column is for numbers"
+     ],
+     "correctIndex": 2,
+     "explanation": "Many commands are on both tabs."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which command makes the first row of data into headings?",
+     "choices": [
+      "Pivot Column",
+      "Use First Row as Headers",
+      "Remove Top Rows",
+      "Fill Down"
+     ],
+     "correctIndex": 1,
+     "explanation": "It is on the Home tab."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? The column Total should be removed before you unpivot.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Otherwise Total appears as one more month, and every sum is twice as high."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.4 Removing Errors",
+   "position": 59,
+   "focus": "## Two kinds of errors\n\n- **Cell error:** one cell shows `Error`, and the rest is fine. The value does not fit the type.\n- **Step error:** the whole preview is replaced by a yellow message. A step cannot run, for example because a column is missing.\n\n**Before you start:** repeat lesson 3.9. Open the sheet **5.4 Errors** in the [Unit 5 practice workbook](/course-files/excel/unit-5-practice.xlsx).\n\n![Errors, empty cells and good values in one column](/course-img/excel/5-4-errors.svg)\n\n## See the quality of a column\n\nView → tick **Column quality**, **Column distribution** and **Column profile**. Above each column you see what is Valid, Error and Empty. Below the preview you find count, minimum and maximum.\n\n:::warning Only the first 1,000 rows\nAt the bottom left it says \"Column profiling based on top 1000 rows\". Click it and choose **entire data set**. Otherwise an error in row 5,000 stays hidden.\n:::\n\n## Step by step\n\n1. Click in the table on the sheet → Data → From Table/Range.\n2. The column Amount has mixed content. Set its type to **Decimal Number**.\n3. Three cells show `Error`. Click **beside** the word in the cell E04. Below the preview you read the reason: the text `5oo` cannot be turned into a number.\n4. Keep the errors for the report first: right-click the query → **Duplicate** → name it `Error list`. Select Amount → Home → Keep Rows → **Keep Errors**.\n5. Back in the first query: select Amount → Transform → Replace Values → **Replace Errors** → type `null`.\n6. Close & Load.\n\n:::answer Check your work\n| Order | What it was | After the type change | At the end |\n|---|---|---|---|\n| E02 | `n/a` | Error | null |\n| E04 | `5oo`, with two letters o | Error | null |\n| E06 | empty | null | null |\n| E07 | text `1,500` | 1500 | 1500 |\n| E08 | `#DIV/0!` | Error | null |\n\nSix amounts are left: 450, 1,200, 800, 1,500, 300 and 950. Together 5,200.\n:::\n\n## null is not zero\n\n`null` means \"nothing there\". Sums skip it, but a calculation with it gives null again: `null + 5` is null. If you want 0, replace null by 0, and be sure that 0 is true (lesson 3.9).\n\n## Three ways to treat errors\n\n| Command | Use it when | Danger |\n|---|---|---|\n| **Replace Errors** | You want to keep the row | Nobody sees it any more |\n| **Remove Errors** | The row is useless without the value | Rows disappear silently |\n| **Keep Errors** | You want a list of problems | |\n\nThe best solution is often two queries: one clean result, and one list of errors that somebody looks at after each refresh. It should be empty.\n\n## Step errors and their reasons\n\n| Message | Usual reason | What to do |\n|---|---|---|\n| The column 'Amt' of the table wasn't found | A heading has changed | Correct the name in the step |\n| Could not find file | The file was moved or renamed | Source → gear → new path |\n| We couldn't convert to Number | A type change in the middle | Look at the error cell |\n| The key didn't match any rows | A sheet or table was renamed | Correct the Navigation step |\n\nClick through the steps from top to bottom. The **first** step that shows the message is the one to repair.\n\n## Where this is used\n\nA logistics company reads 30 files from drivers every night. The query `Error list` sends its rows to the planner's sheet. On most mornings it is empty. When it is not, she calls the driver before the invoice is written, not after.\n\n## Guided practice\n\n1. Correct `5oo` in the sheet to `500` and refresh. What changes in both queries?\n2. Why does `1,500` not give an error?\n\n:::answer Check your work\n1: The sum rises to 5,700, and the error list gets shorter by one row. 2: Power Query uses the locale of your computer. With an Indian, UK or US setting, the comma separates thousands. With a German setting, it would be 1.5.\n:::\n\n## Independent practice\n\nAdd Column → **Conditional Column** named `Status`: \"Empty\" if Amount equals null, otherwise \"OK\". Then think: at which place among the steps does it have to stand, so that errors and empty cells can still be told apart?\n\n:::answer Check your work\nBefore Replace Errors, the errors are still errors, and the column would show an error too. After it, both are null. To tell them apart, you need `try` in a custom column. The sheet **M 5.4 errors** in the [Unit 5 solutions workbook](/course-files/excel/unit-5-solutions.xlsx) shows how.\n:::\n\n## Common mistakes\n\n- **Removing errors without counting them.**\n- **Profiling only 1,000 rows.**\n- **Repairing the last step,** although the first one is broken.\n- **Replacing errors by 0.**\n\n## Key takeaways\n\n- Cell error: look at the value. Step error: look at the first broken step.\n- Keep a list of the errors before you replace them.\n- null is a gap, and not a zero.\n\n## Homework\n\nTake the CSV from your lesson 5.2 homework. Turn on Column quality for the entire data set and write a short report: valid, error and empty for each column. Build an error list as a second query.",
+   "objectives": "Find out why Power Query shows an error\nReplace, remove or keep errors on purpose\nTell a cell error from a step error",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "One cell in a column shows `Error`, and the rest is fine. What is the usual reason?",
+     "choices": [
+      "The column is too narrow",
+      "The file was moved",
+      "The query has no name",
+      "The value does not fit the type of the column"
+     ],
+     "correctIndex": 3,
+     "explanation": "For example a text in a number column."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Where do you see quickly how many values are valid, wrong or empty?",
+     "choices": [
+      "View → Column quality",
+      "File → Options",
+      "Home → Close & Load",
+      "Data → Refresh All"
+     ],
+     "correctIndex": 0,
+     "explanation": "Change it to the entire data set at the bottom left."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `null` mean?",
+     "choices": [
+      "An empty text",
+      "An error",
+      "There is no value",
+      "The number 0"
+     ],
+     "correctIndex": 2,
+     "explanation": "Sums skip it, but a direct calculation with null gives null."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You want to know which rows had errors. What do you do before you replace them?",
+     "choices": [
+      "Remove the column",
+      "Sort the column",
+      "Make a second query with Keep Errors",
+      "Save the file"
+     ],
+     "correctIndex": 2,
+     "explanation": "The list shows the problems after each refresh."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The message says that the column 'Amt' was not found. What is likely?",
+     "choices": [
+      "The query is not loaded",
+      "The heading in the source has changed",
+      "The file is too large",
+      "The numbers are text"
+     ],
+     "correctIndex": 1,
+     "explanation": "Correct the name in the first step that uses it."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A query has eight steps, and the last four show an error. Which one do you repair?",
+     "choices": [
+      "The first one that shows the error",
+      "All four, starting from the end",
+      "The last one",
+      "The Source step in every case"
+     ],
+     "correctIndex": 0,
+     "explanation": "The later steps fail only because they build on it."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why can Remove Errors be dangerous?",
+     "choices": [
+      "It changes numbers into text",
+      "Rows disappear without a warning",
+      "It deletes the source",
+      "It removes empty cells as well"
+     ],
+     "correctIndex": 1,
+     "explanation": "The total is then too low, and nobody knows why."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? By default, column profiling looks at all rows of a large file.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It uses the first 1,000 rows until you change it."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.5 Merging Queries",
+   "position": 60,
+   "focus": "## XLOOKUP for whole tables\n\nThe orders hold only codes: product `P107`, customer `0002`. Names and prices are in other tables. In lesson 2.10 you used `XLOOKUP`, one formula for each column. **Merge** joins two tables in one step, for all rows and as many columns as you like.\n\n**Before you start:** repeat lesson 2.8. Use the sheets **Orders**, **Products** and **Customers** in the [Unit 5 practice workbook](/course-files/excel/unit-5-practice.xlsx).\n\n![Orders and products are joined by the code](/course-img/excel/5-5-merge.svg)\n\n## Kinds of joins\n\n| Join kind | What you get | Question |\n|---|---|---|\n| **Left Outer** | All rows of the first table, with matches from the second | \"Add the price to each order\" |\n| **Inner** | Only rows with a match in both | \"Only orders with a known product\" |\n| **Left Anti** | Rows of the first table **without** a match | \"Which orders have a wrong code?\" |\n| **Full Outer** | All rows of both | \"Compare two lists\" |\n\nLeft Outer is the usual choice. It is the one that works like `XLOOKUP`.\n\n## Step by step: prices for the orders\n\n1. Load each of the three tables: click in the table → From Table/Range → Close & Load To → **Only Create Connection**. The names are `Orders`, `Products` and `Customers`.\n2. Data → Get Data → Combine Queries → **Merge**.\n3. At the top choose `Orders`, and at the bottom `Products`. Click **Code** in both.\n4. Join Kind: **Left Outer**. Below, Excel says how many rows match: 89 of 90. → OK.\n5. The new column shows `Table` in each row. Click the **two arrows** in its heading → tick Product, Category and Price → untick \"Use original column name as prefix\" → OK.\n6. Add Column → Custom Column: `Amount` = `[Units]*[Price]`. Set the type to Decimal Number.\n7. Name it `Order details` → Close & Load.\n\n:::answer Check your work\n90 rows. The sum of Amount is **269,737**. By category:\n\n| Category | Orders | Sales |\n|---|---|---|\n| (no match) | 1 | 0 |\n| Accessories | 14 | 42,957 |\n| Electronics | 34 | 145,900 |\n| Stationery | 41 | 80,880 |\n:::\n\n## One of 90 has no partner\n\nDo the same merge once more with **Left Anti**. One row is left: order N1041, with the code `P110` and 13 units. It is not in the product list.\n\nThis is the most useful check of all: after every merge, look for rows without a partner. In the result of Left Outer they have `null` in Product and Price, so their amount is missing from the total.\n\n:::warning More rows than before?\nIf the key is **twice** in the second table, every matching order appears twice, and the sales are too high. Before a merge, check the second table: Home → Keep Rows → **Keep Duplicates** on the key must give no rows. After it, compare the number of rows.\n:::\n\n## Two more joins\n\n1. Merge the result with `Customers` by CustomerID, and take City and Type.\n2. Which product was **never** sold? Start with `Products`, then `Orders`, Left Anti.\n\n:::answer Check your work\n2: The Desk lamp, P106. In the same way you find customers without an order: Jasmine Mart.\n:::\n\n## Merge or relationship?\n\nWith Merge you make **one** wide table. In lesson 5.11 you will connect tables with relationships and leave them separate. For a list with a few extra columns, Merge is right. For several large tables and many questions, the data model is better.\n\n## Where this is used\n\nA school compares the list of registered students with the list of those who have paid. Left Anti gives the students who have not paid, and Right Anti shows payments that belong to nobody. Before, two people compared the lists for a whole day.\n\n## Guided practice\n\n1. Sales by city: use the result with the customers.\n2. What is different if you choose Inner in step 4?\n\n:::answer Check your work\n| City | Orders | Customers | Sales | Share |\n|---|---|---|---|---|\n| Chennai | 30 | 2 | 97,208 | 36.0% |\n| Hyderabad | 26 | 2 | 81,300 | 30.1% |\n| Kolkata | 10 | 1 | 29,124 | 10.8% |\n| Mumbai | 11 | 2 | 24,920 | 9.2% |\n| Pune | 13 | 2 | 37,185 | 13.8% |\n\n2: Only 89 rows, because N1041 is left out. The sum of the amounts is the same, because this order has no amount anyway.\n:::\n\n## Independent practice\n\nThe key can consist of two columns: a price for each product **and** each city. Think of an example, build two small tables, and merge them. Hold **Ctrl** while you click the two columns, in the same order in both tables.\n\n## Common mistakes\n\n- **Different types:** `0002` as text and 2 as a number do not match. You get no matches or an error.\n- **Spaces and capitals:** `p107` is not `P107` here. Clean the key first.\n- **A key that is there twice** in the second table.\n- **Forgetting to expand** the column with `Table` in it.\n\n## Key takeaways\n\n- Merge joins side by side with a key.\n- Left Outer adds, Left Anti finds what is missing.\n- Count the rows before and after, and look for null.\n\n## Homework\n\nJoin two lists of your own with a common key, for example students and marks, or books and authors. Hand in the result, and also the two anti joins with a sentence about what they show.",
+   "objectives": "Join two tables by a common key\nChoose the right kind of join\nFind rows without a partner with an anti join",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does Merge do?",
+     "choices": [
+      "It joins two cells",
+      "It removes duplicates",
+      "It joins two tables side by side with a key",
+      "It puts two tables under each other"
+     ],
+     "correctIndex": 2,
+     "explanation": "Putting tables under each other is called Append."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "You want every order, with the price where there is one. Which join?",
+     "choices": [
+      "Left Anti",
+      "Inner",
+      "Right Anti",
+      "Left Outer"
+     ],
+     "correctIndex": 3,
+     "explanation": "All rows of the first table stay."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which join shows orders with an unknown product code?",
+     "choices": [
+      "Left Outer",
+      "Left Anti",
+      "Full Outer",
+      "Inner"
+     ],
+     "correctIndex": 1,
+     "explanation": "Anti means: only rows without a partner."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "After a merge there are 95 rows and not 90. What is the likely reason?",
+     "choices": [
+      "Some keys are there more than once in the second table",
+      "Some orders are missing",
+      "The join kind was Inner",
+      "The types are different"
+     ],
+     "correctIndex": 0,
+     "explanation": "Each repeat in the second table makes one more row."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The key is text in one table and a number in the other. What happens?",
+     "choices": [
+      "The numbers are deleted",
+      "Excel changes the type by itself",
+      "All rows match",
+      "The rows do not match"
+     ],
+     "correctIndex": 3,
+     "explanation": "Set the same type before the merge."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "One order has no match, and its price is null. What is its amount, calculated as units × price?",
+     "choices": [
+      "null",
+      "The number of units",
+      "An error",
+      "0"
+     ],
+     "correctIndex": 0,
+     "explanation": "A calculation with null gives null, so the order is missing from the total."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What do you do with the column that shows `Table` in every row?",
+     "choices": [
+      "Delete it",
+      "Click the two arrows and choose the columns",
+      "Sort it",
+      "Set its type to text"
+     ],
+     "correctIndex": 1,
+     "explanation": "This is called expanding."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Power Query matches `P107` and `p107` as the same key.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It looks at capitals. Clean the key first."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.6 Appending Queries",
+   "position": 61,
+   "focus": "## Under each other\n\nJanuary is on one sheet and February on another. For a report over both you need **one** list. **Append** puts tables under each other.\n\n**Before you start:** open the sheet **5.6 Append** in the [Unit 5 practice workbook](/course-files/excel/unit-5-practice.xlsx). It has the tables `January` and `February`.\n\n![Two tables are put under each other, with and without the same headings](/course-img/excel/5-6-append.svg)\n\n## Merge or Append?\n\n| | Merge | Append |\n|---|---|---|\n| Direction | Side by side | Under each other |\n| Makes | More **columns** | More **rows** |\n| Needs | A common key | The same headings |\n| Example | Prices for the orders | January + February |\n\n## The trap: headings\n\nAppend compares the **names** of the columns, not their position. In January the column is called `Amount`, in February `Amt`. So you get **both** columns, each half empty:\n\n| Date | Product | Amount | Amt |\n|---|---|---|---|\n| 28-Jan | Bag | 1,998 | null |\n| 3-Feb | Pen | null | 900 |\n\nThere is no error message. The sum of Amount simply shows January only.\n\n## Step by step\n\n1. Load both tables as queries (From Table/Range → Only Create Connection).\n2. In the query `February`: double-click the heading `Amt` and type `Amount`.\n3. **Source column:** in both queries, Add Column → Custom Column named `Month`, with `\"January\"` and `\"February\"` as the formula. The quotes are part of it.\n4. In both, set the types: Date, Text, Decimal Number, Text.\n5. Get Data → Combine Queries → **Append** → January and February → OK.\n6. Name it `All months` → Close & Load.\n\n:::answer Check your work\nSeven rows and four columns. January 5,748, February 4,675, together **10,423**.\n:::\n\n:::tip Set the types after appending, too\nIf the types differ, the column becomes `ABC123`, \"not decided\". A last step with the right types keeps the result clean.\n:::\n\n## Three or more tables\n\nIn the Append window choose **Three or more tables**. But if a new table arrives every month, you do not want to add it by hand each time. Then use a folder (lesson 5.7).\n\nIf all the tables are in **one** workbook, there is a trick: Get Data → From Other Sources → **Blank Query**, and type `=Excel.CurrentWorkbook()` in the formula bar. You get a list of all tables. Filter the names, for example \"begins with Sales\", and expand. Be careful to leave out the **result** table itself, otherwise it is added to itself at each refresh.\n\n## Rows with a mark\n\nThe column `Month` or `Source` is worth gold. If a total looks strange, you see at once from which table it comes. With files, the file name does the same job.\n\n## Where this is used\n\nTwo companies have joined and have two customer lists. The headings are `Phone` and `Mobile`, `Town` and `City`. With renaming and Append there is one list the same day. The column `Company` stays until all customers have been checked.\n\n## Guided practice\n\n1. Undo the renaming of `Amt`. What does the result look like?\n2. Count the products: how many **different** ones are in the joined list?\n\n:::answer Check your work\n1: Five columns, with Amount and Amt each half empty. 2: Five: Notebook, Pen, Marker, Bag and Calculator. (Home → Keep the column Product → Remove Duplicates, in a copy of the query.)\n:::\n\n## Independent practice\n\nAdd a table `March` with three rows and a column more, `Discount`. Append it. What do January and February show in Discount? How would you deal with it?\n\n:::answer Check your work\nThey show `null`. If there was no discount at that time, replace null by 0. If nobody wrote it down, leave it as null.\n:::\n\n## Common mistakes\n\n- **Different headings:** `City ` with a space at the end is a different column.\n- **Append and Merge confused.** More rows: Append. More columns: Merge.\n- **The same table twice.** Check the total.\n- **Total rows** at the end of each table. Filter them out before you append.\n\n## Key takeaways\n\n- Append adds rows. The headings must be the same, letter for letter.\n- Give each row a source.\n- Compare the total with the sum of the single tables.\n\n## Homework\n\nMake three small tables with your expenses for three weeks. Write one heading differently on purpose. Append them, first without and then with the correction, and explain the difference in two sentences.",
+   "objectives": "Put tables with the same columns under each other\nCorrect headings that differ before appending\nAdd a column that says where each row comes from",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does Append do?",
+     "choices": [
+      "It adds up two columns",
+      "It joins tables with a key",
+      "It puts tables under each other",
+      "It adds a column"
+     ],
+     "correctIndex": 2,
+     "explanation": "The result has more rows."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What must be the same when you append two tables?",
+     "choices": [
+      "The number of rows",
+      "The sheet",
+      "The first value",
+      "The headings"
+     ],
+     "correctIndex": 3,
+     "explanation": "Append compares the names of the columns."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "One table has `Amount` and the other `Amt`. What does Append give you?",
+     "choices": [
+      "Only the first table",
+      "One column with all values",
+      "Two columns, each with gaps",
+      "An error message"
+     ],
+     "correctIndex": 2,
+     "explanation": "The names are different, so both columns are kept."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why do you add a column with the source?",
+     "choices": [
+      "To remove duplicates",
+      "To sort faster",
+      "Append needs it",
+      "To see where each row comes from"
+     ],
+     "correctIndex": 3,
+     "explanation": "It helps you to find mistakes."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You have orders and a price list. You want to add the price. What do you need?",
+     "choices": [
+      "Merge",
+      "Fill Down",
+      "Append",
+      "Unpivot"
+     ],
+     "correctIndex": 0,
+     "explanation": "A price is one more column, found by a key."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "January has 40 rows, February 35, and the result has 115. What is likely?",
+     "choices": [
+      "Five rows are missing",
+      "One table was added twice",
+      "The dates are text",
+      "The headings are different"
+     ],
+     "correctIndex": 1,
+     "explanation": "40 + 35 = 75, and 75 + 40 = 115."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A new file arrives every month. What is better than appending by hand?",
+     "choices": [
+      "Reading a whole folder",
+      "Merge",
+      "Copy and paste",
+      "A new workbook each month"
+     ],
+     "correctIndex": 0,
+     "explanation": "Then new files are included at the next refresh."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Append gives a warning if the headings do not match.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It makes more columns without saying anything."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.7 Combining Multiple Files",
+   "position": 62,
+   "focus": "## A folder is a source\n\nEvery month a new file arrives with the same structure. You tell Power Query: \"Take **everything** in this folder.\" In April you put the fourth file into the folder and press Refresh.\n\n**Before you start:** you need Excel for Windows. Download the [three monthly files](/course-files/excel/unit-5-monthly-files.zip) and extract the ZIP (right-click → Extract All). You get a folder `Monthly` with three CSV files. Move it to a fixed place such as `C:\\Excel\\Monthly`.\n\n![Three files in a folder become one table](/course-img/excel/5-7-folder.svg)\n\n## Step by step\n\n1. Data → Get Data → From File → **From Folder** → choose `Monthly`.\n2. You see the list of files. Choose **Transform Data**, not Combine yet.\n3. **Protect the query:** filter Extension for `.csv`, and Name for **Text Filters → Begins With** `sales-`.\n4. In the heading of **Content**, click the **double arrow** (Combine Files). Check the preview → OK.\n5. Excel makes several helper queries and a table with all rows. The first column, **Source.Name**, holds the file name.\n6. Set the types as in lesson 5.2: Date **Using Locale** English (India), CustomerID as text. Look also into **Transform Sample File**: if there is a step Changed Type, delete it there. Otherwise the zeros are lost before you see them.\n7. Name the query `All orders` → Close & Load.\n\n:::answer Check your work\n| Month | Orders | Units | Sales |\n|---|---|---|---|\n| January | 28 | 561 | 79,273 |\n| February | 30 | 439 | 99,560 |\n| March | 32 | 465 | 90,904 |\n\n90 rows and 1,465 units in all. The sales need the prices, so merge with `Products` as in lesson 5.5: 269,737. These are the same orders as in the CSV of lesson 5.2.\n:::\n\n## What the helper queries do\n\n| Query | Task |\n|---|---|\n| **Sample File** | Takes the first file as a pattern |\n| **Transform Sample File** | Here you make steps for **each** file, such as removing title rows |\n| **Transform File** | A function made from it, used for every file |\n| **All orders** | The joined result. Steps here are done once, for all rows |\n\n:::key Where does a step belong?\nSomething that is different in each file, or must happen before joining (remove the first three rows, unpivot), belongs in **Transform Sample File**. Something for the whole list (types, prices, filters) belongs in the **last** query.\n:::\n\n## Rules for the folder\n\n- All files have the same structure and the same headings.\n- Only files of this kind are in it. The filters in step 3 also protect you from the temporary files `~$…` that Excel makes for open workbooks.\n- File names with year and month: `sales-2026-04.csv`. Then you can take the month from the name.\n- **Do not** put your result file into the same folder. It would read itself.\n\n## Where this is used\n\n20 branches send their sheet every Friday to one folder. The query joins them, and the column Source.Name shows who has already sent it. An anti join with the list of branches shows who is missing.\n\n## Guided practice\n\n1. Get the month out of the file name: Add Column → **Column From Examples**, or Extract → Text Between Delimiters.\n2. How many units did each file bring?\n\n:::answer Check your work\n1: From `sales-2026-02.csv` you get 2026-02. 2: See the table above. A pivot table with Source.Name in Rows shows it.\n:::\n\n## Independent practice\n\nOpen one of the CSV files in a text editor, change the heading `Units` to `Qty` and save. Refresh. What happens? Set it back afterwards.\n\n:::answer Check your work\nIt depends on which file you changed. The first file is the pattern: if **it** has changed, a step fails, because `Units` is not found. If another file has changed, its units are `null`, **without an error**. That is why you check the units for each file after every refresh.\n:::\n\n## Common mistakes\n\n- **A file with a different structure** in the folder.\n- **Types changed in the sample file** without noticing.\n- **The folder on one person's computer.** Use a shared folder for the team.\n- **No check for each file.** One file with null is easy to miss among 20.\n\n## Key takeaways\n\n- From Folder reads every file, also those of next month.\n- Steps for each file: Transform Sample File. Steps for all: last query.\n- Filter by name and extension, and check the result for each file.\n\n## Homework\n\nMake a folder with four small CSV files of your own, for example temperatures of four weeks. Join them, add a column from the file name, and make a chart. Then add a fifth file and refresh.",
+   "objectives": "Read all files of a folder into one table\nUnderstand the helper queries Excel makes\nProtect the query against files that do not belong there",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is the advantage of reading a folder?",
+     "choices": [
+      "It needs no query",
+      "Files may have any structure",
+      "New files are included at the next refresh",
+      "Files are deleted after reading"
+     ],
+     "correctIndex": 2,
+     "explanation": "You only put the new file into the folder."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which column shows where each row comes from?",
+     "choices": [
+      "Content",
+      "Date accessed",
+      "Extension",
+      "Source.Name"
+     ],
+     "correctIndex": 3,
+     "explanation": "It holds the name of the file."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Each file has three title rows. Where do you remove them?",
+     "choices": [
+      "In the pivot table",
+      "In Transform Sample File",
+      "In the last query",
+      "In each file by hand"
+     ],
+     "correctIndex": 1,
+     "explanation": "This step must be done for each file before joining."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why do you filter the file names at the beginning?",
+     "choices": [
+      "To make the names shorter",
+      "To sort them",
+      "So that files which do not belong there are ignored",
+      "Because Excel can read only three files"
+     ],
+     "correctIndex": 2,
+     "explanation": "A single wrong file can stop the whole query."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What happens if the result file is saved in the same folder?",
+     "choices": [
+      "The query tries to read its own result",
+      "It is protected",
+      "Nothing",
+      "It is refreshed faster"
+     ],
+     "correctIndex": 0,
+     "explanation": "Keep results in another place."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "One file, not the first one, has the heading `Qty` in place of `Units`. What do you see?",
+     "choices": [
+      "Excel renames the column",
+      "An error for all files",
+      "The file is skipped",
+      "Its units are null, without an error"
+     ],
+     "correctIndex": 3,
+     "explanation": "Compare the sums for each file after a refresh."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The customer numbers have lost their zeros, although you set the last query to text. Why?",
+     "choices": [
+      "The folder is too large",
+      "A type change in Transform Sample File came first",
+      "The file name has no zeros",
+      "CSV files cannot hold zeros"
+     ],
+     "correctIndex": 1,
+     "explanation": "Once `0002` has become 2, text only gives you \"2\"."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? For joining files from a folder, all files should have the same headings.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "The first file is the pattern for all others."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.8 Power Query M Language",
+   "position": 63,
+   "focus": "## The language behind the clicks\n\nEvery click writes a line of code. The language is called **M**. You do not have to learn it by heart. But if you can **read** it, you can repair queries, copy steps and do things for which there is no button.\n\n**Before you start:** finish lessons 5.3 and 5.5. Open any query → Home → **Advanced Editor**.\n\n![A query in M with its parts](/course-img/excel/5-8-m.svg)\n\n## let … in\n\n```\nlet\n    Source = Excel.CurrentWorkbook(){[Name = \"Products\"]}[Content],\n    Cheap = Table.SelectRows(Source, each [Price] < 100),\n    Sorted = Table.Sort(Cheap, {{\"Price\", Order.Ascending}})\nin\n    Sorted\n```\n\n- `let` begins the list of steps, and `in` says which step is the **result**.\n- Each line has a **name**, `=`, and an expression. The name appears in Applied Steps.\n- Each step uses the name of the step **before**. This makes a chain.\n- A comma stands after every step, but **not** after the last one.\n\n:::warning Capital letters count\n`Table.SelectRows` works, and `table.selectrows` does not. This is the most frequent mistake.\n:::\n\n## each and [ ]\n\n`each [Price] < 100` means: \"for every row, is its Price below 100?\" The square brackets take a column of the row. You write such expressions in **Custom Column** too, without `each`, because Power Query adds it.\n\n## Formulas you will need\n\n| Task | M | In a worksheet |\n|---|---|---|\n| Decision | `if [Units] >= 20 then \"large\" else \"small\"` | `=IF(…)` |\n| Both conditions | `[Units] >= 20 and [Code] = \"P101\"` | `=AND(…)` |\n| Join text | `[City] & \", \" & [Type]` | `&` |\n| Clean a name | `Text.Proper(Text.Trim([Name]))` | `=PROPER(TRIM(…))` |\n| First three signs | `Text.Start([Code], 3)` | `=LEFT(…,3)` |\n| Month | `Date.Month([Date])` | `=MONTH(…)` |\n| Month as a word | `Date.ToText([Date], \"MMMM\")` | `=TEXT(…,\"mmmm\")` |\n| End of the month | `Date.EndOfMonth([Date])` | `=EOMONTH(…,0)` |\n| Text to number | `Number.From([Amount])` | `=VALUE(…)` |\n\n`if`, `then`, `else`, `and`, `or` and `not` are written in small letters, and `else` is never left out.\n\n**Types do not mix by themselves:** `\"Order \" & [Units]` gives an error. Write `\"Order \" & Text.From([Units])`.\n\n## Step by step: write a query by hand\n\n1. Data → Get Data → From Other Sources → **Blank Query**.\n2. Home → **Advanced Editor**. Replace everything by:\n\n```\nlet\n    Names = {\"  ravi kumar\", \"PRIYA NAIR \", \"arjun das\"},\n    AsTable = Table.FromList(Names, Splitter.SplitByNothing(), {\"Name\"}),\n    Cleaned = Table.TransformColumns(AsTable, {{\"Name\", each Text.Proper(Text.Trim(_)), type text}}),\n    AddedLength = Table.AddColumn(Cleaned, \"Length\", each Text.Length([Name]), Int64.Type),\n    AddedSize = Table.AddColumn(AddedLength, \"Size\", each if [Length] >= 10 then \"long\" else \"short\", type text)\nin\n    AddedSize\n```\n\n3. Press **Done**, and click through the steps.\n\n:::answer Check your work\n| Name | Length | Size |\n|---|---|---|\n| Ravi Kumar | 10 | long |\n| Priya Nair | 10 | long |\n| Arjun Das | 9 | short |\n:::\n\nThe curly brackets `{ }` make a **list**, and the square brackets `[ ]` a **record** or a column. The sign `_` means \"the value itself\".\n\n## Good names and comments\n\nPower Query calls its steps `Filtered Rows1` or `Removed Other Columns2`. Rename them: right-click → **Rename**, for example `OnlySchools`. With `//` you write a comment that is not executed. In half a year you will be grateful for both.\n\nIf a name contains spaces, M writes `#\"Filtered Rows\"`.\n\n## Where to find the code of this course\n\nThe [Unit 5 solutions workbook](/course-files/excel/unit-5-solutions.xlsx) has a sheet with the M code for each exercise, for example **M 5.3 report**. Copy the column into the Advanced Editor and correct the path to your file.\n\n## Where this is used\n\nAn analyst finds a solution on the internet as 15 lines of M. Because she can read it, she changes three names and has solved her problem in two minutes. Her colleague copies it without understanding it, and wonders about the message \"The name 'Source1' wasn't recognized\".\n\n## Guided practice\n\n1. Write a Custom Column for the orders: \"Bulk\" for 50 units or more, \"Normal\" otherwise.\n2. What is wrong here? `If [Units] > 5 Then \"yes\"`\n\n:::answer Check your work\n1: `if [Units] >= 50 then \"Bulk\" else \"Normal\"`. 2: Capital letters in `If` and `Then`, and `else` is missing: `if [Units] > 5 then \"yes\" else \"no\"`.\n:::\n\n## Independent practice\n\nAdd a column `Quarter` to the orders that shows Q1, Q2 and so on. Use `Date.QuarterOfYear`.\n\n:::answer Check your work\n`\"Q\" & Text.From(Date.QuarterOfYear([Date]))`. All orders of the file are in Q1.\n:::\n\n## Common mistakes\n\n- **A comma after the last step,** or a missing one in between.\n- **A renamed step** whose name is still the old one in the next line.\n- **Text and number joined** without `Text.From`.\n- **Changing too much at once.** Copy the code to a text editor first.\n\n## Key takeaways\n\n- `let` steps `in` result, and each step builds on the one before.\n- Small and capital letters count, also in `if … then … else`.\n- Read the code, rename the steps and write comments.\n\n## Homework\n\nOpen the code of your longest query. Write a comment above each step that says what it does, in plain words. Rename at least three steps. The query must still work.",
+   "objectives": "Read a query in the Advanced Editor\nWrite simple formulas with if, text and date functions\nChange a step by hand without breaking the query",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does `in` at the end of a query say?",
+     "choices": [
+      "Which step is the result",
+      "Where the file is",
+      "Which rows are deleted",
+      "When the query runs"
+     ],
+     "correctIndex": 0,
+     "explanation": "Usually it is the name of the last step."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which line is written correctly in M?",
+     "choices": [
+      "`if [Units] >= 20 then \"large\" else \"small\"`",
+      "`if [Units] >= 20 \"large\" \"small\"`",
+      "`If [Units] >= 20 Then \"large\"`",
+      "`IF([Units]>=20,\"large\",\"small\")`"
+     ],
+     "correctIndex": 0,
+     "explanation": "Small letters, and always with `then` and `else`."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `each [Price] < 100` do in `Table.SelectRows`?",
+     "choices": [
+      "It deletes the column Price",
+      "It checks every row and keeps those with a price below 100",
+      "It sorts by price",
+      "It counts the prices"
+     ],
+     "correctIndex": 1,
+     "explanation": "`each` means \"for every row\"."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why does `\"Order \" & [Units]` give an error?",
+     "choices": [
+      "`&` does not exist in M",
+      "The brackets are wrong",
+      "Text and a number cannot be joined directly",
+      "Units must be a list"
+     ],
+     "correctIndex": 2,
+     "explanation": "Use `Text.From([Units])`."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You rename a step in the Advanced Editor. What else must you change?",
+     "choices": [
+      "The type of all columns",
+      "The file name",
+      "The line that uses its old name",
+      "Nothing"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each step refers to another step by its name."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Where must there be **no** comma?",
+     "choices": [
+      "After `Source`",
+      "Between two steps",
+      "After the first step",
+      "After the last step before `in`"
+     ],
+     "correctIndex": 3,
+     "explanation": "The comma separates steps, and nothing follows the last one."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does `Text.Start([Code], 1)` give for `P107`?",
+     "choices": [
+      "`1`",
+      "`P`",
+      "`P107`",
+      "`7`"
+     ],
+     "correctIndex": 1,
+     "explanation": "It takes the first sign, like `LEFT` in a worksheet."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? `Text.proper` and `Text.Proper` are the same in M.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "M distinguishes small and capital letters."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.9 Refreshing Data",
+   "position": 64,
+   "focus": "## The moment it pays off\n\nYou have built the query once. Now a new month arrives. This lesson is short, because the work is short, if you know what can go wrong.\n\n**Before you start:** you need the query `All orders` from lesson 5.7. Download the [file for April](/course-files/excel/sales-2026-04.csv).\n\n![The fourth file is added and Refresh updates everything](/course-img/excel/5-9-refresh.svg)\n\n## Step by step: April arrives\n\n1. Note the numbers before: 90 rows, 1,465 units.\n2. Put `sales-2026-04.csv` into the folder `Monthly`.\n3. Data → **Refresh All** (**Ctrl + Alt + F5**).\n4. Compare.\n\n:::answer Check your work\n| | Before | After |\n|---|---|---|\n| Orders | 90 | 116 |\n| Units | 1,465 | 2,045 |\n| Sales (with prices) | 269,737 | 342,959 |\n\nApril brought 26 orders and 73,222 in sales.\n:::\n\n## Which refresh does what?\n\n| Command | Updates |\n|---|---|\n| Right-click the result → Refresh | This query |\n| Data → Refresh All | All queries, connections and pivot tables |\n| Right-click a pivot table → Refresh | This pivot table and those that share its data |\n\n:::warning Pivot table one step behind\nA pivot table that is made from the **result table** of a query may be refreshed before the query has finished. Then it shows old numbers after the first click. Three solutions: press Refresh All twice, load the query **directly** as a PivotTable Report, or switch off background refresh.\n:::\n\n## Refresh without a click\n\nData → **Queries & Connections** → right-click the query → **Properties**:\n\n| Setting | Meaning |\n|---|---|\n| Refresh data when opening the file | Always current when you open it |\n| Refresh every … minutes | While the file is open |\n| Enable background refresh | You can go on working. Switch it off if pivot tables build on it |\n\nA closed file does not refresh itself. For that you need Power Automate (lesson 6.9) or Power BI.\n\n## When the refresh fails\n\n| Message | Reason | Solution |\n|---|---|---|\n| Could not find a part of the path | The folder was moved | Data → Get Data → **Data Source Settings** → Change Source |\n| The column … wasn't found | A heading has changed | Correct the source, or the step |\n| We couldn't convert to Number | Wrong value in a new file | Lesson 5.4 |\n| The file is being used by another process | Somebody has it open | Close it |\n| Questions about **privacy levels** | Data from two sources is joined | Choose the level honestly: Organizational for your own files |\n\nAlways find the first step with an error.\n\n## Three checks after each refresh\n\n1. **Rows:** are there more than before, by about the number you expect?\n2. **Sum for each file:** is one of them 0 or null?\n3. **Dates:** is the latest date the one you expect? `=MAX(Table[Date])`\n\nWrite these three as formulas on a sheet `Check`. Then you see at one glance whether you can send the report.\n\n## Where this is used\n\nA finance team sends its report on the second working day. In the past it came on the tenth. The numbers have not become better, but the managers now decide eight days earlier. This is often worth more than another chart.\n\n## Guided practice\n\n1. Set your query so that it is refreshed when the file is opened. Save, close and open it again.\n2. Rename the folder `Monthly` to `Months` and refresh. Repair the query.\n\n:::answer Check your work\n2: Data Source Settings → select the path → Change Source → choose the new folder. Afterwards rename it back in the same way.\n:::\n\n## Independent practice\n\nBuild the sheet `Check` with the three checks and a cell that shows \"OK\" or \"Look at the data\". Test it by removing the April file from the folder and refreshing.\n\n:::answer A possible solution\nType the number of rows from last month in a cell, `B2`. Then `=IF(AND(ROWS(All_orders[Date])>B2,MAX(All_orders[Date])>=B3),\"OK\",\"Look at the data\")`. `B3` holds the first day of the month you expect. Without April it says \"Look at the data\". (Excel replaces the space in the query name by `_` in the table name.)\n:::\n\n## Common mistakes\n\n- **Sending the report without looking.** A refresh can work and still bring wrong data.\n- **A path that only you have,** such as `C:\\Users\\Asha\\…`.\n- **Moving columns in the result by hand.** Do it in the query.\n- **Deleting old files** from the folder. Then the old months disappear from the report too.\n\n## Key takeaways\n\n- New file into the folder, Refresh All, check.\n- Refresh pivot tables after the query, not before.\n- Rows, sum for each file, latest date: three checks before sending.\n\n## Homework\n\nWrite a short instruction for a colleague who will refresh your report while you are on holiday: where the file goes, what to click, what to check, and what to do if there is an error. At most one page.",
+   "objectives": "Refresh one query, all queries and connected pivot tables\nSet queries to refresh by themselves\nFind and repair the reasons for a failed refresh",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which command updates all queries and pivot tables of a workbook?",
+     "choices": [
+      "Data → Refresh All",
+      "Formulas → Calculate Now",
+      "File → Save",
+      "Home → Clear"
+     ],
+     "correctIndex": 0,
+     "explanation": "The keys are Ctrl + Alt + F5."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The folder was moved to another place. Where do you correct the path?",
+     "choices": [
+      "In the result table",
+      "In the pivot table",
+      "Data Source Settings → Change Source",
+      "In the print settings"
+     ],
+     "correctIndex": 2,
+     "explanation": "All queries that use this source are then corrected."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "After Refresh All, the pivot table still shows old numbers, although the query result is new. Why?",
+     "choices": [
+      "The pivot table is damaged",
+      "It was refreshed before the query had finished",
+      "Pivot tables cannot use query results",
+      "The numbers are text"
+     ],
+     "correctIndex": 1,
+     "explanation": "Refresh again, or load the query directly as a pivot table."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What do you check after a refresh?",
+     "choices": [
+      "The size of the file",
+      "Only that there was no error message",
+      "The colours of the table",
+      "Rows, sum for each file and the latest date"
+     ],
+     "correctIndex": 3,
+     "explanation": "A refresh can succeed and still bring wrong or missing data."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Does a closed workbook refresh itself every hour?",
+     "choices": [
+      "Yes, if it is saved as .xlsx",
+      "No, it must be open",
+      "Yes, always",
+      "Yes, on every computer"
+     ],
+     "correctIndex": 1,
+     "explanation": "For closed files you need another tool, such as Power Automate or Power BI."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You delete the January file from the folder to save space, and refresh. What happens?",
+     "choices": [
+      "January disappears from the result",
+      "January stays, because it was loaded before",
+      "Only the file name disappears",
+      "An error stops the query"
+     ],
+     "correctIndex": 0,
+     "explanation": "The query reads what is in the folder now."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which path is best for a report the whole team refreshes?",
+     "choices": [
+      "A USB stick",
+      "`C:\\Users\\Asha\\Desktop`",
+      "The Downloads folder",
+      "A shared folder that everybody can reach"
+     ],
+     "correctIndex": 3,
+     "explanation": "The path is stored in the query and must be valid for everybody."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? A query can be set to refresh when the file is opened.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "It is in the properties of the query."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.10 Query Automation",
+   "position": 65,
+   "focus": "## One query, many questions\n\nThe report shows all orders. The manager asks: \"Can I have it only from February? And only orders of 10 units or more?\" You could change the filter in the editor each time. Better: he types the date into a cell and presses Refresh.\n\n**Before you start:** open the sheets **5.10 Settings** and **Orders** in the [Unit 5 practice workbook](/course-files/excel/unit-5-practice.xlsx).\n\n![Values from a sheet control the filter of a query](/course-img/excel/5-10-settings.svg)\n\n## Step by step: settings from a sheet\n\nThe table `Settings` has two rows: StartDate, 1 February 2026, and MinimumUnits, 10.\n\n1. Click in `Settings` → From Table/Range. Do **not** set a type for the column Value: it holds a date and a number.\n2. In the preview, right-click the cell with the **date** → **Drill Down**. The query is now a single value. Name it `StartDate`.\n3. The value has a time as well. In the formula bar write `Date.From( … )` around the expression.\n4. In the same way make `MinimumUnits` from a second query. (Home → Duplicate, delete the last steps, drill down on the 10.)\n5. In a query with the orders, filter Date with any date and Units with any number. Then change the step in the formula bar:\n\n`= Table.SelectRows(ChangedType, each [Date] >= StartDate and [Units] >= MinimumUnits)`\n\n6. Close & Load. Change a value in `Settings` and press Refresh All.\n\n:::answer Check your work\nFrom 1 February 2026 and with at least 10 units there are **23** orders. With 1 January 2026 and 1, you get all 90.\n:::\n\n:::note A message about privacy or the Formula Firewall\nIf one query joins data from two sources, Power Query asks for privacy levels. Set both to the same level (Organizational for your own files). Then the message disappears.\n:::\n\n## Duplicate or Reference?\n\n| | Duplicate | Reference |\n|---|---|---|\n| What happens | Copies all steps | Starts with the **result** of the other query |\n| If you change the first query | The copy stays the same | The change arrives here too |\n| Use it for | A test | Several reports from one clean base |\n\nGood workbooks look like a tree: one query `Orders clean`, loaded only as a connection, and from it `By city`, `By month` and `Error list` as references. A correction in the trunk reaches all branches. View → **Query Dependencies** shows the picture.\n\n## Your own function\n\nA function is a query with an open place. The code of lesson 5.7 contains one:\n\n```\n(file as binary) as table =>\n    Table.PromoteHeaders(Csv.Document(file, [Delimiter = \",\", Encoding = 65001]), [PromoteAllScalars = true])\n```\n\nRead it like this: \"Give me a file, and I give you a table with headings.\" You can also right-click a query with a parameter → **Create Function**, and Excel writes it for you. When you do the same steps for the third time, think of a function.\n\n## Order for others\n\n- **Groups:** right-click in the list of queries → New Group: `1 Sources`, `2 Cleaning`, `3 Results`.\n- **Names** with a meaning, and a description in the properties of the query.\n- **Load only results.** Everything else as a connection.\n- **A sheet \"Read me\":** where does the data come from, what is to be typed where, who built it?\n\n## Where this is used\n\nA tuition centre has one workbook for all teachers. In `Settings` there is a cell with the name of the teacher. Each one types his or her name, presses Refresh, and sees only his or her own students. There are 14 teachers and one file to maintain.\n\n## Guided practice\n\n1. Set the start date to 1 March 2026 and the minimum to 1. How many orders?\n2. Make a reference to `Orders` and count the orders for each customer with Group By. What happens to it if you filter `Orders`?\n\n:::answer Check your work\n1: 32 orders, all of March. 2: It counts only the filtered orders, because it builds on the result.\n:::\n\n## Independent practice\n\nAdd a third setting, `ProductCode`, that may be empty. If it is empty, all products are shown.\n\n:::answer A possible solution\nA value `ProductCode` as above, and the condition `(ProductCode = null or [Code] = ProductCode)` in the filter, joined with `and`.\n:::\n\n## Common mistakes\n\n- **Text in place of a date** in the settings cell. Protect it with data validation (lesson 3.7).\n- **Ten copies** of the same query with small differences. Use references or a setting.\n- **All queries loaded to sheets.** The file becomes large and slow.\n- **No description.** After a holiday even you will have questions.\n\n## Key takeaways\n\n- A cell can control a query: read the table, drill down, use the name in the filter.\n- Reference in place of copy, so that a correction is made once.\n- Groups, names, connections: others will thank you.\n\n## Homework\n\nAdd a settings table to one of your reports with at least two values. Draw the tree of your queries on paper, and compare it with Query Dependencies.",
+   "objectives": "Control a query with values from a sheet\nReuse work with references and functions\nOrganise queries so that others can maintain them",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is the advantage of a settings table for a query?",
+     "choices": [
+      "The result is protected",
+      "The query runs without a refresh",
+      "The source is changed",
+      "The user changes a cell and presses Refresh"
+     ],
+     "correctIndex": 3,
+     "explanation": "Nobody has to open the editor."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does Drill Down do with a cell in the preview?",
+     "choices": [
+      "It deletes the row",
+      "It opens the source",
+      "It turns the query into this single value",
+      "It sorts the column"
+     ],
+     "correctIndex": 2,
+     "explanation": "You can then use the name of the query as a value."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You need three reports from the same clean orders. What do you use?",
+     "choices": [
+      "Copy and paste",
+      "Three separate workbooks",
+      "Three references to one cleaned query",
+      "Three duplicates"
+     ],
+     "correctIndex": 2,
+     "explanation": "A correction in the base reaches all three."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You change query A. Query B was made from A as a **duplicate**. What happens to B?",
+     "choices": [
+      "It is deleted",
+      "Nothing",
+      "It shows an error",
+      "It changes too"
+     ],
+     "correctIndex": 1,
+     "explanation": "A duplicate is an independent copy."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which queries should be loaded to a sheet?",
+     "choices": [
+      "Only the results somebody needs to see",
+      "None at all",
+      "All queries",
+      "Only the sources"
+     ],
+     "correctIndex": 0,
+     "explanation": "Load the others as connections."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does this mean in M: `(x as number) => x * 1.18`?",
+     "choices": [
+      "A filter for x",
+      "A table with a column x",
+      "A comment",
+      "A function that returns a number times 1.18"
+     ],
+     "correctIndex": 3,
+     "explanation": "The arrow separates the input from the result."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The filter is `each [Date] >= StartDate`, and you get an error about types. What is likely?",
+     "choices": [
+      "StartDate is a date with a time, or a text, and not a date",
+      "`each` is missing",
+      "There are no orders",
+      "The column is called Date"
+     ],
+     "correctIndex": 0,
+     "explanation": "Turn the value into a date with `Date.From`."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? Query Dependencies shows how your queries build on each other.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "It is on the View tab of the editor."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.11 Data Model Fundamentals",
+   "position": 66,
+   "focus": "## Several tables, one pivot table\n\nWith Merge you made one wide table. With 90 orders this is fine. With a million orders and ten extra columns the file becomes huge, and every name is stored a million times. The **data model** keeps the tables apart and connects them.\n\n**Before you start:** you need Excel for Windows. Use the tables `Orders`, `Products`, `Customers` and `Calendar` in the [Unit 5 practice workbook](/course-files/excel/unit-5-practice.xlsx).\n\n![Orders in the middle, connected to three lookup tables](/course-img/excel/5-11-star.svg)\n\n## Two kinds of tables\n\n| | Fact table | Lookup table (dimension) |\n|---|---|---|\n| Example | `Orders` | `Products`, `Customers`, `Calendar` |\n| Contains | What **happened**: when, who, what, how many | What something **is**: name, city, price |\n| Rows | Many, and more every day | Few |\n| The key | May be there many times | Must be there **once** |\n\nWith the fact table in the middle and the lookup tables around it, the picture looks like a star. It is called a **star schema**.\n\n## Relationships\n\nA relationship says: \"`Orders[Code]` belongs to `Products[Code]`.\" It goes from **one** (one product) to **many** (many orders).\n\n:::key How a filter travels\nA filter goes from the \"one\" side to the \"many\" side. If you choose the city Chennai, it goes from `Customers` to `Orders`, and only orders of customers in Chennai are counted. It does **not** go back by itself.\n:::\n\n## Step by step\n\n1. Data → **Relationships** → New:\n   - Table `Orders`, column `Code` → related table `Products`, column `Code`\n   - `Orders`, `CustomerID` → `Customers`, `CustomerID`\n   - `Orders`, `Date` → `Calendar`, `Date`\n2. Click in `Orders` → Insert → PivotTable → tick **Add this data to the Data Model** → OK.\n3. In the field list click **All**. You see all four tables.\n4. Drag `Customers` → City to Rows, and `Orders` → Units to Values.\n\n:::answer Check your work\n| City | Units |\n|---|---|\n| Chennai | 501 |\n| Hyderabad | 441 |\n| Kolkata | 153 |\n| Mumbai | 224 |\n| Pune | 146 |\n| **Grand Total** | **1,465** |\n:::\n\n5. Put `Products` → Category in the place of City:\n\n:::answer Check your work\n| Category | Units |\n|---|---|\n| (blank) | 13 |\n| Accessories | 43 |\n| Electronics | 113 |\n| Stationery | 1,296 |\n\nThe line **(blank)** with 13 units is the order N1041 with the unknown code P110. The model shows you the problem without being asked.\n:::\n\n## Signs that something is wrong\n\n- **Every row shows the same total,** and Excel says that relationships may be needed. The relationship is missing, or it connects the wrong columns.\n- **\"Both selected columns contain duplicate values\":** the key is there twice in the lookup table. Clean it first.\n- **Types differ:** a text and a number cannot be connected.\n\n## Why a calendar table?\n\n`Calendar` has **every** day of the year, also days without orders, with year, month and quarter. The advantages:\n\n- Months without orders can be shown.\n- Months are sorted correctly, with the help of `MonthNo` (lesson 5.12).\n- Calculations such as \"since the beginning of the year\" need it (lesson 5.13).\n\nA calendar needs one row for each day, without gaps, and it must cover the whole years of your data.\n\n## Something normal pivot tables cannot do\n\nWith the data model there is one more choice under Summarize Values By: **Distinct Count**. Drag `Orders` → CustomerID to Values and choose it. You get 9: this many **different** customers have ordered. A normal count gives 90.\n\n## Where this is used\n\nA hospital has tables for visits, patients, doctors and departments. Before, everything was joined into one list with 60 columns, and it took a minute to open. With the model it opens at once, and a new name for a department is changed in **one** row.\n\n## Guided practice\n\n1. Units by quarter and category: which tables do you use?\n2. How many different customers ordered in each city?\n\n:::answer Check your work\n1: `Calendar` → Quarter, `Products` → Category, `Orders` → Units. All orders are in Q1. 2: One in Kolkata, and two in each of the other cities. Together 9. Jasmine Mart in Kolkata has not ordered anything.\n:::\n\n## Independent practice\n\nDraw the star for a school: marks, students, subjects, teachers, dates. Which table is the fact table? What are the keys?\n\n:::answer A possible solution\n`Marks` is the fact table with StudentID, SubjectID, TeacherID, Date and Points. The other four are lookup tables with one row for each ID or each day.\n:::\n\n## Common mistakes\n\n- **Fields from the wrong table.** Take city and category from the lookup tables, and not codes from the fact table.\n- **Two fact tables connected directly.** Connect both to the same lookup tables.\n- **A calendar with gaps.**\n- **Forgetting the checkbox** for the data model when you insert the pivot table.\n\n## Key takeaways\n\n- Facts in the middle, lookup tables around them, one to many.\n- Filters travel from the lookup table to the facts.\n- The same number in every row means: check the relationship.\n\n## Homework\n\nTake one of your wide lists, and split it on paper into a fact table and lookup tables. Mark the keys. How many times is the same information stored now, and how many times would it be afterwards?",
+   "objectives": "Explain fact tables, lookup tables and relationships\nConnect tables and build a pivot table from several of them\nRecognise the signs of a wrong relationship",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which table is a fact table?",
+     "choices": [
+      "Orders",
+      "Calendar",
+      "Products",
+      "Customers"
+     ],
+     "correctIndex": 0,
+     "explanation": "It holds what happened, and it grows every day."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What must be true for the key in a lookup table?",
+     "choices": [
+      "It has five digits",
+      "It is a number",
+      "Each value is there only once",
+      "It is sorted"
+     ],
+     "correctIndex": 2,
+     "explanation": "Otherwise Excel cannot make the relationship."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Every city shows the same number of units, 1,465. What is the most likely reason?",
+     "choices": [
+      "The pivot table is filtered",
+      "The relationship between the tables is missing or wrong",
+      "The units are text",
+      "All cities ordered the same"
+     ],
+     "correctIndex": 1,
+     "explanation": "The filter for the city does not reach the orders."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does the line (blank) in a pivot table with the data model often mean?",
+     "choices": [
+      "The lookup table has too many rows",
+      "Some facts have a key that is not in the lookup table",
+      "The file is damaged",
+      "The pivot table is empty"
+     ],
+     "correctIndex": 1,
+     "explanation": "For example an order with an unknown product code."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "In which direction does a filter normally travel?",
+     "choices": [
+      "From the fact table to the lookup table",
+      "Not at all",
+      "Always in both directions",
+      "From the lookup table to the fact table"
+     ],
+     "correctIndex": 3,
+     "explanation": "From the \"one\" side to the \"many\" side."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why does a model need a calendar table with every day?",
+     "choices": [
+      "Because orders have no date",
+      "Because Excel cannot store dates",
+      "For sorting months and for calculations over time",
+      "To make the file larger"
+     ],
+     "correctIndex": 2,
+     "explanation": "Days without orders belong in it as well."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which count tells you how many **different** customers have ordered?",
+     "choices": [
+      "Count of CustomerID",
+      "Sum of Units",
+      "Count of OrderNo",
+      "Distinct Count of CustomerID"
+     ],
+     "correctIndex": 3,
+     "explanation": "It is available only with the data model."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? In a star schema, the city of a customer is stored in every order.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It is stored once, in the lookup table for customers."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.12 Introduction to Power Pivot",
+   "position": 67,
+   "focus": "## The workshop of the data model\n\nIn the last lesson you connected tables. **Power Pivot** is the window in which you see and shape this model: relationships as a picture, tables with millions of rows, and your own calculations.\n\n**Before you start:** finish lesson 5.11.\n\n:::note Only in Excel for Windows\nPower Pivot is not available in Excel for Mac. Switch it on once: File → Options → Add-ins → Manage: **COM Add-ins** → Go → tick **Microsoft Power Pivot for Excel**. A new tab appears.\n:::\n\n![The diagram view and the data view of Power Pivot](/course-img/excel/5-12-views.svg)\n\n## Two views\n\nPower Pivot → **Manage** opens the window.\n\n| View | Good for |\n|---|---|\n| **Data View** | Looking at the tables and adding columns. The area below holds measures |\n| **Diagram View** | Seeing relationships and making them by dragging from key to key |\n\nYou cannot change a single value here. The data comes from the source, just as in Power Query.\n\n## Loading from Power Query\n\nThe best way into the model: Close & Load To → **Only Create Connection** and tick **Add this data to the Data Model**. The rows then need no worksheet at all. The limit of 1,048,576 rows no longer matters, and the data is stored in a compressed form.\n\n## Step by step: tidy up the model\n\n1. Open the **Diagram View**. Put `Orders` in the middle. Check the three relationships: a 1 at the lookup table, a star at `Orders`.\n2. **Sort the months:** Data View → `Calendar` → click the column Month → **Sort by Column** → By: `MonthNo`. Without this step, Apr comes before Jan.\n3. **Mark the calendar:** Design → **Mark as Date Table** → Date.\n4. **Hide what nobody needs:** right-click `Orders[Code]`, `Orders[CustomerID]` and `Calendar[MonthNo]` → **Hide from Client Tools**. They still work, but they do not appear in the field list.\n5. **A hierarchy:** in the Diagram View, right-click Quarter in `Calendar` → Create Hierarchy. Name it `Time`, and drag Month under it. In a pivot table you can now open a quarter with the plus sign.\n\n:::answer Check your work\nIn a new pivot table with `Calendar` → Month in Rows, the months appear as Jan, Feb, Mar. The field list no longer shows the codes.\n:::\n\n## Calculated column or measure?\n\nThis is the most important question in Power Pivot.\n\n| | Calculated column | Measure |\n|---|---|---|\n| Calculated | For **each row**, when the data is refreshed | For **each cell of the pivot table**, when you look at it |\n| Stored | Yes, it needs memory | No |\n| Place in the pivot table | Rows, columns, filters | Values |\n| Example | Size: \"large\" or \"small\" | Total sales, average, share |\n\nA rule of thumb: do you want to **group** by it? Then it is a column. Do you want to **calculate** it? Then it is a measure.\n\n**A calculated column:** in the Data View, click the empty column of `Orders` and type:\n\n`=IF(Orders[Units]>=20,\"large\",\"small\")`\n\nRename the column to `Size`.\n\n**A simple measure:** Power Pivot → Measures → **New Measure**. Table: `Orders`, name: `Total Units`, formula: `=SUM(Orders[Units])`. In the pivot table it shows 1,465 in the grand total, and the right part in every row.\n\n:::tip Always write your own measures\nIf you drag Units to Values, Excel makes a hidden measure \"Sum of Units\". Your own `Total Units` has a clear name, a number format, and you can use it in other measures.\n:::\n\n## Power Pivot and Power BI\n\nPower BI Desktop uses the same technique: Power Query for loading, the same data model and the same language, DAX. Whatever you learn here, you can use there at once.\n\n## Where this is used\n\nA retail chain has 12 million receipts. A worksheet cannot hold them. In the data model the file has 90 MB, and a pivot table answers in one second. The analyst has not written a single line of program code for it.\n\n## Guided practice\n\nColumn or measure?\n\n1. The age group of a customer: \"under 18\", \"18 to 30\"…\n2. The share of a product in all sales\n3. The average number of units for each order\n4. The weekday of an order\n\n:::answer Check your work\n1 and 4 are columns, because you want to group by them. (The weekday belongs in the calendar table.) 2 and 3 are measures.\n:::\n\n## Independent practice\n\nMake a pivot table with `Size` in Rows and `Total Units` and the number of orders in Values. How many orders are \"small\"? Check it with a filter on the sheet `Orders`.\n\n:::answer Check your work\n60 orders are small and 30 are large. Together 90.\n:::\n\n## Common mistakes\n\n- **A calculated column for everything.** The file becomes large, and shares are wrong when they are added up.\n- **Months in the order of the alphabet.** Sort by Column.\n- **Changing the model without a plan.** Write down which tables and keys you need.\n- **Sending the file to somebody with a Mac** and expecting everything to work.\n\n## Key takeaways\n\n- Data View for tables, Diagram View for relationships.\n- Sort by Column, Mark as Date Table, Hide: three small steps, a much better model.\n- Group: column. Calculate: measure.\n\n## Homework\n\nTidy up your model from lesson 5.11 with the five steps. Make a screenshot of the Diagram View and explain each line in one sentence.",
+   "objectives": "Open the Power Pivot window and find its views\nSort months correctly, hide columns and mark a date table\nTell a calculated column from a measure",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What do you see in the Diagram View?",
+     "choices": [
+      "A chart of the sales",
+      "The tables and their relationships",
+      "The steps of a query",
+      "The print preview"
+     ],
+     "correctIndex": 1,
+     "explanation": "You can also make relationships by dragging."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "On which system does Power Pivot work?",
+     "choices": [
+      "Excel for Windows",
+      "Excel for Mac",
+      "Every version of Excel",
+      "Excel on a phone"
+     ],
+     "correctIndex": 0,
+     "explanation": "The add-in must be switched on once."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The months appear as Apr, Feb, Jan, Mar. What do you do?",
+     "choices": [
+      "Sort the pivot table by hand each time",
+      "Rename the months",
+      "Delete the calendar",
+      "Sort the column Month by MonthNo"
+     ],
+     "correctIndex": 3,
+     "explanation": "Use Sort by Column in Power Pivot."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You want to group customers by age group. What do you make?",
+     "choices": [
+      "A calculated column",
+      "A measure",
+      "A pivot chart",
+      "A relationship"
+     ],
+     "correctIndex": 0,
+     "explanation": "Only columns can stand in Rows, Columns or Filters."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You want the share of each product in all sales. What do you make?",
+     "choices": [
+      "A new table",
+      "A calculated column",
+      "A measure",
+      "A hierarchy"
+     ],
+     "correctIndex": 2,
+     "explanation": "A share depends on what the pivot table shows at the moment."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why does a calculated column make the file larger, and a measure does not?",
+     "choices": [
+      "Measures are saved in another file",
+      "The column stores a value for each row",
+      "Columns are not compressed",
+      "Measures are text"
+     ],
+     "correctIndex": 1,
+     "explanation": "A measure is worked out only when it is shown."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You hide `Orders[Code]` from client tools. What happens to the relationship with `Products`?",
+     "choices": [
+      "It is reversed",
+      "It works only for new data",
+      "It still works",
+      "It is deleted"
+     ],
+     "correctIndex": 2,
+     "explanation": "Hidden columns only disappear from the field list."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? With the data model you can analyse more rows than fit on a worksheet.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "The rows are stored in the model and not on a sheet."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.13 Introduction to DAX",
+   "position": 68,
+   "focus": "## Formulas for a whole model\n\n**DAX** is the language for calculations in the data model. Many functions look familiar: `SUM`, `IF`, `ROUND`. The big difference: in Excel you calculate with **cells**, and in DAX with **tables and columns**.\n\n**Before you start:** finish lesson 5.12. You need the model with `Orders`, `Products`, `Customers` and `Calendar`. All numbers below are for the 90 orders of the practice workbook.\n\n![The same measure gives another number in each row](/course-img/excel/5-13-context.svg)\n\n## How to write it\n\n- A column: `Orders[Units]`. Always with the name of the table.\n- A measure: `[Total Units]`. Always without it.\n- A measure is made with Power Pivot → Measures → New Measure. Choose the number format there as well.\n\n## Six measures\n\n| Measure | Formula | Grand total |\n|---|---|---|\n| Total Units | `=SUM(Orders[Units])` | 1,465 |\n| Total Sales | `=SUMX(Orders,Orders[Units]*RELATED(Products[Price]))` | 269,737 |\n| Order Count | `=COUNTROWS(Orders)` | 90 |\n| Customer Count | `=DISTINCTCOUNT(Orders[CustomerID])` | 9 |\n| Average Order | `=DIVIDE([Total Sales],[Order Count])` | 2,997 |\n| School Sales | `=CALCULATE([Total Sales],Customers[Type]=\"School\")` | 95,019 |\n\n**SUMX** goes through the table row by row, calculates units × price, and then adds up. This is the solution to the problem with the calculated field in lesson 4.4.\n\n**RELATED** fetches the price from the connected table, like a lookup.\n\n**DIVIDE** gives an empty result when the divisor is 0, and no error.\n\n## Filter context: the heart of DAX\n\nPut `Total Sales` in a pivot table with the city in Rows. The formula is the same in every row, and still each row shows another number. Why? Before calculating, each cell filters the model: \"only Chennai\". This filter is called the **filter context**. It comes from rows, columns, slicers and filters.\n\n:::answer Check your work\n| City | Orders | Customers | Sales | Share |\n|---|---|---|---|---|\n| Chennai | 30 | 2 | 97,208 | 36.0% |\n| Hyderabad | 26 | 2 | 81,300 | 30.1% |\n| Kolkata | 10 | 1 | 29,124 | 10.8% |\n| Mumbai | 11 | 2 | 24,920 | 9.2% |\n| Pune | 13 | 2 | 37,185 | 13.8% |\n:::\n\n## CALCULATE changes the filter\n\n`CALCULATE(what, filter)` calculates with an additional or a **different** filter.\n\n`School Sales` shows only orders of schools. Now put `Customers[Type]` in Rows:\n\n| Type | Total Sales | School Sales |\n|---|---|---|\n| Office | 71,290 | 95,019 |\n| Retail | 103,428 | 95,019 |\n| School | 95,019 | 95,019 |\n\nSchool Sales is the same in every row! The filter in `CALCULATE` **replaces** the filter for the same column. In the row \"Office\", the context says Office, and CALCULATE says: no, School. This looks strange, but it is the rule that makes shares possible.\n\n## A share of everything\n\n`Share of All`: `=DIVIDE([Total Sales],CALCULATE([Total Sales],ALL(Customers)))`\n\n`ALL(Customers)` removes every filter on customers. So the divisor is always 269,737, and the share of Chennai is right. In lesson 4.4 you got this with \"% of Grand Total\". As a measure you can use it in cards and in other formulas.\n\n## From the beginning of the year\n\n`Sales YTD`: `=TOTALYTD([Total Sales],'Calendar'[Date])`\n\n:::answer Check your work\n| Month | Total Sales | Sales YTD |\n|---|---|---|\n| January | 79,273 | 79,273 |\n| February | 99,560 | 178,833 |\n| March | 90,904 | 269,737 |\n\nIn later months, YTD goes on showing the last value, because the calendar goes on until December.\n:::\n\nThis works only with a full calendar table that is marked as a date table. Put single quotes around `'Calendar'`, because `CALENDAR` is also a DAX function.\n\n## Step by step\n\n1. Make the six measures and give each a number format.\n2. Pivot table 1: City in Rows, with Order Count, Customer Count and Total Sales.\n3. Add `Share of All`, formatted as a percentage.\n4. Pivot table 2: `Calendar[Month]` in Rows, with Total Sales and Sales YTD.\n5. Add a slicer for Category. Watch how all measures follow.\n\n:::tip Test with a filter\nChoose one city in the pivot table and one month. Filter the sheet `Orders` in the same way, and calculate by hand. If the two agree, you can trust the measure.\n:::\n\n## Where this is used\n\nA chain of gyms needs \"active members\", \"new members this month\" and \"share of members who stay\". With three measures in the model, these numbers are the same in every report, on every page, for every city. Before, each manager had his own formula, and every meeting began with a discussion about whose number was right.\n\n## Guided practice\n\n1. Write a measure for the sales of Electronics.\n2. Why is the sum of Customer Count over all months larger than 9?\n\n:::answer Check your work\n1: `=CALCULATE([Total Sales],Products[Category]=\"Electronics\")` = 145,900. 2: A customer who orders in January and in March is counted in both months, but only once in the grand total. That is why you must not add up distinct counts.\n:::\n\n## Independent practice\n\n1. The average price for each unit sold.\n2. The share of schools in all sales.\n\n:::answer Check your work\n1: `=DIVIDE([Total Sales],[Total Units])` = 184.12. 2: `=DIVIDE([School Sales],[Total Sales])` = 35.2% in the grand total.\n:::\n\n## Common mistakes\n\n- **`SUM(Orders[Units])*SUM(Products[Price])`** in place of `SUMX`.\n- **`/` in place of `DIVIDE`:** errors with empty groups.\n- **Adding up distinct counts or averages.**\n- **Time functions without a calendar table.**\n\n## Key takeaways\n\n- A measure is calculated anew for each cell, within its filter context.\n- `SUMX` calculates row by row; `CALCULATE` changes the filter; `ALL` removes it.\n- Give measures clear names, and build new ones from existing ones.\n\n## Homework\n\nThink of five measures for a topic of your own. Write for each: name, question, formula in words, and which filter it should ignore. Build at least three of them.",
+   "objectives": "Write measures with SUM, SUMX, COUNTROWS, DISTINCTCOUNT and DIVIDE\nExplain filter context, and change it with CALCULATE\nCalculate a share and a running total for the year",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which measure adds up all units?",
+     "choices": [
+      "`=SUM(Units)`",
+      "`=SUM([Orders]Units)`",
+      "`=SUM(Orders[Units])`",
+      "`=Orders[Units]`"
+     ],
+     "correctIndex": 2,
+     "explanation": "Table name, then the column in square brackets."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does `DISTINCTCOUNT(Orders[CustomerID])` count?",
+     "choices": [
+      "How many different customers there are",
+      "The highest customer number",
+      "How many cities there are",
+      "How many orders there are"
+     ],
+     "correctIndex": 0,
+     "explanation": "A customer with ten orders is counted once."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why do you use `SUMX` for units × price?",
+     "choices": [
+      "It multiplies in each row and then adds up",
+      "It is faster than `SUM`",
+      "It rounds the result",
+      "`SUM` works only with whole numbers"
+     ],
+     "correctIndex": 0,
+     "explanation": "Multiplying two sums would give a wrong result."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The same measure shows another number for each city. What is this called?",
+     "choices": [
+      "Data validation",
+      "Conditional formatting",
+      "Query folding",
+      "Filter context"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each cell of the pivot table filters the model before calculating."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `CALCULATE([Total Sales],Customers[Type]=\"School\")` do?",
+     "choices": [
+      "It deletes all other customers",
+      "It calculates the sales only for schools",
+      "It adds up the schools",
+      "It sorts by type"
+     ],
+     "correctIndex": 1,
+     "explanation": "The second argument sets the filter."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "`School Sales` stands in the row \"Office\". What does it show?",
+     "choices": [
+      "The sales of offices",
+      "The sales of schools",
+      "The sales of offices and schools",
+      "0"
+     ],
+     "correctIndex": 1,
+     "explanation": "The filter in CALCULATE replaces the filter on the same column."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What is the job of `ALL(Customers)` in a share?",
+     "choices": [
+      "It adds up the shares",
+      "It selects all orders of one customer",
+      "It counts the customers",
+      "It removes the filters on customers, so that the divisor is the total"
+     ],
+     "correctIndex": 3,
+     "explanation": "Otherwise every share would be 100%."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? You can add up the distinct customers of all months to get the distinct customers of the year.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "A customer who ordered in several months would be counted several times."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.14 Unit 5 Exam and Practical Assignment",
+   "position": 69,
+   "focus": "## How this works\n\n1. **Practical assignment** (about 120 minutes): you build a report that updates itself. Your teacher marks it with the points below.\n2. **Unit exam** (about 30 minutes): 24 questions with automatic marking, at the end of this page. You need **80%** to finish the unit, and you can try again.\n\n**Before you start:** finish lessons 5.1 to 5.13. For the tasks 6 to 8 you need Excel for Windows.\n\n## Practical assignment: the monthly sales report\n\n:::note The situation\nA stationery wholesaler gets one CSV file each month. Up to now, a report was built by hand each time, and it took a day. You build it so that next month it needs one click and ten minutes of checking.\n:::\n\n**Files:** the [three monthly files](/course-files/excel/unit-5-monthly-files.zip), the [file for April](/course-files/excel/sales-2026-04.csv), and the tables `Products` and `Customers` in the [practice workbook](/course-files/excel/unit-5-practice.xlsx).\n\n**Tasks**\n\n1. Read the folder with the three files, with correct types and a filter for the file names.\n2. Merge the product data, and work out the amount.\n3. Merge the customer data (city and type).\n4. Make a query `Error list` with all orders whose product is unknown.\n5. Give all queries and steps clear names, and load only results.\n6. Build a data model with a calendar table, and at least four measures.\n7. Build one page with KPI cards, a chart by month and a chart by city, with a slicer for the category.\n8. Now add the file for April, refresh, and check.\n9. Write instructions for a colleague on a sheet `Read me`: at most ten lines.\n\n**Check your numbers**\n\n| | January to March | With April |\n|---|---|---|\n| Orders | 90 | 116 |\n| Units | 1,465 | 2,045 |\n| Sales | 269,737 | 342,959 |\n| Rows in the error list | 1 | 1 |\n\n:::tip No Power Pivot on your computer?\nDo the tasks 6 and 7 with normal pivot tables from the merged table. Your teacher then gives points for the pivot tables in place of the measures.\n:::\n\n## How it is marked (60 points)\n\n| What | Points |\n|---|---|\n| Folder query with right types and filters | 12 |\n| Both merges and the amount are right | 10 |\n| Error list works | 6 |\n| Names, order and loading of the queries | 6 |\n| Data model, calendar and measures (or pivot tables) | 12 |\n| Page is clear, and the slicer works | 6 |\n| April is included after one refresh, without other changes | 5 |\n| Instructions that a stranger can follow | 3 |\n\nThe [Unit 5 solutions workbook](/course-files/excel/unit-5-solutions.xlsx) holds the expected results, the M code and the measures. Try it on your own first.\n\n## A quick check before the exam\n\nCan you do these without looking them up?\n\n- Explain the difference between Merge and Append.\n- Say why you delete the automatic step Changed Type.\n- Name the three checks after a refresh.\n- Tell a calculated column from a measure.\n\nIf one of them is difficult, go back to lessons 5.6, 5.2, 5.9 or 5.12 first.",
+   "objectives": "Show what you have learned in lessons 5.1 to 5.13\nBuild a report that needs only one click next month",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is the main advantage of Power Query over cleaning by hand?",
+     "choices": [
+      "It changes the source file",
+      "It needs no data",
+      "The steps are recorded and can be repeated with one click",
+      "It works only once"
+     ],
+     "correctIndex": 2,
+     "explanation": "Next month you only refresh."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Where do you delete a wrong step?",
+     "choices": [
+      "In the Name Box",
+      "With Ctrl + Z",
+      "In Applied Steps",
+      "In the source"
+     ],
+     "correctIndex": 2,
+     "explanation": "Click the cross beside the step."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "An account number `00458` appears as 458 after the import. What do you do?",
+     "choices": [
+      "Import the file again in the same way",
+      "Add the zeros by hand",
+      "Delete the automatic Changed Type, and set the column to text",
+      "Format the result with five digits"
+     ],
+     "correctIndex": 2,
+     "explanation": "The zeros were lost when the column became a number."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How do you read a file with dates in US order on an Indian computer?",
+     "choices": [
+      "Change the settings of the computer",
+      "Replace the slashes",
+      "Sort by date",
+      "Change the type Using Locale, English (United States)"
+     ],
+     "correctIndex": 3,
+     "explanation": "The locale describes how the file was written."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A table has one column for each year from 2015 to 2025. What makes a list of it?",
+     "choices": [
+      "Unpivot Other Columns",
+      "Fill Down",
+      "Pivot Column",
+      "Merge"
+     ],
+     "correctIndex": 0,
+     "explanation": "New years are then included by themselves."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A report shows the region only in the first row of each block. Which command helps?",
+     "choices": [
+      "Fill Down",
+      "Keep Errors",
+      "Append",
+      "Group By"
+     ],
+     "correctIndex": 0,
+     "explanation": "It repeats the value from the row above."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is the difference between null and 0?",
+     "choices": [
+      "null means that there is no value",
+      "There is no difference",
+      "0 means that the value is missing",
+      "null is an error"
+     ],
+     "correctIndex": 0,
+     "explanation": "A sum skips null, but `null + 5` is null."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "You want to add the city to each order. What do you use?",
+     "choices": [
+      "Keep Errors",
+      "Append",
+      "Unpivot",
+      "Merge"
+     ],
+     "correctIndex": 3,
+     "explanation": "The customer number is the key."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You have a list of members and a list of payments. Which join gives the members who have not paid?",
+     "choices": [
+      "Full Outer",
+      "Left Anti, with the members first",
+      "Left Outer, with the payments first",
+      "Inner"
+     ],
+     "correctIndex": 1,
+     "explanation": "Rows of the first table without a partner in the second."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "After a Left Outer merge, 200 orders have become 212 rows. What was wrong?",
+     "choices": [
+      "The join should be Append",
+      "The types were different",
+      "Twelve orders were missing",
+      "Some keys were in the second table more than once"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each repeat of a key gives an extra row."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Two tables have the headings `City` and `Town`. What happens when you append them?",
+     "choices": [
+      "The second table is ignored",
+      "They are joined into one column",
+      "There are two columns with gaps",
+      "An error stops the query"
+     ],
+     "correctIndex": 2,
+     "explanation": "Rename one of them first."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What do you get when you read a folder?",
+     "choices": [
+      "All its files in one table, also new ones after a refresh",
+      "A list of the folders on the computer",
+      "Only the newest file",
+      "One sheet for each file"
+     ],
+     "correctIndex": 0,
+     "explanation": "The files must have the same structure."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Every file has a title row above the headings. In which query do you remove it?",
+     "choices": [
+      "The calendar",
+      "The error list",
+      "Transform Sample File",
+      "The last query, with all rows"
+     ],
+     "correctIndex": 2,
+     "explanation": "It must be done for each file before joining."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which line is correct M?",
+     "choices": [
+      "`if([Units]>10,\"A\",\"B\")`",
+      "`if [Units] > 10 then \"A\"`",
+      "`if [Units] > 10 then \"A\" else \"B\"`",
+      "`IF [Units] > 10 THEN \"A\" ELSE \"B\"`"
+     ],
+     "correctIndex": 2,
+     "explanation": "Small letters, and `else` is always needed."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `Text.Proper(Text.Trim([Name]))` do?",
+     "choices": [
+      "It deletes the name",
+      "It removes spaces at the ends and sets capitals",
+      "It counts the letters",
+      "It turns the name into a number"
+     ],
+     "correctIndex": 1,
+     "explanation": "It works like `PROPER(TRIM(…))` in a worksheet, except that Text.Trim leaves extra spaces **inside** the text."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The path to the source has changed. Where do you correct it?",
+     "choices": [
+      "Name Manager",
+      "Page Layout",
+      "Report Connections",
+      "Data Source Settings"
+     ],
+     "correctIndex": 3,
+     "explanation": "Change Source corrects all queries that use it."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "A refresh ran without an error message. What do you still check?",
+     "choices": [
+      "Nothing, it worked",
+      "Rows, sums for each file and the latest date",
+      "The size of the window",
+      "Only the colours"
+     ],
+     "correctIndex": 1,
+     "explanation": "Wrong data does not always give an error."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You want to use a cleaned query for three reports. Which command?",
+     "choices": [
+      "Unpivot",
+      "Reference",
+      "Duplicate",
+      "Delete"
+     ],
+     "correctIndex": 1,
+     "explanation": "All three then follow changes in the cleaned query."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which table belongs in the middle of a star schema?",
+     "choices": [
+      "The calendar",
+      "The list of cities",
+      "The list of products",
+      "The fact table with the orders"
+     ],
+     "correctIndex": 3,
+     "explanation": "The lookup tables stand around it."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "In a pivot table from the data model, every product shows the same sales. What do you check?",
+     "choices": [
+      "The size of the file",
+      "The number format",
+      "The names of the products",
+      "The relationship between products and orders"
+     ],
+     "correctIndex": 3,
+     "explanation": "Without a relationship, the filter does not reach the orders."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What do you make if you want to **group** by a new property?",
+     "choices": [
+      "A calculated column",
+      "A slicer",
+      "A new workbook",
+      "A measure"
+     ],
+     "correctIndex": 0,
+     "explanation": "Measures can stand only in Values."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does `SUMX(Orders,Orders[Units]*RELATED(Products[Price]))` do?",
+     "choices": [
+      "It adds the prices to the units",
+      "It multiplies units by price in each order, and adds up the results",
+      "It multiplies all units by all prices",
+      "It counts the orders with a price"
+     ],
+     "correctIndex": 1,
+     "explanation": "`RELATED` fetches the price from the connected table."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? The filter in `CALCULATE` can replace a filter that comes from the pivot table.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "This happens when both are on the same column."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Power Pivot is available in Excel for Mac.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "You need Excel for Windows."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}

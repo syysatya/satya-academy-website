@@ -6,6 +6,7 @@ import openpyxl, xlsxwriter
 from files2 import unit2
 from files3 import unit3
 from files4 import unit4
+import files5
 D = dt.date
 NAVY, LIGHT = "#12305C", "#E8EFFA"
 OUT = os.path.join(os.path.dirname(__file__), "../../public/course-files/excel")
@@ -214,6 +215,7 @@ def build():
     marks, pay, sales, stock, (clean, messy), fin, mkt, rev = d_marks(), d_pay(), d_sales(), d_stock(), d_cust(), d_fin(), d_mkt(), d_rev()
 
     v["u4"] = save("unit-4-solutions", unit4(True, sales, SALES12)); save("unit-4-practice", unit4(False, sales, SALES12))
+    files5.text_files(); save("unit-5-solutions", files5.unit5(True, NAVY)); v["u5"] = save("unit-5-practice", files5.unit5(False, NAVY)); assert [v["u5"][("5.3 Report", 14, c)] for c in (2, 3, 4, 5)] == [343, 352, 382, 1077]
 
     def s_marks(b, s):
         title(b, s, "Class result"); b.rows(s, 2, 0, [["Maximum total", 500], ["Students", "=COUNT(Marks[Roll No])"], ["Highest total", "=MAX(Marks[Total])"]]); b.put(s, 5, 0, "Average percentage"); b.put(s, 5, 1, "=AVERAGE(Marks[Percent])", num_format=P)
@@ -300,8 +302,8 @@ def build():
     odd = [c for c, x in v["u2"].items() if x == "#NAME?" and c[0] not in ("2.10 XLOOKUP", "2.12 Arrays", "2.13 Nested")]
     if odd: raise SystemExit(f"unknown names in unit 2: {odd}")
     for sh, cell, want in [("1.1 Explore", "D7", 8850), (s, "D6", 19450), (s, "D10", 20655.9), ("1.9 Functions", "E2", 685), ("1.9 Functions", "E3", 685 / 9), ("1.9 Functions", "E8", 1), ("1.9 Functions", "E9", 76.1), ("1.10 References", "C7", 115.2), ("1.10 References", "B8", 5090), ("1.10 References", "D14", 6000), ("1.11 Quarter", "B2", 365000), ("1.11 Quarter", "B7", 1386000), ("1.11 Quarter", "C2", 365000 / 3), ("1.11 Quarter", "D2", .125), ("1.12 Table", "H2", 22365), ("1.2 Navigate", "I3", 201)] + [("1.7 Maths", f"B{i + 2}", x) for i, x in enumerate([20, 30, 10, 10, 9, 16, 9, -9, 50.1, 55])]: eq(g(u, cell, sh), want, f"{sh} {cell}")
-    bad = [(k, c, x) for k, d in v.items() if k != "u2" for c, x in d.items() if isinstance(x, str) and x.startswith("#")]
+    bad = [(k, c, x) for k, d in v.items() if k != "u2" for c, x in d.items() if isinstance(x, str) and x.startswith("#") and (k, c) != ("u5", ("5.4 Errors", 8, 1))]  # that one is there on purpose, for lesson 5.4
     if bad: raise SystemExit(f"formula errors: {bad[:5]}")
     f = lambda x: f"{x:,.0f}"
-    return {"marks.n": "60", "marks.avgpct": f"{sum(tot) / 300:.1f}", "marks.fail": str(sum(min(m[3:8]) < 35 for m in marks)), "marks.weak": min(sub, key=sub.get), "pay.n": "50", "pay.gross": f"{gross:,.2f}", "pay.net": f"{net:,.2f}", "pay.top": top(by([e[2] for e in pay], pnet)), "pay.long": str(sum(e[4] < D(2020, 1, 1) for e in pay)), "pay.e1010": f"{next(n for e, n in zip(pay, pnet) if e[0] == 'E1010'):,.2f}", "sales.n": "500", "sales.net": f(sum(ns)), "sales.region": top(by([x[2] for x in sales], ns)), "sales.month": D(2025, top(by([x[1].month for x in sales], ns)), 1).strftime("%B"), "rev.net": f(nrev), "rev.growth": f"{(y2 / y1 - 1) * 100:.1f}", "mkt.best": max(roas, key=roas.get), "mkt.rows": "\n".join("| {} | {} | {} | {} | {} |".format(c, *(f"{sum(x[k] for x in mkt if x[1] == c):,.0f}" for k in (6, 7, 5)), f"{roas[c]:.2f}") for c in CHN), "cust.raw": str(len(messy)), "cust.n": str(len(clean)), "cust.dup": str(len(messy) - len(clean)), "cust.names": str(wrong), "cust.noemail": str(sum(c[2] == "" for c in clean)), "cust.hyd": str(live["Hyderabad"]), "cust.mum": str(live["Mumbai"]), "cust.online": str(sum(c[6] == "Online" for c in clean))}, roas, by([x[2] for x in sales], ns), by([x[1].month for x in sales], ns)
+    return {**files5.facts(), "marks.n": "60", "marks.avgpct": f"{sum(tot) / 300:.1f}", "marks.fail": str(sum(min(m[3:8]) < 35 for m in marks)), "marks.weak": min(sub, key=sub.get), "pay.n": "50", "pay.gross": f"{gross:,.2f}", "pay.net": f"{net:,.2f}", "pay.top": top(by([e[2] for e in pay], pnet)), "pay.long": str(sum(e[4] < D(2020, 1, 1) for e in pay)), "pay.e1010": f"{next(n for e, n in zip(pay, pnet) if e[0] == 'E1010'):,.2f}", "sales.n": "500", "sales.net": f(sum(ns)), "sales.region": top(by([x[2] for x in sales], ns)), "sales.month": D(2025, top(by([x[1].month for x in sales], ns)), 1).strftime("%B"), "rev.net": f(nrev), "rev.growth": f"{(y2 / y1 - 1) * 100:.1f}", "mkt.best": max(roas, key=roas.get), "mkt.rows": "\n".join("| {} | {} | {} | {} | {} |".format(c, *(f"{sum(x[k] for x in mkt if x[1] == c):,.0f}" for k in (6, 7, 5)), f"{roas[c]:.2f}") for c in CHN), "cust.raw": str(len(messy)), "cust.n": str(len(clean)), "cust.dup": str(len(messy) - len(clean)), "cust.names": str(wrong), "cust.noemail": str(sum(c[2] == "" for c in clean)), "cust.hyd": str(live["Hyderabad"]), "cust.mum": str(live["Mumbai"]), "cust.online": str(sum(c[6] == "Online" for c in clean))}, roas, by([x[2] for x in sales], ns), by([x[1].month for x in sales], ns)
 if __name__ == "__main__": print(build())
