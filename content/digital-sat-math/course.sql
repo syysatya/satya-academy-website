@@ -227,12 +227,24 @@ Find zeros and unknown constants of exponential functions'),
   (68,'7.13 Polynomial and other nonlinear graphs','Unit 7: Medium – Advanced Math',45,'Write the equation of a polynomial from its graph
 Use the remainder and factor theorems with tables and constants
 Follow a point through shifts of a graph'),
-  (69,'8.1 Area and volume','Unit 8: Medium – Geometry and Trigonometry',0,''),
-  (70,'8.2 Congruence, similarity, and angle relationships','Unit 8: Medium – Geometry and Trigonometry',0,''),
-  (71,'8.3 Right triangle trigonometry','Unit 8: Medium – Geometry and Trigonometry',0,''),
-  (72,'8.4 Circle theorems','Unit 8: Medium – Geometry and Trigonometry',0,''),
-  (73,'8.5 Unit circle trigonometry','Unit 8: Medium – Geometry and Trigonometry',0,''),
-  (74,'8.6 Circle equations','Unit 8: Medium – Geometry and Trigonometry',0,''),
+  (69,'8.1 Area and volume','Unit 8: Medium – Geometry and Trigonometry',45,'Find areas and volumes of figures made of several parts
+Predict how a change of the measurements changes area and volume
+Work backward from a volume or a density'),
+  (70,'8.2 Congruence, similarity, and angle relationships','Unit 8: Medium – Geometry and Trigonometry',45,'Find similar triangles in crossing lines and in a right triangle with its altitude
+Decide whether given facts are enough for congruence
+Combine parallel lines, isosceles triangles and exterior angles'),
+  (71,'8.3 Right triangle trigonometry','Unit 8: Medium – Geometry and Trigonometry',45,'Draw the missing right triangle in a figure or a word problem
+Use exact values for 30°, 45° and 60°
+Move from one trigonometric ratio to another'),
+  (72,'8.4 Circle theorems','Unit 8: Medium – Geometry and Trigonometry',45,'Work backward from an arc length or a sector area
+Use tangents, chords and inscribed quadrilaterals
+Use the short radian formulas for arc and sector'),
+  (73,'8.5 Unit circle trigonometry','Unit 8: Medium – Geometry and Trigonometry',45,'Find sine, cosine and tangent for special angles in all quadrants
+Use symmetry for angles such as π − θ and θ + π
+Find points on circles of any radius'),
+  (74,'8.6 Circle equations','Unit 8: Medium – Geometry and Trigonometry',40,'Complete the square twice to find center and radius
+Decide whether a point lies inside, on or outside a circle
+Use tangents and intersections with the axes'),
   (75,'9.1 Solving linear equations and inequalities','Unit 9: Advanced – Algebra',0,''),
   (76,'9.2 Linear equation word problems','Unit 9: Advanced – Algebra',0,''),
   (77,'9.3 Linear relationship word problems','Unit 9: Advanced – Algebra',0,''),
