@@ -1,0 +1,4 @@
+// Written by scripts/power-bi/build.py: every finished unit of the Advanced Power BI course. The outline comes first.
+import work from "../content/power-bi/packs/course-work.json" with { type: "json" };
+import unit1 from "../content/power-bi/packs/unit-1.json" with { type: "json" };
+export const POWER_BI: unknown[] = [work, unit1];
