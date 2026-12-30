@@ -1,10 +1,11 @@
-# Lesson pictures in blue and white, from one line in a lesson file:   @pic type | description for screen readers | item | item …
+# Lesson pictures in blue with one orange part, from one line in a lesson file:   @pic type | description for screen readers | item | item …
 #   flow   3-6 boxes with arrows     cards  2-4 coloured cards     steps  2-6 numbered lines     star  centre first, then 2-6 around it
-#   (item = "Head: detail", the detail is optional; "*Head" stands out in dark navy)                bars   "Label: number"
+#   (item = "Head: detail", the detail is optional; "*Head" is orange)                bars   "Label: number"
 from html import escape
-INK = "#0c1d3a"; COL = [("#0f47a1", "#e3ecfb"), ("#2f6fd6", "#eef4fd")]; HOT = ("#071b36", "#c9dcfa")  # blue and white only (Satya's choice); darkest navy for an item that starts with * (at most one in a picture)
+INK = "#0c1d3a"; COL = [("#2d55e8", "#e6ecfd"), ("#1f3fbf", "#eef2fe")]; HOT = ("#ff8c0b", "#fff1df")  # Satya's choice: about 90% blue, 10% orange. Orange for the item that starts with * (at most one in a picture)
 stars = set()
 def tone(i): return HOT if i in stars else COL[i % 2]
+def on(i): return INK if i in stars else "#fff"  # dark text on orange, white on blue
 def wrap(t, n):
     out = [""]
     for w in t.split(): out[-1:] = [f"{out[-1]} {w}".strip()] if len(out[-1]) + len(w) < n else [out[-1], w]
@@ -13,7 +14,7 @@ def text(x, y, lines, size, fill=INK, weight=400, anchor="middle", gap=1.3): ret
 def box(x, y, w, h, head, detail, c, size=17):
     dark, light = tone(c); hl = wrap(head, int(w / (size * .6))); band = 18 + len(hl) * size * 1.25
     return (f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="14" fill="{light}" stroke="{dark}" stroke-width="2"/><path d="M{x:g} {y + band:g}V{y + 14:g}a14 14 0 0 1 14 -14h{w - 28:g}a14 14 0 0 1 14 14v{band - 14:g}z" fill="{dark}"/>'
-        + text(x + w / 2, y + size + 8, hl, size, "#fff", 700, gap=1.25) + text(x + w / 2, y + band + 24, wrap(detail, int(w / 8)), 15))
+        + text(x + w / 2, y + size + 8, hl, size, on(c), 700, gap=1.25) + text(x + w / 2, y + band + 24, wrap(detail, int(w / 8)), 15))
 def height(items, w, size=17): return max(18 + len(wrap(h, int(w / (size * .6)))) * size * 1.25 + (22 + 19.5 * len(wrap(d, int(w / 8))) if d else 0) for h, d in items) + 10
 def draw(kind, alt, raw):
     items = [tuple(s.strip() for s in (r.split(":", 1) + [""])[:2]) for r in raw]; stars.clear(); stars.update(i for i, it in enumerate(items) if it[0].startswith("*")); assert len(stars) < 2, alt; items = [(h.lstrip("* "), d) for h, d in items]; n = len(items); W = 860
@@ -26,7 +27,7 @@ def draw(kind, alt, raw):
         assert 2 <= n <= 6; H = 20; b = ""
         for i, (hd, d) in enumerate(items):
             L = wrap(d, 95); h = 44 + 20 * (len(L) if d else 0); dark, light = tone(i)
-            b += f'<rect x="20" y="{H}" width="{W - 40}" height="{h}" rx="12" fill="{light}"/><circle cx="50" cy="{H + 22}" r="16" fill="{dark}"/>' + text(50, H + 28, [str(i + 1)], 17, "#fff", 700) + text(80, H + 28, [hd], 18, INK, 700, "start") + (text(80, H + 50, L, 15, INK, 400, "start") if d else ""); H += h + 10
+            b += f'<rect x="20" y="{H}" width="{W - 40}" height="{h}" rx="12" fill="{light}"/><circle cx="50" cy="{H + 22}" r="16" fill="{dark}"/>' + text(50, H + 28, [str(i + 1)], 17, on(i), 700) + text(80, H + 28, [hd], 18, INK, 700, "start") + (text(80, H + 50, L, 15, INK, 400, "start") if d else ""); H += h + 10
         H += 10
     elif kind == "star":
         assert 3 <= n <= 7; import math; H = 430; b = ""; c, rest = items[0], items[1:]

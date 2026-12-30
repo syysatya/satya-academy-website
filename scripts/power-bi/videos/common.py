@@ -3,6 +3,6 @@ def cards(items,h=300,fs=40): return '<div class=row>'+"".join(f'<div class="box
 def rows(items): return "".join(f'<div class=box data-s={s} style="margin-bottom:22px;display:flex;align-items:center;min-height:120px;padding:24px 34px;gap:40px"><span style="flex:1">{l}</span><span class=ok style="flex:1.15" data-s={r}>{t}</span></div>' for s,l,t,r in items)
 def li(items): return "".join(f'<div data-s={s} style="display:flex;gap:28px;margin-bottom:26px;font-size:44px;align-items:center"><span class=no style="margin:0;flex:none;width:64px;height:64px;font-size:32px">{i}</span><span>{t}</span></div>' for i,(s,t) in enumerate(items,1))
 def note(s,t): return f'<p data-s={s} style="margin:50px 0 0;font-size:46px">{t}</p>'
-def quote(t): return f'<h2 style="font-size:92px;max-width:1500px;color:#0f47a1">{t}</h2>'
+def quote(t): return f'<h2 style="font-size:92px;max-width:1500px;color:#2d55e8">{t}</h2>'
 def end(items,nxt): return '<h2 style="font-size:92px">Remember</h2>'+li(items)+f'<p data-s={len(items)} style="margin-top:60px;font-size:46px;color:#dbe7fb">Next: {nxt}</p>'
-def code(t): return f'<pre style="background:#0a2f6e;color:#fff;border-radius:26px;padding:44px 50px;font:400 40px/1.5 monospace;margin:0">{t}</pre>'
+def code(t): return f'<pre style="background:#14246b;color:#fff;border-radius:26px;padding:44px 50px;font:400 40px/1.5 monospace;margin:0">{t}</pre>'
