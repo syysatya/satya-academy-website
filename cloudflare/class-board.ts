@@ -12,7 +12,7 @@ import type { Env } from "./worker";
 import { currentUser, fail, json, type User } from "./platform";
 import { currentTeacher } from "./teachers";
 import { scoreLessonQuiz } from "./learn";
-import { DEMO_BOARD, demoFor, demoGuest } from "./trials";
+import { DEMO_BOARD, demoFor, demoGuest, demoKey } from "./trials";
 import { liveAv } from "./live-av";
 import { roomHostId } from "./rooms";
 import { recordJoin, recordLeave } from "./attendance";
@@ -22,9 +22,10 @@ import { classLinkKey } from "./session-links";
 import { annMessage, joinSnaps, type Snap, canChat, canDraw, permsOf, type Ann, avMessage, netMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
 
 type Row = Record<string, unknown>;
-interface SetPlayer { name: string; p: Record<number, number>; sub?: boolean }
+// per: seconds for each question (0 = no limit); at: when each question was opened (instructor-paced: for the class; own pace: per student); more: extra seconds given.
+interface SetPlayer { name: string; p: Record<number, number>; sub?: boolean; at?: Record<number, number> }
 // lesson: a topic's quiz from a course (full = every question, so it counts as a try at that topic; saved = whose result is stored).
-interface LiveSet { title: string; lesson?: number; full?: boolean; saved?: number[]; qs: { id: number; stem: string; choices: string[]; correct: number; ex?: string }[]; mode: "inst" | "self"; feedback: boolean; lb: boolean; cur: number; shown: number[]; ended: boolean; ans: Record<number, SetPlayer>; tp?: Record<number, number>; tsub?: boolean }
+interface LiveSet { title: string; lesson?: number; full?: boolean; saved?: number[]; qs: { id: number; stem: string; choices: string[]; correct: number; ex?: string }[]; mode: "inst" | "self"; feedback: boolean; lb: boolean; cur: number; shown: number[]; ended: boolean; ans: Record<number, SetPlayer>; tp?: Record<number, number>; tsub?: boolean; rid?: string; per?: number; at?: Record<number, number>; more?: Record<number, number> }
 interface LiveQuiz { q: { stem: string; choices: string[]; correct: number | null; qid: number }; ans: { id: number; name: string; i: number }[]; open: boolean; saved?: boolean }
 const INIT_CHUNK = 400; // strokes per message when someone joins
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
@@ -87,7 +88,7 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
   if (room) return await boardRoom(request, env, room[1], url);
   const img = url.pathname.match(/^\/api\/classboard\/img\/([0-9a-f-]{36}\.(?:webp|png|jpg))$/);
   if (img) return await boardImage(request, env, img[1]);
-  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/snap|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/qcourses|\/feedback|\/finish)?$/);
+  const m = url.pathname.match(/^\/api\/classboard\/(\d+)(\/ws|\/snap|\/image|\/av|\/rec|\/consent|\/qbank|\/qsets|\/qcourses|\/invite|\/feedback|\/finish)?$/);
   if (!m) return null;
   if (request.method !== (m[2] === "/image" || m[2] === "/av" || m[2] === "/rec" || m[2] === "/consent" || m[2] === "/feedback" ? "POST" : "GET")) return fail("Not found.", 404);
   try {
@@ -123,6 +124,21 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
       const r = await env.DB.prepare(`SELECT MAX(z.id) AS id, z.title, c.title AS course, z.question_ids AS qids, COUNT(*) AS uses FROM bank_quizzes z JOIN courses c ON c.id = z.course_id
         GROUP BY z.title, z.question_ids ORDER BY MAX(z.id) DESC LIMIT 60`).all<Row>();
       return json({ sets: r.results.map((x) => ({ id: x.id, title: x.title || "Quiz", course: x.course, count: (JSON.parse(String(x.qids || "[]")) as unknown[]).length })) });
+    }
+    if (m[2] === "/invite") { // links to share from the class: the login link, plus no-login links (demo classes; for the admin, one per student)
+      if (!teacher) return fail("Teachers only.", 403);
+      const id = Number(s.id), admin = user.role === "admin" && user.id > 0;
+      if (id >= DEMO_BOARD) {
+        const d = await env.DB.prepare("SELECT id, student_name AS name, demo_at FROM trial_requests WHERE id = ?").bind(id - DEMO_BOARD).first<Row>();
+        return json({ links: d ? [{ name: String(d.name || "Demo student"), note: "Demo class. Opens without logging in.", url: `${url.origin}/demo/${d.id}-${(await demoKey(env, Number(d.id), d.demo_at)).slice(0, 12)}` }] : [] });
+      }
+      const links = [{ name: "Class link", note: "For this class's students. They log in to join.", url: `${url.origin}/class/${id}` }];
+      if (admin) {
+        const st = s.calendar_id ? (await env.DB.prepare("SELECT u.id, u.display_name AS name FROM calendar_students st JOIN users u ON u.id = st.user_id AND u.active = 1 WHERE st.calendar_id = ? ORDER BY u.display_name").bind(s.calendar_id).all<Row>()).results : [];
+        for (const x of st) links.push({ name: String(x.name), note: "Opens as this student, no login. Send it only to them.", url: `${url.origin}/class-board?c=${id}&u=${x.id}&k=${await classLinkKey(env, id, Number(x.id))}` });
+        links.push({ name: "Teacher link", note: "The teacher logs in with their own account.", url: `${url.origin}/class-board?c=${id}&as=teacher` });
+      }
+      return json({ links });
     }
     if (m[2] === "/qcourses") { // teacher: courses with topic quizzes; ?course=<id>: that course's topics
       if (!teacher) return fail("Teachers only.", 403);
@@ -260,6 +276,9 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
     return fail("Something went wrong. Please try again.", 500);
   }
 }
+
+// Drawings on a live quiz that this person may see: the teacher sees all, a student the teacher's and their own.
+const quizInk = (list: Ann[], tag: BoardTag) => (tag.teacher ? list : list.filter((x) => x.t || x.by === tag.id));
 
 export class ClassBoard extends DurableObject<Env> {
   private meta: BoardMeta | null = null;
@@ -408,24 +427,34 @@ export class ClassBoard extends DurableObject<Env> {
         if (!Q.open) this.send(ws, { ...stat(), t: "qreveal", correct: Q.q.correct }); }
       return;
     }
-    if (message.startsWith('{"t":"ann')) { // drawing over Slides / screen shares
+    if (message.startsWith('{"t":"ann') && !message.startsWith('{"t":"annget"')) { // drawing over Slides / screen shares
       const a = annMessage(message, tag);
       if (!a) return;
       const meta = await this.load();
       if (!canDraw(meta, tag)) { this.send(ws, { t: "error", message: "The teacher has turned drawing off for you." }); return; }
+      // On a live quiz the teacher's ink goes to everyone; a student's only to the teacher, so nobody copies an answer.
+      const quiz = a.layer.startsWith("qz:");
+      if (quiz) { await this.loadSet(); if (!this.set?.rid || !a.layer.startsWith(`qz:${this.set.rid}:`)) return; if (a.st && tag.teacher) a.st.t = true; }
       const key = "ann:" + a.layer, list = (await this.ctx.storage.get<Ann[]>(key)) ?? [];
       let next = list;
       if (a.st) { if (list.length >= 1500) { this.send(ws, { t: "error", message: "This page is full — clear it first." }); return; } next = [...list, a.st]; }
       else if (a.del) next = list.filter((x) => !(a.del!.includes(x.id) && (tag.teacher || x.by === tag.id))); // eraser: your own strokes (the teacher: anyone's)
       else next = a.clear === "all" ? [] : list.filter((x) => x.by !== tag.id);
       await this.ctx.storage.put(key, next);
+      if (quiz) {
+        for (const s2 of this.sockets()) { const t2 = s2.deserializeAttachment() as BoardTag | null; if (!t2) continue;
+          if (!a.st) this.send(s2, { t: "annset", layer: a.layer, list: quizInk(next, t2) });
+          else if (s2 !== ws && quizInk([a.st], t2).length) this.send(s2, { t: "ann", layer: a.layer, st: a.st }); }
+        return;
+      }
       this.deliver([{ to: a.st ? "others" : "all", msg: a.st ? { t: "ann", layer: a.layer, st: a.st } : { t: "annset", layer: a.layer, list: next } }], ws);
       return;
     }
     if (message.startsWith('{"t":"annget"')) {
       let m: Row; try { m = JSON.parse(message); } catch { return; }
       const layer = String(m.layer || ""); if (!/^[a-z0-9:]{1,40}$/.test(layer)) return;
-      this.send(ws, { t: "annset", layer, list: (await this.ctx.storage.get<Ann[]>("ann:" + layer)) ?? [] });
+      const ink = (await this.ctx.storage.get<Ann[]>("ann:" + layer)) ?? [];
+      this.send(ws, { t: "annset", layer, list: layer.startsWith("qz:") ? quizInk(ink, tag) : ink });
       return;
     }
     if (message.startsWith('{"t":"hostav"')) { // teacher: { mic?: false, cam?: false, id?: one student }
@@ -505,10 +534,20 @@ export class ClassBoard extends DurableObject<Env> {
   }
   // ---------- Saved quiz run live: instructor-paced (teacher moves everyone) or learner-paced ----------
   private set: LiveSet | null | undefined;
+  private async loadSet() { if (this.set === undefined) this.set = (await this.ctx.storage.get<LiveSet>("qset")) ?? null; return this.set; }
+  private async newSet(set: LiveSet, per: unknown) {
+    await this.dropInk();
+    const n = Math.round(Number(per) || 0);
+    this.set = { ...set, rid: Date.now().toString(36), per: n > 0 ? Math.max(10, Math.min(1800, n)) : 0, at: set.mode === "inst" ? { 0: Date.now() } : {}, more: {} };
+    await this.ctx.storage.put("qset", this.set); this.setPush();
+  }
+  private async dropInk() { const S = this.set; if (S?.rid) await this.ctx.storage.delete(S.qs.map((_, i) => `ann:qz:${S.rid}:${i}`)); } // drawings on a finished quiz
+  // Is the time for question q over? (1.5 s grace: the answer may have been on its way.)
+  private late(S: LiveSet, u: SetPlayer | undefined, q: number) { const at = (S.mode === "inst" ? S.at : u?.at)?.[q]; return !!S.per && !!at && Date.now() > at + (S.per + (S.more?.[q] || 0)) * 1000 + 1500; }
   private setView(tag: BoardTag) {
     const S = this.set!; const score = (u: SetPlayer) => S.qs.reduce((a, q, i) => a + (u.p[i] === q.correct ? 1 : 0), 0);
     const board = Object.values(S.ans).map((u) => ({ name: u.name, score: score(u), done: Object.keys(u.p).length, sub: !!u.sub })).sort((a, b) => b.score - a.score || b.done - a.done).slice(0, 50);
-    const base = { t: "qsstate", md: !!S.lesson, rec: !S.lesson || !!S.full, title: S.title, mode: S.mode, feedback: S.feedback, lb: S.lb, cur: S.cur, n: S.qs.length, ended: S.ended, shown: S.shown };
+    const base = { t: "qsstate", md: !!S.lesson, rec: !S.lesson || !!S.full, title: S.title, mode: S.mode, feedback: S.feedback, lb: S.lb, cur: S.cur, n: S.qs.length, ended: S.ended, shown: S.shown, rid: S.rid || "", per: S.per || 0, more: S.more || {}, now: Date.now(), at: S.mode === "inst" ? S.at || {} : S.ans[tag.id]?.at || {} };
     if (tag.teacher) return { ...base, mine: S.tp || {}, sub: !!S.tsub, qs: S.qs, counts: S.qs.map((q, i) => q.choices.map((_, c) => Object.values(S.ans).filter((u) => u.p[i] === c).length)), board };
     const me = S.ans[tag.id] || { name: tag.name, p: {} }, see = (i: number) => S.ended || S.shown.includes(i) || (S.feedback && me.p[i] !== undefined);
     const vis = S.mode === "self" || S.ended ? S.qs.map((_, i) => i) : [S.cur];
@@ -518,13 +557,12 @@ export class ClassBoard extends DurableObject<Env> {
   private setPush() { for (const s2 of this.sockets()) { const a = s2.deserializeAttachment() as BoardTag | null; if (a) this.send(s2, this.set ? this.setView(a) : { t: "qsstate", none: true }); } }
   private async quizSet(ws: WebSocket, tag: BoardTag, raw: string) {
     let m: Row; try { m = JSON.parse(raw); } catch { return; }
-    if (this.set === undefined) this.set = (await this.ctx.storage.get<LiveSet>("qset")) ?? null;
-    const S = this.set, save = () => this.ctx.storage.put("qset", this.set);
+    const S = await this.loadSet(), save = () => this.ctx.storage.put("qset", this.set);
     if (m.t === "qsget") { this.send(ws, S ? this.setView(tag) : { t: "qsstate", none: true }); return; }
     // A whole topic quiz counts as one try at that topic: saved once per student, when they submit or when the quiz ends.
     const record = (id: number) => {
       const u = S!.ans[id]; if (!S!.lesson || !S!.full || !u || id <= 0 || (S!.saved ??= []).includes(id)) return;
-      if (!u.sub && Object.keys(u.p).length < S!.qs.length) return; // left halfway: not a finished try
+      if (!u.sub && !S!.qs.every((_, i) => u.p[i] !== undefined || (S!.mode === "self" && this.late(S!, u, i)))) return; // left halfway: not a finished try
       S!.saved.push(id); const right = S!.qs.filter((q, i) => u.p[i] === q.correct).length;
       this.ctx.waitUntil(scoreLessonQuiz(this.env.DB, id, S!.lesson, right, S!.qs.length, true).catch((e) => console.error("Topic quiz result not saved", e)));
     };
@@ -536,8 +574,7 @@ export class ClassBoard extends DurableObject<Env> {
       if (!l || !all.length) return this.send(ws, { t: "error", message: "That topic has no quiz." });
       // A shorter quiz takes questions evenly from start to end, so easy and hard ones stay mixed.
       const n = Math.round(Number(m.n) || 0), qs = n > 0 && n < all.length ? Array.from({ length: n }, (_, i) => all[Math.floor((i * all.length) / n)]) : all;
-      this.set = { title: String(l.title), lesson: id, full: qs.length === all.length, saved: [], qs, mode: m.mode === "self" ? "self" : "inst", feedback: m.feedback !== false, lb: m.lb === true, cur: 0, shown: [], ended: false, ans: {} };
-      await save(); this.setPush(); return;
+      await this.newSet({ title: String(l.title), lesson: id, full: qs.length === all.length, saved: [], qs, mode: m.mode === "self" ? "self" : "inst", feedback: m.feedback !== false, lb: m.lb === true, cur: 0, shown: [], ended: false, ans: {} }, m.per); return;
     }
     if (m.t === "qsstart" && tag.teacher) {
       const z = await this.env.DB.prepare("SELECT title, question_ids FROM bank_quizzes WHERE id = ?").bind(Number(m.id) || 0).first<Row>();
@@ -546,13 +583,18 @@ export class ClassBoard extends DurableObject<Env> {
       const rows = ids.length ? (await this.env.DB.prepare(`SELECT id, stem, choices, correct_index AS c FROM bank_questions WHERE type = 'mcq' AND id IN (${ids.map(() => "?").join(",")})`).bind(...ids).all<Row>()).results : [];
       const qs = ids.map((id) => rows.find((r) => r.id === id)).filter(Boolean).map((r) => ({ id: Number(r!.id), stem: String(r!.stem), choices: JSON.parse(String(r!.choices || "[]")) as string[], correct: Number(r!.c) }));
       if (!qs.length) return this.send(ws, { t: "error", message: "That quiz has no multiple-choice questions to run live." });
-      this.set = { title: String(z.title || "Quiz"), qs, mode: m.mode === "self" ? "self" : "inst", feedback: m.feedback !== false, lb: m.lb === true, cur: 0, shown: [], ended: false, ans: {} };
-      await save(); this.setPush(); return;
+      await this.newSet({ title: String(z.title || "Quiz"), qs, mode: m.mode === "self" ? "self" : "inst", feedback: m.feedback !== false, lb: m.lb === true, cur: 0, shown: [], ended: false, ans: {} }, m.per); return;
     }
     if (!S) return;
     if (m.t === "qssubmit" && !S.ended) {
       if (tag.teacher) S.tsub = true; else { const u = S.ans[tag.id] ??= { name: tag.name, p: {} }; u.sub = true; record(tag.id); }
       await save(); this.setPush(); return;
+    }
+    if (m.t === "qsopen" && !tag.teacher && !S.ended && S.mode === "self") { // own pace: this student's time on the question starts
+      const q = Number(m.q); if (!S.qs[q]) return;
+      const u = S.ans[tag.id] ??= { name: tag.name, p: {} };
+      if (!u.sub && !(u.at ??= {})[q]) { u.at[q] = Date.now(); await save(); }
+      this.send(ws, this.setView(tag)); return;
     }
     if (m.t === "qsans" && tag.teacher && !S.ended && !S.tsub) { // the teacher answers along (not counted)
       const q = Number(m.q), i = Number(m.i); if (!S.qs[q] || !Number.isInteger(i) || i < 0 || i >= S.qs[q].choices.length) return;
@@ -564,6 +606,7 @@ export class ClassBoard extends DurableObject<Env> {
       const q = Number(m.q), i = Number(m.i), Q = S.qs[q];
       if (!Q || !Number.isInteger(i) || i < 0 || i >= Q.choices.length || (S.mode === "inst" && (q !== S.cur || S.shown.includes(q)))) return;
       const u = S.ans[tag.id] ??= { name: tag.name, p: {} };
+      if (this.late(S, u, q)) { this.send(ws, this.setView(tag)); return; } // the page showed the choice at once: put it back
       if (u.sub || (u.p[q] !== undefined && S.feedback)) return; // answer locked once feedback is shown
       const first = u.p[q] === undefined; u.p[q] = i;
       this.setPush(); // answer shows for everyone first; saving happens after
@@ -573,11 +616,15 @@ export class ClassBoard extends DurableObject<Env> {
       return;
     }
     if (!tag.teacher) return;
-    if (m.t === "qsgo" && S.mode === "inst") S.cur = Math.max(0, Math.min(S.qs.length - 1, Number(m.q) || 0));
+    if (m.t === "qsgo" && S.mode === "inst") { S.cur = Math.max(0, Math.min(S.qs.length - 1, Number(m.q) || 0)); (S.at ??= {})[S.cur] ??= Date.now(); }
     else if (m.t === "qsshow" && !S.shown.includes(S.cur)) S.shown.push(S.cur);
+    else if (m.t === "qsmore" && S.mode === "inst" && S.per && S.at?.[S.cur]) { // 30 more seconds, counted from now if the time was already over
+      const used = (Date.now() - S.at[S.cur]) / 1000, had = S.per + (S.more?.[S.cur] || 0);
+      (S.more ??= {})[S.cur] = Math.round(Math.max(used, had) - S.per) + 30;
+    }
     else if (m.t === "qslb") S.lb = !!m.on;
     else if (m.t === "qsend") { S.ended = true; Object.keys(S.ans).forEach((id) => record(Number(id))); }
-    else if (m.t === "qsclose") { this.set = null; await this.ctx.storage.delete("qset"); this.setPush(); return; }
+    else if (m.t === "qsclose") { await this.dropInk(); this.set = null; await this.ctx.storage.delete("qset"); this.setPush(); return; }
     else return;
     await save(); this.setPush();
   }
