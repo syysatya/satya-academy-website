@@ -16,7 +16,7 @@ export interface Perms { chatOff?: boolean; filesOff?: boolean; tabsOn?: boolean
 export interface PermLists { draw: number[]; chat: number[]; files: number[] }
 export interface BoardMeta extends Perms { group?: boolean; curOff?: boolean; paper: string; pages: number; locked: boolean; follow: boolean; view: View | null; seq: number; graph?: string; tabs?: Tab[]; tab?: string; tp?: number; timer?: Timer | null; calc?: { acts: string[] } | null }
 export interface Timer { end: number; dur: number; label: string; paused?: number }
-export interface Tab { id: string; k: "board" | "pdf" | "sheet" | "slides" | "screen" | "graph" | "yt" | "doc" | "web"; title: string; pg: number; n: number; url?: string; key?: string; vid?: string; play?: boolean; at?: number; by?: number }
+export interface Tab { id: string; k: "board" | "pdf" | "sheet" | "slides" | "screen" | "graph" | "yt" | "doc" | "web" | "lesson"; title: string; pg: number; n: number; url?: string; key?: string; vid?: string; lid?: number; play?: boolean; at?: number; by?: number }
 export interface View { cx: number; ty: number; z: number }
 export interface Stroke { id: string; n: number; by: number; pg: number; k: string; c: string; s: number; pr: number; f: number[]; t?: string; r?: number }
 export interface BoardTag { id: number; name: string; teacher: boolean; writable: boolean }
@@ -254,6 +254,11 @@ export function boardMessage(meta: BoardMeta, strokes: Map<string, Stroke>, tag:
       meta.follow = !!m.on;
       if (!meta.follow) meta.view = null;
       return { out: [{ to: "all", msg: { t: "follow", on: meta.follow, view: meta.view } }], meta: true };
+    case "lview": { // a course lesson: where the teacher is reading (y) and which solutions are open (o)
+      const o = Array.isArray(m.o) ? (m.o as unknown[]).filter((x) => num(x, 0, 500)).slice(0, 200) : [];
+      if (!num(m.l, 1, 1e9) || !num(m.y, 0, 100000)) return { out: [] };
+      return { out: [{ to: "others", msg: { t: "lview", l: m.l, y: m.y, o } }] };
+    }
     case "view": {
       const v = m.v as View | undefined;
       if (!meta.follow || !v || !num(v.cx, -5000, 5000) || !num(v.ty, -5000, 100000) || !num(v.z, 0.1, 10)) return { out: [] };
@@ -314,7 +319,7 @@ export function cleanTabs(raw: unknown[], pages: number): Tab[] {
   const out: Tab[] = [];
   for (const r of raw.slice(0, 30) as Record<string, unknown>[]) {
     if (!r || typeof r.id !== "string" || !/^[a-z0-9]{1,20}$/.test(r.id) || out.some((x) => x.id === r.id)) continue;
-    const k = r.k === "pdf" || r.k === "sheet" || r.k === "slides" || r.k === "screen" || r.k === "graph" || r.k === "yt" || r.k === "doc" || r.k === "web" ? r.k : "board";
+    const k = r.k === "pdf" || r.k === "sheet" || r.k === "slides" || r.k === "screen" || r.k === "graph" || r.k === "yt" || r.k === "doc" || r.k === "web" || r.k === "lesson" ? r.k : "board";
     const t: Tab = { id: r.id, k, title: typeof r.title === "string" ? r.title.trim().slice(0, 60) || "Tab" : "Tab",
       pg: num(r.pg, 0, Math.max(0, pages - 1)) ? Math.round(r.pg as number) : 0, n: num(r.n, 0, 500) ? Math.round(r.n as number) : 0 };
     if (Number.isInteger(r.by)) t.by = r.by as number; // the student who added it
@@ -322,6 +327,7 @@ export function cleanTabs(raw: unknown[], pages: number): Tab[] {
     if (k === "slides") { if (typeof r.url !== "string" || !SLIDES.test(r.url)) continue; t.url = r.url; }
     if (k === "doc") { if (typeof r.url !== "string" || !DOCS.test(r.url)) continue; t.url = r.url; }
     if (k === "web") { if (typeof r.url !== "string" || !WEB.test(r.url) || r.url.includes("@")) continue; t.url = r.url; }
+    if (k === "lesson") { if (!num(r.lid, 1, 1e9) || typeof r.key !== "string" || !/^[0-9a-f]{20}$/.test(r.key)) continue; t.lid = Math.round(r.lid as number); t.key = r.key; } // key: lets this class read the lesson (class-board.ts)
     if (k === "yt") { if (typeof r.vid !== "string" || !/^[A-Za-z0-9_-]{11}$/.test(r.vid)) continue; t.vid = r.vid; t.play = r.play === true; t.at = num(r.at, 0, 864000) ? Math.round((r.at as number) * 10) / 10 : 0; }
     out.push(t);
   }
@@ -339,16 +345,16 @@ export function annMessage(raw: string, tag: BoardTag): { layer: string; st?: An
   if (m.t === "annclear") return { layer: m.layer, clear: m.all === true && tag.teacher ? "all" : "mine" };
   const st = m.st as Record<string, unknown> | undefined;
   if (m.t !== "ann" || !st || typeof st.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(st.id) || typeof st.c !== "string" || !/^#[0-9a-fA-F]{6}$/.test(st.c)) return null;
-  const p = st.p;
+  const p = st.p, dp = m.layer.startsWith("ls:") ? 1e6 : 1e4; // a lesson is one very long sheet, so its points need more digits
   if (!Array.isArray(p) || p.length < 2 || p.length > 4000 || p.length % 2 || !p.every((x) => num(x, -0.05, 1.05))) return null;
-  return { layer: m.layer, st: { id: st.id, by: tag.id, c: st.c, w: num(st.w, 1, 40) ? (st.w as number) : 3, p: (p as number[]).map((x) => Math.round(x * 10000) / 10000) } };
+  return { layer: m.layer, st: { id: st.id, by: tag.id, c: st.c, w: num(st.w, 1, 40) ? (st.w as number) : 3, p: (p as number[]).map((x) => Math.round(x * dp) / dp) } };
 }
 
 // Keep content tabs pointing at the same pages after a page is inserted (d = 1) or deleted (d = -1) at "at".
 function shiftTabs(meta: BoardMeta, at: number, d: number) {
   if (!meta.tabs) return;
   for (const t of meta.tabs) {
-    if (t.k === "slides" || t.k === "screen" || t.k === "graph") continue;
+    if (t.k === "slides" || t.k === "screen" || t.k === "graph" || t.k === "lesson") continue;
     if (d > 0 && (t.k === "pdf" || t.k === "sheet") && at > t.pg && at <= t.pg + t.n) { t.n++; continue; } // a page added inside a PDF stays in it
     if (d > 0 ? t.pg >= at : t.pg > at) t.pg = Math.max(0, t.pg + d);
     else if (d < 0 && (t.k === "pdf" || t.k === "sheet") && at >= t.pg && at < t.pg + t.n) t.n = Math.max(0, t.n - 1);
