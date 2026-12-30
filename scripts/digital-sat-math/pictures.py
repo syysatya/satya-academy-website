@@ -144,6 +144,16 @@ def pics():
     g = par(lambda x: (x + 2) * (x - 4) / 2, (-4, 6, -6, 5), P); g.dot(-2, 0).dot(4, 0).dot(0, -4); yield "7-11-parabola", g
     g = par(lambda x: 2 ** x - 4, (-4, 4, -5, 6), "A shifted exponential graph"); g.line(0, -4, ORANGE, True).dot(0, -3).dot(2, 0); yield "7-12-shifted", g
     g = par(lambda x: x * (x - 3) ** 2 / 2, (-2, 5, -4, 5), "A cubic graph"); g.dot(0, 0).dot(3, 0).dot(1, 2); yield "7-13-cubic", g
+    # Unit 8
+    g = Figure(-1.4, 13, -1.4, 8.6, 26, "Rectangle with a round hole"); g.path((0, 0), (12, 0), (12, 8), (0, 8)); circle(g, 6, 4, 3, fill=0); g.o[-1] = g.o[-1].replace('fill-opacity="0"', 'fill-opacity="1"').replace(f'fill="{BLUE}"', 'fill="#fff"'); g.ln((6, 4), (9, 4), ORANGE).dot(6, 4).say(7.5, 4.5, "3", ORANGE).say(6, -.8, "12").say(-.8, 4, "8"); yield "8-1-hole", g
+    g = Figure(-1, 14, -1.4, 7, 28, "Right triangle with altitude"); g.path((0, 0), (13, 0), (4, 6)).right((4, 6), (0, 0), (13, 0)).ln((4, 6), (4, 0), ORANGE).right((4, 0), (13, 0), (4, 6)).say(-.5, 0, "A").say(13.5, 0, "B").say(4, 6.55, "C").say(4, -.6, "D").say(2, -.6, "4").say(8.5, -.6, "9"); yield "8-2-altitude", g
+    k = 2.5; A, Bp = (-2.4, 3.2), (3.2, 3.2); C, D = [(-k * q[0], -k * q[1]) for q in (Bp, A)]
+    g = Figure(-9, 7.2, -9, 4.4, 26, "Crossing lines between parallel segments"); g.path(A, Bp, (0, 0)).path(C, D, (0, 0)).say(A[0] - .5, 3.5, "A").say(Bp[0] + .5, 3.5, "B").say(C[0] - .5, -8.3, "C").say(D[0] + .5, -8.3, "D").say(.8, -.1, "E").say(.4, 3.75, "6").say(-1.8, 1.4, "4").say(3.7, -3.7, "10"); yield "8-2-cross", g
+    h = 6 * math.sqrt(3); g = Figure(-1, 13, -1.4, 11.4, 24, "Equilateral triangle"); g.path((0, 0), (12, 0), (6, h)).ln((6, 0), (6, h), ORANGE, dash=True).right((6, 0), (12, 0), (6, h)).say(6, -.8, "12").say(2.3, 5.6, "12").say(9.7, 5.6, "12").say(5.4, 4, "h", ORANGE, style="italic"); yield "8-3-equilateral", g
+    T, S = at(3, 65), at(3, -65); q = 3 / math.cos(math.radians(65)); g = Figure(-3.4, 8, -3.4, 3.6, 40, "Two tangents to a circle"); circle(g, 0, 0, 3)
+    g.ln((q, 0), T, BLUE).ln((q, 0), S, BLUE).ln((0, 0), T).ln((0, 0), S).right(T, (0, 0), (q, 0)).right(S, (0, 0), (q, 0)); arc(g, q, 0, 1, 155, 205); g.say(q - 1.5, 0, "50°", ORANGE).say(T[0] + .25, T[1] + .35, "T").say(S[0] + .25, S[1] - .35, "S").say(q + .35, 0, "P").say(-.35, 0, "O"); [g.dot(*p) for p in ((0, 0), T, S, (q, 0))]; yield "8-4-tangents", g
+    g = Figure(-1.6, 1.5, -1.35, 1.4, 120, "Unit circle"); g.ln((-1.35, 0), (1.35, 0), NAVY, 1.6).ln((0, -1.3), (0, 1.3), NAVY, 1.6); circle(g, 0, 0, 1); g.ln((0, 0), (-.6, .8), ORANGE); arc(g, 0, 0, .22, 0, math.degrees(math.atan2(.8, -.6))); g.dot(-.6, .8, "P(−0.6, 0.8)", -10, -6, anchor="end").dot(1, 0, "(1, 0)", 6, 18).say(.2, .25, "θ", ORANGE); yield "8-5-point", g
+    g = Graph(-4, 6, -7, 3, size=(388, 388), alt="A circle"); circle(g, 1, -2, 4); g.dot(1, -2).dot(5, -2); yield "8-6-circle", g
     # Practice tests
     g = Graph(-3, 6, -5, 6, alt="A line"); g.line(2, -2).dot(0, -2).dot(3, 4); yield "t2-line", g
     g = Graph(0, 9, 0, 20, (1, 2), alt="Scatterplot with a line of best fit"); g.line(1.5, 4, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 6.5), (2, 5.8), (3, 9.6), (5, 10.4), (6, 14.2), (7, 13.6), (8, 17))]; yield "t2-scatter", g

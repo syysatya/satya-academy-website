@@ -1,0 +1,914 @@
+{
+ "course": "Digital SAT Math Mastery",
+ "name": "Unit 8: Medium – Geometry and Trigonometry",
+ "create": true,
+ "calculator": 1,
+ "topics": [
+  {
+   "lesson": "8.1 Area and volume",
+   "position": 69,
+   "focus": "## More than one step\n\nThe SAT reference sheet gives you the formulas. The medium questions ask for something around them: a hole in a rectangle, a doubled radius, a mass. Decide which formula you need, then what to do with its result.\n\n**Before you start:** score at least 80% in lesson 4.1.\n\n:::definition Quick review\n- Cylinder $\\pi r^2h$, cone $\\frac13\\pi r^2h$, sphere $\\frac43\\pi r^3$, pyramid $\\frac13\\cdot$ base area $\\cdot h$.\n- Surface area: add up all the faces. A cylinder has $2\\pi r^2+2\\pi rh$.\n- **Scaling:** all lengths times $k$ means area times $k^2$ and volume times $k^3$.\n- **New: density** $=\\dfrac{\\text{mass}}{\\text{volume}}$.\n:::\n\n:::key Changing only some lengths\nPut the new values into the formula. If $r$ becomes $3r$ and $h$ stays, then $\\pi(3r)^2h=9\\pi r^2h$: the volume is 9 times as large.\n:::\n\n![A rectangle, 12 by 8, with a round hole of radius 3](/course-img/digital-sat-math/8-1-hole.svg)\n\n## Worked examples\n\n:::example Subtract a part\nThe rectangle in the figure has the sides 12 and 8, and the hole has the radius 3. The area that is left is $12\\cdot8-\\pi\\cdot3^2=96-9\\pi$.\n:::\n\n:::example Similar solids\nTwo similar boxes have the heights 4 and 10. The small one has a surface area of 24. The length factor is $\\frac{10}{4}=\\frac52$, so the large one has $24\\cdot\\left(\\frac52\\right)^2=150$.\n:::\n\n:::example Density\nA steel ball has a volume of 50 cubic centimeters and a density of 7.8 grams per cubic centimeter. Its mass is $50\\cdot7.8=390$ grams.\n:::\n\n## Guided practice\n\n1. A cone has the radius 3 and the volume $24\\pi$. Find its height.\n2. The radius of a sphere is doubled. What happens to its volume?\n\n:::answer Check your work\n1: $\\frac13\\pi\\cdot9h=3\\pi h=24\\pi$, so $h=8$. 2: it is multiplied by $2^3=8$.\n:::\n\n## Independent practice\n\n1. A square of side 10 contains the largest possible circle. What area is outside the circle?\n2. An open box (no lid) is 6 long, 4 wide and 5 high. Find its surface area.\n\n:::answer Check your work\n1: the radius is 5: $100-25\\pi$. 2: $24+2\\cdot30+2\\cdot20=124$.\n:::\n\n## SAT strategy\n\nKeep $\\pi$ as a letter until the end. Most choices contain $\\pi$, and it often cancels when you compare two volumes.\n\n:::tip Calculator technique\nThe reference sheet opens inside the test. For \"times as large\" questions, choose easy numbers such as $r=1$ and $h=1$, and type both volumes.\n:::\n\n:::warning Common mistakes\n- Using the diameter as the radius.\n- Forgetting the $\\frac13$ of a cone or a pyramid.\n- Multiplying an area by $k$ instead of $k^2$.\n:::\n\n:::challenge Take it further\nA ball just fits into a cylinder: it touches the side, the top and the bottom. What fraction of the cylinder does the ball fill?\n:::\n:::answer Solution\nThe cylinder has the height $2r$ and the volume $2\\pi r^3$. The fraction is $\\frac{\\frac43\\pi r^3}{2\\pi r^3}=\\frac23$.\n:::\n\n## Summary\n\n- Split the figure, then add or subtract.\n- Lengths $k$, areas $k^2$, volumes $k^3$.\n- Mass = density × volume.\n\n## Practice assignment\n\n(a) A ring lies between circles of radius 7 and 5: find its area. (b) A cylinder has the volume $200\\pi$ and the radius 5: find its height and surface area. (c) A model car is built at the scale 1 to 20: how do the paint areas compare? (d) A gold bar of 2 by 3 by 10 centimeters has a density of 19.3 grams per cubic centimeter: find its mass.",
+   "objectives": "Find areas and volumes of figures made of several parts\nPredict how a change of the measurements changes area and volume\nWork backward from a volume or a density",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is the volume of a sphere with a radius of 3?",
+     "choices": [
+      "$36\\pi$",
+      "$108\\pi$",
+      "$12\\pi$",
+      "$27\\pi$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\frac43\\pi\\cdot3^3=\\frac43\\cdot27\\pi=36\\pi$."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "A parallelogram has a base of 11 inches and a height of 6 inches. What is its area, in square inches?",
+     "choices": [
+      "33",
+      "66",
+      "34",
+      "17"
+     ],
+     "correctIndex": 1,
+     "explanation": "The area is base times height: $11\\cdot6=66$. There is no factor $\\frac12$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The figure shows a rectangular metal plate with a round hole of radius 3.\n\n![A rectangle, 12 by 8, with a round hole of radius 3](/course-img/digital-sat-math/8-1-hole.svg)\n\nWhat is the area of the metal plate without the hole?",
+     "choices": [
+      "$96-6\\pi$",
+      "$96-36\\pi$",
+      "$40-9\\pi$",
+      "$96-9\\pi$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Rectangle minus circle: $12\\cdot8-\\pi\\cdot3^2$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The radius of a cylinder is doubled, and its height is halved. What happens to its volume?",
+     "choices": [
+      "It is multiplied by 4.",
+      "It is multiplied by 8.",
+      "It is multiplied by 2.",
+      "It stays the same."
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\pi(2r)^2\\cdot\\frac h2=2\\pi r^2h$. The radius counts twice."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Two similar solids have matching edges of 3 centimeters and 5 centimeters. The surface area of the smaller solid is 45 square centimeters. What is the surface area of the larger one, in square centimeters?",
+     "choices": [
+      "125",
+      "47",
+      "27",
+      "75"
+     ],
+     "correctIndex": 0,
+     "explanation": "Areas grow with the square of the length factor: $45\\cdot\\frac{25}{9}=125$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A cone and a cylinder have the same radius and the same height. The volume of the cylinder is 87 cubic inches. What is the volume of the cone, in cubic inches?",
+     "choices": [
+      "58",
+      "261",
+      "43.5",
+      "29"
+     ],
+     "correctIndex": 3,
+     "explanation": "The cone has one third of the volume of the cylinder."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A metal block is 5 centimeters long, 4 centimeters wide and 10 centimeters high. Its mass is 540 grams. What is its density, in grams per cubic centimeter?",
+     "choices": [
+      "0.37",
+      "2.7",
+      "28.4",
+      "10.8"
+     ],
+     "correctIndex": 1,
+     "explanation": "The volume is 200 cubic centimeters, and $\\frac{540}{200}=2.7$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A closed cylinder has a radius of 4 and a height of 10. What is its total surface area?",
+     "choices": [
+      "$160\\pi$",
+      "$80\\pi$",
+      "$112\\pi$",
+      "$96\\pi$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Two circles and the side: $2\\pi\\cdot16+2\\pi\\cdot4\\cdot10=32\\pi+80\\pi$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "All four corners of a square lie on a circle with a radius of 5. What is the area of the square?",
+     "choices": [
+      "$25\\pi$",
+      "100",
+      "50",
+      "25"
+     ],
+     "correctIndex": 2,
+     "explanation": "The diagonal of the square is the diameter, 10. So $s^2+s^2=100$ and $s^2=50$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A box has a square base with side length $x$ and a height of $2x$. Its volume is 128 cubic inches. What is its total surface area, in square inches?",
+     "choices": [
+      "128",
+      "160",
+      "96",
+      "144"
+     ],
+     "correctIndex": 1,
+     "explanation": "$2x^3=128$ gives $x=4$. The faces are $2\\cdot16+4\\cdot(4\\cdot8)=160$."
+    }
+   ],
+   "frqs": [],
+   "bank": [
+    {
+     "type": "numeric",
+     "difficulty": "medium",
+     "stem": "A pyramid has a square base with a side length of 6 and a height of 10. What is its volume?",
+     "explanation": "$\\frac13\\cdot36\\cdot10=120$.",
+     "tags": "",
+     "answers": [
+      "120"
+     ]
+    },
+    {
+     "type": "numeric",
+     "difficulty": "hard",
+     "stem": "A cylinder with a radius of 6 centimeters is filled with water to a height of 8 centimeters. All the water is poured into an empty cylinder with a radius of 4 centimeters. How high, in centimeters, does the water stand there?",
+     "explanation": "The volume stays $\\pi\\cdot36\\cdot8=288\\pi$. Then $16\\pi h=288\\pi$ gives $h=18$.",
+     "tags": "",
+     "answers": [
+      "18"
+     ]
+    }
+   ]
+  },
+  {
+   "lesson": "8.2 Congruence, similarity, and angle relationships",
+   "position": 70,
+   "focus": "## Find the hidden pair\n\nA medium figure usually hides two similar triangles. Look for equal angles: a shared angle, vertical angles, or angles between parallel lines. Two equal pairs are enough.\n\n**Before you start:** score at least 80% in lesson 4.2.\n\n:::definition Quick review\n- Similar: equal angles, sides in one ratio. Two equal angles prove it.\n- Congruent: SSS, SAS, ASA, AAS. **Not** enough: AAA, SSA.\n- Exterior angle of a triangle = sum of the two far interior angles.\n- Interior angles of an $n$-gon add up to $(n-2)\\cdot180°$.\n- **New: triangle inequality.** Each side is shorter than the other two together, and longer than their difference.\n:::\n\n:::key Altitude of a right triangle\nThe altitude to the hypotenuse makes three similar triangles. If it cuts the hypotenuse into $p$ and $q$, then $h^2=pq$.\n:::\n\n![A right triangle with the altitude CD to the hypotenuse AB, AD = 4 and DB = 9](/course-img/digital-sat-math/8-2-altitude.svg)\n\n## Worked examples\n\n:::example With the altitude\nIn the figure, triangles $ADC$ and $CDB$ are similar. So $\\frac{CD}{4}=\\frac{9}{CD}$ and $CD^2=36$. The altitude is 6.\n:::\n\n:::example The whole side\n$D$ lies on $AB$ and $E$ on $AC$, with $DE$ parallel to $BC$. $AD=2$, $DB=4$ and $DE=5$. The large triangle has the side $AB=6$, not 4. So $\\frac{BC}{5}=\\frac62$ and $BC=15$.\n:::\n\n:::example Isosceles\nIn triangle $ABC$, $AB=AC$ and angle $A$ is 40°. The other two angles are equal: $\\frac{180-40}{2}=70$ degrees each. The exterior angle at $B$ is 110°.\n:::\n\n## Guided practice\n\n1. What is each interior angle of a regular hexagon?\n2. Two similar triangles have areas of 9 and 25. The small one has a side of 6. Find the matching side.\n\n:::answer Check your work\n1: $\\frac{4\\cdot180}{6}=120$ degrees. 2: the length factor is $\\sqrt{\\frac{25}{9}}=\\frac53$, so 10.\n:::\n\n## Independent practice\n\n1. The altitude to the hypotenuse cuts it into 2 and 32. How long is it?\n2. Can a triangle have the sides 5, 8 and 14?\n\n:::answer Check your work\n1: $h^2=64$, so 8. 2: no, because $5+8<14$.\n:::\n\n## SAT strategy\n\nDraw the two similar triangles again, side by side and in the same position. Then write the matching sides under each other. Nearly all errors come from a wrong pairing.\n\n:::tip Calculator technique\nType a proportion with $x$, such as `x/15=4/10`, and read the vertical line. For angle equations, type the sum: `(3x+5)+(5x-25)=180`.\n:::\n\n:::warning Common mistakes\n- Comparing $AD$ with $DB$ instead of with $AB$.\n- Taking SSA as a proof of congruence.\n- Setting angles equal that add up to 180°.\n:::\n\n:::challenge Take it further\nA right triangle has the legs 15 and 20. How long is the altitude to the hypotenuse?\n:::\n:::answer Solution\nThe hypotenuse is 25. The area is $\\frac{15\\cdot20}{2}=150=\\frac{25h}{2}$, so $h=12$.\n:::\n\n## Summary\n\n- Two equal angles: similar triangles.\n- Use whole sides in the ratio.\n- Altitude in a right triangle: $h^2=pq$.\n\n## Practice assignment\n\n(a) A person 1.8 meters high stands 3 meters from the end of her shadow and 12 meters from a lamp post: how high is the lamp? (b) Find the angles of a triangle with $AB=AC$ and an exterior angle of 100° at $B$. (c) For which whole numbers $x$ is there a triangle with the sides 4, 9 and $x$? (d) Draw two different triangles that agree in two sides and one angle.",
+   "objectives": "Find similar triangles in crossing lines and in a right triangle with its altitude\nDecide whether given facts are enough for congruence\nCombine parallel lines, isosceles triangles and exterior angles",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Two interior angles of a triangle measure 47° and 65°. What is the measure of the exterior angle at the third corner?",
+     "choices": [
+      "18°",
+      "248°",
+      "68°",
+      "112°"
+     ],
+     "correctIndex": 3,
+     "explanation": "The exterior angle equals the sum of the two far interior angles."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "A triangle has the sides 6, 8 and 10. A similar triangle has a shortest side of 9. How long is its longest side?",
+     "choices": [
+      "15",
+      "13",
+      "20",
+      "12"
+     ],
+     "correctIndex": 0,
+     "explanation": "The factor is $\\frac96=1.5$, and $10\\cdot1.5=15$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "In the figure, $AB$ is parallel to $CD$, and the lines $AD$ and $BC$ cross at $E$. $AB=6$, $AE=4$ and $ED=10$.\n\n![Two triangles that meet at E, with AB = 6, AE = 4 and ED = 10](/course-img/digital-sat-math/8-2-cross.svg)\n\nWhat is the length of $CD$?",
+     "choices": [
+      "21",
+      "15",
+      "2.4",
+      "12"
+     ],
+     "correctIndex": 1,
+     "explanation": "Triangles $ABE$ and $DCE$ are similar. The factor is $\\frac{10}{4}=2.5$, and $6\\cdot2.5=15$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is the measure of each interior angle of a regular polygon with 8 sides?",
+     "choices": [
+      "45°",
+      "180°",
+      "135°",
+      "120°"
+     ],
+     "correctIndex": 2,
+     "explanation": "The sum is $6\\cdot180=1080$ degrees, and $\\frac{1080}{8}=135$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "In triangles $ABC$ and $DEF$, $AB=DE$ and $BC=EF$. Which additional fact is enough to prove that the triangles are congruent?",
+     "choices": [
+      "Both triangles have the same sum of angles.",
+      "Angle $A$ equals angle $D$.",
+      "Angle $C$ equals angle $F$.",
+      "Angle $B$ equals angle $E$."
+     ],
+     "correctIndex": 3,
+     "explanation": "$B$ and $E$ lie between the two equal sides, so this is SAS. An angle that is not between them (SSA) is not enough."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Two parallel lines are cut by a third line. Two alternate interior angles measure $3x+5$ and $5x-25$ degrees. What is the value of $x$?",
+     "choices": [
+      "15",
+      "25",
+      "20",
+      "50"
+     ],
+     "correctIndex": 0,
+     "explanation": "Alternate interior angles are equal: $3x+5=5x-25$, so $2x=30$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The sides of two similar triangles are in the ratio 2 to 3. The area of the smaller triangle is 20. What is the area of the larger one?",
+     "choices": [
+      "45",
+      "30",
+      "67.5",
+      "40"
+     ],
+     "correctIndex": 0,
+     "explanation": "The area factor is $\\left(\\frac32\\right)^2=\\frac94$, and $20\\cdot\\frac94=45$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Triangle $ABC$ has a right angle at $C$. The altitude $CD$ meets the hypotenuse at $D$.\n\n![A right triangle with the altitude CD to the hypotenuse AB, AD = 4 and DB = 9](/course-img/digital-sat-math/8-2-altitude.svg)\n\nWhat is the length of $CD$?",
+     "choices": [
+      "6.5",
+      "6",
+      "36",
+      "13"
+     ],
+     "correctIndex": 1,
+     "explanation": "Triangles $ADC$ and $CDB$ are similar, so $\\frac{CD}{4}=\\frac{9}{CD}$ and $CD^2=36$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "In triangle $ABC$, $D$ lies on $AB$ and $E$ lies on $AC$. $DE$ is parallel to $BC$, $AD=6$, $DB=4$ and $DE=9$. What is the length of $BC$?",
+     "choices": [
+      "13.5",
+      "6",
+      "15",
+      "13"
+     ],
+     "correctIndex": 2,
+     "explanation": "$AB=6+4=10$. The factor is $\\frac{10}{6}$, so $BC=9\\cdot\\frac{10}{6}=15$. The value 13.5 compares $AD$ with $DB$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "In triangle $ABC$, $AB=AC$. The exterior angle at $C$ measures 118°. What is the measure of angle $A$?",
+     "choices": [
+      "59°",
+      "62°",
+      "118°",
+      "56°"
+     ],
+     "correctIndex": 3,
+     "explanation": "Angle $C$ is $180-118=62$ degrees, and angle $B$ is the same. So angle $A$ is $180-124=56$ degrees."
+    }
+   ],
+   "frqs": [],
+   "bank": [
+    {
+     "type": "numeric",
+     "difficulty": "medium",
+     "stem": "The angles of a triangle are in the ratio $2:3:4$. What is the measure, in degrees, of the largest angle?",
+     "explanation": "9 parts are 180°, so one part is 20°, and $4\\cdot20=80$.",
+     "tags": "",
+     "answers": [
+      "80"
+     ]
+    },
+    {
+     "type": "numeric",
+     "difficulty": "hard",
+     "stem": "Two sides of a triangle are 7 and 12 long. The length of the third side is a whole number. How many different lengths are possible?",
+     "explanation": "The third side lies between $12-7=5$ and $12+7=19$. The whole numbers 6 to 18 are 13 numbers.",
+     "tags": "",
+     "answers": [
+      "13"
+     ]
+    }
+   ]
+  },
+  {
+   "lesson": "8.3 Right triangle trigonometry",
+   "position": 71,
+   "focus": "## Make a right triangle\n\nMany figures do not show a right triangle, but one line creates it: the height of an isosceles triangle, the diagonal of a rectangle, the vertical wall behind a ladder. Draw it, and the rest is Pythagoras or trigonometry.\n\n**Before you start:** score at least 80% in lesson 4.3.\n\n:::definition Quick review\n- $\\sin=\\frac{\\text{opposite}}{\\text{hypotenuse}}$, $\\cos=\\frac{\\text{adjacent}}{\\text{hypotenuse}}$, $\\tan=\\frac{\\text{opposite}}{\\text{adjacent}}$.\n- 45-45-90: $s,\\ s,\\ s\\sqrt2$. 30-60-90: $s,\\ s\\sqrt3,\\ 2s$.\n- $\\sin x°=\\cos(90-x)°$. In a right triangle with $C=90°$: $\\sin A=\\cos B$.\n- **New:** similar right triangles have the same sine, cosine and tangent.\n:::\n\n:::key One ratio gives all three\nIf $\\tan A=\\frac{8}{15}$, draw a triangle with the legs 8 and 15. The hypotenuse is 17. Now you can read off everything.\n:::\n\n![An equilateral triangle with side 12 and its height h](/course-img/digital-sat-math/8-3-equilateral.svg)\n\n## Worked examples\n\n:::example Equilateral triangle\nThe height cuts the triangle in the figure into two 30-60-90 triangles with the sides 6, $6\\sqrt3$ and 12. So $h=6\\sqrt3$, and the area is $\\frac12\\cdot12\\cdot6\\sqrt3=36\\sqrt3$.\n:::\n\n:::example Isosceles triangle\nThe sides are 17, 17 and 16. The height meets the base in its middle: $h=\\sqrt{17^2-8^2}=\\sqrt{225}=15$.\n:::\n\n:::example A ramp\nA ramp rises 2 feet at an angle of 30°. Its length is the hypotenuse: $\\sin30°=\\frac2L=\\frac12$, so $L=4$ feet.\n:::\n\n## Guided practice\n\n1. $\\sin A=\\frac{5}{13}$ in a right triangle. Find $\\tan A$.\n2. A square has a side of 7. How long is its diagonal?\n\n:::answer Check your work\n1: the adjacent leg is 12, so $\\frac{5}{12}$. 2: $7\\sqrt2$.\n:::\n\n## Independent practice\n\n1. A right triangle has the legs $x$ and $x+1$ and the hypotenuse 29. Find $x$.\n2. A kite string is 60 meters long and makes an angle of 60° with the ground. How high is the kite?\n\n:::answer Check your work\n1: $x^2+(x+1)^2=841$ gives $x^2+x-420=0$, so $x=20$. 2: $60\\cdot\\frac{\\sqrt3}{2}=30\\sqrt3$ meters.\n:::\n\n## SAT strategy\n\nLearn these triples and their multiples: 3-4-5, 5-12-13, 8-15-17, 7-24-25. If two sides of a right triangle fit, you have the third without any calculation. But check which one is the hypotenuse.\n\n:::tip Calculator technique\nSwitch the calculator to degrees for degree questions. Turn choices such as $5\\sqrt3$ into decimals and compare them with `10sin(60)`.\n:::\n\n:::warning Common mistakes\n- Using the long leg for the side opposite the 30° angle.\n- Adding legs and hypotenuse in $a^2+b^2=c^2$ when the hypotenuse is given. Then you must subtract.\n- Calculating in radians by accident.\n:::\n\n:::challenge Take it further\nA regular hexagon has a side of 4. What is its area?\n:::\n:::answer Solution\nIt consists of 6 equilateral triangles with side 4. Each has the height $2\\sqrt3$ and the area $4\\sqrt3$. The total is $24\\sqrt3$.\n:::\n\n## Summary\n\n- Draw the height or the diagonal.\n- One ratio and Pythagoras give all ratios.\n- Know the special triangles and the triples.\n\n## Practice assignment\n\n(a) Find the height and area of a triangle with the sides 25, 25 and 14. (b) $\\cos A=\\frac{7}{25}$: find $\\sin A$ and $\\tan A$. (c) A ladder of 5 meters reaches 4 meters high: how far is its foot from the wall? (d) An equilateral triangle has a height of 9: find its side. (e) Show with a drawing why $\\sin A=\\cos B$.",
+   "objectives": "Draw the missing right triangle in a figure or a word problem\nUse exact values for 30°, 45° and 60°\nMove from one trigonometric ratio to another",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "In a right triangle, the leg opposite angle $A$ is 9, and the leg next to angle $A$ is 12. What is the value of $\\sin A$?",
+     "choices": [
+      "$\\frac{3}{4}$",
+      "$\\frac{3}{5}$",
+      "$\\frac{4}{5}$",
+      "$\\frac{4}{3}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The hypotenuse is 15, so $\\sin A=\\frac{9}{15}=\\frac35$."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Triangle $ABC$ has a right angle at $C$, and $\\sin A=0.28$. What is the value of $\\cos B$?",
+     "choices": [
+      "0.28",
+      "0.62",
+      "0.72",
+      "0.96"
+     ],
+     "correctIndex": 0,
+     "explanation": "$A$ and $B$ add up to 90°, so $\\sin A=\\cos B$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The figure shows an equilateral triangle with a side length of 12.\n\n![An equilateral triangle with side 12 and its height h](/course-img/digital-sat-math/8-3-equilateral.svg)\n\nWhat is its height $h$?",
+     "choices": [
+      "$12\\sqrt{3}$",
+      "$6\\sqrt{2}$",
+      "$6\\sqrt{3}$",
+      "6"
+     ],
+     "correctIndex": 2,
+     "explanation": "The height makes a 30-60-90 triangle with the sides 6, $6\\sqrt3$ and 12."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A ladder 10 meters long leans against a wall. It makes an angle of 60° with the level ground. How high on the wall does it reach, in meters?",
+     "choices": [
+      "$10\\sqrt{3}$",
+      "$5\\sqrt{2}$",
+      "5",
+      "$5\\sqrt{3}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\sin60°=\\frac{h}{10}$, so $h=10\\cdot\\frac{\\sqrt3}{2}=5\\sqrt3$. The value 5 is the distance from the wall."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "In a right triangle, $\\tan A=2$, and the leg next to angle $A$ is 5. What is the length of the hypotenuse?",
+     "choices": [
+      "15",
+      "$5\\sqrt{3}$",
+      "10",
+      "$5\\sqrt{5}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The opposite leg is $2\\cdot5=10$. The hypotenuse is $\\sqrt{25+100}=\\sqrt{125}=5\\sqrt5$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The diagonal of a square is 14 inches long. What is the area of the square, in square inches?",
+     "choices": [
+      "196",
+      "49",
+      "98",
+      "$14\\sqrt{2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$s^2+s^2=14^2=196$, so $s^2=98$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "In a right triangle, $\\cos\\theta=\\frac{15}{17}$, and the hypotenuse is 34. What is the length of the leg opposite $\\theta$?",
+     "choices": [
+      "30",
+      "16",
+      "8",
+      "32"
+     ],
+     "correctIndex": 1,
+     "explanation": "The adjacent leg is $34\\cdot\\frac{15}{17}=30$. The other leg is $\\sqrt{34^2-30^2}=16$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The sides of an isosceles triangle are 13, 13 and 10. What is its area?",
+     "choices": [
+      "60",
+      "65",
+      "30",
+      "120"
+     ],
+     "correctIndex": 0,
+     "explanation": "The height meets the base in its middle: $\\sqrt{13^2-5^2}=12$. The area is $\\frac12\\cdot10\\cdot12=60$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Triangle $ABC$ has a right angle at $C$, and $\\tan A=\\frac{8}{15}$. What is the value of $\\sin B$?",
+     "choices": [
+      "$\\frac{15}{8}$",
+      "$\\frac{15}{17}$",
+      "$\\frac{8}{15}$",
+      "$\\frac{8}{17}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The legs are 8 (opposite $A$) and 15 (opposite $B$), and the hypotenuse is 17. So $\\sin B=\\frac{15}{17}$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A 30-60-90 triangle has a hypotenuse of 8. What is its area?",
+     "choices": [
+      "$32\\sqrt{3}$",
+      "$16\\sqrt{3}$",
+      "16",
+      "$8\\sqrt{3}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The legs are 4 and $4\\sqrt3$. The area is $\\frac12\\cdot4\\cdot4\\sqrt3=8\\sqrt3$."
+    }
+   ],
+   "frqs": [],
+   "bank": [
+    {
+     "type": "numeric",
+     "difficulty": "medium",
+     "stem": "The legs of a right triangle are in the ratio $3:4$, and the hypotenuse is 35. What is the perimeter of the triangle?",
+     "explanation": "3-4-5 times 7 gives the sides 21, 28 and 35.",
+     "tags": "",
+     "answers": [
+      "84"
+     ]
+    },
+    {
+     "type": "numeric",
+     "difficulty": "hard",
+     "stem": "Two vertical towers stand 24 meters apart on level ground. One is 17 meters high, and the other is 27 meters high. What is the distance, in meters, between their tops?",
+     "explanation": "The legs are 24 and $27-17=10$. The distance is $\\sqrt{576+100}=26$.",
+     "tags": "",
+     "answers": [
+      "26"
+     ]
+    }
+   ]
+  },
+  {
+   "lesson": "8.4 Circle theorems",
+   "position": 72,
+   "focus": "## A part of the whole\n\nArc, sector and central angle are the same fraction of the circle. If you know the fraction from one of them, you know it for all three.\n\n**Before you start:** score at least 80% in lesson 4.4.\n\n:::definition Quick review\n- $\\dfrac{\\text{angle}}{360°}=\\dfrac{\\text{arc length}}{2\\pi r}=\\dfrac{\\text{sector area}}{\\pi r^2}$\n- In radians: arc $s=r\\theta$ and sector $=\\frac12r^2\\theta=\\frac12rs$.\n- Inscribed angle = half the central angle over the same arc.\n- A radius and a tangent meet at 90°.\n- **New:** the perpendicular from the center to a chord cuts the chord in half.\n- **New:** if all corners of a quadrilateral lie on a circle, opposite angles add up to 180°.\n:::\n\n:::key Draw the radius\nTo a point of tangency or to the end of a chord. The radius makes the right triangle that you need.\n:::\n\n![Two tangents from P touch the circle at T and S, with an angle of 50 degrees at P](/course-img/digital-sat-math/8-4-tangents.svg)\n\n## Worked examples\n\n:::example Two tangents\nIn the figure, $OTPS$ is a quadrilateral with right angles at $T$ and $S$. The angle at $P$ is 50°, so the angle at $O$ is $360-90-90-50=130$ degrees. The two tangent segments $PT$ and $PS$ have the same length.\n:::\n\n:::example Chord\nA chord lies 5 away from the center of a circle with radius 13. Half of the chord is $\\sqrt{13^2-5^2}=12$, so the chord is 24 long.\n:::\n\n:::example Backward\nA sector has the area $6\\pi$ and the radius 4. The fraction is $\\frac{6\\pi}{16\\pi}=\\frac38$, so the angle is $\\frac38\\cdot360=135$ degrees.\n:::\n\n## Guided practice\n\n1. An arc of $5\\pi$ belongs to a central angle of 60°. Find the radius.\n2. An inscribed angle measures 40°. What fraction of the circle is its arc?\n\n:::answer Check your work\n1: the whole circle is $30\\pi$, so $r=15$. 2: the central angle is 80°, so $\\frac{80}{360}=\\frac29$.\n:::\n\n## Independent practice\n\n1. A sector has the radius 10 and an angle of 0.8 radians. Find its arc and its area.\n2. A circle with radius 8 has a chord of length 8. What central angle belongs to it?\n\n:::answer Check your work\n1: arc $10\\cdot0.8=8$, area $\\frac12\\cdot100\\cdot0.8=40$. 2: the triangle is equilateral: 60°.\n:::\n\n## SAT strategy\n\nIf the question gives a circumference or an area as a number without $\\pi$, do not look for the radius. Work with the fraction: $\\frac{25}{90}$ of the circle is $\\frac{25}{90}\\cdot360$ degrees.\n\n:::tip Calculator technique\nType the fraction equation with $x$: `x/360=6pi/(16pi)`. The calculator solves it. No mode is needed, because there is no sine or cosine.\n:::\n\n:::warning Common mistakes\n- Using $s=r\\theta$ with degrees.\n- Doubling the wrong angle: the **central** angle is the larger one.\n- Giving half of the chord as the chord.\n:::\n\n:::challenge Take it further\nFrom a point 10 away from the center of a circle with radius 5, two tangents are drawn. What is the angle between them?\n:::\n:::answer Solution\nHalf of the angle has the sine $\\frac{5}{10}=\\frac12$, so it is 30°. The angle between the tangents is 60°.\n:::\n\n## Summary\n\n- Angle, arc and sector: the same fraction.\n- Draw radii to find right triangles.\n- Radians: $s=r\\theta$ and area $\\frac12rs$.\n\n## Practice assignment\n\n(a) A pizza with a radius of 9 inches is cut into 6 slices: find the area and the perimeter of one slice. (b) Find the distance from the center to a chord of 30 in a circle with radius 17. (c) Change 100° into radians. (d) A quadrilateral inscribed in a circle has angles of 85° and 102° next to each other: find the other two.",
+   "objectives": "Work backward from an arc length or a sector area\nUse tangents, chords and inscribed quadrilaterals\nUse the short radian formulas for arc and sector",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "The line $PT$ is tangent to a circle with center $O$ at the point $T$. Angle $TOP$ measures 58°. What is the measure of angle $TPO$?",
+     "choices": [
+      "58°",
+      "122°",
+      "32°",
+      "42°"
+     ],
+     "correctIndex": 2,
+     "explanation": "The radius $OT$ and the tangent meet at 90°. So the angles at $O$ and $P$ add up to 90°."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "A central angle measures 40°. What fraction of the circumference is its arc?",
+     "choices": [
+      "$\\frac{1}{9}$",
+      "$\\frac{2}{9}$",
+      "$\\frac{1}{4}$",
+      "$\\frac{1}{40}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\frac{40}{360}=\\frac19$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "$PT$ and $PS$ are tangent to the circle with center $O$.\n\n![Two tangents from P touch the circle at T and S, with an angle of 50 degrees at P](/course-img/digital-sat-math/8-4-tangents.svg)\n\nWhat is the measure of the central angle $TOS$ in the quadrilateral $OTPS$?",
+     "choices": [
+      "100°",
+      "310°",
+      "130°",
+      "50°"
+     ],
+     "correctIndex": 2,
+     "explanation": "The angles at $T$ and $S$ are 90°. The four angles add up to 360°, so $360-180-50=130$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "An arc of a circle with a radius of 9 has a length of $6\\pi$. What is the measure of its central angle?",
+     "choices": [
+      "40°",
+      "60°",
+      "240°",
+      "120°"
+     ],
+     "correctIndex": 3,
+     "explanation": "The circumference is $18\\pi$. The arc is $\\frac{6}{18}=\\frac13$ of it, and $\\frac13\\cdot360=120$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A sector of a circle with a radius of 10 has an area of $20\\pi$. What is the measure of its central angle?",
+     "choices": [
+      "36°",
+      "72°",
+      "20°",
+      "144°"
+     ],
+     "correctIndex": 1,
+     "explanation": "The circle has the area $100\\pi$. The sector is $\\frac15$ of it, and $\\frac15\\cdot360=72$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "In a circle with a radius of 8, a central angle measures $\\frac34$ radian. What is the length of its arc?",
+     "choices": [
+      "6",
+      "12",
+      "$6\\pi$",
+      "24"
+     ],
+     "correctIndex": 0,
+     "explanation": "In radians, $s=r\\theta=8\\cdot\\frac34=6$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "An inscribed angle of 35° stands over an arc of a circle with a radius of 18. What is the length of the arc?",
+     "choices": [
+      "$63\\pi$",
+      "$3.5\\pi$",
+      "$14\\pi$",
+      "$7\\pi$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The central angle is 70°. The arc is $\\frac{70}{360}\\cdot36\\pi=7\\pi$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A chord of a circle with a radius of 10 is 16 long. How far is the chord from the center?",
+     "choices": [
+      "8",
+      "$\\sqrt{156}$",
+      "6",
+      "12"
+     ],
+     "correctIndex": 2,
+     "explanation": "The perpendicular from the center cuts the chord into two parts of 8. Then $\\sqrt{10^2-8^2}=6$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A sector of a circle has a radius of 6 and a central angle of 60°. What is the perimeter of the sector?",
+     "choices": [
+      "$12+6\\pi$",
+      "$12+2\\pi$",
+      "$6+2\\pi$",
+      "$2\\pi$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The border is made of two radii and the arc: $6+6+\\frac16\\cdot12\\pi=12+2\\pi$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A sector of a circle has a radius of 5 and an arc of length 12. What is the area of the sector?",
+     "choices": [
+      "30",
+      "60",
+      "25",
+      "$30\\pi$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The angle is $\\frac{12}{5}$ radians. The area is $\\frac12\\cdot25\\cdot\\frac{12}{5}=30$, which is $\\frac12rs$."
+    }
+   ],
+   "frqs": [],
+   "bank": [
+    {
+     "type": "numeric",
+     "difficulty": "medium",
+     "stem": "All corners of the quadrilateral $ABCD$ lie on a circle. Angle $A$ measures 74°. What is the measure, in degrees, of the opposite angle $C$?",
+     "explanation": "Opposite angles of an inscribed quadrilateral add up to 180°.",
+     "tags": "",
+     "answers": [
+      "106"
+     ]
+    },
+    {
+     "type": "numeric",
+     "difficulty": "hard",
+     "stem": "The circumference of a circle is 90 inches. An arc of this circle is 25 inches long. What is the measure, in degrees, of its central angle?",
+     "explanation": "$\\frac{25}{90}\\cdot360=100$. The radius is not needed.",
+     "tags": "",
+     "answers": [
+      "100"
+     ]
+    }
+   ]
+  },
+  {
+   "lesson": "8.5 Unit circle trigonometry",
+   "position": 73,
+   "focus": "## Reference angle plus sign\n\nEvery special angle on the circle is a copy of 30°, 45° or 60° in another quadrant. Find the reference angle for the size, and the quadrant for the sign.\n\n**Before you start:** score at least 80% in lesson 4.5.\n\n:::definition Quick review\n- On the unit circle: $\\cos\\theta$ is the $x$-coordinate, $\\sin\\theta$ the $y$-coordinate, $\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}$.\n- Reference angle: the acute angle to the $x$-axis.\n- $\\sin^2\\theta+\\cos^2\\theta=1$. A full turn is $360°=2\\pi$.\n- **New: symmetry.** $\\sin(\\pi-\\theta)=\\sin\\theta$, $\\cos(\\pi-\\theta)=-\\cos\\theta$. Half a turn, $\\theta+\\pi$, changes both signs.\n- **New: radius $r$.** The point is $(r\\cos\\theta,\\ r\\sin\\theta)$.\n:::\n\n:::key Two steps\n1. Size: value of the reference angle.\n2. Sign: quadrant. I: both plus. II: sine plus. III: tangent plus. IV: cosine plus.\n:::\n\n![A unit circle with the point P(-0.6, 0.8)](/course-img/digital-sat-math/8-5-point.svg)\n\n## Worked examples\n\n:::example From a point\nIn the figure, $P$ belongs to the angle $\\theta$. So $\\cos\\theta=-0.6$, $\\sin\\theta=0.8$ and $\\tan\\theta=\\frac{0.8}{-0.6}=-\\frac43$.\n:::\n\n:::example Special angle\n$\\cos\\frac{5\\pi}{6}$: this is 150°, quadrant II, with the reference angle 30°. The size is $\\frac{\\sqrt3}{2}$ and the sign is minus: $-\\frac{\\sqrt3}{2}$.\n:::\n\n:::example One value and the quadrant\n$\\cos\\theta=\\frac{12}{13}$ in quadrant IV. Then $\\sin\\theta=-\\frac{5}{13}$ and $\\tan\\theta=-\\frac{5}{12}$.\n:::\n\n## Guided practice\n\n1. Find $\\sin240°$.\n2. $\\sin\\theta=0.45$. Find $\\sin(\\theta+\\pi)$.\n\n:::answer Check your work\n1: quadrant III, reference angle 60°: $-\\frac{\\sqrt3}{2}$. 2: half a turn changes the sign: $-0.45$.\n:::\n\n## Independent practice\n\n1. Find $\\tan\\frac{5\\pi}{3}$.\n2. Which two angles between 0° and 360° have the cosine $-\\frac12$?\n\n:::answer Check your work\n1: 300°, reference angle 60°, quadrant IV: $-\\sqrt3$. 2: 120° and 240°.\n:::\n\n## SAT strategy\n\nDecide the sign first. It usually removes two of the four choices. Then only the size, $\\frac12$, $\\frac{\\sqrt2}{2}$ or $\\frac{\\sqrt3}{2}$, is left to find.\n\n:::tip Calculator technique\nCheck the mode: radians for $\\frac{7\\pi}{6}$, degrees for 210°. Type `sin(7pi/6)` and compare with the choices as decimals.\n:::\n\n:::warning Common mistakes\n- Exchanging sine and cosine: cosine is $x$.\n- Measuring the reference angle to the $y$-axis.\n- Forgetting the sign after using $\\sin^2\\theta+\\cos^2\\theta=1$.\n:::\n\n:::challenge Take it further\n$\\sin\\theta+\\cos\\theta=\\frac75$. What is $\\sin\\theta\\cdot\\cos\\theta$?\n:::\n:::answer Solution\nSquare: $1+2\\sin\\theta\\cos\\theta=\\frac{49}{25}$. So $\\sin\\theta\\cos\\theta=\\frac{12}{25}$.\n:::\n\n## Summary\n\n- Reference angle: size. Quadrant: sign.\n- Mirror at the $y$-axis: $\\pi-\\theta$. Half a turn: $\\theta+\\pi$.\n- On a circle with radius $r$, multiply both coordinates by $r$.\n\n## Practice assignment\n\n(a) Find sine, cosine and tangent of 135°, 210° and 300°. (b) $\\sin\\theta=-\\frac{8}{17}$ in quadrant IV: find $\\cos\\theta$ and $\\tan\\theta$. (c) Which angle between 0 and $2\\pi$ has the same position as $\\frac{17\\pi}{4}$? (d) A wheel with a radius of 10 turns by 135° from the point $(10,0)$: where is the point now? (e) Draw the circle and show $\\sin(\\pi-\\theta)=\\sin\\theta$.",
+   "objectives": "Find sine, cosine and tangent for special angles in all quadrants\nUse symmetry for angles such as π − θ and θ + π\nFind points on circles of any radius",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is the value of $\\sin 45^\\circ$?",
+     "choices": [
+      "$\\frac{\\sqrt{2}}{2}$",
+      "1",
+      "$\\frac{\\sqrt{3}}{2}$",
+      "$\\frac{1}{2}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "At 45° both coordinates are $\\frac{\\sqrt2}{2}$."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is the value of $\\cos 180^\\circ$?",
+     "choices": [
+      "1",
+      "$-180$",
+      "0",
+      "$-1$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The point is $(-1,0)$, and cosine is the $x$-coordinate."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The point $P$ on the unit circle belongs to the angle $\\theta$.\n\n![A unit circle with the point P(-0.6, 0.8)](/course-img/digital-sat-math/8-5-point.svg)\n\nWhat is the value of $\\tan\\theta$?",
+     "choices": [
+      "0.8",
+      "$-\\frac{4}{3}$",
+      "$\\frac{4}{3}$",
+      "$-\\frac{3}{4}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}=\\frac{0.8}{-0.6}=-\\frac43$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is the value of $\\sin\\frac{7\\pi}{6}$?",
+     "choices": [
+      "$-\\frac{\\sqrt{3}}{2}$",
+      "$\\frac{1}{2}$",
+      "$-\\frac{1}{2}$",
+      "$\\frac{\\sqrt{3}}{2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\frac{7\\pi}{6}$ is 210°, in quadrant III with the reference angle 30°. Sine is negative there."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is the value of $\\cos 300^\\circ$?",
+     "choices": [
+      "$\\frac{\\sqrt{3}}{2}$",
+      "$\\frac{1}{2}$",
+      "$-\\frac{1}{2}$",
+      "$-\\frac{\\sqrt{3}}{2}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "300° lies in quadrant IV with the reference angle 60°. Cosine is positive there."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "For which values of $\\theta$ with $0\\le\\theta<2\\pi$ is $\\sin\\theta=\\cos\\theta$?",
+     "choices": [
+      "$\\frac{\\pi}{4}$ and $\\frac{5\\pi}{4}$",
+      "$\\frac{\\pi}{4}$ only",
+      "$\\frac{\\pi}{4}$ and $\\frac{3\\pi}{4}$",
+      "$\\frac{3\\pi}{4}$ and $\\frac{7\\pi}{4}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$x$ and $y$ are equal on the line $y=x$. It meets the circle in quadrants I and III."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which of these has the same value as $\\sin 40^\\circ$?",
+     "choices": [
+      "$\\sin 220^\\circ$",
+      "$\\sin 320^\\circ$",
+      "$\\sin 140^\\circ$",
+      "$\\sin 50^\\circ$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\sin(180°-\\theta)=\\sin\\theta$. Both points have the same height on the circle."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "If $\\sin\\theta=-\\frac{5}{13}$ and $\\theta$ lies in quadrant III, what is the value of $\\tan\\theta$?",
+     "choices": [
+      "$\\frac{12}{5}$",
+      "$-\\frac{12}{13}$",
+      "$-\\frac{5}{12}$",
+      "$\\frac{5}{12}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "In quadrant III, $\\cos\\theta=-\\frac{12}{13}$. Minus divided by minus is plus: $\\frac{5}{12}$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The angle $\\theta$ is measured in radians, and $\\cos\\theta=0.7$. What is the value of $\\cos(\\theta+\\pi)$?",
+     "choices": [
+      "0.3",
+      "0.7",
+      "$-0.7$",
+      "$-0.3$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Half a turn leads to the opposite point of the circle, so both coordinates change their signs."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A circle in the $xy$-plane has its center at $(0,0)$ and a radius of 6. Which point on it belongs to the angle 120°, measured from the positive $x$-axis?",
+     "choices": [
+      "$(-3\\sqrt{3},3)$",
+      "$(3\\sqrt{3},-3)$",
+      "$\\left(-\\frac{1}{2},\\frac{\\sqrt{3}}{2}\\right)$",
+      "$(-3,3\\sqrt{3})$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$6\\cos120°=-3$ and $6\\sin120°=3\\sqrt3$. The last choice lies on the unit circle."
+    }
+   ],
+   "frqs": [],
+   "bank": [
+    {
+     "type": "numeric",
+     "difficulty": "medium",
+     "stem": "What is the value of $4(\\sin 60^\\circ)^2$?",
+     "explanation": "$\\left(\\frac{\\sqrt3}{2}\\right)^2=\\frac34$, and $4\\cdot\\frac34=3$.",
+     "tags": "",
+     "answers": [
+      "3"
+     ]
+    },
+    {
+     "type": "numeric",
+     "difficulty": "hard",
+     "stem": "An angle of 1000° has the same position on the unit circle as an angle of $d$ degrees, where $0<d<360$. What is the value of $d$?",
+     "explanation": "Take away full turns: $1000-720=280$.",
+     "tags": "",
+     "answers": [
+      "280"
+     ]
+    }
+   ]
+  },
+  {
+   "lesson": "8.6 Circle equations",
+   "position": 74,
+   "focus": "## From general to standard\n\n$x^2+y^2-6x+10y-2=0$ is a circle in disguise. Complete the square for $x$ and for $y$, and its center and radius appear. This is the most frequent circle question of the medium and hard levels.\n\n**Before you start:** score at least 80% in lesson 4.6.\n\n:::definition Quick review\n- $(x-h)^2+(y-k)^2=r^2$: center $(h,k)$, radius $r$.\n- Complete the square: add $\\left(\\frac b2\\right)^2$ on **both** sides.\n- Diameter: the center is the midpoint of its ends.\n- **New: position of a point.** Put it into the left side. Smaller than $r^2$: inside. Equal: on the circle. Greater: outside.\n- **New: tangent.** It is perpendicular to the radius, so its slope is the negative reciprocal.\n:::\n\n:::key Touching an axis\nA circle that is tangent to the $x$-axis has the radius $\\lvert k\\rvert$, the distance of its center from the axis. For the $y$-axis it is $\\lvert h\\rvert$.\n:::\n\n![A circle with center (1, -2) that passes through (5, -2)](/course-img/digital-sat-math/8-6-circle.svg)\n\n## Worked examples\n\n:::example Complete the square twice\n$x^2+y^2-4x+6y-12=0$\n\n1. $(x^2-4x+4)+(y^2+6y+9)=12+4+9$\n2. $(x-2)^2+(y+3)^2=25$\n\nCenter $(2,-3)$, radius 5.\n:::\n\n:::example Read the graph\nIn the figure, the center is $(1,-2)$ and the point $(5,-2)$ lies on the circle. The radius is 4, so $(x-1)^2+(y+2)^2=16$.\n:::\n\n:::example Meeting the axis\nWhere does $(x-2)^2+(y-3)^2=13$ meet the $x$-axis? Put in $y=0$: $(x-2)^2=4$, so $x=4$ or $x=0$.\n:::\n\n## Guided practice\n\n1. Find the center and radius of $x^2+y^2+2x-8y=8$.\n2. Does $(4,1)$ lie inside $(x-1)^2+(y+1)^2=16$?\n\n:::answer Check your work\n1: $(x+1)^2+(y-4)^2=25$: center $(-1,4)$, radius 5. 2: $9+4=13<16$: yes.\n:::\n\n## Independent practice\n\n1. A circle has the center $(5,-3)$ and is tangent to the $y$-axis. Write its equation.\n2. What is the slope of the tangent to $x^2+y^2=10$ at $(1,3)$?\n\n:::answer Check your work\n1: the radius is 5: $(x-5)^2+(y+3)^2=25$. 2: the radius has the slope 3, so the tangent has $-\\frac13$.\n:::\n\n## SAT strategy\n\nIf the question asks only for the center, you need no completed square: halve the numbers in front of $x$ and $y$ and change their signs. For the radius you need the full calculation.\n\n:::tip Calculator technique\nType the equation exactly as it is given. Desmos draws the circle. Click the highest, lowest, left and right points to read the center and the radius.\n:::\n\n:::warning Common mistakes\n- Giving $r^2$ as the radius.\n- Adding the squares on one side only.\n- Completing the square before dividing by a number in front of $x^2$ and $y^2$.\n:::\n\n:::challenge Take it further\nFor which values of $c$ is $x^2+y^2-2x+4y+c=0$ a circle?\n:::\n:::answer Solution\n$(x-1)^2+(y+2)^2=5-c$. The right side must be positive, so $c<5$.\n:::\n\n## Summary\n\n- Complete both squares, the same on both sides.\n- Point test: compare with $r^2$.\n- Tangent and radius are perpendicular.\n\n## Practice assignment\n\n(a) Find the center and radius of $x^2+y^2-10x+2y+10=0$. (b) Write the circle with the diameter from $(-3,0)$ to $(5,6)$. (c) Where does $(x+1)^2+(y-2)^2=20$ meet the $x$-axis? (d) Find the tangent to $x^2+y^2=25$ at $(4,-3)$. (e) Give a point inside, on and outside $(x-2)^2+y^2=9$.",
+   "objectives": "Complete the square twice to find center and radius\nDecide whether a point lies inside, on or outside a circle\nUse tangents and intersections with the axes",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "A circle has the center $(-3,5)$ and a radius of 4. Which equation is it?",
+     "choices": [
+      "$(x+3)^2+(y-5)^2=8$",
+      "$(x+3)^2+(y-5)^2=16$",
+      "$(x-3)^2+(y+5)^2=16$",
+      "$(x+3)^2+(y-5)^2=4$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$x-(-3)=x+3$, and the right side is $4^2=16$."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is the radius of the circle with the equation $(x-1)^2+(y+6)^2=20$?",
+     "choices": [
+      "$2\\sqrt{5}$",
+      "20",
+      "10",
+      "$4\\sqrt{5}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$r^2=20$, so $r=\\sqrt{20}=2\\sqrt5$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The graph of a circle in the $xy$-plane is shown. The marked points are the center and a point on the circle.\n\n![A circle with center (1, -2) that passes through (5, -2)](/course-img/digital-sat-math/8-6-circle.svg)\n\nWhich equation is it?",
+     "choices": [
+      "$(x-1)^2+(y+2)^2=16$",
+      "$(x-5)^2+(y+2)^2=16$",
+      "$(x-1)^2+(y+2)^2=4$",
+      "$(x+1)^2+(y-2)^2=16$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The center is $(1,-2)$, and the radius is $5-1=4$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is the radius of the circle with the equation $x^2+y^2-6x+10y-2=0$?",
+     "choices": [
+      "36",
+      "6",
+      "$\\sqrt{2}$",
+      "$\\sqrt{34}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$(x-3)^2+(y+5)^2=2+9+25=36$, so $r=6$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A diameter of a circle has the endpoints $(1,2)$ and $(7,10)$. Which equation is the circle?",
+     "choices": [
+      "$(x+4)^2+(y+6)^2=25$",
+      "$(x-4)^2+(y-6)^2=100$",
+      "$(x-3)^2+(y-4)^2=25$",
+      "$(x-4)^2+(y-6)^2=25$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The center is the midpoint $(4,6)$. The distance to $(1,2)$ is $\\sqrt{9+16}=5$."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which point lies **inside** the circle $(x-2)^2+(y-3)^2=25$?",
+     "choices": [
+      "$(8,3)$",
+      "$(6,6)$",
+      "$(5,6)$",
+      "$(2,8)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "For $(5,6)$: $9+9=18<25$. The points $(6,6)$ and $(2,8)$ lie on the circle, and $(8,3)$ lies outside."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A circle has the center $(-4,7)$ and is tangent to the $x$-axis. Which equation is it?",
+     "choices": [
+      "$(x+4)^2+(y-7)^2=7$",
+      "$(x+4)^2+(y-7)^2=16$",
+      "$(x-4)^2+(y+7)^2=49$",
+      "$(x+4)^2+(y-7)^2=49$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The distance from the center to the $x$-axis is 7, so $r=7$ and $r^2=49$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "At which values of $y$ does the circle $(x-3)^2+(y-1)^2=25$ meet the $y$-axis?",
+     "choices": [
+      "5 and $-3$",
+      "8 and $-2$",
+      "6 and $-4$",
+      "4 and $-4$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Put in $x=0$: $9+(y-1)^2=25$, so $(y-1)^2=16$ and $y=1\\pm4$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What is the radius of the circle with the equation $2x^2+2y^2-12x+4y=12$?",
+     "choices": [
+      "16",
+      "$\\sqrt{22}$",
+      "4",
+      "$\\sqrt{52}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Divide by 2: $x^2+y^2-6x+2y=6$. Then $(x-3)^2+(y+1)^2=16$."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A line is tangent to the circle $x^2+y^2=25$ at the point $(3,4)$. What is the slope of the line?",
+     "choices": [
+      "$-\\frac{4}{3}$",
+      "$-\\frac{3}{4}$",
+      "$\\frac{3}{4}$",
+      "$\\frac{4}{3}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The radius to $(3,4)$ has the slope $\\frac43$. The tangent is perpendicular to it."
+    }
+   ],
+   "frqs": [],
+   "bank": [
+    {
+     "type": "numeric",
+     "difficulty": "medium",
+     "stem": "What is the greatest $y$-coordinate of a point on the circle $(x-5)^2+(y-3)^2=64$?",
+     "explanation": "The highest point lies one radius over the center: $3+8=11$.",
+     "tags": "",
+     "answers": [
+      "11"
+     ]
+    },
+    {
+     "type": "numeric",
+     "difficulty": "hard",
+     "stem": "The circle $x^2+y^2+4x-8y+c=0$ has a radius of 3, where $c$ is a constant. What is the value of $c$?",
+     "explanation": "$(x+2)^2+(y-4)^2=20-c$. So $20-c=9$ and $c=11$.",
+     "tags": "",
+     "answers": [
+      "11"
+     ]
+    }
+   ]
+  }
+ ]
+}
