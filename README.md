@@ -11,6 +11,7 @@ This repository uses **Cloudflare Workers only** for the website, the enquiry AP
 | Subjects page (country + level → courses) | `public/data/subjects.json` (the list: edit this to add or rename courses; `status` `new` shows the New label, `open` hides it), `public/subjects.html`, `public/subjects.js`. Tested in `tests/subjects.test.mjs` |
 | Math tools (menu + pages) | `public/data/math-tools.json` (the list), `public/tools/<subject>/` (the pages), `public/tools.js` (builds the menu). See `docs/ADDING-A-MATH-TOOL.md` |
 | Check before joining a class (camera, mic, speaker, internet) | `public/class-check.js`, opened from Join in `public/class-board.html` |
+| Course lesson inside a class (+ → Course lesson) | tab kind `lesson` in `cloudflare/board-logic.ts`, `/lessons`, `/lesson` and `/lesson-file` in `cloudflare/class-board.ts` (students read it with the key in the tab), shown in `public/class-board.html`. Tested in `tests/class-lesson.test.mjs` |
 | Sessions: list, calendar, move or cancel one class (admin) | `public/teacher-sessions.js`, `public/teacher-quick-session.js`, `cloudflare/session-links.ts`, `cloudflare/quick-sessions.ts` (`/change`). Tested in `tests/quick-sessions.test.mjs` |
 | Graphing engine (Satya Graph) | `public/tools/lib/satya-graph.js` + `.css`. See `docs/SATYA-GRAPH.md`. Tests: `node --test tests/*.test.mjs` |
 | Student login / teacher dashboard / student portal | `public/login.html`, `public/teacher.html`, `public/portal.html` |
