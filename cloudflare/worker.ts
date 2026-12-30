@@ -38,6 +38,7 @@ import { handleReschedule } from "./reschedule";
 import { handleBank } from "./bank";
 import { handleFlags } from "./flags";
 import { handleQuiz } from "./quiz";
+import { handleSat } from "./sat-api";
 import { handleClassBoard } from "./class-board";
 import { handleTeachers } from "./teachers";
 import { handleTeacherProfile } from "./teacher-profile";
@@ -140,6 +141,9 @@ export default {
     // Student quiz builder: build, take, resume and review quizzes from the question bank (logged in).
     const quiz=await handleQuiz(request,env);
     if(quiz)return quiz;
+    // Digital SAT Math: adaptive practice tests and progress insights.
+    const sat=await handleSat(request,env);
+    if(sat)return sat;
     // Live class board for the teacher and the students of a class.
     const board=await handleClassBoard(request,env,ctx);
     if(board)return board;

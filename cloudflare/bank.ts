@@ -94,7 +94,7 @@ async function listQuestions(db: Db, url: URL) {
   if (url.searchParams.get("untagged") === "1") where.push("q.metadata_reviewed = 0");
   if (url.searchParams.get("flagged") === "1") where.push("EXISTS (SELECT 1 FROM bank_question_flags f WHERE f.question_id = q.id AND f.status = 'open')");
   const type = url.searchParams.get("type");
-  if (type === "mcq" || type === "frq") { where.push("q.type = ?"); args.push(type); }
+  if (type === "mcq" || type === "frq" || type === "numeric") { where.push("q.type = ?"); args.push(type); }
   const search = text(url.searchParams.get("q"), 30); // D1 allows LIKE patterns of at most 50 bytes
   if (search) {
     const code = search.match(/^q-?0*(\d+)$/i);

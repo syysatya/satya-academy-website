@@ -32,6 +32,8 @@
 .qb-timer.low{color:var(--bad)}
 .qb-list .row{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;padding:.7rem 0;border-top:1px solid var(--line)}
 .qb-list .row:first-child{border-top:0}
+.qb-num{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}.qb-num input{max-width:220px;font-size:1.25rem;font-weight:600}.qcard .rich img{max-width:100%;height:auto;border-radius:14px}
+.dot.flagged{box-shadow:0 0 0 2px var(--warn,#d97706)}
 .qb-rubric label{display:flex;gap:.6rem;align-items:flex-start;font-weight:400;margin:.2rem 0}
 .qb-rubric input{width:auto;flex:none;margin:.25rem 0 0}
 </style></head>
@@ -52,10 +54,15 @@
 <script src="/tools/lib/math-text.js"></script>
 <script src="/frq-math.js"></script>
 <script src="/formula-chart.js"></script>
+<script src="/markdown.js"></script>
+<script src="/sat-insights.js"></script>
 <script>
 const LETTERS = "ABCDE";
 const S = { user: null, quiz: null, qs: [], idx: 0, resp: {}, shownAt: 0, saveTimer: null, tickTimer: null, deadline: null, calc: false, submitting: false };
-const rich = (s) => `<div class="pre rich">${esc(s)}</div>`;
+// Pictures, tables and **bold** need the lesson text renderer; other questions keep their line breaks as typed.
+const marked = (s) => /!\[[^\]]*\]\(|\n\s*\|?\s*:?-{2,}|\*\*\S/.test(s);
+const rich = (s) => (marked(s) ? `<div class="rich">${lessonHtml(s)}</div>` : `<div class="pre rich">${esc(s)}</div>`);
+const TYPE_LABEL = { mcq: "Multiple choice", numeric: "Type your answer" };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const DIFF_LABEL = { any: "Any difficulty", easy: "Easy", medium: "Medium", hard: "Hard" };
 
@@ -88,7 +95,7 @@ async function route() {
 async function viewHome() {
   const { quizzes } = await api("/api/quiz/mine");
   const open = quizzes.filter((q) => q.status === "open"), done = quizzes.filter((q) => q.status === "submitted");
-  const row = (q) => `<div class="row"><div><strong>${esc(q.title)}</strong>${q.assignedBy ? ` <span class="chip warn">From ${esc(q.assignedBy)}${q.dueDate ? " · due " + esc(q.dueDate) : ""}</span>` : ""}${q.dueDate && q.status === "open" && q.dueDate < new Date().toISOString().slice(0, 10) ? ' <span class="chip bad">Overdue</span>' : ""}<br><span class="muted">${esc(q.course)} · ${q.mode === "midterm" ? `Mini-midterm${q.minutes ? `, ${q.minutes} min` : ""}` : "Practice"} · ${plural(q.questions, "question")}
+  const row = (q) => `<div class="row"><div><strong>${esc(q.title)}</strong>${q.assignedBy ? ` <span class="chip warn">From ${esc(q.assignedBy)}${q.dueDate ? " · due " + esc(q.dueDate) : ""}</span>` : ""}${q.dueDate && q.status === "open" && q.dueDate < new Date().toISOString().slice(0, 10) ? ' <span class="chip bad">Overdue</span>' : ""}<br><span class="muted">${esc(q.course)} · ${q.sat ? "Practice test, 2 modules" : q.mode === "midterm" ? `Mini-midterm${q.minutes ? `, ${q.minutes} min` : ""}` : "Practice"} · ${plural(q.sat ? q.maxScore : q.questions, "question")}
     · ${q.status === "open" ? `${q.answered} answered` : `submitted ${formatDate(q.submittedAt)}`}</span></div>
     ${q.status === "submitted" ? `<span class="chip ${q.maxScore && q.score / q.maxScore >= 0.8 ? "ok" : q.maxScore && q.score / q.maxScore >= 0.5 ? "warn" : "bad"}" style="margin-left:auto">${q.score}/${q.maxScore}</span>` : '<span style="margin-left:auto"></span>'}
     <a class="btn small ${q.status === "open" ? "" : "secondary"}" href="#/q/${q.id}">${q.status === "open" ? "Resume" : "Review"}</a>
@@ -132,6 +139,7 @@ async function viewBuilder(courseId) {
   <div class="sectionhead"><h2>2. Questions</h2></div>
   <div class="card"><div class="qb-opts">
     <label>Multiple choice<input type="number" id="mcq" min="0" max="${d.limits.mcq}" value="10" inputmode="numeric"></label>
+    ${d.skills.some((s) => s.counts.some((c) => c.type === "numeric")) ? `<label>Type-in answers<input type="number" id="num" min="0" max="${d.limits.num}" value="0" inputmode="numeric"></label>` : ""}
     <label>Written (free response)<input type="number" id="frq" min="0" max="${d.limits.frq}" value="0" inputmode="numeric"></label>
     <label>Difficulty<select id="difficulty">${["any", "easy", "medium", "hard"].map((v) => `<option value="${v}">${DIFF_LABEL[v]}</option>`).join("")}</select></label>
     <label>Calculator<select id="calculator"><option value="any">Both</option><option value="no">No calculator</option><option value="yes">Calculator only</option></select></label>
@@ -148,18 +156,18 @@ async function viewBuilder(courseId) {
   const chosen = () => new Set(boxes().filter((b) => b.checked).map((b) => Number(b.value)));
   function update() {
     const ids = chosen(), diff = $("#difficulty").value, calc = $("#calculator").value;
-    let m = 0, f = 0;
+    let m = 0, f = 0, t = 0;
     for (const s of d.skills) if (ids.has(s.id)) for (const c of s.counts) {
       if (diff !== "any" && c.difficulty !== diff) continue;
       if (calc !== "any" && c.calculator !== (calc === "yes" ? 1 : 0)) continue;
-      if (c.type === "mcq") m += c.n; else f += c.n;
+      if (c.type === "mcq") m += c.n; else if (c.type === "numeric") t += c.n; else f += c.n;
     }
     units.forEach((u, ui) => {
       const own = boxes().filter((b) => b.dataset.u === String(ui)), on = own.filter((b) => b.checked).length;
       const all = document.querySelector(`[data-unit="${ui}"]`); all.checked = on === own.length; all.indeterminate = on > 0 && on < own.length;
       document.querySelector(`[data-ucount="${ui}"]`).textContent = on ? `${on} of ${own.length} skills` : "";
     });
-    $("#avail").textContent = ids.size ? `${plural(ids.size, "skill")} · ${m} multiple-choice and ${f} written questions match` : "Tick the skills you want in your quiz.";
+    $("#avail").textContent = ids.size ? `${plural(ids.size, "skill")} · ${m} multiple-choice, ${t ? `${t} type-in ` : ""}and ${f} written questions match` : "Tick the skills you want in your quiz.";
     $("#minwrap").hidden = document.querySelector('input[name="mode"]:checked').value !== "midterm";
   }
   $("#qb").addEventListener("change", (e) => {
@@ -169,7 +177,7 @@ async function viewBuilder(courseId) {
   $("#all").addEventListener("click", () => { const on = chosen().size < boxes().length; boxes().forEach((b) => (b.checked = on)); update(); });
   $("#qb").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const body = { courseId, skillIds: [...chosen()], mcq: Number($("#mcq").value) || 0, frq: Number($("#frq").value) || 0,
+    const body = { courseId, skillIds: [...chosen()], mcq: Number($("#mcq").value) || 0, num: Number($("#num")?.value) || 0, frq: Number($("#frq").value) || 0,
       difficulty: $("#difficulty").value, calculator: $("#calculator").value, mode: document.querySelector('input[name="mode"]:checked').value,
       minutes: Number($("#minutes").value) || 0 };
     if (!body.skillIds.length) return toast("Tick at least one skill.", true);
@@ -185,17 +193,41 @@ async function viewBuilder(courseId) {
 
 // ---------- Take / review ----------
 async function viewQuiz(id) {
+  clearInterval(S.tickTimer); S.tickTimer = null; // the clock of the module before
   const d = await api(`/api/quiz/${id}`);
   if (d.quiz.mode === "midterm" && d.quiz.status === "open") FormulaChart.close();
   S.quiz = d.quiz; S.qs = d.questions; S.idx = 0; S.resp = {};
   for (const q of S.qs) S.resp[q.id] = { c: q.response?.c ?? null, t: q.response?.t ?? "", sec: q.response?.sec ?? 0, done: q.response?.done ?? 0, self: q.response?.self ?? null };
   if (S.quiz.status === "open") { const first = S.qs.findIndex((q) => !answered(q)); S.idx = first < 0 ? 0 : first; }
   S.deadline = S.quiz.secondsLeft != null ? Date.now() + S.quiz.secondsLeft * 1000 : null;
+  // Answers this browser could not send (no connection, page closed) are put back if the test is still open.
+  S.marks = new Set(); const kept = keepRead(id);
+  if (S.quiz.status !== "open") keepDrop(id);
+  else if (kept) {
+    S.marks = new Set((kept.marks || []).filter((x) => S.qs.some((q) => q.id === x))); let back = 0;
+    for (const q of S.qs) { const k = kept.dirty && kept.resp[q.id], r = S.resp[q.id]; if (k && !r.done && (k.c !== r.c || k.t !== r.t)) { Object.assign(r, { c: k.c, t: k.t, sec: Math.max(k.sec, r.sec) }); back++; } }
+    if (back) { toast("Your unsent answers were restored."); queueSave(); }
+  }
+  if (S.quiz.sat?.stage === "break") return renderBreak();
   renderQuiz();
   if (S.deadline) { S.tickTimer = setInterval(tick, 1000); tick(); }
 }
 const answered = (q) => { const r = S.resp[q.id]; return r.c != null || (r.t || "").trim() !== ""; };
 const open = () => S.quiz.status === "open";
+// ---------- a copy of the answers in this browser, for a lost connection ----------
+const keepKey = (id) => `sa-quiz-${S.user.id}-${id}`;
+function keepRead(id) { try { return JSON.parse(localStorage.getItem(keepKey(id))); } catch { return null; } }
+function keepDrop(id) { try { localStorage.removeItem(keepKey(id)); } catch { /* private window */ } }
+function keepWrite(dirty) { try { localStorage.setItem(keepKey(S.quiz.id), JSON.stringify({ dirty, marks: [...S.marks], resp: payload() })); } catch { /* private window */ } }
+function netNote(ok) { const el = $("#net"); if (el) { el.textContent = ok ? "All answers saved" : "No connection: your answers are kept in this browser and will be sent again"; el.style.color = ok ? "" : "var(--bad)"; } }
+
+// ---------- SAT practice test: between the modules ----------
+function renderBreak() {
+  $("#main").innerHTML = `<p><a href="#/">← My quizzes</a></p><section class="card phero"><h1>Module 1 is finished</h1>
+    <p>Your answers are saved. Module 2 has ${S.quiz.sat.perModule} questions and ${S.quiz.sat.minutes} minutes. The clock starts when you press the button. You cannot go back to Module 1.</p>
+    <div class="actions"><button class="btn" type="button" id="begin">Start Module 2</button></div></section>`;
+  $("#begin").addEventListener("click", async (e) => { e.target.disabled = true; try { await api(`/api/quiz/${S.quiz.id}/begin`, { json: {} }); await viewQuiz(S.quiz.id); } catch (err) { toast(err.message, true); e.target.disabled = false; } });
+}
 function revealed(q) { return !open() || S.resp[q.id].done === 1; }
 
 function renderQuiz() {
@@ -205,9 +237,10 @@ function renderQuiz() {
     ${done ? `<div class="card verdict ${z.maxScore && z.score / z.maxScore >= 0.8 ? "ok" : z.maxScore && z.score / z.maxScore >= 0.5 ? "warn" : "bad"}" role="status" style="font-size:1.1rem">
       Score: <strong>${z.score} / ${z.maxScore}</strong> (${z.maxScore ? Math.round((100 * z.score) / z.maxScore) : 0}%)
       ${S.qs.some((q) => q.type === "frq" && S.resp[q.id].self == null) ? " · mark your written answers below to add their points" : ""}</div>`
+      : z.sat ? `<p class="muted">Module ${z.sat.stage === "m1" ? 1 : 2} of 2 · Satya Academy practice simulation, not an official College Board test.</p>`
       : `<p class="muted">${z.mode === "midterm" ? `Mini-midterm: your answers save as you go, and you see the answers when you submit.` : "Practice: check each answer to see the explanation."}</p>`}`;
-  $("#main").innerHTML = `${head}<div id="take"><div><div class="dots" id="dots"></div><div id="qbox"></div>
-    ${open() ? `<div class="qb-bar"><span class="muted" id="progress"></span><button class="btn" type="button" id="submit" style="margin-left:auto">Submit quiz</button></div>` : ""}</div>
+  $("#main").innerHTML = `${head}${done && window.SatInsights ? SatInsights.report(z, S.qs, S.resp) : ""}<div id="take"><div><div class="dots" id="dots"></div><div id="qbox"></div>
+    ${open() ? `<div class="qb-bar"><span class="muted"><span id="progress"></span><br><small id="net" role="status"></small></span><button class="btn" type="button" id="submit" style="margin-left:auto">${z.sat ? (z.sat.stage === "m1" ? "Finish Module 1" : "Submit test") : "Submit quiz"}</button></div>` : ""}</div>
     <aside class="qb-calc" id="calc" hidden aria-label="Calculator"><div class="bar" id="calcbar"><strong>Calculator</strong><span class="muted">drag to move · corner to resize</span><button class="btn secondary small" type="button" id="closecalc">Close</button></div></aside></div>`;
   if (open()) $("#submit").addEventListener("click", () => submitQuiz(false));
   $("#closecalc").addEventListener("click", () => { toggleCalc(false); if ($("#opencalc")) $("#opencalc").textContent = "Open calculator"; });
@@ -219,12 +252,12 @@ function dotClass(q) {
   const r = S.resp[q.id];
   if (!revealed(q)) return answered(q) ? "seen" : "";
   if (q.type === "frq") return r.self == null ? "seen" : r.self === q.maxPoints ? "right" : r.self > 0 ? "part" : "wrong";
-  return r.c == null ? "wrong" : r.c === q.correctIndex ? "right" : "wrong";
+  return q.right ? "right" : "wrong";
 }
 function renderDots() {
-  $("#dots").innerHTML = S.qs.map((q, i) => `<button type="button" class="dot ${dotClass(q)} ${i === S.idx ? "cur" : ""}" data-i="${i}" aria-label="Question ${i + 1}" ${i === S.idx ? 'aria-current="true"' : ""}>${i + 1}</button>`).join("");
+  $("#dots").innerHTML = S.qs.map((q, i) => `<button type="button" class="dot ${dotClass(q)} ${i === S.idx ? "cur" : ""}${open() && S.marks.has(q.id) ? " flagged" : ""}" data-i="${i}" aria-label="Question ${i + 1}${open() && S.marks.has(q.id) ? ", marked for review" : ""}" ${i === S.idx ? 'aria-current="true"' : ""}>${i + 1}</button>`).join("");
   $("#dots").querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => go(Number(b.dataset.i))));
-  if ($("#progress")) $("#progress").textContent = `${S.qs.filter(answered).length} of ${S.qs.length} answered`;
+  if ($("#progress")) $("#progress").textContent = `${S.qs.filter(answered).length} of ${S.qs.length} answered${S.marks.size ? ` · ${S.marks.size} marked for review` : ""}`;
 }
 function noteTime() { if (open() && S.shownAt) { const q = S.qs[S.idx]; if (q && !S.resp[q.id].done) S.resp[q.id].sec += Math.round((Date.now() - S.shownAt) / 1000); } S.shownAt = Date.now(); }
 function go(i) { noteTime(); S.idx = i; renderDots(); renderQuestion(); queueSave(); }
@@ -253,20 +286,26 @@ function dragCalc() {
 function renderQuestion() {
   const q = S.qs[S.idx], r = S.resp[q.id], show = revealed(q), locked = show || !open();
   S.shownAt = Date.now();
-  const head = `<div class="qhead"><span class="chip">${q.type === "mcq" ? "Multiple choice" : `Written answer · ${plural(q.maxPoints, "point")}`}</span>
-    <span class="chip ${q.difficulty === "hard" ? "bad" : q.difficulty === "easy" ? "ok" : "warn"}">${esc(q.difficulty)}</span>
+  const head = `<div class="qhead"><span class="chip">${TYPE_LABEL[q.type] || `Written answer · ${plural(q.maxPoints, "point")}`}</span>
+    ${S.quiz.sat && open() ? "" : `<span class="chip ${q.difficulty === "hard" ? "bad" : q.difficulty === "easy" ? "ok" : "warn"}">${esc(q.difficulty)}</span>`}
     <span class="chip">${q.calculator ? "Calculator" : "No calculator"}</span>
     ${q.calculator ? `<button class="btn secondary small" type="button" id="opencalc">${S.calc ? "Hide" : "Open"} calculator</button>` : ""}
     ${S.quiz.mode === "midterm" && open() ? "" : '<button class="btn secondary small" type="button" data-formulas>Formula chart</button>'}
+    ${open() && !show ? `<button class="btn secondary small" type="button" id="mark" aria-pressed="${S.marks.has(q.id)}">${S.marks.has(q.id) ? "★ Marked for review" : "☆ Mark for review"}</button>` : ""}
     <span class="muted" style="margin-left:auto">Question ${S.idx + 1} of ${S.qs.length}</span>${SAFlag.button("quiz", q.id)}</div>
-    <p class="muted" style="margin:.2rem 0 .6rem;font-size:.9rem">${esc(q.skill)}</p>${rich(q.stem)}`;
+    <p class="muted" style="margin:.2rem 0 .6rem;font-size:.9rem">${S.quiz.sat && open() ? "" : esc(q.skill)}</p>${rich(q.stem)}`;
   let body = "";
   if (q.type === "mcq") {
     body = `<div class="choices ${locked ? "locked" : ""}" role="radiogroup" aria-label="Answer options">${q.choices.map((c, i) => {
       const cls = show ? (i === q.correctIndex ? "right" : i === r.c ? "wrong" : "") : "";
-      return `<button type="button" class="choice ${cls}" role="radio" aria-checked="${r.c === i}" data-c="${i}"><span class="letter">${LETTERS[i]}</span><span class="pre rich">${esc(c)}</span></button>`; }).join("")}</div>`;
+      return `<button type="button" class="choice ${cls}" role="radio" aria-checked="${r.c === i}" data-c="${i}"><span class="letter">${LETTERS[i]}</span><span class="pre rich">${marked(c) ? inlineHtml(c) : esc(c)}</span></button>`; }).join("")}</div>`;
     if (show) body += `<div class="verdict ${r.c === q.correctIndex ? "ok" : "bad"}" role="status">${r.c === q.correctIndex ? "✓ Correct!" : r.c == null ? `Not answered. The answer is ${LETTERS[q.correctIndex]}.` : `✗ Not quite. The answer is ${LETTERS[q.correctIndex]}.`}</div>`;
     else if (open() && S.quiz.mode === "practice") body += `<div class="actions"><button class="btn" type="button" id="check" ${r.c == null ? "disabled" : ""}>Check answer</button></div>`;
+  } else if (q.type === "numeric") {
+    body = `<label for="num1">Your answer</label><div class="qb-num"><input id="num1" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" value="${esc(r.t || "")}" ${locked ? "readonly" : ""}><span class="rich" id="numshow" aria-live="polite"></span></div>
+      <p class="hint">Type a number, a decimal such as 2.5 or a fraction such as 5/2. For a long decimal give at least four digits, such as .6667.</p>`;
+    if (show) body += `<div class="verdict ${q.right ? "ok" : "bad"}" role="status">${q.right ? "✓ Correct!" : `${(r.t || "").trim() ? "✗ Not quite." : "Not answered."} The answer is ${q.answers.map(esc).join(" or ")}.`}</div>`;
+    else if (open() && S.quiz.mode === "practice") body += `<div class="actions"><button class="btn" type="button" id="check">Check answer</button></div>`;
   } else {
     body = `<label for="ans">Your answer</label><textarea id="ans" rows="8" ${locked ? "readonly" : ""} placeholder="Show your working step by step.">${esc(r.t || "")}</textarea>
       <p class="hint">Type maths simply, for example x^2, sqrt(x), (x+1)/(x-2), int_0^2, x -> inf. The box above shows how it looks.</p>`;
@@ -280,6 +319,12 @@ function renderQuestion() {
   const nav = `<div class="actions qnav"><button class="btn secondary" type="button" id="prev" ${S.idx === 0 ? "disabled" : ""}>← Previous</button>
     <button class="btn secondary" type="button" id="next" ${S.idx === S.qs.length - 1 ? "disabled" : ""}>Next →</button></div>`;
   $("#qbox").innerHTML = `<div class="card qcard">${head}${body}<div id="result"></div>${nav}</div>`;
+  if ($("#mark")) $("#mark").addEventListener("click", () => { if (!S.marks.delete(q.id)) S.marks.add(q.id); keepWrite(!!S.saveTimer); renderDots(); renderQuestion(); });
+  const num = $("#num1"), numShow = () => { // shows how the answer is read, so 3 1/2 is not a surprise
+    const v = num.value.trim().replace(/[\u2212\u2013]/g, "-"), f = v.match(/^([+-]?)\s*(\d+)\s*\/\s*(\d+)$/);
+    $("#numshow").textContent = !v ? "" : f && Number(f[3]) ? `= ${f[1]}${Number((f[2] / f[3]).toFixed(4))}` : /^[+-]?(\d[\d,]*\.?\d*|\.\d+)$/.test(v) ? "" : "This is not a number yet. Write 3½ as 7/2 or 3.5.";
+  };
+  if (num) { numShow(); if (!locked) { num.addEventListener("input", () => { r.t = num.value; numShow(); renderDots(); queueSave(); }); num.addEventListener("keydown", (e) => { if (e.key === "Enter" && $("#check")) $("#check").click(); }); } }
   mathify($("#qbox")); if ($("#ans")) FrqMath.attach($("#ans")); SAFlag.wire($("#qbox"));
   if ($("#opencalc")) $("#opencalc").addEventListener("click", () => { toggleCalc(!S.calc); renderQuestion(); });
   $("#prev").addEventListener("click", () => go(S.idx - 1));
@@ -317,23 +362,29 @@ async function saveSelf() {
 }
 
 function payload() { const out = {}; for (const q of S.qs) { const r = S.resp[q.id]; if (!r.done) out[q.id] = { c: r.c, t: r.t, sec: r.sec }; } return out; }
-function queueSave() { if (!open()) return; clearTimeout(S.saveTimer); S.saveTimer = setTimeout(saveNow, 1200); }
+function queueSave() { if (!open()) return; keepWrite(true); clearTimeout(S.saveTimer); S.saveTimer = setTimeout(saveNow, 1200); }
 async function saveNow() {
   S.saveTimer = null;
   if (!S.quiz || !open() || S.submitting) return;
-  try { const d = await api(`/api/quiz/${S.quiz.id}/save`, { json: { responses: payload() } }); if (d.maxScore !== undefined) viewQuiz(S.quiz.id); } // time ran out: the server submitted it
-  catch (e) { /* try again on the next change */ }
+  try { const d = await api(`/api/quiz/${S.quiz.id}/save`, { json: { responses: payload() } }); if (d.maxScore !== undefined || d.moduleEnded) { S.submitting = false; await viewQuiz(S.quiz.id); } else { if (!S.saveTimer) keepWrite(false); netNote(true); } } // time ran out: the server closed it
+  catch (e) { netNote(false); if (S.tickTimer || S.quiz.mode === "practice") { clearTimeout(S.saveTimer); S.saveTimer = setTimeout(saveNow, 8000); } } // try again until it works
 }
 async function submitQuiz(auto) {
   if (S.submitting) return;
   const left = S.qs.filter((q) => !answered(q)).length;
-  if (!auto && !confirm(left ? `You have ${plural(left, "unanswered question")}. Submit anyway?` : "Submit your quiz now?")) return;
+  const m1 = S.quiz.sat?.stage === "m1", word = m1 ? "Module 1" : S.quiz.sat ? "your test" : "your quiz";
+  if (!auto && m1 && !confirm(`${left ? `You have ${plural(left, "unanswered question")}. ` : ""}Finish Module 1? You cannot come back to it.`)) return;
+  if (!auto && !m1 && !confirm(left ? `You have ${plural(left, "unanswered question")}. Submit anyway?` : `Submit ${word} now?`)) return;
   S.submitting = true; noteTime(); clearTimeout(S.saveTimer); clearInterval(S.tickTimer);
   try {
     await api(`/api/quiz/${S.quiz.id}/submit`, { json: { responses: payload() } });
-    if (auto) toast("Time is up, so your quiz was submitted.");
+    keepDrop(S.quiz.id);
+    if (auto) toast(m1 ? "Time is up for Module 1." : `Time is up, so ${word} was submitted.`);
     S.submitting = false; await viewQuiz(S.quiz.id);
-  } catch (e) { S.submitting = false; toast(e.message, true); }
+  } catch (e) {
+    S.submitting = false; keepWrite(true); netNote(false); toast(e.message, true);
+    clearInterval(S.tickTimer); S.tickTimer = auto ? setInterval(tick, 5000) : S.deadline ? setInterval(tick, 1000) : null; // no connection at the end: keep trying
+  }
 }
 function tick() {
   const left = Math.max(0, Math.round((S.deadline - Date.now()) / 1000));

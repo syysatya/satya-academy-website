@@ -5,6 +5,7 @@
 //   GET  /api/teach/students/<userId>/file/<assignmentId>?f=answer|sheet   the student's answer file or the worksheet
 //   POST /api/teach/students/<userId>/plan       { courseId, units: [{ unitId, include, month, done }], extras: [{ title, month, done }] }
 //   POST /api/teach/students/<userId>/homework   homework for this student only (form: courseId, title, instructions, dueDate, maxScore, file)
+import { satInsights } from "./sat-mock";
 import { topicHomeworkOf } from "./topic-homework";
 import type { Env } from "./worker";
 import { shapeLog } from "./classlog";
@@ -206,8 +207,10 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   const own = (r: Row) => mayCourse(Number(r.courseId));
   const goalOther = !!(myCourses && goalRow && goalRow.course_id != null && !myCourses.has(Number(goalRow.course_id)));
   if (goalOther) goalRow = null;
+  // Digital SAT Math: progress by domain, for teachers of that course (and the admin).
+  const satRow = await satInsights(env.DB, userId).catch(() => null), sat = satRow && mayCourse(satRow.courseId) ? satRow : null;
   return json({
-    student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results.filter((c) => mayCourse(Number(c.id))),
+    sat, student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results.filter((c) => mayCourse(Number(c.id))),
     goalOther, noCourse: !!myCourses && !myCourses.size,
     units: units.results.filter(own).map((u) => ({ ...u, skills: JSON.parse(String(u.skills || "[]")), topics: JSON.parse(String(u.topics || "[]")) })),
     plans: plans.results.filter(own).map((p) => ({ courseId: p.courseId, units: JSON.parse(String(p.units)), extras: JSON.parse(String(p.extras)), updatedAt: p.updatedAt })),

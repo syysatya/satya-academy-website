@@ -1,7 +1,9 @@
 // Tests for the question bank rules (cloudflare/bank-rules.ts). Run with: node --test tests/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeBankQuestion, normalizeSkillRef, parseRubric, normalizeText, changesMeaning, questionCode, coverageLevel } from "../cloudflare/bank-rules.ts";
+import { register } from "node:module";
+register("./helpers/ts-resolve.mjs", import.meta.url);
+const { normalizeBankQuestion, normalizeSkillRef, parseRubric, normalizeText, changesMeaning, questionCode, coverageLevel } = await import("../cloudflare/bank-rules.ts");
 
 const mcq = { type: "mcq", difficulty: "easy", calculator: "no", stem: "What is $2+2$?", choice_a: "'$4$", choice_b: "$3$", choice_c: "$5$", choice_d: "$22$",
   correct: "A", explanation: "Add.", source: "original", status: "draft" };

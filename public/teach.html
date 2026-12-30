@@ -63,7 +63,8 @@
   </div>
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
-<script src="/app.js"></script><script src="/teacher-profile.js"></script>
+<script src="/app.js"></script>
+<script src="/sat-insights.js"></script><script src="/teacher-profile.js"></script>
 <script src="/class-share.js"></script>
 <script src="/chat.js"></script>
 <script src="/viewas.js" defer></script>
@@ -931,7 +932,7 @@ async function viewStudent(id) {
       <a class="btn secondary small" href="/report?t=${r.token}" target="_blank" rel="noopener">Open ↗</a><button class="btn secondary small" type="button" data-copy="${r.token}">Copy link</button></div>`).join("")}</div>` : '<p class="muted" style="margin:0">No reports yet. Make one before each PTM and send the link to the parents.</p>'}</div>
     <div class="sectionhead"><h2>Learning plan</h2></div><div id="plans">${d.enrolled.length ? "" : '<div class="card"><p class="muted" style="margin:0">Add the student to a course first (admin dashboard → Courses).</p></div>'}</div>
     <div data-sheets id="st-ws"></div>
-    <div class="sectionhead"><h2>Areas to focus</h2></div>${focusBox(d)}
+    ${d.sat && window.SatInsights ? SatInsights.panel(d.sat) : ""}<div class="sectionhead"><h2>Areas to focus</h2></div>${focusBox(d)}
     <div class="sectionhead"><h2>Tests</h2></div>${table(["Date", "Test", "Score"], tests.map((x) => `<tr><td>${x.when ? dt(x.when) : ""}</td><td>${esc(x.name)}</td><td>${x.score}${x.max != null ? " / " + x.max + " · " + pct(x.score, x.max) : ""}</td></tr>`), "No test scores yet. Add them in a glimpse (kind: Test) or give a mid-term from the Quiz builder.")}
     <div class="sectionhead"><h2>PTM discussions</h2></div>${ptms.length ? ptms.map((c) => `<div class="card"><strong>${dt(c.startAt)}</strong><p class="pre" style="margin:.4rem 0 0">${esc(c.log.summary || "")}</p>${c.log.privateNote ? `<p class="muted pre" style="margin:.4rem 0 0">Private: ${esc(c.log.privateNote)}</p>` : ""}</div>`).join("") : '<div class="card"><p class="muted" style="margin:0">No PTMs yet. Mark a class as PTM in its glimpse.</p></div>'}
     <div class="sectionhead"><h2>Completed classes <span class="chip">${done.length}</span></h2></div>${table(["Date", "Class", "Topics", "Homework given", "Links"], d.classes.map(classRow), "No past classes yet.")}
