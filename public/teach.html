@@ -63,7 +63,8 @@
   </div>
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
-<script src="/app.js"></script><script src="/teacher-profile.js"></script>
+<script src="/app.js"></script>
+<script src="/sat-insights.js"></script><script src="/teacher-profile.js"></script>
 <script src="/class-share.js"></script>
 <script src="/chat.js"></script>
 <script src="/viewas.js" defer></script>
@@ -185,7 +186,7 @@ function viewStudents() {
 // ---------- Homework to mark (quick marking: saving one opens the next) ----------
 function viewToMark(openIx = 0) {
   const list = S.toMark || [];
-  $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Homework to mark <span class="chip">${list.length}</span></h1></div>
+  $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Homework to mark <span class="chip">${list.length}</span></h1><a href="#/homework">All homework given →</a></div>
     ${list.length ? list.map((h, i) => `<div class="card"><div class="row" style="align-items:center"><div style="flex:1 1 260px"><strong>${esc(h.student)}</strong> · ${esc(h.title)}<div class="muted">Handed in ${dt(h.submittedAt.replace(" ", "T") + "Z")}</div></div>
       <a class="btn secondary small" href="#/students/${h.userId}">Student</a><button class="btn small" type="button" data-open="${i}">Open & mark</button></div>
       <form class="mk" data-i="${i}" ${i === openIx ? "" : "hidden"} novalidate style="margin-top:.6rem">${h.answer ? `<p class="pre" style="margin:0 0 .5rem">${esc(h.answer)}</p>` : ""}
@@ -424,7 +425,7 @@ async function hwDialog(ids, preset = {}) {
     <label>Title<input name="title" maxlength="140" required value="${esc(preset.title || "")}" placeholder="e.g. Worksheet: Solving linear equations"></label>
     <label>Instructions<textarea name="instructions" rows="3" maxlength="10000">${esc(preset.instructions || "")}</textarea></label>
     <div style="display:flex;gap:1rem;flex-wrap:wrap"><label>Due<input type="date" name="dueDate" value="${due}"></label><label>Marks out of<input type="number" name="maxScore" min="1" max="1000" value="${preset.maxScore || 10}" style="width:100px"></label></div>
-    <label>File <span class="muted">(optional PDF or image)</span><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
+    <label>File <span class="muted">(optional PDF, image or Excel file)</span><input type="file" name="file" accept=".xlsx,.csv,.pdf,.png,.jpg,.jpeg,.webp"></label>
     <p class="muted" style="font-size:.85rem;margin:.3rem 0">It goes on each student's Homework page with a notification. ${preset.worksheet ? "" : '<a href="#/worksheet" id="hw-ws">Make a worksheet with AI →</a>'}</p>
     <div class="actions"><button class="btn" type="submit">Give homework</button><button class="btn secondary" type="button" data-x>Cancel</button></div></form>`;
   document.body.appendChild(dlg); dlg.showModal();
@@ -441,7 +442,7 @@ async function hwDialog(ids, preset = {}) {
       const file = f.get("file"); if (file && file.size) fd.set("file", file);
       try { await api(`/api/teach/students/${sid}/homework`, { form: fd }); ok++; } catch (err) { toast(`${s.name}: ${err.message}`, true); }
     }
-    b.disabled = false; if (ok) { toast(`Homework given to ${ok} student${ok > 1 ? "s" : ""}.`); dlg.close(); }
+    b.disabled = false; if (ok) { toast(`Homework given to ${ok} student${ok > 1 ? "s" : ""}.`); dlg.close(); drawGiven(); }
   };
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-hw]"); if (!b) return; e.preventDefault(); hwDialog(b.dataset.hw.split(",").map(Number).filter(Boolean)); });
@@ -452,8 +453,45 @@ async function viewHomework() {
   $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Homework</h1><a class="btn" href="#/worksheet">✨ AI worksheet generator</a></div>
     <div class="card tc-list"><h2 style="margin-top:0">Give homework</h2>${d.students.length ? d.students.map((s) => `<div class="row"><span style="flex:1"><strong>${esc(s.name)}</strong>${s.grade ? ` <span class="muted">· ${esc(s.grade)}</span>` : ""}${s.courses.length ? ` <span class="muted">· ${s.courses.map((c) => esc(c.title)).join(", ")}</span>` : ' <span class="chip warn">No course</span>'}</span>
       <button class="btn small" type="button" data-hw="${s.id}">＋ Homework</button></div>`).join("") : '<p class="muted" style="margin:0">No students linked to your classes yet.</p>'}</div>
+    <div id="hwgiven"><p class="muted">Loading…</p></div>
     <div class="card tc-list"><h2 style="margin-top:0">My worksheets</h2>${w.worksheets.length ? w.worksheets.map((x) => `<div class="row"><span style="flex:1"><strong>${esc(x.meta.lesson || x.meta.unit || "Worksheet")}</strong> <span class="muted">· ${esc(x.meta.studentName || "")} · ${x.n} questions · ${esc(String(x.updatedAt).slice(0, 10))}</span></span>
       <a class="btn secondary small" href="/worksheet?t=${x.token}&key=1" target="_blank" rel="noopener">Open ↗</a><a class="btn secondary small" href="#/worksheet/${x.id}">Edit</a></div>`).join("") : '<p class="muted" style="margin:0">None yet. Make one with the AI worksheet generator.</p>'}</div>`;
+  drawGiven();
+}
+// Homework given: every student, due date, status and mark (GET /api/teach/homework). The admin can also see the other teachers'.
+const HWF = { all: false, student: "", status: "" };
+const HWKIND = { file: "Worksheet", topic: "Topic quiz", quiz: "Quiz", sheet: "Interactive sheet" };
+async function drawGiven() {
+  const box = $("#hwgiven"); if (!box) return;
+  let d; try { d = await api("/api/teach/homework" + (HWF.all ? "?all=1" : "")); } catch (e) { box.innerHTML = `<div class="card"><p class="muted" style="margin:0">${esc(e.message)}</p></div>`; return; }
+  if (!box.isConnected) return;
+  const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const utc = (v) => new Date(String(v).replace(" ", "T") + (/Z$/.test(v) ? "" : "Z")), day = (v) => (v ? dt(utc(v)) : "—"), dueDay = (v) => (v ? dt(v + "T12:00:00") : "No due date");
+  for (const h of d.homework) h.st = h.status === "waiting" && h.due && h.due < today ? "overdue" : h.status;
+  const names = [...new Map(d.homework.map((h) => [String(h.userId), h.student])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  if (HWF.student && !names.some(([id]) => id === HWF.student)) HWF.student = "";
+  const count = (s) => d.homework.filter((h) => (!HWF.student || String(h.userId) === HWF.student) && (!s || h.st === s)).length;
+  const label = { "": "All", tomark: "To mark", overdue: "Overdue", waiting: "Not handed in", done: "Done" };
+  const chip = (h) => h.st === "tomark" ? '<span class="chip warn">Handed in · to mark</span>' : h.st === "overdue" ? '<span class="chip bad">Overdue</span>' : h.st === "waiting" ? '<span class="chip">Not handed in</span>'
+    : `<span class="chip ok">${h.kind === "file" ? "Marked" : "Done"} · ${h.kind === "topic" ? h.score + "%" : h.score + "/" + h.maxScore}</span>`;
+  const draw = () => {
+    const list = d.homework.filter((h) => (!HWF.student || String(h.userId) === HWF.student) && (!HWF.status || h.st === HWF.status));
+    box.innerHTML = `<div class="card"><div class="sectionhead" style="margin-top:0"><h2 style="margin:0">Homework given <span class="chip">${list.length}</span></h2>
+        ${d.isAdmin ? `<label style="display:inline-flex;gap:.4rem;align-items:center;margin:0;font-weight:400"><input type="checkbox" id="hwg-all" style="width:auto" ${HWF.all ? "checked" : ""}>Show all teachers</label>` : ""}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem"><select id="hwg-st" aria-label="Student" style="width:auto;flex:0 1 220px"><option value="">All students</option>${names.map(([id, n]) => `<option value="${id}" ${id === HWF.student ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+        ${Object.entries(label).map(([k, v]) => `<button class="btn small ${HWF.status === k ? "" : "secondary"}" type="button" data-hwst="${k}" aria-pressed="${HWF.status === k}">${v} (${count(k)})</button>`).join("")}</div>
+      ${list.length ? `<div class="tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Student</th><th>Homework</th>${d.all ? "<th>Teacher</th>" : ""}<th>Given</th><th>Due</th><th>Handed in</th><th>Status</th><th></th></tr></thead><tbody>${list.map((h) => {
+        const file = (f, t) => `<a href="/api/teach/students/${h.userId}/file/${h.id}?f=${f}" target="_blank" rel="noopener">${t}</a>`;
+        const late = h.submittedAt && h.due && utc(h.submittedAt).toLocaleDateString("en-CA") > h.due;
+        return `<tr><td><a href="#/students/${h.userId}"><strong>${esc(h.student)}</strong></a></td><td>${esc(h.title)}<small>${HWKIND[h.kind]}${h.kind !== "file" && h.course ? " · " + esc(h.course) : ""}</small>${h.feedback ? `<small>Feedback: ${esc(h.feedback)}</small>` : ""}</td>${d.all ? `<td>${esc(h.teacher || "—")}</td>` : ""}
+          <td>${day(h.assignedAt)}</td><td>${dueDay(h.due)}</td><td>${day(h.submittedAt)}${late ? "<small>Late</small>" : ""}${h.progress ? `<small>Started · ${esc(h.progress)}</small>` : ""}</td><td>${chip(h)}</td>
+          <td>${h.st === "tomark" ? `<a class="btn small" href="#/${d.all ? "students/" + h.userId : "tomark"}">Mark</a> ` : ""}${h.hasAnswer ? file("answer", "Work ↗") + " " : ""}${h.hasSheet ? file("sheet", "Worksheet ↗") : ""}</td></tr>`; }).join("")}</tbody></table></div>`
+        : `<p class="muted" style="margin:0">${d.homework.length ? "Nothing here with these filters." : "No homework given yet. Use ＋ Homework above."}</p>`}</div>`;
+    $("#hwg-st").onchange = (e) => { HWF.student = e.target.value; draw(); };
+    box.querySelectorAll("[data-hwst]").forEach((b) => b.onclick = () => { HWF.status = b.dataset.hwst; draw(); });
+    if ($("#hwg-all")) $("#hwg-all").onchange = (e) => { HWF.all = e.target.checked; drawGiven(); };
+  };
+  draw();
 }
 function wsPrompt(m) {
   return `You are an experienced math teacher at Satya Academy. Write a homework worksheet.
@@ -931,7 +969,7 @@ async function viewStudent(id) {
       <a class="btn secondary small" href="/report?t=${r.token}" target="_blank" rel="noopener">Open ↗</a><button class="btn secondary small" type="button" data-copy="${r.token}">Copy link</button></div>`).join("")}</div>` : '<p class="muted" style="margin:0">No reports yet. Make one before each PTM and send the link to the parents.</p>'}</div>
     <div class="sectionhead"><h2>Learning plan</h2></div><div id="plans">${d.enrolled.length ? "" : '<div class="card"><p class="muted" style="margin:0">Add the student to a course first (admin dashboard → Courses).</p></div>'}</div>
     <div data-sheets id="st-ws"></div>
-    <div class="sectionhead"><h2>Areas to focus</h2></div>${focusBox(d)}
+    ${d.sat && window.SatInsights ? SatInsights.panel(d.sat) : ""}<div class="sectionhead"><h2>Areas to focus</h2></div>${focusBox(d)}
     <div class="sectionhead"><h2>Tests</h2></div>${table(["Date", "Test", "Score"], tests.map((x) => `<tr><td>${x.when ? dt(x.when) : ""}</td><td>${esc(x.name)}</td><td>${x.score}${x.max != null ? " / " + x.max + " · " + pct(x.score, x.max) : ""}</td></tr>`), "No test scores yet. Add them in a glimpse (kind: Test) or give a mid-term from the Quiz builder.")}
     <div class="sectionhead"><h2>PTM discussions</h2></div>${ptms.length ? ptms.map((c) => `<div class="card"><strong>${dt(c.startAt)}</strong><p class="pre" style="margin:.4rem 0 0">${esc(c.log.summary || "")}</p>${c.log.privateNote ? `<p class="muted pre" style="margin:.4rem 0 0">Private: ${esc(c.log.privateNote)}</p>` : ""}</div>`).join("") : '<div class="card"><p class="muted" style="margin:0">No PTMs yet. Mark a class as PTM in its glimpse.</p></div>'}
     <div class="sectionhead"><h2>Completed classes <span class="chip">${done.length}</span></h2></div>${table(["Date", "Class", "Topics", "Homework given", "Links"], d.classes.map(classRow), "No past classes yet.")}
@@ -1102,7 +1140,7 @@ function pendingStrip() {
   return `<h2 style="margin:1.2rem 0 .2rem">My pending actions</h2><div class="tc-pend">
     <a href="#/glimpse" class="${late ? "warn" : ""}"><b>${due.length}</b>Glimpse${late ? ` · ${late} overdue` : ""}</a>
     <a href="#/loop" class="${pendingLoop().length ? "warn" : ""}"><b>${S.loop ? pendingLoop().length : "…"}</b>Class requests</a>
-    ${demoStrip()}<a href="#/tomark" class="${(S.toMark || []).length ? "warn" : ""}"><b>${(S.toMark || []).length}</b>Homework to mark</a>
+    ${demoStrip()}<a href="#/tomark" class="${(S.toMark || []).length ? "warn" : ""}"><b>${(S.toMark || []).length}</b>Homework to mark</a><a href="#/homework"><b>📚</b>Homework given</a>
     ${(S.offers || []).filter((o) => o.status === "sent").map((o) => `<a href="/offer?id=${o.id}" class="warn"><b>📄</b>Offer letter to accept</a>`).join("")}
     ${(S.offers || []).filter((o) => o.status === "accepted").slice(0, 1).map((o) => `<a href="/offer?id=${o.id}"><b>📄</b>My offer letter</a>`).join("")}
     ${S.classes.filter((c) => c.prep && !c.prep.seen).length ? `<a href="#/notes" class="warn"><b>${S.classes.filter((c) => c.prep && !c.prep.seen).length}</b>Student notes for upcoming classes</a>` : ""}</div>`;

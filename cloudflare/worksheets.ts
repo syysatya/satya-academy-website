@@ -34,7 +34,8 @@ export async function handleWorksheets(request: Request, env: Env): Promise<Resp
       if (!studs.length) return json({ students: [] });
       const q = studs.map(() => "?").join(","), sid = studs.map((s) => s.id);
       const [courses, grades] = await Promise.all([
-        db.prepare(`SELECT e.user_id AS uid, c.id, c.title FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id IN (${q}) ORDER BY c.title`).bind(...sid).all<Row>(),
+        db.prepare(`SELECT e.user_id AS uid, c.id, c.title FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id IN (${q})
+          ORDER BY (c.published = 1 AND EXISTS (SELECT 1 FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE st.user_id = e.user_id AND cs.course_id = c.id AND ${TEACHES.replaceAll("?1", String(Number(t.id)))})) DESC, c.published DESC, c.title`).bind(...sid).all<Row>(),
         db.prepare(`SELECT user_id AS uid, MAX(grade) AS grade FROM student_goals WHERE user_id IN (${q}) GROUP BY user_id`).bind(...sid).all<Row>().catch(() => ({ results: [] as Row[] })),
       ]);
       return json({ students: studs.map((s) => ({ ...s, grade: (grades.results.find((g) => g.uid === s.id) || {}).grade || "",

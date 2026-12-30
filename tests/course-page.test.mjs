@@ -16,6 +16,6 @@ test("a course without exam shares counts topics; the card shows chapters and no
   const p = w.CoursePage.progress(w.CoursePage.unitsOf("Class 10 Math", ls)); assert.deepEqual([p.weighted, p.percent], [false, 25]);
   const card = w.courseCard({ id: 1, title: "Class 10 Math", lessonsTotal: 4, lessonsDone: 1, lessons: ls });
   assert.match(card, /2 chapters · 4 topics/); assert.match(card, /<b>80%<\/b>/); assert.match(card, /<b>12\/15<\/b>/); assert.match(card, /<b>1\/2<\/b>/);
-  assert.deepEqual(["AP Calculus AB", "SAT Math", "Python for Beginners", "Pre-Calculus 11", "AP Computer Science A"].map(w.courseGroup), ["AP", "SAT", "Coding", "School", "AP"]);
+  assert.deepEqual(["AP Calculus AB", "SAT Math", "Python for Beginners", "Pre-Calculus 11", "AP Computer Science A", "Microsoft Excel – Beginner to Advanced", "Power BI"].map(w.courseGroup), ["AP", "SAT", "Coding", "School", "AP", "Data", "Data"]);
   assert.match(w.courseCard({ id: 2, title: "New <x>", lessonsTotal: 0, lessonsDone: 0, lessons: [] }), /New &lt;x>[\s\S]*Lessons coming soon[\s\S]*<b>–<\/b>/);
 });

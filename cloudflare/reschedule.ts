@@ -8,7 +8,7 @@
 //  3. The teacher approves or declines in the Classes tab.
 //  4. On its next run the script picks up approved requests (/api/calendar-sync/moves), checks the calendar is
 //     still free, moves that one class in Google Calendar and reports back (/api/calendar-sync/move-result).
-import { applySiteMove } from "./quick-sessions";
+import { applySiteMove, tellClassChanged } from "./quick-sessions";
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
 import { teacherAlert, istTime, SITE } from "./notify";
@@ -130,6 +130,7 @@ async function syncRoutes(request: Request, env: Env, p: string): Promise<Respon
     await db.prepare("UPDATE class_reschedule_requests SET status = 'failed', note = ?1, applied_at = datetime('now') WHERE id = ?2")
       .bind(text(b.error, 300) || "Google Calendar could not move the class.", id).run();
   }
+  if (b.ok === true) await tellClassChanged(env, id); // only for changes the admin made (Sessions)
   return json({ ok: true });
 }
 
@@ -250,7 +251,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
         JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id
         WHERE r.status IN ${OPEN} OR r.created_at >= datetime('now', '-30 days') ORDER BY (r.status = 'pending') DESC, r.id DESC LIMIT 200`).all<Row>(),
       db.prepare(`SELECT u.id AS userId, u.display_name AS studentName, COUNT(*) AS requested, SUM(r.status = 'done') AS moved
-        FROM class_reschedule_requests r JOIN users u ON u.id = r.user_id
+        FROM class_reschedule_requests r JOIN users u ON u.id = r.user_id AND u.role = 'student'
         WHERE r.created_at >= ? AND r.status <> 'withdrawn' GROUP BY u.id ORDER BY requested DESC`).bind(monthStartIso(nowMs)).all<Row>(),
       loadHours(db), loadBusy(db),
     ]);

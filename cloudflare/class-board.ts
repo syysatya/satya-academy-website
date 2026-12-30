@@ -144,7 +144,7 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
       const q = "%" + (url.searchParams.get("q") || "").trim().slice(0, 80) + "%";
       const r = await env.DB.prepare(`SELECT q.id, q.stem, q.choices, q.correct_index AS correct, k.title AS skill, c.title AS course FROM bank_questions q
         JOIN bank_skills k ON k.id = q.skill_id JOIN courses c ON c.id = k.course_id
-        WHERE q.type = 'mcq' AND (q.stem LIKE ? OR k.title LIKE ? OR c.title LIKE ?) ORDER BY c.title, k.position, q.position LIMIT 25`).bind(q, q, q).all<Row>();
+        WHERE q.type = 'mcq' AND q.tags NOT LIKE '%mock%' AND (q.stem LIKE ? OR k.title LIKE ? OR c.title LIKE ?) ORDER BY c.title, k.position, q.position LIMIT 25`).bind(q, q, q).all<Row>();
       return json({ questions: r.results.map((x) => ({ ...x, choices: JSON.parse(String(x.choices || "[]")) })) });
     }
     if (m[2] === "/av") {
@@ -290,6 +290,7 @@ export class ClassBoard extends DurableObject<Env> {
     this.meetOpen ??= (await this.ctx.storage.get<boolean>("meetOpen")) ?? false;
     return { t: "meet", open: this.meetOpen, url: tag.teacher || this.meetOpen ? this.meetUrl : "" };
   }
+  private avOld = new Set<string>(); // videos replaced by the same person's newer one
   private sockets(except?: WebSocket) { return this.ctx.getWebSockets().filter((ws) => ws !== except && ws.readyState === WebSocket.OPEN); }
   private send(ws: WebSocket, msg: Record<string, unknown>) { try { ws.send(JSON.stringify(msg)); } catch { /* gone */ } }
   private people(except?: WebSocket) {
@@ -470,8 +471,17 @@ export class ClassBoard extends DurableObject<Env> {
     if (message.startsWith('{"t":"av')) { // who is on video: kept on this connection so people who join later see it
       const av = avMessage(message);
       if (!av) return;
+      if (av.av && this.avOld.has(String(av.av.key))) { this.send(ws, { t: "avmoved", key: av.av.key }); return; } // this video already moved to a newer tab or device
       const prev = (ws.deserializeAttachment() as { av?: Row } | null)?.av;
       ws.serializeAttachment({ ...tag, av: av.av });
+      // One video per person: joining again (a reload, a dropped connection the server has not noticed yet, a second device) replaces the older one.
+      if (av.av) for (const s2 of this.sockets(ws)) {
+        const a = s2.deserializeAttachment() as (BoardTag & { av?: Row | null }) | null; if (!a?.av || a.id !== tag.id || !!a.teacher !== !!tag.teacher) continue;
+        s2.serializeAttachment({ ...a, av: null });
+        if (a.av.key === av.av.key) continue; // the same page, back on a new connection
+        this.avOld.add(String(a.av.key)); this.send(s2, { t: "avmoved", key: a.av.key });
+        this.deliver([{ to: "all", msg: { t: "avgone", key: a.av.key } }]);
+      }
       if (prev && prev.key !== av.av?.key) this.deliver([{ to: "others", msg: { t: "avgone", key: prev.key } }], ws);
       this.deliver([{ to: "others", msg: av.av ? { t: "av", id: tag.id, name: tag.name, teacher: tag.teacher, av: av.av } : { t: "avgone", key: prev?.key } }], ws);
       this.deliver([{ to: "all", msg: { t: "people", people: this.people() } }]);

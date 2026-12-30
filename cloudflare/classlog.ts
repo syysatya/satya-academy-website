@@ -162,14 +162,14 @@ async function saveLog(request: Request, env: Env, t: Teacher, s: Row) {
     if (typeof up === "string") return fail(up);
     const dueIn = text(form.get("worksheetDue"), 10), due = /^\d{4}-\d{2}-\d{2}$/.test(dueIn) ? dueIn : "";
     const topicCourse = skillIds.length ? (await env.DB.prepare("SELECT course_id FROM bank_skills WHERE id = ?").bind(skillIds[0]).first<{ course_id: number }>())?.course_id : undefined;
-    const studs = (await env.DB.prepare(`SELECT st.user_id AS id, (SELECT e.course_id FROM enrollments e JOIN courses c ON c.id = e.course_id AND c.published = 1 WHERE e.user_id = st.user_id ORDER BY (e.course_id = ?2) DESC, e.id LIMIT 1) AS courseId
+    const studs = (await env.DB.prepare(`SELECT st.user_id AS id, (SELECT e.course_id FROM enrollments e JOIN courses c ON c.id = e.course_id AND c.published = 1 WHERE e.user_id = st.user_id ORDER BY (e.course_id = ?2) DESC, (e.course_id IS (SELECT course_id FROM calendar_sources WHERE calendar_id = ?1)) DESC, e.id LIMIT 1) AS courseId
       FROM calendar_students st WHERE st.calendar_id = ?1`).bind(s.calendarId, topicCourse ?? 0).all<{ id: number; courseId: number | null }>()).results;
     const title = (homework.split("\n")[0] || "").slice(0, 140) || `Homework (${String(s.startAt).slice(0, 10)})`;
     for (const st of studs) {
       // Students see homework only inside a live course they are in, so one without any gets the shared private homework course.
       if (!st.courseId) st.courseId = await homeworkCourse(env.DB, st.id);
-      await env.DB.prepare("INSERT INTO assignments (course_id, user_id, title, instructions, file_key, file_name, due_date, max_score) VALUES (?, ?, ?, ?, ?, ?, ?, 10)")
-        .bind(st.courseId, st.id, title, homework, up.key, up.name, due).run();
+      await env.DB.prepare("INSERT INTO assignments (course_id, user_id, title, instructions, file_key, file_name, due_date, max_score, teacher_id) VALUES (?, ?, ?, ?, ?, ?, ?, 10, ?)")
+        .bind(st.courseId, st.id, title, homework, up.key, up.name, due, t.id).run();
       await notifyStudents(env.DB, [st.id], "homework", "New homework: " + title, due ? "Due " + due : "", "/portal#/homework");
     }
     if (!studs.length) sheetNote = "Glimpse saved, but no student is linked to this class calendar, so the worksheet was not given. Please tell the admin.";

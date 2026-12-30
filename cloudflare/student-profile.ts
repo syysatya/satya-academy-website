@@ -5,11 +5,13 @@
 //   GET  /api/teach/students/<userId>/file/<assignmentId>?f=answer|sheet   the student's answer file or the worksheet
 //   POST /api/teach/students/<userId>/plan       { courseId, units: [{ unitId, include, month, done }], extras: [{ title, month, done }] }
 //   POST /api/teach/students/<userId>/homework   homework for this student only (form: courseId, title, instructions, dueDate, maxScore, file)
+import { satInsights } from "./sat-mock";
 import { topicHomeworkOf } from "./topic-homework";
 import type { Env } from "./worker";
 import { shapeLog } from "./classlog";
-import { fail, json, readJson, storeUpload, text } from "./platform";
+import { fail, json, readJson, EXCEL_TYPES, storeUpload, text } from "./platform";
 import { notifyStudents } from "./notifications";
+import { ownerOf } from "./homework";
 import { TEACHES, type Teacher } from "./teachers";
 
 type Row = Record<string, unknown>;
@@ -23,10 +25,10 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   const myCourses = t.isAdmin ? null : new Set((await env.DB.prepare(`SELECT DISTINCT cs.course_id AS c FROM calendar_students st JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id
     WHERE st.user_id = ?2 AND cs.course_id IS NOT NULL AND ${TEACHES}`).bind(t.id, userId).all<Row>().catch(() => ({ results: [] as Row[] }))).results.map((r) => Number(r.c)));
   const mayCourse = (cid: number) => !myCourses || myCourses.has(cid);
-  // Homework of this student: whole-course homework in their courses, or their own.
+  // Homework of this student: whole-course homework in their courses, or their own. A teacher opens and marks only what they gave; the admin all.
   const hwRow = (aid: number) => env.DB.prepare(`SELECT a.max_score AS maxScore, a.title, a.file_key AS sheetKey, a.file_name AS sheetName, s.id AS subId, s.file_key AS answerKey, s.file_name AS answerName
     FROM assignments a JOIN enrollments e ON e.course_id = a.course_id AND e.user_id = ?1 LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = ?1
-    WHERE a.id = ?2 AND (a.user_id IS NULL OR a.user_id = ?1)`).bind(userId, aid).first<Row>();
+    WHERE a.id = ?2 AND (a.user_id IS NULL OR a.user_id = ?1) AND (?4 = 1 OR ${ownerOf("?1")} = ?3)`).bind(userId, aid, t.id, t.isAdmin ? 1 : 0).first<Row>();
   if (action === "file") {
     const r = await hwRow(extra), which = new URL(request.url).searchParams.get("f") === "sheet" ? "sheet" : "answer";
     const key = r ? String(r[which + "Key"] || "") : "";
@@ -92,12 +94,12 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
     let key = "", name = "";
     const file = form.get("file");
     if (file && typeof file !== "string" && file.size) {
-      const up = await storeUpload(env, file);
+      const up = await storeUpload(env, file, EXCEL_TYPES);
       if (typeof up === "string") return fail(up);
       key = up.key; name = up.name;
     }
-    await env.DB.prepare("INSERT INTO assignments (course_id, user_id, title, instructions, file_key, file_name, due_date, max_score) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(courseId, userId, title, f("instructions", 10000), key, name, due, maxScore).run();
+    await env.DB.prepare("INSERT INTO assignments (course_id, user_id, title, instructions, file_key, file_name, due_date, max_score, teacher_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(courseId, userId, title, f("instructions", 10000), key, name, due, maxScore, t.id).run();
     await notifyStudents(env.DB, [userId], "homework", "New homework: " + title, due ? "Due " + due : "", "/portal#/homework");
     return json({ ok: true }, 201);
   }
@@ -174,7 +176,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
       LEFT JOIN class_logs l ON l.session_id = s.id
       WHERE st.user_id = ?2 AND ${TEACHES} ORDER BY s.start_at DESC LIMIT 300`).bind(t.id, userId, from, now).all<Row>(),
     env.DB.prepare(`SELECT a.id, a.course_id AS courseId, a.title, a.due_date AS due, a.max_score AS maxScore, c.title AS course, a.file_key <> '' AS hasSheet, s.submitted_at AS submittedAt, s.score, s.graded_at AS gradedAt,
-        s.text_answer AS answer, s.file_key <> '' AS hasAnswer, s.feedback
+        s.text_answer AS answer, s.file_key <> '' AS hasAnswer, s.feedback, ${ownerOf("e.user_id")} AS teacherId
       FROM enrollments e JOIN assignments a ON a.course_id = e.course_id JOIN courses c ON c.id = a.course_id
       LEFT JOIN submissions s ON s.assignment_id = a.id AND s.user_id = e.user_id WHERE e.user_id = ?1 AND a.user_id = ?1 ORDER BY COALESCE(NULLIF(a.due_date, ''), a.created_at) DESC LIMIT 100`).bind(userId).all<Row>(),
     env.DB.prepare(`SELECT q.id, q.course_id AS courseId, q.title, q.mode, COALESCE(json_extract(q.settings, '$.testKind'), '') AS testKind, q.status, q.score, q.max_score AS maxScore, q.submitted_at AS submittedAt, q.created_at AS createdAt, c.title AS course,
@@ -204,10 +206,13 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
   }
   // Other teachers see only their own course's plan, homework, quizzes and areas to focus.
   const own = (r: Row) => mayCourse(Number(r.courseId));
+  const ownHw = (r: Row) => t.isAdmin || Number(r.teacherId) === t.id || (r.kind === "topic" && own(r)); // homework: the teacher who gave it, whatever course it is filed under
   const goalOther = !!(myCourses && goalRow && goalRow.course_id != null && !myCourses.has(Number(goalRow.course_id)));
   if (goalOther) goalRow = null;
+  // Digital SAT Math: progress by domain, for teachers of that course (and the admin).
+  const satRow = await satInsights(env.DB, userId).catch(() => null), sat = satRow && mayCourse(satRow.courseId) ? satRow : null;
   return json({
-    student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results.filter((c) => mayCourse(Number(c.id))),
+    sat, student, calendars: cals.results.map((c) => c.name), courses: courses.results.map((c) => c.title), enrolled: enrolled.results.filter((c) => mayCourse(Number(c.id))),
     goalOther, noCourse: !!myCourses && !myCourses.size,
     units: units.results.filter(own).map((u) => ({ ...u, skills: JSON.parse(String(u.skills || "[]")), topics: JSON.parse(String(u.topics || "[]")) })),
     plans: plans.results.filter(own).map((p) => ({ courseId: p.courseId, units: JSON.parse(String(p.units)), extras: JSON.parse(String(p.extras)), updatedAt: p.updatedAt })),
@@ -221,7 +226,7 @@ export async function studentProfile(request: Request, env: Env, t: Teacher, use
       return { id: r.id, title: r.title, startAt: r.startAt, calendar: r.calendar, status: r.gcal === "cancelled" ? "cancelled" : r.mark === "no_show" ? "no_show" : "completed",
         hasBoard: r.hasBoard === 1, log: l ? { ...l, skills: (l.skillIds as number[]).map((k) => names.get(k)).filter(Boolean) } : null };
     }),
-    homework: [...homework.results, ...(await topicHomeworkOf(env.DB, userId))].filter(own).sort((a, b) => String(b.due || b.assignedAt || "").localeCompare(String(a.due || a.assignedAt || ""))), quizzes: quizzes.results.filter(own).map((q) => ({ ...q, assigned: q.assigned === 1 })),
+    homework: [...homework.results, ...(await topicHomeworkOf(env.DB, userId))].filter(ownHw).sort((a, b) => String(b.due || b.assignedAt || "").localeCompare(String(a.due || a.assignedAt || ""))), quizzes: quizzes.results.filter(own).map((q) => ({ ...q, assigned: q.assigned === 1 })),
   });
 }
 

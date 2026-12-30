@@ -153,7 +153,7 @@ table.t{border-collapse:collapse;width:100%}table.t td,table.t th{border:1px sol
     show("graph");
     if (!S.graph) S.graph = SatyaGraph.create($("#g"), { panel: false, square: false, expressions: [] });
     var ex = []; S.Y.forEach(function (f, i) { if (f.trim() && S.on[i]) ex.push({ text: "y = " + yText(i), color: COLORS[i] }); });
-    var st = S.graph.getState(); st.expressions = ex; st.view = { xmin: S.win.xmin, xmax: S.win.xmax, ymin: S.win.ymin, ymax: S.win.ymax };
+    var st = S.graph.getState(); st.expressions = ex; st.home = true; st.view = { xmin: S.win.xmin, xmax: S.win.xmax, ymin: S.win.ymin, ymax: S.win.ymax };
     st.settings = Object.assign({}, st.settings, { angle: S.deg ? "deg" : "rad" }); S.graph.setState(st);
   }
   function yValue(i, x) { try { return SatyaGraph.evaluate(prep(yText(i).replace(/\bx\b/g, "(" + x + ")"))); } catch (e) { return NaN; } }

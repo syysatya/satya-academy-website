@@ -24,6 +24,7 @@
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
+<script src="/sat-insights.js"></script>
 <script src="/markdown.js"></script>
 <script src="/flag.js"></script>
 <script src="/tools/lib/math-text.js"></script>
@@ -32,6 +33,7 @@
 <script src="/pdf-notes.js"></script>
 <script src="/course-logo.js"></script>
 <script src="/course-page.js"></script>
+<script src="/lesson-study.js"></script>
 <script>
 const LETTERS = "ABCDE";
 const LEVELS = { "": "Not started", attempted: "Attempted", familiar: "Familiar", proficient: "Proficient", mastered: "Mastered" };
@@ -98,6 +100,7 @@ async function viewLesson(id) {
   draw($("#main"));
   PdfNotes.mount($("#main .pdfnotes"));
   quizIntro();
+  LessonStudy.lesson($("#main"), d);
   Q.frqs.forEach((q) => { const el = document.createElement("div"); el.className = "card frq"; $("#frqs").append(el); frqForm(el, q); });
   if ($("#hwgo")) $("#hwgo").addEventListener("click", (e) => { e.preventDefault(); $("#quiz").scrollIntoView({ behavior: "smooth" }); });
   const jq = $("#jumpquiz"); if (jq) jq.addEventListener("click", () => $("#quiz").scrollIntoView({ behavior: "smooth" }));
@@ -193,6 +196,7 @@ async function finish() {
   let r;
   try { r = await api(`/api/learn/lessons/${Q.lesson.id}/quiz`, { json: { answers: Q.answers } }); } catch (e) { toast(e.message, true); return; }
   const up = ORDER.indexOf(r.mastery) > ORDER.indexOf(r.previousMastery || "");
+  if (r.saved) LessonStudy.quizDone(Q.lesson, r);
   Q.result = { attempts: r.attempts, bestScore: r.bestScore, lastScore: r.score, mastery: r.mastery };
   $("#quiz").innerHTML = `<div class="card quizdone"><p class="eyebrow">QUIZ COMPLETE</p>
     <div class="bigscore">${r.right} / ${r.total}<span>${r.score}%</span></div>

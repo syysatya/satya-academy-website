@@ -48,11 +48,13 @@
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
+<script src="/sat-insights.js"></script>
 <script src="/chat.js"></script>
 <script src="/viewas.js" defer></script>
 <script src="/availability.js"></script>
 <script src="/course-logo.js"></script>
 <script src="/course-page.js"></script>
+<script src="/lesson-study.js"></script>
 <script>
 const S = { user: null, courses: [], classes: [], classFilter: "upcoming", loaded: false, rs: null, edit: null };
 const pct = (d, t) => (t ? Math.round((100 * d) / t) : 0);
@@ -561,7 +563,7 @@ function hwBody(a) {
   return `${a.instructions ? `<p class="pre">${esc(a.instructions)}</p>` : ""}${a.fileKey ? `<p><a href="${fileUrl(a.fileKey)}" target="_blank" rel="noopener">Open ${esc(a.fileName || "the worksheet")}</a></p>` : ""}
   ${b === "marked" ? `${a.feedback ? `<h3>Feedback from your teacher</h3><p class="pre">${esc(a.feedback)}</p>` : ""}<h3>Your answer</h3>${a.answerText ? `<p class="pre">${esc(a.answerText)}</p>` : ""}${a.answerFileKey ? `<p><a href="${fileUrl(a.answerFileKey)}" target="_blank" rel="noopener">${esc(a.answerFileName || "Your file")}</a></p>` : ""}` :
   `<form data-submit="${a.id}"><label for="ans-${a.id}">Your answer</label><textarea id="ans-${a.id}">${esc(a.answerText || "")}</textarea>
-  <label for="file-${a.id}">Attach a photo or PDF (optional)</label><input id="file-${a.id}" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">${a.answerFileKey ? `<p class="hint">Already attached: <a href="${fileUrl(a.answerFileKey)}" target="_blank" rel="noopener">${esc(a.answerFileName || "your file")}</a></p>` : ""}
+  <label for="file-${a.id}">Attach a photo, PDF or Excel file (optional)</label><input id="file-${a.id}" type="file" accept=".xlsx,.csv,.pdf,.png,.jpg,.jpeg,.webp">${a.answerFileKey ? `<p class="hint">Already attached: <a href="${fileUrl(a.answerFileKey)}" target="_blank" rel="noopener">${esc(a.answerFileName || "your file")}</a></p>` : ""}
   <div class="actions"><button class="btn" type="submit">${sf ? "Hand in again" : "Hand in homework"}</button></div></form>`}`;
 }
 function bindHwSubmit(after) {

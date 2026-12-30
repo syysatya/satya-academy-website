@@ -3,6 +3,7 @@
 //   POST /api/admin/sessions/new              {title, kind, teacherId, studentIds, date, time, tz, minutes, meetUrl, repeat, force}
 //                                             repeat: null | {days: [0-6], count} | {days, until: "YYYY-MM-DD"}
 //   POST /api/admin/sessions/<id>/cancel      {following}  only for sessions made here
+//   POST /api/admin/sessions/<id>/change      {kind: "move", date, time, tz, minutes, note, force} | {kind: "cancel", note}   one class, Google Calendar or site
 // Every session belongs to a calendar row (calendar_sources), because teachers, students, pay and invoices all hang on it.
 // Sessions made here use a site calendar, one per teacher + students, with an id Google never has:
 //   site:c:<uuid>  a normal class: billed to the student and paid to the teacher like any other
@@ -11,7 +12,8 @@
 // (new time, cancel, make-up) are therefore carried out here, not by the script (applySiteMove, applySiteBooking).
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text } from "./platform";
-import { validTimeZone } from "./reschedule-slots";
+import { type Block, validTimeZone } from "./reschedule-slots";
+import { loadBusy } from "./availability";
 import { sendTo } from "./reminders";
 
 type Row = Record<string, unknown>;
@@ -45,8 +47,8 @@ const realDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\
 // ---------- routes ----------
 export async function handleQuickSessions(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
-  const cancel = p.match(/^\/api\/admin\/sessions\/(\d+)\/cancel$/);
-  if (p !== "/api/admin/sessions/options" && p !== "/api/admin/sessions/new" && !cancel) return null;
+  const cancel = p.match(/^\/api\/admin\/sessions\/(\d+)\/cancel$/), change = p.match(/^\/api\/admin\/sessions\/(\d+)\/change$/);
+  if (p !== "/api/admin/sessions/options" && p !== "/api/admin/sessions/new" && !cancel && !change) return null;
   try {
     const user = await currentUser(request, env);
     if (!user || user.role !== "admin") return fail("Admin only.", 403);
@@ -55,6 +57,7 @@ export async function handleQuickSessions(request: Request, env: Env): Promise<R
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
     const b = await readJson(request);
+    if (change) return await changeSession(env, user.id, Number(change[1]), b);
     return cancel ? await cancelSession(env.DB, Number(cancel[1]), b.following === true) : await create(env, b);
   } catch (e) {
     console.error("Quick sessions error", e);
@@ -107,16 +110,7 @@ async function create(env: Env, b: Row): Promise<Response> {
   // Clashes with this teacher's or these students' other classes. The admin can go ahead anyway.
   const iso = (ms: number) => new Date(ms).toISOString(), last = starts[starts.length - 1] + minutes * 60000;
   if (b.force !== true) {
-    const busy = (await db.prepare(`SELECT s.title, s.start_at AS s, s.end_at AS e FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id
-        WHERE cs.ignored = 0 AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.start_at > ?1 AND s.start_at < ?2 AND s.end_at > ?3
-          AND ((EXISTS (SELECT 1 FROM calendar_students x WHERE x.calendar_id = cs.calendar_id) OR cs.calendar_id LIKE 'site:%')
-            AND (cs.teacher_id IS ?4 OR (?4 IS NULL AND cs.teacher_id IN (SELECT id FROM teachers WHERE user_id IS NOT NULL)))
-            OR EXISTS (SELECT 1 FROM calendar_students x WHERE x.calendar_id = cs.calendar_id AND x.user_id IN (SELECT value FROM json_each(?5))))
-        ORDER BY s.start_at`).bind(iso(starts[0] - DAY), iso(last), iso(starts[0]), teacherId, list).all<Row>()).results
-      .concat((await db.prepare(`SELECT 'Demo – ' || student_name AS title, demo_at AS s, strftime('%Y-%m-%dT%H:%M:%fZ', demo_at, '+' || demo_minutes || ' minutes') AS e FROM trial_requests
-        WHERE demo_at IS NOT NULL AND status <> 'closed' AND demo_at > ?1 AND demo_at < ?2 AND teacher_id IS NOT NULL
-          AND (teacher_id IS ?3 OR (?3 IS NULL AND teacher_id IN (SELECT id FROM teachers WHERE user_id IS NOT NULL)))`).bind(iso(starts[0] - DAY), iso(last), teacherId).all<Row>()).results);
-    const clashes = busy.filter((x) => starts.some((s) => s < Date.parse(String(x.e)) && Date.parse(String(x.s)) < s + minutes * 60000));
+    const clashes = await clashesFor(db, teacherId, list, starts, minutes);
     if (clashes.length) return json({ clashes: clashes.slice(0, 5).map((x) => ({ title: x.title, startAt: x.s })), more: Math.max(0, clashes.length - 5) });
   }
 
@@ -151,6 +145,79 @@ async function create(env: Env, b: Row): Promise<Response> {
   await sendTo(env, { id: Number(made!.id), title, start_at: iso(starts[0]), calendar_id: cal, teacher_id: teacherId, teacher_user: null, cal_name: "" },
     `📅 New session: ${title}`, `${starts.length > 1 ? `${starts.length} sessions, first on ` : ""}${when}, ${minutes} minutes.`).catch((e) => console.error("New session alert failed", e));
   return json({ ok: true, id: made!.id, count: starts.length, firstAt: iso(starts[0]), noRate: !free && !rate });
+}
+
+// Other classes and demos of this teacher (null = the admin) or these students (JSON list of ids) at these start times.
+async function clashesFor(db: D1Database, teacherId: number | null, list: string, starts: number[], minutes: number, exceptId = 0): Promise<Row[]> {
+  const iso = (ms: number) => new Date(ms).toISOString(), last = starts[starts.length - 1] + minutes * 60000;
+  const busy = (await db.prepare(`SELECT s.title, s.start_at AS s, s.end_at AS e FROM calendar_sources cs CROSS JOIN class_sessions s ON s.calendar_id = cs.calendar_id
+      WHERE cs.ignored = 0 AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.id <> ?6 AND s.start_at > ?1 AND s.start_at < ?2 AND s.end_at > ?3
+        AND ((EXISTS (SELECT 1 FROM calendar_students x WHERE x.calendar_id = cs.calendar_id) OR cs.calendar_id LIKE 'site:%')
+          AND (cs.teacher_id IS ?4 OR (?4 IS NULL AND cs.teacher_id IN (SELECT id FROM teachers WHERE user_id IS NOT NULL)))
+          OR EXISTS (SELECT 1 FROM calendar_students x WHERE x.calendar_id = cs.calendar_id AND x.user_id IN (SELECT value FROM json_each(?5))))
+      ORDER BY s.start_at`).bind(iso(starts[0] - DAY), iso(last), iso(starts[0]), teacherId, list, exceptId).all<Row>()).results
+    .concat((await db.prepare(`SELECT 'Demo – ' || student_name AS title, demo_at AS s, strftime('%Y-%m-%dT%H:%M:%fZ', demo_at, '+' || demo_minutes || ' minutes') AS e FROM trial_requests
+      WHERE demo_at IS NOT NULL AND status <> 'closed' AND demo_at > ?1 AND demo_at < ?2 AND teacher_id IS NOT NULL
+        AND (teacher_id IS ?3 OR (?3 IS NULL AND teacher_id IN (SELECT id FROM teachers WHERE user_id IS NOT NULL)))`).bind(iso(starts[0] - DAY), iso(last), teacherId).all<Row>()).results);
+  return busy.filter((x) => starts.some((s) => s < Date.parse(String(x.e)) && Date.parse(String(x.s)) < s + minutes * 60000));
+}
+
+// ---------- the admin moves or cancels one class ----------
+// Kept as an already approved request (class_reschedule_requests) in the admin's own name, so it uses the same road as a student's:
+// a session made on the site changes at once, and the Google script moves or deletes a Google Calendar class on its next run (every 15 minutes).
+async function changeSession(env: Env, adminId: number, id: number, b: Row): Promise<Response> {
+  const db = env.DB, now = Date.now(), cancel = b.kind === "cancel";
+  if (!cancel && b.kind !== "move") return fail("Choose a new time or cancel.");
+  const s = await db.prepare(`SELECT s.id, s.calendar_id, s.title, s.start_at, s.end_at, cs.teacher_id FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id
+    WHERE s.id = ? AND s.gcal_status = 'confirmed' AND s.hidden = 0`).bind(id).first<Row>();
+  if (!s) return fail("Session not found.", 404);
+  const from = Date.parse(String(s.start_at)), to = Date.parse(String(s.end_at)), site = isSiteCalendar(s.calendar_id), iso = (ms: number) => new Date(ms).toISOString();
+  if (from <= now) return fail("This class has already started, so it can't be changed here.", 409);
+  let start = from, end = to;
+  if (!cancel) {
+    const tz = text(b.tz, 60), minutes = Number(b.minutes);
+    if (!realDate(b.date) || typeof b.time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(b.time)) return fail("Choose a date and time.");
+    if (!tz || !validTimeZone(tz)) return fail("Choose a time zone.");
+    if (!Number.isInteger(minutes) || minutes < 15 || minutes > 240) return fail("Choose a length.");
+    start = wallToUtc(b.date, b.time, tz); end = start + minutes * 60000;
+    if (start <= now) return fail("That time has already passed.");
+    if (start === from && end === to) return fail("That is the time it already has.");
+    if (!site) { // the script refuses a time that is busy in the admin's Google calendars, so say it now
+      const own = (x: Block) => x[0] === from && x[1] === to;
+      if ((await loadBusy(db)).blocks.some((x) => !own(x) && start < x[1] && x[0] < end)) return fail("Your Google Calendar is busy at that time, so Google can't move the class there. Choose another time.", 409);
+    }
+    if (b.force !== true) {
+      const list = JSON.stringify((await db.prepare("SELECT user_id AS id FROM calendar_students WHERE calendar_id = ?").bind(s.calendar_id).all<Row>()).results.map((x) => x.id));
+      const own = await db.prepare("SELECT 1 AS ok FROM teachers WHERE id = ? AND user_id IS NOT NULL").bind(s.teacher_id).first();
+      const clashes = await clashesFor(db, own ? null : (s.teacher_id as number | null), list, [start], (end - start) / 60000, id);
+      if (clashes.length) return json({ clashes: clashes.slice(0, 5).map((x) => ({ title: x.title, startAt: x.s })), more: Math.max(0, clashes.length - 5) });
+    }
+  }
+  const note = text(b.note, 300);
+  const out = await db.batch([ // the admin's change answers any request that was still open for this class
+    db.prepare("UPDATE class_reschedule_requests SET status = CASE status WHEN 'pending' THEN 'declined' ELSE 'withdrawn' END, note = 'Changed by the admin.', decided_at = datetime('now') WHERE session_id = ? AND status IN ('pending', 'approved')").bind(id),
+    db.prepare(`INSERT INTO class_reschedule_requests (session_id, user_id, old_start_at, old_end_at, new_start_at, new_end_at, status, note, kind, decided_at) VALUES (?, ?, ?, ?, ?, ?, 'approved', ?, ?, datetime('now'))`)
+      .bind(id, adminId, s.start_at, s.end_at, iso(start), iso(end), note, cancel ? "cancel" : "move")]);
+  const request = Number(out[1].meta.last_row_id);
+  if (site) { await applySiteMove(db, request); await tellClassChanged(env, request); }
+  return json({ ok: true, waiting: !site });
+}
+
+/** Tells the teacher, students and parents about a change the admin made, once it is really done. Students' own requests are answered elsewhere. */
+export async function tellClassChanged(env: Env, requestId: number) {
+  try {
+    const r = await env.DB.prepare(`SELECT r.kind, r.note, r.old_start_at, r.new_start_at, s.id, s.title, s.calendar_id, cs.teacher_id, cs.name AS cal_name, t.user_id AS teacher_user,
+        (SELECT x.time_zone FROM calendar_students st JOIN users x ON x.id = st.user_id WHERE st.calendar_id = s.calendar_id AND COALESCE(x.time_zone, '') <> '' LIMIT 1) AS tz
+      FROM class_reschedule_requests r JOIN users u ON u.id = r.user_id AND u.role = 'admin' JOIN class_sessions s ON s.id = r.session_id JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id LEFT JOIN teachers t ON t.id = cs.teacher_id
+      WHERE r.id = ? AND r.status = 'done'`).bind(requestId).first<Row>();
+    if (!r) return;
+    await env.DB.prepare("DELETE FROM class_reminders WHERE session_id = ?").bind(r.id).run(); // the new time gets its own reminders
+    const at = (v: unknown, tz: string) => new Date(String(v)).toLocaleString("en-IN", { timeZone: tz, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    const tz = String(r.tz || ""), both = (v: unknown) => at(v, "Asia/Kolkata") + " India time" + (tz && validTimeZone(tz) && !/^Asia\/(Kolkata|Calcutta)$/.test(tz) ? ` / ${at(v, tz)} ${tz.split("/").pop()!.replace(/_/g, " ")} time` : "");
+    const name = String(r.title || r.cal_name || "Your class"), why = r.note ? ` ${r.note}` : "";
+    await sendTo(env, { id: Number(r.id), title: name, start_at: String(r.new_start_at), calendar_id: String(r.calendar_id), teacher_id: r.teacher_id as number | null, teacher_user: r.teacher_user as number | null, cal_name: String(r.cal_name || "") },
+      r.kind === "cancel" ? `❌ Class cancelled: ${name}` : `📅 Class moved: ${name}`, (r.kind === "cancel" ? `The class on ${both(r.old_start_at)} is cancelled.` : `New time: ${both(r.new_start_at)}. It was ${both(r.old_start_at)}.`) + why);
+  } catch (e) { console.error("Class change alert failed", e); }
 }
 
 // On the test site, class ids also arrive from the live site (class-mirror.ts); its own sessions start at 500,000,001 so that

@@ -70,9 +70,165 @@
      ],
      "correctIndex": 3,
      "explanation": "$\\frac{1}{n} - \\frac{1}{n + 1}$ telescopes: $S_n = 1 - \\frac{1}{n + 1}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph shows the partial sums $S_n$ of the series $\\displaystyle\\sum_{n=1}^\\infty a_n$. The dots approach the dashed line.\n\n![Graph of the partial sums S_n](/course-img/ap-calc/u10-partial.svg)\n\nWhat is the sum of the series?",
+     "choices": [
+      "There is no sum, because no dot reaches the line",
+      "$2$",
+      "$0$",
+      "$4$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The sum is $\\displaystyle\\lim_{n \\to \\infty} S_n$. The dots approach height $4$. The partial sums do not have to reach it."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The table shows partial sums of $\\displaystyle\\sum_{n=1}^\\infty a_n$.\n\n| $n$ | $1$ | $2$ | $3$ | $4$ |\n|---|---|---|---|---|\n| $S_n$ | $5$ | $8$ | $6$ | $10$ |\n\nWhat is $a_3$?",
+     "choices": [
+      "$6$",
+      "$2$",
+      "$-2$",
+      "$19$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$a_3 = S_3 - S_2 = 6 - 8 = -2$. The choice $19$ adds the partial sums."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph shows the partial sums $S_n$ of the series $\\displaystyle\\sum_{n=1}^\\infty a_n$.\n\n![Graph of the partial sums S_n](/course-img/ap-calc/u10-partial.svg)\n\nWhat is $a_2$?",
+     "choices": [
+      "$-1$",
+      "$1$",
+      "$3$",
+      "$5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "From the graph $S_1 = 2$ and $S_2 = 3$, so $a_2 = S_2 - S_1 = 1$. The choice $3$ is $S_2$, not $a_2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\left(e^{1/n} - e^{1/(n+1)}\\right) =$",
+     "choices": [
+      "$e - 1$",
+      "It diverges",
+      "$1$",
+      "$e$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The middle terms cancel, so $S_n = e - e^{1/(n+1)}$. As $n \\to \\infty$, $e^{1/(n+1)} \\to e^0 = 1$, not $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=3}^\\infty a_n = 10$, with $a_1 = 4$ and $a_2 = -1$. What is $\\displaystyle\\sum_{n=1}^\\infty a_n$?",
+     "choices": [
+      "$10$",
+      "$15$",
+      "$7$",
+      "$13$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Add the two missing terms: $10 + 4 + (-1) = 13$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The partial sums of $\\displaystyle\\sum_{n=1}^\\infty a_n$ are $S_n = 5 - \\dfrac{3}{n^2}$. Which statement is true?",
+     "choices": [
+      "$\\displaystyle\\lim_{n \\to \\infty} a_n = 0$ and the sum of the series is $0$",
+      "$\\displaystyle\\lim_{n \\to \\infty} a_n = 5$ and the sum of the series is $5$",
+      "$\\displaystyle\\lim_{n \\to \\infty} a_n = 0$ and the sum of the series is $5$",
+      "$\\displaystyle\\lim_{n \\to \\infty} a_n = 5$ and the series diverges"
+     ],
+     "correctIndex": 2,
+     "explanation": "$S_n \\to 5$, so the sum is $5$. Then $a_n = S_n - S_{n-1} \\to 5 - 5 = 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "What is the fourth partial sum of $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{\\sin n}{n}$?",
+     "choices": [
+      "$1.343$",
+      "$1.154$",
+      "$0.070$",
+      "$-0.189$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$S_4 = \\sin 1 + \\frac{\\sin 2}{2} + \\frac{\\sin 3}{3} + \\frac{\\sin 4}{4} \\approx 1.154$. The choice $-0.189$ is only the fourth term, and $0.070$ uses degree mode."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "What is true about $\\displaystyle\\sum_{n=1}^\\infty \\ln\\left(\\dfrac{n}{n + 1}\\right)$?",
+     "choices": [
+      "It diverges, because $S_n = -\\ln(n + 1) \\to -\\infty$",
+      "It converges to $0$, because $\\ln\\left(\\frac{n}{n + 1}\\right) \\to 0$",
+      "It converges to $1$, because $\\frac{n}{n + 1} \\to 1$",
+      "It converges to $-\\ln 2$, because all the other terms cancel"
+     ],
+     "correctIndex": 0,
+     "explanation": "Each term is $\\ln n - \\ln(n + 1)$. The middle terms cancel and $S_n = \\ln 1 - \\ln(n + 1)$, which has no finite limit."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The partial sums of $\\sum a_n$ are $S_n = \\dfrac{2n}{n + 1}$. A student writes: \"$\\displaystyle\\lim_{n \\to \\infty} \\frac{2n}{n + 1} = 2 \\ne 0$, so $\\sum a_n$ diverges.\" What is wrong?",
+     "choices": [
+      "Nothing is wrong",
+      "The series converges, but its sum cannot be found from $S_n$",
+      "The limit is $0$, so the series converges to $0$",
+      "$2$ is the limit of the partial sums, not of the terms, so the series converges to $2$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The test that uses \"$\\ne 0$\" is about $a_n$. Here we have $S_n$, and its limit **is** the sum of the series."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The partial sums of a series are $S_n = 6 - 5(0.8)^n$. What is the least $n$ for which $S_n$ is within $0.01$ of the sum of the series?",
+     "choices": [
+      "$21$",
+      "$6$",
+      "$28$",
+      "$27$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The sum is $6$. We need $5(0.8)^n < 0.01$, so $(0.8)^n < 0.002$ and $n > \\frac{\\ln 0.002}{\\ln 0.8} \\approx 27.85$. The choice $21$ forgets the $5$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Working from partial sums",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "The partial sums of the series $\\displaystyle\\sum_{n=1}^\\infty a_n$ are $S_n = \\dfrac{4n}{2n + 1}$.\n\n**Part A** Find $a_1$ and $a_2$.\n\n**Part B** Does the series converge? If it does, find its sum. Give a reason.\n\n**Part C** Find $\\displaystyle\\sum_{n=3}^\\infty a_n$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: a_1 = 4/3"
+      },
+      {
+       "points": 1,
+       "criterion": "A: a_2 = S_2 - S_1 = 4/15"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Converges to 2, because the limit of S_n is 2"
+      },
+      {
+       "points": 1,
+       "criterion": "C: 2 - S_2 = 2/5"
+      }
+     ],
+     "solution": "**A** $a_1 = S_1 = \\dfrac{4}{3}$. $\\;a_2 = S_2 - S_1 = \\dfrac{8}{5} - \\dfrac{4}{3} = \\dfrac{4}{15}$.\n\n**B** Yes. $\\displaystyle\\lim_{n \\to \\infty} S_n = \\lim_{n \\to \\infty} \\dfrac{4n}{2n + 1} = 2$, a finite number, so the series converges to $2$.\n\n**C** Take away the first two terms: $2 - S_2 = 2 - \\dfrac{8}{5} = \\dfrac{2}{5}$."
+    }
+   ],
    "focus": "**BC only**\n:::key Sequence and series\n- **Sequence** $\\{a_n\\}$: a list. **Series** $\\displaystyle\\sum a_n$: a sum.\n- **Partial sum:** $S_n = a_1 + a_2 + \\cdots + a_n$\n- $\\displaystyle\\sum_{n=1}^\\infty a_n = \\lim_{n \\to \\infty} S_n$. If the limit is a number, the series **converges**. If not, it **diverges**.\n:::\n$a_n$ is the $n$th **term**. $S_n$ is the $n$th **partial sum**. Also $a_n = S_n - S_{n-1}$.\n\n:::example Given $S_n$\n$S_n = \\dfrac{3n}{n + 2}$. Find the sum of the series and $a_3$.\n:::solution\nSum: $\\displaystyle\\lim_{n \\to \\infty}\\dfrac{3n}{n + 2} = 3$. $a_3 = S_3 - S_2 = \\dfrac{9}{5} - \\dfrac{6}{4} = \\dfrac{3}{10}$.\n:::\n:::\n:::example Telescoping\n$\\displaystyle\\sum_{n=1}^\\infty \\left(\\dfrac{1}{n} - \\dfrac{1}{n + 2}\\right)$: most terms cancel. $S_n = 1 + \\dfrac{1}{2} - \\dfrac{1}{n + 1} - \\dfrac{1}{n + 2} \\to \\dfrac{3}{2}$.\n:::\n:::warning\n$\\displaystyle\\lim_{n \\to \\infty} a_n$ and $\\displaystyle\\lim_{n \\to \\infty} S_n$ are different questions. Read which one is given.\n:::"
   },
   {
@@ -144,9 +300,165 @@
      ],
      "correctIndex": 0,
      "explanation": "$\\left|\\frac{x - 1}{4}\\right| < 1$. Sum $\\dfrac{1}{1 - \\frac{x - 1}{4}}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$12 - 8 + \\dfrac{16}{3} - \\dfrac{32}{9} + \\cdots =$",
+     "choices": [
+      "$\\dfrac{36}{5}$",
+      "$36$",
+      "$-\\dfrac{36}{5}$",
+      "$4$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The first term is $12$ and the ratio is $-\\frac{2}{3}$, so the sum is $\\frac{12}{1 + 2/3} = \\frac{36}{5}$. The choice $36$ uses ratio $+\\frac{2}{3}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=0}^\\infty \\dfrac{5 \\cdot 2^n}{7^{n+1}} =$",
+     "choices": [
+      "$7$",
+      "$\\dfrac{5}{2}$",
+      "$\\dfrac{5}{7}$",
+      "$1$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The first term ($n = 0$) is $\\frac{5}{7}$ and the ratio is $\\frac{2}{7}$: $\\frac{5/7}{5/7} = 1$. The choice $7$ uses $5$ as the first term."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A square has area $16$. One quarter of it is shaded. Then one quarter of the top-right small square is shaded, and the pattern goes on forever.\n\n![Graph of the square with the shaded pattern](/course-img/ap-calc/u10-square.svg)\n\nWhat is the total shaded area?",
+     "choices": [
+      "$16$",
+      "$5$",
+      "$\\dfrac{16}{3}$",
+      "$8$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The shaded squares have areas $4, 1, \\frac{1}{4}, \\ldots$ The sum is $\\frac{4}{1 - 1/4} = \\frac{16}{3}$. The choice $5$ stops after two squares."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{2^n + 3^n}{6^n} =$",
+     "choices": [
+      "$\\dfrac{1}{2}$",
+      "$\\dfrac{3}{2}$",
+      "$\\dfrac{7}{2}$",
+      "$5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Split it: $\\sum\\left(\\frac{1}{3}\\right)^n + \\sum\\left(\\frac{1}{2}\\right)^n = \\frac{1/3}{2/3} + \\frac{1/2}{1/2} = \\frac{1}{2} + 1$. The choice $\\frac{7}{2}$ starts at $n = 0$, and $5$ adds $2^n + 3^n$ to get $5^n$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The decimal $0.272727\\ldots$ is a geometric series with first term $\\dfrac{27}{100}$. Which gives its ratio and its value?",
+     "choices": [
+      "Ratio $\\dfrac{1}{100}$, value $\\dfrac{3}{11}$",
+      "Ratio $\\dfrac{1}{10}$, value $\\dfrac{3}{10}$",
+      "Ratio $\\dfrac{1}{100}$, value $\\dfrac{27}{100}$",
+      "Ratio $\\dfrac{27}{100}$, value $\\dfrac{27}{73}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$0.27 + 0.0027 + \\cdots$: each term is $\\frac{1}{100}$ of the one before. The value is $\\frac{27/100}{99/100} = \\frac{27}{99} = \\frac{3}{11}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes $\\displaystyle\\sum_{n=0}^\\infty 2\\left(\\dfrac{3}{2}\\right)^n = \\dfrac{2}{1 - \\frac{3}{2}} = -4$. What is wrong?",
+     "choices": [
+      "The first term should be $3$, so the sum is $-6$",
+      "Nothing is wrong",
+      "The sum should be $4$, because all the terms are positive",
+      "The formula needs $|r| < 1$. Here $r = \\frac{3}{2}$, so the series diverges"
+     ],
+     "correctIndex": 3,
+     "explanation": "The terms grow, so there is no sum. A negative \"sum\" of positive terms is a sign that the formula does not apply."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "A patient takes $50$ mg of a medicine every day at the same time. Each day, $35\\%$ of the medicine in the body is still there when the next dose is taken. In the long run, about how much is in the body just **after** a dose?",
+     "choices": [
+      "$67.500$ mg",
+      "$26.923$ mg",
+      "$76.923$ mg",
+      "$142.857$ mg"
+     ],
+     "correctIndex": 2,
+     "explanation": "Just after a dose: $50 + 50(0.35) + 50(0.35)^2 + \\cdots = \\frac{50}{1 - 0.35} \\approx 76.923$. The choice $26.923$ is just **before** a dose."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $x > 0$, for which $x$ does $\\displaystyle\\sum_{n=0}^\\infty (\\ln x)^n$ converge, and to what?",
+     "choices": [
+      "$\\dfrac{1}{e} < x < e$, to $\\dfrac{\\ln x}{1 - \\ln x}$",
+      "$\\dfrac{1}{e} < x < e$, to $\\dfrac{1}{1 - \\ln x}$",
+      "$0 < x < 1$, to $\\dfrac{1}{1 - \\ln x}$",
+      "$0 < x < e$, to $\\dfrac{1}{1 - \\ln x}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The ratio is $\\ln x$. We need $-1 < \\ln x < 1$, so $e^{-1} < x < e$. The first term is $1$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "A ball is dropped from a height of $10$ feet. After each bounce it rises to $72\\%$ of the height before. What is the total distance it travels up and down?",
+     "choices": [
+      "$61.429$ feet",
+      "$35.714$ feet",
+      "$71.429$ feet",
+      "$25.714$ feet"
+     ],
+     "correctIndex": 0,
+     "explanation": "The first fall is $10$. After that every height is travelled twice: $10 + 2 \\cdot \\frac{7.2}{1 - 0.72} \\approx 61.429$. The choice $71.429$ also counts the first $10$ feet twice, and $35.714$ counts only the falls."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$S_n$ is the sum of the first $n$ terms of $3 + 3(0.9) + 3(0.9)^2 + \\cdots$. What is the least $n$ for which $S_n > 29$?",
+     "choices": [
+      "$30$",
+      "$10$",
+      "$32$",
+      "$33$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$S_n = \\frac{3(1 - 0.9^n)}{1 - 0.9} = 30(1 - 0.9^n)$. We need $0.9^n < \\frac{1}{30}$, so $n > \\frac{\\ln(1/30)}{\\ln 0.9} \\approx 32.28$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "A function made from a geometric series",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = \\displaystyle\\sum_{n=0}^\\infty 2\\left(\\dfrac{x}{3}\\right)^n$ for all $x$ where the series converges.\n\n**Part A** Find $f(1)$.\n\n**Part B** Find all values of $x$ for which the series converges. Give a reason.\n\n**Part C** Solve $f(x) = 8$. Then explain why $f(x) = \\dfrac{1}{2}$ has no solution.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: f(1) = 3"
+      },
+      {
+       "points": 1,
+       "criterion": "B: -3 < x < 3, because the ratio x/3 must satisfy |x/3| < 1"
+      },
+      {
+       "points": 1,
+       "criterion": "C: x = 9/4"
+      },
+      {
+       "points": 1,
+       "criterion": "C: The formula gives x = -9 for f(x) = 1/2, but the series diverges at x = -9"
+      }
+     ],
+     "solution": "**A** The first term is $2$ and the ratio is $\\dfrac{1}{3}$: $f(1) = \\dfrac{2}{1 - 1/3} = 3$.\n\n**B** The series is geometric with ratio $\\dfrac{x}{3}$. It converges only when $\\left|\\dfrac{x}{3}\\right| < 1$, so $-3 < x < 3$.\n\n**C** $\\dfrac{2}{1 - x/3} = 8$ gives $1 - \\dfrac{x}{3} = \\dfrac{1}{4}$, so $x = \\dfrac{9}{4}$, which is inside $(-3, 3)$. For $\\dfrac{1}{2}$ we get $1 - \\dfrac{x}{3} = 4$, so $x = -9$. This is outside $(-3, 3)$, where the series has no sum. So there is no solution."
+    }
+   ],
    "focus": "**BC only**\n:::key Geometric series\n$$\\sum_{n=0}^\\infty ar^n = a + ar + ar^2 + \\cdots = \\dfrac{a}{1 - r} \\quad \\text{if } |r| < 1$$\nIf $|r| \\ge 1$ it **diverges**. ($a \\ne 0$ is the **first term**, whatever the starting index.)\n:::\n:::example Write the first term\n$\\displaystyle\\sum_{n=2}^\\infty \\dfrac{3^{n+1}}{4^n}$\n:::solution\nFirst term ($n = 2$): $\\dfrac{27}{16}$. Ratio: $\\dfrac{3}{4}$. Sum: $\\dfrac{27/16}{1/4} = \\dfrac{27}{4}$.\n:::\n:::\n:::example With $x$\n$\\displaystyle\\sum_{n=0}^\\infty e^{nx} = \\sum (e^x)^n$ converges when $e^x < 1$, that is $x < 0$, to $\\dfrac{1}{1 - e^x}$.\n:::\n:::warning\nUse $\\dfrac{\\text{first term}}{1 - \\text{ratio}}$. If the sum starts at $n = 2$, the first term is not $a_0$.\n:::"
   },
   {
@@ -218,9 +530,165 @@
      ],
      "correctIndex": 1,
      "explanation": "Terms approach $\\frac{k}{4}$, which must be $0$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph shows the terms $a_n$ of a series. The dots approach the dashed line.\n\n![Graph of the terms a_n](/course-img/ap-calc/u10-terms.svg)\n\nWhat can we say about $\\displaystyle\\sum_{n=1}^\\infty a_n$?",
+     "choices": [
+      "It converges to $1$",
+      "It diverges, because the terms approach $1$, not $0$",
+      "It converges, because the terms are decreasing",
+      "The nth Term Test gives no conclusion"
+     ],
+     "correctIndex": 1,
+     "explanation": "Adding numbers close to $1$ forever gives a total that grows without bound. The graph shows the **terms**, not the partial sums."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "For which series does the nth Term Test give **no conclusion**?",
+     "choices": [
+      "$\\displaystyle\\sum \\dfrac{n}{n^2 + 4}$",
+      "$\\displaystyle\\sum \\dfrac{n^2}{n^2 + 4}$",
+      "$\\displaystyle\\sum \\dfrac{2^n}{n}$",
+      "$\\displaystyle\\sum (-1)^n$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Only $\\frac{n}{n^2 + 4} \\to 0$. The other terms approach $1$, have no limit, or grow without bound, so those series diverge."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What does the nth Term Test show about $\\displaystyle\\sum_{n=1}^\\infty n\\sin\\left(\\dfrac{1}{n}\\right)$?",
+     "choices": [
+      "It diverges, because the terms approach $\\infty$",
+      "It converges, because $\\sin\\left(\\frac{1}{n}\\right) \\to 0$",
+      "No conclusion, because the terms approach $0$",
+      "It diverges, because the terms approach $1$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Write $n\\sin\\left(\\frac{1}{n}\\right) = \\frac{\\sin(1/n)}{1/n}$. This is $\\frac{\\sin u}{u}$ with $u \\to 0$, so the limit is $1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What does the nth Term Test show about $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{2 \\cdot 3^n + 5}{3^{n+1}}$?",
+     "choices": [
+      "It diverges, because the terms approach $2$",
+      "It converges to $\\dfrac{2}{3}$",
+      "It diverges, because the terms approach $\\dfrac{2}{3}$",
+      "No conclusion, because the terms approach $0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\frac{2 \\cdot 3^n + 5}{3 \\cdot 3^n} = \\frac{2}{3} + \\frac{5}{3^{n+1}} \\to \\frac{2}{3}$. The choice $2$ forgets that $3^{n+1} = 3 \\cdot 3^n$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes: \"$\\displaystyle\\lim_{n \\to \\infty} \\frac{1}{\\sqrt{n}} = 0$, so $\\displaystyle\\sum \\frac{1}{\\sqrt{n}}$ converges by the nth Term Test.\" What is wrong?",
+     "choices": [
+      "The test shows that the series converges to $0$",
+      "Terms that approach $0$ give no conclusion, and this series diverges",
+      "The limit is not $0$",
+      "Nothing is wrong"
+     ],
+     "correctIndex": 1,
+     "explanation": "The nth Term Test can only prove divergence. This is a p-series with $p = \\frac{1}{2}$, so it diverges."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$a_n > 0$ for all $n$ and $\\displaystyle\\sum a_n$ converges. Which series must **diverge**?",
+     "choices": [
+      "$\\displaystyle\\sum \\dfrac{1}{a_n}$",
+      "$\\displaystyle\\sum (a_n)^2$",
+      "$\\displaystyle\\sum \\dfrac{a_n}{n}$",
+      "$\\displaystyle\\sum 5a_n$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Since $\\sum a_n$ converges, $a_n \\to 0$. So $\\frac{1}{a_n} \\to \\infty$, and the nth Term Test shows divergence. The other three converge."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Use a calculator to see what the terms of $\\displaystyle\\sum_{n=1}^\\infty \\left(1 + \\dfrac{0.3}{n}\\right)^{2n}$ approach. What can you conclude?",
+     "choices": [
+      "The terms approach $1$, so the series diverges",
+      "The terms approach about $1.350$, so the series diverges",
+      "The terms approach about $1.822$, so the series converges",
+      "The terms approach about $1.822$, so the series diverges"
+     ],
+     "correctIndex": 3,
+     "explanation": "For large $n$ the terms are close to $1.822$ (exactly $e^{0.6}$). This is not $0$, so the series diverges. The choice $1.350$ is $e^{0.3}$, which misses the $2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For which values of $k$ does the nth Term Test give **no conclusion** about $\\displaystyle\\sum_{n=1}^\\infty \\left(\\dfrac{k^2n + 1}{n + 2} - 4\\right)$?",
+     "choices": [
+      "$k = 4$ only",
+      "$k = 2$ only",
+      "$k = 2$ and $k = -2$",
+      "$k = 0$ only"
+     ],
+     "correctIndex": 2,
+     "explanation": "The terms approach $k^2 - 4$. The test gives no conclusion only when this limit is $0$, so $k = \\pm 2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The partial sums of $\\displaystyle\\sum_{n=1}^\\infty a_n$ are $S_n = \\sqrt{n}$. Which statement is true?",
+     "choices": [
+      "$a_n \\to \\infty$, so the series diverges by the nth Term Test",
+      "$a_n \\to 0$, but the series diverges because $S_n \\to \\infty$",
+      "$a_n \\to 0$, so the series converges",
+      "$a_n \\to 1$, so the series diverges by the nth Term Test"
+     ],
+     "correctIndex": 1,
+     "explanation": "$a_n = \\sqrt{n} - \\sqrt{n - 1} = \\frac{1}{\\sqrt{n} + \\sqrt{n - 1}} \\to 0$. The terms go to $0$, but too slowly for the sum to stay finite."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Let $a_n = \\dfrac{n^5}{2^n}$ for $n \\ge 1$. Which term is the largest, and what does the nth Term Test say about $\\displaystyle\\sum a_n$?",
+     "choices": [
+      "$a_7 \\approx 131.305$ is the largest; the test gives no conclusion",
+      "$a_8 = 128$ is the largest; the test gives no conclusion",
+      "There is no largest term; the series diverges",
+      "$a_7 \\approx 131.305$ is the largest; the series diverges, because the terms get so big"
+     ],
+     "correctIndex": 0,
+     "explanation": "A table shows the terms rise to $a_7$ and then fall. Exponential growth beats $n^5$, so $a_n \\to 0$. Only the limit matters for the test, not the early terms."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Using the nth Term Test correctly",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "**Part A** Use the nth Term Test on $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{5n^2 + 1}{2n^2 + 3n}$. State your conclusion.\n\n**Part B** What does the nth Term Test say about $\\displaystyle\\sum_{n=1}^\\infty \\ln\\left(\\dfrac{n + 1}{n}\\right)$? Show the limit.\n\n**Part C** Write the partial sum $S_n$ of the series in Part B as one logarithm. Use it to decide if the series converges or diverges.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Finds that the limit of the terms is 5/2"
+      },
+      {
+       "points": 1,
+       "criterion": "A: Concludes that the series diverges because this limit is not 0"
+      },
+      {
+       "points": 1,
+       "criterion": "B: The limit is ln 1 = 0, so the test gives no conclusion"
+      },
+      {
+       "points": 1,
+       "criterion": "C: S_n = ln(n + 1), which grows without bound, so the series diverges"
+      }
+     ],
+     "solution": "**A** $\\displaystyle\\lim_{n \\to \\infty} \\dfrac{5n^2 + 1}{2n^2 + 3n} = \\dfrac{5}{2} \\ne 0$, so the series diverges by the nth Term Test.\n\n**B** $\\dfrac{n + 1}{n} \\to 1$, so the terms approach $\\ln 1 = 0$. The test gives no conclusion.\n\n**C** Each term is $\\ln(n + 1) - \\ln n$. The middle terms cancel: $S_n = \\ln(n + 1) - \\ln 1 = \\ln(n + 1) \\to \\infty$. The series diverges, even though its terms approach $0$."
+    }
+   ],
    "focus": "**BC only**\n:::key nth Term Test\nIf $\\displaystyle\\lim_{n \\to \\infty} a_n \\ne 0$ (or does not exist), then $\\displaystyle\\sum a_n$ **diverges**.\n:::\n**Always try this first.** It takes a few seconds.\n\n:::warning\nIf $\\displaystyle\\lim_{n \\to \\infty} a_n = 0$, the test says **nothing**. $\\displaystyle\\sum\\dfrac{1}{n}$ has terms going to $0$ and still diverges. This test can never prove convergence.\n:::\n:::example Three quick checks\n- $\\displaystyle\\sum \\dfrac{3n^3 + 1}{8n^3 - n}$: terms $\\to \\dfrac{3}{8} \\ne 0$. **Diverges.**\n- $\\displaystyle\\sum \\cos\\left(\\dfrac{\\pi}{n}\\right)$: terms $\\to \\cos 0 = 1$. **Diverges.**\n- $\\displaystyle\\sum \\dfrac{n}{n^2 + 1}$: terms $\\to 0$. **No conclusion.** Use another test.\n:::\n:::tip Useful growth order\nFor large $n$: $\\ln n \\ll n^p \\ll a^n \\ll n! \\ll n^n$ (with $p > 0$, $a > 1$).\n:::"
   },
   {
@@ -292,9 +760,165 @@
      ],
      "correctIndex": 2,
      "explanation": "$a_2 + a_3 + \\cdots$ is a right Riemann sum of a decreasing function, so it is less than the integral."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which function meets all the conditions of the Integral Test on $[1, \\infty)$?",
+     "choices": [
+      "$f(x) = \\dfrac{\\sin x}{x}$",
+      "$f(x) = \\dfrac{1}{x - 3}$",
+      "$f(x) = \\dfrac{1}{x^2 + 4}$",
+      "$f(x) = \\dfrac{x}{x + 1}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\frac{1}{x^2 + 4}$ is positive, continuous and decreasing. The others are sometimes negative, are increasing, or are not continuous at $x = 3$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f$ is positive, continuous and decreasing for $x \\ge 1$, and $a_n = f(n)$. If $\\displaystyle\\int_1^\\infty f(x)\\,dx$ diverges, then $\\displaystyle\\sum_{n=1}^\\infty a_n$",
+     "choices": [
+      "converges",
+      "diverges",
+      "may converge or diverge",
+      "converges only if $a_n \\to 0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "When the conditions hold, the series and the integral do the same thing."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f$ is positive, continuous and decreasing, and $a_n = f(n)$. The rectangles have width $1$.\n\n![Graph of f with four rectangles below the curve](/course-img/ap-calc/u10-rect-right.svg)\n\nWhich inequality does the picture show?",
+     "choices": [
+      "$a_2 + a_3 + a_4 + a_5 < \\displaystyle\\int_1^5 f(x)\\,dx$",
+      "$a_2 + a_3 + a_4 + a_5 > \\displaystyle\\int_1^5 f(x)\\,dx$",
+      "$a_1 + a_2 + a_3 + a_4 = \\displaystyle\\int_1^5 f(x)\\,dx$",
+      "$a_1 + a_2 + a_3 + a_4 < \\displaystyle\\int_1^5 f(x)\\,dx$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Each rectangle touches the curve at its **right** side, so the heights are $f(2), f(3), f(4), f(5)$. The rectangles lie below the curve."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f$ is positive, continuous and decreasing, $a_n = f(n)$, and $\\displaystyle\\int_1^\\infty f(x)\\,dx = \\infty$. The rectangles have width $1$ and go on forever.\n\n![Graph of f with four rectangles above the curve](/course-img/ap-calc/u10-rect-left.svg)\n\nHow does the picture explain why $\\sum a_n$ diverges?",
+     "choices": [
+      "The heights of the rectangles do not approach $0$",
+      "The rectangles have total area $a_2 + a_3 + \\cdots$, and they lie under the curve",
+      "The rectangles have exactly the same area as the region under the curve",
+      "The rectangles have total area $a_1 + a_2 + \\cdots$, and they cover the infinite area under the curve"
+     ],
+     "correctIndex": 3,
+     "explanation": "The heights are $f(1), f(2), \\ldots$ (left sides). The rectangles are above the curve, so their total area is more than an infinite area."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What does the Integral Test show about $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n^2 + 1}$?",
+     "choices": [
+      "It converges, and its sum is $\\dfrac{\\pi}{4}$",
+      "It converges, because $\\displaystyle\\int_1^\\infty \\frac{dx}{x^2 + 1} = \\frac{\\pi}{2}$",
+      "It converges, because $\\displaystyle\\int_1^\\infty \\frac{dx}{x^2 + 1} = \\frac{\\pi}{4}$",
+      "It diverges, because $\\displaystyle\\int_1^\\infty \\frac{dx}{x^2 + 1} = \\infty$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\left[\\arctan x\\right]_1^\\infty = \\frac{\\pi}{2} - \\frac{\\pi}{4} = \\frac{\\pi}{4}$. The integral is finite, so the series converges, but its sum is a different number."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is true about $\\displaystyle\\sum_{n=2}^\\infty \\dfrac{1}{n(\\ln n)^2}$?",
+     "choices": [
+      "It diverges, because $\\ln(\\ln x) \\to \\infty$",
+      "It converges, because $\\displaystyle\\int_2^\\infty \\frac{dx}{x(\\ln x)^2} = \\frac{1}{\\ln 2}$",
+      "It converges, and its sum is $\\dfrac{1}{\\ln 2}$",
+      "It diverges, because $\\displaystyle\\sum \\frac{1}{n}$ diverges"
+     ],
+     "correctIndex": 1,
+     "explanation": "With $u = \\ln x$, $\\int \\frac{du}{u^2} = -\\frac{1}{u}$, so the integral is $0 + \\frac{1}{\\ln 2}$. The antiderivative $\\ln(\\ln x)$ belongs to $\\frac{1}{x\\ln x}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Let $f(x) = xe^{-x}$, which is decreasing for $x \\ge 1$. How much greater is $\\displaystyle\\sum_{n=1}^4 f(n)$ than $\\displaystyle\\int_1^5 f(x)\\,dx$?",
+     "choices": [
+      "$0.166$",
+      "$0.861$",
+      "$0.217$",
+      "$0.200$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The sum is about $0.8612$ and the integral is about $0.6953$. The choice $0.217$ integrates only to $4$, and $0.200$ adds five terms."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For which values of $p$ does $\\displaystyle\\sum_{n=2}^\\infty \\dfrac{1}{n(\\ln n)^p}$ converge?",
+     "choices": [
+      "$p \\ge 1$",
+      "All values of $p$",
+      "$p > 0$",
+      "$p > 1$"
+     ],
+     "correctIndex": 3,
+     "explanation": "With $u = \\ln x$ the integral becomes $\\displaystyle\\int_{\\ln 2}^\\infty \\frac{du}{u^p}$, which is finite only when $p > 1$. At $p = 1$ it is $\\ln(\\ln x)$, which grows without bound."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A student says: \"The Integral Test cannot be used for $\\displaystyle\\sum_{n=1}^\\infty n^2e^{-n}$, because $f(x) = x^2e^{-x}$ increases from $x = 1$ to $x = 2$.\" Which reply is correct?",
+     "choices": [
+      "The test cannot be used, because $f$ is not positive",
+      "The test can be used, because $f$ does not need to be decreasing",
+      "The test can be used, because $f$ is decreasing for all $x \\ge 2$, and the first term does not change convergence",
+      "The student is correct"
+     ],
+     "correctIndex": 2,
+     "explanation": "$f'(x) = x(2 - x)e^{-x} < 0$ for $x > 2$. The conditions only need to hold from some point on. We can test the series from $n = 2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "Let $S = \\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n^3}$ and let $S_5$ be the fifth partial sum. The terms after $a_5$ add up to less than $\\displaystyle\\int_5^\\infty \\dfrac{dx}{x^3}$. Which must be true?",
+     "choices": [
+      "$1.206 < S < 1.226$",
+      "$1.185 < S < 1.206$",
+      "$1.165 < S < 1.185$",
+      "$S = 0.500$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$S_5 \\approx 1.1857$ and the integral is $\\frac{1}{2(5^2)} = 0.02$. All terms are positive, so $S$ is more than $S_5$ and less than $S_5 + 0.02 \\approx 1.2057$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Integral Test, step by step",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Consider the series $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{(2n + 1)^2}$ and the function $f(x) = \\dfrac{1}{(2x + 1)^2}$.\n\n**Part A** State the three conditions of the Integral Test and say why $f$ meets them for $x \\ge 1$.\n\n**Part B** Evaluate $\\displaystyle\\int_1^\\infty f(x)\\,dx$. What does it tell you about the series?\n\n**Part C** A student says that the sum of the series equals the value of the integral. Is the student correct? Explain.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Positive, continuous and decreasing, with a reason such as: 2x + 1 is positive and increasing for x ≥ 1"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Writes the improper integral as a limit, with antiderivative -1/(2(2x + 1))"
+      },
+      {
+       "points": 1,
+       "criterion": "B: The value is 1/6, so the series converges"
+      },
+      {
+       "points": 1,
+       "criterion": "C: No. The integral decides only convergence; the terms are areas of rectangles that do not match the area under the curve"
+      }
+     ],
+     "solution": "**A** For $x \\ge 1$, $2x + 1$ is positive and never $0$, so $f$ is positive and continuous. $2x + 1$ is increasing, so $f$ is decreasing.\n\n**B** $\\displaystyle\\lim_{b \\to \\infty} \\left[-\\dfrac{1}{2(2x + 1)}\\right]_1^b = 0 + \\dfrac{1}{6} = \\dfrac{1}{6}$. The integral is finite, so the series converges.\n\n**C** No. The terms are areas of rectangles with width $1$ and heights $f(1), f(2), \\ldots$ Because $f$ is decreasing, these rectangles cover more than the area under the curve, so the sum is greater than $\\dfrac{1}{6}$."
+    }
+   ],
    "focus": "**BC only**\n:::key Integral Test\nIf $f$ is **positive, continuous and decreasing** for $x \\ge k$, and $a_n = f(n)$, then\n$$\\sum_{n=k}^\\infty a_n \\quad\\text{and}\\quad \\int_k^\\infty f(x)\\,dx$$\nboth converge or both diverge.\n:::\n:::example\n$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{n}{n^2 + 1}$\n:::solution\n$f(x) = \\dfrac{x}{x^2 + 1}$ is positive, continuous and decreasing for $x \\ge 1$.\n$$\\lim_{b \\to \\infty}\\int_1^b \\dfrac{x}{x^2 + 1}\\,dx = \\lim_{b \\to \\infty}\\left[\\dfrac{1}{2}\\ln(x^2 + 1)\\right]_1^b = \\infty$$\nThe integral diverges, so the series **diverges**.\n:::\n:::\n:::warning\n- State all **three** conditions.\n- The integral's value is **not** the sum of the series. $\\displaystyle\\int_1^\\infty \\dfrac{dx}{x^2} = 1$, but $\\displaystyle\\sum\\dfrac{1}{n^2} = \\dfrac{\\pi^2}{6}$.\n:::"
   },
   {
@@ -366,9 +990,165 @@
      ],
      "correctIndex": 3,
      "explanation": "$p > 1$ and $\\left|\\frac{p}{3}\\right| < 1$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty n^{-4/3}$ is a p-series with",
+     "choices": [
+      "$p = \\dfrac{4}{3}$, so it diverges",
+      "$p = \\dfrac{3}{4}$, so it diverges",
+      "$p = -\\dfrac{4}{3}$, so it diverges",
+      "$p = \\dfrac{4}{3}$, so it converges"
+     ],
+     "correctIndex": 3,
+     "explanation": "$n^{-4/3} = \\frac{1}{n^{4/3}}$, and $\\frac{4}{3} > 1$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$1 + \\dfrac{1}{\\sqrt{2}} + \\dfrac{1}{\\sqrt{3}} + \\dfrac{1}{\\sqrt{4}} + \\cdots$",
+     "choices": [
+      "converges, because it is a p-series with $p = 2$",
+      "converges, because the terms approach $0$",
+      "diverges, because it is a p-series with $p = \\dfrac{1}{2}$",
+      "converges, because it is geometric with ratio $\\dfrac{1}{\\sqrt{2}}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The terms are $\\frac{1}{n^{1/2}}$, and $\\frac{1}{2} \\le 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which is a **p-series** that converges?",
+     "choices": [
+      "$1 + \\dfrac{1}{\\sqrt[3]{2}} + \\dfrac{1}{\\sqrt[3]{3}} + \\dfrac{1}{\\sqrt[3]{4}} + \\cdots$",
+      "$1 + \\dfrac{1}{8} + \\dfrac{1}{27} + \\dfrac{1}{64} + \\cdots$",
+      "$1 + \\dfrac{1}{3} + \\dfrac{1}{9} + \\dfrac{1}{27} + \\cdots$",
+      "$1 + \\dfrac{1}{2} + \\dfrac{1}{3} + \\dfrac{1}{4} + \\cdots$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$8 = 2^3$, $27 = 3^3$, $64 = 4^3$, so $p = 3$. The series $1 + \\frac{1}{3} + \\frac{1}{9} + \\cdots$ also converges, but it is geometric."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\left(\\dfrac{2}{n^2} + \\dfrac{5}{n}\\right)$",
+     "choices": [
+      "diverges, because $\\displaystyle\\sum \\frac{2}{n^2}$ converges and $\\displaystyle\\sum \\frac{5}{n}$ diverges",
+      "converges, because $\\displaystyle\\sum \\frac{2}{n^2}$ converges",
+      "diverges, because both parts diverge",
+      "converges, because the terms approach $0$"
+     ],
+     "correctIndex": 0,
+     "explanation": "A finite total plus a total that grows without bound still grows without bound."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{n^a}{n^4}$ converges for",
+     "choices": [
+      "$a > 3$",
+      "$a \\le 3$",
+      "$a < 4$",
+      "$a < 3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The term is $\\frac{1}{n^{4 - a}}$, so we need $4 - a > 1$. At $a = 3$ it is the harmonic series."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is true about $\\displaystyle\\sum_{n=1000}^\\infty \\dfrac{1}{n}$?",
+     "choices": [
+      "It converges, because the $999$ biggest terms were removed",
+      "It diverges, because its terms do not approach $0$",
+      "It diverges, because removing a finite number of terms does not change divergence",
+      "It converges, because every term is at most $0.001$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The removed terms add up to a finite number. The harmonic series grows without bound, so what is left also grows without bound."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "What is the least $n$ for which the partial sum $1 + \\dfrac{1}{2} + \\dfrac{1}{3} + \\cdots + \\dfrac{1}{n}$ is greater than $3$?",
+     "choices": [
+      "$20$",
+      "$11$",
+      "$6$",
+      "$10$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$S_{10} \\approx 2.929$ and $S_{11} \\approx 3.020$. The harmonic series grows slowly, but it passes every number."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n^{p^2 - 3}}$ converges for",
+     "choices": [
+      "$p < -2$ or $p > 2$",
+      "$-2 < p < 2$",
+      "$p > 2$ only",
+      "$p > 4$ only"
+     ],
+     "correctIndex": 0,
+     "explanation": "We need $p^2 - 3 > 1$, so $p^2 > 4$. This gives two parts, not one."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n^p}$ diverges. Which series must also diverge?",
+     "choices": [
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n^{p+1}}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n^{p^2}}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n^{2p}}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n^{p/2}}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "We know $p \\le 1$, so $\\frac{p}{2} \\le \\frac{1}{2}$, and it diverges. The others can converge: $p = 0.8$ gives $2p = 1.6$ and $p + 1 = 1.8$, and $p = -2$ gives $p^2 = 4$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "It is known that $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n^2} = \\dfrac{\\pi^2}{6}$. How far is the partial sum $S_{10}$ from the sum of the series?",
+     "choices": [
+      "$0.008$",
+      "$1.550$",
+      "$0.095$",
+      "$0.010$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\frac{\\pi^2}{6} \\approx 1.6449$ and $S_{10} \\approx 1.5498$. The difference is $0.095$. The choice $0.008$ is only the next term $\\frac{1}{121}$, but **all** the missing terms count."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Working with p-series",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "**Part A** Write $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{\\sqrt[3]{n^2}}{n^2}$ as a p-series and decide if it converges.\n\n**Part B** Find all values of $k$ for which $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{n^k}{\\sqrt{n}}$ converges.\n\n**Part C** A student says: \"$\\dfrac{1}{n^2} + \\dfrac{1}{n} \\to 0$, so $\\displaystyle\\sum_{n=1}^\\infty \\left(\\dfrac{1}{n^2} + \\dfrac{1}{n}\\right)$ converges.\" Explain why this is not correct.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: The terms are 1/n^(4/3), so p = 4/3"
+      },
+      {
+       "points": 1,
+       "criterion": "A: Converges because p > 1"
+      },
+      {
+       "points": 1,
+       "criterion": "B: k < -1/2"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Terms going to 0 prove nothing; the series diverges because the harmonic part diverges and the other part converges"
+      }
+     ],
+     "solution": "**A** $\\dfrac{n^{2/3}}{n^2} = \\dfrac{1}{n^{4/3}}$. Here $p = \\dfrac{4}{3} > 1$, so the series converges.\n\n**B** $\\dfrac{n^k}{n^{1/2}} = \\dfrac{1}{n^{1/2 - k}}$. We need $\\dfrac{1}{2} - k > 1$, so $k < -\\dfrac{1}{2}$.\n\n**C** Terms that approach $0$ do not prove convergence. $\\displaystyle\\sum\\dfrac{1}{n^2}$ converges ($p = 2$) but $\\displaystyle\\sum\\dfrac{1}{n}$ diverges (harmonic). A convergent series plus a divergent series diverges."
+    }
+   ],
    "focus": "**BC only**\n:::key p-series\n$$\\sum_{n=1}^\\infty \\dfrac{1}{n^p} \\quad \\text{converges if } p > 1, \\text{ diverges if } p \\le 1$$\n$p = 1$ is the **harmonic series** $\\displaystyle\\sum\\dfrac{1}{n}$, which **diverges**.\n:::\n**Rewrite as one power:** $\\dfrac{1}{\\sqrt[3]{n}} = \\dfrac{1}{n^{1/3}}$, $\\quad\\dfrac{\\sqrt{n}}{n^2} = \\dfrac{1}{n^{3/2}}$.\n\n:::example Decide quickly\n| Series | $p$ | Result |\n|---|---|---|\n| $\\sum \\frac{1}{n^{1.01}}$ | $1.01$ | converges |\n| $\\sum \\frac{1}{\\sqrt{n}}$ | $\\frac{1}{2}$ | diverges |\n| $\\sum \\frac{5}{n^3}$ | $3$ | converges |\n| $\\sum n^{-2/3}$ | $\\frac{2}{3}$ | diverges |\n:::\n:::warning\nDo not confuse them: $\\dfrac{1}{n^3}$ is a **p-series** (variable in the base). $\\dfrac{1}{3^n}$ is **geometric** (variable in the exponent).\n:::\n:::tip\np-series and geometric series are the two families you compare everything else with. Know them perfectly.\n:::"
   },
   {
@@ -440,9 +1220,165 @@
      ],
      "correctIndex": 0,
      "explanation": "Compare with $\\left(\\frac{2}{3}\\right)^n$. The others behave like $\\frac{1}{\\sqrt{n}}$, $\\left(\\frac{3}{2}\\right)^n$, and are larger than $\\frac{1}{n}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which comparison shows that $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n^3 + 4}$ converges?",
+     "choices": [
+      "$\\dfrac{1}{n^3 + 4} < \\dfrac{1}{n^3}$, and $\\displaystyle\\sum \\dfrac{1}{n^3}$ converges",
+      "$\\dfrac{1}{n^3 + 4} > \\dfrac{1}{n^3}$, and $\\displaystyle\\sum \\dfrac{1}{n^3}$ converges",
+      "$\\dfrac{1}{n^3 + 4} < \\dfrac{1}{4}$, and $\\dfrac{1}{4}$ is finite",
+      "$\\dfrac{1}{n^3 + 4} < \\dfrac{1}{n}$, and $\\displaystyle\\sum \\dfrac{1}{n}$ diverges"
+     ],
+     "correctIndex": 0,
+     "explanation": "A bigger bottom makes a smaller fraction. Smaller than a convergent series means it converges."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which comparison shows that $\\displaystyle\\sum_{n=2}^\\infty \\dfrac{1}{\\sqrt{n} - 1}$ diverges?",
+     "choices": [
+      "$\\dfrac{1}{\\sqrt{n} - 1} < \\dfrac{1}{\\sqrt{n}}$, and $\\displaystyle\\sum \\dfrac{1}{\\sqrt{n}}$ diverges",
+      "$\\dfrac{1}{\\sqrt{n} - 1} > \\dfrac{1}{n^2}$, and $\\displaystyle\\sum \\dfrac{1}{n^2}$ converges",
+      "$\\dfrac{1}{\\sqrt{n} - 1} < 3$, and $\\displaystyle\\sum 3$ diverges",
+      "$\\dfrac{1}{\\sqrt{n} - 1} > \\dfrac{1}{\\sqrt{n}}$, and $\\displaystyle\\sum \\dfrac{1}{\\sqrt{n}}$ diverges"
+     ],
+     "correctIndex": 3,
+     "explanation": "A smaller bottom makes a bigger fraction. Bigger than a divergent series means it diverges."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which series is the best choice for limit comparison with $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{4n^2 - n}{\\sqrt{n^7 + 2}}$, and what is the result?",
+     "choices": [
+      "$\\displaystyle\\sum \\dfrac{1}{n^5}$; it converges",
+      "$\\displaystyle\\sum \\dfrac{1}{n^{7/2}}$; it converges",
+      "$\\displaystyle\\sum \\dfrac{1}{n^{3/2}}$; it converges",
+      "$\\displaystyle\\sum \\dfrac{1}{n^{1/2}}$; it diverges"
+     ],
+     "correctIndex": 2,
+     "explanation": "The strongest terms give $\\frac{n^2}{n^{7/2}} = \\frac{1}{n^{3/2}}$. The limit of the quotient is $4$, and $p = \\frac{3}{2} > 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes: \"$\\dfrac{1}{n + 3} < \\dfrac{1}{n}$ and $\\displaystyle\\sum \\dfrac{1}{n}$ diverges, so $\\displaystyle\\sum \\dfrac{1}{n + 3}$ diverges.\" Which is true?",
+     "choices": [
+      "Both the conclusion and the reason are right",
+      "The conclusion is right, but the reason is wrong: smaller than a divergent series proves nothing",
+      "The conclusion is wrong: the series converges, because it is smaller",
+      "The inequality is wrong: $\\frac{1}{n + 3} > \\frac{1}{n}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Use limit comparison instead: $\\displaystyle\\lim_{n \\to \\infty} \\frac{n}{n + 3} = 1$, so the series diverges like $\\sum\\frac{1}{n}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Limit comparison of $\\displaystyle\\sum_{n=1}^\\infty \\sin\\left(\\dfrac{1}{n}\\right)$ with $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n}$ shows that $\\displaystyle\\sum \\sin\\left(\\dfrac{1}{n}\\right)$",
+     "choices": [
+      "diverges, because the limit of the quotient is $1$",
+      "converges, because $\\sin\\left(\\frac{1}{n}\\right) \\to 0$",
+      "may converge or diverge, because a limit of $1$ gives no conclusion",
+      "converges, because the limit of the quotient is $0$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Any limit between $0$ and $\\infty$ means both series do the same thing. \"$1$ gives no conclusion\" is the rule for the **Ratio** Test."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$a_n > 0$, $b_n > 0$, and $\\displaystyle\\sum b_n$ converges. The table shows how $\\dfrac{a_n}{b_n}$ behaves, and it keeps this pattern.\n\n| $n$ | $10$ | $100$ | $1000$ |\n|---|---|---|---|\n| $\\frac{a_n}{b_n}$ | $2.9$ | $2.99$ | $2.999$ |\n\nWhich conclusion is correct?",
+     "choices": [
+      "$\\displaystyle\\sum a_n$ diverges, because $3 > 1$",
+      "There is no conclusion, because $a_n > b_n$",
+      "$\\displaystyle\\sum a_n = 3\\displaystyle\\sum b_n$",
+      "$\\displaystyle\\sum a_n$ converges"
+     ],
+     "correctIndex": 3,
+     "explanation": "The quotient approaches $3$, a positive finite number. So both series converge. The sums do not have to be in the ratio $3$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Compare $\\displaystyle\\sum_{n=1}^\\infty \\left(e^{0.4/n} - 1\\right)$ with $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n}$. Use a calculator to find $L = \\displaystyle\\lim_{n \\to \\infty} \\dfrac{e^{0.4/n} - 1}{1/n}$. What is the result?",
+     "choices": [
+      "$L \\approx 0$, so the series converges",
+      "$L \\approx 0.4$, so the series converges because $L < 1$",
+      "$L \\approx 0.4$, so the series diverges",
+      "$L \\approx 1.492$, so the series diverges"
+     ],
+     "correctIndex": 2,
+     "explanation": "At $n = 1000$ the quotient is about $0.4001$. $L$ is positive and finite, so the series diverges with $\\sum\\frac{1}{n}$. \"$L < 1$\" is the rule for the Ratio Test."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$a_n > 0$ for all $n$ and $\\displaystyle\\sum a_n$ converges. Which series must converge?",
+     "choices": [
+      "$\\displaystyle\\sum \\dfrac{1}{1 + a_n}$",
+      "$\\displaystyle\\sum \\dfrac{a_n}{1 + a_n}$",
+      "$\\displaystyle\\sum n\\,a_n$",
+      "$\\displaystyle\\sum \\sqrt{a_n}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$0 < \\frac{a_n}{1 + a_n} < a_n$, so direct comparison works. With $a_n = \\frac{1}{n^2}$, $\\sum \\sqrt{a_n}$ and $\\sum n\\,a_n$ become $\\sum\\frac{1}{n}$, and $\\frac{1}{1 + a_n} \\to 1 \\ne 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $p > 0$, $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n^p + \\sqrt{n}}$ converges for",
+     "choices": [
+      "$p > 1$",
+      "all $p > 0$",
+      "$p > \\dfrac{1}{2}$",
+      "$p \\ge 1$"
+     ],
+     "correctIndex": 0,
+     "explanation": "For $p > \\frac{1}{2}$ the strongest term is $n^p$, so compare with $\\sum\\frac{1}{n^p}$: it converges only for $p > 1$. For $p \\le \\frac{1}{2}$ the terms behave like $\\frac{1}{\\sqrt{n}}$ and the series diverges."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "To show that $\\displaystyle\\sum \\dfrac{n^4}{3^n}$ converges, a student compares it with $\\displaystyle\\sum \\left(\\dfrac{1}{2}\\right)^n$. What is the least $N$ for which $\\dfrac{n^4}{3^n} \\le \\left(\\dfrac{1}{2}\\right)^n$ for **all** $n \\ge N$?",
+     "choices": [
+      "$35$",
+      "$4$",
+      "$1$",
+      "$36$"
+     ],
+     "correctIndex": 3,
+     "explanation": "We need $n^4 \\le 1.5^n$. It is true at $n = 1$, but false from $n = 2$ to $n = 35$. From $n = 36$ on it is always true. That is enough for direct comparison."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Choosing a comparison",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "**Part A** Use direct comparison to show that $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n \\cdot 3^n}$ converges.\n\n**Part B** Use limit comparison to decide if $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{2n + 1}{n^2 + 5}$ converges or diverges.\n\n**Part C** A student compares the series in Part A with $\\displaystyle\\sum \\dfrac{1}{n}$. Explain why this comparison proves nothing.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Writes 0 < 1/(n 3^n) ≤ 1/3^n for n ≥ 1"
+      },
+      {
+       "points": 1,
+       "criterion": "A: Says the sum of 1/3^n is a convergent geometric series (ratio 1/3), so the smaller series converges"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Compares with 1/n, finds the limit 2 (positive and finite), and concludes that the series diverges"
+      },
+      {
+       "points": 1,
+       "criterion": "C: The terms are smaller than those of a divergent series, which gives no conclusion"
+      }
+     ],
+     "solution": "**A** For $n \\ge 1$, $0 < \\dfrac{1}{n \\cdot 3^n} \\le \\dfrac{1}{3^n}$. $\\displaystyle\\sum\\dfrac{1}{3^n}$ is geometric with $r = \\dfrac{1}{3}$, so it converges. The smaller series converges too.\n\n**B** With $b_n = \\dfrac{1}{n}$: $\\displaystyle\\lim_{n \\to \\infty} \\dfrac{2n + 1}{n^2 + 5} \\cdot n = \\lim_{n \\to \\infty} \\dfrac{2n^2 + n}{n^2 + 5} = 2$. This is positive and finite, and $\\displaystyle\\sum\\dfrac{1}{n}$ diverges, so the series diverges.\n\n**C** $\\dfrac{1}{n \\cdot 3^n} < \\dfrac{1}{n}$ and $\\displaystyle\\sum\\dfrac{1}{n}$ diverges. Being smaller than a divergent series tells us nothing. The smaller series could converge or diverge."
+    }
+   ],
    "focus": "**BC only**\n:::key Direct Comparison ($0 \\le a_n \\le b_n$)\n- **Bigger** converges ⇒ smaller converges.\n- **Smaller** diverges ⇒ bigger diverges.\n:::\n:::key Limit Comparison ($a_n, b_n > 0$)\nIf $\\displaystyle\\lim_{n \\to \\infty}\\dfrac{a_n}{b_n} = L$ with $0 < L < \\infty$, both series converge or both diverge.\n:::\n**Choose $b_n$:** keep only the strongest term on top and bottom. For $\\dfrac{3n + 1}{n^3 - 2}$ use $\\dfrac{n}{n^3} = \\dfrac{1}{n^2}$.\n\n:::example Direct\n$\\displaystyle\\sum \\dfrac{1}{3^n + n}$: $\\;0 < \\dfrac{1}{3^n + n} < \\dfrac{1}{3^n}$, and $\\displaystyle\\sum\\dfrac{1}{3^n}$ converges (geometric, $r = \\frac{1}{3}$). So it **converges**.\n:::\n:::example Limit\n$\\displaystyle\\sum \\dfrac{6n}{4n^2 - 1}$ with $b_n = \\dfrac{1}{n}$: $\\;\\displaystyle\\lim_{n \\to \\infty}\\dfrac{6n^2}{4n^2 - 1} = \\dfrac{3}{2}$. $\\displaystyle\\sum\\dfrac{1}{n}$ diverges, so it **diverges**.\n:::\n:::warning\nSmaller than a **divergent** series proves nothing. Bigger than a **convergent** series proves nothing. If the inequality goes the wrong way, use limit comparison.\n:::"
   },
   {
@@ -514,9 +1450,165 @@
      ],
      "correctIndex": 1,
      "explanation": "For $p > 0$ the terms decrease to $0$. For $p \\le 0$ they do not approach $0$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$1 - \\dfrac{1}{4} + \\dfrac{1}{7} - \\dfrac{1}{10} + \\cdots$",
+     "choices": [
+      "diverges, because it behaves like $\\displaystyle\\sum \\frac{1}{n}$",
+      "converges by the Alternating Series Test",
+      "diverges by the Alternating Series Test",
+      "diverges by the nth Term Test"
+     ],
+     "correctIndex": 1,
+     "explanation": "The sizes $\\frac{1}{3n - 2}$ decrease to $0$ and the signs alternate. The Alternating Series Test never proves divergence."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The graph shows partial sums $S_n$ of an alternating series $\\displaystyle\\sum_{n=1}^\\infty a_n$.\n\n![Graph of the partial sums S_n](/course-img/ap-calc/u10-altsum.svg)\n\nWhat is $a_3$?",
+     "choices": [
+      "$2$",
+      "$-1$",
+      "$-2$",
+      "$3$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$a_3 = S_3 - S_2 = 3 - 1 = 2$. The graph goes up, so the term is positive."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which series **diverges**?",
+     "choices": [
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n n}{n^2 + 1}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n}{\\sqrt{n + 2}}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n}{n^{0.1}}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty (-1)^n\\,2^{1/n}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$2^{1/n} \\to 2^0 = 1$, not $0$, so it diverges by the nth Term Test. In the others the sizes decrease to $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{\\sin\\left(\\frac{(2n - 1)\\pi}{2}\\right)}{\\sqrt{n}}$",
+     "choices": [
+      "diverges, because it is a p-series with $p = \\dfrac{1}{2}$",
+      "diverges, because $\\sin$ has no limit",
+      "converges by the Alternating Series Test",
+      "converges, because it is a p-series with $p = 2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\sin\\frac{\\pi}{2}, \\sin\\frac{3\\pi}{2}, \\sin\\frac{5\\pi}{2}, \\ldots$ are $1, -1, 1, \\ldots$ So the series is $\\sum\\frac{(-1)^{n+1}}{\\sqrt{n}}$, and $\\frac{1}{\\sqrt{n}}$ decreases to $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is true about $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n n}{n^2 + 9}$?",
+     "choices": [
+      "It diverges, because $\\displaystyle\\sum \\frac{n}{n^2 + 9}$ diverges",
+      "It converges by the Alternating Series Test, because $\\frac{n}{n^2 + 9}$ is decreasing for $n \\ge 3$ and approaches $0$",
+      "It diverges by the nth Term Test",
+      "The Alternating Series Test cannot be used, because $\\frac{n}{n^2 + 9}$ increases from $n = 1$ to $n = 3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "If $f(x) = \\frac{x}{x^2 + 9}$, then $f'(x) = \\frac{9 - x^2}{(x^2 + 9)^2} < 0$ for $x > 3$. Decreasing from some point on is enough."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n\\cos(n\\pi)}{\\sqrt{n}}$",
+     "choices": [
+      "diverges, because every term is $\\dfrac{1}{\\sqrt{n}}$",
+      "converges, because $\\cos(n\\pi) \\to 0$",
+      "converges by the Alternating Series Test",
+      "diverges by the nth Term Test"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\cos(n\\pi) = (-1)^n$, so $(-1)^n\\cos(n\\pi) = 1$. The series does not alternate. It is a p-series with $p = \\frac{1}{2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "To use the Alternating Series Test on $\\displaystyle\\sum_{n=1}^\\infty (-1)^n\\dfrac{n^2}{1.3^n}$, let $a_n = \\dfrac{n^2}{1.3^n}$. What is the least $N$ for which $a_{n+1} \\le a_n$ for all $n \\ge N$?",
+     "choices": [
+      "$1$",
+      "$7$",
+      "$2$",
+      "$8$"
+     ],
+     "correctIndex": 3,
+     "explanation": "A table gives $a_7 \\approx 7.809$, $a_8 \\approx 7.846$, $a_9 \\approx 7.638$. The sizes rise until $n = 8$ and then fall."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A student uses the Alternating Series Test to say that $1 - \\dfrac{1}{4} + \\dfrac{1}{3} - \\dfrac{1}{16} + \\dfrac{1}{5} - \\dfrac{1}{36} + \\cdots$ converges. (The sizes are $\\frac{1}{n}$ for odd $n$ and $\\frac{1}{n^2}$ for even $n$.) Why is this not allowed?",
+     "choices": [
+      "The terms do not approach $0$",
+      "The first term must be negative",
+      "The sizes of the terms are not decreasing",
+      "The signs do not alternate"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\frac{1}{4} < \\frac{1}{3}$ and $\\frac{1}{16} < \\frac{1}{5}$, so the sizes go down and up again forever. In fact this series diverges: the odd terms add up without bound, and the even terms do not."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n n^p}{n^2 + 1}$ converges for",
+     "choices": [
+      "$p < 1$",
+      "$p < 2$",
+      "$p \\le 2$",
+      "all $p$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The sizes behave like $n^{p - 2}$. They decrease to $0$ from some point on when $p < 2$. At $p = 2$ they approach $1$, so it diverges. The choice $p < 1$ is for the series **without** the signs."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$S$ is the sum of $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^{n+1}}{\\sqrt{n}}$. Use $S_5$ and $S_6$ to decide which value is possible for $S$.",
+     "choices": [
+      "$0.605$",
+      "$1.202$",
+      "$0.385$",
+      "$0.842$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$S_5 \\approx 0.817$ and $S_6 \\approx 0.409$. The terms alternate and decrease to $0$, so $S$ lies between two partial sums in a row. Only $0.605$ does."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "The two conditions",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Consider the series $\\displaystyle\\sum_{n=1}^\\infty (-1)^n\\dfrac{\\ln n}{n}$, and let $f(x) = \\dfrac{\\ln x}{x}$.\n\n**Part A** Find $f'(x)$ and use it to show that $\\dfrac{\\ln n}{n}$ is decreasing for $n \\ge 3$.\n\n**Part B** Find $\\displaystyle\\lim_{n \\to \\infty} \\dfrac{\\ln n}{n}$. Then say what the Alternating Series Test tells you.\n\n**Part C** Does $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{\\ln n}{n}$ converge or diverge? Give a reason.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: f'(x) = (1 - ln x)/x^2"
+      },
+      {
+       "points": 1,
+       "criterion": "A: f'(x) < 0 for x > e, so the terms decrease for n ≥ 3"
+      },
+      {
+       "points": 1,
+       "criterion": "B: The limit is 0, so the alternating series converges"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Diverges, because ln n / n > 1/n for n ≥ 3 and the harmonic series diverges"
+      }
+     ],
+     "solution": "**A** $f'(x) = \\dfrac{\\frac{1}{x} \\cdot x - \\ln x}{x^2} = \\dfrac{1 - \\ln x}{x^2}$. For $x > e$, $\\ln x > 1$, so $f'(x) < 0$. Since $3 > e$, the terms decrease for $n \\ge 3$.\n\n**B** By L'Hospital's Rule, $\\displaystyle\\lim_{x \\to \\infty} \\dfrac{\\ln x}{x} = \\lim_{x \\to \\infty} \\dfrac{1/x}{1} = 0$. The sizes decrease to $0$ (from $n = 3$), so the alternating series converges.\n\n**C** It diverges. For $n \\ge 3$, $\\dfrac{\\ln n}{n} > \\dfrac{1}{n}$, and $\\displaystyle\\sum\\dfrac{1}{n}$ diverges. Use direct comparison."
+    }
+   ],
    "focus": "**BC only**\n:::key Alternating Series Test\n$\\displaystyle\\sum (-1)^n a_n$ with $a_n > 0$ **converges** if\n1. $\\displaystyle\\lim_{n \\to \\infty} a_n = 0$, and\n2. $a_n$ is **decreasing**: $a_{n+1} \\le a_n$ (from some point on).\n:::\n:::example\n$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^{n+1}}{n}$: $a_n = \\dfrac{1}{n}$ is decreasing and $\\dfrac{1}{n} \\to 0$. **Converges** by the AST.\n:::\n:::example The test does not apply\n$\\displaystyle\\sum (-1)^n\\dfrac{n + 1}{n}$: $a_n \\to 1 \\ne 0$. It **diverges by the nth Term Test**, not \"by the AST\".\n:::\n:::warning\n- The AST can only prove **convergence**.\n- $\\cos(n\\pi) = (-1)^n$. Look for hidden alternating signs.\n- $(-1)^n \\cdot (-1)^n = 1$: that series does not alternate.\n:::"
   },
   {
@@ -588,9 +1680,165 @@
      ],
      "correctIndex": 2,
      "explanation": "$\\dfrac{(n + 1)^2}{(2n + 2)(2n + 1)} \\to \\dfrac{1}{4}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "For $a_n = \\dfrac{7^n}{n + 2}$, $\\left|\\dfrac{a_{n+1}}{a_n}\\right| =$",
+     "choices": [
+      "$\\dfrac{7(n + 3)}{n + 2}$",
+      "$\\dfrac{n + 2}{7(n + 3)}$",
+      "$\\dfrac{7(n + 2)}{n + 3}$",
+      "$\\dfrac{7}{n + 3}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\frac{7^{n+1}}{n + 3} \\cdot \\frac{n + 2}{7^n}$. Turn the second fraction over, then cancel $7^n$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The table shows ratios for a series $\\sum a_n$, and the pattern continues.\n\n| $n$ | $1$ | $10$ | $100$ | $1000$ |\n|---|---|---|---|---|\n| $\\left\\lvert\\frac{a_{n+1}}{a_n}\\right\\rvert$ | $1.6$ | $0.88$ | $0.808$ | $0.8008$ |\n\nWhat does the Ratio Test suggest?",
+     "choices": [
+      "The series diverges, because the first ratio is greater than $1$",
+      "The series converges, because the ratio approaches $0.8 < 1$",
+      "There is no conclusion, because the ratios change",
+      "The series converges to $0.8$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Only the limit of the ratio matters. The limit $0.8$ is not the sum of the series."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{3^{2n}}{n \\cdot 8^n}$, the Ratio Test gives",
+     "choices": [
+      "$L = \\dfrac{9}{8}$, so it diverges",
+      "$L = \\dfrac{3}{8}$, so it converges",
+      "$L = \\dfrac{3}{4}$, so it converges",
+      "$L = 1$, no conclusion"
+     ],
+     "correctIndex": 0,
+     "explanation": "$3^{2(n+1)} = 3^{2n} \\cdot 3^2$, so the ratio is $\\frac{9}{8} \\cdot \\frac{n}{n + 1} \\to \\frac{9}{8} > 1$. The choice $\\frac{3}{8}$ uses $3$ in place of $3^2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For which series does the Ratio Test give **no conclusion**?",
+     "choices": [
+      "$\\displaystyle\\sum \\dfrac{n^2}{3^n}$",
+      "$\\displaystyle\\sum \\dfrac{n!}{5^n}$",
+      "$\\displaystyle\\sum \\dfrac{2^n}{n!}$",
+      "$\\displaystyle\\sum \\dfrac{\\sqrt{n}}{n^2 + 1}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "With only powers of $n$ the ratio always approaches $1$. Use comparison with $\\frac{1}{n^{3/2}}$. The others give $\\frac{1}{3}$, $0$ and $\\infty$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(2n)!}{n!\\,4^n}$, the Ratio Test gives",
+     "choices": [
+      "$L = 1$, no conclusion",
+      "$L = \\dfrac{1}{2}$, so it converges",
+      "$L = \\infty$, so it diverges",
+      "$L = 0$, so it converges"
+     ],
+     "correctIndex": 2,
+     "explanation": "The ratio is $\\frac{(2n + 2)(2n + 1)}{(n + 1) \\cdot 4} = \\frac{2n + 1}{2} \\to \\infty$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A series has $a_1 = 2$ and $a_{n+1} = \\dfrac{3n + 1}{5n + 2}\\,a_n$ for $n \\ge 1$. Then $\\displaystyle\\sum_{n=1}^\\infty a_n$",
+     "choices": [
+      "converges, because $L = \\dfrac{4}{7}$",
+      "converges, because $L = \\dfrac{3}{5}$",
+      "converges to $\\dfrac{3}{5}$",
+      "diverges, because $L = \\dfrac{5}{3}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The rule already gives the ratio: $\\frac{a_{n+1}}{a_n} = \\frac{3n + 1}{5n + 2} \\to \\frac{3}{5} < 1$. The choice $\\frac{4}{7}$ is only the ratio at $n = 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Let $a_n = \\dfrac{n^{10}}{3^n}$. What is the least $n$ for which $\\dfrac{a_{n+1}}{a_n} < 1$?",
+     "choices": [
+      "$9$",
+      "$4$",
+      "$10$",
+      "$8$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\frac{a_{n+1}}{a_n} = \\frac{1}{3}\\left(\\frac{n + 1}{n}\\right)^{10}$. At $n = 8$ it is about $1.082$ and at $n = 9$ about $0.956$. The limit is $\\frac{1}{3}$, so the series converges."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{n^n}{n!}$, the Ratio Test gives",
+     "choices": [
+      "$L = \\dfrac{1}{e}$, so it converges",
+      "$L = 0$, so it converges",
+      "$L = 1$, no conclusion",
+      "$L = e$, so it diverges"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\frac{(n + 1)^{n+1}}{(n + 1)!} \\cdot \\frac{n!}{n^n} = \\frac{(n + 1)^n}{n^n} = \\left(1 + \\frac{1}{n}\\right)^n \\to e > 1$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{2^n}{(2n)!}$ a student writes the ratio $\\left|\\dfrac{a_{n+1}}{a_n}\\right| = \\dfrac{2}{2n + 1}$. Which is correct?",
+     "choices": [
+      "The ratio is $\\dfrac{2}{(2n + 2)(2n + 1)}$, and the series diverges",
+      "The student's ratio is correct",
+      "The ratio is $\\dfrac{2}{(2n + 2)(2n + 1)}$, and the series still converges",
+      "The ratio is $\\dfrac{2}{2n + 2}$, and the series still converges"
+     ],
+     "correctIndex": 2,
+     "explanation": "$(2(n + 1))! = (2n + 2)!$, which is $(2n + 2)(2n + 1)(2n)!$. The student used $(2n + 1)!$. The limit is $0 < 1$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "The Ratio Test shows that $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{2^n}{n \\cdot n!}$ converges. What is its sum, to three decimal places?",
+     "choices": [
+      "$3.664$",
+      "$3.684$",
+      "$6.389$",
+      "$2.000$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Add terms until the third decimal place stops changing: $S_5 \\approx 3.664$, $S_8 \\approx 3.684$, $S_{10} \\approx 3.684$. The ratio approaches $0$, so the terms shrink very fast. The choice $6.389$ is $e^2 - 1$, without the extra $n$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "When the Ratio Test helps",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "**Part A** Use the Ratio Test to decide if $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{n \\cdot 2^n}{5^n}$ converges.\n\n**Part B** Use the Ratio Test to decide if $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{n!}{100^n}$ converges.\n\n**Part C** Explain why the Ratio Test cannot decide $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n^2 + n}$. Name another test and use it.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Sets up the ratio of consecutive terms correctly"
+      },
+      {
+       "points": 1,
+       "criterion": "A: The limit is 2/5 < 1, so the series converges"
+      },
+      {
+       "points": 1,
+       "criterion": "B: The ratio is (n + 1)/100, which grows without bound, so the series diverges"
+      },
+      {
+       "points": 1,
+       "criterion": "C: The limit of the ratio is 1, so no conclusion; the series converges by comparison with 1/n^2 (or as a telescoping series)"
+      }
+     ],
+     "solution": "**A** $\\dfrac{(n + 1)2^{n+1}}{5^{n+1}} \\cdot \\dfrac{5^n}{n \\cdot 2^n} = \\dfrac{n + 1}{n} \\cdot \\dfrac{2}{5} \\to \\dfrac{2}{5} < 1$. The series converges.\n\n**B** $\\dfrac{(n + 1)!}{100^{n+1}} \\cdot \\dfrac{100^n}{n!} = \\dfrac{n + 1}{100} \\to \\infty$. The series diverges.\n\n**C** $\\dfrac{n^2 + n}{(n + 1)^2 + (n + 1)} \\to 1$, so there is no conclusion. Use direct comparison: $0 < \\dfrac{1}{n^2 + n} < \\dfrac{1}{n^2}$, and $\\displaystyle\\sum\\dfrac{1}{n^2}$ converges ($p = 2$), so this series converges."
+    }
+   ],
    "focus": "**BC only**\n:::key Ratio Test\nLet $L = \\displaystyle\\lim_{n \\to \\infty}\\left|\\dfrac{a_{n+1}}{a_n}\\right|$.\n- $L < 1$: converges (absolutely)\n- $L > 1$ or $L = \\infty$: diverges\n- $L = 1$: **no conclusion**\n:::\n**Use it for** factorials, exponentials and power series. It always gives $L = 1$ for p-series, so do not use it there.\n\n:::example Factorials cancel\n$\\displaystyle\\sum \\dfrac{4^n}{n!}$\n:::solution\n$\\dfrac{4^{n+1}}{(n + 1)!}\\cdot\\dfrac{n!}{4^n} = \\dfrac{4}{n + 1} \\to 0 < 1$. **Converges.**\n:::\n:::\n:::example Powers\n$\\displaystyle\\sum \\dfrac{n^2 3^{n+1}}{5^n}$: $\\;\\dfrac{(n + 1)^2}{n^2}\\cdot\\dfrac{3}{5} \\to \\dfrac{3}{5} < 1$. **Converges.**\n:::\n:::tip Factorial facts\n$(n + 1)! = (n + 1)\\,n!$ and $(2n + 2)! = (2n + 2)(2n + 1)(2n)!$\n:::\n:::warning\nReplace **every** $n$ with $n + 1$. For $3^{2n}$ you get $3^{2n+2}$, so the ratio has $3^2 = 9$.\n:::"
   },
   {
@@ -662,9 +1910,165 @@
      ],
      "correctIndex": 3,
      "explanation": "It needs $p > 0$ (AST) and $p \\le 1$ (absolute values diverge)."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n}{n^{5/4}}$",
+     "choices": [
+      "converges conditionally",
+      "diverges",
+      "converges, but we cannot tell which kind",
+      "converges absolutely"
+     ],
+     "correctIndex": 3,
+     "explanation": "The absolute values are $\\frac{1}{n^{5/4}}$, a p-series with $p = \\frac{5}{4} > 1$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which two facts show that $\\displaystyle\\sum a_n$ converges **conditionally**?",
+     "choices": [
+      "$a_n \\to 0$ and $\\displaystyle\\sum |a_n|$ diverges",
+      "$\\displaystyle\\sum a_n$ converges and $\\displaystyle\\sum |a_n|$ converges",
+      "$\\displaystyle\\sum a_n$ converges and $\\displaystyle\\sum |a_n|$ diverges",
+      "$\\displaystyle\\sum a_n$ diverges and $\\displaystyle\\sum |a_n|$ converges"
+     ],
+     "correctIndex": 2,
+     "explanation": "The series needs its signs to converge. The fact $a_n \\to 0$ is not enough to prove that $\\sum a_n$ converges."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{\\cos n}{n^2}$",
+     "choices": [
+      "converges conditionally, by the Alternating Series Test",
+      "converges absolutely, because $\\left|\\dfrac{\\cos n}{n^2}\\right| \\le \\dfrac{1}{n^2}$",
+      "diverges, because $\\cos n$ has no limit",
+      "diverges, because some terms are negative"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\sum\\frac{1}{n^2}$ converges, so $\\sum\\left|\\frac{\\cos n}{n^2}\\right|$ converges. The signs of $\\cos n$ change, but they do not alternate one by one, so the Alternating Series Test does not apply."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Consider three series.\n\nI. $\\displaystyle\\sum \\dfrac{(-1)^n}{\\sqrt{n}}$\n\nII. $\\displaystyle\\sum \\dfrac{(-1)^n}{n^3}$\n\nIII. $\\displaystyle\\sum (-1)^n\\sqrt{n}$\n\nWhich converge conditionally?",
+     "choices": [
+      "I only",
+      "I and III only",
+      "I and II only",
+      "II only"
+     ],
+     "correctIndex": 0,
+     "explanation": "I: the Alternating Series Test works, but $p = \\frac{1}{2}$ diverges. II converges absolutely ($p = 3$). III diverges, because the terms do not approach $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n n^2}{2^n}$",
+     "choices": [
+      "diverges, because $n^2 \\to \\infty$",
+      "diverges, by the Ratio Test",
+      "converges conditionally, by the Alternating Series Test",
+      "converges absolutely, by the Ratio Test"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{(n + 1)^2}{n^2} \\cdot \\frac{1}{2} \\to \\frac{1}{2} < 1$. The Ratio Test uses absolute values, so the convergence is absolute."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes: \"$\\displaystyle\\sum \\frac{1}{\\ln(n + 1)}$ diverges, so $\\displaystyle\\sum \\frac{(-1)^n}{\\ln(n + 1)}$ diverges too.\" What is wrong?",
+     "choices": [
+      "$\\displaystyle\\sum \\frac{1}{\\ln(n + 1)}$ converges, so the series converges absolutely",
+      "The series does diverge, but the reason must be the nth Term Test",
+      "Only absolute convergence fails. The series with signs converges by the Alternating Series Test, so it converges conditionally",
+      "Nothing is wrong"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\frac{1}{\\ln(n + 1)}$ decreases to $0$. When $\\sum |a_n|$ diverges, we must still test $\\sum a_n$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Let $a_n = \\dfrac{(-1)^{n+1}}{\\sqrt{n}}$. How much greater is $\\displaystyle\\sum_{n=1}^{10} |a_n|$ than $\\displaystyle\\sum_{n=1}^{10} a_n$?",
+     "choices": [
+      "$5.021$",
+      "$4.570$",
+      "$2.285$",
+      "$0.451$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\sum |a_n| \\approx 5.021$ and $\\sum a_n \\approx 0.451$ for ten terms. The difference is $4.570$. As $n$ grows the first total grows without bound, and the second stays finite."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty a_n$ converges conditionally. Which must be true?",
+     "choices": [
+      "$a_n < 0$ for infinitely many $n$",
+      "$\\displaystyle\\sum_{n=1}^\\infty (a_n)^2$ converges",
+      "$\\displaystyle\\lim_{n \\to \\infty} |a_n| \\ne 0$",
+      "The signs of $a_n$ alternate one by one"
+     ],
+     "correctIndex": 0,
+     "explanation": "If only a finite number of terms were negative, $\\sum a_n$ and $\\sum |a_n|$ would both converge or both diverge. For squares, $\\frac{(-1)^n}{\\sqrt{n}}$ gives $\\sum\\frac{1}{n}$, which diverges."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n n}{n^p + 1}$ converges **conditionally** for",
+     "choices": [
+      "$p > 2$",
+      "$1 < p < 2$",
+      "$0 < p \\le 1$",
+      "$1 < p \\le 2$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The sizes behave like $\\frac{1}{n^{p-1}}$. They must approach $0$, so $p - 1 > 0$. The absolute values must diverge, so $p - 1 \\le 1$. At $p = 2$ it is like the alternating harmonic series."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{\\sin n}{2^n}$ converges absolutely, because its absolute values are at most $\\dfrac{1}{2^n}$. What is the sum of the series, to three decimal places?",
+     "choices": [
+      "$0.035$",
+      "$1.000$",
+      "$0.593$",
+      "$0.758$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Add the terms in radian mode until the third decimal place stops changing. The choice $0.758$ is the sum of the **absolute values**, $1.000$ is $\\sum\\frac{1}{2^n}$, and $0.035$ uses degree mode."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Absolute or conditional?",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Consider the series $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n}{n + 4}$.\n\n**Part A** Show that the series converges.\n\n**Part B** Does the series converge absolutely or conditionally? Give a reason.\n\n**Part C** Find all values of $k$ for which $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n}{(n + 4)^k}$ converges absolutely.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Says that 1/(n + 4) is positive and decreasing"
+      },
+      {
+       "points": 1,
+       "criterion": "A: Says that the limit of 1/(n + 4) is 0 and concludes convergence by the Alternating Series Test"
+      },
+      {
+       "points": 1,
+       "criterion": "B: The series of absolute values is 1/5 + 1/6 + ..., part of the harmonic series, so it diverges and the convergence is conditional"
+      },
+      {
+       "points": 1,
+       "criterion": "C: k > 1"
+      }
+     ],
+     "solution": "**A** The signs alternate. $\\dfrac{1}{n + 4}$ is positive and decreasing, and $\\displaystyle\\lim_{n \\to \\infty} \\dfrac{1}{n + 4} = 0$. So the series converges by the Alternating Series Test.\n\n**B** The absolute values give $\\dfrac{1}{5} + \\dfrac{1}{6} + \\dfrac{1}{7} + \\cdots$. This is the harmonic series without its first four terms, so it diverges. The convergence is conditional.\n\n**C** The absolute values are $\\dfrac{1}{5^k} + \\dfrac{1}{6^k} + \\cdots$, a p-series without its first four terms. It converges only for $k > 1$."
+    }
+   ],
    "focus": "**BC only**\n:::key Two kinds of convergence\n- **Absolute:** $\\displaystyle\\sum |a_n|$ converges. (Then $\\displaystyle\\sum a_n$ converges too.)\n- **Conditional:** $\\displaystyle\\sum a_n$ converges but $\\displaystyle\\sum |a_n|$ diverges.\n:::\n**Steps**\n1. Test $\\displaystyle\\sum |a_n|$. If it converges, stop: **absolute**.\n2. If not, test $\\displaystyle\\sum a_n$ (often with the AST). Converges: **conditional**. Otherwise: **diverges**.\n\n:::example Compare\n| Series | $\\sum \\lvert a_n\\rvert$ | $\\sum a_n$ | Answer |\n|---|---|---|---|\n| $\\sum \\frac{(-1)^n}{n^2}$ | converges, $p = 2$ | | absolute |\n| $\\sum \\frac{(-1)^n}{\\sqrt[3]{n}}$ | diverges, $p = \\frac{1}{3}$ | converges, AST | conditional |\n| $\\sum \\frac{(-1)^n n}{n + 2}$ | diverges | diverges, nth term | diverges |\n:::\n:::warning\nConditional convergence needs **two** tests: one that shows $\\sum |a_n|$ diverges and one that shows $\\sum a_n$ converges. Give both.\n:::"
   },
   {
@@ -736,9 +2140,165 @@
      ],
      "correctIndex": 0,
      "explanation": "The sum always lies between consecutive partial sums $S_5$ and $S_6$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=0}^\\infty \\dfrac{(-1)^n}{2^n\\,n!}$ is approximated by its first three terms ($n = 0, 1, 2$). The error is at most",
+     "choices": [
+      "$\\dfrac{1}{48}$",
+      "$\\dfrac{1}{384}$",
+      "$\\dfrac{1}{6}$",
+      "$\\dfrac{1}{8}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The first omitted term is at $n = 3$: $\\frac{1}{2^3 \\cdot 3!} = \\frac{1}{48}$. The choice $\\frac{1}{8}$ is the last term **used**."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "For which series can the alternating series error bound be used?",
+     "choices": [
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^{2n}}{n^3}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n n}{n + 1}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{1}{n^2}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n}{\\sqrt{n}}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The signs must alternate and the sizes must decrease to $0$. $(-1)^{2n} = 1$, so $\\sum\\frac{(-1)^{2n}}{n^3}$ does not alternate, and $\\frac{n}{n + 1} \\to 1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph shows partial sums $S_n$ of an alternating series whose terms decrease in size to $0$. The sum of the series is $S$.\n\n![Graph of the partial sums S_n](/course-img/ap-calc/u10-altsum.svg)\n\nWhat does the graph give as the error bound for $|S - S_4|$?",
+     "choices": [
+      "$1$",
+      "$\\dfrac{5}{2}$",
+      "$\\dfrac{1}{2}$",
+      "$2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The bound is the size of the next term: $|a_5| = |S_5 - S_4| = 2.5 - 2 = \\frac{1}{2}$. The choice $1$ is $|a_4|$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\sin\\left(\\dfrac{1}{2}\\right)$ is approximated by $\\dfrac{1}{2} - \\dfrac{(1/2)^3}{3!}$. This approximation is",
+     "choices": [
+      "less than $\\sin\\left(\\frac{1}{2}\\right)$, with error at most $\\dfrac{1}{48}$",
+      "less than $\\sin\\left(\\frac{1}{2}\\right)$, with error at most $\\dfrac{1}{3840}$",
+      "greater than $\\sin\\left(\\frac{1}{2}\\right)$, with error at most $\\dfrac{1}{48}$",
+      "greater than $\\sin\\left(\\frac{1}{2}\\right)$, with error at most $\\dfrac{1}{3840}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The next term is $+\\frac{(1/2)^5}{5!} = \\frac{1}{3840}$. It is positive, so the true value is a little higher."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the least number of terms of $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^{n+1}}{2n - 1}$ that guarantees an error less than $\\dfrac{1}{50}$?",
+     "choices": [
+      "$25$",
+      "$49$",
+      "$24$",
+      "$26$"
+     ],
+     "correctIndex": 0,
+     "explanation": "After $n$ terms the first omitted term is $\\frac{1}{2(n + 1) - 1} = \\frac{1}{2n + 1}$. We need $2n + 1 > 50$, so $n > 24.5$. The choice $26$ gives the omitted term, not the number of terms used."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student approximates $\\displaystyle\\sum_{n=0}^\\infty \\dfrac{1}{n!}$ with $1 + 1 + \\dfrac{1}{2!} + \\dfrac{1}{3!}$ and says that the error is at most $\\dfrac{1}{4!}$. What is wrong?",
+     "choices": [
+      "The bound should be $\\frac{1}{3!}$",
+      "Nothing is wrong",
+      "The bound should be $\\frac{1}{5!}$",
+      "The series does not alternate, so this bound cannot be used, and the error is greater than $\\frac{1}{4!}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "All terms are positive, so the error is $\\frac{1}{4!} + \\frac{1}{5!} + \\cdots$, which is more than $\\frac{1}{4!}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "$\\ln(1.3)$ is approximated with the first three terms of $0.3 - \\dfrac{0.3^2}{2} + \\dfrac{0.3^3}{3} - \\cdots$. What is the alternating series error bound?",
+     "choices": [
+      "$0.009000$",
+      "$0.008100$",
+      "$0.002025$",
+      "$0.000486$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The fourth term is $\\frac{0.3^4}{4} = 0.002025$. The choice $0.0081$ forgets the $4$, and $0.009$ is the last term used."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $0 < x < 1$, $\\arctan x$ is approximated by $x - \\dfrac{x^3}{3}$. For which $x$ does the alternating series error bound guarantee an error of at most $\\dfrac{1}{160}$?",
+     "choices": [
+      "$0 < x \\le \\dfrac{1}{4}$",
+      "$0 < x \\le \\dfrac{1}{2}$",
+      "$0 < x \\le \\dfrac{1}{32}$",
+      "All $x$ in $(0, 1)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The next term is $\\frac{x^5}{5}$. We need $\\frac{x^5}{5} \\le \\frac{1}{160}$, so $x^5 \\le \\frac{1}{32}$ and $x \\le \\frac{1}{2}$. The choice $\\frac{1}{32}$ forgets the fifth root."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "What is the least number of terms of $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^{n+1}n}{3^n}$ for which the error bound is less than $0.0001$?",
+     "choices": [
+      "$10$",
+      "$11$",
+      "$9$",
+      "$8$"
+     ],
+     "correctIndex": 0,
+     "explanation": "A table of $\\frac{n}{3^n}$ gives about $0.000169$ at $n = 10$ and $0.0000621$ at $n = 11$. So the $11$th term can be the first one left out, and we use $10$ terms."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$\\cos(1.2)$ is approximated by $1 - \\dfrac{1.2^2}{2!} + \\dfrac{1.2^4}{4!}$. How much larger is the alternating series error bound than the **actual** error?",
+     "choices": [
+      "$0.004042$",
+      "$0.008189$",
+      "$0.004147$",
+      "$0.000105$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The bound is $\\frac{1.2^6}{6!} \\approx 0.004147$. The actual error is $|0.3664 - \\cos(1.2)| \\approx 0.004042$. The bound is a little larger, as it must be."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Error of a partial sum",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $S = \\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^{n+1}}{n^2 + 1}$, and let $S_3$ be the sum of the first three terms.\n\n**Part A** Find $S_3$.\n\n**Part B** Show that $|S - S_3| < \\dfrac{1}{16}$. Say why the error bound can be used.\n\n**Part C** Is $S_3$ greater than $S$ or less than $S$? Give a reason.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: S_3 = 2/5"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Says that the series alternates and its terms decrease in size to 0"
+      },
+      {
+       "points": 1,
+       "criterion": "B: The error is at most the fourth term, 1/17, which is less than 1/16"
+      },
+      {
+       "points": 1,
+       "criterion": "C: Greater, because the first omitted term is negative"
+      }
+     ],
+     "solution": "**A** $S_3 = \\dfrac{1}{2} - \\dfrac{1}{5} + \\dfrac{1}{10} = \\dfrac{2}{5}$.\n\n**B** The signs alternate, and $\\dfrac{1}{n^2 + 1}$ decreases to $0$. So the error is at most the first omitted term: $\\dfrac{1}{4^2 + 1} = \\dfrac{1}{17} < \\dfrac{1}{16}$.\n\n**C** The fourth term is $-\\dfrac{1}{17}$, so the next step goes down. $S$ lies between $S_4$ and $S_3$, so $S_3$ is greater than $S$."
+    }
+   ],
    "focus": "**BC only**\n:::key Error bound\nIf $\\displaystyle\\sum (-1)^n a_n$ meets the AST conditions and has sum $S$, then\n$$|S - S_n| \\le a_{n+1}$$\nThe error is at most the **first omitted term**.\n:::\nSo the sum lies in $[S_n - a_{n+1},\\; S_n + a_{n+1}]$.\n\n:::example How many terms?\nHow many terms of $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n}{n}$ give an error less than $0.001$?\n:::solution\nNeed $\\dfrac{1}{n + 1} < \\dfrac{1}{1000}$, so $n + 1 > 1000$. The least is $n = 1000$ terms.\n:::\n:::\n:::example Show that\nShow that $1 - \\dfrac{1}{3!}$ approximates $\\displaystyle\\sum_{n=0}^\\infty \\dfrac{(-1)^n}{(2n + 1)!}$ with error less than $\\dfrac{1}{100}$.\n:::solution\nThe series alternates and its terms decrease in size to $0$. So the error is at most the first omitted term, $\\dfrac{1}{5!} = \\dfrac{1}{120} < \\dfrac{1}{100}$.\n:::\n:::\n:::warning\nSay **why** the bound applies: \"the series is alternating with terms that decrease in absolute value to $0$\". Without this sentence you lose a point.\n:::"
   },
   {
@@ -810,9 +2370,165 @@
      ],
      "correctIndex": 1,
      "explanation": "$f'''(4) = \\frac{3}{8}\\cdot 4^{-5/2} = \\frac{3}{256}$, divided by $6$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The table gives values for $f$ at $x = 1$.\n\n| $f(1)$ | $f'(1)$ | $f''(1)$ |\n|---|---|---|\n| $4$ | $-2$ | $6$ |\n\nWhat is the second-degree Taylor polynomial for $f$ about $x = 1$?",
+     "choices": [
+      "$4 - 2(x - 1) + 6(x - 1)^2$",
+      "$4 - 2(x - 1) + 3(x - 1)^2$",
+      "$4 - 2x + 3x^2$",
+      "$4 - 2(x + 1) + 3(x + 1)^2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Divide $f''(1)$ by $2!$, and use powers of $(x - 1)$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f^{(4)}(0) = 12$. What is the coefficient of $x^4$ in the Maclaurin series for $f$?",
+     "choices": [
+      "$\\dfrac{1}{2}$",
+      "$12$",
+      "$3$",
+      "$288$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\frac{f^{(4)}(0)}{4!} = \\frac{12}{24}$. The choice $3$ divides by $4$ in place of $4!$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph shows $f$ and its tangent line at $x = 0$.\n\n![Graph of f and its tangent line](/course-img/ap-calc/u10-taylor.svg)\n\nWhich could be the second-degree Taylor polynomial for $f$ about $x = 0$?",
+     "choices": [
+      "$2 - x - \\dfrac{x^2}{4}$",
+      "$-1 + 2x + \\dfrac{x^2}{4}$",
+      "$2 + x + \\dfrac{x^2}{4}$",
+      "$2 - x + \\dfrac{x^2}{4}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The tangent line is $2 - x$. The graph of $f$ is above its tangent line (concave up), so the $x^2$ coefficient is positive."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the third-degree Taylor polynomial for $f(x) = \\cos x$ about $x = \\dfrac{\\pi}{2}$?",
+     "choices": [
+      "$1 - \\dfrac{1}{2}\\left(x - \\dfrac{\\pi}{2}\\right)^2$",
+      "$\\left(x - \\dfrac{\\pi}{2}\\right) - \\dfrac{1}{6}\\left(x - \\dfrac{\\pi}{2}\\right)^3$",
+      "$-\\left(x - \\dfrac{\\pi}{2}\\right) + \\dfrac{1}{6}\\left(x - \\dfrac{\\pi}{2}\\right)^3$",
+      "$-\\left(x - \\dfrac{\\pi}{2}\\right) + \\left(x - \\dfrac{\\pi}{2}\\right)^3$"
+     ],
+     "correctIndex": 2,
+     "explanation": "At $\\frac{\\pi}{2}$: $f = 0$, $f' = -\\sin\\frac{\\pi}{2} = -1$, $f'' = 0$, $f''' = \\sin\\frac{\\pi}{2} = 1$. Divide the last one by $3! = 6$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the second-degree Maclaurin polynomial for $f(x) = \\sqrt{1 + x}$?",
+     "choices": [
+      "$1 + x - \\dfrac{x^2}{4}$",
+      "$1 + \\dfrac{x}{2} - \\dfrac{x^2}{8}$",
+      "$1 + \\dfrac{x}{2} - \\dfrac{x^2}{4}$",
+      "$1 + \\dfrac{x}{2} + \\dfrac{x^2}{8}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f'(0) = \\frac{1}{2}$ and $f''(0) = -\\frac{1}{4}$. Divide $-\\frac{1}{4}$ by $2!$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The second-degree Maclaurin polynomial for $f$ is $3 + 4x - 5x^2$. What is the second-degree Maclaurin polynomial for $g(x) = f(2x)$?",
+     "choices": [
+      "$3 + 8x - 20x^2$",
+      "$3 + 4x - 20x^2$",
+      "$3 + 8x - 10x^2$",
+      "$6 + 8x - 10x^2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Put $2x$ in place of $x$: $3 + 4(2x) - 5(2x)^2$. The $2$ must be squared too."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The third-degree Taylor polynomial for $\\ln x$ about $x = 1$ is used to approximate $\\ln(1.4)$. What value does it give?",
+     "choices": [
+      "$0.368$",
+      "$0.320$",
+      "$0.336$",
+      "$0.341$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$0.4 - \\frac{0.4^2}{2} + \\frac{0.4^3}{3} \\approx 0.341$. The choice $0.336$ is the true value of $\\ln(1.4)$, and $0.320$ stops at the second degree."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\dfrac{dy}{dx} = 2x - y$ and $y(1) = 2$. What is the second-degree Taylor polynomial for $y$ about $x = 1$?",
+     "choices": [
+      "$2 + 2(x - 1)^2$",
+      "$2 + (x - 1) + (x - 1)^2$",
+      "$2 + (x - 1)^2$",
+      "$2 - (x - 1)^2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "At $(1, 2)$: $y' = 2 - 2 = 0$. Then $y'' = 2 - y' = 2$, and $\\frac{2}{2!} = 1$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The fourth-degree Maclaurin polynomial for $f$ is $1 - 3x^2 + 2x^4$. What is $f''(0) + f^{(4)}(0)$?",
+     "choices": [
+      "$54$",
+      "$42$",
+      "$18$",
+      "$-1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$f''(0) = 2!(-3) = -6$ and $f^{(4)}(0) = 4!(2) = 48$. The choice $-1$ adds the coefficients without factorials."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$f(1) = 5$ and $f'(x) = \\ln(x^2 + x + 1)$. Use the second-degree Taylor polynomial for $f$ about $x = 1$ to approximate $f(1.3)$.",
+     "choices": [
+      "$5.375$",
+      "$5.330$",
+      "$5.420$",
+      "$5.345$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'(1) = \\ln 3 \\approx 1.0986$. $f''(x) = \\frac{2x + 1}{x^2 + x + 1}$, so $f''(1) = 1$. Then $5 + 0.3\\ln 3 + \\frac{1}{2}(0.3)^2 \\approx 5.375$. The choice $5.330$ is only the tangent line, and $5.420$ forgets the $2!$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Building and using a Taylor polynomial",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "A function $f$ has $f(2) = 1$, $f'(2) = 4$, $f''(2) = -6$ and $f'''(2) = 12$.\n\n**Part A** Write the third-degree Taylor polynomial for $f$ about $x = 2$.\n\n**Part B** Use the **second-degree** Taylor polynomial about $x = 2$ to approximate $f(2.1)$.\n\n**Part C** Let $g(x) = \\displaystyle\\int_2^x f(t)\\,dt$. Write the third-degree Taylor polynomial for $g$ about $x = 2$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: At least three correct terms, in powers of (x - 2)"
+      },
+      {
+       "points": 1,
+       "criterion": "A: 1 + 4(x - 2) - 3(x - 2)^2 + 2(x - 2)^3"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 1.37"
+      },
+      {
+       "points": 1,
+       "criterion": "C: (x - 2) + 2(x - 2)^2 - (x - 2)^3"
+      }
+     ],
+     "solution": "**A** $P_3(x) = 1 + 4(x - 2) + \\dfrac{-6}{2!}(x - 2)^2 + \\dfrac{12}{3!}(x - 2)^3 = 1 + 4(x - 2) - 3(x - 2)^2 + 2(x - 2)^3$.\n\n**B** $f(2.1) \\approx 1 + 4(0.1) - 3(0.1)^2 = 1.37$.\n\n**C** $g(2) = 0$. Integrate the second-degree polynomial term by term: $(x - 2) + 2(x - 2)^2 - (x - 2)^3$."
+    }
+   ],
    "focus": "**BC only**\n:::key Taylor polynomial of degree $n$ centered at $x = a$\n$$P_n(x) = f(a) + f'(a)(x - a) + \\dfrac{f''(a)}{2!}(x - a)^2 + \\cdots + \\dfrac{f^{(n)}(a)}{n!}(x - a)^n$$\n**Maclaurin** means $a = 0$.\n:::\n:::key The coefficient rule\n$$\\text{coefficient of } (x - a)^k = \\dfrac{f^{(k)}(a)}{k!} \\quad\\Rightarrow\\quad f^{(k)}(a) = k!\\cdot(\\text{coefficient})$$\n:::\n$P_1$ is the tangent line. Each new term matches one more derivative at $a$.\n\n:::example Build one\nThird-degree Taylor polynomial for $f(x) = \\ln x$ at $x = 1$.\n:::solution\n$f(1) = 0$, $f'(1) = 1$, $f''(1) = -1$, $f'''(1) = 2$.\n$$P_3(x) = (x - 1) - \\dfrac{(x - 1)^2}{2} + \\dfrac{(x - 1)^3}{3}$$\n:::\n:::\n:::example Read one\n$P_3(x) = 5 - 2(x - 3) + 4(x - 3)^2 - (x - 3)^3$. Then $f''(3) = 2!\\cdot 4 = 8$ and $f'''(3) = 3!\\cdot(-1) = -6$.\n:::\n:::warning\nDo not forget the factorials. And do not expand $(x - a)^k$. Leave the powers as they are.\n:::"
   },
   {
@@ -884,9 +2600,165 @@
      ],
      "correctIndex": 2,
      "explanation": "$\\frac{1}{(n + 1)!} < 0.001$: $6! = 720$ fails, $7! = 5040$ works, so $n + 1 = 7$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$|f''(x)| \\le 5$ for all $x$. The tangent line to $f$ at $x = 1$ is used to approximate $f(1.2)$. The Lagrange error bound is",
+     "choices": [
+      "$1$",
+      "$\\dfrac{1}{5}$",
+      "$\\dfrac{1}{10}$",
+      "$\\dfrac{1}{2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$n = 1$: $\\frac{5}{2!}(0.2)^2 = \\frac{5}{2}(0.04) = \\frac{1}{10}$. The choice $\\frac{1}{5}$ forgets the $2!$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$P_2(x)$ is the second-degree Maclaurin polynomial for $f(x) = \\sin(2x)$. Which $M$ can be used in the Lagrange error bound for every $x$?",
+     "choices": [
+      "$2$",
+      "$8$",
+      "$4$",
+      "$1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "We need the **third** derivative: $f'''(x) = -8\\cos(2x)$, and $|-8\\cos(2x)| \\le 8$. The choice $4$ is for the second derivative."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The graph of $f'''$ is shown.\n\n![Graph of the third derivative of f](/course-img/ap-calc/u10-third.svg)\n\n$P_2(x)$ is the second-degree Taylor polynomial for $f$ about $x = 0$. What is the Lagrange error bound for $|f(1) - P_2(1)|$?",
+     "choices": [
+      "$\\dfrac{1}{2}$",
+      "$3$",
+      "$\\dfrac{1}{3}$",
+      "$\\dfrac{2}{3}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Between $0$ and $1$ the largest value of $|f'''|$ is $M = 3$. The bound is $\\frac{3}{3!}(1)^3 = \\frac{1}{2}$. The choice $\\frac{1}{3}$ uses the value at $x = 0$, and $\\frac{2}{3}$ looks outside $[0, 1]$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$P_3(0.2) = 1.5$, and the Lagrange error bound for $|f(0.2) - P_3(0.2)|$ is $0.004$. Which must be true?",
+     "choices": [
+      "$f(0.2) \\ne 1.5$",
+      "$1.5 \\le f(0.2) \\le 1.504$",
+      "$f(0.2) = 1.504$",
+      "$1.496 \\le f(0.2) \\le 1.504$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The bound tells how far $f(0.2)$ **can** be from $1.5$, on both sides. The actual error may be smaller, even $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$|f^{(4)}(x)| \\le 6$ for all $x$. For $P_3$ about $x = 0$, a student writes $|f(1) - P_3(1)| \\le \\dfrac{6}{3!}(1)^3 = 1$. What is the correct bound?",
+     "choices": [
+      "$1$, because the student is correct",
+      "$6$, because there is no factorial",
+      "$\\dfrac{1}{4}$, because the bound uses $4!$ and the fourth power",
+      "$\\dfrac{1}{20}$, because the bound uses $5!$ and the fifth power"
+     ],
+     "correctIndex": 2,
+     "explanation": "For degree $n = 3$, every part uses $n + 1 = 4$: $\\frac{6}{4!}(1)^4 = \\frac{1}{4}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\left|f^{(n)}(x)\\right| \\le 2^n$ for all $n \\ge 1$ and all $x$. What is the Lagrange error bound for $\\left|f\\left(\\frac{1}{2}\\right) - P_4\\left(\\frac{1}{2}\\right)\\right|$, where $P_4$ is centered at $0$?",
+     "choices": [
+      "$\\dfrac{1}{240}$",
+      "$\\dfrac{1}{120}$",
+      "$\\dfrac{1}{24}$",
+      "$\\dfrac{4}{15}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\frac{2^5}{5!}\\left(\\frac{1}{2}\\right)^5 = \\frac{1}{5!} = \\frac{1}{120}$. The choice $\\frac{1}{240}$ uses $2^4$ in place of $2^5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The third-degree Maclaurin polynomial for $e^x$ is used to approximate $e^{0.5}$. Using the maximum of the fourth derivative on $[0, 0.5]$, what is the Lagrange error bound?",
+     "choices": [
+      "$0.00429$",
+      "$0.00043$",
+      "$0.00260$",
+      "$0.03435$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The fourth derivative is $e^x$, with maximum $e^{0.5} \\approx 1.6487$ on the interval. The bound is $\\frac{1.6487}{4!}(0.5)^4 \\approx 0.00429$. The choice $0.00260$ uses $M = 1$, the value at $x = 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The graph of $f'''$ is shown.\n\n![Graph of the third derivative of f](/course-img/ap-calc/u10-third.svg)\n\n$P_2(x)$ is the second-degree Taylor polynomial for $f$ about $x = 0$. What is the Lagrange error bound for $|f(2) - P_2(2)|$?",
+     "choices": [
+      "$4$",
+      "$\\dfrac{2}{3}$",
+      "$\\dfrac{8}{3}$",
+      "$\\dfrac{16}{3}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "On $[0, 2]$ the graph goes from $3$ down to $-4$. The largest **absolute** value is $M = 4$, at $x = 2$. The bound is $\\frac{4}{3!}(2)^3 = \\frac{16}{3}$. The choice $4$ uses $M = 3$ and forgets the negative part."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$f'''(x) = x^2\\cos x$, and $P_2$ is the second-degree Maclaurin polynomial for $f$. Using the maximum of $|f'''|$ on $[0, 1.5]$, what is the Lagrange error bound for $|f(1.5) - P_2(1.5)|$?",
+     "choices": [
+      "$1.855$",
+      "$0.090$",
+      "$0.309$",
+      "$0.304$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Graph $x^2\\cos x$: its maximum on $[0, 1.5]$ is about $0.5496$, at $x \\approx 1.077$. The bound is $\\frac{0.5496}{3!}(1.5)^3 \\approx 0.309$. The choice $0.090$ uses the value at the endpoint $1.5$, and $1.855$ forgets the $3!$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$e$ is approximated by a Maclaurin polynomial for $e^x$ at $x = 1$. Using $M = 3$ in the Lagrange error bound, what is the least degree $n$ that guarantees an error less than $0.0001$?",
+     "choices": [
+      "$5$",
+      "$7$",
+      "$8$",
+      "$6$"
+     ],
+     "correctIndex": 1,
+     "explanation": "We need $\\frac{3}{(n + 1)!} < 0.0001$, so $(n + 1)! > 30000$. $7! = 5040$ is too small and $8! = 40320$ works, so $n + 1 = 8$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "Bounding an error",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "A function $f$ has $f(1) = 2$, $f'(1) = -3$ and $f''(1) = 4$. Also $|f'''(x)| \\le 6$ for $1 \\le x \\le 1.5$.\n\n**Part A** Write the second-degree Taylor polynomial $P_2$ for $f$ about $x = 1$, and use it to approximate $f(1.5)$.\n\n**Part B** Find the Lagrange error bound for $|f(1.5) - P_2(1.5)|$.\n\n**Part C** Is it possible that $f(1.5) = 1.2$? Explain.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: P_2(x) = 2 - 3(x - 1) + 2(x - 1)^2"
+      },
+      {
+       "points": 1,
+       "criterion": "A: P_2(1.5) = 1"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 1/8"
+      },
+      {
+       "points": 1,
+       "criterion": "C: No, because f(1.5) must be between 0.875 and 1.125"
+      }
+     ],
+     "solution": "**A** $P_2(x) = 2 - 3(x - 1) + \\dfrac{4}{2!}(x - 1)^2 = 2 - 3(x - 1) + 2(x - 1)^2$. $\\;P_2(1.5) = 2 - 1.5 + 0.5 = 1$.\n\n**B** $\\dfrac{6}{3!}(0.5)^3 = \\dfrac{1}{8}$.\n\n**C** No. $f(1.5)$ must be within $\\dfrac{1}{8}$ of $1$, so $0.875 \\le f(1.5) \\le 1.125$. The number $1.2$ is outside this interval."
+    }
+   ],
    "focus": "**BC only**\n:::key Lagrange error bound\n$$|f(x) - P_n(x)| \\le \\dfrac{M}{(n + 1)!}|x - a|^{n+1}$$\n$M$ is a number with $|f^{(n+1)}(z)| \\le M$ for all $z$ **between $a$ and $x$**.\n:::\n**Think:** it looks like the next term, with $M$ in place of the derivative.\n\n:::example Cosine\n$P_4(x) = 1 - \\dfrac{x^2}{2!} + \\dfrac{x^4}{4!}$ approximates $\\cos(0.2)$. Bound the error.\n:::solution\nThe fifth derivative of $\\cos x$ is $-\\sin x$, and $|\\sin z| \\le 1$, so $M = 1$.\n$$|\\text{error}| \\le \\dfrac{(0.2)^5}{5!} \\approx 0.00000267$$\n:::\n:::\n:::example $M$ is given\n$f(2) = 3$, $f'(2) = 4$, $|f''(x)| \\le 6$ on $[2, 2.5]$. Bound the error of the tangent-line estimate of $f(2.5)$.\n:::solution\n$n = 1$: $\\;\\dfrac{6}{2!}(0.5)^2 = 0.75$.\n:::\n:::\n:::warning\nUse the derivative of order $n + 1$, not $n$. $M$ is a maximum over an **interval**, not the value at $a$.\n:::\n:::tip Which bound?\nAlternating with decreasing terms: use the alternating bound (easier). Otherwise: Lagrange.\n:::"
   },
   {
@@ -958,9 +2830,165 @@
      ],
      "correctIndex": 3,
      "explanation": "$|x - 2| < 4$. At $-2$: alternating harmonic, converges. At $6$: harmonic, diverges."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The number line shows the interval of convergence of a power series.\n\n![Graph of the interval of convergence on a number line](/course-img/ap-calc/u10-interval.svg)\n\nWhat are the center and the radius of convergence?",
+     "choices": [
+      "Center $-1$, radius $6$",
+      "Center $2$, radius $6$",
+      "Center $3$, radius $2$",
+      "Center $2$, radius $3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The interval goes from $-1$ to $5$. The center is the middle, $\\frac{-1 + 5}{2} = 2$, and the radius is half the length, $3$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=0}^\\infty n!\\,x^n$ converges for",
+     "choices": [
+      "$|x| < 1$",
+      "$|x| \\le 1$",
+      "$x = 0$ only",
+      "all $x$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The ratio is $(n + 1)|x|$. For $x \\ne 0$ it grows without bound, so the radius is $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The number line shows the interval of convergence of a power series.\n\n![Graph of the interval of convergence on a number line](/course-img/ap-calc/u10-interval.svg)\n\nWhich could be the series?",
+     "choices": [
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(x - 2)^n}{3^n}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(x - 2)^n}{n \\cdot 3^n}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(x - 2)^n}{n^2 \\cdot 3^n}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n(x - 2)^n}{n \\cdot 3^n}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "All four have center $2$ and radius $3$. We need convergence at $-1$ and divergence at $5$. For $\\sum\\frac{(x - 2)^n}{n \\cdot 3^n}$ we get $\\sum\\frac{(-1)^n}{n}$ at $-1$ and $\\sum\\frac{1}{n}$ at $5$. An extra $(-1)^n$ switches the endpoints, $n^2$ includes both, and no $n$ includes neither."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the radius of convergence of $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(3x - 6)^n}{n}$?",
+     "choices": [
+      "$\\dfrac{1}{3}$",
+      "$2$",
+      "$3$",
+      "$1$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$|3x - 6| < 1$ means $3|x - 2| < 1$, so $|x - 2| < \\frac{1}{3}$. The number in front of $x$ must be taken out first. The choice $2$ is the center."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the interval of convergence of $\\displaystyle\\sum_{n=0}^\\infty \\dfrac{x^{2n}}{9^n}$?",
+     "choices": [
+      "$[-3, 3)$",
+      "$[-3, 3]$",
+      "$(-9, 9)$",
+      "$(-3, 3)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "It is geometric with ratio $\\frac{x^2}{9}$, so $x^2 < 9$. At $x = \\pm 3$ every term is $1$, so it diverges at both ends."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the interval of convergence of $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(-1)^n(x - 1)^n}{\\sqrt{n}}$?",
+     "choices": [
+      "$[0, 2]$",
+      "$[0, 2)$",
+      "$(0, 2]$",
+      "$(0, 2)$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The Ratio Test gives $|x - 1| < 1$. At $x = 2$: $\\sum\\frac{(-1)^n}{\\sqrt{n}}$ converges. At $x = 0$: $(-1)^n(-1)^n = 1$, so $\\sum\\frac{1}{\\sqrt{n}}$ diverges."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "What is the radius of convergence of $\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(1.7)^{2n}x^n}{n^2}$?",
+     "choices": [
+      "$1.700$",
+      "$0.346$",
+      "$0.588$",
+      "$2.890$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The ratio approaches $(1.7)^2|x| = 2.89|x|$. So $|x| < \\frac{1}{2.89} \\approx 0.346$. The choice $0.588$ is $\\frac{1}{1.7}$, which forgets the $2$ in $2n$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "A power series centered at $x = 4$ converges at $x = 1$ and diverges at $x = 8$. Which must be true?",
+     "choices": [
+      "It converges at $x = 6$",
+      "It converges at $x = 7$",
+      "Its radius of convergence is $4$",
+      "It diverges at $x = 0$"
+     ],
+     "correctIndex": 0,
+     "explanation": "From $x = 1$ the radius is at least $3$. From $x = 8$ it is at most $4$. The point $6$ is $2$ from the center, so the series converges there. The points $7$ and $0$ could be endpoints, so we cannot tell."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(x) = \\displaystyle\\sum_{n=1}^\\infty \\dfrac{x^n}{n^2}$ converges for $-1 \\le x \\le 1$. What is the interval of convergence of the series for $f'(x)$?",
+     "choices": [
+      "$(-1, 1)$",
+      "$[-1, 1]$",
+      "$(-1, 1]$",
+      "$[-1, 1)$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$f'(x) = \\sum\\frac{x^{n-1}}{n}$, with the same radius $1$. At $x = 1$ it is the harmonic series, which diverges. At $x = -1$ it is an alternating series that converges."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$f(x) = \\displaystyle\\sum_{n=1}^\\infty \\dfrac{(x - 1)^n}{n^2 \\cdot 2^n}$. What is $f(2)$, to three decimal places?",
+     "choices": [
+      "$0.693$",
+      "$0.500$",
+      "$0.582$",
+      "The series diverges at $x = 2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The radius is $2$, so $x = 2$ is inside the interval. $f(2) = \\sum\\frac{1}{n^2 2^n} = 0.5 + 0.0625 + 0.0139 + \\cdots \\approx 0.582$. The choice $0.693$ uses $n$ in place of $n^2$."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "A power series and its derivative",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = \\displaystyle\\sum_{n=1}^\\infty \\dfrac{(x + 3)^n}{n^2 \\cdot 2^n}$.\n\n**Part A** Use the Ratio Test to find the radius of convergence.\n\n**Part B** Find the interval of convergence. Test both endpoints.\n\n**Part C** Write the general term of the series for $f'(x)$. Does the series for $f'(x)$ converge at $x = -1$? Give a reason.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: Sets up the ratio of consecutive terms with absolute values"
+      },
+      {
+       "points": 1,
+       "criterion": "A: The limit is |x + 3|/2, so the radius is 2"
+      },
+      {
+       "points": 1,
+       "criterion": "B: Interval [-5, -1], with a correct reason at both endpoints"
+      },
+      {
+       "points": 1,
+       "criterion": "C: (x + 3)^(n - 1)/(n 2^n); at x = -1 it is half the harmonic series, so it diverges"
+      }
+     ],
+     "solution": "**A** $\\left|\\dfrac{(x + 3)^{n+1}}{(n + 1)^2 2^{n+1}} \\cdot \\dfrac{n^2 2^n}{(x + 3)^n}\\right| = \\dfrac{n^2}{(n + 1)^2} \\cdot \\dfrac{|x + 3|}{2} \\to \\dfrac{|x + 3|}{2} < 1$. The radius is $2$.\n\n**B** $|x + 3| < 2$ gives $-5 < x < -1$. At $x = -1$ the series is $\\displaystyle\\sum\\dfrac{1}{n^2}$, which converges ($p = 2$). At $x = -5$ it is $\\displaystyle\\sum\\dfrac{(-1)^n}{n^2}$, which converges absolutely. The interval is $[-5, -1]$.\n\n**C** The general term is $\\dfrac{n(x + 3)^{n-1}}{n^2 2^n} = \\dfrac{(x + 3)^{n-1}}{n \\cdot 2^n}$. At $x = -1$ it is $\\dfrac{2^{n-1}}{n \\cdot 2^n} = \\dfrac{1}{2n}$. This is half the harmonic series, so it diverges."
+    }
+   ],
    "focus": "**BC only**\n:::key Method\n1. **Ratio Test:** find $L$ in terms of $x$ and solve $L < 1$. Write it as $|x - a| < R$.\n2. $R$ is the **radius of convergence**.\n3. **Test both endpoints** separately. The Ratio Test gives $1$ there, so use another test.\n:::\n| $L$ | Result |\n|---|---|\n| $0$ for all $x$ | converges for all $x$, $R = \\infty$ |\n| $\\infty$ for $x \\ne a$ | converges only at $x = a$, $R = 0$ |\n\n:::example Full solution\n$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{(x - 1)^n}{n}$\n:::solution\n$\\left|\\dfrac{(x - 1)^{n+1}}{n + 1}\\cdot\\dfrac{n}{(x - 1)^n}\\right| \\to |x - 1| < 1$, so $0 < x < 2$ and $R = 1$.\n\n$x = 0$: $\\displaystyle\\sum\\dfrac{(-1)^n}{n}$ **converges** (AST).\n\n$x = 2$: $\\displaystyle\\sum\\dfrac{1}{n}$ **diverges** (harmonic).\n\nInterval of convergence: $[0, 2)$. Absolute convergence only on $(0, 2)$.\n:::\n:::\n:::key Derivative and integral\nDifferentiating or integrating a power series term by term keeps the **same radius**. The endpoints may change.\n:::\n:::warning\nForgetting the endpoints is the most common way to lose points here. Name the test at each one.\n:::"
   },
   {
@@ -1032,9 +3060,165 @@
      ],
      "correctIndex": 0,
      "explanation": "The coefficient of $x^5$ is $\\frac{3^3}{3!} = \\frac{9}{2}$. Multiply by $5! = 120$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The first three nonzero terms of the Maclaurin series for $\\cos(3x)$ are",
+     "choices": [
+      "$1 - \\dfrac{9x^2}{2} + \\dfrac{27x^4}{8}$",
+      "$1 - 9x^2 + 81x^4$",
+      "$1 - \\dfrac{3x^2}{2} + \\dfrac{x^4}{8}$",
+      "$1 + \\dfrac{9x^2}{2} + \\dfrac{27x^4}{8}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$1 - \\frac{(3x)^2}{2!} + \\frac{(3x)^4}{4!}$, and $\\frac{81}{24} = \\frac{27}{8}$. Raise the $3$ to the power too."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which is the Maclaurin series for $x^3e^x$?",
+     "choices": [
+      "$\\displaystyle\\sum_{n=0}^\\infty \\dfrac{3x^n}{n!}$",
+      "$\\displaystyle\\sum_{n=0}^\\infty \\dfrac{x^{n+3}}{(n + 3)!}$",
+      "$\\displaystyle\\sum_{n=0}^\\infty \\dfrac{x^{3n}}{n!}$",
+      "$\\displaystyle\\sum_{n=0}^\\infty \\dfrac{x^{n+3}}{n!}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Multiply each term of $\\sum\\frac{x^n}{n!}$ by $x^3$. Only the power changes, not the factorial. The choice with $x^{3n}$ is $e^{x^3}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The solid graph is $f(x) = \\sin x$. The dashed graphs $A$, $B$ and $C$ are its Maclaurin polynomials of degree $1$, $3$ and $5$, in some order.\n\n![Graph of sin x and three Maclaurin polynomials](/course-img/ap-calc/u10-sine.svg)\n\nWhich is the polynomial of degree $3$?",
+     "choices": [
+      "$A$, because it is a straight line",
+      "$B$, because $x - \\dfrac{x^3}{3!} \\to \\infty$ as $x \\to \\infty$",
+      "$C$, because $x - \\dfrac{x^3}{3!} \\to -\\infty$ as $x \\to \\infty$",
+      "$B$, because it stays close to $f$ the longest"
+     ],
+     "correctIndex": 2,
+     "explanation": "The degree $3$ polynomial ends with $-\\frac{x^3}{3!}$, so it falls on the right. $A$ is $y = x$. $B$ ends with $+\\frac{x^5}{5!}$, so it rises, and it stays close to $f$ the longest."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Use series to find $\\displaystyle\\lim_{x \\to 0} \\dfrac{\\sin x - x}{x^3}$.",
+     "choices": [
+      "$0$",
+      "$-\\dfrac{1}{6}$",
+      "$\\dfrac{1}{6}$",
+      "$-\\dfrac{1}{3}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\sin x - x = -\\frac{x^3}{3!} + \\frac{x^5}{5!} - \\cdots$. Divide by $x^3$ and let $x \\to 0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$1 - \\dfrac{(\\pi/3)^2}{2!} + \\dfrac{(\\pi/3)^4}{4!} - \\dfrac{(\\pi/3)^6}{6!} + \\cdots =$",
+     "choices": [
+      "$\\dfrac{1}{2}$",
+      "$e^{-\\pi/3}$",
+      "$\\dfrac{\\sqrt{3}}{2}$",
+      "$-\\dfrac{1}{2}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Even powers, even factorials and alternating signs: this is $\\cos x$ at $x = \\frac{\\pi}{3}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the Taylor series for $e^x$ about $x = 2$?",
+     "choices": [
+      "$\\displaystyle\\sum_{n=0}^\\infty \\dfrac{e^2x^n}{n!}$",
+      "$\\displaystyle\\sum_{n=0}^\\infty \\dfrac{2^n(x - 2)^n}{n!}$",
+      "$\\displaystyle\\sum_{n=0}^\\infty \\dfrac{(x - 2)^n}{n!}$",
+      "$\\displaystyle\\sum_{n=0}^\\infty \\dfrac{e^2(x - 2)^n}{n!}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Every derivative of $e^x$ at $x = 2$ is $e^2$. Check: $e^x = e^2 \\cdot e^{x - 2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "The first three nonzero terms of the Maclaurin series for $\\sin x$ are used to approximate $\\sin(1.5)$. What value do they give?",
+     "choices": [
+      "$0.997$",
+      "$1.894$",
+      "$1.001$",
+      "$0.938$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$1.5 - \\frac{1.5^3}{3!} + \\frac{1.5^5}{5!} \\approx 1.001$. The choice $0.997$ is the true value of $\\sin(1.5)$, and $1.894$ divides by $3$ and $5$ in place of $3!$ and $5!$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(x) = \\cos(x^2)$. Then $f^{(8)}(0) =$",
+     "choices": [
+      "$40320$",
+      "$1680$",
+      "$1$",
+      "$\\dfrac{1}{24}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\cos(x^2) = 1 - \\frac{x^4}{2!} + \\frac{x^8}{4!} - \\cdots$. The coefficient of $x^8$ is $\\frac{1}{24}$, so $f^{(8)}(0) = \\frac{8!}{24} = 1680$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f^{(n)}(0) = \\dfrac{(n + 1)!}{3^n}$ for all $n \\ge 0$. The first three terms of the Maclaurin series for $f$ are",
+     "choices": [
+      "$1 + \\dfrac{2x}{3} + \\dfrac{x^2}{3}$",
+      "$1 + \\dfrac{x}{3} + \\dfrac{x^2}{9}$",
+      "$1 + \\dfrac{2x}{3} + \\dfrac{2x^2}{3}$",
+      "$1 + \\dfrac{x}{3} + \\dfrac{x^2}{3}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The coefficient of $x^n$ is $\\frac{(n + 1)!}{3^n\\,n!} = \\frac{n + 1}{3^n}$, which gives $1, \\frac{2}{3}, \\frac{3}{9}$. The choice with $\\frac{2x^2}{3}$ forgets to divide by $2!$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$f(x) = \\displaystyle\\sum_{n=0}^\\infty \\dfrac{(-1)^nx^{2n}}{n!}$ for all $x$. For which $x > 0$ is $f(x) = 0.3$?",
+     "choices": [
+      "$1.204$",
+      "$0.837$",
+      "$1.266$",
+      "$1.097$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The series is $e^u$ with $u = -x^2$, so $f(x) = e^{-x^2}$. Solve $e^{-x^2} = 0.3$: $x = \\sqrt{-\\ln 0.3} \\approx 1.097$. The choice $1.266$ solves $\\cos x = 0.3$, and $0.837$ uses only two terms."
     }
    ],
-   "frqs": [],
+   "frqs": [
+    {
+     "kind": "A series by substitution",
+     "calculator": 0,
+     "difficulty": "hard",
+     "stem": "Let $f(x) = xe^{-x^2}$.\n\n**Part A** Write the first three nonzero terms and the general term of the Maclaurin series for $f$.\n\n**Part B** Find $f^{(5)}(0)$.\n\n**Part C** Use the series to find $\\displaystyle\\lim_{x \\to 0} \\dfrac{x - f(x)}{x^3}$.",
+     "rubric": [
+      {
+       "points": 1,
+       "criterion": "A: x - x^3 + x^5/2"
+      },
+      {
+       "points": 1,
+       "criterion": "A: General term (-1)^n x^(2n + 1)/n!"
+      },
+      {
+       "points": 1,
+       "criterion": "B: 5!/2 = 60"
+      },
+      {
+       "points": 1,
+       "criterion": "C: 1"
+      }
+     ],
+     "solution": "**A** $e^{-x^2} = 1 - x^2 + \\dfrac{x^4}{2!} - \\cdots$. Multiply by $x$: $\\;x - x^3 + \\dfrac{x^5}{2} - \\cdots$. The general term is $\\dfrac{(-1)^nx^{2n+1}}{n!}$.\n\n**B** The coefficient of $x^5$ is $\\dfrac{1}{2}$, so $f^{(5)}(0) = \\dfrac{5!}{2} = 60$.\n\n**C** $x - f(x) = x^3 - \\dfrac{x^5}{2} + \\cdots$. Divide by $x^3$: $\\;1 - \\dfrac{x^2}{2} + \\cdots \\to 1$."
+    }
+   ],
    "focus": "**BC only**\n:::key Learn these by heart\n$$e^x = \\sum_{n=0}^\\infty \\dfrac{x^n}{n!} = 1 + x + \\dfrac{x^2}{2!} + \\dfrac{x^3}{3!} + \\cdots \\qquad \\text{all } x$$\n$$\\sin x = \\sum_{n=0}^\\infty \\dfrac{(-1)^n x^{2n+1}}{(2n + 1)!} = x - \\dfrac{x^3}{3!} + \\dfrac{x^5}{5!} - \\cdots \\qquad \\text{all } x$$\n$$\\cos x = \\sum_{n=0}^\\infty \\dfrac{(-1)^n x^{2n}}{(2n)!} = 1 - \\dfrac{x^2}{2!} + \\dfrac{x^4}{4!} - \\cdots \\qquad \\text{all } x$$\n$$\\dfrac{1}{1 - x} = \\sum_{n=0}^\\infty x^n = 1 + x + x^2 + \\cdots \\qquad |x| < 1$$\n:::\n**Do not start from derivatives if you can substitute.**\n\n:::example Substitute, then multiply\nSeries for $x\\cos(x^2)$.\n:::solution\n$\\cos(x^2) = 1 - \\dfrac{x^4}{2!} + \\dfrac{x^8}{4!} - \\cdots$. Multiply by $x$: $\\;x - \\dfrac{x^5}{2!} + \\dfrac{x^9}{4!} - \\cdots$. General term: $\\dfrac{(-1)^n x^{4n+1}}{(2n)!}$.\n:::\n:::\n:::example Recognize a sum\n$\\displaystyle\\sum_{n=0}^\\infty \\dfrac{(-1)^n 3^n}{n!} = e^{-3}$ and $\\;1 - \\dfrac{\\pi^2}{2!} + \\dfrac{\\pi^4}{4!} - \\cdots = \\cos\\pi = -1$.\n:::\n:::warning\nWhen asked for \"the first four nonzero terms **and** the general term\", you must give both.\n:::"
   },
   {
@@ -1106,6 +3290,136 @@
      ],
      "correctIndex": 1,
      "explanation": "$x - \\dfrac{x^4}{4}$ at $\\frac{1}{2}$: $\\frac{1}{2} - \\frac{1}{64}$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which gives the power series for $\\dfrac{1}{1 - 2x}$ and where it converges?",
+     "choices": [
+      "$\\displaystyle\\sum_{n=0}^\\infty 2^nx^n$ for $|x| < 2$",
+      "$\\displaystyle\\sum_{n=0}^\\infty 2^nx^n$ for $|x| < \\dfrac{1}{2}$",
+      "$\\displaystyle\\sum_{n=0}^\\infty (-2)^nx^n$ for $|x| < \\dfrac{1}{2}$",
+      "$\\displaystyle\\sum_{n=0}^\\infty 2x^n$ for $|x| < 1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The ratio is $2x$, so the terms are $(2x)^n$ and we need $|2x| < 1$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$f(x) = \\displaystyle\\sum_{n=0}^\\infty \\dfrac{x^n}{n + 2}$ for $|x| < 1$. Then $f'(x) =$",
+     "choices": [
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{nx^{n-1}}{n + 2}$",
+      "$\\displaystyle\\sum_{n=0}^\\infty \\dfrac{x^{n+1}}{(n + 1)(n + 2)}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{nx^n}{n + 2}$",
+      "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{x^{n-1}}{n + 2}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Use the Power Rule on $x^n$. The number $\\frac{1}{n + 2}$ is a constant. The choice with $x^{n+1}$ is an integral, not a derivative."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Differentiate $\\dfrac{1}{1 - x} = \\displaystyle\\sum_{n=0}^\\infty x^n$ to find a power series for $\\dfrac{1}{(1 - x)^2}$.",
+     "choices": [
+      "$1 + \\dfrac{x}{2} + \\dfrac{x^2}{3} + \\dfrac{x^3}{4} + \\cdots$",
+      "$1 + x^2 + x^4 + x^6 + \\cdots$",
+      "$x + 2x^2 + 3x^3 + 4x^4 + \\cdots$",
+      "$1 + 2x + 3x^2 + 4x^3 + \\cdots$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The derivative of $1 + x + x^2 + x^3 + \\cdots$ is $0 + 1 + 2x + 3x^2 + \\cdots$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "What is the Maclaurin series for $\\ln(1 - x)$, for $|x| < 1$?",
+     "choices": [
+      "$x + \\dfrac{x^2}{2} + \\dfrac{x^3}{3} + \\cdots$",
+      "$-x + \\dfrac{x^2}{2} - \\dfrac{x^3}{3} + \\cdots$",
+      "$-x - \\dfrac{x^2}{2} - \\dfrac{x^3}{3} - \\cdots$",
+      "$x - \\dfrac{x^2}{2} + \\dfrac{x^3}{3} - \\cdots$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The derivative of $\\ln(1 - x)$ is $-\\frac{1}{1 - x} = -(1 + x + x^2 + \\cdots)$. Integrate, with $\\ln 1 = 0$. The choice with all plus signs forgets the chain rule."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The first three nonzero terms of the Maclaurin series for $\\dfrac{x}{1 + 4x^2}$ are",
+     "choices": [
+      "$x - 4x^2 + 16x^3$",
+      "$x - 4x^3 + 16x^5$",
+      "$x - 2x^3 + 4x^5$",
+      "$x + 4x^3 + 16x^5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "First term $x$, ratio $-4x^2$. Multiply by the ratio each time."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "To find a power series for $\\dfrac{1}{3 + x}$ about $x = 0$, a student writes $\\dfrac{1}{3}\\displaystyle\\sum_{n=0}^\\infty (-1)^nx^n$. What is the correct series?",
+     "choices": [
+      "$\\dfrac{1}{3}\\displaystyle\\sum_{n=0}^\\infty (-1)^n\\left(\\dfrac{x}{3}\\right)^n$",
+      "$\\dfrac{1}{3}\\displaystyle\\sum_{n=0}^\\infty \\left(\\dfrac{x}{3}\\right)^n$",
+      "The student's series is correct",
+      "$\\displaystyle\\sum_{n=0}^\\infty (-1)^n\\left(\\dfrac{x}{3}\\right)^n$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$3 + x = 3\\left(1 + \\frac{x}{3}\\right)$. When $3$ is taken out, $x$ must be divided by $3$ too. The ratio is $-\\frac{x}{3}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 1,
+     "stem": "Use the first three nonzero terms of the Maclaurin series for $e^{-t^2}$ to approximate $\\displaystyle\\int_0^{0.5} e^{-t^2}\\,dt$.",
+     "choices": [
+      "$0.4646$",
+      "$0.4613$",
+      "$0.4583$",
+      "$0.4615$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\int_0^{0.5} \\left(1 - t^2 + \\frac{t^4}{2}\\right)dt = 0.5 - \\frac{0.5^3}{3} + \\frac{0.5^5}{10} \\approx 0.4615$. The choice $0.4613$ is the value of the integral itself, and $0.4646$ forgets the $2!$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty \\dfrac{n}{2^{n-1}} =$",
+     "choices": [
+      "It diverges",
+      "$1$",
+      "$4$",
+      "$2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Differentiate $\\frac{1}{1 - x} = \\sum x^n$ to get $\\frac{1}{(1 - x)^2} = \\sum_{n=1}^\\infty nx^{n-1}$. Put $x = \\frac{1}{2}$: $\\frac{1}{(1/2)^2} = 4$. The choice $2$ is $\\sum\\left(\\frac{1}{2}\\right)^n$ from $n = 0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$f(0) = 3$ and $f'(x) = \\cos(x^2)$. The first three nonzero terms of the Maclaurin series for $f$ are",
+     "choices": [
+      "$x - \\dfrac{x^5}{10} + \\dfrac{x^9}{216}$",
+      "$3 + x - \\dfrac{x^5}{10}$",
+      "$3 + x - \\dfrac{x^3}{6}$",
+      "$3 - 2x^3 + \\dfrac{x^7}{3}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Integrate $1 - \\frac{x^4}{2!} + \\cdots$ to get $C + x - \\frac{x^5}{10} + \\cdots$, and $f(0) = 3$ gives $C = 3$. The constant $3$ counts as a term."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 1,
+     "stem": "$\\displaystyle\\int_0^1 \\cos\\left(\\sqrt{x}\\right)dx$ is approximated with the first three nonzero terms of the Maclaurin series for $\\cos\\left(\\sqrt{x}\\right)$. What is the approximation, and what is the alternating series error bound?",
+     "choices": [
+      "$0.7639$, with bound $0.000347$",
+      "$0.5417$, with bound $0.000347$",
+      "$0.7639$, with bound $0.013889$",
+      "$0.7639$, with bound $0.001389$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\cos\\sqrt{x} = 1 - \\frac{x}{2!} + \\frac{x^2}{4!} - \\frac{x^3}{6!} + \\cdots$. Integrate from $0$ to $1$: $1 - \\frac{1}{4} + \\frac{1}{72} \\approx 0.7639$. The next term is $\\frac{1}{4 \\cdot 6!} \\approx 0.000347$. The choice $0.001389$ is $\\frac{1}{6!}$, before integrating."
     }
    ],
    "frqs": [

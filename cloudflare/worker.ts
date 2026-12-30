@@ -29,6 +29,7 @@ import { handlePlatform } from "./platform";
 import { handlePractice } from "./practice";
 import { handleCurriculum } from "./curriculum";
 import { handleLearn } from "./learn";
+import { handleStudy } from "./study";
 import { handleBuilder } from "./builder";
 import { handleCoursePacks } from "./course-packs";
 import { handleCourseCopy } from "./course-copy";
@@ -37,12 +38,14 @@ import { handleReschedule } from "./reschedule";
 import { handleBank } from "./bank";
 import { handleFlags } from "./flags";
 import { handleQuiz } from "./quiz";
+import { handleSat } from "./sat-api";
 import { handleClassBoard } from "./class-board";
 import { handleTeachers } from "./teachers";
 import { handleTeacherProfile } from "./teacher-profile";
 import { handleAvailability } from "./availability";
 import { handleClassLog } from "./classlog";
 import { handleTopicHomework } from "./topic-homework";
+import { handleHomework } from "./homework";
 import { handleNotifications } from "./notifications";
 import { handleBookings } from "./bookings";
 import { handleBilling } from "./billing";
@@ -139,6 +142,9 @@ export default {
     // Student quiz builder: build, take, resume and review quizzes from the question bank (logged in).
     const quiz=await handleQuiz(request,env);
     if(quiz)return quiz;
+    // Digital SAT Math: adaptive practice tests and progress insights.
+    const sat=await handleSat(request,env);
+    if(sat)return sat;
     // Live class board for the teacher and the students of a class.
     const board=await handleClassBoard(request,env,ctx);
     if(board)return board;
@@ -177,6 +183,8 @@ export default {
     if(lsh)return lsh;
     const chat=await handleChat(request,env);
     if(chat)return chat;
+    const ghw=await handleHomework(request,env); // homework a teacher gave, with its status
+    if(ghw)return ghw;
     const thw=await handleTopicHomework(request,env); // homework from a course topic (before the teacher and student routes)
     if(thw)return thw;
     const classlog=await handleClassLog(request,env);
@@ -204,6 +212,9 @@ export default {
     // Lesson pages and topic mastery quizzes.
     const learn=await handleLearn(request,env);
     if(learn)return learn;
+    // Notes, bookmarks, quiz history and search on lesson pages.
+    const study=await handleStudy(request,env);
+    if(study)return study;
     // Teacher course builder (units, lesson editor, images, archive) and lesson images.
     const packs=await handleCoursePacks(request,env);
     if(packs) return packs;

@@ -224,7 +224,8 @@ const CLASS_SYNC_MANIFEST = `{
 const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const dayShift = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
 const dayIso = (s, plus = 0) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d + plus).toISOString(); }; // local midnight
-const CL = { student: "", from: dayShift(-14), to: dayShift(7), script: null, hoursOpen: false };
+const CL = { student: "", from: dayShift(-14), to: dayShift(7), script: null, hoursOpen: false, cls: "", teacher: "", status: "" };
+const classGroup = (c) => (c.hidden ? "hidden" : c.status === "live" ? "upcoming" : c.status); // a class happening now is listed with the upcoming ones
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const minText = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const rangesText = (ranges) => (ranges || []).map(([a, b]) => minText(a) + "-" + minText(b)).join(", ");
@@ -379,13 +380,26 @@ async function viewClasses() {
       <p class="hint">Pasted both and ran <b>setup</b>? Close this box. The key is no longer shown after you close it or reload the page.</p>
       <div class="actions"><button class="btn small" type="button" id="cl-script-done">Done — close</button></div></div>` : "";
 
-  const counts = { upcoming: 0, live: 0, completed: 0, cancelled: 0, expired: 0 };
-  list.classes.forEach((c) => { if (!c.hidden) counts[c.status]++; });
   const markBtns = (c) => {
     const past = c.status !== "upcoming";
     const b = (mark, label, cls, tip) => `<button class="btn small ${c.mark === mark ? "" : "secondary"} ${cls || ""}" type="button"${tip ? ` title="${tip}"` : ""} data-mark="${mark}" data-sess="${c.id}" data-uid="${c.studentId}" aria-pressed="${c.mark === mark}">${label}</button>`;
     if (c.hidden) return `<button class="btn small secondary" type="button" data-hide="${c.id}" data-on="0">Show again</button>`;
     return `<div class="actions" style="margin:0">${c.mark === "no_show" && c.autoMark ? '<span class="chip warn" title="The teacher waited 14 minutes on the class board and the student did not join. Change it to Cancelled if the parent informed you.">Auto no-show</span>' : ""}${past ? b("present", "Present") + b("no_show", "No-show", "", "Did not join and did not tell you 24 hours before") : ""}${b("cancelled", "Cancelled")}${c.mark ? b("", "Clear") : ""}<button class="btn small danger" type="button" data-hide="${c.id}" data-on="1" title="Created by mistake: remove it from every student's dashboard">Hide</button></div>`;
+  };
+
+  const uniq = (k) => [...new Set(list.classes.map((c) => c[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  // Class, teacher and status filters work on the classes already loaded, so they are instant. Each status button counts what the other filters leave.
+  const drawList = () => {
+    const words = CL.cls.toLowerCase().split(/\s+/).filter(Boolean);
+    const base = list.classes.filter((c) => (!CL.teacher || c.teacherName === CL.teacher) && words.every((w) => String(c.title).toLowerCase().includes(w)));
+    const shown = base.filter((c) => !CL.status || classGroup(c) === CL.status), n = (k) => base.filter((c) => classGroup(c) === k).length;
+    const tabs = [["", "All", base.length], ["upcoming", "Upcoming", n("upcoming")], ["completed", "Completed", n("completed")], ["cancelled", "Cancelled", n("cancelled")], ["expired", "Missed (no-show)", n("expired")]];
+    if (n("hidden") || CL.status === "hidden") tabs.push(["hidden", "Hidden", n("hidden")]);
+    $("#cl-list").innerHTML = `<div class="chips" role="group" aria-label="Status">${tabs.map(([k, l, c]) => `<button type="button" data-st="${k}" aria-pressed="${CL.status === k}">${l} ${c}</button>`).join("")}${CL.status || CL.teacher || CL.cls ? '<button type="button" id="cl-clear">✕ Clear filters</button>' : ""}</div>
+    ${shown.length ? `<table><thead><tr><th>When (your time)</th><th>Student</th><th>Class</th><th>Teacher</th><th>Status</th><th>Mark</th></tr></thead><tbody>
+    ${shown.map((c) => `<tr><td style="white-space:nowrap">${esc(classWhen(c))}${c.rescheduledFrom ? `<div class="hint">Moved from ${esc(classWhen({ startAt: c.rescheduledFrom, endAt: c.rescheduledFrom }).split(" – ")[0])}</div>` : ""}</td>
+      <td>${esc(c.studentName)}</td><td>${esc(c.title)} <a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener" title="Open the live class board">Board</a></td><td>${esc(c.teacherName || "")}</td><td>${c.hidden ? '<span class="chip">Hidden</span>' : classChip(c.status)}</td><td>${markBtns(c)}</td></tr>`).join("")}</tbody></table>`
+      : list.classes.length ? '<p class="muted">No classes match these filters.</p>' : '<p class="muted">No classes in these dates. Link calendars in Teachers → Class calendars, then wait for the next sync.</p>'}`;
   };
 
   $("#view").innerHTML = `<h1>Classes</h1>
@@ -403,13 +417,13 @@ async function viewClasses() {
     <div class="row"><div><label for="cl-stu">Student</label><select id="cl-stu"><option value="">All students</option>${ov.students.map((s) => `<option value="${s.id}" ${String(s.id) === CL.student ? "selected" : ""}>${esc(s.displayName)}</option>`).join("")}</select></div>
     <div><label for="cl-from">From</label><input type="date" id="cl-from" value="${CL.from}"></div>
     <div><label for="cl-to">To</label><input type="date" id="cl-to" value="${CL.to}"></div></div>
+    <div class="row"><div><label for="cl-class">Class name</label><input type="search" id="cl-class" list="cl-titles" placeholder="All classes: type or choose" autocomplete="off" value="${esc(CL.cls)}"><datalist id="cl-titles">${uniq("title").map((t) => `<option value="${esc(t)}"></option>`).join("")}</datalist></div>
+    <div><label for="cl-teacher">Teacher</label><select id="cl-teacher"><option value="">All teachers</option>${[...new Set([...uniq("teacherName"), ...(CL.teacher ? [CL.teacher] : [])])].map((t) => `<option ${t === CL.teacher ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div></div>
     <div class="chips" role="group" aria-label="Quick dates">${[["thism", "This month"], ["lastm", "Last month"], ["3m", "Last 3 months"], ["next", "Next 30 days"]].map(([k, l]) => `<button type="button" data-qr="${k}">${l}</button>`).join("")}</div>
     <p class="hint">A past class counts as <b>Completed</b> unless you mark it <b>No-show</b> (the student did not join and did not tell you 24 hours before; shown as Missed) or <b>Cancelled</b> (the student told you in time, or you cancelled). Deleting one class of a repeating series in Google Calendar shows it as Cancelled. Deleting the whole series or "this and following" does not: those classes simply stop. Deleting a one-time event removes it. <b>Hide</b> removes a class created by mistake from the students' dashboards.</p>
-    <p>${classChip("upcoming")} ${counts.upcoming + counts.live} &nbsp; ${classChip("completed")} ${counts.completed} &nbsp; ${classChip("cancelled")} ${counts.cancelled} &nbsp; ${classChip("expired")} ${counts.expired}</p>
-    ${list.classes.length ? `<table><thead><tr><th>When (your time)</th><th>Student</th><th>Class</th><th>Status</th><th>Mark</th></tr></thead><tbody>
-    ${list.classes.map((c) => `<tr><td style="white-space:nowrap">${esc(classWhen(c))}${c.rescheduledFrom ? `<div class="hint">Moved from ${esc(classWhen({ startAt: c.rescheduledFrom, endAt: c.rescheduledFrom }).split(" – ")[0])}</div>` : ""}</td>
-      <td>${esc(c.studentName)}</td><td>${esc(c.title)} <a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener" title="Open the live class board">Board</a></td><td>${c.hidden ? '<span class="chip">Hidden</span>' : classChip(c.status)}</td><td>${markBtns(c)}</td></tr>`).join("")}</tbody></table>`
-      : '<p class="muted">No classes in these dates. Link calendars in Teachers → Class calendars, then wait for the next sync.</p>'}</div>`;
+    <div id="cl-list"></div></div>`;
+  drawList();
+
 
   $("#cl-key").addEventListener("click", () => guarded($("#cl-key"), async () => {
     if (ov.connected && !confirm("Create a new key? The script you already set up in Google will stop working until you paste the new script into it.")) return;
@@ -474,14 +488,21 @@ async function viewClasses() {
   }));
   $("#cl-stu").addEventListener("change", (e) => { CL.student = e.target.value; viewClasses(); });
 
-  document.querySelectorAll("[data-hide]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
-    if (b.dataset.on === "1" && !confirm("Hide this class from every student on this calendar? You can show it again later.")) return;
-    await api("/api/admin/classes/" + b.dataset.hide + "/hide", { json: { hidden: b.dataset.on === "1" } });
-    await viewClasses();
-  })));
-  document.querySelectorAll("[data-mark]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
-    const mark = b.getAttribute("aria-pressed") === "true" ? "" : b.dataset.mark;
-    await api("/api/admin/classes/" + b.dataset.sess + "/mark", { json: { userId: Number(b.dataset.uid), mark } });
-    await viewClasses();
-  })));
+  $("#cl-teacher").addEventListener("change", (e) => { CL.teacher = e.target.value; drawList(); });
+  $("#cl-class").addEventListener("input", (e) => { CL.cls = e.target.value.trim(); drawList(); });
+  $("#cl-list").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "cl-clear") { CL.status = CL.teacher = CL.cls = ""; $("#cl-teacher").value = ""; $("#cl-class").value = ""; drawList(); }
+    else if (b.dataset.st != null) { CL.status = b.dataset.st; drawList(); }
+    else if (b.dataset.hide) guarded(b, async () => {
+      if (b.dataset.on === "1" && !confirm("Hide this class from every student on this calendar? You can show it again later.")) return;
+      await api("/api/admin/classes/" + b.dataset.hide + "/hide", { json: { hidden: b.dataset.on === "1" } });
+      await viewClasses();
+    });
+    else if (b.dataset.mark != null) guarded(b, async () => {
+      const mark = b.getAttribute("aria-pressed") === "true" ? "" : b.dataset.mark;
+      await api("/api/admin/classes/" + b.dataset.sess + "/mark", { json: { userId: Number(b.dataset.uid), mark } });
+      await viewClasses();
+    });
+  });
 }

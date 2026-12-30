@@ -5,6 +5,7 @@
   const PICS = [
     [/calculus/i, '<path d="M16 72H80M22 78V18"/><path class="f" d="M34 72V50Q46 24 66 34V72Z"/><path class="a" d="M24 66Q38 14 78 38"/>', /pre-?calculus/i],
     [/pre-?calculus|trig/i, '<path d="M14 48H82M20 80V16"/><path class="a" d="M20 48C28 18 38 18 46 48S64 78 74 48"/>'],
+    [/\bexcel\b|power ?bi|\bsql\b|data (anal|scien)/i, '<rect class="f" x="14" y="18" width="68" height="16" rx="5"/><rect x="14" y="18" width="68" height="60" rx="7"/><path d="M14 34H82M14 49H82M14 64H82M36 18V78"/><path class="a" d="M44 71V56M56 71V45M68 71V38"/>'],
     [/\bstatistic|\bstats\b|probab/i, '<path d="M16 76H80"/><path class="f" d="M22 76V60H32V76ZM36 76V44H46V76ZM50 76V36H60V76ZM64 76V54H74V76Z"/><path class="a" d="M18 66C36 62 38 22 52 22S66 60 80 64"/>'],
     [/geometry/i, '<circle cx="46" cy="46" r="29"/><path class="f" d="M46 17L71 60.500H21Z"/><path class="a" d="M46 17L71 60.500H21Z"/><circle class="d" cx="46" cy="46" r="3"/>'],
     [/reading|writing|english/i, '<path class="f" d="M46 30Q32 20 16 25V69Q32 64 46 74Q60 64 76 69V25Q60 20 46 30Z"/><path d="M46 30Q32 20 16 25V69Q32 64 46 74Q60 64 76 69V25Q60 20 46 30Z"/><path class="a" d="M46 30V74"/>'],
@@ -25,7 +26,7 @@
     .clogo.cart .w g{stroke-width:2.1}.clogo .w .a,.clogo .w .k{stroke:#fff;stroke-width:2.8}.clogo .w .b{fill:#fff;stroke:#fff}.clogo .w .f{fill:rgba(255,255,255,.16)}.clogo .w .o{stroke-width:1.5;stroke-opacity:.6}.clogo .tag{fill:rgba(255,255,255,.16);stroke:#fff;stroke-width:1.3}.clogo .tagt{fill:#fff;font-size:15px}.clogo.plain g,.clogo.plain .a,.clogo.plain .k,.clogo.plain .b{stroke:currentColor;stroke-width:1.200}.clogo.plain .b,.clogo.plain .d{fill:none}.clogo.plain .f{fill:currentColor;fill-opacity:.12}</style>`);
   let n = 0;
   // Banner colours by subject: [test, colour]. White lines on each of them are easy to see in light and dark mode.
-  const TONES = [[/pre-?calculus|trig/i, "#0f766e"], [/calculus/i, "#2456b8"], [/geometry/i, "#2c7a4b"], [/statistic|stats\b|probab/i, "#6540b5"], [/reading|writing|english/i, "#8a2a5b"],
+  const TONES = [[/\bexcel\b|power ?bi|\bsql\b|data (anal|scien)/i, "#12305c"], [/pre-?calculus|trig/i, "#0f766e"], [/calculus/i, "#2456b8"], [/geometry/i, "#2c7a4b"], [/statistic|stats\b|probab/i, "#6540b5"], [/reading|writing|english/i, "#8a2a5b"],
     [/\b(sat|act|psat)\b/i, "#d1521b"], [/algebra/i, "#0b6aa8"], [/python|coding|scratch|computer|web dev/i, "#33475f"], [/class\s*(9|10)|10th|cbse|ssc/i, "#96690b"], [/^/, "#3f5f8a"]];
   const pick = (t) => PICS.find(([re, , not]) => re.test(t) && !(not && not.test(t)))[1];
   window.courseArt = function (title, plain) {

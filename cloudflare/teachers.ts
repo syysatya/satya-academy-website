@@ -9,6 +9,7 @@ import { currentUser, derive, fail, fromB64, hashPassword, int, json, readJson, 
 
 import { studentProfile } from "./student-profile";
 import { prepFor } from "./class-prep";
+import { ownerOf } from "./homework";
 import { viewAsCookie, viewAsFor, onTeachPage } from "./viewas";
 import { monthRange, paidClasses, payLines, payTeachers, sum } from "./pay";
 type Row = Record<string, unknown>;
@@ -154,12 +155,11 @@ async function teacherClasses(env: Env, t: Teacher) {
     WHERE ${TEACHES} GROUP BY u.id, cs.calendar_id ORDER BY u.display_name COLLATE NOCASE`).bind(t.id, d90, d30, nowIso).all<Row>();
   const students = studs.results.map((r) => ({ id: r.id, name: r.name, username: r.username, calendar: r.calendar,
     done: Number(r.done) || 0, missed: Number(r.missed) || 0, done30: Number(r.done30) || 0, missed30: Number(r.missed30) || 0 }));
-  // Homework handed in by this teacher's students and not marked yet.
-  const toMark = (await env.DB.prepare(`SELECT DISTINCT a.id AS assignmentId, a.title, a.max_score AS maxScore, a.file_key <> '' AS hasSheet, u.id AS userId, u.display_name AS student,
+  // Homework this teacher gave that is handed in and not marked yet. Each one belongs to one teacher only (homework.ts).
+  const toMark = (await env.DB.prepare(`SELECT a.id AS assignmentId, a.title, a.max_score AS maxScore, a.file_key <> '' AS hasSheet, u.id AS userId, u.display_name AS student,
       s.submitted_at AS submittedAt, s.text_answer AS answer, s.file_key <> '' AS hasAnswer
-    FROM submissions s JOIN assignments a ON a.id = s.assignment_id JOIN users u ON u.id = s.user_id
-    JOIN calendar_students st ON st.user_id = s.user_id JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0
-    WHERE s.graded_at IS NULL AND ${TEACHES} ORDER BY s.submitted_at LIMIT 100`).bind(t.id).all<Row>()).results;
+    FROM submissions s JOIN assignments a ON a.id = s.assignment_id JOIN users u ON u.id = s.user_id AND u.active = 1
+    WHERE s.graded_at IS NULL AND ${ownerOf("s.user_id")} = ?1 ORDER BY s.submitted_at LIMIT 100`).bind(t.id).all<Row>()).results;
   // What to teach next, from each class's student's lesson plan: the first unit or own topic not done yet.
   const planNext: Record<string, string> = {};
   const plans = (await env.DB.prepare(`SELECT st.calendar_id AS cal, p.units, p.extras FROM student_plans p JOIN calendar_students st ON st.user_id = p.user_id

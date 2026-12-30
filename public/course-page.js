@@ -37,9 +37,9 @@
   const word = (units) => (units.every((u) => u.kind === "Chapter") ? "chapter" : "unit");
 
   // Tabs above the course list. Order here is the order on the page; a tab shows only when the student has such a course.
-  const GROUPS = [["AP", /^ap\b/i], ["SAT", /\b(sat|psat|act)\b/i], ["Coding", /python|coding|scratch|computer|web dev/i], ["School", /^/]];
+  const GROUPS = [["AP", /^ap\b/i], ["Data", /\bexcel\b|power ?bi|\bsql\b|data (anal|scien)/i], ["SAT", /\b(sat|psat|act)\b/i], ["Coding", /python|coding|scratch|computer|web dev/i], ["School", /^/]];
   window.courseGroup = (title) => GROUPS.find(([, re]) => re.test(String(title || "").trim()))[0];
-  window.courseGroups = (list) => ["AP", "SAT", "School", "Coding"].filter((g) => list.some((c) => window.courseGroup(c.title) === g));
+  window.courseGroups = (list) => ["AP", "SAT", "School", "Coding", "Data"].filter((g) => list.some((c) => window.courseGroup(c.title) === g));
 
   window.courseCard = function (c) {
     const units = unitsOf(c.title, c.lessons || []), covered = units.filter((u) => u.state === "done").length;
@@ -101,6 +101,8 @@
             <p class="cp-key"><span class="done">Finished</span><span class="doing">In progress</span><span class="new">Not started</span></p></div></section>
         ${units.length ? `<div class="cp-bar"><h2>${w === "chapter" ? "Chapters" : "Units"} <span class="chip">${units.length}</span></h2>${units.length > 1 ? `<div class="cp-sort" role="group" aria-label="Sort"><span>${sorts.map((k) => `<button type="button" data-sort="${k}">${SORTS[k][0]}</button>`).join("")}</span><button type="button" data-flip aria-label="Reverse the order" title="Reverse the order">⇅</button></div>` : ""}</div>
         <ol class="cp-units"></ol>` : '<div class="card empty"><h3>Lessons are coming soon</h3><p>Your teacher is preparing this course.</p></div>'}${o.after || ""}`;
+      if (window.LessonStudy) LessonStudy.course(el, c);
+      if (window.SatInsights) SatInsights.course(el, c);
       const list = el.querySelector(".cp-units"); if (!list) return;
       const draw = () => {
         const by = SORTS[view.sort][1], us = units.slice().sort((a, b) => (by ? by(a) - by(b) : a.short.localeCompare(b.short)) || a.i - b.i);

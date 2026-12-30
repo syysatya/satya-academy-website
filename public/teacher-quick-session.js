@@ -70,5 +70,31 @@ const QuickSession = (() => {
       const r = await api(`/api/admin/sessions/${s.id}/cancel`, { json: { following: !!b.dataset.c } });
       dlg.close(); toast(r.count > 1 ? `${r.count} sessions cancelled.` : "Session cancelled."); viewSessions(); }));
   }
-  return { open, cancel };
+  // One upcoming class: a new time, or cancel. Google Calendar classes change on the script's next run (within 15 minutes).
+  function edit(s) {
+    const len = Math.round((Date.parse(s.endAt) - Date.parse(s.startAt)) / 60000), zones = [...new Set([mine(), ...s.links.students.map((x) => x.tz).filter(Boolean), ...ZONES])];
+    const wall = (tz) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(s.startAt)).map((x) => [x.type, x.value])); return [`${p.year}-${p.month}-${p.day}`, `${p.hour}:${p.minute}`]; };
+    const [d0, t0] = wall(mine()), lens = [...new Set([30, 45, 60, 75, 90, 120, len])].sort((a, b) => a - b);
+    const dlg = dialog(`<form><h2 style="margin-top:0">Edit class</h2><p style="margin:0 0 .8rem"><b>${esc(s.title)}</b><br><span class="muted">Now: ${esc(sesDay(s.startAt))} · ${esc(sesTime(s.startAt))} – ${esc(sesTime(s.endAt))}</span></p>
+      <div class="row"><label>New date<input type="date" name="date" required value="${d0}"></label><label>New time<input type="time" name="time" required value="${t0}"></label>
+        <label>Length<select name="minutes">${lens.map((m) => `<option value="${m}" ${m === len ? "selected" : ""}>${m} minutes</option>`).join("")}</select></label></div>
+      <label>Time zone<select name="tz">${zones.map((z) => `<option value="${esc(z)}">${esc(z.replace(/_/g, " "))}${z === mine() ? " (yours)" : ""}</option>`).join("")}</select></label>
+      <label>Message to the family and teacher (optional)<input name="note" maxlength="300" placeholder="e.g. Teacher is unwell. Sorry for the change."></label>
+      <p class="muted" style="margin:.2rem 0 0">Only this class changes${s.series || !s.site ? ", not the other weeks" : ""}. ${s.site ? "It changes at once" : "Google Calendar changes it within 15 minutes"}, and then the teacher, student and parents get an alert.</p>
+      <p data-err role="alert" hidden style="color:#d92d20;font-weight:600;margin:.5rem 0 0"></p>
+      <div class="actions"><button class="btn" type="submit">Save new time</button><button class="btn danger" type="button" data-c>Cancel this class</button>${s.site && s.series ? '<button class="btn secondary" type="button" data-all>Cancel this and later…</button>' : ""}<button class="btn secondary" type="button" data-x>Close</button></div></form>`, 620);
+    const f = dlg.querySelector("form"), el = f.elements, err = dlg.querySelector("[data-err]");
+    const send = async (body) => { err.hidden = true; try { return await api(`/api/admin/sessions/${s.id}/change`, { json: body }); } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: "nearest" }); } };
+    const finish = (r, text) => { dlg.close(); toast(r.waiting ? text + " Google Calendar updates within 15 minutes." : text); viewSessions(); };
+    dlg.querySelector("[data-x]").onclick = () => dlg.close();
+    if (dlg.querySelector("[data-all]")) dlg.querySelector("[data-all]").onclick = () => { dlg.close(); cancel(s); };
+    dlg.querySelector("[data-c]").onclick = (e) => { if (!confirm(`Cancel this class?\n\n${s.title}\n${sesDay(s.startAt)} · ${sesTime(s.startAt)}\n\nThe teacher, student and parents will get an alert.`)) return;
+      guarded(e.target, async () => { const r = await send({ kind: "cancel", note: el.note.value.trim() }); if (r) finish(r, "Class cancelled."); }); };
+    f.onsubmit = (e) => { e.preventDefault(); guarded(f.querySelector('[type="submit"]'), async () => {
+      const body = { kind: "move", date: el.date.value, time: el.time.value, tz: el.tz.value, minutes: Number(el.minutes.value), note: el.note.value.trim() };
+      let r = await send(body); if (!r) return;
+      if (r.clashes) { if (!confirm(`This clashes with (your time):\n\n${r.clashes.map((c) => `• ${c.title || "Class"}, ${sesDay(c.startAt)} ${sesTime(c.startAt)}`).join("\n")}\n\nMove it anyway?`)) return; r = await send({ ...body, force: true }); if (!r) return; }
+      finish(r, "New time saved."); }); };
+  }
+  return { open, cancel, edit };
 })();
