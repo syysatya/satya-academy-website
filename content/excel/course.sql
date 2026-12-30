@@ -151,19 +151,44 @@ Switch between a good, a normal and a bad case
 Make a summary report and present it clearly'),
   (42,'3.14 Unit 3 Exam and Practical Assignment','Unit 3: Data Cleaning and Analysis',130,'Show what you have learned in lessons 3.1 to 3.13
 Clean a real-looking customer list and answer a business question with a model'),
-  (43,'4.1 Introduction to Pivot Tables','Unit 4: Pivot Tables and Dashboards',0,''),
-  (44,'4.2 Creating Pivot Tables','Unit 4: Pivot Tables and Dashboards',0,''),
-  (45,'4.3 Grouping and Summarizing Data','Unit 4: Pivot Tables and Dashboards',0,''),
-  (46,'4.4 Pivot Table Calculations','Unit 4: Pivot Tables and Dashboards',0,''),
-  (47,'4.5 Pivot Charts','Unit 4: Pivot Tables and Dashboards',0,''),
-  (48,'4.6 Slicers and Timelines','Unit 4: Pivot Tables and Dashboards',0,''),
-  (49,'4.7 Chart Types','Unit 4: Pivot Tables and Dashboards',0,''),
-  (50,'4.8 Data Visualization Principles','Unit 4: Pivot Tables and Dashboards',0,''),
-  (51,'4.9 Interactive Dashboards','Unit 4: Pivot Tables and Dashboards',0,''),
-  (52,'4.10 KPI Cards','Unit 4: Pivot Tables and Dashboards',0,''),
-  (53,'4.11 Dashboard Design','Unit 4: Pivot Tables and Dashboards',0,''),
-  (54,'4.12 Business Reporting Project','Unit 4: Pivot Tables and Dashboards',0,''),
-  (55,'4.13 Unit 4 Exam and Practical Assignment','Unit 4: Pivot Tables and Dashboards',0,''),
+  (43,'4.1 Introduction to Pivot Tables','Unit 4: Pivot Tables and Dashboards',35,'Explain what a pivot table does and when to use one
+Name the four areas of a pivot table
+Check whether data is ready for a pivot table'),
+  (44,'4.2 Creating Pivot Tables','Unit 4: Pivot Tables and Dashboards',45,'Create a pivot table from an Excel Table
+Arrange fields, change the calculation and format the numbers
+Refresh, look behind a number and copy a pivot table'),
+  (45,'4.3 Grouping and Summarizing Data','Unit 4: Pivot Tables and Dashboards',45,'Group dates into months, quarters and years
+Group numbers into ranges and text into your own groups
+Sort, show the top values and choose a clear layout'),
+  (46,'4.4 Pivot Table Calculations','Unit 4: Pivot Tables and Dashboards',50,'Show values as a share, a difference, a running total or a rank
+Add a calculated field, and know when it goes wrong
+Choose the right kind of percentage for a question'),
+  (47,'4.5 Pivot Charts','Unit 4: Pivot Tables and Dashboards',40,'Make a chart that is connected to a pivot table
+Clean up a pivot chart so that the message is visible
+Know which chart types a pivot table does not support'),
+  (48,'4.6 Slicers and Timelines','Unit 4: Pivot Tables and Dashboards',40,'Filter pivot tables with slicers and timelines
+Connect one slicer to several pivot tables
+Arrange and format slicers for a dashboard'),
+  (49,'4.7 Chart Types','Unit 4: Pivot Tables and Dashboards',45,'Choose a chart type from the question
+Build line, column, bar, scatter and pie charts
+Know when no chart is needed'),
+  (50,'4.8 Data Visualization Principles','Unit 4: Pivot Tables and Dashboards',45,'Remove everything that does not help the reader
+Lead the eye with colour, order and a clear title
+Recognise and repair misleading charts'),
+  (51,'4.9 Interactive Dashboards','Unit 4: Pivot Tables and Dashboards',60,'Plan a dashboard with questions before building it
+Build a dashboard with pivot charts, KPI cards and slicers
+Test a dashboard and prepare it for others'),
+  (52,'4.10 KPI Cards','Unit 4: Pivot Tables and Dashboards',40,'Choose useful KPIs and compare them with a target
+Build KPI cards from cells and shapes
+Show the status with formats, arrows and small charts'),
+  (53,'4.11 Dashboard Design','Unit 4: Pivot Tables and Dashboards',45,'Arrange a page so that the eye finds the answer
+Use a grid, white space, few colours and few fonts
+Improve a dashboard with a checklist'),
+  (54,'4.12 Business Reporting Project','Unit 4: Pivot Tables and Dashboards',150,'Go through a complete reporting project from the question to the presentation
+Combine pivot tables, charts, KPI cards and slicers in one report
+Explain a result and a recommendation to a manager'),
+  (55,'4.13 Unit 4 Exam and Practical Assignment','Unit 4: Pivot Tables and Dashboards',120,'Show what you have learned in lessons 4.1 to 4.12
+Build a dashboard from new data without step-by-step help'),
   (56,'5.1 Introduction to Power Query','Unit 5: Power Query and Automation',0,''),
   (57,'5.2 Importing Data','Unit 5: Power Query and Automation',0,''),
   (58,'5.3 Data Transformation','Unit 5: Power Query and Automation',0,''),

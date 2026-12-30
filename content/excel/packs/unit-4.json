@@ -1,0 +1,1536 @@
+{
+ "course": "Microsoft Excel – Beginner to Advanced",
+ "name": "Unit 4: Pivot Tables and Dashboards",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "4.1 Introduction to Pivot Tables",
+   "position": 43,
+   "focus": "## 500 rows, one answer\n\nYou have 500 orders. The director asks, \"How much did each region sell?\" You could write a `SUMIFS` for each region. Then she asks, \"And by product? And by month? And only the South?\" With formulas you start again each time. With a **pivot table** you drag a field from one place to another.\n\n**Before you start:** repeat lessons 1.12 (tables) and 2.3 (`SUMIFS`). Download the [Unit 4 practice workbook](/course-files/excel/unit-4-practice.xlsx) and open the sheet **4.1 Small**.\n\n![A list of sales becomes a summary by region](/course-img/excel/4-1-pivot.svg)\n\n## What it does\n\nA pivot table does three things at once:\n\n1. It finds every **different** value of a field: East, North, South, West.\n2. It puts all rows with the same value in one **group**.\n3. It works out one **number** for each group: a sum, a count, an average.\n\nYour original data never changes. A pivot table is only a view of it.\n\n## The four areas\n\n| Area | What you put there | Example |\n|---|---|---|\n| **Rows** | What should stand down the side | Region |\n| **Columns** | What should stand across the top | Quarter |\n| **Values** | The numbers to work out | Sum of Net Sales |\n| **Filters** | What limits the whole table | Category |\n\n:::key A question becomes a pivot table\n\"**Net sales** for each **region** and **quarter**, only **Computers**.\" The number goes to Values, the words after \"each\" go to Rows and Columns, and the word after \"only\" goes to Filters.\n:::\n\n## Is your data ready?\n\nA pivot table needs a clean list:\n\n- One heading for each column, in one row. An empty heading stops Excel with an error.\n- One record in each row, with no empty rows and no totals inside.\n- One column for each **kind** of information. Months as 12 columns are a problem:\n\n| Not good | Good |\n|---|---|\n| `Region, Jan, Feb, Mar…` | `Region, Month, Sales` |\n\n- Real dates and real numbers (lesson 3.1), and one spelling for each city (lesson 3.10).\n\nMake it an Excel Table first. Then new rows are included after a refresh.\n\n## Step by step: a pivot table with your own hands\n\nBefore you let Excel do it, do it once yourself, with 12 sales.\n\n1. On the sheet **4.1 Small**, look for all rows with East and add up their amounts.\n2. Write the result in `I2`. Do the same for North, South and West.\n3. Add up the four numbers in `I6`, and compare with the sum of column F.\n\n:::answer Check your work\nEast 3,850, North 2,775, South 10,400 and West 5,340. Together 22,365. You have just built a pivot table: Region in Rows, Sum of Amount in Values.\n:::\n\n## Pivot table, formulas or filter?\n\n| You want | Best tool |\n|---|---|\n| To look at data from many sides, quickly | Pivot table |\n| A fixed report with an exact layout | `SUMIFS` |\n| To see the single rows | Filter |\n| Numbers that update without a click | Formulas |\n\nA normal pivot table does **not** update by itself. You press **Refresh** after the data has changed.\n\n## Where this is used\n\nA hospital has 40,000 visits in a year. In the morning meeting somebody asks how many patients came on Mondays, in which department, and of what age. The manager answers each question in ten seconds by dragging a field, while everybody is watching.\n\n## Guided practice\n\nWhich field goes to which area?\n\n1. Number of orders for each salesperson.\n2. Average order for each category and region.\n3. Units of each product, only in Pune.\n\n:::answer Check your work\n1: Salesperson in Rows, Order ID in Values (count). 2: Category in Rows, Region in Columns, Net Sales in Values (average). 3: Product in Rows, Units in Values, City in Filters.\n:::\n\n## Independent practice\n\nLook at the sheet **Sales** in the practice workbook. Write five questions a sales director could ask, and the four areas for each. You will build them in the next lessons.\n\n## Common mistakes\n\n- **Starting with the tool and not with the question.** First write the question.\n- **Data with totals inside.** They are added again, and the result is too high.\n- **Months as columns.** Bring the data into a list first (Power Query does it in Unit 5).\n- **Trusting it blindly.** Always compare the grand total with the sum of the original column.\n\n## Key takeaways\n\n- A pivot table groups rows and works out one number for each group.\n- Rows, Columns, Values and Filters: every question fits into these four.\n- Clean, long data first. Then the pivot table is easy.\n\n## Homework\n\nFind a list with at least 100 rows, such as your bank entries or a public dataset. Check it with the list above. Write down what you would have to clean, and three questions a pivot table could answer.",
+   "objectives": "Explain what a pivot table does and when to use one\nName the four areas of a pivot table\nCheck whether data is ready for a pivot table",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What happens to your data when you make a pivot table?",
+     "choices": [
+      "Nothing, the pivot table is only a view of it",
+      "It is moved to a new sheet",
+      "Repeated rows are deleted",
+      "It is sorted"
+     ],
+     "correctIndex": 0,
+     "explanation": "You can change or delete the pivot table without any risk for the data."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Where do you put the numbers that should be added up?",
+     "choices": [
+      "Values",
+      "Columns",
+      "Filters",
+      "Rows"
+     ],
+     "correctIndex": 0,
+     "explanation": "The Values area sums, counts or averages."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "\"Number of orders for each city, only in 2025.\" What goes to Rows?",
+     "choices": [
+      "Order number",
+      "City",
+      "Year",
+      "Number"
+     ],
+     "correctIndex": 1,
+     "explanation": "The word after \"each\" goes to Rows, and \"only\" points to Filters."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which list is ready for a pivot table?",
+     "choices": [
+      "A list with two heading rows",
+      "A list with a subtotal after each region",
+      "One row for each region, with a column for each month",
+      "One row for each sale, with Date, Region and Amount"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each row is one record, and each column is one kind of information."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The data contains a total row for each month. What does the pivot table show?",
+     "choices": [
+      "Only the total rows",
+      "Totals that are too high",
+      "The right totals",
+      "An error"
+     ],
+     "correctIndex": 1,
+     "explanation": "The total rows are added to the single sales, so everything is counted twice."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? A normal pivot table changes by itself as soon as you type a new row in the data.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "You must refresh it."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why is `Region, Month, Sales` better than one column for each month?",
+     "choices": [
+      "It needs fewer rows",
+      "Months must be numbers",
+      "Month becomes a field that you can group, filter and move",
+      "Excel cannot add up 12 columns"
+     ],
+     "correctIndex": 2,
+     "explanation": "With 12 separate columns you have 12 fields, and you cannot ask about \"Month\"."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How do you check a pivot table quickly?",
+     "choices": [
+      "Compare it with last year",
+      "Print it",
+      "Compare its grand total with the sum of the original column",
+      "Count its rows"
+     ],
+     "correctIndex": 2,
+     "explanation": "If the totals differ, rows are missing or counted twice."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "4.2 Creating Pivot Tables",
+   "position": 44,
+   "focus": "## Ten seconds to the first answer\n\n**Before you start:** open the sheet **Sales** in the [Unit 4 practice workbook](/course-files/excel/unit-4-practice.xlsx). It holds 500 orders of 2025 in a table named `Sales`. The last column, Net Sales, is units × price after the discount.\n\n![The four areas and the finished pivot table](/course-img/excel/4-2-fields.svg)\n\n## Step by step: net sales by region\n\n1. Click any cell in the table → **Insert → PivotTable**.\n2. The range shows `Sales`. Keep **New Worksheet** → **OK**.\n3. The field list appears on the right. Drag **Region** to **Rows**.\n4. Drag **Net Sales** to **Values**. It becomes \"Sum of Net Sales\".\n5. Right-click a number → **Number Format** → Number, 0 decimals, with a separator.\n6. Click the heading \"Row Labels\" and type `Region`. Rename the sheet to `Pivot`.\n\n:::answer Check your work\n| Region | Net sales |\n|---|---|\n| East | 2,903,693 |\n| North | 2,887,993 |\n| South | 4,453,995 |\n| West | 3,851,108 |\n| **Grand Total** | **14,096,788** |\n:::\n\n:::tip Number Format, not Format Cells\n**Number Format** in the right-click menu belongs to the field. It stays when you rearrange the table. A normal cell format can get lost.\n:::\n\n## Add a second question\n\nDrag **Category** to **Columns**. Now every region is split into four categories:\n\n| Region | Accessories | Computers | Network | Office |\n|---|---|---|---|---|\n| East | 392,138 | 1,911,225 | 379,470 | 220,860 |\n| North | 739,798 | 880,275 | 729,000 | 538,920 |\n| South | 1,183,115 | 1,598,375 | 1,009,050 | 663,455 |\n| West | 661,258 | 1,440,175 | 1,237,425 | 512,250 |\n\nDrag Category from Columns to **Rows**, below Region. It is the same information in another form. Drag it out of the list, and it is gone. You cannot break anything, so try things out.\n\n## Sum, count or average?\n\nRight-click a value → **Summarize Values By**. You can also drag a field to Values **twice** and use it in two ways.\n\n1. Drag **Order ID** to Values. Because it is text, Excel **counts** it: the number of orders.\n2. Drag **Net Sales** to Values again → Summarize Values By → **Average**. This is the average order.\n\n:::answer Check your work\n| Region | Orders | Average order |\n|---|---|---|\n| East | 72 | 40,329 |\n| North | 107 | 26,991 |\n| South | 181 | 24,608 |\n| West | 140 | 27,508 |\n| All | 500 | 28,194 |\n\nEast has the fewest orders, but by far the largest ones. You would never have seen this in the sum alone.\n:::\n\n:::warning \"Count of…\" where you wanted a sum\nIf Excel counts a number field, the column contains text or empty cells. Correct the data and refresh.\n:::\n\n## Look behind a number\n\n**Double-click** the 72 orders of East. Excel makes a new sheet with exactly these 72 rows. This is the best answer to \"Where does this number come from?\". Delete the sheet afterwards.\n\n## Refresh\n\nAfter a change in the data: right-click → **Refresh**, or **Alt + F5**. **Data → Refresh All** updates every pivot table in the file. Because the source is an Excel Table, new rows are included. Some newer versions of Excel 365 can also refresh on their own.\n\nIf the column widths jump each time: right-click → PivotTable Options → untick **Autofit column widths on update**.\n\n## Where this is used\n\nThe owner of three shops gets the till data as one long list. Every Monday his assistant pastes it into the table, presses Refresh All and prints the same page as last week. The work takes two minutes.\n\n## Guided practice\n\n1. Which category has the most orders, and which one the highest net sales?\n2. Sort the regions by net sales, highest first.\n\n:::answer Check your work\n1: Accessories has 281 orders, but only 2,976,308 in net sales. Computers has 74 orders and 5,830,050. 2: Right-click a number → Sort → Largest to Smallest: South, West, East, North.\n:::\n\n## Independent practice\n\n1. Show units by product, highest first. Which product is on top?\n2. Put City in Filters and choose Pune. What are the net sales there?\n3. Copy the pivot table and paste it beside the first one. Change the copy to salespeople.\n\n:::answer Check your work\n1: Mouse, with 1,243 units. 2: 1,944,663. 3: Anjali Rao leads with 2,377,878.\n:::\n\n## Common mistakes\n\n- **Forgetting to refresh.** The old numbers look perfectly fine.\n- **Typing in the pivot table.** Values cannot be changed. Correct them in the source.\n- **A fixed range such as `A1:K501`** as the source. New rows are missed. Use a table.\n- **Formulas beside the pivot table** that point to `B5`. When the table grows, `B5` is something else. Use the `GETPIVOTDATA` formula Excel offers when you click a value.\n\n## Key takeaways\n\n- Insert → PivotTable, then drag: words to Rows or Columns, numbers to Values.\n- Format numbers with Number Format on the field.\n- Double-click shows the rows behind a number.\n- Refresh after every change.\n\n## Homework\n\nUse a list of your own with at least 50 rows. Build three pivot tables that answer three questions. For each, write the question above it and one sentence with the answer below it.",
+   "objectives": "Create a pivot table from an Excel Table\nArrange fields, change the calculation and format the numbers\nRefresh, look behind a number and copy a pivot table",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "How do you update a pivot table after the data has changed?",
+     "choices": [
+      "Build it again",
+      "Right-click → Refresh",
+      "Press F2",
+      "Save the file"
+     ],
+     "correctIndex": 1,
+     "explanation": "Alt + F5 does the same. Refresh All updates all pivot tables."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What happens when you double-click a value in a pivot table?",
+     "choices": [
+      "You can type a new value",
+      "The table is sorted",
+      "Excel lists the rows behind it on a new sheet",
+      "The value is deleted"
+     ],
+     "correctIndex": 2,
+     "explanation": "This is a quick way to check a number."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Net Sales appears as \"Count of Net Sales\". What is the likely reason?",
+     "choices": [
+      "The column contains text or empty cells",
+      "The numbers are too large",
+      "The field is in Rows",
+      "There are too many rows"
+     ],
+     "correctIndex": 0,
+     "explanation": "Excel counts when not every value is a number."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You drag Order ID, a text field, to Values. What does Excel show?",
+     "choices": [
+      "The sum of the order numbers",
+      "An error",
+      "The first order number",
+      "The number of orders"
+     ],
+     "correctIndex": 3,
+     "explanation": "Text can only be counted."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why should the source be an Excel Table?",
+     "choices": [
+      "Pivot tables work only with tables",
+      "The numbers get a format",
+      "New rows are included after a refresh",
+      "The file becomes smaller"
+     ],
+     "correctIndex": 2,
+     "explanation": "A fixed range does not grow with the data."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Region has 72 orders with net sales of 2,903,693. What is the average order?",
+     "choices": [
+      "About 40,329",
+      "About 28,194",
+      "About 4,033",
+      "About 209,065"
+     ],
+     "correctIndex": 0,
+     "explanation": "2,903,693 ÷ 72 = 40,329."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Where do you change the number format so that it stays?",
+     "choices": [
+      "Home → Font",
+      "Right-click → Number Format",
+      "Page Layout",
+      "In the source table"
+     ],
+     "correctIndex": 1,
+     "explanation": "It belongs to the field and not to the cell."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? You can correct a wrong amount directly in the pivot table.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Correct it in the source and refresh."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "4.3 Grouping and Summarizing Data",
+   "position": 45,
+   "focus": "## From days to quarters\n\nThe 500 orders lie on many different days. A table with one line for each day helps nobody. **Grouping** turns days into months, prices into price ranges and products into families.\n\n**Before you start:** finish lesson 4.2.\n\n![Dates grouped into quarters](/course-img/excel/4-3-quarters.svg)\n\n## Dates\n\n1. Make a new pivot table from `Sales`. Drag **Date** to Rows and **Net Sales** to Values.\n2. Excel 365 often groups by month at once and adds fields such as Months. If not, right-click a date → **Group**.\n3. Choose **Quarters** and untick everything else → OK.\n\n:::answer Check your work\n| Quarter | Orders | Net sales |\n|---|---|---|\n| Q1 | 103 | 2,704,650 |\n| Q2 | 107 | 3,395,058 |\n| Q3 | 138 | 3,683,488 |\n| Q4 | 152 | 4,313,593 |\n:::\n\nIf the data covers several years, tick **Months and Years** together. With Months alone, January 2024 and January 2025 become one group. **Ungroup** in the right-click menu brings the days back.\n\n:::warning \"Cannot group that selection\"\nAt least one date is text or empty. Find it with the checks from lesson 3.1, correct it, refresh, and try again.\n:::\n\n## Numbers\n\nHow large are the orders? Drag **Net Sales** to **Rows** and **Order ID** to Values. Right-click a number in Rows → Group: starting at `0`, ending at `300000`, by `50000`.\n\n| Order size | Orders |\n|---|---|\n| 0–50,000 | 434 |\n| 50,000–100,000 | 43 |\n| 100,000–150,000 | 10 |\n| 150,000–200,000 | 6 |\n| 200,000–250,000 | 3 |\n| 250,000–300,000 | 4 |\n\n87% of all orders are below 50,000. A few very large ones carry a big part of the sales. This picture is called a **distribution**.\n\n## Your own groups\n\nSelect several items with **Ctrl**, such as Mouse, Keyboard and Headset → right-click → **Group**. Type a name in place of Group1. Use this for a quick test. If you need the group again and again, add a column to the source.\n\n## Sorting and top values\n\n- **Sort:** right-click a value → Sort → Largest to Smallest.\n- **Only the best three:** the arrow at the row heading → **Value Filters → Top 10** → change 10 to 3.\n- **Your own order:** drag an item by its border to another place.\n\n:::answer The best three salespeople\nAnjali Rao 2,377,878, Isha Patel 2,283,578 and Kiran Naidu 2,076,118. The **Grand Total** now shows only these three. Clear the filter to see all eight.\n:::\n\n## A layout people can read\n\nOn the **Design** tab:\n\n| Setting | Use it for |\n|---|---|\n| Report Layout → **Tabular Form** | Each field gets a column of its own |\n| Report Layout → **Repeat All Item Labels** | Copying the result to another place |\n| Subtotals → Do Not Show | A list without lines in between |\n| Grand Totals → On or Off | When a sum makes no sense |\n\n**Compact Form**, the standard, saves space but puts several fields into one column.\n\n## Step by step: a monthly report by region\n\n1. Date in Rows, grouped by **Months**. Region in Columns. Net Sales in Values.\n2. Report Layout → Tabular Form.\n3. Change the format to 0 decimals.\n4. Find the best month of all, and the best month of each region.\n\n:::answer Check your work\nBest month of all: October, with 1,900,988. East: June (578,295). North: April (527,035). South: August (697,898). West: October (648,000).\n:::\n\n## Where this is used\n\nA bus company groups its tickets by the hour. It sees that the line to the station is full from 7 to 9 and almost empty after 20. Two buses in the morning are paid for by one bus fewer in the evening.\n\n## Guided practice\n\n1. By what percentage are the sales in Q4 higher than in Q1?\n2. Which three products bring in the most?\n\n:::answer Check your work\n1: 4,313,593 ÷ 2,704,650 − 1 = 59.5%. 2: Laptop 4,212,000, Switch 1,678,075 and Router 1,676,870.\n:::\n\n## Independent practice\n\n1. Group the products into \"Small\" (Mouse, Keyboard, Headset) and \"Large\" (all others). What share do the small ones have?\n2. Show for each region only its best salesperson.\n\n:::answer Check your work\n1: 2,976,308 of 14,096,788, which is 21.1%. This is the category Accessories. 2: Region and Salesperson in Rows, then Top 10 → 1 on Salesperson: East Mita Bose, North Ritu Sharma, South Anjali Rao, West Isha Patel.\n:::\n\n## Common mistakes\n\n- **Months without years** when there are several years.\n- **Believing the grand total** while a top filter is on.\n- **Groups with gaps or overlaps.** Start at a round number.\n- **Too much at once.** Three fields in Rows make a table that nobody reads.\n\n## Key takeaways\n\n- Right-click → Group for dates and numbers; Ctrl and Group for text.\n- Months **and** Years, as soon as there is more than one year.\n- Top values, sorting and Tabular Form make the message visible.\n\n## Homework\n\nUse a list with dates. Group it by month and by weekday (add a weekday column with `TEXT` in the source). Write two sentences about what you see, and one guess about the reason.",
+   "objectives": "Group dates into months, quarters and years\nGroup numbers into ranges and text into your own groups\nSort, show the top values and choose a clear layout",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "How do you turn days into quarters in a pivot table?",
+     "choices": [
+      "Sort the dates",
+      "Add a slicer",
+      "Format the dates",
+      "Right-click a date → Group → Quarters"
+     ],
+     "correctIndex": 3,
+     "explanation": "Untick Months if you want only quarters."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The data covers 2024 and 2025. You group only by Months. What is the problem?",
+     "choices": [
+      "Excel shows an error",
+      "Only 2025 is shown",
+      "January of both years is added together",
+      "The months are not sorted"
+     ],
+     "correctIndex": 2,
+     "explanation": "Tick Months and Years."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Excel says \"Cannot group that selection\" for dates. What do you check?",
+     "choices": [
+      "Whether the table has a name",
+      "Whether a date is text or missing",
+      "Whether there are more than 100 dates",
+      "Whether the pivot table is on another sheet"
+     ],
+     "correctIndex": 1,
+     "explanation": "One wrong value is enough to stop the grouping."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A Top 3 filter is on for salespeople. What does the grand total show?",
+     "choices": [
+      "Nothing",
+      "The sum of these three",
+      "The average",
+      "The sum of all salespeople"
+     ],
+     "correctIndex": 1,
+     "explanation": "Filtered items are not part of the total."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which layout gives each field a column of its own?",
+     "choices": [
+      "Tabular Form",
+      "Page Layout",
+      "Freeze Panes",
+      "Compact Form"
+     ],
+     "correctIndex": 0,
+     "explanation": "It is on the Design tab under Report Layout."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "434 of 500 orders are below 50,000. Which statement is right?",
+     "choices": [
+      "Most orders are small, but the few large ones may still bring much of the sales",
+      "86 orders are wrong",
+      "The average order must be below 25,000",
+      "Large orders are not important"
+     ],
+     "correctIndex": 0,
+     "explanation": "The number of orders and the amount of sales are two different things."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How do you make your own group of three products?",
+     "choices": [
+      "Use Refresh",
+      "Sort them by hand",
+      "Select them with Ctrl, then right-click → Group",
+      "Type the name in the Values area"
+     ],
+     "correctIndex": 2,
+     "explanation": "Then type a better name than Group1."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? Ungroup brings back the single days.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "The data itself was never changed."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "4.4 Pivot Table Calculations",
+   "position": 46,
+   "focus": "## The number is not enough\n\n\"South sold 4.45 million.\" Is that much? A number says something only when it is compared: with the whole, with last quarter, with the others. Pivot tables do this without a formula.\n\n**Before you start:** finish lesson 4.3.\n\n![The same numbers as percentages of the column, the row and the total](/course-img/excel/4-4-percent.svg)\n\n## Show Values As\n\nRight-click a value → **Show Values As**:\n\n| Choice | Answers the question |\n|---|---|\n| **% of Grand Total** | What share of everything? |\n| **% of Column Total** | Within this column, what share has each row? |\n| **% of Row Total** | Within this row, what share has each column? |\n| **Difference From / % Difference From** | How much more than the one before? |\n| **Running Total In** | How much up to now? |\n| **Rank Largest to Smallest** | Who is first, second, third? |\n\nDrag the field to Values **twice**: once as a number, once as a percentage. Then both stand side by side.\n\n:::answer Shares of the regions\nEast 20.6%, North 20.5%, South 31.6% and West 27.3%.\n:::\n\n## Row or column?\n\nRegion in Rows, Category in Columns. For Computers in East:\n\n- **% of Row Total: 65.8%.** Two thirds of what **East** sells are computers.\n- **% of Column Total: 32.8%.** East sells one third of all **computers**.\n\nBoth are right, and they answer different questions. Say the sentence aloud before you put it in a report: \"of **what**?\"\n\n## Growth and running total\n\n1. Make a pivot table with **Quarters** in Rows and Net Sales in Values, three times.\n2. Second column: Show Values As → **% Difference From** → Base field: Quarters (or Date) → Base item: **(previous)**.\n3. Third column: **Running Total In** → the same base field.\n\n:::answer Check your work\n| Quarter | Net sales | Growth | Running total |\n|---|---|---|---|\n| Q1 | 2,704,650 | | 2,704,650 |\n| Q2 | 3,395,058 | 25.5% | 6,099,708 |\n| Q3 | 3,683,488 | 8.5% | 9,783,195 |\n| Q4 | 4,313,593 | 17.1% | 14,096,788 |\n:::\n\n## Calculated fields\n\nYou want 3% commission for each salesperson: PivotTable Analyze → **Fields, Items & Sets → Calculated Field**. Name: `Commission`, formula: `='Net Sales'*3%`.\n\n:::answer Check your work\nCommission for all: 422,904. For Anjali Rao: 71,336.\n:::\n\n:::warning It calculates with sums\nA calculated field first adds up each field and then uses the formula. For `=Units*'Unit Price'` this is wrong. For the product Mouse, Excel takes 1,243 units × 61,050 (the price 550, added up 111 times) = 75,885,150. The right value is 1,243 × 550 = 683,650. For units × price, add a column in the **source**, as with Net Sales here.\n:::\n\nIt is fine for a fixed percentage and for ratios of sums: `='Net Sales'/Units` gives the right average price for each unit.\n\n## Averages of averages\n\nThe average order of all regions is 28,194. The average of the four region averages is 29,859. Only the first is right, because the regions have different numbers of orders. The pivot table does it correctly in the Grand Total; do not work it out by hand from the averages.\n\n## Step by step: do discounts help?\n\n1. **Discount** in Rows.\n2. In Values: Order ID (count), Units (average) and Net Sales (average).\n3. Compare the lines.\n\n:::answer Check your work\n| Discount | Orders | Units for each order | Average order |\n|---|---|---|---|\n| 0% | 213 | 9.2 | 27,311 |\n| 5% | 137 | 7.4 | 26,204 |\n| 10% | 84 | 10.7 | 30,876 |\n| 15% | 66 | 11.1 | 31,758 |\n\nOrders with 10% or more are larger. But careful: perhaps large orders **get** a discount because they are large. The table shows that the two go together, and not which one is the reason.\n:::\n\n## Where this is used\n\nA school group compares its fees. School A has the higher income, but \"% of Row Total\" shows that half of it comes from one course. If that course ends, the school is in trouble. The sum alone would have hidden the risk.\n\n## Guided practice\n\n1. What share of net sales comes from laptops?\n2. Which category has the highest rank in the North?\n\n:::answer Check your work\n1: 4,212,000 of 14,096,788 = 29.9%, from only 30 of 500 orders. 2: Computers, with 880,275.\n:::\n\n## Independent practice\n\n1. Compare each region with South: Show Values As → % Of → Base item: South.\n2. Show the running total by month. In which month did sales pass 10 million?\n\n:::answer Check your work\n1: East 65.2%, North 64.8%, South 100% and West 86.5%. 2: After September the total is 9,783,195, so it is passed in October.\n:::\n\n## Common mistakes\n\n- **A percentage without \"of what\".**\n- **Units × price as a calculated field.**\n- **Taking \"goes together\" for \"is the reason\".**\n- **% Difference From with the wrong order:** sort the quarters first.\n\n## Key takeaways\n\n- Show Values As compares without a formula.\n- Row, column or grand total: each answers another question.\n- Calculated fields work with sums. Row calculations belong in the source.\n\n## Homework\n\nTake one of your pivot tables and show the same field in four ways: as a sum, a share, a rank and a running total. Write below each one the question that it answers.",
+   "objectives": "Show values as a share, a difference, a running total or a rank\nAdd a calculated field, and know when it goes wrong\nChoose the right kind of percentage for a question",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which setting shows each region's share of all sales?",
+     "choices": [
+      "Running Total In",
+      "% of Grand Total",
+      "Rank",
+      "Difference From"
+     ],
+     "correctIndex": 1,
+     "explanation": "The grand total is 100%."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Region is in Rows and Category in Columns. \"What part of East's sales are computers?\" Which setting?",
+     "choices": [
+      "% of Row Total",
+      "% of Column Total",
+      "% of Grand Total",
+      "Running Total In"
+     ],
+     "correctIndex": 0,
+     "explanation": "East is a row, and its whole row is 100%."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `% Difference From (previous)` show for quarters?",
+     "choices": [
+      "The share of the year",
+      "The rank of the quarter",
+      "The sum up to this quarter",
+      "The growth compared with the quarter before"
+     ],
+     "correctIndex": 3,
+     "explanation": "The first quarter has no value, because there is nothing before it."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why does the calculated field `=Units*'Unit Price'` give wrong results?",
+     "choices": [
+      "It rounds the prices",
+      "It multiplies the sum of the units by the sum of the prices",
+      "It works only with text",
+      "It ignores the units"
+     ],
+     "correctIndex": 1,
+     "explanation": "Add the column in the source, where each row is multiplied on its own."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which calculated field gives a correct result?",
+     "choices": [
+      "`=Units*'Unit Price'`",
+      "`='Unit Price'*Discount`",
+      "`='Net Sales'*3%`",
+      "`=Units*Discount`"
+     ],
+     "correctIndex": 2,
+     "explanation": "A fixed percentage of a sum is the same as the sum of the percentages."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Two regions have averages of 100 (10 orders) and 200 (90 orders). What is the average of all orders?",
+     "choices": [
+      "300",
+      "100",
+      "190",
+      "150"
+     ],
+     "correctIndex": 2,
+     "explanation": "(10 × 100 + 90 × 200) ÷ 100 = 190."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Sales are 200, 300 and 100. What is the running total in the third row?",
+     "choices": [
+      "600",
+      "200",
+      "100",
+      "500"
+     ],
+     "correctIndex": 0,
+     "explanation": "200 + 300 + 100 = 600."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? If orders with a discount are larger, this proves that the discount is the reason.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Perhaps large orders get a discount because they are large."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "4.5 Pivot Charts",
+   "position": 47,
+   "focus": "## A picture that moves with the table\n\nA **pivot chart** is tied to a pivot table. Filter the table, and the chart follows. Drag a field in the chart, and the table follows. This is what makes interactive dashboards possible.\n\n**Before you start:** finish lesson 4.3.\n\n![The same chart before and after tidying up](/course-img/excel/4-5-clean.svg)\n\n## Step by step: sales by month\n\n1. Make a pivot table: Date in Rows, grouped by **Months**; Net Sales in Values.\n2. Click in it → PivotTable Analyze → **PivotChart** → **Line** → OK.\n3. **Hide the grey buttons:** right-click one of them → **Hide All Field Buttons on Chart**.\n4. Delete the legend. There is only one line.\n5. Click the title and type what the chart **says**: `October was the best month`.\n6. Right-click the axis → Format Axis → Display units: **Millions**.\n7. Click the point of October **twice** → right-click → Add Data Label.\n\n:::answer Check your work\nThe line starts at 0.75 million in January, has its highest point in October (1.90 million) and ends at 1.08 million in December.\n:::\n\n## Two charts, two pivot tables\n\nA chart always shows **everything** in its pivot table. If you want sales by month in one chart and by region in another, you need two pivot tables. Copy the first one (it uses the same data in memory, so the file stays small), change the fields, and add a chart.\n\nKeep the pivot tables on a sheet named `Analysis` and the charts on `Dashboard`. Cut a chart with **Ctrl + X** and paste it there. It stays connected.\n\n## What does not work\n\nPivot charts cannot be scatter, bubble, stock, histogram, waterfall or treemap charts. If you need one of these:\n\n1. Write `=Pivot!A4` and `=Pivot!B4` in empty cells beside the pivot table, and copy them down.\n2. Make a normal chart from these cells.\n\nAlso remember: a sum by month is a **pivot** question, but a relation between two numbers of each row (such as hours and marks) is not.\n\n## Good habits\n\n| Do | Do not |\n|---|---|\n| Say the message in the title | \"Sum of Net Sales by Months\" |\n| Start bars at 0 | Cut the axis to make differences look bigger |\n| Use one colour, and a second for the important thing | A different colour for each bar |\n| Sort bars by size | Keep the order of the alphabet |\n| Use millions or thousands | 14,096,787.50 at the axis |\n\nYou will learn the reasons in lessons 4.7 and 4.8.\n\n## Where this is used\n\nA company has a screen in the hall with last month's sales. Nobody draws anything. Every night the data is refreshed, and in the morning the chart shows the new numbers.\n\n## Guided practice\n\n1. Make a bar chart of net sales by product, sorted, with the longest bar on top.\n2. Filter the pivot table for the South. What happens to the chart?\n\n:::answer Check your work\n1: Sort the pivot table from smallest to largest, because a bar chart draws the first row at the **bottom**. Or format the axis with \"Categories in reverse order\". Laptop is on top. 2: The chart changes as well: Laptop 930,800, Monitor 667,575, Switch 509,980.\n:::\n\n## Independent practice\n\nMake a column chart with quarters on the axis and the four regions as colours (Region in Columns). Then try **stacked** columns. Which one shows better how the total grows? Which one shows better which region is ahead?\n\n:::answer Check your work\nStacked columns show the total. Columns side by side show the comparison between the regions. With more than four groups, both become hard to read.\n:::\n\n## Common mistakes\n\n- **Field buttons left on** in a finished report.\n- **One pivot table for two charts.** When you change one, the other changes too.\n- **The standard title.** It repeats the axis and says nothing.\n- **A line for regions.** Lines are for time. Regions have no order.\n\n## Key takeaways\n\n- Table and chart are one: change one, and the other follows.\n- One pivot table for each chart, on a sheet of its own.\n- Hide buttons, delete the legend, write a message in the title.\n\n## Homework\n\nMake two pivot charts from one of your lists: one over time and one by category. Tidy both up with the five steps from this lesson. Show them to somebody for five seconds and ask what they say.",
+   "objectives": "Make a chart that is connected to a pivot table\nClean up a pivot chart so that the message is visible\nKnow which chart types a pivot table does not support",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What happens to a pivot chart when you filter its pivot table?",
+     "choices": [
+      "Nothing",
+      "It is deleted",
+      "It shows only the filtered data",
+      "It becomes a normal chart"
+     ],
+     "correctIndex": 2,
+     "explanation": "The two are always connected."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "How do you remove the grey buttons from a pivot chart?",
+     "choices": [
+      "Change the chart type",
+      "Delete the fields",
+      "Refresh the table",
+      "Right-click a button → Hide All Field Buttons on Chart"
+     ],
+     "correctIndex": 3,
+     "explanation": "The fields stay in the pivot table."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You need sales by month and sales by region in two charts. How many pivot tables do you need?",
+     "choices": [
+      "Two",
+      "One",
+      "Four",
+      "None"
+     ],
+     "correctIndex": 0,
+     "explanation": "Each chart shows everything in its pivot table."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which chart type is **not** possible as a pivot chart?",
+     "choices": [
+      "Line",
+      "Scatter",
+      "Column",
+      "Pie"
+     ],
+     "correctIndex": 1,
+     "explanation": "Build a normal chart from cells that point to the pivot table."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which title is best for a chart of sales by month?",
+     "choices": [
+      "Sum of Net Sales by Months",
+      "October was the best month",
+      "Chart 1",
+      "Sales, months, 2025, all regions, net"
+     ],
+     "correctIndex": 1,
+     "explanation": "The title should say what the reader ought to see."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "In a bar chart the largest product is at the bottom, although the table is sorted from largest to smallest. Why?",
+     "choices": [
+      "The chart is not connected",
+      "The numbers are text",
+      "A bar chart draws the first row at the bottom",
+      "The chart needs a legend"
+     ],
+     "correctIndex": 2,
+     "explanation": "Reverse the axis or the sort order."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Where do you put the pivot tables of a dashboard?",
+     "choices": [
+      "On a separate sheet",
+      "In the source table",
+      "Behind the charts",
+      "In another workbook"
+     ],
+     "correctIndex": 0,
+     "explanation": "The reader sees only the charts and the KPI cards."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? A line chart is a good choice for comparing four regions in one year.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Lines suggest a course over time. Use columns or bars for categories."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "4.6 Slicers and Timelines",
+   "position": 48,
+   "focus": "## Filters that anybody can use\n\nThe filter arrow of a pivot table is small, and nobody can see what is chosen. A **slicer** is a set of buttons. A **timeline** is a bar for dates. Your manager can use both without a lesson.\n\n**Before you start:** finish lesson 4.5. You need two or three pivot tables from `Sales` in one file.\n\n![One slicer controls three pivot tables](/course-img/excel/4-6-slicer.svg)\n\n## Step by step: a slicer for the region\n\n1. Click in a pivot table → PivotTable Analyze → **Insert Slicer** → tick **Region** and **Category** → OK.\n2. Click **South**. The table and its chart show only the South.\n3. Click **Computers** in the second slicer. Both filters work together.\n4. For two regions, hold **Ctrl** and click the second one.\n5. Click the **funnel with the red cross** in the corner to show everything again.\n\n:::answer Check your work\nSouth: 4,453,995 with 181 orders. South and Computers: 1,598,375 with 26 orders.\n:::\n\nA button turns grey if it has no data with the other filters. This is information too: this region has no such orders.\n\n## A timeline for dates\n\nPivotTable Analyze → **Insert Timeline** → Date. At the right you choose Years, Quarters, Months or Days. Drag across several months to select a period. It needs a field with real dates.\n\n:::answer Check your work\nQuarters → Q4: 4,313,593. Together with South: 1,125,853.\n:::\n\n## One slicer for everything\n\nAt first, a slicer controls only one pivot table. To connect more:\n\n1. Click the slicer → tab **Slicer** → **Report Connections**.\n2. Tick all pivot tables that should follow. Good names help: PivotTable Analyze → PivotTable Name, such as `pvMonth` and `pvRegion`.\n\n:::warning A pivot table is missing from the list\nSlicers can connect only pivot tables that use the **same data in memory**. This is the case if you made the second one by **copying** the first, or from the same Excel Table.\n:::\n\n:::tip Not everything should follow\nIf a chart compares the regions with each other, do not connect it to the region slicer. Otherwise only one bar is left as soon as somebody clicks. Decide for each chart.\n:::\n\n## Make them look good\n\n- Slicer → **Columns**: 4 buttons side by side save space.\n- Slicer Settings: untick **Display header** if the buttons explain themselves.\n- Slicer Settings: tick **Hide items with no data**, if grey buttons disturb.\n- Choose a style with your brand colour, the same for all.\n- Right-click → Size and Properties → **Don't move or size with cells**, so that nothing jumps.\n\nSlicers also work for Excel Tables: Table Design → Insert Slicer. This is a friendly filter for a normal list.\n\n## Where this is used\n\nThe head of sales opens the monthly meeting with one dashboard and three slicers. Somebody asks about the West, about headsets, about spring. Three clicks each time. Nobody says \"I will send you that later\" any more.\n\n## Guided practice\n\n1. What did Pune sell in the category Network? Add a slicer for City.\n2. Which months are weakest in the East? Use the slicer and a chart by month.\n\n:::answer Check your work\n1: 439,930. You can check it with a filter on the table `Sales` and `=SUBTOTAL(109,Sales[Net Sales])`. 2: Click East and read the chart. The first quarter is by far the weakest: 184,388 of 2,903,693.\n:::\n\n## Independent practice\n\nBuild a sheet with three pivot tables (month, region, product), one slicer for Category and one timeline. Connect both to all three. Test: choose Office and Q3. The three grand totals must be the same.\n\n:::answer Check your work\nOffice in Q3: 619,680 in all three tables. If one differs, it is not connected.\n:::\n\n## Common mistakes\n\n- **Not connected:** the slicer changes one chart, and the others show old numbers. The reader does not notice it. Always test with one click and compare the totals.\n- **Too many slicers.** Three or four are enough. Nobody uses ten.\n- **A slicer for 200 customers.** Use a search field or the normal filter.\n- **Sending the file with a filter on.** Clear all slicers before you save.\n\n## Key takeaways\n\n- Slicers for words, timelines for dates.\n- Report Connections joins one slicer to several pivot tables.\n- Test the connections by comparing the grand totals.\n\n## Homework\n\nAdd two slicers and, if you have dates, a timeline to your pivot tables from lesson 4.3. Let somebody who does not know Excel answer three questions with them. Note where he or she hesitated, and improve it.",
+   "objectives": "Filter pivot tables with slicers and timelines\nConnect one slicer to several pivot tables\nArrange and format slicers for a dashboard",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is a slicer?",
+     "choices": [
+      "A chart type",
+      "A filter with buttons",
+      "A kind of formula",
+      "A way to split cells"
+     ],
+     "correctIndex": 1,
+     "explanation": "It shows clearly what is chosen."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What do you need for a timeline?",
+     "choices": [
+      "Two pivot tables",
+      "A field with months as text",
+      "A field with real dates",
+      "A line chart"
+     ],
+     "correctIndex": 2,
+     "explanation": "Dates stored as text do not work."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How do you choose two buttons in a slicer?",
+     "choices": [
+      "Hold Ctrl and click both",
+      "Press F4",
+      "Right-click the second one",
+      "Double-click"
+     ],
+     "correctIndex": 0,
+     "explanation": "There is also a multi-select button at the top of the slicer."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "One slicer should control three pivot tables. Where do you set this?",
+     "choices": [
+      "Number Format",
+      "Value Field Settings",
+      "Report Connections",
+      "Page Layout"
+     ],
+     "correctIndex": 2,
+     "explanation": "Tick every pivot table that should follow."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A pivot table is missing in Report Connections. What is the likely reason?",
+     "choices": [
+      "It has no chart",
+      "It has too many rows",
+      "It is on another sheet",
+      "It uses other data in memory"
+     ],
+     "correctIndex": 3,
+     "explanation": "Copy an existing pivot table to use the same data."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why might you **not** connect the region slicer to the chart that compares regions?",
+     "choices": [
+      "Regions cannot be filtered",
+      "After a click only one bar would be left",
+      "Slicers do not work with charts",
+      "The chart would be deleted"
+     ],
+     "correctIndex": 1,
+     "explanation": "The comparison is the purpose of this chart."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How do you test that all connections work?",
+     "choices": [
+      "Click one button and compare the grand totals of all tables",
+      "Print the sheet",
+      "Save and open the file again",
+      "Count the slicers"
+     ],
+     "correctIndex": 0,
+     "explanation": "Different totals mean that one table is not connected."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Slicers can also be used with a normal Excel Table.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Table Design → Insert Slicer."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "4.7 Chart Types",
+   "position": 49,
+   "focus": "## The question chooses the chart\n\nExcel offers more than fifty charts. You need five for almost everything. Do not ask \"Which chart looks nice?\", but \"**What do I want to show?**\"\n\n**Before you start:** open the sheet **4.7 Charts** in the [Unit 4 practice workbook](/course-files/excel/unit-4-practice.xlsx). It has four small sets of data.\n\n![Four questions and four charts](/course-img/excel/4-7-types.svg)\n\n## From the question to the chart\n\n| You want to show | Chart | Example |\n|---|---|---|\n| A course over **time** | Line | Sales by month |\n| A **comparison** of a few things | Column | Four regions |\n| A comparison of **many** things or long names | Bar | Eight expenses |\n| A **relation** between two numbers | Scatter | Study hours and marks |\n| **Parts** of a whole, 2 to 4 parts | Pie, or stacked bar | Online or shop |\n| How values are **spread** | Histogram | Sizes of orders |\n| Steps from one number to another | Waterfall | From revenue to profit |\n| One number | No chart | 14.1 million |\n\nHistogram and waterfall need Excel 2016 or later.\n\n## Five charts in detail\n\n**Line.** Time goes from left to right. The axis need not start at 0, but say so if it does not. More than four lines become a tangle: draw the important one in colour and the others in grey.\n\n**Column and bar.** The eye compares lengths. So the axis **must** start at 0. Sort by size, unless there is a natural order such as months or age groups.\n\n**Scatter.** Each point is one case. Do the points rise together? Then the two numbers go together. Add a trendline to show the direction. It is not a proof of a reason.\n\n**Pie.** Only for parts of a whole, with few slices. People are bad at comparing angles: is 24% larger than 21%? With bars you see it at once.\n\n**Combo.** Columns and a line in one chart, for example sales and target. Be careful with a second axis: it can make two things look connected that are not.\n\n## Step by step: four charts\n\n1. **Months:** select `A1:B13` → Insert → Line.\n2. **Regions:** select `D1:E5` → Insert → Column. Add data labels.\n3. **Hours and marks:** select `G1:H11` → Insert → **Scatter**. Right-click a point → Add Trendline.\n4. **Expenses:** sort `J1:K9` by amount → Insert → **Bar**. Reverse the axis, so that the largest is on top.\n5. Write a message as the title of each chart.\n\n:::answer Check your work\nCompare with the sheet **4.7 Charts** in the [Unit 4 solutions workbook](/course-files/excel/unit-4-solutions.xlsx). Possible titles: \"Sales peak in October\", \"South sells the most\", \"More study hours, better marks\" and \"Salaries are the largest expense\".\n:::\n\n:::tip Fast and with help\n**Alt + F1** puts a chart of the selected data on the sheet. Insert → **Recommended Charts** shows suggestions. Take them as an idea and check them against the table above.\n:::\n\n## Where this is used\n\nA newspaper wants to show how many people use the train instead of the car. The first draft is a pie for each of ten years. The editor changes it to one line chart with two lines. The crossing point in 2019 is the story, and in ten pies nobody would have seen it.\n\n## Guided practice\n\nWhich chart fits?\n\n1. The temperature of each day in April.\n2. The price of 25 phones and their battery life.\n3. The results of 14 parties in an election.\n4. The number of students today compared with yesterday.\n\n:::answer Check your work\n1: Line. 2: Scatter. 3: Bar, sorted. 4: No chart. Write: \"312 students, 8 more than yesterday.\"\n:::\n\n## Independent practice\n\nMake a pie chart and a sorted bar chart from the expenses in `J1:K9`. Ask somebody: \"Which is larger, Marketing or Electricity? By how much?\" Which chart gives the faster answer?\n\n## Common mistakes\n\n- **Pie with eight slices.** Use a sorted bar chart.\n- **3D charts.** The front columns hide the back ones, and lengths are distorted.\n- **A line between things that have no order.**\n- **Scatter confused with line.** With a line chart, the hours would be treated as names and not as numbers.\n\n## Key takeaways\n\n- Time: line. Comparison: column or bar. Relation: scatter. Parts: pie, if few.\n- Column and bar axes start at 0.\n- One number needs no chart.\n\n## Homework\n\nCollect five charts from newspapers or websites. For each: what question does it answer? Is the type right? Draw one of them again in Excel with a better type.",
+   "objectives": "Choose a chart type from the question\nBuild line, column, bar, scatter and pie charts\nKnow when no chart is needed",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which chart shows sales over 12 months best?",
+     "choices": [
+      "Line",
+      "Doughnut",
+      "Pie",
+      "Scatter"
+     ],
+     "correctIndex": 0,
+     "explanation": "A line shows a course over time."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "You want to compare 15 products with long names. Which chart fits?",
+     "choices": [
+      "Column",
+      "Bar",
+      "Pie",
+      "Line"
+     ],
+     "correctIndex": 1,
+     "explanation": "Bars have room for long names on the left."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You want to know whether people who sleep more get better marks. Which chart?",
+     "choices": [
+      "Stacked column",
+      "Scatter",
+      "Pie",
+      "Bar"
+     ],
+     "correctIndex": 1,
+     "explanation": "A scatter chart shows the relation between two numbers."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why must the axis of a column chart start at 0?",
+     "choices": [
+      "The eye compares the lengths of the columns",
+      "The numbers would be wrong",
+      "Excel cannot start elsewhere",
+      "The columns would be too wide"
+     ],
+     "correctIndex": 0,
+     "explanation": "With a cut axis, a small difference looks huge."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "When is a pie chart acceptable?",
+     "choices": [
+      "For values over time",
+      "For comparing two years",
+      "For eight categories",
+      "For two to four parts of a whole"
+     ],
+     "correctIndex": 3,
+     "explanation": "With more slices, angles are hard to compare."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which data needs no chart?",
+     "choices": [
+      "Prices of 9 products",
+      "Marks of 60 students",
+      "One total for the whole year",
+      "Sales of 12 months"
+     ],
+     "correctIndex": 2,
+     "explanation": "A single number is best written large, as text."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A line and columns with two axes seem to rise together. What should you be careful about?",
+     "choices": [
+      "Columns must be sorted",
+      "The line is always wrong",
+      "The scales can make unconnected things look connected",
+      "Excel allows only one axis"
+     ],
+     "correctIndex": 2,
+     "explanation": "By changing one axis, you can make almost any two lines meet."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "True or false? If the points of a scatter chart rise together, one number must be the reason for the other.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "A third thing can be the reason for both."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "4.8 Data Visualization Principles",
+   "position": 50,
+   "focus": "## Five seconds\n\nA reader gives your chart about five seconds. If the message is not clear by then, it is lost. Good design is not decoration. It is removing what stands between the reader and the message.\n\n**Before you start:** finish lesson 4.7. Open the sheet **4.8 Repair** in the [Unit 4 practice workbook](/course-files/excel/unit-4-practice.xlsx). It holds two charts that need help.\n\n![A misleading chart and an honest one with the same data](/course-img/excel/4-8-honest.svg)\n\n## Both charts show the same data\n\nOn the left the axis starts at 2.8 million. The South looks more than fifteen times as large as the North. On the right the axis starts at 0, and the truth is visible: the South has about one and a half times as much (4.45 against 2.89 million).\n\n## Six principles\n\n1. **One message for each chart.** Write it in the title: \"South and West bring in 59% of net sales\".\n2. **Take away.** No 3D, no shadows, no background, light gridlines or none. If the bars have labels, the axis can go.\n3. **Colour has a job.** Grey for everything, one strong colour for what matters. Never one colour for each bar.\n4. **Order helps.** Sort by size. Keep natural orders, such as months.\n5. **Label directly.** Write the name at the end of the line and not in a legend far away.\n6. **Be honest.** Bars from 0, the whole period, the source and the date.\n\n## Colour for everybody\n\n- About one man in twelve cannot tell red from green easily. Blue and orange are safe.\n- The text needs a strong contrast with the background. Light grey on white is hard to read.\n- Test: print it in black and white. Is the message still there?\n- Use your brand colours: at Satya Academy, navy with one bright blue.\n\n## Step by step: repair two charts\n\n**Chart 1** (red columns, axis cut):\n\n1. Right-click the axis → Format Axis → Minimum `0`.\n2. Delete the gridlines and add data labels in millions.\n3. Make all columns grey and South and West blue. Click one column **twice** to select only this one.\n4. Write the message as the title.\n\n**Chart 2** (pie with eight slices):\n\n1. Sort the data by amount.\n2. Change Chart Type → Bar. Reverse the axis.\n3. Delete the legend, and add labels.\n4. Colour only the largest bar. Write a title.\n\n:::answer Check your work\nCompare with the sheet **4.8 Repair** in the [Unit 4 solutions workbook](/course-files/excel/unit-4-solutions.xlsx). The second title there is \"Salaries cost more than rent and marketing together\": 98 against 45 + 22 = 67 thousand.\n:::\n\n## How charts lie\n\n| Trick | How you notice it |\n|---|---|\n| Cut axis for columns | The axis does not start at 0 |\n| Only the best months | Ask for the whole year |\n| Two axes | Two scales, left and right |\n| A picture that grows in width **and** height | Twice the value looks four times as large |\n| Totals and not shares | A large region is always \"first\" |\n\nKnowing the tricks protects you as a reader, and it is a duty for you as an author.\n\n## Where this is used\n\nA health office shows how many people are vaccinated in each district. The first map shows numbers, so the largest city is always dark. The second shows the share of the people. Now one sees that a small district in the north needs help.\n\n## Guided practice\n\nImprove these titles:\n\n1. \"Units by product\"\n2. \"Net sales 2025 by quarter\"\n\n:::answer Possible answers\n1: \"Mouse is our best seller by units, with 1,243 sold\". 2: \"Net sales rose in every quarter of 2025\".\n:::\n\n## Independent practice\n\nTake a chart you made in lesson 4.5. Print it, and cross out everything the reader does not need. Then change the chart. How many elements have you removed?\n\n## Common mistakes\n\n- **Rainbow colours.** The eye does not know where to look.\n- **Long titles with everything except the message.**\n- **Vertical text** at the axis. Use a bar chart.\n- **Decimals nobody needs:** 4.5M says more than 4,453,995.00.\n\n## Key takeaways\n\n- One message, and it is in the title.\n- Remove first, then highlight one thing with colour.\n- Bars start at 0. An honest chart also convinces the second time.\n\n## Homework\n\nFind a misleading chart on the internet. Write down the trick, and build an honest version with the same numbers. If you cannot find the numbers, estimate them from the picture and say so.",
+   "objectives": "Remove everything that does not help the reader\nLead the eye with colour, order and a clear title\nRecognise and repair misleading charts",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What belongs in the title of a chart?",
+     "choices": [
+      "The message",
+      "The chart type",
+      "The number of rows",
+      "The name of the file"
+     ],
+     "correctIndex": 0,
+     "explanation": "The reader should know what to see."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "How should you use colour in a chart with ten bars?",
+     "choices": [
+      "Red for all",
+      "The darkest colour for the smallest bar",
+      "Grey for all, and one colour for the important bar",
+      "A different colour for each bar"
+     ],
+     "correctIndex": 2,
+     "explanation": "Colour leads the eye, so it should be used once."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A column chart starts at 2,800,000 and not at 0. What is the effect?",
+     "choices": [
+      "The values are rounded",
+      "The chart is easier to read",
+      "Differences look much larger than they are",
+      "The columns are sorted"
+     ],
+     "correctIndex": 2,
+     "explanation": "The visible lengths no longer match the values."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "When is a legend unnecessary?",
+     "choices": [
+      "When there is only one series, or lines are labelled directly",
+      "When the chart is large",
+      "When the chart has a title",
+      "Never"
+     ],
+     "correctIndex": 0,
+     "explanation": "Direct labels save the reader from looking back and forth."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which pair of colours is safest for people who cannot tell red from green?",
+     "choices": [
+      "Red and green",
+      "Blue and orange",
+      "Light green and yellow",
+      "Brown and green"
+     ],
+     "correctIndex": 1,
+     "explanation": "Blue and orange differ clearly for almost everybody."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A map shows the **number** of sick people in each district. The largest city is always the darkest. What would be better?",
+     "choices": [
+      "A 3D map",
+      "Only the small districts",
+      "A brighter colour for the city",
+      "The share for each 1,000 people"
+     ],
+     "correctIndex": 3,
+     "explanation": "Shares make districts of different size comparable."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A coin is drawn twice as high and twice as wide to show a doubled value. What is the problem?",
+     "choices": [
+      "The value should be tripled",
+      "The area is four times as large",
+      "Coins cannot show money",
+      "The coin is too small"
+     ],
+     "correctIndex": 1,
+     "explanation": "The eye sees the area and not the height."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? If each bar has a value label, you can often leave out the axis.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "The same information twice does not help."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "4.9 Interactive Dashboards",
+   "position": 51,
+   "focus": "## One page, many answers\n\nA **dashboard** shows the most important numbers on one screen, and the reader can ask questions by clicking. The word comes from the car: speed, fuel, warnings, all at one glance. Nobody wants to read a 20-page report while driving.\n\n**Before you start:** finish lessons 4.5 and 4.6. To see the goal, open the sheet **Dashboard** in the [Unit 4 solutions workbook](/course-files/excel/unit-4-solutions.xlsx) and change the region in `C3`.\n\n![A sales dashboard with five KPI cards and three charts](/course-img/excel/4-9-dashboard.svg)\n\n:::note Two ways to build it\nThe example in the solutions file works with formulas (`SUMIFS`) and a drop-down list. It updates at once, also in versions without slicers. In this lesson you build it with **pivot tables and slicers**, which is faster and more flexible. Both show the same numbers.\n:::\n\n## Plan first\n\nWrite down on paper:\n\n1. **Who** reads it? The sales director.\n2. **Which decision** does it help with? Where the budget goes next quarter.\n3. **Which three to five questions** must it answer?\n   - Are we on target?\n   - How do sales develop over the year?\n   - Which regions and products bring in the money?\n4. **What can be filtered?** Region, category, period.\n\nIf a chart answers none of these questions, it does not belong on the page.\n\n## The structure of the workbook\n\n| Sheet | Content |\n|---|---|\n| `Sales` | The data, as an Excel Table |\n| `Analysis` | All pivot tables, each with a name |\n| `Dashboard` | Only cards, charts and slicers |\n\n## Step by step\n\n1. **Pivot tables.** On `Analysis`, make four: `pvKPI` (no rows; Net Sales sum, Order ID count, Net Sales average), `pvMonth`, `pvRegion` and `pvProduct`. Copy the first one for the others, and leave empty columns between them.\n2. **Charts.** A line for the months, columns for the regions, bars for the products. Tidy them up as in lesson 4.5.\n3. **A new sheet** named `Dashboard`. View → untick Gridlines. Move the three charts there with **Ctrl + X** and **Ctrl + V**.\n4. **KPI cards** at the top. In a cell type `=` and click the value in `pvKPI`. Lesson 4.10 shows how to make them look good.\n5. **Slicers** for Region and Category, and a timeline for the date. Report Connections: connect them to all four pivot tables, but the region slicer **not** to `pvRegion`.\n6. **Align.** Select several objects with Ctrl → Shape Format → Align → Align Left, Distribute Horizontally. With the **Alt** key, objects snap to the cells while you drag.\n7. **Title and date:** \"Sales 2025\", and below it the source and the last update.\n\n:::answer Check your work\n| Region | Net sales | Orders | Average order | Target reached | Best month |\n|---|---|---|---|---|---|\n| All | 14,096,788 | 500 | 28,194 | 100.7% | Oct |\n| East | 2,903,693 | 72 | 40,329 | 103.7% | Jun |\n| North | 2,887,993 | 107 | 26,991 | 90.2% | Apr |\n| South | 4,453,995 | 181 | 24,608 | 101.2% | Aug |\n| West | 3,851,108 | 140 | 27,508 | 107.0% | Oct |\n:::\n\n## Test before you share\n\n- Click every button of every slicer. Do all charts move that should move?\n- Compare the grand totals (lesson 4.6).\n- What does it look like with **no** data, for example a month without orders?\n- Data → Refresh All. Does the layout stay?\n- Ask somebody for the answer to your three questions. If this takes longer than ten seconds, simplify.\n\n## Prepare it for others\n\n1. Clear all filters, and select cell `A1`.\n2. Hide the sheet `Analysis`.\n3. Page Layout → Landscape, and Fit to 1 page wide and 1 page tall.\n4. Review → **Protect Sheet**, with \"Use PivotTable & PivotChart\" ticked. Unlock the slicers first: Size and Properties → Properties → untick Locked.\n\n## Where this is used\n\nA chain of tuition centres looks at one dashboard every Monday: new students, students who left, income, free places. Since then the meeting takes 20 minutes and not an hour. They talk about what to do, not about whose number is right.\n\n## Guided practice\n\nAnswer with your dashboard, and count the clicks:\n\n1. Which product brings in the most in the North?\n2. Is the East dependent on one product?\n\n:::answer Check your work\n1: Laptop, with 767,000. 2: Yes. Laptops bring in 1,599,000, which is 55% of the East's sales, with only 10 of 72 orders. If one large customer leaves, the target is missed.\n:::\n\n## Independent practice\n\nAdd one element that you think is missing, such as the salespeople or the discount. Remove another one, so that the page does not become fuller. Give a reason for your choice in two sentences.\n\n## Common mistakes\n\n- **Building first and thinking later.** Then the page shows what was easy, not what matters.\n- **Everything on one page.** Ten charts are not a dashboard.\n- **Forgotten connections.**\n- **Pivot tables under the charts.** As soon as they grow, they appear at the edges.\n\n## Key takeaways\n\n- Reader, decision, questions: then the charts.\n- Data, analysis and dashboard on separate sheets.\n- Test every slicer, and let a stranger answer your questions.\n\n## Homework\n\nPlan a dashboard for something you know: a sports team, a library, your expenses. Hand in only the plan: reader, decision, questions, a sketch with a pencil. You will build it in lesson 4.12.",
+   "objectives": "Plan a dashboard with questions before building it\nBuild a dashboard with pivot charts, KPI cards and slicers\nTest a dashboard and prepare it for others",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What comes first when you make a dashboard?",
+     "choices": [
+      "The slicers",
+      "The chart types",
+      "The questions it must answer",
+      "The colours"
+     ],
+     "correctIndex": 2,
+     "explanation": "Without questions, the page shows only what was easy to build."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Where do the pivot tables belong?",
+     "choices": [
+      "On a sheet of their own, which you can hide",
+      "Under the charts",
+      "In a second file",
+      "In the title"
+     ],
+     "correctIndex": 0,
+     "explanation": "The reader needs only cards, charts and slicers."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You cut a pivot chart and paste it on another sheet. What happens?",
+     "choices": [
+      "The pivot table moves with it",
+      "It stays connected to its pivot table",
+      "It loses its data",
+      "It becomes a picture"
+     ],
+     "correctIndex": 1,
+     "explanation": "This is how charts reach the dashboard."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What do you test after connecting the slicers?",
+     "choices": [
+      "Whether all grand totals are the same after a click",
+      "Whether the colours match",
+      "Whether the sheet has gridlines",
+      "Whether the file is small"
+     ],
+     "correctIndex": 0,
+     "explanation": "A chart that is not connected shows wrong numbers without any warning."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "55% of the sales in one region come from 10 orders of one product. What does this mean?",
+     "choices": [
+      "The data is wrong",
+      "The other products should be dropped",
+      "The region is the best one",
+      "The region depends on very few orders"
+     ],
+     "correctIndex": 3,
+     "explanation": "A dashboard should also show risks."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why should the region slicer **not** be connected to the chart that compares the regions?",
+     "choices": [
+      "Excel does not allow it",
+      "The comparison would disappear with one click",
+      "The chart would be slower",
+      "It would change the source data"
+     ],
+     "correctIndex": 1,
+     "explanation": "Decide for each chart what the filter should do."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How many charts does a good dashboard page usually have?",
+     "choices": [
+      "One for each column of the data",
+      "Exactly one",
+      "About three to five",
+      "At least ten"
+     ],
+     "correctIndex": 2,
+     "explanation": "Every chart should answer one of your questions."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? Before sending a dashboard, you should clear all filters.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Otherwise the reader sees only a part, without knowing it."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "4.10 KPI Cards",
+   "position": 52,
+   "focus": "## A number needs a friend\n\n\"Net sales: 14.10M.\" Good or bad? You cannot say. \"14.10M, **100.7% of the target**\" is information. A **KPI** (key performance indicator) is a number that shows whether you are reaching a goal. A **KPI card** shows it large, with something to compare it with.\n\n**Before you start:** finish lesson 4.4. Open the sheets **Sales** and **Targets** in the [Unit 4 practice workbook](/course-files/excel/unit-4-practice.xlsx).\n\n![The parts of a KPI card](/course-img/excel/4-10-card.svg)\n\n## What makes a good KPI?\n\n| Question | Example |\n|---|---|\n| Does it belong to a **goal**? | More sales in the North |\n| Can somebody **influence** it? | Yes: visits, offers |\n| Is there a **target** or a comparison? | 3,200,000 |\n| Is it easy to **understand**? | \"90% of the target\" |\n| Does it lead to an **action**? | Below 95%: talk to the team |\n\n\"Visitors on our website\" sounds good, but what do you do if it changes? \"Share of visitors who ask for a trial lesson\" is better.\n\nFour or five cards are enough. If everything is a key figure, nothing is.\n\n## The numbers behind the cards\n\nMake a sheet `KPI` with name, value, target and result:\n\n| KPI | Formula | Result |\n|---|---|---|\n| Net sales | `=SUM(Sales[Net Sales])` | 14,096,788 |\n| Orders | `=ROWS(Sales[Order ID])` | 500 |\n| Average order | net sales ÷ orders | 28,194 |\n| Target reached | `=SUM(Sales[Net Sales])/SUM(Targets!B2:B5)` | 100.7% |\n| Growth Q4 against Q3 | (4,313,593 − 3,683,488) ÷ 3,683,488 | 17.1% |\n\nIf the cards should follow the slicers, take the values from a pivot table: type `=` and click the value. Excel writes `GETPIVOTDATA(…)`, which finds the value even if the pivot table grows.\n\n## Large numbers, short\n\nUse a number format (Ctrl + 1 → Custom), and leave the value as it is:\n\n| Format | 14,096,788 is shown as |\n|---|---|\n| `0.00,,\"M\"` | 14.10M |\n| `#,##0,\"K\"` | 14,097K |\n| `▲ 0.0%;▼ 0.0%;0.0%` | 17.1% as ▲ 17.1% |\n\nEach comma at the end divides by 1,000. In the last format, the semicolons separate positive, negative and zero.\n\n:::note Lakhs and crores\nFor 14.10 million you can also write 1.41 crore. There is no simple format for it, so calculate in a helper cell: `=B2/10000000`, with the format `0.00\" Cr\"`.\n:::\n\n## Step by step: a card from cells\n\n1. Name in `B2` (small, grey), value in `B3` (18 to 24 points, bold), comparison in `B4` (small).\n2. Give the three cells a light background and a coloured line at the top.\n3. In `B4` type: `=TEXT(KPI!C5,\"0.0%\")&\" of target\"`.\n4. Conditional formatting on `B3`: orange if the target is not reached.\n\n**With a shape:** Insert → Shapes → rectangle. Click the shape, click in the **formula bar**, type `=KPI!B2` and press Enter. The shape now shows the value of the cell. A shape can be moved freely, but it takes only **one** cell, and the format of the cell.\n\n## Small charts in a cell\n\nInsert → **Sparklines** → Line. Choose the 12 months as data and one cell as the place. A sparkline has no axis and no numbers. It shows only the direction, and this is enough for a card.\n\n## The targets of the regions\n\n:::answer Check your work\n| Region | Net sales | Target | Reached |\n|---|---|---|---|\n| East | 2,903,693 | 2,800,000 | 103.7% |\n| North | 2,887,993 | 3,200,000 | 90.2% |\n| South | 4,453,995 | 4,400,000 | 101.2% |\n| West | 3,851,108 | 3,600,000 | 107.0% |\n| Total | 14,096,788 | 14,000,000 | 100.7% |\n\nThe company has reached its target, and still one region is almost 10% below. A total can hide a problem.\n:::\n\n## Where this is used\n\nA restaurant looks at three cards every evening: guests, average bill, waiting time for the food. When the average bill falls, the staff recommend a dessert. When the waiting time rises, the cook simplifies the menu for the next day.\n\n## Guided practice\n\n1. Write a formula that shows \"On target\", \"Close\" (95% or more) or \"Below\" for each region.\n2. How much is missing in the North?\n\n:::answer Check your work\n1: `=IF(D2>=1,\"On target\",IF(D2>=95%,\"Close\",\"Below\"))`. North: Below. All others: On target. 2: 3,200,000 − 2,887,993 = 312,008.\n:::\n\n## Independent practice\n\nBuild four cards for the South: net sales, orders, average order, target reached. Add a sparkline with the 12 months.\n\n:::answer Check your work\n4.45M, 181, 24,608 and 101.2%. The line has its peak in August.\n:::\n\n## Common mistakes\n\n- **Numbers without a comparison.**\n- **Red and green as the only signal.** Add an arrow or a word.\n- **Too exact:** 14,096,787.50 on a card. 14.10M is enough.\n- **KPIs that nobody can influence.**\n\n## Key takeaways\n\n- A KPI needs a goal, a comparison and a possible action.\n- Large number, small name, short comparison.\n- Shorten with a format, not by changing the value.\n- Look behind the total.\n\n## Homework\n\nDefine five KPIs for your studies or your work. For each: goal, formula, target, and what you do if it is missed. Build cards for them and fill in real numbers for a week.",
+   "objectives": "Choose useful KPIs and compare them with a target\nBuild KPI cards from cells and shapes\nShow the status with formats, arrows and small charts",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What turns a number into a useful KPI?",
+     "choices": [
+      "A goal or a comparison",
+      "A pie chart",
+      "A large font",
+      "Many decimals"
+     ],
+     "correctIndex": 0,
+     "explanation": "Without a comparison nobody can say whether it is good."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which format shows 4,453,995 as 4.45M?",
+     "choices": [
+      "`0.00,\"M\"`",
+      "`#,##0\"M\"`",
+      "`0.00\"M\"`",
+      "`0.00,,\"M\"`"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each comma at the end divides by 1,000, so two commas give millions."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Does the format `0.0,,\"M\"` change the stored value?",
+     "choices": [
+      "Yes, it is rounded",
+      "No, only the look",
+      "Yes, it is divided by a million",
+      "Only in pivot tables"
+     ],
+     "correctIndex": 1,
+     "explanation": "Formulas still use the full number."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How does a shape show the value of a cell?",
+     "choices": [
+      "With a slicer",
+      "Type the number into the shape",
+      "Select the shape, and type `=KPI!B2` in the formula bar",
+      "Drag the cell into the shape"
+     ],
+     "correctIndex": 2,
+     "explanation": "The shape then follows the cell."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The total is at 100.7% of the target. One region is at 90.2%. What do you report?",
+     "choices": [
+      "The target is reached, but one region needs attention",
+      "Only the best region",
+      "Everything is fine",
+      "The target is missed"
+     ],
+     "correctIndex": 0,
+     "explanation": "Totals can hide problems."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which of these is the best KPI for a tuition centre?",
+     "choices": [
+      "Colour of the website",
+      "Number of chairs",
+      "Share of trial lessons that lead to an enrolment",
+      "Number of files on the server"
+     ],
+     "correctIndex": 2,
+     "explanation": "It belongs to a goal, can be influenced and leads to an action."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is a sparkline?",
+     "choices": [
+      "A kind of slicer",
+      "A very small chart in one cell",
+      "A trend formula",
+      "A coloured border"
+     ],
+     "correctIndex": 1,
+     "explanation": "It shows the direction without an axis."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Ten to fifteen KPI cards on one page are better than four or five.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "If everything is important, nothing stands out."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "4.11 Dashboard Design",
+   "position": 53,
+   "focus": "## Order is kindness\n\nTwo dashboards can hold the same numbers. One is read every Monday, the other never. The difference is order: what is important, what belongs together, where the eye goes first.\n\n**Before you start:** finish lessons 4.8 and 4.9. You need the dashboard you built there.\n\n![A layout plan: title, cards, main chart, details](/course-img/excel/4-11-layout.svg)\n\n## The path of the eye\n\nMost people who read from left to right begin at the **top left**, go to the right, and then down. So:\n\n| Place | Content |\n|---|---|\n| Top | Title with the message, period, filters |\n| Second row | KPI cards: the short answer |\n| Middle, wide | The main chart: the development |\n| Bottom | Two or three details: where, what, who |\n\nFrom the general to the detail. Whoever stops after the cards has still got the main point.\n\n## A grid makes calm\n\n1. Select all columns and give them the same narrow width, for example 2. Now the sheet is a fine grid.\n2. Put every object on grid lines (hold **Alt** while dragging).\n3. Leave the **same** gap everywhere, for example one column.\n4. Same height for things in one row.\n\nEmpty space is not wasted. It shows which things belong together.\n\n## Few colours, few fonts\n\n| Element | Recommendation |\n|---|---|\n| Background | White or a very light grey |\n| Text | Dark blue or almost black |\n| Data | One main colour and grey |\n| Alarm | One colour, used only for problems |\n| Fonts | One font in three sizes: title, card, label |\n\nSet the colours once: Page Layout → **Colors → Customize Colors**. Then all charts and tables use them by themselves.\n\n## Slicers and texts\n\n- All slicers in one place: at the top or at the left, not spread over the page.\n- Short words: \"Region\" and not \"Please choose a region here\".\n- A small line at the bottom: source, date of the data, contact person.\n- If something needs an explanation, write it there and not in an email.\n\n## Step by step: from good to very good\n\nTake your dashboard and go through this list:\n\n1. **Five-second test:** show it to somebody for five seconds. What did the person see?\n2. **Take away:** which element would nobody miss? Delete it.\n3. **Align:** are all left edges in line? Are all gaps equal?\n4. **Titles:** does each chart title say a message?\n5. **Colour:** does the strong colour mark only what matters?\n6. **Numbers:** the same unit and the same decimals everywhere?\n7. **Paper test:** print one page in black and white.\n8. **Small screen:** View → Zoom to Selection. Is everything visible without scrolling?\n\n:::answer An example of changes\nBefore: eight colours, a pie chart, three fonts, legend at the right, title \"Dashboard\". After: navy and grey, a sorted bar chart, one font, direct labels, title \"2025 target reached, North needs attention\". The data did not change at all.\n:::\n\n## Text on a page is allowed\n\nOne sentence below the title helps more than another chart: \"Net sales are 0.7% above the target. North is 312,000 short. October was the strongest month.\" You can even let Excel write it: `=\"Net sales are \"&TEXT(KPI!C5-1,\"0.0%\")&\" above the target.\"` But then use `IF`, so that it does not say \"above\" when it is below.\n\n## Where this is used\n\nA hospital had a screen with 24 charts for the emergency room. Nobody looked at it. The new one shows three numbers in large type: patients waiting, longest waiting time, free beds. The staff look at it 50 times a day.\n\n## Guided practice\n\nPut these in the right order from top to bottom: sales by product, title, target reached, source, sales by month.\n\n:::answer Check your work\nTitle, target reached (card), sales by month (main chart), sales by product (detail), source.\n:::\n\n## Independent practice\n\nWrite the formula for the sentence so that it says \"above\" or \"below\", as needed. `C5` holds the share of the target.\n\n:::answer Check your work\n`=\"Net sales are \"&TEXT(ABS(C5-1),\"0.0%\")&IF(C5>=1,\" above\",\" below\")&\" the target.\"` For the North: Net sales are 9.8% below the target.\n:::\n\n## Common mistakes\n\n- **Every space must be filled.** No. Let it breathe.\n- **Logos and pictures** larger than the numbers.\n- **Different scales** for charts that stand side by side and are compared.\n- **Designing alone.** You know the data too well to see what is unclear.\n\n## Key takeaways\n\n- From the top left to the bottom right, from general to detail.\n- A grid, equal gaps, one main colour.\n- Test with a person, not with your own eyes.\n\n## Homework\n\nGo through the eight steps with your dashboard from lesson 4.9. Take a picture before and after. Write down for each change which principle you followed.",
+   "objectives": "Arrange a page so that the eye finds the answer\nUse a grid, white space, few colours and few fonts\nImprove a dashboard with a checklist",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Where does the most important information belong?",
+     "choices": [
+      "At the top, starting on the left",
+      "On a second page",
+      "At the bottom right",
+      "In the middle of the page only"
+     ],
+     "correctIndex": 0,
+     "explanation": "Most readers start at the top left."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "How many main colours should a dashboard have?",
+     "choices": [
+      "As many as there are regions",
+      "One for each chart",
+      "One, with grey",
+      "At least five"
+     ],
+     "correctIndex": 2,
+     "explanation": "Then a second colour can mark a problem."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is empty space good for?",
+     "choices": [
+      "Nothing, it should be filled",
+      "It saves memory",
+      "It shows what belongs together",
+      "It is reserved for later charts"
+     ],
+     "correctIndex": 2,
+     "explanation": "Equal gaps make a page calm."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does the five-second test show?",
+     "choices": [
+      "Whether the file opens fast enough",
+      "Whether the message is clear at once",
+      "Whether the formulas are right",
+      "Whether the slicers are connected"
+     ],
+     "correctIndex": 1,
+     "explanation": "Ask what the person remembers."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Two charts side by side compare East and West. What must be the same?",
+     "choices": [
+      "The chart title",
+      "The scale of the axis",
+      "The best month",
+      "The number of orders"
+     ],
+     "correctIndex": 1,
+     "explanation": "With different scales, equal bars mean different values."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which formula writes \"above\" or \"below\" the target correctly for a share in `C5`?",
+     "choices": [
+      "`=TEXT(ABS(C5-1),\"0.0%\")&IF(C5>=1,\" above\",\" below\")`",
+      "`=TEXT(C5-1,\"0.0%\")&\" above\"`",
+      "`=IF(C5>1,\"above\")&C5`",
+      "`=C5&\" above or below\"`"
+     ],
+     "correctIndex": 0,
+     "explanation": "`ABS` removes the minus sign, and `IF` chooses the word."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Where do source and date of the data belong?",
+     "choices": [
+      "In an email",
+      "Nowhere",
+      "In the file name only",
+      "In a small line on the page"
+     ],
+     "correctIndex": 3,
+     "explanation": "Readers must know how current the numbers are."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? A sentence with the main result is allowed on a dashboard.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "One clear sentence often helps more than another chart."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "4.12 Business Reporting Project",
+   "position": 54,
+   "focus": "## Your first complete report\n\nIn this project you work like an analyst: a manager has a question, you have data, and in the end there is a decision. It prepares you for the four capstone projects in lesson 6.12.\n\n**Before you start:** finish lessons 4.1 to 4.11.\n\n![Five steps of a reporting project](/course-img/excel/4-12-steps.svg)\n\n:::note The situation\nYou work for a company that sells computers and accessories in four regions. The sales director writes: \"Next year I can pay for **one** extra salesperson **and** one advertising campaign. In which region should the person work, and for which category should we advertise? Please show me one page and tell me in three minutes.\"\n:::\n\n**Data:** the sheets **Sales** and **Targets** in the [Unit 4 practice workbook](/course-files/excel/unit-4-practice.xlsx).\n\n## Step by step\n\n### 1. Understand the question (15 minutes)\n\nWrite down: Who decides? What exactly? What would make you say \"North\" or \"West\"? Collect at least four questions for the data, for example:\n\n- How far is each region from its target?\n- How many salespeople and orders are there in each region?\n- How do the categories grow over the quarters?\n- Where does a large part depend on a few orders?\n\n### 2. Check the data (15 minutes)\n\nCompare `COUNT` and `COUNTA`, look at `MIN` and `MAX`, and check the spellings with the filter. Note the result in a small log. This data is clean, but you know that only after you have looked.\n\n### 3. Analyse (45 minutes)\n\nBuild your pivot tables on a sheet `Analysis`. You need at least:\n\n1. Region with net sales, orders, average order and share.\n2. Region against target.\n3. Category by quarter, with growth.\n4. Region and category, as % of Row Total.\n5. One table of your own choice.\n\n:::answer Numbers for checking\n| | East | North | South | West |\n|---|---|---|---|---|\n| Net sales | 2,903,693 | 2,887,993 | 4,453,995 | 3,851,108 |\n| Target reached | 103.7% | 90.2% | 101.2% | 107.0% |\n| Orders | 72 | 107 | 181 | 140 |\n| Share of Computers | 65.8% | 30.5% | 35.9% | 37.4% |\n\n| Category | Q1 | Q4 | Growth Q1 to Q4 |\n|---|---|---|---|\n| Accessories | 536,155 | 1,028,013 | 91.7% |\n| Computers | 978,700 | 1,614,400 | 65.0% |\n| Network | 875,440 | 981,535 | 12.1% |\n| Office | 314,355 | 689,645 | 119.4% |\n:::\n\n### 4. Build the page (45 minutes)\n\nOne page in landscape: title with your message, four KPI cards, two or three charts, two slicers. Follow the checklist from lesson 4.11.\n\n### 5. Recommend (30 minutes)\n\nWrite five sentences:\n\n1. **Recommendation:** what should the director do?\n2. **Reason 1**, with a number.\n3. **Reason 2**, with a number.\n4. **Risk:** what speaks against it, or what do you not know?\n5. **Next step:** what would you check first?\n\n## There is more than one good answer\n\n:::answer Two possible recommendations\n**North.** It is the only region below its target (90.2%), and 312,000 are missing. Risk: we do not know why. If the market is weak, one more person will not help.\n\n**East.** It has only 72 orders, but the highest average order (40,329). Each new customer could be worth more here. Risk: 55% of its sales come from ten laptop orders, so the average is not very reliable.\n\nFor advertising, **Accessories** and **Office** both grow strongly. Office starts from a small base: 38 orders in a whole year. A growth of 119% sounds large, but it comes from a few orders.\n:::\n\nA good analyst does not hide the weak points. The director will decide better if she knows them, and she will trust you next time too.\n\n## Where this is used\n\nThis is the daily work of business analysts, controllers and assistants to the management. In job interviews you often get exactly such a task: a file, one hour, one page.\n\n## Guided practice\n\nBefore you write your recommendation, answer: how many salespeople work in each region, and what does each of them sell on average?\n\n:::answer Check your work\nTwo in each region. On average: South 2,226,998, West 1,925,554, East 1,451,846 and North 1,443,996. So the North and the East have about the same result for each person.\n:::\n\n## Independent practice\n\nPresent your page to somebody in three minutes. Use this order: recommendation, two reasons, risk. Do **not** explain how you built the pivot tables. Then ask: \"What would you decide?\"\n\n## How it is marked (40 points)\n\n| What | Points |\n|---|---|\n| Questions and data check are written down | 5 |\n| Pivot tables are right and answer the questions | 12 |\n| Page: message, cards, fitting charts, working slicers | 13 |\n| Recommendation with numbers and a risk | 10 |\n\n## Common mistakes\n\n- **A report without an answer.** The director asked \"where?\", not \"how much?\".\n- **Percentages without the number behind them:** 119% growth of 314,355.\n- **Everything you found.** Show only what helps the decision.\n- **No risk mentioned.** It looks as if you had not seen it.\n\n## Key takeaways\n\n- Question, check, analyse, build, recommend.\n- A recommendation needs numbers, and it needs an honest limit.\n- One page and three minutes are enough.\n\n## Homework\n\nHand in the workbook and your five sentences. Then write a short note to yourself: what took longest, and what would you do differently next time?",
+   "objectives": "Go through a complete reporting project from the question to the presentation\nCombine pivot tables, charts, KPI cards and slicers in one report\nExplain a result and a recommendation to a manager",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What did the sales director ask for?",
+     "choices": [
+      "A decision about a region and a category",
+      "A list of all orders",
+      "A pie chart for each region",
+      "An explanation of pivot tables"
+     ],
+     "correctIndex": 0,
+     "explanation": "The report must answer the question that was asked."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Office grows by 119% from the first to the last quarter. What else do you need to know?",
+     "choices": [
+      "The colour of the chart",
+      "The number of slicers",
+      "The name of the best customer",
+      "How many orders are behind it"
+     ],
+     "correctIndex": 3,
+     "explanation": "A large percentage of a small number can be only a few orders."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What comes first in a three-minute presentation?",
+     "choices": [
+      "How you built the pivot tables",
+      "The history of the company",
+      "The recommendation",
+      "All your numbers"
+     ],
+     "correctIndex": 2,
+     "explanation": "Then the reasons, then the risk."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why should you mention what speaks against your recommendation?",
+     "choices": [
+      "The director can decide better and will trust you",
+      "It hides mistakes",
+      "It is required by Excel",
+      "It makes the report longer"
+     ],
+     "correctIndex": 0,
+     "explanation": "Honest limits are part of a good analysis."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A region has reached 90.2% of its target. Which statement goes too far?",
+     "choices": [
+      "About 10% is missing",
+      "We should look for the reason",
+      "The salespeople there do bad work",
+      "The region is below its target"
+     ],
+     "correctIndex": 2,
+     "explanation": "The number shows a result and not its reason."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "One region has a high average order, but 55% of its sales come from ten orders. How reliable is the average?",
+     "choices": [
+      "Very, because it is high",
+      "Not very, because a few orders change it strongly",
+      "Completely, because Excel calculated it",
+      "It is always wrong"
+     ],
+     "correctIndex": 1,
+     "explanation": "Here the median would tell you more about a normal order."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? A clean dataset does not need to be checked.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "You know that it is clean only after you have checked it."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What belongs on the one page?",
+     "choices": [
+      "Everything you have found",
+      "Only what helps the decision",
+      "The complete list of orders",
+      "All pivot tables"
+     ],
+     "correctIndex": 1,
+     "explanation": "The rest can stay on the Analysis sheet, for questions."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "4.13 Unit 4 Exam and Practical Assignment",
+   "position": 55,
+   "focus": "## How this works\n\n1. **Practical assignment** (about 90 minutes): you build a dashboard from data you have not used before. Your teacher marks it with the points below.\n2. **Unit exam** (about 30 minutes): 24 questions with automatic marking, at the end of this page. You need **80%** to finish the unit, and you can try again.\n\n**Before you start:** finish lessons 4.1 to 4.12.\n\n## Practical assignment: the marketing dashboard\n\n:::note The situation\nA company advertises on six channels. The marketing manager must cut one channel and give the money to another. She wants one page that helps her decide.\n:::\n\nDownload the [marketing campaign data](/course-files/excel/marketing-campaigns.xlsx): 12 months and six channels with impressions, clicks, leads, customers, spend and revenue.\n\n**Tasks**\n\n1. Save the file as `Unit4-Marketing-YourName.xlsx`, and turn the data into a table named `Campaigns`.\n2. Build pivot tables: channel with spend, revenue and customers; month with spend and revenue; one of your own choice.\n3. Add two calculated fields: `ROAS` = revenue ÷ spend, and `Cost per Customer` = spend ÷ customers.\n4. Make a dashboard: four KPI cards, three charts, one slicer for the channel and a timeline for the month.\n5. Decide for each chart whether it should follow the channel slicer, and write down why.\n6. Write a recommendation of five sentences: which channel gets less, which gets more, two reasons with numbers, and one risk.\n\n**Check your numbers**\n\n| Channel | Spend | Revenue | Customers | ROAS |\n|---|---|---|---|---|\n| Email | 62,820 | 705,690 | 192 | 11.23 |\n| Events | 766,140 | 3,344,930 | 650 | 4.37 |\n| Referral | 280,530 | 2,235,760 | 483 | 7.97 |\n| Search ads | 683,990 | 4,733,350 | 1,112 | 6.92 |\n| Social media | 262,840 | 1,517,260 | 394 | 5.77 |\n| Video ads | 245,920 | 822,770 | 204 | 3.35 |\n\n:::tip Why the calculated fields work here\nROAS is a ratio of two sums: all revenue ÷ all spend. This is exactly what a calculated field does. The average of the 12 monthly values would be a different number, and not the right one.\n:::\n\n## How it is marked (50 points)\n\n| What | Points |\n|---|---|\n| Pivot tables and both calculated fields are right | 14 |\n| Chart types fit the questions, and the titles carry a message | 10 |\n| KPI cards with a comparison | 6 |\n| Slicer and timeline are connected as described | 8 |\n| Layout: order, alignment, few colours, one page | 6 |\n| Recommendation with numbers and a risk | 6 |\n\nTry it on your own first, then compare the numbers with the [marketing solution](/course-files/excel/marketing-campaigns-solution.xlsx).\n\n## A quick check before the exam\n\nCan you do these without looking them up?\n\n- Name the four areas of a pivot table.\n- Explain the difference between % of Row Total and % of Column Total.\n- Say when a line chart is wrong.\n- Connect one slicer to three pivot tables.\n\nIf one of them is difficult, go back to lessons 4.1, 4.4, 4.7 or 4.6 first.",
+   "objectives": "Show what you have learned in lessons 4.1 to 4.12\nBuild a dashboard from new data without step-by-step help",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "\"Average marks for each class and subject.\" What goes to Values?",
+     "choices": [
+      "Class",
+      "Subject",
+      "Both class and subject",
+      "Marks"
+     ],
+     "correctIndex": 3,
+     "explanation": "Numbers go to Values, and the words after \"each\" go to Rows and Columns."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What must you do after new rows were added to the source table?",
+     "choices": [
+      "Build the pivot table again",
+      "Nothing",
+      "Sort the source",
+      "Refresh the pivot table"
+     ],
+     "correctIndex": 3,
+     "explanation": "A normal pivot table does not update by itself."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The heading of one column in the source is empty. What happens when you insert a pivot table?",
+     "choices": [
+      "Nothing special",
+      "The column is called Blank",
+      "The column is deleted",
+      "Excel shows an error"
+     ],
+     "correctIndex": 3,
+     "explanation": "Every column needs a heading."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How do you see the rows behind a value in a pivot table?",
+     "choices": [
+      "Double-click the value",
+      "Press F2",
+      "Use a sparkline",
+      "Right-click → Group"
+     ],
+     "correctIndex": 0,
+     "explanation": "Excel lists them on a new sheet."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Your data covers three years. How do you group the dates for a monthly course?",
+     "choices": [
+      "By Months only",
+      "By Days",
+      "By Months and Years",
+      "By Quarters only"
+     ],
+     "correctIndex": 2,
+     "explanation": "Months alone would join the same month of all three years."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which setting shows how much each quarter grew against the one before?",
+     "choices": [
+      "% of Grand Total",
+      "Rank",
+      "% Difference From (previous)",
+      "Running Total In"
+     ],
+     "correctIndex": 2,
+     "explanation": "The base item is (previous)."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Region is in Rows and Product in Columns. \"Which share of all laptops is sold in the West?\" Which setting?",
+     "choices": [
+      "% of Column Total",
+      "Running Total In",
+      "% of Grand Total",
+      "% of Row Total"
+     ],
+     "correctIndex": 0,
+     "explanation": "Laptop is a column, and the whole column is 100%."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why is the calculated field `=Hours*Rate` wrong for wages?",
+     "choices": [
+      "Calculated fields cannot multiply",
+      "It rounds the hours",
+      "Rate must be in Rows",
+      "It multiplies the sum of the hours by the sum of the rates"
+     ],
+     "correctIndex": 3,
+     "explanation": "Calculate the wage in each row of the source."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which calculated field is right?",
+     "choices": [
+      "`=Weight*Cost` for the freight",
+      "`=Hours*Rate` for the wages",
+      "`=Units*Price` for the sales",
+      "`=Revenue/Spend` for the revenue of each rupee spent"
+     ],
+     "correctIndex": 3,
+     "explanation": "A ratio of two sums is what a calculated field works out."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which chart fits the number of visitors for each day of a month?",
+     "choices": [
+      "Pie",
+      "Line",
+      "Scatter",
+      "Doughnut"
+     ],
+     "correctIndex": 1,
+     "explanation": "It is a course over time."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which chart shows the relation between price and number of buyers?",
+     "choices": [
+      "Line",
+      "Scatter",
+      "Pie",
+      "Stacked column"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each point is one product with two numbers."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What do you do with a pie chart that has nine slices?",
+     "choices": [
+      "Use nine bright colours",
+      "Change it to a sorted bar chart",
+      "Add a legend",
+      "Make it 3D"
+     ],
+     "correctIndex": 1,
+     "explanation": "Lengths are easier to compare than angles."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A column chart has an axis from 95 to 100. What is the effect?",
+     "choices": [
+      "The columns are easier to compare",
+      "Small differences look very large",
+      "The chart shows percentages",
+      "The values are changed"
+     ],
+     "correctIndex": 1,
+     "explanation": "Column charts should start at 0."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which title tells the reader the most?",
+     "choices": [
+      "Sales by region",
+      "Sales fell in three of four regions",
+      "Region / Sales / 2025",
+      "Chart of sales"
+     ],
+     "correctIndex": 1,
+     "explanation": "It says the message, not only the topic."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How do you connect a slicer to a second pivot table?",
+     "choices": [
+      "Slicer → Report Connections",
+      "Copy the slicer",
+      "Right-click → Group",
+      "Insert → Timeline"
+     ],
+     "correctIndex": 0,
+     "explanation": "Both pivot tables must use the same data."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "After a click on a slicer, one chart does not change. What is most likely?",
+     "choices": [
+      "Its pivot table is not connected to the slicer",
+      "The slicer has too many buttons",
+      "The data is too old",
+      "The chart is too small"
+     ],
+     "correctIndex": 0,
+     "explanation": "Look at Report Connections."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which field can be used for a timeline?",
+     "choices": [
+      "A field with whole numbers",
+      "A field with real dates",
+      "Any field in Values",
+      "A field with the names of the months"
+     ],
+     "correctIndex": 1,
+     "explanation": "Text such as \"March\" is not enough."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which KPI card is the most useful?",
+     "choices": [
+      "Net sales",
+      "4.45M",
+      "Net sales 4.45M, 101% of target",
+      "Net sales 4,453,995.00"
+     ],
+     "correctIndex": 2,
+     "explanation": "It has a name, a short number and a comparison."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which format shows 1,900,988 as 1.9M?",
+     "choices": [
+      "`0.0,\"M\"`",
+      "`#,##0\"M\"`",
+      "`0.0,,\"M\"`",
+      "`0.0\"M\"`"
+     ],
+     "correctIndex": 2,
+     "explanation": "Two commas divide by a million."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What belongs at the top of a dashboard?",
+     "choices": [
+      "Title, filters and the main numbers",
+      "The source of the data",
+      "The most detailed chart",
+      "The pivot tables"
+     ],
+     "correctIndex": 0,
+     "explanation": "From the general to the detail."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is the use of grey in a chart?",
+     "choices": [
+      "It saves ink",
+      "It shows missing values",
+      "It lets one coloured element stand out",
+      "It marks the best value"
+     ],
+     "correctIndex": 2,
+     "explanation": "Colour then has a clear job."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Total sales are at 101% of the target. Which question do you ask next?",
+     "choices": [
+      "Are all regions on target?",
+      "Can we stop measuring?",
+      "Which font is best?",
+      "Which colour should the card have?"
+     ],
+     "correctIndex": 0,
+     "explanation": "A good total can hide a weak part."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Scatter charts can be made directly as pivot charts.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Point to the pivot table with formulas, and make a normal chart."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? In a pivot table, a Top 5 filter also changes the grand total.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Items hidden by the filter are not included."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}
