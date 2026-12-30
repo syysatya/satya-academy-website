@@ -29,6 +29,7 @@ import { handlePlatform } from "./platform";
 import { handlePractice } from "./practice";
 import { handleCurriculum } from "./curriculum";
 import { handleLearn } from "./learn";
+import { handleStudy } from "./study";
 import { handleBuilder } from "./builder";
 import { handleCoursePacks } from "./course-packs";
 import { handleCourseCopy } from "./course-copy";
@@ -204,6 +205,9 @@ export default {
     // Lesson pages and topic mastery quizzes.
     const learn=await handleLearn(request,env);
     if(learn)return learn;
+    // Notes, bookmarks, quiz history and search on lesson pages.
+    const study=await handleStudy(request,env);
+    if(study)return study;
     // Teacher course builder (units, lesson editor, images, archive) and lesson images.
     const packs=await handleCoursePacks(request,env);
     if(packs) return packs;

@@ -19,7 +19,7 @@ export function masteryFor(best: number, perfectCount: number): string {
 }
 
 // Students reach published lessons of published courses they are enrolled in; the teacher reaches every lesson.
-async function lessonFor(db: D1Database, user: User, lessonId: number): Promise<Row | null> {
+export async function lessonFor(db: D1Database, user: User, lessonId: number): Promise<Row | null> {
   const cols = `l.id,l.course_id AS courseId,l.position,l.title,l.content,l.video_url AS videoUrl,l.file_key AS fileKey,l.file_name AS fileName,
     l.unit_title AS unitTitle,l.objectives,l.estimated_minutes AS estimatedMinutes,l.published,c.title AS courseTitle`;
   if (user.role === "admin")
@@ -30,7 +30,7 @@ async function lessonFor(db: D1Database, user: User, lessonId: number): Promise<
   // Given as homework: this one topic opens, even if the student is not in the course.
   return await db.prepare(`SELECT ${cols} FROM lessons l JOIN courses c ON c.id=l.course_id AND c.published=1 WHERE l.id=? AND l.published=1`).bind(lessonId).first<Row>();
 }
-async function courseFor(db: D1Database, user: User, courseId: number): Promise<Row | null> {
+export async function courseFor(db: D1Database, user: User, courseId: number): Promise<Row | null> {
   if (user.role === "admin")
     return await db.prepare("SELECT id,title,description,grade,published FROM courses WHERE id=?").bind(courseId).first<Row>();
   return await db.prepare(`SELECT c.id,c.title,c.description,c.grade,c.published FROM courses c
@@ -66,6 +66,8 @@ export async function scoreLessonQuiz(db: D1Database, userId: number, lessonId: 
     await db.prepare(`INSERT INTO lesson_quiz_results (user_id,lesson_id,attempts,best_score,last_score,perfect_count,mastery) VALUES (?1,?2,1,?3,?4,?5,?6)
       ON CONFLICT(user_id,lesson_id) DO UPDATE SET attempts=attempts+1,best_score=?3,last_score=?4,perfect_count=?5,mastery=?6,updated_at=datetime('now')`)
       .bind(userId, lessonId, best, score, perfect, mastery).run();
+    // Every try is kept for the student's quiz history (table from migration 0081; the score above counts even if it is missing).
+    await db.prepare("INSERT INTO lesson_quiz_attempts (user_id,lesson_id,correct,total,score) VALUES (?,?,?,?,?)").bind(userId, lessonId, right, total, score).run().catch(() => null);
     if (100 * right >= DONE * total) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id,lesson_id) VALUES (?,?)").bind(userId, lessonId).run();
   }
   return { score, bestScore: best, mastery, previousMastery: before?.mastery || "", attempts: (before?.attempts ?? 0) + 1 };

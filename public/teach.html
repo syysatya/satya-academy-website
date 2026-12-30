@@ -424,7 +424,7 @@ async function hwDialog(ids, preset = {}) {
     <label>Title<input name="title" maxlength="140" required value="${esc(preset.title || "")}" placeholder="e.g. Worksheet: Solving linear equations"></label>
     <label>Instructions<textarea name="instructions" rows="3" maxlength="10000">${esc(preset.instructions || "")}</textarea></label>
     <div style="display:flex;gap:1rem;flex-wrap:wrap"><label>Due<input type="date" name="dueDate" value="${due}"></label><label>Marks out of<input type="number" name="maxScore" min="1" max="1000" value="${preset.maxScore || 10}" style="width:100px"></label></div>
-    <label>File <span class="muted">(optional PDF or image)</span><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
+    <label>File <span class="muted">(optional PDF, image or Excel file)</span><input type="file" name="file" accept=".xlsx,.csv,.pdf,.png,.jpg,.jpeg,.webp"></label>
     <p class="muted" style="font-size:.85rem;margin:.3rem 0">It goes on each student's Homework page with a notification. ${preset.worksheet ? "" : '<a href="#/worksheet" id="hw-ws">Make a worksheet with AI →</a>'}</p>
     <div class="actions"><button class="btn" type="submit">Give homework</button><button class="btn secondary" type="button" data-x>Cancel</button></div></form>`;
   document.body.appendChild(dlg); dlg.showModal();
