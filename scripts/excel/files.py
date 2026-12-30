@@ -3,9 +3,13 @@
 # each formula. So the numbers also show in Protected View, on phones and in previews, where Excel does not calculate.
 import datetime as dt, os, random, re, subprocess, tempfile, warnings
 import openpyxl, xlsxwriter
+from files2 import unit2
 D = dt.date
 NAVY, LIGHT = "#12305C", "#E8EFFA"
 OUT = os.path.join(os.path.dirname(__file__), "../../public/course-files/excel")
+
+def serial(v):  # a date worked out by LibreOffice, as the day number that the file needs
+    return (v - dt.datetime(1899, 12, 30)).total_seconds() / 86400 if isinstance(v, dt.datetime) else v
 
 def col(i):
     s = ""; i += 1
@@ -13,7 +17,7 @@ def col(i):
     return s
 
 class Book:
-    def __init__(self, path, cached): self.wb, self.v = xlsxwriter.Workbook(path), cached; self.f = {}; self.wb.set_properties({"author": "Satya Academy", "title": os.path.basename(path)}); self.wb.set_calc_mode("auto")
+    def __init__(self, path, cached): self.wb, self.v = xlsxwriter.Workbook(path, {"use_future_functions": True}), cached; self.f = {}; self.wb.set_properties({"author": "Satya Academy", "title": os.path.basename(path)}); self.wb.set_calc_mode("auto")
     def fmt(self, **k):
         key = tuple(sorted(k.items()))
         if key not in self.f: self.f[key] = self.wb.add_format(k)
@@ -25,9 +29,15 @@ class Book:
         return ws
     def put(self, ws, r, c, x, **k):
         if isinstance(x, D): k.setdefault("num_format", "dd-mmm-yyyy"); ws.write_datetime(r, c, dt.datetime(x.year, x.month, x.day), self.fmt(**k))
-        elif isinstance(x, str) and x.startswith("="): ws.write_formula(r, c, x, self.fmt(**k), self.v.get((ws.name, r, c), 0))
+        elif isinstance(x, str) and x.startswith("="): ws.write_formula(r, c, x, self.fmt(**k), serial(self.v.get((ws.name, r, c), 0)))
         elif isinstance(x, str): ws.write_string(r, c, x, self.fmt(**k)) if x else ws.write_blank(r, c, None, self.fmt(**k))
         else: ws.write(r, c, x, self.fmt(**k))
+    def spill(self, ws, r, c, f, vals, **k):  # a dynamic array formula and the results it spills
+        ws.write_dynamic_array_formula(r, c, r + len(vals) - 1, c + len(vals[0]) - 1, f, self.fmt(**k), vals[0][0] if not isinstance(vals[0][0], D) else (vals[0][0] - D(1899, 12, 30)).days)
+        for i, row in enumerate(vals):
+            for j, x in enumerate(row):
+                if isinstance(x, D): x = (x - D(1899, 12, 30)).days; ws.set_column(c + j, c + j, 13)
+                if i or j: ws.write(r + i, c + j, x)
     def rows(self, ws, r, c, data, **k):
         for i, row in enumerate(data):
             for j, x in enumerate(row):
@@ -56,6 +66,7 @@ def save(name, make):
     for turn in (0, 1):
         b = Book(path, vals); make(b); b.wb.close()
         if turn == 0: vals = recalc(path)
+    for stored in (True, False): openpyxl.load_workbook(path, data_only=stored)  # stops here if the finished file cannot be read
     return vals
 
 # ---------- Unit 1 practice workbook: one sheet for each lesson ----------
@@ -197,7 +208,7 @@ def block(b, s, r, heads, rows, fmts):  # one small summary table
 def title(b, s, t): b.put(s, 0, 0, t, bold=True, font_size=15, font_color=NAVY)
 
 def build():
-    v = {}; v["u1"] = save("unit-1-solutions", unit1(True)); save("unit-1-practice", unit1(False)); N, M, P = "#,##0", "#,##0.00", "0.0%"
+    v = {}; v["u1"] = save("unit-1-solutions", unit1(True)); save("unit-1-practice", unit1(False)); v["u2"] = save("unit-2-solutions", unit2(True, SALES12, NAVY)); save("unit-2-practice", unit2(False, SALES12, NAVY)); N, M, P = "#,##0", "#,##0.00", "0.0%"
     marks, pay, sales, stock, (clean, messy), fin, mkt, rev = d_marks(), d_pay(), d_sales(), d_stock(), d_cust(), d_fin(), d_mkt(), d_rev()
 
     def s_marks(b, s):
@@ -268,16 +279,19 @@ def build():
     # The same numbers worked out here in Python, to check the workbooks and to fill {{…}} in the lesson text.
     eq = lambda a, b, what: (_ for _ in ()).throw(SystemExit(f"{what}: workbook {a}, Python {b}")) if abs(float(a) - float(b)) > .01 else None
     g = lambda k, cell, sh="Summary": v[k].get((sh, int(re.sub(r"\D", "", cell)) - 1, openpyxl.utils.column_index_from_string(re.sub(r"\d", "", cell)) - 1), 0)
-    tot = [sum(m[3:8]) for m in marks]; gross = net = 0
-    for e in pay: eb = e[5] * e[6] / 30; gr = eb * 1.52 + e[5] / 30 / 8 * 2 * e[7]; gross += gr; net += gr - eb * .12 - 200
+    tot = [sum(m[3:8]) for m in marks]; gross = net = 0; pnet = []
+    for e in pay: eb = e[5] * e[6] / 30; gr = eb * 1.52 + e[5] / 30 / 8 * 2 * e[7]; gross += gr; net += gr - eb * .12 - 200; pnet.append(gr - eb * .12 - 200)
     ns = [x[7] * x[8] * (1 - x[9]) for x in sales]; by = lambda k, val: {a: sum(y for x, y in zip(k, val) if x == a) for a in dict.fromkeys(k)}; top = lambda d: max(d, key=d.get)
     nrev = sum(x[2] - x[3] - x[4] for x in rev); y1, y2 = (sum(x[2] for x in rev if x[0].year == y) for y in (2024, 2025)); roas = {c: sum(x[7] for x in mkt if x[1] == c) / sum(x[6] for x in mkt if x[1] == c) for c in CHN}; sub = {s: sum(m[3 + i] for m in marks) / 60 for i, s in enumerate(SUBJ)}
     eq(g("marks", "B6"), sum(tot) / 60 / 500, "marks average"); eq(g("marks", "B4"), 60, "students"); eq(g("pay", "C9"), gross, "gross"); eq(g("pay", "E9"), net, "net"); eq(g("sales", "B3"), sum(ns), "net sales"); eq(g("sales", "B4"), 500, "orders"); eq(g("rev", "D8"), nrev, "net profit"); eq(g("cust", "B4"), 200, "customers"); eq(g("cust", "B5"), 12, "duplicates")
     eq(g("fin", "B5"), sum(x[6] * (1 if x[3] == "Income" else -1) for x in fin), "surplus"); eq(g("stock", "B3"), sum((x[4] + x[5] - x[6]) * x[8] for x in stock), "stock value"); [eq(g("mkt", f"E{4 + i}"), roas[c], c) for i, c in enumerate(CHN)]
     s, u = "1.8 Invoice", "u1"
+    for sh, cell, want in [("2.2 References", "C13", 1800), ("2.3 Maths", "J3", 10400), ("2.3 Maths", "J4", 1800), ("2.3 Maths", "J5", 10840), ("2.4 Statistics", "I3", 413 / 6), ("2.4 Statistics", "I7", 75.5), ("2.4 Statistics", "I11", 6), ("2.7 Dates", "B16", 21), ("2.7 Dates", "B19", 8.5), ("2.8 Lookup", "L4", 5), ("2.9 VLOOKUP", "N3", 1350), ("2.9 VLOOKUP", "H13", 80), ("2.11 INDEX MATCH", "O4", 1800), ("2.11 INDEX MATCH", "O6", 310), ("2.13 Nested", "I2", 65.5), ("2.13 Nested", "I5", 1)]: eq(g("u2", cell, sh), want, f"{sh} {cell}")
+    odd = [c for c, x in v["u2"].items() if x == "#NAME?" and c[0] not in ("2.10 XLOOKUP", "2.12 Arrays", "2.13 Nested")]
+    if odd: raise SystemExit(f"unknown names in unit 2: {odd}")
     for sh, cell, want in [("1.1 Explore", "D7", 8850), (s, "D6", 19450), (s, "D10", 20655.9), ("1.9 Functions", "E2", 685), ("1.9 Functions", "E3", 685 / 9), ("1.9 Functions", "E8", 1), ("1.9 Functions", "E9", 76.1), ("1.10 References", "C7", 115.2), ("1.10 References", "B8", 5090), ("1.10 References", "D14", 6000), ("1.11 Quarter", "B2", 365000), ("1.11 Quarter", "B7", 1386000), ("1.11 Quarter", "C2", 365000 / 3), ("1.11 Quarter", "D2", .125), ("1.12 Table", "H2", 22365), ("1.2 Navigate", "I3", 201)] + [("1.7 Maths", f"B{i + 2}", x) for i, x in enumerate([20, 30, 10, 10, 9, 16, 9, -9, 50.1, 55])]: eq(g(u, cell, sh), want, f"{sh} {cell}")
-    bad = [(k, c, x) for k, d in v.items() for c, x in d.items() if isinstance(x, str) and x.startswith("#")]
+    bad = [(k, c, x) for k, d in v.items() if k != "u2" for c, x in d.items() if isinstance(x, str) and x.startswith("#")]
     if bad: raise SystemExit(f"formula errors: {bad[:5]}")
     f = lambda x: f"{x:,.0f}"
-    return {"marks.n": "60", "marks.avgpct": f"{sum(tot) / 300:.1f}", "marks.fail": str(sum(min(m[3:8]) < 35 for m in marks)), "marks.weak": min(sub, key=sub.get), "pay.n": "50", "pay.gross": f"{gross:,.2f}", "pay.net": f"{net:,.2f}", "sales.n": "500", "sales.net": f(sum(ns)), "sales.region": top(by([x[2] for x in sales], ns)), "sales.month": D(2025, top(by([x[1].month for x in sales], ns)), 1).strftime("%B"), "rev.net": f(nrev), "rev.growth": f"{(y2 / y1 - 1) * 100:.1f}", "mkt.best": max(roas, key=roas.get)}, roas, by([x[2] for x in sales], ns), by([x[1].month for x in sales], ns)
+    return {"marks.n": "60", "marks.avgpct": f"{sum(tot) / 300:.1f}", "marks.fail": str(sum(min(m[3:8]) < 35 for m in marks)), "marks.weak": min(sub, key=sub.get), "pay.n": "50", "pay.gross": f"{gross:,.2f}", "pay.net": f"{net:,.2f}", "pay.top": top(by([e[2] for e in pay], pnet)), "pay.long": str(sum(e[4] < D(2020, 1, 1) for e in pay)), "pay.e1010": f"{next(n for e, n in zip(pay, pnet) if e[0] == 'E1010'):,.2f}", "sales.n": "500", "sales.net": f(sum(ns)), "sales.region": top(by([x[2] for x in sales], ns)), "sales.month": D(2025, top(by([x[1].month for x in sales], ns)), 1).strftime("%B"), "rev.net": f(nrev), "rev.growth": f"{(y2 / y1 - 1) * 100:.1f}", "mkt.best": max(roas, key=roas.get)}, roas, by([x[2] for x in sales], ns), by([x[1].month for x in sales], ns)
 if __name__ == "__main__": print(build())

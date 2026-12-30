@@ -3,7 +3,7 @@
 #   -> public/course-files/excel/*.xlsx, public/course-img/excel/*.svg, content/excel/packs/unit-N.json, content/excel/course.sql
 import json, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "../.."); sys.path.insert(0, HERE)
-import files, pictures
+import files, pictures, pictures2
 COURSE = "Microsoft Excel – Beginner to Advanced"
 UNITS = [
  ("Excel Fundamentals", "Find your way around Excel, enter and format data, and write your first formulas and tables.", ["Introduction to Microsoft Excel", "Excel Interface and Navigation", "Workbook and Worksheet Management", "Rows, Columns, Cells and Ranges", "Data Entry and Editing", "Formatting Worksheets", "Basic Mathematical Operations", "Introduction to Excel Formulas", "Basic Functions", "Cell References", "Worksheet Management", "Introduction to Excel Tables"]),
@@ -66,8 +66,9 @@ FROM lessons l JOIN course_units u ON u.course_id=l.course_id AND u.title=l.unit
 WHERE l.course_id={ID} AND NOT EXISTS (SELECT 1 FROM bank_skills s WHERE s.lesson_id=l.id);
 """
 def main():
-    facts = files.build()[0]; pictures.build(); r = random.Random(2026); read = lambda *n: "".join(open(os.path.join(HERE, f), encoding="utf8").read() for f in n)
-    parts = {1: parse(read("unit-1a.md", "unit-1b.md"), facts), 6: parse(read("unit-6-capstone.md"), facts)}; known = {t for _, _, t in outline()}
+    facts = files.build()[0]; pictures.build(); pictures2.build(); r = random.Random(2026); read = lambda *n: "".join(open(os.path.join(HERE, f), encoding="utf8").read() for f in n)
+    # New units go last: the answer order of the units before them then stays as it is.
+    parts = {1: parse(read("unit-1a.md", "unit-1b.md"), facts), 6: parse(read("unit-6-capstone.md"), facts), 2: parse(read("unit-2a.md", "unit-2b.md"), facts)}; known = {t for _, _, t in outline()}
     os.makedirs(os.path.join(ROOT, "content/excel/packs"), exist_ok=True)
     for u, ts in parts.items():
         for t in ts:
