@@ -53,10 +53,10 @@ class Chart(Graph):  # bars, dots and box plots: only the numbers that are neede
         n = {}
         for v in values: n[v] = n.get(v, 0) + 1; p, q = self.p(v, n[v] - .4); self.o.append(f'<circle cx="{p}" cy="{q}" r="7" fill="{BLUE}"/>')
         return self
-    def box(self, lo, q1, md, q3, hi):
-        (p, q), (r, s) = self.p(q1, 1.6), self.p(q3, .8); self.o.append(f'<rect x="{p}" y="{q}" width="{round(r - p, 1)}" height="{round(s - q, 1)}" fill="{BLUE}" fill-opacity=".18" stroke="{NAVY}" stroke-width="2"/>')
-        self.o += [self.seg(lo, 1.2, q1, 1.2, NAVY, 2), self.seg(q3, 1.2, hi, 1.2, NAVY, 2), self.seg(md, .8, md, 1.6, ORANGE, 3), self.seg(lo, 1, lo, 1.4, NAVY, 2), self.seg(hi, 1, hi, 1.4, NAVY, 2)]
-        self.top += [self.text(v, 1.6, str(v), 0, -10, 13, "middle", NAVY) for v in (lo, q1, md, q3, hi)]; return self
+    def box(self, lo, q1, md, q3, hi, up=0):
+        (p, q), (r, s) = self.p(q1, 1.6 + up), self.p(q3, .8 + up); self.o.append(f'<rect x="{p}" y="{q}" width="{round(r - p, 1)}" height="{round(s - q, 1)}" fill="{BLUE}" fill-opacity=".18" stroke="{NAVY}" stroke-width="2"/>')
+        self.o += [self.seg(lo, 1.2 + up, q1, 1.2 + up, NAVY, 2), self.seg(q3, 1.2 + up, hi, 1.2 + up, NAVY, 2), self.seg(md, .8 + up, md, 1.6 + up, ORANGE, 3), self.seg(lo, 1 + up, lo, 1.4 + up, NAVY, 2), self.seg(hi, 1 + up, hi, 1.4 + up, NAVY, 2)]
+        self.top += [self.text(v, 1.6 + up, str(v), 0, -10, 13, "middle", NAVY) for v in (lo, q1, md, q3, hi)]; return self
 class Figure(Graph):  # geometry: same scale in both directions, no axes
     def __init__(self, x0, x1, y0, y1, scale, alt=""):
         self.b = (x0, x1, y0, y1); self.m = 24; self.k = scale; self.w, self.h = round((x1 - x0) * scale) + 48, round((y1 - y0) * scale) + 48; self.o = []; self.top = []; self.alt = alt
@@ -129,6 +129,15 @@ def pics():
     g = Graph(0, 10, 0, 90, (1, 10), names=("hours", "dollars"), alt="Cost lines of two plans"); g.line(5, 20).line(9, 0, ORANGE).dot(5, 45).label(9.9, 56, "plan A", BLUE, "end").label(7.6, 82, "plan B", ORANGE, "end"); yield "5-3-plans", g
     g = Graph(-3, 7, -5, 7, alt="Line k"); g.line(-1.5, 5).dot(0, 5).dot(4, -1).label(2.3, 2.3, "k", BLUE); yield "5-4-line", g
     g = Graph(-2, 8, -2, 7, alt="A shaded triangle"); g.shade((0, 0, 1), (2, 0, -1), (-1, 6, -1), opacity=.25).line(2, 0).line(-1, 6, ORANGE); g.o.append(g.seg(-2, 0, 8, 0, NAVY, 2.8)); g.dot(0, 0).dot(2, 4).dot(6, 0); yield "5-8-region", g
+    # Unit 6
+    t = lambda *v: [(x, str(x)) for x in v]
+    yield "6-4-dots", Chart(0, 10, 4, t(*range(0, 11)), size=(420, 200), alt="Dot plot").dots([1, 1, 2, 2, 2, 3, 3, 4, 9])
+    c = Chart(20, 100, 4, t(*range(20, 101, 10)), size=(500, 280), xname="score", alt="Two box plots").box(52, 64, 72, 80, 96, 1.8).box(40, 66, 70, 76, 92); c.top += [c.text(21, 3, "Class A", 0, 5, 14, "start", NAVY), c.text(21, 1.2, "Class B", 0, 5, 14, "start", NAVY)]; yield "6-5-boxes", c
+    c = Chart(0, 50, 14, t(*range(0, 51, 10)), "deliveries", 2, xname="minutes", alt="Histogram of delivery times")
+    for i, n in enumerate((3, 8, 12, 5, 2)): c.bar(10 * i, 10 * i + 10, n)
+    yield "6-5-hist", c
+    g = Graph(0, 9, 0, 24, (1, 2), names=("years", "price in thousands of dollars"), alt="Scatterplot with a line of best fit"); g.line(-2, 22, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 21), (2, 17), (3, 16), (4, 15), (5, 11), (6, 11), (7, 7), (8, 6))]; yield "6-6-scatter", g
+    g = par(lambda x: 64 * .5 ** x, (0, 6, 0, 70), "Exponential decay", step=(1, 10)); g.dot(0, 64).dot(1, 32).dot(2, 16); yield "6-7-decay", g
     # Practice tests
     g = Graph(-3, 6, -5, 6, alt="A line"); g.line(2, -2).dot(0, -2).dot(3, 4); yield "t2-line", g
     g = Graph(0, 9, 0, 20, (1, 2), alt="Scatterplot with a line of best fit"); g.line(1.5, 4, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 6.5), (2, 5.8), (3, 9.6), (5, 10.4), (6, 14.2), (7, 13.6), (8, 17))]; yield "t2-scatter", g
