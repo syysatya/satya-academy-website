@@ -1,0 +1,623 @@
+{
+ "course": "Advanced Power BI – Business Intelligence, DAX & Enterprise Analytics",
+ "name": "Unit 1: Power BI Architecture and Professional Workflow",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "1.1 The Power BI Platform and Its Parts",
+   "position": 1,
+   "focus": "## One number, five stations\n\nA manager opens her phone and reads: \"Sales yesterday: ₹1.2 lakh.\" Where does this number come from? It passed five stations:\n\n![From the source to the reader: sources, Power Query, semantic model, report, readers](/course-img/power-bi/1-1-flow.svg)\n\nIf the number is wrong, the mistake is at one of these stations. A professional knows them all and checks them in this order.\n\n**Before you start:** you should know Excel tables and pivot tables, and the idea of a formula. You need a Windows computer with Power BI Desktop (free). On a Mac you need a Windows virtual machine or a remote Windows computer.\n\n## The parts\n\n| Part | What you do there | Who uses it |\n|---|---|---|\n| **Power Query** | Connect to data, clean and reshape it | Developer |\n| **Semantic model** | Tables, relationships and measures in DAX | Developer |\n| **Report** | Pages with visuals | Developer, reader |\n| **Power BI Service** (app.powerbi.com) | Publish, refresh, share, secure | Developer, administrator, reader |\n| **Power BI Mobile** | Read reports, receive alerts | Reader |\n| **Gateway** | A bridge between the cloud and data inside a company network | Administrator |\n\n:::note Old and new names\nA **semantic model** was called a **dataset** until 2023. Many books, videos and job offers still use the old word. It is the same thing.\n:::\n\nPower Query, the model and the report are all built in **Power BI Desktop** and saved in one `.pbix` file. Publishing copies the model and the report to the Service.\n\n## Step by step: look inside a finished file\n\n1. Download the course dataset [Godavari Retail](/course-files/power-bi/godavari-retail.xlsx). All names and numbers in it are invented.\n2. Open Power BI Desktop → **Get data** → **Excel workbook** → choose the file. Tick `Sales` and `Products` → **Load**.\n3. On the left edge, open the views one after the other: **Report**, **Table**, **Model**.\n4. In the Model view you see two boxes with a line between them: a relationship.\n5. Click **Transform data**. A second window opens: the Power Query Editor. Close it again.\n6. In the Report view, drag `Category` and then `Quantity` onto the page. You have a table.\n\nYou have now visited stations 2, 3 and 4.\n\n## Where this is used\n\nIn a small company one person does everything. In a large one, a data engineer prepares the source, a BI developer builds the model, and analysts build reports on it. Job titles differ, the stations stay the same.\n\n## Guided practice\n\nAt which station is the mistake?\n\n1. The city \"Vijayawada\" appears twice in a slicer, once with a space at the end.\n2. The total of a margin is 312%.\n3. Everything was right yesterday; today the numbers are one day old.\n\n:::solution\n1. Power Query: the text was not cleaned.\n2. The model: the measure adds percentages instead of dividing totals.\n3. The Service: the scheduled refresh did not run.\n:::\n\n## Independent practice\n\nChoose an app you use every day (food delivery, bank, train tickets). Draw the five stations for one number it shows you.\n\n## Common mistakes\n\n- **Correcting numbers in the report.** Repair the mistake at the station where it began, otherwise the next report has it again.\n- **Building everything in the Service.** The Service can edit, but most development tools are in Desktop.\n- **Sending `.pbix` files by e-mail.** The file contains the data. Whoever has the file can read all of it.\n\n## Key takeaways\n\n- Source → Power Query → model → report → reader.\n- Desktop is for building, the Service for sharing, Mobile for reading.\n- Look for a mistake from the left to the right.\n\n## Homework\n\nWrite down for three jobs (data engineer, BI developer, business analyst) at which stations they work. Look at two real job offers and mark the words you know from this lesson.",
+   "objectives": "Name the parts of Power BI and what each one does\nFollow a number from the source to the reader\nChoose between Power BI Desktop, the Service and Mobile for a task",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Where do you usually build the relationships between tables?",
+     "choices": [
+      "In the mobile app",
+      "In a dashboard tile",
+      "In the gateway",
+      "In the semantic model, in Power BI Desktop"
+     ],
+     "correctIndex": 3,
+     "explanation": "Relationships and measures belong to the semantic model, which is built in Desktop."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What was the earlier name of a semantic model?",
+     "choices": [
+      "Workspace",
+      "Dataset",
+      "Dataflow",
+      "Data mart"
+     ],
+     "correctIndex": 1,
+     "explanation": "Microsoft changed the name from dataset to semantic model in 2023."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A company database is reachable only inside the office network. What does the Power BI Service need to refresh from it?",
+     "choices": [
+      "A mobile licence",
+      "A gateway",
+      "A bookmark",
+      "A second semantic model"
+     ],
+     "correctIndex": 1,
+     "explanation": "The gateway is the bridge between the cloud and data inside a private network."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A product name is spelled in two ways and appears twice in every report. Where should you repair it?",
+     "choices": [
+      "In each visual",
+      "In the settings of the app",
+      "In Power Query, or even better in the source",
+      "In the title of the report"
+     ],
+     "correctIndex": 2,
+     "explanation": "Repairing it as early as possible corrects all reports at once."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A .pbix file with imported data contains the data itself.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "In import mode a copy of the data is stored in the file. Treat the file like the data."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Three teams need the same sales figures in different reports. What is the best design?",
+     "choices": [
+      "One shared semantic model, with three reports built on it",
+      "One report page with all visuals of all teams",
+      "An Excel export for each team",
+      "Three files, each with its own import and measures"
+     ],
+     "correctIndex": 0,
+     "explanation": "One shared model gives all teams the same definitions. Separate copies drift apart."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which task belongs to the Power BI Service and not to Desktop?",
+     "choices": [
+      "Refreshing a published model every morning at 6",
+      "Unpivoting columns",
+      "Writing a new measure",
+      "Marking a date table"
+     ],
+     "correctIndex": 0,
+     "explanation": "Scheduled refresh runs in the Service. The other tasks are part of development."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "All numbers of a report are correct, but one day old. What do you check first?",
+     "choices": [
+      "The cardinality of the relationships",
+      "The DAX of every measure",
+      "The refresh history of the semantic model",
+      "The colours of the visuals"
+     ],
+     "correctIndex": 2,
+     "explanation": "Correct but old numbers point to a refresh that failed or did not run."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "1.2 The Engines Behind a Report",
+   "position": 2,
+   "focus": "## Why a report can be slow in two ways\n\n\"The report is slow\" can mean two different things: the **refresh** takes an hour, or every **click** takes ten seconds. Different engines do this work, so the cures are different too.\n\n**Before you start:** finish lesson 1.1 and keep the file with `Sales` and `Products` open.\n\n## Three engines\n\n| Engine | Works | Its job |\n|---|---|---|\n| **Mashup engine** | during refresh | Runs your Power Query steps (M) |\n| **Storage engine** | at a click | Reads and adds up columns. For imported data this is **VertiPaq** |\n| **Formula engine** | at a click | Runs the logic of DAX and asks the storage engine for data |\n\nVertiPaq stores each **column** separately and compresses it. It keeps every different value once in a list and then only stores short numbers. So the size of a column depends mostly on **how many different values** it has, not on the number of rows.\n\n:::example Which column is large?\nA sales table has 10 million rows. `Region` has 4 different values and needs very little space. `OrderDateTime` with seconds has millions of different values and can be larger than all other columns together. Split it into a date and, only if you need it, a time.\n:::\n\n## What happens at a click\n\n1. You click on \"South\" in a slicer. Each visual on the page sends one DAX query.\n2. The formula engine reads the query and asks for data.\n3. The storage engine scans the columns, very fast and with several processor cores.\n4. The formula engine finishes the calculation, with **one** core.\n5. The visual is drawn.\n\nGood DAX gives most of the work to the storage engine. You will practise this in unit 15.\n\n## Step by step: measure instead of guessing\n\n1. Put a table with `Category` and the sum of `Quantity` on the page, and add a slicer with `Product`.\n2. Open **Performance Analyzer** (tab **Optimize**, in older versions **View**) → **Start recording**.\n3. Click **Refresh visuals**, then change the slicer.\n4. Open one entry. You see three times: **DAX query**, **Visual display**, **Other**.\n5. **Copy query** gives you the DAX query of the visual. Paste it into the **DAX query view** and run it.\n\n| Large number | Meaning | What helps |\n|---|---|---|\n| DAX query | Model or measure is slow | Better model, better DAX |\n| Visual display | Drawing takes long | Fewer points, simpler visual |\n| Other | The visual waited for others | Fewer visuals on the page |\n\nThe query that a visual sends looks like this:\n\n```\nEVALUATE\nSUMMARIZECOLUMNS (\n    Products[Category],\n    \"Units\", SUM ( Sales[Quantity] )\n)\n```\n\n## Where this is used\n\nIn interviews for BI developers, \"Your report is slow, what do you do?\" is a standard question. The expected answer starts with \"I measure which part is slow\", not with a list of tricks.\n\n## Guided practice\n\nA page has 25 visuals. Performance Analyzer shows for most of them: DAX query 40 ms, Visual display 60 ms, Other 2,900 ms. What is the problem?\n\n:::solution\nThe queries are fast. The visuals wait for each other, because there are too many on one page. Remove or combine visuals, or move details to a drill-through page. Rewriting DAX would not help.\n:::\n\n## Independent practice\n\nRecord your page with 3 visuals and again with 15. Write both times in a small table and explain the difference in two sentences.\n\n## Common mistakes\n\n- **Optimising DAX before measuring.** Often the measure is not the problem.\n- **Keeping columns \"just in case\".** An ID or a time stamp that nobody uses can be the largest part of the model.\n- **Testing only on a small sample.** Always test with the real number of rows.\n\n## Key takeaways\n\n- Refresh = mashup engine. Click = formula engine and storage engine.\n- The number of different values decides the size of a column.\n- Measure first, then change one thing, then measure again.\n\n## Homework\n\nLook at the columns of `Sales`. Put them in order: which one has the most different values, which one the fewest? Check with the column statistics in the Table view.",
+   "objectives": "Explain what the mashup, storage and formula engines do\nTell which engine works during refresh and which during a click\nFind the slow part of a report with Performance Analyzer",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which engine runs your Power Query steps?",
+     "choices": [
+      "The formula engine",
+      "The storage engine",
+      "The gateway engine",
+      "The mashup engine"
+     ],
+     "correctIndex": 3,
+     "explanation": "M code runs in the mashup engine during a refresh."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What mostly decides how much space an imported column needs?",
+     "choices": [
+      "The order of the columns",
+      "The number of visuals that use it",
+      "The length of the column name",
+      "The number of different values"
+     ],
+     "correctIndex": 3,
+     "explanation": "VertiPaq stores each different value once, so many different values need much space."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which column is probably the largest in a table with 10 million orders?",
+     "choices": [
+      "Year",
+      "A time stamp with seconds",
+      "A yes/no column",
+      "Region with 4 values"
+     ],
+     "correctIndex": 1,
+     "explanation": "Nearly every row has another time stamp, so it cannot be compressed well."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Performance Analyzer shows DAX query 8,000 ms, Visual display 50 ms, Other 20 ms. Where do you look first?",
+     "choices": [
+      "At the measure and the model",
+      "At the internet connection of the reader",
+      "At the number of visuals",
+      "At the colours"
+     ],
+     "correctIndex": 0,
+     "explanation": "Nearly all the time is spent in the query, so the measure or the model is the cause."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? The storage engine can use several processor cores.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "The storage engine works in parallel. The formula engine uses one core."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A slow refresh is always caused by slow measures.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Measures are worked out when somebody uses the report. A refresh runs Power Query and loads data."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "\"Other\" is very high for all visuals, the other two times are low. What is the best step?",
+     "choices": [
+      "Change the storage mode to DirectQuery",
+      "Add a calculated column",
+      "Reduce the number of visuals on the page",
+      "Rewrite all measures with variables"
+     ],
+     "correctIndex": 2,
+     "explanation": "\"Other\" is mostly waiting time. Fewer visuals means less waiting."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which change makes a large model smaller without losing information that the reports use?",
+     "choices": [
+      "Splitting a date-time column into date and hour",
+      "Adding a second date table",
+      "Sorting the visuals",
+      "Renaming the columns"
+     ],
+     "correctIndex": 0,
+     "explanation": "Date has few different values and hour has 24, much fewer than all combinations with seconds."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "1.3 Import, DirectQuery, Direct Lake and Composite",
+   "position": 3,
+   "focus": "## A photo or a window?\n\n**Import** is a photo of the data: quick to look at, but it shows the moment when it was taken. **DirectQuery** is a window: always up to date, but each look takes as long as the source needs.\n\n**Before you start:** finish lesson 1.2. You should know what the storage engine does.\n\n## The modes\n\n| Mode | Where the data is | Strong | Weak |\n|---|---|---|---|\n| **Import** | A compressed copy in the model | Fastest clicks, all features | As old as the last refresh, limited by memory |\n| **DirectQuery** | Stays in the source | Always current, very large tables | Slower clicks, load on the source, some limits in Power Query and DAX |\n| **Direct Lake** | Delta tables in OneLake (Microsoft Fabric) | Close to import speed without a copy | Needs Fabric and well-prepared tables |\n| **Dual** | Both: copy and source | Makes composite models faster | More to understand |\n\nA **composite model** mixes the modes in one model: for example a very large fact table in DirectQuery, and small dimensions in Dual.\n\n:::warning One rule saves most projects\nStart with **Import**. Choose something else only when you can name the reason: the data does not fit, or it must be fresher than the refresh allows.\n:::\n\n## Three questions for the choice\n\n1. **How fresh?** \"Real time\" often means \"from this morning\". Ask: which decision changes when the number is one hour older?\n2. **How large?** Think of rows and of columns with many different values. A few million rows are normally no problem for import.\n3. **What can the source do?** With DirectQuery every click becomes a query. 50 readers with 10 visuals each can send hundreds of queries in a minute.\n\n## Step by step: see the mode of a table\n\n1. Open your file → **Model view** → click on the title of `Sales`.\n2. In the **Properties** pane open **Advanced** → **Storage mode**. It shows **Import**. For an Excel file there is no other choice, because a file cannot answer queries.\n3. If you have access to a SQL Server: **Get data** → **SQL Server**. The window asks you for **Import** or **DirectQuery**.\n4. Read the message carefully if you ever change a table **to** Import: this step cannot be undone.\n\n## Where this is used\n\n| Case | Choice | Reason |\n|---|---|---|\n| Monthly sales report, 3 million rows | Import | Small, once a day is enough |\n| Machine monitoring, values every minute | DirectQuery or a real-time solution | Freshness decides |\n| 5 billion rows in Fabric | Direct Lake | Too large for a copy |\n| 2 billion rows in SQL, 90% of questions by month | Composite with an aggregation table | Summary fast, details on demand |\n\n## Guided practice\n\nA bank wants a report on account balances. Staff look at it all day. The balances are booked once every night. The IT manager says: \"It must be DirectQuery, the data must be live.\" What do you answer?\n\n:::solution\nThe data changes only once a night, so a live connection shows the same numbers as an import after the nightly booking. Import with a refresh after the booking gives faster clicks and no load on the banking system. DirectQuery would bring costs and no benefit.\n:::\n\n## Independent practice\n\nWrite a decision note of five sentences for a railway company: punctuality of trains, 400 million rows of history, today's trains must be current. Use the word \"because\" at least twice.\n\n## Common mistakes\n\n- **Choosing DirectQuery because \"live\" sounds better.**\n- **Forgetting the source.** A database that is already busy becomes slower for everybody.\n- **Mixing modes without a plan.** Relationships between different sources are limited and can be slow.\n\n## Key takeaways\n\n- Import is the standard; everything else needs a reason.\n- Freshness, size and the strength of the source decide.\n- Write the reason down. In a year somebody will ask.\n\n## Homework\n\nFind out for two apps or websites how old their numbers are. Would a reader notice if they were one hour older?",
+   "objectives": "Compare the storage modes\nChoose a mode from size, freshness and speed\nGive reasons for the choice in writing",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which mode stores a compressed copy of the data in the model?",
+     "choices": [
+      "Live connection",
+      "DirectQuery",
+      "Import",
+      "Direct Lake"
+     ],
+     "correctIndex": 2,
+     "explanation": "Import copies the data into the model. The other modes leave it where it is."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What should you normally start with?",
+     "choices": [
+      "Dual for all tables",
+      "Import",
+      "DirectQuery",
+      "Composite"
+     ],
+     "correctIndex": 1,
+     "explanation": "Import is the fastest and has all features. Leave it only for a named reason."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Data is booked once every night. Readers want fast clicks. What do you choose?",
+     "choices": [
+      "DirectQuery, because it is live",
+      "Direct Lake without Fabric",
+      "Import with a refresh after the nightly booking",
+      "A manual export each morning"
+     ],
+     "correctIndex": 2,
+     "explanation": "The data does not change during the day, so import is just as current and much faster."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What happens in DirectQuery when a reader clicks on a slicer?",
+     "choices": [
+      "Queries are sent to the source",
+      "Nothing, the values are already stored",
+      "The gateway copies the file",
+      "The whole table is imported again"
+     ],
+     "correctIndex": 0,
+     "explanation": "Each visual sends its question to the source, so the source decides the speed."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Changing a table from DirectQuery to Import can be undone at any time.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Power BI warns you: the change to Import cannot be reversed for that table."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "2 billion rows are in a SQL database. Nearly all questions are about months, a few about single orders. What fits best?",
+     "choices": [
+      "Import of all rows and all columns",
+      "DirectQuery without any summary",
+      "An Excel file for each month",
+      "A composite model with an imported summary table and details in DirectQuery"
+     ],
+     "correctIndex": 3,
+     "explanation": "The summary answers most questions quickly. Details come from the source only when needed."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does Direct Lake need?",
+     "choices": [
+      "A gateway in the office",
+      "Delta tables in OneLake, so Microsoft Fabric",
+      "A Python visual",
+      "An Excel file on SharePoint"
+     ],
+     "correctIndex": 1,
+     "explanation": "Direct Lake reads Delta tables directly from OneLake."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "50 readers open a DirectQuery page with 10 visuals at 9 o'clock. What is the risk?",
+     "choices": [
+      "The visuals lose their colours",
+      "The report deletes old data",
+      "The model becomes larger than the memory",
+      "The source receives hundreds of queries in a short time"
+     ],
+     "correctIndex": 3,
+     "explanation": "Every visual of every reader asks the source. A busy database slows down for everybody."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "1.4 Setting Up Power BI Desktop for Professional Work",
+   "position": 4,
+   "focus": "## Ten minutes that save days\n\nPower BI has comfortable defaults for a first try. In a real project some of them cause hidden tables, wrong relationships and models that are too large. Set them once, at the start.\n\n**Before you start:** install the current version of Power BI Desktop. You will need the finished file of this lesson for the whole course and for both practice labs.\n\n## Settings to change\n\n**File → Options and settings → Options**\n\n| Setting | Where | Choose | Why |\n|---|---|---|---|\n| Auto date/time | Data Load | Off | It makes a hidden date table for every date column |\n| Autodetect new relationships | Current File → Data Load | Off | It guesses by column names, and guesses wrong |\n| Detect column types for unstructured sources | Data Load | Never, or check each step | Automatic types can turn `007` into 7 |\n| Locale for import | Current File → Regional Settings | English (India) | Dates are read as day/month/year |\n\n## Step by step: build the course model\n\n1. New file. Change the four settings.\n2. **Get data** → Excel workbook → [godavari-retail.xlsx](/course-files/power-bi/godavari-retail.xlsx). Tick the blue table icons `Sales`, `Products`, `Stores`, `Customers`, `Date`, `Targets`, `Metric`, `Increase` and `TopChoice` → **Transform Data**.\n3. Check the types: `OrderDate`, `ShipDate`, `Date` and `MonthStart` are dates, `Discount` is a decimal number. **Close & Apply**.\n4. In the Model view draw these relationships (always from the one side to the many side, single direction):\n\n![The star schema of the course: Sales in the middle, with Products, Stores, Customers and Date around it](/course-img/power-bi/1-4-star.svg)\n\n| From (one) | To (many) | Active |\n|---|---|---|\n| `Products[ProductID]` | `Sales[ProductID]` | yes |\n| `Stores[StoreID]` | `Sales[StoreID]` | yes |\n| `Customers[CustomerID]` | `Sales[CustomerID]` | yes |\n| `'Date'[Date]` | `Sales[OrderDate]` | yes |\n| `'Date'[Date]` | `Sales[ShipDate]` | **no** (dashed line) |\n| `'Date'[Date]` | `Targets[MonthStart]` | yes |\n\n`Metric`, `Increase` and `TopChoice` stay without a relationship. That is on purpose.\n\n5. Click on the table `Date` → **Table tools** → **Mark as date table** → column `Date`.\n6. Click on `Date[Month]` → **Sort by column** → `MonthNo`. Otherwise April comes before January.\n7. Create the three **base measures** in the table `Sales`:\n\n```\nTotal Sales =\nSUMX ( Sales, Sales[Quantity] * Sales[UnitPrice] * ( 1 - Sales[Discount] ) )\n```\n\n```\nTotal Cost =\nSUMX ( Sales, Sales[Quantity] * Sales[UnitCost] )\n```\n\n```\nTotal Profit =\n[Total Sales] - [Total Cost]\n```\n\n8. Put the three measures in cards and compare: Total Sales must be **₹89,924,704**, Total Cost **₹72,118,416**, Total Profit **₹17,806,288** (rounded to whole rupees). If your numbers differ, check the types and the relationships.\n9. Save the file as `godavari-model.pbix`.\n\n:::tip Keep it as a template\nEvery lab challenge starts from this file. Save a clean copy and never work in the original.\n:::\n\n## Where this is used\n\nCompanies keep a template file with settings, theme, date table and base measures. Every new report starts from it, so all reports look and calculate the same.\n\n## Guided practice\n\nAfter loading, a slicer with `Month` shows Apr, Aug, Dec, Feb … What is wrong, and what do you do?\n\n:::solution\nText is sorted from A to Z. Set **Sort by column** for `Month` to `MonthNo`. Do not write \"01 Jan\" into the data: sorting belongs to the model.\n:::\n\n## Independent practice\n\nHide the key columns (`ProductID`, `StoreID`, `CustomerID`) in `Sales` from the report view. Explain in one sentence why readers should use the columns of the dimension tables.\n\n## Common mistakes\n\n- **Leaving Auto date/time on.** Ten date columns make ten hidden tables.\n- **Relationships in both directions \"so that everything works\".** They can make results ambiguous. Unit 4 explains why.\n- **Making the ShipDate relationship active.** Then all measures count by shipping date.\n\n## Key takeaways\n\n- Change the settings before you load data.\n- One marked date table, relationships from one to many, single direction.\n- Base measures are written once and used everywhere.\n\n## Homework\n\nSolve challenges **D-001** and **D-002** in the DAX Practice Lab with your new file.",
+   "objectives": "Change the settings that prevent hidden errors\nMark a date table and keep base measures together\nLoad the course dataset and build its model",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Why do professionals switch off Auto date/time?",
+     "choices": [
+      "It changes the time zone of the computer",
+      "It deletes old dates",
+      "It creates a hidden date table for every date column",
+      "It prevents the use of slicers"
+     ],
+     "correctIndex": 2,
+     "explanation": "The hidden tables make the model larger and lead to several different date tables."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "The months appear in the order Apr, Aug, Dec. What do you set?",
+     "choices": [
+      "Sort by column: MonthNo",
+      "A second date table",
+      "The data type of Month to number",
+      "A filter on the year"
+     ],
+     "correctIndex": 0,
+     "explanation": "Text is sorted by letters. Sort by column gives the correct order."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why does the course model have a second, inactive relationship to Date?",
+     "choices": [
+      "To calculate by shipping date when a measure asks for it",
+      "Because ShipDate has empty values",
+      "Because each table needs two relationships",
+      "To make the refresh faster"
+     ],
+     "correctIndex": 0,
+     "explanation": "Only one relationship can be active. A measure can switch to the other with USERELATIONSHIP."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which direction should the filter normally have?",
+     "choices": [
+      "Always in both directions",
+      "From the dimension table (one) to the fact table (many)",
+      "From the fact table to all dimensions",
+      "It does not matter"
+     ],
+     "correctIndex": 1,
+     "explanation": "Single direction from one to many is clear and fast."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? The table Metric needs a relationship to Sales, otherwise it is useless.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It only offers a choice in a slicer. A measure reads the choice with SELECTEDVALUE."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Your file shows a Total Sales that is far too high, and Discount looks like 5, 10, 15 instead of 5%, 10%, 15%. What is the most likely reason?",
+     "choices": [
+      "The months are not sorted",
+      "The store relationship is inactive",
+      "The date table is not marked",
+      "The values of Discount were changed to whole numbers, so 1 - Discount is wrong"
+     ],
+     "correctIndex": 3,
+     "explanation": "The measure expects 0.05 for 5%. With 5 it would work with 1 - 5 = -4 and give nonsense."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is a base measure?",
+     "choices": [
+      "A measure without a name",
+      "A calculated column with numbers",
+      "A simple tested measure that other measures build on",
+      "A measure in the first table of the model"
+     ],
+     "correctIndex": 2,
+     "explanation": "Total Sales is written once. Growth, share and rank all use it."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What happens to `[Total Sales]` by month if you make ShipDate the active relationship and OrderDate the inactive one?",
+     "choices": [
+      "The measure returns an error",
+      "It shows sales by shipping date, and unshipped lines have no month",
+      "Nothing changes",
+      "All months show the same number"
+     ],
+     "correctIndex": 1,
+     "explanation": "The active relationship decides which date is filtered. Lines without a ship date appear under a blank month."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "1.5 From Business Question to Report Plan",
+   "position": 5,
+   "focus": "## \"I need a dashboard for my sales\"\n\nThis is how most projects begin, and it is not yet a task. If you start building now, you will build three versions that nobody wants. One hour of questions saves a week of work.\n\n**Before you start:** have the course model from lesson 1.4 ready.\n\n## From wish to question\n\n| Wish | Question behind it | Measurable |\n|---|---|---|\n| \"Show my sales\" | Are we on the way to our target? | Sales against target, by region and month |\n| \"I want to see customers\" | Do we lose customers? | Customers of last year who bought again |\n| \"Everything about products\" | Which products should we stop selling? | Profit and units by product, lowest first |\n\nAsk these five questions in every first meeting:\n\n1. Who reads it, how often, on which device?\n2. **Which decision** will you make with it?\n3. What do you do today without the report?\n4. How old may the numbers be?\n5. How will we know that the report is a success?\n\n## Define the KPI exactly\n\n\"Sales\" can mean at least four different numbers: with or without GST, before or after discount, by order date or shipping date, with or without returns. Write a KPI card:\n\n:::example KPI card\n**Name:** Net Sales\n**Meaning:** what customers pay for goods, without GST\n**Formula:** quantity × unit price × (1 − discount)\n**Date:** order date\n**Not included:** GST, delivery charges\n**Source:** table Sales\n**Owner:** head of sales\n**Target:** table Targets, by region and month\n:::\n\nNow two people will calculate the same number.\n\n## Step by step: the requirement sheet\n\nMake one page with these parts:\n\n1. **Purpose** in one sentence: \"The regional managers decide each Monday where to send more staff.\"\n2. **Readers** and device.\n3. **Questions**, three to five, in order of importance.\n4. **KPIs** with cards.\n5. **Data**: sources, owner, how fresh, how long the history.\n6. **Security**: who may see what.\n7. **Sketch**: boxes on paper are enough.\n8. **Not included**: what this version will not do.\n\nLet the customer confirm the page before you build. Part 8 prevents most arguments.\n\n## Where this is used\n\nConsultants call this a requirement document, agile teams write user stories: \"**As a** regional manager **I want** to see sales against target **so that** I can move staff.\" The content is the same.\n\n## Guided practice\n\nA college principal says: \"I want a report about attendance.\" Write two measurable questions and one KPI card.\n\n:::solution\nPossible questions: Which classes had less than 75% attendance this month? Which students have missed three days in a row?\n\nKPI card: **Attendance rate** = days present ÷ school days, for each student and month. Medical leave counts as absent but is shown separately. Source: attendance register, updated daily. Owner: vice-principal.\n:::\n\n## Independent practice\n\nInterview somebody (family, shop owner, teacher) for ten minutes with the five questions. Write the sheet. Were you surprised by an answer?\n\n## Common mistakes\n\n- **Asking \"What visuals do you want?\"** People will say \"a pie chart\". Ask about decisions.\n- **Twenty KPIs.** When everything is important, nothing is.\n- **No owner.** Without an owner nobody decides when two numbers differ.\n\n## Key takeaways\n\n- A report supports a decision. Find the decision first.\n- A KPI needs a formula, a date, a list of what is not included, and an owner.\n- Get one page confirmed before you build.\n\n## Homework\n\nStart assignment 1: the requirement sheet for Godavari Retail.",
+   "objectives": "Turn a vague request into measurable questions\nWrite a one-page requirement sheet\nDefine each KPI so that two people get the same number",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is the most important question in the first meeting?",
+     "choices": [
+      "Do you prefer a pie chart?",
+      "Which colours do you like?",
+      "Which decision will you make with the report?",
+      "How many pages do you want?"
+     ],
+     "correctIndex": 2,
+     "explanation": "The decision tells you which numbers are needed. Design comes later."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which of these is a measurable question?",
+     "choices": [
+      "Is business good?",
+      "Which regions were below 90% of their target last month?",
+      "Can we see everything about products?",
+      "Are customers happy with us in general?"
+     ],
+     "correctIndex": 1,
+     "explanation": "It names a number, a limit, a level and a period."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Two departments report different sales for the same month. What is the most likely reason?",
+     "choices": [
+      "They use different definitions, for example with and without GST",
+      "One of them uses a bar chart",
+      "Power BI makes random mistakes",
+      "The month has 31 days"
+     ],
+     "correctIndex": 0,
+     "explanation": "Different definitions are the usual cause. A KPI card settles it."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What belongs on a KPI card?",
+     "choices": [
+      "The colour and the font",
+      "Formula, date, what is not included, source and owner",
+      "The password of the source",
+      "Only the name"
+     ],
+     "correctIndex": 1,
+     "explanation": "With these details two people get the same number."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A list of what the report will not do is useful.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "It makes the limits clear and prevents arguments later."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A manager asks for \"real-time sales\" but decides about staff once a week. What do you propose?",
+     "choices": [
+      "DirectQuery on the live system",
+      "No report at all",
+      "A new screen that refreshes every second",
+      "A daily refresh, with the reason that the decision is weekly"
+     ],
+     "correctIndex": 3,
+     "explanation": "The rhythm of the decision sets the freshness. Daily is more than enough for a weekly decision."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How many KPIs should an overview page have?",
+     "choices": [
+      "A few, each connected to a decision",
+      "One for each column of the data",
+      "As many as fit on the page",
+      "Exactly twelve"
+     ],
+     "correctIndex": 0,
+     "explanation": "Few KPIs keep the attention on what matters."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which user story is complete?",
+     "choices": [
+      "I want a stock report",
+      "Show all items with stock and price",
+      "As a store manager I want a table",
+      "As a store manager I want to see items below minimum stock so that I can order in time"
+     ],
+     "correctIndex": 3,
+     "explanation": "It names the reader, the need and the reason."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "1.6 Development Workflow, Files and Version Control",
+   "position": 6,
+   "focus": "## Sales_final_v3_NEW_really_final.pbix\n\nEverybody has seen such a file name. It does not say what changed, who changed it, or which version the managers are looking at. Professionals solve this with a workflow, not with longer names.\n\n**Before you start:** finish lesson 1.4. For the last part, a free GitHub account is helpful but not necessary.\n\n## Three environments\n\n| Environment | Who | Purpose |\n|---|---|---|\n| **Development** | Developers | Build and break things |\n| **Test** | Developer and one reader | Check numbers with real data |\n| **Production** | Readers | Only tested versions |\n\nIn the Service these are three workspaces. **Deployment pipelines** can move the content from one to the next (unit 13). Even if you work alone, use at least two: a file you work on, and a published report others can trust.\n\n## PBIX and PBIP\n\n| | `.pbix` | `.pbip` (Power BI Project) |\n|---|---|---|\n| Form | One file | A folder with many text files |\n| Data inside | Yes | Kept in a separate cache file that you do not share |\n| See what changed | No | Yes, line by line in Git |\n| Two people at once | Difficult | Possible with care |\n| Good for | Handing in, small projects | Teams and long projects |\n\nIn a project folder a measure is readable text (the format is called TMDL):\n\n```\nmeasure 'Total Profit' = [Total Sales] - [Total Cost]\n    formatString: #,0\n    displayFolder: Base\n```\n\n:::note Options change\nMicrosoft adds to the project format regularly, and some parts may be marked as preview in your version. Look under **File → Options → Preview features** and in **File → Save as**.\n:::\n\n## Step by step: save a project and see a change\n\n1. Open `godavari-model.pbix` → **File → Save as** → choose the type **Power BI project files (.pbip)**, in a new folder.\n2. Look at the folder. You will find one folder for the report and one for the semantic model.\n3. In the model folder open the definition of the table `Sales` with a text editor. Find your measure Total Profit.\n4. In Power BI add a description to Total Profit and save.\n5. Open the text file again: the description is there. Git would show you exactly this line.\n\n## Version numbers and a change log\n\nGive each published version a number and one line:\n\n| Version | Date | Change | Checked by |\n|---|---|---|---|\n| 1.0 | 5 Jan 2026 | First version | A. Rao |\n| 1.1 | 19 Jan 2026 | Target by region added | A. Rao |\n| 1.2 | 2 Feb 2026 | Correction: discount was counted twice in West | S. Iyer |\n\nPut the version number in small letters on the information page of the report. When somebody calls with a question, ask for this number first.\n\n## Checklist before publishing\n\n- Three numbers compared with a second source\n- Total rows checked, not only the details\n- All slicers cleared or set to a sensible start\n- No test pages, no hidden visuals with wrong numbers\n- Version and change log updated\n\n## Where this is used\n\nTeams connect a workspace with Git, review each other's changes in a pull request and publish automatically. Employers like to see that you know the words **commit**, **branch** and **pull request**, even as an analyst.\n\n## Guided practice\n\nOn Monday the managers see a wrong number. The developer had published a new version on Friday. What would have helped, before and after?\n\n:::solution\nBefore: a test workspace, and the checklist with a comparison against a second source. After: the change log shows what changed on Friday, and the earlier version can be published again at once, while the mistake is searched for in peace.\n:::\n\n## Independent practice\n\nWrite a change log with three invented entries for Godavari Retail, and an information page with purpose, source, last refresh, version and contact.\n\n## Common mistakes\n\n- **Working directly in production.** Every experiment is visible to all readers.\n- **Committing data to Git.** Files with customer data do not belong in a repository. The cache file must stay out.\n- **Changing five things at once.** If the number is wrong afterwards, you do not know which change was the cause.\n\n## Key takeaways\n\n- Build, test and publish in separate places.\n- PBIP turns a report into text, so changes become visible.\n- A version number, a change log and a checklist cost five minutes.\n\n## Homework\n\nHand in assignment 1. Then take the quizzes of unit 1 again until each one is at 80% or more.",
+   "objectives": "Separate development, test and production\nExplain what a PBIP project adds to a PBIX file\nName and document versions",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is the test environment for?",
+     "choices": [
+      "Saving licence costs",
+      "Teaching new employees Excel",
+      "Storing old files",
+      "Checking a version with real data before readers see it"
+     ],
+     "correctIndex": 3,
+     "explanation": "Only tested versions go to production."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does PBIP offer that PBIX does not?",
+     "choices": [
+      "Text files, so changes can be seen line by line",
+      "More colours",
+      "Faster visuals",
+      "Free licences"
+     ],
+     "correctIndex": 0,
+     "explanation": "A project is a folder with text files that work well with Git."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What must not be committed to Git?",
+     "choices": [
+      "The definition of measures",
+      "The local data cache and files with customer data",
+      "The change log",
+      "The description of the tables"
+     ],
+     "correctIndex": 1,
+     "explanation": "A repository keeps everything for ever and is often read by many people."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which entry is best for a change log?",
+     "choices": [
+      "Some improvements",
+      "New version",
+      "1.2, 2 Feb: discount was counted twice in West, corrected, checked by S. Iyer",
+      "final_v3"
+     ],
+     "correctIndex": 2,
+     "explanation": "It says what changed, when, and who checked it."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? If you work alone, separate development and production are useless.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Your readers should still see only tested versions."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A number is wrong after publishing. What is the best first reaction?",
+     "choices": [
+      "Publish the last correct version again, then look for the cause",
+      "Wait until somebody else notices",
+      "Change the measure directly in production",
+      "Delete the report"
+     ],
+     "correctIndex": 0,
+     "explanation": "Readers get correct numbers at once, and you can search without pressure."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why should you change only one thing at a time when you search for a mistake?",
+     "choices": [
+      "Because Power BI allows only one change",
+      "Because Git accepts only one line",
+      "To keep the file small",
+      "So that you know which change had the effect"
+     ],
+     "correctIndex": 3,
+     "explanation": "With several changes at once you cannot tell which one helped or did harm."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Where do readers find out which version they see?",
+     "choices": [
+      "In the settings of their browser",
+      "In the DAX code",
+      "On an information page with version, last refresh and contact",
+      "In the file name on your computer"
+     ],
+     "correctIndex": 2,
+     "explanation": "Readers cannot see your file name. Put the version into the report."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}

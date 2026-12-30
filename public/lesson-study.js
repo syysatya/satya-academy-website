@@ -85,7 +85,7 @@
     el.classList.remove("ls-on"); outline = null;
     if (!usesStudyTools(c.title)) return;
     const box = document.createElement("section"); box.className = "ls-tools"; box.setAttribute("aria-label", "Study tools");
-    box.innerHTML = `<div class="card"><h2 style="margin-top:0;font-size:1.1rem"><label for="ls-q">Search this course</label></h2><form class="ls-find" role="search"><input id="ls-q" type="search" maxlength="80" placeholder="${/sat/i.test(c.title) ? "Try: slope" : "Try: absolute reference"}"><button class="btn" type="submit">Search</button></form><div data-hits aria-live="polite"></div></div>`;
+    box.innerHTML = `<div class="card"><h2 style="margin-top:0;font-size:1.1rem"><label for="ls-q">Search this course</label></h2><form class="ls-find" role="search"><input id="ls-q" type="search" maxlength="80" placeholder="${/sat/i.test(c.title) ? "Try: slope" : /power ?bi/i.test(c.title) ? "Try: star schema" : "Try: absolute reference"}"><button class="btn" type="submit">Search</button></form><div data-hits aria-live="polite"></div></div>`;
     const at = el.querySelector(".cp-stats"); if (at) at.after(box); else el.append(box);
     const hits = box.querySelector("[data-hits]");
     box.querySelector("form").addEventListener("submit", async (e) => {
@@ -95,6 +95,7 @@
       } catch (err) { hits.innerHTML = `<p class="error">${esc(err.message)}</p>`; }
     });
     const s = await api("/api/study/courses/" + c.id).catch(() => null); if (!s || s.guest || !box.isConnected) return;
+    if (s.courseWork) box.insertAdjacentHTML("afterbegin", `<div class="card ls-resume"><div><b>Course work</b><br><span class="muted">Your grade, assignments, projects, practice labs and certificate</span></div><div class="actions" style="margin:0"><a class="btn secondary" href="/course-work?c=${c.id}#labs">Practice labs</a><a class="btn" href="/course-work?c=${c.id}">My grade →</a></div></div>`);
     if (s.resume) box.insertAdjacentHTML("afterbegin", `<div class="card ls-resume"><div><p class="eyebrow" style="margin:0">${s.resume.started ? "CONTINUE LEARNING" : "START HERE"}</p><b>${esc(s.resume.title)}</b></div><a class="btn" href="/learn#/l/${s.resume.id}">${s.resume.started ? "Continue" : "Start"} →</a></div>`);
     box.insertAdjacentHTML("beforeend", `<div class="card"><h2 style="margin-top:0;font-size:1.1rem">Bookmarks</h2>${s.bookmarks.length ? `<ul class="ls-list">${s.bookmarks.map((b) => `<li><a href="/learn#/l/${b.id}">★ ${esc(b.title)}</a></li>`).join("")}</ul>` : '<p class="muted" style="margin:0">Bookmark a lesson to find it here.</p>'}</div>
       <details class="card" style="grid-column:1/-1"><summary style="cursor:pointer;font-weight:700">Quiz history (${s.attempts.length})</summary>${history(s.attempts, true)}</details>`);

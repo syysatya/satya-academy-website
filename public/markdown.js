@@ -7,7 +7,7 @@
 (function () {
   const BOXES = { key: "Key idea", example: "Example", tip: "Tip", warning: "Watch out", note: "Note", definition: "Definition", theorem: "Theorem",
     objectives: "By the end of this lesson, I will be able to", wedo: "We do", yourturn: "Your turn", challenge: "Challenge" }; // last four: interactive sheets (sheet.js)
-  const okUrl = (u) => /^(https:\/\/|\/api\/images\/[0-9a-f-]{36}$|\/course-img\/[a-z0-9\/-]+\.svg$|\/worksheets\/[a-z0-9\/-]+$|\/course-files\/[a-z0-9\/-]+\.(xlsx|csv|pdf|zip)$)/.test(u);
+  const okUrl = (u) => /^(https:\/\/|\/api\/images\/[0-9a-f-]{36}$|\/course-img\/[a-z0-9\/-]+\.svg$|\/worksheets\/[a-z0-9\/-]+$|\/course-files\/[a-z0-9\/-]+\.(xlsx|csv|pdf|zip|pbix)$)/.test(u);
 
   function tex(t, display) {
     if (window.katex) {

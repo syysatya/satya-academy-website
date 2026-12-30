@@ -30,6 +30,8 @@ import { handlePractice } from "./practice";
 import { handleCurriculum } from "./curriculum";
 import { handleLearn } from "./learn";
 import { handleStudy } from "./study";
+import { handleCourseWork } from "./course-work";
+import { handleLabs } from "./labs";
 import { handleBuilder } from "./builder";
 import { handleCoursePacks } from "./course-packs";
 import { handleCourseCopy } from "./course-copy";
@@ -215,6 +217,11 @@ export default {
     // Notes, bookmarks, quiz history and search on lesson pages.
     const study=await handleStudy(request,env);
     if(study)return study;
+    // Weighted grades, assessments and certificates; DAX and Power Query practice labs.
+    const work=await handleCourseWork(request,env);
+    if(work)return work;
+    const labs=await handleLabs(request,env);
+    if(labs)return labs;
     // Teacher course builder (units, lesson editor, images, archive) and lesson images.
     const packs=await handleCoursePacks(request,env);
     if(packs) return packs;

@@ -42,7 +42,8 @@ export async function handleStudy(request: Request, env: Env): Promise<Response 
       return json({ results: results.map((r) => ({ id: r.id, title: r.title, unitTitle: r.unitTitle, snippet: snippet(String(r.content), words[0]) })) });
     }
     if (!user.id) return json({ bookmarks: [], attempts: [], resume: null, guest: true });
-    const [bookmarks, attempts, lessons] = await Promise.all([
+    const [graded, bookmarks, attempts, lessons] = await Promise.all([
+      rows(db.prepare("SELECT 1 AS ok FROM course_grading g WHERE g.course_id=?2 AND (?3=1 OR EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id=g.course_id AND e.user_id=?1))").bind(user.id, id, user.role === "admin" ? 1 : 0)), // the course has graded work (course-work.ts)
       rows(db.prepare(`SELECT l.id,l.title FROM lesson_bookmarks b JOIN lessons l ON l.id=b.lesson_id WHERE b.user_id=? AND l.course_id=? ${shown} ORDER BY l.position,l.id`).bind(user.id, id)),
       rows(db.prepare("SELECT l.id AS lessonId,l.title,a.correct,a.total,a.score,a.taken_at AS at FROM lesson_quiz_attempts a JOIN lessons l ON l.id=a.lesson_id WHERE a.user_id=? AND l.course_id=? ORDER BY a.id DESC LIMIT 30").bind(user.id, id)),
       rows(db.prepare(`SELECT l.id,l.title,(l.content<>'' OR l.file_key<>'' OR l.video_url<>'') AS ready,p.completed_at AS doneAt FROM lessons l
@@ -51,7 +52,7 @@ export async function handleStudy(request: Request, env: Env): Promise<Response 
     // Continue: the first unfinished lesson after the one finished last; if there is none, the first unfinished lesson.
     let last = -1; lessons.forEach((l, i) => { if (l.doneAt && (last < 0 || String(l.doneAt) >= String(lessons[last].doneAt))) last = i; });
     const open = (l: Row) => !l.doneAt && !!l.ready, next = lessons.slice(last + 1).find(open) || lessons.find(open);
-    return json({ bookmarks, attempts, resume: next ? { id: next.id, title: next.title, started: last >= 0 } : null });
+    return json({ courseWork: graded.length > 0, bookmarks, attempts, resume: next ? { id: next.id, title: next.title, started: last >= 0 } : null });
   }
 
   if (m[3]) return fail("Not found.", 404);

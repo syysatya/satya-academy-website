@@ -52,7 +52,7 @@ async function viewCourse(id) {
   const draftWarn = !c.archivedAt && !c.published && d.students.length;
   $("#view").innerHTML = `<p><button class="back" id="back" type="button">← All courses</button></p>
   <div class="pagehead"><div><h1>${esc(c.title)}</h1><p class="muted" style="margin:0">${esc(c.grade || "")}${c.grade ? " · " : ""}${d.lessons.length} topics · ${d.students.length} student${d.students.length === 1 ? "" : "s"} ${statusChip(c)}</p></div>
-    <div class="actions" style="margin:0"><a class="btn secondary" href="/learn#/c/${id}" target="_blank" rel="noopener">Preview as student ↗</a>
+    <div class="actions" style="margin:0"><a class="btn secondary" href="/learn#/c/${id}" target="_blank" rel="noopener">Preview as student ↗</a>${d.courseWork ? `<a class="btn secondary" href="/course-work?c=${id}&staff=1">Grades and labs</a>` : ""}
     ${c.archivedAt ? "" : `<label title="Public: anyone can read this course, no login needed. Private: only students you enrol can see it." style="display:inline-flex;gap:.3rem;align-items:center;margin:0">Who can see it<select id="vis" style="width:auto"><option value="private">Private · enrolled students</option><option value="public" ${c.visibility === "public" ? "selected" : ""}>Public · everyone</option></select></label>`}
     ${c.archivedAt ? "" : `<button class="btn ${c.published ? "secondary" : ""}" id="pubtoggle" type="button">${c.published ? "Unpublish" : "Publish course"}</button>`}</div></div>
   ${c.archivedAt ? `<div class="banner bad"><div><strong>This course is archived.</strong> Students can't see it. Restore it to use it again, or delete it permanently.</div><div class="actions" style="margin:0"><button class="btn secondary small" id="restore" type="button">Restore course</button><button class="btn danger small" id="delforever" type="button">Delete permanently…</button></div></div>` : ""}
@@ -135,9 +135,9 @@ function findLesson(id) {
 async function packBanner(courseId) {
   const box = $("#packbox"); if (!box) return;
   let d; try { d = await api("/api/course-packs/" + courseId); } catch (e) { return; }
-  const todo = d.packs.filter((p) => p.newQuestions || p.newFrqs);
+  const todo = d.packs.filter((p) => p.newQuestions || p.newFrqs || p.newLabs || p.newWork || p.newLessons);
   if (!todo.length || !box.isConnected) return;
-  box.innerHTML = `<div class="banner warn"><div><strong>New content is ready to load.</strong> ${todo.map((p) => `${esc(p.name)}: ${p.newQuestions} quiz questions and ${p.newFrqs} free-response questions for ${p.found} topics`).join(". ")}. Your own lesson text, notes and questions are kept.</div><button class="btn" type="button" id="loadpack">Load content</button></div>`;
+  box.innerHTML = `<div class="banner warn"><div><strong>New content is ready to load.</strong> ${todo.map((p) => p.topics === 0 ? `${esc(p.name)}: ${p.newLessons} lessons in the outline, ${p.newLabs} practice challenges and ${p.newWork} graded assignments` : `${esc(p.name)}: ${p.newQuestions} quiz questions and ${p.newFrqs} free-response questions for ${p.found} topics`).join(". ")}. Your own lesson text, notes and questions are kept.</div><button class="btn" type="button" id="loadpack">Load content</button></div>`;
   // Every unit is loaded, not just the ones listed: repeating is safe and fills question-bank copies an earlier load missed.
   $("#loadpack").addEventListener("click", (e) => guarded(e.target, async () => { 
     const all = [...todo, ...d.packs.filter((p) => !todo.includes(p))], b = e.target; // the new units first
