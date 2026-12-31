@@ -1,0 +1,625 @@
+{
+ "course": "Advanced Power BI – Business Intelligence, DAX & Enterprise Analytics",
+ "name": "Unit 7: Advanced DAX – Evaluation Context",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "7.1 Filter Context",
+   "position": 37,
+   "focus": "## One formula, a hundred results\n\nYou write `[Total Sales]` once and put it in a matrix with 40 cells. Each cell shows another number, although the formula is always the same. What changes from cell to cell is the **filter context**. If you can say it in words, you can predict each number in a report.\n\n**Before you start:** finish unit 6. Your model has `[Total Sales]` and `[Buyers]` from lesson 6.2.\n\n![Where the filters of one cell come from](/course-img/power-bi/7-1-p1.svg)\n\n## What is the filter context?\n\nThe filter context is **the set of all filters that are active when a formula is worked out**. Before the formula begins, these filters decide which rows of the tables are visible.\n\nLook at a matrix with `Products[Category]` in the rows and `Date[Year]` in the columns:\n\n| | 2024 | 2025 | Total |\n|---|---|---|---|\n| Furniture | ₹9,795,628 | ₹11,228,122 | ₹21,023,749 |\n| All categories | ₹41,370,036 | ₹48,554,669 | ₹89,924,705 |\n\nSay it aloud for the cell ₹11,228,122: \"Category is Furniture **and** year is 2025.\" The filters travel from `Products` and `Date` to `Sales`. Only the matching lines remain, and `[Total Sales]` adds them up. (The numbers are rounded, so a sum can differ by one rupee.)\n\n## Why is the total not the sum?\n\nThe total of a column is not made by adding the cells. It is a **cell of its own with fewer filters**. In the last row there is no filter on the category at all. Power BI works out the formula once more, for all lines.\n\nFor sales both ways give the same number. For customers they do not:\n\n| | Buyers |\n|---|---|\n| Appliances | 140 |\n| Electronics | 141 |\n| Furniture | 140 |\n| Stationery | 139 |\n| Total | 144 |\n\nThe sum of the rows would be 560. But the company has only 144 different buyers, because most of them bought in several categories.\n\n:::tip When you really want the sum of the rows\nGo through the rows yourself: `SUMX ( VALUES ( Products[Category] ), [Buyers] )`. In the total this gives 560. Use it only if this number has a meaning for your readers.\n:::\n\n## Step by step: read a cell\n\n1. Build the matrix from above with `[Total Sales]`.\n2. Add a slicer with `Stores[Region]` and choose **South**.\n3. Click on one cell in your mind, for example Furniture and 2025.\n4. Write a list: row heading, column heading, slicer, **Filters** pane (visual, page, all pages), clicks in other visuals.\n5. Say the sentence: \"Category is Furniture and year is 2025 and region is South.\"\n6. Check it: make a new page with a card for `[Total Sales]` and set exactly these filters in the Filters pane. Both numbers must agree.\n7. Move the mouse over a visual and click on the small **filter icon**. It lists the filters from outside.\n\n## Let a measure read its context\n\n`SELECTEDVALUE ( Stores[Region] )` returns the region if exactly one is visible. `ISINSCOPE ( Products[Category] )` is true in a row of one category and false in the total. So a measure can show something else in the total:\n\n```\nBuyers Rows Only =\nIF ( ISINSCOPE ( Products[Category] ), [Buyers] )\n```\n\n## Where this is used\n\nEvery wrong number in a report begins with the question: \"Which filters are active in this cell?\" Hospitals ask it for patients by department, colleges for students by subject, banks for customers by product.\n\n## Guided practice\n\nA matrix shows students by course and semester. A slicer is set to \"Vijayawada\". The page has a filter \"status is active\". What is the filter context (a) of the cell Physics / Semester 2 and (b) of the grand total?\n\n:::solution\n(a) Course is Physics **and** semester is 2 **and** city is Vijayawada **and** status is active. (b) City is Vijayawada **and** status is active. The grand total has no filter on course and semester, but the slicer and the page filter still work. So the grand total is not \"all students of the college\".\n:::\n\n## Independent practice\n\nBuild a matrix with `Stores[Region]` and `Date[Quarter]`. Choose three cells, one of them a total. Write their filter context in words, then check each one with a card on a second page.\n\n## Common mistakes\n\n- **Forgetting the Filters pane.** Its filters are invisible on the page.\n- **Correcting a total that is right.** First ask which filters it has.\n- **Quarter without year.** \"Q1\" means the first quarters of both years together.\n\n## Key takeaways\n\n- The filter context is the list of all active filters, joined by \"and\".\n- A total is a cell with fewer filters, not a sum.\n- Say the context in words before you change a formula.\n\n## Homework\n\nPrepare **Assignment 7: Explain the context**: choose six cells of your own matrix and write their filter context in one sentence each.",
+   "objectives": "Predict the filter context of any cell\nExplain why totals differ from sums",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is the filter context of a cell?",
+     "choices": [
+      "The format that is set for the measure",
+      "All filters that are active when the cell is worked out",
+      "The column that is used to sort the visual",
+      "The order in which the tables were loaded"
+     ],
+     "correctIndex": 1,
+     "explanation": "Rows, columns, slicers, the Filters pane and other visuals act together."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? The total of a matrix column is always the sum of the cells above it.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "The total is worked out separately with fewer filters. For distinct counts it differs from the sum."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A matrix has regions in the rows and years in the columns. A slicer is set to Furniture. Which filters has the total of the row \"South\"?",
+     "choices": [
+      "Category is Furniture only",
+      "Region is South and year is the latest year",
+      "Region is South and category is Furniture",
+      "Region is South only"
+     ],
+     "correctIndex": 2,
+     "explanation": "The row total has no filter on the year, but the slicer still works."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How are the filters of the row heading and of the slicer combined?",
+     "choices": [
+      "The row heading replaces the slicer",
+      "One of them must be true",
+      "Both must be true",
+      "The slicer replaces the row heading"
+     ],
+     "correctIndex": 2,
+     "explanation": "Filters from different columns are joined by \"and\"."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A card shows less than expected, but there is no slicer on the page. Where do you look first?",
+     "choices": [
+      "In the Filters pane for page and report filters",
+      "In the size of the model file",
+      "In the format string of the measure",
+      "In the list of display folders"
+     ],
+     "correctIndex": 0,
+     "explanation": "These filters work although readers do not see them on the page."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Where is `ISINSCOPE ( Products[Category] )` false?",
+     "choices": [
+      "In each row in which one product is shown under its category",
+      "In each row that has sales",
+      "In the row \"Furniture\" of a table by category",
+      "In the total row of a table by category"
+     ],
+     "correctIndex": 3,
+     "explanation": "In the total no single category is grouped, so the function returns false."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Buyers by category add up to 560, the total shows 144. What does SUMX over the categories with [Buyers] show in the total?",
+     "choices": [
+      "560",
+      "4",
+      "144",
+      "704"
+     ],
+     "correctIndex": 0,
+     "explanation": "The iterator works out the buyers of each category and adds the four results."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A table by \"Q1\" to \"Q4\" shows more sales for Q1 than the finance team has for the first quarter of 2025. What is the most likely reason?",
+     "choices": [
+      "Quarters are sorted as text and therefore added up wrongly",
+      "There is no filter on the year, so Q1 contains two years",
+      "The total of the table was used in place of the row for Q1",
+      "The finance team uses rupees, the report uses lakh"
+     ],
+     "correctIndex": 1,
+     "explanation": "The context is only \"quarter is Q1\". Add the year to the visual or a slicer."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "7.2 Row Context and Context Transition",
+   "position": 38,
+   "focus": "## The same number in every row\n\nAdd a column to `Products` with the formula `SUM ( Sales[Quantity] )`. You expect the pieces sold of each product. Instead, each of the 20 rows shows 14,808: all pieces of the company. DAX did exactly what you wrote. A row is not a filter.\n\n**Before you start:** finish lessons 6.3 and 7.1.\n\n![Two contexts and the bridge between them](/course-img/power-bi/7-2-p1.svg)\n\n## Row context\n\nA **row context** exists in two places: in a calculated column and inside an iterator such as `SUMX` or `FILTER`. It says: \"We are now in this row.\" So you can read `Sales[Quantity]` without any function around it.\n\nIt does **not** filter. The function `SUM` looks at the filter context. In a calculated column there is none, so it adds all rows.\n\n| | Row context | Filter context |\n|---|---|---|\n| Comes from | Calculated column, iterator | Visuals, slicers, `CALCULATE` |\n| Meaning | \"I am in this row\" | \"Only these rows are visible\" |\n| Travels along relationships | No, you need `RELATED` | Yes, from dimension to fact |\n\n## Context transition\n\n`CALCULATE` does something special when it is used in a row context. It takes the values of the current row and makes **filters** out of them. This is called **context transition**:\n\n```\nUnits Sold =\nCALCULATE ( SUM ( Sales[Quantity] ) )\n```\n\nAs a column in `Products` this gives 472 for Laptop 14 and 1,020 for the Pen Set. The row became a filter, and the filter travelled to `Sales`.\n\n:::note Each measure has an invisible CALCULATE\nIf you write `[Total Sales]` inside an iterator, DAX puts a `CALCULATE` around it. That is why `AVERAGEX ( Stores, [Total Sales] )` works. The formula of the measure, written directly in the iterator, does not work in the same way.\n:::\n\n## Step by step: see the transition\n\n1. In `Products` add the column `Test 1 = SUM ( Sales[Quantity] )`. All rows show 14,808.\n2. Add the column `Test 2 = CALCULATE ( SUM ( Sales[Quantity] ) )`. Each product has its own number.\n3. Delete both columns. Now make two measures:\n\n```\nStore Average A =\nAVERAGEX (\n    Stores,\n    SUMX ( Sales, Sales[Quantity] * Sales[UnitPrice] * ( 1 - Sales[Discount] ) )\n)\n```\n\n```\nStore Average B =\nAVERAGEX ( Stores, [Total Sales] )\n```\n\n4. Put both in cards. A shows ₹89,924,705, B shows ₹11,240,588.\n5. Explain it: in A, each of the 8 stores gets the sales of the whole company, and the average of eight equal numbers is the same number. In B, the invisible `CALCULATE` filters `Sales` to one store at a time.\n\n## Two warnings\n\n- **Speed.** A transition for each row of a large table is slow. Go through stores, months or products, not through all sales lines.\n- **Equal rows.** The transition filters by the values of all columns in the row. If a table has two equal rows without a key, both are visible each time, and they are counted twice. Tables in an iterator with a measure need a unique key.\n\n## Where this is used\n\nAverage per branch, best month, customers above a limit, number of days on which a clinic had more than 100 patients. In all these cases you go through a small list and work out a measure for each entry.\n\n## Guided practice\n\nA college has `Courses` (one row for each course) and `Marks`. Somebody writes the measure `Best Average = MAXX ( Courses, AVERAGE ( Marks[Score] ) )`. It always shows the average of the whole college. Repair it.\n\n:::solution\nInside `MAXX` there is a row context for the course, but `AVERAGE` looks only at the filter context. The transition is missing: `MAXX ( Courses, CALCULATE ( AVERAGE ( Marks[Score] ) ) )`. Or make a measure `[Average Score]` first and use `MAXX ( Courses, [Average Score] )`. The measure brings its own `CALCULATE`.\n:::\n\n## Independent practice\n\nWrite a measure `Strong Months`: the number of months with sales of more than 4,000,000 rupees. Use `COUNTROWS ( FILTER ( VALUES ( 'Date'[YearMonth] ), … ) )`. Mark the place at which the context transition happens.\n\n## Common mistakes\n\n- **\"A row is a filter.\"** It is not, until `CALCULATE` or a measure comes.\n- **Copying the formula of a measure into an iterator.** The invisible `CALCULATE` is lost.\n- **A measure for each sales line.** It is slow, and a simple expression with columns would do.\n\n## Key takeaways\n\n- Row context: read this row. Filter context: see only these rows.\n- `CALCULATE` in a row context turns the row into filters.\n- A measure in an iterator always makes a transition.\n\n## Homework\n\nSolve the lab challenge **The best month**. Write one sentence: where is the row context, and where does it become a filter?",
+   "objectives": "Tell row context from filter context\nExplain what CALCULATE does inside an iterator",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Where does a row context exist?",
+     "choices": [
+      "In calculated columns and iterators",
+      "In slicers and in the Filters pane",
+      "In the title of each visual",
+      "In all relationships of the model"
+     ],
+     "correctIndex": 0,
+     "explanation": "Both go through a table row by row."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does CALCULATE do with a row context?",
+     "choices": [
+      "It stores the row in a new table",
+      "It sorts the rows of the table",
+      "It deletes the current row",
+      "It turns the current row into filters"
+     ],
+     "correctIndex": 3,
+     "explanation": "This step is called context transition."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A calculated column in Products is `SUM ( Sales[Quantity] )`. What do the rows show?",
+     "choices": [
+      "The pieces of each product",
+      "An empty value in each row",
+      "The number of lines of each product",
+      "The same total in each row"
+     ],
+     "correctIndex": 3,
+     "explanation": "A row context does not filter, so SUM sees all sales."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A measure that is used inside SUMX makes a context transition, even if you do not write CALCULATE.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "DAX puts an invisible CALCULATE around each measure."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Does a row context travel along a relationship by itself?",
+     "choices": [
+      "Yes, in both directions of the relationship",
+      "No, for a value from the one side you need RELATED",
+      "No, and there is also no function for it",
+      "Yes, but only from Products to Sales"
+     ],
+     "correctIndex": 1,
+     "explanation": "Filters travel on their own, a row context does not."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "`AVERAGEX ( Stores, SUM ( Sales[Quantity] ) )` shows the total number of pieces. What repairs it?",
+     "choices": [
+      "`CALCULATE ( SUM ( Sales[Quantity] ) )` in the second argument",
+      "`COUNTROWS ( Stores )` as a third argument at the end",
+      "`SUMX` in place of `AVERAGEX`, with both arguments unchanged",
+      "`VALUES ( Stores )` in place of `Stores` in the first argument"
+     ],
+     "correctIndex": 0,
+     "explanation": "Without CALCULATE there is no transition, so each store gets the total."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A table without a key contains two equal rows, each with the amount 500. SUMX goes through this table with a measure that adds the amounts. What is the result?",
+     "choices": [
+      "1,000",
+      "2,000",
+      "500",
+      "0"
+     ],
+     "correctIndex": 1,
+     "explanation": "In each of the two steps both rows match the filter, so 1,000 is added twice."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A measure goes through 5 million sales lines and calls another measure for each line. It is slow. What is the best change?",
+     "choices": [
+      "Put one more CALCULATE around the measure that is called",
+      "Replace the measure by a variable inside the second argument",
+      "Use the columns of the line directly, or go through a smaller table",
+      "Add a slicer so that readers choose fewer categories"
+     ],
+     "correctIndex": 2,
+     "explanation": "Five million transitions are expensive. A simple expression with columns needs none."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "7.3 CALCULATE in Depth",
+   "position": 39,
+   "focus": "## The only function that can change the question\n\nAll other functions work with the filters which they find. `CALCULATE` can change them. \"Sales of the South\", \"the same month last year\", \"share of all products\": all of these begin with one sentence: **work this out, but with other filters.**\n\n**Before you start:** finish lessons 7.1 and 7.2.\n\n![What CALCULATE does, step by step](/course-img/power-bi/7-3-p1.svg)\n\n## Add, replace, remove\n\n| You write | What happens |\n|---|---|\n| `CALCULATE ( [Total Sales], Stores[Region] = \"South\" )` and there is no filter on the region | The filter is **added** |\n| The same formula in a table by region | The filter on the region is **replaced** |\n| `CALCULATE ( [Total Sales], REMOVEFILTERS ( Stores ) )` | The filters on the stores are **removed** |\n\nThe second case surprises many people. In a table by region, this measure shows ₹41,354,059 in **every** row, also in the row \"North\":\n\n```\nSouth Sales =\nCALCULATE (\n    [Total Sales],\n    Stores[Region] = \"South\"\n)\n```\n\nThe row says \"North\", the measure says \"South\". Both filters are on the **same column**, so the new one wins. Filters on other columns, such as the year, stay as they are.\n\n## The long form\n\nA short condition is only a friendly way to write a table:\n\n```\nSouth Sales Long =\nCALCULATE (\n    [Total Sales],\n    FILTER (\n        ALL ( Stores[Region] ),\n        Stores[Region] = \"South\"\n    )\n)\n```\n\nNow you see why the filter replaces: `ALL` first takes all regions, no matter what is chosen, and then keeps the South.\n\n## The order of evaluation\n\n1. The **filter arguments** are worked out in the old context, before anything has changed.\n2. If there is a row context, it becomes a filter (transition).\n3. **Modifiers** such as `REMOVEFILTERS` and `USERELATIONSHIP` do their work.\n4. The new filters are applied. They replace filters on the same columns.\n5. Only now the first argument is worked out in the new context.\n\nSo the first argument in the brackets is worked out **last**. Several filters in one `CALCULATE` are joined by \"and\". Their order does not matter.\n\n:::warning A measure cannot stand in a short condition\n`CALCULATE ( [Total Sales], [Total Sales] > 1000000 )` gives an error. Say which list you want to test: `FILTER ( VALUES ( Customers[CustomerID] ), [Total Sales] > 1000000 )`. You learn this in lesson 7.5.\n:::\n\n## Step by step: three effects in one table\n\n1. Write `South Sales`. Make a table with `Stores[Region]`, `[Total Sales]` and `[South Sales]`.\n2. In all rows `South Sales` shows ₹41,354,059. This is the **replaced** filter.\n3. Change the first column to `Products[Category]`. Now each row shows the sales of this category in the South. This is the **added** filter.\n4. Compare each category with the best region:\n\n```\nGap to South =\n[Total Sales] - [South Sales]\n```\n\n5. Go back to `Stores[Region]`. In the row \"North\" the gap is ₹19,324,984 minus ₹41,354,059: a negative number.\n6. Use one variable for the comparison and one for the result, and format the measure with a sign.\n\n## Several values\n\n- One of several: `Stores[Region] IN { \"North\", \"East\" }` gives ₹26,189,334.\n- Two columns: `CALCULATE ( [Total Sales], Stores[Region] = \"South\", 'Date'[Year] = 2025 )`. Both must be true.\n- Not: `Stores[Region] <> \"South\"`.\n\n## Where this is used\n\nComparison with the best branch, only paid bills, only final examinations, sales with a discount, patients who stayed longer than three days.\n\n## Guided practice\n\n`Paid = CALCULATE ( [Amount], Bills[Status] = \"Paid\" )`. In a table by status, the rows \"Open\" and \"Cancelled\" also show a number. Is the measure wrong?\n\n:::solution\nIt does what was written: the condition replaces the filter of the row, because both are on the column `Status`. In a table by month it is exactly right. In a table by status it is confusing. Either do not use this column in the visual, or wrap the condition in `KEEPFILTERS` (lesson 7.5). Then \"Open\" and \"Cancelled\" stay empty.\n:::\n\n## Independent practice\n\nWrite a measure `Weekend Sales` for Saturday and Sunday (`'Date'[Weekday]` has the values \"Sat\" and \"Sun\"). Put it in a table by category and in a table by weekday. Describe what you see in the second table, and why.\n\n## Common mistakes\n\n- **Expecting the filter to be added when it is on the same column.** It replaces.\n- **Reading CALCULATE from left to right.** The filters come first, the first argument last.\n- **Calculating before CALCULATE.** A variable from outside does not change any more.\n\n## Key takeaways\n\n- `CALCULATE` adds, replaces or removes filters, then works out its first argument.\n- Same column: replace. Other column: add.\n- A short condition means `FILTER ( ALL ( column ), … )`.\n\n## Homework\n\nSolve the lab challenges **Sales with a discount** and **Late deliveries**. For each one say: is a filter added, replaced or removed?",
+   "objectives": "Add, replace and remove filters\nDescribe the order of evaluation",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What can CALCULATE do that SUM cannot?",
+     "choices": [
+      "Show a result in a card",
+      "Add up a column",
+      "Change the filter context",
+      "Work with whole numbers"
+     ],
+     "correctIndex": 2,
+     "explanation": "SUM works with the filters it finds. CALCULATE can change them."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "How are two filter arguments in one CALCULATE combined?",
+     "choices": [
+      "Both must be true",
+      "Only the second one is used",
+      "One of them must be true",
+      "Only the first one is used"
+     ],
+     "correctIndex": 0,
+     "explanation": "Several filters are joined by \"and\"."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A table by region has a measure with the filter `Stores[Region] = \"South\"`. What does the row \"North\" show?",
+     "choices": [
+      "The sales of the North",
+      "An empty value",
+      "The sales of both regions",
+      "The sales of the South"
+     ],
+     "correctIndex": 3,
+     "explanation": "The new filter is on the same column, so it replaces the filter of the row."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The same measure stands in a table by category. What does the row \"Furniture\" show?",
+     "choices": [
+      "An error message",
+      "All sales in the South",
+      "Furniture sales in the South",
+      "Furniture sales in all regions"
+     ],
+     "correctIndex": 2,
+     "explanation": "The filters are on different columns, so both work together."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which part of CALCULATE is worked out last?",
+     "choices": [
+      "The modifiers such as REMOVEFILTERS",
+      "The context transition",
+      "The filter arguments",
+      "The first argument"
+     ],
+     "correctIndex": 3,
+     "explanation": "First the filters are prepared and applied, then the expression is worked out."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? The order of the filter arguments inside one CALCULATE changes the result.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "They are all prepared in the old context and applied together."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does the short condition `Products[Category] = \"Furniture\"` mean in full?",
+     "choices": [
+      "`FILTER ( ALL ( Products[Category] ), Products[Category] = \"Furniture\" )`",
+      "`FILTER ( Sales, RELATED ( Products[Category] ) = \"Furniture\" )`",
+      "`FILTER ( ALL ( Products ), Products[Category] = \"Furniture\" )`",
+      "`FILTER ( VALUES ( Products[Category] ), Products[Category] = \"Furniture\" )`"
+     ],
+     "correctIndex": 0,
+     "explanation": "ALL takes all values of this one column, so an existing filter on it is replaced."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "`CALCULATE ( CALCULATE ( [Total Sales], 'Date'[Year] = 2024 ), 'Date'[Year] = 2025 )` is shown in a card. Which year do you see?",
+     "choices": [
+      "2025, because the outer filter always wins",
+      "2024, because the inner filter is applied later",
+      "None, because no date can be in both years",
+      "Both years, because the filters are added up"
+     ],
+     "correctIndex": 1,
+     "explanation": "The outer CALCULATE sets 2025. The inner one then replaces it by 2024."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "7.4 ALL, REMOVEFILTERS and ALLSELECTED",
+   "position": 40,
+   "focus": "## A share of what?\n\nNorth has 21.5% of the sales. Or is it 73.8%? Both are correct. The first is the share of the whole company. The second is the share of North and East together, because the reader chose only these two regions. The lower number of the division decides.\n\n**Before you start:** finish lesson 7.3.\n\n![The share of North depends on the comparison](/course-img/power-bi/7-4-p1.svg)\n\n## Three functions for the lower number\n\n| Function | What it does | The share means |\n|---|---|---|\n| `REMOVEFILTERS ( Stores )` | Removes all filters on this table, also the slicer | Part of all stores |\n| `ALL ( Stores )` | In `CALCULATE` the same; also returns a table | Part of all stores |\n| `ALLSELECTED ( Stores )` | Removes the filter of the row, keeps the slicer | Part of what the reader sees |\n\nInside `CALCULATE`, `REMOVEFILTERS` and `ALL` do the same. `REMOVEFILTERS` is easier to read. You need `ALL` when you want a **table**, for example in `COUNTROWS ( ALL ( Stores ) )` or `FILTER ( ALL ( … ), … )`.\n\n## Step by step: both shares\n\n1. Write the first measure:\n\n```\nShare of Company =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], REMOVEFILTERS ( Stores ) )\n)\n```\n\n2. Write the second one:\n\n```\nShare of Selection =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], ALLSELECTED ( Stores ) )\n)\n```\n\n3. Make a table with `Stores[Region]` and both measures. Format both as percentages.\n4. Without a slicer both columns are equal, and the total is 100%.\n5. Add a slicer with `Stores[Region]`. Choose North and East.\n6. North now shows 21.5% of the company and 73.8% of the selection. The total of the second column is 100%, the total of the first one is not.\n\nBoth parts for the row \"North\" are easy to check: ₹19,324,984 divided by ₹89,924,705, and ₹19,324,984 divided by ₹26,189,334.\n\n:::tip Say it in the name\n\"Share\" alone is not clear. \"Share of Company\" and \"Share of Selection\" save you ten questions in a meeting.\n:::\n\n## How much do you remove?\n\n| You write | Filters that remain |\n|---|---|\n| `REMOVEFILTERS ()` | None |\n| `REMOVEFILTERS ( Products )` | Year, region, customers |\n| `REMOVEFILTERS ( Products[Product] )` | Also the category: a share inside the category |\n| `ALLEXCEPT ( Products, Products[Category] )` | Removes all filters on `Products` except the category |\n\nRemove **as little as possible**. A share of all categories should normally still follow the year slicer.\n\n## A trap with months\n\n`Date[Month]` is sorted by `Date[MonthNo]`. A chart by month therefore filters **both** columns. If you write `REMOVEFILTERS ( 'Date'[Month] )`, the filter on `MonthNo` stays, and each month shows a share of 100%. Remove both columns:\n\n```\nShare of Year =\nDIVIDE (\n    [Total Sales],\n    CALCULATE (\n        [Total Sales],\n        REMOVEFILTERS ( 'Date'[Month], 'Date'[MonthNo] )\n    )\n)\n```\n\n## Where this is used\n\nShare of a course in all students, share of a ward in all patients, comparison of a branch with the average of all branches, share of a product inside its category.\n\n## Guided practice\n\nA college wants to see for each course (a) the share of all students of the college and (b) the share of its department. The table `Courses` has the columns `Course` and `Department`. The measure `[Students]` exists. What do you remove in each case?\n\n:::solution\n(a) `DIVIDE ( [Students], CALCULATE ( [Students], REMOVEFILTERS ( Courses ) ) )`: both columns are free, so you compare with all students. (b) `DIVIDE ( [Students], CALCULATE ( [Students], REMOVEFILTERS ( Courses[Course] ) ) )`: the department must be in the visual or in a slicer, because its filter stays. If the department is not in the visual, add `VALUES ( Courses[Department] )` as another filter.\n:::\n\n## Independent practice\n\nMake a matrix with `Products[Category]` and below it `Products[Product]`. Write a measure for the share of a product inside its category. What does it show in the rows of the categories, and why?\n\n## Common mistakes\n\n- **ALLSELECTED when the company total was meant.** The share jumps with each click.\n- **REMOVEFILTERS () for everything.** The year is gone too.\n- **Forgetting the sort column.** All months show 100%.\n\n## Key takeaways\n\n- The lower number decides what a share means.\n- `REMOVEFILTERS` compares with everything, `ALLSELECTED` with what the reader chose.\n- Remove only the filters that must go, and think of sort columns.\n\n## Homework\n\nSolve the lab challenges **Share of all categories** and **Share of what is selected**. Write the difference in one sentence for a manager.",
+   "objectives": "Choose the right function for a share\nExplain the difference with an example",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which function removes the filter of the row but keeps the slicer?",
+     "choices": [
+      "ALLSELECTED",
+      "REMOVEFILTERS",
+      "VALUES",
+      "ALL"
+     ],
+     "correctIndex": 0,
+     "explanation": "ALLSELECTED goes back to what the reader has chosen outside the visual."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? Inside CALCULATE, `REMOVEFILTERS ( Stores )` and `ALL ( Stores )` have the same effect.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Both remove the filters on the table. Only ALL can also be used as a table."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Regions A, B and C sold 50, 30 and 20. The slicer shows A and B. What is the share of B with ALLSELECTED?",
+     "choices": [
+      "30%",
+      "100%",
+      "37.5%",
+      "60%"
+     ],
+     "correctIndex": 2,
+     "explanation": "30 divided by the selection of 80 gives 37.5%."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A share of all products should still follow the year slicer. What do you write in CALCULATE?",
+     "choices": [
+      "`REMOVEFILTERS ( Sales )`",
+      "`REMOVEFILTERS ( Products )`",
+      "`REMOVEFILTERS ( 'Date' )`",
+      "`REMOVEFILTERS ()`"
+     ],
+     "correctIndex": 1,
+     "explanation": "Only the filters on the products go away. The year stays."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which formula needs ALL and cannot use REMOVEFILTERS?",
+     "choices": [
+      "Removing the filter on one column in CALCULATE",
+      "Counting the rows of the complete table Stores",
+      "Removing the filters on all products at once",
+      "Removing the filter on the region in a share"
+     ],
+     "correctIndex": 1,
+     "explanation": "COUNTROWS needs a table. REMOVEFILTERS returns no table."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The slicer shows two of four regions. The column \"Share of Company\" ends with 29% in the total. What is true?",
+     "choices": [
+      "This is wrong: a total of shares must always be 100%",
+      "The measure uses ALLSELECTED in its lower part",
+      "This is right: the chosen regions make 29% of the company",
+      "The slicer does not work with this kind of measure"
+     ],
+     "correctIndex": 2,
+     "explanation": "The lower number is the whole company, the upper one only the chosen regions."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A share by month shows 100% in every month, although the filter on Month is removed. What is the reason?",
+     "choices": [
+      "The months are stored as numbers in the axis",
+      "The measure should use DIVIDE with a third argument",
+      "The date table is not marked as a date table",
+      "The sort column MonthNo is still filtered"
+     ],
+     "correctIndex": 3,
+     "explanation": "A visual by month also filters the column by which the months are sorted."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A matrix shows products below their category. `REMOVEFILTERS ( Products[Product] )` is used in the lower part. What do the category rows show?",
+     "choices": [
+      "The share of its largest product",
+      "An empty value, because no product is chosen",
+      "The share of the category in all sales",
+      "100%, because only the product filter was removed"
+     ],
+     "correctIndex": 3,
+     "explanation": "In a category row there is no product filter to remove, so both parts are equal."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "7.5 KEEPFILTERS and Filter Tables",
+   "position": 41,
+   "focus": "## Do not push the reader away\n\nA reader clicks on \"Appliances\". Your measure still shows the sales of Electronics and Furniture, because its filter replaced the click. For the reader the report looks broken. Often you do not want to replace the filter of the reader. You want to **add** your own condition.\n\n**Before you start:** finish lesson 7.3.\n\n![What happens to the filter that is already there](/course-img/power-bi/7-5-p1.svg)\n\n## KEEPFILTERS\n\n```\nBig Two Sales =\nCALCULATE (\n    [Total Sales],\n    KEEPFILTERS ( Products[Category] IN { \"Electronics\", \"Furniture\" } )\n)\n```\n\n| Row | Without KEEPFILTERS | With KEEPFILTERS |\n|---|---|---|\n| Appliances | ₹66,348,882 | empty |\n| Electronics | ₹66,348,882 | ₹45,325,133 |\n| Furniture | ₹66,348,882 | ₹21,023,749 |\n| Stationery | ₹66,348,882 | empty |\n| Total | ₹66,348,882 | ₹66,348,882 |\n\nWith `KEEPFILTERS` the row and the condition must **both** be true. \"Appliances and (Electronics or Furniture)\" fits no product, so the cell is empty. The total is the same in both cases.\n\n## A table as a filter\n\nEach filter of `CALCULATE` is in the end a **table** with the allowed values. You can also build this table yourself. You need this when the condition contains a measure:\n\n```\nSales of Big Customers =\nCALCULATE (\n    [Total Sales],\n    FILTER (\n        VALUES ( Customers[CustomerID] ),\n        [Total Sales] > 1000000\n    )\n)\n```\n\nRead it from the inside: take all visible customers, work out the sales of each one, keep those above one million, and add up only their sales. 27 customers are left. Together they bought for ₹38,481,759.\n\n`VALUES` respects the filters that are there. `ALL ( Customers[CustomerID] )` would begin with all customers again.\n\n:::warning Keep the filter table small\n`FILTER ( Sales, … )` goes through all sales lines and filters by all columns of the table. That is slow and can give surprising results. Filter **columns**, not whole fact tables.\n:::\n\n## Conditions over two columns\n\nThe financial year 2024-25 runs from April 2024 to March 2025. You need pairs of year and month:\n\n```\nSales FY 2024-25 =\nCALCULATE (\n    [Total Sales],\n    FILTER (\n        ALL ( 'Date'[Year], 'Date'[MonthNo] ),\n        ( 'Date'[Year] = 2024 && 'Date'[MonthNo] >= 4 )\n            || ( 'Date'[Year] = 2025 && 'Date'[MonthNo] <= 3 )\n    )\n)\n```\n\nThe result is ₹42,927,593. `ALL` with two columns returns each pair of values that exists. In unit 9 you learn time functions for this.\n\n## Step by step\n\n1. Write `Big Two Sales` with `KEEPFILTERS`, and a copy without it. Compare both in a table by category.\n2. Write `Sales of Big Customers` and put it in a card: ₹38,481,759.\n3. Count the customers:\n\n```\nBig Customers =\nCOUNTROWS (\n    FILTER (\n        VALUES ( Customers[CustomerID] ),\n        [Total Sales] > 1000000\n    )\n)\n```\n\n4. The card shows 27. Now put `[Big Customers]` in a table by category.\n5. Only Electronics still has a number, the other rows are empty. The limit is now tested **inside each category**, and nobody bought for more than one million in Furniture alone.\n6. If the limit should always look at all categories, remove this filter in the test: `CALCULATE ( [Total Sales], REMOVEFILTERS ( Products ) ) > 1000000`.\n\n## Where this is used\n\nPremium customers of a bank, students with an average above 75, doctors with more than 20 patients a day, products under a price limit that still follow the category slicer.\n\n## Guided practice\n\nA library wants the loans of \"active readers\": students with more than 10 loans. The measure `[Loans]` exists. A colleague writes `CALCULATE ( [Loans], [Loans] > 10 )` and gets an error. Repair it and say what happens when a month is chosen.\n\n:::solution\n```\nLoans of Active Readers =\nCALCULATE (\n    [Loans],\n    FILTER ( VALUES ( Students[StudentID] ), [Loans] > 10 )\n)\n```\nThe condition with a measure needs a list to test: the students. When a month is chosen, `[Loans]` counts only this month. So \"active\" then means more than 10 loans **in this month**. If the whole year should count, remove the month filter inside the test.\n:::\n\n## Independent practice\n\nWrite a measure `Expensive Sales` for products with a list price of 10,000 rupees or more. The total is ₹55,067,608. Show it by category and by product. Do you need `KEEPFILTERS`? Give a reason for each of the two tables.\n\n## Common mistakes\n\n- **Replacing the click of the reader by accident.** Think of `KEEPFILTERS` when the column can be on the page.\n- **Filtering the whole fact table.** One or two columns are enough.\n- **A limit without its context.** \"Above one million\" in which period, in which category?\n\n## Key takeaways\n\n- `KEEPFILTERS` adds a condition; without it the condition replaces.\n- A condition with a measure needs `FILTER` over a list.\n- The limit is tested in the context of the cell.\n\n## Homework\n\nSolve the lab challenges **A filter that does not overwrite** and **Do not filter the whole table**.",
+   "objectives": "Combine filters instead of overwriting\nUse a table as a filter",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does KEEPFILTERS do?",
+     "choices": [
+      "It copies the filter to another page",
+      "It stores the filters of the reader for the next visit",
+      "It removes all filters from the table",
+      "It joins the new condition with the existing filter"
+     ],
+     "correctIndex": 3,
+     "explanation": "Both conditions must be true. Nothing is overwritten."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "When do you need FILTER over a list in CALCULATE?",
+     "choices": [
+      "When the condition uses the sign =",
+      "When the condition contains a measure",
+      "When the condition contains a year",
+      "When the condition contains a text"
+     ],
+     "correctIndex": 1,
+     "explanation": "A short condition works only with columns. A measure must be tested for each entry of a list."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A measure uses `KEEPFILTERS ( Products[Category] = \"Furniture\" )`. What does the row \"Stationery\" show?",
+     "choices": [
+      "An empty cell",
+      "The sales of Furniture",
+      "The sales of both categories",
+      "The sales of Stationery"
+     ],
+     "correctIndex": 0,
+     "explanation": "No product is in both categories at the same time."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? With and without KEEPFILTERS, a card without any other filter shows the same number.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "There is no existing filter that could be kept or replaced."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `VALUES ( Customers[CustomerID] )` return inside a filter?",
+     "choices": [
+      "All customers, whatever has been chosen",
+      "Only the customers with at least one sale",
+      "The customers that are visible in the current context",
+      "The number of customers as one value"
+     ],
+     "correctIndex": 2,
+     "explanation": "VALUES respects the filters. ALL would ignore them."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why should you avoid `FILTER ( Sales, … )` as a filter argument?",
+     "choices": [
+      "It goes through all lines and filters by all columns",
+      "It can only be used in calculated columns",
+      "It changes the storage mode of the table",
+      "It always returns an empty table in a measure"
+     ],
+     "correctIndex": 0,
+     "explanation": "A filter over one or two columns is smaller, quicker and easier to understand."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "\"Customers above one million\" shows 27 in the card but only 3 in the row \"Electronics\". Why?",
+     "choices": [
+      "In the row the limit is divided by the number of categories",
+      "In the row customers are counted once for each order",
+      "In the row the limit is tested with the Electronics sales only",
+      "In the row only customers who buy nothing else are counted"
+     ],
+     "correctIndex": 2,
+     "explanation": "[Total Sales] inside FILTER is worked out in the context of the cell."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You want April 2024 to March 2025 with the columns Year and MonthNo. Why do two separate conditions, one for the year and one for the month, not work?",
+     "choices": [
+      "CALCULATE accepts only one condition for each date table",
+      "The allowed months depend on the year, so pairs must be tested",
+      "The second condition always replaces the first one",
+      "MonthNo is a number, and Year is stored as a text"
+     ],
+     "correctIndex": 1,
+     "explanation": "Year IN {2024, 2025} and month >= 4 would lose January to March 2025 and add April to December 2025."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "7.6 Expanded Tables and Relationships",
+   "position": 42,
+   "focus": "## Who did never buy anything?\n\nThe list has 150 customers, but only 144 of them appear in the sales. Who are the other 6? The answer lies between two tables. To find it, you must know how filters and rows move along a relationship.\n\n**Before you start:** finish lessons 4.3 and 7.2.\n\n![Three ways between the tables](/course-img/power-bi/7-6-p1.svg)\n\n## Filters travel down, rows need a function\n\n- A **filter** travels by itself from the one side to the many side: Products → Sales.\n- A **row context** does not travel. You call the other table with a function.\n\n| You are in | You want | Function |\n|---|---|---|\n| `Sales` (many side) | One value from `Products` | `RELATED ( Products[StandardCost] )` |\n| `Customers` (one side) | All sales lines of this customer | `RELATEDTABLE ( Sales )` |\n\n`RELATED` returns one value, because each line has exactly one product. `RELATEDTABLE` returns a table, so you need a function around it, such as `COUNTROWS`.\n\n## The expanded table\n\nThink of `Sales` as a wide table: each line also carries the columns of its product, store, customer and date. This is called the **expanded table**. It follows the active relationships from the many side to the one side. It explains three things:\n\n1. `RELATED` works from `Sales`: the columns are already \"there\".\n2. A filter on `Products[Category]` filters `Sales`: the column belongs to the expanded table.\n3. `REMOVEFILTERS ( Sales )` also removes filters on products, stores, customers and dates. That is often more than you wanted.\n\nIt does not work the other way: `Products` does not carry the columns of `Sales`.\n\n## Use the fact table as a filter\n\nA filter on the category does not reach `Customers`, because it stops at `Sales`. But if you give `Sales` to `CALCULATE` as a filter, its expanded table contains the customers too:\n\n```\nCustomers with Sales =\nCALCULATE (\n    COUNTROWS ( Customers ),\n    Sales\n)\n```\n\nBy category it shows 140, 141, 140 and 139, in the total 144. Without the second argument each row would show 150. For a simple count, `DISTINCTCOUNT ( Sales[CustomerID] )` is easier. The pattern helps when you need something from `Customers` itself, for example the number of segments.\n\n## Step by step\n\n1. Compare the real cost with the cost from the price list:\n\n```\nCost at Standard =\nSUMX (\n    Sales,\n    Sales[Quantity] * RELATED ( Products[StandardCost] )\n)\n```\n\n2. Put it beside `[Total Cost]`: ₹70,254,460 against ₹72,118,416. The difference is ₹1,863,956, because the purchase costs rose in 2025.\n3. Add `Date[Year]`. In 2024 both numbers are equal.\n4. Find the customers without sales:\n\n```\nNever Bought =\nCOUNTROWS (\n    FILTER (\n        Customers,\n        ISEMPTY ( RELATEDTABLE ( Sales ) )\n    )\n)\n```\n\n5. The card shows 6. Choose 2025 in a slicer. The number becomes larger. Now the measure means: no sales **in 2025**.\n6. Try `RELATED ( Sales[Quantity] )` in a column of `Products`. Power BI refuses it, because one product has many lines.\n\n:::note When RELATED does not work\n`RELATED` needs an active relationship to the one side. For an inactive relationship, a many-to-many relationship or tables without a relationship use `LOOKUPVALUE`, `TREATAS` or a better model.\n:::\n\n## Where this is used\n\nStudents without a submitted assignment, products without sales, real cost against planned cost, patients without a second visit, suppliers without an order.\n\n## Guided practice\n\n`Students` (one side) is related to `Attendance` (many side). The college wants (a) a column in `Students` with the number of attended days, and (b) a measure that counts attendance rows of students from the hostel (`Students[Hostel]` is \"Yes\"). Write both.\n\n:::solution\n(a) `Days = COUNTROWS ( RELATEDTABLE ( Attendance ) )` as a column in `Students`. (b) `CALCULATE ( COUNTROWS ( Attendance ), Students[Hostel] = \"Yes\" )`. The filter travels from `Students` to `Attendance` by itself, so `RELATED` is not needed. `COUNTROWS ( FILTER ( Attendance, RELATED ( Students[Hostel] ) = \"Yes\" ) )` gives the same number, but it goes through all rows.\n:::\n\n## Independent practice\n\nWrite a measure `Products Never Sold` that reacts to the slicers. Test it with one store and one month. Then write in one sentence what the number means with these filters.\n\n## Common mistakes\n\n- **RELATED from the one side.** There are many rows, so use `RELATEDTABLE`.\n- **REMOVEFILTERS ( Sales ) for a share of products.** It removes the year too.\n- **\"Never\" with a slicer.** With a year chosen it means \"not in this year\".\n\n## Key takeaways\n\n- Filters travel from one to many, a row context does not travel.\n- `RELATED` gets one value, `RELATEDTABLE` gets a table.\n- The fact table carries its dimensions with it: this is the expanded table.\n\n## Homework\n\nFinish **Assignment 7: Explain the context**. Use the words row context, filter context and transition in your explanations. Then solve the lab challenge **Go through fewer rows**.",
+   "objectives": "Explain how filters travel\nUse RELATED and RELATEDTABLE",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "You are in a row of Sales and need the category of the product. Which function helps?",
+     "choices": [
+      "RELATED",
+      "RELATEDTABLE",
+      "ALLSELECTED",
+      "DISTINCTCOUNT"
+     ],
+     "correctIndex": 0,
+     "explanation": "From the many side there is exactly one matching product, so RELATED returns one value."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does RELATEDTABLE return?",
+     "choices": [
+      "One value from the one side of a relationship",
+      "The number of tables that are connected",
+      "A table with the matching rows of the many side",
+      "A list of all relationships in the model"
+     ],
+     "correctIndex": 2,
+     "explanation": "For one customer it returns all of his or her sales lines."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? The expanded table of Products contains the columns of Sales.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Tables expand from the many side to the one side: Sales carries Products, not the other way."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "`CALCULATE ( [Total Sales], REMOVEFILTERS ( Sales ) )` stands in a table by category with a year slicer. What does it show?",
+     "choices": [
+      "The sales of the category in all years",
+      "The sales of all categories and all years",
+      "The sales of all categories in the chosen year",
+      "The sales of the category in the chosen year"
+     ],
+     "correctIndex": 1,
+     "explanation": "Removing the filters of the expanded table Sales also frees Products and Date."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A table by category shows `COUNTROWS ( Customers )`. Why is the number the same in each row?",
+     "choices": [
+      "The relationship between Customers and Sales is missing in the model",
+      "COUNTROWS always counts the complete table without any filter",
+      "Each customer bought at least one product in each of the categories",
+      "The filter on the category stops at Sales and does not reach Customers"
+     ],
+     "correctIndex": 3,
+     "explanation": "Filters travel from the one side to the many side, not back up to another dimension."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which measure counts products without sales in the chosen period?",
+     "choices": [
+      "COUNTROWS over FILTER of Products, where RELATEDTABLE of Sales is empty",
+      "DISTINCTCOUNT of the ProductID in Sales, minus the number of sales lines",
+      "COUNTROWS of Products, filtered with Sales as second argument of CALCULATE",
+      "COUNTROWS over FILTER of Sales, where RELATED of the product is empty"
+     ],
+     "correctIndex": 0,
+     "explanation": "You go through the list of all products and keep those with no matching sales lines."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why does `RELATED ( 'Date'[Month] )` in Sales give the month of the order and not of the shipping date?",
+     "choices": [
+      "RELATED can only read columns that are sorted by another column",
+      "RELATED always follows the relationship that was made first",
+      "RELATED chooses the earlier one of the two dates in each row",
+      "RELATED follows the active relationship, and that is the order date"
+     ],
+     "correctIndex": 3,
+     "explanation": "The relationship to ShipDate is inactive, so the expanded table does not use it."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "\"Never bought\" shows 6 without a slicer and 24 when 2024 is chosen. What does the 24 mean?",
+     "choices": [
+      "24 customers have never bought anything since the shop opened",
+      "24 customers have no sales in 2024, some of them bought in 2025",
+      "18 customers were deleted from the list of customers in 2024",
+      "24 customers bought in 2024 for the first time"
+     ],
+     "correctIndex": 1,
+     "explanation": "The slicer filters Sales, so the measure looks only at sales lines of 2024."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}
