@@ -164,6 +164,21 @@ body.v2 .chat-form input{background:#06152b;color:#eaf1fb;border-color:#1d3a63}
 .cb-pill #avmic[aria-pressed=false],.cb-pill #avcam[aria-pressed=false]{background:#e5484d!important}
 .cb-pill #avscreen[aria-pressed=true],.cb-pill #handbtn[aria-pressed=true]{background:#2f6fd6!important}
 .cb-pill[hidden]{display:none}
+/* Pen band (OneNote-style): ready pens and highlighters, top left beside the microphone / camera pill */
+.pband{position:absolute;top:10px;left:10px;z-index:7;display:flex;align-items:center;gap:1px;box-sizing:border-box;height:38px;padding:0 6px;background:rgba(13,39,72,.95);border-radius:14px;box-shadow:0 6px 20px rgba(6,21,43,.35)}
+.pband button{flex:1 1 30px;width:30px;min-width:22px;height:34px;padding:0;border:0;border-radius:8px;background:none;color:#e6eefb;cursor:pointer;display:grid;place-items:center}
+.pband button:hover{background:rgba(255,255,255,.12)}.pband button:focus-visible{outline:2px solid #8bb8ff;outline-offset:-2px}.pband button:disabled{opacity:.3;cursor:not-allowed}
+.pband button[aria-pressed=true]{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.pband svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pband .ink svg{width:20px;height:28px;stroke:#fff;stroke-width:1.3}
+.pband i{flex:none;width:1px;height:22px;margin:0 3px;background:rgba(255,255,255,.25)}
+@media (max-width:560px){.pband:not(.shut){padding:0 3px;gap:0}.pband:not(.shut) button{min-width:0;flex-basis:18px}.pband i{margin:0 1px}.pband .ink svg{width:16px;height:26px}.pband svg{width:15px}}
+.pband.shut{padding:0 3px}.pband.shut>:not([data-pb=open]),.pband:not(.shut)>[data-pb=open]{display:none}
+.cb-left:has(.qset:not([hidden])) .pband{z-index:36}
+.cb-left:has(.pband:not(.shut)) .tbx>:is([data-k=pen],[data-k=hl],[data-k=eraser],[data-k=laser]){display:none}
+.pbpop{position:absolute;z-index:37;width:212px;box-sizing:border-box;padding:10px;background:#fff;color:#0c1d3a;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.3);font-size:.8rem}.pbpop[hidden]{display:none}
+.pbpop div{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:4px 0 8px}.pbpop div.w{grid-template-columns:repeat(5,1fr);margin-bottom:0}
+.pbpop button{height:30px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;min-width:0;padding:0;cursor:pointer;display:grid;place-items:center}.pbpop button:hover{background:#eef3fb}.pbpop button[aria-pressed=true]{background:#dce8fd;box-shadow:inset 0 0 0 1.5px #2f6fd6}
+.pbpop span{display:block;border-radius:50%;box-shadow:0 0 0 1px rgba(12,29,58,.2)}.pbpop button.row{width:100%;justify-content:start;padding:0 8px;font-size:.88rem}
 .cb-rail{width:56px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-left:1px solid #1d3a63}
 .cb-rail{overflow-y:auto;scrollbar-width:none}.cb-rail::-webkit-scrollbar{display:none}
 .cb-rail button,.cb-rail a{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#9db4d6;background:none;border:0;cursor:pointer;font-size:1.15rem;position:relative;text-decoration:none}
@@ -234,7 +249,7 @@ body.v2 .chat-list{flex:1;overflow:auto;padding:12px}
 .cb-pg button{width:26px;height:26px;border-radius:50%;background:none;color:#fff;font-size:15px}.cb-pg button:hover{background:rgba(255,255,255,.15)}
 .cb-view{position:fixed;inset:4vh 4vw;z-index:80;background:#06152b;border:1px solid #1d3a63;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
 .cb-view header{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;color:#fff}.cb-view iframe{flex:1;border:0;background:#fff}
-body.embedv .cb-rail,body.embedv .cb-pill,body.embedv .cb-side,body.embedv .cb-head .cb-brand,body.embedv #extbtn,body.embedv .cb-timer{display:none!important}
+body.embedv .cb-rail,body.embedv .cb-pill,body.embedv .pband,body.embedv .cb-side,body.embedv .cb-head .cb-brand,body.embedv #extbtn,body.embedv .cb-timer{display:none!important}
 body.v2 #board .sb-stage{--sb-desk:#ffffff}
 body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius:999px;padding:4px 8px;top:12px;bottom:auto;left:auto;right:62px;transform:none}
 .cb-scrload{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#0c1d3a;color:#fff;font-size:15px;text-align:center}.cb-scrload[hidden]{display:none}
@@ -1575,7 +1590,9 @@ function screenTab(key, title, on) {
 $("#avscreen").onclick = () => AV.screen ? shareStop() : shareStart();
 
 // ---------- Drawing layer over Slides and screen shares (shared both ways) ----------
-const ANN = { layer: "", list: [], color: "#d62828", on: true, cur: null };
+const ANN = { layer: "", list: [], color: "#d62828", on: true, cur: null, w: 3 };
+const annHl = (st) => st.c === "#f5c400" || st.w >= 12; // highlighter ink on the drawing layer: the old yellow, or any wide stroke (pens stay under 12)
+const annHlOn = () => annHl({ c: ANN.color, w: ANN.w });
 function fitStage() {
   const w = $("#stagewrap"), cur = curTab(), v = $("#screenvid");
   const W = w.clientWidth - 8, H = w.clientHeight - 8;
@@ -1596,7 +1613,7 @@ function annMap(c) {
 function annLayer(layer) { ANN.under = layer; if (quizOpen()) layer = QS.view === "q" && QS.st.rid ? `qz:${QS.st.rid}:${QS.i}` : ""; if (layer === ANN.layer) return; ANN.layer = layer; ANN.cur = null; ANN.list = []; annDraw(); if (layer) sendMsg({ t: "annget", layer }); }
 function annStroke(cx, st) {
   const c = cx.canvas, p = st.p; if (p.length < 2) return; const { sx, sy, ox, oy } = annMap(c), X = (v) => v * sx + ox, Y = (v) => v * sy + oy;
-  cx.strokeStyle = (c.id === "qann" ? ANN.dark : c.id === "lann" && LS.dark) && ({ "#1f4fd1": "#6ea8ff", "#d62828": "#ff6b6b", "#1a8a3a": "#4ade80", "#1b1d24": "#ffffff" })[st.c] || st.c; cx.globalAlpha = st.c === "#f5c400" ? 0.45 : 1; cx.lineWidth = st.w * sx / 1000 * (st.c === "#f5c400" ? 4 : 1);
+  cx.strokeStyle = (c.id === "qann" ? ANN.dark : c.id === "lann" && LS.dark) && ({ "#1f4fd1": "#6ea8ff", "#d62828": "#ff6b6b", "#1a8a3a": "#4ade80", "#1b1d24": "#ffffff", "#1f4e79": "#8fc1ea" })[st.c] || st.c; cx.globalAlpha = annHl(st) ? 0.45 : 1; cx.lineWidth = st.w * sx / 1000 * (annHl(st) && st.w < 12 ? 4 : 1);
   cx.lineCap = cx.lineJoin = "round"; cx.beginPath(); cx.moveTo(X(p[0]), Y(p[1]));
   for (let i = 2; i < p.length; i += 2) cx.lineTo(X(p[i]), Y(p[i + 1]));
   if (p.length === 2) cx.lineTo(X(p[0]) + 0.1, Y(p[1])); cx.stroke(); cx.globalAlpha = 1;
@@ -1625,7 +1642,7 @@ function penBlocked() { // pressed on the board but can't write: say why (at mos
     const b = t && t.closest("#qsbody button,#qsbody input,#qsbody label,#qsbody summary,#qsbody a,#lscroll button,#lscroll summary,#lscroll a"); if (!b) return false; b.click(); return true; };
   c.addEventListener("pointerdown", (e) => { if (e.pointerType === "pen") penAt = Date.now(); if (ANN.on && !annCanDraw()) return penBlocked(); if (!ANN.on || ANN.erase) return;
     if (e.pointerType === "touch" && (ANN.cur || Date.now() - penAt < 500)) return; c.setPointerCapture(e.pointerId); curId = e.pointerId;
-    ANN.cur = { id: "a" + Math.random().toString(36).slice(2, 12), c: ANN.color, w: 3, p: pt(e) }; annDraw(); });
+    ANN.cur = { id: "a" + Math.random().toString(36).slice(2, 12), c: ANN.color, w: ANN.w, p: pt(e) }; annDraw(); });
   c.addEventListener("pointermove", (e) => { if (e.pointerType === "pen") penAt = Date.now(); if (!ANN.cur || e.pointerId !== curId) return; const q = pt(e), p = ANN.cur.p;
     if (Math.hypot(q[0] - p[p.length - 2], (q[1] - p[p.length - 1]) * annMap(c).sy / annMap(c).sx) > 0.002 && p.length < 3990) { p.push(q[0], q[1]); annDraw(); } });
   const up = (e) => { if (!ANN.cur || e.pointerId !== curId) return; const st = ANN.cur; ANN.cur = null;
@@ -1634,7 +1651,7 @@ function penBlocked() { // pressed on the board but can't write: say why (at mos
   c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
 });
 $("#annpen").onclick = () => { ANN.on = !ANN.on; $("#annpen").setAttribute("aria-pressed", String(ANN.on)); $("#ann").classList.toggle("off", !ANN.on); $("#qann").classList.toggle("off", !ANN.on); $("#lann").classList.toggle("off", !ANN.on); };
-document.querySelectorAll("[data-ac]").forEach((b) => b.onclick = () => { ANN.color = b.dataset.ac; document.querySelectorAll("[data-ac]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (!ANN.on) $("#annpen").click(); });
+document.querySelectorAll("[data-ac]").forEach((b) => b.onclick = () => { ANN.color = b.dataset.ac; ANN.w = 3; document.querySelectorAll("[data-ac]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (!ANN.on) $("#annpen").click(); });
 $("#annundo").onclick = () => ANN.layer && sendMsg({ t: "annclear", layer: ANN.layer });
 $("#annall").onclick = () => ANN.layer && confirm("Clear everyone's drawing on this page?") && sendMsg({ t: "annclear", layer: ANN.layer, all: true });
 $("#screenvid").addEventListener("resize", fitStage); window.addEventListener("resize", () => { if (!$("#stagewrap").hidden) fitStage(); });
@@ -2017,7 +2034,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   popS.innerHTML = [["line", "／ Line"], ["arrow", "↗ Arrow"], ["rect", "▭ Box"], ["ellipse", "◯ Circle"]].map(([k, t]) => `<button type="button" data-shape="${k}">${t}</button>`).join("");
   popG.innerHTML = [["Ruler", "📏 Ruler"], ["Protractor", "📐 Protractor"], ["Compass", "🧭 Compass"]].map(([k, t]) => `<button type="button" data-geo="${k}">${t}</button>`).join("");
   popE.style.width = "auto"; popE.innerHTML = '<button type="button" data-inkall style="color:#b42318;white-space:nowrap">🗑️ Delete all ink</button>';
-  const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", gap: "Insert space", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
+  const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", lasso: "Lasso select", gap: "Insert space", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
   const native = (label) => { const bar = q("#board .sb-bar"); return bar && [...bar.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || b.title || "").startsWith(label)); };
   const onStage = () => quizOpen() || lessonOpen() || !q("#stagewrap").hidden; // a drawing layer is on top (slides, graph, a live quiz…)
   const BOARD_ONLY = ["text", "shapes", "geo", "laser", "gap", "redo", "page", "math"];
@@ -2030,8 +2047,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
     closePops();
     if (onStage()) {
       if (k === "select") { ANN.erase = false; annOn(false); press("select"); return; }
-      if (k === "pen") { ANN.erase = false; if (ANN.color === "#f5c400") ANN.color = ANN.penColor || "#d62828"; annOn(true); press("pen"); return; }
-      if (k === "hl") { ANN.erase = false; ANN.penColor = ANN.color !== "#f5c400" ? ANN.color : ANN.penColor; ANN.color = "#f5c400"; annOn(true); press("hl"); return; }
+      if (k === "pen") { ANN.erase = false; if (annHlOn()) { ANN.color = ANN.penColor || "#d62828"; ANN.w = ANN.penW || 3; } annOn(true); press("pen"); return; }
+      if (k === "hl") { ANN.erase = false; if (!annHlOn()) { ANN.penColor = ANN.color; ANN.penW = ANN.w; ANN.color = ANN.hlColor || "#f5c400"; ANN.w = ANN.hlW || 3; } annOn(true); press("hl"); return; }
       if (k === "eraser") { ANN.erase = true; annOn(true); press("eraser"); return; }
       if (k === "undo") { annUndoLast(); return; } // the last stroke; the bin clears all your writing
       return;
@@ -2092,8 +2109,71 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
     const st = onStage();
     if (st !== lastStage) { lastStage = st; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => { b.disabled = st && BOARD_ONLY.includes(b.dataset.k); }); press(st ? (ANN.on ? "pen" : "select") : cur === "select" && !native("Select") ? "pen" : cur); }
     if (!st) { const bar = q("#board .sb-bar"); const on = bar && bar.querySelector('.sb-btn[aria-pressed="true"]'); if (on) { const lab = on.getAttribute("aria-label") || ""; const k = Object.keys(LABEL).find((x) => lab.startsWith(LABEL[x])); if (k && k !== cur && k !== "hand") press(k); } }
+    if (window.PB) PB.sync();
   }, 400);
   press("pen");
+  // ===== Pen band, like OneNote's: one tap picks a ready pen or highlighter; tapping the picked one again changes its
+  // colour and thickness (kept on this device). While it is open the bottom toolbox leaves out the same tools. =====
+  (function () {
+    const KEY = "sa-penband1", PENS = [["#1b1d24", 6], ["#1f4fd1", 6], ["#1a8a3a", 6], ["#d62828", 6], ["#e8710a", 6], ["#1f4e79", 6]], HLS = [["#22e03a", 28], ["#ffe600", 28], ["#ff9a1f", 28], ["#ff2e63", 28], ["#7cc8f5", 28]];
+    const PC = ["#1b1d24", "#6b7280", "#1f4fd1", "#1f4e79", "#0e9bb8", "#1a8a3a", "#6fbf1f", "#d62828", "#e8710a", "#8b4a1f", "#7a1fa2", "#d61f8d"], HC = ["#22e03a", "#ffe600", "#ff9a1f", "#ff2e63", "#7cc8f5", "#c79bff"], PW = [2, 3, 6, 9, 14], HW = [12, 18, 28, 40];
+    const S = { pen: PENS.map((x) => x.slice()), hl: HLS.map((x) => x.slice()), lp: -1, lh: 1, open: innerWidth > 820, openS: false };
+    const good = (a, n) => Array.isArray(a) && a.length === n && a.every((x) => Array.isArray(x) && /^#[0-9a-f]{6}$/i.test(x[0]) && x[1] >= 1 && x[1] <= 60);
+    try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v) { if (good(v.pen, 6)) S.pen = v.pen; if (good(v.hl, 5)) S.hl = v.hl; if (S.hl[v.lh]) S.lh = v.lh; if (typeof v.open === "boolean") S.open = v.open; S.openS = v.openS === true; } } catch (e) {}
+    let own = false; // a group student's own colour is for this class only, so it is never saved
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...S, pen: own ? S.pen.map((x, i) => (i ? x : PENS[0])) : S.pen })); } catch (e) {} };
+    const penI = (c) => `<svg viewBox="0 0 20 28"><path d="M4 1h12v7H4z" fill="${c}"/><path d="M4 8h12l-1.5 9L10 26l-4.5-9z" fill="#0d2748"/><path d="M10 26v-8"/><circle cx="10" cy="16" r="1.5"/></svg>`;
+    const hlI = (c) => `<svg viewBox="0 0 20 28"><path d="M3 1h14v9H3z" fill="${c}"/><path d="M3 10h14l-3.5 7h-7z" fill="#0d2748"/><path d="M6.5 17h7v5l-7 4z" fill="${c}"/></svg>`;
+    const band = el("div", "pband"); band.setAttribute("role", "toolbar"); band.setAttribute("aria-label", "Pens");
+    const Bt = (k, t, h, c = "") => `<button type="button" data-pb="${k}" class="${c}" title="${t}" aria-label="${t}">${h}</button>`;
+    band.innerHTML = Bt("open", "Show pens", ICON.pen) + Bt("undo", "Undo (Ctrl+Z)", ICON.undo) + Bt("select", "Select (V)", ICON.select) + Bt("lasso", "Lasso select (Q)", '<svg viewBox="0 0 24 24"><path stroke-dasharray="3.5 3" d="M7 17c-3-1.5-4-4-3-6.5C5.5 6 12 4 17 6s4.5 7 0 9c-3 1.3-7 1.3-10 0"/><path d="M7 17c0 2 1 3 2.5 3"/></svg>') + Bt("eraser", "Eraser (E) · tap again to clear ink", ICON.eraser) + "<i></i>"
+      + S.pen.map((x, i) => Bt("pen" + i, "Pen " + (i + 1) + " · tap again for colour and thickness", "", "ink")).join("") + "<i></i>" + Bt("laser", "Laser pointer (X)", ICON.laser) + "<i></i>"
+      + S.hl.map((x, i) => Bt("hl" + i, "Highlighter " + (i + 1) + " · tap again for colour and thickness", "", "ink")).join("") + Bt("close", "Hide pens", '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>');
+    const box = q(".cb-left"), pp = el("div", "pbpop"); pp.hidden = true; box.append(band, pp);
+    const get = (k) => band.querySelector(`[data-pb="${k}"]`), openKey = () => (onStage() && !quizOpen() ? "openS" : "open"); // graph, slides, website, lesson: shut until asked for, so it hides nothing there
+    const icons = () => { S.pen.forEach((x, i) => (get("pen" + i).innerHTML = penI(x[0]))); S.hl.forEach((x, i) => (get("hl" + i).innerHTML = hlI(x[0]))); };
+    // Left of the pill when it fits; on a narrow board, on its own line underneath. Shut: a small button beside the pill.
+    const place = () => {
+      const shut = !S[openKey()]; band.classList.toggle("shut", shut); const W = box.clientWidth, P = pill.offsetWidth ? pill.offsetLeft - (getComputedStyle(pill).transform === "none" ? 0 : pill.offsetWidth / 2) : W; // offsetLeft ignores the centring shift
+      let left = 10, top = 10, max = P - 20;
+      if (shut) { left = P > 60 ? (P === W ? 10 : P - band.offsetWidth - 8) : P + pill.offsetWidth + 8; } else if (max < 420) { top = W > 820 ? 52 : 90; max = W - 20; }
+      band.style.left = left + "px"; band.style.top = top + "px"; band.style.maxWidth = shut ? "none" : max + "px"; if (shut) pp.hidden = true;
+    };
+    const active = () => {
+      const near = (k, c) => { const a = S[k], l = k === "pen" ? S.lp : S.lh, i = a[l] && a[l][0] === c ? l : a.findIndex((x) => x[0] === c); return i < 0 ? "" : k + i; };
+      if (onStage()) return !ANN.on ? "select" : ANN.erase ? "eraser" : near(annHlOn() ? "hl" : "pen", ANN.color);
+      const k = B.board && B.board.ink ? B.board.ink() : null; if (!k) return ""; return k.tool === "pen" ? near("pen", k.color) : k.tool === "hl" ? near("hl", k.hl) : k.tool;
+    };
+    const sync = () => { const st = onStage(), a = active(); band.querySelectorAll("[data-pb]").forEach((b) => { const k = b.dataset.pb; if (k !== "undo" && k !== "close" && k !== "open") b.setAttribute("aria-pressed", String(k === a)); }); get("lasso").disabled = get("laser").disabled = st; place(); };
+    const annW = (k, s) => (k === "hl" ? Math.round(s * 0.6 + 5) : Math.max(1, Math.min(11, s / 2)));
+    const use = (k, i) => {
+      const [c, s] = S[k][i]; if (k === "pen") S.lp = i; else S.lh = i;
+      if (B.board) B.board.setInk(k, c, s, onStage()); // the board remembers it too, for when you go back to it
+      ANN[k === "pen" ? "penColor" : "hlColor"] = c; ANN[k === "pen" ? "penW" : "hlW"] = annW(k, s);
+      if (onStage()) { ANN.erase = false; ANN.color = c; ANN.w = annW(k, s); annOn(true); } else if (B.board) B.board.focus();
+      if (k === "pen") q("#tbxsw").style.background = c; press(k); save(); sync();
+    };
+    let ed = "";
+    const drawPop = (k, i) => { const [c, s] = S[k][i], ws = k === "pen" ? PW : HW;
+      pp.innerHTML = `<b>Colour</b><div>${(k === "pen" ? PC : HC).map((x) => `<button type="button" data-c="${x}" aria-label="Colour ${x}" aria-pressed="${x === c}"><span style="width:20px;height:20px;background:${x}"></span></button>`).join("")}</div><b>Thickness</b><div class="w">${ws.map((x, n) => `<button type="button" data-s="${x}" aria-label="Thickness ${n + 1} of ${ws.length}" aria-pressed="${x === s}"><span style="width:${5 + n * 4}px;height:${5 + n * 4}px;background:${c}"></span></button>`).join("")}</div>`; };
+    const pop = (k) => { if (!pp.hidden && ed === k) { pp.hidden = true; return; } ed = k;
+      if (k === "eraser") pp.innerHTML = '<button type="button" class="row" data-x="mine">🧽 Clear my writing on this page</button><button type="button" class="row" data-x="all" style="color:#b42318">🗑️ Delete all ink</button>'; else drawPop(k.replace(/\d/, ""), +k.slice(-1));
+      pp.hidden = false; const b = get(k); pp.style.left = Math.max(8, Math.min(box.clientWidth - 220, band.offsetLeft + b.offsetLeft - 90)) + "px"; pp.style.top = band.offsetTop + band.offsetHeight + 6 + "px"; };
+    band.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pb]"); if (!b || b.disabled) return; const k = b.dataset.pb, m = k.match(/^(pen|hl)(\d)$/), again = b.getAttribute("aria-pressed") === "true";
+      if (k === "open" || k === "close") { S[openKey()] = k === "open"; save(); return sync(); }
+      if ((m || k === "eraser") && again) return pop(k);
+      pp.hidden = true; if (m) return use(m[1], +m[2]); TBX.pick(k); sync();
+    });
+    band.addEventListener("contextmenu", (e) => { const b = e.target.closest("[data-pb]"); if (!b) return; e.preventDefault(); const k = b.dataset.pb, m = k.match(/^(pen|hl)(\d)$/); if (m) use(m[1], +m[2]); if (m || k === "eraser") { ed = ""; pop(k); } });
+    pp.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.x) { pp.hidden = true; return b.dataset.x === "all" ? deleteAllInk() : clearMine(); }
+      const k = ed.replace(/\d/, ""), i = +ed.slice(-1); if (b.dataset.c) { S[k][i][0] = b.dataset.c; if (k === "pen" && !i) own = false; } else S[k][i][1] = +b.dataset.s; icons(); use(k, i); drawPop(k, i); });
+    document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".pbpop,.pband")) pp.hidden = true; }, true);
+    const own0 = B.ownInk; B.ownInk = (hex) => { own0(hex); S.pen[0] = [hex, S.pen[0][1]]; own = true; icons(); };
+    let seen = null; // a new board: H gives the last highlighter used, while the pen keeps the colour the class starts with
+    window.PB = { sync() { if (B.board && B.board !== seen) { seen = B.board; const [c, s] = S.hl[S.lh]; if (seen.setInk) seen.setInk("hl", c, s, true); ANN.hlColor = c; ANN.hlW = annW("hl", s); } sync(); } };
+    icons(); sync(); new ResizeObserver(place).observe(box); new ResizeObserver(place).observe(pill);
+  })();
   // Paper style and "clear this page" move to Settings / Teacher controls.
   setTimeout(() => { const ps = q("#board .sb-paper"); if (ps) { const w = el("label", "btn", "📄 Paper "); w.style.cssText = "display:flex;gap:.5rem;align-items:center"; w.appendChild(ps); ps.style.cssText = "width:auto;max-width:none;height:32px;background:#123057;color:#fff;border-color:#1d3a63"; (q("#set-board") || st).appendChild(w); }
     const cl = native("Clear this page"); if (cl) { const x = el("button", "btn", "🧽 Clear this board page"); x.type = "button"; x.onclick = () => cl.click(); tc.appendChild(x); }

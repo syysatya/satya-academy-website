@@ -106,7 +106,7 @@
     var getStroke = window.PerfectFreehand.getStroke;
     var W = (opts.page && opts.page.w) || 1000, H = (opts.page && opts.page.h) || 1414;
     var pages = [{ strokes: [] }], paper = opts.paper || "grid";
-    var tool = "pen", color = opts.color || COLORS[0][0], sizeIx = 1;
+    var tool = "pen", color = opts.color || COLORS[0][0], sizeIx = 1, penW = 0, hlInk = null; // penW / hlInk: the pen band's own thickness and highlighter colour (0 / null: the colour and size buttons decide)
     var geo = {}, geoBtns = {}, geoDrag = null, CM = 40;
     var LIVE = !!opts.live, readOnly = false, remoteLive = {}, lasers = {}, lastView = "", textBox = null, cursors = {}, gapDrag = null;
     var undo = [], redo = [];
@@ -144,14 +144,14 @@
     var INKS = COLORS.slice(); if (!INKS.some(function (c) { return c[0] === color; })) INKS.push([color, "My colour"]); // group class: the student's own colour
     var colorBtns = INKS.map(function (c) {
       var b = h("button", "sb-color"); b.type = "button"; b.title = c[1]; b.setAttribute("aria-label", c[1] + " ink"); b.style.setProperty("--ink", c[0]);
-      b.addEventListener("click", function () { color = c[0]; if (tool === "eraser" || tool === "hand") setTool("pen"); paint(); root.focus({ preventScroll: true }); });
+      b.addEventListener("click", function () { color = c[0]; hlInk = null; if (tool === "eraser" || tool === "hand") setTool("pen"); paint(); root.focus({ preventScroll: true }); });
       bar.appendChild(b); return b;
     });
     bar.appendChild(h("span", "sb-sep"));
     var sizeBtns = [0, 1, 2].map(function (i) {
       var b = h("button", "sb-size", '<span style="width:' + (4 + i * 4) + "px;height:" + (4 + i * 4) + 'px"></span>'); b.type = "button";
       b.title = ["Thin", "Medium", "Thick"][i]; b.setAttribute("aria-label", b.title);
-      b.addEventListener("click", function () { sizeIx = i; paint(); root.focus({ preventScroll: true }); });
+      b.addEventListener("click", function () { sizeIx = i; penW = 0; hlInk = null; paint(); root.focus({ preventScroll: true }); });
       bar.appendChild(b); return b;
     });
     bar.appendChild(h("span", "sb-sep"));
@@ -678,12 +678,12 @@
       if (tool === "text") { var ht = hitItem(p, b.x, ly); openText(p, b.x, ly, ht && ht.k === "text" ? ht : null); return false; }
       var pr = e.pointerType === "pen" && e.pressure > 0 && e.pressure !== 0.5;
       var k = tool === "hl" ? "hl" : SHAPES[tool] ? tool : "pen";
-      var st = { id: newId(), by: opts.me, k: k, c: color, s: strokeSize(k === "hl" ? "hl" : k === "pen" ? "pen" : "line", sizeIx), pr: pr || e.pointerType === "pen", pts: [[r1(b.x), r1(ly), e.pointerType === "pen" ? e.pressure || 0.5 : 0.5]], _live: true, _n: ++counter };
+      var st = { id: newId(), by: opts.me, k: k, c: k === "hl" && hlInk ? hlInk.c : color, s: k === "hl" && hlInk ? hlInk.s : k === "pen" && penW ? penW : strokeSize(k === "hl" ? "hl" : k === "pen" ? "pen" : "line", sizeIx), pr: pr || e.pointerType === "pen", pts: [[r1(b.x), r1(ly), e.pointerType === "pen" ? e.pressure || 0.5 : 0.5]], _live: true, _n: ++counter };
       if (SHAPES[k]) st.pts.push(st.pts[0].slice());
       var canSnap = k === "pen" || k === "hl" || k === "line", snapFn = null, snap = null;
       if (canSnap && geo.ruler && (snap = rulerSnap(b.x, b.y))) snapFn = rulerSnap;
       else if (canSnap && geo.protractor && (snap = armSnap(b.x, b.y))) snapFn = armSnap; // along the protractor's set angle
-      if (snap) { st.k = "line"; st.s = strokeSize("line", sizeIx); st.pts = [[r1(snap.x), r1(snap.y - pageTop(p)), 0.5], [r1(snap.x), r1(snap.y - pageTop(p)), 0.5]]; }
+      if (snap) { st.k = "line"; st.s = k === "pen" && penW ? penW : strokeSize("line", sizeIx); st.pts = [[r1(snap.x), r1(snap.y - pageTop(p)), 0.5], [r1(snap.x), r1(snap.y - pageTop(p)), 0.5]]; }
       live = { p: p, st: st, id: e.pointerId, touch: e.pointerType === "touch" };
       if (snap) live.ruler = snapFn;
       request(); return true;
@@ -718,7 +718,7 @@
         if (!live || !live.st || live.st.k !== "pen" || opts.smartShapes === false) return;
         var sh = recognize(live.st.pts);
         if (!sh) return;
-        live.shape = { id: live.st.id, by: live.st.by, k: sh.k, c: live.st.c, s: SIZES.line[sizeIx], pr: false, _live: true, _n: live.st._n,
+        live.shape = { id: live.st.id, by: live.st.by, k: sh.k, c: live.st.c, s: penW || SIZES.line[sizeIx], pr: false, _live: true, _n: live.st._n,
           pts: sh.pts.map(function (q) { return [r1(q[0]), r1(q[1]), 0.5]; }) };
         if (opts.onLive) opts.onLive({ st: ser(live.shape, live.p) });
         request();
@@ -1202,6 +1202,9 @@
       addImage: addImage, expectPages: expectPages, page: { w: W, h: H }, scrollToPage: scrollToPage, currentPage: function () { return currentPage(); },
       getData: getData, setData: setData, toImages: toImages,
       isEmpty: function () { return pages.every(function (p) { return !p.strokes.length; }); },
+      // Pen band: a pen or highlighter with its own colour and thickness. quiet: remember it without picking the tool up.
+      setInk: function (k, c, sz, quiet) { if (k === "hl") hlInk = { c: c, s: sz }; else { color = c; penW = sz; } if (quiet) paint(); else setTool(k); },
+      ink: function () { return { tool: tool, color: color, hl: hlInk ? hlInk.c : color }; },
       setTool: setTool, clearInk: clearInk, undo: doUndo, redo: doRedo, focus: function () { root.focus({ preventScroll: true }); },
       destroy: function () { ro.disconnect(); root.innerHTML = ""; root.classList.remove("sb"); }
     };
