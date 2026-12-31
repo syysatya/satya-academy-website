@@ -135,9 +135,9 @@ function findLesson(id) {
 async function packBanner(courseId) {
   const box = $("#packbox"); if (!box) return;
   let d; try { d = await api("/api/course-packs/" + courseId); } catch (e) { return; }
-  const todo = d.packs.filter((p) => p.newQuestions || p.newFrqs || p.newLabs || p.newWork || p.newLessons);
+  const todo = d.packs.filter((p) => p.newQuestions || p.newFrqs || p.newLabs || p.newWork || p.newLessons || p.newSheets);
   if (!todo.length || !box.isConnected) return;
-  box.innerHTML = `<div class="banner warn"><div><strong>New content is ready to load.</strong> ${todo.map((p) => p.topics === 0 ? `${esc(p.name)}: ${p.newLessons} lessons in the outline, ${p.newLabs} practice challenges and ${p.newWork} graded assignments` : !p.newQuestions && !p.newFrqs ? `${esc(p.name)}: ${p.newLessons} lessons` : `${esc(p.name)}: ${p.newQuestions} quiz questions and ${p.newFrqs} free-response questions for ${p.found} topics`).join(". ")}. Your own lesson text, notes and questions are kept.</div><button class="btn" type="button" id="loadpack">Load content</button></div>`;
+  box.innerHTML = `<div class="banner warn"><div><strong>New content is ready to load.</strong> ${todo.map((p) => p.topics === 0 ? `${esc(p.name)}: ${p.newLessons} lessons in the outline, ${p.newLabs} practice challenges and ${p.newWork} graded assignments` : !p.newQuestions && !p.newFrqs ? `${esc(p.name)}: ${[p.newLessons && `${p.newLessons} lessons`, p.newSheets && `${p.newSheets} interactive worksheets`].filter(Boolean).join(" and ")}` : `${esc(p.name)}: ${p.newQuestions} quiz questions and ${p.newFrqs} free-response questions for ${p.found} topics`).join(". ")}. Your own lesson text, notes, questions and worksheets are kept.</div><button class="btn" type="button" id="loadpack">Load content</button></div>`;
   // Every unit is loaded, not just the ones listed: repeating is safe and fills question-bank copies an earlier load missed.
   $("#loadpack").addEventListener("click", (e) => guarded(e.target, async () => { 
     const all = [...todo, ...d.packs.filter((p) => !todo.includes(p))], b = e.target; // the new units first
