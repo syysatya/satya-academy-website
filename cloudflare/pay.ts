@@ -82,7 +82,9 @@ export async function payLines(db: D1Database, teachers: PayTeacher[], monthIn: 
       if (!Number(r.hasLog) && Number(r.needsLog) && students > 0 && String(r.endAt) >= glimpseStart) line.noLog = true;
       if (r.other && !r.firstAt) line.other = String(r.other);
       if (!t.isAdmin && line.startAt < t.since) line.early = true;
-      const said = decisions.get(t.id)?.[key]; // the admin can leave out a class someone else taught
+      // The admin can leave out a class someone else may have taught (the only classes with Pay / Don't pay buttons). On any
+      // other class a saved choice was about the ₹100 no-show fee, before the mark was changed to Present: ignore it.
+      const said = line.early || line.other ? decisions.get(t.id)?.[key] : undefined;
       if (typeof said === "boolean") { line.decided = said; if (!said) line.amount = 0; }
     }
     out.get(t.id)!.push(line);
