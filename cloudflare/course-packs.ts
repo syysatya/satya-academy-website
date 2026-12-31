@@ -42,6 +42,15 @@ import preCalc11_6 from "../content/pre-calculus-11/packs/unit-6.json" with { ty
 import preCalc11_7 from "../content/pre-calculus-11/packs/unit-7.json" with { type: "json" };
 import preCalc11_8 from "../content/pre-calculus-11/packs/unit-8.json" with { type: "json" };
 import preCalc11_9 from "../content/pre-calculus-11/packs/unit-9.json" with { type: "json" };
+import math8_1 from "../content/math-8/packs/unit-1.json" with { type: "json" };
+import math8_2 from "../content/math-8/packs/unit-2.json" with { type: "json" };
+import math8_3 from "../content/math-8/packs/unit-3.json" with { type: "json" };
+import math8_4 from "../content/math-8/packs/unit-4.json" with { type: "json" };
+import math8_5 from "../content/math-8/packs/unit-5.json" with { type: "json" };
+import math8_6 from "../content/math-8/packs/unit-6.json" with { type: "json" };
+import math8_7 from "../content/math-8/packs/unit-7.json" with { type: "json" };
+import math8_8 from "../content/math-8/packs/unit-8.json" with { type: "json" };
+import math8_9 from "../content/math-8/packs/unit-9.json" with { type: "json" };
 import excel1 from "../content/excel/packs/unit-1.json" with { type: "json" };
 import excel2 from "../content/excel/packs/unit-2.json" with { type: "json" };
 import excel3 from "../content/excel/packs/unit-3.json" with { type: "json" };
@@ -74,7 +83,7 @@ function calculus(course: string, bc: boolean): Pack[] {
   return CALC.map((u) => ({ course, name: u.name, create: true, topics: u.topics.filter((t) => bc || !t.bc).map((t) => ({ ...t, position: position++ })) })).filter((u) => u.topics.length);
 }
 const PACKS: (Pack | Extras)[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack, ...calculus("AP Calculus AB", false), ...calculus("AP Calculus BC", true), geometry1 as Pack, geometry2 as Pack, geometry3 as Pack, geometry4 as Pack, geometry5 as Pack, geometry6 as Pack, geometry7 as Pack, geometry8 as Pack, geometry9 as Pack, geometry10 as Pack,
-  ...([preCalc11_1, preCalc11_2, preCalc11_3, preCalc11_4, preCalc11_5, preCalc11_6, preCalc11_7, preCalc11_8, preCalc11_9] as Pack[]), excel1 as Pack, excel2 as Pack, excel3 as Pack, excel4 as Pack, excel5 as Pack, excel6 as Pack, sat1 as Pack, sat2 as Pack, sat3 as Pack, sat4 as Pack, sat5 as Pack, sat6 as Pack, sat7 as Pack, sat8 as Pack, satTests as Pack, powerBiWork as Extras, powerBi1 as Pack]; // Power BI: the outline comes before the lesson text
+  ...([preCalc11_1, preCalc11_2, preCalc11_3, preCalc11_4, preCalc11_5, preCalc11_6, preCalc11_7, preCalc11_8, preCalc11_9] as Pack[]), ...([math8_1, math8_2, math8_3, math8_4, math8_5, math8_6, math8_7, math8_8, math8_9] as unknown as Pack[]), excel1 as Pack, excel2 as Pack, excel3 as Pack, excel4 as Pack, excel5 as Pack, excel6 as Pack, sat1 as Pack, sat2 as Pack, sat3 as Pack, sat4 as Pack, sat5 as Pack, sat6 as Pack, sat7 as Pack, sat8 as Pack, satTests as Pack, powerBiWork as Extras, powerBi1 as Pack]; // Power BI: the outline comes before the lesson text
 const FRQ_MINUTES = 17;
 
 // "**Medium · Calculator** · " in front of a lesson question, like the Low/Medium/High labels of the Class 10 course.
@@ -140,17 +149,19 @@ async function status(db: D1Database, courseId: number, pack: Pack | Extras) {
       (SELECT COUNT(*) FROM json_each(?5) j WHERE ${has} AND NOT EXISTS (SELECT 1 FROM bank_questions b JOIN bank_skills s ON s.id=b.skill_id JOIN lessons l ON l.id=s.lesson_id WHERE l.course_id=?1 AND l.title=${J("lesson")} AND b.type=${J("type")} AND b.stem=${J("stem")})) AS ex`)
     .bind(courseId, JSON.stringify(f.topics.map((t) => ({ lesson: t.lesson }))), JSON.stringify(f.qs.map((q) => ({ lesson: q.lesson, tagged: q.tagged }))), JSON.stringify(f.frqs.map((q) => ({ lesson: q.lesson, stem: q.stem }))), JSON.stringify(f.extra.map((q) => ({ lesson: q.lesson, type: q.type, stem: q.stem })))).first<{ ls: number; qs: number; fr: number; ex: number }>();
   const ls = pack.create ? pack.topics.length : r?.ls, qs = (r?.qs ?? 0) + (r?.ex ?? 0), fr = r?.fr;
-  return { name: pack.name, topics: pack.topics.length, found: ls ?? 0, newQuestions: qs ?? 0, newFrqs: fr ?? 0 };
+  return { name: pack.name, topics: pack.topics.length, found: ls ?? 0, newQuestions: qs ?? 0, newFrqs: fr ?? 0, newLessons: pack.create ? pack.topics.length - (r?.ls ?? 0) : 0 };
 }
 
 export async function loadPack(db: D1Database, courseId: number, pack: Pack) {
   const f = flat(pack);
   const topics = JSON.stringify(f.topics);
+  // A course that already has this unit keeps its own spelling of the name ("Unit 1 - X" or "Unit 1 – X"), so students' learning plans still point at it.
+  const unit = (pack.create && (await db.prepare("SELECT title FROM course_units WHERE course_id=?1 AND REPLACE(title,'–','-')=REPLACE(?2,'–','-') ORDER BY position,id LIMIT 1").bind(courseId, pack.name).first<string>("title"))) || pack.name;
   await db.batch([
     ...(pack.create ? [
-      db.prepare("INSERT OR IGNORE INTO course_units (course_id,position,title) VALUES (?,?,?)").bind(courseId, f.topics[0].pos, pack.name),
+      db.prepare("INSERT OR IGNORE INTO course_units (course_id,position,title) VALUES (?,?,?)").bind(courseId, f.topics[0].pos, unit),
       db.prepare(`INSERT INTO lessons (course_id,position,title,unit_title,content,objectives,published) SELECT ?1,${J("pos")},${J("lesson")},?3,${J("focus")},${J("obj")},1 FROM json_each(?2) j
-        WHERE NOT EXISTS (SELECT 1 FROM lessons l WHERE l.course_id=?1 AND l.title=${J("lesson")})`).bind(courseId, topics, pack.name),
+        WHERE NOT EXISTS (SELECT 1 FROM lessons l WHERE l.course_id=?1 AND l.title=${J("lesson")})`).bind(courseId, topics, unit),
       db.prepare(`UPDATE lessons SET objectives=(SELECT ${J("obj")} FROM json_each(?2) j WHERE ${J("lesson")}=lessons.title) WHERE course_id=?1 AND COALESCE(objectives,'')='' AND title IN (SELECT ${J("lesson")} FROM json_each(?2) j)`).bind(courseId, topics),
     ] : []),
     // Lesson text: add the exam-focus section once, below whatever is there.

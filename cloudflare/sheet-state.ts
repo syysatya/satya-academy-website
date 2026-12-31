@@ -87,3 +87,19 @@ export async function sheetStates(db: D1Database, userId: number, only?: { cours
   mine.sort((a, b) => (rank.get(a.lessonId) ?? 1e6) - (rank.get(b.lessonId) ?? 1e6));
   return { plans: plans.map((p) => ({ id: Number(p.id), title: String(p.title) })), items: only?.sheetId ? items : mine };
 }
+
+// Kept here, not in learn-sheets.ts, because platform.ts uses it and learn-sheets.ts needs platform.ts first.
+// The worksheets of a whole course for the course page, by lesson: name, kind, and what this student can open. Homework shows only once it is given.
+export async function courseSheets(env: { DB: D1Database; LEARN_SHEETS?: string; SHEETS_OPEN?: string }, user: { id: number; role: string }, courseId: number): Promise<Map<number, Row[]>> {
+  const out = new Map<number, Row[]>(); if (env.LEARN_SHEETS !== "on" || !user.id) return out;
+  const { results } = await env.DB.prepare("SELECT s.id, s.token, s.title, s.kind, s.lesson_id AS lessonId FROM lesson_sheets s JOIN lessons l ON l.id = s.lesson_id WHERE l.course_id = ? AND s.status = 'live' ORDER BY CASE s.kind WHEN 'notes' THEN 0 WHEN 'practice' THEN 1 ELSE 2 END, s.id").bind(courseId).all<Row>();
+  if (!results.length) return out;
+  const all = user.role === "admin" || env.SHEETS_OPEN === "on", can = new Map(all ? [] : (await sheetStates(env.DB, user.id, { courseId })).items.map((x) => [x.id, x] as const));
+  for (const s of results) {
+    const x = can.get(Number(s.id)), state = all ? "open" : x?.access || (s.kind === "homework" ? "not_given" : "locked");
+    if (state === "not_given") continue;
+    const k = Number(s.lessonId); if (!out.has(k)) out.set(k, []);
+    out.get(k)!.push({ title: s.title, kind: s.kind, state, done: !!x?.done, token: state === "open" ? s.token : "" }); // a locked worksheet's link is not sent
+  }
+  return out;
+}
