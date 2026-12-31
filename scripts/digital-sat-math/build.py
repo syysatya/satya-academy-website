@@ -35,7 +35,7 @@ def check(expr, answer, stem):
     got = eval(expr, dict(ENV)); key = number(answer)
     if isinstance(got, (bool, sp.logic.boolalg.BooleanAtom)): assert bool(got), ("check failed", expr, stem)
     else: assert key is not None and sp.simplify(sp.nsimplify(got) - key) == 0, ("answer key differs", got, answer, stem)
-FILES = {1: ("unit-1a.md", "unit-1b.md"), 2: ("unit-2a.md", "unit-2b.md"), 3: ("unit-3a.md", "unit-3b.md"), 4: ("unit-4a.md", "unit-4b.md"), 5: ("unit-5a.md", "unit-5b.md"), 6: ("unit-6a.md", "unit-6b.md"), 7: ("unit-7a.md", "unit-7b.md"), 8: ("unit-8a.md", "unit-8b.md")}  # finished units
+FILES = {1: ("unit-1a.md", "unit-1b.md"), 2: ("unit-2a.md", "unit-2b.md"), 3: ("unit-3a.md", "unit-3b.md"), 4: ("unit-4a.md", "unit-4b.md"), 5: ("unit-5a.md", "unit-5b.md"), 6: ("unit-6a.md", "unit-6b.md"), 7: ("unit-7a.md", "unit-7b.md"), 8: ("unit-8a.md", "unit-8b.md"), 9: ("unit-9a.md", "unit-9b.md")}  # finished units
 COUNT = {"checked": 0, "total": 0}
 def questions(text):
     out = []
