@@ -26,10 +26,16 @@ test("loading keeps the course's own units and topics, and worksheets appear on 
     INSERT INTO student_plans (user_id,course_id,units) VALUES (2,22,'[{"unitId":709,"include":true},{"unitId":785,"include":false}]');`);
   const env = { DB, LEARN_SHEETS: "on", FILES: { put: async () => {} } };
   const call = async (h, path, who, body) => { const r = await h(new Request("https://x" + path, { method: body ? "POST" : "GET", headers: { Cookie: "sa_session=" + who, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }), env); assert.equal(r.status, 200, path); return r.json(); };
+  // Imported too early, as on the live site: saved without a lesson, then filed when the lessons are loaded.
+  const early = "=== 1.2 Naming the Moves: Class Notes | notes | Math 8 IM | 1.2 Naming the Moves ===\n[[ans: 1]]\n", imp = (text) => call(handleLearnSheets, "/api/teach/lsheets/bulk", A, { text });
+  await imp(early + "=== 11.2 Series: Class Notes | notes | Calculus II | 11.2 Series ===\n[[ans: 1]]\n"); assert.equal(one("SELECT COUNT(*) FROM lesson_sheets WHERE lesson_id IS NULL"), 2);
   assert.equal((await call(handleCoursePacks, "/api/course-packs/22", A)).packs.reduce((s, p) => s + p.newLessons, 0), 126);
   for (let i = 0; i < 2; i++) assert.ok((await call(handleCoursePacks, "/api/course-packs/22", A, {})).packs.every((p) => !p.newLessons));
   assert.equal(one("SELECT COUNT(*) FROM lessons WHERE course_id=22"), 126); assert.equal(one(`SELECT COUNT(*) FROM lessons WHERE unit_title='${old}'`), 17);
   assert.equal(one("SELECT title FROM bank_skills WHERE id=3472"), "1.1 Moving in the Plane"); assert.equal(one("SELECT COUNT(*) FROM bank_skills WHERE lesson_id IS NOT NULL"), 126);
+  assert.equal(one("SELECT l.title FROM lesson_sheets s JOIN lessons l ON l.id=s.lesson_id"), "1.2 Naming the Moves"); assert.equal(one("SELECT COUNT(*) FROM lesson_sheets WHERE lesson_id IS NULL"), 1);
+  DB.raw.exec("UPDATE lesson_sheets SET lesson_id=NULL WHERE title LIKE '1.2%'"); assert.equal((await imp(early)).results[0].status, "updated"); // importing it again files it too, with no second copy
+  assert.equal(one("SELECT COUNT(*) FROM lesson_sheets WHERE title LIKE '1.2%'"), 1); assert.equal(one("SELECT COUNT(*) FROM lesson_sheets WHERE lesson_id IS NULL"), 1);
   const file = process.env.MATH8_SHEETS; // a real worksheet file can be tried here too
   const text = file && existsSync(file) ? readFileSync(file, "utf8") : ["notes", "practice", "homework"].map((k) => `=== S ${k} | ${k} | Math 8 IM | 1.1 Moving in the Plane ===\n[[ans: 1]]\n`).join("");
   const done = await call(handleLearnSheets, "/api/teach/lsheets/bulk", A, { text }); assert.ok(done.results.every((r) => r.status === "created" && !r.message), JSON.stringify(done.results));
@@ -37,4 +43,8 @@ test("loading keeps the course's own units and topics, and worksheets appear on 
   const want = [["notes", "open", true], ["practice", "locked", false]]; // homework that is not given is not listed
   assert.deepEqual(st(await call(handleLearn, "/api/learn/courses/22", S)), want); assert.deepEqual(st(await call(handlePlatform, "/api/student/courses/22", S)), want);
   assert.ok(first(await call(handleLearn, "/api/learn/courses/22", A)).every((x) => x.token));
+});
+
+test("the loader has no LIKE pattern built from a title: Cloudflare D1 refuses patterns over 50 bytes", () => {
+  assert.doesNotMatch(readFileSync(new URL("../cloudflare/course-packs.ts", import.meta.url), "utf8"), /LIKE [a-z]+\.[a-z]+\s*\|\|/i);
 });
