@@ -3,4 +3,5 @@ import work from "../content/power-bi/packs/course-work.json" with { type: "json
 import unit1 from "../content/power-bi/packs/unit-1.json" with { type: "json" };
 import unit2 from "../content/power-bi/packs/unit-2.json" with { type: "json" };
 import unit3 from "../content/power-bi/packs/unit-3.json" with { type: "json" };
-export const POWER_BI: unknown[] = [work, unit1, unit2, unit3];
+import unit4 from "../content/power-bi/packs/unit-4.json" with { type: "json" };
+export const POWER_BI: unknown[] = [work, unit1, unit2, unit3, unit4];
