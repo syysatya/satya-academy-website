@@ -106,3 +106,14 @@ test("classes from before the teacher's account was added wait for the admin's c
   const p = await slip(); assert.deepEqual([p.toCheck, p.total, p.classes], [0, 1300, 2]);
   assert.equal((await call("/api/teach/earnings?month=" + M, undefined, priya)).body.total, 1300);
 });
+
+test("Don't pay on a no-show does not carry over when the class is changed to Present", async () => {
+  const { add, mark, call, slip, approve } = setup();
+  add(1, "cA", M, 2); mark(1); // the teacher was not on the class board (e.g. it was held on Google Meet)
+  await call("/api/admin/payroll/save", { teacherId: 5, month: M, decisions: { 1: false } });
+  assert.equal((await slip()).total, 0);
+  mark(1, "present");
+  const p = await slip(); assert.deepEqual([p.total, p.classes, p.lines[0].kind, p.lines[0].decided], [650, 1, "class", undefined]);
+  assert.equal((await call("/api/teach/earnings?month=" + M, undefined, priya)).body.total, 650);
+  assert.equal((await approve()).status, 200);
+});
