@@ -321,7 +321,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
     }
     // Save one sheet; with the same teacher, title and lesson an existing sheet is updated instead of duplicated.
     const save = async (title: string, source: string, kind: string, lessonId: number, id = 0): Promise<{ id: number; token: string; updated: boolean; waiting: boolean }> => {
-      if (!id) { const ex = await db.prepare("SELECT id FROM lesson_sheets WHERE teacher_id = ? AND title = ? AND COALESCE(lesson_id, 0) = ? AND kind = ?").bind(t.id, title, lessonId, kind).first<Row>(); if (ex) id = Number(ex.id); }
+      if (!id) { const ex = await db.prepare("SELECT id FROM lesson_sheets WHERE teacher_id = ? AND title = ? AND COALESCE(lesson_id, 0) IN (?, 0) AND kind = ? ORDER BY lesson_id IS NULL LIMIT 1").bind(t.id, title, lessonId, kind).first<Row>(); if (ex) id = Number(ex.id); }
       if (id && !t.isAdmin && (await db.prepare("SELECT status FROM lesson_sheets WHERE id = ? AND teacher_id = ?").bind(id, t.id).first("status")) === "live") { // in use: students keep the approved text until the admin accepts the change
         await db.prepare("UPDATE lesson_sheets SET draft = ?, review_note = '' WHERE id = ?").bind(JSON.stringify({ title, source, kind, lessonId, lesson_id: lessonId || null }), id).run();
         return { id, token: String(await db.prepare("SELECT token FROM lesson_sheets WHERE id = ?").bind(id).first("token")), updated: true, waiting: true };

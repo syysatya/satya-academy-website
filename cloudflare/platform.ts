@@ -7,6 +7,7 @@ import type { Env } from "./worker";
 import { teacherLogin, startTeacherSession, teacherCookie } from "./teachers";
 import { homeworkHandedIn, ownerOf } from "./homework";
 import { releaseCalendars, restoreCalendars } from "./calendar-off";
+import { courseSheets } from "./sheet-state";
 
 type Role = "admin" | "student";
 export interface User { id: number; username: string; display_name: string; role: Role; must_change_password: number }
@@ -508,7 +509,8 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
     const course = await db.prepare(
       `SELECT c.id, c.title, c.description, c.grade FROM courses c JOIN enrollments e ON e.course_id = c.id AND e.user_id = ? WHERE c.id = ? AND c.published = 1`).bind(user.id, id).first();
     if (!course) return fail("Course not found.", 404);
-    const [lessons, assignments] = await Promise.all([
+    const [sheets, lessons, assignments] = await Promise.all([
+      courseSheets(env, user, id).catch((e) => { console.error("Course worksheets", e); return new Map<number, unknown[]>(); }),
       db.prepare(
         `SELECT l.id, l.title, l.unit_title AS unitTitle, l.content <> '' AS hasContent, l.video_url AS videoUrl, l.file_key AS fileKey, l.file_name AS fileName,
                 CASE WHEN lp.user_id IS NULL THEN 0 ELSE 1 END AS completed,
@@ -524,7 +526,7 @@ async function studentRoutes(request: Request, env: Env, user: User, p: string, 
     ]);
     // Graded course work (exams, projects) has its own page, /course-work, which also hides exams that are not open yet.
     const graded = new Set((await db.prepare("SELECT x.assignment_id AS id FROM course_assessments x JOIN assignments a ON a.id = x.assignment_id WHERE a.course_id = ?").bind(id).all<{ id: number }>().catch(() => ({ results: [] as { id: number }[] }))).results.map((r) => r.id));
-    return json({ course, lessons: lessons.results, assignments: assignments.results.filter((a) => !graded.has(Number(a.id))) });
+    return json({ course, lessons: lessons.results.map((l) => ({ ...l, sheets: sheets.get(Number(l.id)) || [] })), assignments: assignments.results.filter((a) => !graded.has(Number(a.id))) });
   }
   if (method === "POST" && (m = p.match(/^\/api\/student\/lessons\/(\d+)\/complete$/))) {
     const b = await readJson(request);

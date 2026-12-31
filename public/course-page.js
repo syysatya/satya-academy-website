@@ -57,6 +57,10 @@
   const SORTS = { order: ["In order", (u) => u.i], share: ["Exam share", (u) => -mid(u)], progress: ["Progress", (u) => -u.done / u.lessons.length], name: ["Name", null] };
   const view = { id: 0, sort: "order", flip: false, open: new Set() }; // kept while the page is redrawn
 
+  // Interactive worksheets of a topic, opened straight from the course page (cloudflare/sheet-state.ts, courseSheets).
+  const SHEET = { notes: "Class notes", practice: "Practice", homework: "Homework" };
+  const sheetsRow = (l) => (!l.sheets || !l.sheets.length || l.locked ? "" : `<span class="cp-sheets" role="group" aria-label="Worksheets">${l.sheets.map((s) => { const name = esc(SHEET[s.kind] || "Worksheet");
+    return s.token ? `<a class="chip${s.done ? " ok" : ""}" href="/learn-sheet?t=${s.token}" title="${esc(s.title)}">${s.done ? "✓" : "✏️"} ${name}</a>` : `<span class="chip" title="Opens when you finish the worksheet before it, or when your teacher unlocks it">🔒 ${name}</span>`; }).join("")}</span>`);
   function topic(l, o) {
     const b = best(l), link = `/learn#/l/${l.id}`, bits = [l.questionCount ? `${l.questionCount}-question quiz` : ready(l) ? "Lesson" : "Coming soon"];
     if (b !== null) bits.push(`best ${b}%`);
@@ -64,7 +68,7 @@
     const chip = l.locked ? '<span class="chip">🔒 Locked</span>' : l.completed ? `<span class="chip ok">✓ ${GOOD[l.mastery] || "Done"}</span>` : b !== null ? '<span class="chip warn">80% needed</span>' : "";
     return `<li class="cp-topic${l.locked ? " locked" : ""}" id="lesson-${l.id}"><span class="cp-dot ${l.completed ? "done" : b !== null ? "doing" : ""}" aria-hidden="true"></span>
       <div class="main">${l.locked ? `<strong title="Opens when you finish the lesson before it">${esc(l.title)}</strong>` : `<a href="${link}">${esc(l.title)}</a>`}
-        <span class="muted">${bits.join(" · ")}${!l.locked && l.fileKey ? ` · <a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Notes</a>` : ""}${!l.locked && l.videoUrl ? ` · <a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Video</a>` : ""}</span></div>
+        <span class="muted">${bits.join(" · ")}${!l.locked && l.fileKey ? ` · <a href="${fileUrl(l.fileKey)}" target="_blank" rel="noopener">Notes</a>` : ""}${!l.locked && l.videoUrl ? ` · <a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Video</a>` : ""}</span>${sheetsRow(l)}</div>
       ${chip}${o.onDone && !l.questionCount && !l.locked ? `<button class="btn secondary small" type="button" data-done="${l.id}" data-state="${l.completed ? 1 : 0}">${l.completed ? "Undo" : "Mark as done"}</button>` : ""}</li>`;
   }
   function unitCard(u, o, isNext, tag) {
