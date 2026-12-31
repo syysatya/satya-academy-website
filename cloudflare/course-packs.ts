@@ -5,6 +5,8 @@
 // Routes (admin): GET and POST /api/course-packs/<courseId>   (POST {pack: name} loads one unit)
 import type { Env } from "./worker";
 import { currentUser, fail, json } from "./platform";
+import { scoredCount } from "./sheet-state";
+import math8Sheets1 from "../content/math-8/worksheets/unit-1.json" with { type: "json" };
 import apPrecalc1 from "../content/ap-precalculus/packs/unit-1.json" with { type: "json" };
 import apPrecalc2 from "../content/ap-precalculus/packs/unit-2.json" with { type: "json" };
 import apPrecalc3 from "../content/ap-precalculus/packs/unit-3.json" with { type: "json" };
@@ -76,14 +78,15 @@ interface Work { code: string; component: string; title: string; unit: string; i
 interface Lab { lab: string; code: string; category: string; difficulty: string; title: string; problem: string; dataset: string; expected: string; checkpoint: string; answer: number; tolerance: number; hints: string[]; solution: string; explanation: string; criteria: string[]; version: string }
 export interface Extras { course: string; name: string; topics: Topic[]; outline: { units: { pos: number; title: string; description: string }[]; lessons: { pos: number; lesson: string; unit: string; minutes: number; obj: string }[] }; grading: { weights: Record<string, number>; pass: number; merit: number; distinction: number; attendance: number }; work: Work[]; labs: Lab[] }
 const isExtras = (p: Pack | Extras): p is Extras => "labs" in p;
-export interface Pack { course: string; name: string; create?: boolean; calculator?: number; topics: Topic[] } // calculator: 1 when a calculator is allowed on every question (Digital SAT)
+export interface PackSheet { lesson: string; title: string; kind: string; source: string }
+export interface Pack { course: string; name: string; create?: boolean; calculator?: number; topics: Topic[]; sheets?: PackSheet[] } // calculator: 1 when a calculator is allowed on every question (Digital SAT)
 const CALC = [apCalc0, apCalc1, apCalc2, apCalc3, apCalc4, apCalc5, apCalc6, apCalc7, apCalc8, apCalc9, apCalc10] as { name: string; topics: Topic[] }[];
 function calculus(course: string, bc: boolean): Pack[] {
   let position = 0; // Unit 0 comes first, so topic 1.1 is number 1, as in the AB course already on the site
   return CALC.map((u) => ({ course, name: u.name, create: true, topics: u.topics.filter((t) => bc || !t.bc).map((t) => ({ ...t, position: position++ })) })).filter((u) => u.topics.length);
 }
 const PACKS: (Pack | Extras)[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack, ...calculus("AP Calculus AB", false), ...calculus("AP Calculus BC", true), geometry1 as Pack, geometry2 as Pack, geometry3 as Pack, geometry4 as Pack, geometry5 as Pack, geometry6 as Pack, geometry7 as Pack, geometry8 as Pack, geometry9 as Pack, geometry10 as Pack,
-  ...([preCalc11_1, preCalc11_2, preCalc11_3, preCalc11_4, preCalc11_5, preCalc11_6, preCalc11_7, preCalc11_8, preCalc11_9] as Pack[]), ...([math8_1, math8_2, math8_3, math8_4, math8_5, math8_6, math8_7, math8_8, math8_9] as unknown as Pack[]), excel1 as Pack, excel2 as Pack, excel3 as Pack, excel4 as Pack, excel5 as Pack, excel6 as Pack, sat1 as Pack, sat2 as Pack, sat3 as Pack, sat4 as Pack, sat5 as Pack, sat6 as Pack, sat7 as Pack, sat8 as Pack, satTests as Pack, powerBiWork as Extras, powerBi1 as Pack]; // Power BI: the outline comes before the lesson text
+  ...([preCalc11_1, preCalc11_2, preCalc11_3, preCalc11_4, preCalc11_5, preCalc11_6, preCalc11_7, preCalc11_8, preCalc11_9] as Pack[]), ...([{ ...math8_1, sheets: math8Sheets1 }, math8_2, math8_3, math8_4, math8_5, math8_6, math8_7, math8_8, math8_9] as unknown as Pack[]), excel1 as Pack, excel2 as Pack, excel3 as Pack, excel4 as Pack, excel5 as Pack, excel6 as Pack, sat1 as Pack, sat2 as Pack, sat3 as Pack, sat4 as Pack, sat5 as Pack, sat6 as Pack, sat7 as Pack, sat8 as Pack, satTests as Pack, powerBiWork as Extras, powerBi1 as Pack]; // Power BI: the outline comes before the lesson text
 const FRQ_MINUTES = 17;
 
 // "**Medium · Calculator** · " in front of a lesson question, like the Low/Medium/High labels of the Class 10 course.
@@ -149,7 +152,24 @@ async function status(db: D1Database, courseId: number, pack: Pack | Extras) {
       (SELECT COUNT(*) FROM json_each(?5) j WHERE ${has} AND NOT EXISTS (SELECT 1 FROM bank_questions b JOIN bank_skills s ON s.id=b.skill_id JOIN lessons l ON l.id=s.lesson_id WHERE l.course_id=?1 AND l.title=${J("lesson")} AND b.type=${J("type")} AND b.stem=${J("stem")})) AS ex`)
     .bind(courseId, JSON.stringify(f.topics.map((t) => ({ lesson: t.lesson }))), JSON.stringify(f.qs.map((q) => ({ lesson: q.lesson, tagged: q.tagged }))), JSON.stringify(f.frqs.map((q) => ({ lesson: q.lesson, stem: q.stem }))), JSON.stringify(f.extra.map((q) => ({ lesson: q.lesson, type: q.type, stem: q.stem })))).first<{ ls: number; qs: number; fr: number; ex: number }>();
   const ls = pack.create ? pack.topics.length : r?.ls, qs = (r?.qs ?? 0) + (r?.ex ?? 0), fr = r?.fr;
-  return { name: pack.name, topics: pack.topics.length, found: ls ?? 0, newQuestions: qs ?? 0, newFrqs: fr ?? 0, newLessons: pack.create ? pack.topics.length - (r?.ls ?? 0) : 0 };
+  return { name: pack.name, topics: pack.topics.length, found: ls ?? 0, newQuestions: qs ?? 0, newFrqs: fr ?? 0, newLessons: pack.create ? pack.topics.length - (r?.ls ?? 0) : 0, newSheets: await newSheets(db, courseId, pack) };
+}
+
+// Interactive worksheets that come with a pack (content/<course>/worksheets), for lessons of this course. One that is already there, by lesson, title and type, is left as it is:
+// students may have answered it, and the teacher may have edited it.
+const NEW_SHEETS = (j: string) => `FROM json_each(${j}) j JOIN lessons l ON l.id=(SELECT MIN(x.id) FROM lessons x WHERE x.course_id=?1 AND x.title=json_extract(j.value,'$.lesson'))
+  WHERE NOT EXISTS (SELECT 1 FROM lesson_sheets s WHERE s.lesson_id=l.id AND s.title=json_extract(j.value,'$.title') AND s.kind=json_extract(j.value,'$.kind'))`;
+async function newSheets(db: D1Database, courseId: number, pack: Pack): Promise<number> {
+  if (!pack.sheets?.length) return 0;
+  const heads = pack.sheets.map(({ lesson, title, kind }) => ({ lesson, title, kind })), missing = await db.prepare(`SELECT COUNT(*) AS n ${NEW_SHEETS("?2")}`).bind(courseId, JSON.stringify(heads)).first<number>("n");
+  const lessons = await db.prepare("SELECT COUNT(*) AS n FROM json_each(?2) j WHERE EXISTS (SELECT 1 FROM lessons x WHERE x.course_id=?1 AND x.title=json_extract(j.value,'$.lesson'))").bind(courseId, JSON.stringify(heads)).first<number>("n");
+  return (missing ?? 0) + (pack.create ? heads.length - (lessons ?? 0) : 0); // lessons that are not loaded yet will bring theirs
+}
+async function loadSheets(db: D1Database, courseId: number, pack: Pack, teacherId: number) {
+  if (!pack.sheets?.length || !teacherId) return;
+  await db.prepare(`INSERT INTO lesson_sheets (token,teacher_id,title,source,kind,lesson_id,status,scored)
+    SELECT lower(hex(randomblob(12))),?3,json_extract(j.value,'$.title'),json_extract(j.value,'$.source'),json_extract(j.value,'$.kind'),l.id,'live',json_extract(j.value,'$.scored') ${NEW_SHEETS("?2")} ORDER BY j.key`)
+    .bind(courseId, JSON.stringify(pack.sheets.map((s) => ({ ...s, scored: scoredCount(s.source) }))), teacherId).run();
 }
 
 export async function loadPack(db: D1Database, courseId: number, pack: Pack) {
@@ -227,7 +247,7 @@ export async function handleCoursePacks(request: Request, env: Env): Promise<Res
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
     const body = (await request.json().catch(() => ({}))) as { pack?: string }; // one unit at a time keeps each request small
     if (body && body.pack) packs = packs.filter((p) => p.name === body.pack);
-    try { for (const p of packs) await (isExtras(p) ? loadExtras(env.DB, courseId, p) : loadPack(env.DB, courseId, p)); return json({ packs: await Promise.all(packs.map((p) => status(env.DB, courseId, p))) }); }
+    try { for (const p of packs) await (isExtras(p) ? loadExtras(env.DB, courseId, p) : loadPack(env.DB, courseId, p).then(() => loadSheets(env.DB, courseId, p, user.id))); return json({ packs: await Promise.all(packs.map((p) => status(env.DB, courseId, p))) }); }
     catch (e) { // busy: the page waits a little and asks again (loading is safe to repeat)
       if (!/overloaded|reset|timeout|exceeded|Network connection lost/i.test(String(e))) throw e;
       console.warn("Course pack: database busy", String(e)); return fail("The database is busy. Please try again in a minute.", 503, "busy");
