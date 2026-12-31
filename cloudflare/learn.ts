@@ -5,6 +5,7 @@ import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
 import { aiGrade, canMark } from "./practice";
 import { lessonSheetStatus, sheetsOn, sheetsOpen } from "./learn-sheets";
+import { courseSheets } from "./sheet-state";
 
 type Row = Record<string, unknown>;
 const MAX_QUESTIONS = 50;
@@ -102,8 +103,8 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
       LEFT JOIN lesson_quiz_results r ON r.lesson_id=l.id AND r.user_id=?1
       WHERE l.course_id=?2 ${admin ? "" : "AND l.published=1"} ORDER BY l.position,l.id`).bind(user.id, course.id).all();
     const units = await db.prepare("SELECT title,description FROM course_units WHERE course_id=? ORDER BY position,id").bind(course.id).all().catch(() => ({ results: [] }));
-    const sheetCounts = new Map<number, number>(!SHEETS ? [] : (await db.prepare("SELECT s.lesson_id AS id, COUNT(*) AS n FROM lesson_sheets s JOIN lessons l ON l.id = s.lesson_id WHERE l.course_id = ? GROUP BY s.lesson_id").bind(course.id).all<Row>().catch(() => ({ results: [] as Row[] }))).results.map((r) => [Number(r.id), Number(r.n)]));
-    return json({ course, lessons: (results as Row[]).map((l) => ({ ...l, sheetCount: sheetCounts.get(Number(l.id)) || 0 })), units: units.results, role: user.role });
+    const sheets = await courseSheets(env, user, Number(course.id)).catch((e) => { console.error("Course worksheets", e); return new Map<number, Row[]>(); });
+    return json({ course, lessons: (results as Row[]).map((l) => ({ ...l, sheets: sheets.get(Number(l.id)) || [] })), units: units.results, role: user.role });
   }
 
   // ---- One lesson: content, quiz questions (without answers), the student's result ----
