@@ -1,0 +1,625 @@
+{
+ "course": "Advanced Power BI – Business Intelligence, DAX & Enterprise Analytics",
+ "name": "Unit 5: Advanced Data Modelling and Semantic Models",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "5.1 Many-to-Many and Bridge Tables",
+   "position": 25,
+   "focus": "## One customer, two clubs\n\nA customer is in the Festival Club and also gets the Newsletter. How much do the club members buy? And the newsletter readers? If you add both results, you count this customer twice. Such cases are everywhere: students and courses, doctors and hospitals, films and actors.\n\n**Before you start:** finish Unit 4. Open a copy of `godavari-model.pbix`.\n\n![A bridge table connects two sides](/course-img/power-bi/5-1-p1.svg)\n\n## Recognise the situation\n\nSay two sentences: *One customer can be in many groups. One group can have many customers.* If both are true, it is **many-to-many**.\n\nThere are two different kinds:\n\n| Kind | Example | Solution |\n|---|---|---|\n| Two dimensions belong together | Customers and groups | **Bridge table** with one row for each pair |\n| Two facts have different detail | Sales by store, targets by region | A **shared dimension** with one row for each region |\n\n## Step by step: build a bridge\n\n1. **Home** → **Enter data**. Create the table `Groups`:\n\n| GroupID | Group |\n|---|---|\n| 1 | Festival Club |\n| 2 | Newsletter |\n\n2. **Enter data** again. Create the bridge `Members`. Customer 1002 is in both groups:\n\n| CustomerID | GroupID |\n|---|---|\n| 1001 | 1 |\n| 1002 | 1 |\n| 1002 | 2 |\n| 1003 | 2 |\n\n3. In the Model view connect `Groups[GroupID]` to `Members[GroupID]`, and `Customers[CustomerID]` to `Members[CustomerID]`. Both lines are 1 : \\*, Single.\n4. Put `Groups[Group]` and `[Total Sales]` in a table. Both rows show the same number: the filter stops at `Members`, because it cannot go up to the one side `Customers`.\n5. Open this way for one measure:\n\n```\nGroup Sales =\nCALCULATE (\n    [Total Sales],\n    CROSSFILTER ( Members[CustomerID], Customers[CustomerID], BOTH )\n)\n```\n\n6. Hide the table `Members`. Readers do not need it.\n\n| Group | Group Sales |\n|---|---|\n| Festival Club | ₹1,039,131 |\n| Newsletter | ₹2,160,181 |\n| Both groups selected in a slicer | ₹2,334,910 |\n\nAdd the two rows by hand and you get ₹3,199,312. That is more, because the ₹864,402 of customer 1002 are in both rows. Power BI counts them once when both groups are selected. **This is not an error.** Write a note under the visual: \"Customers can be in several groups.\"\n\nWithout a selection, the total of the table shows the sales of **all** customers, also of those without a group. Decide if your readers expect this.\n\n## The second kind: a shared dimension\n\n`Stores` has several rows for the region South, and `Targets` has one row for each region and month. Connecting them directly gives \\* : \\*. Better: in Power Query make a reference of `Stores`, keep only the column `Region` and remove duplicates. The new table `Region` filters `Stores` and `Targets`, each with 1 : \\*. Use `Region[Region]` in your visuals.\n\n:::note And the cardinality \\* : \\* itself?\nPower BI allows it. The relationship is then *limited*: rows without a partner do not appear under (Blank), so missing keys are easy to overlook. A bridge or a shared dimension shows more clearly what happens.\n:::\n\n## Where this is used\n\nBank accounts with two owners, patients with several diagnoses, students in several clubs, products with several labels such as \"new\" and \"organic\".\n\n## Guided practice\n\nTwo owners share a bank account with ₹1,00,000. The report shows ₹1,00,000 for each of them. The manager wants the rows to add up to the total. What can you do?\n\n:::solution\nAdd a column `Share` to the bridge, for example 0.5 for each owner. The shares of one account must add up to 1. The measure multiplies the balance by the share, so each owner shows ₹50,000 and the sum is right. The bank must decide the rule. Without a rule, keep the full balance and explain that the rows overlap.\n:::\n\n## Independent practice\n\nAdd a third group \"Students\" with the customers 1003 and 1004. Say **before** you look which rows change and which do not. Then check.\n\n## Common mistakes\n\n- **Setting the bridge to Both for the whole model.** It works, but other measures change too. Start with the measure.\n- **Repeated pairs in the bridge.** The same customer and the same group must appear only once.\n- **Repairing a total that is not wrong.** Overlapping groups do not add up.\n\n## Key takeaways\n\n- Two dimensions: bridge. Two facts with different detail: shared dimension.\n- `CROSSFILTER` opens the way for one measure.\n- Tell the readers when rows overlap.\n\n## Homework\n\nStart **Assignment 5**: build the groups, the bridge and the measure, and write two sentences that explain the total.",
+   "objectives": "Recognise many-to-many situations\nSolve them with a bridge table",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does one row of a bridge table stand for?",
+     "choices": [
+      "One group with the number of its members",
+      "One pair, for example one customer in one group",
+      "One sale with the name of the customer",
+      "One customer with all groups in a single text"
+     ],
+     "correctIndex": 1,
+     "explanation": "The bridge has a row for each combination that exists."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which situation is many-to-many?",
+     "choices": [
+      "A product and its only category",
+      "An order and its order lines",
+      "Students and the courses that they attend",
+      "A store and the city in which it stands"
+     ],
+     "correctIndex": 2,
+     "explanation": "A student attends several courses, and a course has several students."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Group A shows ₹300 and group B ₹500, but both together show ₹650. What is the reason?",
+     "choices": [
+      "The relationship to the date table is inactive",
+      "Some customers are in both groups and are counted once",
+      "The measure rounds the values of each group",
+      "The bridge has lost some of its rows"
+     ],
+     "correctIndex": 1,
+     "explanation": "₹150 belong to customers who are in both groups. The total counts them only once."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Groups filters Members, but the sales are the same for each group. What is missing?",
+     "choices": [
+      "A way for the filter from Members to Customers",
+      "A sort column in the table Groups",
+      "A second copy of the table Sales",
+      "A relationship between Groups and the date table"
+     ],
+     "correctIndex": 0,
+     "explanation": "Members is on the many side of Customers. CROSSFILTER opens this direction for a measure."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? If the rows of overlapping groups do not add up to the total, the measure must be wrong.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Members of several groups appear in several rows, but only once in the total."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Sales are stored by store, targets by region. What connects both cleanly?",
+     "choices": [
+      "A relationship from Targets to Products",
+      "A bridge with one row for each sale",
+      "A calculated column with the target in Sales",
+      "A table with one row for each region"
+     ],
+     "correctIndex": 3,
+     "explanation": "The shared dimension Region filters the stores and the targets, each with one to many."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A joint account belongs to three owners, and the rows for the owners must add up to the balance. What do you add?",
+     "choices": [
+      "A share in the bridge that adds up to 1 for each account",
+      "A relationship in both directions for all tables",
+      "A measure that divides the total by the number of accounts",
+      "A third key column in the fact table"
+     ],
+     "correctIndex": 0,
+     "explanation": "With weights each owner gets a part, and the parts add up to the full balance."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why can a relationship with the cardinality many-to-many hide a data problem?",
+     "choices": [
+      "It deletes the rows that have no partner",
+      "It cannot be used together with any measure",
+      "Rows without a partner are not shown under (Blank)",
+      "It turns all keys into whole numbers"
+     ],
+     "correctIndex": 2,
+     "explanation": "A limited relationship adds no blank row, so missing keys are easy to overlook."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.2 Role-Playing and Inactive Relationships",
+   "position": 26,
+   "focus": "## Ordered in January, shipped in February\n\nThe sales team counts an order on the day it was placed. The warehouse counts it on the day it left. Both are right, and both want a chart by month. For January 2024 the first one shows ₹3,298,098, the second one ₹2,602,584. One date table must play two roles.\n\n**Before you start:** finish lesson 4.4. Your model has the dashed line from `Date` to `Sales[ShipDate]`.\n\n![Two ways to use several dates](/course-img/power-bi/5-2-p1.svg)\n\n## Why one line is dashed\n\nBetween two tables only **one** relationship can be active. If both were active, a filter on January would be unclear: ordered or shipped in January? So the others are **inactive** and wait until a measure calls them.\n\nA dimension that is used in several meanings is called a **role-playing dimension**. Examples: order date and shipping date, airport of departure and arrival, doctor who examines and doctor who operates.\n\n## Step by step: wake up the second relationship\n\n1. In the Model view click on the dashed line. In the properties you see `ShipDate` and **Make this relationship active**: not ticked. Leave it so.\n2. Write the measure:\n\n```\nShipped Sales =\nCALCULATE (\n    [Total Sales],\n    USERELATIONSHIP ( Sales[ShipDate], 'Date'[Date] )\n)\n```\n\n3. Make a table with `Date[YearMonth]`, `[Total Sales]` and `[Shipped Sales]`.\n4. Compare January 2024: ₹3,298,098 ordered, ₹2,602,584 shipped. Late January orders left in February.\n5. Look at the end of the table. There is a row without a month. It holds 42 lines that were not shipped before the end of the data. Their `ShipDate` is empty.\n\n`USERELATIONSHIP` changes nothing in the model. It works only inside `CALCULATE` (and similar functions), and the relationship must already exist.\n\n## One date table or two?\n\n| | One table and a measure | Two date tables |\n|---|---|---|\n| Reader chooses | One slicer for time | Two slicers: order date, ship date |\n| Question \"ordered in March, shipped in April\" | Difficult | Easy |\n| Measures | One more for each role | The same measure for each role |\n| Model | Small and clear | More tables, needs good names |\n\n**Rule:** if the roles are compared on the same time axis, use one table. If readers want to filter both dates at the same time, make a second table.\n\nFor a second table, make a reference of `Date` in Power Query and call it `Ship Date`. Rename its columns too: `Ship Month`, `Ship Year`. Otherwise nobody knows which \"Month\" is on the page.\n\n## A measure that compares both dates\n\n```\nAverage Days to Ship =\nAVERAGEX (\n    FILTER ( Sales, NOT ISBLANK ( Sales[ShipDate] ) ),\n    DATEDIFF ( Sales[OrderDate], Sales[ShipDate], DAY )\n)\n```\n\nThis needs no second relationship. Both dates stand in the same row.\n\n## Where this is used\n\nLogistics (ordered, shipped, delivered), schools (applied, admitted, left), accounting (invoice date and payment date), hospitals (admission and discharge).\n\n## Guided practice\n\nA college wants a chart by month with two lines: applications (by `AppliedOn`) and admissions (by `AdmittedOn`). Both dates are in the table `Applications`. How do you build it?\n\n:::solution\nUse one date table on the axis. `AppliedOn` gets the active relationship, `AdmittedOn` the inactive one. Measure 1: `COUNTROWS ( Applications )`. Measure 2: the same inside `CALCULATE` with `USERELATIONSHIP` for `AdmittedOn`, and only for rows in which `AdmittedOn` is not empty. Two date tables would not work well here, because one axis cannot belong to both.\n:::\n\n## Independent practice\n\nWrite a measure `Open Lines`: the number of sales lines without a shipping date. Then show it by order month. In which month are nearly all of them, and why?\n\n## Common mistakes\n\n- **Making the dashed line active to repair one chart.** All other measures change at the same moment.\n- **Using USERELATIONSHIP without a relationship.** Draw the inactive line first.\n- **Two date tables with the same column names.** Readers choose the wrong one.\n\n## Key takeaways\n\n- One active relationship between two tables, the others are inactive.\n- `USERELATIONSHIP` uses an inactive one for one measure.\n- Two filters at the same time need two tables.\n\n## Homework\n\nSolve the lab challenge **Sales by shipping date**. Then write three sentences: which date should the sales team use, which one the warehouse, and what must stand in the title of the chart?",
+   "objectives": "Use one date table for several dates\nSwitch relationships in a measure",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "How many active relationships can exist directly between two tables?",
+     "choices": [
+      "Two",
+      "One for each date column",
+      "As many as you need",
+      "One"
+     ],
+     "correctIndex": 3,
+     "explanation": "All further relationships between the same two tables are inactive."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which function uses an inactive relationship in a measure?",
+     "choices": [
+      "USERELATIONSHIP",
+      "COUNTROWS",
+      "DATEDIFF",
+      "RELATED"
+     ],
+     "correctIndex": 0,
+     "explanation": "It is written inside CALCULATE and needs the two related columns."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is a role-playing dimension?",
+     "choices": [
+      "A dimension that changes its rows each month",
+      "A dimension that is used in several meanings",
+      "A dimension that is hidden from all readers",
+      "A dimension that only certain roles can open"
+     ],
+     "correctIndex": 1,
+     "explanation": "For example, one date table serves as order date and as shipping date."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Readers want to choose \"ordered in March\" and \"shipped in April\" at the same time. What fits best?",
+     "choices": [
+      "One slicer that contains both months",
+      "Two date tables, one for each date",
+      "A measure that adds both months together",
+      "One date table with two active relationships"
+     ],
+     "correctIndex": 1,
+     "explanation": "Two independent filters need two tables, each with its own active relationship."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? USERELATIONSHIP changes the model, so all other measures use the other date from then on.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It works only while this one measure is calculated."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A measure by shipping date shows an amount in a row without a month. What are these sales?",
+     "choices": [
+      "Lines that were shipped on a holiday",
+      "Lines that were deleted by the relationship",
+      "Lines that belong to the previous year",
+      "Lines that have no shipping date yet"
+     ],
+     "correctIndex": 3,
+     "explanation": "An empty date finds no partner in the date table, so the amount appears under (Blank)."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "One axis shows months, one line counts applications and the other one admissions. Why is a single date table better here?",
+     "choices": [
+      "Admissions are always later than applications",
+      "Inactive relationships are faster than active ones",
+      "Both lines need the same axis",
+      "Two date tables cannot be loaded in one file"
+     ],
+     "correctIndex": 2,
+     "explanation": "An axis comes from one column. One date table can serve both measures, the second one with USERELATIONSHIP."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which question about two dates needs no second relationship at all?",
+     "choices": [
+      "The average number of days between order and shipping",
+      "The sales by month of the shipping date",
+      "The number of lines shipped in each quarter",
+      "The shipped sales of the last financial year"
+     ],
+     "correctIndex": 0,
+     "explanation": "Both dates are in the same row of Sales, so the difference is worked out row by row."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.3 Slowly Changing Dimensions",
+   "position": 27,
+   "focus": "## When the past changes by itself\n\nOn 1 July the company moves the Desk Lamp from Furniture to Electronics. The next morning the report for **last year** shows different numbers. Nobody sold anything new. The past has changed, because the product table only knows today.\n\n**Before you start:** finish lesson 4.5. You need to know what a surrogate key is.\n\n![Two ways to treat a change](/course-img/power-bi/5-3-p1.svg)\n\n## Type 1 and type 2\n\nA **slowly changing dimension** (SCD) is a dimension whose descriptions change now and then: a customer moves, an employee changes the department, a product gets another category.\n\n| | Type 1 | Type 2 |\n|---|---|---|\n| What happens | The old value is overwritten | A new row is added |\n| Old sales appear under | The value of today | The value of that time |\n| Rows for each product | One | One for each version |\n| Key | Product code is enough | Surrogate key is needed |\n| Good for | Corrected spelling | A real change that matters |\n\n**Ask the business, not the computer:** \"Should last year's report look the same tomorrow?\" If yes, you need type 2.\n\n## What it does to our numbers\n\nThe Desk Lamp changes on 1 July 2025. These are the sales of both years:\n\n| Category | Type 1 (today) | Type 2 (at that time) |\n|---|---|---|\n| Electronics | ₹46,779,270 | ₹45,774,393 |\n| Furniture | ₹19,569,612 | ₹20,574,489 |\n\nThe total is the same in both columns. Only the place of the lamp is different.\n\n## Step by step: build type 2 in Power Query\n\n1. In a copy of your file make a new query `ProductHistory`. It gives the lamp (`P11`) two versions:\n\n```\nlet\n    Names = {\"ProductID\", \"Product\", \"Category\", \"ValidFrom\", \"ValidTo\"},\n    Base = Table.SelectColumns(Products, {\"ProductID\", \"Product\", \"Category\"}),\n    AddFrom = Table.AddColumn(Base, \"ValidFrom\", each #date(2024, 1, 1), type date),\n    AddTo = Table.AddColumn(AddFrom, \"ValidTo\", each\n        if [ProductID] = \"P11\" then #date(2025, 6, 30) else #date(9999, 12, 31), type date),\n    NewVersion = #table(Names, { {\"P11\", \"Desk Lamp\", \"Electronics\", #date(2025, 7, 1), #date(9999, 12, 31)} }),\n    AllVersions = Table.Combine({AddTo, NewVersion}),\n    WithKey = Table.AddIndexColumn(AllVersions, \"ProductKey\", 1, 1, Int64.Type)\nin\n    WithKey\n```\n\n2. Bring the key into the facts. New query `SalesHistory`:\n\n```\nlet\n    Joined = Table.NestedJoin(Sales, {\"ProductID\"}, ProductHistory, {\"ProductID\"}, \"H\", JoinKind.LeftOuter),\n    Versions = Table.ExpandTableColumn(Joined, \"H\", {\"ProductKey\", \"ValidFrom\", \"ValidTo\"}),\n    RightTime = Table.SelectRows(Versions, each [OrderDate] >= [ValidFrom] and [OrderDate] <= [ValidTo]),\n    Result = Table.RemoveColumns(RightTime, {\"ValidFrom\", \"ValidTo\"})\nin\n    Result\n```\n\n3. Check that `OrderDate`, `ValidFrom` and `ValidTo` have the type Date. Then **Close & Apply**.\n4. Connect `ProductHistory[ProductKey]` to `SalesHistory[ProductKey]` (1 : \\*, Single).\n5. Count the rows of `SalesHistory`. It must be 5,959, exactly as in `Sales`. More rows mean that two versions overlap. Fewer rows mean that there is a gap between two versions.\n6. Write a net sales measure for `SalesHistory` and compare with the table above.\n\n:::note Where does the history come from?\nMany sources only store the present. Then somebody has to save the changes: usually a data warehouse, which compares the data every night and adds new versions. Power Query cannot find a value that was overwritten yesterday.\n:::\n\n## Where this is used\n\nSales areas of employees, addresses of customers, fee categories of students, price groups. In audits the report of last year must be the same when it is opened again.\n\n## Guided practice\n\nA salesperson moves from the region North to West on 1 October. Her bonus depends on the region in which she worked at the time of the sale. In addition, her surname was misspelled and is corrected. Which type fits each change?\n\n:::solution\nThe region is type 2: old sales stay in North, new sales go to West. The spelling is type 1: the wrong name should disappear everywhere, so correct it in **all** versions. One table can use both types, a separate decision for each column.\n:::\n\n## Independent practice\n\nGive a second product a new category from 1 January 2025. Make sure that the old version ends on 31 December 2024. Then make a mistake on purpose: let the old version end on 31 January 2025. How many rows does `SalesHistory` have now, and why?\n\n## Common mistakes\n\n- **Connecting by ProductID in type 2.** The code is no longer unique. Use the surrogate key.\n- **Overlapping dates.** The new version starts one day after the old one ends.\n- **Counting versions as products.** Use `DISTINCTCOUNT` of `ProductID`, not the number of rows.\n\n## Key takeaways\n\n- Type 1 overwrites, type 2 keeps the history.\n- The fact row gets the key of the version that was valid on its date.\n- The total never changes, only the place of the sales.\n\n## Homework\n\nContinue **Assignment 5**: build the product with the changed category. Show both results, type 1 and type 2, and write which one you recommend.",
+   "objectives": "Tell type 1 from type 2\nReport by the values of that time",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What happens in type 1 when a value changes?",
+     "choices": [
+      "The old value is overwritten",
+      "The fact table is loaded twice",
+      "A new row with dates is added",
+      "The row is deleted from the dimension"
+     ],
+     "correctIndex": 0,
+     "explanation": "Type 1 only knows the present value."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What happens in type 2 when a value changes?",
+     "choices": [
+      "The old value is replaced everywhere",
+      "The relationship becomes inactive",
+      "The change is written into a measure",
+      "A new version of the row is added"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each version has its own key and its own period of time."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why does type 2 need a surrogate key?",
+     "choices": [
+      "The product code is a text column",
+      "The date table has no product code",
+      "The product code appears in several versions",
+      "The surrogate key hides the old versions"
+     ],
+     "correctIndex": 2,
+     "explanation": "With several versions the code is no longer unique, so it cannot be the one side."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The name of a city was written with a spelling mistake. How do you treat the correction?",
+     "choices": [
+      "As a measure with two different names",
+      "As type 2, because every change must be kept",
+      "As type 1, because the wrong spelling has no value",
+      "As a new city with a new region"
+     ],
+     "correctIndex": 2,
+     "explanation": "Nobody wants to report by a spelling mistake. Overwrite it."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? After changing from type 1 to type 2, the total sales of the company become different.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "The same lines are summed. Only the group in which some of them appear is different."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "After bringing in the version key, the fact table has more rows than before. What is the likely reason?",
+     "choices": [
+      "The periods of two versions overlap",
+      "The dimension has a column for the category",
+      "The surrogate key starts with 1 and not with 0",
+      "There is a gap between two versions"
+     ],
+     "correctIndex": 0,
+     "explanation": "A sale on a day in both periods matches two versions and is doubled."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Version 1 of a product ends on 30 June, version 2 starts on 2 July. What happens to a sale on 1 July when you keep only matching versions?",
+     "choices": [
+      "It causes an error during the refresh",
+      "It disappears from the fact table",
+      "It moves to the version that ends in June",
+      "It appears in both versions"
+     ],
+     "correctIndex": 1,
+     "explanation": "No version is valid on 1 July, so the filter removes the line. The row count shows it."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A source system overwrites addresses, and nobody saved the old ones. A manager wants sales by the address of that time. What is the honest answer?",
+     "choices": [
+      "Type 1 will show the old addresses after the next refresh",
+      "An inactive relationship to the address brings them back",
+      "Power Query can restore the old addresses during a refresh",
+      "It works only from the day on which we begin to save changes"
+     ],
+     "correctIndex": 3,
+     "explanation": "History that was overwritten is gone. A process that stores new versions helps from now on."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.4 Hierarchies, Display Folders and Descriptions",
+   "position": 28,
+   "focus": "## A model that explains itself\n\nImagine a kitchen in which all spices stand in one drawer without labels. The cook who sorted them finds everything. Everybody else gives up. A model with 80 measures in one list is such a drawer.\n\n**Before you start:** finish lesson 4.2. Open your course model with some measures from the lab.\n\n![What makes a model easy to use](/course-img/power-bi/5-4-p1.svg)\n\n## Hierarchies\n\nA **hierarchy** is a fixed path from large to small: Year → Quarter → Month → Date. A reader can go down a level with one click.\n\nA good hierarchy\n\n- has levels in which each small thing belongs to exactly **one** larger thing,\n- has three to five levels,\n- lives in one table.\n\nRegion → City → Store is good. Category → Region is not a hierarchy, because a category is sold in all regions.\n\n## Step by step: tidy up the model\n\n**Hierarchy**\n\n1. In the **Data** pane right-click on `Date[Year]` → **Create hierarchy**.\n2. Right-click on `Quarter` → **Add to hierarchy** → the new hierarchy. Do the same with `Month` and `Date`.\n3. Rename it `Calendar Path`. Put it on the axis of a column chart and use the arrows above the visual.\n4. Make a second one: `Region`, `City`, `Store`.\n\n**Folders**\n\n5. Open the **Model view**. Select several measures with Ctrl.\n6. In the **Properties** pane write `Sales` into **Display folder**. For a folder inside a folder write `Sales\\Growth`.\n\n**Descriptions**\n\n7. Click on `[Total Sales]` and fill in **Description**: *Net sales in rupees after discount, without GST, by order date.* Authors see this text when they hold the mouse over the measure.\n\n**Hide and format**\n\n8. Hide the key columns in the fact table: `ProductID`, `StoreID`, `CustomerID` and the two dates. Click on the eye symbol.\n9. For columns such as `StoreID` and `Year` set **Summarize by** to **None**. Otherwise a report shows the sum of years.\n10. Give each measure a format: rupees without decimals, percent with one decimal.\n\n## What belongs in a description?\n\n| Part | Example |\n|---|---|\n| What is counted | Net sales in rupees |\n| What is included or not | After discount, without GST |\n| Which date | By order date |\n| Special cases | Blank if there was no sale |\n\nDo not repeat the formula. The formula is already there. Say what a reader **cannot** see. Descriptions also help tools such as Copilot to choose the right measure.\n\n## A list of all measures\n\nIn the **DAX query view** you can make your own documentation:\n\n```\nEVALUATE\nSELECTCOLUMNS (\n    INFO.VIEW.MEASURES (),\n    \"Measure\", [Name],\n    \"Folder\", [DisplayFolder],\n    \"Description\", [Description]\n)\n```\n\nCopy the result into Excel, and the data dictionary is almost finished. This function needs a recent version of Power BI Desktop, so check your version.\n\n## Where this is used\n\nIn companies, one person builds the model and twenty others build reports with it. If names and descriptions are good, the model builder gets fewer questions every week.\n\n## Guided practice\n\nA model contains the measures `Sales2`, `Sales_new`, `m_Profit%` and `Test`. A new colleague needs the margin for a report. What do you improve?\n\n:::solution\nGive names that a reader understands: `Total Sales`, `Sales Last Year`, `Profit Margin`. Delete `Test`, and delete the old version of the sales measure if no report uses it. Put the measures into folders, write descriptions and set the percent format. Reports that are connected to this model use the names, so rename **before** others start to work with it, or tell them.\n:::\n\n## Independent practice\n\nLet a friend open your model for three minutes. Ask: \"Which measure shows what we earned after costs, and does it contain GST?\" Do not help. Write down where your friend stopped, and improve these places.\n\n## Common mistakes\n\n- **Hierarchies over a wrong path.** Each city must belong to one region only.\n- **A folder for each measure.** Five to eight folders are enough.\n- **Hiding as protection.** Hidden columns are only out of sight. Sensitive data does not belong in the model, or it needs security (Unit 14).\n\n## Key takeaways\n\n- Hierarchy: a natural path from large to small.\n- Folder, description and format for each measure.\n- Hide what report authors do not need.\n\n## Homework\n\nPrepare the model of **Unit project 2**: two hierarchies, folders, a description for every measure, hidden keys. Then make the data dictionary.",
+   "objectives": "Build useful hierarchies\nDescribe measures for other authors",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is a hierarchy in a model?",
+     "choices": [
+      "A fixed path of levels from large to small",
+      "A list of users with their permissions",
+      "A folder that contains several measures",
+      "An order in which tables are refreshed"
+     ],
+     "correctIndex": 0,
+     "explanation": "For example Year, Quarter, Month, Date."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Where do you write the display folder of a measure?",
+     "choices": [
+      "In the title of the visual",
+      "In the Properties pane of the Model view",
+      "In the name of the PBIX file",
+      "In the first line of the DAX formula"
+     ],
+     "correctIndex": 1,
+     "explanation": "Select the measure in the Model view and fill in the field Display folder."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which path is a natural hierarchy?",
+     "choices": [
+      "Discount, Customer, City",
+      "Category, Region, Month",
+      "Region, City, Store",
+      "Segment, Product, Weekday"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each store is in one city and each city in one region. In the other paths this is not true."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A table visual shows 48,600 under the column Year. What was forgotten?",
+     "choices": [
+      "Creating a hierarchy for the date table",
+      "Writing a description for the year",
+      "Setting \"Summarize by\" to None for the year",
+      "Marking the fact table as a date table"
+     ],
+     "correctIndex": 2,
+     "explanation": "Power BI adds up number columns by default. A sum of years has no meaning."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Hiding a column protects its content safely from all users of the model.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Hiding only cleans up the list. Protection needs security rules or leaving the data out."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which description of a measure helps other authors most?",
+     "choices": [
+      "Important measure, please do not change it",
+      "Total Sales shows the total of the sales",
+      "SUMX over Sales with three columns",
+      "Net sales after discount, without GST, by order date"
+     ],
+     "correctIndex": 3,
+     "explanation": "It says what is included and which date is used. The formula can be read anyway."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "What does the entry `Sales\\Growth` in the field Display folder do?",
+     "choices": [
+      "It creates two copies of the measure",
+      "It divides sales by growth in the measure",
+      "It moves the measure into a table named Growth",
+      "It puts the measure into the folder Growth inside Sales"
+     ],
+     "correctIndex": 3,
+     "explanation": "The backslash makes a folder inside a folder. The measure itself does not change."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Ten reports use your shared model. You want to rename a measure. What is the danger?",
+     "choices": [
+      "The measure is refreshed only once a week",
+      "Visuals in connected reports may no longer find the measure",
+      "The numbers of the measure are rounded differently",
+      "The model loses all its relationships"
+     ],
+     "correctIndex": 1,
+     "explanation": "Connected reports store the name of the measure. Check who uses it and tell them first."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.5 Aggregations and Composite Models",
+   "position": 29,
+   "focus": "## Do not read the whole book for one sentence\n\nA manager asks for the sales by month. The database holds two billion rows and starts to read all of them. A small summary with a few thousand rows would give the same answer at once. That is the idea of an **aggregation table**.\n\n**Before you start:** finish lesson 1.3 (storage modes) and lesson 4.1 (grain).\n\n![The model chooses the smallest table that can answer](/course-img/power-bi/5-5-p1.svg)\n\n## The idea\n\n| | Detail table | Aggregation table |\n|---|---|---|\n| Grain | One sales line | One month, category and region |\n| Rows | Millions or billions | Thousands |\n| Storage mode | DirectQuery | Import |\n| Answers | Everything | Only questions at its level or above |\n\nReaders and report authors do not see the difference. They use `Sales`, and the model takes the summary when it can. A question about a single order goes to the detail table.\n\nA **composite model** makes this possible: it mixes storage modes. The dimensions are set to **Dual**, so they can work with the imported summary and also with the source.\n\n## Step by step: feel the effect with our data\n\nOur file is an Excel workbook, so DirectQuery is not possible. But you can build the summary and test it.\n\n1. **Modeling** → **New table**:\n\n```\nSales Summary =\nSUMMARIZECOLUMNS (\n    'Date'[YearMonth],\n    Products[Category],\n    Stores[Region],\n    \"Net Sales\", [Total Sales]\n)\n```\n\n2. Look at the number of rows in the **Table view**: 379 instead of 5,959.\n3. Compare the total. Create `Summary Sales = SUM ( 'Sales Summary'[Net Sales] )`. It must be ₹89,924,704, the same as `[Total Sales]`.\n4. Try to answer \"sales of the product Laptop 14\" from the summary. It is not possible: the product is below the grain.\n5. Delete the table again. In a small import model it has no use.\n\n## Step by step: in a real project\n\nYou need a source that supports DirectQuery, for example SQL Server.\n\n1. Connect the detail table `Sales` as **DirectQuery**.\n2. Make the summary in the source, for example as a view, with keys and sums. Connect it and set it to **Import**.\n3. Set the dimensions to **Dual**. Connect them to both tables.\n4. Right-click on the summary → **Manage aggregations**. For each column choose the summarization (*GroupBy*, *Sum*, *Count*) and the matching column of the detail table.\n5. Power BI hides the summary. Test with **Performance Analyzer**: if a visual has no DirectQuery part, the summary was used.\n\n:::warning Simple sums work, complicated ones often do not\nThe summary can replace `SUM ( Sales[NetAmount] )`. It usually cannot replace a row by row formula such as quantity × price × discount. So let the source deliver a finished column `NetAmount`.\n:::\n\n## Combine modes safely\n\n- **Start with import.** Many \"large\" tables have a few million rows and need none of this.\n- **Mind the borders.** A relationship between tables of different sources is limited and can be slow. Keep the number of different values in the key small.\n- **Mind the privacy.** In a composite model, values from one source can be sent to another source inside a query. Do not mix confidential and public sources without asking.\n- **Mind the time.** The summary is as old as its last refresh, the details are current. For the current day the two can differ. Refresh the summary often, or say it on the page.\n\n## Where this is used\n\nTelephone companies with billions of calls, web shops with every click, factories with a sensor value each second. Most questions are about days and months, and only few about one event.\n\n## Guided practice\n\nA summary has the grain day, product and store. Which of these questions can it answer: sales by month and category, sales by customer segment, the largest single order, sales by region and quarter?\n\n:::solution\nMonth and category: yes, days add up to months and products to categories. Region and quarter: yes. Customer segment: no, the customer is not in the summary. Largest single order: no, the order is not in the summary either. These two go to the detail table.\n:::\n\n## Independent practice\n\nExtend `Sales Summary` by the product. How many rows does it have now? Then replace the month by the day. At which point is the summary no longer much smaller than the detail table? Write one sentence about what this means.\n\n## Common mistakes\n\n- **A summary with too much detail.** If it is half as large as the original, it does not help.\n- **Storing averages.** Averages cannot be added up. Store the sum and the count.\n- **Building it \"for later\".** Measure first, then decide.\n\n## Key takeaways\n\n- An aggregation table answers the frequent questions, the source answers the rare ones.\n- Import for the summary, DirectQuery for the details, Dual for the dimensions.\n- Both must give the same number. Test it.\n\n## Homework\n\nWrite a decision note of half a page: a bus company has 900 million ticket rows. 95% of the questions are about routes and days. Which tables, which grain, which storage modes, and how do you check the result?",
+   "objectives": "Explain aggregation tables\nCombine storage modes safely",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is an aggregation table?",
+     "choices": [
+      "A table that lists all measures of a model",
+      "A backup copy of the detail table",
+      "A table that connects two many sides",
+      "A smaller table with values that are already summed"
+     ],
+     "correctIndex": 3,
+     "explanation": "It holds sums at a higher grain, for example by month and category."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What do you call a model that mixes storage modes?",
+     "choices": [
+      "A composite model",
+      "A snowflake model",
+      "A flat model",
+      "A live model"
+     ],
+     "correctIndex": 0,
+     "explanation": "For example, an imported summary and details in DirectQuery in one model."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which storage mode is usual for the dimensions beside an imported summary and DirectQuery details?",
+     "choices": [
+      "Live connection",
+      "Dual",
+      "DirectQuery only",
+      "No storage mode at all"
+     ],
+     "correctIndex": 1,
+     "explanation": "Dual tables work with the imported table and also with the source."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A summary has the grain month and category. Which question can it answer?",
+     "choices": [
+      "Sales by customer",
+      "Sales by weekday",
+      "Sales by year",
+      "Sales by product"
+     ],
+     "correctIndex": 2,
+     "explanation": "Months add up to years. The other details are not in the summary."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? An aggregation table should store the average price, because averages can be added up later.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Averages cannot be added up. Store the sum and the count, then divide."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "An order detail visual is slow, but the monthly chart is fast. What does this tell you about the aggregation?",
+     "choices": [
+      "It has too few rows for the monthly chart",
+      "It is used for the orders but not for the months",
+      "It works for months, and details go to the source",
+      "It is broken and must be deleted"
+     ],
+     "correctIndex": 2,
+     "explanation": "This is the expected behaviour. Only questions at or above the grain use the summary."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The detail table has 10 million rows, the summary 7 million. What is the best decision?",
+     "choices": [
+      "Choose a coarser grain or do without the summary",
+      "Change the detail table to a calculated table",
+      "Import the summary twice to make it faster",
+      "Add more key columns to the summary"
+     ],
+     "correctIndex": 0,
+     "explanation": "The summary is hardly smaller, so it brings work and almost no speed."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "At noon the monthly chart shows less for today's month than the list of orders. The summary is refreshed at night. What is the reason?",
+     "choices": [
+      "The dimensions are in the wrong storage mode",
+      "The details are current, the summary is from last night",
+      "DirectQuery counts each order more than once",
+      "The summary leaves out the largest orders"
+     ],
+     "correctIndex": 1,
+     "explanation": "Two storage modes have two different ages. Refresh more often or tell the readers."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "5.6 Shared Semantic Models",
+   "position": 30,
+   "focus": "## Ten reports, one truth\n\nIn many companies each report has its own copy of the data and its own formula for sales. Then two managers bring two different numbers to the same meeting. The answer is not another report. It is **one model for all reports**.\n\n**Before you start:** finish lesson 5.4. For the steps in the Power BI Service you need a work or college account.\n\n![One model feeds many reports](/course-img/power-bi/5-6-p1.svg)\n\n## Separate the model from the report\n\nA PBIX file normally contains both parts. In a shared design you separate them:\n\n| Part | Contains | Who takes care of it |\n|---|---|---|\n| **Model file** | Queries, relationships, measures, security | One person or a small team |\n| **Report file** (\"thin report\") | Only pages and visuals | Many authors |\n\nA thin report has a **live connection** to the published model. It stores no data, so the file is small, and it needs no refresh of its own.\n\n## Step by step: publish and reuse\n\n1. Clean up the model (lesson 5.4). Save it as `Godavari Model.pbix`, with a single page that explains the model and shows the control numbers.\n2. **Home** → **Publish** → choose a workspace.\n3. Open a **new** file in Power BI Desktop. **Home** → **Get data** → **Power BI semantic models** → `Godavari Model` → **Connect**.\n4. Look at the Data pane: all tables, folders and descriptions are there. The queries are missing, because they live in the model.\n5. Build one page and publish it.\n6. In the Service open the workspace → **Lineage view**. You see the way from the source to the model and to both reports.\n7. Change a description in the model file and publish it again. Open the thin report: the new text is there.\n\n## Who may do what?\n\n- **Read** permission lets people see the reports.\n- **Build** permission lets people make **new** reports from the model, also in Excel with *Analyze in Excel*. Give it to authors, not to every reader.\n- An **endorsement** shows trust: *Promoted* means \"ready to use\", *Certified* means \"checked by the persons whom the organisation has chosen\".\n\n## When a report needs something extra\n\n| Need | Way |\n|---|---|\n| A small calculation for one report | A measure inside the thin report |\n| A measure that many need | Ask for it in the shared model |\n| An extra table, for example an own target list | **Make changes to this model**: a composite model on top of the shared one |\n\nThe last way is useful, but it creates a new model that depends on the first one. Use it rarely. The settings of your organisation decide if it is allowed.\n\n:::warning Changes reach everybody\nIf you rename or delete a measure in a shared model, visuals in other reports can break. Before a change open **Impact analysis** in the Service and see which reports use the model. Test the change in a development workspace first.\n:::\n\n## Where this is used\n\nA typical company has a sales model, a finance model and a staff model. Each has an owner. New reports begin with the question: \"Which model do we already have?\"\n\n## Guided practice\n\nA college has five departments. Each has its own PBIX file with the same student data and its own measure for the attendance rate. The results differ. Plan the change in four steps.\n\n:::solution\n1. Agree on **one** definition of the attendance rate and write it down.\n2. Build one model with the student data, the definition as a measure and a description. Publish it.\n3. Give the authors of the five departments Build permission. They rebuild their pages as thin reports.\n4. Compare the old and the new numbers, explain the differences, then switch off the old files.\n\nIf each department may only see its own students, the model also needs row-level security (Unit 14).\n:::\n\n## Independent practice\n\nIf you have an account, build two thin reports for different readers on your course model: one for the store managers, one for the director. Without an account, draw the plan: model, reports, readers, permissions.\n\n## Common mistakes\n\n- **One giant model for the whole company.** Better one model for each subject, with shared dimensions.\n- **Copying the PBIX \"only for a small change\".** The next different number is born.\n- **No owner.** A model without a responsible person is out of date soon.\n\n## Key takeaways\n\n- Model and report are two different things and can be two files.\n- One definition, one place, many reports.\n- Check the impact before each change.\n\n## Homework\n\nHand in **Assignment 5**. Then start **Unit project 2**: decide which reports could use your model and who should get Build permission.",
+   "objectives": "Separate model and report\nReuse one model in many reports",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does a thin report contain?",
+     "choices": [
+      "A compressed copy of the shared data",
+      "A single page with a small font",
+      "Only tables, without any visuals",
+      "Only pages and visuals, no data of its own"
+     ],
+     "correctIndex": 3,
+     "explanation": "The data and the measures come from the shared model through a live connection."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is the main benefit of a shared semantic model?",
+     "choices": [
+      "Reports can be read without an account",
+      "The source needs no refresh any more",
+      "Visuals choose their colours automatically",
+      "All reports use the same definitions"
+     ],
+     "correctIndex": 3,
+     "explanation": "A measure is defined once, so all reports show the same number for it."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which permission does a colleague need to make a new report from your model?",
+     "choices": [
+      "Owner of the data source",
+      "Build",
+      "Read only",
+      "No permission at all"
+     ],
+     "correctIndex": 1,
+     "explanation": "Build permission allows new content on top of the model, also with Analyze in Excel."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does the lineage view show?",
+     "choices": [
+      "How long each reader has opened a report",
+      "How many rows each table contains",
+      "How sources, models and reports depend on each other",
+      "How the measures were written over time"
+     ],
+     "correctIndex": 2,
+     "explanation": "It shows the way of the data from the source to the reports."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A thin report needs its own scheduled refresh of the data.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It holds no data. When the shared model is refreshed, the report shows the new values."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Five reports need the same new measure. Where should it be written?",
+     "choices": [
+      "In the shared model",
+      "In each of the five reports",
+      "In a new copy of the model",
+      "In a text box on each page"
+     ],
+     "correctIndex": 0,
+     "explanation": "One place means one definition. Five copies will differ sooner or later."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You want to delete a measure from a shared model. What do you do first?",
+     "choices": [
+      "Remove the endorsement from the model",
+      "Look at the impact analysis and inform the authors",
+      "Hide all pages of your own report",
+      "Give all readers the Build permission"
+     ],
+     "correctIndex": 1,
+     "explanation": "Other reports may use the measure. First find out which ones and who is responsible."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "An author connects to the shared model, chooses \"Make changes to this model\" and adds an own table. What is the result?",
+     "choices": [
+      "A new composite model that depends on the shared one",
+      "A copy of the data that never needs the shared model",
+      "A change in the shared model for all readers",
+      "A thin report that still contains no model"
+     ],
+     "correctIndex": 0,
+     "explanation": "The extra table lives in the new model. If the shared model changes, the new one is affected too."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}
