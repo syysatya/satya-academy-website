@@ -164,9 +164,10 @@ export async function loadPack(db: D1Database, courseId: number, pack: Pack) {
         WHERE NOT EXISTS (SELECT 1 FROM lessons l WHERE l.course_id=?1 AND l.title=${J("lesson")})`).bind(courseId, topics, unit),
       db.prepare(`UPDATE lessons SET objectives=(SELECT ${J("obj")} FROM json_each(?2) j WHERE ${J("lesson")}=lessons.title) WHERE course_id=?1 AND COALESCE(objectives,'')='' AND title IN (SELECT ${J("lesson")} FROM json_each(?2) j)`).bind(courseId, topics),
       // Worksheets imported before these lessons were here have no lesson yet: file each under the lesson its title starts with ("1.1 Moving in the Plane: Class Notes").
+      // (substr, not LIKE: Cloudflare D1 refuses LIKE patterns over 50 bytes, which the local tests do not show.)
       // Only when no other course has a lesson of that name, and the lesson does not have this worksheet already.
-      db.prepare(`UPDATE lesson_sheets SET lesson_id=(SELECT MIN(l.id) FROM lessons l WHERE l.course_id=?1 AND lesson_sheets.title LIKE l.title||': %' AND l.title IN (SELECT ${J("lesson")} FROM json_each(?2) j))
-        WHERE lesson_id IS NULL AND EXISTS (SELECT 1 FROM lessons l WHERE l.course_id=?1 AND lesson_sheets.title LIKE l.title||': %' AND l.title IN (SELECT ${J("lesson")} FROM json_each(?2) j)
+      db.prepare(`UPDATE lesson_sheets SET lesson_id=(SELECT MIN(l.id) FROM lessons l WHERE l.course_id=?1 AND substr(lesson_sheets.title,1,length(l.title)+2)=l.title||': ' AND l.title IN (SELECT ${J("lesson")} FROM json_each(?2) j))
+        WHERE lesson_id IS NULL AND EXISTS (SELECT 1 FROM lessons l WHERE l.course_id=?1 AND substr(lesson_sheets.title,1,length(l.title)+2)=l.title||': ' AND l.title IN (SELECT ${J("lesson")} FROM json_each(?2) j)
           AND NOT EXISTS (SELECT 1 FROM lessons o WHERE o.course_id<>?1 AND o.title=l.title) AND NOT EXISTS (SELECT 1 FROM lesson_sheets s WHERE s.lesson_id=l.id AND s.title=lesson_sheets.title AND s.kind=lesson_sheets.kind))`).bind(courseId, topics),
     ] : []),
     // Lesson text: add the exam-focus section once, below whatever is there.

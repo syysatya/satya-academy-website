@@ -44,3 +44,7 @@ test("loading keeps the course's own units and topics, and worksheets appear on 
   assert.deepEqual(st(await call(handleLearn, "/api/learn/courses/22", S)), want); assert.deepEqual(st(await call(handlePlatform, "/api/student/courses/22", S)), want);
   assert.ok(first(await call(handleLearn, "/api/learn/courses/22", A)).every((x) => x.token));
 });
+
+test("the loader has no LIKE pattern built from a title: Cloudflare D1 refuses patterns over 50 bytes", () => {
+  assert.doesNotMatch(readFileSync(new URL("../cloudflare/course-packs.ts", import.meta.url), "utf8"), /LIKE [a-z]+\.[a-z]+\s*\|\|/i);
+});
