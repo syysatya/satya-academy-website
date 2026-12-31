@@ -134,7 +134,7 @@ body.v2 .cb-left{position:relative;border-radius:14px;overflow:hidden}
 body.v2 .cb-tabbar{background:#06152b;border:0}
 body.v2 #board .sb{border:0;border-radius:14px}
 body.v2 #board .sb-bar,body.v2 #anntools{display:none!important}
-.tbx{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px);box-sizing:border-box;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(12,29,58,.3);color:#0c1d3a}
+.tbx{position:absolute;width:max-content;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px);box-sizing:border-box;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(12,29,58,.3);color:#0c1d3a}
 .tbx>button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer;position:relative;font-size:1.05rem}
 .tbx>button:hover{background:#eef3fb}.tbx>button[aria-pressed=true]{background:#dce8fd;color:#0f47a1}
 .tbx>button:disabled{opacity:.3;cursor:not-allowed}
@@ -142,14 +142,19 @@ body.v2 #board .sb-bar,body.v2 #anntools{display:none!important}
 .tbx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tbx .sw{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(12,29,58,.35)}
 .tbx .more::after{content:"";position:absolute;right:4px;bottom:4px;border:3px solid transparent;border-right-color:#94a3b8;border-bottom-color:#94a3b8}
-.tbx-pop{position:absolute;bottom:54px;background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:6px;display:flex;gap:4px;flex-wrap:wrap;color:#0c1d3a;z-index:8}
+.tbx-pop{position:absolute;bottom:calc(100% + 4px);background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:6px;display:flex;gap:4px;flex-wrap:wrap;color:#0c1d3a;z-index:8}
 .tbx-pop[hidden]{display:none}.tbx-pop button{min-width:38px;height:38px;border-radius:9px;border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0 8px;color:inherit;font:inherit;font-size:.9rem}
 .tbx-pop button:hover{background:#eef3fb}.tbx-pop button[aria-pressed=true]{background:#dce8fd}
+.tbx-pop.gp{display:grid;grid-template-columns:repeat(4,78px);gap:4px;width:max-content!important;max-width:calc(100vw - 32px)}.tbx-pop.gp[hidden]{display:none}
+.tbx-pop.gp button{height:64px;min-width:0;padding:4px 2px;flex-direction:column;justify-content:center;gap:3px;font-size:.72rem;line-height:1.1;text-align:center}.tbx-pop.gp svg{width:28px;height:28px}
+.tbx-pop.gp button.wide{grid-column:1/-1;height:34px;flex-direction:row;justify-content:flex-start;font-size:.85rem;padding:0 10px}
+.tbx-hint{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:#0c1d3a;color:#fff;font-size:13px;padding:5px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;max-width:calc(100vw - 40px);overflow:hidden;text-overflow:ellipsis}.tbx-hint[hidden],.tbx:has(.tbx-pop:not([hidden])) .tbx-hint{display:none}
+.tbx.high .tbx-hint{bottom:auto;top:calc(100% + 8px)}@media (max-width:560px){.tbx-pop.gp{grid-template-columns:repeat(4,minmax(0,74px))}}
 .tbx-grip{height:40px;width:16px;border:0;background:none;cursor:grab;display:grid;place-items:center;color:#94a3b8;touch-action:none;padding:0}
 .tbx-grip:active{cursor:grabbing}.tbx-grip span{width:4px;height:22px;border-radius:2px;background:currentColor;box-shadow:-5px 0 0 currentColor;display:block;margin-left:5px}
 .tbx-min{width:22px!important;font-size:.8rem!important;color:#64748b!important}
 .tbx.mini>button:not([data-k=minmax]):not([aria-pressed=true]),.tbx.mini>hr{display:none}
-.tbx.high .tbx-pop{bottom:auto;top:54px}.tbx.high .tbx-tip{bottom:auto;top:48px}
+.tbx.high .tbx-pop{bottom:auto;top:calc(100% + 4px)}.tbx.high .tbx-tip{bottom:auto;top:48px}
 .tbx-tip{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.12s;z-index:9}
 .tbx>button:hover .tbx-tip{opacity:1}.tbx:has(.tbx-pop:not([hidden])) .tbx-tip{opacity:0!important}
 body.v2 .cb-side{background:#0d2748;border:0;border-radius:14px;color:#eaf1fb}
@@ -174,7 +179,7 @@ body.v2 .chat-form input{background:#06152b;color:#eaf1fb;border-color:#1d3a63}
 @media (max-width:560px){.pband:not(.shut){padding:0 3px;gap:0}.pband:not(.shut) button{min-width:0;flex-basis:18px}.pband i{margin:0 1px}.pband .ink svg{width:16px;height:26px}.pband svg{width:15px}}
 .pband.shut{padding:0 3px}.pband.shut>:not([data-pb=open]),.pband:not(.shut)>[data-pb=open]{display:none}
 .cb-left:has(.qset:not([hidden])) .pband{z-index:36}
-.cb-left:has(.pband:not(.shut)) .tbx>:is([data-k=pen],[data-k=hl],[data-k=eraser],[data-k=laser]){display:none}
+.cb-left:has(.pband:not(.shut)) .tbx>:is([data-k=pen],[data-k=hl],[data-k=eraser],[data-k=laser],[data-k=select],[data-k=undo]){display:none}
 .pbpop{position:absolute;z-index:37;width:212px;box-sizing:border-box;padding:10px;background:#fff;color:#0c1d3a;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.3);font-size:.8rem}.pbpop[hidden]{display:none}
 .pbpop div{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:4px 0 8px}.pbpop div.w{grid-template-columns:repeat(5,1fr);margin-bottom:0}
 .pbpop button{height:30px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;min-width:0;padding:0;cursor:pointer;display:grid;place-items:center}.pbpop button:hover{background:#eef3fb}.pbpop button[aria-pressed=true]{background:#dce8fd;box-shadow:inset 0 0 0 1.5px #2f6fd6}
@@ -389,6 +394,7 @@ body.v2:has(.cb-pnav:not([hidden])) .cb-pg{display:none}
 <script src="/formula-chart.js"></script>
 <script src="/class-check.js"></script>
 <script src="/tools/lib/math-text.js"></script>
+<script src="/tools/lib/satya-geometry.js"></script>
 <script src="/tools/lib/satya-board.js"></script>
 <script>
 const SID = Number(new URLSearchParams(location.search).get("c"));
@@ -420,6 +426,7 @@ async function start() {
     imageUrl: (key) => "/api/classboard/img/" + key.slice("boardimg/".length) + (SQ.includes("k=") ? SQ + "&c=" + SID : ""), // guests: pass the link key
     onOp: (op) => sendMsg(op),
     onBlocked: () => penBlocked(),
+    onGeoHint: (t) => { if (B.geoHint) B.geoHint(t); },
     pageAt: () => { const c = curTab(), end = c.pg + tabLen(c); return c.k === "board" && end < (B.pagesN || 1) ? end : null; }, // new page stays in this board
     onLive: throttle((d) => sendMsg(d && d.ed ? { t: "live", st: d.st, ed: d.ed } : { t: "live", st: d ? d.st : null }), 80),
     onLaser: throttle((p) => sendMsg({ t: "laser", pg: p.pg, x: p.x, y: p.y }), 50),
@@ -1992,11 +1999,16 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
     geo: I('<path d="M3 21 21 3M7 21l-4-4M11 17l-2-2M15 13l-2-2M19 9l-2-2"/>'), laser: I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
     undo: I('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>'), redo: I('<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h4"/>'),
     page: I('<path d="M6 3h9l3 3v15H6z"/><path d="M12 10v6M9 13h6"/>'), math: I('<path d="M18 5H6l6 7-6 7h12"/>'), clear: I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'), gap: I('<path d="M3 7h18M3 17h18M12 9v6M9.5 12.5 12 15l2.5-2.5"/>') };
+  // The geometry box: each button opens a group of tools (drawn by satya-geometry.js, except the plain board shapes).
+  const GEO = window.SatyaGeometry, GG = [["lines", "Points and lines", "g-seg"], ["angles", "Angles", "g-angle"], ["tri", "Triangles", "g-tri"], ["poly", "Quadrilaterals and polygons", "g-hex"], ["circ", "Circles", "g-circ"], ["solid", "3D solids", "g-cube"], ["graph", "Axes and number line", "g-axes"], ["geo", "Instruments: ruler, set squares, protractor, compass", ""], ["gset", "Labels: measurements and letters", ""]];
+  GG.forEach(([k, , i]) => { if (i) ICON[k] = GEO.icon(i); });
+  ICON.gset = I('<path d="M3 17h18M3 14v6M21 14v6"/><path d="m8 11 4-9 4 9M9.500 8h5"/>'.replace(".500", ".5"));
+  const INSTR = [["Ruler", I('<rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>')], ["Set square 45°", I('<path d="M4 20V4l16 16z"/><path d="M8 16v-3l3 3z"/>')], ["Set square 30°", I('<path d="M6 21V3l11 18z"/><path d="M9 18v-4l2.500 4z"/>'.replace("2.500", "2.5"))], ["Protractor", I('<path d="M2 18a10 10 0 0 1 20 0zM12 18l4-7M12 8v2M5 13l1.500 1"/>'.replace("1.500", "1.5"))], ["Compass", I('<circle cx="12" cy="4" r="2"/><path d="m11 6-5 15M13 6l5 15M8 15a8 8 0 0 0 8 0"/>')]];
   const tbx = el("div", "tbx"); tbx.setAttribute("role", "toolbar"); tbx.setAttribute("aria-label", "Drawing tools");
   const B1 = (k, tip, extra = "") => `<button type="button" data-k="${k}" class="${extra}">${ICON[k] || ""}<span class="tbx-tip">${tip}</span></button>`;
   tbx.innerHTML = B1("select", "Select · move · use the page underneath (V)") + B1("pen", "Pen (P)") + B1("hl", "Highlighter (H)")
     + `<button type="button" data-k="color" class="more"><span class="sw" id="tbxsw" style="background:#1f4fd1"></span><span class="tbx-tip">Colour &amp; size</span></button>`
-    + B1("text", "Text (T)") + B1("shapes", "Shapes: line, arrow, box, circle", "more") + B1("eraser", "Eraser (E) · hold to delete all ink", "more") + B1("clear", "Clear my writing on this page") + B1("geo", "Geometry: ruler, protractor, compass", "more") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)") + B1("math", "Handwriting → maths: select your writing first (M)")
+    + GG.map(([k, t]) => B1(k, t, "more")).join("") + "<hr>" + B1("text", "Text (T)") + B1("eraser", "Eraser (E) · hold to delete all ink", "more") + B1("clear", "Clear my writing on this page") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)") + B1("math", "Handwriting → maths: select your writing first (M)")
     + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)");
   // Move the toolbox anywhere on the board (drag the grip) or shrink it to the current tool, so it never covers the
   // graph's equation list or a PDF. Position is remembered on this device.
@@ -2025,22 +2037,33 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   q(".cb-left").appendChild(tbx);
   try { const sv = JSON.parse(localStorage.getItem(TBX_KEY) || "null"); if (sv) { if (sv.mini) { tbx.classList.add("mini"); minBtn.textContent = "▾"; } requestAnimationFrame(() => placeTbx(sv.x, sv.y)); } } catch (e) {}
   window.addEventListener("resize", () => { if (tbx.style.top) placeTbx(parseFloat(tbx.style.left), parseFloat(tbx.style.top)); });
-  const popC = el("div", "tbx-pop"), popS = el("div", "tbx-pop"), popG = el("div", "tbx-pop"), popE = el("div", "tbx-pop"); [popC, popS, popG, popE].forEach((p) => { p.hidden = true; p.style.width = "190px"; tbx.appendChild(p); });
+  const popC = el("div", "tbx-pop"), popE = el("div", "tbx-pop"); [popC, popE].forEach((p) => { p.hidden = true; p.style.width = "190px"; tbx.appendChild(p); });
   const COLS = [["#1b1d24", "Black"], ["#1f4fd1", "Blue"], ["#d62828", "Red"], ["#1a8a3a", "Green"]];
   // Group class: the student's own colour joins the four inks and is the one they start with.
   B.ownInk = (hex) => { if (!COLS.some((c) => c[0] === hex)) { COLS.push([hex, "My colour"]); popC.insertAdjacentHTML("afterbegin", `<button type="button" data-ci="${COLS.length - 1}" title="My colour"><span class="sw" style="background:${hex}"></span></button>`); } q("#tbxsw").style.background = hex; };
   popC.innerHTML = COLS.map((c, i) => `<button type="button" data-ci="${i}" title="${c[1]}"><span class="sw" style="background:${c[0]}"></span></button>`).join("")
     + [0, 1, 2].map((i) => `<button type="button" data-si="${i}" title="${["Thin", "Medium", "Thick"][i]}"><span style="width:${4 + i * 4}px;height:${4 + i * 4}px;border-radius:50%;background:#0c1d3a;display:block"></span></button>`).join("");
-  popS.innerHTML = [["line", "／ Line"], ["arrow", "↗ Arrow"], ["rect", "▭ Box"], ["ellipse", "◯ Circle"]].map(([k, t]) => `<button type="button" data-shape="${k}">${t}</button>`).join("");
-  popG.innerHTML = [["Ruler", "📏 Ruler"], ["Protractor", "📐 Protractor"], ["Compass", "🧭 Compass"]].map(([k, t]) => `<button type="button" data-geo="${k}">${t}</button>`).join("");
+  // One pop-up for whichever geometry group was pressed.
+  const popG = el("div", "tbx-pop gp"), hint = el("div", "tbx-hint"); popG.hidden = hint.hidden = true; tbx.append(popG, hint);
+  const gset = { unit: "cm", letters: false }; try { const v = JSON.parse(localStorage.getItem("sa-geo1") || "null"); if (v) { if (["cm", "sq", ""].includes(v.unit)) gset.unit = v.unit; gset.letters = v.letters === true; } } catch (e) {}
+  const EXTRA = { lines: [["arrow", "Arrow", I('<path d="M4 20 20 4M11 4h9v9"/>')]], circ: [["ellipse", "Ellipse", I('<ellipse cx="12" cy="12" rx="10" ry="6"/>')]] }; // plain board shapes that live in a group
+  const groupHtml = (g) => {
+    if (g === "geo") return INSTR.map(([t, i]) => { const n = native(t); return `<button type="button" data-geo="${t}" aria-pressed="${!!n && n.getAttribute("aria-pressed") === "true"}">${i}<span>${t}${t.includes("30") ? "–60°" : ""}</span></button>`; }).join("");
+    if (g === "gset") return [["unit:cm", "Lengths in cm (matches the ruler)", gset.unit === "cm"], ["unit:sq", "Lengths in small squares of the graph paper", gset.unit === "sq"], ["unit:", "No lengths", gset.unit === ""], ["letters", "Name the corners A, B, C…", gset.letters]].map(([k, t, on]) => `<button type="button" class="wide" data-gset="${k}" aria-pressed="${on}">${on ? "✓" : "&nbsp;&nbsp;"} ${t}</button>`).join("");
+    const now = B.board ? B.board.ink().tool : "";
+    return Object.entries(GEO.TOOLS).filter(([, d]) => d.g === g).map(([k, d]) => [k, d.t, GEO.icon(k)]).concat(EXTRA[g] || []).map(([k, t, i]) => `<button type="button" data-shape="${k}" aria-pressed="${k === now}">${i}<span>${t}</span></button>`).join("");
+  };
+  const openGroup = (g, b) => { const was = !popG.hidden && popG.dataset.g === g; closePops(); if (was) return; popG.innerHTML = groupHtml(g); popG.dataset.g = g; popG.hidden = false; // kept whole on the screen
+    popG.style.left = "0px"; const x = popG.getBoundingClientRect().left, r = b.getBoundingClientRect(), w = popG.offsetWidth; popG.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) - x + "px"; };
+  B.geoHint = (t) => { hint.textContent = t; hint.hidden = !t; };
   popE.style.width = "auto"; popE.innerHTML = '<button type="button" data-inkall style="color:#b42318;white-space:nowrap">🗑️ Delete all ink</button>';
   const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", lasso: "Lasso select", gap: "Insert space", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
   const native = (label) => { const bar = q("#board .sb-bar"); return bar && [...bar.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || b.title || "").startsWith(label)); };
   const onStage = () => quizOpen() || lessonOpen() || !q("#stagewrap").hidden; // a drawing layer is on top (slides, graph, a live quiz…)
-  const BOARD_ONLY = ["text", "shapes", "geo", "laser", "gap", "redo", "page", "math"];
+  const BOARD_ONLY = ["text", ...GG.map((g) => g[0]), "laser", "gap", "redo", "page", "math"];
   let cur = "pen";
-  const press = (k) => { cur = k; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k || (k in { line: 1, arrow: 1, rect: 1, ellipse: 1 } && b.dataset.k === "shapes")))); };
-  const closePops = () => [popC, popS, popG, popE].forEach((p) => (p.hidden = true));
+  const press = (k) => { cur = k; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k || b.dataset.k === ({ line: "lines", arrow: "lines", rect: "poly", ellipse: "circ" }[k] || (GEO.TOOLS[k] || {}).g)))); };
+  const closePops = () => [popC, popG, popE].forEach((p) => (p.hidden = true));
   const openTPop = (p, b) => { const was = !p.hidden; closePops(); if (was) return; p.style.left = Math.max(0, b.offsetLeft - 60) + "px"; p.hidden = false; };
   const annOn = (on) => { if (!!ANN.on !== on) q("#annpen").click(); };
   window.TBX = { pick(k) {
@@ -2053,14 +2076,15 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
       if (k === "undo") { annUndoLast(); return; } // the last stroke; the bin clears all your writing
       return;
     }
+    if (GEO.TOOLS[k]) { if (!B.board) return; B.board.setGeometry(gset); B.board.setTool(k); if (B.board.ink().tool === k) press(k); B.board.focus(); return; }
     const n = native(LABEL[k]); if (n) n.click();
     if (!["undo", "redo", "page"].includes(k)) press(k);
   } };
   tbx.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b || b.disabled || b === grip || b.dataset.k === "minmax") return;
     if (b.dataset.k === "color") return openTPop(popC, b);
-    if (b.dataset.k === "shapes") return openTPop(popS, b);
-    if (b.dataset.k === "geo") return openTPop(popG, b);
+    if (GG.some((g) => g[0] === b.dataset.k)) return openGroup(b.dataset.k, b);
+    if (b.dataset.gset != null) { const [k, v] = b.dataset.gset.split(":"); if (k === "unit") gset.unit = v; else gset.letters = !gset.letters; try { localStorage.setItem("sa-geo1", JSON.stringify(gset)); } catch (x) {} if (B.board) B.board.setGeometry(gset); popG.innerHTML = groupHtml("gset"); e.stopPropagation(); return; }
     if (b.dataset.k === "math") { closePops(); return inkToMath(); }
     if (b.dataset.k === "clear") return clearMine();
     if (b.dataset.k) return TBX.pick(b.dataset.k);
