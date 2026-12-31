@@ -154,6 +154,10 @@ def pics():
     g.ln((q, 0), T, BLUE).ln((q, 0), S, BLUE).ln((0, 0), T).ln((0, 0), S).right(T, (0, 0), (q, 0)).right(S, (0, 0), (q, 0)); arc(g, q, 0, 1, 155, 205); g.say(q - 1.5, 0, "50°", ORANGE).say(T[0] + .25, T[1] + .35, "T").say(S[0] + .25, S[1] - .35, "S").say(q + .35, 0, "P").say(-.35, 0, "O"); [g.dot(*p) for p in ((0, 0), T, S, (q, 0))]; yield "8-4-tangents", g
     g = Figure(-1.6, 1.5, -1.35, 1.4, 120, "Unit circle"); g.ln((-1.35, 0), (1.35, 0), NAVY, 1.6).ln((0, -1.3), (0, 1.3), NAVY, 1.6); circle(g, 0, 0, 1); g.ln((0, 0), (-.6, .8), ORANGE); arc(g, 0, 0, .22, 0, math.degrees(math.atan2(.8, -.6))); g.dot(-.6, .8, "P(−0.6, 0.8)", -10, -6, anchor="end").dot(1, 0, "(1, 0)", 6, 18).say(.2, .25, "θ", ORANGE); yield "8-5-point", g
     g = Graph(-4, 6, -7, 3, size=(388, 388), alt="A circle"); circle(g, 1, -2, 4); g.dot(1, -2).dot(5, -2); yield "8-6-circle", g
+    # Unit 9
+    g = Graph(0, 13, 0, 70, (1, 10), names=("hours", "liters"), alt="Water in a tank"); g.line(-5, 60).dot(2, 50).dot(6, 30); yield "9-3-tank", g
+    g = Graph(-4, 6, -6, 7, alt="A line"); g.line(-1.5, 2).dot(-2, 5).dot(4, -4); yield "9-4-line", g
+    g = Graph(-4, 5, -4, 6, alt="A shaded region between two lines"); g.shade((.5, -1, 1), (-2, 4, -1), opacity=.25).line(.5, -1).line(-2, 4, ORANGE, True).dot(0, -1).dot(0, 4); yield "9-8-region", g
     # Practice tests
     g = Graph(-3, 6, -5, 6, alt="A line"); g.line(2, -2).dot(0, -2).dot(3, 4); yield "t2-line", g
     g = Graph(0, 9, 0, 20, (1, 2), alt="Scatterplot with a line of best fit"); g.line(1.5, 4, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 6.5), (2, 5.8), (3, 9.6), (5, 10.4), (6, 14.2), (7, 13.6), (8, 17))]; yield "t2-scatter", g

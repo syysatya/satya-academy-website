@@ -245,14 +245,30 @@ Find points on circles of any radius'),
   (74,'8.6 Circle equations','Unit 8: Medium – Geometry and Trigonometry',40,'Complete the square twice to find center and radius
 Decide whether a point lies inside, on or outside a circle
 Use tangents and intersections with the axes'),
-  (75,'9.1 Solving linear equations and inequalities','Unit 9: Advanced – Algebra',0,''),
-  (76,'9.2 Linear equation word problems','Unit 9: Advanced – Algebra',0,''),
-  (77,'9.3 Linear relationship word problems','Unit 9: Advanced – Algebra',0,''),
-  (78,'9.4 Graphs of linear equations and functions','Unit 9: Advanced – Algebra',0,''),
-  (79,'9.5 Solving systems of linear equations','Unit 9: Advanced – Algebra',0,''),
-  (80,'9.6 Systems of linear equations word problems','Unit 9: Advanced – Algebra',0,''),
-  (81,'9.7 Linear inequality word problems','Unit 9: Advanced – Algebra',0,''),
-  (82,'9.8 Graphs of linear systems and inequalities','Unit 9: Advanced – Algebra',0,''),
+  (75,'9.1 Solving linear equations and inequalities','Unit 9: Advanced – Algebra',45,'Find constants that give no solution or infinitely many solutions
+Solve equations for an expression or in terms of another letter
+Count integer solutions of a compound inequality'),
+  (76,'9.2 Linear equation word problems','Unit 9: Advanced – Algebra',50,'Set up equations for work, mixture and motion with several stages
+Handle percent changes that follow each other
+Answer exactly the question that is asked'),
+  (77,'9.3 Linear relationship word problems','Unit 9: Advanced – Algebra',45,'Change the unit or the starting point of a linear model
+Build a linear function from two scales or from a price with two steps
+Reason about changes without knowing the constant'),
+  (78,'9.4 Graphs of linear equations and functions','Unit 9: Advanced – Algebra',45,'Find constants from intercepts, slopes and tables with letters
+Move a line in both directions and write the new equation
+Use perpendicular bisectors and triangles with the axes'),
+  (79,'9.5 Solving systems of linear equations','Unit 9: Advanced – Algebra',45,'Choose constants for no solution or infinitely many solutions
+Solve systems with letters or with 1/x and 1/y
+Find an expression by combining the equations'),
+  (80,'9.6 Systems of linear equations word problems','Unit 9: Advanced – Algebra',50,'Set up two equations for prices, mixtures, money and motion
+Handle percent changes of two quantities
+Solve problems about digits and fractions'),
+  (81,'9.7 Linear inequality word problems','Unit 9: Advanced – Algebra',45,'Find a greatest or least value under two conditions
+Compare offers and use tolerances with absolute value
+Round in the direction that the story needs'),
+  (82,'9.8 Graphs of linear systems and inequalities','Unit 9: Advanced – Algebra',45,'Match a shaded region with its system, including the kind of line
+Find extreme values and areas of regions
+Use conditions on the intersection point to find a constant'),
   (83,'10.1 Ratios, rates, and proportions','Unit 10: Advanced – Problem Solving and Data Analysis',0,''),
   (84,'10.2 Unit conversion','Unit 10: Advanced – Problem Solving and Data Analysis',0,''),
   (85,'10.3 Percentages','Unit 10: Advanced – Problem Solving and Data Analysis',0,''),
