@@ -199,6 +199,9 @@ footer{padding:2rem 0;color:var(--muted);font-size:.95rem;text-align:center}
 <script>try{var t=localStorage.getItem("sa-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
 <body>
+<!-- New Year card strip: shows only from 31 Dec 2026 to 7 Jan 2027 (visitor's own date), then hides itself. Card: new-year.html -->
+<a id="new-year-strip" href="/new-year" style="display:none;background:#b83628;color:#fff;text-align:center;padding:12px 16px;font-weight:600;text-decoration:none">Happy New Year 2027! <span style="text-decoration:underline;text-underline-offset:3px">Open your card</span></a>
+<script>{const n=new Date(),s=document.getElementById("new-year-strip");if(n>=new Date(2026,11,31)&&n<new Date(2027,0,8))s.style.display="block";else s.remove()}</script>
 
 <div class="navwrap"><div class="wrap">
     <header class="nav">
