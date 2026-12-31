@@ -34,7 +34,7 @@ test("loading keeps the course's own units and topics, and worksheets appear on 
   assert.equal(one("SELECT COUNT(*) FROM lessons WHERE course_id=22"), 126); assert.equal(one(`SELECT COUNT(*) FROM lessons WHERE unit_title='${old}'`), 17);
   assert.equal(one("SELECT title FROM bank_skills WHERE id=3472"), "1.1 Moving in the Plane"); assert.equal(one("SELECT COUNT(*) FROM bank_skills WHERE lesson_id IS NOT NULL"), 126);
   assert.equal(one("SELECT l.title FROM lesson_sheets s JOIN lessons l ON l.id=s.lesson_id WHERE s.source LIKE '%[[ans: 1]]%' AND LENGTH(s.source)<40"), "1.2 Naming the Moves"); assert.equal(one("SELECT COUNT(*) FROM lesson_sheets WHERE lesson_id IS NULL"), 1);
-  DB.raw.exec("UPDATE lesson_sheets SET lesson_id=NULL WHERE title LIKE '1.2%'"); assert.equal((await imp(early)).results[0].status, "updated"); // importing it again files it too, with no second copy
+  DB.raw.exec("UPDATE lesson_sheets SET lesson_id=NULL WHERE title LIKE '1.2 %: Class Notes'"); assert.equal((await imp(early)).results[0].status, "updated"); // importing it again files it too, with no second copy
   assert.equal(one("SELECT COUNT(*) FROM lesson_sheets WHERE title LIKE '1.2 %: Class Notes'"), 1); assert.equal(one("SELECT COUNT(*) FROM lesson_sheets WHERE lesson_id IS NULL"), 1);
   const file = process.env.MATH8_SHEETS; // a real worksheet file can be tried here too
   const text = file && existsSync(file) ? readFileSync(file, "utf8") : ["homework"].map((k) => `=== S ${k} | ${k} | Math 8 IM | 1.1 Moving in the Plane ===\n[[ans: 1]]\n`).join("");
