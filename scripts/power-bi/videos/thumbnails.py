@@ -1,0 +1,26 @@
+from playwright.sync_api import sync_playwright
+import os
+D="/home/claude/videos/thumbnails"; os.makedirs(D,exist_ok=True)
+A="#ffc233"; B="#8bb8ff"; R="#ff6b4a"; G="#5fe0a0"
+T=lambda x,y,t,s=30,c="#0a2f6e",a="middle",w=800,f="B":f'<text x="{x}" y="{y}" font-family="{f}" font-weight="{w}" font-size="{s}" fill="{c}" text-anchor="{a}">{t}</text>'
+steps="".join(f'<rect x="{20+i*22}" y="{20+i*100}" width="390" height="82" rx="20" fill="{A if i==2 else "#fff"}"/><circle cx="{66+i*22}" cy="{61+i*100}" r="27" fill="#0f47a1"/>'+T(66+i*22,72+i*100,i+1,32,"#fff")+T(110+i*22,74+i*100,n,37,"#0a2f6e","start") for i,n in enumerate(["Sources","Power Query","Model","Report","Readers"]))
+gauge=f'<g fill="none" stroke-width="62"><path d="M60 330A190 190 0 0 1 155 165.500" stroke="{R}"/><path d="M163 161A190 190 0 0 1 337 161" stroke="{A}"/><path d="M345 165.500A190 190 0 0 1 440 330" stroke="{G}"/></g><path d="M250 330L108 262" stroke="#fff" stroke-width="20" stroke-linecap="round"/><circle cx="250" cy="330" r="32" fill="#fff"/><rect x="90" y="400" width="320" height="86" rx="22" fill="#fff"/>'+T(250,460,"10 sec / click",42,"#c0341d")
+modes=f'<g transform="rotate(-6 150 230)"><rect x="10" y="60" width="250" height="300" rx="14" fill="#fff"/><rect x="30" y="80" width="210" height="200" fill="{B}"/><path d="M50 262V210H85V262ZM100 262V170H135V262ZM150 262V190H185V262ZM195 262V130H225V262Z" fill="#0f47a1"/>'+T(135,335,"Import",44)+f'</g><g><rect x="275" y="150" width="235" height="250" rx="12" fill="#fff"/><rect x="293" y="168" width="93" height="100" fill="{A}"/><rect x="399" y="168" width="93" height="100" fill="{A}"/><rect x="293" y="281" width="93" height="100" fill="{A}"/><rect x="399" y="281" width="93" height="100" fill="{A}"/>'+T(392,455,"DirectQuery",42,"#fff")+'</g>'
+def star():
+    p=[(20,30,"Products"),(320,30,"Stores"),(20,400,"Customers"),(320,400,"Date")]
+    return f'<path d="M110 90L250 260L410 90M110 440L250 260L410 440" stroke="{B}" stroke-width="10" fill="none"/>'+"".join(f'<rect x="{x}" y="{y}" width="185" height="82" rx="18" fill="#fff"/>'+T(x+92,y+52,n,31) for x,y,n in p)+f'<rect x="150" y="200" width="210" height="124" rx="24" fill="{A}"/>'+T(255,280,"Sales",54)
+plan=f'<rect x="70" y="20" width="380" height="480" rx="24" fill="#fff"/><rect x="170" y="0" width="180" height="50" rx="16" fill="{A}"/>'+"".join(f'<circle cx="130" cy="{120+i*92}" r="28" fill="#1f7a4d"/><path d="M117 {120+i*92}l10 11l18 -21" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>'+T(178,134+i*92,n,40,"#0a2f6e","start") for i,n in enumerate(["Decision","Questions","KPIs","Sketch"]))
+ver="".join(f'<rect x="10" y="{20+i*92}" width="500" height="74" rx="16" fill="#fff" opacity=".93"/>'+T(34,68+i*92,n,32,"#8a1c10","start",700,"monospace") for i,n in enumerate(["final.pbix","final_v3.pbix","final_v3_NEW.pbix"]))+f'<path d="M20 30L500 270" stroke="{R}" stroke-width="16" stroke-linecap="round"/><path d="M260 305V350M236 332L260 358L284 332" stroke="{G}" stroke-width="12" fill="none" stroke-linecap="round"/><rect x="60" y="378" width="400" height="110" rx="26" fill="{G}"/>'+T(260,452,"Version 1.2 ✓",52,"#06351f")
+L=[("1-1","5 parts of|Power BI",steps),("1-2","Why is it|so slow?",gauge),("1-3","Which one|to choose?",modes),("1-4","Build the|star model",star()),("1-5","Plan it|first!",plan),("1-6","Stop doing|this!",ver)]
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox","--allow-file-access-from-files"]); g=b.new_page(viewport={"width":1280,"height":720})
+    for n,t,s in L:
+        a,z=t.split("|")
+        open("th.html","w").write(f"""<!doctype html><meta charset=utf-8><style>@font-face{{font-family:B;font-weight:800;src:url(file:///tmp/v/f/bricolage-grotesque-latin-800-normal.woff2)}}*{{box-sizing:border-box}}body{{margin:0;width:1280px;height:720px;position:relative;overflow:hidden;background:linear-gradient(125deg,#1457c0,#0a2f6e 55%,#071b36);color:#fff;font:800 40px B}}
+        h1{{position:absolute;left:56px;top:190px;margin:0;font-size:122px;line-height:1.04;letter-spacing:-3px;white-space:nowrap}}h1 span{{color:{A}}}.b{{position:absolute;left:56px;top:48px;display:flex;align-items:center;gap:18px;font-size:36px}}.b img{{width:64px;height:64px;object-fit:contain;padding:8px;background:#0f47a1;border-radius:16px;border:2px solid #8bb8ff}}.n{{position:absolute;left:56px;bottom:52px;background:#fff;color:#0a2f6e;border-radius:20px;padding:12px 28px;font-size:46px}}svg{{position:absolute;right:36px;top:88px;width:530px;height:530px;overflow:visible}}</style>
+        <div class=b><img src="file:///tmp/v/f/logo.webp">Satya Academy</div><h1>{a}<br><span>{z}</span></h1><div class=n>Power BI · Lesson {n.replace('-','.')}</div><svg viewBox="0 0 520 520">{s}</svg>"""); g.goto("file:///tmp/v/th.html"); g.wait_for_timeout(150)
+        w=g.evaluate("[document.querySelector('h1').getBoundingClientRect().right,document.querySelector('svg').getBoundingClientRect().left]"); print(n,w); g.screenshot(path=f"{D}/thumbnail-{n}.png")
+from PIL import Image
+s=Image.new("RGB",(1920,740))
+for i,(n,_,_) in enumerate(L): s.paste(Image.open(f"{D}/thumbnail-{n}.png").convert("RGB").resize((640,360)),(i%3*640,i//3*370))
+s.save("sheet.png")

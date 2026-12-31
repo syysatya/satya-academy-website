@@ -2,24 +2,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { register } from "node:module";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { makeD1 } from "./helpers/d1.mjs";
 register("./helpers/ts-resolve.mjs", import.meta.url);
 const { loadPack, loadExtras } = await import("../cloudflare/course-packs.ts");
-const at = (f) => new URL("../" + f, import.meta.url), read = (f) => readFileSync(at(f), "utf8"), unit1 = JSON.parse(read("content/power-bi/packs/unit-1.json")), extra = JSON.parse(read("content/power-bi/packs/course-work.json")), sql = read("content/power-bi/course.sql"), COURSE = unit1.course;
+const at = (f) => new URL("../" + f, import.meta.url), read = (f) => readFileSync(at(f), "utf8"), units = readdirSync(at("content/power-bi/packs")).filter((f) => /^unit-/.test(f)).map((f) => JSON.parse(read("content/power-bi/packs/" + f))), extra = JSON.parse(read("content/power-bi/packs/course-work.json")), sql = read("content/power-bi/course.sql"), COURSE = extra.course;
 const w = { katex: null, addEventListener() {} }; new Function("window", "document", "esc", read("public/markdown.js"))(w, { addEventListener() {}, head: { insertAdjacentHTML() {}, append() {} }, getElementById: () => null, createElement: () => ({}) }, (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"));
 const dax = extra.labs.filter((x) => x.lab === "dax");
 
 test("written lessons have all their parts, valid quizzes and working links", () => {
   const seen = new Set(), spot = [0, 0, 0, 0];
-  for (const t of unit1.topics) {
+  for (const t of units.flatMap((u) => u.topics)) {
     for (const h of ["**Before you start:**", "## Step by step", "## Where this is used", "## Guided practice", "## Independent practice", "## Common mistakes", "## Key takeaways", "## Homework"]) assert.ok(t.focus.includes(h), `${t.lesson}: ${h}`);
     assert.ok(t.questions.length >= 8 && !t.focus.includes("{{"));
+    if (!t.lesson.startsWith("1.")) assert.ok(t.focus.includes("/course-img/"), t.lesson + ": needs a picture");
     for (const m of t.focus.matchAll(/\((\/course-(?:img|files)\/[^)]+)\)/g)) assert.ok(existsSync(at("public" + m[1])), m[1]);
     assert.ok(!w.lessonHtml(t.focus).includes("](/"), t.lesson);
     for (const q of t.questions) { assert.ok([2, 4].includes(q.choices.length) && new Set(q.choices).size === q.choices.length && q.choices[q.correctIndex] && q.explanation && !seen.has(q.stem), q.stem); seen.add(q.stem); if (q.choices.length === 4) spot[q.correctIndex]++; }
   }
-  assert.ok(Math.max(...spot) - Math.min(...spot) <= 2, "answers are spread over A-D: " + spot);
+  assert.ok(Math.max(...spot) - Math.min(...spot) <= 2 * units.length, "answers are spread over A-D: " + spot);
 });
 test("the weights add up to 100, every rubric adds up to its score, exams are closed at first", () => {
   assert.equal(Object.values(extra.grading.weights).reduce((a, b) => a + b), 100); assert.deepEqual(extra.grading.weights, { quiz: 10, assignment: 20, project: 20, midterm: 10, capstone: 25, final: 15 });
@@ -47,8 +48,8 @@ test("DAX solutions: brackets match, and every column and measure exists in the 
 test("outline, lessons, graded work and labs load once as a draft; loading again changes nothing but updated labs", async () => {
   const DB = makeD1(), one = (s) => Object.values(DB.raw.prepare(s).get())[0]; let id;
   for (let i = 0; i < 2; i++) {
-    DB.raw.exec(sql); id = one("SELECT id FROM courses WHERE published=0"); await loadExtras(DB, id, extra); await loadPack(DB, id, unit1);
-    assert.deepEqual([one("SELECT COUNT(*) FROM courses"), one("SELECT COUNT(*) FROM course_units WHERE description<>''"), one("SELECT COUNT(*) FROM lessons"), one("SELECT COUNT(*) FROM lessons WHERE content<>''")], [1, 16, 96, 6]); assert.equal(one("SELECT COUNT(*) FROM bank_skills"), 6); assert.equal(one("SELECT estimated_minutes FROM lessons WHERE title LIKE '1.1 %'"), 45);
+    DB.raw.exec(sql); id = one("SELECT id FROM courses WHERE published=0"); await loadExtras(DB, id, extra); for (const u of units) await loadPack(DB, id, u);
+    assert.deepEqual([one("SELECT COUNT(*) FROM courses"), one("SELECT COUNT(*) FROM course_units WHERE description<>''"), one("SELECT COUNT(*) FROM lessons"), one("SELECT COUNT(*) FROM lessons WHERE content<>''")], [1, 16, 96, 6 * units.length]); assert.equal(one("SELECT COUNT(*) FROM bank_skills"), 6 * units.length); assert.equal((read("cloudflare/power-bi-packs.ts").match(/unit-\d+\.json/g) || []).length, units.length); assert.equal(one("SELECT estimated_minutes FROM lessons WHERE title LIKE '1.1 %'"), 45);
     assert.deepEqual([one("SELECT COUNT(*) FROM assignments"), one("SELECT COUNT(*) FROM course_assessments"), one("SELECT COUNT(*) FROM lab_challenges"), one("SELECT COUNT(*) FROM course_grading")], [23, 23, extra.labs.length, 1]);
     if (!i) DB.raw.exec("UPDATE assignments SET instructions='edited by the teacher' WHERE title LIKE 'Assignment 1:%'; UPDATE lab_challenges SET hints='[]', version='old' WHERE code='D-001'");
   }

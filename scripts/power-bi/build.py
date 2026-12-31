@@ -4,9 +4,10 @@
 #      the curriculum on public/advanced-power-bi.html, and check-all.dax (runs every DAX solution in Power BI Desktop)
 import hashlib, html, json, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "../.."); sys.path.insert(0, HERE)
-import data, labs, work
+import data, labs, pictures as pics, work
+from facts import FACTS
 from outline import COURSE, UNITS, lessons, unit
-PARTS = {1: ["unit-1.md"]}  # a new unit: write unit-N.md, add it here and import its pack in cloudflare/course-packs.ts
+PARTS = {u: [f"unit-{u}.md"] for u in range(1, 17) if os.path.exists(os.path.join(HERE, f"unit-{u}.md"))}  # a new unit: just write unit-N.md
 LS = list(lessons()); MIN = {l["title"]: l for l in LS}
 def write(path, text): os.makedirs(os.path.dirname(os.path.join(ROOT, path)), exist_ok=True); open(os.path.join(ROOT, path), "w", encoding="utf8").write(text)
 dump = lambda x: json.dumps(x, ensure_ascii=False, indent=1) + "\n"
@@ -15,7 +16,10 @@ def parse(text, facts):  # the same lesson format as the Excel course (scripts/e
     for part in re.split(r"^=== ", text, flags=re.M)[1:]:
         title, rest = part.split("\n", 1); body, quiz = rest.split("\n--- quiz\n"); t = {"lesson": title.strip(), "obj": [], "quiz": []}
         while m := re.match(r"obj: (.*)\n", body): t["obj"].append(m[1]); body = body[m.end():]
-        t["text"] = re.sub(r"\{\{(\w+)\}\}", lambda m: facts[m[1]], body).strip()
+        t["obj"] = t["obj"] or MIN[t["lesson"]]["obj"]; count = [0]; no = t["lesson"].split(" ")[0].replace(".", "-")
+        def pic(m):
+            count[0] += 1; kind, alt, *items = [x.strip() for x in m[1].split("|")]; f = f"course-img/power-bi/{no}-p{count[0]}.svg"; write("public/" + f, pics.draw(kind, alt, items)); return f"![{alt}](/{f})"
+        t["text"] = re.sub(r"^@pic (.+)$", pic, re.sub(r"\{\{(\w+)\}\}", lambda m: facts[m[1]], body), flags=re.M).strip()
         for q in re.split(r"^Q ", quiz, flags=re.M)[1:]:
             head, *lines = q.strip().split("\n"); m = re.match(r"(easy|medium|hard)( tf)?: (.*)", head); good = [l[2:] for l in lines if l[0] == "+"]; bad = [l[2:] for l in lines if l[0] == "-"]; why = [l[2:] for l in lines if l[0] == ">"]
             assert m and len(good) == len(why) == 1 and (good[0] in ("True", "False") if m[2] else len(bad) == 3), head
@@ -74,8 +78,9 @@ def landing():
     blocks = "\n".join(f'<details><summary>Unit {u}: {e(n)} <span class="muted">Week {u}</span></summary><p>{e(d)}</p><ul>{"".join("<li>" + e(l["name"]) + "</li>" for l in LS if l["unit"] == u)}</ul></details>' for u, (n, d, _) in enumerate(UNITS, 1))
     write("public/advanced-power-bi.html", re.sub(r"<!-- curriculum -->.*?<!-- /curriculum -->", lambda m: f"<!-- curriculum -->\n{blocks}\n<!-- /curriculum -->", s, flags=re.S))
 def main():
-    data.build(); pictures(); money = lambda x: f"₹{x:,.0f}"; facts = {"sales": money(labs.net(data.SALES)), "cost": money(labs.cost(data.SALES)), "profit": money(labs.profit(data.SALES))}
-    for u, files in PARTS.items(): write(f"content/power-bi/packs/unit-{u}.json", dump(pack(u, parse("".join(open(os.path.join(HERE, f), encoding="utf8").read() for f in files), facts))))
+    data.build(); pictures()
+    for u, files in PARTS.items(): write(f"content/power-bi/packs/unit-{u}.json", dump(pack(u, parse("".join(open(os.path.join(HERE, f), encoding="utf8").read() for f in files), FACTS))))
     write("content/power-bi/packs/course-work.json", dump(lab_pack())); write("content/power-bi/course.sql", sql()); write("scripts/power-bi/check-all.dax", check_dax()); landing()
-    print(len(LS), "lessons;", len(labs.ALL), "challenges;", len(work.ALL), "graded pieces;", facts)
+    write("cloudflare/power-bi-packs.ts", "// Written by scripts/power-bi/build.py: every finished unit of the Advanced Power BI course. The outline comes first.\n" + 'import work from "../content/power-bi/packs/course-work.json" with { type: "json" };\n' + "".join(f'import unit{u} from "../content/power-bi/packs/unit-{u}.json" with {{ type: "json" }};\n' for u in PARTS) + f"export const POWER_BI: unknown[] = [work, {', '.join(f'unit{u}' for u in PARTS)}];\n")
+    print("units written:", *PARTS, "·",len(LS), "lessons;", len(labs.ALL), "challenges;", len(work.ALL), "graded pieces")
 if __name__ == "__main__": main()

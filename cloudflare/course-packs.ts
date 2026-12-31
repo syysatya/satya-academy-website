@@ -9,8 +9,7 @@ import apPrecalc1 from "../content/ap-precalculus/packs/unit-1.json" with { type
 import apPrecalc2 from "../content/ap-precalculus/packs/unit-2.json" with { type: "json" };
 import apPrecalc3 from "../content/ap-precalculus/packs/unit-3.json" with { type: "json" };
 import apPrecalc4 from "../content/ap-precalculus/packs/unit-4.json" with { type: "json" };
-import powerBi1 from "../content/power-bi/packs/unit-1.json" with { type: "json" };
-import powerBiWork from "../content/power-bi/packs/course-work.json" with { type: "json" };
+import { POWER_BI } from "./power-bi-packs";
 import apCalc0 from "../content/ap-calculus/packs/unit-0.json" with { type: "json" };
 import apCalc1 from "../content/ap-calculus/packs/unit-1.json" with { type: "json" };
 import apCalc2 from "../content/ap-calculus/packs/unit-2.json" with { type: "json" };
@@ -74,7 +73,7 @@ function calculus(course: string, bc: boolean): Pack[] {
   return CALC.map((u) => ({ course, name: u.name, create: true, topics: u.topics.filter((t) => bc || !t.bc).map((t) => ({ ...t, position: position++ })) })).filter((u) => u.topics.length);
 }
 const PACKS: (Pack | Extras)[] = [apPrecalc1 as Pack, apPrecalc2 as Pack, apPrecalc3 as Pack, apPrecalc4 as Pack, ...calculus("AP Calculus AB", false), ...calculus("AP Calculus BC", true), geometry1 as Pack, geometry2 as Pack, geometry3 as Pack, geometry4 as Pack, geometry5 as Pack, geometry6 as Pack, geometry7 as Pack, geometry8 as Pack, geometry9 as Pack, geometry10 as Pack,
-  ...([preCalc11_1, preCalc11_2, preCalc11_3, preCalc11_4, preCalc11_5, preCalc11_6, preCalc11_7, preCalc11_8, preCalc11_9] as Pack[]), excel1 as Pack, excel2 as Pack, excel3 as Pack, excel4 as Pack, excel5 as Pack, excel6 as Pack, sat1 as Pack, sat2 as Pack, sat3 as Pack, sat4 as Pack, sat5 as Pack, sat6 as Pack, sat7 as Pack, sat8 as Pack, satTests as Pack, powerBiWork as Extras, powerBi1 as Pack]; // Power BI: the outline comes before the lesson text
+  ...([preCalc11_1, preCalc11_2, preCalc11_3, preCalc11_4, preCalc11_5, preCalc11_6, preCalc11_7, preCalc11_8, preCalc11_9] as Pack[]), excel1 as Pack, excel2 as Pack, excel3 as Pack, excel4 as Pack, excel5 as Pack, excel6 as Pack, sat1 as Pack, sat2 as Pack, sat3 as Pack, sat4 as Pack, sat5 as Pack, sat6 as Pack, sat7 as Pack, sat8 as Pack, satTests as Pack, ...(POWER_BI as (Pack | Extras)[])];
 const FRQ_MINUTES = 17;
 
 // "**Medium · Calculator** · " in front of a lesson question, like the Low/Medium/High labels of the Class 10 course.

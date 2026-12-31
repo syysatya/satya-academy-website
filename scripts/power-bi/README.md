@@ -14,7 +14,7 @@ Build everything with `python3 scripts/power-bi/build.py` (needs `pip install xl
 The M solutions were checked with Microsoft's parser (`npm i @microsoft/powerquery-parser`), which finds typing mistakes but does not run them.
 
 ## Adding a unit
-Write `unit-N.md`, add it to `PARTS` in `build.py`, run the build, import the pack in `cloudflare/course-packs.ts`.
+Write `unit-N.md` as explained in `WRITING.md` and run the build. Nothing else needs to be changed.
 
 ## Adding challenges
 Add `c(...)` entries to a category in `labs.py`. Add new ones only at the **end** of the file (a new `lab("D", "Aggregation", …)` block): the numbers D-001, D-002 … follow the order, and students' answers belong to a number.

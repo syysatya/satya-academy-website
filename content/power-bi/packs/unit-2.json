@@ -1,0 +1,625 @@
+{
+ "course": "Advanced Power BI – Business Intelligence, DAX & Enterprise Analytics",
+ "name": "Unit 2: Advanced Data Connectivity and Import",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "2.1 Choosing the Right Connector",
+   "position": 7,
+   "focus": "## Two doors to the same data\n\nThe sales of a shop chain can often be reached in several ways: as an Excel export, as a CSV file, or directly in the database. All three show the same rows today. In six months only one of them may still refresh without help.\n\n**Before you start:** finish Unit 1. You need Power BI Desktop and [godavari-retail.xlsx](/course-files/power-bi/godavari-retail.xlsx).\n\n![Three connectors for the same sales data](/course-img/power-bi/2-1-p1.svg)\n\n## What a connector decides\n\nA **connector** is the part of Power Query that speaks the language of one source. It decides four things:\n\n| Question | Excel | CSV | SQL database |\n|---|---|---|---|\n| Are data types included? | Partly | No, all is text | Yes |\n| Can the source filter for you? | No | No | Yes |\n| Can readers get live data? | No | No | Yes, with DirectQuery |\n| What breaks it? | Renamed sheets, moved files | New separator, new columns | Changed names or rights |\n\n**Rule:** go as close to the original as you may. Every export by hand is a step that somebody forgets.\n\n## Credentials and privacy levels\n\nThese two are often mixed up.\n\n- **Credentials** answer: *who are you?* Examples are Anonymous, Windows, Database, Organizational account and API key. They are saved on your computer, not in the PBIX file. A colleague who opens your file must sign in again.\n- **Privacy levels** answer: *may data from this source be sent to another source?* This can happen when Power Query combines sources, for example when it sends a list of customer numbers to a second database as a filter.\n\n| Level | Meaning |\n|---|---|\n| Public | Everybody may see it, for example a public web page |\n| Organizational | May be combined with other sources of your organisation, not with public ones |\n| Private | Never sent to another source |\n\n:::warning A tempting shortcut\nThe option **Ignore the Privacy Levels** makes an error message go away. It also allows Power Query to send private values to another source. Use it only for practice data.\n:::\n\n## Step by step: check your sources\n\n1. Open your course file. Choose **File** → **Options and settings** → **Data source settings**.\n2. Select the Excel file and choose **Edit Permissions**.\n3. Read the type of credentials. Set the privacy level to **Organizational**.\n4. Choose **Change Source** to see where the path is stored. This is the place to repair a moved file.\n5. Open **Transform data** → **Advanced Editor**. The first lines show the connector:\n\n```\nlet\n    Source = Excel.Workbook(File.Contents(\"C:\\Data\\godavari-retail.xlsx\"), null, true),\n    Sales = Source{[Item = \"Sales\", Kind = \"Table\"]}[Data]\nin\n    Sales\n```\n\n`Kind = \"Table\"` reads the Excel table, not the whole sheet. Notes beside the table are then ignored.\n\n## Where this is used\n\nA bank connects to views in its database, never to exports. A small shop starts with a CSV file from its billing software. A college reads fees from Excel on SharePoint, because the office works there.\n\n## Guided practice\n\nThe marketing team gets a CSV file by e-mail each Monday. The same data is in the company database. The team asks you to load the CSV file. What do you say?\n\n:::solution\nAsk for read access to a view in the database. Then nobody has to save a file, the types are correct, and old weeks cannot get lost. Use the CSV file only as a start while you wait for access, and write down that it is temporary.\n:::\n\n## Independent practice\n\nChoose three sources that you know, for example a bank statement, a school register and a weather page. For each one write the connector, the credentials and the privacy level, with one reason.\n\n## Common mistakes\n\n- **Selecting the sheet instead of the table** in Excel. Empty rows and notes come with it.\n- **Using your own password for a company report.** The refresh stops when you leave or change it.\n- **Setting everything to Public** to be left in peace.\n\n## Key takeaways\n\n- Go as close to the original source as you may.\n- Credentials say who you are; privacy levels say where data may go.\n- Credentials are not stored in the PBIX file.\n\n## Homework\n\nRead **Assignment 2: Import from three sources**. Choose your three sources now and note the connector for each.",
+   "objectives": "Compare connectors for the same source\nExplain credentials and privacy levels",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What do credentials tell a data source?",
+     "choices": [
+      "Which visuals use the data",
+      "Who is asking for the data",
+      "How large the table may become",
+      "How often the data is refreshed"
+     ],
+     "correctIndex": 1,
+     "explanation": "Credentials identify you. The source then decides what you may read."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? A CSV file stores the data type of every column.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "A CSV file contains only text. Power Query guesses the types, and you must check them."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A colleague opens your PBIX file and is asked to sign in to the database. Why?",
+     "choices": [
+      "The database has deleted your account",
+      "The privacy level was set to Organizational",
+      "Credentials are saved on your computer, not in the file",
+      "The file was damaged when it was sent"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each user needs a sign-in of their own. The file holds only the address of the source."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which privacy level never allows values to be sent to another source?",
+     "choices": [
+      "Public",
+      "Organizational",
+      "Anonymous",
+      "Private"
+     ],
+     "correctIndex": 3,
+     "explanation": "Private data stays isolated. Anonymous is a kind of credentials, not a privacy level."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The same table exists as an Excel export and in a database that you may read. Which one do you normally choose?",
+     "choices": [
+      "The database, because no export by hand is needed",
+      "Both, so that the values can be added together",
+      "The Excel export, because it can filter for you",
+      "The Excel export, because it has more rows"
+     ],
+     "correctIndex": 0,
+     "explanation": "An export must be repeated by a person. The database is always in the same place."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You load the item with `Kind = \"Table\"` from an Excel file. What is the advantage?",
+     "choices": [
+      "Notes and empty rows outside the table are ignored",
+      "The columns are translated to English",
+      "The table is sent to the database",
+      "The file no longer has to be refreshed"
+     ],
+     "correctIndex": 0,
+     "explanation": "The Excel table has exact borders. A whole sheet can contain anything."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Power Query joins private customer numbers with a public web source, and the privacy check is ignored. What can happen?",
+     "choices": [
+      "The customer numbers change their data type to text",
+      "The web source can delete rows in your customer table",
+      "Customer numbers can be sent to the web source as part of a request",
+      "The report can no longer be saved as a PBIX file"
+     ],
+     "correctIndex": 2,
+     "explanation": "When sources are combined, values of one may be used as a filter in a request to the other."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A report was built with the developer's own Windows account. The developer leaves the company. What is the likely result?",
+     "choices": [
+      "The report deletes itself from the workspace",
+      "The refresh fails until other credentials are entered",
+      "The model changes from Import to DirectQuery",
+      "The refresh continues with an anonymous account"
+     ],
+     "correctIndex": 1,
+     "explanation": "The account no longer has access. A service account or shared ownership prevents this."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "2.2 Files, Folders and SharePoint",
+   "position": 8,
+   "focus": "## Twelve files, one query\n\nA branch office saves one file each month. Many people build twelve queries and join them. In January they start again. With the **Folder** connector you build one query, and the thirteenth file loads by itself.\n\n**Before you start:** finish lesson 2.1. You need a text editor such as Notepad.\n\n![How Power Query combines the files of a folder](/course-img/power-bi/2-2-p1.svg)\n\n## What Combine Files builds\n\nWhen you choose **Combine & Transform Data**, Power Query creates several helpers:\n\n| Helper | Purpose |\n|---|---|\n| **Sample File** | One file that serves as an example |\n| **Transform Sample File** | The query in which you clean the example |\n| **Transform File** | A function made from this query |\n| Your main query | Calls the function for every file and puts the rows together |\n\n**Remember:** clean one file in **Transform Sample File**. Clean the combined result in the main query. Header rows belong in the first one, because each file has its own.\n\n## Step by step: a folder with three months\n\n1. Create the folder `C:\\Data\\Branch`. Save these three files there with Notepad:\n\n```\nbranch-2025-01.csv          branch-2025-02.csv          branch-2025-03.csv\nOrderNo,City,Amount         OrderNo,City,Amount         OrderNo,City,Amount\n1,Chennai,4200              3,Delhi,1500                5,Pune,2600\n2,Pune,3100                 4,Chennai,900               6,Delhi,700\n```\n\n2. **Get data** → **Folder** → choose the folder → **Transform Data** (not Combine yet).\n3. You see one row for each file. Now protect the import. Add this filter in the formula bar or in the **Advanced Editor**:\n\n```\nlet\n    Source = Folder.Files(\"C:\\Data\\Branch\"),\n    Wanted = Table.SelectRows(Source, each\n        Text.Lower([Extension]) = \".csv\"\n        and Text.StartsWith([Name], \"branch-\")\n        and [Attributes]?[Hidden]? <> true)\nin\n    Wanted\n```\n\n4. Click the double arrow in the header of the column **Content**, then **OK**.\n5. Keep the column **Source.Name**. It tells you from which file a row came.\n6. Check the sum of `Amount`. It must be 13,000.\n7. Put a text file `notes.txt` into the folder and refresh. The sum must stay the same.\n\n:::tip Take the month from the file name\nChoose **Add Column** → **Extract** → **Text Between Delimiters** with `branch-` and `.csv`. You get `2025-01`, even if the file has no date column.\n:::\n\n## SharePoint and OneDrive\n\nA path such as `C:\\Data` exists only on your computer. The Service cannot open it without a gateway. Files on SharePoint can be reached from the cloud.\n\n- Use **Get data** → **SharePoint folder** and enter only the address of the **site**, for example `https://company.sharepoint.com/sites/Sales`, not the address of a folder.\n- Then filter the column **Folder Path**. `SharePoint.Files` lists all files of the site. On a large site this is slow; `SharePoint.Contents` goes from folder to folder and is often faster.\n\n## Where this is used\n\nMonthly bank statements, daily files from machines, attendance lists from ten colleges: whenever the same form arrives again and again.\n\n## Guided practice\n\nIn April the branch renames the column `Amount` to `Sales Amount`. The refresh gives no error, but the total of April is empty. Why, and what do you do?\n\n:::solution\nThe columns are matched by name. The combined table has a column `Amount`, and for April there is no such column, so the value is null. Ask the branch to use the old name. Also add a check: count the rows with an empty `Amount` and show the number on a control page.\n:::\n\n## Independent practice\n\nAdd a fourth file with one more column, `Discount`, and refresh. Does the new column appear? Find the step in the main query that lists the column names, and write down what you must change.\n\n## Common mistakes\n\n- **No filter on the file type.** One forgotten document stops the whole refresh.\n- **Open Excel files.** While a file is open, Excel keeps a hidden helper file beside it. Its name starts with a tilde (~). The filter on `branch-` keeps it out.\n- **Cleaning in the wrong query.** Steps for each file belong in **Transform Sample File**.\n- **Removing Source.Name.** You then cannot find the file with the wrong row.\n\n## Key takeaways\n\n- One folder, one query: new files load at the next refresh.\n- Filter by extension and name before you combine.\n- For the Service, SharePoint is better than a path on your computer.\n\n## Homework\n\nBuild the folder part of **Assignment 2**: three monthly files and one file of another type that must be ignored.",
+   "objectives": "Combine all files of a folder\nProtect the import against unexpected files",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does the Folder connector show first?",
+     "choices": [
+      "The sum of all files",
+      "One row for each sales line",
+      "Only the newest file",
+      "One row for each file"
+     ],
+     "correctIndex": 3,
+     "explanation": "You first get a list of files with name, extension and content. Combining comes later."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Why do you keep the column Source.Name?",
+     "choices": [
+      "To see from which file each row came",
+      "To make the refresh faster",
+      "To protect the file with a password",
+      "To sort the visuals by size"
+     ],
+     "correctIndex": 0,
+     "explanation": "When a value is wrong, the file name leads you to the source of the error."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Each monthly file has two title lines above the header. Where do you remove them?",
+     "choices": [
+      "In the report with a visual filter",
+      "In the main query after combining",
+      "In the settings of the data source",
+      "In the query Transform Sample File"
+     ],
+     "correctIndex": 3,
+     "explanation": "The steps in Transform Sample File are applied to each file. After combining, the title lines would be spread over the table."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which filter protects a folder query best against a forgotten Word document?",
+     "choices": [
+      "Keep only the files that are larger than one megabyte",
+      "Keep only files with the extension .csv and the expected name",
+      "Remove all rows with an empty amount after combining",
+      "Remove the last file in the list of files"
+     ],
+     "correctIndex": 1,
+     "explanation": "The filter works before the file is opened, so the document cannot cause an error."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? For the SharePoint folder connector you enter the address of the site, not of the folder.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "The connector starts at the site. You choose the folder afterwards with a filter on Folder Path."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which address can the Power BI Service normally reach without a gateway?",
+     "choices": [
+      "A USB stick in your computer",
+      "A file on SharePoint Online",
+      "A file on the drive C of your laptop",
+      "A folder on the office server"
+     ],
+     "correctIndex": 1,
+     "explanation": "SharePoint Online is in the cloud. The other places are inside a computer or a local network."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "One file in a folder has the column `Total` instead of `Amount`. What do you normally see after combining?",
+     "choices": [
+      "A new query for this file with its own name",
+      "The file is renamed so that the names match",
+      "Empty values in Amount for the rows of this file",
+      "The values of Total added to the next file"
+     ],
+     "correctIndex": 2,
+     "explanation": "Columns are matched by name. A missing column gives null, often without any error message."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A SharePoint site holds 80,000 files, and your query needs ten of them. The preview is very slow. What helps most?",
+     "choices": [
+      "Go to the folder with SharePoint.Contents instead of listing all files",
+      "Load all files and hide the unwanted rows in the report",
+      "Set the privacy level of the site to Public",
+      "Save the PBIX file again under a shorter name"
+     ],
+     "correctIndex": 0,
+     "explanation": "SharePoint.Files lists the whole site first. SharePoint.Contents opens only the folders on the way."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "2.3 Relational Databases and SQL",
+   "position": 9,
+   "focus": "## Let the strong one do the work\n\nA database server can filter millions of rows in seconds. Your laptop needs much longer, and all rows must first travel through the network. A good import therefore asks a precise question.\n\n**Before you start:** finish lesson 2.1. A little SQL helps. If you have no database, you can install SQL Server Express or Developer edition, which are free of charge, or read along.\n\n![Four places where work can be done, best first](/course-img/power-bi/2-3-p1.svg)\n\n## Three ways to connect\n\n| Way | Strong | Weak |\n|---|---|---|\n| **Table** | Simple | You get all columns, also the unneeded ones |\n| **View** | Clear names, one place for the rules, changes do not touch the report | Somebody must create it |\n| **Own SQL statement** | Full control | Later steps often run on your computer; hard to find for others |\n\n**Rule:** views first. Ask the database team for one view for each table of your model.\n\n## A view for the sales table\n\n```sql\nCREATE VIEW rpt.Sales AS\nSELECT  s.LineID,\n        s.OrderID,\n        CAST(s.OrderDate AS date) AS OrderDate,\n        s.CustomerID,\n        s.ProductID,\n        s.StoreID,\n        s.Quantity,\n        s.UnitPrice,\n        s.Discount,\n        s.UnitCost\nFROM    dbo.SalesLines AS s\nWHERE   s.IsCancelled = 0;\n```\n\nThe view names every column. If the table gets twenty new columns, your model does not change. The rule \"without cancelled orders\" stands in one place and is the same for all reports.\n\n## Step by step: connect to SQL Server\n\n1. **Get data** → **SQL Server**.\n2. Enter the server and also the **database**. Choose **Import**.\n3. Leave **SQL statement** empty for now. Click **OK** and sign in.\n4. In the Navigator select the view `rpt.Sales` → **Transform Data**.\n5. Filter `OrderDate`: **Date Filters** → **After or Equal** → 1 January 2024.\n6. Remove the columns that no visual needs.\n7. Right-click on the last step. If **View Native Query** is available, you see the SQL that Power Query has written.\n\nThe result in M:\n\n```\nlet\n    Source = Sql.Database(\"server01\", \"Godavari\"),\n    Sales = Source{[Schema = \"rpt\", Item = \"Sales\"]}[Data],\n    FromStart = Table.SelectRows(Sales, each [OrderDate] >= #date(2024, 1, 1)),\n    Needed = Table.RemoveColumns(FromStart, {\"LineID\"})\nin\n    Needed\n```\n\n## When you need your own SQL\n\nSometimes only a statement of your own will do. Write it like this, so that later steps can still be sent to the database:\n\n```\nlet\n    Source = Sql.Database(\"server01\", \"Godavari\"),\n    Result = Value.NativeQuery(\n        Source,\n        \"SELECT StoreID, SUM(Quantity) AS Quantity FROM rpt.Sales GROUP BY StoreID\",\n        null,\n        [EnableFolding = true])\nin\n    Result\n```\n\n:::warning Read only\nUse an account that can only read. A report never needs the right to change or delete data.\n:::\n\n## Where this is used\n\nShop systems, hospital software and accounting programs nearly always store their data in a relational database. The connector may be SQL Server, PostgreSQL, MySQL or Oracle; the thinking is the same.\n\n## Guided practice\n\nA model imports `dbo.SalesLines` with 60 columns and all years since 2009. The report shows 12 columns and three years. Name the two changes with the largest effect.\n\n:::solution\n1. Take only the rows of the last three years. This filter runs in the database, so the old rows never travel.\n2. Take only the 12 columns. Columns with many different values, such as time stamps and comments, need the most memory.\n\nBoth belong in a view, or in the first steps of the query.\n:::\n\n## Independent practice\n\nWrite a view `rpt.Products` with product number, name, category and list price. Leave out products that were never on sale (column `IsActive`). Explain in one sentence why this rule should not be in the report.\n\n## Common mistakes\n\n- **Loading everything \"just in case\".** You can add a column later in one minute.\n- **`SELECT *` in a view or statement.** New columns come into the model without a decision.\n- **Joining all tables in SQL to one wide table.** The model needs facts and dimensions (Unit 4).\n\n## Key takeaways\n\n- Filter rows and columns as early as possible, best in the database.\n- A view is a contract: names and rules stay stable.\n- Reports use accounts that can only read.\n\n## Homework\n\nWrite down three questions that you would ask a database administrator before you connect a report to a busy database.",
+   "objectives": "Connect to a database with a view or a query\nKeep the work in the database where possible",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is a view in a database?",
+     "choices": [
+      "A screenshot of a table for the documentation",
+      "A saved query that can be used like a table",
+      "A copy of the database on your computer",
+      "A visual that shows rows in a report"
+     ],
+     "correctIndex": 1,
+     "explanation": "A view stores the question, not the rows. Reports read it as if it were a table."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which rights should the account of a report have in the database?",
+     "choices": [
+      "Only the right to read",
+      "The right to delete old rows",
+      "The right to create new tables",
+      "The rights of the administrator"
+     ],
+     "correctIndex": 0,
+     "explanation": "A report only reads. Fewer rights mean less damage if something goes wrong."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why is a view better than an SQL statement inside one PBIX file?",
+     "choices": [
+      "Many reports can use the same tested rule",
+      "An SQL statement cannot contain a filter",
+      "A view needs no credentials",
+      "A view is always stored in memory"
+     ],
+     "correctIndex": 0,
+     "explanation": "The rule stands in one place. When it changes, all reports get the new version."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A report needs three years, the table holds sixteen. Where is the best place for this filter?",
+     "choices": [
+      "In each measure with a condition",
+      "In a slicer on the first page",
+      "In the database or in a step that is sent to it",
+      "In the filter pane of every visual"
+     ],
+     "correctIndex": 2,
+     "explanation": "Then the old rows never travel and need no memory in the model."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does the statement `SELECT *` in a view lead to?",
+     "choices": [
+      "The rows are sorted by the first column",
+      "The view returns only the first column of the table",
+      "The database refuses each connection from Power BI",
+      "New columns of the table can reach the model without a decision"
+     ],
+     "correctIndex": 3,
+     "explanation": "The star means all columns. Name the columns that you need instead."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? In a model that needs 12 of 60 columns, the other 48 cost memory and refresh time if you import them.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Every imported column is stored in the model. Unneeded columns only make it larger and slower."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You use `Value.NativeQuery` with `EnableFolding = true`. What is the purpose of the option?",
+     "choices": [
+      "The statement is translated into DAX before it runs",
+      "The result is stored on your computer for a day",
+      "The statement may now change data in the database",
+      "Later steps can be added to your SQL and run in the database"
+     ],
+     "correctIndex": 3,
+     "explanation": "Without the option, the steps after your statement normally run on your computer."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A team joins sales, products, stores and customers in one SQL statement and imports one wide table. What is the main objection?",
+     "choices": [
+      "Power BI cannot import the result of a join",
+      "The database deletes the original tables after a join",
+      "The model loses its dimensions, which filters and measures need",
+      "SQL can join only two tables in one statement"
+     ],
+     "correctIndex": 2,
+     "explanation": "The join works, but a star schema with separate dimensions is clearer, smaller and safer. Unit 4 explains this."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "2.4 Web Pages, APIs and JSON",
+   "position": 10,
+   "focus": "## A web page for people, an API for programs\n\nA web page changes its design, and your import breaks. An **API** (application programming interface) is an address made for programs. It answers with data only, mostly in the format **JSON**.\n\n**Before you start:** finish lesson 2.2. You need the internet. The example uses the open data of the World Bank, which needs no key.\n\n![From a request to a table](/course-img/power-bi/2-4-p1.svg)\n\n## What JSON looks like\n\n```json\n{\n  \"page\": 1,\n  \"pages\": 2,\n  \"orders\": [\n    { \"id\": 1, \"city\": \"Pune\",  \"items\": [ { \"code\": \"P01\", \"qty\": 2 } ] },\n    { \"id\": 2, \"city\": \"Delhi\", \"items\": [ { \"code\": \"P07\", \"qty\": 1 }, { \"code\": \"P11\", \"qty\": 3 } ] }\n  ]\n}\n```\n\n| Sign | JSON | In Power Query |\n|---|---|---|\n| Curly brackets | Object with names and values | **Record** |\n| Square brackets | List of values | **List** |\n\nYou open JSON level by level: click on a list → **To Table** → expand the records with the double arrow. If you expand `items` with **Expand to New Rows**, order 2 becomes two rows. The grain changes from one row for each order to one row for each item.\n\n## Step by step: the population of India\n\n1. **Get data** → **Web**. Enter `https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?format=json&per_page=20`.\n2. Choose **Anonymous** and connect. You see a list with two entries: a record with information about the pages, and a list with the data.\n3. Click on the record. The field `pages` says how many pages there are. You have only received the first one.\n4. Open the **Advanced Editor** and replace the text by this query, which reads all pages:\n\n```\nlet\n    GetPage = (page as number) as list =>\n        Json.Document(Web.Contents(\n            \"https://api.worldbank.org\",\n            [\n                RelativePath = \"v2/country/IND/indicator/SP.POP.TOTL\",\n                Query = [format = \"json\", per_page = \"20\", page = Text.From(page)]\n            ])),\n    PageCount = GetPage(1){0}[pages],\n    Rows = List.Combine(List.Transform({1..PageCount}, each GetPage(_){1})),\n    AsTable = Table.FromList(Rows, Splitter.SplitByNothing(), {\"Item\"}),\n    Opened = Table.ExpandRecordColumn(AsTable, \"Item\", {\"date\", \"value\"}, {\"Year\", \"Population\"}),\n    Typed = Table.TransformColumnTypes(Opened, { {\"Year\", Int64.Type}, {\"Population\", Int64.Type} })\nin\n    Typed\n```\n\n5. Compare the number of rows with the field `total` in the first record. They must be equal.\n\n:::note Why RelativePath and Query?\nThe Service checks the first part of the address before a refresh. It must be a fixed text. If you build the whole address with `&`, the report may refresh in Desktop but not in the Service.\n:::\n\n## Other kinds of pages\n\nAPIs count in different ways: page numbers, a number of rows to skip, or a link to the next page in each answer. Read the documentation and look for the words *limit*, *offset* and *next*. For a link to the next page, `List.Generate` repeats the request until no link comes back.\n\n## Where this is used\n\nExchange rates, weather, public statistics, delivery status, survey tools. For ordinary HTML tables use the same **Web** connector and select the table in the Navigator.\n\n## Guided practice\n\nAn API returns 100 orders on each page. Your query loads exactly 100 rows, day after day. The shop says it has about 900 orders. What is wrong, and how would you have noticed it earlier?\n\n:::solution\nThe query reads only the first page. A total that is exactly the size of one page is suspicious. Compare the row count with the total that the API reports, and read all nine pages.\n:::\n\n## Independent practice\n\nChange the query so that it reads the indicator for another country (for example `NPL` for Nepal) and add a column with the country name. Tip: the record contains a field `country`, which is a record itself.\n\n## Common mistakes\n\n- **Writing an API key into the address.** Everybody who opens the file can read it. Use the credential type **Web API** where the connector offers it.\n- **Reading web pages without looking at the terms of use.**\n- **Expanding a list and then adding up order totals.** The order amount now appears once for each item.\n\n## Key takeaways\n\n- A record has names, a list has positions.\n- Always ask: is this the only page?\n- Keep the first part of the address fixed and put the rest in `RelativePath` and `Query`.\n\n## Homework\n\nFind the web table for **Assignment 2**. Write down its address, its terms of use and what would break your import.",
+   "objectives": "Read data from an API\nTurn nested JSON into a table\nHandle several pages of results",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which value does a JSON object become in Power Query?",
+     "choices": [
+      "A parameter",
+      "A list",
+      "A function",
+      "A record"
+     ],
+     "correctIndex": 3,
+     "explanation": "Curly brackets hold names and values. That is a record in M."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is an API in this lesson?",
+     "choices": [
+      "A password for a web page",
+      "A folder for downloaded files",
+      "A visual that shows web pages",
+      "An address that gives data to programs"
+     ],
+     "correctIndex": 3,
+     "explanation": "An API answers a request with data only, without design."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "An API returns exactly 50 rows each time, although there should be more. What do you check first?",
+     "choices": [
+      "Whether the answer has more pages",
+      "Whether the visual is sorted",
+      "Whether the measure uses SUMX",
+      "Whether the file is in SharePoint"
+     ],
+     "correctIndex": 0,
+     "explanation": "A round number that never changes is typical for a page limit."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "An order with three items is expanded to new rows. How many rows does this order have afterwards?",
+     "choices": [
+      "Six",
+      "Nine",
+      "Three",
+      "One"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each item becomes one row. The grain is now the item, not the order."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? It is safe to write a secret API key into the address, because readers of the file cannot see it.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Everybody who may open the query can read the address. Store the key as a credential."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why do you put the changing part of an address into `RelativePath` and `Query`?",
+     "choices": [
+      "The request no longer needs an internet connection",
+      "The first part stays fixed, so the Service can check it for the refresh",
+      "The API then sends all pages in one single answer",
+      "The data is stored in the PBIX file without compression"
+     ],
+     "correctIndex": 1,
+     "explanation": "The Service tests the base address. An address that is put together as text often cannot be refreshed there."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Each order has a field `orderTotal` and a list of items. You expand the items and add up `orderTotal`. What is the result?",
+     "choices": [
+      "Too small, because only the first item is counted",
+      "An error, because lists cannot be expanded",
+      "Too large, because the total is repeated for each item",
+      "Correct, because Power Query removes repeated values"
+     ],
+     "correctIndex": 2,
+     "explanation": "After expanding, an order with three items shows its total three times. Keep orders and items in separate tables."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "An API gives a link called `next` in each answer, and no link on the last page. Which M function fits best?",
+     "choices": [
+      "Table.Distinct, which removes the pages read twice",
+      "List.Generate, which repeats until a condition is no longer true",
+      "Text.Combine, which joins all links to one text",
+      "Table.Pivot, which turns rows into columns"
+     ],
+     "correctIndex": 1,
+     "explanation": "You do not know the number of pages in advance, so you repeat the request until the link is missing."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "2.5 Query Folding",
+   "position": 11,
+   "focus": "## The step that made the refresh ten times slower\n\nTwo queries give the same table. One needs seconds, the other needs an hour. The difference is often a single step in the wrong place. The word for this is **query folding**.\n\n**Before you start:** finish lesson 2.3.\n\n## What folding means\n\nPower Query tries to translate your steps into the language of the source, for example SQL. If this works, the source does the work and sends only the result. If a step cannot be translated, all rows travel to your computer, and this step **and all steps after it** normally run there.\n\n![Folding stops at the first step that cannot be translated](/course-img/power-bi/2-5-p1.svg)\n\n| Folds normally with a database | Often stops folding |\n|---|---|\n| Filter rows, choose or remove columns | Add an index column |\n| Rename columns, sort | Change text to \"Capitalize Each Word\" |\n| Group by, simple calculations | Own functions, `Table.Buffer` |\n| Join two tables of the same database | Join tables of two different sources |\n\nThe exact list depends on the connector and changes with new versions. So test it, do not learn it by heart.\n\nExcel and CSV files **never fold**. A file cannot answer a question; it can only be read.\n\n## Step by step: find the place where folding stops\n\n1. Open a query that reads from a database.\n2. Right-click on a step in **Applied Steps** → **View Native Query**.\n3. If it is available, you see the SQL up to this step: folding works.\n4. If it is grey, the step may not fold. Go up step by step until it is available again. The step below is the one to look at.\n5. In Power Query Online (dataflows) small signs beside the steps show the same. Check your version.\n\n:::note Grey is a hint, not a proof\nSome connectors fold but cannot show their query. The database administrator can see which statements really arrive.\n:::\n\n## Order the steps\n\nSlow version: the index comes first, so the filter runs on your computer.\n\n```\nlet\n    Source = Sql.Database(\"server01\", \"Godavari\"),\n    Sales = Source{[Schema = \"rpt\", Item = \"Sales\"]}[Data],\n    Indexed = Table.AddIndexColumn(Sales, \"RowNo\", 1, 1),\n    ThisYear = Table.SelectRows(Indexed, each [OrderDate] >= #date(2025, 1, 1))\nin\n    ThisYear\n```\n\nBetter version: first everything that folds, then the rest.\n\n```\nlet\n    Source = Sql.Database(\"server01\", \"Godavari\"),\n    Sales = Source{[Schema = \"rpt\", Item = \"Sales\"]}[Data],\n    ThisYear = Table.SelectRows(Sales, each [OrderDate] >= #date(2025, 1, 1)),\n    Indexed = Table.AddIndexColumn(ThisYear, \"RowNo\", 1, 1)\nin\n    Indexed\n```\n\n**Look closely:** the row numbers are different now. In the first version they count all rows, in the second only those of this year. Changing the order is only allowed when the result is still what you need.\n\n## Where this is used\n\nFolding matters most in three cases: large tables, DirectQuery (steps that do not fold are refused there), and incremental refresh in the next lesson.\n\n## Guided practice\n\nA query has these steps: Source → Navigation → Capitalize Each Word on `City` → Filter `Region` = \"South\" → Remove columns → Group by month. In which order should they stand?\n\n:::solution\nSource → Navigation → Filter `Region` → Remove columns → Group by month. Then ask whether `City` is still there. If the grouping does not use the city, the step with capital letters is not needed at all. If it does, put it last. Even better: clean the city names in a view.\n:::\n\n## Independent practice\n\nOpen the query `Sales` of the course file, which reads from Excel. Try **View Native Query** on three steps and explain the result in two sentences. Then write the order of steps that you would choose if the same table came from SQL Server.\n\n## Common mistakes\n\n- **Changing types first out of habit.** The automatic step **Changed Type** can disturb folding in some sources. Set types late or in the view.\n- **`Table.Buffer` \"for speed\".** It loads the table into memory and ends folding.\n- **Testing with 1,000 rows.** In the small preview nearly everything looks fast.\n\n## Key takeaways\n\n- Folding means: the source does the work.\n- One step that does not fold also stops the steps after it.\n- First filter and remove, then calculate and beautify.\n\n## Homework\n\nWrite a checklist of five lines: \"Before I load a large table, I check …\". Use it in your unit project.",
+   "objectives": "Explain folding and see whether a step folds\nOrder steps so that folding is kept",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does query folding mean?",
+     "choices": [
+      "Power Query compresses the table before it is loaded",
+      "Power Query hides steps that are no longer needed",
+      "Power Query translates steps so that the source runs them",
+      "Power Query joins several queries into one single file"
+     ],
+     "correctIndex": 2,
+     "explanation": "The source receives, for example, one SQL statement and sends only the result."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which source cannot fold any step?",
+     "choices": [
+      "A CSV file",
+      "Oracle",
+      "PostgreSQL",
+      "SQL Server"
+     ],
+     "correctIndex": 0,
+     "explanation": "A file can only be read. It has no engine that could answer a question."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The third of six steps does not fold. Where do steps four to six normally run?",
+     "choices": [
+      "In the browser of the report reader",
+      "On the computer that runs Power Query",
+      "In the formula engine of the model",
+      "In the database, like the first two steps"
+     ],
+     "correctIndex": 1,
+     "explanation": "After the break the rows are already with Power Query, so the rest is done there."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You want to filter by date and add an index column. Which order is normally faster with a database?",
+     "choices": [
+      "Only the index, without a filter",
+      "Both at the same speed in every case",
+      "First the index, then the filter",
+      "First the filter, then the index"
+     ],
+     "correctIndex": 3,
+     "explanation": "The filter folds. The index normally does not, so it should come afterwards."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How can you check in Power BI Desktop whether a step folds?",
+     "choices": [
+      "Look at the colour of the column header",
+      "Right-click on the step and look for View Native Query",
+      "Count the visuals on the report page",
+      "Open the list of relationships in Model view"
+     ],
+     "correctIndex": 1,
+     "explanation": "If the menu entry is available, you see the statement that is sent to the source."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? If View Native Query is grey, this proves that the step does not fold.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It is a strong hint only. Some connectors fold without being able to show the query."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You move an index step behind a filter to keep folding. What must you check?",
+     "choices": [
+      "Whether the new row numbers still have the meaning you need",
+      "Whether the index is now stored as text",
+      "Whether the filter now also deletes rows in the database",
+      "Whether the columns were sorted by their names"
+     ],
+     "correctIndex": 0,
+     "explanation": "The index now counts only the filtered rows. The result is faster, but it is not the same."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A query joins a SQL table with a small Excel list, and then filters by year. The refresh is slow. What is the best first change?",
+     "choices": [
+      "Put Table.Buffer around the SQL table",
+      "Load the Excel list a second time as a CSV file",
+      "Filter the SQL table by year before the join",
+      "Move the filter by year into a slicer"
+     ],
+     "correctIndex": 2,
+     "explanation": "A join of two sources normally does not fold. If the filter comes first, only the needed rows leave the database."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "2.6 Incremental Refresh",
+   "position": 12,
+   "focus": "## Why load five years again every night?\n\nThe sales of 2022 do not change any more. Still, a normal refresh deletes the table and loads all years again. **Incremental refresh** keeps the old part and loads only the last days.\n\n**Before you start:** finish lesson 2.5. You need to know what folding is.\n\n![Three parts of a table with incremental refresh](/course-img/power-bi/2-6-p1.svg)\n\n## How it works\n\nYou give Power Query two parameters with fixed names: `RangeStart` and `RangeEnd`. You filter the table with them. The Service then cuts the table into **partitions**, for example one for each old year and one for each new day. At each refresh it fills in the two parameters and loads only the partitions that need it.\n\n| Decision | Question to ask |\n|---|---|\n| Archive: how many years? | How far back do the readers really look? |\n| Refresh: how many days? | How late can a row still be changed? |\n| Only complete days? | Would half a day confuse the readers? |\n\n## Step by step\n\nUse a copy of your course file for this practice.\n\n1. **Transform data** → **Manage Parameters** → **New Parameter**. Name `RangeStart`, type **Date/Time**, value 1 January 2025, 00:00.\n2. Create `RangeEnd` in the same way with the value 1 February 2025, 00:00. Upper and lower case matter.\n3. In the query `Sales` change the type of `OrderDate` to **Date/Time**. It must be the same type as the parameters.\n4. Filter the column: **Date/Time Filters** → **Custom Filter**: is after or equal to `RangeStart` **and** is before `RangeEnd`. The step looks like this:\n\n```\nInRange = Table.SelectRows(ChangedType, each\n    [OrderDate] >= RangeStart and [OrderDate] < RangeEnd)\n```\n\n5. **Close & Apply**. In Desktop you now see only January 2025. This is intended: you develop with little data.\n6. Right-click on the table `Sales` → **Incremental refresh**. Set: archive data starting **5 years** before the refresh date, refresh data starting **10 days** before it.\n7. Read the message about folding. Our Excel source cannot fold, so the window warns you. With a file the whole file would be read for every partition.\n8. After publishing, the first refresh in the Service loads everything. Later refreshes load only the last 10 days.\n\n:::warning Only one equals sign\nUse `>=` for the start and `<` for the end. With `<=` a row at exactly midnight belongs to two partitions and is counted twice.\n:::\n\n## How many days?\n\nTake the longest delay that really happens, and add a little. If returns are booked up to 7 days later, 10 days is a good choice. Changes in older rows are not seen until you refresh these partitions as well.\n\n## Rules to know\n\n- The parameters must be of type Date/Time. If the table has a number such as `20250131`, change the **parameter** into a number inside the filter, not the column. Then the filter still folds.\n- After the first refresh in the Service, the PBIX file can no longer be downloaded from there. Keep your own copy.\n- Import tables with incremental refresh also work with a Pro licence. Getting the newest rows in real time needs Premium, Premium Per User or Fabric capacity. Check the current rules before you plan.\n\n## Where this is used\n\nTicket sales of a bus company, meter readings of a power supplier, bank transactions: tables that grow each day and whose old rows do not change. A table with 50,000 rows does not need it.\n\n## Guided practice\n\nA table holds 36.5 million rows for five years (1,825 days). Rows can change for 10 days. About how many rows does a refresh load with and without incremental refresh?\n\n:::solution\nWithout: all 36,500,000 rows.\nWith: 36,500,000 / 1,825 = 20,000 rows a day, times 10 days = about 200,000 rows. That is about 0.5 percent of the table.\n:::\n\n## Independent practice\n\nA clinic books laboratory results. Most arrive on the same day, some after up to 21 days. Managers compare the current year with the two years before. Choose archive and refresh period and give a reason for both.\n\n## Common mistakes\n\n- **Using a source that cannot filter.** Without folding, each partition reads everything.\n- **Filtering by a \"last changed\" date.** A changed row would move to another partition and could appear twice. Filter by a date that never changes, such as the order date.\n- **Publishing the file again each week.** This replaces the model, and the first long refresh starts again.\n\n## Key takeaways\n\n- `RangeStart` and `RangeEnd` are Date/Time parameters with exactly these names.\n- Start with `>=`, end with `<`.\n- The refresh period follows from the question: how late can a row change?\n\n## Homework\n\nFinish **Assignment 2** and hand it in. Add two sentences: would incremental refresh help for one of your three sources? Why or why not?",
+   "objectives": "Set up RangeStart and RangeEnd\nDecide how much history to refresh",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does incremental refresh load again at each run?",
+     "choices": [
+      "Only the last period that you have chosen",
+      "Only the visuals of the first page",
+      "All rows since the first day",
+      "Only the tables without relationships"
+     ],
+     "correctIndex": 0,
+     "explanation": "The old partitions stay. Only the refresh period is loaded again."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which two parameters does incremental refresh need?",
+     "choices": [
+      "FirstRow and LastRow",
+      "RangeStart and RangeEnd",
+      "StartDate and EndDate",
+      "FromDay and ToDay"
+     ],
+     "correctIndex": 1,
+     "explanation": "The names are fixed, and upper and lower case matter."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why does the filter use `>=` at the start but `<` at the end?",
+     "choices": [
+      "So that the parameters can have the type Date",
+      "So that a row on the border belongs to one partition only",
+      "So that the newest day is never loaded",
+      "So that the filter also works with text columns"
+     ],
+     "correctIndex": 1,
+     "explanation": "With an equals sign on both sides, a row at midnight would be loaded twice."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Orders can still change for up to 14 days. Which refresh period fits?",
+     "choices": [
+      "1 day",
+      "5 years",
+      "About 16 days",
+      "7 days"
+     ],
+     "correctIndex": 2,
+     "explanation": "The period must cover the longest normal delay with a little reserve. Five years would load everything again."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? After you set up incremental refresh, Power BI Desktop still loads all years into your file.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Desktop loads only the range between the two parameter values. The Service loads the rest."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which type must both parameters have?",
+     "choices": [
+      "True/False",
+      "Text",
+      "Whole number",
+      "Date/Time"
+     ],
+     "correctIndex": 3,
+     "explanation": "The Service fills in date and time values, so the parameters must have this type."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The source is a large CSV file. What happens with incremental refresh?",
+     "choices": [
+      "The file is changed into a database during the refresh",
+      "The file is cut into smaller files automatically",
+      "The old rows are deleted from the file after loading",
+      "The file is read again for each partition, so little is gained"
+     ],
+     "correctIndex": 3,
+     "explanation": "A file cannot fold. The filter works only after the whole file has been read."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A table is filtered by the column `LastChanged` instead of `OrderDate`. An order of March is changed in May. What can happen?",
+     "choices": [
+      "The order appears in both months, March and May",
+      "The order is removed from the source database",
+      "The order is loaded with an empty amount",
+      "The order moves to March in both partitions"
+     ],
+     "correctIndex": 0,
+     "explanation": "The row now falls into the May partition, but the old March partition is not refreshed and keeps its copy."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}
