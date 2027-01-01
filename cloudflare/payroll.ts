@@ -91,7 +91,7 @@ async function monthPayroll(db: D1Database, monthIn: string, onlyId = 0) {
       const left = was.by === t.id ? r2(l.amount - was.amount) : 0; return left > 0 ? [{ ...l, amount: left }] : []; })];
     for (const l of lines) if (l.early && l.decided === undefined) { l.check = "Before this teacher's account was added"; l.amount = 0; }
     const adjustments = row?.adjustments || [], tdsRate = Number(row?.tdsRate || 0);
-    return { id: row?.id ?? null, teacherId: t.id, name: t.name, month, status: "draft", currency: t.currency, usualPay: t.pay, lines, adjustments, note: row?.note || "", tdsRate, ...totals(lines, adjustments, tdsRate), ...counts(lines) };
+    return { id: row?.id ?? null, teacherId: t.id, name: t.name, email: t.email, phone: t.phone, month, status: "draft", currency: t.currency, usualPay: t.pay, lines, adjustments, note: row?.note || "", tdsRate, ...totals(lines, adjustments, tdsRate), ...counts(lines) };
   }).filter((x) => x.lines.length || x.adjustments.length || x.id);
   return { month, ended, payslips: list };
 }
