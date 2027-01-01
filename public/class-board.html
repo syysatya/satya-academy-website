@@ -411,6 +411,7 @@ async function start() {
   try { B.info = await api(`/api/classboard/${SID}${SQ}`); }
   catch (e) { if (e.status === 401) { location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search); return; } note(e.message); $("#state").textContent = ""; return; }
   recConsentUI();
+  { const l = (B.info.options || {}).layout; if (l && !EMB && !B.info.student) { document.body.classList.add("lay-" + l); dispatchEvent(new Event("resize")); } } // opening layout chosen by the admin; anyone can change theirs
   const s = B.info.session, st = new Date(s.startAt), en = new Date(s.endAt), t = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   $("#title").textContent = (s.title || "Class board") + (B.info.student ? " · " + B.info.student.name : "");
   $("#when").textContent = `${st.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · ${t(st)} – ${t(en)}`;
@@ -692,6 +693,7 @@ function connect() {
       case "calc": calcLive(m.on, [], false); break;
       case "calcact": CALC.acts.push(m.a); calcPost({ t: "ti84act", a: m.a }); break;
       case "error": toast(m.message, true); break;
+      case "vask": case "vrec": if (window.VREC) VREC.message(m); break; // class video (class-record.js)
       case "endat": setEnd(m.endAt); toast(`⏱ Class extended — now ${m.ext} min longer`); break;
       case "av": avPeer(m); break;
       case "avgone": avGone(m.key); break;
@@ -995,7 +997,7 @@ $("#avns").onclick = async () => {
 $("#avstart").onclick = async () => {
   if (!window.ClassCheck) return avStart();
   $("#avstart").disabled = true;
-  const r = await ClassCheck.open({ teacher: !!(B.me && B.me.teacher) }); $("#avstart").disabled = false;
+  const r = await ClassCheck.open({ teacher: !!(B.me && B.me.teacher), ...(B.me && !B.me.teacher ? { mic: ((B.info || {}).options || {}).mic, cam: ((B.info || {}).options || {}).cam } : {}) }); $("#avstart").disabled = false;
   if (!r || AV.on) return;
   AV.mic = r.mic; AV.cam = r.cam; AV.micId = r.micId; AV.camId = r.camId; avStart();
 };
@@ -2491,4 +2493,5 @@ addEventListener("message", (e) => {
 })();
 </script>
 <script src="/class-net.js"></script>
+<script src="/class-record.js"></script>
 </body></html>

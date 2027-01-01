@@ -7,6 +7,16 @@ const QuickSession = (() => {
     const dlg = document.createElement("dialog"); dlg.className = "card"; dlg.style.cssText = `margin:auto;max-width:${width}px;width:calc(100vw - 2rem)`;
     dlg.innerHTML = html; document.body.appendChild(dlg); dlg.addEventListener("close", () => dlg.remove()); dlg.showModal(); return dlg;
   };
+  // Class options (cloudflare/class-options.ts), used when a session is made and when a class is edited.
+  const usual = { record: true, ask: false, hide: false, download: false, layout: "", mic: true, cam: true, draw: true, chat: true, files: true };
+  const optionsHtml = (o) => { const c = (k, t) => `<label class="check" style="margin:.25rem 0"><input type="checkbox" data-o="${k}"${o[k] ? " checked" : ""}> <span>${t}</span></label>`, h = (t) => `<b style="display:block;margin:.8rem 0 .2rem">${t}</b>`;
+    return `${h("Recording")}${c("record", "This class can be recorded")}${c("ask", "Ask the teacher to start recording when they join (they press Record once)")}${c("hide", "Hide the recording from the student and parents")}${c("download", "Let the family download it (one-to-one classes only)")}
+      <p class="muted" style="margin:.1rem 0 0;font-size:.85rem">Recording still needs every parent's agreement: Admin → Class videos.</p>
+      ${h("Classroom")}<label>Opening layout<select data-o="layout">${[["", "Board + videos"], ["board", "Board only"], ["gallery", "Videos only"]].map(([v, t]) => `<option value="${v}"${o.layout === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      ${h("Students, when they join")}<div style="display:flex;flex-wrap:wrap;gap:0 1.2rem">${c("mic", "Microphone on")}${c("cam", "Camera on")}${c("draw", "Can write on the board")}${c("chat", "Can chat")}${c("files", "Can add pictures and files")}</div>
+      <p class="muted" style="margin:.1rem 0 0;font-size:.85rem">The teacher can change these during class. Students can turn their own microphone and camera on.</p>`; };
+  const readOptions = (box) => Object.fromEntries([...box.querySelectorAll("[data-o]")].map((x) => [x.dataset.o, x.type === "checkbox" ? x.checked : x.value]));
+  const bindOptions = (box) => { const q = (k) => box.querySelector(`[data-o="${k}"]`), sync = () => { ["ask", "hide", "download"].forEach((k) => { q(k).disabled = !q("record").checked; }); if (q("hide").checked) { q("download").checked = false; q("download").disabled = true; } if (!q("record").checked) q("ask").checked = false; }; box.onchange = sync; sync(); };
   async function open() {
     let o; try { o = await api("/api/admin/sessions/options"); } catch (e) { toast(e.message, true); return; }
     markSeen("quick-session");
@@ -27,10 +37,12 @@ const QuickSession = (() => {
         <div class="row"><label>Ends<select name="ends"><option value="count">After a number of sessions</option><option value="until">On a date</option></select></label>
           <label data-e="count">Number of sessions<input type="number" name="count" min="1" max="100" value="12"></label><label data-e="until" hidden>Last date<input type="date" name="until"></label></div></div>
       <label>Backup Google Meet link (optional)<input type="url" name="meetUrl" placeholder="https://meet.google.com/…"></label>
+      <details class="card" style="padding:.6rem 1rem;margin:.6rem 0"><summary style="cursor:pointer;font-weight:600">⚙ Class options: recording, layout, permissions</summary><div id="qs-opt">${optionsHtml(usual)}</div></details>
       <p class="muted" id="qs-sum" aria-live="polite" style="margin:.2rem 0 0"></p>
       <p id="qs-err" role="alert" hidden style="color:#d92d20;font-weight:600;margin:.5rem 0 0"></p>
       <div class="actions"><button class="btn" type="submit">Create session</button><button class="btn secondary" type="button" data-x>Close</button></div></form>`, 720);
     const f = dlg.querySelector("form"), el = f.elements, all = (n) => [...f.querySelectorAll(`[name="${n}"]:checked`)].map((x) => Number(x.value));
+    bindOptions(f.querySelector("#qs-opt"));
     let touched = false; // the weekday follows the date until a day is chosen by hand
     const sync = () => {
       const rep = !!el.repeat.value, day = el.date.value ? new Date(el.date.value + "T00:00:00Z").getUTCDay() : -1;
@@ -45,7 +57,7 @@ const QuickSession = (() => {
     f.querySelector("#qs-find").onkeydown = (e) => { if (e.key === "Enter") e.preventDefault(); };
     dlg.querySelector("[data-x]").onclick = () => dlg.close();
     f.onsubmit = (e) => { e.preventDefault(); guarded(f.querySelector('[type="submit"]'), async () => {
-      const body = { kind: el.kind.value, teacherId: Number(el.teacherId.value) || null, studentIds: all("stu"), title: el.title.value.trim(), date: el.date.value, time: el.time.value, minutes: Number(el.minutes.value), tz: el.tz.value, meetUrl: el.meetUrl.value.trim(),
+      const body = { kind: el.kind.value, teacherId: Number(el.teacherId.value) || null, studentIds: all("stu"), title: el.title.value.trim(), date: el.date.value, time: el.time.value, minutes: Number(el.minutes.value), tz: el.tz.value, meetUrl: el.meetUrl.value.trim(), options: readOptions(f.querySelector("#qs-opt")),
         repeat: el.repeat.value ? { days: all("day"), ...(el.ends.value === "until" ? { until: el.until.value } : { count: Number(el.count.value) }) } : null };
       const err = f.querySelector("#qs-err"), send = async (j) => { err.hidden = true; try { return await api("/api/admin/sessions/new", { json: j }); } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: "nearest" }); } };
       let r = await send(body); if (!r) return;
@@ -57,6 +69,7 @@ const QuickSession = (() => {
       dlg.close();
       const away = (Date.parse(r.firstAt) - Date.now()) / 86400000; SES.days = Math.max(SES.days, [1, 7, 14, 31].find((n) => away < n) || 31);
       toast(`${r.count > 1 ? r.count + " sessions" : "Session"} created.${away >= 31 ? " The list shows it from 31 days before." : ""}`);
+      if (r.optionsSaved === false) alert("The session was created, but its class options were not saved. Open Edit on the class to set them again.");
       if (r.noRate) alert("Created. This teacher and student pair has no hourly rate yet. If the student pays by the hour, set the rate in Billing before the next invoice.");
       viewSessions();
     }); };
@@ -81,11 +94,19 @@ const QuickSession = (() => {
       <label>Time zone<select name="tz">${zones.map((z) => `<option value="${esc(z)}">${esc(z.replace(/_/g, " "))}${z === mine() ? " (yours)" : ""}</option>`).join("")}</select></label>
       <label>Message to the family and teacher (optional)<input name="note" maxlength="300" placeholder="e.g. Teacher is unwell. Sorry for the change."></label>
       <p class="muted" style="margin:.2rem 0 0">Only this class changes${s.series || !s.site ? ", not the other weeks" : ""}. ${s.site ? "It changes at once" : "Google Calendar changes it within 15 minutes"}, and then the teacher, student and parents get an alert.</p>
+      <details class="card" style="padding:.6rem 1rem;margin:.8rem 0 0" data-opts><summary style="cursor:pointer;font-weight:600">⚙ Class options: recording, layout, permissions</summary><div data-obox><p class="muted">Loading…</p></div></details>
       <p data-err role="alert" hidden style="color:#d92d20;font-weight:600;margin:.5rem 0 0"></p>
       <div class="actions"><button class="btn" type="submit">Save new time</button><button class="btn danger" type="button" data-c>Cancel this class</button>${s.site && s.series ? '<button class="btn secondary" type="button" data-all>Cancel this and later…</button>' : ""}<button class="btn secondary" type="button" data-x>Close</button></div></form>`, 620);
     const f = dlg.querySelector("form"), el = f.elements, err = dlg.querySelector("[data-err]");
     const send = async (body) => { err.hidden = true; try { return await api(`/api/admin/sessions/${s.id}/change`, { json: body }); } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: "nearest" }); } };
     const finish = (r, text) => { dlg.close(); toast(r.waiting ? text + " Google Calendar updates within 15 minutes." : text); viewSessions(); };
+    const od = dlg.querySelector("[data-opts]"), ob = dlg.querySelector("[data-obox]");
+    od.ontoggle = async () => { if (!od.open || od.dataset.done) return; od.dataset.done = "1";
+      try { const r = await api(`/api/admin/sessions/${s.id}/options`);
+        ob.innerHTML = `<div data-of>${optionsHtml(r.options)}</div><label style="margin-top:.8rem">Use these for<select data-oall><option value="">This class only</option><option value="1"${r.from === "calendar" ? " selected" : ""}>This and all later classes in this calendar</option></select></label><button class="btn small" type="button" data-osave>Save options</button>`;
+        bindOptions(ob.querySelector("[data-of]"));
+        ob.querySelector("[data-osave]").onclick = (e) => guarded(e.currentTarget, async () => { await api(`/api/admin/sessions/${s.id}/options`, { json: { options: readOptions(ob.querySelector("[data-of]")), all: !!ob.querySelector("[data-oall]").value } }); toast("Class options saved."); });
+      } catch (e) { delete od.dataset.done; ob.innerHTML = `<p>${esc(e.message)}</p>`; } };
     dlg.querySelector("[data-x]").onclick = () => dlg.close();
     if (dlg.querySelector("[data-all]")) dlg.querySelector("[data-all]").onclick = () => { dlg.close(); cancel(s); };
     dlg.querySelector("[data-c]").onclick = (e) => { if (!confirm(`Cancel this class?\n\n${s.title}\n${sesDay(s.startAt)} · ${sesTime(s.startAt)}\n\nThe teacher, student and parents will get an alert.`)) return;

@@ -5,6 +5,7 @@ import { handleTeacherFeedback } from "./teacher-feedback";
 import { handleRevenue } from "./revenue";
 import { handleKpis } from "./kpis";
 import { classAiQueue, handleClassAi } from "./class-ai";
+import { cleanClassVideos, handleClassVideo } from "./class-video";
 import { handleInkMath } from "./ink-math";
 import { handleFrameCheck, handleGdocPdf } from "./frame-check";
 import { handleNotebook } from "./notebook";
@@ -22,6 +23,7 @@ import { handleWorksheets } from "./worksheets";
 import { handleWorksheetLibrary } from "./worksheet-library";
 import { handleLearnSheets, sheetsOn } from "./learn-sheets";
 import { handleSessionLinks } from "./session-links";
+import { handleClassOptions } from "./class-options";
 import { handleQuickSessions } from "./quick-sessions";
 import { autoNoShows } from "./attendance";
 import { classMirror } from "./class-mirror";
@@ -115,6 +117,7 @@ export default {
       ctx.waitUntil(classAiQueue(env).catch((e) => console.error("Class AI queue failed", e)));
       ctx.waitUntil(classMirror(env).then(() => autoNoShows(env)).catch((e) => console.error("Class mirror / auto no-shows failed", e))); return; }
     ctx.waitUntil(adminDailySummary(env).catch((e) => console.error("Admin summary failed", e)));
+    ctx.waitUntil(cleanClassVideos(env).catch((e) => console.error("Class video cleanup failed", e)));
     ctx.waitUntil(homeworkReminders(env.DB).catch((e) => console.error("Homework reminders failed", e)));
     ctx.waitUntil(lowBalanceAlerts(env).catch((e) => console.error("Low balance alerts failed", e)));
   },
@@ -176,6 +179,8 @@ export default {
     if(product)return product;
     const sl=await handleSessionLinks(request,env);
     if(sl)return sl;
+    const classOptions=await handleClassOptions(request,env);
+    if(classOptions)return classOptions;
     const qs=await handleQuickSessions(request,env);
     if(qs)return qs;
     const ws=await handleWorksheets(request,env);
@@ -248,6 +253,9 @@ export default {
     const notebook=await handleNotebook(request,env);
     if(notebook)return notebook;
     if(gdocPdf)return gdocPdf;
+    // Class video for revision. Before the parent routes (shares /api/parent/).
+    const classVideo=await handleClassVideo(request,env,ctx);
+    if(classVideo)return classVideo;
     const classAi=await handleClassAi(request,env);
     if(classAi)return classAi;
     const reports=await handleReports(request,env);

@@ -2,6 +2,7 @@
 // A small Google Apps Script in the teacher's Google account sends the classes here every 15 minutes
 // (/api/calendar-sync/*, protected by a sync key). The teacher links each calendar to a student, and marks no-shows.
 // Students see Upcoming, Completed, Cancelled and Expired (no-show) classes in the portal.
+import { watchable } from "./class-video";
 import { prepFor } from "./class-prep";
 import type { Env } from "./worker";
 import { shapeLog } from "./classlog";
@@ -268,8 +269,10 @@ export async function studentClasses(env: Env, userId: number): Promise<Response
     const r2 = await env.DB.prepare(`SELECT id, title FROM bank_skills WHERE id IN (${part.map(() => "?").join(",")})`).bind(...part).all<{ id: number; title: string }>();
     r2.results.forEach((k) => names.set(k.id, k.title));
   }
+  const videos = await watchable(env.DB, userId); // classes with a video this student can watch (class-video.ts)
   const classes = results.map((r) => {
     const c = shape(r, nowIso) as Row;
+    if (videos.has(Number(r.id))) c.hasVideo = true;
     const lg = logBy.get(Number(r.id));
     if (lg) c.log = { ...lg, skills: (lg.skillIds as number[]).map((id) => names.get(id)).filter(Boolean) };
     const joinable = r.gcal_status === "confirmed" && String(r.start_at) <= soon && String(r.end_at) > nowIso;

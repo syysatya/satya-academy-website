@@ -17,6 +17,8 @@ import { liveAv } from "./live-av";
 import { roomHostId } from "./rooms";
 import { recordJoin, recordLeave } from "./attendance";
 import { praiseList, teacherOfClass } from "./teacher-feedback";
+import { videoInfo } from "./class-video";
+import { optionsFor } from "./class-options";
 import { finishClass, transcribePiece } from "./class-ai";
 import { classLinkKey } from "./session-links";
 import { annMessage, joinSnaps, type Snap, canChat, canDraw, permsOf, type Ann, avMessage, netMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
@@ -267,9 +269,11 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
     if (isGroup && want && !(teacher ? pupils.some((x) => Number(x.id) === want) : want === user.id)) return fail("That board belongs to another student.", 403);
     const who = isGroup ? want : 0;
     if (!m[2]) {
-      return json({ session: { id: s.id, title: s.title, startAt: s.start_at, endAt: s.end_at, status: s.gcal_status, meetUrl: teacher ? s.meet_url || "" : "" },
+      const { options: co } = await optionsFor(env.DB, s.id, s.calendar_id); // chosen by the admin (class-options.ts)
+      return json({ options: { layout: co.layout, mic: co.mic, cam: co.cam }, session: { id: s.id, title: s.title, startAt: s.start_at, endAt: s.end_at, status: s.gcal_status, meetUrl: teacher ? s.meet_url || "" : "" },
         teacher, writable, me: { id: user.id, name: user.display_name },
         rec: recordable ? { agreed: await agreed(), ready: !!(await env.DB.prepare("SELECT 1 FROM sqlite_master WHERE name = 'class_audio'").first().catch(() => null)) } : null,
+        video: teacher ? await videoInfo(env, s).catch(() => null) : null, // may this class be recorded on video? (class-video.ts)
         student: who ? { id: who, name: String(pupils.find((x) => Number(x.id) === who)?.name || "") } : null,
         // Group class: "no" gives each student their own pen colour; only the teacher gets the list of students.
         group: isGroup ? { size: pupils.length, no: Math.max(0, pupils.findIndex((x) => Number(x.id) === user!.id)),
@@ -291,9 +295,11 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
     // Who came to class, and when (first time only): the 5-minute job marks a no-show when the teacher waited 14 minutes
     // and no student joined (cloudflare/attendance.ts). A student who joins late clears that automatic mark.
     if (!graph && Number(s.id) < DEMO_BOARD && writable) await recordJoin(env, Number(s.id), user.id, teacher).catch((e) => console.error("Join record failed", e));
+    const co = !graph && !who && Number(s.id) < DEMO_BOARD ? await optionsFor(env.DB, s.id, s.calendar_id) : null;
+    const optQ = co && co.from !== "usual" ? "&opts=" + [co.options.draw, co.options.chat, co.options.files].map(Number).join("") : "";
     const stub = env.BOARDS.get(env.BOARDS.idFromName((graph ? "graph-" : "class-") + s.id + (who ? "-u" + who : "")));
     const endQ = (who ? "&own=1" : "") + (isGroup && !who ? "&group=1" : "") + (!graph && s.end_at ? "&end=" + encodeURIComponent(String(s.end_at)) : "");
-    return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id) + endQ + "&meet=" + encodeURIComponent(graph ? "" : String(s.meet_url || "")), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
+    return stub.fetch("https://board/ws?session=" + (graph || Number(s.id) >= DEMO_BOARD ? 0 : s.id) + endQ + optQ + "&meet=" + encodeURIComponent(graph ? "" : String(s.meet_url || "")), { headers: { Upgrade: "websocket", "X-SA-Board": JSON.stringify(tag) } });
   } catch (error) {
     console.error("Class board error", error);
     return fail("Something went wrong. Please try again.", 500);
@@ -356,6 +362,9 @@ export class ClassBoard extends DurableObject<Env> {
   }
 
   async fetch(request: Request): Promise<Response> {
+    if (new URL(request.url).pathname === "/tell") { // from our own server code only (class-video.ts): a message for the people on the board
+      const o = await request.json<Out>(); this.deliver([o]); return new Response("ok");
+    }
     const tag = JSON.parse(request.headers.get("X-SA-Board") || "null") as BoardTag | null;
     if (!tag) return new Response("Missing person", { status: 400 });
     const meta = await this.load();
@@ -365,6 +374,12 @@ export class ClassBoard extends DurableObject<Env> {
     }
     if (new URL(request.url).searchParams.get("own")) { meta.follow = false; meta.view = null; } // a student's own board never follows the teacher's screen
     meta.group = !!new URL(request.url).searchParams.get("group");
+    // What students may do at the start (the admin's class options): set once, so the teacher's own changes in class are kept.
+    const opts = new URL(request.url).searchParams.get("opts") || "";
+    if (/^[01]{3}$/.test(opts) && opts !== ((await this.ctx.storage.get<string>("opts")) ?? "")) {
+      meta.locked = opts[0] === "0"; meta.chatOff = opts[1] === "0"; meta.filesOff = opts[2] === "0";
+      await this.ctx.storage.put({ opts, meta }); this.deliver([{ to: "all", msg: { t: "perm", locked: meta.locked, ...permsOf(meta) } }]);
+    }
     const session = Number(new URL(request.url).searchParams.get("session")) || 0;
     if (session && session !== this.session) { this.session = session; await this.ctx.storage.put("session", session); }
     const meetUrl = new URL(request.url).searchParams.get("meet") || "";
