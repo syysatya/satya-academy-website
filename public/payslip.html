@@ -34,7 +34,10 @@
   .thanks{margin-top:2.6rem;color:var(--muted);font-size:.92rem}
   .note{color:var(--muted);font-size:.9rem;margin:.9rem 0 0}
   @media (max-width:600px){.paper{padding:1.6rem 1.2rem;border-radius:0}.right{text-align:left}}
-  @media print{body{background:#fff}.bar{display:none}.paper{box-shadow:none;margin:0;padding:0;max-width:none}}
+  @media print{body{background:#fff}.bar{display:none}.paper{box-shadow:none;margin:0;padding:0;max-width:none}
+    /* Closer spacing on paper, same text size, so a normal month fits one page. A longer one repeats the headings and keeps the total with its last lines. */
+    h1{margin-top:1.3rem}.to{margin-bottom:1rem}td{padding:.34rem 0}.note{margin-top:.6rem}.total{margin-top:.8rem}.dues{margin-top:.8rem}
+    .pay{margin-top:1.1rem;padding-top:.8rem}.thanks{margin:1.1rem 0 0}tr,.pay,.dues{break-inside:avoid}tr:last-child,.note,.dues,.total,.pay{break-after:avoid}}
 </style></head>
 <body>
 <div class="bar"><a href="#" id="back">← Back</a><button type="button" onclick="print()">Print / Save as PDF</button></div>
@@ -53,7 +56,7 @@ async function get(path) { const r = await fetch(path, { credentials: "same-orig
   const p = d.payslip, fmt = (n) => new Intl.NumberFormat(p.currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency: p.currency, maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
   const mon = (k) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" }); };
   const day = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-  const TAG = { no_show: "Student no-show", demo: "Demo, student joined", cancelled: "Cancelled" };
+  const TAG = { no_show: "Student no-show", demo: "Converted Demo", cancelled: "Cancelled" };
   const lines = p.lines.filter((l) => l.amount || l.kind === "no_show");
   const rows = lines.map((l) => { const tag = [TAG[l.kind], l.from && "Added from " + mon(l.from)].filter(Boolean).join(" · ");
     return `<tr><td>${esc(day(l.startAt))}</td><td>${esc(l.students || l.title)}${tag ? `<div class="tag">${esc(tag)}</div>` : ""}</td><td class="num">${esc(fmt(l.amount))}</td></tr>`; })
