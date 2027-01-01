@@ -10,13 +10,13 @@ const QuickSession = (() => {
   // Class options (cloudflare/class-options.ts), used when a session is made and when a class is edited.
   const usual = { record: true, ask: false, hide: false, download: false, layout: "", mic: true, cam: true, draw: true, chat: true, files: true };
   const optionsHtml = (o) => { const c = (k, t) => `<label class="check" style="margin:.25rem 0"><input type="checkbox" data-o="${k}"${o[k] ? " checked" : ""}> <span>${t}</span></label>`, h = (t) => `<b style="display:block;margin:.8rem 0 .2rem">${t}</b>`;
-    return `${h("Recording")}${c("record", "This class can be recorded")}${c("ask", "Ask the teacher to start recording when they join (they press Record once)")}${c("hide", "Hide the recording from the student and parents")}${c("download", "Let the family download it (one-to-one classes only)")}
+    return `${h("Recording")}<p data-notrain hidden style="margin:.1rem 0;color:#b4561a;font-weight:600">Training / meeting sessions are not recorded. Choose the type Class to record.</p>${c("record", "This class can be recorded")}${c("ask", "Ask the teacher to start recording when they join (they press Record once)")}${c("hide", "Hide the recording from the student and parents")}${c("download", "Let the family download it (one-to-one classes only)")}
       <p class="muted" style="margin:.1rem 0 0;font-size:.85rem">Recording still needs every parent's agreement: Admin → Class videos.</p>
       ${h("Classroom")}<label>Opening layout<select data-o="layout">${[["", "Board + videos"], ["board", "Board only"], ["gallery", "Videos only"]].map(([v, t]) => `<option value="${v}"${o.layout === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       ${h("Students, when they join")}<div style="display:flex;flex-wrap:wrap;gap:0 1.2rem">${c("mic", "Microphone on")}${c("cam", "Camera on")}${c("draw", "Can write on the board")}${c("chat", "Can chat")}${c("files", "Can add pictures and files")}</div>
       <p class="muted" style="margin:.1rem 0 0;font-size:.85rem">The teacher can change these during class. Students can turn their own microphone and camera on.</p>`; };
   const readOptions = (box) => Object.fromEntries([...box.querySelectorAll("[data-o]")].map((x) => [x.dataset.o, x.type === "checkbox" ? x.checked : x.value]));
-  const bindOptions = (box) => { const q = (k) => box.querySelector(`[data-o="${k}"]`), sync = () => { ["ask", "hide", "download"].forEach((k) => { q(k).disabled = !q("record").checked; }); if (q("hide").checked) { q("download").checked = false; q("download").disabled = true; } if (!q("record").checked) q("ask").checked = false; }; box.onchange = sync; sync(); };
+  const bindOptions = (box, training = () => false) => { const q = (k) => box.querySelector(`[data-o="${k}"]`), sync = () => { const t = training(); box.querySelector("[data-notrain]").hidden = !t; q("record").disabled = t; ["ask", "hide", "download"].forEach((k) => { q(k).disabled = t || !q("record").checked; }); if (q("hide").checked) { q("download").checked = false; q("download").disabled = true; } if (!q("record").checked) q("ask").checked = false; }; box.onchange = sync; sync(); return sync; };
   async function open() {
     let o; try { o = await api("/api/admin/sessions/options"); } catch (e) { toast(e.message, true); return; }
     markSeen("quick-session");
@@ -42,7 +42,7 @@ const QuickSession = (() => {
       <p id="qs-err" role="alert" hidden style="color:#d92d20;font-weight:600;margin:.5rem 0 0"></p>
       <div class="actions"><button class="btn" type="submit">Create session</button><button class="btn secondary" type="button" data-x>Close</button></div></form>`, 720);
     const f = dlg.querySelector("form"), el = f.elements, all = (n) => [...f.querySelectorAll(`[name="${n}"]:checked`)].map((x) => Number(x.value));
-    bindOptions(f.querySelector("#qs-opt"));
+    const syncOptions = bindOptions(f.querySelector("#qs-opt"), () => el.kind.value === "training"); el.kind.addEventListener("change", syncOptions);
     let touched = false; // the weekday follows the date until a day is chosen by hand
     const sync = () => {
       const rep = !!el.repeat.value, day = el.date.value ? new Date(el.date.value + "T00:00:00Z").getUTCDay() : -1;
@@ -104,7 +104,7 @@ const QuickSession = (() => {
     od.ontoggle = async () => { if (!od.open || od.dataset.done) return; od.dataset.done = "1";
       try { const r = await api(`/api/admin/sessions/${s.id}/options`);
         ob.innerHTML = `<div data-of>${optionsHtml(r.options)}</div><label style="margin-top:.8rem">Use these for<select data-oall><option value="">This class only</option><option value="1"${r.from === "calendar" ? " selected" : ""}>This and all later classes in this calendar</option></select></label><button class="btn small" type="button" data-osave>Save options</button>`;
-        bindOptions(ob.querySelector("[data-of]"));
+        bindOptions(ob.querySelector("[data-of]"), () => /^training:/i.test(s.title));
         ob.querySelector("[data-osave]").onclick = (e) => guarded(e.currentTarget, async () => { await api(`/api/admin/sessions/${s.id}/options`, { json: { options: readOptions(ob.querySelector("[data-of]")), all: !!ob.querySelector("[data-oall]").value } }); toast("Class options saved."); });
       } catch (e) { delete od.dataset.done; ob.innerHTML = `<p>${esc(e.message)}</p>`; } };
     dlg.querySelector("[data-x]").onclick = () => dlg.close();

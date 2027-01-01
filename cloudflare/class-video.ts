@@ -26,12 +26,12 @@ const ready = (db: D1Database) => db.prepare("SELECT 1 FROM sqlite_master WHERE 
 
 // Can this class be recorded? Everyone in it (switched-on students) needs a parent's agreement to video.
 async function permission(db: D1Database, s: Row) {
-  if (Number(s.id) >= DEMO_BOARD || /^training:/i.test(String(s.title || ""))) return { ok: false, why: "Demo and training classes are not recorded on video.", students: [] as number[], missing: [] as string[], options: null };
+  if (Number(s.id) >= DEMO_BOARD || /^training:/i.test(String(s.title || ""))) return { ok: false, why: "Demo and training sessions are not recorded on video. Choose the type Class when creating the session.", students: [] as number[], missing: [] as string[], options: null };
   const { results } = await db.prepare(`SELECT u.id, u.display_name AS name, COALESCE(v.agreed, 0) AS agreed FROM calendar_students st JOIN users u ON u.id = st.user_id AND u.active = 1
     LEFT JOIN video_consent v ON v.user_id = u.id WHERE st.calendar_id = ? ORDER BY u.display_name`).bind(s.calendar_id ?? "").all<Row>();
   const missing = results.filter((r) => !r.agreed).map((r) => String(r.name));
   const { options } = await optionsFor(db, s.id, s.calendar_id);
-  const why = !options.record ? "Recording is switched off for this class (Admin → Sessions → Edit)." : !results.length ? "No student is linked to this class." : missing.length ? `Video needs a parent's agreement first: ${missing.join(", ")}.` : "";
+  const why = !options.record ? "Recording is switched off for this class (Admin → Sessions → Edit)." : !results.length ? "No student is linked to this class." : missing.length ? `Video needs a parent's agreement first: ${missing.join(", ")} (Admin → Class videos).` : "";
   return { ok: !why, why, students: results.map((r) => Number(r.id)), missing, options };
 }
 // For the teacher's class board (class-board.ts).
