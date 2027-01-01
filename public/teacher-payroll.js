@@ -11,7 +11,7 @@ async function viewPayroll(month, openId) {
   const day = (iso) => new Date(iso).toLocaleString(undefined, { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const CHIP = { draft: ["", "Draft"], approved: ["warn", "Approved, not paid"], paid: ["ok", "Paid"] };
   const adds = (st) => ["INR", "USD"].map((c) => [c, d.payslips.filter((p) => p.currency === c && st.includes(p.status)).reduce((a, p) => a + p.total, 0)]).filter(([c, n]) => n || c === "INR").map(([c, n]) => money(n, c)).join(" + ");
-  const KIND = { class: "", demo: "Demo, student joined", no_show: "Student no-show", cancelled: "Cancelled" };
+  const KIND = { class: "", demo: "Converted Demo", no_show: "Student no-show", cancelled: "Cancelled" };
   const lineRow = (p, l) => {
     const notes = [KIND[l.kind], l.from && "From " + label(l.from), l.noLog && "Glimpse not done", l.other && `Class board was opened by ${l.other}`, l.kind === "no_show" && l.reason, l.early && "Before this teacher's account was added", l.kind === "class" && l.decided === false && "Not paid"].filter(Boolean).map(esc).join(" · ");
     const pick = p.status === "draft" && ((l.kind === "no_show" && p.currency === "INR") || (l.kind === "class" && (l.early || l.other))) ? `<div class="actions" style="margin:.3rem 0 0;gap:.4rem">${[[true, "Pay " + (l.kind === "class" ? money(l.rate, p.currency) : "₹100")], [false, "Don't pay"]].map(([v, t]) => {
