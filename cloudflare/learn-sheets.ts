@@ -5,6 +5,7 @@
 //   GET  /api/lsheet/<token>           the sheet for the signed-in person: text without answers, blanks, own progress; the owner/admin also get the key
 //   POST /api/lsheet/<token>/check     { blankId, value } -> { correct, tries, answer? }  (the answer comes back only when it is right)
 //   POST /api/lsheet/<token>/reveal    { blankId } -> { text }  for click-to-reveal words
+//                                     on a question: { answer } after the number of wrong tries set in the sheet (revealAfter in sheet-check.ts); never on homework
 //   GET  /api/lsheet/<token>/live      live connection (WebSocket): teacher and student on the student's one copy (sheet-live.ts)
 //   GET  /api/lsheet/<token>?s=<id>    the owner/admin opens that student's copy; check with { student } answers on it (never counts as right first time)
 //   GET  /api/lsheet/<token>/students  the owner/admin's students, to choose whose copy to open
@@ -28,7 +29,7 @@ import { currentTeacher, TEACHES } from "./teachers";
 import { cleanPads, cleanStroke, INK, strokeId, type SheetTag } from "./sheet-live";
 import { mayUseCourse, mayUseSheet, sheetRights, usableSheets } from "./sheet-rights";
 import { scoredCount, sheetStates, WHY } from "./sheet-state";
-import { displayAnswer, isCorrect, parseSheet, publicBlanks, SCORED, studentMd, validateSheet } from "./sheet-check";
+import { displayAnswer, isCorrect, parseSheet, revealAfter, publicBlanks, SCORED, studentMd, validateSheet } from "./sheet-check";
 
 type Row = Record<string, unknown>;
 export const KINDS = ["notes", "practice", "homework"];
@@ -197,6 +198,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
         return json({ flags });
       }
       const { md, blanks } = parseSheet(String(sheet.source));
+      const courseOfSheet = sheet.lesson_id ? await db.prepare("SELECT c.title FROM lessons l JOIN courses c ON c.id=l.course_id WHERE l.id=?").bind(sheet.lesson_id).first<string>("title") : "";
       const progressOf = async (id: number) => (await db.prepare("SELECT blank_id, tries, first_try, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(sheet.id, id).all<Row>()).results;
       const progress = async () => user ? (await db.prepare("SELECT blank_id, tries, first_try, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(sheet.id, user.id).all<Row>()).results : [];
       const scoreOf = (rows: Row[]) => {
@@ -211,12 +213,19 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
         for (const r of rows) { if (!r.solved) continue; const b = blanks.find((x) => x.id === r.blank_id); if (b) done[b.id] = displayAnswer(b); }
         const key: Record<string, string> = {}; if (owner) for (const b of blanks) key[b.id] = b.type === "pick" || b.type === "check" ? displayAnswer(b) : b.answers.join("  |  ");
         const lesson = await lessonOf(db, Number(sheet.lesson_id) || 0), st = lesson && user ? await lessonSheetStatus(db, user.id, Number(lesson.id)) : null;
-        return json({ title: sheet.title, kind: sheet.kind, lesson, lessonScore: st?.learn || null, md: owner ? md : studentMd(md), blanks: publicBlanks(blanks), done, tries: Object.fromEntries(rows.map((r) => [String(r.blank_id), r.tries])), score: scoreOf(rows), flags: await flagsOf(db, String(sheet.token), desk ? desk.id : user?.id || 0), owner, desk, readOnly, version: env.VERSION?.id || "", canEdit, staffId: owner ? teacher!.id : 0, me: owner ? 0 : user?.id || 0, ...(owner ? { key, id: sheet.id } : {}) });
+        return json({ title: sheet.title, kind: sheet.kind, lesson, lessonScore: st?.learn || null, md: owner ? md : studentMd(md), blanks: publicBlanks(blanks), done, tries: Object.fromEntries(rows.map((r) => [String(r.blank_id), r.tries])), score: scoreOf(rows), flags: await flagsOf(db, String(sheet.token), desk ? desk.id : user?.id || 0), revealAfter: sheet.kind === "homework" ? 0 : revealAfter(String(sheet.source), courseOfSheet), owner, desk, readOnly, version: env.VERSION?.id || "", canEdit, staffId: owner ? teacher!.id : 0, me: owner ? 0 : user?.id || 0, ...(owner ? { key, id: sheet.id } : {}) });
       }
       if (method !== "POST") return fail("Method not allowed.", 405);
       const b = await readJson(request), blank = blanks.find((x) => x.id === text(b.blankId, 10));
       if (!blank) return fail("That blank is not on this sheet.", 404);
-      if (pub[2] === "reveal") { if (blank.type !== "show") return fail("Nothing to reveal here."); return json({ text: blank.answers[0] || "" }); }
+      if (pub[2] === "reveal" && blank.type !== "show") { // the answer of a question, only after honest tries; it does not count as solved: the student still types it in
+        const after = revealAfter(String(sheet.source), courseOfSheet), row = user ? (await progress()).find((r) => r.blank_id === blank.id) : null;
+        if (!after) return fail("Nothing to reveal here."); // switched off for this worksheet or course
+        if (sheet.kind === "homework") return fail("Homework answers are not shown here. Ask your teacher.", 403);
+        if (!owner && Number(row?.tries || 0) < after) return fail(`Try ${after} times first. Then you can see the answer.`, 403);
+        return json({ answer: displayAnswer(blank) });
+      }
+      if (pub[2] === "reveal") return json({ text: blank.answers[0] || "" });
       if (!SCORED.includes(blank.type)) return fail("That blank is not answered by typing.");
       const cid = text(b.cid, 20); // which browser tab asked, so it does not hear its own answer back
       if (pub[2] === "clear" || b.student) {
