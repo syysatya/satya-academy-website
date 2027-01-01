@@ -1,5 +1,6 @@
 import { handleReports } from "./reports";
 import { handlePayroll } from "./payroll";
+import { handleTeacherPayment } from "./teacher-payment";
 import { handleTeacherFeedback } from "./teacher-feedback";
 import { handleRevenue } from "./revenue";
 import { handleKpis } from "./kpis";
@@ -206,6 +207,8 @@ export default {
     // Teacher payroll and payslips. Before handleTeachers (both use /api/teach/).
     const payroll=await handlePayroll(request,env);
     if(payroll)return payroll;
+    const tpay=await handleTeacherPayment(request,env); // UPI details of hired teachers
+    if(tpay)return tpay;
     const teachers=await handleTeachers(request,env);
     if(teachers)return teachers;
     // Curriculum planning and progress share the existing student/course records.
