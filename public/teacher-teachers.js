@@ -19,8 +19,8 @@ async function viewTeachers() {
   view.innerHTML = `<div class="card" id="pwbox" hidden style="border:2px solid var(--ok)"></div><div class="card"><h2 style="margin-top:0">Teachers</h2>
     <p class="muted">Each teacher logs in on the normal login page and sees only the classes of the calendars you give them. Pay is per completed class; a student's class can have its own pay in the table below.
     Your own teaching page: <a href="/teach">Teaching view →</a></p>
-    <div class="tablewrap"><table><thead><tr><th>Teacher</th><th>Username</th><th>Pay per class</th><th>Status</th><th></th></tr></thead><tbody>
-    ${d.teachers.map((t) => `<tr><td><strong>${esc(t.name)}</strong>${t.isAdmin ? ' <span class="chip">You</span>' : ""}</td><td>${t.username ? esc(t.username) : "—"}</td>
+    <div class="tablewrap"><table><thead><tr><th>Teacher</th><th>Username</th><th>Contact</th><th>Pay per class</th><th>Status</th><th></th></tr></thead><tbody>
+    ${d.teachers.map((t) => `<tr><td><strong>${esc(t.name)}</strong>${t.isAdmin ? ' <span class="chip">You</span>' : ""}</td><td>${t.username ? esc(t.username) : "—"}</td><td><span class="muted">${esc(t.email || "No email")}<br>${esc(t.phone || "No WhatsApp number")}</span></td>
       <td><span style="display:flex;gap:.4rem;align-items:center;flex-wrap:nowrap"><input type="number" min="0" step="1" value="${t.pay}" data-pay="${t.id}" style="width:100px" aria-label="Pay per class for ${esc(t.name)}">
         <select data-cur="${t.id}" aria-label="Currency" style="width:auto"><option ${t.currency === "INR" ? "selected" : ""}>INR</option><option ${t.currency === "USD" ? "selected" : ""}>USD</option></select>
         <button class="btn secondary small" type="button" data-savepay="${t.id}">Save</button></span></td>
@@ -32,6 +32,7 @@ async function viewTeachers() {
     <form id="addt" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem 1rem;align-items:end">
       <label>Name<input id="t-name" required maxlength="80"></label><label>Username<input id="t-user" required maxlength="30" pattern="[a-z0-9._-]{3,30}" autocomplete="off"></label>
       <label>First password<input id="t-pass" required minlength="8" autocomplete="off" value="${randomPassword()}"></label>
+      <label>Email for automatic payslips<input id="t-email" type="email" maxlength="254" autocomplete="email"></label><label>WhatsApp number (international format)<input id="t-phone" type="tel" maxlength="30" placeholder="e.g. +1 555 123 4567"></label>
       <label>Pay per class<span style="display:flex;gap:.4rem"><input id="t-pay" type="number" min="0" step="1" value="0"><select id="t-cur"><option>INR</option><option>USD</option></select></span></label>
       <div class="actions"><button class="btn" type="submit">Add teacher</button></div></form>
     <p class="hint">Share the username and first password with the teacher. They choose their own password when they first log in.</p></div>
@@ -54,6 +55,8 @@ async function viewTeachers() {
   view.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => {
     const name = prompt("Teacher's name:", b.dataset.name); if (name === null) return;
     const body = { name: name.trim() };
+    const email = prompt("Teacher email for automatic payslip delivery:", ""); if (email === null) return; body.email = email.trim();
+    const phone = prompt("WhatsApp number in international format (optional):", ""); if (phone === null) return; body.phone = phone.trim();
     if (b.dataset.own !== "1") { const u = prompt("Username (the teacher logs in with this; tell them if you change it):", b.dataset.user); if (u === null) return; body.username = u.trim().toLowerCase(); }
     await api("/api/admin/teachers/" + b.dataset.edit, { json: body }); toast("Saved."); viewTeachers();
   })));
@@ -80,7 +83,7 @@ async function viewTeachers() {
   })));
   $("#addt").addEventListener("submit", (e) => { e.preventDefault(); guarded(e.submitter, async () => {
     const name = $("#t-name").value, username = $("#t-user").value.trim().toLowerCase(), pw = $("#t-pass").value;
-    await api("/api/admin/teachers", { json: { name, username, password: pw, pay: Number($("#t-pay").value), currency: $("#t-cur").value } });
+    await api("/api/admin/teachers", { json: { name, username, password: pw, pay: Number($("#t-pay").value), currency: $("#t-cur").value, email: $("#t-email").value, phone: $("#t-phone").value } });
     await viewTeachers(); showPassword(name, username, pw);
   }); });
   drawOffers(view);
