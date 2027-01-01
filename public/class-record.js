@@ -67,11 +67,14 @@
   const ask = Object.assign(document.createElement("div"), { className: "vr-ask", hidden: true }); ask.setAttribute("role", "dialog"); ask.setAttribute("aria-label", "Record this class");
   document.body.append(badge, ask);
   const btn = Object.assign(document.createElement("button"), { type: "button", className: "btn secondary small", id: "vrecbtn", hidden: true }); { const menu = $("#p-teach"); if (menu) { btn.className = "btn"; menu.querySelector("h4").after(btn); } else $("#avbar").append(btn); } // Teacher controls menu (•••)
+  // Why this class can't be recorded, written under the button (a greyed-out button alone explains nothing).
+  const why = Object.assign(document.createElement("p"), { hidden: true, id: "vrecwhy" }); why.style.cssText = "margin:0 0 .4rem;padding:0 .8rem;max-width:230px;font-size:.8rem;line-height:1.35;color:#ffd48a;white-space:normal"; btn.after(why); btn.setAttribute("aria-describedby", "vrecwhy");
+  const blocked = (i) => (!i.ok ? i.why : supported() ? "" : "Class video needs Chrome or Edge on a computer.");
   btn.onclick = () => (V.on ? stop() : start());
   const clock = () => { const s = Math.floor((Date.now() - V.at) / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   function draw() {
     const i = info();
-    btn.hidden = !i; if (i) { btn.textContent = V.on ? "⏹ Stop recording" : "⏺ Record class"; btn.disabled = V.busy || (!V.on && (!i.ok || !supported())); btn.title = i.ok ? (supported() ? "Video of the board and voices, for revision. No cameras." : "Class video needs Chrome or Edge on a computer.") : i.why; }
+    btn.hidden = !i; if (i) { btn.textContent = V.on ? "⏹ Stop recording" : "⏺ Record class"; btn.disabled = V.busy; const no = V.on ? "" : blocked(i); btn.title = no || "Video of the board and voices, for revision. No cameras."; btn.style.opacity = no ? ".7" : ""; why.hidden = !no; if (why.textContent !== no) why.textContent = no; } else why.hidden = true;
     if (V.on) { badge.hidden = false; badge.innerHTML = `<span>● Recording class ${clock()}${V.waiting > 20e6 ? " · slow upload" : ""}</span><button type="button">Stop</button>`; badge.querySelector("button").onclick = () => stop(); }
     const show = !!i && i.ok && AV.on && !V.on && !V.busy && supported() && (V.asked || !V.later);
     if (show && ask.hidden) {
@@ -110,7 +113,7 @@
 
   async function start() {
     const i = info(); if (!i || V.on || V.busy) return;
-    if (!i.ok) return toast(i.why, true);
+    if (blocked(i)) return toast(blocked(i), true);
     if (!AV.on) return toast("Join with your microphone first, then record.", true);
     V.busy = true; draw();
     try {

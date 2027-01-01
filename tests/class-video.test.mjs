@@ -39,7 +39,7 @@ test("no recording until every family in the class has agreed", async () => {
   let r = await call("teacher", "/api/classvideo/class/10/start", {}); assert.equal(r.status, 409); assert.match((await r.json()).error, /asha, ben/);
   assert.equal((await call("parent", "/api/parent/child/2/video-consent", { agree: true })).status, 200);
   assert.equal((await call("parent", "/api/parent/child/3/video-consent", { agree: true })).status, 404, "only their own child");
-  r = await call("teacher", "/api/classvideo/class/10/start", {}); assert.equal(r.status, 409); assert.match((await r.json()).error, /: ben\./);
+  r = await call("teacher", "/api/classvideo/class/10/start", {}); assert.equal(r.status, 409); assert.match((await r.json()).error, /: ben \(/);
   assert.equal((await call("admin", "/api/admin/classvideos", { action: "ask", id: 10 })).status, 409);
   await agree(3);
   assert.equal((await videoInfo(env, s)).ok, true);
