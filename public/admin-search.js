@@ -19,6 +19,7 @@
     ["Parent logins", "parents", "", "parent account password login"],
     ["Student passwords and Manage panel", "students", "", "add student password login manage credits course calendar delete archive"],
     ["Duplicates", "people", "", "duplicate merge archive crm"],
+    ["Message templates & call script for parents", "trials", "", "whatsapp text template follow up fee expensive renew review reminder script"],
     ["Demo classes / free trials", "trials", "", "demo trial lead free class intake pre-demo form"],
     ["Link calendars to students", "teachers", "Class calendars", "link calendar student busy blocks ignored google"],
     ["Calendar sync", "classes", "", "google calendar sync attendance no-show absent cancelled"],
