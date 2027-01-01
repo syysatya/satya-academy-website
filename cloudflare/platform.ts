@@ -8,12 +8,13 @@ import { teacherLogin, startTeacherSession, teacherCookie } from "./teachers";
 import { homeworkHandedIn, ownerOf } from "./homework";
 import { releaseCalendars, restoreCalendars } from "./calendar-off";
 import { courseSheets } from "./sheet-state";
+import { logIn } from "./signup";
 
 type Role = "admin" | "student";
-export interface User { id: number; username: string; display_name: string; role: Role; must_change_password: number }
+export interface User { id: number; username: string; display_name: string; role: Role; must_change_password: number; web?: number } // web = 1: signed up on the website (signup.ts)
 type Row = Record<string, unknown>;
 
-const SESSION_DAYS = 7;
+export const SESSION_DAYS = 7;
 const PBKDF2_ITERATIONS = 100000; // Cloudflare Workers allows at most 100,000
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const ALLOWED_UPLOAD_TYPES: Record<string, string> = {
@@ -77,15 +78,15 @@ async function sessionUser(request: Request, env: Env): Promise<User | null> {
   const match = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)sa_session=([a-f0-9]{64})/);
   if (!match) return null;
   return await env.DB.prepare(
-    `SELECT u.id, u.username, u.display_name, u.role, u.must_change_password
+    `SELECT u.id, u.username, u.display_name, u.role, u.must_change_password, u.web
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.expires_at > datetime('now') AND u.active = 1`,
   ).bind(await sha256Hex(match[1])).first<User>();
 }
-function sessionCookie(token: string, maxAge: number): string {
+export function sessionCookie(token: string, maxAge: number): string {
   return `sa_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
 }
-async function startSession(env: Env, userId: number): Promise<string> {
+export async function startSession(env: Env, userId: number): Promise<string> {
   const token = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
   await env.DB.prepare(`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, datetime('now', '+${SESSION_DAYS} days'))`)
     .bind(await sha256Hex(token), userId).run();
@@ -99,7 +100,7 @@ async function startParentSession(env: Env, parentId: number): Promise<string> {
   ]);
   return token;
 }
-const publicUser = (u: User) => ({ id: u.id, username: u.username, displayName: u.display_name, role: u.role, mustChangePassword: u.must_change_password === 1 });
+const publicUser = (u: User) => ({ id: u.id, username: u.username, displayName: u.display_name, role: u.role, mustChangePassword: u.must_change_password === 1, web: u.web === 1 });
 
 export async function storeUpload(env: Env, file: File, extra: Record<string, string> = {}): Promise<{ key: string; name: string } | string> {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
@@ -150,7 +151,7 @@ async function route(request: Request, env: Env, url: URL, p: string, method: st
   // ===== public auth routes =====
   if (method === "POST" && p === "/api/auth/login") {
     const b = await readJson(request);
-    const username = text(b.username, 40).toLowerCase();
+    const username = text(b.username, 200).toLowerCase();
     const password = typeof b.password === "string" ? b.password.slice(0, 200) : "";
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     const counts = await db.prepare(
@@ -158,8 +159,10 @@ async function route(request: Request, env: Env, url: URL, p: string, method: st
               (SELECT COUNT(*) FROM login_attempts WHERE ip = ?2 AND at > datetime('now','-15 minutes')) AS i`,
     ).bind(username, ip).first<{ u: number; i: number }>();
     if ((counts?.u ?? 0) >= 6 || (counts?.i ?? 0) >= 30) return fail("Too many attempts. Please wait 15 minutes and try again.", 429);
+    // Website learners log in with their email address (signup.ts).
+    const mail = username.includes("@") ? await db.prepare("SELECT u.username FROM web_accounts w JOIN users u ON u.id = w.user_id WHERE w.email = ?").bind(username).first<string>("username") : null;
     const row = await db.prepare("SELECT id, password_hash, password_salt FROM users WHERE username = ? AND active = 1")
-      .bind(username).first<{ id: number; password_hash: string; password_salt: string }>();
+      .bind(mail || (username.startsWith("web_") ? "" : username)).first<{ id: number; password_hash: string; password_salt: string }>();
     let ok = false;
     if (row) ok = sameString(await derive(password, fromB64(row.password_salt)), row.password_hash);
     else {
@@ -186,13 +189,14 @@ async function route(request: Request, env: Env, url: URL, p: string, method: st
       await db.prepare("INSERT INTO login_attempts (username, ip) VALUES (?, ?)").bind(username, ip).run();
       return fail("Incorrect username or password.", 401);
     }
+    if (mail) return await logIn(env, url.origin, row.id, ip);
     await db.batch([
       db.prepare("DELETE FROM login_attempts WHERE username = ? OR at < datetime('now','-1 day')").bind(username),
       db.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?").bind(row.id),
       db.prepare("DELETE FROM sessions WHERE expires_at < datetime('now')"),
     ]);
     const token = await startSession(env, row.id);
-    const user = await db.prepare("SELECT id, username, display_name, role, must_change_password FROM users WHERE id = ?").bind(row.id).first<User>();
+    const user = await db.prepare("SELECT id, username, display_name, role, must_change_password, web FROM users WHERE id = ?").bind(row.id).first<User>();
     const res = json({ ok: true, user: publicUser(user!) }, 200, { "Set-Cookie": sessionCookie(token, SESSION_DAYS * 86400) });
     res.headers.append("Set-Cookie", "sa_viewas=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0"); // a fresh login always ends "view as"
     return res;
@@ -244,6 +248,7 @@ async function route(request: Request, env: Env, url: URL, p: string, method: st
       const allowed = await db.prepare(
         `SELECT 1 AS ok FROM lessons l JOIN enrollments e ON e.course_id = l.course_id AND e.user_id = ?1
            JOIN courses c ON c.id = l.course_id AND c.published = 1 WHERE l.file_key = ?2 AND l.published = 1
+         UNION ALL SELECT 1 FROM lessons l JOIN courses c ON c.id = l.course_id AND c.published = 1 AND c.visibility = 'public' WHERE l.file_key = ?2 AND l.published = 1
          UNION ALL SELECT 1 FROM assignments a JOIN enrollments e ON e.course_id = a.course_id AND e.user_id = ?1
            JOIN courses c ON c.id = a.course_id AND c.published = 1 WHERE a.file_key = ?2 AND (a.user_id IS NULL OR a.user_id = ?1)
          UNION ALL SELECT 1 FROM submissions s WHERE s.user_id = ?1 AND s.file_key = ?2 LIMIT 1`,
@@ -286,7 +291,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     const { results } = await db.prepare(
       `SELECT u.id, u.username, u.display_name AS displayName, u.active, u.last_login_at AS lastLoginAt,
               (SELECT COUNT(*) FROM enrollments e WHERE e.user_id = u.id) AS courseCount
-         FROM users u WHERE u.role = 'student' ORDER BY u.active DESC, u.display_name COLLATE NOCASE`).all(); // archived (switched off) last
+         FROM users u WHERE u.role = 'student' AND u.web = 0 ORDER BY u.active DESC, u.display_name COLLATE NOCASE`).all(); // archived (switched off) last
     return json({ students: results });
   }
   if (method === "POST" && p === "/api/admin/students") {

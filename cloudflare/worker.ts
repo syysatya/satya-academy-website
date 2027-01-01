@@ -29,6 +29,7 @@ import { autoNoShows } from "./attendance";
 import { classMirror } from "./class-mirror";
 import { handleLibrary } from "./library";
 import { handlePlatform } from "./platform";
+import { cleanSignupLinks, handleSignup } from "./signup";
 import { handlePractice } from "./practice";
 import { handleCurriculum } from "./curriculum";
 import { handleLearn } from "./learn";
@@ -80,6 +81,8 @@ export interface Env {
   ANTHROPIC_API_KEY?: string; // secret: switches on AI marking of written practice answers
   AI_MODEL?: string;          // optional: which Claude model marks answers
   AI_DAILY_LIMIT?: string;    // optional: AI markings per student per day (default 20)
+  GOOGLE_CLIENT_ID?: string;  // Google sign-in client id (public, not a secret). Empty: the Google button is hidden (signup.ts)
+  SIGNUP_EMAIL?: SendEmail;   // test site only: sign-up emails, while every other email there stays off
   EMAIL?: SendEmail;          // Cloudflare Email Service: alert emails (cloudflare/notify.ts)
   RAZORPAY_KEY_ID?: string;          // secret: Razorpay API key id (payments.ts)
   RAZORPAY_KEY_SECRET?: string;      // secret: Razorpay API key secret
@@ -117,6 +120,7 @@ export default {
       ctx.waitUntil(classAiQueue(env).catch((e) => console.error("Class AI queue failed", e)));
       ctx.waitUntil(classMirror(env).then(() => autoNoShows(env)).catch((e) => console.error("Class mirror / auto no-shows failed", e))); return; }
     ctx.waitUntil(adminDailySummary(env).catch((e) => console.error("Admin summary failed", e)));
+    ctx.waitUntil(cleanSignupLinks(env).catch((e) => console.error("Sign-up link cleanup failed", e)));
     ctx.waitUntil(cleanClassVideos(env).catch((e) => console.error("Class video cleanup failed", e)));
     ctx.waitUntil(homeworkReminders(env.DB).catch((e) => console.error("Homework reminders failed", e)));
     ctx.waitUntil(lowBalanceAlerts(env).catch((e) => console.error("Low balance alerts failed", e)));
@@ -136,6 +140,9 @@ export default {
     // Study rooms for Math Tools (start, join with a code, live connection). Before handlePlatform.
     const rooms=await handleRooms(request,env);
     if(rooms)return rooms;
+    // Open sign-up: Google or email (website learners), and Admin -> Website sign-ups.
+    const signup=await handleSignup(request,env);
+    if(signup)return signup;
     // Practice question bank (free units for visitors, progress, AI marking). Returns null for other routes.
     const practice=await handlePractice(request,env);
     if(practice)return practice;
@@ -220,7 +227,7 @@ export default {
     const curriculum=await handleCurriculum(request,env);
     if(curriculum)return curriculum;
     // Lesson pages and topic mastery quizzes.
-    const learn=await handleLearn(request,env);
+    const learn=await handleLearn(request,env,ctx);
     if(learn)return learn;
     // Notes, bookmarks, quiz history and search on lesson pages.
     const study=await handleStudy(request,env);

@@ -82,13 +82,13 @@ export async function handleQuiz(request: Request, env: Env): Promise<Response |
 async function courses(db: Db, user: User) {
   const rows = await db.prepare(`SELECT c.id, c.title, c.grade, COUNT(q.id) AS questions FROM courses c
     JOIN bank_skills s ON s.course_id = c.id JOIN bank_questions q ON q.skill_id = s.id AND q.status = 'live' AND ${OPEN_POOL}
-    WHERE c.published = 1 OR ? = 'admin' GROUP BY c.id ORDER BY c.title`).bind(user.role).all();
+    WHERE (c.published = 1 AND (c.visibility = 'public' OR ?2 = 0)) OR ?1 = 'admin' GROUP BY c.id ORDER BY c.title`).bind(user.role, user.web === 1 ? 1 : 0).all();
   return rows.results;
 }
 
 async function courseVisible(db: Db, user: User, courseId: number) {
-  const c = await db.prepare("SELECT id, title, published FROM courses WHERE id = ?").bind(courseId).first<{ id: number; title: string; published: number }>();
-  return c && (c.published === 1 || user.role === "admin") ? c : null;
+  const c = await db.prepare("SELECT id, title, published, visibility FROM courses WHERE id = ?").bind(courseId).first<{ id: number; title: string; published: number; visibility: string }>();
+  return c && ((c.published === 1 && (user.web !== 1 || c.visibility === "public")) || user.role === "admin") ? c : null;
 }
 
 // Units, then subtopic headings, then skills, each with how many live questions of each kind it has.

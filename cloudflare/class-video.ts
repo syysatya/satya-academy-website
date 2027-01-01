@@ -155,7 +155,7 @@ export async function handleClassVideo(request: Request, env: Env, ctx?: Executi
             (SELECT GROUP_CONCAT(u.display_name, ', ') FROM json_each(v.students) j JOIN users u ON u.id = j.value) AS students
             FROM class_videos v LEFT JOIN class_sessions s ON s.id = v.session_id ORDER BY v.id DESC LIMIT 200`).all<Row>(),
           db.prepare(`SELECT u.id, u.display_name AS name, COALESCE(c.agreed, 0) AS agreed, c.set_by AS setBy, c.updated_at AS at FROM users u LEFT JOIN video_consent c ON c.user_id = u.id
-            WHERE u.role = 'student' AND u.active = 1 ORDER BY u.display_name`).all<Row>(),
+            WHERE u.role = 'student' AND u.web = 0 AND u.active = 1 ORDER BY u.display_name`).all<Row>(),
           db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS bytes FROM class_videos").first<Row>(),
         ]);
         return json({ videos: videos.results, students: students.results, total, days: KEEP_DAYS });

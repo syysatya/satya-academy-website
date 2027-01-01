@@ -43,7 +43,7 @@
 <script src="/teacher-quick-session.js"></script>
 <script src="/teacher-manage.js"></script>
 <script src="/demo-messages.js"></script><script src="/teacher-trials.js"></script>
-<script src="/teacher-viewas.js"></script>
+<script src="/teacher-viewas.js"></script><script src="/teacher-signups.js"></script>
 <script src="/teacher-teachers.js"></script><script src="/admin-search.js"></script><script src="/teacher-reports.js"></script><script src="/teacher-revenue.js"></script><script src="/teacher-kpis.js"></script><script src="/teacher-payment.js"></script><script src="/teacher-payroll.js"></script><script src="/teacher-profile.js"></script><script src="/teacher-feedback.js"></script>
 <script src="/quizimport.js"></script>
 <script src="/teacher-quizimport.js"></script>
@@ -89,6 +89,7 @@ const ADMIN_TABS = [
   { id: "reports", icon: "📊", label: "Reports & analytics", group: "Overview", note: "Monthly summary, attendance, teacher payouts" },
   { id: "people", icon: "🗂️", label: "People hub", group: "People", note: "Everyone in one place: students, parents, teachers, leads" },
   { id: "students", icon: "👩‍🎓", label: "Students", group: "People", note: "Add students, passwords, Manage panel" },
+  { id: "signups", icon: "🌱", label: "Website sign-ups", group: "People", note: "People who made a free account: progress, parent approval, move to tutoring" },
   { id: "teachers", icon: "🧑‍🏫", label: "Teachers", group: "People", note: "Teacher accounts, pay, class calendars, who teaches whom" },
   { id: "trials", icon: "📥", label: "Trial requests", group: "People", note: "Demo classes, package prices and offers, enrollment forms" },
   { id: "viewas", icon: "👁", label: "View dashboards", group: "People", note: "See a teacher's or student's dashboard, view only" },
@@ -171,6 +172,7 @@ async function renderView() {
   else if (tab === "people") await viewPeople();
   else if (tab === "packages") await viewPackagesTab();
   else if (tab === "students") await viewStudents();
+  else if (tab === "signups") await viewSignups();
   else if (tab === "courses") await (editLesson ? viewLessonEditor(editLesson) : openCourse ? viewCourse(openCourse) : viewCourses());
   else if (tab === "plans") await viewCoursePlans();
   else if (tab === "curriculum") await (curriculumCourse ? viewCurriculumCourse(curriculumCourse) : viewCurriculum());
