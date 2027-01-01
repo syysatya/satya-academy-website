@@ -32,6 +32,9 @@ async function viewPaymentDetails() {
 }
 
 const SAPay = {
+  // Payroll → "Copy message for teachers": to paste in WhatsApp.
+  message: 'Hello, you can now add your payment details on the Satya Academy website. Please log in, click your name at the top, and choose "Payment details". Add your UPI ID or bank account. We will send ₹1 first to check it. We will never ask for your PIN, OTP or card number.',
+  async copyMessage() { try { await navigator.clipboard.writeText(SAPay.message); toast("Message copied. Paste it in WhatsApp."); } catch (e) { prompt("Copy this message:", SAPay.message); } },
   // What a UPI app reads from the QR code.
   link: (d, amount, note) => `upi://pay?pa=${encodeURIComponent(d.upi).replace("%40", "@")}&pn=${encodeURIComponent(d.name)}&am=${Number(amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`,
   // p: payslip, d: the teacher's details (null: none yet), money: formatter
