@@ -62,24 +62,32 @@
 
   // ---- What people see ----
   const css = document.createElement("style");
-  css.textContent = `.vr-badge{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:94;background:#c62828;color:#fff;border-radius:99px;padding:.25rem .8rem;font-size:.82rem;font-weight:700;display:flex;gap:.6rem;align-items:center}
-    .vr-badge[hidden],.vr-ask[hidden]{display:none}.vr-badge button{background:#fff;color:#a01c1c;border:0;border-radius:99px;padding:.15rem .65rem;font:inherit;cursor:pointer}
+  css.textContent = `.vr-badge{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:94;background:#123057;color:#dfeaf9;border-radius:99px;padding:.3rem .9rem;font-size:.82rem;font-weight:600}
+    .vr-badge[hidden],.vr-ask[hidden],.vr-btn[hidden],.vr-chip[hidden]{display:none!important}
+    .vr-btn{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#9db4d6;font:600 12px system-ui;font-variant-numeric:tabular-nums;padding:2px;cursor:pointer;border-radius:99px}
+    .vr-btn i{width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:2px solid #9db4d6;display:grid;place-items:center}.vr-btn i::before{content:"";width:16px;height:16px;border-radius:50%;background:#e5484d;transition:.15s}
+    .vr-btn[aria-pressed=true] i::before{width:11px;height:11px;border-radius:3px}.vr-btn:hover i{border-color:#fff}.vr-btn:disabled{opacity:.5}.vr-btn.no{opacity:.55}.vr-btn:focus-visible{outline:2px solid #8bb8ff}
+    .vr-chip{flex:none;display:inline-flex;align-items:center;gap:5px;color:#9db4d6;font:600 12px system-ui}.vr-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#c9666a}
+    .cb-rail .vr-btn{width:42px;height:auto;flex-direction:column;gap:2px;font-size:10px;border-radius:12px}.cb-rail .vr-chip{flex-direction:column;gap:3px;font-size:10px;padding:4px 0}body.v2 #recbadge{display:none}
     .vr-ask{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:93;background:var(--surface,#fff);color:var(--ink,inherit);border:2px solid #c62828;border-radius:14px;padding:.8rem 1rem;max-width:min(440px,92vw);box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:.92rem}
     .vr-ask p{margin:.2rem 0 .6rem}.vr-ask [data-n]{background:#fff;color:#12315c;border-color:#fff}.vr-ask .row{display:flex;gap:.5rem;flex-wrap:wrap}`;
   document.head.appendChild(css);
   const badge = Object.assign(document.createElement("div"), { className: "vr-badge", hidden: true }); badge.setAttribute("role", "status");
   const ask = Object.assign(document.createElement("div"), { className: "vr-ask", hidden: true }); ask.setAttribute("role", "dialog"); ask.setAttribute("aria-label", "Record this class");
   document.body.append(badge, ask);
-  const btn = Object.assign(document.createElement("button"), { type: "button", className: "btn secondary small", id: "vrecbtn", hidden: true }); { const menu = $("#p-teach"); if (menu) { btn.className = "btn"; menu.querySelector("h4").after(btn); } else $("#avbar").append(btn); } // Teacher controls menu (•••)
-  // Why this class can't be recorded, written under the button (a greyed-out button alone explains nothing).
-  const why = Object.assign(document.createElement("p"), { hidden: true, id: "vrecwhy" }); why.style.cssText = "margin:0 0 .4rem;padding:0 .8rem;max-width:230px;font-size:.8rem;line-height:1.35;color:#ffd48a;white-space:normal"; btn.after(why); btn.setAttribute("aria-describedby", "vrecwhy");
+  // One round record button at the top right (teacher). Everyone else sees a small, still "Rec" mark: quiet, but always there while recording.
+  const btn = Object.assign(document.createElement("button"), { type: "button", className: "vr-btn", id: "vrecbtn", hidden: true }); btn.innerHTML = "<i></i><span></span>";
+  const chip = Object.assign(document.createElement("span"), { className: "vr-chip", id: "vrecchip", hidden: true, textContent: "Rec" }); chip.setAttribute("role", "status");
+  const seat = () => { const r = document.body.classList.contains("cb-full") && $(".cb-rail"), at = r || $(".cb-head"); if (btn.parentNode !== at) r ? r.prepend(btn, chip) : at.append(chip, btn); }; // full screen hides the header
+  seat(); new MutationObserver(seat).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   const blocked = (i) => (!i.ok ? i.why : supported() ? "" : "Class video needs Chrome or Edge on a computer.");
   btn.onclick = () => (V.on ? byHand() : start());
   const clock = () => { const s = Math.floor((Date.now() - V.at) / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   function draw() {
     const i = info();
-    btn.hidden = !i; if (i) { btn.textContent = V.on ? "⏹ Stop recording" : "⏺ Record class"; btn.disabled = V.busy; const no = V.on ? "" : blocked(i); btn.title = no || "Clean video of the board, the cameras and the voices, for revision. Saved in the cloud."; btn.style.opacity = no ? ".7" : ""; why.hidden = !no; if (why.textContent !== no) why.textContent = no; } else why.hidden = true;
-    if (V.on) { badge.hidden = false; badge.innerHTML = `<span>● Recording class ${clock()}${V.waiting > 20e6 ? " · slow upload" : ""}</span><button type="button">Stop</button>`; badge.querySelector("button").onclick = byHand; }
+    const no = i && !V.on ? blocked(i) : "", lab = V.on ? "Stop recording" : "Record class"; btn.hidden = !i; btn.disabled = V.busy; btn.classList.toggle("no", !!no); btn.setAttribute("aria-pressed", String(V.on)); btn.setAttribute("aria-label", lab);
+    btn.title = no || (V.on ? "Recording the board, cameras and voices. Press to stop." : "Record class: the board, cameras and voices, for revision"); btn.lastChild.textContent = V.on ? clock() + (V.waiting > 20e6 ? " · slow" : "") : "";
+    const voice = !$("#recbadge").hidden; chip.hidden = V.on || !(V.seenOn || voice); chip.title = V.seenOn ? "This class is being recorded (board, video and voices)" : "Voices are recorded for class notes (audio only)"; chip.setAttribute("aria-label", chip.title);
     // A tab the page can't draw by itself: offer to add it, once per class.
     const show = V.on && !V.noShot && !V.shot && !!shotEl() && canShot();
     if (show && ask.hidden) {
@@ -97,9 +105,8 @@
   }
   function message(m) {
     if (m.t === "vask") { V.asked = true; const i = info(); if (i) { i.ok = true; i.why = ""; } if (!V.on && i) { V.wait = 0; if (!AV.on) toast("Satya Academy asked to record this class. Recording starts when you join the video."); auto(); } return draw(); }
-    if (V.on) return; // my own badge has the clock
-    clearTimeout(V.badgeT); badge.hidden = !m.on;
-    if (m.on) { badge.textContent = "● This class is being recorded (board, video and voices)"; V.badgeT = setTimeout(() => { badge.hidden = true; }, 45000); } // each piece renews it
+    clearTimeout(V.badgeT); V.seenOn = !!m.on; if (m.on) V.badgeT = setTimeout(() => { V.seenOn = false; draw(); }, 45000); // each piece renews it
+    if (!V.on) draw();
   }
 
   // ---- Sound: my microphone and everyone I hear. People and microphones change during class, so it is checked every second ----
@@ -114,17 +121,19 @@
   const cv = document.createElement("canvas"); cv.width = W; cv.height = 720; const cx = cv.getContext("2d", { alpha: false });
   // The board gets all the room it can use; the cameras get what is left beside it (at least MIN wide).
   const M = 8, MIN = 196, WIDE = W - 3 * M - MIN; let H = 720;
+  const LOGO = new Image(); LOGO.src = "/favicon-96.png"; let SEEN = null; // where the board was drawn in this frame
   const BOX = { x: M, y: M, w: WIDE, h: H - 2 * M }, COL = { x: W - M - MIN, w: MIN };
   // The video takes the board's own shape when recording starts, so no empty strip is recorded below it. (One recording keeps one shape.)
+  const over = () => { const l = $(".cb-left.float"); return l ? $(".dock").offsetHeight : 0; }; // the strip of the board under the see-through tools: not recorded
   function shape() {
-    const r = [$("#board"), $("#stage"), $(".cb-left")].map((e) => e && e.getBoundingClientRect()).find((x) => x && x.width > 200 && x.height > 150), a = r ? r.width / r.height : 1.5;
+    const r = [$("#board"), $("#stage"), $(".cb-left")].map((e) => e && e.getBoundingClientRect()).find((x) => x && x.width > 200 && x.height > 150), a = r ? r.width / (r.height - over()) : 1.5;
     H = Math.round(Math.min(720, Math.max(520, WIDE / a + 2 * M)) / 16) * 16; BOX.h = H - 2 * M; cv.height = H;
   }
   const size = (m) => [m.videoWidth || m.width || 0, m.videoHeight || m.height || 0];
   function fit(b, w, h) { const k = Math.min(b.w / w, b.h / h); return { x: b.x, y: b.y, w: w * k, h: h * k }; }
   function clip(b, r, fn) { cx.save(); cx.beginPath(); cx.roundRect(b.x, b.y, b.w, b.h, r); cx.clip(); try { fn(); } catch (e) { if (!V.drawErr) { V.drawErr = true; console.warn("record picture", e); } } cx.restore(); }
   function place(list, w, h) { // pictures lying on top of each other, all of them w x h units big: [element, x, y, w, h]
-    const a = fit(BOX, w, h), k = a.w / w; COL.x = a.x + a.w + M; COL.w = W - M - COL.x; clip(a, 10, () => { cx.fillStyle = "#fff"; cx.fillRect(a.x, a.y, a.w, a.h); for (const [m, x, y, mw, mh] of list) if (size(m)[0]) cx.drawImage(m, a.x + x * k, a.y + y * k, mw * k, mh * k); });
+    const a = (SEEN = fit(BOX, w, h)), k = a.w / w; COL.x = a.x + a.w + M; COL.w = W - M - COL.x; clip(a, 10, () => { cx.fillStyle = "#fff"; cx.fillRect(a.x, a.y, a.w, a.h); for (const [m, x, y, mw, mh] of list) if (size(m)[0]) cx.drawImage(m, a.x + x * k, a.y + y * k, mw * k, mh * k); });
   }
   // The open tab, when the page can't draw it: a website, YouTube, Slides, a lesson, or the live quiz.
   const shotEl = () => { if (quizOpen()) return $("#qset"); const k = curTab().k; return k === "lesson" ? $("#lsn") : ["graph", "slides", "yt", "doc", "web"].includes(k) ? $("#stage") : null; };
@@ -161,7 +170,7 @@
       walk(f.contentDocument, 0, 0);
       if (!list.length) return; const x0 = Math.min(...list.map((x) => x[1])), y0 = Math.min(...list.map((x) => x[2])), x1 = Math.max(...list.map((x) => x[1] + x[3])), y1 = Math.max(...list.map((x) => x[2] + x[4]));
       return place([...list.map(([c, x, y, w, h]) => [c, x - x0, y - y0, w, h]), [ann, -x0, -y0, r.width, r.height]], x1 - x0, y1 - y0); } // the plot itself; the list of equations beside it is not a picture
-    const b = $("#board canvas.sb-canvas"), [w, h] = b ? size(b) : [0, 0]; if (w) place([[b, 0, 0, w, h]], w, h);
+    const b = $("#board canvas.sb-canvas"), [w, h] = b ? size(b) : [0, 0]; if (w) { const t = Math.round(over() * h / (b.clientHeight || h)); place([[b, 0, -t, w, h]], w, h - t); }
   }
   function faces() {
     const all = [{ name: (B.me && B.me.name) || "Teacher", el: document.getElementById("av-" + AV.key), cam: AV.cam, me: true }, ...[...AV.peers.entries()].map(([k, p]) => ({ name: p.name || "Student", el: p.el || document.getElementById("av-" + k), cam: !!(p.av && p.av.cam) }))];
@@ -175,7 +184,12 @@
     if (all.length > 4) { cx.fillStyle = "#fff"; cx.font = "600 15px Figtree, sans-serif"; cx.fillText(`+ ${all.length - 4} more`, COL.x + 4, H - 6); }
   }
   const i_faces = () => { const i = info(); return !i || i.faces !== false; }; // the admin can leave the cameras out (class options)
-  function paint() { cx.fillStyle = "#0b1f3a"; cx.fillRect(0, 0, W, H); try { content(); } catch (e) { if (!V.drawErr) { V.drawErr = true; console.warn("record picture", e); } } faces(); }
+  function mark() { // a small, faint Satya Academy logo in the corner of the board
+    if (!LOGO.complete || !LOGO.naturalWidth) return; const b = SEEN || BOX, s = 26, x = b.x + 12, y = b.y + b.h - s - 10;
+    cx.save(); cx.globalAlpha = 0.45; cx.fillStyle = "#3f639c"; cx.font = "700 15px Figtree, sans-serif"; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText("Satya Academy", x + s + 7, y + s / 2 + 1);
+    cx.beginPath(); cx.roundRect(x, y, s, s, 6); cx.clip(); cx.drawImage(LOGO, x, y, s, s); cx.restore();
+  }
+  function paint() { SEEN = null; cx.fillStyle = "#0b1f3a"; cx.fillRect(0, 0, W, H); try { content(); } catch (e) { if (!V.drawErr) { V.drawErr = true; console.warn("record picture", e); } } mark(); faces(); }
   const WORKER = `setInterval(() => postMessage(0), ${1000 / FPS})`;
 
   async function start(byItself) {
@@ -213,7 +227,7 @@
   }
   function byHand() { stopped(true); stop(); } // the teacher stopped it: it stays off, also after a reload
   async function stop(again) {
-    if (!V.on) return; V.on = false; V.busy = true; V.later = true; clearInterval(V.tick); badge.hidden = true; draw();
+    if (!V.on) return; V.on = false; V.busy = true; V.later = true; clearInterval(V.tick); draw();
     const id = V.id; if (V.mr.state !== "inactive") V.mr.stop();
     await V.done; release();
     badge.hidden = false; badge.textContent = "Saving the class video… keep this page open";

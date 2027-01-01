@@ -116,7 +116,7 @@
     var geo = {}, geoBtns = {}, geoDrag = null, CM = 40;
     var LIVE = !!opts.live, readOnly = false, remoteLive = {}, lasers = {}, lastView = "", textBox = null, cursors = {}, gapDrag = null;
     var undo = [], redo = [];
-    var view = { s: 1, tx: 0, ty: 0, zoom: 1 }, fitted = false;
+    var view = { s: 1, tx: 0, ty: 0, zoom: 1 }, fitted = false, inset = 0; // inset: height of a see-through tool row lying over the top of the board
     var hover = null, penAt = 0, spaceDown = false, live = null, erasing = null, pan = null, touches = {};
     var dpr = 1, cw = 0, ch = 0, baseDirty = true, frame = 0;
 
@@ -212,7 +212,7 @@
       return i;
     }
     function fitScale() { return Math.max(0.05, (cw - 32) / W); }
-    function fit() { view.zoom = 1; view.s = fitScale(); view.tx = Math.max(16, (cw - W * view.s) / 2); view.ty = 16 - pageTop(currentPageSafe()) * view.s; clamp(); baseDirty = true; request(); }
+    function fit() { view.zoom = 1; view.s = fitScale(); view.tx = Math.max(16, (cw - W * view.s) / 2); view.ty = inset + 16 - pageTop(currentPageSafe()) * view.s; clamp(); baseDirty = true; request(); }
     function currentPageSafe() { return fitted ? currentPage() : 0; }
     function zoomAt(k, x, y) {
       var z = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, view.zoom * k)); k = z / view.zoom; view.zoom = z;
@@ -221,9 +221,11 @@
     function clamp() {
       var totalH = (pages.length * (H + GAP) - GAP) * view.s, pw = W * view.s;
       if (pw <= cw) view.tx = (cw - pw) / 2; else view.tx = Math.min(16, Math.max(cw - pw - 16, view.tx));
-      view.ty = Math.min(16, Math.max(Math.min(16, ch - totalH - 16), view.ty));
+      view.ty = Math.min(inset + 16, Math.max(Math.min(inset + 16, ch - totalH - 16), view.ty));
     }
-    function scrollToPage(i) { view.ty = 16 - pageTop(i) * view.s; clamp(); baseDirty = true; request(); }
+    // The top of the page starts below the tool row, and slides under it when you scroll.
+    function setInset(px) { px = Math.max(0, Math.round(px) || 0); if (px === inset) return; view.ty += px - inset; inset = px; if (!fitted) return; clamp(); baseDirty = true; request(); }
+    function scrollToPage(i) { view.ty = inset + 16 - pageTop(i) * view.s; clamp(); baseDirty = true; request(); }
 
     // ---------- strokes ----------
     // Pictures are loaded once and shared by every board on the page.
@@ -911,8 +913,8 @@
       var keep = fitted ? toBoard(cw / 2, 0) : null, oldS = view.s;
       dpr = window.devicePixelRatio || 1; cw = r.width; ch = r.height;
       cv.width = base.width = Math.round(cw * dpr); cv.height = base.height = Math.round(ch * dpr);
-      if (!fitted) { fitted = true; view.zoom = 1; view.s = fitScale(); view.tx = 16; view.ty = 16; }
-      else { view.s = fitScale() * view.zoom; view.ty = view.ty * (view.s / oldS); if (keep) view.tx = cw / 2 - keep.x * view.s; }
+      if (!fitted) { fitted = true; view.zoom = 1; view.s = fitScale(); view.tx = 16; view.ty = inset + 16; }
+      else { view.s = fitScale() * view.zoom; view.ty = inset + (view.ty - inset) * (view.s / oldS); if (keep) view.tx = cw / 2 - keep.x * view.s; }
       clamp(); baseDirty = true; render();
     });
     ro.observe(stage);
@@ -1283,17 +1285,17 @@
       [undoBtn, redoBtn, pageBtn].forEach(function (b) { b.disabled = readOnly; }); colorBtns.concat(sizeBtns).forEach(function (b) { b.disabled = readOnly; });
       paint(); request();
     }
-    function getView() { var c = toBoard(cw / 2, 0); return { cx: c.x, ty: c.y, z: view.zoom }; }
+    function getView() { var c = toBoard(cw / 2, inset); return { cx: c.x, ty: c.y, z: view.zoom }; }
     function setView(v) {
       if (!v || !cw) return;
       view.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, v.z)); view.s = fitScale() * view.zoom;
-      view.tx = cw / 2 - v.cx * view.s; view.ty = -v.ty * view.s; clamp(); baseDirty = true; request();
+      view.tx = cw / 2 - v.cx * view.s; view.ty = inset - v.ty * view.s; clamp(); baseDirty = true; request();
     }
 
     if (opts.data) setData(opts.data);
     paint();
     return {
-      load: load, remote: remote, setReadOnly: setReadOnly, getView: getView, setView: setView,
+      load: load, remote: remote, setReadOnly: setReadOnly, getView: getView, setView: setView, setInset: setInset,
       clearCursors: function () { cursors = {}; request(); },
       // People still here (ids): anything half-typed by someone who left is taken away.
       keepLive: function (ids) { Object.keys(remoteLive).forEach(function (k) { if (ids.indexOf(Number(k)) < 0) endLive(k); }); },

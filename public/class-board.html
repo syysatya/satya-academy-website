@@ -137,8 +137,8 @@ body.v2 #board .sb-bar,body.v2 #anntools{display:none!important}
 /* One tool row above the board: pens · microphone, camera, screen · geometry. It never lies over the writing. fitDock() decides what fits. */
 .dock{position:relative;z-index:38;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;min-height:46px;padding:3px 6px;box-sizing:border-box;background:#0b2243;color:#e6eefb}
 .dock.two{grid-template-columns:auto auto;justify-content:space-between;row-gap:2px}.dock.two .cb-pill{grid-column:1/-1;grid-row:1;justify-self:center}
-.dock.mid{grid-template-columns:auto auto auto;justify-content:center}.dock .pband{justify-self:end}.dock.two .pband{justify-self:start}.dock.two .tbx{justify-self:end}
-.tbx{position:relative;justify-self:start;display:flex;align-items:center;gap:1px;height:38px;padding:0 5px;border-radius:14px;background:rgba(255,255,255,.07)}
+.dock.mid{grid-template-columns:auto auto auto;justify-content:space-between}.dock .pband{justify-self:start}
+.tbx{position:relative;justify-self:end;display:flex;align-items:center;gap:1px;height:38px;padding:0 5px;border-radius:14px;background:rgba(255,255,255,.07)}
 .tbx>button{width:var(--tb,30px);height:34px;border-radius:8px;display:grid;place-items:center;border:0;padding:0;background:none;color:inherit;cursor:pointer;position:relative;font-size:1.05rem}
 .tbx>button:hover{background:rgba(255,255,255,.12)}.tbx>button[aria-pressed=true]{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}.tbx>button:focus-visible{outline:2px solid #8bb8ff;outline-offset:-2px}
 .tbx>button.ov,.tbx>button:disabled,.tbx>hr,.tbx>:is([data-k=pen],[data-k=hl],[data-k=color],[data-k=eraser],[data-k=laser],[data-k=select],[data-k=undo],[data-k=redo]){display:none}
@@ -150,7 +150,7 @@ body.v2 #board .sb-bar,body.v2 #anntools{display:none!important}
 .tbx-pop.gp{display:grid;grid-template-columns:repeat(4,78px);gap:4px;width:max-content!important;max-width:calc(100vw - 32px)}.tbx-pop.gp[hidden]{display:none}
 .tbx-pop.gp button{height:64px;min-width:0;padding:4px 2px;flex-direction:column;justify-content:center;gap:3px;font-size:.72rem;line-height:1.1;text-align:center}.tbx-pop.gp svg{width:28px;height:28px}
 .tbx-pop.gp button.wide{grid-column:1/-1;height:34px;flex-direction:row;justify-content:flex-start;font-size:.85rem;padding:0 10px}
-.tbx-hint{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);background:#0c1d3a;color:#fff;font-size:13px;padding:5px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;max-width:calc(100vw - 40px);overflow:hidden;text-overflow:ellipsis}.tbx-hint[hidden],.tbx:has(.tbx-pop:not([hidden])) .tbx-hint{display:none}
+.tbx-hint{position:absolute;right:0;top:calc(100% + 8px);background:#0c1d3a;color:#fff;font-size:13px;padding:5px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;max-width:calc(100vw - 40px);overflow:hidden;text-overflow:ellipsis}.tbx-hint[hidden],.tbx:has(.tbx-pop:not([hidden])) .tbx-hint{display:none}
 @media (max-width:560px){.tbx-pop.gp{grid-template-columns:repeat(4,minmax(0,74px))}}
 .tbx-tip{position:absolute;top:40px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.12s;z-index:9}
 .tbx>button:hover .tbx-tip{opacity:1}.tbx:has(.tbx-pop:not([hidden])) .tbx-tip{opacity:0!important}
@@ -173,7 +173,7 @@ body.v2 .chat-form input{background:#06152b;color:#eaf1fb;border-color:#1d3a63}
 .pband button[aria-pressed=true]{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
 .pband svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pband .ink svg{width:20px;height:28px;stroke:#fff;stroke-width:1.3}
 .pband i{flex:none;width:1px;height:22px;margin:0 3px;background:rgba(255,255,255,.25)}
-.pband button.ov,.pband[data-lv="4"] i{display:none}
+.pband button.ov,.pband[data-lv="4"] i,.pband[data-lv="3"] i:nth-last-of-type(1){display:none}
 .pband .grp::after,.tbx>.more::after{content:"";position:absolute;right:2px;bottom:3px;border:3px solid transparent;border-right-color:#9db4d6;border-bottom-color:#9db4d6}
 .pband button,.tbx>button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .pbpop{position:absolute;z-index:39;width:212px;box-sizing:border-box;padding:10px;background:#fff;color:#0c1d3a;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.3);font-size:.8rem}.pbpop[hidden]{display:none}
@@ -249,6 +249,17 @@ body.v2 .chat-list{flex:1;overflow:auto;padding:12px}
 .cb-view header{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;color:#fff}.cb-view iframe{flex:1;border:0;background:#fff}
 body.embedv .cb-rail,body.embedv .cb-pill,body.embedv .pband,body.embedv .cb-side,body.embedv .cb-head .cb-brand,body.embedv #extbtn,body.embedv .cb-timer{display:none!important}
 body.v2 #board .sb-stage{--sb-desk:#ffffff}
+/* On board pages the tool row lies over the paper, slightly see-through; the page starts below it (setInset). Other tabs keep it above. */
+.cb-left.float .dock{position:absolute;top:0;left:0;right:0;background:none;pointer-events:none}.cb-left.float .dock>*{pointer-events:auto}
+.cb-left.float :is(.pband,.tbx){background:rgba(11,34,67,.8);box-shadow:0 2px 10px rgba(12,29,58,.18)}.cb-left.float .cb-pill{background:rgba(22,58,104,.85)}
+/* Each tool group sits against its own edge and can be tucked into it with the small arrow. */
+body.v2 .dock:not(.two){padding-left:0;padding-right:0}.dock.two{padding-left:0;padding-right:0}.dock .pband{border-radius:0 14px 14px 0}.dock .tbx{border-radius:14px 0 0 14px}
+.dock .tuck{flex:none;width:20px;height:34px;padding:0;border:0;border-radius:8px;background:none;color:#b9cdea;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2px}.dock .tuck svg{width:14px;height:14px;flex:none}.dock .tuck .ti{display:none}
+.dock .tucked{padding:0 3px}.dock .tucked>:not(.tuck){display:none!important}.dock .tucked .tuck{width:44px}.dock .tucked .tuck .ti{display:block;width:20px;height:20px}.dock .tucked .tuck .ch{transform:rotate(180deg)}
+body.stu #dot.on,body.stu #dot.on+#state,body.stu #netchip:not(.cn-fair):not(.cn-bad),body.stu #r-keys{display:none!important} /* students: the connection shows only when something is wrong */
+.cb-mark{display:none;position:absolute;left:14px;bottom:12px;z-index:5;align-items:center;gap:7px;opacity:.4;pointer-events:none;user-select:none;color:#3f639c;font-weight:700;font-size:13px}.cb-mark img{width:26px;height:26px;border-radius:6px}body.cb-full .cb-mark{display:flex}
+body.v2 .toast:not(.bad){background:#123057;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)} /* was light text on a light box */
+body.v2 .cb-exit{display:none} /* the full screen icon on the right also leaves full screen; this button covered Send and Leave */
 body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius:999px;padding:4px 8px;top:calc(var(--dk,0px) + 10px);bottom:auto;left:auto;right:62px;transform:none}
 .cb-scrload{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#0c1d3a;color:#fff;font-size:15px;text-align:center}.cb-scrload[hidden]{display:none}
 .cb-scrload i{display:block;width:38px;height:38px;margin:0 auto 12px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:cbspin .8s linear infinite}@keyframes cbspin{to{transform:rotate(360deg)}}
@@ -470,11 +481,12 @@ function applyAccess() {
   $("#lock").setAttribute("aria-pressed", String(B.locked)); $("#follow").setAttribute("aria-pressed", String(B.follow));
   if (!me.writable) note("This board is read-only now. You can still look through it.");
   else if (!me.teacher && !canDraw) note("Your teacher has paused drawing. You can still scroll and look.");
-  else if (!me.teacher && B.follow) note("Following your teacher's screen.");
   else if (me.teacher && me.writable && !B.info.group && (B.locked || ((B.perm || {}).block || { draw: [] }).draw.length) && !((B.perm || {}).allow || { draw: [] }).draw.length) {
     note("Drawing is off, so your student can't write. ");
     const b = document.createElement("button"); b.type = "button"; b.className = "btn small"; b.id = "letdraw"; b.textContent = "Let the student write"; b.onclick = () => sendMsg({ t: "perm", what: "draw", on: true }); $("#note").appendChild(b);
   } else note("");
+  // A short message when following starts, not a bar that takes board space for the whole class.
+  const fol = !me.teacher && me.writable && !!B.follow; if (fol && !B.folSaid) toast("Following your teacher's screen."); B.folSaid = fol;
 }
 
 // ---------- worksheets the student shared before class: one click puts them on the board ----------
@@ -1901,7 +1913,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
 // Full screen: hides the browser bars and this page's header, leaving the board and its drawing tools.
 (function () {
   const de = document.documentElement, on = () => document.body.classList.contains("cb-full");
-  const set = (v) => { document.body.classList.toggle("cb-full", v); document.getElementById("fullexit").hidden = !v; };
+  const set = (v) => { document.body.classList.toggle("cb-full", v); document.getElementById("fullexit").hidden = !v; const b = document.getElementById("r-full"); if (b) { b.title = v ? "Leave full screen (Esc)" : "Full screen"; b.setAttribute("aria-pressed", String(v)); } };
   document.getElementById("fullbtn").onclick = () => { set(true); if (de.requestFullscreen) de.requestFullscreen().catch(() => {}); };
   document.getElementById("fullexit").onclick = () => { set(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && on()) set(false); });
@@ -1920,7 +1932,9 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   const pill = el("div", "cb-pill"); pill.id = "pill"; pill.setAttribute("aria-label", "Your microphone and camera");
   ["avmic", "avcam", "avscreen", "handbtn"].forEach((id) => { const b = q("#" + id); if (b) { b.innerHTML = { avmic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', avcam: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3"/></svg>', avscreen: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V7M9 10l3-3 3 3"/></svg>', handbtn: "✋" }[id]; pill.appendChild(b); } });
   const dock = el("div", "dock"); dock.appendChild(pill); q(".cb-left").prepend(dock);
-  new ResizeObserver(() => q(".cb-left").style.setProperty("--dk", dock.offsetHeight + "px")).observe(dock);
+  q(".cb-left").append(el("div", "cb-mark", '<img src="/favicon-96.png" alt=""><span>Satya Academy</span>'));
+  const overBoard = () => { const f = !onStage() && !document.body.classList.contains("embedv"); q(".cb-left").classList.toggle("float", f); if (B.board && B.board.setInset) B.board.setInset(f ? dock.offsetHeight : 0); };
+  new ResizeObserver(() => { q(".cb-left").style.setProperty("--dk", dock.offsetHeight + "px"); overBoard(); }).observe(dock);
   const syncPill = () => { pill.querySelectorAll("#avmic,#avcam,#avscreen").forEach((b) => (b.hidden = q("#avbar").hidden)); };
   new MutationObserver(syncPill).observe(q("#avbar"), { attributes: true, attributeFilter: ["hidden"] }); syncPill();
   // Add menu: everything you can open in the class, in one place.
@@ -1976,7 +1990,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   const side = q("#side"), showSide = (tab) => { const was = !side.hidden && q(tab).getAttribute("aria-selected") === "true"; if (was) { q("#sidebtn").click(); } else { if (side.hidden) q("#sidebtn").click(); q(tab).click(); }
     q("#r-chat").setAttribute("aria-pressed", String(!side.hidden && q("#tabchat").getAttribute("aria-selected") === "true")); q("#r-ppl").setAttribute("aria-pressed", String(!side.hidden && q("#tabppl").getAttribute("aria-selected") === "true")); };
   q("#r-chat").onclick = () => showSide("#tabchat"); q("#r-ppl").onclick = () => showSide("#tabppl");
-  q("#r-full").onclick = () => q("#fullbtn").click();
+  q("#r-full").onclick = () => q(document.body.classList.contains("cb-full") ? "#fullexit" : "#fullbtn").click();
   q("#r-leave").onclick = (e) => { e.preventDefault(); if (confirm("Leave the class?")) { if (window.avLeave) try { avLeave(); } catch (x) {} thankYou(() => { location.href = q("#back").href; }); } };
   // Badges mirror the chat and hand counts; teacher-only items appear once we know who you are.
   setInterval(() => {
@@ -2007,6 +2021,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
     + GG.map(([k, t]) => B1(k, t, "more")).join("") + "<hr>" + B1("text", "Text (T)") + B1("eraser", "Eraser (E) · hold to delete all ink", "more") + B1("clear", "Clear my writing on this page") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)") + B1("math", "Handwriting → maths: select your writing first (M)")
     + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)") + `<button type="button" data-k="over" class="more" aria-label="More tools"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span class="tbx-tip">More tools</span></button>`;
   dock.appendChild(tbx);
+  tbx.addEventListener("pointerover", (e) => { const b = e.target.closest(".tbx>button"), t = b && b.querySelector(".tbx-tip"); if (!t) return; // the row ends at the board's edge: keep names whole
+    t.style.marginLeft = ""; const r = t.getBoundingClientRect(), x = q(".cb-left").getBoundingClientRect(), d = r.right > x.right - 6 ? x.right - 6 - r.right : r.left < x.left + 6 ? x.left + 6 - r.left : 0; if (d) t.style.marginLeft = d + "px"; });
   const popC = el("div", "tbx-pop"), popE = el("div", "tbx-pop"); [popC, popE].forEach((p) => { p.hidden = true; p.style.width = "190px"; tbx.appendChild(p); });
   const COLS = [["#1b1d24", "Black"], ["#1f4fd1", "Blue"], ["#d62828", "Red"], ["#1a8a3a", "Green"]];
   // Group class: the student's own colour joins the four inks and is the one they start with.
@@ -2027,7 +2043,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   const ORDER = ["lines", "poly", "circ", "tri", "text", "angles", "graph", "geo", "solid", "gset", "math", "gap", "clear"], OVT = { text: "Text", math: "Writing → maths", gap: "Insert space", clear: "Clear mine", geo: "Instruments", graph: "Axes", solid: "3D solids", gset: "Labels", lines: "Lines", angles: "Angles", tri: "Triangles", poly: "Polygons", circ: "Circles" };
   const toolB = (k) => tbx.querySelector(`:scope>[data-k="${k}"]`), overflow = () => ORDER.filter((k) => toolB(k).classList.contains("ov") && !toolB(k).disabled);
   function fitTools(room, w) {
-    const L = ORDER.filter((k) => !toolB(k).disabled), n = Math.floor((room - 10) / (w + 1)), show = L.length <= n ? L : L.slice(0, Math.max(1, n - 1));
+    const L = ORDER.filter((k) => !toolB(k).disabled), n = Math.floor((room - 32) / (w + 1)), show = L.length <= n ? L : L.slice(0, Math.max(1, n - 1));
     ORDER.forEach((k) => toolB(k).classList.toggle("ov", !show.includes(k))); toolB("over").classList.toggle("ov", show.length === L.length); tbx.style.display = L.length ? "" : "none";
   }
   const promote = (k) => { const i = ORDER.indexOf(k); if (i < 1 || !toolB(k).classList.contains("ov")) return; ORDER.splice(i, 1); ORDER.unshift(k); fitDock(); };
@@ -2110,7 +2126,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   // Grey out board-only tools on other tabs; keep the pressed tool in step with keyboard shortcuts on the board.
   let lastStage = null;
   setInterval(() => {
-    const st = onStage();
+    const st = onStage(); overBoard(); whoAmI();
     if (st !== lastStage) { lastStage = st; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => { b.disabled = st && BOARD_ONLY.includes(b.dataset.k); }); fitDock(); press(st ? (ANN.on ? "pen" : "select") : cur === "select" && !native("Select") ? "pen" : cur); }
     if (!st) { const bar = q("#board .sb-bar"); const on = bar && bar.querySelector('.sb-btn[aria-pressed="true"]'); if (on) { const lab = on.getAttribute("aria-label") || ""; const k = Object.keys(LABEL).find((x) => lab.startsWith(LABEL[x])); if (k && k !== cur && k !== "hand") press(k); } }
     if (window.PB) PB.sync();
@@ -2120,6 +2136,15 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   // changes its colour and thickness (kept on this device). When the board is narrow, a group folds into one button with a small
   // corner mark: a long press (or a second tap) shows the rest. =====
   let fitPens = () => 0;
+  const tuck = { pen: false, geo: true }; let tuckSaved = false; try { const v = JSON.parse(localStorage.getItem("sa-tuck1") || "null"); if (v) { tuck.pen = v.pen === true; tuck.geo = v.geo === true; tuckSaved = true; } } catch (e) {}
+  const CH = (d) => `<svg class="ch" viewBox="0 0 24 24"><path d="${d}"/></svg>`, tuckB = {};
+  const showTuck = () => { for (const [k, b] of Object.entries(tuckB)) { const n = k === "pen" ? "pens" : "geometry tools", t = tuck[k] ? "Show the " + n : "Hide the " + n; b.parentNode.classList.toggle("tucked", tuck[k]); b.title = t; b.setAttribute("aria-label", t); b.setAttribute("aria-expanded", String(!tuck[k])); } };
+  const addTuck = (k, box, html) => { const b = el("button", "tuck", html); b.type = "button"; tuckB[k] = b; k === "pen" ? box.prepend(b) : box.append(b);
+    b.onclick = (e) => { e.stopPropagation(); tuck[k] = !tuck[k]; closePops(); const p = q(".pbpop"); if (p) p.hidden = true; try { localStorage.setItem("sa-tuck1", JSON.stringify(tuck)); } catch (x) {} showTuck(); fitDock(); }; };
+  addTuck("geo", tbx, GEO.icon("g-tri").replace("<svg", '<svg class="ti"') + CH("m9 6 6 6-6 6"));
+  // Students start with a clean board: the everyday pens, and the geometry tools tucked into the right edge. Teachers start with everything.
+  let stu = null; const whoAmI = () => { if (!B.info || stu !== null) return; stu = !B.info.teacher; document.body.classList.toggle("stu", stu); if (!tuckSaved) tuck.geo = stu; showTuck(); fitDock(); };
+  showTuck();
   function fitDock() { // called when the board, the pill or the kind of tab changes
     const box = q(".cb-left").clientWidth; if (!box) return;
     const w = matchMedia("(pointer:coarse)").matches ? 36 : 30, two = box < 620, P = pill.offsetWidth; dock.style.setProperty("--tb", w + "px"); dock.classList.toggle("two", two);
@@ -2142,7 +2167,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
     band.innerHTML = Bt("undo", "Undo (Ctrl+Z)", ICON.undo) + Bt("redo", "Redo (Ctrl+Y)", ICON.redo) + Bt("select", "Select (V)", ICON.select) + Bt("lasso", "Lasso select (Q)", '<svg viewBox="0 0 24 24"><path stroke-dasharray="3.5 3" d="M7 17c-3-1.5-4-4-3-6.5C5.5 6 12 4 17 6s4.5 7 0 9c-3 1.3-7 1.3-10 0"/><path d="M7 17c0 2 1 3 2.5 3"/></svg>') + Bt("eraser", "Eraser (E) · tap again to clear ink", ICON.eraser) + "<i></i>"
       + S.pen.map((x, i) => Bt("pen" + i, "Pen " + (i + 1) + " · tap again for colour and thickness", "", "ink")).join("") + "<i></i>" + Bt("laser", "Laser pointer (X)", ICON.laser) + "<i></i>"
       + S.hl.map((x, i) => Bt("hl" + i, "Highlighter " + (i + 1) + " · tap again for colour and thickness", "", "ink")).join("");
-    const box = q(".cb-left"), pp = el("div", "pbpop"); pp.hidden = true; dock.prepend(band); box.append(pp);
+    const box = q(".cb-left"), pp = el("div", "pbpop"); pp.hidden = true; dock.prepend(band); box.append(pp); addTuck("pen", band, CH("m15 6-6 6 6 6") + penI("#1f4fd1").replace("<svg", '<svg class="ti"')); showTuck();
     const get = (k) => band.querySelector(`[data-pb="${k}"]`);
     const icons = () => { S.pen.forEach((x, i) => (get("pen" + i).innerHTML = penI(x[0]))); S.hl.forEach((x, i) => (get("hl" + i).innerHTML = hlI(x[0]))); };
     // Level 0: everything. 1: one highlighter. 2: one pen too. 3: lasso and laser under Select. 4: redo under Undo.
@@ -2150,7 +2175,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
     const fold = () => { const P = Math.max(0, S.lp), H = S.lh, off = (k, v) => get(k).classList.toggle("ov", v);
       S.pen.forEach((x, i) => { off("pen" + i, lv >= 2 && i !== P); get("pen" + i).classList.toggle("grp", lv >= 2); }); S.hl.forEach((x, i) => { off("hl" + i, lv >= 1 && i !== H); get("hl" + i).classList.toggle("grp", lv >= 1); });
       const a = active(); off("lasso", lv >= 3 && a !== "lasso"); off("laser", lv >= 3 && a !== "laser"); off("select", lv >= 3 && (a === "lasso" || a === "laser")); off("redo", lv >= 4); ["select", "lasso", "laser"].forEach((k) => get(k).classList.toggle("grp", lv >= 3)); get("undo").classList.toggle("grp", lv >= 4); };
-    fitPens = (room, w) => { lv = WIDE.findIndex((n) => n * (w + 1) + 28 <= room); if (lv < 0) lv = 4; band.dataset.lv = lv; fold(); return band.offsetWidth; };
+    fitPens = (room, w) => { lv = WIDE.findIndex((n) => n * (w + 1) + 50 <= room); if (lv < 0) lv = 4; if (stu && lv < 3) lv = 3; // students: one pen and one highlighter in view; a second tap shows the others
+      band.dataset.lv = lv; fold(); return band.offsetWidth; };
     const active = () => {
       const near = (k, c) => { const a = S[k], l = k === "pen" ? S.lp : S.lh, i = a[l] && a[l][0] === c ? l : a.findIndex((x) => x[0] === c); return i < 0 ? "" : k + i; };
       if (onStage()) return !ANN.on ? "select" : ANN.erase ? "eraser" : near(annHlOn() ? "hl" : "pen", ANN.color);
