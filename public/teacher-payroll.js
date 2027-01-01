@@ -41,10 +41,11 @@ async function viewPayroll(month, openId) {
       : `<div class="actions"><a class="btn small secondary" href="/payslip?id=${p.id}">Open payslip</a><button class="btn small secondary" type="button" data-act="unpaid">Undo payment record</button></div>`}</details>`;
   };
   view.innerHTML = `<div class="card"><div class="cardhead"><h2>Payroll</h2><select id="prm" aria-label="Month">${months.map((k) => `<option value="${k}" ${k === d.month ? "selected" : ""}>${label(k)}</option>`).join("")}</select></div>
-      <p class="muted" style="margin:.4rem 0 0">Check each teacher, approve to lock the amounts, pay them yourself, then mark as paid. Teachers see a payslip once it is approved.</p>
+      <p class="muted" style="margin:.4rem 0 0">Check each teacher, approve to lock the amounts, pay them yourself, then mark as paid. Teachers see a payslip once it is approved.</p>${upi ? '<div class="actions" style="margin:.6rem 0 .8rem"><button class="btn small secondary" type="button" data-paymsg title="Asks a teacher to add their UPI ID or bank account">📋 Copy message: ask teachers for payment details</button></div>' : ""}
       <div class="sp-tiles"><div><b>${adds(["draft"])}</b><span>Draft</span></div><div><b>${adds(["approved"])}</b><span>Approved, to pay</span></div><div><b>${adds(["paid"])}</b><span>Paid</span></div></div></div>
     ${d.payslips.map(card).join("") || `<div class="card empty"><h3>Nothing to pay for ${esc(label(d.month))}</h3><p>Classes of hired teachers show here. Your own classes are left out.</p></div>`}`;
   $("#prm").onchange = (e) => viewPayroll(e.target.value);
+  const pm = view.querySelector("[data-paymsg]"); if (pm) pm.onclick = SAPay.copyMessage;
   view.querySelectorAll("[data-slip]").forEach((el) => {
     const p = d.payslips.find((x) => x.teacherId === Number(el.dataset.slip)), again = () => viewPayroll(d.month, p.teacherId), q = (s) => el.querySelector(s);
     SAPay.wire(el, p, upiOf(p), again);
