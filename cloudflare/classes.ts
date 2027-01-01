@@ -295,7 +295,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
     const [cals, links, students, hasKey, lastSync, off] = await Promise.all([
       db.prepare("SELECT calendar_id AS id, name, time_zone AS timeZone, ignored, availability, last_synced_at AS lastSyncedAt FROM calendar_sources ORDER BY ignored, name COLLATE NOCASE").all<Row>(),
       db.prepare("SELECT calendar_id AS id, user_id AS userId FROM calendar_students").all<{ id: string; userId: number }>(),
-      db.prepare("SELECT id, display_name AS displayName, active FROM users WHERE role = 'student' ORDER BY display_name COLLATE NOCASE").all<Row>(),
+      db.prepare("SELECT id, display_name AS displayName, active FROM users WHERE role = 'student' AND web = 0 ORDER BY display_name COLLATE NOCASE").all<Row>(),
       getSetting(db, KEY_SETTING), getSetting(db, LAST_SYNC_SETTING), calendarsOff(db),
     ]);
     const calendars = cals.results.map((c) => ({ ...c, studentsOff: off.has(String(c.id)), studentIds: links.results.filter((l) => l.id === c.id).map((l) => l.userId) }));

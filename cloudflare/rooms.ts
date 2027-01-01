@@ -42,10 +42,11 @@ export async function handleRooms(request: Request, env: Env): Promise<Response 
   if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
   try {
     // Students and the admin log in as users; other teachers have their own login (id negative here, as on the class board).
-    let user: { id: number; display_name: string; role: string } | null = await currentUser(request, env);
+    let user: { id: number; display_name: string; role: string; web?: number } | null = await currentUser(request, env);
     let teacherId = 0;
     if (!user) { const t = await currentTeacher(request, env); if (t) { user = { id: -t.id, display_name: t.display_name, role: "teacher" }; teacherId = t.id; } }
     if (!user) return fail("Please log in to start or join a study room.", 401, "login");
+    if (user.web === 1) return fail("Study rooms are for Satya Academy tutoring students.", 403, "web"); // no rooms with strangers for open accounts
     const me: Person = { id: user.id, name: user.display_name, role: user.role };
 
     if (method === "POST" && p === "/api/rooms") {

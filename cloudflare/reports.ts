@@ -67,7 +67,7 @@ async function monthReport(env: Env, monthIn: string) {
     return { name: t.name, classes: paid.length, pay: rates.size > 1 ? null : [...rates][0] ?? t.pay, currency: t.currency, noShows: fees.length, noShowPay: sum(fees.map((l) => l.amount)), amount: sum(lines.map((l) => l.amount)) }; })
     .filter((t) => t.classes > 0 || t.noShows > 0);
   const inv = (await db.prepare("SELECT status, currency, COUNT(*) AS n, SUM(total) AS total FROM invoices WHERE month = ? AND NOT (status = 'draft' AND user_id IN (SELECT id FROM users WHERE active = 0)) GROUP BY status, currency").bind(month).all<Row>()).results;
-  const newStudents = (await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'student' AND username NOT LIKE 'test\\_%' ESCAPE '\\' AND created_at >= ? AND created_at < ?").bind(from.replace("T", " ").slice(0, 19), to.replace("T", " ").slice(0, 19)).first<{ n: number }>())?.n || 0;
+  const newStudents = (await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'student' AND web = 0 AND username NOT LIKE 'test\\_%' ESCAPE '\\' AND created_at >= ? AND created_at < ?").bind(from.replace("T", " ").slice(0, 19), to.replace("T", " ").slice(0, 19)).first<{ n: number }>())?.n || 0;
   return json({ month, summary: { completed: count("completed"), noShows: count("no_show"), cancelled: count("cancelled"), upcoming: count("upcoming"),
     activeStudents: attendance.filter((s) => Number(s.attended) > 0).length, newStudents, invoices: inv }, attendance, payouts });
 }

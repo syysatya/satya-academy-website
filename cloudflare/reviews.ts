@@ -46,7 +46,7 @@ export async function handleReviews(request: Request, env: Env): Promise<Respons
     if (user.role !== "admin") return fail("Teacher only.", 403);
     if (method === "GET" && p === "/api/admin/reviews") {
       const [students, links, reviews] = await Promise.all([
-        db.prepare("SELECT id, display_name AS name FROM users WHERE role = 'student' AND active = 1 ORDER BY display_name COLLATE NOCASE").all<Row>(),
+        db.prepare("SELECT id, display_name AS name FROM users WHERE role = 'student' AND web = 0 AND active = 1 ORDER BY display_name COLLATE NOCASE").all<Row>(),
         db.prepare("SELECT token, user_id, created_at, used_at FROM review_links ORDER BY created_at DESC").all<Row>(),
         db.prepare("SELECT r.*, u.display_name AS student_name FROM reviews r JOIN users u ON u.id = r.user_id ORDER BY r.id DESC").all<Row>(),
       ]);

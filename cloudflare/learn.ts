@@ -37,6 +37,7 @@ export async function courseFor(db: D1Database, user: User, courseId: number): P
   return await db.prepare(`SELECT c.id,c.title,c.description,c.grade,c.published FROM courses c
     WHERE c.id=?2 AND c.published=1 AND (c.visibility='public' OR EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id=c.id AND e.user_id=?1))`).bind(user.id, courseId).first<Row>();
 }
+const WEB_FRQ_DAILY = 3; // the same for website learners (free accounts)
 const FRQ_DAILY = 10; // AI markings per student per day on lesson pages (AI_DAILY_LIMIT changes it)
 // The lesson's free-response questions, with the student's latest answer. The marking points and solution stay hidden until an answer is marked.
 async function lessonFrqs(db: D1Database, userId: number, lessonId: number) {
@@ -73,7 +74,19 @@ export async function scoreLessonQuiz(db: D1Database, userId: number, lessonId: 
   }
   return { score, bestScore: best, mastery, previousMastery: before?.mastery || "", attempts: (before?.attempts ?? 0) + 1 };
 }
-export async function handleLearn(request: Request, env: Env): Promise<Response | null> {
+// Visitors who are not logged in all see the same public pages, so those are kept near the visitor for 5 minutes instead of asking the database each time.
+const GUEST_PAGES = /^\/api\/learn\/(public|courses\/\d+|lessons\/\d+)$/;
+export async function handleLearn(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response | null> {
+  const url = new URL(request.url), store = typeof caches === "undefined" ? null : (caches as unknown as { default: Cache }).default;
+  if (!store || !ctx || request.method !== "GET" || !GUEST_PAGES.test(url.pathname) || /(?:^|;\s*)sa_session=/.test(request.headers.get("Cookie") || "")) return learnRoutes(request, env);
+  const key = new Request(url.origin + url.pathname), hit = await store.match(key);
+  const fresh = (r: Response) => new Response(r.body, { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+  if (hit) return fresh(hit);
+  const res = await learnRoutes(request, env);
+  if (res && res.status === 200) ctx.waitUntil(store.put(key, new Response(res.clone().body, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" } })).catch(() => {}));
+  return res;
+}
+async function learnRoutes(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
   if (!p.startsWith("/api/learn/")) return null;
   if (method !== "GET" && method !== "POST") return fail("Method not allowed.", 405);
@@ -82,9 +95,13 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
     if (origin && origin !== url.origin) return fail("Origin not allowed.", 403);
   }
   // Public courses can be read without logging in (GET only); saving quiz results still needs a login.
-  if (method === "GET" && p === "/api/learn/public")
-    return json({ courses: (await env.DB.prepare("SELECT id,title,description,grade FROM courses WHERE published=1 AND visibility='public' AND archived_at='' ORDER BY title COLLATE NOCASE").all()).results });
-  const user = (await currentUser(request, env)) || (method === "GET" ? ({ id: 0, username: "", display_name: "Guest", role: "student", must_change_password: 0 } as User) : null);
+  const me = await currentUser(request, env);
+  if (method === "GET" && p === "/api/learn/public") // with the student's own progress when they are logged in
+    return json({ courses: (await env.DB.prepare(`SELECT c.id,c.title,c.description,c.grade,(SELECT COUNT(*) FROM lessons l WHERE l.course_id=c.id AND l.published=1) AS total,
+      (SELECT COUNT(*) FROM lesson_progress lp JOIN lessons l ON l.id=lp.lesson_id WHERE lp.user_id=?1 AND l.course_id=c.id AND l.published=1) AS done,
+      (SELECT COUNT(*) FROM lesson_quiz_results r JOIN lessons l ON l.id=r.lesson_id WHERE r.user_id=?1 AND l.course_id=c.id) AS started
+      FROM courses c WHERE c.published=1 AND c.visibility='public' AND c.archived_at='' ORDER BY c.title COLLATE NOCASE`).bind(me?.id ?? 0).all()).results, user: me ? { name: me.display_name, role: me.role, web: me.web === 1 } : null });
+  const user = me || (method === "GET" ? ({ id: 0, username: "", display_name: "Guest", role: "student", must_change_password: 0 } as User) : null);
   if (!user) return fail("Please log in.", 401, "login_required");
   if (user.must_change_password === 1) return fail("Please set a new password first.", 403, "must_change_password");
   const db = env.DB, admin = user.role === "admin", SHEETS = sheetsOn(env); // course lessons are open to read; only worksheets are locked (sheet-state.ts)
@@ -149,7 +166,7 @@ export async function handleLearn(request: Request, env: Env): Promise<Response 
     if (!q || !lesson) return fail("Question not found.", 404);
     const answer = text((await readJson(request)).answer, 6000);
     if (answer.replace(/Part [A-D]:/g, "").trim().length < 2) return fail("Write your answer first.");
-    const limit = Number(env.AI_DAILY_LIMIT) > 0 ? Number(env.AI_DAILY_LIMIT) : FRQ_DAILY;
+    const limit = user.web === 1 ? WEB_FRQ_DAILY : Number(env.AI_DAILY_LIMIT) > 0 ? Number(env.AI_DAILY_LIMIT) : FRQ_DAILY;
     const used = admin ? 0 : (await db.prepare("SELECT COUNT(*) AS n FROM bank_answers WHERE user_id=? AND ai_graded=1 AND created_at>datetime('now','-1 day')").bind(user.id).first<number>("n")) ?? 0;
     let ai = null, message = "";
     if (!canMark(env)) message = "AI marking is not switched on. Compare your work with the marking points below.";

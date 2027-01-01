@@ -20,7 +20,7 @@ for (const f of readdirSync(root).filter((f) => f.endsWith(".ts"))) {
 }
 // Public on purpose: visitors use these without logging in.
 // Also public on purpose: logging out, public course pages, the push-notification public key, published teacher profiles.
-const PUBLIC = [/\/logout$/, /^\/api\/learn\/public\b/, /^\/api\/push\/key$/, /^\/api\/teachers$/, /^\/api\/visit$/, /^\/api\/(health|features)$/, /^\/api\/(login|logout|parent\/login)$/, /^\/api\/practice\b/, /^\/api\/(trial|trials|contact|demo-form|enroll|reviews|packages|testimonials|feedback)\b/, /^\/api\/rooms?\b/, /^\/api\/payments\/(webhook|razorpay)/];
+const PUBLIC = [/\/logout$/, /^\/api\/learn\/public\b/, /^\/api\/push\/key$/, /^\/api\/signup\/config$/, /^\/api\/teachers$/, /^\/api\/visit$/, /^\/api\/(health|features)$/, /^\/api\/(login|logout|parent\/login)$/, /^\/api\/practice\b/, /^\/api\/(trial|trials|contact|demo-form|enroll|reviews|packages|testimonials|feedback)\b/, /^\/api\/rooms?\b/, /^\/api\/payments\/(webhook|razorpay)/];
 const env = { DB: makeD1(), ASSETS: { fetch: async () => new Response("not found", { status: 404 }) }, FILES: { get: async () => null, put: async () => null, delete: async () => null, list: async () => ({ objects: [] }) }, ALLOWED_ORIGIN: "https://satyaacademy.org" };
 const ctx = { waitUntil() {}, passThroughOnException() {} };
 

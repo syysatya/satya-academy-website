@@ -351,7 +351,7 @@ async function adminRoutes(request: Request, env: PayEnv, p: string, method: str
       db.prepare(Q_SQL + " ORDER BY q.id DESC LIMIT 200").all<Row>(),
       db.prepare(P_SQL + " ORDER BY p.id DESC LIMIT 200").all<Row>(),
       db.prepare(`SELECT u.id, u.display_name, COALESCE(b.prepaid, 0) AS prepaid, COALESCE(b.currency, 'INR') AS currency, COALESCE(b.parent_name, '') AS parent_name, COALESCE(b.parent_email, '') AS parent_email, COALESCE(b.price_tier, '') AS price_tier, COALESCE(b.trial_ok, 0) AS trial_ok
-        FROM users u LEFT JOIN billing_students b ON b.user_id = u.id WHERE u.role = 'student' AND u.active = 1 ORDER BY u.display_name COLLATE NOCASE`).all<Row>(),
+        FROM users u LEFT JOIN billing_students b ON b.user_id = u.id WHERE u.role = 'student' AND u.web = 0 AND u.active = 1 ORDER BY u.display_name COLLATE NOCASE`).all<Row>(),
     ]);
     const students = [];
     for (const s of studs.results) {

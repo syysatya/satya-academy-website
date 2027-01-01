@@ -31,7 +31,7 @@ type Row = Record<string, unknown>;
 
 // A student's own rows, deleted child-first before the login (most also cascade). Money records (payments, paid quotes/invoices) are kept;
 // worksheets are shared resources and are only unlinked. Each delete runs on its own, so a table missing on one database can't block the rest.
-const OWNED: [string, string][] = [["submissions", "user_id"], ["assignments", "user_id"], ["lesson_progress", "user_id"], ["lesson_reflections", "user_id"],
+export const OWNED: [string, string][] = [["submissions", "user_id"], ["assignments", "user_id"], ["lesson_progress", "user_id"], ["lesson_reflections", "user_id"],
   ["lesson_quiz_results", "user_id"], ["lesson_quiz_attempts", "user_id"], ["lesson_bookmarks", "user_id"], ["practice_attempts", "user_id"], ["practice_access", "user_id"], ["bank_answers", "user_id"], ["bank_question_flags", "user_id"],
   ["bank_quizzes", "user_id"], ["enrollments", "user_id"], ["calendar_students", "user_id"], ["class_attendance", "user_id"], ["class_reschedule_requests", "user_id"],
   ["class_bookings", "user_id"], ["class_prep", "user_id"], ["class_audio", "user_id"], ["recording_consent", "user_id"], ["video_consent", "user_id"], ["class_credits", "user_id"],
@@ -87,7 +87,7 @@ export async function handleStudentManage(request: Request, env: Env): Promise<R
       db.prepare(`SELECT u.id, u.username, u.display_name AS name, u.active, u.last_login_at AS lastLoginAt, COALESCE(b.prepaid, 0) AS prepaid, COALESCE(b.currency, 'INR') AS currency,
           COALESCE(b.price_tier, '') AS tier, (SELECT COUNT(*) FROM enrollments e WHERE e.user_id = u.id) AS courses,
           (SELECT MIN(s.start_at) FROM calendar_students x JOIN class_sessions s ON s.calendar_id = x.calendar_id WHERE x.user_id = u.id AND s.hidden = 0 AND s.gcal_status = 'confirmed' AND s.start_at > ?1) AS nextAt
-        FROM users u LEFT JOIN billing_students b ON b.user_id = u.id WHERE u.role = 'student' ORDER BY u.active DESC, u.display_name COLLATE NOCASE`).bind(now).all<Row>(),
+        FROM users u LEFT JOIN billing_students b ON b.user_id = u.id WHERE u.role = 'student' AND u.web = 0 ORDER BY u.active DESC, u.display_name COLLATE NOCASE`).bind(now).all<Row>(),
       db.prepare("SELECT id, username, display_name AS name, active FROM parents ORDER BY display_name COLLATE NOCASE").all<Row>(),
       db.prepare("SELECT ps.parent_id, ps.user_id FROM parent_students ps").all<Row>(),
       db.prepare(`SELECT t.id, t.username, t.display_name AS name, t.active, t.user_id IS NOT NULL AS own,

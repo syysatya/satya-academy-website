@@ -106,6 +106,7 @@ async function requireUser(role) {
   try {
     const { user } = await api("/api/auth/me");
     if (user.role !== role) { location.href = user.role === "admin" ? "/teacher" : "/portal"; return null; }
+    if (user.web && location.pathname.startsWith("/portal")) { location.replace("/learn"); return null; } // website learners: courses, not the tutoring portal
     SAVED_FOR = user.id;
     return user;
   } catch (e) { if (e.status === 401) savedClear(); location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search + location.hash); return null; } // come back to this page after logging in
