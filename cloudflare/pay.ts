@@ -10,7 +10,7 @@ import { COUNTED } from "./calendar-off";
 type Row = Record<string, unknown>;
 export const IST = 330 * 60000;
 export const NO_SHOW_FEE = 100, WAIT_MIN = 15, ON_TIME_MIN = 1; // rupees; minutes to wait; minutes after the start that still count as on time
-export interface PayTeacher { id: number; name: string; pay: number; currency: string; isAdmin: boolean; test: boolean; since: string }
+export interface PayTeacher { id: number; name: string; pay: number; currency: string; email: string; phone: string; isAdmin: boolean; test: boolean; since: string }
 export interface PayLine { key: string; kind: "class" | "no_show" | "cancelled" | "demo"; title: string; startAt: string; calendar: string; students: string; rate: number; amount: number;
   check?: string; reason?: string; decided?: boolean; noLog?: boolean; early?: boolean; other?: string; from?: string }
 export const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
