@@ -36,6 +36,7 @@
 <script src="/teacher-payments.js"></script>
 <script src="/teacher-reviews.js"></script>
 <script src="/teacher-classai.js"></script>
+<script src="/teacher-classvideo.js"></script>
 <script src="/teacher-bugs.js"></script><script src="/teacher-product.js"></script>
 <script src="/class-share.js"></script>
 <script src="/teacher-sessions.js"></script>
@@ -110,6 +111,7 @@ const ADMIN_TABS = [
   { id: "plans", icon: "🧭", label: "Student learning progress", group: "Quality control", note: "Student LPs, timelines, teachers' delete requests" },
   { id: "tfeedback", icon: "💛", label: "Teacher feedback", group: "Quality control", note: "Ratings and comments about teachers: private to you, share the kind ones" },
   { id: "classai", icon: "🎙️", label: "Class AI", group: "Quality control", note: "Recorded classes: AI summaries, talk time, possible violations" },
+  { id: "classvideos", icon: "🎬", label: "Class videos", group: "Quality control", note: "Recorded classes for revision: watch, download, keep, hide; parents' agreement" },
   { id: "live", icon: "🔴", label: "Live classes", group: "Quality control", note: "Classes happening now: started, teacher and students joined (without joining)" },
   { id: "bugs", icon: "🐞", label: "Bug tracker", group: "Quality control", note: "Reported problems, status, after-class feedback" },
   { id: "product", icon: "🚀", label: "Product & development", group: "System", note: "Plan features, follow work from idea to live, releases" },
@@ -191,6 +193,7 @@ async function renderView() {
   else if (tab === "tfeedback") await viewTeacherFeedback();
   else if (tab === "news") await viewAnnouncements();
   else if (tab === "health") await viewHealth();
+  else if (tab === "classvideos") await viewClassVideos();
   else if (tab === "live") await viewLive();
   else if (tab === "bugs") await viewBugs();
   else if (tab === "product") await viewProduct();

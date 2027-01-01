@@ -692,6 +692,7 @@ function connect() {
       case "calc": calcLive(m.on, [], false); break;
       case "calcact": CALC.acts.push(m.a); calcPost({ t: "ti84act", a: m.a }); break;
       case "error": toast(m.message, true); break;
+      case "vask": case "vrec": if (window.VREC) VREC.message(m); break; // class video (class-record.js)
       case "endat": setEnd(m.endAt); toast(`⏱ Class extended — now ${m.ext} min longer`); break;
       case "av": avPeer(m); break;
       case "avgone": avGone(m.key); break;
@@ -2491,4 +2492,5 @@ addEventListener("message", (e) => {
 })();
 </script>
 <script src="/class-net.js"></script>
+<script src="/class-record.js"></script>
 </body></html>

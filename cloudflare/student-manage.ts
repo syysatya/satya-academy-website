@@ -11,6 +11,7 @@
 import type { Env } from "./worker";
 import { currentUser, fail, json, readJson, text } from "./platform";
 import { studentBalance } from "./payments";
+import { forgetStudentMedia } from "./class-video";
 import { restoreCalendars } from "./calendar-off";
 import { round2, quoteTotal } from "./payments-logic";
 
@@ -33,7 +34,7 @@ type Row = Record<string, unknown>;
 const OWNED: [string, string][] = [["submissions", "user_id"], ["assignments", "user_id"], ["lesson_progress", "user_id"], ["lesson_reflections", "user_id"],
   ["lesson_quiz_results", "user_id"], ["lesson_quiz_attempts", "user_id"], ["lesson_bookmarks", "user_id"], ["practice_attempts", "user_id"], ["practice_access", "user_id"], ["bank_answers", "user_id"], ["bank_question_flags", "user_id"],
   ["bank_quizzes", "user_id"], ["enrollments", "user_id"], ["calendar_students", "user_id"], ["class_attendance", "user_id"], ["class_reschedule_requests", "user_id"],
-  ["class_bookings", "user_id"], ["class_prep", "user_id"], ["class_audio", "user_id"], ["recording_consent", "user_id"], ["class_credits", "user_id"],
+  ["class_bookings", "user_id"], ["class_prep", "user_id"], ["class_audio", "user_id"], ["recording_consent", "user_id"], ["video_consent", "user_id"], ["class_credits", "user_id"],
   ["student_goals", "user_id"], ["student_plans", "user_id"], ["ptm_reports", "user_id"], ["review_links", "user_id"], ["reviews", "user_id"],
   ["notifications", "user_id"], ["chat_messages", "student_id"], ["parent_students", "user_id"], ["billing_students", "user_id"], ["sessions", "user_id"]];
 
@@ -196,6 +197,8 @@ export async function handleStudentManage(request: Request, env: Env): Promise<R
   const money = await db.prepare(`SELECT (SELECT COUNT(*) FROM payments WHERE user_id = ?1) + (SELECT COUNT(*) FROM invoices WHERE user_id = ?1 AND status = 'paid')
     + (SELECT COUNT(*) FROM quotes WHERE user_id = ?1 AND status = 'paid') AS n`).bind(id).first<{ n: number }>();
   if (Number(money?.n) > 0) return fail("This student has payment records, so they can't be deleted. Switch them off (archive) instead — their payments stay on record.", 409);
+  try { await forgetStudentMedia(env, id); } // recordings in file storage, while the rows still say where they are
+  catch (e) { console.error("Student recordings not deleted", id, e); return fail("Couldn't delete this student's class recordings. Nothing else was deleted; please try again.", 502); }
   await db.batch([db.prepare("UPDATE worksheets SET student_id = NULL WHERE student_id = ?").bind(id), db.prepare("UPDATE quotes SET user_id = NULL WHERE user_id = ?").bind(id),
     db.prepare("DELETE FROM invoices WHERE user_id = ? AND status <> 'paid'").bind(id)]).catch(() => {});
   for (const [t, c] of OWNED) await db.prepare(`DELETE FROM ${t} WHERE ${c} = ?`).bind(id).run().catch(() => {});

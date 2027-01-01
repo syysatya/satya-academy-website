@@ -17,6 +17,7 @@ import { liveAv } from "./live-av";
 import { roomHostId } from "./rooms";
 import { recordJoin, recordLeave } from "./attendance";
 import { praiseList, teacherOfClass } from "./teacher-feedback";
+import { videoInfo } from "./class-video";
 import { finishClass, transcribePiece } from "./class-ai";
 import { classLinkKey } from "./session-links";
 import { annMessage, joinSnaps, type Snap, canChat, canDraw, permsOf, type Ann, avMessage, netMessage, chatMessage, CHAT_KEEP, type ChatMsg, boardMessage, newMeta, studentWritable, type BoardMeta, type BoardTag, type Stroke, type Out } from "./board-logic";
@@ -270,6 +271,7 @@ export async function handleClassBoard(request: Request, env: Env, ctx?: Executi
       return json({ session: { id: s.id, title: s.title, startAt: s.start_at, endAt: s.end_at, status: s.gcal_status, meetUrl: teacher ? s.meet_url || "" : "" },
         teacher, writable, me: { id: user.id, name: user.display_name },
         rec: recordable ? { agreed: await agreed(), ready: !!(await env.DB.prepare("SELECT 1 FROM sqlite_master WHERE name = 'class_audio'").first().catch(() => null)) } : null,
+        video: teacher ? await videoInfo(env, s).catch(() => null) : null, // may this class be recorded on video? (class-video.ts)
         student: who ? { id: who, name: String(pupils.find((x) => Number(x.id) === who)?.name || "") } : null,
         // Group class: "no" gives each student their own pen colour; only the teacher gets the list of students.
         group: isGroup ? { size: pupils.length, no: Math.max(0, pupils.findIndex((x) => Number(x.id) === user!.id)),
@@ -356,6 +358,9 @@ export class ClassBoard extends DurableObject<Env> {
   }
 
   async fetch(request: Request): Promise<Response> {
+    if (new URL(request.url).pathname === "/tell") { // from our own server code only (class-video.ts): a message for the people on the board
+      const o = await request.json<Out>(); this.deliver([o]); return new Response("ok");
+    }
     const tag = JSON.parse(request.headers.get("X-SA-Board") || "null") as BoardTag | null;
     if (!tag) return new Response("Missing person", { status: 400 });
     const meta = await this.load();

@@ -31,6 +31,7 @@
     ["Lessons & topics", "courses", "", "units lessons curriculum objectives course builder"],
     ["Student LPs / lesson plans", "plans", "", "learning plan lesson plan course plan goal roadmap approve delete request"],
     ["Class AI summaries & violations", "classai", "", "recording transcript ai summary talk time violation"],
+    ["Class videos & video consent", "classvideos", "", "recording video watch download revision consent parents drive backup"],
     ["Bug reports & after-class feedback", "bugs", "", "bug issue problem feedback"],
     ["Roadmap, releases & development log", "product", "", "product management feature idea plan roadmap release kanban board task pull request development tracking"],
     ["Site speed & usage", "health", "", "cloudflare database storage usage limits performance speed"],

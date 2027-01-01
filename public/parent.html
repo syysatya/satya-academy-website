@@ -17,6 +17,16 @@ function greetName(n, g) {
 <script src="/sat-insights.js"></script><script src="/teacher-profile.js"></script>
 <script src="/viewas.js" defer></script>
 <script>
+// Agreement to class videos: clear words, off by default, and easy to take back.
+function videoConsent(id, first, d) {
+  const box = $("#pvid"); if (!box) return;
+  box.innerHTML = `<div class="sectionhead"><h2>Class videos for revision</h2></div><div class="card"><p style="margin-top:0">If you agree, ${esc(first)}'s classes may be recorded: <b>the class board and the voices, never the cameras</b>. Only the students in that class, their parents, their teacher and Satya Academy can watch, after logging in. Videos are normally deleted after ${d.days} days. It is optional and you can change your mind any time.</p>
+    ${d.agreed ? '<span class="chip ok">✓ You agreed</span> <button class="btn secondary small" type="button" id="pvno">Withdraw</button>' : '<button class="btn small" type="button" id="pvyes">I agree to class videos</button>'}</div>`;
+  const set = (agree) => async (e) => { e.currentTarget.disabled = true;
+    try { videoConsent(id, first, await api(`/api/parent/child/${id}/video-consent`, { json: { agree } })); toast(agree ? "Thank you. Classes can now be recorded for revision." : "Withdrawn. Classes will not be recorded on video, and earlier videos can no longer be watched."); }
+    catch (err) { toast(err.message, true); const b = $("#pvyes") || $("#pvno"); if (b) b.disabled = false; } };
+  if ($("#pvyes")) $("#pvyes").onclick = set(true); if ($("#pvno")) $("#pvno").onclick = set(false);
+}
 // The parent's page: one tab per child with classes, class log, homework, progress, tests, PTM reports and invoices.
 // Class changes are requested here on the child's behalf (the teacher approves, as for students).
 (async () => {
@@ -92,6 +102,7 @@ function greetName(n, g) {
       if (q && q.status === "declined") return '<span class="chip bad">Change declined</span>' + (s.canEdit ? ` <button class="btn secondary small" type="button" data-rs="${c.id}">Request another time</button>` : "");
       return s && s.canEdit ? `<button class="btn secondary small" type="button" data-rs="${c.id}">Request a change</button>` : ""; };
     fb.then((d) => { if (kidId === cur && $("#pfb")) SATeacher.parentForms($("#pfb"), kidId, first, d); });
+    api(`/api/parent/child/${cur}/video-consent`).then((d) => { if (kidId === cur) videoConsent(cur, first, d); }).catch(() => {});
     $("#kid").innerHTML = `<div id="pfb"></div>
       ${O.goal && O.goal.goalType ? `<div class="card"><p class="eyebrow">GOAL</p><strong>🎯 ${esc(GOALS[O.goal.goalType] || "")}</strong>${O.goal.target ? " · " + esc(O.goal.target) : ""}${O.goal.targetDate ? " · by " + esc(day(O.goal.targetDate)) : ""}</div>` : ""}
       <div class="stat3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;margin-bottom:1rem">
@@ -102,7 +113,7 @@ function greetName(n, g) {
       <div class="card hwlist">${up.length ? up.map((c) => `<div class="item"><div class="info"><strong>${esc(when(c.startAt))}</strong><div class="muted">${esc(c.title || "Class")}</div></div>${reqLine(c)}</div><div id="rs-${c.id}"></div>`).join("") : '<p class="muted" style="margin:0">No classes coming up.</p>'}</div>
       <div class="sectionhead"><h2>Homework</h2></div><div class="card hwlist">${O.homework.length ? O.homework.slice(0, 15).map((h) => `<div class="item"><div class="info"><strong>${esc(h.title)}</strong><div class="muted">${esc(h.course)}${h.due ? " · due " + esc(day(h.due)) : ""}${h.feedback ? " · “" + esc(h.feedback) + "”" : ""}</div></div>${hwState(h)}</div>`).join("") : '<p class="muted" style="margin:0">No homework yet.</p>'}</div>
       <div class="sectionhead"><h2>Class log</h2></div><div class="card hwlist">${past.length ? past.slice(0, 12).map((c) => `<div class="item" style="display:block"><div class="row" style="justify-content:space-between"><strong>${esc(day(c.startAt))}</strong>${c.status === "no_show" ? '<span class="chip bad">Missed</span>' : c.status === "cancelled" ? `<span><span class="chip warn">Cancelled</span>${now - Date.parse(c.startAt) < 30 * 86400000 ? ` <button class="btn secondary small" type="button" data-mk="${c.id}">Book make-up</button>` : ""}</span>` : ""}</div>
-        ${c.log ? `${c.log.topics ? `<div class="muted">${esc(c.log.topics)}</div>` : ""}${c.log.summary ? `<p style="margin:.3rem 0 0">${esc(c.log.summary)}</p>` : ""}${c.log.hasNotes ? `<a href="/api/classlog/${c.id}/notes" target="_blank" rel="noopener">Class notes</a>` : ""}` : ""}</div>`).join("") : '<p class="muted" style="margin:0">No classes yet.</p>'}</div>
+        ${c.log ? `${c.log.topics ? `<div class="muted">${esc(c.log.topics)}</div>` : ""}${c.log.summary ? `<p style="margin:.3rem 0 0">${esc(c.log.summary)}</p>` : ""}${c.log.hasNotes ? `<a href="/api/classlog/${c.id}/notes" target="_blank" rel="noopener">Class notes</a>` : ""}` : ""}${c.hasVideo ? `<div style="margin-top:.4rem"><a class="btn small" href="/class-video?c=${c.id}" target="_blank" rel="noopener">🎬 Watch class</a></div>` : ""}</div>`).join("") : '<p class="muted" style="margin:0">No classes yet.</p>'}</div><div id="pvid"></div>
       <div class="sectionhead"><h2>Progress</h2></div>${(P.plans || []).length ? P.plans.map((pl) => { const T = pl.units.flatMap((u) => u.topics), d = T.filter((t) => t.doneAt).length, L = [[], [], []]; T.forEach((t) => { const l = lvl(t); if (l != null) L[l].push(t.title); });
           return `<div class="card"><strong>${esc(pl.course)}</strong> <span class="muted">· ${d} of ${T.length} topics done in class</span><div class="bar" style="margin:.4rem 0"><span style="width:${pct(d, T.length)}%"></span></div>
           ${["Mastered", "Needs improvement", "Weak areas"].map((n, i) => L[i].length ? `<div style="margin-top:.3rem"><span class="chip ${["ok", "warn", "bad"][i]}">${n}</span> ${L[i].slice(0, 6).map(esc).join(", ")}</div>` : "").join("")}</div>`; }).join("") : '<div class="card"><p class="muted" style="margin:0">The learning plan will show here once the teacher sets it up.</p></div>'}
