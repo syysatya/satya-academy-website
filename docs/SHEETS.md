@@ -140,6 +140,12 @@ This replaces the older rules above ("live class" opening and locked course less
 - **Teacher's own copy:** "My own copy (saved)" under Working with; kept under minus the teacher id.
 - **Class board:** ＋ → 📚 Worksheet picks from the library, unlocks it for the class and opens it in a tab for everyone.
 
+### Chapters, lessons and the look of a worksheet
+
+- **Path view** (`public/ws-plan.js`, used by the portal's Worksheets page and the teacher's student page): homework strip, numbered chapter tiles with a progress ring, then each lesson with Learn, Practice and Homework cards. The teacher's cards have a ⋮ menu (open their copy, lock or unlock, give homework). Locks are still decided only in `cloudflare/sheet-state.ts`.
+- **Worksheet page** (`learn-sheet.html`): `# title` is the cover, each `## heading` is a full-width section banner, and each `:::wedo`, `:::yourturn` and `:::challenge` block is a coloured card with writing room under it. The top bar has one dot per question; it shows ✓ when all its blanks are right.
+- Pen strokes are saved relative to paragraphs (`PLACE` in `learn-sheet.html`). Don't add, remove or resize headings and paragraphs when changing the look, or old rough work will move.
+
 ### Live worksheets (teacher and student together)
 
 A student has one copy of a sheet. When the teacher opens the same sheet link, the page joins the first student who has it open (or choose a student under **Working with**, also when they are offline). Choices, ticks, typing, reveals, wrong tries, ✓ and the score then show on both screens at once, and an orange frame shows where the other person is.
