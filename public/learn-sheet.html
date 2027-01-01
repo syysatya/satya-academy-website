@@ -59,6 +59,22 @@ math-field:focus-within{border-color:#2d6cdf;outline:none}
 .flagask b{display:block;margin-bottom:.4rem}.flagask label{display:flex;gap:.5rem;align-items:center;padding:.25rem 0;cursor:pointer}.flagask input[type=text]{width:100%;font:inherit;font-size:16px;border:1px solid #9aa8bd;border-radius:8px;padding:.35rem .6rem;margin:.4rem 0 .6rem}
 .flagask button{font:600 .85rem Figtree,sans-serif;border:0;border-radius:999px;padding:.4rem .9rem;background:var(--navy);color:#fff;cursor:pointer;margin-right:.3rem}.flagask button.q{background:#e3e8f0;color:var(--navy)}.flagask .err{color:var(--bad)}
 @media print{.flag,.flagask{display:none}}
+/* ---------- the look of a worksheet: cover, section banners, one coloured card per question ----------
+   Saved pen strokes are measured from the paragraph they start on, so paragraphs, headings and box labels keep their own width:
+   banners are drawn behind the heading (::before), and the writing room is added under a question, never inside its text. */
+.page .md>h2:first-child,.page .md>h3{position:relative;isolation:isolate;color:#fff;text-align:center}
+.page .md>h2:first-child{margin:3.2rem 0 5rem;font-size:1.9rem;line-height:1.25}.page .md>h3{margin:5.4rem 0 4.6rem;font-size:1.45rem;line-height:1.3}
+.page .md>h2:first-child::before,.page .md>h3::before{content:"";position:absolute;z-index:-1;inset:-2.9rem -2rem;background:#0b2a55 radial-gradient(#ffffff1f 1.5px,transparent 1.6px) 0 0/22px 22px}
+.page .md>h2:first-child::before{inset:-4.8rem -2rem -3rem;border-radius:12px 12px 0 0}.page .md>h3::before{background-color:#1a5fb4}
+.page .md>.box{margin-bottom:26px}.page .md>.box>p:not(.boxtitle){max-width:100%}
+.box .qn{position:absolute;left:-15px;top:-13px;min-width:34px;height:34px;padding:0 6px;display:grid;place-items:center;border-radius:99px;border:3px solid #fff;background:#5d6b82;color:#fff;font-weight:700;font-size:.85rem;line-height:1}
+.box.wedo .qn,.qd.wedo{background:#1a5fb4}.box.yourturn .qn,.qd.yourturn{background:#0f7a43}.box.challenge .qn,.qd.challenge{background:#b4530a}
+.box.wedo>[data-r],.box.yourturn>[data-r],.box.challenge>[data-r]{padding-top:150px}
+.qnav{flex:1 0 100%;display:flex;gap:.4rem;align-items:center;overflow-x:auto;padding:.15rem 0 .2rem;scrollbar-width:thin}.qnav[hidden]{display:none}
+.qd{flex:none;min-width:30px;height:30px;padding:0 .45rem;border:2px solid transparent;border-radius:99px;background:#5d6b82;color:#fff;font:700 .8rem Figtree,sans-serif;cursor:pointer}.qd.done{background:#d9f5e4;color:#0b5c32}.qd[aria-current=true]{border-color:#fff;box-shadow:0 0 0 2px #f5a524}.qd:focus-visible{outline:3px solid #f5a524}
+.qnav u{flex:none;width:1px;height:20px;background:#ffffff55}
+@media(max-width:640px){.top{gap:.25rem .8rem}.top .lk{display:none}.page .md>h3{margin:4rem 0 3.4rem;font-size:1.25rem}.page .md>h3::before{inset:-2rem -2rem}.page .md>h2:first-child{font-size:1.5rem}.box.wedo>[data-r],.box.yourturn>[data-r],.box.challenge>[data-r]{padding-top:90px}.box .qn{left:-13px}}
+@media print{.qnav{display:none}.page .md>h2:first-child,.page .md>h3{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style><script src="/features.js" data-needs="sheets"></script></head><body>
 <div id="app"></div>
 <script>
@@ -137,11 +153,11 @@ async function open(token) {
     t.parentNode.replaceChild(frag, t); });
   if (d.kind === "homework") box.insertAdjacentHTML("beforeend", '<p style="margin:1.2rem 0 0;font-size:.85rem;opacity:.75">AI-generated, expert-reviewed. If you still find any errors, please let us know.</p>');
   const bar = document.createElement("div"); bar.className = "top";
-  bar.innerHTML = `<span><b>${esc(d.title)}</b>${d.lesson ? ` · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a>` : ""}${d.owner ? ` ${d.canEdit ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a>` : ""} · <a style="color:#bfe3ff" href="/worksheet-library${L.desk > 0 ? "?student=" + L.desk : ""}">Library</a>` : ""}</span>
-    ${d.owner ? '<label><span class="dot" id="dot"></span>Working with <select id="who"><option value="0">No one (preview)</option></select></label><button type="button" class="fo" id="follow" aria-pressed="true" title="Your page scrolls with the student" hidden>👁 Follow: on</button><span id="where"></span>' : '<span id="live" style="font-size:.9rem" hidden><span class="dot on"></span><span id="livetxt"></span> <button type="button" class="fo" id="follow" aria-pressed="false" title="Your page scrolls with your teacher" style="margin-left:.5rem"></button></span>'}<span class="sc" id="sc"></span>`;
+  bar.innerHTML = `<span><b>${esc(d.title)}</b>${d.lesson ? `<span class="lk"> · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a></span>` : ""}${d.owner ? "" : ' · <a style="color:#bfe3ff" href="/portal#/worksheets">My worksheets</a>'}${d.owner ? ` ${d.canEdit ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a>` : ""} · <a style="color:#bfe3ff" href="/worksheet-library${L.desk > 0 ? "?student=" + L.desk : ""}">Library</a>` : ""}</span>
+    ${d.owner ? '<label><span class="dot" id="dot"></span>Working with <select id="who"><option value="0">No one (preview)</option></select></label><button type="button" class="fo" id="follow" aria-pressed="true" title="Your page scrolls with the student" hidden>👁 Follow: on</button><span id="where"></span>' : '<span id="live" style="font-size:.9rem" hidden><span class="dot on"></span><span id="livetxt"></span> <button type="button" class="fo" id="follow" aria-pressed="false" title="Your page scrolls with your teacher" style="margin-left:.5rem"></button></span>'}<span class="sc" id="sc"></span><nav class="qnav" id="qnav" aria-label="Questions" hidden></nav>`;
   app.innerHTML = ""; app.append(bar, box);
   F.on = d.owner || remembered(); // the teacher starts by following the student; a student follows only after pressing the button
-  show(d); placeSetup(box); SheetInk.setup(box, d); flagSetup(box); drawFlags();
+  show(d); placeSetup(box); SheetInk.setup(box, d); flagSetup(box); drawFlags(); navSetup(box);
   $("#follow").onclick = () => { F.on = !F.on; F.hands = 0; F.target = null; if (!d.owner) { try { sessionStorage.setItem("followTeacher", F.on ? "1" : ""); } catch (e) { /* private window */ } sayView(true); } drawFollow(); if (F.on) follow(); }; // the click itself must not hold following back
   drawFollow();
   if (d.owner) {
@@ -287,6 +303,29 @@ function follow() {
   requestAnimationFrame(step);
 }
 
+// ---------- question strip: one numbered dot per question in the top bar; a dot turns light with a ✓ when all its blanks are right ----------
+const NAV = { list: [], wait: 0 };
+function navSetup(box) {
+  const strip = $("#qnav");
+  NAV.list = [...box.querySelectorAll(".box.wedo,.box.yourturn,.box.challenge")].filter((e) => !e.closest("details")).map((el, i) => {
+    const name = (el.querySelector(".boxtitle") || el).textContent.trim(), n = (name.match(/:\s*(\S{1,4})(?:\s|$)/) || [])[1] || String(i + 1), badge = document.createElement("span"), dot = document.createElement("button");
+    badge.className = "qn"; badge.setAttribute("aria-hidden", "true"); el.appendChild(badge);
+    dot.type = "button"; dot.className = "qd " + ["wedo", "yourturn", "challenge"].find((k) => el.classList.contains(k));
+    dot.onclick = () => scrollTo({ left: scrollX, top: el.getBoundingClientRect().top + scrollY - barH() - 24, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    for (let p = el.previousElementSibling; i && p && !p.classList.contains("box"); p = p.previousElementSibling) if (p.tagName === "H3") { strip.append(document.createElement("u")); break; } // a new section
+    strip.append(dot); return { el, n, name, badge, dot, ids: [...L.w].filter(([, x]) => x.b.type !== "show" && el.contains(x.wrap)).map(([id]) => id) }; });
+  strip.hidden = NAV.list.length < 2; drawNav(); addEventListener("scroll", navAt, { passive: true }); addEventListener("resize", navAt); navAt();
+}
+function drawNav() {
+  NAV.list.forEach((x) => { const ok = x.ids.length > 0 && x.ids.every((id) => L.d.done[id] != null), txt = ok ? "✓" : x.n; if (x.badge.textContent !== txt) x.badge.textContent = txt;
+    x.dot.textContent = ok ? "✓ " + x.n : x.n; x.dot.classList.toggle("done", ok); x.dot.setAttribute("aria-label", x.name + (ok ? ", finished" : "")); x.dot.title = x.name; });
+}
+function navAt() {
+  if (NAV.wait) return; NAV.wait = requestAnimationFrame(() => { NAV.wait = 0; const line = barH() + innerHeight * .35; let cur = null; NAV.list.forEach((x) => { if (x.el.getBoundingClientRect().top <= line) cur = x; });
+    if (cur === NAV.cur) return; NAV.cur = cur; NAV.list.forEach((x) => x.dot.setAttribute("aria-current", x === cur));
+    if (cur) { const s = $("#qnav"); s.scrollLeft = cur.dot.offsetLeft - s.offsetLeft - s.clientWidth / 2; } });
+}
+
 // ---------- flag a question that looks wrong ----------
 // The student's flag goes to the admin's Bug tracker (cloudflare/learn-sheets.ts); the teacher working on that student's copy sees it in red.
 const FL = { boxes: [], ask: null };
@@ -317,6 +356,7 @@ function askFlag(b, n) {
 }
 
 function showScore(s, owner, kind) {
+  drawNav();
   const el = $("#sc"); if (!el || !s) return;
   if (owner && !L.desk) { el.innerHTML = "Teacher view · answers shown in grey, only you can see them"; return; }
   el.className = "sc" + (s.total && s.solved === s.total ? " good" : "");
