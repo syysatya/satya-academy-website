@@ -10,6 +10,7 @@
 import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text } from "./platform";
 import { currentTeacher } from "./teachers";
+import { payrollEmail } from "./notify";
 import { getSetting } from "./classes";
 import { monthRange, paidClasses, payLines, payTeachers, r2, sum, type PayLine, type PayTeacher } from "./pay";
 
@@ -22,9 +23,9 @@ export function totals(lines: PayLine[], extras: Extra[], tdsRate: number) {
   const gross = r2(sum(lines.map((l) => l.amount)) + sum(extras.map((x) => x.amount))), tds = r2(Math.max(0, gross) * tdsRate / 100);
   return { gross, tds, total: r2(gross - tds) };
 }
-const slip = (r: Row) => ({ id: r.id, teacherId: r.teacher_id, name: r.name, month: r.month, status: r.status, currency: r.currency, lines: parse<PayLine[]>(r.lines, []), adjustments: parse<Extra[]>(r.adjustments, []),
+const slip = (r: Row) => ({ id: r.id, teacherId: r.teacher_id, name: r.name, email: r.email || "", phone: r.phone || "", month: r.month, status: r.status, currency: r.currency, lines: parse<PayLine[]>(r.lines, []), adjustments: parse<Extra[]>(r.adjustments, []),
   note: r.note, tdsRate: r.tds_rate, gross: r.gross, tds: r.tds, total: r.total, approvedAt: r.approved_at, paidOn: r.paid_on, method: r.paid_method, ref: r.paid_ref });
-const SLIP = "SELECT p.*, t.display_name AS name FROM teacher_payrolls p JOIN teachers t ON t.id = p.teacher_id";
+const SLIP = "SELECT p.*, t.display_name AS name, t.email, t.phone FROM teacher_payrolls p JOIN teachers t ON t.id = p.teacher_id";
 
 export async function handlePayroll(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url), p = url.pathname, method = request.method;
@@ -48,7 +49,7 @@ export async function handlePayroll(request: Request, env: Env): Promise<Respons
       const row = m && await env.DB.prepare(SLIP + " WHERE p.id = ? AND p.status <> 'draft'").bind(Number(m[1])).first<Row>();
       return row ? await payslip(env, row) : fail("Payslip not found.", 404);
     }
-    return await change(request, env.DB, p.slice("/api/admin/payroll/".length));
+    return await change(request, env, p.slice("/api/admin/payroll/".length));
   } catch (error) {
     console.error("Payroll error", error);
     return fail("Something went wrong. Please try again.", 500);
@@ -96,7 +97,8 @@ async function monthPayroll(db: D1Database, monthIn: string, onlyId = 0) {
 }
 const counts = (lines: PayLine[]) => ({ classes: paidClasses(lines).length, noShows: lines.filter((l) => l.kind === "no_show").length, toCheck: lines.filter((l) => l.check).length, noLogs: lines.filter((l) => l.noLog && !l.check && l.decided !== false).length });
 
-async function change(request: Request, db: D1Database, action: string) {
+async function change(request: Request, env: Env, action: string) {
+  const db = env.DB;
   const b = await readJson(request);
   if (action === "save" || action === "approve") {
     const teacherId = int(b.teacherId), month = String(b.month || "");
@@ -143,5 +145,13 @@ async function change(request: Request, db: D1Database, action: string) {
     if (!METHODS.includes(how)) return fail("Choose how you paid.");
     r = await db.prepare("UPDATE teacher_payrolls SET status = 'paid', paid_on = ?, paid_method = ?, paid_ref = ?, updated_at = datetime('now') WHERE id = ? AND status = 'approved'").bind(on, how, text(b.ref, 80), id).run();
   } else return fail("Not found.", 404);
-  return r.meta.changes ? json({ ok: true }) : fail("This payslip has changed. Refresh the page.", 409);
+  if (!r.meta.changes) return fail("This payslip has changed. Refresh the page.", 409);
+  if (action === "paid") {
+    const row = await db.prepare("SELECT p.month, p.total, p.currency, t.display_name AS name, t.email FROM teacher_payrolls p JOIN teachers t ON t.id = p.teacher_id WHERE p.id = ? AND p.status = 'paid'").bind(id).first<Row>();
+    if (row && typeof row.email === "string" && row.email.trim()) {
+      const url = `https://satyaacademy.org/payslip?id=${id}`;
+      await payrollEmail(env, String(row.email), String(row.name), String(row.month), Number(row.total), String(row.currency), url);
+    }
+  }
+  return json({ ok: true });
 }
