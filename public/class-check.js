@@ -34,7 +34,7 @@ window.ClassCheck = (() => {
         <div class="ck-row"><b><span>🌐 Internet</span><span class="ck-st" data-s="net">Checking…</span></b></div></div></div>
       <div class="ck-foot"><button class="ck-b" type="button" data-a="again">Check again</button><button class="ck-b" type="button" data-a="close">Not now</button><button class="ck-b ck-go" type="button" data-a="join">Join class</button></div>`;
     document.body.appendChild(d); d.showModal();
-    const q = (s) => d.querySelector(s), pick = saved(), on = { mic: true, cam: true }, have = { mic: false, cam: false };
+    const q = (s) => d.querySelector(s), pick = saved(), on = { mic: o.mic !== false, cam: o.cam !== false } /* the admin can have students start with these off */, have = { mic: false, cam: false };
     let streams = [], ctx = null, raf = 0, run = 0, heard = false, done = false;
     const st = (k, text, cls = "") => { const e = q(`[data-s="${k}"]`); if (e.textContent !== text) e.textContent = text; e.className = "ck-st " + cls; }, help = (k, t) => { q(`[data-h="${k}"]`).textContent = t; };
     const stop = () => { cancelAnimationFrame(raf); streams.forEach((s) => s.getTracks().forEach((t) => t.stop())); streams = []; if (ctx) ctx.close().catch(() => {}); ctx = null; };

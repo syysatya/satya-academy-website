@@ -16,6 +16,7 @@ import { type Block, validTimeZone } from "./reschedule-slots";
 import { loadBusy } from "./availability";
 import { clearMarkOnMove } from "./attendance";
 import { sendTo } from "./reminders";
+import { saveForNew } from "./class-options";
 
 type Row = Record<string, unknown>;
 const DAY = 86400000, MAX = 100, MINUTES = [30, 45, 60, 75, 90, 120];
@@ -139,13 +140,15 @@ async function create(env: Env, b: Row): Promise<Response> {
   const base = crypto.randomUUID().replace(/-/g, ""), eventId = (ms: number) => repeat ? `${base}_${iso(ms).replace(/[-:]|\.\d{3}/g, "")}` : base;
   for (const s of starts) stmts.push(insertSession(env, cal, eventId(s), title, iso(s), iso(s + minutes * 60000), meet));
   await db.batch(stmts);
+  // Options chosen in the form. The sessions exist by now, so a problem here is reported, not fatal.
+  const optionsSaved = !b.options || await saveForNew(db, cal, base, b.options).then(() => true, (e) => { console.error("Class options not saved", e); return false; });
 
   const made = await db.prepare("SELECT s.id, s.title, s.start_at, s.calendar_id FROM class_sessions s WHERE s.calendar_id = ? AND s.event_id = ?").bind(cal, eventId(starts[0])).first<Row>();
   // One 🔔 (and phone alert) for the teacher, students and parents; the usual reminders follow before each session.
   const when = new Date(starts[0]).toLocaleString("en-IN", { timeZone: tz, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + ` (${tz.replace(/_/g, " ")})`;
   await sendTo(env, { id: Number(made!.id), title, start_at: iso(starts[0]), calendar_id: cal, teacher_id: teacherId, teacher_user: null, cal_name: "" },
     `📅 New session: ${title}`, `${starts.length > 1 ? `${starts.length} sessions, first on ` : ""}${when}, ${minutes} minutes.`).catch((e) => console.error("New session alert failed", e));
-  return json({ ok: true, id: made!.id, count: starts.length, firstAt: iso(starts[0]), noRate: !free && !rate });
+  return json({ ok: true, id: made!.id, count: starts.length, firstAt: iso(starts[0]), noRate: !free && !rate, optionsSaved });
 }
 
 // Other classes and demos of this teacher (null = the admin) or these students (JSON list of ids) at these start times.

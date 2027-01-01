@@ -92,6 +92,29 @@ test("a class recorded in two goes plays as one video", () => {
   assert.match(t, /TARGETDURATION:13/); assert.equal(t.match(/EXT-X-MAP/g).length, 2); assert.equal(t.match(/DISCONTINUITY/g).length, 2); assert.match(t, /#EXT-X-ENDLIST\n$/);
 });
 
+test("class options: recording off, hidden, family download, and who they apply to", async () => {
+  const { call, agree, record, env, q } = await setup(); await agree(2); await agree(3);
+  const { handleClassOptions, optionsFor, cleanOptions, saveForNew } = await import("../cloudflare/class-options.ts");
+  const opt = (who, body, id = 10) => handleClassOptions(new Request(`https://x.test/api/admin/sessions/${id}/options`, { method: body ? "POST" : "GET", headers: { Cookie: `sa_session=${tokens[who]}` }, ...(body ? { body: JSON.stringify(body) } : {}) }), env);
+  const s = await env.DB.prepare("SELECT * FROM class_sessions WHERE id = 10").first();
+  assert.equal((await opt("asha", { options: {} })).status, 403);
+  assert.equal((await (await opt("admin")).json()).from, "usual");
+  assert.equal((await opt("admin", { options: { record: false, ask: true } })).status, 200);
+  assert.equal((await videoInfo(env, s)).ok, false); assert.equal((await call("teacher", "/api/classvideo/class/10/start", {})).status, 409);
+  await opt("admin", { options: { ask: true, hide: true, download: true }, all: true }); // for the whole calendar: replaces this class's own
+  const o = await optionsFor(env.DB, 10, "cal"); assert.equal(o.from, "calendar"); assert.equal(o.options.download, false, "a hidden video can't be downloaded");
+  assert.equal((await videoInfo(env, s)).asked, true);
+  let id = await record(); assert.equal((await call("asha", `/api/classvideo/${id}/1.mp4`)).status, 404, "hidden");
+  await opt("admin", { options: { download: true } }); id = await record();
+  assert.equal((await call("asha", `/api/classvideo/${id}/download`)).status, 403, "never for a group");
+  await q("DELETE FROM calendar_students WHERE user_id = 3"); id = await record();
+  for (const [who, st] of [["asha", 200], ["parent", 200], ["teacher", 403], ["ben", 404]]) assert.equal((await call(who, `/api/classvideo/${id}/download`)).status, st, who);
+  await q("INSERT INTO class_sessions (id, calendar_id, event_id, title, start_at, end_at) VALUES (11, 'cal', 'abc_1', 'x', 'x', 'x'), (12, 'cal', 'abd_1', 'x', 'x', 'x')");
+  await saveForNew(env.DB, "cal", "abc", { draw: false, layout: "board" });
+  assert.deepEqual([(await optionsFor(env.DB, 11, "cal")).options.draw, (await optionsFor(env.DB, 12, "cal")).from], [false, "calendar"]);
+  assert.deepEqual(cleanOptions("bad json"), cleanOptions({ layout: "<x>", mic: "no" }));
+});
+
 test("the recorder's stream is cut into a header and pieces without losing a byte", () => {
   const { Cutter } = createRequire(import.meta.url)("../public/class-record.js");
   const u = (n) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255], box = (k, ...d) => { const b = d.flat(); return [...u(b.length + 8), ...Buffer.from(k), ...b]; };

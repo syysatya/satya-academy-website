@@ -6,7 +6,7 @@
 //   GET  /api/classvideo/class/<sessionId>                what this person can watch for one class
 //   GET  /api/classvideo/class/<sessionId>/index.m3u8     the whole class as one video (HLS: works in every browser and on iPhone)
 //   GET  /api/classvideo/<id>/<n>.mp4                     one piece
-//   GET  /api/classvideo/<id>/download                    admin: one normal .mp4 file, to keep in Google Drive or anywhere else
+//   GET  /api/classvideo/<id>/download                    admin (and the family, when the class options allow it; one-to-one classes only): one normal .mp4 file, to keep in Google Drive or anywhere else
 //   GET/POST /api/admin/classvideos                       admin: list and parents' agreement · { action, ... }
 //   GET/POST /api/parent/child/<id>/video-consent         parent: see, give or withdraw the agreement
 // Videos are deleted after 90 days (cleanClassVideos, daily) unless the admin pressed Keep.
@@ -14,6 +14,7 @@ import type { Env } from "./worker";
 import { currentUser, fail, json, readJson } from "./platform";
 import { currentTeacher, TEACHES } from "./teachers";
 import { currentParent } from "./billing";
+import { optionsFor } from "./class-options";
 import { DEMO_BOARD } from "./trials"; // class ids from here on are demo classes: never on video
 
 type Row = Record<string, unknown>;
@@ -25,19 +26,20 @@ const ready = (db: D1Database) => db.prepare("SELECT 1 FROM sqlite_master WHERE 
 
 // Can this class be recorded? Everyone in it (switched-on students) needs a parent's agreement to video.
 async function permission(db: D1Database, s: Row) {
-  if (Number(s.id) >= DEMO_BOARD || /^training:/i.test(String(s.title || ""))) return { ok: false, why: "Demo and training classes are not recorded on video.", students: [] as number[], missing: [] as string[] };
+  if (Number(s.id) >= DEMO_BOARD || /^training:/i.test(String(s.title || ""))) return { ok: false, why: "Demo and training classes are not recorded on video.", students: [] as number[], missing: [] as string[], options: null };
   const { results } = await db.prepare(`SELECT u.id, u.display_name AS name, COALESCE(v.agreed, 0) AS agreed FROM calendar_students st JOIN users u ON u.id = st.user_id AND u.active = 1
     LEFT JOIN video_consent v ON v.user_id = u.id WHERE st.calendar_id = ? ORDER BY u.display_name`).bind(s.calendar_id ?? "").all<Row>();
   const missing = results.filter((r) => !r.agreed).map((r) => String(r.name));
-  const why = !results.length ? "No student is linked to this class." : missing.length ? `Video needs a parent's agreement first: ${missing.join(", ")}.` : "";
-  return { ok: !why, why, students: results.map((r) => Number(r.id)), missing };
+  const { options } = await optionsFor(db, s.id, s.calendar_id);
+  const why = !options.record ? "Recording is switched off for this class (Admin → Sessions → Edit)." : !results.length ? "No student is linked to this class." : missing.length ? `Video needs a parent's agreement first: ${missing.join(", ")}.` : "";
+  return { ok: !why, why, students: results.map((r) => Number(r.id)), missing, options };
 }
 // For the teacher's class board (class-board.ts).
 export async function videoInfo(env: Env, s: Row) {
   if (!(await ready(env.DB))) return null;
   const p = await permission(env.DB, s);
   const ask = p.ok ? await env.DB.prepare("SELECT 1 AS x FROM class_video_asks WHERE session_id = ?").bind(s.id).first() : null;
-  return { ok: p.ok, why: p.why, asked: !!ask };
+  return { ok: p.ok, why: p.why, asked: p.ok && (!!ask || !!p.options?.ask) };
 }
 const tell = (env: Env, sid: unknown, body: Row) => env.BOARDS.get(env.BOARDS.idFromName("class-" + sid))
   .fetch("https://board/tell", { method: "POST", body: JSON.stringify(body) }).then(() => undefined, (e) => console.error("Board not told", e));
@@ -51,22 +53,30 @@ export async function watchable(db: D1Database, userId: number, sessionId = 0): 
   return new Set(results.map((r) => Number(sessionId ? r.id : r.session_id)));
 }
 
+// May the family download this recording? Only when the admin allowed it, and never for a group: it holds other children's voices.
+async function familyDownload(db: D1Database, v: Row) {
+  if (ids(v.students).length !== 1) return false;
+  const s = await db.prepare("SELECT id, calendar_id FROM class_sessions WHERE id = ?").bind(v.session_id).first<Row>();
+  return !!s && (await optionsFor(db, s.id, s.calendar_id)).options.download;
+}
+
 // Who is asking, for one class: the recordings they may watch.
-async function allowed(request: Request, env: Env, sid: number): Promise<{ admin: boolean; videos: Row[] } | null> {
+async function allowed(request: Request, env: Env, sid: number): Promise<{ admin: boolean; family: Set<number>; videos: Row[] } | null> {
   const db = env.DB, all = (await db.prepare("SELECT * FROM class_videos WHERE session_id = ? AND ms > 0 ORDER BY id").bind(sid).all<Row>()).results;
   const user = await currentUser(request, env);
-  if (user?.role === "admin") return { admin: true, videos: all };
+  if (user?.role === "admin") return { admin: true, family: new Set(), videos: all };
   let known = !!user; const see = new Set<number>();
   if (user) for (const id of await watchable(db, user.id, sid)) see.add(id);
   const parent = await currentParent(request, env);
   if (parent) { known = true;
     const kids = (await db.prepare("SELECT ps.user_id AS id FROM parent_students ps JOIN users u ON u.id = ps.user_id AND u.active = 1 WHERE ps.parent_id = ?").bind(parent.id).all<Row>()).results;
     for (const k of kids) for (const id of await watchable(db, Number(k.id), sid)) see.add(id); }
+  const family = new Set(see);
   const t = await currentTeacher(request, env);
   if (t) { known = true;
     if (await db.prepare(`SELECT 1 AS x FROM class_sessions s JOIN calendar_sources cs ON cs.calendar_id = s.calendar_id WHERE s.id = ?2 AND ${TEACHES}`).bind(t.id, sid).first())
       for (const v of all) if (!v.hidden) see.add(Number(v.id)); }
-  return known ? { admin: false, videos: all.filter((v) => see.has(Number(v.id))) } : null;
+  return known ? { admin: false, family, videos: all.filter((v) => see.has(Number(v.id))) } : null;
 }
 // The teacher (or admin) who may record this class.
 async function recorder(request: Request, env: Env, sid: number) {
@@ -184,7 +194,7 @@ export async function handleClassVideo(request: Request, env: Env, ctx?: Executi
         if (r.s.gcal_status !== "confirmed" || now < Date.parse(String(r.s.start_at)) - 30 * 60000 || now > end + 2 * 3600000) return fail("Recording opens 30 minutes before class.", 403);
         const ok = await permission(db, r.s); if (!ok.ok) return fail(ok.why, 409);
         const iso = new Date(now).toISOString();
-        const x = await db.prepare("INSERT INTO class_videos (session_id, students, started_by, started_at, last_at) VALUES (?, ?, ?, ?, ?)").bind(sid, JSON.stringify(ok.students), r.name, iso, iso).run();
+        const x = await db.prepare("INSERT INTO class_videos (session_id, students, started_by, started_at, last_at, hidden) VALUES (?, ?, ?, ?, ?, ?)").bind(sid, JSON.stringify(ok.students), r.name, iso, iso, ok.options?.hide ? 1 : 0).run();
         await tell(env, sid, { to: "all", msg: { t: "vrec", on: true } });
         return json({ id: x.meta.last_row_id });
       }
@@ -198,8 +208,9 @@ export async function handleClassVideo(request: Request, env: Env, ctx?: Executi
       }
       const s = await db.prepare("SELECT title, start_at AS startAt FROM class_sessions WHERE id = ?").bind(sid).first<Row>();
       const board = await db.prepare("SELECT 1 AS x FROM class_boards WHERE session_id = ?").bind(sid).first();
+      const downloads: number[] = []; for (const v of a.videos) if (a.admin || (a.family.has(Number(v.id)) && await familyDownload(db, v))) downloads.push(Number(v.id));
       const keep = a.videos.every((v) => v.keep);
-      return json({ title: s?.title || "Class", startAt: s?.startAt || a.videos[0].started_at, hasBoard: !!board, ms: a.videos.reduce((n, v) => n + Number(v.ms), 0),
+      return json({ title: s?.title || "Class", startAt: s?.startAt || a.videos[0].started_at, hasBoard: !!board, downloads, ms: a.videos.reduce((n, v) => n + Number(v.ms), 0),
         until: keep ? null : new Date(Date.parse(String(a.videos[0].started_at)) + KEEP_DAYS * 86400000).toISOString() });
     }
 
@@ -234,7 +245,7 @@ export async function handleClassVideo(request: Request, env: Env, ctx?: Executi
       const o = await env.FILES.get(keyOf(id, Number(m[3]))); if (!o) return fail("Not found.", 404);
       return new Response(o.body, { headers: { "Content-Type": "video/mp4", "Content-Length": String(o.size), "X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=3600" } });
     }
-    if (!a.admin) return fail("Admin only.", 403);
+    if (!a.admin && !(a.family.has(id) && await familyDownload(db, v))) return fail("This video can be watched here but not downloaded.", 403);
     const parts = await partsOf(db, id); if (parts[0]?.n !== 0) return fail("This video has no header, so it can't be downloaded.", 409);
     const size = parts.reduce((n, x) => n + Number(x.bytes), 0), { readable, writable } = new FixedLengthStream(size);
     const pump = (async () => { try { for (const x of parts) { const o = await env.FILES.get(keyOf(id, x.n)); if (!o) throw new Error("piece " + x.n + " missing"); await o.body.pipeTo(writable, { preventClose: true }); } await writable.close(); }
