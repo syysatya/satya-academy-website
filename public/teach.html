@@ -1042,16 +1042,18 @@ function card(c) {
       <a class="btn small" href="/class-board?c=${c.id}" target="_blank" rel="noopener" title="Opens the Satya classroom (video, audio, board). Google Meet is the backup inside it.">Join class ↗</a>
       <button class="btn secondary small" type="button" onclick="shareClass(${c.id})" title="A plain message and link for the student (their time zone), for WhatsApp or email">Copy student link</button>
     </div></div>
-    <div class="tc-sec"><h3>Wrap up</h3><div class="row">${c.status === "live" ? `<a class="btn secondary small" href="#/glimpse/${c.id}">＋ Add glimpse</a>` : '<span class="muted" style="font-size:.85rem">Write the glimpse after class</span>'}</div></div>
+    <div class="tc-sec"><h3>Wrap up</h3><div class="row">${isTraining(c) ? '<span class="muted" style="font-size:.85rem">Training: no glimpse needed</span>' : c.status === "live" ? `<a class="btn secondary small" href="#/glimpse/${c.id}">＋ Add glimpse</a>` : '<span class="muted" style="font-size:.85rem">Write the glimpse after class</span>'}</div></div>
     ${nextLine(c)}
   </article>`;
 }
+// Training or a meeting made in Admin → Sessions: free, never paid and no glimpse (same rule as isDemoTitle in cloudflare/trials.ts).
+const isTraining = (c) => /^\s*training:/i.test(c.title || "");
 function viewHome() {
   const now = Date.now(), cls = S.classes;
   const next = cls.filter((c) => c.status === "upcoming" || c.status === "live").slice(0, 6);
   const week = cls.filter((c) => c.status !== "cancelled" && Date.parse(c.startAt) > now && Date.parse(c.startAt) < now + 7 * DAY).length;
   const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
-  const done = cls.filter((c) => c.status === "completed" && Date.parse(c.startAt) >= month.getTime()).length;
+  const done = cls.filter((c) => c.status === "completed" && !isTraining(c) && Date.parse(c.startAt) >= month.getTime()).length;
   const students = new Set(cls.map((c) => c.students).filter(Boolean)).size;
   $("#main").innerHTML = `<div class="greet"><div><h1>Welcome, ${esc(S.t.name)}</h1><p>Your classes at a glance.</p></div></div>
     ${pendingStrip()}
@@ -1064,13 +1066,14 @@ function viewHome() {
 // ---------- Classes ----------
 function viewClasses() {
   const tabs = [["upcoming", "Upcoming"], ["completed", "Completed"], ["cancelled", "Cancelled"], ["no_show", "No-show"]];
-  const pick = (c) => (S.filter === "upcoming" ? c.status === "upcoming" || c.status === "live" : c.status === S.filter);
-  let list = S.classes.filter(pick); if (S.filter !== "upcoming") list = list.slice().reverse();
+  const inTab = (c, k) => (k === "upcoming" ? c.status === "upcoming" || c.status === "live" : k === "training" ? isTraining(c) && c.status === "completed" : c.status === k && !(k === "completed" && isTraining(c)));
+  if (S.classes.some((c) => inTab(c, "training"))) tabs.push(["training", "Training"]); else if (S.filter === "training") S.filter = "completed";
+  let list = S.classes.filter((c) => inTab(c, S.filter)); if (S.filter !== "upcoming") list = list.slice().reverse();
   $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Classes</h1></div>
-    <div class="linkrow" role="tablist">${tabs.map(([k, l]) => `<button class="btn ${S.filter === k ? "" : "secondary"} small" type="button" data-f="${k}">${l} (${S.classes.filter((c) => (k === "upcoming" ? c.status === "upcoming" || c.status === "live" : c.status === k)).length})</button>`).join("")}</div>
+    <div class="linkrow" role="tablist">${tabs.map(([k, l]) => `<button class="btn ${S.filter === k ? "" : "secondary"} small" type="button" data-f="${k}">${l} (${S.classes.filter((c) => inTab(c, k)).length})</button>`).join("")}</div>
     <div class="card tc-list" style="margin-top:1rem">${list.length ? list.map((c) => `<div class="row"><div style="flex:1 1 260px"><strong>${dt(c.startAt)} · ${tm(c.startAt)} – ${tm(c.endAt)}</strong>
-      <div class="muted">${esc(c.students)} · ${esc(c.calendar)}${c.classNo ? " · Class " + c.classNo : ""}</div></div>${STATUS[c.status] || ""}
-      ${c.status === "completed" || c.status === "live" ? `<a class="btn ${c.hasLog ? "secondary" : ""} small" href="#/glimpse/${c.id}">${c.hasLog ? "Edit glimpse" : "Write glimpse"}</a>` : ""}
+      <div class="muted">${isTraining(c) ? esc(c.title) : `${esc(c.students)} · ${esc(c.calendar)}${c.classNo ? " · Class " + c.classNo : ""}`}</div></div>${isTraining(c) ? '<span class="chip">Training, not paid</span>' : STATUS[c.status] || ""}
+      ${(c.status === "completed" || c.status === "live") && !isTraining(c) ? `<a class="btn ${c.hasLog ? "secondary" : ""} small" href="#/glimpse/${c.id}">${c.hasLog ? "Edit glimpse" : "Write glimpse"}</a>` : ""}
       ${c.status !== "cancelled" ? `<a class="btn secondary small" href="/class-board?c=${c.id}" target="_blank" rel="noopener">${c.status === "completed" || c.status === "no_show" ? (c.hasBoard ? "View board" : "Board") : "Class board"}</a>` : ""}</div>`).join("")
       : '<p class="muted" style="margin:0">Nothing here in the last or next 30 days.</p>'}</div>`;
   document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { S.filter = b.dataset.f; viewClasses(); }));
