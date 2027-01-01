@@ -57,7 +57,7 @@
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
-    <details class="navdrop" id="me"><summary><span id="nm"></span></summary><div class="popmenu"><a href="#/profile" data-nav="profile" title="Your photo, details, ratings, milestones and kind words">👤 My profile</a><a href="#/availability" data-nav="availability" title="Weekly hours you can teach, plus time off">🗓️ My availability</a><a href="#/payment" data-nav="payment" title="The UPI ID your pay is sent to">💳 Payment details</a></div></details>
+    <details class="navdrop" id="me"><summary><span id="nm"></span></summary><div class="popmenu"><a href="#/profile" data-nav="profile" title="Your photo, details, ratings, milestones and kind words">👤 My profile</a><a href="#/availability" data-nav="availability" title="Weekly hours you can teach, plus time off">🗓️ My availability</a><a href="#/payment" data-nav="payment" title="The UPI ID or bank account your pay is sent to">💳 Payment details</a></div></details>
     <button class="btn secondary small" type="button" onclick="reportBug()" title="Tell the admin about a problem on the site">🐞 Report</button>
     <button class="btn secondary small" id="out" type="button">Log out</button>
   </div>
@@ -253,7 +253,7 @@ async function viewEarnings(month) {
   $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">My earnings</h1><select id="em" aria-label="Month">${months.map((k) => `<option value="${k}" ${k === d.month ? "selected" : ""}>${label(k)}</option>`).join("")}</select></div>
     <div class="sp-tiles"><div><b>${money(d.total)}</b><span>Earned in ${esc(label(d.month))}</span></div><div><b>${d.completed}</b><span>Completed classes</span></div>
       <div><b>${money(d.pay)}</b><span>${d.classes.some((c) => c.pay !== d.pay) ? "Usual pay per class" : "Pay per class"}</span></div>${d.noShows ? `<div><b>${money(d.noShowPay)}</b><span>${d.noShows} student no-show${d.noShows > 1 ? "s" : ""}</span></div>` : ""}</div>
-    ${pd && !pd.details && pd.currency === "INR" ? '<div class="card" style="background:var(--warn-bg)"><p style="margin:0">Add your UPI ID so that we can pay you. <a href="#/payment">Payment details →</a></p></div>' : ""}
+    ${pd && !pd.details && pd.currency === "INR" ? '<div class="card" style="background:var(--warn-bg)"><p style="margin:0">Add your UPI ID or bank account so that we can pay you. <a href="#/payment">Payment details →</a></p></div>' : ""}
     ${d.pay || d.total ? "" : '<div class="card"><p style="margin:0">Your pay per class is not set yet. It is set by the admin, or when you accept your offer letter.</p></div>'}
     ${d.classes.length ? `<div class="card tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Date</th><th>Class</th><th>Students</th><th>Pay</th></tr></thead><tbody>
       ${d.classes.map((c) => `<tr><td>${dt(c.startAt)} · ${tm(c.startAt)}</td><td>${esc(c.title || c.calendar)}</td><td>${esc(c.students)}</td><td>${c.paid ? money(c.pay) : c.kind === "cancelled" ? '<span class="chip">Cancelled</span>' : c.kind === "class" ? '<span class="chip">Not paid</span>' : `<span class="chip bad">No-show</span> ${c.waiting ? "Being checked" : money(c.pay)}`}</td></tr>`).join("")}</tbody></table></div>`
