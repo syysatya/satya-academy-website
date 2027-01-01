@@ -22,8 +22,8 @@ export function monthRange(monthIn: string, now = Date.now()) {
   return { month, from: new Date(Date.UTC(y, m - 1, 1) - IST).toISOString(), to: new Date(Date.UTC(y, m, 1) - IST).toISOString() };
 }
 export async function payTeachers(db: D1Database): Promise<PayTeacher[]> {
-  return (await db.prepare("SELECT id, display_name AS name, pay_per_class AS pay, pay_currency AS currency, user_id AS uid, username, created_at AS since FROM teachers ORDER BY display_name COLLATE NOCASE").all<Row>()).results
-    .map((t) => ({ id: Number(t.id), name: String(t.name), pay: Number(t.pay || 0), currency: String(t.currency || "INR"), isAdmin: t.uid != null, test: String(t.username || "").startsWith("test_"), // The start of the India-time day the account was added: earlier classes in their calendars may have been someone else's.
+  return (await db.prepare("SELECT id, display_name AS name, pay_per_class AS pay, pay_currency AS currency, email, phone, user_id AS uid, username, created_at AS since FROM teachers ORDER BY display_name COLLATE NOCASE").all<Row>()).results
+    .map((t) => ({ id: Number(t.id), name: String(t.name), pay: Number(t.pay || 0), currency: String(t.currency || "INR"), email: String(t.email || ""), phone: String(t.phone || ""), isAdmin: t.uid != null, test: String(t.username || "").startsWith("test_"), // The start of the India-time day the account was added: earlier classes in their calendars may have been someone else's.
       since: new Date(Math.floor((Date.parse(String(t.since).replace(" ", "T") + "Z") + IST) / 86400000) * 86400000 - IST).toISOString() }));
 }
 
