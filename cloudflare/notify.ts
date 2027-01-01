@@ -24,6 +24,13 @@ async function send(env: Env, to: string, subject: string, text: string, replyTo
   }
 }
 
+export function payrollEmail(env: Env, to: string, teacher: string, month: string, total: number, currency: string, payslipUrl: string): Promise<void> {
+  const [year, mm] = month.split("-").map(Number);
+  const period = new Date(year, mm - 1, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  const amount = new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency }).format(total);
+  return send(env, to, `Satya Academy payslip – ${period}`, `Hello ${teacher},\n\nYour ${period} teaching payment has been marked as paid.\nAmount: ${amount}\n\nView and print your payslip: ${payslipUrl}\n\nThank you for teaching with Satya Academy.`);
+}
+
 export function teacherAlert(env: Env, subject: string, lines: string[], replyTo?: string): Promise<void> {
   return send(env, TEACHER, subject, lines.filter(Boolean).join("\n") + "\n\n— Satya Academy website", replyTo);
 }
