@@ -3,7 +3,7 @@
 // So there is no "share your screen" question and recording can start by itself when the teacher joins.
 // Board, PDF, worksheets, the graph plot and screen shares are drawn directly. The graph's equation list, websites, YouTube, Slides, lessons and the live quiz can only
 // be added with the browser's permission (one click, asked when such a tab opens); until then the video shows the tab's name.
-// The finished pieces (about 12 seconds) go to /api/classvideo/... during class (cloudflare/class-video.ts). Chrome or Edge on a computer.
+// The finished pieces (about 10 seconds) go to /api/classvideo/... during class (cloudflare/class-video.ts). Chrome or Edge on a computer.
 (function (root) {
   // ---- Cutting the recorder's MP4 stream into a header and pieces that can each be played on their own ----
   const u32 = (b, p) => ((b[p] << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3]) >>> 0;
@@ -51,8 +51,10 @@
   if (typeof module !== "undefined") { module.exports = { Cutter }; return; }
   if (typeof B === "undefined" || typeof EMB !== "undefined" && EMB) return; // not inside another class window
 
-  const W = 1280, H = 720, FPS = 10, PIECE_MS = 11000, MAX_WAIT_MB = 250;
-  const TYPES = ["video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4;codecs=avc1.64001F,mp4a.40.2", "video/mp4;codecs=avc1.42E01F,opus", "video/mp4;codecs=avc1.64001F,opus"];
+  const W = 1280, H = 720, FPS = 10, PIECE_MS = 9000, MAX_WAIT_MB = 250;
+  // H.264 High plays on every phone and computer. A full picture every 10 seconds (not 5) makes files about 30% smaller with the same
+  // sharpness; the board hardly changes between them. HEVC or AV1 would be smaller still, but older phones and laptops can't play them.
+  const TYPES = ["video/mp4;codecs=avc1.64001F,mp4a.40.2", "video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4;codecs=avc1.64001F,opus", "video/mp4;codecs=avc1.42E01F,opus"];
   const mime = () => (window.MediaRecorder ? TYPES.find((t) => MediaRecorder.isTypeSupported(t)) : "") || "";
   const supported = () => !!(window.MediaStreamTrackGenerator && window.VideoFrame && mime());
   const V = { on: false, busy: false, id: 0, q: [], waiting: 0, sending: null, src: new Map(), later: false, asked: false, badgeT: 0, wait: 0, tries: 0 };
@@ -112,7 +114,7 @@
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d", { alpha: false });
   const BOX = { x: 10, y: 10, w: 956, h: 700 }, COL = { x: 976, w: 294 };
   const size = (m) => [m.videoWidth || m.width || 0, m.videoHeight || m.height || 0];
-  function fit(b, w, h) { const k = Math.min(b.w / w, b.h / h); return { x: b.x + (b.w - w * k) / 2, y: b.y + (b.h - h * k) / 2, w: w * k, h: h * k }; }
+  function fit(b, w, h) { const k = Math.min(b.w / w, b.h / h); return { x: b.x + (b.w - w * k) / 2, y: b.y, w: w * k, h: h * k }; }
   function clip(b, r, fn) { cx.save(); cx.beginPath(); cx.roundRect(b.x, b.y, b.w, b.h, r); cx.clip(); try { fn(); } catch (e) { if (!V.drawErr) { V.drawErr = true; console.warn("record picture", e); } } cx.restore(); }
   function place(list, w, h) { // pictures lying on top of each other, all of them w x h units big: [element, x, y, w, h]
     const a = fit(BOX, w, h), k = a.w / w; clip(a, 10, () => { cx.fillStyle = "#fff"; cx.fillRect(a.x, a.y, a.w, a.h); for (const [m, x, y, mw, mh] of list) if (size(m)[0]) cx.drawImage(m, a.x + x * k, a.y + y * k, mw * k, mh * k); });
@@ -156,7 +158,7 @@
   }
   function faces() {
     const all = [{ name: (B.me && B.me.name) || "Teacher", el: document.getElementById("av-" + AV.key), cam: AV.cam, me: true }, ...[...AV.peers.entries()].map(([k, p]) => ({ name: p.name || "Student", el: p.el || document.getElementById("av-" + k), cam: !!(p.av && p.av.cam) }))];
-    const L = all.slice(0, 4), h = L.length > 3 ? 166 : 220, gap = 10; let y = (H - L.length * h - (L.length - 1) * gap) / 2;
+    const L = all.slice(0, 4), h = L.length > 3 ? 166 : 220, gap = 10; let y = BOX.y; // from the top, level with the board
     for (const p of L) { const b = { x: COL.x, y, w: COL.w, h }, v = p.el && p.el.querySelector && p.el.querySelector("video"), [w, vh] = v ? size(v) : [0, 0];
       clip(b, 12, () => { cx.fillStyle = "#1d3557"; cx.fillRect(b.x, b.y, b.w, b.h);
         if (i_faces() && p.cam && w) { const k = Math.max(b.w / w, b.h / vh); cx.drawImage(v, b.x + (b.w - w * k) / 2, b.y + (b.h - vh * k) / 2, w * k, vh * k); }
@@ -181,7 +183,7 @@
       const gen = new MediaStreamTrackGenerator({ kind: "video" }), wr = gen.writable.getWriter(), t0 = performance.now(); let full = false;
       const frame = () => { if (full || !V.wk) return; full = true; paint(); const f = new VideoFrame(cv, { timestamp: Math.round((performance.now() - t0) * 1000), alpha: "discard" }); wr.write(f).catch(() => f.close()).finally(() => { full = false; }); };
       V.gen = gen; V.wurl = URL.createObjectURL(new Blob([WORKER], { type: "text/javascript" })); V.wk = new Worker(V.wurl); V.wk.onmessage = frame;
-      const mr = new MediaRecorder(new MediaStream([gen, V.out.stream.getAudioTracks()[0]]), { mimeType: mime(), videoBitsPerSecond: 900000, audioBitsPerSecond: 64000, videoKeyFrameIntervalDuration: 5000 });
+      const mr = new MediaRecorder(new MediaStream([gen, V.out.stream.getAudioTracks()[0]]), { mimeType: mime(), videoBitsPerSecond: 600000, audioBitsPerSecond: 48000, videoKeyFrameIntervalDuration: 10000 });
       V.id = (await api(`/api/classvideo/class/${SID}/start`, { json: {} })).id;
       const cut = new Cutter(PIECE_MS); let chain = Promise.resolve();
       mr.ondataavailable = (e) => { if (e.data && e.data.size) chain = chain.then(async () => cut.push(new Uint8Array(await e.data.arrayBuffer())).forEach(queue)).catch((x) => { console.error("record", x); if (V.on) { toast("Recording stopped: " + x.message, true); stop(); } }); };
