@@ -184,7 +184,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
   const db = env.DB;
   if (p === "/api/admin/teachers" && method === "GET") {
     const [teachers, cals, courses] = await Promise.all([
-      db.prepare(`SELECT id, username, display_name AS name, user_id IS NOT NULL AS isAdmin, pay_per_class AS pay, pay_currency AS currency, active,
+      db.prepare(`SELECT id, username, display_name AS name, email, phone, user_id IS NOT NULL AS isAdmin, pay_per_class AS pay, pay_currency AS currency, active,
         (SELECT COUNT(*) FROM teacher_sessions s WHERE s.teacher_id = teachers.id AND s.expires_at > datetime('now')) AS loggedIn
         FROM teachers ORDER BY user_id IS NULL, display_name COLLATE NOCASE`).all<Row>(),
       db.prepare(`SELECT cs.calendar_id AS id, cs.name, cs.teacher_id AS teacherId, cs.needs_log AS needsLog, cs.course_id AS courseId, cs.pay_rate AS payRate,
@@ -196,17 +196,18 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
   }
   if (p === "/api/admin/teachers" && method === "POST") {
     const b = await readJson(request);
-    const username = text(b.username, 30).toLowerCase(), name = text(b.name, 80), password = typeof b.password === "string" ? b.password : "";
+    const username = text(b.username, 30).toLowerCase(), name = text(b.name, 80), password = typeof b.password === "string" ? b.password : "", email = text(b.email, 254).toLowerCase(), phone = text(b.phone, 30);
     if (!validUsername(username)) return fail("Username: 3-30 characters, lowercase letters, numbers, dot, dash or underscore.");
     if (!name) return fail("Enter the teacher's name.");
     if (!validPassword(password)) return fail("Password must be at least 8 characters.");
+    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return fail("Enter a valid teacher email address.");
     const taken = await db.prepare(`SELECT (SELECT 1 FROM users WHERE username = ?1) AS u, (SELECT 1 FROM parents WHERE username = ?1) AS p,
       (SELECT 1 FROM teachers WHERE username = ?1) AS t`).bind(username).first<Row>();
     if (taken?.u || taken?.p || taken?.t) return fail("That username is already used.", 409);
     const { hash, salt } = await hashPassword(password);
     const pay = Math.max(0, Number(b.pay) || 0), currency = b.currency === "USD" ? "USD" : "INR";
-    const r = await db.prepare("INSERT INTO teachers (username, display_name, password_hash, password_salt, pay_per_class, pay_currency) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(username, name, hash, salt, Math.round(pay * 100) / 100, currency).run();
+    const r = await db.prepare("INSERT INTO teachers (username, display_name, password_hash, password_salt, pay_per_class, pay_currency, email, phone) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(username, name, hash, salt, Math.round(pay * 100) / 100, currency, email, phone).run();
     return json({ ok: true, id: r.meta.last_row_id }, 201);
   }
   if (p === "/api/admin/teachers/calendar" && method === "POST") {
@@ -249,6 +250,11 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
       stmts.push(db.prepare("UPDATE teachers SET username = ? WHERE id = ?").bind(u, id));
     }
     if (b.name !== undefined) { const name = text(b.name, 80); if (!name) return fail("Enter the teacher's name."); stmts.push(db.prepare("UPDATE teachers SET display_name = ? WHERE id = ?").bind(name, id)); }
+    if (b.email !== undefined || b.phone !== undefined) {
+      const email = b.email === undefined ? null : text(b.email, 254).toLowerCase(), phone = b.phone === undefined ? null : text(b.phone, 30);
+      if (email !== null && email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return fail("Enter a valid teacher email address.");
+      stmts.push(db.prepare("UPDATE teachers SET email = COALESCE(?, email), phone = COALESCE(?, phone) WHERE id = ?").bind(email, phone, id));
+    }
     if (b.pay !== undefined) stmts.push(db.prepare("UPDATE teachers SET pay_per_class = ?, pay_currency = ? WHERE id = ?")
       .bind(Math.round(Math.max(0, Number(b.pay) || 0) * 100) / 100, b.currency === "USD" ? "USD" : "INR", id));
     if (b.active !== undefined && !t.user_id) {
