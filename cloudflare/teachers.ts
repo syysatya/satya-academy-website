@@ -200,7 +200,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     if (!validUsername(username)) return fail("Username: 3-30 characters, lowercase letters, numbers, dot, dash or underscore.");
     if (!name) return fail("Enter the teacher's name.");
     if (!validPassword(password)) return fail("Password must be at least 8 characters.");
-    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return fail("Enter a valid teacher email address.");
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid teacher email address.");
     const taken = await db.prepare(`SELECT (SELECT 1 FROM users WHERE username = ?1) AS u, (SELECT 1 FROM parents WHERE username = ?1) AS p,
       (SELECT 1 FROM teachers WHERE username = ?1) AS t`).bind(username).first<Row>();
     if (taken?.u || taken?.p || taken?.t) return fail("That username is already used.", 409);
@@ -252,7 +252,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
     if (b.name !== undefined) { const name = text(b.name, 80); if (!name) return fail("Enter the teacher's name."); stmts.push(db.prepare("UPDATE teachers SET display_name = ? WHERE id = ?").bind(name, id)); }
     if (b.email !== undefined || b.phone !== undefined) {
       const email = b.email === undefined ? null : text(b.email, 254).toLowerCase(), phone = b.phone === undefined ? null : text(b.phone, 30);
-      if (email !== null && email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return fail("Enter a valid teacher email address.");
+      if (email !== null && email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid teacher email address.");
       stmts.push(db.prepare("UPDATE teachers SET email = COALESCE(?, email), phone = COALESCE(?, phone) WHERE id = ?").bind(email, phone, id));
     }
     if (b.pay !== undefined) stmts.push(db.prepare("UPDATE teachers SET pay_per_class = ?, pay_currency = ? WHERE id = ?")
