@@ -58,3 +58,20 @@ FACTS |= {
     "jun_diff": "-" + money(net(pick(y=2024, m=6)) - net(pick(y=2025, m=6))), "jun_yoy": share(net(pick(y=2025, m=6)) - net(pick(y=2024, m=6)), net(pick(y=2024, m=6))), "sw_aim": money(aim25("South") + aim25("West")), "sw_ach": share(net(pick(region=("South", "West"), y=2025)), aim25("South") + aim25("West")), "sw_growth": share(net(pick(region=("South", "West"), y=2025)) - net(pick(region=("South", "West"), y=2024)), net(pick(region=("South", "West"), y=2024))),
     "sw_top3": money(sum(sorted((net(v) for v in labs.by(pick(region=("South", "West"), y=2025), "product").values()), reverse=True)[:3])), "sw_new": n(sum(d.year == 2025 for d in {s["cust"]: s["date"] for s in reversed(pick(region=("South", "West")))}.values())),
 }
+# units 10 and 11
+import collections, itertools, statistics
+month = {(y, m): net(pick(y=y, m=m)) for y in (2024, 2025) for m in range(1, 13)}; baskets = {k: {s["product"] for s in v} for k, v in labs.by(S, "order").items()}; has = lambda *p: sum(set(p) <= b for b in baskets.values())
+quarter = lambda d: (d.year, (d.month + 2) // 3); cohort = collections.defaultdict(set); [cohort[quarter(first[s["cust"]]), quarter(s["date"])].add(s["cust"]) for s in S]; coh = lambda a, b: len(cohort[a, b])
+catcount = collections.Counter(len({s["cat"] for s in v}) for v in labs.by(S, "cust").values()); kp = ("Keyboard", "Printer Paper"); raw6 = sum(month[2025, m] for m in range(1, 7)); ord_val = {g: [net(v) for v in labs.by(pick(region=g), "order").values()] for g in REG}
+def lum(h): v = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; v = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in v]; return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
+contrast = lambda h: f"{1.05 / (lum(h) + .05):.1f}"
+FACTS |= {
+    **{f"{k}{y % 100}": money(net(pick(cat=c, y=y))) for k, c in dict(elec="Electronics", app="Appliances", stat="Stationery").items() for y in (2024, 2025)}, "strongmonths": n(sum(v > 4e6 for v in month.values())), "strong24": n(sum(v > 4e6 for (y, _), v in month.items() if y == 2024)), "strong25": n(sum(v > 4e6 for (y, _), v in month.items() if y == 2025)), "cats4": n(catcount[4]), "cats1": n(catcount[1]),
+    "name1": top[0][1], "name2": top[1][1], "name3": top[2][1], "gap2": money(top[0][0] - top[1][0]), "gap3": money(top[0][0] - top[2][0]),
+    "jun_lakh": f"₹{month[2025, 6] / 1e5:,.1f} lakh", "junday_right": money(raw6 / 181), "junday_wrong": money(raw6 / 30), "junday": money(month[2025, 6] / 30),
+    "baskets2": n(sum(len(b) > 1 for b in baskets.values())), "pair": n(has(*kp)), "kb": n(has(kp[0])), "pp": n(has(kp[1])), "conf": share(has(*kp), has(kp[0])), "pp_all": share(has(kp[1]), len(baskets)), "lift": f"{has(*kp) * len(baskets) / has(kp[0]) / has(kp[1]):.2f}", "pair_exp": f"{has(kp[0]) * has(kp[1]) / len(baskets):.0f}", "lw": n(has("Laptop 14", "Webcam")), "lwlift": f"{has('Laptop 14', 'Webcam') * len(baskets) / has('Laptop 14') / has('Webcam'):.2f}",
+    **{f"c{a}_{b}": n(coh((2024, a), (2024 + (b - 1) // 4, (b - 1) % 4 + 1))) for a in (1, 2) for b in range(a, 9)}, **{f"cp{a}_{b}": share(coh((2024, a), (2024 + (b - 1) // 4, (b - 1) % 4 + 1)), coh((2024, a), (2024, a))) for a in (1, 2) for b in range(a, 9)},
+    "axis_true": f"{net(pick(y=2025)) / net(pick(y=2024)):.2f}", "axis_false": f"{(net(pick(y=2025)) - 4e7) / (net(pick(y=2024)) - 4e7):.1f}", "ma_feb": money((month[2025, 1] + month[2025, 2]) / 2), "ma_mar": money((month[2025, 1] + month[2025, 2] + month[2025, 3]) / 3), "feb_diff": money(month[2025, 2] - month[2025, 1]), "mar_diff": "-" + money(month[2025, 2] - month[2025, 3]),
+    **{f"med_{g.lower()}": money(statistics.median(v)) for g, v in ord_val.items()}, **{f"mean_{g.lower()}": money(statistics.mean(v)) for g, v in ord_val.items()}, **{f"ordn_{g.lower()}": n(len(v)) for g, v in ord_val.items()},
+    "con_navy": contrast("#0C1D3A"), "con_blue": contrast("#0F47A1"), "con_grey": contrast("#BBBBBB"), "con_mid": contrast("#767676"),
+}
