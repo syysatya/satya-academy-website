@@ -269,16 +269,36 @@ Round in the direction that the story needs'),
   (82,'9.8 Graphs of linear systems and inequalities','Unit 9: Advanced – Algebra',45,'Match a shaded region with its system, including the kind of line
 Find extreme values and areas of regions
 Use conditions on the intersection point to find a constant'),
-  (83,'10.1 Ratios, rates, and proportions','Unit 10: Advanced – Problem Solving and Data Analysis',0,''),
-  (84,'10.2 Unit conversion','Unit 10: Advanced – Problem Solving and Data Analysis',0,''),
-  (85,'10.3 Percentages','Unit 10: Advanced – Problem Solving and Data Analysis',0,''),
-  (86,'10.4 Center, spread, and shape of distributions','Unit 10: Advanced – Problem Solving and Data Analysis',0,''),
-  (87,'10.5 Data representations','Unit 10: Advanced – Problem Solving and Data Analysis',0,''),
-  (88,'10.6 Scatterplots','Unit 10: Advanced – Problem Solving and Data Analysis',0,''),
-  (89,'10.7 Linear and exponential growth','Unit 10: Advanced – Problem Solving and Data Analysis',0,''),
-  (90,'10.8 Probability and relative frequency','Unit 10: Advanced – Problem Solving and Data Analysis',0,''),
-  (91,'10.9 Data inferences','Unit 10: Advanced – Problem Solving and Data Analysis',0,''),
-  (92,'10.10 Evaluating statistical claims','Unit 10: Advanced – Problem Solving and Data Analysis',0,''),
+  (83,'10.1 Ratios, rates, and proportions','Unit 10: Advanced – Problem Solving and Data Analysis',45,'Solve problems with direct and inverse proportion, including squares
+Use one letter for the parts of a ratio when amounts change
+Combine worker, time and output in one rate'),
+  (84,'10.2 Unit conversion','Unit 10: Advanced – Problem Solving and Data Analysis',40,'Convert speeds, densities and other rates in two units at once
+Convert areas and volumes with squared and cubed factors
+Solve problems with several conversions in a chain'),
+  (85,'10.3 Percentages','Unit 10: Advanced – Problem Solving and Data Analysis',45,'Work with unknown percents and percent changes that follow each other
+Use the part that does not change in drying and mixing problems
+Tell percent and percentage points apart'),
+  (86,'10.4 Center, spread, and shape of distributions','Unit 10: Advanced – Problem Solving and Data Analysis',45,'Use sums to solve hard problems about means
+Predict how changes of the data affect mean, median, range and standard deviation
+Build a data set that fits given conditions'),
+  (87,'10.5 Data representations','Unit 10: Advanced – Problem Solving and Data Analysis',45,'Find medians and limits for the mean in a histogram
+Compare box plots and decide what they do not show
+Find missing frequencies from a mean'),
+  (88,'10.6 Scatterplots','Unit 10: Advanced – Problem Solving and Data Analysis',40,'Work with residuals to find constants of a line of best fit
+Choose between linear, quadratic and exponential models
+Judge the effect of units and single points on the line'),
+  (89,'10.7 Linear and exponential growth','Unit 10: Advanced – Problem Solving and Data Analysis',45,'Change the time step of an exponential function
+Compare linear and exponential change over several steps
+Use compound interest and half-life'),
+  (90,'10.8 Probability and relative frequency','Unit 10: Advanced – Problem Solving and Data Analysis',45,'Find conditional probabilities from tables and percents
+Combine two events, with and without replacement
+Find unknown numbers from a given probability'),
+  (91,'10.9 Data inferences','Unit 10: Advanced – Problem Solving and Data Analysis',40,'Turn an estimate and a margin of error into numbers of people
+Compare two estimates with overlapping ranges
+Decide to which population a result applies'),
+  (92,'10.10 Evaluating statistical claims','Unit 10: Advanced – Problem Solving and Data Analysis',40,'Decide whether a study allows a general or a causal conclusion
+Find hidden reasons and weak points in a claim
+Check claims about rates, risks and graphs with numbers'),
   (93,'11.1 Factoring quadratic and polynomial expressions','Unit 11: Advanced – Advanced Math',0,''),
   (94,'11.2 Radicals and rational exponents','Unit 11: Advanced – Advanced Math',0,''),
   (95,'11.3 Operations with polynomials','Unit 11: Advanced – Advanced Math',0,''),
