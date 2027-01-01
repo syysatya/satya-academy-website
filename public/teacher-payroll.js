@@ -4,16 +4,16 @@ async function viewPayroll(month, openId) {
   const view = $("#view");
   if (!view.querySelector("#prm")) view.innerHTML = '<p class="muted">Loading…</p>';
   const ist = new Date(Date.now() + 330 * 60000), mk = (i) => new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth() - i, 1)).toISOString().slice(0, 7);
-  let d; try { d = await api("/api/admin/payroll?month=" + (month || mk(1))); } catch (e) { view.innerHTML = `<div class="card"><p>${esc(e.message)}</p></div>`; return; }
+  let d, upi; try { [d, upi] = await Promise.all([api("/api/admin/payroll?month=" + (month || mk(1))), api("/api/admin/teacher-payment").then((r) => r.details).catch(() => null)]); } catch (e) { view.innerHTML = `<div class="card"><p>${esc(e.message)}</p></div>`; return; }
   const months = Array.from({ length: 13 }, (_, i) => mk(i)), today = ist.toISOString().slice(0, 10);
   const label = (k) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }); };
   const money = (n, c) => new Intl.NumberFormat(c === "INR" ? "en-IN" : "en-US", { style: "currency", currency: c || "INR", maximumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0);
   const day = (iso) => new Date(iso).toLocaleString(undefined, { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const CHIP = { draft: ["", "Draft"], approved: ["warn", "Approved, not paid"], paid: ["ok", "Paid"] };
   const adds = (st) => ["INR", "USD"].map((c) => [c, d.payslips.filter((p) => p.currency === c && st.includes(p.status)).reduce((a, p) => a + p.total, 0)]).filter(([c, n]) => n || c === "INR").map(([c, n]) => money(n, c)).join(" + ");
-  const KIND = { class: "", demo: "Demo, student joined", no_show: "Student no-show", cancelled: "Cancelled" };
+  const KIND = { class: "", demo: "Demo, Converted", no_show: "Student no-show", cancelled: "Cancelled" };
   const lineRow = (p, l) => {
-    const notes = [KIND[l.kind], l.from && "From " + label(l.from), l.noLog && "Glimpse not done", l.other && `Class board was opened by ${l.other}`, l.kind === "no_show" && l.reason, l.early && "Before this teacher's account was added", l.kind === "class" && l.decided === false && "Not paid"].filter(Boolean).map(esc).join(" · ");
+    const notes = [KIND[l.kind], l.from && "From " + label(l.from), l.noLog && "Glimpse not done", l.other && `Class board was opened by ${l.other}`, l.kind === "no_show" && l.reason, l.early && "Before this teacher's account was added", l.kind === "class" && l.decided === false && "Not paid"].filter(Boolean).map((x) => (x === KIND.demo ? `<span style="color:var(--ok);font-weight:600">${esc(x)}</span>` : esc(x))).join(" · "); // a converted demo is good news: green
     const pick = p.status === "draft" && ((l.kind === "no_show" && p.currency === "INR") || (l.kind === "class" && (l.early || l.other))) ? `<div class="actions" style="margin:.3rem 0 0;gap:.4rem">${[[true, "Pay " + (l.kind === "class" ? money(l.rate, p.currency) : "₹100")], [false, "Don't pay"]].map(([v, t]) => {
       const on = l.check ? false : v === l.amount > 0; return `<button class="btn small ${on ? "" : "secondary"}" type="button" data-fee="${p.teacherId}" data-key="${esc(l.key)}" data-v="${v}" aria-pressed="${on}">${t}</button>`; }).join("")}</div>` : "";
     return `<tr><td>${esc(day(l.startAt))}</td><td>${esc(l.students || l.title)}${notes ? `<div class="muted">${notes}</div>` : ""}${pick}</td><td>${l.check ? '<span class="chip warn">Check</span>' : money(l.amount, p.currency)}</td></tr>`;
@@ -21,6 +21,7 @@ async function viewPayroll(month, openId) {
   const extraRow = (x) => `<div class="pr-x" style="display:flex;gap:.5rem;margin:.4rem 0;flex-wrap:wrap"><input aria-label="Name of the extra" data-xl maxlength="80" placeholder="e.g. Diwali bonus" value="${esc(x.label || "")}" style="flex:2 1 180px"><input aria-label="Amount (use minus for a deduction)" data-xa type="number" step="0.01" placeholder="500 or -200" value="${esc(x.amount ?? "")}" style="flex:1 1 110px"><button class="btn small secondary" type="button" data-xdel>Remove</button></div>`;
   const bulk = (p) => { const n = p.status === "draft" ? p.lines.filter((l) => l.early && l.check).length : 0;
     return n > 1 ? `<div style="background:var(--warn-bg);border-radius:12px;padding:.8rem 1rem;margin-top:.8rem">${n} classes are from before ${esc(p.name)}'s account was added, so someone else may have taught them.<div class="actions" style="margin:.5rem 0 0"><button class="btn small" type="button" data-bulk="false">Don't pay all ${n}</button><button class="btn small secondary" type="button" data-bulk="true">Pay all ${n}</button></div></div>` : ""; };
+  const upiOf = (p) => (upi || []).find((x) => x.teacherId === p.teacherId) || null;
   const card = (p) => {
     const c = CHIP[p.status], warn = [p.toCheck && `<span class="chip warn">${p.toCheck} class${p.toCheck > 1 ? "es" : ""} to check</span>`, p.status === "draft" && p.noLogs && `<span class="chip warn">${p.noLogs} Glimpse${p.noLogs > 1 ? "s" : ""} not done</span>`].filter(Boolean).join(" ");
     const why = !d.ended ? "You can approve after the month ends." : p.toCheck ? "Choose Pay or Don't pay for each class marked Check first." : "";
@@ -29,6 +30,7 @@ async function viewPayroll(month, openId) {
       <div class="tablewrap" style="margin-top:.8rem"><table><thead><tr><th>Date</th><th>Class</th><th>Pay</th></tr></thead><tbody>${p.lines.map((l) => lineRow(p, l)).join("") || '<tr><td colspan="3" class="muted">No classes.</td></tr>'}
         ${p.status === "draft" ? "" : p.adjustments.map((x) => `<tr><td></td><td>${esc(x.label)}</td><td>${money(x.amount, p.currency)}</td></tr>`).join("")}</tbody></table></div>
       ${p.tdsRate ? `<p class="muted">${money(p.gross, p.currency)} before tax · TDS ${esc(p.tdsRate)}% = ${money(p.tds, p.currency)}</p>` : ""}
+      ${upi ? SAPay.box(p, upiOf(p), (n) => money(n, p.currency)) : ""}
       ${p.status === "draft" ? `<h3>Extras</h3><div data-xs>${p.adjustments.map(extraRow).join("")}</div><button class="btn small secondary" type="button" data-xadd>＋ Add a bonus or deduction</button>
         <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:.8rem"><label style="flex:3 1 220px">Note on the payslip (optional)<input data-note maxlength="500" value="${esc(p.note)}"></label>
           <label style="flex:1 1 120px">TDS % (optional)<input data-tds type="number" min="0" max="40" step="0.01" value="${p.tdsRate || ""}" placeholder="None"></label></div>
@@ -45,6 +47,7 @@ async function viewPayroll(month, openId) {
   $("#prm").onchange = (e) => viewPayroll(e.target.value);
   view.querySelectorAll("[data-slip]").forEach((el) => {
     const p = d.payslips.find((x) => x.teacherId === Number(el.dataset.slip)), again = () => viewPayroll(d.month, p.teacherId), q = (s) => el.querySelector(s);
+    SAPay.wire(el, p, upiOf(p), again);
     const post = (action, json) => api("/api/admin/payroll/" + action, { json });
     const save = (fees = {}) => { // what is on the page now, plus every Pay / Don't pay choice made so far
       const decisions = { ...fees }; p.lines.forEach((l) => { if (typeof l.decided === "boolean" && !(l.key in decisions)) decisions[l.key] = l.decided; });

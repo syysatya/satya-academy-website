@@ -57,14 +57,14 @@
   </nav>
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
-    <details class="navdrop" id="me"><summary><span id="nm"></span></summary><div class="popmenu"><a href="#/profile" data-nav="profile" title="Your photo, details, ratings, milestones and kind words">👤 My profile</a><a href="#/availability" data-nav="availability" title="Weekly hours you can teach, plus time off">🗓️ My availability</a></div></details>
+    <details class="navdrop" id="me"><summary><span id="nm"></span></summary><div class="popmenu"><a href="#/profile" data-nav="profile" title="Your photo, details, ratings, milestones and kind words">👤 My profile</a><a href="#/availability" data-nav="availability" title="Weekly hours you can teach, plus time off">🗓️ My availability</a><a href="#/payment" data-nav="payment" title="The UPI ID or bank account your pay is sent to">💳 Payment details</a></div></details>
     <button class="btn secondary small" type="button" onclick="reportBug()" title="Tell the admin about a problem on the site">🐞 Report</button>
     <button class="btn secondary small" id="out" type="button">Log out</button>
   </div>
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
-<script src="/sat-insights.js"></script><script src="/teacher-profile.js"></script>
+<script src="/sat-insights.js"></script><script src="/teacher-profile.js"></script><script src="/teacher-payment.js"></script>
 <script src="/class-share.js"></script>
 <script src="/chat.js"></script>
 <script src="/viewas.js" defer></script>
@@ -106,7 +106,7 @@ const STATUS = { upcoming: '<span class="chip">Upcoming</span>', live: '<span cl
 async function start() {
   try { S.t = (await api("/api/teach/me")).teacher; }
   catch (e) { location.href = "/login?next=" + encodeURIComponent("/teach" + location.search + location.hash); return; }
-  $("#nm").textContent = S.t.name; $("#me").addEventListener("click", (e) => { if (e.target.closest("a")) $("#me").open = false; }); $("#adminlink").hidden = !S.t.isAdmin;
+  $("#nm").textContent = S.t.name; $("#me").addEventListener("click", (e) => { if (e.target.closest("a")) $("#me").open = false; }); $("#adminlink").hidden = !S.t.isAdmin; $("[data-nav=payment]").hidden = !!S.t.isAdmin;
   // Opened from the admin dashboard (?as=admin): keep the admin frame, so the view never switches by itself.
   if (S.t.isAdmin && new URLSearchParams(location.search).get("as") === "admin") {
     document.querySelector(".pillnav").innerHTML = '<span class="chip">Admin</span><a href="/teacher">← Admin dashboard</a>';
@@ -138,7 +138,7 @@ async function loadLoop() {
 }
 function route() {
   const h = location.hash || "#/";
-  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/homework") ? "homework" : h.startsWith("#/worksheet") ? "worksheet" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : h.startsWith("#/profile") ? "profile" : "home";
+  const nav = h.startsWith("#/classes") ? "classes" : h.startsWith("#/students") ? "students" : h.startsWith("#/tomark") ? "tomark" : h.startsWith("#/plans") ? "plans" : h.startsWith("#/earnings") ? "earnings" : h.startsWith("#/glimpse") ? "glimpse" : h.startsWith("#/demos") ? "demos" : h.startsWith("#/loop") ? "loop" : h.startsWith("#/assign") ? "assign" : h.startsWith("#/homework") ? "homework" : h.startsWith("#/worksheet") ? "worksheet" : h.startsWith("#/availability") ? "availability" : h.startsWith("#/notes") ? "notes" : h.startsWith("#/chat") ? "chat" : h.startsWith("#/profile") ? "profile" : h.startsWith("#/payment") ? "payment" : "home";
   document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === nav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (h !== shownAt) { if (shownAt) window.scrollTo(0, 0); shownAt = h; }
   // A slow page that finishes after you moved on must not cover the page you are on now.
@@ -147,7 +147,7 @@ function route() {
 let shownAt = "";
 function showPage(h, nav) {
   const m = h.match(/^#\/glimpse\/(\d+)$/), ms = h.match(/^#\/students\/(\d+)$/);
-  if (m) return viewGlimpse(Number(m[1])); else if (ms) return viewStudent(Number(ms[1])); else if (nav === "classes") return viewClasses(); else if (nav === "students") return viewStudents(); else if (nav === "tomark") return viewToMark(); else if (nav === "plans") return openPlansHash(h); else if (nav === "earnings") return viewEarnings(); else if (nav === "glimpse") return viewGlimpseList(); else if (nav === "demos") return viewDemos(); else if (nav === "loop") return viewLoop(); else if (nav === "assign") return viewAssign(); else if (nav === "homework") return viewHomework(); else if (nav === "worksheet") return viewWorksheet(Number((h.match(/^#\/worksheet\/(\d+)/) || [])[1]) || 0); else if (nav === "availability") return viewAvailability(); else if (nav === "notes") return viewPrepNotes(); else if (nav === "profile") return viewTeachingProfile(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; return openChat($("#main"), { all: h === "#/chat/all" }); } else return viewHome();
+  if (m) return viewGlimpse(Number(m[1])); else if (ms) return viewStudent(Number(ms[1])); else if (nav === "classes") return viewClasses(); else if (nav === "students") return viewStudents(); else if (nav === "tomark") return viewToMark(); else if (nav === "plans") return openPlansHash(h); else if (nav === "earnings") return viewEarnings(); else if (nav === "glimpse") return viewGlimpseList(); else if (nav === "demos") return viewDemos(); else if (nav === "loop") return viewLoop(); else if (nav === "assign") return viewAssign(); else if (nav === "homework") return viewHomework(); else if (nav === "worksheet") return viewWorksheet(Number((h.match(/^#\/worksheet\/(\d+)/) || [])[1]) || 0); else if (nav === "availability") return viewAvailability(); else if (nav === "notes") return viewPrepNotes(); else if (nav === "profile") return viewTeachingProfile(); else if (nav === "payment") return viewPaymentDetails(); else if (nav === "chat") { const b = $("#chatn"); if (b) b.hidden = true; return openChat($("#main"), { all: h === "#/chat/all" }); } else return viewHome();
 }
 
 // ---------- My students ----------
@@ -246,13 +246,14 @@ async function viewAvailability() {
 }
 async function viewEarnings(month) {
   $("#main").innerHTML = '<p class="muted">Loading…</p>';
-  let d, slips; try { [d, slips] = await Promise.all([apiCached("/api/teach/earnings" + (month ? "?month=" + month : "")), apiCached("/api/teach/payslips").then((r) => r.payslips)]); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+  let d, slips, pd; try { [d, slips, pd] = await Promise.all([apiCached("/api/teach/earnings" + (month ? "?month=" + month : "")), apiCached("/api/teach/payslips").then((r) => r.payslips), apiCached("/api/teach/payment").catch(() => null)]); } catch (e) { $("#main").innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
   const money = (n) => new Intl.NumberFormat(d.currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency: d.currency, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
   const months = []; for (let i = 0; i < 12; i++) { const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() - i); months.push(x.toISOString().slice(0, 7)); }
   const label = (k) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }); };
   $("#main").innerHTML = `<div class="sectionhead"><h1 style="margin:0">My earnings</h1><select id="em" aria-label="Month">${months.map((k) => `<option value="${k}" ${k === d.month ? "selected" : ""}>${label(k)}</option>`).join("")}</select></div>
     <div class="sp-tiles"><div><b>${money(d.total)}</b><span>Earned in ${esc(label(d.month))}</span></div><div><b>${d.completed}</b><span>Completed classes</span></div>
       <div><b>${money(d.pay)}</b><span>${d.classes.some((c) => c.pay !== d.pay) ? "Usual pay per class" : "Pay per class"}</span></div>${d.noShows ? `<div><b>${money(d.noShowPay)}</b><span>${d.noShows} student no-show${d.noShows > 1 ? "s" : ""}</span></div>` : ""}</div>
+    ${pd && !pd.details && pd.currency === "INR" ? '<div class="card" style="background:var(--warn-bg)"><p style="margin:0">Add your UPI ID or bank account so that we can pay you. <a href="#/payment">Payment details →</a></p></div>' : ""}
     ${d.pay || d.total ? "" : '<div class="card"><p style="margin:0">Your pay per class is not set yet. It is set by the admin, or when you accept your offer letter.</p></div>'}
     ${d.classes.length ? `<div class="card tablewrap"><table class="tc-st" style="width:100%;border-collapse:collapse"><thead><tr><th>Date</th><th>Class</th><th>Students</th><th>Pay</th></tr></thead><tbody>
       ${d.classes.map((c) => `<tr><td>${dt(c.startAt)} · ${tm(c.startAt)}</td><td>${esc(c.title || c.calendar)}</td><td>${esc(c.students)}</td><td>${c.paid ? money(c.pay) : c.kind === "cancelled" ? '<span class="chip">Cancelled</span>' : c.kind === "class" ? '<span class="chip">Not paid</span>' : `<span class="chip bad">No-show</span> ${c.waiting ? "Being checked" : money(c.pay)}`}</td></tr>`).join("")}</tbody></table></div>`
