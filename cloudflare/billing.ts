@@ -173,7 +173,7 @@ async function adminRoutes(request: Request, env: Env, url: URL, p: string, meth
 
   if (method === "GET" && p === "/api/admin/billing/students") {
     const [students, cfg, cals, parents] = await Promise.all([
-      db.prepare("SELECT id, display_name AS name, active FROM users WHERE role = 'student' ORDER BY display_name COLLATE NOCASE").all<Row>(),
+      db.prepare("SELECT id, display_name AS name, active FROM users WHERE role = 'student' AND web = 0 ORDER BY display_name COLLATE NOCASE").all<Row>(),
       db.prepare("SELECT * FROM billing_students").all<Row>(),
       db.prepare(`SELECT st.user_id, cs.calendar_id AS id, cs.name, COALESCE(r.rate, 0) AS rate FROM calendar_students st
         JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id AND cs.ignored = 0 LEFT JOIN billing_rates r ON r.calendar_id = cs.calendar_id`).all<Row>(),

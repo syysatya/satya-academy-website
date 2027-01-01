@@ -69,7 +69,7 @@ export async function handleQuickSessions(request: Request, env: Env): Promise<R
 async function options(db: D1Database) {
   const [t, s] = await Promise.all([
     db.prepare("SELECT id, display_name AS name, user_id IS NOT NULL AS own FROM teachers WHERE active = 1 ORDER BY user_id IS NULL, display_name COLLATE NOCASE").all<Row>(),
-    db.prepare("SELECT id, display_name AS name, time_zone AS tz FROM users WHERE role = 'student' AND active = 1 ORDER BY display_name COLLATE NOCASE").all<Row>()]);
+    db.prepare("SELECT id, display_name AS name, time_zone AS tz FROM users WHERE role = 'student' AND web = 0 AND active = 1 ORDER BY display_name COLLATE NOCASE").all<Row>()]);
   return json({ teachers: t.results.map((x) => ({ ...x, own: x.own === 1 })), students: s.results });
 }
 

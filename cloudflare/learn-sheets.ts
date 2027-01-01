@@ -141,7 +141,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
       };
       if (pub[2] === "students" && method === "GET") {
         if (!owner) return fail("Only the teacher can see this.", 403);
-        const r = teacher!.isAdmin ? await db.prepare("SELECT id, display_name AS name FROM users WHERE role = 'student' AND active = 1 ORDER BY display_name COLLATE NOCASE LIMIT 500").all<Row>()
+        const r = teacher!.isAdmin ? await db.prepare("SELECT id, display_name AS name FROM users WHERE role = 'student' AND web = 0 AND active = 1 ORDER BY display_name COLLATE NOCASE LIMIT 500").all<Row>()
           : await db.prepare(`SELECT DISTINCT u.id, u.display_name AS name FROM calendar_students st JOIN users u ON u.id = st.user_id JOIN calendar_sources cs ON cs.calendar_id = st.calendar_id WHERE ${TEACHES} ORDER BY u.display_name COLLATE NOCASE LIMIT 200`).bind(teacher!.id).all<Row>();
         return json({ students: r.results });
       }

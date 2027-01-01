@@ -20,6 +20,7 @@
   <div class="topbar-right">
     <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark theme">☀︎</button>
     <a class="btn secondary small" id="backbtn" href="/portal">My portal</a>
+    <button class="btn secondary small" id="logoutbtn" type="button" onclick="logout()" hidden>Log out</button>
   </div>
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
@@ -51,7 +52,16 @@ const previewBar = (courseId, text) => `<div class="verdict warn" style="display
 function setRole(role, courseId) {
   Q.role = role;
   const t = role === "admin";
-  $("#home").href = t ? "/teacher" : "/portal"; $("#backbtn").href = t ? exitTo(courseId) : "/portal"; $("#backbtn").textContent = t ? "✕ Exit preview" : "My portal";
+  if (t) { $("#home").href = "/teacher"; $("#backbtn").href = exitTo(courseId); $("#backbtn").textContent = "✕ Exit preview"; } else paintMe();
+}
+// The top right button: visitors sign up, website learners go to their courses, tutoring students go to their portal.
+let ME; // undefined: not asked yet, null: visitor
+async function whoAmI() { if (ME === undefined) { try { ME = (await api("/api/auth/me")).user; } catch (e) { ME = null; } } return ME; }
+async function paintMe() {
+  const u = await whoAmI(), b = $("#backbtn"), home = u ? (u.web ? "/learn" : u.role === "admin" ? "/teacher" : "/portal") : "/";
+  if (Q.role === "admin" && $("#backbtn").textContent.includes("Exit")) return;
+  $("#home").href = home; $("#logoutbtn").hidden = !(u && u.web);
+  b.href = u ? (u.web ? "#/" : home) : "/signup?next=" + encodeURIComponent("/learn" + location.hash); b.textContent = u ? (u.web ? "My courses" : u.role === "admin" ? "Dashboard" : "My portal") : "Sign up free";
 }
 
 // ---------- Course overview: the same page as in the student portal (course-page.js) ----------
@@ -220,9 +230,15 @@ async function showPage() {
   try {
     if (parts[0] === "l" && parts[1]) { Q.hw = parts[2] === "hw"; return await viewLesson(Number(parts[1])); } // …/hw: opened from the homework list
     if (parts[0] === "c" && parts[1]) return await viewCourse(Number(parts[1]));
-    const pub = (await api("/api/learn/public")).courses;
-    $("#main").innerHTML = `<h1>Free courses</h1>${pub.length ? pub.map((c) => `<a class="card topicrow linkrow2" style="padding:1rem 1.15rem" href="#/c/${c.id}"><div class="main"><h3>${esc(c.title)}</h3><p class="muted">${esc([c.grade, c.description].filter(Boolean).join(" · "))}</p></div></a>`).join("") : '<p class="muted">No public courses yet.</p>'}
-      <p><a href="/portal#/courses">My courses →</a></p>`;
+    const d = await api("/api/learn/public"), u = d.user, mine = (c) => u && c.started > 0;
+    Q.role = "student"; document.title = "Free courses | Satya Academy"; $("#crumbs").innerHTML = ""; paintMe();
+    const row = (c) => `<a class="card topicrow linkrow2" style="padding:1rem 1.15rem" href="#/c/${c.id}"><div class="main"><h3>${esc(c.title)}</h3><p class="muted">${esc([c.grade, c.total + (c.total === 1 ? " lesson" : " lessons"), c.description].filter(Boolean).join(" · "))}</p></div>${mine(c) ? `<span class="chip ok">${c.done} of ${c.total} done</span>` : ""}</a>`;
+    const going = d.courses.filter(mine), rest = d.courses.filter((c) => !mine(c));
+    $("#main").innerHTML = (u ? `<h1>Hello, ${esc(u.name.split(" ")[0])}</h1>${going.length ? `<h2>Continue learning</h2>${going.map(row).join("")}<h2>More free courses</h2>` : '<p class="muted">Choose a course to start. Your quiz scores and progress are saved.</p>'}`
+      : `<h1>Free courses</h1><div class="card topicrow su-row"><div class="main"><h3>Save your progress</h3><p class="muted">Read every lesson here without an account. Sign up free to keep your quiz scores and get written answers marked.</p></div><a class="btn" href="/signup?next=%2Flearn">Sign up free</a></div>`)
+      + (rest.map(row).join("") || '<p class="muted">New courses are on the way.</p>')
+      + `<div class="card topicrow su-row"><div class="main"><h3>Practice and tools</h3><p class="muted">Build your own quiz, or explore graphs and calculators.</p></div><a class="btn secondary small" href="/quiz">Quiz builder</a><a class="btn secondary small" href="/tools/">Math Tools</a></div>`
+      + (!u || u.web ? `<div class="card topicrow su-row"><div class="main"><h3>Want a teacher to help?</h3><p class="muted">Book a free 30-minute trial class with Satya Academy.</p></div><a class="btn secondary small" href="/#contact">Book a free trial</a></div>` : "");
   } catch (e) {
     if (e.status === 401) { location.href = "/login?next=" + encodeURIComponent("/learn" + location.hash); return; }
     if (e.code === "must_change_password") { location.href = "/portal"; return; }
