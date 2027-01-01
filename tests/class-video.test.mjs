@@ -103,7 +103,7 @@ test("class options: recording off, hidden, family download, and who they apply 
   assert.equal((await videoInfo(env, s)).ok, false); assert.equal((await call("teacher", "/api/classvideo/class/10/start", {})).status, 409);
   await opt("admin", { options: { ask: true, hide: true, download: true }, all: true }); // for the whole calendar: replaces this class's own
   const o = await optionsFor(env.DB, 10, "cal"); assert.equal(o.from, "calendar"); assert.equal(o.options.download, false, "a hidden video can't be downloaded");
-  assert.equal((await videoInfo(env, s)).asked, true);
+  { const v = await videoInfo(env, s); assert.deepEqual([v.auto, v.faces, v.asked], [true, true, false]); }
   let id = await record(); assert.equal((await call("asha", `/api/classvideo/${id}/1.mp4`)).status, 404, "hidden");
   await opt("admin", { options: { download: true } }); id = await record();
   assert.equal((await call("asha", `/api/classvideo/${id}/download`)).status, 403, "never for a group");
