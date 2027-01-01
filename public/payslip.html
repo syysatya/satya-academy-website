@@ -56,7 +56,7 @@ async function get(path) { const r = await fetch(path, { credentials: "same-orig
   const p = d.payslip, fmt = (n) => new Intl.NumberFormat(p.currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency: p.currency, maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
   const mon = (k) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" }); };
   const day = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-  const TAG = { no_show: "Student no-show", demo: "Converted Demo", cancelled: "Cancelled" };
+  const TAG = { no_show: "Student no-show", demo: "Demo, Converted", cancelled: "Cancelled" };
   const lines = p.lines.filter((l) => l.amount || l.kind === "no_show");
   const rows = lines.map((l) => { const tag = [TAG[l.kind], l.from && "Added from " + mon(l.from)].filter(Boolean).join(" · ");
     return `<tr><td>${esc(day(l.startAt))}</td><td>${esc(l.students || l.title)}${tag ? `<div class="tag">${esc(tag)}</div>` : ""}</td><td class="num">${esc(fmt(l.amount))}</td></tr>`; })
