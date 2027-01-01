@@ -114,17 +114,19 @@
   const cv = document.createElement("canvas"); cv.width = W; cv.height = 720; const cx = cv.getContext("2d", { alpha: false });
   // The board gets all the room it can use; the cameras get what is left beside it (at least MIN wide).
   const M = 8, MIN = 196, WIDE = W - 3 * M - MIN; let H = 720;
+  const LOGO = new Image(); LOGO.src = "/favicon-96.png"; let SEEN = null; // where the board was drawn in this frame
   const BOX = { x: M, y: M, w: WIDE, h: H - 2 * M }, COL = { x: W - M - MIN, w: MIN };
   // The video takes the board's own shape when recording starts, so no empty strip is recorded below it. (One recording keeps one shape.)
+  const over = () => { const l = $(".cb-left.float"); return l ? $(".dock").offsetHeight : 0; }; // the strip of the board under the see-through tools: not recorded
   function shape() {
-    const r = [$("#board"), $("#stage"), $(".cb-left")].map((e) => e && e.getBoundingClientRect()).find((x) => x && x.width > 200 && x.height > 150), a = r ? r.width / r.height : 1.5;
+    const r = [$("#board"), $("#stage"), $(".cb-left")].map((e) => e && e.getBoundingClientRect()).find((x) => x && x.width > 200 && x.height > 150), a = r ? r.width / (r.height - over()) : 1.5;
     H = Math.round(Math.min(720, Math.max(520, WIDE / a + 2 * M)) / 16) * 16; BOX.h = H - 2 * M; cv.height = H;
   }
   const size = (m) => [m.videoWidth || m.width || 0, m.videoHeight || m.height || 0];
   function fit(b, w, h) { const k = Math.min(b.w / w, b.h / h); return { x: b.x, y: b.y, w: w * k, h: h * k }; }
   function clip(b, r, fn) { cx.save(); cx.beginPath(); cx.roundRect(b.x, b.y, b.w, b.h, r); cx.clip(); try { fn(); } catch (e) { if (!V.drawErr) { V.drawErr = true; console.warn("record picture", e); } } cx.restore(); }
   function place(list, w, h) { // pictures lying on top of each other, all of them w x h units big: [element, x, y, w, h]
-    const a = fit(BOX, w, h), k = a.w / w; COL.x = a.x + a.w + M; COL.w = W - M - COL.x; clip(a, 10, () => { cx.fillStyle = "#fff"; cx.fillRect(a.x, a.y, a.w, a.h); for (const [m, x, y, mw, mh] of list) if (size(m)[0]) cx.drawImage(m, a.x + x * k, a.y + y * k, mw * k, mh * k); });
+    const a = (SEEN = fit(BOX, w, h)), k = a.w / w; COL.x = a.x + a.w + M; COL.w = W - M - COL.x; clip(a, 10, () => { cx.fillStyle = "#fff"; cx.fillRect(a.x, a.y, a.w, a.h); for (const [m, x, y, mw, mh] of list) if (size(m)[0]) cx.drawImage(m, a.x + x * k, a.y + y * k, mw * k, mh * k); });
   }
   // The open tab, when the page can't draw it: a website, YouTube, Slides, a lesson, or the live quiz.
   const shotEl = () => { if (quizOpen()) return $("#qset"); const k = curTab().k; return k === "lesson" ? $("#lsn") : ["graph", "slides", "yt", "doc", "web"].includes(k) ? $("#stage") : null; };
@@ -161,7 +163,7 @@
       walk(f.contentDocument, 0, 0);
       if (!list.length) return; const x0 = Math.min(...list.map((x) => x[1])), y0 = Math.min(...list.map((x) => x[2])), x1 = Math.max(...list.map((x) => x[1] + x[3])), y1 = Math.max(...list.map((x) => x[2] + x[4]));
       return place([...list.map(([c, x, y, w, h]) => [c, x - x0, y - y0, w, h]), [ann, -x0, -y0, r.width, r.height]], x1 - x0, y1 - y0); } // the plot itself; the list of equations beside it is not a picture
-    const b = $("#board canvas.sb-canvas"), [w, h] = b ? size(b) : [0, 0]; if (w) place([[b, 0, 0, w, h]], w, h);
+    const b = $("#board canvas.sb-canvas"), [w, h] = b ? size(b) : [0, 0]; if (w) { const t = Math.round(over() * h / (b.clientHeight || h)); place([[b, 0, -t, w, h]], w, h - t); }
   }
   function faces() {
     const all = [{ name: (B.me && B.me.name) || "Teacher", el: document.getElementById("av-" + AV.key), cam: AV.cam, me: true }, ...[...AV.peers.entries()].map(([k, p]) => ({ name: p.name || "Student", el: p.el || document.getElementById("av-" + k), cam: !!(p.av && p.av.cam) }))];
@@ -175,7 +177,12 @@
     if (all.length > 4) { cx.fillStyle = "#fff"; cx.font = "600 15px Figtree, sans-serif"; cx.fillText(`+ ${all.length - 4} more`, COL.x + 4, H - 6); }
   }
   const i_faces = () => { const i = info(); return !i || i.faces !== false; }; // the admin can leave the cameras out (class options)
-  function paint() { cx.fillStyle = "#0b1f3a"; cx.fillRect(0, 0, W, H); try { content(); } catch (e) { if (!V.drawErr) { V.drawErr = true; console.warn("record picture", e); } } faces(); }
+  function mark() { // a small, faint Satya Academy logo in the corner of the board
+    if (!LOGO.complete || !LOGO.naturalWidth) return; const b = SEEN || BOX, s = 26, x = b.x + 12, y = b.y + b.h - s - 10;
+    cx.save(); cx.globalAlpha = 0.45; cx.fillStyle = "#3f639c"; cx.font = "700 15px Figtree, sans-serif"; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText("Satya Academy", x + s + 7, y + s / 2 + 1);
+    cx.beginPath(); cx.roundRect(x, y, s, s, 6); cx.clip(); cx.drawImage(LOGO, x, y, s, s); cx.restore();
+  }
+  function paint() { SEEN = null; cx.fillStyle = "#0b1f3a"; cx.fillRect(0, 0, W, H); try { content(); } catch (e) { if (!V.drawErr) { V.drawErr = true; console.warn("record picture", e); } } mark(); faces(); }
   const WORKER = `setInterval(() => postMessage(0), ${1000 / FPS})`;
 
   async function start(byItself) {
