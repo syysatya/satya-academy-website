@@ -207,7 +207,7 @@ export default {
     // Teacher payroll and payslips. Before handleTeachers (both use /api/teach/).
     const payroll=await handlePayroll(request,env);
     if(payroll)return payroll;
-    const tpay=await handleTeacherPayment(request,env); // UPI details of hired teachers
+    const tpay=await handleTeacherPayment(request,env); // UPI or bank details of hired teachers
     if(tpay)return tpay;
     const teachers=await handleTeachers(request,env);
     if(teachers)return teachers;
