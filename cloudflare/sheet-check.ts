@@ -28,9 +28,16 @@ function splitBar(s: string): string[] {
   return out.map((x) => x.trim()).filter(Boolean);
 }
 
+// "@answers: 3" on a line of its own: a student may see the answer of a question after 3 wrong tries; "@answers: off": never.
+// Without the line it is 3 in Calculus II and off in every other course.
+const ANSWERS_LINE = /^@answers:[ \t]*(off|\d+)[ \t]*$/m;
+export function revealAfter(source: string, course: unknown): number {
+  const m = String(source || "").match(ANSWERS_LINE);
+  return m ? (m[1] === "off" ? 0 : Math.min(20, Number(m[1]))) : /^calculus ii$/i.test(String(course || "").trim()) ? 3 : 0;
+}
 export function parseSheet(source: string): { md: string; blanks: Blank[] } {
   const blanks: Blank[] = [];
-  const md = String(source || "").replace(/\r\n?/g, "\n").replace(BLANK, (_m, type: BlankType, body: string) => {
+  const md = String(source || "").replace(/\r\n?/g, "\n").replace(ANSWERS_LINE, "").replace(BLANK, (_m, type: BlankType, body: string) => {
     const id = "b" + (blanks.length + 1), parts = splitBar(body);
     if (type === "pick") {
       const options = parts.map((p) => p.replace(/\*$/, "").trim());

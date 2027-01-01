@@ -57,7 +57,7 @@ async function viewCourse(id) {
     ${c.archivedAt ? "" : `<button class="btn ${c.published ? "secondary" : ""}" id="pubtoggle" type="button">${c.published ? "Unpublish" : "Publish course"}</button>`}</div></div>
   ${c.archivedAt ? `<div class="banner bad"><div><strong>This course is archived.</strong> Students can't see it. Restore it to use it again, or delete it permanently.</div><div class="actions" style="margin:0"><button class="btn secondary small" id="restore" type="button">Restore course</button><button class="btn danger small" id="delforever" type="button">Delete permanently…</button></div></div>` : ""}
   ${draftWarn ? `<div class="banner warn"><div><strong>${d.students.length} enrolled student${d.students.length === 1 ? " can't" : "s can't"} see this course</strong> because it is a draft.</div><button class="btn small" id="pubnow" type="button">Publish now</button></div>` : ""}
-  <div class="tabs subtabs" role="tablist">${[["content", "Content"], ["homework", `Course practice (${d.assignments.length})`], ["students", `Students (${d.students.length})`], ["units", "Units & progress"], ["settings", "Settings"]].map(([k, l]) => `<button role="tab" aria-selected="${courseTab === k}" data-ctab="${k}">${l}</button>`).join("")}</div>
+  <div class="tabs subtabs" role="tablist">${[["content", "Content"], ["homework", `Course practice (${d.assignments.length})`], ["students", `Students (${d.students.length})`], ["units", "Units & progress"], ["settings", "Settings"], ...(hasStudio(c.title) ? [["studio", "Content status"]] : [])].map(([k, l]) => `<button role="tab" aria-selected="${courseTab === k}" data-ctab="${k}">${l}</button>`).join("")}</div>
   <div id="ctab"></div>`;
   $("#back").addEventListener("click", () => { openCourse = null; O = null; render(); });
   document.querySelectorAll("[data-ctab]").forEach((b) => b.addEventListener("click", () => { if (b.dataset.ctab === "units") { tab = "curriculum"; curriculumCourse = id; render(); return; } courseTab = b.dataset.ctab; render(); }));
@@ -70,6 +70,7 @@ async function viewCourse(id) {
   if (courseTab === "homework") courseHomework(id, d);
   else if (courseTab === "students") courseStudents(id, d);
   else if (courseTab === "settings") courseSettings(id, c, d);
+  else if (courseTab === "studio" && hasStudio(c.title)) courseStudio(id);
   else drawOutline(id);
 }
 function deleteForever(c) {
