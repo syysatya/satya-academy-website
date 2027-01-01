@@ -62,24 +62,32 @@
 
   // ---- What people see ----
   const css = document.createElement("style");
-  css.textContent = `.vr-badge{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:94;background:#c62828;color:#fff;border-radius:99px;padding:.25rem .8rem;font-size:.82rem;font-weight:700;display:flex;gap:.6rem;align-items:center}
-    .vr-badge[hidden],.vr-ask[hidden]{display:none}.vr-badge button{background:#fff;color:#a01c1c;border:0;border-radius:99px;padding:.15rem .65rem;font:inherit;cursor:pointer}
+  css.textContent = `.vr-badge{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:94;background:#123057;color:#dfeaf9;border-radius:99px;padding:.3rem .9rem;font-size:.82rem;font-weight:600}
+    .vr-badge[hidden],.vr-ask[hidden],.vr-btn[hidden],.vr-chip[hidden]{display:none!important}
+    .vr-btn{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#9db4d6;font:600 12px system-ui;font-variant-numeric:tabular-nums;padding:2px;cursor:pointer;border-radius:99px}
+    .vr-btn i{width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:2px solid #9db4d6;display:grid;place-items:center}.vr-btn i::before{content:"";width:16px;height:16px;border-radius:50%;background:#e5484d;transition:.15s}
+    .vr-btn[aria-pressed=true] i::before{width:11px;height:11px;border-radius:3px}.vr-btn:hover i{border-color:#fff}.vr-btn:disabled{opacity:.5}.vr-btn.no{opacity:.55}.vr-btn:focus-visible{outline:2px solid #8bb8ff}
+    .vr-chip{flex:none;display:inline-flex;align-items:center;gap:5px;color:#9db4d6;font:600 12px system-ui}.vr-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#c9666a}
+    .cb-rail .vr-btn{width:42px;height:auto;flex-direction:column;gap:2px;font-size:10px;border-radius:12px}.cb-rail .vr-chip{flex-direction:column;gap:3px;font-size:10px;padding:4px 0}body.v2 #recbadge{display:none}
     .vr-ask{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:93;background:var(--surface,#fff);color:var(--ink,inherit);border:2px solid #c62828;border-radius:14px;padding:.8rem 1rem;max-width:min(440px,92vw);box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:.92rem}
     .vr-ask p{margin:.2rem 0 .6rem}.vr-ask [data-n]{background:#fff;color:#12315c;border-color:#fff}.vr-ask .row{display:flex;gap:.5rem;flex-wrap:wrap}`;
   document.head.appendChild(css);
   const badge = Object.assign(document.createElement("div"), { className: "vr-badge", hidden: true }); badge.setAttribute("role", "status");
   const ask = Object.assign(document.createElement("div"), { className: "vr-ask", hidden: true }); ask.setAttribute("role", "dialog"); ask.setAttribute("aria-label", "Record this class");
   document.body.append(badge, ask);
-  const btn = Object.assign(document.createElement("button"), { type: "button", className: "btn secondary small", id: "vrecbtn", hidden: true }); { const menu = $("#p-teach"); if (menu) { btn.className = "btn"; menu.querySelector("h4").after(btn); } else $("#avbar").append(btn); } // Teacher controls menu (•••)
-  // Why this class can't be recorded, written under the button (a greyed-out button alone explains nothing).
-  const why = Object.assign(document.createElement("p"), { hidden: true, id: "vrecwhy" }); why.style.cssText = "margin:0 0 .4rem;padding:0 .8rem;max-width:230px;font-size:.8rem;line-height:1.35;color:#ffd48a;white-space:normal"; btn.after(why); btn.setAttribute("aria-describedby", "vrecwhy");
+  // One round record button at the top right (teacher). Everyone else sees a small, still "Rec" mark: quiet, but always there while recording.
+  const btn = Object.assign(document.createElement("button"), { type: "button", className: "vr-btn", id: "vrecbtn", hidden: true }); btn.innerHTML = "<i></i><span></span>";
+  const chip = Object.assign(document.createElement("span"), { className: "vr-chip", id: "vrecchip", hidden: true, textContent: "Rec" }); chip.setAttribute("role", "status");
+  const seat = () => { const r = document.body.classList.contains("cb-full") && $(".cb-rail"), at = r || $(".cb-head"); if (btn.parentNode !== at) r ? r.prepend(btn, chip) : at.append(chip, btn); }; // full screen hides the header
+  seat(); new MutationObserver(seat).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   const blocked = (i) => (!i.ok ? i.why : supported() ? "" : "Class video needs Chrome or Edge on a computer.");
   btn.onclick = () => (V.on ? byHand() : start());
   const clock = () => { const s = Math.floor((Date.now() - V.at) / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   function draw() {
     const i = info();
-    btn.hidden = !i; if (i) { btn.textContent = V.on ? "⏹ Stop recording" : "⏺ Record class"; btn.disabled = V.busy; const no = V.on ? "" : blocked(i); btn.title = no || "Clean video of the board, the cameras and the voices, for revision. Saved in the cloud."; btn.style.opacity = no ? ".7" : ""; why.hidden = !no; if (why.textContent !== no) why.textContent = no; } else why.hidden = true;
-    if (V.on) { badge.hidden = false; badge.innerHTML = `<span>● Recording class ${clock()}${V.waiting > 20e6 ? " · slow upload" : ""}</span><button type="button">Stop</button>`; badge.querySelector("button").onclick = byHand; }
+    const no = i && !V.on ? blocked(i) : "", lab = V.on ? "Stop recording" : "Record class"; btn.hidden = !i; btn.disabled = V.busy; btn.classList.toggle("no", !!no); btn.setAttribute("aria-pressed", String(V.on)); btn.setAttribute("aria-label", lab);
+    btn.title = no || (V.on ? "Recording the board, cameras and voices. Press to stop." : "Record class: the board, cameras and voices, for revision"); btn.lastChild.textContent = V.on ? clock() + (V.waiting > 20e6 ? " · slow" : "") : "";
+    const voice = !$("#recbadge").hidden; chip.hidden = V.on || !(V.seenOn || voice); chip.title = V.seenOn ? "This class is being recorded (board, video and voices)" : "Voices are recorded for class notes (audio only)"; chip.setAttribute("aria-label", chip.title);
     // A tab the page can't draw by itself: offer to add it, once per class.
     const show = V.on && !V.noShot && !V.shot && !!shotEl() && canShot();
     if (show && ask.hidden) {
@@ -97,9 +105,8 @@
   }
   function message(m) {
     if (m.t === "vask") { V.asked = true; const i = info(); if (i) { i.ok = true; i.why = ""; } if (!V.on && i) { V.wait = 0; if (!AV.on) toast("Satya Academy asked to record this class. Recording starts when you join the video."); auto(); } return draw(); }
-    if (V.on) return; // my own badge has the clock
-    clearTimeout(V.badgeT); badge.hidden = !m.on;
-    if (m.on) { badge.textContent = "● This class is being recorded (board, video and voices)"; V.badgeT = setTimeout(() => { badge.hidden = true; }, 45000); } // each piece renews it
+    clearTimeout(V.badgeT); V.seenOn = !!m.on; if (m.on) V.badgeT = setTimeout(() => { V.seenOn = false; draw(); }, 45000); // each piece renews it
+    if (!V.on) draw();
   }
 
   // ---- Sound: my microphone and everyone I hear. People and microphones change during class, so it is checked every second ----
@@ -220,7 +227,7 @@
   }
   function byHand() { stopped(true); stop(); } // the teacher stopped it: it stays off, also after a reload
   async function stop(again) {
-    if (!V.on) return; V.on = false; V.busy = true; V.later = true; clearInterval(V.tick); badge.hidden = true; draw();
+    if (!V.on) return; V.on = false; V.busy = true; V.later = true; clearInterval(V.tick); draw();
     const id = V.id; if (V.mr.state !== "inactive") V.mr.stop();
     await V.done; release();
     badge.hidden = false; badge.textContent = "Saving the class video… keep this page open";
