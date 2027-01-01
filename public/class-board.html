@@ -64,13 +64,13 @@ body{margin:0;display:flex;flex-direction:column;overflow:hidden}
 .qopt{display:flex;align-items:center;gap:.5rem;width:100%;text-align:left;margin:.3rem 0;padding:.5rem .7rem;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:inherit;font:inherit;cursor:pointer;position:relative;overflow:hidden}
 .qopt .bar{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--btn) 25%,transparent);z-index:0}.qopt>span{position:relative;z-index:1}
 .qopt.mine{outline:2px solid var(--btn)}.qopt.ok{outline:2px solid #1a8a3a}.qopt.bad{outline:2px solid #d62828}
-.qset{position:absolute;z-index:34;inset:2.6rem 0 0 0;overflow:auto;background:var(--bg,#f6f7fb);padding:1rem}.qset[hidden]{display:none}
+.qset{position:absolute;z-index:34;inset:var(--dk,2.6rem) 0 0 0;overflow:auto;background:var(--bg,#f6f7fb);padding:1rem}.qset[hidden]{display:none}
 .qset .qs-in{max-width:860px;margin:0 auto}
 /* Quiz drawing: everyone's quiz is laid out on the same 960-wide sheet (zoomed to fit), so ink sits on the same words on every screen. */
 .qs-frame{position:relative;margin:0 auto;overflow:hidden}#qann{position:absolute;top:0;z-index:2;touch-action:none;cursor:crosshair}#qann.off{pointer-events:none}#qann[hidden]{display:none}
-.cb-left:has(.qset:not([hidden])) .tbx{z-index:36}.cb-left:has(.qset:not([hidden])) .tbx>button:disabled,.cb-left:has(.qset:not([hidden])) .tbx>hr{display:none}.cb-left:has(#lsn:not([hidden])) .tbx>button:disabled,.cb-left:has(#lsn:not([hidden])) .tbx>hr{display:none}
+
 .qs-time{float:right;margin:0 0 .3rem .8rem;padding:.2rem .7rem;border-radius:999px;background:var(--surface2);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.qs-time.low{background:#b42318;color:#fff}
-#lsn{color-scheme:dark;--bg:#06152b;--surface:#0d2748;--surface2:#123057;--ink:#eaf1fb;--muted:#9db4d6;--line:#1d3a63;--btn:#2f6fd6;--btn-hover:#4b86ea;--link:#8bb8ff;--ok:#6ad39a;--ok-bg:#12372a;--warn:#f1b663;--warn-bg:#3b2d12;--bad:#ff8f86;--bad-bg:#3d1a18;flex:1;min-height:0;position:relative;background:var(--bg);color:var(--ink);border-radius:14px;overflow:hidden}#lsn[hidden]{display:none}#lscroll{position:absolute;inset:0;overflow:auto;padding:56px 14px 90px}
+#lsn{color-scheme:dark;--bg:#06152b;--surface:#0d2748;--surface2:#123057;--ink:#eaf1fb;--muted:#9db4d6;--line:#1d3a63;--btn:#2f6fd6;--btn-hover:#4b86ea;--link:#8bb8ff;--ok:#6ad39a;--ok-bg:#12372a;--warn:#f1b663;--warn-bg:#3b2d12;--bad:#ff8f86;--bad-bg:#3d1a18;flex:1;min-height:0;position:relative;background:var(--bg);color:var(--ink);border-radius:14px;overflow:hidden}#lsn[hidden]{display:none}#lscroll{position:absolute;inset:0;overflow:auto;padding:14px 14px 30px}
 #lsframe{margin:0 auto}#lsbody{padding:1.3rem 1.8rem;overflow:hidden}#lsbody h1{font-size:1.7rem;margin:.1rem 0 .3rem}#lsbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;max-width:960px;margin:0 auto .7rem}
 #lann{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}#lann.off{pointer-events:none}
 .cb-hb{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}.cb-hb[hidden]{display:none}.cb-hb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -134,33 +134,30 @@ body.v2 .cb-left{position:relative;border-radius:14px;overflow:hidden}
 body.v2 .cb-tabbar{background:#06152b;border:0}
 body.v2 #board .sb{border:0;border-radius:14px}
 body.v2 #board .sb-bar,body.v2 #anntools{display:none!important}
-.tbx{position:absolute;width:max-content;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px);box-sizing:border-box;gap:2px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(12,29,58,.3);color:#0c1d3a}
-.tbx>button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer;position:relative;font-size:1.05rem}
-.tbx>button:hover{background:#eef3fb}.tbx>button[aria-pressed=true]{background:#dce8fd;color:#0f47a1}
-.tbx>button:disabled{opacity:.3;cursor:not-allowed}
-.tbx hr{border:0;border-left:1px solid #dbe4f1;margin:6px 3px;height:28px;width:0}
+/* One tool row above the board: pens · microphone, camera, screen · geometry. It never lies over the writing. fitDock() decides what fits. */
+.dock{position:relative;z-index:38;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;min-height:46px;padding:3px 6px;box-sizing:border-box;background:#0b2243;color:#e6eefb}
+.dock.two{grid-template-columns:auto auto;justify-content:space-between;row-gap:2px}.dock.two .cb-pill{grid-column:1/-1;grid-row:1;justify-self:center}
+.dock.mid{grid-template-columns:auto auto auto;justify-content:center}.dock .pband{justify-self:end}.dock.two .pband{justify-self:start}.dock.two .tbx{justify-self:end}
+.tbx{position:relative;justify-self:start;display:flex;align-items:center;gap:1px;height:38px;padding:0 5px;border-radius:14px;background:rgba(255,255,255,.07)}
+.tbx>button{width:var(--tb,30px);height:34px;border-radius:8px;display:grid;place-items:center;border:0;padding:0;background:none;color:inherit;cursor:pointer;position:relative;font-size:1.05rem}
+.tbx>button:hover{background:rgba(255,255,255,.12)}.tbx>button[aria-pressed=true]{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}.tbx>button:focus-visible{outline:2px solid #8bb8ff;outline-offset:-2px}
+.tbx>button.ov,.tbx>button:disabled,.tbx>hr,.tbx>:is([data-k=pen],[data-k=hl],[data-k=color],[data-k=eraser],[data-k=laser],[data-k=select],[data-k=undo],[data-k=redo]){display:none}
 .tbx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tbx .sw{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(12,29,58,.35)}
-.tbx .more::after{content:"";position:absolute;right:4px;bottom:4px;border:3px solid transparent;border-right-color:#94a3b8;border-bottom-color:#94a3b8}
-.tbx-pop{position:absolute;bottom:calc(100% + 4px);background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:6px;display:flex;gap:4px;flex-wrap:wrap;color:#0c1d3a;z-index:8}
+.tbx-pop{position:absolute;top:calc(100% + 4px);background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:6px;display:flex;gap:4px;flex-wrap:wrap;color:#0c1d3a;z-index:8}
 .tbx-pop[hidden]{display:none}.tbx-pop button{min-width:38px;height:38px;border-radius:9px;border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0 8px;color:inherit;font:inherit;font-size:.9rem}
 .tbx-pop button:hover{background:#eef3fb}.tbx-pop button[aria-pressed=true]{background:#dce8fd}
 .tbx-pop.gp{display:grid;grid-template-columns:repeat(4,78px);gap:4px;width:max-content!important;max-width:calc(100vw - 32px)}.tbx-pop.gp[hidden]{display:none}
 .tbx-pop.gp button{height:64px;min-width:0;padding:4px 2px;flex-direction:column;justify-content:center;gap:3px;font-size:.72rem;line-height:1.1;text-align:center}.tbx-pop.gp svg{width:28px;height:28px}
 .tbx-pop.gp button.wide{grid-column:1/-1;height:34px;flex-direction:row;justify-content:flex-start;font-size:.85rem;padding:0 10px}
-.tbx-hint{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:#0c1d3a;color:#fff;font-size:13px;padding:5px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;max-width:calc(100vw - 40px);overflow:hidden;text-overflow:ellipsis}.tbx-hint[hidden],.tbx:has(.tbx-pop:not([hidden])) .tbx-hint{display:none}
-.tbx.high .tbx-hint{bottom:auto;top:calc(100% + 8px)}@media (max-width:560px){.tbx-pop.gp{grid-template-columns:repeat(4,minmax(0,74px))}}
-.tbx-grip{height:40px;width:16px;border:0;background:none;cursor:grab;display:grid;place-items:center;color:#94a3b8;touch-action:none;padding:0}
-.tbx-grip:active{cursor:grabbing}.tbx-grip span{width:4px;height:22px;border-radius:2px;background:currentColor;box-shadow:-5px 0 0 currentColor;display:block;margin-left:5px}
-.tbx-min{width:22px!important;font-size:.8rem!important;color:#64748b!important}
-.tbx.mini>button:not([data-k=minmax]):not([aria-pressed=true]),.tbx.mini>hr{display:none}
-.tbx.high .tbx-pop{bottom:auto;top:calc(100% + 4px)}.tbx.high .tbx-tip{bottom:auto;top:48px}
-.tbx-tip{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.12s;z-index:9}
+.tbx-hint{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);background:#0c1d3a;color:#fff;font-size:13px;padding:5px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;max-width:calc(100vw - 40px);overflow:hidden;text-overflow:ellipsis}.tbx-hint[hidden],.tbx:has(.tbx-pop:not([hidden])) .tbx-hint{display:none}
+@media (max-width:560px){.tbx-pop.gp{grid-template-columns:repeat(4,minmax(0,74px))}}
+.tbx-tip{position:absolute;top:40px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0c1d3a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;opacity:0;transition:.12s;z-index:9}
 .tbx>button:hover .tbx-tip{opacity:1}.tbx:has(.tbx-pop:not([hidden])) .tbx-tip{opacity:0!important}
 body.v2 .cb-side{background:#0d2748;border:0;border-radius:14px;color:#eaf1fb}
 body.v2 .cb-side .tab{color:#9db4d6}body.v2 .cb-side .tab[aria-selected=true]{color:#fff}
 body.v2 .chat-form input{background:#06152b;color:#eaf1fb;border-color:#1d3a63}
-.cb-pill{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:7;display:flex;gap:4px;background:rgba(13,39,72,.95);border-radius:999px;padding:5px;box-shadow:0 6px 20px rgba(6,21,43,.35)}
+.cb-pill{display:flex;gap:4px;background:#163a68;border-radius:999px;padding:5px}
 .cb-pill{align-items:center;justify-content:center;gap:2px!important;padding:3px 6px!important}
 .cb-pill .btn{border-radius:999px!important;background:transparent!important;color:#fff!important;border:0!important;min-width:34px;height:30px;padding:0 8px!important;margin:0!important;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center}
 .cb-pill .btn[hidden]{display:none!important}
@@ -170,20 +167,19 @@ body.v2 .chat-form input{background:#06152b;color:#eaf1fb;border-color:#1d3a63}
 .cb-pill #avscreen[aria-pressed=true],.cb-pill #handbtn[aria-pressed=true]{background:#2f6fd6!important}
 .cb-pill[hidden]{display:none}
 /* Pen band (OneNote-style): ready pens and highlighters, top left beside the microphone / camera pill */
-.pband{position:absolute;top:10px;left:10px;z-index:7;display:flex;align-items:center;gap:1px;box-sizing:border-box;height:38px;padding:0 6px;background:rgba(13,39,72,.95);border-radius:14px;box-shadow:0 6px 20px rgba(6,21,43,.35)}
-.pband button{flex:1 1 30px;width:30px;min-width:22px;height:34px;padding:0;border:0;border-radius:8px;background:none;color:#e6eefb;cursor:pointer;display:grid;place-items:center}
+.pband{position:relative;display:flex;align-items:center;gap:1px;box-sizing:border-box;height:38px;padding:0 5px;border-radius:14px;background:rgba(255,255,255,.07)}
+.pband button{position:relative;flex:none;width:var(--tb,30px);height:34px;padding:0;border:0;border-radius:8px;background:none;color:#e6eefb;cursor:pointer;display:grid;place-items:center}
 .pband button:hover{background:rgba(255,255,255,.12)}.pband button:focus-visible{outline:2px solid #8bb8ff;outline-offset:-2px}.pband button:disabled{opacity:.3;cursor:not-allowed}
 .pband button[aria-pressed=true]{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
 .pband svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pband .ink svg{width:20px;height:28px;stroke:#fff;stroke-width:1.3}
 .pband i{flex:none;width:1px;height:22px;margin:0 3px;background:rgba(255,255,255,.25)}
-@media (max-width:560px){.pband:not(.shut){padding:0 3px;gap:0}.pband:not(.shut) button{min-width:0;flex-basis:18px}.pband i{margin:0 1px}.pband .ink svg{width:16px;height:26px}.pband svg{width:15px}}
-.pband.shut{padding:0 3px}.pband.shut>:not([data-pb=open]),.pband:not(.shut)>[data-pb=open]{display:none}
-.cb-left:has(.qset:not([hidden])) .pband{z-index:36}
-.cb-left:has(.pband:not(.shut)) .tbx>:is([data-k=pen],[data-k=hl],[data-k=eraser],[data-k=laser],[data-k=select],[data-k=undo]){display:none}
-.pbpop{position:absolute;z-index:37;width:212px;box-sizing:border-box;padding:10px;background:#fff;color:#0c1d3a;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.3);font-size:.8rem}.pbpop[hidden]{display:none}
+.pband button.ov,.pband[data-lv="4"] i{display:none}
+.pband .grp::after,.tbx>.more::after{content:"";position:absolute;right:2px;bottom:3px;border:3px solid transparent;border-right-color:#9db4d6;border-bottom-color:#9db4d6}
+.pband button,.tbx>button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pbpop{position:absolute;z-index:39;width:212px;box-sizing:border-box;padding:10px;background:#fff;color:#0c1d3a;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.3);font-size:.8rem}.pbpop[hidden]{display:none}
 .pbpop div{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:4px 0 8px}.pbpop div.w{grid-template-columns:repeat(5,1fr);margin-bottom:0}
 .pbpop button{height:30px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;min-width:0;padding:0;cursor:pointer;display:grid;place-items:center}.pbpop button:hover{background:#eef3fb}.pbpop button[aria-pressed=true]{background:#dce8fd;box-shadow:inset 0 0 0 1.5px #2f6fd6}
-.pbpop span{display:block;border-radius:50%;box-shadow:0 0 0 1px rgba(12,29,58,.2)}.pbpop button.row{width:100%;justify-content:start;padding:0 8px;font-size:.88rem}
+.pbpop span{display:block;border-radius:50%;box-shadow:0 0 0 1px rgba(12,29,58,.2)}.pbpop .set button{height:36px}.pbpop .set svg{width:20px;height:28px;fill:none;stroke:#0c1d3a;stroke-width:1.3}.pbpop button.row svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pbpop button.row{display:flex;align-items:center;gap:8px;width:100%;justify-content:start;padding:0 8px;font-size:.88rem}
 .cb-rail{width:56px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-left:1px solid #1d3a63}
 .cb-rail{overflow-y:auto;scrollbar-width:none}.cb-rail::-webkit-scrollbar{display:none}
 .cb-rail button,.cb-rail a{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#9db4d6;background:none;border:0;cursor:pointer;font-size:1.15rem;position:relative;text-decoration:none}
@@ -236,10 +232,7 @@ body.v2 .cb-main{padding:0 8px 6px;gap:6px}body.v2 .cb-left{flex:1 1 0;min-heigh
 body.v2 .cb-side .cb-pane{min-height:0;flex:0 1 22vh}body.v2 .cb-side .chat-list{min-height:0}body.v2 #avjoin{padding:6px}body.v2 #avstart{padding:.45rem 1rem}
 .cb-rail{width:auto;flex-direction:row;border-left:0;border-top:1px solid #1d3a63;padding:4px 0 0;overflow-x:auto}.cb-rail button,.cb-rail a{flex:0 0 40px;height:38px}
 .cb-view{inset:0;border-radius:0}.cb-view header{flex-wrap:wrap}
-/* Phones: drawing tools sit along the bottom, two short rows; mic/camera on the left, pages beside the zoom buttons. */
-.tbx{left:8px;transform:none;width:calc(100% - 16px);max-width:none;padding:3px;gap:1px;bottom:8px}.tbx>button{width:36px;height:36px}.tbx hr,.tbx-tip{display:none}.tbx-grip{height:36px}
-.tbx.mini{width:auto}.tbx-pop{left:0!important;right:auto!important;bottom:calc(100% + 6px);max-width:100%}.tbx.high .tbx-pop{top:calc(100% + 6px)}
-.cb-pill{left:8px;transform:none}body.v2 .cb-pnav,.cb-pg{top:52px!important}}
+}
 @media (max-width:560px){body.v2 .cb-head .cb-brand{font-size:0;gap:0}} /* logo only, so the tabs fit */
 .ppl li{flex-wrap:wrap}.ppl .away-h{background:none;font-weight:700;opacity:.75;font-size:.8rem}.ppl .away{opacity:.6}
 .own-tabs{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto}.own-tabs button{border:0;border-radius:999px;padding:6px 14px;background:#123057;color:#cfe0f7;font:600 13px system-ui;white-space:nowrap;cursor:pointer}.own-tabs button[aria-pressed=true]{background:#2f6fd6;color:#fff}
@@ -247,16 +240,16 @@ body.ownboard .cb-side,body.ownboard .cb-pill,body.ownboard #r-chat,body.ownboar
 body.v2 .cb-pane{flex:1;min-height:0;background:#0d2748;border-radius:14px;display:flex;flex-direction:column}
 body.v2 .cb-pane::before{content:attr(data-h);display:block;padding:12px 14px;font-weight:700;border-bottom:1px solid #1d3a63}
 body.v2 .chat-list{flex:1;overflow:auto;padding:12px}
-.cb-zoom{position:absolute;right:12px;top:12px;z-index:6;display:flex;flex-direction:column;gap:6px}
+.cb-zoom{position:absolute;right:12px;top:calc(var(--dk,0px) + 10px);z-index:6;display:flex;flex-direction:column;gap:6px}
 .cb-zoom button,.cb-pg button{border:0;cursor:pointer}
 .cb-zoom button{width:38px;height:38px;border-radius:50%;background:#fff;color:#0c1d3a;box-shadow:0 2px 10px rgba(12,29,58,.15);font-size:18px;display:grid;place-items:center}
-.cb-pg{position:absolute;right:62px;top:12px;z-index:6;display:flex;gap:6px;align-items:center;background:rgba(13,39,72,.92);color:#fff;border-radius:999px;padding:4px 8px;font-size:13px}
+.cb-pg{position:absolute;right:62px;top:calc(var(--dk,0px) + 10px);z-index:6;display:flex;gap:6px;align-items:center;background:rgba(13,39,72,.92);color:#fff;border-radius:999px;padding:4px 8px;font-size:13px}
 .cb-pg button{width:26px;height:26px;border-radius:50%;background:none;color:#fff;font-size:15px}.cb-pg button:hover{background:rgba(255,255,255,.15)}
 .cb-view{position:fixed;inset:4vh 4vw;z-index:80;background:#06152b;border:1px solid #1d3a63;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
 .cb-view header{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;color:#fff}.cb-view iframe{flex:1;border:0;background:#fff}
 body.embedv .cb-rail,body.embedv .cb-pill,body.embedv .pband,body.embedv .cb-side,body.embedv .cb-head .cb-brand,body.embedv #extbtn,body.embedv .cb-timer{display:none!important}
 body.v2 #board .sb-stage{--sb-desk:#ffffff}
-body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius:999px;padding:4px 8px;top:12px;bottom:auto;left:auto;right:62px;transform:none}
+body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius:999px;padding:4px 8px;top:calc(var(--dk,0px) + 10px);bottom:auto;left:auto;right:62px;transform:none}
 .cb-scrload{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#0c1d3a;color:#fff;font-size:15px;text-align:center}.cb-scrload[hidden]{display:none}
 .cb-scrload i{display:block;width:38px;height:38px;margin:0 auto 12px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:cbspin .8s linear infinite}@keyframes cbspin{to{transform:rotate(360deg)}}
 .cb-menu{position:fixed;z-index:60;width:max-content;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;background:#fff;color:#0c1d3a;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:8px;font-size:13px;z-index:9}
@@ -1926,7 +1919,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   // Media pill over the board: mic, camera, screen, hand.
   const pill = el("div", "cb-pill"); pill.id = "pill"; pill.setAttribute("aria-label", "Your microphone and camera");
   ["avmic", "avcam", "avscreen", "handbtn"].forEach((id) => { const b = q("#" + id); if (b) { b.innerHTML = { avmic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', avcam: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3"/></svg>', avscreen: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V7M9 10l3-3 3 3"/></svg>', handbtn: "✋" }[id]; pill.appendChild(b); } });
-  q(".cb-left").appendChild(pill);
+  const dock = el("div", "dock"); dock.appendChild(pill); q(".cb-left").prepend(dock);
+  new ResizeObserver(() => q(".cb-left").style.setProperty("--dk", dock.offsetHeight + "px")).observe(dock);
   const syncPill = () => { pill.querySelectorAll("#avmic,#avcam,#avscreen").forEach((b) => (b.hidden = q("#avbar").hidden)); };
   new MutationObserver(syncPill).observe(q("#avbar"), { attributes: true, attributeFilter: ["hidden"] }); syncPill();
   // Add menu: everything you can open in the class, in one place.
@@ -2011,34 +2005,8 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   tbx.innerHTML = B1("select", "Select · move · use the page underneath (V)") + B1("pen", "Pen (P)") + B1("hl", "Highlighter (H)")
     + `<button type="button" data-k="color" class="more"><span class="sw" id="tbxsw" style="background:#1f4fd1"></span><span class="tbx-tip">Colour &amp; size</span></button>`
     + GG.map(([k, t]) => B1(k, t, "more")).join("") + "<hr>" + B1("text", "Text (T)") + B1("eraser", "Eraser (E) · hold to delete all ink", "more") + B1("clear", "Clear my writing on this page") + B1("laser", "Laser pointer (X)") + B1("gap", "Insert space: drag down where you need room (on a PDF page: adds a blank page after it)") + B1("math", "Handwriting → maths: select your writing first (M)")
-    + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)");
-  // Move the toolbox anywhere on the board (drag the grip) or shrink it to the current tool, so it never covers the
-  // graph's equation list or a PDF. Position is remembered on this device.
-  const grip = el("button", "tbx-grip"); grip.type = "button"; grip.title = "Drag to move the toolbox · double-click to put it back at the bottom"; grip.setAttribute("aria-label", "Move toolbox"); grip.innerHTML = "<span></span>";
-  tbx.prepend(grip);
-  const minBtn = el("button", "tbx-min"); minBtn.type = "button"; minBtn.dataset.k = "minmax"; minBtn.title = "Shrink or expand the toolbox"; minBtn.setAttribute("aria-label", minBtn.title); minBtn.textContent = "▴";
-  tbx.appendChild(minBtn);
-  const TBX_KEY = "sa-tbx-pos3"; // reset: a bar along the bottom
-  const placeTbx = (x, y) => {
-    const box = q(".cb-left").getBoundingClientRect(), w = tbx.offsetWidth, hgt = tbx.offsetHeight;
-    x = Math.max(4, Math.min(box.width - w - 4, x)); y = Math.max(4, Math.min(box.height - hgt - 4, y));
-    tbx.style.left = x + "px"; tbx.style.top = y + "px"; tbx.style.bottom = "auto"; tbx.style.transform = "none";
-    tbx.classList.toggle("high", y + hgt / 2 < box.height / 2); // pop-ups open below when the bar is near the top
-    return [x, y];
-  };
-  const saveTbx = () => { try { localStorage.setItem(TBX_KEY, JSON.stringify({ x: parseFloat(tbx.style.left) || 12, y: parseFloat(tbx.style.top) || 0, mini: tbx.classList.contains("mini") })); } catch (e) {} };
-  minBtn.addEventListener("click", (e) => { e.stopPropagation(); tbx.classList.toggle("mini"); minBtn.textContent = tbx.classList.contains("mini") ? "▾" : "▴"; tbx.querySelectorAll(".tbx-pop").forEach((p) => (p.hidden = true)); if (tbx.style.top) placeTbx(parseFloat(tbx.style.left), parseFloat(tbx.style.top)); saveTbx(); });
-  grip.addEventListener("pointerdown", (e) => {
-    e.preventDefault(); grip.setPointerCapture(e.pointerId);
-    const r = tbx.getBoundingClientRect(), box = q(".cb-left").getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
-    const mv = (ev) => placeTbx(ev.clientX - box.left - dx, ev.clientY - box.top - dy);
-    const up = () => { grip.removeEventListener("pointermove", mv); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up); saveTbx(); };
-    grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
-  });
-  grip.addEventListener("dblclick", () => { ["left", "top", "bottom", "transform"].forEach((k) => tbx.style.removeProperty(k)); tbx.classList.remove("high"); try { localStorage.removeItem(TBX_KEY); } catch (e) {} });
-  q(".cb-left").appendChild(tbx);
-  try { const sv = JSON.parse(localStorage.getItem(TBX_KEY) || "null"); if (sv) { if (sv.mini) { tbx.classList.add("mini"); minBtn.textContent = "▾"; } requestAnimationFrame(() => placeTbx(sv.x, sv.y)); } } catch (e) {}
-  window.addEventListener("resize", () => { if (tbx.style.top) placeTbx(parseFloat(tbx.style.left), parseFloat(tbx.style.top)); });
+    + "<hr>" + B1("undo", "Undo (Ctrl+Z)") + B1("redo", "Redo (Ctrl+Y)") + `<button type="button" data-k="over" class="more" aria-label="More tools"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span class="tbx-tip">More tools</span></button>`;
+  dock.appendChild(tbx);
   const popC = el("div", "tbx-pop"), popE = el("div", "tbx-pop"); [popC, popE].forEach((p) => { p.hidden = true; p.style.width = "190px"; tbx.appendChild(p); });
   const COLS = [["#1b1d24", "Black"], ["#1f4fd1", "Blue"], ["#d62828", "Red"], ["#1a8a3a", "Green"]];
   // Group class: the student's own colour joins the four inks and is the one they start with.
@@ -2055,8 +2023,16 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
     const now = B.board ? B.board.ink().tool : "";
     return Object.entries(GEO.TOOLS).filter(([, d]) => d.g === g).map(([k, d]) => [k, d.t, GEO.icon(k)]).concat(EXTRA[g] || []).map(([k, t, i]) => `<button type="button" data-shape="${k}" aria-pressed="${k === now}">${i}<span>${t}</span></button>`).join("");
   };
-  const openGroup = (g, b) => { const was = !popG.hidden && popG.dataset.g === g; closePops(); if (was) return; popG.innerHTML = groupHtml(g); popG.dataset.g = g; popG.hidden = false; // kept whole on the screen
-    popG.style.left = "0px"; const x = popG.getBoundingClientRect().left, r = b.getBoundingClientRect(), w = popG.offsetWidth; popG.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) - x + "px"; };
+  // What does not fit in the row is listed here, with names. A tool picked from the list takes a place in the row.
+  const ORDER = ["lines", "poly", "circ", "tri", "text", "angles", "graph", "geo", "solid", "gset", "math", "gap", "clear"], OVT = { text: "Text", math: "Writing → maths", gap: "Insert space", clear: "Clear mine", geo: "Instruments", graph: "Axes", solid: "3D solids", gset: "Labels", lines: "Lines", angles: "Angles", tri: "Triangles", poly: "Polygons", circ: "Circles" };
+  const toolB = (k) => tbx.querySelector(`:scope>[data-k="${k}"]`), overflow = () => ORDER.filter((k) => toolB(k).classList.contains("ov") && !toolB(k).disabled);
+  function fitTools(room, w) {
+    const L = ORDER.filter((k) => !toolB(k).disabled), n = Math.floor((room - 10) / (w + 1)), show = L.length <= n ? L : L.slice(0, Math.max(1, n - 1));
+    ORDER.forEach((k) => toolB(k).classList.toggle("ov", !show.includes(k))); toolB("over").classList.toggle("ov", show.length === L.length); tbx.style.display = L.length ? "" : "none";
+  }
+  const promote = (k) => { const i = ORDER.indexOf(k); if (i < 1 || !toolB(k).classList.contains("ov")) return; ORDER.splice(i, 1); ORDER.unshift(k); fitDock(); };
+  const place = (p, b) => { const box = q(".cb-left").getBoundingClientRect(), x = tbx.getBoundingClientRect().left, r = b.getBoundingClientRect(); p.style.left = "0px"; const w = p.offsetWidth; p.style.left = Math.max(box.left + 6, Math.min(box.right - w - 6, r.left + r.width / 2 - w / 2)) - x + "px"; }; // whole inside the board
+  const openGroup = (g, b) => { const was = !popG.hidden && popG.dataset.g === g; closePops(); if (was) return; popG.innerHTML = groupHtml(g); popG.dataset.g = g; popG.hidden = false; place(popG, b); };
   B.geoHint = (t) => { hint.textContent = t; hint.hidden = !t; };
   popE.style.width = "auto"; popE.innerHTML = '<button type="button" data-inkall style="color:#b42318;white-space:nowrap">🗑️ Delete all ink</button>';
   const LABEL = { select: "Select", pen: "Pen", hl: "Highlighter", eraser: "Eraser", text: "Text", laser: "Laser", lasso: "Lasso select", gap: "Insert space", line: "Straight line", arrow: "Arrow", rect: "Rectangle", ellipse: "Circle", undo: "Undo", redo: "Redo", page: "Add a page" };
@@ -2066,7 +2042,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   let cur = "pen";
   const press = (k) => { cur = k; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k || b.dataset.k === ({ line: "lines", arrow: "lines", rect: "poly", ellipse: "circ" }[k] || (GEO.TOOLS[k] || {}).g)))); };
   const closePops = () => [popC, popG, popE].forEach((p) => (p.hidden = true));
-  const openTPop = (p, b) => { const was = !p.hidden; closePops(); if (was) return; p.style.left = Math.max(0, b.offsetLeft - 60) + "px"; p.hidden = false; };
+  const openTPop = (p, b) => { const was = !p.hidden; closePops(); if (was) return; p.hidden = false; place(p, b.offsetWidth ? b : tbx); };
   const annOn = (on) => { if (!!ANN.on !== on) q("#annpen").click(); };
   window.TBX = { pick(k) {
     closePops();
@@ -2083,8 +2059,10 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
     if (!["undo", "redo", "page"].includes(k)) press(k);
   } };
   tbx.addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b || b.disabled || b === grip || b.dataset.k === "minmax") return;
+    const b = e.target.closest("button"); if (!b || b.disabled || false) return;
     if (b.dataset.k === "color") return openTPop(popC, b);
+    if (b.dataset.k === "over") { const was = !popG.hidden && popG.dataset.g === "over"; closePops(); if (was) return; popG.innerHTML = overflow().map((k) => `<button type="button" data-ov="${k}">${ICON[k]}<span>${OVT[k]}</span></button>`).join(""); popG.dataset.g = "over"; popG.hidden = false; return place(popG, b); }
+    if (b.dataset.ov) { const k = b.dataset.ov; closePops(); if (["math", "gap", "clear"].includes(k)) return toolB(k).click(); promote(k); e.stopPropagation(); return toolB(k).click(); }
     if (GG.some((g) => g[0] === b.dataset.k)) return openGroup(b.dataset.k, b);
     if (b.dataset.gset != null) { const [k, v] = b.dataset.gset.split(":"); if (k === "unit") gset.unit = v; else gset.letters = !gset.letters; try { localStorage.setItem("sa-geo1", JSON.stringify(gset)); } catch (x) {} if (B.board) B.board.setGeometry(gset); popG.innerHTML = groupHtml("gset"); e.stopPropagation(); return; }
     if (b.dataset.k === "math") { closePops(); return inkToMath(); }
@@ -2133,44 +2111,52 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   let lastStage = null;
   setInterval(() => {
     const st = onStage();
-    if (st !== lastStage) { lastStage = st; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => { b.disabled = st && BOARD_ONLY.includes(b.dataset.k); }); press(st ? (ANN.on ? "pen" : "select") : cur === "select" && !native("Select") ? "pen" : cur); }
+    if (st !== lastStage) { lastStage = st; tbx.querySelectorAll(":scope>button[data-k]").forEach((b) => { b.disabled = st && BOARD_ONLY.includes(b.dataset.k); }); fitDock(); press(st ? (ANN.on ? "pen" : "select") : cur === "select" && !native("Select") ? "pen" : cur); }
     if (!st) { const bar = q("#board .sb-bar"); const on = bar && bar.querySelector('.sb-btn[aria-pressed="true"]'); if (on) { const lab = on.getAttribute("aria-label") || ""; const k = Object.keys(LABEL).find((x) => lab.startsWith(LABEL[x])); if (k && k !== cur && k !== "hand") press(k); } }
     if (window.PB) PB.sync();
   }, 400);
   press("pen");
-  // ===== Pen band, like OneNote's: one tap picks a ready pen or highlighter; tapping the picked one again changes its
-  // colour and thickness (kept on this device). While it is open the bottom toolbox leaves out the same tools. =====
+  // ===== Pen band, like OneNote's: one tap picks a ready pen or highlighter; tapping the picked one again, or a long press,
+  // changes its colour and thickness (kept on this device). When the board is narrow, a group folds into one button with a small
+  // corner mark: a long press (or a second tap) shows the rest. =====
+  let fitPens = () => 0;
+  function fitDock() { // called when the board, the pill or the kind of tab changes
+    const box = q(".cb-left").clientWidth; if (!box) return;
+    const w = matchMedia("(pointer:coarse)").matches ? 36 : 30, two = box < 620, P = pill.offsetWidth; dock.style.setProperty("--tb", w + "px"); dock.classList.toggle("two", two);
+    const mid = !two && onStage(); dock.classList.toggle("mid", mid); // no geometry on graphs, slides and websites: the pens get that room
+    const side = two ? (box - 24) / 2 : mid ? box - P - 84 : (box - P - 24) / 2, used = fitPens(side, w);
+    fitTools(two || mid ? box - (mid ? P : 0) - 24 - used : side, w);
+  }
   (function () {
     const KEY = "sa-penband1", PENS = [["#1b1d24", 6], ["#1f4fd1", 6], ["#1a8a3a", 6], ["#d62828", 6], ["#e8710a", 6], ["#1f4e79", 6]], HLS = [["#22e03a", 28], ["#ffe600", 28], ["#ff9a1f", 28], ["#ff2e63", 28], ["#7cc8f5", 28]];
     const PC = ["#1b1d24", "#6b7280", "#1f4fd1", "#1f4e79", "#0e9bb8", "#1a8a3a", "#6fbf1f", "#d62828", "#e8710a", "#8b4a1f", "#7a1fa2", "#d61f8d"], HC = ["#22e03a", "#ffe600", "#ff9a1f", "#ff2e63", "#7cc8f5", "#c79bff"], PW = [2, 3, 6, 9, 14], HW = [12, 18, 28, 40];
-    const S = { pen: PENS.map((x) => x.slice()), hl: HLS.map((x) => x.slice()), lp: -1, lh: 1, open: innerWidth > 820, openS: false };
+    const S = { pen: PENS.map((x) => x.slice()), hl: HLS.map((x) => x.slice()), lp: -1, lh: 1 };
     const good = (a, n) => Array.isArray(a) && a.length === n && a.every((x) => Array.isArray(x) && /^#[0-9a-f]{6}$/i.test(x[0]) && x[1] >= 1 && x[1] <= 60);
-    try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v) { if (good(v.pen, 6)) S.pen = v.pen; if (good(v.hl, 5)) S.hl = v.hl; if (S.hl[v.lh]) S.lh = v.lh; if (typeof v.open === "boolean") S.open = v.open; S.openS = v.openS === true; } } catch (e) {}
+    try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v) { if (good(v.pen, 6)) S.pen = v.pen; if (good(v.hl, 5)) S.hl = v.hl; if (S.hl[v.lh]) S.lh = v.lh; } } catch (e) {}
     let own = false; // a group student's own colour is for this class only, so it is never saved
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...S, pen: own ? S.pen.map((x, i) => (i ? x : PENS[0])) : S.pen })); } catch (e) {} };
     const penI = (c) => `<svg viewBox="0 0 20 28"><path d="M4 1h12v7H4z" fill="${c}"/><path d="M4 8h12l-1.5 9L10 26l-4.5-9z" fill="#0d2748"/><path d="M10 26v-8"/><circle cx="10" cy="16" r="1.5"/></svg>`;
     const hlI = (c) => `<svg viewBox="0 0 20 28"><path d="M3 1h14v9H3z" fill="${c}"/><path d="M3 10h14l-3.5 7h-7z" fill="#0d2748"/><path d="M6.5 17h7v5l-7 4z" fill="${c}"/></svg>`;
     const band = el("div", "pband"); band.setAttribute("role", "toolbar"); band.setAttribute("aria-label", "Pens");
     const Bt = (k, t, h, c = "") => `<button type="button" data-pb="${k}" class="${c}" title="${t}" aria-label="${t}">${h}</button>`;
-    band.innerHTML = Bt("open", "Show pens", ICON.pen) + Bt("undo", "Undo (Ctrl+Z)", ICON.undo) + Bt("select", "Select (V)", ICON.select) + Bt("lasso", "Lasso select (Q)", '<svg viewBox="0 0 24 24"><path stroke-dasharray="3.5 3" d="M7 17c-3-1.5-4-4-3-6.5C5.5 6 12 4 17 6s4.5 7 0 9c-3 1.3-7 1.3-10 0"/><path d="M7 17c0 2 1 3 2.5 3"/></svg>') + Bt("eraser", "Eraser (E) · tap again to clear ink", ICON.eraser) + "<i></i>"
+    band.innerHTML = Bt("undo", "Undo (Ctrl+Z)", ICON.undo) + Bt("redo", "Redo (Ctrl+Y)", ICON.redo) + Bt("select", "Select (V)", ICON.select) + Bt("lasso", "Lasso select (Q)", '<svg viewBox="0 0 24 24"><path stroke-dasharray="3.5 3" d="M7 17c-3-1.5-4-4-3-6.5C5.5 6 12 4 17 6s4.5 7 0 9c-3 1.3-7 1.3-10 0"/><path d="M7 17c0 2 1 3 2.5 3"/></svg>') + Bt("eraser", "Eraser (E) · tap again to clear ink", ICON.eraser) + "<i></i>"
       + S.pen.map((x, i) => Bt("pen" + i, "Pen " + (i + 1) + " · tap again for colour and thickness", "", "ink")).join("") + "<i></i>" + Bt("laser", "Laser pointer (X)", ICON.laser) + "<i></i>"
-      + S.hl.map((x, i) => Bt("hl" + i, "Highlighter " + (i + 1) + " · tap again for colour and thickness", "", "ink")).join("") + Bt("close", "Hide pens", '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>');
-    const box = q(".cb-left"), pp = el("div", "pbpop"); pp.hidden = true; box.append(band, pp);
-    const get = (k) => band.querySelector(`[data-pb="${k}"]`), openKey = () => (onStage() && !quizOpen() ? "openS" : "open"); // graph, slides, website, lesson: shut until asked for, so it hides nothing there
+      + S.hl.map((x, i) => Bt("hl" + i, "Highlighter " + (i + 1) + " · tap again for colour and thickness", "", "ink")).join("");
+    const box = q(".cb-left"), pp = el("div", "pbpop"); pp.hidden = true; dock.prepend(band); box.append(pp);
+    const get = (k) => band.querySelector(`[data-pb="${k}"]`);
     const icons = () => { S.pen.forEach((x, i) => (get("pen" + i).innerHTML = penI(x[0]))); S.hl.forEach((x, i) => (get("hl" + i).innerHTML = hlI(x[0]))); };
-    // Left of the pill when it fits; on a narrow board, on its own line underneath. Shut: a small button beside the pill.
-    const place = () => {
-      const shut = !S[openKey()]; band.classList.toggle("shut", shut); const W = box.clientWidth, P = pill.offsetWidth ? pill.offsetLeft - (getComputedStyle(pill).transform === "none" ? 0 : pill.offsetWidth / 2) : W; // offsetLeft ignores the centring shift
-      let left = 10, top = 10, max = P - 20;
-      if (shut) { left = P > 60 ? (P === W ? 10 : P - band.offsetWidth - 8) : P + pill.offsetWidth + 8; } else if (max < 420) { top = W > 820 ? 52 : 90; max = W - 20; }
-      band.style.left = left + "px"; band.style.top = top + "px"; band.style.maxWidth = shut ? "none" : max + "px"; if (shut) pp.hidden = true;
-    };
+    // Level 0: everything. 1: one highlighter. 2: one pen too. 3: lasso and laser under Select. 4: redo under Undo.
+    let lv = 0; const WIDE = [17, 13, 8, 6, 5], FOLD = { select: 3, undo: 4 };
+    const fold = () => { const P = Math.max(0, S.lp), H = S.lh, off = (k, v) => get(k).classList.toggle("ov", v);
+      S.pen.forEach((x, i) => { off("pen" + i, lv >= 2 && i !== P); get("pen" + i).classList.toggle("grp", lv >= 2); }); S.hl.forEach((x, i) => { off("hl" + i, lv >= 1 && i !== H); get("hl" + i).classList.toggle("grp", lv >= 1); });
+      const a = active(); off("lasso", lv >= 3 && a !== "lasso"); off("laser", lv >= 3 && a !== "laser"); off("select", lv >= 3 && (a === "lasso" || a === "laser")); off("redo", lv >= 4); ["select", "lasso", "laser"].forEach((k) => get(k).classList.toggle("grp", lv >= 3)); get("undo").classList.toggle("grp", lv >= 4); };
+    fitPens = (room, w) => { lv = WIDE.findIndex((n) => n * (w + 1) + 28 <= room); if (lv < 0) lv = 4; band.dataset.lv = lv; fold(); return band.offsetWidth; };
     const active = () => {
       const near = (k, c) => { const a = S[k], l = k === "pen" ? S.lp : S.lh, i = a[l] && a[l][0] === c ? l : a.findIndex((x) => x[0] === c); return i < 0 ? "" : k + i; };
       if (onStage()) return !ANN.on ? "select" : ANN.erase ? "eraser" : near(annHlOn() ? "hl" : "pen", ANN.color);
       const k = B.board && B.board.ink ? B.board.ink() : null; if (!k) return ""; return k.tool === "pen" ? near("pen", k.color) : k.tool === "hl" ? near("hl", k.hl) : k.tool;
     };
-    const sync = () => { const st = onStage(), a = active(); band.querySelectorAll("[data-pb]").forEach((b) => { const k = b.dataset.pb; if (k !== "undo" && k !== "close" && k !== "open") b.setAttribute("aria-pressed", String(k === a)); }); get("lasso").disabled = get("laser").disabled = st; place(); };
+    const sync = () => { const st = onStage(), a = active(); band.querySelectorAll("[data-pb]").forEach((b) => { const k = b.dataset.pb; if (k !== "undo" && k !== "redo") b.setAttribute("aria-pressed", String(k === a)); }); get("lasso").disabled = get("laser").disabled = get("redo").disabled = st; fold(); };
     const annW = (k, s) => (k === "hl" ? Math.round(s * 0.6 + 5) : Math.max(1, Math.min(11, s / 2)));
     const use = (k, i) => {
       const [c, s] = S[k][i]; if (k === "pen") S.lp = i; else S.lh = i;
@@ -2181,24 +2167,35 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
     };
     let ed = "";
     const drawPop = (k, i) => { const [c, s] = S[k][i], ws = k === "pen" ? PW : HW;
-      pp.innerHTML = `<b>Colour</b><div>${(k === "pen" ? PC : HC).map((x) => `<button type="button" data-c="${x}" aria-label="Colour ${x}" aria-pressed="${x === c}"><span style="width:20px;height:20px;background:${x}"></span></button>`).join("")}</div><b>Thickness</b><div class="w">${ws.map((x, n) => `<button type="button" data-s="${x}" aria-label="Thickness ${n + 1} of ${ws.length}" aria-pressed="${x === s}"><span style="width:${5 + n * 4}px;height:${5 + n * 4}px;background:${c}"></span></button>`).join("")}</div>`; };
+      const set = lv >= (k === "pen" ? 2 : 1) ? `<b>${k === "pen" ? "Pens" : "Highlighters"}</b><div class="set">${S[k].map((x, n) => `<button type="button" data-u="${n}" aria-label="${n + 1}" aria-pressed="${n === i}">${(k === "pen" ? penI : hlI)(x[0])}</button>`).join("")}</div>` : "";
+      pp.innerHTML = set + `<b>Colour</b><div>${(k === "pen" ? PC : HC).map((x) => `<button type="button" data-c="${x}" aria-label="Colour ${x}" aria-pressed="${x === c}"><span style="width:20px;height:20px;background:${x}"></span></button>`).join("")}</div><b>Thickness</b><div class="w">${ws.map((x, n) => `<button type="button" data-s="${x}" aria-label="Thickness ${n + 1} of ${ws.length}" aria-pressed="${x === s}"><span style="width:${5 + n * 4}px;height:${5 + n * 4}px;background:${c}"></span></button>`).join("")}</div>`; };
     const pop = (k) => { if (!pp.hidden && ed === k) { pp.hidden = true; return; } ed = k;
-      if (k === "eraser") pp.innerHTML = '<button type="button" class="row" data-x="mine">🧽 Clear my writing on this page</button><button type="button" class="row" data-x="all" style="color:#b42318">🗑️ Delete all ink</button>'; else drawPop(k.replace(/\d/, ""), +k.slice(-1));
-      pp.hidden = false; const b = get(k); pp.style.left = Math.max(8, Math.min(box.clientWidth - 220, band.offsetLeft + b.offsetLeft - 90)) + "px"; pp.style.top = band.offsetTop + band.offsetHeight + 6 + "px"; };
+      if (k === "eraser") pp.innerHTML = '<button type="button" class="row" data-x="mine">🧽 Clear my writing on this page</button><button type="button" class="row" data-x="all" style="color:#b42318">🗑️ Delete all ink</button>';
+      else if (k === "undo") pp.innerHTML = `<button type="button" class="row" data-t="redo">${ICON.redo} Redo</button>`;
+      else if (["select", "lasso", "laser"].includes(k)) pp.innerHTML = [["select", "Select"], ["lasso", "Lasso select"], ["laser", "Laser pointer"]].map(([x, t]) => `<button type="button" class="row" data-t="${x}"${get(x).disabled ? " disabled" : ""}>${get(x).innerHTML} ${t}</button>`).join("");
+      else drawPop(k.replace(/\d/, ""), +k.slice(-1));
+      pp.hidden = false; const b = get(k); pp.style.left = Math.max(8, Math.min(box.clientWidth - 220, b.getBoundingClientRect().left - box.getBoundingClientRect().left - 90)) + "px"; pp.style.top = dock.offsetHeight + 4 + "px"; };
+    const more = (k) => /^(pen|hl)\d$/.test(k) || k === "eraser" || (FOLD[k] || (k === "lasso" || k === "laser" ? 3 : 9)) <= lv; // has something behind a long press
     band.addEventListener("click", (e) => {
       const b = e.target.closest("[data-pb]"); if (!b || b.disabled) return; const k = b.dataset.pb, m = k.match(/^(pen|hl)(\d)$/), again = b.getAttribute("aria-pressed") === "true";
-      if (k === "open" || k === "close") { S[openKey()] = k === "open"; save(); return sync(); }
-      if ((m || k === "eraser") && again) return pop(k);
+      if (held) { held = false; return; } // letting go after a long press is not a tap
+      if (k !== "undo" && more(k) && again) return pop(k);
       pp.hidden = true; if (m) return use(m[1], +m[2]); TBX.pick(k); sync();
     });
-    band.addEventListener("contextmenu", (e) => { const b = e.target.closest("[data-pb]"); if (!b) return; e.preventDefault(); const k = b.dataset.pb, m = k.match(/^(pen|hl)(\d)$/); if (m) use(m[1], +m[2]); if (m || k === "eraser") { ed = ""; pop(k); } });
+    let held = false, holdP = 0;
+    const hold = (k) => { clearTimeout(holdP); const m = k.match(/^(pen|hl)(\d)$/); if (!more(k)) return; held = true; if (m) use(m[1], +m[2]); ed = ""; pop(k); };
+    band.addEventListener("pointerdown", (e) => { held = false; clearTimeout(holdP); const b = e.target.closest("[data-pb]"); if (b && !b.disabled && e.button === 0) holdP = setTimeout(() => hold(b.dataset.pb), 450); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((t) => band.addEventListener(t, () => clearTimeout(holdP)));
+    band.addEventListener("contextmenu", (e) => { const b = e.target.closest("[data-pb]"); if (!b) return; e.preventDefault(); if (!held) hold(b.dataset.pb); });
     pp.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.x) { pp.hidden = true; return b.dataset.x === "all" ? deleteAllInk() : clearMine(); }
-      const k = ed.replace(/\d/, ""), i = +ed.slice(-1); if (b.dataset.c) { S[k][i][0] = b.dataset.c; if (k === "pen" && !i) own = false; } else S[k][i][1] = +b.dataset.s; icons(); use(k, i); drawPop(k, i); });
+      if (b.dataset.t) { pp.hidden = true; TBX.pick(b.dataset.t); return sync(); }
+      const k = ed.replace(/\d/, ""); if (b.dataset.u) { ed = k + b.dataset.u; use(k, +b.dataset.u); return drawPop(k, +b.dataset.u); }
+      const i = +ed.slice(-1); if (b.dataset.c) { S[k][i][0] = b.dataset.c; if (k === "pen" && !i) own = false; } else S[k][i][1] = +b.dataset.s; icons(); use(k, i); drawPop(k, i); });
     document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".pbpop,.pband")) pp.hidden = true; }, true);
     const own0 = B.ownInk; B.ownInk = (hex) => { own0(hex); S.pen[0] = [hex, S.pen[0][1]]; own = true; icons(); };
     let seen = null; // a new board: H gives the last highlighter used, while the pen keeps the colour the class starts with
     window.PB = { sync() { if (B.board && B.board !== seen) { seen = B.board; const [c, s] = S.hl[S.lh]; if (seen.setInk) seen.setInk("hl", c, s, true); ANN.hlColor = c; ANN.hlW = annW("hl", s); } sync(); } };
-    icons(); sync(); new ResizeObserver(place).observe(box); new ResizeObserver(place).observe(pill);
+    icons(); sync(); const ro = new ResizeObserver(() => fitDock()); ro.observe(box); ro.observe(pill); fitDock();
   })();
   // Paper style and "clear this page" move to Settings / Teacher controls.
   setTimeout(() => { const ps = q("#board .sb-paper"); if (ps) { const w = el("label", "btn", "📄 Paper "); w.style.cssText = "display:flex;gap:.5rem;align-items:center"; w.appendChild(ps); ps.style.cssText = "width:auto;max-width:none;height:32px;background:#123057;color:#fff;border-color:#1d3a63"; (q("#set-board") || st).appendChild(w); }
