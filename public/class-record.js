@@ -51,7 +51,7 @@
   if (typeof module !== "undefined") { module.exports = { Cutter }; return; }
   if (typeof B === "undefined" || typeof EMB !== "undefined" && EMB) return; // not inside another class window
 
-  const W = 1280, H = 720, FPS = 10, PIECE_MS = 9000, MAX_WAIT_MB = 250;
+  const W = 1280, FPS = 10, PIECE_MS = 9000, MAX_WAIT_MB = 250;
   // H.264 High plays on every phone and computer. A full picture every 10 seconds (not 5) makes files about 30% smaller with the same
   // sharpness; the board hardly changes between them. HEVC or AV1 would be smaller still, but older phones and laptops can't play them.
   const TYPES = ["video/mp4;codecs=avc1.64001F,mp4a.40.2", "video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4;codecs=avc1.64001F,opus", "video/mp4;codecs=avc1.42E01F,opus"];
@@ -111,13 +111,20 @@
     for (const [id, t] of want) if (!V.src.has(id)) try { const s = V.ac.createMediaStreamSource(new MediaStream([t])); s.connect(V.out); V.src.set(id, s); } catch (e) { console.warn("record sound", e); }
   }
   // ---- Picture: drawn about 10 times a second. The clock is in a worker, so it keeps going when the teacher looks at another window ----
-  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d", { alpha: false });
-  const BOX = { x: 10, y: 10, w: 956, h: 700 }, COL = { x: 976, w: 294 };
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = 720; const cx = cv.getContext("2d", { alpha: false });
+  // The board gets all the room it can use; the cameras get what is left beside it (at least MIN wide).
+  const M = 8, MIN = 196, WIDE = W - 3 * M - MIN; let H = 720;
+  const BOX = { x: M, y: M, w: WIDE, h: H - 2 * M }, COL = { x: W - M - MIN, w: MIN };
+  // The video takes the board's own shape when recording starts, so no empty strip is recorded below it. (One recording keeps one shape.)
+  function shape() {
+    const r = [$("#board"), $("#stage"), $(".cb-left")].map((e) => e && e.getBoundingClientRect()).find((x) => x && x.width > 200 && x.height > 150), a = r ? r.width / r.height : 1.5;
+    H = Math.round(Math.min(720, Math.max(520, WIDE / a + 2 * M)) / 16) * 16; BOX.h = H - 2 * M; cv.height = H;
+  }
   const size = (m) => [m.videoWidth || m.width || 0, m.videoHeight || m.height || 0];
-  function fit(b, w, h) { const k = Math.min(b.w / w, b.h / h); return { x: b.x + (b.w - w * k) / 2, y: b.y, w: w * k, h: h * k }; }
+  function fit(b, w, h) { const k = Math.min(b.w / w, b.h / h); return { x: b.x, y: b.y, w: w * k, h: h * k }; }
   function clip(b, r, fn) { cx.save(); cx.beginPath(); cx.roundRect(b.x, b.y, b.w, b.h, r); cx.clip(); try { fn(); } catch (e) { if (!V.drawErr) { V.drawErr = true; console.warn("record picture", e); } } cx.restore(); }
   function place(list, w, h) { // pictures lying on top of each other, all of them w x h units big: [element, x, y, w, h]
-    const a = fit(BOX, w, h), k = a.w / w; clip(a, 10, () => { cx.fillStyle = "#fff"; cx.fillRect(a.x, a.y, a.w, a.h); for (const [m, x, y, mw, mh] of list) if (size(m)[0]) cx.drawImage(m, a.x + x * k, a.y + y * k, mw * k, mh * k); });
+    const a = fit(BOX, w, h), k = a.w / w; COL.x = a.x + a.w + M; COL.w = W - M - COL.x; clip(a, 10, () => { cx.fillStyle = "#fff"; cx.fillRect(a.x, a.y, a.w, a.h); for (const [m, x, y, mw, mh] of list) if (size(m)[0]) cx.drawImage(m, a.x + x * k, a.y + y * k, mw * k, mh * k); });
   }
   // The open tab, when the page can't draw it: a website, YouTube, Slides, a lesson, or the live quiz.
   const shotEl = () => { if (quizOpen()) return $("#qset"); const k = curTab().k; return k === "lesson" ? $("#lsn") : ["graph", "slides", "yt", "doc", "web"].includes(k) ? $("#stage") : null; };
@@ -143,7 +150,7 @@
     if (el) {
       if (V.shot && V.aim !== el) aim(V.shot.getVideoTracks()[0], el).catch((e) => console.warn("record tab", e));
       if (V.shot && V.shotOn === el && V.shotV.videoWidth) { const r = el.getBoundingClientRect(), [w, h] = size(V.shotV); if (r.width) return place([[V.shotV, 0, 0, w, h]], w, h); }
-      if (quizOpen() || curTab().k !== "graph") return clip(BOX, 10, () => { cx.fillStyle = "#fff"; cx.fillRect(BOX.x, BOX.y, BOX.w, BOX.h); cx.fillStyle = "#12315c"; cx.textAlign = "center"; cx.font = "600 30px Figtree, sans-serif";
+      if (quizOpen() || curTab().k !== "graph") return COL.x = W - M - MIN, COL.w = MIN, clip(BOX, 10, () => { cx.fillStyle = "#fff"; cx.fillRect(BOX.x, BOX.y, BOX.w, BOX.h); cx.fillStyle = "#12315c"; cx.textAlign = "center"; cx.font = "600 30px Figtree, sans-serif";
         cx.fillText(quizOpen() ? "Live quiz in class" : "In class: " + String(curTab().title || "shared page").slice(0, 45), BOX.x + BOX.w / 2, BOX.y + BOX.h / 2); cx.textAlign = "left"; });
     }
     const k = curTab().k, ann = $("#ann");
@@ -158,12 +165,12 @@
   }
   function faces() {
     const all = [{ name: (B.me && B.me.name) || "Teacher", el: document.getElementById("av-" + AV.key), cam: AV.cam, me: true }, ...[...AV.peers.entries()].map(([k, p]) => ({ name: p.name || "Student", el: p.el || document.getElementById("av-" + k), cam: !!(p.av && p.av.cam) }))];
-    const L = all.slice(0, 4), h = L.length > 3 ? 166 : 220, gap = 10; let y = BOX.y; // from the top, level with the board
+    const L = all.slice(0, 4), gap = M, h = Math.min(COL.w * 0.75, (H - 2 * M - (L.length - 1) * gap) / L.length); let y = BOX.y; // from the top, level with the board
     for (const p of L) { const b = { x: COL.x, y, w: COL.w, h }, v = p.el && p.el.querySelector && p.el.querySelector("video"), [w, vh] = v ? size(v) : [0, 0];
       clip(b, 12, () => { cx.fillStyle = "#1d3557"; cx.fillRect(b.x, b.y, b.w, b.h);
         if (i_faces() && p.cam && w) { const k = Math.max(b.w / w, b.h / vh); cx.drawImage(v, b.x + (b.w - w * k) / 2, b.y + (b.h - vh * k) / 2, w * k, vh * k); }
-        else { cx.fillStyle = "#3f6fb5"; cx.beginPath(); cx.arc(b.x + b.w / 2, b.y + b.h / 2, 42, 0, 7); cx.fill(); cx.fillStyle = "#fff"; cx.font = "600 38px Figtree, sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText((p.name.trim()[0] || "?").toUpperCase(), b.x + b.w / 2, b.y + b.h / 2 + 2); cx.textAlign = "left"; cx.textBaseline = "alphabetic"; }
-        cx.font = "600 15px Figtree, sans-serif"; const n = p.name.slice(0, 28), tw = cx.measureText(n).width; cx.fillStyle = "rgba(0,0,0,.55)"; cx.fillRect(b.x, b.y + b.h - 27, tw + 20, 27); cx.fillStyle = "#fff"; cx.fillText(n, b.x + 10, b.y + b.h - 9); });
+        else { cx.fillStyle = "#3f6fb5"; cx.beginPath(); cx.arc(b.x + b.w / 2, b.y + b.h / 2, Math.min(42, b.h / 3.5), 0, 7); cx.fill(); cx.fillStyle = "#fff"; cx.font = "600 38px Figtree, sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText((p.name.trim()[0] || "?").toUpperCase(), b.x + b.w / 2, b.y + b.h / 2 + 2); cx.textAlign = "left"; cx.textBaseline = "alphabetic"; }
+        cx.font = "600 15px Figtree, sans-serif"; let n = p.name; while (n.length > 3 && cx.measureText(n).width > b.w - 24) n = n.replace(/.…?$/, "") + "…"; const tw = cx.measureText(n).width; cx.fillStyle = "rgba(0,0,0,.55)"; cx.fillRect(b.x, b.y + b.h - 27, tw + 20, 27); cx.fillStyle = "#fff"; cx.fillText(n, b.x + 10, b.y + b.h - 9); });
       y += h + gap; }
     if (all.length > 4) { cx.fillStyle = "#fff"; cx.font = "600 15px Figtree, sans-serif"; cx.fillText(`+ ${all.length - 4} more`, COL.x + 4, H - 6); }
   }
@@ -180,17 +187,18 @@
       V.ac = new AudioContext({ sampleRate: 48000 }); await V.ac.resume(); V.out = V.ac.createMediaStreamDestination();
       const quiet = V.ac.createConstantSource(); quiet.offset.value = 0; quiet.connect(V.out); quiet.start(); // the sound track never stops, even when nobody is there
       mix();
-      const gen = new MediaStreamTrackGenerator({ kind: "video" }), wr = gen.writable.getWriter(), t0 = performance.now(); let full = false;
-      const frame = () => { if (full || !V.wk) return; full = true; paint(); const f = new VideoFrame(cv, { timestamp: Math.round((performance.now() - t0) * 1000), alpha: "discard" }); wr.write(f).catch(() => f.close()).finally(() => { full = false; }); };
+      shape(); const gen = new MediaStreamTrackGenerator({ kind: "video" }), wr = gen.writable.getWriter(), t0 = performance.now(); let full = false, back = 0, last = -1;
+      const stamp = () => { let t = Math.round((performance.now() - t0) * 1000) + back; if (t <= last) { back += last + 1e6 / FPS - t; t = last + 1e6 / FPS; } return (last = t); }; // never backwards (a laptop waking up can shift the clock): the recorder would freeze the picture
+      const frame = () => { if (full || !V.wk) return; full = true; paint(); const f = new VideoFrame(cv, { timestamp: stamp(), alpha: "discard" }); wr.write(f).catch(() => f.close()).finally(() => { full = false; }); };
       V.gen = gen; V.wurl = URL.createObjectURL(new Blob([WORKER], { type: "text/javascript" })); V.wk = new Worker(V.wurl); V.wk.onmessage = frame;
       const mr = new MediaRecorder(new MediaStream([gen, V.out.stream.getAudioTracks()[0]]), { mimeType: mime(), videoBitsPerSecond: 600000, audioBitsPerSecond: 48000, videoKeyFrameIntervalDuration: 10000 });
       V.id = (await api(`/api/classvideo/class/${SID}/start`, { json: {} })).id;
       const cut = new Cutter(PIECE_MS); let chain = Promise.resolve();
-      mr.ondataavailable = (e) => { if (e.data && e.data.size) chain = chain.then(async () => cut.push(new Uint8Array(await e.data.arrayBuffer())).forEach(queue)).catch((x) => { console.error("record", x); if (V.on) { toast("Recording stopped: " + x.message, true); stop(); } }); };
+      mr.ondataavailable = (e) => { if (e.data && e.data.size) chain = chain.then(async () => cut.push(new Uint8Array(await e.data.arrayBuffer())).forEach((p) => { V.pieceAt = Date.now(); queue(p); })).catch((x) => { console.error("record", x); if (V.on) { toast("Recording stopped: " + x.message, true); stop(); } }); };
       V.done = new Promise((ok) => { mr.onstop = () => { chain = chain.then(() => cut.flush().forEach(queue)); chain.then(ok, ok); }; });
       mr.onerror = (e) => { console.error("recorder", e.error); toast("Recording stopped by the browser. Press Record class to start again.", true); stop(); };
-      mr.start(3000); V.mr = mr; V.on = true; V.at = Date.now(); V.asked = V.later = V.noShot = V.drawErr = false; V.off = 0; stopped(false);
-      V.tick = setInterval(() => { mix(); V.off = AV.on || AV.rejoining ? 0 : V.off + 1; if (V.off > 4) { stop(); V.later = false; return; } draw(); }, 1000); // left the call: joining again records again
+      mr.start(3000); V.mr = mr; V.on = true; V.at = V.pieceAt = Date.now(); V.asked = V.later = V.noShot = V.drawErr = false; V.off = 0; stopped(false);
+      V.tick = setInterval(() => { mix(); V.off = AV.on || AV.rejoining ? 0 : V.off + 1; if (V.off > 4) { stop(); V.later = false; return; } if (Date.now() - V.pieceAt > 30000) { console.warn("record: no video piece for 30 s, starting again"); stop(true).then(() => start(true)); return; } draw(); }, 1000); // left the call: joining again records again
       toast("Recording to the cloud. Everyone sees that the class is being recorded.");
     } catch (e) {
       release(); if (V.id && !V.on) { api(`/api/classvideo/${V.id}/stop`, { json: {} }).catch(() => {}); V.id = 0; }
@@ -204,13 +212,13 @@
     if (V.wk) V.wk.terminate(); V.wk = null; if (V.wurl) URL.revokeObjectURL(V.wurl); V.wurl = "";
   }
   function byHand() { stopped(true); stop(); } // the teacher stopped it: it stays off, also after a reload
-  async function stop() {
+  async function stop(again) {
     if (!V.on) return; V.on = false; V.busy = true; V.later = true; clearInterval(V.tick); badge.hidden = true; draw();
     const id = V.id; if (V.mr.state !== "inactive") V.mr.stop();
     await V.done; release();
     badge.hidden = false; badge.textContent = "Saving the class video… keep this page open";
     while (V.sending) await V.sending;
-    try { await api(`/api/classvideo/${id}/stop`, { json: {} }); toast("Class video saved."); } catch (e) { toast("The recording stopped. Its last seconds may be missing.", true); }
+    try { await api(`/api/classvideo/${id}/stop`, { json: {} }); if (!again) toast("Class video saved."); } catch (e) { toast("The recording stopped. Its last seconds may be missing.", true); }
     badge.hidden = true; V.id = 0; V.busy = false; draw();
   }
   // ---- Uploading, one piece at a time and in order; a weak connection is retried for about 3 minutes ----
