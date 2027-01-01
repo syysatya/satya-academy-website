@@ -416,6 +416,8 @@
       baseDirty = false;
     }
     function request() { if (!frame) frame = requestAnimationFrame(render); }
+    // The browser pauses drawing when this window is covered or minimised. The class recording calls this, so its picture never stands still.
+    function flush() { if (frame) { cancelAnimationFrame(frame); render(); } }
     function render() {
       frame = 0;
       if (!cw) return;
@@ -1295,7 +1297,7 @@
     if (opts.data) setData(opts.data);
     paint();
     return {
-      load: load, remote: remote, setReadOnly: setReadOnly, getView: getView, setView: setView, setInset: setInset,
+      load: load, remote: remote, setReadOnly: setReadOnly, getView: getView, setView: setView, setInset: setInset, flush: flush,
       clearCursors: function () { cursors = {}; request(); },
       // People still here (ids): anything half-typed by someone who left is taken away.
       keepLive: function (ids) { Object.keys(remoteLive).forEach(function (k) { if (ids.indexOf(Number(k)) < 0) endLive(k); }); },

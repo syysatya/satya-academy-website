@@ -173,7 +173,7 @@
     const b = $("#board canvas.sb-canvas"), [w, h] = b ? size(b) : [0, 0]; if (w) { const t = Math.round(over() * h / (b.clientHeight || h)); place([[b, 0, -t, w, h]], w, h - t); }
   }
   function faces() {
-    const all = [{ name: (B.me && B.me.name) || "Teacher", el: document.getElementById("av-" + AV.key), cam: AV.cam, me: true }, ...[...AV.peers.entries()].map(([k, p]) => ({ name: p.name || "Student", el: p.el || document.getElementById("av-" + k), cam: !!(p.av && p.av.cam) }))];
+    const all = [{ name: (B.me && B.me.name) || "Teacher", el: document.getElementById("av-me"), cam: AV.cam && !AV.camHeld, me: true }, ...[...AV.peers.entries()].map(([k, p]) => ({ name: p.name || "Student", el: p.el || document.getElementById("av-" + k), cam: !!(p.av && p.av.cam) }))];
     const L = all.slice(0, 4), gap = M, h = Math.min(COL.w * 0.75, (H - 2 * M - (L.length - 1) * gap) / L.length); let y = BOX.y; // from the top, level with the board
     for (const p of L) { const b = { x: COL.x, y, w: COL.w, h }, v = p.el && p.el.querySelector && p.el.querySelector("video"), [w, vh] = v ? size(v) : [0, 0];
       clip(b, 12, () => { cx.fillStyle = "#1d3557"; cx.fillRect(b.x, b.y, b.w, b.h);
@@ -189,7 +189,7 @@
     cx.save(); cx.globalAlpha = 0.45; cx.fillStyle = "#3f639c"; cx.font = "700 15px Figtree, sans-serif"; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText("Satya Academy", x + s + 7, y + s / 2 + 1);
     cx.beginPath(); cx.roundRect(x, y, s, s, 6); cx.clip(); cx.drawImage(LOGO, x, y, s, s); cx.restore();
   }
-  function paint() { SEEN = null; cx.fillStyle = "#0b1f3a"; cx.fillRect(0, 0, W, H); try { content(); } catch (e) { if (!V.drawErr) { V.drawErr = true; console.warn("record picture", e); } } mark(); faces(); }
+  function paint() { SEEN = null; if (B.board && B.board.flush) try { B.board.flush(); } catch (e) { /* the page draws it itself */ } cx.fillStyle = "#0b1f3a"; cx.fillRect(0, 0, W, H); try { content(); } catch (e) { if (!V.drawErr) { V.drawErr = true; console.warn("record picture", e); } } mark(); faces(); }
   const WORKER = `setInterval(() => postMessage(0), ${1000 / FPS})`;
 
   async function start(byItself) {
