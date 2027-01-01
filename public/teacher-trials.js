@@ -41,11 +41,13 @@ async function viewTrials() {
     ${t.demoAt ? `<p class="muted" style="margin:.3rem 0 0">Demo: ${esc(when(t.demoAt))} · ${t.demoMinutes} min${t.teacherName ? " · " + esc(t.teacherName) : ""}. Add it to Google Calendar with a title starting “DEMO –” so it is never billed.</p>` : ""}
     ${intakeBlock(t)}
     ${fbBlock(t.feedback)}
+    ${DemoMessages.block(t.id)}
     ${t.convertedAt ? `<p class="muted" style="margin:.4rem 0 0">Converted ${esc(String(t.convertedAt).slice(0, 10))}. The demo is free for the parent and paid to the teacher as one class.</p>` : ""}</div>`;
   const filters = [["open", "Open"], ...Object.entries(TRIAL_LABEL), ["all", "All"]];
   $("#view").innerHTML = `<div class="sectionhead"><h1 style="margin:0">Trial requests &amp; demos</h1><button class="btn" type="button" id="tnew">＋ New demo</button></div>
     <p class="hint">Requests from the free-trial form. Assign a teacher and time, the teacher sends feedback after the demo, then Convert the student. Demos are free for parents; the teacher is paid one full class only if the student converts.</p>
     <div class="card" id="tr-pk"><p class="muted" style="margin:0">Loading prices…</p></div>
+    ${DemoMessages.top()}
     <h2>Requests</h2><div class="actions">${filters.map(([k, n]) => `<button class="btn small ${k === trialFilter ? "" : "secondary"}" type="button" data-tf="${k}">${n}</button>`).join("")}</div>
     ${shown.length ? shown.map(card).join("") : '<div class="card"><p class="muted" style="margin:0">No requests here.</p></div>'}
     <h2 style="margin-top:1.6rem">Enrollment forms</h2><div class="card tablewrap" id="tr-enroll"><p class="muted" style="margin:0">Loading…</p></div>`;
@@ -54,6 +56,7 @@ async function viewTrials() {
   document.querySelectorAll("[data-tcopy]").forEach((b) => b.addEventListener("click", async () => { const t = find(b.dataset.tcopy); try { await navigator.clipboard.writeText(t.formUrl); toast("Link copied. Send it to the parent."); } catch (e) { prompt("Copy this link:", t.formUrl); } }));
   document.querySelectorAll("[data-tf]").forEach((b) => b.addEventListener("click", () => { trialFilter = b.dataset.tf; viewTrials(); }));
   const find = (id) => d.trials.find((x) => x.id === Number(id));
+  DemoMessages.wire($("#view"), find);
   // A quote for a trial, last-minute or topic class: opens Payments with this person filled in.
   const quote = (t) => { window.PAY_PREFILL = { leadName: t.parentName || t.studentName || "", leadEmail: t.email || "", leadPhone: t.phone || "", trialId: t.id, note: [t.studentName, t.grade, t.subject].filter(Boolean).join(" · ") }; setTab("payments"); };
   document.querySelectorAll("[data-tquote]").forEach((b) => b.addEventListener("click", () => quote(find(b.dataset.tquote))));
