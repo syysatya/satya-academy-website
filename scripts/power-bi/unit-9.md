@@ -850,7 +850,7 @@ The names of menus can differ a little. Check your version.
 Growth in percent of a **margin** is confusing. The margin was {{margin24}} in 2024 and {{margin25}} in 2025. Readers want to hear "{{margin_gap}} percentage points", not a percentage of a percentage. You can test the measure inside the item:
 
 ```
-IF ( ISSELECTEDMEASURE ( [Profit Margin] ), Now - Before, DIVIDE ( Now - Before, Before ) )
+IF ( ISSELECTEDMEASURE ( [Overall Margin] ), Now - Before, DIVIDE ( Now - Before, Before ) )
 ```
 
 :::note One item at a time
