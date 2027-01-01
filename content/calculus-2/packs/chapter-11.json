@@ -1,0 +1,178 @@
+{
+ "course": "Calculus II",
+ "name": "Chapter 11: Infinite Sequences and Series",
+ "topics": [
+  {
+   "lesson": "11.5 Alternating Series",
+   "focus": "## A series that changes sign\nThe harmonic series $1+\\frac12+\\frac13+\\frac14+\\cdots$ has no sum: its partial sums grow for ever. Now change every second sign:\n$$1-\\frac12+\\frac13-\\frac14+\\cdots$$\nDoes this series have a sum? In this lesson you learn a quick test for series like this one, and an easy way to say how close a partial sum is to the answer.\n\n:::objectives\n- Use the Alternating Series Test.\n- Estimate the sum of an alternating series and its error.\n- Say when the test does not apply.\n:::\n\n:::tip You should already know\n- what $\\displaystyle\\lim_{n\\to\\infty}a_n$ means (11.1)\n- that a series converges when its **partial sums** $s_n$ have a limit (11.2)\n- the Test for Divergence: if $a_n$ does not go to $0$, then $\\sum a_n$ diverges (11.2)\n:::\n\n## Words and main result\n:::key Alternating series\nThe terms are positive and negative in turn. Write $b_n$ for the **size** of each term, so $b_n>0$:\n$$\\sum_{n=1}^\\infty(-1)^{n-1}b_n=b_1-b_2+b_3-b_4+\\cdots$$\nWith $(-1)^n$ in place of $(-1)^{n-1}$, the series starts with a minus sign. Nothing else changes.\n:::\n:::key Alternating Series Test\nIf the sizes $b_n>0$ satisfy both conditions, the alternating series **converges**:\n1. $b_{n+1}\\le b_n$ for all $n$ (the sizes never grow)\n2. $\\displaystyle\\lim_{n\\to\\infty}b_n=0$\n\nIt is enough if condition 1 holds from some $n$ on. The first few terms do not decide convergence.\n:::\n\n## Why it works\nStart at $0$ and walk along a number line. Go right by $b_1$, left by $b_2$, right by $b_3$, and so on.\n\n- Each step is no longer than the step before. So you never leave the part between your last two stops.\n- The steps shrink to $0$. So the two sides of that part close in on one point.\n\nThat point is the sum $s$. Open the **Explore** tab and add the terms one at a time to see this.\n\n## How good is a partial sum?\nThe sum $s$ always lies between two neighbouring partial sums $s_n$ and $s_{n+1}$. They are $b_{n+1}$ apart.\n\n:::key Alternating Series Estimation Theorem\nIf the series passes the test above, then the error of $s_n$ is at most the size of the **first term you left out**:\n$$|R_n|=|s-s_n|\\le b_{n+1}$$\n:::\n\n:::example Use the test\nDoes $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n-1}}{n}$ converge?\n:::solution\nHere $b_n=\\dfrac1n$.\n\n1. $\\dfrac{1}{n+1}<\\dfrac1n$, so the sizes decrease.\n2. $\\displaystyle\\lim_{n\\to\\infty}\\frac1n=0$.\n\nBoth conditions hold, so the series **converges**. (Its sum is $\\ln 2$.)\n:::\n:::\n:::example The test fails\nDoes $\\displaystyle\\sum_{n=1}^\\infty(-1)^n\\frac{4n}{5n+2}$ converge?\n:::solution\n$\\displaystyle\\lim_{n\\to\\infty}\\frac{4n}{5n+2}=\\frac45$, not $0$. Condition 2 fails.\n\nThe terms do not go to $0$, so by the **Test for Divergence** the series **diverges**.\n:::\n:::\n:::example Check \"decreasing\" with a derivative\nDoes $\\displaystyle\\sum_{n=1}^\\infty(-1)^{n+1}\\frac{n}{n^2+9}$ converge?\n:::solution\nLet $f(x)=\\dfrac{x}{x^2+9}$. Then $f'(x)=\\dfrac{9-x^2}{(x^2+9)^2}$, which is negative for $x>3$. So $b_n$ decreases from $n=3$ on.\n\nAlso $\\displaystyle\\lim_{n\\to\\infty}\\frac{n}{n^2+9}=\\lim_{n\\to\\infty}\\frac{1/n}{1+9/n^2}=0$.\n\nBoth conditions hold from $n=3$ on, so the series **converges**.\n:::\n:::\n:::example How many terms do I need?\nHow many terms of $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n+1}}{n^2}$ give the sum with an error less than $0.01$?\n:::solution\nThe error after $n$ terms is at most $b_{n+1}=\\dfrac{1}{(n+1)^2}$. We want\n$$\\frac{1}{(n+1)^2}<0.01\\quad\\Rightarrow\\quad(n+1)^2>100\\quad\\Rightarrow\\quad n+1>10$$\nSo $n=10$ terms are enough.\n:::\n:::\n:::example Three correct decimals\nFind $\\displaystyle\\sum_{n=0}^\\infty\\frac{(-1)^n}{n!}$ with an error less than $0.0002$.\n:::solution\nThe sizes are $1,1,\\frac12,\\frac16,\\frac1{24},\\frac1{120},\\frac1{720},\\frac1{5040}$. The last one is about $0.000198<0.0002$, so stop just before it:\n$$s\\approx1-1+\\frac12-\\frac16+\\frac1{24}-\\frac1{120}+\\frac1{720}\\approx0.3681$$\n(The exact sum is $e^{-1}\\approx0.36788$.)\n:::\n:::\n:::warning Common mistakes\n- **Changing signs is not enough.** You must still check both conditions.\n- **If condition 2 fails**, the series diverges, but the reason is the Test for Divergence, not the Alternating Series Test.\n- **If only condition 1 fails**, this test tells you nothing. Try another test.\n- The rule \"error $\\le$ first term left out\" is only for series that pass the Alternating Series Test.\n:::\n\n## Guided practice\nTry each one on paper first.\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n}}{\\sqrt{n+4}}$\nWhat is $b_n$? Is it decreasing? What is its limit?\n:::solution\n$b_n=\\dfrac{1}{\\sqrt{n+4}}$. The bottom grows, so $b_n$ decreases, and $b_n\\to0$. The series **converges**.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty(-1)^{n-1}\\cos\\frac{1}{n}$\nLook at the limit first.\n:::solution\n$\\cos\\dfrac1n\\to\\cos0=1\\ne0$. The series **diverges** by the Test for Divergence.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n+1}}{n^4}$\nHow many terms give an error less than $0.001$?\n:::solution\n$\\dfrac{1}{(n+1)^4}<0.001$ means $(n+1)^4>1000$. Since $5^4=625$ and $6^4=1296$, we need $n+1=6$, so $n=5$ terms.\n:::\n:::\n\n## Exercises to do on your own\n1. Does $\\displaystyle\\sum\\frac{(-1)^{n-1}}{3n-1}$ converge?\n2. Does $\\displaystyle\\sum(-1)^n\\frac{n^2}{n^2+n+1}$ converge?\n3. Does $\\displaystyle\\sum(-1)^{n+1}ne^{-n}$ converge?\n4. For which $p$ does $\\displaystyle\\sum\\frac{(-1)^{n-1}}{n^p}$ converge?\n5. Find $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n+1}}{n^5}$ with an error less than $0.001$.\n\n:::solution Answers\n1. Converges. 2. Diverges, because the sizes go to $1$. 3. Converges: $xe^{-x}$ decreases for $x>1$ and goes to $0$. 4. For every $p>0$. 5. $b_4=\\frac{1}{1024}<0.001$, so three terms: $1-\\frac1{32}+\\frac1{243}\\approx0.973$.\n:::\n\n## Summary\n- Alternating series: write it with the sizes $b_n>0$.\n- Sizes decrease **and** go to $0$: the series converges.\n- Sizes do not go to $0$: the series diverges.\n- Error of $s_n$: at most $b_{n+1}$, the first term left out.",
+   "objectives": "Use the Alternating Series Test.\nEstimate the sum of an alternating series and its error.\nSay when the test does not apply.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which series is alternating?",
+     "choices": [
+      "$\\displaystyle\\sum\\frac{(-1)^{2n}}{n}$",
+      "$\\displaystyle\\sum\\frac{(-1)^n}{n+3}$",
+      "$\\displaystyle\\sum\\frac{-1}{n^2}$",
+      "$\\displaystyle\\sum\\frac{1}{(-3)^{2n}}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Only $(-1)^n$ changes sign at every step. An even power such as $(-1)^{2n}$ is always $1$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "For $\\displaystyle\\sum_{n=1}^\\infty(-1)^{n-1}\\frac{5}{2n+1}$, what is $b_n$?",
+     "choices": [
+      "$\\dfrac{5}{2n+1}$",
+      "$\\dfrac{-5}{2n+1}$",
+      "$(-1)^{n-1}$",
+      "$\\dfrac{2n+1}{5}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$b_n$ is the size of the term, without its sign."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "True or false: if the terms of a series change sign at every step, the series converges.",
+     "choices": [
+      "False. Alternating series never converge",
+      "True, but only if it starts with a plus",
+      "True. The plus and minus terms cancel",
+      "False. The sizes must also decrease to $0$"
+     ],
+     "correctIndex": 3,
+     "explanation": "For example, $1-1+1-1+\\cdots$ diverges."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty(-1)^n\\frac{3n}{4n-1}$",
+     "choices": [
+      "converges to $\\frac34$",
+      "converges by the Alternating Series Test",
+      "diverges, because $b_n\\to\\frac34$",
+      "converges, because the sizes decrease"
+     ],
+     "correctIndex": 2,
+     "explanation": "The sizes decrease, but they go to $\\frac34$, not $0$. Use the Test for Divergence."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which condition of the test fails for $\\displaystyle\\sum(-1)^{n}\\left(1+\\frac1n\\right)$?",
+     "choices": [
+      "The sizes do not decrease",
+      "The sizes do not go to $0$",
+      "No condition fails",
+      "The terms do not change sign"
+     ],
+     "correctIndex": 1,
+     "explanation": "The sizes decrease to $1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x)=\\dfrac{x}{x^2+16}$ shows that $b_n=\\dfrac{n}{n^2+16}$ decreases",
+     "choices": [
+      "for $n\\ge4$",
+      "for no $n$",
+      "for all $n\\ge1$",
+      "for $n\\ge16$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'(x)=\\dfrac{16-x^2}{(x^2+16)^2}<0$ for $x>4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The sum of $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n+1}}{n^3}$ is estimated by $s_4$. The error is at most",
+     "choices": [
+      "$\\dfrac14$",
+      "$\\dfrac{1}{64}$",
+      "$\\dfrac{1}{27}$",
+      "$\\dfrac{1}{125}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The first term left out is $b_5=\\dfrac{1}{5^3}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "How many terms of $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n-1}}{n}$ does the estimation theorem need for an error of at most $0.01$?",
+     "choices": [
+      "$100$",
+      "$10$",
+      "$99$",
+      "$101$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{1}{n+1}\\le0.01$ means $n+1\\ge100$, so $n=99$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes: \"$\\displaystyle\\sum\\frac{(-1)^n}{n^2}$: the sizes go to $0$, so it converges by the Alternating Series Test.\" What is missing?",
+     "choices": [
+      "The check that the terms are positive",
+      "The check that the sizes decrease",
+      "The value of the sum",
+      "Nothing is missing"
+     ],
+     "correctIndex": 1,
+     "explanation": "The test has two conditions. Here the sizes do decrease, but the student must say so."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For an alternating series that passes the test, $s_7=0.84$ and $s_8=0.79$. The sum $s$ must satisfy",
+     "choices": [
+      "$0.79\\le s\\le0.84$",
+      "$s<0.79$",
+      "$s=0.815$",
+      "$s>0.84$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The sum always lies between two neighbouring partial sums. The middle, $0.815$, is only a guess."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For which values of $p$ does $\\displaystyle\\sum_{n=2}^\\infty\\frac{(-1)^n}{(\\ln n)^p}$ converge?",
+     "choices": [
+      "$p>1$",
+      "no value of $p$",
+      "$p\\ge0$",
+      "$p>0$"
+     ],
+     "correctIndex": 3,
+     "explanation": "For $p>0$ the sizes decrease to $0$. For $p\\le0$ they do not go to $0$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The sizes are $1,\\frac14,\\frac13,\\frac1{16},\\frac15,\\frac1{36},\\ldots$: $b_n=\\frac1n$ for odd $n$ and $\\frac{1}{n^2}$ for even $n$. For $\\sum(-1)^{n-1}b_n$, the Alternating Series Test",
+     "choices": [
+      "shows that the series converges",
+      "shows that the series diverges",
+      "does not apply, because the sizes do not decrease",
+      "does not apply, because $b_n$ does not go to $0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$b_2=\\frac14<b_3=\\frac13$, and this happens again and again. In fact this series diverges: the positive terms $1+\\frac13+\\frac15+\\cdots$ grow without limit and the negative ones do not."
+    }
+   ],
+   "frqs": []
+  }
+ ],
+ "sheets": [
+  {
+   "lesson": "11.5 Alternating Series",
+   "title": "11.5 Alternating Series: Homework",
+   "kind": "homework",
+   "source": "# Calculus II: 11.5 Alternating Series\n\nWrite your work on paper or in **Rough space**. Type only the final answers here.\n\n## Part 1: the test\n\n:::yourturn 1\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{(-1)^{n-1}}{4n+3}$\n\n**a.** $b_n =$ [[ans: 1/(4n+3)]]\n\n**b.** The sizes $b_n$ are [[pick: increasing | decreasing* | neither]].\n\n**c.** $\\displaystyle\\lim_{n\\to\\infty}b_n =$ [[ans: 0]]\n\n**d.** The series [[pick: converges* | diverges]].\n:::\n\n:::yourturn 2\n$\\displaystyle\\sum_{n=1}^{\\infty}(-1)^{n}\\frac{6n-1}{2n+5}$\n\n**a.** $\\displaystyle\\lim_{n\\to\\infty}b_n =$ [[ans: 3]]\n\n**b.** The series [[pick: converges | diverges*]].\n\n**c.** The reason is the [[pick: Alternating Series Test | Integral Test | Test for Divergence* | Ratio Test]].\n:::\n\n:::yourturn 3\n$\\displaystyle\\sum_{n=1}^{\\infty}(-1)^{n+1}\\frac{n}{n^2+25}$. Use $f(x)=\\dfrac{x}{x^2+25}$.\n\n**a.** $f'(x)=0$ for the positive number $x =$ [[ans: 5]].\n\n**b.** After this number, $f$ is [[pick: increasing | constant | decreasing*]].\n\n**c.** The series [[pick: diverges | converges*]].\n:::\n\n## Part 2: the error\n\n:::yourturn 4\n$\\displaystyle s=\\sum_{n=1}^{\\infty}\\frac{(-1)^{n+1}}{n^3}$\n\n**a.** $s_3 =$ [[ans: 197/216]] (type a fraction)\n\n**b.** The error of $s_3$ is at most [[ans: 1/64]].\n\n**c.** The smallest number of terms for which the theorem promises an error less than $0.001$ is [[ans: 10]].\n:::\n\n:::yourturn 5\nAn alternating series passes the test. Its partial sums are $s_{10}=2.31$ and $s_{11}=2.37$.\n\n**a.** The sum is between [[ans: 2.31]] and [[ans: 2.37]].\n\n**b.** $b_{11} =$ [[ans: 0.06]]\n:::\n\n## Part 3: think\n\n:::yourturn 6\nAnil writes: \"$\\displaystyle\\sum(-1)^n\\frac{n+1}{n}$ has terms with changing signs, and the sizes decrease. So it converges.\"\n\n**a.** Is he right? [[pick: yes | no*]]\n\n**b.** He forgot to check that the sizes [[pick: are positive | go to 0* | change sign]].\n:::\n\n:::challenge 7\n$\\displaystyle\\sum_{n=0}^{\\infty}\\frac{(-1)^n}{(2n)!}=1-\\frac{1}{2!}+\\frac{1}{4!}-\\frac{1}{6!}+\\cdots$\n\n**a.** The sum of the first three terms is [[ans: 13/24]].\n\n**b.** Its error is at most [[ans: 1/720]].\n\n**c.** You will see later that the exact sum is $\\cos 1\\approx0.5403$. Is $\\frac{13}{24}$ larger or smaller than this? [[pick: larger* | smaller]]\n:::\n\n:::answer\n4a: $1-\\frac18+\\frac1{27}=\\frac{197}{216}$\n:::"
+  }
+ ]
+}

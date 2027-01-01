@@ -34,6 +34,7 @@
 <script src="/course-logo.js"></script>
 <script src="/course-page.js"></script>
 <script src="/lesson-study.js"></script>
+<script src="/lesson-tabs.js"></script>
 <script>
 const LETTERS = "ABCDE";
 const LEVELS = { "": "Not started", attempted: "Attempted", familiar: "Familiar", proficient: "Proficient", mastered: "Mastered" };
@@ -102,6 +103,7 @@ async function viewLesson(id) {
   PdfNotes.mount($("#main .pdfnotes"));
   quizIntro();
   LessonStudy.lesson($("#main"), d);
+  LessonTabs.lesson($("#main"), d);
   Q.frqs.forEach((q) => { const el = document.createElement("div"); el.className = "card frq"; $("#frqs").append(el); frqForm(el, q); });
   if ($("#hwgo")) $("#hwgo").addEventListener("click", (e) => { e.preventDefault(); $("#quiz").scrollIntoView({ behavior: "smooth" }); });
   const jq = $("#jumpquiz"); if (jq) jq.addEventListener("click", () => $("#quiz").scrollIntoView({ behavior: "smooth" }));

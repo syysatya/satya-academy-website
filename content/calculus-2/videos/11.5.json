@@ -1,0 +1,114 @@
+{
+ "file": "11-5-alternating-series",
+ "title": "11.5 Alternating Series",
+ "objective": "Use the Alternating Series Test, and say how close a partial sum is to the sum.",
+ "seconds": 209,
+ "practice": "Does the series of (−1)^(n+1)/√n converge? How large can the error be after 99 terms?",
+ "answer": "It converges: 1/√n decreases to 0. The error is at most b₁₀₀ = 1/√100 = 0.1.",
+ "scenes": [
+  {
+   "name": "Title",
+   "screen": "Section number and title on navy, with the logo",
+   "start": 0,
+   "say": [
+    "In this lesson, you will learn a quick test for series whose signs change at every step. You will also learn how close a partial sum is to the answer."
+   ]
+  },
+  {
+   "name": "Question",
+   "screen": "1 + 1/2 + 1/3 + 1/4 + ⋯ = ∞. Then 1 − 1/2 + 1/3 − 1/4 + ⋯ = ?",
+   "start": 10.6,
+   "say": [
+    "You know the harmonic series: one, plus a half, plus a third, plus a quarter, and so on. Its partial sums grow for ever, so it diverges.",
+    "Now change every second sign. One, minus a half, plus a third, minus a quarter. Does this series have a sum? Let's look."
+   ]
+  },
+  {
+   "name": "Number line",
+   "screen": "Animated graph: jumps right and left between the partial sums s₁ to s₆. The jumps shrink towards the sum s",
+   "start": 30.4,
+   "say": [
+    "Start at zero, and walk. The first step goes right by one. That is the first partial sum.",
+    "The second step goes left, by a half.",
+    "Then right again, by a third. This step is shorter.",
+    "Then left, by a quarter. Shorter again.",
+    "Every step is shorter than the step before. So you can never leave the part between your last two stops.",
+    "And because the steps shrink to zero, both sides close in on one point. That point is the sum."
+   ]
+  },
+  {
+   "name": "The test",
+   "screen": "b₁ − b₂ + b₃ − b₄ + ⋯. Condition 1: bₙ₊₁ ≤ bₙ. Condition 2: lim bₙ = 0. Both true: converges",
+   "start": 61.1,
+   "say": [
+    "Here is the test. Write b n for the size of each term, without its sign.",
+    "Condition one: the sizes never grow.",
+    "Condition two: the sizes go to zero.",
+    "If both conditions are true, the series converges. You have to check both, every time."
+   ]
+  },
+  {
+   "name": "Example 1",
+   "screen": "Σ (−1)^(n−1)/n, bₙ = 1/n. Both conditions checked. Converges, the sum is ln 2",
+   "start": 80.0,
+   "say": [
+    "Let's go back to our series. The size of each term is one over n.",
+    "One over n plus one is smaller than one over n. So the sizes decrease.",
+    "And one over n goes to zero.",
+    "Both conditions are true, so the series converges. Later, you will see that its sum is the natural log of two."
+   ]
+  },
+  {
+   "name": "Error",
+   "screen": "Number line with sₙ, s and sₙ₊₁, distance bₙ₊₁. Formula |s − sₙ| ≤ bₙ₊₁",
+   "start": 102.4,
+   "say": [
+    "The same picture gives you something very useful. The sum always lies between two neighbouring partial sums.",
+    "And the distance between them is just the next term.",
+    "So the error is never larger than the first term you left out. You only have to look at one term."
+   ]
+  },
+  {
+   "name": "Example 2",
+   "screen": "Σ (−1)^(n+1)/n². 1/(n+1)² < 1/100, (n+1)² > 100, n = 10 terms",
+   "start": 121.2,
+   "say": [
+    "Here the sizes are one over n squared. We want an error less than one hundredth. How many terms do we need?",
+    "The first term we leave out is one over n plus one, squared. Make it smaller than one hundredth.",
+    "So n plus one, squared, must be larger than one hundred. That means n plus one is larger than ten.",
+    "Ten terms are enough. We know this without knowing the sum."
+   ]
+  },
+  {
+   "name": "Common mistake",
+   "screen": "Σ (−1)ⁿ n/(2n+1). The sizes go to 1/2, not 0. Diverges, by the Test for Divergence",
+   "start": 148.3,
+   "say": [
+    "Here is a common mistake. The signs change, so a student says: it converges. Is that right?",
+    "Look at the sizes. N over two n plus one goes to one half, not to zero.",
+    "So condition two fails. The terms do not go to zero, and the series diverges. The reason is the Test for Divergence. Changing signs alone is not enough."
+   ]
+  },
+  {
+   "name": "Remember",
+   "screen": "Three short rules on navy",
+   "start": 176.0,
+   "say": [
+    "Remember three things. If the sizes decrease, and go to zero, the alternating series converges.",
+    "If the sizes do not go to zero, it diverges.",
+    "And the error is at most the first term you left out."
+   ]
+  },
+  {
+   "name": "Your turn",
+   "screen": "Σ (−1)^(n+1)/√n. Does it converge? Error after 99 terms?",
+   "start": 191.7,
+   "say": [
+    "Now it is your turn. The sizes are one over the square root of n.",
+    "First: does this series converge?",
+    "Second: how large can the error be after ninety-nine terms? Try it, and then go to the practice worksheet."
+   ]
+  }
+ ],
+ "captions": "1\n00:00:00,450 --> 00:00:05,905\nIn this lesson, you will learn a quick test for series whose signs change at every step.\n\n2\n00:00:05,905 --> 00:00:09,687\nYou will also learn how close a partial sum is to the answer.\n\n3\n00:00:11,083 --> 00:00:13,128\nYou know the harmonic series:\n\n4\n00:00:13,128 --> 00:00:17,219\none, plus a half, plus a third, plus a quarter, and so on.\n\n5\n00:00:17,219 --> 00:00:20,534\nIts partial sums grow for ever, so it diverges.\n\n6\n00:00:21,100 --> 00:00:23,178\nNow change every second sign.\n\n7\n00:00:23,178 --> 00:00:26,689\nOne, minus a half, plus a third, minus a quarter.\n\n8\n00:00:26,689 --> 00:00:28,695\nDoes this series have a sum?\n\n9\n00:00:28,695 --> 00:00:29,484\nLet's look.\n\n10\n00:00:30,883 --> 00:00:32,519\nStart at zero, and walk.\n\n11\n00:00:32,519 --> 00:00:34,768\nThe first step goes right by one.\n\n12\n00:00:34,768 --> 00:00:36,813\nThat is the first partial sum.\n\n13\n00:00:37,366 --> 00:00:39,734\nThe second step goes left, by a half.\n\n14\n00:00:40,300 --> 00:00:42,143\nThen right again, by a third.\n\n15\n00:00:42,143 --> 00:00:43,478\nThis step is shorter.\n\n16\n00:00:44,033 --> 00:00:45,623\nThen left, by a quarter.\n\n17\n00:00:45,623 --> 00:00:46,550\nShorter again.\n\n18\n00:00:47,100 --> 00:00:49,691\nEvery step is shorter than the step before.\n\n19\n00:00:49,691 --> 00:00:53,308\nSo you can never leave the part between your last two stops.\n\n20\n00:00:53,866 --> 00:00:58,638\nAnd because the steps shrink to zero, both sides close in on one point.\n\n21\n00:00:58,638 --> 00:01:00,117\nThat point is the sum.\n\n22\n00:01:01,516 --> 00:01:02,640\nHere is the test.\n\n23\n00:01:02,640 --> 00:01:06,210\nWrite b n for the size of each term, without its sign.\n\n24\n00:01:06,766 --> 00:01:07,867\nCondition one:\n\n25\n00:01:07,867 --> 00:01:09,518\nthe sizes never grow.\n\n26\n00:01:10,066 --> 00:01:11,201\nCondition two:\n\n27\n00:01:11,201 --> 00:01:12,903\nthe sizes go to zero.\n\n28\n00:01:13,466 --> 00:01:16,729\nIf both conditions are true, the series converges.\n\n29\n00:01:16,729 --> 00:01:19,013\nYou have to check both, every time.\n\n30\n00:01:20,416 --> 00:01:22,367\nLet's go back to our series.\n\n31\n00:01:22,367 --> 00:01:24,875\nThe size of each term is one over n.\n\n32\n00:01:25,433 --> 00:01:29,109\nOne over n plus one is smaller than one over n.\n\n33\n00:01:29,109 --> 00:01:30,830\nSo the sizes decrease.\n\n34\n00:01:31,366 --> 00:01:33,393\nAnd one over n goes to zero.\n\n35\n00:01:33,933 --> 00:01:37,397\nBoth conditions are true, so the series converges.\n\n36\n00:01:37,397 --> 00:01:41,485\nLater, you will see that its sum is the natural log of two.\n\n37\n00:01:42,883 --> 00:01:46,146\nThe same picture gives you something very useful.\n\n38\n00:01:46,146 --> 00:01:50,008\nThe sum always lies between two neighbouring partial sums.\n\n39\n00:01:50,566 --> 00:01:53,702\nAnd the distance between them is just the next term.\n\n40\n00:01:54,266 --> 00:01:58,151\nSo the error is never larger than the first term you left out.\n\n41\n00:01:58,151 --> 00:02:00,282\nYou only have to look at one term.\n\n42\n00:02:01,683 --> 00:02:04,285\nHere the sizes are one over n squared.\n\n43\n00:02:04,285 --> 00:02:07,092\nWe want an error less than one hundredth.\n\n44\n00:02:07,092 --> 00:02:08,872\nHow many terms do we need?\n\n45\n00:02:09,433 --> 00:02:13,313\nThe first term we leave out is one over n plus one, squared.\n\n46\n00:02:13,313 --> 00:02:15,577\nMake it smaller than one hundredth.\n\n47\n00:02:16,133 --> 00:02:20,271\nSo n plus one, squared, must be larger than one hundred.\n\n48\n00:02:20,271 --> 00:02:23,301\nThat means n plus one is larger than ten.\n\n49\n00:02:23,866 --> 00:02:25,117\nTen terms are enough.\n\n50\n00:02:25,117 --> 00:02:27,322\nWe know this without knowing the sum.\n\n51\n00:02:28,716 --> 00:02:30,492\nHere is a common mistake.\n\n52\n00:02:30,492 --> 00:02:33,049\nThe signs change, so a student says:\n\n53\n00:02:33,049 --> 00:02:33,972\nit converges.\n\n54\n00:02:33,972 --> 00:02:34,967\nIs that right?\n\n55\n00:02:38,066 --> 00:02:39,416\nLook at the sizes.\n\n56\n00:02:39,416 --> 00:02:43,314\nN over two n plus one goes to one half, not to zero.\n\n57\n00:02:43,866 --> 00:02:45,595\nSo condition two fails.\n\n58\n00:02:45,595 --> 00:02:49,579\nThe terms do not go to zero, and the series diverges.\n\n59\n00:02:49,579 --> 00:02:52,435\nThe reason is the Test for Divergence.\n\n60\n00:02:52,435 --> 00:02:55,066\nChanging signs alone is not enough.\n\n61\n00:02:56,449 --> 00:02:57,972\nRemember three things.\n\n62\n00:02:57,972 --> 00:03:02,956\nIf the sizes decrease, and go to zero, the alternating series converges.\n\n63\n00:03:03,499 --> 00:03:06,955\nIf the sizes do not go to zero, it diverges.\n\n64\n00:03:07,499 --> 00:03:10,742\nAnd the error is at most the first term you left out.\n\n65\n00:03:12,149 --> 00:03:13,589\nNow it is your turn.\n\n66\n00:03:13,589 --> 00:03:16,757\nThe sizes are one over the square root of n.\n\n67\n00:03:17,299 --> 00:03:17,671\nFirst:\n\n68\n00:03:17,671 --> 00:03:19,283\ndoes this series converge?\n\n69\n00:03:19,833 --> 00:03:20,302\nSecond:\n\n70\n00:03:20,302 --> 00:03:23,723\nhow large can the error be after ninety-nine terms?\n\n71\n00:03:23,723 --> 00:03:26,809\nTry it, and then go to the practice worksheet.\n"
+}

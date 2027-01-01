@@ -31,6 +31,7 @@ import { handlePractice } from "./practice";
 import { handleCurriculum } from "./curriculum";
 import { handleLearn } from "./learn";
 import { handleStudy } from "./study";
+import { handleLessonActivity } from "./lesson-activity";
 import { handleCourseWork } from "./course-work";
 import { handleLabs } from "./labs";
 import { handleBuilder } from "./builder";
@@ -220,6 +221,9 @@ export default {
     // Notes, bookmarks, quiz history and search on lesson pages.
     const study=await handleStudy(request,env);
     if(study)return study;
+    // Calculus II: lesson activity, chapter progress and the content status page.
+    const activity=await handleLessonActivity(request,env);
+    if(activity)return activity;
     // Weighted grades, assessments and certificates; DAX and Power Query practice labs.
     const work=await handleCourseWork(request,env);
     if(work)return work;
