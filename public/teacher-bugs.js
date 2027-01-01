@@ -58,9 +58,9 @@ async function viewLive() {
       <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem">
         ${c.teacherAt ? yes(`Teacher ${esc(c.teacher)} joined ${ago(c.teacherAt)}`) : no(`Teacher ${esc(c.teacher)} not joined`, late)}
         ${c.students.map((s) => s.at ? yes(`${esc(s.name)} joined ${ago(s.at)}`) : no(`${esc(s.name)} not joined`, late)).join("")}
-        ${now <= en ? `<button class="btn small secondary" type="button" data-vask="${c.id}" title="The teacher gets a prompt and presses it once to start">🎬 Record this class</button>` : ""}</div></div>`;
+        ${now <= en ? `<button class="btn small secondary" type="button" data-vask="${c.id}" title="Starts on the teacher's page at once, or when they join the video">🎬 Record this class</button>` : ""}</div></div>`;
   }).join("") : '<div class="card empty"><p class="muted">No classes right now.</p></div>';
-  box.querySelectorAll("[data-vask]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => { await api("/api/admin/classvideos", { json: { action: "ask", id: Number(b.dataset.vask) } }); toast("The teacher now sees a prompt to start recording."); })));
+  box.querySelectorAll("[data-vask]").forEach((b) => b.addEventListener("click", () => guarded(b, async () => { await api("/api/admin/classvideos", { json: { action: "ask", id: Number(b.dataset.vask) } }); toast("Recording is switched on. It runs while the teacher is in the video call."); })));
   const tick = () => { if (!document.getElementById("livebox")) return; if (document.visibilityState === "visible") viewLive(); else LIVE_T = setTimeout(tick, 30000); };
   LIVE_T = setTimeout(tick, 30000); // no requests while the page is hidden or another tab is open
 }

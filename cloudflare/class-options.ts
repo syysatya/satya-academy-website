@@ -6,9 +6,9 @@ import type { Env } from "./worker";
 import { currentUser, fail, json, readJson } from "./platform";
 
 type Row = Record<string, unknown>;
-export interface ClassOptions { record: boolean; ask: boolean; hide: boolean; download: boolean; layout: "" | "board" | "gallery"; mic: boolean; cam: boolean; draw: boolean; chat: boolean; files: boolean }
-// The usual settings: how every class worked before these options existed.
-export const USUAL: ClassOptions = { record: true, ask: false, hide: false, download: false, layout: "", mic: true, cam: true, draw: true, chat: true, files: true };
+export interface ClassOptions { record: boolean; ask: boolean; faces: boolean; hide: boolean; download: boolean; layout: "" | "board" | "gallery"; mic: boolean; cam: boolean; draw: boolean; chat: boolean; files: boolean }
+// The usual settings. ask = recording starts by itself when the teacher joins (only when every parent agreed to video); faces = the cameras are in the picture.
+export const USUAL: ClassOptions = { record: true, ask: true, faces: true, hide: false, download: false, layout: "", mic: true, cam: true, draw: true, chat: true, files: true };
 
 export function cleanOptions(v: unknown): ClassOptions {
   let o: Row = {}; try { o = ((typeof v === "string" ? JSON.parse(v) : v) || {}) as Row; } catch { /* the usual settings */ }

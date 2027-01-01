@@ -1,4 +1,4 @@
-// Class video for revision: the board area and the voices (never the cameras), recorded in the teacher's browser
+// Class video for revision: the clean board, the cameras and the voices, put together on the class page
 // (public/class-record.js) and kept privately in R2 in pieces of about 12 seconds, so a crash loses only the last piece.
 //   POST /api/classvideo/class/<sessionId>/start          teacher: a new recording (only when every student's parent agreed)
 //   POST /api/classvideo/<id>/part?n=<n>&ms=<ms>          teacher: one piece (n = 0: the header)
@@ -39,7 +39,7 @@ export async function videoInfo(env: Env, s: Row) {
   if (!(await ready(env.DB))) return null;
   const p = await permission(env.DB, s);
   const ask = p.ok ? await env.DB.prepare("SELECT 1 AS x FROM class_video_asks WHERE session_id = ?").bind(s.id).first() : null;
-  return { ok: p.ok, why: p.why, asked: p.ok && (!!ask || !!p.options?.ask) };
+  return { ok: p.ok, why: p.why, asked: !!ask, auto: p.ok && !!p.options?.ask, faces: p.options?.faces !== false };
 }
 const tell = (env: Env, sid: unknown, body: Row) => env.BOARDS.get(env.BOARDS.idFromName("class-" + sid))
   .fetch("https://board/tell", { method: "POST", body: JSON.stringify(body) }).then(() => undefined, (e) => console.error("Board not told", e));
@@ -165,7 +165,7 @@ export async function handleClassVideo(request: Request, env: Env, ctx?: Executi
         if (typeof b.agree !== "boolean" || !(await db.prepare("SELECT 1 AS x FROM users WHERE id = ? AND role = 'student'").bind(id).first())) return fail("Student not found.", 404);
         await setConsent(env, id, b.agree, "admin:" + user.display_name); return json({ ok: true });
       }
-      if (b.action === "ask") { // the admin switches recording on for a class: the teacher gets a prompt (their browser needs their click)
+      if (b.action === "ask") { // the admin switches recording on for a class: it starts on the teacher's page at once, or when they join the video
         const s = await db.prepare("SELECT id, title, calendar_id, end_at FROM class_sessions WHERE id = ? AND hidden = 0").bind(id).first<Row>();
         if (!s) return fail("Class not found.", 404);
         if (Date.parse(String(s.end_at)) + 60 * 60000 < Date.now()) return fail("This class is over.");

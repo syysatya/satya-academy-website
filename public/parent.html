@@ -20,7 +20,7 @@ function greetName(n, g) {
 // Agreement to class videos: clear words, off by default, and easy to take back.
 function videoConsent(id, first, d) {
   const box = $("#pvid"); if (!box) return;
-  box.innerHTML = `<div class="sectionhead"><h2>Class videos for revision</h2></div><div class="card"><p style="margin-top:0">If you agree, ${esc(first)}'s classes may be recorded: <b>the class board and the voices, never the cameras</b>. Only the students in that class, their parents, their teacher and Satya Academy can watch, after logging in. Videos are normally deleted after ${d.days} days. It is optional and you can change your mind any time.</p>
+  box.innerHTML = `<div class="sectionhead"><h2>Class videos for revision</h2></div><div class="card"><p style="margin-top:0">If you agree, ${esc(first)}'s classes may be recorded: <b>the class board, the camera pictures and the voices</b> of the teacher and students. Only the students in that class, their parents, their teacher and Satya Academy can watch, after logging in. Videos are normally deleted after ${d.days} days. It is optional and you can change your mind any time.</p>
     ${d.agreed ? '<span class="chip ok">✓ You agreed</span> <button class="btn secondary small" type="button" id="pvno">Withdraw</button>' : '<button class="btn small" type="button" id="pvyes">I agree to class videos</button>'}</div>`;
   const set = (agree) => async (e) => { e.currentTarget.disabled = true;
     try { videoConsent(id, first, await api(`/api/parent/child/${id}/video-consent`, { json: { agree } })); toast(agree ? "Thank you. Classes can now be recorded for revision." : "Withdrawn. Classes will not be recorded on video, and earlier videos can no longer be watched."); }
