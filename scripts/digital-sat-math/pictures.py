@@ -158,6 +158,14 @@ def pics():
     g = Graph(0, 13, 0, 70, (1, 10), names=("hours", "liters"), alt="Water in a tank"); g.line(-5, 60).dot(2, 50).dot(6, 30); yield "9-3-tank", g
     g = Graph(-4, 6, -6, 7, alt="A line"); g.line(-1.5, 2).dot(-2, 5).dot(4, -4); yield "9-4-line", g
     g = Graph(-4, 5, -4, 6, alt="A shaded region between two lines"); g.shade((.5, -1, 1), (-2, 4, -1), opacity=.25).line(.5, -1).line(-2, 4, ORANGE, True).dot(0, -1).dot(0, 4); yield "9-8-region", g
+    # Unit 10
+    yield "10-4-dots", Chart(0, 8, 3, t(*range(0, 9)), size=(420, 200), alt="Dot plot").dots([2, 3, 3, 4, 4, 4, 5, 5, 6])
+    c = Chart(0, 50, 16, t(*range(0, 51, 10)), "people", 2, xname="minutes", alt="Histogram of travel times")
+    for i, n in enumerate((6, 10, 14, 8, 2)): c.bar(10 * i, 10 * i + 10, n)
+    yield "10-5-hist", c
+    c = Chart(0, 60, 4, t(*range(0, 61, 5)), size=(500, 280), xname="points", alt="Two box plots").box(10, 20, 25, 40, 50, 1.8).box(15, 22, 30, 34, 45); c.top += [c.text(1, 3, "Team A", 0, 5, 14, "start", NAVY), c.text(1, 1.2, "Team B", 0, 5, 14, "start", NAVY)]; yield "10-5-boxes", c
+    g = Graph(0, 10, 0, 30, (1, 5), alt="Scatterplot with a line of best fit"); g.line(2, 5, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 8), (2, 8), (3, 12), (4, 12), (5, 17), (6, 15), (7, 20), (8, 21), (9, 24))]; yield "10-6-scatter", g
+    g = Graph(0, 5, 0, 90, (1, 10), alt="A line and an exponential curve"); g.line(10, 10, ORANGE); curve(g, lambda x: 10 * 2 ** x, 0, 5, BLUE); g.dot(0, 10).dot(1, 20); yield "10-7-growth", g
     # Practice tests
     g = Graph(-3, 6, -5, 6, alt="A line"); g.line(2, -2).dot(0, -2).dot(3, 4); yield "t2-line", g
     g = Graph(0, 9, 0, 20, (1, 2), alt="Scatterplot with a line of best fit"); g.line(1.5, 4, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 6.5), (2, 5.8), (3, 9.6), (5, 10.4), (6, 14.2), (7, 13.6), (8, 17))]; yield "t2-scatter", g
