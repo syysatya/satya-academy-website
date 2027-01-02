@@ -38,10 +38,11 @@ const SignUp = (() => {
     return true;
   }
   // A new Google person: the only questions left are age and the terms. Replaces the page's form, on /login and /signup alike.
-  function lastStep(main, p, send) {
+  function lastStep(main, p, send, filled) { // filled: age answers already given in the email form, kept
     main.innerHTML = `<h1>One last step</h1><div class="card"><p>Hello ${esc((p.name || "").split(" ")[0] || "there")}! You are making a free account with <b>${esc(p.email)}</b>.</p>
       <form id="gform" novalidate>${ageFields()}<button class="btn" type="submit">Start learning</button></form><p class="error" role="alert"></p></div>`;
     const f = main.querySelector("form"), err = main.querySelector(".error"), b = f.querySelector("[type=submit]"); wireAge(f); window.scrollTo(0, 0);
+    if (filled) { for (const k of ["birthMonth", "birthYear"]) f[k].value = filled[k] || ""; f.parentEmail.value = filled.parentEmail; f.agree.checked = filled.agree; f.dispatchEvent(new Event("change")); }
     f.addEventListener("submit", async (e) => { e.preventDefault(); b.disabled = true; err.textContent = ""; try { await send(ageOf(f)); } catch (x) { err.textContent = x.message; b.disabled = false; } });
   }
   const google_accounts = () => window.google.accounts.id;
