@@ -32,10 +32,7 @@ async function start(){
     }catch(e){check.reset();throw e;}
   });
 }
-const googleOn=()=>SignUp.google($("#gbox"),$("#err"),(p,send)=>{
-  card("One last step",`<p>Hello ${esc((p.name||"").split(" ")[0]||"there")}! You are signing up with <b>${esc(p.email)}</b>.</p><form id="gform" novalidate>${SignUp.ageFields()}<button class="btn" type="submit">Start learning</button></form>`);
-  const f=$("#gform");SignUp.wireAge(f);onSubmit(f,()=>send(SignUp.ageOf(f)));
-}).then((on)=>{if($("#or"))$("#or").hidden=!on;});
+const googleOn=()=>SignUp.google($("#gbox"),$("#err"),(p,send)=>{SignUp.lastStep(main,p,send);}).then((on)=>{if($("#or"))$("#or").hidden=!on;});
 
 // ---------- links from emails ----------
 function verify(token){
@@ -70,7 +67,6 @@ function open(){
   if(m)return({verify,reset,parent})[m[1]](m[2]);
   if(location.hash==="#forgot")return forgot();
   start();googleOn();
-  if(location.hash==="#google")say("You don't have an account yet. Press the Google button to make one.");
 }
 window.addEventListener("hashchange",()=>{if(location.hash)open();});
 open();
