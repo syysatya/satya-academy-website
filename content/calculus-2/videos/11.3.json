@@ -1,0 +1,117 @@
+{
+ "file": "11-3-integral-test",
+ "title": "11.3 The Integral Test and Estimates of Sums",
+ "objective": "Decide with an integral if a series converges, and estimate the error of a partial sum.",
+ "seconds": 200,
+ "practice": "Does Σ 1/(3n + 1)² converge? What is the integral from 1 to ∞?",
+ "answer": "The integral is 1/12, which is finite, so the series converges.",
+ "scenes": [
+  {
+   "name": "Title",
+   "screen": "Section number and title on navy",
+   "start": 0,
+   "say": [
+    "In this lesson, you will compare a series with an area under a curve. This gives you a strong test, and a way to estimate the sum."
+   ]
+  },
+  {
+   "name": "Question",
+   "screen": "Σ 1/n² has no simple formula for its partial sums",
+   "start": 9.9,
+   "say": [
+    "Look at the sum of one over n squared. One, plus a quarter, plus a ninth, and so on. Does it have a sum?",
+    "We have no simple formula for its partial sums. We need another idea."
+   ]
+  },
+  {
+   "name": "Picture",
+   "screen": "Graph of 1/x² with a rectangle for each term under the curve",
+   "start": 23.6,
+   "say": [
+    "Here is the curve one over x squared.",
+    "Draw each term as a rectangle with width one. Its area is then exactly the term. Put the right corner on the curve.",
+    "All green rectangles lie under the curve. The area under the curve, from one to infinity, is finite. So the sum of the terms is finite too. The series converges."
+   ]
+  },
+  {
+   "name": "The test",
+   "screen": "Three conditions; series and integral do the same",
+   "start": 48.2,
+   "say": [
+    "This is the Integral Test. The function must be positive, continuous, and decreasing.",
+    "Its values at the whole numbers are the terms of the series.",
+    "Then the series and the integral do the same. Both converge, or both diverge."
+   ]
+  },
+  {
+   "name": "Example 1",
+   "screen": "Σ n/(n² + 1): the integral is infinite, diverges",
+   "start": 65.3,
+   "say": [
+    "Example one. The function x over x squared plus one is positive and continuous. For x larger than one, it decreases.",
+    "Its integral is one half of the natural logarithm of x squared plus one. This grows without limit.",
+    "So the integral is infinite, and the series diverges."
+   ]
+  },
+  {
+   "name": "p-series",
+   "screen": "Converges for p > 1, diverges for p ≤ 1",
+   "start": 86.9,
+   "say": [
+    "The test also gives a rule that you will use very often. A p series is the sum of one over n to the power p.",
+    "If p is larger than one, it converges.",
+    "If p is one or smaller, it diverges. For p equals one, this is the harmonic series."
+   ]
+  },
+  {
+   "name": "Example 2",
+   "screen": "Σ 1/n^1.2 converges, Σ 1/√n diverges",
+   "start": 106.3,
+   "say": [
+    "Let's use this rule. One over n to the one point two: here p is a little larger than one, so the series converges.",
+    "One over the square root of n: here p is one half, so the series diverges."
+   ]
+  },
+  {
+   "name": "Error",
+   "screen": "Rₙ ≤ ∫ₙ^∞ f dx; for 1/n⁴ and 0.0001: n = 15",
+   "start": 121.7,
+   "say": [
+    "You can also say how good a partial sum is. The terms that you leave out are smaller than the area under the rest of the curve.",
+    "Take one over n to the fourth. The rest of the area is one over three n cubed. We want this to be less than one ten thousandth.",
+    "So n cubed must be larger than three thousand, three hundred and thirty three. Fifteen terms are enough."
+   ]
+  },
+  {
+   "name": "Common mistake",
+   "screen": "∫ 1/x² dx = 1, but Σ 1/n² ≈ 1.645",
+   "start": 147.4,
+   "say": [
+    "The integral of one over x squared, from one to infinity, is one. Is the sum of the series also one?",
+    "No. The first term alone is already one. The sum is about one point six four five.",
+    "The test only tells you that both are finite. They are different numbers."
+   ]
+  },
+  {
+   "name": "Remember",
+   "screen": "Three short rules",
+   "start": 169.5,
+   "say": [
+    "Remember three things. For a positive, continuous and decreasing function, the series and the integral do the same.",
+    "A p series converges only if p is larger than one.",
+    "And the sum is not equal to the integral."
+   ]
+  },
+  {
+   "name": "Your turn",
+   "screen": "Σ 1/(3n + 1)²",
+   "start": 186.0,
+   "say": [
+    "Your turn. One over three n plus one, squared.",
+    "What is the integral from one to infinity?",
+    "And does the series converge? Try it, and then go to the practice worksheet."
+   ]
+  }
+ ],
+ "captions": "1\n00:00:00,450 --> 00:00:04,991\nIn this lesson, you will compare a series with an area under a curve.\n\n2\n00:00:04,991 --> 00:00:08,940\nThis gives you a strong test, and a way to estimate the sum.\n\n3\n00:00:10,350 --> 00:00:12,940\nLook at the sum of one over n squared.\n\n4\n00:00:12,940 --> 00:00:16,009\nOne, plus a quarter, plus a ninth, and so on.\n\n5\n00:00:16,009 --> 00:00:17,304\nDoes it have a sum?\n\n6\n00:00:17,866 --> 00:00:21,184\nWe have no simple formula for its partial sums.\n\n7\n00:00:21,184 --> 00:00:22,666\nWe need another idea.\n\n8\n00:00:24,083 --> 00:00:26,536\nHere is the curve one over x squared.\n\n9\n00:00:27,100 --> 00:00:30,294\nDraw each term as a rectangle with width one.\n\n10\n00:00:30,294 --> 00:00:32,707\nIts area is then exactly the term.\n\n11\n00:00:32,707 --> 00:00:35,121\nPut the right corner on the curve.\n\n12\n00:00:35,666 --> 00:00:38,672\nAll green rectangles lie under the curve.\n\n13\n00:00:38,672 --> 00:00:42,924\nThe area under the curve, from one to infinity, is finite.\n\n14\n00:00:42,924 --> 00:00:45,711\nSo the sum of the terms is finite too.\n\n15\n00:00:45,711 --> 00:00:47,250\nThe series converges.\n\n16\n00:00:48,650 --> 00:00:50,406\nThis is the Integral Test.\n\n17\n00:00:50,406 --> 00:00:54,324\nThe function must be positive, continuous, and decreasing.\n\n18\n00:00:54,866 --> 00:00:58,557\nIts values at the whole numbers are the terms of the series.\n\n19\n00:00:59,100 --> 00:01:02,220\nThen the series and the integral do the same.\n\n20\n00:01:02,220 --> 00:01:04,369\nBoth converge, or both diverge.\n\n21\n00:01:05,783 --> 00:01:06,697\nExample one.\n\n22\n00:01:06,697 --> 00:01:11,724\nThe function x over x squared plus one is positive and continuous.\n\n23\n00:01:11,724 --> 00:01:14,466\nFor x larger than one, it decreases.\n\n24\n00:01:14,999 --> 00:01:20,083\nIts integral is one half of the natural logarithm of x squared plus one.\n\n25\n00:01:20,083 --> 00:01:21,847\nThis grows without limit.\n\n26\n00:01:22,399 --> 00:01:25,941\nSo the integral is infinite, and the series diverges.\n\n27\n00:01:27,350 --> 00:01:31,458\nThe test also gives a rule that you will use very often.\n\n28\n00:01:31,458 --> 00:01:35,200\nA p series is the sum of one over n to the power p.\n\n29\n00:01:35,766 --> 00:01:38,561\nIf p is larger than one, it converges.\n\n30\n00:01:39,099 --> 00:01:41,853\nIf p is one or smaller, it diverges.\n\n31\n00:01:41,853 --> 00:01:45,371\nFor p equals one, this is the harmonic series.\n\n32\n00:01:46,783 --> 00:01:48,265\nLet's use this rule.\n\n33\n00:01:48,265 --> 00:01:50,636\nOne over n to the one point two:\n\n34\n00:01:50,636 --> 00:01:55,081\nhere p is a little larger than one, so the series converges.\n\n35\n00:01:55,633 --> 00:01:57,746\nOne over the square root of n:\n\n36\n00:01:57,746 --> 00:02:00,774\nhere p is one half, so the series diverges.\n\n37\n00:02:02,183 --> 00:02:04,826\nYou can also say how good a partial sum is.\n\n38\n00:02:04,826 --> 00:02:09,927\nThe terms that you leave out are smaller than the area under the rest of the curve.\n\n39\n00:02:10,466 --> 00:02:12,581\nTake one over n to the fourth.\n\n40\n00:02:12,581 --> 00:02:15,894\nThe rest of the area is one over three n cubed.\n\n41\n00:02:15,894 --> 00:02:19,277\nWe want this to be less than one ten thousandth.\n\n42\n00:02:19,833 --> 00:02:24,825\nSo n cubed must be larger than three thousand, three hundred and thirty three.\n\n43\n00:02:24,825 --> 00:02:26,425\nFifteen terms are enough.\n\n44\n00:02:27,816 --> 00:02:32,326\nThe integral of one over x squared, from one to infinity, is one.\n\n45\n00:02:32,326 --> 00:02:34,685\nIs the sum of the series also one?\n\n46\n00:02:37,799 --> 00:02:38,022\nNo.\n\n47\n00:02:38,022 --> 00:02:40,691\nThe first term alone is already one.\n\n48\n00:02:40,691 --> 00:02:43,730\nThe sum is about one point six four five.\n\n49\n00:02:44,266 --> 00:02:46,959\nThe test only tells you that both are finite.\n\n50\n00:02:46,959 --> 00:02:48,576\nThey are different numbers.\n\n51\n00:02:49,983 --> 00:02:51,428\nRemember three things.\n\n52\n00:02:51,428 --> 00:02:57,471\nFor a positive, continuous and decreasing function, the series and the integral do the same.\n\n53\n00:02:58,033 --> 00:03:01,809\nA p series converges only if p is larger than one.\n\n54\n00:03:02,366 --> 00:03:05,012\nAnd the sum is not equal to the integral.\n\n55\n00:03:06,416 --> 00:03:07,160\nYour turn.\n\n56\n00:03:07,160 --> 00:03:09,766\nOne over three n plus one, squared.\n\n57\n00:03:10,299 --> 00:03:12,774\nWhat is the integral from one to infinity?\n\n58\n00:03:13,333 --> 00:03:15,115\nAnd does the series converge?\n\n59\n00:03:15,115 --> 00:03:17,941\nTry it, and then go to the practice worksheet.\n"
+}

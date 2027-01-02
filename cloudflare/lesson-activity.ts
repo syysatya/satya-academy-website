@@ -11,11 +11,11 @@ import type { Env } from "./worker";
 import { currentUser, fail, int, json, readJson, text, type User } from "./platform";
 import { courseFor, lessonFor } from "./learn";
 import book from "../content/calculus-2/course.json" with { type: "json" };
-import v11_5 from "../content/calculus-2/videos/11.5.json" with { type: "json" };
+import scripts from "../content/calculus-2/videos/index.json" with { type: "json" }; // made by scripts/calculus-2/build.py
 
 type Row = Record<string, unknown>;
 const KINDS = ["lesson", "video", "tool", "worksheet"];
-const SCRIPTS: Record<string, unknown> = { "11.5": v11_5 };
+const SCRIPTS = scripts as Record<string, unknown>;
 export const CHOICES: Record<string, string[]> = {
   content: ["Pending", "Draft", "Published"], examples: ["Pending", "Draft", "Published"], worksheet: ["Pending", "Draft", "Published"], script: ["Pending", "Draft", "Approved"],
   video: ["Pending", "Processing", "Published"], tool: ["Not required", "Pending", "Published"], quiz: ["Pending", "Draft", "Published"], homework: ["Pending", "Draft", "Published"],

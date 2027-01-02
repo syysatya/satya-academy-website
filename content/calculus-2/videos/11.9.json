@@ -1,0 +1,116 @@
+{
+ "file": "11-9-functions-as-power-series",
+ "title": "11.9 Representations of Functions as Power Series",
+ "objective": "Write functions as power series, starting from the geometric series.",
+ "seconds": 196,
+ "practice": "Write 1/(1 − 4x) as a power series. For which x is it true?",
+ "answer": "Σ 4ⁿxⁿ, for |x| < 1/4.",
+ "scenes": [
+  {
+   "name": "Title",
+   "screen": "Section number and title on navy",
+   "start": 0,
+   "say": [
+    "In this lesson, you will start with one simple series, and use it to write many other functions as power series."
+   ]
+  },
+  {
+   "name": "Idea",
+   "screen": "1/(1 − u) = 1 + u + u² + ⋯ and three tools",
+   "start": 8.5,
+   "say": [
+    "You know this line already. It is the geometric series. On the left is a function. On the right is a power series.",
+    "From this single line, we will make new series. We need only three tools: substitute, differentiate, and integrate."
+   ]
+  },
+  {
+   "name": "Tool 1",
+   "screen": "1/(1 + x²) = 1 − x² + x⁴ − ⋯ with u = −x²",
+   "start": 25.6,
+   "say": [
+    "Tool one. We want one over one plus x squared. Write the bottom as one minus something. So u is minus x squared.",
+    "Now put it into the series. The signs change from term to term.",
+    "This is true if u is smaller than one in size. So x must lie between minus one and one."
+   ]
+  },
+  {
+   "name": "Picture",
+   "screen": "Graph: 1/(1 + x²) with the sums of 3 and 8 terms; good only for |x| < 1",
+   "start": 46.8,
+   "say": [
+    "Here is the function in blue.",
+    "The orange curve is the sum of the first three terms. Between minus one and one, it is close to the function.",
+    "With eight terms, the red curve fits even better inside. But outside, it runs away. So always write for which x your series is true."
+   ]
+  },
+  {
+   "name": "Make the 1",
+   "screen": "1/(3 − x) = Σ xⁿ/3ⁿ⁺¹",
+   "start": 67.5,
+   "say": [
+    "What about one over three minus x? The bottom does not start with one. What can you do?",
+    "Take the three out. Then the bottom is one minus x over three, and you can use the series. It is true for x between minus three and three."
+   ]
+  },
+  {
+   "name": "Tool 2",
+   "screen": "1/(1 − x)² = 1 + 2x + 3x² + ⋯",
+   "start": 87.4,
+   "say": [
+    "Tool two. The derivative of one over one minus x is one over one minus x, squared.",
+    "So differentiate the series too, term by term. One, plus two x, plus three x squared, and so on.",
+    "And the radius of convergence does not change."
+   ]
+  },
+  {
+   "name": "Tool 3",
+   "screen": "arctan x = x − x³/3 + x⁵/5 − ⋯",
+   "start": 105.8,
+   "say": [
+    "Tool three. The integral of one over one plus x squared is the arc tangent.",
+    "So integrate the series from before, term by term. X, minus x cubed over three, plus x to the fifth over five.",
+    "Do not forget the constant. Put in x equals zero. Here, the constant is zero."
+   ]
+  },
+  {
+   "name": "Another function",
+   "screen": "ln(1 + x) = x − x²/2 + x³/3 − ⋯",
+   "start": 127.8,
+   "say": [
+    "How about the natural logarithm of one plus x? It is not a fraction. Which tool do we need?",
+    "Its derivative is one over one plus x. So write this fraction as a series, one, minus x, plus x squared, and integrate it. Again, the constant is zero."
+   ]
+  },
+  {
+   "name": "Use",
+   "screen": "∫ from 0 to 0.5 of 1/(1 + x⁴) ≈ 0.49397",
+   "start": 149.3,
+   "say": [
+    "Here is an integral that is hard to do by hand. With a series, it is easy. You integrate only powers of x.",
+    "Three terms give zero point four nine three nine seven.",
+    "The series is alternating. So the error is at most the next term, and this is less than one hundred thousandth."
+   ]
+  },
+  {
+   "name": "Remember",
+   "screen": "Three short rules",
+   "start": 170.2,
+   "say": [
+    "Remember three things. Start from one over one minus u.",
+    "Use the three tools: substitute, differentiate, integrate.",
+    "And always say for which x your series is true."
+   ]
+  },
+  {
+   "name": "Your turn",
+   "screen": "1/(1 − 4x)",
+   "start": 183.3,
+   "say": [
+    "Your turn. One over one minus four x.",
+    "What is its power series?",
+    "And for which x is it true? Try it, and then go to the practice worksheet."
+   ]
+  }
+ ],
+ "captions": "1\n00:00:00,450 --> 00:00:07,575\nIn this lesson, you will start with one simple series, and use it to write many other functions as power series.\n\n2\n00:00:08,983 --> 00:00:10,882\nYou know this line already.\n\n3\n00:00:10,882 --> 00:00:12,781\nIt is the geometric series.\n\n4\n00:00:12,781 --> 00:00:14,610\nOn the left is a function.\n\n5\n00:00:14,610 --> 00:00:16,791\nOn the right is a power series.\n\n6\n00:00:17,333 --> 00:00:20,385\nFrom this single line, we will make new series.\n\n7\n00:00:20,385 --> 00:00:22,009\nWe need only three tools:\n\n8\n00:00:22,009 --> 00:00:24,672\nsubstitute, differentiate, and integrate.\n\n9\n00:00:26,083 --> 00:00:26,772\nTool one.\n\n10\n00:00:26,772 --> 00:00:29,527\nWe want one over one plus x squared.\n\n11\n00:00:29,527 --> 00:00:32,588\nWrite the bottom as one minus something.\n\n12\n00:00:32,588 --> 00:00:34,424\nSo u is minus x squared.\n\n13\n00:00:34,966 --> 00:00:36,759\nNow put it into the series.\n\n14\n00:00:36,759 --> 00:00:39,084\nThe signs change from term to term.\n\n15\n00:00:39,633 --> 00:00:42,953\nThis is true if u is smaller than one in size.\n\n16\n00:00:42,953 --> 00:00:45,841\nSo x must lie between minus one and one.\n\n17\n00:00:47,250 --> 00:00:49,020\nHere is the function in blue.\n\n18\n00:00:49,566 --> 00:00:53,031\nThe orange curve is the sum of the first three terms.\n\n19\n00:00:53,031 --> 00:00:56,627\nBetween minus one and one, it is close to the function.\n\n20\n00:00:57,166 --> 00:01:01,210\nWith eight terms, the red curve fits even better inside.\n\n21\n00:01:01,210 --> 00:01:03,087\nBut outside, it runs away.\n\n22\n00:01:03,087 --> 00:01:06,553\nSo always write for which x your series is true.\n\n23\n00:01:07,950 --> 00:01:10,399\nWhat about one over three minus x?\n\n24\n00:01:10,399 --> 00:01:12,920\nThe bottom does not start with one.\n\n25\n00:01:12,920 --> 00:01:14,072\nWhat can you do?\n\n26\n00:01:17,166 --> 00:01:18,463\nTake the three out.\n\n27\n00:01:18,463 --> 00:01:23,239\nThen the bottom is one minus x over three, and you can use the series.\n\n28\n00:01:23,239 --> 00:01:26,446\nIt is true for x between minus three and three.\n\n29\n00:01:27,850 --> 00:01:28,551\nTool two.\n\n30\n00:01:28,551 --> 00:01:34,164\nThe derivative of one over one minus x is one over one minus x, squared.\n\n31\n00:01:34,699 --> 00:01:37,933\nSo differentiate the series too, term by term.\n\n32\n00:01:37,933 --> 00:01:41,377\nOne, plus two x, plus three x squared, and so on.\n\n33\n00:01:41,933 --> 00:01:44,813\nAnd the radius of convergence does not change.\n\n34\n00:01:46,216 --> 00:01:47,028\nTool three.\n\n35\n00:01:47,028 --> 00:01:51,678\nThe integral of one over one plus x squared is the arc tangent.\n\n36\n00:01:52,233 --> 00:01:56,059\nSo integrate the series from before, term by term.\n\n37\n00:01:56,059 --> 00:02:00,574\nX, minus x cubed over three, plus x to the fifth over five.\n\n38\n00:02:01,133 --> 00:02:03,183\nDo not forget the constant.\n\n39\n00:02:03,183 --> 00:02:04,778\nPut in x equals zero.\n\n40\n00:02:04,778 --> 00:02:06,829\nHere, the constant is zero.\n\n41\n00:02:08,216 --> 00:02:11,535\nHow about the natural logarithm of one plus x?\n\n42\n00:02:11,535 --> 00:02:13,050\nIt is not a fraction.\n\n43\n00:02:13,050 --> 00:02:14,638\nWhich tool do we need?\n\n44\n00:02:16,733 --> 00:02:19,698\nIts derivative is one over one plus x.\n\n45\n00:02:19,698 --> 00:02:26,175\nSo write this fraction as a series, one, minus x, plus x squared, and integrate it.\n\n46\n00:02:26,175 --> 00:02:28,359\nAgain, the constant is zero.\n\n47\n00:02:29,749 --> 00:02:33,220\nHere is an integral that is hard to do by hand.\n\n48\n00:02:33,220 --> 00:02:35,140\nWith a series, it is easy.\n\n49\n00:02:35,140 --> 00:02:37,429\nYou integrate only powers of x.\n\n50\n00:02:37,966 --> 00:02:41,379\nThree terms give zero point four nine three nine seven.\n\n51\n00:02:41,933 --> 00:02:43,672\nThe series is alternating.\n\n52\n00:02:43,672 --> 00:02:49,293\nSo the error is at most the next term, and this is less than one hundred thousandth.\n\n53\n00:02:50,683 --> 00:02:52,239\nRemember three things.\n\n54\n00:02:52,239 --> 00:02:54,501\nStart from one over one minus u.\n\n55\n00:02:55,066 --> 00:02:56,436\nUse the three tools:\n\n56\n00:02:56,436 --> 00:02:58,970\nsubstitute, differentiate, integrate.\n\n57\n00:02:59,533 --> 00:03:02,306\nAnd always say for which x your series is true.\n\n58\n00:03:03,716 --> 00:03:04,534\nYour turn.\n\n59\n00:03:04,534 --> 00:03:06,660\nOne over one minus four x.\n\n60\n00:03:07,200 --> 00:03:08,736\nWhat is its power series?\n\n61\n00:03:09,299 --> 00:03:10,964\nAnd for which x is it true?\n\n62\n00:03:10,964 --> 00:03:13,801\nTry it, and then go to the practice worksheet.\n"
+}
