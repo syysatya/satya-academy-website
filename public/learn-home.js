@@ -8,9 +8,9 @@ const LearnHome = (() => {
   const ring = (n, g) => { const c = 2 * Math.PI * 34, on = Math.min(1, n / g) * c; return `<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34"/>${on ? `<circle class="on" cx="40" cy="40" r="34" stroke-dasharray="${on} ${c}" transform="rotate(-90 40 40)"/>` : ""}</svg>`; };
   const goalHtml = (n) => { const g = goal(), left = g - n; return `<div class="lh-ring">${ring(n, g)}<div><b>${n}</b><span>of ${g}</span></div></div>
     <div><h2>Today's goal</h2><p>${left > 0 ? `${plural(left, "more question")} to go` : "Goal reached. Well done!"}</p><div class="chips" role="group" aria-label="Questions a day">${GOALS.map((x) => `<button type="button" data-goal="${x}" aria-pressed="${x === g}">${x}</button>`).join("")}</div></div>`; };
-  const course = (c) => `<a class="card lh-course" href="#/c/${c.id}"><div class="lh-art">${courseArt(c.title)}</div><div class="lh-body"><h3>${esc(c.title)}</h3><p class="muted">${[c.units ? plural(c.units, "unit") : "", plural(c.total, "topic")].filter(Boolean).join(" · ")}</p>
+  const course = (c) => `<a class="card lh-course" href="#/c/${c.id}"><div class="lh-art">${courseArt(c.title)}</div><div class="lh-body"><h3>${esc(c.title)}</h3><p class="muted">${[c.units ? plural(c.units, "unit") : "", plural(c.topics, "topic")].filter(Boolean).join(" · ")}</p>
     ${c.answered ? `<div class="lh-nums"><div><span>Accuracy</span><b>${Math.round(100 * c.correct / c.answered)}%</b></div><div><span>Correct</span><b>${c.correct}/${c.answered}</b></div></div>` : '<p class="lh-new">Not started yet</p>'}
-    <div class="lh-bar" aria-hidden="true"><i style="width:${c.total ? 100 * c.done / c.total : 0}%"></i></div><p class="lh-foot"><span>Topics passed</span><b>${c.done}/${c.total}</b></p></div></a>`;
+    <div class="lh-bar" aria-hidden="true"><i style="width:${c.total ? 100 * c.done / c.total : 0}%"></i></div><p class="lh-foot">${c.total ? `<span>Quizzes passed</span><b>${c.done}/${c.total}</b>` : "<span>Lessons only, quizzes coming</span>"}</p></div></a>`;
   const byUse = (a, b) => (b.tried > 0) - (a.tried > 0) || b.tried - a.tried;
   const tabs = (on) => [["#/", "Dashboard"], ["#/courses", "Courses"], ["/quiz", "Quiz builder"], ["/tools/", "Math Tools"]].map(([h, t]) => `<a href="${h}"${t === on ? ' aria-current="page"' : ""}>${t}</a>`).join("");
   async function show(main, all) {
@@ -26,7 +26,7 @@ const LearnHome = (() => {
       ${d.weak.slice(0, 3).map((w) => `<a class="lh-row" href="#/l/${w.id}"><span><b>${esc(w.title)}</b><span class="muted">${esc(w.course)}</span></span><span class="chip ${w.score < 50 ? "bad" : "warn"}">${w.score}%</span></a>`).join("")}</section>` : ""}
     <div class="lh-two"><section class="card"><h2>Build a quiz</h2><p class="muted">Choose the skills and the length.${d.quizzes ? ` You have built ${d.quizzes}.` : ""}</p><a class="btn secondary small" href="/quiz">Build a quiz</a></section>
       ${d.web ? '<section class="card"><h2>Learn with a teacher</h2><p class="muted">The first 30-minute class is free.</p><a class="btn secondary small" href="/#contact">Book a free trial</a></section>' : '<section class="card"><h2>Your classes</h2><p class="muted">Homework, schedule and learning plan.</p><a class="btn secondary small" href="/portal">Open my portal</a></section>'}</div>
-    <div class="lh-head"><h2>Your courses</h2>${list.length > 4 ? '<a href="#/courses">All courses</a>' : ""}</div><div class="lh-grid">${list.slice(0, 4).map(course).join("")}</div>`;
+    <div class="lh-head"><h2>Your courses</h2>${list.length > 4 ? '<a href="#/courses">All courses</a>' : ""}</div><div class="lh-grid">${list.slice(0, 4).map(course).join("") || '<p class="muted">New courses are on the way.</p>'}</div>`;
     $("#goal").addEventListener("click", (e) => { const b = e.target.closest("[data-goal]"); if (!b) return; try { localStorage.setItem(KEY, b.dataset.goal); } catch (x) { /* kept for this page only */ } $("#goal").innerHTML = goalHtml(d.today); $(`[data-goal="${b.dataset.goal}"]`).focus(); });
   }
   return { show };

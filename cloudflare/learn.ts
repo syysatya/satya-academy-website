@@ -75,11 +75,13 @@ export async function scoreLessonQuiz(db: D1Database, userId: number, lessonId: 
   return { score, bestScore: best, mastery, previousMastery: before?.mastery || "", attempts: (before?.attempts ?? 0) + 1 };
 }
 // Visitors who are not logged in all see the same public pages, so those are kept near the visitor for 5 minutes instead of asking the database each time.
+// A topic is passed by its quiz, so topics without one are not counted and never offered as the next step: nobody could finish them.
+const HAS_QUIZ = "EXISTS (SELECT 1 FROM lesson_questions q WHERE q.lesson_id=l.id)";
 const WEAK_BELOW = 80; // the same pass mark that completes a topic
 async function learnerHome(db: D1Database, me: User, sinceRaw: string) {
   const since = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(sinceRaw) ? sinceRaw : new Date().toISOString().slice(0, 10) + " 00:00:00", open = "c.published=1 AND c.visibility='public' AND c.archived_at='' AND l.published=1";
   const [courses, tried, today] = await Promise.all([
-    db.prepare(`SELECT c.id,c.title,c.grade,COUNT(l.id) AS total,COUNT(DISTINCT NULLIF(l.unit_title,'')) AS units,COUNT(lp.lesson_id) AS done,COUNT(r.lesson_id) AS tried
+    db.prepare(`SELECT c.id,c.title,c.grade,COUNT(l.id) AS topics,SUM(lp.lesson_id IS NOT NULL OR ${HAS_QUIZ}) AS total,COUNT(DISTINCT NULLIF(l.unit_title,'')) AS units,COUNT(lp.lesson_id) AS done,COUNT(r.lesson_id) AS tried
       FROM courses c JOIN lessons l ON l.course_id=c.id LEFT JOIN lesson_progress lp ON lp.lesson_id=l.id AND lp.user_id=?1 LEFT JOIN lesson_quiz_results r ON r.lesson_id=l.id AND r.user_id=?1
       WHERE ${open} GROUP BY c.id ORDER BY c.title COLLATE NOCASE`).bind(me.id).all<Record<string, number | string>>(),
     db.prepare(`SELECT l.id,l.title,l.unit_title AS unit,l.position,c.id AS courseId,c.title AS course,r.last_score AS score,lp.lesson_id IS NOT NULL AS done,
@@ -94,7 +96,7 @@ async function learnerHome(db: D1Database, me: User, sinceRaw: string) {
   let next: Record<string, unknown> | null = null;
   if (last && !last.done) next = { ...last, again: true };
   else if (last) next = await db.prepare(`SELECT l.id,l.title,l.unit_title AS unit,c.id AS courseId,c.title AS course FROM lessons l JOIN courses c ON c.id=l.course_id LEFT JOIN lesson_progress lp ON lp.lesson_id=l.id AND lp.user_id=?1
-    WHERE l.course_id=?2 AND ${open} AND lp.lesson_id IS NULL ORDER BY (l.position,l.id)<=(?3,?4),l.position,l.id LIMIT 1`).bind(me.id, last.courseId, last.position, last.id).first<Record<string, unknown>>();
+    WHERE l.course_id=?2 AND ${open} AND lp.lesson_id IS NULL AND ${HAS_QUIZ} ORDER BY (l.position,l.id)<=(?3,?4),l.position,l.id LIMIT 1`).bind(me.id, last.courseId, last.position, last.id).first<Record<string, unknown>>();
   return { name: me.display_name, web: me.web === 1, next, today: today?.answered ?? 0, quizzes: today?.quizzes ?? 0,
     weak: rows.filter((r) => Number(r.score) < WEAK_BELOW).sort((a, b) => Number(a.score) - Number(b.score)).map((r) => ({ id: r.id, title: r.title, course: r.course, score: r.score })),
     strong: rows.filter((r) => Number(r.score) >= WEAK_BELOW).length,
