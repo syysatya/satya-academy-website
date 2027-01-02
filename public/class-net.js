@@ -167,7 +167,8 @@ if (typeof document !== "undefined") (function () {
   async function applyScreen() {
     const sc = AV.screen, sd = sc && sc.tr && sc.tr.sender; if (!sd || scrBusy) return; scrBusy = true;
     try {
-      const [rate, fps] = R.screen(lvl()), by = Date.now() - (sc.at || 0) < 2400 ? 2 : 1, q = sd.getParameters(), e = q.encodings && q.encodings[0];
+      if (N.cur && N.cur.scrLimit === "a busy computer") sc.busy = true; // fewer pictures a second for the rest of this share: text stays sharp, the computer gets room
+      const [rate, fps0] = R.screen(lvl()), fps = sc.busy ? Math.min(fps0, 6) : fps0, by = Date.now() - (sc.at || 0) < 2400 ? 2 : 1, q = sd.getParameters(), e = q.encodings && q.encodings[0];
       if (e && (e.maxBitrate !== rate || e.maxFramerate !== fps || (e.scaleResolutionDownBy || 1) !== by)) { Object.assign(e, { maxBitrate: rate, maxFramerate: fps, scaleResolutionDownBy: by }); await sd.setParameters(q); }
     } catch (e) { /* tried again at the next check, 2 s later */ } finally { scrBusy = false; }
   }
