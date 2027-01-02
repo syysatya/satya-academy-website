@@ -75,3 +75,14 @@ FACTS |= {
     **{f"med_{g.lower()}": money(statistics.median(v)) for g, v in ord_val.items()}, **{f"mean_{g.lower()}": money(statistics.mean(v)) for g, v in ord_val.items()}, **{f"ordn_{g.lower()}": n(len(v)) for g, v in ord_val.items()},
     "con_navy": contrast("#0C1D3A"), "con_blue": contrast("#0F47A1"), "con_grey": contrast("#BBBBBB"), "con_mid": contrast("#767676"),
 }
+# units 12 and 13
+shop = lambda s, **k: [x for x in pick(**k) if x["storename"] == s]; grow = lambda now, old: share(now - old, old); aov = lambda rows: net(rows) / labs.orders(rows); DEL = {y: shop("Delhi Plaza", y=y) for y in (2024, 2025)}; LKO = {y: shop("Lucknow Main", y=y) for y in (2024, 2025)}
+tab = {y: [s for s in DEL[y] if s["product"] == "Tablet 10"] for y in DEL}; bigs = {y: [net(v) for v in labs.by(DEL[y], "order").values() if net(v) >= 1e5] for y in DEL}; Y = {y: pick(y=y) for y in (2024, 2025)}; lst = {p[0]: p[3] for p in data.PRODUCTS}
+oldnet = sum(s["qty"] * lst[s["prod"]] * (100 - s["disc"]) / 100 for s in Y[2025]); oldcost = sum(s["qty"] * std[s["prod"]] for s in Y[2025]); lost = prof(Y[2024]) / net(Y[2024]) * net(Y[2025]) - prof(Y[2025])
+FACTS |= {
+    **{f"{g.lower()}24": money(net(pick(region=g, y=2024))) for g in REG}, **{f"gr_{g.lower()}": grow(net(pick(region=g, y=2025)), net(pick(region=g, y=2024))) for g in REG},
+    **{f"{k}{y % 100}": money(net(v[y])) for k, v in dict(delhi=DEL, lko=LKO, tab=tab).items() for y in Y}, "gr_delhi": grow(net(DEL[2025]), net(DEL[2024])), "gr_lko": grow(net(LKO[2025]), net(LKO[2024])), "delhi_drop": money(net(DEL[2024]) - net(DEL[2025])), "tab_drop": money(net(tab[2024]) - net(tab[2025])),
+    **{f"{k}{y % 100}": v for y in Y for k, v in dict(dord=n(labs.orders(DEL[y])), daov=money(aov(DEL[y])), dmed=money(statistics.median(net(v) for v in labs.by(DEL[y], "order").values())), tabu=n(units(tab[y])), bign=n(len(bigs[y])), bigsum=money(sum(bigs[y])), aov=money(aov(Y[y])), yord=n(labs.orders(Y[y]))).items()},
+    "gr_dord": grow(labs.orders(DEL[2025]), labs.orders(DEL[2024])), "gr_daov": grow(aov(DEL[2025]), aov(DEL[2024])), "lost_margin": money(lost), "margin_old": share(oldnet - oldcost, oldnet), "gr_apps": grow(net(pick(cat="Appliances", y=2025)), net(pick(cat="Appliances", y=2024))),
+    "dmax": n(sum(net([s for s in DEL[2025] if s["m"] == m]) < net([s for s in DEL[2024] if s["m"] == m]) for m in range(1, 13))), "north_lakh": f"₹{(aim25('North') - net(pick(region='North', y=2025))) / 1e5:.1f} lakh", "aim_north_lakh": f"₹{aim25('North') / 1e5:.1f} lakh", "north25_lakh": f"₹{net(pick(region='North', y=2025)) / 1e5:.1f} lakh",
+}

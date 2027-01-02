@@ -11,4 +11,5 @@ import unit8 from "../content/power-bi/packs/unit-8.json" with { type: "json" };
 import unit9 from "../content/power-bi/packs/unit-9.json" with { type: "json" };
 import unit10 from "../content/power-bi/packs/unit-10.json" with { type: "json" };
 import unit11 from "../content/power-bi/packs/unit-11.json" with { type: "json" };
-export const POWER_BI: unknown[] = [work, unit1, unit2, unit3, unit4, unit5, unit6, unit7, unit8, unit9, unit10, unit11];
+import unit12 from "../content/power-bi/packs/unit-12.json" with { type: "json" };
+export const POWER_BI: unknown[] = [work, unit1, unit2, unit3, unit4, unit5, unit6, unit7, unit8, unit9, unit10, unit11, unit12];
