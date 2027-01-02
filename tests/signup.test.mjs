@@ -24,7 +24,7 @@ function site() {
   const call = async (path, json, cookie = "", origin = ORIGIN) => {
     const r = await worker.fetch(new Request(ORIGIN + path, { method: json === undefined ? "GET" : "POST", headers: { Cookie: cookie, Origin: origin, "Content-Type": "application/json" }, body: json === undefined ? undefined : JSON.stringify(json) }), env, { waitUntil() {} });
     const set = r.headers.getSetCookie().map((c) => c.split(";")[0]);
-    return { status: r.status, body: await r.json(), cookie: set.find((c) => /^sa_session=\w/.test(c)) || "", age: set.find((c) => c.startsWith("sa_age")) || "" };
+    return { status: r.status, body: await r.json(), cookie: set.find((c) => /^sa_session=\w/.test(c)) || "", age: set.find((c) => c.startsWith("sa_young")) || "" };
   };
   return { DB, mails, call, link: (kind) => mails.map((m) => m.text.match(new RegExp(`#${kind}=([a-f0-9]{64})`))).filter(Boolean).at(-1)?.[1] };
 }
@@ -88,7 +88,9 @@ test("under 13 is refused, nothing is saved, and changing the date does not help
   const s = site(), kid = { birthYear: new Date().getUTCFullYear() - 10, birthMonth: 1, agree: true };
   const r = await s.call("/api/signup/email", { ...FORM, ...kid });
   assert.equal(r.body.code, "too_young"); assert.ok(r.age);
-  assert.equal((await s.call("/api/signup/email", { ...FORM, ...ADULT }, r.age)).body.code, "too_young");
+  assert.match(r.body.error || r.body.message || JSON.stringify(r.body), /You chose January 20/);
+  const again = await s.call("/api/signup/email", { ...FORM, ...ADULT }, r.age);
+  assert.equal(again.body.code, "too_young"); assert.match(JSON.stringify(again.body), /up to 1 hour/); assert.equal(again.age, ""); // the hour does not start again
   assert.equal(s.DB.raw.prepare("SELECT COUNT(*) AS n FROM web_tokens").get().n, 0);
 });
 
