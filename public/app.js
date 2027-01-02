@@ -1,4 +1,5 @@
 // Shared helpers for the Satya Academy login, teacher and student pages.
+try { if (/^\/(learn|portal|teach|teacher|parent)\/?$/.test(location.pathname)) localStorage.setItem("sa-in", "1"); } catch (e) { /* see dash-nav.js */ }
 async function api(path, opts = {}) {
   const init = { method: opts.method || "GET", credentials: "same-origin", headers: {} };
   if (opts.json !== undefined) { init.method = "POST"; init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.json); }

@@ -29,6 +29,7 @@ import { autoNoShows } from "./attendance";
 import { classMirror } from "./class-mirror";
 import { handleLibrary } from "./library";
 import { handlePlatform } from "./platform";
+import { handleHome } from "./home";
 import { cleanSignupLinks, handleSignup } from "./signup";
 import { handlePractice } from "./practice";
 import { handleCurriculum } from "./curriculum";
@@ -141,6 +142,8 @@ export default {
     // Study rooms for Math Tools (start, join with a code, live connection). Before handlePlatform.
     const rooms=await handleRooms(request,env);
     if(rooms)return rooms;
+    const home=await handleHome(request,env);
+    if(home)return home;
     // Open sign-up: Google or email (website learners), and Admin -> Website sign-ups.
     const signup=await handleSignup(request,env);
     if(signup)return signup;
