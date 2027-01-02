@@ -62,6 +62,15 @@ async function sheetGate(db: D1Database, sheet: Row, userId: number): Promise<{ 
   if (!x) return { code: "locked", message: WHY.locked };
   return x.access === "open" ? null : { code: x.access === "not_given" ? "not_assigned" : x.access, message: x.after ? `This worksheet opens when you finish “${x.after}”, or when your teacher unlocks it.` : WHY[x.access] };
 }
+// The same question for a student who is in the middle of answering: one small lookup instead of the whole learning plan. True = open for sure
+// (opened by the teacher, homework that was given, or class notes and practice already started); false = ask sheetGate.
+async function surelyOpen(db: D1Database, sheet: Row, userId: number): Promise<boolean> {
+  if (sheet.status !== "live") return false;
+  const r = await db.prepare(`SELECT (SELECT open FROM sheet_access WHERE user_id = ?1 AND sheet_id = ?2) AS choice, (SELECT 1 FROM sheet_assignments WHERE user_id = ?1 AND sheet_id = ?2) AS given,
+    (SELECT 1 FROM lesson_sheet_progress WHERE user_id = ?1 AND sheet_id = ?2 AND solved = 1 LIMIT 1) AS started`).bind(userId, sheet.id).first<Row>();
+  if (!r || (r.choice !== null && !Number(r.choice))) return false;
+  return r.choice !== null || !!(sheet.kind === "homework" ? r.given : r.started);
+}
 // Pictures pasted into a sheet as data: links are saved as files, so the text stays small and the lesson page can show them.
 async function savePictures(env: Env, source: string): Promise<string> {
   const re = /!\[([^\]]*)\]\(data:image\/(png|jpe?g|webp|gif);base64,([A-Za-z0-9+/=]+)\)/g, found = [...source.matchAll(re)];
@@ -103,7 +112,9 @@ async function lessonOf(db: D1Database, lessonId: number): Promise<Row | null> {
 const folderName = (v: unknown) => text(v, 200).replace(/\s+/g, " ").trim().slice(0, 80);
 const kindOf = (v: unknown) => KIND_NAMES[String(v || "").trim().toLowerCase()] || "";
 
-export async function handleLearnSheets(request: Request, env: Env): Promise<Response | null> {
+// ctx: work nobody has to wait for (telling the other screen) goes on after the answer is sent.
+export async function handleLearnSheets(request: Request, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<Response | null> {
+  const after = async (p: Promise<unknown>) => { if (ctx) ctx.waitUntil(p); else await p; };
   const url = new URL(request.url), p = url.pathname, method = request.method;
   const pub = p.match(/^\/api\/lsheet\/([0-9a-f]{24})(?:\/(check|reveal|live|students|clear|ink|flag))?$/);
   const mine = p.match(/^\/api\/student\/sheets(\/reset)?$/);
@@ -114,9 +125,9 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
   try {
     const db = env.DB;
     if (pub) {
-      const sheet = await db.prepare("SELECT s.*, l.course_id AS course_id FROM lesson_sheets s LEFT JOIN lessons l ON l.id = s.lesson_id WHERE s.token = ?").bind(pub[1]).first<Row>();
+      const [sheet, user, teacher] = await Promise.all([
+        db.prepare("SELECT s.*, l.course_id AS course_id FROM lesson_sheets s LEFT JOIN lessons l ON l.id = s.lesson_id WHERE s.token = ?").bind(pub[1]).first<Row>(), currentUser(request, env), currentTeacher(request, env)]);
       if (!sheet) return fail("Sheet not found.", 404);
-      const [user, teacher] = await Promise.all([currentUser(request, env), currentTeacher(request, env)]);
       let readOnly = "";
       const staff = !!teacher && user?.role !== "student", rights = staff ? await sheetRights(db, teacher!) : null; // "view as student" sees what a student sees
       const canEdit = !!rights && (rights.admin || (rights.canAdd && rights.id === Number(sheet.teacher_id)));
@@ -125,7 +136,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
       if (staff && !owner) return sheet.status === "live" ? fail("This worksheet belongs to a course you don't teach. Ask the admin to set your class's course.", 403, "not_your_course") : fail("This worksheet is waiting for approval.", 403, "not_ready");
       if (canEdit && sheet.draft && url.searchParams.get("draft") === "1") Object.assign(sheet, JSON.parse(String(sheet.draft))); // look at a change before it is approved
       if (!owner && user?.role === "student" && !sheetsOpen(env)) {
-        const g = await sheetGate(db, sheet, user.id);
+        const g = method === "POST" && (await surelyOpen(db, sheet, user.id)) ? null : await sheetGate(db, sheet, user.id);
         if (g) { // closed: a student who has worked on it can still look at their own work, nothing more
           const mineToo = method === "GET" && (!pub[2] || pub[2] === "ink") && !!(await db.prepare("SELECT 1 AS ok FROM sheet_ink WHERE sheet_id = ?1 AND user_id = ?2 UNION ALL SELECT 1 FROM lesson_sheet_progress WHERE sheet_id = ?1 AND user_id = ?2 LIMIT 1").bind(sheet.id, user.id).first().catch(() => null));
           if (!mineToo) return fail(g.message, 403, g.code);
@@ -198,7 +209,7 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
         return json({ flags });
       }
       const { md, blanks } = parseSheet(String(sheet.source));
-      const courseOfSheet = sheet.lesson_id ? await db.prepare("SELECT c.title FROM lessons l JOIN courses c ON c.id=l.course_id WHERE l.id=?").bind(sheet.lesson_id).first<string>("title") : "";
+      const courseOfSheet = sheet.lesson_id && pub[2] !== "check" && pub[2] !== "clear" ? await db.prepare("SELECT c.title FROM lessons l JOIN courses c ON c.id=l.course_id WHERE l.id=?").bind(sheet.lesson_id).first<string>("title") : "";
       const progressOf = async (id: number) => (await db.prepare("SELECT blank_id, tries, first_try, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(sheet.id, id).all<Row>()).results;
       const progress = async () => user ? (await db.prepare("SELECT blank_id, tries, first_try, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(sheet.id, user.id).all<Row>()).results : [];
       const scoreOf = (rows: Row[]) => {
@@ -241,29 +252,33 @@ export async function handleLearnSheets(request: Request, env: Env): Promise<Res
         if (right) await db.prepare("INSERT INTO lesson_sheet_progress (sheet_id, user_id, blank_id, tries, first_try, solved) VALUES (?, ?, ?, 0, 0, 1) ON CONFLICT (sheet_id, user_id, blank_id) DO UPDATE SET solved = 1, updated_at = datetime('now')").bind(sheet.id, desk.id, blank.id).run();
         const rows = await progressOf(desk.id), tries = Number(rows.find((r) => r.blank_id === blank.id)?.tries || 0), score = scoreOf(rows), extra = right ? { answer: displayAnswer(blank) } : {};
         let lessonScore = null as unknown;
-        if (right && desk.id > 0 && sheet.lesson_id && sheet.kind !== "homework") {
+        if (right && desk.id > 0 && sheet.lesson_id && sheet.kind !== "homework" && score.solved === score.total) {
           const st = await lessonSheetStatus(db, desk.id, Number(sheet.lesson_id)); lessonScore = st.learn;
           if (st.learn?.complete) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").bind(desk.id, sheet.lesson_id).run();
         }
-        await sayAtDesk(env, sheet.id, desk.id, { t: "res", b: blank.id, correct: right, tries, score, lessonScore, by: "teacher", cid, ...extra });
+        await after(sayAtDesk(env, sheet.id, desk.id, { t: "res", b: blank.id, correct: right, tries, score, lessonScore, by: "teacher", cid, ...extra }));
         return json({ correct: right, tries, score, lessonScore, ...extra });
       }
       const correct = isCorrect(blank, text(b.value, 300));
       if (owner && !user) return json({ correct, tries: 0, ...(correct ? { answer: displayAnswer(blank) } : {}) }); // a teacher trying their own sheet records nothing
       if (!user || user.role !== "student") return json({ correct, tries: 0, ...(correct ? { answer: displayAnswer(blank) } : {}) });
-      const prev = await db.prepare("SELECT tries, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ? AND blank_id = ?").bind(sheet.id, user.id, blank.id).first<Row>();
+      // One trip to the database: the tries so far, this try, and the worksheet after it (so two answers sent together still finish the worksheet).
+      const [was, , now] = await db.batch<Row>([
+        db.prepare("SELECT tries, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ? AND blank_id = ?").bind(sheet.id, user.id, blank.id),
+        db.prepare(`INSERT INTO lesson_sheet_progress (sheet_id, user_id, blank_id, tries, first_try, solved) VALUES (?1, ?2, ?3, 1, ?4, ?4)
+          ON CONFLICT (sheet_id, user_id, blank_id) DO UPDATE SET tries = tries + 1, solved = ?4, updated_at = datetime('now') WHERE solved = 0`).bind(sheet.id, user.id, blank.id, correct ? 1 : 0),
+        db.prepare("SELECT blank_id, tries, solved FROM lesson_sheet_progress WHERE sheet_id = ? AND user_id = ?").bind(sheet.id, user.id),
+      ]);
+      const prev = was.results[0];
       if (prev?.solved) return json({ correct: true, tries: Number(prev.tries), answer: displayAnswer(blank) }); // already solved: nothing more to record
-      const tries = Number(prev?.tries || 0) + 1;
-      await db.prepare(`INSERT INTO lesson_sheet_progress (sheet_id, user_id, blank_id, tries, first_try, solved) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-        ON CONFLICT (sheet_id, user_id, blank_id) DO UPDATE SET tries = ?4, solved = ?6, updated_at = datetime('now')`)
-        .bind(sheet.id, user.id, blank.id, tries, correct && tries === 1 ? 1 : 0, correct ? 1 : 0).run();
+      const tries = Number(prev?.tries || 0) + 1, score = scoreOf(now.results);
       let lessonScore = null as unknown;
-      if (correct && sheet.lesson_id && sheet.kind !== "homework") { // answering all of the lesson's notes and practice completes the lesson
+      if (correct && sheet.lesson_id && score.solved === score.total) { // only the last answer of a worksheet can finish the lesson, so only then is the whole lesson looked at
         const st = await lessonSheetStatus(db, user.id, Number(sheet.lesson_id)); lessonScore = st.learn;
-        if (st.learn?.complete) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").bind(user.id, sheet.lesson_id).run();
-      } else if (sheet.lesson_id) lessonScore = (await lessonSheetStatus(db, user.id, Number(sheet.lesson_id))).learn;
-      const res = { correct, tries, score: scoreOf(await progress()), lessonScore, ...(correct ? { answer: displayAnswer(blank) } : {}) };
-      await sayAtDesk(env, sheet.id, user.id, { t: "res", b: blank.id, by: "student", cid, ...res });
+        if (sheet.kind !== "homework" && st.learn?.complete) await db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").bind(user.id, sheet.lesson_id).run();
+      }
+      const res = { correct, tries, score, lessonScore, ...(correct ? { answer: displayAnswer(blank) } : {}) };
+      await after(sayAtDesk(env, sheet.id, user.id, { t: "res", b: blank.id, by: "student", cid, ...res }));
       return json(res);
     }
     if (mine) {

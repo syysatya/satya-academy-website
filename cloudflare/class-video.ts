@@ -195,8 +195,11 @@ export async function handleClassVideo(request: Request, env: Env, ctx?: Executi
         const ok = await permission(db, r.s); if (!ok.ok) return fail(ok.why, 409);
         const iso = new Date(now).toISOString();
         const x = await db.prepare("INSERT INTO class_videos (session_id, students, started_by, started_at, last_at, hidden) VALUES (?, ?, ?, ?, ?, ?)").bind(sid, JSON.stringify(ok.students), r.name, iso, iso, ok.options?.hide ? 1 : 0).run();
+        // Parts recorded before (the page was loaded again, or the computer went to sleep): closed now, and their time counts in the clock.
+        await db.prepare("UPDATE class_videos SET ended_at = last_at WHERE session_id = ? AND id <> ? AND ended_at IS NULL AND last_at < ?").bind(sid, x.meta.last_row_id, new Date(now - 60000).toISOString()).run();
+        const before = Number(await db.prepare("SELECT COALESCE(SUM(ms), 0) AS ms FROM class_videos WHERE session_id = ?").bind(sid).first("ms")) || 0;
         await tell(env, sid, { to: "all", msg: { t: "vrec", on: true } });
-        return json({ id: x.meta.last_row_id });
+        return json({ id: x.meta.last_row_id, before });
       }
       if (method !== "GET") return fail("Method not allowed.", 405);
       const a = await allowed(request, env, sid); if (!a) return fail("Please log in to watch this class.", 401, "login_required");

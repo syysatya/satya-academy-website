@@ -82,7 +82,7 @@
   seat(); new MutationObserver(seat).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   const blocked = (i) => (!i.ok ? i.why : supported() ? "" : "Class video needs Chrome or Edge on a computer.");
   btn.onclick = () => (V.on ? byHand() : start());
-  const clock = () => { const s = Math.floor((Date.now() - V.at) / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  const clock = () => { const s = Math.floor(((V.before || 0) + Date.now() - V.at) / 1000); /* all of this class, also what was recorded before the page was loaded again */ return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   function draw() {
     const i = info();
     const no = i && !V.on ? blocked(i) : "", lab = V.on ? "Stop recording" : "Record class"; btn.hidden = !i; btn.disabled = V.busy; btn.classList.toggle("no", !!no); btn.setAttribute("aria-pressed", String(V.on)); btn.setAttribute("aria-label", lab);
@@ -136,7 +136,9 @@
     const a = (SEEN = fit(BOX, w, h)), k = a.w / w; COL.x = a.x + a.w + M; COL.w = W - M - COL.x; clip(a, 10, () => { cx.fillStyle = "#fff"; cx.fillRect(a.x, a.y, a.w, a.h); for (const [m, x, y, mw, mh] of list) if (size(m)[0]) cx.drawImage(m, a.x + x * k, a.y + y * k, mw * k, mh * k); });
   }
   // The open tab, when the page can't draw it: a website, YouTube, Slides, a lesson, or the live quiz.
-  const shotEl = () => { if (quizOpen()) return $("#qset"); const k = curTab().k; return k === "lesson" ? $("#lsn") : ["graph", "slides", "yt", "doc", "web"].includes(k) ? $("#stage") : null; };
+  // An interactive worksheet is drawn from its page (sheet-picture.js), so it never needs "share this tab".
+  let SP = null; const sheetTab = () => !quizOpen() && window.SheetPicture && curTab().k === "web" && /^\/learn-sheet\?/.test(String(curTab().url || "").replace(location.origin, ""));
+  const shotEl = () => { if (quizOpen()) return $("#qset"); if (sheetTab()) return null; const k = curTab().k; return k === "lesson" ? $("#lsn") : ["graph", "slides", "yt", "doc", "web"].includes(k) ? $("#stage") : null; };
   const canShot = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && window.RestrictionTarget && window.BrowserCaptureMediaStreamTrack);
   async function addShot() {
     ask.hidden = true; let s = null;
@@ -154,13 +156,19 @@
     V.shotOn = null; V.aim = el; el.style.isolation = "isolate"; await t.restrictTo(await RestrictionTarget.fromElement(el));
     setTimeout(() => { if (V.aim === el) V.shotOn = el; }, 400);
   }
+  const card = () => { // only the name of what is open
+    COL.x = W - M - MIN; COL.w = MIN; clip(BOX, 10, () => { cx.fillStyle = "#fff"; cx.fillRect(BOX.x, BOX.y, BOX.w, BOX.h); cx.fillStyle = "#12315c"; cx.textAlign = "center"; cx.font = "600 30px Figtree, sans-serif";
+        cx.fillText(quizOpen() ? "Live quiz in class" : "In class: " + String(curTab().title || "shared page").slice(0, 45), BOX.x + BOX.w / 2, BOX.y + BOX.h / 2); cx.textAlign = "left"; });
+  };
   function content() {
     const el = shotEl();
+    if (sheetTab()) { const f = $("#webframe"); SP = SP || SheetPicture(f);
+      if (SP.ready()) { const [w, h] = SP.size(), bar = f.contentDocument.querySelector(".top"), top = Math.max(bar ? bar.offsetHeight : 0, over()); // the worksheet's own bar and our tools are not recorded
+        if (w > 50 && h > top) { const a = (SEEN = fit(BOX, w, h - top)); COL.x = a.x + a.w + M; COL.w = W - M - COL.x; return clip(a, 10, () => SP.draw(cx, a.x, a.y, a.w, a.h, top)); } } return card(); }
     if (el) {
       if (V.shot && V.aim !== el) aim(V.shot.getVideoTracks()[0], el).catch((e) => console.warn("record tab", e));
       if (V.shot && V.shotOn === el && V.shotV.videoWidth) { const r = el.getBoundingClientRect(), [w, h] = size(V.shotV); if (r.width) return place([[V.shotV, 0, 0, w, h]], w, h); }
-      if (quizOpen() || curTab().k !== "graph") return COL.x = W - M - MIN, COL.w = MIN, clip(BOX, 10, () => { cx.fillStyle = "#fff"; cx.fillRect(BOX.x, BOX.y, BOX.w, BOX.h); cx.fillStyle = "#12315c"; cx.textAlign = "center"; cx.font = "600 30px Figtree, sans-serif";
-        cx.fillText(quizOpen() ? "Live quiz in class" : "In class: " + String(curTab().title || "shared page").slice(0, 45), BOX.x + BOX.w / 2, BOX.y + BOX.h / 2); cx.textAlign = "left"; });
+      if (quizOpen() || curTab().k !== "graph") return card();
     }
     const k = curTab().k, ann = $("#ann");
     if (k === "screen") { const v = $("#screenvid"), [w, h] = size(v); return w ? place([[v, 0, 0, w, h], [ann, 0, 0, w, h]], w, h) : undefined; }
@@ -189,7 +197,14 @@
     cx.save(); cx.globalAlpha = 0.45; cx.fillStyle = "#3f639c"; cx.font = "700 15px Figtree, sans-serif"; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText("Satya Academy", x + s + 7, y + s / 2 + 1);
     cx.beginPath(); cx.roundRect(x, y, s, s, 6); cx.clip(); cx.drawImage(LOGO, x, y, s, s); cx.restore();
   }
-  function paint() { SEEN = null; if (B.board && B.board.flush) try { B.board.flush(); } catch (e) { /* the page draws it itself */ } cx.fillStyle = "#0b1f3a"; cx.fillRect(0, 0, W, H); try { content(); } catch (e) { if (!V.drawErr) { V.drawErr = true; console.warn("record picture", e); } } mark(); faces(); }
+  // Nothing new on the board or the worksheet since the last picture? Then only the cameras are drawn again. (Everything once a second anyway.)
+  const same = () => { if (quizOpen()) return ""; const t = curTab(); return t.k === "board" && B.board && B.board.drawn ? "b" + t.id + B.board.drawn() : sheetTab() && SP && SP.ready() ? SP.sig() && "s" + t.id + SP.sig() : ""; };
+  function paint() {
+    if (B.board && B.board.flush) try { B.board.flush(); } catch (e) { /* the page draws it itself */ }
+    const sig = same(), now = performance.now(); if (sig && sig === V.sig && now - V.full < 1000) { cx.fillStyle = "#0b1f3a"; cx.fillRect(COL.x - 1, 0, W - COL.x + 1, H); return faces(); }
+    V.sig = sig; V.full = now; whole();
+  }
+  function whole() { SEEN = null; cx.fillStyle = "#0b1f3a"; cx.fillRect(0, 0, W, H); try { content(); } catch (e) { if (!V.drawErr) { V.drawErr = true; console.warn("record picture", e); } } mark(); faces(); }
   const WORKER = `setInterval(() => postMessage(0), ${1000 / FPS})`;
 
   async function start(byItself) {
@@ -206,7 +221,7 @@
       const frame = () => { if (full || !V.wk) return; full = true; paint(); const f = new VideoFrame(cv, { timestamp: stamp(), alpha: "discard" }); wr.write(f).catch(() => f.close()).finally(() => { full = false; }); };
       V.gen = gen; V.wurl = URL.createObjectURL(new Blob([WORKER], { type: "text/javascript" })); V.wk = new Worker(V.wurl); V.wk.onmessage = frame;
       const mr = new MediaRecorder(new MediaStream([gen, V.out.stream.getAudioTracks()[0]]), { mimeType: mime(), videoBitsPerSecond: 600000, audioBitsPerSecond: 48000, videoKeyFrameIntervalDuration: 10000 });
-      V.id = (await api(`/api/classvideo/class/${SID}/start`, { json: {} })).id;
+      { const r = await api(`/api/classvideo/class/${SID}/start`, { json: {} }); V.id = r.id; V.before = r.before || 0; }
       const cut = new Cutter(PIECE_MS); let chain = Promise.resolve();
       mr.ondataavailable = (e) => { if (e.data && e.data.size) chain = chain.then(async () => cut.push(new Uint8Array(await e.data.arrayBuffer())).forEach((p) => { V.pieceAt = Date.now(); queue(p); })).catch((x) => { console.error("record", x); if (V.on) { toast("Recording stopped: " + x.message, true); stop(); } }); };
       V.done = new Promise((ok) => { mr.onstop = () => { chain = chain.then(() => cut.flush().forEach(queue)); chain.then(ok, ok); }; });

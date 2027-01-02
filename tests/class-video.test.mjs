@@ -92,6 +92,13 @@ test("a class recorded in two goes plays as one video", () => {
   assert.match(t, /TARGETDURATION:13/); assert.equal(t.match(/EXT-X-MAP/g).length, 2); assert.equal(t.match(/DISCONTINUITY/g).length, 2); assert.match(t, /#EXT-X-ENDLIST\n$/);
 });
 
+test("a class recorded in two parts: the clock goes on from the first part, which is closed", async () => {
+  const { call, agree, record, env, q } = await setup(); await agree(2); await agree(3); const a = await record();
+  await q("UPDATE class_videos SET last_at = ? WHERE id = ?", new Date(Date.now() - 120000).toISOString(), a);
+  const r = await (await call("teacher", "/api/classvideo/class/10/start", {})).json(); assert.equal(r.before, 24000); assert.notEqual(r.id, a);
+  const rows = (await env.DB.prepare("SELECT id, ended_at FROM class_videos ORDER BY id").all()).results; assert.ok(rows[0].ended_at); assert.equal(rows[1].ended_at, null);
+});
+
 test("class options: recording off, hidden, family download, and who they apply to", async () => {
   const { call, agree, record, env, q } = await setup(); await agree(2); await agree(3);
   const { handleClassOptions, optionsFor, cleanOptions, saveForNew } = await import("../cloudflare/class-options.ts");

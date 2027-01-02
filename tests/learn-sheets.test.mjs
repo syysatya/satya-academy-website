@@ -90,3 +90,22 @@ test("a student flags a question once; it reaches the bug tracker and clears whe
   assert.deepEqual((await (await go("/api/lsheet/" + token, S)).json()).flags, []);
   await go(f, S, { n: 1 }); assert.deepEqual((await (await go(f, S, { n: 1, on: false })).json()).flags, []);
 });
+
+test("an answer in the middle of a worksheet is checked in a few trips to the database, and the other screen is told afterwards", async () => {
+  const S = "b".repeat(64), DB = makeD1(), hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(S)))].map((x) => x.toString(16).padStart(2, "0")).join(""), tok = "c".repeat(24);
+  DB.raw.exec(`INSERT INTO users (id, username, display_name, password_hash, password_salt, role) VALUES (2, 'kid', 'Kid', 'x', 'x', 'student');
+    INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('${hash}', 2, datetime('now', '+1 day'));
+    INSERT INTO lesson_sheets (id, token, teacher_id, title, source, kind, status) VALUES (1, '${tok}', 1, 'S', '[[ans: 1]] [[ans: 2]] [[ans: 3]]', 'notes', 'live');
+    INSERT INTO sheet_access (user_id, sheet_id, open, teacher_id) VALUES (2, 1, 1, 1)`);
+  let trips = 0, now = 0; // trips one after the other; those sent together count once
+  const go = (f) => async (...a) => { if (!now++) trips++; await new Promise((z) => setTimeout(z, 5)); try { return await f(...a); } finally { now--; } };
+  const wrap = (s) => ({ ...s, _s: s, bind: (...a) => wrap(s.bind(...a)), first: go((c) => s.first(c)), all: go(() => s.all()), run: go(() => s.run()) });
+  const later = [], env = { LEARN_SHEETS: "on", DB: { prepare: (q) => wrap(DB.prepare(q)), batch: go((l) => DB.batch(l.map((x) => x._s))) } };
+  const check = async (id, value) => (await handleLearnSheets(new Request(`https://x/api/lsheet/${tok}/check`, { method: "POST", headers: { Cookie: "sa_session=" + S, "Content-Type": "application/json" }, body: JSON.stringify({ blankId: id, value }) }), env, { waitUntil: (p) => later.push(p) })).json();
+  assert.equal((await check("b1", "5")).correct, false); trips = 0;
+  const r = await check("b1", "1"); assert.deepEqual([r.correct, r.tries, r.score], [true, 2, { total: 3, solved: 1 }]);
+  assert.ok(trips <= 4, "trips: " + trips); assert.equal(later.length, 2);
+  await Promise.all([check("b2", "2"), check("b3", "3")]); // together
+  assert.deepEqual((await check("b3", "3")).correct, true);
+  DB.raw.exec("UPDATE sheet_access SET open = 0"); assert.equal((await check("b2", "2")).code, "locked"); // a teacher's lock still wins at once
+});

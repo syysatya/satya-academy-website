@@ -195,7 +195,7 @@ export default {
     if(ws)return ws;
     const wsl=await handleWorksheetLibrary(request,env);
     if(wsl)return wsl;
-    const lsh=await handleLearnSheets(request,env);
+    const lsh=await handleLearnSheets(request,env,ctx);
     if(lsh)return lsh;
     const chat=await handleChat(request,env);
     if(chat)return chat;

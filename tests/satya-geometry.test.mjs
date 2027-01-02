@@ -33,3 +33,11 @@ test("constructions: perpendicular foot, midpoint, circle through 3 points", () 
   const c = G.build("g-circ3", [[0, 50], [50, 0], [100, 50]], {})[0].pts; assert.deepEqual(c.map((q) => q.map(Math.round)), [[0, 0], [100, 100]]);
   assert.doesNotThrow(() => G.build("g-circ3", [[0, 0], [50, 0], [100, 0]], {}));
 });
+
+test("axes: at least 5 units each way, on the page, and no two numbers touch", () => {
+  for (const [name, P] of [["g-axes", [[0, 0], [60, 60]]], ["g-axes", [[100, 100], [500, 400]]], ["g-axes", [[20, 100], [980, 1300]]], ["g-quad1", [[900, 20], [990, 60]]], ["g-nline", [[300, 300], [340, 300]]], ["g-nline", [[20, 300], [980, 300]]]]) {
+    const out = G.build(name, P, { s: 3, w: 1000, h: 1414 }), nums = out.filter((o) => o.k === "text" && o.s === 1).map((o) => ({ t: o.t, x0: o.pts[0][0], y0: o.pts[0][1], x1: o.pts[0][0] + o.t.length * 7.8, y1: o.pts[0][1] + 15 }));
+    assert.ok(nums.some((n) => n.t === "4" || n.t === "5"), name + " reaches 5"); assert.ok(nums.every((n) => n.x0 >= 0 && n.y0 >= 0 && n.x1 <= 1000 && n.y1 <= 1414), name + " on the page");
+    nums.forEach((a, i) => nums.slice(i + 1).forEach((b) => assert.ok(a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0, `${name}: ${a.t} and ${b.t} touch`)));
+  }
+});
