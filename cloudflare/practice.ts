@@ -344,7 +344,7 @@ async function publicRoutes(request: Request, env: Env, url: URL, p: string, met
     let ai: AiResult | null = null, aiMessage = "";
     if (!env.ANTHROPIC_API_KEY) aiMessage = "Automatic marking is not switched on yet. Compare your work with the marking points and model solution below.";
     else {
-      const limit = Number(env.AI_DAILY_LIMIT) > 0 ? Number(env.AI_DAILY_LIMIT) : DEFAULT_AI_DAILY_LIMIT;
+      const limit = user.web === 1 ? 3 : Number(env.AI_DAILY_LIMIT) > 0 ? Number(env.AI_DAILY_LIMIT) : DEFAULT_AI_DAILY_LIMIT;
       const used = await db.prepare("SELECT COUNT(*) AS n FROM practice_attempts WHERE user_id = ? AND ai_graded = 1 AND created_at > datetime('now','-1 day')").bind(user.id).first<{ n: number }>();
       if (!isAdmin && (used?.n ?? 0) >= limit) aiMessage = `You've used today's ${limit} automatic markings. Check your work against the marking points below, or try again tomorrow.`;
       else {
@@ -630,7 +630,7 @@ async function adminRoutes(request: Request, env: Env, p: string, method: string
               (SELECT MAX(pa.created_at) FROM practice_attempts pa JOIN practice_questions q ON q.id = pa.question_id JOIN practice_topics t ON t.id = q.topic_id
                  JOIN practice_units un ON un.id = t.unit_id WHERE pa.user_id = u.id AND un.course_id = ?1) AS lastActive
          FROM users u LEFT JOIN practice_access a ON a.user_id = u.id AND a.course_id = ?1
-        WHERE u.role = 'student' ORDER BY u.display_name COLLATE NOCASE`).bind(courseId).all();
+        WHERE u.role = 'student' AND u.web = 0 ORDER BY u.display_name COLLATE NOCASE`).bind(courseId).all();
     return json({ students: results });
   }
   if (method === "POST" && (m = p.match(/^\/api\/admin\/practice\/courses\/(\d+)\/access$/))) {

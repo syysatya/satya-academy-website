@@ -43,6 +43,7 @@ export async function handleBookings(request: Request, env: Env): Promise<Respon
     if (!isStudent && (!user || user.role !== "admin" || teachLoopCall(request, p, "bookings"))) return await asTeacherLoop(request, env, p, method, "bookings", adminRoutes);
     if (!user) return fail("Please log in.", 401, "login_required");
     if (user.must_change_password === 1) return fail("Please set a new password first.", 403, "must_change_password");
+    if (user.web === 1) return fail("Booking classes here is for tutoring students. Please book a free trial first.", 403, "web");
     if (isStudent) return user.role === "student" ? await studentRoutes(request, env, user, p, method) : fail("Not found.", 404);
     return user.role === "admin" ? await adminRoutes(request, env, p, method) : fail("Teacher only.", 403);
   } catch (error) {

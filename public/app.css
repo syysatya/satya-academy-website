@@ -602,3 +602,13 @@ html{scrollbar-gutter:stable} /* the page does not shift sideways when a tab is 
 /* Name menu on the teacher page: click your name for My profile and My availability. */
 #me .popmenu{left:auto;right:0}#me>summary{color:var(--muted);max-width:16rem;overflow:hidden;text-overflow:ellipsis}#me:has([aria-current=page])>summary{background:var(--chip);color:var(--chip-ink)}
 @media(max-width:760px){.topbar.hasmenu:not(.open) #me{display:none}.topbar.open #me{order:4;flex-basis:100%}.topbar.open #me #nm{padding:0}}
+
+/* ---------- Sign-up and login with Google (signup.js) ---------- */
+.su-google{display:flex;justify-content:center;min-height:44px;color-scheme:light}.su-google[hidden]{display:none}
+.su-or{display:flex;align-items:center;gap:.8rem;margin:1rem 0;color:var(--muted);font-size:.9rem}.su-or[hidden]{display:none}
+.su-or::before,.su-or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.su-two{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}.su-two>label,.su-two input,.su-two select{min-width:0;width:100%}
+.su-age{border:0;margin:.9rem 0 0;padding:0}.su-age legend{font-weight:700;padding:0}
+.su .su-check{display:flex;gap:.6rem;align-items:flex-start;font-weight:400;margin:1rem 0}.su .su-check input{width:auto;flex:none;margin-top:.3rem}
+.card.su-row{padding:1rem 1.15rem}@media(max-width:600px){.card.su-row{flex-wrap:wrap}.card.su-row>.main{flex:1 1 100%}}
+.su-human{min-height:65px;margin:.6rem 0}.su-foot{text-align:center;margin-top:1rem}.su-lead{margin-top:0}

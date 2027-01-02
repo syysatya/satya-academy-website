@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create a free account | Satya Academy</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Satya Academy"><meta property="og:title" content="Create a free account | Satya Academy"><meta property="og:description" content="Online mathematics tutoring with Satya Academy: school maths, AP Calculus, SAT Math, Precalculus and more."><meta property="og:url" content="https://satyaacademy.org/signup"><meta property="og:image" content="https://satyaacademy.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Satya Academy logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://satyaacademy.org/og-image.png"><meta name="robots" content="noindex"><link rel="stylesheet" href="/app.css"></head>
+<body><main class="narrow su">
+<a class="loginlogo" href="/"><img src="/logo.webp" alt="">Satya Academy</a>
+<div id="main"></div></main>
+<script src="/app.js"></script>
+<script src="/signup.js"></script>
+<script>
+const main=$("#main"),Q=location.search;
+const card=(title,html)=>{main.innerHTML=`<h1>${title}</h1><div class="card">${html}<p class="error" id="err" role="alert"></p></div>`;};
+const say=(e)=>{$("#err").textContent=e.message||e;};
+// Runs a form once at a time and shows any problem under it.
+const onSubmit=(form,run)=>form.addEventListener("submit",async(e)=>{e.preventDefault();const b=form.querySelector("[type=submit]");b.disabled=true;say("");try{await run();}catch(x){say(x);b.disabled=false;}});
+
+// ---------- sign up ----------
+async function start(){
+  card("Create your free account",`<p class="muted su-lead">Save your progress, take quizzes and get written answers marked.</p>
+  <div id="gbox" class="su-google" hidden></div><p class="su-or" id="or" hidden><span>or use your email</span></p>
+  <form id="form" novalidate><div class="su-two"><label>First name<input name="firstName" autocomplete="given-name" maxlength="40" required></label><label>Last name<input name="lastName" autocomplete="family-name" maxlength="40"></label></div>
+  <label>Email<input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+  <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="100" required></label><p class="hint">At least 8 characters.</p>
+  ${SignUp.ageFields()}<div id="human" class="su-human"></div><button class="btn" type="submit">Create account</button></form>`);
+  main.insertAdjacentHTML("beforeend",`<p class="su-foot">Already have an account? <a href="/login${esc(Q)}">Log in</a></p>`);
+  const f=$("#form");SignUp.wireAge(f);
+  const check=await SignUp.human($("#human"));
+  onSubmit(f,async()=>{
+    if(!check.token())throw new Error("Please wait for the security check to finish.");
+    try{const r=await api("/api/signup/email",{json:{firstName:f.firstName.value.trim(),lastName:f.lastName.value.trim(),email:f.email.value.trim(),password:f.password.value,turnstileToken:check.token(),...SignUp.ageOf(f)}});
+      card("Check your email",`<p>We sent a link to <b>${esc(r.email)}</b>. Open it to finish making your account.</p><p class="muted">Nothing there after a few minutes? Look in your spam folder.</p>`);
+    }catch(e){check.reset();throw e;}
+  });
+}
+const googleOn=()=>SignUp.google($("#gbox"),$("#err"),(p,send)=>{SignUp.lastStep(main,p,send);}).then((on)=>{if($("#or"))$("#or").hidden=!on;});
+
+// ---------- links from emails ----------
+function verify(token){
+  card("Confirm your email",`<p>Press the button to finish making your account.</p><form id="form"><button class="btn" type="submit">Confirm my email</button></form>`);
+  onSubmit($("#form"),async()=>SignUp.done((await api("/api/signup/verify",{json:{token}})).user));
+}
+async function forgot(){
+  card("Forgot your password?",`<p class="muted">Enter the email address you signed up with. Tutoring students with a username: ask your teacher.</p><form id="form" novalidate><label>Email<input name="email" type="email" autocomplete="email" required></label><div id="human" class="su-human"></div><button class="btn" type="submit">Email me a link</button></form>`);
+  const f=$("#form"),check=await SignUp.human($("#human"));
+  onSubmit(f,async()=>{if(!check.token())throw new Error("Please wait for the security check to finish.");
+    try{const r=await api("/api/signup/forgot",{json:{email:f.email.value.trim(),turnstileToken:check.token()}});card("Check your email",`<p>If <b>${esc(r.email)}</b> has an account, we sent it a link to choose a new password. The link works for 1 hour.</p>`);}catch(e){check.reset();throw e;}});
+}
+function reset(token){
+  card("Choose a new password",`<form id="form" novalidate><label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="100" required></label><p class="hint">At least 8 characters.</p><button class="btn" type="submit">Save and log in</button></form>`);
+  const f=$("#form");onSubmit(f,async()=>SignUp.done((await api("/api/signup/reset",{json:{token,password:f.password.value}})).user));
+}
+async function parent(token){
+  card("Approve this account",'<p class="muted">Loading…</p>');
+  let d;try{d=await api("/api/signup/parent",{json:{token}});}catch(e){return card("Approve this account",`<p>${esc(e.message)}</p>`);}
+  card("Approve this account",`<p><b>${esc(d.name)}</b> (${esc(d.email)}) made a free learning account at Satya Academy and named you as their parent or guardian.</p>
+  <p>We keep their name, email address, and lesson and quiz progress. We don't show ads or sell personal information. <a href="/privacy">Privacy policy</a></p>${d.consent==="approved"?'<p><span class="chip ok">You have approved this account</span></p>':""}
+  <div class="actions">${d.consent==="approved"?"":'<button class="btn" type="button" data-do="approve">I am the parent or guardian, and I approve</button>'}<button class="btn secondary" type="button" data-do="remove">Remove this account</button></div>`);
+  main.querySelectorAll("[data-do]").forEach((b)=>b.addEventListener("click",async()=>{
+    if(b.dataset.do==="remove"&&!confirm("Remove this account and all its progress? This can't be undone."))return;
+    b.disabled=true;try{const r=await api("/api/signup/parent",{json:{token,action:b.dataset.do}});
+      card(r.done==="approved"?"Thank you":"Account removed",r.done==="approved"?`<p>${esc(r.name)}'s account is approved. To remove it later, open the same link again within 30 days, or email satya@satyaacademy.org.</p>`:`<p>${esc(r.name)}'s account and progress are deleted.</p>`);}catch(e){say(e);b.disabled=false;}
+  }));
+}
+// Never name this "open": that would replace window.open, which Google's button uses to open its window.
+function showPage(){
+  const m=location.hash.match(/^#(verify|reset|parent)=([a-f0-9]{64})$/);
+  if(m)history.replaceState(null,"",location.pathname+Q); // keep the code out of the address bar and history
+  if(m)return({verify,reset,parent})[m[1]](m[2]);
+  if(location.hash==="#forgot")return forgot();
+  start();googleOn();
+}
+window.addEventListener("hashchange",()=>{if(location.hash)showPage();});
+showPage();
+</script></body></html>
