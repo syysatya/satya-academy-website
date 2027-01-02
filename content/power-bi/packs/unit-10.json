@@ -1,0 +1,625 @@
+{
+ "course": "Advanced Power BI – Business Intelligence, DAX & Enterprise Analytics",
+ "name": "Unit 10: Expert DAX and Advanced Semantic Modelling",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "10.1 Table Functions and Virtual Tables",
+   "position": 55,
+   "focus": "## A table that nobody sees\n\n\"How many months sold more than 40 lakh?\" No column holds the answer. You would make a small list of months, write the sales beside each one, keep the high ones and count. DAX can do the same inside a measure. The list exists only while the measure is worked out. It is called a **virtual table**.\n\n**Before you start:** finish units 7 and 8. You should know context transition.\n\n![A virtual table is built, extended, filtered and reduced to one number](/course-img/power-bi/10-1-p1.svg)\n\n## The building blocks\n\n| Function | What it returns |\n|---|---|\n| `VALUES` | The visible values of one column |\n| `SUMMARIZE` | The combinations that really occur in a table |\n| `ADDCOLUMNS` | A table with extra columns |\n| `SELECTCOLUMNS` | Only the columns you name |\n| `FILTER` | Only the rows that meet a condition |\n\nA query shows what such a table looks like:\n\n```\nEVALUATE\nADDCOLUMNS (\n    SUMMARIZE ( Sales, Products[Category], 'Date'[Year] ),\n    \"@Sales\", [Total Sales]\n)\nORDER BY Products[Category], 'Date'[Year]\n```\n\n| Category | 2024 | 2025 |\n|---|---|---|\n| Appliances | ₹9,336,905 | ₹11,426,886 |\n| Electronics | ₹20,932,535 | ₹24,392,598 |\n| Furniture | ₹9,795,628 | ₹11,228,122 |\n| Stationery | ₹1,304,969 | ₹1,507,064 |\n\nThe query returns these eight values in eight rows, one for each pair of category and year.\n\n:::tip Group with SUMMARIZE, calculate with ADDCOLUMNS\n`SUMMARIZE` can also add calculated columns, but this way is slow and can give surprising results. Use it only for grouping. Start the name of an added column with `@`. Everybody then sees that it is not a column of the model.\n:::\n\n## Use it in a measure\n\n```\nStrong Months =\nVAR Months =\n    ADDCOLUMNS (\n        SUMMARIZE ( Sales, 'Date'[YearMonth] ),\n        \"@Sales\", [Total Sales]\n    )\nRETURN\n    COUNTROWS ( FILTER ( Months, [@Sales] > 4000000 ) )\n```\n\nThe card shows 7 of 24 months: 3 in 2024 and 4 in 2025. `[Total Sales]` is a measure, so each row becomes a filter: context transition from lesson 7.2. With `SUM` in place of the measure, each row would show the same total.\n\n## Step by step\n\n1. Open the **DAX query view** with the icon on the left.\n2. Type the query above and press **Run**. Compare the result with the table.\n3. Change `'Date'[Year]` to `Stores[Region]`. Run it again and look at the number of rows.\n4. Go to **Report view** → **New measure** and write `Strong Months`.\n5. Put it into a card and add a slicer for the year. Check both years.\n6. Remove `COUNTROWS` and `FILTER` for a moment. Read the error: a measure must return one value, not a table. Undo the change.\n\n## Where this is used\n\nNumber of active days, average of monthly results, customers above a limit, best week of each shop.\n\n## Guided practice\n\nHow many customers bought from all four categories? Write the measure.\n\n:::solution\n```\nCustomers with Four Categories =\nVAR List =\n    ADDCOLUMNS (\n        VALUES ( Sales[CustomerID] ),\n        \"@Categories\",\n            CALCULATE ( COUNTROWS ( SUMMARIZE ( Sales, Products[Category] ) ) )\n    )\nRETURN\n    COUNTROWS ( FILTER ( List, [@Categories] = 4 ) )\n```\nThe answer is 133 of 144 buyers. `CALCULATE` is needed here: `COUNTROWS` is not a measure, so nothing else turns the row into a filter.\n:::\n\n## Independent practice\n\nWrite `Average Strong Month`: the average sales of all months above 40 lakh. Use the same virtual table and `AVERAGEX`. First build the table in a query and check it by eye.\n\n## Common mistakes\n\n- **Forgetting `CALCULATE`** around a plain aggregation in `ADDCOLUMNS`. Each row shows the same value.\n- **Writing everything at once.** Look at the table in a query first, then add the last step.\n- **Very large virtual tables.** One row for each sales line is slow. Group first.\n\n## Key takeaways\n\n- A virtual table lives only inside the measure.\n- `SUMMARIZE` groups, `ADDCOLUMNS` calculates.\n- Group, add, keep, reduce: this order solves many questions.\n\n## Homework\n\nWrite a query that returns one row for each region and year, with sales and profit. Explain in two sentences why the number of rows is not always regions times years.",
+   "objectives": "Build tables with SUMMARIZE and ADDCOLUMNS\nUse them inside measures",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is a virtual table in DAX?",
+     "choices": [
+      "A table that is stored in the source",
+      "A table that exists only while a formula runs",
+      "A matrix without visible totals",
+      "A hidden table in the Power Query editor"
+     ],
+     "correctIndex": 1,
+     "explanation": "It is built in memory for one calculation and then disappears."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which function adds columns to a table?",
+     "choices": [
+      "FILTER",
+      "ADDCOLUMNS",
+      "VALUES",
+      "COUNTROWS"
+     ],
+     "correctIndex": 1,
+     "explanation": "ADDCOLUMNS returns the same rows with one or more new columns."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `SUMMARIZE ( Sales, Products[Category], 'Date'[Year] )` return?",
+     "choices": [
+      "One row for each sales line",
+      "The total sales of each category",
+      "The pairs of category and year that occur in Sales",
+      "All possible pairs, also those without sales"
+     ],
+     "correctIndex": 2,
+     "explanation": "SUMMARIZE starts from Sales, so a pair without any sales line does not appear."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Each row of `ADDCOLUMNS` shows the same total. What is the likely reason?",
+     "choices": [
+      "A plain `SUM` is used without `CALCULATE`",
+      "The table has too few rows",
+      "The new column has an `@` in its name",
+      "The measure is used in a card"
+     ],
+     "correctIndex": 0,
+     "explanation": "Without CALCULATE or a measure there is no context transition, so the row does not filter the sum."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why do many authors start the name of an added column with `@`?",
+     "choices": [
+      "To make the calculation faster",
+      "To format the column as text",
+      "To hide the column from the readers",
+      "To show that the column is not part of the model"
+     ],
+     "correctIndex": 3,
+     "explanation": "It is only a habit, but it makes long formulas easier to read."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A measure may return a table with several rows to a card.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "A measure must return one value. Reduce the table with COUNTROWS, SUMX, MAXX or a similar function."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You need the number of days with sales above 1 lakh. Which order of steps is right?",
+     "choices": [
+      "Group by day, add the sales, filter, count the rows",
+      "Count the days, add the sales, then group by day",
+      "Filter the sales lines above 1 lakh, then count the lines",
+      "Add all sales, divide by 1 lakh, then round"
+     ],
+     "correctIndex": 0,
+     "explanation": "The limit belongs to the day total. So the day must be built before the filter is used."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which pattern is recommended for a grouped table with sales?",
+     "choices": [
+      "`FILTER ( SUM ( … ), [Total Sales] )`",
+      "`SUMMARIZE ( …, \"@Sales\", SUM ( … ) )`",
+      "`ADDCOLUMNS ( SUMMARIZE ( … ), \"@Sales\", [Total Sales] )`",
+      "`VALUES ( SUMMARIZE ( [Total Sales] ) )`"
+     ],
+     "correctIndex": 2,
+     "explanation": "Keep the two jobs apart: SUMMARIZE only groups, ADDCOLUMNS calculates."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "10.2 Window Functions",
+   "position": 56,
+   "focus": "## Look one row up\n\nIn Excel you compare a row with the row above without thinking: `=B3-B2`. Classic DAX has no \"row above\". **Window functions** fill this gap. They sort a table, find the current row, and return other rows at a position you choose.\n\n**Before you start:** finish lessons 8.1, 9.3 and 10.1.\n\n![The three window functions and what they return](/course-img/power-bi/10-2-p1.svg)\n\n## The three functions\n\n| Function | Question | Example |\n|---|---|---|\n| `OFFSET` | What was it one step before? | Previous month, next rank |\n| `INDEX` | What does the first or last row show? | Gap to the best product |\n| `WINDOW` | What do these rows give together? | Running total, moving average |\n\nThey need a table and an order. `ORDERBY` sorts, and `PARTITIONBY` starts again for each group.\n\n## OFFSET: the month before\n\n```\nSales Month Before =\nCALCULATE (\n    [Total Sales],\n    OFFSET ( -1, ALL ( 'Date'[YearMonth] ), ORDERBY ( 'Date'[YearMonth], ASC ) )\n)\n```\n\nIn a table with `'Date'[YearMonth]` in the rows, June 2025 shows the sales of May: ₹3,891,669. January 2024 is empty, because there is no row above it.\n\n## INDEX: distance to the best\n\n```\nGap to Best =\nIF (\n    ISINSCOPE ( Products[Product] ),\n    CALCULATE (\n        [Total Sales],\n        INDEX ( 1, ALLSELECTED ( Products[Product] ), ORDERBY ( [Total Sales], DESC ) )\n    ) - [Total Sales]\n)\n```\n\n| Product | Total Sales | Gap to Best |\n|---|---|---|\n| Laptop 14 | ₹23,488,192 | ₹0 |\n| Tablet 10 | ₹10,413,144 | ₹13,075,048 |\n| Water Purifier | ₹7,537,491 | ₹15,950,701 |\n\n## WINDOW: from here to there\n\nEach border has a number and a type. `REL` counts from the current row. `ABS` counts from the start of the table.\n\n```\nSales Three Months =\nCALCULATE (\n    [Total Sales],\n    WINDOW (\n        -2, REL,\n        0, REL,\n        ALL ( 'Date'[YearMonth] ),\n        ORDERBY ( 'Date'[YearMonth], ASC )\n    )\n)\n```\n\nDecember 2025 shows ₹14,698,823: October, November and December. For a running total, use `1, ABS, 0, REL`: from the first row to this one. To start again each year, use `ALL ( 'Date'[Year], 'Date'[YearMonth] )` and add `PARTITIONBY ( 'Date'[Year] )`.\n\n:::warning Position, not time\nWindow functions count **rows**. If a month is missing in the table, `OFFSET ( -1 … )` returns the last month that is there. `DATEADD` counts on the calendar. `ALL` on the date table keeps every month in the list.\n:::\n\n## Step by step\n\n1. Build a table with `'Date'[YearMonth]` and `[Total Sales]`. Set the year month to **Don't summarize**.\n2. Write `Sales Month Before` and add it. Check two rows by hand.\n3. Write `Sales Three Months` and check December 2025.\n4. Build a second table with products and `Gap to Best`. Sort it by sales.\n5. Add a slicer for the category. The best product is now the best one of the selection, because of `ALLSELECTED`.\n\n## Old or new?\n\n| Task | Older pattern | Window function |\n|---|---|---|\n| Previous month | `DATEADD`, needs a date table | `OFFSET`, works with any order |\n| Running share | `FILTER` over all rows | `WINDOW`, shorter |\n| Previous product in a ranking | Long and hard to read | `OFFSET`, short |\n\nFor normal calendar questions, time intelligence stays the clearest choice. Window functions are strong where the order is not a calendar.\n\n## Where this is used\n\nRankings with the distance to the next place, steps in a process, running balances, comparison with the previous visit of a patient.\n\n## Guided practice\n\nWrite `Running Sales` that starts again each January. What does it show in June 2025?\n\n:::solution\n```\nRunning Sales =\nCALCULATE (\n    [Total Sales],\n    WINDOW (\n        1, ABS,\n        0, REL,\n        ALL ( 'Date'[Year], 'Date'[YearMonth] ),\n        ORDERBY ( 'Date'[YearMonth], ASC ),\n        PARTITIONBY ( 'Date'[Year] )\n    )\n)\n```\nWith year and year month in the rows, June 2025 shows ₹22,653,763. This equals the year to date of lesson 9.1, a good test.\n:::\n\n## Independent practice\n\nWrite `Gap to Next Place`: how much a product sells less than the product one rank better. Use `OFFSET` and order by sales. What should the first place show?\n\n## Common mistakes\n\n- **No clear order.** With equal values, the position is not certain. Add a second order column.\n- **Another date column in the visual.** A filter on `Month` stays active and hides the other rows. Use the same columns in the visual and in the function.\n- **Mixing up `REL` and `ABS`.** `1, REL` is the next row; `1, ABS` is the first row.\n\n## Key takeaways\n\n- `OFFSET` moves, `INDEX` picks, `WINDOW` takes a range.\n- Order is necessary, partitions are optional.\n- Window functions count rows, not days.\n\n## Homework\n\nStart **Assignment 10**: rewrite one ranking with a window function and compare both versions.",
+   "objectives": "Use OFFSET, INDEX and WINDOW\nCompare them with older patterns",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which function returns the row directly before the current one?",
+     "choices": [
+      "OFFSET with -1",
+      "WINDOW with 1, ABS",
+      "INDEX with 1",
+      "RANKX with DESC"
+     ],
+     "correctIndex": 0,
+     "explanation": "OFFSET moves a number of steps from the current row. Minus one is the row before."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does `PARTITIONBY` do?",
+     "choices": [
+      "It removes rows without a value",
+      "It starts the calculation again for each group",
+      "It splits a table into two files",
+      "It sorts the rows from large to small"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each group, for example each year, is treated as its own list."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `WINDOW ( -2, REL, 0, REL, … )` cover?",
+     "choices": [
+      "The current row and the two rows after it",
+      "Only the row two steps before",
+      "The first two rows of the table",
+      "The current row and the two rows before it"
+     ],
+     "correctIndex": 3,
+     "explanation": "REL counts from the current row: from two steps before up to the row itself."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which borders give a running total from the first row?",
+     "choices": [
+      "`-1, REL, 1, REL`",
+      "`1, REL, 0, ABS`",
+      "`1, ABS, 0, REL`",
+      "`0, REL, 1, ABS`"
+     ],
+     "correctIndex": 2,
+     "explanation": "The range starts at the absolute first row and ends at the current row."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "March is missing in the list of months. What does `OFFSET ( -1, … )` return in April?",
+     "choices": [
+      "An error message in the visual",
+      "The March row with a zero",
+      "An empty value, because March is missing",
+      "The February row, because it is the row before"
+     ],
+     "correctIndex": 3,
+     "explanation": "Window functions count rows. They do not know the calendar."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? Window functions need a marked date table.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "They work with any table that can be sorted, for example products ordered by sales."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A reader filters the category. `Gap to Best` must compare with the best product in this selection. What belongs inside `INDEX`?",
+     "choices": [
+      "`DISTINCT ( Sales[ProductID] )`",
+      "`ALLSELECTED ( Products[Product] )`",
+      "`ALL ( Products )`",
+      "`VALUES ( Products[Product] )`"
+     ],
+     "correctIndex": 1,
+     "explanation": "ALLSELECTED keeps the choice of the reader and ignores only the product of the current row."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Two products have exactly the same sales. What makes their order certain?",
+     "choices": [
+      "A second column in `ORDERBY`, such as the product name",
+      "A partition by category",
+      "A card in place of the table",
+      "A larger number in `OFFSET`"
+     ],
+     "correctIndex": 0,
+     "explanation": "The second column decides when the first values are equal."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "10.3 Calculation Groups",
+   "position": 57,
+   "focus": "## Two switches on one report\n\nIn lesson 9.6 you built a group for time. Now the manager wants a second switch: normal value, value in lakh, or average per day. Both switches work on all measures. But who goes first: \"year to date\" or \"per day\"? The order changes the result, and you decide it.\n\n**Before you start:** finish lesson 9.6 and keep that file.\n\n![The order in which two calculation groups are used](/course-img/power-bi/10-3-p1.svg)\n\n## Calculation items for units\n\n| Item | Formula | Dynamic format string |\n|---|---|---|\n| Normal | `SELECTEDMEASURE ()` | none |\n| In Lakh | `DIVIDE ( SELECTEDMEASURE (), 100000 )` | `\"#,##0.0\"` |\n| Per Day | `DIVIDE ( SELECTEDMEASURE (), COUNTROWS ( 'Date' ) )` | none |\n\nJune 2025 in lakh: ₹31.1 lakh. Per day: ₹103,556.\n\nAn item should not change measures for which it makes no sense. A margin in lakh is nonsense, so leave it alone:\n\n```\nIn Lakh =\nIF (\n    ISSELECTEDMEASURE ( [Overall Margin] ),\n    SELECTEDMEASURE (),\n    DIVIDE ( SELECTEDMEASURE (), 100000 )\n)\n```\n\nThe format string needs the same test. In it, `SELECTEDMEASUREFORMATSTRING ()` returns the normal format of the measure.\n\n## Precedence\n\n**Precedence** is a whole number on each group. The group with the **highest** number is applied first. It becomes the outer formula, and the next group works inside it.\n\nJune 2025, `YTD` and `Per Day` chosen together:\n\n| Applied first | Formula that results | Value |\n|---|---|---|\n| Time View (right) | sales since January ÷ 181 days | ₹125,159 |\n| Unit (wrong) | sales since January ÷ 30 days | ₹755,125 |\n\nIn the second row the sales are those of six months, but the days are only those of June. No error appears. The number is simply wrong.\n\n:::tip Say it as a sentence\n\"The average per day, **in the period** since January.\" The part that sets the period must be outside, so it gets the higher number.\n:::\n\n## Step by step\n\n1. Open the copy of your file with the group `Time View`.\n2. **Model view** → **Calculation group**. Name it `Unit` and its column `Show As`.\n3. Create the items `Normal`, `In Lakh` and `Per Day` with the formulas above.\n4. Switch on **Dynamic format string** for `In Lakh`.\n5. Select the group `Time View` → **Properties** → **Calculation group precedence** → `20`. Give `Unit` the value `10`.\n6. **Report view** → matrix: `'Date'[YearMonth]` in the rows, `View` in the columns, `[Total Sales]` in the values. Add a slicer with `Show As`, **Single select**.\n7. Choose `Per Day` and compare June 2025 under YTD with the table.\n8. Change the two numbers, look at the wrong result, and change them back.\n\nNames of menus can differ. Check your version.\n\n## When nothing or too much is chosen\n\nIf no item or several items are chosen, the measure normally shows its own value. Newer versions have a **selection expression** for these cases. It can show a message such as \"Choose one view\". Without it, single select is the simple protection.\n\n## Where this is used\n\nCurrency switches, actual against budget, values in thousand or lakh, \"per employee\" views in personnel reports.\n\n## Guided practice\n\nA group `Time View` has the item `YoY %`, a group `Unit` has the item `In Lakh`. A reader chooses both. What happens when `Unit` is applied first? What when `Time View` is applied first?\n\n:::solution\n`Unit` first: the growth is divided by 100,000. The result is nearly zero and useless. `Time View` first: both years are divided by 100,000, and then the growth is worked out. The division cancels out, and the growth is right: -9.6% for June 2025. So `Time View` gets the higher precedence.\n:::\n\n## Independent practice\n\nAdd an item `Per Order` that divides the chosen measure by the number of orders. For which measures is it useful? Exclude the others with `ISSELECTEDMEASURE`.\n\n## Common mistakes\n\n- **Leaving the precedence to chance.** Set the numbers as soon as there are two groups.\n- **Numbers 1 and 2.** Use 10 and 20, so that a group can be added between them.\n- **Too many items.** Ten choices confuse readers. Three to five are enough.\n\n## Key takeaways\n\n- One group for each question: time in one, unit in the other.\n- The highest precedence is applied first.\n- Test each pair of items with one number that you worked out by hand.\n\n## Homework\n\nContinue **Assignment 10**: replace the time measures of Assignment 9 by a calculation group and test it with three measures.",
+   "objectives": "Create calculation items\nControl precedence",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does precedence decide?",
+     "choices": [
+      "Which calculation group is applied first",
+      "Which item is shown at the top",
+      "Which visual is loaded first",
+      "Which user may see the group"
+     ],
+     "correctIndex": 0,
+     "explanation": "With two or more groups, the one with the highest number is applied first."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? Precedence matters only when a model has more than one calculation group.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "With a single group there is nothing to put in order."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Group A has precedence 20, group B has 10. Which statement is right?",
+     "choices": [
+      "Only A is used and B is ignored",
+      "A is applied first and B works inside it",
+      "Both are applied at the same time",
+      "B is applied first and A works inside it"
+     ],
+     "correctIndex": 1,
+     "explanation": "The highest number comes first and becomes the outer formula."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "\"YTD\" and \"Per Day\" are chosen for June. The days must be counted from January. What is needed?",
+     "choices": [
+      "The time group needs the higher precedence",
+      "The unit group needs the higher precedence",
+      "The date table needs a second relationship",
+      "Both groups need the same precedence"
+     ],
+     "correctIndex": 0,
+     "explanation": "Then the division happens inside the period that the time group has set."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "An item \"In Lakh\" should leave the margin unchanged. Which function helps?",
+     "choices": [
+      "ISBLANK",
+      "ISFILTERED",
+      "ISSELECTEDMEASURE",
+      "HASONEVALUE"
+     ],
+     "correctIndex": 2,
+     "explanation": "It tests which measure is in the visual, so the item can return that measure unchanged."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `SELECTEDMEASUREFORMATSTRING ()` return?",
+     "choices": [
+      "The name of the measure as a text",
+      "The format of the calculation group column",
+      "The value of the measure as a text",
+      "The format of the measure in the visual"
+     ],
+     "correctIndex": 3,
+     "explanation": "Use it in a dynamic format string when an item should keep the normal format."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "\"YoY %\" and \"In Lakh\" are chosen together, and the growth is nearly zero. What is the cause?",
+     "choices": [
+      "The year before has no sales",
+      "The slicer allows only one choice",
+      "The growth itself was divided by 100,000",
+      "The measure has no decimal places"
+     ],
+     "correctIndex": 2,
+     "explanation": "The unit group was applied first. Give the time group the higher number."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why are 10 and 20 better precedence values than 1 and 2?",
+     "choices": [
+      "Only multiples of ten are allowed",
+      "Larger numbers are calculated faster",
+      "Values below 10 are kept for the system",
+      "A third group can later be placed between them"
+     ],
+     "correctIndex": 3,
+     "explanation": "Any whole number works. Gaps save you from changing all groups later."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "10.4 Field Parameters and Dynamic Reports",
+   "position": 58,
+   "focus": "## One chart, five questions\n\nFive charts show sales by region, by category, by segment, by store and by month. Readers look at one of them. A **field parameter** lets you keep one chart and a slicer: the reader chooses the field, and the chart changes.\n\n**Before you start:** finish lessons 6.5 and 10.3.\n\n![The choice of the reader goes through the field parameter into chart and title](/course-img/power-bi/10-4-p1.svg)\n\n## Three ways to give a choice\n\n| Tool | The reader changes | Good for |\n|---|---|---|\n| Field parameter | The column or measure in a visual | View by region, category or segment |\n| Calculation group | The calculation | Current, YTD, last year |\n| Measure with `SWITCH` | One number | Cards and special logic |\n\n## What Power BI creates\n\nA field parameter is a calculated table. You can read and change its formula:\n\n```\nView By = {\n    (\"Region\", NAMEOF ( 'Stores'[Region] ), 0),\n    (\"Category\", NAMEOF ( 'Products'[Category] ), 1),\n    (\"Segment\", NAMEOF ( 'Customers'[Segment] ), 2)\n}\n```\n\nThe first value is the name that the reader sees. `NAMEOF` points to the field. The number gives the order in the slicer. To add a field, add a line.\n\n## Step by step\n\n1. **Modeling** → **New parameter** → **Fields**.\n2. Name it `View By`. Tick `Region`, `Category` and `Segment`. Leave **Add slicer to this page** on → **Create**.\n3. Build a bar chart: `View By` on the axis, `[Total Sales]` in the values.\n4. Click through the slicer. The bars change each time.\n5. Select the slicer → **Format** → **Slicer settings** → **Selection** → **Single select**.\n6. Double-click a name in the formula to change it, for example `\"Customer type\"` in place of `\"Segment\"`.\n7. Create a second parameter `Show` with the measures `[Total Sales]` and `[Total Profit]`. Use it in the values of the chart.\n\nTwo slicers and one chart now replace six charts.\n\n## A title that follows\n\n`SELECTEDVALUE` gives an error on the column of a field parameter, because its columns belong together as one key. Take both columns into a small table first:\n\n```\nChart Title =\nVAR Chosen =\n    SUMMARIZE ( 'View By', 'View By'[View By], 'View By'[View By Fields] )\nRETURN\n    \"Sales by \" & CONCATENATEX ( Chosen, 'View By'[View By], \", \" )\n```\n\nSelect the chart → **Format** → **General** → **Title** → **fx** → **Field value** → `Chart Title`. If the reader chooses Category, the title is \"Sales by Category\".\n\n:::note Start with a good first choice\nBefore you publish, choose the field that answers the main question. Many readers never touch a slicer. They see only what you have saved.\n:::\n\n## What to keep in mind\n\n- Use measures that you wrote yourself. Columns that Power BI sums by itself are not allowed as values in a field parameter.\n- Choose fields of similar size. Four regions and 150 customers need different charts.\n- A field parameter changes the view, not the rights. It does not protect data.\n\n## Where this is used\n\nSales reviews with several views, self-service reports for departments, small pages for phones, where there is no room for many charts.\n\n## Guided practice\n\nA college wants a chart of pass rates by subject, by teacher or by year, with a fitting title. Which tools do you use? Is there a risk in this choice?\n\n:::solution\nA field parameter with the three columns, one measure `Pass Rate`, and a title measure. The risk is in the field \"teacher\": small groups give unstable rates, and the chart can look like a judgement of persons. Ask who may see it, and show the number of students beside the rate.\n:::\n\n## Independent practice\n\nExtend the title: it should also name the measure and the chosen year, for example \"Profit by Region, 2025\". If no single year is chosen, it should say \"all years\".\n\n## Common mistakes\n\n- **Too many choices.** With ten fields the reader has to search again.\n- **A fixed title over a changing chart.** The chart shows categories, the title still says region.\n- **Multi-select without a plan.** Two chosen fields make the chart drill into levels.\n\n## Key takeaways\n\n- A field parameter switches columns or measures.\n- Its formula is a normal table that you can edit.\n- Title, order and first choice belong to the work.\n\n## Homework\n\nSolve the lab challenge **Let the reader choose the measure**. Then build the same with a field parameter and write down one advantage of each way.",
+   "objectives": "Let readers choose fields\nCombine parameters with titles",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does a field parameter let the reader choose?",
+     "choices": [
+      "The time of the next refresh",
+      "The column or measure that a visual shows",
+      "The colour theme of the page",
+      "The data source of the report"
+     ],
+     "correctIndex": 1,
+     "explanation": "It switches fields in a visual, usually with a slicer."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Where do you create a field parameter?",
+     "choices": [
+      "View → Themes → Fields",
+      "Modeling → New parameter → Fields",
+      "Home → Transform data → Parameters",
+      "Insert → Buttons → Parameter"
+     ],
+     "correctIndex": 1,
+     "explanation": "The Modeling ribbon has New parameter with the choices for numbers and fields."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `NAMEOF` do in the formula of a field parameter?",
+     "choices": [
+      "It returns the value chosen by the reader",
+      "It gives the order of the slicer",
+      "It points to the column or measure to use",
+      "It renames the column in the model"
+     ],
+     "correctIndex": 2,
+     "explanation": "The first value is the shown name, NAMEOF holds the reference, and the number sorts."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The chart changes with the slicer, but its title always says \"Sales by Region\". What do you do?",
+     "choices": [
+      "Use a title measure that reads the choice",
+      "Write all possible names into the title",
+      "Create one page for each field",
+      "Remove the title from the chart"
+     ],
+     "correctIndex": 0,
+     "explanation": "A measure in the title follows the choice, so the title is always true."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Year to date and last year should work for all measures. Which tool fits best?",
+     "choices": [
+      "A field parameter with columns",
+      "A bookmark for each measure",
+      "A separate page for each year",
+      "A calculation group"
+     ],
+     "correctIndex": 3,
+     "explanation": "This changes the calculation, not the field. Calculation groups are made for it."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A field parameter is a good way to hide secret columns from some readers.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It changes only the view. Protection needs security rules in the model."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why does `SELECTEDVALUE ( 'View By'[View By] )` give an error?",
+     "choices": [
+      "The parameter table has no relationship to Sales",
+      "The names in the table are in quotation marks",
+      "The slicer allows only a single choice",
+      "The columns of the parameter table form one key together"
+     ],
+     "correctIndex": 3,
+     "explanation": "The column must be used together with its partner column, for example in SUMMARIZE."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A parameter holds Region (4 values) and Customer (150 values) for one column chart. What is the problem?",
+     "choices": [
+      "A parameter may hold only numeric columns",
+      "The chart needs a relationship to the parameter",
+      "A chart that fits 4 values is unreadable with 150",
+      "The two columns come from different tables"
+     ],
+     "correctIndex": 2,
+     "explanation": "Fields from different tables are fine. The number of values must suit the same visual."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "10.5 Basket and Cohort Analysis",
+   "position": 59,
+   "focus": "## Bought together, stayed together\n\nTwo questions come up in nearly every shop. Which products do people buy in the same order? And do customers who came last year still buy today? The first is **basket analysis**. The second is **cohort analysis**: you follow a group of customers who started at the same time.\n\n**Before you start:** finish lessons 8.3 and 10.1.\n\n![Three numbers of a basket analysis](/course-img/power-bi/10-5-p1.svg)\n\n## The numbers of a basket\n\nExample: Keyboard and Printer Paper in 2,909 orders, 1,900 of them with two or more products.\n\n| Number | How | Result |\n|---|---|---|\n| Orders with Keyboard | count | 310 |\n| Orders with Printer Paper | count | 287 |\n| Orders with both | count | 37 |\n| Confidence | 37 ÷ 310 | 11.9% |\n| Share of Printer Paper in all orders | 287 ÷ 2,909 | 9.9% |\n| **Lift** | confidence ÷ share | 1.21 |\n\nA lift of 1 is chance. Above 1, the products meet more often than by chance; below 1, less often. Here chance alone would give about 31 common orders. Laptop 14 and Webcam have a lift of 0.74 with 20 common orders.\n\n:::warning Small numbers are noisy\nThe data of this course is invented, and products were drawn at random. Even so, one pair reaches 1.21. With 190 possible pairs, some always look special. Check a pair in a second period before you act.\n:::\n\n## Measures for the basket\n\nYou need a second list of products that is not connected to the model:\n\n```\nOther Product =\nSELECTCOLUMNS (\n    Products,\n    \"Other ID\", Products[ProductID],\n    \"Other Name\", Products[Product]\n)\n```\n\n```\nOrders = DISTINCTCOUNT ( Sales[OrderID] )\n```\n\n```\nOrders Both =\nVAR OrdersOther =\n    CALCULATETABLE (\n        VALUES ( Sales[OrderID] ),\n        REMOVEFILTERS ( Products ),\n        TREATAS ( VALUES ( 'Other Product'[Other ID] ), Products[ProductID] )\n    )\nRETURN\n    CALCULATE ( [Orders], OrdersOther )\n```\n\nThe variable holds all orders with the second product. `CALCULATE` then counts the orders of the first product that are in this list.\n\n## A cohort table\n\nGive each customer the quarter of the first order, as a calculated column in `Customers`:\n\n```\nCohort =\nVAR FirstDay = CALCULATE ( MIN ( Sales[OrderDate] ) )\nRETURN\n    IF ( NOT ISBLANK ( FirstDay ), YEAR ( FirstDay ) & \" Q\" & QUARTER ( FirstDay ) )\n```\n\n```\nCohort Share =\nDIVIDE ( DISTINCTCOUNT ( Sales[CustomerID] ), COUNTROWS ( Customers ) )\n```\n\n| Cohort | Customers | 2024 Q3 | 2024 Q4 | 2025 Q1 | 2025 Q4 |\n|---|---|---|---|---|---|\n| 2024 Q1 | 99 | 89.9% | 92.9% | 78.8% | 81.8% |\n| 2024 Q2 | 21 | 76.2% | 100.0% | 71.4% | 76.2% |\n\nRead along a row: what part of the group bought in this quarter?\n\n## Step by step\n\n1. **Modeling** → **New table** → write `Other Product`. Do not connect it.\n2. Write the measures `Orders` and `Orders Both`.\n3. Matrix: `Products[Product]` in the rows, `Other Name` in the columns, `Orders Both` in the values.\n4. Find Keyboard and Printer Paper and check 37. On the diagonal you see the orders of the product itself.\n5. Add the column `Cohort` to `Customers`.\n6. New matrix: `Cohort` in the rows, `'Date'[Year]` and `'Date'[Quarter]` in the columns, `Cohort Share` in the values. Expand the columns to quarters.\n7. **Cell elements** → **Background color**: light for low, dark for high.\n\n## Where this is used\n\nOffers in shops, placement of goods, subscriptions, return visits in clinics, students who continue after the first course.\n\n## Guided practice\n\nIn the cohort 2024 Q1 many customers are perhaps not new: the data starts in January 2024. What does this mean for the table?\n\n:::solution\nThe first cohort holds all old customers who bought in this quarter, together with real beginners. It is much larger than the others, and it cannot show how new customers behave. Say so below the table, or leave this cohort out when you speak about new customers.\n:::\n\n## Independent practice\n\nWrite the measure `Lift` from `Orders`, `Orders Both` and the number of all orders. Test it with the pair above. Hide the diagonal with `IF`.\n\n## Common mistakes\n\n- **Looking only at common orders.** Popular products meet often by chance. Lift corrects this.\n- **Reading cause into lift.** Bought together does not mean bought because of each other.\n- **Comparing unequal cohorts.** In a group of five, one customer is 20%.\n\n## Key takeaways\n\n- Support counts, confidence gives a share, lift compares with chance.\n- A cohort is a group with the same start.\n- Small groups and the start of the data need a note.\n\n## Homework\n\nSolve the lab challenge **Customers who bought from both categories**. Explain how this question differs from a basket.",
+   "objectives": "Find products bought together\nFollow groups of customers over time",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does a basket analysis look for?",
+     "choices": [
+      "Customers who never came back",
+      "Stores with the largest stock",
+      "Products that are bought in the same order",
+      "Orders that were delivered late"
+     ],
+     "correctIndex": 2,
+     "explanation": "The basket is one order. The analysis counts which products meet in it."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is a cohort?",
+     "choices": [
+      "A group of customers with the same starting period",
+      "A set of products in one order",
+      "A region with several stores",
+      "A list of the best customers"
+     ],
+     "correctIndex": 0,
+     "explanation": "The group stays the same, and you follow it over time."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does a lift of 1 mean?",
+     "choices": [
+      "The two products are never bought together",
+      "The two products meet as often as by chance",
+      "The two products are always bought together",
+      "One order contains both products"
+     ],
+     "correctIndex": 1,
+     "explanation": "Lift compares the real share with the share expected by chance."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A is in 200 orders, B in 100, both in 50. What is the confidence from A to B?",
+     "choices": [
+      "15%",
+      "25%",
+      "50%",
+      "75%"
+     ],
+     "correctIndex": 1,
+     "explanation": "50 of the 200 orders with A also contain B."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why is the second product list not connected to the model?",
+     "choices": [
+      "The reader must filter two products independently",
+      "The list would otherwise be sorted wrongly",
+      "The list contains no product numbers",
+      "Calculated tables cannot have relationships"
+     ],
+     "correctIndex": 0,
+     "explanation": "A relationship would filter Sales to the second product directly, and both conditions would block each other."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A high lift proves that one product causes the sale of the other.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It shows that they occur together. The reason can be something else, or chance."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "1,000 orders: A in 100, B in 200, both in 40. What is the lift?",
+     "choices": [
+      "0.4",
+      "1.0",
+      "2.0",
+      "4.0"
+     ],
+     "correctIndex": 2,
+     "explanation": "Confidence is 40 ÷ 100 = 40%. B is in 20% of all orders. 40% ÷ 20% = 2."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The first cohort of a dataset is far larger than all others. What is the most likely reason?",
+     "choices": [
+      "The date table is not sorted by quarter",
+      "The measure counts each order as a customer",
+      "New customers always arrive in the first quarter",
+      "It also contains old customers from before the data starts"
+     ],
+     "correctIndex": 3,
+     "explanation": "Everybody who bought before the first date looks like a beginner in the first period."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "10.6 User-Defined Functions and DAX Query View",
+   "position": 60,
+   "focus": "## Write it once, test it once\n\nYou have written \"new minus old, divided by old\" perhaps twenty times. One day somebody writes it the wrong way round. Programmers solve this with functions: the rule has one name and one place. DAX can do this too. And the **DAX query view** is the place to test both functions and measures.\n\n**Before you start:** finish lessons 6.6 and 9.2.\n\n![From an idea to a tested function in the model](/course-img/power-bi/10-6-p1.svg)\n\n## A query has two parts\n\n`DEFINE` holds things that exist only for this query. `EVALUATE` returns a table.\n\n```\nDEFINE\n    MEASURE Sales[Test Margin] = DIVIDE ( [Total Profit], [Total Sales] )\nEVALUATE\nSUMMARIZECOLUMNS (\n    'Date'[Year],\n    \"Sales\", [Total Sales],\n    \"Margin\", [Test Margin]\n)\nORDER BY 'Date'[Year]\n```\n\n| Year | Sales | Margin |\n|---|---|---|\n| 2024 | ₹41,370,036 | 20.3% |\n| 2025 | ₹48,554,669 | 19.4% |\n\nThe query shows the margin as a plain decimal number. The model is unchanged until you decide to save.\n\n## A test that finds mistakes\n\nCompare an old and a new version over all months, and show only the rows that differ:\n\n```\nEVALUATE\nFILTER (\n    SUMMARIZECOLUMNS (\n        'Date'[YearMonth],\n        \"Old\", [Sales Previous Month],\n        \"New\", [Sales Month Before]\n    ),\n    ABS ( [Old] - [New] ) > 0.5\n)\n```\n\n**No rows** is the best result: both versions agree everywhere. Keep such queries. After each change of the model, run them again.\n\n## A function of your own\n\n```\nDEFINE\n    /// Growth from an old to a new value\n    FUNCTION Growth = ( newValue : NUMERIC, oldValue : NUMERIC ) =>\n        DIVIDE ( newValue - oldValue, oldValue )\n\nEVALUATE\n{ Growth ( 120, 100 ) }\n```\n\nThe result is 0.2. After saving it in the model, each measure can call it:\n\n```\nSales Growth = Growth ( [Total Sales], [Sales Last Year] )\n```\n\nFor 2025 this gives 17.4%. User-defined functions are a normal part of Power BI since June 2026. If yours does not know the word `FUNCTION`, install the current version.\n\n## Value or expression?\n\nA parameter can receive its content in two ways:\n\n| Mode | What the function gets | Use it when |\n|---|---|---|\n| `VAL` (normal) | A finished value | The function only calculates with it |\n| `EXPR` | The formula itself | The function must evaluate it under another filter |\n\n```\nDEFINE\n    FUNCTION LastYear = ( calculation : EXPR ) =>\n        CALCULATE ( calculation, SAMEPERIODLASTYEAR ( 'Date'[Date] ) )\n```\n\nWith `VAL`, the sales would be worked out **before** the function starts. `CALCULATE` could no longer change them, and you would get this year's value.\n\n## Step by step\n\n1. Open the **DAX query view**. Run the first query.\n2. Type the function `Growth` and run the query with 120 and 100. Test also `Growth ( 50, 0 )`: the result is empty, not an error.\n3. Above `FUNCTION` a small line offers **Update model**. Click it. The function now stands in the model.\n4. Create the measure `Sales Growth` and check 2025.\n5. Right-click a measure in the **Data** pane → **Quick queries** → **Define and evaluate**. Power BI writes a query for you.\n6. Save your test queries under clear names in the tabs at the bottom.\n\n## Where this is used\n\nCompany rules such as growth, tax or rounding; tests before a release; checks of a model that somebody else built.\n\n## Guided practice\n\nWrite a function `InLakh` that divides an amount by 100,000 and test it with 250,000.\n\n:::solution\n```\nDEFINE\n    /// Rupees to lakh\n    FUNCTION InLakh = ( amount : NUMERIC ) =>\n        DIVIDE ( amount, 100000 )\n\nEVALUATE\n{ InLakh ( 250000 ) }\n```\nThe result must be 2.5. Choose test values that you can work out in your head.\n:::\n\n## Independent practice\n\nWrite a query that compares `[Sales YTD]` with `[Running Sales]` of lesson 10.2 for each year and month. Show only the differences. What do you learn if some rows remain?\n\n## Common mistakes\n\n- **Testing only the total.** A total can be right while single months are wrong.\n- **A function for everything.** Use functions for rules that appear several times. A single sum does not need one.\n- **`VAL` where `EXPR` is needed.** If a filter inside the function has no effect, look here first.\n\n## Key takeaways\n\n- `DEFINE` prepares, `EVALUATE` returns a table.\n- A test that returns no rows is a good test.\n- A function keeps one rule in one place.\n\n## Homework\n\nFinish **Assignment 10**. Add one test query that proves that both versions give the same result.",
+   "objectives": "Test measures with queries\nReuse logic in one place",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which word starts the part of a query that returns a table?",
+     "choices": [
+      "MEASURE",
+      "RETURN",
+      "EVALUATE",
+      "DEFINE"
+     ],
+     "correctIndex": 2,
+     "explanation": "DEFINE prepares measures and functions, EVALUATE returns the result."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is the main benefit of a user-defined function?",
+     "choices": [
+      "A visual needs no measure",
+      "A refresh starts automatically",
+      "A report gets more pages",
+      "A rule is written once and used in many places"
+     ],
+     "correctIndex": 3,
+     "explanation": "If the rule changes, you change it in one place only."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A measure in the `DEFINE` part changes the model as soon as the query runs.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It exists only for the query. You must choose to update the model."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A test query shows only months in which two measures differ. It returns no rows. What does this mean?",
+     "choices": [
+      "The two measures agree in all tested months",
+      "The two measures are both empty",
+      "The query has a typing mistake",
+      "The date table has no months"
+     ],
+     "correctIndex": 0,
+     "explanation": "The filter keeps differences. No rows means no differences in this test."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why is a test with the total alone not enough?",
+     "choices": [
+      "Mistakes in single months can cancel out or stay hidden",
+      "The total is always rounded by Power BI",
+      "Totals are worked out only in a matrix",
+      "A query cannot return a single value"
+     ],
+     "correctIndex": 0,
+     "explanation": "Compare on the level on which readers will use the numbers."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `Growth ( 50, 0 )` return with the function of this lesson?",
+     "choices": [
+      "50",
+      "An empty value",
+      "0",
+      "An error"
+     ],
+     "correctIndex": 1,
+     "explanation": "DIVIDE returns blank when the divisor is zero."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A function wraps its parameter in `CALCULATE` with last year's dates, but returns this year's value. What is the cause?",
+     "choices": [
+      "The parameter name is too long",
+      "The query has no `ORDER BY`",
+      "The function has no comment above it",
+      "The parameter is passed as `VAL` and not as `EXPR`"
+     ],
+     "correctIndex": 3,
+     "explanation": "A finished value cannot be worked out again under another filter."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which case is the best reason for a user-defined function?",
+     "choices": [
+      "A page needs a second chart",
+      "Twelve measures use the same rule for growth",
+      "One card shows the sum of the quantity",
+      "A slicer needs a different order"
+     ],
+     "correctIndex": 1,
+     "explanation": "A function pays off when the same rule is repeated and must stay equal everywhere."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}

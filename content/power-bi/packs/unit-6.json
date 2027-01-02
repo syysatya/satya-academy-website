@@ -1,0 +1,625 @@
+{
+ "course": "Advanced Power BI – Business Intelligence, DAX & Enterprise Analytics",
+ "name": "Unit 6: DAX Fundamentals and Measure Development",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "6.1 Measures, Calculated Columns and Tables",
+   "position": 31,
+   "focus": "## The same formula, two different answers\n\nA colleague adds a column with the margin of each sales line. Then she shows its average: 27.0%. You divide total profit by total sales: 19.8%. Both used the right formula, but only one of you answered the question of the manager. The difference is the place where the formula lives.\n\n**Before you start:** finish lesson 5.6. Your model has the measures `[Total Sales]`, `[Total Cost]` and `[Total Profit]`.\n\n![The three homes of a DAX formula](/course-img/power-bi/6-1-p1.svg)\n\n## Measure, column or table?\n\n| | Measure | Calculated column | Calculated table |\n|---|---|---|---|\n| Worked out | At each click | At refresh | At refresh |\n| Stored in the model | Only the formula | One value for each row | All rows |\n| Knows the slicers | Yes | No | No |\n| Use it for | Numbers in visuals | Slicers, axes, sorting, groups | Small helper tables |\n\nOne question decides most cases: **do you want to calculate a result or to group by it?** A result is a measure. Something that stands on an axis or in a slicer must be a column.\n\n:::warning Ratios belong in measures\nA margin, a share or an average price cannot be added up or averaged from the rows. A pen set would count as much as a laptop. Add up both parts first, then divide.\n:::\n\n## Step by step: see the difference\n\n1. Open the **Table view**, click on `Sales`, then **Table tools** → **New column**:\n\n```\nLine Margin =\nDIVIDE (\n    Sales[Quantity] * Sales[UnitPrice] * ( 1 - Sales[Discount] )\n        - Sales[Quantity] * Sales[UnitCost],\n    Sales[Quantity] * Sales[UnitPrice] * ( 1 - Sales[Discount] )\n)\n```\n\n2. In the Report view put `Line Margin` in a card and choose **Average**. You see 27.0%.\n3. Now **Home** → **New measure**:\n\n```\nOverall Margin =\nDIVIDE ( [Total Profit], [Total Sales] )\n```\n\n4. Put it in a second card. You see 19.8%. This is the margin of the company.\n5. Delete the column `Line Margin`. It has a different value in nearly each row, so it needs memory and helps nobody.\n\nA good calculated column has few different values, and readers filter by it:\n\n```\nPrice Band =\nSWITCH (\n    TRUE (),\n    Products[ListPrice] >= 10000, \"High\",\n    Products[ListPrice] >= 2000, \"Medium\",\n    \"Low\"\n)\n```\n\nThis is a column in `Products`. Now you can show `[Total Sales]` by price band.\n\n:::tip Power Query first\nIf a column needs only values of its own row, you can often make it in Power Query or in the source. Use DAX when the column needs the finished model, for example a value from a related table.\n:::\n\n## Where this is used\n\n| Wish | Choice |\n|---|---|\n| Pass rate of a college for each course | Measure |\n| Slicer \"age group\" for patients | Column |\n| Share of each region that reacts to the year slicer | Measure |\n| A date table when the source has none | Calculated table |\n\n## Guided practice\n\nA hospital has the table `Visits` with `Minutes` (waiting time). The manager wants (a) the average waiting time for each department and (b) a slicer with \"under 15\", \"15 to 30\" and \"over 30\" minutes. What do you build?\n\n:::solution\n(a) is a result, so it is a measure: `AVERAGE ( Visits[Minutes] )`. It is worked out again for each department. (b) is used to filter, so it must be a column in `Visits`, made with `SWITCH` or in Power Query. A measure cannot be put in a slicer as a list of groups.\n:::\n\n## Independent practice\n\nMake a column `Order Size` in `Sales` with the values \"1 piece\", \"2 to 4\" and \"5 and more\". Show `[Total Sales]` by this column. Then explain in two sentences why `Order Size` could not be a measure here.\n\n## Common mistakes\n\n- **A column for each calculation, as in Excel.** The file grows, and slicers do not change the values.\n- **Averaging a percentage column.** Divide the totals.\n- **Expecting a column to react to a slicer.** Its values are fixed at the last refresh.\n\n## Key takeaways\n\n- Measures answer questions, columns make groups.\n- Measures are worked out at each click, columns and tables at refresh.\n- Ratios are always measures: first add up, then divide.\n\n## Homework\n\nSolve the lab challenge **Profit margin**. Then look through your last Excel file: which of its formulas would become measures and which ones columns?",
+   "objectives": "Choose between measure and column\nExplain when each one is worked out",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "When is a calculated column worked out?",
+     "choices": [
+      "During the refresh of the model",
+      "When the page is printed",
+      "At each click on a slicer",
+      "Only when a reader sorts a visual"
+     ],
+     "correctIndex": 0,
+     "explanation": "The values are stored in the rows at refresh. A click does not change them."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Readers want to filter by \"High\", \"Medium\" and \"Low\" price. What do you make?",
+     "choices": [
+      "A display folder",
+      "A calculated column",
+      "A measure",
+      "A card visual"
+     ],
+     "correctIndex": 1,
+     "explanation": "Something that stands in a slicer or on an axis must be a column."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why is the average of a margin column wrong as the margin of the company?",
+     "choices": [
+      "The function AVERAGE leaves out all negative values",
+      "The column is worked out before the prices are loaded",
+      "Each line counts the same, whether its sale was small or large",
+      "Columns can only store whole numbers without decimals"
+     ],
+     "correctIndex": 2,
+     "explanation": "A ₹260 line gets the same weight as a ₹52,000 line. Add up profit and sales first, then divide."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does the model store for a measure?",
+     "choices": [
+      "One value for each row",
+      "Only the formula",
+      "One value for each visual",
+      "A copy of the fact table"
+     ],
+     "correctIndex": 1,
+     "explanation": "The result is worked out when a visual asks for it."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A calculated column changes its values when the reader chooses another year in a slicer.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "The slicer can hide rows, but the stored values stay as they were at the refresh."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which calculated column costs the most memory in a table with 10 million sales lines?",
+     "choices": [
+      "A yes/no flag for lines with a discount",
+      "A size group with three different values",
+      "An amount with a different value in nearly each row",
+      "The name of the quarter of the order date"
+     ],
+     "correctIndex": 2,
+     "explanation": "Columns with many different values compress badly."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A share of each region must follow the year slicer. A student writes it as a column in Stores. What happens?",
+     "choices": [
+      "The share stays the same for all years, because it was fixed at refresh",
+      "The share is right, because Stores filters Sales in the model",
+      "Power BI turns the column into a measure when a slicer is used",
+      "The share is right for single years but wrong for all years together"
+     ],
+     "correctIndex": 0,
+     "explanation": "A column does not know the slicers. A measure is worked out again for the chosen year."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "You need the discount group of a line, using only the column Discount of the same row. Which place is normally best?",
+     "choices": [
+      "A calculated table with one row for each sales line",
+      "A measure, because groups must react to every slicer",
+      "A second fact table that is related to the first one",
+      "Power Query or the source, because only the own row is needed"
+     ],
+     "correctIndex": 3,
+     "explanation": "Simple row logic can be done before loading. DAX columns are for values that need the finished model."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.2 Aggregation Functions",
+   "position": 32,
+   "focus": "## Four categories, one total that does not fit\n\nCount the orders by category: 1,276, 1,439, 1,293 and 1,047. Together that makes 5,055. But the total row shows 2,909. A manager will ask you about this. The answer is one sentence, if you know what your function counts.\n\n**Before you start:** finish lesson 6.1.\n\n![Orders by category and the true total](/course-img/power-bi/6-2-p1.svg)\n\n## What does each function count?\n\n| Function | Result | In the course data |\n|---|---|---|\n| `SUM ( Sales[Quantity] )` | Adds the values of one column | 14,808 pieces |\n| `COUNTROWS ( Sales )` | Number of rows | 5,959 lines |\n| `COUNT ( Sales[ShipDate] )` | Rows in which the column is not empty | 5,917 shipped lines |\n| `DISTINCTCOUNT ( Sales[OrderID] )` | Number of different values | 2,909 orders |\n| `AVERAGE ( Sales[UnitPrice] )` | Sum of the values divided by their number | ₹8,561 |\n| `MIN`, `MAX` | Smallest and largest value | First and last order date |\n\nAn order with a laptop and a pen set belongs to two categories. It is counted in both rows, but only once in the total. So the total is right, and the rows are right too. They must simply not be added.\n\n:::note Empty is not zero\n`AVERAGE` leaves out empty cells but includes zeros. A student who was absent (empty) does not lower the class average. A student with 0 marks does. Decide which one is meant before you replace empty values by 0.\n:::\n\n## Divide safely\n\nThe operator `/` can give an error or \"Infinity\" when the lower number is 0. `DIVIDE` gives an empty result instead:\n\n```\nSales per Customer =\nDIVIDE (\n    [Total Sales],\n    DISTINCTCOUNT ( Sales[CustomerID] )\n)\n```\n\nAn empty result is usually better than 0. A chart leaves out empty points, but it draws a line down to 0. A third argument such as `DIVIDE ( a, b, 0 )` is only right when zero is really true.\n\n## Step by step\n\n1. Write the measures `Lines` with `COUNTROWS ( Sales )` and `Buyers` with `DISTINCTCOUNT ( Sales[CustomerID] )`.\n2. Write `Sales per Customer` as above. Set the format to currency with no decimals.\n3. Make a table with `Products[Category]`, `[Lines]`, `[Buyers]` and `[Sales per Customer]`.\n4. Add the lines of the four categories by hand. They give 5,959, the same as the total. Now add the buyers: 560, but the total is 144.\n5. Write one sentence for the readers: \"A customer who buys in two categories is counted in both.\"\n\n## Which column do you count?\n\n`DISTINCTCOUNT ( Sales[CustomerID] )` counts customers **who bought**: 144. `COUNTROWS ( Customers )` counts all customers in the list: 150. Both are correct numbers for different questions.\n\n`DISTINCTCOUNT` also counts \"empty\" as one value. If the column has empty cells, use `DISTINCTCOUNTNOBLANK`.\n\n## Where this is used\n\nDifferent patients in a clinic (not visits), different students who used the library, average marks, cost for each delivery, number of open complaints.\n\n## Guided practice\n\nThe table `Loans` of a library has one row for each borrowed book, with `StudentID` and `ReturnedOn`. Write measures for: loans, active students, loans that are still open.\n\n:::solution\nLoans: `COUNTROWS ( Loans )`. Active students: `DISTINCTCOUNT ( Loans[StudentID] )`. Open loans: `COUNTROWS ( Loans ) - COUNT ( Loans[ReturnedOn] )`, because `COUNT` leaves out the empty return dates. `COUNTBLANK ( Loans[ReturnedOn] )` gives the same number.\n:::\n\n## Independent practice\n\nWrite a measure `Lines per Order`. First guess: is it larger in the total or in the rows by category? Check your guess and explain the result.\n\n## Common mistakes\n\n- **Counting orders with COUNTROWS.** The rows of `Sales` are lines, not orders.\n- **Adding distinct counts.** The total is not the sum of the rows.\n- **Turning every empty result into 0.** Charts and averages change their meaning.\n\n## Key takeaways\n\n- Say aloud what is counted: rows, filled cells or different values.\n- Distinct counts do not add up, and that is correct.\n- Use `DIVIDE` for each division whose lower number can be 0 or empty.\n\n## Homework\n\nSolve the lab challenge **Average order value**. Write one sentence that explains to a manager why the numbers of orders by category do not add up.",
+   "objectives": "Use SUM, AVERAGE, COUNTROWS and DISTINCTCOUNT correctly\nDivide safely",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which function gives the number of rows of a table?",
+     "choices": [
+      "DISTINCTCOUNT",
+      "COUNTROWS",
+      "SUM",
+      "MAX"
+     ],
+     "correctIndex": 1,
+     "explanation": "COUNTROWS counts rows, whatever stands in the columns."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? DIVIDE gives an empty result when the lower number is 0.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Without a third argument the result is BLANK, not an error."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A table has one row for each order line. Which formula counts the orders?",
+     "choices": [
+      "`DISTINCTCOUNT ( Sales[OrderID] )`",
+      "`COUNT ( Sales[OrderID] )`",
+      "`COUNTROWS ( Sales )`",
+      "`SUM ( Sales[OrderID] )`"
+     ],
+     "correctIndex": 0,
+     "explanation": "The number of an order appears in several lines. Only the different values count orders."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Five students have the marks 60, 80, 0, 70 and one empty cell. How does AVERAGE calculate?",
+     "choices": [
+      "It divides 210 by 4",
+      "It shows an error",
+      "It divides 210 by 3",
+      "It divides 210 by 5"
+     ],
+     "correctIndex": 0,
+     "explanation": "The empty cell is left out, the 0 is included: 60 + 80 + 0 + 70 divided by four."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Category A has 300 buyers, category B 200, the total shows 420. What is true?",
+     "choices": [
+      "20 customers bought in both categories",
+      "80 customers are missing in the data",
+      "80 customers bought in both categories",
+      "The total must be corrected to 500"
+     ],
+     "correctIndex": 2,
+     "explanation": "300 + 200 − 420 = 80 customers are counted in both rows."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does COUNT over a date column count?",
+     "choices": [
+      "All rows, with and without a date",
+      "The number of different dates",
+      "The days between the first and last date",
+      "The rows in which a date is filled in"
+     ],
+     "correctIndex": 3,
+     "explanation": "COUNT leaves out empty cells. For different dates you need DISTINCTCOUNT."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A line chart falls to zero for the future months of the year. The measure is `DIVIDE ( [Total Profit], [Total Sales], 0 )`. What do you change?",
+     "choices": [
+      "Sort the axis so that the empty months come first",
+      "Use COUNTROWS in the lower part of the division",
+      "Replace DIVIDE by the operator /, so that errors appear",
+      "Leave out the third argument, so that future months stay empty"
+     ],
+     "correctIndex": 3,
+     "explanation": "The 0 makes a point for each month without sales. An empty result makes none."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "ReferredBy is empty for some patients. DISTINCTCOUNT shows 41 doctors, but the list has only 40 names. Why?",
+     "choices": [
+      "The total row is always counted as one more",
+      "The empty value is counted as one more value",
+      "DISTINCTCOUNT always rounds up to the next value",
+      "One doctor has two patients on the same day"
+     ],
+     "correctIndex": 1,
+     "explanation": "DISTINCTCOUNT includes BLANK. DISTINCTCOUNTNOBLANK leaves it out."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.3 Iterators",
+   "position": 33,
+   "focus": "## A sales figure that is far too large\n\nA beginner writes: total quantity times total price. The result is ₹755,388,509,520. The true value before discounts is ₹94,852,320. Each part of the formula was right. Only the order was wrong: first multiply in each row, then add up.\n\n**Before you start:** finish lesson 6.2.\n\n![How SUMX works](/course-img/power-bi/6-3-p1.svg)\n\n## Functions with an X\n\nAn **iterator** goes through a table row by row, works out an expression in each row, and combines the results.\n\n```\nGross Sales =\nSUMX (\n    Sales,\n    Sales[Quantity] * Sales[UnitPrice]\n)\n```\n\nThe first argument is the **table** to go through. The second is the **expression** for one row. `SUMX` adds the results. `AVERAGEX`, `MINX` and `MAXX` combine them in other ways, `COUNTX` counts results that are not empty, and `CONCATENATEX` joins texts.\n\n`SUM ( Sales[Quantity] )` is only a short form of `SUMX ( Sales, Sales[Quantity] )`. So one column needs `SUM`; a calculation in each row needs `SUMX`.\n\n## Choose the table: this decides the meaning\n\nAn average always needs the question: average **per what**? The first argument is the answer.\n\n| Formula | Average per | Result |\n|---|---|---|\n| `AVERAGEX ( Sales, … line amount … )` | Order line | ₹15,091 |\n| `AVERAGEX ( VALUES ( 'Date'[YearMonth] ), [Total Sales] )` | Month | ₹3,746,863 |\n| `AVERAGEX ( Stores, [Total Sales] )` | Store | ₹11,240,588 |\n\n`VALUES ( 'Date'[YearMonth] )` is a table with one column: each month that is visible in the current filter, once.\n\n:::note Empty results are left out\n`AVERAGEX ( Customers, [Total Sales] )` gives ₹624,477. It does not divide by all 150 customers, but by the 144 who bought something. If you want all customers in the average, divide: `DIVIDE ( [Total Sales], COUNTROWS ( Customers ) )` gives ₹599,498.\n:::\n\n## Step by step\n\n1. Write `Gross Sales` as above and compare it in a card: ₹94,852,320.\n2. Write the average for each month:\n\n```\nAverage Month =\nAVERAGEX (\n    VALUES ( 'Date'[YearMonth] ),\n    [Total Sales]\n)\n```\n\n3. Make a matrix with `Stores[Region]` in the rows and `[Average Month]` as the value. The total shows ₹3,746,863.\n4. Add `Date[Year]` to the columns. Now each cell goes only through the 12 months of its year.\n5. Write the average price that customers really paid before discounts:\n\n```\nAverage Price per Piece =\nDIVIDE (\n    [Gross Sales],\n    SUM ( Sales[Quantity] )\n)\n```\n\nThe result is ₹6,405. The simple `AVERAGE ( Sales[UnitPrice] )` gives ₹8,561, because a line with ten pen sets counts there only once. Cheap things are often bought in larger numbers.\n\n## How large is the table?\n\nAn iterator over 8 stores is quick. An iterator over all sales lines with simple columns is quick too. It becomes slow when a **measure** is worked out for each of many rows, for example for each sales line. Go through the smallest table that answers the question.\n\n## Where this is used\n\nBills (hours × rate), exam results (marks × weight), stock value (pieces × price), average cost for each trip, best day of each branch.\n\n## Guided practice\n\nThe table `Marks` has `StudentID`, `Subject`, `Score` and `Credits`. The college wants the average weighted by credits. Write the measure.\n\n:::solution\n```\nWeighted Score =\nDIVIDE (\n    SUMX ( Marks, Marks[Score] * Marks[Credits] ),\n    SUM ( Marks[Credits] )\n)\n```\nThe product must be made in each row. The credits alone are one column, so `SUM` is enough for the lower part.\n:::\n\n## Independent practice\n\nWrite `Average Product Sales`: the average sales for each product. Show it by category. In which category is the average product strongest? Also write down which table you went through.\n\n## Common mistakes\n\n- **SUM ( a ) * SUM ( b ).** Multiply in the row, then add up.\n- **The wrong table.** \"Average sales\" without \"per what\" has no meaning.\n- **SUMX for one single column.** It is not wrong, but `SUM` is easier to read.\n\n## Key takeaways\n\n- Iterators work row by row and then combine the results.\n- The first argument decides what an average means.\n- Empty results are left out by `AVERAGEX`.\n\n## Homework\n\nSolve the lab challenges **Weighted average discount** and **An iterator that is not needed**.",
+   "objectives": "Work row by row with SUMX and AVERAGEX\nChoose the table to go through",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does the first argument of SUMX tell Power BI?",
+     "choices": [
+      "Which format to use",
+      "Which column to sort by",
+      "Which table to go through",
+      "Which page to open"
+     ],
+     "correctIndex": 2,
+     "explanation": "The first argument is a table, the second one is the expression for each row."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which formula is right for quantity times price in each row?",
+     "choices": [
+      "`SUMX ( Sales, Sales[Quantity] * Sales[UnitPrice] )`",
+      "`SUM ( Sales[Quantity] ) * SUM ( Sales[UnitPrice] )`",
+      "`COUNTROWS ( Sales ) * SUM ( Sales[UnitPrice] )`",
+      "`SUM ( Sales[Quantity] ) * AVERAGE ( Sales[UnitPrice] )`"
+     ],
+     "correctIndex": 0,
+     "explanation": "The product must be made in the row before anything is added up."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Two lines: 2 pieces at ₹100 and 3 pieces at ₹50. What does SUMX over quantity times price give?",
+     "choices": [
+      "750",
+      "375",
+      "150",
+      "350"
+     ],
+     "correctIndex": 3,
+     "explanation": "2 × 100 + 3 × 50 = 350. The product of the sums (5 × 150) would be 750."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which table do you use as first argument for \"average sales per month\"?",
+     "choices": [
+      "`Sales`",
+      "`VALUES ( Sales[OrderID] )`",
+      "`VALUES ( 'Date'[YearMonth] )`",
+      "`Products`"
+     ],
+     "correctIndex": 2,
+     "explanation": "The table must have one row for each month."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? `SUM ( Sales[Quantity] )` and `SUMX ( Sales, Sales[Quantity] )` give the same result.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "SUM is the short form for one single column."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Ten shops are listed, two of them sold nothing. What does AVERAGEX over the shops with [Total Sales] divide by?",
+     "choices": [
+      "8, because empty results are left out",
+      "10, because all shops are in the table",
+      "1, because the total has only one row",
+      "2, because only empty shops are counted"
+     ],
+     "correctIndex": 0,
+     "explanation": "A shop without sales gives BLANK, and AVERAGEX does not count it."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The average list price in the sales lines is much higher than the average price per piece. What is the usual reason?",
+     "choices": [
+      "AVERAGE leaves out all prices below the middle value",
+      "Cheap products are sold in larger quantities per line",
+      "The table contains fewer lines than different products",
+      "Expensive products are sold in larger quantities per line"
+     ],
+     "correctIndex": 1,
+     "explanation": "In the simple average ten cheap pieces in one line count only once. Per piece they count ten times."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A report needs the average order amount. A student uses AVERAGEX over Sales with the line amount. What does the measure really show?",
+     "choices": [
+      "The average of an order, because lines belong to orders in the model",
+      "The average of a day, because each line has an order date",
+      "The total sales, because all lines are in the table",
+      "The average of a line, which is lower when orders have several lines"
+     ],
+     "correctIndex": 3,
+     "explanation": "The table Sales has one row for each line. For orders you need one row for each order."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.4 Logical Functions and Variables",
+   "position": 34,
+   "focus": "## A formula that you can read aloud\n\n\"Take the sales of this year, take away the sales of last year, divide by last year. If the store is new, show nothing.\" Good DAX reads nearly like this. The tools are `SWITCH` for decisions and `VAR` for the steps.\n\n**Before you start:** finish lesson 6.3.\n\n![A measure in three parts](/course-img/power-bi/6-4-p1.svg)\n\n## Decisions with IF and SWITCH\n\n`IF` is fine for one question. For more than two cases use `SWITCH`:\n\n```\nStore Rating =\nSWITCH (\n    TRUE (),\n    [Total Sales] >= 14000000, \"Strong\",\n    [Total Sales] >= 10000000, \"Solid\",\n    NOT ISBLANK ( [Total Sales] ), \"Small\"\n)\n```\n\n`SWITCH ( TRUE (), … )` checks the conditions from top to bottom. The **first** true one wins, so the order matters. If nothing fits and there is no last value, the result is empty.\n\nCombine conditions with `&&` (and), `||` (or) and `IN` for lists: `Stores[Region] IN { \"North\", \"East\" }`.\n\n## Steps with VAR\n\n```\nGrowth 2025 =\nVAR SalesNow =\n    CALCULATE ( [Total Sales], 'Date'[Year] = 2025 )\nVAR SalesBefore =\n    CALCULATE ( [Total Sales], 'Date'[Year] = 2024 )\nRETURN\n    DIVIDE ( SalesNow - SalesBefore, SalesBefore )\n```\n\nThree advantages:\n\n- **Readable:** the name says what the value means.\n- **Quick:** the value is worked out once, even if you use it three times.\n- **Easy to test:** write `RETURN SalesBefore` for a moment and look at this step alone.\n\n:::warning A variable does not change any more\nA variable keeps the value from the place where it was written. This measure does **not** show the sales of the South:\n\n`VAR S = [Total Sales] RETURN CALCULATE ( S, Stores[Region] = \"South\" )`\n\n`S` is already a finished number, so the filter comes too late. Write the measure itself inside `CALCULATE`.\n:::\n\n## Step by step\n\n1. Write `Store Rating`. Make a table with `Stores[Store]`, `[Total Sales]` and `[Store Rating]`.\n2. Count the results: 3 stores are \"Strong\", 2 \"Solid\" and 3 \"Small\".\n3. Look at the total row. It says \"Strong\", because the whole company sold more than 14 million. That has no meaning.\n4. Show the rating only for a single store:\n\n```\nStore Rating Clean =\nVAR Amount = [Total Sales]\nRETURN\n    IF (\n        HASONEVALUE ( Stores[Store] ),\n        SWITCH (\n            TRUE (),\n            Amount >= 14000000, \"Strong\",\n            Amount >= 10000000, \"Solid\",\n            NOT ISBLANK ( Amount ), \"Small\"\n        )\n    )\n```\n\n5. Write `Growth 2025`, format it as a percentage and put it in a card: 17.4%.\n6. Change the last line to `RETURN SalesBefore` and compare: ₹41,370,036. Then change it back.\n\n## Names for variables\n\nUse names that say what the value is: `SalesBefore`, `OpenOrders`. A variable cannot have the name of a table, and it has no spaces. Some teams put an underscore in front: `_Sales`. Choose one style and keep it.\n\n## Where this is used\n\nMarks to grades, traffic lights for stock, bonus steps, delivery status, limits for lab values in a clinic.\n\n## Guided practice\n\nA college gives grades: 75 and more \"Distinction\", 60 and more \"First class\", 40 and more \"Pass\", below that \"Fail\". A student with 80 marks gets \"Pass\". The measure tests 40 first. What is wrong?\n\n:::solution\n`SWITCH ( TRUE (), … )` stops at the first true condition. 80 is also at least 40, so \"Pass\" wins at once. Begin with the strictest condition: 75, then 60, then 40. \"Fail\" is the last value. Check first whether marks exist at all; otherwise absent students get \"Fail\".\n:::\n\n## Independent practice\n\nWrite a measure `Margin Signal`: \"Good\" for a margin of 25% and more, \"Check\" for 18% and more, \"Low\" below that. Use one variable for the margin. Show it by category.\n\n## Common mistakes\n\n- **Conditions in the wrong order.** Put the strictest one first.\n- **The same long expression three times.** Use a variable.\n- **A filter around a variable.** It has no effect.\n\n## Key takeaways\n\n- `SWITCH ( TRUE (), … )` replaces nested `IF`; the first true condition wins.\n- `VAR` gives names to steps and works them out once.\n- A variable is a finished value.\n\n## Homework\n\nSolve the lab challenge **Commission in three steps**. Use a variable for each step.",
+   "objectives": "Decide with SWITCH\nMake measures readable with VAR",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which keyword tells a measure with variables what to show?",
+     "choices": [
+      "TRUE",
+      "RETURN",
+      "FILTER",
+      "SWITCH"
+     ],
+     "correctIndex": 1,
+     "explanation": "After the VAR lines, RETURN gives the result."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Several conditions in SWITCH ( TRUE (), … ) are true. Which one is used?",
+     "choices": [
+      "The last one from the top",
+      "All of them, one after another",
+      "The one with the largest number",
+      "The first one from the top"
+     ],
+     "correctIndex": 3,
+     "explanation": "SWITCH stops at the first true condition."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A filter in CALCULATE changes the value of a variable that was defined before it.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "The variable was already worked out. Put the measure itself inside CALCULATE."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The limits are 40 for \"Pass\" and 75 for \"Distinction\". Why must 75 be tested first?",
+     "choices": [
+      "Because SWITCH can only test numbers that go down",
+      "Because the last condition is always left out",
+      "Because DAX sorts the conditions by size on its own",
+      "Because 80 is also at least 40 and would stop there"
+     ],
+     "correctIndex": 3,
+     "explanation": "Begin with the strictest condition, or the weaker one wins too early."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "No condition fits in SWITCH, and there is no last value. What is the result?",
+     "choices": [
+      "An error message",
+      "0",
+      "BLANK",
+      "The text \"FALSE\""
+     ],
+     "correctIndex": 2,
+     "explanation": "Without an \"else\" value the result is empty."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is the quickest way to test one step of a long measure?",
+     "choices": [
+      "Return only this variable for a moment",
+      "Delete all other measures of the model",
+      "Change the format of the measure to text",
+      "Refresh the data and compare the time"
+     ],
+     "correctIndex": 0,
+     "explanation": "RETURN with the name of the variable shows this step alone."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A rating by store shows \"Strong\" in the total row. Why, and what do you do?",
+     "choices": [
+      "The total takes the rating of the first store; sort the stores by their sales",
+      "The total is tested like a single store; show a rating only when one store is visible",
+      "The total takes the most frequent rating; count the ratings in a second measure",
+      "The total has no data; replace the empty result by the word \"Total\" in Power Query"
+     ],
+     "correctIndex": 1,
+     "explanation": "The limit for one store is compared with the sum of all. HASONEVALUE limits the result to single stores."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "`VAR S = [Total Sales] RETURN DIVIDE ( S, CALCULATE ( S, ALL ( Stores ) ) )` is used by region. What does it show?",
+     "choices": [
+      "An empty result, because S has no value inside CALCULATE",
+      "An error, because ALL cannot be used with variables",
+      "100% in each region, because S stays the same number",
+      "The right share of each region in all stores"
+     ],
+     "correctIndex": 2,
+     "explanation": "S is a finished value. CALCULATE cannot change it, so the measure divides S by S."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.5 Text, Date and Format Functions",
+   "position": 35,
+   "focus": "## A title that never lies\n\nA page shows the sales of the South. The title still says \"Sales of all regions\", because somebody typed it last month. A title made by a measure cannot become old. It is the smallest measure with a large effect.\n\n**Before you start:** finish lesson 6.4.\n\n![Two ways to make a number look good](/course-img/power-bi/6-5-p1.svg)\n\n## Titles from the filters\n\n```\nSales Title =\nVAR RegionName =\n    SELECTEDVALUE ( Stores[Region], \"all regions\" )\nVAR YearName =\n    SELECTEDVALUE ( 'Date'[Year], \"all years\" )\nRETURN\n    \"Sales of \" & RegionName & \", \" & YearName\n```\n\n`SELECTEDVALUE` gives the value if exactly **one** is visible, otherwise the text after the comma. The sign `&` joins texts.\n\nIf the reader chooses North and East, the title says \"all regions\". That is not true. So list the names:\n\n```\nRegion List =\nIF (\n    ISFILTERED ( Stores[Region] ),\n    CONCATENATEX (\n        VALUES ( Stores[Region] ),\n        Stores[Region],\n        \", \",\n        Stores[Region]\n    ),\n    \"all regions\"\n)\n```\n\n## Step by step: use the title\n\n1. Write both measures. In `Sales Title` replace the first variable by `[Region List]`.\n2. Click on a chart → **Format visual** → **General** → **Title**.\n3. Click on the **fx** button beside the text. Choose **Field value** and the measure `Sales Title`.\n4. Click on North, then add East with the Ctrl key. The title follows.\n5. Add a small card at the bottom of the page:\n\n```\nData Status =\n\"Data up to \"\n    & FORMAT (\n        CALCULATE ( MAX ( Sales[OrderDate] ), ALL ( Sales ) ),\n        \"dd mmmm yyyy\"\n    )\n```\n\nIt shows: Data up to 31 December 2025.\n\n## FORMAT or format string?\n\n`FORMAT ( [Total Sales], \"#,##0\" )` makes **text**. Text cannot be a bar in a chart, it sorts \"1,000\" before \"200\", and Excel cannot calculate with it. So use `FORMAT` only inside sentences.\n\nFor normal numbers choose the look in the ribbon: click on the measure → **Measure tools** → **Format**. In the box you can also type your own format string:\n\n| Format string | 1234567.8 looks like |\n|---|---|\n| `#,##0` | 1,234,568 |\n| `₹#,##0` | ₹1,234,568 |\n| `0.0%` | For ratios: 0.174 becomes 17.4% |\n| `#,##0.0,,` | 1.2 (each comma at the end divides by one thousand) |\n\n:::tip Lakh and crore\nThere is no simple format string for lakh, because its commas count in thousands. Write a measure `Sales in Lakh = DIVIDE ( [Total Sales], 100000 )` and put the unit in its name. The course data gives ₹899.2 lakh.\n:::\n\nA **dynamic format string** changes the look with the size of the number, and the value remains a number. You find it in the same list under **Dynamic**.\n\n## Date functions for every day\n\n| Formula | Result |\n|---|---|\n| `DATEDIFF ( Sales[OrderDate], Sales[ShipDate], DAY )` | Days between two dates of a row |\n| `EOMONTH ( DATE ( 2025, 2, 10 ), 0 )` | 28 February 2025 |\n| `EDATE ( DATE ( 2025, 1, 31 ), 1 )` | 28 February 2025 |\n| `WEEKDAY ( DATE ( 2025, 8, 15 ), 2 )` | 5: Friday, when Monday is 1 |\n\n`DATEDIFF` counts borders, not full periods. From 31 December to 1 January it gives **1** with `YEAR`, although only one day has passed. Never use it like this for the age of a person.\n\n## Where this is used\n\nTitles that name the chosen class, \"Data up to\" lines, delivery days, age groups, sentences such as \"Sales grew by 17.4%\".\n\n## Guided practice\n\nA bar chart does not accept your measure `Sales Nice = FORMAT ( [Total Sales], \"₹#,##0\" )`. In a table the values are also sorted strangely. What do you do?\n\n:::solution\nThe measure gives text. A bar needs a number, and text is sorted character by character. Use `[Total Sales]` itself and set the format string `₹#,##0` in the ribbon. Delete `Sales Nice`.\n:::\n\n## Independent practice\n\nWrite a sentence measure for the top of a page: \"2025: sales of … , … more or less than 2024.\" It must choose the word \"more\" or \"less\" itself. Use variables, `IF` and `FORMAT`.\n\n## Common mistakes\n\n- **FORMAT for values in charts.** The number is lost.\n- **SELECTEDVALUE without a second argument in a title.** The title is empty when two values are chosen.\n- **DATEDIFF with YEAR for ages.** It counts new years, not birthdays.\n\n## Key takeaways\n\n- Titles can be measures; the button is **fx**.\n- A format string changes the look, `FORMAT` changes the type.\n- Test a title with none, one and two chosen values.\n\n## Homework\n\nBegin with **Assignment 6: Twelve base measures**. Build its dynamic title today and test it with none, one and two regions.",
+   "objectives": "Build dynamic titles\nUse format strings instead of FORMAT where possible",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What type of value does the function FORMAT give?",
+     "choices": [
+      "A date",
+      "A true/false value",
+      "Text",
+      "A whole number"
+     ],
+     "correctIndex": 2,
+     "explanation": "FORMAT turns a value into text. It can be read, but not calculated with."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Which sign joins two texts in DAX?",
+     "choices": [
+      "&",
+      "+",
+      "#",
+      "%"
+     ],
+     "correctIndex": 0,
+     "explanation": "\"Sales of \" & \"North\" gives \"Sales of North\"."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Two regions are chosen. What does `SELECTEDVALUE ( Stores[Region], \"several\" )` give?",
+     "choices": [
+      "An error message",
+      "Both names with a comma",
+      "The first region of the two",
+      "several"
+     ],
+     "correctIndex": 3,
+     "explanation": "Only one visible value is returned. In all other cases you get the second argument."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A measure must be a bar in a chart and show the rupee sign. What is right?",
+     "choices": [
+      "Keep the number and set a format string",
+      "Use FORMAT with the rupee sign in the text",
+      "Join the sign and the number with &",
+      "Write the sign in the name of the table"
+     ],
+     "correctIndex": 0,
+     "explanation": "The format string changes only the look, so the bar still has a number."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `DATEDIFF ( DATE ( 2025, 12, 31 ), DATE ( 2026, 1, 1 ), YEAR )` give?",
+     "choices": [
+      "2026",
+      "1",
+      "0",
+      "365"
+     ],
+     "correctIndex": 1,
+     "explanation": "The function counts how many year borders lie between the dates."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A text column with \"1,000\" and \"200\" is sorted by the size of the numbers.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Text is sorted character by character, so \"1,000\" comes before \"200\"."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A title uses SELECTEDVALUE with \"all regions\" as second argument. A reader chooses North and East. What is the problem?",
+     "choices": [
+      "The title shows only North, because it comes last",
+      "The title says \"all regions\" although only two are shown",
+      "The title is empty, because two values are visible",
+      "The title shows both names, but without a comma"
+     ],
+     "correctIndex": 1,
+     "explanation": "The second argument is used for \"none\" and for \"more than one\". List the names with CONCATENATEX."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Which format string shows 25,000,000 as 25.0?",
+     "choices": [
+      "`##,##,##0`",
+      "`#,##0.0,`",
+      "`#,##0.0,,`",
+      "`0.0%`"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each comma directly after the number part divides by one thousand. Two commas make millions."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "6.6 Testing and Documenting Measures",
+   "position": 36,
+   "focus": "## \"Are you sure about this number?\"\n\nThis question comes in every meeting. A good answer is not \"Power BI says so\". A good answer is: \"I checked it in Excel for one region and one month, and here is the comparison.\" Ten minutes of testing protect your name.\n\n**Before you start:** finish lesson 6.5. Have the file `godavari-retail.xlsx` open.\n\n![Five tests for a measure](/course-img/power-bi/6-6-p1.svg)\n\n## Five tests\n\n| Test | Question |\n|---|---|\n| **One small cell** | One store, one day: can I work it out by hand? |\n| **The total** | Is the total the sum of the rows? If not, can I explain why? |\n| **The empty case** | What is shown for a customer without sales? |\n| **A second way** | Do Excel, SQL or another formula give the same number? |\n| **Filters** | Is it still right with none, one and two values in a slicer? |\n\nA second way must be really different. If you copy the same idea into a second measure, you copy the mistake too.\n\n## Step by step: compare with Excel\n\n1. Choose the check: `[Total Sales]` of Furniture. Power BI shows ₹21,023,749.\n2. In Excel add a column `Category` to the sheet `Sales` with `XLOOKUP` from the sheet `Products`.\n3. Add a column `Net`: quantity × unit price × (1 − discount).\n4. Add up `Net` with `SUMIFS` for \"Furniture\". The number must be the same, also in the last rupee.\n5. For the whole company one formula is enough: `=SUMPRODUCT(Sales[Quantity]*Sales[UnitPrice]*(1-Sales[Discount]))`. It gives ₹89,924,705.\n6. Write down the date, the filter and both numbers. This is your **test sheet**.\n\n## Step by step: the DAX query view\n\nIn the **DAX query view** (left side of Power BI Desktop) you can test many values at once, without a visual:\n\n```\nEVALUATE\nSUMMARIZECOLUMNS (\n    Products[Category],\n    \"Sales\", [Total Sales],\n    \"Lines\", COUNTROWS ( Sales ),\n    \"Margin\", DIVIDE ( [Total Profit], [Total Sales] )\n)\nORDER BY Products[Category]\n```\n\nPress **Run**. Keep the query in the file. After each change of the model you run it again and compare.\n\n:::tip Let the model write its own list\nIn the DAX query view, `EVALUATE INFO.VIEW.MEASURES ()` lists the measures with their formulas and descriptions. Copy the result into your documentation. If the function is unknown, check your version.\n:::\n\n## Names, formats, descriptions\n\n- **Name:** the word that the business uses. \"Sales per Customer\", not \"SalesCustAvg2\".\n- **Unit:** put it in the name when it is not clear, for example \"Sales in Lakh\" or \"Waiting Time (min)\".\n- **Format:** set it for each measure. Percentages with one decimal, rupees usually with none.\n- **Description:** what is counted, what is left out, which date is used.\n- **Home:** all measures in one table, in display folders (lesson 5.4).\n\nA comment in the formula explains **why**, not what:\n\n```\nShipped Lines =\n-- Open lines are left out: the warehouse reports them itself\nCOUNT ( Sales[ShipDate] )\n```\n\n## Where this is used\n\nAudits, monthly closing in accounting, handover to a new colleague, and each update of a report that managers already trust.\n\n## Guided practice\n\nYour measure for active students shows 480. The office says 512. Name three possible reasons and how you test each one.\n\n:::solution\n(1) Different definition: the office counts registered students, you count students with a visit. Ask for the definition in writing. (2) Different date: the office has numbers from today, your last refresh was on Monday. Compare the date of the data. (3) Different rows: a filter on the page or in Power Query removes a course. Compare the numbers course by course until one differs. Then look only at this course.\n:::\n\n## Independent practice\n\nMake a test sheet with five rows for your measures from this unit. Columns: measure, filter, result in Power BI, second way, result, date. Include one empty case and one total.\n\n## Common mistakes\n\n- **Testing only the grand total.** Two mistakes can hide each other there.\n- **A test with the same formula.** It proves nothing.\n- **Descriptions that repeat the name.** \"Total sales: the total sales\" helps nobody.\n\n## Key takeaways\n\n- Test one small cell, the total, the empty case, a second way and the filters.\n- Definitions differ more often than formulas.\n- Keep the test query in the file and run it after each change.\n\n## Homework\n\nFinish **Assignment 6: Twelve base measures**. Three of your measures need a comparison with Excel. Add the test sheet to your file.",
+   "objectives": "Check a measure against a second source\nName and format measures",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is the best first check of a new measure?",
+     "choices": [
+      "Work out one small cell by hand",
+      "Look only at the grand total",
+      "Ask a colleague to guess the result",
+      "Change the colour of the visual"
+     ],
+     "correctIndex": 0,
+     "explanation": "A small cell, such as one store on one day, can be checked by hand."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What belongs in the description of a measure?",
+     "choices": [
+      "The colour of the chart it is used in",
+      "The name of the measure once more",
+      "The size of the file in megabytes",
+      "What is counted and what is left out"
+     ],
+     "correctIndex": 3,
+     "explanation": "The description answers questions which the name leaves open."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? A second measure with the same formula is a good independent test.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It repeats the same mistake. Use Excel, SQL or a really different calculation."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A test of the grand total is right. Why can the measure still be wrong?",
+     "choices": [
+      "The grand total ignores the format string of a measure",
+      "Mistakes in single rows can hide each other in the sum",
+      "The grand total is never worked out by Power BI itself",
+      "Grand totals are always rounded to whole thousands"
+     ],
+     "correctIndex": 1,
+     "explanation": "One region too high and another too low can give a correct sum."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which place in Power BI Desktop lets you run EVALUATE without a visual?",
+     "choices": [
+      "Power Query Editor",
+      "Model view",
+      "DAX query view",
+      "Selection pane"
+     ],
+     "correctIndex": 2,
+     "explanation": "In the DAX query view you write and run queries on the model."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which name helps the readers most?",
+     "choices": [
+      "WaitAvgM_v2",
+      "Calculation of time",
+      "Measure 14",
+      "Waiting Time (min)"
+     ],
+     "correctIndex": 3,
+     "explanation": "It uses the word of the business and names the unit."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Your report shows 480 students, the office 512. What do you do first?",
+     "choices": [
+      "Compare the two definitions and the dates of the data",
+      "Refresh the report until the number has changed",
+      "Add 32 to the measure so that both numbers agree",
+      "Tell the office that its list has 32 mistakes"
+     ],
+     "correctIndex": 0,
+     "explanation": "Differences usually come from another definition or another date, not from the formula."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "After a change in the model you want to know quickly whether 20 measures still give the same values. What helps best?",
+     "choices": [
+      "A new page on which each of the measures stands in its own card visual",
+      "A saved query with these measures, whose results you compare with the last run",
+      "A copy of the file in which all measures are deleted and written again",
+      "A new description for each measure with the date on which it was changed"
+     ],
+     "correctIndex": 1,
+     "explanation": "The same query before and after the change shows at once which value is different."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}

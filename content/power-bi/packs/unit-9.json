@@ -1,0 +1,625 @@
+{
+ "course": "Advanced Power BI – Business Intelligence, DAX & Enterprise Analytics",
+ "name": "Unit 9: Time Intelligence and Advanced Date Calculations",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "9.1 Year, Quarter and Month to Date",
+   "position": 49,
+   "focus": "## How much so far?\n\nIn the middle of the year nobody asks only for June. Managers ask: \"How much have we sold **since January**?\" This is a year-to-date value, short **YTD**. DAX has ready-made functions for it. They are easy to write, but they work only when the date table meets some conditions.\n\n**Before you start:** finish lesson 4.4 (date table) and lesson 7.3 (`CALCULATE`).\n\n![How sales add up in 2025](/course-img/power-bi/9-1-p1.svg)\n\n## The short form\n\n```\nSales YTD = TOTALYTD ( [Total Sales], 'Date'[Date] )\n```\n\n`TOTALQTD` and `TOTALMTD` do the same for the quarter and the month.\n\n## The long form\n\n```\nSales QTD =\nCALCULATE ( [Total Sales], DATESQTD ( 'Date'[Date] ) )\n```\n\n`DATESQTD` returns a **table of dates**: from the first day of the quarter to the last visible day. `CALCULATE` uses it as a filter. So time intelligence is not magic. It is a filter on dates, and everything from unit 7 is still true. The long form has one advantage: you can add more filters.\n\n| Month in 2025 | Sales | QTD | YTD |\n|---|---|---|---|\n| April | ₹4,216,168 | ₹4,216,168 | |\n| May | ₹3,891,669 | ₹8,107,836 | |\n| June | ₹3,106,681 | ₹11,214,517 | ₹22,653,763 |\n\n## The conditions\n\n1. There is a separate **date table** with one row for each day.\n2. It has **no gaps**, and it covers full years, also when nothing was sold.\n3. It is **marked as a date table** (lesson 1.4).\n4. The visual uses year and month **from the date table**, not `Sales[OrderDate]`.\n\n:::warning The hidden date tables\nIf **Auto date/time** is switched on, Power BI makes a hidden date table for each date column. Switch it off for this course. With one visible date table you always know which dates are used.\n:::\n\n## Stop the line in the future\n\nIn June, a real YTD line goes on flat until December, because \"since January\" has a value in December too. Stop it after the last day with data:\n\n```\nSales YTD to Today =\nVAR LastOrder = CALCULATE ( MAX ( Sales[OrderDate] ), REMOVEFILTERS () )\nRETURN\n    IF ( MIN ( 'Date'[Date] ) <= LastOrder, [Sales YTD] )\n```\n\nA month that begins after the last order stays empty. Our dataset ends on 31 December 2025, so here you see no difference. In a live report you do.\n\n## Step by step\n\n1. Check the date table: **Table view** → select `Date` → **Table tools** → **Mark as date table** is on.\n2. Write `Sales YTD` and `Sales QTD`.\n3. Make a matrix: `'Date'[Year]` and `'Date'[Month]` in the rows, then `[Total Sales]`, `[Sales QTD]`, `[Sales YTD]`.\n4. June 2025 must show ₹22,653,763 in the YTD column. Add January to June with a calculator once.\n5. Look at January 2025: the value starts again with ₹3,725,554.\n6. Look at the total: YTD shows ₹48,554,669. The last visible date is 31 December 2025, so you see only the year 2025.\n\n## Where this is used\n\nBudget used since January, rainfall since 1 June, patients since the start of the quarter, kilometres of a car fleet since the last service year.\n\n## Guided practice\n\nA student uses `TOTALYTD ( [Total Sales], Sales[OrderDate] )`. Some months look right, others do not. The next shop has no sales on Sundays. What do you tell the student?\n\n:::solution\n`Sales[OrderDate]` is not a date table. It has gaps (Sundays) and repeated days, and the filters of the visual stand on other columns. Use `'Date'[Date]` from a marked date table with every day of the year, and take year and month for the visual from the same table.\n:::\n\n## Independent practice\n\nWrite `Profit YTD` and `Orders YTD`. Show the profit margin for the year to date. Is it right to use `TOTALYTD` on the margin measure? Test it in two months by hand.\n\n## Common mistakes\n\n- **A date table that ends today.** Full-year functions need the full year.\n- **Sorting months by name.** April then comes first, and the YTD line jumps.\n- **Adding YTD values.** January YTD plus February YTD counts January twice.\n\n## Key takeaways\n\n- YTD means: from 1 January to the last visible day.\n- The functions return dates, and `CALCULATE` filters by them.\n- A complete, marked date table is the base of everything.\n\n## Homework\n\nSolve the lab challenge **Sales since 1 January**.",
+   "objectives": "Use the to-date functions\nMeet their conditions",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does a year-to-date value contain?",
+     "choices": [
+      "The average of all months of the year",
+      "Everything from today back to the same day last year",
+      "The value of the last month of the year",
+      "Everything from the start of the year to the last visible day"
+     ],
+     "correctIndex": 3,
+     "explanation": "The period begins on the first day of the year and ends with the current cell."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? A date table may leave out days on which the shop was closed.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Time intelligence needs every day. Missing days give wrong or empty results."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "January has sales of 40, February 30 and March 50. What is the YTD value of March?",
+     "choices": [
+      "120",
+      "40",
+      "50",
+      "80"
+     ],
+     "correctIndex": 0,
+     "explanation": "All three months are added: 40 + 30 + 50."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does `DATESYTD ( 'Date'[Date] )` return?",
+     "choices": [
+      "The first date as a text",
+      "A table with dates",
+      "The number of days of the year",
+      "The sales since January"
+     ],
+     "correctIndex": 1,
+     "explanation": "CALCULATE uses this table as a filter."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The YTD line goes on flat after the last day with data. What is the reason?",
+     "choices": [
+      "The line chart cannot show empty months",
+      "The date table is not marked as a date table",
+      "The date table contains future days, and \"since January\" has a value there",
+      "The sales table contains wrong orders in the future"
+     ],
+     "correctIndex": 2,
+     "explanation": "This is correct behaviour. Hide future months with a condition."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which column belongs on the axis of a YTD chart?",
+     "choices": [
+      "The month from the date table",
+      "The month as a text from the source file",
+      "The order date from the sales table",
+      "The shipping date from the sales table"
+     ],
+     "correctIndex": 0,
+     "explanation": "The function and the axis must use the same date table."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A table shows two years. What does the total row of a YTD measure show?",
+     "choices": [
+      "The sum of both years",
+      "The YTD value of the last day, so only the last year",
+      "An empty cell in all cases",
+      "The average of both years"
+     ],
+     "correctIndex": 1,
+     "explanation": "The function looks at the last visible date of the total."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "QTD in May is 70, and the sales of May are 30. What were the sales of April?",
+     "choices": [
+      "30",
+      "70",
+      "40",
+      "100"
+     ],
+     "correctIndex": 2,
+     "explanation": "The quarter starts in April: April + May = 70."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "9.2 Comparing Periods",
+   "position": 50,
+   "focus": "## Better than last year?\n\n\"November is 48% below last year!\" The team is in shock. Then somebody asks: \"What is the date today?\" It is 15 November. Half a month was compared with a full month. The comparison of periods is the most used calculation in business, and one of the most frequent sources of false alarms.\n\n**Before you start:** finish lesson 9.1.\n\n![The same day, two comparisons: 1 to 15 November 2025](/course-img/power-bi/9-2-p1.svg)\n\n## Move the dates\n\n| Function | Moves | Result |\n|---|---|---|\n| `SAMEPERIODLASTYEAR` | One year back | March 2025 → March 2024 |\n| `DATEADD ( …, -1, MONTH )` | Any number of days, months, quarters or years | March → February |\n| `PARALLELPERIOD ( …, -1, MONTH )` | Like `DATEADD`, but always **full** periods | 10 March → all of February |\n\n```\nSales Last Year =\nCALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )\n```\n\n```\nSales Previous Month =\nCALCULATE ( [Total Sales], DATEADD ( 'Date'[Date], -1, MONTH ) )\n```\n\nThe change in percent:\n\n```\nChange to Last Year =\nVAR Before = [Sales Last Year]\nRETURN\n    DIVIDE ( [Total Sales] - Before, Before )\n```\n\n| Month | 2024 | 2025 | Change |\n|---|---|---|---|\n| March | ₹3,624,275 | ₹3,801,906 | 4.9% |\n| October | ₹4,502,022 | ₹5,450,586 | 21.1% |\n| November | ₹4,112,295 | ₹4,436,975 | 7.9% |\n\n## Last month or last year?\n\nNovember 2025 is -18.6% compared with October, but 7.9% compared with November 2024. Both are true. October is the festival month in our data, so the month after it is always weaker. When a business has **seasons**, compare with last year. Use the previous month for numbers without seasons, such as the error rate of a machine.\n\n## Compare unfinished periods fairly\n\nTake only the days that are already over, and move **these** days one year back:\n\n```\nLast Year So Far =\nVAR LastOrder = DATE ( 2025, 11, 15 )\nVAR DaysOver =\n    FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= LastOrder )\nRETURN\n    CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( DaysOver ) )\n```\n\nHere the day is typed in, because our dataset is complete and we only play \"today is 15 November\". In a live report write:\n\n```\nVAR LastOrder = CALCULATE ( MAX ( Sales[OrderDate] ), REMOVEFILTERS () )\n```\n\nFor November 2025 the sales of the first 15 days are ₹2,147,093, and `Last Year So Far` is ₹2,228,345. December stays empty, because none of its days is over.\n\n:::tip Use the last order, not TODAY()\n`TODAY ()` can be in front of the data, for example when the refresh failed at night. The last date in the data is always honest.\n:::\n\n## Step by step\n\n1. Write the three measures `Sales Last Year`, `Sales Previous Month` and `Change to Last Year`.\n2. Show them by year and month. For 2024 the last year is empty, because the data begins there.\n3. Write `Last Year So Far` with the fixed date. Write `Sales So Far` in the same way, without `SAMEPERIODLASTYEAR`.\n4. Look at November 2025: ₹2,147,093 against ₹2,228,345 gives -3.6%.\n5. Look at the row 2025: both measures now stop at 15 November in both years.\n\n## Where this is used\n\nSales against last year, patients against last month, electricity use against last summer, website visitors against last week.\n\n## Guided practice\n\nA café wants to compare **today** with the same day last year. Last year it was a Sunday, now it is a Monday. What is a better comparison?\n\n:::solution\nCompare with the day 364 days ago: 364 is 52 full weeks, so the weekday is the same. `DATEADD ( 'Date'[Date], -364, DAY )` does this. Or compare full weeks. For a café the weekday is more important than the date.\n:::\n\n## Independent practice\n\nWrite `Sales Previous Quarter` with `DATEADD`. Which quarter of 2025 grew most against the quarter before? Would you report this growth to a manager? Think of the season.\n\n## Common mistakes\n\n- **A part against a full period.** Always look at the last day with data.\n- **Showing growth without the base.** Plus 200% of ₹500 is still small.\n- **Festivals that move.** Diwali can be in October or in November. Compare October and November together.\n\n## Key takeaways\n\n- Time functions move the dates, and the measure stays the same.\n- Business with seasons: compare with last year.\n- Compare the same number of days.\n\n## Homework\n\nSolve the lab challenge **Growth against last year**, and begin the table for Assignment 9.",
+   "objectives": "Compare with last year and last month\nCompare unfinished periods fairly",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which function moves the dates exactly one year back?",
+     "choices": [
+      "DATESYTD",
+      "TOTALQTD",
+      "LASTDATE",
+      "SAMEPERIODLASTYEAR"
+     ],
+     "correctIndex": 3,
+     "explanation": "DATEADD with -1 and YEAR gives the same result."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Sales rise from 200 to 250. What is the growth?",
+     "choices": [
+      "25%",
+      "80%",
+      "50%",
+      "20%"
+     ],
+     "correctIndex": 0,
+     "explanation": "The difference of 50 is divided by the old value, 200."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "It is 10 June. June shows minus 65% against last June. What do you check first?",
+     "choices": [
+      "Whether full June is compared with ten days",
+      "Whether the chart is sorted by sales",
+      "Whether the measure is a whole number",
+      "Whether the date table has enough columns"
+     ],
+     "correctIndex": 0,
+     "explanation": "Ten of thirty days explain a fall of this size."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A shop sells most in the festival month. Which comparison is best for the month after it?",
+     "choices": [
+      "The best month of the year",
+      "The same month of the last year",
+      "The average of the last two weeks",
+      "The festival month just before it"
+     ],
+     "correctIndex": 1,
+     "explanation": "Last year has the same season, so the comparison is fair."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? For a visible period of 10 to 20 March, PARALLELPERIOD with -1 and MONTH returns the whole of February.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "DATEADD would return only 10 to 20 February."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why is the last order date often better than TODAY () in a measure?",
+     "choices": [
+      "TODAY () cannot be used in measures",
+      "The last order date is always in the future",
+      "TODAY () always returns the first day of the month",
+      "The data can be older than today"
+     ],
+     "correctIndex": 3,
+     "explanation": "If a refresh is missing, TODAY () would count days without data."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why does a comparison with the day 364 days ago make sense?",
+     "choices": [
+      "It is the last day with data",
+      "It is the same weekday",
+      "It is the same date in leap years",
+      "It is always in the same month"
+     ],
+     "correctIndex": 1,
+     "explanation": "364 days are exactly 52 weeks."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Growth in October is plus 30%, in November minus 20%. Diwali was in November last year and is in October this year. What do you do?",
+     "choices": [
+      "Report the fall of November as a serious problem",
+      "Remove both months from the report",
+      "Compare October and November together with last year",
+      "Compare November with October of this year"
+     ],
+     "correctIndex": 2,
+     "explanation": "The festival moved. Two months together show the real change."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "9.3 Rolling Periods and Moving Averages",
+   "position": 51,
+   "focus": "## Calm the line\n\nA chart by day jumps up and down. A chart by month is calmer, but each festival still makes a peak. Is the business really growing? A **rolling** value looks at the last months together and moves on step by step. The line becomes smooth, and the direction becomes visible.\n\n**Before you start:** finish lesson 9.2.\n\n![Average of the last three months, in rupees, 2025](/course-img/power-bi/9-3-p1.svg)\n\n## The window of dates\n\n```\nSales Last 3 Months =\nCALCULATE (\n    [Total Sales],\n    DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -3, MONTH )\n)\n```\n\n`DATESINPERIOD` needs four things: the date column, a start day, a number and a unit. Here: \"From the last visible day, go **back** three months.\" In the row October 2025 the window is 1 August to 31 October.\n\n| Month 2025 | Sales | Last 3 months | Average |\n|---|---|---|---|\n| September | ₹3,993,901 | ₹11,202,083 | ₹3,734,028 |\n| October | ₹5,450,586 | ₹13,262,832 | ₹4,420,944 |\n| November | ₹4,436,975 | ₹13,881,461 | ₹4,627,154 |\n| December | ₹4,811,263 | ₹14,698,823 | ₹4,899,608 |\n\nSales fell from October to November, but the average still rose. August left the window, and November, which is stronger than August, came in.\n\n## The moving average\n\nDivide by the number of months, but only when the window is full:\n\n```\nSales Average 3 Months =\nVAR LastThree =\n    DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -3, MONTH )\nVAR MonthsFound =\n    CALCULATE ( COUNTROWS ( VALUES ( 'Date'[YearMonth] ) ), LastThree )\nRETURN\n    IF (\n        MonthsFound = 3,\n        DIVIDE ( CALCULATE ( [Total Sales], LastThree ), 3 )\n    )\n```\n\nIn February 2024 the window holds only two months, ₹6,257,414 together. Without the test the average would be far too low, and the line would seem to grow at the start.\n\n## How long should the window be?\n\n| Window | Good for | Weak point |\n|---|---|---|\n| 7 days | Daily data: each weekday is in it once | Still moves with festivals |\n| 3 months | A quick view of the direction | Keeps the seasons |\n| 12 months | The long direction: all seasons are in it once | Reacts slowly to a change |\n\nChoose a window that contains **one full cycle**. A window of 5 or 10 days is a bad idea for a shop, because some weekdays are then counted more often than others.\n\n:::note Smooth means late\nA moving average looks back. It shows a turn later than the single values. Show both: the single values as light columns, the average as a strong line.\n:::\n\n## Step by step\n\n1. Write `Sales Last 3 Months` and compare December 2025 with the table: ₹14,698,823.\n2. Write `Sales Average 3 Months`. January and February 2024 stay empty.\n3. Copy the first measure to `Sales Last 12 Months` and change `-3` to `-12`. June 2025 shows ₹44,433,746, December 2025 shows ₹48,554,669.\n4. Insert a **Line and clustered column chart**: month on the x-axis, `[Total Sales]` as columns, the 3-month average as line.\n5. Ask somebody who does not know the data: \"Are sales growing?\" The answer should come in five seconds.\n\n## Where this is used\n\nNumber of sick people in the last 7 days, average temperature of 30 years, fuel use of the last 10 trips, average of share prices over 50 days.\n\n## Guided practice\n\nA hospital shows new patients by day. On Sundays there are nearly none. The team uses a moving average of 5 days and the line still jumps. Explain and repair it.\n\n:::solution\nSome windows of 5 days contain the Sunday and some do not. So the average falls and rises every week. With 7 days each window has exactly one Sunday, and the jump disappears. Change `-5` to `-7` and divide by 7.\n:::\n\n## Independent practice\n\nWrite a moving average of 7 days for `[Total Sales]` and show it for November 2025 by day. Then find the day with the highest average. What can you say about this week, and what not?\n\n## Common mistakes\n\n- **`MIN` instead of `MAX` as the start day.** The window then ends at the beginning of the month.\n- **Incomplete windows at the start.** Hide them.\n- **Adding rolling values.** Each month is in three windows, so the sum counts it three times.\n\n## Key takeaways\n\n- `DATESINPERIOD` builds a window that ends on the last visible day.\n- The window should hold one full cycle.\n- A moving average shows the direction, but it shows it late.\n\n## Homework\n\nSolve the lab challenges **Rolling three months** and **The last 30 days of data**.",
+   "objectives": "Build rolling totals\nChoose the length of a moving average",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is a moving average for?",
+     "choices": [
+      "To tell exactly what will happen next month",
+      "To replace the date table in a model",
+      "To show the highest value of each month",
+      "To make the direction of a jumping line visible"
+     ],
+     "correctIndex": 3,
+     "explanation": "It calms short jumps, so that the long movement can be seen."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? A moving average shows a turn later than the single values.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "The window still contains older values, so it reacts slowly."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "`DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -3, MONTH )` stands in the row May 2025. Which days does it return?",
+     "choices": [
+      "1 March to 31 May",
+      "1 January to 31 May",
+      "1 February to 30 April",
+      "1 May to 31 July"
+     ],
+     "correctIndex": 0,
+     "explanation": "It starts on 31 May and goes back three months, including May."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A shop is closed on Sundays. Which window is best for daily values?",
+     "choices": [
+      "3 days",
+      "5 days",
+      "10 days",
+      "7 days"
+     ],
+     "correctIndex": 3,
+     "explanation": "Seven days always contain each weekday exactly once."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why do you hide the first two months of a 3-month average?",
+     "choices": [
+      "The function returns an error there",
+      "They contain the highest values",
+      "Their window is not full",
+      "They belong to another financial year"
+     ],
+     "correctIndex": 2,
+     "explanation": "Dividing one or two months by three would give values that are too low."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The months show 30, 60, 90 and 30. What is the 3-month average of the fourth month?",
+     "choices": [
+      "30",
+      "60",
+      "52.5",
+      "90"
+     ],
+     "correctIndex": 1,
+     "explanation": "(60 + 90 + 30) / 3 = 60."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The last 12 months are rising, although the last month is lower than the month before. How is this possible?",
+     "choices": [
+      "The last month is higher than the same month a year ago",
+      "The rolling value always rises with time",
+      "The window contains thirteen months by mistake",
+      "The last month is not part of the window"
+     ],
+     "correctIndex": 0,
+     "explanation": "In each step one new month comes in, and the same month of last year goes out."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A student adds the \"last 3 months\" values of all 12 months of a year. What is wrong?",
+     "choices": [
+      "Only the first quarter is counted",
+      "The result is too small by the factor three",
+      "Most months are counted three times",
+      "The values are texts and cannot be added"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each month is part of three windows."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "9.4 Fiscal Calendars",
+   "position": 52,
+   "focus": "## The year that starts in April\n\nIn India the financial year runs from **1 April to 31 March**. For the finance team \"this year\" is not the calendar year. A report that mixes the two gives a wrong answer to a simple question. This lesson adds the financial year to the date table and uses it in measures.\n\n**Before you start:** finish lesson 9.1. In lesson 4.4 you saw the same columns in Power Query.\n\n![The financial year 2025-26 in quarters](/course-img/power-bi/9-4-p1.svg)\n\n## Columns in the date table\n\nAdd calculated columns to `Date`, if you did not make them in Power Query:\n\n```\nFiscalMonthNo = MOD ( 'Date'[MonthNo] + 8, 12 ) + 1\n```\n\n```\nFiscalStartYear =\nIF ( 'Date'[MonthNo] >= 4, 'Date'[Year], 'Date'[Year] - 1 )\n```\n\n```\nFiscalYear =\n\"FY \" & 'Date'[FiscalStartYear] & \"-\" & RIGHT ( 'Date'[FiscalStartYear] + 1, 2 )\n```\n\n```\nFiscalQuarter = \"Q\" & ROUNDUP ( 'Date'[FiscalMonthNo] / 3, 0 )\n```\n\n```\nFiscalMonth = 'Date'[Month]\n```\n\nTest the formulas with four months:\n\n| Month | MonthNo | FiscalMonthNo | FiscalYear | FiscalQuarter |\n|---|---|---|---|---|\n| April 2024 | 4 | 1 | FY 2024-25 | Q1 |\n| December 2024 | 12 | 9 | FY 2024-25 | Q3 |\n| January 2025 | 1 | 10 | FY 2024-25 | Q4 |\n| March 2025 | 3 | 12 | FY 2024-25 | Q4 |\n\n## Sort the months\n\n`FiscalMonth` is a copy of the month name. Why a copy? One column can have only **one** sort column. `Month` is sorted by `MonthNo` (January first). `FiscalMonth` is sorted by `FiscalMonthNo` (April first). Each chart takes the column that it needs.\n\n## Financial year to date\n\nThe time functions take the **last day** of the year as an extra argument:\n\n```\nSales Fiscal YTD =\nTOTALYTD ( [Total Sales], 'Date'[Date], \"3-31\" )\n```\n\nFor June 2025 the value is ₹11,214,517: April, May and June. The normal YTD is ₹22,653,763, because it begins in January.\n\n## Compare financial years\n\n| Financial year | In our data | Sales |\n|---|---|---|\n| FY 2023-24 | Only January to March 2024 | ₹9,881,689 |\n| FY 2024-25 | All 12 months | ₹42,927,593 |\n| FY 2025-26 | April to December 2025 | ₹37,115,423 |\n\nIs the last year worse? No, it has only nine months. April to December 2024 had ₹31,488,347. So the fair growth is 17.9%.\n\n`[Sales Last Year]` works with these columns too: it moves the visible **dates**, and it does not matter how you call the years.\n\n:::warning Full financial years in the date table\nOur date table ends on 31 December 2025. For a real financial report it must go to 31 March 2026 and begin on 1 April. Otherwise the first and the last year are not complete.\n:::\n\n## Step by step\n\n1. Add the five columns to `Date`.\n2. Select `FiscalMonth` → **Column tools** → **Sort by column** → `FiscalMonthNo`.\n3. Make a matrix: `FiscalYear` in the rows, `FiscalMonth` in the columns, `[Total Sales]` as value. April must stand on the left.\n4. Compare the row totals with the table above.\n5. Write `Sales Fiscal YTD` and show it by `FiscalYear` and `FiscalMonth`. It starts again in April.\n6. Make a hierarchy `FiscalYear` → `FiscalQuarter` → `FiscalMonth`, so that readers can drill down.\n\n## Where this is used\n\nAccounts and tax, government budgets, school years from June or July, harvest years, contracts that begin in any month.\n\n## Guided practice\n\nA college year runs from 1 July to 30 June. Write the month number (July = 1) and the last argument for `TOTALYTD`.\n\n:::solution\n```\nCollegeMonthNo = MOD ( 'Date'[MonthNo] + 5, 12 ) + 1\n```\nTest: July 7 + 5 = 12, MOD is 0, plus 1 is 1. June 6 + 5 = 11, plus 1 is 12. The last day of the year is `\"6-30\"`.\n:::\n\n## Independent practice\n\nShow sales by `FiscalQuarter` for FY 2024-25 and FY 2025-26 next to each other. Which quarter cannot be compared, and why? Write a note for the reader below the chart.\n\n## Common mistakes\n\n- **\"Q1\" without a name.** Is it January or April? Write \"FY Q1\" when both exist in a report.\n- **Year and fiscal month in one visual.** January 2025 then stands in the wrong line.\n- **Comparing nine months with twelve.**\n\n## Key takeaways\n\n- Fiscal years are columns in the date table.\n- `\"3-31\"` tells the functions where the year ends.\n- Sort a copy of the month name by the fiscal month number.\n\n## Homework\n\nSolve the lab challenge **The Indian financial year**. Add the financial year to date to Assignment 9.",
+   "objectives": "Work with the April to March year\nSort fiscal months",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "To which Indian financial year does February 2026 belong?",
+     "choices": [
+      "FY 2023-24",
+      "FY 2026-27",
+      "FY 2024-25",
+      "FY 2025-26"
+     ],
+     "correctIndex": 3,
+     "explanation": "The financial year 2025-26 ends on 31 March 2026."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? In the Indian financial year, April is the first month.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "The year runs from 1 April to 31 March."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does \"3-31\" mean in `TOTALYTD ( …, \"3-31\" )`?",
+     "choices": [
+      "Only the days from 3 to 31 are used",
+      "The year has 331 days with data",
+      "The first day of the year is 3 January",
+      "The last day of the year is 31 March"
+     ],
+     "correctIndex": 3,
+     "explanation": "The function begins again on the next day, 1 April."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why do you make a second column with the month name?",
+     "choices": [
+      "The first column cannot be used with measures",
+      "A column can be sorted by only one other column",
+      "The model needs two columns for each relationship",
+      "A column can be used in only one visual"
+     ],
+     "correctIndex": 1,
+     "explanation": "One copy starts with January, the other with April."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is `MOD ( 1 + 8, 12 ) + 1`, the fiscal month of January?",
+     "choices": [
+      "10",
+      "12",
+      "1",
+      "9"
+     ],
+     "correctIndex": 0,
+     "explanation": "9 divided by 12 leaves 9, plus 1 is 10."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "In which fiscal quarter is November?",
+     "choices": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ],
+     "correctIndex": 2,
+     "explanation": "October, November and December are the months 7 to 9 of the financial year."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "FY 2025-26 shows lower sales than FY 2024-25, but the data ends in December 2025. What do you do?",
+     "choices": [
+      "Remove FY 2024-25 from the report",
+      "Compare April to December of both years",
+      "Multiply the new year by 12 and divide by 9 without a note",
+      "Report a fall of the sales to the managers"
+     ],
+     "correctIndex": 1,
+     "explanation": "The same nine months give a fair comparison."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A date table runs from 1 January 2024 to 31 December 2025. How many complete Indian financial years does it contain?",
+     "choices": [
+      "Two",
+      "None",
+      "One",
+      "Three"
+     ],
+     "correctIndex": 2,
+     "explanation": "Only April 2024 to March 2025 is complete. At both ends a part is missing."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "9.5 Weeks and Custom Calendars",
+   "position": 53,
+   "focus": "## Weeks do not fit into months\n\nShops, factories and newspapers think in weeks. A week has seven days and always the same weekdays, so weeks are easy to compare. But a week can begin in one month and end in the next one, or even in the next year. The classic time functions of DAX know days, months, quarters and years, but no weeks. So you learn how to write time intelligence yourself.\n\n**Before you start:** finish lessons 9.2 and 7.5.\n\n![Christmas week 2025 compared with two other weeks](/course-img/power-bi/9-5-p1.svg)\n\n## Week columns\n\n```\nWeekStart = 'Date'[Date] - WEEKDAY ( 'Date'[Date], 2 ) + 1\n```\n\n`WEEKDAY ( …, 2 )` counts Monday as 1 and Sunday as 7. So every day gets the date of its Monday. Set the data type to **Date**. This one column is the most useful one: it is clear, it sorts itself, and it has no problem at the end of the year.\n\nFor week numbers many companies use the rule **ISO 8601**: the week starts on Monday, and it belongs to the year in which its **Thursday** lies.\n\n```\nIsoWeek = WEEKNUM ( 'Date'[Date], 21 )\n```\n\n```\nIsoYear = YEAR ( 'Date'[Date] - WEEKDAY ( 'Date'[Date], 2 ) + 4 )\n```\n\n| Date | Year | IsoWeek | IsoYear |\n|---|---|---|---|\n| Sunday, 28 December 2025 | 2025 | 52 | 2025 |\n| Monday, 29 December 2025 | 2025 | 1 | 2026 |\n| Wednesday, 31 December 2025 | 2025 | 1 | 2026 |\n\n:::warning Never mix Year and IsoWeek\n\"2025, week 1\" would contain days from January **and** from the end of December 2025. Use `IsoYear` together with `IsoWeek`.\n:::\n\n## Compare weeks\n\nSeven days back is the week before. 364 days back are 52 weeks, so the same weekdays one year earlier:\n\n```\nSales Previous Week =\nCALCULATE ( [Total Sales], DATEADD ( 'Date'[Date], -7, DAY ) )\n```\n\n```\nSales 52 Weeks Ago =\nCALCULATE ( [Total Sales], DATEADD ( 'Date'[Date], -364, DAY ) )\n```\n\n## Time intelligence without ready-made functions\n\nThe pattern has always three steps: find the last visible day, work out the first day, filter between them.\n\n```\nSales Week to Date =\nVAR LastDay = MAX ( 'Date'[Date] )\nVAR Monday = LastDay - WEEKDAY ( LastDay, 2 ) + 1\nRETURN\n    CALCULATE (\n        [Total Sales],\n        'Date'[Date] >= Monday && 'Date'[Date] <= LastDay\n    )\n```\n\nThe same pattern for the ISO year:\n\n```\nSales ISO Year to Date =\nVAR LastDay = MAX ( 'Date'[Date] )\nVAR ThisYear = MAX ( 'Date'[IsoYear] )\nRETURN\n    CALCULATE (\n        [Total Sales],\n        FILTER (\n            ALL ( 'Date' ),\n            'Date'[IsoYear] = ThisYear && 'Date'[Date] <= LastDay\n        )\n    )\n```\n\nWith this pattern you can build every calendar: seasons, school terms, or the retail calendar with months of 4, 4 and 5 weeks. You only need a column that says to which period a day belongs.\n\n:::note New: calendars in the model\nMicrosoft is adding calendars that you define in the model, and with them time functions for weeks. Check your version and the documentation before you use them in a real project. The pattern above works in every version.\n:::\n\n## Step by step\n\n1. Add `WeekStart`, `IsoWeek` and `IsoYear` to `Date`. Format `WeekStart` as a date.\n2. Make a table with `WeekStart` and `[Total Sales]`. The week of 22 December 2025 shows ₹1,028,471.\n3. Add `[Sales Previous Week]` and `[Sales 52 Weeks Ago]`: ₹935,478 and ₹1,097,260.\n4. Look at the last week, 29 December: ₹588,751. Only three days are in the data, so do not compare it.\n5. Show `[Sales Week to Date]` by day. On Wednesday, 24 December 2025 it is ₹453,880.\n\n## Where this is used\n\nShift plans, newspapers, supermarkets with weekly offers, weekly reports of infections, project sprints of two weeks.\n\n## Guided practice\n\nA factory week begins on **Saturday**. Write the column with the first day of the week.\n\n:::solution\n```\nFactoryWeekStart = 'Date'[Date] - MOD ( WEEKDAY ( 'Date'[Date], 2 ) + 1, 7 )\n```\nTest it. Saturday is 6: 6 + 1 = 7, MOD is 0, so Saturday stays. Sunday is 7: 8, MOD is 1, one day back. Friday is 5: 6 days back. All three are right.\n:::\n\n## Independent practice\n\nMake a column `WeekComplete` that is TRUE when all seven days of the week are in the date table. Use it to hide incomplete weeks in a line chart. Hint: count the rows with the same `WeekStart`.\n\n## Common mistakes\n\n- **Comparing week numbers of two years without `IsoYear`.**\n- **Adding weeks to get months.** Use days as the base and build each period from the days.\n- **Week starts on Sunday in one file and on Monday in another.** Agree on one rule.\n\n## Key takeaways\n\n- `WeekStart` is the safest week column.\n- 7 and 364 days keep the weekday.\n- Last day, first day, filter: with this pattern you can write any time calculation.\n\n## Homework\n\nDraw the weeks of this month on paper. Mark the days that belong to another month. Then check `WeekStart` for three of these days.",
+   "objectives": "Calculate with weeks\nWrite time intelligence without the ready-made functions",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which date does the column WeekStart contain for a Thursday?",
+     "choices": [
+      "The first day of the month",
+      "The Monday of the same week",
+      "The Sunday after this Thursday",
+      "The Thursday of the week before"
+     ],
+     "correctIndex": 1,
+     "explanation": "The formula goes back to day 1 of the week, and day 1 is Monday."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? Every week lies completely inside one month.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Many weeks begin in one month and end in the next one."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "`WEEKDAY ( d, 2 )` returns 7. Which day is it?",
+     "choices": [
+      "Saturday",
+      "Sunday",
+      "Monday",
+      "Friday"
+     ],
+     "correctIndex": 1,
+     "explanation": "With the type 2, Monday is 1 and Sunday is 7."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why do you go back 364 days and not 365?",
+     "choices": [
+      "To leave out the last day of the year",
+      "To stay in the same month",
+      "To compare the same weekdays",
+      "To be right in leap years only"
+     ],
+     "correctIndex": 2,
+     "explanation": "364 can be divided by 7."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "By ISO 8601, which day decides to which year a week belongs?",
+     "choices": [
+      "Thursday",
+      "Monday",
+      "Sunday",
+      "1 January"
+     ],
+     "correctIndex": 0,
+     "explanation": "Thursday is the middle of the week, so most days lie in this year."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What are the steps of a time calculation without ready-made functions?",
+     "choices": [
+      "Find the last day, work out the first day, filter between them",
+      "Delete the date table, sort the sales, add a column",
+      "Find the average day, multiply it, round the result",
+      "Mark the date table, write SUM, hide the total"
+     ],
+     "correctIndex": 0,
+     "explanation": "This pattern works for weeks, seasons and every other calendar."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A chart with Year and ISO week shows a strange peak in week 1 of 2025. What is the reason?",
+     "choices": [
+      "The measure adds the sales of 2024 and 2025",
+      "Week 1 always has more days than the other weeks",
+      "Days from the end of December 2025 also have week number 1",
+      "The year 2025 has 54 weeks in the ISO calendar"
+     ],
+     "correctIndex": 2,
+     "explanation": "29 to 31 December 2025 belong to week 1 of 2026. Use the ISO year."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why does the ISO year-to-date measure use `ALL ( 'Date' )`?",
+     "choices": [
+      "To sort the weeks in the right order",
+      "To remove the filter on products and stores",
+      "To make the measure work without a date table",
+      "To see days outside the visible week or month"
+     ],
+     "correctIndex": 3,
+     "explanation": "The filter of the cell would hide the earlier weeks. The new condition then keeps the right days."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "9.6 Calculation Groups for Time",
+   "position": 54,
+   "focus": "## Five measures times six calculations\n\nYou have sales, cost, profit, orders and pieces. For each of them the manager wants the current value, year to date, last year and growth. That is a long list of nearly equal measures. If one rule changes, you must change them all. A **calculation group** writes each time calculation once and uses it for every measure.\n\n**Before you start:** finish lessons 9.1 to 9.3.\n\n![One calculation item works for every measure](/course-img/power-bi/9-6-p1.svg)\n\n## The idea\n\nA calculation group is a small table in the model with one column. Each row, called a **calculation item**, holds a DAX formula. In the formula, `SELECTEDMEASURE ()` stands for \"the measure that is in the visual\".\n\n| Item | Formula |\n|---|---|\n| Current | `SELECTEDMEASURE ()` |\n| YTD | `CALCULATE ( SELECTEDMEASURE (), DATESYTD ( 'Date'[Date] ) )` |\n| Last Year | `CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( 'Date'[Date] ) )` |\n\nThe growth needs two steps:\n\n```\nYoY % =\nVAR Now = SELECTEDMEASURE ()\nVAR Before =\n    CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( 'Date'[Date] ) )\nRETURN\n    DIVIDE ( Now - Before, Before )\n```\n\nPut the column of the group into the columns of a matrix and any measure into the values. Row June 2025 with `[Total Sales]`:\n\n| Current | YTD | Last Year | YoY % |\n|---|---|---|---|\n| ₹3,106,681 | ₹22,653,763 | ₹3,437,599 | -9.6% |\n\n## Keep the formats right\n\nSales have the format of rupees. The item `YoY %` would show -0.1 or -0 in this format. Give the item its own **dynamic format string**:\n\n```\n\"0.0%\"\n```\n\nThe other items have no format string, so they keep the format of the measure: rupees for sales, whole numbers for orders.\n\n## Step by step\n\n1. Save a copy of your file. Creating a calculation group changes a setting of the model.\n2. Open **Model view** → **Calculation group** in the ribbon.\n3. Power BI says that implicit measures will be discouraged. Accept it. From now on, columns cannot simply be dragged into a visual to be summed. You need a measure, and this is better anyway.\n4. Rename the group to `Time View` and its column to `View`.\n5. Rename the first item to `Current`. It already contains `SELECTEDMEASURE()`.\n6. Right-click **Calculation items** → **New calculation item**. Add `YTD`, `Last Year` and `YoY %`.\n7. Select `YoY %` → **Properties** → switch on **Dynamic format string** → enter `\"0.0%\"`.\n8. Put the items in the right order: select **Calculation items** and change the order in the properties.\n9. **Report view** → matrix: year and month in the rows, `View` in the columns, `[Total Sales]` in the values. Compare June 2025 with the table above.\n10. Replace `[Total Sales]` by `[Total Profit]`. Everything still works, and you wrote no new measure.\n\nThe names of menus can differ a little. Check your version.\n\n## When an item does not fit\n\nGrowth in percent of a **margin** is confusing. The margin was 20.3% in 2024 and 19.4% in 2025. Readers want to hear \"-0.9 percentage points\", not a percentage of a percentage. You can test the measure inside the item:\n\n```\nIF ( ISSELECTEDMEASURE ( [Overall Margin] ), Now - Before, DIVIDE ( Now - Before, Before ) )\n```\n\n:::note One item at a time\nIf no item is chosen, the measure shows its normal value. A slicer with `View` lets the reader choose. Set it to **Single select**, so that the result is always clear.\n:::\n\n## Where this is used\n\nFinance reports with many measures, currency conversion, a switch between \"per month\" and \"since April\", company templates for all departments.\n\n## Guided practice\n\nA hospital has the measures Patients, Operations and Average Stay. It wants \"Current\", \"Last Year\" and \"Difference\". How many measures are needed without and with a calculation group? Write the item \"Difference\".\n\n:::solution\nWithout: 3 measures × 3 views = 9. With: 3 measures and 3 items, and each new measure gets all views at once.\n```\nDifference =\nVAR Before =\n    CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( 'Date'[Date] ) )\nRETURN\n    SELECTEDMEASURE () - Before\n```\nIt needs no format string: a difference has the same unit as the measure.\n:::\n\n## Independent practice\n\nAdd two items: `Fiscal YTD` with `DATESYTD ( 'Date'[Date], \"3-31\" )`, and `Last 3 Months` with the pattern of lesson 9.3. Test both with `[Total Sales]` against your normal measures. They must be equal in every month.\n\n## Common mistakes\n\n- **Forgetting the format.** 0.12 as rupees looks like ₹0.\n- **Ready measures with time inside.** `[Sales YTD]` together with the item `Last Year` can be right, but it confuses readers. Use base measures.\n- **Two items chosen in one slicer.** The result is then not what the reader expects.\n\n## Key takeaways\n\n- One item holds one rule for all measures.\n- `SELECTEDMEASURE ()` stands for the measure in the visual.\n- Percent items need their own format string.\n\n## Homework\n\nHand in Assignment 9. Then start **Unit project 3: Sales performance in DAX**: make the list of your measures first. Unit 10 goes deeper into calculation groups.",
+   "objectives": "Build one set of time calculations for all measures\nKeep formats correct",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does `SELECTEDMEASURE ()` stand for?",
+     "choices": [
+      "The last measure that you have written",
+      "The first measure of the model",
+      "The measure with the highest value",
+      "The measure that is used in the visual"
+     ],
+     "correctIndex": 3,
+     "explanation": "The item works with each measure that the reader or author puts into the visual."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What is the main advantage of a calculation group?",
+     "choices": [
+      "The refresh takes no time",
+      "One rule works for many measures",
+      "The model needs no date table",
+      "The report needs no measures at all"
+     ],
+     "correctIndex": 1,
+     "explanation": "You write and repair each time calculation only once."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The item \"YoY %\" shows 0 instead of 12%. What is missing?",
+     "choices": [
+      "A format string for this item",
+      "A total row in the matrix",
+      "A second calculation group",
+      "A relationship to the date table"
+     ],
+     "correctIndex": 0,
+     "explanation": "The item took the format of the measure. Give it its own format with a percent sign."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A model has 6 measures and needs 5 time views. How many items does the calculation group need?",
+     "choices": [
+      "11",
+      "5",
+      "30",
+      "6"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each view is one item. It works for all six measures."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? After you create a calculation group, you should use explicit measures instead of dragging number columns into visuals.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Calculation items work on measures. Power BI discourages implicit measures in such a model."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does an item with the formula `SELECTEDMEASURE ()` show?",
+     "choices": [
+      "The normal value of the measure",
+      "The sum of all measures",
+      "The value of the last year",
+      "The name of the measure"
+     ],
+     "correctIndex": 0,
+     "explanation": "It changes nothing. It is used as \"Current\"."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A margin rises from 20% to 22%. How do you report this clearly?",
+     "choices": [
+      "Plus 2%",
+      "Plus 0.2%",
+      "Plus 2 percentage points",
+      "Plus 110%"
+     ],
+     "correctIndex": 2,
+     "explanation": "The growth of the value itself is 10%. For shares the difference in points is the clear form."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Only the margin measure needs another formula inside an item. Which function do you use?",
+     "choices": [
+      "ISINSCOPE",
+      "HASONEVALUE",
+      "SELECTEDVALUE",
+      "ISSELECTEDMEASURE"
+     ],
+     "correctIndex": 3,
+     "explanation": "It tests which measure is in the visual, so the item can choose another formula."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}

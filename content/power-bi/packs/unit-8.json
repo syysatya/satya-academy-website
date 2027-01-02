@@ -1,0 +1,625 @@
+{
+ "course": "Advanced Power BI – Business Intelligence, DAX & Enterprise Analytics",
+ "name": "Unit 8: Advanced DAX – Business Calculations",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "8.1 Ranking and Top N",
+   "position": 43,
+   "focus": "## Who is number one?\n\n\"Show me the five best products\" sounds simple. Then the questions start: best of all products, or best in the category that I have chosen? What happens when two products sell the same? A ranking needs clear rules, and you write these rules in DAX.\n\n**Before you start:** finish unit 7. You need iterators and `ALL`.\n\n![The five products with the highest sales, in rupees](/course-img/power-bi/8-1-p1.svg)\n\n## Rank with RANKX\n\n```\nRank of Product =\nIF (\n    ISINSCOPE ( Products[Product] ),\n    RANKX ( ALL ( Products[Product] ), [Total Sales],, DESC, DENSE )\n)\n```\n\n`RANKX` goes through the list in the first argument, works out the measure for each entry, and looks for the place of the current one. The list decides who takes part:\n\n| First argument | The product is compared with |\n|---|---|\n| `ALL ( Products[Product] )` | All products. Other filters, such as the category, stay |\n| `ALLSELECTED ( Products[Product] )` | The products that the reader has chosen |\n| `VALUES ( Products[Product] )` | Only itself, so everybody is number 1 |\n\n`ISINSCOPE` keeps the total row empty. Without it the total has rank 1, which means nothing.\n\n## Ties\n\nFour shops sold 90, 80, 80 and 70.\n\n| Rule | Ranks | Say |\n|---|---|---|\n| `SKIP` (standard) | 1, 2, 2, 4 | \"Two are second, nobody is third\" |\n| `DENSE` | 1, 2, 2, 3 | \"The next one is third\" |\n\nNeither is wrong. Write the rule into the description of the measure.\n\n## The newer function RANK\n\n`RANK` belongs to the window functions. You give the list and the order:\n\n```\nRank with Window =\nIF (\n    ISINSCOPE ( Products[Product] ),\n    RANK (\n        DENSE,\n        ALLSELECTED ( Products[Product] ),\n        ORDERBY ( [Total Sales], DESC )\n    )\n)\n```\n\n`ORDERBY` can take a second column, for example the product name, to break ties. Unit 10 shows more window functions.\n\n## Top N\n\n`TOPN` returns a **table** with the best rows. Use it as a filter:\n\n```\nSales of Top 5 =\nCALCULATE (\n    [Total Sales],\n    KEEPFILTERS ( TOPN ( 5, ALL ( Products[Product] ), [Total Sales] ) )\n)\n```\n\nIn a card it shows ₹55,067,608. This is 61.2% of all sales.\n\n:::note TOPN can return more than N\nIf two products share the fifth place, `TOPN` returns both. Add a second order column if you need exactly five.\n:::\n\n## Step by step\n\n1. Make a table with `Products[Product]`, `[Total Sales]` and `Rank of Product`. Laptop 14 has rank 1.\n2. Put `Products[Category]` in a slicer and choose Electronics. Headphones now has rank 4. Without the slicer it has rank 11.\n3. This happens because `ALL ( Products[Product] )` removes only the filter on the product. The category stays.\n4. Write `Sales of Top 5`. Put it in the same table: only five rows have a number.\n5. Without a measure: select the visual → **Filters** pane → `Product` → **Top N** → 5 → drag `[Total Sales]` to **By value** → **Apply filter**.\n\n## Where this is used\n\nBest branches of a bank, longest waiting times in hospitals, top students of a class, most delayed trains, suppliers with the most complaints.\n\n## Guided practice\n\nA teacher ranks 40 students by `[Average Mark]` with `RANKX ( VALUES ( Students[Name] ), [Average Mark] )`. Everybody has rank 1. Why? Repair it, so that the rank is right within the chosen class.\n\n:::solution\nIn each row `VALUES` contains only the student of this row. The list has one entry, so the rank is 1. Use `ALLSELECTED ( Students[Name] )`: all students that are visible on the page take part. A slicer on the class still works, because it limits the list. If two students have the same name, rank over the student number too.\n:::\n\n## Independent practice\n\nRank the eight stores by `[Total Profit]`. Show the ranks for 2024 and 2025 next to each other. Which stores changed their place? Write one sentence on what a manager should ask next.\n\n## Common mistakes\n\n- **`VALUES` instead of `ALL` or `ALLSELECTED`.** All ranks become 1.\n- **A rank in the total row.** Hide it with `ISINSCOPE`.\n- **Ranking by a column with the same text twice.** Two customers called \"Aarav Rao\" become one. Use the key.\n\n## Key takeaways\n\n- The first argument of `RANKX` decides who competes.\n- Choose the rule for ties and write it down.\n- `TOPN` returns a table that you use as a filter.\n\n## Homework\n\nSolve the lab challenges **Rank the products** and **Sales of the top five**.",
+   "objectives": "Rank with RANKX and WINDOW functions\nTreat ties and totals",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does the first argument of RANKX decide?",
+     "choices": [
+      "Which entries are compared with each other",
+      "Which number is shown in the total row",
+      "How many entries the visual can show",
+      "Which colour the best entry receives"
+     ],
+     "correctIndex": 0,
+     "explanation": "RANKX goes through this list and finds the place of the current entry in it."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? TOPN returns a table, not a single number.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "It returns the best rows. Inside CALCULATE this table works as a filter."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The values are 100, 90, 90 and 60. Which ranks does the rule SKIP give?",
+     "choices": [
+      "1, 2, 2, 4",
+      "1, 2, 2, 3",
+      "1, 1, 2, 3",
+      "1, 2, 3, 4"
+     ],
+     "correctIndex": 0,
+     "explanation": "After two second places the rank 3 is left out."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "All rows of a table show rank 1. What is the most likely reason?",
+     "choices": [
+      "The rule for ties is set to DENSE",
+      "The measure has no number format",
+      "The list in RANKX is made with VALUES",
+      "The visual is sorted by the product name"
+     ],
+     "correctIndex": 2,
+     "explanation": "VALUES contains only the entry of the current row, so there is nobody to compare with."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A rank uses `ALL ( Products[Product] )`, and a slicer shows one category. Who is compared?",
+     "choices": [
+      "Only the product of the current row",
+      "The categories with each other",
+      "The products of the chosen category",
+      "All products of the company"
+     ],
+     "correctIndex": 2,
+     "explanation": "ALL removes only the filter on the column Product. The filter on Category stays."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does ISINSCOPE do in a ranking measure?",
+     "choices": [
+      "It breaks ties by the name",
+      "It keeps the total row empty",
+      "It limits the list to five rows",
+      "It sorts the visual by rank"
+     ],
+     "correctIndex": 1,
+     "explanation": "In the total no single product is in scope, so the measure returns an empty result."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "TOPN with 5 returns six products. What is the reason?",
+     "choices": [
+      "The total row is counted as a product",
+      "One product has no category",
+      "The slicer adds the last chosen product",
+      "Two products share the fifth place"
+     ],
+     "correctIndex": 3,
+     "explanation": "TOPN keeps all rows that are equal at the border. A second order column breaks the tie."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "\"Sales of Top 5\" is written without KEEPFILTERS and shown by product. What do the rows show?",
+     "choices": [
+      "An error, because TOPN needs a card",
+      "The same sum of the top five in each row",
+      "Only the five best rows with their own sales",
+      "The rank of each product from 1 to 5"
+     ],
+     "correctIndex": 1,
+     "explanation": "The table of TOPN replaces the filter of the row, so each row shows the sum of the five."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "8.2 Pareto and ABC Analysis",
+   "position": 44,
+   "focus": "## Few products, most of the money\n\nIn many companies a small part of the products brings most of the sales. This idea is called the **Pareto principle**, often \"80 to 20\". It is a rule of thumb, not a law. Your data shows how strong it really is. An **ABC analysis** then puts each product into a class, so that the team knows where to look first.\n\n**Before you start:** finish lesson 8.1.\n\n![The three classes of our 20 products](/course-img/power-bi/8-2-p1.svg)\n\n## The running share\n\nSort the products from large to small and add them up step by step:\n\n| Product | Sales | Running share |\n|---|---|---|\n| Laptop 14 | ₹23,488,192 | 26.1% |\n| Tablet 10 | ₹10,413,144 | 37.7% |\n| Water Purifier | ₹7,537,491 | 46.1% |\n| Office Desk | ₹7,448,911 | 54.4% |\n| Monitor 24 | ₹6,179,870 | 61.2% |\n\nThe running share of a product is the sales of **all products that are at least as strong**, divided by the sales of all products:\n\n```\nRunning Share =\nVAR ThisSales = [Total Sales]\nVAR Stronger =\n    FILTER ( ALLSELECTED ( Products[Product] ), [Total Sales] >= ThisSales )\nRETURN\n    DIVIDE (\n        SUMX ( Stronger, [Total Sales] ),\n        CALCULATE ( [Total Sales], ALLSELECTED ( Products[Product] ) )\n    )\n```\n\n`ThisSales` is stored **before** the filter goes through the list. Inside `FILTER`, `[Total Sales]` belongs to the product that is being tested.\n\n## Classes\n\nA usual rule: class A up to 80% running share, class B up to 95%, class C the rest. As a calculated column in `Products`:\n\n```\nABC Class =\nVAR ThisSales = [Total Sales]\nVAR Stronger = FILTER ( Products, [Total Sales] >= ThisSales )\nVAR Share =\n    DIVIDE ( SUMX ( Stronger, [Total Sales] ), SUMX ( Products, [Total Sales] ) )\nRETURN\n    SWITCH ( TRUE (), Share <= 0.8, \"A\", Share <= 0.95, \"B\", \"C\" )\n```\n\n| Class | Products | Sales | Share |\n|---|---|---|---|\n| A | 8 | ₹69,885,470 | 77.7% |\n| B | 6 | ₹14,617,126 | 16.3% |\n| C | 6 | ₹5,422,109 | 6.0% |\n\nThe ninth product takes the running share from 77.7% to 82.2%. With our rule it is in class B. Another team may say: the product that **crosses** the 80% still belongs to A. Agree on one rule.\n\n:::warning Column or measure?\nThe column is worked out at refresh. It can be used in a slicer, but it does not change when the reader chooses a year or a region. A measure follows the reader, but it cannot be a slicer or an axis.\n:::\n\n## Step by step: the Pareto chart\n\n1. Insert a **Line and clustered column chart**.\n2. **X-axis**: `Products[Product]`. **Column y-axis**: `[Total Sales]`. **Line y-axis**: `[Running Share]`.\n3. Open **More options** (three points) → **Sort axis** → `Total Sales` → **Sort descending**.\n4. Give `[Running Share]` the percent format. Set the secondary axis from 0 to 1.\n5. Add a constant line at 0.8 for the secondary axis, if your version offers it. Otherwise write a measure `Limit = 0.8` and add it as a second line.\n6. Write the column `ABC Class` and show sales and number of products by class. Compare with the table above.\n\n## Where this is used\n\nStock rules in a pharmacy, service levels for customers, the few causes behind most complaints, the few machines behind most breakdowns.\n\n## Guided practice\n\nA hospital counts 1,000 complaints: waiting time 520, food 210, parking 120, noise 90, other 60. Work out the running share and say which causes the team should work on first.\n\n:::solution\nWaiting time 52%, food 73%, parking 85%, noise 94%, other 100%. Two causes bring 73% of all complaints. Start with waiting time: it alone is more than half. But also ask how serious a complaint is. A rare complaint about a wrong medicine is more important than parking.\n:::\n\n## Independent practice\n\nDo an ABC analysis of the customers instead of the products. Use `Customers[CustomerID]`, not the name. How many customers are in class A? Is the 80 to 20 rule true here?\n\n## Common mistakes\n\n- **Sorting the chart by name.** The line then goes up and down.\n- **Dropping class C at once.** A cheap pen set may bring the customer into the shop.\n- **Classes by sales only.** A class by profit can look different.\n\n## Key takeaways\n\n- Running share = all stronger entries divided by all entries.\n- Store the value of the current entry in a variable first.\n- The limits 80% and 95% are an agreement, not a law.\n\n## Homework\n\nSolve the lab challenges **Running share for a Pareto chart** and **How many products make 80%?**, and begin with the first page of Assignment 8.",
+   "objectives": "Work out a cumulative share\nPut products into classes",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does the running share of a product contain?",
+     "choices": [
+      "The sales of this product and of all stronger products",
+      "The sales of this product and of all weaker products",
+      "The sales of all products of the same category",
+      "The sales of this product in all earlier months"
+     ],
+     "correctIndex": 0,
+     "explanation": "The products are sorted from large to small and added step by step."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? The Pareto principle says that in every company exactly 20% of the products bring 80% of the sales.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "It is a rule of thumb. Your own data shows the real relation."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why is the sales of the current product stored in a variable before FILTER?",
+     "choices": [
+      "The variable makes the chart sort from large to small",
+      "Without a variable the result is always a text",
+      "Inside FILTER the measure belongs to the tested product",
+      "FILTER can only work with variables and texts"
+     ],
+     "correctIndex": 2,
+     "explanation": "The variable keeps the value of the current row while the list is tested."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Readers want to choose \"A\", \"B\" or \"C\" in a slicer. What do you need?",
+     "choices": [
+      "A column with the class of each product",
+      "A card with the number of products",
+      "A line chart with a constant line",
+      "A measure that returns the class as a text"
+     ],
+     "correctIndex": 0,
+     "explanation": "A slicer needs a column. A measure cannot be used there."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The sales are 50, 30, 15 and 5. What is the running share of the second product?",
+     "choices": [
+      "50%",
+      "95%",
+      "30%",
+      "80%"
+     ],
+     "correctIndex": 3,
+     "explanation": "50 and 30 are 80 of 100."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The line of a Pareto chart goes up and down. What is the most likely reason?",
+     "choices": [
+      "The secondary axis begins at 0",
+      "The line has a percent format",
+      "There are more than ten products",
+      "The chart is not sorted by sales"
+     ],
+     "correctIndex": 3,
+     "explanation": "The running share only grows when the products are sorted from large to small."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A class column says \"A\". The reader chooses a region where this product sold nothing. What does the column show?",
+     "choices": [
+      "\"B\", because the class is worked out again",
+      "Still \"A\", because columns do not follow the slicer",
+      "An empty value, because the region has no row",
+      "\"C\", because the product has no sales there"
+     ],
+     "correctIndex": 1,
+     "explanation": "The column was worked out at refresh over all regions. Use a measure if the class must follow the reader."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Two products have exactly the same sales. What does `[Total Sales] >= ThisSales` do with them?",
+     "choices": [
+      "Only the first one in the alphabet is counted",
+      "Both get the same running share, which includes both",
+      "The second one gets a lower share than the first",
+      "Both are left out of the running share"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each of the two is \"at least as strong\" as the other, so both are added for both."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "8.3 New, Returning and Lost Customers",
+   "position": 45,
+   "focus": "## The same sales, two different stories\n\nTwo shops sell for the same amount. The first one has loyal customers. The second one loses many customers and finds new ones with expensive advertising. The sales figure hides this. Customer groups show it.\n\n**Before you start:** finish lessons 7.5 and 8.1.\n\n![How the customers moved from 2024 to 2025](/course-img/power-bi/8-3-p1.svg)\n\n## First the words, then the DAX\n\n| Group | Definition in this lesson |\n|---|---|\n| **New** | The first order ever is in the chosen period |\n| **Returning** | Bought in the period, and also at some time before it |\n| **Lost** | Bought in the same period one year earlier, but not now |\n\nOther definitions are possible. For a supermarket a customer is \"lost\" after 60 days, for a car dealer after five years. Agree on the words with the business team and write them into the measure descriptions.\n\n:::warning The data has a beginning\nIn 2024 every customer looks new, because our data starts on 1 January 2024. Do not show the first year as \"126 new customers\".\n:::\n\n## Returning customers\n\n```\nReturning Customers =\nVAR PeriodStart = MIN ( 'Date'[Date] )\nRETURN\n    COUNTROWS (\n        FILTER (\n            VALUES ( Sales[CustomerID] ),\n            CALCULATE ( MIN ( Sales[OrderDate] ), REMOVEFILTERS ( 'Date' ) )\n                < PeriodStart\n        )\n    )\n```\n\nRead it from the inside. `VALUES` gives the customers who bought in the period. For each one `CALCULATE` finds the first order of all time. `REMOVEFILTERS ( 'Date' )` lets it look back. The customer stays in the list if this first order was before the period.\n\nFor **new** customers the comparison is the other way: `>= PeriodStart`. This is a lab challenge.\n\n## Lost customers\n\nSets make this easy. `EXCEPT` returns the rows of the first list that are not in the second list:\n\n```\nLost Customers =\nVAR BuyersNow = VALUES ( Sales[CustomerID] )\nVAR BuyersBefore =\n    CALCULATETABLE (\n        VALUES ( Sales[CustomerID] ),\n        SAMEPERIODLASTYEAR ( 'Date'[Date] )\n    )\nRETURN\n    COUNTROWS ( EXCEPT ( BuyersBefore, BuyersNow ) )\n```\n\nFor 2025 the result is 13. These customers bought for ₹5,325,454 in 2024. This is the list for the sales team.\n\n## Sales of a group\n\nPut the list into `CALCULATE` instead of counting it:\n\n```\nSales to Returning =\nVAR PeriodStart = MIN ( 'Date'[Date] )\nVAR Returning =\n    FILTER (\n        VALUES ( Sales[CustomerID] ),\n        CALCULATE ( MIN ( Sales[OrderDate] ), REMOVEFILTERS ( 'Date' ) )\n            < PeriodStart\n    )\nRETURN\n    CALCULATE ( [Total Sales], Returning )\n```\n\nIn 2025 returning customers bought for ₹44,513,235 and new ones for ₹4,041,434, which is 8.3% of the sales.\n\n## Step by step\n\n1. Make a table with `'Date'[Year]` and the three counting measures. Look at the row 2025.\n2. Check it: returning + new = 113 + 18 = 131, the number of buyers in 2025.\n3. Check again: 126 buyers of 2024 minus 13 lost = 113.\n4. Now use `'Date'[Quarter]` for 2025. New customers by quarter: 4, 4, 5 and 5. The sum is right, because each customer has only one first order.\n5. Lost customers by quarter are different: somebody who buys only once a year looks \"lost\" in three quarters. Use this measure for years only.\n\n## Where this is used\n\nBank accounts without movement, students who come back for a second course, blood donors, app users, members of a gym.\n\n## Guided practice\n\nA dental clinic asks for \"lost patients\". Patients should come every 6 months, many come after 8 or 9. Which definition do you suggest, and why is \"no visit this month\" wrong?\n\n:::solution\nSuggest \"no visit in the last 12 months\". This gives patients some time after the 6 months. \"No visit this month\" would call nearly everybody lost, because most patients come only once or twice a year. The time in the definition must be longer than the normal time between two visits.\n:::\n\n## Independent practice\n\nWrite `Quiet Customers`: customers who bought at some time, but not in the last 90 days before the last visible date. For all data the result is 24. Hint: find the last order of each customer and compare it with the last day minus 90.\n\n## Common mistakes\n\n- **No written definition.** Two reports then show two numbers, and both teams are sure.\n- **Adding customers over periods.** A returning customer is counted in each quarter.\n- **Forgetting the beginning of the data.**\n\n## Key takeaways\n\n- Define the groups in words first.\n- `REMOVEFILTERS ( 'Date' )` lets you look at the whole history.\n- `EXCEPT` and `INTERSECT` compare two lists of customers.\n\n## Homework\n\nSolve the lab challenges **New customers** and **Customer retention**. Then build the second page of Assignment 8.",
+   "objectives": "Define customer groups\nWrite measures for each group",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What should you do first when somebody asks for \"lost customers\"?",
+     "choices": [
+      "Agree on a written definition",
+      "Write the measure with EXCEPT",
+      "Ask for a larger dataset",
+      "Delete customers without an order"
+     ],
+     "correctIndex": 0,
+     "explanation": "After how long is a customer lost? The answer depends on the business."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does EXCEPT return?",
+     "choices": [
+      "The rows of both lists without duplicates",
+      "The rows of the first list that are not in the second",
+      "The rows of the second list that are not in the first",
+      "The rows that are in both lists"
+     ],
+     "correctIndex": 1,
+     "explanation": "The order of the two lists matters."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why does the measure for returning customers use `REMOVEFILTERS ( 'Date' )`?",
+     "choices": [
+      "To show the result in each year",
+      "To make the list of customers shorter",
+      "To count customers without any order",
+      "To find the first order in the whole history"
+     ],
+     "correctIndex": 3,
+     "explanation": "Without it the measure sees only the orders of the chosen period."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? New customers by quarter can be added up to the new customers of the year.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Each customer has only one first order, so nobody is counted twice."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A shop had 200 buyers last year and 210 this year. 150 bought in both years. How many were lost?",
+     "choices": [
+      "150",
+      "60",
+      "50",
+      "10"
+     ],
+     "correctIndex": 2,
+     "explanation": "200 buyers of last year minus 150 who came back."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Your data starts in January 2024. What is wrong with \"new customers in 2024\"?",
+     "choices": [
+      "New customers can only be counted by month",
+      "The measure returns an empty result for the first year",
+      "The year 2024 has one day more than other years",
+      "Older customers look new, because their history is missing"
+     ],
+     "correctIndex": 3,
+     "explanation": "The first order in the data is not always the first order in real life."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Lost customers are shown by month, with last year's same month as comparison. Nearly everybody is lost. Why?",
+     "choices": [
+      "Most customers do not buy in the same month each year",
+      "EXCEPT works only with lists of products",
+      "The customer key is stored as a number",
+      "SAMEPERIODLASTYEAR cannot go back from a month"
+     ],
+     "correctIndex": 0,
+     "explanation": "The period must be longer than the usual time between two purchases."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Returning customers in Q1 are 80 and in Q2 are 85. What can you say about the first half of the year?",
+     "choices": [
+      "Exactly 5 customers are new in Q2",
+      "At most 85 customers bought in both quarters together",
+      "At least 85 customers bought, the exact number is not known",
+      "Exactly 165 returning customers bought"
+     ],
+     "correctIndex": 2,
+     "explanation": "Many customers buy in both quarters. Work the number out again for the half year."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "8.4 Budget Against Actual",
+   "position": 46,
+   "focus": "## Are we on the way?\n\nA sales figure alone says little. Is 97 lakh good or bad? You need a goal next to it. Targets usually come from another team, in another file, and in less detail than the sales. This lesson joins both correctly.\n\n**Before you start:** finish lessons 4.1 (grain) and 7.6.\n\n![Target reached in 2025 by region, in percent](/course-img/power-bi/8-4-p1.svg)\n\n## Two tables with different grain\n\n| Table | One row is | Knows |\n|---|---|---|\n| `Sales` | One product in one order | Day, store, customer, product |\n| `Targets` | One region in one month | Month and region only |\n\nThe month is easy: `'Date'[Date]` is related to `Targets[MonthStart]`. The region is a problem. `Stores[Region]` has each region several times, so it cannot be the \"one\" side of a relationship. When you show `SUM ( Targets[Target] )` by `Stores[Region]`, every row shows the target of the whole company.\n\n## TREATAS: a relationship inside a measure\n\n`TREATAS` takes a list of values and uses it **as if** it came from another column:\n\n```\nSales Target =\nCALCULATE (\n    SUM ( Targets[Target] ),\n    TREATAS ( VALUES ( Stores[Region] ), Targets[Region] )\n)\n```\n\nRead: \"Take the regions that are visible in `Stores`. Use them as a filter on `Targets[Region]`.\"\n\nThen the comparison is simple:\n\n```\nTarget Reached =\nDIVIDE ( [Total Sales], [Sales Target] )\n```\n\n```\nGap to Target =\n[Total Sales] - [Sales Target]\n```\n\n| Region, 2025 | Sales | Target | Reached |\n|---|---|---|---|\n| East | ₹3,976,005 | ₹3,322,000 | 119.7% |\n| North | ₹9,668,285 | ₹10,816,000 | 89.4% |\n| South | ₹21,273,330 | ₹22,489,000 | 94.6% |\n| West | ₹13,637,050 | ₹9,794,000 | 139.2% |\n| Total | ₹48,554,669 | ₹46,421,000 | 104.6% |\n\nThe company reached its target, but North and South did not. The total hides them.\n\n## Do not show a target that does not exist\n\nThere is no target for a product or a single store. In a table by store, `[Sales Target]` shows the target of the **region** in each row. Readers will compare wrong numbers. It is better to show nothing:\n\n```\nSales Target Safe =\nIF (\n    NOT ISCROSSFILTERED ( Products[Product] )\n        && NOT ISFILTERED ( Stores[Store] ),\n    [Sales Target]\n)\n```\n\nThe same is true for time. The target of a month sits on its first day. In a table by day, only the first day has a target.\n\n:::tip The other way: a small region table\nIn a model for many reports, make a dimension `Regions` with one row for each region and relate it to `Stores` and `Targets`. Then you do not need `TREATAS`. Use `TREATAS` when you cannot change the model.\n:::\n\n## Step by step\n\n1. Write `Sales Target`, `Target Reached` and `Gap to Target`. Format the second one as a percentage.\n2. Make a matrix: `Stores[Region]` in the rows. Add the three measures and a slicer for the year. Choose 2025 and compare with the table above.\n3. Replace `[Sales Target]` by `SUM ( Targets[Target] )` for a moment. All regions show ₹46,421,000.\n4. Select the visual → **Format** → **Cell elements** → **Background color** for `Target Reached` → **fx** → rules: below 0.9 one colour, from 0.9 to 1 a second, above 1 no colour.\n5. Add `Products[Category]` to the rows and use `Sales Target Safe`. The target is empty below the region.\n\n## Where this is used\n\nBudgets of departments, planned and real hours of a project, admission targets of a college, planned and real beds of a hospital.\n\n## Guided practice\n\nThe cost budget of a school is given by **year and department**. The bills are by **day, department and supplier**. Readers ask for \"budget by month\". What do you answer?\n\n:::solution\nThe budget has no months. Three honest ways: show the budget only by year; ask the finance team for a monthly plan; or divide the year by 12 and say clearly that this is an assumption. Dividing by 12 is often wrong for a school, because books are bought in one month and nothing in the holidays.\n:::\n\n## Independent practice\n\nWhich months of 2025 did region North miss? Make a column chart with `Gap to Target` by month. North missed the year by ₹1,147,715. Write three sentences for the regional manager: fact, size, question.\n\n## Common mistakes\n\n- **Joining `Targets` to `Sales` directly.** Two fact tables meet through shared dimensions.\n- **Averaging percentages.** Work out the total as sales divided by target, not as the mean of the regions.\n- **Showing a target on a level that has none.**\n\n## Key takeaways\n\n- Compare tables only on the level that both know.\n- `TREATAS` moves a filter without a relationship.\n- Hide the target where it has no meaning.\n\n## Homework\n\nSolve the lab challenges **Targets without a relationship** and **Did the regions reach their targets?**.",
+   "objectives": "Compare tables with different grain\nUse TREATAS",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What does TREATAS do?",
+     "choices": [
+      "It copies a table into another model",
+      "It uses a list of values as a filter on another column",
+      "It changes the data type of a column",
+      "It creates a permanent relationship in the model"
+     ],
+     "correctIndex": 1,
+     "explanation": "The filter moves only inside the measure. The model does not change."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Sales are 90 and the target is 120. How much of the target is reached?",
+     "choices": [
+      "75%",
+      "90%",
+      "30%",
+      "133%"
+     ],
+     "correctIndex": 0,
+     "explanation": "90 divided by 120 is 0.75."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Targets exist for region and month. On which level can you compare fairly?",
+     "choices": [
+      "Region and day",
+      "Store and month",
+      "Region and quarter",
+      "Product and month"
+     ],
+     "correctIndex": 2,
+     "explanation": "Months can be added up to quarters. There is no target for products, stores or days."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Without TREATAS the same target stands in each region row. Why?",
+     "choices": [
+      "The measure SUM ignores all filters",
+      "The targets are stored as texts",
+      "The regions in both tables have different names",
+      "The filter on the region does not reach the table Targets"
+     ],
+     "correctIndex": 3,
+     "explanation": "There is no relationship between Stores and Targets, so the target of all regions is shown."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? The percentage of the company is the average of the percentages of its regions.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Regions have different sizes. Divide the total sales by the total target."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Why can `Stores[Region]` not be the \"one\" side of a relationship to Targets?",
+     "choices": [
+      "Stores already has a relationship to Sales",
+      "The column contains texts and not numbers",
+      "Each region appears in several rows of Stores",
+      "Targets has fewer rows than Stores"
+     ],
+     "correctIndex": 2,
+     "explanation": "The one side needs unique values. A small table with one row for each region would work."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A table shows sales and target by store, and the target is the same for all stores of a region. What is best?",
+     "choices": [
+      "Divide the target by the number of stores without a note",
+      "Remove the column with the store names from the model",
+      "Add the targets of all rows in the total",
+      "Leave the target empty on store level"
+     ],
+     "correctIndex": 3,
+     "explanation": "There is no target for a store. An empty cell is honest, a repeated value misleads the reader."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The target of a month is stored on its first day. A reader filters 10 to 20 March. What does the target show?",
+     "choices": [
+      "The target of April",
+      "Nothing, because 1 March is not in the filter",
+      "The full target of March",
+      "One third of the target of March"
+     ],
+     "correctIndex": 1,
+     "explanation": "The relationship finds only the day on which the target is stored. Show targets for whole months."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "8.5 Semi-Additive Measures",
+   "position": 47,
+   "focus": "## Never add up your bank balance\n\nOn Monday you have ₹5,000 in the bank, on Tuesday ₹5,000, on Wednesday ₹5,000. Do you have ₹15,000? Of course not. But a normal `SUM` says so. Balances, stock and the number of employees can be added over shops, but **not over time**. Such numbers are called **semi-additive**.\n\n**Before you start:** finish lesson 7.3.\n\n![Three kinds of numbers](/course-img/power-bi/8-5-p1.svg)\n\n## A stock table for practice\n\nOur dataset has no stock. Make a small table yourself: **Modeling** → **New table**.\n\n```\nStock =\nDATATABLE (\n    \"Date\", DATETIME, \"Product\", STRING, \"Pieces\", INTEGER,\n    {\n        { \"2025-10-31\", \"Laptop 14\", 40 }, { \"2025-10-31\", \"Desk Lamp\", 120 },\n        { \"2025-11-30\", \"Laptop 14\", 25 }, { \"2025-11-30\", \"Desk Lamp\", 90 },\n        { \"2025-12-31\", \"Laptop 14\", 30 }, { \"2025-12-30\", \"Desk Lamp\", 60 }\n    }\n)\n```\n\nConnect `'Date'[Date]` with `Stock[Date]` (one to many). Look at the last line: in December the lamps were counted one day earlier.\n\n## Three ways to take the last value\n\n```\nStock Last Day =\nCALCULATE ( SUM ( Stock[Pieces] ), LASTDATE ( 'Date'[Date] ) )\n```\n\nThis takes the last **calendar** day. For December it shows 30. The lamps are missing, because nobody counted them on 31 December.\n\n```\nStock Last Count =\nVAR LastCount = MAX ( Stock[Date] )\nRETURN\n    CALCULATE ( SUM ( Stock[Pieces] ), 'Date'[Date] = LastCount )\n```\n\nThis takes the last day **with data**. It helps when the calendar goes on after the last count. For December it is still 30, because the last count of any product is 31 December.\n\n```\nStock per Product =\nSUMX (\n    VALUES ( Stock[Product] ),\n    VAR LastCount = CALCULATE ( MAX ( Stock[Date] ) )\n    RETURN\n        CALCULATE ( SUM ( Stock[Pieces] ), 'Date'[Date] = LastCount )\n)\n```\n\nNow each product finds its own last day: 30 + 60 = 90. For the whole year it is also 90.\n\n:::note Which one is right?\nAsk how the numbers are counted. If everything is counted every evening, the first way is enough. If products are counted on different days, you need the third.\n:::\n\n## Balances from events\n\nOften there is no stock table, only events. Then work the balance out. How many order lines were ordered but not yet shipped at the end of each month?\n\n```\nOpen Lines =\nVAR LastDay = MAX ( 'Date'[Date] )\nRETURN\n    CALCULATE (\n        COUNTROWS ( Sales ),\n        REMOVEFILTERS ( 'Date' ),\n        Sales[OrderDate] <= LastDay,\n        FILTER (\n            ALL ( Sales[ShipDate] ),\n            ISBLANK ( Sales[ShipDate] ) || Sales[ShipDate] > LastDay\n        )\n    )\n```\n\n| End of | Open lines |\n|---|---|\n| October 2025 | 45 |\n| November 2025 | 36 |\n| December 2025 | 42 |\n| Quarter 4 | 42, not 123 |\n\nThe quarter shows the state on its last day. This is what \"open at the end of the quarter\" means.\n\n## Step by step\n\n1. Make the table `Stock` and the relationship.\n2. Put `'Date'[YearMonth]` and `SUM ( Stock[Pieces] )` in a table. Filter the year 2025. The total is 365, a number without meaning.\n3. Add the three measures. Explain the difference in December.\n4. Write `Open Lines` and show it by month for 2025. Compare with the table above.\n5. Show `Open Lines` by region. Over regions you **can** add: the sum of the regions is the total.\n\n## Where this is used\n\nBank balances, beds in use, students enrolled, employees, open tickets, water level of a tank.\n\n## Guided practice\n\nA college counts its students on the 1st of each month: 800 in June, 1,000 in July, 1,000 in August. A report shows 2,800 students for the quarter. Give two better numbers and say when you would use each.\n\n:::solution\nThe last value, 1,000: it answers \"how many students do we have now?\". The average, about 933: it answers \"how many students did we care for in this time?\", for example to plan the canteen. 2,800 is the number of monthly counts, not the number of students.\n:::\n\n## Independent practice\n\nWrite `Average Open Lines`: the average of `[Open Lines]` at the end of each month. Use `AVERAGEX` over `VALUES ( 'Date'[YearMonth] )`. For quarter 4 of 2025 you get 123 divided by 3. When is this more useful than the last value?\n\n## Common mistakes\n\n- **`SUM` over days for a state.** Ask: would it make sense to add Monday and Tuesday?\n- **The last day without data.** The card is empty, although there is stock.\n- **The opening value forgotten.** A balance from events is only right if all earlier events are in the model.\n\n## Key takeaways\n\n- States are added over things, not over time.\n- Choose: last calendar day, last day with data, or last day for each product.\n- A balance can be worked out from events.\n\n## Homework\n\nWrite down three additive, three semi-additive and three non-additive numbers from your own life or college. Then bring all measures of this unit into the file for Assignment 8.",
+   "objectives": "Report stock and balances\nUse the last date with data",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which number is semi-additive?",
+     "choices": [
+      "The number of pieces sold",
+      "The profit margin of a shop",
+      "The sales amount of a line",
+      "The stock at the end of the day"
+     ],
+     "correctIndex": 3,
+     "explanation": "Stock can be added over shops, but not over days."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? The balances of two different bank accounts on the same day can be added.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "Over accounts you can add. Only over time it makes no sense."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A shop has 20 pieces on Monday, 15 on Tuesday and 18 on Wednesday. What is the stock of these three days?",
+     "choices": [
+      "18, the value of the last day",
+      "20, the value of the first day",
+      "53, the sum of the three days",
+      "15, the smallest value"
+     ],
+     "correctIndex": 0,
+     "explanation": "For a state you normally report the last value of the period."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "LASTDATE over the calendar gives an empty card in the current month. What is the usual reason?",
+     "choices": [
+      "The measure is formatted as a date",
+      "The calendar goes on after the last day with data",
+      "The month has more than 30 days",
+      "The stock table contains whole numbers only"
+     ],
+     "correctIndex": 1,
+     "explanation": "The last calendar day is in the future. Take the last day with data."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Products are counted on different days. Which measure shows the full stock?",
+     "choices": [
+      "One that takes the first count of the month",
+      "One that adds all counts of the month",
+      "One that finds the last count for each product",
+      "One that takes the last calendar day for all"
+     ],
+     "correctIndex": 2,
+     "explanation": "SUMX over the products lets each product use its own last day."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "\"Open Lines\" shows 45, 36 and 42 for three months. What should the quarter show?",
+     "choices": [
+      "123",
+      "42",
+      "41",
+      "45"
+     ],
+     "correctIndex": 1,
+     "explanation": "The state at the end of the quarter is the state at the end of its last month."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Why does \"Open Lines\" remove the filter from the date table?",
+     "choices": [
+      "Orders from earlier months can still be open",
+      "Orders without a shipping date have no order date",
+      "The measure must show the same value in each month",
+      "The date table has no relationship to Sales"
+     ],
+     "correctIndex": 0,
+     "explanation": "In December an order from November may still wait. The month filter would hide it."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A model contains events from 2024 on, but the shop opened in 2015. What is wrong with a stock worked out from these events?",
+     "choices": [
+      "The stock can only be shown by year",
+      "The result is always larger than the real stock",
+      "The stock at the beginning of 2024 is missing",
+      "The events of 2024 are counted twice"
+     ],
+     "correctIndex": 2,
+     "explanation": "Add an opening balance. Without it each later value is wrong by the same amount."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "8.6 Mid-Course Review and Assessment",
+   "position": 48,
+   "focus": "## Halfway: show what you can do\n\nYou have finished half of the course. You can connect, clean, model and calculate. The mid-course assessment does not ask for tricks. It asks for a clean model, right numbers and clear answers in 120 minutes. This lesson helps you to prepare.\n\n**Before you start:** finish units 1 to 7 and lessons 8.1 to 8.5.\n\n![A plan for the 120 minutes](/course-img/power-bi/8-6-p1.svg)\n\n## What you should be able to do\n\n| Unit | Ask yourself |\n|---|---|\n| 1 | Can I explain which engine works during refresh and which during a click? |\n| 2 | Can I load a folder of files and a database view? |\n| 3 | Can I find rows with errors before they reach the model? |\n| 4 | Can I say the grain of each table in one sentence? |\n| 5 | Can I solve a many-to-many situation with a bridge table? |\n| 6 | Can I say why a total is not the average of the rows? |\n| 7 | Can I predict the filter context of any cell? |\n| 8 | Can I rank, group customers and compare with a target? |\n\nAnswer each line with \"yes\", \"nearly\" or \"no\". Repeat the lessons with \"no\" first.\n\n## Step by step: the order of work\n\n1. **Look at the data before you load it.** Which table holds events, which tables describe things?\n2. **Set the types** in Power Query. Dates and decimal numbers cause most errors.\n3. **Build the star.** One to many, single direction, one marked date table.\n4. **Compare the row number** of each table with the source.\n5. **Write base measures** and check one total by hand or in Excel.\n6. **Write the other measures** from the base measures. Test each one in a small table.\n7. **Answer in words.** One sentence for each question: number, period, meaning.\n\n:::tip When you are stuck\nPut the measure in a table with the columns that it uses. Remove one filter after the other until the number is right. The last filter that you removed is the problem.\n:::\n\n## A sample case\n\nThe manager for **South and West** asks for a page about 2025. Work with the course dataset and a clock: 35 minutes.\n\n1. Sales of both regions together in 2025.\n2. Number of orders.\n3. Target and percentage reached.\n4. Growth against 2024.\n5. Sales of the three best products of these regions.\n6. Customers who bought in South or West for the first time in 2025.\n\n## Where this is used\n\nCompanies often give a small case like this in job interviews: a file, one or two hours, a few questions. They look at the way you work, not only at the result.\n\n## Guided practice\n\nCompare your results of the sample case. If a number is different, find the reason before you read on.\n\n:::solution\n1. ₹34,910,379\n2. 1,108 orders\n3. Target ₹32,283,000, reached 108.1%\n4. Growth 21.1%\n5. ₹16,258,454\n6. 19 customers. \"First time\" here means the first order in these two regions. Somebody who bought in Delhi before is counted too.\n\nUsual reasons for other numbers: no filter on the region in the target (use `TREATAS`), lines counted instead of orders, or a top three for the whole company.\n:::\n\n## Independent practice\n\nChoose another pair of regions and change question 5 to customers instead of products. Give the case to a classmate, and solve the one that he or she made for you. Compare the numbers and talk about the differences.\n\n## Common mistakes\n\n- **Starting with the visuals.** Nice pages with wrong numbers bring few marks.\n- **No time for the check.** Keep the last 20 minutes free.\n- **One very long measure.** Use variables and small steps. Parts of it can then still be right.\n- **Measures called \"Measure 7\".** Names are part of the work.\n\n## Key takeaways\n\n- Model first, base measures second, everything else after that.\n- Check one number by hand before you build on it.\n- Say what a word means when it can be understood in two ways.\n\n## Homework\n\nHand in Assignment 8. Then do the **Mid-course assessment** at the time that your teacher gives you. It covers units 1 to 8 and takes 120 minutes.",
+   "objectives": "Show what you have learned in units 1 to 8\nSolve a business case under time pressure",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What do you build first in a practical case?",
+     "choices": [
+      "The longest measure",
+      "The model with its relationships",
+      "The title and the buttons",
+      "The colours of the report page"
+     ],
+     "correctIndex": 1,
+     "explanation": "All measures depend on the model. Wrong relationships make all numbers wrong."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? A measure that shows the right grand total is also right in every row.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Test it in a table with several rows and with different filters."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A table of orders has 12,000 rows in the source and 11,400 in the model. What do you do first?",
+     "choices": [
+      "Look for the step that removed 600 rows",
+      "Hide the table and go on with the measures",
+      "Multiply all totals by 12,000 / 11,400",
+      "Change the relationship to both directions"
+     ],
+     "correctIndex": 0,
+     "explanation": "A filter, a merge or removed errors can be the reason. Find it before you calculate."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A new dataset has customers, products, bills and bill lines. Which table is the best fact table for sales by product?",
+     "choices": [
+      "The bills",
+      "The products",
+      "The bill lines",
+      "The customers"
+     ],
+     "correctIndex": 2,
+     "explanation": "Only the lines know which product was sold and how many pieces."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You have 15 minutes left and one measure is wrong. What is the best plan?",
+     "choices": [
+      "Type the expected number into a card",
+      "Delete the model and build it again",
+      "Add more visuals, so that the error is not seen",
+      "Test its steps in a small table and note what you find"
+     ],
+     "correctIndex": 3,
+     "explanation": "A clear note about a problem is better than a hidden error."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A question says \"active customers\", without a definition. What do you do in an assessment?",
+     "choices": [
+      "Leave the question out",
+      "Count all rows of the customer table",
+      "Use a different definition in each visual",
+      "Write down your definition and use it"
+     ],
+     "correctIndex": 3,
+     "explanation": "A written assumption can be checked and discussed."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Sales by region are right, the target shows the company total in each row, and the percentage is far too low. Where is the error?",
+     "choices": [
+      "The date table is not sorted by month",
+      "The region filter does not reach the target table",
+      "The percentage has too few decimal places",
+      "The sales measure uses the wrong price column"
+     ],
+     "correctIndex": 1,
+     "explanation": "The lower number of the division is too large, because all targets are added. Use TREATAS or a shared dimension."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The number of customers by product adds up to 900, the total says 140. Which answer is right?",
+     "choices": [
+      "Both are right, because customers buy several products",
+      "The relationship between products and sales is missing",
+      "The total is wrong and must be replaced by 900",
+      "The rows are wrong, because they must add up to 140"
+     ],
+     "correctIndex": 0,
+     "explanation": "A distinct count is worked out again in the total. Each customer counts once there."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}

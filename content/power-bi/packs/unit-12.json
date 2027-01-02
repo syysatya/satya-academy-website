@@ -1,0 +1,625 @@
+{
+ "course": "Advanced Power BI – Business Intelligence, DAX & Enterprise Analytics",
+ "name": "Unit 12: Business Intelligence and Data Storytelling",
+ "create": true,
+ "topics": [
+  {
+   "lesson": "12.1 KPIs That Matter",
+   "position": 67,
+   "focus": "## Forty numbers and no decision\n\nA manager receives a page with 40 numbers each Monday. He looks at it for one minute and changes nothing. A **key performance indicator (KPI)** is different from a normal number: somebody is responsible for it, it has a target, and a bad value leads to an action.\n\n**Before you start:** finish lessons 6.1 and 8.4. You need the measures `[Sales Target]` and `[Target Reached]`.\n\n![A KPI leads from a goal to an action](/course-img/power-bi/12-1-p1.svg)\n\n## Number or KPI?\n\n| | Number | KPI |\n|---|---|---|\n| Example | 1,567 orders in 2025 | Target reached in North: 89.4% |\n| Target | None | 100% |\n| Owner | Nobody | Regional manager North |\n| When it is bad | \"Interesting\" | A named person acts |\n\nTest every candidate with one question: **\"What will you do differently on Monday if this number falls?\"** No answer means: no KPI. The number can still be on a detail page.\n\n## Result and early sign\n\n- A **result KPI** (lagging) tells what has happened: sales, profit, margin.\n- An **early KPI** (leading) tells what will probably happen: new orders, open offers, customer visits.\n\nA good set has both. Sales of last month cannot be changed any more; the number of open offers can.\n\nOne KPI alone can also be tricked. If a store is judged only by sales, it can give large discounts. So pair it with a partner:\n\n| KPI | Partner that protects it |\n|---|---|\n| Sales | Profit margin |\n| Speed of delivery | Share of wrong deliveries |\n| Number of calls | Share of solved problems |\n\nFor Godavari Retail this pair tells a story. Sales grew by 17.4% in 2025, but the margin fell from 20.3% to 19.4%.\n\n```\nMargin Last Year =\nCALCULATE (\n    DIVIDE ( [Total Profit], [Total Sales] ),\n    SAMEPERIODLASTYEAR ( 'Date'[Date] )\n)\n```\n\n```\nMargin Change in Points =\n100 * ( DIVIDE ( [Total Profit], [Total Sales] ) - [Margin Last Year] )\n```\n\n:::note Percent and percentage points\nFrom 20.3% to 19.4% is a change of -0.9 **percentage points**, not -0.9 percent.\n:::\n\n## Step by step: a KPI definition sheet\n\n1. Write the goal of the company in one sentence.\n2. Write the KPI with its exact formula, including what is left out (returns, tax, open orders).\n3. Name the source table and how often it is refreshed.\n4. Write the target and the limit for action.\n5. Name one owner. A department is not an owner.\n6. Write the action for a bad value.\n7. In Power BI Desktop select the measure in **Model view** and copy the definition into **Description**. Readers of the model see it when they point at the measure.\n8. Show the KPI in a **Card** with the target beside it. A card without comparison says little.\n\n## Where this is used\n\nSales meetings, hospital quality reports, production lines and the monthly report to a board. In many companies the definition sheet is the first thing a new analyst has to read.\n\n## Guided practice\n\nA college wants the KPI \"number of visits to our website\". The goal is to fill all seats in the evening course. Is it a good KPI?\n\n:::solution\nNot alone. Many visits do not fill seats, and nobody knows what to do when the number falls. Better: paid registrations compared with seats (result) and requests for information in this week (early sign). The owner is the head of the course. Action: if requests fall below the limit, phone the people who asked earlier.\n:::\n\n## Independent practice\n\nWrite definition sheets for two KPIs of a bus company: one result KPI and one early KPI. Add for each the partner that protects it.\n\n## Common mistakes\n\n- **Too many KPIs.** With 20 \"key\" numbers nothing is key. Start with three to five.\n- **A name without a formula.** Two departments then show two different \"margins\".\n- **A target that nobody agreed to.** People discuss the target and not the result.\n\n## Key takeaways\n\n- A KPI has a target, an owner and an action.\n- Combine results with early signs.\n- Protect each KPI with a partner.\n\n## Homework\n\nSolve the lab challenge **Profit margin** and write a definition sheet for it.",
+   "objectives": "Choose few, useful KPIs\nLink each KPI to an action",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What makes a number a KPI?",
+     "choices": [
+      "It is calculated with a DAX measure",
+      "It is refreshed at least once every hour",
+      "It has a target, an owner and an action",
+      "It is shown in a large blue card"
+     ],
+     "correctIndex": 2,
+     "explanation": "Without somebody who acts, it is only a number."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? A KPI should have one named owner.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "If everybody is responsible, nobody acts."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The goal is more sales next month. Which number is an early sign?",
+     "choices": [
+      "Profit of the previous month",
+      "Offers that customers have not answered yet",
+      "Invoices that were paid last week",
+      "Sales of the last financial year"
+     ],
+     "correctIndex": 1,
+     "explanation": "Open offers can still become sales. The others describe the past."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Stores are judged only by sales. Which second KPI protects best against large discounts?",
+     "choices": [
+      "Profit margin",
+      "Opening hours",
+      "Floor space",
+      "Number of stores"
+     ],
+     "correctIndex": 0,
+     "explanation": "Discounts raise sales but lower the margin, so the margin shows the trick."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A margin falls from 20% to 18%. How do you write this correctly?",
+     "choices": [
+      "It fell by 18 percentage points",
+      "It fell by 20 percent of sales",
+      "It fell by 2 percentage points",
+      "It fell by exactly 2 percent"
+     ],
+     "correctIndex": 2,
+     "explanation": "The difference of two percentages is given in points. In percent it would be 10% less."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Where can you store the definition of a measure so that model users see it?",
+     "choices": [
+      "In its Description property",
+      "In the name of the PBIX file",
+      "In a comment in Power Query",
+      "In the title of a hidden page"
+     ],
+     "correctIndex": 0,
+     "explanation": "The description appears when a user points at the measure."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Two departments report different margins for the same month. What do you check first?",
+     "choices": [
+      "Whether one report has more pages than the other",
+      "Whether both use the same colours for the cards",
+      "Whether both files were saved on the same day",
+      "Whether both use the same formula and the same exclusions"
+     ],
+     "correctIndex": 3,
+     "explanation": "Most differences come from definitions, for example with or without returns."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A KPI has been green for three years and never led to an action. What is the best step?",
+     "choices": [
+      "Change the limit until it becomes red at least once a month",
+      "Ask for its purpose, then raise the target or move it to a detail page",
+      "Keep it in the same place, because green numbers please readers",
+      "Show it in a larger card, so that more people notice it"
+     ],
+     "correctIndex": 1,
+     "explanation": "A KPI without any effect takes space from one that could lead to a decision."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "12.2 Dashboard Layout and Design",
+   "position": 68,
+   "focus": "## The first five seconds\n\nA reader opens your page and decides in a few seconds where to look. If ten visuals have the same size and five colours, the eye finds no start. **Layout** decides what is read first. So the most important answer gets the best place.\n\n**Before you start:** finish lessons 11.1 and 11.6. Keep your report with sales by region open.\n\n![The page from top to bottom, from the answer to the details](/course-img/power-bi/12-2-p1.svg)\n\n## Four rules of layout\n\n1. **Order.** Many readers of English start at the top left. Put the answer there, filters at the edge.\n2. **Size.** The main visual is clearly larger than the others.\n3. **Nearness.** Things that belong together stand close together. White space separates groups better than lines and boxes.\n4. **Alignment.** Edges stand on the same line. A page with crooked edges looks careless, even if the numbers are right.\n\n## Colour with a purpose\n\nUse grey for the normal case, one strong colour for the case that matters, and one warning colour. A colour keeps its meaning on **all** pages.\n\n| Use | Good | Poor |\n|---|---|---|\n| Bars of eight stores | One navy, seven grey | Eight colours |\n| Product category | The same colour on each page | A new colour on each page |\n| Background | White or very light | A photo or a dark pattern |\n\nThis measure draws one store in navy and the others in grey. It marks the store with the lowest growth:\n\n```\nStore Colour =\nVAR StoreGrowth = DIVIDE ( [Total Sales] - [Sales Last Year], [Sales Last Year] )\nVAR Lowest =\n    MINX (\n        ALLSELECTED ( Stores[Store] ),\n        DIVIDE ( [Total Sales] - [Sales Last Year], [Sales Last Year] )\n    )\nRETURN\n    IF ( StoreGrowth = Lowest, \"#0C1D3A\", \"#9AA8BC\" )\n```\n\n## A theme saves hours\n\nA **theme** is a small JSON file with colours and fonts. All visuals use it, so you do not format each one by hand:\n\n```\n{\n  \"name\": \"Godavari\",\n  \"dataColors\": [\"#0C1D3A\", \"#0F47A1\", \"#9AA8BC\", \"#53657F\"],\n  \"background\": \"#FFFFFF\",\n  \"foreground\": \"#0C1D3A\",\n  \"tableAccent\": \"#0F47A1\"\n}\n```\n\n## Step by step\n\n1. Draw the page on paper first: five boxes, each with the question that it answers.\n2. In Power BI Desktop: tab **View** → switch on **Gridlines** and **Snap to grid**.\n3. Save the JSON text above as `godavari.json`. **View** → arrow in **Themes** → **Browse for themes** → choose the file.\n4. Put three cards at the top: `[Total Sales]`, `[Target Reached]` and the margin.\n5. Place the main visual below: a bar chart with `Stores[Store]`, slicer on 2025.\n6. Select it → **Format** → **Bars** → **Color** → **fx** → **Field value** → `Store Colour`.\n7. Select several visuals with Ctrl → **Format** → **Align** → **Align top**, then **Distribute horizontally**.\n8. Remove what nobody needs: borders, shadows, a legend with one entry, decimals.\n9. Look at the page for five seconds, close your eyes and say what you remember. Is it the answer?\n\n## Where this is used\n\nManagement pages, screens in a factory hall, reports for customers. Companies often have one theme file for all reports.\n\n## Guided practice\n\nA page has a logo of 300 pixels at the top left, six slicers below it, and the KPI cards at the bottom right. What do you change?\n\n:::solution\nThe cards move to the top left, because they hold the answer. The logo becomes small and goes to the corner. Keep the one or two slicers that everybody uses; the others go to the filter pane. Then the main visual gets the free space.\n:::\n\n## Independent practice\n\nTake a page that you built in unit 11. Remove five things without losing information. Write one sentence about each: what was it, and why did nobody need it?\n\n## Common mistakes\n\n- **Decoration.** 3-D effects, shadows and photos take attention away from the numbers.\n- **Everything on one page.** Two calm pages are read faster than one full page.\n- **Colour as decoration.** Then the reader looks for a meaning that is not there.\n\n## Key takeaways\n\n- The answer stands at the top left.\n- One strong colour, much grey.\n- A theme keeps all pages equal.\n\n## Homework\n\nStart **Assignment 12: Improve a bad dashboard**: choose the dashboard and list ten problems.",
+   "objectives": "Arrange a page so that the answer comes first\nUse colour with a purpose",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Where should the main answer stand on a page for English readers?",
+     "choices": [
+      "At the top left",
+      "In the last table",
+      "Behind a bookmark",
+      "At the bottom right"
+     ],
+     "correctIndex": 0,
+     "explanation": "Many readers start there, so the answer is seen first."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "What does a theme file contain?",
+     "choices": [
+      "Colours, fonts and default formats",
+      "The data of the report",
+      "The rules for row-level security",
+      "The passwords of the data sources"
+     ],
+     "correctIndex": 0,
+     "explanation": "A theme changes only the look."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "One of eight bars matters. How do you colour them?",
+     "choices": [
+      "Eight different bright colours",
+      "One bar strong, seven bars grey",
+      "All bars in a colour gradient",
+      "All eight bars in red"
+     ],
+     "correctIndex": 1,
+     "explanation": "The contrast leads the eye to the important bar."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What separates two groups of visuals most quietly?",
+     "choices": [
+      "A thick black frame",
+      "White space between them",
+      "A photo in the background",
+      "A different font in each group"
+     ],
+     "correctIndex": 1,
+     "explanation": "Space shows what belongs together without adding anything to look at."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? The same product category may have a different colour on each page.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "Readers remember the colour. A change makes them compare the wrong things."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is the aim of the five-second test?",
+     "choices": [
+      "To measure how fast the DAX queries run",
+      "To find out how long the refresh takes",
+      "To check whether all numbers are correct",
+      "To see whether the main message is noticed first"
+     ],
+     "correctIndex": 3,
+     "explanation": "If you remember only the logo, the layout is wrong."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Managers ask for 14 visuals on one page \"to see everything\". What is the best answer?",
+     "choices": [
+      "A page with 14 small visuals and a tiny font",
+      "14 pages with one visual on each of them",
+      "An overview with the answer, and details by drill-through",
+      "One table that holds all columns of the model"
+     ],
+     "correctIndex": 2,
+     "explanation": "The readers get everything, but in the order in which they need it."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A page looks restless, although all numbers are right. Edges differ by a few pixels and each card has a border and a shadow. What helps most?",
+     "choices": [
+      "Use a larger font in every visual of the page",
+      "Add a dark background behind all the cards",
+      "Give each card its own colour, so they differ",
+      "Align the visuals and remove borders and shadows"
+     ],
+     "correctIndex": 3,
+     "explanation": "Fewer lines and common edges make the page calm."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "12.3 Finding the Insight",
+   "position": 69,
+   "focus": "## From \"what\" to \"why\"\n\n\"Sales rose by 17.4%\" is a fact, but not yet an insight. An **insight** explains something that the reader did not know and that can change a decision. You find it by searching in an order, not by clicking around until something looks interesting.\n\n**Before you start:** finish lesson 9.2. You need `[Sales Last Year]` and `[Sales Target]`.\n\n![The search goes from the whole to the part and then to a test](/course-img/power-bi/12-3-p1.svg)\n\n## Step down one level at a time\n\nFirst split the change by region, 2025 against 2024:\n\n| Region | 2024 | 2025 | Change |\n|---|---|---|---|\n| East | ₹2,888,346 | ₹3,976,005 | 37.7% |\n| North | ₹9,656,699 | ₹9,668,285 | 0.1% |\n| South | ₹20,080,729 | ₹21,273,330 | 5.9% |\n| West | ₹8,744,263 | ₹13,637,050 | 56.0% |\n\nNorth stands still. North has two stores: Lucknow Main changed by 12.8%, Delhi Plaza by -5.6%. So look at Delhi.\n\n## Split the number into its parts\n\nSales are **orders × average order value**. This split often shows the cause:\n\n| Delhi Plaza | 2024 | 2025 | Change |\n|---|---|---|---|\n| Orders | 194 | 231 | 19.1% |\n| Average order value | ₹34,363 | ₹27,253 | -20.7% |\n| Sales | ₹6,666,407 | ₹6,295,337 | -5.6% |\n\nMore orders, but smaller ones! \"Delhi loses customers\" would have been wrong.\n\n```\nAverage Order Value =\nDIVIDE ( [Total Sales], DISTINCTCOUNT ( Sales[OrderID] ) )\n```\n\n## Signal or chance?\n\nNow the honest test. How many orders above ₹1,00,000 did Delhi have?\n\n```\nLarge Order Sales =\nSUMX (\n    FILTER ( VALUES ( Sales[OrderID] ), [Total Sales] >= 100000 ),\n    [Total Sales]\n)\n```\n\nIn 2024 there were 11 such orders with ₹1,655,354, in 2025 only 9 with ₹1,164,432. This difference is larger than the whole loss of ₹371,070. Two more large orders could have changed the picture, so this can be chance. And in only 6 of 12 months Delhi was below the year before.\n\n| Question | Why |\n|---|---|\n| How many cases are behind the number? | Few cases jump a lot |\n| Does it happen in most months? | One month is not a trend |\n| Is it still there without the largest order? | One case can make a total |\n| Did anything else change? | A new price, a closed road, a holiday |\n\n:::warning Together is not because\nTwo lines that rise together do not prove that one causes the other. Write \"at the same time as\", and say what you would have to check.\n:::\n\n## Step by step\n\n1. Matrix with `Stores[Region]` and `Stores[Store]` in the rows, `[Sales Last Year]`, `[Total Sales]` and the change as values. Slicer on 2025.\n2. Sort by the change and open the region with the weakest growth.\n3. Add a **Decomposition tree**: **Analyze** = `[Total Sales]`, **Explain by** = Region, Store, Category, Product. Click on **+** to go down. It shows sizes, not causes.\n4. Build a second table with orders and `[Average Order Value]`, filtered on Delhi Plaza.\n5. Add `Large Order Sales`. Read the number of cases before you believe the percentage.\n6. Write down: finding, number of cases, what speaks against it.\n\n## Where this is used\n\nFalling sales, more returns, longer waiting times in a hospital, more failed examinations. The way is the same: split, compare, test.\n\n## Guided practice\n\nA small branch reports \"+100% complaints\": two instead of one. A large branch reports +15%: 460 instead of 400. Where do you look first?\n\n:::solution\nAt the large branch. 60 more complaints are many cases, and chance alone seldom explains them. One more complaint in the small branch says nearly nothing. Always show the number of cases beside a percentage.\n:::\n\n## Independent practice\n\nFind out with the same steps why profit grew by only 12.1%. Hint: in 2025 compare `Sales[UnitPrice]` with `Products[ListPrice]`, and `Sales[UnitCost]` with `Products[StandardCost]`. With the old prices and costs the margin would have been 20.1%.\n\n## Common mistakes\n\n- **Stopping at the first explanation.** Look for a number that speaks against it.\n- **Showing only what fits.** If you leave out the doubt, somebody else will find it in the meeting.\n- **Percentages without cases.**\n\n## Key takeaways\n\n- Go down one level at a time.\n- Split a total into its factors.\n- Test for chance before you tell the story.\n\n## Homework\n\nSolve the lab challenge **Which part of the change comes from volume?**",
+   "objectives": "Search for causes systematically\nSeparate signal from chance",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What is an insight?",
+     "choices": [
+      "An explanation that can change a decision",
+      "A list of all available measures",
+      "A chart with at least three colours",
+      "The largest number on the page"
+     ],
+     "correctIndex": 0,
+     "explanation": "A fact says what happened. An insight says why it matters."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "Into which two factors can sales be split?",
+     "choices": [
+      "Discount and margin",
+      "Region and year",
+      "Profit and cost",
+      "Orders and average order value"
+     ],
+     "correctIndex": 3,
+     "explanation": "Orders times the average value of an order gives sales."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Orders rise by 20%, sales fall by 5%. What follows?",
+     "choices": [
+      "The cost of each product has gone up",
+      "The average order has become smaller",
+      "The number of stores has gone down",
+      "The store has lost most customers"
+     ],
+     "correctIndex": 1,
+     "explanation": "If the count rises and the total falls, the value per order must have fallen."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What does a decomposition tree show?",
+     "choices": [
+      "The relationships of the model",
+      "The proven cause of a change",
+      "How a total is split into parts",
+      "The order of the refresh steps"
+     ],
+     "correctIndex": 2,
+     "explanation": "It is a tool for searching. The cause still needs a test."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which result is the strongest sign of a real change?",
+     "choices": [
+      "The best day of the year was lower than usual",
+      "One large customer ordered a week later",
+      "11 of 12 months are lower than the year before",
+      "One month is 40% lower than the year before"
+     ],
+     "correctIndex": 2,
+     "explanation": "A change that repeats in most months is seldom chance."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "True or false? If two numbers rise at the same time, one of them is the cause of the other.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "A third reason or chance can be behind both."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A store lost 4 lakh. Orders above 1 lakh fell from 11 to 9 and explain the whole loss. What do you report?",
+     "choices": [
+      "Small orders are the reason and need a new campaign",
+      "The store should be closed before the next year starts",
+      "The store has a steady downward trend in all months",
+      "The loss comes from few large orders and may be chance"
+     ],
+     "correctIndex": 3,
+     "explanation": "Few cases carry the result, so a careful sentence is the correct one."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A new advert started in October, and sales rose. October is always the best season. What is the best comparison?",
+     "choices": [
+      "The change against last October, with and without the advert",
+      "October against September of the same year",
+      "The sales on the day before the advert started",
+      "October against the average of all months"
+     ],
+     "correctIndex": 0,
+     "explanation": "The season must be taken out. Stores without the advert show what would have happened anyway."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "12.4 Building the Story",
+   "position": 70,
+   "focus": "## Same numbers, different effect\n\nTwo analysts show the same result. One writes \"Sales by region 2025\", the other \"North missed its target by ₹11.5 lakh\". After the second headline the reader knows what the talk is about. A **data story** is not decoration. It is the order in which a reader can follow your argument.\n\n**Before you start:** finish lesson 12.3. You need its findings about North and Delhi Plaza.\n\n![Four parts of a story with the numbers of Godavari Retail](/course-img/power-bi/12-4-p1.svg)\n\n## The headline states the finding\n\n| Topic (weak) | Finding (strong) |\n|---|---|\n| Sales by region | North missed its target by ₹11.5 lakh |\n| Margin 2024 and 2025 | We sell more, but keep less of each rupee |\n| Orders in Delhi | Delhi has 19.1% more orders, but the average order is smaller |\n\nThe test: **can somebody disagree with the sentence?** With \"Sales by region\" nobody can. With \"North missed its target\" one can ask for the proof, and your chart gives it.\n\nA headline can follow the filters. Then it must be true for **every** choice:\n\n```\nStory Title =\nVAR Gap = [Total Sales] - [Sales Target]\nVAR RegionName = SELECTEDVALUE ( Stores[Region], \"The company\" )\nRETURN\n    IF (\n        ISBLANK ( [Sales Target] ),\n        \"No target for this choice\",\n        RegionName\n            & IF ( Gap < 0, \" missed the target by ₹\", \" beat the target by ₹\" )\n            & FORMAT ( ABS ( Gap ) / 100000, \"0.0\" ) & \" lakh\"\n    )\n```\n\nFor North and 2025 it shows \"North missed the target by ₹11.5 lakh\".\n\n## Order the pages as an argument\n\n1. Write each headline on a card of paper, one for each page.\n2. Put the cards in order and read **only the headlines** aloud.\n3. They must make a short text that is clear without any chart.\n4. If a card is not needed for the text, its page goes to the appendix.\n\nFor managers, start with the result and the proposal. The way to the result comes later, if they ask.\n\n:::example The story in five sentences\nWe grew by 17.4% in 2025. North did not: it reached ₹96.7 lakh of ₹108.2 lakh. In Delhi the orders rose by 19.1%, but the average order fell from ₹34,363 to ₹27,253. A few large orders make most of the difference, so it can be chance. We propose a small test before we change anything.\n:::\n\n## Step by step\n\n1. Write the one sentence that the reader should remember.\n2. Make a page **Overview** with cards and the visual `[Target Reached]` by region.\n3. Turn off the automatic title. Add a **Text box**, or **Format** → **General** → **Title** → **fx** → `Story Title`.\n4. Make a page **Reason** with orders and average order value for Delhi, two small column charts side by side.\n5. Write a note directly in the chart area: \"11 large orders in 2024, 9 in 2025\".\n6. Make a page **Proposal**: what, who, until when, how you will measure it.\n7. Read only the headlines of the three pages. Do they make a text?\n\n## Where this is used\n\nBoard papers, project proposals, reports of public offices. Many decisions are made by people who read only the headlines.\n\n## Guided practice\n\nA headline says \"Waiting time by department and month\". The chart shows: the eye department went from 25 to 48 minutes since June; all others are stable. Write a better headline.\n\n:::solution\n\"Since June, patients in the eye department wait nearly twice as long.\" It names who, what and since when. The other departments stay in the chart in grey, as a comparison.\n:::\n\n## Independent practice\n\nWrite four headlines for the margin: situation, problem, reason, proposal. Use the result of the independent practice in lesson 12.3. Each headline has at most 14 words.\n\n## Common mistakes\n\n- **Telling the history of your work.** Readers want the result, not the hours.\n- **A fixed headline over a chart with slicers.** One click, and it is false.\n- **Stronger words than the data allow.** \"Crash\" for a change of 5% costs you trust.\n\n## Key takeaways\n\n- A headline is a finding, not a topic.\n- The headlines alone tell the story.\n- Say how sure you are.\n\n## Homework\n\nWrite headlines for all pages of **Unit project 4: An executive story** before you build the first visual.",
+   "objectives": "Write a headline that states the finding\nOrder pages as an argument",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "Which headline states a finding?",
+     "choices": [
+      "Sales by region and year",
+      "Regions: details and comparison",
+      "Overview of the sales data",
+      "West grew faster than all other regions"
+     ],
+     "correctIndex": 3,
+     "explanation": "It is a sentence that can be true or false."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? The headlines of all pages, read one after the other, should make a clear text.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 0,
+     "explanation": "This is the quickest test of a story."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What should come first in a report for busy managers?",
+     "choices": [
+      "The steps of data cleaning",
+      "The result and the proposal",
+      "The list of data sources",
+      "The history of the project"
+     ],
+     "correctIndex": 1,
+     "explanation": "They can decide at once, and ask for the way if they want it."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A page with a region slicer has the typed headline \"North missed its target\". What is the danger?",
+     "choices": [
+      "It becomes false when a reader chooses another region",
+      "It makes the refresh of the page much slower",
+      "It is hidden when the report is published",
+      "It changes the target in the data model"
+     ],
+     "correctIndex": 0,
+     "explanation": "Use a measure for the title, or remove the slicer."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "A page does not support any sentence of your story. What do you do with it?",
+     "choices": [
+      "Show it in larger letters",
+      "Repeat it on each page",
+      "Move it to the appendix",
+      "Put it at the beginning"
+     ],
+     "correctIndex": 2,
+     "explanation": "It may be useful for questions, but it interrupts the argument."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which proposal can be decided on?",
+     "choices": [
+      "Delhi needs improvement in many different areas",
+      "Somebody ought to look at the Delhi numbers again soon",
+      "We should all think more about Delhi in the future",
+      "Test a large-order offer in Delhi for three months, owner: store manager"
+     ],
+     "correctIndex": 3,
+     "explanation": "It names what, where, how long and who."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "Sales fell by 4%, and normal months vary by 10%. Which headline is honest?",
+     "choices": [
+      "Sales fall because customers leave us for others",
+      "Sales are 4% lower, within the usual variation",
+      "Sales are perfect and nothing at all has changed",
+      "Sales crash: we must act before it is too late"
+     ],
+     "correctIndex": 1,
+     "explanation": "The words must not say more than the data."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "In a dynamic title, `SELECTEDVALUE ( Stores[Region], \"The company\" )` is used. When does the reader see \"The company\"?",
+     "choices": [
+      "When exactly one region is chosen in the slicer",
+      "When the measure is used in a card instead of a title",
+      "When no region or more than one region is chosen",
+      "When the chosen region has no sales in the year"
+     ],
+     "correctIndex": 2,
+     "explanation": "SELECTEDVALUE returns the second argument if there is not exactly one value."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "12.5 Presenting to Decision Makers",
+   "position": 71,
+   "focus": "## Five minutes, one decision\n\nYou worked for three weeks, and the meeting gives you five minutes. That is normal. Decision makers do not want to see everything you found. They want to know what you recommend, why, and how sure you are.\n\n**Before you start:** finish lesson 12.4. Keep your three headlines ready.\n\n![How to use five minutes](/course-img/power-bi/12-5-p1.svg)\n\n## Say the end first\n\nWeak start: \"Good morning, I first loaded the data from Excel …\"\n\nStrong start: \"North reached 89.4% of its target. I ask you for a test of three months in Delhi. I have two reasons.\"\n\nThen show one chart at a time. For each chart say three things:\n\n1. **What you see:** \"These are the average orders in Delhi, 2024 and 2025.\"\n2. **What matters:** \"They fell from ₹34,363 to ₹27,253.\"\n3. **What it means:** \"We win orders, but small ones.\"\n\nRound the numbers when you speak: \"about 27 thousand rupees\". The exact value is on the page.\n\n## Live report or slides?\n\n| | Live report | Slides or PDF |\n|---|---|---|\n| Strong | You can answer a question with one click | Nothing can go wrong with the network |\n| Weak | Loading, wrong filters, small text | New questions need another meeting |\n| Good for | Working meetings | Short talks to large groups |\n\nPrepare both: a **bookmark** for each step in the report, and a PDF as a reserve.\n\n## Difficult questions\n\n| Question | Good answer |\n|---|---|\n| \"My list shows another number.\" | \"Let us compare the definition. Mine is without open orders. I will check it today.\" |\n| \"Are you sure?\" | \"The fall is real. The reason is not proven: it depends on few large orders.\" |\n| \"Why did nobody see this earlier?\" | \"I can show when it began. What can we do from now on?\" |\n| A question without an answer | \"I do not know. You will have it by Thursday.\" |\n\nNever invent a number in a meeting. One wrong number costs more trust than three honest \"I do not know\".\n\n## Step by step\n\n1. In the report set the filters for your first point. **View** → **Bookmarks** → **Add**. Name it `1 Result`.\n2. Add `2 Orders`, `3 Order value` and `4 Proposal` in the same way.\n3. In the **Bookmarks** pane choose **View** to run them as a slide show. Move on with the arrows at the bottom.\n4. **File** → **Export** → **Export to PDF** for the reserve. The PDF shows the pages as they are filtered now.\n5. Write your first and your last sentence word for word. For the middle use only key words.\n6. Speak it aloud with a clock. Over five minutes? Remove a point; do not speak faster.\n7. Ask a friend to put three hard questions to you.\n8. After the meeting write on the same day: decision, owner, date.\n\n## Where this is used\n\nMonthly meetings, project decisions, interviews with a case study, and the viva at the end of this course.\n\n## Guided practice\n\nThe finance head interrupts you in minute one: \"Is this with GST or without?\" You are not sure. What do you say?\n\n:::solution\n\"I will check this and tell you today. Both years are calculated in the same way, so the comparison stays the same.\" Say the second sentence only if it is true. Then write the question down where everybody can see it, and go on.\n:::\n\n## Independent practice\n\nRecord yourself with a phone: five minutes about the margin of Godavari Retail. Listen once and count: How long did it take until you said the result? How many numbers did you say?\n\n## Common mistakes\n\n- **Reading the page aloud.** The listeners read faster than you speak.\n- **Showing filters and menus.** Nobody came to see Power BI.\n- **Ending with \"That is all\".** End with the decision that you need.\n\n## Key takeaways\n\n- The result comes in the first minute.\n- One chart, one message.\n- Admit what you do not know, and name a date.\n\n## Homework\n\nPrepare the talk for **Unit project 4: An executive story** and give it to one person who does not know the data.",
+   "objectives": "Present in five minutes\nAnswer difficult questions",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What belongs in the first minute of a talk to managers?",
+     "choices": [
+      "The story of how you found the data",
+      "The result and what you ask for",
+      "The list of all tables in the model",
+      "A tour through the menus of Power BI"
+     ],
+     "correctIndex": 1,
+     "explanation": "If time runs out, the most important thing has been said."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? If you do not know an answer, it is better to guess a number than to say so.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "A wrong number destroys trust. Promise an answer with a date."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "The trial talk takes eight minutes instead of five. What do you do?",
+     "choices": [
+      "Leave out the proposal",
+      "Remove a point",
+      "Speak faster",
+      "Use smaller letters"
+     ],
+     "correctIndex": 1,
+     "explanation": "Fewer points are understood better. The proposal must stay."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How can bookmarks help in a live presentation?",
+     "choices": [
+      "They bring the page to a prepared state with one click",
+      "They save the questions of the listeners in the model",
+      "They make the DAX queries of the report run faster",
+      "They send the page to all listeners by e-mail"
+     ],
+     "correctIndex": 0,
+     "explanation": "Filters are already set, so you do not search in front of the audience."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which order is best when you explain a chart?",
+     "choices": [
+      "What it means, the data source, the colours",
+      "The colours, the DAX code, the filters",
+      "What you see, what matters, what it means",
+      "The exact values from left to right, then the title"
+     ],
+     "correctIndex": 2,
+     "explanation": "The listeners first need to know what they look at."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is a strong last sentence?",
+     "choices": [
+      "\"The data can be found in the folder on the shared drive.\"",
+      "\"That was all from my side, thank you for listening to me.\"",
+      "\"There are many more charts that I could show you later.\"",
+      "\"Please decide today whether the test in Delhi starts in February.\""
+     ],
+     "correctIndex": 3,
+     "explanation": "It tells the meeting what is needed from it."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A manager says: \"My Excel list shows other sales for March.\" What is the best reaction?",
+     "choices": [
+      "Say that Power BI is always right and go on with the talk",
+      "Stop the meeting until each row of both lists was compared",
+      "Compare the definitions and filters, and report back the same day",
+      "Change your number in front of everybody to the one in Excel"
+     ],
+     "correctIndex": 2,
+     "explanation": "Different definitions are the usual reason. Neither side should be believed without a check."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The reason for a fall is likely but not proven. How do you say it?",
+     "choices": [
+      "\"The fall is certain. The reason is our best explanation, and a test will show it.\"",
+      "\"The reason is proven, because the two lines in the chart move together.\"",
+      "\"The reason is this one, and I do not have time to talk about doubts.\"",
+      "\"We cannot say anything about this, so please ignore the whole page.\""
+     ],
+     "correctIndex": 0,
+     "explanation": "Separate what you know from what you suppose."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "12.6 Critique and Improve",
+   "position": 72,
+   "focus": "## Why your own report looks perfect to you\n\nYou know your report, so you find everything in it. A new reader does not. A **review** with a checklist finds what you can no longer see. And those who review the work of others learn faster, because they see the same mistakes before they make them.\n\n**Before you start:** finish lessons 12.1 to 12.5.\n\n![Five views in a review of a report](/course-img/power-bi/12-6-p1.svg)\n\n## The checklist\n\nWork from top to bottom. Design comes late: a beautiful page with a wrong number is worse than none.\n\n| No. | Check | How |\n|---|---|---|\n| 1 | The reader and the decision are named | Ask the author |\n| 2 | Three numbers agree with the source | Calculate them in a second way |\n| 3 | Totals are right, not only the rows | Look at averages and distinct counts |\n| 4 | Every KPI has a comparison | Target or last year |\n| 5 | The headline states a finding | Can somebody disagree? |\n| 6 | Each visual answers a question | Hide it: does anything get lost? |\n| 7 | Axes are honest | Bars start at zero |\n| 8 | Colours have one meaning | Compare all pages |\n| 9 | Text can be read by everyone | Contrast at least 4.5, alt text, tab order |\n| 10 | Filters are visible | Choose one: can you see it? |\n\n## A check for numbers\n\nIn the DAX query view, this query compares a total with the sum of its parts:\n\n```\nEVALUATE\nROW (\n    \"Total\", [Total Sales],\n    \"Sum of stores\", SUMX ( VALUES ( Stores[Store] ), [Total Sales] ),\n    \"Lines without store\",\n        COUNTROWS ( FILTER ( Sales, ISBLANK ( RELATED ( Stores[Store] ) ) ) )\n)\n```\n\nThe first two must be equal. The third should be empty.\n\n## How to give feedback\n\n- **Describe, do not judge.** Not \"This is ugly\", but \"I looked at the logo first and found the result after 20 seconds.\"\n- **Name the effect and a way out.** \"With eight colours I could not find Delhi. Grey for the others would help.\"\n- **Order by weight.** First wrong numbers, then an unclear message, then the look.\n- **Say what works.** The author should keep it.\n\n## Step by step: repair a page\n\n1. Take a picture of the page as it is now.\n2. Go through the ten checks. Write every problem in a table: problem, effect, weight (high, medium, low).\n3. Repair the high ones first, usually two or three.\n4. Delete before you add. Most pages need fewer visuals.\n5. Write the new headline.\n6. Show both versions to a person who knows neither. Ask: \"What does this page say?\"\n7. Put before and after side by side and write three sentences: what was changed and why.\n\n:::tip Three kinds of problem\n**Wrong** must be repaired before anybody sees the page. **Unclear** should be repaired soon. **Not pretty** can wait.\n:::\n\n## Where this is used\n\nIn good teams nobody publishes a report alone. A colleague checks it first, as in software development. Before-and-after pages are also strong pieces in a portfolio.\n\n## Guided practice\n\nA page shows a pie chart with 14 products, the title \"Dashboard\", a total of average prices that was simply added up, and a font in light grey. In which order do you repair it?\n\n:::solution\nFirst the total: adding averages gives a wrong number. Second the message: a bar chart with the five largest products and \"others\", with a headline that states the finding. Third the font, because some people cannot read light grey. The word \"Dashboard\" disappears when the new headline is there.\n:::\n\n## Independent practice\n\nExchange a report with another student. Write a review with the ten checks: at most one page, two things that work and three that should change.\n\n## Common mistakes\n\n- **Only talking about colours.** It is easy, but the numbers matter more.\n- **Thirty remarks without an order.** The author does not know where to begin.\n- **Defending your own page.** If a reader did not understand it, this is a fact.\n\n## Key takeaways\n\n- Check purpose and numbers before design.\n- Describe the effect on the reader.\n- Repair the worst first, and delete before you add.\n\n## Homework\n\nFinish **Assignment 12: Improve a bad dashboard** with the before-and-after page.",
+   "objectives": "Review a report with a checklist\nImprove a weak dashboard",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "stem": "What do you check before the design of a report?",
+     "choices": [
+      "The purpose and the numbers",
+      "The number of colours",
+      "The name of the font",
+      "The size of the logo"
+     ],
+     "correctIndex": 0,
+     "explanation": "A good-looking page with wrong numbers does harm."
+    },
+    {
+     "difficulty": "easy",
+     "stem": "True or false? The author of a report is the best person to test whether it is easy to understand.",
+     "choices": [
+      "True",
+      "False"
+     ],
+     "correctIndex": 1,
+     "explanation": "The author already knows the answer. Ask somebody who sees the page for the first time."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "Which feedback is most useful?",
+     "choices": [
+      "\"I would have built this whole report in a different way.\"",
+      "\"I needed 20 seconds to find the result, because the logo is larger.\"",
+      "\"The page looks somehow wrong to me, please make it nicer.\"",
+      "\"Everything is fine, I have no remarks about this page.\""
+     ],
+     "correctIndex": 1,
+     "explanation": "It describes the effect and names the reason."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "You find a wrong total, an unclear headline and a crooked edge. What do you repair first?",
+     "choices": [
+      "The crooked edge",
+      "The unclear headline",
+      "All three in the order of the page",
+      "The wrong total"
+     ],
+     "correctIndex": 3,
+     "explanation": "Wrong comes before unclear, and unclear before not pretty."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "How do you test whether a visual is needed?",
+     "choices": [
+      "Hide it and ask what information is lost",
+      "Make it larger and wait for a reaction",
+      "Count how many fields it contains",
+      "Change its colour and compare both versions"
+     ],
+     "correctIndex": 0,
+     "explanation": "If nobody misses it, the page is better without it."
+    },
+    {
+     "difficulty": "medium",
+     "stem": "What is the best question to a test reader?",
+     "choices": [
+      "\"Which visual took me longest?\"",
+      "\"Do you like the colours?\"",
+      "\"What does this page say?\"",
+      "\"It is clear now, isn't it?\""
+     ],
+     "correctIndex": 2,
+     "explanation": "An open question shows what the reader really understood."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "The total of sales is right, but the sum over all regions in a table is smaller. What is a likely reason?",
+     "choices": [
+      "The table uses a smaller font than the card with the total",
+      "Some sales have no matching region in the dimension and are hidden by a filter",
+      "The theme of the report was changed after the last refresh",
+      "The bar chart beside the table does not start at zero"
+     ],
+     "correctIndex": 1,
+     "explanation": "Rows without a partner land in a blank row. A filter on that row makes the sum smaller."
+    },
+    {
+     "difficulty": "hard",
+     "stem": "A reviewer writes 35 remarks without any order. What makes the review useful?",
+     "choices": [
+      "Delete all remarks about numbers and keep those about design",
+      "Add more remarks, until every visual on the page has at least one",
+      "Send the same remarks to all colleagues, so that they can vote",
+      "Weight them, and name the two or three that must be repaired first"
+     ],
+     "correctIndex": 3,
+     "explanation": "The author can act only if the important points are clear."
+    }
+   ],
+   "frqs": []
+  }
+ ]
+}
