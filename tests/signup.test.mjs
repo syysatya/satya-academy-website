@@ -130,8 +130,10 @@ test("a website learner reaches public courses only, and stays out of the tutori
   const home = (await s.call("/api/learn/home?since=2000-01-01%2000:00:00", undefined, cookie)).body, c1 = home.courses.find((c) => c.id === 901);
   assert.equal(home.today, 1); assert.equal(c1.correct, 1); assert.equal(c1.done, 1); assert.equal(home.strong, 1); assert.equal(home.weak.length, 0); assert.equal(home.next, null); // its only topic is passed
   assert.ok(!home.courses.some((c) => c.id === 902));
-  s.DB.raw.exec("INSERT INTO lessons (id, course_id, title, position) VALUES (9103,901,'L0',-1),(9104,901,'L3',9)");
-  assert.equal((await s.call("/api/learn/home", undefined, cookie)).body.next.id, 9104); // the one after, not an earlier gap
+  s.DB.raw.exec("INSERT INTO lessons (id, course_id, title, position) VALUES (9103,901,'L0',-1),(9104,901,'L3',9),(9105,901,'No quiz',5)");
+  s.DB.raw.exec("INSERT INTO lesson_questions (id, lesson_id, position, stem, choices, correct_index, explanation) VALUES (9902,9103,1,'a','[\"1\",\"2\"]',1,''),(9903,9104,1,'a','[\"1\",\"2\"]',1,'')");
+  assert.equal((await s.call("/api/learn/home", undefined, cookie)).body.next.id, 9104); // the one after, not an earlier gap, nor the topic without a quiz
+  const c2 = (await s.call("/api/learn/home", undefined, cookie)).body.courses.find((c) => c.id === 901); assert.equal(c2.topics, 4); assert.equal(c2.total, 3);
   await s.call("/api/learn/lessons/9101/quiz", { answers: { 9901: 0 } }, cookie);
   assert.equal((await s.call("/api/learn/home", undefined, cookie)).body.weak[0].id, 9101);
   assert.equal((await s.call("/api/learn/home")).status, 401);
