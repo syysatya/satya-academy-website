@@ -220,6 +220,7 @@ body.v2 .av-tile .nm{background:rgba(6,21,43,.7);border-radius:6px;padding:1px 6
 body.v2 .av-tile .nm::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#30a46c;margin-right:4px}
 body.v2 .av-tile.talk{outline:0;box-shadow:0 0 0 3px #30a46c}
 .av-tile.novid>div.off{display:flex}.av-tile.novid video{visibility:hidden}
+.av-tile.paused:not(.nocam)>div.off{cursor:pointer}.av-tile.paused:not(.nocam)>div.off::after{content:"Camera paused · tap to show";position:absolute;left:0;right:0;top:6px;text-align:center;font:600 11px system-ui}
 .av-tile.hand::after{content:"✋";position:absolute;left:6px;top:6px;font-size:18px;background:#e6a700;border-radius:8px;padding:0 5px}
 body.v2 .av-tiles.many{max-height:54vh;overflow-y:auto;padding:3px;flex-shrink:0;align-content:start;grid-auto-rows:max-content}
 body.v2 .av-tiles.many .av-tile.lead{grid-column:1/-1;aspect-ratio:16/9}
@@ -722,7 +723,7 @@ const avApi = (op, body) => Promise.race([api(`/api/classboard/${SID}/av${SQ}`, 
 const avQueue = (fn) => (AV.q = AV.q.then(fn).catch((e) => console.warn("video", e)));
 function avAnnounce() {
   if (!AV.on) return;
-  sendMsg({ t: "av", key: AV.key, sid: AV.sid, at: AV.at || 0, mic: AV.mic, cam: AV.cam && !AV.camHeld, tracks: AV.local.getTracks().map((t) => ({ name: AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.screen.name + "-screen", kind: "video" }] : []).concat(AV.screen && AV.screen.sound ? [{ name: AV.screen.name + "-saudio", kind: "audio" }] : []) });
+  sendMsg({ t: "av", key: AV.key, sid: AV.sid, at: AV.at || 0, mic: AV.mic, cam: AV.cam && !AV.camHeld, tracks: AV.local.getTracks().map((t) => ({ name: (t.kind === "video" && AV.camName) || AV.key + "-" + t.kind, kind: t.kind })).concat(AV.screen ? [{ name: AV.screen.name + "-screen", kind: "video" }] : []).concat(AV.screen && AV.screen.sound ? [{ name: AV.screen.name + "-saudio", kind: "audio" }] : []) });
 }
 // Video labels: first name only ("Satya"), plus the next initial when two people share it. The full name shows on hover.
 function shortName(full, others) {
@@ -744,6 +745,7 @@ function avTile(key, name, me) {
       const p = AV.peers.get(key); if (!(B.me && B.me.teacher) || !p || p.id == null || !(p.av && p.av.mic)) return;
       sendMsg({ t: "hostav", id: p.id, mic: false }); toast(`Muted ${p.name}.`);
     };
+    if (!me) el.querySelector(".off").onclick = () => { if (AV.noVid) { AV.noVid = false; avSync(); } }; // "Pause others' cameras" (class-net.js) was on
     me ? $("#tiles").prepend(el) : $("#tiles").append(el);
   }
   el.dataset.full = (me ? "You" : name) || ""; avNames();
@@ -767,7 +769,7 @@ async function avStart() {
     AV.local = await navigator.mediaDevices.getUserMedia({ audio: micIn(),
       video: { ...(AV.camId ? { deviceId: { ideal: AV.camId } } : {}), width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 20, max: 24 } } });
   } catch (e) {
-    try { AV.local = await navigator.mediaDevices.getUserMedia({ audio: micIn() }); AV.cam = false; toast("No camera found — joining with microphone only."); }
+    try { AV.local = await navigator.mediaDevices.getUserMedia({ audio: micIn() }); AV.cam = false; toast(camWhy(e) + " You joined with microphone only.", true); }
     catch (e2) {
       if (B.me && B.me.teacher) { $("#avstart").disabled = false; return toast("Camera and microphone are blocked. Allow them in the browser's address bar, then try again.", true); }
       // A student can still hear the class and see the shared screen.
@@ -806,9 +808,55 @@ async function avStart() {
     const me = avTile("me", B.me ? B.me.name : "You", true); me.querySelector("video").srcObject = AV.local;
     AV.on = true; avToggles(); avState(me, AV.mic, AV.cam && !AV.camHeld, "You"); avLayout();
     $("#avjoin").hidden = true; $("#avbar").hidden = false;
-    avAnnounce(); recStart();
+    avAnnounce(); recStart(); camWatch(AV.local.getVideoTracks()[0]);
     avTune(); avSync();
   } catch (e) { toast(e.message || "Could not start video.", true); avLeave(); }
+}
+// The camera button when no camera is running (blocked or busy while joining, or unplugged since): open it now and add it to
+// the running call, so nobody has to leave the class to be seen.
+function camWhy(e) {
+  const n = (e && e.name) || "";
+  return n === "NotAllowedError" || n === "SecurityError" ? "Your camera is blocked. Allow it in the address bar, then press the camera button."
+    : n === "NotFoundError" || n === "OverconstrainedError" ? "No camera found. Plug it in, then press the camera button."
+    : "Your camera could not start. Close other apps that use it (Zoom, Meet, WhatsApp), then press the camera button.";
+}
+function camWatch(t) { // unplugged, or permission taken away during class: say so, and show the letter instead of a frozen picture
+  if (t) t.onended = () => { if (!AV.on || !AV.local || !AV.local.getTracks().includes(t)) return; AV.cam = false; avToggles(); avAnnounce(); toast("Your camera stopped. Press the camera button to start it again.", true); };
+}
+async function camOpen() {
+  if (!AV.on || AV.camBusy) return;
+  if (AV.watch) { avLeave(); return avStart(); } // joined without a microphone too: join again with both
+  AV.camBusy = true; const pc = AV.pc; let t = null, tr = null;
+  try {
+    t = (await navigator.mediaDevices.getUserMedia({ video: { ...(AV.camId ? { deviceId: { ideal: AV.camId } } : {}), width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 20, max: 24 } } })).getVideoTracks()[0];
+  } catch (e) { AV.camBusy = false; return toast(camWhy(e), true); }
+  await avQueue(async () => { // in the queue, so it never clashes with someone else's video being connected
+    try {
+      if (!AV.on || AV.pc !== pc) throw new Error("call changed");
+      if (AV.videoSender) await AV.videoSender.replaceTrack(t);
+      else {
+        const name = AV.key + "-" + Date.now().toString(36) + "-video"; // a new name for every try
+        // After a failed try, use the same slot again: in Chrome a stopped one makes the next try send no picture.
+        tr = AV.camSlot; if (tr) { await tr.sender.replaceTrack(t); tr.direction = "sendonly"; }
+        else tr = AV.camSlot = pc.addTransceiver(t, { direction: "sendonly", sendEncodings: [{ maxBitrate: 600000, priority: "low" }] });
+        await pc.setLocalDescription(await pc.createOffer());
+        const r = await avApi("tracks", { sessionId: AV.sid, token: AV.token, sdp: pc.localDescription.sdp, tracks: [{ location: "local", mid: tr.mid, trackName: name }] });
+        await pc.setRemoteDescription(r.sessionDescription);
+        if (AV.pc !== pc) throw new Error("call changed");
+        AV.videoSender = tr.sender; AV.camName = name; AV.rate = "";
+      }
+      AV.local.getVideoTracks().forEach((o) => { AV.local.removeTrack(o); o.stop(); }); AV.local.addTrack(t); camWatch(t);
+      AV.cam = true; avToggles(); avAnnounce(); avTune();
+      const v = document.querySelector("#av-me video"); if (v) { v.srcObject = AV.local; v.play().catch(() => {}); }
+      toast("Your camera is on.");
+    } catch (e) {
+      console.warn("camera", e); t.stop();
+      try { if (pc.signalingState === "have-local-offer") await pc.setLocalDescription({ type: "rollback" }); } catch (e2) {}
+      try { if (tr) { await tr.sender.replaceTrack(null); tr.direction = "inactive"; } } catch (e2) {}
+      if (AV.on) toast("Could not turn on the camera. Press the camera button to try again.", true);
+    }
+  });
+  AV.camBusy = false;
 }
 // Fetch what I should be hearing and seeing: everyone's voice, and up to AV_MAX cameras (group classes stay light on
 // slow internet). All changes go in one request, so a full class connects in one step instead of one person at a time.
@@ -816,7 +864,7 @@ const AV_MAX = 9;
 function avPick() { // the teacher's camera always; then people already shown; then whoever spoke last
   const L = [...AV.peers.values()].filter((p) => p.av && p.av.tracks.some((t) => /-video$/.test(t.name)));
   L.sort((a, b) => (b.teacher - a.teacher) || (!!b.vid - !!a.vid) || ((b.spoke || 0) - (a.spoke || 0)));
-  L.forEach((p, i) => { p.vid = !AV.noVid && i < AV_MAX; p.el.classList.toggle("novid", !p.vid); });
+  L.forEach((p, i) => { p.vid = !AV.noVid && i < AV_MAX; p.el.classList.toggle("novid", !p.vid); p.el.classList.toggle("paused", !!AV.noVid && !!p.av.cam); });
 }
 function avSync() { if (AV.syncQ) return; AV.syncQ = true; avQueue(async () => { AV.syncQ = false; await avSyncNow(); }); }
 async function avSyncNow() {
@@ -941,7 +989,7 @@ function avLeave() {
   const me = document.getElementById("av-me"); if (me) me.remove();
   for (const p of AV.peers.values()) { p.vid = undefined; p.rx = null; p.spoke = 0; p.el.classList.remove("talk", "novid"); p.mids = []; p.names = null; p.screen = null; p.stream = new MediaStream(); p.el.querySelector("video").srcObject = null; }
   if (AV.watch) { AV.watch = false; AV.mic = AV.cam = true; } // was watching only: the next join tries mic and camera again
-  AV.videoSender = null; AV.camHeld = false; AV.rate = ""; AV.miss = 0; AV.want = ""; avLayout(); AV.byMid.clear(); $("#avjoin").hidden = false; $("#avbar").hidden = true; $("#avstart").disabled = false;
+  AV.videoSender = null; AV.camName = ""; AV.camSlot = null; AV.camHeld = false; AV.rate = ""; AV.miss = 0; AV.want = ""; avLayout(); AV.byMid.clear(); $("#avjoin").hidden = false; $("#avbar").hidden = true; $("#avstart").disabled = false;
 }
 // Mic settings: one voice channel at 48 kHz with the browser's own echo, noise and level control (voiceIsolation where supported).
 const AUDIO_IN = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000, voiceIsolation: true };
@@ -1070,7 +1118,7 @@ async function recSend() {
 $("#avleave").onclick = () => { AV.retries = 0; avLeave(); };
 $("#extbtn").onclick = () => sendMsg({ t: "extend" });
 $("#avmic").onclick = () => { if (AV.on && !AV.local.getAudioTracks().length) return toast("Your microphone is blocked. Allow it in the address bar, then reload the page.", true); AV.mic = !AV.mic; avToggles(); avAnnounce(); };
-$("#avcam").onclick = () => { if (!AV.local || !AV.local.getVideoTracks().length) return toast("No camera in use."); AV.cam = !AV.cam; avToggles(); avAnnounce(); };
+$("#avcam").onclick = () => { if (!AV.local) return; if (!AV.local.getVideoTracks().some((t) => t.readyState === "live")) return camOpen(); AV.cam = !AV.cam; avToggles(); avAnnounce(); };
 $("#sidebtn").onclick = () => { const h = !$("#side").hidden; $("#side").hidden = h; $("#sidebtn").setAttribute("aria-pressed", String(!h)); window.dispatchEvent(new Event("resize")); if (!h && CH.tab === "chat") CH.unread = 0; badges(); };
 window.addEventListener("pagehide", () => { if (AV.pc) AV.pc.close(); });
 
