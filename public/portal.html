@@ -296,7 +296,7 @@ async function viewMyPlan() {
         <ul style="margin:.5rem 0 0;padding-left:1.1rem">${u.topics.map((t) => { const l = lvl(t); return `<li>${t.doneAt ? "✅" : "⬜"} ${esc(t.title)}${l ? ` <span class="chip ${l[1]}">${l[0]}</span>` : ""}${t.lessonId ? ` · <a href="/learn#/l/${t.lessonId}">Open lesson</a>` : ""}</li>`; }).join("")}</ul></details>`; };
     const list = (name, cls, arr) => `<div class="card"><p class="eyebrow">${name.toUpperCase()} <span class="chip ${cls}">${arr.length}</span></p>${arr.length ? arr.slice(0, 8).map((t) => `<div>${esc(t.title)} <span class="muted">· ${t.right}/${t.n} right</span></div>`).join("") : '<p class="muted" style="margin:0">None yet.</p>'}</div>`;
     return `<div class="sectionhead"><h2>${esc(p.course)}</h2><a href="#/curriculum/${p.courseId}">Lessons, my reflections &amp; feedback →</a></div>
-      <div class="card"><div class="ringwrap">${ring(pctDone)}<div><p class="eyebrow">PROGRESS</p><strong>${done.length} of ${topics.length} topics done in class</strong><p class="muted" style="margin:0">${unitsDone} of ${p.units.length} units complete</p></div></div></div>
+      <div class="card"><div class="ringwrap">${ring(pctDone)}<div><p class="eyebrow">PROGRESS</p><strong>${topics.length ? `${done.length} of ${topics.length} topics done in class` : "Your plan is being prepared"}</strong><p class="muted" style="margin:0">${topics.length ? `${unitsDone} of ${p.units.length} units complete` : "Your teacher will add the topics soon."}</p></div></div></div>
       <div class="stat3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin:.8rem 0">${list("Mastered", "ok", groups.Mastered)}${list("Needs improvement", "warn", groups["Needs improvement"])}${list("Weak areas", "bad", groups.Weak)}</div>
       ${p.units.map(unit).join("")}
       ${p.extras.length ? `<div class="card"><p class="eyebrow">ALSO IN YOUR PLAN</p>${p.extras.map((x) => `<div>${x.done ? "✅" : "⬜"} ${esc(x.title)} <span class="muted">${mon(x.month)}</span></div>`).join("")}</div>` : ""}`;
@@ -394,9 +394,9 @@ function bucket(a) { return a.gradedAt != null ? "marked" : a.submittedAt != nul
 function dueInfo(a) {
   if (!a.mine) return '<span class="muted">Optional practice</span>';
   if (!a.dueDate) return "";
-  const today = new Date().toISOString().slice(0, 10), d = String(a.dueDate).slice(0, 10);
-  if (bucket(a) === "todo" && d < today) return `<span class="chip bad">Overdue · was due ${esc(d)}</span>`;
-  return `<span class="muted">Due ${esc(d)}</span>`;
+  const today = todayHere(), d = String(a.dueDate).slice(0, 10);
+  if (bucket(a) === "todo" && d < today) return `<span class="chip bad">Overdue · was due ${esc(niceDate(d))}</span>`;
+  return `<span class="muted">${d === today ? "Due today" : "Due " + esc(niceDate(d))}</span>`;
 }
 function nextLesson() {
   let pick = S.courses.find((c) => c.lessonsDone > 0 && c.lessonsDone < c.lessonsTotal) || S.courses.find((c) => c.lessons.some((l) => !l.completed));
@@ -406,7 +406,7 @@ function nextLesson() {
 }
 function ring(p) {
   const r = 34, c = 2 * Math.PI * r;
-  return `<svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${p} percent of lessons done"><circle class="t" cx="42" cy="42" r="${r}"/><circle class="v" cx="42" cy="42" r="${r}" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}"/><text x="42" y="43">${p}%</text></svg>`;
+  return `<svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${p} percent of lessons done"><circle class="t" cx="42" cy="42" r="${r}"/>${p ? `<circle class="v" cx="42" cy="42" r="${r}" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}"/>` : ""}<text x="42" y="43">${p}%</text></svg>`;
 }
 function hwItem(a, showCourse) {
   const b = bucket(a);
@@ -426,7 +426,7 @@ function planHero(d) {
   if (!p) return '<div class="card"><p class="eyebrow">MY LEARNING PLAN</p><p class="muted" style="margin:0">Your teacher will set up your learning plan with you soon.</p></div>';
   const topics = p.units.flatMap((u) => u.topics), done = topics.filter((t) => t.doneAt).length, next = topics.find((t) => !t.doneAt);
   return `<div class="card hero-plan"><div class="ringwrap">${ring(pct(done, topics.length))}<div style="flex:1;min-width:0"><p class="eyebrow">MY LEARNING PLAN · ${esc(p.course)}</p>
-    <strong>${next ? "Next: " + esc(next.title) : "All topics done 🎉"}</strong><p class="muted" style="margin:0">${done} of ${topics.length} topics done${d.plans.length > 1 ? ` · +${d.plans.length - 1} more plan${d.plans.length > 2 ? "s" : ""}` : ""}</p></div>
+    <strong>${next ? "Next: " + esc(next.title) : topics.length ? "All topics done 🎉" : "Your plan is being prepared"}</strong><p class="muted" style="margin:0">${topics.length ? `${done} of ${topics.length} topics done` : "Your teacher will add the topics soon."}${d.plans.length > 1 ? ` · +${d.plans.length - 1} more plan${d.plans.length > 2 ? "s" : ""}` : ""}</p></div>
     <a class="btn" href="#/plan">Open plan</a></div></div>`;
 }
 function viewDashboard() {
@@ -457,7 +457,7 @@ async function loadWs() { try { S.ws = await api("/api/student/worksheets"); } c
 const wsHw = () => ((S.ws && S.ws.items) || []).filter((x) => x.kind === "homework" && x.access === "open" && !x.done).sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
 const wsNext = () => ((S.ws && S.ws.items) || []).find((x) => x.kind !== "homework" && x.access === "open" && !x.done);
 function wsRow(x) {
-  const got = x.solved ? `${x.solved} of ${x.total} answered` : x.total + (x.total === 1 ? " question" : " questions"), due = x.kind === "homework" && x.due ? (x.late ? ` · <strong>late</strong>, was due ${esc(x.due)}` : ` · due ${esc(x.due)}`) : "";
+  const got = x.solved ? `${x.solved} of ${x.total} answered` : x.total + (x.total === 1 ? " question" : " questions"), due = x.kind === "homework" && x.due ? (x.late ? ` · <strong>late</strong>, was due ${esc(niceDate(x.due))}` : ` · due ${esc(niceDate(x.due))}`) : "";
   const lock = x.access === "locked" ? (x.after ? `Opens when you finish “${esc(x.after)}”` : "Your teacher will unlock this") : x.access === "not_given" ? "Your teacher will give you this" : "";
   const btn = x.access === "open" ? `<a class="btn small${x.done ? " secondary" : ""}" href="/learn-sheet?t=${x.token}">${x.done ? "Look back" : x.solved || x.saved ? "Continue" : "Start"}</a>` : x.token ? `<a class="btn secondary small" href="/learn-sheet?t=${x.token}">Look back</a>` : '<span class="chip">🔒 Locked</span>';
   return `<div style="display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.55rem 0;border-top:1px solid var(--line)${lock ? ";opacity:.75" : ""}"><div style="flex:1;min-width:190px">${esc(x.title)}<br><span class="muted" style="font-size:.85rem">${WS_KIND[x.kind] || esc(x.kind)} · ${lock || (x.done ? "✓ Finished" : got)}${x.done ? "" : due}</span></div>${btn}</div>`;
@@ -555,7 +555,7 @@ function hwStatus(a) {
   return b === "marked" ? `<span class="chip ok">Marked: ${a.score} / ${a.maxScore}</span>` : b === "submitted" ? '<span class="chip warn">Handed in, waiting for your teacher</span>' : '<span class="chip">Not handed in</span>';
 }
 function hwCard(a) {
-  return `<div class="card" id="hw-${a.id}"><h3>${esc(a.title)} ${hwStatus(a)}</h3><p class="muted" style="margin:0">Out of ${a.maxScore}${a.dueDate ? ", due " + esc(a.dueDate) : ""}</p>
+  return `<div class="card" id="hw-${a.id}"><h3>${esc(a.title)} ${hwStatus(a)}</h3><p class="muted" style="margin:0">Out of ${a.maxScore}${a.dueDate ? ", due " + esc(niceDate(a.dueDate)) : ""}</p>
   ${hwBody(a)}</div>`;
 }
 // Instructions, worksheet link, and either the hand-in form or the marked result.
@@ -585,7 +585,7 @@ function bindHwSubmit(after) {
 function viewHomeworkItem(hwId) {
   const a = allHomework().find((x) => Number(x.id) === hwId);
   if (!a) { toast("That homework could not be found.", true); location.hash = "#/homework"; return; }
-  const due = a.dueDate ? ` · ${dueInfo(a) || "Due " + esc(String(a.dueDate).slice(0, 10))}` : "";
+  const due = a.dueDate ? ` · ${dueInfo(a) || "Due " + esc(niceDate(a.dueDate))}` : "";
   $("#main").innerHTML = `<button class="back" id="back" type="button">← Homework</button>
   <div class="greet"><div><h1>${esc(a.title)}</h1><p><a href="#/course/${a.courseId}">${esc(a.courseTitle)}</a> · Out of ${a.maxScore}${due}</p></div></div>
   <div class="card" id="hw-${a.id}"><div style="margin-bottom:.4rem">${hwStatus(a)}</div>${hwBody(a)}</div>`;
@@ -710,6 +710,7 @@ async function showPage() {
   document.querySelectorAll(".navdrop").forEach((d) => { d.open = false; d.querySelector("summary").toggleAttribute("data-on", !!d.querySelector("[aria-current]")); });
   window.scrollTo(0, 0);
   // Quiz builder, Math Tools and the Subject Explorer open inside the portal, under its menu.
+  // Pressing the same menu item again goes back to its first page (the address does not change then, so this needs its own click: see NAV_AGAIN).
   if (name === "quiz" || name === "tools" || name === "explorer") {
     const sub = (parts[1] || "").replace(/[^a-z0-9-]/g, ""), src = name === "quiz" ? "/quiz" : name === "explorer" ? "/tools/explorer" : "/tools/" + (sub ? sub + "/" : "");
     const f = document.getElementById("inframe");
@@ -765,7 +766,13 @@ function setupChrome() {
     showPasswordForm($("#main"), true, () => location.reload());
     return;
   }
-  window.addEventListener("hashchange", route);
+  // NAV_AGAIN: with a tool or quiz open, its own menu item leads back to the list.
+document.querySelector("#nav").addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-nav]"), f = document.getElementById("inframe");
+  if (!a || !f || a.getAttribute("href") !== location.hash) return;
+  e.preventDefault(); a.closest("details")?.removeAttribute("open"); f.remove(); route();
+});
+window.addEventListener("hashchange", route);
   // Show the Join button as soon as it opens (and hide it after class) without a page reload.
   let joinState = "";
   setInterval(() => {

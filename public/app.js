@@ -1,4 +1,5 @@
 // Shared helpers for the Satya Academy login, teacher and student pages.
+try { if (/^\/(learn|portal|teach|teacher|parent)\/?$/.test(location.pathname)) localStorage.setItem("sa-in", "1"); } catch (e) { /* see dash-nav.js */ }
 async function api(path, opts = {}) {
   const init = { method: opts.method || "GET", credentials: "same-origin", headers: {} };
   if (opts.json !== undefined) { init.method = "POST"; init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.json); }
@@ -60,6 +61,14 @@ function randomPassword() {
   let out = ""; bytes.forEach((b, i) => { out += i < 7 ? letters[b % letters.length] : digits[b % digits.length]; });
   return out;
 }
+// A date without a time ("2027-01-05") for people to read: "Tue, Jan 5", with the year only when it is another year.
+function niceDate(value) {
+  const m = String(value || "").match(/^(\d{4})-(\d\d)-(\d\d)/); if (!m) return String(value || "");
+  const d = new Date(+m[1], m[2] - 1, +m[3]);
+  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
+}
+// Today where the reader is, as "YYYY-MM-DD" (toISOString would give the date in London: already tomorrow on an American evening).
+function todayHere() { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
 function formatDate(value) { return value ? String(value).slice(0, 10) : ""; }
 // Soft click sound on buttons, tabs and links that look like buttons. Each person can turn it off (saved on the device).
 const CLICK = { on: true, ac: null };
