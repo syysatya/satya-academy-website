@@ -1387,7 +1387,7 @@ function tabsAdd(t) { const id = "t" + Date.now().toString(36);
   if (!B.me || !B.me.teacher) { if (canTabs()) sendMsg({ t: "tabadd", tab: { id, ...t } }); return; } sendTabs([...tabList(), { id, ...t }], id, 0); }
 function drawTabs(go) {
   const T = !!(B.me && B.me.teacher), S = canTabs(), cur = curTab(); $("#addmenu").classList.toggle("stu", !T); if (!S) $("#addmenu").hidden = true;
-  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!S && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "sheet" ? "📝" : t.k === "lesson" ? "📖" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : t.k === "yt" ? "▶️" : t.k === "doc" ? "📃" : t.k === "web" ? "🌐" : t.k === "screen" ? "🖥️" : "🖊️"} ${esc(t.title)}${(T || (S && t.by === B.me.id)) && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
+  $("#tabbar").innerHTML = tabList().map((t) => `<button class="ct" type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === cur.id}" ${!S && t.id !== cur.id ? "disabled" : ""}>${t.k === "pdf" ? "📄" : t.k === "sheet" ? "📝" : t.k === "lesson" ? "📖" : t.k === "slides" ? "🟨" : t.k === "graph" ? "📈" : t.k === "yt" ? "▶️" : t.k === "doc" ? "📃" : t.k === "web" ? (/\/learn-sheet\?/.test(t.url || "") ? "📝" : "🌐") : t.k === "screen" ? "🖥️" : "🖊️"} ${esc(t.title)}${(T || (S && t.by === B.me.id)) && tabList().length > 1 ? `<span class="x" data-close="${t.id}" title="Close tab (pages stay on the board)">×</span>` : ""}</button>`).join("")
     + (S ? '<button class="ct" type="button" id="addtab" title="Add content">＋</button>' : "");
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = (e) => {
     const c = e.target.dataset.close;
@@ -1478,16 +1478,17 @@ function webHelp(url) {
   h.hidden = !url || /^https:\/\/docs\.google\.com\//.test(url); if (url) h.querySelector("a").href = url;
 }
 function webLoading(url) {
-  webHelp(url);
+  const own = !!url && /^\/learn-sheet\?/.test(url.replace(location.origin, "")); // our own worksheet always opens here: no "page blank?" help
+  webHelp(own ? "" : url);
   let c = $("#webload"); if (!c) { c = document.createElement("div"); c.id = "webload"; c.style.cssText = "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#111;color:#cfd8e6;font:14px system-ui;z-index:2;text-align:center;padding:20px"; $("#stage").appendChild(c);
     $("#webframe").addEventListener("load", () => { const src = $("#webframe").getAttribute("src"); if (src) setTimeout(() => { if (c.dataset.blocked !== src) c.hidden = true; }, 300); }); }
   if (!url) { c.hidden = true; return; }
-  c.innerHTML = '<div>Loading the page…</div><div style="font-size:12px;opacity:.75">Google Docs and Sheets can take a few seconds. If it stays blank, the site may not allow being shown here.</div><a target="_blank" rel="noopener" style="color:#8fb8ff">Open it in a new tab</a>';
+  c.innerHTML = own ? '<div>Opening the worksheet…</div><a hidden></a>' : '<div>Loading the page…</div><div style="font-size:12px;opacity:.75">Google Docs and Sheets can take a few seconds. If it stays blank, the site may not allow being shown here.</div><a target="_blank" rel="noopener" style="color:#8fb8ff">Open it in a new tab</a>';
   c.querySelector("a").href = url.replace("&embedded=true", "").replace("?rm=minimal", ""); c.hidden = false;
   const showBlocked = () => { c.dataset.blocked = url;
     c.innerHTML = '<div style="font-size:16px">🚫 ' + esc(new URL(url).hostname) + ' does not allow being shown inside the classroom</div><div style="font-size:12px;opacity:.75">The site blocks it. Open it in a new tab, then use Share screen to show it to the class.</div><a target="_blank" rel="noopener" style="color:#8fb8ff;font-size:15px">Open it in a new tab</a>';
     c.querySelector("a").href = url; c.hidden = false; $("#webhelp").hidden = true; };
-  if (blockedHost(url)) return showBlocked();
+  if (own) return; if (blockedHost(url)) return showBlocked();
   if (!/^https:\/\/docs\.google\.com\//.test(url)) fetch("/api/frame-check?u=" + encodeURIComponent(url), { credentials: "same-origin" }).then((r) => r.json()).then((d) => {
     if (!d || !d.blocked || $("#webframe").getAttribute("src") !== url) return; showBlocked(); }).catch(() => {});
 }
@@ -1668,6 +1669,7 @@ function fitStage() {
   st.style.width = width + "px"; st.style.height = width / ar + "px";
   const c = $("#ann"), dpr = window.devicePixelRatio || 1; c.width = Math.round(width * dpr); c.height = Math.round(width / ar * dpr); annDraw();
 }
+new ResizeObserver(() => { const w = $("#stagewrap"), at = w.clientWidth + "x" + w.clientHeight; if (w.hidden || !w.clientHeight || fitStage.at === at) return; fitStage.at = at; fitStage(); }).observe($("#stagewrap")); // the tools moved or the window changed: the page fits again, with nothing of it hidden
 const quizOpen = () => !!QS.st; // the live quiz covers the board: the drawing tools then write on the quiz
 const lessonOpen = () => !$("#lsn").hidden;
 const annCv = () => $(quizOpen() ? "#qann" : lessonOpen() ? "#lann" : "#ann");
@@ -1700,6 +1702,16 @@ function annLive() {
   });
 }
 function annDraw() { ANN.base = null; const cx = annCv().getContext("2d"); cx.clearRect(0, 0, cx.canvas.width, cx.canvas.height); ANN.list.forEach((st) => annStroke(cx, st)); if (ANN.cur) annStroke(cx, ANN.cur); }
+// An interactive worksheet open in the class: our own pens write on the worksheet itself (sheet-ink.js), so the writing scrolls with its question,
+// both people see it, and it is saved with the student's copy. Until a student's copy is open, the class layer is used as for any page.
+const sheetTab = () => curTab().k === "web" && /^\/learn-sheet\?/.test(String(curTab().url || "").replace(location.origin, ""));
+function sheetInk() { if (quizOpen() || lessonOpen() || !sheetTab()) return null; try { const i = $("#webframe").contentWindow.SheetInk; return i && i.can && i.can() ? i : null; } catch (e) { return null; } }
+function sheetPens() {
+  const i = sheetInk(); $("#ann").classList.toggle("off", !!i || !ANN.on);
+  if (sheetTab()) try { const d = $("#webframe").contentDocument.documentElement, h = ($(".cb-left.float") ? $(".dock").offsetHeight : 0) + "px"; if (d.style.getPropertyValue("--dock") !== h) d.style.setProperty("--dock", h); } catch (e) { /* still loading */ } // its bar starts below our tools
+  if (i) i.classTool(ANN.on && annCanDraw() ? (ANN.erase ? "er" : annHlOn() ? "hl" : "pen") : "", ANN.color, ANN.w);
+}
+setInterval(sheetPens, 500); document.addEventListener("click", () => setTimeout(sheetPens)); document.addEventListener("keyup", () => setTimeout(sheetPens));
 function annCanDraw() { return B.ready && B.me && B.me.writable !== false && (B.me.teacher || permOn("draw", B.me.id)); } // same rule as the board: the student holding the pen may draw
 let penMsgAt = 0;
 function penBlocked() { // pressed on the board but can't write: say why (at most every 4 seconds)
@@ -2170,6 +2182,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
     closePops(); if (!B.ready || !B.board) return;
     if (!annCanDraw()) return toast("The teacher has turned drawing off for you.", true);
     const all = B.me.teacher;
+    const si = sheetInk(); if (si && !ANN.list.length) return si.clear(all);
     if (onStage()) { // the drawing layer has no undo, so ask first
       if (!ANN.list.some((st) => all || st.by === B.me.id)) return toast("There is no ink to delete here.");
       if (confirm(all ? "Delete everyone's ink on this page? This can't be undone." : "Delete all your ink on this page? This can't be undone.")) sendMsg({ t: "annclear", layer: ANN.layer, all });
@@ -2181,6 +2194,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
   const clearMine = () => {
     closePops(); if (!B.ready || !B.board) return;
     if (!annCanDraw()) return toast("The teacher has turned drawing off for you.", true);
+    const si = sheetInk(); if (si && !ANN.list.length) return si.clear(false);
     if (onStage()) {
       if (!ANN.list.some((st) => st.by === B.me.id)) return toast("You have no writing here to clear.");
       if (confirm("Clear all your writing on this page? This can't be undone.")) sendMsg({ t: "annclear", layer: ANN.layer });
@@ -2411,7 +2425,7 @@ document.querySelectorAll("[data-qsmode]").forEach((b) => b.onclick = () => {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && onStage() && ANN.on && !typing(e.target)) { e.preventDefault(); annUndoLast(); }
   });
   // The graph is a page inside this one, so its key presses never reach us: pass on the ones that are not typing.
-  const annUndoLast = () => { const mine = ANN.list.filter((st) => st.by === B.me.id), last = mine[mine.length - 1]; if (last) sendMsg({ t: "anndel", layer: ANN.layer, ids: [last.id] }); };
+  const annUndoLast = () => { const si = sheetInk(); if (si && !ANN.list.length) return si.undo(); const mine = ANN.list.filter((st) => st.by === B.me.id), last = mine[mine.length - 1]; if (last) sendMsg({ t: "anndel", layer: ANN.layer, ids: [last.id] }); };
   const passKeys = (w) => { try {
     if (!w || w.__saKeys || !w.document || w.location.href === "about:blank") return; w.__saKeys = 1;
     w.document.addEventListener("keydown", (e) => { if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || typing((e.composedPath && e.composedPath()[0]) || null) || e.defaultPrevented) return;
@@ -2583,5 +2597,6 @@ addEventListener("message", (e) => {
 })();
 </script>
 <script src="/class-net.js"></script>
+<script src="/sheet-picture.js"></script>
 <script src="/class-record.js"></script>
 </body></html>

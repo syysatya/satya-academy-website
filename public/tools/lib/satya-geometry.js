@@ -77,6 +77,7 @@
     function dot(p) { put("ellipse", [[p[0] - 2, p[1] - 2], [p[0] + 2, p[1] + 2]], { s: 6 }); }
     function circle(m, r) { put("ellipse", [[m[0] - r, m[1] - r], [m[0] + r, m[1] + r]]); }
     function text(t, x, y) { if (t) put("text", [[x - t.length * 5.6, y - 13]], { t: t, s: 3 }); } // centred on x, y
+    function small(t, x, y, al) { put("text", [[al === "r" ? x - t.length * 7.6 : x - t.length * 3.9, y - 9]], { t: t, s: 1 }); } // numbers on axes: 15 px; "r": ends at x
     function letter(x, y) { if (opt.letters && opt.letters[li]) text(opt.letters[li++], x, y); }
     function side(p, q, away, extra) { // length label beside p-q, on the far side of "away"
       var t = measure(dist(p, q), opt.unit); if (!t) return; var d = dir(p, q), n = [-d[1], d[0]], m = mid(p, q);
@@ -88,7 +89,8 @@
     function corner(v, p, q) { // arc (or a small square at 90°) with the size of the angle
       var t = angleOf(v, p, q), deg = Math.round(Math.abs(t) * 180 / PI), a0 = Math.atan2(p[1] - v[1], p[0] - v[0]), r = Math.max(12, Math.min(34, dist(v, p) * 0.5, dist(v, q) * 0.5));
       if (Math.abs(Math.abs(t) * 180 / PI - 90) < 0.5) square90(v, p, q); else curve(arc(v, r, r, a0, a0 + t));
-      var m = a0 + t / 2; text(deg + "°", v[0] + (r + 24) * Math.cos(m), v[1] + (r + 20) * Math.sin(m));
+      var m = a0 + t / 2; var half = Math.sin(Math.abs(t) / 2), fits = deg < 40, far = Math.min(170, Math.max(r + 22, (fits ? 15 : 20) / Math.max(half, 0.05))); // a narrow angle: further out, where the number fits between the sides
+      (fits ? small : text)(deg + "°", v[0] + far * Math.cos(m), v[1] + Math.min(far, fits ? far : r + 20) * Math.sin(m));
     }
     function shape(V, sides) { // outline, corner letters, and lengths of the chosen sides
       var g = centroid(V); poly(V);
@@ -102,11 +104,12 @@
       var k = [X0 + d, Y1 - d]; dash([k, [X0 + d, Y0]]); dash([k, [X1, Y1 - d]]); dash([k, [X0, Y1]]);
     }
     function ring(m, rx, ry) { curve(arc(m, rx, ry, 0, PI)); dash(arc(m, rx, ry, PI, 2 * PI)); } // front half solid, back half dashed
-    function scale(o, d, lo, hi, step, lab) { // one stroke: the axis with all its ticks; then the numbers
-      var n = [d[1], d[0]], p = [], every = hi - lo > 12 ? 2 : 1;
-      for (var i = lo; i <= hi; i++) { var q = add(o, d, i * step); p.push(q, add(q, n, 5), add(q, n, -5), q); } poly(p);
-      for (i = lo; i <= hi; i++) if (i % every === 0 && (i || lab === "n")) { q = add(o, d, i * step); if (lab === "y") text(String(i), q[0] - 20, q[1]); else text(String(i), q[0], q[1] + 20); }
+    function scale(o, d, lo, hi, step, every, lab) { // one stroke: the axis with all its ticks; then the numbers
+      var n = [d[1], d[0]], p = [], tk = step < 40 ? 4 : 5;
+      for (var i = lo; i <= hi; i++) { var q = add(o, d, i * step), l = i % every ? tk - 1.5 : tk + 1; p.push(q, add(q, n, l), add(q, n, -l), q); } put("poly", p, { s: 2 });
+      for (i = lo; i <= hi; i++) if (i % every === 0 && (i || lab === "n")) { q = add(o, d, i * step); var t = String(i).replace("-", "\u2212"); if (lab === "y") small(t, q[0] - 11, q[1], "r"); else small(t, q[0] - (i < 0 ? 3 : 0), q[1] + 17); }
     }
+    function arrow(p, q) { put("arrow", [p, q], { s: 2 }); }
 
     switch (name) {
       case "g-point": dot(a); letter(a[0] + 14, a[1] - 15); break;
@@ -148,10 +151,15 @@
       case "g-sph": var sR = dist(a, b); circle(a, sR); ring(a, sR, sR * 0.28); dot(a); break;
       case "g-pyr": var pt = [(x0 + x1) / 2, y0], ph = h * 0.25, A1 = [x0, y1], B1 = [x1 - w * 0.25, y1], C1 = [x1, y1 - ph], D1 = [x0 + w * 0.25, y1 - ph]; poly([pt, A1, B1]); poly([pt, B1, C1]); dash([D1, A1]); dash([D1, C1]); dash([D1, pt]); break;
       case "g-prism": var tw = w * 0.45, dy = h * 0.25, f = [[x0 + tw / 2, y0 + dy], [x0, y1], [x0 + tw, y1]], bk = f.map(function (p) { return [p[0] + w - tw, p[1] - dy]; }); poly(f); line(f[0], bk[0]); line(f[2], bk[2]); line(bk[0], bk[2]); dash([f[1], bk[1]]); dash([bk[1], bk[0]]); dash([bk[1], bk[2]]); break;
-      case "g-axes": case "g-quad1": var S = 2 * SQ, one = name === "g-quad1", ox = one ? x0 : Math.round((x0 + x1) / 2 / SQ) * SQ, oy = one ? y1 : Math.round((y0 + y1) / 2 / SQ) * SQ, nx = Math.max(1, Math.min(10, Math.floor((one ? w : w / 2) / S))), ny = Math.max(1, Math.min(14, Math.floor((one ? h : h / 2) / S))), o = [ox, oy], ex = 26;
-        put("arrow", [o, [ox + nx * S + ex, oy]]); put("arrow", [o, [ox, oy - ny * S - ex]]); if (!one) { put("arrow", [o, [ox - nx * S - ex, oy]]); put("arrow", [o, [ox, oy + ny * S + ex]]); }
-        scale(o, [1, 0], one ? 0 : -nx, nx, S, "x"); scale(o, [0, -1], one ? 0 : -ny, ny, S, "y"); text("x", ox + nx * S + ex + 14, oy); text("y", ox + 18, oy - ny * S - ex); text("0", ox - 13, oy + 18); break;
-      case "g-nline": var N = Math.max(1, Math.min(10, Math.floor(w / 2 / (2 * SQ)))), nc = [Math.round((x0 + x1) / 2 / SQ) * SQ, a[1]]; put("arrow", [nc, [nc[0] + N * 50 + 26, nc[1]]]); put("arrow", [nc, [nc[0] - N * 50 - 26, nc[1]]]); scale(nc, [1, 0], -N, N, 50, "n"); break;
+      // Axes: one square is one unit on small graphs, two squares on big ones. At least 5 units each way, and numbers only where there is room.
+      case "g-axes": case "g-quad1": var one = name === "g-quad1", hw = one ? w : w / 2, hh = one ? h : h / 2, S = Math.min(hw, hh) >= 300 ? 2 * SQ : SQ, ex = S === SQ ? 18 : 24, lim = S === SQ ? 20 : 12, nx = Math.max(5, Math.min(lim, Math.floor(hw / S))), ny = Math.max(5, Math.min(lim, Math.floor(hh / S))), ev = S > SQ ? 1 : Math.max(nx, ny) > 12 ? 5 : 2;
+        var ox = Math.round((one ? x0 : (x0 + x1) / 2) / SQ) * SQ, oy = Math.round((one ? y1 : (y0 + y1) / 2) / SQ) * SQ;
+        if (opt.w) { var rx = nx * S + 50, ry2 = ny * S + 50; ox = Math.round(Math.max(one ? 50 : rx, Math.min(opt.w - rx, ox)) / SQ) * SQ; oy = Math.round(Math.max(ry2, Math.min(opt.h - (one ? 50 : ry2), oy)) / SQ) * SQ; } // whole graph on the page
+        var o = [ox, oy]; arrow(o, [ox + nx * S + ex, oy]); arrow(o, [ox, oy - ny * S - ex]); if (!one) { arrow(o, [ox - nx * S - ex, oy]); arrow(o, [ox, oy + ny * S + ex]); }
+        scale(o, [1, 0], one ? 0 : -nx, nx, S, ev, "x"); scale(o, [0, -1], one ? 0 : -ny, ny, S, ev, "y"); text("x", ox + nx * S + ex + 13, oy); text("y", ox + 17, oy - ny * S - ex + 2); small("0", ox - 9, oy + 17, "r"); break;
+      case "g-nline": var N = Math.max(5, Math.min(18, Math.floor(w / 2 / SQ))), ns = SQ, nv = 2, nc = [Math.round((x0 + x1) / 2 / SQ) * SQ, a[1]]; if (w / 2 >= 250) { ns = 2 * SQ; nv = 1; N = Math.max(5, Math.min(9, Math.floor(w / 2 / ns))); }
+        if (opt.w) { var nr = N * ns + 40; nc[0] = Math.round(Math.max(nr, Math.min(opt.w - nr, nc[0])) / SQ) * SQ; }
+        arrow(nc, [nc[0] + N * ns + 24, nc[1]]); arrow(nc, [nc[0] - N * ns - 24, nc[1]]); scale(nc, [1, 0], -N, N, ns, nv, "n"); break;
     }
     return out;
   }

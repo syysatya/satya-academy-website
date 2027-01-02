@@ -9,7 +9,8 @@ class Statement {
   async first(col) { const row = this.db.prepare(this.sql).get(...this.args) ?? null; return row && col ? row[col] : row ? { ...row } : null; }
   async all() { return { results: this.db.prepare(this.sql).all(...this.args).map((r) => ({ ...r })), success: true }; }
   async run() { const r = this.db.prepare(this.sql).run(...this.args); return { success: true, meta: { changes: r.changes, last_row_id: Number(r.lastInsertRowid) } }; }
-  runSync() { const r = this.db.prepare(this.sql).run(...this.args); return { success: true, meta: { changes: r.changes, last_row_id: Number(r.lastInsertRowid) } }; }
+  runSync() { if (/^\s*(SELECT|WITH)\b/i.test(this.sql)) return { success: true, results: this.db.prepare(this.sql).all(...this.args).map((r) => ({ ...r })), meta: { changes: 0 } }; // as in D1: reads in a batch return their rows
+    const r = this.db.prepare(this.sql).run(...this.args); return { success: true, meta: { changes: r.changes, last_row_id: Number(r.lastInsertRowid) } }; }
 }
 export function makeD1() {
   const db = new DatabaseSync(":memory:");

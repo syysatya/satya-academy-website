@@ -36,6 +36,7 @@ math-field:focus-within{border-color:#2d6cdf;outline:none}
 .bl .ck{display:inline-flex;gap:4px;align-items:center;margin-right:.5rem}
 .bl .ra{margin-left:.4rem;border:1px solid #0f47a1;background:none;color:#0f47a1;border-radius:8px;padding:.2rem .6rem;cursor:pointer}.bl .ra-t{margin-left:.4rem;font-weight:600;color:#0f47a1}#res{border:0;border-radius:18px;padding:1.2rem 1.4rem;max-width:min(560px,92vw);color:#0c1d3a;background:#fff;box-shadow:0 20px 60px rgba(7,27,54,.35)}#res::backdrop{background:rgba(7,27,54,.45)}#res h2{margin:0 0 .6rem}#res .n{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem}#res .n b{display:block;font-size:1.5rem;color:#0f47a1}#res table{border-collapse:collapse;width:100%}#res td,#res th{text-align:left;padding:.35rem .5rem;border-bottom:1px solid #d3deee}#res .go{display:flex;flex-wrap:wrap;gap:.4rem}#res button{border:1px solid #c9d8ef;background:#fff;color:#0c1d3a;border-radius:10px;padding:.35rem .7rem;cursor:pointer}
 .bl .hint{font-size:.8rem;color:var(--bad)}
+.bl.wait{opacity:.75}.bl.wait button:not(.ra),.bl.wait .hint{visibility:hidden}.bl.wait::before{content:"";order:9;width:16px;height:16px;border-radius:50%;border:2.5px solid #c9d6ea;border-top-color:#2d6cdf;animation:tn .7s linear infinite}@keyframes tn{to{transform:rotate(1turn)}}
 .bl.ok .done{display:inline-flex;gap:.3rem;align-items:center;background:#e1f6ea;color:var(--ok);font-weight:700;border-radius:8px;padding:2px 10px;border:2px solid #7fd3a3}
 .key{font-size:.8rem;color:#9aa3b2;background:#f3f4f6;border-radius:6px;padding:1px 8px;margin-left:.3rem}
 .ed{max-width:860px;margin:1rem auto;background:#fff;border-radius:12px;padding:1.2rem 1.6rem}.ed input,.ed textarea{width:100%;font:14px/1.5 ui-monospace,Menlo,monospace;border:1px solid #c9d2e0;border-radius:8px;padding:.6rem}
@@ -45,8 +46,9 @@ math-field:focus-within{border-color:#2d6cdf;outline:none}
 .tablewrap{overflow-x:auto}.mathblock{overflow-x:auto;overflow-y:hidden}.bl{flex-wrap:wrap}.bl .ck{white-space:nowrap}
 .bl.there{outline:3px solid #f5a524;outline-offset:3px;border-radius:8px;position:relative}.bl.there::after{content:attr(data-who);position:absolute;right:0;top:-1.35rem;background:#f5a524;color:#14213d;font-size:.7rem;font-weight:700;line-height:1.3;border-radius:6px;padding:0 6px;white-space:nowrap;z-index:2;pointer-events:none;transition:opacity .15s}
 /* a name tag fades while the mouse is on it, so what is under it can be read (peek) */
-.bl.there.peek::after{opacity:0}#ptr.peek{opacity:.06!important;transition:opacity .15s}
+.bl.there.peek::after,.page.ptr-on .bl.there::after{opacity:0}/* one name only: while the pointer with the name shows, the box keeps just its outline */#ptr.peek{opacity:.06!important;transition:opacity .15s}
 .bl .again{background:#e3e8f0;color:var(--navy)}
+.inclass .top{padding:calc(var(--dock,0px) + .3rem) .9rem .35rem;gap:.3rem .8rem}.inclass .top>span:first-child{display:none}.inclass .qd{min-width:26px;height:26px}
 .page{position:relative}#seen{position:absolute;left:0;width:5px;border-radius:3px;background:#f5a524;opacity:.75;transition:top .15s linear,height .15s linear;pointer-events:none}
 #ptr{position:absolute;z-index:4;pointer-events:none;transition:left .09s linear,top .09s linear,opacity .4s;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}#ptr svg{display:block}#ptr span{display:inline-block;margin:-2px 0 0 12px;background:#f5a524;color:#14213d;font-size:.72rem;font-weight:700;line-height:1.4;border-radius:6px;padding:0 7px;white-space:nowrap}
 .top .fo{font:600 .85rem Figtree,sans-serif;border:0;border-radius:999px;padding:.3rem .8rem;background:#35507a;color:#fff;cursor:pointer}.top .fo[aria-pressed=true]{background:#f5a524;color:#14213d}.top #where{font-size:.88rem}
@@ -131,6 +133,8 @@ async function author() {
 // ---------- one worksheet, shared live ----------
 // A student always works on their own copy. The teacher opens the same copy ("desk"), and both screens show every choice, tick, typed answer,
 // wrong try and ✓ as it happens (cloudflare/sheet-live.ts). Without a student chosen, the teacher just previews the sheet.
+// Open as a tab of a live class: the class has the pens and the way back, so this page shows only the worksheet.
+const IN_CLASS = (() => { try { return parent !== window && /^\/class-board/.test(parent.location.pathname); } catch (e) { return false; } })();
 const CID = Math.random().toString(36).slice(2, 12);
 const L = { token: "", d: null, desk: 0, ws: null, wait: 1000, w: new Map(), here: [], students: null, picked: false, drafts: {}, timers: {}, loadNo: 0 };
 const sheetUrl = (s) => "/api/lsheet/" + L.token + (s ? "?s=" + s : q.get("draft") ? "?draft=1" : "");
@@ -154,7 +158,7 @@ async function open(token) {
     t.parentNode.replaceChild(frag, t); });
   if (d.kind === "homework") box.insertAdjacentHTML("beforeend", '<p style="margin:1.2rem 0 0;font-size:.85rem;opacity:.75">AI-generated, expert-reviewed. If you still find any errors, please let us know.</p>');
   const bar = document.createElement("div"); bar.className = "top";
-  bar.innerHTML = `<span><b>${esc(d.title)}</b>${d.lesson ? `<span class="lk"> · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a></span>` : ""}${d.owner ? "" : ' · <a style="color:#bfe3ff" href="/portal#/worksheets">My worksheets</a>'}${d.owner ? ` ${d.canEdit ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a>` : ""} · <a style="color:#bfe3ff" href="/worksheet-library${L.desk > 0 ? "?student=" + L.desk : ""}">Library</a>` : ""}</span>
+  bar.innerHTML = `<span><b>${esc(d.title)}</b>${IN_CLASS ? "" : `${d.lesson ? `<span class="lk"> · <a style="color:#bfe3ff" href="/learn#/l/${d.lesson.id}">← ${esc(d.lesson.title)}</a></span>` : ""}${d.owner ? "" : ' · <a style="color:#bfe3ff" href="/portal#/worksheets">My worksheets</a>'}${d.owner ? ` ${d.canEdit ? ` · <a style="color:#bfe3ff" href="/learn-sheet?edit=${d.id}">Edit</a>` : ""} · <a style="color:#bfe3ff" href="/worksheet-library${L.desk > 0 ? "?student=" + L.desk : ""}">Library</a>` : ""}`}</span>
     ${d.owner ? '<label><span class="dot" id="dot"></span>Working with <select id="who"><option value="0">No one (preview)</option></select></label><button type="button" class="fo" id="follow" aria-pressed="true" title="Your page scrolls with the student" hidden>👁 Follow: on</button><span id="where"></span>' : '<span id="live" style="font-size:.9rem" hidden><span class="dot on"></span><span id="livetxt"></span> <button type="button" class="fo" id="follow" aria-pressed="false" title="Your page scrolls with your teacher" style="margin-left:.5rem"></button></span>'}<span class="sc" id="sc"></span>${d.owner ? "" : '<button type="button" class="fo" id="myres">My results</button>'}<nav class="qnav" id="qnav" aria-label="Questions" hidden></nav>`;
   app.innerHTML = ""; app.append(bar, box);
   F.on = d.owner || remembered(); // the teacher starts by following the student; a student follows only after pressing the button
@@ -242,11 +246,11 @@ function placeSetup(box) {
   const hands = () => { F.hands = Date.now(); F.target = null; };
   addEventListener("wheel", hands, { passive: true }); addEventListener("touchmove", hands, { passive: true });
   addEventListener("keydown", hands); addEventListener("pointerdown", hands);
-  addEventListener("scroll", () => sayView(), { passive: true }); addEventListener("resize", () => sayView());
+  addEventListener("scroll", () => sayView(), { passive: true }); addEventListener("resize", () => { F.tops = null; sayView(); });
   document.addEventListener("visibilitychange", () => sayView(true));
-  if (window.ResizeObserver) new ResizeObserver(() => { sayView(); if (F.view) { drawFollow(); follow(); } }).observe(box); // graphs load while scrolling and push the page down: send and follow the place again
+  if (window.ResizeObserver) new ResizeObserver(() => { F.tops = null; sayView(); if (F.view) { drawFollow(); follow(); } }).observe(box); // graphs load while scrolling and push the page down: send and follow the place again
   box.addEventListener("pointermove", sayPtr); box.addEventListener("pointerdown", sayPtr);
-  const at = (e) => { F.mx = e.clientX; F.my = e.clientY; peek(); }; addEventListener("pointermove", at, { passive: true }); addEventListener("pointerdown", at, { passive: true });
+  const at = (e) => { F.mx = e.clientX; F.my = e.clientY; if (!F.peek) F.peek = requestAnimationFrame(() => { F.peek = 0; peek(); }); }; addEventListener("pointermove", at, { passive: true }); addEventListener("pointerdown", at, { passive: true });
 }
 // Is our mouse on a name tag? Then let the tag fade (the tags don't take the mouse themselves, so what is under them can also be clicked).
 function peek() {
@@ -254,7 +258,9 @@ function peek() {
   if (p && !p.hidden) { const r = p.getBoundingClientRect(); p.classList.toggle("peek", on(r.left, r.top, r.right, r.bottom)); }
   document.querySelectorAll(".bl.there").forEach((e) => { const r = e.getBoundingClientRect(), a = getComputedStyle(e, "::after"); e.classList.toggle("peek", on(r.right - parseFloat(a.width || 0), r.top - 24, r.right, r.top)); });
 }
-const tops = () => { const y = scrollY, t = [0]; F.els.forEach((e) => t.push(Math.max(t[t.length - 1], e.getBoundingClientRect().top + y))); t.push(Math.max(document.documentElement.scrollHeight, t[t.length - 1] + 1)); return t; };
+// Measuring every paragraph is slow, so the places are kept until the page changes size.
+const tops = () => { if (F.tops && Date.now() - F.topsAt < 1500) return F.tops; F.topsAt = Date.now(); return (F.tops = measure()); };
+const measure = () => { const y = scrollY, t = [0]; F.els.forEach((e) => t.push(Math.max(t[t.length - 1], e.getBoundingClientRect().top + y))); t.push(Math.max(document.documentElement.scrollHeight, t[t.length - 1] + 1)); return t; };
 const toPlace = (y, t) => { let i = 0; while (i < t.length - 2 && t[i + 1] <= y) i++; return i + Math.max(0, Math.min(.999, (y - t[i]) / Math.max(1, t[i + 1] - t[i]))); };
 const toY = (p, t) => { const i = Math.max(0, Math.min(t.length - 2, Math.floor(p))); return t[i] + (p - i) * (t[i + 1] - t[i]); };
 const barH = () => { const b = $(".top"); return b ? b.offsetHeight : 0; };
@@ -276,10 +282,10 @@ function sayPtr(e) {
 function showPtr(m) {
   const p = $("#ptr"), el = F.pts[m.k]; if (!p || !el) return;
   const r = el.getBoundingClientRect(), b = F.page.getBoundingClientRect(), w = el.classList.contains("bl") ? Math.min(m.x, r.width) : m.x * r.width;
-  p.hidden = false; p.style.opacity = 1; p.style.left = r.left - b.left + w + "px"; p.style.top = r.top - b.top + m.y * r.height + "px"; p.querySelector("span").textContent = m.name || ""; peek();
-  clearTimeout(F.fade); F.fade = setTimeout(() => { p.style.opacity = .35; }, 4000);
+  p.hidden = false; F.page.classList.add("ptr-on"); p.style.opacity = 1; p.style.left = r.left - b.left + w + "px"; p.style.top = r.top - b.top + m.y * r.height + "px"; p.querySelector("span").textContent = m.name || ""; peek();
+  clearTimeout(F.fade); F.fade = setTimeout(hidePtr, 4000); // not moving any more: the outline and name on the box say where they are
 }
-function hidePtr() { const p = $("#ptr"); if (p) p.hidden = true; }
+function hidePtr() { const p = $("#ptr"); if (p) p.hidden = true; if (F.page) F.page.classList.remove("ptr-on"); }
 function drawFollow() {
   const btn = $("#follow"), seen = $("#seen"); if (!btn || !seen) return;
   if (!L.d.owner) { btn.setAttribute("aria-pressed", F.on); btn.textContent = !F.on ? "👁 Follow teacher" : F.view && F.view.off ? "👁 Teacher is on another tab" : "👁 Following teacher"; return; }
@@ -415,8 +421,12 @@ function draw(id) {
   }
   const check = async (value) => {
     if (!String(value).trim()) return tell(wrap, b.type === "check" ? "Tick at least one box first." : "Type an answer first.");
-    try { const r = await api(`/api/lsheet/${L.token}/check`, { blankId: id, value, cid: CID, ...(d.owner && desk ? { student: desk } : {}) }); if (L.desk === desk) result(id, r); }
-    catch (e) { tell(wrap, e.message); }
+    if (wrap.classList.contains("wait")) return; // one check at a time
+    wrap.classList.remove("wrong"); wrap.classList.add("wait");
+    const go = () => api(`/api/lsheet/${L.token}/check`, { blankId: id, value, cid: CID, ...(d.owner && desk ? { student: desk } : {}) });
+    try { let r; try { r = await go(); } catch (e) { if (e.status) throw e; await new Promise((z) => setTimeout(z, 800)); r = await go(); } // the connection dropped for a moment: once more
+      wrap.classList.remove("wait"); if (L.desk === desk) result(id, r); }
+    catch (e) { wrap.classList.remove("wait"); tell(wrap, e.status ? e.message : "No connection. Please try again."); }
   };
   if (b.type === "show") {
     wrap.innerHTML = `<button type="button" class="rv">Click to reveal</button>`;
@@ -445,10 +455,11 @@ function draw(id) {
     wrap.querySelector("button").onclick = go; inp.addEventListener("keydown", (e) => e.key === "Enter" && go());
     inp.addEventListener("input", () => sayDraft(id, inp.value)); x.set = (v) => { if (inp.value !== v) inp.value = v; };
   }
-  if (window.SheetInk) SheetInk.place();
+  if (window.SheetInk) SheetInk.placeSoon();
   if (d.tries[id]) setTimeout(() => offerAnswer(id));
   if (d.tries[id]) tell(wrap, d.tries[id] > 1 ? `Not yet. Try again (${d.tries[id]} tries).` : "Not yet. Try again.");
 }
 const token = q.get("t");
+if (IN_CLASS) document.documentElement.classList.add("inclass");
 if (token && /^[0-9a-f]{24}$/.test(token)) open(token); else author();
 </script></body></html>

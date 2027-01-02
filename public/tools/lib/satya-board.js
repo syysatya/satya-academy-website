@@ -119,6 +119,7 @@
     var view = { s: 1, tx: 0, ty: 0, zoom: 1 }, fitted = false, inset = 0; // inset: height of a see-through tool row lying over the top of the board
     var hover = null, penAt = 0, spaceDown = false, live = null, erasing = null, pan = null, touches = {};
     var dpr = 1, cw = 0, ch = 0, baseDirty = true, frame = 0;
+    var moved = false, patches = [], drawn = null, drawCost = 0, zoomT = 0; // what changed since the last picture: only the view, or only some spots
 
     // ---------- layout ----------
     root.classList.add("sb");
@@ -216,7 +217,7 @@
     function currentPageSafe() { return fitted ? currentPage() : 0; }
     function zoomAt(k, x, y) {
       var z = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, view.zoom * k)); k = z / view.zoom; view.zoom = z;
-      view.tx = x - (x - view.tx) * k; view.ty = y - (y - view.ty) * k; view.s *= k; clamp(); baseDirty = true; request();
+      view.tx = x - (x - view.tx) * k; view.ty = y - (y - view.ty) * k; view.s *= k; clamp(); moved = true; request();
     }
     function clamp() {
       var totalH = (pages.length * (H + GAP) - GAP) * view.s, pw = W * view.s;
@@ -224,8 +225,8 @@
       view.ty = Math.min(inset + 16, Math.max(Math.min(inset + 16, ch - totalH - 16), view.ty));
     }
     // The top of the page starts below the tool row, and slides under it when you scroll.
-    function setInset(px) { px = Math.max(0, Math.round(px) || 0); if (px === inset) return; view.ty += px - inset; inset = px; if (!fitted) return; clamp(); baseDirty = true; request(); }
-    function scrollToPage(i) { view.ty = inset + 16 - pageTop(i) * view.s; clamp(); baseDirty = true; request(); }
+    function setInset(px) { px = Math.max(0, Math.round(px) || 0); if (px === inset) return; view.ty += px - inset; inset = px; if (!fitted) return; clamp(); moved = true; request(); }
+    function scrollToPage(i) { view.ty = inset + 16 - pageTop(i) * view.s; clamp(); moved = true; request(); }
 
     // ---------- strokes ----------
     // Pictures are loaded once and shared by every board on the page.
@@ -248,7 +249,7 @@
       sel = { p: p, items: [im] }; request(); // selected: drag it into place, resize or rotate it
     }
     function strokeSize(k, i) { return SIZES[SIZES[k] ? k : k === "hl" ? "hl" : "line"][i]; }
-    function textSize(s) { return s <= 3 ? 22 : s <= 6 ? 32 : 48; }
+    function textSize(s) { return s === 1 ? 15 : s <= 3 ? 22 : s <= 6 ? 32 : 48; }
     // A box around a stroke (shapes and text are erased by touching their box).
     function bbox(st) {
       var a = st.pts[0], b = st.pts[st.pts.length - 1];
@@ -288,7 +289,7 @@
         for (var i = 1; i < o.length; i++) { var a = o[i], b = o[(i + 1) % o.length]; p.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
         p.closePath();
       }
-      if (!st._live) st._path = p;
+      if (!st._live || st._fixed) st._path = p; // _fixed: someone else's unfinished line, replaced whole at each update
       return p;
     }
     function drawStroke(c, st) {
@@ -308,7 +309,7 @@
         var fs = textSize(st.s); c.fillStyle = st.c; c.font = "500 " + fs + "px Figtree, system-ui, sans-serif"; c.textBaseline = "top";
         var x = st.pts[0][0], y = st.pts[0][1];
         textRows(st).forEach(function (r) { // maths is drawn (plain text until it is ready); each row is as tall as it needs
-          if (r.img) c.drawImage(r.img.el, x, y + (r.h - r.img.h * fs) / 2, r.w, r.img.h * fs); else c.fillText(r.t, x, y);
+          if (r.img) c.drawImage(r.img.el, x, y + (r.h - r.img.h * fs) / 2, r.w, r.img.h * fs); else { if (st.s === 1) { c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 4; c.lineJoin = "round"; c.strokeText(r.t, x, y); } c.fillText(r.t, x, y); } // small numbers on axes keep a white edge, so lines never run through them
           y += r.h;
         });
         return;
@@ -397,40 +398,92 @@
       for (yy = step * 4; yy < H; yy += step * 4) { c.moveTo(0, yy); c.lineTo(W, yy); }
       c.stroke();
     }
-    function renderBase() {
-      bctx.setTransform(1, 0, 0, 1, 0, 0);
-      if (opts.transparent) bctx.clearRect(0, 0, base.width, base.height); // an annotation layer over another tool
-      else { bctx.fillStyle = getComputedStyle(stage).getPropertyValue("--sb-desk").trim() || "#e9eef6"; bctx.fillRect(0, 0, base.width, base.height); }
+    function ox() { return Math.round(view.tx * dpr); }
+    function oy() { return Math.round(view.ty * dpr); }
+    function pageY(i) { return pageTop(i) * view.s * dpr + oy(); }
+    // The box a stroke covers on its page, with room for its thickness and turning.
+    function area(st) {
+      if (st._box && st._boxN === mathN) return st._box;
+      var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, pad = st.s + 4, k = st.k;
+      if (k === "text") { var b = bbox(st); x0 = b[0]; y0 = b[1]; x1 = b[2]; y1 = b[3]; pad = 14; }
+      else st.pts.forEach(function (q) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; });
+      if (k === "arrow") pad = Math.max(18, st.s * 4.2);
+      if (st.r) { var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, R = Math.hypot(x1 - x0, y1 - y0); x0 = cx - R; x1 = cx + R; y0 = cy - R; y1 = cy + R; }
+      var box = [x0 - pad, y0 - pad, x1 + pad, y1 + pad]; if (!st._live) { st._box = box; st._boxN = mathN; } return box;
+    }
+    function patch(p, st) { // only this spot needs drawing again
+      if (baseDirty) return; patches.push({ p: p, b: area(st) }); if (patches.length > 60) baseDirty = true;
+    }
+    // Draws one part of the picture (in screen pixels): the desk, the paper and every stroke that touches it.
+    function drawPart(X, Y, WD, HT) {
+      X = Math.max(0, Math.floor(X)); Y = Math.max(0, Math.floor(Y)); WD = Math.min(base.width, Math.ceil(WD)) - X; HT = Math.min(base.height, Math.ceil(HT)) - Y; if (WD <= 0 || HT <= 0) return;
+      var k = view.s * dpr, O = ox();
+      bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.save(); bctx.beginPath(); bctx.rect(X, Y, WD, HT); bctx.clip();
+      if (opts.transparent) bctx.clearRect(X, Y, WD, HT); // an annotation layer over another tool
+      else { bctx.fillStyle = desk || (desk = getComputedStyle(stage).getPropertyValue("--sb-desk").trim() || "#e9eef6"); bctx.fillRect(X, Y, WD, HT); }
       for (var i = 0; i < pages.length; i++) {
-        var top = pageTop(i) * view.s + view.ty;
-        if (top > ch || top + H * view.s < 0) continue;
-        bctx.setTransform(view.s * dpr, 0, 0, view.s * dpr, view.tx * dpr, top * dpr);
-        if (!opts.transparent) { bctx.save(); bctx.shadowColor = "rgba(12,29,58,.18)"; bctx.shadowBlur = 8 * view.s; bctx.fillStyle = "#fff"; bctx.fillRect(0, 0, W, H); bctx.restore(); }
+        var top = pageY(i), edge = 10 * k;
+        if (top - edge > Y + HT || top + H * k + edge < Y) continue;
+        bctx.setTransform(k, 0, 0, k, O, top);
+        if (!opts.transparent) { bctx.fillStyle = "rgba(12,29,58,.05)"; for (var e = 3; e; e--) bctx.fillRect(-e, -e + 1, W + 2 * e, H + 2 * e); bctx.fillStyle = "#fff"; bctx.fillRect(0, 0, W, H); } // a soft edge (a blurred shadow here was slow)
         bctx.save(); bctx.beginPath(); bctx.rect(0, 0, W, H); bctx.clip();
         if (!opts.transparent) drawPaper(bctx, paper);
+        var x0 = (X - O) / k, x1 = (X + WD - O) / k, y0 = (Y - top) / k, y1 = (Y + HT - top) / k;
+        var see = pages[i].strokes.filter(function (st) { if (st._hidden) return false; var q = area(st); return q[0] <= x1 && q[2] >= x0 && q[1] <= y1 && q[3] >= y0; });
         // Pictures (PDF pages, graphs) first, so writing always sits on top of them.
-        pages[i].strokes.forEach(function (st) { if (!st._hidden && st.k === "img") drawStroke(bctx, st); });
-        pages[i].strokes.forEach(function (st) { if (!st._hidden && st.k !== "img") drawStroke(bctx, st); });
+        see.forEach(function (st) { if (st.k === "img") drawStroke(bctx, st); });
+        see.forEach(function (st) { if (st.k !== "img") drawStroke(bctx, st); });
         bctx.restore();
       }
-      baseDirty = false;
+      bctx.restore();
     }
+    var desk = "";
+    // Keeps what is already drawn and adds only what is new, so a page full of writing is as quick as an empty one.
+    function renderBase() {
+      var O = ox(), Q = oy(), w = base.width, hh = base.height, d = drawn, keep = d && d.w === w && d.h === hh && d.dpr === dpr && !baseDirty;
+      if (keep && d.s !== view.s) { // zooming: stretch the picture while the fingers move, then draw it sharp
+        if (drawCost > 7) {
+          var z = view.s / d.s, t = other(); t.fillStyle = desk || "#e9eef6"; if (opts.transparent) t.clearRect(0, 0, w, hh); else t.fillRect(0, 0, w, hh);
+          t.setTransform(z, 0, 0, z, O - d.x * z, Q - d.y * z); t.drawImage(d.cv, 0, 0); t.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.setTransform(1, 0, 0, 1, 0, 0); if (opts.transparent) ctx.clearRect(0, 0, w, hh); ctx.drawImage(t.canvas, 0, 0);
+          clearTimeout(zoomT); zoomT = setTimeout(function () { baseDirty = true; request(); }, 90); return true;
+        }
+        keep = false;
+      }
+      if (keep) {
+        var dx = O - d.x, dy = Q - d.y;
+        if (Math.abs(dx) >= w || Math.abs(dy) >= hh) keep = false;
+        else if (dx || dy) { // scrolling: slide the picture and draw the strip that came into view
+          var n = other(); n.clearRect(0, 0, w, hh); n.drawImage(base, dx, dy); var old = base; base = n.canvas; bctx = n; spare = old; d.cv = base;
+          d.x = O; d.y = Q;
+          if (dy > 0) drawPart(0, 0, w, dy); else if (dy < 0) drawPart(0, hh + dy, w, hh);
+          if (dx > 0) drawPart(0, 0, dx, hh); else if (dx < 0) drawPart(w + dx, 0, w, hh);
+        }
+      }
+      if (!keep) {
+        clearTimeout(zoomT); var t0 = performance.now(); desk = ""; drawPart(0, 0, w, hh); drawCost = performance.now() - t0;
+        drawn = { cv: base, x: O, y: Q, s: view.s, dpr: dpr, w: w, h: hh };
+      } else if (patches.length) { var k = view.s * dpr; patches.forEach(function (q) { var top = pageY(q.p); drawPart(q.b[0] * k + O - 1, q.b[1] * k + top - 1, q.b[2] * k + O + 1, q.b[3] * k + top + 1); }); }
+      patches = []; baseDirty = moved = false; return false;
+    }
+    var spare = null;
+    function other() { if (!spare) spare = document.createElement("canvas"); if (spare.width !== base.width || spare.height !== base.height) { spare.width = base.width; spare.height = base.height; } var c = spare.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); return c; }
     function request() { if (!frame) frame = requestAnimationFrame(render); }
     // The browser pauses drawing when this window is covered or minimised. The class recording calls this, so its picture never stands still.
     function flush() { if (frame) { cancelAnimationFrame(frame); render(); } }
+    var renders = 0;
     function render() {
       frame = 0;
-      if (!cw) return;
-      if (baseDirty) renderBase();
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(base, 0, 0);
+      if (!cw) return; renders++;
+      if (!(baseDirty || moved || patches.length) || !renderBase()) { ctx.setTransform(1, 0, 0, 1, 0, 0); if (opts.transparent) ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(base, 0, 0); }
       if (live && live.st) {
-        ctx.setTransform(view.s * dpr, 0, 0, view.s * dpr, view.tx * dpr, (pageTop(live.p) * view.s + view.ty) * dpr);
+        ctx.setTransform(view.s * dpr, 0, 0, view.s * dpr, ox(), pageY(live.p));
         ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); drawStroke(ctx, live.shape || live.st); ctx.restore();
       }
       var now = Date.now(), again = false;
       Object.keys(remoteLive).forEach(function (k) {
         var rl = remoteLive[k]; if (!pages[rl.p]) return;
-        ctx.setTransform(view.s * dpr, 0, 0, view.s * dpr, view.tx * dpr, (pageTop(rl.p) * view.s + view.ty) * dpr);
+        ctx.setTransform(view.s * dpr, 0, 0, view.s * dpr, ox(), pageY(rl.p));
         ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); drawStroke(ctx, rl.st); ctx.restore();
       });
       Object.keys(cursors).forEach(function (k) { // other people's pointers, with their name
@@ -495,10 +548,14 @@
       else if (a.t === "paper") { paper = back ? a.from : a.to; }
     }
     var counter = 0;
-    function act(a) { apply(a, false); emit(a, false); undo.push(a); if (undo.length > 200) undo.shift(); redo = []; changed(); }
+    function spots(a) { // what a change touched: a few strokes, or (pages, paper) everything
+      var list = !a ? null : a.t === "add" ? [a.st] : a.t === "erase" || a.t === "clear" ? a.strokes : a.t === "move" ? a.from.concat(a.to) : null;
+      if (!list) baseDirty = true; else { moved = true; list.forEach(function (st) { patch(a.p, st); }); }
+    }
+    function act(a) { apply(a, false); emit(a, false); undo.push(a); if (undo.length > 200) undo.shift(); redo = []; changed(a); }
     function doUndo() { if (readOnly) return; if (gt) { gReset(); return; } // half-drawn geometry: just drop it
-      var a = undo.pop(); if (!a) return; apply(a, true); emit(a, true); redo.push(a); changed(); }
-    function doRedo() { if (readOnly) return; var a = redo.pop(); if (!a) return; apply(a, false); emit(a, false); undo.push(a); changed(); }
+      var a = undo.pop(); if (!a) return; apply(a, true); emit(a, true); redo.push(a); changed(a); }
+    function doRedo() { if (readOnly) return; var a = redo.pop(); if (!a) return; apply(a, false); emit(a, false); undo.push(a); changed(a); }
     // The server takes at most 500 ids in one message, so a big erase goes out in parts.
     function sendDel(list) { for (var i = 0; i < list.length; i += 500) send({ t: "del", ids: list.slice(i, i + 500).map(function (st) { return st.id; }) }); }
     // Live mode: tell the others. Undoing a new stroke deletes it; undoing an erase puts the strokes back.
@@ -522,7 +579,7 @@
       var pts = []; for (var i = 0; i + 2 < o.f.length; i += 3) pts.push([o.f[i], o.f[i + 1], o.f[i + 2]]);
       return { id: o.id, by: o.by, k: o.k, c: o.c, s: o.s, pr: !!o.pr, pts: pts, t: o.t, r: o.r || 0, _n: o.n || ++counter };
     }
-    function changed() { clamp(); baseDirty = true; paint(); request(); if (opts.onChange) try { opts.onChange(); } catch (e) { if (window.console) console.error(e); } }
+    function changed(a) { clamp(); spots(a); paint(); request(); if (opts.onChange) try { opts.onChange(); } catch (e) { if (window.console) console.error(e); } }
 
 
     // ---------- select, lasso, move, resize, rotate, copy and paste ----------
@@ -596,7 +653,7 @@
       selBar.hidden = !sel || !!drag || readOnly;
       if (!sel) return;
       if (drag && drag.preview) {
-        ctx.setTransform(view.s * dpr, 0, 0, view.s * dpr, view.tx * dpr, (pageTop(sel.p) * view.s + view.ty) * dpr);
+        ctx.setTransform(view.s * dpr, 0, 0, view.s * dpr, ox(), pageY(sel.p));
         drag.preview.forEach(function (st) { st._path = null; drawStroke(ctx, st); });
       }
       var H2 = handles();
@@ -725,9 +782,11 @@
           }
         }
       }
-      if (opts.onLive && live && live.st) opts.onLive({ st: ser(live.st, live.p) });
+      if (live && live.st) sayLive();
       request();
     }
+    var liveT = 0; // the line being written is packed for the others about 15 times a second, not at every movement
+    function sayLive() { if (!liveT && opts.onLive) liveT = setTimeout(function () { liveT = 0; if (live && live.st) opts.onLive({ st: ser(live.shape || live.st, live.p) }); }, 60); }
     var holdTimer = 0;
     function armHold() {
       clearTimeout(holdTimer);
@@ -759,7 +818,7 @@
       clearTimeout(holdTimer);
       if (l.shape) l.st = l.shape; // the stroke snapped to a shape while the pen was held still
       if (opts.onLive) opts.onLive(null);
-      delete l.st._live; l.st._path = null;
+      delete l.st._live; l.st._path = l.st._box = null;
       if (SHAPES[l.st.k] && Math.hypot(l.st.pts[1][0] - l.st.pts[0][0], l.st.pts[1][1] - l.st.pts[0][1]) < 2) { request(); return; }
       act({ t: "add", p: l.p, st: l.st });
     }
@@ -773,24 +832,23 @@
       return list.length;
     }
     function eraseAt(x, y, p) {
-      var rad = SIZES.eraser[sizeIx], hit = false;
+      var rad = SIZES.eraser[sizeIx];
       pages[p].strokes.forEach(function (st) {
         if (st._hidden) return;
         if (opts.canErase && !opts.canErase(st)) return;
         if (st.k === "img") return; // pictures are removed with "Clear this page", not the eraser
         if (st.k !== "pen" && st.k !== "hl" && st.k !== "line") {
           var bb = bbox(st), pad = rad + st.s;
-          if (x >= bb[0] - pad && x <= bb[2] + pad && y >= bb[1] - pad && y <= bb[3] + pad) { st._hidden = true; erasing.strokes.push(st); hit = true; }
+          if (x >= bb[0] - pad && x <= bb[2] + pad && y >= bb[1] - pad && y <= bb[3] + pad) { st._hidden = true; erasing.strokes.push(st); patch(p, st); }
           return;
         }
         var reach = rad + st.s / 2, pts = st.pts;
         for (var i = 0; i < pts.length; i++) {
           var a = pts[i], b = pts[i + 1] || a, dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
           var t = L ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)) : 0;
-          if (Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y) <= reach) { st._hidden = true; erasing.strokes.push(st); hit = true; break; }
+          if (Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y) <= reach) { st._hidden = true; erasing.strokes.push(st); patch(p, st); break; }
         }
       });
-      if (hit) baseDirty = true;
       request();
     }
 
@@ -850,7 +908,7 @@
         if (pan && pan.pinch && ids.length >= 2) {
           var t0 = touches[ids[0]], t1 = touches[ids[1]], d = Math.hypot(t0.x - t1.x, t0.y - t1.y), mx = (t0.x + t1.x) / 2, my = (t0.y + t1.y) / 2;
           view.tx += mx - pan.mx; view.ty += my - pan.my;
-          if (pan.d > 10) zoomAt(d / pan.d, mx, my); else { clamp(); baseDirty = true; request(); }
+          if (pan.d > 10) zoomAt(d / pan.d, mx, my); else { clamp(); moved = true; request(); }
           pan.d = d; pan.mx = mx; pan.my = my; return;
         }
       }
@@ -858,7 +916,7 @@
       if (gt && gMove(e, at)) return;
       if (drag || lasso) { selMove(at, e); return; }
       if (live && live.down && !live.moved && Math.hypot(at.x - live.down.x, at.y - live.down.y) > 6) { live.moved = true; clearTimeout(pickTimer); }
-      if (pan && !pan.pinch) { view.tx += at.x - pan.x; view.ty += at.y - pan.y; pan.x = at.x; pan.y = at.y; clamp(); baseDirty = true; request(); return; }
+      if (pan && !pan.pinch) { view.tx += at.x - pan.x; view.ty += at.y - pan.y; pan.x = at.x; pan.y = at.y; clamp(); moved = true; request(); return; }
       if ((live && live.id === e.pointerId) || erasing) { moveStroke(e); return; }
       if (tool === "eraser" && e.pointerType !== "touch") { hover = at; request(); }
       // The laser shows only while pressing (pen touching or mouse button held), never on hover.
@@ -886,7 +944,7 @@
       if (e.ctrlKey || e.metaKey) { zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0025)), at.x, at.y); return; } // trackpad pinch arrives as ctrl+wheel
       var k = e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? ch : 1;
       view.tx -= (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * k; if (!(e.shiftKey && !e.deltaX)) view.ty -= e.deltaY * k;
-      clamp(); baseDirty = true; request();
+      clamp(); moved = true; request();
     }, { passive: false });
     root.addEventListener("keydown", function (e) {
       if (e.target !== root && e.target !== cv) return;
@@ -1098,7 +1156,7 @@
       if (!gOpt.letters) return null; var used = {}; pages[p].strokes.forEach(function (st) { if (st.k === "text" && /^[A-Z]$/.test(st.t || "")) used[st.t] = 1; });
       return "ABCDEFGHIJKLMNPQRSTUVWXYZ".split("").filter(function (x) { return !used[x]; });
     }
-    function gBuild(pts) { return GEOM.build(gt.tool, pts, { s: Math.min(4, penW || SIZES.line[sizeIx]), unit: gOpt.unit, letters: gt.letters, line: gt.line }); }
+    function gBuild(pts) { return GEOM.build(gt.tool, pts, { s: Math.min(4, penW || SIZES.line[sizeIx]), unit: gOpt.unit, letters: gt.letters, line: gt.line, w: W, h: H }); }
     function gCommit() {
       var id = "g" + newId().slice(0, 9), list = gBuild(gt.pts).map(function (o, i) {
         var st = { id: id + "_" + i, by: opts.me, k: o.k, c: color, s: o.s, pr: !!o.pr, pts: o.pts.map(function (q) { return [r1(q[0]), r1(q[1]), 0.5]; }), _n: ++counter }; if (o.t) st.t = o.t; return st; });
@@ -1125,7 +1183,7 @@
       if (gt.pts.length >= d.n) gCommit(); else { gHint(); request(); } return true;
     }
     function drawGt() {
-      if (!gt || !gDef()) return; var c = ctx; c.save(); c.setTransform(view.s * dpr, 0, 0, view.s * dpr, view.tx * dpr, (view.ty + pageTop(gt.p) * view.s) * dpr);
+      if (!gt || !gDef()) return; var c = ctx; c.save(); c.setTransform(view.s * dpr, 0, 0, view.s * dpr, ox(), pageY(gt.p));
       if (gt.line) { c.strokeStyle = "rgba(47,111,214,.45)"; c.lineWidth = 10; c.lineCap = "round"; c.beginPath(); c.moveTo(gt.line[0][0], gt.line[0][1]); c.lineTo(gt.line[1][0], gt.line[1][1]); c.stroke(); }
       var pts = gt.pts.slice(); if (gt.cur && pts.length < gDef().n) pts.push(gt.cur.slice(0, 2));
       if (pts.length >= Math.min(2, gDef().n)) { c.globalAlpha = 0.75; gBuild(pts).forEach(function (o) { o.c = color; o._live = true; drawStroke(c, o); }); c.globalAlpha = 1; }
@@ -1240,17 +1298,19 @@
     }
     function ensurePages(n) { var grew = false; while (pages.length < n) { pages.push({ strokes: [] }); grew = true; } return grew; }
     function expectPages() { wantPage = true; }
-    function endLive(by) { var l = remoteLive[by]; if (!l) return; if (l.ed && !(textBox && textBox.old === l.ed)) l.ed._hidden = false; delete remoteLive[by]; baseDirty = true; request(); }
+    function endLive(by) { var l = remoteLive[by]; if (!l) return; if (l.ed && !(textBox && textBox.old === l.ed)) l.ed._hidden = false; delete remoteLive[by]; if (l.ed) patch(l.p, l.ed); request(); } // the line being written lies on top: the page under it stays as it is
     function remote(op) {
       if (op.t === "add") {
-        ensurePages(op.st.pg + 1);
+        var grew = ensurePages(op.st.pg + 1); if (grew) baseDirty = true;
         var exists = pages[op.st.pg].strokes.some(function (x) { return x.id === op.st.id; });
-        if (!exists) pages[op.st.pg].strokes.push(unser(op.st));
+        var fresh = exists ? null : unser(op.st); if (fresh) { pages[op.st.pg].strokes.push(fresh); patch(op.st.pg, fresh); }
         endLive(op.st.by); // it is finished, so the "being typed" copy goes
+        clamp(); moved = true; if (grew) paint(); request(); return;
       } else if (op.t === "del") {
         var gone = {}; op.ids.forEach(function (id) { gone[id] = 1; });
-        pages.forEach(function (pg) { pg.strokes = pg.strokes.filter(function (x) { return !gone[x.id]; }); });
+        pages.forEach(function (pg, i) { pg.strokes = pg.strokes.filter(function (x) { if (!gone[x.id]) return true; patch(i, x); return false; }); });
         if (sel) { sel.items = sel.items.filter(function (x) { return !gone[x.id]; }); if (!sel.items.length) sel = null; }
+        request(); return;
       } else if (op.t === "repage") { // a page inserted or deleted in the middle: everything after it moves
         if (op.op === "ins") pages.splice(op.at, 0, { strokes: [] }); else if (pages.length > 1) pages.splice(op.at, 1);
         ensurePages(op.pages); sel = null;
@@ -1261,8 +1321,8 @@
       } else if (op.t === "paper") { paper = op.to; }
       else if (op.t === "live") {
         endLive(op.by);
-        if (op.st) { var st = unser(op.st); st._live = true; var ed = null;
-          if (op.ed && pages[op.st.pg]) { ed = pages[op.st.pg].strokes.filter(function (x) { return x.id === op.ed; })[0] || null; if (ed) { ed._hidden = true; baseDirty = true; } }
+        if (op.st) { var st = unser(op.st); st._live = st._fixed = true; var ed = null;
+          if (op.ed && pages[op.st.pg]) { ed = pages[op.st.pg].strokes.filter(function (x) { return x.id === op.ed; })[0] || null; if (ed) { ed._hidden = true; patch(op.st.pg, ed); } }
           remoteLive[op.by] = { p: op.st.pg, st: st, id: op.st.id, ed: ed }; }
         request(); return;
       } else if (op.t === "laser") { trail(op.by, op.pg, op.x, op.y); request(); return; }
@@ -1273,7 +1333,7 @@
         if (op.ids && op.ids.length && pages[op.pg]) {
           var mv = {}; op.ids.forEach(function (id) { mv[id] = 1; });
           var keep = [], go = [];
-          pages[op.pg].strokes.forEach(function (x) { if (mv[x.id]) { x.pts.forEach(function (q) { q[1] = Math.round((q[1] + op.off) * 10) / 10; }); (op.move ? go : keep).push(x); } else keep.push(x); });
+          pages[op.pg].strokes.forEach(function (x) { if (mv[x.id]) { x.pts.forEach(function (q) { q[1] = Math.round((q[1] + op.off) * 10) / 10; }); x._path = x._box = null; (op.move ? go : keep).push(x); } else keep.push(x); });
           pages[op.pg].strokes = keep; if (go.length) pages[op.pg + 1].strokes = pages[op.pg + 1].strokes.concat(go);
         }
         sel = null;
@@ -1291,13 +1351,13 @@
     function setView(v) {
       if (!v || !cw) return;
       view.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, v.z)); view.s = fitScale() * view.zoom;
-      view.tx = cw / 2 - v.cx * view.s; view.ty = inset - v.ty * view.s; clamp(); baseDirty = true; request();
+      view.tx = cw / 2 - v.cx * view.s; view.ty = inset - v.ty * view.s; clamp(); moved = true; request();
     }
 
     if (opts.data) setData(opts.data);
     paint();
     return {
-      load: load, remote: remote, setReadOnly: setReadOnly, getView: getView, setView: setView, setInset: setInset, flush: flush,
+      load: load, remote: remote, setReadOnly: setReadOnly, getView: getView, setView: setView, setInset: setInset, flush: flush, drawn: function () { return renders; },
       clearCursors: function () { cursors = {}; request(); },
       // People still here (ids): anything half-typed by someone who left is taken away.
       keepLive: function (ids) { Object.keys(remoteLive).forEach(function (k) { if (ids.indexOf(Number(k)) < 0) endLive(k); }); },
@@ -1323,7 +1383,7 @@
       },
       // Pointers seen in the last 15 s: [{ by, name, teacher }]; findCursor(by) centres the view on that person.
       cursorList: function () { var now = Date.now(); return Object.keys(cursors).filter(function (k) { return now - cursors[k].t < 15000; }).map(function (k) { return { by: k, name: cursors[k].name, teacher: !!cursors[k].teacher }; }); },
-      findCursor: function (by) { var c = cursors[by]; if (!c || !pages[c.p]) return false; view.tx = cw / 2 - c.x * view.s; view.ty = ch / 2 - (pageTop(c.p) + c.y) * view.s; clamp(); baseDirty = true; request(); return true; },
+      findCursor: function (by) { var c = cursors[by]; if (!c || !pages[c.p]) return false; view.tx = cw / 2 - c.x * view.s; view.ty = ch / 2 - (pageTop(c.p) + c.y) * view.s; clamp(); moved = true; request(); return true; },
       addImage: addImage, expectPages: expectPages, page: { w: W, h: H }, scrollToPage: scrollToPage, currentPage: function () { return currentPage(); },
       getData: getData, setData: setData, toImages: toImages,
       isEmpty: function () { return pages.every(function (p) { return !p.strokes.length; }); },
