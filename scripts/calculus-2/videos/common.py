@@ -11,3 +11,28 @@ def note(s,t): return f'<p data-s={s} style="margin:50px 0 0;font-size:46px">{t}
 def quote(t): return f'<h2 style="font-size:92px;max-width:1500px;color:#0f47a1">{t}</h2>'
 def end(items,nxt): return '<h2 style="font-size:92px">Remember</h2>'+li(items)+f'<p data-s={len(items)} style="margin-top:60px;font-size:46px;color:#dbe7fb">Next: {nxt}</p>'
 def code(t): return f'<pre style="background:#0a2f6e;color:#fff;border-radius:26px;padding:44px 50px;font:400 40px/1.5 monospace;margin:0">{t}</pre>'
+
+B,O,G,R,K="#0f47a1","#e0751a","#1f7a4d","#b3261e","#0c1d3a"
+def plot(xr,yr,items,w=1680,h=620,ticks=(),yt=()):
+    """SVG graph. items: (kind, data, colour, step, ...) with kind fn (f,a,b) · dots [(x,y)] · line [(x,y)] · fill [(x,y)] · text (x,y,words) · h y (dashed level line)."""
+    X=lambda x:70+(w-110)*(x-xr[0])/(xr[1]-xr[0]); Y=lambda y:h-50-(h-80)*(y-yr[0])/(yr[1]-yr[0]); P=lambda q:" ".join(f"{X(a):.1f},{Y(b):.1f}" for a,b in q)
+    o=f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" font-family="F" font-size="32" font-weight="700"><path d="M70,{Y(max(yr[0],0)):.1f} H{w-30} M{X(max(xr[0],0)):.1f},20 V{h-50}" stroke="#53657f" stroke-width="3" fill="none"/>'
+    for t in ticks: o+=f'<text x="{X(t):.1f}" y="{Y(max(yr[0],0))+38:.1f}" text-anchor="middle" fill="#53657f" font-size="28">{t}</text>'
+    for t in yt: o+=f'<text x="{X(max(xr[0],0))-12:.1f}" y="{Y(t)+10:.1f}" text-anchor="end" fill="#53657f" font-size="28">{t}</text>'
+    for k,d,c,s in items:
+        o+=f'<g data-s="{s}">'
+        if k=="fn":
+            f,a,b=d; q=[(a+(b-a)*i/300,f(a+(b-a)*i/300)) for i in range(301)]; q=[(x,y) for x,y in q if yr[0]-.02<=y<=yr[1]]; o+=f'<polyline points="{P(q)}" fill="none" stroke="{c}" stroke-width="6"/>'
+        elif k=="line": o+=f'<polyline points="{P(d)}" fill="none" stroke="{c}" stroke-width="4"/>'
+        elif k=="fill": o+=f'<polygon points="{P(d)}" fill="{c}" fill-opacity=".22" stroke="{c}" stroke-width="3"/>'
+        elif k=="dots": o+="".join(f'<circle cx="{X(a):.1f}" cy="{Y(b):.1f}" r="10" fill="{c}"/>' for a,b in d)
+        elif k=="h": o+=f'<line x1="70" x2="{w-30}" y1="{Y(d):.1f}" y2="{Y(d):.1f}" stroke="{c}" stroke-width="5" stroke-dasharray="16 12"/>'
+        elif k=="text": o+=f'<text x="{X(d[0]):.1f}" y="{Y(d[1]):.1f}" fill="{c}" font-size="38">{d[2]}</text>'
+        o+='</g>'
+    return o+'</svg>'
+def h2(t,mb=36): return f'<h2 style="margin-bottom:{mb}px">{t}</h2>'
+def good(s,t,top=36): return f'<p class=ok data-s={s} style="font-size:54px;margin:{top}px 0 0;text-align:center">{t}</p>'
+def bad(s,t,top=36): return f'<p data-s={s} style="font-size:54px;margin:{top}px 0 0;text-align:center;color:#b3261e;font-weight:700">{t}</p>'
+def say(s,t,fs=44,top=24): return f'<p class=m data-s={s} style="font-size:{fs}px;margin:{top}px 0 0;text-align:center">{t}</p>'
+def remember(items): return h2("Remember",50)+li(list(enumerate(items)))
+def turn(t,qs,fs=72): return h2("Your turn",40)+eq(t,0,fs)+'<div style="margin-top:50px">'+li([(i+1,q) for i,q in enumerate(qs)])+'</div>'
