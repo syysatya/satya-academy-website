@@ -252,9 +252,9 @@ body.embedv .cb-rail,body.embedv .cb-pill,body.embedv .pband,body.embedv .cb-sid
 body.v2 #board .sb-stage{--sb-desk:#ffffff}
 /* On board pages the tool row lies over the paper, slightly see-through; the page starts below it (setInset). Other tabs keep it above. */
 .cb-left.float .dock{position:absolute;top:0;left:0;right:0;background:none;pointer-events:none}.cb-left.float .dock>*{pointer-events:auto}
-.cb-left.float :is(.pband,.tbx){background:rgba(11,34,67,.8);box-shadow:0 2px 10px rgba(12,29,58,.18)}.cb-left.float .cb-pill{background:rgba(22,58,104,.85)}
-/* Each tool group sits against its own edge and can be tucked into it with the small arrow. */
-body.v2 .dock:not(.two){padding-left:0;padding-right:0}.dock.two{padding-left:0;padding-right:0}.dock .pband{border-radius:0 14px 14px 0}.dock .tbx{border-radius:14px 0 0 14px}
+.dock :is(.pband,.tbx){background:#163a68}.cb-left.float :is(.pband,.tbx,.cb-pill){background:rgba(22,58,104,.85);box-shadow:0 2px 10px rgba(12,29,58,.18)}
+/* Pens, mic/camera and geometry: three bands of the same look. The small arrow tucks a group towards its own side. */
+.dock :is(.pband,.tbx){border-radius:999px}
 .dock .tuck{flex:none;width:20px;height:34px;padding:0;border:0;border-radius:8px;background:none;color:#b9cdea;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2px}.dock .tuck svg{width:14px;height:14px;flex:none}.dock .tuck .ti{display:none}
 .dock .tucked{padding:0 3px}.dock .tucked>:not(.tuck){display:none!important}.dock .tucked .tuck{width:44px}.dock .tucked .tuck .ti{display:block;width:20px;height:20px}.dock .tucked .tuck .ch{transform:rotate(180deg)}
 body.stu #dot.on,body.stu #dot.on+#state,body.stu #netchip:not(.cn-fair):not(.cn-bad),body.stu #r-keys{display:none!important} /* students: the connection shows only when something is wrong */
@@ -264,7 +264,7 @@ body.v2 .cb-exit{display:none} /* the full screen icon on the right also leaves 
 body.v2 .cb-pnav{background:rgba(13,39,72,.92);border:0;color:#fff;border-radius:999px;padding:4px 8px;top:calc(var(--dk,0px) + 10px);bottom:auto;left:auto;right:62px;transform:none}
 .cb-scrload{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#0c1d3a;color:#fff;font-size:15px;text-align:center}.cb-scrload[hidden]{display:none}
 .cb-scrload i{display:block;width:38px;height:38px;margin:0 auto 12px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:cbspin .8s linear infinite}@keyframes cbspin{to{transform:rotate(360deg)}}
-.cb-menu{position:fixed;z-index:60;width:max-content;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;background:#fff;color:#0c1d3a;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:8px;font-size:13px;z-index:9}
+.cb-menu{position:fixed;z-index:60;width:max-content;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;background:#fff;color:#0c1d3a;border-radius:12px;box-shadow:0 6px 22px rgba(12,29,58,.25);padding:8px;font-size:13px}
 .cb-menu[hidden]{display:none}.cb-menu td{vertical-align:top}.cb-menu td:last-child{white-space:normal;min-width:120px}.cb-menu table{border-collapse:collapse;width:100%}.cb-menu td{padding:3px 6px}.cb-menu kbd{color:#0c1d3a;background:#eef3fb;border:1px solid #dbe4f1;border-radius:5px;padding:1px 6px;font:600 12px system-ui;white-space:nowrap}
 .cb-menu button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:7px 9px;font:inherit;cursor:pointer;color:inherit}.cb-menu button:hover{background:#eef3fb}
 body.v2 .cb-pnav .btn{background:none!important;border:0!important;color:#fff!important;width:26px;height:26px;min-width:0;padding:0;border-radius:50%!important}
