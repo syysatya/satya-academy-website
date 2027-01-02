@@ -166,6 +166,12 @@ def pics():
     c = Chart(0, 60, 4, t(*range(0, 61, 5)), size=(500, 280), xname="points", alt="Two box plots").box(10, 20, 25, 40, 50, 1.8).box(15, 22, 30, 34, 45); c.top += [c.text(1, 3, "Team A", 0, 5, 14, "start", NAVY), c.text(1, 1.2, "Team B", 0, 5, 14, "start", NAVY)]; yield "10-5-boxes", c
     g = Graph(0, 10, 0, 30, (1, 5), alt="Scatterplot with a line of best fit"); g.line(2, 5, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 8), (2, 8), (3, 12), (4, 12), (5, 17), (6, 15), (7, 20), (8, 21), (9, 24))]; yield "10-6-scatter", g
     g = Graph(0, 5, 0, 90, (1, 10), alt="A line and an exponential curve"); g.line(10, 10, ORANGE); curve(g, lambda x: 10 * 2 ** x, 0, 5, BLUE); g.dot(0, 10).dot(1, 20); yield "10-7-growth", g
+    # Unit 11
+    g = par(lambda x: (x - 2) ** 2 - 3, (-2, 6, -4, 6), P); [g.dot(*q) for q in ((2, -3), (0, 1), (1, -2), (4, 1))]; yield "11-5-function", g
+    g = par(lambda x: x * x / 2 - 2, (-4, 6, -4, 8), "A parabola and a line"); g.line(1, 2, ORANGE).dot(-2, 0).dot(4, 6); yield "11-8-system", g
+    g = par(lambda x: 6 - 2 * (x - 1) ** 2, (-3, 5, -6, 7), P); g.dot(1, 6).dot(0, 4); yield "11-11-parabola", g
+    g = par(lambda x: 4 * .5 ** x + 1, (-2, 6, 0, 10), "A falling exponential graph"); g.line(0, 1, ORANGE, True).dot(0, 5).dot(1, 3); yield "11-12-decay", g
+    g = par(lambda x: -(x + 2) * (x - 1) * (x - 4) / 2, (-4, 6, -8, 8), "A cubic graph"); [g.dot(*q) for q in ((-2, 0), (1, 0), (4, 0), (0, -4))]; yield "11-13-cubic", g
     # Practice tests
     g = Graph(-3, 6, -5, 6, alt="A line"); g.line(2, -2).dot(0, -2).dot(3, 4); yield "t2-line", g
     g = Graph(0, 9, 0, 20, (1, 2), alt="Scatterplot with a line of best fit"); g.line(1.5, 4, ORANGE); [g.dot(x, y, color=BLUE) for x, y in ((1, 6.5), (2, 5.8), (3, 9.6), (5, 10.4), (6, 14.2), (7, 13.6), (8, 17))]; yield "t2-scatter", g

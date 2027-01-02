@@ -299,19 +299,45 @@ Decide to which population a result applies'),
   (92,'10.10 Evaluating statistical claims','Unit 10: Advanced – Problem Solving and Data Analysis',40,'Decide whether a study allows a general or a causal conclusion
 Find hidden reasons and weak points in a claim
 Check claims about rates, risks and graphs with numbers'),
-  (93,'11.1 Factoring quadratic and polynomial expressions','Unit 11: Advanced – Advanced Math',0,''),
-  (94,'11.2 Radicals and rational exponents','Unit 11: Advanced – Advanced Math',0,''),
-  (95,'11.3 Operations with polynomials','Unit 11: Advanced – Advanced Math',0,''),
-  (96,'11.4 Operations with rational expressions','Unit 11: Advanced – Advanced Math',0,''),
-  (97,'11.5 Nonlinear functions','Unit 11: Advanced – Advanced Math',0,''),
-  (98,'11.6 Isolating quantities','Unit 11: Advanced – Advanced Math',0,''),
-  (99,'11.7 Solving quadratic equations','Unit 11: Advanced – Advanced Math',0,''),
-  (100,'11.8 Linear and quadratic systems','Unit 11: Advanced – Advanced Math',0,''),
-  (101,'11.9 Radical, rational, and absolute value equations','Unit 11: Advanced – Advanced Math',0,''),
-  (102,'11.10 Quadratic and exponential word problems','Unit 11: Advanced – Advanced Math',0,''),
-  (103,'11.11 Quadratic graphs','Unit 11: Advanced – Advanced Math',0,''),
-  (104,'11.12 Exponential graphs','Unit 11: Advanced – Advanced Math',0,''),
-  (105,'11.13 Polynomial and other nonlinear graphs','Unit 11: Advanced – Advanced Math',0,''),
+  (93,'11.1 Factoring quadratic and polynomial expressions','Unit 11: Advanced – Advanced Math',45,'Factor expressions with a bracket, two letters or a cube
+Find all possible values of a constant from a factorization
+Use a factorization to find a value without solving'),
+  (94,'11.2 Radicals and rational exponents','Unit 11: Advanced – Advanced Math',45,'Solve equations with powers of the same base and with a common factor
+Simplify roots inside roots and roots with powers outside
+Rationalize denominators with two roots'),
+  (95,'11.3 Operations with polynomials','Unit 11: Advanced – Advanced Math',45,'Find single coefficients and the sum of all coefficients
+Write a polynomial in powers of a bracket
+Use identities for sums, differences and reciprocals'),
+  (96,'11.4 Operations with rational expressions','Unit 11: Advanced – Advanced Math',45,'Simplify fractions with several levels
+Split a fraction into quotient and remainder or into two simple fractions
+Use sums and products to find values'),
+  (97,'11.5 Nonlinear functions','Unit 11: Advanced – Advanced Math',45,'Find f(x) from a rule for f(x + 2) and work with f(f(x))
+Use function notation with letters as inputs
+Find domains with roots and denominators'),
+  (98,'11.6 Isolating quantities','Unit 11: Advanced – Advanced Math',40,'Rearrange formulas in which the variable is in two denominators
+Solve for x² or for a ratio
+Predict how a formula changes when its letters change'),
+  (99,'11.7 Solving quadratic equations','Unit 11: Advanced – Advanced Math',50,'Use the discriminant for a range of constants
+Use sum and product to find expressions in the solutions
+Solve equations that become quadratic after a substitution'),
+  (100,'11.8 Linear and quadratic systems','Unit 11: Advanced – Advanced Math',45,'Solve systems with circles and parabolas
+Find tangent lines and ranges of constants with the discriminant
+Read an inequality between two functions from a graph'),
+  (101,'11.9 Radical, rational, and absolute value equations','Unit 11: Advanced – Advanced Math',50,'Solve equations with two roots or several fractions
+Find constants from a given solution or number of solutions
+Recognize solutions that are not valid'),
+  (102,'11.10 Quadratic and exponential word problems','Unit 11: Advanced – Advanced Math',50,'Build quadratic models from a vertex or from changes of a price
+Find widths, times and lengths between two points of a parabola
+Compare exponential models with different periods'),
+  (103,'11.11 Quadratic graphs','Unit 11: Advanced – Advanced Math',45,'Decide signs of a, b and c from a graph or a description
+Reflect and move parabolas
+Find an equation from symmetry and an extreme value'),
+  (104,'11.12 Exponential graphs','Unit 11: Advanced – Advanced Math',45,'Find the equation of a shifted graph from an asymptote and points
+Rewrite shifts as factors and compare values
+Solve exponential equations that are quadratic or have one clear solution'),
+  (105,'11.13 Polynomial and other nonlinear graphs','Unit 11: Advanced – Advanced Math',50,'Find polynomials from graphs, zeros and remainders
+Use repeated factors and constants together
+Work with absolute value, root and rational graphs'),
   (106,'12.1 Area and volume','Unit 12: Advanced – Geometry and Trigonometry',0,''),
   (107,'12.2 Congruence, similarity, and angle relationships','Unit 12: Advanced – Geometry and Trigonometry',0,''),
   (108,'12.3 Right triangle trigonometry','Unit 12: Advanced – Geometry and Trigonometry',0,''),
