@@ -61,13 +61,14 @@ async function parent(token){
       card(r.done==="approved"?"Thank you":"Account removed",r.done==="approved"?`<p>${esc(r.name)}'s account is approved. To remove it later, open the same link again within 30 days, or email satya@satyaacademy.org.</p>`:`<p>${esc(r.name)}'s account and progress are deleted.</p>`);}catch(e){say(e);b.disabled=false;}
   }));
 }
-function open(){
+// Never name this "open": that would replace window.open, which Google's button uses to open its window.
+function showPage(){
   const m=location.hash.match(/^#(verify|reset|parent)=([a-f0-9]{64})$/);
   if(m)history.replaceState(null,"",location.pathname+Q); // keep the code out of the address bar and history
   if(m)return({verify,reset,parent})[m[1]](m[2]);
   if(location.hash==="#forgot")return forgot();
   start();googleOn();
 }
-window.addEventListener("hashchange",()=>{if(location.hash)open();});
-open();
+window.addEventListener("hashchange",()=>{if(location.hash)showPage();});
+showPage();
 </script></body></html>
