@@ -133,3 +133,8 @@ test("a website learner reaches public courses only, and stays out of the tutori
   await s.call(`/api/admin/signups/${learner.id}/tutoring`, {}, admin);
   assert.equal((await s.call("/api/admin/students", undefined, admin)).body.students.length, 1);
 });
+
+test("the sign-up and login pages do not replace browser commands that Google's button needs", async () => {
+  const { readFileSync } = await import("node:fs");
+  for (const f of ["signup.html", "login.html", "signup.js", "app.js"]) assert.doesNotMatch(readFileSync(new URL("../public/" + f, import.meta.url), "utf8"), /^\s*(?:async )?(?:function\*?|const|let|var) (?:open|close|focus|postMessage)\b/m, f);
+});
