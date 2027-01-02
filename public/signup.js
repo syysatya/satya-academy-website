@@ -34,8 +34,15 @@ const SignUp = (() => {
     try { await load("https://accounts.google.com/gsi/client"); } catch (e) { return false; }
     google_accounts().initialize({ client_id: id, callback: (r) => send(r.credential).catch((e) => { err.textContent = e.message; }) });
     box.hidden = false;
-    google_accounts().renderButton(box, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "pill", width: Math.min(360, box.parentElement.clientWidth) });
+    google_accounts().renderButton(box, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "pill", width: Math.max(200, Math.min(360, box.clientWidth - 20)) });
     return true;
+  }
+  // A new Google person: the only questions left are age and the terms. Replaces the page's form, on /login and /signup alike.
+  function lastStep(main, p, send) {
+    main.innerHTML = `<h1>One last step</h1><div class="card"><p>Hello ${esc((p.name || "").split(" ")[0] || "there")}! You are making a free account with <b>${esc(p.email)}</b>.</p>
+      <form id="gform" novalidate>${ageFields()}<button class="btn" type="submit">Start learning</button></form><p class="error" role="alert"></p></div>`;
+    const f = main.querySelector("form"), err = main.querySelector(".error"), b = f.querySelector("[type=submit]"); wireAge(f); window.scrollTo(0, 0);
+    f.addEventListener("submit", async (e) => { e.preventDefault(); b.disabled = true; err.textContent = ""; try { await send(ageOf(f)); } catch (x) { err.textContent = x.message; b.disabled = false; } });
   }
   const google_accounts = () => window.google.accounts.id;
   // Cloudflare's security check. Returns { token(), reset() }.
@@ -44,5 +51,5 @@ const SignUp = (() => {
     let t = ""; const w = window.turnstile.render(box, { sitekey: TURNSTILE, callback: (x) => { t = x; }, "expired-callback": () => { t = ""; } });
     return { token: () => t, reset() { t = ""; window.turnstile.reset(w); } };
   }
-  return { ageFields, wireAge, ageOf, google, human, done, next };
+  return { ageFields, wireAge, ageOf, google, human, done, next, lastStep };
 })();

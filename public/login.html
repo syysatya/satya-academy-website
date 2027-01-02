@@ -38,6 +38,6 @@ $("#form").addEventListener("submit",async(event)=>{
   }catch(e){err.textContent=e.message;btn.disabled=false;}
 });
 if(location.search)$("#tosignup").href="/signup"+location.search;
-// A new person who presses the Google button here answers the age questions on the sign-up page.
-SignUp.google($("#gbox"),$("#err"),()=>{location.href="/signup"+location.search+"#google";}).then((on)=>{$("#or").hidden=!on;});
+// A new person who presses the Google button here makes their account on the spot.
+SignUp.google($("#gbox"),$("#err"),(p,send)=>{document.querySelectorAll("main>h1,main>.card,main>.su-foot").forEach((x)=>x.remove());const box=document.createElement("div");box.className="su";$("main").append(box);SignUp.lastStep(box,p,send);}).then((on)=>{$("#or").hidden=!on;});
 </script></body></html>
