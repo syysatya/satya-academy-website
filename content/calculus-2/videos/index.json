@@ -1,0 +1,1279 @@
+{
+ "11.1": {
+  "file": "11-1-sequences",
+  "title": "11.1 Sequences",
+  "objective": "Say what the limit of a sequence is, and find it in three ways.",
+  "seconds": 201,
+  "practice": "Does (4 − 7n)/(2n + 9) converge? What is the limit?",
+  "answer": "It converges to −7/2: divide the top and the bottom by n.",
+  "scenes": [
+   {
+    "name": "Title",
+    "screen": "Section number and title on navy",
+    "start": 0,
+    "say": [
+     "In this lesson, you will learn what the limit of a sequence is, and three good ways to find it."
+    ]
+   },
+   {
+    "name": "Question",
+    "screen": "10, 6, 3.6, 2.16, 1.296, … goes to 0",
+    "start": 7.3,
+    "say": [
+     "Drop a ball from ten metres. After each bounce, it rises to three fifths of its last height. Ten, six, three point six, and so on.",
+     "The list never ends, but the numbers clearly go somewhere. They go to zero. We say: the sequence converges to zero."
+    ]
+   },
+   {
+    "name": "Limit",
+    "screen": "Graph: points of (2n+1)/(n+3) settle on the line y = 2; then a thin band around the line",
+    "start": 26.7,
+    "say": [
+     "Here is the picture. Each point is one term. The points settle on the line at height two. So the limit is two.",
+     "The exact idea is this. Draw a band around the line, as thin as you like. From some place on, all points lie inside the band."
+    ]
+   },
+   {
+    "name": "Way 1",
+    "screen": "(5n² − 1)/(2n² + n), divided by n², limit 5/2",
+    "start": 44.4,
+    "say": [
+     "Now let's find limits. First way: for a fraction, look at the highest power of n. Here it is n squared.",
+     "Divide the top and the bottom by n squared. The small fractions go to zero.",
+     "What is left is five over two. That is the limit."
+    ]
+   },
+   {
+    "name": "Way 2",
+    "screen": "ln n/√n becomes f(x) = ln x/√x; L'Hospital's Rule gives 0",
+    "start": 62.0,
+    "say": [
+     "Second way. Here both the top and the bottom grow. You want to use L'Hospital's Rule, but n jumps from one whole number to the next. So first change to a function of x.",
+     "Now differentiate the top and the bottom. You get two over the square root of x, and this goes to zero. So the sequence goes to zero too."
+    ]
+   },
+   {
+    "name": "Way 3",
+    "screen": "2/n ≤ (3 + cos n)/n ≤ 4/n",
+    "start": 84.9,
+    "say": [
+     "Third way. The cosine of n jumps up and down, but it always stays between minus one and one. So our term lies between two over n, and four over n.",
+     "Both sides go to zero. The term in the middle has no other choice: it goes to zero as well."
+    ]
+   },
+   {
+    "name": "Common mistake",
+    "screen": "Graph: (−1)ⁿ n/(n+1) jumps between heights near 1 and −1. Diverges",
+    "start": 104.6,
+    "say": [
+     "Look at this sequence. Its terms are never larger than one. Does it converge?",
+     "The even terms go to one. The odd terms go to minus one.",
+     "The terms do not settle at one single number. So the sequence diverges. Bounded is not enough."
+    ]
+   },
+   {
+    "name": "Theorem",
+    "screen": "Monotonic and bounded together mean convergent",
+    "start": 125.2,
+    "say": [
+     "But there is a theorem that helps. Suppose that a sequence only goes up.",
+     "And suppose that it can never pass a certain ceiling.",
+     "Then it must settle somewhere at or below the ceiling. A sequence that is bounded and monotonic always converges."
+    ]
+   },
+   {
+    "name": "Example",
+    "screen": "a₁ = 1, aₙ₊₁ = √(6 + aₙ): bounded, monotonic, limit 3",
+    "start": 142.7,
+    "say": [
+     "Here is an example. Each term is made from the term before: add six, and take the square root.",
+     "The terms go up, but they never pass three. So the sequence is bounded and monotonic, and it has a limit, L.",
+     "Now the rule must also be true for the limit. L equals the square root of six plus L. This gives three, or minus two. The terms are positive, so the limit is three."
+    ]
+   },
+   {
+    "name": "Remember",
+    "screen": "Three short rules",
+    "start": 170.0,
+    "say": [
+     "Remember three things. A sequence converges if its terms settle at one number.",
+     "To find the limit, divide by the highest power, change to a function, or squeeze.",
+     "And a bounded and monotonic sequence always converges."
+    ]
+   },
+   {
+    "name": "Your turn",
+    "screen": "(4 − 7n)/(2n + 9)",
+    "start": 186.3,
+    "say": [
+     "Now it is your turn. Look at four minus seven n, over two n plus nine.",
+     "Does this sequence converge?",
+     "And what is the limit? Try it, and then go to the practice worksheet."
+    ]
+   }
+  ],
+  "captions": "1\n00:00:00,450 --> 00:00:06,380\nIn this lesson, you will learn what the limit of a sequence is, and three good ways to find it.\n\n2\n00:00:07,783 --> 00:00:09,892\nDrop a ball from ten metres.\n\n3\n00:00:09,892 --> 00:00:14,638\nAfter each bounce, it rises to three fifths of its last height.\n\n4\n00:00:14,638 --> 00:00:17,426\nTen, six, three point six, and so on.\n\n5\n00:00:17,966 --> 00:00:22,010\nThe list never ends, but the numbers clearly go somewhere.\n\n6\n00:00:22,010 --> 00:00:23,125\nThey go to zero.\n\n7\n00:00:23,125 --> 00:00:23,613\nWe say:\n\n8\n00:00:23,613 --> 00:00:25,774\nthe sequence converges to zero.\n\n9\n00:00:27,183 --> 00:00:28,487\nHere is the picture.\n\n10\n00:00:28,487 --> 00:00:29,986\nEach point is one term.\n\n11\n00:00:29,986 --> 00:00:32,855\nThe points settle on the line at height two.\n\n12\n00:00:32,855 --> 00:00:34,159\nSo the limit is two.\n\n13\n00:00:34,700 --> 00:00:36,327\nThe exact idea is this.\n\n14\n00:00:36,327 --> 00:00:39,795\nDraw a band around the line, as thin as you like.\n\n15\n00:00:39,795 --> 00:00:43,404\nFrom some place on, all points lie inside the band.\n\n16\n00:00:44,816 --> 00:00:46,290\nNow let's find limits.\n\n17\n00:00:46,290 --> 00:00:46,960\nFirst way:\n\n18\n00:00:46,960 --> 00:00:50,108\nfor a fraction, look at the highest power of n.\n\n19\n00:00:50,108 --> 00:00:51,515\nHere it is n squared.\n\n20\n00:00:52,066 --> 00:00:55,078\nDivide the top and the bottom by n squared.\n\n21\n00:00:55,078 --> 00:00:57,250\nThe small fractions go to zero.\n\n22\n00:00:57,800 --> 00:00:59,840\nWhat is left is five over two.\n\n23\n00:00:59,840 --> 00:01:01,064\nThat is the limit.\n\n24\n00:01:02,450 --> 00:01:03,226\nSecond way.\n\n25\n00:01:03,226 --> 00:01:05,909\nHere both the top and the bottom grow.\n\n26\n00:01:05,909 --> 00:01:11,627\nYou want to use L'Hospital's Rule, but n jumps from one whole number to the next.\n\n27\n00:01:11,627 --> 00:01:14,098\nSo first change to a function of x.\n\n28\n00:01:14,633 --> 00:01:17,458\nNow differentiate the top and the bottom.\n\n29\n00:01:17,458 --> 00:01:21,661\nYou get two over the square root of x, and this goes to zero.\n\n30\n00:01:21,661 --> 00:01:23,934\nSo the sequence goes to zero too.\n\n31\n00:01:25,350 --> 00:01:26,147\nThird way.\n\n32\n00:01:26,147 --> 00:01:32,603\nThe cosine of n jumps up and down, but it always stays between minus one and one.\n\n33\n00:01:32,603 --> 00:01:36,827\nSo our term lies between two over n, and four over n.\n\n34\n00:01:37,366 --> 00:01:38,922\nBoth sides go to zero.\n\n35\n00:01:38,922 --> 00:01:41,962\nThe term in the middle has no other choice:\n\n36\n00:01:41,962 --> 00:01:43,660\nit goes to zero as well.\n\n37\n00:01:45,050 --> 00:01:46,576\nLook at this sequence.\n\n38\n00:01:46,576 --> 00:01:49,075\nIts terms are never larger than one.\n\n39\n00:01:49,075 --> 00:01:50,255\nDoes it converge?\n\n40\n00:01:53,366 --> 00:01:55,199\nThe even terms go to one.\n\n41\n00:01:55,199 --> 00:01:57,398\nThe odd terms go to minus one.\n\n42\n00:01:57,933 --> 00:02:01,042\nThe terms do not settle at one single number.\n\n43\n00:02:01,042 --> 00:02:02,770\nSo the sequence diverges.\n\n44\n00:02:02,770 --> 00:02:04,290\nBounded is not enough.\n\n45\n00:02:05,683 --> 00:02:07,798\nBut there is a theorem that helps.\n\n46\n00:02:07,798 --> 00:02:10,099\nSuppose that a sequence only goes up.\n\n47\n00:02:10,633 --> 00:02:13,748\nAnd suppose that it can never pass a certain ceiling.\n\n48\n00:02:14,300 --> 00:02:17,910\nThen it must settle somewhere at or below the ceiling.\n\n49\n00:02:17,910 --> 00:02:21,788\nA sequence that is bounded and monotonic always converges.\n\n50\n00:02:23,183 --> 00:02:24,456\nHere is an example.\n\n51\n00:02:24,456 --> 00:02:27,070\nEach term is made from the term before:\n\n52\n00:02:27,070 --> 00:02:29,348\nadd six, and take the square root.\n\n53\n00:02:29,900 --> 00:02:32,669\nThe terms go up, but they never pass three.\n\n54\n00:02:32,669 --> 00:02:36,790\nSo the sequence is bounded and monotonic, and it has a limit, L.\n\n55\n00:02:37,333 --> 00:02:40,594\nNow the rule must also be true for the limit.\n\n56\n00:02:40,594 --> 00:02:43,421\nL equals the square root of six plus L.\n\n57\n00:02:43,421 --> 00:02:45,668\nThis gives three, or minus two.\n\n58\n00:02:45,668 --> 00:02:49,002\nThe terms are positive, so the limit is three.\n\n59\n00:02:50,416 --> 00:02:51,855\nRemember three things.\n\n60\n00:02:51,855 --> 00:02:55,451\nA sequence converges if its terms settle at one number.\n\n61\n00:02:56,000 --> 00:03:01,120\nTo find the limit, divide by the highest power, change to a function, or squeeze.\n\n62\n00:03:01,666 --> 00:03:05,357\nAnd a bounded and monotonic sequence always converges.\n\n63\n00:03:06,749 --> 00:03:08,240\nNow it is your turn.\n\n64\n00:03:08,240 --> 00:03:11,891\nLook at four minus seven n, over two n plus nine.\n\n65\n00:03:12,433 --> 00:03:14,182\nDoes this sequence converge?\n\n66\n00:03:14,733 --> 00:03:16,003\nAnd what is the limit?\n\n67\n00:03:16,003 --> 00:03:18,658\nTry it, and then go to the practice worksheet.\n"
+ },
+ "11.10": {
+  "file": "11-10-taylor-maclaurin-series",
+  "title": "11.10 Taylor and Maclaurin Series",
+  "objective": "Find the Taylor series of a function, and use the known series of eˣ, sin x and cos x.",
+  "seconds": 198,
+  "practice": "What are the first three terms of the Maclaurin series of sin(x²)?",
+  "answer": "x² − x⁶/3! + x¹⁰/5!. No derivative is needed: put x² into the sine series.",
+  "scenes": [
+   {
+    "name": "Title",
+    "screen": "Section number and title on navy",
+    "start": 0,
+    "say": [
+     "In this lesson, you will learn one short formula that turns a function into a power series."
+    ]
+   },
+   {
+    "name": "Question",
+    "screen": "Graph: sin x with polynomials of 1, 2 and 5 terms",
+    "start": 6.9,
+    "say": [
+     "This is the sine curve. Can we copy it with a polynomial?",
+     "One term, x, is good only near zero.",
+     "Two terms are good for longer.",
+     "With five terms, the green curve follows a large part of the sine. With infinitely many terms, it fits everywhere. How do we find these terms?"
+    ]
+   },
+   {
+    "name": "Coefficients",
+    "screen": "cₙ = f⁽ⁿ⁾(a)/n!",
+    "start": 27.7,
+    "say": [
+     "Suppose that our function is a power series. We want to find the coefficients.",
+     "Put in x equals a. Only c zero is left. Differentiate once, and put in a again: this gives c one. Differentiate again: two times c two.",
+     "Every step brings down a new factor. So each coefficient is the n-th derivative at a, over n factorial."
+    ]
+   },
+   {
+    "name": "Taylor series",
+    "screen": "f(x) = Σ f⁽ⁿ⁾(a)/n! (x − a)ⁿ",
+    "start": 52.7,
+    "say": [
+     "Put everything together. This is the Taylor series of f at a.",
+     "If the centre is zero, we call it a Maclaurin series."
+    ]
+   },
+   {
+    "name": "Example",
+    "screen": "eˣ = 1 + x + x²/2! + x³/3! + ⋯",
+    "start": 62.1,
+    "say": [
+     "Let's try e to the x. Every derivative is again e to the x.",
+     "At zero, all of them are one.",
+     "So each coefficient is one over n factorial. This series is true for every x."
+    ]
+   },
+   {
+    "name": "By heart",
+    "screen": "The series of eˣ, sin x, cos x",
+    "start": 76.5,
+    "say": [
+     "Three series are so important that you should know them by heart. E to the x has all powers.",
+     "The sine has only odd powers, and the signs change.",
+     "The cosine has only even powers, and the signs change too."
+    ]
+   },
+   {
+    "name": "Fast way",
+    "screen": "x cos(3x) from the cosine series",
+    "start": 92.7,
+    "say": [
+     "Now a small trick. You need the series of x times cosine of three x. Do you need many derivatives?",
+     "No. Put three x into the cosine series, and multiply by x. But be careful: three x, squared, is nine x squared, not three x squared."
+    ]
+   },
+   {
+    "name": "Limits",
+    "screen": "lim (eˣ − 1 − x)/x² = 1/2",
+    "start": 113.1,
+    "say": [
+     "Here is one use. This limit has the form zero over zero.",
+     "Write e to the x as its series. One and x cancel. Divide by x squared, and the answer is one half. You can read it off."
+    ]
+   },
+   {
+    "name": "Integrals",
+    "screen": "∫ from 0 to 1 of e^(−x²) ≈ 0.743",
+    "start": 127.7,
+    "say": [
+     "And here is a second use. The function e to the minus x squared is very important in statistics. But its integral has no simple formula. So write it as a series. Put minus x squared into the series of e to the x.",
+     "Now integrate from zero to one, term by term. You only need powers of x. One, minus one third, plus one tenth, minus one over forty two.",
+     "These four terms give about zero point seven four three. The series is alternating, so the error is at most the next term. It is less than zero point zero zero five."
+    ]
+   },
+   {
+    "name": "Remember",
+    "screen": "Three short rules",
+    "start": 168.4,
+    "say": [
+     "Remember three things. The coefficient is the n-th derivative at a, over n factorial.",
+     "Know the series of e to the x, sine, and cosine by heart.",
+     "And when you can, change a known series. It is much faster."
+    ]
+   },
+   {
+    "name": "Your turn",
+    "screen": "sin(x²)",
+    "start": 185.1,
+    "say": [
+     "Your turn. Sine of x squared.",
+     "What are the first three terms of its Maclaurin series?",
+     "Did you need any derivative? Try it, and then go to the practice worksheet."
+    ]
+   }
+  ],
+  "captions": "1\n00:00:00,450 --> 00:00:05,996\nIn this lesson, you will learn one short formula that turns a function into a power series.\n\n2\n00:00:07,383 --> 00:00:08,916\nThis is the sine curve.\n\n3\n00:00:08,916 --> 00:00:11,116\nCan we copy it with a polynomial?\n\n4\n00:00:11,666 --> 00:00:14,440\nOne term, x, is good only near zero.\n\n5\n00:00:15,000 --> 00:00:16,813\nTwo terms are good for longer.\n\n6\n00:00:17,366 --> 00:00:21,781\nWith five terms, the green curve follows a large part of the sine.\n\n7\n00:00:21,781 --> 00:00:24,925\nWith infinitely many terms, it fits everywhere.\n\n8\n00:00:24,925 --> 00:00:26,732\nHow do we find these terms?\n\n9\n00:00:28,116 --> 00:00:30,774\nSuppose that our function is a power series.\n\n10\n00:00:30,774 --> 00:00:32,767\nWe want to find the coefficients.\n\n11\n00:00:33,333 --> 00:00:34,739\nPut in x equals a.\n\n12\n00:00:34,739 --> 00:00:36,301\nOnly c zero is left.\n\n13\n00:00:36,301 --> 00:00:39,348\nDifferentiate once, and put in a again:\n\n14\n00:00:39,348 --> 00:00:40,675\nthis gives c one.\n\n15\n00:00:40,675 --> 00:00:42,238\nDifferentiate again:\n\n16\n00:00:42,238 --> 00:00:43,487\ntwo times c two.\n\n17\n00:00:44,033 --> 00:00:46,774\nEvery step brings down a new factor.\n\n18\n00:00:46,774 --> 00:00:51,798\nSo each coefficient is the n-th derivative at a, over n factorial.\n\n19\n00:00:53,183 --> 00:00:54,753\nPut everything together.\n\n20\n00:00:54,753 --> 00:00:57,108\nThis is the Taylor series of f at a.\n\n21\n00:00:57,666 --> 00:01:01,144\nIf the centre is zero, we call it a Maclaurin series.\n\n22\n00:01:02,550 --> 00:01:04,102\nLet's try e to the x.\n\n23\n00:01:04,102 --> 00:01:06,838\nEvery derivative is again e to the x.\n\n24\n00:01:07,399 --> 00:01:09,341\nAt zero, all of them are one.\n\n25\n00:01:09,899 --> 00:01:13,197\nSo each coefficient is one over n factorial.\n\n26\n00:01:13,197 --> 00:01:15,595\nThis series is true for every x.\n\n27\n00:01:16,983 --> 00:01:21,356\nThree series are so important that you should know them by heart.\n\n28\n00:01:21,356 --> 00:01:23,106\nE to the x has all powers.\n\n29\n00:01:23,666 --> 00:01:27,122\nThe sine has only odd powers, and the signs change.\n\n30\n00:01:27,666 --> 00:01:31,719\nThe cosine has only even powers, and the signs change too.\n\n31\n00:01:33,116 --> 00:01:34,396\nNow a small trick.\n\n32\n00:01:34,396 --> 00:01:37,881\nYou need the series of x times cosine of three x.\n\n33\n00:01:37,881 --> 00:01:39,943\nDo you need many derivatives?\n\n34\n00:01:42,033 --> 00:01:42,268\nNo.\n\n35\n00:01:42,268 --> 00:01:46,501\nPut three x into the cosine series, and multiply by x.\n\n36\n00:01:46,501 --> 00:01:47,677\nBut be careful:\n\n37\n00:01:47,677 --> 00:01:52,145\nthree x, squared, is nine x squared, not three x squared.\n\n38\n00:01:53,550 --> 00:01:54,747\nHere is one use.\n\n39\n00:01:54,747 --> 00:01:57,667\nThis limit has the form zero over zero.\n\n40\n00:01:58,233 --> 00:02:00,496\nWrite e to the x as its series.\n\n41\n00:02:00,496 --> 00:02:01,737\nOne and x cancel.\n\n42\n00:02:01,737 --> 00:02:05,242\nDivide by x squared, and the answer is one half.\n\n43\n00:02:05,242 --> 00:02:06,702\nYou can read it off.\n\n44\n00:02:08,116 --> 00:02:09,973\nAnd here is a second use.\n\n45\n00:02:09,973 --> 00:02:15,171\nThe function e to the minus x squared is very important in statistics.\n\n46\n00:02:15,171 --> 00:02:18,067\nBut its integral has no simple formula.\n\n47\n00:02:18,067 --> 00:02:19,849\nSo write it as a series.\n\n48\n00:02:19,849 --> 00:02:23,561\nPut minus x squared into the series of e to the x.\n\n49\n00:02:24,100 --> 00:02:27,710\nNow integrate from zero to one, term by term.\n\n50\n00:02:27,710 --> 00:02:29,796\nYou only need powers of x.\n\n51\n00:02:29,796 --> 00:02:34,852\nOne, minus one third, plus one tenth, minus one over forty two.\n\n52\n00:02:35,400 --> 00:02:39,526\nThese four terms give about zero point seven four three.\n\n53\n00:02:39,526 --> 00:02:44,315\nThe series is alternating, so the error is at most the next term.\n\n54\n00:02:44,315 --> 00:02:47,410\nIt is less than zero point zero zero five.\n\n55\n00:02:48,816 --> 00:02:50,487\nRemember three things.\n\n56\n00:02:50,487 --> 00:02:55,195\nThe coefficient is the n-th derivative at a, over n factorial.\n\n57\n00:02:55,733 --> 00:02:59,658\nKnow the series of e to the x, sine, and cosine by heart.\n\n58\n00:03:00,200 --> 00:03:02,907\nAnd when you can, change a known series.\n\n59\n00:03:02,907 --> 00:03:04,125\nIt is much faster.\n\n60\n00:03:05,516 --> 00:03:06,278\nYour turn.\n\n61\n00:03:06,278 --> 00:03:07,650\nSine of x squared.\n\n62\n00:03:08,200 --> 00:03:11,229\nWhat are the first three terms of its Maclaurin series?\n\n63\n00:03:11,766 --> 00:03:13,429\nDid you need any derivative?\n\n64\n00:03:13,429 --> 00:03:16,161\nTry it, and then go to the practice worksheet.\n"
+ },
+ "11.11": {
+  "file": "11-11-taylor-polynomials",
+  "title": "11.11 Applications of Taylor Polynomials",
+  "objective": "Approximate a function with a Taylor polynomial, and give a bound for the error.",
+  "seconds": 190,
+  "practice": "Estimate cos 0.2 with 1 − x²/2. How large can the error be?",
+  "answer": "0.98. The error is at most 0.2⁴/24 < 0.00007.",
+  "scenes": [
+   {
+    "name": "Title",
+    "screen": "Section number and title on navy",
+    "start": 0,
+    "say": [
+     "In this lesson, you will use short polynomials in place of difficult functions, and you will learn how large the error can be."
+    ]
+   },
+   {
+    "name": "Question",
+    "screen": "sin 0.3 ≈ 0.3 − 0.0045 = 0.2955",
+    "start": 9.3,
+    "say": [
+     "How can a computer find the sine of zero point three? It can only add and multiply. But it can use a polynomial: the first two terms of the Taylor series.",
+     "Put in zero point three. You get zero point two nine five five.",
+     "The true value is zero point two nine five five two. That is very close."
+    ]
+   },
+   {
+    "name": "Definition",
+    "screen": "Tₙ(x); T₁ is the tangent line",
+    "start": 32.3,
+    "say": [
+     "Take the Taylor series, and stop at degree n. This is the Taylor polynomial.",
+     "At the centre a, it has the same value as the function, and the same first n derivatives. So near a, the two are very close.",
+     "For degree one, it is simply the tangent line."
+    ]
+   },
+   {
+    "name": "Example",
+    "screen": "√x at a = 9: T₂, and √10 ≈ 3.1620",
+    "start": 51.4,
+    "say": [
+     "Let's build one, for the square root of x, near nine. We need three numbers: the value, and two derivatives, at nine.",
+     "Put them into the formula. Do not forget to divide the second derivative by two.",
+     "Now put in x equals ten. The square root of ten is about three point one six two zero. Your calculator says three point one six two three."
+    ]
+   },
+   {
+    "name": "Picture",
+    "screen": "Graph: √x, T₁ and T₂ with centre 9",
+    "start": 76.6,
+    "say": [
+     "Here is the picture. Blue is the square root. Grey is the tangent line at nine.",
+     "Orange is the polynomial of degree two. Near the centre, you cannot see any difference. Far away, it is no longer good. So choose a centre that is close to your numbers."
+    ]
+   },
+   {
+    "name": "Error",
+    "screen": "Taylor's Inequality with M",
+    "start": 95.2,
+    "say": [
+     "An approximation is only useful if you know its error. Taylor's Inequality gives you an upper bound.",
+     "M is the largest size of the next derivative, number n plus one, on your whole interval."
+    ]
+   },
+   {
+    "name": "Error, example",
+    "screen": "M < 0.0021, |R₂| ≤ 0.00035 for 8 ≤ x ≤ 10",
+    "start": 110.3,
+    "say": [
+     "Back to our example, for x between eight and ten. The next derivative is number three.",
+     "It decreases, so it is largest at the left end, at eight. M is about zero point zero zero two one.",
+     "Divide by three factorial. The distance to the centre is at most one. So the error is below zero point zero zero zero three five."
+    ]
+   },
+   {
+    "name": "Physics",
+    "screen": "Energy in relativity becomes ½mv² for small speeds",
+    "start": 135.3,
+    "say": [
+     "Here is a beautiful example. This is the energy of motion in Einstein's theory of relativity.",
+     "Replace the power by the first two terms of its series. You get one half m v squared, the old formula from school.",
+     "So the old formula is a Taylor polynomial. It is very good, as long as the speed is small compared with light."
+    ]
+   },
+   {
+    "name": "Remember",
+    "screen": "Three short rules",
+    "start": 159.6,
+    "say": [
+     "Remember three things. Near the centre, a Taylor polynomial is a simple copy of the function.",
+     "A higher degree, or a smaller distance, makes it better.",
+     "And always say how large the error can be."
+    ]
+   },
+   {
+    "name": "Your turn",
+    "screen": "cos 0.2 ≈ 1 − 0.2²/2",
+    "start": 174.5,
+    "say": [
+     "Your turn. Estimate the cosine of zero point two, with one minus x squared over two.",
+     "What number do you get?",
+     "And how large can the error be? Try it, and then go to the practice worksheet."
+    ]
+   }
+  ],
+  "captions": "1\n00:00:00,450 --> 00:00:08,386\nIn this lesson, you will use short polynomials in place of difficult functions, and you will learn how large the error can be.\n\n2\n00:00:09,783 --> 00:00:13,632\nHow can a computer find the sine of zero point three?\n\n3\n00:00:13,632 --> 00:00:15,738\nIt can only add and multiply.\n\n4\n00:00:15,738 --> 00:00:17,771\nBut it can use a polynomial:\n\n5\n00:00:17,771 --> 00:00:20,748\nthe first two terms of the Taylor series.\n\n6\n00:00:21,300 --> 00:00:23,001\nPut in zero point three.\n\n7\n00:00:23,001 --> 00:00:25,694\nYou get zero point two nine five five.\n\n8\n00:00:26,233 --> 00:00:30,014\nThe true value is zero point two nine five five two.\n\n9\n00:00:30,014 --> 00:00:31,396\nThat is very close.\n\n10\n00:00:32,783 --> 00:00:35,740\nTake the Taylor series, and stop at degree n.\n\n11\n00:00:35,740 --> 00:00:37,711\nThis is the Taylor polynomial.\n\n12\n00:00:38,266 --> 00:00:44,472\nAt the centre a, it has the same value as the function, and the same first n derivatives.\n\n13\n00:00:44,472 --> 00:00:46,842\nSo near a, the two are very close.\n\n14\n00:00:47,400 --> 00:00:50,429\nFor degree one, it is simply the tangent line.\n\n15\n00:00:51,816 --> 00:00:55,238\nLet's build one, for the square root of x, near nine.\n\n16\n00:00:55,238 --> 00:00:56,658\nWe need three numbers:\n\n17\n00:00:56,658 --> 00:00:59,240\nthe value, and two derivatives, at nine.\n\n18\n00:00:59,800 --> 00:01:01,506\nPut them into the formula.\n\n19\n00:01:01,506 --> 00:01:04,984\nDo not forget to divide the second derivative by two.\n\n20\n00:01:05,533 --> 00:01:07,317\nNow put in x equals ten.\n\n21\n00:01:07,317 --> 00:01:11,853\nThe square root of ten is about three point one six two zero.\n\n22\n00:01:11,853 --> 00:01:15,645\nYour calculator says three point one six two three.\n\n23\n00:01:17,050 --> 00:01:18,429\nHere is the picture.\n\n24\n00:01:18,429 --> 00:01:20,085\nBlue is the square root.\n\n25\n00:01:20,085 --> 00:01:22,362\nGrey is the tangent line at nine.\n\n26\n00:01:22,900 --> 00:01:25,571\nOrange is the polynomial of degree two.\n\n27\n00:01:25,571 --> 00:01:28,790\nNear the centre, you cannot see any difference.\n\n28\n00:01:28,790 --> 00:01:30,914\nFar away, it is no longer good.\n\n29\n00:01:30,914 --> 00:01:34,270\nSo choose a centre that is close to your numbers.\n\n30\n00:01:35,683 --> 00:01:39,383\nAn approximation is only useful if you know its error.\n\n31\n00:01:39,383 --> 00:01:42,467\nTaylor's Inequality gives you an upper bound.\n\n32\n00:01:43,033 --> 00:01:49,305\nM is the largest size of the next derivative, number n plus one, on your whole interval.\n\n33\n00:01:50,716 --> 00:01:53,877\nBack to our example, for x between eight and ten.\n\n34\n00:01:53,877 --> 00:01:56,199\nThe next derivative is number three.\n\n35\n00:01:56,733 --> 00:02:01,171\nIt decreases, so it is largest at the left end, at eight.\n\n36\n00:02:01,171 --> 00:02:04,285\nM is about zero point zero zero two one.\n\n37\n00:02:04,833 --> 00:02:06,785\nDivide by three factorial.\n\n38\n00:02:06,785 --> 00:02:09,939\nThe distance to the centre is at most one.\n\n39\n00:02:09,939 --> 00:02:14,369\nSo the error is below zero point zero zero zero three five.\n\n40\n00:02:15,783 --> 00:02:17,724\nHere is a beautiful example.\n\n41\n00:02:17,724 --> 00:02:22,162\nThis is the energy of motion in Einstein's theory of relativity.\n\n42\n00:02:22,700 --> 00:02:26,510\nReplace the power by the first two terms of its series.\n\n43\n00:02:26,510 --> 00:02:30,529\nYou get one half m v squared, the old formula from school.\n\n44\n00:02:31,066 --> 00:02:33,976\nSo the old formula is a Taylor polynomial.\n\n45\n00:02:33,976 --> 00:02:38,618\nIt is very good, as long as the speed is small compared with light.\n\n46\n00:02:40,016 --> 00:02:41,511\nRemember three things.\n\n47\n00:02:41,511 --> 00:02:46,267\nNear the centre, a Taylor polynomial is a simple copy of the function.\n\n48\n00:02:46,833 --> 00:02:50,268\nA higher degree, or a smaller distance, makes it better.\n\n49\n00:02:50,833 --> 00:02:53,521\nAnd always say how large the error can be.\n\n50\n00:02:54,916 --> 00:02:55,659\nYour turn.\n\n51\n00:02:55,659 --> 00:03:01,082\nEstimate the cosine of zero point two, with one minus x squared over two.\n\n52\n00:03:01,633 --> 00:03:03,062\nWhat number do you get?\n\n53\n00:03:03,600 --> 00:03:05,541\nAnd how large can the error be?\n\n54\n00:03:05,541 --> 00:03:08,421\nTry it, and then go to the practice worksheet.\n"
+ },
+ "11.2": {
+  "file": "11-2-series",
+  "title": "11.2 Series",
+  "objective": "Say what the sum of a series is, and find it for geometric and telescoping series.",
+  "seconds": 200,
+  "practice": "What is the ratio and the sum of 6 − 4 + 8/3 − 16/9 + ⋯?",
+  "answer": "The ratio is −2/3. The sum is 6/(1 + 2/3) = 18/5.",
+  "scenes": [
+   {
+    "name": "Title",
+    "screen": "Section number and title on navy",
+    "start": 0,
+    "say": [
+     "In this lesson, you will learn how we can add infinitely many numbers, and when such a sum exists."
+    ]
+   },
+   {
+    "name": "Question",
+    "screen": "Picture: 1/2, 1/4, 1/8 … of the way to a wall. The sum is 1",
+    "start": 7.8,
+    "say": [
+     "Walk half of the way to a wall.",
+     "Then walk half of what is left: a quarter.",
+     "Then an eighth.",
+     "And so on. You never stop adding, but you never pass the wall. So it makes sense to say that the sum is one."
+    ]
+   },
+   {
+    "name": "Meaning",
+    "screen": "Partial sum sₙ; the sum is the limit of sₙ",
+    "start": 23.5,
+    "say": [
+     "Here is the exact meaning. First add only n terms. This is called a partial sum.",
+     "Now let n grow. If the partial sums have a limit, this limit is the sum of the series.",
+     "If they have no limit, the series diverges, and it has no sum."
+    ]
+   },
+   {
+    "name": "Geometric series",
+    "screen": "a + ar + ar² + ⋯ = a/(1 − r) if |r| < 1",
+    "start": 41.1,
+    "say": [
+     "The most important example is the geometric series. Every term is r times the term before.",
+     "If the ratio r lies between minus one and one, the sum is the first term, over one minus the ratio. For every other ratio, the series diverges."
+    ]
+   },
+   {
+    "name": "Example 1",
+    "screen": "Σ 3^(n+1)/5ⁿ: a = 9/5, r = 3/5, sum 9/2",
+    "start": 60.6,
+    "say": [
+     "Let's find this sum. Do not guess a and r from the formula. Write down the first terms. For n equals one, we get nine fifths.",
+     "The next term is three fifths of it. So a is nine fifths, and r is three fifths.",
+     "Now use the formula. Nine fifths, over two fifths, is nine over two."
+    ]
+   },
+   {
+    "name": "Test for Divergence",
+    "screen": "Σ n²/(3n² + 4): terms go to 1/3, diverges",
+    "start": 81.9,
+    "say": [
+     "Here is a quick test that you should always do first. Look at the terms. In this series, they go to one third.",
+     "If you add about one third again and again, the sum grows without limit. So the series diverges.",
+     "This is called the Test for Divergence."
+    ]
+   },
+   {
+    "name": "Common mistake",
+    "screen": "Graph: 1/n goes to 0, but the partial sums keep growing",
+    "start": 100.4,
+    "say": [
+     "But be careful with the other direction. In the harmonic series, the terms one over n go to zero. Does the series converge?",
+     "Look at the partial sums. They grow slowly, but they never stop growing.",
+     "The harmonic series diverges. So terms that go to zero prove nothing."
+    ]
+   },
+   {
+    "name": "Example 2",
+    "screen": "Telescoping: Σ (1/n − 1/(n+1)) = 1",
+    "start": 122.9,
+    "say": [
+     "One more type. Each term here is a difference.",
+     "Write out the partial sum. Minus a half, plus a half. Minus a third, plus a third. Nearly everything cancels.",
+     "Only one, minus one over n plus one, is left. The limit is one, so the sum is one. This is a telescoping series."
+    ]
+   },
+   {
+    "name": "Example 3",
+    "screen": "0.272727… = 27/99 = 3/11",
+    "start": 144.3,
+    "say": [
+     "And here is a nice use. Take the decimal zero point two seven, two seven, two seven, for ever. It is a geometric series. The first term is twenty seven hundredths, and the ratio is one hundredth.",
+     "So use the formula. You get twenty seven over ninety nine, and this is three elevenths. Every repeating decimal is a fraction."
+    ]
+   },
+   {
+    "name": "Remember",
+    "screen": "Three short rules",
+    "start": 168.7,
+    "say": [
+     "Remember three things. The sum of a series is the limit of its partial sums.",
+     "A geometric series has the sum: first term, over one minus the ratio.",
+     "If the terms do not go to zero, the series diverges. If they do, you do not know yet."
+    ]
+   },
+   {
+    "name": "Your turn",
+    "screen": "6 − 4 + 8/3 − 16/9 + ⋯",
+    "start": 187.3,
+    "say": [
+     "Your turn. Six, minus four, plus eight thirds, and so on.",
+     "What is the ratio?",
+     "And what is the sum? Try it, and then go to the practice worksheet."
+    ]
+   }
+  ],
+  "captions": "1\n00:00:00,450 --> 00:00:06,807\nIn this lesson, you will learn how we can add infinitely many numbers, and when such a sum exists.\n\n2\n00:00:08,216 --> 00:00:10,072\nWalk half of the way to a wall.\n\n3\n00:00:10,633 --> 00:00:12,617\nThen walk half of what is left:\n\n4\n00:00:12,617 --> 00:00:13,257\na quarter.\n\n5\n00:00:13,799 --> 00:00:14,973\nThen an eighth.\n\n6\n00:00:15,533 --> 00:00:16,191\nAnd so on.\n\n7\n00:00:16,191 --> 00:00:19,547\nYou never stop adding, but you never pass the wall.\n\n8\n00:00:19,547 --> 00:00:22,509\nSo it makes sense to say that the sum is one.\n\n9\n00:00:23,916 --> 00:00:25,765\nHere is the exact meaning.\n\n10\n00:00:25,765 --> 00:00:27,401\nFirst add only n terms.\n\n11\n00:00:27,401 --> 00:00:29,463\nThis is called a partial sum.\n\n12\n00:00:30,000 --> 00:00:30,978\nNow let n grow.\n\n13\n00:00:30,978 --> 00:00:35,546\nIf the partial sums have a limit, this limit is the sum of the series.\n\n14\n00:00:36,100 --> 00:00:40,153\nIf they have no limit, the series diverges, and it has no sum.\n\n15\n00:00:41,550 --> 00:00:45,266\nThe most important example is the geometric series.\n\n16\n00:00:45,266 --> 00:00:48,035\nEvery term is r times the term before.\n\n17\n00:00:48,600 --> 00:00:56,289\nIf the ratio r lies between minus one and one, the sum is the first term, over one minus the ratio.\n\n18\n00:00:56,289 --> 00:00:59,629\nFor every other ratio, the series diverges.\n\n19\n00:01:01,016 --> 00:01:02,440\nLet's find this sum.\n\n20\n00:01:02,440 --> 00:01:05,144\nDo not guess a and r from the formula.\n\n21\n00:01:05,144 --> 00:01:07,066\nWrite down the first terms.\n\n22\n00:01:07,066 --> 00:01:09,699\nFor n equals one, we get nine fifths.\n\n23\n00:01:10,233 --> 00:01:12,624\nThe next term is three fifths of it.\n\n24\n00:01:12,624 --> 00:01:15,481\nSo a is nine fifths, and r is three fifths.\n\n25\n00:01:16,033 --> 00:01:17,510\nNow use the formula.\n\n26\n00:01:17,510 --> 00:01:20,982\nNine fifths, over two fifths, is nine over two.\n\n27\n00:01:22,383 --> 00:01:25,764\nHere is a quick test that you should always do first.\n\n28\n00:01:25,764 --> 00:01:26,913\nLook at the terms.\n\n29\n00:01:26,913 --> 00:01:29,274\nIn this series, they go to one third.\n\n30\n00:01:29,833 --> 00:01:34,942\nIf you add about one third again and again, the sum grows without limit.\n\n31\n00:01:34,942 --> 00:01:36,574\nSo the series diverges.\n\n32\n00:01:37,133 --> 00:01:39,437\nThis is called the Test for Divergence.\n\n33\n00:01:40,849 --> 00:01:43,607\nBut be careful with the other direction.\n\n34\n00:01:43,607 --> 00:01:47,467\nIn the harmonic series, the terms one over n go to zero.\n\n35\n00:01:47,467 --> 00:01:49,191\nDoes the series converge?\n\n36\n00:01:52,299 --> 00:01:53,854\nLook at the partial sums.\n\n37\n00:01:53,854 --> 00:01:56,715\nThey grow slowly, but they never stop growing.\n\n38\n00:01:57,266 --> 00:01:59,277\nThe harmonic series diverges.\n\n39\n00:01:59,277 --> 00:02:01,981\nSo terms that go to zero prove nothing.\n\n40\n00:02:03,383 --> 00:02:04,345\nOne more type.\n\n41\n00:02:04,345 --> 00:02:06,476\nEach term here is a difference.\n\n42\n00:02:07,033 --> 00:02:08,911\nWrite out the partial sum.\n\n43\n00:02:08,911 --> 00:02:10,790\nMinus a half, plus a half.\n\n44\n00:02:10,790 --> 00:02:12,813\nMinus a third, plus a third.\n\n45\n00:02:12,813 --> 00:02:14,691\nNearly everything cancels.\n\n46\n00:02:15,233 --> 00:02:18,567\nOnly one, minus one over n plus one, is left.\n\n47\n00:02:18,567 --> 00:02:21,234\nThe limit is one, so the sum is one.\n\n48\n00:02:21,234 --> 00:02:23,382\nThis is a telescoping series.\n\n49\n00:02:24,783 --> 00:02:26,452\nAnd here is a nice use.\n\n50\n00:02:26,452 --> 00:02:31,530\nTake the decimal zero point two seven, two seven, two seven, for ever.\n\n51\n00:02:31,530 --> 00:02:33,344\nIt is a geometric series.\n\n52\n00:02:33,344 --> 00:02:38,713\nThe first term is twenty seven hundredths, and the ratio is one hundredth.\n\n53\n00:02:39,266 --> 00:02:40,570\nSo use the formula.\n\n54\n00:02:40,570 --> 00:02:45,170\nYou get twenty seven over ninety nine, and this is three elevenths.\n\n55\n00:02:45,170 --> 00:02:47,778\nEvery repeating decimal is a fraction.\n\n56\n00:02:49,183 --> 00:02:50,572\nRemember three things.\n\n57\n00:02:50,572 --> 00:02:53,919\nThe sum of a series is the limit of its partial sums.\n\n58\n00:02:54,466 --> 00:02:56,888\nA geometric series has the sum:\n\n59\n00:02:56,888 --> 00:02:59,778\nfirst term, over one minus the ratio.\n\n60\n00:03:00,333 --> 00:03:04,070\nIf the terms do not go to zero, the series diverges.\n\n61\n00:03:04,070 --> 00:03:06,370\nIf they do, you do not know yet.\n\n62\n00:03:07,783 --> 00:03:08,526\nYour turn.\n\n63\n00:03:08,526 --> 00:03:11,943\nSix, minus four, plus eight thirds, and so on.\n\n64\n00:03:12,499 --> 00:03:13,843\nWhat is the ratio?\n\n65\n00:03:14,399 --> 00:03:15,621\nAnd what is the sum?\n\n66\n00:03:15,621 --> 00:03:18,431\nTry it, and then go to the practice worksheet.\n"
+ },
+ "11.3": {
+  "file": "11-3-integral-test",
+  "title": "11.3 The Integral Test and Estimates of Sums",
+  "objective": "Decide with an integral if a series converges, and estimate the error of a partial sum.",
+  "seconds": 200,
+  "practice": "Does Σ 1/(3n + 1)² converge? What is the integral from 1 to ∞?",
+  "answer": "The integral is 1/12, which is finite, so the series converges.",
+  "scenes": [
+   {
+    "name": "Title",
+    "screen": "Section number and title on navy",
+    "start": 0,
+    "say": [
+     "In this lesson, you will compare a series with an area under a curve. This gives you a strong test, and a way to estimate the sum."
+    ]
+   },
+   {
+    "name": "Question",
+    "screen": "Σ 1/n² has no simple formula for its partial sums",
+    "start": 9.9,
+    "say": [
+     "Look at the sum of one over n squared. One, plus a quarter, plus a ninth, and so on. Does it have a sum?",
+     "We have no simple formula for its partial sums. We need another idea."
+    ]
+   },
+   {
+    "name": "Picture",
+    "screen": "Graph of 1/x² with a rectangle for each term under the curve",
+    "start": 23.6,
+    "say": [
+     "Here is the curve one over x squared.",
+     "Draw each term as a rectangle with width one. Its area is then exactly the term. Put the right corner on the curve.",
+     "All green rectangles lie under the curve. The area under the curve, from one to infinity, is finite. So the sum of the terms is finite too. The series converges."
+    ]
+   },
+   {
+    "name": "The test",
+    "screen": "Three conditions; series and integral do the same",
+    "start": 48.2,
+    "say": [
+     "This is the Integral Test. The function must be positive, continuous, and decreasing.",
+     "Its values at the whole numbers are the terms of the series.",
+     "Then the series and the integral do the same. Both converge, or both diverge."
+    ]
+   },
+   {
+    "name": "Example 1",
+    "screen": "Σ n/(n² + 1): the integral is infinite, diverges",
+    "start": 65.3,
+    "say": [
+     "Example one. The function x over x squared plus one is positive and continuous. For x larger than one, it decreases.",
+     "Its integral is one half of the natural logarithm of x squared plus one. This grows without limit.",
+     "So the integral is infinite, and the series diverges."
+    ]
+   },
+   {
+    "name": "p-series",
+    "screen": "Converges for p > 1, diverges for p ≤ 1",
+    "start": 86.9,
+    "say": [
+     "The test also gives a rule that you will use very often. A p series is the sum of one over n to the power p.",
+     "If p is larger than one, it converges.",
+     "If p is one or smaller, it diverges. For p equals one, this is the harmonic series."
+    ]
+   },
+   {
+    "name": "Example 2",
+    "screen": "Σ 1/n^1.2 converges, Σ 1/√n diverges",
+    "start": 106.3,
+    "say": [
+     "Let's use this rule. One over n to the one point two: here p is a little larger than one, so the series converges.",
+     "One over the square root of n: here p is one half, so the series diverges."
+    ]
+   },
+   {
+    "name": "Error",
+    "screen": "Rₙ ≤ ∫ₙ^∞ f dx; for 1/n⁴ and 0.0001: n = 15",
+    "start": 121.7,
+    "say": [
+     "You can also say how good a partial sum is. The terms that you leave out are smaller than the area under the rest of the curve.",
+     "Take one over n to the fourth. The rest of the area is one over three n cubed. We want this to be less than one ten thousandth.",
+     "So n cubed must be larger than three thousand, three hundred and thirty three. Fifteen terms are enough."
+    ]
+   },
+   {
+    "name": "Common mistake",
+    "screen": "∫ 1/x² dx = 1, but Σ 1/n² ≈ 1.645",
+    "start": 147.4,
+    "say": [
+     "The integral of one over x squared, from one to infinity, is one. Is the sum of the series also one?",
+     "No. The first term alone is already one. The sum is about one point six four five.",
+     "The test only tells you that both are finite. They are different numbers."
+    ]
+   },
+   {
+    "name": "Remember",
+    "screen": "Three short rules",
+    "start": 169.5,
+    "say": [
+     "Remember three things. For a positive, continuous and decreasing function, the series and the integral do the same.",
+     "A p series converges only if p is larger than one.",
+     "And the sum is not equal to the integral."
+    ]
+   },
+   {
+    "name": "Your turn",
+    "screen": "Σ 1/(3n + 1)²",
+    "start": 186.0,
+    "say": [
+     "Your turn. One over three n plus one, squared.",
+     "What is the integral from one to infinity?",
+     "And does the series converge? Try it, and then go to the practice worksheet."
+    ]
+   }
+  ],
+  "captions": "1\n00:00:00,450 --> 00:00:04,991\nIn this lesson, you will compare a series with an area under a curve.\n\n2\n00:00:04,991 --> 00:00:08,940\nThis gives you a strong test, and a way to estimate the sum.\n\n3\n00:00:10,350 --> 00:00:12,940\nLook at the sum of one over n squared.\n\n4\n00:00:12,940 --> 00:00:16,009\nOne, plus a quarter, plus a ninth, and so on.\n\n5\n00:00:16,009 --> 00:00:17,304\nDoes it have a sum?\n\n6\n00:00:17,866 --> 00:00:21,184\nWe have no simple formula for its partial sums.\n\n7\n00:00:21,184 --> 00:00:22,666\nWe need another idea.\n\n8\n00:00:24,083 --> 00:00:26,536\nHere is the curve one over x squared.\n\n9\n00:00:27,100 --> 00:00:30,294\nDraw each term as a rectangle with width one.\n\n10\n00:00:30,294 --> 00:00:32,707\nIts area is then exactly the term.\n\n11\n00:00:32,707 --> 00:00:35,121\nPut the right corner on the curve.\n\n12\n00:00:35,666 --> 00:00:38,672\nAll green rectangles lie under the curve.\n\n13\n00:00:38,672 --> 00:00:42,924\nThe area under the curve, from one to infinity, is finite.\n\n14\n00:00:42,924 --> 00:00:45,711\nSo the sum of the terms is finite too.\n\n15\n00:00:45,711 --> 00:00:47,250\nThe series converges.\n\n16\n00:00:48,650 --> 00:00:50,406\nThis is the Integral Test.\n\n17\n00:00:50,406 --> 00:00:54,324\nThe function must be positive, continuous, and decreasing.\n\n18\n00:00:54,866 --> 00:00:58,557\nIts values at the whole numbers are the terms of the series.\n\n19\n00:00:59,100 --> 00:01:02,220\nThen the series and the integral do the same.\n\n20\n00:01:02,220 --> 00:01:04,369\nBoth converge, or both diverge.\n\n21\n00:01:05,783 --> 00:01:06,697\nExample one.\n\n22\n00:01:06,697 --> 00:01:11,724\nThe function x over x squared plus one is positive and continuous.\n\n23\n00:01:11,724 --> 00:01:14,466\nFor x larger than one, it decreases.\n\n24\n00:01:14,999 --> 00:01:20,083\nIts integral is one half of the natural logarithm of x squared plus one.\n\n25\n00:01:20,083 --> 00:01:21,847\nThis grows without limit.\n\n26\n00:01:22,399 --> 00:01:25,941\nSo the integral is infinite, and the series diverges.\n\n27\n00:01:27,350 --> 00:01:31,458\nThe test also gives a rule that you will use very often.\n\n28\n00:01:31,458 --> 00:01:35,200\nA p series is the sum of one over n to the power p.\n\n29\n00:01:35,766 --> 00:01:38,561\nIf p is larger than one, it converges.\n\n30\n00:01:39,099 --> 00:01:41,853\nIf p is one or smaller, it diverges.\n\n31\n00:01:41,853 --> 00:01:45,371\nFor p equals one, this is the harmonic series.\n\n32\n00:01:46,783 --> 00:01:48,265\nLet's use this rule.\n\n33\n00:01:48,265 --> 00:01:50,636\nOne over n to the one point two:\n\n34\n00:01:50,636 --> 00:01:55,081\nhere p is a little larger than one, so the series converges.\n\n35\n00:01:55,633 --> 00:01:57,746\nOne over the square root of n:\n\n36\n00:01:57,746 --> 00:02:00,774\nhere p is one half, so the series diverges.\n\n37\n00:02:02,183 --> 00:02:04,826\nYou can also say how good a partial sum is.\n\n38\n00:02:04,826 --> 00:02:09,927\nThe terms that you leave out are smaller than the area under the rest of the curve.\n\n39\n00:02:10,466 --> 00:02:12,581\nTake one over n to the fourth.\n\n40\n00:02:12,581 --> 00:02:15,894\nThe rest of the area is one over three n cubed.\n\n41\n00:02:15,894 --> 00:02:19,277\nWe want this to be less than one ten thousandth.\n\n42\n00:02:19,833 --> 00:02:24,825\nSo n cubed must be larger than three thousand, three hundred and thirty three.\n\n43\n00:02:24,825 --> 00:02:26,425\nFifteen terms are enough.\n\n44\n00:02:27,816 --> 00:02:32,326\nThe integral of one over x squared, from one to infinity, is one.\n\n45\n00:02:32,326 --> 00:02:34,685\nIs the sum of the series also one?\n\n46\n00:02:37,799 --> 00:02:38,022\nNo.\n\n47\n00:02:38,022 --> 00:02:40,691\nThe first term alone is already one.\n\n48\n00:02:40,691 --> 00:02:43,730\nThe sum is about one point six four five.\n\n49\n00:02:44,266 --> 00:02:46,959\nThe test only tells you that both are finite.\n\n50\n00:02:46,959 --> 00:02:48,576\nThey are different numbers.\n\n51\n00:02:49,983 --> 00:02:51,428\nRemember three things.\n\n52\n00:02:51,428 --> 00:02:57,471\nFor a positive, continuous and decreasing function, the series and the integral do the same.\n\n53\n00:02:58,033 --> 00:03:01,809\nA p series converges only if p is larger than one.\n\n54\n00:03:02,366 --> 00:03:05,012\nAnd the sum is not equal to the integral.\n\n55\n00:03:06,416 --> 00:03:07,160\nYour turn.\n\n56\n00:03:07,160 --> 00:03:09,766\nOne over three n plus one, squared.\n\n57\n00:03:10,299 --> 00:03:12,774\nWhat is the integral from one to infinity?\n\n58\n00:03:13,333 --> 00:03:15,115\nAnd does the series converge?\n\n59\n00:03:15,115 --> 00:03:17,941\nTry it, and then go to the practice worksheet.\n"
+ },
+ "11.4": {
+  "file": "11-4-comparison-tests",
+  "title": "11.4 The Comparison Tests",
+  "objective": "Test a series with positive terms by comparing it with a geometric series or a p-series.",
+  "seconds": 197,
+  "practice": "Does Σ (3n − 1)/(2n² + 5) converge?",
+  "answer": "Compare with 1/n: the ratio goes to 3/2, so it diverges like the harmonic series.",
+  "scenes": [
+   {
+    "name": "Title",
+    "screen": "Section number and title on navy",
+    "start": 0,
+    "say": [
+     "In this lesson, you will test a series by comparing it with a series that you already know."
+    ]
+   },
+   {
+    "name": "Question",
+    "screen": "Σ 1/(3ⁿ + 2) is almost the geometric series Σ 1/3ⁿ",
+    "start": 6.8,
+    "say": [
+     "Look at this series. The number two spoils everything: the series is not geometric.",
+     "But it is almost the geometric series one over three to the n. And this one converges, because its ratio is one third. Can that help us?"
+    ]
+   },
+   {
+    "name": "Picture",
+    "screen": "Graph: the terms 1/(3ⁿ + 2) lie below the terms 1/3ⁿ",
+    "start": 23.7,
+    "say": [
+     "These are the terms of the series we know.",
+     "And these are our terms. The bottom is larger, so every term is smaller.",
+     "The larger series has a finite sum. So the smaller one must have a finite sum too. Our series converges."
+    ]
+   },
+   {
+    "name": "Comparison Test",
+    "screen": "Smaller than convergent converges; larger than divergent diverges",
+    "start": 40.6,
+    "say": [
+     "This is the Comparison Test, for positive terms. Smaller than a convergent series: it converges.",
+     "Larger than a divergent series: it diverges.",
+     "But smaller than divergent, or larger than convergent, tells you nothing at all."
+    ]
+   },
+   {
+    "name": "Wrong side",
+    "screen": "1/(4ⁿ − 3) > 1/4ⁿ, but the ratio goes to 1",
+    "start": 58.4,
+    "say": [
+     "Now look at one over four to the n, minus three. The bottom is smaller, so the terms are larger than one over four to the n. Larger than convergent: that tells us nothing.",
+     "But look at the ratio of the two terms. It goes to one. Far out, both series are nearly the same."
+    ]
+   },
+   {
+    "name": "Limit Comparison Test",
+    "screen": "Positive, finite limit: both do the same",
+    "start": 78.6,
+    "say": [
+     "This is the second test. Find the limit of the ratio of the terms.",
+     "If it is a positive, finite number, both series do the same. So our series converges, like the geometric series."
+    ]
+   },
+   {
+    "name": "How to choose",
+    "screen": "(√n + 4)/(n² + 3n) behaves like 1/n^(3/2)",
+    "start": 92.8,
+    "say": [
+     "How do you find a good series to compare with? Keep only the strongest part of the top, and the strongest part of the bottom.",
+     "Here, the square root of n, and n squared. Together they give one over n to the three halves.",
+     "The ratio of the terms goes to one. And three halves is larger than one, so this p series converges. Our series converges too."
+    ]
+   },
+   {
+    "name": "Common mistake",
+    "screen": "1/n² ≤ 1/n proves nothing",
+    "start": 117.7,
+    "say": [
+     "A student says: one over n squared is smaller than one over n. The harmonic series diverges. So one over n squared diverges. Is that right?",
+     "No. The sum of one over n squared converges.",
+     "Smaller than a divergent series tells you nothing. Always check that you are on the helpful side."
+    ]
+   },
+   {
+    "name": "Example",
+    "screen": "Σ ln n/n is larger than the harmonic series: diverges",
+    "start": 143.0,
+    "say": [
+     "One more example: the natural logarithm of n, over n. Which series do you know that looks like this?",
+     "From n equals three on, the logarithm is larger than one. So our terms are larger than one over n.",
+     "The harmonic series diverges, and our series is even larger. So it diverges too. This time we are on the helpful side."
+    ]
+   },
+   {
+    "name": "Remember",
+    "screen": "Three short rules",
+    "start": 169.8,
+    "say": [
+     "Remember three things. Smaller than convergent: it converges.",
+     "Larger than divergent: it diverges.",
+     "And if you are on the wrong side, use the limit of the ratio."
+    ]
+   },
+   {
+    "name": "Your turn",
+    "screen": "Σ (3n − 1)/(2n² + 5)",
+    "start": 183.1,
+    "say": [
+     "Your turn. Three n minus one, over two n squared plus five.",
+     "Which series do you compare with?",
+     "And does it converge? Try it, and then go to the practice worksheet."
+    ]
+   }
+  ],
+  "captions": "1\n00:00:00,450 --> 00:00:05,826\nIn this lesson, you will test a series by comparing it with a series that you already know.\n\n2\n00:00:07,216 --> 00:00:08,607\nLook at this series.\n\n3\n00:00:08,607 --> 00:00:10,901\nThe number two spoils everything:\n\n4\n00:00:10,901 --> 00:00:12,848\nthe series is not geometric.\n\n5\n00:00:13,400 --> 00:00:17,743\nBut it is almost the geometric series one over three to the n.\n\n6\n00:00:17,743 --> 00:00:21,595\nAnd this one converges, because its ratio is one third.\n\n7\n00:00:21,595 --> 00:00:22,786\nCan that help us?\n\n8\n00:00:24,183 --> 00:00:26,402\nThese are the terms of the series we know.\n\n9\n00:00:26,966 --> 00:00:28,567\nAnd these are our terms.\n\n10\n00:00:28,567 --> 00:00:31,702\nThe bottom is larger, so every term is smaller.\n\n11\n00:00:32,266 --> 00:00:34,784\nThe larger series has a finite sum.\n\n12\n00:00:34,784 --> 00:00:38,094\nSo the smaller one must have a finite sum too.\n\n13\n00:00:38,094 --> 00:00:39,605\nOur series converges.\n\n14\n00:00:41,016 --> 00:00:44,480\nThis is the Comparison Test, for positive terms.\n\n15\n00:00:44,480 --> 00:00:46,862\nSmaller than a convergent series:\n\n16\n00:00:46,862 --> 00:00:47,800\nit converges.\n\n17\n00:00:48,366 --> 00:00:50,796\nLarger than a divergent series:\n\n18\n00:00:50,796 --> 00:00:51,737\nit diverges.\n\n19\n00:00:52,300 --> 00:00:57,419\nBut smaller than divergent, or larger than convergent, tells you nothing at all.\n\n20\n00:00:58,816 --> 00:01:02,150\nNow look at one over four to the n, minus three.\n\n21\n00:01:02,150 --> 00:01:07,360\nThe bottom is smaller, so the terms are larger than one over four to the n.\n\n22\n00:01:07,360 --> 00:01:08,957\nLarger than convergent:\n\n23\n00:01:08,957 --> 00:01:10,485\nthat tells us nothing.\n\n24\n00:01:11,033 --> 00:01:13,739\nBut look at the ratio of the two terms.\n\n25\n00:01:13,739 --> 00:01:14,780\nIt goes to one.\n\n26\n00:01:14,780 --> 00:01:17,625\nFar out, both series are nearly the same.\n\n27\n00:01:19,016 --> 00:01:20,623\nThis is the second test.\n\n28\n00:01:20,623 --> 00:01:23,368\nFind the limit of the ratio of the terms.\n\n29\n00:01:23,933 --> 00:01:28,234\nIf it is a positive, finite number, both series do the same.\n\n30\n00:01:28,234 --> 00:01:31,890\nSo our series converges, like the geometric series.\n\n31\n00:01:33,283 --> 00:01:36,021\nHow do you find a good series to compare with?\n\n32\n00:01:36,021 --> 00:01:40,664\nKeep only the strongest part of the top, and the strongest part of the bottom.\n\n33\n00:01:41,199 --> 00:01:43,936\nHere, the square root of n, and n squared.\n\n34\n00:01:43,936 --> 00:01:47,194\nTogether they give one over n to the three halves.\n\n35\n00:01:47,733 --> 00:01:50,292\nThe ratio of the terms goes to one.\n\n36\n00:01:50,292 --> 00:01:54,972\nAnd three halves is larger than one, so this p series converges.\n\n37\n00:01:54,972 --> 00:01:56,800\nOur series converges too.\n\n38\n00:01:58,183 --> 00:01:59,413\nA student says:\n\n39\n00:01:59,413 --> 00:02:03,186\none over n squared is smaller than one over n.\n\n40\n00:02:03,186 --> 00:02:05,564\nThe harmonic series diverges.\n\n41\n00:02:05,564 --> 00:02:08,107\nSo one over n squared diverges.\n\n42\n00:02:08,107 --> 00:02:09,255\nIs that right?\n\n43\n00:02:12,366 --> 00:02:12,585\nNo.\n\n44\n00:02:12,585 --> 00:02:15,502\nThe sum of one over n squared converges.\n\n45\n00:02:16,066 --> 00:02:19,188\nSmaller than a divergent series tells you nothing.\n\n46\n00:02:19,188 --> 00:02:22,061\nAlways check that you are on the helpful side.\n\n47\n00:02:23,449 --> 00:02:24,623\nOne more example:\n\n48\n00:02:24,623 --> 00:02:27,038\nthe natural logarithm of n, over n.\n\n49\n00:02:27,038 --> 00:02:30,212\nWhich series do you know that looks like this?\n\n50\n00:02:32,299 --> 00:02:36,612\nFrom n equals three on, the logarithm is larger than one.\n\n51\n00:02:36,612 --> 00:02:39,638\nSo our terms are larger than one over n.\n\n52\n00:02:40,199 --> 00:02:44,679\nThe harmonic series diverges, and our series is even larger.\n\n53\n00:02:44,679 --> 00:02:46,098\nSo it diverges too.\n\n54\n00:02:46,098 --> 00:02:48,861\nThis time we are on the helpful side.\n\n55\n00:02:50,249 --> 00:02:51,745\nRemember three things.\n\n56\n00:02:51,745 --> 00:02:53,376\nSmaller than convergent:\n\n57\n00:02:53,376 --> 00:02:54,260\nit converges.\n\n58\n00:02:54,799 --> 00:02:56,553\nLarger than divergent:\n\n59\n00:02:56,553 --> 00:02:57,509\nit diverges.\n\n60\n00:02:58,066 --> 00:03:02,119\nAnd if you are on the wrong side, use the limit of the ratio.\n\n61\n00:03:03,516 --> 00:03:04,274\nYour turn.\n\n62\n00:03:04,274 --> 00:03:07,911\nThree n minus one, over two n squared plus five.\n\n63\n00:03:08,466 --> 00:03:10,450\nWhich series do you compare with?\n\n64\n00:03:10,999 --> 00:03:12,283\nAnd does it converge?\n\n65\n00:03:12,283 --> 00:03:15,095\nTry it, and then go to the practice worksheet.\n"
+ },
+ "11.5": {
+  "file": "11-5-alternating-series",
+  "title": "11.5 Alternating Series",
+  "objective": "Use the Alternating Series Test, and say how close a partial sum is to the sum.",
+  "seconds": 209,
+  "practice": "Does the series of (−1)^(n+1)/√n converge? How large can the error be after 99 terms?",
+  "answer": "It converges: 1/√n decreases to 0. The error is at most b₁₀₀ = 1/√100 = 0.1.",
+  "scenes": [
+   {
+    "name": "Title",
+    "screen": "Section number and title on navy, with the logo",
+    "start": 0,
+    "say": [
+     "In this lesson, you will learn a quick test for series whose signs change at every step. You will also learn how close a partial sum is to the answer."
+    ]
+   },
+   {
+    "name": "Question",
+    "screen": "1 + 1/2 + 1/3 + 1/4 + ⋯ = ∞. Then 1 − 1/2 + 1/3 − 1/4 + ⋯ = ?",
+    "start": 10.6,
+    "say": [
+     "You know the harmonic series: one, plus a half, plus a third, plus a quarter, and so on. Its partial sums grow for ever, so it diverges.",
+     "Now change every second sign. One, minus a half, plus a third, minus a quarter. Does this series have a sum? Let's look."
+    ]
+   },
+   {
+    "name": "Number line",
+    "screen": "Animated graph: jumps right and left between the partial sums s₁ to s₆. The jumps shrink towards the sum s",
+    "start": 30.4,
+    "say": [
+     "Start at zero, and walk. The first step goes right by one. That is the first partial sum.",
+     "The second step goes left, by a half.",
+     "Then right again, by a third. This step is shorter.",
+     "Then left, by a quarter. Shorter again.",
+     "Every step is shorter than the step before. So you can never leave the part between your last two stops.",
+     "And because the steps shrink to zero, both sides close in on one point. That point is the sum."
+    ]
+   },
+   {
+    "name": "The test",
+    "screen": "b₁ − b₂ + b₃ − b₄ + ⋯. Condition 1: bₙ₊₁ ≤ bₙ. Condition 2: lim bₙ = 0. Both true: converges",
+    "start": 61.1,
+    "say": [
+     "Here is the test. Write b n for the size of each term, without its sign.",
+     "Condition one: the sizes never grow.",
+     "Condition two: the sizes go to zero.",
+     "If both conditions are true, the series converges. You have to check both, every time."
+    ]
+   },
+   {
+    "name": "Example 1",
+    "screen": "Σ (−1)^(n−1)/n, bₙ = 1/n. Both conditions checked. Converges, the sum is ln 2",
+    "start": 80.0,
+    "say": [
+     "Let's go back to our series. The size of each term is one over n.",
+     "One over n plus one is smaller than one over n. So the sizes decrease.",
+     "And one over n goes to zero.",
+     "Both conditions are true, so the series converges. Later, you will see that its sum is the natural log of two."
+    ]
+   },
+   {
+    "name": "Error",
+    "screen": "Number line with sₙ, s and sₙ₊₁, distance bₙ₊₁. Formula |s − sₙ| ≤ bₙ₊₁",
+    "start": 102.4,
+    "say": [
+     "The same picture gives you something very useful. The sum always lies between two neighbouring partial sums.",
+     "And the distance between them is just the next term.",
+     "So the error is never larger than the first term you left out. You only have to look at one term."
+    ]
+   },
+   {
+    "name": "Example 2",
+    "screen": "Σ (−1)^(n+1)/n². 1/(n+1)² < 1/100, (n+1)² > 100, n = 10 terms",
+    "start": 121.2,
+    "say": [
+     "Here the sizes are one over n squared. We want an error less than one hundredth. How many terms do we need?",
+     "The first term we leave out is one over n plus one, squared. Make it smaller than one hundredth.",
+     "So n plus one, squared, must be larger than one hundred. That means n plus one is larger than ten.",
+     "Ten terms are enough. We know this without knowing the sum."
+    ]
+   },
+   {
+    "name": "Common mistake",
+    "screen": "Σ (−1)ⁿ n/(2n+1). The sizes go to 1/2, not 0. Diverges, by the Test for Divergence",
+    "start": 148.3,
+    "say": [
+     "Here is a common mistake. The signs change, so a student says: it converges. Is that right?",
+     "Look at the sizes. N over two n plus one goes to one half, not to zero.",
+     "So condition two fails. The terms do not go to zero, and the series diverges. The reason is the Test for Divergence. Changing signs alone is not enough."
+    ]
+   },
+   {
+    "name": "Remember",
+    "screen": "Three short rules on navy",
+    "start": 176.0,
+    "say": [
+     "Remember three things. If the sizes decrease, and go to zero, the alternating series converges.",
+     "If the sizes do not go to zero, it diverges.",
+     "And the error is at most the first term you left out."
+    ]
+   },
+   {
+    "name": "Your turn",
+    "screen": "Σ (−1)^(n+1)/√n. Does it converge? Error after 99 terms?",
+    "start": 191.7,
+    "say": [
+     "Now it is your turn. The sizes are one over the square root of n.",
+     "First: does this series converge?",
+     "Second: how large can the error be after ninety-nine terms? Try it, and then go to the practice worksheet."
+    ]
+   }
+  ],
+  "captions": "1\n00:00:00,450 --> 00:00:05,905\nIn this lesson, you will learn a quick test for series whose signs change at every step.\n\n2\n00:00:05,905 --> 00:00:09,687\nYou will also learn how close a partial sum is to the answer.\n\n3\n00:00:11,083 --> 00:00:13,128\nYou know the harmonic series:\n\n4\n00:00:13,128 --> 00:00:17,219\none, plus a half, plus a third, plus a quarter, and so on.\n\n5\n00:00:17,219 --> 00:00:20,534\nIts partial sums grow for ever, so it diverges.\n\n6\n00:00:21,100 --> 00:00:23,178\nNow change every second sign.\n\n7\n00:00:23,178 --> 00:00:26,689\nOne, minus a half, plus a third, minus a quarter.\n\n8\n00:00:26,689 --> 00:00:28,695\nDoes this series have a sum?\n\n9\n00:00:28,695 --> 00:00:29,484\nLet's look.\n\n10\n00:00:30,883 --> 00:00:32,519\nStart at zero, and walk.\n\n11\n00:00:32,519 --> 00:00:34,768\nThe first step goes right by one.\n\n12\n00:00:34,768 --> 00:00:36,813\nThat is the first partial sum.\n\n13\n00:00:37,366 --> 00:00:39,734\nThe second step goes left, by a half.\n\n14\n00:00:40,300 --> 00:00:42,143\nThen right again, by a third.\n\n15\n00:00:42,143 --> 00:00:43,478\nThis step is shorter.\n\n16\n00:00:44,033 --> 00:00:45,623\nThen left, by a quarter.\n\n17\n00:00:45,623 --> 00:00:46,550\nShorter again.\n\n18\n00:00:47,100 --> 00:00:49,691\nEvery step is shorter than the step before.\n\n19\n00:00:49,691 --> 00:00:53,308\nSo you can never leave the part between your last two stops.\n\n20\n00:00:53,866 --> 00:00:58,638\nAnd because the steps shrink to zero, both sides close in on one point.\n\n21\n00:00:58,638 --> 00:01:00,117\nThat point is the sum.\n\n22\n00:01:01,516 --> 00:01:02,640\nHere is the test.\n\n23\n00:01:02,640 --> 00:01:06,210\nWrite b n for the size of each term, without its sign.\n\n24\n00:01:06,766 --> 00:01:07,867\nCondition one:\n\n25\n00:01:07,867 --> 00:01:09,518\nthe sizes never grow.\n\n26\n00:01:10,066 --> 00:01:11,201\nCondition two:\n\n27\n00:01:11,201 --> 00:01:12,903\nthe sizes go to zero.\n\n28\n00:01:13,466 --> 00:01:16,729\nIf both conditions are true, the series converges.\n\n29\n00:01:16,729 --> 00:01:19,013\nYou have to check both, every time.\n\n30\n00:01:20,416 --> 00:01:22,367\nLet's go back to our series.\n\n31\n00:01:22,367 --> 00:01:24,875\nThe size of each term is one over n.\n\n32\n00:01:25,433 --> 00:01:29,109\nOne over n plus one is smaller than one over n.\n\n33\n00:01:29,109 --> 00:01:30,830\nSo the sizes decrease.\n\n34\n00:01:31,366 --> 00:01:33,393\nAnd one over n goes to zero.\n\n35\n00:01:33,933 --> 00:01:37,397\nBoth conditions are true, so the series converges.\n\n36\n00:01:37,397 --> 00:01:41,485\nLater, you will see that its sum is the natural log of two.\n\n37\n00:01:42,883 --> 00:01:46,146\nThe same picture gives you something very useful.\n\n38\n00:01:46,146 --> 00:01:50,008\nThe sum always lies between two neighbouring partial sums.\n\n39\n00:01:50,566 --> 00:01:53,702\nAnd the distance between them is just the next term.\n\n40\n00:01:54,266 --> 00:01:58,151\nSo the error is never larger than the first term you left out.\n\n41\n00:01:58,151 --> 00:02:00,282\nYou only have to look at one term.\n\n42\n00:02:01,683 --> 00:02:04,285\nHere the sizes are one over n squared.\n\n43\n00:02:04,285 --> 00:02:07,092\nWe want an error less than one hundredth.\n\n44\n00:02:07,092 --> 00:02:08,872\nHow many terms do we need?\n\n45\n00:02:09,433 --> 00:02:13,313\nThe first term we leave out is one over n plus one, squared.\n\n46\n00:02:13,313 --> 00:02:15,577\nMake it smaller than one hundredth.\n\n47\n00:02:16,133 --> 00:02:20,271\nSo n plus one, squared, must be larger than one hundred.\n\n48\n00:02:20,271 --> 00:02:23,301\nThat means n plus one is larger than ten.\n\n49\n00:02:23,866 --> 00:02:25,117\nTen terms are enough.\n\n50\n00:02:25,117 --> 00:02:27,322\nWe know this without knowing the sum.\n\n51\n00:02:28,716 --> 00:02:30,492\nHere is a common mistake.\n\n52\n00:02:30,492 --> 00:02:33,049\nThe signs change, so a student says:\n\n53\n00:02:33,049 --> 00:02:33,972\nit converges.\n\n54\n00:02:33,972 --> 00:02:34,967\nIs that right?\n\n55\n00:02:38,066 --> 00:02:39,416\nLook at the sizes.\n\n56\n00:02:39,416 --> 00:02:43,314\nN over two n plus one goes to one half, not to zero.\n\n57\n00:02:43,866 --> 00:02:45,595\nSo condition two fails.\n\n58\n00:02:45,595 --> 00:02:49,579\nThe terms do not go to zero, and the series diverges.\n\n59\n00:02:49,579 --> 00:02:52,435\nThe reason is the Test for Divergence.\n\n60\n00:02:52,435 --> 00:02:55,066\nChanging signs alone is not enough.\n\n61\n00:02:56,449 --> 00:02:57,972\nRemember three things.\n\n62\n00:02:57,972 --> 00:03:02,956\nIf the sizes decrease, and go to zero, the alternating series converges.\n\n63\n00:03:03,499 --> 00:03:06,955\nIf the sizes do not go to zero, it diverges.\n\n64\n00:03:07,499 --> 00:03:10,742\nAnd the error is at most the first term you left out.\n\n65\n00:03:12,149 --> 00:03:13,589\nNow it is your turn.\n\n66\n00:03:13,589 --> 00:03:16,757\nThe sizes are one over the square root of n.\n\n67\n00:03:17,299 --> 00:03:17,671\nFirst:\n\n68\n00:03:17,671 --> 00:03:19,283\ndoes this series converge?\n\n69\n00:03:19,833 --> 00:03:20,302\nSecond:\n\n70\n00:03:20,302 --> 00:03:23,723\nhow large can the error be after ninety-nine terms?\n\n71\n00:03:23,723 --> 00:03:26,809\nTry it, and then go to the practice worksheet.\n"
+ },
+ "11.6": {
+  "file": "11-6-ratio-root-tests",
+  "title": "11.6 Absolute Convergence and the Ratio and Root Tests",
+  "objective": "Tell absolute from conditional convergence, and use the Ratio and Root Tests.",
+  "seconds": 213,
+  "practice": "Does Σ (−3)ⁿ/(n·2ⁿ) converge?",
+  "answer": "L = 3/2 > 1, so it diverges.",
+  "scenes": [
+   {
+    "name": "Title",
+    "screen": "Section number and title on navy",
+    "start": 0,
+    "say": [
+     "In this lesson, you will meet two kinds of convergence, and the two strongest tests for series: the ratio test, and the root test."
+    ]
+   },
+   {
+    "name": "Question",
+    "screen": "1 − 1/2 + 1/3 − ⋯ and 1 − 1/4 + 1/9 − ⋯ without their minus signs",
+    "start": 9.7,
+    "say": [
+     "Here are two series with changing signs. The first uses one over n. The second uses one over n squared.",
+     "Both converge. Now take all the minus signs away. What happens?"
+    ]
+   },
+   {
+    "name": "Two kinds",
+    "screen": "Conditionally and absolutely convergent, with one example each",
+    "start": 24.1,
+    "say": [
+     "The first series becomes the harmonic series, and diverges. It needs its signs. We call it conditionally convergent.",
+     "The second series still converges. It does not need its signs. We call it absolutely convergent.",
+     "And here is a useful fact. If a series is absolutely convergent, it converges."
+    ]
+   },
+   {
+    "name": "Ratio Test",
+    "screen": "L = lim |aₙ₊₁/aₙ|; three cases",
+    "start": 46.7,
+    "say": [
+     "Now the ratio test. Divide each term by the term before, without signs, and find the limit L. Far out, the series behaves like a geometric series with ratio L.",
+     "So if L is less than one, it converges absolutely.",
+     "If L is larger than one, it diverges.",
+     "And if L is exactly one, the test does not decide."
+    ]
+   },
+   {
+    "name": "Example 1",
+    "screen": "Σ (−1)ⁿ n²/4ⁿ: L = 1/4",
+    "start": 71.8,
+    "say": [
+     "Example one: n squared over four to the n, with changing signs.",
+     "Divide the next term by this one. Four to the n cancels, and one quarter is left, times n plus one over n, squared.",
+     "The bracket goes to one. So L is one quarter. This is less than one, so the series converges absolutely."
+    ]
+   },
+   {
+    "name": "Example 2",
+    "screen": "Σ 5ⁿ/n!: L = 0",
+    "start": 94.5,
+    "say": [
+     "Example two has a factorial. This is where the ratio test is at its best. Remember: n plus one factorial is n plus one, times n factorial.",
+     "So nearly everything cancels. Only five over n plus one is left, and it goes to zero.",
+     "L is zero, and the series converges absolutely."
+    ]
+   },
+   {
+    "name": "Root Test",
+    "screen": "Σ ((3n+1)/(4n+5))ⁿ: L = 3/4",
+    "start": 117.7,
+    "say": [
+     "If the whole term is a power of n, use the root test. Take the n-th root of the term, without its sign.",
+     "The power disappears. What is left goes to three quarters.",
+     "The rules are the same as before. Three quarters is less than one, so the series converges absolutely."
+    ]
+   },
+   {
+    "name": "Common mistake",
+    "screen": "Σ 1/n and Σ 1/n² both give L = 1",
+    "start": 138.4,
+    "say": [
+     "For one over n, and for one over n squared, the ratio test gives L equals one. Does that mean they diverge?",
+     "No. The first one diverges, and the second one converges.",
+     "So L equals one really tells you nothing. For powers of n, use a p series or a comparison."
+    ]
+   },
+   {
+    "name": "Which test",
+    "screen": "Factorials: ratio. Power n: root. Powers of n: compare",
+    "start": 162.0,
+    "say": [
+     "So which test do you take? If you see a factorial, or a number to the power n, take the ratio test.",
+     "If everything is to the power n, take the root test.",
+     "And if you see only powers of n, compare with a p series."
+    ]
+   },
+   {
+    "name": "Remember",
+    "screen": "Three short rules",
+    "start": 178.5,
+    "say": [
+     "Remember three things. An absolutely convergent series does not need its minus signs.",
+     "L less than one: it converges. L larger than one: it diverges. L equal to one: no decision.",
+     "Use the ratio test for factorials, and the root test if everything is to the power n."
+    ]
+   },
+   {
+    "name": "Your turn",
+    "screen": "Σ (−3)ⁿ/(n·2ⁿ)",
+    "start": 199.6,
+    "say": [
+     "Your turn. Minus three to the n, over n times two to the n.",
+     "What is L?",
+     "And does the series converge? Try it, and then go to the practice worksheet."
+    ]
+   }
+  ],
+  "captions": "1\n00:00:00,450 --> 00:00:06,592\nIn this lesson, you will meet two kinds of convergence, and the two strongest tests for series:\n\n2\n00:00:06,592 --> 00:00:08,791\nthe ratio test, and the root test.\n\n3\n00:00:10,183 --> 00:00:13,292\nHere are two series with changing signs.\n\n4\n00:00:13,292 --> 00:00:15,313\nThe first uses one over n.\n\n5\n00:00:15,313 --> 00:00:18,034\nThe second uses one over n squared.\n\n6\n00:00:18,600 --> 00:00:19,652\nBoth converge.\n\n7\n00:00:19,652 --> 00:00:22,209\nNow take all the minus signs away.\n\n8\n00:00:22,209 --> 00:00:23,186\nWhat happens?\n\n9\n00:00:24,583 --> 00:00:28,668\nThe first series becomes the harmonic series, and diverges.\n\n10\n00:00:28,668 --> 00:00:29,984\nIt needs its signs.\n\n11\n00:00:29,984 --> 00:00:32,476\nWe call it conditionally convergent.\n\n12\n00:00:33,033 --> 00:00:35,417\nThe second series still converges.\n\n13\n00:00:35,417 --> 00:00:37,311\nIt does not need its signs.\n\n14\n00:00:37,311 --> 00:00:39,625\nWe call it absolutely convergent.\n\n15\n00:00:40,166 --> 00:00:42,039\nAnd here is a useful fact.\n\n16\n00:00:42,039 --> 00:00:45,713\nIf a series is absolutely convergent, it converges.\n\n17\n00:00:47,116 --> 00:00:48,552\nNow the ratio test.\n\n18\n00:00:48,552 --> 00:00:54,067\nDivide each term by the term before, without signs, and find the limit L.\n\n19\n00:00:54,067 --> 00:00:58,978\nFar out, the series behaves like a geometric series with ratio L.\n\n20\n00:00:59,533 --> 00:01:03,202\nSo if L is less than one, it converges absolutely.\n\n21\n00:01:03,766 --> 00:01:06,625\nIf L is larger than one, it diverges.\n\n22\n00:01:07,166 --> 00:01:10,836\nAnd if L is exactly one, the test does not decide.\n\n23\n00:01:12,250 --> 00:01:13,125\nExample one:\n\n24\n00:01:13,125 --> 00:01:16,772\nn squared over four to the n, with changing signs.\n\n25\n00:01:17,333 --> 00:01:19,735\nDivide the next term by this one.\n\n26\n00:01:19,735 --> 00:01:25,632\nFour to the n cancels, and one quarter is left, times n plus one over n, squared.\n\n27\n00:01:26,166 --> 00:01:27,893\nThe bracket goes to one.\n\n28\n00:01:27,893 --> 00:01:29,332\nSo L is one quarter.\n\n29\n00:01:29,332 --> 00:01:33,505\nThis is less than one, so the series converges absolutely.\n\n30\n00:01:34,916 --> 00:01:37,155\nExample two has a factorial.\n\n31\n00:01:37,155 --> 00:01:40,673\nThis is where the ratio test is at its best.\n\n32\n00:01:40,673 --> 00:01:41,393\nRemember:\n\n33\n00:01:41,393 --> 00:01:45,711\nn plus one factorial is n plus one, times n factorial.\n\n34\n00:01:46,266 --> 00:01:48,461\nSo nearly everything cancels.\n\n35\n00:01:48,461 --> 00:01:52,624\nOnly five over n plus one is left, and it goes to zero.\n\n36\n00:01:53,166 --> 00:01:56,708\nL is zero, and the series converges absolutely.\n\n37\n00:01:58,116 --> 00:02:01,974\nIf the whole term is a power of n, use the root test.\n\n38\n00:02:01,974 --> 00:02:05,540\nTake the n-th root of the term, without its sign.\n\n39\n00:02:06,100 --> 00:02:07,506\nThe power disappears.\n\n40\n00:02:07,506 --> 00:02:09,918\nWhat is left goes to three quarters.\n\n41\n00:02:10,466 --> 00:02:12,745\nThe rules are the same as before.\n\n42\n00:02:12,745 --> 00:02:17,442\nThree quarters is less than one, so the series converges absolutely.\n\n43\n00:02:18,850 --> 00:02:24,689\nFor one over n, and for one over n squared, the ratio test gives L equals one.\n\n44\n00:02:24,689 --> 00:02:26,786\nDoes that mean they diverge?\n\n45\n00:02:29,900 --> 00:02:30,112\nNo.\n\n46\n00:02:30,112 --> 00:02:33,868\nThe first one diverges, and the second one converges.\n\n47\n00:02:34,433 --> 00:02:37,470\nSo L equals one really tells you nothing.\n\n48\n00:02:37,470 --> 00:02:41,025\nFor powers of n, use a p series or a comparison.\n\n49\n00:02:42,416 --> 00:02:44,171\nSo which test do you take?\n\n50\n00:02:44,171 --> 00:02:49,030\nIf you see a factorial, or a number to the power n, take the ratio test.\n\n51\n00:02:49,566 --> 00:02:53,022\nIf everything is to the power n, take the root test.\n\n52\n00:02:53,566 --> 00:02:57,555\nAnd if you see only powers of n, compare with a p series.\n\n53\n00:02:58,950 --> 00:03:00,497\nRemember three things.\n\n54\n00:03:00,497 --> 00:03:04,859\nAn absolutely convergent series does not need its minus signs.\n\n55\n00:03:05,400 --> 00:03:06,670\nL less than one:\n\n56\n00:03:06,670 --> 00:03:07,702\nit converges.\n\n57\n00:03:07,702 --> 00:03:09,130\nL larger than one:\n\n58\n00:03:09,130 --> 00:03:10,083\nit diverges.\n\n59\n00:03:10,083 --> 00:03:11,274\nL equal to one:\n\n60\n00:03:11,274 --> 00:03:12,226\nno decision.\n\n61\n00:03:12,766 --> 00:03:18,612\nUse the ratio test for factorials, and the root test if everything is to the power n.\n\n62\n00:03:20,016 --> 00:03:20,722\nYour turn.\n\n63\n00:03:20,722 --> 00:03:24,112\nMinus three to the n, over n times two to the n.\n\n64\n00:03:24,666 --> 00:03:25,754\nWhat is L?\n\n65\n00:03:26,300 --> 00:03:28,081\nAnd does the series converge?\n\n66\n00:03:28,081 --> 00:03:30,908\nTry it, and then go to the practice worksheet.\n"
+ },
+ "11.7": {
+  "file": "11-7-strategy-testing-series",
+  "title": "11.7 Strategy for Testing Series",
+  "objective": "Choose a good test for a series by looking at its form.",
+  "seconds": 206,
+  "practice": "Which tests fit Σ (n/(3n+2))ⁿ and Σ 1/(5 + 2ⁿ)? Do they converge?",
+  "answer": "Root test, L = 1/3: converges. Comparison with (1/2)ⁿ: converges.",
+  "scenes": [
+   {
+    "name": "Title",
+    "screen": "Section number and title on navy",
+    "start": 0,
+    "say": [
+     "You know many tests now. In this lesson, you will learn how to choose the right one, within a few seconds."
+    ]
+   },
+   {
+    "name": "Idea",
+    "screen": "Nine tests; the form of the series tells you which one",
+    "start": 7.7,
+    "say": [
+     "Here are the tests from the last lessons. Nine of them. You don't want to try them all, one after the other.",
+     "So do not start to calculate at once. Look at the form of the series first. The form gives you a strong hint."
+    ]
+   },
+   {
+    "name": "Checklist 1",
+    "screen": "Terms to 0? p-series or geometric? Almost one of these?",
+    "start": 23.1,
+    "say": [
+     "Always begin with the terms. If you see that they do not go to zero, the series diverges, and you are finished.",
+     "Next: is it a p series, or a geometric series? Then you know the answer at once.",
+     "Is it almost one of these? Fractions with powers and roots belong here. Use a comparison."
+    ]
+   },
+   {
+    "name": "Checklist 2",
+    "screen": "(−1)ⁿ, factorials, power n, easy integral",
+    "start": 44.6,
+    "say": [
+     "Now look for special signs. Minus one to the n: try the alternating series test.",
+     "A factorial, or a number to the power n: use the ratio test.",
+     "Everything to the power n: use the root test.",
+     "And if you can integrate the function easily, use the integral test."
+    ]
+   },
+   {
+    "name": "Practice 1",
+    "screen": "Σ (2n−3)/(5n+1): terms go to 2/5",
+    "start": 65.3,
+    "say": [
+     "Let's practise. Two n minus three, over five n plus one. Which test?",
+     "Look at the terms first. They go to two fifths, not to zero.",
+     "So the series diverges. No other test is needed."
+    ]
+   },
+   {
+    "name": "Practice 2",
+    "screen": "Σ √(n³+2)/(4n³+n): limit comparison with 1/n^(3/2)",
+    "start": 82.7,
+    "say": [
+     "Next one. A root on top, and powers of n at the bottom. Which test?",
+     "Keep the strongest parts. The top is like n to the three halves. The bottom is like n cubed. So the terms are like one over n to the three halves.",
+     "Use the limit comparison test. Three halves is larger than one, so the series converges."
+    ]
+   },
+   {
+    "name": "Practice 3",
+    "screen": "Σ 3ⁿ/n!: ratio test",
+    "start": 108.7,
+    "say": [
+     "Three to the n, over n factorial. Which test?",
+     "There is a factorial. So use the ratio test.",
+     "The ratio is three over n plus one. It goes to zero, and the series converges."
+    ]
+   },
+   {
+    "name": "Practice 4",
+    "screen": "Σ (−1)ⁿ/√(n+2): alternating series test, conditionally convergent",
+    "start": 126.1,
+    "say": [
+     "And this one. Minus one to the n, over the square root of n plus two. Which test?",
+     "The signs change at every step. So try the alternating series test. The sizes get smaller and smaller, and they go to zero.",
+     "Both conditions are true, so the series converges. Without its signs, it behaves like a p series with p equals one half, and that one diverges. So it is only conditionally convergent."
+    ]
+   },
+   {
+    "name": "Common mistake",
+    "screen": "1/n³ is a p-series, 1/3ⁿ is geometric",
+    "start": 159.2,
+    "say": [
+     "These two look alike, but they are very different. Many students mix them up.",
+     "In the first one, n is the base, and the power is fixed. This is a p series, with p equals three.",
+     "In the second one, n is the power. This is a geometric series, with ratio one third."
+    ]
+   },
+   {
+    "name": "Remember",
+    "screen": "Three short rules",
+    "start": 179.0,
+    "say": [
+     "Remember three things. First, look at the terms.",
+     "Powers of n: compare. Factorials: ratio test. Everything to the power n: root test.",
+     "And if a test does not decide, don't worry. Take the next one."
+    ]
+   },
+   {
+    "name": "Your turn",
+    "screen": "Σ (n/(3n+2))ⁿ and Σ 1/(5+2ⁿ)",
+    "start": 194.6,
+    "say": [
+     "Your turn. Here are two series.",
+     "Choose a test for each one.",
+     "And decide: do they converge? Try it, and then go to the practice worksheet."
+    ]
+   }
+  ],
+  "captions": "1\n00:00:00,450 --> 00:00:01,878\nYou know many tests now.\n\n2\n00:00:01,878 --> 00:00:06,700\nIn this lesson, you will learn how to choose the right one, within a few seconds.\n\n3\n00:00:08,116 --> 00:00:10,616\nHere are the tests from the last lessons.\n\n4\n00:00:10,616 --> 00:00:11,409\nNine of them.\n\n5\n00:00:11,409 --> 00:00:14,580\nYou don't want to try them all, one after the other.\n\n6\n00:00:15,133 --> 00:00:17,552\nSo do not start to calculate at once.\n\n7\n00:00:17,552 --> 00:00:19,972\nLook at the form of the series first.\n\n8\n00:00:19,972 --> 00:00:22,130\nThe form gives you a strong hint.\n\n9\n00:00:23,516 --> 00:00:25,368\nAlways begin with the terms.\n\n10\n00:00:25,368 --> 00:00:30,791\nIf you see that they do not go to zero, the series diverges, and you are finished.\n\n11\n00:00:31,333 --> 00:00:31,699\nNext:\n\n12\n00:00:31,699 --> 00:00:34,631\nis it a p series, or a geometric series?\n\n13\n00:00:34,631 --> 00:00:37,050\nThen you know the answer at once.\n\n14\n00:00:37,600 --> 00:00:39,410\nIs it almost one of these?\n\n15\n00:00:39,410 --> 00:00:42,474\nFractions with powers and roots belong here.\n\n16\n00:00:42,474 --> 00:00:43,658\nUse a comparison.\n\n17\n00:00:45,050 --> 00:00:47,095\nNow look for special signs.\n\n18\n00:00:47,095 --> 00:00:48,534\nMinus one to the n:\n\n19\n00:00:48,534 --> 00:00:50,959\ntry the alternating series test.\n\n20\n00:00:51,500 --> 00:00:54,421\nA factorial, or a number to the power n:\n\n21\n00:00:54,421 --> 00:00:55,809\nuse the ratio test.\n\n22\n00:00:56,366 --> 00:00:58,219\nEverything to the power n:\n\n23\n00:00:58,219 --> 00:00:59,502\nuse the root test.\n\n24\n00:01:00,066 --> 00:01:04,354\nAnd if you can integrate the function easily, use the integral test.\n\n25\n00:01:05,750 --> 00:01:06,899\nLet's practise.\n\n26\n00:01:06,899 --> 00:01:09,963\nTwo n minus three, over five n plus one.\n\n27\n00:01:09,963 --> 00:01:10,806\nWhich test?\n\n28\n00:01:13,899 --> 00:01:15,436\nLook at the terms first.\n\n29\n00:01:15,436 --> 00:01:17,675\nThey go to two fifths, not to zero.\n\n30\n00:01:18,233 --> 00:01:19,966\nSo the series diverges.\n\n31\n00:01:19,966 --> 00:01:21,774\nNo other test is needed.\n\n32\n00:01:23,183 --> 00:01:23,800\nNext one.\n\n33\n00:01:23,800 --> 00:01:26,887\nA root on top, and powers of n at the bottom.\n\n34\n00:01:26,887 --> 00:01:27,642\nWhich test?\n\n35\n00:01:30,733 --> 00:01:32,527\nKeep the strongest parts.\n\n36\n00:01:32,527 --> 00:01:35,254\nThe top is like n to the three halves.\n\n37\n00:01:35,254 --> 00:01:37,191\nThe bottom is like n cubed.\n\n38\n00:01:37,191 --> 00:01:40,994\nSo the terms are like one over n to the three halves.\n\n39\n00:01:41,533 --> 00:01:43,674\nUse the limit comparison test.\n\n40\n00:01:43,674 --> 00:01:47,741\nThree halves is larger than one, so the series converges.\n\n41\n00:01:49,149 --> 00:01:51,533\nThree to the n, over n factorial.\n\n42\n00:01:51,533 --> 00:01:52,328\nWhich test?\n\n43\n00:01:55,433 --> 00:01:57,058\nThere is a factorial.\n\n44\n00:01:57,058 --> 00:01:58,761\nSo use the ratio test.\n\n45\n00:01:59,299 --> 00:02:01,947\nThe ratio is three over n plus one.\n\n46\n00:02:01,947 --> 00:02:05,123\nIt goes to zero, and the series converges.\n\n47\n00:02:06,516 --> 00:02:07,432\nAnd this one.\n\n48\n00:02:07,432 --> 00:02:11,309\nMinus one to the n, over the square root of n plus two.\n\n49\n00:02:11,309 --> 00:02:12,084\nWhich test?\n\n50\n00:02:15,200 --> 00:02:17,517\nThe signs change at every step.\n\n51\n00:02:17,517 --> 00:02:20,133\nSo try the alternating series test.\n\n52\n00:02:20,133 --> 00:02:24,245\nThe sizes get smaller and smaller, and they go to zero.\n\n53\n00:02:24,799 --> 00:02:28,506\nBoth conditions are true, so the series converges.\n\n54\n00:02:28,506 --> 00:02:35,327\nWithout its signs, it behaves like a p series with p equals one half, and that one diverges.\n\n55\n00:02:35,327 --> 00:02:38,218\nSo it is only conditionally convergent.\n\n56\n00:02:39,616 --> 00:02:42,648\nThese two look alike, but they are very different.\n\n57\n00:02:42,648 --> 00:02:44,224\nMany students mix them up.\n\n58\n00:02:44,766 --> 00:02:48,587\nIn the first one, n is the base, and the power is fixed.\n\n59\n00:02:48,587 --> 00:02:51,315\nThis is a p series, with p equals three.\n\n60\n00:02:51,866 --> 00:02:54,383\nIn the second one, n is the power.\n\n61\n00:02:54,383 --> 00:02:58,010\nThis is a geometric series, with ratio one third.\n\n62\n00:02:59,416 --> 00:03:00,774\nRemember three things.\n\n63\n00:03:00,774 --> 00:03:02,317\nFirst, look at the terms.\n\n64\n00:03:02,866 --> 00:03:03,825\nPowers of n:\n\n65\n00:03:03,825 --> 00:03:04,463\ncompare.\n\n66\n00:03:04,463 --> 00:03:05,342\nFactorials:\n\n67\n00:03:05,342 --> 00:03:06,220\nratio test.\n\n68\n00:03:06,220 --> 00:03:08,297\nEverything to the power n:\n\n69\n00:03:08,297 --> 00:03:09,095\nroot test.\n\n70\n00:03:09,633 --> 00:03:12,430\nAnd if a test does not decide, don't worry.\n\n71\n00:03:12,430 --> 00:03:13,601\nTake the next one.\n\n72\n00:03:15,016 --> 00:03:15,642\nYour turn.\n\n73\n00:03:15,642 --> 00:03:16,894\nHere are two series.\n\n74\n00:03:17,433 --> 00:03:19,161\nChoose a test for each one.\n\n75\n00:03:19,700 --> 00:03:20,381\nAnd decide:\n\n76\n00:03:20,381 --> 00:03:21,435\ndo they converge?\n\n77\n00:03:21,435 --> 00:03:24,286\nTry it, and then go to the practice worksheet.\n"
+ },
+ "11.8": {
+  "file": "11-8-power-series",
+  "title": "11.8 Power Series",
+  "objective": "Find the radius and the interval of convergence of a power series.",
+  "seconds": 199,
+  "practice": "Find the radius and interval of convergence of Σ xⁿ/n².",
+  "answer": "R = 1. Both ends converge, so the interval is [−1, 1].",
+  "scenes": [
+   {
+    "name": "Title",
+    "screen": "Section number and title on navy",
+    "start": 0,
+    "say": [
+     "In this lesson, you will meet series that contain a variable, and you will find all numbers x for which they converge."
+    ]
+   },
+   {
+    "name": "Question",
+    "screen": "1 + x + x² + ⋯ converges for x = 0.5, diverges for x = 2",
+    "start": 8.8,
+    "say": [
+     "Look at this series. It contains a variable, so it is like a polynomial that never ends.",
+     "Put in x equals one half. You get a geometric series that converges.",
+     "Put in x equals two. Now it diverges. So the big question is: for which x does the series converge?"
+    ]
+   },
+   {
+    "name": "Form",
+    "screen": "Σ cₙ(x − a)ⁿ with coefficients and centre",
+    "start": 29.5,
+    "say": [
+     "This is the general form. We call it a power series.",
+     "The numbers c are the coefficients. The number a is the centre. At the centre, the series always converges, because every other term is zero."
+    ]
+   },
+   {
+    "name": "Picture",
+    "screen": "Number line: converges between a − R and a + R, diverges outside, ends open",
+    "start": 44.3,
+    "say": [
+     "Here is the picture. Start at the centre, a.",
+     "Around the centre, there is an interval where the series converges. Its half width is called R, the radius of convergence.",
+     "Outside this interval, the series diverges.",
+     "And at the two ends, anything can happen. You have to test them one by one."
+    ]
+   },
+   {
+    "name": "Step 1",
+    "screen": "Ratio Test for Σ (x−2)ⁿ/(n·3ⁿ): L = |x−2|/3",
+    "start": 65.7,
+    "say": [
+     "Let's do an example. There are three steps. Step one: use the ratio test.",
+     "Divide the next term by this one. Nearly everything cancels. The limit is the size of x minus two, over three."
+    ]
+   },
+   {
+    "name": "Step 2",
+    "screen": "|x − 2| < 3, R = 3",
+    "start": 80.4,
+    "say": [
+     "Step two. The series converges if this limit is less than one.",
+     "So the distance from x to two must be less than three.",
+     "The radius is three. The interval goes from minus one to five."
+    ]
+   },
+   {
+    "name": "Step 3",
+    "screen": "x = 5 diverges, x = −1 converges: [−1, 5)",
+    "start": 94.8,
+    "say": [
+     "Step three, and many students forget it. Put in x equals five. You get the harmonic series, and it diverges.",
+     "Put in x equals minus one. You get the alternating harmonic series, and it converges.",
+     "So minus one belongs to the interval, and five does not. This is the interval of convergence."
+    ]
+   },
+   {
+    "name": "Special cases",
+    "screen": "Σ xⁿ/n! has R = ∞, Σ n! xⁿ has R = 0",
+    "start": 117.2,
+    "say": [
+     "There are two special cases. Look at x to the n, over n factorial.",
+     "The ratio test always gives zero. So this series converges for every x. The radius is infinite.",
+     "Now put the factorial on top.",
+     "The ratio test gives infinity for every x, except zero. So this series converges only at its centre. The radius is zero."
+    ]
+   },
+   {
+    "name": "Second example",
+    "screen": "Σ x²ⁿ/9ⁿ: R = 3, interval (−3, 3)",
+    "start": 143.4,
+    "say": [
+     "One more example. Here we have x to the two n, over nine to the n.",
+     "The ratio test gives x squared over nine. This must be less than one. So x squared is less than nine, and x lies between minus three and three. The radius is three, not nine.",
+     "Now the ends. For x equals three, or minus three, every term is one. So the series diverges at both ends."
+    ]
+   },
+   {
+    "name": "Remember",
+    "screen": "Three short rules",
+    "start": 171.1,
+    "say": [
+     "Remember three things. Use the ratio test, and solve L less than one. This gives you the radius.",
+     "Then test both ends with another test.",
+     "And the radius can be zero, a positive number, or infinity."
+    ]
+   },
+   {
+    "name": "Your turn",
+    "screen": "Σ xⁿ/n²",
+    "start": 186.5,
+    "say": [
+     "Your turn. X to the n, over n squared.",
+     "What is the radius?",
+     "And which ends belong to the interval? Try it, and then go to the practice worksheet."
+    ]
+   }
+  ],
+  "captions": "1\n00:00:00,450 --> 00:00:07,874\nIn this lesson, you will meet series that contain a variable, and you will find all numbers x for which they converge.\n\n2\n00:00:09,283 --> 00:00:10,661\nLook at this series.\n\n3\n00:00:10,661 --> 00:00:15,277\nIt contains a variable, so it is like a polynomial that never ends.\n\n4\n00:00:15,833 --> 00:00:17,680\nPut in x equals one half.\n\n5\n00:00:17,680 --> 00:00:20,782\nYou get a geometric series that converges.\n\n6\n00:00:21,333 --> 00:00:22,826\nPut in x equals two.\n\n7\n00:00:22,826 --> 00:00:24,021\nNow it diverges.\n\n8\n00:00:24,021 --> 00:00:25,738\nSo the big question is:\n\n9\n00:00:25,738 --> 00:00:28,501\nfor which x does the series converge?\n\n10\n00:00:29,916 --> 00:00:31,548\nThis is the general form.\n\n11\n00:00:31,548 --> 00:00:33,244\nWe call it a power series.\n\n12\n00:00:33,800 --> 00:00:36,217\nThe numbers c are the coefficients.\n\n13\n00:00:36,217 --> 00:00:38,082\nThe number a is the centre.\n\n14\n00:00:38,082 --> 00:00:43,400\nAt the centre, the series always converges, because every other term is zero.\n\n15\n00:00:44,783 --> 00:00:46,023\nHere is the picture.\n\n16\n00:00:46,023 --> 00:00:47,450\nStart at the centre, a.\n\n17\n00:00:48,000 --> 00:00:52,536\nAround the centre, there is an interval where the series converges.\n\n18\n00:00:52,536 --> 00:00:56,192\nIts half width is called R, the radius of convergence.\n\n19\n00:00:56,733 --> 00:00:59,720\nOutside this interval, the series diverges.\n\n20\n00:01:00,266 --> 00:01:02,748\nAnd at the two ends, anything can happen.\n\n21\n00:01:02,748 --> 00:01:04,746\nYou have to test them one by one.\n\n22\n00:01:06,150 --> 00:01:07,551\nLet's do an example.\n\n23\n00:01:07,551 --> 00:01:09,094\nThere are three steps.\n\n24\n00:01:09,094 --> 00:01:09,724\nStep one:\n\n25\n00:01:09,724 --> 00:01:11,056\nuse the ratio test.\n\n26\n00:01:11,600 --> 00:01:13,998\nDivide the next term by this one.\n\n27\n00:01:13,998 --> 00:01:15,888\nNearly everything cancels.\n\n28\n00:01:15,888 --> 00:01:19,450\nThe limit is the size of x minus two, over three.\n\n29\n00:01:20,850 --> 00:01:21,460\nStep two.\n\n30\n00:01:21,460 --> 00:01:24,988\nThe series converges if this limit is less than one.\n\n31\n00:01:25,533 --> 00:01:28,946\nSo the distance from x to two must be less than three.\n\n32\n00:01:29,500 --> 00:01:30,926\nThe radius is three.\n\n33\n00:01:30,926 --> 00:01:33,852\nThe interval goes from minus one to five.\n\n34\n00:01:35,250 --> 00:01:37,979\nStep three, and many students forget it.\n\n35\n00:01:37,979 --> 00:01:39,411\nPut in x equals five.\n\n36\n00:01:39,411 --> 00:01:42,482\nYou get the harmonic series, and it diverges.\n\n37\n00:01:43,033 --> 00:01:44,935\nPut in x equals minus one.\n\n38\n00:01:44,935 --> 00:01:49,177\nYou get the alternating harmonic series, and it converges.\n\n39\n00:01:49,733 --> 00:01:53,693\nSo minus one belongs to the interval, and five does not.\n\n40\n00:01:53,693 --> 00:01:56,240\nThis is the interval of convergence.\n\n41\n00:01:57,650 --> 00:01:59,662\nThere are two special cases.\n\n42\n00:01:59,662 --> 00:02:02,322\nLook at x to the n, over n factorial.\n\n43\n00:02:02,866 --> 00:02:05,425\nThe ratio test always gives zero.\n\n44\n00:02:05,425 --> 00:02:08,294\nSo this series converges for every x.\n\n45\n00:02:08,294 --> 00:02:10,077\nThe radius is infinite.\n\n46\n00:02:10,633 --> 00:02:12,830\nNow put the factorial on top.\n\n47\n00:02:13,366 --> 00:02:17,592\nThe ratio test gives infinity for every x, except zero.\n\n48\n00:02:17,592 --> 00:02:20,973\nSo this series converges only at its centre.\n\n49\n00:02:20,973 --> 00:02:22,433\nThe radius is zero.\n\n50\n00:02:23,816 --> 00:02:25,049\nOne more example.\n\n51\n00:02:25,049 --> 00:02:28,531\nHere we have x to the two n, over nine to the n.\n\n52\n00:02:29,066 --> 00:02:32,064\nThe ratio test gives x squared over nine.\n\n53\n00:02:32,064 --> 00:02:34,037\nThis must be less than one.\n\n54\n00:02:34,037 --> 00:02:39,374\nSo x squared is less than nine, and x lies between minus three and three.\n\n55\n00:02:39,374 --> 00:02:41,567\nThe radius is three, not nine.\n\n56\n00:02:42,133 --> 00:02:43,140\nNow the ends.\n\n57\n00:02:43,140 --> 00:02:47,323\nFor x equals three, or minus three, every term is one.\n\n58\n00:02:47,323 --> 00:02:50,111\nSo the series diverges at both ends.\n\n59\n00:02:51,516 --> 00:02:53,034\nRemember three things.\n\n60\n00:02:53,034 --> 00:02:56,208\nUse the ratio test, and solve L less than one.\n\n61\n00:02:56,208 --> 00:02:58,001\nThis gives you the radius.\n\n62\n00:02:58,566 --> 00:03:00,891\nThen test both ends with another test.\n\n63\n00:03:01,433 --> 00:03:05,550\nAnd the radius can be zero, a positive number, or infinity.\n\n64\n00:03:06,949 --> 00:03:07,728\nYour turn.\n\n65\n00:03:07,728 --> 00:03:09,829\nX to the n, over n squared.\n\n66\n00:03:10,366 --> 00:03:11,646\nWhat is the radius?\n\n67\n00:03:12,200 --> 00:03:14,554\nAnd which ends belong to the interval?\n\n68\n00:03:14,554 --> 00:03:17,405\nTry it, and then go to the practice worksheet.\n"
+ },
+ "11.9": {
+  "file": "11-9-functions-as-power-series",
+  "title": "11.9 Representations of Functions as Power Series",
+  "objective": "Write functions as power series, starting from the geometric series.",
+  "seconds": 196,
+  "practice": "Write 1/(1 − 4x) as a power series. For which x is it true?",
+  "answer": "Σ 4ⁿxⁿ, for |x| < 1/4.",
+  "scenes": [
+   {
+    "name": "Title",
+    "screen": "Section number and title on navy",
+    "start": 0,
+    "say": [
+     "In this lesson, you will start with one simple series, and use it to write many other functions as power series."
+    ]
+   },
+   {
+    "name": "Idea",
+    "screen": "1/(1 − u) = 1 + u + u² + ⋯ and three tools",
+    "start": 8.5,
+    "say": [
+     "You know this line already. It is the geometric series. On the left is a function. On the right is a power series.",
+     "From this single line, we will make new series. We need only three tools: substitute, differentiate, and integrate."
+    ]
+   },
+   {
+    "name": "Tool 1",
+    "screen": "1/(1 + x²) = 1 − x² + x⁴ − ⋯ with u = −x²",
+    "start": 25.6,
+    "say": [
+     "Tool one. We want one over one plus x squared. Write the bottom as one minus something. So u is minus x squared.",
+     "Now put it into the series. The signs change from term to term.",
+     "This is true if u is smaller than one in size. So x must lie between minus one and one."
+    ]
+   },
+   {
+    "name": "Picture",
+    "screen": "Graph: 1/(1 + x²) with the sums of 3 and 8 terms; good only for |x| < 1",
+    "start": 46.8,
+    "say": [
+     "Here is the function in blue.",
+     "The orange curve is the sum of the first three terms. Between minus one and one, it is close to the function.",
+     "With eight terms, the red curve fits even better inside. But outside, it runs away. So always write for which x your series is true."
+    ]
+   },
+   {
+    "name": "Make the 1",
+    "screen": "1/(3 − x) = Σ xⁿ/3ⁿ⁺¹",
+    "start": 67.5,
+    "say": [
+     "What about one over three minus x? The bottom does not start with one. What can you do?",
+     "Take the three out. Then the bottom is one minus x over three, and you can use the series. It is true for x between minus three and three."
+    ]
+   },
+   {
+    "name": "Tool 2",
+    "screen": "1/(1 − x)² = 1 + 2x + 3x² + ⋯",
+    "start": 87.4,
+    "say": [
+     "Tool two. The derivative of one over one minus x is one over one minus x, squared.",
+     "So differentiate the series too, term by term. One, plus two x, plus three x squared, and so on.",
+     "And the radius of convergence does not change."
+    ]
+   },
+   {
+    "name": "Tool 3",
+    "screen": "arctan x = x − x³/3 + x⁵/5 − ⋯",
+    "start": 105.8,
+    "say": [
+     "Tool three. The integral of one over one plus x squared is the arc tangent.",
+     "So integrate the series from before, term by term. X, minus x cubed over three, plus x to the fifth over five.",
+     "Do not forget the constant. Put in x equals zero. Here, the constant is zero."
+    ]
+   },
+   {
+    "name": "Another function",
+    "screen": "ln(1 + x) = x − x²/2 + x³/3 − ⋯",
+    "start": 127.8,
+    "say": [
+     "How about the natural logarithm of one plus x? It is not a fraction. Which tool do we need?",
+     "Its derivative is one over one plus x. So write this fraction as a series, one, minus x, plus x squared, and integrate it. Again, the constant is zero."
+    ]
+   },
+   {
+    "name": "Use",
+    "screen": "∫ from 0 to 0.5 of 1/(1 + x⁴) ≈ 0.49397",
+    "start": 149.3,
+    "say": [
+     "Here is an integral that is hard to do by hand. With a series, it is easy. You integrate only powers of x.",
+     "Three terms give zero point four nine three nine seven.",
+     "The series is alternating. So the error is at most the next term, and this is less than one hundred thousandth."
+    ]
+   },
+   {
+    "name": "Remember",
+    "screen": "Three short rules",
+    "start": 170.2,
+    "say": [
+     "Remember three things. Start from one over one minus u.",
+     "Use the three tools: substitute, differentiate, integrate.",
+     "And always say for which x your series is true."
+    ]
+   },
+   {
+    "name": "Your turn",
+    "screen": "1/(1 − 4x)",
+    "start": 183.3,
+    "say": [
+     "Your turn. One over one minus four x.",
+     "What is its power series?",
+     "And for which x is it true? Try it, and then go to the practice worksheet."
+    ]
+   }
+  ],
+  "captions": "1\n00:00:00,450 --> 00:00:07,575\nIn this lesson, you will start with one simple series, and use it to write many other functions as power series.\n\n2\n00:00:08,983 --> 00:00:10,882\nYou know this line already.\n\n3\n00:00:10,882 --> 00:00:12,781\nIt is the geometric series.\n\n4\n00:00:12,781 --> 00:00:14,610\nOn the left is a function.\n\n5\n00:00:14,610 --> 00:00:16,791\nOn the right is a power series.\n\n6\n00:00:17,333 --> 00:00:20,385\nFrom this single line, we will make new series.\n\n7\n00:00:20,385 --> 00:00:22,009\nWe need only three tools:\n\n8\n00:00:22,009 --> 00:00:24,672\nsubstitute, differentiate, and integrate.\n\n9\n00:00:26,083 --> 00:00:26,772\nTool one.\n\n10\n00:00:26,772 --> 00:00:29,527\nWe want one over one plus x squared.\n\n11\n00:00:29,527 --> 00:00:32,588\nWrite the bottom as one minus something.\n\n12\n00:00:32,588 --> 00:00:34,424\nSo u is minus x squared.\n\n13\n00:00:34,966 --> 00:00:36,759\nNow put it into the series.\n\n14\n00:00:36,759 --> 00:00:39,084\nThe signs change from term to term.\n\n15\n00:00:39,633 --> 00:00:42,953\nThis is true if u is smaller than one in size.\n\n16\n00:00:42,953 --> 00:00:45,841\nSo x must lie between minus one and one.\n\n17\n00:00:47,250 --> 00:00:49,020\nHere is the function in blue.\n\n18\n00:00:49,566 --> 00:00:53,031\nThe orange curve is the sum of the first three terms.\n\n19\n00:00:53,031 --> 00:00:56,627\nBetween minus one and one, it is close to the function.\n\n20\n00:00:57,166 --> 00:01:01,210\nWith eight terms, the red curve fits even better inside.\n\n21\n00:01:01,210 --> 00:01:03,087\nBut outside, it runs away.\n\n22\n00:01:03,087 --> 00:01:06,553\nSo always write for which x your series is true.\n\n23\n00:01:07,950 --> 00:01:10,399\nWhat about one over three minus x?\n\n24\n00:01:10,399 --> 00:01:12,920\nThe bottom does not start with one.\n\n25\n00:01:12,920 --> 00:01:14,072\nWhat can you do?\n\n26\n00:01:17,166 --> 00:01:18,463\nTake the three out.\n\n27\n00:01:18,463 --> 00:01:23,239\nThen the bottom is one minus x over three, and you can use the series.\n\n28\n00:01:23,239 --> 00:01:26,446\nIt is true for x between minus three and three.\n\n29\n00:01:27,850 --> 00:01:28,551\nTool two.\n\n30\n00:01:28,551 --> 00:01:34,164\nThe derivative of one over one minus x is one over one minus x, squared.\n\n31\n00:01:34,699 --> 00:01:37,933\nSo differentiate the series too, term by term.\n\n32\n00:01:37,933 --> 00:01:41,377\nOne, plus two x, plus three x squared, and so on.\n\n33\n00:01:41,933 --> 00:01:44,813\nAnd the radius of convergence does not change.\n\n34\n00:01:46,216 --> 00:01:47,028\nTool three.\n\n35\n00:01:47,028 --> 00:01:51,678\nThe integral of one over one plus x squared is the arc tangent.\n\n36\n00:01:52,233 --> 00:01:56,059\nSo integrate the series from before, term by term.\n\n37\n00:01:56,059 --> 00:02:00,574\nX, minus x cubed over three, plus x to the fifth over five.\n\n38\n00:02:01,133 --> 00:02:03,183\nDo not forget the constant.\n\n39\n00:02:03,183 --> 00:02:04,778\nPut in x equals zero.\n\n40\n00:02:04,778 --> 00:02:06,829\nHere, the constant is zero.\n\n41\n00:02:08,216 --> 00:02:11,535\nHow about the natural logarithm of one plus x?\n\n42\n00:02:11,535 --> 00:02:13,050\nIt is not a fraction.\n\n43\n00:02:13,050 --> 00:02:14,638\nWhich tool do we need?\n\n44\n00:02:16,733 --> 00:02:19,698\nIts derivative is one over one plus x.\n\n45\n00:02:19,698 --> 00:02:26,175\nSo write this fraction as a series, one, minus x, plus x squared, and integrate it.\n\n46\n00:02:26,175 --> 00:02:28,359\nAgain, the constant is zero.\n\n47\n00:02:29,749 --> 00:02:33,220\nHere is an integral that is hard to do by hand.\n\n48\n00:02:33,220 --> 00:02:35,140\nWith a series, it is easy.\n\n49\n00:02:35,140 --> 00:02:37,429\nYou integrate only powers of x.\n\n50\n00:02:37,966 --> 00:02:41,379\nThree terms give zero point four nine three nine seven.\n\n51\n00:02:41,933 --> 00:02:43,672\nThe series is alternating.\n\n52\n00:02:43,672 --> 00:02:49,293\nSo the error is at most the next term, and this is less than one hundred thousandth.\n\n53\n00:02:50,683 --> 00:02:52,239\nRemember three things.\n\n54\n00:02:52,239 --> 00:02:54,501\nStart from one over one minus u.\n\n55\n00:02:55,066 --> 00:02:56,436\nUse the three tools:\n\n56\n00:02:56,436 --> 00:02:58,970\nsubstitute, differentiate, integrate.\n\n57\n00:02:59,533 --> 00:03:02,306\nAnd always say for which x your series is true.\n\n58\n00:03:03,716 --> 00:03:04,534\nYour turn.\n\n59\n00:03:04,534 --> 00:03:06,660\nOne over one minus four x.\n\n60\n00:03:07,200 --> 00:03:08,736\nWhat is its power series?\n\n61\n00:03:09,299 --> 00:03:10,964\nAnd for which x is it true?\n\n62\n00:03:10,964 --> 00:03:13,801\nTry it, and then go to the practice worksheet.\n"
+ }
+}

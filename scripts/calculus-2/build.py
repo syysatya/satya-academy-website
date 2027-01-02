@@ -29,5 +29,8 @@ for f in sorted(here.glob("[0-9]*.md"), key=lambda f: [int(x) for x in re.findal
             if l.startswith("%% "): ap.check(l[3:], f"{f.stem} homework")
 for no, pack in packs.items():
     (root / f"content/calculus-2/packs/chapter-{no}.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1) + "\n"); print(pack["name"], len(pack["topics"]), "lessons,", sum(len(t["questions"]) for t in pack["topics"]), "questions,", len(pack["sheets"]), "homework")
+# All video scripts in one file, for the Content status page (cloudflare/lesson-activity.ts).
+V = root / "content/calculus-2/videos"; scripts = {f.stem: json.loads(f.read_text()) for f in sorted(V.glob("[0-9]*.json"))}
+(V / "index.json").write_text(json.dumps(scripts, ensure_ascii=False, indent=1) + "\n"); print("video scripts:", ", ".join(scripts))
 if ap.BAD: sys.exit("DO NOT MATCH:\n" + "\n".join(map(str, ap.BAD)))
 print("answers checked by computer:", ap.CHECKED)

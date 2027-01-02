@@ -1,0 +1,118 @@
+{
+ "file": "11-2-series",
+ "title": "11.2 Series",
+ "objective": "Say what the sum of a series is, and find it for geometric and telescoping series.",
+ "seconds": 200,
+ "practice": "What is the ratio and the sum of 6 − 4 + 8/3 − 16/9 + ⋯?",
+ "answer": "The ratio is −2/3. The sum is 6/(1 + 2/3) = 18/5.",
+ "scenes": [
+  {
+   "name": "Title",
+   "screen": "Section number and title on navy",
+   "start": 0,
+   "say": [
+    "In this lesson, you will learn how we can add infinitely many numbers, and when such a sum exists."
+   ]
+  },
+  {
+   "name": "Question",
+   "screen": "Picture: 1/2, 1/4, 1/8 … of the way to a wall. The sum is 1",
+   "start": 7.8,
+   "say": [
+    "Walk half of the way to a wall.",
+    "Then walk half of what is left: a quarter.",
+    "Then an eighth.",
+    "And so on. You never stop adding, but you never pass the wall. So it makes sense to say that the sum is one."
+   ]
+  },
+  {
+   "name": "Meaning",
+   "screen": "Partial sum sₙ; the sum is the limit of sₙ",
+   "start": 23.5,
+   "say": [
+    "Here is the exact meaning. First add only n terms. This is called a partial sum.",
+    "Now let n grow. If the partial sums have a limit, this limit is the sum of the series.",
+    "If they have no limit, the series diverges, and it has no sum."
+   ]
+  },
+  {
+   "name": "Geometric series",
+   "screen": "a + ar + ar² + ⋯ = a/(1 − r) if |r| < 1",
+   "start": 41.1,
+   "say": [
+    "The most important example is the geometric series. Every term is r times the term before.",
+    "If the ratio r lies between minus one and one, the sum is the first term, over one minus the ratio. For every other ratio, the series diverges."
+   ]
+  },
+  {
+   "name": "Example 1",
+   "screen": "Σ 3^(n+1)/5ⁿ: a = 9/5, r = 3/5, sum 9/2",
+   "start": 60.6,
+   "say": [
+    "Let's find this sum. Do not guess a and r from the formula. Write down the first terms. For n equals one, we get nine fifths.",
+    "The next term is three fifths of it. So a is nine fifths, and r is three fifths.",
+    "Now use the formula. Nine fifths, over two fifths, is nine over two."
+   ]
+  },
+  {
+   "name": "Test for Divergence",
+   "screen": "Σ n²/(3n² + 4): terms go to 1/3, diverges",
+   "start": 81.9,
+   "say": [
+    "Here is a quick test that you should always do first. Look at the terms. In this series, they go to one third.",
+    "If you add about one third again and again, the sum grows without limit. So the series diverges.",
+    "This is called the Test for Divergence."
+   ]
+  },
+  {
+   "name": "Common mistake",
+   "screen": "Graph: 1/n goes to 0, but the partial sums keep growing",
+   "start": 100.4,
+   "say": [
+    "But be careful with the other direction. In the harmonic series, the terms one over n go to zero. Does the series converge?",
+    "Look at the partial sums. They grow slowly, but they never stop growing.",
+    "The harmonic series diverges. So terms that go to zero prove nothing."
+   ]
+  },
+  {
+   "name": "Example 2",
+   "screen": "Telescoping: Σ (1/n − 1/(n+1)) = 1",
+   "start": 122.9,
+   "say": [
+    "One more type. Each term here is a difference.",
+    "Write out the partial sum. Minus a half, plus a half. Minus a third, plus a third. Nearly everything cancels.",
+    "Only one, minus one over n plus one, is left. The limit is one, so the sum is one. This is a telescoping series."
+   ]
+  },
+  {
+   "name": "Example 3",
+   "screen": "0.272727… = 27/99 = 3/11",
+   "start": 144.3,
+   "say": [
+    "And here is a nice use. Take the decimal zero point two seven, two seven, two seven, for ever. It is a geometric series. The first term is twenty seven hundredths, and the ratio is one hundredth.",
+    "So use the formula. You get twenty seven over ninety nine, and this is three elevenths. Every repeating decimal is a fraction."
+   ]
+  },
+  {
+   "name": "Remember",
+   "screen": "Three short rules",
+   "start": 168.7,
+   "say": [
+    "Remember three things. The sum of a series is the limit of its partial sums.",
+    "A geometric series has the sum: first term, over one minus the ratio.",
+    "If the terms do not go to zero, the series diverges. If they do, you do not know yet."
+   ]
+  },
+  {
+   "name": "Your turn",
+   "screen": "6 − 4 + 8/3 − 16/9 + ⋯",
+   "start": 187.3,
+   "say": [
+    "Your turn. Six, minus four, plus eight thirds, and so on.",
+    "What is the ratio?",
+    "And what is the sum? Try it, and then go to the practice worksheet."
+   ]
+  }
+ ],
+ "captions": "1\n00:00:00,450 --> 00:00:06,807\nIn this lesson, you will learn how we can add infinitely many numbers, and when such a sum exists.\n\n2\n00:00:08,216 --> 00:00:10,072\nWalk half of the way to a wall.\n\n3\n00:00:10,633 --> 00:00:12,617\nThen walk half of what is left:\n\n4\n00:00:12,617 --> 00:00:13,257\na quarter.\n\n5\n00:00:13,799 --> 00:00:14,973\nThen an eighth.\n\n6\n00:00:15,533 --> 00:00:16,191\nAnd so on.\n\n7\n00:00:16,191 --> 00:00:19,547\nYou never stop adding, but you never pass the wall.\n\n8\n00:00:19,547 --> 00:00:22,509\nSo it makes sense to say that the sum is one.\n\n9\n00:00:23,916 --> 00:00:25,765\nHere is the exact meaning.\n\n10\n00:00:25,765 --> 00:00:27,401\nFirst add only n terms.\n\n11\n00:00:27,401 --> 00:00:29,463\nThis is called a partial sum.\n\n12\n00:00:30,000 --> 00:00:30,978\nNow let n grow.\n\n13\n00:00:30,978 --> 00:00:35,546\nIf the partial sums have a limit, this limit is the sum of the series.\n\n14\n00:00:36,100 --> 00:00:40,153\nIf they have no limit, the series diverges, and it has no sum.\n\n15\n00:00:41,550 --> 00:00:45,266\nThe most important example is the geometric series.\n\n16\n00:00:45,266 --> 00:00:48,035\nEvery term is r times the term before.\n\n17\n00:00:48,600 --> 00:00:56,289\nIf the ratio r lies between minus one and one, the sum is the first term, over one minus the ratio.\n\n18\n00:00:56,289 --> 00:00:59,629\nFor every other ratio, the series diverges.\n\n19\n00:01:01,016 --> 00:01:02,440\nLet's find this sum.\n\n20\n00:01:02,440 --> 00:01:05,144\nDo not guess a and r from the formula.\n\n21\n00:01:05,144 --> 00:01:07,066\nWrite down the first terms.\n\n22\n00:01:07,066 --> 00:01:09,699\nFor n equals one, we get nine fifths.\n\n23\n00:01:10,233 --> 00:01:12,624\nThe next term is three fifths of it.\n\n24\n00:01:12,624 --> 00:01:15,481\nSo a is nine fifths, and r is three fifths.\n\n25\n00:01:16,033 --> 00:01:17,510\nNow use the formula.\n\n26\n00:01:17,510 --> 00:01:20,982\nNine fifths, over two fifths, is nine over two.\n\n27\n00:01:22,383 --> 00:01:25,764\nHere is a quick test that you should always do first.\n\n28\n00:01:25,764 --> 00:01:26,913\nLook at the terms.\n\n29\n00:01:26,913 --> 00:01:29,274\nIn this series, they go to one third.\n\n30\n00:01:29,833 --> 00:01:34,942\nIf you add about one third again and again, the sum grows without limit.\n\n31\n00:01:34,942 --> 00:01:36,574\nSo the series diverges.\n\n32\n00:01:37,133 --> 00:01:39,437\nThis is called the Test for Divergence.\n\n33\n00:01:40,849 --> 00:01:43,607\nBut be careful with the other direction.\n\n34\n00:01:43,607 --> 00:01:47,467\nIn the harmonic series, the terms one over n go to zero.\n\n35\n00:01:47,467 --> 00:01:49,191\nDoes the series converge?\n\n36\n00:01:52,299 --> 00:01:53,854\nLook at the partial sums.\n\n37\n00:01:53,854 --> 00:01:56,715\nThey grow slowly, but they never stop growing.\n\n38\n00:01:57,266 --> 00:01:59,277\nThe harmonic series diverges.\n\n39\n00:01:59,277 --> 00:02:01,981\nSo terms that go to zero prove nothing.\n\n40\n00:02:03,383 --> 00:02:04,345\nOne more type.\n\n41\n00:02:04,345 --> 00:02:06,476\nEach term here is a difference.\n\n42\n00:02:07,033 --> 00:02:08,911\nWrite out the partial sum.\n\n43\n00:02:08,911 --> 00:02:10,790\nMinus a half, plus a half.\n\n44\n00:02:10,790 --> 00:02:12,813\nMinus a third, plus a third.\n\n45\n00:02:12,813 --> 00:02:14,691\nNearly everything cancels.\n\n46\n00:02:15,233 --> 00:02:18,567\nOnly one, minus one over n plus one, is left.\n\n47\n00:02:18,567 --> 00:02:21,234\nThe limit is one, so the sum is one.\n\n48\n00:02:21,234 --> 00:02:23,382\nThis is a telescoping series.\n\n49\n00:02:24,783 --> 00:02:26,452\nAnd here is a nice use.\n\n50\n00:02:26,452 --> 00:02:31,530\nTake the decimal zero point two seven, two seven, two seven, for ever.\n\n51\n00:02:31,530 --> 00:02:33,344\nIt is a geometric series.\n\n52\n00:02:33,344 --> 00:02:38,713\nThe first term is twenty seven hundredths, and the ratio is one hundredth.\n\n53\n00:02:39,266 --> 00:02:40,570\nSo use the formula.\n\n54\n00:02:40,570 --> 00:02:45,170\nYou get twenty seven over ninety nine, and this is three elevenths.\n\n55\n00:02:45,170 --> 00:02:47,778\nEvery repeating decimal is a fraction.\n\n56\n00:02:49,183 --> 00:02:50,572\nRemember three things.\n\n57\n00:02:50,572 --> 00:02:53,919\nThe sum of a series is the limit of its partial sums.\n\n58\n00:02:54,466 --> 00:02:56,888\nA geometric series has the sum:\n\n59\n00:02:56,888 --> 00:02:59,778\nfirst term, over one minus the ratio.\n\n60\n00:03:00,333 --> 00:03:04,070\nIf the terms do not go to zero, the series diverges.\n\n61\n00:03:04,070 --> 00:03:06,370\nIf they do, you do not know yet.\n\n62\n00:03:07,783 --> 00:03:08,526\nYour turn.\n\n63\n00:03:08,526 --> 00:03:11,943\nSix, minus four, plus eight thirds, and so on.\n\n64\n00:03:12,499 --> 00:03:13,843\nWhat is the ratio?\n\n65\n00:03:14,399 --> 00:03:15,621\nAnd what is the sum?\n\n66\n00:03:15,621 --> 00:03:18,431\nTry it, and then go to the practice worksheet.\n"
+}

@@ -1,0 +1,115 @@
+{
+ "file": "11-1-sequences",
+ "title": "11.1 Sequences",
+ "objective": "Say what the limit of a sequence is, and find it in three ways.",
+ "seconds": 201,
+ "practice": "Does (4 − 7n)/(2n + 9) converge? What is the limit?",
+ "answer": "It converges to −7/2: divide the top and the bottom by n.",
+ "scenes": [
+  {
+   "name": "Title",
+   "screen": "Section number and title on navy",
+   "start": 0,
+   "say": [
+    "In this lesson, you will learn what the limit of a sequence is, and three good ways to find it."
+   ]
+  },
+  {
+   "name": "Question",
+   "screen": "10, 6, 3.6, 2.16, 1.296, … goes to 0",
+   "start": 7.3,
+   "say": [
+    "Drop a ball from ten metres. After each bounce, it rises to three fifths of its last height. Ten, six, three point six, and so on.",
+    "The list never ends, but the numbers clearly go somewhere. They go to zero. We say: the sequence converges to zero."
+   ]
+  },
+  {
+   "name": "Limit",
+   "screen": "Graph: points of (2n+1)/(n+3) settle on the line y = 2; then a thin band around the line",
+   "start": 26.7,
+   "say": [
+    "Here is the picture. Each point is one term. The points settle on the line at height two. So the limit is two.",
+    "The exact idea is this. Draw a band around the line, as thin as you like. From some place on, all points lie inside the band."
+   ]
+  },
+  {
+   "name": "Way 1",
+   "screen": "(5n² − 1)/(2n² + n), divided by n², limit 5/2",
+   "start": 44.4,
+   "say": [
+    "Now let's find limits. First way: for a fraction, look at the highest power of n. Here it is n squared.",
+    "Divide the top and the bottom by n squared. The small fractions go to zero.",
+    "What is left is five over two. That is the limit."
+   ]
+  },
+  {
+   "name": "Way 2",
+   "screen": "ln n/√n becomes f(x) = ln x/√x; L'Hospital's Rule gives 0",
+   "start": 62.0,
+   "say": [
+    "Second way. Here both the top and the bottom grow. You want to use L'Hospital's Rule, but n jumps from one whole number to the next. So first change to a function of x.",
+    "Now differentiate the top and the bottom. You get two over the square root of x, and this goes to zero. So the sequence goes to zero too."
+   ]
+  },
+  {
+   "name": "Way 3",
+   "screen": "2/n ≤ (3 + cos n)/n ≤ 4/n",
+   "start": 84.9,
+   "say": [
+    "Third way. The cosine of n jumps up and down, but it always stays between minus one and one. So our term lies between two over n, and four over n.",
+    "Both sides go to zero. The term in the middle has no other choice: it goes to zero as well."
+   ]
+  },
+  {
+   "name": "Common mistake",
+   "screen": "Graph: (−1)ⁿ n/(n+1) jumps between heights near 1 and −1. Diverges",
+   "start": 104.6,
+   "say": [
+    "Look at this sequence. Its terms are never larger than one. Does it converge?",
+    "The even terms go to one. The odd terms go to minus one.",
+    "The terms do not settle at one single number. So the sequence diverges. Bounded is not enough."
+   ]
+  },
+  {
+   "name": "Theorem",
+   "screen": "Monotonic and bounded together mean convergent",
+   "start": 125.2,
+   "say": [
+    "But there is a theorem that helps. Suppose that a sequence only goes up.",
+    "And suppose that it can never pass a certain ceiling.",
+    "Then it must settle somewhere at or below the ceiling. A sequence that is bounded and monotonic always converges."
+   ]
+  },
+  {
+   "name": "Example",
+   "screen": "a₁ = 1, aₙ₊₁ = √(6 + aₙ): bounded, monotonic, limit 3",
+   "start": 142.7,
+   "say": [
+    "Here is an example. Each term is made from the term before: add six, and take the square root.",
+    "The terms go up, but they never pass three. So the sequence is bounded and monotonic, and it has a limit, L.",
+    "Now the rule must also be true for the limit. L equals the square root of six plus L. This gives three, or minus two. The terms are positive, so the limit is three."
+   ]
+  },
+  {
+   "name": "Remember",
+   "screen": "Three short rules",
+   "start": 170.0,
+   "say": [
+    "Remember three things. A sequence converges if its terms settle at one number.",
+    "To find the limit, divide by the highest power, change to a function, or squeeze.",
+    "And a bounded and monotonic sequence always converges."
+   ]
+  },
+  {
+   "name": "Your turn",
+   "screen": "(4 − 7n)/(2n + 9)",
+   "start": 186.3,
+   "say": [
+    "Now it is your turn. Look at four minus seven n, over two n plus nine.",
+    "Does this sequence converge?",
+    "And what is the limit? Try it, and then go to the practice worksheet."
+   ]
+  }
+ ],
+ "captions": "1\n00:00:00,450 --> 00:00:06,380\nIn this lesson, you will learn what the limit of a sequence is, and three good ways to find it.\n\n2\n00:00:07,783 --> 00:00:09,892\nDrop a ball from ten metres.\n\n3\n00:00:09,892 --> 00:00:14,638\nAfter each bounce, it rises to three fifths of its last height.\n\n4\n00:00:14,638 --> 00:00:17,426\nTen, six, three point six, and so on.\n\n5\n00:00:17,966 --> 00:00:22,010\nThe list never ends, but the numbers clearly go somewhere.\n\n6\n00:00:22,010 --> 00:00:23,125\nThey go to zero.\n\n7\n00:00:23,125 --> 00:00:23,613\nWe say:\n\n8\n00:00:23,613 --> 00:00:25,774\nthe sequence converges to zero.\n\n9\n00:00:27,183 --> 00:00:28,487\nHere is the picture.\n\n10\n00:00:28,487 --> 00:00:29,986\nEach point is one term.\n\n11\n00:00:29,986 --> 00:00:32,855\nThe points settle on the line at height two.\n\n12\n00:00:32,855 --> 00:00:34,159\nSo the limit is two.\n\n13\n00:00:34,700 --> 00:00:36,327\nThe exact idea is this.\n\n14\n00:00:36,327 --> 00:00:39,795\nDraw a band around the line, as thin as you like.\n\n15\n00:00:39,795 --> 00:00:43,404\nFrom some place on, all points lie inside the band.\n\n16\n00:00:44,816 --> 00:00:46,290\nNow let's find limits.\n\n17\n00:00:46,290 --> 00:00:46,960\nFirst way:\n\n18\n00:00:46,960 --> 00:00:50,108\nfor a fraction, look at the highest power of n.\n\n19\n00:00:50,108 --> 00:00:51,515\nHere it is n squared.\n\n20\n00:00:52,066 --> 00:00:55,078\nDivide the top and the bottom by n squared.\n\n21\n00:00:55,078 --> 00:00:57,250\nThe small fractions go to zero.\n\n22\n00:00:57,800 --> 00:00:59,840\nWhat is left is five over two.\n\n23\n00:00:59,840 --> 00:01:01,064\nThat is the limit.\n\n24\n00:01:02,450 --> 00:01:03,226\nSecond way.\n\n25\n00:01:03,226 --> 00:01:05,909\nHere both the top and the bottom grow.\n\n26\n00:01:05,909 --> 00:01:11,627\nYou want to use L'Hospital's Rule, but n jumps from one whole number to the next.\n\n27\n00:01:11,627 --> 00:01:14,098\nSo first change to a function of x.\n\n28\n00:01:14,633 --> 00:01:17,458\nNow differentiate the top and the bottom.\n\n29\n00:01:17,458 --> 00:01:21,661\nYou get two over the square root of x, and this goes to zero.\n\n30\n00:01:21,661 --> 00:01:23,934\nSo the sequence goes to zero too.\n\n31\n00:01:25,350 --> 00:01:26,147\nThird way.\n\n32\n00:01:26,147 --> 00:01:32,603\nThe cosine of n jumps up and down, but it always stays between minus one and one.\n\n33\n00:01:32,603 --> 00:01:36,827\nSo our term lies between two over n, and four over n.\n\n34\n00:01:37,366 --> 00:01:38,922\nBoth sides go to zero.\n\n35\n00:01:38,922 --> 00:01:41,962\nThe term in the middle has no other choice:\n\n36\n00:01:41,962 --> 00:01:43,660\nit goes to zero as well.\n\n37\n00:01:45,050 --> 00:01:46,576\nLook at this sequence.\n\n38\n00:01:46,576 --> 00:01:49,075\nIts terms are never larger than one.\n\n39\n00:01:49,075 --> 00:01:50,255\nDoes it converge?\n\n40\n00:01:53,366 --> 00:01:55,199\nThe even terms go to one.\n\n41\n00:01:55,199 --> 00:01:57,398\nThe odd terms go to minus one.\n\n42\n00:01:57,933 --> 00:02:01,042\nThe terms do not settle at one single number.\n\n43\n00:02:01,042 --> 00:02:02,770\nSo the sequence diverges.\n\n44\n00:02:02,770 --> 00:02:04,290\nBounded is not enough.\n\n45\n00:02:05,683 --> 00:02:07,798\nBut there is a theorem that helps.\n\n46\n00:02:07,798 --> 00:02:10,099\nSuppose that a sequence only goes up.\n\n47\n00:02:10,633 --> 00:02:13,748\nAnd suppose that it can never pass a certain ceiling.\n\n48\n00:02:14,300 --> 00:02:17,910\nThen it must settle somewhere at or below the ceiling.\n\n49\n00:02:17,910 --> 00:02:21,788\nA sequence that is bounded and monotonic always converges.\n\n50\n00:02:23,183 --> 00:02:24,456\nHere is an example.\n\n51\n00:02:24,456 --> 00:02:27,070\nEach term is made from the term before:\n\n52\n00:02:27,070 --> 00:02:29,348\nadd six, and take the square root.\n\n53\n00:02:29,900 --> 00:02:32,669\nThe terms go up, but they never pass three.\n\n54\n00:02:32,669 --> 00:02:36,790\nSo the sequence is bounded and monotonic, and it has a limit, L.\n\n55\n00:02:37,333 --> 00:02:40,594\nNow the rule must also be true for the limit.\n\n56\n00:02:40,594 --> 00:02:43,421\nL equals the square root of six plus L.\n\n57\n00:02:43,421 --> 00:02:45,668\nThis gives three, or minus two.\n\n58\n00:02:45,668 --> 00:02:49,002\nThe terms are positive, so the limit is three.\n\n59\n00:02:50,416 --> 00:02:51,855\nRemember three things.\n\n60\n00:02:51,855 --> 00:02:55,451\nA sequence converges if its terms settle at one number.\n\n61\n00:02:56,000 --> 00:03:01,120\nTo find the limit, divide by the highest power, change to a function, or squeeze.\n\n62\n00:03:01,666 --> 00:03:05,357\nAnd a bounded and monotonic sequence always converges.\n\n63\n00:03:06,749 --> 00:03:08,240\nNow it is your turn.\n\n64\n00:03:08,240 --> 00:03:11,891\nLook at four minus seven n, over two n plus nine.\n\n65\n00:03:12,433 --> 00:03:14,182\nDoes this sequence converge?\n\n66\n00:03:14,733 --> 00:03:16,003\nAnd what is the limit?\n\n67\n00:03:16,003 --> 00:03:18,658\nTry it, and then go to the practice worksheet.\n"
+}
