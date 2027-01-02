@@ -166,18 +166,18 @@ Use grey for the normal case, one strong colour for the case that matters, and o
 | Product category | The same colour on each page | A new colour on each page |
 | Background | White or very light | A photo or a dark pattern |
 
-This measure draws the chosen store in navy and the others in grey. In the course model it marks the store with the lowest growth:
+This measure draws one store in navy and the others in grey. It marks the store with the lowest growth:
 
 ```
 Store Colour =
-VAR Growth = DIVIDE ( [Total Sales] - [Sales Last Year], [Sales Last Year] )
+VAR StoreGrowth = DIVIDE ( [Total Sales] - [Sales Last Year], [Sales Last Year] )
 VAR Lowest =
     MINX (
         ALLSELECTED ( Stores[Store] ),
         DIVIDE ( [Total Sales] - [Sales Last Year], [Sales Last Year] )
     )
 RETURN
-    IF ( Growth = Lowest, "#0C1D3A", "#9AA8BC" )
+    IF ( StoreGrowth = Lowest, "#0C1D3A", "#9AA8BC" )
 ```
 
 ## A theme saves hours
@@ -489,7 +489,7 @@ We grew by {{growth}} in 2025. North did not: it reached {{north25_lakh}} of {{a
 2. Make a page **Overview** with cards and the visual `[Target Reached]` by region.
 3. Turn off the automatic title. Add a **Text box**, or **Format** → **General** → **Title** → **fx** → `Story Title`.
 4. Make a page **Reason** with orders and average order value for Delhi, two small column charts side by side.
-5. Write a note directly in the chart area: "11 large orders in 2024, 9 in 2025".
+5. Write a note directly in the chart area: "{{bign24}} large orders in 2024, {{bign25}} in 2025".
 6. Make a page **Proposal**: what, who, until when, how you will measure it.
 7. Read only the headlines of the three pages. Do they make a text?
 
