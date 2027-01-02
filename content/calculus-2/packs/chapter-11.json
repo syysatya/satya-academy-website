@@ -3,6 +3,662 @@
  "name": "Chapter 11: Infinite Sequences and Series",
  "topics": [
   {
+   "lesson": "11.1 Sequences",
+   "focus": "## A list that never ends\nA ball is dropped from $10$ metres. After each bounce it rises to $\\frac35$ of its last height. The heights are\n$$10,\\ 6,\\ 3.6,\\ 2.16,\\ 1.296,\\ \\ldots$$\nThis list never ends, but the numbers clearly go somewhere: they go to $0$. In this lesson you learn to say this exactly, and to find the limit of many lists like this one.\n\n:::objectives\n- Write the terms of a sequence, and find a formula for the nth term.\n- Find the limit of a sequence, or say that it diverges.\n- Use the Squeeze Theorem, and the theorem about monotonic and bounded sequences.\n:::\n\n:::tip You should already know\n- limits at infinity, such as $\\displaystyle\\lim_{x\\to\\infty}\\frac1x=0$\n- L'Hospital's Rule\n:::\n\n## Words and main results\n:::key Sequence\nA **sequence** is a list of numbers in a fixed order: $a_1,a_2,a_3,\\ldots$ The number $a_n$ is the $n$**th term**. We write $\\{a_n\\}$ for the whole sequence.\n:::\n:::key Limit of a sequence\n$\\displaystyle\\lim_{n\\to\\infty}a_n=L$ means: the terms are as close to $L$ as we like, for all large enough $n$. Then the sequence **converges** to $L$. If there is no such number $L$, the sequence **diverges**.\n\nExactly: for every $\\varepsilon>0$ there is an $N$ so that $|a_n-L|<\\varepsilon$ whenever $n>N$.\n:::\n:::key Tools for finding limits\n1. **Function rule.** If $f(n)=a_n$ and $\\displaystyle\\lim_{x\\to\\infty}f(x)=L$, then $a_n\\to L$.\n2. **Limit laws** for sums, products and quotients work as they do for functions.\n3. **Squeeze Theorem.** If $a_n\\le b_n\\le c_n$ for large $n$, and $a_n\\to L$ and $c_n\\to L$, then $b_n\\to L$.\n4. If $|a_n|\\to0$, then $a_n\\to0$.\n5. **Powers.** $r^n\\to0$ if $-1<r<1$, and $r^n\\to1$ if $r=1$. For every other $r$ the sequence $\\{r^n\\}$ diverges.\n:::\n:::key Monotonic Sequence Theorem\nA sequence is **monotonic** if it only increases or only decreases. It is **bounded** if all terms lie between two fixed numbers. Every sequence that is bounded **and** monotonic converges.\n:::\n\n## Two pictures in your head\nPlot the points $(n,a_n)$. The sequence converges to $L$ if the points settle on the line $y=L$. However thin you make a band around that line, all points from some place on lie inside it. Try it in the **Explore** tab: make $\\varepsilon$ smaller and look for the new $N$.\n\nThe Monotonic Sequence Theorem is also easy to see. If the points only go up, but can never pass a ceiling, they must settle somewhere at or below the ceiling.\n\n:::example Divide by the highest power\nFind $\\displaystyle\\lim_{n\\to\\infty}\\frac{5n^2-1}{2n^2+n}$.\n:::solution\nDivide top and bottom by $n^2$:\n$$\\lim_{n\\to\\infty}\\frac{5-\\frac1{n^2}}{2+\\frac1n}=\\frac{5-0}{2+0}=\\frac52$$\n:::\n:::\n:::example Change to a function\nFind $\\displaystyle\\lim_{n\\to\\infty}\\frac{\\ln n}{\\sqrt n}$.\n:::solution\nL'Hospital's Rule is for functions, so use $f(x)=\\dfrac{\\ln x}{\\sqrt x}$:\n$$\\lim_{x\\to\\infty}\\frac{\\ln x}{\\sqrt x}=\\lim_{x\\to\\infty}\\frac{1/x}{1/(2\\sqrt x)}=\\lim_{x\\to\\infty}\\frac{2}{\\sqrt x}=0$$\nSo the sequence converges to $0$.\n:::\n:::\n:::example Signs that change\nDo $\\left\\{\\dfrac{(-1)^n}{n^2}\\right\\}$ and $\\left\\{(-1)^n\\dfrac{n}{n+1}\\right\\}$ converge?\n:::solution\nFor the first, $\\left|\\dfrac{(-1)^n}{n^2}\\right|=\\dfrac1{n^2}\\to0$. So it converges to $0$.\n\nFor the second, the even terms go to $1$ and the odd terms go to $-1$. The terms do not settle at **one** number, so it diverges.\n:::\n:::\n:::example Squeeze\nFind $\\displaystyle\\lim_{n\\to\\infty}\\frac{3+\\cos n}{n}$.\n:::solution\nSince $-1\\le\\cos n\\le1$, we have $\\dfrac2n\\le\\dfrac{3+\\cos n}{n}\\le\\dfrac4n$. Both sides go to $0$, so the limit is $0$.\n:::\n:::\n:::example A sequence that uses its own last term\nLet $a_1=1$ and $a_{n+1}=\\sqrt{6+a_n}$. Find the limit.\n:::solution\nThe terms are $1,\\ 2.646,\\ 2.940,\\ 2.990,\\ \\ldots$ They increase, and they stay below $3$: if $a_n<3$, then $a_{n+1}<\\sqrt{6+3}=3$. So the sequence is monotonic and bounded, and it **converges** to some $L$.\n\nNow let $n\\to\\infty$ on both sides: $L=\\sqrt{6+L}$, so $L^2-L-6=0$ and $(L-3)(L+2)=0$. The terms are positive, so $L=3$.\n:::\n:::\n:::warning Common mistakes\n- **Do not differentiate $a_n$ itself.** The letter $n$ jumps from whole number to whole number. Change to $f(x)$ first.\n- **Bounded is not enough.** $\\{(-1)^n\\}$ is bounded but diverges.\n- In a recursive sequence, **first** show that a limit exists. Only then may you write $L$ on both sides.\n:::\n\n## Guided practice\n:::example Try it: $\\displaystyle\\lim_{n\\to\\infty}\\frac{4-7n}{2n+9}$\nDivide by $n$.\n:::solution\n$\\dfrac{\\frac4n-7}{2+\\frac9n}\\to-\\dfrac72$.\n:::\n:::\n:::example Try it: $\\displaystyle\\lim_{n\\to\\infty}\\frac{3^n}{5^{n+1}}$\nWrite it as a number times $r^n$.\n:::solution\n$\\dfrac{3^n}{5^{n+1}}=\\dfrac15\\left(\\dfrac35\\right)^n\\to0$.\n:::\n:::\n:::example Try it: is $\\left\\{\\dfrac{n}{n+4}\\right\\}$ increasing?\nCompare it with $f(x)=\\dfrac{x}{x+4}$.\n:::solution\n$f'(x)=\\dfrac{4}{(x+4)^2}>0$, so it increases. It is also below $1$, so it converges (to $1$).\n:::\n:::\n\n## Exercises to do on your own\n1. Find a formula for $\\dfrac23,-\\dfrac49,\\dfrac8{27},-\\dfrac{16}{81},\\ldots$\n2. Find $\\displaystyle\\lim_{n\\to\\infty}\\frac{\\sqrt{9n^2+1}}{n+2}$.\n3. Find $\\displaystyle\\lim_{n\\to\\infty}n\\sin\\frac1n$.\n4. Does $\\{\\cos(n\\pi)\\}$ converge?\n5. Let $a_1=2$ and $a_{n+1}=\\frac12(a_n+4)$. It is increasing and below $4$. Find the limit.\n\n:::solution Answers\n1. $a_n=(-1)^{n-1}\\left(\\frac23\\right)^n$. 2. $3$. 3. $1$, because $\\frac{\\sin(1/n)}{1/n}\\to1$. 4. No: it is $-1,1,-1,1,\\ldots$ 5. $L=\\frac12(L+4)$, so $L=4$.\n:::\n\n## Summary\n- A sequence converges if its terms settle at one number.\n- Divide by the highest power, or change to a function and use L'Hospital's Rule.\n- $r^n\\to0$ exactly when $|r|<1$.\n- Bounded and monotonic together mean convergent.",
+   "objectives": "Write the terms of a sequence, and find a formula for the nth term.\nFind the limit of a sequence, or say that it diverges.\nUse the Squeeze Theorem, and the theorem about monotonic and bounded sequences.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What is the fifth term of $a_n=\\dfrac{(-1)^n}{2n+1}$ (start at $n=1$)?",
+     "choices": [
+      "$-\\dfrac19$",
+      "$\\dfrac19$",
+      "$\\dfrac1{11}$",
+      "$-\\dfrac1{11}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$(-1)^5=-1$ and $2\\cdot5+1=11$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which formula gives $\\dfrac12,\\dfrac25,\\dfrac3{10},\\dfrac4{17},\\ldots$?",
+     "choices": [
+      "$\\dfrac{n}{2n}$",
+      "$\\dfrac{n+1}{n^2+1}$",
+      "$\\dfrac{n}{n^2+1}$",
+      "$\\dfrac{n}{3n-1}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The bottoms are $1+1,\\ 4+1,\\ 9+1,\\ 16+1$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "For which $r$ does $\\{r^n\\}$ converge to $0$?",
+     "choices": [
+      "$-1<r<1$",
+      "$-1\\le r\\le1$",
+      "$r<1$",
+      "$r>0$"
+     ],
+     "correctIndex": 0,
+     "explanation": "For $r=1$ the limit is $1$; for $r=-1$ there is no limit."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{n\\to\\infty}\\frac{3n^2+4n}{7-2n^2}=$",
+     "choices": [
+      "$\\dfrac32$",
+      "$-\\dfrac32$",
+      "$\\dfrac37$",
+      "The sequence diverges"
+     ],
+     "correctIndex": 1,
+     "explanation": "Divide by $n^2$: $\\dfrac{3}{-2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{n\\to\\infty}\\frac{\\ln(2n)}{n}=$",
+     "choices": [
+      "$\\ln2$",
+      "$2$",
+      "$0$",
+      "$\\infty$"
+     ],
+     "correctIndex": 2,
+     "explanation": "L'Hospital's Rule for $f(x)=\\frac{\\ln(2x)}{x}$ gives $\\lim\\frac1x=0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which sequence diverges?",
+     "choices": [
+      "$\\left\\{(-1)^n\\dfrac{2n}{n+3}\\right\\}$",
+      "$\\left\\{\\dfrac{2n}{n+3}\\right\\}$",
+      "$\\left\\{\\left(-\\dfrac23\\right)^n\\right\\}$",
+      "$\\left\\{\\dfrac{(-1)^n}{n+3}\\right\\}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Its even terms go to $2$ and its odd terms go to $-2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{n\\to\\infty}\\left(1+\\frac4n\\right)^n=$",
+     "choices": [
+      "$e$",
+      "$e^4$",
+      "$\\infty$",
+      "$1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Take the logarithm: $x\\ln\\left(1+\\frac4x\\right)\\to4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which two facts together prove that a sequence converges?",
+     "choices": [
+      "It is increasing and its terms are positive",
+      "It is bounded and its signs change",
+      "It is bounded and all terms are whole numbers",
+      "It is bounded and it is decreasing"
+     ],
+     "correctIndex": 3,
+     "explanation": "This is the Monotonic Sequence Theorem."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{n\\to\\infty}\\frac{5+\\sin n}{\\sqrt n}$ is $0$ because of",
+     "choices": [
+      "the fact that $\\sin n\\to0$",
+      "the Monotonic Sequence Theorem",
+      "the Squeeze Theorem, with $\\dfrac4{\\sqrt n}$ and $\\dfrac6{\\sqrt n}$",
+      "L'Hospital's Rule"
+     ],
+     "correctIndex": 2,
+     "explanation": "$4\\le5+\\sin n\\le6$, and both sides go to $0$ after dividing by $\\sqrt n$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$a_1=3$ and $a_{n+1}=\\sqrt{12+a_n}$. The sequence increases and stays below $4$. Its limit is",
+     "choices": [
+      "$3$",
+      "$12$",
+      "$-3$",
+      "$4$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$L^2=12+L$ gives $L=4$ or $L=-3$, and the terms are positive."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{n\\to\\infty}\\left(\\sqrt{n^2+6n}-n\\right)=$",
+     "choices": [
+      "$3$",
+      "$6$",
+      "$\\infty$",
+      "$0$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Multiply by $\\sqrt{n^2+6n}+n$: $\\dfrac{6n}{\\sqrt{n^2+6n}+n}\\to\\dfrac62$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $a_n=\\dfrac{2n}{n+1}$ and $L=2$, what is the smallest $N$ so that $|a_n-2|<0.01$ for all $n>N$?",
+     "choices": [
+      "$20$",
+      "$199$",
+      "$100$",
+      "$200$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$|a_n-2|=\\dfrac2{n+1}<\\dfrac1{100}$ means $n+1>200$, so $n>199$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "11.2 Series",
+   "focus": "## Can you add numbers for ever?\nWalk half of the way to a wall. Then walk half of what is left, and again half of what is left. You cover\n$$\\frac12+\\frac14+\\frac18+\\frac1{16}+\\cdots$$\nof the way. You never stop adding, but you never pass the wall either. It makes sense to say that the sum is $1$. In this lesson you learn when such a sum exists, and how to find it.\n\n:::objectives\n- Say what the sum of an infinite series means.\n- Find the sum of a geometric or telescoping series.\n- Use the Test for Divergence.\n:::\n\n:::tip You should already know\n- the limit of a sequence, and $r^n\\to0$ when $|r|<1$ (11.1)\n- how to split a fraction with partial fractions (7.4)\n:::\n\n## Words and main results\n:::key Series and its sum\nFrom a sequence $a_1,a_2,a_3,\\ldots$ we make the **partial sums**\n$$s_1=a_1,\\quad s_2=a_1+a_2,\\quad s_n=a_1+a_2+\\cdots+a_n$$\nIf $s_n\\to s$, the series $\\displaystyle\\sum_{n=1}^\\infty a_n$ **converges** and its **sum** is $s$. If $\\{s_n\\}$ has no limit, the series **diverges**.\n:::\n:::key Geometric series\n$$\\sum_{n=1}^\\infty ar^{n-1}=a+ar+ar^2+\\cdots=\\frac{a}{1-r}\\quad\\text{if }|r|<1$$\nIf $|r|\\ge1$ (and $a\\ne0$), it diverges. Here $a$ is the **first term** and $r$ is the **ratio**.\n:::\n:::key Test for Divergence\nIf $\\displaystyle\\lim_{n\\to\\infty}a_n$ does not exist or is not $0$, then $\\sum a_n$ **diverges**.\n:::\n:::key Sums and multiples\nIf $\\sum a_n$ and $\\sum b_n$ converge, then $\\sum(a_n+b_n)=\\sum a_n+\\sum b_n$ and $\\sum ca_n=c\\sum a_n$.\n:::\n\n## Why the geometric formula works\nWrite $s_n=a+ar+\\cdots+ar^{n-1}$ and multiply by $r$: $rs_n=ar+ar^2+\\cdots+ar^n$. Subtract. Nearly everything cancels:\n$$s_n-rs_n=a-ar^n\\quad\\Rightarrow\\quad s_n=\\frac{a(1-r^n)}{1-r}$$\nIf $|r|<1$, then $r^n\\to0$, and $s_n\\to\\dfrac{a}{1-r}$.\n\n## Two sequences, not one\nEvery series has **two** sequences: the terms $a_n$ and the partial sums $s_n$. Look at both in the **Explore** tab. The most famous warning is the **harmonic series** $\\displaystyle\\sum\\frac1n$. Its terms go to $0$, but its partial sums grow without limit. To see why, group the terms:\n$$1+\\frac12+\\underbrace{\\frac13+\\frac14}_{>\\frac12}+\\underbrace{\\frac15+\\frac16+\\frac17+\\frac18}_{>\\frac12}+\\cdots$$\n\n:::example Start from the partial sums\nThe partial sums of a series are $s_n=\\dfrac{4n}{n+3}$. Find the sum and $a_2$.\n:::solution\nThe sum is $\\displaystyle\\lim_{n\\to\\infty}\\frac{4n}{n+3}=4$.\n\nAlso $a_2=s_2-s_1=\\dfrac85-1=\\dfrac35$.\n:::\n:::\n:::example Geometric: find $a$ and $r$ first\nFind $\\displaystyle\\sum_{n=1}^\\infty\\frac{3^{n+1}}{5^n}$.\n:::solution\nThe first term ($n=1$) is $a=\\dfrac95$. Each term is $\\dfrac35$ of the one before, so $r=\\dfrac35$ and $|r|<1$:\n$$\\frac{9/5}{1-3/5}=\\frac{9/5}{2/5}=\\frac92$$\n:::\n:::\n:::example A decimal as a fraction\nWrite $0.272727\\ldots$ as a fraction.\n:::solution\n$0.27+0.0027+0.000027+\\cdots$ is geometric with $a=\\dfrac{27}{100}$ and $r=\\dfrac1{100}$:\n$$\\frac{27/100}{99/100}=\\frac{27}{99}=\\frac3{11}$$\n:::\n:::\n:::example Telescoping\nFind $\\displaystyle\\sum_{n=1}^\\infty\\frac{2}{(n+1)(n+3)}$.\n:::solution\nPartial fractions give $\\dfrac{1}{n+1}-\\dfrac1{n+3}$. In the partial sum almost everything cancels:\n$$s_n=\\frac12+\\frac13-\\frac1{n+2}-\\frac1{n+3}\\to\\frac12+\\frac13=\\frac56$$\n:::\n:::\n:::example For which $x$?\nFor which $x$ does $\\displaystyle\\sum_{n=0}^\\infty\\left(\\frac{x-1}{3}\\right)^n$ converge, and to what?\n:::solution\nIt is geometric with $a=1$ and $r=\\dfrac{x-1}3$. It converges when $|x-1|<3$, that is $-2<x<4$. The sum is\n$$\\frac{1}{1-\\frac{x-1}3}=\\frac{3}{4-x}$$\n:::\n:::\n:::warning Common mistakes\n- **$a_n\\to0$ does not prove convergence.** The harmonic series diverges. The Test for Divergence can only show divergence.\n- **$a$ is the first term of the sum**, not the number in front of $r^n$. Put in the first value of $n$.\n- Do not mix up the limit of the **terms** and the limit of the **partial sums**.\n:::\n\n## Guided practice\n:::example Try it: $\\displaystyle6-4+\\frac83-\\frac{16}9+\\cdots$\nFind the ratio.\n:::solution\n$r=-\\dfrac23$, so the sum is $\\dfrac{6}{1+\\frac23}=\\dfrac{18}5$.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\frac{n^2}{3n^2+4}$\nLook at the terms first.\n:::solution\n$a_n\\to\\dfrac13\\ne0$. The series **diverges** by the Test for Divergence.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\left(\\frac1{2^n}+\\frac{2}{3^n}\\right)$\nSplit it into two geometric series.\n:::solution\n$\\dfrac{1/2}{1-1/2}+\\dfrac{2/3}{1-1/3}=1+1=2$.\n:::\n:::\n\n## Exercises to do on your own\n1. Find $\\displaystyle\\sum_{n=0}^\\infty\\frac{(-3)^n}{4^{n}}$.\n2. Write $0.1555\\ldots$ as a fraction.\n3. Find $\\displaystyle\\sum_{n=1}^\\infty\\frac1{n(n+1)}$.\n4. Does $\\displaystyle\\sum\\ln\\frac{2n}{n+1}$ converge?\n5. A ball is dropped from $10$ m and always rises to $\\frac35$ of its last height. How far does it travel in all?\n\n:::solution Answers\n1. $\\frac47$. 2. $\\frac1{10}+\\frac{5/100}{1-1/10}=\\frac7{45}$. 3. $1$. 4. No: the terms go to $\\ln2\\ne0$. 5. $10+2\\cdot\\frac{6}{1-3/5}=40$ m.\n:::\n\n## Summary\n- The sum of a series is the limit of its partial sums.\n- Geometric: $\\dfrac{\\text{first term}}{1-\\text{ratio}}$ when $|r|<1$.\n- Terms that do not go to $0$: the series diverges.\n- Terms that go to $0$: you do not know yet.",
+   "objectives": "Say what the sum of an infinite series means.\nFind the sum of a geometric or telescoping series.\nUse the Test for Divergence.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The sum of an infinite series is",
+     "choices": [
+      "the sum of its first $100$ terms",
+      "its last term",
+      "the limit of its terms",
+      "the limit of its partial sums"
+     ],
+     "correctIndex": 3,
+     "explanation": "$s=\\lim s_n$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty5\\left(\\frac23\\right)^{n-1}=$",
+     "choices": [
+      "$15$",
+      "It diverges",
+      "$10$",
+      "$\\dfrac{10}3$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{5}{1-\\frac23}=15$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which series is geometric?",
+     "choices": [
+      "$\\displaystyle\\sum\\frac{n}{2^n}$",
+      "$\\displaystyle\\sum\\frac{7}{(-2)^n}$",
+      "$\\displaystyle\\sum\\frac7{n^2}$",
+      "$\\displaystyle\\sum\\frac7{2n}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each term is $-\\frac12$ times the one before."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty\\frac{2^{n+2}}{7^n}=$",
+     "choices": [
+      "$\\dfrac{28}5$",
+      "$\\dfrac75$",
+      "$\\dfrac85$",
+      "$\\dfrac{8}{7}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$a=\\dfrac87$ and $r=\\dfrac27$: $\\dfrac{8/7}{5/7}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty\\frac{5n-2}{8n+3}$",
+     "choices": [
+      "converges to $0$",
+      "converges to $\\dfrac58$",
+      "converges, because the terms have a limit",
+      "diverges, because the terms go to $\\dfrac58$"
+     ],
+     "correctIndex": 3,
+     "explanation": "A limit that is not $0$ means divergence."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The partial sums of a series are $s_n=3-\\dfrac{2}{n}$. What is $a_4$?",
+     "choices": [
+      "$\\dfrac52$",
+      "$\\dfrac16$",
+      "$-\\dfrac12$",
+      "$3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$a_4=s_4-s_3=\\dfrac52-\\dfrac73$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$0.363636\\ldots=$",
+     "choices": [
+      "$\\dfrac4{11}$",
+      "$\\dfrac{36}{100}$",
+      "$\\dfrac{11}{30}$",
+      "$\\dfrac{9}{25}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{36}{99}=\\dfrac4{11}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student writes: \"$\\displaystyle\\lim_{n\\to\\infty}\\frac1{\\sqrt n}=0$, so $\\displaystyle\\sum\\frac1{\\sqrt n}$ converges.\" What is wrong?",
+     "choices": [
+      "The Test for Divergence shows that it converges",
+      "The limit is not $0$",
+      "Terms that go to $0$ do not prove convergence",
+      "Nothing is wrong"
+     ],
+     "correctIndex": 2,
+     "explanation": "This series in fact diverges: $s_n\\ge n\\cdot\\frac1{\\sqrt n}=\\sqrt n$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty\\left(\\frac1{n}-\\frac1{n+2}\\right)=$",
+     "choices": [
+      "$1$",
+      "It diverges",
+      "$\\dfrac12$",
+      "$\\dfrac32$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$s_n=1+\\dfrac12-\\dfrac1{n+1}-\\dfrac1{n+2}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=0}^\\infty\\frac{(x+2)^n}{5^n}$ converges for",
+     "choices": [
+      "$-5<x<5$",
+      "$-7<x<3$",
+      "$-3<x<7$",
+      "$-7\\le x\\le3$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$|x+2|<5$. At the ends $|r|=1$, so the series diverges there."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=2}^\\infty\\frac{3}{4^n}=$",
+     "choices": [
+      "$\\dfrac14$",
+      "$\\dfrac34$",
+      "$1$",
+      "$4$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The first term ($n=2$) is $\\dfrac3{16}$: $\\dfrac{3/16}{3/4}=\\dfrac14$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty a_n=6$ and $s_n$ are its partial sums. Which is true?",
+     "choices": [
+      "$a_n\\to6$ and $s_n\\to6$",
+      "$a_n\\to6$ and $s_n\\to0$",
+      "$a_n\\to0$ and $s_n\\to6$",
+      "$a_n\\to0$ and $s_n\\to0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The sum is the limit of $s_n$, and the terms of a convergent series go to $0$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "11.3 The Integral Test and Estimates of Sums",
+   "focus": "## A sum and an area\nMost series have no simple formula for $s_n$. So we ask an easier question first: does the series converge at all? Here is the idea of this lesson. Draw each term as a rectangle of width $1$ and height $a_n$. The sum is now an **area**, and you can compare it with the area under a curve, that is, with an integral.\n\n:::objectives\n- Use the Integral Test to decide if a series converges.\n- Say when a p-series converges.\n- Estimate the sum of a series and the size of the error.\n:::\n\n:::tip You should already know\n- improper integrals, and that $\\displaystyle\\int_1^\\infty\\frac{dx}{x^p}$ converges only for $p>1$ (7.8)\n- partial sums $s_n$ (11.2)\n:::\n\n## Words and main results\n:::key The Integral Test\nLet $f$ be **continuous, positive and decreasing** for $x\\ge1$, with $f(n)=a_n$. Then\n$$\\sum_{n=1}^\\infty a_n\\quad\\text{and}\\quad\\int_1^\\infty f(x)\\,dx$$\ndo the same: both converge, or both diverge.\n:::\nIt is enough if $f$ is decreasing from some $x$ on. You may also start at another number, such as $n=2$.\n:::key p-series\n$$\\sum_{n=1}^\\infty\\frac1{n^p}\\ \\text{ converges if } p>1\\text{ and diverges if } p\\le1$$\nFor $p=1$ this is the harmonic series.\n:::\n:::key Remainder estimate\nLet $R_n=s-s_n$ be the error of the partial sum $s_n$. If the Integral Test shows convergence, then\n$$\\int_{n+1}^\\infty f(x)\\,dx\\le R_n\\le\\int_n^\\infty f(x)\\,dx$$\n:::\n\n## Why it works\nPut the rectangles **under** the curve, with their right corners on it. Then $a_2+a_3+\\cdots+a_n\\le\\int_1^nf(x)\\,dx$. If the integral is finite, the partial sums cannot grow without limit. They only increase, so they converge.\n\nNow put the rectangles so that they stick out **above** the curve. Then $a_1+\\cdots+a_n\\ge\\int_1^{n+1}f(x)\\,dx$. If the integral is infinite, so is the sum. You can switch between the two pictures in the **Explore** tab.\n\n:::example A series like arctan\nDoes $\\displaystyle\\sum_{n=1}^\\infty\\frac1{n^2+4}$ converge?\n:::solution\n$f(x)=\\dfrac1{x^2+4}$ is continuous, positive and decreasing for $x\\ge1$.\n$$\\int_1^\\infty\\frac{dx}{x^2+4}=\\lim_{t\\to\\infty}\\left[\\frac12\\arctan\\frac x2\\right]_1^t=\\frac12\\left(\\frac\\pi2-\\arctan\\frac12\\right)$$\nThis is a finite number, so the series **converges**.\n:::\n:::\n:::example Check \"decreasing\"\nDoes $\\displaystyle\\sum_{n=1}^\\infty\\frac{n}{n^2+1}$ converge?\n:::solution\n$f(x)=\\dfrac{x}{x^2+1}$ has $f'(x)=\\dfrac{1-x^2}{(x^2+1)^2}<0$ for $x>1$, so $f$ decreases.\n$$\\int_1^\\infty\\frac{x}{x^2+1}\\,dx=\\lim_{t\\to\\infty}\\frac12\\left[\\ln(x^2+1)\\right]_1^t=\\infty$$\nThe series **diverges**.\n:::\n:::\n:::example Look at p\nWhich converge: $\\displaystyle\\sum\\frac1{n^{1.2}}$, $\\displaystyle\\sum\\frac1{\\sqrt[3]{n^2}}$, $\\displaystyle\\sum n^{-\\pi}$?\n:::solution\n$p=1.2>1$: converges. $p=\\frac23\\le1$: diverges. $p=\\pi>1$: converges.\n:::\n:::\n:::example How many terms do I need?\nHow many terms of $\\displaystyle\\sum_{n=1}^\\infty\\frac1{n^4}$ give an error less than $0.0001$?\n:::solution\n$$R_n\\le\\int_n^\\infty\\frac{dx}{x^4}=\\frac1{3n^3}<\\frac1{10\\,000}\\quad\\Rightarrow\\quad n^3>3333.3$$\nSince $14^3=2744$ and $15^3=3375$, we need $n=15$.\n:::\n:::\n:::example Trap the sum\nUse $s_{10}\\approx1.082037$ to trap $\\displaystyle s=\\sum_{n=1}^\\infty\\frac1{n^4}$.\n:::solution\nAdd both bounds to $s_{10}$:\n$$1.082037+\\frac1{3\\cdot11^3}\\le s\\le1.082037+\\frac1{3\\cdot10^3}$$\nSo $1.08229\\le s\\le1.08237$ (rounded). The middle, $1.08233$, has an error smaller than $0.00005$.\n:::\n:::\n:::warning Common mistakes\n- **The sum is not equal to the integral.** The test only says if both are finite. For example $\\int_1^\\infty\\frac{dx}{x^2}=1$, but $\\sum\\frac1{n^2}=\\frac{\\pi^2}6\\approx1.645$.\n- **Check all three conditions.** $f(x)=\\sin^2(\\pi x)$ is $0$ at every whole number, but its integral is infinite.\n- Do not mix up $\\sum\\frac1{n^p}$ (a $p$-series) and $\\sum r^n$ (a geometric series).\n:::\n\n## Guided practice\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\frac{1}{(3n+1)^2}$\nIntegrate $(3x+1)^{-2}$.\n:::solution\n$\\displaystyle\\int_1^\\infty\\frac{dx}{(3x+1)^2}=\\lim_{t\\to\\infty}\\left[-\\frac{1}{3(3x+1)}\\right]_1^t=\\frac1{12}$. The series **converges**.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=2}^\\infty\\frac{1}{n(\\ln n)^2}$\nUse $u=\\ln x$.\n:::solution\n$\\displaystyle\\int_2^\\infty\\frac{dx}{x(\\ln x)^2}=\\int_{\\ln2}^\\infty\\frac{du}{u^2}=\\frac1{\\ln2}$. The series **converges**.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\left(\\frac{5}{n^2}+\\frac1n\\right)$\nLook at the two parts.\n:::solution\n$\\sum\\frac5{n^2}$ converges, but $\\sum\\frac1n$ diverges. So the whole series **diverges**.\n:::\n:::\n\n## Exercises to do on your own\n1. Does $\\displaystyle\\sum\\frac{n^2}{e^{n}}$ converge?\n2. Does $\\displaystyle\\sum\\frac{\\ln n}{n}$ converge?\n3. For which $p$ does $\\displaystyle\\sum\\frac{1}{n^{2p-3}}$ converge?\n4. Estimate the error of $s_5$ for $\\displaystyle\\sum\\frac1{n^3}$.\n5. How many terms of $\\displaystyle\\sum\\frac1{n^2}$ give an error of at most $0.01$?\n\n:::solution Answers\n1. Yes: $\\int_1^\\infty x^2e^{-x}dx=\\frac5e$. 2. No: $\\int_1^\\infty\\frac{\\ln x}xdx=\\infty$. 3. $2p-3>1$, so $p>2$. 4. At most $\\frac1{2\\cdot25}=0.02$. 5. $\\frac1n\\le0.01$, so $n=100$.\n:::\n\n## Summary\n- Positive, continuous, decreasing: the series and the integral do the same.\n- $\\sum\\frac1{n^p}$ converges only for $p>1$.\n- Error of $s_n$: between $\\int_{n+1}^\\infty f$ and $\\int_n^\\infty f$.\n- The sum and the integral are different numbers.",
+   "objectives": "Use the Integral Test to decide if a series converges.\nSay when a p-series converges.\nEstimate the sum of a series and the size of the error.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which conditions does the Integral Test need for $f$?",
+     "choices": [
+      "Differentiable and bounded",
+      "Positive, with $f(1)=1$",
+      "Continuous, positive and increasing",
+      "Continuous, positive and decreasing"
+     ],
+     "correctIndex": 3,
+     "explanation": "All three must hold, at least from some $x$ on."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\frac1{n^p}$ converges for",
+     "choices": [
+      "$p>0$",
+      "$p>1$",
+      "$p\\ge1$",
+      "$0<p<1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "For $p=1$ it is the harmonic series, which diverges."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which series diverges?",
+     "choices": [
+      "$\\displaystyle\\sum\\frac1{\\sqrt n}$",
+      "$\\displaystyle\\sum\\frac1{n^{1.01}}$",
+      "$\\displaystyle\\sum\\frac1{n^3}$",
+      "$\\displaystyle\\sum\\frac1{n\\sqrt n}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Here $p=\\frac12\\le1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_1^\\infty\\frac{dx}{x^3}=\\frac12$. What do we know about $\\displaystyle\\sum_{n=1}^\\infty\\frac1{n^3}$?",
+     "choices": [
+      "It diverges",
+      "Nothing",
+      "It converges, and its sum is not $\\dfrac12$",
+      "Its sum is $\\dfrac12$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The first term alone is $1$, so the sum is larger than $\\frac12$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_1^\\infty xe^{-x^2}dx=$",
+     "choices": [
+      "$\\infty$",
+      "$\\dfrac1{2e}$",
+      "$\\dfrac12$",
+      "$\\dfrac1e$"
+     ],
+     "correctIndex": 1,
+     "explanation": "With $u=x^2$: $\\left[-\\frac12e^{-x^2}\\right]_1^\\infty$. So $\\sum ne^{-n^2}$ converges."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty\\frac{1}{5n+2}$",
+     "choices": [
+      "converges to $\\dfrac15$",
+      "diverges by the Test for Divergence",
+      "diverges, because $\\displaystyle\\int_1^\\infty\\frac{dx}{5x+2}=\\infty$",
+      "converges, because the terms go to $0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The integral is $\\frac15\\ln(5x+2)$, which has no limit. The terms do go to $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x)=\\dfrac{\\ln x}{x^2}$ decreases for",
+     "choices": [
+      "$x>\\sqrt e$",
+      "all $x>0$",
+      "$x>1$",
+      "$x>e^2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$f'(x)=\\dfrac{1-2\\ln x}{x^3}<0$ when $\\ln x>\\frac12$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The error of $s_{10}$ for $\\displaystyle\\sum\\frac1{n^3}$ is at most",
+     "choices": [
+      "$\\dfrac1{100}$",
+      "$\\dfrac1{242}$",
+      "$\\dfrac1{1000}$",
+      "$\\dfrac1{200}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\displaystyle\\int_{10}^\\infty\\frac{dx}{x^3}=\\frac1{2\\cdot10^2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which test fits $\\displaystyle\\sum\\frac{2n}{n^2+5}$ best?",
+     "choices": [
+      "The $p$-series rule with $p=2$",
+      "The Test for Divergence",
+      "The Integral Test, with $u=x^2+5$",
+      "The geometric series formula"
+     ],
+     "correctIndex": 2,
+     "explanation": "The top is the derivative of the bottom, so the integral is $\\ln(x^2+5)$. The series diverges."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The smallest $n$ for which $\\displaystyle\\int_n^\\infty\\frac{dx}{x^4}<0.001$ is",
+     "choices": [
+      "$10$",
+      "$7$",
+      "$18$",
+      "$6$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac1{3n^3}<\\dfrac1{1000}$ means $n^3>333.3$. $6^3=216$ and $7^3=343$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=2}^\\infty\\frac1{n(\\ln n)^p}$ converges for",
+     "choices": [
+      "$p>1$",
+      "$p\\ge1$",
+      "$p>0$",
+      "every $p$"
+     ],
+     "correctIndex": 0,
+     "explanation": "With $u=\\ln x$ the integral becomes $\\displaystyle\\int_{\\ln2}^\\infty\\frac{du}{u^p}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $f$ positive and decreasing with $f(n)=a_n$, which is true?",
+     "choices": [
+      "$\\displaystyle\\int_1^6f\\,dx\\ge a_1+a_2+a_3+a_4+a_5$",
+      "$\\displaystyle\\int_1^6f\\,dx=a_1+\\cdots+a_5$",
+      "$\\displaystyle\\int_1^6f\\,dx\\le a_2+a_3+a_4+a_5+a_6$",
+      "$\\displaystyle\\int_1^6f\\,dx\\ge a_2+a_3+a_4+a_5+a_6$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Rectangles with their right corners on a decreasing curve lie under it."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "11.4 The Comparison Tests",
+   "focus": "## Almost a series you know\nLook at $\\displaystyle\\sum\\frac1{3^n+2}$. It is not geometric, because of the $2$. But it is **almost** the geometric series $\\displaystyle\\sum\\frac1{3^n}$, and every term is a little smaller. If the larger series has a finite sum, the smaller one must have one too. This simple idea is one of the strongest tools you have.\n\n:::objectives\n- Use the Comparison Test with a geometric series or a p-series.\n- Use the Limit Comparison Test.\n- Choose a good series to compare with.\n:::\n\n:::tip You should already know\n- geometric series: converge for $|r|<1$ (11.2)\n- $p$-series: converge for $p>1$ (11.3)\n:::\n\n## Words and main results\nIn this lesson all terms are **positive**.\n:::key The Comparison Test\nLet $\\sum a_n$ and $\\sum b_n$ have positive terms.\n1. If $\\sum b_n$ converges and $a_n\\le b_n$ for all $n$, then $\\sum a_n$ converges.\n2. If $\\sum b_n$ diverges and $a_n\\ge b_n$ for all $n$, then $\\sum a_n$ diverges.\n:::\nIn words: **smaller than convergent converges, larger than divergent diverges.** It is enough if the comparison holds from some $n$ on.\n:::key The Limit Comparison Test\nLet $a_n>0$ and $b_n>0$. If\n$$\\lim_{n\\to\\infty}\\frac{a_n}{b_n}=c,\\quad 0<c<\\infty$$\nthen both series converge, or both diverge.\n:::\n\n## How to choose $b_n$\nKeep only the part of the top and the part of the bottom that grow fastest. For $\\dfrac{2n+5}{n^3+n}$ keep $\\dfrac{2n}{n^3}$, which behaves like $\\dfrac1{n^2}$. Then:\n- If $a_n$ is on the helpful side of $b_n$, use the Comparison Test.\n- If it is on the wrong side, or you cannot tell, use the Limit Comparison Test.\n\nIn the **Explore** tab you can type both series and watch the ratio $\\dfrac{a_n}{b_n}$.\n\n:::example Smaller than convergent\nDoes $\\displaystyle\\sum_{n=1}^\\infty\\frac1{3^n+2}$ converge?\n:::solution\n$\\dfrac1{3^n+2}<\\dfrac1{3^n}$ for all $n$, because the bottom is larger. $\\sum\\left(\\frac13\\right)^n$ is geometric with $r=\\frac13$, so it converges. Our series **converges** too.\n:::\n:::\n:::example Larger than divergent\nDoes $\\displaystyle\\sum_{n=3}^\\infty\\frac{\\ln n}{n}$ converge?\n:::solution\nFor $n\\ge3$ we have $\\ln n>1$, so $\\dfrac{\\ln n}n>\\dfrac1n$. The harmonic series diverges, so our series **diverges**.\n:::\n:::\n:::example The wrong side: use the limit\nDoes $\\displaystyle\\sum_{n=1}^\\infty\\frac{1}{4^n-3}$ converge?\n:::solution\nHere $\\dfrac1{4^n-3}>\\dfrac1{4^n}$. That is larger than a convergent series, which tells us nothing. Use the limit:\n$$\\lim_{n\\to\\infty}\\frac{1/(4^n-3)}{1/4^n}=\\lim_{n\\to\\infty}\\frac{1}{1-3/4^n}=1$$\n$0<1<\\infty$, and $\\sum\\frac1{4^n}$ converges. So our series **converges**.\n:::\n:::\n:::example Keep the strongest parts\nDoes $\\displaystyle\\sum_{n=1}^\\infty\\frac{\\sqrt n+4}{n^2+3n}$ converge?\n:::solution\nThe strongest parts give $\\dfrac{\\sqrt n}{n^2}=\\dfrac1{n^{3/2}}$. Take $b_n=\\dfrac1{n^{3/2}}$:\n$$\\frac{a_n}{b_n}=\\frac{n^{3/2}(\\sqrt n+4)}{n^2+3n}=\\frac{1+\\frac4{\\sqrt n}}{1+\\frac3n}\\to1$$\n$p=\\frac32>1$, so $\\sum b_n$ converges, and our series **converges**.\n:::\n:::\n:::example Estimate the error by comparison\nEstimate the error of $s_{10}$ for $\\displaystyle\\sum_{n=1}^\\infty\\frac1{n^3+1}$.\n:::solution\nEvery term left out is smaller than $\\dfrac1{n^3}$, so\n$$R_{10}\\le\\int_{10}^\\infty\\frac{dx}{x^3}=\\frac1{200}=0.005$$\n:::\n:::\n:::warning Common mistakes\n- **Smaller than a divergent series** tells you nothing. **Larger than a convergent series** tells you nothing.\n- If the limit is $0$ or $\\infty$, the Limit Comparison Test in this form does not decide. Choose another $b_n$.\n- Both tests need **positive** terms.\n:::\n\n## Guided practice\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\frac{5}{n^2+7}$\nIs it smaller or larger than $\\dfrac5{n^2}$?\n:::solution\nSmaller, and $\\sum\\frac5{n^2}$ converges ($p=2$). The series **converges**.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\frac{3n-1}{2n^2+5}$\nWhich $b_n$ fits?\n:::solution\n$b_n=\\dfrac1n$ and $\\dfrac{a_n}{b_n}=\\dfrac{3n^2-n}{2n^2+5}\\to\\dfrac32$. The harmonic series diverges, so the series **diverges**.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\frac{2+\\sin n}{n^2}$\nHow large can the top be?\n:::solution\n$2+\\sin n\\le3$, so $a_n\\le\\dfrac3{n^2}$. The series **converges**.\n:::\n:::\n\n## Exercises to do on your own\n1. $\\displaystyle\\sum\\frac{n}{2n^3+1}$\n2. $\\displaystyle\\sum\\frac{5^n}{4^n-1}$\n3. $\\displaystyle\\sum\\frac{1}{\\sqrt{n^2+1}}$\n4. $\\displaystyle\\sum\\frac{2^n+1}{3^n+n}$\n5. $\\displaystyle\\sum\\sin\\frac1n$\n\n:::solution Answers\n1. Converges: smaller than $\\frac1{2n^2}$. 2. Diverges: larger than $\\left(\\frac54\\right)^n$. 3. Diverges: limit comparison with $\\frac1n$ gives $1$. 4. Converges: limit comparison with $\\left(\\frac23\\right)^n$ gives $1$. 5. Diverges: limit comparison with $\\frac1n$ gives $1$.\n:::\n\n## Summary\n- Smaller than convergent: converges. Larger than divergent: diverges.\n- The other two cases tell you nothing.\n- Ratio with a positive, finite limit: both series do the same.\n- To find $b_n$, keep the strongest parts.",
+   "objectives": "Use the Comparison Test with a geometric series or a p-series.\nUse the Limit Comparison Test.\nChoose a good series to compare with.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\sum b_n$ converges and $0<a_n\\le b_n$. Then $\\sum a_n$",
+     "choices": [
+      "may do either",
+      "diverges",
+      "converges",
+      "has the same sum as $\\sum b_n$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Smaller than convergent converges. The sums are usually different."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\sum b_n$ diverges and $0<a_n\\le b_n$. Then $\\sum a_n$",
+     "choices": [
+      "has no terms",
+      "may converge or diverge",
+      "diverges",
+      "converges"
+     ],
+     "correctIndex": 1,
+     "explanation": "Smaller than divergent tells you nothing. For example $\\frac1{n^2}\\le\\frac1n$, but also $\\frac1{2n}\\le\\frac1n$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which $b_n$ fits $\\displaystyle\\sum\\frac{4n^2+1}{n^5+n}$ best?",
+     "choices": [
+      "$\\dfrac1{n^3}$",
+      "$\\dfrac1n$",
+      "$\\dfrac1{n^2}$",
+      "$\\dfrac1{n^5}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The strongest parts give $\\frac{4n^2}{n^5}=\\frac4{n^3}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\frac{1}{6^n+n}$ converges because",
+     "choices": [
+      "its terms go to $0$",
+      "$\\dfrac1{6^n+n}>\\dfrac1{6^n}$",
+      "$\\dfrac1{6^n+n}<\\dfrac1n$",
+      "$\\dfrac1{6^n+n}<\\dfrac1{6^n}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "It is smaller than a convergent geometric series. Smaller than $\\frac1n$ would prove nothing."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{n\\to\\infty}\\frac{a_n}{b_n}$ for $a_n=\\dfrac{6n-1}{3n^2+n}$ and $b_n=\\dfrac1n$ is",
+     "choices": [
+      "$\\dfrac13$",
+      "$2$",
+      "$6$",
+      "$0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{6n^2-n}{3n^2+n}\\to2$. So the series diverges, like the harmonic series."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\frac{n+2}{n\\sqrt{n}}$",
+     "choices": [
+      "converges, because its terms go to $0$",
+      "diverges by the Test for Divergence",
+      "diverges, because it is larger than $\\displaystyle\\sum\\frac1{\\sqrt n}$",
+      "converges, because $p=\\dfrac32$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{n+2}{n\\sqrt n}>\\dfrac{n}{n\\sqrt n}=\\dfrac1{\\sqrt n}$, and $p=\\frac12$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty\\frac{\\arctan n}{n^2}$ converges by comparison with",
+     "choices": [
+      "$\\dfrac{\\pi/2}{n^2}$",
+      "$\\arctan n$",
+      "$\\dfrac{\\pi}{2n}$",
+      "$\\dfrac1n$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$0<\\arctan n<\\frac\\pi2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "A student compares $\\displaystyle\\sum\\frac{1}{n^2-n+5}$ with $\\displaystyle\\sum\\frac1{n^2}$ and finds $a_n>b_n$ for $n>5$. What should the student do?",
+     "choices": [
+      "Use the Test for Divergence",
+      "Say that the series diverges",
+      "Say that the series converges, because $a_n>b_n$",
+      "Use the Limit Comparison Test with the same $b_n$"
+     ],
+     "correctIndex": 3,
+     "explanation": "The ratio goes to $1$, so the series converges."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\frac{7^n}{6^n+3}$",
+     "choices": [
+      "converges, like $\\displaystyle\\sum\\left(\\frac67\\right)^n$",
+      "converges to $7$",
+      "converges, because the bottom has $+3$",
+      "diverges"
+     ],
+     "correctIndex": 3,
+     "explanation": "The terms behave like $\\left(\\frac76\\right)^n$, which grows."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\frac{\\sqrt{n^2+1}}{n^3+2}$ behaves like",
+     "choices": [
+      "$\\displaystyle\\sum\\frac1{n^2}$, so it converges",
+      "$\\displaystyle\\sum\\frac1{n^3}$, so it converges",
+      "$\\displaystyle\\sum\\frac1{\\sqrt n}$, so it diverges",
+      "$\\displaystyle\\sum\\frac1n$, so it diverges"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\sqrt{n^2+1}$ behaves like $n$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\left(1-\\cos\\frac1n\\right)$",
+     "choices": [
+      "converges, because its terms go to $0$",
+      "converges, by limit comparison with $\\dfrac1{n^2}$",
+      "diverges, by limit comparison with $\\dfrac1n$",
+      "diverges, because $\\cos\\dfrac1n\\to1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The ratio goes to $\\frac12$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $\\displaystyle\\sum_{n=1}^\\infty\\frac{1}{n^4+n}$ the error of $s_5$ is at most",
+     "choices": [
+      "$\\dfrac1{625}$",
+      "$\\dfrac1{648}$",
+      "$\\dfrac1{375}$",
+      "$\\dfrac1{125}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\displaystyle R_5\\le\\int_5^\\infty\\frac{dx}{x^4}=\\frac{1}{3\\cdot5^3}$."
+    }
+   ],
+   "frqs": []
+  },
+  {
    "lesson": "11.5 Alternating Series",
    "focus": "## A series that changes sign\nThe harmonic series $1+\\frac12+\\frac13+\\frac14+\\cdots$ has no sum: its partial sums grow for ever. Now change every second sign:\n$$1-\\frac12+\\frac13-\\frac14+\\cdots$$\nDoes this series have a sum? In this lesson you learn a quick test for series like this one, and an easy way to say how close a partial sum is to the answer.\n\n:::objectives\n- Use the Alternating Series Test.\n- Estimate the sum of an alternating series and its error.\n- Say when the test does not apply.\n:::\n\n:::tip You should already know\n- what $\\displaystyle\\lim_{n\\to\\infty}a_n$ means (11.1)\n- that a series converges when its **partial sums** $s_n$ have a limit (11.2)\n- the Test for Divergence: if $a_n$ does not go to $0$, then $\\sum a_n$ diverges (11.2)\n:::\n\n## Words and main result\n:::key Alternating series\nThe terms are positive and negative in turn. Write $b_n$ for the **size** of each term, so $b_n>0$:\n$$\\sum_{n=1}^\\infty(-1)^{n-1}b_n=b_1-b_2+b_3-b_4+\\cdots$$\nWith $(-1)^n$ in place of $(-1)^{n-1}$, the series starts with a minus sign. Nothing else changes.\n:::\n:::key Alternating Series Test\nIf the sizes $b_n>0$ satisfy both conditions, the alternating series **converges**:\n1. $b_{n+1}\\le b_n$ for all $n$ (the sizes never grow)\n2. $\\displaystyle\\lim_{n\\to\\infty}b_n=0$\n\nIt is enough if condition 1 holds from some $n$ on. The first few terms do not decide convergence.\n:::\n\n## Why it works\nStart at $0$ and walk along a number line. Go right by $b_1$, left by $b_2$, right by $b_3$, and so on.\n\n- Each step is no longer than the step before. So you never leave the part between your last two stops.\n- The steps shrink to $0$. So the two sides of that part close in on one point.\n\nThat point is the sum $s$. Open the **Explore** tab and add the terms one at a time to see this.\n\n## How good is a partial sum?\nThe sum $s$ always lies between two neighbouring partial sums $s_n$ and $s_{n+1}$. They are $b_{n+1}$ apart.\n\n:::key Alternating Series Estimation Theorem\nIf the series passes the test above, then the error of $s_n$ is at most the size of the **first term you left out**:\n$$|R_n|=|s-s_n|\\le b_{n+1}$$\n:::\n\n:::example Use the test\nDoes $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n-1}}{n}$ converge?\n:::solution\nHere $b_n=\\dfrac1n$.\n\n1. $\\dfrac{1}{n+1}<\\dfrac1n$, so the sizes decrease.\n2. $\\displaystyle\\lim_{n\\to\\infty}\\frac1n=0$.\n\nBoth conditions hold, so the series **converges**. (Its sum is $\\ln 2$.)\n:::\n:::\n:::example The test fails\nDoes $\\displaystyle\\sum_{n=1}^\\infty(-1)^n\\frac{4n}{5n+2}$ converge?\n:::solution\n$\\displaystyle\\lim_{n\\to\\infty}\\frac{4n}{5n+2}=\\frac45$, not $0$. Condition 2 fails.\n\nThe terms do not go to $0$, so by the **Test for Divergence** the series **diverges**.\n:::\n:::\n:::example Check \"decreasing\" with a derivative\nDoes $\\displaystyle\\sum_{n=1}^\\infty(-1)^{n+1}\\frac{n}{n^2+9}$ converge?\n:::solution\nLet $f(x)=\\dfrac{x}{x^2+9}$. Then $f'(x)=\\dfrac{9-x^2}{(x^2+9)^2}$, which is negative for $x>3$. So $b_n$ decreases from $n=3$ on.\n\nAlso $\\displaystyle\\lim_{n\\to\\infty}\\frac{n}{n^2+9}=\\lim_{n\\to\\infty}\\frac{1/n}{1+9/n^2}=0$.\n\nBoth conditions hold from $n=3$ on, so the series **converges**.\n:::\n:::\n:::example How many terms do I need?\nHow many terms of $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n+1}}{n^2}$ give the sum with an error less than $0.01$?\n:::solution\nThe error after $n$ terms is at most $b_{n+1}=\\dfrac{1}{(n+1)^2}$. We want\n$$\\frac{1}{(n+1)^2}<0.01\\quad\\Rightarrow\\quad(n+1)^2>100\\quad\\Rightarrow\\quad n+1>10$$\nSo $n=10$ terms are enough.\n:::\n:::\n:::example Three correct decimals\nFind $\\displaystyle\\sum_{n=0}^\\infty\\frac{(-1)^n}{n!}$ with an error less than $0.0002$.\n:::solution\nThe sizes are $1,1,\\frac12,\\frac16,\\frac1{24},\\frac1{120},\\frac1{720},\\frac1{5040}$. The last one is about $0.000198<0.0002$, so stop just before it:\n$$s\\approx1-1+\\frac12-\\frac16+\\frac1{24}-\\frac1{120}+\\frac1{720}\\approx0.3681$$\n(The exact sum is $e^{-1}\\approx0.36788$.)\n:::\n:::\n:::warning Common mistakes\n- **Changing signs is not enough.** You must still check both conditions.\n- **If condition 2 fails**, the series diverges, but the reason is the Test for Divergence, not the Alternating Series Test.\n- **If only condition 1 fails**, this test tells you nothing. Try another test.\n- The rule \"error $\\le$ first term left out\" is only for series that pass the Alternating Series Test.\n:::\n\n## Guided practice\nTry each one on paper first.\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n}}{\\sqrt{n+4}}$\nWhat is $b_n$? Is it decreasing? What is its limit?\n:::solution\n$b_n=\\dfrac{1}{\\sqrt{n+4}}$. The bottom grows, so $b_n$ decreases, and $b_n\\to0$. The series **converges**.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty(-1)^{n-1}\\cos\\frac{1}{n}$\nLook at the limit first.\n:::solution\n$\\cos\\dfrac1n\\to\\cos0=1\\ne0$. The series **diverges** by the Test for Divergence.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n+1}}{n^4}$\nHow many terms give an error less than $0.001$?\n:::solution\n$\\dfrac{1}{(n+1)^4}<0.001$ means $(n+1)^4>1000$. Since $5^4=625$ and $6^4=1296$, we need $n+1=6$, so $n=5$ terms.\n:::\n:::\n\n## Exercises to do on your own\n1. Does $\\displaystyle\\sum\\frac{(-1)^{n-1}}{3n-1}$ converge?\n2. Does $\\displaystyle\\sum(-1)^n\\frac{n^2}{n^2+n+1}$ converge?\n3. Does $\\displaystyle\\sum(-1)^{n+1}ne^{-n}$ converge?\n4. For which $p$ does $\\displaystyle\\sum\\frac{(-1)^{n-1}}{n^p}$ converge?\n5. Find $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n+1}}{n^5}$ with an error less than $0.001$.\n\n:::solution Answers\n1. Converges. 2. Diverges, because the sizes go to $1$. 3. Converges: $xe^{-x}$ decreases for $x>1$ and goes to $0$. 4. For every $p>0$. 5. $b_4=\\frac{1}{1024}<0.001$, so three terms: $1-\\frac1{32}+\\frac1{243}\\approx0.973$.\n:::\n\n## Summary\n- Alternating series: write it with the sizes $b_n>0$.\n- Sizes decrease **and** go to $0$: the series converges.\n- Sizes do not go to $0$: the series diverges.\n- Error of $s_n$: at most $b_{n+1}$, the first term left out.",
    "objectives": "Use the Alternating Series Test.\nEstimate the sum of an alternating series and its error.\nSay when the test does not apply.",
@@ -25,12 +681,12 @@
      "calculator": 0,
      "stem": "For $\\displaystyle\\sum_{n=1}^\\infty(-1)^{n-1}\\frac{5}{2n+1}$, what is $b_n$?",
      "choices": [
-      "$\\dfrac{5}{2n+1}$",
       "$\\dfrac{-5}{2n+1}$",
       "$(-1)^{n-1}$",
-      "$\\dfrac{2n+1}{5}$"
+      "$\\dfrac{2n+1}{5}$",
+      "$\\dfrac{5}{2n+1}$"
      ],
-     "correctIndex": 0,
+     "correctIndex": 3,
      "explanation": "$b_n$ is the size of the term, without its sign."
     },
     {
@@ -38,12 +694,12 @@
      "calculator": 0,
      "stem": "True or false: if the terms of a series change sign at every step, the series converges.",
      "choices": [
+      "False. The sizes must also decrease to $0$",
       "False. Alternating series never converge",
       "True, but only if it starts with a plus",
-      "True. The plus and minus terms cancel",
-      "False. The sizes must also decrease to $0$"
+      "True. The plus and minus terms cancel"
      ],
-     "correctIndex": 3,
+     "correctIndex": 0,
      "explanation": "For example, $1-1+1-1+\\cdots$ diverges."
     },
     {
@@ -65,11 +721,11 @@
      "stem": "Which condition of the test fails for $\\displaystyle\\sum(-1)^{n}\\left(1+\\frac1n\\right)$?",
      "choices": [
       "The sizes do not decrease",
-      "The sizes do not go to $0$",
       "No condition fails",
+      "The sizes do not go to $0$",
       "The terms do not change sign"
      ],
-     "correctIndex": 1,
+     "correctIndex": 2,
      "explanation": "The sizes decrease to $1$."
     },
     {
@@ -77,12 +733,12 @@
      "calculator": 0,
      "stem": "$f(x)=\\dfrac{x}{x^2+16}$ shows that $b_n=\\dfrac{n}{n^2+16}$ decreases",
      "choices": [
-      "for $n\\ge4$",
       "for no $n$",
       "for all $n\\ge1$",
-      "for $n\\ge16$"
+      "for $n\\ge16$",
+      "for $n\\ge4$"
      ],
-     "correctIndex": 0,
+     "correctIndex": 3,
      "explanation": "$f'(x)=\\dfrac{16-x^2}{(x^2+16)^2}<0$ for $x>4$."
     },
     {
@@ -91,11 +747,11 @@
      "stem": "The sum of $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n+1}}{n^3}$ is estimated by $s_4$. The error is at most",
      "choices": [
       "$\\dfrac14$",
+      "$\\dfrac{1}{125}$",
       "$\\dfrac{1}{64}$",
-      "$\\dfrac{1}{27}$",
-      "$\\dfrac{1}{125}$"
+      "$\\dfrac{1}{27}$"
      ],
-     "correctIndex": 3,
+     "correctIndex": 1,
      "explanation": "The first term left out is $b_5=\\dfrac{1}{5^3}$."
     },
     {
@@ -103,12 +759,12 @@
      "calculator": 0,
      "stem": "How many terms of $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-1)^{n-1}}{n}$ does the estimation theorem need for an error of at most $0.01$?",
      "choices": [
+      "$99$",
       "$100$",
       "$10$",
-      "$99$",
       "$101$"
      ],
-     "correctIndex": 2,
+     "correctIndex": 0,
      "explanation": "$\\dfrac{1}{n+1}\\le0.01$ means $n+1\\ge100$, so $n=99$."
     },
     {
@@ -117,11 +773,11 @@
      "stem": "A student writes: \"$\\displaystyle\\sum\\frac{(-1)^n}{n^2}$: the sizes go to $0$, so it converges by the Alternating Series Test.\" What is missing?",
      "choices": [
       "The check that the terms are positive",
-      "The check that the sizes decrease",
       "The value of the sum",
-      "Nothing is missing"
+      "Nothing is missing",
+      "The check that the sizes decrease"
      ],
-     "correctIndex": 1,
+     "correctIndex": 3,
      "explanation": "The test has two conditions. Here the sizes do decrease, but the student must say so."
     },
     {
@@ -129,12 +785,12 @@
      "calculator": 0,
      "stem": "For an alternating series that passes the test, $s_7=0.84$ and $s_8=0.79$. The sum $s$ must satisfy",
      "choices": [
-      "$0.79\\le s\\le0.84$",
       "$s<0.79$",
+      "$0.79\\le s\\le0.84$",
       "$s=0.815$",
       "$s>0.84$"
      ],
-     "correctIndex": 0,
+     "correctIndex": 1,
      "explanation": "The sum always lies between two neighbouring partial sums. The middle, $0.815$, is only a guess."
     },
     {
@@ -142,12 +798,12 @@
      "calculator": 0,
      "stem": "For which values of $p$ does $\\displaystyle\\sum_{n=2}^\\infty\\frac{(-1)^n}{(\\ln n)^p}$ converge?",
      "choices": [
+      "$p>0$",
       "$p>1$",
       "no value of $p$",
-      "$p\\ge0$",
-      "$p>0$"
+      "$p\\ge0$"
      ],
-     "correctIndex": 3,
+     "correctIndex": 0,
      "explanation": "For $p>0$ the sizes decrease to $0$. For $p\\le0$ they do not go to $0$."
     },
     {
@@ -165,14 +821,1058 @@
     }
    ],
    "frqs": []
+  },
+  {
+   "lesson": "11.6 Absolute Convergence and the Ratio and Root Tests",
+   "focus": "## Does the series need its minus signs?\nTwo series with changing signs both converge:\n$$1-\\frac12+\\frac13-\\frac14+\\cdots\\qquad\\text{and}\\qquad1-\\frac14+\\frac19-\\frac1{16}+\\cdots$$\nNow take all minus signs away. The first becomes the harmonic series and diverges. The second still converges. The first series **needs** its signs; the second does not. This difference matters a lot, and it also leads to two strong new tests.\n\n:::objectives\n- Tell absolute convergence from conditional convergence.\n- Use the Ratio Test and the Root Test.\n- Say when these tests do not decide.\n:::\n\n:::tip You should already know\n- the Alternating Series Test (11.5)\n- geometric series and $p$-series (11.2, 11.3)\n- $\\displaystyle\\lim_{n\\to\\infty}\\left(1+\\frac1n\\right)^n=e$\n:::\n\n## Words and main results\n:::key Absolute and conditional convergence\n- $\\sum a_n$ is **absolutely convergent** if $\\sum|a_n|$ converges.\n- $\\sum a_n$ is **conditionally convergent** if $\\sum a_n$ converges but $\\sum|a_n|$ diverges.\n\nEvery absolutely convergent series converges.\n:::\n:::key The Ratio Test\nLet $\\displaystyle L=\\lim_{n\\to\\infty}\\left|\\frac{a_{n+1}}{a_n}\\right|$.\n1. If $L<1$, the series is **absolutely convergent**.\n2. If $L>1$ or $L=\\infty$, the series **diverges**.\n3. If $L=1$, the test **does not decide**.\n:::\n:::key The Root Test\nLet $\\displaystyle L=\\lim_{n\\to\\infty}\\sqrt[n]{|a_n|}$. The three conclusions are the same as in the Ratio Test.\n:::\n\n## Why the Ratio Test works\nIn a geometric series each term is exactly $r$ times the one before. If $\\left|\\frac{a_{n+1}}{a_n}\\right|\\to L$, then far out in the series each term is **nearly** $L$ times the one before. So the series behaves like a geometric series with ratio $L$.\n\n## Which test?\n- **Factorials** ($n!$), or products of the form $c^n\\cdot n^k$: Ratio Test.\n- The **whole term** to the power $n$: Root Test.\n- Only powers of $n$, as in $\\frac{1}{n^2}$ or $\\frac{n}{n^3+1}$: neither. You always get $L=1$. Compare with a $p$-series.\n\n:::example Absolute, conditional, or neither?\n$\\displaystyle\\sum\\frac{(-1)^n}{\\sqrt n}$ and $\\displaystyle\\sum\\frac{\\cos n}{n^2}$\n:::solution\n**First:** $\\sum\\frac1{\\sqrt n}$ diverges ($p=\\frac12$), but the Alternating Series Test shows that the series converges. So it is **conditionally convergent**.\n\n**Second:** the signs follow no simple pattern. But $\\left|\\dfrac{\\cos n}{n^2}\\right|\\le\\dfrac1{n^2}$, so $\\sum|a_n|$ converges. The series is **absolutely convergent**, and so it converges.\n:::\n:::\n:::example Ratio Test with a power\nTest $\\displaystyle\\sum_{n=1}^\\infty(-1)^n\\frac{n^2}{4^n}$.\n:::solution\n$$\\left|\\frac{a_{n+1}}{a_n}\\right|=\\frac{(n+1)^2}{4^{n+1}}\\cdot\\frac{4^n}{n^2}=\\frac14\\left(\\frac{n+1}n\\right)^2\\to\\frac14<1$$\nThe series is **absolutely convergent**.\n:::\n:::\n:::example Ratio Test with factorials\nTest $\\displaystyle\\sum_{n=1}^\\infty\\frac{n^n}{n!}$.\n:::solution\nUse $(n+1)!=(n+1)\\,n!$:\n$$\\frac{(n+1)^{n+1}}{(n+1)!}\\cdot\\frac{n!}{n^n}=\\frac{(n+1)^n}{n^n}=\\left(1+\\frac1n\\right)^n\\to e>1$$\nThe series **diverges**.\n:::\n:::\n:::example Root Test\nTest $\\displaystyle\\sum_{n=1}^\\infty\\left(\\frac{3n+1}{4n+5}\\right)^n$.\n:::solution\n$$\\sqrt[n]{|a_n|}=\\frac{3n+1}{4n+5}\\to\\frac34<1$$\nThe series is **absolutely convergent**.\n:::\n:::\n:::example When the test does not decide\nUse the Ratio Test on $\\displaystyle\\sum\\frac1n$ and on $\\displaystyle\\sum\\frac1{n^2}$.\n:::solution\n$\\dfrac{n}{n+1}\\to1$ and $\\dfrac{n^2}{(n+1)^2}\\to1$. Both give $L=1$. But the first series diverges and the second converges. So $L=1$ really tells you nothing.\n:::\n:::\n:::warning Common mistakes\n- **$L=1$ does not mean \"diverges\".** Use another test.\n- Simplify factorials with care: $\\dfrac{(2n+2)!}{(2n)!}=(2n+2)(2n+1)$, not $2n+2$.\n- \"$\\sum|a_n|$ diverges\" does not mean that $\\sum a_n$ diverges. Check for conditional convergence.\n- $L$ is not the sum of the series.\n:::\n\n:::tip Order of the terms\nIf a series is absolutely convergent, you may add its terms in any order and get the same sum. For a conditionally convergent series this is false: a new order can give a different sum.\n:::\n\n## Guided practice\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\frac{5^n}{n!}$\nFind $\\dfrac{a_{n+1}}{a_n}$.\n:::solution\n$\\dfrac{5}{n+1}\\to0<1$. The series is **absolutely convergent**.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\frac{(-3)^n}{n\\,2^n}$\nUse the size of the ratio.\n:::solution\n$\\dfrac{3}{2}\\cdot\\dfrac{n}{n+1}\\to\\dfrac32>1$. The series **diverges**.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=2}^\\infty\\frac{(-1)^n}{\\ln n}$\nDoes it need its signs?\n:::solution\n$\\dfrac1{\\ln n}>\\dfrac1n$, so $\\sum|a_n|$ diverges. But $\\frac1{\\ln n}$ decreases to $0$, so the series converges. It is **conditionally convergent**.\n:::\n:::\n\n## Exercises to do on your own\nAbsolutely convergent, conditionally convergent, or divergent?\n1. $\\displaystyle\\sum\\frac{(-1)^{n}n}{n^3+1}$\n2. $\\displaystyle\\sum\\frac{n!}{100^n}$\n3. $\\displaystyle\\sum\\frac{(n!)^2}{(2n)!}$\n4. $\\displaystyle\\sum\\left(\\frac{-2n}{n+1}\\right)^{5n}$\n5. $\\displaystyle\\sum\\frac{(-1)^{n-1}}{2n+1}$\n\n:::solution Answers\n1. Absolutely: smaller than $\\frac1{n^2}$. 2. Divergent: $L=\\infty$. 3. Absolutely: $L=\\frac14$. 4. Divergent: $L=2^5=32$. 5. Conditionally.\n:::\n\n## Summary\n- Absolutely convergent: still converges without the minus signs.\n- Conditionally convergent: converges only with its signs.\n- Ratio or root limit $L$: below $1$ converges absolutely, above $1$ diverges, equal to $1$ does not decide.",
+   "objectives": "Tell absolute convergence from conditional convergence.\nUse the Ratio Test and the Root Test.\nSay when these tests do not decide.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\sum a_n$ converges, but $\\sum|a_n|$ diverges. The series is",
+     "choices": [
+      "conditionally convergent",
+      "geometric",
+      "absolutely convergent",
+      "divergent"
+     ],
+     "correctIndex": 0,
+     "explanation": "It needs its minus signs to converge."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The Ratio Test gives $L=1$. What do you know?",
+     "choices": [
+      "The series converges conditionally",
+      "Nothing: use another test",
+      "The sum is $1$",
+      "The series diverges"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\sum\\frac1n$ and $\\sum\\frac1{n^2}$ both give $L=1$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which test fits $\\displaystyle\\sum\\frac{7^n}{n!}$ best?",
+     "choices": [
+      "The Root Test",
+      "The Alternating Series Test",
+      "The $p$-series rule",
+      "The Ratio Test"
+     ],
+     "correctIndex": 3,
+     "explanation": "Factorials cancel in the ratio."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $\\displaystyle\\sum\\frac{n^3}{5^n}$ the Ratio Test gives $L=$",
+     "choices": [
+      "$\\dfrac35$",
+      "$5$",
+      "$\\dfrac15$",
+      "$1$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac15\\left(\\dfrac{n+1}{n}\\right)^3\\to\\dfrac15$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\frac{(-1)^n}{n^{3/2}}$ is",
+     "choices": [
+      "absolutely convergent",
+      "divergent",
+      "conditionally convergent",
+      "convergent only for even $n$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\sum\\frac1{n^{3/2}}$ converges, because $p=\\frac32>1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $\\displaystyle\\sum\\left(\\frac{5n-1}{2n+3}\\right)^n$ the Root Test gives",
+     "choices": [
+      "$L=\\dfrac25$: converges",
+      "$L=\\dfrac52$: converges",
+      "$L=\\dfrac52$: diverges",
+      "$L=1$: no decision"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{5n-1}{2n+3}\\to\\dfrac52>1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac{(n+1)!}{(n-1)!}=$",
+     "choices": [
+      "$\\dfrac{n+1}{n-1}$",
+      "$n(n+1)$",
+      "$n+1$",
+      "$2$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$(n+1)!=(n+1)\\cdot n\\cdot(n-1)!$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which series is conditionally convergent?",
+     "choices": [
+      "$\\displaystyle\\sum\\frac{(-1)^n}{n^2+6}$",
+      "$\\displaystyle\\sum\\frac{(-1)^n}{6^n}$",
+      "$\\displaystyle\\sum\\frac{(-1)^nn}{n+6}$",
+      "$\\displaystyle\\sum\\frac{(-1)^n}{n+6}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Without signs it behaves like $\\sum\\frac1n$. The last one diverges, because its terms do not go to $0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\frac{\\sin(3n)}{n^4}$ converges because",
+     "choices": [
+      "$|a_n|\\le\\dfrac1{n^4}$",
+      "its signs change at every step",
+      "the Ratio Test gives $L=0$",
+      "$\\sin(3n)\\to0$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The signs follow no simple pattern, but the series is absolutely convergent."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $\\displaystyle\\sum\\frac{(2n)!}{(n!)^2\\,5^n}$ the Ratio Test gives $L=$",
+     "choices": [
+      "$\\dfrac25$",
+      "$\\dfrac15$",
+      "$\\dfrac45$",
+      "$4$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{(2n+2)(2n+1)}{5(n+1)^2}\\to\\dfrac45$, so it converges."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For which $x$ is $\\displaystyle\\sum\\frac{x^n}{n\\,3^n}$ sure to be absolutely convergent by the Ratio Test?",
+     "choices": [
+      "every $x$",
+      "$|x|\\le3$",
+      "$|x|<\\dfrac13$",
+      "$|x|<3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$L=\\dfrac{|x|}3<1$. At $|x|=3$ the test does not decide."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\left(1-\\frac{2}{n}\\right)^{n^2}$: the Root Test gives",
+     "choices": [
+      "$L=0$: converges",
+      "$L=e^{-2}$: converges",
+      "$L=1$: no decision",
+      "$L=e^2$: diverges"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\sqrt[n]{a_n}=\\left(1-\\frac2n\\right)^n\\to e^{-2}<1$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "11.7 Strategy for Testing Series",
+   "focus": "## Eight tests: which one first?\nYou now have many tests. The hard part is no longer **using** a test, but **choosing** it. It is like choosing a method of integration: there is no fixed rule, but the form of the series gives strong hints. In this lesson you build a checklist that finds a good test within seconds.\n\n:::objectives\n- Recognise the form of a series.\n- Choose a test that works quickly.\n- Change to another test when the first one does not decide.\n:::\n\n:::tip You should already know\nAll tests from 11.2 to 11.6: divergence, geometric, $p$-series, integral, comparison, limit comparison, alternating, ratio, root.\n:::\n\n## The checklist\nGo through the questions in this order.\n:::key Look at the form\n1. **Do the terms go to $0$?** If you see quickly that they do not, the series diverges. Finished.\n2. **Is it $\\sum\\frac1{n^p}$?** A $p$-series: converges only for $p>1$.\n3. **Is it $\\sum ar^{n}$?** Geometric: converges only for $|r|<1$. Sometimes you must first rewrite it.\n4. **Is it almost one of these two?** Use the Comparison or Limit Comparison Test. Fractions with powers of $n$ and roots belong here: keep the strongest parts.\n5. **Is there $(-1)^n$?** Try the Alternating Series Test.\n6. **Are there factorials or $c^n$ mixed with other factors?** Ratio Test.\n7. **Is everything to the power $n$?** Root Test.\n8. **Can you integrate $f(x)$ easily?** Integral Test.\n:::\n\n## Two useful habits\n**Know how fast things grow.** For large $n$:\n$$\\ln n\\ \\ll\\ n^p\\ \\ll\\ c^n\\ \\ll\\ n!\\ \\ll\\ n^n\\qquad(p>0,\\ c>1)$$\nIn a fraction the faster one wins. This tells you what answer to expect before you begin.\n\n**Do not use the Ratio Test on powers of $n$ only.** For $\\frac{n}{n^3+1}$ you always get $L=1$.\n\nPractise the choice, without long calculations, in the **Explore** tab.\n\n:::example The terms do not go to 0\n$\\displaystyle\\sum\\frac{2n-3}{5n+1}$\n:::solution\n$a_n\\to\\dfrac25\\ne0$. **Test for Divergence**: diverges.\n:::\n:::\n:::example A fraction with roots\n$\\displaystyle\\sum\\frac{\\sqrt{n^3+2}}{4n^3+n}$\n:::solution\nStrongest parts: $\\dfrac{n^{3/2}}{4n^3}=\\dfrac1{4n^{3/2}}$. **Limit Comparison** with $\\dfrac1{n^{3/2}}$ gives the limit $\\dfrac14$. Converges, because $p=\\frac32>1$.\n:::\n:::\n:::example Easy to integrate\n$\\displaystyle\\sum_{n=1}^\\infty n^2e^{-n^3}$\n:::solution\nWith $u=x^3$: $\\displaystyle\\int_1^\\infty x^2e^{-x^3}dx=\\frac1{3e}$. **Integral Test**: converges. (The Ratio Test works too.)\n:::\n:::\n:::example Changing signs\n$\\displaystyle\\sum_{n=1}^\\infty(-1)^n\\frac{n^2}{n^3+4}$\n:::solution\nThe sizes go to $0$. For $f(x)=\\dfrac{x^2}{x^3+4}$ we get $f'(x)=\\dfrac{x(8-x^3)}{(x^3+4)^2}<0$ for $x>2$. **Alternating Series Test**: converges. Without the signs it behaves like $\\sum\\frac1n$, so it is only conditionally convergent.\n:::\n:::\n:::example Rewrite first\n$\\displaystyle\\sum\\frac{3^{n+1}}{2^{2n}}$ and $\\displaystyle\\sum\\frac{3^n}{n!}$\n:::solution\n$\\dfrac{3^{n+1}}{2^{2n}}=3\\left(\\dfrac34\\right)^n$ is **geometric** with $|r|<1$: converges.\n\nIn the second series there is a factorial. **Ratio Test**: $\\dfrac3{n+1}\\to0$, converges.\n:::\n:::\n:::warning Common mistakes\n- Starting with a long test before looking at $\\lim a_n$.\n- Mixing up $\\frac1{n^3}$ (variable at the bottom: $p$-series) and $\\frac1{3^n}$ (variable on top: geometric).\n- Stopping after \"$a_n\\to0$\". That decides nothing.\n- Using a comparison or the Integral Test on terms that are not positive.\n:::\n\n## Guided practice\nName the test first. Then decide.\n:::example Try it: $\\displaystyle\\sum\\frac{1}{5+2^n}$\nAlmost geometric.\n:::solution\n**Comparison** with $\\left(\\frac12\\right)^n$: smaller, so it converges.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum\\left(\\frac{n}{3n+2}\\right)^n$\nEverything is to the power $n$.\n:::solution\n**Root Test**: $L=\\dfrac13<1$. Converges.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum\\frac{n!}{2^n\\,n^2}$\nWhat grows fastest?\n:::solution\nThe factorial. **Ratio Test**: $L=\\infty$. Diverges.\n:::\n:::\n\n## Exercises to do on your own\n1. $\\displaystyle\\sum\\frac{n^2-1}{n^4+n}$\n2. $\\displaystyle\\sum_{n=2}^\\infty\\frac{1}{n\\sqrt{\\ln n}}$\n3. $\\displaystyle\\sum n\\sin\\frac1n$\n4. $\\displaystyle\\sum\\frac{(-1)^{n}}{n^{1/4}}$\n5. $\\displaystyle\\sum\\frac{n^{10}}{2^n}$\n6. $\\displaystyle\\sum\\frac{\\sin^2n}{n\\sqrt n}$\n\n:::solution Answers\n1. Converges: limit comparison with $\\frac1{n^2}$. 2. Diverges: integral $2\\sqrt{\\ln x}$. 3. Diverges: terms go to $1$. 4. Converges: alternating. 5. Converges: $L=\\frac12$. 6. Converges: smaller than $\\frac1{n^{3/2}}$.\n:::\n\n## Summary\n- First look, then test.\n- Terms not to $0$: finished, it diverges.\n- Powers of $n$: compare. Factorials and $c^n$: ratio. Everything to the power $n$: root. Changing signs: alternating.\n- If a test does not decide, take the next one.",
+   "objectives": "Recognise the form of a series.\nChoose a test that works quickly.\nChange to another test when the first one does not decide.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "What should you check first?",
+     "choices": [
+      "Whether the sum is a whole number",
+      "The Integral Test",
+      "Whether the terms go to $0$",
+      "The Ratio Test"
+     ],
+     "correctIndex": 2,
+     "explanation": "If they do not, the series diverges and you are finished."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which series is geometric?",
+     "choices": [
+      "$\\displaystyle\\sum\\frac{1}{4^n}$",
+      "$\\displaystyle\\sum\\frac{1}{n^4}$",
+      "$\\displaystyle\\sum\\frac{4}{n}$",
+      "$\\displaystyle\\sum\\frac{n}{4^n}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "In a geometric series the variable is the power."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which test fits $\\displaystyle\\sum\\left(\\frac{2n+1}{7n}\\right)^n$ best?",
+     "choices": [
+      "Alternating Series Test",
+      "Limit Comparison with $\\dfrac1n$",
+      "Integral Test",
+      "Root Test"
+     ],
+     "correctIndex": 3,
+     "explanation": "The whole term is to the power $n$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\frac{n^2+3}{\\sqrt{n^7+1}}$ behaves like",
+     "choices": [
+      "$\\displaystyle\\sum\\frac{1}{n^{5}}$: converges",
+      "$\\displaystyle\\sum\\frac{1}{n^{3/2}}$: converges",
+      "$\\displaystyle\\sum\\frac{1}{n^{1/2}}$: diverges",
+      "$\\displaystyle\\sum\\frac{1}{n}$: diverges"
+     ],
+     "correctIndex": 1,
+     "explanation": "$n^2\\div n^{7/2}=n^{-3/2}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which test decides $\\displaystyle\\sum\\frac{(-1)^n\\ln n}{n}$ fastest?",
+     "choices": [
+      "Alternating Series Test",
+      "Ratio Test",
+      "Root Test",
+      "Test for Divergence"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\frac{\\ln n}n$ decreases for $n\\ge3$ and goes to $0$. The ratio and root tests give $L=1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\left(1+\\frac1n\\right)^n$",
+     "choices": [
+      "converges, because $a_n\\to1$",
+      "diverges, because $a_n\\to e$",
+      "converges by the Root Test",
+      "converges to $e$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$e\\ne0$: Test for Divergence. The Root Test gives $L=1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\frac{2^n\\,n}{5^{n+1}}$: the Ratio Test gives",
+     "choices": [
+      "$L=1$: no decision",
+      "$L=0$: converges",
+      "$L=\\dfrac52$: diverges",
+      "$L=\\dfrac25$: converges"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac25\\cdot\\dfrac{n+1}{n}\\to\\dfrac25$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Which series diverges?",
+     "choices": [
+      "$\\displaystyle\\sum\\frac{n}{n^3+8}$",
+      "$\\displaystyle\\sum\\frac{8^n}{n!}$",
+      "$\\displaystyle\\sum\\frac{n}{n^2+8}$",
+      "$\\displaystyle\\sum\\frac{n}{8^n}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "It behaves like the harmonic series."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Put in order of growth, slowest first: $n^3$, $\\ln n$, $n!$, $3^n$",
+     "choices": [
+      "$\\ln n,\\ 3^n,\\ n^3,\\ n!$",
+      "$\\ln n,\\ n^3,\\ 3^n,\\ n!$",
+      "$n^3,\\ \\ln n,\\ 3^n,\\ n!$",
+      "$\\ln n,\\ n^3,\\ n!,\\ 3^n$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Logarithm, power, exponential, factorial."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\frac{1}{n^{1+1/n}}$",
+     "choices": [
+      "diverges, by limit comparison with $\\dfrac1n$",
+      "diverges by the Test for Divergence",
+      "converges, by limit comparison with $\\dfrac1{n^2}$",
+      "converges, because $1+\\dfrac1n>1$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{a_n}{1/n}=\\dfrac1{n^{1/n}}\\to1$. It is not a $p$-series: the power changes with $n$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\left(\\sqrt[n]{2}-1\\right)$",
+     "choices": [
+      "diverges: its terms go to $1$",
+      "converges: its terms go to $0$",
+      "converges: limit comparison with $\\dfrac1{n^2}$ gives $1$",
+      "diverges: limit comparison with $\\dfrac1n$ gives $\\ln2$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$n\\left(2^{1/n}-1\\right)\\to\\ln2$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\frac{n!}{n^n}$ converges, because the Ratio Test gives $L=$",
+     "choices": [
+      "$\\dfrac12$",
+      "$e$",
+      "$\\dfrac1e$",
+      "$0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\left(\\dfrac{n}{n+1}\\right)^n\\to\\dfrac1e$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "11.8 Power Series",
+   "focus": "## A polynomial that never ends\nYou know that $1+x+x^2+x^3+\\cdots=\\dfrac1{1-x}$ for $|x|<1$. Look at the left side as a **function of $x$**: you put in a number $x$, and a series comes out. For $x=0.5$ it converges; for $x=2$ it does not. So the main question of this lesson is: **for which $x$ does the series converge?**\n\n:::objectives\n- Say what a power series is, and find its centre.\n- Find the radius of convergence with the Ratio Test.\n- Test the two ends and write the interval of convergence.\n:::\n\n:::tip You should already know\n- the Ratio Test (11.6)\n- the Alternating Series Test and $p$-series, for the ends (11.3, 11.5)\n:::\n\n## Words and main results\n:::key Power series\nA **power series centred at $a$** is\n$$\\sum_{n=0}^\\infty c_n(x-a)^n=c_0+c_1(x-a)+c_2(x-a)^2+\\cdots$$\nThe numbers $c_n$ are the **coefficients**. At $x=a$ it always converges, to $c_0$.\n:::\n:::key Three possible cases\nFor every power series exactly one of these is true:\n1. It converges only at $x=a$. ($R=0$)\n2. It converges for all $x$. ($R=\\infty$)\n3. There is a number $R>0$ so that it converges for $|x-a|<R$ and diverges for $|x-a|>R$.\n\n$R$ is the **radius of convergence**. The set of all $x$ for which the series converges is the **interval of convergence**.\n:::\nAt the two ends, $x=a-R$ and $x=a+R$, anything can happen. You must test them one by one.\n\n## The method\n:::key Three steps\n1. **Ratio Test.** Find $\\displaystyle L=\\lim_{n\\to\\infty}\\left|\\frac{\\text{term }n+1}{\\text{term }n}\\right|$. It contains $|x-a|$.\n2. **Solve $L<1$.** Write it as $|x-a|<R$.\n3. **Test both ends** with another test. The Ratio Test gives $L=1$ there, so it cannot decide.\n:::\nIn the **Explore** tab you can move $x$ over an end of the interval and watch the partial sums break.\n\n:::example All three steps\nFind the radius and interval of convergence of $\\displaystyle\\sum_{n=1}^\\infty\\frac{(x-2)^n}{n\\,3^n}$.\n:::solution\n**Step 1.** $\\left|\\dfrac{(x-2)^{n+1}}{(n+1)3^{n+1}}\\cdot\\dfrac{n3^n}{(x-2)^n}\\right|=\\dfrac{|x-2|}3\\cdot\\dfrac n{n+1}\\to\\dfrac{|x-2|}3$\n\n**Step 2.** $\\dfrac{|x-2|}3<1$ means $|x-2|<3$. So $R=3$, and the ends are $-1$ and $5$.\n\n**Step 3.** $x=5$: $\\sum\\dfrac1n$ diverges. $x=-1$: $\\sum\\dfrac{(-1)^n}n$ converges.\n\nInterval: $[-1,5)$.\n:::\n:::\n:::example Converges for all x\n$\\displaystyle\\sum_{n=0}^\\infty\\frac{x^n}{n!}$\n:::solution\n$\\left|\\dfrac{x^{n+1}}{(n+1)!}\\cdot\\dfrac{n!}{x^n}\\right|=\\dfrac{|x|}{n+1}\\to0$ for every $x$. So $R=\\infty$, and the interval is $(-\\infty,\\infty)$.\n:::\n:::\n:::example Converges only at the centre\n$\\displaystyle\\sum_{n=0}^\\infty n!\\,x^n$\n:::solution\nFor $x\\ne0$: $(n+1)|x|\\to\\infty$. So it converges only at $x=0$, and $R=0$.\n:::\n:::\n:::example A number in front of x\n$\\displaystyle\\sum_{n=0}^\\infty\\frac{(-2)^nx^n}{\\sqrt{n+1}}$\n:::solution\n$L=2|x|\\displaystyle\\lim_{n\\to\\infty}\\sqrt{\\frac{n+1}{n+2}}=2|x|$. So $|x|<\\dfrac12$ and $R=\\dfrac12$.\n\n$x=\\dfrac12$: $\\sum\\dfrac{(-1)^n}{\\sqrt{n+1}}$ converges (alternating). $x=-\\dfrac12$: $\\sum\\dfrac1{\\sqrt{n+1}}$ diverges ($p=\\frac12$).\n\nInterval: $\\left(-\\dfrac12,\\dfrac12\\right]$.\n:::\n:::\n:::example Both ends fail\n$\\displaystyle\\sum_{n=1}^\\infty\\frac{n(x+1)^n}{4^n}$\n:::solution\n$L=\\dfrac{|x+1|}4$, so $R=4$ and the ends are $-5$ and $3$. At both ends the sizes of the terms are $n$, which do not go to $0$. Interval: $(-5,3)$.\n:::\n:::\n:::warning Common mistakes\n- **Forgetting the ends.** Without step 3 you only know $R$, not the interval.\n- **Using the Ratio Test at the ends.** It always gives $L=1$ there.\n- From $2|x|<1$ it follows that $R=\\frac12$, not $2$.\n- The interval is centred at $a$. For $(x+1)^n$ the centre is $-1$.\n:::\n\n## Guided practice\n:::example Try it: $\\displaystyle\\sum_{n=1}^\\infty\\frac{x^n}{n^2}$\nFind $R$, then test $x=1$ and $x=-1$.\n:::solution\n$L=|x|$, so $R=1$. At both ends $\\sum\\frac1{n^2}$ shows absolute convergence. Interval: $[-1,1]$.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=0}^\\infty\\frac{(x-6)^n}{5^n}$\nIs it geometric?\n:::solution\nYes, with $r=\\dfrac{x-6}5$. It converges exactly for $|x-6|<5$: interval $(1,11)$.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=0}^\\infty\\frac{x^{2n}}{9^n}$\nBe careful with $x^2$.\n:::solution\n$L=\\dfrac{x^2}9<1$ means $|x|<3$. So $R=3$. At $x=\\pm3$ all terms are $1$: diverges. Interval: $(-3,3)$.\n:::\n:::\n\n## Exercises to do on your own\n1. $\\displaystyle\\sum\\frac{x^n}{7^n}$\n2. $\\displaystyle\\sum\\frac{(-1)^nx^n}{n+1}$\n3. $\\displaystyle\\sum\\frac{(3x-2)^n}{n\\,3^n}$\n4. $\\displaystyle\\sum\\frac{x^{n}}{(2n)!}$\n5. $\\sum c_nx^n$ converges at $x=4$ and diverges at $x=-7$. What about $x=-3$ and $x=8$?\n\n:::solution Answers\n1. $(-7,7)$. 2. $(-1,1]$. 3. $R=1$, $\\left[-\\frac13,\\frac53\\right)$. 4. $(-\\infty,\\infty)$. 5. $4\\le R\\le7$: it converges at $-3$ and diverges at $8$.\n:::\n\n## Summary\n- A power series is a series with a variable. It converges around its centre.\n- Ratio Test and $L<1$ give the radius $R$.\n- Test both ends one by one, with another test.\n- $R=0$, a positive number, or $\\infty$.",
+   "objectives": "Say what a power series is, and find its centre.\nFind the radius of convergence with the Ratio Test.\nTest the two ends and write the interval of convergence.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The centre of $\\displaystyle\\sum\\frac{(x+4)^n}{n!}$ is",
+     "choices": [
+      "$n$",
+      "$4$",
+      "$-4$",
+      "$0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$x+4=x-(-4)$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "A power series centred at $a$ always converges at",
+     "choices": [
+      "$x=a+R$",
+      "$x=a$",
+      "every $x$",
+      "$x=0$"
+     ],
+     "correctIndex": 1,
+     "explanation": "All terms with $n\\ge1$ are $0$ there."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "A power series has centre $3$ and $R=2$. It surely converges for",
+     "choices": [
+      "$-2<x<2$",
+      "$1\\le x\\le5$",
+      "$x<5$",
+      "$1<x<5$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$|x-3|<2$. The ends must be tested."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The radius of convergence of $\\displaystyle\\sum\\frac{x^n}{4^n\\,n}$ is",
+     "choices": [
+      "$4$",
+      "$\\infty$",
+      "$1$",
+      "$\\dfrac14$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$L=\\dfrac{|x|}4$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The radius of convergence of $\\displaystyle\\sum 5^n(x-1)^n$ is",
+     "choices": [
+      "$5$",
+      "$0$",
+      "$\\dfrac15$",
+      "$1$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$5|x-1|<1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty\\frac{x^n}{\\sqrt n}$ converges for",
+     "choices": [
+      "$-1\\le x<1$",
+      "$-1<x<1$",
+      "$-1<x\\le1$",
+      "$-1\\le x\\le1$"
+     ],
+     "correctIndex": 0,
+     "explanation": "At $x=1$: $p=\\frac12$, diverges. At $x=-1$: alternating, converges."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "Why must the ends be tested with another test?",
+     "choices": [
+      "The ends always diverge",
+      "The Ratio Test gives $L=1$ there",
+      "The Ratio Test gives $L=0$ there",
+      "The series is not defined there"
+     ],
+     "correctIndex": 1,
+     "explanation": "$L=1$ does not decide."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum\\frac{(2n)!}{n!}x^n$ has radius",
+     "choices": [
+      "$2$",
+      "$\\dfrac14$",
+      "$\\infty$",
+      "$0$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac{(2n+2)(2n+1)}{n+1}|x|\\to\\infty$ for $x\\ne0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The interval of convergence of $\\displaystyle\\sum_{n=1}^\\infty\\frac{(x-5)^n}{n^3}$ is",
+     "choices": [
+      "$[4,6]$",
+      "$[4,6)$",
+      "$(4,6)$",
+      "$[-1,1]$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$R=1$, and at both ends $\\sum\\frac1{n^3}$ converges."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\sum c_n(x-2)^n$ converges at $x=6$. Where must it also converge?",
+     "choices": [
+      "$x=7$",
+      "$x=-3$",
+      "$x=-1$",
+      "$x=-2.5$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$R\\ge4$, so it converges for $-2<x<6$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The radius of convergence of $\\displaystyle\\sum\\frac{(n!)^2}{(2n)!}x^n$ is",
+     "choices": [
+      "$\\dfrac14$",
+      "$2$",
+      "$\\infty$",
+      "$4$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$L=|x|\\cdot\\dfrac{(n+1)^2}{(2n+2)(2n+1)}\\to\\dfrac{|x|}4$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The interval of convergence of $\\displaystyle\\sum_{n=1}^\\infty\\frac{(2x+3)^n}{n}$ is",
+     "choices": [
+      "$(-2,-1)$",
+      "$[-2,-1)$",
+      "$(-2,-1]$",
+      "$[-4,-2)$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$-1\\le2x+3<1$ gives $-4\\le2x<-2$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "11.9 Representations of Functions as Power Series",
+   "focus": "## One series, many functions\nYou know one function as a power series:\n$$\\frac1{1-x}=1+x+x^2+x^3+\\cdots=\\sum_{n=0}^\\infty x^n,\\quad|x|<1$$\nFrom this single line you can make the series of many other functions. You need only three tools: **substitute, differentiate, integrate**. Why is this useful? Polynomials are easy to work with. With a series you can integrate functions such as $\\frac1{1+x^4}$, which are hard to integrate in any other way.\n\n:::objectives\n- Write a function as a power series, starting from the geometric series.\n- Differentiate and integrate a power series term by term.\n- Use a power series to estimate an integral.\n:::\n\n:::tip You should already know\n- geometric series (11.2)\n- radius and interval of convergence (11.8)\n:::\n\n## Words and main results\n:::key The base series\n$$\\frac1{1-u}=\\sum_{n=0}^\\infty u^n,\\quad|u|<1$$\nYou may put any expression in place of $u$. The condition $|u|<1$ changes with it.\n:::\n:::key Differentiate and integrate term by term\nIf $f(x)=\\displaystyle\\sum_{n=0}^\\infty c_n(x-a)^n$ has radius $R>0$, then for $|x-a|<R$:\n$$f'(x)=\\sum_{n=1}^\\infty nc_n(x-a)^{n-1}\\qquad\\int f(x)\\,dx=C+\\sum_{n=0}^\\infty c_n\\frac{(x-a)^{n+1}}{n+1}$$\nBoth new series have the **same radius** $R$. The ends can change.\n:::\n\n## How to start\nAsk: how is my function related to $\\dfrac1{1-u}$?\n- **A sum or other number at the bottom:** rewrite it as $\\frac{1}{1-(\\ldots)}$.\n- **A square at the bottom:** it is a derivative of something simpler.\n- **$\\ln$ or $\\arctan$:** it is an integral of something simpler.\n\nSee in the **Explore** tab how the sums fit the function inside $|x|<R$, and not outside.\n\n:::example Substitute\nWrite $\\dfrac1{1+x^3}$ as a power series.\n:::solution\n$\\dfrac1{1+x^3}=\\dfrac1{1-(-x^3)}$, so put $u=-x^3$:\n$$\\sum_{n=0}^\\infty(-x^3)^n=\\sum_{n=0}^\\infty(-1)^nx^{3n}=1-x^3+x^6-x^9+\\cdots$$\nIt converges for $|x^3|<1$, that is $|x|<1$.\n:::\n:::\n:::example Make the 1 first\nWrite $\\dfrac{x^2}{3-x}$ as a power series.\n:::solution\nTake $3$ out at the bottom: $\\dfrac1{3-x}=\\dfrac13\\cdot\\dfrac{1}{1-\\frac x3}=\\displaystyle\\sum_{n=0}^\\infty\\frac{x^n}{3^{n+1}}$. Then multiply by $x^2$:\n$$\\frac{x^2}{3-x}=\\sum_{n=0}^\\infty\\frac{x^{n+2}}{3^{n+1}},\\quad|x|<3$$\n:::\n:::\n:::example Differentiate\nWrite $\\dfrac1{(1-x)^2}$ as a power series.\n:::solution\nIt is the derivative of $\\dfrac1{1-x}$:\n$$\\frac1{(1-x)^2}=\\frac{d}{dx}\\left(1+x+x^2+x^3+\\cdots\\right)=1+2x+3x^2+\\cdots=\\sum_{n=0}^\\infty(n+1)x^n,\\quad|x|<1$$\n:::\n:::\n:::example Integrate and find C\nWrite $\\ln(1-x)$ as a power series.\n:::solution\n$$-\\ln(1-x)=\\int\\frac{dx}{1-x}=C+x+\\frac{x^2}2+\\frac{x^3}3+\\cdots$$\nPut $x=0$: $-\\ln1=0$, so $C=0$. Then\n$$\\ln(1-x)=-\\sum_{n=1}^\\infty\\frac{x^n}n,\\quad|x|<1$$\nFor $x=\\frac12$ this gives $\\ln2=\\dfrac12+\\dfrac18+\\dfrac1{24}+\\dfrac1{64}+\\cdots$\n:::\n:::\n:::example An integral you cannot do easily\nEstimate $\\displaystyle\\int_0^{0.5}\\frac{dx}{1+x^4}$ with an error less than $0.00001$.\n:::solution\nWith $u=-x^4$: $\\dfrac1{1+x^4}=1-x^4+x^8-x^{12}+\\cdots$. Integrate from $0$ to $0.5$:\n$$0.5-\\frac{0.5^5}5+\\frac{0.5^9}9-\\frac{0.5^{13}}{13}+\\cdots$$\nThis is alternating. The fourth term is about $0.0000094$, so three terms are enough: $0.5-0.00625+0.000217\\approx0.49397$.\n:::\n:::\n:::warning Common mistakes\n- **The bottom must start with $1$.** For $\\frac1{3-x}$ take out the $3$ first.\n- **Do not forget the sign** in $u=-x^3$: it gives $(-1)^n$.\n- **Find $C$** after integrating, by putting in the centre.\n- Always write for which $x$ the result is true.\n:::\n\n## Guided practice\n:::example Try it: $\\displaystyle\\frac{1}{1-4x}$\nWhat is $u$? What is $R$?\n:::solution\n$u=4x$: $\\displaystyle\\sum_{n=0}^\\infty4^nx^n$ for $|4x|<1$, so $R=\\dfrac14$.\n:::\n:::\n:::example Try it: $\\arctan x$\nIntegrate $\\dfrac1{1+x^2}$.\n:::solution\n$\\dfrac1{1+x^2}=\\sum(-1)^nx^{2n}$, so $\\arctan x=C+\\sum(-1)^n\\dfrac{x^{2n+1}}{2n+1}$. At $x=0$: $C=0$. $R=1$.\n:::\n:::\n:::example Try it: $\\dfrac{x}{(1-x)^2}$\nUse the third worked example.\n:::solution\nMultiply by $x$: $x+2x^2+3x^3+\\cdots=\\displaystyle\\sum_{n=1}^\\infty nx^n$, $|x|<1$.\n:::\n:::\n\n## Exercises to do on your own\n1. Series of $\\dfrac{5}{1+2x}$, and its $R$.\n2. Series of $\\dfrac{1}{4+x^2}$, and its $R$.\n3. Series of $\\ln(1+x^2)$. (Hint: its derivative is $\\frac{2x}{1+x^2}$.)\n4. Find $\\displaystyle\\sum_{n=1}^\\infty\\frac{n}{2^n}$ with the last guided example.\n5. Write $\\displaystyle\\int\\frac{dx}{1-x^5}$ as a series.\n\n:::solution Answers\n1. $\\sum5(-2)^nx^n$, $R=\\frac12$. 2. $\\sum\\frac{(-1)^nx^{2n}}{4^{n+1}}$, $R=2$. 3. $\\sum_{n=0}^\\infty\\frac{(-1)^nx^{2n+2}}{n+1}$. 4. $\\frac{1/2}{(1/2)^2}=2$. 5. $C+\\sum\\frac{x^{5n+1}}{5n+1}$.\n:::\n\n## Summary\n- Start from $\\dfrac1{1-u}=\\sum u^n$.\n- Three tools: substitute, differentiate, integrate.\n- The radius stays the same when you differentiate or integrate.\n- A series turns a hard integral into easy powers.",
+   "objectives": "Write a function as a power series, starting from the geometric series.\nDifferentiate and integrate a power series term by term.\nUse a power series to estimate an integral.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$\\dfrac1{1+x}=$",
+     "choices": [
+      "$-1-x-x^2-\\cdots$",
+      "$1-x+x^2-x^3+\\cdots$",
+      "$1+x+x^2+x^3+\\cdots$",
+      "$1-\\dfrac x2+\\dfrac{x^2}3-\\cdots$"
+     ],
+     "correctIndex": 1,
+     "explanation": "Put $u=-x$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which function is the derivative of $\\dfrac1{1-x}$?",
+     "choices": [
+      "$\\ln(1-x)$",
+      "$-\\ln(1-x)$",
+      "$\\dfrac1{(1-x)^2}$",
+      "$-\\dfrac1{(1-x)^2}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The two minus signs cancel."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "You differentiate a power series with $R=5$. The new radius is",
+     "choices": [
+      "$5$",
+      "$\\dfrac15$",
+      "$4$",
+      "$10$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The radius does not change."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The series of $\\dfrac1{1-9x^2}$ converges for",
+     "choices": [
+      "$|x|<3$",
+      "$|x|<9$",
+      "$|x|<\\dfrac19$",
+      "$|x|<\\dfrac13$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$|9x^2|<1$ means $x^2<\\frac19$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\dfrac1{5-x}=$",
+     "choices": [
+      "$\\displaystyle\\sum_{n=0}^\\infty\\frac{x^n}{5^{n}}$",
+      "$\\displaystyle\\sum_{n=0}^\\infty5x^n$",
+      "$\\displaystyle\\sum_{n=0}^\\infty\\frac{(-1)^nx^n}{5^{n+1}}$",
+      "$\\displaystyle\\sum_{n=0}^\\infty\\frac{x^n}{5^{n+1}}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$\\dfrac15\\cdot\\dfrac1{1-x/5}$. At $x=0$ both sides are $\\frac15$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The coefficient of $x^4$ in the series of $\\dfrac1{(1-x)^2}$ is",
+     "choices": [
+      "$4$",
+      "$5$",
+      "$1$",
+      "$10$"
+     ],
+     "correctIndex": 1,
+     "explanation": "The coefficients are $1,2,3,4,5,\\ldots$"
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\ln(1+x)=$",
+     "choices": [
+      "$x+\\dfrac{x^2}2+\\dfrac{x^3}3+\\cdots$",
+      "$1-x+x^2-\\cdots$",
+      "$x-\\dfrac{x^2}2+\\dfrac{x^3}3-\\cdots$",
+      "$x-\\dfrac{x^2}{2!}+\\dfrac{x^3}{3!}-\\cdots$"
+     ],
+     "correctIndex": 2,
+     "explanation": "Integrate $1-x+x^2-\\cdots$; $C=0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "To find the series of $\\arctan(x^2)$, put $x^2$ in place of $x$ in the series of $\\arctan x$. The first two terms are",
+     "choices": [
+      "$x^2-\\dfrac{x^6}3$",
+      "$x^2+\\dfrac{x^6}3$",
+      "$x^2-\\dfrac{x^5}3$",
+      "$x-\\dfrac{x^3}3$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$(x^2)^3=x^6$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int\\frac{dx}{1+x^3}=C+$",
+     "choices": [
+      "$1-\\dfrac{x^3}3+\\dfrac{x^6}6-\\cdots$",
+      "$x+\\dfrac{x^4}4+\\dfrac{x^7}7+\\cdots$",
+      "$\\ln(1+x^3)$",
+      "$x-\\dfrac{x^4}4+\\dfrac{x^7}7-\\cdots$"
+     ],
+     "correctIndex": 3,
+     "explanation": "Integrate $1-x^3+x^6-\\cdots$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty\\frac{n}{3^n}=$",
+     "choices": [
+      "$\\dfrac12$",
+      "$\\dfrac32$",
+      "$\\dfrac34$",
+      "$\\dfrac94$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\displaystyle\\sum nx^n=\\frac{x}{(1-x)^2}$ at $x=\\frac13$: $\\dfrac{1/3}{4/9}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=1}^\\infty\\frac{1}{n\\,4^n}=$",
+     "choices": [
+      "$\\ln4$",
+      "$\\ln\\dfrac43$",
+      "$\\dfrac13$",
+      "$\\ln\\dfrac34$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$-\\ln\\left(1-\\frac14\\right)=\\ln\\frac43$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_0^{0.2}\\frac{dx}{1+x^2}\\approx0.2-\\frac{0.2^3}3$. The error is at most",
+     "choices": [
+      "$\\dfrac{0.2^5}5$",
+      "$\\dfrac{0.2^4}4$",
+      "$\\dfrac{0.2^3}3$",
+      "$0.2^5$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The series is alternating, so the error is at most the first term left out."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "11.10 Taylor and Maclaurin Series",
+   "focus": "## A formula for every coefficient\nIn 11.9 we made new series from $\\frac1{1-x}$. But what about $e^x$ or $\\sin x$? They are not related to a geometric series. Suppose some function can be written as\n$$f(x)=c_0+c_1(x-a)+c_2(x-a)^2+c_3(x-a)^3+\\cdots$$\nCan we find the numbers $c_n$? Yes, and the answer is surprisingly short: one derivative for each coefficient.\n\n:::objectives\n- Find the Taylor series of a function from its derivatives.\n- Know the Maclaurin series of the most important functions.\n- Use these series to find new series, limits and integrals.\n:::\n\n:::tip You should already know\n- how to differentiate $e^x$, $\\sin x$, $\\cos x$ and powers\n- power series and their radius (11.8, 11.9)\n:::\n\n## Words and main results\n:::key Taylor series\nIf $f$ has a power series at $a$, then its coefficients are $c_n=\\dfrac{f^{(n)}(a)}{n!}$. So\n$$f(x)=\\sum_{n=0}^\\infty\\frac{f^{(n)}(a)}{n!}(x-a)^n=f(a)+f'(a)(x-a)+\\frac{f''(a)}{2!}(x-a)^2+\\cdots$$\nThis is the **Taylor series of $f$ at $a$**. For $a=0$ it is called the **Maclaurin series**.\n:::\n:::key Learn these by heart\n$$e^x=\\sum_{n=0}^\\infty\\frac{x^n}{n!}=1+x+\\frac{x^2}{2!}+\\frac{x^3}{3!}+\\cdots\\qquad R=\\infty$$\n$$\\sin x=\\sum_{n=0}^\\infty(-1)^n\\frac{x^{2n+1}}{(2n+1)!}=x-\\frac{x^3}{3!}+\\frac{x^5}{5!}-\\cdots\\qquad R=\\infty$$\n$$\\cos x=\\sum_{n=0}^\\infty(-1)^n\\frac{x^{2n}}{(2n)!}=1-\\frac{x^2}{2!}+\\frac{x^4}{4!}-\\cdots\\qquad R=\\infty$$\n$$\\frac1{1-x}=\\sum_{n=0}^\\infty x^n,\\quad\\ln(1+x)=\\sum_{n=1}^\\infty(-1)^{n-1}\\frac{x^n}n,\\quad\\arctan x=\\sum_{n=0}^\\infty(-1)^n\\frac{x^{2n+1}}{2n+1}\\qquad R=1$$\n:::\n:::key Binomial series\nFor any number $k$ and $|x|<1$:\n$$(1+x)^k=1+kx+\\frac{k(k-1)}{2!}x^2+\\frac{k(k-1)(k-2)}{3!}x^3+\\cdots$$\n:::\n\n## Why the formula works\nPut $x=a$ in the power series: every term with $(x-a)$ is $0$, so $f(a)=c_0$. Differentiate once and put $x=a$ again: $f'(a)=c_1$. Once more: $f''(a)=2c_2$. Then $f'''(a)=3\\cdot2\\,c_3$. Each time a new factor comes down, and after $n$ steps we have $f^{(n)}(a)=n!\\,c_n$.\n\n## Is the series really equal to f?\nThe partial sum of degree $n$ is the **Taylor polynomial** $T_n$. The difference $R_n(x)=f(x)-T_n(x)$ is the **remainder**. The series equals $f(x)$ exactly when $R_n(x)\\to0$.\n:::key Taylor's Inequality\nIf $|f^{(n+1)}(x)|\\le M$ for $|x-a|\\le d$, then $|R_n(x)|\\le\\dfrac{M}{(n+1)!}|x-a|^{n+1}$ for $|x-a|\\le d$.\n:::\nFor $\\sin x$ and $\\cos x$ we can take $M=1$. Since $\\dfrac{|x|^{n+1}}{(n+1)!}\\to0$ for every $x$, both series equal their function everywhere.\n\n:::example From the definition\nFind the Maclaurin series of $f(x)=e^{2x}$.\n:::solution\n$f^{(n)}(x)=2^ne^{2x}$, so $f^{(n)}(0)=2^n$:\n$$e^{2x}=\\sum_{n=0}^\\infty\\frac{2^n}{n!}x^n=1+2x+2x^2+\\frac43x^3+\\cdots$$\n(Faster: put $2x$ in place of $x$ in the series of $e^x$.)\n:::\n:::\n:::example A centre that is not 0\nFind the Taylor series of $f(x)=\\dfrac1x$ at $a=2$.\n:::solution\n$f^{(n)}(x)=\\dfrac{(-1)^nn!}{x^{n+1}}$, so $\\dfrac{f^{(n)}(2)}{n!}=\\dfrac{(-1)^n}{2^{n+1}}$:\n$$\\frac1x=\\sum_{n=0}^\\infty\\frac{(-1)^n}{2^{n+1}}(x-2)^n=\\frac12-\\frac{x-2}4+\\frac{(x-2)^2}8-\\cdots,\\quad|x-2|<2$$\n:::\n:::\n:::example Use a known series\nFind the Maclaurin series of $x\\cos(3x)$.\n:::solution\nPut $3x$ in place of $x$ in $\\cos x$, then multiply by $x$:\n$$x\\cos(3x)=x\\left(1-\\frac{9x^2}{2!}+\\frac{81x^4}{4!}-\\cdots\\right)=\\sum_{n=0}^\\infty(-1)^n\\frac{9^nx^{2n+1}}{(2n)!}$$\n:::\n:::\n:::example A limit without L'Hospital\nFind $\\displaystyle\\lim_{x\\to0}\\frac{e^x-1-x}{x^2}$.\n:::solution\n$e^x-1-x=\\dfrac{x^2}2+\\dfrac{x^3}6+\\cdots$. Divide by $x^2$: $\\dfrac12+\\dfrac x6+\\cdots\\to\\dfrac12$.\n:::\n:::\n:::example An integral with no simple formula\nEstimate $\\displaystyle\\int_0^1e^{-x^2}dx$ with an error less than $0.005$.\n:::solution\nPut $-x^2$ in place of $x$: $e^{-x^2}=1-x^2+\\dfrac{x^4}{2!}-\\dfrac{x^6}{3!}+\\cdots$. Integrate from $0$ to $1$:\n$$1-\\frac13+\\frac1{10}-\\frac1{42}+\\frac1{216}-\\cdots$$\nThe series is alternating and $\\dfrac1{216}<0.005$. So the integral is about $1-\\dfrac13+\\dfrac1{10}-\\dfrac1{42}\\approx0.743$.\n:::\n:::\n:::warning Common mistakes\n- **Do not forget $n!$** in the coefficient.\n- Put $x=a$ into the derivative **before** you write the series. The coefficients are numbers.\n- $(3x)^2=9x^2$, not $3x^2$.\n- $\\sin x$ has only odd powers, $\\cos x$ only even powers.\n:::\n\n## Guided practice\n:::example Try it: $\\sin(x^2)$\nUse the series of $\\sin x$.\n:::solution\n$x^2-\\dfrac{x^6}{3!}+\\dfrac{x^{10}}{5!}-\\cdots$\n:::\n:::\n:::example Try it: the first three terms of $\\sqrt{1+x}$\nUse the binomial series with $k=\\frac12$.\n:::solution\n$1+\\dfrac12x+\\dfrac{\\frac12\\cdot\\left(-\\frac12\\right)}2x^2=1+\\dfrac x2-\\dfrac{x^2}8$.\n:::\n:::\n:::example Try it: $\\displaystyle\\sum_{n=0}^\\infty\\frac{(-1)^n\\pi^{2n}}{(2n)!}$\nWhich series is this?\n:::solution\n$\\cos x$ at $x=\\pi$. The sum is $-1$.\n:::\n:::\n\n## Exercises to do on your own\n1. Maclaurin series of $e^{-x/2}$.\n2. Taylor series of $e^x$ at $a=3$.\n3. $\\displaystyle\\lim_{x\\to0}\\frac{\\sin x-x}{x^3}$\n4. $\\displaystyle\\sum_{n=0}^\\infty\\frac{3^n}{n!}$\n5. The terms of $e^x\\sin x$ up to $x^3$.\n\n:::solution Answers\n1. $\\sum\\frac{(-1)^nx^n}{2^nn!}$. 2. $\\sum\\frac{e^3}{n!}(x-3)^n$. 3. $-\\frac16$. 4. $e^3$. 5. $x+x^2+\\frac{x^3}3$.\n:::\n\n## Summary\n- Coefficient number $n$ is $\\dfrac{f^{(n)}(a)}{n!}$.\n- Learn $e^x$, $\\sin x$, $\\cos x$, $\\frac1{1-x}$, $\\ln(1+x)$, $\\arctan x$.\n- It is usually faster to change a known series than to differentiate.\n- Series make some limits and integrals easy.",
+   "objectives": "Find the Taylor series of a function from its derivatives.\nKnow the Maclaurin series of the most important functions.\nUse these series to find new series, limits and integrals.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "The coefficient of $(x-a)^n$ in the Taylor series of $f$ at $a$ is",
+     "choices": [
+      "$\\dfrac{f^{(n)}(x)}{n!}$",
+      "$\\dfrac{f^{(n)}(a)}{n}$",
+      "$f^{(n)}(a)$",
+      "$\\dfrac{f^{(n)}(a)}{n!}$"
+     ],
+     "correctIndex": 3,
+     "explanation": "After $n$ derivatives, $f^{(n)}(a)=n!\\,c_n$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$1-\\dfrac{x^2}{2!}+\\dfrac{x^4}{4!}-\\cdots$ is the series of",
+     "choices": [
+      "$\\cos x$",
+      "$\\dfrac1{1+x^2}$",
+      "$\\sin x$",
+      "$e^{-x}$"
+     ],
+     "correctIndex": 0,
+     "explanation": "Even powers, changing signs, factorials."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "A Maclaurin series is a Taylor series with centre",
+     "choices": [
+      "$x$",
+      "$0$",
+      "$e$",
+      "$1$"
+     ],
+     "correctIndex": 1,
+     "explanation": "It is the special case $a=0$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The coefficient of $x^3$ in the Maclaurin series of $e^{3x}$ is",
+     "choices": [
+      "$\\dfrac16$",
+      "$27$",
+      "$\\dfrac92$",
+      "$\\dfrac12$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{3^3}{3!}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(1)=2$, $f'(1)=-3$, $f''(1)=10$. The Taylor polynomial of degree 2 at $1$ is",
+     "choices": [
+      "$2+3(x-1)+5(x-1)^2$",
+      "$2-3(x-1)+10(x-1)^2$",
+      "$2-3(x-1)+5(x-1)^2$",
+      "$2-3x+5x^2$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{f''(1)}{2!}=5$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The coefficient of $x^5$ in the Maclaurin series of $\\sin(2x)$ is",
+     "choices": [
+      "$\\dfrac1{120}$",
+      "$\\dfrac4{15}$",
+      "$-\\dfrac4{15}$",
+      "$\\dfrac{2}{15}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{2^5}{5!}=\\dfrac{32}{120}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\lim_{x\\to0}\\frac{1-\\cos(2x)}{x^2}=$",
+     "choices": [
+      "$\\dfrac12$",
+      "$4$",
+      "$1$",
+      "$2$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$1-\\cos(2x)=\\dfrac{4x^2}2-\\cdots$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\sum_{n=0}^\\infty\\frac{(-1)^n2^n}{n!}=$",
+     "choices": [
+      "$e^{-2}$",
+      "$e^2$",
+      "$-e^2$",
+      "$\\cos2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "The series of $e^x$ at $x=-2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The first terms of the binomial series of $(1+x)^{-3}$ are",
+     "choices": [
+      "$1-3x+6x^2$",
+      "$1+3x+6x^2$",
+      "$1-3x-6x^2$",
+      "$1-3x+3x^2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac{(-3)(-4)}{2}=6$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The Maclaurin series of $f$ is $\\displaystyle\\sum_{n=0}^\\infty\\frac{x^n}{n+1}$. Then $f^{(4)}(0)=$",
+     "choices": [
+      "$\\dfrac{1}{120}$",
+      "$24$",
+      "$\\dfrac15$",
+      "$\\dfrac{24}5$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$c_4=\\frac15$ and $f^{(4)}(0)=4!\\,c_4$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The coefficient of $x^4$ in the Maclaurin series of $e^{x}\\cos x$ is",
+     "choices": [
+      "$\\dfrac1{24}$",
+      "$-\\dfrac16$",
+      "$\\dfrac16$",
+      "$\\dfrac1{12}$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac1{24}-\\dfrac12\\cdot\\dfrac12+\\dfrac1{24}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "$\\displaystyle\\int_0^1\\cos(x^2)\\,dx\\approx1-\\frac1{10}$. The error is at most",
+     "choices": [
+      "$\\dfrac1{24}$",
+      "$\\dfrac1{10}$",
+      "$\\dfrac1{216}$",
+      "$\\dfrac1{120}$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The next term is $\\displaystyle\\int_0^1\\frac{x^8}{4!}dx=\\frac1{9\\cdot24}$."
+    }
+   ],
+   "frqs": []
+  },
+  {
+   "lesson": "11.11 Applications of Taylor Polynomials",
+   "focus": "## How does a calculator find sin 0.3?\nA computer can add and multiply. It cannot \"look up\" a sine. But it can work with a polynomial such as\n$$\\sin x\\approx x-\\frac{x^3}6$$\nFor $x=0.3$ this gives $0.3-0.0045=0.2955$. The true value is $0.29552\\ldots$ Three simple steps, and the error is only about $0.00002$. This lesson is about two questions: **which polynomial, and how good is it?**\n\n:::objectives\n- Approximate a function near a point by a Taylor polynomial.\n- Say how large the error can be.\n- Use Taylor polynomials in physics.\n:::\n\n:::tip You should already know\n- Taylor series and Taylor's Inequality (11.10)\n- the error of an alternating series (11.5)\n:::\n\n## Words and main results\n:::key Taylor polynomial\n$$T_n(x)=f(a)+f'(a)(x-a)+\\frac{f''(a)}{2!}(x-a)^2+\\cdots+\\frac{f^{(n)}(a)}{n!}(x-a)^n$$\nIt has the same value and the same first $n$ derivatives as $f$ at $a$. So near $a$ it is very close to $f$. $T_1$ is the tangent line.\n:::\n:::key Three ways to find the error $|R_n(x)|=|f(x)-T_n(x)|$\n1. **Graph:** draw $|f(x)-T_n(x)|$ and read off the highest value.\n2. **Alternating series:** if the series is alternating with sizes that decrease to $0$, the error is at most the first term left out.\n3. **Taylor's Inequality** (always possible): if $|f^{(n+1)}(x)|\\le M$ for $|x-a|\\le d$, then\n$$|R_n(x)|\\le\\frac M{(n+1)!}|x-a|^{n+1}$$\n:::\n\n## Two ways to get a better approximation\n- Use a **higher degree** $n$.\n- Stay **closer to the centre** $a$, or choose a centre near your numbers.\n\nIn the **Explore** tab, change $n$ and $d$, and compare the real error with the bound.\n\n:::example Square roots near 9\n**a.** Approximate $\\sqrt x$ by a Taylor polynomial of degree $2$ at $a=9$. **b.** How good is it for $8\\le x\\le10$?\n:::solution\n**a.** $f(9)=3$, $f'(9)=\\dfrac1{2\\sqrt9}=\\dfrac16$, $f''(9)=-\\dfrac1{4\\cdot27}=-\\dfrac1{108}$. So\n$$T_2(x)=3+\\frac{x-9}6-\\frac{(x-9)^2}{216}$$\n\n**b.** $f'''(x)=\\dfrac38x^{-5/2}$ decreases, so on $[8,10]$ it is largest at $x=8$: $M=\\dfrac{3}{8\\cdot8^{5/2}}<0.0021$. Here $|x-9|\\le1$:\n$$|R_2(x)|\\le\\frac{0.0021}{3!}\\cdot1^3=0.00035$$\nFor example $\\sqrt{10}\\approx3+\\frac16-\\frac1{216}\\approx3.16204$. (True value: $3.16228$.)\n:::\n:::\n:::example Sine: for which x is it good enough?\nFor which $x$ is $\\sin x\\approx x-\\dfrac{x^3}6$ correct with an error less than $0.0001$?\n:::solution\nThe series is alternating, so the error is at most $\\dfrac{|x|^5}{5!}$. We want\n$$\\frac{|x|^5}{120}<0.0001\\ \\Rightarrow\\ |x|^5<0.012\\ \\Rightarrow\\ |x|<0.412$$\nThat is about $23.6°$.\n:::\n:::\n:::example Which degree do I need?\nWhich degree is enough for $e^{x}$ at $a=0$ to give $e^{0.5}$ with an error less than $0.001$?\n:::solution\nAll derivatives are $e^x$. For $0\\le x\\le0.5$ we can take $M=2$, because $e^{0.5}<2$. We need\n$$\\frac{2}{(n+1)!}(0.5)^{n+1}<0.001$$\n$n=3$: $0.0052$. $n=4$: $0.00052$. So **degree $4$** is enough.\n:::\n:::\n:::example Physics: slow and fast\nIn Einstein's theory the energy of motion is $K=mc^2\\left[\\left(1-\\dfrac{v^2}{c^2}\\right)^{-1/2}-1\\right]$. What is it for small speeds?\n:::solution\nUse the binomial series with $x=-\\dfrac{v^2}{c^2}$ and $k=-\\dfrac12$: $(1+x)^{-1/2}\\approx1-\\dfrac x2$. So\n$$K\\approx mc^2\\left(1+\\frac{v^2}{2c^2}-1\\right)=\\frac12mv^2$$\nThis is the old formula from school. It is the first term of a Taylor series.\n:::\n:::\n:::warning Common mistakes\n- **$M$ belongs to derivative number $n+1$**, not $n$, and it must hold on the whole interval.\n- **Use radians** in $\\sin x\\approx x$. For $5°$ write $\\frac{\\pi}{36}$.\n- Taylor's Inequality gives an **upper bound**. The real error is often much smaller.\n- The alternating rule works only for alternating series with decreasing sizes.\n:::\n\n## Guided practice\n:::example Try it: $T_2$ for $\\ln x$ at $a=1$\nFind $f(1)$, $f'(1)$, $f''(1)$.\n:::solution\n$0$, $1$, $-1$. So $T_2(x)=(x-1)-\\dfrac{(x-1)^2}2$.\n:::\n:::\n:::example Try it: estimate $\\cos0.2$ with $1-\\dfrac{x^2}2$\nHow large can the error be?\n:::solution\n$\\cos0.2\\approx0.98$. Error at most $\\dfrac{0.2^4}{24}<0.00007$.\n:::\n:::\n:::example Try it: bound for $T_3$ of $\\sin x$ at $a=0$ when $|x|\\le1$\nUse Taylor's Inequality with $M=1$.\n:::solution\n$|R_3|\\le\\dfrac{1}{4!}\\approx0.042$. (Since the $x^4$ term is $0$, $T_3=T_4$, and the better bound is $\\frac1{5!}\\approx0.0083$.)\n:::\n:::\n\n## Exercises to do on your own\n1. $T_2$ of $\\dfrac1x$ at $a=1$.\n2. Use $T_2$ of $\\sqrt x$ at $a=25$ to estimate $\\sqrt{26}$.\n3. How large is the error of $e^x\\approx1+x+\\frac{x^2}2$ for $|x|\\le0.1$?\n4. For which $x>0$ is $\\cos x\\approx1-\\frac{x^2}2$ good to $0.001$?\n5. The period of a pendulum is $T=2\\pi\\sqrt{\\frac Lg}\\left(1+\\frac{\\theta^2}{16}+\\cdots\\right)$. How large is the second term for $\\theta=0.2$?\n\n:::solution Answers\n1. $1-(x-1)+(x-1)^2$. 2. $5+\\frac1{10}-\\frac1{1000}=5.099$. 3. At most $\\frac{e^{0.1}}{6}(0.1)^3<0.00019$. 4. $\\frac{x^4}{24}<0.001$: $x<0.393$. 5. $\\frac{0.04}{16}=0.0025$, that is $0.25\\%$.\n:::\n\n## Summary\n- Near $a$, a Taylor polynomial is a simple copy of $f$.\n- Error: use a graph, the next term of an alternating series, or Taylor's Inequality.\n- Higher degree or smaller distance: better approximation.\n- Many formulas of physics are the first terms of a Taylor series.",
+   "objectives": "Approximate a function near a point by a Taylor polynomial.\nSay how large the error can be.\nUse Taylor polynomials in physics.",
+   "questions": [
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "$T_1$ of $f$ at $a$ is",
+     "choices": [
+      "the function itself",
+      "the tangent line at $a$",
+      "the value $f(a)$ only",
+      "a parabola"
+     ],
+     "correctIndex": 1,
+     "explanation": "$T_1(x)=f(a)+f'(a)(x-a)$."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "Which change makes the approximation $T_n\\approx f$ better?",
+     "choices": [
+      "A larger $n$",
+      "A smaller $n$",
+      "A larger interval",
+      "An $x$ farther from $a$"
+     ],
+     "correctIndex": 0,
+     "explanation": "You can also stay closer to the centre."
+    },
+    {
+     "difficulty": "easy",
+     "calculator": 0,
+     "stem": "In Taylor's Inequality for $T_4$, $M$ is a bound for",
+     "choices": [
+      "$|f^{(4)}(x)|$",
+      "$|f^{(4)}(a)|$",
+      "$|f^{(5)}(x)|$",
+      "$|f(x)|$"
+     ],
+     "correctIndex": 2,
+     "explanation": "It is derivative number $n+1$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$T_2$ of $\\cos x$ at $a=0$ gives $\\cos0.4\\approx$",
+     "choices": [
+      "$0.96$",
+      "$0.84$",
+      "$1.08$",
+      "$0.92$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$1-\\dfrac{0.16}2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$T_2$ of $\\ln x$ at $a=1$ gives $\\ln1.2\\approx$",
+     "choices": [
+      "$0.18$",
+      "$0.16$",
+      "$0.22$",
+      "$0.2$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$0.2-\\dfrac{0.04}2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "The error of $\\sin x\\approx x$ for $|x|\\le0.3$ is at most",
+     "choices": [
+      "$0.0009$",
+      "$0.027$",
+      "$0.0045$",
+      "$0.045$"
+     ],
+     "correctIndex": 2,
+     "explanation": "$\\dfrac{0.3^3}{3!}=\\dfrac{0.027}6$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "$f(x)=\\sqrt x$, $a=16$. $T_1$ gives $\\sqrt{17}\\approx$",
+     "choices": [
+      "$4.25$",
+      "$4.125$",
+      "$4.0625$",
+      "$4.5$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$4+\\dfrac1{8}$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "For $e^x$ on $|x|\\le1$, a correct choice for $M$ in every degree is",
+     "choices": [
+      "$0$",
+      "$1$",
+      "$2$",
+      "$3$"
+     ],
+     "correctIndex": 3,
+     "explanation": "All derivatives are $e^x\\le e<3$. The number $2$ is too small, because $e>2$."
+    },
+    {
+     "difficulty": "medium",
+     "calculator": 0,
+     "stem": "You want $\\ln1.9$ from a Taylor polynomial of low degree. The best centre is",
+     "choices": [
+      "$a=10$",
+      "$a=1$",
+      "$a=2$, if you know $\\ln2$",
+      "$a=0$"
+     ],
+     "correctIndex": 2,
+     "explanation": "The centre should be close to $1.9$. At $0$, $\\ln x$ is not defined."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "Taylor's Inequality for $T_3$ of $e^{-x}$ at $0$, with $0\\le x\\le0.2$ and $M=1$, gives an error of at most about",
+     "choices": [
+      "$0.0000027$",
+      "$0.000067$",
+      "$0.0016$",
+      "$0.0013$"
+     ],
+     "correctIndex": 1,
+     "explanation": "$\\dfrac{0.2^4}{24}=\\dfrac{0.0016}{24}$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "For $T_2$ of $f(x)=\\dfrac1x$ at $a=1$ on $0.5\\le x\\le1.5$, the best $M$ is",
+     "choices": [
+      "$16$",
+      "$2$",
+      "$6$",
+      "$96$"
+     ],
+     "correctIndex": 3,
+     "explanation": "$|f'''(x)|=\\dfrac6{x^4}$ is largest at $x=0.5$: $6\\cdot16$."
+    },
+    {
+     "difficulty": "hard",
+     "calculator": 0,
+     "stem": "The smallest degree of a Maclaurin polynomial of $\\sin x$ that the alternating rule needs for $\\sin1$ with an error less than $0.0001$ is",
+     "choices": [
+      "$7$",
+      "$9$",
+      "$3$",
+      "$5$"
+     ],
+     "correctIndex": 0,
+     "explanation": "$\\dfrac1{7!}\\approx0.0002$ is too large, $\\dfrac1{9!}\\approx0.000003$ is small enough. So keep the $x^7$ term."
+    }
+   ],
+   "frqs": []
   }
  ],
  "sheets": [
+  {
+   "lesson": "11.1 Sequences",
+   "title": "11.1 Sequences: Homework",
+   "kind": "homework",
+   "source": "# Calculus II: 11.1 Sequences\n\nWrite your work on paper or in **Rough space**. Type only the final answers here.\n\n## Part 1: limits\n\n:::yourturn 1\n$a_n=\\dfrac{8n^3-n}{4n^3+5}$\n\n**a.** $a_1 =$ [[ans: 7/9]]\n\n**b.** $\\displaystyle\\lim_{n\\to\\infty}a_n =$ [[ans: 2]]\n:::\n\n:::yourturn 2\n$a_n=\\dfrac{\\ln(n^3)}{n}$\n\n**a.** To use L'Hospital's Rule, first change $a_n$ to [[pick: a function f(x)* | a series | a difference]].\n\n**b.** $\\displaystyle\\lim_{n\\to\\infty}a_n =$ [[ans: 0]]\n:::\n\n:::yourturn 3\nConverges or diverges?\n\n**a.** $\\left\\{(1.01)^n\\right\\}$ [[pick: converges | diverges*]]\n\n**b.** $\\left\\{\\left(-\\frac56\\right)^n\\right\\}$ [[pick: converges* | diverges]]\n\n**c.** $\\left\\{(-1)^n\\frac{n+1}{n}\\right\\}$ [[pick: converges | diverges*]]\n:::\n\n:::yourturn 4\n$\\displaystyle\\lim_{n\\to\\infty}\\left(1-\\frac3n\\right)^n =$ [[ans: e^(-3)]] (you may type e^(-3) or similar)\n:::\n\n## Part 2: sequences with a rule\n\n:::yourturn 5\n$a_1=1$ and $a_{n+1}=\\sqrt{20+a_n}$. The sequence increases and every term is below $5$.\n\n**a.** It converges because it is bounded and [[pick: positive | monotonic* | geometric]].\n\n**b.** The limit solves $L^2-L-20=0$. So $L =$ [[ans: 5]].\n:::\n\n:::yourturn 6\nA tablet adds $50$ mg of a medicine to the body every day. During one day, the body removes $60\\%$ of what is there. Just after each tablet the amount is $a_{n+1}=0.4a_n+50$, with $a_1=50$.\n\n**a.** $a_2 =$ [[ans: 70]] mg\n\n**b.** In the long run the amount goes to [[ans: 250/3]] mg (type a fraction).\n:::\n\n:::challenge 7\n$a_n=\\sqrt{n^2+10n}-n$\n\n**a.** $\\displaystyle\\lim_{n\\to\\infty}a_n =$ [[ans: 5]]\n\n**b.** The sequence is [[pick: increasing* | decreasing | neither]].\n:::\n\n:::answer\n6b: $L=0.4L+50$, so $L=\\frac{50}{0.6}$\n:::"
+  },
+  {
+   "lesson": "11.2 Series",
+   "title": "11.2 Series: Homework",
+   "kind": "homework",
+   "source": "# Calculus II: 11.2 Series\n\nWrite your work on paper or in **Rough space**. Type only the final answers here.\n\n## Part 1: partial sums\n\n:::yourturn 1\nA series has partial sums $s_n=\\dfrac{6n}{2n+1}$.\n\n**a.** $a_1 =$ [[ans: 2]]\n\n**b.** $a_2 =$ [[ans: 2/5]]\n\n**c.** The sum of the series is [[ans: 3]].\n:::\n\n## Part 2: geometric series\n\n:::yourturn 2\n$\\displaystyle 12-9+\\frac{27}4-\\frac{81}{16}+\\cdots$\n\n**a.** The ratio is $r =$ [[ans: -3/4]].\n\n**b.** The sum is [[ans: 48/7]].\n:::\n\n:::yourturn 3\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{2^{2n}}{9^{n-1}}$\n\n**a.** The first term is [[ans: 4]], and the ratio is [[ans: 4/9]].\n\n**b.** The sum is [[ans: 36/5]].\n:::\n\n:::yourturn 4\nWrite $2.454545\\ldots$ as a fraction: [[ans: 27/11]]\n:::\n\n## Part 3: converge or diverge?\n\n:::yourturn 5\n**a.** $\\displaystyle\\sum\\frac{n}{\\sqrt{4n^2+1}}$: the terms go to [[ans: 1/2]], so the series [[pick: converges | diverges*]].\n\n**b.** $\\displaystyle\\sum\\left(\\frac{e}{3}\\right)^n$ [[pick: converges* | diverges]]\n\n**c.** For $\\displaystyle\\sum\\frac1{n+10}$ the terms go to $0$. The Test for Divergence says that the series [[pick: converges | diverges | may do either*]].\n:::\n\n:::yourturn 6\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{3}{n(n+3)}$\n\n**a.** $\\dfrac3{n(n+3)}=\\dfrac1n-\\dfrac{1}{n+B}$ with $B =$ [[ans: 3]].\n\n**b.** The sum is [[ans: 11/6]].\n:::\n\n:::challenge 7\n$\\displaystyle\\sum_{n=0}^{\\infty}\\frac{(x-4)^n}{2^n}$\n\n**a.** It converges for $x$ between [[ans: 2]] and [[ans: 6]].\n\n**b.** For these $x$ the sum is [[ans: 2/(6-x)]] (a formula with x).\n:::\n\n:::answer\n6b: $1+\\frac12+\\frac13$\n:::"
+  },
+  {
+   "lesson": "11.3 The Integral Test and Estimates of Sums",
+   "title": "11.3 The Integral Test and Estimates of Sums: Homework",
+   "kind": "homework",
+   "source": "# Calculus II: 11.3 The Integral Test and Estimates of Sums\n\nWrite your work on paper or in **Rough space**. Type only the final answers here.\n\n## Part 1: p-series\n\n:::yourturn 1\n**a.** $\\displaystyle\\sum\\frac1{n^{0.9}}$ [[pick: converges | diverges*]]\n\n**b.** $\\displaystyle\\sum\\frac{n}{n^3}$ is a $p$-series with $p =$ [[ans: 2]], so it [[pick: converges* | diverges]].\n\n**c.** $\\displaystyle\\sum\\frac1{n^{3q}}$ converges for $q$ larger than [[ans: 1/3]].\n:::\n\n## Part 2: the Integral Test\n\n:::yourturn 2\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac1{(2n+1)^3}$\n\n**a.** $\\displaystyle\\int_1^\\infty\\frac{dx}{(2x+1)^3} =$ [[ans: 1/36]]\n\n**b.** The series [[pick: diverges | converges*]].\n:::\n\n:::yourturn 3\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{n^2}{n^3+8}$. Use $f(x)=\\dfrac{x^2}{x^3+8}$.\n\n**a.** $f'(x)=0$ for a positive $x$ with $x^3 =$ [[ans: 16]]. After that, $f$ decreases.\n\n**b.** $\\displaystyle\\int_1^\\infty f(x)\\,dx$ is [[pick: finite | infinite*]], so the series [[pick: converges | diverges*]].\n:::\n\n:::yourturn 4\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{1}{n^2+9}$\n\n**a.** $\\displaystyle\\int_1^\\infty\\frac{dx}{x^2+9}\\approx$ [[ans: 0.4163 ~ 0.0006]] (4 decimal places)\n\n**b.** Is this number the sum of the series? [[pick: yes | no*]]\n:::\n\n## Part 3: estimates\n\n:::yourturn 5\n$\\displaystyle s=\\sum_{n=1}^{\\infty}\\frac{1}{n^5}$\n\n**a.** $\\displaystyle\\int_n^\\infty\\frac{dx}{x^5}=\\frac{1}{c\\,n^4}$ with $c =$ [[ans: 4]].\n\n**b.** The error of $s_5$ is at most [[ans: 1/2500]].\n\n**c.** The smallest $n$ with $\\displaystyle\\int_n^\\infty\\frac{dx}{x^5}<0.00001$ is [[ans: 13]].\n:::\n\n:::yourturn 6\nRavi writes: \"$\\displaystyle\\int_1^\\infty\\frac{dx}{x^2}=1$, so $\\displaystyle\\sum_{n=1}^\\infty\\frac1{n^2}=1$.\" What is right?\n\n[[pick: Both are finite, but they are different numbers* | He is right | The series diverges | The integral is infinite]]\n:::\n\n:::challenge 7\n$\\displaystyle\\sum_{n=3}^{\\infty}\\frac{1}{n\\ln n}$\n\n**a.** With $u=\\ln x$ the integral becomes $\\displaystyle\\int\\frac{du}{u^p}$ with $p =$ [[ans: 1]].\n\n**b.** The series [[pick: converges | diverges*]].\n:::\n\n:::answer\n3a: $f'(x)=\\frac{x(16-x^3)}{(x^3+8)^2}$. 5c: $n^4>25000$, $12^4=20736$, $13^4=28561$\n:::"
+  },
+  {
+   "lesson": "11.4 The Comparison Tests",
+   "title": "11.4 The Comparison Tests: Homework",
+   "kind": "homework",
+   "source": "# Calculus II: 11.4 The Comparison Tests\n\nWrite your work on paper or in **Rough space**. Type only the final answers here.\n\n## Part 1: direct comparison\n\n:::yourturn 1\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{1}{8^n+5}$\n\n**a.** Each term is [[pick: smaller* | larger]] than $\\dfrac1{8^n}$.\n\n**b.** $\\displaystyle\\sum\\frac1{8^n}$ is geometric with $r =$ [[ans: 1/8]].\n\n**c.** The series [[pick: converges* | diverges]].\n:::\n\n:::yourturn 2\n$\\displaystyle\\sum_{n=2}^{\\infty}\\frac{1}{\\sqrt n-1}$\n\n**a.** Each term is [[pick: smaller | larger*]] than $\\dfrac1{\\sqrt n}$.\n\n**b.** The series [[pick: converges | diverges*]].\n:::\n\n:::yourturn 3\nWhich facts tell you something about $\\sum a_n$ (all terms positive)?\n\n[[check: a_n ≤ b_n and Σ b_n converges* | a_n ≤ b_n and Σ b_n diverges | a_n ≥ b_n and Σ b_n diverges* | a_n ≥ b_n and Σ b_n converges]]\n:::\n\n## Part 2: limit comparison\n\n:::yourturn 4\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{9n+4}{3n^3-n}$. Compare with $b_n=\\dfrac1{n^2}$.\n\n**a.** $\\displaystyle\\lim_{n\\to\\infty}\\frac{a_n}{b_n} =$ [[ans: 3]]\n\n**b.** The series [[pick: diverges | converges*]].\n:::\n\n:::yourturn 5\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{n^2+5}{2n^3+n}$\n\n**a.** The best $b_n$ is [[pick: 1/n^3 | 1/n^2 | 1/n*]].\n\n**b.** With it, $\\displaystyle\\lim_{n\\to\\infty}\\frac{a_n}{b_n} =$ [[ans: 1/2]].\n\n**c.** The series [[pick: converges | diverges*]].\n:::\n\n:::yourturn 6\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{1}{n^{3}+4}$\n\n**a.** The error of $s_{20}$ is at most $\\displaystyle\\int_{20}^\\infty\\frac{dx}{x^3} =$ [[ans: 1/800]].\n:::\n\n:::challenge 7\n$\\displaystyle\\sum_{n=1}^{\\infty}\\tan\\frac{1}{n^2}$\n\n**a.** With $b_n=\\dfrac1{n^2}$, $\\displaystyle\\lim_{n\\to\\infty}\\frac{a_n}{b_n} =$ [[ans: 1]].\n\n**b.** The series [[pick: diverges | converges*]].\n:::\n\n:::answer\n7a: $\\frac{\\tan u}{u}\\to1$ as $u\\to0$\n:::"
+  },
   {
    "lesson": "11.5 Alternating Series",
    "title": "11.5 Alternating Series: Homework",
    "kind": "homework",
    "source": "# Calculus II: 11.5 Alternating Series\n\nWrite your work on paper or in **Rough space**. Type only the final answers here.\n\n## Part 1: the test\n\n:::yourturn 1\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{(-1)^{n-1}}{4n+3}$\n\n**a.** $b_n =$ [[ans: 1/(4n+3)]]\n\n**b.** The sizes $b_n$ are [[pick: increasing | decreasing* | neither]].\n\n**c.** $\\displaystyle\\lim_{n\\to\\infty}b_n =$ [[ans: 0]]\n\n**d.** The series [[pick: converges* | diverges]].\n:::\n\n:::yourturn 2\n$\\displaystyle\\sum_{n=1}^{\\infty}(-1)^{n}\\frac{6n-1}{2n+5}$\n\n**a.** $\\displaystyle\\lim_{n\\to\\infty}b_n =$ [[ans: 3]]\n\n**b.** The series [[pick: converges | diverges*]].\n\n**c.** The reason is the [[pick: Alternating Series Test | Integral Test | Test for Divergence* | Ratio Test]].\n:::\n\n:::yourturn 3\n$\\displaystyle\\sum_{n=1}^{\\infty}(-1)^{n+1}\\frac{n}{n^2+25}$. Use $f(x)=\\dfrac{x}{x^2+25}$.\n\n**a.** $f'(x)=0$ for the positive number $x =$ [[ans: 5]].\n\n**b.** After this number, $f$ is [[pick: increasing | constant | decreasing*]].\n\n**c.** The series [[pick: diverges | converges*]].\n:::\n\n## Part 2: the error\n\n:::yourturn 4\n$\\displaystyle s=\\sum_{n=1}^{\\infty}\\frac{(-1)^{n+1}}{n^3}$\n\n**a.** $s_3 =$ [[ans: 197/216]] (type a fraction)\n\n**b.** The error of $s_3$ is at most [[ans: 1/64]].\n\n**c.** The smallest number of terms for which the theorem promises an error less than $0.001$ is [[ans: 10]].\n:::\n\n:::yourturn 5\nAn alternating series passes the test. Its partial sums are $s_{10}=2.31$ and $s_{11}=2.37$.\n\n**a.** The sum is between [[ans: 2.31]] and [[ans: 2.37]].\n\n**b.** $b_{11} =$ [[ans: 0.06]]\n:::\n\n## Part 3: think\n\n:::yourturn 6\nAnil writes: \"$\\displaystyle\\sum(-1)^n\\frac{n+1}{n}$ has terms with changing signs, and the sizes decrease. So it converges.\"\n\n**a.** Is he right? [[pick: yes | no*]]\n\n**b.** He forgot to check that the sizes [[pick: are positive | go to 0* | change sign]].\n:::\n\n:::challenge 7\n$\\displaystyle\\sum_{n=0}^{\\infty}\\frac{(-1)^n}{(2n)!}=1-\\frac{1}{2!}+\\frac{1}{4!}-\\frac{1}{6!}+\\cdots$\n\n**a.** The sum of the first three terms is [[ans: 13/24]].\n\n**b.** Its error is at most [[ans: 1/720]].\n\n**c.** You will see later that the exact sum is $\\cos 1\\approx0.5403$. Is $\\frac{13}{24}$ larger or smaller than this? [[pick: larger* | smaller]]\n:::\n\n:::answer\n4a: $1-\\frac18+\\frac1{27}=\\frac{197}{216}$\n:::"
+  },
+  {
+   "lesson": "11.6 Absolute Convergence and the Ratio and Root Tests",
+   "title": "11.6 Absolute Convergence and the Ratio and Root Tests: Homework",
+   "kind": "homework",
+   "source": "# Calculus II: 11.6 Absolute Convergence and the Ratio and Root Tests\n\nWrite your work on paper or in **Rough space**. Type only the final answers here.\n\n## Part 1: absolute or conditional?\n\n:::yourturn 1\n**a.** $\\displaystyle\\sum\\frac{(-1)^n}{\\sqrt[3]n}$ [[pick: absolutely convergent | conditionally convergent* | divergent]]\n\n**b.** $\\displaystyle\\sum\\frac{(-1)^n}{n^4}$ [[pick: absolutely convergent* | conditionally convergent | divergent]]\n\n**c.** $\\displaystyle\\sum(-1)^n\\frac{2n}{n+1}$ [[pick: absolutely convergent | conditionally convergent | divergent*]]\n:::\n\n## Part 2: the Ratio Test\n\n:::yourturn 2\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{n\\,2^n}{7^n}$\n\n**a.** $\\displaystyle L =$ [[ans: 2/7]]\n\n**b.** The series [[pick: converges* | diverges | is not decided by the test]].\n:::\n\n:::yourturn 3\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{(-4)^n}{n!}$\n\n**a.** $\\displaystyle\\left|\\frac{a_{n+1}}{a_n}\\right| =$ [[ans: 4/(n+1)]] (a formula with n)\n\n**b.** $L =$ [[ans: 0]]\n\n**c.** The series is [[pick: absolutely convergent* | conditionally convergent | divergent]].\n:::\n\n:::yourturn 4\nSimplify: $\\dfrac{(2n+1)!}{(2n-1)!} =$ [[ans: (2n+1)(2n)]]\n:::\n\n## Part 3: the Root Test\n\n:::yourturn 5\n$\\displaystyle\\sum_{n=1}^{\\infty}\\left(\\frac{n^2+1}{2n^2+3}\\right)^{2n}$\n\n**a.** $L =$ [[ans: 1/4]]\n\n**b.** The series [[pick: diverges | converges*]].\n:::\n\n:::yourturn 6\nMeera writes: \"For $\\displaystyle\\sum\\frac{1}{n^5}$ the Ratio Test gives $L=1$, so the series diverges.\"\n\n**a.** Is $L=1$ right? [[pick: yes* | no]]\n\n**b.** Is her conclusion right? [[pick: yes | no*]]\n\n**c.** The series is a $p$-series with $p =$ [[ans: 5]], so it [[pick: converges* | diverges]].\n:::\n\n:::challenge 7\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{(n!)^2\\,k^n}{(2n)!}$ with $k>0$\n\n**a.** $L = \\dfrac{k}{c}$ with $c =$ [[ans: 4]].\n\n**b.** The Ratio Test shows convergence for all $k$ smaller than [[ans: 4]].\n:::\n\n:::answer\n7a: $\\frac{(n+1)^2k}{(2n+2)(2n+1)}\\to\\frac k4$\n:::"
+  },
+  {
+   "lesson": "11.7 Strategy for Testing Series",
+   "title": "11.7 Strategy for Testing Series: Homework",
+   "kind": "homework",
+   "source": "# Calculus II: 11.7 Strategy for Testing Series\n\nFirst choose a test, then decide. Write your work on paper or in **Rough space**.\n\n## Part 1: choose and decide\n\n:::yourturn 1\n$\\displaystyle\\sum\\frac{4n+1}{9n-2}$\n\n**a.** Best test: [[pick: Test for Divergence* | Ratio Test | Integral Test | Root Test]]\n\n**b.** The series [[pick: converges | diverges*]].\n:::\n\n:::yourturn 2\n$\\displaystyle\\sum\\frac{6^n}{n!}$\n\n**a.** Best test: [[pick: Limit Comparison | Ratio Test* | Alternating Series Test | Integral Test]]\n\n**b.** $L =$ [[ans: 0]], so the series [[pick: converges* | diverges]].\n:::\n\n:::yourturn 3\n$\\displaystyle\\sum\\frac{\\sqrt{n}+1}{n^2-n+3}$\n\n**a.** Compare with $\\dfrac1{n^p}$, where $p =$ [[ans: 3/2]].\n\n**b.** The series [[pick: diverges | converges*]].\n:::\n\n:::yourturn 4\n$\\displaystyle\\sum_{n=2}^{\\infty}\\frac{1}{n(\\ln n)^3}$\n\n**a.** Best test: [[pick: Root Test | Ratio Test | Integral Test* | geometric series]]\n\n**b.** $\\displaystyle\\int_2^\\infty\\frac{dx}{x(\\ln x)^3}=\\frac{1}{c(\\ln 2)^2}$ with $c =$ [[ans: 2]].\n\n**c.** The series [[pick: converges* | diverges]].\n:::\n\n:::yourturn 5\n$\\displaystyle\\sum\\frac{5^{n}}{3^{2n}}$\n\n**a.** It is geometric with $r =$ [[ans: 5/9]].\n\n**b.** The series [[pick: diverges | converges*]].\n:::\n\n## Part 2: two steps\n\n:::yourturn 6\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{(-1)^n}{\\sqrt{n+2}}$\n\n**a.** The Alternating Series Test shows that it [[pick: converges* | diverges]].\n\n**b.** Without the signs, it [[pick: converges | diverges*]].\n\n**c.** So it is [[pick: absolutely convergent | conditionally convergent* | divergent]].\n:::\n\n:::challenge 7\n$\\displaystyle\\sum_{n=1}^{\\infty}\\left(\\frac{n}{n+1}\\right)^{n^2}$\n\n**a.** The Root Test gives $L =$ [[ans: 1/e]].\n\n**b.** The series [[pick: diverges | converges*]].\n:::\n\n:::answer\n7a: $\\left(\\frac{n}{n+1}\\right)^n=\\frac1{(1+1/n)^n}\\to\\frac1e$\n:::"
+  },
+  {
+   "lesson": "11.8 Power Series",
+   "title": "11.8 Power Series: Homework",
+   "kind": "homework",
+   "source": "# Calculus II: 11.8 Power Series\n\nWrite your work on paper or in **Rough space**. Type only the final answers here.\n\n## Part 1: centre and radius\n\n:::yourturn 1\n$\\displaystyle\\sum_{n=0}^{\\infty}\\frac{(x+6)^n}{8^n}$\n\n**a.** The centre is [[ans: -6]].\n\n**b.** The radius is $R =$ [[ans: 8]].\n:::\n\n:::yourturn 2\n$\\displaystyle\\sum_{n=0}^{\\infty}\\frac{3^nx^n}{n+2}$: the radius is $R =$ [[ans: 1/3]].\n:::\n\n:::yourturn 3\n$\\displaystyle\\sum_{n=0}^{\\infty}\\frac{(-1)^nx^{2n}}{(2n)!}$\n\n**a.** The Ratio Test gives $L =$ [[ans: 0]] for every $x$.\n\n**b.** So the series converges [[pick: only at x = 0 | for |x| < 1 | for all x*]].\n:::\n\n## Part 2: the interval\n\n:::yourturn 4\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{(x-1)^n}{n\\,2^n}$\n\n**a.** $R =$ [[ans: 2]]\n\n**b.** The left end is $x =$ [[ans: -1]]. There the series [[pick: converges* | diverges]].\n\n**c.** The right end is $x =$ [[ans: 3]]. There the series [[pick: converges | diverges*]].\n:::\n\n:::yourturn 5\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{x^n}{n^2\\,10^n}$ has $R =$ [[ans: 10]], and it converges at [[pick: neither end | only the left end | only the right end | both ends*]].\n:::\n\n## Part 3: think\n\n:::yourturn 6\n$\\sum c_nx^n$ converges at $x=-5$ and diverges at $x=9$.\n\n**a.** At $x=3$ it [[pick: converges* | diverges | may do either]].\n\n**b.** At $x=-10$ it [[pick: converges | diverges* | may do either]].\n\n**c.** At $x=7$ it [[pick: converges | diverges | may do either*]].\n:::\n\n:::challenge 7\n$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{(4x+1)^n}{n^2}$ converges for $x$ from [[ans: -1/2]] to [[ans: 0]], ends included.\n:::\n\n:::answer\n7: $-1\\le4x+1\\le1$\n:::"
+  },
+  {
+   "lesson": "11.9 Representations of Functions as Power Series",
+   "title": "11.9 Representations of Functions as Power Series: Homework",
+   "kind": "homework",
+   "source": "# Calculus II: 11.9 Representations of Functions as Power Series\n\nWrite your work on paper or in **Rough space**. Type only the final answers here.\n\n## Part 1: substitute\n\n:::yourturn 1\n$\\dfrac{1}{1+5x}=\\displaystyle\\sum_{n=0}^{\\infty}r^nx^n$\n\n**a.** $r =$ [[ans: -5]]\n\n**b.** The radius is $R =$ [[ans: 1/5]].\n:::\n\n:::yourturn 2\n$\\dfrac{6}{2-x}$\n\n**a.** Take out the $2$: $\\dfrac{6}{2-x}=\\dfrac{A}{1-\\frac x2}$ with $A =$ [[ans: 3]].\n\n**b.** The coefficient of $x^3$ is [[ans: 3/8]].\n\n**c.** $R =$ [[ans: 2]]\n:::\n\n:::yourturn 3\nThe first three terms of the series of $\\dfrac{x}{1+x^4}$ are [[ans: x-x^5+x^9]].\n:::\n\n## Part 2: differentiate and integrate\n\n:::yourturn 4\nDifferentiate $\\displaystyle\\frac1{(1-x)^2}=\\sum_{n=0}^\\infty(n+1)x^n$ to get $\\dfrac{2}{(1-x)^3}=2+6x+\\cdots$\n\nThe next term is [[ans: 12x^2]].\n:::\n\n:::yourturn 5\n$\\displaystyle\\ln(1+2x)=\\int\\frac{2}{1+2x}\\,dx$\n\n**a.** The coefficient of $x^2$ in the series of $\\ln(1+2x)$ is [[ans: -2]].\n\n**b.** The coefficient of $x^3$ is [[ans: 8/3]].\n\n**c.** The constant $C$ is [[ans: 0]].\n:::\n\n## Part 3: use it\n\n:::yourturn 6\n$\\displaystyle\\int_0^{0.1}\\frac{dx}{1+x^5}$\n\n**a.** Written as a series, the second term is $-\\dfrac{0.1^k}{6}$ with $k =$ [[ans: 6]].\n\n**b.** With only the first term, $0.1$, the error is at most [[pick: 0.1^6/6* | 0.1^5/5 | 0.1/6]].\n:::\n\n:::challenge 7\nUse $\\displaystyle\\sum_{n=1}^\\infty nx^n=\\frac{x}{(1-x)^2}$.\n\n**a.** $\\displaystyle\\sum_{n=1}^\\infty\\frac{n}{5^n} =$ [[ans: 5/16]]\n\n**b.** $\\displaystyle\\sum_{n=1}^\\infty n\\left(-\\frac12\\right)^n =$ [[ans: -2/9]]\n:::\n\n:::answer\n3: $x(1-x^4+x^8-\\cdots)$\n:::"
+  },
+  {
+   "lesson": "11.10 Taylor and Maclaurin Series",
+   "title": "11.10 Taylor and Maclaurin Series: Homework",
+   "kind": "homework",
+   "source": "# Calculus II: 11.10 Taylor and Maclaurin Series\n\nWrite your work on paper or in **Rough space**. Type only the final answers here.\n\n## Part 1: from the definition\n\n:::yourturn 1\n$f(x)=\\sqrt x$ at $a=4$\n\n**a.** $f(4) =$ [[ans: 2]]\n\n**b.** $f'(4) =$ [[ans: 1/4]]\n\n**c.** $f''(4) =$ [[ans: -1/32]]\n\n**d.** The coefficient of $(x-4)^2$ is [[ans: -1/64]].\n:::\n\n:::yourturn 2\n$f(x)=e^{-x}$ at $a=0$. The coefficient of $x^5$ is [[ans: -1/120]].\n:::\n\n## Part 2: change a known series\n\n:::yourturn 3\nThe Maclaurin series of $\\cos(4x)$ starts with $1$. The next term is [[ans: -8x^2]].\n:::\n\n:::yourturn 4\nThe first two terms (not $0$) of the Maclaurin series of $x^2\\sin x$ are [[ans: x^3-x^5/6]].\n:::\n\n:::yourturn 5\n$(1+x)^{1/3}$ has the binomial series $1+\\dfrac x3+\\cdots$. The next term is [[ans: -x^2/9]].\n:::\n\n## Part 3: use series\n\n:::yourturn 6\n**a.** $\\displaystyle\\lim_{x\\to0}\\frac{e^{2x}-1-2x}{x^2} =$ [[ans: 2]]\n\n**b.** $\\displaystyle\\sum_{n=0}^\\infty\\frac{(-1)^n}{(2n+1)!}\\left(\\frac\\pi2\\right)^{2n+1} =$ [[ans: 1]]\n:::\n\n:::challenge 7\n$\\displaystyle\\int_0^1\\frac{\\sin x}{x}\\,dx=1-\\frac{1}{3\\cdot3!}+\\frac{1}{5\\cdot5!}-\\cdots$\n\n**a.** With the first two terms, the integral is about [[ans: 17/18]] (type a fraction).\n\n**b.** The error is at most [[ans: 1/600]].\n:::\n\n:::answer\n6b: $\\sin\\frac\\pi2$\n:::"
+  },
+  {
+   "lesson": "11.11 Applications of Taylor Polynomials",
+   "title": "11.11 Applications of Taylor Polynomials: Homework",
+   "kind": "homework",
+   "source": "# Calculus II: 11.11 Applications of Taylor Polynomials\n\nWrite your work on paper or in **Rough space**. Type only the final answers here.\n\n## Part 1: find the polynomial\n\n:::yourturn 1\n$f(x)=\\sqrt[3]{x}$ at $a=8$\n\n**a.** $f(8) =$ [[ans: 2]] and $f'(8) =$ [[ans: 1/12]]\n\n**b.** $f''(8) =$ [[ans: -1/144]]\n\n**c.** $T_2(x)=2+\\dfrac{x-8}{12}-\\dfrac{(x-8)^2}{c}$ with $c =$ [[ans: 288]].\n\n**d.** $T_1$ gives $\\sqrt[3]{9}\\approx$ [[ans: 25/12]] (type a fraction).\n:::\n\n:::yourturn 2\n$T_3$ of $e^{x}$ at $0$ gives $e^{0.1}\\approx$ [[ans: 1.10517 ~ 0.00001]] (5 decimal places).\n:::\n\n## Part 2: the error\n\n:::yourturn 3\n$\\cos x\\approx1-\\dfrac{x^2}{2}+\\dfrac{x^4}{24}$\n\n**a.** The error is at most $\\dfrac{|x|^k}{720}$ with $k =$ [[ans: 6]].\n\n**b.** For $|x|\\le1$ the error is at most [[ans: 1/720]].\n:::\n\n:::yourturn 4\nUse Taylor's Inequality for $T_2$ of $f(x)=\\ln x$ at $a=1$, with $0.9\\le x\\le1.1$.\n\n**a.** $f'''(x) = \\dfrac{2}{x^m}$ with $m =$ [[ans: 3]].\n\n**b.** $|f'''|$ is largest at $x =$ [[ans: 0.9]].\n\n**c.** With $M=2.8$ the error is at most $\\dfrac{2.8}{6}(0.1)^3\\approx$ [[ans: 0.00047 ~ 0.00001]].\n:::\n\n:::yourturn 5\nFor which $x$ is $\\sin x\\approx x$ correct with an error less than $0.0045$? By the alternating rule, $|x|<$ [[ans: 0.3]].\n:::\n\n## Part 3: use it\n\n:::yourturn 6\nThe distance a person at height $h$ sees to the horizon, measured along the ground, is $R\\arccos\\dfrac{R}{R+h}$. For small $h$ it is close to $\\sqrt{2Rh}$.\n\nWith $R=6400$ km and $h=0.002$ km, $\\sqrt{2Rh}\\approx$ [[ans: 5.06 ~ 0.01]] km.\n:::\n\n:::challenge 7\nHow many terms (not $0$) of the series of $\\cos x$ does the alternating rule need for $\\cos1$ with an error less than $0.001$? [[ans: 4]]\n:::\n\n:::answer\n7: sizes $1,\\frac12,\\frac1{24},\\frac1{720},\\frac1{40320}$. After 3 terms the next one is $\\frac1{720}>0.001$; after 4 terms it is small enough.\n:::"
   }
  ]
 }

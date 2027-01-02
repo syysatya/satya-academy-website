@@ -1,0 +1,107 @@
+{
+ "file": "11-11-taylor-polynomials",
+ "title": "11.11 Applications of Taylor Polynomials",
+ "objective": "Approximate a function with a Taylor polynomial, and give a bound for the error.",
+ "seconds": 190,
+ "practice": "Estimate cos 0.2 with 1 − x²/2. How large can the error be?",
+ "answer": "0.98. The error is at most 0.2⁴/24 < 0.00007.",
+ "scenes": [
+  {
+   "name": "Title",
+   "screen": "Section number and title on navy",
+   "start": 0,
+   "say": [
+    "In this lesson, you will use short polynomials in place of difficult functions, and you will learn how large the error can be."
+   ]
+  },
+  {
+   "name": "Question",
+   "screen": "sin 0.3 ≈ 0.3 − 0.0045 = 0.2955",
+   "start": 9.3,
+   "say": [
+    "How can a computer find the sine of zero point three? It can only add and multiply. But it can use a polynomial: the first two terms of the Taylor series.",
+    "Put in zero point three. You get zero point two nine five five.",
+    "The true value is zero point two nine five five two. That is very close."
+   ]
+  },
+  {
+   "name": "Definition",
+   "screen": "Tₙ(x); T₁ is the tangent line",
+   "start": 32.3,
+   "say": [
+    "Take the Taylor series, and stop at degree n. This is the Taylor polynomial.",
+    "At the centre a, it has the same value as the function, and the same first n derivatives. So near a, the two are very close.",
+    "For degree one, it is simply the tangent line."
+   ]
+  },
+  {
+   "name": "Example",
+   "screen": "√x at a = 9: T₂, and √10 ≈ 3.1620",
+   "start": 51.4,
+   "say": [
+    "Let's build one, for the square root of x, near nine. We need three numbers: the value, and two derivatives, at nine.",
+    "Put them into the formula. Do not forget to divide the second derivative by two.",
+    "Now put in x equals ten. The square root of ten is about three point one six two zero. Your calculator says three point one six two three."
+   ]
+  },
+  {
+   "name": "Picture",
+   "screen": "Graph: √x, T₁ and T₂ with centre 9",
+   "start": 76.6,
+   "say": [
+    "Here is the picture. Blue is the square root. Grey is the tangent line at nine.",
+    "Orange is the polynomial of degree two. Near the centre, you cannot see any difference. Far away, it is no longer good. So choose a centre that is close to your numbers."
+   ]
+  },
+  {
+   "name": "Error",
+   "screen": "Taylor's Inequality with M",
+   "start": 95.2,
+   "say": [
+    "An approximation is only useful if you know its error. Taylor's Inequality gives you an upper bound.",
+    "M is the largest size of the next derivative, number n plus one, on your whole interval."
+   ]
+  },
+  {
+   "name": "Error, example",
+   "screen": "M < 0.0021, |R₂| ≤ 0.00035 for 8 ≤ x ≤ 10",
+   "start": 110.3,
+   "say": [
+    "Back to our example, for x between eight and ten. The next derivative is number three.",
+    "It decreases, so it is largest at the left end, at eight. M is about zero point zero zero two one.",
+    "Divide by three factorial. The distance to the centre is at most one. So the error is below zero point zero zero zero three five."
+   ]
+  },
+  {
+   "name": "Physics",
+   "screen": "Energy in relativity becomes ½mv² for small speeds",
+   "start": 135.3,
+   "say": [
+    "Here is a beautiful example. This is the energy of motion in Einstein's theory of relativity.",
+    "Replace the power by the first two terms of its series. You get one half m v squared, the old formula from school.",
+    "So the old formula is a Taylor polynomial. It is very good, as long as the speed is small compared with light."
+   ]
+  },
+  {
+   "name": "Remember",
+   "screen": "Three short rules",
+   "start": 159.6,
+   "say": [
+    "Remember three things. Near the centre, a Taylor polynomial is a simple copy of the function.",
+    "A higher degree, or a smaller distance, makes it better.",
+    "And always say how large the error can be."
+   ]
+  },
+  {
+   "name": "Your turn",
+   "screen": "cos 0.2 ≈ 1 − 0.2²/2",
+   "start": 174.5,
+   "say": [
+    "Your turn. Estimate the cosine of zero point two, with one minus x squared over two.",
+    "What number do you get?",
+    "And how large can the error be? Try it, and then go to the practice worksheet."
+   ]
+  }
+ ],
+ "captions": "1\n00:00:00,450 --> 00:00:08,386\nIn this lesson, you will use short polynomials in place of difficult functions, and you will learn how large the error can be.\n\n2\n00:00:09,783 --> 00:00:13,632\nHow can a computer find the sine of zero point three?\n\n3\n00:00:13,632 --> 00:00:15,738\nIt can only add and multiply.\n\n4\n00:00:15,738 --> 00:00:17,771\nBut it can use a polynomial:\n\n5\n00:00:17,771 --> 00:00:20,748\nthe first two terms of the Taylor series.\n\n6\n00:00:21,300 --> 00:00:23,001\nPut in zero point three.\n\n7\n00:00:23,001 --> 00:00:25,694\nYou get zero point two nine five five.\n\n8\n00:00:26,233 --> 00:00:30,014\nThe true value is zero point two nine five five two.\n\n9\n00:00:30,014 --> 00:00:31,396\nThat is very close.\n\n10\n00:00:32,783 --> 00:00:35,740\nTake the Taylor series, and stop at degree n.\n\n11\n00:00:35,740 --> 00:00:37,711\nThis is the Taylor polynomial.\n\n12\n00:00:38,266 --> 00:00:44,472\nAt the centre a, it has the same value as the function, and the same first n derivatives.\n\n13\n00:00:44,472 --> 00:00:46,842\nSo near a, the two are very close.\n\n14\n00:00:47,400 --> 00:00:50,429\nFor degree one, it is simply the tangent line.\n\n15\n00:00:51,816 --> 00:00:55,238\nLet's build one, for the square root of x, near nine.\n\n16\n00:00:55,238 --> 00:00:56,658\nWe need three numbers:\n\n17\n00:00:56,658 --> 00:00:59,240\nthe value, and two derivatives, at nine.\n\n18\n00:00:59,800 --> 00:01:01,506\nPut them into the formula.\n\n19\n00:01:01,506 --> 00:01:04,984\nDo not forget to divide the second derivative by two.\n\n20\n00:01:05,533 --> 00:01:07,317\nNow put in x equals ten.\n\n21\n00:01:07,317 --> 00:01:11,853\nThe square root of ten is about three point one six two zero.\n\n22\n00:01:11,853 --> 00:01:15,645\nYour calculator says three point one six two three.\n\n23\n00:01:17,050 --> 00:01:18,429\nHere is the picture.\n\n24\n00:01:18,429 --> 00:01:20,085\nBlue is the square root.\n\n25\n00:01:20,085 --> 00:01:22,362\nGrey is the tangent line at nine.\n\n26\n00:01:22,900 --> 00:01:25,571\nOrange is the polynomial of degree two.\n\n27\n00:01:25,571 --> 00:01:28,790\nNear the centre, you cannot see any difference.\n\n28\n00:01:28,790 --> 00:01:30,914\nFar away, it is no longer good.\n\n29\n00:01:30,914 --> 00:01:34,270\nSo choose a centre that is close to your numbers.\n\n30\n00:01:35,683 --> 00:01:39,383\nAn approximation is only useful if you know its error.\n\n31\n00:01:39,383 --> 00:01:42,467\nTaylor's Inequality gives you an upper bound.\n\n32\n00:01:43,033 --> 00:01:49,305\nM is the largest size of the next derivative, number n plus one, on your whole interval.\n\n33\n00:01:50,716 --> 00:01:53,877\nBack to our example, for x between eight and ten.\n\n34\n00:01:53,877 --> 00:01:56,199\nThe next derivative is number three.\n\n35\n00:01:56,733 --> 00:02:01,171\nIt decreases, so it is largest at the left end, at eight.\n\n36\n00:02:01,171 --> 00:02:04,285\nM is about zero point zero zero two one.\n\n37\n00:02:04,833 --> 00:02:06,785\nDivide by three factorial.\n\n38\n00:02:06,785 --> 00:02:09,939\nThe distance to the centre is at most one.\n\n39\n00:02:09,939 --> 00:02:14,369\nSo the error is below zero point zero zero zero three five.\n\n40\n00:02:15,783 --> 00:02:17,724\nHere is a beautiful example.\n\n41\n00:02:17,724 --> 00:02:22,162\nThis is the energy of motion in Einstein's theory of relativity.\n\n42\n00:02:22,700 --> 00:02:26,510\nReplace the power by the first two terms of its series.\n\n43\n00:02:26,510 --> 00:02:30,529\nYou get one half m v squared, the old formula from school.\n\n44\n00:02:31,066 --> 00:02:33,976\nSo the old formula is a Taylor polynomial.\n\n45\n00:02:33,976 --> 00:02:38,618\nIt is very good, as long as the speed is small compared with light.\n\n46\n00:02:40,016 --> 00:02:41,511\nRemember three things.\n\n47\n00:02:41,511 --> 00:02:46,267\nNear the centre, a Taylor polynomial is a simple copy of the function.\n\n48\n00:02:46,833 --> 00:02:50,268\nA higher degree, or a smaller distance, makes it better.\n\n49\n00:02:50,833 --> 00:02:53,521\nAnd always say how large the error can be.\n\n50\n00:02:54,916 --> 00:02:55,659\nYour turn.\n\n51\n00:02:55,659 --> 00:03:01,082\nEstimate the cosine of zero point two, with one minus x squared over two.\n\n52\n00:03:01,633 --> 00:03:03,062\nWhat number do you get?\n\n53\n00:03:03,600 --> 00:03:05,541\nAnd how large can the error be?\n\n54\n00:03:05,541 --> 00:03:08,421\nTry it, and then go to the practice worksheet.\n"
+}

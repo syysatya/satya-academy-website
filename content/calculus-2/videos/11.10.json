@@ -1,0 +1,117 @@
+{
+ "file": "11-10-taylor-maclaurin-series",
+ "title": "11.10 Taylor and Maclaurin Series",
+ "objective": "Find the Taylor series of a function, and use the known series of eˣ, sin x and cos x.",
+ "seconds": 198,
+ "practice": "What are the first three terms of the Maclaurin series of sin(x²)?",
+ "answer": "x² − x⁶/3! + x¹⁰/5!. No derivative is needed: put x² into the sine series.",
+ "scenes": [
+  {
+   "name": "Title",
+   "screen": "Section number and title on navy",
+   "start": 0,
+   "say": [
+    "In this lesson, you will learn one short formula that turns a function into a power series."
+   ]
+  },
+  {
+   "name": "Question",
+   "screen": "Graph: sin x with polynomials of 1, 2 and 5 terms",
+   "start": 6.9,
+   "say": [
+    "This is the sine curve. Can we copy it with a polynomial?",
+    "One term, x, is good only near zero.",
+    "Two terms are good for longer.",
+    "With five terms, the green curve follows a large part of the sine. With infinitely many terms, it fits everywhere. How do we find these terms?"
+   ]
+  },
+  {
+   "name": "Coefficients",
+   "screen": "cₙ = f⁽ⁿ⁾(a)/n!",
+   "start": 27.7,
+   "say": [
+    "Suppose that our function is a power series. We want to find the coefficients.",
+    "Put in x equals a. Only c zero is left. Differentiate once, and put in a again: this gives c one. Differentiate again: two times c two.",
+    "Every step brings down a new factor. So each coefficient is the n-th derivative at a, over n factorial."
+   ]
+  },
+  {
+   "name": "Taylor series",
+   "screen": "f(x) = Σ f⁽ⁿ⁾(a)/n! (x − a)ⁿ",
+   "start": 52.7,
+   "say": [
+    "Put everything together. This is the Taylor series of f at a.",
+    "If the centre is zero, we call it a Maclaurin series."
+   ]
+  },
+  {
+   "name": "Example",
+   "screen": "eˣ = 1 + x + x²/2! + x³/3! + ⋯",
+   "start": 62.1,
+   "say": [
+    "Let's try e to the x. Every derivative is again e to the x.",
+    "At zero, all of them are one.",
+    "So each coefficient is one over n factorial. This series is true for every x."
+   ]
+  },
+  {
+   "name": "By heart",
+   "screen": "The series of eˣ, sin x, cos x",
+   "start": 76.5,
+   "say": [
+    "Three series are so important that you should know them by heart. E to the x has all powers.",
+    "The sine has only odd powers, and the signs change.",
+    "The cosine has only even powers, and the signs change too."
+   ]
+  },
+  {
+   "name": "Fast way",
+   "screen": "x cos(3x) from the cosine series",
+   "start": 92.7,
+   "say": [
+    "Now a small trick. You need the series of x times cosine of three x. Do you need many derivatives?",
+    "No. Put three x into the cosine series, and multiply by x. But be careful: three x, squared, is nine x squared, not three x squared."
+   ]
+  },
+  {
+   "name": "Limits",
+   "screen": "lim (eˣ − 1 − x)/x² = 1/2",
+   "start": 113.1,
+   "say": [
+    "Here is one use. This limit has the form zero over zero.",
+    "Write e to the x as its series. One and x cancel. Divide by x squared, and the answer is one half. You can read it off."
+   ]
+  },
+  {
+   "name": "Integrals",
+   "screen": "∫ from 0 to 1 of e^(−x²) ≈ 0.743",
+   "start": 127.7,
+   "say": [
+    "And here is a second use. The function e to the minus x squared is very important in statistics. But its integral has no simple formula. So write it as a series. Put minus x squared into the series of e to the x.",
+    "Now integrate from zero to one, term by term. You only need powers of x. One, minus one third, plus one tenth, minus one over forty two.",
+    "These four terms give about zero point seven four three. The series is alternating, so the error is at most the next term. It is less than zero point zero zero five."
+   ]
+  },
+  {
+   "name": "Remember",
+   "screen": "Three short rules",
+   "start": 168.4,
+   "say": [
+    "Remember three things. The coefficient is the n-th derivative at a, over n factorial.",
+    "Know the series of e to the x, sine, and cosine by heart.",
+    "And when you can, change a known series. It is much faster."
+   ]
+  },
+  {
+   "name": "Your turn",
+   "screen": "sin(x²)",
+   "start": 185.1,
+   "say": [
+    "Your turn. Sine of x squared.",
+    "What are the first three terms of its Maclaurin series?",
+    "Did you need any derivative? Try it, and then go to the practice worksheet."
+   ]
+  }
+ ],
+ "captions": "1\n00:00:00,450 --> 00:00:05,996\nIn this lesson, you will learn one short formula that turns a function into a power series.\n\n2\n00:00:07,383 --> 00:00:08,916\nThis is the sine curve.\n\n3\n00:00:08,916 --> 00:00:11,116\nCan we copy it with a polynomial?\n\n4\n00:00:11,666 --> 00:00:14,440\nOne term, x, is good only near zero.\n\n5\n00:00:15,000 --> 00:00:16,813\nTwo terms are good for longer.\n\n6\n00:00:17,366 --> 00:00:21,781\nWith five terms, the green curve follows a large part of the sine.\n\n7\n00:00:21,781 --> 00:00:24,925\nWith infinitely many terms, it fits everywhere.\n\n8\n00:00:24,925 --> 00:00:26,732\nHow do we find these terms?\n\n9\n00:00:28,116 --> 00:00:30,774\nSuppose that our function is a power series.\n\n10\n00:00:30,774 --> 00:00:32,767\nWe want to find the coefficients.\n\n11\n00:00:33,333 --> 00:00:34,739\nPut in x equals a.\n\n12\n00:00:34,739 --> 00:00:36,301\nOnly c zero is left.\n\n13\n00:00:36,301 --> 00:00:39,348\nDifferentiate once, and put in a again:\n\n14\n00:00:39,348 --> 00:00:40,675\nthis gives c one.\n\n15\n00:00:40,675 --> 00:00:42,238\nDifferentiate again:\n\n16\n00:00:42,238 --> 00:00:43,487\ntwo times c two.\n\n17\n00:00:44,033 --> 00:00:46,774\nEvery step brings down a new factor.\n\n18\n00:00:46,774 --> 00:00:51,798\nSo each coefficient is the n-th derivative at a, over n factorial.\n\n19\n00:00:53,183 --> 00:00:54,753\nPut everything together.\n\n20\n00:00:54,753 --> 00:00:57,108\nThis is the Taylor series of f at a.\n\n21\n00:00:57,666 --> 00:01:01,144\nIf the centre is zero, we call it a Maclaurin series.\n\n22\n00:01:02,550 --> 00:01:04,102\nLet's try e to the x.\n\n23\n00:01:04,102 --> 00:01:06,838\nEvery derivative is again e to the x.\n\n24\n00:01:07,399 --> 00:01:09,341\nAt zero, all of them are one.\n\n25\n00:01:09,899 --> 00:01:13,197\nSo each coefficient is one over n factorial.\n\n26\n00:01:13,197 --> 00:01:15,595\nThis series is true for every x.\n\n27\n00:01:16,983 --> 00:01:21,356\nThree series are so important that you should know them by heart.\n\n28\n00:01:21,356 --> 00:01:23,106\nE to the x has all powers.\n\n29\n00:01:23,666 --> 00:01:27,122\nThe sine has only odd powers, and the signs change.\n\n30\n00:01:27,666 --> 00:01:31,719\nThe cosine has only even powers, and the signs change too.\n\n31\n00:01:33,116 --> 00:01:34,396\nNow a small trick.\n\n32\n00:01:34,396 --> 00:01:37,881\nYou need the series of x times cosine of three x.\n\n33\n00:01:37,881 --> 00:01:39,943\nDo you need many derivatives?\n\n34\n00:01:42,033 --> 00:01:42,268\nNo.\n\n35\n00:01:42,268 --> 00:01:46,501\nPut three x into the cosine series, and multiply by x.\n\n36\n00:01:46,501 --> 00:01:47,677\nBut be careful:\n\n37\n00:01:47,677 --> 00:01:52,145\nthree x, squared, is nine x squared, not three x squared.\n\n38\n00:01:53,550 --> 00:01:54,747\nHere is one use.\n\n39\n00:01:54,747 --> 00:01:57,667\nThis limit has the form zero over zero.\n\n40\n00:01:58,233 --> 00:02:00,496\nWrite e to the x as its series.\n\n41\n00:02:00,496 --> 00:02:01,737\nOne and x cancel.\n\n42\n00:02:01,737 --> 00:02:05,242\nDivide by x squared, and the answer is one half.\n\n43\n00:02:05,242 --> 00:02:06,702\nYou can read it off.\n\n44\n00:02:08,116 --> 00:02:09,973\nAnd here is a second use.\n\n45\n00:02:09,973 --> 00:02:15,171\nThe function e to the minus x squared is very important in statistics.\n\n46\n00:02:15,171 --> 00:02:18,067\nBut its integral has no simple formula.\n\n47\n00:02:18,067 --> 00:02:19,849\nSo write it as a series.\n\n48\n00:02:19,849 --> 00:02:23,561\nPut minus x squared into the series of e to the x.\n\n49\n00:02:24,100 --> 00:02:27,710\nNow integrate from zero to one, term by term.\n\n50\n00:02:27,710 --> 00:02:29,796\nYou only need powers of x.\n\n51\n00:02:29,796 --> 00:02:34,852\nOne, minus one third, plus one tenth, minus one over forty two.\n\n52\n00:02:35,400 --> 00:02:39,526\nThese four terms give about zero point seven four three.\n\n53\n00:02:39,526 --> 00:02:44,315\nThe series is alternating, so the error is at most the next term.\n\n54\n00:02:44,315 --> 00:02:47,410\nIt is less than zero point zero zero five.\n\n55\n00:02:48,816 --> 00:02:50,487\nRemember three things.\n\n56\n00:02:50,487 --> 00:02:55,195\nThe coefficient is the n-th derivative at a, over n factorial.\n\n57\n00:02:55,733 --> 00:02:59,658\nKnow the series of e to the x, sine, and cosine by heart.\n\n58\n00:03:00,200 --> 00:03:02,907\nAnd when you can, change a known series.\n\n59\n00:03:02,907 --> 00:03:04,125\nIt is much faster.\n\n60\n00:03:05,516 --> 00:03:06,278\nYour turn.\n\n61\n00:03:06,278 --> 00:03:07,650\nSine of x squared.\n\n62\n00:03:08,200 --> 00:03:11,229\nWhat are the first three terms of its Maclaurin series?\n\n63\n00:03:11,766 --> 00:03:13,429\nDid you need any derivative?\n\n64\n00:03:13,429 --> 00:03:16,161\nTry it, and then go to the practice worksheet.\n"
+}
