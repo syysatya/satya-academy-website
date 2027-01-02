@@ -50,6 +50,7 @@
 </header>
 <main class="wrap" id="main"><p class="muted">Loading…</p></main>
 <script src="/app.js"></script>
+<script src="/dash-nav.js"></script>
 <script src="/flag.js"></script>
 <script src="/tools/lib/math-text.js"></script>
 <script src="/frq-math.js"></script>
@@ -69,7 +70,7 @@ const DIFF_LABEL = { any: "Any difficulty", easy: "Easy", medium: "Medium", hard
 async function start() {
   try { S.user = (await api("/api/auth/me")).user; }
   catch (e) { location.href = "/login?next=" + encodeURIComponent("/quiz" + location.hash); return; }
-  if (S.user.role === "admin") { $("#portalbtn").href = "/teacher"; $("#portalbtn").textContent = "Teacher dashboard"; }
+  /* #portalbtn: dash-nav.js */
   $("#theme").addEventListener("click", toggleTheme);
   window.addEventListener("hashchange", route);
   route();
