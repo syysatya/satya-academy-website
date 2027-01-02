@@ -24,7 +24,7 @@ function site() {
   const call = async (path, json, cookie = "", origin = ORIGIN) => {
     const r = await worker.fetch(new Request(ORIGIN + path, { method: json === undefined ? "GET" : "POST", headers: { Cookie: cookie, Origin: origin, "Content-Type": "application/json" }, body: json === undefined ? undefined : JSON.stringify(json) }), env, { waitUntil() {} });
     const set = r.headers.getSetCookie().map((c) => c.split(";")[0]);
-    return { status: r.status, body: await r.json(), cookie: set.find((c) => /^sa_session=\w/.test(c)) || "", age: set.find((c) => c.startsWith("sa_age")) || "" };
+    return { status: r.status, body: await r.json(), cookie: set.find((c) => /^sa_session=\w/.test(c)) || "", age: set.find((c) => c.startsWith("sa_young")) || "" };
   };
   return { DB, mails, call, link: (kind) => mails.map((m) => m.text.match(new RegExp(`#${kind}=([a-f0-9]{64})`))).filter(Boolean).at(-1)?.[1] };
 }
@@ -88,7 +88,9 @@ test("under 13 is refused, nothing is saved, and changing the date does not help
   const s = site(), kid = { birthYear: new Date().getUTCFullYear() - 10, birthMonth: 1, agree: true };
   const r = await s.call("/api/signup/email", { ...FORM, ...kid });
   assert.equal(r.body.code, "too_young"); assert.ok(r.age);
-  assert.equal((await s.call("/api/signup/email", { ...FORM, ...ADULT }, r.age)).body.code, "too_young");
+  assert.match(r.body.error || r.body.message || JSON.stringify(r.body), /You chose January 20/);
+  const again = await s.call("/api/signup/email", { ...FORM, ...ADULT }, r.age);
+  assert.equal(again.body.code, "too_young"); assert.match(JSON.stringify(again.body), /up to 1 hour/); assert.equal(again.age, ""); // the hour does not start again
   assert.equal(s.DB.raw.prepare("SELECT COUNT(*) AS n FROM web_tokens").get().n, 0);
 });
 
@@ -124,6 +126,17 @@ test("a website learner reaches public courses only, and stays out of the tutori
   await s.call("/api/learn/lessons/9101/quiz", { answers: { 9901: 1 } }, cookie);
   const mine = (await s.call("/api/learn/public", undefined, cookie)).body;
   assert.equal(mine.courses.find((c) => c.id === 901).done, 1); assert.equal(mine.user.web, true);
+  // the dashboard
+  const home = (await s.call("/api/learn/home?since=2000-01-01%2000:00:00", undefined, cookie)).body, c1 = home.courses.find((c) => c.id === 901);
+  assert.equal(home.today, 1); assert.equal(c1.correct, 1); assert.equal(c1.done, 1); assert.equal(home.strong, 1); assert.equal(home.weak.length, 0); assert.equal(home.next, null); // its only topic is passed
+  assert.ok(!home.courses.some((c) => c.id === 902));
+  s.DB.raw.exec("INSERT INTO lessons (id, course_id, title, position) VALUES (9103,901,'L0',-1),(9104,901,'L3',9),(9105,901,'No quiz',5)");
+  s.DB.raw.exec("INSERT INTO lesson_questions (id, lesson_id, position, stem, choices, correct_index, explanation) VALUES (9902,9103,1,'a','[\"1\",\"2\"]',1,''),(9903,9104,1,'a','[\"1\",\"2\"]',1,'')");
+  assert.equal((await s.call("/api/learn/home", undefined, cookie)).body.next.id, 9104); // the one after, not an earlier gap, nor the topic without a quiz
+  const c2 = (await s.call("/api/learn/home", undefined, cookie)).body.courses.find((c) => c.id === 901); assert.equal(c2.topics, 4); assert.equal(c2.total, 3);
+  await s.call("/api/learn/lessons/9101/quiz", { answers: { 9901: 0 } }, cookie);
+  assert.equal((await s.call("/api/learn/home", undefined, cookie)).body.weak[0].id, 9101);
+  assert.equal((await s.call("/api/learn/home")).status, 401);
   // the admin's side
   const { createHash } = await import("node:crypto"), T = "a".repeat(64);
   s.DB.raw.exec(`INSERT INTO users (id, username, display_name, role, password_hash, password_salt) VALUES (50,'satya','Satya','admin','x','y'); INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('${createHash("sha256").update(T).digest("hex")}', 50, datetime('now','+1 day'))`);

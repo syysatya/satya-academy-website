@@ -34,6 +34,7 @@
 <script src="/pdf-notes.js"></script>
 <script src="/course-logo.js"></script>
 <script src="/course-page.js"></script>
+<script src="/learn-home.js"></script>
 <script src="/lesson-study.js"></script>
 <script src="/lesson-tabs.js"></script>
 <script>
@@ -61,7 +62,7 @@ async function paintMe() {
   const u = await whoAmI(), b = $("#backbtn"), home = u ? (u.web ? "/learn" : u.role === "admin" ? "/teacher" : "/portal") : "/";
   if (Q.role === "admin" && $("#backbtn").textContent.includes("Exit")) return;
   $("#home").href = home; $("#logoutbtn").hidden = !(u && u.web);
-  b.href = u ? (u.web ? "#/" : home) : "/signup?next=" + encodeURIComponent("/learn" + location.hash); b.textContent = u ? (u.web ? "My courses" : u.role === "admin" ? "Dashboard" : "My portal") : "Sign up free";
+  b.href = u ? (u.web ? "#/" : home) : "/signup?next=" + encodeURIComponent("/learn" + location.hash); b.hidden = false; b.textContent = u ? (u.web ? "Dashboard" : u.role === "admin" ? "Dashboard" : "My portal") : "Sign up free";
 }
 
 // ---------- Course overview: the same page as in the student portal (course-page.js) ----------
@@ -230,6 +231,8 @@ async function showPage() {
   try {
     if (parts[0] === "l" && parts[1]) { Q.hw = parts[2] === "hw"; return await viewLesson(Number(parts[1])); } // …/hw: opened from the homework list
     if (parts[0] === "c" && parts[1]) return await viewCourse(Number(parts[1]));
+    const who = await whoAmI();
+    if (who && who.role === "student") { Q.role = "student"; await LearnHome.show($("#main"), parts[0] === "courses"); await paintMe(); $("#backbtn").hidden = !!who.web; return; } // website learners: the menu is enough
     const d = await api("/api/learn/public"), u = d.user, mine = (c) => u && c.started > 0;
     Q.role = "student"; document.title = "Free courses | Satya Academy"; $("#crumbs").innerHTML = ""; paintMe();
     const row = (c) => `<a class="card topicrow linkrow2" style="padding:1rem 1.15rem" href="#/c/${c.id}"><div class="main"><h3>${esc(c.title)}</h3><p class="muted">${esc([c.grade, c.total + (c.total === 1 ? " lesson" : " lessons"), c.description].filter(Boolean).join(" · "))}</p></div>${mine(c) ? `<span class="chip ok">${c.done} of ${c.total} done</span>` : ""}</a>`;
