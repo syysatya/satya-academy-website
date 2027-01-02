@@ -26,7 +26,9 @@ const canUseNext=(user)=>!(needsTeacher&&user.role!=="admin"&&user.role!=="teach
 const home=(user)=>user.role==="parent"?"/parent":user.role==="teacher"?(TEACHER_NEXT.test(NEXT)&&!user.mustChangePassword?NEXT:"/teach"):NEXT&&!user.mustChangePassword&&canUseNext(user)?NEXT:user.role==="admin"?"/teacher":user.web?"/learn":"/portal";
 (async()=>{try{const {user}=await api("/api/auth/me");
   if(NEXT&&!canUseNext(user)){$("#err").textContent="You are signed in as "+(user.displayName||user.username||"a student")+". Log in with a teacher account to open this page.";return;} // stay here so they can switch account
-  location.replace(home(user));}catch(e){}})();
+  location.replace(home(user));}catch(e){
+  // Teachers and parents have their own login: without this they saw the login form while still logged in.
+  if(!NEXT)try{const {homes}=await api("/api/home");if(homes.length)location.replace(homes[0]);}catch(x){}}})();
 $("#form").addEventListener("submit",async(event)=>{
   event.preventDefault();
   const err=$("#err"),btn=$("#go");err.textContent="";

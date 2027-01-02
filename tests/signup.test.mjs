@@ -126,6 +126,8 @@ test("a website learner reaches public courses only, and stays out of the tutori
   await s.call("/api/learn/lessons/9101/quiz", { answers: { 9901: 1 } }, cookie);
   const mine = (await s.call("/api/learn/public", undefined, cookie)).body;
   assert.equal(mine.courses.find((c) => c.id === 901).done, 1); assert.equal(mine.user.web, true);
+  assert.deepEqual((await s.call("/api/home", undefined, cookie)).body.homes, ["/learn"]);
+  assert.deepEqual((await s.call("/api/home")).body.homes, []);
   // the dashboard
   const home = (await s.call("/api/learn/home?since=2000-01-01%2000:00:00", undefined, cookie)).body, c1 = home.courses.find((c) => c.id === 901);
   assert.equal(home.today, 1); assert.equal(c1.correct, 1); assert.equal(c1.done, 1); assert.equal(home.strong, 1); assert.equal(home.weak.length, 0); assert.equal(home.next, null); // its only topic is passed
@@ -145,6 +147,14 @@ test("a website learner reaches public courses only, and stays out of the tutori
   assert.equal((await s.call("/api/admin/students", undefined, admin)).body.students.length, 0);
   await s.call(`/api/admin/signups/${learner.id}/tutoring`, {}, admin);
   assert.equal((await s.call("/api/admin/students", undefined, admin)).body.students.length, 1);
+  // every kind of login is sent back to its own dashboard
+  const has = (ch) => createHash("sha256").update(ch.repeat(64)).digest("hex");
+  s.DB.raw.exec(`INSERT INTO teachers (id, username, display_name, password_hash, password_salt) VALUES (7,'tt','T','x','y'); INSERT INTO teacher_sessions (token_hash, teacher_id, expires_at) VALUES ('${has("c")}', 7, datetime('now','+1 day'));
+    INSERT INTO parents (id, username, display_name, password_hash, password_salt) VALUES (8,'pp','P','x','y'); INSERT INTO parent_sessions (token_hash, parent_id, expires_at) VALUES ('${has("d")}', 8, datetime('now','+1 day'))`);
+  assert.deepEqual((await s.call("/api/home", undefined, admin)).body.homes, ["/teacher", "/teach"]);
+  assert.deepEqual((await s.call("/api/home", undefined, cookie)).body.homes, ["/portal", "/learn"]);
+  assert.deepEqual((await s.call("/api/home", undefined, "sa_teacher=" + "c".repeat(64))).body.homes, ["/teach"]);
+  assert.deepEqual((await s.call("/api/home", undefined, "sa_parent=" + "d".repeat(64))).body.homes, ["/parent"]);
 });
 
 test("the sign-up and login pages do not replace browser commands that Google's button needs", async () => {
