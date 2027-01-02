@@ -75,6 +75,31 @@ export async function scoreLessonQuiz(db: D1Database, userId: number, lessonId: 
   return { score, bestScore: best, mastery, previousMastery: before?.mastery || "", attempts: (before?.attempts ?? 0) + 1 };
 }
 // Visitors who are not logged in all see the same public pages, so those are kept near the visitor for 5 minutes instead of asking the database each time.
+const WEAK_BELOW = 80; // the same pass mark that completes a topic
+async function learnerHome(db: D1Database, me: User, sinceRaw: string) {
+  const since = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(sinceRaw) ? sinceRaw : new Date().toISOString().slice(0, 10) + " 00:00:00", open = "c.published=1 AND c.visibility='public' AND c.archived_at='' AND l.published=1";
+  const [courses, tried, today] = await Promise.all([
+    db.prepare(`SELECT c.id,c.title,c.grade,COUNT(l.id) AS total,COUNT(DISTINCT NULLIF(l.unit_title,'')) AS units,COUNT(lp.lesson_id) AS done,COUNT(r.lesson_id) AS tried
+      FROM courses c JOIN lessons l ON l.course_id=c.id LEFT JOIN lesson_progress lp ON lp.lesson_id=l.id AND lp.user_id=?1 LEFT JOIN lesson_quiz_results r ON r.lesson_id=l.id AND r.user_id=?1
+      WHERE ${open} GROUP BY c.id ORDER BY c.title COLLATE NOCASE`).bind(me.id).all<Record<string, number | string>>(),
+    db.prepare(`SELECT l.id,l.title,l.unit_title AS unit,l.position,c.id AS courseId,c.title AS course,r.last_score AS score,lp.lesson_id IS NOT NULL AS done,
+        (SELECT SUM(a.correct) FROM lesson_quiz_attempts a WHERE a.user_id=?1 AND a.lesson_id=l.id) AS correct,(SELECT SUM(a.total) FROM lesson_quiz_attempts a WHERE a.user_id=?1 AND a.lesson_id=l.id) AS answered
+      FROM lesson_quiz_results r JOIN lessons l ON l.id=r.lesson_id JOIN courses c ON c.id=l.course_id LEFT JOIN lesson_progress lp ON lp.lesson_id=l.id AND lp.user_id=?1
+      WHERE r.user_id=?1 AND ${open} ORDER BY r.updated_at DESC, l.position DESC`).bind(me.id).all<Record<string, number | string | null>>(),
+    db.prepare(`SELECT (SELECT COALESCE(SUM(total),0) FROM lesson_quiz_attempts WHERE user_id=?1 AND taken_at>=?2)+(SELECT COUNT(*) FROM bank_answers WHERE user_id=?1 AND created_at>=?2) AS answered,
+      (SELECT COUNT(*) FROM bank_quizzes WHERE user_id=?1) AS quizzes`).bind(me.id, since).first<{ answered: number; quizzes: number }>(),
+  ]);
+  const rows = tried.results, last = rows[0], sum = (id: unknown, k: string) => rows.reduce((n, r) => n + (r.courseId === id ? Number(r[k] || 0) : 0), 0);
+  // Carry on with the last topic until it is passed, then the next one in that course that is not done.
+  let next: Record<string, unknown> | null = null;
+  if (last && !last.done) next = { ...last, again: true };
+  else if (last) next = await db.prepare(`SELECT l.id,l.title,l.unit_title AS unit,c.id AS courseId,c.title AS course FROM lessons l JOIN courses c ON c.id=l.course_id LEFT JOIN lesson_progress lp ON lp.lesson_id=l.id AND lp.user_id=?1
+    WHERE l.course_id=?2 AND ${open} AND lp.lesson_id IS NULL ORDER BY (l.position,l.id)<=(?3,?4),l.position,l.id LIMIT 1`).bind(me.id, last.courseId, last.position, last.id).first<Record<string, unknown>>();
+  return { name: me.display_name, web: me.web === 1, next, today: today?.answered ?? 0, quizzes: today?.quizzes ?? 0,
+    weak: rows.filter((r) => Number(r.score) < WEAK_BELOW).sort((a, b) => Number(a.score) - Number(b.score)).map((r) => ({ id: r.id, title: r.title, course: r.course, score: r.score })),
+    strong: rows.filter((r) => Number(r.score) >= WEAK_BELOW).length,
+    courses: courses.results.map((c) => ({ ...c, correct: sum(c.id, "correct"), answered: sum(c.id, "answered") })) };
+}
 const GUEST_PAGES = /^\/api\/learn\/(public|courses\/\d+|lessons\/\d+)$/;
 export async function handleLearn(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response | null> {
   const url = new URL(request.url), store = typeof caches === "undefined" ? null : (caches as unknown as { default: Cache }).default;
@@ -101,6 +126,12 @@ async function learnRoutes(request: Request, env: Env): Promise<Response | null>
       (SELECT COUNT(*) FROM lesson_progress lp JOIN lessons l ON l.id=lp.lesson_id WHERE lp.user_id=?1 AND l.course_id=c.id AND l.published=1) AS done,
       (SELECT COUNT(*) FROM lesson_quiz_results r JOIN lessons l ON l.id=r.lesson_id WHERE r.user_id=?1 AND l.course_id=c.id) AS started
       FROM courses c WHERE c.published=1 AND c.visibility='public' AND c.archived_at='' ORDER BY c.title COLLATE NOCASE`).bind(me?.id ?? 0).all()).results, user: me ? { name: me.display_name, role: me.role, web: me.web === 1 } : null });
+  // The learner's dashboard (public/learn-home.js): everything from answers already saved, nothing new is stored.
+  //   since: the start of today where the student is, as UTC "YYYY-MM-DD HH:MM:SS".
+  if (method === "GET" && p === "/api/learn/home") {
+    if (!me || me.role !== "student") return fail("Please log in.", 401, "login_required");
+    return json(await learnerHome(env.DB, me, url.searchParams.get("since") || ""));
+  }
   const user = me || (method === "GET" ? ({ id: 0, username: "", display_name: "Guest", role: "student", must_change_password: 0 } as User) : null);
   if (!user) return fail("Please log in.", 401, "login_required");
   if (user.must_change_password === 1) return fail("Please set a new password first.", 403, "must_change_password");

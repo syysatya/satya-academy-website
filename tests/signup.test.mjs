@@ -124,6 +124,15 @@ test("a website learner reaches public courses only, and stays out of the tutori
   await s.call("/api/learn/lessons/9101/quiz", { answers: { 9901: 1 } }, cookie);
   const mine = (await s.call("/api/learn/public", undefined, cookie)).body;
   assert.equal(mine.courses.find((c) => c.id === 901).done, 1); assert.equal(mine.user.web, true);
+  // the dashboard
+  const home = (await s.call("/api/learn/home?since=2000-01-01%2000:00:00", undefined, cookie)).body, c1 = home.courses.find((c) => c.id === 901);
+  assert.equal(home.today, 1); assert.equal(c1.correct, 1); assert.equal(c1.done, 1); assert.equal(home.strong, 1); assert.equal(home.weak.length, 0); assert.equal(home.next, null); // its only topic is passed
+  assert.ok(!home.courses.some((c) => c.id === 902));
+  s.DB.raw.exec("INSERT INTO lessons (id, course_id, title, position) VALUES (9103,901,'L0',-1),(9104,901,'L3',9)");
+  assert.equal((await s.call("/api/learn/home", undefined, cookie)).body.next.id, 9104); // the one after, not an earlier gap
+  await s.call("/api/learn/lessons/9101/quiz", { answers: { 9901: 0 } }, cookie);
+  assert.equal((await s.call("/api/learn/home", undefined, cookie)).body.weak[0].id, 9101);
+  assert.equal((await s.call("/api/learn/home")).status, 401);
   // the admin's side
   const { createHash } = await import("node:crypto"), T = "a".repeat(64);
   s.DB.raw.exec(`INSERT INTO users (id, username, display_name, role, password_hash, password_salt) VALUES (50,'satya','Satya','admin','x','y'); INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('${createHash("sha256").update(T).digest("hex")}', 50, datetime('now','+1 day'))`);
