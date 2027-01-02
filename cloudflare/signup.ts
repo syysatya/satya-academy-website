@@ -126,14 +126,17 @@ export async function logIn(env: Env, origin: string, userId: number, ip: string
   return res;
 }
 
-// The age and parent part of both forms. Under 13: refused, nothing saved, and the browser is remembered for a day so the date can't simply be changed.
+// The age and parent part of both forms. Under 13: refused, nothing saved, and the browser is remembered for an hour so the date can't simply be changed.
 function checkAge(request: Request, b: Row, ownEmail: string): { minor: boolean; parentEmail: string } | Response {
-  const no = () => { const r = fail("You need to be 13 or older to make your own account. Please ask a parent to contact us or book a free trial class. You can still read the free courses without an account.", 403, "too_young");
-    r.headers.append("Set-Cookie", "sa_age=1; HttpOnly; Secure; SameSite=Lax; Path=/api/signup; Max-Age=86400"); return r; };
-  if (/(?:^|;\s*)sa_age=1/.test(request.headers.get("Cookie") || "")) return no();
+  const no = (why: string) => fail(why + " You can still read the free courses without an account, or ask a parent to contact us or book a free trial class.", 403, "too_young");
+  // The block ends by itself after an hour: long enough that a child can't just change the year, short enough for a wrong year or a shared family computer.
+  if (/(?:^|;\s*)sa_young=1/.test(request.headers.get("Cookie") || "")) return no("An age under 13 was entered in this browser a short time ago, so new accounts are paused here for up to 1 hour. Please try again later.");
   const age = ageFrom(Number(b.birthYear), Number(b.birthMonth));
   if (age === null) return fail("Choose your month and year of birth.", 400, "need_details");
-  if (age < MIN_AGE) return no();
+  if (age < MIN_AGE) {
+    const r = no(`You chose ${new Date(Date.UTC(2000, Number(b.birthMonth) - 1, 1)).toLocaleString("en-GB", { month: "long", timeZone: "UTC" })} ${Number(b.birthYear)}. You need to be 13 or older to make your own account.`);
+    r.headers.append("Set-Cookie", "sa_young=1; HttpOnly; Secure; SameSite=Lax; Path=/api/signup; Max-Age=3600"); return r;
+  }
   if (b.agree !== true) return fail("Please agree to the terms and privacy policy.", 400, "need_details");
   if (age >= ADULT) return { minor: false, parentEmail: "" };
   const parentEmail = text(b.parentEmail, 200).toLowerCase();
